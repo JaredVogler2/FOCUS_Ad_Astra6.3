@@ -1,0 +1,99 @@
+# S07 — Snapshot projection of economics: the ONE resolved late-delivery term per aircraft per snapshot, computed by
+# focus/economics/repository.py (build_economics) during admission and written with the snapshot's other projections
+# before the source head moves. Rebuildable from focus.Snapshot.PayloadGzip; verified by Snapshot.ProjectionManifestSha.
+# There is deliberately no SQL re-implementation of term resolution (the first build's read-only mirror query drifted
+# from the Python code in six ways); this table IS the SQL-visible result of the one authority.
+tables:
+  - name: focus.SnapshotAircraftEconomics
+    domain: S07
+    kind: snapshot
+    purpose: >-
+      Per census aircraft line in a snapshot: the resolved economics term (selector precedence aircraft override >
+      contract > customer + minor model), its authority (ASSUMED planning proxy per D-31, or ACTUAL contract term), the
+      exact daily rate as read, the CS744-derived due instant (planned unload at station 744 + 2 days, to the end of that
+      site-local day; OD-06/D-31), cap and booked-liability floor, and the status KNOWN / ZERO / UNKNOWN / UNSUPPORTED
+      with reason codes. The unpriced-aircraft list is this table filtered to Status IN ('UNKNOWN','UNSUPPORTED') — no
+      second list to drift.
+    grain: one row per (SnapshotId, LineNumber) for every census line
+    writer: focus_source_worker (projection step of admission)
+    readers: [focus_app_reader (Economics, Management, Project views; objective status), scheduler diagnostics, auditors]
+    lifecycle: mutable_projection
+    retention: kept while the snapshot's other projections are kept; rebuildable from the snapshot payload
+    columns:
+      - SnapshotId varchar(80) NOT NULL | Snapshot.
+      - LineNumber int NOT NULL | Aircraft line (every census line has a row, priced or not).
+      - Status varchar(12) NOT NULL | KNOWN (supported term with a positive rate and a due instant), ZERO (supported term with rate 0 and a due — known zero, no pressure), UNKNOWN (no usable term or no due), UNSUPPORTED (term exists but its currency/curve/rate cannot be modeled).
+      - Authority varchar(12) NOT NULL | ASSUMED (planning value — the owner's airline economic proxy), ACTUAL (Provenance ACTUAL + non-empty ApprovedBy + exactly one original sale basis) or UNKNOWN.
+      - FirstUnknownReason varchar(48) NULL | First cause when Status is UNKNOWN/UNSUPPORTED — NO_CURRENT_MAPPING_REVISION, MULTIPLE_CURRENT_MAPPING_REVISIONS, NO_SINGLE_ACTIVE_SCENARIO, MULTIPLE_ACTIVE_SCENARIOS, AIRCRAFT_NOT_MAPPED, CONTRACT_ASSIGNMENT_CONFLICT, TERM_VERSION_CONFLICT, NO_EFFECTIVE_TERM, ECON_ROW_INVALID, DUE_UNKNOWN, DUE_POLICY_UNSUPPORTED, UNSUPPORTED_CURRENCY, DAILY_RATE_INVALID, UNSUPPORTED_CURVE.
+      - ReasonCodes nvarchar(1000) NULL | Every reason and information code, semicolon-separated in resolution order (e.g. ASSUMED_PLANNING_TERM;CAP_FIELD_NOT_APPLIED).
+      - CustomerCode varchar(7) NULL | Customer code from the current aircraft mapping (the economics key); NULL when AIRCRAFT_NOT_MAPPED.
+      - MinorModel tinyint NULL | Minor model number from the current aircraft mapping.
+      - MappingRevisionId uniqueidentifier NULL | Current WEB_APP.FOCUS_SOL_TESTING2_MappingRevision used (source key, not a FOCUS id).
+      - ScenarioRevisionId uniqueidentifier NULL | Single active, effective economics scenario used.
+      - AssignmentId uniqueidentifier NULL | Contract assignment used (NULL when the aircraft has none).
+      - ContractKey varchar(128) NULL | Contract key of that assignment.
+      - TermId uniqueidentifier NULL | Winning economics term.
+      - SelectorType varchar(24) NULL | AIRCRAFT_OVERRIDE, CONTRACT or CUSTOMER_MODEL (the winning selector).
+      - TermVersion bigint NULL | Version of the winning term (highest within the winning selector).
+      - DailyRateText varchar(40) NULL | DailyRate exactly as read from the source decimal(19,4), e.g. 84372.0700 — the exact authority (cents = rate × 100 as a rational).
+      - DailyRateCentsDisplay decimal(19,2) NULL | Daily rate in cents (display; the exact rational lives in the snapshot payload).
+      - Currency char(3) NULL | Term currency (only USD is supported; others → UNSUPPORTED_CURRENCY).
+      - Curve varchar(16) NOT NULL | Penalty curve from policy economics.penalty_curve; only LINEAR_DAILY is supported (cost = rate × minutes late ÷ 1,440).
+      - CapPolicy varchar(16) NOT NULL | Policy economics.cap_policy (EXPLICIT_ONLY — a cap applies only when a term carries one; the owner decided no cap, D-31).
+      - CapCentsDisplay decimal(19,2) NULL | Explicit cap in cents (NULL = no cap; always NULL today).
+      - AccruedFloorCentsDisplay decimal(19,2) NULL | Booked liability floor (latest CumulativeAccounted checkpoint × 100) — a floor on exposure, never added on top.
+      - OriginalSaleCentsDisplay decimal(19,2) NULL | Original sale price in cents (display only; in no cost).
+      - RateSourceReference nvarchar(512) NULL | Term SourceReference (e.g. "airline_economic_proxy.csv, owner decision 2026-11-11").
+      - Cs744UnloadDate date NULL | CS_OP_UNLOAD of the line's admitted station-744 window in the SAME source run (site-local date).
+      - DueProxyDate date NULL | Cs744UnloadDate + gate.proxy_grace_days (2), added once (due.proxy_date_basis BASELINE_PROXY).
+      - DueUtc datetime2(6) NULL | End of DueProxyDate in the site zone (next local midnight, America/New_York, converted to UTC). Lateness begins the next minute; NULL = DUE_UNKNOWN.
+      - DueBasis varchar(32) NOT NULL | Policy due.basis (CS_PLANNING_PROXY).
+    pk: [SnapshotId, LineNumber]
+    fks:
+      - {name: FK_SnapshotAircraftEconomics_Snapshot, cols: [SnapshotId], ref: "focus.Snapshot(SnapshotId)"}
+    checks:
+      CK_SnapshotAircraftEconomics_Status: "Status IN ('KNOWN','ZERO','UNKNOWN','UNSUPPORTED')"
+      CK_SnapshotAircraftEconomics_Authority: "Authority IN ('ACTUAL','ASSUMED','UNKNOWN')"
+      CK_SnapshotAircraftEconomics_Selector: "SelectorType IS NULL OR SelectorType IN ('AIRCRAFT_OVERRIDE','CONTRACT','CUSTOMER_MODEL')"
+      CK_SnapshotAircraftEconomics_Known: "Status NOT IN ('KNOWN','ZERO') OR (TermId IS NOT NULL AND DailyRateText IS NOT NULL AND DueUtc IS NOT NULL AND FirstUnknownReason IS NULL)"
+      CK_SnapshotAircraftEconomics_Zero: "(Status = 'ZERO' AND DailyRateCentsDisplay = 0) OR (Status = 'KNOWN' AND DailyRateCentsDisplay > 0) OR Status IN ('UNKNOWN','UNSUPPORTED')"
+      CK_SnapshotAircraftEconomics_Unknown: "Status NOT IN ('UNKNOWN','UNSUPPORTED') OR FirstUnknownReason IS NOT NULL"
+      CK_SnapshotAircraftEconomics_Due: "(DueUtc IS NULL) OR (DueProxyDate IS NOT NULL AND Cs744UnloadDate IS NOT NULL)"
+      CK_SnapshotAircraftEconomics_Cap: "CapPolicy <> 'EXPLICIT_ONLY' OR CapCentsDisplay IS NULL OR TermId IS NOT NULL"
+    indexes:
+      IX_SnapshotAircraftEconomics_Status: {cols: [SnapshotId, Status], include: [FirstUnknownReason, CustomerCode, MinorModel, DueUtc]}
+    rules:
+      - Written only by the Python authority (focus/economics/repository.py); nothing in SQL resolves terms or computes a cost.
+      - An aircraft is never priced from another model, another airline, an average or a median (C40). A missing rate row stays UNKNOWN (NO_EFFECTIVE_TERM) and is listed every run until the owner supplies a row or a rule (DEC-35).
+      - Cost columns are withheld from users without an economics grant (ECONOMICS_RESTRICTED, never zero).
+
+  - name: focus.SnapshotEconomicsSummary
+    domain: S07
+    kind: snapshot
+    purpose: >-
+      One row per snapshot with the plan-independent half of the objective status (D-30): how many census aircraft have
+      a usable rate and a due instant, which lines have neither, and unknown aircraft counted by first reason. The
+      plan-dependent half (finish known/conditional/unknown, cost steering) is per plan (focus.CandidatePlan and
+      focus.PlanAircraftOutcome).
+    grain: one row per SnapshotId
+    writer: focus_source_worker (projection step of admission)
+    readers: [focus_app_reader (pipeline status, objective panel), operators]
+    lifecycle: mutable_projection
+    retention: kept while the snapshot's other projections are kept; rebuildable from the snapshot payload
+    columns:
+      - SnapshotId varchar(80) NOT NULL | Snapshot.
+      - AircraftTotal int NOT NULL | Census aircraft lines.
+      - RateKnown int NOT NULL | Aircraft with a supported term (Status KNOWN or ZERO, or a term whose only gap is the due).
+      - DueKnown int NOT NULL | Aircraft with a due instant (CS744 unload + 2 days).
+      - PricedKnown int NOT NULL | Aircraft with Status KNOWN or ZERO (rate and due both known).
+      - PastDueAtCutoff int NOT NULL | Aircraft whose due instant is at or before the snapshot cutoff.
+      - AircraftWithoutRateJson nvarchar(max) NOT NULL | JSON array of line numbers without a usable rate (never filled in).
+      - AircraftWithoutDueJson nvarchar(max) NOT NULL | JSON array of line numbers without a due instant.
+      - UnknownByReasonJson nvarchar(max) NOT NULL | JSON object first-reason code → count, largest first.
+      - RateTableSha char(64) NULL | ContentSha256 of the current mapping revision (identifies the rate-file build that priced the fleet).
+      - BuiltAtUtc datetime2(6) NOT NULL | Projection write time.
+    pk: [SnapshotId]
+    fks:
+      - {name: FK_SnapshotEconomicsSummary_Snapshot, cols: [SnapshotId], ref: "focus.Snapshot(SnapshotId)"}
+    checks:
+      CK_SnapshotEconomicsSummary_Counts: "AircraftTotal >= 0 AND RateKnown BETWEEN 0 AND AircraftTotal AND DueKnown BETWEEN 0 AND AircraftTotal AND PricedKnown BETWEEN 0 AND AircraftTotal AND PricedKnown <= RateKnown AND PricedKnown <= DueKnown AND PastDueAtCutoff BETWEEN 0 AND DueKnown"

@@ -53,5 +53,5 @@ SELECT CONCAT(s.name, ': ', SUM(CASE WHEN o.type = 'U' THEN 1 ELSE 0 END), ' tab
               SUM(CASE WHEN o.type = 'P' THEN 1 ELSE 0 END), ' procedures, ',
               SUM(CASE WHEN o.type = 'TR' THEN 1 ELSE 0 END), ' triggers')
 FROM sys.objects o JOIN sys.schemas s ON s.schema_id = o.schema_id
-WHERE s.name IN ('WEB_APP','focus_stage','focus','gridiron') GROUP BY s.name ORDER BY s.name;"
+WHERE s.name IN ('WEB_APP','IE787','focus_stage','focus','gridiron') GROUP BY s.name ORDER BY s.name;"
 echo "OK"

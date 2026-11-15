@@ -18,7 +18,7 @@ tables:
       - ScopeKey nvarchar(128) NOT NULL | Business scope.
       - Purpose varchar(16) NOT NULL | EXECUTABLE or FORECAST (SCENARIO is never staged).
       - PolicySha char(64) NOT NULL | Hash of the policy revision.
-      - IdempotencyKey varchar(128) NOT NULL | Replaying identical bytes returns the existing stage; different bytes are a conflict (error 51061).
+      - IdempotencyKey varchar(128) NOT NULL | Replaying identical bytes returns the existing stage; different bytes are a conflict (error 51610).
       - ContentSha char(64) NOT NULL | SHA-256 of the uncompressed canonical bytes; usp_StagePlan recomputes it from PayloadGzip.
       - PayloadGzip varbinary(max) NOT NULL | gzip(exact canonical bytes) — the only bytes that may later be signed.
       - CreatedAtUtc datetime2(6) NOT NULL | Stage time.
@@ -197,6 +197,7 @@ tables:
     writer: signer (projection step inside the acceptance unit of work)
     readers: [app reader, auditors, retention]
     lifecycle: immutable
+    update_allowed: [PurgedAtUtc]
     retention: forever (rows it describes may be purged and rebuilt)
     columns:
       - PlanId varchar(80) NOT NULL | Accepted plan.
@@ -241,6 +242,8 @@ tables:
       - StartUtc datetime2(6) NOT NULL | Segment start (UTC).
       - EndUtc datetime2(6) NOT NULL | Segment end (UTC).
       - ElapsedMinutes int NOT NULL | Active elapsed minutes of the segment.
+      - StandardPersonMinutesDisplay decimal(19,6) NOT NULL | Frozen standard person-minutes of the segment (exact in the payload); what a goal unit earns.
+      - DurationBasis varchar(32) NOT NULL | FLOW_STANDARD, REWORK_P75 (or the selected statistic), QA_POLICY_IP, QA_POLICY_FINAL, BUYOFF_POLICY or REMAINING_ACTUAL.
       - CrewSize tinyint NOT NULL | Distinct people assigned (equals the job's simultaneous crew demand).
       - Conditional bit NOT NULL | 1 when the assignment rests on forecast-only facts (part ETA, nominal or virtual crew).
       - ConditionalReasons nvarchar(400) NULL | Codes, e.g. PART_ETA_CONDITIONAL, VIRTUAL_SUPPORT_POOL.
@@ -252,7 +255,8 @@ tables:
       - {name: FK_PlanAssignment_Plan, cols: [PlanId], ref: "focus.PublishedPlan(PlanId)"}
     checks:
       CK_PlanAssignment_Kind: "PhaseKind IN ('WORK','IP_QA','FINAL_QA','OTHER_BUYOFF')"
-      CK_PlanAssignment_Interval: "StartUtc < EndUtc AND ElapsedMinutes > 0 AND CrewSize >= 1"
+      CK_PlanAssignment_Interval: "StartUtc < EndUtc AND ElapsedMinutes > 0 AND CrewSize >= 1 AND StandardPersonMinutesDisplay > 0"
+      CK_PlanAssignment_Basis: "DurationBasis IN ('FLOW_STANDARD','REWORK_P50','REWORK_P55','REWORK_MEAN','REWORK_P75','REWORK_P90','QA_POLICY_IP','QA_POLICY_FINAL','BUYOFF_POLICY','REMAINING_ACTUAL')"
       CK_PlanAssignment_Shift: "ShiftNumber BETWEEN 1 AND 3"
     indexes:
       IX_PlanAssignment_TeamShift: {cols: [PlanId, Team, ShiftDate, ShiftNumber, StartUtc], include: [LineNumber, Soi, PhaseKind, CrewSize, Conditional]}

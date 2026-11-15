@@ -223,6 +223,9 @@ tables:
     writer: pipeline worker and evaluator (insert); outbox dispatcher (marks delivered)
     readers: [outbox dispatcher, app reader]
     lifecycle: append_only
+    update_allowed: [DeliveredAtUtc, DeliveredBy]
+    retention_delete: true
+    trigger_error: 51010
     retention: "400 days after delivery"
     columns:
       - OutboxId bigint NOT NULL IDENTITY | Delivery order.

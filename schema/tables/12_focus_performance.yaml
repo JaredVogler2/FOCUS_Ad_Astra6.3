@@ -17,6 +17,9 @@ tables:
       - SeriesKey varchar(160) NOT NULL | kind + goal-set + policy identity; revisions of one series supersede each other.
       - Kind varchar(16) NOT NULL | GOAL (one team-shift) or AGGREGATE (pooled group/period).
       - Revision int NOT NULL | 1, 2, … within the series.
+      - GoalId varchar(80) NULL | For Kind = GOAL: the goal of record of the team-shift (D-26); NULL for a team-shift no plan covered (neutral NO_PLAN) and for AGGREGATE.
+      - Team nvarchar(80) NULL | For Kind = GOAL: the team.
+      - ShiftId varchar(48) NULL | For Kind = GOAL: the shift id.
       - SupersedesEvaluationId varchar(80) NULL | Previous revision (NULL for revision 1).
       - CutoffUtc datetime2(6) NOT NULL | Evidence cutoff.
       - KnowledgeTimeUtc datetime2(6) NOT NULL | As-known time (never before the latest collected observation).
@@ -45,6 +48,7 @@ tables:
     fks:
       - {name: FK_Evaluation_Supersedes, cols: [SupersedesEvaluationId], ref: "focus.Evaluation(EvaluationId)"}
       - {name: FK_Evaluation_Policy, cols: [PolicyId], ref: "focus.Policy(PolicyId)"}
+      - {name: FK_Evaluation_Goal, cols: [GoalId], ref: "focus.FrozenGoal(GoalId)"}
     checks:
       CK_Evaluation_Kind: "Kind IN ('GOAL','AGGREGATE')"
       CK_Evaluation_Revision: "Revision >= 1 AND ((Revision = 1 AND SupersedesEvaluationId IS NULL) OR (Revision > 1 AND SupersedesEvaluationId IS NOT NULL))"
@@ -52,8 +56,11 @@ tables:
       CK_Evaluation_Status: "Status IN ('official','demonstration','neutral','unknown')"
       CK_Evaluation_NullScore: "(Status IN ('neutral','unknown') AND Score IS NULL AND Grade IS NULL) OR (Status IN ('official','demonstration') AND Score IS NOT NULL AND Score BETWEEN 0 AND 100 AND Grade IN ('A','B','C','D','F'))"
       CK_Evaluation_Official: "Status <> 'official' OR PolicyStatus = 'OFFICIAL'"
+      CK_Evaluation_GoalKind: "(Kind = 'GOAL' AND Team IS NOT NULL AND ShiftId IS NOT NULL) OR (Kind = 'AGGREGATE' AND GoalId IS NULL AND ShiftId IS NULL)"
     unique:
       UX_Evaluation_SeriesRevision: [ScopeKey, SeriesKey, Revision]
+    indexes:
+      IX_Evaluation_TeamShift: {cols: [ScopeKey, Team, ShiftId, Revision DESC], include: [Status, Score, EvaluationId], where: "Kind = 'GOAL'"}
     rules:
       - "Formula (D-27): with D > 0, A = min(1, (Cp + Uc)/D), H = min(1, Cp/D), base = 100 × (0.80·A + 0.20·H), final = clamp(base − 100·O/D, 0, 100), rounded to one decimal once. Weights 0.80/0.20 are owner decisions; bands are demonstration values."
       - Nothing computes a score in SQL. Aggregates sum exact components first, then apply the formula once.
@@ -70,6 +77,8 @@ tables:
     writer: evaluator via usp_AppendEvaluation; retention role via usp_PurgeEvaluationEvidence
     readers: [evaluator, app reader (drill-down)]
     lifecycle: append_only
+    retention_delete: true
+    trigger_error: 51821
     retention: 90 days per-unit evidence (owner decision D-25), then purged by usp_PurgeEvaluationEvidence
     columns:
       - EvidenceSha char(64) NOT NULL | SHA-256 of the uncompressed canonical evidence.
@@ -78,7 +87,8 @@ tables:
       - PurgeEligibleAtUtc datetime2(6) NOT NULL | CreatedAtUtc + 90 days (policy performance.evidence_retention_days).
     pk: [EvidenceSha]
     rules:
-      - Trigger TR_EvaluationEvidence_Guard rejects UPDATE always and DELETE unless SESSION_CONTEXT('focus_retention') = 1 (error 51121); the first build's trigger blocked all deletes, so the owner-approved purge could never run.
+      - The generated trigger TR_EvaluationEvidence_Immutable rejects UPDATE always and DELETE unless SESSION_CONTEXT('focus_retention') = 1 (error 51821); the first build's trigger blocked all deletes, so the owner-approved purge could never run.
+      - The purge deletes a GOAL evaluation's evidence only when it is older than performance.evidence_retention_days (90) AND the team-shift's focus.JobOutcome rows carry the current evaluation; evaluations, light rows and job records are kept forever.
 
   - name: focus.EvaluationHead
     domain: S12
@@ -128,6 +138,9 @@ tables:
       - Status varchar(16) NOT NULL | official, demonstration, neutral or unknown.
       - EvaluationId varchar(80) NOT NULL | Revision this row carries.
       - Revision int NOT NULL | Revision number.
+      - GoalId varchar(80) NULL | Goal of record (NULL when no accepted executable plan covered the shift: the row is neutral NO_PLAN and its work is listed as no_plan).
+      - PlanOfRecordId varchar(80) NULL | Accepted EXECUTABLE plan of record for the shift (D-26).
+      - PlanAcceptedAfterShiftStart bit NULL | 1 when the plan of record is the stand-in accepted after the shift started (no plan was accepted before the start). Feeds the stale-plan share (DEC-24).
       - PolicySha char(64) NOT NULL | Grading policy hash; mixing different hashes in one rollup is MIXED_POLICY.
       - B0Display decimal(19,6) NULL | Display component.
       - BDisplay decimal(19,6) NULL | Display component.
@@ -139,18 +152,25 @@ tables:
       - ODisplay decimal(19,6) NULL | Display component.
       - ScoreDisplay decimal(4,1) NULL | The shift's own score (capped at 100).
       - Grade char(1) NULL | Band.
+      - HoursWorkedDisplay decimal(19,6) NULL | Hours the team worked in the shift (from actual intervals / labor feeds). Stored for the labor-efficiency measure DEC-32 may add; no score reads it. NULL until the feed exists.
+      - HoursAvailableDisplay decimal(19,6) NULL | Hours the team had available (from attendance). Stored for DEC-32 load/productivity factors; no score reads it. NULL until the feed exists.
+      - LossByCausePayload varbinary(max) NULL | Canonical JSON of missed and excused minutes by cause and causing team (DEC-32 loss-by-owner reports); no score reads it.
       - ComponentsPayload varbinary(max) NOT NULL | Exact rational components (authority for pooling).
       - EvaluatedAtUtc datetime2(6) NOT NULL | Evaluation time.
       - Version bigint NOT NULL | Optimistic version (+1 per revision).
     pk: [ScopeKey, Team, ShiftId]
     fks:
       - {name: FK_TeamShiftPerformance_Evaluation, cols: [EvaluationId], ref: "focus.Evaluation(EvaluationId)"}
+      - {name: FK_TeamShiftPerformance_Goal, cols: [GoalId], ref: "focus.FrozenGoal(GoalId)"}
+      - {name: FK_TeamShiftPerformance_Plan, cols: [PlanOfRecordId], ref: "focus.PublishedPlan(PlanId)"}
     checks:
       CK_TeamShiftPerformance_Shift: "ShiftNumber BETWEEN 1 AND 3"
       CK_TeamShiftPerformance_Status: "Status IN ('official','demonstration','neutral','unknown')"
       CK_TeamShiftPerformance_Window: "WindowStartUtc < WindowEndUtc"
       CK_TeamShiftPerformance_Score: "(Status IN ('neutral','unknown') AND ScoreDisplay IS NULL) OR (Status IN ('official','demonstration') AND ScoreDisplay BETWEEN 0 AND 100)"
       CK_TeamShiftPerformance_Version: "Version >= 1 AND Revision >= 1"
+      CK_TeamShiftPerformance_Hours: "(HoursWorkedDisplay IS NULL OR HoursWorkedDisplay >= 0) AND (HoursAvailableDisplay IS NULL OR HoursAvailableDisplay >= 0)"
+      CK_TeamShiftPerformance_Plan: "(GoalId IS NULL AND PlanOfRecordId IS NULL AND PlanAcceptedAfterShiftStart IS NULL) OR (GoalId IS NOT NULL AND PlanOfRecordId IS NOT NULL AND PlanAcceptedAfterShiftStart IS NOT NULL)"
     indexes:
       IX_TeamShiftPerformance_Day: {cols: [ScopeKey, ProductionDay], include: [Team, Superintendent, Status]}
       IX_TeamShiftPerformance_Superintendent: {cols: [ScopeKey, Superintendent, ProductionDay], include: [Team, Status]}
@@ -185,6 +205,7 @@ tables:
       - Origin varchar(8) NULL | planned or added (approved amendment) for planned units.
       - OutOfSequence bit NOT NULL | 1 when the unit drew the out-of-sequence charge (or, for unplanned work, was started out of sequence by choice and earned no credit).
       - Causes varchar(256) NULL | Every cause on record (claims proposed or submitted, DONE_BEFORE_SHIFT, NO_REASON_ON_RECORD).
+      - PriorityTier varchar(4) NULL | MUST, PLAN or FILL frozen with the goal at acceptance (dependency tier, focus/valuation/priority.py). Reported only; no score reads it until the owner decides DEC-33.
     pk: [ScopeKey, EvaluationId, Seq]
     fks:
       - {name: FK_JobOutcome_Evaluation, cols: [EvaluationId], ref: "focus.Evaluation(EvaluationId)"}
@@ -192,6 +213,8 @@ tables:
       CK_JobOutcome_Outcome: "Outcome IN ('done','missed','excused','open','unplanned','no_plan')"
       CK_JobOutcome_Origin: "Origin IS NULL OR Origin IN ('planned','added')"
       CK_JobOutcome_Identity: "Soi IS NOT NULL OR JobId IS NOT NULL"
+      CK_JobOutcome_Tier: "PriorityTier IS NULL OR PriorityTier IN ('MUST','PLAN','FILL')"
+      CK_JobOutcome_Minutes: "Minutes IS NULL OR Minutes >= 0"
     indexes:
       IX_JobOutcome_Day: {cols: [ScopeKey, ProductionDay], include: [Team, Superintendent, Soi, LineNumber, Outcome, Minutes]}
       IX_JobOutcome_Soi: {cols: [ScopeKey, Soi, ProductionDay], include: [LineNumber, PhaseKind, Outcome, Minutes, Causes]}

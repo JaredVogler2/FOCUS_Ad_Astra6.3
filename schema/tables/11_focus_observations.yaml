@@ -57,6 +57,7 @@ tables:
     columns:
       - ObservationRunId varchar(80) NOT NULL | Collection run.
       - Feed varchar(32) NOT NULL | lifecycle_events, actual_intervals, defect_evidence, goal_amendments, disruption_claims, excusal_decisions, attendance_evidence or holding_evidence.
+      - Required bit NOT NULL | 1 for the five feeds every official evaluation needs (lifecycle_events, actual_intervals, goal_amendments, disruption_claims, excusal_decisions); 0 for the optional evidence feeds (defect_evidence, attendance_evidence, holding_evidence), which never withhold an evaluation.
       - Status varchar(24) NOT NULL | ROWS, CERTIFIED_EMPTY, EMPTY_UNCERTIFIED, FAILED or NOT_PROBED.
       - Complete bit NOT NULL | Producer receipt affirms completeness through CoveredThroughUtc.
       - RowsSeen int NOT NULL | Rows read from the landing table.
@@ -73,6 +74,8 @@ tables:
       CK_ObservationFeedReceipt_Feed: "Feed IN ('lifecycle_events','actual_intervals','defect_evidence','goal_amendments','disruption_claims','excusal_decisions','attendance_evidence','holding_evidence')"
       CK_ObservationFeedReceipt_Status: "Status IN ('ROWS','CERTIFIED_EMPTY','EMPTY_UNCERTIFIED','FAILED','NOT_PROBED')"
       CK_ObservationFeedReceipt_Counts: "RowsSeen >= 0 AND Admitted >= 0 AND Duplicates >= 0 AND Quarantined >= 0 AND Admitted + Duplicates + Quarantined <= RowsSeen"
+      CK_ObservationFeedReceipt_Required: "(Required = 1 AND Feed IN ('lifecycle_events','actual_intervals','goal_amendments','disruption_claims','excusal_decisions')) OR (Required = 0 AND Feed IN ('defect_evidence','attendance_evidence','holding_evidence'))"
+      CK_ObservationFeedReceipt_Usable: "Status NOT IN ('ROWS','CERTIFIED_EMPTY') OR Complete = 1"
 
   - name: focus.ObservationQuarantine
     domain: S11
@@ -115,7 +118,7 @@ tables:
       - DedupeKey varchar(256) NOT NULL | Idempotency key.
       - Feed varchar(32) NULL | Source feed (NULL for derived/commitment events).
       - Origin varchar(12) NOT NULL | SOURCE (producer fact), REPORTED (claim from the floor, never credit) or DERIVED.
-      - EventType varchar(48) NOT NULL | STARTED, PROGRESS, COMPLETED, REOPENED, VOIDED, CANCELLED, DETABBED, CORRECTION, COMMITMENT_ESTABLISHED, COMMITMENT_CHANGED, …
+      - EventType varchar(48) NOT NULL | Lifecycle kinds STARTED, PROGRESS (verified segment units), COMPLETED (whole phase), REPORTED_COMPLETION (always a claim), CANCELLED, DETABBED, TERMINAL_STATUS, REOPENED, VOIDED, CORRECTION, SEQUENCE_VIOLATION, OOS_DISCRETIONARY; DISAPPEARED (derived by FOCUS only, never accepted from a feed); delivery-commitment events COMMITMENT_ESTABLISHED, COMMITMENT_CHANGED, COMMITMENT_BAD_NEWS, COMMITMENT_COHORT_EXIT.
       - LineNumber int NULL | Aircraft line.
       - JobId varchar(80) NULL | Job transport id.
       - PhaseId varchar(80) NULL | Phase transport id.
@@ -139,6 +142,8 @@ tables:
       CK_Event_Origin: "Origin IN ('SOURCE','REPORTED','DERIVED')"
       CK_Event_Clocks: "RecordedAtUtc <= ObservedAtUtc AND ObservedAtUtc <= IngestedAtUtc"
       CK_Event_Reported: "Origin <> 'REPORTED' OR Verified = 0"
+      CK_Event_Disappeared: "EventType <> 'DISAPPEARED' OR Origin = 'DERIVED'"
+      CK_Event_ReportedKind: "EventType <> 'REPORTED_COMPLETION' OR Verified = 0"
     indexes:
       IX_Event_Phase: {cols: [ScopeKey, PhaseId, EffectiveAtUtc], include: [EventType, Verified, IngestedAtUtc]}
       IX_Event_Ingested: {cols: [ScopeKey, IngestedAtUtc], include: [EventType, PhaseId]}
@@ -213,7 +218,13 @@ tables:
     columns:
       - AmendmentId varchar(80) NOT NULL | AMD-<sha256(scope|amendment key)>.
       - ScopeKey nvarchar(128) NOT NULL | Business scope.
-      - GoalId varchar(80) NOT NULL | Goal amended.
+      - GoalId varchar(80) NOT NULL | Goal amended (the goal of record of the team-shift; a zero-minute goal row is created when B0 = 0).
+      - UnitId varchar(80) NOT NULL | UNIT-<sha256(goal id|phase id|AMENDMENT)> — the new earning unit (origin AMENDMENT). Claims and decisions may name it.
+      - JobId varchar(80) NOT NULL | Job transport id of the added phase.
+      - PhaseId varchar(80) NOT NULL | Phase transport id of the added phase (one whole phase per amendment; no segment).
+      - LineNumber int NOT NULL | Aircraft line.
+      - Soi varchar(40) NOT NULL | Shop order instance id (native).
+      - Basis varchar(32) NOT NULL | ASSIGNED_IN_ACCEPTED_PLAN (dispatched in an accepted plan) or QUALIFIED_POOL_HEADROOM (qualified spare capacity after planned duties); FEED when it came from the goal_amendments feed (producer-asserted feasibility).
       - AddedPersonMinutesDisplay decimal(19,6) NOT NULL | Standard person-minutes added (exact in payload).
       - FeasibilityRef nvarchar(400) NOT NULL | Readiness/crew feasibility evidence (same rule as Team Lead proposals).
       - Authority nvarchar(128) NOT NULL | Approver subject.
@@ -224,8 +235,12 @@ tables:
     pk: [AmendmentId]
     fks:
       - {name: FK_GoalAmendment_Goal, cols: [GoalId], ref: "focus.FrozenGoal(GoalId)"}
+    unique:
+      UX_GoalAmendment_Unit: [UnitId]
+      UX_GoalAmendment_GoalPhase: [GoalId, PhaseId]
     checks:
       CK_GoalAmendment_Minutes: "AddedPersonMinutesDisplay > 0"
+      CK_GoalAmendment_Basis: "Basis IN ('ASSIGNED_IN_ACCEPTED_PLAN','QUALIFIED_POOL_HEADROOM','FEED')"
 
   - name: focus.DisruptionClaim
     domain: S11
@@ -246,9 +261,11 @@ tables:
       - Cause varchar(32) NOT NULL | One of the eight cause codes.
       - Status varchar(16) NOT NULL | PROPOSED (auto-attributed), SUBMITTED or WITHDRAWN.
       - Attribution varchar(8) NOT NULL | AUTO or MANUAL.
-      - OriginTeam nvarchar(80) NULL | Team the cause originated from (explicit evidence only).
+      - GoalTeam nvarchar(80) NOT NULL | Team of the goal the claim is against (denormalized so origin rules are enforceable here).
+      - OriginTeam nvarchar(80) NULL | Team the cause originated from (explicit evidence only; for REWORK_INJECTION it must be cited defect evidence).
       - ExecutingTeam nvarchar(80) NULL | Team that executed the affected work.
-      - Notes nvarchar(2000) NULL | Required (>= 10 chars) when SUBMITTED with SAME_TEAM_PREDECESSOR or DURATION_OVERRUN.
+      - Notes nvarchar(2000) NULL | Required (>= 10 chars, policy disruption.notes_min_chars) when SUBMITTED with SAME_TEAM_PREDECESSOR or DURATION_OVERRUN.
+      - EvidenceRefCount int NOT NULL | Number of explicit evidence citations (ATTENDANCE:…, HOLDING:…, DEFECT:…, PART:…, PREDECESSOR:…). A SUBMITTED claim of any cause except SAME_TEAM_PREDECESSOR and DURATION_OVERRUN needs at least one.
       - ReportedBy nvarchar(128) NOT NULL | Reporter subject.
       - ReportedAtUtc datetime2(6) NOT NULL | Report time.
       - IngestedAtUtc datetime2(6) NOT NULL | Knowledge time.
@@ -264,23 +281,35 @@ tables:
       CK_DisruptionClaim_Status: "Status IN ('PROPOSED','SUBMITTED','WITHDRAWN')"
       CK_DisruptionClaim_Attribution: "Attribution IN ('AUTO','MANUAL')"
       CK_DisruptionClaim_Notes: "Status <> 'SUBMITTED' OR Cause NOT IN ('SAME_TEAM_PREDECESSOR','DURATION_OVERRUN') OR LEN(Notes) >= 10"
+      CK_DisruptionClaim_Evidence: "EvidenceRefCount >= 0 AND (Status <> 'SUBMITTED' OR Cause IN ('SAME_TEAM_PREDECESSOR','DURATION_OVERRUN') OR EvidenceRefCount >= 1)"
+      CK_DisruptionClaim_CrossTeam: "Status <> 'SUBMITTED' OR Cause <> 'CROSS_TEAM_PREDECESSOR' OR (OriginTeam IS NOT NULL AND OriginTeam <> GoalTeam)"
+      CK_DisruptionClaim_SameTeam: "Cause <> 'SAME_TEAM_PREDECESSOR' OR OriginTeam IS NULL OR OriginTeam = GoalTeam"
+      CK_DisruptionClaim_AutoProposed: "Status <> 'PROPOSED' OR Attribution = 'AUTO'"
 
   - name: focus.ClaimUnit
     domain: S11
     kind: observation
-    purpose: The frozen earning units a claim names (normalized for reporting; relief is computed only by the evaluator).
+    purpose: >-
+      The earning units a claim names — original frozen units (focus.GoalUnit) or units added by an approved amendment
+      (focus.GoalAmendment) — each referentially enforced. Normalized for reporting; relief is computed only by the evaluator.
     grain: one row per (ClaimId, UnitId)
-    writer: evaluator role
+    writer: evaluator via usp_RecordClaim
     readers: [app reader]
     lifecycle: append_only
     retention: forever
     columns:
       - ClaimId varchar(80) NOT NULL | Claim.
-      - UnitId varchar(80) NOT NULL | Frozen earning unit.
+      - UnitId varchar(80) NOT NULL | Earning unit named.
+      - UnitOrigin varchar(10) NOT NULL | ORIGINAL (frozen at acceptance) or AMENDMENT (added during the shift).
+      - OriginalUnitId varchar(80) NULL | Equals UnitId when UnitOrigin = ORIGINAL (FK to focus.GoalUnit).
+      - AmendmentUnitId varchar(80) NULL | Equals UnitId when UnitOrigin = AMENDMENT (FK to focus.GoalAmendment.UnitId).
     pk: [ClaimId, UnitId]
     fks:
       - {name: FK_ClaimUnit_Claim, cols: [ClaimId], ref: "focus.DisruptionClaim(ClaimId)"}
-      - {name: FK_ClaimUnit_Unit, cols: [UnitId], ref: "focus.GoalUnit(UnitId)"}
+      - {name: FK_ClaimUnit_OriginalUnit, cols: [OriginalUnitId], ref: "focus.GoalUnit(UnitId)"}
+      - {name: FK_ClaimUnit_AmendmentUnit, cols: [AmendmentUnitId], ref: "focus.GoalAmendment(UnitId)"}
+    checks:
+      CK_ClaimUnit_Origin: "(UnitOrigin = 'ORIGINAL' AND OriginalUnitId = UnitId AND AmendmentUnitId IS NULL) OR (UnitOrigin = 'AMENDMENT' AND AmendmentUnitId = UnitId AND OriginalUnitId IS NULL)"
 
   - name: focus.ExcusalDecision
     domain: S11
@@ -302,38 +331,70 @@ tables:
       - ReviewTrack varchar(16) NOT NULL | STANDARD or PLAN_CHURN (PLAN_CHURN is reviewed separately).
       - AuthoritySubject nvarchar(128) NOT NULL | Reviewer subject.
       - AuthorityRole varchar(32) NOT NULL | Granted role used (excusal_decider).
-      - IsException bit NOT NULL | Decision outside normal rules (flagged for audit).
+      - IsException bit NOT NULL | 1 when an APPROVED decision relieves a cause outside the five nominally excusable ones (recorded exception; needs a substantive reason).
+      - Reason nvarchar(2000) NOT NULL | The decider's reason (shown in the review queue). At least 1 character; at least 10 (disruption.notes_min_chars) for REJECTED and for exception approvals.
       - DecisionAtUtc datetime2(6) NOT NULL | Decision time.
       - IngestedAtUtc datetime2(6) NOT NULL | Knowledge time.
       - SupersedesDecisionId varchar(80) NULL | Decision this appeal supersedes.
       - ContentSha char(64) NOT NULL | Hash.
       - Payload varbinary(max) NOT NULL | Canonical decision (claim ids, approved unit ids, reason).
     pk: [DecisionId]
+    unique:
+      UX_ExcusalDecision_SupersededOnce: [SupersedesDecisionId]
     fks:
       - {name: FK_ExcusalDecision_Goal, cols: [GoalId], ref: "focus.FrozenGoal(GoalId)"}
       - {name: FK_ExcusalDecision_Supersedes, cols: [SupersedesDecisionId], ref: "focus.ExcusalDecision(DecisionId)"}
     checks:
       CK_ExcusalDecision_Decision: "Decision IN ('APPROVED','REJECTED','PENDING')"
       CK_ExcusalDecision_Track: "ReviewTrack IN ('STANDARD','PLAN_CHURN')"
+      CK_ExcusalDecision_Reason: "LEN(Reason) >= 1 AND (Decision <> 'REJECTED' OR LEN(Reason) >= 10) AND (IsException = 0 OR LEN(Reason) >= 10)"
+      CK_ExcusalDecision_Exception: "IsException = 0 OR Decision = 'APPROVED'"
+      CK_ExcusalDecision_Role: "AuthorityRole = 'excusal_decider'"
+
+  - name: focus.DecisionClaim
+    domain: S11
+    kind: observation
+    purpose: >-
+      The claims one excusal decision reviewed (every decision: APPROVED, REJECTED or PENDING). Approved units must come
+      from these claims — enforced by FK_DecisionUnit_DecisionClaim.
+    grain: one row per (DecisionId, ClaimId)
+    writer: evaluator via usp_RecordExcusalDecision
+    readers: [app reader, evaluator]
+    lifecycle: append_only
+    retention: forever
+    columns:
+      - DecisionId varchar(80) NOT NULL | Decision.
+      - ClaimId varchar(80) NOT NULL | Reviewed claim (an effective SUBMITTED claim of the same goal at decision time).
+    pk: [DecisionId, ClaimId]
+    fks:
+      - {name: FK_DecisionClaim_Decision, cols: [DecisionId], ref: "focus.ExcusalDecision(DecisionId)"}
+      - {name: FK_DecisionClaim_Claim, cols: [ClaimId], ref: "focus.DisruptionClaim(ClaimId)"}
 
   - name: focus.DecisionUnit
     domain: S11
     kind: observation
     purpose: The units an APPROVED decision excuses (normalized for reporting; the evaluator applies the union and caps).
     grain: one row per (DecisionId, UnitId)
-    writer: evaluator role
+    writer: evaluator via usp_RecordExcusalDecision
     readers: [app reader]
     lifecycle: append_only
     retention: forever
     columns:
       - DecisionId varchar(80) NOT NULL | Decision.
-      - UnitId varchar(80) NOT NULL | Approved unit.
+      - UnitId varchar(80) NOT NULL | Approved unit (must be named by the claim; never an earned unit).
       - ClaimId varchar(80) NOT NULL | Claim the approval answers.
+      - UnitOrigin varchar(10) NOT NULL | ORIGINAL or AMENDMENT.
+      - OriginalUnitId varchar(80) NULL | Equals UnitId when ORIGINAL.
+      - AmendmentUnitId varchar(80) NULL | Equals UnitId when AMENDMENT.
     pk: [DecisionId, UnitId]
     fks:
       - {name: FK_DecisionUnit_Decision, cols: [DecisionId], ref: "focus.ExcusalDecision(DecisionId)"}
-      - {name: FK_DecisionUnit_Unit, cols: [UnitId], ref: "focus.GoalUnit(UnitId)"}
-      - {name: FK_DecisionUnit_Claim, cols: [ClaimId], ref: "focus.DisruptionClaim(ClaimId)"}
+      - {name: FK_DecisionUnit_ClaimUnit, cols: [ClaimId, UnitId], ref: "focus.ClaimUnit(ClaimId, UnitId)"}
+      - {name: FK_DecisionUnit_DecisionClaim, cols: [DecisionId, ClaimId], ref: "focus.DecisionClaim(DecisionId, ClaimId)"}
+      - {name: FK_DecisionUnit_OriginalUnit, cols: [OriginalUnitId], ref: "focus.GoalUnit(UnitId)"}
+      - {name: FK_DecisionUnit_AmendmentUnit, cols: [AmendmentUnitId], ref: "focus.GoalAmendment(UnitId)"}
+    checks:
+      CK_DecisionUnit_Origin: "(UnitOrigin = 'ORIGINAL' AND OriginalUnitId = UnitId AND AmendmentUnitId IS NULL) OR (UnitOrigin = 'AMENDMENT' AND AmendmentUnitId = UnitId AND OriginalUnitId IS NULL)"
 
   - name: focus.SequenceViolation
     domain: S11
@@ -352,19 +413,26 @@ tables:
       - ScopeKey nvarchar(128) NOT NULL | Business scope.
       - PhaseId varchar(80) NOT NULL | Phase started/finished out of sequence.
       - EffectiveAtUtc datetime2(6) NOT NULL | When the violating start/finish happened.
-      - TriggerKind varchar(8) NOT NULL | START or FINISH.
-      - TriggerEventId varchar(80) NOT NULL | Lifecycle event that triggered it.
-      - IsDiscretionary bit NULL | 1 = crew chose it (charged); 0 = directed/forced (not charged); NULL = unclassified (makes the affected credit unknown).
-      - Classification varchar(48) NOT NULL | OUT_OF_SEQUENCE_BY_CHOICE, DIRECTED, EMERGENCY, UNCLASSIFIED.
+      - TriggerKind varchar(8) NOT NULL | START (actual start before a hard FS/SS predecessor was satisfied) or FINISH (finish before a hard FF predecessor finished).
+      - TriggerSource varchar(8) NOT NULL | EVENT (a STARTED/COMPLETED/PROGRESS/SEQUENCE_VIOLATION lifecycle fact) or INTERVAL (an actual clock interval start).
+      - TriggerEventId varchar(80) NULL | Lifecycle event that triggered it (TriggerSource = EVENT).
+      - TriggerIntervalId varchar(80) NULL | Actual interval that triggered it (TriggerSource = INTERVAL). A later void of the interval stops the charge (TRIGGER_EVIDENCE_VOIDED) but never deletes this record.
+      - IsDiscretionary bit NULL | 1 = the crew chose it (charged once in O for planned work; off-plan work so started earns no credit); 0 = not discretionary (no charge); NULL = unclassified (the affected charge or credit is unknown, so the evaluation is unknown).
+      - Classification varchar(48) NOT NULL | From what was known at the start (facts recorded before it) — DIRECTED (explicit directive), STARTED_WITH_KNOWN_INCOMPLETE_PREDECESSOR (discretionary), FINISHED_WITH_KNOWN_INCOMPLETE_PREDECESSOR (FF finish; discretionary), RELIED_ON_RECORDED_COMPLETION (a later void/reopen exposed the gap; not discretionary) or UNCLASSIFIED.
       - GraphSnapshotId varchar(80) NOT NULL | Snapshot whose graph was used.
       - DetectedAtUtc datetime2(6) NOT NULL | Detection time.
       - ContentSha char(64) NOT NULL | Hash.
       - Payload varbinary(max) NOT NULL | Canonical violation (incomplete predecessor evidence).
     pk: [ViolationId]
+    indexes:
+      IX_SequenceViolation_Phase: {cols: [ScopeKey, PhaseId, EffectiveAtUtc], include: [Classification, IsDiscretionary]}
     fks:
       - {name: FK_SequenceViolation_Event, cols: [TriggerEventId], ref: "focus.Event(EventId)"}
+      - {name: FK_SequenceViolation_Interval, cols: [TriggerIntervalId], ref: "focus.ActualInterval(IntervalId)"}
       - {name: FK_SequenceViolation_Snapshot, cols: [GraphSnapshotId], ref: "focus.Snapshot(SnapshotId)"}
     checks:
       CK_SequenceViolation_Trigger: "TriggerKind IN ('START','FINISH')"
-      CK_SequenceViolation_Class: "Classification IN ('OUT_OF_SEQUENCE_BY_CHOICE','DIRECTED','EMERGENCY','UNCLASSIFIED')"
-      CK_SequenceViolation_Consistent: "(Classification = 'UNCLASSIFIED' AND IsDiscretionary IS NULL) OR (Classification = 'OUT_OF_SEQUENCE_BY_CHOICE' AND IsDiscretionary = 1) OR (Classification IN ('DIRECTED','EMERGENCY') AND IsDiscretionary = 0)"
+      CK_SequenceViolation_Class: "Classification IN ('DIRECTED','STARTED_WITH_KNOWN_INCOMPLETE_PREDECESSOR','FINISHED_WITH_KNOWN_INCOMPLETE_PREDECESSOR','RELIED_ON_RECORDED_COMPLETION','UNCLASSIFIED')"
+      CK_SequenceViolation_Consistent: "(Classification = 'UNCLASSIFIED' AND IsDiscretionary IS NULL) OR (Classification IN ('STARTED_WITH_KNOWN_INCOMPLETE_PREDECESSOR','FINISHED_WITH_KNOWN_INCOMPLETE_PREDECESSOR') AND IsDiscretionary = 1) OR (Classification IN ('DIRECTED','RELIED_ON_RECORDED_COMPLETION') AND IsDiscretionary = 0)"
+      CK_SequenceViolation_TriggerClass: "Classification <> 'FINISHED_WITH_KNOWN_INCOMPLETE_PREDECESSOR' OR TriggerKind = 'FINISH'"
+      CK_SequenceViolation_Source: "(TriggerSource = 'EVENT' AND TriggerEventId IS NOT NULL AND TriggerIntervalId IS NULL) OR (TriggerSource = 'INTERVAL' AND TriggerIntervalId IS NOT NULL AND TriggerEventId IS NULL)"

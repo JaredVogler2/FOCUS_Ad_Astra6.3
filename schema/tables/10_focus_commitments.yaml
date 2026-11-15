@@ -20,7 +20,7 @@ tables:
       - PhaseId varchar(80) NOT NULL | Phase transport id.
       - IncumbentAssignmentId varchar(80) NOT NULL | Assignment id in the incumbent (previous accepted) plan.
       - DayOffset int NOT NULL | Calendar day offset of the incumbent start from the new plan's cutoff date (0, 1, 2 defended; 3+ OUT_OF_HORIZON).
-      - Outcome varchar(16) NOT NULL | KEPT, CREW_CHANGED, MOVED, DEFERRED, UNSAFE, OUT_OF_HORIZON or COMPLETED.
+      - Outcome varchar(16) NOT NULL | KEPT, CREW_CHANGED, MOVED, DEFERRED, UNSAFE, OUT_OF_HORIZON, COMPLETED, PERFORMED (actually started; physical carry-in, not defeasible) or MERGED (segment merged into a continuing assignment).
       - Attempt1Result nvarchar(400) NOT NULL | Result of the exact slot + exact crew attempt (OK or the blocking reason codes).
       - Attempt2Result nvarchar(400) NOT NULL | Result of the same slot + alternate full crew attempt (OK, NOT_TRIED or reason codes).
       - Reason nvarchar(400) NOT NULL | Why the final outcome happened (visible to leads).
@@ -29,9 +29,9 @@ tables:
     fks:
       - {name: FK_CommitmentResult_Plan, cols: [PlanId], ref: "focus.PublishedPlan(PlanId)"}
     checks:
-      CK_CommitmentResult_Outcome: "Outcome IN ('KEPT','CREW_CHANGED','MOVED','DEFERRED','UNSAFE','OUT_OF_HORIZON','COMPLETED')"
+      CK_CommitmentResult_Outcome: "Outcome IN ('KEPT','CREW_CHANGED','MOVED','DEFERRED','UNSAFE','OUT_OF_HORIZON','COMPLETED','PERFORMED','MERGED')"
       CK_CommitmentResult_Offset: "DayOffset >= 0"
-      CK_CommitmentResult_Assignment: "(Outcome IN ('KEPT','CREW_CHANGED','MOVED') AND NewAssignmentId IS NOT NULL) OR (Outcome IN ('DEFERRED','UNSAFE','COMPLETED','OUT_OF_HORIZON'))"
+      CK_CommitmentResult_Assignment: "(Outcome IN ('KEPT','CREW_CHANGED','MOVED') AND NewAssignmentId IS NOT NULL) OR (Outcome IN ('DEFERRED','UNSAFE','COMPLETED','OUT_OF_HORIZON','PERFORMED','MERGED'))"
     indexes:
       IX_CommitmentResult_Line: {cols: [PlanId, LineNumber], include: [Outcome, DayOffset]}
 

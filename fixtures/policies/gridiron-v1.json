@@ -1,0 +1,149 @@
+{
+  "schema_version": 2,
+  "type": "PolicyFile",
+  "policy_key": "gridiron-v1",
+  "revision": 1,
+  "scope": "DEMO",
+  "mode": "fixture",
+  "purpose": "GRIDIRON",
+  "effective_from_utc": "2026-01-01T00:00:00Z",
+  "effective_to_utc": null,
+  "includes": [],
+  "note": "Gridiron governance keys decided for the rebuild. Rating-model and simulation parameters are defined in docs/reference/12_GRIDIRON.md and are added to this bundle (new revision) by stage 24/25.",
+  "values": {
+    "gridiron.enabled": {
+      "value": true,
+      "unit": "flag",
+      "authority": "fixture_default",
+      "ref": "C61"
+    },
+    "gridiron.player_cards.enabled": {
+      "value": false,
+      "unit": "flag",
+      "authority": "open_decision",
+      "ref": "OD-19; C62"
+    },
+    "gridiron.player_cards.fixture_synthetic_enabled": {
+      "value": true,
+      "unit": "flag",
+      "authority": "fixture_default",
+      "ref": "C62"
+    },
+    "gridiron.player_cards.opt_in_required": {
+      "value": true,
+      "unit": "flag",
+      "authority": "manual_specified",
+      "ref": "C62"
+    },
+    "gridiron.player_cards.visibility": {
+      "value": "SELF_AND_OWN_TEAM_LEADS",
+      "unit": "enum",
+      "authority": "manual_specified",
+      "ref": "C62"
+    },
+    "gridiron.individual_leaderboard.enabled": {
+      "value": false,
+      "unit": "flag",
+      "authority": "manual_specified",
+      "ref": "C62"
+    },
+    "gridiron.week_basis": {
+      "value": "ISO_WEEK_OF_SHIFT_START_DATE",
+      "unit": "enum",
+      "authority": "manual_specified",
+      "ref": "C61"
+    },
+    "gridiron.week_close": {
+      "value": "AFTER_LAST_CREDIT_DEADLINE_AND_EVALUATE",
+      "unit": "enum",
+      "authority": "manual_specified",
+      "ref": "C61"
+    },
+    "gridiron.neutral_week_rule": {
+      "value": "NO_PLANNED_WORK_IS_NEUTRAL",
+      "unit": "enum",
+      "authority": "manual_specified",
+      "ref": "C63"
+    },
+    "gridiron.unknown_feed_rule": {
+      "value": "MISSING_OR_UNCERTIFIED_FEED_MAKES_CARD_UNKNOWN",
+      "unit": "enum",
+      "authority": "manual_specified",
+      "ref": "C63"
+    },
+    "gridiron.reconciliation": {
+      "value": "FAIL_CLOSED",
+      "unit": "enum",
+      "authority": "manual_specified",
+      "ref": "C63"
+    },
+    "gridiron.seed_derivation": {
+      "value": "SHA256_LEAGUE_SEASON_WEEK_MATCHUP_TO_SIGNED_BIGINT",
+      "unit": "enum",
+      "authority": "manual_specified",
+      "ref": "C64"
+    },
+    "gridiron.forbidden_terms": {
+      "value": [
+        "score",
+        "grade"
+      ],
+      "unit": "list",
+      "authority": "manual_specified",
+      "ref": "C61"
+    },
+    "gridiron.labor_efficiency_measures": {
+      "value": false,
+      "unit": "flag",
+      "authority": "open_decision",
+      "ref": "DEC-32"
+    },
+    "gridiron.criticality_weighting": {
+      "value": false,
+      "unit": "flag",
+      "authority": "open_decision",
+      "ref": "DEC-31"
+    },
+    "gridiron.contrast_min_text": {
+      "value": "4.5",
+      "unit": "ratio",
+      "authority": "manual_specified",
+      "ref": "C65"
+    },
+    "gridiron.contrast_min_graphics": {
+      "value": "3.0",
+      "unit": "ratio",
+      "authority": "manual_specified",
+      "ref": "C65"
+    }
+  },
+  "open_decisions": [
+    {
+      "id": "DEC-31",
+      "topic": "Whether criticality weights team scores (and Gridiron ratings)",
+      "keys": [
+        "gridiron.criticality_weighting"
+      ],
+      "fixture_choice": false,
+      "live_effect": "Gap DEC-31 (INFO): ratings are not weighted by criticality."
+    },
+    {
+      "id": "DEC-32",
+      "topic": "Labor efficiency / work-beyond-plan measures",
+      "keys": [
+        "gridiron.labor_efficiency_measures"
+      ],
+      "fixture_choice": false,
+      "live_effect": "Gap DEC-32 (INFO): no labor-efficiency measure is used; attributes that depend on one are unavailable."
+    },
+    {
+      "id": "OD-19",
+      "topic": "Gridiron personal player cards",
+      "keys": [
+        "gridiron.player_cards.enabled"
+      ],
+      "fixture_choice": false,
+      "live_effect": "Gap OD-19 (scope POLICY, INFO): player-card endpoints return PLAYER_CARDS_DISABLED in live mode; team cards only."
+    }
+  ]
+}

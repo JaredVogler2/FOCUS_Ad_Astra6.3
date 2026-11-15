@@ -20,7 +20,7 @@ tables:
       - WorkerRunId varchar(80) NULL | Worker run that produced it (schedule/scenario commands).
       - IncumbentPlanId varchar(80) NULL | Accepted plan defended as incumbent (task commitments), if any.
       - AlgorithmVersion varchar(64) NOT NULL | Scheduler version string.
-      - StopReason varchar(32) NOT NULL | MOVE_LIMIT, DEADLINE, NO_IMPROVING_MOVE, CANCELLED or SOLVER_STATUS.
+      - StopReason varchar(32) NOT NULL | MOVE_LIMIT, DEADLINE, NO_IMPROVING_MOVE, CANCELLED, SOLVER_STATUS or REPAIR (a repair-mode candidate, D-22).
       - SolverStatus varchar(16) NOT NULL | DISABLED, UNAVAILABLE, TIMEOUT, INVALID, NO_IMPROVEMENT or IMPROVED (optional CP-SAT probe).
       - GlobalOptimalityProven bit NOT NULL | Always 0 for the heuristic; 1 only with a proof over the complete modeled problem.
       - Seed bigint NOT NULL | Deterministic search seed (policy search.seed).
@@ -50,7 +50,7 @@ tables:
     checks:
       CK_CandidatePlan_Purpose: "Purpose IN ('EXECUTABLE','FORECAST','SCENARIO')"
       CK_CandidatePlan_Mode: "Mode IN ('FULL_SOLVE','REPAIR')"
-      CK_CandidatePlan_Stop: "StopReason IN ('MOVE_LIMIT','DEADLINE','NO_IMPROVING_MOVE','CANCELLED','SOLVER_STATUS')"
+      CK_CandidatePlan_Stop: "StopReason IN ('MOVE_LIMIT','DEADLINE','NO_IMPROVING_MOVE','CANCELLED','SOLVER_STATUS','REPAIR')"
       CK_CandidatePlan_Solver: "SolverStatus IN ('DISABLED','UNAVAILABLE','TIMEOUT','INVALID','NO_IMPROVEMENT','IMPROVED')"
       CK_CandidatePlan_Steering: "CostSteering IN ('full','partial','none')"
       CK_CandidatePlan_Counts: "AircraftTotal = CostKnownAircraft + CostUnknownAircraft AND NvaMinutes >= 0 AND OvertimeMinutes >= 0 AND CrewChanges >= 0 AND UnplacedForCapacity >= 0 AND DefendedCommitments >= ExactCommitments AND ExactCommitments >= 0"

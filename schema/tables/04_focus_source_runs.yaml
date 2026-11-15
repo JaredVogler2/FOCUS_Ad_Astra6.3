@@ -56,7 +56,10 @@ tables:
     writer: source worker (while the run is CAPTURING)
     readers: [source worker, validator, auditors]
     lifecycle: sealed_with_run
-    retention: with its SourceRun; PayloadGzip of runs older than 400 days not referenced by an accepted plan may be purged (SOURCE_ROWS)
+    sealed_by: {column: SourceRunId, ref: "focus.SourceRun(SourceRunId)"}
+    trigger_error: 51110
+    retention_delete: true
+    retention: "with its SourceRun; datasets of runs older than 400 days that no snapshot of an accepted plan references may be deleted by the retention role (SOURCE_ROWS)"
     columns:
       - SourceDatasetId varchar(80) NOT NULL | DS-<sha256(run id|dataset name)>.
       - SourceRunId varchar(80) NOT NULL | Owning run.
@@ -85,7 +88,7 @@ tables:
       CK_SourceDataset_Empty: "ReceiptStatus <> 'ROWS' OR RowsCaptured > 0"
     rules:
       - A reader that fails or times out records FAILED, never an empty ROWS result (A05).
-      - Trigger TR_SourceDataset_Sealed rejects INSERT/UPDATE/DELETE once the run is not CAPTURING (error 51020).
+      - Trigger TR_SourceDataset_Sealed rejects INSERT/UPDATE/DELETE once the run is not CAPTURING (error 51110).
 
   - name: focus.SourceHead
     domain: S04
@@ -121,6 +124,8 @@ tables:
     writer: source worker (while the run is CAPTURING)
     readers: [app reader, pipeline status, operators]
     lifecycle: sealed_with_run
+    sealed_by: {column: SourceRunId, ref: "focus.SourceRun(SourceRunId)"}
+    retention_delete: true
     retention: with its SourceRun
     columns:
       - SourceRunId varchar(80) NOT NULL | Owning run.

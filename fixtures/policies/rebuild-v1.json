@@ -1,0 +1,1321 @@
+{
+  "schema_version": 2,
+  "type": "PolicyFile",
+  "policy_key": "rebuild-v1",
+  "revision": 1,
+  "scope": "DEMO",
+  "mode": "fixture",
+  "purpose": "ALL",
+  "effective_from_utc": "2026-01-01T00:00:00Z",
+  "effective_to_utc": null,
+  "includes": [
+    "shift-fixture-v1.json"
+  ],
+  "note": "Planning bundle. Its semantic hash (values + units + authority) is the plan's PolicySha; grading and Gridiron bundles are separate so changing them never invalidates an incumbent or a plan.",
+  "values": {
+    "scope.all_wip": {
+      "value": true,
+      "unit": "flag",
+      "authority": "user_requirement",
+      "ref": "S01, S09; D-32"
+    },
+    "scope.fixed_line_cap": {
+      "value": null,
+      "unit": "aircraft",
+      "authority": "user_requirement",
+      "ref": "S01"
+    },
+    "scope.default_basis": {
+      "value": "ALL_WIP",
+      "unit": "enum",
+      "authority": "user_requirement",
+      "ref": "S01; D-32"
+    },
+    "scope.status_classes": {
+      "value": {
+        "COMPLETE": "TERMINAL_COMPLETE",
+        "AVAILABLE": "OPEN",
+        "PLANNED": "OPEN",
+        "IDLE": "OPEN",
+        "IN WORK": "IN_PROGRESS",
+        "PREVIEW": "OPEN_FORECAST_ONLY",
+        "FORECASTED": "OPEN_FORECAST_ONLY",
+        "ON HOLD": "BLOCKED_HOLD",
+        "REVISIONHOLD": "BLOCKED_HOLD",
+        "FAILPREVIEW": "BLOCKED_SOURCE",
+        "UNRELEASED": "BLOCKED_UNRELEASED"
+      },
+      "unit": "map",
+      "authority": "open_decision",
+      "ref": "OD-13"
+    },
+    "commitment.enabled": {
+      "value": true,
+      "unit": "flag",
+      "authority": "user_requirement",
+      "ref": "S09, S12"
+    },
+    "commitment.horizon_calendar_days": {
+      "value": 3,
+      "unit": "calendar days",
+      "authority": "user_requirement",
+      "ref": "S09, S12"
+    },
+    "commitment.attempts": {
+      "value": [
+        "EXACT_INCUMBENT",
+        "SAME_SLOT_ALTERNATE_CREW"
+      ],
+      "unit": "list",
+      "authority": "user_requirement",
+      "ref": "S12"
+    },
+    "commitment.after_attempts": {
+      "value": "MINIMAL_AUDITED_MOVE_OR_DEFER",
+      "unit": "enum",
+      "authority": "manual_specified",
+      "ref": "S12"
+    },
+    "forecast.hysteresis_days": {
+      "value": 2,
+      "unit": "calendar days",
+      "authority": "user_requirement",
+      "ref": "S09, S12"
+    },
+    "forecast.bad_news_days": {
+      "value": 7,
+      "unit": "calendar days",
+      "authority": "user_requirement",
+      "ref": "S09, S12"
+    },
+    "forecast.confirmation_runs": {
+      "value": 2,
+      "unit": "accepted runs",
+      "authority": "manual_specified",
+      "ref": "S09, S12"
+    },
+    "forecast.tolerance_days": {
+      "value": 1,
+      "unit": "calendar days",
+      "authority": "manual_specified",
+      "ref": "S09, S12"
+    },
+    "forecast.delivery_commitment_purpose": {
+      "value": "FORECAST",
+      "unit": "enum",
+      "authority": "open_decision",
+      "ref": "OD-14"
+    },
+    "goals.obligation_days": {
+      "value": 1,
+      "unit": "local days",
+      "authority": "manual_specified",
+      "ref": "S13 GOAL FREEZE"
+    },
+    "dispatch.max_source_age_hours": {
+      "value": 24,
+      "unit": "hours",
+      "authority": "fixture_default",
+      "ref": "S13 DISPATCH"
+    },
+    "admission.max_source_age_hours": {
+      "value": {
+        "master_task_list": 36,
+        "pnet_dag": 36,
+        "flow_budget": 36,
+        "buyoff_plan": 36,
+        "inspection_counts": 36,
+        "etracs_active": 36,
+        "etracs_history": 36,
+        "actual_labor": 36,
+        "labor_shift": 36,
+        "person_team_map": 36,
+        "attendance_shift": 18,
+        "neo_graph_rework": 48,
+        "soi_cert_requirements": 48,
+        "mechanic_certs": 48,
+        "cert_course_map": 168,
+        "dept_team_skill_ref": 168,
+        "cday_op_plan": 240,
+        "cs_windows": 240
+      },
+      "unit": "hours per dataset",
+      "authority": "fixture_default",
+      "ref": "S05 step 5"
+    },
+    "admission.max_capture_skew_minutes": {
+      "value": 30,
+      "unit": "minutes",
+      "authority": "fixture_default",
+      "ref": "S05 step 5"
+    },
+    "admission.live_requires_stage_receipt": {
+      "value": true,
+      "unit": "flag",
+      "authority": "manual_specified",
+      "ref": "10_PIPELINE_AND_OPERATIONS.md §9 (C1, C24)"
+    },
+    "crew.rare_holders_max": {
+      "value": 2,
+      "unit": "people",
+      "authority": "fixture_default",
+      "ref": "S11 SCARCITY"
+    },
+    "crew.search_bound_combinations": {
+      "value": 2000,
+      "unit": "combinations",
+      "authority": "fixture_default",
+      "ref": "S07 role matching step 4"
+    },
+    "activation.fraction_numerator": {
+      "value": 85,
+      "unit": "integer",
+      "authority": "user_requirement",
+      "ref": "S01, S09, S11"
+    },
+    "activation.fraction_denominator": {
+      "value": 100,
+      "unit": "integer",
+      "authority": "user_requirement",
+      "ref": "S01, S09, S11"
+    },
+    "activation.minimum_one_exception": {
+      "value": false,
+      "unit": "flag",
+      "authority": "manual_specified",
+      "ref": "S09, S11"
+    },
+    "activation.counted_duty_kinds": {
+      "value": [
+        "WORK",
+        "TRAVEL",
+        "TOOL",
+        "WAIT",
+        "OTHER"
+      ],
+      "unit": "list",
+      "authority": "fixture_default",
+      "ref": "S11"
+    },
+    "travel.same_aircraft_minutes": {
+      "value": 0,
+      "unit": "minutes",
+      "authority": "fixture_default",
+      "ref": "S09, S11"
+    },
+    "travel.changed_aircraft_minutes": {
+      "value": 15,
+      "unit": "minutes",
+      "authority": "fixture_default",
+      "ref": "S09, S11"
+    },
+    "travel.allow_during_protected_windows": {
+      "value": false,
+      "unit": "flag",
+      "authority": "manual_specified",
+      "ref": "S11"
+    },
+    "travel.unknown_origin_minutes": {
+      "value": 15,
+      "unit": "minutes",
+      "authority": "fixture_default",
+      "ref": "S11"
+    },
+    "travel.shift_start_origin": {
+      "value": "MUSTER_AT_FIRST_ASSIGNMENT",
+      "unit": "enum",
+      "authority": "open_decision",
+      "ref": "OD-11"
+    },
+    "tools.reservation_policy": {
+      "value": "NONE_UNLESS_SOURCED",
+      "unit": "enum",
+      "authority": "fixture_default",
+      "ref": "S11"
+    },
+    "qa.total_ip_minutes": {
+      "value": 45,
+      "unit": "minutes",
+      "authority": "user_requirement",
+      "ref": "S01, S09, S10"
+    },
+    "qa.final_minutes": {
+      "value": 45,
+      "unit": "minutes",
+      "authority": "user_requirement",
+      "ref": "S01, S09, S10"
+    },
+    "qa.ip_allocation": {
+      "value": "SOURCED_HOLD_ALLOCATIONS",
+      "unit": "enum",
+      "authority": "manual_specified",
+      "ref": "S10"
+    },
+    "qa.unknown_hold_location": {
+      "value": "BLOCK",
+      "unit": "enum",
+      "authority": "manual_specified",
+      "ref": "S10, P10"
+    },
+    "qa.hold_location_source": {
+      "value": "SUPPLEMENTAL_INSPECTION_HOLDS",
+      "unit": "enum",
+      "authority": "open_decision",
+      "ref": "OD-03"
+    },
+    "qa.crew_during_ip": {
+      "value": "RELEASE",
+      "unit": "enum",
+      "authority": "fixture_default",
+      "ref": "S10"
+    },
+    "qa.standard_includes_inspection_minutes": {
+      "value": false,
+      "unit": "flag",
+      "authority": "fixture_default",
+      "ref": "S10"
+    },
+    "qa.inspector_team": {
+      "value": "QA",
+      "unit": "team code",
+      "authority": "fixture_default",
+      "ref": "S10, S18"
+    },
+    "qa.inspector_cert_groups": {
+      "value": [
+        [
+          "QA"
+        ]
+      ],
+      "unit": "AND/OR groups",
+      "authority": "fixture_default",
+      "ref": "S18"
+    },
+    "qa.other_buyoff_minutes": {
+      "value": 20,
+      "unit": "minutes",
+      "authority": "fixture_default",
+      "ref": "S18"
+    },
+    "duration.default_statistic": {
+      "value": "P75",
+      "unit": "enum",
+      "authority": "user_requirement",
+      "ref": "S01, S08, S09"
+    },
+    "duration.available_statistics": {
+      "value": [
+        "P50",
+        "P55",
+        "MEAN",
+        "P75",
+        "P90"
+      ],
+      "unit": "list",
+      "authority": "user_requirement",
+      "ref": "S01, S08"
+    },
+    "duration.minimum_fixture_sample": {
+      "value": 30,
+      "unit": "episodes",
+      "authority": "manual_specified",
+      "ref": "S08, S09"
+    },
+    "duration.confidence_level": {
+      "value": "0.90",
+      "unit": "probability",
+      "authority": "fixture_default",
+      "ref": "S08"
+    },
+    "duration.stale_after_days": {
+      "value": 365,
+      "unit": "days",
+      "authority": "fixture_default",
+      "ref": "S08, P07"
+    },
+    "duration.rework_classes": {
+      "value": [
+        "NC",
+        "PU",
+        "CI"
+      ],
+      "unit": "list",
+      "authority": "user_requirement",
+      "ref": "S01, S08"
+    },
+    "duration.group_fallback": {
+      "value": [
+        "CLASS_TEAM",
+        "CLASS"
+      ],
+      "unit": "list",
+      "authority": "fixture_default",
+      "ref": "S08"
+    },
+    "duration.total_mechanics_semantics": {
+      "value": "SIMULTANEOUS",
+      "unit": "enum",
+      "authority": "owner_decision",
+      "ref": "OD-01 (owner, 2026-10-31)"
+    },
+    "duration.standard_effort_basis": {
+      "value": "ELAPSED_TIMES_CREW",
+      "unit": "enum",
+      "authority": "fixture_default",
+      "ref": "S08"
+    },
+    "duration.max_segment_minutes": {
+      "value": 240,
+      "unit": "minutes",
+      "authority": "fixture_default",
+      "ref": "S08"
+    },
+    "duration.tick": {
+      "value": "CEIL_MINUTE",
+      "unit": "enum",
+      "authority": "manual_specified",
+      "ref": "S08"
+    },
+    "duration.elapsed_episode_source": {
+      "value": "DURATION_EPISODES_FEED",
+      "unit": "enum",
+      "authority": "open_decision",
+      "ref": "OD-02"
+    },
+    "calendar.generation_selector": {
+      "value": "SINGLE_ACTIVE_LOAD",
+      "unit": "enum",
+      "authority": "fixture_default",
+      "ref": "S05, S09"
+    },
+    "calendar.working_statuses": {
+      "value": [
+        "WORKING"
+      ],
+      "unit": "list",
+      "authority": "manual_specified",
+      "ref": "S09"
+    },
+    "calendar.nonworking_statuses": {
+      "value": [
+        "WEEKEND",
+        "NONWORKING"
+      ],
+      "unit": "list",
+      "authority": "manual_specified",
+      "ref": "S09"
+    },
+    "calendar.coverage_check": {
+      "value": true,
+      "unit": "flag",
+      "authority": "manual_specified",
+      "ref": "D-30"
+    },
+    "calendar.extend_horizon": {
+      "value": false,
+      "unit": "flag",
+      "authority": "manual_specified",
+      "ref": "D-30, DEC-28"
+    },
+    "cs.generation_selector": {
+      "value": "SINGLE_ACTIVE_LOAD",
+      "unit": "enum",
+      "authority": "fixture_default",
+      "ref": "S09"
+    },
+    "cs.date_mode": {
+      "value": "RESOLVED",
+      "unit": "enum",
+      "authority": "open_decision",
+      "ref": "OD-05"
+    },
+    "cs.offset_day_basis": {
+      "value": null,
+      "unit": "enum",
+      "authority": "open_decision",
+      "ref": "OD-05"
+    },
+    "cs.date_instant": {
+      "value": "LOCAL_MIDNIGHT",
+      "unit": "enum",
+      "authority": "fixture_default",
+      "ref": "S09"
+    },
+    "cs.required_for_scheduling": {
+      "value": true,
+      "unit": "flag",
+      "authority": "manual_specified",
+      "ref": "S09"
+    },
+    "cs.hard_latest": {
+      "value": "NONE",
+      "unit": "enum",
+      "authority": "manual_specified",
+      "ref": "S09"
+    },
+    "due.basis": {
+      "value": "CS_PLANNING_PROXY",
+      "unit": "enum",
+      "authority": "owner_decision",
+      "ref": "OD-06 (owner, 2026-11-02); D-31"
+    },
+    "due.proxy_station": {
+      "value": "744",
+      "unit": "station",
+      "authority": "owner_decision",
+      "ref": "OD-06 (owner, 2026-11-02)"
+    },
+    "due.grace_days": {
+      "value": 2,
+      "unit": "calendar days",
+      "authority": "owner_decision",
+      "ref": "OD-06; D-31 (owner, 2026-11-11: 'Lateness begins at 744 unload plus 2 days')"
+    },
+    "due.instant": {
+      "value": "END_OF_LOCAL_DATE",
+      "unit": "enum",
+      "authority": "owner_decision",
+      "ref": "OD-06 (owner, 2026-11-02)"
+    },
+    "rework.started_root_hold": {
+      "value": "CONTINUATION",
+      "unit": "enum",
+      "authority": "fixture_default",
+      "ref": "S10"
+    },
+    "rework.classification_source": {
+      "value": "SUPPLEMENTAL_CLASSIFICATION",
+      "unit": "enum",
+      "authority": "open_decision",
+      "ref": "OD-08"
+    },
+    "parts.date_only_floor": {
+      "value": "END_OF_LOCAL_DATE",
+      "unit": "enum",
+      "authority": "manual_specified",
+      "ref": "S10"
+    },
+    "parts.timestamp_floor": {
+      "value": "CEIL_MINUTE",
+      "unit": "enum",
+      "authority": "manual_specified",
+      "ref": "S10"
+    },
+    "parts.executable_requires_confirmed_receipt": {
+      "value": true,
+      "unit": "flag",
+      "authority": "manual_specified",
+      "ref": "S10, S13"
+    },
+    "parts.unresolved_used_on": {
+      "value": "LINE_CONDITIONAL_BLOCK_EXECUTABLE",
+      "unit": "enum",
+      "authority": "fixture_default",
+      "ref": "S10"
+    },
+    "edges.relationship_map": {
+      "value": {
+        "FINISH <= START": "FS",
+        "START <= START": "SS",
+        "FINISH <= FINISH": "FF",
+        "START <= FINISH": "SF",
+        "CONCURRENT": "CONCURRENT",
+        "NON-CONCURRENT": "NONCONCURRENT"
+      },
+      "unit": "map",
+      "authority": "manual_specified",
+      "ref": "S10"
+    },
+    "edges.hard_flag_map": {
+      "value": {
+        "Y": "HARD",
+        "N": "ADVISORY"
+      },
+      "unit": "map",
+      "authority": "manual_specified",
+      "ref": "S10"
+    },
+    "edges.advisory_mandatory": {
+      "value": false,
+      "unit": "flag",
+      "authority": "manual_specified",
+      "ref": "S10"
+    },
+    "edges.concurrent_mode": {
+      "value": "REQUIRED_OVERLAP",
+      "unit": "enum",
+      "authority": "open_decision",
+      "ref": "OD-07"
+    },
+    "edges.nonconcurrent_mode": {
+      "value": "NO_OVERLAP",
+      "unit": "enum",
+      "authority": "open_decision",
+      "ref": "OD-07"
+    },
+    "qualifications.accepted_date_forms": {
+      "value": [
+        "YYYY/MM/DD",
+        "YYYY-MM-DD",
+        "YYYYMMDD"
+      ],
+      "unit": "list",
+      "authority": "manual_specified",
+      "ref": "S07"
+    },
+    "qualifications.inclusive_expiry": {
+      "value": true,
+      "unit": "flag",
+      "authority": "manual_specified",
+      "ref": "S07"
+    },
+    "qualifications.perpetual_sentinel": {
+      "value": "9999/12/31",
+      "unit": "date text",
+      "authority": "fixture_default",
+      "ref": "S07"
+    },
+    "qualifications.active_statuses": {
+      "value": [
+        "ACTIVE",
+        "CURRENT",
+        "VALID"
+      ],
+      "unit": "list",
+      "authority": "fixture_default",
+      "ref": "S07"
+    },
+    "qualifications.inactive_statuses": {
+      "value": [
+        "EXPIRED",
+        "REVOKED",
+        "SUSPENDED",
+        "INACTIVE"
+      ],
+      "unit": "list",
+      "authority": "fixture_default",
+      "ref": "S07"
+    },
+    "qualifications.full_bundle_every_member": {
+      "value": true,
+      "unit": "flag",
+      "authority": "manual_specified",
+      "ref": "S07"
+    },
+    "qualifications.group_by_critical_process": {
+      "value": false,
+      "unit": "flag",
+      "authority": "fixture_default",
+      "ref": "S07"
+    },
+    "qualifications.no_cert_census_source": {
+      "value": "SUPPLEMENTAL_REQUIREMENT_CENSUS",
+      "unit": "enum",
+      "authority": "open_decision",
+      "ref": "OD-09"
+    },
+    "workforce.assignment_overrides_inference": {
+      "value": true,
+      "unit": "flag",
+      "authority": "manual_specified",
+      "ref": "S07"
+    },
+    "workforce.inference_window_days": {
+      "value": 30,
+      "unit": "days",
+      "authority": "manual_specified",
+      "ref": "S07"
+    },
+    "workforce.inference_stale_after_days": {
+      "value": 7,
+      "unit": "days",
+      "authority": "fixture_default",
+      "ref": "S07"
+    },
+    "workforce.inference_tie_break": {
+      "value": "TEAM_NAME_ASCENDING",
+      "unit": "enum",
+      "authority": "manual_specified",
+      "ref": "S07"
+    },
+    "workforce.executable_availability_bases": {
+      "value": [
+        "ATTENDANCE_CONFIRMED",
+        "SCHEDULED_ROSTER"
+      ],
+      "unit": "list",
+      "authority": "fixture_default",
+      "ref": "S05, S07"
+    },
+    "workforce.forecast_availability_bases": {
+      "value": [
+        "ATTENDANCE_CONFIRMED",
+        "SCHEDULED_ROSTER",
+        "INFERRED_NOMINAL",
+        "SYNTHETIC"
+      ],
+      "unit": "list",
+      "authority": "fixture_default",
+      "ref": "S05, S07"
+    },
+    "workforce.assignment_attendance_feeds": {
+      "value": "PERSON_TEAM_MAP_AND_ATTENDANCE_SHIFT",
+      "unit": "enum",
+      "authority": "open_decision",
+      "ref": "OD-10"
+    },
+    "support.virtual_teams": {
+      "value": [
+        "MHE",
+        "PSC",
+        "TST"
+      ],
+      "unit": "list",
+      "authority": "user_requirement",
+      "ref": "S01, S07"
+    },
+    "support.virtual_people_per_team_shift": {
+      "value": 10,
+      "unit": "people",
+      "authority": "user_requirement",
+      "ref": "S01, S09"
+    },
+    "support.virtual_cert_union": {
+      "value": true,
+      "unit": "flag",
+      "authority": "user_requirement",
+      "ref": "S01, S07"
+    },
+    "economics.rate_source": {
+      "value": "AIRLINE_ECONOMIC_PROXY",
+      "unit": "enum",
+      "authority": "owner_decision",
+      "ref": "D-31 (owner, 2026-11-11)"
+    },
+    "economics.rate_column": {
+      "value": "daily_airline_economic_proxy_usd",
+      "unit": "column name",
+      "authority": "owner_decision",
+      "ref": "D-31 (owner, 2026-11-11)"
+    },
+    "economics.rate_authority_label": {
+      "value": "ASSUMED",
+      "unit": "enum",
+      "authority": "owner_decision",
+      "ref": "D-31"
+    },
+    "economics.selector_precedence": {
+      "value": [
+        "AIRCRAFT_OVERRIDE",
+        "CONTRACT",
+        "CUSTOMER_MODEL"
+      ],
+      "unit": "list",
+      "authority": "manual_specified",
+      "ref": "S12"
+    },
+    "economics.penalty_curve": {
+      "value": "LINEAR_DAILY",
+      "unit": "enum",
+      "authority": "owner_decision",
+      "ref": "S12; D-31 ('cost = daily rate × minutes late ÷ 1,440', unchanged)"
+    },
+    "economics.cap_policy": {
+      "value": "EXPLICIT_ONLY",
+      "unit": "enum",
+      "authority": "owner_decision",
+      "ref": "S12; D-31 ('No cap on penalty costs')"
+    },
+    "economics.monetary_tolerance_cents": {
+      "value": 0,
+      "unit": "cents",
+      "authority": "manual_specified",
+      "ref": "S12"
+    },
+    "economics.supported_currencies": {
+      "value": [
+        "USD"
+      ],
+      "unit": "list",
+      "authority": "fixture_default",
+      "ref": "S12"
+    },
+    "economics.weight_horizon_days": {
+      "value": 1,
+      "unit": "days",
+      "authority": "manual_specified",
+      "ref": "S12"
+    },
+    "economics.cod_step_minutes": {
+      "value": 360,
+      "unit": "minutes",
+      "authority": "manual_specified",
+      "ref": "05_ECONOMIC_OBJECTIVE.md §6"
+    },
+    "economics.cod_decay_table": {
+      "value": "ROUND_EXP_MINUS_I_OVER_4_MILLIONTHS_I_0_TO_58",
+      "unit": "enum",
+      "authority": "manual_specified",
+      "ref": "05_ECONOMIC_OBJECTIVE.md §6"
+    },
+    "economics.contract_terms_source": {
+      "value": "NONE_APPROVED",
+      "unit": "enum",
+      "authority": "open_decision",
+      "ref": "OD-12"
+    },
+    "objective.order": {
+      "value": [
+        "FEASIBILITY",
+        "COMMITMENT_DEFENSE",
+        "CONTROLLABLE_COST",
+        "NVA_MINUTES",
+        "OT_AND_CHURN",
+        "SCARCITY_AFFINITY_GATE"
+      ],
+      "unit": "list",
+      "authority": "manual_specified",
+      "ref": "S12; 05_ECONOMIC_OBJECTIVE.md §5; R-09"
+    },
+    "optimizer.seed": {
+      "value": 2601027,
+      "unit": "integer",
+      "authority": "manual_specified",
+      "ref": "S18"
+    },
+    "optimizer.horizon": {
+      "value": "CALENDAR_BOUNDS",
+      "unit": "enum",
+      "authority": "manual_specified",
+      "ref": "S09"
+    },
+    "search.executable.budget_seconds": {
+      "value": 330,
+      "unit": "seconds",
+      "authority": "fixture_default",
+      "ref": "DEC-34; C66"
+    },
+    "search.executable.max_moves": {
+      "value": 60,
+      "unit": "moves",
+      "authority": "fixture_default",
+      "ref": "DEC-34; C66"
+    },
+    "search.executable.max_repairs": {
+      "value": 20,
+      "unit": "boosts",
+      "authority": "fixture_default",
+      "ref": "DEC-34"
+    },
+    "search.forecast.budget_seconds": {
+      "value": 1800,
+      "unit": "seconds",
+      "authority": "fixture_default",
+      "ref": "DEC-34; C66"
+    },
+    "search.forecast.max_moves": {
+      "value": 400,
+      "unit": "moves",
+      "authority": "fixture_default",
+      "ref": "DEC-34"
+    },
+    "search.forecast.max_repairs": {
+      "value": 20,
+      "unit": "boosts",
+      "authority": "fixture_default",
+      "ref": "DEC-34"
+    },
+    "search.first_pass_max_share": {
+      "value": "0.50",
+      "unit": "ratio",
+      "authority": "fixture_default",
+      "ref": "DEC-34; C66"
+    },
+    "search.stop_rule": {
+      "value": "MOVE_BOUND_THEN_DEADLINE",
+      "unit": "enum",
+      "authority": "manual_specified",
+      "ref": "DEC-34"
+    },
+    "search.long_wait_minutes": {
+      "value": 480,
+      "unit": "minutes",
+      "authority": "manual_specified",
+      "ref": "05_ECONOMIC_OBJECTIVE.md §6"
+    },
+    "search.long_wait_focus": {
+      "value": 40,
+      "unit": "jobs",
+      "authority": "manual_specified",
+      "ref": "05_ECONOMIC_OBJECTIVE.md §6"
+    },
+    "search.speculation": {
+      "value": 3,
+      "unit": "moves",
+      "authority": "fixture_default",
+      "ref": "first build PRODUCTION_SCALE"
+    },
+    "search.repairable_reasons": {
+      "value": [
+        "NO_FEASIBLE_PLACEMENT",
+        "CREW_",
+        "ACTIVATION_CAP",
+        "PERSON_OVERLAP",
+        "TRAVEL_INFEASIBLE",
+        "REGULAR_CAP",
+        "OT_CAP"
+      ],
+      "unit": "list (prefix match)",
+      "authority": "manual_specified",
+      "ref": "first build repair.py"
+    },
+    "solver.enabled": {
+      "value": false,
+      "unit": "flag",
+      "authority": "user_requirement",
+      "ref": "S09"
+    },
+    "solver.budget_seconds": {
+      "value": 20,
+      "unit": "seconds",
+      "authority": "fixture_default",
+      "ref": "S12"
+    },
+    "solver.max_probes": {
+      "value": 2,
+      "unit": "decodes",
+      "authority": "fixture_default",
+      "ref": "S12"
+    },
+    "solver.max_memory_mb": {
+      "value": 2048,
+      "unit": "MB",
+      "authority": "fixture_default",
+      "ref": "S12"
+    },
+    "solver.num_workers": {
+      "value": 1,
+      "unit": "workers",
+      "authority": "fixture_default",
+      "ref": "S12"
+    },
+    "planning.default_mode": {
+      "value": "auto",
+      "unit": "enum",
+      "authority": "owner_decision",
+      "ref": "D-22 (owner, 2026-11-01)"
+    },
+    "planning.full_solve_shifts": {
+      "value": [
+        1
+      ],
+      "unit": "shift numbers",
+      "authority": "fixture_default",
+      "ref": "D-22"
+    },
+    "planning.target_shift_lead_minutes": {
+      "value": 60,
+      "unit": "minutes",
+      "authority": "fixture_default",
+      "ref": "D-22; renamed from planning.cutoff_lead_minutes (C3)"
+    },
+    "planning.repair_max_incumbent_age_hours": {
+      "value": 12,
+      "unit": "hours",
+      "authority": "fixture_default",
+      "ref": "D-22"
+    },
+    "planning.drift_check": {
+      "value": true,
+      "unit": "flag",
+      "authority": "fixture_default",
+      "ref": "D-22"
+    },
+    "pipeline.pre_shift_budget_minutes": {
+      "value": 20,
+      "unit": "minutes",
+      "authority": "owner_decision",
+      "ref": "D-28 (owner, 2026-11-10)"
+    },
+    "pipeline.window_start": {
+      "value": "SOURCE_RUN_CUTOFF",
+      "unit": "enum",
+      "authority": "manual_specified",
+      "ref": "D-28; 10_PIPELINE_AND_OPERATIONS.md §9 (C1)"
+    },
+    "pipeline.window_end": {
+      "value": "EXECUTABLE_ACCEPTANCE_COMMIT",
+      "unit": "enum",
+      "authority": "manual_specified",
+      "ref": "D-28; R-05"
+    },
+    "pipeline.cut_lead_before_shift_minutes": {
+      "value": 20,
+      "unit": "minutes",
+      "authority": "fixture_default",
+      "ref": "D-26, D-28; first-build production crons 05:40/14:10/22:40"
+    },
+    "pipeline.executable_first": {
+      "value": true,
+      "unit": "flag",
+      "authority": "owner_decision",
+      "ref": "D-22 (owner, 2026-11-01)"
+    },
+    "pipeline.forecast_after": {
+      "value": "EXECUTABLE_TERMINAL",
+      "unit": "enum",
+      "authority": "manual_specified",
+      "ref": "10_PIPELINE_AND_OPERATIONS.md §9 (C23)"
+    },
+    "pipeline.step_budget_seconds": {
+      "value": {
+        "stage_sources": 180,
+        "acquire_admit": 240,
+        "schedule_executable": 420,
+        "validate_executable": 60,
+        "stage_readback_executable": 120,
+        "sign_accept_executable": 60
+      },
+      "unit": "seconds per step",
+      "authority": "fixture_default",
+      "ref": "D-28; 10_PIPELINE_AND_OPERATIONS.md §2"
+    },
+    "pipeline.late_risk_alert_minutes_before_shift": {
+      "value": 5,
+      "unit": "minutes",
+      "authority": "fixture_default",
+      "ref": "D-26; first-build HANDOFF 'five minutes'"
+    },
+    "pipeline.step_max_attempts": {
+      "value": 3,
+      "unit": "attempts",
+      "authority": "manual_specified",
+      "ref": "first-build orchestration MAX_ATTEMPTS"
+    },
+    "pipeline.lease_seconds": {
+      "value": 900,
+      "unit": "seconds",
+      "authority": "fixture_default",
+      "ref": "first-build orchestration"
+    },
+    "pipeline.evaluate_after_credit_deadline_minutes": {
+      "value": 5,
+      "unit": "minutes",
+      "authority": "fixture_default",
+      "ref": "first-build crons 15:35/00:05/07:05"
+    },
+    "publication.auto_accept": {
+      "value": "OFF",
+      "unit": "enum",
+      "authority": "open_decision",
+      "ref": "DEC-11"
+    },
+    "publication.signature_domain": {
+      "value": "FOCUS_PLAN_V1",
+      "unit": "enum",
+      "authority": "manual_specified",
+      "ref": "S13; D-12"
+    },
+    "publication.read_model_domain": {
+      "value": "FOCUS_DISPLAY_V1",
+      "unit": "enum",
+      "authority": "manual_specified",
+      "ref": "D-23; R-05"
+    },
+    "publication.fixture_key_prefix": {
+      "value": "TEST-",
+      "unit": "text",
+      "authority": "manual_specified",
+      "ref": "D-12 (C7 resolved)"
+    },
+    "retention.plan_read_model_keep_days": {
+      "value": 30,
+      "unit": "days",
+      "authority": "fixture_default",
+      "ref": "D-24; R-05"
+    },
+    "retention.plan_read_model_grace_minutes": {
+      "value": 60,
+      "unit": "minutes",
+      "authority": "fixture_default",
+      "ref": "D-24"
+    },
+    "retention.snapshot_projection_keep_days": {
+      "value": 14,
+      "unit": "days",
+      "authority": "fixture_default",
+      "ref": "R-05"
+    },
+    "retention.unreferenced_source_rows_keep_days": {
+      "value": 400,
+      "unit": "days",
+      "authority": "fixture_default",
+      "ref": "D-21"
+    },
+    "retention.candidate_keep_days": {
+      "value": 90,
+      "unit": "days",
+      "authority": "fixture_default",
+      "ref": "D-21"
+    },
+    "retention.worker_run_keep_days": {
+      "value": 400,
+      "unit": "days",
+      "authority": "fixture_default",
+      "ref": "S17"
+    },
+    "retention.outbox_keep_days_after_delivery": {
+      "value": 400,
+      "unit": "days",
+      "authority": "fixture_default",
+      "ref": "S17"
+    },
+    "retention.analytics_keep_days": {
+      "value": 90,
+      "unit": "days",
+      "authority": "fixture_default",
+      "ref": "S16"
+    },
+    "retention.minimum_keep_days": {
+      "value": 30,
+      "unit": "days",
+      "authority": "manual_specified",
+      "ref": "first-build migrations 004/005"
+    },
+    "llm.provider": {
+      "value": "none",
+      "unit": "enum",
+      "authority": "user_requirement",
+      "ref": "S09"
+    },
+    "explanations.bcai_approval": {
+      "value": null,
+      "unit": "approval ref",
+      "authority": "open_decision",
+      "ref": "OD-18"
+    },
+    "explanations.timeout_seconds": {
+      "value": 10,
+      "unit": "seconds",
+      "authority": "fixture_default",
+      "ref": "S16"
+    },
+    "explanations.max_retries": {
+      "value": 1,
+      "unit": "retries",
+      "authority": "fixture_default",
+      "ref": "S16"
+    },
+    "explanations.max_candidates": {
+      "value": 20,
+      "unit": "candidates",
+      "authority": "fixture_default",
+      "ref": "S16"
+    },
+    "api.page_default": {
+      "value": 100,
+      "unit": "rows",
+      "authority": "manual_specified",
+      "ref": "S15"
+    },
+    "api.page_max": {
+      "value": 500,
+      "unit": "rows",
+      "authority": "manual_specified",
+      "ref": "S15"
+    },
+    "api.command_budget_max_seconds": {
+      "value": 1800,
+      "unit": "seconds",
+      "authority": "fixture_default",
+      "ref": "10_PIPELINE_AND_OPERATIONS.md §9 (C15)"
+    }
+  },
+  "authority_legend": {
+    "user_requirement": "Constant the user specified (S01/S09). Code never changes it; it is not re-approved.",
+    "owner_decision": "Live semantic the owner decided; ref names the decision and date.",
+    "manual_specified": "Value the specification fixes for the implementation.",
+    "fixture_default": "Explicit fixture/demonstration choice. Valid in fixture mode only; live mode needs a real source, labor or commercial authority.",
+    "demo_default": "Proposed demonstration grading/recognition default. Never an approved labor grade.",
+    "open_decision": "Live semantic not yet decided. The fixture choice is recorded; in live mode the decision id is a readiness gap with the stated effect."
+  },
+  "open_decisions": [
+    {
+      "id": "DEC-11",
+      "topic": "Who accepts the plan before each shift (manual promotion vs protected automatic acceptance)",
+      "keys": [
+        "publication.auto_accept"
+      ],
+      "fixture_choice": "OFF",
+      "live_effect": "Gap DEC-11 (scope POLICY, INFO): sign_accept waits for an operator three times a day inside the 20-minute window; a missed promotion makes a late plan (D-26)."
+    },
+    {
+      "id": "OD-02",
+      "topic": "Elapsed-duration calibration from raw clock intervals",
+      "keys": [
+        "duration.elapsed_episode_source"
+      ],
+      "fixture_choice": "DURATION_EPISODES_FEED",
+      "live_effect": "Gap OD-02 (scope POLICY): with no live producer, rework jobs have no P75 estimate (DURATION_UNAVAILABLE). FOCUS_ACTUAL_LABOR is person effort and is never used as elapsed."
+    },
+    {
+      "id": "OD-03",
+      "topic": "QA hold locations, inspector roles and pool ownership",
+      "keys": [
+        "qa.hold_location_source"
+      ],
+      "fixture_choice": "SUPPLEMENTAL_INSPECTION_HOLDS",
+      "live_effect": "Gap OD-03 (scope POLICY): with no live producer, every job with in-process inspections is blocked in every plan (IP_HOLD_UNKNOWN_LOCATION), not only executable plans."
+    },
+    {
+      "id": "OD-04",
+      "topic": "Exact protected breaks, paid rest and overtime authorization",
+      "keys": [
+        "shift.ot_authorization_source"
+      ],
+      "fixture_choice": "OT_AUTHORIZATIONS_FEED",
+      "live_effect": "Gap OD-04 (scope POLICY): without a labor-source OT authorization live OT is 0; fixture breaks are not live labor policy."
+    },
+    {
+      "id": "OD-05",
+      "topic": "CS offsets, reference anchors and date basis",
+      "keys": [
+        "cs.date_mode",
+        "cs.offset_day_basis"
+      ],
+      "fixture_choice": "RESOLVED",
+      "live_effect": "Gap OD-05 (scope POLICY): every live job carries CS_DATE_SEMANTICS_UNCONFIRMED and is kept out of executable plans; conflicting active loads give CS_LOAD_CONFLICT; unmapped rows CS_WINDOW_GAP."
+    },
+    {
+      "id": "OD-07",
+      "topic": "CONCURRENT / NON-CONCURRENT relationship meaning",
+      "keys": [
+        "edges.concurrent_mode",
+        "edges.nonconcurrent_mode"
+      ],
+      "fixture_choice": "REQUIRED_OVERLAP",
+      "live_effect": "Gap OD-07 (scope POLICY): both jobs of every hard CONCURRENT/NON-CONCURRENT edge are quarantined in live snapshots until the meaning is approved."
+    },
+    {
+      "id": "OD-08",
+      "topic": "Rework NC/PU/CI classification and root linkage source",
+      "keys": [
+        "rework.classification_source"
+      ],
+      "fixture_choice": "SUPPLEMENTAL_CLASSIFICATION",
+      "live_effect": "Gap OD-08 (scope POLICY): open IS_REWORK jobs without a class are blocked (REWORK_CLASS_UNKNOWN); unflagged rework uses the flow standard."
+    },
+    {
+      "id": "OD-09",
+      "topic": "Affirmative no-certification requirement census",
+      "keys": [
+        "qualifications.no_cert_census_source"
+      ],
+      "fixture_choice": "SUPPLEMENTAL_REQUIREMENT_CENSUS",
+      "live_effect": "Gap OD-09 (scope POLICY): jobs without positive requirement rows stay REQUIREMENTS_UNKNOWN and are blocked; absence of rows never means cert-free."
+    },
+    {
+      "id": "OD-10",
+      "topic": "Current assignment and attendance feeds",
+      "keys": [
+        "workforce.assignment_attendance_feeds"
+      ],
+      "fixture_choice": "PERSON_TEAM_MAP_AND_ATTENDANCE_SHIFT",
+      "live_effect": "Gap OD-10 (scope POLICY, BLOCKS_EXECUTABLE): FOCUS_PERSON_TEAM_MAP and FOCUS_ATTENDANCE_SHIFT were empty on 2026-10-27, so no executable crew exists live; inference is forecast evidence only."
+    },
+    {
+      "id": "OD-11",
+      "topic": "Shift-start travel origin",
+      "keys": [
+        "travel.shift_start_origin"
+      ],
+      "fixture_choice": "MUSTER_AT_FIRST_ASSIGNMENT",
+      "live_effect": "Gap OD-11 (scope POLICY, INFO): the fixture muster rule is used for forecasts; executable plans use it only after the owner approves a location source or bounded policy."
+    },
+    {
+      "id": "OD-12",
+      "topic": "Economics terms, caps and checkpoints",
+      "keys": [
+        "economics.contract_terms_source"
+      ],
+      "fixture_choice": "NONE_APPROVED",
+      "live_effect": "Gap OD-12 (scope POLICY, INFO): only ASSUMED planning rates exist; actual contractual liability is unknown; booked-liability floors apply only when checkpoints are loaded."
+    },
+    {
+      "id": "OD-13",
+      "topic": "Master SHOP_ORDER_STATUS semantics",
+      "keys": [
+        "scope.status_classes"
+      ],
+      "fixture_choice": {
+        "COMPLETE": "TERMINAL_COMPLETE",
+        "AVAILABLE": "OPEN",
+        "PLANNED": "OPEN",
+        "IDLE": "OPEN",
+        "IN WORK": "IN_PROGRESS",
+        "PREVIEW": "OPEN_FORECAST_ONLY",
+        "FORECASTED": "OPEN_FORECAST_ONLY",
+        "ON HOLD": "BLOCKED_HOLD",
+        "REVISIONHOLD": "BLOCKED_HOLD",
+        "FAILPREVIEW": "BLOCKED_SOURCE",
+        "UNRELEASED": "BLOCKED_UNRELEASED"
+      },
+      "live_effect": "Gap OD-13 (scope POLICY) in every live snapshot; PREVIEW/FORECASTED stay forecast-only; any status not in the map is quarantined (STATUS_UNKNOWN)."
+    },
+    {
+      "id": "OD-14",
+      "topic": "Which accepted plan purpose drives delivery commitments",
+      "keys": [
+        "forecast.delivery_commitment_purpose"
+      ],
+      "fixture_choice": "FORECAST",
+      "live_effect": "Gap OD-14 (scope POLICY, INFO): commitments derive from accepted FORECAST plans and are shown as planning commitments with raw risk, never contractual dates."
+    },
+    {
+      "id": "OD-18",
+      "topic": "Explanation provider (BCAI endpoint, credential, response contract)",
+      "keys": [
+        "explanations.bcai_approval"
+      ],
+      "fixture_choice": null,
+      "live_effect": "Gap OD-18 (scope POLICY, INFO): live explanations stay deterministic (provider none) until an approved https endpoint returns the focus-explain-v1 contract."
+    }
+  ],
+  "decided_decisions": [
+    {
+      "id": "OD-01",
+      "decision": "TOTAL_MECHANICS is the simultaneous crew.",
+      "decided_by": "owner",
+      "decided_on": "2026-10-31",
+      "policy_key": "duration.total_mechanics_semantics"
+    },
+    {
+      "id": "OD-06",
+      "decision": "Due = planned unload at CS744 + 2 days, whole local day.",
+      "decided_by": "owner",
+      "decided_on": "2026-11-02",
+      "policy_key": "due.basis"
+    },
+    {
+      "id": "D-22",
+      "decision": "Repair between daily full solves; executable first.",
+      "decided_by": "owner",
+      "decided_on": "2026-11-01",
+      "policy_key": "planning.default_mode"
+    },
+    {
+      "id": "D-28",
+      "decision": "Pre-shift run within 20 minutes.",
+      "decided_by": "owner",
+      "decided_on": "2026-11-10",
+      "policy_key": "pipeline.pre_shift_budget_minutes"
+    },
+    {
+      "id": "D-31",
+      "decision": "Airline economic proxy daily rate; lateness from CS744 unload + 2 days; no cap.",
+      "decided_by": "owner",
+      "decided_on": "2026-11-11",
+      "policy_key": "economics.rate_source"
+    }
+  ]
+}

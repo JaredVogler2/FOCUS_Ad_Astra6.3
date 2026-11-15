@@ -1,0 +1,144 @@
+# SQL Server schema guide
+
+> Hand-written. The table-by-table data dictionary is generated: start at [`INDEX.md`](INDEX.md). The single authority
+> for every table is `schema/focus_schema.yaml` + `schema/tables/*.yaml`; `tools/schema_tool.py generate` writes
+> `sql/ddl/*.sql`, the dictionary pages and `schema/object_allowlist.json`. Hand-written programmability lives in
+> `sql/programmability/`. `tools/verify_sql_server.sh` installs everything on a fresh SQL Server 2022 database and runs
+> `sql/tests/`. Every change to the schema is re-verified on the real engine before it is committed.
+
+## 1. Why the schema is built this way (lessons from the first build)
+
+The first build wrote ten migration files, a schema ledger and a Python allowlist by hand and **never executed the
+migrations on a server**. A later review found, among others: the allowlist named tables no migration created and
+missed 29 that existed; ids were `uniqueidentifier` columns while the code used digest strings; two tables had no
+writer role; no role could mark outbox events delivered; a trigger blocked the owner-approved evidence purge; two
+triggers threw the same error number; sixteen runtime collections had no table at all; and migration 001 used the
+reserved word `RowCount` unquoted, so it would have failed on its first install. This rebuild therefore has **one
+authority, generated artifacts, and engine verification in CI** (requirement C59).
+
+## 2. Schemas and ownership
+
+| Schema | Owner | FOCUS may | Notes |
+| --- | --- | --- | --- |
+| `WEB_APP` | Company data feeds | SELECT through explicit, allowlisted projections only | 28 verified source tables. Never created, altered, truncated or written by FOCUS in production; `sql/ddl/01_source_web_app.sql` builds a replica for test databases only. |
+| `IE787` | HR | SELECT documented columns only (optional reference) | Never proof of attendance; private HR fields are never extracted. |
+| `focus_stage` | Company producers (landing) | SELECT (source and evaluator workers) | Supplemental feeds FOCUS needs. Each feed has a receipt row; empty without a receipt = unknown. |
+| `focus` | FOCUS | per role (§5) | Control, source runs, snapshots, plans, publication, commitments, observations, performance, analytics. |
+| `gridiron` | FOCUS (Gridiron) | per role (§5) | Derived only from canonical FOCUS facts. |
+
+If a DBA cannot create schemas, the documented fallback is one schema (`WEB_APP`) with prefixes: `focus.X` →
+`WEB_APP.FOCUS_FN_X`, `focus_stage.X` → `WEB_APP.FOCUS_STG_X`, `gridiron.X` → `WEB_APP.FOCUS_GR_X`. The application's SQL
+layer resolves every object name through `schema/object_allowlist.json` plus one placement setting
+(`FOCUS_SQL_PLACEMENT=schemas|webapp_prefix`), so the fallback changes no code.
+
+## 3. Conventions (enforced by `tools/schema_tool.py check`)
+
+- **Identifiers.** FOCUS ids are deterministic `PREFIX-<64 lowercase hex>` in `varchar(80)`: SHA-256 of the canonical
+  identity tuple (or of the canonical payload for immutable artifacts). Replays produce the same ids.
+- **Native keys** (SOI, line, BEMS id, cert code) are stored exactly as the source wrote them, in columns named for the
+  meaning (`Soi`, `LineNumber`, `BemsId`, `CertCode`). No implicit normalization in joins.
+- **Time.** `datetime2(6)` UTC in columns ending `Utc`; half-open intervals `[StartUtc, EndUtc)`; `date` columns end
+  `Date`/`Day`. `float`/`real`/`datetime` are rejected in FOCUS-owned tables.
+- **Money and exact quantities.** Authority is in canonical payloads (integer cents or `{num, den}` rationals). Decimal
+  columns ending `Display` are projections for filtering/reporting; nothing reads authority from them.
+- **Payloads.** Canonical UTF-8 JSON (sorted keys, compact separators, no NaN/Infinity, decimals as strings).
+  `ContentSha` = SHA-256 of the uncompressed canonical bytes. Large payloads: `PayloadGzip` (gzip, compatible with
+  T-SQL `DECOMPRESS`). Readback always decompresses and re-hashes.
+- **Names.** Lowercase schemas; PascalCase tables and columns; no T-SQL reserved keywords; constraint/index names
+  globally unique: `PK_<schema>_<Table>`, `UX_…`, `FK_…`, `CK_…`, `IX_…`, `DF_<schema>_<Table>_<Column>`.
+- **Programmability names.** Procedures `<schema>.usp_<Verb><Noun>`; views `<schema>.v<Noun>`; triggers
+  `TR_<Table>_<Purpose>`; roles `focus_<role>`.
+- **Descriptions.** Every table and column carries `MS_Description` extended properties generated from the YAML, so
+  the catalog documents itself.
+
+## 4. Id prefixes (registry)
+
+| Prefix | Entity | Prefix | Entity | Prefix | Entity |
+| --- | --- | --- | --- | --- | --- |
+| `POL` | policy revision | `CND` | candidate plan | `EVT` | event |
+| `WRK` | worker run | `VAL` | validation receipt | `AIV` | actual interval |
+| `PIP` | pipeline run | `STG` | plan stage | `DEF` | defect evidence |
+| `RET` | retention run | `PLN` | published plan | `AMD` | goal amendment |
+| `RUN` | source run | `GOAL` | frozen goal | `CLM` | disruption claim |
+| `DS` | source dataset | `UNIT` | earning unit | `DEC` | excusal decision |
+| `DSC` | discovery run | `ASG` | plan assignment | `SQV` | sequence violation |
+| `SNP` | snapshot | `SIG` | plan signature (tie-break) | `OBR` | observation run |
+| `JOB` | job transport id | `EVL` | evaluation | `SCN` | scenario |
+| `PHS` | phase transport id | `REC` | recognition event | `XPL` | explanation |
+| `PER` | person transport id | `BDG` | badge award | `DCK` | dispatch check |
+| `POOL` | pool key | `RPR` | repair request | `IER` | IE review |
+
+Gridiron prefixes are registered in `docs/reference/12_GRIDIRON.md` and must not collide with these.
+
+## 5. Roles (least privilege)
+
+| Role | Purpose | May | Must never |
+| --- | --- | --- | --- |
+| `focus_app_reader` | Web application reads | SELECT read models, views, heads, receipts | write anything; stage, sign or accept |
+| `focus_app_command` | Web command endpoints | INSERT `focus.WorkerRun`; UPDATE `CancelRequestedAtUtc` | run schedulers, stage, sign |
+| `focus_source_worker` | Acquisition and admission | EXECUTE source-run procedures; INSERT datasets, gaps, snapshots, snapshot projections; SELECT `WEB_APP`/`focus_stage` | stage, sign, accept, evaluate |
+| `focus_pipeline_worker` | Orchestration and app compute steps | INSERT/UPDATE `focus.PipelineRun`, `PipelineStep`, `WorkerRun`, `Scenario`; INSERT `CandidatePlan`, `Outbox`, `DispatchCheck`, `RepairRequest`, `AdditionProposal`, `Explanation`; EXECUTE `usp_RecordValidation` (non-READBACK) and `usp_InsertScenarioSnapshot` (SCENARIO namespace only) | stage, sign, accept, create LIVE snapshots |
+| `focus_stager` | Private stage and readback | EXECUTE `usp_StagePlan`, `usp_ReadPlanStage`, `usp_RecordValidation` | sign or accept |
+| `focus_signer` | Signed acceptance and the plan read model | EXECUTE `usp_AcceptPlan`, `usp_FinalizePlanAcceptance`, `usp_RecordDeliveryObservation`, `usp_RecordDeliveryReceipt`; INSERT the plan read model, manifest, commitment results, twin cells | acquire sources, stage, evaluate |
+| `focus_evaluator` | Observations and scoring | EXECUTE evaluation/observation procedures; INSERT observation, performance and recognition tables | stage, sign, accept |
+| `focus_observation_producer` | Company producers | INSERT into `focus_stage` landing tables and receipts | read FOCUS tables |
+| `focus_outbox_dispatcher` | Event delivery | SELECT `focus.Outbox`; UPDATE (`DeliveredAtUtc`, `DeliveredBy`) only | anything else |
+| `focus_retention` | Retention jobs | EXECUTE purge procedures only | ad-hoc DELETE |
+| `focus_gridiron_worker` | Weekly Gridiron worker | SELECT canonical read views; INSERT/UPDATE `gridiron` tables | write any `focus` table |
+
+The installer is a DBA principal; no script grants DDL. The app login is never a member of any role except
+`focus_app_reader` and `focus_app_command`. Grants are generated from one matrix and tested positively and negatively
+on the engine (A89, A98).
+
+## 6. Error-number ranges (`THROW` numbers are unique)
+
+| Range | Domain | Range | Domain |
+| --- | --- | --- | --- |
+| 51000–51049 | control, pipeline, outbox (51010 outbox append-only) | 51500–51599 | observations, claims, decisions, amendments |
+| 51050–51099 | migrations | 51600–51699 | publication (51610 stage idempotency conflict, 51611 stage sha mismatch, 51620 publish lock, 51621 no staged bytes, 51622 no clean readback, 51623 head moved) |
+| 51100–51199 | source runs and snapshots (51110 dataset sealed) | 51700–51799 | (reserved) |
+| 51200–51299 | workforce, pools, eligibility | 51800–51899 | evaluation and recognition (51821 evidence guard) |
+| 51300–51399 | durations and statistics | 51900–51999 | retention |
+| 51400–51499 | commitments | 52000–52099 | Gridiron |
+
+## 7. Lifecycle classes (YAML `lifecycle`)
+
+| Lifecycle | Enforcement |
+| --- | --- |
+| `append_only` | Trigger rejects UPDATE/DELETE (retention exceptions only through a purge procedure that sets `SESSION_CONTEXT('focus_retention')`). |
+| `sealed_with_run` | Trigger rejects INSERT/UPDATE/DELETE when the owning source run is not `CAPTURING`. |
+| `immutable` | Written once in one transaction; trigger rejects UPDATE/DELETE. |
+| `versioned_head` | One row per key; UPDATE only through a procedure with an expected `Version` under `sp_getapplock`. |
+| `mutable_projection` | Rebuilt from immutable records; may be updated or purged by retention; verified by a hash manifest. |
+| `lease_state` | Status/lease updates by optimistic version; CHECK constraints keep lease columns consistent. |
+| `producer_refreshed` | Source/landing tables owned by producers. |
+
+## 8. Programmability layout (`sql/programmability/`, applied in file order after `sql/ddl/`)
+
+| File | Contents |
+| --- | --- |
+| `01_append_only_triggers.sql` | **Generated** immutability and sealed-run triggers for every table whose lifecycle requires them |
+| `02_source_runs.sql` | `focus.usp_BeginSourceRun`, `usp_CompleteSourceRun`, `usp_RejectSourceRun`, `usp_PromoteSourceHead`, `vSourceHead` |
+| `03_publication.sql` | `ufn_Base64ToBinary`, `ufn_Sha256Hex`, `usp_RecordValidation`, `usp_StagePlan`, `usp_ReadPlanStage`, `usp_AcceptPlan` (no head move), `usp_FinalizePlanAcceptance` (read model = manifest, head LAST), `vCurrentPlan`, `vIncumbentAtHead` |
+| `04_commitments.sql` | `usp_RecordDeliveryObservation`, `usp_RecordDeliveryReceipt`, `vDeliveryCommitmentState` |
+| `05_observations.sql` | `usp_RecordAmendment` and observation helpers |
+| `06_evaluation.sql` | `usp_AppendEvaluation`, `usp_UpsertTeamShiftPerformance`, `vCurrentEvaluation`, `vTeamXp` |
+| `07_workforce_eligibility.sql` | Team-inference procedure, eligibility views (`vEligiblePersonJob`, `vEligiblePersonJobShift`) |
+| `08_gridiron.sql` | Gridiron canonical-input views and weekly procedures |
+| `09_retention.sql` | `usp_PurgePlanReadModel`, `usp_PurgeSnapshotProjections`, `usp_PurgeEvaluationEvidence` (90 days, only with job records), `usp_PurgeTwinCells` — each writes a `focus.RetentionRun` |
+| `10_analytics.sql` | `usp_InsertScenarioSnapshot` (the only way the compute role creates a snapshot, SCENARIO namespace only) |
+| `90_roles_and_grants.sql` | Generated from `schema/roles.yaml` (column-level SELECT for the app reader excludes payload columns; coverage-checked) |
+
+`sql/tests/*.sql` run after installation and print one `PASS` line per proved rule (source runs, publication protocol,
+commitments/outbox, least-privilege grants, eligibility, Gridiron, scoring); any failure stops the verification.
+
+## 9. Installing
+
+```bash
+python tools/schema_tool.py generate --check      # generated files are current
+SQLCMD="sqlcmd" FOCUS_VERIFY_PASSWORD=... tools/verify_sql_server.sh   # disposable SQL Server 2022 only
+```
+
+Production installation goes through the application's migration runner (`python -m focus.cli migrate --dry-run`, then
+`--apply` by an installer principal with the reviewed manifest SHA-256), one transaction per version under
+`sp_getapplock('FOCUS_MIGRATIONS')`, checksum ledger in `focus.SchemaVersion`. Never on application import.

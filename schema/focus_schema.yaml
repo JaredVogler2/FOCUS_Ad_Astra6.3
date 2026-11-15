@@ -57,6 +57,11 @@ schemas:
       Existing company tables verified read-only on 2026-10-27 (server SQL-D-22D10090, database SHARED). FOCUS never
       creates, alters, truncates or writes them in production. The DDL here builds a replica for disposable test
       databases only.
+  IE787:
+    role: source (existing HR reference, read-only to FOCUS)
+    description: >-
+      HR reference tables verified on 2026-10-27 (documented columns only). Reference assignment candidates, never proof
+      of current attendance. Private HR fields are never extracted.
   focus_stage:
     role: landing (producer-owned supplemental feeds)
     description: >-
