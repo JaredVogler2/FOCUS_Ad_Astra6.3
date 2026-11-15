@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Apply every generated DDL file and every programmability script to a FRESH database on a disposable
-# SQL Server 2022 instance, then run the smoke tests in sql/tests/. Fails on the first error.
+# SQL Server 2022 instance, then run the smoke tests in sql/tests/ (each against a fresh restore of the installed
+# database). Fails on the first error.
 #
 # Requirements: a reachable SQL Server 2022 (e.g. `docker run -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD=... -p 14333:1433
 # mcr.microsoft.com/mssql/server:2022-latest`) and sqlcmd (mssql-tools18). Defaults match that container.
@@ -42,7 +43,23 @@ for f in "$ROOT"/sql/programmability/[0-9][0-9]_*.sql; do
   echo "== programmability $(basename "$f")"
   run < "$f"
 done
+# Every test file runs against a fresh copy of the installed database, so no test depends on another's rows.
+# The backup is written by the SQL Server process (path on the server), COPY_ONLY so it never disturbs a backup chain.
+BACKUP_FILE="${FOCUS_VERIFY_BACKUP_FILE:-/var/opt/mssql/data/${DB}_installed.bak}"
+master() { $SQLCMD -S "$SERVER" -U "$USER_NAME" -P "$PASSWORD" -C -b -I -d master -Q "$1" > /dev/null; }
+echo "== back up the installed database (test isolation)"
+master "BACKUP DATABASE [$DB] TO DISK = N'$BACKUP_FILE' WITH INIT, COPY_ONLY, FORMAT;"
+# A test that builds on another declares it in a header line `-- requires: 01_x_test.sql 02_y_test.sql` (listed in
+# order, transitive requirements included); those files are replayed quietly on the fresh copy first. An undeclared
+# dependency fails, which is the point.
 for f in "$ROOT"/sql/tests/[0-9][0-9]_*.sql; do
+  master "ALTER DATABASE [$DB] SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
+RESTORE DATABASE [$DB] FROM DISK = N'$BACKUP_FILE' WITH REPLACE;
+ALTER DATABASE [$DB] SET MULTI_USER;"
+  for req in $(sed -n 's/^-- requires:[[:space:]]*//p' "$f"); do
+    echo "   (replaying prerequisite $req)"
+    run < "$ROOT/sql/tests/$req"
+  done
   echo "== test $(basename "$f")"
   run_show < "$f"
 done

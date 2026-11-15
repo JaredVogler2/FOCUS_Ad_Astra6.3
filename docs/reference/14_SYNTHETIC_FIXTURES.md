@@ -85,7 +85,7 @@ people**; forecasts create exactly 10 synthetic people per team/shift with the u
 | --- | --- | --- |
 | 1301 | `A1` WORK 120 min, crew 2, bundle {A} → `A2` WORK 90, crew 2, {A, B} → release | Shared PROD-A capacity, multi-cert crews |
 | 1302 | `B1` WORK 120, crew 2, {A} → `B2` WORK 90, crew 2, {A, B} → release | Competes with 1301 for PROD-A; economic steering visible (higher-rate 1301 first when both are late) |
-| 1303 | `ROOT3` WORK 100, crew 2, {B}; rework children `NC3` and `PU3` (P75 durations); IP holds after 40 and 80 work-minutes allocating 20 and 25 inspector minutes (45 total); FINAL 45; parallel `OTHER_QA` 20; root unstarted and hard-gated by both rework final releases | Rework injection, IP 45 total, final 45, AND release, inspector competition (A27, A31–A33) |
+| 1303 | `ROOT3` WORK 100, crew 2, {B}; rework children `NC3` and `PU3` (P75 durations); IP holds after 40 and 80 work-minutes allocating 20 and 25 inspector minutes (45 total); FINAL 45; one parallel `OTHER_BUYOFF` branch of kind `ODAUNITMEMBER` (buyoff row `ODAUNITMEMBER_INSP = 1`) of 20 minutes; root unstarted and hard-gated by both rework final releases | Rework injection, IP 45 total, final 45, AND release, inspector competition (A27, A31–A33) |
 | 1304 | `ROOT4` in progress: performed 40, remaining 60; unfinished predecessor `PRE4` WORK 60 with earliest 2026-10-28 | In-progress rule: incoming incomplete edge kept, continuation held (A26) |
 | 1305 | `CHILD5` on `ROOT5`; shortage `E5` used on `CHILD5`, date-only ECD 2026-10-27 (forecast floor 2026-10-28T04:00Z); receipt event 2026-10-27T18:15:00Z; then a reopen variant; `ROOT5` → `NEXT5` | Child→root part linkage, ECD floors, receipt vs forecast, reopen re-blocks (A29, A30) |
 | 1306 | MHE/PSC/TST support tasks | Virtual support in FORECAST only; EXECUTABLE leaves them unscheduled with a reason (A64) |
@@ -109,7 +109,8 @@ effort = 2 × elapsed; cycle = elapsed + 10). Expected statistics: mean 44.5, P5
 - Performance: an original frozen goal of 200 standard person-minutes for PROD-A on 2026-10-26 S1 with the actual,
   relief, off-plan and OOS variants of A57–A63; the owner's ten-job example and the 1,000-minute worked example are
   separate goal fixtures (A84).
-- Plans accepted at 05:55, 14:40 and 22:50 local on 2026-10-26 for the plan-of-record cases (A82).
+- Plans finalized at 05:55, 14:40 and 22:50 local on 2026-10-26 for the plan-of-record cases (A82), plus one plan
+  accepted at 05:58 and finalized at 06:02 (not S1's plan of record) and one accepted plan that never finalizes.
 
 ## 8. Scale fleets (benchmarks)
 
@@ -120,6 +121,44 @@ effort = 2 × elapsed; cycle = elapsed + 10). Expected statistics: mean 44.5, P5
 | `rotating_fleets` | 3 × 50 | Three different 50-aircraft fleets (different open tasks and customers) for search-budget measurements; never tune to one fleet (D-32, DEC-34) |
 
 Scale fixtures are labeled synthetic; they prove bounded runtime and memory, not live readiness.
+
+### 8a. Production-shaped fleets (window suite and floor simulator)
+
+The scale fleets above prove bounded runtime; the **production-shaped** fleets reproduce the size and shape of a real
+787 final-assembly floor so the 20-minute window (D-28) is measured on realistic load. Both builders are deterministic
+from the seed and labeled synthetic.
+
+`build_production_fixture(n)` (`focus/data/fullscale_fixture.py`, prompt 30 §6.2) — sizes 1, 5, 10, 25, 50:
+
+| Element | Per aircraft unless stated |
+| --- | --- |
+| Baseline tasks | ~4,500 over positions 0–3 plus roll-out |
+| Rework tasks | 3,000, 30% open |
+| Dependencies | ~22,000 model-level (98% finish-to-start) plus rework and part links (~27,000 total) |
+| Station windows | one per position |
+| Teams and QA | shared fleet-wide (never private crews per aircraft) |
+| Late parts | ~20% of open work behind a late part |
+
+`FleetSpec` defaults for `build_fleet(spec)` (the floor simulator, prompt 30 §6.3); a deviation is a labeled experiment:
+
+| Field | Default |
+| --- | --- |
+| Lines | 1201–1250 (50 aircraft) |
+| Control stations | 740–744; 744 = roll-out and the due-date proxy (CS744 planned unload, D-31/OD-06) |
+| Station dwell | 7 days per station |
+| Baseline network | 4,500 tasks per minor-model network; 22,000 edges (98% FS) |
+| Rework | 3,000 per aircraft, 30% open |
+| Workforce | 30 teams of 10–30 mechanics per shift on three shifts, plus QA sized to the inspection load; utilization 0.90 |
+| Late parts | 20%; delays 70% 1–3 days, 25% 4–7 days, 5% 8–14 days |
+| Horizon | 120 days |
+| Customer / model mix | proportional to the open orders in `fixtures/economics/ticket_revenue_proxy.csv` |
+| Lateness price | `fixtures/economics/airline_economic_proxy.csv`, column `daily_airline_economic_proxy_usd` (D-31) |
+| Unpriced pairs | a customer/model pair with no rate gets **no** synthetic aircraft (Qatar Airways 787-10, Turkish Airlines 787-10) |
+
+Certifications for production-shaped fleets follow §4: every synthetic mechanic holds the certs of their team's
+skill mix with expiries spread over the horizon (5% expiring inside the first 14 days, so eligibility changes during a
+simulation), and every job's required certs come from the same §4 catalog, so the eligible-people-per-job counts are
+non-trivial (A241+ exercise them).
 
 ## 9. Determinism rules
 

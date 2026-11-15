@@ -114,7 +114,7 @@ are read only by the platform adapters inside `config.py`.
 | `FOCUS_SECRETS_SERVICE_NAME` / `FOCUS_SQL_SERVICE_NAME` | `focus-secrets` / `focus-sql` | Tanzu user-provided services. |
 | `FOCUS_MCP_ENABLED` | `false` | Exposes `POST /mcp`. |
 | `FOCUS_GRIDIRON_ENABLED` | `true` | Registers Gridiron routes, views and the `gridiron_week` step; `false` must leave every other output byte-identical (A91). |
-| `FOCUS_LIVE_VERIFY`, `FOCUS_AUTO_SIGN`, `FOCUS_PIPELINE_PART` | `merged`, `false`, `all` | Read by the pipeline (stage 20); allowlisted here so they are never read outside `config.py`. |
+| `FOCUS_LIVE_VERIFY`, `FOCUS_AUTO_ACCEPT`, `FOCUS_PIPELINE_PART` | `merged`, `false`, `all` | Read by the pipeline (stage 20); allowlisted here so they are never read outside `config.py`. `FOCUS_AUTO_ACCEPT` (signer environment only) replaces the first build's `FOCUS_AUTO_SIGN`; automatic acceptance also needs `publication.auto_accept` ≠ `OFF` (DEC-11). |
 | `FOCUS_SIM_DB` | `<app_root>/runtime/sim/fleet.db` | Floor-simulation store (stage 30). |
 
 `Secret` wraps a value: `reveal()` returns it; `repr`, `str`, JSON and logging render `"***"`. `public_view(settings)`
@@ -381,4 +381,4 @@ preflight output, and A01/A02/A68 (groundwork)/A163/A164 observed results. Set s
 Stage 04 adds the SQL repositories behind `Services.repositories`, schema checks in preflight and `/health/ready`, and
 the role grant matrix. Stage 26 registers every read operation and command of `11_UI_AND_API.md` §6–7 through the
 registry built here and builds the full iOS/Classic shell on these templates. Stage 20 consumes `FOCUS_LIVE_VERIFY`,
-`FOCUS_AUTO_SIGN` and `FOCUS_PIPELINE_PART`. Stage 29 consumes the explanation provider settings.
+`FOCUS_AUTO_ACCEPT` and `FOCUS_PIPELINE_PART`. Stage 29 consumes the explanation provider settings.

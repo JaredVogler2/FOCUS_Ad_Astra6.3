@@ -20,12 +20,12 @@
 
 | Bundle (file) | `policy_key` | Purpose | Keys | What its hash binds |
 | --- | --- | --- | ---: | --- |
-| `rebuild-v1.json` | `rebuild-v1` | ALL | 165 | Snapshots, candidates, validations, stages, accepted plans (`PolicySha`), incumbent compatibility |
+| `rebuild-v1.json` | `rebuild-v1` | ALL | 159 | Snapshots, candidates, validations, stages, accepted plans (`PolicySha`), incumbent compatibility |
 | `shift-fixture-v1.json` | `rebuild-v1` | ALL | 16 | Merged into `rebuild-v1` before hashing (one planning hash) |
-| `grading-demo-v1.json` | `grading-demo-v1` | GRADING | 49 | Evaluations, team-shift rows, recognition (`MIXED_POLICY` when rollups mix hashes) |
+| `grading-demo-v1.json` | `grading-demo-v1` | GRADING | 50 | Evaluations, team-shift rows, recognition (`MIXED_POLICY` when rollups mix hashes) |
 | `gridiron-v1.json` | `gridiron-v1` | GRIDIRON | 17 | Gridiron weekly ratings, games and cards |
 
-**Total: 247 keys.**
+**Total: 242 keys.**
 
 Rules (stage 01 implements `focus/policy.py`; stage 04 stores each revision in `focus.Policy`):
 
@@ -33,10 +33,11 @@ Rules (stage 01 implements `focus/policy.py`; stage 04 stores each revision in `
    authority labels, missing required keys, non-finite numbers and floats where an exact ratio is meant (ratios are decimal strings)
    are refused (`POLICY_INVALID`, `POLICY_INCOMPLETE`).
 2. `rebuild-v1` includes `shift-fixture-v1` as a part (same `policy_key`); parts are merged before hashing.
-3. Two hashes per bundle: **semantic hash** = SHA-256 of canonical `{policy_key, revision, scope, mode, purpose, values: {key: {value, unit,
-   authority}}}`; **content hash** = SHA-256 of the whole canonical file (refs, notes, open/decided decision text included). The
+3. Two hashes per bundle: **semantic hash** = SHA-256 of canonical `{policy_key, scope, mode, purpose, values: {key: {value, unit,
+   authority}}}`; **content hash** = SHA-256 of the canonical merged document (the root file with merged values plus a `parts` list of the part headers; refs, notes, open/decided decision text included; golden vectors in prompt 01 §6.6). The
    semantic hash is the `PolicySha` bound by plans and evaluations and decides incumbent compatibility; the content hash is the
-   integrity check (`focus.Policy.ContentSha`). Correcting a ref or a live-effect text is a new revision with a new content hash but
+   integrity check (`focus.Policy.ContentSha`) and names the revision: `PolicyId = POL-<content hash>`, so every revision has its own
+   row, while `focus.Policy.SemanticSha` (no revision number inside) groups revisions that mean the same thing. Correcting a ref or a live-effect text is a new revision with a new content hash but
    the same semantic hash, so it neither invalidates the incumbent nor mixes evaluation policies. (The first build hashed values
    without refs, so text corrections were invisible; and it put grading inside the planning hash, so changing a grade band would
    have invalidated the incumbent and forced a full solve.)
@@ -55,7 +56,7 @@ Rules (stage 01 implements `focus/policy.py`; stage 04 stores each revision in `
 | `scope.all_wip` | `true` | flag | `user_requirement` | S01, S09; D-32 | Every aircraft line with any non-complete job at the data cut is in scope; no fixed list, customer set or count. | `focus/data/scope.py` |
 | `scope.fixed_line_cap` | `null` | aircraft | `user_requirement` | S01 | Never a fixed top-N cap (null = no cap). Any other value is refused at load. | `focus/data/scope.py` |
 | `scope.default_basis` | `"ALL_WIP"` | enum | `user_requirement` | S01; D-32 | A narrower operational scope needs an explicit, source-backed scope receipt (focus_stage scope receipt), never an economics mapping. | `focus/data/scope.py` |
-| `scope.status_classes` | `{"COMPLETE": "TERMINAL_COMPLETE", "AVAILABLE": "OPEN", "PLANNED": "OPEN", "IDLE": "OPEN", "IN WORK": "IN_PROGRESS", "…` | map | `open_decision` | OD-13 | Source SHOP_ORDER_STATUS -> class. Unknown statuses are quarantined with a reason, never dropped. | `focus/data/scope.py` |
+| `scope.status_classes` | `{"COMPLETE": "TERMINAL_COMPLETE", "AVAILABLE": "OPEN", "PLANNED": "OPEN", "IDLE": "OPEN", "IN WORK": "IN_PROGRESS", "PREVIEW": "OPEN_FORECAST_ONLY", "FORECASTED": "OPEN_FORECAST_ONLY", "ON HOLD": "BLOCKED_HOLD", "REVISIONHOLD": "BLOCKED_HOLD", "FAILPREVIEW": "BLOCKED_SOURCE", "UNRELEASED": "BLOCKED_UNRELEASED"}` | map | `open_decision` | OD-13 | Source SHOP_ORDER_STATUS -> class. Unknown statuses are quarantined with a reason, never dropped. | `focus/data/scope.py` |
 | `commitment.enabled` | `true` | flag | `user_requirement` | S09, S12 | Incumbent task-commitment defense is on. | `focus/engine/commitments.py` |
 | `commitment.horizon_calendar_days` | `3` | calendar days | `user_requirement` | S09, S12 | Defended day offsets 0, 1, 2 from the cutoff's local date; day 3+ is freely repacked. | `focus/engine/commitments.py` |
 | `commitment.attempts` | `["EXACT_INCUMBENT", "SAME_SLOT_ALTERNATE_CREW"]` | list | `user_requirement` | S12 | Attempt 1 exact day/shift/start/full crew; attempt 2 same slot with an alternate full eligible crew. | `focus/engine/commitments.py` |
@@ -67,7 +68,7 @@ Rules (stage 01 implements `focus/policy.py`; stage 04 stores each revision in `
 | `forecast.delivery_commitment_purpose` | `"FORECAST"` | enum | `open_decision` | OD-14 | Which accepted plan purpose feeds the per-aircraft committed delivery date. | `focus/engine/commitments.py` |
 | `goals.obligation_days` | `1` | local days | `manual_specified` | S13 GOAL FREEZE | Frozen goals cover shifts starting on the cutoff's local date; the full horizon stays separate. | `focus/publication/serializer.py` |
 | `dispatch.max_source_age_hours` | `24` | hours | `fixture_default` | S13 DISPATCH | Current facts older than this cannot release an action at dispatch time (SOURCE_STALE). | `focus/publication/dispatch.py` |
-| `admission.max_source_age_hours` | `{"master_task_list": 36, "pnet_dag": 36, "flow_budget": 36, "buyoff_plan": 36, "inspection_counts": 36, "etracs_activ…` | hours per dataset | `fixture_default` | S05 step 5 | Freshness limit from each dataset's newest row clock to the cut. Stale -> SOURCE_STALE; unreadable -> SOURCE_CLOCK_UNKNOWN; both fail EXECUTABLE (E_LINEAGE). Live load cadences are an open owner question. | `focus/data/freshness.py` |
+| `admission.max_source_age_hours` | `{"actual_labor": 36, "attendance_shift": 18, "availability_exceptions": 18, "buyoff_plan": 36, "carry_in": 18, "cday_op_plan": 240, "cert_course_map": 168, "clock_observations": 36, "cs_windows": 240, "dept_team_skill_ref": 168, "duration_episodes": 168, "etracs_active": 36, "etracs_history": 36, "flow_budget": 36, "holding_events": 18, "inspection_counts": 36, "inspection_holds": 48, "labor_shift": 36, "master_task_list": 36, "mechanic_certs": 48, "neo_graph_rework": 48, "ot_authorizations": 36, "part_events": 18, "people_directory": 168, "person_team_map": 36, "pnet_dag": 36, "requirement_alternatives": 48, "requirement_census": 48, "rework_classification": 36, "scope_receipt": 168, "shift_roster": 36, "soi_cert_requirements": 48, "work_progress": 18}` | hours by dataset | `fixture_default` | 09_DATA_SOURCES.md §2.4; first build S05 (18 WEB_APP datasets) | Freshness limit per dataset: age_hours = (cutoff - newest row clock) / 3600; row clock = LOAD_TIMESTAMP / SNAPSHOT_TS / LOAD_TS (WEB_APP) or ProducerReceipt.CoveredThroughUtc (focus_stage landing feeds). age > limit -> SOURCE_STALE; no readable clock -> SOURCE_CLOCK_UNKNOWN; both BLOCKS_EXECUTABLE (validator E_LINEAGE). Economics datasets and inspection_standards have no row clock and are not checked. The 15 landing-feed limits are placeholders until the producers' real cadences are agreed. | `focus/data/freshness.py` |
 | `admission.max_capture_skew_minutes` | `30` | minutes | `fixture_default` | S05 step 5 | Every dataset of one run captured within this window, else CAPTURE_SKEW. | `focus/data/acquisition.py` |
 | `admission.live_requires_stage_receipt` | `true` | flag | `manual_specified` | 10_PIPELINE_AND_OPERATIONS.md §9 (C1, C24) | A live acquisition must receive the staging loader's receipt; every staged dataset's extraction instant must equal the source run CutoffUtc (else CUTOFF_MISMATCH, run rejected). | `focus/data/acquisition.py` |
 | `crew.rare_holders_max` | `2` | people | `fixture_default` | S11 SCARCITY | A role bundle held by at most this many pool members is rare; crew choice preserves its holders for ready work that needs it. | `focus/engine/crew_selection.py` |
@@ -117,7 +118,7 @@ Rules (stage 01 implements `focus/policy.py`; stage 04 stores each revision in `
 | `cs.hard_latest` | `"NONE"` | enum | `manual_specified` | S09 | Station gates are recognition pressure, not hard latest bounds, unless policy says so. | `focus/data/cs_windows.py` |
 | `due.basis` | `"CS_PLANNING_PROXY"` | enum | `owner_decision` | OD-06 (owner, 2026-11-02); D-31 | Delivery due = planned unload at the last control station plus the grace days. | `focus/economics/repository.py` |
 | `due.proxy_station` | `"744"` | station | `owner_decision` | OD-06 (owner, 2026-11-02) | The last control station whose CS_OP_UNLOAD anchors the due date. | `focus/economics/repository.py` |
-| `due.grace_days` | `2` | calendar days | `owner_decision` | OD-06; D-31 (owner, 2026-11-11: 'Lateness begins at 744 unload plus 2 days') | Added once to the CS744 unload date. Decoupled from the recognition key gate.proxy_grace_days (the first build reused that key). | `focus/economics/repository.py` |
+| `due.grace_days` | `2` | calendar days | `owner_decision` | OD-06; D-31 (owner, 2026-11-11: 'Lateness begins at 744 unload plus 2 days') | Added once to the CS744 unload date. Decoupled from the recognition key gate.proxy_grace_days (the first build reused that key). | `focus/data/cs_windows.py` (`due_instant`, the only implementation of the due rule; `focus/economics/repository.py` calls it) |
 | `due.instant` | `"END_OF_LOCAL_DATE"` | enum | `owner_decision` | OD-06 (owner, 2026-11-02) | The due date is a whole local day; the due instant is the next local midnight; lateness begins the next minute. | `focus/economics/repository.py` |
 | `rework.started_root_hold` | `"CONTINUATION"` | enum | `fixture_default` | S10 | Started root: CONTINUATION holds remaining root work for the rework release; CLOSURE holds only the root release. | `focus/data/graph.py` |
 | `rework.classification_source` | `"SUPPLEMENTAL_CLASSIFICATION"` | enum | `open_decision` | OD-08 | Producer of NC/PU/CI class and root linkage. | `focus/data/graph.py` |
@@ -125,7 +126,7 @@ Rules (stage 01 implements `focus/policy.py`; stage 04 stores each revision in `
 | `parts.timestamp_floor` | `"CEIL_MINUTE"` | enum | `manual_specified` | S10 | Timestamp ETAs floor at the ceiling minute. | `focus/data/parts.py` |
 | `parts.executable_requires_confirmed_receipt` | `true` | flag | `manual_specified` | S10, S13 | Executable placement needs a confirmed physical receipt; an ECD (even past) is never receipt. | `focus/data/parts.py` |
 | `parts.unresolved_used_on` | `"LINE_CONDITIONAL_BLOCK_EXECUTABLE"` | enum | `fixture_default` | S10 | A shortage with blank/unresolvable USED_ON makes the line's affected scope conditional and blocks executable work. | `focus/data/parts.py` |
-| `edges.relationship_map` | `{"FINISH <= START": "FS", "START <= START": "SS", "FINISH <= FINISH": "FF", "START <= FINISH": "SF", "CONCURRENT": "C…` | map | `manual_specified` | S10 | Raw PNET relationship text -> typed relation. | `focus/data/graph.py` |
+| `edges.relationship_map` | `{"FINISH <= START": "FS", "START <= START": "SS", "FINISH <= FINISH": "FF", "START <= FINISH": "SF", "CONCURRENT": "CONCURRENT", "NON-CONCURRENT": "NONCONCURRENT"}` | map | `manual_specified` | S10 | Raw PNET relationship text -> typed relation. | `focus/data/graph.py` |
 | `edges.hard_flag_map` | `{"Y": "HARD", "N": "ADVISORY"}` | map | `manual_specified` | S10 | IS_HARD -> enforcement. | `focus/data/graph.py` |
 | `edges.advisory_mandatory` | `false` | flag | `manual_specified` | S10 | Advisory edges are not enforced (safety gates are hard regardless). | `focus/data/graph.py` |
 | `edges.concurrent_mode` | `"REQUIRED_OVERLAP"` | enum | `open_decision` | OD-07 | Meaning of hard CONCURRENT edges. | `focus/data/graph.py` |
@@ -163,35 +164,28 @@ Rules (stage 01 implements `focus/policy.py`; stage 04 stores each revision in `
 | `objective.order` | `["FEASIBILITY", "COMMITMENT_DEFENSE", "CONTROLLABLE_COST", "NVA_MINUTES", "OT_AND_CHURN", "SCARCITY_AFFINITY_GATE"]` | list | `manual_specified` | S12; 05_ECONOMIC_OBJECTIVE.md §5; R-09 | Lexicographic comparator levels; must contain exactly these six. CONTROLLABLE_COST compares the unknown-cost aircraft count, then exact known dollars. | `focus/engine/max/optimizer/orchestrator.py` |
 | `optimizer.seed` | `2601027` | integer | `manual_specified` | S18 | Deterministic search seed. | `focus/engine/max/optimizer/neighborhoods.py` |
 | `optimizer.horizon` | `"CALENDAR_BOUNDS"` | enum | `manual_specified` | S09 | Placement horizon = admitted calendar bounds; no automatic extension. | `focus/engine/max/optimizer/greedy.py` |
-| `search.executable.budget_seconds` | `330` | seconds | `fixture_default` | DEC-34; C66 | Wall budget for first pass + improvement search of the EXECUTABLE plan (snapshot load excluded). Inside the 20-minute window. | `focus/engine/max/optimizer/orchestrator.py` |
-| `search.executable.max_moves` | `60` | moves | `fixture_default` | DEC-34; C66 | Move bound for the executable search (move-bound stops repeat exactly). | `focus/engine/max/optimizer/orchestrator.py` |
-| `search.executable.max_repairs` | `20` | boosts | `fixture_default` | DEC-34 | Delay-repair boosts for the executable search. | `focus/engine/max/optimizer/repair.py` |
-| `search.forecast.budget_seconds` | `1800` | seconds | `fixture_default` | DEC-34; C66 | Wall budget for the FORECAST search (outside the window; must end before the next run's cut minus 10 minutes). | `focus/engine/max/optimizer/orchestrator.py` |
-| `search.forecast.max_moves` | `400` | moves | `fixture_default` | DEC-34 | Move bound for the forecast search. | `focus/engine/max/optimizer/orchestrator.py` |
-| `search.forecast.max_repairs` | `20` | boosts | `fixture_default` | DEC-34 | Delay-repair boosts for the forecast search. | `focus/engine/max/optimizer/repair.py` |
-| `search.first_pass_max_share` | `"0.50"` | ratio | `fixture_default` | DEC-34; C66 | If seed + economic redispatch use more than this share of the purpose's budget, the receipt flags FIRST_PASS_OVER_SHARE (a performance defect to fix, never a reason to skip feasibility). | `focus/engine/max/optimizer/orchestrator.py` |
-| `search.stop_rule` | `"MOVE_BOUND_THEN_DEADLINE"` | enum | `manual_specified` | DEC-34 | The move bound is the primary stop (repeatable); the deadline is a safety stop that marks the run non-repeatable (stop_reason=deadline). | `focus/engine/max/optimizer/orchestrator.py` |
-| `search.long_wait_minutes` | `480` | minutes | `manual_specified` | 05_ECONOMIC_OBJECTIVE.md §6 | A phase that waited longer than this past its earliest start is a long-wait target. | `focus/engine/max/optimizer/urgency.py` |
-| `search.long_wait_focus` | `40` | jobs | `manual_specified` | 05_ECONOMIC_OBJECTIVE.md §6 | At most this many long-wait jobs targeted by moves. | `focus/engine/max/optimizer/urgency.py` |
-| `search.speculation` | `3` | moves | `fixture_default` | first build PRODUCTION_SCALE | Moves decoded concurrently from the same best; the accepted sequence must equal the sequential one. | `focus/engine/max/optimizer/orchestrator.py` |
-| `search.repairable_reasons` | `["NO_FEASIBLE_PLACEMENT", "CREW_", "ACTIVATION_CAP", "PERSON_OVERLAP", "TRAVEL_INFEASIBLE", "REGULAR_CAP", "OT_CAP"]` | list (prefix match) | `manual_specified` | first build repair.py | Deferred reasons delay repair may boost (resource reasons only; never safety reasons). | `focus/engine/max/optimizer/repair.py` |
+| `optimizer.budget_seconds` | `30` | seconds | `fixture_default` | S18; DEC-34; X-07 | Fallback search budget for a purpose missing from optimizer.budget_seconds_by_purpose (the first build's single budget). | `focus/engine/max/optimizer/orchestrator.py` |
+| `optimizer.budget_seconds_by_purpose` | `{"EXECUTABLE": 30, "FORECAST": 30}` | seconds by purpose | `fixture_default` | DEC-34; C66 | Wall budget of first pass + delay repair + neighbourhoods per plan purpose (snapshot load and validation excluded). Production values are DEC-34, chosen by the stage-17/30 budget study on several fleets; the EXECUTABLE value plus the measured load must fit pipeline.step_budget_seconds.schedule_executable, and the FORECAST search must end at least 10 minutes before the next scheduled cut. | `focus/engine/max/optimizer/orchestrator.py` |
+| `optimizer.max_neighborhood_moves` | `400` | moves | `fixture_default` | S18; DEC-34 | Move bound of the neighbourhood search: the primary, repeatable stop (stop_reason MOVE_LIMIT). The wall-clock deadline is only a safety stop that labels the run not repeatable (DEADLINE). | `focus/engine/max/optimizer/neighborhoods.py` |
+| `optimizer.max_repairs` | `20` | boosts | `fixture_default` | DEC-34; first build repair constructor default | Bounded delay-repair passes (boost moves on resource-deferred jobs) before the neighbourhood search; the deadline is checked before each. | `focus/engine/max/optimizer/repair.py` |
+| `optimizer.first_pass_budget_share` | `"0.5"` | ratio (decimal string) | `fixture_default` | DEC-34; C66 | Share of the purpose's budget the first pass (neutral seed + economic redispatch) may use; above it the receipt and the pipeline status carry FIRST_PASS_OVER_BUDGET (a warning, never a reason to skip validation or shrink scope). | `focus/engine/max/optimizer/orchestrator.py` |
 | `solver.enabled` | `false` | flag | `user_requirement` | S09 | Optional CP-SAT ordering stage off. | `focus/engine/max/optimizer/solver.py` |
 | `solver.budget_seconds` | `20` | seconds | `fixture_default` | S12 | Relaxation solve wall limit. | `focus/engine/max/optimizer/solver.py` |
 | `solver.max_probes` | `2` | decodes | `fixture_default` | S12 | Named decodes tried from one relaxation solution. | `focus/engine/max/optimizer/solver.py` |
 | `solver.max_memory_mb` | `2048` | MB | `fixture_default` | S12 | Solver memory limit. | `focus/engine/max/optimizer/solver.py` |
 | `solver.num_workers` | `1` | workers | `fixture_default` | S12 | One seeded worker keeps the solve reproducible. | `focus/engine/max/optimizer/solver.py` |
-| `planning.default_mode` | `"auto"` | enum | `owner_decision` | D-22 (owner, 2026-11-01) | Pipelines repair the accepted plan between daily full solves (auto \| full \| repair). | `focus/engine/max/optimizer/orchestrator.py` |
-| `planning.full_solve_shifts` | `[1]` | shift numbers | `fixture_default` | D-22 | In auto mode a run planning one of these shifts gets a full solve; others repair. | `focus/engine/max/optimizer/orchestrator.py` |
-| `planning.target_shift_lead_minutes` | `60` | minutes | `fixture_default` | D-22; renamed from planning.cutoff_lead_minutes (C3) | A run plans the shift containing (cut + this lead). | `focus/orchestration.py` |
-| `planning.repair_max_incumbent_age_hours` | `12` | hours | `fixture_default` | D-22 | An incumbent whose cut is older than this gets a full solve instead of a repair. | `focus/engine/max/optimizer/orchestrator.py` |
-| `planning.drift_check` | `true` | flag | `fixture_default` | D-22 | Each scheduled full solve also decodes the repair and records how far it would have landed. | `focus/engine/max/optimizer/orchestrator.py` |
+| `planning.default_mode` | `"auto"` | enum | `owner_decision` | D-22 (owner, 2026-11-01) | Pipelines repair the accepted plan between daily full solves (auto \| full \| repair). | `focus/engine/max/optimizer/planning.py` |
+| `planning.full_solve_shifts` | `[1]` | shift numbers | `fixture_default` | D-22 | In auto mode a run planning one of these shifts gets a full solve; others repair. | `focus/engine/max/optimizer/planning.py` |
+| `planning.cutoff_lead_minutes` | `60` | minutes | `fixture_default` | D-22; C3 | A run plans the shift that contains (cut + this lead): cut 05:40 → S1, 13:50 → S2, 22:20 → S3. Distinct from pipeline.cut_lead_before_shift_minutes (when the cut happens). | `focus/engine/max/optimizer/planning.py` |
+| `planning.repair_max_incumbent_age_hours` | `12` | hours | `fixture_default` | D-22 | An incumbent whose cut is older than this gets a full solve instead of a repair. | `focus/engine/max/optimizer/planning.py` |
+| `planning.drift_check` | `true` | flag | `fixture_default` | D-22 | Each scheduled full solve also decodes the repair and records how far it would have landed. | `focus/engine/max/optimizer/planning.py` |
 | `pipeline.pre_shift_budget_minutes` | `20` | minutes | `owner_decision` | D-28 (owner, 2026-11-10) | Data cut -> accepted executable plan + its dashboard data within 20 minutes. | `focus/orchestration.py` |
 | `pipeline.window_start` | `"SOURCE_RUN_CUTOFF"` | enum | `manual_specified` | D-28; 10_PIPELINE_AND_OPERATIONS.md §9 (C1) | The window clock starts at focus.SourceRun.CutoffUtc, which equals the staging loader's extraction instant. | `focus/orchestration.py` |
-| `pipeline.window_end` | `"EXECUTABLE_ACCEPTANCE_COMMIT"` | enum | `manual_specified` | D-28; R-05 | The clock stops when the executable acceptance transaction (plan + goals + read model + head) commits. | `focus/orchestration.py` |
+| `pipeline.window_end` | `"EXECUTABLE_FINALIZE_COMMIT"` | enum | `manual_specified` | D-28; R-05; C49 | The clock stops when focus.usp_FinalizePlanAcceptance commits for the EXECUTABLE plan: usp_AcceptPlan has written plan + goals, the read model equals its signed manifest, and PlanHead moved LAST. | `focus/orchestration.py` |
 | `pipeline.cut_lead_before_shift_minutes` | `20` | minutes | `fixture_default` | D-26, D-28; first-build production crons 05:40/14:10/22:40 | The plan pipeline's data cut happens this many minutes before the target shift starts. | `focus/orchestration.py` |
 | `pipeline.executable_first` | `true` | flag | `owner_decision` | D-22 (owner, 2026-11-01) | The executable plan is scheduled and accepted before the forecast; dispatch never waits for the forecast. | `focus/orchestration.py` |
 | `pipeline.forecast_after` | `"EXECUTABLE_TERMINAL"` | enum | `manual_specified` | 10_PIPELINE_AND_OPERATIONS.md §9 (C23) | Forecast steps run after sign_accept_executable is terminal (completed, failed or blocked) and need only acquire_admit. | `focus/orchestration.py` |
-| `pipeline.step_budget_seconds` | `{"stage_sources": 180, "acquire_admit": 240, "schedule_executable": 420, "validate_executable": 60, "stage_readback_e…` | seconds per step | `fixture_default` | D-28; 10_PIPELINE_AND_OPERATIONS.md §2 | Per-step targets inside the 20-minute window (leaving >= 120 s margin); a step over its target is flagged OVER_STEP_BUDGET in the status. | `focus/orchestration.py` |
+| `pipeline.step_budget_seconds` | `{"stage_sources": 180, "acquire_admit": 240, "schedule_executable": 420, "validate_executable": 60, "stage_readback_executable": 120, "sign_accept_executable": 60}` | seconds per step | `fixture_default` | D-28; 10_PIPELINE_AND_OPERATIONS.md §2 | Per-step targets inside the 20-minute window (leaving >= 120 s margin); a step over its target is flagged OVER_STEP_BUDGET in the status. | `focus/orchestration.py` |
 | `pipeline.late_risk_alert_minutes_before_shift` | `5` | minutes | `fixture_default` | D-26; first-build HANDOFF 'five minutes' | If the executable plan is not accepted this many minutes before the shift starts, the outbox emits pipeline.late_risk. | `focus/orchestration.py` |
 | `pipeline.step_max_attempts` | `3` | attempts | `manual_specified` | first-build orchestration MAX_ATTEMPTS | After 3 attempts a step is EXHAUSTED; a new pipeline key is needed. | `focus/orchestration.py` |
 | `pipeline.lease_seconds` | `900` | seconds | `fixture_default` | first-build orchestration | Step lease; an expired lease may be taken over after reconciling durable receipts. | `focus/orchestration.py` |
@@ -216,6 +210,7 @@ Rules (stage 01 implements `focus/policy.py`; stage 04 stores each revision in `
 | `explanations.max_candidates` | `20` | candidates | `fixture_default` | S16 | Candidates per explanation request. | `focus/explanations/pipeline.py` |
 | `api.page_default` | `100` | rows | `manual_specified` | S15 | Default page size. | `focus/web/operations.py` |
 | `api.page_max` | `500` | rows | `manual_specified` | S15 | Maximum page size. | `focus/web/operations.py` |
+| `api.cache_entries` | `256` | entries | `fixture_default` | 11_UI_AND_API.md; prompt 26 rule 11 | Bounded LRU of read-model query results keyed by (operation, scope, normalized filters, revision stamp); never shared across scopes. | `focus/web/operations.py` |
 | `api.command_budget_max_seconds` | `1800` | seconds | `fixture_default` | 10_PIPELINE_AND_OPERATIONS.md §9 (C15) | Upper bound for a command's budget_seconds; above it the command is refused with 422 BUDGET_TOO_LARGE (no silent clamp). | `focus/web/api.py` |
 
 ### `shift-fixture-v1.json` — Shift geometry part (merged into rebuild-v1; same hash)
@@ -231,13 +226,28 @@ Rules (stage 01 implements `focus/policy.py`; stage 04 stores each revision in `
 | `shift.maximum_ot_minutes` | `60` | minutes | `user_requirement` | S01, S09 | At most 60 authorized overtime minutes per person per shift, counted once. | `focus/engine/ledger.py` |
 | `shift.no_start_buffer_minutes` | `30` | minutes | `user_requirement` | S01, S09 | No new start after effective regular minutes − 30 (equality allowed). | `focus/calendar.py` |
 | `shift.s3_nonworking_requires_next_working` | `true` | flag | `user_requirement` | S01, S09 | S3 on a nonworking date only when the same line's next date is working. | `focus/calendar.py` |
-| `shift.protected_windows` | `{"1": [{"kind": "PRE", "offset": 0, "minutes": 15}, {"kind": "BREAK", "offset": 180, "minutes": 20}, {"kind": "LUNCH"…` | wall minutes from shift start | `fixture_default` | S09; OD-04 | Fixture protected windows (offsets are local wall-clock minutes from shift start). | `focus/calendar.py` |
+| `shift.protected_windows` | `{"1": [{"kind": "PRE", "offset": 0, "minutes": 15}, {"kind": "BREAK", "offset": 180, "minutes": 20}, {"kind": "LUNCH", "offset": 300, "minutes": 30}, {"kind": "POST", "offset": 495, "minutes": 15}], "2": [{"kind": "PRE", "offset": 0, "minutes": 15}, {"kind": "BREAK", "offset": 180, "minutes": 20}, {"kind": "LUNCH", "offset": 300, "minutes": 30}, {"kind": "POST", "offset": 495, "minutes": 15}], "3": [{"kind": "PRE", "offset": 0, "minutes": 15}, {"kind": "BREAK", "offset": 180, "minutes": 20}, {"kind": "LUNCH", "offset": 240, "minutes": 30}, {"kind": "POST", "offset": 405, "minutes": 15}]}` | wall minutes from shift start | `fixture_default` | S09; OD-04 | Fixture protected windows (offsets are local wall-clock minutes from shift start). | `focus/calendar.py` |
 | `shift.ot_window` | `{"anchor": "WALL_END", "minutes": 60}` | map | `fixture_default` | S09; OD-04 | Fixture physical overtime interval after the wall end. | `focus/calendar.py` |
 | `shift.ot_authorization_source` | `"OT_AUTHORIZATIONS_FEED"` | enum | `open_decision` | OD-04 | Producer of per-person overtime authorizations and the real break schedule. | `focus/data/workforce.py` |
 | `shift.dst_regular_cap` | `"MIN_NOMINAL_AND_OPEN_PHYSICAL"` | enum | `fixture_default` | S09 | On DST days the regular budget is the smaller of nominal and actually open physical minutes. | `focus/calendar.py` |
 | `shift.nonexistent_local_time` | `"SHIFT_FORWARD"` | enum | `fixture_default` | S09 | A local time skipped by DST shifts forward. | `focus/calendar.py` |
 | `shift.ambiguous_local_time` | `"FIRST_OCCURRENCE"` | enum | `fixture_default` | S09 | An ambiguous local time resolves to its first occurrence. | `focus/calendar.py` |
 | `shift.continuation_across_shifts` | `"SEGMENTED_PHASES"` | enum | `fixture_default` | S08, S09 | Work continuing across shifts is split into segmented phases. | `focus/data/graph.py` |
+
+### Engine constants (deliberately not policy keys)
+
+These numbers are part of the algorithm, not of the policy: changing one is a code change with a new
+`CandidatePlan.AlgorithmVersion`, a new benchmark run (stage 30) and a review, never a policy edit. Stage 15 defines them;
+the registry test fails if any of them appears as a policy key.
+
+| Constant | Value | Module | Source |
+| --- | --- | --- | --- |
+| `COD_STEP_MINUTES` | 360 | `focus/engine/max/optimizer/urgency.py` | 05 §6 |
+| `COD_DECAY[i]` | round(exp(−i/4)·10⁶) | `focus/engine/max/optimizer/urgency.py` | 05 §6 |
+| `LONG_WAIT_MINUTES` | 480 | `focus/engine/max/optimizer/urgency.py` | 05 §6 |
+| `LONG_WAIT_FOCUS` | 40 | `focus/engine/max/optimizer/urgency.py` | 05 §6 |
+| `SPECULATION` | 3 (accepted sequence must equal the sequential one) | `focus/engine/max/optimizer/orchestrator.py` | prompt 15 R15.11 |
+| `RESOURCE_REASONS` | NO_FEASIBLE_PLACEMENT, CREW_*, ACTIVATION_CAP, PERSON_OVERLAP, TRAVEL_INFEASIBLE, REGULAR_CAP, OT_CAP | `focus/engine/max/optimizer/repair.py` | prompt 15 §4 |
 
 ## 4. Grading bundle — `grading-demo-v1`
 
@@ -254,7 +264,7 @@ Rules (stage 01 implements `focus/policy.py`; stage 04 stores each revision in `
 | `score.policy_approval_ref` | `null` | approval ref | `open_decision` | OD-16 | Owner approval receipt that makes scores OFFICIAL. | `focus/performance/score.py` |
 | `score.personal_grades_enabled` | `false` | flag | `manual_specified` | S14; OD-16 | Personal grades are disabled unless their own policy exists. | `focus/performance/score.py` |
 | `score.approved_addition_raises_expected` | `true` | flag | `open_decision` | DEC-26 | Whether an approved emergency addition raises B (current rule) or is credited without raising expectation. | `focus/performance/score.py` |
-| `disruption.causes` | `["LATE_PART", "CROSS_TEAM_PREDECESSOR", "SAME_TEAM_PREDECESSOR", "CAPACITY_SHORTAGE", "SKILL_SHORTAGE", "DURATION_OVE…` | list | `user_requirement` | S01, S14 | Exactly eight causes (policy cannot redefine them). | `focus/performance/disruption.py` |
+| `disruption.causes` | `["LATE_PART", "CROSS_TEAM_PREDECESSOR", "SAME_TEAM_PREDECESSOR", "CAPACITY_SHORTAGE", "SKILL_SHORTAGE", "DURATION_OVERRUN", "REWORK_INJECTION", "PLAN_CHURN"]` | list | `user_requirement` | S01, S14 | Exactly eight causes (policy cannot redefine them). | `focus/performance/disruption.py` |
 | `disruption.nominally_excusable` | `["LATE_PART", "CROSS_TEAM_PREDECESSOR", "CAPACITY_SHORTAGE", "SKILL_SHORTAGE", "REWORK_INJECTION"]` | list | `user_requirement` | S01, S14 | Exactly five nominally excusable causes. | `focus/performance/disruption.py` |
 | `disruption.notes_required` | `["SAME_TEAM_PREDECESSOR", "DURATION_OVERRUN"]` | list | `manual_specified` | S14 | Causes whose submitted claims need notes. | `focus/performance/disruption.py` |
 | `disruption.notes_min_chars` | `10` | characters | `demo_default` | S14 | Minimum notes length. | `focus/performance/disruption.py` |
@@ -265,11 +275,11 @@ Rules (stage 01 implements `focus/policy.py`; stage 04 stores each revision in `
 | `disruption.reviewer_identity_mapping` | `null` | mapping ref | `open_decision` | OD-17 | Operator mapping of reviewer subjects to the excusal_decider grant. | `focus/web/security.py` |
 | `lifecycle.cancel_after_verified_completion` | `"PRIOR_VERIFIED_COMPLETION_EARNS"` | enum | `fixture_default` | S14 | Verified completion before an administrative cancel still earns; cancel before completion earns nothing. | `focus/performance/lifecycle.py` |
 | `lifecycle.reopen_after_completion` | `"REOPEN_REVOKES_UNTIL_REVERIFIED"` | enum | `fixture_default` | S14 | A reopen revokes credit until a new verified completion. | `focus/performance/lifecycle.py` |
-| `observations.plan_of_record_rule` | `"LAST_EXECUTABLE_ACCEPTED_AT_OR_BEFORE_SHIFT_START_ELSE_FIRST_COVERING_DAY"` | enum | `owner_decision` | D-26 (owner, 2026-11-02) | A team-shift is judged against the last EXECUTABLE plan accepted at or before its start; else the first accepted plan covering the day. | `focus/performance/lifecycle.py` |
+| `observations.plan_of_record_rule` | `"LAST_EXECUTABLE_FINALIZED_AT_OR_BEFORE_SHIFT_START_ELSE_FIRST_FINALIZED_COVERING_DAY"` | enum | `owner_decision` | D-26 (owner, 2026-11-02); finalize reading is rebuild R-15 | A team-shift is judged against the last EXECUTABLE plan finalized (head moved, `focus.PlanHeadHistory.FinalizedAtUtc`) at or before its start; else the first finalized plan covering the day. | `focus/performance/lifecycle.py` |
 | `observations.planned_credit_window` | `"SHIFT_WALL_PLUS_AUTHORIZED_OT"` | enum | `owner_decision` | D-26 (first build labeled it fixture_default) | A completion credits the goal whose shift window contains it, then the goal whose authorized OT window contains it. | `focus/performance/lifecycle.py` |
 | `observations.early_credit` | `false` | flag | `owner_decision` | D-26 | Never early: work done before a goal's window is off-plan output where it happened. | `focus/performance/lifecycle.py` |
 | `observations.done_before_shift` | `"EXCUSED_IN_E"` | enum | `owner_decision` | D-26 | A phase verified COMPLETED before its shift started is DONE_BEFORE_SHIFT: stays in B0, counts in E, never earned twice. | `focus/performance/lifecycle.py` |
-| `observations.feeds` | `["lifecycle_events", "actual_intervals", "defect_evidence", "goal_amendments", "disruption_claims", "excusal_decision…` | list | `manual_specified` | C69 | The eight observation feeds; each needs a producer receipt. | `focus/performance/actuals.py` |
+| `observations.feeds` | `["lifecycle_events", "actual_intervals", "defect_evidence", "goal_amendments", "disruption_claims", "excusal_decisions", "attendance_evidence", "holding_evidence"]` | list | `manual_specified` | C69 | The eight observation feeds; each needs a producer receipt. | `focus/performance/actuals.py` |
 | `observations.max_feed_age_hours` | `24` | hours | `fixture_default` | S14 | Collector freshness label for observation runs. | `focus/performance/actuals.py` |
 | `observations.producers` | `null` | producer ref | `open_decision` | OD-15 | Approved live producers and receipts for the eight observation feeds. | `focus/performance/actuals.py` |
 | `offplan.credit_rule` | `"ALL_EXCEPT_OOS_BY_CHOICE"` | enum | `owner_decision` | D-27 (owner, 2026-11-10) | Every verified off-plan completion is credited (Uc) except work the crew chose to start out of sequence; an unclassified violation makes the credit unknown. | `focus/performance/score.py` |
@@ -286,6 +296,7 @@ Rules (stage 01 implements `focus/policy.py`; stage 04 stores each revision in `
 | `recognition.base_divisor` | `5` | divisor | `demo_default` | S14 | Demo recognition base = frozen standard effort / 5. | `focus/analytics/points.py` |
 | `xp.level_size` | `1000` | XP | `demo_default` | S14 | Level = 1 + floor(total verified XP / 1000). | `focus/analytics/progression.py` |
 | `xp.offplan_earns` | `false` | flag | `manual_specified` | S14; D-27 (unchanged) | Off-plan output earns no XP (no unsafe farming). | `focus/analytics/points.py` |
+| `xp.zero_value_events` | `["dependency_unlocked", "commitment_kept", "excusal_decided", "badge_earned"]` | list | `demo_default` | S14; D-33 | Recognition stream events that carry 0 XP (recognition, not points). Giving one a value is a new revision with a value key, recorded in the decisions register — never a code constant. | `focus/analytics/points.py` |
 | `xp.inflation_alert_awards_per_team_week` | `40` | awards | `demo_default` | S14 | Award-inflation monitoring threshold. | `focus/analytics/progression.py` |
 | `badges.steady_shift_run` | `3` | shifts | `demo_default` | S14 | SteadyShift: consecutive fully admitted positive-goal shifts. | `focus/analytics/progression.py` |
 | `badges.steady_shift_min_score` | `"90"` | points | `demo_default` | S14 | SteadyShift minimum score. | `focus/analytics/progression.py` |
@@ -349,9 +360,19 @@ plus the specific job-level codes stated. Decided: OD-01 (2026-10-31), OD-06 (20
 | OD-18 | Explanation provider (BCAI endpoint, credential, response contract) | `explanations.bcai_approval` | `null` | Gap OD-18 (scope POLICY, INFO): live explanations stay deterministic (provider none) until an approved https endpoint returns the focus-explain-v1 contract. |
 | OD-19 | Gridiron personal player cards | `gridiron.player_cards.enabled` | `false` | Gap OD-19 (scope POLICY, INFO): player-card endpoints return PLAYER_CARDS_DISABLED in live mode; team cards only. |
 
+**Open decisions carried as fixture or demonstration defaults.** These raise no POLICY gap (the capability works on the
+default) but each is an open owner decision on the go-live register (`10_PIPELINE_AND_OPERATIONS.md` §8) and is shown in
+every run that depends on it:
+
+| Decision | Keys | Default in force | Live effect until decided |
+| --- | --- | --- | --- |
+| DEC-23 grade bands | `score.bands` | 90/80/70/60 (`demo_default`) | Grades are labeled DEMONSTRATION; no personnel use (OD-16); bands are set from pilot data. |
+| DEC-34 production search budget | `optimizer.budget_seconds_by_purpose`, `optimizer.budget_seconds`, `optimizer.max_neighborhood_moves`, `optimizer.max_repairs`, `optimizer.first_pass_budget_share` | 30 s per purpose, 400 moves, 20 repairs, share 0.5 (`fixture_default`) | At 50 aircraft the first pass alone exceeds 30 s (first build: executable median 143 s, forecast 340 s), so receipts carry `FIRST_PASS_OVER_BUDGET` and the improvement search barely runs; validation and scope are never reduced. Production values come from the stage-17/30 budget study on several fleets (doubling rule, R17.8) and must fit `pipeline.step_budget_seconds.schedule_executable`. |
+| DEC-35 unpriced aircraft | — (rate file content) | Unpriced aircraft listed, cost unknown | `cost_steering` = partial or none in the status report; never a borrowed or zero rate. |
+
 ## 6. Fixture-only values
 
-92 values are `fixture_default` or `demo_default`. They make the synthetic demonstration complete; none is an approved live value.
+90 values are `fixture_default` or `demo_default`. They make the synthetic demonstration complete; none is an approved live value.
 Before a live run, each must be confirmed by its authority (a new revision relabels it `owner_decision` or `manual_specified` with the
 confirmation reference) or the live run must treat the dependent capability as not ready. The live pilot checklist
 (`10_PIPELINE_AND_OPERATIONS.md` §8) lists the confirmations by owner: labor (shift windows, OT, travel), production control
@@ -381,7 +402,7 @@ policy hash.
 | `FOCUS_POLICY_ID / FOCUS_GRADING_POLICY_ID / FOCUS_GRIDIRON_POLICY_ID` | rebuild-v1 / grading-demo-v1 / gridiron-v1 | Active bundles. | no |
 | `FOCUS_SCENARIO_ID / FOCUS_RUNTIME_DIR` | manufacturing_demo / <app_root>/fixtures/runtime | Fixture runtime. | no |
 | `FOCUS_SCOPE_KEY / FOCUS_SITE / FOCUS_PROGRAM` | SITE=DEMO;PROGRAM=787 / DEMO / 787 | Business scope, site label in shift ids, program. | no |
-| `FOCUS_WORKER_BUDGET_SECONDS` | per policy search.<purpose>.budget_seconds | Default budget of a command-started compute run; must be <= api.command_budget_max_seconds. | no |
+| `FOCUS_WORKER_BUDGET_SECONDS` | policy optimizer.budget_seconds_by_purpose[purpose] (fallback optimizer.budget_seconds) | Default budget of a command-started compute run; must be <= api.command_budget_max_seconds. | no |
 | `FOCUS_SOLVER_ENABLED` | false | Deployment switch for the optional CP-SAT stage. | no |
 | `FOCUS_NATIVE_CORE` | false | Use the optional native kernel when its wheel is installed and its protocol matches; otherwise the Python reference runs and the receipt says why. | no |
 | `FOCUS_LLM_PROVIDER / FOCUS_BCAI_ENDPOINT / FOCUS_BCAI_CREDENTIAL_REF` | none / none / none | Explanation provider (mock/recorded fixture-only); BCAI needs an approved https endpoint and a credential reference. | credential ref: yes |
@@ -428,7 +449,7 @@ rebuild does with it.
 | `forecast.delivery_commitment_purpose` | rebuild-v1.json | `"FORECAST"` | `open_decision` | Kept |
 | `goals.obligation_days` | rebuild-v1.json | `1` | `manual_specified` | Kept |
 | `dispatch.max_source_age_hours` | rebuild-v1.json | `24` | `fixture_default` | Kept |
-| `admission.max_source_age_hours` | rebuild-v1.json | `{"master_task_list": 36, "pnet_dag": 36, "flow_budget": 36, "buyoff_plan": 36, "inspection_counts": 36, "etracs_activ…` | `fixture_default` | Kept |
+| `admission.max_source_age_hours` | rebuild-v1.json | `{"master_task_list": 36, "pnet_dag": 36, "flow_budget": 36, "buyoff_plan": 36, "inspection_counts": 36, "etracs_activ…` | `fixture_default` | Kept; 15 landing-feed datasets added from 09 §2.4 (18 h to 168 h, `fixture_default` placeholders until producer cadences are agreed); the 18 first-build limits unchanged. |
 | `crew.rare_holders_max` | rebuild-v1.json | `2` | `fixture_default` | Kept |
 | `admission.max_capture_skew_minutes` | rebuild-v1.json | `30` | `fixture_default` | Kept |
 | `activation.fraction_numerator` | rebuild-v1.json | `85` | `user_requirement` | Kept |
@@ -513,9 +534,9 @@ rebuild does with it.
 | `economics.supported_currencies` | rebuild-v1.json | `["USD"]` | `fixture_default` | Kept |
 | `economics.weight_horizon_days` | rebuild-v1.json | `1` | `manual_specified` | Kept |
 | `objective.order` | rebuild-v1.json | `["FEASIBILITY", "COMMITMENT_DEFENSE", "CONTROLLABLE_COST", "NVA_MINUTES", "OT_AND_CHURN", "SCARCITY_AFFINITY_GATE"]` | `manual_specified` | Kept |
-| `optimizer.budget_seconds` | rebuild-v1.json | `30` | `manual_specified` | Replaced by `search.executable.budget_seconds` / `search.forecast.budget_seconds` (per purpose; DEC-34, C66). |
+| `optimizer.budget_seconds` | rebuild-v1.json | `30` | `manual_specified` | Kept as the fallback; authority now `fixture_default` (X-07); per-purpose values in the new `optimizer.budget_seconds_by_purpose` (DEC-34, C66). |
 | `optimizer.seed` | rebuild-v1.json | `2601027` | `manual_specified` | Kept |
-| `optimizer.max_neighborhood_moves` | rebuild-v1.json | `400` | `fixture_default` | Replaced by `search.executable.max_moves` / `search.forecast.max_moves`. |
+| `optimizer.max_neighborhood_moves` | rebuild-v1.json | `400` | `fixture_default` | Kept |
 | `optimizer.horizon` | rebuild-v1.json | `"CALENDAR_BOUNDS"` | `manual_specified` | Kept |
 | `solver.enabled` | rebuild-v1.json | `false` | `user_requirement` | Kept |
 | `solver.budget_seconds` | rebuild-v1.json | `20` | `fixture_default` | Kept |
@@ -524,7 +545,7 @@ rebuild does with it.
 | `solver.num_workers` | rebuild-v1.json | `1` | `fixture_default` | Kept |
 | `planning.default_mode` | rebuild-v1.json | `"auto"` | `fixture_default` | Kept; authority now `owner_decision` (D-22). |
 | `planning.full_solve_shifts` | rebuild-v1.json | `[1]` | `fixture_default` | Kept |
-| `planning.cutoff_lead_minutes` | rebuild-v1.json | `60` | `fixture_default` | Renamed `planning.target_shift_lead_minutes` (the old name clashed with the simulation's cut lead, C3). |
+| `planning.cutoff_lead_minutes` | rebuild-v1.json | `60` | `fixture_default` | Kept |
 | `pipeline.pre_shift_budget_minutes` | rebuild-v1.json | `20` | `owner_decision` | Kept |
 | `planning.repair_max_incumbent_age_hours` | rebuild-v1.json | `12` | `fixture_default` | Kept |
 | `planning.drift_check` | rebuild-v1.json | `true` | `fixture_default` | Kept |
@@ -578,11 +599,11 @@ rebuild does with it.
 | `badges.skill_steward_max_holders` | grading-demo-v1.json | `2` | `demo_default` | Kept |
 | `recognition.monthly_tiebreak` | grading-demo-v1.json | `"TEAM_ID_ASCENDING"` | `demo_default` | Kept |
 
-**New in the rebuild (88 keys):** `admission.live_requires_stage_receipt`, `crew.search_bound_combinations`, `qa.hold_location_source`, `duration.elapsed_episode_source`, `calendar.coverage_check`, `calendar.extend_horizon`, `due.grace_days`, `qualifications.no_cert_census_source`, `workforce.assignment_attendance_feeds`, `economics.rate_source`, `economics.rate_column`, `economics.rate_authority_label`, `economics.cod_step_minutes`, `economics.cod_decay_table`, `economics.contract_terms_source`, `search.executable.budget_seconds`, `search.executable.max_moves`, `search.executable.max_repairs`, `search.forecast.budget_seconds`, `search.forecast.max_moves`, `search.forecast.max_repairs`, `search.first_pass_max_share`, `search.stop_rule`, `search.long_wait_minutes`, `search.long_wait_focus`, `search.speculation`, `search.repairable_reasons`, `planning.target_shift_lead_minutes`, `pipeline.window_start`, `pipeline.window_end`, `pipeline.cut_lead_before_shift_minutes`, `pipeline.executable_first`, `pipeline.forecast_after`, `pipeline.step_budget_seconds`, `pipeline.late_risk_alert_minutes_before_shift`, `pipeline.step_max_attempts`, `pipeline.lease_seconds`, `pipeline.evaluate_after_credit_deadline_minutes`, `publication.auto_accept`, `publication.signature_domain`, `publication.read_model_domain`, `publication.fixture_key_prefix`, `retention.plan_read_model_keep_days`, `retention.plan_read_model_grace_minutes`, `retention.snapshot_projection_keep_days`, `retention.unreferenced_source_rows_keep_days`, `retention.candidate_keep_days`, `retention.worker_run_keep_days`, `retention.outbox_keep_days_after_delivery`, `retention.analytics_keep_days`, `retention.minimum_keep_days`, `explanations.bcai_approval`, `api.command_budget_max_seconds`, `shift.ot_authorization_source`, `score.rounding`, `score.shift_cap`, `score.approved_addition_raises_expected`, `disruption.reviewer_identity_mapping`, `observations.plan_of_record_rule`, `observations.early_credit`, `observations.done_before_shift`, `observations.feeds`, `observations.producers`, `offplan.credit_rule`, `performance.evidence_retention_days`, `performance.rollup_periods`, `performance.rollup_max_custom_days`, `performance.team_target_score`, `criticality.weights_scores`, `score.right_work_proposal`, `xp.offplan_earns`, `gridiron.enabled`, `gridiron.player_cards.enabled`, `gridiron.player_cards.fixture_synthetic_enabled`, `gridiron.player_cards.opt_in_required`, `gridiron.player_cards.visibility`, `gridiron.individual_leaderboard.enabled`, `gridiron.week_basis`, `gridiron.week_close`, `gridiron.neutral_week_rule`, `gridiron.unknown_feed_rule`, `gridiron.reconciliation`, `gridiron.seed_derivation`, `gridiron.forbidden_terms`, `gridiron.labor_efficiency_measures`, `gridiron.criticality_weighting`, `gridiron.contrast_min_text`, `gridiron.contrast_min_graphics`.
+**New in the rebuild (80 keys):** `admission.live_requires_stage_receipt`, `crew.search_bound_combinations`, `qa.hold_location_source`, `duration.elapsed_episode_source`, `calendar.coverage_check`, `calendar.extend_horizon`, `due.grace_days`, `qualifications.no_cert_census_source`, `workforce.assignment_attendance_feeds`, `economics.rate_source`, `economics.rate_column`, `economics.rate_authority_label`, `economics.cod_step_minutes`, `economics.cod_decay_table`, `economics.contract_terms_source`, `optimizer.budget_seconds_by_purpose`, `optimizer.max_repairs`, `optimizer.first_pass_budget_share`, `pipeline.window_start`, `pipeline.window_end`, `pipeline.cut_lead_before_shift_minutes`, `pipeline.executable_first`, `pipeline.forecast_after`, `pipeline.step_budget_seconds`, `pipeline.late_risk_alert_minutes_before_shift`, `pipeline.step_max_attempts`, `pipeline.lease_seconds`, `pipeline.evaluate_after_credit_deadline_minutes`, `publication.auto_accept`, `publication.signature_domain`, `publication.read_model_domain`, `publication.fixture_key_prefix`, `retention.plan_read_model_keep_days`, `retention.plan_read_model_grace_minutes`, `retention.snapshot_projection_keep_days`, `retention.unreferenced_source_rows_keep_days`, `retention.candidate_keep_days`, `retention.worker_run_keep_days`, `retention.outbox_keep_days_after_delivery`, `retention.analytics_keep_days`, `retention.minimum_keep_days`, `explanations.bcai_approval`, `api.cache_entries`, `api.command_budget_max_seconds`, `shift.ot_authorization_source`, `score.rounding`, `score.shift_cap`, `score.approved_addition_raises_expected`, `disruption.reviewer_identity_mapping`, `observations.plan_of_record_rule`, `observations.early_credit`, `observations.done_before_shift`, `observations.feeds`, `observations.producers`, `offplan.credit_rule`, `performance.evidence_retention_days`, `performance.rollup_periods`, `performance.rollup_max_custom_days`, `performance.team_target_score`, `criticality.weights_scores`, `score.right_work_proposal`, `xp.offplan_earns`, `gridiron.enabled`, `gridiron.player_cards.enabled`, `gridiron.player_cards.fixture_synthetic_enabled`, `gridiron.player_cards.opt_in_required`, `gridiron.player_cards.visibility`, `gridiron.individual_leaderboard.enabled`, `gridiron.week_basis`, `gridiron.week_close`, `gridiron.neutral_week_rule`, `gridiron.unknown_feed_rule`, `gridiron.reconciliation`, `gridiron.seed_derivation`, `gridiron.forbidden_terms`, `gridiron.labor_efficiency_measures`, `gridiron.criticality_weighting`, `gridiron.contrast_min_text`, `gridiron.contrast_min_graphics`, `xp.zero_value_events`.
 
 ## 9. Tests that keep this page true (stage 01)
 
-- `tests/unit/test_policy_registry.py::test_registry_page_matches_bundles` — every key/value/unit/authority/ref in this page equals the JSON.
+- `tests/unit/test_policy_registry.py::test_registry_page_matches_bundles` — every key/value/unit/authority/ref in the bundle tables of §3, §4 and §4a equals the JSON (values are printed in full there; §5 and the §8 crosswalk abbreviate long values and are not compared).
 - `::test_every_key_has_one_consumer_module_that_reads_it` — a static scan finds each key read in its named module and nowhere else for rules.
 - `::test_open_decisions_raise_named_live_gaps` — a live-mode admission of the fixture raises one POLICY gap per open decision.
 - `::test_grading_change_keeps_planning_hash` — editing a grading or Gridiron value leaves `rebuild-v1`'s semantic hash unchanged (A144).

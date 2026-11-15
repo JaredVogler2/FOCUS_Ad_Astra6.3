@@ -294,6 +294,11 @@ hidden). HTTP errors render the alert card with the request id.
 - **`test_layout_parity` (A63, A59)** — for every view, the numbers in elements marked `data-metric` and table cells
   marked `data-value` are identical between iOS and Classic for the same persona and parameters; the pooled factory
   score in Shift Performance equals `/performance/rollup` for the same shift (60.0 for the A59 fixture, never 75.0).
+- **`test_objective_panel_matches_api` (A166)** — GIVEN the demo plans (executable `cost_steering = full`, a forecast
+  variant with `none`) WHEN Objective & Readiness renders in both layouts THEN every number marked `data-metric` equals
+  the corresponding field of `/objective`, `/criticality` and `/readiness-gaps` (lines without rate/due/finish,
+  cost-unknown reasons, unplanned open jobs by reason in descending count, gaps by code with effect), and the forecast
+  shows the one-sentence `cost_steering = none` notice.
 - **`test_contrast_tokens` (A95, A165)** — compute WCAG contrast for every token pair used for text (text, muted,
   warning-ink, success, error, primary, primary-ink on their backgrounds) ≥ 4.5:1, and every chart/Gantt color ≥ 3:1 on
   white; then in the browser sample every visible text node's computed color/background ≥ its threshold.

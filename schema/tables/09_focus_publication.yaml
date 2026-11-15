@@ -85,10 +85,11 @@ tables:
     domain: S09
     kind: publication
     purpose: >-
-      The current accepted plan per scope and purpose. Moves only inside usp_AcceptPlan, last, with the expected
-      version, and only forward in acceptance time. A rejected or failed acceptance never moves it.
+      The current accepted plan per scope and purpose. Moves only inside usp_FinalizePlanAcceptance — after the plan's
+      read model matches its signed manifest — last, with the expected version, and only forward in acceptance time. A
+      rejected, failed or unfinalized acceptance never moves it. Every move is also appended to focus.PlanHeadHistory.
     grain: one row per (ScopeKey, Purpose)
-    writer: signer via usp_AcceptPlan
+    writer: signer via usp_FinalizePlanAcceptance
     readers: [app reader, scheduler (incumbent), evaluator]
     lifecycle: versioned_head
     retention: forever
@@ -106,14 +107,48 @@ tables:
       CK_PlanHead_Purpose: "Purpose IN ('EXECUTABLE','FORECAST')"
       CK_PlanHead_Version: "Version >= 1"
 
+  - name: focus.PlanHeadHistory
+    domain: S09
+    kind: publication
+    purpose: >-
+      Append-only history of every plan-head move, written by usp_FinalizePlanAcceptance in the same transaction as the
+      move. FinalizedAtUtc is when a plan actually became current (plan and read model ready); it ends the pre-shift
+      window and decides each shift's plan of record (D-26: the last EXECUTABLE plan finalized at or before the shift
+      start, else the first finalized plan covering the day). A plan whose acceptance was never finalized is not a
+      candidate plan of record.
+    grain: one row per (ScopeKey, Purpose, Version)
+    writer: signer via usp_FinalizePlanAcceptance
+    readers: [evaluator (plan of record), pipeline (window, late flag), app reader (history)]
+    lifecycle: append_only
+    retention: forever
+    columns:
+      - ScopeKey nvarchar(128) NOT NULL | Business scope.
+      - Purpose varchar(16) NOT NULL | EXECUTABLE or FORECAST.
+      - Version bigint NOT NULL | Head version after the move (1, 2, …).
+      - PlanId varchar(80) NOT NULL | Plan that became current.
+      - PreviousPlanId varchar(80) NULL | Plan it replaced (NULL for the first).
+      - AcceptedAtUtc datetime2(6) NOT NULL | When usp_AcceptPlan recorded the plan.
+      - FinalizedAtUtc datetime2(6) NOT NULL | When the head moved (the plan became current).
+    pk: [ScopeKey, Purpose, Version]
+    unique:
+      UX_PlanHeadHistory_Plan: [ScopeKey, Purpose, PlanId]
+    fks:
+      - {name: FK_PlanHeadHistory_Plan, cols: [PlanId], ref: "focus.PublishedPlan(PlanId)"}
+      - {name: FK_PlanHeadHistory_Previous, cols: [PreviousPlanId], ref: "focus.PublishedPlan(PlanId)"}
+    checks:
+      CK_PlanHeadHistory_Purpose: "Purpose IN ('EXECUTABLE','FORECAST')"
+      CK_PlanHeadHistory_Version: "Version >= 1 AND FinalizedAtUtc >= AcceptedAtUtc"
+    indexes:
+      IX_PlanHeadHistory_Finalized: {cols: [ScopeKey, Purpose, FinalizedAtUtc], include: [PlanId]}
+
   - name: focus.FrozenGoal
     domain: S09
     kind: publication
     purpose: >-
       The frozen obligation of one team on one shift under one accepted EXECUTABLE plan: the planned earning units and
-      their standard person-minutes (B0). Written in the acceptance transaction; never updated. Which accepted plan is
-      a shift's plan of record is decided at evaluation time (D-26: the last plan accepted at or before the shift start;
-      otherwise the first accepted plan covering the day).
+      their standard person-minutes (B0). Written in the acceptance transaction; never updated. Which plan is a shift's
+      plan of record is decided at evaluation time from focus.PlanHeadHistory (D-26: the last EXECUTABLE plan finalized at
+      or before the shift start; otherwise the first finalized plan covering the day).
     grain: one row per (PlanId, Team, ShiftId)
     writer: signer via usp_AcceptPlan; evaluator via usp_RecordAmendment (zero-minute goal row only when B0 = 0)
     readers: [evaluator, app reader]

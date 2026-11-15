@@ -1,4 +1,4 @@
-# 13 — Requirements (C01–C70) and acceptance cases (A01–A100)
+# 13 — Requirements (C01–C70) and acceptance cases (A01–A100, A101+)
 
 > **Normative.** Every prompt tags its rules with C-IDs and its tests with A-IDs from this page. C01–C39 and A01–A72
 > come from the first build's manual and keep their numbers (A57–A60 are restated for owner decision D-27). C40–C70
@@ -19,7 +19,7 @@
 | C08 | Flow duration and NC/PU/CI P75 elapsed rework estimates | 09, 15, 18 | A15, A16, A17 |
 | C09 | Persist P55/mean/P75/P90 with future toggling | 09, 04 | A17, A18 |
 | C10 | 45 minutes TOTAL in-process inspection | 12, 18 | A31, A32 |
-| C11 | Separate final 45-minute inspection before successors (FS ≥) | 12, 18 | A32, A33 |
+| C11 | Separate final 45-minute inspection before successors (FS ≥) | 12, 15, 18 | A32, A33 |
 | C12 | Distinct CS earliest / deadline / gate, same-run source lineage | 06, 10, 14, 18, 19 | A23, A24, A48 |
 | C13 | Bounded authoritative FOCUS_CDAY_OP_PLAN per line | 10, 15, 18 | A19, A20 |
 | C14 | FOCUS_FLOW_BUDGET.TOTAL_MECHANICS simultaneous full crew (OD-01) | 09, 12, 13, 18 | A15, A34 |
@@ -57,8 +57,8 @@
 | C46 | The fleet is whichever aircraft have open tasks at the cut; no fixed list, customer set or count (D-32) | 05, 06 | A78 |
 | C47 | Executable plan published first; forecast follows on the same snapshot (D-22) | 15, 20 | A79 |
 | C48 | Plan repair between daily full solves, gated by FINAL validation, falling back to a full solve (D-22) | 17, 20 | A80 |
-| C49 | 20-minute pre-shift window measured from the data cut to executable acceptance; tests on merge; protected refs (D-28) | 20 | A81 |
-| C50 | Per-shift plan of record: last EXECUTABLE plan accepted at or before the shift start, else the first accepted covering the day (D-26) | 21, 22 | A82 |
+| C49 | 20-minute pre-shift window measured from the data cut to executable finalize (head moved); tests on merge; protected refs (D-28) | 20 | A81 |
+| C50 | Per-shift plan of record: last EXECUTABLE plan finalized at or before the shift start (`PlanHeadHistory.FinalizedAtUtc`), else the first finalized covering the day (D-26) | 21, 22 | A82 |
 | C51 | Credit window: the shift, then its authorized OT; never early; DONE_BEFORE_SHIFT is excused (D-26) | 21, 22 | A83 |
 | C52 | Score = 80% × min(1,(Cp+Uc)/D) + 20% × min(1,Cp/D) − OOS share; extra work at 80% except OOS-by-choice; shift capped at 100; pooled periods (D-27) | 22 | A84 |
 | C53 | NO_REASON_ON_RECORD is information only and changes no score (D-27) | 21, 22 | A84 |
@@ -127,7 +127,7 @@ Format: **ID · stage · GIVEN/WHEN → THEN.** Stage numbers are this series' p
 - **A30 · 11** — Timed ETA 14:15, date-only ECD, past ECD without receipt, receipt then reopen → forecast never before its precision-aware floor; date-only floor is end of the local day; executable needs current ready evidence; reopen re-blocks.
 - **A31 · 12** — 100-minute production with two sourced IP holds, IP budget 45 total → production elapsed conserved; IP allocations sum to 45, not 90; no arbitrary midpoint without hold locations.
 - **A32 · 12** — IP 45 + final 45 + another required parallel buyoff; two successors → 90 separate QA minutes; every successor gated by all releases; FS means ≥.
-- **A33 · 12** — Two aircraft need one qualified inspector at once; crew waiting configured → the inspector never overlaps; retained-crew WAIT duty per policy; no unlimited or empty-cert QA pool.
+- **A33 · 12, 15** — Two aircraft need one qualified inspector at once; crew waiting configured → the inspector never overlaps; retained-crew WAIT duty per policy; no unlimited or empty-cert QA pool.
 - **A34 · 13** — A job needs 3 distinct simultaneous eligible people; only 2 or duplicate ids proposed → exact full crew or wait; no demand clamp.
 - **A35 · 13** — S1 work 420 + two 15-minute transfers, regular 430, authorized OT 60 → total duty 450 with 20 OT; without OT rejected; each transfer counted once.
 - **A36 · 13** — Duty 490 vs 491 on 430 + 60; carry-in duty overlaps the next shift → 490 allowed only inside authorized intervals; 491 rejected; occupancy checks cross shift labels.
@@ -188,7 +188,7 @@ Format: **ID · stage · GIVEN/WHEN → THEN.** Stage numbers are this series' p
 - **A79 · 15, 20** — Forecast scheduling fails after executable acceptance → dispatch proceeds on the executable plan; the forecast failure is reported; window measured to executable acceptance.
 - **A80 · 17** — Repair mode keeps every placement whose slot and crew still hold and re-places the rest; an impossible repair or failed FINAL validation falls back to a full solve; the full solve records where the repair would have landed.
 - **A81 · 20** — Pipeline cut at 05:40, executable accepted at 05:58, shift starts 06:00 → window 18 min, within budget, `late` false; accepted at 06:03 → `late` true and D-26 keeps the previous plan as the shift's plan of record.
-- **A82 · 21** — Plans accepted at 05:55 (before S1), 14:40 (after S2 start) and 22:50 (before S3) → S1 judged on 05:55; S2 on 05:55 (14:40 is a proposal for S2); S3 on 22:50; a day with no plan before S1 uses the first plan accepted covering the day.
+- **A82 · 21** — Plans finalized at 05:55 (before S1), 14:40 (after S2 start) and 22:50 (before S3) → S1 judged on 05:55; S2 on 05:55 (14:40 is a proposal for S2); S3 on 22:50; a plan accepted at 05:58 but finalized at 06:02 is not S1's plan of record; an accepted plan never finalized is never a plan of record; a day with no plan finalized before S1 uses the first plan finalized covering the day (`PlanFinalizedAfterShiftStart = 1`).
 - **A83 · 21** — Completion inside the shift, inside authorized OT, before the shift start (verified whole phase), and a segment verified early by PROGRESS → credited / credited (OT) / DONE_BEFORE_SHIFT excused / MISSED.
 - **A84 · 22** — Owner's example: 10 one-hour planned jobs, 8 done + 4 unplanned → **96.0** unexcused, **100.0** with the 2 misses excused, **80.0** without extra work; worked example (B 1,000, E 100, Cp 720, U 80) → **87.1 (B)**; variants 80.0 / 88.9 / 86.0 / 100.0; missed unit with no claim → NO_REASON_ON_RECORD and unchanged score.
 - **A85 · 22** — Superintendent over an ISO week: pooled components then one formula; one team-shift unscored → official unknown with a labeled partial; two grading policy hashes → MIXED_POLICY; team spread reported.
@@ -210,3 +210,74 @@ Format: **ID · stage · GIVEN/WHEN → THEN.** Stage numbers are this series' p
 - **A98 · 19, 20** — The app principal attempts to execute the acceptance procedure → denied by SQL grants; only the signer role can accept.
 - **A99 · 21** — Feeds: ROWS, CERTIFIED_EMPTY, EMPTY_UNCERTIFIED, FAILED, NOT_PROBED → only ROWS/CERTIFIED_EMPTY count as covered; others withhold official evaluation with reasons.
 - **A100 · 31** — Swap the fixture adapters for the SQL adapters on a disposable SQL Server 2022 seeded from fixtures → the full suite stays green; only adapter tests are added.
+
+### Observation and scoring storage guards (A121–A127)
+
+Proved on the engine by `sql/tests/09_observations_scoring_test.sql`; the Python side by prompts 21–23.
+
+- **A121 · 21** — Claims and decisions are stored only through their procedures: a claimant deciding their own claim → 51522 `SELF_REVIEW`; approving a unit that was not in the reviewed claims → 51526 (and `FK_DecisionUnit_ClaimUnit`); `PLAN_CHURN` decided on the general track → 51524; an approved non-excusable cause without the exception flag → 51527; a claim unit outside its goal → `UNIT_NOT_IN_GOAL`; a decided claim leaves the review queue.
+- **A122 · 21** — Event, claim, decision and evaluation payloads cross procedure parameters as base64 of the canonical UTF-8 bytes; the stored bytes equal the sent bytes and hash to the declared SHA-256 (51505, 51514, 51519, 51536, 51803, 51804); a UTF-16 conversion of the same JSON is refused, never stored.
+- **A123 · 22** — An evaluation whose job record (`focus.JobOutcome`) does not add up to its B / Cp / E / U → 51812 `JOB_RECORD_DOES_NOT_ADD_UP` and nothing of the append remains (no evaluation, no job rows, no head move).
+- **A124 · 21** — An observation run records exactly eight feed receipts (51504); its head moves forward only (51503); the coverage watermark never passes the run's as-of; replaying the same run is idempotent.
+- **A125 · 21** — Two original excusal decisions for different claims of one team-shift are both stored (the "superseded at most once" rule is a filtered unique index, not a UNIQUE over a NULL-able column — L-57); a second supersession of the same decision or claim is refused.
+- **A126 · 22** — A new GOAL evaluation revision without its `TeamShiftPerformance` row → 51809 and the evaluation head stays where it was; unchanged evidence appends no revision (`UNCHANGED`); a stale expected head version → `HEAD_MOVED`; evaluation evidence is deleted only by the purge procedure (51821).
+- **A127 · 23** — Recognition events dedupe on their key; an award is reversed at most once; awards are positive except `correction_applied`; team XP after a full reversal is exactly 0; a badge revocation names the award it revokes.
+
+### Pipeline, policy and release operations (A141–A147)
+
+- **A141 · 20** — Live mode passes the staging loader's extraction instant as the source-run cutoff; a different requested cutoff → run rejected `CUTOFF_MISMATCH`, head unchanged; the window is measured from `SourceRun.CutoffUtc` to the executable finalize commit (stage receipt as-of 05:40, finalize 05:58:12 → `window.minutes = 18.2`, within budget, `late = false`).
+- **A142 · 20** — A forced FINAL violation on the executable candidate → `EXECUTABLE_INVALID`, nothing staged for EXECUTABLE, and the forecast is still validated, published and accepted from the same snapshot.
+- **A143 · 19, 20** — With an instrumented snapshot repository, sign → accept → read model → finalize performs zero snapshot payload reads; the read model and frozen goals come from the signed payload alone and equal those computed from the same bytes on the validator side; `focus_signer` selecting `focus.Snapshot.PayloadGzip` is denied by the engine (`sql/tests/04_grants_test.sql`).
+- **A144 · 01** — Each bundle (`rebuild-v1` with its part, `grading-demo-v1`, `gridiron-v1`) has its own policy id, semantic hash and content hash: a grading change leaves the planning semantic hash unchanged; a `ref` text edit changes only the content hash; the golden hash vectors match exactly; the registry page matches every bundle value.
+- **A145 · 31** — On non-production, deploying the previous reviewed commit keeps heads, signatures and read models verifiable (`review --verify` = matches) and a database restore from backup verifies the same; the rehearsal log closes LG-11.
+- **A146 · 30** — When a native ledger engine exists: 4 seeds × 450 random ledger operations match the Python reference operation by operation; a protocol mismatch runs Python and the receipt says `engine.used = python` with the reason.
+- **A147 · 20** — No executable plan finalized `pipeline.late_risk_alert_minutes_before_shift` (5) minutes before the target shift → exactly one deduplicated `pipeline.late_risk` event; `late = true` only when the finalize commits after the shift start (a plan finalized exactly at the start is still the plan of record).
+
+### Web, API and twin (A161–A170)
+
+- **A161 · 26** — A login in `focus_app_reader` selecting any of the four payload columns (`focus.Snapshot.PayloadGzip`, `focus.CandidatePlan.PayloadGzip`, `focus.SourceDataset.PayloadGzip` — column-level — and `focus.PlanStage.PayloadGzip`, whose whole table is withheld) → error 230/229 from the engine (`sql/tests/04_grants_test.sql`); every GET of the API still succeeds through that login.
+- **A162 · 26** — List cursors are signed keyset cursors bound to subject, scope, filters and data revision: replayed by another subject or with changed filters → `CURSOR_SCOPE_MISMATCH`; after a new plan head → `CURSOR_STALE`; a tampered tag → `BAD_CURSOR`; pages concatenate to the full ordered list without duplicates.
+- **A163 · 03** — `posit_connect` identity without the Connect platform variables → startup refused `IDENTITY_PROVIDER_PLATFORM_MISMATCH`; a malformed header → 400 `BAD_IDENTITY_HEADER`; `trusted_header` with a proxy secret and a missing or wrong `X-Focus-Proxy-Auth` → 401 `UNTRUSTED_PROXY`; grants always come from the server.
+- **A164 · 03** — An `ast` scan of the source tree finds `os.environ` / `os.getenv` / `environ[` only in `focus/config.py`; unknown and obsolete `FOCUS_*` settings are reported by preflight, never silently used.
+- **A165 · 27** — Every text token pair meets ≥ 4.5:1 and every chart/Gantt color ≥ 3:1 on its background, computed from the corrected tokens and re-sampled from rendered pages.
+- **A166 · 27** — The Objective & Readiness panel shows exactly what `/objective`, `/criticality` and `/readiness-gaps` return for the current plans (cost-steering badge and its one-sentence message, counts, lines without rate/due/finish, cost-unknown reasons, unplanned open jobs by reason, readiness gaps by code); a forecast with `cost_steering = none` shows the notice.
+- **A167 · 29** — `POST /explanations` (and every command) with payload decoders and provider calls patched to raise returns 202 and queues a run; the worker produces the record.
+- **A168 · 29** — `/twin` with snapshot and plan payload decoders patched to raise is served from `focus.TwinCell`; without a build it returns `TWIN_NOT_BUILT`.
+- **A169 · 26** — The latest `DispatchCheck` older than the policy limit → Team Lead readiness `stale` with `DISPATCH_CHECK_STALE`; `POST /dispatch-checks` enqueues an app-role run.
+- **A170 · 26** — A corrupted manifest hash, a missing `PlanAssignment` row or a missing manifest → plan-backed operations `blocked READ_MODEL_NOT_VERIFIED` and `/health/ready` 503 (`READ_MODEL_MISSING`; also on a schema checksum mismatch); a purged historical plan → `unknown READ_MODEL_PURGED`.
+
+### Sources and snapshots (A201–A210)
+
+- **A201 · 06** — While a capture of landing batch B1 is open, a producer inserts batch B2 and flips `CurrentBatchId` → the stored dataset holds exactly B1's rows and B1's receipt; the next run sees B2.
+- **A202 · 06** — Receipt-driven statuses: no receipt → `FAILED/RECEIPT_MISSING`; `Complete = 0` → `FAILED/RECEIPT_INCOMPLETE`; complete + certified empty → `CERTIFIED_EMPTY`; complete, no rows, no certification → `EMPTY_UNCERTIFIED`; an EVENT feed covered past the cut with no visible row → certified empty only by its receipt; SNAPSHOT rows ≠ `RowsPublished` → `FAILED`.
+- **A203 · 05, 10** — With a dataset zone map `{"*": "UTC"}`, date-only columns still become site-local instants (ECD 2026-10-27 → 2026-10-28T04:00:00Z floor; CS load 2026-10-26 → 2026-10-26T04:00:00Z).
+- **A204 · 06** — An invalid zone name in `FOCUS_SOURCE_TIMEZONE_MAP_JSON` → the run is REJECTED `SOURCE_TIMEZONE_POLICY_INVALID` before any capture (zero `SourceDataset` rows); head unchanged.
+- **A205 · 05** — The open-work filter compares bytes in SQL: a line whose only non-`COMPLETE` rows say `Complete` or `COMPLETE ` (trailing space) is captured with all its rows, and those rows are quarantined `UNKNOWN_STATUS`.
+- **A206 · 06, 14** — An unparseable economics value (`DailyRate = "12,5"`) never rejects the run: the run completes with a `SOURCE_ROW_INVALID` gap naming dataset, ordinal and column, and only the aircraft that term would price become cost-unknown.
+- **A207 · 06** — Rate-file loader: a duplicate customer/model row with a different rate → `RATE_CONFLICT`, exit 1, nothing written; surrounding whitespace in a customer name matches; a case difference does not (that customer's aircraft are listed unpriced, never borrowed or averaged).
+- **A208 · 05** — Two master rows for one (line, shop order) with different values → one job `DUPLICATE_SOURCE_KEY` (row count 2) whose team, earliest and status are all absent (no row's values are used); reconciliation counts the extra row.
+- **A209 · 11** — Duplicate precedence rows that differ only in hardness merge into one HARD edge in either order (same as A229, owned by stage 11).
+- **A210 · 05** — Strict booleans: `IS_REWORK = "0"` as text or `IS_ACTIVE = 'false'` → `BAD_BOOLEAN`, the row is `SOURCE_ROW_INVALID`, and the value is never read as truthy.
+
+### Durations, calendars, graph and phases (A221–A237)
+
+Storage-side constraints are also proved on the engine by `sql/tests/05_snapshot_work_test.sql` and
+`06_snapshot_work_milestones_test.sql`.
+
+- **A221 · 09** — SQL Server's `PERCENTILE_CONT` statistics over the projected episodes equal the exact Python statistics within 0.000001 minute for every group; a corrupted episode row produces `DURATION_SQL_PARITY_DRIFT`.
+- **A222 · 09** — Every persisted or displayed minute value uses 6-dp half-even rounding; no second rounding rule exists.
+- **A223 · 09** — Aggregate person effort (`FOCUS_ACTUAL_LABOR`, `FOCUS_LABOR_SHIFT`) never produces an elapsed estimate.
+- **A224 · 09** — An episode key counts once (latest revision); a voided latest revision removes it.
+- **A225 · 10** — DATE-typed source columns (calendar dates, CS load/unload dates) become instants in the site zone; a UTC dataset zone map never moves a station floor to the previous evening.
+- **A226 · 10** — Calendar, shift and CS projection rows rebuild exactly from the snapshot payload and hash to the manifest.
+- **A227 · 10** — Shift ids and labels use the local start date; S3 instants after midnight belong to the previous date's S3.
+- **A228 · 10** — Exactly one module builds shift geometry and calendar eligibility; every other module consumes it.
+- **A229 · 11** — Duplicate template rows that differ only in `IS_HARD` form one HARD edge whatever their order (`EDGE_HARDNESS_DUPLICATE` recorded).
+- **A230 · 11** — A line that does not carry a template task gets the edge bridged to the task's nearest carried ancestors: composed type, summed lag, hard only if every edge is hard; the missing task is never treated as done.
+- **A231 · 11** — A receipt revoked by a reopen blocks EXECUTABLE work (`SHORTAGE_REOPENED`) but is FORECAST-placeable at `max(floor, reopen)` with a conditional label; without an ETA or ECD it is `UNKNOWN_ECD` and blocks every plan (DC-04).
+- **A232 · 11** — Disposition propagation follows hard precedence and hard concurrency dependencies and gives identical dispositions and snapshot hashes for any input row order.
+- **A233 · 12** — Production work longer than 240 minutes splits into near-equal positive segments whose elapsed and standard effort add back exactly to the job (largest remainder for apportioned labor).
+- **A234 · 12** — A buyoff kind without a `PARALLEL_BRANCH` standard uses the 20-minute default with `BUYOFF_STANDARD_DEFAULTED`; a negative count blocks the job (`BUYOFF_COUNT_INVALID`); inspection counts never create, remove or move a phase.
+- **A235 · 12** — Inspection minutes embedded in a flow standard are carved out exactly once and never from remaining or statistic durations; a standard too short to contain them blocks the job (`QA_RECONCILIATION_INVALID`).
+- **A236 · 12** — The snapshot builder rejects a phase model that breaks an invariant (IP 45 total, one FINAL 45, one crewless RELEASE, conservation) instead of admitting it.
+- **A237 · 12** — Every column of the twelve S05 projection tables has exactly one writer; a snapshot's projection (one `SnapshotAircraft` row per census line, one `SnapshotJob` row per census job) equals its payload and hashes to its manifest.

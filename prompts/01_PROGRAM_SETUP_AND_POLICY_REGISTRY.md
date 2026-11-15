@@ -24,7 +24,7 @@ environment in places outside the allowlist. This stage fixes all of that before
 | `docs/reference/03_POLICY_REGISTRY.md` | all | Every key, authority labels, bundles, hashing rules, environment settings |
 | `fixtures/policies/*.json` | all four files | The reference bundles you load and test against |
 | `docs/reference/10_PIPELINE_AND_OPERATIONS.md` | §6 (CLI), §7 (CI) | CLI conventions and CI jobs you skeleton now |
-| `docs/reference/04_DECISIONS_AND_LESSONS.md` | D-01, D-02, D-06, D-15, R-01…R-14 | Decisions this stage implements |
+| `docs/reference/04_DECISIONS_AND_LESSONS.md` | D-01, D-02, D-06, D-15, R-01…R-15 | Decisions this stage implements |
 | `docs/sql/00_SCHEMA_GUIDE.md` | §1, §3, §4 | Id conventions (`PREFIX-<sha256>`) that the codec in stage 02 will implement |
 | `docs/reference/13_ACCEPTANCE_CATALOG.md` | Part 1 | Requirement ids you will tag in `DECISIONS.md` |
 
@@ -115,14 +115,16 @@ interpreter is CPython 3.12.x, settings parse, ignored settings, policy bundles 
 1. **MUST** make `import focus`, `import app` and `import focus.cli` side-effect free: no database connection, file write,
    network call, solver import, thread start or port action (C59 groundwork, A01/A02 groundwork).
 2. **MUST** read every constant from the active policy revision; a literal number in rule code is a defect unless it is a unit
-   conversion (60, 1440) or a structural constant named in a reference document (C70 groundwork).
+   conversion (60, 1440), a structural constant named in a reference document, or an engine constant listed in
+   `03_POLICY_REGISTRY.md` §3 "Engine constants" (changed only with a new algorithm version) (C70 groundwork).
 3. **MUST** keep three independent bundles — planning (`rebuild-v1` + part `shift-fixture-v1`), grading (`grading-demo-v1`),
    Gridiron (`gridiron-v1`) — each with its own `policy_id`, semantic hash and content hash (A144).
 4. **MUST** refuse a bundle with duplicate keys, an unknown authority label, a missing required key, a non-finite number, a float
    where a ratio is meant (ratios are decimal strings, e.g. `"0.80"`), an unknown top-level field or a key that is not in the
    registry (`POLICY_INVALID`, `POLICY_INCOMPLETE`, `POLICY_UNKNOWN_KEY`).
 5. **MUST** compute the semantic hash over `{policy_key, revision, scope, mode, purpose, values{key:{value, unit, authority}}}`
-   and the content hash over the whole canonical merged document; `policy_id = "POL-" + semantic_sha` (C60).
+   and the content hash over the whole canonical merged document (§6.5); `policy_id = "POL-" + semantic_sha` (C60). The golden
+   vectors of §6.6 are a unit test.
 6. **MUST** allow only `duration.default_statistic` to be overridden at run time, producing a new revision and new hashes; every
    other change is a new bundle revision committed to the repository.
 7. **MUST** expose `Policy.live_gaps()` returning one gap per open decision with code = decision id, scope `POLICY`, the effect
@@ -192,12 +194,70 @@ that raises on import (proves optional/lazy imports), `sys.setprofile` or audit 
 `open` for write, `socket.connect`, `subprocess.Popen`, thread start; assert the imported modules are all under `focus/` or the
 standard library or Flask/Werkzeug/Jinja; no `sys.path` mutation. Output one JSON result; exit 1 on any violation.
 
+### 6.5 Bundle file format (`PolicyFile`, schema version 2)
+
+| Field | Type | Rule |
+| --- | --- | --- |
+| `schema_version` | integer | Exactly 2 |
+| `type` | string | Exactly `"PolicyFile"` |
+| `policy_key` | string | Bundle name (`rebuild-v1`, `grading-demo-v1`, `gridiron-v1`); a part carries its root's key |
+| `part` | string | Only in part files (e.g. `"shift-fixture-v1"`); absent in roots |
+| `revision` | integer ≥ 1 | Any change of any byte is a new revision |
+| `scope` | string | `DEMO` for fixtures; a business scope key for live revisions |
+| `mode` | enum | `fixture` or `live`; a live process refuses a `fixture` bundle unless the readiness gaps say so |
+| `purpose` | enum | `ALL` (planning), `GRADING`, `GRIDIRON` |
+| `effective_from_utc`, `effective_to_utc` | RFC 3339 / null | Map to `focus.Policy.EffectiveFromUtc/ToUtc` |
+| `includes` | list of file names | Roots only; parts never include; order is significant for the content hash |
+| `note` | string | Free text (content hash only) |
+| `values` | object | `key → {value, unit, authority, ref}`; exactly these four fields |
+| `open_decisions` | list (roots only) | `{id, topic, keys[], fixture_choice, live_effect}`; every key listed must exist in the merged `values` with authority `open_decision` |
+| `decided_decisions` | list (roots only) | `{id, decision, decided_by, decided_on, policy_key}` |
+| `authority_legend` | object (roots only) | The six labels → meaning; an unknown label anywhere is `POLICY_INVALID` |
+
+Value typing: integers are JSON integers (never `true`/`false`, never `2.0`); exact ratios and money are decimal strings matching
+`^-?[0-9]+(\.[0-9]+)?$`; lists are JSON arrays (read as tuples); maps are JSON objects (read as read-only mappings, e.g.
+`optimizer.budget_seconds_by_purpose = {"EXECUTABLE": 30, "FORECAST": 30}`); enums are strings. The **merged document** used for
+the content hash is the root object with `values` replaced by the merged values and one added field `parts` = the part objects
+without their `values`, in `includes` order (`[]` when there are none).
+
+### 6.6 Golden hash vectors (put them in `tests/unit/test_policy_registry.py`)
+
+A two-key bundle `example-v1` (`revision` 1, `scope` `DEMO`, `mode` `fixture`, `purpose` `ALL`, `includes` `[]`, `note`
+`"Golden vector."`, `open_decisions` and `decided_decisions` empty) with `due.grace_days = {value 2, unit "days", authority
+"owner_decision", ref "OD-06; D-31"}` and `score.attainment_weight = {value "0.80", unit "ratio", authority "owner_decision",
+ref "D-27"}`. Its canonical semantic document is exactly:
+
+```
+{"mode":"fixture","policy_key":"example-v1","purpose":"ALL","revision":1,"scope":"DEMO","values":{"due.grace_days":{"authority":"owner_decision","unit":"days","value":2},"score.attainment_weight":{"authority":"owner_decision","unit":"ratio","value":"0.80"}}}
+```
+
+| Variant | Semantic SHA-256 | Content SHA-256 |
+| --- | --- | --- |
+| As above | `29b3c9dbf6e5a135f99962ab5ec0e2c6ea37ece94c8df982271281088bf94f82` | `fddb7074b22c92e71947a20774a5766a92b55d5966d75c4b547e6d7f480c4746` |
+| `ref` of `due.grace_days` → `"OD-06; D-31 (corrected)"` | unchanged (`29b3c9db…`) | `483a523e1d3aa076dc52469fc6b058ad308c681197ab4ab4a3564dcd624b0ae3` |
+| `score.attainment_weight` value → `"0.75"` | `599685d7d261f7a26eb1e03f3ecff9b4f7cc4a0851c484b433dedfc3f7c948da` | changed |
+
+So `policy_id = "POL-29b3c9dbf6e5a135f99962ab5ec0e2c6ea37ece94c8df982271281088bf94f82"`. The canonical encoder is stage 02's
+(UTF-8, `sort_keys=True`, `separators=(",", ":")`, `ensure_ascii=False`, `allow_nan=False`); the example is ASCII-only, so the
+vectors hold for any correct implementation.
+
+### 6.7 Typed getters
+
+`int(key)` refuses booleans, floats and strings; `decimal(key)` accepts only decimal strings (returns `Decimal`) and refuses
+floats; `str`, `bool`, `seq` (tuple), `map` (`MappingProxyType`) check the JSON type; every getter raises `POLICY_UNKNOWN_KEY`
+for a key outside the bundle and `POLICY_TYPE_MISMATCH` for a wrong type. `raw(key)` returns the `PolicyValue` (value, unit,
+authority, ref) for receipts and the registry page. Fallback rules belong to the consumer, never to `Policy` — e.g. the
+scheduler reads `map("optimizer.budget_seconds_by_purpose").get(purpose)` and, only when the purpose is absent, `int(
+"optimizer.budget_seconds")`, and records which one it used in the receipt.
+
 ## 7. SQL Server objects
 
 None are written in this stage. The bundles you load are later stored as rows of `focus.Policy`
-([`docs/sql/03_focus_control.md`](../docs/sql/03_focus_control.md)) by stage 04: `PolicyId = policy_id`, `PolicyKey`,
-`Revision`, `Purpose` (`ALL`, `GRADING`, `GRIDIRON`), `Status` (`DEMONSTRATION` | `OFFICIAL`), `ContentSha = content_sha`,
-`Payload` = canonical merged document. Design the `Policy` object so that mapping is direct.
+([`docs/sql/03_focus_control.md`](../docs/sql/03_focus_control.md)) by stage 04: `PolicyId = policy_id` (semantic),
+`PolicyKey`, `Revision`, `ScopeKey`, `Purpose` (`ALL`, `GRADING`, `GRIDIRON`), `Status` (`DEMONSTRATION` | `OFFICIAL` with
+`ApprovalRef`), `EffectiveFromUtc/ToUtc`, `ContentSha = content_sha`, `Payload` = canonical merged document. Design the `Policy`
+object so that mapping is direct. If the installed schema still lacks `GRIDIRON` in `CK_Policy_Purpose` or describes `PolicyId`
+as a content hash, stop and report the conflict (file and line) — do not work around it.
 
 ## 8. Failure behavior and reason codes
 
@@ -207,6 +267,8 @@ None are written in this stage. The bundles you load are later stored as rows of
 | `POLICY_INCOMPLETE` | Required key missing | exit 2 |
 | `POLICY_UNKNOWN_KEY` | Key not in the registry | exit 2 |
 | `POLICY_NOT_TOGGLEABLE` | Override of a non-toggleable key | exit 2 |
+| `POLICY_TYPE_MISMATCH` | A getter's JSON type check failed (e.g. a float where a decimal string is required) | exit 2 |
+| `POLICY_MODE_MISMATCH` | A `fixture` bundle loaded by a live process without the matching readiness gaps | live start refused |
 | `SETTINGS_INVALID` (`BAD_CHOICE`, `BAD_INT`, `APP_ROOT_MISSING`, `BAD_JSON`) | Settings parse failure | exit 2 |
 | `INTERPRETER_UNSUPPORTED` | Not CPython 3.12.x | preflight FAIL |
 | `COMMAND_UNAVAILABLE` | Handler import failed | exit 3 |
@@ -222,6 +284,11 @@ None are written in this stage. The bundles you load are later stored as rows of
 | `::test_float_ratio_refused` | GIVEN `score.attainment_weight` = 0.8 (float) THEN `POLICY_INVALID` | — |
 | `::test_only_duration_statistic_toggles` | WHEN `with_overrides({"duration.default_statistic": "P90"})` THEN new revision + new `policy_id`; overriding `qa.final_minutes` → `POLICY_NOT_TOGGLEABLE` | A18 groundwork |
 | `::test_live_gaps_one_per_open_decision` | GIVEN the planning bundle WHEN `live_gaps()` THEN exactly the open decision ids of its `open_decisions` list, scope POLICY | C44 |
+| `::test_golden_hash_vectors` | GIVEN the `example-v1` document of §6.6 and its two variants THEN the semantic and content SHA-256 values equal the table exactly | A144 |
+| `::test_merged_document_includes_part_headers` | GIVEN `rebuild-v1` WHEN the part's `note` changes THEN only the content hash changes; a part `values` change changes the semantic hash | A144 |
+| `::test_engine_constants_are_not_policy_keys` | THEN none of `COD_STEP_MINUTES`, `LONG_WAIT_MINUTES`, `LONG_WAIT_FOCUS`, `SPECULATION`, `RESOURCE_REASONS` (any case, dotted or not) is a key of any bundle | — |
+| `::test_map_and_decimal_getters` | `map("optimizer.budget_seconds_by_purpose")["EXECUTABLE"] == 30`; `decimal("optimizer.first_pass_budget_share") == Decimal("0.5")`; `int("optimizer.first_pass_budget_share")` → `POLICY_TYPE_MISMATCH` | — |
+| `::test_open_decision_keys_are_labeled` | THEN every key in every `open_decisions[].keys` has authority `open_decision` and every `open_decision` value is listed by exactly one decision | C44 |
 | `::test_owner_values_exact` | THEN `pipeline.pre_shift_budget_minutes` = 20 (owner_decision D-28), `score.attainment_weight` = "0.80" (D-27), `due.grace_days` = 2 (OD-06/D-31), `economics.cap_policy` = "EXPLICIT_ONLY" (D-31), `objective.order` equals the six levels in order | — |
 | `test_settings.py::test_only_allowlisted_names_read` | GIVEN env with `FOCUS_UNKNOWN=1` WHEN settings load THEN it is ignored and listed; no module other than `focus/config.py` reads `os.environ` (static scan) | — |
 | `::test_secrets_never_rendered` | WHEN `repr(settings)`, `public_view(settings)`, `json.dumps(public_view)` THEN no secret value appears | — |
@@ -242,6 +309,11 @@ None are written in this stage. The bundles you load are later stored as rows of
 5. **A missing policy key silently fell back** (`planning.default_mode` → `"full"`). Required keys have no fallback.
 6. **Never claim what did not happen.** The first build's documents were careful to label migrations "proposed, not executed";
    keep that honesty in `STATUS.json` and every report.
+7. **A key name is an interface.** Renaming a key without updating every consumer leaves two names for one number. A rename is a
+   new key, a crosswalk row in `03_POLICY_REGISTRY.md` §8 and every consumer changed in the same revision — or keep the old name
+   (as the rebuild does for `planning.cutoff_lead_minutes`).
+8. **Algorithm constants are not policy.** Making a decoder constant configurable invites tuning to one fleet (D-32); the
+   registry lists engine constants separately and the registry test refuses them as keys.
 
 ## 11. Acceptance gate
 

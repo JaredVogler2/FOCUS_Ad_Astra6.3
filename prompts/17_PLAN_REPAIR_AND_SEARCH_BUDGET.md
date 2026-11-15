@@ -69,7 +69,12 @@ def plan(ctx, services, *, purpose, requested_mode, budget) -> tuple[CandidatePl
 ```bash
 python -m focus.cli schedule ... --planning auto|full|repair          # the decision is in the receipt
 python tools/search_budget_study.py --fleets <fleet specs> --purposes EXECUTABLE,FORECAST \
-       --budgets 30,60,120,240,480 --moves 0,3,10,40 --out evidence/17/search_budget.json
+       --budgets 30,60,120,240,480 --moves 0,3,10,40 --repairs 0,2,5 \
+       [--shape template|production] [--aircraft 10,25,50] [--rates owner|flat] --out evidence/17/search_budget.json
+# --shape template (default) uses the stage-01 fixture generator; production needs stage 30's build_production_fixture
+# (until then it exits 2 with SHAPE_NOT_AVAILABLE). --rates owner (default) prices with airline_economic_proxy.csv;
+# flat gives every aircraft one rate — the control that shows rates steer the plan (§6.5). --repairs bounds
+# optimizer.max_repairs per run.
 ```
 
 ## 5. Rules
@@ -193,8 +198,8 @@ nothing — **rates steer the plan**. Reproduce the method, not the numbers.
 
 ### 6.6 The 20-minute window as an engineering budget
 
-The window runs from the data cut (the source run's `CutoffUtc`) to the end of executable acceptance, which writes the
-executable plan's read model (D-28; stage 20 measures it). Staging at the cut counts; a preload before the cut does not and
+The window runs from the data cut (the source run's `CutoffUtc`) to the executable plan's **finalize** — read model
+written and verified, `PlanHeadHistory` row appended, head moved (D-28, C49; stage 20 measures it). Staging at the cut counts; a preload before the cut does not and
 suits only data that does not change within a shift. Treat it as a budget with a line per step, measured every run:
 
 | Step (executable path) | First build, 50 aircraft (synthetic) | Rebuild target to defend |

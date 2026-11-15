@@ -121,12 +121,25 @@ def display_minutes(value: Fraction) -> Decimal: ...                  # 6 dp, RO
 - The `PlanningSnapshot` payload gains `durations = {estimates: {job_id: DurationEstimate|Unavailable}, statistics:
   [DurationStatistic], episodes: [Episode|ExcludedEpisode], flow_conflicts: {...}}` with exact Fractions encoded as
   `{num, den}` (canonical JSON, stage 02).
-- The projection writer (stage 06's projection step) writes one `focus.SnapshotDurationEpisode` row per offered episode,
-  one `focus.SnapshotDurationStatistic` row per group, and the duration columns of `focus.SnapshotJob`
+- Your mappers in `focus/data/work_projection.py` (the one S05 writer, completed in prompt 12 §4.4 and called by stage
+  06's projection step) produce one `focus.SnapshotDurationEpisode` row per offered episode, one
+  `focus.SnapshotDurationStatistic` row per group, and the duration columns of `focus.SnapshotJob`
   (`CriticalFlowMinutes`, `TotalMechanics`, `PrimaryMechanicCount`, `AssistCount`, `TotalLaborMinutes`, `CrewDemand`,
   `DurationBasis`, `ScheduledElapsedMinutes`, `StandardPersonMinutes`, `DurationStatisticId`, `DurationGroupLevel`).
   Values in `…Display`/`…Minutes decimal(19,6)` columns use `display_minutes` (6 dp half-even); the exact Fraction stays in
   the payload. Use the bulk path (stage 04: `fast_executemany` or OPENJSON batches ≤ 10,000 rows).
+- Column map. `SnapshotDurationEpisode`: `EpisodeSeq` ← offer order (admitted then excluded, each sorted by episode key
+  and revision); `EpisodeKey`, `ReworkClass`, `Team`, `MinorModel`, `Crew`, `SourceStatus`, `CompletedAtUtc` ← the
+  episode row; `ActiveElapsedMinutesDisplay`, `PersonEffortMinutesDisplay`, `CycleMinutesDisplay` ← `display_minutes` of
+  active elapsed, person effort and cycle; `Admitted` ← 1/0; `ExclusionReason` ← the exclusion code (NULL when admitted);
+  `SourceEvidenceRef` ← `<dataset>#<ordinal>`. `SnapshotDurationStatistic`: `StatisticId` ← `DUR-` id; `PolicyId`;
+  `GroupLevel`, `ReworkClass`, `Team`, `MinorModel`, `Crew` ← the group key (NULL above its level); `GroupKeySha` ←
+  SHA-256 of the canonical group key; `MeasurementBasis` ← `ELAPSED_ACTIVE`; `RawCount`, `AdmittedCount`,
+  `ExcludedCount`, `ExclusionsJson` ← counts and `{reason: count}`; `MeanMinutes`, `P50Minutes`, `P55Minutes`,
+  `P75Minutes`, `P90Minutes`, `P75LowerMinutes`, `P75UpperMinutes`, `ConfidenceLevel` ← `display_minutes` of the exact
+  values and the `quantile_interval` bounds and level; `SampleStartUtc`/`SampleEndUtc` ← oldest/newest admitted
+  completion; `Sufficient`, `Stale`, `Usable` ← R9.16; `SelectedStatistic`, `SelectedMinutes`, `ScheduledTicks` ← R9.18
+  (ticks NULL when unusable); `SourceSha`, `MethodSha` ← hashes of the admitted inputs and of the method parameters.
 
 ### 4.4 SQL objects (in your application's migration set, generated/verified like every other object)
 

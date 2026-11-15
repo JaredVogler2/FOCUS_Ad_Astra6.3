@@ -9,7 +9,7 @@ roles:
   focus_app_reader:
     purpose: The web application's reads. Never writes, stages, signs or accepts, and cannot select snapshot, candidate, stage or dataset payload bytes.
     select: ["focus.*", "gridiron.*"]
-    select_exclude: [focus.PlanStage, focus.vIncumbentAtHead, focus.RecordedExplanationResponse, "focus.usp_*", "focus.ufn_*"]
+    select_exclude: [focus.PlanStage, focus.vIncumbentAtHead, focus.RecordedExplanationResponse]
     exclude_columns: [focus.Snapshot.PayloadGzip, focus.CandidatePlan.PayloadGzip, focus.SourceDataset.PayloadGzip]
   focus_app_command:
     purpose: Web command endpoints. Enqueues worker runs and cooperative cancels; everything else happens in workers.
@@ -20,11 +20,10 @@ roles:
     purpose: Acquisition, admission, snapshot building and snapshot projections.
     select: ["WEB_APP.*", "IE787.*", "focus_stage.*", focus.Policy, "focus.Source*", focus.vSourceHead, "focus.Snapshot*", "focus.Discovery*", focus.ReadinessGap]
     insert: [focus.Policy, focus.SourceDataset, focus.ReadinessGap, focus.DiscoveryRun, focus.DiscoveryFinding, "focus.Snapshot*"]
-    execute: [focus.usp_BeginSourceRun, focus.usp_CompleteSourceRun, focus.usp_RejectSourceRun, focus.usp_PromoteSourceHead]
+    execute: [focus.usp_BeginSourceRun, focus.usp_CompleteSourceRun, focus.usp_RejectSourceRun, focus.usp_PromoteSourceHead, "focus.usp_Infer*"]
   focus_pipeline_worker:
     purpose: Orchestration and app-role compute steps (scheduling, validation, scenarios, explanations, dispatch checks).
     select: ["focus.*", "focus_stage.ProducerReceipt"]
-    select_exclude: ["focus.usp_*"]
     insert: [focus.PipelineRun, focus.PipelineStep, focus.WorkerRun, focus.CandidatePlan, focus.Outbox, focus.Scenario,
              focus.Explanation, focus.DispatchCheck, focus.RepairRequest, focus.AdditionProposal, focus.IEReview, focus.RetentionRun]
     update: [focus.PipelineRun, focus.PipelineStep, focus.WorkerRun, focus.Scenario]
@@ -35,8 +34,9 @@ roles:
     execute: [focus.usp_StagePlan, focus.usp_ReadPlanStage, focus.usp_RecordValidation, "focus.ufn_*"]
   focus_signer:
     purpose: Signed acceptance, the plan read model, commitment results and delivery observations; moves the plan head last.
-    select: [focus.PlanStage, focus.ValidationReceipt, focus.PublishedPlan, focus.PlanHead, focus.CandidatePlan, focus.Snapshot,
-             focus.SourceRun, "focus.Delivery*", focus.RepairRequest, focus.vCurrentPlan, focus.vIncumbentAtHead]
+    select: [focus.PlanStage, focus.ValidationReceipt, focus.PublishedPlan, focus.PlanHead, focus.PlanHeadHistory, focus.CandidatePlan,
+             focus.Snapshot, focus.SourceRun, "focus.Delivery*", focus.RepairRequest, focus.vCurrentPlan, focus.vIncumbentAtHead]
+    exclude_columns: [focus.Snapshot.PayloadGzip]      # the signer projects from the signed plan payload only (A143)
     insert: [focus.PlanAssignment, focus.PlanCrewMember, focus.PlanDuty, focus.PlanJobDisposition, focus.PlanAircraftOutcome,
              focus.PlanProjectionManifest, focus.CommitmentResult, focus.TwinCell]
     update_columns: {focus.RepairRequest: [ResolvedByPlanId]}
@@ -45,18 +45,16 @@ roles:
   focus_evaluator:
     purpose: Observation collection, canonical evaluation, rollup rows, job records, recognition and badges.
     select: ["focus.*", "focus_stage.*"]
-    select_exclude: ["focus.usp_*"]
-    insert: [focus.Event, focus.ActualInterval, focus.DefectEvidence, focus.DisruptionClaim, focus.ClaimUnit, focus.ExcusalDecision,
-             focus.DecisionUnit, focus.DecisionClaim, focus.SequenceViolation, focus.ObservationRun, focus.ObservationHead, focus.ObservationFeedReceipt,
-             focus.ObservationQuarantine, focus.JobOutcome, focus.JobName, focus.RecognitionEvent, focus.BadgeAward, focus.TwinCell,
-             focus.TwinBuild, focus.Outbox]
-    update: [focus.ObservationHead, focus.JobName]
-    execute: ["focus.usp_AppendEvaluation", "focus.usp_UpsertTeamShiftPerformance", "focus.usp_RecordAmendment", "focus.ufn_*"]
+    insert: [focus.JobName, focus.RecognitionEvent, focus.BadgeAward, focus.TwinCell, focus.TwinBuild, focus.Outbox]
+    update: [focus.JobName]
+    execute: ["focus.usp_Append*", focus.usp_RecordAmendment, focus.usp_RecordClaim, focus.usp_RecordExcusalDecision,
+              focus.usp_RecordObservationRun, focus.usp_UpsertTeamShiftPerformance, "focus.ufn_*"]
   focus_observation_producer:
     purpose: Company producers writing the landing feeds and their receipts. Reads nothing of FOCUS.
     select: [focus_stage.ProducerReceipt]
     insert: ["focus_stage.*"]
     update: [focus_stage.ProducerReceipt]
+    delete: ["focus_stage.*"]          # producers own their landing tables (full-refresh batches); FOCUS reads only receipted batches
   focus_outbox_dispatcher:
     purpose: Delivers outbox events; may only mark them delivered, once.
     select: [focus.Outbox]
@@ -94,3 +92,19 @@ procedure_writes:
   focus.EvaluationHead: [focus.usp_AppendEvaluation]
   focus.TeamShiftPerformance: [focus.usp_UpsertTeamShiftPerformance]
   focus.RecordedExplanationResponse: [operator fixture-recording tool (installer-reviewed load script)]
+  focus.PlanHeadHistory: [focus.usp_FinalizePlanAcceptance]
+  focus.Event: [focus.usp_AppendEvents, focus.usp_RecordDeliveryObservation]
+  focus.ActualInterval: [focus.usp_AppendActualIntervals]
+  focus.DefectEvidence: [focus.usp_AppendDefectEvidence]
+  focus.SequenceViolation: [focus.usp_AppendSequenceViolations]
+  focus.DisruptionClaim: [focus.usp_RecordClaim]
+  focus.ClaimUnit: [focus.usp_RecordClaim]
+  focus.ExcusalDecision: [focus.usp_RecordExcusalDecision]
+  focus.DecisionUnit: [focus.usp_RecordExcusalDecision]
+  focus.DecisionClaim: [focus.usp_RecordExcusalDecision]
+  focus.ObservationRun: [focus.usp_RecordObservationRun]
+  focus.ObservationHead: [focus.usp_RecordObservationRun]
+  focus.ObservationFeedReceipt: [focus.usp_RecordObservationRun]
+  focus.ObservationQuarantine: [focus.usp_RecordObservationRun]
+  focus.JobOutcome: [focus.usp_UpsertTeamShiftPerformance]
+  focus.TeamInference: [focus.usp_InferMechanicTeams]

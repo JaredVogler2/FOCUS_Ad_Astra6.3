@@ -5,8 +5,8 @@ DECLARE @scope nvarchar(128) = N'SITE=DEMO;PROGRAM=787', @pol varchar(80) = 'POL
 DECLARE @run1 varchar(80) = 'RUN-' + REPLICATE('1', 64), @run2 varchar(80) = 'RUN-' + REPLICATE('2', 64), @run3 varchar(80) = 'RUN-' + REPLICATE('3', 64);
 DECLARE @r bit, @v bigint, @msg nvarchar(4000);
 
-INSERT focus.Policy (PolicyId, PolicyKey, Revision, ScopeKey, Purpose, Status, EffectiveFromUtc, ContentSha, Payload)
-VALUES (@pol, 'rebuild-v1', 1, @scope, 'ALL', 'DEMONSTRATION', '2026-01-01', REPLICATE('a', 64), CAST('{}' AS varbinary(max)));
+INSERT focus.Policy (PolicyId, PolicyKey, Revision, ScopeKey, Purpose, Status, EffectiveFromUtc, ContentSha, SemanticSha, Payload)
+VALUES (@pol, 'rebuild-v1', 1, @scope, 'ALL', 'DEMONSTRATION', '2026-01-01', REPLICATE('a', 64), REPLICATE('b', 64), CAST('{}' AS varbinary(max)));
 
 -- begin + replay + idempotency conflict
 EXEC focus.usp_BeginSourceRun @run1, @scope, '2026-10-26:S1:1', 'FIXTURE', '2026-10-26T09:40:00', @pol, 'test-ref', N'test', @r OUTPUT;

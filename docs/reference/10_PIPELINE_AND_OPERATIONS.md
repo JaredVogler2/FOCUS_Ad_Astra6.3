@@ -10,7 +10,7 @@
 | Decision | Words / rule |
 | --- | --- |
 | D-28 (2026-11-10) | "The scheduling is for production prior to each shift to set the plan. The data gathering and scheduling and dashboard should be ready to go within 20 minutes." Policy `pipeline.pre_shift_budget_minutes = 20`. |
-| D-26 (2026-11-02) | Each shift is scored against the plan accepted at or before it starts; a plan accepted after the start is a proposal for that shift. Data retrieval and scheduling run in the last 15–20 minutes of the previous shift; work finished after the cut is captured after the fact (`DONE_BEFORE_SHIFT`). |
+| D-26 (2026-11-02) | Each shift is scored against the plan finalized (published, head moved; `focus.PlanHeadHistory.FinalizedAtUtc`) at or before it starts; a plan finalized after the start is a proposal for that shift. Data retrieval and scheduling run in the last 15–20 minutes of the previous shift; work finished after the cut is captured after the fact (`DONE_BEFORE_SHIFT`). |
 | D-22 (2026-11-01) | The executable plan is published first and the forecast follows on the same snapshot; pipelines repair the accepted plan between daily full solves, gated by FINAL validation, falling back to a full solve. |
 | D-30 (2026-11-10) | Every run reports what kept it from optimizing cost: `objective`, `readiness_gaps`, `criticality`, `window`. |
 
@@ -25,7 +25,7 @@
 | S3 | 23:00 | 22:40 (`40 22 * * *`) | repair | 07:05 (`5 7 * * *`) |
 
 The schedule's timezone is America/New_York so DST moves the crons with the shifts. A run plans the shift containing
-`cut + planning.target_shift_lead_minutes` (60). `auto` runs a full solve when the target shift is in
+`cut + planning.cutoff_lead_minutes` (60; stage 17's `target_shift`). `auto` runs a full solve when the target shift is in
 `planning.full_solve_shifts`, when no accepted incumbent exists (`REPAIR_NO_INCUMBENT`), or when the incumbent's cut is older
 than `planning.repair_max_incumbent_age_hours` (12); otherwise it repairs. A failed or invalid repair falls back to a full
 solve (`REPAIR_INVALID`). One pipeline per scope runs at a time (`resource_group: focus-<scope>`; `sp_getapplock` on the
@@ -44,13 +44,13 @@ dependency.
 | 2 | `schedule_executable` | app | 1 | — | Snapshot + incumbent → `CandidatePlan` (EXECUTABLE) with receipt (objective status, criticality, search split, stop reason) | Candidate id = hash of payload; replay of the same step recomputes the same candidate | Exceptions FAIL the step (retried up to 3 attempts); an infeasible plan is still a candidate with dispositions |
 | 3 | `validate_executable` | app | 2 | — | Candidate + snapshot → FINAL `ValidationReceipt` | Validation id from (candidate, kind, content, validator version) | Invalid → `EXECUTABLE_INVALID`: nothing staged; steps 4–6 BLOCKED; forecast still runs |
 | 4 | `stage_readback_executable` | stager | 3 | — | Exact canonical bytes → `PlanStage`; byte-exact readback; READBACK `ValidationReceipt` | Stage `(ScopeKey, IdempotencyKey)`; identical bytes replay; different bytes → 51610 | Readback mismatch or invalid READBACK → `STAGE_REJECTED`; head untouched |
-| 5 | `sign_accept_executable` | signer | 4 | — | Verify stage hash + clean READBACK receipt → sign → `usp_AcceptPlan`: `PublishedPlan` + `FrozenGoal`/`GoalUnit` + read model + `PlanProjectionManifest` + `CommitmentResult` + `PlanHead` LAST | `PublishedPlan` id deterministic; recovery returns `RECOVERED` / `ALREADY_ACCEPTED` | `READBACK_MISSING`, `ACCEPTANCE_REFUSED`, `HEAD_MOVED` (51623): previous head stays; **the 20-minute window ends at this commit** |
-| 6 | `project_executable` | signer | 5 | — | Re-verifies the read-model rows against the signed manifest (no-op normally; rebuilds rows only if purged) | Manifest-addressed | Mismatch → `READ_MODEL_MISMATCH` alert; dashboards show the plan as `DISPLAY_NOT_VERIFIED` until fixed |
-| 7 | `schedule_forecast` | app | 1 | 5 | Snapshot + incumbent → FORECAST candidate (conditional facts labeled), budget `search.forecast.*` | as step 2 | as step 2 |
+| 5 | `sign_accept_executable` | signer | 4 | — | Verify stage hash + clean READBACK receipt (no snapshot payload load) → sign + verify (`FOCUS_PLAN_V1`) → (a) `usp_AcceptPlan`: `PublishedPlan` + `FrozenGoal`/`GoalUnit`, **no head move** → (b) bulk insert read model (`PlanAssignment`, `PlanCrewMember`, `PlanDuty`, `PlanJobDisposition`, `PlanAircraftOutcome`) + `CommitmentResult` + signed `PlanProjectionManifest` → (c) `usp_FinalizePlanAcceptance`: stored row counts = manifest, then `PlanHead` LAST (expected version, forward only) | Plan id deterministic; (a) replay commits nothing new (51608 if the id is reused with other bytes); (b) inserts only rows missing for that manifest; (c) replay returns the current version | 51621/51622/51609/51612/51613 → `ACCEPTANCE_REFUSED`; 51616/51617 → `READ_MODEL_MISMATCH` (head not moved; retry re-inserts); 51623 → `HEAD_MOVED`, 51618 → `HEAD_NOT_FORWARD`, 51620 → `PUBLICATION_LOCK_UNAVAILABLE` (transient); previous head stays current until (c); **the 20-minute window ends at the (c) commit** |
+| 6 | `project_executable` | app | 5 | — | Re-hash the stored read-model rows and compare with `PublishedPlan.ProjectionManifestSha` (finalize checked counts; this checks content) → enqueue one `twin_build` `WorkerRun` (evaluator worker, stage 29) | Manifest-addressed; twin run id from (plan, manifest) | Mismatch → `READ_MODEL_MISMATCH` alert; dashboards show the plan as `DISPLAY_NOT_VERIFIED` until `project --plan ID --rebuild` (signer) restores rows that hash to the signed manifest |
+| 7 | `schedule_forecast` | app | 1 | 5 | Snapshot + incumbent → FORECAST candidate (conditional facts labeled), budget `optimizer.budget_seconds_by_purpose["FORECAST"]` | as step 2 | as step 2 |
 | 8 | `validate_forecast` | app | 7 | — | FINAL receipt | as step 3 | Invalid → nothing staged for the forecast; dates/costs keep the previous accepted forecast (labeled stale) |
 | 9 | `stage_readback_forecast` | stager | 8 | — | as step 4 | as step 4 | as step 4 |
-| 10 | `sign_accept_forecast` | signer | 9 | — | as step 5, then `usp_RecordDeliveryObservation` per aircraft and one `DeliveryReceipt` | as step 5; observations keyed by accepted plan (replay = no-op) | as step 5 |
-| 11 | `project_forecast` | signer | 10 | — | as step 6 | as step 6 | as step 6 |
+| 10 | `sign_accept_forecast` | signer | 9 | — | as step 5 (no goals: 51613 refuses goals on a non-EXECUTABLE plan), then — for the purpose in `forecast.delivery_commitment_purpose` (FORECAST, OD-14) — `usp_RecordDeliveryObservation` per aircraft and one `usp_RecordDeliveryReceipt` | as step 5; observations keyed by (scope, line, accepted plan): replay = no-op; version conflict THROW 51420 → re-read and re-derive (≤ 3 attempts) | as step 5; a crash between observations is reconciled against `DeliveryReceipt` |
+| 11 | `project_forecast` | app | 10 | — | as step 6 | as step 6 | as step 6 |
 | 12 | `retention` | retention | — | 11 | Purge plans per policy (`retention.*`) | Retention run id | Non-blocking (`allow_failure`); `RETENTION_BUSY` deletes nothing |
 
 The **evaluate pipeline** (separate part, `FOCUS_PIPELINE_PART=evaluate`):
@@ -83,14 +83,23 @@ The **evaluate pipeline** (separate part, `FOCUS_PIPELINE_PART=evaluate`):
 
 **Definition (resolves the first build's conflict C1).** The window starts at the **data cut** = `focus.SourceRun.CutoffUtc`,
 which in live mode **equals the staging loader's extraction instant** (the stage receipt's as-of; the pipeline passes it to
-`acquire`, and acquisition refuses a mismatch with `CUTOFF_MISMATCH`). The window ends when the **executable acceptance
-transaction commits** (plan + frozen goals + read model + manifest + head). Therefore staging at the cut counts; preloads of
-slow-changing data before the cut do not; the forecast and the evaluate pipeline are outside the window.
+`acquire`, and acquisition refuses a mismatch with `CUTOFF_MISMATCH`). The window ends when the executable plan's
+**`usp_FinalizePlanAcceptance` commits** — `usp_AcceptPlan` has written the plan and frozen goals, the read model equals its
+signed manifest, and `PlanHead` moved last (`pipeline.window_end = EXECUTABLE_FINALIZE_COMMIT`). Only then is the plan
+visible to the floor; until then the previous head is current. Therefore staging at the cut counts; preloads of slow-changing
+data before the cut do not; the forecast, the `project_*` steps, the twin build and the evaluate pipeline are outside the
+window.
+
+**Ready instant.** `plan_and_dashboard_ready_utc` is the `@NowUtc` the signer passed to the finalize call that moved the head
+(recorded in the step receipt as `finalized_at_utc`; on a recovery replay that finds the head already at this plan, the handler
+records `PlanHead.UpdatedAtUtc`). `PublishedPlan.AcceptedAtUtc` stamps step (a) and is earlier; it is never the window end.
 
 **Status fields** (`window` in the pipeline status and on `focus.PipelineRun`): `budget_minutes`, `data_cut_utc`,
 `plan_and_dashboard_ready_utc`, `minutes` (one decimal), `within_budget`, `target_shift_id`, `target_shift_start_utc`, `late`
-(`ready ≥ target shift start`), `step_seconds` (every window step incl. `stage_sources` from its receipt), `over_step_budget`
-(steps above `pipeline.step_budget_seconds`), `pipeline_overhead_seconds` (cut → `acquire_admit` start), `note`.
+(`ready > target shift start` — a plan ready exactly at the start is still the plan of record, D-26; persisted as
+`PipelineRun.AcceptedAfterShiftStart`), `step_seconds` (every window step incl. `stage_sources` from its receipt),
+`over_step_budget` (steps above `pipeline.step_budget_seconds`), `pipeline_overhead_seconds` (cut → `acquire_admit` start),
+`note`.
 
 **Budget at 50 aircraft (targets to measure; policy `pipeline.step_budget_seconds`):**
 
@@ -101,11 +110,11 @@ slow-changing data before the cut do not; the forecast and the evaluate pipeline
 | `schedule_executable` (load + first pass + search) | ≤ 420 s | lean load 121 s; executable first pass median 143 s; repair decode 59 s end-to-end |
 | `validate_executable` | ≤ 60 s | 17–24 s (plan path) to 45 s (full fleet) |
 | `stage_readback_executable` | ≤ 120 s | not measured; must load only the validation input |
-| `sign_accept_executable` | ≤ 60 s | first build's signer reloaded the snapshot (~2 min) — removed |
+| `sign_accept_executable` (sign + accept + read-model bulk insert + finalize) | ≤ 60 s | first build's signer reloaded the snapshot (~2 min) — removed; display parts replaced by bulk rows |
 | Margin | ≥ 120 s | — |
 | **Total** | **≤ 20 min** | first build ≈ 6.5–8 min excluding staging, stage and sign |
 
-Alerts: window `minutes > 15` warns; `> 20` or `late = true` pages the operator; no executable acceptance by
+Alerts: window `minutes > 15` warns; `> 20` or `late = true` pages the operator; no executable finalize by
 `target_shift_start − pipeline.late_risk_alert_minutes_before_shift` (5 min) emits outbox topic `pipeline.late_risk`.
 
 **Late plans (D-26).** A plan accepted after its shift started is only a proposal for that shift; the previous plan stays the
@@ -114,7 +123,7 @@ doubled the 95th-percentile shortfall (6% → 13%), so lateness is an operationa
 
 ## 4. The status report (every run, C44)
 
-`python -m focus.cli pipeline --key K --status` (and `GET /api/v1/pipelines/{pipeline_id}` for operators) returns:
+`python -m focus.cli pipeline --key K --status` (and `GET /api/v1/pipeline-runs/{pipeline_id}` for operators) returns:
 
 | Field | Content |
 | --- | --- |
@@ -124,7 +133,7 @@ doubled the 95th-percentile shortfall (6% → 13%), so lateness is an operationa
 | `readiness_gaps` | `{gap_code: count}` from the admitted run, largest first (incl. open-decision gaps by id, `CALENDAR_ENDS_BEFORE_DUE`, `CALENDAR_NO_DAYS_LEFT`, `SOURCE_TIMEZONE_POLICY_MISSING`, `CS_WINDOW_GAP`, `IP_HOLD_UNKNOWN_LOCATION`, `REQUIREMENTS_UNKNOWN`, `DURATION_UNAVAILABLE`, `REMAINING_UNKNOWN`, unpriced aircraft) |
 | `objective` | `{EXECUTABLE: …, FORECAST: …}` — `cost_steering`, `message`, counts and line lists exactly as [05 §9](05_ECONOMIC_OBJECTIVE.md) |
 | `criticality` | `{EXECUTABLE: …, FORECAST: …}` — counts by state, highest cost per day, per-line state and weight ([05 §8](05_ECONOMIC_OBJECTIVE.md)); read the forecast's |
-| `search` | Per purpose: mode (full/repair), first-pass seconds, search seconds, moves tried/accepted, stop reason, `first_pass_over_share` |
+| `search` | Per purpose (stage 15/17 receipt fields): `mode_ran` (FULL_SOLVE/REPAIR) and `mode_reason`, `first_pass_ms`, `search_ms`, `search_share`, `moves`, `accepted_moves`, `stop_reason` (MOVE_LIMIT, DEADLINE, NO_IMPROVING_MOVE, CANCELLED, SOLVER_STATUS, REPAIR), `repeatable`, `flags` (`FIRST_PASS_OVER_BUDGET`) |
 | `outbox[]` | `{step, output_sha, completed_utc}` |
 
 The same report is persisted (`PipelineRun.StatusReport`) and summarized in the operator dashboard. A run that publishes
@@ -137,7 +146,8 @@ Commands from the web never compute; they enqueue a durable `focus.WorkerRun` an
 | Kind | Role / process | Handler | Budget |
 | --- | --- | --- | --- |
 | `schedule` (ad-hoc candidate, never published) | app worker | `focus.engine.max.optimizer.orchestrator:worker_schedule` | ≤ `api.command_budget_max_seconds` (refuse above, 422 `BUDGET_TOO_LARGE`) |
-| `scenario` | app worker | `focus.analytics.scenarios:worker_scenario` | same |
+| `scenario` | app worker | `focus.analytics.scenarios:worker_scenario` — its snapshot is created only through `focus.usp_InsertScenarioSnapshot` (SCENARIO namespace, copied from an immutable base; `focus_pipeline_worker` has no INSERT on `focus.Snapshot`); SCENARIO candidates are never staged | same |
+| `twin_build` | evaluator worker | `focus.analytics.twin:worker_twin_build` (enqueued by `project_*` and after `evaluate`) | minutes |
 | `explanation` | app worker | `focus.explanations.pipeline:worker_explanation` | provider timeouts |
 | `dispatch_check` | app worker | `focus.publication.dispatch:worker_dispatch_check` | seconds |
 | `amendment`, `ie_review`, `disruption_claim`, `excusal_decision`, `reported_observation` | evaluator worker | `focus.performance.*` handlers | seconds |
@@ -163,11 +173,11 @@ invalid result (e.g. a plan that fails validation); **3** unavailable (missing s
 | `source-discover` | `--read-only` (required), `--mode fixture|live` | source | drift findings vs `schema/tables/01_source_web_app.yaml` → `DiscoveryRun` |
 | `acquire` | `--mode fixture|live`, `--scenario`, `--cutoff RFC3339`, `--stage-receipt PATH` (live, required), `--idempotency-key` | source | run id, status, replayed, snapshot id, head moved, gaps summary |
 | `duration-stats` | `--source-run ID` | source | statistics per group (P50/P55/mean/P75/P90, n, window) |
-| `rates` | `build --rates CSV --aircraft CSV --customer-codes CSV --out DIR --scenario-key K --effective-from TS` | operator | economics term rows (ASSUMED); exit 2 while any aircraft is unpriced (lists them) |
+| `rates` | `build --rates CSV --customers CSV` (`CustomerCode,RateCustomer`; alias `--customer-codes`) `--aircraft CSV` (`LineNumber,CustomerCode,MinorModel`) `--owner SUBJECT --out DIR --scenario-key K --effective-from TS [--term-version N]` ([09 §6.2](09_DATA_SOURCES.md); loader `focus/economics/rate_file.py` built in stage 06, consumed by stage 14) | operator | `economics_scenario.csv`, `economics_term.csv` (ASSUMED rows), `unpriced.csv`, `build_receipt.json`, written atomically. Exit **0** every aircraft priced; **2** some unpriced (priced rows still written, unpriced listed — a valid partial result, the one exception to the exit map above); **1** input error (missing column, invalid model or rate, conflicting rows; every problem listed, nothing written) |
 | `schedule` | `--source-run`, `--purpose EXECUTABLE|FORECAST`, `--planning full|repair|auto` (policy), `--budget-seconds`, `--max-moves` | app | candidate receipt (costs, objective status, criticality, search split, dispositions, stop reason, `global_optimality_proven=false`) |
 | `validate` | `--candidate ID --all-required` | app | receipt summary; exit 2 when invalid |
 | `publish` | `--candidate ID --until readback|accepted` | stager / signer | stage/readback/acceptance status; fixture mode labels `fixture_readback` |
-| `project` | `--plan ID` \| `--current-plans` | signer | read-model rows + manifest verified or rebuilt |
+| `project` | `--plan ID` \| `--current-plans`, `--rebuild` | app (verify) · signer (`--rebuild`) | rows re-hashed to `PublishedPlan.ProjectionManifestSha`; `--rebuild` re-inserts purged rows, which must hash to the signed manifest |
 | `dispatch-check` | `--plan ID --assignment ID` | app | current-facts decision with reasons; repair request when blocked |
 | `pipeline` | `--key K`, `--part plan|evaluate`, `--role all|source|app|stager|signer|evaluator|gridiron|retention`, `--step NAME`, `--status`, `--planning`, `--lease-seconds` (900) | per role | §2–§4 |
 | `worker` | `--role app|evaluator|signer|gridiron`, `--once|--loop`, `--interval-seconds` (5), `--max-runs` (100) | per role | processed runs |
@@ -208,7 +218,8 @@ convention): `tools/schema_tool.py`, `tools/verify_sql_server.sh`, `tools/check_
 ### 7.2 Live pipelines (scheduled; protected refs only)
 
 GitLab stages: `stage_sql → source → schedule → stage → sign → project → forecast → forecast_stage → forecast_sign →
-forecast_project → retain` for the plan part; `stage_sql → observe → evaluate → gridiron` for the evaluate part. Each job runs one
+forecast_project → retain` for the plan part (`project` and `forecast_project` run in `focus-app`; `sign` and
+`forecast_sign` run accept + read model + finalize in `focus-signer`); `stage_sql → observe → evaluate → gridiron` for the evaluate part. Each job runs one
 role in its own protected environment (`focus-staging`, `focus-source`, `focus-app` on a runner tagged `focus-scheduler` with ≥ 4
 vCPU and 16 GB, `focus-stager`, `focus-signer` — the only place `FOCUS_SIGN_KEY_REF` exists — `focus-evaluator`,
 `focus-gridiron`, `focus-retention`). The runner image has the native wheel prebuilt (never compiled in a live pipeline). Manual
@@ -240,8 +251,8 @@ source_head, executable_plan_head, schema_version}` and typed reasons (`REPOSITO
 
 **Go-live gates (owner/operator actions, recorded in `STATUS.json`):** LG-01 collision probe and installer session; LG-02 SQL
 repository verified on non-production SQL Server; LG-03 grants, one login per role; LG-04 signing key only in the signer
-environment; LG-05 stage/readback/sign/accept rehearsed on non-production; LG-06 workforce feeds populated and OD-02…OD-14
-decided or accepted as gaps; LG-07 observation producers (OD-15); LG-08 score policy approval (OD-16); LG-09 excusal reviewers
+environment; LG-05 stage/readback/sign/accept/read-model/finalize rehearsed on non-production; LG-06 workforce feeds populated, producer cadences agreed (they replace the
+`admission.max_source_age_hours` placeholders) and OD-02…OD-14 decided or accepted as gaps; LG-07 observation producers (OD-15); LG-08 score policy approval (OD-16); LG-09 excusal reviewers
 mapped (OD-17); LG-10 identity provider and grants per host; LG-11 reviewed commit deployed (Connect, then Tanzu); LG-12
 independent review of bound hashes; LG-13 CI activated with protected environments per role; OPT-01 CP-SAT; OPT-02 BCAI
 (OD-18); OPT-03 MCP; OPT-04 economic curves beyond `LINEAR_DAILY`; OPT-05 Gridiron player cards (OD-19). Pilot path: shadow →
@@ -254,13 +265,13 @@ pilot (some teams dispatched from the accepted plan, scores computed but unused,
 | --- | --- | --- |
 | C1 | Window start: loader as-of vs FOCUS acquire time | Cut = loader extraction instant = `SourceRun.CutoffUtc`; staging at the cut counts (§3). |
 | C2 | 15- vs 20-minute window | 20 minutes (owner, D-28); 15 appears nowhere as a requirement. |
-| C3 | Cut lead name clash (60 vs 15 vs 20) | `pipeline.cut_lead_before_shift_minutes = 20` (production and simulation); `planning.target_shift_lead_minutes = 60` (which shift a run plans). |
-| C4 | Window estimate omitted stage/sign loads | Signer never reloads the snapshot; stager loads only the hash-bound validation input; budgets per step (§3). |
-| C5 | Search budget consumed by the first pass | Per-purpose budgets and move bounds; `search.first_pass_max_share` flag; the simulation uses the same keys (C66). |
+| C3 | Cut lead name clash (60 vs 15 vs 20) | `pipeline.cut_lead_before_shift_minutes = 20` (when the cut happens, production and simulation); `planning.cutoff_lead_minutes = 60` keeps its first-build name and means only which shift a run plans. |
+| C4 | Window estimate omitted stage/sign loads | Signer never loads the snapshot payload; stager loads only the hash-bound validation input; budgets per step (§3). |
+| C5 | Search budget consumed by the first pass | Per-purpose budgets (`optimizer.budget_seconds_by_purpose`), the move bound (`optimizer.max_neighborhood_moves`), `optimizer.first_pass_budget_share` with the `FIRST_PASS_OVER_BUDGET` flag; the simulation uses the same keys (C66); production values are DEC-34. |
 | C6 | Six vs seven score components | Seven: B0, B, E, Cp, U, Uc, O (D-27); D derived. |
 | C7 | Fixture key id prefix | `TEST-` prefix; refused live. |
 | C8 | Policy hash scope | Semantic + content hashes ([03 §2](03_POLICY_REGISTRY.md)). |
-| C9 | Missing monitoring endpoints | `GET /api/v1/source-runs/{id}` and `GET /api/v1/pipelines/{id}` (operators); `status` shows head gaps. |
+| C9 | Missing monitoring endpoints | `GET /api/v1/source-runs/{id}` and `GET /api/v1/pipeline-runs/{id}` (operators); `status` shows head gaps. |
 | C10 | 22 vs 23 views | 17 operational views + supplementary panels as listed in [11](11_UI_AND_API.md). |
 | C11 | Explanations loaded the snapshot in the web request | Explanations are worker runs; the web never loads a snapshot (C56). |
 | C12 | In-process worker ran every kind | Fixture only, and only kinds that read no snapshot. |
@@ -294,7 +305,7 @@ pilot (some teams dispatched from the accepted plan, scores computed but unused,
 | Schema drift | `DiscoveryRun.Outcome` | — | DRIFT |
 | Readiness gaps | `ReadinessGap` by code | count increase > 10% shift over shift | new code in `BLOCKS_RUN` |
 | Cost steering | `PipelineRun.CostSteeringForecast` | `partial` | `none` |
-| Unpriced aircraft | `objective.aircraft_without_rate` | > 0 | — (owner action, DEC-35) |
+| Unpriced aircraft | status report `objective.FORECAST.aircraft_without_rate` | > 0 | — (owner action, DEC-35) |
 | Validator rejections | candidate receipts | in-search rejections > 0 (investigate) | FINAL invalid |
 | Read-model verification | `project_*` step | — | `READ_MODEL_MISMATCH` |
 | Evaluation unknown share | `Evaluation.Status` | > 0 after producers exist | — |
@@ -307,15 +318,20 @@ All logs are structured JSON with request/pipeline/run ids, never personal data 
 ## 11. Backup, restore and rollback
 
 - **Backups (DBA).** Full database backup daily, differential every 6 hours, log backups every 15 minutes; restore rehearsal
-  quarterly on non-production. After a restore: re-verify every head's signature and `ContentSha`, run
-  `python -m focus.cli preflight --role installer --probe-sql`, and confirm idempotency keys survived (replays are no-ops).
+  quarterly on non-production. After a restore: in the signer environment re-verify every head's signature (HMAC needs the
+  key) and every `ContentSha`; in the app environment re-hash every current read model to its manifest (`project
+  --current-plans`); run `python -m focus.cli preflight --role installer --probe-sql`; confirm idempotency keys survived
+  (replays are no-ops) and that no plan was left accepted but not finalized (§ interrupted publication).
 - **Code rollback.** Posit Connect: activate the previous reviewed bundle; Tanzu: `cf rollback <app> --version <n>` (or push the
   previous reviewed commit); roll back web, workers and role apps together; then `review --verify NNN` must print
   `"matches": true` and `preflight --role <role>` must pass.
 - **Plan rollback.** Heads only move forward. To return to earlier content, re-run the pipeline under a new key on current data,
   validate and accept it as a new plan. A historical plan is never executable by itself (dispatch refuses non-current plans).
-- **Interrupted publication.** Re-run `pipeline --role signer` with the same key: `RECOVERED` / `ALREADY_ACCEPTED`, or re-stage
-  identical bytes and accept once; a signature alone is never success (A51).
+- **Interrupted publication.** Re-run `pipeline --role signer` with the same key. Recovery resumes at the first missing durable
+  record: stage → READBACK receipt → `PublishedPlan` (`usp_AcceptPlan` replay is a no-op) → read-model rows and manifest
+  (missing rows inserted) → `usp_FinalizePlanAcceptance` (replay returns the current version). A plan that is accepted but not
+  finalized is **not** published: it is invisible to the floor, never dispatched and never a plan of record. A signature alone
+  is never success (A51).
 - **Schema.** Forward by default; `migrate --rollback <latest>` only while that version holds no data.
 - **Key rotation.** Fails closed: the current plan stays verifiable with the old key id until a plan is accepted under the new key;
   rotate only together with a new acceptance.
@@ -339,16 +355,17 @@ records.
 
 | # | Symptom | Diagnose | Act |
 | ---: | --- | --- | --- |
-| 1 | Window > 20 min or `late` | `pipeline --status` → `window.step_seconds`, `over_step_budget`; stage receipt durations | If staging: escalate to the data team; if scheduling: check `search.first_pass_over_share` and repair mode; never cut validation. The previous plan remains the shift's plan of record (D-26). |
+| 1 | Window > 20 min or `late` | `pipeline --status` → `window.step_seconds`, `over_step_budget`; stage receipt durations | If staging: escalate to the data team; if scheduling: check the receipt's `FIRST_PASS_OVER_BUDGET` flag, `search_share` and repair mode; never cut validation. The previous plan remains the shift's plan of record (D-26). |
 | 2 | Source run REJECTED | `SourceRun.RejectReasonCode`; `ReadinessGap` rows; `DiscoveryFinding` | Mandatory dataset failed → rerun loader; drift → update the reader/allowlist in the company fork (never rename projection columns); CS mismatch → fix the CS load; replay with a new pipeline key. |
 | 3 | `EXECUTABLE_INVALID` | FINAL `ValidationViolation` rows by check | A validator violation is a scheduler defect or a data contradiction: file it with the receipt; the previous plan stays; forecast still runs. |
 | 4 | `STAGE_REJECTED` / readback mismatch | READBACK receipt E_ARTIFACT codes | Compare stage bytes hash vs candidate; check driver truncation/collation; never sign. |
 | 5 | Signer waiting (manual promotion) at T−5 | outbox `pipeline.late_risk` | Promote now if FINAL and READBACK are clean; otherwise let the previous plan stand. |
 | 6 | Step `EXHAUSTED` | `PipelineStep.ErrorCode`, attempts | Fix the cause; start a new pipeline key (the old one is history). |
-| 7 | `cost_steering = none/partial` | `objective.cost_unknown_by_reason`, `aircraft_without_rate`, `aircraft_without_due_date` | Load missing rate rows (DEC-35) or CS744 dates; never fill a value. |
+| 7 | `cost_steering = none/partial` | status report `objective.<purpose>.cost_unknown_by_reason`, `aircraft_without_rate`, `aircraft_without_due_date` | Load missing rate rows (DEC-35) or CS744 dates; never fill a value. |
 | 8 | `CALENDAR_ENDS_BEFORE_DUE` | gap rows by line | Ask the calendar producer to extend past due (DEC-28); FOCUS never adds days. |
 | 9 | Evaluations `unknown` | `ObservationFeedReceipt` statuses | Producer receipt missing/uncertified (OD-15); nothing to fix in FOCUS. |
 | 10 | SQL unavailable / login failed | `/health/ready`, preflight `--probe-sql` | Check the role's login and network; never point production at the fixture store. |
 | 11 | Signature verification fails after key rotation | acceptance receipt key id | Rotate only with a new acceptance; restore the old key reference until then. |
-| 12 | `READ_MODEL_MISMATCH` | `project_*` receipt | `project --plan <id>` rebuild; if it still mismatches, treat as a security incident (rows changed outside the signer). |
+| 12 | `READ_MODEL_MISMATCH` | `sign_accept_*` (51616/51617, head not moved) or `project_*` receipt (content hash) | In `sign_accept_*`: re-run the signer step (missing rows are inserted, then finalize). After finalize: `project --plan <id> --rebuild` in the signer environment; if it still mismatches, treat as a security incident (rows changed outside the signer). |
+| 14 | Accepted but not finalized (`PublishedPlan` without a head move, step failed) | `PipelineStep` error code; `vCurrentPlan` still shows the previous plan | Re-run the signer step with the same pipeline key; if the step is `EXHAUSTED`, the plan stays unpublished (history), the previous head stays current, and a new pipeline key produces a new plan. |
 | 13 | Gridiron card `RECONCILIATION_FAILED` | Gridiron receipts | Investigate evidence vs canonical totals; FOCUS scoring is unaffected (A91). |

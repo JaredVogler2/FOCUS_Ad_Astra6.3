@@ -32,8 +32,7 @@ accounting (stage 13); exact money and time helpers (stage 02).
 
 | Module / file | Functions |
 | --- | --- |
-| `focus/economics/rate_file.py` | `load_rate_table(path) -> RateTable` (by column name; `daily_airline_economic_proxy_usd` only), `penalty_terms(rate_table, customer_operator_map) -> list[TermRow]`, `unpriced_pairs(aircraft, rate_table, map) -> list[UnpricedAircraft]` |
-| `tools/build_economics_rows.py` | CLI: reads the CSV + an explicit `CustomerCode,RateCustomer` list + the aircraft list; writes ASSUMED rows for the economics term tables; prints unpriced aircraft; exits **2** while any aircraft is unpriced. Never fills a rate. |
+| `focus/economics/rate_file.py`, `tools/build_economics_rows.py` | **Built in stage 06** (prompt 06 specifies them: `load_rate_table`, `penalty_terms`, `unpriced_pairs`; the `rates build` CLI with `--customers`, exit code 2 while any aircraft is unpriced). This stage consumes them unchanged and adds the tests below that pin their economic meaning (A73). |
 | `focus/economics/repository.py` | `build_economics(snapshot) -> dict[int, AircraftEconomics]` — term resolution (§3 of the reference) and due instant |
 | `focus/economics/registry.py` | `EconomicsRegistry(economics, policy)`: `supported(line)`, `penalty(line, minute)`, `marginal(line, minute, days=None)`, `derive_priority_weights(completions) -> dict[int, WeightRecord]` |
 | `focus/economics/evaluator.py` | `aircraft_completions(open_jobs, dispositions, releases, lines)`, `line_costs(registry, completions, cutoff_minute)`, `summarize(costs) -> CostSummary`, `objective_status(plan, snapshot, planned_at) -> dict` |

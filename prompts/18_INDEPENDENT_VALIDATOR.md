@@ -168,8 +168,12 @@ synthetic people never inflate it); cap = (85·N)//100; activated = union of peo
 **V9 parts.** In **one topological pass** compute, for every phase, the latest own-and-ancestor part release floor and its
 status. EXECUTABLE: an unreceived required part → `PART_NOT_RECEIVED`; a start before the confirmed release →
 `BEFORE_PART_RELEASE`. FORECAST: a start before the precision floor (timestamp → ceiling minute; date-only → end of local
-date) → `BEFORE_PART_FLOOR`; a conditional placement without its label → `PART_CONDITIONAL_UNLABELLED`. Revoked/reopened
-releases → `PART_RELEASE_BLOCKED`; a blocking shortage with unknown linkage → `PART_SHORTAGE_BLOCKED`. All statuses included.
+date) → `BEFORE_PART_FLOOR`; a conditional placement without its label → `PART_CONDITIONAL_UNLABELLED`. The purpose
+split follows DC-04 exactly (`09_DATA_SOURCES.md` §4.6, §10): an `UNKNOWN_ECD` release (including a reopened part with
+no ETA/ECD) blocks **every** plan → `PART_RELEASE_UNKNOWN` in both purposes; a `REOPENED` or `REVOKED` release blocks
+the **EXECUTABLE** plan only → `PART_RELEASE_BLOCKED` (in FORECAST it is a conditional placement at its floor, labeled);
+a blocking shortage with unknown linkage → `PART_SHORTAGE_BLOCKED` in both. All statuses included; the validator
+re-derives each status from the snapshot facts and never trusts the candidate's labels.
 
 **E_INVENTORY.** Exactly one disposition per census job (`INVENTORY_MISSING`, `INVENTORY_DUPLICATE`, `INVENTORY_UNKNOWN_JOB`);
 admission dispositions respected (`DISPOSITION_CONFLICT`); scheduled jobs admitted (`SCHEDULED_NOT_ADMITTED`), complete in

@@ -2,7 +2,7 @@
 
 > Stage 19 of 31 · Needs: 16, 18 · Produces: `focus/publication/{serializer,signing,goals,projections,service,dispatch,repository}.py`,
 > CLI `publish`, `dispatch-check`, the plan read model, tests · Requirement IDs: C04, C12, C23, C25, C26, C37, C38, C56,
-> C57, C68 · Acceptance cases: A48, A51, A52, A53, A87, A98
+> C57, C68 · Acceptance cases: A48, A51, A52, A53, A87, A98, A143
 
 ## 1. Why this stage matters
 
@@ -34,10 +34,10 @@ source head from stage 06.
 
 | Module | Functions |
 | --- | --- |
-| `focus/publication/serializer.py` | `canonical_plan_bytes(candidate) -> bytes`; `decode_plan(bytes, snapshot) -> CandidatePlan` (detached decode: rebuilds every reference from the snapshot's transport index; unknown ids are errors). |
+| `focus/publication/serializer.py` | `canonical_plan_bytes(candidate) -> bytes` — the payload is **self-contained for projection**: besides the transport ids it carries every label the read model shows and every input `freeze_goals` needs (earning units, frozen standard person-minutes, shift and overtime windows, membership hash, recognition basis), so the signer never needs the snapshot (A143); `decode_plan(bytes, snapshot) -> CandidatePlan` (detached decode for validation: rebuilds every reference from the snapshot's transport index; unknown ids are errors). |
 | `focus/publication/signing.py` | `plan_envelope(scope, purpose, source_sha, policy_sha, payload_sha) -> bytes`; `sign(envelope, key) -> bytes`; `verify(...)`; `display_envelope(plan_id, manifest_sha)`; `KeyProvider` (secret store / env, never source code). |
-| `focus/publication/goals.py` | `freeze_goals(executable_plan, snapshot, policy) -> tuple[FrozenGoal, ...]` with earning units and frozen recognition basis. |
-| `focus/publication/projections.py` | `read_model_rows(plan_payload, snapshot) -> ReadModel` (rows for PlanAssignment, PlanCrewMember, PlanDuty, PlanJobDisposition, PlanAircraftOutcome, CommitmentResult) and `manifest(read_model) -> (row_counts, manifest_sha)` — deterministic, computed from the signed payload. |
+| `focus/publication/goals.py` | `freeze_goals(plan_payload: bytes, policy) -> tuple[FrozenGoal, ...]` with earning units and frozen recognition basis — computed from the signed payload alone, never from a snapshot (A143). |
+| `focus/publication/projections.py` | `read_model_rows(plan_payload: bytes) -> ReadModel` (rows for PlanAssignment, PlanCrewMember, PlanDuty, PlanJobDisposition, PlanAircraftOutcome, CommitmentResult) and `manifest(read_model) -> (row_counts, manifest_sha)` — deterministic, computed from the signed payload alone; the signer is denied SELECT on `focus.Snapshot.PayloadGzip` and never loads a snapshot (A143). |
 | `focus/publication/service.py` | `Publisher.publish(candidate_id, purpose, idempotency_key) -> PublishResult` orchestrating §6.1 with role-separated steps; `recover(idempotency_key)`. |
 | `focus/publication/dispatch.py` | `assess_action(assignment, current) -> RuleDecision` (pure; the one dispatch rule, shared with the Team Lead ranking) and `dispatch_check(plan_id, assignment_id) -> DispatchCheck` (records the check and, when blocked, a RepairRequest). |
 | CLI | `python -m focus.cli publish --candidate <id> --until readback|accepted --mode fixture|live`, `python -m focus.cli dispatch-check --plan <id> [--action <assignment id>]` |
@@ -50,7 +50,8 @@ source head from stage 06.
    independent READBACK validation of the read-back bytes from source (`usp_RecordValidation`, stager) → sign exactly the
    readback-validated bytes → verify the signature → accept (`usp_AcceptPlan`: PublishedPlan + FrozenGoal + GoalUnit) →
    write the read model and its signed manifest (bulk inserts, signer) → finalize (`usp_FinalizePlanAcceptance`: manifest
-   and row counts verified, head moved LAST by expected version, forward-only in acceptance time).
+   and row counts verified, a `focus.PlanHeadHistory` row appended with `FinalizedAtUtc`, head moved LAST by expected
+   version, forward-only in acceptance time). The publication window (C49) ends at finalize, not at acceptance.
 2. **MUST** separate roles: the pipeline/app role validates and serializes; the **stager** stages, reads back and records
    READBACK; the **signer** signs, accepts, writes the read model and finalizes. The app principal can never stage, sign,
    accept or finalize (C68, A98). Signing never happens in SQL and never in the web process.
@@ -62,10 +63,12 @@ source head from stage 06.
 4. **MUST** freeze goals only from EXECUTABLE plans: one `FrozenGoal` per (team, shift) the plan covers with its exact
    earning units, frozen standard person-minutes (B0), shift window and authorized-overtime window, membership hash and
    frozen recognition basis (gate basis, effective gate date, behind factor, value). B0 never shrinks on exit, replan or
-   cancel. Which accepted plan is a shift's **plan of record** is decided at evaluation time (D-26: the last plan
-   accepted at or before the shift start, else the first accepted covering the day) — publication freezes every
-   accepted executable plan's goals; evaluation chooses.
-5. **MUST** compute the read model deterministically from the signed payload and the snapshot, write it with bulk paths,
+   cancel. Which plan is a shift's **plan of record** is decided at evaluation time (D-26: the last EXECUTABLE plan
+   **finalized** — head moved, `focus.PlanHeadHistory.FinalizedAtUtc` — at or before the shift start, else the first
+   finalized plan covering the day) — publication freezes every accepted executable plan's goals; evaluation chooses,
+   and a plan whose finalize never happened is never a plan of record.
+5. **MUST** compute the read model and frozen goals deterministically from the signed payload alone (never the snapshot:
+   the signer verifies the staged SHA-256 and the clean READBACK receipt bound to exactly those bytes instead, A143), write it with bulk paths,
    and finalize only when the stored row counts equal the manifest. The web reads only the read model, manifests, heads
    and receipts — never a snapshot or plan payload (C56, A87). The app reader role cannot even select payload columns.
 6. **MUST** make every step idempotent and recoverable: a crash after stage, readback, signing, acceptance, read-model
@@ -82,7 +85,7 @@ source head from stage 06.
 9. **MUST** publish the executable plan first; the forecast follows on the same snapshot through the same protocol
    (D-22, C47). The executable plan's finalize ends the 20-minute window (stage 20 measures it).
 10. **MUST** write `focus.CommitmentResult` rows and record delivery observations (`usp_RecordDeliveryObservation`, then
-    `usp_RecordDeliveryReceipt`) for the plan purpose that drives commitments (policy `commitment.plan_purpose`,
+    `usp_RecordDeliveryReceipt`) for the plan purpose that drives commitments (policy `forecast.delivery_commitment_purpose`,
     fixture `FORECAST`, OD-14), on the signer path.
 11. **MUST NOT** let a stale accepted plan become executable after recovery or rollback without current revalidation.
 
@@ -106,14 +109,15 @@ def publish(candidate_id, purpose, key):                                  # role
     # ---- signer ----
     env   = plan_envelope(scope, purpose, snapshot.source_sha, policy_sha, sha)
     sig   = sign(env, signer_key); require(verify(env, sig, signer_key))
-    model = read_model_rows(back, snapshot); counts, msha = manifest(model)
-    goals = freeze_goals(decode_plan(back, snapshot), snapshot, policy) if purpose == "EXECUTABLE" else ()
+    # the signer never loads the snapshot (A143): it projects from the signed bytes alone
+    model = read_model_rows(back); counts, msha = manifest(model)
+    goals = freeze_goals(back, policy) if purpose == "EXECUTABLE" else ()
     repo.accept(plan_id, stage.id, rb.id, scope, purpose, sha, "FOCUS_PLAN_V1", key_id, sig, msha, accepted_by,
                 receipt, shift_date, shift_number, goals)                  # usp_AcceptPlan (no head move)
     repo.write_read_model(plan_id, model)                                 # bulk inserts
     repo.write_manifest(plan_id, counts, msha, sign(display_envelope(plan_id, msha), signer_key))
     repo.record_commitments(plan_id, ...)                                 # CommitmentResult + delivery observations
-    return repo.finalize(plan_id, expected_head_version)                  # usp_FinalizePlanAcceptance — head LAST
+    return repo.finalize(plan_id, expected_head_version)                  # usp_FinalizePlanAcceptance — history row, head LAST
 ```
 
 ### 6.2 Recovery
@@ -141,7 +145,8 @@ The Team Lead ranking (stage 27) calls the same `assess_action`, so the view and
 
 Procedures `focus.usp_RecordValidation`, `usp_StagePlan`, `usp_ReadPlanStage`, `usp_AcceptPlan`,
 `usp_FinalizePlanAcceptance`, `usp_RecordDeliveryObservation`, `usp_RecordDeliveryReceipt`; tables
-`focus.ValidationReceipt`, `ValidationViolation`, `PlanStage`, `PublishedPlan`, `PlanHead`, `FrozenGoal`, `GoalUnit`,
+`focus.ValidationReceipt`, `ValidationViolation`, `PlanStage`, `PublishedPlan`, `PlanHead`, `PlanHeadHistory` (append-only;
+the plan-of-record source for stage 21), `FrozenGoal`, `GoalUnit`,
 `PlanProjectionManifest`, `PlanAssignment`, `PlanCrewMember`, `PlanDuty`, `PlanJobDisposition`, `PlanAircraftOutcome`,
 `CommitmentResult`, `DeliveryCommitment*`, `DeliveryReceipt`, `DispatchCheck`, `RepairRequest`; views
 `focus.vCurrentPlan` (web) and `focus.vIncumbentAtHead` (pipeline only). Payloads cross as gzip/base64 of canonical bytes.
@@ -174,6 +179,11 @@ dispatch: `CERT_REVOKED`, `CERT_EXPIRES_DURING_WORK`, `ATTENDANCE_WITHDRAWN`, `C
 - `test_read_model_is_deterministic` — same payload → identical rows and manifest sha.
 - `test_executable_first_forecast_second_same_snapshot` (C47).
 - `test_head_moves_last_and_forward_only` — concurrent finalize attempts → one wins, the other gets `PLAN_HEAD_MOVED`.
+- `test_a143_signer_projects_from_signed_payload_only` — instrument the snapshot repository; run sign → accept → read
+  model → finalize → zero snapshot payload reads; the read model and goals equal those computed by the validator side
+  from the same bytes; connecting as `focus_signer` and selecting `focus.Snapshot.PayloadGzip` fails (A143).
+- `test_finalize_appends_head_history` — each finalize appends exactly one `PlanHeadHistory` row (version = head
+  version, `FinalizedAtUtc` = commit time, previous plan id); a failed finalize appends nothing.
 - `test_assess_action_shared_with_team_lead_ranking` — the same inputs give the same decision in both callers.
 
 ## 10. Lessons from the first build

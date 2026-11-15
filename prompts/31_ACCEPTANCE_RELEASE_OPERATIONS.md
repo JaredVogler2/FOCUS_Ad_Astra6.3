@@ -74,7 +74,9 @@ repository verified on a disposable SQL Server 2022, the CI verification jobs, a
 6. **MUST** prove the port (C70, A100): run the full suite with the SQL repository on a disposable SQL Server 2022 seeded from the
    fixtures; only adapter tests are added; no rule changes.
 7. **MUST** rehearse rollback (A145) and backup/restore on non-production: deploy the previous reviewed commit, verify heads and
-   signatures unchanged, `review --verify` matches; restore a backup and re-verify every head's signature and content hash.
+   signatures unchanged, `review --verify` matches; restore a backup and re-verify every head's signature (signer environment)
+   and content hash, re-hash every current read model to its manifest (`project --current-plans`), and confirm no plan was left
+   accepted but not finalized.
 8. **MUST** produce supply-chain evidence: CycloneDX SBOM of the locked environment, `pip-audit` with no unresolved high/critical
    findings (or each accepted with a dated owner decision), a secret scan of the repository history, and a license report with no
    copyleft dependency in the runtime without legal approval.
@@ -82,7 +84,7 @@ repository verified on a disposable SQL Server 2022, the CI verification jobs, a
    the signing key exists only in the signer environment; one SQL login per role; identity provider per host; `Cache-Control:
    no-store` on every non-static response; CSP without external origins.
 10. **MUST** list every live gate with owner, action and evidence needed (10 §8), and every open owner decision (OD-02…OD-05,
-    OD-07…OD-19, DEC-11, DEC-23, DEC-26, DEC-31…DEC-35) with the default in force and its live effect.
+    OD-07…OD-19, DEC-11, DEC-23, DEC-26, DEC-31…DEC-37) with the default in force and its live effect.
 11. **MUST NOT** deploy, push to a remote, apply DDL to a shared server, rotate keys, activate CI schedules or change grants unless
     the executing session holds that authority for that exact environment; otherwise deliver the exact, reviewable artifacts and
     commands and mark the gate `blocked_live`.
@@ -121,7 +123,7 @@ python tools/check_imports.py && python tools/schema_tool.py generate --check
 python -m focus.cli preflight --role web
 python -m focus.cli demo-bootstrap --scenario manufacturing_demo
 python -m focus.cli demo-run --scenario manufacturing_demo          # rerun: runtime byte-identical
-for r in source app stager signer app stager signer; do FOCUS_ROLE=$r python -m focus.cli pipeline --key fresh --role $r; done
+for r in source app stager signer app stager signer app retention; do FOCUS_ROLE=$r python -m focus.cli pipeline --key fresh --role $r; done
 python -m focus.cli pipeline --key fresh --status
 FOCUS_ROLE=evaluator python -m focus.cli pipeline --key fresh-eval --part evaluate --role evaluator
 python -m focus.cli serve --port 5055 &   # then: pytest tests/ui against it; curl /health/live, /health/ready, /api/v1/context
@@ -160,6 +162,194 @@ strict JSON decoder); tampered read model (signed manifest, `project` verificati
 prompts, strict output validation, deterministic fallback); denial of service (bounded pagination, body limits, worker budgets);
 supply chain (lockfile, SBOM, audit).
 
+### 6.6 Case register (what proves each case, and which live gate it waits for)
+
+Evidence kinds: **U** unit · **I** integration on the fixture store · **S** disposable SQL Server 2022 (`-m sql`) · **W** UI
+(Playwright, both layouts) · **N** nightly/opt-in suite. The live gate is what must close before the case can be called
+`live_verified`; `—` means fixture proof is the whole proof. Generate `focus/release/case_register.json` from this table.
+Cases added to the catalog after this prompt was written (for example A161–A170 from stages 03 and 26–29) take their stage
+from the catalog and their evidence kind and gate from the owning prompt's tests table; the runner refuses a case without one.
+
+| Case | Stage | Evidence | Live gate |
+| --- | --- | --- | --- |
+| A01 | 03 | I, W | LG-11 |
+| A02 | 03 | U | — |
+| A03 | 05 | I | LG-06 |
+| A04 | 02, 05 | U, I | — |
+| A05 | 06 | I, S | LG-02 |
+| A06 | 06 | I | LG-06 |
+| A07 | 06 | I, S | LG-02 |
+| A08 | 07 | I, S | LG-06 |
+| A09 | 07 | I | LG-06 |
+| A10 | 07 | I | LG-06 |
+| A11 | 08 | U, I | — |
+| A12 | 08 | U | — |
+| A13 | 08 | U | LG-06 |
+| A14 | 08 | U, I | LG-06 |
+| A15 | 09 | U | — |
+| A16 | 09 | U | — |
+| A17 | 09 | U, S | LG-06 |
+| A18 | 09 | I | — |
+| A19 | 10 | U | LG-06 |
+| A20 | 10 | U | — |
+| A21 | 10 | U | — |
+| A22 | 10, 13 | U | — |
+| A23 | 10, 14 | U | — |
+| A24 | 10 | U, I | LG-06 |
+| A25 | 11 | U | — |
+| A26 | 11, 18, 21 | U, I | — |
+| A27 | 11 | U | — |
+| A28 | 11 | U, I | — |
+| A29 | 11 | U, I | LG-06 |
+| A30 | 11 | U, I | LG-06 |
+| A31 | 12 | U | LG-06 |
+| A32 | 12 | U | — |
+| A33 | 12 | U, I | — |
+| A34 | 13 | U | — |
+| A35 | 13 | U | — |
+| A36 | 13 | U | — |
+| A37 | 13 | U | — |
+| A38 | 13, 15, 18 | U, I | — |
+| A39 | 13 | U | — |
+| A40 | 13 | U | — |
+| A41 | 13 | U, I | — |
+| A42 | 16 | I | — |
+| A43 | 16 | I | — |
+| A44 | 14, 15 | I | — |
+| A45 | 14 | U | — |
+| A46 | 14 | U, I | — |
+| A47 | 18 | U | — |
+| A48 | 19 | I, S | LG-05 |
+| A49 | 16 | I, S | LG-05 |
+| A50 | 16 | I, S | LG-05 |
+| A51 | 19 | I, S | LG-05 |
+| A52 | 19 | I, S | LG-04, LG-05 |
+| A53 | 19 | I | LG-05 |
+| A54 | 21 | I | LG-07 |
+| A55 | 21 | I | LG-07 |
+| A56 | 21 | I | LG-07 |
+| A57 | 22 | U | LG-08 |
+| A58 | 22 | U | LG-08 |
+| A59 | 22 | U, I | LG-08 |
+| A60 | 22 | U | LG-08 |
+| A61 | 23 | U | — |
+| A62 | 23 | U, I | — |
+| A63 | 23, 27 | I, W | — |
+| A64 | 07, 18, 29 | I | — |
+| A65 | 29 | I, S | — |
+| A66 | 29 | I | OPT-02 |
+| A67 | 29 | I | OPT-02 |
+| A68 | 26 | I, W | LG-10 |
+| A69 | 27 | W | — |
+| A70 | 30 | N | — |
+| A71 | 20 | I, S | LG-13 |
+| A72 | 31 | N | LG-12 |
+| A73 | 14 | U, I | — |
+| A74 | 10, 14 | U | — |
+| A75 | 14 | U | — |
+| A76 | 14, 20 | I | — |
+| A77 | 14 | U | — |
+| A78 | 05 | I | LG-06 |
+| A79 | 15, 20 | I | LG-05 |
+| A80 | 17 | I | — |
+| A81 | 20 | I | LG-05, LG-13 |
+| A82 | 21 | U, I | — |
+| A83 | 21 | U, I | LG-07 |
+| A84 | 22 | U | LG-08 |
+| A85 | 22 | I, S | — |
+| A86 | 22 | I, S | — |
+| A87 | 19, 26 | I | — |
+| A88 | 10 | U, I | LG-06 |
+| A89 | 04 | S | LG-02, LG-03 |
+| A90 | 02, 04 | I, S | — |
+| A91 | 24, 25 | I | — |
+| A92 | 24, 28 | I, W | OPT-05 |
+| A93 | 24, 25 | U, I | — |
+| A94 | 25 | U | — |
+| A95 | 27, 28 | U, W | — |
+| A96 | 15, 17, 30 | I, N | — |
+| A97 | 30 | I | — |
+| A98 | 19, 20 | S | LG-03 |
+| A99 | 21 | I | LG-07 |
+| A100 | 31 | S | LG-02 |
+| A121 | 21 | S | LG-02, LG-09 |
+| A122 | 21 | S | LG-02 |
+| A123 | 22 | S | LG-02 |
+| A124 | 21 | S | LG-02, LG-07 |
+| A125 | 21 | S | LG-02 |
+| A126 | 22 | S | LG-02 |
+| A127 | 23 | S | LG-02 |
+| A141 | 20 | I | LG-05 |
+| A142 | 20 | I | — |
+| A143 | 20 | I | — |
+| A144 | 01 | U | — |
+| A145 | 31 | S | LG-11 |
+| A146 | 30 | N | — |
+| A147 | 20 | I | LG-13 |
+| A161 | 26 | S | LG-03 |
+| A162 | 26 | U, I | — |
+| A163 | 03 | U | LG-10 |
+| A164 | 03 | U | — |
+| A165 | 27 | U, W | — |
+| A166 | 27 | I, W | — |
+| A167 | 29 | I | — |
+| A168 | 29 | I | — |
+| A169 | 26 | I | — |
+| A170 | 26 | I, S | LG-02 |
+| A201 | 06 | S | LG-05 |
+| A202 | 06 | I | LG-05 |
+| A203 | 05, 10 | U | — |
+| A204 | 06 | I | — |
+| A205 | 05 | S | LG-05 |
+| A206 | 06, 14 | I | — |
+| A207 | 06 | U | — |
+| A208 | 05 | U | — |
+| A209 | 11 | U | — |
+| A210 | 05 | U | — |
+| A221 | 09 | S | LG-06 |
+| A222 | 09 | U | — |
+| A223 | 09 | U | — |
+| A224 | 09 | U | — |
+| A225 | 10 | U | — |
+| A226 | 10 | I, S | — |
+| A227 | 10 | U | — |
+| A228 | 10 | U | — |
+| A229 | 11 | U | — |
+| A230 | 11 | U | — |
+| A231 | 11 | U, S | — |
+| A232 | 11 | U | — |
+| A233 | 12 | U | — |
+| A234 | 12 | U | — |
+| A235 | 12 | U | — |
+| A236 | 12 | U, S | — |
+| A237 | 12 | U, S | — |
+
+### 6.7 Go-live gate register (`focus/release/gates.py`, rendered into `RELEASE_CHECKLIST.md`)
+
+| Gate | Owner | Action | Evidence that closes it |
+| --- | --- | --- | --- |
+| LG-01 | DBA | Collision probe on the target server; installer session opened | `migrate --dry-run --catalog live` output with only `PENDING` |
+| LG-02 | DBA + implementer | Schema installed and SQL repository verified on non-production SQL Server | `verify_sql_server.sh` log, `pytest -m sql` receipts (A89, A100) |
+| LG-03 | DBA | Generated grants applied; one login per role | Grant test receipts per role, positive and negative (A89, A98) |
+| LG-04 | Security | Signing key created in the secret store and bound only to the signer environment | Key id (never the key), preflight of every role showing signing material only on the signer |
+| LG-05 | Operator | Stage → readback → sign → accept → read model → finalize rehearsed on non-production with the staging loader | Pipeline status JSON, window minutes, recovery drill log (A48–A53, A79, A81, A141) |
+| LG-06 | Data owners | Workforce, certification, calendar, CS, parts and economics feeds populated; producer cadences agreed and written into `admission.max_source_age_hours` (new policy revision replacing the fixture placeholders); OD-02…OD-14 decided or accepted as gaps | Source run receipts with readiness gaps (no `SOURCE_STALE`/`SOURCE_CLOCK_UNKNOWN` at the agreed cadence); policy revision; decision records |
+| LG-07 | Data team | Observation producers with receipts for the eight feeds (OD-15) | `ObservationFeedReceipt` rows with ROWS/CERTIFIED_EMPTY (A99) |
+| LG-08 | Owner + HR/labor relations | Score policy approved (OD-16); bands from pilot data (DEC-23) | `grading` revision with `Status = OFFICIAL` and `ApprovalRef` |
+| LG-09 | Owner | Excusal reviewers mapped (OD-17) | Grants with `excusal_decider` scopes |
+| LG-10 | Platform team | Identity provider and grants per host (Connect, Tanzu, Waitress) | `FOCUS_GRANTS_JSON` review, A68 run against the host |
+| LG-11 | Operator | Reviewed commit deployed (Connect, then Tanzu); rollback and restore rehearsed | Deployment record, `review --verify NNN` = matches, A145 log |
+| LG-12 | Independent reviewer | Review of the bound hashes (`INDEPENDENT_REVIEW`) | `review/REVIEW-NNN.md` + `VERDICT-NNN.json` |
+| LG-13 | Operator | CI activated with protected environments per role and schedules in America/New_York | CI configuration lint, first live run status, a week of window minutes (A71, A81, A147) |
+| OPT-01 | Owner | CP-SAT proposer enabled after a shadow run | Shadow comparison report |
+| OPT-02 | Owner + security | BCAI explanation provider (OD-18) | Provider contract, credential reference, A66/A67 |
+| OPT-03 | Owner | Read-only MCP endpoint | Persona grants, catalog review |
+| OPT-04 | Owner | Economic curves beyond `LINEAR_DAILY` | Policy revision with owner authority |
+| OPT-05 | Owner + HR/labor relations | Gridiron player cards (OD-19) | Adopted card policy; `gridiron` revision; A92 |
+
+A gate is `open`, `in_progress`, `closed` (with an evidence path that exists and a date) or `not_applicable` (with the owner's
+reason). The release script refuses a production deployment while any mandatory gate (LG-xx) is open (`GATE_OPEN`).
+
 ## 7. SQL Server objects
 
 Every table, view, procedure, trigger and role in `docs/sql/` is installed by `tools/verify_sql_server.sh` on a fresh database and
@@ -185,6 +375,8 @@ only PENDING), `migrate --emit-dir install-bundle` (review `MANIFEST.json` and i
 | Test | GIVEN / WHEN / THEN | Case |
 | --- | --- | --- |
 | `tests/release/test_acceptance_runner.py::test_every_catalog_case_judged` | GIVEN the catalog and this run's receipts THEN every case id has a status and none is `NOT_RUN` | all |
+| `::test_register_covers_catalog` | GIVEN `focus/release/case_register.json` (§6.6) and the catalog THEN every catalog case has an evidence kind and a live gate (or `—`), and the register has no case the catalog lacks | all |
+| `::test_gate_register_complete` | GIVEN `focus/release/gates.py` THEN LG-01…LG-13 and OPT-01…OPT-05 exist with owner, action and evidence fields; a gate cannot be `closed` without an evidence path | — |
 | `::test_requirement_partial_when_caller_path_uncovered` | GIVEN a synthetic catalog where one caller path lacks a test THEN `PARTIAL` | — |
 | `tests/release/test_fresh_environment.py::test_documented_commands_complete` (nightly) | Run §6.2 in a temp dir; every command exits as documented; demo-run rerun byte-identical | A72 |
 | `tests/release/test_review.py::test_never_overwrites_and_verify_matches` | Create review 001 then 002; 001 unchanged; `--verify 002` matches; change a file → mismatch | A72 |

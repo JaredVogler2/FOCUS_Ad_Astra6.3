@@ -82,7 +82,7 @@ BEGIN
     BEGIN
         INSERT INTO focus.TeamShiftPerformance (ScopeKey, Team, ShiftId, ProductionDay, ShiftNumber, WindowStartUtc, WindowEndUtc,
             Superintendent, SuperintendentNote, BusinessUnit, Status, EvaluationId, Revision, GoalId, PlanOfRecordId,
-            PlanAcceptedAfterShiftStart, PolicySha, B0Display, BDisplay, EDisplay, DDisplay, CpDisplay, UDisplay, UcDisplay,
+            PlanFinalizedAfterShiftStart, PolicySha, B0Display, BDisplay, EDisplay, DDisplay, CpDisplay, UDisplay, UcDisplay,
             ODisplay, ScoreDisplay, Grade, HoursWorkedDisplay, HoursAvailableDisplay, LossByCausePayload, ComponentsPayload,
             EvaluatedAtUtc, Version)
         VALUES (@ScopeKey, @Team, @ShiftId, @ProductionDay, @ShiftNumber, @WindowStartUtc, @WindowEndUtc, @Superintendent,
@@ -100,7 +100,7 @@ BEGIN
         UPDATE focus.TeamShiftPerformance
         SET ProductionDay = @ProductionDay, ShiftNumber = @ShiftNumber, WindowStartUtc = @WindowStartUtc,
             WindowEndUtc = @WindowEndUtc, Status = @Status, EvaluationId = @EvaluationId, Revision = @Revision,
-            GoalId = @GoalId, PlanOfRecordId = @PlanOfRecordId, PlanAcceptedAfterShiftStart = @PlanLate, PolicySha = @PolicySha,
+            GoalId = @GoalId, PlanOfRecordId = @PlanOfRecordId, PlanFinalizedAfterShiftStart = @PlanLate, PolicySha = @PolicySha,
             B0Display = @B0, BDisplay = @B, EDisplay = @E, DDisplay = @D, CpDisplay = @Cp, UDisplay = @U, UcDisplay = @Uc,
             ODisplay = @O, ScoreDisplay = @Score, Grade = @Grade, HoursWorkedDisplay = @HoursWorked,
             HoursAvailableDisplay = @HoursAvailable, LossByCausePayload = @Loss, ComponentsPayload = @Components,
@@ -205,6 +205,8 @@ BEGIN
         THROW 51802, 'REVISION_SEQUENCE: a new revision is current + 1 and supersedes the current head', 1;
     IF EXISTS (SELECT 1 FROM focus.Evaluation WHERE EvaluationId = @EvaluationId)
         THROW 51805, 'EVALUATION_ID_CONFLICT: the evaluation id already exists with other content', 1;
+    IF @Kind = 'GOAL' AND @TeamShiftRowJson IS NULL
+        THROW 51809, 'ROW_REQUIRED: a new GOAL revision carries its team-shift row and job record in the same unit of work', 1;
 
     IF NOT EXISTS (SELECT 1 FROM focus.EvaluationEvidence WHERE EvidenceSha = LOWER(@EvidenceSha))
         INSERT INTO focus.EvaluationEvidence (EvidenceSha, PayloadGzip, CreatedAtUtc, PurgeEligibleAtUtc)

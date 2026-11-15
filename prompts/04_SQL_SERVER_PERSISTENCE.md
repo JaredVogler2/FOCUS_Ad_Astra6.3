@@ -22,7 +22,7 @@ every object executed on a real SQL Server 2022 in CI.
 - `docs/sql/00_SCHEMA_GUIDE.md` (all sections) and `docs/sql/INDEX.md`, then every dictionary page you will use.
 - `schema/focus_schema.yaml`, `schema/tables/*.yaml`, `schema/roles.yaml` and `tools/schema_tool.py` in this repository.
 - `sql/programmability/*.sql` and `sql/tests/*.sql` in this repository (they are part of the specification).
-- `docs/reference/02_ARCHITECTURE.md` (repository protocol) and `docs/reference/04_DECISIONS_AND_LESSONS.md` (R-02 … R-14).
+- `docs/reference/02_ARCHITECTURE.md` (repository protocol) and `docs/reference/04_DECISIONS_AND_LESSONS.md` (R-02 … R-15).
 
 ## 3. Inputs you can rely on
 
@@ -144,8 +144,10 @@ SQL errors with numbers in the FOCUS ranges map to typed exceptions carrying the
 
 All of them (`docs/sql/INDEX.md`). This stage installs the whole schema and proves the cross-cutting protocol procedures
 (`sql/tests/01_source_runs_test.sql`, `02_publication_test.sql`, `03_commitments_outbox_test.sql`,
-`04_grants_test.sql` plus every test file the domain stages add). Later stages *use* their tables; schema changes go
-through YAML → generate → migration → CI.
+`04_grants_test.sql`) and runs every domain test file already in the repository (`05`–`10`, listed in
+`docs/sql/00_SCHEMA_GUIDE.md` §8) — each against a fresh restore of the installed database, with prerequisites only
+where a header line `-- requires:` declares them. Later stages *use* their tables; schema changes go through YAML →
+generate → migration → CI.
 
 ## 8. Failure behavior and reason codes
 

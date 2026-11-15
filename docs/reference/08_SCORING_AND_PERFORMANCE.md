@@ -25,7 +25,7 @@
 | Shift window | `[shift start, shift end)` as UTC instants built from the site calendar (S1 06:00–14:30, S2 14:30–23:00, S3 23:00–06:00 America/New_York; wall lengths 510/510/420 min). |
 | Authorized overtime window | `[shift end, credit deadline)`, at most 60 minutes, only when overtime is authorized. It overlaps the next shift's first hour. |
 | Credit deadline | End of the authorized overtime window, or the shift end when no overtime is authorized. |
-| Plan of record | The accepted EXECUTABLE plan a team-shift is judged against (§3). |
+| Plan of record | The finalized EXECUTABLE plan a team-shift is judged against (§3). |
 | Goal (frozen goal) | The team-shift's obligation in its plan of record: a set of **earning units**, frozen at acceptance (`focus.FrozenGoal`, `focus.GoalUnit`). Never shrinks. |
 | Earning unit | One planned phase (or one explicit time segment of a split phase) with its frozen **standard person-minutes** (spm). Partial credit exists only through explicit segment units, never from clock burn. |
 | spm | Standard person-minutes — the only scoring unit. Today's basis is `duration.standard_effort_basis = ELAPSED_TIMES_CREW` (scheduled elapsed × crew; a schedule estimate, not an engineered labor standard). A 3-person crew on 100 elapsed minutes is one unit of 300 spm, never three units. |
@@ -41,10 +41,11 @@
 ## 3. Which plan a shift is judged against (D-26)
 
 ```
-plans = accepted EXECUTABLE plans whose goals cover the shift's production day, in acceptance order
-before = [p for p in plans if p.accepted_at <= shift.start]
+plans = finalized EXECUTABLE plans (focus.PlanHeadHistory, Purpose = 'EXECUTABLE') whose goals cover the shift's
+        production day, in finalize order
+before = [p for p in plans if p.finalized_at_utc <= shift.start]
 plan_of_record = before[-1] if before else (plans[0] if plans else None)
-stand_in = (not before) and bool(plans)         # stored as TeamShiftPerformance.PlanAcceptedAfterShiftStart
+stand_in = (not before) and bool(plans)         # stored as TeamShiftPerformance.PlanFinalizedAfterShiftStart
 ```
 
 - Plans accepted later than the plan of record are **proposals** for that shift. Their new work counts only through an
@@ -256,7 +257,7 @@ Eight observation feeds land in `focus_stage` and are collected together at one 
 | --- | --- | --- |
 | `lifecycle_events` | `focus_stage.LifecycleEvent` | yes |
 | `actual_intervals` | `focus_stage.ActualInterval` | yes |
-| `goal_amendments` | `focus_stage.GoalAmendment` | yes |
+| `goal_amendments` | `focus_stage.GoalAmendment` | yes — a certified-empty receipt when there are none (a missing feed cannot be told apart from "no amendments") |
 | `disruption_claims` | `focus_stage.DisruptionClaim` | yes |
 | `excusal_decisions` | `focus_stage.ExcusalDecision` | yes |
 | `defect_evidence` | `focus_stage.DefectEvidence` | no (optional evidence) |
@@ -421,5 +422,14 @@ the weights) contains `score.attainment_weight`, or if more than one `def formul
 | `focus.TeamShiftPerformance`, `JobOutcome`, `JobName` (S12) | Light rows and the job record behind any rollup |
 | `focus.RecognitionEvent`, `BadgeAward`, view `vTeamXp` (S12) | Supplementary recognition (stage 23) |
 | Procedures (`sql/programmability/05_observations.sql`, `06_evaluation.sql`) | `usp_AppendEvents`, `usp_AppendActualIntervals`, `usp_AppendDefectEvidence`, `usp_AppendSequenceViolations`, `usp_RecordAmendment`, `usp_RecordClaim`, `usp_RecordExcusalDecision`, `usp_RecordObservationRun`, `usp_AppendEvaluation`, `usp_UpsertTeamShiftPerformance` |
+
+Invariants the database enforces even if application code is wrong (each refusal is a defect to report, never retried
+silently): payload bytes must hash to their declared SHA-256 (51505, 51514, 51519, 51536, 51803, 51804); a claimant never
+decides their own claim (51522); approved units come only from the reviewed claims (51526, plus
+`FK_DecisionUnit_ClaimUnit`); `PLAN_CHURN` is decided on its own track (51524); an approved non-excusable cause is a
+flagged exception (51527); an amendment is recorded only during its shift (51531, 51532); an observation run records
+exactly eight receipts and its head only moves forward (51504, 51503); a new GOAL revision carries its team-shift row
+(51809) and its job record must add up to B / Cp / E / U (51812); history tables reject UPDATE and DELETE through the
+generated lifecycle triggers, and evaluation evidence may be deleted only inside the purge procedure (51821).
 
 Every column is documented in `docs/sql/11_focus_observations.md` and `docs/sql/12_focus_performance.md`.

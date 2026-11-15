@@ -339,8 +339,6 @@ tables:
       - ContentSha char(64) NOT NULL | Hash.
       - Payload varbinary(max) NOT NULL | Canonical decision (claim ids, approved unit ids, reason).
     pk: [DecisionId]
-    unique:
-      UX_ExcusalDecision_SupersededOnce: [SupersedesDecisionId]
     fks:
       - {name: FK_ExcusalDecision_Goal, cols: [GoalId], ref: "focus.FrozenGoal(GoalId)"}
       - {name: FK_ExcusalDecision_Supersedes, cols: [SupersedesDecisionId], ref: "focus.ExcusalDecision(DecisionId)"}
@@ -350,6 +348,11 @@ tables:
       CK_ExcusalDecision_Reason: "LEN(Reason) >= 1 AND (Decision <> 'REJECTED' OR LEN(Reason) >= 10) AND (IsException = 0 OR LEN(Reason) >= 10)"
       CK_ExcusalDecision_Exception: "IsException = 0 OR Decision = 'APPROVED'"
       CK_ExcusalDecision_Role: "AuthorityRole = 'excusal_decider'"
+    indexes:
+      # "Superseded at most once" is a FILTERED unique index: a UNIQUE constraint on a NULL-able column admits one NULL
+      # per table, which would allow only one original (non-appeal) decision in the whole database.
+      IX_ExcusalDecision_SupersededOnce: {cols: [SupersedesDecisionId], unique: true, where: "SupersedesDecisionId IS NOT NULL"}
+      IX_ExcusalDecision_Goal: {cols: [GoalId, DecisionAtUtc], include: [Decision, ReviewTrack, SupersedesDecisionId]}
 
   - name: focus.DecisionClaim
     domain: S11

@@ -55,7 +55,7 @@ Terms are listed alphabetically within groups. **Bold** terms are used as exact 
 | **Head** | The current accepted object of a kind per scope (source head, plan head, evaluation head); moves by optimistic version, last. |
 | **Incumbent** | The accepted plan at the head that a new run defends. |
 | **Objective status** | The per-plan report of rate/due/finish coverage, unknown-cost reasons and unplanned jobs (D-30). |
-| **Plan of record** | For one shift: the last executable plan accepted at or before the shift start, else the first accepted covering the day (D-26). |
+| **Plan of record** | For one shift: the last EXECUTABLE plan finalized (head moved; `focus.PlanHeadHistory.FinalizedAtUtc`) at or before the shift start, else the first finalized plan covering the day (D-26). An accepted plan that was never finalized is never a plan of record. |
 | **Pool / pure pool** | `PoolKey(site, team, shift date, shift number, source run)`; only its members can staff its team's work in that shift. |
 | **Read model** | The normalized rows of an accepted plan (assignments, crews, duties, dispositions, aircraft outcomes) that the web reads, verified by a signed manifest. |
 | **Readback** | Reading back the exact staged bytes from SQL and revalidating them from source before signing. |

@@ -62,9 +62,11 @@ independent reviewer. Three things must hold everywhere:
 
 **Plan of record (C50)**
 
-1. MUST select each team-shift's plan of record as the last accepted EXECUTABLE plan covering the shift's production day
-   that was accepted **at or before** the shift start; if none, the first accepted plan covering the day stands in and
-   the team-shift records `PlanAcceptedAfterShiftStart = 1`. Later plans are proposals for that shift. (C50)
+1. MUST select each team-shift's plan of record as the last EXECUTABLE plan covering the shift's production day that was
+   **finalized** (head moved; `focus.PlanHeadHistory.FinalizedAtUtc`) **at or before** the shift start; if none, the
+   first finalized plan covering the day stands in and the team-shift records `PlanFinalizedAfterShiftStart = 1`. Later
+   plans are proposals for that shift. A plan that was accepted but never finalized (publication failed or was
+   abandoned) is never a plan of record, even though its goals were frozen. (C50)
 2. MUST treat a team-shift whose plan of record froze no units for the team as B0 = 0, and a day with no accepted plan as
    `NO_OBLIGATION_PLAN` (neutral; verified work listed as `no_plan`). (C50)
 
@@ -193,15 +195,16 @@ Required feeds: `lifecycle_events`, `actual_intervals`, `goal_amendments`, `disr
 ```python
 class GoalRegistry:
     def plan_of_record(self, team: str, shift: ShiftKey) -> PlanOfRecord | None:
-        plans = [p for p in self.accepted_executable if p.covers(shift.production_day)]   # acceptance order
-        before = [p for p in plans if p.accepted_at <= shift.start_utc]
+        # finalized EXECUTABLE plans only (focus.PlanHeadHistory, Purpose = 'EXECUTABLE'), in finalize order
+        plans = [p for p in self.finalized_executable if p.covers(shift.production_day)]
+        before = [p for p in plans if p.finalized_at_utc <= shift.start_utc]
         if before:   return PlanOfRecord(before[-1], stand_in=False)
         if plans:    return PlanOfRecord(plans[0], stand_in=True)
         return None
 ```
 
-The registry is built from accepted plans' frozen goals (read model + `focus.FrozenGoal`), never by decoding plan
-payloads in the web process.
+The registry is built from finalized plans' frozen goals (`focus.PlanHeadHistory` joined to `focus.FrozenGoal` and the
+read model), never by decoding plan payloads in the web process.
 
 ### 6.5 Per-phase lifecycle, credit and unit facts
 
@@ -285,7 +288,7 @@ procedures above (`sql/programmability/90_roles_and_grants.sql`). Never write th
 
 | Test | GIVEN / WHEN / THEN | Case |
 | --- | --- | --- |
-| `test_plan_of_record_per_shift_with_late_acceptance` | Plans accepted 05:55, 14:40, 22:50 → S1 judged on 05:55, S2 on 05:55 (14:40 proposal), S3 on 22:50; a day whose only plan was accepted after S1 started uses it as stand-in with the flag set | A82 |
+| `test_plan_of_record_per_shift_with_late_finalize` | Plans finalized 05:55, 14:40, 22:50 → S1 judged on 05:55, S2 on 05:55 (14:40 proposal), S3 on 22:50; a plan accepted 05:58 but finalized 06:02 is not S1's plan of record; an accepted plan never finalized is ignored; a day whose only plan was finalized after S1 started uses it as stand-in with the flag set | A82 |
 | `test_credit_window_shift_then_overtime_never_early` | Completion in the shift → credited; in authorized OT → credited; verified whole-phase completion before the start → `DONE_BEFORE_SHIFT` in E; segment verified early by PROGRESS → `MISSED` | A83 |
 | `test_job_finished_in_overtime_held_by_next_plan_credits_next_shift` | Shift k's OT completion of work shift k+1 also holds → credited to k+1; k's unit `COMPLETION_CREDITED_ELSEWHERE_OR_LATE` | A83 (DEC-25 today's rule) |
 | `test_reported_completion_is_a_claim_never_credit` | `REPORTED_COMPLETION` (and an API report) → no credit; `VERIFIED` true on it → quarantined `REPORTED_NOT_VERIFIED` | A56 |

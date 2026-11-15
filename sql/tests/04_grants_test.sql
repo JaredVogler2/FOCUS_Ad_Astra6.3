@@ -106,3 +106,60 @@ BEGIN CATCH
     IF ERROR_NUMBER() <> 230 BEGIN SET @msg = CONCAT('TEST FAILED: expected 230, got ', ERROR_NUMBER(), ' ', ERROR_MESSAGE()); THROW 59314, @msg, 1; END;
 END CATCH;
 PRINT 'PASS outbox dispatcher marks delivered only';
+
+-- positive and negative EXECUTE checks for every role (a silently dropped grant must fail here)
+IF USER_ID(N't_evaluator') IS NULL CREATE USER t_evaluator WITHOUT LOGIN;
+IF USER_ID(N't_pipeline') IS NULL CREATE USER t_pipeline WITHOUT LOGIN;
+IF USER_ID(N't_source') IS NULL CREATE USER t_source WITHOUT LOGIN;
+IF USER_ID(N't_retention') IS NULL CREATE USER t_retention WITHOUT LOGIN;
+IF USER_ID(N't_gridiron') IS NULL CREATE USER t_gridiron WITHOUT LOGIN;
+ALTER ROLE focus_evaluator ADD MEMBER t_evaluator;
+ALTER ROLE focus_pipeline_worker ADD MEMBER t_pipeline;
+ALTER ROLE focus_source_worker ADD MEMBER t_source;
+ALTER ROLE focus_retention ADD MEMBER t_retention;
+ALTER ROLE focus_gridiron_worker ADD MEMBER t_gridiron;
+DECLARE @checks TABLE (Seq int IDENTITY, UserName sysname, ObjectName nvarchar(256), Expected bit);
+INSERT @checks (UserName, ObjectName, Expected) VALUES
+ (N't_evaluator', N'focus.usp_AppendEvaluation', 1), (N't_evaluator', N'focus.usp_UpsertTeamShiftPerformance', 1),
+ (N't_evaluator', N'focus.usp_AppendEvents', 1), (N't_evaluator', N'focus.usp_RecordClaim', 1),
+ (N't_evaluator', N'focus.usp_RecordExcusalDecision', 1), (N't_evaluator', N'focus.usp_RecordObservationRun', 1),
+ (N't_evaluator', N'focus.usp_RecordAmendment', 1), (N't_evaluator', N'focus.usp_AcceptPlan', 0),
+ (N't_pipeline', N'focus.usp_RecordValidation', 1), (N't_pipeline', N'focus.usp_InsertScenarioSnapshot', 1),
+ (N't_pipeline', N'focus.usp_StagePlan', 0), (N't_pipeline', N'focus.usp_AcceptPlan', 0),
+ (N't_stager', N'focus.usp_StagePlan', 1), (N't_stager', N'focus.usp_ReadPlanStage', 1), (N't_stager', N'focus.usp_RecordValidation', 1),
+ (N't_stager', N'focus.usp_FinalizePlanAcceptance', 0),
+ (N't_signer', N'focus.usp_AcceptPlan', 1), (N't_signer', N'focus.usp_FinalizePlanAcceptance', 1),
+ (N't_signer', N'focus.usp_RecordDeliveryObservation', 1), (N't_signer', N'focus.usp_RecordDeliveryReceipt', 1),
+ (N't_signer', N'focus.usp_StagePlan', 0),
+ (N't_source', N'focus.usp_BeginSourceRun', 1), (N't_source', N'focus.usp_CompleteSourceRun', 1),
+ (N't_source', N'focus.usp_PromoteSourceHead', 1), (N't_source', N'focus.usp_AcceptPlan', 0),
+ (N't_retention', N'focus.usp_PurgeEvaluationEvidence', 1), (N't_retention', N'focus.usp_PurgePlanReadModel', 1),
+ (N't_retention', N'focus.usp_AcceptPlan', 0),
+ (N't_gridiron', N'focus.usp_AppendEvaluation', 0),
+ (N't_reader', N'focus.usp_AcceptPlan', 0), (N't_command', N'focus.usp_StagePlan', 0);
+DECLARE @seq int = 1, @max int = (SELECT MAX(Seq) FROM @checks), @u sysname, @o nvarchar(256), @exp bit, @has int;
+WHILE @seq <= @max
+BEGIN
+    SELECT @u = UserName, @o = ObjectName, @exp = Expected FROM @checks WHERE Seq = @seq;
+    IF OBJECT_ID(@o) IS NULL BEGIN SET @msg = CONCAT('TEST FAILED: procedure missing: ', @o); THROW 59315, @msg, 1; END;
+    EXECUTE AS USER = @u;
+    SET @has = HAS_PERMS_BY_NAME(@o, 'OBJECT', 'EXECUTE');
+    REVERT;
+    IF ISNULL(@has, 0) <> @exp
+    BEGIN
+        SET @msg = CONCAT('TEST FAILED: ', @u, ' EXECUTE ', @o, ' expected ', @exp, ' got ', ISNULL(@has, 0));
+        THROW 59316, @msg, 1;
+    END;
+    SET @seq += 1;
+END;
+-- the signer projects from the signed payload and cannot read snapshot payload bytes (A143)
+EXECUTE AS USER = 't_signer';
+BEGIN TRY
+    SELECT @n = COUNT(*) FROM focus.Snapshot WHERE PayloadGzip IS NOT NULL;
+    REVERT; THROW 59317, 'TEST FAILED: signer selected snapshot payload bytes', 1;
+END TRY
+BEGIN CATCH
+    IF USER_NAME() = 't_signer' REVERT;
+    IF ERROR_NUMBER() <> 230 BEGIN SET @msg = CONCAT('TEST FAILED: expected 230, got ', ERROR_NUMBER(), ' ', ERROR_MESSAGE()); THROW 59318, @msg, 1; END;
+END CATCH;
+PRINT 'PASS every role can execute exactly its procedures; the signer cannot read snapshot payload bytes';

@@ -54,8 +54,8 @@ GO
 -- rationals). COMEBACK reads exact minutes from this payload, never from the display columns.
 CREATE OR ALTER VIEW gridiron.vCanonicalGoalOfRecord
 AS
-SELECT tsp.ScopeKey, tsp.Team, tsp.ShiftId, tsp.ProductionDay, tsp.EvaluationId, g.GoalId, g.PlanId, g.UnitCount,
-       g.MembershipSha, g.Payload
+SELECT tsp.ScopeKey, tsp.Team, tsp.ShiftId, tsp.ProductionDay, tsp.EvaluationId, g.GoalId, g.PlanId, g.WindowEndUtc,
+       g.OvertimeEndUtc, g.UnitCount, g.MembershipSha, g.Payload
 FROM focus.TeamShiftPerformance AS tsp
 JOIN focus.FrozenGoal AS g ON g.GoalId = tsp.GoalId;
 GO
@@ -90,6 +90,29 @@ SELECT tsp.ScopeKey, tsp.Team, tsp.ShiftId, tsp.ProductionDay, tsp.EvaluationId,
 FROM focus.TeamShiftPerformance AS tsp
 JOIN focus.PlanAssignment AS pa ON pa.PlanId = tsp.PlanOfRecordId AND pa.Team = tsp.Team AND pa.ShiftId = tsp.ShiftId
 JOIN focus.PlanCrewMember AS pcm ON pcm.PlanId = pa.PlanId AND pcm.AssignmentId = pa.AssignmentId;
+GO
+
+-- Effective team membership of persons in the snapshot of each scope's current accepted EXECUTABLE plan. Read only to
+-- build the membership receipt of a person roster entry (FIXTURE synthetic people; LIVE_PERSONAL after OD-19). The worker
+-- hashes PersonId into the receipt and the identity token; neither the id nor the team history is stored.
+CREATE OR ALTER VIEW gridiron.vCanonicalTeamAuthority
+AS
+SELECT ph.ScopeKey, pp.PlanId, pp.SnapshotId, pp.AcceptedAtUtc, ta.PersonId, ta.EffectiveTeam, ta.EffectiveBasis
+FROM focus.PlanHead AS ph
+JOIN focus.PublishedPlan AS pp ON pp.PlanId = ph.PlanId
+JOIN focus.SnapshotTeamAuthority AS ta ON ta.SnapshotId = pp.SnapshotId
+WHERE ph.Purpose = 'EXECUTABLE';
+GO
+
+-- How far FOCUS evaluation has run per scope: the latest data cut of a pipeline whose evaluate step completed. A week is
+-- due only when this watermark has reached the week's EvidenceCutoffUtc (policy gridiron.week_close).
+CREATE OR ALTER VIEW gridiron.vEvaluateWatermark
+AS
+SELECT r.ScopeKey, MAX(r.CutoffUtc) AS EvaluatedThroughUtc
+FROM focus.PipelineRun AS r
+JOIN focus.PipelineStep AS s ON s.PipelineId = r.PipelineId
+WHERE s.Step = 'evaluate' AND s.Status = 'completed'
+GROUP BY r.ScopeKey;
 GO
 
 -- =====================================================================================================================
@@ -137,7 +160,7 @@ JOIN gridiron.Week AS w ON w.SeasonId = s.SeasonId;
 GO
 
 -- =====================================================================================================================
--- Procedures (EXECUTE granted to focus_gridiron_worker; the two purge procedures to focus_retention only)
+-- Procedures (EXECUTE granted to focus_gridiron_worker; the purge and erase procedures to focus_retention only)
 -- Error numbers: 52001–52049.
 -- =====================================================================================================================
 
@@ -491,6 +514,42 @@ BEGIN
                                IdempotencyKey, BeforeSha, AfterSha, CreatedAtUtc)
     VALUES ('GAU-' + LOWER(CONVERT(char(64), HASHBYTES('SHA2_256', CONCAT(N'REPLAYS_PURGED|', CONVERT(varchar(40), @NowUtc, 126), N'|', @KeepDays)), 2)),
             N'*', 'REPLAYS_PURGED', @ActorSubjectHash, 'Retention', 'GAME_REPLAYS', CONCAT('ROWS=', @Purged), NULL, NULL, NULL, NULL, @NowUtc);
+    COMMIT TRANSACTION;
+END;
+GO
+
+-- Retention (focus_retention only): erase one person-player's work-derived evidence now (opt-out with erasure, or an
+-- erasure request), whatever its age. Lineups, plays and box stats keep only the pseudonymous player id and the generated
+-- alias; franchise ratings never contained person data.
+CREATE OR ALTER PROCEDURE gridiron.usp_ErasePlayerEvidence
+    @PlayerId varchar(80), @NowUtc datetime2(6), @ActorSubjectHash char(64), @RequestId varchar(80), @Erased int OUTPUT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+    BEGIN TRANSACTION;
+    DECLARE @lock int;
+    EXEC @lock = sp_getapplock @Resource = N'GRIDIRON_RETENTION', @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 30000;
+    IF @lock < 0 THROW 52001, 'GRIDIRON_LOCK_UNAVAILABLE: retention lock not acquired', 1;
+    DECLARE @scope nvarchar(128), @kind varchar(16);
+    SELECT @scope = l.ScopeKey, @kind = p.PlayerKind
+    FROM gridiron.Player AS p
+    JOIN gridiron.League AS l ON l.LeagueId = p.LeagueId
+    WHERE p.PlayerId = @PlayerId;
+    IF @scope IS NULL THROW 52044, 'GRIDIRON_PLAYER_UNKNOWN', 1;
+    IF @kind = 'AVATAR' THROW 52045, 'GRIDIRON_ERASE_AVATAR: avatars carry no personal evidence', 1;
+    EXEC sp_set_session_context @key = N'focus_retention', @value = 1;
+    DECLARE @n int = 0;
+    DELETE FROM gridiron.PlayerPositionFit WHERE PlayerId = @PlayerId; SET @n += @@ROWCOUNT;
+    DELETE FROM gridiron.PlayerAttribute WHERE PlayerId = @PlayerId; SET @n += @@ROWCOUNT;
+    DELETE FROM gridiron.MeasureReceipt WHERE SubjectKind = 'PLAYER' AND SubjectId = @PlayerId; SET @n += @@ROWCOUNT;
+    DELETE FROM gridiron.PlayerRating WHERE PlayerId = @PlayerId; SET @n += @@ROWCOUNT;
+    SET @Erased = @n;
+    EXEC sp_set_session_context @key = N'focus_retention', @value = 0;
+    INSERT INTO gridiron.Audit(AuditId, ScopeKey, EventKind, ActorSubjectHash, EntityKind, EntityId, ReasonCode, RequestId,
+                               IdempotencyKey, BeforeSha, AfterSha, CreatedAtUtc)
+    VALUES ('GAU-' + LOWER(CONVERT(char(64), HASHBYTES('SHA2_256', CONCAT(N'EVIDENCE_ERASED|', @PlayerId, N'|', @RequestId)), 2)),
+            @scope, 'EVIDENCE_ERASED', @ActorSubjectHash, 'Player', @PlayerId, CONCAT('ROWS=', @n), @RequestId, NULL, NULL, NULL, @NowUtc);
     COMMIT TRANSACTION;
 END;
 GO

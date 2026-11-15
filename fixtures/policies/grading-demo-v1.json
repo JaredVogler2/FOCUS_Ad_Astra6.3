@@ -183,7 +183,7 @@
       "ref": "S14"
     },
     "observations.plan_of_record_rule": {
-      "value": "LAST_EXECUTABLE_ACCEPTED_AT_OR_BEFORE_SHIFT_START_ELSE_FIRST_COVERING_DAY",
+      "value": "LAST_EXECUTABLE_FINALIZED_AT_OR_BEFORE_SHIFT_START_ELSE_FIRST_FINALIZED_COVERING_DAY",
       "unit": "enum",
       "authority": "owner_decision",
       "ref": "D-26 (owner, 2026-11-02)"
@@ -325,6 +325,12 @@
       "unit": "flag",
       "authority": "manual_specified",
       "ref": "S14; D-27 (unchanged)"
+    },
+    "xp.zero_value_events": {
+      "value": ["dependency_unlocked", "commitment_kept", "excusal_decided", "badge_earned"],
+      "unit": "list",
+      "authority": "demo_default",
+      "ref": "S14; D-33"
     },
     "xp.inflation_alert_awards_per_team_week": {
       "value": 40,

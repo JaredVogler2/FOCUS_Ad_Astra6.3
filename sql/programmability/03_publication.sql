@@ -7,7 +7,7 @@
 --   7-8  sign exactly the readback-validated bytes; verify the signature                 application signer boundary (never SQL)
 --   9    PublishedPlan + FrozenGoal + GoalUnit, no head move                             usp_AcceptPlan       (signer)
 --   10   plan read model rows + signed projection manifest (bulk inserts)                signer (direct INSERT grants)
---   11   verify manifest and row counts, then move PlanHead LAST                         usp_FinalizePlanAcceptance (signer)
+--   11   verify manifest and row counts, append PlanHeadHistory, move PlanHead LAST     usp_FinalizePlanAcceptance (signer)
 --
 -- The database enforces the order: a stage needs valid FINAL and DETACHED receipts for exactly its bytes; acceptance
 -- needs a clean READBACK receipt for exactly the staged bytes; the head moves only after the read model matches its
@@ -221,6 +221,8 @@ BEGIN
     IF @currentAcceptedAt IS NOT NULL AND @currentAcceptedAt > @acceptedAt
         THROW 51618, 'PLAN_HEAD_ONLY_MOVES_FORWARD_IN_ACCEPTANCE_TIME', 1;
     SET @NewVersion = ISNULL(@currentVersion, 0) + 1;
+    INSERT focus.PlanHeadHistory (ScopeKey, Purpose, Version, PlanId, PreviousPlanId, AcceptedAtUtc, FinalizedAtUtc)
+    VALUES (@scope, @purpose, @NewVersion, @PlanId, @currentPlan, @acceptedAt, @NowUtc);
     IF @currentPlan IS NULL
         INSERT focus.PlanHead (ScopeKey, Purpose, PlanId, Version, AcceptedAtUtc, UpdatedAtUtc)
         VALUES (@scope, @purpose, @PlanId, @NewVersion, @acceptedAt, @NowUtc);

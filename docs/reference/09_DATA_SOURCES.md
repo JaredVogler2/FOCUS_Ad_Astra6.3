@@ -41,7 +41,7 @@ captured and admitted for `executable`; a FORECAST plan may additionally use lab
 | Status | WEB_APP dataset (live) | Landing feed (live) | Fixture file |
 | --- | --- | --- | --- |
 | `ROWS` | the projection returned ≥ 1 row | receipt `Complete = 1` and ≥ 1 visible row | ≥ 1 visible row |
-| `CERTIFIED_EMPTY` | never (a live WEB_APP read cannot certify an empty table; see C-04 in §10) | receipt `Complete = 1`, no visible row, and `CertifiedEmpty = 1` (EVENT feeds: or `CoveredThroughUtc` ≥ the cut) | file receipt `certified_empty = true`, or all rows are after the cut |
+| `CERTIFIED_EMPTY` | only when the stage receipt (§5.1) lists the dataset `PUBLISHED` with `rows = 0`; a bare empty result is never certified | receipt `Complete = 1`, no visible row, and `CertifiedEmpty = 1` (EVENT feeds: or `CoveredThroughUtc` ≥ the cut) | file receipt `certified_empty = true`, or all rows are after the cut |
 | `EMPTY_UNCERTIFIED` | the projection returned 0 rows | receipt complete, no visible row, no certification | no rows, no certification |
 | `FAILED` | the query raised (`SOURCE_QUERY_FAILED` wrapping `SQL_NOT_CONFIGURED`, `NOT_READ_ONLY`, `OBJECT_NOT_ALLOWLISTED`, driver errors) or the columns differ (`SCHEMA_DRIFT`) | no receipt row (`RECEIPT_MISSING`), `Complete = 0` (`RECEIPT_INCOMPLETE`), rows read ≠ `RowsPublished` (`RECEIPT_ROWCOUNT_MISMATCH`), drift | `DATASET_MISSING`, `DATASET_INVALID`, `SCHEMA_DRIFT`, `RECEIPT_INCOMPLETE`, `NAIVE_DATETIME`/`BAD_DATETIME` in a `_UTC` cutoff column |
 | `NOT_PROBED` | — | the feed has no registered reader in this deployment | — |
@@ -68,6 +68,8 @@ A data problem never leaves a run `CAPTURING`.
 | `IDEMPOTENCY_CONFLICT` | the idempotency key was already used with a different cutoff, mode or policy (the replayed run row differs from the request) |
 | `STAGE_RECEIPT_MISSING` | live mode, policy `admission.live_requires_stage_receipt = true`, and no readable stage receipt (§5.1) |
 | `CUTOFF_MISMATCH` | the requested cutoff differs from the stage receipt's extraction instant, or a staged dataset's extraction instant differs from it (§5.1) |
+| `CAPTURE_RESUME_MISMATCH` | a replay of an interrupted (CAPTURING) run re-captured a dataset or gap set that differs from the one already stored (prompt 06 §6.11) |
+| `MANDATORY_DATASET_NOT_CAPTURED` / `CS_WINDOWS_NOT_IN_RUN` | database backstops thrown by `focus.usp_CompleteSourceRun` (51106 / 51107); the checks above must catch these first |
 
 ### 2.3 Identity and exact matching
 
@@ -80,7 +82,7 @@ A data problem never leaves a run `CAPTURING`.
   decimal text without leading zeros; a key that only matches after re-padding is a mismatch, reported, never forced.
 - **SQL comparisons that select rows must agree with Python's exact comparison.** SQL Server's `=`/`<>` ignore
   trailing spaces and, under a case-insensitive collation, case. Any SQL predicate on text compares bytes:
-  `CAST(col AS varbinary(n)) = CAST(N'…' AS varbinary(n))` (C-17 in §10).
+  `CAST(col AS varbinary(n)) = CAST(N'…' AS varbinary(n))` (DC-17 in §10).
 - **Site and program** come from settings `FOCUS_SITE`/`FOCUS_PROGRAM`, overridable by the run-level `scope_receipt`
   row (changing them changes every job and shift id).
 
@@ -96,7 +98,7 @@ A data problem never leaves a run `CAPTURING`.
   date** in the site zone (policy `shift.timezone` = `America/New_York`), whatever the dataset's datetime zone. "Local
   midnight of date d" and "the end of date d" (= next local midnight) are computed in the site zone and converted to UTC.
   This one rule fixes the CS earliest floor, the part ECD floor, the delivery due instant and certificate validity
-  consistently (C-03 in §10).
+  consistently (DC-03 in §10).
 - **DST.** A nonexistent local time resolves to the first valid instant after the gap (policy
   `shift.nonexistent_local_time = SHIFT_FORWARD`, probing up to 240 minutes, else `DST_GAP_UNRESOLVED`); an ambiguous
   time takes the first occurrence (`shift.ambiguous_local_time = FIRST_OCCURRENCE`). Every resolution is counted per
@@ -130,7 +132,7 @@ A data problem never leaves a run `CAPTURING`.
 ### 2.5 Values
 
 - **Strict types.** `bit` columns accept only a SQL `bit` / JSON boolean (text such as `"0"` or `"false"` is
-  `BAD_BOOLEAN`, never truthy; C-18). Integers accept only integers (no `bool`, no float text); decimals are read exactly
+  `BAD_BOOLEAN`, never truthy; DC-18). Integers accept only integers (no `bool`, no float text); decimals are read exactly
   (`Decimal(str(value))`, never float); dates `YYYY-MM-DD`; timestamps RFC 3339 or driver datetimes.
 - **Row-level problems quarantine the row, not the run.** A value that cannot be parsed into its column's type makes the
   row unusable: it is recorded as gap `SOURCE_ROW_INVALID` (scope `DATASET`, detail dataset/ordinal/column/code) and the
@@ -246,7 +248,7 @@ datasets list the reader query pattern; their column types are in `docs/sql/02_l
 ```sql
 WITH WipLines AS (
   SELECT DISTINCT LINE_NUMBER FROM WEB_APP.FOCUS_MASTER_TASK_LIST
-  WHERE CAST(SHOP_ORDER_STATUS AS varbinary(40)) <> CAST('COMPLETE' AS varbinary(40))   -- exact bytes (C-17)
+  WHERE CAST(SHOP_ORDER_STATUS AS varbinary(40)) <> CAST('COMPLETE' AS varbinary(40))   -- exact bytes (DC-17)
 )
 SELECT m.SHOP_ORDER_IDENTIFIER, m.SHOP_ORDER_DESCRIPTION, m.LINE_NUMBER, m.SHOP_ORDER_STATUS, m.TEAM,
        m.CURRENT_CONTROL_STATION, m.MINOR_MODEL_IDENT, m.CUSTOMER_CODE, m.PARENT_SOI, m.SUPERINTENDENT,
@@ -492,10 +494,10 @@ dataset receipt declares the active `LOAD_ID` per line; a row with another load 
 | `LINE_NUMBER` | int NOT NULL | Key column; never filled from another line, station or the calendar. |
 | `LOAD_REF_POS` | nvarchar(5) NULL | Offset mode only (anchor = first `cday_op_plan` day with that `POSITION`, else `CS_ANCHOR_UNRESOLVED`); always kept and compared by the validator (`CS_RAW_FIELD_MISMATCH`). |
 | `LOAD_OFFSET` | int NULL | Signed days (basis `cs.offset_day_basis` WORKDAY/CALENDAR_DAY; NULL policy → `CS_CONVERSION_POLICY_MISSING`); sign kept. |
-| `CS_OP_LOAD` | date NULL | Resolved station load date (policy `cs.date_mode = RESOLVED`, open_decision OD-05): earliest permitted start = site-local midnight starting that date (V4 `BEFORE_CS_EARLIEST`). NULL → station gap `CS_EARLIEST_MISSING` (blocks the station's jobs; does not erase the due — C-10). |
+| `CS_OP_LOAD` | date NULL | Resolved station load date (policy `cs.date_mode = RESOLVED`, open_decision OD-05): earliest permitted start = site-local midnight starting that date (V4 `BEFORE_CS_EARLIEST`). NULL → station gap `CS_EARLIEST_MISSING` (blocks the station's jobs; does not erase the due — DC-10). |
 | `UNLOAD_REF_POS` | nvarchar(5) NULL | Offset mode only; kept and checked. |
 | `UNLOAD_OFFSET` | int NULL | Offset mode only; kept and checked. |
-| `CS_OP_UNLOAD` | date NULL | Station gate date (recognition pressure, never a deadline: `cs.hard_latest = NONE`). For station 744: due proxy = this date + `gate.proxy_grace_days` (2), added once; due instant = the END of the due proxy date in the site zone (next local midnight). NULL → no gate and no due (`DUE_UNKNOWN`). |
+| `CS_OP_UNLOAD` | date NULL | Station gate date (recognition pressure, never a deadline: `cs.hard_latest = NONE`). For station 744: due proxy = this date + `due.grace_days` (2, OD-06/D-31; never the recognition key `gate.proxy_grace_days`), added once; due instant = the END of the due proxy date in the site zone (next local midnight). NULL → no gate and no due (`DUE_UNKNOWN`). |
 | `LAST_MODIFIED_DT` | date NOT NULL | Kept; unparseable → row `SOURCE_ROW_INVALID`. |
 | `LOAD_ID` | int NOT NULL | Generation (key column). Two active loads for (line, station) → `CS_LOAD_CONFLICT` (never MAX); the validator requires an active raw row with the fact's load (`CS_RAW_ROW_MISSING`). |
 | `LOAD_TS` | datetime2(0) NOT NULL | Freshness row clock. |
@@ -603,7 +605,7 @@ FROM WEB_APP.FOCUS_ETRACS_ACTIVE;   -- not projected: ITEM_DESCRIPTION, BUS_PART
 
 **Release semantics (prompt 11).** A linked shortage creates a zero-work PART milestone gating the start of the used-on
 job and every ancestor through `PARENT_SOI` (cyclic chain → `ROOT_CHAIN_CYCLE`). Job effect by shortage state (V9,
-resolution C-04 in §10): `UNKNOWN_ECD` → blocked in **every** plan (`PART_RELEASE_UNKNOWN`); `REOPENED` → executable-only;
+resolution DC-04 in §10): `UNKNOWN_ECD` → blocked in **every** plan (`PART_RELEASE_UNKNOWN`); `REOPENED` → executable-only;
 forecast floor (ECD or ETA) without receipt → executable-only `PART_NOT_RECEIVED` + conditional; confirmed receipt → no
 reason, ready at the receipt minute. **Empty:** without certification → run rejected (keep null-ECD and blank-USED_ON
 rows; they are information). **Live:** 450 active shortages with NULL ECD; 1,484 with blank `USED_ON`.
@@ -633,7 +635,7 @@ A future-effective RECEIVED is a confirmed release at that future minute. Dispat
 Common rules: no row clock and no freshness limit (only `CAPTURE_SKEW` applies); `…Utc` columns UTC by name; effective
 window `[EffectiveFromUtc, EffectiveToUtc)` tested once at the run cutoff (NULL end = open); money `decimal(19,4)` read
 exactly (`Fraction(Decimal(text)) × 100` = cents); text keys compared byte for byte. A value that cannot be parsed makes
-**every aircraft it could affect** `ECON_ROW_INVALID` (C-08 in §10) — the run is never rejected for an economics value.
+**every aircraft it could affect** `ECON_ROW_INVALID` (DC-08 in §10) — the run is never rejected for an economics value.
 Missing or uncertified-empty economics datasets → gaps `DATASET_FAILED`/`DATASET_EMPTY_UNCERTIFIED`; every aircraft then
 carries its precise reason (§6). Live gap `OD-12` (rates are planning values, not contractual liability) while open.
 Columns marked † are source computed/actor columns FOCUS never projects.
@@ -677,3 +679,266 @@ Semantics (requirement bundles, holdings, whole-interval coverage, pools, attend
 | --- | --- | --- |
 | `carry_in` (LANDING snapshot, executable, 18 h) | `PERSON_KEY, KIND, START_UTC, END_UTC, LINE_NUMBER, SOI, EVIDENCE_REF` + `CARRY_IN_KEY` (new) from `focus_stage.CarryIn` | Duty a person is already committed to across the cut (locked in the duty ledger, prompt 13). `KIND` ∈ WORK, TRAVEL, TOOL, OTHER, WAIT; another value is booked as OTHER with INFO `CARRY_IN_KIND_UNKNOWN`. Unknown person → INFO `CARRY_IN_PERSON_UNKNOWN` (row skipped). `CARRY_IN_KEY` is the producer's stable key (the first build had none, so a corrected row duplicated the interval). An interval ending at or before the cut is ignored. Missing → INFO `CARRY_IN_UNAVAILABLE` (people start the shift free — labeled). |
 | `people_directory` (LANDING snapshot, inventory, 168 h) | `PERSON_KEY, DISPLAY_NAME, ORIGIN` from `focus_stage.PeopleDirectory` | Display names for scoped views only; never written to logs, gaps or receipts (personal data). Missing → people shown by key. |
+
+## 5. The staging contract (what the company provides)
+
+### 5.1 The staging loader and its receipt
+
+The company's loader (outside FOCUS) publishes the official data into `WEB_APP` and `focus_stage` **as of one instant**,
+then FOCUS acquires. Interface (settings `FOCUS_STAGE_COMMAND`, `FOCUS_STAGE_RECEIPT`):
+
+```bash
+$FOCUS_STAGE_COMMAND --part all|sources|observations --as-of 2026-10-26T10:00:00Z --receipt /path/stage.json
+```
+
+| Exit | Meaning | FOCUS behavior |
+| ---: | --- | --- |
+| 0 | every dataset published | acquire with `--cutoff` = the receipt's `extraction_instant_utc` |
+| 1 | a required dataset failed; **nothing** was published | `acquire_admit` is BLOCKED; the head stays |
+| 2 | an optional dataset failed; the rest was published | acquire; the failed dataset is captured as it is (its status and gap follow) |
+| 3 | loader not configured | `STAGE_COMMAND_MISSING`; live acquisition does not start |
+
+Stage receipt (canonical JSON, kept in the run manifest): `{"extraction_instant_utc": "...", "loader_version": "...",
+"datasets": [{"dataset": "master_task_list", "target": "WEB_APP.FOCUS_MASTER_TASK_LIST", "status": "PUBLISHED" |
+"FAILED" | "SKIPPED", "rows": 192525, "min_row_clock_utc": "...", "max_row_clock_utc": "...",
+"extraction_instant_utc": "...", "duration_seconds": 41.2, "mapping_version": "...", "active_loads": {"<line>":
+<LOAD_ID>}}]}` (`active_loads` only for `cs_windows` and `cday_op_plan`). In live mode
+(`admission.live_requires_stage_receipt = true`): no readable receipt → run rejected `STAGE_RECEIPT_MISSING`; a cutoff
+or dataset extraction instant different from the receipt's → `CUTOFF_MISMATCH`; a WEB_APP dataset with 0 rows is
+`CERTIFIED_EMPTY` only when its receipt entry says `PUBLISHED` with `rows = 0`; a receipt row count different from the
+captured count → capture `FAILED` (`RECEIPT_ROWCOUNT_MISMATCH`).
+
+### 5.2 Rules for WEB_APP tables
+
+1. Publish atomically: load into a shadow table, verify counts, then swap (`ALTER SCHEMA … TRANSFER` or `sp_rename`
+   inside one transaction) so FOCUS never reads a half-loaded table.
+2. Keep the verified contracts exactly (`docs/sql/01_source_web_app.md`): names, types, lengths, nullability. A change
+   is drift (`SCHEMA_DRIFT`): agree it with the FOCUS owners first and update `schema/tables/01_source_web_app.yaml`.
+3. Row clocks (`LOAD_TIMESTAMP`, `SNAPSHOT_TS`, `LOAD_TS`) are the extraction instant, in UTC (owner decision
+   2026-10-31); refresh them on every load even when content is unchanged.
+4. The census is complete: every row of every line that has any non-COMPLETE row, COMPLETE rows included; never a
+   top-N, a customer subset or a date window.
+5. Text keys are identical across datasets byte for byte (SOI, line, BEMS id, cert code). No padding or case changes.
+
+### 5.3 Rules for `focus_stage` landing feeds
+
+| Protocol | SNAPSHOT feeds | EVENT feeds |
+| --- | --- | --- |
+| Feeds | `scope_receipt`, `shift_roster`, `ot_authorizations`, `requirement_census`, `requirement_alternatives`, `rework_classification`, `inspection_holds`, `work_progress`, `carry_in`, `people_directory` | `availability_exceptions`, `holding_events`, `part_events`, `clock_observations`, `duration_episodes` and the 8 observation feeds |
+| Write | INSERT all rows of a new `BatchId`, then in one transaction UPDATE `ProducerReceipt` (`CurrentBatchId`, `RowsPublished`, `Complete = 1`, `CoveredThroughUtc`, `UpstreamRevision`, `MappingVersion`, `UpdatedAtUtc`) | INSERT new rows only (append-only); a correction is a new `SourceRevision` of the same key; a retraction is a revision with `IsVoided = 1`; then UPDATE the receipt (`CoveredThroughUtc` = the instant through which the feed is complete) |
+| FOCUS reads | rows of `CurrentBatchId` only | rows with `ObservedAtUtc ≤ cutoff`, latest revision per key (whole-number revisions outrank text, then the larger), voided latest excluded |
+| Empty | `Complete = 1`, `CertifiedEmpty = 1`, `CurrentBatchId` NULL | `Complete = 1` and (`CertifiedEmpty = 1` or `CoveredThroughUtc ≥ cutoff`) with no visible row |
+| Clean-up | the producer deletes batches older than the current and previous one | never (retention per `docs/sql/02_landing_supplemental_feeds.md`) |
+
+FOCUS reads a feed's receipt and rows in **one** transaction at SNAPSHOT isolation (§2.6). Landing tables enforce
+structure (types, keys, CHECKs); FOCUS admission enforces domains and cross-dataset rules with the stable codes of §4.
+Producer clocks are UTC (`…Utc`); local wall times appear only in `AvailabilityException` with an explicit zone column.
+
+### 5.4 Feed priority (what to build first) and readiness checklist
+
+Priority by planning impact (each item removes a live blocker): 1 `work_progress` (every IN WORK job is
+`REMAINING_UNKNOWN` without it); 2 `person_team_map` rows + `attendance_shift` + `shift_roster` (no live executable crew
+without them; OD-10); 3 `inspection_holds` (OD-03; every IP job blocked); 4 `rework_classification` (OD-08); 5
+`ot_authorizations` (OD-04); 6 `requirement_census` + `requirement_alternatives`; 7 `part_events` (no part is ever
+received otherwise); 8 `holding_events`; 9 `availability_exceptions`; 10 `carry_in`; 11 `clock_observations` +
+`duration_episodes` (team inference and rework statistics); 12 `scope_receipt`; 13 `people_directory`; then the
+observation feeds for evaluation (`lifecycle_events`, `actual_intervals` first).
+
+A feed is **READY** when: (1) its source system and owner are named in the company's mapping register; (2) its mapping
+version is written to `ProducerReceipt.MappingVersion`; (3) a dry run reconciles row counts with the upstream system;
+(4) receipts publish atomically as above; (5) `python -m focus.cli source-discover --read-only` reports `MATCH` for its
+table; (6) one admitted fixture-shaped run shows status `ROWS` (or `CERTIFIED_EMPTY`) and no `SOURCE_ROW_INVALID` for it.
+
+## 6. Economics: from the owner's rate file to the S07 projection
+
+### 6.1 The chain
+
+```
+fixtures/economics/airline_economic_proxy.csv  (owner's table, D-31)
+  + customer_operator_map.csv (explicit CustomerCode,RateCustomer list)
+  + aircraft list (LineNumber, CustomerCode, MinorModel of the current aircraft mapping)
+      │  python -m focus.cli rates build   (tools/build_economics_rows.py)
+      ▼
+economics_scenario.csv + economics_term.csv (ASSUMED rows) + unpriced.csv + build_receipt.json
+      │  company economics import (test databases: the replica loader)
+      ▼
+WEB_APP.FOCUS_SOL_TESTING2_* (7 tables)  ──captured in the SAME source run as cs_windows──▶  build_economics(snapshot)
+      ▼
+snapshot economics facts  ──▶  focus.SnapshotAircraftEconomics + focus.SnapshotEconomicsSummary (S07)
+```
+
+### 6.2 The rate-file loader (`focus/economics/rate_file.py`, `tools/build_economics_rows.py`)
+
+```bash
+python -m focus.cli rates build --rates fixtures/economics/airline_economic_proxy.csv \
+  --customers fixtures/economics/customer_operator_map.csv --aircraft aircraft.csv --out out/econ \
+  --scenario-key AIRLINE-PROXY-2026-11 --effective-from 2026-11-11T00:00:00Z --owner "<owner subject>"
+```
+
+Read rules (all exact, nothing guessed):
+
+1. CSV files are UTF-8 (a leading BOM is removed) with a header row; columns are found **by name**. The rate file needs
+   `operator`, `minor_model` and the policy column `economics.rate_column` (`daily_airline_economic_proxy_usd`); no
+   other column is read. The customer list needs `CustomerCode`, `RateCustomer`; the aircraft list `LineNumber`,
+   `CustomerCode`, `MinorModel`. A missing column → `RATE_FILE_COLUMN_MISSING` (exit 1). `--customer-codes` is
+   accepted as an alias of `--customers`.
+2. Names are compared after removing leading and trailing whitespace only; case and accents count (`Aeroméxico` ≠
+   `Aeromexico`). No fuzzy matching, no abbreviations.
+3. `minor_model` must be exactly `787-8`, `787-9` or `787-10` → MinorModel 8, 9, 10 (else `RATE_MODEL_INVALID`).
+4. The rate is decimal text, > 0, at most 4 decimal places (`DailyRate decimal(19,4)`), parsed exactly (else
+   `RATE_VALUE_INVALID`; never rounded).
+5. Two rate rows for one (operator, model): equal rates collapse; different rates → `RATE_CONFLICT`. Two customer rows for
+   one `CustomerCode` with different operators → `CUSTOMER_MAP_CONFLICT`. `CustomerCode` longer than 7 → `CUSTOMER_CODE_INVALID`.
+6. Any problem in rules 1–5 → exit **1**, every problem listed, nothing written.
+
+Output (written atomically to `--out`): one `economics_scenario.csv` row (Provenance `ASSUMED`, Currency `USD`,
+CapFraction `0.0000`, PriorityWeight `1.00000`, IsActive 1, EffectiveFromUtc = `--effective-from`) and one
+`economics_term.csv` row per (CustomerCode, MinorModel) for every customer code of the list whose operator has a rate
+row for that model: SelectorType `CUSTOMER_MODEL`,
+LineNumber NULL, ContractKey NULL, DailyRate = the rate text, Currency `USD`, OriginalSalePrice `0.0000`, Provenance
+`ASSUMED`, ApprovedBy NULL, TermVersion 1 (or `--term-version`), Methodology `owner airline economic proxy
+(daily_airline_economic_proxy_usd)`, SourceReference `airline_economic_proxy.csv sha256=<hex>; operator=<name>`. Ids are
+UUIDv5 of (scenario key, customer code, minor model, version), so a rerun on the same inputs writes identical rows.
+`unpriced.csv` lists every aircraft with `CUSTOMER_CODE_NOT_MAPPED` (no customer-list row) or `UNPRICED_OPERATOR_MODEL`
+(no rate row for the operator and model — today Qatar Airways 787-10 and Turkish Airlines 787-10). `build_receipt.json`
+holds the input SHA-256s, counts and the unpriced list. Exit **0** when every aircraft is priced, **2** when any is unpriced
+(rows are still written for the priced pairs). An unpriced aircraft is never given another model's, airline's, average or
+median rate (C40, DEC-35, A73); at admission it resolves to `NO_EFFECTIVE_TERM`.
+
+### 6.3 Resolution per census aircraft (`build_economics`, prompt 14)
+
+1. Policy check: `economics.penalty_curve = LINEAR_DAILY` (else every line `UNSUPPORTED_CURVE`); `due.basis = CS_PLANNING_PROXY`.
+2. Every census line gets exactly one result (priced or not).
+3. Exactly one current mapping revision (§4.7) else every line unknown with that reason.
+4. Exactly one active, effective scenario, else every line unknown.
+5. Exactly one mapping row for the line in the current revision → (CustomerCode, MinorModel); none → `AIRCRAFT_NOT_MAPPED`; several → `ECON_ROW_INVALID`.
+6. Active effective contract assignments of the line in the scenario: > 1 → `CONTRACT_ASSIGNMENT_CONFLICT`.
+7. Candidate terms of the scenario, effective at the cutoff, matched per selector (§4.7); unparseable candidate → `ECON_ROW_INVALID`.
+8. Winning selector = the highest precedence with at least one match; none → `NO_EFFECTIVE_TERM`.
+9. Highest `TermVersion` within it; a shared version → `TERM_VERSION_CONFLICT`.
+10. Term checks: currency (`UNSUPPORTED_CURRENCY`), rate (`DAILY_RATE_INVALID`; 0 = known zero).
+11. Authority (`ACTUAL` / `ASSUMED` + `ASSUMED_PLANNING_TERM` / `UNKNOWN` + `TERM_AUTHORITY_UNPROVEN`); sale basis count;
+    booked-liability floor from the latest checkpoint (`CHECKPOINT_SEQUENCE_CONFLICT` → no floor); scenario
+    `CapFraction ≠ 0` → `CAP_FIELD_NOT_APPLIED`.
+12. Due: the admitted (line, 744) CS fact of the **same run** → DueProxyDate = `CS_OP_UNLOAD` + `due.grace_days`
+    (2), computed only by `focus/data/cs_windows.py::due_instant` (stage 10) → DueUtc = end of that site-local date (worked example: unload 2026-10-28 → due 2026-10-31T04:00:00Z). No
+    admitted unload → `DUE_UNKNOWN` (a NULL `CS_OP_LOAD` never erases a due; DC-10).
+13. Status KNOWN / ZERO / UNKNOWN / UNSUPPORTED with ordered reason codes → one `SnapshotAircraftEconomics` row; the
+    `SnapshotEconomicsSummary` row counts rate-known, due-known, priced and past-due aircraft.
+
+Cost (prompt 14, `05_ECONOMIC_OBJECTIVE.md` §4): `rate_cents_per_day × max(0, finish − due) minutes ÷ 1,440`, exact
+Fraction, no cap (`economics.cap_policy = EXPLICIT_ONLY`), booked liability as a floor; unknown is never zero.
+
+## 7. Observation feeds (post-plan evidence for scoring)
+
+Collected by the evaluator's observation run (prompt 21), not by the planning source run; same EVENT protocol (§5.3);
+landing column contracts in `docs/sql/02_landing_supplemental_feeds.md`; semantics in `08_SCORING_AND_PERFORMANCE.md`.
+
+| Feed | Landing table | Key (latest revision wins) | Needed for an official evaluation | Malformed-row codes (quarantine) |
+| --- | --- | --- | --- | --- |
+| `lifecycle_events` | `focus_stage.LifecycleEvent` | (`SourceEventKey`, `SourceRevision`) | yes | `OBSERVED_BEFORE_RECORDED`, `UNKNOWN_PHASE`, `BAD_SEGMENTS`, `UNVERIFIED_COMPLETION` |
+| `actual_intervals` | `focus_stage.ActualInterval` | (`SourceEventKey`, `SourceRevision`) | yes | `INTERVAL_ORDER`, `UNKNOWN_PHASE` |
+| `defect_evidence` | `focus_stage.DefectEvidence` | `SourceEventKey` | no | `REWORK_CLASS_UNKNOWN` |
+| `goal_amendments` | `focus_stage.GoalAmendment` | `AmendmentKey` | yes — every run; a certified-empty receipt when there are no amendments (a missing feed cannot be told apart from "no amendments") | `AMENDMENT_FEASIBILITY_REQUIRED` |
+| `disruption_claims` | `focus_stage.DisruptionClaim` | `ClaimKey` | yes | `CLAIM_EVIDENCE_REQUIRED` |
+| `excusal_decisions` | `focus_stage.ExcusalDecision` | `DecisionKey` | yes | `DECISION_AUTHORITY_REQUIRED` |
+| `attendance_evidence` | `focus_stage.AttendanceEvidence` | `SourceEventKey` | no | `OBSERVED_BEFORE_RECORDED`, `ATTENDANCE_EVIDENCE_REQUIRED` |
+| `holding_evidence` | `focus_stage.HoldingEvidence` | `SourceEventKey` | no | `BAD_HOLDING_EVENT` |
+
+`EvidenceRef` columns are NULL-able in landing (DC-09): absence is recorded as an evidence gap by admission, never as an
+insert failure. A feed without a certifying receipt is `EMPTY_UNCERTIFIED` / `NOT_PROBED`; the affected evaluations are
+`UNKNOWN`, never zero.
+
+## 8. Gap and reason code catalog
+
+`Effect` is the maximum effect (§2.7). D = disposition it applies to the entity: Q quarantined, B blocked, EO
+executable-only, C conditional, E excluded, — none. Job-level codes are stored on the snapshot job **and** as
+`ReadinessGap` rows (scope JOB, `EntityKey` = job id), so the pipeline status can count them largest first.
+
+| Code | Scope | Effect | D | Raised when (section) |
+| --- | --- | --- | --- | --- |
+| `DATASET_FAILED` | DATASET | BLOCKS_EXECUTABLE | — | optional dataset capture FAILED; the facts it supplies are unknown (§2.1) |
+| `DATASET_EMPTY_UNCERTIFIED` | DATASET | BLOCKS_EXECUTABLE | — | optional dataset empty without certification (§2.1) |
+| `DATASET_NOT_PROBED` | DATASET | BLOCKS_EXECUTABLE | — | no registered reader in this deployment (§2.1) |
+| `SOURCE_STALE` / `SOURCE_CLOCK_UNKNOWN` | DATASET | BLOCKS_EXECUTABLE | — | freshness (§2.4); enforced by the validator (E_LINEAGE) |
+| `SOURCE_TIMEZONE_POLICY_MISSING` | DATASET | BLOCKS_ALL_PLANS (master, calendar, CS) / BLOCKS_EXECUTABLE | Q | a needed zone is missing (§2.4) |
+| `SOURCE_ROW_INVALID` | DATASET | INFO | per fact | a value cannot be parsed; the fact it supplies is unknown (§2.5) |
+| `CAPTURE_SKEW` | RUN | BLOCKS_EXECUTABLE | — | capture spread > 30 min (§2.4) |
+| `HORIZON_UNKNOWN` | RUN | BLOCKS_ALL_PLANS | B | no admitted calendar on any line (§4.4) |
+| `OD-02` … `OD-19` | POLICY | BLOCKS_EXECUTABLE | per decision | an open owner decision in live mode (§2.7) |
+| `CS_CONVERSION_POLICY_MISSING` | POLICY | BLOCKS_ALL_PLANS | B | CS offset mode without a day basis (§4.4) |
+| `CALENDAR_MISSING`, `CALENDAR_GENERATION_CONFLICT`, `CALENDAR_NO_DAYS_LEFT` | LINE | BLOCKS_ALL_PLANS | B | calendar (§4.4) |
+| `CALENDAR_HOLES`, `CALENDAR_DAY_CONFLICT`, `GENERATION_SELECTED_BY_POLICY`, `CALENDAR_ENDS_BEFORE_DUE` | LINE | INFO | — | calendar (§4.4) |
+| `CS_WINDOW_GAP`, `CS_LOAD_CONFLICT`, `CS_ROW_CONFLICT`, `CS_ANCHOR_UNRESOLVED`, `CS_EARLIEST_MISSING`, `CS_STATION_UNPARSEABLE` | LINE | BLOCKS_ALL_PLANS | B | CS fact for a (line, station) not admitted (§4.4) |
+| `CS_DATE_SEMANTICS_UNCONFIRMED` | JOB | BLOCKS_EXECUTABLE | EO | live mode while OD-05 is open (§4.4) |
+| `MATERIAL_SCOPE_UNRESOLVED` | LINE | BLOCKS_EXECUTABLE | EO, C | shortage with blank/unknown `USED_ON` (§4.6) |
+| `UNKNOWN_STATUS`, `DUPLICATE_SOURCE_KEY`, `BAD_SOURCE_DATETIME` | JOB | BLOCKS_ALL_PLANS | Q | master list (§4.1) |
+| `TEAM_UNKNOWN`, `STATUS_ON_HOLD`, `STATUS_SOURCE_FAILED`, `STATUS_UNRELEASED`, `REWORK_CLASS_UNKNOWN` | JOB | BLOCKS_ALL_PLANS | B | master list / rework (§4.1, §4.2) |
+| `STATUS_FORECAST_ONLY`, `SUPPORT_RESOURCE_UNAVAILABLE` | JOB | BLOCKS_EXECUTABLE | EO | master list (§4.1) |
+| `SCOPE_EXCLUDED` | JOB | — | E | scope receipt (§4.1) |
+| `EDGE_TYPE_UNSUPPORTED`, `EDGE_HARDNESS_UNKNOWN`, `EDGE_LAG_INVALID`, `CYCLE`, `CYCLE_SELF_EDGE`, `CONCURRENCY_SEMANTICS_UNRESOLVED` | JOB | BLOCKS_ALL_PLANS | Q | precedence (§4.2) |
+| `REWORK_ROOT_UNRESOLVED`, `REWORK_CYCLE`, `REWORK_LINK_CONFLICT` | JOB | BLOCKS_ALL_PLANS | Q | rework links (§4.2) |
+| `REWORK_STATUS_CONFLICT` | JOB | BLOCKS_EXECUTABLE | EO | rework (§4.2) |
+| `STANDARD_MISSING`, `STANDARD_INVALID`, `STANDARD_EFFORT_UNAVAILABLE`, `FLOW_CREW_INVALID`, `FLOW_CONFLICT`, `DURATION_UNAVAILABLE`, `REMAINING_UNKNOWN`, `REMAINING_NONPOSITIVE` | JOB | BLOCKS_ALL_PLANS | B | durations and crew (§4.3) |
+| `IP_HOLD_UNKNOWN_LOCATION`, `IP_HOLD_ALLOCATION_MISMATCH`, `IP_HOLD_DUPLICATE_POSITION`, `IP_HOLD_POSITION_INVALID`, `BUYOFF_COUNT_INVALID`, `BUYOFF_CONFLICT`, `BUYOFF_STANDARD_INVALID`, `QA_RECONCILIATION_INVALID` | JOB | BLOCKS_ALL_PLANS | B | quality (§4.5) |
+| `IP_HOLD_STATUS_UNKNOWN` | JOB | BLOCKS_EXECUTABLE | EO | quality (§4.5) |
+| `PART_RELEASE_UNKNOWN` | JOB | BLOCKS_ALL_PLANS | B | shortage `UNKNOWN_ECD` (§4.6) |
+| `PART_NOT_RECEIVED`, `PART_SHORTAGE_REOPENED` | JOB | BLOCKS_EXECUTABLE | EO (+C) | parts (§4.6) |
+| `REQUIREMENTS_UNKNOWN` | JOB | BLOCKS_ALL_PLANS | B | certifications (§4.8) |
+| `PREDECESSOR_NOT_SCHEDULABLE` / `PREDECESSOR_NOT_EXECUTABLE` | JOB | BLOCKS_ALL_PLANS / BLOCKS_EXECUTABLE | B / EO | hard-edge propagation (§2.7) |
+| `ASSIGNMENT_CONFLICT`, `ROSTER_CONFLICT`, `ROSTER_TEAM_MISSING`, `ROSTER_SHIFT_UNDEFINED`, `ROSTER_ASSIGNMENT_MISMATCH` | PERSON | BLOCKS_EXECUTABLE | — | workforce (§4.8; person not in an executable pool) |
+| `ATTENDANCE_FEED_EMPTY` | TEAM | BLOCKS_EXECUTABLE | — | no attendance rows for the production day (§4.8) |
+| `AIRCRAFT_NOT_MAPPED`, `NO_CURRENT_MAPPING_REVISION`, `MULTIPLE_CURRENT_MAPPING_REVISIONS`, `NO_SINGLE_ACTIVE_SCENARIO`, `MULTIPLE_ACTIVE_SCENARIOS`, `CONTRACT_ASSIGNMENT_CONFLICT`, `TERM_VERSION_CONFLICT`, `NO_EFFECTIVE_TERM`, `ECON_ROW_INVALID`, `DUE_UNKNOWN`, `UNSUPPORTED_CURRENCY`, `DAILY_RATE_INVALID`, `UNSUPPORTED_CURVE` | AIRCRAFT | INFO | — | economics (§4.7, §6.3): the aircraft's cost is unknown (objective status), never zero |
+| Notes (INFO, counted): `EDGE_HARDNESS_DUPLICATE`, `ROOT_CLOSURE_REOPENED`, `SEQUENCE_VIOLATION`, `IN_PROGRESS_CONTINUATION_HOLD`, `IN_PROGRESS_CLOSURE_HOLD`, `WORK_PROGRESS_NOT_IN_WORK`, `BUYOFF_JOB_NOT_IN_CENSUS`, `BUYOFF_ROW_MISSING`, `BUYOFF_STANDARD_DEFAULTED`, `INSPECTION_COUNT_MISMATCH`, `PART_EVENT_RECORD_UNKNOWN`, `REQ_CERT_NOT_Y`, `HOLDING_PERSON_UNKNOWN`, `HOLDING_CERT_BLANK`, `HOLDING_EVENT_UNKNOWN`, `CERT_CODE_TOO_LONG_TO_HOLD`, `ALTERNATIVE_UNAPPROVED`, `ELIGIBILITY_MATRIX_DISAGREES`, `AVAILABILITY_EXCEPTION_UNUSABLE`, `CARRY_IN_PERSON_UNKNOWN`, `CARRY_IN_KIND_UNKNOWN`, `CARRY_IN_UNAVAILABLE`, `SCOPE_ADMISSION_UNKNOWN`, `MAPPING_ROWCOUNT_MISMATCH`, `CAP_FIELD_NOT_APPLIED`, `ASSUMED_PLANNING_TERM`, `TERM_AUTHORITY_UNPROVEN`, `CHECKPOINT_SEQUENCE_CONFLICT` | as raised | INFO | — | §4 |
+
+## 9. Live observations (S04 catalog read, 2026-10-27; re-verify before relying on them)
+
+`master_task_list` 192,525 rows, 150 lines with non-COMPLETE work · `pnet_dag` ~294,941 rows (relationship and hardness
+counts in §4.2) · `flow_budget` 8,721 rows, 984 with unusable `TOTAL_MECHANICS` · `cday_op_plan` 87,417 rows ·
+`cs_windows` 40,840 rows · `etracs_active`: 450 NULL ECD, 1,484 blank `USED_ON` · `soi_cert_requirements` 300,115 ·
+`mechanic_certs` 88,093 · `actual_labor` ~143,862 · `labor_shift`, `person_team_map`, `attendance_shift`: 0 rows ·
+every landing feed `NOT_PROBED` (no producer yet). Rate table (fixture, owner-supplied): $39,010.36–$84,372.07 per day,
+a 2.16× spread over the whole table and 1.8× among pairs with open orders (DC-21).
+
+## 10. Resolutions of the first build's data conflicts
+
+| # | Conflict found in the first build | Resolution (normative) | Enforced in |
+| --- | --- | --- | --- |
+| DC-01 | An invalid zone name in the timezone map surfaced only when the first naive value was converted, mid-capture | Validated when the run starts; `SOURCE_TIMEZONE_POLICY_INVALID` rejects the run before any capture; the head is unchanged | `focus/data/sourcetime.py`, prompt 06 |
+| DC-02 | DST gap/overlap handling was applied silently | `SHIFT_FORWARD` / `FIRST_OCCURRENCE` per policy, counted per dataset and rule in the manifest | §2.4 |
+| DC-03 | Date-only columns were converted with each dataset's zone (UTC live), moving CS floors, part floors, due dates and cert validity by hours | Every date-only column is a site-local date (`shift.timezone`); "midnight"/"end of date" are computed in the site zone | §2.4; prompts 08, 10, 11, 14 |
+| DC-04 | Parts validator V9 and admission disagreed: UNKNOWN_ECD sometimes conditional, REOPENED sometimes blocking every plan | UNKNOWN_ECD blocks every plan; REOPENED blocks executable only; a forecast floor is conditional (executable-only) | §4.6; prompts 11, 18 |
+| DC-05 | A read-only SQL mirror of term resolution drifted from the Python code | No SQL re-implementation; `focus.SnapshotAircraftEconomics` (written by the one Python authority) is the SQL-visible result | §6.3, S07 |
+| DC-06 | The source-replacement crosswalk claimed approval and cap checks that the code did not perform | The crosswalk lists only the checks of §4.7/§6.3; `CapFraction` is never applied (INFO) | §4.7 |
+| DC-07 | The mirror's TermState vocabulary differed from the Python reasons | One vocabulary: S07 `FirstUnknownReason` / `ReasonCodes` | S07 |
+| DC-08 | An unparseable economics value rejected the whole source run | `ECON_ROW_INVALID` on every aircraft the row could affect; the run completes | §2.5, §4.7 |
+| DC-09 | Landing `EVIDENCE_REF NOT NULL` made producers invent references (or fail inserts) | NULL-able; admission records a missing reference as an evidence gap | §7, landing YAML |
+| DC-10 | A NULL `CS_OP_LOAD` on station 744 erased the due date | The due depends only on the admitted CS744 `CS_OP_UNLOAD`; a missing load blocks the station's jobs only | §4.4, §6.3 |
+| DC-11 | Open-decision live effects differed between the register and the code | `04_DECISIONS_AND_LESSONS.md` (corrected) is the one list; gaps are named by decision id | §2.7 |
+| DC-12 | `LINEAR_DAILY` and `USD` were labeled fixture defaults | `economics.penalty_curve` is `owner_decision` (D-31); currency support stays a policy list | `03_POLICY_REGISTRY.md` |
+| DC-13 | Money was rounded differently in Python, SQL and the UI | Exact Fractions in Python; persisted `decimal(19,6)` (or cents display `decimal(19,2)`) with ROUND_HALF_EVEN at write; SQL never computes authority | prompt 02, S07 |
+| DC-14 | A duplicate master key kept the first row's values | One quarantined job (`DUPLICATE_SOURCE_KEY`) with no row values; reconciliation counts n − 1 | §4.1 |
+| DC-15 | Duplicate pnet rows with different hardness kept the first row | HARD wins; INFO `EDGE_HARDNESS_DUPLICATE` | §4.2 |
+| DC-16 | Rate-file duplicates: last row won in one tool, error in another; whitespace handling undocumented | One rule: equal rates collapse, different → `RATE_CONFLICT`; leading/trailing whitespace removed, case-sensitive | §6.2 |
+| DC-17 | The WIP filter `SHOP_ORDER_STATUS <> 'COMPLETE'` ignored trailing spaces and case in SQL while Python compared exactly | `varbinary` comparison in SQL; `Complete` / `COMPLETE ` lines are captured and their rows quarantined `UNKNOWN_STATUS` | §2.3, §4.1 |
+| DC-18 | Text booleans (`'0'`, `'false'`) read as true | Strict booleans; `BAD_BOOLEAN` | §2.5 |
+| DC-19 | Docs referred to a zone column in the master list that does not exist | No zone column; zones come only from the timezone map | §2.4 |
+| DC-20 | Run ids were built in two formats | `RUN-<sha256(scope|idempotency key)>`, `varchar(80)` everywhere | prompt 06, S04 |
+| DC-21 | Rate spread quoted as 1.8× in one place and 2.16× in another | Both true: 1.8× among pairs with open orders, 2.16× over the whole table | §9 |
+
+## 11. Implementation contract
+
+| Module (prompt) | Owns |
+| --- | --- |
+| `focus/data/sql.py` (04, extended in 05) | read-only guard, allowlist resolution, batched fetch, SNAPSHOT-isolation landing transaction |
+| `focus/data/discovery.py` (05) | contracts from `schema/tables/01_source_web_app.yaml` + `02_landing_supplemental_feeds.yaml`; catalog comparison; `focus.DiscoveryRun`/`DiscoveryFinding` |
+| `focus/data/datasets.py` (05) | the dataset registry of §3 (name, layer, object, projection, key, required, capabilities, cutoff column, freshness key) and reference-query generation |
+| `focus/data/scope.py` (05) | census, status classes, scope receipt, reconciliation (§4.1) |
+| `focus/data/sourcetime.py` (05) | zone map validation, instants, site-local dates, DST counters (§2.4) |
+| `focus/data/acquisition.py` (06) | the atomic source run, capture statuses, receipts, readback (§2.1, §2.2, §5) |
+| `focus/data/freshness.py` (06) | row clocks, `SOURCE_STALE`, `SOURCE_CLOCK_UNKNOWN`, `CAPTURE_SKEW` (§2.4) |
+| `focus/data/readiness.py` (06) | gap catalog (§8), effects, dispositions precedence (§2.7) |
+| `focus/data/snapshot_builder.py`, `focus/data/projections.py` (06) | immutable snapshot, S05–S07 projection writers and manifest |
+| `focus/data/repositories.py` (04, extended in 05–06) | `SourceRunRepository`, `DiscoveryRepository`, `SnapshotRepository` |
+| `focus/economics/rate_file.py`, `tools/build_economics_rows.py` (06, used by 14) | §6.2 |
+| `focus/economics/repository.py` (14) | §6.3 |

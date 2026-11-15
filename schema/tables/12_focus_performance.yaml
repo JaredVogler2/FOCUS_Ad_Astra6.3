@@ -140,7 +140,7 @@ tables:
       - Revision int NOT NULL | Revision number.
       - GoalId varchar(80) NULL | Goal of record (NULL when no accepted executable plan covered the shift: the row is neutral NO_PLAN and its work is listed as no_plan).
       - PlanOfRecordId varchar(80) NULL | Accepted EXECUTABLE plan of record for the shift (D-26).
-      - PlanAcceptedAfterShiftStart bit NULL | 1 when the plan of record is the stand-in accepted after the shift started (no plan was accepted before the start). Feeds the stale-plan share (DEC-24).
+      - PlanFinalizedAfterShiftStart bit NULL | 1 when the plan of record is the stand-in finalized after the shift started (no plan was finalized at or before the start; D-26). Feeds the stale-plan share (DEC-24).
       - PolicySha char(64) NOT NULL | Grading policy hash; mixing different hashes in one rollup is MIXED_POLICY.
       - B0Display decimal(19,6) NULL | Display component.
       - BDisplay decimal(19,6) NULL | Display component.
@@ -170,7 +170,7 @@ tables:
       CK_TeamShiftPerformance_Score: "(Status IN ('neutral','unknown') AND ScoreDisplay IS NULL) OR (Status IN ('official','demonstration') AND ScoreDisplay BETWEEN 0 AND 100)"
       CK_TeamShiftPerformance_Version: "Version >= 1 AND Revision >= 1"
       CK_TeamShiftPerformance_Hours: "(HoursWorkedDisplay IS NULL OR HoursWorkedDisplay >= 0) AND (HoursAvailableDisplay IS NULL OR HoursAvailableDisplay >= 0)"
-      CK_TeamShiftPerformance_Plan: "(GoalId IS NULL AND PlanOfRecordId IS NULL AND PlanAcceptedAfterShiftStart IS NULL) OR (GoalId IS NOT NULL AND PlanOfRecordId IS NOT NULL AND PlanAcceptedAfterShiftStart IS NOT NULL)"
+      CK_TeamShiftPerformance_Plan: "(GoalId IS NULL AND PlanOfRecordId IS NULL AND PlanFinalizedAfterShiftStart IS NULL) OR (GoalId IS NOT NULL AND PlanOfRecordId IS NOT NULL AND PlanFinalizedAfterShiftStart IS NOT NULL)"
     indexes:
       IX_TeamShiftPerformance_Day: {cols: [ScopeKey, ProductionDay], include: [Team, Superintendent, Status]}
       IX_TeamShiftPerformance_Superintendent: {cols: [ScopeKey, Superintendent, ProductionDay], include: [Team, Status]}
@@ -275,6 +275,9 @@ tables:
       CK_RecognitionEvent_Revision: "Revision >= 1"
     indexes:
       IX_RecognitionEvent_Team: {cols: [ScopeKey, Team, CreatedAtUtc], include: [EventType, ValueDisplay]}
+      IX_RecognitionEvent_Base: {cols: [ScopeKey, BaseKey], include: [Revision, ValueDisplay, EventType]}
+      # An award is reversed at most once (filtered: NULL means "reverses nothing").
+      IX_RecognitionEvent_ReversedOnce: {cols: [SupersedesRecognitionEventId], unique: true, where: "SupersedesRecognitionEventId IS NOT NULL"}
 
   - name: focus.BadgeAward
     domain: S12
@@ -307,3 +310,8 @@ tables:
     checks:
       CK_BadgeAward_Badge: "Badge IN ('Recovery','Firebreak','CommitmentKeeper','SteadyShift','SkillSteward','MonthlyChampion')"
       CK_BadgeAward_Revision: "Revision >= 1"
+      CK_BadgeAward_Revocation: "Revoked = 0 OR (Revision >= 2 AND SupersedesBadgeAwardId IS NOT NULL)"
+    indexes:
+      IX_BadgeAward_TeamPeriod: {cols: [ScopeKey, Team, Badge, Period], include: [Revision, Revoked, AwardedAtUtc]}
+      # A badge revision is superseded at most once (filtered: NULL means "first award").
+      IX_BadgeAward_SupersededOnce: {cols: [SupersedesBadgeAwardId], unique: true, where: "SupersedesBadgeAwardId IS NOT NULL"}

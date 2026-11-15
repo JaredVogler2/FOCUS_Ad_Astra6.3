@@ -101,7 +101,7 @@ tables:
       - EffectiveFromDate date NULL | Source effectivity start when provided.
       - EffectiveToDate date NULL | Source effectivity end when provided.
       - Description nvarchar(500) NULL | SHOP_ORDER_DESCRIPTION (display).
-      - SourceStatus varchar(20) NOT NULL | Raw SHOP_ORDER_STATUS text.
+      - SourceStatus varchar(20) NULL | Raw SHOP_ORDER_STATUS text; NULL only for a DUPLICATE_SOURCE_KEY job, which keeps no row values (DC-14).
       - StatusClass varchar(24) NOT NULL | Policy scope.status_classes result — TERMINAL_COMPLETE, OPEN, IN_PROGRESS, OPEN_FORECAST_ONLY, BLOCKED_HOLD, BLOCKED_SOURCE, BLOCKED_UNRELEASED, or UNKNOWN (quarantined UNKNOWN_STATUS; meanings are OD-13).
       - Team nvarchar(80) NULL | Owning production team (NULL = TEAM_UNKNOWN, blocked). Staffing comes only from this team's pure pools.
       - ControlStation varchar(10) NULL | CURRENT_CONTROL_STATION raw text; joined to the CS fact by (line, text). Non-digit text is CS_STATION_UNPARSEABLE.
@@ -136,14 +136,15 @@ tables:
       - FinishPhaseId varchar(80) NULL | The job's RELEASE (AND) milestone — the job's finish endpoint.
       - Disposition varchar(20) NOT NULL | Exactly one of VERIFIED_COMPLETE, EXCLUDED, QUARANTINED, BLOCKED, ADMITTED (that precedence).
       - FirstReasonCode varchar(64) NULL | First reason code of the disposition (required unless ADMITTED or VERIFIED_COMPLETE).
-      - ReasonsJson nvarchar(max) NULL | JSON array of every quarantine/exclusion/block reason ("CODE — detail").
+      - ReasonsJson nvarchar(max) NULL | JSON array of every quarantine/exclusion/block reason; each string is the CODE, a colon, then the detail.
       - ExecutableEligible bit NOT NULL | 1 when ADMITTED and no executable-only reason applies.
       - ExecutableOnlyReasonsJson nvarchar(max) NULL | JSON array of reasons withholding the job from EXECUTABLE plans while it stays in FORECAST.
       - ConditionalReasonsJson nvarchar(max) NULL | JSON array of conditional facts the forecast relies on.
-      - SourceEvidenceRef varchar(160) NOT NULL | <SourceDatasetId>#<ordinal> of the census row that built the job.
+      - SourceEvidenceRef varchar(160) NOT NULL | <SourceDatasetId>#<ordinal> of the census row that built the job (a DUPLICATE_SOURCE_KEY job lists every ordinal, comma-separated).
     pk: [SnapshotId, JobId]
     unique:
       UX_SnapshotJob_NativeKey: [SnapshotId, Site, Program, LineNumber, Soi, Revision, Operation]
+    nulls_collide: [UX_SnapshotJob_NativeKey]   # an omitted (NULL) revision/operation is part of the native key; two rows with the same key are one job (DUPLICATE_SOURCE_KEY)
     fks:
       - {name: FK_SnapshotJob_Aircraft, cols: [SnapshotId, LineNumber], ref: "focus.SnapshotAircraft(SnapshotId, LineNumber)"}
       - {name: FK_SnapshotJob_Statistic, cols: [SnapshotId, DurationStatisticId], ref: "focus.SnapshotDurationStatistic(SnapshotId, StatisticId)"}
@@ -318,28 +319,31 @@ tables:
     retention: same as focus.SnapshotAircraft
     columns:
       - SnapshotId varchar(80) NOT NULL | Owning snapshot.
-      - MilestoneId varchar(80) NOT NULL | REL-<sha256(kind, line, source record)>.
+      - MilestoneId varchar(80) NOT NULL | REL-<sha256(kind, line, source record)> (transport id).
+      - NativeKey varchar(40) NOT NULL | Native milestone key, e.g. R:PART:50501 (kind and source record), as quoted in labels and evidence.
       - Kind varchar(12) NOT NULL | PART, QA, REWORK or ENGINEERING.
       - LineNumber int NOT NULL | Aircraft line.
       - Label nvarchar(200) NOT NULL | e.g. "Part DEMO-P-0001 for 1305/CHILD5".
-      - ReleaseStatus varchar(12) NOT NULL | CONFIRMED (receipt evidenced), CONDITIONAL (ETA/ECD forecast only) or UNKNOWN (no ECD, no ETA, no receipt).
+      - ReleaseStatus varchar(12) NOT NULL | CONFIRMED (receipt evidenced), CONDITIONAL (ETA/ECD forecast floor, never received), REVOKED (a later REOPENED event revoked the receipt; floor = the later of the ETA/ECD floor and the reopen minute) or UNKNOWN (no current receipt and no ETA or ECD, a reopened receipt included; blocks every plan, DC-04).
       - FloorPrecision varchar(12) NOT NULL | TIMESTAMP (receipt or timed ETA), DATE (date-only ECD) or NONE.
       - ForecastFloorUtc datetime2(6) NULL | Earliest instant a successor may start in a FORECAST — timed ETA ceiled to the minute, or the next local midnight after a date-only ECD (end of the ECD local day).
       - ReadyAtUtc datetime2(6) NULL | Confirmed ready instant (receipt time ceiled to the minute); required when CONFIRMED.
-      - ReopenedAtUtc datetime2(6) NULL | Latest reopen after a receipt (revokes confirmation; floors move to at least this instant).
+      - ReopenedAtUtc datetime2(6) NULL | Latest reopen after a receipt (revokes confirmation; floors move to at least this instant). Set on REVOKED, and on UNKNOWN when the reopened shortage has no ETA or ECD.
       - SourceRecordId int NULL | PART only — FOCUS_ETRACS_ACTIVE.RECORD_ID.
       - ScopeJobIdsJson nvarchar(max) NOT NULL | JSON array of the jobs gated (the used-on job and every ancestor through PARENT_SOI to the root; verified-complete jobs skipped).
-      - ReasonCodesJson nvarchar(1000) NOT NULL | JSON array — DATE_ONLY_ECD_FLOOR, TIMED_ETA, PAST_ECD_NOT_RECEIPT, UNKNOWN_ECD, SHORTAGE_DELETED, REOPENED, ROOT_CHAIN_CYCLE, SOURCE_TIMEZONE_MISSING.
+      - ReasonCodesJson nvarchar(1000) NOT NULL | JSON array — DATE_ONLY_ECD_FLOOR, TIMED_ETA, PAST_ECD_NOT_RECEIPT, UNKNOWN_ECD, SHORTAGE_DELETED, REOPENED, ROOT_CHAIN_CYCLE, SOURCE_ROW_INVALID.
       - EvidenceRefsJson nvarchar(max) NOT NULL | JSON array of shortage/event evidence references.
     pk: [SnapshotId, MilestoneId]
     fks:
       - {name: FK_SnapshotReleaseMilestone_Snapshot, cols: [SnapshotId], ref: "focus.Snapshot(SnapshotId)"}
     checks:
       CK_SnapshotReleaseMilestone_Kind: "Kind IN ('PART','QA','REWORK','ENGINEERING')"
-      CK_SnapshotReleaseMilestone_Status: "ReleaseStatus IN ('CONFIRMED','CONDITIONAL','UNKNOWN') AND FloorPrecision IN ('TIMESTAMP','DATE','NONE')"
-      CK_SnapshotReleaseMilestone_Floors: "(ReleaseStatus = 'CONFIRMED' AND ReadyAtUtc IS NOT NULL AND FloorPrecision = 'TIMESTAMP') OR (ReleaseStatus = 'CONDITIONAL' AND ReadyAtUtc IS NULL AND ForecastFloorUtc IS NOT NULL AND FloorPrecision IN ('TIMESTAMP','DATE')) OR (ReleaseStatus = 'UNKNOWN' AND ReadyAtUtc IS NULL AND ForecastFloorUtc IS NULL AND FloorPrecision = 'NONE')"
+      CK_SnapshotReleaseMilestone_Status: "ReleaseStatus IN ('CONFIRMED','CONDITIONAL','REVOKED','UNKNOWN') AND FloorPrecision IN ('TIMESTAMP','DATE','NONE')"
+      CK_SnapshotReleaseMilestone_Floors: "(ReleaseStatus = 'CONFIRMED' AND ReadyAtUtc IS NOT NULL AND ForecastFloorUtc = ReadyAtUtc AND ReopenedAtUtc IS NULL AND FloorPrecision = 'TIMESTAMP') OR (ReleaseStatus = 'CONDITIONAL' AND ReadyAtUtc IS NULL AND ReopenedAtUtc IS NULL AND ForecastFloorUtc IS NOT NULL AND FloorPrecision IN ('TIMESTAMP','DATE')) OR (ReleaseStatus = 'REVOKED' AND ReadyAtUtc IS NULL AND ReopenedAtUtc IS NOT NULL AND ForecastFloorUtc IS NOT NULL AND FloorPrecision IN ('TIMESTAMP','DATE')) OR (ReleaseStatus = 'UNKNOWN' AND ReadyAtUtc IS NULL AND ForecastFloorUtc IS NULL AND FloorPrecision = 'NONE')"
       CK_SnapshotReleaseMilestone_Part: "Kind <> 'PART' OR SourceRecordId IS NOT NULL"
       CK_SnapshotReleaseMilestone_Json: "ISJSON(ScopeJobIdsJson) = 1 AND ISJSON(ReasonCodesJson) = 1 AND ISJSON(EvidenceRefsJson) = 1"
+    unique:
+      UX_SnapshotReleaseMilestone_NativeKey: [SnapshotId, NativeKey]
     indexes:
       IX_SnapshotReleaseMilestone_LineStatus: {cols: [SnapshotId, LineNumber, ReleaseStatus], include: [Kind, ForecastFloorUtc, ReadyAtUtc]}
     rules:
@@ -367,7 +371,7 @@ tables:
       - UsedOnJobId varchar(80) NULL | Job matched EXACTLY (no trim) to (line, USED_ON); NULL when unresolved.
       - RootJobId varchar(80) NULL | Root of the used-on job's PARENT_SOI chain.
       - ScopeJobCount int NOT NULL | Jobs the release gates (used-on job + ancestors, verified-complete skipped).
-      - ShortageStatus varchar(20) NOT NULL | LINKED, UNRESOLVED_USED_ON, UNKNOWN_ECD, RECEIVED or REOPENED.
+      - ShortageStatus varchar(20) NOT NULL | LINKED (release CONDITIONAL), RECEIVED (CONFIRMED), REOPENED (REVOKED), UNKNOWN_ECD (UNKNOWN) or UNRESOLVED_USED_ON (no release; the line's open jobs are executable-only and conditional).
       - EcdDate date NULL | ETRAC_ECD (a predicted part date; never a receipt).
       - EtaUtc datetime2(6) NULL | Latest ETA event instant (focus_stage.PartEvent EVENT = ETA).
       - ReceivedAtUtc datetime2(6) NULL | Receipt instant (EVENT = RECEIVED or DELETED).
@@ -376,7 +380,7 @@ tables:
       - SourceReasonCode varchar(10) NULL | FOCUS_ETRACS_ACTIVE.REASON_CODE (display only).
       - SourceTeam nvarchar(80) NULL | FOCUS_ETRACS_ACTIVE.TEAM (display only).
       - CreatedDate date NULL | ETRAC_CREATED_DT (display).
-      - ReasonCodesJson nvarchar(1000) NOT NULL | JSON array — UNRESOLVED_USED_ON, USED_ON_NOT_IN_CENSUS, UNKNOWN_ECD, DATE_ONLY_ECD_FLOOR, TIMED_ETA, PAST_ECD_NOT_RECEIPT, SHORTAGE_DELETED, REOPENED, ROOT_CHAIN_CYCLE, SOURCE_TIMEZONE_MISSING.
+      - ReasonCodesJson nvarchar(1000) NOT NULL | JSON array — UNRESOLVED_USED_ON, USED_ON_NOT_IN_CENSUS, UNKNOWN_ECD, DATE_ONLY_ECD_FLOOR, TIMED_ETA, PAST_ECD_NOT_RECEIPT, SHORTAGE_DELETED, REOPENED, ROOT_CHAIN_CYCLE, SOURCE_ROW_INVALID.
       - SourceEvidenceRef varchar(160) NOT NULL | <SourceDatasetId>#<ordinal> of the shortage row.
     pk: [SnapshotId, RecordId]
     fks:

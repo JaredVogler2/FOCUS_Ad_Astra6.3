@@ -7,7 +7,7 @@
 
 ## 1. Why this stage matters
 
-This is the third job FOCUS exists for: **score each team's shift against the plan accepted before that shift started,
+This is the third job FOCUS exists for: **score each team's shift against the plan published (finalized) before that shift started,
 with an excusal process, in one formula.** The owner decided the formula (D-27, 2026-11-10): planned work done earns full
 credit; any other verified work earns 80% of the same minutes; the last 20% comes only from doing the planned jobs; a
 missed planned job costs its points unless a reviewer excuses it; a discretionary out-of-sequence start costs 10% of
@@ -40,11 +40,51 @@ stage 07: the org chart admitted with each source run (each team's members name 
 | `focus/performance/history.py` | `append(evaluation)` — revision n+1 superseding n only when evidence, goal set or policy changed (calls `usp_AppendEvaluation`). |
 | `focus/performance/rollup.py` | `record(evaluation) -> TeamShiftRow`; `job_rows(evaluation) -> list[JobOutcomeRow]`; `rollup(level, key, period, start, end, scope)`; `summarize(rows, policy)` (official + labeled partial); `spread(rows)`; `job_patterns(...)`; superintendent attribution as of the shift start. Constants: `LEVELS = (team, superintendent, business_unit)`, `PERIODS = (shift, day, week, rolling30, month, quarter, year, custom)`, `MAX_DAYS = 400`, `DEFAULT_TARGET = 80`, node `UNASSIGNED`. |
 | `focus/performance/details.py` | Evidence retention: `DEFAULT_KEEP_DAYS = 90`, `MIN_KEEP_DAYS = 7`; report by default, `--apply` purges through `focus.usp_PurgeEvaluationEvidence` only for evidence whose team-shift job record carries the current evaluation; writes a `focus.RetentionRun` receipt. |
-| `focus/web/performance_api.py` (read service; routes in stage 26) | `GET /api/v1/performance` (one team-shift or the caller's teams), `/performance/history`, `/performance/rollup?level=&key=&period=&start=&end=`, `/performance/jobs?…` — all from `vCurrentEvaluation`, `TeamShiftPerformance`, `JobOutcome`, `JobName`; components always returned beside the score. |
+| `focus/web/performance_api.py` (read service; routes in stage 26) | The operations `get_performance`, `get_performance_history`, `get_performance_rollup`, `get_performance_jobs` with exactly the params and `data` keys of `docs/reference/11_UI_AND_API.md` §7.6 (`/performance?shift_id&team`, `/performance/history?team`, `/performance/rollup?level&node&period&date&shift&by&target&from&to`, `/performance/jobs?level&node&period&date&shift&group&outcome&limit&from&to`) — all from `vCurrentEvaluation`, `EvaluationEvidence` (drill-down ≤ 90 days), `TeamShiftPerformance`, `JobOutcome`, `JobName`; components (incl. `base`, `final`, `attainment_a`, `adherence_h`) always returned beside the score. |
 | CLI | `python -m focus.cli evaluate --scope K [--as-of T] [--team T --shift-id S]`; `python -m focus.cli performance-ledger --scope K --from D --to D` (rebuild rows and job records from stored evaluations, idempotent); `python -m focus.cli performance-details --scope K [--apply]`. |
 | `tools/calibrate_scores.py` (outside `focus/`) | Read-only analysis: spread, flips, weight grid `WS = (0.5, 0.6, 0.7, 0.8, 0.9, 1.0)`, band sets, `swap_watch`, `stale_plans`, `by_shift_number`, `weekly`, supervisor grade check. Never writes a score; outputs stay in company storage on real data. |
 | `tools/right_work_score.py` (outside `focus/`) | The DEC-33 proposal for the owner (tiers MUST/PLAN/FILL, credit ρ); with flat tiers and ρ = 0.80 it must reproduce the stored canonical score for every team-shift. Nothing that grades, stores or shows a score reads it. |
 | Pipeline step | `evaluate` (role `evaluator`) after `collect_observations`, writing each new revision, its light row and its job record in one unit of work. |
+
+### 4.1 Data contracts (exact names; stages 23, 24, 26 and 30 depend on them)
+
+```python
+@dataclass(frozen=True)
+class Components:            # exact standard person-minutes; None = unknown (never 0)
+    B0: Fraction; B: Fraction; E: Fraction; D: Fraction; Cp: Fraction
+    U: Fraction | None; Uc: Fraction | None; O: Fraction | None
+    reasons: tuple[str, ...]  # unknown/neutral reasons collected while building
+
+@dataclass(frozen=True)
+class FormulaResult:
+    A: Fraction; H: Fraction; base: Fraction; final: Fraction   # exact
+    score: Decimal; grade: str                                    # the only rounded values
+
+@dataclass(frozen=True)
+class Evaluation:
+    evaluation_id: str; scope_key: str; series_key: str; kind: Literal["GOAL", "AGGREGATE"]; revision: int
+    supersedes: str | None; goal_id: str | None; team: str | None; shift_id: str | None
+    cutoff_utc: datetime; knowledge_time_utc: datetime
+    policy_id: str; policy_sha: str; policy_status: Literal["DEMONSTRATION", "OFFICIAL"]
+    goal_set_sha: str; evidence_sha: str
+    status: Literal["official", "demonstration", "neutral", "unknown"]; score: Decimal | None; grade: str | None
+    components: Components; result: FormulaResult | None; status_reasons: tuple[str, ...]
+    label: str                 # "DEMONSTRATION — not an approved labor grade" until OD-16
+```
+
+The payload stored in `focus.Evaluation.Payload` is the canonical JSON (stage 02 rules) of `Evaluation` with every
+`Fraction` written as the string `"n/d"` and every `Decimal` as a string; display columns (`B0Display` … `ODisplay`,
+`Score`) are derived from it and never read back into a computation. The evaluator calls the procedures with exactly the
+JSON shapes documented in the header of `sql/programmability/06_evaluation.sql`:
+
+| Procedure argument | Shape (keys) | Built by |
+| --- | --- | --- |
+| `@TeamShiftRowJson` (`usp_AppendEvaluation`) / `@RowJson` (`usp_UpsertTeamShiftPerformance`) | object: `scope_key, team, shift_id, production_day, shift_number, window_start_utc, window_end_utc, superintendent, superintendent_note, business_unit, status, evaluation_id, revision, goal_id, plan_of_record_id, plan_accepted_after_shift_start, policy_sha, b0, b, e, d, cp, u, uc, o, score, grade, hours_worked, hours_available, loss_by_cause_b64, components_b64, evaluated_at_utc` | `rollup.record` |
+| `@JobOutcomesJson` | array of `seq, soi, job_id, line_number, phase_kind, phase_ordinal, minutes, outcome, origin, out_of_sequence, causes, priority_tier` | `rollup.job_rows` |
+| `@EvidencePayloadGzip` | gzip of the canonical evidence JSON (unit facts, relief, off-plan, OOS, coverage, pending claims); `@EvidenceSha` = SHA-256 of the **uncompressed** bytes (the procedure re-checks it through `DECOMPRESS`) | `history.append` |
+
+Binary columns inside JSON travel base64 (`*_b64`); never convert an `nvarchar` to `varbinary` (UTF-16 bytes break the
+hash, L-51).
 
 ## 5. Rules
 
@@ -121,7 +161,55 @@ def status_and_score(c, policy, coverage_reasons):
     return status, r.score, r.grade, []
 ```
 
-`formula` and `round_half_up` exactly as `08_SCORING_AND_PERFORMANCE.md` §9 (half away from zero on the exact rational).
+`formula` and `round_half_up` exactly as `08_SCORING_AND_PERFORMANCE.md` §9 (half away from zero on the exact rational):
+
+```python
+def formula(B, E, Cp, Uc, O, policy) -> FormulaResult:          # only called with D > 0 and every input known
+    D  = B - E
+    wa = Fraction(policy.attainment_weight); wh = Fraction(policy.adherence_weight)   # "0.80"/"0.20" strings, exact
+    A  = min(Fraction(1), (Cp + Uc) / D)
+    H  = min(Fraction(1), Cp / D)
+    base  = 100 * (wa * A + wh * H)
+    final = min(Fraction(policy.shift_cap), max(Fraction(0), base - 100 * O / D))   # clamp [0, 100]
+    score = round_half_up(final, policy.round_decimals)                              # the ONLY rounding
+    return FormulaResult(A, H, base, final, score, grade_for(score, policy))
+
+def round_half_up(x: Fraction, decimals: int) -> Decimal:        # x >= 0 after the clamp
+    scaled = x * 10**decimals
+    q, r = divmod(scaled.numerator, scaled.denominator)
+    if 2 * r >= scaled.denominator: q += 1
+    return Decimal(q).scaleb(-decimals)
+
+def grade_for(score: Decimal, policy) -> str:                    # bands on the displayed score
+    for letter, floor in policy.bands:                           # [["A",90],["B",80],["C",70],["D",60]], descending
+        if score >= Decimal(floor): return letter
+    return "F"
+
+def score_policy_errors(policy) -> list[str]:
+    errors = []
+    if Fraction(policy.attainment_weight) + Fraction(policy.adherence_weight) != 1: errors.append("SCORE_POLICY_INVALID: weights")
+    if not 0 <= Fraction(policy.oos_rate) <= 1:                                     errors.append("SCORE_POLICY_INVALID: oos_rate")
+    if [f for _, f in policy.bands] != sorted({f for _, f in policy.bands}, reverse=True): errors.append("SCORE_POLICY_INVALID: bands")
+    if policy.rounding != "HALF_UP_ONCE_AFTER_SUMS" or policy.shift_cap != 100:   errors.append("SCORE_POLICY_INVALID: rounding")
+    if policy.status == "OFFICIAL" and not policy.approval_ref:                     errors.append("SCORE_POLICY_UNAPPROVED")
+    if policy.personal_grades_enabled:                                              errors.append("SCORE_POLICY_INVALID: personal")
+    return errors                                                 # taxonomy checks live in disruption.py (POLICY_TAXONOMY_MISMATCH)
+```
+
+A weight is never a binary float: `Fraction("0.80")` is exactly 4/5. Reading a weight with `float()` is a defect.
+
+### 6.1a Worked examples (assert every one; they are the stage's contract)
+
+| Inputs (spm) | Work | Score |
+| --- | --- | --- |
+| B 600 (ten one-hour jobs), Cp 480, Uc 240 | A = min(1, 720/600) = 1; H = 480/600 = 4/5; 100·(4/5 + 1/5·4/5) | **96.0** A |
+| same, the two missed jobs excused (E 120) | D 480; A = 1; H = 1 | **100.0** A |
+| same, no extra work | A = H = 4/5 | **80.0** B |
+| B 1,000, E 100, Cp 720, U = Uc 80 | D 900; A = 800/900 = 8/9; H = 720/900 = 4/5; 100·(4/5·8/9 + 1/5·4/5) = 87.11… | **87.1** B |
+| B 200, Cp 200, planned OOS affected 200 | O = 1/10·200 = 20; 100 − 100·20/200 | **90.0** A |
+| two team-shifts D 400/Cp 200 and D 100/Cp 100 | pooled D 500, Cp 300 → A = H = 3/5 | **60.0** (never the 75 average) |
+| B 200, Cp 0, U 0 | A = H = 0 | **0.0** F (no free 20 or 30 points, L-01) |
+| an equal swap of x planned minutes for x unplanned while A < 1 | score = 100·(Cp + 4/5·Uc)/D, so the swap costs exactly 20·x/D points | L-04 |
 
 ### 6.2 Evaluation ids and series
 
@@ -160,6 +248,22 @@ Superintendent as of the shift start: from the org chart admitted with the sourc
 time; the team reports to the superintendent most members name at the shift start; a tie or split is flagged in
 `SuperintendentNote`).
 
+### 6.4a Periods, production days and stored aggregates
+
+- A team-shift belongs to the **production day** stage 10 assigned to its shift (stored as `ProductionDay` on the light
+  row); a night shift that crosses midnight belongs to the production day it starts on. Rollups select rows by
+  `ProductionDay` (site calendar dates), never by UTC timestamps.
+- `day` = one production day; `week` = the ISO week (Monday–Sunday) containing `date`; `rolling30` = the 30 calendar
+  days ending on `date` inclusive; `month`, `quarter`, `year` = the calendar period containing `date`; `custom` =
+  `from`…`to` inclusive, at most `performance.rollup_max_custom_days` (400) days, else `PERIOD_TOO_LONG`; `shift`
+  narrows any period to S1, S2 or S3.
+- `by` (`shift`/`day`/`week`/`month`/`quarter`) returns a `series[]` of the same pooled computation per sub-period;
+  `children[]` lists the next level down (business unit → superintendents → teams), each pooled the same way.
+- Aggregates are computed on read. A closed period is stored as an `AGGREGATE` evaluation (series
+  `AGG:<level>:<node>:<period>:<start>:<end>`) only when a report freezes it (`performance-ledger --freeze-period`), so a
+  later correction shows up as revision 2 of that series instead of silently changing a published figure. An
+  `AGGREGATE` revision never carries a team-shift row (`usp_AppendEvaluation` refuses one with error 51808).
+
 ### 6.5 Evidence retention
 
 ```text
@@ -194,9 +298,26 @@ exact components and applies the formula once.
 - Rollups: `SHIFTS_NOT_SCORED: k of n`, `MIXED_POLICY`, `COMPONENT_UNKNOWN`, `MEMBER_UNKNOWN`, `OUT_OF_SCOPE`,
   `PERIOD_TOO_LONG` (> 400 days).
 - Retention: `KEEP_DAYS_TOO_SHORT` (< 7), `DETAILS_EXPIRED` on reads.
-- Storage (`usp_AppendEvaluation` 51800–51849): `HEAD_MOVED` → re-read and retry (bounded); `REVISION_SEQUENCE`,
-  `PAYLOAD_SHA_MISMATCH`, `EVIDENCE_SHA_MISMATCH`, `JOB_RECORD_DOES_NOT_ADD_UP`, `ROW_EVALUATION_MISMATCH` → defects:
-  fail the step, keep the previous head, report.
+- Storage (`usp_AppendEvaluation` / `usp_UpsertTeamShiftPerformance`, numbers 51800–51849; the repository maps each to
+  a typed exception):
+
+| Number | Code | Meaning | What the evaluator does |
+| --- | --- | --- | --- |
+| 51800 | `EVALUATION_SERIES_LOCK_UNAVAILABLE` | `sp_getapplock` on the series did not return within 10 s | retry the step (bounded, 3 attempts) |
+| 51801 | `HEAD_MOVED` | the head version is not the expected one | re-read the head, recompute the revision, retry (bounded) |
+| 51802 | `REVISION_SEQUENCE` | revision ≠ head revision + 1, or supersedes ≠ the current head | defect: fail the step, keep the head |
+| 51803 | `PAYLOAD_SHA_MISMATCH` | payload bytes do not hash to `@ContentSha` | defect (canonical bytes) |
+| 51804 | `EVIDENCE_SHA_MISMATCH` | `DECOMPRESS(evidence)` does not hash to `@EvidenceSha` | defect |
+| 51805 | `EVALUATION_ID_CONFLICT` | the id exists with other content | defect (id derivation) |
+| 51807 | `KEEP_DAYS_TOO_SHORT` | evidence retention < 7 days | policy defect |
+| 51808 | `ROW_FOR_AGGREGATE` | an AGGREGATE revision sent with a team-shift row or job record | defect |
+| 51809 | `ROW_REQUIRED` | a new GOAL revision sent without its team-shift row | defect |
+| 51810 | `ROW_EVALUATION_MISMATCH` | the row does not describe the evaluation it carries | defect |
+| 51812 | `JOB_RECORD_DOES_NOT_ADD_UP` | job rows ≠ B / Cp / E / U | defect: everything rolls back |
+| 51813 | `TEAM_SHIFT_ROW_INVALID` | the row JSON lacks `evaluation_id` or `components_b64` | defect |
+| 51821 | evidence guard | an UPDATE/DELETE of `EvaluationEvidence` outside the purge procedure | defect or tampering: alert |
+
+  A no-op (identical evidence, goal set and policy) returns `Appended = 0` and is not an error.
 
 ## 9. Tests to write
 
@@ -220,6 +341,14 @@ exact components and applies the formula once.
 | `test_only_score_py_computes_a_score` | Static guard over `focus/` (see rule 1) | A97 |
 | `test_right_work_tool_reproduces_the_canonical_score_at_todays_settings` | Flat tiers, ρ = 0.80 → equal to every stored score | — |
 | `test_evaluation_sql_round_trip` | On a disposable SQL Server 2022: append, replay, HEAD_MOVED race, job record mismatch refused and rolled back | A86 |
+| `test_property_more_planned_work_never_lowers_the_score` (hypothesis) | Move minutes from missed to earned → score never decreases | A57 |
+| `test_property_extra_work_never_lowers_and_idling_never_wins` (hypothesis) | Add Uc ≥ 0 → score never decreases; with A < 1 each extra minute adds exactly 80/D points | A84 |
+| `test_property_swap_costs_twenty_percent` (hypothesis) | Replace x planned minutes with x unplanned while A < 1 → score falls by exactly 20·x/D before rounding | A84 |
+| `test_property_score_bounded_and_rounded_once` (hypothesis) | 0 ≤ score ≤ 100; `round_half_up` applied once; recomputing from the stored exact components reproduces the stored score | A57 |
+| `test_property_pooling_is_order_independent` (hypothesis) | Any permutation or grouping of members → identical pooled score | A59 |
+| `test_weights_are_exact_fractions` | Policy weights `"0.80"`/`"0.20"` → `Fraction(4, 5)`/`Fraction(1, 5)`; a float weight is rejected | A57 |
+| `test_rollup_periods_use_production_days` | A night shift starting 22:40 on Sunday belongs to that ISO week; rolling30 includes exactly 30 calendar days; custom 401 days → `PERIOD_TOO_LONG` | A85 |
+| `test_api_returns_components_beside_every_score` | `/performance`, `/performance/rollup` and `/performance/history` return the §7.6 keys; partial is labeled and never in `official` | A85 |
 
 ## 10. Lessons from the first build
 

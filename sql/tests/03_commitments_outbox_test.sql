@@ -1,5 +1,6 @@
 -- 03_commitments_outbox_test.sql — delivery hysteresis persistence (A49/A50 in-DB parts) and outbox append-only rules.
--- Depends on 02 (accepted plan PLN-111…).
+-- requires: 01_source_runs_test.sql 02_publication_test.sql
+-- (uses the accepted plan PLN-111…)
 SET NOCOUNT ON;
 SET XACT_ABORT OFF;
 DECLARE @scope nvarchar(128) = N'SITE=DEMO;PROGRAM=787', @pln varchar(80) = 'PLN-' + REPLICATE('1', 64);

@@ -80,7 +80,7 @@ tables:
     columns:
       - ScopeKey nvarchar(128) NOT NULL | Business scope.
       - LineNumber int NOT NULL | Aircraft line.
-      - AcceptedPlanId varchar(80) NOT NULL | Accepted plan whose forecast produced the projection (policy commitment.plan_purpose; fixture FORECAST, OD-14).
+      - AcceptedPlanId varchar(80) NOT NULL | Accepted plan whose forecast produced the projection (policy forecast.delivery_commitment_purpose; fixture FORECAST, OD-14).
       - Decision varchar(16) NOT NULL | ESTABLISHED, HOLD, PENDING, CONFIRMED, BAD_NEWS, UNKNOWN or COHORT_EXIT.
       - RawProjectionDate date NULL | Raw projected delivery date (NULL when finish unknown).
       - DeltaDays int NULL | RawProjectionDate − CurrentDate in signed calendar days.

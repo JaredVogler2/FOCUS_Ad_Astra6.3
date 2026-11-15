@@ -42,27 +42,30 @@ tables:
     lifecycle: immutable
     retention: forever (every plan, goal and evaluation references its policy)
     columns:
-      - PolicyId varchar(80) NOT NULL | POL-<sha256 of canonical payload>.
+      - PolicyId varchar(80) NOT NULL | POL-<content sha>: SHA-256 of the canonical merged document (unique per revision).
       - PolicyKey varchar(64) NOT NULL | Bundle name, e.g. rebuild-v1, grading-demo-v1, shift-fixture-v1.
       - Revision int NOT NULL | Monotonic revision within (PolicyKey, ScopeKey, Purpose).
       - ScopeKey nvarchar(128) NOT NULL | Business scope the policy applies to (site/program), e.g. SITE=DEMO;PROGRAM=787.
-      - Purpose varchar(16) NOT NULL | ALL, EXECUTABLE, FORECAST, SCENARIO or GRADING.
+      - Purpose varchar(16) NOT NULL | ALL, EXECUTABLE, FORECAST, SCENARIO, GRADING or GRIDIRON.
       - Status varchar(16) NOT NULL | DEMONSTRATION or OFFICIAL. OFFICIAL requires ApprovalRef (owner approval receipt).
       - ApprovalRef nvarchar(256) NULL | Owner approval reference (e.g. the decision id and date). NULL for demonstration policies.
       - AuthoritySubject nvarchar(128) NULL | Who registered the revision.
       - EffectiveFromUtc datetime2(6) NOT NULL | First instant the revision may be used.
       - EffectiveToUtc datetime2(6) NULL | Exclusive end; NULL while current.
-      - ContentSha char(64) NOT NULL | SHA-256 of the canonical payload.
+      - ContentSha char(64) NOT NULL | SHA-256 of the canonical merged document (integrity; PolicyId derives from it).
+      - SemanticSha char(64) NOT NULL | SHA-256 of {policy_key, scope, mode, purpose, values{value, unit, authority}} — no revision, refs or notes. The PolicySha plans and evaluations bind; a text-only correction keeps it, so it neither invalidates the incumbent nor mixes evaluation policies.
       - Payload varbinary(max) NOT NULL | Canonical JSON of every key, value, unit and authority label.
       - CreatedAtUtc datetime2(6) NOT NULL DEFAULT SYSUTCDATETIME() | Insert time.
     pk: [PolicyId]
     unique:
       UX_Policy_KeyRevision: [PolicyKey, ScopeKey, Purpose, Revision]
     checks:
-      CK_Policy_Purpose: "Purpose IN ('ALL','EXECUTABLE','FORECAST','SCENARIO','GRADING')"
+      CK_Policy_Purpose: "Purpose IN ('ALL','EXECUTABLE','FORECAST','SCENARIO','GRADING','GRIDIRON')"
       CK_Policy_Status: "Status IN ('DEMONSTRATION','OFFICIAL')"
       CK_Policy_Official: "Status = 'DEMONSTRATION' OR ApprovalRef IS NOT NULL"
       CK_Policy_Effective: "EffectiveToUtc IS NULL OR EffectiveToUtc > EffectiveFromUtc"
+    indexes:
+      IX_Policy_Semantic: {cols: [SemanticSha], include: [PolicyKey, Revision, Purpose]}
     rules:
       - Code never reads a constant from anywhere but the active policy revision (no hard-coded numbers).
       - An open_decision value is usable in fixture mode only; in live mode it raises a readiness gap named by its OD id.

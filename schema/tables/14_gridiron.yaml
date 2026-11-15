@@ -28,7 +28,7 @@ tables:
       - Status varchar(16) NOT NULL | DEMONSTRATION or APPROVED. APPROVED requires ApprovalRef (OD-20 for any live league; OD-19 additionally for live player cards).
       - ApprovalRef nvarchar(256) NULL | Owner/governance approval reference; NULL for demonstration policies.
       - PlayerCardsEnabled bit NOT NULL | Mirror of gridiron.player_cards.enabled. Live leagues may use 1 only with an APPROVED policy (checked by the worker and API, A92).
-      - PublicIndividualLeaderboards bit NOT NULL | Mirror of gridiron.leaderboards.public_individual (default 0).
+      - PublicIndividualLeaderboards bit NOT NULL | Mirror of gridiron.individual_leaderboard.enabled (default 0).
       - EngineVersion varchar(32) NOT NULL | Simulation engine version the policy targets, e.g. gridiron-sim-2.
       - ContentSha char(64) NOT NULL | SHA-256 of the canonical payload.
       - Payload varbinary(max) NOT NULL | Canonical JSON of every key, value, unit and authority label (12_GRIDIRON.md §11).
@@ -521,7 +521,7 @@ tables:
       rationals with contributing FOCUS ids (evaluation and job ids — never person ids). Franchise receipts are visible to
       league viewers; player receipts are own-scope only and purged after the policy period.
     grain: one row per (RatingRunId, SubjectKind, SubjectId, MeasureCode)
-    writer: focus_gridiron_worker; focus_retention via gridiron.usp_PurgePlayerEvidence (player rows only)
+    writer: focus_gridiron_worker; focus_retention via gridiron.usp_PurgePlayerEvidence and gridiron.usp_ErasePlayerEvidence (player rows only)
     readers: [focus_gridiron_worker, focus_app_reader (scoped)]
     lifecycle: immutable
     trigger_error: 52061
@@ -561,12 +561,12 @@ tables:
       OPT_IN; never for avatars, never for opted-out people. Uses the same measure definitions restricted to the person's
       crew assignments in the team's plans of record. Ratings affect only who is credited in the game log, never results.
     grain: one row per (RatingRunId, PlayerId)
-    writer: focus_gridiron_worker; focus_retention via gridiron.usp_PurgePlayerEvidence
+    writer: focus_gridiron_worker; focus_retention via gridiron.usp_PurgePlayerEvidence and gridiron.usp_ErasePlayerEvidence
     readers: [focus_gridiron_worker, focus_app_reader (own card only; synthetic players open in FIXTURE leagues)]
     lifecycle: immutable
     trigger_error: 52062
     retention_delete: true
-    retention: gridiron.retention.player_evidence_days (demo 400); purged on erasure request
+    retention: gridiron.retention.player_evidence_days (demo 400); erased at once on request (gridiron.usp_ErasePlayerEvidence)
     columns:
       - RatingRunId varchar(80) NOT NULL | Rating run.
       - PlayerId varchar(80) NOT NULL | SYNTHETIC_PERSON or ENROLLED_PERSON player.
@@ -591,7 +591,7 @@ tables:
     kind: gridiron
     purpose: One attribute of a person-player's rating run (own-scope drill-down).
     grain: one row per (RatingRunId, PlayerId, AttributeCode)
-    writer: focus_gridiron_worker; focus_retention via gridiron.usp_PurgePlayerEvidence
+    writer: focus_gridiron_worker; focus_retention via gridiron.usp_PurgePlayerEvidence and gridiron.usp_ErasePlayerEvidence
     readers: [focus_gridiron_worker, focus_app_reader (own card only)]
     lifecycle: immutable
     trigger_error: 52063
@@ -621,7 +621,7 @@ tables:
       Position-fit ratings of a person-player (policy matrix × attribute ratings). Used only to choose the starting lineup
       and to weight who is credited in the game log — demonstration game-position affinities, never workplace evaluations.
     grain: one row per (RatingRunId, PlayerId, PositionCode)
-    writer: focus_gridiron_worker; focus_retention via gridiron.usp_PurgePlayerEvidence
+    writer: focus_gridiron_worker; focus_retention via gridiron.usp_PurgePlayerEvidence and gridiron.usp_ErasePlayerEvidence
     readers: [focus_gridiron_worker, focus_app_reader (own card only)]
     lifecycle: immutable
     trigger_error: 52064
@@ -699,7 +699,7 @@ tables:
       - RatingRunId varchar(80) NOT NULL | Frozen rating run of the fixture's week used for this result.
       - Outcome varchar(16) NOT NULL | SIMULATED, RATING_UNKNOWN or VOIDED.
       - EngineVersion varchar(32) NOT NULL | e.g. gridiron-sim-2.
-      - Seed bigint NULL | sha256(engine|league|season|week|slot|revision) first 8 bytes & 0x7FFFFFFFFFFFFFFF (fits bigint); NULL unless SIMULATED.
+      - Seed bigint NULL | sha256('gridiron-seed'|engine|league|season|week number|slot) first 8 bytes & 0x7FFFFFFFFFFFFFFF (fits bigint; identical for every revision of the fixture, so unchanged ratings replay byte-identically); NULL unless SIMULATED.
       - HomePoints smallint NULL | Home points (SIMULATED only).
       - AwayPoints smallint NULL | Away points (SIMULATED only).
       - WentToOvertime bit NULL | 1 when playoff overtime rounds were played.

@@ -102,15 +102,28 @@ SourceRun(id, scope, idempotency_key, mode, status: CAPTURING|COMPLETE|REJECTED,
           datasets, manifest_sha)
 PlanningSnapshot(id, source_run_id, policy_id, namespace, census, jobs, phases, edges, durations, role_demands,
                  requirements, holdings, pools, availability, calendars, shifts, raw_cs_rows, cs_facts, shortages,
-                 release_milestones, economics, carry_in, incumbent_plan_id, readiness_gaps, transport_index, sha)
+                 release_milestones, rework_links, economics, carry_in, incumbent_plan_id, readiness_gaps, transport_index, sha)
 
 WORK / GRAPH
 Job(key, status, team, station, model, customer, parent_key, rework_class, flow_standard, total_mechanics,
     earliest, actual_start, actual_complete, performed_elapsed, remaining_elapsed, disposition, reasons)
-Edge(id, pred:PhaseKey, succ:PhaseKey, type: FS|SS|FF|SF|CONCURRENT|NONCONCURRENT, lag_minutes:int, hard:bool,
-     basis: TEMPLATE|REWORK|PART|QA|SEGMENT, raw_type:str|None, evidence)
+Phase(key:PhaseKey, id, job, line, kind: WORK|IP_QA|FINAL_QA|OTHER_BUYOFF|RELEASE, ordinal, sequence_in_job,
+      elapsed_minutes, standard_person_minutes, parent_elapsed_minutes, role_demands, status: OPEN|COMPLETE,
+      actual_start, actual_end, is_parallel_branch, buyoff_kind, hold_after_work_minutes, hold_evidence,
+      retained_crew_from, label)                      # full contract: prompt 12 §4
+Edge(id, pred:NodeId, succ:NodeId, type: FS|SS|FF|SF|CONCURRENT|NONCONCURRENT, lag_minutes:int, hard:bool,
+     basis: TEMPLATE|REWORK|PART|QA|SEGMENT, rule:str, raw_type:str|None, evidence)
+     # NodeId = a PHS- phase id or a REL- release-milestone id; rule = SOURCE_PNET | BRIDGED_PNET | REWORK_INJECTED |
+     # REWORK_CONTINUATION_HOLD | REWORK_CLOSURE_HOLD | REWORK_REOPENED_ROOT | PART_RELEASE | QA_PARALLEL_BRANCH |
+     # AND_RELEASE | PHASE_CHAIN (persisted in focus.SnapshotEdge.Basis); id = digest_id("EDG", (pred, succ, type, lag, rule))
+     # — hardness is merged, not identity (prompt 11 §4.1)
 ReleaseMilestone(id, kind: PART|QA|REWORK|ENGINEERING, scope_keys, forecast_at, ready_at,
                  status: unknown|conditional|confirmed|revoked, precision: TIMESTAMP|DATE, evidence)
+                 # id REL-…; a REVOKED milestone blocks again (DC-04: an unknown date blocks every plan; a reopened
+                 # part blocks the EXECUTABLE plan only; reopened with no ETA/ECD → UNKNOWN_ECD)
+ReworkLink(line, child_job, child_soi, root_soi, parent_soi, root_job, rework_class, child_source_status,
+           link_status: LINKED|QUARANTINED|UNRESOLVED, injection_basis: REWORK_INJECTED|REWORK_CONTINUATION_HOLD|
+           REWORK_CLOSURE_HOLD|REWORK_REOPENED_ROOT|NONE, defect_origin_team, reasons, evidence)   # prompt 11 §4
 DurationEstimate(phase, elapsed_minutes, standard_person_minutes, basis, statistic, n, crew_profile, method, policy_id)
 CSFacts(line, station, mbu, load_id, earliest_at, gate_date, hard_latest_at, due_proxy_at, raw_fields, semantics_status, evidence)
 

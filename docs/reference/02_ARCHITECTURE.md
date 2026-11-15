@@ -15,7 +15,7 @@ One installable Python 3.12 package, `focus`, provides:
    every aircraft with open work through delivery at the lowest late-delivery cost, validates the plan independently, stages
    and reads it back, signs and accepts it, and publishes the plan's read model — within 20 minutes of the cut (D-28);
 2. an **evaluation pipeline** that runs after each shift's credit window closes: it collects verified observations and scores
-   every team-shift against the plan accepted before that shift started (D-26, D-27), then updates the Gridiron league;
+   every team-shift against the plan finalized before that shift started (D-26, D-27), then updates the Gridiron league;
 3. a **web application** (Flask, iOS and Classic layouts, typed JSON API, optional read-only MCP) that **only displays** what the
    pipelines published, and enqueues commands (scenarios, amendments, claims, decisions, IE reviews, explanations) as durable
    worker runs.
@@ -32,9 +32,9 @@ role's credentials. The web process never schedules, stages, signs, accepts, acq
 | --- | --- | --- | --- | --- |
 | `web` | Posit Connect (first), VMware Tanzu (second), Waitress on Windows/Linux | Serves pages, `/api/v1`, `/health/*`, optional `/mcp`; scope-before-fetch reads of read models; enqueues commands (202) | `focus_app_reader` + `focus_app_command` | session secret only |
 | `source` | Pipeline runner (GitLab job / Tanzu task / scheduler) | Staging receipt check, acquisition, admission, readiness gaps, team inference, duration statistics, snapshot + snapshot projections, source head | `focus_source_worker` | source read login |
-| `app` | Pipeline runner (≥ 4 vCPU, 16 GB) and the compute worker | Scheduling (full solve / repair), in-search validation, FINAL validation, scenarios, explanations, dispatch checks | `focus_pipeline_worker` | — |
+| `app` | Pipeline runner (≥ 4 vCPU, 16 GB) and the compute worker | Scheduling (full solve / repair), in-search validation, FINAL validation, read-model re-hash and twin trigger (`project_*`), scenarios (snapshots only through `focus.usp_InsertScenarioSnapshot`), explanations, dispatch checks | `focus_pipeline_worker` | — |
 | `stager` | Pipeline runner | Private unsigned stage, exact readback, independent READBACK validation | `focus_stager` | — |
-| `signer` | Pipeline runner (protected environment) | Verifies stage bytes + clean READBACK receipt, signs, accepts (plan + goals + read model + head last), records delivery observations | `focus_signer` | **signing key** (only here) |
+| `signer` | Pipeline runner (protected environment) | Verifies stage bytes + clean READBACK receipt, signs, accepts (`usp_AcceptPlan`: plan + goals, no head move), writes the read model + signed manifest, finalizes (`usp_FinalizePlanAcceptance`: rows = manifest, head last), records commitment results and delivery observations | `focus_signer` | **signing key** (only here) |
 | `evaluator` | Pipeline runner and the evaluator worker | Observation collection, lifecycle facts, claims/decisions/amendments, canonical evaluations, rollup rows, job records, recognition | `focus_evaluator` | — |
 | `gridiron` | Pipeline runner (after `evaluate`) | Weekly Gridiron evidence, ratings, games, standings | `focus_gridiron_worker` | — |
 | `retention` | Scheduled job (off the critical path) | Purges only rebuildable projections and owner-approved expired evidence through purge procedures | `focus_retention` | — |
@@ -113,12 +113,15 @@ sequenceDiagram
     S->>Q: CompleteSourceRun · PromoteSourceHead (forward only)
     A->>Q: read snapshot · schedule EXECUTABLE (full solve or repair) · FINAL validation receipt
     T->>Q: StagePlan (exact bytes) · ReadPlanStage · independent READBACK validation receipt
-    G->>Q: AcceptPlan: PublishedPlan + FrozenGoal/GoalUnit + read model + manifest + PlanHead LAST (one transaction)
-    Note over S,G: window ends at this commit (≤ 20 min after the cut, D-28)
-    W->>Q: dashboards read the new head's read model (never the payload)
+    G->>Q: usp_AcceptPlan: PublishedPlan + FrozenGoal/GoalUnit (no head move)
+    G->>Q: bulk insert read model + CommitmentResult + signed PlanProjectionManifest
+    G->>Q: usp_FinalizePlanAcceptance: row counts = manifest, then PlanHead LAST
+    Note over S,G: window ends at the finalize commit (≤ 20 min after the cut, D-28)
+    W->>Q: dashboards read the new head's read model through vCurrentPlan (never the payload)
+    A->>Q: project_executable: re-hash the read model to the manifest · enqueue twin_build
     A->>Q: schedule FORECAST on the same snapshot · validate
     T->>Q: stage + readback FORECAST
-    G->>Q: accept FORECAST · RecordDeliveryObservation per aircraft (hysteresis)
+    G->>Q: accept + read model + finalize FORECAST · RecordDeliveryObservation per aircraft · RecordDeliveryReceipt
     Note over W: during the shift: Team Lead, My Day, Gantt; every action rechecked by dispatch_check
     Note over P,E: credit deadline + 5 min (wall end + authorized OT)
     P->>Q: stage observation feeds + producer receipts
@@ -140,12 +143,17 @@ Numbered narrative (each step's role, needs and failure behavior are in [10 §2]
 4. **Validate (app).** FINAL validation with every required check; zero violations and zero required skips or nothing is staged.
 5. **Stage and read back (stager).** Exact canonical bytes staged privately; read back byte for byte; validated again from the
    snapshot (READBACK receipt). The previous head is untouched.
-6. **Sign and accept (signer).** The signer verifies the staged bytes' hash and the clean READBACK receipt bound to them (it does
-   not reload the snapshot), signs (`FOCUS_PLAN_V1`), and in **one transaction** writes the published plan, frozen goals and
-   earning units, the plan read model and its signed manifest (`FOCUS_DISPLAY_V1`), then moves the plan head **last**. The
-   20-minute window ends at this commit. A plan accepted after its shift started is a proposal for that shift (D-26).
+6. **Sign, accept, project, finalize (signer).** The signer verifies the staged bytes' hash and the clean READBACK receipt bound
+   to them (it does not load the snapshot payload), signs (`FOCUS_PLAN_V1`) and verifies the signature; `usp_AcceptPlan` writes
+   the published plan, frozen goals and earning units in one transaction **without moving the head**; the signer then
+   bulk-inserts the plan read model, the commitment results and the signed manifest (`FOCUS_DISPLAY_V1`); finally
+   `usp_FinalizePlanAcceptance` checks that the stored row counts equal the manifest and moves the plan head **last** (expected
+   version, forward only). The 20-minute window ends at the finalize commit; until then the previous head stays current. A plan
+   whose finalize commits after its shift started is a proposal for that shift (D-26).
 7. **Forecast (app → stager → signer).** Same snapshot, conditional facts labeled; runs after the executable acceptance step is
-   terminal (even when the executable plan failed); its acceptance records the per-aircraft delivery observations.
+   terminal (even when the executable plan failed); after its finalize the signer records the per-aircraft delivery
+   observations (`usp_RecordDeliveryObservation`, optimistic version, THROW 51420 → re-read and re-derive) and one
+   `usp_RecordDeliveryReceipt`. The app role's `project_*` steps re-hash each read model and enqueue the twin build.
 8. **During the shift.** Leads and mechanics read the accepted plan; every action is rechecked against current facts
    (`dispatch_check`), and adverse facts block the action and raise a repair request.
 9. **Evaluation (evaluator, after credit deadline + 5 min).** Observation feeds with producer receipts → lifecycle facts →
@@ -163,7 +171,9 @@ Numbered narrative (each step's role, needs and failure behavior are in [10 §2]
 | **Current executable action** | Accepted executable plan rechecked now | An action whose certs, attendance, crew, graph, QA, parts, calendar, CS and source freshness hold right now | Treating a stale accepted plan as executable |
 
 A `SCENARIO` candidate is a fifth, isolated kind: it lives in its own snapshot namespace and can never be staged or accepted
-(`PURPOSE_NOT_PUBLISHABLE`).
+(`PURPOSE_NOT_PUBLISHABLE`). Scenario snapshots are created **only** through `focus.usp_InsertScenarioSnapshot` (namespace
+`SCENARIO`, copied from an existing immutable base snapshot, content hash checked); `focus_pipeline_worker` has no INSERT on
+`focus.Snapshot`, so LIVE/FIXTURE snapshots come only from the source worker's admission.
 
 ## 6. Persistence and the repository protocol
 
@@ -200,15 +210,15 @@ with the reason.
 
 **Integrity chain.** Canonical payloads (UTF-8 canonical JSON, gzip where large) carry a SHA-256 `ContentSha`; ids are
 deterministic (`PREFIX-<sha256>`, C60); heads move by optimistic version under `sp_getapplock`; history is append-only with
-generated lifecycle triggers. Read models are projections verified by a signed manifest; retention deletes only projections and
-owner-approved expired evidence (D-24, D-25).
+generated lifecycle triggers. Read models are projections bound to a signed manifest (the head moves only after the stored row
+counts equal it); retention deletes only projections and owner-approved expired evidence (D-24, D-25).
 
 ## 7. What the web application reads — and never reads
 
 | Reads (GET) | Never reads |
 | --- | --- |
 | Heads (`SourceHead`, `PlanHead`, `EvaluationHead`, `ObservationHead`) | Snapshot payloads (`focus.Snapshot.PayloadGzip`) |
-| The current plan's read model (`PlanAssignment`, `PlanCrewMember`, `PlanDuty`, `PlanJobDisposition`, `PlanAircraftOutcome`) after verifying its `PlanProjectionManifest` signature against the acceptance receipt | Plan payloads (`PlanStage.PayloadGzip`, candidate payloads) |
+| The current plan's read model (`PlanAssignment`, `PlanCrewMember`, `PlanDuty`, `PlanJobDisposition`, `PlanAircraftOutcome`) through `focus.vCurrentPlan`, after checking the binding head → `PublishedPlan.ProjectionManifestSha` = `PlanProjectionManifest.ManifestSha` | Plan payloads (`PlanStage.PayloadGzip`, candidate payloads) |
 | Snapshot projections (S05–S07: jobs, readiness reasons, pools, eligibility, economics summary) of the head snapshot | Source tables (`WEB_APP.*`, `IE787.*`, `focus_stage.*`) |
 | `CommitmentResult`, `DeliveryCommitment` state, `ReadinessGap`, `PipelineRun`/`PipelineStep` status | Signing keys or any secret |
 | `vCurrentEvaluation`, `TeamShiftPerformance`, `JobOutcome`, `RecognitionEvent`, `BadgeAward` | Anything requiring a scheduler, validator or score computation |
@@ -228,10 +238,15 @@ aircraft one shift wrote up to 5.9 GB of parts (D-24) and had no SQL tables at a
 the web reads only small, pre-computed, signed projections — and makes them **relational**:
 
 - The signer computes the read-model rows from the signed payload (the candidate payload carries every label the rows need, so
-  no snapshot load is required), computes the manifest hash over the canonical rows in deterministic order, signs it under
-  `FOCUS_DISPLAY_V1`, and writes rows + manifest inside the acceptance transaction before the head moves.
-- The web verifies the manifest signature and binding (plan id, payload hash, scope, purpose, policy hash) once per head
-  version and caches the verdict; queries are ordinary indexed SQL with pagination.
+  no snapshot load is required), computes the manifest hash over the canonical rows in deterministic order, passes it to
+  `usp_AcceptPlan` (`ProjectionManifestSha`), bulk-inserts rows + manifest (signed under `FOCUS_DISPLAY_V1`), and calls
+  `usp_FinalizePlanAcceptance`, which refuses to move the head unless every stored row count equals the manifest
+  (51616 `PROJECTION_MANIFEST_MISSING_OR_MISMATCHED`, 51617 `READ_MODEL_ROW_COUNTS_DO_NOT_MATCH_THE_MANIFEST`).
+- The web **cannot** verify an HMAC signature (the symmetric key exists only in the signer environment; claiming verify-only
+  custody would be false). It checks the binding (head → plan → manifest sha, scope, purpose, policy) through
+  `focus.vCurrentPlan` once per head version and caches the verdict; row integrity rests on signer-only INSERT grants,
+  immutability triggers and the `project_*` step, which re-hashes the stored rows to the manifest sha (`READ_MODEL_MISMATCH`
+  → the plan is shown `DISPLAY_NOT_VERIFIED`). Queries are ordinary indexed SQL with pagination.
 - Retention purges rows of superseded plans after `retention.plan_read_model_keep_days` (keeping current heads and heads
   moved less than `retention.plan_read_model_grace_minutes` ago); `PlanAircraftOutcome` and the manifest are kept forever.
   A purged read model can be rebuilt from the stage payload and must hash to the signed manifest (`python -m focus.cli project
@@ -247,7 +262,9 @@ the web reads only small, pre-computed, signed projections — and makes them **
 - **Commands:** same-origin, `application/json`, CSRF token, schema-validated body (unknown fields rejected), idempotency key,
   optimistic `expected_version` where state changes; server-derived authority stored under `_server`; reply 202 with a worker
   run id.
-- **SQL:** one login per role; the app logins can never stage, sign or accept (grant tests A89, A98).
+- **SQL:** one login per role; the app logins can never stage, sign or accept (grant tests A89, A98); only `focus_signer`
+  executes `usp_AcceptPlan` and `usp_FinalizePlanAcceptance`; the compute role creates snapshots only through
+  `usp_InsertScenarioSnapshot` (SCENARIO namespace).
 - **Secrets:** environment or secret store only (`FOCUS_SESSION_SECRET`, `FOCUS_SQL_PASSWORD`, `FOCUS_SIGN_KEY_REF`,
   `FOCUS_BCAI_CREDENTIAL_REF`); never in logs, artifacts, prompts, cookies or receipts.
 - **Personal data:** person transport ids (`PER-…`) in read models; names never; people outside scope redacted; Gridiron player
@@ -260,9 +277,9 @@ the web reads only small, pre-computed, signed projections — and makes them **
 | Lever | Rule |
 | --- | --- |
 | Snapshot loads | At most **two cold loads** on the executable path: the scheduler and the stager. The signer never reloads the snapshot (it verifies the READBACK receipt bound to the exact bytes). The stager loads a compact, hash-bound validation input written at admission, not the whole snapshot. |
-| First pass vs search | The seed + economic redispatch must use at most `search.first_pass_max_share` (0.50) of `search.executable.budget_seconds`, so the improvement search gets real time (DEC-34, C66). |
+| First pass vs search | The seed + economic redispatch must use at most `optimizer.first_pass_budget_share` (0.5) of the purpose's budget (`optimizer.budget_seconds_by_purpose`, fallback `optimizer.budget_seconds`), else the receipt flags `FIRST_PASS_OVER_BUDGET`; the improvement search must get real time (DEC-34, C66). |
 | Repair mode | Shifts 2 and 3 repair the accepted plan (kept slots + cost-of-delay redispatch): at 50 aircraft the first build measured 51 s vs 174 s decode for +0.06% cost (D-22). |
-| Bulk writes | Read-model and projection rows go through bulk paths (R-14); one transaction per acceptance. |
+| Bulk writes | Read-model and projection rows go through bulk paths (R-14): one short transaction for `usp_AcceptPlan`, batched row inserts, one short transaction for `usp_FinalizePlanAcceptance` — no long transaction holds the publication applock during the bulk insert. |
 | Native kernel | Optional, byte-identical to the Python reference, protocol-versioned, prebuilt into the runner image (never compiled inside a live pipeline). Decision gate in stage 30. |
 | Memory | Scheduler process ≤ 8 GB at 50 aircraft (16 GB runner); web ≤ 1 GB working set (deploy ≥ 1.5 GB). |
 | Determinism | Fixed seed; move-bound stops; canonical ordering everywhere; the same inputs give byte-identical candidates and decision digests. |
@@ -276,4 +293,4 @@ registry → routes/OpenAPI/MCP · D-14 hosting (Posit Connect, then Tanzu) · D
 repair between full solves · D-23 web reads pre-computed projections · D-24 projection retention · D-25 rollup rows and job
 records · D-28 20-minute window · R-02 SQL system of record · R-03 schema per domain · R-04 deterministic ids · R-05 relational
 read model · R-06 one schema authority · R-07 every collection has a table · R-10 DB-API adapter · R-11 Gridiron consumer-only ·
-R-12 search budget · R-14 bulk writes. Full text: [04 Decisions and lessons](04_DECISIONS_AND_LESSONS.md).
+R-12 search budget · R-14 bulk writes · R-15 plan of record by finalize time. Full text: [04 Decisions and lessons](04_DECISIONS_AND_LESSONS.md).

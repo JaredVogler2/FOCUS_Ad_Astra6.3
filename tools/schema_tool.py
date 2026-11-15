@@ -144,6 +144,7 @@ class Table:
     update_allowed: list[str] = field(default_factory=list)   # columns that may change once, from NULL to a value
     retention_delete: bool = False            # DELETE allowed when SESSION_CONTEXT('focus_retention') = 1
     sealed_by: dict | None = None             # {column, ref} for lifecycle sealed_with_run
+    nulls_collide: list[str] = field(default_factory=list)   # UNIQUE constraints whose nullable columns may hold one NULL by design
 
     @property
     def fq(self) -> str:
@@ -155,6 +156,9 @@ class Table:
 
 class SpecError(Exception):
     pass
+
+
+LINT_WARNINGS: list[str] = []   # non-blocking findings; `generate --strict` (CI) fails on them
 
 
 def _flatten_yaml_scalar(c: object) -> str:
@@ -243,6 +247,7 @@ def load_spec(path: Path = SPEC) -> tuple[dict, list[Table]]:
                 update_allowed=list(t.get("update_allowed") or []),
                 retention_delete=bool(t.get("retention_delete", False)),
                 sealed_by=t.get("sealed_by"),
+                nulls_collide=list(t.get("nulls_collide") or []),
             )
         )
     return data, tables
@@ -305,6 +310,10 @@ def validate(data: dict, tables: list[Table]) -> list[str]:
             claim(f"PK_{t.schema}_{t.name}", t.fq, "pk")
         for uname, ucols in t.unique.items():
             claim(uname, t.fq, "unique")
+            nullable = [k.split()[0] for k in ucols if t.col(k.split()[0]) is not None and t.col(k.split()[0]).nullable]
+            if nullable and uname not in t.nulls_collide and t.kind != "source_existing":
+                LINT_WARNINGS.append(f"{t.fq}: UNIQUE {uname} includes nullable column(s) {nullable}; SQL Server treats NULLs as equal "
+                                     f"(only one NULL row passes). Declare `nulls_collide: [{uname}]` if that is intended, or use a filtered unique index.")
             for k in ucols:
                 if t.col(k.split()[0]) is None:
                     errors.append(f"{t.fq}: unique {uname} column {k} missing")
@@ -782,7 +791,7 @@ def render_grants(tables: list[Table], spec_sha: str) -> tuple[str, list[str]]:
     for role in sorted(roles):
         r = roles[role] or {}
         lines.append(f"-- {role}: {' '.join(str(r.get('purpose', '')).split())}")
-        excl = set(expand(r.get("select_exclude"), selectable + executable, role, "select_exclude"))
+        excl = set(expand(r.get("select_exclude"), selectable, role, "select_exclude"))   # SELECT only — never EXECUTE
         excl_cols: dict[str, set[str]] = {}
         for fqc in r.get("exclude_columns") or []:
             t, c = fqc.rsplit(".", 1)
@@ -814,8 +823,6 @@ def render_grants(tables: list[Table], spec_sha: str) -> tuple[str, list[str]]:
             sch, nm = obj.split(".")
             lines.append(f"GRANT UPDATE ON {q(sch)}.{q(nm)} ({', '.join(q(c) for c in cols)}) TO {q(role)};")
         for obj in expand(r.get("execute"), executable, role, "execute"):
-            if obj in excl:
-                continue
             sch, nm = obj.split(".")
             lines.append(f"GRANT EXECUTE ON {q(sch)}.{q(nm)} TO {q(role)};")
         lines.append("GO")
@@ -855,6 +862,7 @@ def generate(check_only: bool = False, strict: bool = False) -> int:
     outputs[DDL_DIR / "99_deferred_foreign_keys.sql"] = render_deferred_fks(data, tables, spec_sha)
     outputs[ROOT / "sql" / "programmability" / "01_append_only_triggers.sql"] = render_lifecycle_triggers(data, tables, spec_sha)
     grants_sql, grant_warnings = render_grants(tables, spec_sha)
+    grant_warnings = list(LINT_WARNINGS) + grant_warnings
     outputs[GRANTS_FILE] = grants_sql
     for w in grant_warnings:
         sys.stderr.write(f"WARNING: {w}\n")

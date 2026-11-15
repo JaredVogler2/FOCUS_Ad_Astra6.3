@@ -24,7 +24,7 @@ This stage makes sure you understand the system before you write code.
 2. **Run before every shift — three times a day — in at most 20 minutes** from the data cut to the accepted executable
    plan and the dashboard data that shows it. A pipeline gathers, admits, schedules, validates independently, stages,
    reads back, signs, accepts and publishes; the web application only displays what the pipeline published.
-3. **Score each team's shift** against the plan accepted before that shift started, in one formula, with a reviewed
+3. **Score each team's shift** against the plan published before that shift started, in one formula, with a reviewed
    excusal process so a team is not marked down for causes outside its control. **Gridiron** — a football-league
    presentation of the same canonical facts — makes the results engaging without becoming a second score.
 
@@ -113,7 +113,7 @@ Create the application root (default: a new repository/folder `focus-app/`; reco
 | 2026-10-31 | OD-01 | TOTAL_MECHANICS is the number of mechanics that must be on the job at once to work it. |
 | 2026-11-01 | D-22, D-23 | The pipeline publishes the executable plan first; dashboards read small precomputed data, never the whole plan. |
 | 2026-11-02 | OD-06 | The delivery due date is the planned unload at control station 744 plus a 2-day grace, as a whole local day. |
-| 2026-11-02 | D-26 | Each shift is scored against its own plan, the one accepted before the shift starts. "Adherence is job identity, not timing." |
+| 2026-11-02 | D-26 | Each shift is scored against its own plan, the one accepted before the shift starts (the rebuild reads "accepted" as *finalized*: published with the head moved). "Adherence is job identity, not timing." |
 | 2026-11-02 | D-25 | Performance for any team, superintendent or the business unit over any period; keep the jobs behind each score; per-unit evidence 90 days. |
 | 2026-11-10 | D-27 | "The teams should get credit because they burned energy getting the work done, but it shouldn't be as rewarded as working the right jobs. If they aren't rewarded they would rather sit stagnant than work ahead, and that isn't acceptable." Extra work earns 80%. |
 | 2026-11-10 | D-28 | "The scheduling is for production prior to each shift to set the plan. The data gathering and scheduling and dashboard should be ready to go within 20 minutes." |

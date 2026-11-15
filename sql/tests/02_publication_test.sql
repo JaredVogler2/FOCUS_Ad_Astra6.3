@@ -1,5 +1,6 @@
 -- 02_publication_test.sql — proves the acceptance protocol on the real engine (A48, A51, A52, A87-in-DB, A98-in-DB).
--- Depends on 01 (policy row, COMPLETE fixture run RUN-111…).
+-- requires: 01_source_runs_test.sql
+-- (uses its policy row and the COMPLETE fixture run RUN-111…)
 SET NOCOUNT ON;
 SET XACT_ABORT OFF;
 DECLARE @asg1 varchar(80) = 'ASG-' + REPLICATE('1', 64);

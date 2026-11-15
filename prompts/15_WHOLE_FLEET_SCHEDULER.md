@@ -4,7 +4,8 @@
 > `focus/engine/model.py` (`EngineContext`), `focus/engine/projections.py`, `focus/engine/max/optimizer/{greedy,urgency,
 > repair,continuity,neighborhoods,solver,orchestrator}.py`, the `schedule` and `benchmark` CLI commands, `focus.CandidatePlan`
 > rows · **Requirement IDs:** C01, C23, C26, C27, C43, C46, C47, C66 · **Acceptance cases:** A26, A38, A44, A45, A47
-> (search paths), A70, A79, A96
+> (search paths), A70, A79, A96, A33 (scheduling side: stage 12 builds the QA phases; the inspector-overlap and retained-crew
+> WAIT parts are proved only once phases are placed here)
 
 ## 1. Why this stage matters
 

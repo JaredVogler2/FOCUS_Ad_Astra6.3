@@ -131,10 +131,10 @@ tables:
       - SourceRunId varchar(80) NOT NULL | Owning run.
       - GapSeq int NOT NULL | Sequence within the run.
       - GapCode varchar(64) NOT NULL | Stable code from docs/reference/09_DATA_SOURCES.md §Gap codes.
-      - Scope varchar(16) NOT NULL | DATASET, POLICY, LINE, JOB, PERSON, TEAM or AIRCRAFT.
+      - Scope varchar(16) NOT NULL | RUN (e.g. CAPTURE_SKEW), DATASET, POLICY, LINE, JOB, PERSON, TEAM or AIRCRAFT.
       - Effect varchar(24) NOT NULL | BLOCKS_RUN, BLOCKS_EXECUTABLE, BLOCKS_ALL_PLANS, CONDITIONAL or INFO.
       - DatasetName varchar(64) NULL | Dataset that raised it.
-      - DecisionRef varchar(16) NULL | Open decision id (OD-02 … OD-18) when the gap exists because an owner decision is pending.
+      - DecisionRef varchar(16) NULL | Open decision id (OD-nn, docs/reference/04_DECISIONS_AND_LESSONS.md) when the gap exists because an owner decision is pending.
       - LineNumber int NULL | Aircraft line when line-scoped.
       - EntityKey nvarchar(256) NULL | Job/person/team transport id or native key when entity-scoped.
       - Detail nvarchar(400) NOT NULL | Human-readable reason (no personal data).
@@ -142,7 +142,7 @@ tables:
     fks:
       - {name: FK_ReadinessGap_SourceRun, cols: [SourceRunId], ref: "focus.SourceRun(SourceRunId)"}
     checks:
-      CK_ReadinessGap_Scope: "Scope IN ('DATASET','POLICY','LINE','JOB','PERSON','TEAM','AIRCRAFT')"
+      CK_ReadinessGap_Scope: "Scope IN ('RUN','DATASET','POLICY','LINE','JOB','PERSON','TEAM','AIRCRAFT')"
       CK_ReadinessGap_Effect: "Effect IN ('BLOCKS_RUN','BLOCKS_EXECUTABLE','BLOCKS_ALL_PLANS','CONDITIONAL','INFO')"
     indexes:
       IX_ReadinessGap_Code: {cols: [SourceRunId, GapCode], include: [Effect, LineNumber]}

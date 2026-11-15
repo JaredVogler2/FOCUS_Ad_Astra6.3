@@ -161,14 +161,30 @@ never recomputes the due.
 
 ### 4.3 Snapshot sections and projection rows
 
-- Snapshot payload: `calendars` (one `LineCalendar` per census line), `shifts` (every `Shift` in `horizon_dates`),
-  `cs_facts` (raw fields + resolved values + lineage), `due` per line, `coverage_gaps`.
-- Projection rows (stage 06 projection step, bulk path): `focus.SnapshotCalendarDay` (one row per line and date inside
+- Snapshot payload (fields of `PlanningSnapshot`, stage 02): `calendars` (one `LineCalendar` per census line), `shifts`
+  (every `Shift` in `horizon_dates`), `raw_cs_rows` (the captured active rows, for E_CS) and `cs_facts` (raw fields +
+  resolved values + lineage; the due of each line rides on its station-744 fact as `due_proxy`/`due_at`, or the unknown
+  cause); coverage and calendar gaps are `readiness_gaps` entries.
+- Projection rows (your mappers in `focus/data/work_projection.py`, the one S05 writer completed in prompt 12 §4.4 and
+  called by stage 06's projection step): `focus.SnapshotCalendarDay` (one row per line and date inside
   the admitted bounds; holes as `HOLE` rows; S1/S2 and S3 decisions), `focus.SnapshotShift` (every shift instance of the
   horizon), `focus.SnapshotControlStationFact` (every needed pair), and on `focus.SnapshotAircraft` the columns
   `CalendarStatus`, `CalendarLoadId`, `CalendarMinDate`, `CalendarMaxDate`, `CalendarHoles`, `CalendarConflictDays`,
   `CalendarRevision`, `Cs744LoadDate`, `Cs744UnloadDate`, `DueProxyDate`, `DueUtc`, `DueState`, `DueUnknownReason`,
   `CoverageGap`, `LastEligibleShiftEndUtc`.
+- Column map. `SnapshotCalendarDay`: `CalendarDate`, `DayStatus` (or `HOLE`), `RawDayStatus`, `Position`, `LoadId`,
+  `LastModifiedDate` ← `CalendarDay`; `S12Decision`, `S3Decision` ← `CalendarService.eligible` for S1/S2 and S3 of that
+  date. `SnapshotShift`: `ShiftId`, `Site`, `ShiftDate`, `ShiftNumber` ← `Shift.id/site/start_date/number`; `TimeZone`
+  ← `shift.timezone`; `StartLocal` ← local start wall time; `StartUtc`, `EndUtc`, `NoStartCutoffUtc` ← `start`, `end`,
+  `cutoff_instant`; `WallMinutes` ← `end − start`; `NominalRegularMinutes`, `OpenRegularMinutes`, `RegularCapMinutes`,
+  `NoStartCutoffCoord` ← `nominal_regular`, `open_minutes`, `regular_cap`, `cutoff_coord`; `RegularWindowsJson`,
+  `ProtectedWindowsJson` ← the windows as ISO pairs (protected with kind); `OtWindowStartUtc`, `OtWindowEndUtc`,
+  `OtMaxMinutes` ← the OT window and `maximum_ot_minutes`; `DstAdjusted`. `SnapshotControlStationFact`: one row per
+  needed pair, every `CSFact` field under its column name (`StationText`, `ControlStation`, `IsDueStation`, `Mbu`,
+  `LoadId`, `ActiveLoadIdsJson`, `LoadRefPos`, `LoadOffset`, `CsOpLoadDate`, `UnloadRefPos`, `UnloadOffset`,
+  `CsOpUnloadDate`, `DateMode`, `DateSemanticsStatus`, `FactStatus`, `ReasonCode`, `EarliestUtc`, `GateDate`,
+  `HardLatestUtc`, `DueProxyDate`, `DueUtc`, `SourceDatasetId`, `SourceRowOrdinalsJson`); `SourceTimezone` ← the site
+  zone used for the dates (R10.20).
 - Readiness gaps (`focus.ReadinessGap`): every code of §8 with its scope and effect.
 
 ## 5. Rules
@@ -253,10 +269,10 @@ never recomputes the due.
 - **R10.19 (C12)** A non-admitted CS fact blocks its jobs when `cs.required_for_scheduling = true`.
 - **R10.20 (C12)** **Date columns denote local site days.** `CALENDAR_DATE`, `CS_OP_LOAD` and `CS_OP_UNLOAD` are calendar
   days of the site and are turned into instants in the **site zone** (`shift.timezone`), never in the dataset's timestamp
-  zone. (The first build converted CS dates in the dataset zone; with the live map `{"*": "UTC"}` the earliest floor fell at
-  UTC midnight — 20:00 the previous evening on the floor — while the due used New York midnight. This rebuild resolves that
-  conflict this way and records it under OD-05 for the owner's confirmation; until confirmed, R10.18 keeps live jobs out of
-  executable plans anyway.)
+  zone (`docs/reference/09_DATA_SOURCES.md` §2.4, resolution DC-03). (The first build converted CS dates in the dataset zone;
+  with the live map `{"*": "UTC"}` the earliest floor fell at UTC midnight — 20:00 the previous evening on the floor —
+  while the due used New York midnight. Record the rule under OD-05 for the owner's confirmation; until confirmed, R10.18
+  keeps live jobs out of executable plans anyway.)
 
 **Delivery due (C41) and coverage (C58)**
 
@@ -271,7 +287,7 @@ never recomputes the due.
   conversion policy or site zone (`CS_CONVERSION_POLICY_MISSING`, `CS_SOURCE_TIMEZONE_MISSING`), an unresolvable unload
   anchor in offset mode (`CS_ANCHOR_UNRESOLVED`) or a null `CS_OP_UNLOAD` (`CS_UNLOAD_MISSING`); the aircraft's late cost
   is then unknown. A 744 row whose **`CS_OP_LOAD` is null** is a station gap (`CS_EARLIEST_MISSING`: the station-744 jobs
-  are blocked) but **does not erase the due** (data-source conflict C-10, resolved in `09_DATA_SOURCES.md`). No customer
+  are blocked) but **does not erase the due** (`09_DATA_SOURCES.md` §10, resolution DC-10). No customer
   delivery date exists in any source; nothing else may stand in for it.
 - **R10.23 (C58)** Coverage, per line with open work and an admitted calendar: no eligible shift ends after the cutoff →
   `CALENDAR_NO_DAYS_LEFT` (effect BLOCKS_ALL_PLANS for the line); the latest end of any eligible shift after the cut,
@@ -419,7 +435,7 @@ def build_cs_facts(rows, needed, receipt_loads, policy, site_tz, calendars, ds_i
         if len(loads) > 1: CONFLICT(CS_LOAD_CONFLICT, active_load_ids=loads); continue
         sigs = {(r.CS_OP_LOAD, r.CS_OP_UNLOAD, r.LOAD_OFFSET, r.UNLOAD_OFFSET, r.LOAD_REF_POS, r.UNLOAD_REF_POS, r.MBU) for r in rs}
         if len(sigs) > 1: CONFLICT(CS_ROW_CONFLICT); continue
-        # the two dates resolve independently: a missing earliest never erases the gate or the due (C-10)
+        # the two dates resolve independently: a missing earliest never erases the gate or the due (DC-10)
         earliest_date = r.CS_OP_LOAD if mode == RESOLVED else anchor_plus_offset(calendars[line], r.LOAD_REF_POS, r.LOAD_OFFSET)
         gate = r.CS_OP_UNLOAD if mode == RESOLVED else anchor_plus_offset(calendars[line], r.UNLOAD_REF_POS, r.UNLOAD_OFFSET)
         due_proxy = gate + timedelta(days=due.grace_days) if text == due.proxy_station and gate is not None else None
@@ -480,7 +496,7 @@ distinct signatures, min/max offsets, null load/unload dates, latest load time).
 | `GENERATION_SELECTED_BY_POLICY` | line gap INFO | `MAX_LOAD_ID` selector chose a load |
 | `CALENDAR_NO_DAYS_LEFT` | line gap BLOCKS_ALL_PLANS | no eligible shift ends after the cut |
 | `CALENDAR_ENDS_BEFORE_DUE` | line gap INFO | last eligible shift (OT included) ends at or before the due |
-| `HORIZON_UNKNOWN` | run gap BLOCKS_ALL_PLANS | no admitted calendar on any line |
+| `HORIZON_UNKNOWN` | RUN gap BLOCKS_ALL_PLANS | no admitted calendar on any line |
 | `SOURCE_TIMEZONE_POLICY_MISSING` | dataset gap BLOCKS_ALL_PLANS | no zone for `cday_op_plan` or `cs_windows` |
 | `CS_WINDOW_GAP`, `CS_STATION_UNPARSEABLE`, `CS_LOAD_CONFLICT`, `CS_ROW_CONFLICT`, `CS_EARLIEST_MISSING`, `CS_ANCHOR_UNRESOLVED`, `CS_CONVERSION_POLICY_MISSING`, `CS_SOURCE_TIMEZONE_MISSING` | job BLOCKED (when `cs.required_for_scheduling`) | §5 R10.15 |
 | `CS_DATE_SEMANTICS_UNCONFIRMED` | job executable-only (live) | OD-05 open |
@@ -525,12 +541,12 @@ Proposed new acceptance cases:
 ## 10. Lessons from the first build
 
 1. **Date-only CS and ECD values were converted in the dataset's timestamp zone**, so with the live `{"*": "UTC"}` map a
-   station's earliest start fell at 20:00 the previous evening while the due used New York midnight (conflict 3 of the
-   data extraction). R10.20 fixes it: local site days stay local site days.
+   station's earliest start fell at 20:00 the previous evening while the due used New York midnight (DC-03). R10.20
+   fixes it: local site days stay local site days.
 2. **The due depended on more than `CS_OP_UNLOAD`.** The first build computed the due only on a fully ADMITTED 744
    fact, so a 744 row with a null `CS_OP_LOAD` erased the due (and every late cost of that aircraft) although the docs
-   said only a null unload did (data-source conflict C-10). R10.22 resolves it: the due needs only an unambiguous,
-   resolved unload date; ambiguity (two loads, disagreeing duplicates) still makes it unknown. The tests pin every path.
+   said only a null unload did (DC-10). R10.22 resolves it: the due needs only an unambiguous, resolved unload date;
+   ambiguity (two loads, disagreeing duplicates) still makes it unknown. The tests pin every path.
 3. **The due grace and the recognition grace shared one policy key.** Separate keys now (`due.grace_days`,
    `gate.proxy_grace_days`).
 4. **A calendar that ends at the due date hides lateness** (D-30). The coverage gaps exist because a plan published with

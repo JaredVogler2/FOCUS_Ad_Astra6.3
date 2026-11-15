@@ -2,55 +2,63 @@
 #
 # The owner's question this domain answers in SQL: "which certifications does each job need (certs-to-jobs), which
 # certifications does each person hold and when (certs-to-people), and therefore who is eligible for each job".
+# Normative rules: docs/reference/07_CERTIFICATION_AND_ELIGIBILITY.md. Build prompts: prompts/07 and prompts/08.
 #
-# One rule authority: focus/eligibility.py (holdings coverage, bundles), focus/data/workforce.py (people, pools),
-# focus/data/qualifications.py (requirements, holdings). The Python authority WRITES these projections from the
-# immutable snapshot; SQL stores and joins them and never re-derives eligibility. Projections are lifecycle
-# mutable_projection: rebuildable from focus.Snapshot.PayloadGzip and verified by Snapshot.ProjectionManifestSha.
-# The single exception is focus.TeamInference, which is COMPUTED IN SQL (usp_InferMechanicTeams) inside the source
-# run while it is CAPTURING and sealed with the run (C07).
+# One rule authority: focus/eligibility.py (whole-interval coverage, bundles, held intervals), focus/data/workforce.py
+# (people, conflicts, pools, availability), focus/data/qualifications.py (requirements, holdings). The Python authority
+# WRITES these projections from the immutable snapshot; SQL stores and joins them and never re-derives eligibility.
+# Projections are lifecycle mutable_projection: rebuildable from focus.Snapshot.PayloadGzip and covered by
+# focus.Snapshot.ProjectionManifestSha. The single exception is focus.TeamInference, which is COMPUTED IN SQL by
+# focus.usp_InferMechanicTeams inside the source run while it is CAPTURING and is sealed with the run (C07).
 #
-# Id prefixes used here (register in docs/sql/00_SCHEMA_GUIDE.md §4): PER person, POOL pool, BND requirement bundle,
-# CRT certification code, HLD holding, AVL availability (pool membership).
+# Id prefixes introduced here (registry: docs/sql/00_SCHEMA_GUIDE.md §4): BND requirement bundle, CRT certification
+# code, HLD person holding, AVL pool-member availability. PER (person) and POOL (pool) are already registered.
+#
+# Exact text: every SQL predicate that selects rows by native text (team, person key, cert code) compares bytes
+# (CAST(x AS varbinary(n))) because SQL Server '=' ignores trailing spaces under every collation and case under the
+# default CI collation. Joins between these tables use the hash ids (PersonId, PoolId, BundleId, CertId), never text.
 tables:
   - name: focus.TeamInference
     domain: S06
     kind: snapshot
     purpose: >-
       SQL-owned mechanic home-team inference for one source run (C07): trailing-window labor-clock plurality per person
-      (transaction COUNT decides; effort minutes kept separately), deterministic team-name tie-break, explicit department
-      fallback, or UNKNOWN. Computed by focus.usp_InferMechanicTeams while the run is CAPTURING, so the snapshot of run R
-      carries R's own inference (the first build read the previous head's). Nominal forecast evidence only — it never
-      creates pool membership, never proves presence and never overrides an effective assignment.
+      (the transaction COUNT decides; effort minutes are kept separately), deterministic team-name tie-break, an
+      explicit department fallback, or UNKNOWN. Computed by focus.usp_InferMechanicTeams while the run is CAPTURING, so
+      the snapshot of run R carries R's own inference (the first build read the previous head's). Nominal forecast
+      evidence only — it never creates pool membership, never proves presence and never overrides an effective
+      assignment.
     grain: one row per (SourceRunId, PersonKey) for every person with team evidence, team-less evidence or a mapped department
-    writer: source worker via focus.usp_InferMechanicTeams (while the run is CAPTURING)
-    readers: [source worker (snapshot builder → SnapshotTeamAuthority), app reader (Standards/Staffing review), auditors]
+    writer: source worker via focus.usp_InferMechanicTeams (EXECUTE only; while the run is CAPTURING)
+    readers: [source worker (snapshot builder → SnapshotTeamAuthority), app reader (Standards/Staffing team-authority review), auditors]
     lifecycle: sealed_with_run
     sealed_by: {column: SourceRunId, ref: "focus.SourceRun(SourceRunId)"}
     retention_delete: true
-    retention: "every run that is a source head or whose snapshot an accepted plan references: forever; other runs 400 days (purged by the retention role)"
+    retention: "runs that are a source head or whose snapshot an accepted plan references: kept; other runs 400 days (purged by the retention role)"
     columns:
       - SourceRunId varchar(80) NOT NULL | Source run whose captured clock evidence was used (the run being captured).
-      - PersonKey varchar(64) NOT NULL | Clock owner key exactly as focus_stage.ClockObservation.PersonKey wrote it (BEMS id text live).
+      - PersonKey varchar(64) NOT NULL | Person key exactly as focus_stage.ClockObservation.PersonKey wrote it, or the decimal text of IE787.BERT_DAILY.BEMS_ID for department-only rows.
       - InferredTeam nvarchar(80) NULL | Plurality team (LABOR_PLURALITY), department primary team (DEPT_FALLBACK) or NULL (UNKNOWN).
       - Basis varchar(16) NOT NULL | LABOR_PLURALITY, DEPT_FALLBACK or UNKNOWN.
-      - WindowStartUtc datetime2(6) NOT NULL | Evidence window start (inclusive) = run cutoff − workforce.inference_window_days (30).
+      - WindowStartUtc datetime2(6) NOT NULL | Evidence window start (inclusive) = run cutoff − workforce.inference_window_days.
       - WindowEndUtc datetime2(6) NOT NULL | Evidence window end (exclusive) = the run cutoff.
-      - EvidenceCount int NOT NULL | Admitted clock records of the inferred team in the window (latest revision per event, not voided). This COUNT decides the team.
+      - EvidenceCount int NOT NULL | Admitted clock records of the inferred team in the window (latest visible revision per event, not voided). This COUNT decides the team.
       - TotalEvidenceCount int NOT NULL | Admitted team-bearing records of the person across all teams (the TopShare denominator).
-      - EffortMinutes decimal(19,6) NOT NULL | Union (running-max islands, touching intervals merge) of the person's intervals on the inferred team, in minutes, rounded half away from zero to 6 dp once. Never used as the count.
+      - TeamlessEvidenceCount int NOT NULL | Admitted records of the person whose team is NULL or blank.
+      - EffortMinutes decimal(19,6) NOT NULL | Union of the person's intervals on the inferred team (running-max islands; touching intervals merge), in minutes, rounded half away from zero to 6 dp once. Never used as the count.
       - TopShare decimal(9,8) NULL | EvidenceCount ÷ TotalEvidenceCount rounded to 8 dp; NULL unless LABOR_PLURALITY.
-      - RunnerUpTeam nvarchar(80) NULL | Second team in the same ranking (count desc, team name code-point asc); NULL when none.
+      - RunnerUpTeam nvarchar(80) NULL | Second team in the same ranking (count desc, team name code point asc); NULL when none.
       - RunnerUpCount int NULL | Runner-up's count.
-      - IsTie bit NOT NULL | 1 when the runner-up count equals the winner's (the winner is the code-point-first team name).
+      - IsTie bit NOT NULL | 1 when the runner-up count equals the winner's (the winner is then the code-point-first team name).
       - FirstEvidenceUtc datetime2(6) NULL | Earliest admitted team-bearing interval start.
       - LastEvidenceUtc datetime2(6) NULL | Latest admitted team-bearing interval end.
-      - AcctgDeptCd varchar(10) NULL | Department used by DEPT_FALLBACK/UNKNOWN (latest active IE787.BERT_DAILY row before the window end).
-      - LegacyTeam varchar(30) NULL | WEB_APP.FOCUS_MECH_TEAM_INFERRED top row (evidence only; never decides).
+      - AcctgDeptCd varchar(10) NULL | Department used by DEPT_FALLBACK/UNKNOWN (latest unambiguous IE787.BERT_DAILY row effective on or before the cutoff's site-local date).
+      - EvidenceCoveredThroughUtc datetime2(6) NULL | focus_stage.ProducerReceipt.CoveredThroughUtc of feed clock_observations when computed; NULL = no receipt (the inference is then stale by definition).
+      - LegacyTeam varchar(30) NULL | Top WEB_APP.FOCUS_MECH_TEAM_INFERRED row (evidence only; never decides).
       - LegacySource varchar(15) NULL | Legacy SOURCE (LABOR or DEPT_FALLBACK).
       - AlgorithmVersion varchar(64) NOT NULL | e.g. S07-plurality-v2.
-      - EvidenceSha char(64) NOT NULL | SHA-256 of EvidencePayload (computed in SQL from the stored bytes).
-      - EvidencePayload varbinary(max) NOT NULL | UTF-8 JSON (method, counts, runner-up, first/last, legacy, department) — the first build stored UTF-16.
+      - EvidenceSha char(64) NOT NULL | SHA-256 of EvidencePayload, computed in SQL from the stored bytes.
+      - EvidencePayload varbinary(max) NOT NULL | UTF-8 JSON (method, counts, runner-up, first/last, department, legacy, feed coverage). The first build stored UTF-16.
       - CreatedAtUtc datetime2(6) NOT NULL DEFAULT SYSUTCDATETIME() | Insert time.
     pk: [SourceRunId, PersonKey]
     fks:
@@ -58,48 +66,50 @@ tables:
     checks:
       CK_TeamInference_Basis: "Basis IN ('LABOR_PLURALITY','DEPT_FALLBACK','UNKNOWN')"
       CK_TeamInference_Team: "(Basis = 'UNKNOWN' AND InferredTeam IS NULL) OR (Basis <> 'UNKNOWN' AND InferredTeam IS NOT NULL)"
-      CK_TeamInference_Evidence: "(Basis = 'LABOR_PLURALITY' AND EvidenceCount > 0 AND TotalEvidenceCount >= EvidenceCount AND TopShare > 0 AND TopShare <= 1) OR (Basis <> 'LABOR_PLURALITY' AND EvidenceCount = 0 AND TopShare IS NULL AND IsTie = 0 AND RunnerUpTeam IS NULL)"
+      CK_TeamInference_Evidence: "(Basis = 'LABOR_PLURALITY' AND EvidenceCount > 0 AND TotalEvidenceCount >= EvidenceCount AND TopShare > 0 AND TopShare <= 1 AND FirstEvidenceUtc IS NOT NULL AND LastEvidenceUtc > FirstEvidenceUtc) OR (Basis <> 'LABOR_PLURALITY' AND EvidenceCount = 0 AND TotalEvidenceCount = 0 AND EffortMinutes = 0 AND TopShare IS NULL AND IsTie = 0 AND RunnerUpTeam IS NULL AND RunnerUpCount IS NULL)"
+      CK_TeamInference_Unknown: "Basis <> 'UNKNOWN' OR TeamlessEvidenceCount > 0"
       CK_TeamInference_Window: "WindowEndUtc > WindowStartUtc"
-      CK_TeamInference_Effort: "EffortMinutes >= 0 AND TotalEvidenceCount >= 0 AND (RunnerUpCount IS NULL OR RunnerUpCount >= 0)"
+      CK_TeamInference_Counts: "EffortMinutes >= 0 AND TeamlessEvidenceCount >= 0 AND (RunnerUpCount IS NULL OR (RunnerUpCount > 0 AND RunnerUpCount <= EvidenceCount)) AND ((RunnerUpTeam IS NULL AND RunnerUpCount IS NULL) OR (RunnerUpTeam IS NOT NULL AND RunnerUpCount IS NOT NULL))"
+      CK_TeamInference_Tie: "IsTie = 0 OR RunnerUpCount = EvidenceCount"
     indexes:
       IX_TeamInference_Team: {cols: [SourceRunId, InferredTeam], include: [Basis, IsTie, EvidenceCount]}
     rules:
       - No evidence and no mapped department → no row (no team is invented).
-      - "Precedence when consumed: effective assignment at the instant > (roster decides pool membership) > inference (labels only) > department fallback (labels only)."
+      - "Precedence when consumed: effective assignment at the instant > roster (the only way into a pool) > inference (labels only) > department fallback (labels only)."
 
   - name: focus.SnapshotPerson
     domain: S06
     kind: snapshot
     purpose: >-
-      Every person the snapshot knows: people come ONLY from the shift roster, effective assignments (any row), team
-      inference, attendance, or the policy's virtual support pools. A directory row never creates a person. Holdings of
-      unknown people are dropped with a note.
+      Every person the snapshot knows. People come ONLY from the shift roster, effective assignments (any row, in scope
+      or not), the run's team inference, attendance (any day) or the policy's virtual support teams. A people-directory
+      row never creates a person; holdings and carry-in of unknown people are dropped with a note.
     grain: one row per (SnapshotId, PersonId)
     writer: source worker (projection step of acquire_admit)
-    readers: [app reader (scoped; names only through the people directory for in-scope users), validator inputs audit]
+    readers: [app reader (scoped; display names come from focus_stage.PeopleDirectory for in-scope users only), auditors]
     lifecycle: mutable_projection
-    retention: same as focus.SnapshotAircraft (head snapshots and the last 30 days; rebuildable)
+    retention: same as focus.SnapshotJob (head snapshots and those an accepted plan references; others retention.snapshot_projection_keep_days; rebuildable)
     columns:
       - SnapshotId varchar(80) NOT NULL | Owning snapshot.
       - PersonId varchar(80) NOT NULL | PER-<sha256(namespace|native key)>; exact by construction (no trim, no case fold).
-      - Namespace varchar(32) NOT NULL | BEMS (live), FIXTURE_DEMO (fixture) or SYNTHETIC_VIRTUAL_SUPPORT (virtual MHE/PSC/TST people).
-      - BemsId varchar(64) NOT NULL | Native person key exactly as the source wrote it (BEMS id text in live; DEMO-… keys in fixture; VIRTUAL-<team>-S<n>-<ii> for synthetic people).
+      - Namespace varchar(32) NOT NULL | BEMS (live), fixture-demo (fixture) or virtual:<team> (virtual MHE/PSC/TST people, e.g. virtual:MHE; prompt 02 PersonKey).
+      - BemsId varchar(64) NOT NULL | Native person key exactly as sourced (BEMS id text live, numeric sources as decimal text without leading zeros; DEMO-… keys in fixtures; VIRTUAL-<team>-S<n>-<ii> for synthetic people).
       - Origin varchar(20) NOT NULL | SOURCE, FIXTURE_DEMO or SYNTHETIC_VIRTUAL.
-      - IsSynthetic bit NOT NULL | 1 only for virtual support people; synthetic people can never be in an EXECUTABLE crew.
-      - PurposeScope varchar(16) NOT NULL | ANY or FORECAST_ONLY (synthetic people).
+      - IsSynthetic bit NOT NULL | 1 only for virtual support people; a synthetic person is never in an EXECUTABLE crew.
+      - PurposeScope varchar(16) NOT NULL | ANY, or FORECAST_ONLY for synthetic people.
       - InRoster bit NOT NULL | Has an admitted roster span.
       - InAssignment bit NOT NULL | Has a FOCUS_PERSON_TEAM_MAP row (any IN_SCOPE value).
-      - InInference bit NOT NULL | Has a focus.TeamInference row in this run.
+      - InInference bit NOT NULL | Has a focus.TeamInference row in the snapshot's source run.
       - InAttendance bit NOT NULL | Has an attendance row (any day).
-      - IsConflicted bit NOT NULL | 1 when focus.SnapshotWorkforceConflict has a row for the person (then the person is in no pool on any day).
+      - IsConflicted bit NOT NULL | 1 when focus.SnapshotWorkforceConflict has a row for the person (the person is then in no pool on any day).
     pk: [SnapshotId, PersonId]
     unique:
       UX_SnapshotPerson_Native: [SnapshotId, Namespace, BemsId]
     fks:
       - {name: FK_SnapshotPerson_Snapshot, cols: [SnapshotId], ref: "focus.Snapshot(SnapshotId)"}
     checks:
-      CK_SnapshotPerson_Namespace: "Namespace IN ('BEMS','FIXTURE_DEMO','SYNTHETIC_VIRTUAL_SUPPORT')"
-      CK_SnapshotPerson_Origin: "(Origin = 'SYNTHETIC_VIRTUAL' AND IsSynthetic = 1 AND PurposeScope = 'FORECAST_ONLY' AND Namespace = 'SYNTHETIC_VIRTUAL_SUPPORT') OR (Origin IN ('SOURCE','FIXTURE_DEMO') AND IsSynthetic = 0 AND PurposeScope = 'ANY' AND Namespace <> 'SYNTHETIC_VIRTUAL_SUPPORT' AND (InRoster = 1 OR InAssignment = 1 OR InInference = 1 OR InAttendance = 1))"
+      CK_SnapshotPerson_Namespace: "Namespace IN ('BEMS','fixture-demo') OR (Namespace LIKE 'virtual:_%' AND Namespace NOT LIKE '% %')"
+      CK_SnapshotPerson_Origin: "(Origin = 'SYNTHETIC_VIRTUAL' AND IsSynthetic = 1 AND PurposeScope = 'FORECAST_ONLY' AND Namespace LIKE 'virtual:_%' AND IsConflicted = 0) OR (Origin IN ('SOURCE','FIXTURE_DEMO') AND IsSynthetic = 0 AND PurposeScope = 'ANY' AND Namespace NOT LIKE 'virtual:%' AND (InRoster = 1 OR InAssignment = 1 OR InInference = 1 OR InAttendance = 1))"
     indexes:
       IX_SnapshotPerson_Synthetic: {cols: [SnapshotId, IsSynthetic], include: [BemsId, Origin]}
 
@@ -107,39 +117,42 @@ tables:
     domain: S06
     kind: snapshot
     purpose: >-
-      Per person, the team-authority labels at the data cut: the run's own inference (focus.TeamInference), whether it
-      is stale or tied, and the effective team with its basis. Labels and review-queue input only — pools come from the
-      roster and the effective assignment, never from these labels.
+      Per person, the team-authority labels at the data cut: the run's own inference, whether it is tied or stale, and
+      the effective team with its basis. Labels and review-queue input only — pools come from the roster and the
+      effective assignment, never from these labels.
     grain: one row per (SnapshotId, PersonId) for every non-synthetic person
     writer: source worker (projection step of acquire_admit)
-    readers: [app reader (Standards/Staffing team-authority review)]
+    readers: [app reader (Standards/Staffing team-authority review queue)]
     lifecycle: mutable_projection
     retention: same as focus.SnapshotPerson
     columns:
       - SnapshotId varchar(80) NOT NULL | Owning snapshot.
       - PersonId varchar(80) NOT NULL | Person.
-      - InferredTeam nvarchar(80) NULL | focus.TeamInference.InferredTeam of the SAME source run (NULL when no row).
-      - InferenceBasis varchar(16) NULL | LABOR_PLURALITY, DEPT_FALLBACK, UNKNOWN, or NULL when the run has no inference row.
+      - InferredTeam nvarchar(80) NULL | focus.TeamInference.InferredTeam of the SAME source run (NULL when no row or UNKNOWN).
+      - InferenceBasis varchar(16) NULL | LABOR_PLURALITY, DEPT_FALLBACK, UNKNOWN, or NULL when the run has no row for the person.
       - InferenceIsTie bit NOT NULL | Copied tie flag (0 when no row).
-      - InferenceIsStale bit NOT NULL | 1 when the inference window ended more than workforce.inference_stale_after_days (7) before the cutoff (strictly greater) or has no window.
-      - EffectiveTeam nvarchar(80) NULL | Team of the in-scope assignment active at the cutoff; else the non-stale inferred team; else NULL.
+      - InferenceIsStale bit NOT NULL | 1 when the clock feed coverage (EvidenceCoveredThroughUtc) is NULL or more than workforce.inference_stale_after_days (strictly) before the cutoff; 0 when no row.
+      - EffectiveTeam nvarchar(80) NULL | Team of the first in-scope assignment active at the cutoff (unconflicted people); else the non-stale inferred team; else NULL.
       - EffectiveBasis varchar(24) NOT NULL | EFFECTIVE_ASSIGNMENT, INFERRED_NOMINAL, CONFLICTED (admission conflict; no team) or NONE.
-      - ReviewReason varchar(32) NULL | TIE, STALE, NO_EFFECTIVE_TEAM or ASSIGNMENT_DISAGREES_WITH_INFERENCE (queues the person for review); NULL = nothing to review.
+      - ReviewReason varchar(40) NULL | TIE, STALE, NO_EFFECTIVE_TEAM, CONFLICTED or ASSIGNMENT_DISAGREES_WITH_INFERENCE; NULL = nothing to review.
     pk: [SnapshotId, PersonId]
     fks:
       - {name: FK_SnapshotTeamAuthority_Person, cols: [SnapshotId, PersonId], ref: "focus.SnapshotPerson(SnapshotId, PersonId)"}
     checks:
       CK_SnapshotTeamAuthority_Basis: "EffectiveBasis IN ('EFFECTIVE_ASSIGNMENT','INFERRED_NOMINAL','CONFLICTED','NONE') AND (InferenceBasis IS NULL OR InferenceBasis IN ('LABOR_PLURALITY','DEPT_FALLBACK','UNKNOWN'))"
       CK_SnapshotTeamAuthority_Team: "(EffectiveBasis IN ('EFFECTIVE_ASSIGNMENT','INFERRED_NOMINAL') AND EffectiveTeam IS NOT NULL) OR (EffectiveBasis IN ('CONFLICTED','NONE') AND EffectiveTeam IS NULL)"
-      CK_SnapshotTeamAuthority_Review: "ReviewReason IS NULL OR ReviewReason IN ('TIE','STALE','NO_EFFECTIVE_TEAM','ASSIGNMENT_DISAGREES_WITH_INFERENCE')"
+      CK_SnapshotTeamAuthority_Inference: "(InferenceBasis IS NULL AND InferredTeam IS NULL AND InferenceIsTie = 0 AND InferenceIsStale = 0) OR InferenceBasis IS NOT NULL"
+      CK_SnapshotTeamAuthority_Review: "ReviewReason IS NULL OR ReviewReason IN ('TIE','STALE','NO_EFFECTIVE_TEAM','CONFLICTED','ASSIGNMENT_DISAGREES_WITH_INFERENCE')"
+    indexes:
+      IX_SnapshotTeamAuthority_Review: {cols: [SnapshotId, ReviewReason], include: [PersonId, EffectiveBasis], where: "ReviewReason IS NOT NULL"}
 
   - name: focus.SnapshotPersonAssignment
     domain: S06
     kind: snapshot
     purpose: >-
       Admitted in-scope effective assignments (person → team, role) from WEB_APP.FOCUS_PERSON_TEAM_MAP with their exact
-      effectivity converted through the dataset's declared timezone policy. An assignment overrides inference from its
-      exact instant; membership is decided at the shift-start instant. It never proves presence.
+      effectivity converted through the dataset's declared timezone. An assignment overrides inference from its exact
+      instant; pool membership is decided at the shift-start instant. It never proves presence.
     grain: one row per (SnapshotId, PersonId, AssignmentSeq) — exact repeats deduplicated
     writer: source worker (projection step of acquire_admit)
     readers: [app reader (Staffing), org chart builder]
@@ -148,13 +161,13 @@ tables:
     columns:
       - SnapshotId varchar(80) NOT NULL | Owning snapshot.
       - PersonId varchar(80) NOT NULL | Person.
-      - AssignmentSeq int NOT NULL | Order of distinct specs by effective start.
-      - Team nvarchar(80) NOT NULL | TEAM exactly as sourced; a NULL source team is not admitted (ASSIGNMENT_TEAM_MISSING) — the first build turned it into ''.
-      - RoleCode varchar(32) NOT NULL | Source ROLE (e.g. MECH, QA); part of the assignment identity; does NOT set crew roles.
+      - AssignmentSeq int NOT NULL | Order of distinct specs by effective start, then team, then role (code point).
+      - Team nvarchar(80) NOT NULL | TEAM exactly as sourced. A row with a NULL source team is not admitted (person-scope note TEAM_UNKNOWN); the first build turned it into ''.
+      - RoleCode varchar(32) NOT NULL | Source ROLE (e.g. MECH, QA). Part of the assignment identity; it does NOT set crew roles.
       - Superintendent nvarchar(50) NULL | SUPERINTENDENT (org chart only, D-25).
       - EffectiveFromUtc datetime2(6) NOT NULL | EFFECTIVE_FROM converted (inclusive).
       - EffectiveToUtc datetime2(6) NULL | EFFECTIVE_TO converted (exclusive); NULL = open-ended.
-      - SourceTimezone varchar(64) NOT NULL | Zone declared for person_team_map in the policy (no default: a missing declaration is SOURCE_TIMEZONE_POLICY_MISSING and the dataset is not admitted).
+      - SourceTimezone varchar(64) NOT NULL | Zone declared for person_team_map (no default: a missing declaration is SOURCE_TIMEZONE_POLICY_MISSING and no row is admitted).
       - RawEffectiveFromLocal datetime2(0) NOT NULL | Raw EFFECTIVE_FROM as sourced (audit).
       - RawEffectiveToLocal datetime2(0) NULL | Raw EFFECTIVE_TO as sourced (audit).
       - Basis varchar(30) NOT NULL | Source BASIS label (recorded; its producer meaning is part of OD-10).
@@ -162,7 +175,7 @@ tables:
     fks:
       - {name: FK_SnapshotPersonAssignment_Person, cols: [SnapshotId, PersonId], ref: "focus.SnapshotPerson(SnapshotId, PersonId)"}
     checks:
-      CK_SnapshotPersonAssignment_Window: "EffectiveToUtc IS NULL OR EffectiveToUtc > EffectiveFromUtc"
+      CK_SnapshotPersonAssignment_Window: "AssignmentSeq >= 1 AND (EffectiveToUtc IS NULL OR EffectiveToUtc > EffectiveFromUtc)"
     indexes:
       IX_SnapshotPersonAssignment_Team: {cols: [SnapshotId, Team, EffectiveFromUtc], include: [PersonId, EffectiveToUtc, RoleCode]}
 
@@ -170,7 +183,7 @@ tables:
     domain: S06
     kind: snapshot
     purpose: >-
-      Admitted shift-roster spans (focus_stage.ShiftRoster current batch): person × team × shift number over an
+      Admitted shift-roster spans (focus_stage.ShiftRoster, current batch): person × team × shift number over an
       inclusive-from / exclusive-to date range. A roster span is the ONLY way into a pool.
     grain: one row per (SnapshotId, PersonId, RosterSeq) — exact repeats deduplicated
     writer: source worker (projection step of acquire_admit)
@@ -181,27 +194,27 @@ tables:
       - SnapshotId varchar(80) NOT NULL | Owning snapshot.
       - PersonId varchar(80) NOT NULL | Person.
       - RosterSeq int NOT NULL | Order of distinct specs.
-      - Team nvarchar(80) NOT NULL | Roster team (must equal the job TEAM text exactly).
-      - ShiftNumber tinyint NOT NULL | 1, 2 or 3 (rows with other values are not admitted: ROSTER_SHIFT_UNDEFINED gap).
-      - RoleCode varchar(32) NULL | Roster role (dedupe identity only).
-      - Site varchar(16) NULL | Roster site; must equal the run scope's site or be NULL (else ROSTER_SITE_MISMATCH and the row is not admitted).
-      - EffectiveFromDate date NOT NULL | First shift start date (inclusive).
+      - Team nvarchar(80) NOT NULL | Roster team; must equal the demand team text exactly to supply that team's pool. A NULL team is not admitted (ROSTER_TEAM_MISSING); the first build created a team named "None".
+      - ShiftNumber tinyint NOT NULL | 1, 2 or 3 (other values are not admitted: gap ROSTER_SHIFT_UNDEFINED).
+      - RoleCode varchar(32) NULL | Roster role (dedupe identity only; never a conflict).
+      - Site nvarchar(32) NULL | Roster site; must equal the run scope's site or be NULL (else ROSTER_SITE_MISMATCH and the row is not admitted).
+      - EffectiveFromDate date NOT NULL | First shift start date (inclusive, site-local).
       - EffectiveToDate date NULL | Exclusive end date; NULL = open-ended.
       - EvidenceRef nvarchar(256) NULL | Producer evidence.
     pk: [SnapshotId, PersonId, RosterSeq]
     fks:
       - {name: FK_SnapshotRosterSpan_Person, cols: [SnapshotId, PersonId], ref: "focus.SnapshotPerson(SnapshotId, PersonId)"}
     checks:
-      CK_SnapshotRosterSpan_Shift: "ShiftNumber BETWEEN 1 AND 3"
+      CK_SnapshotRosterSpan_Shift: "ShiftNumber BETWEEN 1 AND 3 AND RosterSeq >= 1"
       CK_SnapshotRosterSpan_Range: "EffectiveToDate IS NULL OR EffectiveToDate > EffectiveFromDate"
 
   - name: focus.SnapshotAttendanceMark
     domain: S06
     kind: snapshot
     purpose: >-
-      Attendance marks (WEB_APP.FOCUS_ATTENDANCE_SHIFT) for the production day and later days: PRESENT 1 confirms
-      presence, PRESENT 0 excludes the person (ABSENT) on that shift. A missing row is not an absence; an empty
-      production-day feed makes nobody executable that day (ATTENDANCE_FEED_EMPTY).
+      Attendance marks (WEB_APP.FOCUS_ATTENDANCE_SHIFT, rows with LOAD_TIMESTAMP ≤ cutoff) for shifts that end after
+      the cutoff: PRESENT 1 confirms presence, PRESENT 0 excludes the person (ABSENT) from that shift's pool. A missing
+      row is not an absence. A day with no rows at all makes nobody executable on that day (ATTENDANCE_FEED_EMPTY).
     grain: one row per (SnapshotId, ProductionDay, ShiftNumber, PersonId)
     writer: source worker (projection step of acquire_admit)
     readers: [app reader (Staffing)]
@@ -209,13 +222,13 @@ tables:
     retention: same as focus.SnapshotPerson
     columns:
       - SnapshotId varchar(80) NOT NULL | Owning snapshot.
-      - ProductionDay date NOT NULL | Shift start-date label.
+      - ProductionDay date NOT NULL | Shift start-date label (site-local).
       - ShiftNumber tinyint NOT NULL | 1–3.
       - PersonId varchar(80) NOT NULL | Person.
       - Present bit NOT NULL | Source PRESENT read strictly as a SQL bit (the first build's truthiness test read the text '0' as present).
       - Hours decimal(5,2) NULL | Source HOURS (display).
       - SourceLabel varchar(20) NOT NULL | Source SOURCE label (e.g. badge system).
-      - LoadedAtUtc datetime2(6) NOT NULL | Source LOAD_TIMESTAMP converted (freshness 18 h).
+      - LoadedAtUtc datetime2(6) NOT NULL | Source LOAD_TIMESTAMP converted (as-of visibility and 18 h freshness).
     pk: [SnapshotId, ProductionDay, ShiftNumber, PersonId]
     fks:
       - {name: FK_SnapshotAttendanceMark_Person, cols: [SnapshotId, PersonId], ref: "focus.SnapshotPerson(SnapshotId, PersonId)"}
@@ -240,7 +253,7 @@ tables:
       - Code varchar(32) NOT NULL | ASSIGNMENT_CONFLICT (overlapping in-scope assignments differing in team or role), ROSTER_CONFLICT (overlapping roster spans differing in team or shift) or ROSTER_ASSIGNMENT_MISMATCH (roster team ≠ assignment team at a shift-start instant).
       - ShiftDate date NULL | Shift date for ROSTER_ASSIGNMENT_MISMATCH.
       - ShiftNumber tinyint NULL | Shift for ROSTER_ASSIGNMENT_MISMATCH.
-      - Detail nvarchar(400) NOT NULL | e.g. "overlapping PROD-A/MECH and PROD-B/MECH".
+      - Detail nvarchar(400) NOT NULL | e.g. "overlapping PROD-A/MECH and PROD-B/MECH" (team and role codes only; no names).
     pk: [SnapshotId, PersonId, ConflictSeq]
     fks:
       - {name: FK_SnapshotWorkforceConflict_Person, cols: [SnapshotId, PersonId], ref: "focus.SnapshotPerson(SnapshotId, PersonId)"}
@@ -252,9 +265,10 @@ tables:
     domain: S06
     kind: snapshot
     purpose: >-
-      The org chart admitted with the run (D-25): for each team and effectivity interval, the superintendent most of the
-      team's members name (ties to the first by name), member counts and a split flag. Team-shift performance rows are
-      attributed to the superintendent at the shift start, fixed at first write. The planner never reads it.
+      The org chart admitted with the run (D-25): for each team and effectivity interval of its in-scope assignments,
+      the superintendent most of the team's members name (ties → first by name, MIXED_SUPERINTENDENT), the member counts
+      and a split flag. Team-shift performance rows are attributed to the superintendent at the shift start, fixed at
+      first write. The planner never reads it.
     grain: one row per (SnapshotId, Team, IntervalSeq)
     writer: source worker (projection step of acquire_admit)
     readers: [evaluator (rollup attribution), app reader (Performance rollups)]
@@ -263,13 +277,13 @@ tables:
     columns:
       - SnapshotId varchar(80) NOT NULL | Owning snapshot.
       - Team nvarchar(80) NOT NULL | Team.
-      - IntervalSeq int NOT NULL | Sequence of the team's effectivity intervals.
+      - IntervalSeq int NOT NULL | Sequence of the team's effectivity intervals (boundaries = every assignment start/end of the team's members).
       - FromUtc datetime2(6) NOT NULL | Interval start (inclusive).
       - ToUtc datetime2(6) NULL | Interval end (exclusive); NULL = open-ended.
-      - Superintendent nvarchar(50) NULL | Most-named superintendent; NULL → rolls up as UNASSIGNED.
+      - Superintendent nvarchar(50) NULL | Most-named superintendent; NULL → the team rolls up as UNASSIGNED.
       - MembersNamingTop int NOT NULL | Members naming the chosen superintendent.
       - MembersTotal int NOT NULL | Distinct in-scope members covering the interval.
-      - Status varchar(24) NOT NULL | OK, MIXED_SUPERINTENDENT (members name several; detail lists counts) or NO_SUPERINTENDENT.
+      - Status varchar(24) NOT NULL | OK, MIXED_SUPERINTENDENT (members name several; Detail lists the counts) or NO_SUPERINTENDENT.
       - Detail nvarchar(400) NULL | e.g. "members name A (5), B (2)".
     pk: [SnapshotId, Team, IntervalSeq]
     fks:
@@ -283,9 +297,9 @@ tables:
     kind: snapshot
     purpose: >-
       A pure pool — (site, team, shift start date, shift number, source run) — with its admitted deduplicated
-      denominators and activation caps floor(85·N/100) for executable and forecast purposes. No person is ever borrowed
-      from another team, shift or day. Pools exist for every rostered team and every shift from the production day
-      through the admitted calendar horizon (past days are not projected), and for each configured virtual support team.
+      denominators and activation caps floor(85·N/100) for the executable and forecast purposes. No person is ever
+      borrowed from another team, shift or day. Pools exist for every rostered team and every admitted shift that ends
+      after the cutoff, and for each configured virtual support team.
     grain: one row per (SnapshotId, PoolId)
     writer: source worker (projection step of acquire_admit)
     readers: [app reader (Staffing, Capacity, Shift Book), auditors]
@@ -297,19 +311,20 @@ tables:
       - Site nvarchar(32) NOT NULL | Site.
       - Team nvarchar(80) NOT NULL | Team (exact text).
       - ShiftId varchar(48) NOT NULL | Shift (focus.SnapshotShift).
-      - ShiftDate date NOT NULL | Shift start-date label.
+      - ShiftDate date NOT NULL | Shift start-date label (site-local).
       - ShiftNumber tinyint NOT NULL | 1–3.
-      - IsProductionDay bit NOT NULL | 1 when ShiftDate is the cutoff's plant-local production day.
+      - IsProductionDay bit NOT NULL | 1 when ShiftDate is the cutoff's site-local date.
       - NExecutable int NOT NULL | Distinct admitted EXECUTABLE members (assigned, roster-confirmed, attendance rules met, not synthetic).
-      - NForecast int NOT NULL | Distinct admitted FORECAST members (adds nominal/inferred and synthetic members).
-      - ActivationNumerator smallint NOT NULL | Policy activation.fraction_numerator (85).
-      - ActivationDenominator smallint NOT NULL | Policy activation.fraction_denominator (100).
+      - NForecast int NOT NULL | Distinct admitted FORECAST members (adds roster-only/inferred and synthetic members).
+      - ActivationNumerator smallint NOT NULL | Policy activation.fraction_numerator (85, user_requirement).
+      - ActivationDenominator smallint NOT NULL | Policy activation.fraction_denominator (100, user_requirement).
       - CapExecutable int NOT NULL | floor(ActivationNumerator × NExecutable ÷ ActivationDenominator); no minimum one (N = 0, 1, 2, 10 → 0, 0, 1, 8).
       - CapForecast int NOT NULL | Same formula on NForecast.
-      - UnknownAvailabilityCount int NOT NULL | Rostered people whose availability is unknown (no attendance evidence where required); never added to N.
-      - ExcludedCount int NOT NULL | People excluded (LEAVE, ABSENT); see focus.SnapshotPoolExclusion.
-      - Basis varchar(48) NOT NULL | ROSTER, ROSTER+ATTENDANCE, SYNTHETIC_VIRTUAL_SUPPORT or ROSTER(+ATTENDANCE)+SYNTHETIC_VIRTUAL_SUPPORT.
+      - UnknownAvailabilityCount int NOT NULL | Rostered, assigned people on a day whose attendance feed is empty (not executable); never added to NExecutable.
+      - ExcludedCount int NOT NULL | Rostered people excluded (LEAVE, ABSENT); see focus.SnapshotPoolExclusion.
+      - Basis varchar(48) NOT NULL | ROSTER, ROSTER+ATTENDANCE, SYNTHETIC_VIRTUAL_SUPPORT, ROSTER+SYNTHETIC_VIRTUAL_SUPPORT or ROSTER+ATTENDANCE+SYNTHETIC_VIRTUAL_SUPPORT.
       - IsSynthetic bit NOT NULL | 1 when the pool contains virtual support people.
+      - EligibilityProjected bit NOT NULL | 1 when focus.SnapshotQualification holds this pool's decisions (the shift starts before cutoff + qualifications.projection_horizon_days); 0 = not projected — the API asks focus/eligibility.py instead. Views never read a missing projection as "nobody qualified".
     pk: [SnapshotId, PoolId]
     unique:
       UX_SnapshotPool_Key: [SnapshotId, Site, Team, ShiftDate, ShiftNumber]
@@ -320,18 +335,18 @@ tables:
       CK_SnapshotPool_Counts: "NExecutable >= 0 AND NForecast >= NExecutable AND UnknownAvailabilityCount >= 0 AND ExcludedCount >= 0"
       CK_SnapshotPool_Fraction: "ActivationNumerator BETWEEN 0 AND ActivationDenominator AND ActivationDenominator > 0"
       CK_SnapshotPool_Caps: "CapExecutable = (ActivationNumerator * NExecutable) / ActivationDenominator AND CapForecast = (ActivationNumerator * NForecast) / ActivationDenominator"
-      CK_SnapshotPool_Synthetic: "(IsSynthetic = 1 AND Basis LIKE '%SYNTHETIC_VIRTUAL_SUPPORT') OR (IsSynthetic = 0 AND Basis IN ('ROSTER','ROSTER+ATTENDANCE'))"
+      CK_SnapshotPool_Synthetic: "(IsSynthetic = 1 AND Basis IN ('SYNTHETIC_VIRTUAL_SUPPORT','ROSTER+SYNTHETIC_VIRTUAL_SUPPORT','ROSTER+ATTENDANCE+SYNTHETIC_VIRTUAL_SUPPORT')) OR (IsSynthetic = 0 AND Basis IN ('ROSTER','ROSTER+ATTENDANCE'))"
     indexes:
       IX_SnapshotPool_TeamShift: {cols: [SnapshotId, Team, ShiftDate, ShiftNumber], include: [PoolId, NExecutable, CapExecutable, NForecast, CapForecast]}
     rules:
       - CK_SnapshotPool_Caps encodes floor(85·N/100) with integer division; the database rejects any other cap (C17).
-      - The activation cap limits the number of DISTINCT people with any counted duty (WORK, TRAVEL, TOOL, WAIT, OTHER, locked carry-in) in the pool's shift — not simultaneous presence. Reusing an active person adds no head. Enforced by the duty ledger (prompt 13) and V8.
+      - The cap limits the number of DISTINCT people with any counted duty (activation.counted_duty_kinds, locked carry-in included) in the pool's shift — not simultaneous presence. Reusing an active person adds no head. Enforced by the duty ledger (prompt 13) and V8.
 
   - name: focus.SnapshotPoolMember
     domain: S06
     kind: snapshot
     purpose: >-
-      Pool membership = availability: one row per admitted (not excluded) member of a pool with how they got in, their
+      Pool membership = availability: one row per admitted (not excluded) member of a pool with how they got in, the
       availability basis, presence, purpose flags and authorized overtime. A person is in at most one pool per shift.
     grain: one row per (SnapshotId, PoolId, PersonId)
     writer: source worker (projection step of acquire_admit)
@@ -345,14 +360,14 @@ tables:
       - ShiftDate date NOT NULL | Copied from the pool (one-pool-per-shift key).
       - ShiftNumber tinyint NOT NULL | Copied from the pool.
       - AvailabilityId varchar(80) NOT NULL | AVL-<sha256(pool|person)>; a plan's CrewRole.availability_id must equal it (V5 CANDIDATE_ONLY_ROSTER otherwise).
-      - MembershipHow varchar(12) NOT NULL | ASSIGNED (in-scope assignment active at the shift-start instant agrees with the roster team), INFERRED (roster + matching non-stale inference), ROSTER_ONLY or SYNTHETIC.
-      - AvailabilityBasis varchar(24) NOT NULL | ATTENDANCE_CONFIRMED (assigned + PRESENT on the production day), SCHEDULED_ROSTER (assigned, later day or no row while the feed has production-day rows), INFERRED_NOMINAL (roster-only/inferred) or SYNTHETIC.
+      - MembershipHow varchar(12) NOT NULL | ASSIGNED (an in-scope assignment active at the shift-start instant; agreement with the roster team was verified at admission), INFERRED (roster + matching non-stale inference), ROSTER_ONLY or SYNTHETIC.
+      - AvailabilityBasis varchar(24) NOT NULL | ATTENDANCE_CONFIRMED (assigned + PRESENT 1 for that shift), SCHEDULED_ROSTER (assigned, no attendance row), INFERRED_NOMINAL (roster-only/inferred) or SYNTHETIC.
       - AdmittedPresence bit NOT NULL | 1 only for ATTENDANCE_CONFIRMED.
-      - IsExecutable bit NOT NULL | Counts in NExecutable: basis ATTENDANCE_CONFIRMED or SCHEDULED_ROSTER, not synthetic, and (not the production day, or the production-day attendance feed has rows).
-      - IsForecast bit NOT NULL | Counts in NForecast.
+      - IsExecutable bit NOT NULL | Counts in NExecutable: basis in workforce.executable_availability_bases, not synthetic, and (ShiftDate after the production day, or the attendance feed has at least one row for ShiftDate).
+      - IsForecast bit NOT NULL | Counts in NForecast: basis in workforce.forecast_availability_bases.
       - RegularCapMinutes int NOT NULL | The shift's regular duty cap (focus.SnapshotShift.RegularCapMinutes).
-      - OtCapMinutes int NOT NULL | Authorized OT minutes (max of covering team/shift authorizations, capped at 60; 0 without authorization; 0 for synthetic).
-      - OtStartUtc datetime2(6) NULL | Authorized OT window start (shift OT window start) when OtCapMinutes > 0.
+      - OtCapMinutes int NOT NULL | Authorized OT minutes: max of the team/shift authorizations covering ShiftDate (DATE_TO inclusive), capped at shift.maximum_ot_minutes (60); 0 without authorization or OT window; 0 for synthetic people.
+      - OtStartUtc datetime2(6) NULL | OT window start (the shift's OtWindowStartUtc) when OtCapMinutes > 0.
       - OtEndUtc datetime2(6) NULL | OtStartUtc + OtCapMinutes.
     pk: [SnapshotId, PoolId, PersonId]
     unique:
@@ -363,7 +378,7 @@ tables:
       - {name: FK_SnapshotPoolMember_Person, cols: [SnapshotId, PersonId], ref: "focus.SnapshotPerson(SnapshotId, PersonId)"}
     checks:
       CK_SnapshotPoolMember_How: "MembershipHow IN ('ASSIGNED','INFERRED','ROSTER_ONLY','SYNTHETIC')"
-      CK_SnapshotPoolMember_Basis: "(MembershipHow = 'ASSIGNED' AND AvailabilityBasis IN ('ATTENDANCE_CONFIRMED','SCHEDULED_ROSTER')) OR (MembershipHow IN ('INFERRED','ROSTER_ONLY') AND AvailabilityBasis = 'INFERRED_NOMINAL') OR (MembershipHow = 'SYNTHETIC' AND AvailabilityBasis = 'SYNTHETIC' AND OtCapMinutes = 0 AND IsExecutable = 0)"
+      CK_SnapshotPoolMember_Basis: "(MembershipHow = 'ASSIGNED' AND AvailabilityBasis IN ('ATTENDANCE_CONFIRMED','SCHEDULED_ROSTER')) OR (MembershipHow IN ('INFERRED','ROSTER_ONLY') AND AvailabilityBasis = 'INFERRED_NOMINAL' AND IsExecutable = 0) OR (MembershipHow = 'SYNTHETIC' AND AvailabilityBasis = 'SYNTHETIC' AND OtCapMinutes = 0 AND IsExecutable = 0)"
       CK_SnapshotPoolMember_Presence: "(AvailabilityBasis = 'ATTENDANCE_CONFIRMED' AND AdmittedPresence = 1) OR (AvailabilityBasis <> 'ATTENDANCE_CONFIRMED' AND AdmittedPresence = 0)"
       CK_SnapshotPoolMember_Exec: "IsExecutable = 0 OR (AvailabilityBasis IN ('ATTENDANCE_CONFIRMED','SCHEDULED_ROSTER') AND IsForecast = 1)"
       CK_SnapshotPoolMember_Ot: "(OtCapMinutes = 0 AND OtStartUtc IS NULL AND OtEndUtc IS NULL) OR (OtCapMinutes BETWEEN 1 AND 60 AND OtStartUtc IS NOT NULL AND OtEndUtc = DATEADD(minute, OtCapMinutes, OtStartUtc))"
@@ -375,7 +390,7 @@ tables:
   - name: focus.SnapshotPoolExclusion
     domain: S06
     kind: snapshot
-    purpose: Rostered people excluded from a pool — LEAVE (any day; checked first) or ABSENT (production day, PRESENT = 0). Excluded people have no availability and are not counted in N.
+    purpose: Rostered people excluded from a pool — LEAVE (checked first) or ABSENT (an attendance row with PRESENT 0 for that shift). Excluded people have no availability and are not counted in N.
     grain: one row per (SnapshotId, PoolId, PersonId)
     writer: source worker (projection step of acquire_admit)
     readers: [app reader (Staffing)]
@@ -386,7 +401,7 @@ tables:
       - PoolId varchar(80) NOT NULL | Pool.
       - PersonId varchar(80) NOT NULL | Person.
       - Reason varchar(8) NOT NULL | LEAVE or ABSENT.
-      - EvidenceRef nvarchar(256) NULL | Exception/attendance evidence.
+      - EvidenceRef nvarchar(256) NULL | Exception or attendance evidence.
     pk: [SnapshotId, PoolId, PersonId]
     fks:
       - {name: FK_SnapshotPoolExclusion_Pool, cols: [SnapshotId, PoolId], ref: "focus.SnapshotPool(SnapshotId, PoolId)"}
@@ -399,8 +414,9 @@ tables:
     kind: snapshot
     purpose: >-
       The certification catalog of the snapshot (no source table is a cert master): every code seen in requirements,
-      approved alternatives, holdings or the course map, keyed by an exact digest so SQL joins never treat 'A' and 'A '
-      as equal. Flags a required code that can never be held because the holdings column is only varchar(20).
+      approved alternatives, holdings, the course map or the QA policy, keyed by a digest of the exact bytes so SQL joins
+      never treat 'A' and 'A ' as one code. Flags codes that can never be held because the holdings column is
+      varchar(20).
     grain: one row per (SnapshotId, CertId)
     writer: source worker (projection step of acquire_admit)
     readers: [app reader (Standards/IE view), reporting]
@@ -408,21 +424,23 @@ tables:
     retention: same as focus.SnapshotPerson
     columns:
       - SnapshotId varchar(80) NOT NULL | Owning snapshot.
-      - CertId varchar(80) NOT NULL | CRT-<sha256 of the exact code bytes>.
+      - CertId varchar(80) NOT NULL | CRT-<sha256 of the exact UTF-8 code bytes>.
       - CertCode varchar(100) NOT NULL | Code exactly as sourced (requirements allow 100 characters).
       - CertType varchar(20) NULL | CERT_TYPE when sourced (recorded; never changes a rule).
-      - InRequirements bit NOT NULL | Appears in NEO_SOI_CERT_REQUIREMENTS rows kept for an admitted job.
-      - InAlternatives bit NOT NULL | Appears in an approved alternative group.
-      - InHoldings bit NOT NULL | Appears in a person holding.
-      - InCourseMap bit NOT NULL | Appears in NEO_CERT_COURSE_MAP.
-      - InQaPolicy bit NOT NULL | Appears in policy qa.inspector_cert_groups.
-      - IsHoldable bit NOT NULL | 0 when LEN(code) > 20 (FOCUS_MECHANIC_CERTS.CERT_CODE is varchar(20)): the code can never be held — note CERT_CODE_UNHOLDABLE.
+      - InRequirements bit NOT NULL | In NEO_SOI_CERT_REQUIREMENTS rows kept for a census job.
+      - InAlternatives bit NOT NULL | In an approved alternative group.
+      - InHoldings bit NOT NULL | In a person holding.
+      - InCourseMap bit NOT NULL | In NEO_CERT_COURSE_MAP.
+      - InQaPolicy bit NOT NULL | In policy qa.inspector_cert_groups.
+      - IsHoldable bit NOT NULL | 0 when the code is longer than 20 characters (FOCUS_MECHANIC_CERTS.CERT_CODE is varchar(20)): nobody can ever hold it — note CERT_CODE_TOO_LONG_TO_HOLD.
       - CriticalProcessNames nvarchar(1000) NULL | Distinct CRITICAL_PROCESS_NAME values requiring it (explanation only; codes of one process are never alternatives).
     pk: [SnapshotId, CertId]
-    unique:
-      UX_SnapshotCertification_Code: [SnapshotId, CertCode]
     fks:
       - {name: FK_SnapshotCertification_Snapshot, cols: [SnapshotId], ref: "focus.Snapshot(SnapshotId)"}
+    checks:
+      CK_SnapshotCertification_Holdable: "(IsHoldable = 1 AND LEN(CertCode + 'x') - 1 <= 20) OR (IsHoldable = 0 AND LEN(CertCode + 'x') - 1 > 20 AND InHoldings = 0)"
+    indexes:
+      IX_SnapshotCertification_Code: {cols: [SnapshotId, CertCode], include: [CertId, IsHoldable]}
 
   - name: focus.SnapshotJobRequirement
     domain: S06
@@ -431,7 +449,7 @@ tables:
       CERTS-TO-JOBS header: one row per census job with its certification census state. REQUIRED (≥ 1 AND group from
       positive NEO_SOI_CERT_REQUIREMENTS rows and/or approved alternatives), AFFIRMATIVELY_NONE (an affirmative census
       receipt and no requirement rows — the crew is still required, only the certificate check is waived) or UNKNOWN (no
-      positive rows and no affirmative census: the job is BLOCKED in every purpose with REQUIREMENTS_UNKNOWN — never
+      positive rows and no affirmative census: the job is BLOCKED in every purpose with REQUIREMENTS_UNKNOWN, never
       cert-free). Rework (NC/PU/CI) never clears requirements.
     grain: one row per (SnapshotId, JobId)
     writer: source worker (projection step of acquire_admit)
@@ -442,25 +460,25 @@ tables:
       - SnapshotId varchar(80) NOT NULL | Owning snapshot.
       - JobId varchar(80) NOT NULL | Job (focus.SnapshotJob).
       - LineNumber int NOT NULL | Aircraft line.
-      - Soi varchar(40) NOT NULL | SOI exactly as sourced; requirement rows match on exactly (LINE_NUMBER, SOI_ID).
+      - Soi varchar(40) NOT NULL | SOI exactly as sourced; requirement, alternative and census rows match on exactly (LINE_NUMBER, SOI_ID).
       - CensusState varchar(20) NOT NULL | REQUIRED, AFFIRMATIVELY_NONE or UNKNOWN (upper case everywhere — the first build's lower-case statuses made its review queue list every job).
       - BundleId varchar(80) NULL | The job's requirement bundle (REQUIRED) or the snapshot's empty bundle (AFFIRMATIVELY_NONE); NULL for UNKNOWN.
       - Basis varchar(64) NOT NULL | NEO_SOI_CERT_REQUIREMENTS+APPROVED_ALTERNATIVES, REQUIREMENT_CENSUS_AFFIRMATIVELY_NONE or NO_POSITIVE_ROWS_AND_NO_AFFIRMATIVE_CENSUS.
-      - PositiveRowsKept int NOT NULL | Source requirement rows kept (REQ_CERT = 'Y' or NULL, exact), duplicates included.
+      - PositiveRowsKept int NOT NULL | Source requirement rows kept (REQ_CERT exactly 'Y' or NULL), duplicates included.
       - PositiveRowsDropped int NOT NULL | Rows dropped because REQ_CERT is any other value (note REQ_CERT_NOT_Y).
-      - DistinctPositiveCodes int NOT NULL | Distinct kept codes.
-      - ApprovedGroups int NOT NULL | Approved alternative groups (with ApprovalRef) for the job.
-      - UnapprovedAlternativeRows int NOT NULL | Alternative rows without ApprovalRef (ALTERNATIVE_UNAPPROVED; never counted).
-      - HasAffirmativeCensus bit NOT NULL | An admitted AFFIRMATIVELY_NONE census row exists.
+      - DistinctPositiveCodes int NOT NULL | Distinct kept codes (first appearance wins).
+      - ApprovedGroups int NOT NULL | Approved alternative groups (rows with ApprovalRef) for the job.
+      - UnapprovedAlternativeRows int NOT NULL | Alternative rows without ApprovalRef (note ALTERNATIVE_UNAPPROVED; never counted).
+      - HasAffirmativeCensus bit NOT NULL | An admitted census row with status exactly AFFIRMATIVELY_NONE exists.
       - CensusEvidenceRef nvarchar(256) NULL | Evidence of the census decision.
       - ReworkClass varchar(4) NULL | NC, PU or CI (informational; never clears requirements).
-      - RequirementText nvarchar(1000) NULL | Canonical text, e.g. "(B OR C) AND (A)"; NULL for UNKNOWN.
+      - RequirementText nvarchar(1000) NULL | Canonical text, e.g. "(B OR C) AND (A)"; '' for AFFIRMATIVELY_NONE; NULL for UNKNOWN.
     pk: [SnapshotId, JobId]
     fks:
       - {name: FK_SnapshotJobRequirement_Job, cols: [SnapshotId, JobId], ref: "focus.SnapshotJob(SnapshotId, JobId)"}
       - {name: FK_SnapshotJobRequirement_Bundle, cols: [SnapshotId, BundleId], ref: "focus.SnapshotRequirementBundle(SnapshotId, BundleId)"}
     checks:
-      CK_SnapshotJobRequirement_State: "(CensusState = 'REQUIRED' AND BundleId IS NOT NULL AND DistinctPositiveCodes + ApprovedGroups > 0 AND Basis = 'NEO_SOI_CERT_REQUIREMENTS+APPROVED_ALTERNATIVES') OR (CensusState = 'AFFIRMATIVELY_NONE' AND BundleId IS NOT NULL AND DistinctPositiveCodes = 0 AND ApprovedGroups = 0 AND HasAffirmativeCensus = 1 AND Basis = 'REQUIREMENT_CENSUS_AFFIRMATIVELY_NONE') OR (CensusState = 'UNKNOWN' AND BundleId IS NULL AND DistinctPositiveCodes = 0 AND ApprovedGroups = 0 AND HasAffirmativeCensus = 0 AND Basis = 'NO_POSITIVE_ROWS_AND_NO_AFFIRMATIVE_CENSUS')"
+      CK_SnapshotJobRequirement_State: "(CensusState = 'REQUIRED' AND BundleId IS NOT NULL AND DistinctPositiveCodes + ApprovedGroups > 0 AND RequirementText IS NOT NULL AND Basis = 'NEO_SOI_CERT_REQUIREMENTS+APPROVED_ALTERNATIVES') OR (CensusState = 'AFFIRMATIVELY_NONE' AND BundleId IS NOT NULL AND DistinctPositiveCodes = 0 AND ApprovedGroups = 0 AND HasAffirmativeCensus = 1 AND Basis = 'REQUIREMENT_CENSUS_AFFIRMATIVELY_NONE') OR (CensusState = 'UNKNOWN' AND BundleId IS NULL AND DistinctPositiveCodes = 0 AND ApprovedGroups = 0 AND HasAffirmativeCensus = 0 AND RequirementText IS NULL AND Basis = 'NO_POSITIVE_ROWS_AND_NO_AFFIRMATIVE_CENSUS')"
       CK_SnapshotJobRequirement_Counts: "PositiveRowsKept >= DistinctPositiveCodes AND DistinctPositiveCodes >= 0 AND PositiveRowsDropped >= 0 AND ApprovedGroups >= 0 AND UnapprovedAlternativeRows >= 0"
       CK_SnapshotJobRequirement_Rework: "ReworkClass IS NULL OR ReworkClass IN ('NC','PU','CI')"
     indexes:
@@ -470,10 +488,10 @@ tables:
     domain: S06
     kind: snapshot
     purpose: >-
-      A distinct requirement bundle (AND across groups, OR within a group) used by at least one role slot: a job's
-      sourced bundle, the QA inspector policy bundle, a sourced role bundle, or the snapshot's empty bundle for
-      affirmatively cert-free jobs. Every member of a crew slot must individually hold the full bundle over the whole
-      interval; certificates are never pooled across people.
+      A distinct requirement bundle (AND across groups, OR within a group) demanded by at least one role slot or job: a
+      job's sourced bundle, the QA inspector policy bundle, or the snapshot's empty bundle for affirmatively cert-free
+      jobs. Every member of a crew slot must individually hold the full bundle over the whole interval; certificates are
+      never pooled across people.
     grain: one row per (SnapshotId, BundleId)
     writer: source worker (projection step of acquire_admit)
     readers: [app reader, reporting views]
@@ -482,14 +500,14 @@ tables:
     columns:
       - SnapshotId varchar(80) NOT NULL | Owning snapshot.
       - BundleId varchar(80) NOT NULL | BND-<sha256 of the canonical ordered groups>; identical bundles share one id.
-      - Origin varchar(24) NOT NULL | JOB_REQUIREMENT, QA_POLICY, ROLE_SOURCE (a sourced role-phase bundle) or AFFIRMATIVELY_NONE (the empty bundle).
+      - Origin varchar(24) NOT NULL | JOB_REQUIREMENT, QA_POLICY or AFFIRMATIVELY_NONE (the empty bundle).
       - GroupCount int NOT NULL | Number of AND groups (0 only for the empty bundle).
-      - CanonicalText nvarchar(1000) NOT NULL | e.g. "(B OR C) AND (A)"; "" for the empty bundle.
+      - CanonicalText nvarchar(1000) NOT NULL | e.g. "(B OR C) AND (A)"; '' for the empty bundle.
     pk: [SnapshotId, BundleId]
     fks:
       - {name: FK_SnapshotRequirementBundle_Snapshot, cols: [SnapshotId], ref: "focus.Snapshot(SnapshotId)"}
     checks:
-      CK_SnapshotRequirementBundle_Origin: "Origin IN ('JOB_REQUIREMENT','QA_POLICY','ROLE_SOURCE','AFFIRMATIVELY_NONE') AND ((Origin = 'AFFIRMATIVELY_NONE' AND GroupCount = 0) OR (Origin <> 'AFFIRMATIVELY_NONE' AND GroupCount > 0))"
+      CK_SnapshotRequirementBundle_Origin: "Origin IN ('JOB_REQUIREMENT','QA_POLICY','AFFIRMATIVELY_NONE') AND ((Origin = 'AFFIRMATIVELY_NONE' AND GroupCount = 0 AND CanonicalText = N'') OR (Origin <> 'AFFIRMATIVELY_NONE' AND GroupCount > 0))"
 
   - name: focus.SnapshotRequirementGroup
     domain: S06
@@ -507,7 +525,7 @@ tables:
       - SnapshotId varchar(80) NOT NULL | Owning snapshot.
       - BundleId varchar(80) NOT NULL | Bundle.
       - GroupOrdinal int NOT NULL | 1-based AND-group order.
-      - GroupOrigin varchar(24) NOT NULL | APPROVED_ALTERNATIVE, POSITIVE_CODE, QA_POLICY or ROLE_SOURCE.
+      - GroupOrigin varchar(24) NOT NULL | APPROVED_ALTERNATIVE, POSITIVE_CODE or QA_POLICY.
       - AlternativeGroupId varchar(32) NULL | focus_stage.RequirementAlternative.GroupId for approved groups.
       - ApprovalRef nvarchar(256) NULL | Approval of the alternative group (required for APPROVED_ALTERNATIVE).
       - OptionCount int NOT NULL | Number of OR options (≥ 1; an empty group is rejected as EMPTY_GROUP).
@@ -515,13 +533,13 @@ tables:
     fks:
       - {name: FK_SnapshotRequirementGroup_Bundle, cols: [SnapshotId, BundleId], ref: "focus.SnapshotRequirementBundle(SnapshotId, BundleId)"}
     checks:
-      CK_SnapshotRequirementGroup_Origin: "GroupOrigin IN ('APPROVED_ALTERNATIVE','POSITIVE_CODE','QA_POLICY','ROLE_SOURCE') AND ((GroupOrigin = 'APPROVED_ALTERNATIVE' AND AlternativeGroupId IS NOT NULL AND ApprovalRef IS NOT NULL) OR (GroupOrigin <> 'APPROVED_ALTERNATIVE' AND AlternativeGroupId IS NULL))"
+      CK_SnapshotRequirementGroup_Origin: "GroupOrigin IN ('APPROVED_ALTERNATIVE','POSITIVE_CODE','QA_POLICY') AND ((GroupOrigin = 'APPROVED_ALTERNATIVE' AND AlternativeGroupId IS NOT NULL AND ApprovalRef IS NOT NULL) OR (GroupOrigin <> 'APPROVED_ALTERNATIVE' AND AlternativeGroupId IS NULL AND ApprovalRef IS NULL))"
       CK_SnapshotRequirementGroup_Options: "GroupOrdinal >= 1 AND OptionCount >= 1 AND (GroupOrigin <> 'POSITIVE_CODE' OR OptionCount = 1)"
 
   - name: focus.SnapshotRequirementOption
     domain: S06
     kind: snapshot
-    purpose: One OR alternative (a certification code) inside an AND group. A code appears at most once per group (DUPLICATE_ALTERNATIVE is rejected).
+    purpose: One OR alternative (a certification code) inside an AND group. A code appears at most once per group (DUPLICATE_ALTERNATIVE is dropped at admission).
     grain: one row per (SnapshotId, BundleId, GroupOrdinal, OptionOrdinal)
     writer: source worker (projection step of acquire_admit)
     readers: [reporting views]
@@ -531,7 +549,7 @@ tables:
       - SnapshotId varchar(80) NOT NULL | Owning snapshot.
       - BundleId varchar(80) NOT NULL | Bundle.
       - GroupOrdinal int NOT NULL | AND group.
-      - OptionOrdinal int NOT NULL | 1-based OR order (the order options are tried; it changes only the explanation text).
+      - OptionOrdinal int NOT NULL | 1-based OR order (the order options are tried; it changes only explanation text).
       - CertId varchar(80) NOT NULL | Certification (exact digest join key).
     pk: [SnapshotId, BundleId, GroupOrdinal, OptionOrdinal]
     unique:
@@ -548,12 +566,12 @@ tables:
     domain: S06
     kind: snapshot
     purpose: >-
-      Role slots of every job phase: role, number of DISTINCT simultaneous people, the team whose pure pool supplies
-      them and the bundle each of them must hold individually. Default WORK demand is one MECHANIC slot of
-      TOTAL_MECHANICS people (OD-01, simultaneous) with the job's bundle; QA phases (IP_QA, FINAL_QA, OTHER_BUYOFF) are one
-      INSPECTOR slot of 1 from policy qa.inspector_team with policy qa.inspector_cert_groups. A sourced role-phase
-      definition may split a phase into several slots with different bundles; the crew selector fills every slot with
-      distinct people using the backtracking matcher.
+      Role slots of every crewed job phase: role, number of DISTINCT simultaneous people, the team whose pure pool
+      supplies them and the bundle each of them must hold individually. WORK demand is one MECHANIC slot of
+      TOTAL_MECHANICS people (OD-01, simultaneous) with the job's bundle; QA phases (IP_QA, FINAL_QA, OTHER_BUYOFF) are
+      one INSPECTOR slot of 1 from policy qa.inspector_team with policy qa.inspector_cert_groups. The model allows several
+      slots per phase (SlotOrdinal); when a phase has more than one slot the crew selector fills them with distinct
+      people through the backtracking matcher (prompt 08 §6.6).
     grain: one row per (SnapshotId, PhaseId, SlotOrdinal)
     writer: source worker (projection step of acquire_admit)
     readers: [app reader (job detail, Staffing skill demand), reporting views]
@@ -564,37 +582,38 @@ tables:
       - PhaseId varchar(80) NOT NULL | Phase (focus.SnapshotPhase).
       - SlotOrdinal int NOT NULL | 1-based slot order.
       - JobId varchar(80) NOT NULL | Owning job (denormalized for the eligibility views).
-      - RoleCode varchar(16) NOT NULL | MECHANIC, INSPECTOR, SUPPORT, LEAD or ASSIST (LEAD/ASSIST only from a sourced role-phase definition).
+      - RoleCode varchar(16) NOT NULL | MECHANIC or INSPECTOR (equals focus.SnapshotPhase.RoleCode).
       - CrewCount int NOT NULL | Distinct people demanded in the slot; 0 = unavailable (CREW_DEMAND_UNAVAILABLE — never clamped to 1).
       - DemandTeam nvarchar(80) NULL | Team whose pool supplies the slot (WORK — the job's team; QA — qa.inspector_team); NULL = TEAM_UNKNOWN (blocked).
       - BundleId varchar(80) NULL | Bundle each member must hold; NULL when the job's census is UNKNOWN (no qualification is possible).
-      - CensusState varchar(20) NOT NULL | REQUIRED, AFFIRMATIVELY_NONE or UNKNOWN (copied from the job, or REQUIRED for policy bundles).
-      - DemandBasis varchar(48) NOT NULL | FOCUS_FLOW_BUDGET.TOTAL_MECHANICS_SIMULTANEOUS, QA_POLICY_INSPECTOR or ROLE_SOURCE.
-      - BlockedReason varchar(64) NULL | CREW_DEMAND_UNAVAILABLE, TEAM_UNKNOWN, REQUIREMENTS_UNKNOWN, FLOW_CREW_INVALID or STANDARD_MISSING when the slot cannot be staffed.
+      - CensusState varchar(20) NOT NULL | REQUIRED, AFFIRMATIVELY_NONE or UNKNOWN (the job's state; REQUIRED for the QA policy bundle).
+      - DemandBasis varchar(48) NOT NULL | FOCUS_FLOW_BUDGET.TOTAL_MECHANICS_SIMULTANEOUS or QA_POLICY_INSPECTOR.
+      - BlockedReason varchar(32) NULL | CREW_DEMAND_UNAVAILABLE, TEAM_UNKNOWN, REQUIREMENTS_UNKNOWN, FLOW_CREW_INVALID or STANDARD_MISSING when the slot cannot be staffed; NULL = placeable demand.
     pk: [SnapshotId, PhaseId, SlotOrdinal]
     fks:
       - {name: FK_SnapshotRoleDemand_Phase, cols: [SnapshotId, PhaseId], ref: "focus.SnapshotPhase(SnapshotId, PhaseId)"}
       - {name: FK_SnapshotRoleDemand_Bundle, cols: [SnapshotId, BundleId], ref: "focus.SnapshotRequirementBundle(SnapshotId, BundleId)"}
     checks:
-      CK_SnapshotRoleDemand_Role: "RoleCode IN ('MECHANIC','INSPECTOR','SUPPORT','LEAD','ASSIST') AND SlotOrdinal >= 1 AND CrewCount >= 0"
+      CK_SnapshotRoleDemand_Role: "RoleCode IN ('MECHANIC','INSPECTOR') AND SlotOrdinal >= 1 AND CrewCount >= 0"
       CK_SnapshotRoleDemand_State: "CensusState IN ('REQUIRED','AFFIRMATIVELY_NONE','UNKNOWN') AND ((CensusState = 'UNKNOWN' AND BundleId IS NULL) OR (CensusState <> 'UNKNOWN' AND BundleId IS NOT NULL))"
-      CK_SnapshotRoleDemand_Basis: "DemandBasis IN ('FOCUS_FLOW_BUDGET.TOTAL_MECHANICS_SIMULTANEOUS','QA_POLICY_INSPECTOR','ROLE_SOURCE')"
-      CK_SnapshotRoleDemand_Blocked: "(BlockedReason IS NULL AND CrewCount > 0 AND DemandTeam IS NOT NULL AND CensusState <> 'UNKNOWN') OR BlockedReason IS NOT NULL"
+      CK_SnapshotRoleDemand_Basis: "(RoleCode = 'MECHANIC' AND DemandBasis = 'FOCUS_FLOW_BUDGET.TOTAL_MECHANICS_SIMULTANEOUS') OR (RoleCode = 'INSPECTOR' AND DemandBasis = 'QA_POLICY_INSPECTOR' AND CrewCount = 1)"
+      CK_SnapshotRoleDemand_Blocked: "(BlockedReason IS NULL AND CrewCount > 0 AND DemandTeam IS NOT NULL AND CensusState <> 'UNKNOWN') OR BlockedReason IN ('CREW_DEMAND_UNAVAILABLE','TEAM_UNKNOWN','REQUIREMENTS_UNKNOWN','FLOW_CREW_INVALID','STANDARD_MISSING')"
     indexes:
       IX_SnapshotRoleDemand_Job: {cols: [SnapshotId, JobId], include: [PhaseId, RoleCode, CrewCount, DemandTeam, BundleId]}
-      IX_SnapshotRoleDemand_TeamBundle: {cols: [SnapshotId, DemandTeam, BundleId], include: [JobId, RoleCode, CrewCount]}
+      IX_SnapshotRoleDemand_Bundle: {cols: [SnapshotId, BundleId], include: [JobId, PhaseId, RoleCode, CrewCount, DemandTeam, BlockedReason]}
     rules:
-      - The sum of CrewCount over a phase's slots equals focus.SnapshotPhase.CrewDemand.
+      - The sum of CrewCount over a phase's slots equals focus.SnapshotPhase.CrewDemand; RELEASE phases have no slot.
 
   - name: focus.SnapshotPersonHolding
     domain: S06
     kind: snapshot
     purpose: >-
       CERTS-TO-PEOPLE: one normalized holding per FOCUS_MECHANIC_CERTS row of a known person (and per union cert of each
-      virtual support person). Dates are plant-local calendar dates: valid from local midnight of LAST_CERT_DATE;
-      the INCLUSIVE expiry CERT_EXP_DATE becomes the next local midnight EXCLUSIVE; the sentinel 9999/12/31 (any accepted
-      encoding) is perpetual only under the explicit policy; blank, malformed, out-of-range or unrepresentable dates make
-      the validity UNKNOWN, never unlimited. Only status ACTIVE can qualify. Any ONE covering row qualifies the person.
+      virtual support person). Certificate dates are site-local calendar dates (policy shift.timezone): valid from local
+      midnight of LAST_CERT_DATE; the INCLUSIVE expiry CERT_EXP_DATE becomes the next local midnight EXCLUSIVE; the
+      sentinel 9999/12/31 (any accepted encoding, compared by value) is perpetual only under the explicit policy; blank,
+      malformed, out-of-range or unrepresentable dates make the validity UNKNOWN, never unlimited. Only status ACTIVE can
+      qualify. Any ONE covering row qualifies the person for that code.
     grain: one row per (SnapshotId, HoldingId)
     writer: source worker (projection step of acquire_admit)
     readers: [app reader (person certificates, scoped), reporting views]
@@ -602,24 +621,24 @@ tables:
     retention: same as focus.SnapshotPerson
     columns:
       - SnapshotId varchar(80) NOT NULL | Owning snapshot.
-      - HoldingId varchar(80) NOT NULL | HLD-<sha256(source run|dataset ordinal)> (synthetic — of person|cert).
+      - HoldingId varchar(80) NOT NULL | HLD-<sha256(source run|dataset ordinal)>; synthetic: HLD-<sha256(source run|person|cert)>. It is the holding evidence id a plan's CrewRole cites (V5 CERT_EVIDENCE_FORGED otherwise).
       - PersonId varchar(80) NOT NULL | Holder.
       - CertId varchar(80) NOT NULL | Certification.
       - SourceOrdinal bigint NULL | Row ordinal in the run's mechanic_certs dataset (evidence 'mechanic_certs#<ordinal>'); NULL for synthetic holdings.
       - RawStatus varchar(10) NULL | STATUS as sourced.
       - RawLastCertDate varchar(10) NULL | LAST_CERT_DATE as sourced (text).
       - RawCertExpDate varchar(10) NULL | CERT_EXP_DATE as sourced (text).
-      - Status varchar(10) NOT NULL | ACTIVE (from ACTIVE/CURRENT/VALID exactly), EXPIRED, REVOKED, SUSPENDED, INACTIVE or UNKNOWN (any other text, other letter case, NULL or blank).
+      - Status varchar(10) NOT NULL | ACTIVE (from qualifications.active_statuses, exact text), EXPIRED, REVOKED, SUSPENDED, INACTIVE (qualifications.inactive_statuses) or UNKNOWN (any other text, other letter case, NULL or blank).
       - StartForm varchar(12) NULL | SLASH, ISO or COMPACT — the matched encoding of LAST_CERT_DATE.
-      - StartProblem varchar(20) NULL | BLANK, MALFORMED (incl. surrounding whitespace) or OUT_OF_RANGE.
+      - StartProblem varchar(20) NULL | BLANK, MALFORMED (surrounding whitespace included) or OUT_OF_RANGE.
       - ExpiryForm varchar(12) NULL | SLASH, ISO, COMPACT or SENTINEL.
-      - ExpiryProblem varchar(20) NULL | BLANK, MALFORMED, OUT_OF_RANGE, UNREPRESENTABLE (9999-12-31 + 1 day without sentinel policy) or RANGE_INVALID (from ≥ to).
+      - ExpiryProblem varchar(20) NULL | BLANK, MALFORMED, OUT_OF_RANGE, UNREPRESENTABLE (9999-12-31 + 1 day without the sentinel policy) or RANGE_INVALID (from ≥ to).
       - Validity varchar(10) NOT NULL | BOUNDED, PERPETUAL or UNKNOWN.
-      - ValidFromUtc datetime2(6) NULL | Plant-local midnight of LAST_CERT_DATE in UTC (DST-safe).
-      - ValidToUtc datetime2(6) NULL | Plant-local midnight AFTER the inclusive CERT_EXP_DATE, in UTC (exclusive); NULL for PERPETUAL/UNKNOWN.
-      - DateTimezone varchar(64) NOT NULL | Zone used for the calendar dates (policy qualifications.date_timezone = America/New_York).
+      - ValidFromUtc datetime2(6) NULL | Site-local midnight of LAST_CERT_DATE, in UTC (DST-safe).
+      - ValidToUtc datetime2(6) NULL | Site-local midnight AFTER the inclusive CERT_EXP_DATE, in UTC (exclusive); NULL for PERPETUAL/UNKNOWN.
+      - DateTimezone varchar(64) NOT NULL | Zone used for the calendar dates (policy shift.timezone = America/New_York) — never the live {"*":"UTC"} datetime map.
       - Applicability varchar(32) NOT NULL | ALL_JOBS_REQUIRING_CODE (until a sourced restriction exists) or SYNTHETIC_TEAM_UNION.
-      - RevokedAtUtc datetime2(6) NULL | Start of an OPEN revocation of (person, cert) effective before the end of time (copied from focus.SnapshotHoldingRevocation for quick reads).
+      - RevokedAtUtc datetime2(6) NULL | Start of the OPEN revocation of (person, cert), if any (copied from focus.SnapshotHoldingRevocation for quick reads).
       - RevocationWindows int NOT NULL | Number of closed revocation windows of (person, cert).
     pk: [SnapshotId, HoldingId]
     fks:
@@ -628,7 +647,7 @@ tables:
     checks:
       CK_SnapshotPersonHolding_Status: "Status IN ('ACTIVE','EXPIRED','REVOKED','SUSPENDED','INACTIVE','UNKNOWN')"
       CK_SnapshotPersonHolding_Forms: "(StartForm IS NULL OR StartForm IN ('SLASH','ISO','COMPACT')) AND (ExpiryForm IS NULL OR ExpiryForm IN ('SLASH','ISO','COMPACT','SENTINEL')) AND (StartProblem IS NULL OR StartProblem IN ('BLANK','MALFORMED','OUT_OF_RANGE')) AND (ExpiryProblem IS NULL OR ExpiryProblem IN ('BLANK','MALFORMED','OUT_OF_RANGE','UNREPRESENTABLE','RANGE_INVALID'))"
-      CK_SnapshotPersonHolding_Validity: "(Validity = 'BOUNDED' AND ValidFromUtc IS NOT NULL AND ValidToUtc IS NOT NULL AND ValidFromUtc < ValidToUtc AND StartProblem IS NULL AND ExpiryProblem IS NULL) OR (Validity = 'PERPETUAL' AND ValidFromUtc IS NOT NULL AND ValidToUtc IS NULL AND ExpiryForm = 'SENTINEL' AND StartProblem IS NULL) OR (Validity = 'UNKNOWN' AND ValidToUtc IS NULL AND (StartProblem IS NOT NULL OR ExpiryProblem IS NOT NULL))"
+      CK_SnapshotPersonHolding_Validity: "(Validity = 'BOUNDED' AND ValidFromUtc IS NOT NULL AND ValidToUtc IS NOT NULL AND ValidFromUtc < ValidToUtc AND StartProblem IS NULL AND ExpiryProblem IS NULL) OR (Validity = 'PERPETUAL' AND ValidFromUtc IS NOT NULL AND ValidToUtc IS NULL AND ExpiryForm = 'SENTINEL' AND StartProblem IS NULL AND ExpiryProblem IS NULL) OR (Validity = 'UNKNOWN' AND ValidToUtc IS NULL AND (StartProblem IS NOT NULL OR ExpiryProblem IS NOT NULL))"
       CK_SnapshotPersonHolding_Origin: "(Applicability = 'ALL_JOBS_REQUIRING_CODE' AND SourceOrdinal IS NOT NULL) OR (Applicability = 'SYNTHETIC_TEAM_UNION' AND SourceOrdinal IS NULL AND Status = 'ACTIVE' AND Validity = 'BOUNDED')"
       CK_SnapshotPersonHolding_Windows: "RevocationWindows >= 0"
     indexes:
@@ -639,9 +658,10 @@ tables:
     domain: S06
     kind: snapshot
     purpose: >-
-      Revocation windows of (person, cert) from focus_stage.HoldingEvent (latest visible revision per event, not voided),
-      ordered by EffectiveAtUtc then EvidenceRef: REVOKED opens a window (a second REVOKED while open changes nothing),
-      REINSTATED closes it. A window applies to EVERY holding row of that person and code.
+      Revocation windows of (person, cert) from focus_stage.HoldingEvent (latest visible revision per event, not voided,
+      ObservedAtUtc ≤ cutoff), ordered by EffectiveAtUtc then EvidenceRef: REVOKED opens a window (a second REVOKED while
+      open changes nothing), REINSTATED closes it (a reinstatement at or before the open start removes it). A window
+      applies to EVERY holding row of that person and code. Effective time drives validity.
     grain: one row per (SnapshotId, PersonId, CertId, RevokedAtUtc)
     writer: source worker (projection step of acquire_admit)
     readers: [app reader (person certificates), reporting views]
@@ -668,86 +688,84 @@ tables:
     domain: S06
     kind: snapshot
     purpose: >-
-      ELIGIBLE PEOPLE PER JOB: for each purpose, pool and bundle demanded by a placeable role slot of the pool's team,
-      and each purpose member of that pool, the authoritative decision of focus/eligibility.py over the pool's shift
-      window [shift start, max(shift end, OT window end)). QUALIFIED_WHOLE_WINDOW implies qualified for every
+      ELIGIBLE PEOPLE PER JOB: for each pool, each bundle demanded by a placeable role slot of the pool's team, and each
+      member of that pool, the authoritative decision of focus/eligibility.py over the pool's shift window
+      [shift start, max(shift end, shift OT window end)). QUALIFIED_WHOLE_WINDOW implies qualified for every
       sub-interval; QUALIFIED_PART_WINDOW lists the exact qualified sub-intervals (an expiry, a later valid-from or a
-      revocation inside the window); NOT_QUALIFIED carries the per-group reasons. Rows are written for pools from the
-      production day through policy eligibility.projection_horizon_days. Crew feasibility (duty ledger, travel, caps)
-      is NOT part of this projection.
-    grain: one row per (SnapshotId, Purpose, PoolId, BundleId, PersonId)
-    writer: source worker (projection step of acquire_admit; written by the Python eligibility authority)
+      revocation inside the window); NOT_QUALIFIED carries the per-group reasons. Purpose comes from the member flags
+      (IsExecutable, IsForecast) — the decision itself does not depend on purpose. Rows exist for pools whose shift
+      starts before cutoff + qualifications.projection_horizon_days. Crew feasibility (duty ledger, travel, caps) is NOT
+      part of this projection.
+    grain: one row per (SnapshotId, PoolId, BundleId, PersonId)
+    writer: source worker (projection step of acquire_admit; values computed by the Python eligibility authority)
     readers: [app reader (Team Lead, Staffing, job detail), reporting views]
     lifecycle: mutable_projection
     retention: same as focus.SnapshotPerson
     columns:
       - SnapshotId varchar(80) NOT NULL | Owning snapshot.
-      - Purpose varchar(12) NOT NULL | EXECUTABLE or FORECAST (EXECUTABLE rows exist only for non-synthetic executable members).
       - PoolId varchar(80) NOT NULL | Pool of the demand team for one shift — no other pool is ever considered (no borrowing).
       - BundleId varchar(80) NOT NULL | Bundle checked.
-      - PersonId varchar(80) NOT NULL | Purpose member of the pool.
+      - PersonId varchar(80) NOT NULL | Member of the pool.
       - WindowStartUtc datetime2(6) NOT NULL | Shift start.
-      - WindowEndUtc datetime2(6) NOT NULL | max(shift end, authorized OT window end).
+      - WindowEndUtc datetime2(6) NOT NULL | max(shift end, shift OT window end) — the engine's whole-shift memo window.
       - Decision varchar(24) NOT NULL | QUALIFIED_WHOLE_WINDOW, QUALIFIED_PART_WINDOW, NOT_QUALIFIED or NO_REQUIREMENTS (empty bundle of an affirmatively cert-free job).
       - DecisionCode varchar(24) NOT NULL | CERT_BUNDLE_HELD, CERT_BUNDLE_PARTLY_HELD, CERT_BUNDLE_NOT_HELD or AFFIRMATIVELY_NONE.
       - QualifiedFromUtc datetime2(6) NULL | Start of the first qualified sub-interval inside the window.
       - QualifiedToUtc datetime2(6) NULL | End (exclusive) of the first qualified sub-interval.
-      - QualifiedIntervalsJson nvarchar(2000) NULL | Exact JSON array of every qualified [from, to) inside the window when more than one piece exists.
-      - MissingDetail nvarchar(2000) NULL | e.g. "missing (B:NOT_HELD OR C:EXPIRES_DURING_INTERVAL) AND (A:VALID…)" over the whole window.
-      - UsableApplicableCerts int NOT NULL | Codes of the team's demanded union the person holds over the whole window (scarcity key; expired or irrelevant extras never count).
-      - RareBundleReserve int NOT NULL | Rare bundles of ready work (≤ crew.rare_holders_max holders in the pool) the person holds over the window (the crew selector's reserve key).
-      - EligibilityFingerprint char(64) NOT NULL | Hash of (source run, policy, holdings, revocations, requirements, roster/assignment set) the decision was made under.
-    pk: [SnapshotId, Purpose, PoolId, BundleId, PersonId]
+      - QualifiedPieces int NOT NULL | Number of maximal qualified sub-intervals inside the window (0 for NOT_QUALIFIED; 1 for WHOLE/NO_REQUIREMENTS).
+      - QualifiedIntervalsJson nvarchar(2000) NULL | JSON array of every maximal qualified [from, to) as RFC 3339 UTC strings when QualifiedPieces > 1.
+      - MissingDetail nvarchar(2000) NULL | Reasons over the WHOLE window, e.g. "missing (B:NOT_HELD OR C:EXPIRES_DURING_INTERVAL) AND (A:VALIDITY_UNKNOWN)"; NULL when held over the whole window.
+    pk: [SnapshotId, PoolId, BundleId, PersonId]
     fks:
       - {name: FK_SnapshotQualification_Member, cols: [SnapshotId, PoolId, PersonId], ref: "focus.SnapshotPoolMember(SnapshotId, PoolId, PersonId)"}
       - {name: FK_SnapshotQualification_Bundle, cols: [SnapshotId, BundleId], ref: "focus.SnapshotRequirementBundle(SnapshotId, BundleId)"}
     checks:
-      CK_SnapshotQualification_Purpose: "Purpose IN ('EXECUTABLE','FORECAST')"
-      CK_SnapshotQualification_Decision: "(Decision = 'QUALIFIED_WHOLE_WINDOW' AND DecisionCode = 'CERT_BUNDLE_HELD' AND QualifiedFromUtc = WindowStartUtc AND QualifiedToUtc = WindowEndUtc AND MissingDetail IS NULL) OR (Decision = 'QUALIFIED_PART_WINDOW' AND DecisionCode = 'CERT_BUNDLE_PARTLY_HELD' AND QualifiedFromUtc IS NOT NULL AND QualifiedToUtc > QualifiedFromUtc AND MissingDetail IS NOT NULL) OR (Decision = 'NOT_QUALIFIED' AND DecisionCode = 'CERT_BUNDLE_NOT_HELD' AND QualifiedFromUtc IS NULL AND QualifiedToUtc IS NULL AND MissingDetail IS NOT NULL) OR (Decision = 'NO_REQUIREMENTS' AND DecisionCode = 'AFFIRMATIVELY_NONE' AND QualifiedFromUtc = WindowStartUtc AND QualifiedToUtc = WindowEndUtc AND MissingDetail IS NULL)"
+      CK_SnapshotQualification_Decision: "(Decision = 'QUALIFIED_WHOLE_WINDOW' AND DecisionCode = 'CERT_BUNDLE_HELD' AND QualifiedFromUtc = WindowStartUtc AND QualifiedToUtc = WindowEndUtc AND QualifiedPieces = 1 AND MissingDetail IS NULL) OR (Decision = 'QUALIFIED_PART_WINDOW' AND DecisionCode = 'CERT_BUNDLE_PARTLY_HELD' AND QualifiedFromUtc IS NOT NULL AND QualifiedToUtc > QualifiedFromUtc AND QualifiedPieces >= 1 AND MissingDetail IS NOT NULL AND NOT (QualifiedFromUtc = WindowStartUtc AND QualifiedToUtc = WindowEndUtc)) OR (Decision = 'NOT_QUALIFIED' AND DecisionCode = 'CERT_BUNDLE_NOT_HELD' AND QualifiedFromUtc IS NULL AND QualifiedToUtc IS NULL AND QualifiedPieces = 0 AND MissingDetail IS NOT NULL) OR (Decision = 'NO_REQUIREMENTS' AND DecisionCode = 'AFFIRMATIVELY_NONE' AND QualifiedFromUtc = WindowStartUtc AND QualifiedToUtc = WindowEndUtc AND QualifiedPieces = 1 AND MissingDetail IS NULL)"
       CK_SnapshotQualification_Window: "WindowEndUtc > WindowStartUtc AND (QualifiedFromUtc IS NULL OR (QualifiedFromUtc >= WindowStartUtc AND QualifiedToUtc <= WindowEndUtc))"
-      CK_SnapshotQualification_Keys: "UsableApplicableCerts >= 0 AND RareBundleReserve >= 0 AND (QualifiedIntervalsJson IS NULL OR ISJSON(QualifiedIntervalsJson) = 1)"
+      CK_SnapshotQualification_Pieces: "(QualifiedPieces <= 1 AND QualifiedIntervalsJson IS NULL) OR (QualifiedPieces > 1 AND ISJSON(QualifiedIntervalsJson) = 1)"
     indexes:
-      IX_SnapshotQualification_Qualified: {cols: [SnapshotId, Purpose, BundleId, PoolId], include: [PersonId, Decision, QualifiedFromUtc, QualifiedToUtc], where: "Decision <> 'NOT_QUALIFIED'"}
-      IX_SnapshotQualification_Person: {cols: [SnapshotId, PersonId], include: [Purpose, PoolId, BundleId, Decision]}
+      IX_SnapshotQualification_Qualified: {cols: [SnapshotId, BundleId, PoolId], include: [PersonId, Decision, QualifiedFromUtc, QualifiedToUtc], where: "Decision <> 'NOT_QUALIFIED'"}
+      IX_SnapshotQualification_Person: {cols: [SnapshotId, PersonId], include: [PoolId, BundleId, Decision]}
     rules:
-      - Reader exactness — QUALIFIED_WHOLE_WINDOW over W implies qualified over every [s, e) ⊆ W. NOT_QUALIFIED or PART over W never implies anything for a sub-interval outside the listed pieces; the engine always rechecks the exact interval with the authority before booking.
+      - "Reader exactness: QUALIFIED_WHOLE_WINDOW over W implies qualified over every [s, e) ⊆ W; QUALIFIED_PART_WINDOW implies qualified over [s, e) iff [s, e) lies inside one listed piece. The engine still asks the authority for the exact booking interval."
       - The convenience matrix WEB_APP.FOCUS_CERT_ELIGIBILITY never populates or overrides these rows.
 
   - name: focus.SnapshotQualificationReason
     domain: S06
     kind: snapshot
     purpose: Per OR option, the certificate reason behind a qualification decision over the whole window (VALID, NOT_HELD, STATUS_*, VALIDITY_UNKNOWN, NOT_YET_VALID, EXPIRES_DURING_INTERVAL, EXPIRED, REVOKED) — for the job detail and the Staffing skill-gap view.
-    grain: one row per (SnapshotId, Purpose, PoolId, BundleId, PersonId, GroupOrdinal, OptionOrdinal)
+    grain: one row per (SnapshotId, PoolId, BundleId, PersonId, GroupOrdinal, OptionOrdinal)
     writer: source worker (projection step of acquire_admit)
     readers: [app reader, reporting views]
     lifecycle: mutable_projection
     retention: same as focus.SnapshotPerson
     columns:
       - SnapshotId varchar(80) NOT NULL | Owning snapshot.
-      - Purpose varchar(12) NOT NULL | Purpose.
       - PoolId varchar(80) NOT NULL | Pool.
       - BundleId varchar(80) NOT NULL | Bundle.
       - PersonId varchar(80) NOT NULL | Person.
       - GroupOrdinal int NOT NULL | AND group.
       - OptionOrdinal int NOT NULL | OR option.
-      - CertId varchar(80) NOT NULL | Certification of the option.
-      - Reason varchar(32) NOT NULL | Reason over the whole window; when several holding rows exist, VALID if any row covers, else the code-point-smallest reason.
-    pk: [SnapshotId, Purpose, PoolId, BundleId, PersonId, GroupOrdinal, OptionOrdinal]
+      - Reason varchar(32) NOT NULL | Reason over the whole window; with several holding rows: VALID if any row covers, else the code-point-smallest reason.
+      - HoldingId varchar(80) NULL | The covering holding when VALID (the evidence id a crew role cites); NULL otherwise.
+    pk: [SnapshotId, PoolId, BundleId, PersonId, GroupOrdinal, OptionOrdinal]
     fks:
-      - {name: FK_SnapshotQualificationReason_Qualification, cols: [SnapshotId, Purpose, PoolId, BundleId, PersonId], ref: "focus.SnapshotQualification(SnapshotId, Purpose, PoolId, BundleId, PersonId)"}
+      - {name: FK_SnapshotQualificationReason_Qualification, cols: [SnapshotId, PoolId, BundleId, PersonId], ref: "focus.SnapshotQualification(SnapshotId, PoolId, BundleId, PersonId)"}
       - {name: FK_SnapshotQualificationReason_Option, cols: [SnapshotId, BundleId, GroupOrdinal, OptionOrdinal], ref: "focus.SnapshotRequirementOption(SnapshotId, BundleId, GroupOrdinal, OptionOrdinal)"}
+      - {name: FK_SnapshotQualificationReason_Holding, cols: [SnapshotId, HoldingId], ref: "focus.SnapshotPersonHolding(SnapshotId, HoldingId)"}
     checks:
-      CK_SnapshotQualificationReason_Reason: "Reason IN ('VALID','NOT_HELD','STATUS_EXPIRED','STATUS_REVOKED','STATUS_SUSPENDED','STATUS_INACTIVE','STATUS_UNKNOWN','VALIDITY_UNKNOWN','NOT_YET_VALID','EXPIRES_DURING_INTERVAL','EXPIRED','REVOKED')"
+      CK_SnapshotQualificationReason_Reason: "Reason IN ('VALID','NOT_HELD','STATUS_EXPIRED','STATUS_REVOKED','STATUS_SUSPENDED','STATUS_INACTIVE','STATUS_UNKNOWN','VALIDITY_UNKNOWN','NOT_YET_VALID','EXPIRES_DURING_INTERVAL','EXPIRED','REVOKED') AND ((Reason = 'VALID' AND HoldingId IS NOT NULL) OR (Reason <> 'VALID' AND HoldingId IS NULL))"
 
   - name: focus.SnapshotWorkforceNote
     domain: S06
     kind: snapshot
     purpose: >-
       Row-level acquisition notes and informational comparisons of the workforce and certification datasets (they are
-      not readiness gaps): HOLDING_PERSON_UNKNOWN, HOLDING_CERT_BLANK, HOLDING_EXPIRY_*/HOLDING_START_*, REQ_CERT_NOT_Y,
-      ALTERNATIVE_UNAPPROVED, CERT_CODE_UNHOLDABLE, PERSON_KEY_NUMERIC_MISMATCH, CERT_MATRIX_PROJECTION_ONLY,
-      CERT_MATRIX_UNMATCHED, CARRY_IN_PERSON_UNKNOWN, OT_MINUTES_CAPPED. Matrix comparisons are bounded (one row per
-      label key with a count and at most five examples).
+      not readiness gaps): HOLDING_PERSON_UNKNOWN, HOLDING_CERT_BLANK, HOLDING_START_*/HOLDING_EXPIRY_*, HOLDING_EVENT_UNKNOWN,
+      REQ_CERT_NOT_Y, ALTERNATIVE_UNAPPROVED, CENSUS_EVIDENCE_MISSING, CERT_CODE_TOO_LONG_TO_HOLD, PERSON_KEY_NUMERIC_MISMATCH,
+      TEAM_UNKNOWN (assignment row), ROSTER_TEAM_MISSING, AVAILABILITY_EXCEPTION_UNUSABLE, ELIGIBILITY_MATRIX_DISAGREES,
+      ELIGIBILITY_MATRIX_UNMATCHED, CARRY_IN_PERSON_UNKNOWN, CARRY_IN_KIND_UNKNOWN, OT_MINUTES_CAPPED.
+      Bounded: one row per (dataset, code, entity) with a count and at most five examples.
     grain: one row per (SnapshotId, NoteSeq)
     writer: source worker (projection step of acquire_admit)
     readers: [app reader (Standards/IE and Staffing review queues), data owners]
@@ -758,13 +776,13 @@ tables:
       - NoteSeq int NOT NULL | Sequence.
       - DatasetName varchar(64) NOT NULL | Dataset the note is about (mechanic_certs, soi_cert_requirements, cert_eligibility_matrix, …).
       - Code varchar(48) NOT NULL | Stable note code.
-      - EntityKey nvarchar(256) NULL | Person/job/cert key the note concerns (native keys; no names).
+      - EntityKey nvarchar(256) NULL | Person/job/cert native key the note concerns (no names).
       - Occurrences int NOT NULL | Rows the note stands for (≥ 1).
-      - Detail nvarchar(1000) NOT NULL | Explanation, e.g. "12 row(s) ELIGIBLE=ELIGIBLE SUBSTITUTION=SUBST: authoritative NOT_QUALIFIED CERT_BUNDLE_NOT_HELD; e.g. …".
+      - Detail nvarchar(1000) NOT NULL | Explanation, e.g. "12 row(s) ELIGIBLE=ELIGIBLE SUBSTITUTION=SUBST: authoritative NOT_QUALIFIED CERT_BUNDLE_NOT_HELD; e.g. …" (keys only, never names).
     pk: [SnapshotId, NoteSeq]
     fks:
       - {name: FK_SnapshotWorkforceNote_Snapshot, cols: [SnapshotId], ref: "focus.Snapshot(SnapshotId)"}
     checks:
-      CK_SnapshotWorkforceNote_Occurrences: "Occurrences >= 1"
+      CK_SnapshotWorkforceNote_Occurrences: "Occurrences >= 1 AND NoteSeq >= 1"
     indexes:
       IX_SnapshotWorkforceNote_Code: {cols: [SnapshotId, Code], include: [DatasetName, Occurrences]}

@@ -1,12 +1,12 @@
 # 04 — Decisions, open questions and lessons learned
 
 > **Status: normative register.** It carries forward every decision of the first FOCUS build (D-01 … D-32), every
-> semantic gap (OD-01 … OD-19), every item of the first build's decision playbook (DEC-00 … DEC-35), the decisions taken
-> for this rebuild (R-01 … R-14), the lessons the first build and its investigation taught (L-01 … L-56), the defects its
-> reviews found, the questions still waiting for the owner, and the register of conflicts between the first build's
-> documents with the resolution this rebuild adopts. **A decision recorded here is not reopened without the owner.**
-> When code and a document disagree, report both with file and line and change nothing until the owner says which is
-> right.
+> semantic gap (OD-01 … OD-19), every item of the first build's decision playbook (DEC-00 … DEC-35, plus the rebuild's
+> DEC-36 and DEC-37), the decisions taken for this rebuild (R-01 … R-15, D-33), the lessons the first build, its investigation and this rebuild's own verification
+> taught (L-01 … L-57), the defects its reviews found, the questions still waiting for the owner, and the register of
+> conflicts between the first build's documents with the resolution this rebuild adopts. **A decision recorded here is
+> not reopened without the owner.** When code and a document disagree, report both with file and line and change nothing
+> until the owner says which is right.
 
 ## 0. How to use this register
 
@@ -45,7 +45,7 @@ withholds work from EXECUTABLE plans or scores UNKNOWN rather than guessing.
 
 ### 0.4 Recording a new decision
 
-Next free number is **D-33** (the first build's playbook text that says "record as D-27/D-28" is stale — those numbers
+Next free number is **D-34** (the first build's playbook text that says "record as D-27/D-28" is stale — those numbers
 were taken by owner decisions). Template:
 
 ```
@@ -190,8 +190,9 @@ Inferred home team is nominal forecast evidence, never current attendance. A con
   at 50 aircraft, < 0.2 GB/year); per-unit evidence (~58 KB per team-shift) deleted after the owner's 90 days only once the
   job record carries the current evaluation (views say `DETAILS_EXPIRED`). *Kept.*
 - **D-26 Each shift is scored against its own plan (owner, 2026-11-02).** A team-shift's goal of record is the last
-  accepted EXECUTABLE plan covering the day accepted at or before the shift starts; if none, the first accepted plan
-  covering the day stands in; later plans are proposals; adherence is job identity, not timing; no early credit;
+  EXECUTABLE plan covering the day accepted at or before the shift starts; if none, the first accepted plan covering the
+  day stands in (the rebuild reads "accepted" as *finalized* — head moved, recorded in `focus.PlanHeadHistory` — because
+  an accepted plan whose read model never finalized was never visible to the floor); later plans are proposals; adherence is job identity, not timing; no early credit;
   `DONE_BEFORE_SHIFT` for whole-phase completions verified before the shift start (in B0, counts in E, never earned twice);
   amendments only during the shift; late events captured after the fact (scores computed once the window and overtime
   close, revised when data arrives late). Measured: plan-following work counted off-plan 2,335 → 0 spm; predecessor-
@@ -224,6 +225,18 @@ Inferred home team is nominal forecast evidence, never current attendance. A con
   listed (DEC-35). *Kept; `05_ECONOMIC_OBJECTIVE.md`.*
 - **D-32 The fleet is whichever aircraft have open tasks (owner, 2026-11-11).** No list of aircraft, customers or count is
   fixed; 50 is a planning size; nothing is tuned to one fleet. *Kept.*
+- **D-33 Recognition values for amendment units and zero-value stream events (rebuild, 2026-11-15, engineering).**
+  - Decision: an amendment unit (added during its shift, so absent from the published goal) earns its base recognition
+    (frozen added standard person-minutes ÷ `recognition.base_divisor`) and **no** gate bonus (`GATE_NOT_FROZEN_FOR_AMENDMENT`),
+    because no behind factor was frozen for it; `dependency_unlocked`, `commitment_kept`, `excusal_decided` and
+    `badge_earned` carry 0 XP and are listed in `xp.zero_value_events` (recognition, not points).
+  - Evidence: the first build valued only goal units and named no value for the other stream types; inventing a value
+    would be a code constant (forbidden by S14).
+  - Rule applied: DEC-xx none; authority `demo_default` (not an owner decision; recognition never changes a score).
+  - Changes: `grading-demo-v1` key `xp.zero_value_events` (new); prompt 23 rules 13 and 16.
+  - Tests: `test_amendment_unit_earns_base_without_gate_bonus` (A62); `test_zero_value_events_carry_no_xp`.
+  - Revisit when: the owner values any of these events — a new grading revision with a value key.
+  *Rebuild default; the owner may overrule.*
 
 ## 3. Semantic gaps OD-01 … OD-19
 
@@ -256,7 +269,7 @@ In live mode every OD still open appears in every snapshot as a readiness gap na
 Suggested order to work the data ODs once data is wired read-only: **OD-05 first**, then OD-10, OD-13, OD-03, OD-07,
 OD-08, OD-09, OD-04.
 
-## 4. The decision playbook DEC-00 … DEC-35
+## 4. The decision playbook DEC-00 … DEC-37
 
 Authority: E = engineering (decide now), D = data (decide from the rule when real data is wired), O = owner. There is no
 DEC-14…DEC-18 (that slot is the OD list).
@@ -274,7 +287,7 @@ DEC-14…DEC-18 (that slot is the OD list).
 | DEC-08 | Staging loader design | E (company code) | Per the staging contract: one extraction instant, atomic publication (shadow + swap), row clocks UTC, complete census, append-only observation history, deltas with nightly full reconciliation | Each dataset's load p95 must fit a 2-minute budget; if not, move only slowly changing datasets (`cday_op_plan`, `cs_windows`, `pnet_dag`, `cert_course_map`, `dept_team_skill_ref`) to a T−40 preload; never preload completions, WIP, shortages, rosters or attendance. |
 | DEC-09 | Order of supplemental producers | E | `work_progress` first | Producer order: 1 `work_progress`, 2 `shift_roster`, 3 `ot_authorizations`, 4 `availability_exceptions`, 5 `carry_in`, 6 `requirement_census`, 7 `holding_events`, 8 `rework_classification`, 9 `inspection_holds`, 10 `part_events`, 11 `duration_episodes`, 12 `scope_receipt`, `requirement_alternatives`, `people_directory`. |
 | DEC-10 | Test suite inside the live window | Settled by D-28 | Suites on merge; live runs from a protected ref only; `FOCUS_LIVE_VERIFY=full` escape hatch | Implement in CI (stage 20); import check, migration dry-run, preflights and staged-schema check stay in every run. |
-| DEC-11 | Who accepts the plan before each shift | O | Manual (`FOCUS_AUTO_SIGN=false`): a person accepts three times a day inside the 20 minutes; a plan accepted after its shift starts is a proposal for that shift | Build automatic acceptance **switched off**: only when FINAL and READBACK are clean, from a scheduled run on a protected ref, in the protected signer environment; the forecast always manual until decided. Recommendation (b), or (c) automatic executable + manual forecast. Evidence rule: any stale plan in a week of shadow → recommend automatic. |
+| DEC-11 | Who accepts the plan before each shift | O | Manual (`FOCUS_AUTO_SIGN=false`; the rebuild's switch is `FOCUS_AUTO_ACCEPT` + `publication.auto_accept`): a person accepts three times a day inside the 20 minutes; a plan accepted after its shift starts is a proposal for that shift | Build automatic acceptance **switched off**: only when FINAL and READBACK are clean, from a scheduled run on a protected ref, in the protected signer environment; the forecast always manual until decided. Recommendation (b), or (c) automatic executable + manual forecast. Evidence rule: any stale plan in a week of shadow → recommend automatic. |
 | DEC-12 | Cut-off lead and schedule times | D | Plan crons 05:40, 14:10, 22:40; score crons 15:35, 00:05, 07:05 (site time) | Report `window` every run; start each run as late as p95 + 3 minutes allows, never more than 20 minutes before the shift; a run that cannot finish in 20 minutes is a defect to fix, not a reason to start earlier. |
 | DEC-13 | Freshness limits | D | Fixture limits 18–240 h per dataset; capture skew 30 min | Limit = 2 × p95 load interval (whole hours, ≥ 6 h for per-shift loads), one policy batch with evidence. |
 | DEC-19 | Validate the score on real data before any grade counts | D → O | No grade counts | Pilot (teams dispatched from FOCUS's plan), ≥ 4 weeks and ~1,000 team-shifts; measure spread, noise, fairness, supervisor agreement, sensitivity. Rules of thumb: rank correlation across weights ≥ 0.95 → keep defaults; weekly between-team share of variance < ~0.3 → do not rank weekly; supervisors disagree on > ~¼ → fix the cause first. |
@@ -294,9 +307,11 @@ DEC-14…DEC-18 (that slot is the OD list).
 | DEC-33 | Right-work score (credit for work in place of planned work; priority tiers) | O | Today's rule (80%, no tiers) | Keep the proposal outside `focus/` (`tools/right_work_score.py`); freeze a per-unit tier (MUST/PLAN/FILL) at acceptance and carry it into the job record, reported only, so adoption is a policy change. Never reintroduce job counts. |
 | DEC-34 | How long the scheduler may improve a plan | D (inside 20 min) | Shipped 30 s / 400 moves — consumed by the first pass (50 aircraft: first pass median 143 s executable, 340 s forecast) | Budgets are policy data; measure several fleets; stop raising a budget when doubling it saves < 1% of late cost on every fleet; receipts carry `stop_reason`, `repeatable`, `HEURISTIC_NO_PROOF` (R-12). |
 | DEC-35 | Aircraft the rate table does not cover | O | Unpriced and listed; cost unknown | Rate tool lists unpriced aircraft and exits 2. Options for the owner: add rows (recommended for Qatar Airways 787-10 and Turkish Airlines 787-10); a marked stand-in from the same airline's nearest minor model (787-9: $66,908 Qatar, $65,404 Turkish; across ten airlines the 787-10 rate is 0.83–1.19× the 787-9, median 0.99); a model average ($64,431 for a 787-10); or leave unpriced. |
+| DEC-36 | Plan and manifest signature scheme | O (with security) | HMAC-SHA256, domain-separated (`FOCUS_PLAN_V1`, `FOCUS_DISPLAY_V1`); the key exists only in the signer environment, so the web cannot verify a signature and checks the head → plan → manifest binding instead | Keep HMAC for the first release (it is what the database tests prove). Recommended next step: an asymmetric scheme (Ed25519) so the web, auditors and retention rebuilds verify with a public key while only the signer can sign. Rules: a new algorithm arrives as new key ids plus a schema change that records the algorithm per signature (never inferred from the key id), history is never re-signed, and both schemes verify during the overlap. |
+| DEC-37 | A census job with no `buyoff_plan` row | D (data owner confirms) | No QA phases; INFO `BUYOFF_ROW_MISSING`, counted per line (§4 of `09_DATA_SOURCES.md`) | Keep the INFO rule until the data owner confirms what a missing row means. If the table holds a row for every job with inspections (the expected case), a missing row means none are required and the rule stands. If rows can be missing for jobs that do need buyoffs, the missing row becomes a blocking job gap (`BUYOFF_ROW_MISSING` → job blocked, successors `PREDECESSOR_NOT_SCHEDULABLE`) through a policy revision — never a guessed QA duration. Evidence: count missing rows per line against `inspection_counts` for two weeks. |
 | OD-16 | OFFICIAL score policy | O only | DEMONSTRATION | Never self-approve; OFFICIAL needs `score.policy_approval_ref`. |
 
-## 5. Decisions taken for this rebuild (R-01 … R-14)
+## 5. Decisions taken for this rebuild (R-01 … R-15)
 
 | R | Decision | Why (evidence) |
 | --- | --- | --- |
@@ -314,8 +329,9 @@ DEC-14…DEC-18 (that slot is the OD list).
 | R-12 | Search-budget engineering: the first pass must fit a policy share of the budget so the improvement search gets real time; receipts report first-pass time, search time and moves | DEC-34: the shipped 30 s budget was consumed by the first pass while three search moves took 24% off late cost on a 10-aircraft forecast. |
 | R-13 | Unique `THROW` numbers by domain range; a T-SQL reserved-word lint; base64 (or `varbinary`) payload transport with SHA-256 re-check in SQL | Two triggers shared error 51700; `RowCount` unquoted; JSON `nvarchar` → `varbinary` produced UTF-16 bytes that no longer matched canonical UTF-8 hashes. |
 | R-14 | Read-model and projection writes use bulk paths (`fast_executemany` or batched `OPENJSON` ≤ 10,000 rows) inside the window | Row-by-row writes were the main avoidable cost in the first build's shift cycle (DEC-30). |
+| R-15 | A shift's plan of record (D-26) is chosen by **finalize** time — `focus.PlanHeadHistory.FinalizedAtUtc`, appended by `usp_FinalizePlanAcceptance` in the same transaction that moves the head — not by acceptance time; an accepted plan that never finalized is never a plan of record | Acceptance happens before the read model is written; a plan accepted at 05:58 whose read model finished at 06:02 (or failed) was not on the floor when the 06:00 shift began. The owner's D-26 wording ("accepted before the shift starts") is kept: in this rebuild a plan is *published* when it finalizes. The owner may overrule this reading; the policy key `observations.plan_of_record_rule` names it. |
 
-## 6. Lessons learned (L-01 … L-56)
+## 6. Lessons learned (L-01 … L-57)
 
 Each: what happened → numbers → what the rebuild does. Sources: the first build's task-valuation reports (R01–R12),
 reviews, decisions register, playbook and schema ledger.
@@ -424,6 +440,12 @@ reviews, decisions register, playbook and schema ledger.
     evidence publicly, computed a browser-side "impact" ordering, and its engine had bugs (a fumble after a scoring run
     cancelled the touchdown; the last play always showed Q4 15:00; the playoff home-seed tie-break favored the wrong
     team). → R-11 and the Gridiron stages' rules.
+57. **L-57 A UNIQUE constraint on a NULL-able column admits exactly one NULL in SQL Server.** This rebuild's first draft
+    declared "an excusal decision is superseded at most once" as `UNIQUE (SupersedesDecisionId)`; every original decision
+    has NULL there, so the second original decision in the database was refused. It was caught only because the
+    procedure smoke test recorded two independent decisions. → "At most once" rules over NULL-able references are
+    filtered unique indexes (`WHERE col IS NOT NULL`); the schema tool should refuse a `unique:` entry whose columns are
+    NULL-able unless the table says NULLs are meant to collide; tests always insert at least two rows with NULL there.
 
 ## 7. First-build defects and gates to avoid
 
@@ -515,7 +537,7 @@ no cap (D-31); dynamic fleet (D-32); OD-01; OD-06; airline names kept.
 | X-03 | DEC-24 switch | Playbook: build (b) behind `FOCUS_AUTO_PLAN_CHURN=false` | Not in the first build's code or CI | Build it switched off (stage 21). |
 | X-04 | Acceptance figures | Final acceptance recorded 80.9/97.7/61.5, pooled 77.6 | Tests expect D-27 values | D-27 values; re-record acceptance (L-40). |
 | X-05 | Policy `live_effect` texts | Policy file (OD-02/03/05/08) | Decisions register | Decisions register (§3). |
-| X-06 | Decision numbering | Playbook says record as D-27/D-28 | Those numbers are owner decisions | Next free number is D-33. |
+| X-06 | Decision numbering | Playbook says record as D-27/D-28 | Those numbers are owner decisions | Next free number is D-34 (D-33 is a rebuild default). |
 | X-07 | Search budget authority | Playbook: 30 s / 400 moves are fixture values | Policy labeled 30 s `manual_specified` | Both are fixture values pending DEC-34; label them `fixture_default`. |
 | X-08 | Migration range in gate LG-01 | 001–009 | 001–010 | Moot: one generated schema, installed in CI. |
 | X-09 | OD status text | Older acceptance text lists OD-01…OD-14 open | OD-01 and OD-06 decided | §3. |
@@ -537,4 +559,4 @@ no cap (D-31); dynamic fleet (D-32); OD-01; OD-06; airline names kept.
 | X-25 | Old-formula examples in older reports | Quoted without saying so | Current examples | `08_SCORING_AND_PERFORMANCE.md` §15 is authoritative. |
 | X-26 | Gridiron attribute model | Prototype code: 5 weighted categories | Gridiron docs/DDL: 8 football attributes, no mapping | `12_GRIDIRON.md` defines the one mapping from canonical FOCUS measures. |
 | X-27 | Gridiron team rating | Mean of player ratings | FOCUS pools sums | Team ratings from pooled team-level canonical facts. |
-| X-28 | `EVIDENCE_REF` nullability | Some feed specs require it | Landing column nullable | Landing column nullable; an absent reference is a recorded gap, never a rejected row unless the feed spec requires it (attendance and holding evidence do). |
+| X-28 | `EVIDENCE_REF` nullability | Some feed specs require an evidence reference | Landing column nullable (DC-09) | Landing column nullable, so absence never fails the producer's insert; admission records an evidence gap, and quarantines the row only where the feed requires evidence (`ATTENDANCE_EVIDENCE_REQUIRED`, `CLAIM_EVIDENCE_REQUIRED`; `09_DATA_SOURCES.md` §7). A claim with no evidence citation cannot be SUBMITTED (except `SAME_TEAM_PREDECESSOR` and `DURATION_OVERRUN`, which need notes), so it can never be approved. |

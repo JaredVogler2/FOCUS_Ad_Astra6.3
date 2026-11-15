@@ -67,6 +67,7 @@ layer resolves every object name through `schema/object_allowlist.json` plus one
 | `PHS` | phase transport id | `REC` | recognition event | `XPL` | explanation |
 | `PER` | person transport id | `BDG` | badge award | `DCK` | dispatch check |
 | `POOL` | pool key | `RPR` | repair request | `IER` | IE review |
+| `EDG` | snapshot edge (prompt 11) | `REL` | release milestone (prompt 11) | `DUR` | duration statistic (prompt 09) |
 
 Gridiron prefixes are registered in `docs/reference/12_GRIDIRON.md` and must not collide with these.
 
@@ -129,8 +130,23 @@ on the engine (A89, A98).
 | `10_analytics.sql` | `usp_InsertScenarioSnapshot` (the only way the compute role creates a snapshot, SCENARIO namespace only) |
 | `90_roles_and_grants.sql` | Generated from `schema/roles.yaml` (column-level SELECT for the app reader excludes payload columns; coverage-checked) |
 
-`sql/tests/*.sql` run after installation and print one `PASS` line per proved rule (source runs, publication protocol,
-commitments/outbox, least-privilege grants, eligibility, Gridiron, scoring); any failure stops the verification.
+`sql/tests/*.sql` run after installation and print one `PASS` line per proved rule; any failure stops the verification.
+Each file runs against a **fresh restore of the installed database** (the runner backs the database up once after
+installation), so no test can lean on another's rows by accident; a test that builds on another declares it with a
+header line `-- requires: <file> …` and the runner replays exactly those files first.
+
+| Test | Proves |
+| --- | --- |
+| `01_source_runs_test.sql` | Source-run begin/replay/idempotency, mandatory datasets and same-run `cs_windows`, sealing, forward-only head (A05–A07) |
+| `02_publication_test.sql` | FINAL+DETACHED before stage, clean READBACK before accept, read model before finalize, head last, immutability, TEST- keys never accept LIVE (A48, A51, A52) |
+| `03_commitments_outbox_test.sql` | Delivery observations atomic and replay-safe, receipts need every observation, append-only outbox (A49, A50) |
+| `04_grants_test.sql` | Least privilege executed as each role: reader, command, stager, signer (no snapshot payload bytes), dispatcher, positive EXECUTE per role (A89, A98) |
+| `05_snapshot_work_test.sql` | S05 constraints: census reconciliation, reasons, crew sizes, phase shapes, calendar decisions, milestone floors, duration statistics |
+| `06_snapshot_work_milestones_test.sql` | S05 native keys (NULLs collide), duplicate-key jobs, REVOKED/UNKNOWN milestones, CS744 due on a GAP fact (DC-04, DC-10, DC-14) |
+| `07_eligibility_test.sql` | SQL team inference and the certs-to-jobs / certs-to-people / eligible-people views; individual superset only, no borrowing (A08–A14, A34) |
+| `08_landing_economics_test.sql` | Producer receipts, landing event revisions, S07 economics status/due/zero/unknown/summary rules |
+| `09_observations_scoring_test.sql` | Amendments, claims, decisions, observation runs and heads, job-record arithmetic, evaluation heads, recognition dedupe/reversal (A121–A127) |
+| `10_gridiron_test.sql` | Gridiron schema, procedures and lifecycle triggers |
 
 ## 9. Installing
 

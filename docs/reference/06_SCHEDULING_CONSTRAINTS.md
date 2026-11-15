@@ -326,7 +326,8 @@ Each group gives: **Rule** · **Inputs** (dataset ids from [`09_DATA_SOURCES.md`
 
 ### G26 — Frozen shift goals
 - **Rule.** Each team-shift's obligation (B0) is frozen with the accepted EXECUTABLE plan; the shift is judged against
-  the plan accepted at or before its start (D-26). Plans accepted later never rewrite it. No obligation is inferred from
+  the plan finalized at or before its start (D-26; `focus.PlanHeadHistory.FinalizedAtUtc`). Plans finalized later never
+  rewrite it. No obligation is inferred from
   model predictions. Prompts 19 and 21–22.
 - **Authority.** `focus/publication/`, `focus/performance/lifecycle.py`. **Proof.** E_ARTIFACT (`GOALS_MISMATCH`,
   `GOAL_HASH_MISMATCH`). **Requirements.** C50.
@@ -423,7 +424,7 @@ reconfirmed with the owner before live use.
 | `objective.order` | FEASIBILITY, COMMITMENT_DEFENSE, CONTROLLABLE_COST, NVA_MINUTES, OT_AND_CHURN, SCARCITY_AFFINITY_GATE | manual_specified | comparator |
 | `economics.monetary_tolerance_cents` | 0 | manual_specified | comparator |
 | `optimizer.seed` | 2601027 | manual_specified | determinism |
-| `optimizer.budget_seconds`, `optimizer.max_neighborhood_moves`, `optimizer.max_repairs` | 30, 400, 20 (fixture values; production budget is DEC-34) | manual_specified / fixture_default | search |
+| `optimizer.budget_seconds`, `optimizer.max_neighborhood_moves`, `optimizer.max_repairs` | 30, 400, 20 (fixture values; production budget is DEC-34) | fixture_default (all three) | search |
 | `optimizer.first_pass_budget_share` | 0.5 (new in the rebuild; DEC-34/C66) | fixture_default | search |
 | `optimizer.budget_seconds_by_purpose` | {EXECUTABLE: 30, FORECAST: 30} (new; production values DEC-34) | fixture_default | search |
 | `solver.enabled`, `solver.budget_seconds`, `solver.max_probes`, `solver.max_memory_mb`, `solver.num_workers` | false, 20, 2, 2048, 1 | user_requirement / fixture_default | optional solver |

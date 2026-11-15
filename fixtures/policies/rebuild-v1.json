@@ -120,28 +120,43 @@
     },
     "admission.max_source_age_hours": {
       "value": {
-        "master_task_list": 36,
-        "pnet_dag": 36,
-        "flow_budget": 36,
+        "actual_labor": 36,
+        "attendance_shift": 18,
+        "availability_exceptions": 18,
         "buyoff_plan": 36,
-        "inspection_counts": 36,
+        "carry_in": 18,
+        "cday_op_plan": 240,
+        "cert_course_map": 168,
+        "clock_observations": 36,
+        "cs_windows": 240,
+        "dept_team_skill_ref": 168,
+        "duration_episodes": 168,
         "etracs_active": 36,
         "etracs_history": 36,
-        "actual_labor": 36,
+        "flow_budget": 36,
+        "holding_events": 18,
+        "inspection_counts": 36,
+        "inspection_holds": 48,
         "labor_shift": 36,
-        "person_team_map": 36,
-        "attendance_shift": 18,
-        "neo_graph_rework": 48,
-        "soi_cert_requirements": 48,
+        "master_task_list": 36,
         "mechanic_certs": 48,
-        "cert_course_map": 168,
-        "dept_team_skill_ref": 168,
-        "cday_op_plan": 240,
-        "cs_windows": 240
+        "neo_graph_rework": 48,
+        "ot_authorizations": 36,
+        "part_events": 18,
+        "people_directory": 168,
+        "person_team_map": 36,
+        "pnet_dag": 36,
+        "requirement_alternatives": 48,
+        "requirement_census": 48,
+        "rework_classification": 36,
+        "scope_receipt": 168,
+        "shift_roster": 36,
+        "soi_cert_requirements": 48,
+        "work_progress": 18
       },
-      "unit": "hours per dataset",
+      "unit": "hours by dataset",
       "authority": "fixture_default",
-      "ref": "S05 step 5"
+      "ref": "09_DATA_SOURCES.md §2.4; first build S05 (18 WEB_APP datasets)"
     },
     "admission.max_capture_skew_minutes": {
       "value": 30,
@@ -789,85 +804,38 @@
       "authority": "manual_specified",
       "ref": "S09"
     },
-    "search.executable.budget_seconds": {
-      "value": 330,
+    "optimizer.budget_seconds": {
+      "value": 30,
       "unit": "seconds",
       "authority": "fixture_default",
-      "ref": "DEC-34; C66"
+      "ref": "S18; DEC-34; X-07"
     },
-    "search.executable.max_moves": {
-      "value": 60,
-      "unit": "moves",
+    "optimizer.budget_seconds_by_purpose": {
+      "value": {
+        "EXECUTABLE": 30,
+        "FORECAST": 30
+      },
+      "unit": "seconds by purpose",
       "authority": "fixture_default",
       "ref": "DEC-34; C66"
     },
-    "search.executable.max_repairs": {
-      "value": 20,
-      "unit": "boosts",
-      "authority": "fixture_default",
-      "ref": "DEC-34"
-    },
-    "search.forecast.budget_seconds": {
-      "value": 1800,
-      "unit": "seconds",
-      "authority": "fixture_default",
-      "ref": "DEC-34; C66"
-    },
-    "search.forecast.max_moves": {
+    "optimizer.max_neighborhood_moves": {
       "value": 400,
       "unit": "moves",
       "authority": "fixture_default",
-      "ref": "DEC-34"
+      "ref": "S18; DEC-34"
     },
-    "search.forecast.max_repairs": {
+    "optimizer.max_repairs": {
       "value": 20,
       "unit": "boosts",
       "authority": "fixture_default",
-      "ref": "DEC-34"
+      "ref": "DEC-34; first build repair constructor default"
     },
-    "search.first_pass_max_share": {
-      "value": "0.50",
-      "unit": "ratio",
+    "optimizer.first_pass_budget_share": {
+      "value": "0.5",
+      "unit": "ratio (decimal string)",
       "authority": "fixture_default",
       "ref": "DEC-34; C66"
-    },
-    "search.stop_rule": {
-      "value": "MOVE_BOUND_THEN_DEADLINE",
-      "unit": "enum",
-      "authority": "manual_specified",
-      "ref": "DEC-34"
-    },
-    "search.long_wait_minutes": {
-      "value": 480,
-      "unit": "minutes",
-      "authority": "manual_specified",
-      "ref": "05_ECONOMIC_OBJECTIVE.md §6"
-    },
-    "search.long_wait_focus": {
-      "value": 40,
-      "unit": "jobs",
-      "authority": "manual_specified",
-      "ref": "05_ECONOMIC_OBJECTIVE.md §6"
-    },
-    "search.speculation": {
-      "value": 3,
-      "unit": "moves",
-      "authority": "fixture_default",
-      "ref": "first build PRODUCTION_SCALE"
-    },
-    "search.repairable_reasons": {
-      "value": [
-        "NO_FEASIBLE_PLACEMENT",
-        "CREW_",
-        "ACTIVATION_CAP",
-        "PERSON_OVERLAP",
-        "TRAVEL_INFEASIBLE",
-        "REGULAR_CAP",
-        "OT_CAP"
-      ],
-      "unit": "list (prefix match)",
-      "authority": "manual_specified",
-      "ref": "first build repair.py"
     },
     "solver.enabled": {
       "value": false,
@@ -913,11 +881,11 @@
       "authority": "fixture_default",
       "ref": "D-22"
     },
-    "planning.target_shift_lead_minutes": {
+    "planning.cutoff_lead_minutes": {
       "value": 60,
       "unit": "minutes",
       "authority": "fixture_default",
-      "ref": "D-22; renamed from planning.cutoff_lead_minutes (C3)"
+      "ref": "D-22; C3"
     },
     "planning.repair_max_incumbent_age_hours": {
       "value": 12,
@@ -944,10 +912,10 @@
       "ref": "D-28; 10_PIPELINE_AND_OPERATIONS.md §9 (C1)"
     },
     "pipeline.window_end": {
-      "value": "EXECUTABLE_ACCEPTANCE_COMMIT",
+      "value": "EXECUTABLE_FINALIZE_COMMIT",
       "unit": "enum",
       "authority": "manual_specified",
-      "ref": "D-28; R-05"
+      "ref": "D-28; R-05; C49"
     },
     "pipeline.cut_lead_before_shift_minutes": {
       "value": 20,
@@ -1123,6 +1091,12 @@
       "unit": "rows",
       "authority": "manual_specified",
       "ref": "S15"
+    },
+    "api.cache_entries": {
+      "value": 256,
+      "unit": "entries",
+      "authority": "fixture_default",
+      "ref": "11_UI_AND_API.md; prompt 26 rule 11"
     },
     "api.command_budget_max_seconds": {
       "value": 1800,

@@ -23,10 +23,11 @@ optimizes without changing a single decision the rules make.
 | `docs/reference/10_PIPELINE_AND_OPERATIONS.md` | §3 (window budget table), §9 (C4, C5, C17, C25, C26) | Targets and the conflicts measurements resolve |
 | `docs/reference/02_ARCHITECTURE.md` | §10 | Performance levers you implement |
 | `docs/reference/05_ECONOMIC_OBJECTIVE.md` | §6 (steering), §11 lesson 9 | Why search time matters |
-| `docs/reference/03_POLICY_REGISTRY.md` | `search.*`, `solver.*`, `crew.search_bound_combinations` | Budgets and bounds |
+| `docs/reference/03_POLICY_REGISTRY.md` | `optimizer.*`, `solver.*`, `crew.search_bound_combinations`, `pipeline.step_budget_seconds`, §5 (DEC-34 row) | Budgets and bounds |
+| `prompts/17_PLAN_REPAIR_AND_SEARCH_BUDGET.md` | R17.7, R17.8, §4 (`tools/search_budget_study.py`) | The receipt split and the doubling rule this stage applies at scale |
 | `docs/reference/04_DECISIONS_AND_LESSONS.md` | D-20, D-22, DEC-34, R-12 | Exact-shortcut rule; repair; search budget |
 | `docs/reference/08_SCORING_AND_PERFORMANCE.md` | formula and pooling | The simulator scores with this, nothing else (C67) |
-| `docs/reference/14_SYNTHETIC_FIXTURES.md` | scale and production-shaped fleets | Fleet generators |
+| `docs/reference/14_SYNTHETIC_FIXTURES.md` | §8 (`scale_51`, `scale_100/150/300`, `rotating_fleets`) | Fleet generators |
 | `fixtures/economics/airline_economic_proxy.csv`, `ticket_revenue_proxy.csv` | — | Rates (D-31) and the synthetic open-order mix |
 
 ## 3. Inputs you can rely on
@@ -46,7 +47,7 @@ scoring (21–22), the fixture generators of stage 06 (`build_scale_fixture(n)`)
 | `focus/engine/max/optimizer/solver.py` | Optional CP-SAT ordering stage (§6.6), default off |
 | `focus/native.py` + `native/` (only if §6.5 decides so) | Optional native kernel: protocol number, Python fallback, receipts |
 | `tools/benchmark.py` (and `python -m focus.cli benchmark`) | Suites `template`, `production`, `pipeline`; JSON + Markdown evidence |
-| `tools/search_budget.py` | DEC-34 study (§6.4) |
+| `tools/search_budget_study.py` (stage 17's tool; this stage supplies the production-shaped builder behind `--shape production`) | DEC-34 study at scale (§6.4) |
 | `tools/calibrate_scores.py` | Calibration reports on stored scores or a simulation DB (§6.7) |
 | `tools/right_work_score.py` | DEC-33 proposal as a read-only tool outside `focus/` (never read by `focus/`) |
 | `docs/execution/SCALE_REPORT.md`, `PERFORMANCE.md`, `NATIVE_DECISION.md`, `SEARCH_BUDGET.md`, `CALIBRATION.md` | Measured evidence with commit, configuration, hardware |
@@ -62,10 +63,12 @@ scoring (21–22), the fixture generators of stage 06 (`build_scale_fixture(n)`)
    versions, engine (python/native), fleet size, open jobs, all jobs, phases, edges, people, wall time per stage, peak RSS, validity,
    required skips, inventory completeness and the decision digest. Never quote a number without them (C17, C26).
 4. **MUST** reach these targets on a 4 vCPU / 16 GB runner, production-shaped fleet of **50 aircraft**: `acquire_admit` ≤ 240 s;
-   `schedule_executable` ≤ 420 s including the snapshot load, with the first pass ≤ `search.first_pass_max_share` (0.50) of
-   `search.executable.budget_seconds` so the search runs ≥ 150 s; FINAL validation ≤ 60 s; stage + readback ≤ 120 s; sign +
-   accept + read model ≤ 60 s; peak RSS ≤ 8 GB for the scheduler, ≤ 4 GB for the stager, ≤ 1 GB for the signer and the web. If a
-   target is missed, record it as a defect with the profile — never by shrinking scope, skipping checks or loosening rules (C66).
+   `schedule_executable` ≤ 420 s including the snapshot load, with the first pass ≤ `optimizer.first_pass_budget_share` (0.5) of
+   the EXECUTABLE budget under study, so that the improvement search gets ≥ 150 s (with the 30 s fixture budget the receipt
+   flags `FIRST_PASS_OVER_BUDGET` — expected, recorded, and the reason DEC-34 exists); FINAL validation ≤ 60 s; stage + readback
+   ≤ 120 s; sign + `usp_AcceptPlan` + read-model bulk insert + `usp_FinalizePlanAcceptance` ≤ 60 s; peak RSS ≤ 8 GB for the
+   scheduler, ≤ 4 GB for the stager, ≤ 1 GB for the signer and the web. If a target is missed, record it as a defect with the
+   profile — never by shrinking scope, skipping checks or loosening rules (C66).
 5. **MUST** make the simulator score every team-shift with `focus.performance.score` (`formula`/`status_and_score`) on the
    frozen goal units — no second formula (C67, A97).
 6. **MUST** keep the simulator deterministic: same arguments → identical tables down to decision digests, outcomes and scores.
@@ -76,8 +79,9 @@ scoring (21–22), the fixture generators of stage 06 (`build_scale_fixture(n)`)
 9. **MUST** keep the optional CP-SAT stage a *proposer of job orders* only: the same named decoder, the independent validator and
    the exact comparator judge every probe; it runs only in full solves inside worker runs (never on GET); any timeout, error,
    unavailability or invalid probe returns the same-input baseline with a typed status; `global_optimality_proven` stays false.
-10. **MUST** use the same policy keys in the simulator as in production (no special 3600-second budgets); a research run with other
-    values is a labeled experiment with its own policy revision.
+10. **MUST** use the same policy keys in the simulator as in production (`optimizer.budget_seconds_by_purpose`,
+    `optimizer.max_neighborhood_moves`, `optimizer.max_repairs`, `optimizer.first_pass_budget_share`; no special 3600-second
+    budgets); a research run with other values is a labeled experiment with its own policy revision.
 11. **SHOULD** apply the first build's exact algorithmic optimizations in the Python reference before any native work (§6.5 list).
 
 ## 6. Algorithms and data flow
@@ -121,13 +125,14 @@ Per shift (3 per day): (1) attendance (planned absence 3% at the first shift of 
 `src_<dataset>`; (3) admit at the cut = shift start − `pipeline.cut_lead_before_shift_minutes` (20, not the first build's 15);
 (4) plan both purposes with the production optimizer and policy (previous valid plan of each purpose is its incumbent; 3-day
 commitments defended); (5) validate independently — only valid plans become incumbents; an invalid EXECUTABLE plan means no
-dispatch that shift; (6) freeze goals from that shift's valid EXECUTABLE plan (D-26; the day's last valid plan stands in);
+dispatch that shift; (6) freeze goals from each valid EXECUTABLE plan; each team-shift is judged against the last plan finalized at or before
+its start (D-26, R-15; if none, the first plan finalized covering the day stands in);
 (7) publish both plans to tables; (8) execute EXECUTABLE assignments starting in the shift with the floor model; (9) score every
 team-shift with `score.py` after claims are decided by a simulated reviewer who approves only when the evidence holds;
 (10) feed back finished work, new rework, part arrivals/slips, new undated shortages and datings. Work done after the cut reaches
 the source only at the next admission (`DONE_BEFORE_SHIFT`).
 
-`FleetSpec` defaults: lines 1201–1250, stations 740–744 (744 = roll-out and due proxy), 7 days per station, 4,500 baseline tasks
+`FleetSpec` defaults (normative copy: `14_SYNTHETIC_FIXTURES.md` §8a): lines 1201–1250, stations 740–744 (744 = roll-out and due proxy), 7 days per station, 4,500 baseline tasks
 per minor-model network, 22,000 edges (98% FS), 3,000 rework per aircraft (30% open), 30 teams of 10–30 mechanics per shift on
 three shifts plus QA sized to the inspection load, utilization 0.90, late parts 20% (delays 70% 1–3 days, 25% 4–7, 5% 8–14),
 horizon 120 days. Customer/model mix from `ticket_revenue_proxy.csv` open orders; **lateness priced with
@@ -144,14 +149,29 @@ with the build command when absent.
 
 ### 6.4 Search-budget study (DEC-34)
 
-`tools/search_budget.py run --fleet-seeds 3,7,11 --aircraft 10,25,50 --moves 0,3,10,40 --repairs 0,2,5,20 --rates owner|flat`:
-for each fleet and configuration record first-pass time, search time, accepted moves and forecast late cost at the owner's rates.
+`python tools/search_budget_study.py --fleets rotating_fleets --shape production --aircraft 10,25,50 --purposes
+EXECUTABLE,FORECAST --budgets 30,60,120,240,480,960 --moves 0,3,10,40,400 --repairs 0,2,5,20 --rates owner|flat --out
+evidence/30/search_budget.json`: for each fleet and configuration record `first_pass_ms`, `search_ms`, `search_share`, `moves`,
+`accepted_moves`, `stop_reason` and the controllable late cost at the owner's rates.
 Decision rule (for the owner): the forecast gets the largest budget that ends ≥ 10 minutes before the next run's cut; the
 executable gets what the window leaves after the other steps; stop raising a budget when doubling it saves < 1% on every fleet;
 set the move bound so a run normally stops on moves (repeatable), with the deadline as a safety stop. First-build evidence on one
 10-aircraft forecast: first pass $1,779,625 → 3 moves + 2 repairs $1,351,099 (−24.1%) → 10 moves + 5 repairs $1,333,078 (−25.1%);
-a flat-rate first pass was $1,369,330. Write `SEARCH_BUDGET.md` with the recommended `search.*` values as a proposed policy
-revision for the owner; do not change the bundle without the decision.
+a flat-rate first pass was $1,369,330. Write `SEARCH_BUDGET.md` with the recommended `optimizer.budget_seconds_by_purpose`,
+`optimizer.max_neighborhood_moves` and `optimizer.max_repairs` values as a proposed policy revision (values labeled
+`open_decision`, DEC-34, R17.8) for the owner; do not change the bundle without the decision.
+
+```
+doubling_rule(results):                         # results[fleet][purpose][budget] = controllable cost (exact Fraction)
+    for purpose in (EXECUTABLE, FORECAST):
+        b = smallest budget whose first pass ends within first_pass_budget_share × b on every fleet
+        while 2b is measured and 2b fits the purpose's ceiling:   # EXECUTABLE: step budget − measured load; FORECAST: next cut − 10 min
+            saving = max over fleets of (cost[b] − cost[2b]) / cost[b]
+            if saving < 1%: break                # stop when doubling saves < 1% on every fleet
+            b = 2b
+        moves = largest move bound whose runs stop on MOVE_LIMIT (not DEADLINE) in ≥ 95% of runs at budget b
+        propose(purpose, budget=b, max_neighborhood_moves=moves, evidence=rows used)
+```
 
 ### 6.5 Native-acceleration decision
 
@@ -194,12 +214,55 @@ placements (churn). Enabling it in production is the owner's decision (OPT-01) a
 `DONE_BEFORE_SHIFT` share, a supervisor-grade check sample without scores, and the `--lead 20` cut lead. Write `CALIBRATION.md` as
 proposals for the owner; nothing changes the grading bundle without a decision.
 
+### 6.8 Benchmark receipt (one JSON document per run; `evidence/30/<suite>/<size>/<engine>.json`)
+
+```json
+{
+  "schema_version": 1, "suite": "template|production|pipeline", "fleet": "scale_51", "seed": 20261026,
+  "commit": "<git sha>", "dirty": false, "policy": {"rebuild-v1": "<semantic sha>", "grading-demo-v1": "<semantic sha>"},
+  "config": {"purposes": ["EXECUTABLE", "FORECAST"], "planning": "full|repair", "budget_seconds": 30, "max_moves": 400,
+             "max_repairs": 20, "solver": "off", "engine_requested": "python|native"},
+  "hardware": {"cpu_model": "...", "vcpu": 4, "ram_gb": 16, "os": "...", "python": "3.12.x", "packages_sha": "<lock sha>"},
+  "engine": {"requested": "native", "available": true, "used": "native", "reason": null, "protocol": 3},
+  "fleet_counts": {"aircraft": 51, "open_jobs": 0, "all_jobs": 0, "phases": 0, "edges": 0, "people": 0},
+  "stages_ms": {"load": 0, "first_pass": 0, "delay_repair": 0, "neighborhoods": 0, "solver": 0, "final_validation": 0,
+                "stage_readback": 0, "sign_accept_finalize": 0},
+  "search": {"first_pass_ms": 0, "search_ms": 0, "search_share": "0.00", "moves": 0, "accepted_moves": 0,
+             "stop_reason": "MOVE_LIMIT", "repeatable": true, "flags": []},
+  "peak_rss_mb": {"scheduler": 0, "stager": 0, "signer": 0, "web": 0},
+  "validity": {"valid": true, "violations": 0, "required_skips": 0, "coverage_nonzero": true, "inventory_complete": true},
+  "decision_digest": "<sha256>", "global_optimality_proven": false, "synthetic": true
+}
+```
+
+Counts that are not known are `null`, never 0. Ratios are decimal strings. A receipt without `commit`, `config` or `hardware`
+fails the suite (`BENCHMARK_INVALID`).
+
+### 6.9 Pipeline-suite protocol (SQL Server 2022, per-role processes)
+
+1. Install the schema on a fresh disposable database (`tools/verify_sql_server.sh`), load the production-shaped fixture through the
+   SQL repository, create one login per role.
+2. Run the plan part exactly as stage 20 does — one process per role with its own `FOCUS_ROLE` and login — three times per size
+   (one cold, two warm); report median and maximum per step and peak RSS per role process.
+3. Record per table: rows written, batches, seconds, rows/s for the bulk paths (snapshot projections; the read model between
+   accept and finalize). The executable read model at 50 aircraft is ~40,000 assignments and ~115,000 duties (first build).
+4. Compute the window from the stage receipt's as-of to the finalize commit (stage 20 `window`), with `step_seconds` and
+   `over_step_budget`; a size whose window exceeds 20 minutes is a defect with its profile, never a reason to skip a step.
+
+### 6.10 Regression guard (nightly)
+
+`tools/benchmark.py compare --baseline evidence/30/baseline.json --run <receipt>` fails with `REGRESSION` when a stage time
+exceeds 1.25× or peak RSS 1.20× the baseline on the same hardware class, or when the decision digest of a deterministic suite
+(move-bound stops, fixed seed) differs from the baseline at an unchanged policy and algorithm version — speed work must never
+change a decision (Rule 1). A new baseline is accepted only by a reviewed commit that updates `baseline.json` with its reason.
+
 ## 7. SQL Server objects
 
 Benchmarks of the `pipeline` suite run against the disposable SQL Server 2022 with the SQL repository: they exercise bulk writes of
 snapshot projections (S05–S07) and the plan read model (`focus.PlanAssignment`, `PlanCrewMember`, `PlanDuty`,
-`PlanJobDisposition`, `PlanAircraftOutcome`, `PlanProjectionManifest`) inside the acceptance transaction, and `focus.PipelineRun`
-window fields. Record rows written and seconds per table; at 50 aircraft the executable read model is ~40,000 assignments and
+`PlanJobDisposition`, `PlanAircraftOutcome`, `CommitmentResult`, `PlanProjectionManifest`) between `usp_AcceptPlan` and
+`usp_FinalizePlanAcceptance` (batched inserts, no long transaction holding the publication applock), and `focus.PipelineRun`
+window fields (measured to the finalize commit, exactly as stage 20). Record rows written and seconds per table; at 50 aircraft the executable read model is ~40,000 assignments and
 ~115,000 duties (first-build counts) — the bulk path must keep `sign_accept_executable` ≤ 60 s. The simulator uses its own SQLite
 file, never the FOCUS schema.
 
@@ -207,7 +270,8 @@ file, never the FOCUS schema.
 
 | Code | Meaning |
 | --- | --- |
-| `FIRST_PASS_OVER_SHARE` | First pass used more than `search.first_pass_max_share` of the budget (receipt flag; a defect to fix) |
+| `FIRST_PASS_OVER_BUDGET` | First pass used more than `optimizer.first_pass_budget_share` × budget (receipt flag from stage 15/17; a performance defect to fix at production budgets, expected at the 30 s fixture budget) |
+| `REGRESSION` | A guarded metric exceeded its baseline threshold (§6.10); nightly job fails with the diff |
 | `OVER_STEP_BUDGET` | A pipeline step exceeded `pipeline.step_budget_seconds` |
 | `NATIVE_PROTOCOL_MISMATCH`, `NATIVE_UNAVAILABLE` | Python reference used; reason in receipt |
 | `PARITY_FAILURE` | Native and Python outputs differ (CI failure, never shipped) |
@@ -223,7 +287,11 @@ file, never the FOCUS schema.
 | `--benchmark-sizes 100,150,300` (opt-in) | same at larger sizes | A70 |
 | `tests/bench/test_solver_fallback.py::test_timeout_returns_same_input_baseline` | GIVEN solver on with a 0.001 s budget THEN status TIMEOUT and the final candidate equals the baseline byte for byte | A70 |
 | `tests/unit/test_exact_shortcuts.py::*` | Each optimization vs its brute-force definition on random cases (person conflict, cap pre-check, start skipping, qualification memo, bisect overlap) | — |
-| `tests/integration/test_search_split.py::test_receipt_reports_first_pass_and_search` | THEN `search.first_pass_s`, `search_s`, `moves_tried`, `moves_accepted`, `stop_reason`, `first_pass_over_share` present for both purposes | A96 |
+| `tests/integration/test_search_split.py::test_receipt_reports_first_pass_and_search` | THEN `first_pass_ms`, `search_ms`, `search_share`, `moves`, `accepted_moves`, `stop_reason`, `repeatable` present for both purposes; `FIRST_PASS_OVER_BUDGET` set exactly when the first pass exceeds the policy share | A96 |
+| `tests/bench/test_receipt_schema.py::test_every_benchmark_receipt_is_complete` | GIVEN any suite output THEN it validates against §6.8 (no number without commit, configuration and hardware) | — |
+| `tests/bench/test_regression_guard.py::test_threshold_and_digest_guard` | GIVEN a baseline and a run 1.3× slower or with a different decision digest THEN `REGRESSION` with the metric named | — |
+| `tests/unit/test_budget_study.py::test_doubling_rule_on_synthetic_costs` | GIVEN costs where doubling saves 3%, 1.5%, 0.8% on the worst fleet THEN the proposal stops at the third budget and labels it `open_decision` | A96 |
+| `tests/bench/test_pipeline_suite.py::test_window_measured_to_finalize` (marked `sql`) | GIVEN the pipeline suite on SQL Server THEN `window.plan_and_dashboard_ready_utc` equals the finalize time, per-table insert seconds recorded | A81 |
 | `tests/integration/test_fleet_simulation.py::test_team_scores_are_the_canonical_formula` | GIVEN a 3-aircraft, 2-day simulation THEN every `perf_team_shift` score equals `score.formula` on the frozen units | A97 |
 | `::test_simulation_is_deterministic` | Same arguments twice → identical decision digests, outcomes and scores | — |
 | `::test_work_finished_after_the_cut_counts_once_in_its_own_shift` | THEN `DONE_BEFORE_SHIFT` in the next shift, never earned twice | A83 |
@@ -255,9 +323,11 @@ python -m focus.cli benchmark --suite template --sizes 100,150,300 --engine both
 python -m focus.cli benchmark --suite production --sizes 1,5,10,25,50 --engine both --out evidence/30/production
 python -m focus.cli benchmark --suite pipeline --sizes 50 --out evidence/30/pipeline-50     # SQL Server 2022 required
 python -m focus.sim.runner --aircraft 50 --days 14 --db runtime/sim/fleet.db
-python tools/search_budget.py run --fleet-seeds 3,7,11 --aircraft 10,25,50 --moves 0,3,10,40 --repairs 0,2,5,20 --rates owner
+python tools/search_budget_study.py --fleets rotating_fleets --shape production --aircraft 10,25,50 --purposes EXECUTABLE,FORECAST \
+       --budgets 30,60,120,240,480,960 --moves 0,3,10,40,400 --repairs 0,2,5,20 --rates owner --out evidence/30/search_budget.json
+python tools/benchmark.py compare --baseline evidence/30/baseline.json --run evidence/30/production/50/native.json
 python tools/calibrate_scores.py sim runtime/sim/fleet.db --out evidence/30/calibration
-pytest -q tests/bench tests/integration/test_fleet_simulation.py tests/integration/test_search_split.py tests/unit/test_exact_shortcuts.py
+pytest -q tests/bench tests/integration/test_fleet_simulation.py tests/integration/test_search_split.py tests/unit/test_exact_shortcuts.py tests/unit/test_budget_study.py
 pytest -q tests/native            # if the native kernel was built
 ```
 
@@ -280,6 +350,6 @@ runs cannot show).
 
 ## 13. Hand-off to the next stage
 
-Stage 31 consumes the evidence (A70, A96, A97, A146), the native decision, the proposed `search.*` revision and calibration
+Stage 31 consumes the evidence (A70, A96, A97, A146), the native decision, the proposed `optimizer.*` revision (DEC-34) and calibration
 proposals for the owner, and folds the benchmark suites into release acceptance (the 51-aircraft template run in the default suite;
 larger sizes and the production shape in the nightly job).
