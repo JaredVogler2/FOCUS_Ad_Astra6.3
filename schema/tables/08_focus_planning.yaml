@@ -1,0 +1,125 @@
+tables:
+  - name: focus.CandidatePlan
+    domain: S08
+    kind: plan
+    purpose: >-
+      Every candidate plan produced by the scheduler (full solve or repair) for one snapshot and purpose, with its
+      lexicographic objective summary. Candidates are immutable; only an independently validated EXECUTABLE or
+      FORECAST candidate can be staged. SCENARIO candidates can never be published (PURPOSE_NOT_PUBLISHABLE).
+    grain: one row per candidate plan
+    writer: app role (schedule step / scenario worker)
+    readers: [validator, stager, app reader (run receipts), scenario views]
+    lifecycle: immutable
+    retention: forever for staged/accepted candidates; others 90 days
+    columns:
+      - CandidateId varchar(80) NOT NULL | CND-<sha256 of canonical payload>.
+      - SnapshotId varchar(80) NOT NULL | Immutable snapshot the plan was built on.
+      - PolicyId varchar(80) NOT NULL | Policy revision used.
+      - Purpose varchar(16) NOT NULL | EXECUTABLE (confirmed facts only), FORECAST (conditional ETAs, nominal and virtual crews, labeled) or SCENARIO.
+      - Mode varchar(16) NOT NULL | FULL_SOLVE or REPAIR (D-22 repair of the accepted plan between daily full solves).
+      - WorkerRunId varchar(80) NULL | Worker run that produced it (schedule/scenario commands).
+      - IncumbentPlanId varchar(80) NULL | Accepted plan defended as incumbent (task commitments), if any.
+      - AlgorithmVersion varchar(64) NOT NULL | Scheduler version string.
+      - StopReason varchar(32) NOT NULL | MOVE_LIMIT, DEADLINE, NO_IMPROVING_MOVE, CANCELLED or SOLVER_STATUS.
+      - SolverStatus varchar(16) NOT NULL | DISABLED, UNAVAILABLE, TIMEOUT, INVALID, NO_IMPROVEMENT or IMPROVED (optional CP-SAT probe).
+      - GlobalOptimalityProven bit NOT NULL | Always 0 for the heuristic; 1 only with a proof over the complete modeled problem.
+      - Seed bigint NOT NULL | Deterministic search seed (policy search.seed).
+      - BudgetSeconds int NOT NULL | Search budget given.
+      - ElapsedMs int NOT NULL | Wall-clock time used.
+      - AircraftTotal int NOT NULL | Aircraft in the plan's scope (complete WIP census).
+      - CostKnownAircraft int NOT NULL | Aircraft with a known or conditional late-delivery cost.
+      - CostUnknownAircraft int NOT NULL | Aircraft whose cost is unknown (no rate, no due, or an unplaceable required job). Order 2 of the comparator.
+      - ControllableCostCentsDisplay decimal(19,2) NULL | Exact controllable late cost over cost-known aircraft (display; exact rational in payload). Order 3.
+      - UnavoidableCostCentsDisplay decimal(19,2) NULL | Cost already incurred by the data cut (identical across candidates; reported, never compared).
+      - NvaMinutes int NOT NULL | Travel + wait person-minutes. Order 4.
+      - OvertimeMinutes int NOT NULL | Authorized overtime person-minutes. Order 5a.
+      - CrewChanges int NOT NULL | Crew continuity breaks. Order 5b.
+      - UnplacedForCapacity int NOT NULL | Jobs left unplaced for lack of capacity. Order 6.
+      - DefendedCommitments int NOT NULL | Incumbent task commitments kept (same slot). Order 1a.
+      - ExactCommitments int NOT NULL | Incumbent task commitments kept with the exact crew. Order 1b.
+      - CostSteering varchar(8) NOT NULL | full, partial or none (D-30): whether money could steer this plan.
+      - ContentSha char(64) NOT NULL | SHA-256 of the uncompressed canonical payload.
+      - PayloadGzip varbinary(max) NOT NULL | gzip(canonical candidate JSON): assignments, crews, duties, dispositions, aircraft outcomes, receipts.
+      - CreatedAtUtc datetime2(6) NOT NULL DEFAULT SYSUTCDATETIME() | Insert time.
+    pk: [CandidateId]
+    fks:
+      - {name: FK_CandidatePlan_Snapshot, cols: [SnapshotId], ref: "focus.Snapshot(SnapshotId)"}
+      - {name: FK_CandidatePlan_Policy, cols: [PolicyId], ref: "focus.Policy(PolicyId)"}
+      - {name: FK_CandidatePlan_WorkerRun, cols: [WorkerRunId], ref: "focus.WorkerRun(WorkerRunId)"}
+      - {name: FK_CandidatePlan_Incumbent, cols: [IncumbentPlanId], ref: "focus.PublishedPlan(PlanId)"}
+    checks:
+      CK_CandidatePlan_Purpose: "Purpose IN ('EXECUTABLE','FORECAST','SCENARIO')"
+      CK_CandidatePlan_Mode: "Mode IN ('FULL_SOLVE','REPAIR')"
+      CK_CandidatePlan_Stop: "StopReason IN ('MOVE_LIMIT','DEADLINE','NO_IMPROVING_MOVE','CANCELLED','SOLVER_STATUS')"
+      CK_CandidatePlan_Solver: "SolverStatus IN ('DISABLED','UNAVAILABLE','TIMEOUT','INVALID','NO_IMPROVEMENT','IMPROVED')"
+      CK_CandidatePlan_Steering: "CostSteering IN ('full','partial','none')"
+      CK_CandidatePlan_Counts: "AircraftTotal = CostKnownAircraft + CostUnknownAircraft AND NvaMinutes >= 0 AND OvertimeMinutes >= 0 AND CrewChanges >= 0 AND UnplacedForCapacity >= 0 AND DefendedCommitments >= ExactCommitments AND ExactCommitments >= 0"
+    indexes:
+      IX_CandidatePlan_Snapshot: {cols: [SnapshotId, Purpose], include: [Mode, CreatedAtUtc]}
+    rules:
+      - "Comparator order (docs/reference/05_ECONOMIC_OBJECTIVE.md): 0 feasibility; 1 commitments kept (slot, then exact crew); 2 fewer cost-unknown aircraft; 3 lower exact controllable dollars over the same aircraft set; 4 less travel+wait; 5 less overtime, then fewer crew changes; 6 fewer jobs unplaced for capacity; 7 deterministic signature. No monetary tolerance; no weighted sum."
+      - Display columns never decide anything; the comparator reads the exact payload.
+
+  - name: focus.ValidationReceipt
+    domain: S08
+    kind: plan
+    purpose: >-
+      Receipt of one independent validation (V1–V9 plus extended checks) of a candidate or of staged bytes. A
+      receipt is valid only with zero violations AND zero required skips. FINAL and PATH validations precede any
+      stage, so StageId is nullable here (the first build's NOT NULL StageId blocked writing FINAL receipts).
+    grain: one row per validation execution
+    writer: app role (FINAL, DETACHED, PATH), stager (READBACK), app role (DISPATCH)
+    readers: [stager, signer (acceptance procedure), app reader, auditors]
+    lifecycle: immutable
+    retention: forever for staged/accepted candidates; others with the candidate
+    columns:
+      - ValidationId varchar(80) NOT NULL | VAL-<sha256(candidate|kind|content sha|validator version)>.
+      - CandidateId varchar(80) NOT NULL | Candidate validated.
+      - StageId varchar(80) NULL | Stage whose exact bytes were read back (required for READBACK).
+      - Kind varchar(16) NOT NULL | PATH (a mutation path during search), FINAL, DETACHED (decoded canonical bytes), READBACK (SQL stage bytes) or DISPATCH (current-action recheck).
+      - SnapshotSha char(64) NOT NULL | Hash of the snapshot the validator reconstructed constraints from.
+      - PolicySha char(64) NOT NULL | Hash of the policy revision.
+      - ContentSha char(64) NOT NULL | Hash of the validated canonical candidate bytes.
+      - ValidatorVersion varchar(64) NOT NULL | Validator code version.
+      - ChecksRun int NOT NULL | Checks executed (CHECKED).
+      - ChecksVacuous int NOT NULL | Checks legitimately vacuous (nothing to check).
+      - RequiredSkips int NOT NULL | Required checks skipped. Any value > 0 makes the receipt invalid.
+      - Violations int NOT NULL | Violations found.
+      - Valid bit NOT NULL | 1 iff Violations = 0 and RequiredSkips = 0.
+      - ReceiptPayload varbinary(max) NOT NULL | Canonical receipt: per-check status, coverage counts and violations.
+      - CreatedAtUtc datetime2(6) NOT NULL DEFAULT SYSUTCDATETIME() | Insert time.
+    pk: [ValidationId]
+    fks:
+      - {name: FK_ValidationReceipt_Candidate, cols: [CandidateId], ref: "focus.CandidatePlan(CandidateId)"}
+      - {name: FK_ValidationReceipt_Stage, cols: [StageId], ref: "focus.PlanStage(StageId)"}
+    checks:
+      CK_ValidationReceipt_Kind: "Kind IN ('PATH','FINAL','DETACHED','READBACK','DISPATCH')"
+      CK_ValidationReceipt_Readback: "Kind <> 'READBACK' OR StageId IS NOT NULL"
+      CK_ValidationReceipt_Counts: "ChecksRun >= 0 AND ChecksVacuous >= 0 AND RequiredSkips >= 0 AND Violations >= 0"
+      CK_ValidationReceipt_Valid: "(Valid = 1 AND Violations = 0 AND RequiredSkips = 0) OR (Valid = 0 AND (Violations > 0 OR RequiredSkips > 0))"
+    indexes:
+      IX_ValidationReceipt_Candidate: {cols: [CandidateId, Kind], include: [Valid, CreatedAtUtc]}
+
+  - name: focus.ValidationViolation
+    domain: S08
+    kind: plan
+    purpose: Normalized violations of a validation receipt, for diagnostics and the mutation-corpus reports.
+    grain: one row per violation
+    writer: same writer as the receipt
+    readers: [app reader, auditors]
+    lifecycle: immutable
+    retention: with its receipt
+    columns:
+      - ValidationId varchar(80) NOT NULL | Owning receipt.
+      - Seq int NOT NULL | Deterministic order (check id, code, entity id).
+      - CheckId varchar(16) NOT NULL | V1…V9 or E_INVENTORY, E_LINEAGE, E_CS, E_COMMITMENT, E_ECONOMICS, E_CAPABILITY, E_ARTIFACT.
+      - Code varchar(64) NOT NULL | Stable violation code, e.g. PERSON_OVERLAP, CERT_EXPIRES_DURING_WORK, ACTIVATION_CAP_EXCEEDED.
+      - EntityKind varchar(16) NOT NULL | JOB, PHASE, ASSIGNMENT, PERSON, POOL, AIRCRAFT, PLAN or EDGE.
+      - EntityId varchar(80) NOT NULL | Transport id of the entity.
+      - Detail nvarchar(400) NOT NULL | Explanation (no personal names).
+    pk: [ValidationId, Seq]
+    fks:
+      - {name: FK_ValidationViolation_Receipt, cols: [ValidationId], ref: "focus.ValidationReceipt(ValidationId)"}
+    checks:
+      CK_ValidationViolation_Check: "CheckId IN ('V1','V2','V3','V4','V5','V6','V7','V8','V9','E_INVENTORY','E_LINEAGE','E_CS','E_COMMITMENT','E_ECONOMICS','E_CAPABILITY','E_ARTIFACT')"
+      CK_ValidationViolation_Entity: "EntityKind IN ('JOB','PHASE','ASSIGNMENT','PERSON','POOL','AIRCRAFT','PLAN','EDGE')"

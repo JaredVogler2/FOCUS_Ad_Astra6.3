@@ -1,0 +1,236 @@
+tables:
+  - name: focus.SourceRun
+    domain: S04
+    kind: control
+    purpose: >-
+      One atomic acquisition attempt for one data cut. Created CAPTURING; becomes COMPLETE only after every mandatory
+      dataset is captured, hashed, reconciled and admitted; otherwise REJECTED. A failed run never moves the source head.
+    grain: one row per (ScopeKey, IdempotencyKey)
+    writer: source worker via focus.usp_BeginSourceRun / usp_CompleteSourceRun / usp_RejectSourceRun
+    readers: [all workers, app reader]
+    lifecycle: lease_state
+    retention: forever for runs referenced by a snapshot of an accepted plan; others 400 days
+    columns:
+      - SourceRunId varchar(80) NOT NULL | RUN-<sha256(scope|idempotency key)>.
+      - ScopeKey nvarchar(128) NOT NULL | Business scope (site/program) the run covers.
+      - IdempotencyKey varchar(128) NOT NULL | Replaying the key returns the existing run instead of creating a second one.
+      - Mode varchar(8) NOT NULL | LIVE or FIXTURE. Fixture runs never become live heads.
+      - Status varchar(16) NOT NULL | CAPTURING, COMPLETE or REJECTED.
+      - CutoffUtc datetime2(6) NOT NULL | The data cut. Rows effective after it are excluded; the pre-shift window starts here.
+      - CaptureStartUtc datetime2(6) NOT NULL | First dataset capture start.
+      - CaptureEndUtc datetime2(6) NULL | Last capture end (set on COMPLETE or REJECTED).
+      - MaxCaptureSkewMinutes decimal(9,2) NULL | Largest spread between dataset capture times (policy admission.max_capture_skew_minutes, fixture 30).
+      - PolicyId varchar(80) NOT NULL | Policy revision used for admission.
+      - CodeRef varchar(80) NOT NULL | Git commit/protected ref of the code that captured it.
+      - ManifestSha char(64) NULL | SHA-256 of the canonical manifest (all dataset receipts); required when COMPLETE.
+      - ManifestPayload varbinary(max) NULL | Canonical manifest: datasets, hashes, counts, census reconciliation, gaps summary.
+      - RejectReasonCode varchar(64) NULL | Stable reason when REJECTED (e.g. MANDATORY_DATASET_FAILED, SCHEMA_DRIFT, CS_RUN_MISMATCH).
+      - RejectPayload varbinary(max) NULL | Canonical rejection details.
+      - CreatedBy nvarchar(128) NOT NULL | Worker subject.
+      - CreatedAtUtc datetime2(6) NOT NULL DEFAULT SYSUTCDATETIME() | Insert time.
+    pk: [SourceRunId]
+    unique:
+      UX_SourceRun_Idempotency: [ScopeKey, IdempotencyKey]
+    fks:
+      - {name: FK_SourceRun_Policy, cols: [PolicyId], ref: "focus.Policy(PolicyId)"}
+    checks:
+      CK_SourceRun_Mode: "Mode IN ('LIVE','FIXTURE')"
+      CK_SourceRun_Status: "Status IN ('CAPTURING','COMPLETE','REJECTED')"
+      CK_SourceRun_Complete: "Status <> 'COMPLETE' OR (ManifestSha IS NOT NULL AND ManifestPayload IS NOT NULL AND CaptureEndUtc IS NOT NULL)"
+      CK_SourceRun_Rejected: "Status <> 'REJECTED' OR (RejectReasonCode IS NOT NULL AND CaptureEndUtc IS NOT NULL)"
+      CK_SourceRun_Window: "CaptureEndUtc IS NULL OR CaptureEndUtc >= CaptureStartUtc"
+    indexes:
+      IX_SourceRun_ScopeCutoff: {cols: [ScopeKey, CutoffUtc DESC], include: [Status, Mode]}
+    rules:
+      - Only usp_CompleteSourceRun may set COMPLETE, and only from CAPTURING; only usp_RejectSourceRun may set REJECTED.
+      - "Mandatory datasets include cs_windows in the SAME run: the optimizer never queries control-station windows separately."
+
+  - name: focus.SourceDataset
+    domain: S04
+    kind: control
+    purpose: >-
+      Receipt and canonical rows of one dataset captured in one source run (e.g. master_task_list, pnet_dag,
+      mechanic_certs, cs_windows, shift_roster). Rows are stored once, gzip-compressed canonical JSON Lines in capture
+      order; an evidence reference is (SourceDatasetId, Ordinal).
+    grain: one row per (SourceRunId, DatasetName)
+    writer: source worker (while the run is CAPTURING)
+    readers: [source worker, validator, auditors]
+    lifecycle: sealed_with_run
+    retention: with its SourceRun; PayloadGzip of runs older than 400 days not referenced by an accepted plan may be purged (SOURCE_ROWS)
+    columns:
+      - SourceDatasetId varchar(80) NOT NULL | DS-<sha256(run id|dataset name)>.
+      - SourceRunId varchar(80) NOT NULL | Owning run.
+      - DatasetName varchar(64) NOT NULL | Registered dataset id (docs/reference/09_DATA_SOURCES.md).
+      - SourceObject nvarchar(256) NOT NULL | Exact object read, e.g. WEB_APP.FOCUS_MASTER_TASK_LIST or focus_stage.ShiftRoster.
+      - Mandatory bit NOT NULL | 1 when the run cannot complete without it.
+      - ReceiptStatus varchar(24) NOT NULL | ROWS, CERTIFIED_EMPTY, EMPTY_UNCERTIFIED, FAILED or NOT_PROBED. Only ROWS and CERTIFIED_EMPTY count as captured.
+      - RowsCaptured bigint NOT NULL | Rows captured (duplicates and conflicts included, never collapsed).
+      - QuerySha char(64) NOT NULL | SHA-256 of the exact parameterized query text.
+      - SchemaSha char(64) NOT NULL | SHA-256 of the observed column contract (name, type, length, precision, scale, nullability).
+      - ContentSha char(64) NOT NULL | SHA-256 of the uncompressed canonical rows.
+      - SourceMaxLoadUtc datetime2(6) NULL | Newest producer load timestamp in the rows, after timezone policy.
+      - SourceTimezone varchar(64) NULL | IANA zone declared for this dataset's naive datetimes; NULL raises SOURCE_TIMEZONE_POLICY_MISSING where required.
+      - FreshnessHours decimal(9,2) NULL | Age of SourceMaxLoadUtc at the cut, checked against admission.max_source_age_hours.
+      - CapturedAtUtc datetime2(6) NOT NULL | Capture end for this dataset.
+      - CompleteReceipt varbinary(max) NOT NULL | Canonical receipt (producer receipt reference for landing feeds; certified-empty proof).
+      - PayloadGzip varbinary(max) NULL | gzip(canonical JSON Lines) of every captured row; NULL only when RowsCaptured = 0.
+    pk: [SourceDatasetId]
+    unique:
+      UX_SourceDataset_RunName: [SourceRunId, DatasetName]
+    fks:
+      - {name: FK_SourceDataset_SourceRun, cols: [SourceRunId], ref: "focus.SourceRun(SourceRunId)"}
+    checks:
+      CK_SourceDataset_Receipt: "ReceiptStatus IN ('ROWS','CERTIFIED_EMPTY','EMPTY_UNCERTIFIED','FAILED','NOT_PROBED')"
+      CK_SourceDataset_Rows: "RowsCaptured >= 0 AND ((RowsCaptured = 0 AND PayloadGzip IS NULL) OR (RowsCaptured > 0 AND PayloadGzip IS NOT NULL))"
+      CK_SourceDataset_Empty: "ReceiptStatus <> 'ROWS' OR RowsCaptured > 0"
+    rules:
+      - A reader that fails or times out records FAILED, never an empty ROWS result (A05).
+      - Trigger TR_SourceDataset_Sealed rejects INSERT/UPDATE/DELETE once the run is not CAPTURING (error 51020).
+
+  - name: focus.SourceHead
+    domain: S04
+    kind: control
+    purpose: >-
+      The current admitted source run per scope. Moves only to a COMPLETE run of the same scope, only forward in
+      cutoff time, under an application lock and an optimistic version (usp_PromoteSourceHead).
+    grain: one row per ScopeKey
+    writer: source worker via usp_PromoteSourceHead
+    readers: [all workers, app reader]
+    lifecycle: versioned_head
+    retention: forever
+    columns:
+      - ScopeKey nvarchar(128) NOT NULL | Business scope.
+      - SourceRunId varchar(80) NOT NULL | Current admitted run.
+      - Version bigint NOT NULL | Increments by 1 on every promotion.
+      - PromotedBy nvarchar(128) NOT NULL | Worker subject.
+      - UpdatedAtUtc datetime2(6) NOT NULL | Promotion time.
+    pk: [ScopeKey]
+    fks:
+      - {name: FK_SourceHead_SourceRun, cols: [SourceRunId], ref: "focus.SourceRun(SourceRunId)"}
+    checks:
+      CK_SourceHead_Version: "Version >= 1"
+
+  - name: focus.ReadinessGap
+    domain: S04
+    kind: control
+    purpose: >-
+      Every admitted-data gap found while admitting a run, by code: missing producers, open owner decisions, schema
+      drift, calendar coverage (CALENDAR_NO_DAYS_LEFT, CALENDAR_ENDS_BEFORE_DUE), unpriced aircraft, unknown
+      requirements, null ECDs and so on. The pipeline status reports them largest first (D-30).
+    grain: one row per gap occurrence per run
+    writer: source worker (while the run is CAPTURING)
+    readers: [app reader, pipeline status, operators]
+    lifecycle: sealed_with_run
+    retention: with its SourceRun
+    columns:
+      - SourceRunId varchar(80) NOT NULL | Owning run.
+      - GapSeq int NOT NULL | Sequence within the run.
+      - GapCode varchar(64) NOT NULL | Stable code from docs/reference/09_DATA_SOURCES.md §Gap codes.
+      - Scope varchar(16) NOT NULL | DATASET, POLICY, LINE, JOB, PERSON, TEAM or AIRCRAFT.
+      - Effect varchar(24) NOT NULL | BLOCKS_RUN, BLOCKS_EXECUTABLE, BLOCKS_ALL_PLANS, CONDITIONAL or INFO.
+      - DatasetName varchar(64) NULL | Dataset that raised it.
+      - DecisionRef varchar(16) NULL | Open decision id (OD-02 … OD-18) when the gap exists because an owner decision is pending.
+      - LineNumber int NULL | Aircraft line when line-scoped.
+      - EntityKey nvarchar(256) NULL | Job/person/team transport id or native key when entity-scoped.
+      - Detail nvarchar(400) NOT NULL | Human-readable reason (no personal data).
+    pk: [SourceRunId, GapSeq]
+    fks:
+      - {name: FK_ReadinessGap_SourceRun, cols: [SourceRunId], ref: "focus.SourceRun(SourceRunId)"}
+    checks:
+      CK_ReadinessGap_Scope: "Scope IN ('DATASET','POLICY','LINE','JOB','PERSON','TEAM','AIRCRAFT')"
+      CK_ReadinessGap_Effect: "Effect IN ('BLOCKS_RUN','BLOCKS_EXECUTABLE','BLOCKS_ALL_PLANS','CONDITIONAL','INFO')"
+    indexes:
+      IX_ReadinessGap_Code: {cols: [SourceRunId, GapCode], include: [Effect, LineNumber]}
+
+  - name: focus.DiscoveryRun
+    domain: S04
+    kind: control
+    purpose: >-
+      One read-only schema discovery: the verified source contracts compared column by column with the live catalog
+      (sys.tables/sys.columns/sys.types), plus the collision check for FOCUS-owned object names.
+    grain: one row per discovery execution
+    writer: source worker (source-discover command)
+    readers: [app reader, operators]
+    lifecycle: immutable
+    retention: forever
+    columns:
+      - DiscoveryRunId varchar(80) NOT NULL | DSC-<sha256(scope|started)>.
+      - ScopeKey nvarchar(128) NOT NULL | Business scope.
+      - Mode varchar(8) NOT NULL | LIVE or FIXTURE.
+      - Outcome varchar(16) NOT NULL | MATCH, DRIFT, NOT_PROBED or FAILED.
+      - ContractsSha char(64) NOT NULL | SHA-256 of the expected source contracts (schema/tables/01_source_web_app.yaml).
+      - FindingCount int NOT NULL | Number of findings.
+      - StartedAtUtc datetime2(6) NOT NULL | Start.
+      - FinishedAtUtc datetime2(6) NOT NULL | Finish.
+      - Payload varbinary(max) NOT NULL | Canonical observed catalog excerpt (object/column metadata only; no data values).
+    pk: [DiscoveryRunId]
+    checks:
+      CK_DiscoveryRun_Mode: "Mode IN ('LIVE','FIXTURE')"
+      CK_DiscoveryRun_Outcome: "Outcome IN ('MATCH','DRIFT','NOT_PROBED','FAILED')"
+      CK_DiscoveryRun_Findings: "FindingCount >= 0 AND (Outcome <> 'MATCH' OR FindingCount = 0)"
+
+  - name: focus.DiscoveryFinding
+    domain: S04
+    kind: control
+    purpose: One schema-drift or collision finding of a discovery run, naming the exact object and column.
+    grain: one row per finding
+    writer: source worker
+    readers: [app reader, operators]
+    lifecycle: immutable
+    retention: forever
+    columns:
+      - DiscoveryRunId varchar(80) NOT NULL | Owning discovery run.
+      - Seq int NOT NULL | Sequence.
+      - Code varchar(32) NOT NULL | SCHEMA_DRIFT, COLUMN_MISSING, COLUMN_UNEXPECTED, OBJECT_MISSING or NAME_COLLISION.
+      - ObjectName nvarchar(256) NOT NULL | Schema-qualified object.
+      - ColumnName nvarchar(128) NULL | Column, when column-level.
+      - Expected nvarchar(256) NULL | Expected contract (type/length/nullability).
+      - Observed nvarchar(256) NULL | Observed catalog value.
+    pk: [DiscoveryRunId, Seq]
+    fks:
+      - {name: FK_DiscoveryFinding_Run, cols: [DiscoveryRunId], ref: "focus.DiscoveryRun(DiscoveryRunId)"}
+    checks:
+      CK_DiscoveryFinding_Code: "Code IN ('SCHEMA_DRIFT','COLUMN_MISSING','COLUMN_UNEXPECTED','OBJECT_MISSING','NAME_COLLISION')"
+
+  - name: focus.Snapshot
+    domain: S04
+    kind: snapshot
+    purpose: >-
+      The immutable PlanningSnapshot: one coherent, admitted version set of every planning fact (census, jobs, graph,
+      durations, crew demand, requirements, holdings, pools, availability, calendars, raw and resolved CS facts,
+      shortages, part milestones, economics, carry-in and the incumbent reference) bound to one source run and policy.
+      Scenario snapshots are copies in their own namespace.
+    grain: one row per snapshot
+    writer: source worker (LIVE/FIXTURE namespace); scenario worker (SCENARIO namespace)
+    readers: [scheduler, validator, publication, projection writer]
+    lifecycle: immutable
+    retention: forever for snapshots referenced by an accepted plan or evaluation; scenario snapshots 90 days
+    columns:
+      - SnapshotId varchar(80) NOT NULL | SNP-<sha256 of canonical payload>.
+      - SourceRunId varchar(80) NOT NULL | The COMPLETE run it was built from.
+      - PolicyId varchar(80) NOT NULL | Policy revision applied during admission.
+      - Namespace varchar(16) NOT NULL | LIVE, FIXTURE or SCENARIO. Scenario snapshots can never be published.
+      - BaseSnapshotId varchar(80) NULL | For SCENARIO: the immutable snapshot it was copied from.
+      - CensusAircraft int NOT NULL | Aircraft lines in the census (every line with any non-complete work; D-32).
+      - CensusJobs int NOT NULL | Census jobs (including completed anchors and blocked/quarantined/excluded jobs).
+      - AdmittedJobs int NOT NULL | Jobs admitted (open jobs admitted for planning plus verified-complete anchors that successors depend on).
+      - BlockedJobs int NOT NULL | Jobs blocked with a reason.
+      - QuarantinedJobs int NOT NULL | Jobs quarantined (cycles, conflicts, unsupported semantics).
+      - ExcludedJobs int NOT NULL | Jobs excluded with a source-backed scope receipt.
+      - ContentSha char(64) NOT NULL | SHA-256 of the uncompressed canonical payload.
+      - PayloadGzip varbinary(max) NOT NULL | gzip(canonical snapshot JSON).
+      - ProjectionManifestSha char(64) NULL | SHA-256 manifest of the S05–S07 projection rows written for this snapshot.
+      - CreatedAtUtc datetime2(6) NOT NULL DEFAULT SYSUTCDATETIME() | Insert time.
+    pk: [SnapshotId]
+    fks:
+      - {name: FK_Snapshot_SourceRun, cols: [SourceRunId], ref: "focus.SourceRun(SourceRunId)"}
+      - {name: FK_Snapshot_Policy, cols: [PolicyId], ref: "focus.Policy(PolicyId)"}
+      - {name: FK_Snapshot_Base, cols: [BaseSnapshotId], ref: "focus.Snapshot(SnapshotId)"}
+    checks:
+      CK_Snapshot_Namespace: "Namespace IN ('LIVE','FIXTURE','SCENARIO')"
+      CK_Snapshot_Base: "(Namespace = 'SCENARIO' AND BaseSnapshotId IS NOT NULL) OR (Namespace <> 'SCENARIO' AND BaseSnapshotId IS NULL)"
+      CK_Snapshot_Census: "CensusJobs = AdmittedJobs + BlockedJobs + QuarantinedJobs + ExcludedJobs AND CensusAircraft >= 0"
+    indexes:
+      IX_Snapshot_Run: {cols: [SourceRunId, Namespace], include: [PolicyId, CreatedAtUtc]}
+    rules:
+      - The census always reconciles (CK_Snapshot_Census). Missing data is a gap, never a smaller fleet.

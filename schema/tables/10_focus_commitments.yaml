@@ -1,0 +1,119 @@
+tables:
+  - name: focus.CommitmentResult
+    domain: S10
+    kind: commitment
+    purpose: >-
+      Per-task incumbent defense outcome of one accepted plan. Within the 3-calendar-day horizon (day offsets 0, 1, 2)
+      every incumbent task gets attempt 1 (exact day/shift/start/full crew) then attempt 2 (same day/shift/start,
+      alternate full eligible crew), then a minimal audited move or deferral with a visible reason. Safety, parts,
+      expiry, calendar, duty and quota rules override both attempts.
+    grain: one row per (PlanId, Ordinal)
+    writer: signer (projection step in the acceptance unit of work; the first build left this table without a writer)
+    readers: [app reader (Commitments and Team Lead views)]
+    lifecycle: immutable
+    retention: forever
+    columns:
+      - PlanId varchar(80) NOT NULL | Accepted plan.
+      - Ordinal int NOT NULL | Deterministic order.
+      - LineNumber int NOT NULL | Aircraft line.
+      - JobId varchar(80) NOT NULL | Job transport id.
+      - PhaseId varchar(80) NOT NULL | Phase transport id.
+      - IncumbentAssignmentId varchar(80) NOT NULL | Assignment id in the incumbent (previous accepted) plan.
+      - DayOffset int NOT NULL | Calendar day offset of the incumbent start from the new plan's cutoff date (0, 1, 2 defended; 3+ OUT_OF_HORIZON).
+      - Outcome varchar(16) NOT NULL | KEPT, CREW_CHANGED, MOVED, DEFERRED, UNSAFE, OUT_OF_HORIZON or COMPLETED.
+      - Attempt1Result nvarchar(400) NOT NULL | Result of the exact slot + exact crew attempt (OK or the blocking reason codes).
+      - Attempt2Result nvarchar(400) NOT NULL | Result of the same slot + alternate full crew attempt (OK, NOT_TRIED or reason codes).
+      - Reason nvarchar(400) NOT NULL | Why the final outcome happened (visible to leads).
+      - NewAssignmentId varchar(80) NULL | Assignment in the new plan (NULL when DEFERRED/UNSAFE/COMPLETED).
+    pk: [PlanId, Ordinal]
+    fks:
+      - {name: FK_CommitmentResult_Plan, cols: [PlanId], ref: "focus.PublishedPlan(PlanId)"}
+    checks:
+      CK_CommitmentResult_Outcome: "Outcome IN ('KEPT','CREW_CHANGED','MOVED','DEFERRED','UNSAFE','OUT_OF_HORIZON','COMPLETED')"
+      CK_CommitmentResult_Offset: "DayOffset >= 0"
+      CK_CommitmentResult_Assignment: "(Outcome IN ('KEPT','CREW_CHANGED','MOVED') AND NewAssignmentId IS NOT NULL) OR (Outcome IN ('DEFERRED','UNSAFE','COMPLETED','OUT_OF_HORIZON'))"
+    indexes:
+      IX_CommitmentResult_Line: {cols: [PlanId, LineNumber], include: [Outcome, DayOffset]}
+
+  - name: focus.DeliveryCommitment
+    domain: S10
+    kind: commitment
+    purpose: >-
+      Per-aircraft delivery commitment state (hysteresis). abs(delta) < 2 days holds the committed date; a worsening of
+      7 days or more changes it immediately (bad news); any other change needs 2 distinct accepted replans agreeing on
+      the target within 1 day. Safety and raw-risk alerts are always immediate. OriginalDate never changes.
+    grain: one row per (ScopeKey, LineNumber) once a date is established
+    writer: signer path via usp_RecordDeliveryObservation (one transaction with the observation and its events)
+    readers: [app reader (Commitments, Management, Project views)]
+    lifecycle: versioned_head
+    retention: forever (cohort exit/re-entry preserves history)
+    columns:
+      - ScopeKey nvarchar(128) NOT NULL | Business scope.
+      - LineNumber int NOT NULL | Aircraft line.
+      - OriginalDate date NOT NULL | First committed delivery date; never changes.
+      - CurrentDate date NOT NULL | Committed delivery date now.
+      - PendingDate date NULL | Candidate new date awaiting a second distinct confirmation.
+      - ConfirmationCount int NOT NULL | Distinct accepted replans agreeing with PendingDate within the tolerance (1 day).
+      - LastAcceptedPlanId varchar(80) NOT NULL | Last accepted plan observed.
+      - Version bigint NOT NULL | Optimistic version (+1 per state change).
+      - StatePayload varbinary(max) NOT NULL | Canonical state (raw projection, last decision, alerts).
+      - UpdatedAtUtc datetime2(6) NOT NULL | Last change.
+    pk: [ScopeKey, LineNumber]
+    fks:
+      - {name: FK_DeliveryCommitment_Plan, cols: [LastAcceptedPlanId], ref: "focus.PublishedPlan(PlanId)"}
+    checks:
+      CK_DeliveryCommitment_Count: "ConfirmationCount >= 0"
+      CK_DeliveryCommitment_Version: "Version >= 1"
+      CK_DeliveryCommitment_Pending: "(PendingDate IS NULL AND ConfirmationCount = 0) OR PendingDate IS NOT NULL"
+
+  - name: focus.DeliveryCommitmentObservation
+    domain: S10
+    kind: commitment
+    purpose: >-
+      One accepted plan's observation of one aircraft's projected delivery and the hysteresis decision derived from it.
+      Keyed by the accepted plan, so a replayed or rejected run is a no-op and never adds a confirmation.
+    grain: one row per (ScopeKey, LineNumber, AcceptedPlanId)
+    writer: signer path via usp_RecordDeliveryObservation
+    readers: [app reader]
+    lifecycle: append_only
+    retention: forever
+    columns:
+      - ScopeKey nvarchar(128) NOT NULL | Business scope.
+      - LineNumber int NOT NULL | Aircraft line.
+      - AcceptedPlanId varchar(80) NOT NULL | Accepted plan whose forecast produced the projection (policy commitment.plan_purpose; fixture FORECAST, OD-14).
+      - Decision varchar(16) NOT NULL | ESTABLISHED, HOLD, PENDING, CONFIRMED, BAD_NEWS, UNKNOWN or COHORT_EXIT.
+      - RawProjectionDate date NULL | Raw projected delivery date (NULL when finish unknown).
+      - DeltaDays int NULL | RawProjectionDate − CurrentDate in signed calendar days.
+      - FromVersion bigint NOT NULL | DeliveryCommitment.Version the decision was derived from.
+      - Risk nvarchar(400) NULL | Raw risk shown immediately, even when the committed date holds.
+      - SafetyAlert nvarchar(400) NULL | Safety invalidation alert (never waits for hysteresis).
+      - ObservedAtUtc datetime2(6) NOT NULL | Observation time.
+      - Payload varbinary(max) NOT NULL | Canonical observation.
+    pk: [ScopeKey, LineNumber, AcceptedPlanId]
+    fks:
+      - {name: FK_DeliveryCommitmentObservation_Plan, cols: [AcceptedPlanId], ref: "focus.PublishedPlan(PlanId)"}
+    checks:
+      CK_DeliveryCommitmentObservation_Decision: "Decision IN ('ESTABLISHED','HOLD','PENDING','CONFIRMED','BAD_NEWS','UNKNOWN','COHORT_EXIT')"
+      CK_DeliveryCommitmentObservation_Version: "FromVersion >= 0"
+
+  - name: focus.DeliveryReceipt
+    domain: S10
+    kind: commitment
+    purpose: Durable receipt that every aircraft observation of one accepted plan was recorded (crash recovery reconciles against it).
+    grain: one row per (ScopeKey, AcceptedPlanId)
+    writer: signer path (after all observations of the plan are recorded; the first build left this table without a writer)
+    readers: [app reader, pipeline recovery]
+    lifecycle: immutable
+    retention: forever
+    columns:
+      - ScopeKey nvarchar(128) NOT NULL | Business scope.
+      - AcceptedPlanId varchar(80) NOT NULL | Accepted plan.
+      - AircraftObserved int NOT NULL | Aircraft observations recorded.
+      - ContentSha char(64) NOT NULL | Hash of the receipt payload.
+      - Payload varbinary(max) NOT NULL | Canonical receipt (line → decision, version).
+      - RecordedAtUtc datetime2(6) NOT NULL | Write time.
+    pk: [ScopeKey, AcceptedPlanId]
+    fks:
+      - {name: FK_DeliveryReceipt_Plan, cols: [AcceptedPlanId], ref: "focus.PublishedPlan(PlanId)"}
+    checks:
+      CK_DeliveryReceipt_Count: "AircraftObserved >= 0"
