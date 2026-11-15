@@ -141,9 +141,10 @@ def display_minutes(value: Fraction) -> Decimal: ...                  # 6 dp, RO
   completion; `Sufficient`, `Stale`, `Usable` ← R9.16; `SelectedStatistic`, `SelectedMinutes`, `ScheduledTicks` ← R9.18
   (ticks NULL when unusable); `SourceSha`, `MethodSha` ← hashes of the admitted inputs and of the method parameters.
 
-### 4.4 SQL objects (in your application's migration set, generated/verified like every other object)
+### 4.4 SQL objects (provided: `sql/programmability/11_durations.sql`, engine-tested by `sql/tests/11_duration_parity_test.sql`)
 
-1. **Parity view** `focus.vDurationStatisticSql` — SQL Server recomputes the descriptive statistics from
+1. **Parity view** `focus.vDurationStatisticSql` — already in this repository; install it with the rest of the
+   programmability, do not rewrite it. SQL Server recomputes the descriptive statistics from
    `focus.SnapshotDurationEpisode` (admitted rows) for the three group levels with `PERCENTILE_CONT` (the same continuous
    definition):
 
@@ -160,7 +161,7 @@ def display_minutes(value: Fraction) -> Decimal: ...                  # 6 dp, RO
    )
    SELECT DISTINCT SnapshotId, GroupLevel, ReworkClass, Team, MinorModel, Crew,
           COUNT(*) OVER (PARTITION BY SnapshotId, GroupLevel, ReworkClass, Team, MinorModel, Crew) AS AdmittedCount,
-          AVG(X) OVER (PARTITION BY SnapshotId, GroupLevel, ReworkClass, Team, MinorModel, Crew) AS MeanMinutes,
+          AVG(CONVERT(decimal(28,12), X)) OVER (PARTITION BY SnapshotId, GroupLevel, ReworkClass, Team, MinorModel, Crew) AS MeanMinutes,
           PERCENTILE_CONT(0.50) WITHIN GROUP (ORDER BY X) OVER (PARTITION BY SnapshotId, GroupLevel, ReworkClass, Team, MinorModel, Crew) AS P50Minutes,
           PERCENTILE_CONT(0.55) WITHIN GROUP (ORDER BY X) OVER (PARTITION BY SnapshotId, GroupLevel, ReworkClass, Team, MinorModel, Crew) AS P55Minutes,
           PERCENTILE_CONT(0.75) WITHIN GROUP (ORDER BY X) OVER (PARTITION BY SnapshotId, GroupLevel, ReworkClass, Team, MinorModel, Crew) AS P75Minutes,
@@ -418,7 +419,7 @@ Segmentation of long WORK pieces (`duration.max_segment_minutes`, 240) and the s
 | `WEB_APP.FOCUS_FLOW_BUDGET` | read (projection `JOB_NUMBER, LINE_NUMBER, CRITICAL_FLOW_MINUTES, TOTAL_MECHANICS, PRIMARY_MECHANIC_COUNT, PRIMARY_MECHANIC_DURATION, ASSIST_COUNT, ASSIST_LABOR_MINUTES, TOTAL_LABOR_MINUTES, DURATION_SOURCE, LOAD_TIMESTAMP`) | `docs/sql/01_source_web_app.md` |
 | `focus_stage.WorkProgress`, `focus_stage.ReworkClassification`, `focus_stage.DurationEpisode`, `focus_stage.ClockObservation`, `focus_stage.ProducerReceipt` | read (current batch per producer receipt) | `docs/sql/02_landing_supplemental_feeds.md` |
 | `focus.SnapshotJob` (duration columns), `focus.SnapshotDurationEpisode`, `focus.SnapshotDurationStatistic` | write (projection step) | `docs/sql/05_focus_snapshot_work.md` |
-| `focus.vDurationStatisticSql`, `focus.usp_CheckDurationParity` | create in your migration set; run after the projection write | §4.4 |
+| `focus.vDurationStatisticSql`, `focus.usp_CheckDurationParity` | provided in `sql/programmability/11_durations.sql` (the mean is averaged at decimal(28,12) before the 6-dp comparison); run after the projection write | §4.4 |
 | `focus.ReadinessGap` | write `DURATION_SQL_PARITY_DRIFT`, `DATASET_*` gaps, `OD-02`/`OD-08` live gaps | `docs/sql/04_focus_source_runs.md` |
 
 `FOCUS_ACTUAL_LABOR` and `FOCUS_LABOR_SHIFT` are captured only for freshness and display. They never feed an estimate.

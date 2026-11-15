@@ -88,8 +88,9 @@ One rule authority per concern (D-02). Everything else consumes it; nothing re-i
 Import rules (enforced by `tools/check_imports.py`): importing `focus` or `app` has no side effects (no database, file
 write, acquisition, solver or port action); optional packages (OR-Tools, Playwright, native wheel) import lazily;
 `focus.validation` never imports `focus.engine`; `focus.gridiron` imports only `focus.domain`, `focus.codec`,
-`focus.performance.score` (for pooling) and read-model repositories, and no FOCUS module imports `focus.gridiron` except the
-web routes and the pipeline step registry.
+`focus.performance.score` (for pooling, `ratios` and `period_reasons`) and read-model repositories, and no FOCUS module
+imports `focus.gridiron` except the web routes, the pipeline step registry and the lazy `gridiron-*` handlers of
+`focus/cli.py`.
 
 ## 4. One shift, end to end
 

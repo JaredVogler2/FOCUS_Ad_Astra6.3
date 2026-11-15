@@ -211,6 +211,21 @@ Format: **ID · stage · GIVEN/WHEN → THEN.** Stage numbers are this series' p
 - **A99 · 21** — Feeds: ROWS, CERTIFIED_EMPTY, EMPTY_UNCERTIFIED, FAILED, NOT_PROBED → only ROWS/CERTIFIED_EMPTY count as covered; others withhold official evaluation with reasons.
 - **A100 · 31** — Swap the fixture adapters for the SQL adapters on a disposable SQL Server 2022 seeded from fixtures → the full suite stays green; only adapter tests are added.
 
+### Gridiron (A101–A110)
+
+Normative detail in `12_GRIDIRON.md` §16; storage rules proved by `sql/tests/10_gridiron_test.sql`.
+
+- **A101 · 24** — Import boundary and vocabulary firewall hold (§2.2, §2.3); no B0/B/E/D/Cp/U/Uc/O arithmetic in `focus/gridiron`.
+- **A102 · 24** — Franchise ratings are pooled: D 400/Cp 200 + D 100/Cp 100 → adherence 0.6; the fixture franchise rating differs from the mean of its players' ratings and is computed without them.
+- **A103 · 24** — Consent: a `LIVE_TEAM` league never queries the crew or team-authority views; non-enrolled or opted-out people produce no rating rows or computation; an opted-out rostered player shows `EXCLUDED`.
+- **A104 · 25** — `RATING_UNKNOWN` fixtures are not simulated and count as not played; a playoff fixture with an unknown rating advances the higher seed (`HIGHER_SEED_BY_VOID`).
+- **A105 · 25** — Play-log invariants of §9.7 hold for 10,000 games; `usp_CheckGameResult` accepts every stored game and rejects each seeded corruption with its code.
+- **A106 · 25** — Monte Carlo monotonicity and calibration ranges of §9.9; the guard never triggers.
+- **A107 · 25** — Weekly close is idempotent (re-run → no new rows); a late correction inside the lookback yields rating revision 2, re-simulated fixture revisions (unchanged pairs byte-identical) and rebuilt standings; history kept.
+- **A108 · 28** — Every Gridiron view × 2 layouts × 4 widths renders its real states, including blocked, unknown, neutral, not played and revised; text-only replay; reduced motion stops autoplay; keyboard paths.
+- **A109 · 24** — Receipts reproduce: every `READY` attribute equals its receipt's numerator/denominator; feed digests and `ReconciliationSha` recompute from the canonical rows.
+- **A110 · 24** — Retention: player evidence is purged or erased only through the procedures; franchise receipts and open-season replays remain.
+
 ### Observation and scoring storage guards (A121–A127)
 
 Proved on the engine by `sql/tests/09_observations_scoring_test.sql`; the Python side by prompts 21–23.
@@ -281,3 +296,18 @@ Storage-side constraints are also proved on the engine by `sql/tests/05_snapshot
 - **A235 · 12** — Inspection minutes embedded in a flow standard are carved out exactly once and never from remaining or statistic durations; a standard too short to contain them blocks the job (`QA_RECONCILIATION_INVALID`).
 - **A236 · 12** — The snapshot builder rejects a phase model that breaks an invariant (IP 45 total, one FINAL 45, one crewless RELEASE, conservation) instead of admitting it.
 - **A237 · 12** — Every column of the twelve S05 projection tables has exactly one writer; a snapshot's projection (one `SnapshotAircraft` row per census line, one `SnapshotJob` row per census job) equals its payload and hashes to its manifest.
+
+### Workforce, certifications and eligibility (A241–A250)
+
+Normative detail in `07_CERTIFICATION_AND_ELIGIBILITY.md` §12; the SQL side is proved by `sql/tests/07_eligibility_test.sql`.
+
+- **A241 · 07** — Team inference runs inside the CAPTURING run; the snapshot of run R carries R's own rows; recomputation returns the same `@ResultSha`; after completion it cannot be recomputed (51204) or changed (51250).
+- **A242 · 07** — Department fallback uses the latest HR row on or before the cut's local date, exact active status, trimmed primary team; an ambiguous latest row or an unmapped department invents no team; leading-zero keys are reported, never matched to numeric keys.
+- **A243 · 08** — With the live datetime map `{"*":"UTC"}`, an inclusive expiry still covers the S2 shift of the expiry day (14:30–23:00 local): certificate dates are site-local.
+- **A244 · 08** — An approved group containing a positive code substitutes for it; a group without `ApprovalRef` is ignored (`ALTERNATIVE_UNAPPROVED`); an affirmative census without evidence is not affirmative.
+- **A245 · 08** — A two-slot phase is filled most-constrained-first with distinct people; an exhausted search is `SEARCH_BOUND` (unknown), never a relaxed role or a partial crew.
+- **A246 · 08** — The SQL views return only individual supersets per job and shift, never another team's pool; role-slot coverage reports `CREW_UNQUALIFIED` / `ACTIVATION_CAP_BELOW_CREW`; a pool outside the projection horizon is never shown as "nobody qualified".
+- **A247 · 07** — Overlapping assignments, overlapping rosters or roster ≠ assignment at a shift start exclude the person from every pool on every day; a person map with only `IN_SCOPE = 0` rows raises `ASSIGNMENT_FEED_EMPTY`.
+- **A248 · 08** — A required code longer than 20 characters is reported `CERT_CODE_TOO_LONG_TO_HOLD`; its slots are `CREW_UNQUALIFIED`, never cert-free.
+- **A249 · 08** — `'A'` and `'A '` (and `'a'`) are different certificate codes in Python and in every SQL predicate and view; a holding of one never satisfies the other.
+- **A250 · 07** — Pools exist only for shifts ending after the cut; the S3 shift open at the cut is a pool (its day's attendance rule applies); no past-shift pool, N or cap is reported.

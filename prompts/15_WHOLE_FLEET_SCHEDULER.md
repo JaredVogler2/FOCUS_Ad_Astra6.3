@@ -105,7 +105,8 @@ class Decoder:
   that only **proposes job orders** to the same named decoder; statuses `DISABLED, UNAVAILABLE, TIMEOUT, UNKNOWN,
   INFEASIBLE, MODEL_INVALID, INVALID_CANDIDATE, NOT_BETTER, CANCELLED, ERROR, IMPROVED`; proof scope
   `POOLED_RELAXATION_ORDER_ONLY`; imported lazily.
-- `orchestrator.py` — `MaxOptimizer`, `Evaluation`, `MaxRun`, `StageMetric`, `key_levels`, `build_candidate`, `receipt`,
+- `orchestrator.py` — `MaxOptimizer`, `Evaluation`, `MaxRun`, `StageMetric`, `build_candidate`, `receipt` (it imports
+  `key_levels`, `evaluate_key`, `improved_level` and `better` from stage 14's `comparator.py`; never a second copy),
   `decision_digest`; `ALGORITHM = "FOCUS-rich-MAX"`, `VERSION`, `PROOF = "HEURISTIC_NO_PROOF"`, `SPECULATION = 3`.
 - `focus/engine/projections.py` — aircraft completion projections for receipts and the forecast views.
 

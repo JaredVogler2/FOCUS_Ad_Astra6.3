@@ -2,7 +2,7 @@
 
 > Stage 24 of 31 · **Needs:** 22 (stored canonical evaluations, team-shift rows, job records, `score.py`), 23 (the
 > recognition stream exists; read-only, not a rating input) · **Produces:** the consumer-only `focus/gridiron` package
-> (contracts, policy revision 2, identity, league/franchise/avatar setup, enrollment and roster rules), weekly evidence
+> (contracts, typed policy access, identity, league/franchise/avatar setup, enrollment and roster rules), weekly evidence
 > from canonical FOCUS facts with feed and measure receipts, fail-closed reconciliation, franchise attribute ratings,
 > policy-gated player ratings and lineups, the `gridiron_demo` canonical history, the Gridiron repository and its SQL
 > objects · **Requirement IDs:** C61, C62, C63 (with C52, C54) · **Acceptance cases:** A91, A92, A93 (and the proposed
@@ -27,7 +27,7 @@ shows them. If this stage is wrong, every game, standing and card downstream is 
 | `docs/reference/08_SCORING_AND_PERFORMANCE.md` §2, §9, §11, §14 | The components (B0, B, E, D, Cp, U, Uc, O), the formula Gridiron must never re-implement, pooling (D-25), team-level only |
 | `docs/sql/14_gridiron.md` and `sql/programmability/08_gridiron.sql` | The 26 tables, the `vCanonical*` views, the procedures and their THROW numbers (52001–52045; triggers 52050–52071) |
 | `docs/sql/12_focus_performance.md` (`TeamShiftPerformance`, `JobOutcome`), `docs/sql/09_focus_publication.md` (`FrozenGoal`, `GoalUnit`), `docs/sql/11_focus_observations.md` (`DefectEvidence`, `ObservationFeedReceipt`) | What the canonical rows mean |
-| `docs/reference/03_POLICY_REGISTRY.md` §1, §2, §4a, §7 | Authority labels, bundle hashing, the 17 governance keys of `gridiron-v1`, settings |
+| `docs/reference/03_POLICY_REGISTRY.md` §1, §2, §4a, §7 | Authority labels, bundle hashing, the 60 keys of `gridiron-v1` (governance, ratings, lineup, simulation, worker, retention), settings |
 | `docs/reference/04_DECISIONS_AND_LESSONS.md` — R-11, L-56, OD-15, OD-19, DEC-31, DEC-32 | Why Gridiron is consumer-only and what stays off |
 | `docs/reference/13_ACCEPTANCE_CATALOG.md` — C61–C63, A91–A93 | Requirements and cases |
 | `docs/reference/02_ARCHITECTURE.md` §3 (import rules) | Who may import `focus.gridiron` |
@@ -46,7 +46,7 @@ shows them. If this stage is wrong, every game, standing and card downstream is 
   `focus.PlanCrewMember` (plan read model, retained about 30 days), `focus.PlanHead`/`focus.PublishedPlan`.
 - **Stage 20:** pipeline runs and steps (`focus.PipelineRun`, `focus.PipelineStep`); the `gridiron_week` step slot
   (`NOT_INSTALLED` until stage 25).
-- **Stages 01–04:** the policy loader and the `gridiron-v1` bundle (revision 1, 17 keys), canonical JSON and ids
+- **Stages 01–04:** the policy loader and the `gridiron-v1` bundle (60 keys), canonical JSON and ids
   (`focus.codec`, `PREFIX-<sha256>`), settings (`FOCUS_MODE`, `FOCUS_GRIDIRON_ENABLED`, secret references), the repository
   protocol pattern (fixture + SQL), the schema installed from `sql/ddl` and `sql/programmability` with generated grants.
 
@@ -62,13 +62,14 @@ a ratio in Gridiron, join job records to units heuristically or grant yourself a
 | `focus/gridiron/contracts.py` | Frozen dataclasses (`slots=True`) and `StrEnum`s: `AttributeCode` (8), `MeasureCode` (8), `RatingStatus` (`READY`, `NEUTRAL`, `UNKNOWN`), `AttributeStatus` (+`UNAVAILABLE`), `PlayerStatus` (`READY`, `PROVISIONAL`, `UNKNOWN`, `EXCLUDED`), `FeedCode` (6), `CoverageStatus` (5), `LeagueMode` (3), `PlayerKind` (3), `WeekState` (5), `Phase` (3); `CanonicalTeamShift`, `CanonicalJobOutcome`, `CanonicalGoal`, `CanonicalGoalUnit`, `CanonicalDefectOrigin`, `FeedCoverage`, `CrewRow`, `TeamAuthorityRow`; `FeedReceipt`, `MeasureReceipt`, `AttributeRating`, `FranchiseRating`, `PlayerRating`, `PositionFit`, `Lineup`, `LineupSlot`, `Reconciliation`, `WeekEvidence`, `RatingRunResult`. Every decimal is `Decimal` (display) or `Fraction` (exact); never `float`. |
 | `focus/gridiron/policy.py` | `GridironPolicy.from_values(values: Mapping[str, PolicyValue]) -> GridironPolicy`; `gridiron_policy_errors(policy) -> list[str]` (§15 validation of `12_GRIDIRON.md`); constants for nothing — every number comes from the bundle. |
 | `focus/gridiron/identity.py` | `gridiron_id(prefix, *parts) -> str` (`PREFIX-` + SHA-256 hex of `"|".join(parts)`), `identity_token(key: bytes, scope: str, person_id: str) -> bytes` (HMAC-SHA256), `call_sign(league_id, ordinal) -> str`, `avatar_alias(short_name, position, slot) -> str`, `avatar_jersey(position, slot) -> int`, `membership_receipt(snapshot_id, token, team, basis) -> str`. |
+| `focus/gridiron/league.py` | `create_league(repo, spec, mode, settings)` (refuses a mode the deployment does not allow), `create_season(...)`, `week_windows(season, tz) -> list[WeekWindow]` (Monday 00:00 local → next Monday 00:00 local as UTC; cutoff = end + `gridiron.week.evidence_lag_hours`), `is_due(week, as_of, watermark, previous_closed, policy) -> str | None` (the reasons of `12_GRIDIRON.md` §4.1). Stage 25 adds schedules, standings and awards. |
 | `focus/gridiron/evidence.py` | `collect_week_evidence(repo, league, season, week, policy, *, identity_key=None) -> WeekEvidence`; `feed_receipts(...)`; `measure_receipts(evidence, franchise, policy) -> list[MeasureReceipt]`; `reconcile(evidence, franchise, receipts, rating) -> Reconciliation` (checks R1–R6). |
 | `focus/gridiron/ratings.py` | `ATTRIBUTES` (the §6 catalog of `12_GRIDIRON.md`: code, measure, sample unit, policy key of its prior weight, unavailability reason), `rate_week(evidence, priors, policy) -> RatingRunResult`, `rate_franchise(...) -> FranchiseRating`, `update_rating(raw, n, k, prior, cap) -> Decimal`, `compose(ratings, weights) -> Decimal`, `rate_players(...) -> list[PlayerRating]`, `position_fits(player_rating, policy) -> list[PositionFit]`, `round_half_up(x: Fraction, places: int) -> Decimal` (local copy of the stage-02 helper is forbidden — import it from `focus.domain`). |
 | `focus/gridiron/roster.py` | `avatar_squad(franchise) -> list[Player]` (24 avatars), `effective_decision(enrollments, at_utc)`, `can_roster(player, franchise, membership, enrollment) -> str | None` (reason), `select_lineup(franchise, ready_players, fits, policy) -> Lineup` (unique-optimum assignment), `hungarian(cost: list[list[int]]) -> list[int]` (pure Python, integer costs). |
 | `focus/gridiron/cards.py` | Team-card and player-card assembly from stored rows (`team_card(repo, franchise_id, week)`, `player_card(repo, player_id, week, caller)`), `player_card_gate(context) -> str | None` (§3.4 of the spec), `GAME_ONLY = {"authority": "GAME_ONLY", "official_employment_grade": False}`. Stage 28 exposes them. |
 | `focus/gridiron/serializers.py` | Canonical JSON (via `focus.codec`) for feed digests, measure payloads, reconciliation proofs, rating payloads and lineup proofs. |
 | `focus/data/repositories.py` | `GridironRepository` protocol (reads of §7, `write_rating_run`, league/season/franchise/player/enrollment/roster writes); `focus/data/sql_gridiron.py` (SQL Server) and `focus/data/fixture_gridiron.py` (in-memory over `fixtures/gridiron/`). |
-| `fixtures/policies/gridiron-v1.json` (application copy) | Revision 2 with every model key of `12_GRIDIRON.md` §15 (authority labels as listed); revision 1 kept; `03_POLICY_REGISTRY.md` §4a mirror regenerated. |
+| `fixtures/policies/gridiron-v1.json` (application copy) | The bundle exactly as in this repository (60 keys); `GridironPolicy.from_values` exposes every key with its type; nothing is defaulted in code. |
 | `fixtures/gridiron/demo_league.json` | League `DEMO-LEAGUE`, season `2026` (`2026-W33`, 10 + 2 weeks, 4 playoff franchises), six franchises (codes, synthetic FOCUS teams `DEMO-*`, names, short names, colors, inks), 26 synthetic people per franchise with enrollment decisions, personas `gr-player` and `gr-lead`. |
 | `tools/build_gridiron_demo.py` | Deterministic canonical history for `gridiron_demo` (§6.7) into `fixtures/gridiron/demo_history/` with a SHA-256 manifest; `--emit-sql-seed` loads it into a disposable SQL Server through FOCUS's own evaluator procedures. |
 | CLI | `python -m focus.cli gridiron-league --setup fixtures/gridiron/demo_league.json` (creates policy row, league, season, weeks, franchises, avatars, synthetic players, enrollments, rosters; idempotent); `python -m focus.cli gridiron-evidence --week 2026-W40 --dry-run` (prints feed receipts, measure receipts, ratings and reconciliation as JSON; writes nothing). |
@@ -261,7 +262,8 @@ roster entries (fixture), all idempotent: a second run changes nothing and repor
 ### 6.7 The `gridiron_demo` canonical history (`tools/build_gridiron_demo.py --seed 2601027`)
 
 Uses `focus.gridiron.sim.SplitMix64` (stage 25 provides it; until then a local copy in the tool with the same test
-vector) so regeneration is byte-identical across Python versions.
+vector) so regeneration is byte-identical across Python versions. Every generator parameter below is read from the
+`generator` block of `fixtures/gridiron/demo_league.json` (fixture data, not policy), never from code.
 
 ```text
 for each franchise f: p_done ∈ [0.80, 0.95], p_excused = 0.03, p_oos = 0.02, p_defect ∈ [0.01, 0.04] (drawn once)
@@ -375,7 +377,7 @@ bash tools/verify_sql_server.sh && python -m pytest -q tests/integration/test_gr
 Pass when: A91 (byte-identical FOCUS outputs with Gridiron enabled/disabled/deleted), A92 (gate and visibility at the
 `cards.py` level), A93 (neutral, unknown, reconciliation) and the proposed A101–A103, A109, A110 are observed with
 expected and observed values in `evidence/24/REPORT.md`; the worked example matches; SQL and fixture repositories agree;
-the policy bundle validates with revision 2. Record P-01…P-06 as present. Set stage 24 to `fixture_verified` in
+the policy bundle (60 keys) validates. Record P-01…P-06 as present. Set stage 24 to `fixture_verified` in
 `docs/execution/STATUS.json` with changed paths, commands and case results.
 
 ## 12. Do not

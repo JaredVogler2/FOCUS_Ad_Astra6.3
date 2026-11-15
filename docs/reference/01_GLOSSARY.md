@@ -65,7 +65,7 @@ Terms are listed alphabetically within groups. **Bold** terms are used as exact 
 | **Standard person-minutes** | Sourced standard effort used for goals and scores (not actual clock burn, not elapsed). |
 | **Uc** | Credited off-plan output: verified unplanned work except work started out of sequence by choice (D-27). |
 | **Validator (independent)** | The checks V1–V9 and E_* that reconstruct constraints from source and the plan, never from scheduler flags. |
-| **Window** | Minutes from the data cut to executable acceptance (plan and read model ready), against the owner's 20 (D-28). |
+| **Window** | Minutes from the data cut (`SourceRun.CutoffUtc`) to the executable plan's finalize commit (read model verified, head moved — plan and dashboard data visible together), against the owner's 20 (D-28, C49). |
 
 ## Decision and authority labels
 

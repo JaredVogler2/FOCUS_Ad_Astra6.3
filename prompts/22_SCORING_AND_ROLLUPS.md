@@ -36,7 +36,7 @@ stage 07: the org chart admitted with each source run (each team's members name 
 
 | Path | Contents |
 | --- | --- |
-| `focus/performance/score.py` | `components(unit_facts, offplan, oos, policy) -> Components` (B0, B, E, D, Cp, U, Uc, O as `Fraction`, reasons); `formula(B, E, Cp, Uc, O, policy) -> FormulaResult`; `round_half_up(x: Fraction, decimals: int) -> Decimal`; `grade_for(score, policy) -> str`; `score_policy_errors(policy) -> list[str]`; `status_and_score(components, policy) -> (status, score, grade, reasons)`; `pooled(members) -> Components`; `aggregate(evaluations, policy) -> Evaluation`; `evaluate_shift(team, shift, as_of, services) -> Evaluation`; `evaluate_all(services, as_of) -> list[Evaluation]`; `canonical(team, shift) -> Evaluation` (reads the stored revision); `personal_grade_refusal(...)`. **The only place a score is computed.** |
+| `focus/performance/score.py` | `components(unit_facts, offplan, oos, policy) -> Components` (B0, B, E, D, Cp, U, Uc, O and `oos_affected` as `Fraction`, reasons); `pooled(components_iterable) -> Components`; `ratios(components) -> Ratios | None`; `period_reasons(rows) -> tuple[str, ...]` (stage 24 consumes these three — P-02 of `12_GRIDIRON.md`); `formula(B, E, Cp, Uc, O, policy) -> FormulaResult`; `round_half_up(x: Fraction, decimals: int) -> Decimal`; `grade_for(score, policy) -> str`; `score_policy_errors(policy) -> list[str]`; `status_and_score(components, policy) -> (status, score, grade, reasons)`; `pooled(members) -> Components`; `aggregate(evaluations, policy) -> Evaluation`; `evaluate_shift(team, shift, as_of, services) -> Evaluation`; `evaluate_all(services, as_of) -> list[Evaluation]`; `canonical(team, shift) -> Evaluation` (reads the stored revision); `personal_grade_refusal(...)`. **The only place a score is computed.** |
 | `focus/performance/history.py` | `append(evaluation)` — revision n+1 superseding n only when evidence, goal set or policy changed (calls `usp_AppendEvaluation`). |
 | `focus/performance/rollup.py` | `record(evaluation) -> TeamShiftRow`; `job_rows(evaluation) -> list[JobOutcomeRow]`; `rollup(level, key, period, start, end, scope)`; `summarize(rows, policy)` (official + labeled partial); `spread(rows)`; `job_patterns(...)`; superintendent attribution as of the shift start. Constants: `LEVELS = (team, superintendent, business_unit)`, `PERIODS = (shift, day, week, rolling30, month, quarter, year, custom)`, `MAX_DAYS = 400`, `DEFAULT_TARGET = 80`, node `UNASSIGNED`. |
 | `focus/performance/details.py` | Evidence retention: `DEFAULT_KEEP_DAYS = 90`, `MIN_KEEP_DAYS = 7`; report by default, `--apply` purges through `focus.usp_PurgeEvaluationEvidence` only for evidence whose team-shift job record carries the current evaluation; writes a `focus.RetentionRun` receipt. |
@@ -53,7 +53,20 @@ stage 07: the org chart admitted with each source run (each team's members name 
 class Components:            # exact standard person-minutes; None = unknown (never 0)
     B0: Fraction; B: Fraction; E: Fraction; D: Fraction; Cp: Fraction
     U: Fraction | None; Uc: Fraction | None; O: Fraction | None
+    oos_affected: Fraction | None   # exact planned spm affected by out-of-sequence starts (before the O rate);
+                                    # stored in ComponentsPayload; Gridiron's DISCIPLINE reads it via ratios()
     reasons: tuple[str, ...]  # unknown/neutral reasons collected while building
+
+@dataclass(frozen=True)
+class Ratios:                # the only ratios any consumer may show or rate on (Gridiron never divides components)
+    attainment: Fraction     # A = min(1, (Cp + Uc) / D)
+    adherence: Fraction      # H = min(1, Cp / D)
+    oos_affected_share: Fraction   # min(1, oos_affected / D)
+
+def ratios(c: Components) -> Ratios | None: ...       # None when D = 0 (neutral) or any input is unknown
+def period_reasons(rows) -> tuple[str, ...]: ...      # the strict official-result reasons of a period
+                                                      # (SHIFTS_NOT_SCORED: k of n, MIXED_POLICY, COMPONENT_UNKNOWN);
+                                                      # moved here from the rollup so rollups and Gridiron share it
 
 @dataclass(frozen=True)
 class FormulaResult:
@@ -79,8 +92,8 @@ JSON shapes documented in the header of `sql/programmability/06_evaluation.sql`:
 
 | Procedure argument | Shape (keys) | Built by |
 | --- | --- | --- |
-| `@TeamShiftRowJson` (`usp_AppendEvaluation`) / `@RowJson` (`usp_UpsertTeamShiftPerformance`) | object: `scope_key, team, shift_id, production_day, shift_number, window_start_utc, window_end_utc, superintendent, superintendent_note, business_unit, status, evaluation_id, revision, goal_id, plan_of_record_id, plan_accepted_after_shift_start, policy_sha, b0, b, e, d, cp, u, uc, o, score, grade, hours_worked, hours_available, loss_by_cause_b64, components_b64, evaluated_at_utc` | `rollup.record` |
-| `@JobOutcomesJson` | array of `seq, soi, job_id, line_number, phase_kind, phase_ordinal, minutes, outcome, origin, out_of_sequence, causes, priority_tier` | `rollup.job_rows` |
+| `@TeamShiftRowJson` (`usp_AppendEvaluation`) / `@RowJson` (`usp_UpsertTeamShiftPerformance`) | object: `scope_key, team, shift_id, production_day, shift_number, window_start_utc, window_end_utc, superintendent, superintendent_note, business_unit, status, evaluation_id, revision, goal_id, plan_of_record_id, plan_finalized_after_shift_start, policy_sha, b0, b, e, d, cp, u, uc, o, score, grade, hours_worked, hours_available, loss_by_cause_b64, components_b64, evaluated_at_utc` | `rollup.record` |
+| `@JobOutcomesJson` | array of `seq, unit_id, soi, job_id, line_number, phase_kind, phase_ordinal, minutes, outcome, origin, out_of_sequence, causes, priority_tier` (`unit_id` = the earning unit of a planned unit, null for unplanned work) | `rollup.job_rows` |
 | `@EvidencePayloadGzip` | gzip of the canonical evidence JSON (unit facts, relief, off-plan, OOS, coverage, pending claims); `@EvidenceSha` = SHA-256 of the **uncompressed** bytes (the procedure re-checks it through `DECOMPRESS`) | `history.append` |
 
 Binary columns inside JSON travel base64 (`*_b64`); never convert an `nvarchar` to `varbinary` (UTF-16 bytes break the
@@ -148,7 +161,9 @@ def components(units, offplan, oos, policy) -> Components:
          else sum(f.spm for f in offplan if f.reason != "OUT_OF_SEQUENCE_BY_CHOICE")          # OFFPLAN_OOS_CLASSIFICATION_UNKNOWN
     O  = None if any(v.planned and v.discretionary is None for v in oos) \
          else policy.oos_rate * sum(v.affected_spm for v in oos if v.planned and v.discretionary and v.charged_once)
-    return Components(B0, B, E, B - E, Cp, U, Uc, O, reasons)
+    oos_affected = None if any(v.planned and v.discretionary is None for v in oos) \
+         else sum(v.affected_spm for v in oos if v.planned and v.discretionary and v.charged_once)
+    return Components(B0, B, E, B - E, Cp, U, Uc, O, oos_affected, reasons)
 
 def status_and_score(c, policy, coverage_reasons):
     reasons = c.reasons + coverage_reasons + score_policy_errors(policy)
@@ -339,6 +354,7 @@ exact components and applies the formula once.
 | `test_revisions_append_only_when_evidence_changes` | Re-evaluate with identical inputs → no new revision; a late void → revision 2 superseding 1; revision 1 still readable in history | A86 |
 | `test_simulation_scores_with_the_canonical_formula` | Simulator team-shift rows equal `score.formula` on the same unit facts | A97 |
 | `test_only_score_py_computes_a_score` | Static guard over `focus/` (see rule 1) | A97 |
+| `test_ratios_and_period_reasons_are_the_shared_api` | GIVEN D 400, Cp 348, Uc 24, oos_affected 12 THEN `ratios` = (attainment 372/400, adherence 348/400, oos share 12/400) exactly; D = 0 or an unknown Uc → `None`; `period_reasons` of a period with 1 of 3 shifts unscored → `SHIFTS_NOT_SCORED: 1 of 3`; the rollup and Gridiron import the same functions | C52, C54 |
 | `test_right_work_tool_reproduces_the_canonical_score_at_todays_settings` | Flat tiers, ρ = 0.80 → equal to every stored score | — |
 | `test_evaluation_sql_round_trip` | On a disposable SQL Server 2022: append, replay, HEAD_MOVED race, job record mismatch refused and rolled back | A86 |
 | `test_property_more_planned_work_never_lowers_the_score` (hypothesis) | Move minutes from missed to earned → score never decreases | A57 |

@@ -164,6 +164,8 @@ otherwise cost fields are `null` with reason `ECONOMICS_RESTRICTED`, never zero.
 | `quality` | reader, QA | all |
 | `excusal` | reader, excusal_decider, manager | all |
 | `operator` | reader, manager, source_worker, signer, scenario_planner | all |
+| `gr-player` | reader, mechanic | a synthetic Riveters person of the Gridiron demo league (team `DEMO-RIV`); sees only their own player card when cards are enabled (OD-19) |
+| `gr-lead` | reader, team_lead | `DEMO-RIV` (Gridiron demo league, `12_GRIDIRON.md` §15) |
 
 ### 3.5 Sessions, CSRF and headers
 

@@ -186,7 +186,7 @@
       "value": "LAST_EXECUTABLE_FINALIZED_AT_OR_BEFORE_SHIFT_START_ELSE_FIRST_FINALIZED_COVERING_DAY",
       "unit": "enum",
       "authority": "owner_decision",
-      "ref": "D-26 (owner, 2026-11-02)"
+      "ref": "D-26 (owner, 2026-11-02); finalize reading is rebuild R-15"
     },
     "observations.planned_credit_window": {
       "value": "SHIFT_WALL_PLUS_AUTHORIZED_OT",

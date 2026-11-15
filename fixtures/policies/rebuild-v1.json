@@ -182,6 +182,12 @@
       "authority": "fixture_default",
       "ref": "S07 role matching step 4"
     },
+    "crew.match_max_nodes": {
+      "value": 20000,
+      "unit": "nodes",
+      "authority": "fixture_default",
+      "ref": "07_CERTIFICATION_AND_ELIGIBILITY §8.6; A245"
+    },
     "activation.fraction_numerator": {
       "value": 85,
       "unit": "integer",
@@ -628,6 +634,12 @@
       "unit": "enum",
       "authority": "open_decision",
       "ref": "OD-09"
+    },
+    "qualifications.projection_horizon_days": {
+      "value": 3,
+      "unit": "calendar days",
+      "authority": "fixture_default",
+      "ref": "07_CERTIFICATION_AND_ELIGIBILITY §7; A246"
     },
     "workforce.assignment_overrides_inference": {
       "value": true,

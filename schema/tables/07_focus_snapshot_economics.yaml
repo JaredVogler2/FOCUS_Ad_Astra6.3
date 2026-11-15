@@ -45,7 +45,7 @@ tables:
       - OriginalSaleCentsDisplay decimal(19,2) NULL | Original sale price in cents (display only; in no cost).
       - RateSourceReference nvarchar(512) NULL | Term SourceReference (e.g. "airline_economic_proxy.csv, owner decision 2026-11-11").
       - Cs744UnloadDate date NULL | CS_OP_UNLOAD of the line's admitted station-744 window in the SAME source run (site-local date).
-      - DueProxyDate date NULL | Cs744UnloadDate + gate.proxy_grace_days (2), added once (due.proxy_date_basis BASELINE_PROXY).
+      - DueProxyDate date NULL | Cs744UnloadDate + due.grace_days (2, OD-06/D-31), added once; computed only by focus/data/cs_windows.py due_instant (never the recognition key gate.proxy_grace_days).
       - DueUtc datetime2(6) NULL | End of DueProxyDate in the site zone (next local midnight, America/New_York, converted to UTC). Lateness begins the next minute; NULL = DUE_UNKNOWN.
       - DueBasis varchar(32) NOT NULL | Policy due.basis (CS_PLANNING_PROXY).
     pk: [SnapshotId, LineNumber]

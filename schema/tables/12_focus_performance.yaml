@@ -195,6 +195,7 @@ tables:
       - ShiftId varchar(48) NOT NULL | Shift id.
       - ProductionDay date NOT NULL | Shift start-date label.
       - Superintendent nvarchar(50) NULL | As attributed on the team-shift row.
+      - UnitId varchar(80) NULL | Earning unit (focus.GoalUnit.UnitId) of a planned unit; NULL for unplanned or no_plan completions. Lets Gridiron's COMEBACK attribute join a unit to its frozen behind-gate factor.
       - Soi varchar(40) NULL | Shop order id (shared across aircraft) — enables job-pattern analysis.
       - JobId varchar(80) NULL | Job transport id.
       - LineNumber int NULL | Aircraft line.
@@ -213,6 +214,7 @@ tables:
       CK_JobOutcome_Outcome: "Outcome IN ('done','missed','excused','open','unplanned','no_plan')"
       CK_JobOutcome_Origin: "Origin IS NULL OR Origin IN ('planned','added')"
       CK_JobOutcome_Identity: "Soi IS NOT NULL OR JobId IS NOT NULL"
+      CK_JobOutcome_Unit: "UnitId IS NULL OR Outcome IN ('done','missed','excused','open')"
       CK_JobOutcome_Tier: "PriorityTier IS NULL OR PriorityTier IN ('MUST','PLAN','FILL')"
       CK_JobOutcome_Minutes: "Minutes IS NULL OR Minutes >= 0"
     indexes:

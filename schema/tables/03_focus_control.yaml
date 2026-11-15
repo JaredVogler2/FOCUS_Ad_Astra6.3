@@ -83,10 +83,10 @@ tables:
     retention: "keep 400 days; never delete a run referenced by a plan, candidate, scenario or evaluation"
     columns:
       - WorkerRunId varchar(80) NOT NULL | WRK-<sha256(kind|scope|idempotency key)>.
-      - Kind varchar(32) NOT NULL | schedule, scenario, amendment, excusal_decision, ie_review, explanation, evaluate, acquire, retention, rebuild_projection.
+      - Kind varchar(32) NOT NULL | schedule, scenario, amendment, excusal_decision, ie_review, explanation, evaluate, acquire, retention, rebuild_projection, gridiron_rebuild_week.
       - ScopeKey nvarchar(128) NOT NULL | Business scope.
       - IdempotencyKey varchar(128) NOT NULL | Client- or pipeline-supplied idempotency key.
-      - Role varchar(16) NOT NULL | Role that must execute it: app, source, stager, signer, evaluator, retention.
+      - Role varchar(16) NOT NULL | Role that must execute it: app, source, stager, signer, evaluator, retention, gridiron.
       - Status varchar(16) NOT NULL | queued, running, completed, failed, cancelled.
       - RequestedBy nvarchar(128) NOT NULL | Trusted server-side subject that requested the run.
       - RequestSha char(64) NOT NULL | SHA-256 of the canonical request payload; a replay with different bytes is IDEMPOTENCY_CONFLICT.
@@ -109,7 +109,7 @@ tables:
       UX_WorkerRun_Dedupe: [Kind, ScopeKey, IdempotencyKey]
     checks:
       CK_WorkerRun_Status: "Status IN ('queued','running','completed','failed','cancelled')"
-      CK_WorkerRun_Role: "Role IN ('app','source','stager','signer','evaluator','retention')"
+      CK_WorkerRun_Role: "Role IN ('app','source','stager','signer','evaluator','retention','gridiron')"
       CK_WorkerRun_Lease: "(LeaseOwner IS NULL AND LeaseUntilUtc IS NULL) OR (LeaseOwner IS NOT NULL AND LeaseUntilUtc IS NOT NULL)"
       CK_WorkerRun_Attempts: "Attempts >= 0 AND MaxAttempts BETWEEN 1 AND 10 AND Attempts <= MaxAttempts"
       CK_WorkerRun_Finished: "(Status IN ('completed','failed','cancelled') AND FinishedAtUtc IS NOT NULL) OR (Status IN ('queued','running') AND FinishedAtUtc IS NULL)"
@@ -145,7 +145,7 @@ tables:
       - SourceRunId varchar(80) NULL | Source run acquired at the cut.
       - ExecutablePlanId varchar(80) NULL | Accepted executable plan (published first).
       - ForecastPlanId varchar(80) NULL | Accepted forecast plan (follows; outside the window).
-      - WindowMinutesUsed decimal(9,2) NULL | Minutes from CutoffUtc to the end of executable acceptance (plan and read model ready together).
+      - WindowMinutesUsed decimal(9,2) NULL | Minutes from CutoffUtc to the executable plan's finalize commit (usp_FinalizePlanAcceptance: read model verified, head moved), C49.
       - WithinBudget bit NULL | WindowMinutesUsed <= BudgetMinutes.
       - AcceptedAfterShiftStart bit NULL | 1 when executable acceptance happened after TargetShiftStartUtc (late; D-26 scores the shift against the previous plan).
       - CostSteeringExecutable varchar(8) NULL | full, partial or none for the executable plan (D-30).
@@ -187,7 +187,7 @@ tables:
       - PipelineId varchar(80) NOT NULL | Owning pipeline.
       - Step varchar(32) NOT NULL | acquire_admit, duration_stats, schedule_executable, validate_executable, stage_readback_executable, sign_accept_executable, project_executable, schedule_forecast, validate_forecast, stage_readback_forecast, sign_accept_forecast, project_forecast, dispatch_check, collect_observations, evaluate, gridiron_week, retention.
       - Ordinal int NOT NULL | Execution order within the pipeline.
-      - Role varchar(16) NOT NULL | source, app, stager, signer, evaluator, retention.
+      - Role varchar(16) NOT NULL | source, app, stager, signer, evaluator, retention, gridiron.
       - NeedsJson nvarchar(400) NOT NULL | JSON array of step names this step needs.
       - Status varchar(16) NOT NULL | pending, running, completed, failed, blocked.
       - InputSha char(64) NULL | SHA-256 of the concatenated OutputSha values of the needed steps.
@@ -206,7 +206,7 @@ tables:
     fks:
       - {name: FK_PipelineStep_PipelineRun, cols: [PipelineId], ref: "focus.PipelineRun(PipelineId)"}
     checks:
-      CK_PipelineStep_Role: "Role IN ('source','app','stager','signer','evaluator','retention')"
+      CK_PipelineStep_Role: "Role IN ('source','app','stager','signer','evaluator','retention','gridiron')"
       CK_PipelineStep_Status: "Status IN ('pending','running','completed','failed','blocked')"
       CK_PipelineStep_Lease: "(Status = 'running' AND LeaseOwner IS NOT NULL AND LeaseUntilUtc IS NOT NULL) OR (Status <> 'running' AND LeaseOwner IS NULL AND LeaseUntilUtc IS NULL)"
       CK_PipelineStep_Output: "Status <> 'completed' OR OutputSha IS NOT NULL"
@@ -264,7 +264,7 @@ tables:
     retention: forever
     columns:
       - RetentionRunId varchar(80) NOT NULL | RET-<sha256(kind|cutoff|started)>.
-      - Kind varchar(32) NOT NULL | PLAN_READ_MODEL, SNAPSHOT_PROJECTION, EVALUATION_EVIDENCE, TEAM_INFERENCE, DURATION_EVIDENCE, SOURCE_ROWS, GRIDIRON_REPLAY.
+      - Kind varchar(32) NOT NULL | PLAN_READ_MODEL, SNAPSHOT_PROJECTION, EVALUATION_EVIDENCE, TEAM_INFERENCE, DURATION_EVIDENCE, SOURCE_ROWS, GRIDIRON_REPLAY, GRIDIRON_PLAYER_EVIDENCE.
       - Applied bit NOT NULL | 0 = plan only (report), 1 = rows deleted.
       - PolicyId varchar(80) NOT NULL | Policy revision that supplied the retention period.
       - CutoffUtc datetime2(6) NOT NULL | Rows older than this were eligible.
@@ -278,7 +278,7 @@ tables:
     fks:
       - {name: FK_RetentionRun_Policy, cols: [PolicyId], ref: "focus.Policy(PolicyId)"}
     checks:
-      CK_RetentionRun_Kind: "Kind IN ('PLAN_READ_MODEL','SNAPSHOT_PROJECTION','EVALUATION_EVIDENCE','TEAM_INFERENCE','DURATION_EVIDENCE','SOURCE_ROWS','GRIDIRON_REPLAY')"
+      CK_RetentionRun_Kind: "Kind IN ('PLAN_READ_MODEL','SNAPSHOT_PROJECTION','EVALUATION_EVIDENCE','TEAM_INFERENCE','DURATION_EVIDENCE','SOURCE_ROWS','GRIDIRON_REPLAY','GRIDIRON_PLAYER_EVIDENCE')"
       CK_RetentionRun_Counts: "RowsEligible >= 0 AND RowsDeleted >= 0 AND RowsDeleted <= RowsEligible AND (Applied = 1 OR RowsDeleted = 0)"
       CK_RetentionRun_Window: "FinishedAtUtc >= StartedAtUtc"
     rules:

@@ -28,7 +28,7 @@ and re-opens it honestly when FOCUS corrects a fact.
 | `docs/reference/10_PIPELINE_AND_OPERATIONS.md` §2 (step E3), §5 (workers), retention table | Where `gridiron_week` runs and what it may never block |
 | `prompts/20_PRESHIFT_PIPELINE.md` — step registry, receipts, `NOT_INSTALLED` | The step slot this stage fills |
 | `docs/reference/13_ACCEPTANCE_CATALOG.md` — C61, C63, C64, A91, A93, A94 | Requirements and cases |
-| `docs/reference/03_POLICY_REGISTRY.md` §4a and `12_GRIDIRON.md` §15 | `gridiron.seed_derivation`, `gridiron.sim.*`, `gridiron.season.*`, `gridiron.week.*`, `gridiron.revision.*`, `gridiron.retention.*` |
+| `docs/reference/03_POLICY_REGISTRY.md` §4a and `12_GRIDIRON.md` §15 | `gridiron.seed_derivation`, `gridiron.sim.*` (probabilities, run yards, ranges, decisions, spots, attribution tickets, two-point margins, guard, overtime), `gridiron.season.*`, `gridiron.week.*`, `gridiron.revision.*`, `gridiron.worker.*`, `gridiron.awards.mvp_points_weights`, `gridiron.retention.*` |
 
 ## 3. Inputs you can rely on (from earlier stages)
 
@@ -38,7 +38,7 @@ and re-opens it honestly when FOCUS corrects a fact.
   `gridiron_demo` league with its edge weeks (fallback, neutral, transfer, unscored, opt-out, reconciliation, correction).
 - **Stage 20:** the pipeline runner, `StepSpec("gridiron_week", 3, "gridiron", ("evaluate",), …)`, step receipts, the
   outbox writer, leases and idempotency keys; `focus.WorkerRun` for queued commands.
-- **Stages 01–04:** policy bundle `gridiron-v1` revision 2, canonical JSON and SHA-256 helpers, the SQL install and
+- **Stages 01–04:** policy bundle `gridiron-v1` (60 keys), canonical JSON and SHA-256 helpers, the SQL install and
   generated grants (role `focus_gridiron_worker`; `focus_retention` for the purge and erase procedures).
 
 ## 4. Deliverables (exact names)
@@ -159,7 +159,8 @@ def simulate_game(spec, home, away, hl, al, sp, seed) -> GameLog:
     return finish(g)               # winner, tiebreak rule, hashes, guard flag
 ```
 
-Scrimmage (offense O at spot y, down d, distance t, adv = `adv10` for O's offense v D's defense):
+Scrimmage (offense O at spot y, down d, distance t, adv = `adv10` for O's offense v D's defense; every number shown is
+the current value of a `gridiron.sim.*` key and is read from the policy, never written in code):
 
 ```text
 if d == 4: decide GO (t ≤ 1 and y ≥ 40, or Q4 ≤ 300 s trailing by 1–8; OT: trailing on the 2nd possession)
@@ -293,7 +294,7 @@ buckets, underdog wins > 0 at the clamp, guard hits 0, ranges met.
 | `gridiron.Audit` | Every state change, revision, purge and erasure |
 
 Docs: [`docs/sql/14_gridiron.md`](../docs/sql/14_gridiron.md). The integration tests run on a disposable SQL Server 2022
-after `tools/verify_sql_server.sh` (which also runs `sql/tests/05_gridiron_test.sql`).
+after `tools/verify_sql_server.sh` (which also runs `sql/tests/10_gridiron_test.sql`).
 
 ## 8. Failure behavior and reason codes
 

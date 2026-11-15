@@ -193,7 +193,7 @@ DECLARE @compb64 varchar(max) = CAST(N'' AS xml).value('xs:base64Binary(sql:vari
 DECLARE @row nvarchar(max) = N'{"scope_key":"SITE=DEMO;PROGRAM=787","team":"PROD-A","shift_id":"DEMO:2026-10-26:S1","production_day":"2026-10-26",'
   + N'"shift_number":1,"window_start_utc":"2026-10-26T10:00:00","window_end_utc":"2026-10-26T18:30:00","superintendent":"Supt-1",'
   + N'"business_unit":"DEMO-787","status":"demonstration","evaluation_id":"EVL-1","revision":1,"goal_id":"GOAL-A",'
-  + N'"plan_of_record_id":"PLN-' + REPLICATE('7',64) + N'","plan_accepted_after_shift_start":false,"policy_sha":"' + @h64 + N'",'
+  + N'"plan_of_record_id":"PLN-' + REPLICATE('7',64) + N'","plan_finalized_after_shift_start":false,"policy_sha":"' + @h64 + N'",'
   + N'"b0":200,"b":250,"e":100,"d":150,"cp":100,"u":0,"uc":0,"o":0,"score":66.7,"grade":"F","components_b64":"' + @compb64 + N'",'
   + N'"evaluated_at_utc":"2026-10-26T20:00:00"}';
 DECLARE @jobs nvarchar(max) = N'[{"seq":0,"soi":"A1","job_id":"JOB-1","line_number":1301,"phase_kind":"WORK","phase_ordinal":0,"minutes":100,"outcome":"done","origin":"planned","out_of_sequence":false},'

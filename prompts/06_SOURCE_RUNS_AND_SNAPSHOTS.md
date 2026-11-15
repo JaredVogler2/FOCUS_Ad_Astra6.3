@@ -39,7 +39,7 @@ rate.
   = data cut), §6 (CLI conventions, `acquire`, `rates`).
 - `docs/reference/05_ECONOMIC_OBJECTIVE.md` §3 and `fixtures/economics/README.md` (rate table rules).
 - `docs/reference/03_POLICY_REGISTRY.md` — `admission.*`, `economics.rate_source`, `economics.rate_column`,
-  `gate.proxy_grace_days`, `shift.timezone`.
+  `due.grace_days` (the delivery due; never the recognition key `gate.proxy_grace_days`), `shift.timezone`.
 - `docs/reference/04_DECISIONS_AND_LESSONS.md` — D-28 (window), D-30 (objective status and gaps), D-31 (rates, due),
   D-32 (all WIP), DEC-35 (unpriced aircraft).
 - `docs/reference/13_ACCEPTANCE_CATALOG.md` — C12, C25, C40, C46, C58, C59; A05, A06, A07, A48, A73.
@@ -97,8 +97,10 @@ rate.
    receipt in `SourceDataset.CompleteReceipt`, and derive the status from it (`RECEIPT_MISSING`, `RECEIPT_INCOMPLETE`,
    `RECEIPT_ROWCOUNT_MISMATCH`, `CERTIFIED_EMPTY`, `EMPTY_UNCERTIFIED`) (A201, A202, C69 groundwork).
 8. **MUST** compute derived datasets inside the CAPTURING run: `team_inference` is produced by the SQL procedure stage 07
-   registers (`focus.usp_InferMechanicTeams`) from this run's `clock_observations`, then captured like any dataset. Until
-   a producer is registered the dataset is `NOT_PROBED` with gap `DATASET_NOT_PROBED` (C07).
+   registers (`focus.usp_InferMechanicTeams`) from this run's `clock_observations`, then captured like any dataset: the
+   procedure returns its rows as a result set plus `@RowsWritten` and `@ResultSha`, and the worker stores exactly those
+   rows as the dataset after checking their count and readback digest against `@RowsWritten` and `@ResultSha` (`DATASET_HASH_MISMATCH` → capture FAILED; prompt 07 §6).
+   Until a producer is registered the dataset is `NOT_PROBED` with gap `DATASET_NOT_PROBED` (C07).
 9. **MUST** keep admission pure and deterministic: the same stored datasets, policy and code produce the same snapshot
    bytes. This stage owns the census step, freshness, capture skew, open-decision gaps, the disposition book, hard-edge
    propagation and reconciliation; stages 07–14 and 16 register their steps (`workforce` 07, `qualifications` 08,
@@ -180,8 +182,10 @@ def acquire_admit(req, deps):
 2. Every other SOURCE dataset in registry order (`cs_windows` and `cday_op_plan` check the receipt's `active_loads`).
 3. Landing planning feeds (one SNAPSHOT-isolation transaction each).
 4. Derived datasets in dependency order: `team_inference` runs its registered producer
-   (`EXEC focus.usp_InferMechanicTeams @SourceRunId, @CutoffUtc, @WindowDays`) after `clock_observations` is stored, then
-   reads `focus.TeamInference WHERE SourceRunId = @SourceRunId`.
+   (`EXEC focus.usp_InferMechanicTeams @SourceRunId, @CutoffLocalDate, @WindowDays, @AlgorithmVersion, @RowsWritten OUTPUT,
+   @ResultSha OUTPUT` — `@CutoffLocalDate` = the cut's site-local date, `@WindowDays` = `workforce.inference_window_days`)
+   after `clock_observations` is stored; it reads the returned result set (the source worker needs only EXECUTE; the
+   rows are also kept in `focus.TeamInference`, sealed with the run, and read later through `focus.vTeamInferenceAtHead`).
 
 Capture continues after a failed dataset unless the store itself is unavailable (`SQL_UNAVAILABLE`: stop, reject the run
 if it exists, exit 3). Observation feeds are **not** captured here; the evaluator's observation run reads them (prompt 21).
@@ -213,7 +217,7 @@ def admit(ctx):
     ctx.gaps += row_invalid_gaps(ctx.captures)                        # SOURCE_ROW_INVALID, one per row and column
     ctx.gaps += freshness_gaps(ctx.captures, ctx.cutoff, ctx.policy, ctx.tz) + skew_gap(ctx.captures, ctx.policy)
     ctx.gaps += open_decision_gaps(ctx.policy, ctx.mode)              # OD-xx in live mode
-    for step in sorted(REGISTERED_STEPS, key=lambda s: s.order):       # 07, 08, 09, 10, 11, 12, 14, 16
+    for step in sorted(REGISTERED_STEPS, key=lambda s: s.order):       # workforce(07) qualifications(08) 09 10 pools(07) 11 12 14 16 — prompt 11 §6.1
         result = step.apply(ctx)                                       # adds facts, dispositions, gaps
         ctx.sections[result.section] = result.facts; ctx.gaps += result.gaps
     if "graph" in ctx.sections:
@@ -222,14 +226,14 @@ def admit(ctx):
     return Admission(ctx, reconciliation=reconcile(ctx.census, ctx.book))
 ```
 
-The registered steps run in the snapshot build order of prompt 11 §6.1: census (05/06) → durations and remaining work
-(09) → calendars, shifts and CS facts (10) → `build_parts` → `build_topology` → `attach_part_releases` (11) → phase
-expansion and QA checks (12) → `materialize` (11, called by 12 with its phase index and chain edges) → `propagate` (11)
-→ dispositions finalized, payload hashed, projections written (here). Workforce steps (07, 08) only need the census and
-the calendars; economics (14) needs the CS facts; the incumbent (16) runs last. `projection_rows(snapshot)` composes
-the registered writers and never builds rows itself: the twelve S05 tables come only from
-`focus/data/work_projection.py` (prompt 12 §4.4, `S05_INSERT_ORDER`), S06 from the workforce projection of prompts
-07–08, S07 from the economics projection writer of prompt 14.
+The registered steps run in the snapshot build order of prompt 11 §6.1: census (05/06) → workforce (07) →
+qualifications (08) → durations and remaining work (09) → calendars, shifts and CS facts (10) → pools (07, after the
+shifts) → `build_parts` → `build_topology` → `attach_part_releases` (11) → phase expansion and QA checks (12) →
+`materialize` (11, called by 12) → `propagate` (11) → economics (14) → incumbent (16) → dispositions finalized,
+payload hashed, projections written (here). `projection_rows(snapshot)` composes the registered writers and never
+builds rows itself: the twelve S05 tables come only from `focus/data/work_projection.py` (prompt 12 §4.4,
+`S05_INSERT_ORDER`), S06 from `focus/data/workforce_projection.py` (prompt 07) and
+`focus/data/eligibility_projection.py` (prompt 08), S07 from the economics projection writer of prompt 14.
 
 A dataset-level gap never blocks a job by itself: the step that needs the dataset applies the effect to exactly the
 entities whose facts are missing (no `rework_classification` → only open IS_REWORK jobs `REWORK_CLASS_UNKNOWN`; no

@@ -469,7 +469,7 @@ tables:
       - DistinctPositiveCodes int NOT NULL | Distinct kept codes (first appearance wins).
       - ApprovedGroups int NOT NULL | Approved alternative groups (rows with ApprovalRef) for the job.
       - UnapprovedAlternativeRows int NOT NULL | Alternative rows without ApprovalRef (note ALTERNATIVE_UNAPPROVED; never counted).
-      - HasAffirmativeCensus bit NOT NULL | An admitted census row with status exactly AFFIRMATIVELY_NONE exists.
+      - HasAffirmativeCensus bit NOT NULL | An admitted census row with status exactly AFFIRMATIVELY_NONE and a non-empty EvidenceRef exists (without evidence: note CENSUS_EVIDENCE_MISSING, no effect).
       - CensusEvidenceRef nvarchar(256) NULL | Evidence of the census decision.
       - ReworkClass varchar(4) NULL | NC, PU or CI (informational; never clears requirements).
       - RequirementText nvarchar(1000) NULL | Canonical text, e.g. "(B OR C) AND (A)"; '' for AFFIRMATIVELY_NONE; NULL for UNKNOWN.
@@ -571,7 +571,7 @@ tables:
       TOTAL_MECHANICS people (OD-01, simultaneous) with the job's bundle; QA phases (IP_QA, FINAL_QA, OTHER_BUYOFF) are
       one INSPECTOR slot of 1 from policy qa.inspector_team with policy qa.inspector_cert_groups. The model allows several
       slots per phase (SlotOrdinal); when a phase has more than one slot the crew selector fills them with distinct
-      people through the backtracking matcher (prompt 08 §6.6).
+      people through the backtracking matcher (prompt 08 §6.7; reference §8.6).
     grain: one row per (SnapshotId, PhaseId, SlotOrdinal)
     writer: source worker (projection step of acquire_admit)
     readers: [app reader (job detail, Staffing skill demand), reporting views]

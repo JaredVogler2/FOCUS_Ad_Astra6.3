@@ -25,10 +25,10 @@ GO
 --     evaluation's components: planned (done+missed+excused+open) = B, done = Cp, excused = E, unplanned = U.
 -- @RowJson (object): {"scope_key","team","shift_id","production_day","shift_number","window_start_utc","window_end_utc",
 --   "superintendent","superintendent_note","business_unit","status","evaluation_id","revision","goal_id",
---   "plan_of_record_id","plan_accepted_after_shift_start","policy_sha","b0","b","e","d","cp","u","uc","o",
+--   "plan_of_record_id","plan_finalized_after_shift_start","policy_sha","b0","b","e","d","cp","u","uc","o",
 --   "score","grade","hours_worked","hours_available","loss_by_cause_b64","components_b64","evaluated_at_utc"}
--- @JobOutcomesJson (array): [{"seq","soi","job_id","line_number","phase_kind","phase_ordinal","minutes","outcome",
---   "origin","out_of_sequence","causes","priority_tier"}, …]
+-- @JobOutcomesJson (array): [{"seq","unit_id","soi","job_id","line_number","phase_kind","phase_ordinal","minutes","outcome",
+--   "origin","out_of_sequence","causes","priority_tier"}, …]   (unit_id: the earning unit of a planned unit; null for unplanned work)
 CREATE OR ALTER PROCEDURE focus.usp_UpsertTeamShiftPerformance
     @RowJson nvarchar(max),
     @JobOutcomesJson nvarchar(max) = NULL,
@@ -49,7 +49,7 @@ BEGIN
            @WindowStartUtc = window_start_utc, @WindowEndUtc = window_end_utc, @Superintendent = superintendent,
            @SuperintendentNote = superintendent_note, @BusinessUnit = business_unit, @Status = status,
            @EvaluationId = evaluation_id, @Revision = revision, @GoalId = goal_id, @PlanOfRecordId = plan_of_record_id,
-           @PlanLate = plan_accepted_after_shift_start, @PolicySha = policy_sha, @B0 = b0, @B = b, @E = e, @D = d, @Cp = cp,
+           @PlanLate = plan_finalized_after_shift_start, @PolicySha = policy_sha, @B0 = b0, @B = b, @E = e, @D = d, @Cp = cp,
            @U = u, @Uc = uc, @O = o, @Score = score, @Grade = grade, @HoursWorked = hours_worked,
            @HoursAvailable = hours_available, @LossB64 = loss_by_cause_b64, @ComponentsB64 = components_b64,
            @EvaluatedAtUtc = evaluated_at_utc
@@ -57,7 +57,7 @@ BEGIN
         scope_key nvarchar(128), team nvarchar(80), shift_id varchar(48), production_day date, shift_number tinyint,
         window_start_utc datetime2(6), window_end_utc datetime2(6), superintendent nvarchar(50),
         superintendent_note nvarchar(400), business_unit nvarchar(128), status varchar(16), evaluation_id varchar(80),
-        revision int, goal_id varchar(80), plan_of_record_id varchar(80), plan_accepted_after_shift_start bit,
+        revision int, goal_id varchar(80), plan_of_record_id varchar(80), plan_finalized_after_shift_start bit,
         policy_sha char(64), b0 decimal(19,6), b decimal(19,6), e decimal(19,6), d decimal(19,6), cp decimal(19,6),
         u decimal(19,6), uc decimal(19,6), o decimal(19,6), score decimal(4,1), grade char(1), hours_worked decimal(19,6),
         hours_available decimal(19,6), loss_by_cause_b64 varchar(max), components_b64 varchar(max),
@@ -113,13 +113,13 @@ BEGIN
     SET @JobRowsInserted = 0;
     IF @JobOutcomesJson IS NOT NULL
     BEGIN
-        DECLARE @j TABLE (Seq int NOT NULL PRIMARY KEY, Soi varchar(40) NULL, JobId varchar(80) NULL, LineNumber int NULL,
+        DECLARE @j TABLE (Seq int NOT NULL PRIMARY KEY, UnitId varchar(80) NULL, Soi varchar(40) NULL, JobId varchar(80) NULL, LineNumber int NULL,
                           PhaseKind varchar(16) NULL, PhaseOrdinal int NULL, Minutes decimal(19,6) NULL, Outcome varchar(12) NOT NULL,
                           Origin varchar(8) NULL, OutOfSequence bit NOT NULL, Causes varchar(256) NULL, PriorityTier varchar(4) NULL);
         INSERT INTO @j
-        SELECT seq, soi, job_id, line_number, phase_kind, phase_ordinal, minutes, outcome, origin, out_of_sequence, causes, priority_tier
+        SELECT seq, unit_id, soi, job_id, line_number, phase_kind, phase_ordinal, minutes, outcome, origin, out_of_sequence, causes, priority_tier
         FROM OPENJSON(@JobOutcomesJson) WITH (
-            seq int, soi varchar(40), job_id varchar(80), line_number int, phase_kind varchar(16), phase_ordinal int,
+            seq int, unit_id varchar(80), soi varchar(40), job_id varchar(80), line_number int, phase_kind varchar(16), phase_ordinal int,
             minutes decimal(19,6), outcome varchar(12), origin varchar(8), out_of_sequence bit, causes varchar(256),
             priority_tier varchar(4));
         -- A record adds up to its score's components (tolerance covers 6-decimal display rounding of each row).
@@ -132,12 +132,12 @@ BEGIN
         IF (@B IS NOT NULL AND ABS(@planned - @B) > @tol) OR (@Cp IS NOT NULL AND ABS(@done - @Cp) > @tol)
            OR (@E IS NOT NULL AND ABS(@excused - @E) > @tol) OR (@U IS NOT NULL AND ABS(@unplanned - @U) > @tol)
             THROW 51812, 'JOB_RECORD_DOES_NOT_ADD_UP: planned/done/excused/unplanned minutes must equal B/Cp/E/U', 1;
-        INSERT INTO focus.JobOutcome (ScopeKey, EvaluationId, Seq, Team, ShiftId, ProductionDay, Superintendent, Soi, JobId,
+        INSERT INTO focus.JobOutcome (ScopeKey, EvaluationId, Seq, Team, ShiftId, ProductionDay, Superintendent, UnitId, Soi, JobId,
                                       LineNumber, PhaseKind, PhaseOrdinal, Minutes, Outcome, Origin, OutOfSequence, Causes, PriorityTier)
         SELECT @ScopeKey, @EvaluationId, j.Seq, @Team, @ShiftId, @ProductionDay,
                ISNULL((SELECT Superintendent FROM focus.TeamShiftPerformance t
                        WHERE t.ScopeKey = @ScopeKey AND t.Team = @Team AND t.ShiftId = @ShiftId), @Superintendent),
-               j.Soi, j.JobId, j.LineNumber, j.PhaseKind, j.PhaseOrdinal, j.Minutes, j.Outcome, j.Origin, j.OutOfSequence,
+               j.UnitId, j.Soi, j.JobId, j.LineNumber, j.PhaseKind, j.PhaseOrdinal, j.Minutes, j.Outcome, j.Origin, j.OutOfSequence,
                j.Causes, j.PriorityTier
         FROM @j j
         WHERE NOT EXISTS (SELECT 1 FROM focus.JobOutcome x WHERE x.ScopeKey = @ScopeKey AND x.EvaluationId = @EvaluationId AND x.Seq = j.Seq);

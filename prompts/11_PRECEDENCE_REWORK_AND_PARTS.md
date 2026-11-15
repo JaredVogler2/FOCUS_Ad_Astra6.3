@@ -397,10 +397,14 @@ def release_floor(m: ReleaseMilestone, purpose: str) -> tuple[int | None, bool, 
 
 ### 6.1 Snapshot build order (stage 06 orchestrates; every step is pure)
 
-1. census and statuses (06) → 2. durations and remaining work (09) → 3. calendars, shifts, CS facts (10) →
-4. `build_parts` (11) → 5. `build_topology` (11: template, bridging, rework, in-progress holds, SCC, order) →
-6. `attach_part_releases` (11) → 7. phase expansion and QA checks (12) → 8. `materialize` (11, called by 12 with its
-phase index and chain edges) → 9. `propagate` (11) → 10. dispositions finalized, payload hashed, projections written (06).
+1. census and statuses (05/06) → 2. workforce: people, assignments, roster, attendance, team authority (07, step
+`workforce`) → 3. qualifications: requirement census, bundles, holdings (08, step `qualifications`) → 4. durations and
+remaining work (09) → 5. calendars, shifts, CS facts (10) → 6. pools, availability and activation caps (07, step
+`pools` — needs the shifts of 5) → 7. `build_parts` (11) → 8. `build_topology` (11: template, bridging, rework,
+in-progress holds, SCC, order) → 9. `attach_part_releases` (11) → 10. phase expansion and QA checks (12) →
+11. `materialize` (11, called by 12 with its phase index and chain edges) → 12. `propagate` (11) → 13. economics (14)
+→ 14. incumbent (16) → 15. dispositions finalized, payload hashed, projections written (06: S05 by
+`work_projection.py`, S06 by `workforce_projection.py` and `eligibility_projection.py`, S07 by the economics writer).
 
 ### 6.2 Template instantiation (two passes: collect, then emit)
 

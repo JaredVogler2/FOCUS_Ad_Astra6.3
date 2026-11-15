@@ -33,14 +33,17 @@ reality of the shop floor inside the scheduler.
 From stages 06–12 (all immutable, bound to one snapshot):
 
 - **Pools.** `Pool(id, key=PoolKey(site, team, shift_start_date, shift_number, source_run_id), purpose_members: dict[Purpose,
-  frozenset[PersonId]], cap_denominator_n: int)` — the distinct admitted available people per purpose. EXECUTABLE members
+  frozenset[PersonId]], cap_denominator_n: Mapping[Purpose, int], activation_cap: Mapping[Purpose, int])` (prompt 07 §4) —
+  the distinct admitted available people per purpose; always read `pool.cap_denominator_n[ctx.purpose]` and
+  `pool.activation_cap[ctx.purpose]`, never one number for both purposes. EXECUTABLE members
   have availability basis ATTENDANCE_CONFIRMED or SCHEDULED_ROSTER; FORECAST members may also be INFERRED_NOMINAL or
   SYNTHETIC (virtual support, exactly 10 per configured MHE/PSC/TST team/shift).
 - **Person windows.** For each `(person, shift_id)` with admitted availability: physical regular windows and authorized OT
   windows as integer UTC minutes (protected breaks already removed), `regular_cap` (≤ the shift's regular minutes, DST-
   capped) and `ot_cap` (0 without an authorization, ≤ 60).
-- **Qualification service.** `Eligibility.check(person, role_bundle, start, end) -> RuleDecision` from stage 08 and its
-  whole-interval semantics (validity is interval-monotone: qualified over `[a, b)` ⇒ qualified over any sub-interval).
+- **Qualification service.** `Eligibility.check_bundle(person, bundle, start, end) -> RuleDecision`, `Eligibility.rare_holders(
+  members, bundle, window, ...)` and `focus.eligibility.match_crew(slots, people, qualifies, *, preference, feasible,
+  max_nodes)` from stage 08 (prompt 08 §4) and their whole-interval semantics (validity is interval-monotone: qualified over `[a, b)` ⇒ qualified over any sub-interval).
 - **Phase role demands.** Each crewed phase has `role_demands: tuple[RoleDemand(team, role, count, bundle)]`; `count` is the
   simultaneous crew (`TOTAL_MECHANICS`, OD-01) for production, one per inspection for QA.
 - **Shifts.** `Shift` objects per line from the calendar authority, including `id` (`<site>:<start date>:S<n>`),
@@ -277,6 +280,11 @@ if len(feasible) < count: return None, "CREW_UNAVAILABLE: <f> of <count> free"
 ordered = sort feasible by preference_key
 room = pool_cap - |active(pool)|
 if room < count: ordered = [active people in order] + [the rest in order]
+# one role, `count` people with the same bundle (today every crewed phase: one slot per phase until DEC-39 decides
+# multi-slot role definitions). A phase with more than one RoleDemand instead builds one RoleSlot per required person and
+# calls focus.eligibility.match_crew(slots, ordered, qualifies, preference=preference_key, feasible=<ledger probe>,
+# max_nodes=crew.match_max_nodes): most-constrained slot first, distinct people; SearchBound -> "CREW_SEARCH_BOUND"
+# (unknown) — never a relaxed role or a partial crew (A245).
 for crew in combinations(ordered, count):                                            # lexicographic in preference order
     tried += 1; if tried > MAX_COMBINATIONS: return None, "CREW_SEARCH_BOUND"
     if ledger.cap_problem(pool, crew, kind, active): continue                         # exact pool-level pre-check
@@ -288,7 +296,8 @@ return None, last code or "NO_FEASIBLE_CREW"
 ### 6.5 `crew_reserve` (opportunity cost)
 
 For the shift being decoded, list the *ready* phases (all predecessors placed or satisfied) and their role bundles. A
-bundle is **rare** in a pool when at most `crew.rare_holders_max` members hold it validly over the shift window. For each
+bundle is **rare** in a pool when at most `crew.rare_holders_max` members hold it validly over the shift window — ask
+`Eligibility.rare_holders(members, bundle, window, ...)` (stage 08), never re-implement the holding test here. For each
 member, `reserve[(person, shift)]` = number of rare bundles of ready work they hold. Recompute when the ready frontier or
 qualification evidence changes (cache keyed by snapshot id, policy hash and frontier version).
 

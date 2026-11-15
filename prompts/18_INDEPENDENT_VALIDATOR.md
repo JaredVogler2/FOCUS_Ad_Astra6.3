@@ -161,9 +161,10 @@ location `travel.unknown_origin_minutes` or impossible): missing room → `TRANS
 `TRAVEL_ORIGIN_UNKNOWN`. A person with duty in a shift without an admitted window → `NO_ADMITTED_WINDOW`; duty outside open
 windows → `OUTSIDE_ADMITTED_WINDOW`; regular sum > cap → `REGULAR_CAP`; OT sum > authorized cap → `OT_CAP`.
 
-**V8 activation.** Recompute N per pool = distinct admitted available members for the purpose (duplicates, absent rows and
-synthetic people never inflate it); cap = (85·N)//100; activated = union of people with counted duty in the pool;
-|activated| > cap → `ACTIVATION_CAP`. The pool's stored cap is never read.
+**V8 activation.** Recompute N per pool = distinct admitted available members for the purpose (duplicates and absent rows
+never inflate it; synthetic people never count in an EXECUTABLE pool); cap = (85·N)//100; activated = union of people
+with counted duty in the pool; |activated| > cap → `ACTIVATION_CAP`. The one exception is a FORECAST **virtual support**
+pool (MHE/PSC/TST): its N is its 10 synthetic people, so its cap is 8 (A64). The pool's stored cap is never read.
 
 **V9 parts.** In **one topological pass** compute, for every phase, the latest own-and-ancestor part release floor and its
 status. EXECUTABLE: an unreceived required part → `PART_NOT_RECEIVED`; a start before the confirmed release →

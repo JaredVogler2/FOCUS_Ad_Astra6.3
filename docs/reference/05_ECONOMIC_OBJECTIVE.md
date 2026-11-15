@@ -156,7 +156,7 @@ no time. **The rebuild must make the first pass fast enough that the improvement
 
 | Plan | Uses | Purpose |
 | --- | --- | --- |
-| `EXECUTABLE` | Confirmed facts only: received parts, real named people with admitted roster/attendance, known requirements, located QA holds. | Dispatch and the next shift's frozen goals. Published first (D-22); its acceptance ends the 20-minute window (D-28). Many aircraft legitimately have an unknown finish in it. |
+| `EXECUTABLE` | Confirmed facts only: received parts, real named people with admitted roster/attendance, known requirements, located QA holds. | Dispatch and the next shift's frozen goals. Published first (D-22); its finalize (head moved) ends the 20-minute window (D-28, C49). Many aircraft legitimately have an unknown finish in it. |
 | `FORECAST` | Expected part dates (precision-aware floors), nominal/inferred crews, labeled virtual MHE/PSC/TST support. | Delivery dates, costs, commitments and criticality. Finish dates are labeled conditional. Accepted after the executable plan on the same snapshot. **Judge cost steering on the forecast.** |
 
 ## 8. Criticality (D-29) — one definition, from the objective
@@ -200,7 +200,7 @@ Every pipeline status (`python -m focus.cli pipeline --key K --status`) and sche
 Beside it: `readiness_gaps` (admitted data gaps by code, largest first, including `CALENDAR_NO_DAYS_LEFT` and
 `CALENDAR_ENDS_BEFORE_DUE` — a line whose calendar ends at or before its due can be planned on time or not at all,
 never late, so its lateness is never costed; FOCUS never adds calendar days), `criticality` (§8) and `window` (minutes
-from the data cut to executable acceptance vs the owner's 20).
+from the data cut to the executable finalize vs the owner's 20).
 
 **What makes a cost unknown, and the only acceptable fixes**
 
@@ -277,7 +277,7 @@ before this: a fast pipeline whose objective compares nothing is not doing its j
 | `focus/economics/rate_file.py` + `tools/build_economics_rows.py` | `penalty_terms()`, `unpriced_pairs()` | Reads the owner's CSV by column name; exact-match customer-code → operator list; writes ASSUMED rows; exits 2 while any aircraft is unpriced; never fills a rate. |
 | `focus/economics/registry.py` | `penalty`, `marginal`, `derive_priority_weights` | §4 and §6 exactly, on Fractions. |
 | `focus/economics/evaluator.py` | `aircraft_completions`, `line_costs`, `summarize`, `objective_status` | §3 finish rule, §4 costs, §9 status; unknown lines preserved. |
-| `focus/engine/max/optimizer/orchestrator.py` | `key_levels`, `evaluate`, `improved_level`, `better` | §5 exactly; levels from policy `objective.order`. |
+| `focus/engine/max/optimizer/comparator.py` (stage 14; the orchestrator of stage 15 imports it) | `key_levels`, `evaluate_key`, `improved_level`, `better` | §5 exactly; levels from policy `objective.order`. |
 | `focus/engine/max/optimizer/urgency.py` | `OpenClock`, `cost_of_delay`, `long_waits` | §6 exactly; integer decay table. |
 | `focus/valuation/criticality.py` | `aircraft_criticality`, `job_criticality`, `report` | §8 exactly; reported only. |
 | `focus/validation/plan.py` | E_ECONOMICS | Recomputes completion and cost from the snapshot + final plan independently; mismatch is a violation. |

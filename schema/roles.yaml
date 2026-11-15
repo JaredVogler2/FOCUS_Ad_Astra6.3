@@ -9,7 +9,7 @@ roles:
   focus_app_reader:
     purpose: The web application's reads. Never writes, stages, signs or accepts, and cannot select snapshot, candidate, stage or dataset payload bytes.
     select: ["focus.*", "gridiron.*"]
-    select_exclude: [focus.PlanStage, focus.vIncumbentAtHead, focus.RecordedExplanationResponse]
+    select_exclude: [focus.PlanStage, focus.vIncumbentAtHead, focus.RecordedExplanationResponse, "gridiron.vCanonical*", gridiron.vEvaluateWatermark]
     exclude_columns: [focus.Snapshot.PayloadGzip, focus.CandidatePlan.PayloadGzip, focus.SourceDataset.PayloadGzip]
   focus_app_command:
     purpose: Web command endpoints. Enqueues worker runs and cooperative cancels; everything else happens in workers.
@@ -18,9 +18,11 @@ roles:
     update_columns: {focus.WorkerRun: [CancelRequestedAtUtc]}
   focus_source_worker:
     purpose: Acquisition, admission, snapshot building and snapshot projections.
-    select: ["WEB_APP.*", "IE787.*", "focus_stage.*", focus.Policy, "focus.Source*", focus.vSourceHead, "focus.Snapshot*", "focus.Discovery*", focus.ReadinessGap]
+    select: ["WEB_APP.*", "IE787.*", "focus_stage.*", focus.Policy, "focus.Source*", focus.vSourceHead, "focus.Snapshot*", "focus.Discovery*", focus.ReadinessGap,
+             focus.vTeamInferenceAtHead]
     insert: [focus.Policy, focus.SourceDataset, focus.ReadinessGap, focus.DiscoveryRun, focus.DiscoveryFinding, "focus.Snapshot*"]
-    execute: [focus.usp_BeginSourceRun, focus.usp_CompleteSourceRun, focus.usp_RejectSourceRun, focus.usp_PromoteSourceHead, "focus.usp_Infer*"]
+    execute: [focus.usp_BeginSourceRun, focus.usp_CompleteSourceRun, focus.usp_RejectSourceRun, focus.usp_PromoteSourceHead, "focus.usp_Infer*",
+              focus.usp_CheckDurationParity]
   focus_pipeline_worker:
     purpose: Orchestration and app-role compute steps (scheduling, validation, scenarios, explanations, dispatch checks).
     select: ["focus.*", "focus_stage.ProducerReceipt"]
@@ -61,15 +63,14 @@ roles:
     update_columns: {focus.Outbox: [DeliveredAtUtc, DeliveredBy]}
   focus_retention:
     purpose: Runs the purge procedures only. No ad-hoc DELETE.
-    execute: ["focus.usp_Purge*"]
+    execute: ["focus.usp_Purge*", "gridiron.usp_Purge*", gridiron.usp_ErasePlayerEvidence]
   focus_gridiron_worker:
-    purpose: The weekly Gridiron worker. Reads canonical FOCUS facts; writes only gridiron tables.
-    select: ["gridiron.*", focus.vCurrentEvaluation, focus.TeamShiftPerformance, focus.JobOutcome, focus.Evaluation, focus.EvaluationHead,
-             focus.RecognitionEvent, focus.BadgeAward, focus.CommitmentResult, focus.PlanAircraftOutcome, focus.PublishedPlan, focus.PlanHead,
-             focus.Event, focus.Policy]
+    purpose: The weekly Gridiron worker. Reads canonical FOCUS facts only through the gridiron.vCanonical* views (ownership chaining); writes only gridiron tables. Cannot purge or erase.
+    select: ["gridiron.*", focus.Policy]
     insert: ["gridiron.*"]
     update: ["gridiron.*"]
-    execute: ["gridiron.usp_*"]
+    execute: [gridiron.usp_UpsertFranchise, gridiron.usp_AddRosterEntry, gridiron.usp_EndRosterEntry, gridiron.usp_AdvanceWeek,
+              gridiron.usp_ReviseWeekRatings, gridiron.usp_CheckGameResult]
 
 # Tables written only through procedures (or the installer); they count as having a writer.
 procedure_writes:

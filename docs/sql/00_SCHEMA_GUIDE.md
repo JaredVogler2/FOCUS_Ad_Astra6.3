@@ -68,6 +68,8 @@ layer resolves every object name through `schema/object_allowlist.json` plus one
 | `PER` | person transport id | `BDG` | badge award | `DCK` | dispatch check |
 | `POOL` | pool key | `RPR` | repair request | `IER` | IE review |
 | `EDG` | snapshot edge (prompt 11) | `REL` | release milestone (prompt 11) | `DUR` | duration statistic (prompt 09) |
+| `BND` | requirement bundle (prompt 08) | `CRT` | certification (prompt 08) | `HLD` | person holding (prompt 08) |
+| `AVL` | availability record (prompt 07) | | | | |
 
 Gridiron prefixes are registered in `docs/reference/12_GRIDIRON.md` and must not collide with these.
 
@@ -128,6 +130,7 @@ on the engine (A89, A98).
 | `08_gridiron.sql` | Gridiron canonical-input views and weekly procedures |
 | `09_retention.sql` | `usp_PurgePlanReadModel`, `usp_PurgeSnapshotProjections`, `usp_PurgeEvaluationEvidence` (90 days, only with job records), `usp_PurgeTwinCells` — each writes a `focus.RetentionRun` |
 | `10_analytics.sql` | `usp_InsertScenarioSnapshot` (the only way the compute role creates a snapshot, SCENARIO namespace only) |
+| `11_durations.sql` | `vDurationStatisticSql` and `usp_CheckDurationParity` — SQL Server recomputes the duration statistics from admitted episodes (PERCENTILE_CONT) and reports drift (A221) |
 | `90_roles_and_grants.sql` | Generated from `schema/roles.yaml` (column-level SELECT for the app reader excludes payload columns; coverage-checked) |
 
 `sql/tests/*.sql` run after installation and print one `PASS` line per proved rule; any failure stops the verification.
@@ -147,6 +150,7 @@ header line `-- requires: <file> …` and the runner replays exactly those files
 | `08_landing_economics_test.sql` | Producer receipts, landing event revisions, S07 economics status/due/zero/unknown/summary rules |
 | `09_observations_scoring_test.sql` | Amendments, claims, decisions, observation runs and heads, job-record arithmetic, evaluation heads, recognition dedupe/reversal (A121–A127) |
 | `10_gridiron_test.sql` | Gridiron schema, procedures and lifecycle triggers |
+| `11_duration_parity_test.sql` | The SQL recomputation of duration statistics matches stored statistics; a wrong percentile and a missing group are reported (A221) |
 
 ## 9. Installing
 

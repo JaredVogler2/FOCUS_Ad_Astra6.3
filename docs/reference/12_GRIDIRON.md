@@ -7,7 +7,7 @@
 > Requirements C61–C65 (with C52, C54 for the canonical inputs); acceptance A91–A95 and the proposed A101–A110 (§16).
 > Storage: [`docs/sql/14_gridiron.md`](../sql/14_gridiron.md) (generated from `schema/tables/14_gridiron.yaml`) and
 > [`sql/programmability/08_gridiron.sql`](../../sql/programmability/08_gridiron.sql). Policy: bundle `gridiron-v1`
-> ([03 §4a](03_POLICY_REGISTRY.md)) plus the model keys of §15. Sources: the Gridiron prototype (5-category ratings,
+> (60 keys; [03 §4a](03_POLICY_REGISTRY.md), summarized in §15). Sources: the Gridiron prototype (5-category ratings,
 > a seeded engine, a six-franchise synthetic league, 15 tests), the From_Nothing Gridiron documents and draft DDL, and
 > the FOCUS rules; the 54 conflicts between them are resolved in §17.
 
@@ -48,7 +48,7 @@ are `gridiron.Award` rows with no qualification effect, never shown as XP and ne
 | `focus/gridiron/evidence.py` | `collect_week_evidence(repo, league, week, policy) -> WeekEvidence` (feed receipts, canonical rows, coverage), `measure_receipts(evidence, franchise, policy) -> list[MeasureReceipt]`, `reconcile(evidence, receipts) -> Reconciliation`. | 24 |
 | `focus/gridiron/ratings.py` | `ATTRIBUTES` (§6 catalog), `rate_week(evidence, priors, policy) -> RatingRunResult`, `rate_franchise(...)`, `update_rating(raw, n, k, prior, cap) -> Decimal`, `compose(ratings, weights) -> Decimal`, `rate_players(...)`, `position_fits(...)`. | 24 |
 | `focus/gridiron/roster.py` | Enrollment and roster rules, `avatar_squad(franchise)`, `select_lineup(franchise, players, fits, policy) -> Lineup` (assignment of §7.6). | 24 |
-| `focus/gridiron/league.py` | `create_league`, `create_season`, `week_windows(season, tz)`, `round_robin(franchises, weeks)`, `playoff_fixtures(standings, phase)`, `build_standings(results, through_week)`, `awards_for_week(...)`, `mvp_points(box)`. | 25 |
+| `focus/gridiron/league.py` | `create_league`, `create_season`, `week_windows(season, tz)`, `is_due(week, as_of, watermark, previous_closed, policy)` (stage 24); `round_robin(franchises, weeks)`, `playoff_fixtures(standings, phase)`, `build_standings(results, through_week)`, `awards_for_week(...)`, `mvp_points(box)` (stage 25). | 24, 25 |
 | `focus/gridiron/sim.py` | `SplitMix64`, `game_seed(engine, league_id, season_id, week_number, slot) -> int`, `simulate_game(spec, home, away, home_lineup, away_lineup, sim_policy, seed) -> GameLog` (pure). | 25 |
 | `focus/gridiron/worker.py` | `run_closed_weeks(as_of, services) -> GridironReceipt` (pipeline step `gridiron_week`), `process_week(...)`, `revise_week(...)`, `worker_rebuild_week(run)` (WorkerRun kind `gridiron_rebuild_week`). | 25 |
 | `focus/gridiron/cards.py` | Read-side assembly for the API: team card, player card, gates (§3.4), vocabulary check, `GAME_ONLY` envelope fields. | 24, 28 |
@@ -97,8 +97,8 @@ arithmetic over the names `B0`, `B`, `E`, `D`, `Cp`, `U`, `Uc`, `O` outside call
 A league's mode is fixed when it is created (`gridiron-league --setup`); a league never changes mode. Live confirmation:
 `gridiron.enabled` is `fixture_default`, so under [03 §1](03_POLICY_REGISTRY.md) a live run may use it only after a
 live revision relabels it with a real authority (`owner_decision`). Until then the live `gridiron_week` step returns
-`not_due` with `GRIDIRON_LIVE_NOT_CONFIRMED` and the API answers `blocked` with the same reason (proposed decision id
-OD-20 tracks the confirmation; §18).
+`not_due` with `GRIDIRON_LIVE_NOT_CONFIRMED` and the API answers `blocked` with the same reason (decision OD-20 in
+`04_DECISIONS_AND_LESSONS.md` tracks the confirmation; §18).
 
 ### 3.2 Player kinds and identity
 
@@ -448,7 +448,8 @@ Run yards (`gridiron.sim.run_yards`): `z = Σ_{12} uniform_int(0, 999_999) − 5
 `yards = clamp(round_half_away(((4_500 + 12·adv10) · 10^6 + 4_100 · z) / 10^9), −5, 21)` (mean 4.5 yd + 0.012 yd per
 tenth, sd 4.1 yd). Completion yards: `uniform_int(1, 13)` plus `uniform_int(6, 24)` on the explosive bonus. Sack loss
 `uniform_int(2, 9)`; interception return `uniform_int(0, 22)`; punt `uniform_int(33, 53)`; kickoff return spot
-`uniform_int(15, 40)`.
+`uniform_int(15, 40)` (all ranges from `gridiron.sim.ranges`; spots from `gridiron.sim.spots`; thresholds of §9.5 from
+`gridiron.sim.decisions`).
 
 ### 9.5 Game flow
 
@@ -456,7 +457,8 @@ tenth, sd 4.1 yd). Completion yards: `uniform_int(1, 13)` plus `uniform_int(6, 2
   perspective of the team in possession at the snap (the kicking team on kickoffs and punts).
 - **Opening.** Draw `uniform_int(0, 1)`: 0 → home receives the opening kickoff, 1 → away receives. The other team
   receives the second-half kickoff.
-- **Kickoff** (`KICKOFF`, no down): touchback → receiver at its 25, 0 s; else `RETURNED` at the drawn spot, 4–8 s
+- **Kickoff** (`KICKOFF`, no down; kicking team's `YardLine` 35; PAT from 85, two-point try from 98 — `gridiron.sim.spots`):
+  touchback → receiver at its 25, 0 s; else `RETURNED` at the drawn spot, 4–8 s
   (`uniform_int(4, 8)`). Kickoffs follow the opening, halftime, every score (by the scoring team) and every safety (by
   the team that conceded it).
 - **Fourth down.** Go for it when distance ≤ 1 and y ≥ 40, or in Q4 with ≤ 300 s left while trailing by 1–8; else field
@@ -487,6 +489,8 @@ tenth, sd 4.1 yd). Completion yards: `uniform_int(1, 13)` plus `uniform_int(6, 2
   test requires it never to happen in 10,000 games.
 
 ### 9.6 Lineup roles in play attribution (position-aware, fixes the prototype's DL/OL/QB-kicker quirks)
+
+Tickets come from `gridiron.sim.attribution_tickets`.
 
 | Event | Credited |
 | --- | --- |
@@ -549,9 +553,9 @@ frequency > 0 at the clamp; guard reached 0 times. The report (JSON + Markdown) 
   eligibility): `CHAMPION`, `RUNNER_UP` (after the final), `WEEK_GAME_BALL` (each regular week: the winner of the
   simulated game with the largest margin; ties by higher league points, then lower slot) and `MVP_POINTS_LEADER` (only
   when `gridiron.individual_leaderboard.enabled` and the league shows player cards). `mvp_points` uses football box
-  statistics only: pass_yds·0.04 + pass_td·4 − int_thrown·2 + rush_yds·0.1 + rush_td·6 + rec·0.5 + rec_yds·0.1 +
-  rec_td·6 + tackles + sacks·3 + def_int·4 + forced_fumbles·3 + fg_made·3 + xp_made, exact decimal, over regular weeks
-  only. A re-simulation that changes an award revokes it and appends the new one.
+  statistics only (`gridiron.awards.mvp_points_weights`): pass_yds·0.04 + pass_td·4 − int_thrown·2 + rush_yds·0.1 +
+  rush_td·6 + rec·0.5 + rec_yds·0.1 + rec_td·6 + tackles + sacks·3 + def_int·4 + forced_fumbles·3 + fg_made·3 + xp_made,
+  exact decimal, over regular weeks only. A re-simulation that changes an award revokes it and appends the new one.
 
 ## 11. The weekly worker and the pipeline
 
@@ -584,7 +588,8 @@ play   for each fixture (create playoff fixtures first): lineups → simulate or
 close  rebuild StandingRow(season, through week) → awards → usp_AdvanceWeek(SIMULATED→CLOSED)
 ```
 
-Lease: `gridiron.WeekRun` (`queued → running → completed | failed | not_due`), lease 900 s, at most 3 attempts; a
+Lease: `gridiron.WeekRun` (`queued → running → completed | failed | not_due`), lease `gridiron.worker.lease_seconds`
+(900 s), at most `gridiron.worker.max_attempts` (3) attempts; a
 crashed run resumes from the durable state (the state machine and the rows already written). Version conflicts
 (`52003`, `52020`) are re-read and retried once; lock timeouts (`52001`) fail the attempt.
 
@@ -604,7 +609,7 @@ retention make player statuses `UNKNOWN` (`INPUT_PURGED`) in a revision; franchi
 26 tables (generated DDL `sql/ddl/14_gridiron.sql`; dictionary [`docs/sql/14_gridiron.md`](../sql/14_gridiron.md)),
 12 views and 9 procedures (`sql/programmability/08_gridiron.sql`), 22 generated lifecycle triggers
 (`01_append_only_triggers.sql`, errors 52050–52071). Verified on SQL Server 2022 (`tools/verify_sql_server.sh`; the
-Gridiron functional test is `sql/tests/05_gridiron_test.sql`).
+Gridiron functional test is `sql/tests/10_gridiron_test.sql`).
 
 | Group | Tables (lifecycle) |
 | --- | --- |
@@ -754,50 +759,66 @@ down, distance and ball spot; the play list is the accessible equivalent.
 
 ## 15. Policy keys
 
-The 17 governance keys of `gridiron-v1` revision 1 are listed in [03 §4a](03_POLICY_REGISTRY.md). Stage 24 adds the
-model keys below as revision 2 (new semantic and content hashes; planning and grading hashes unchanged) and 03 §4a is
-regenerated. Values are exact decimal strings where a ratio is meant.
+Bundle `gridiron-v1` (`fixtures/policies/gridiron-v1.json`, mirrored exactly in [03 §4a](03_POLICY_REGISTRY.md)) holds
+60 keys: the 17 governance keys (`gridiron.enabled`, `gridiron.player_cards.enabled`, `gridiron.player_cards.fixture_synthetic_enabled`, `gridiron.player_cards.opt_in_required`, `gridiron.player_cards.visibility`, `gridiron.individual_leaderboard.enabled`, `gridiron.week_basis`, `gridiron.week_close`, `gridiron.neutral_week_rule`, `gridiron.unknown_feed_rule`, `gridiron.reconciliation`, `gridiron.seed_derivation`, `gridiron.forbidden_terms`, `gridiron.labor_efficiency_measures`, `gridiron.criticality_weighting`, `gridiron.contrast_min_text`, `gridiron.contrast_min_graphics`) and the 43 model keys below. Its hashes are independent
+of the planning and grading bundles. Values are exact decimal strings where a ratio is meant; maps and lists are JSON.
+Code reads every number from the bundle — the values quoted elsewhere in this page are the current values of these keys.
 
 | Key | Value | Unit | Authority | Consumed by |
 | --- | --- | --- | --- | --- |
 | `gridiron.ratings.algorithm_version` | `"gridiron-ratings-1"` | enum | `manual_specified` | `focus/gridiron/ratings.py` |
-| `gridiron.ratings.initial` | `"70.0"` | rating | `demo_default` | `ratings.py` |
-| `gridiron.ratings.weekly_cap` | `"5.0"` | rating points | `demo_default` | `ratings.py` |
-| `gridiron.ratings.prior_weight` | `{PLAYBOOK: "2400", DRIVE: "2400", DISCIPLINE: "2400", BALL_SECURITY: "40", COMEBACK: "600"}` | per-attribute sample unit | `demo_default` | `ratings.py` |
-| `gridiron.ratings.rounding` | `"HALF_UP_0.1"` | enum | `manual_specified` | `ratings.py` |
-| `gridiron.attributes.weights.overall` | `{PLAYBOOK: "0.30", DRIVE: "0.25", DISCIPLINE: "0.20", BALL_SECURITY: "0.15", COMEBACK: "0.10", SPEED: "0", PLAYMAKING: "0", TEAMWORK: "0"}` | ratio map | `demo_default` | `ratings.py` |
-| `gridiron.units.offense` | `{PLAYBOOK: "0.50", DRIVE: "0.35", COMEBACK: "0.15"}` | ratio map | `demo_default` | `ratings.py` |
-| `gridiron.units.defense` | `{DISCIPLINE: "0.50", BALL_SECURITY: "0.50"}` | ratio map | `demo_default` | `ratings.py` |
-| `gridiron.attributes.unavailable` | `{SPEED: "DEC-32", PLAYMAKING: "DEC-31", TEAMWORK: "NO_PRODUCER"}` | map | `manual_specified` | `ratings.py` |
-| `gridiron.player.attributes` | `["PLAYBOOK", "DISCIPLINE", "COMEBACK"]` | list | `manual_specified` | `ratings.py` |
-| `gridiron.player.weights.overall` | `{PLAYBOOK: "0.50", DISCIPLINE: "0.30", COMEBACK: "0.20"}` | ratio map | `demo_default` | `ratings.py` |
-| `gridiron.player.prior_weight` | `"600"` | spm | `demo_default` | `ratings.py` |
-| `gridiron.player.min_shifts` / `gridiron.player.min_minutes` | `3` / `120` | shifts / spm | `demo_default` | `ratings.py` |
-| `gridiron.positions.fit_weights` | §7.5 table | ratio map | `demo_default` | `ratings.py` |
-| `gridiron.lineup.formation` | §7.6 | map | `manual_specified` | `roster.py` |
-| `gridiron.lineup.allow_two_way` | `"WHEN_SHORT"` | enum | `fixture_default` | `roster.py` |
-| `gridiron.lineup.min_ready_players` | `11` | players | `manual_specified` | `roster.py` |
-| `gridiron.identity.token` | `"HMAC_SHA256_SCOPE_PERSON"` | enum | `manual_specified` | `identity.py` |
-| `gridiron.privacy.alias_source` | `"GENERATED_CALL_SIGN"` | enum | `manual_specified` | `identity.py` |
-| `gridiron.season.regular_weeks` / `gridiron.season.playoff_franchises` | `10` / `4` | weeks / franchises | `fixture_default` | `league.py` |
-| `gridiron.season.rating_carryover` | `"RESET_TO_INITIAL"` | enum | `demo_default` | `ratings.py` |
-| `gridiron.week.evidence_lag_hours` | `48` | hours | `fixture_default` | `league.py` |
-| `gridiron.revision.lookback_days` | `28` | days | `fixture_default` | `worker.py` |
-| `gridiron.sim.engine_version` / `gridiron.sim.prng` | `"gridiron-sim-2"` / `"SPLITMIX64"` | enum | `manual_specified` | `sim.py` |
-| `gridiron.sim.max_plays` | `400` | plays | `manual_specified` | `sim.py` |
-| `gridiron.sim.overtime_rounds` / `gridiron.sim.regular_season_ties` | `3` / `true` | rounds / flag | `demo_default` | `sim.py` |
-| `gridiron.sim.adv_clamp_tenths` | `200` | tenths of a rating point | `demo_default` | `sim.py` |
-| `gridiron.sim.probabilities` | §9.4 (bases, slopes, bounds in ppm) | map | `demo_default` | `sim.py` |
-| `gridiron.sim.run_yards` | `{mean_milli: 4500, per_tenth_milli: 12, sigma_milli: 4100, min: -5, max: 21}` | map | `demo_default` | `sim.py` |
-| `gridiron.sim.two_point_margins` | `[-10, -5, -2, 1, 5]` | list | `demo_default` | `sim.py` |
-| `gridiron.retention.player_evidence_days` / `gridiron.retention.replay_days` | `400` / `800` | days | `fixture_default` | `focus/retention.py` |
+| `gridiron.ratings.initial` | `"70.0"` | rating | `demo_default` | `focus/gridiron/ratings.py` |
+| `gridiron.ratings.weekly_cap` | `"5.0"` | rating points | `demo_default` | `focus/gridiron/ratings.py` |
+| `gridiron.ratings.prior_weight` | `{"PLAYBOOK": "2400", "DRIVE": "2400", "DISCIPLINE": "2400", "BALL_SECURITY": "40", "COMEBACK": "600"}` | map | `demo_default` | `focus/gridiron/ratings.py` |
+| `gridiron.ratings.rounding` | `"HALF_UP_0.1"` | enum | `manual_specified` | `focus/gridiron/ratings.py` |
+| `gridiron.attributes.weights.overall` | `{"PLAYBOOK": "0.30", "DRIVE": "0.25", "DISCIPLINE": "0.20", "BALL_SECURITY": "0.15", "COMEBACK": "0.10", "SPEED": "0", "PLAYMAKING": "0", "TEAMWORK": "0"}` | map | `demo_default` | `focus/gridiron/ratings.py` |
+| `gridiron.units.offense` | `{"PLAYBOOK": "0.50", "DRIVE": "0.35", "COMEBACK": "0.15"}` | map | `demo_default` | `focus/gridiron/ratings.py` |
+| `gridiron.units.defense` | `{"DISCIPLINE": "0.50", "BALL_SECURITY": "0.50"}` | map | `demo_default` | `focus/gridiron/ratings.py` |
+| `gridiron.attributes.unavailable` | `{"SPEED": "DEC-32", "PLAYMAKING": "DEC-31", "TEAMWORK": "NO_PRODUCER"}` | map | `manual_specified` | `focus/gridiron/ratings.py` |
+| `gridiron.player.attributes` | `["PLAYBOOK", "DISCIPLINE", "COMEBACK"]` | list | `manual_specified` | `focus/gridiron/ratings.py` |
+| `gridiron.player.weights.overall` | `{"PLAYBOOK": "0.50", "DISCIPLINE": "0.30", "COMEBACK": "0.20"}` | map | `demo_default` | `focus/gridiron/ratings.py` |
+| `gridiron.player.prior_weight` | `"600"` | spm | `demo_default` | `focus/gridiron/ratings.py` |
+| `gridiron.player.min_shifts` | `3` | shifts | `demo_default` | `focus/gridiron/ratings.py` |
+| `gridiron.player.min_minutes` | `120` | spm | `demo_default` | `focus/gridiron/ratings.py` |
+| `gridiron.positions.fit_weights` | `{"QB": {"PLAYBOOK": "0.50", "DISCIPLINE": "0.30", "COMEBACK": "0.20"}, "RB": {"PLAYBOOK": "0.40", "DISCIPLINE": "0.20", "COMEBACK": "0.40"}, "WR": {"PLAYBOOK": "0.45", "DISCIPLINE": "0.15", "COMEBACK": "0.40"}, "TE": {"PLAYBOOK": "0.40", "DISCIPLINE": "0.30", "COMEBACK": "0.30"}, "OL": {"PLAYBOOK": "0.35", "DISCIPLINE": "0.50", "COMEBACK": "0.15"}, "DL": {"PLAYBOOK": "0.30", "DISCIPLINE": "0.45", "COMEBACK": "0.25"}, "LB": {"PLAYBOOK": "0.35", "DISCIPLINE": "0.40", "COMEBACK": "0.25"}, "DB": {"PLAYBOOK": "0.35", "DISCIPLINE": "0.30", "COMEBACK": "0.35"}, "K": {"PLAYBOOK": "0.60", "DISCIPLINE": "0.40", "COMEBACK": "0"}, "P": {"PLAYBOOK": "0.50", "DISCIPLINE": "0.50", "COMEBACK": "0"}}` | map | `demo_default` | `focus/gridiron/ratings.py` |
+| `gridiron.lineup.formation` | `{"OFFENSE": {"QB": 1, "RB": 1, "WR": 3, "TE": 1, "OL": 5}, "DEFENSE": {"DL": 4, "LB": 3, "DB": 4}, "SPECIAL": {"K": 1, "P": 1}}` | map | `manual_specified` | `focus/gridiron/roster.py` |
+| `gridiron.lineup.allow_two_way` | `"WHEN_SHORT"` | enum | `fixture_default` | `focus/gridiron/roster.py` |
+| `gridiron.lineup.min_ready_players` | `11` | players | `manual_specified` | `focus/gridiron/roster.py` |
+| `gridiron.identity.token` | `"HMAC_SHA256_SCOPE_PERSON"` | enum | `manual_specified` | `focus/gridiron/identity.py` |
+| `gridiron.privacy.alias_source` | `"GENERATED_CALL_SIGN"` | enum | `manual_specified` | `focus/gridiron/identity.py` |
+| `gridiron.season.regular_weeks` | `10` | weeks | `fixture_default` | `focus/gridiron/league.py` |
+| `gridiron.season.playoff_franchises` | `4` | franchises | `fixture_default` | `focus/gridiron/league.py` |
+| `gridiron.season.rating_carryover` | `"RESET_TO_INITIAL"` | enum | `demo_default` | `focus/gridiron/ratings.py` |
+| `gridiron.week.evidence_lag_hours` | `48` | hours | `fixture_default` | `focus/gridiron/league.py` |
+| `gridiron.revision.lookback_days` | `28` | days | `fixture_default` | `focus/gridiron/worker.py` |
+| `gridiron.worker.lease_seconds` | `900` | seconds | `fixture_default` | `focus/gridiron/worker.py` |
+| `gridiron.worker.max_attempts` | `3` | attempts | `manual_specified` | `focus/gridiron/worker.py` |
+| `gridiron.sim.engine_version` | `"gridiron-sim-2"` | enum | `manual_specified` | `focus/gridiron/sim.py` |
+| `gridiron.sim.prng` | `"SPLITMIX64"` | enum | `manual_specified` | `focus/gridiron/sim.py` |
+| `gridiron.sim.max_plays` | `400` | plays | `manual_specified` | `focus/gridiron/sim.py` |
+| `gridiron.sim.overtime_rounds` | `3` | rounds | `demo_default` | `focus/gridiron/sim.py` |
+| `gridiron.sim.regular_season_ties` | `true` | flag | `demo_default` | `focus/gridiron/sim.py` |
+| `gridiron.sim.adv_clamp_tenths` | `200` | tenths of a rating point | `demo_default` | `focus/gridiron/sim.py` |
+| `gridiron.sim.probabilities` | `{"sack": {"base": 62000, "per_tenth": -250, "min": 25000, "max": 150000}, "interception": {"base": 28000, "per_tenth": -100, "min": 10000, "max": 65000}, "completion": {"base": 610000, "per_tenth": 800, "min": 380000, "max": 820000}, "explosive": 140000, "field_goal": {"base": 680000, "per_yard": 10000, "pivot_yard": 72, "per_tenth": 500, "min": 200000, "max": 940000}, "pat": 940000, "two_point": {"base": 480000, "per_tenth": 400, "min": 300000, "max": 650000}, "fumble": 8000, "touchback": 600000, "pass_long": 580000, "pass_short": 430000, "pass_trailing": 700000, "pass_protect_lead": 250000}` | map | `demo_default` | `focus/gridiron/sim.py` |
+| `gridiron.sim.run_yards` | `{"mean_milli": 4500, "per_tenth_milli": 12, "sigma_milli": 4100, "min": -5, "max": 21}` | map | `demo_default` | `focus/gridiron/sim.py` |
+| `gridiron.sim.ranges` | `{"completion_yards": [1, 13], "explosive_bonus_yards": [6, 24], "sack_loss_yards": [2, 9], "interception_return_yards": [0, 22], "punt_yards": [33, 53], "kickoff_return_spot": [15, 40], "tick_seconds": {"run_complete_sack": [22, 38], "incomplete": [5, 9], "interception": [8, 16], "punt_field_goal": [5, 9], "kickoff_return": [4, 8]}}` | map | `demo_default` | `focus/gridiron/sim.py` |
+| `gridiron.sim.decisions` | `{"go_for_it_max_distance": 1, "go_for_it_min_yard": 40, "field_goal_min_yard": 63, "kick_distance_offset": 17, "late_game_seconds": 300, "late_trailing_go_max": 8, "pass_trailing_min_margin": 9}` | map | `demo_default` | `focus/gridiron/sim.py` |
+| `gridiron.sim.spots` | `{"kickoff": 35, "kickoff_touchback": 25, "punt_touchback": 20, "overtime_start": 25, "pat": 85, "two_point": 98}` | map | `manual_specified` | `focus/gridiron/sim.py` |
+| `gridiron.sim.two_point_margins` | `[-10, -5, -2, 1, 5]` | list | `demo_default` | `focus/gridiron/sim.py` |
+| `gridiron.sim.attribution_tickets` | `{"pass_target": {"WR1": 2, "WR2": 2, "WR3": 1, "TE1": 1, "RB1": 1}, "pass_defender": {"DB": 2, "LB": 1}, "pass_rusher": {"DL": 2, "LB": 1}, "run_tackler": {"DL": 1, "LB": 2, "DB": 1}, "kick_returner": "WR3"}` | map | `demo_default` | `focus/gridiron/sim.py` |
+| `gridiron.awards.mvp_points_weights` | `{"pass_yds": "0.04", "pass_td": "4", "int_thrown": "-2", "rush_yds": "0.1", "rush_td": "6", "rec": "0.5", "rec_yds": "0.1", "rec_td": "6", "tackles": "1", "sacks": "3", "def_int": "4", "forced_fumbles": "3", "fg_made": "3", "xp_made": "1"}` | map | `demo_default` | `focus/gridiron/league.py` |
+| `gridiron.retention.player_evidence_days` | `400` | days | `fixture_default` | `focus/retention.py` |
+| `gridiron.retention.replay_days` | `800` | days | `fixture_default` | `focus/retention.py` |
 
-Validation (`gridiron_policy_errors`): every vector sums to exactly 1 over its active attributes; unavailable attributes
-have weight 0; probabilities are integers in [0, 1,000,000] with `min ≤ max`; `evidence_lag_hours > 8`; `max_plays ≥
-200`; `regular_weeks` 1–52; `playoff_franchises ∈ {0, 2, 4}`. Settings: `FOCUS_GRIDIRON_ENABLED` (default `true`),
-`FOCUS_GRIDIRON_POLICY_ID` (`gridiron-v1`) and `FOCUS_GRIDIRON_IDENTITY_KEY_REF` (secret reference; required only for
-leagues with person players; fixture `TEST-GRIDIRON-IDENTITY`). The prototype's `FOCUS_DATA_SOURCE`,
-`FOCUS_DEPLOYMENT_CLASS`, `FOCUS_SQL_APPROVED` and `VERCEL` variables do not exist in the rebuild.
+Validation (`gridiron_policy_errors`): every weight vector sums to exactly 1 over its active attributes; unavailable
+attributes weigh 0; probabilities are integers in [0, 1,000,000] with `min ≤ max`; ranges have `lo ≤ hi`;
+`evidence_lag_hours > 8`; `max_plays ≥ 200`; `regular_weeks` 1–52; `playoff_franchises ∈ {0, 2, 4}`;
+`worker.max_attempts ≤ 3`. Engine constants that are rules of football, fixed by the schema CHECKs and therefore not
+policy keys: four 900-second quarters, a 100-yard field, first downs at 10 yards (or goal to go), touchdown 6, field goal
+3, safety 2, PAT 1, two-point try 2. Settings: `FOCUS_GRIDIRON_ENABLED` (default `true`), `FOCUS_GRIDIRON_POLICY_ID`
+(`gridiron-v1`) and `FOCUS_GRIDIRON_IDENTITY_KEY_REF` (secret reference; required only for leagues with person players;
+fixture `TEST-GRIDIRON-IDENTITY`). The prototype's `FOCUS_DATA_SOURCE`, `FOCUS_DEPLOYMENT_CLASS`, `FOCUS_SQL_APPROVED`
+and `VERCEL` variables do not exist in the rebuild.
 
 ## 16. Tests, fixtures and acceptance
 
@@ -900,7 +921,7 @@ A91–A95 ([13](13_ACCEPTANCE_CATALOG.md)) plus these proposed cases (numbers to
 | Id | Item | State in the rebuild |
 | --- | --- | --- |
 | OD-19 | Personal player cards in live mode | Open (owner only); `LIVE_PERSONAL` leagues cannot be created while it is open. |
-| OD-20 (proposed) | Confirm the live team league (`gridiron.enabled` relabeled for live) | Until confirmed, live `gridiron_week` is `not_due` `GRIDIRON_LIVE_NOT_CONFIRMED`. |
+| OD-20 | Confirm the live team league (`gridiron.enabled` relabeled for live) | Until confirmed, live `gridiron_week` is `not_due` `GRIDIRON_LIVE_NOT_CONFIRMED`. |
 | DEC-31 / DEC-32 | Criticality weighting / labor efficiency | `PLAYMAKING` / `SPEED` unavailable. |
 | OD-15 | Live observation producers | Until certified, live canonical statuses and the defect feed are unknown → franchises `UNKNOWN`, games not played (honest). |
 

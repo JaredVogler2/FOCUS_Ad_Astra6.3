@@ -1,8 +1,8 @@
 # 04 — Decisions, open questions and lessons learned
 
 > **Status: normative register.** It carries forward every decision of the first FOCUS build (D-01 … D-32), every
-> semantic gap (OD-01 … OD-19), every item of the first build's decision playbook (DEC-00 … DEC-35, plus the rebuild's
-> DEC-36 and DEC-37), the decisions taken for this rebuild (R-01 … R-15, D-33), the lessons the first build, its investigation and this rebuild's own verification
+> semantic gap (OD-01 … OD-20), every item of the first build's decision playbook (DEC-00 … DEC-35, plus the rebuild's
+> DEC-36 … DEC-39), the decisions taken for this rebuild (R-01 … R-15, D-33), the lessons the first build, its investigation and this rebuild's own verification
 > taught (L-01 … L-57), the defects its reviews found, the questions still waiting for the owner, and the register of
 > conflicts between the first build's documents with the resolution this rebuild adopts. **A decision recorded here is
 > not reopened without the owner.** When code and a document disagree, report both with file and line and change nothing
@@ -238,7 +238,7 @@ Inferred home team is nominal forecast evidence, never current attendance. A con
   - Revisit when: the owner values any of these events — a new grading revision with a value key.
   *Rebuild default; the owner may overrule.*
 
-## 3. Semantic gaps OD-01 … OD-19
+## 3. Semantic gaps OD-01 … OD-20
 
 In live mode every OD still open appears in every snapshot as a readiness gap named by its id (scope `policy`, effect
 `BLOCKS_EXECUTABLE` unless stated). The column "Live effect" is the corrected text (the first build's policy-file
@@ -265,11 +265,12 @@ In live mode every OD still open appears in every snapshot as a readiness gap na
 | OD-17 | Excusal reviewer identity | Open | No live decision admitted; relief 0 | Map reviewers' SSO groups to `excusal_decider` in server-owned grants; a claimant never decides their own claim |
 | OD-18 | Explanation provider | Open (tracked here only) | Deterministic explanations (`FOCUS_LLM_PROVIDER=none`) | An approved https endpoint returning the `focus-explain-v1` contract, validated like any provider |
 | OD-19 | **Gridiron personal player cards** (new) | Open — owner only | Live: player cards off (`gridiron.player_cards.enabled = false`, `PLAYER_CARDS_DISABLED`); team cards on; fixture/demo mode shows synthetic players | The owner adopts (or not) a personal-card policy with its own approval, privacy scope (a person sees their own card; leads their team's), opt-in and no public individual leaderboard — and the labor-relations review the site requires |
+| OD-20 | **Confirm the live Gridiron team league** (new) | Open — owner only | Live: the `gridiron_week` step returns `not_due` `GRIDIRON_LIVE_NOT_CONFIRMED` and the API answers `blocked` with the same reason (gap OD-20, scope POLICY, **INFO** — planning, scoring and publication are unaffected); fixture/demo leagues run | The owner confirms a live team league in a new `gridiron-v1` revision that relabels `gridiron.enabled` with `owner_decision` and a `ref` to the decision; live observation producers (OD-15) must be certified first or every franchise stays `UNKNOWN` |
 
 Suggested order to work the data ODs once data is wired read-only: **OD-05 first**, then OD-10, OD-13, OD-03, OD-07,
 OD-08, OD-09, OD-04.
 
-## 4. The decision playbook DEC-00 … DEC-37
+## 4. The decision playbook DEC-00 … DEC-39
 
 Authority: E = engineering (decide now), D = data (decide from the rule when real data is wired), O = owner. There is no
 DEC-14…DEC-18 (that slot is the OD list).
@@ -309,6 +310,8 @@ DEC-14…DEC-18 (that slot is the OD list).
 | DEC-35 | Aircraft the rate table does not cover | O | Unpriced and listed; cost unknown | Rate tool lists unpriced aircraft and exits 2. Options for the owner: add rows (recommended for Qatar Airways 787-10 and Turkish Airlines 787-10); a marked stand-in from the same airline's nearest minor model (787-9: $66,908 Qatar, $65,404 Turkish; across ten airlines the 787-10 rate is 0.83–1.19× the 787-9, median 0.99); a model average ($64,431 for a 787-10); or leave unpriced. |
 | DEC-36 | Plan and manifest signature scheme | O (with security) | HMAC-SHA256, domain-separated (`FOCUS_PLAN_V1`, `FOCUS_DISPLAY_V1`); the key exists only in the signer environment, so the web cannot verify a signature and checks the head → plan → manifest binding instead | Keep HMAC for the first release (it is what the database tests prove). Recommended next step: an asymmetric scheme (Ed25519) so the web, auditors and retention rebuilds verify with a public key while only the signer can sign. Rules: a new algorithm arrives as new key ids plus a schema change that records the algorithm per signature (never inferred from the key id), history is never re-signed, and both schemes verify during the overlap. |
 | DEC-37 | A census job with no `buyoff_plan` row | D (data owner confirms) | No QA phases; INFO `BUYOFF_ROW_MISSING`, counted per line (§4 of `09_DATA_SOURCES.md`) | Keep the INFO rule until the data owner confirms what a missing row means. If the table holds a row for every job with inspections (the expected case), a missing row means none are required and the rule stands. If rows can be missing for jobs that do need buyoffs, the missing row becomes a blocking job gap (`BUYOFF_ROW_MISSING` → job blocked, successors `PREDECESSOR_NOT_SCHEDULABLE`) through a policy revision — never a guessed QA duration. Evidence: count missing rows per line against `inspection_counts` for two weeks. |
+| DEC-38 | Requirement applicability source | D (data owner) | Holdings apply to every job requiring the code (`Applicability = ALL_JOBS_REQUIRING_CODE`); requirements are matched on exact (line, SOI) only | Keep the default until an approved applicability feed exists (which positions, effectivities or configurations a certificate covers); when it does, it arrives as a new landing feed with a receipt and a policy revision, and the eligibility views gain the applicability predicate. Never infer applicability from job metadata (`07_CERTIFICATION_AND_ELIGIBILITY.md` §3.4). |
+| DEC-39 | Multi-slot role definitions per phase | D (data owner) | One slot per crewed phase: `count` people (TOTAL_MECHANICS, OD-01) who each hold the full bundle | Keep until a sourced role-phase table states several roles per phase (e.g. one lead plus helpers with different bundles); then the engine fills them with `match_crew` (most-constrained first, distinct people, `crew.match_max_nodes`) and the validator checks each slot's bundle. Never split one bundle across people (C05). |
 | OD-16 | OFFICIAL score policy | O only | DEMONSTRATION | Never self-approve; OFFICIAL needs `score.policy_approval_ref`. |
 
 ## 5. Decisions taken for this rebuild (R-01 … R-15)

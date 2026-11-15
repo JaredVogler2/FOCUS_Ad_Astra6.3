@@ -33,7 +33,7 @@ GO
 -- The job records of the CURRENT evaluation revision of each team-shift (older revisions' rows are excluded).
 CREATE OR ALTER VIEW gridiron.vCanonicalJobOutcome
 AS
-SELECT jo.ScopeKey, jo.Team, jo.ShiftId, jo.ProductionDay, jo.EvaluationId, jo.Seq, jo.JobId, jo.Soi, jo.LineNumber,
+SELECT jo.ScopeKey, jo.Team, jo.ShiftId, jo.ProductionDay, jo.EvaluationId, jo.Seq, jo.UnitId, jo.JobId, jo.Soi, jo.LineNumber,
        jo.PhaseKind, jo.PhaseOrdinal, jo.Minutes, jo.Outcome, jo.Origin, jo.OutOfSequence
 FROM focus.JobOutcome AS jo
 JOIN focus.TeamShiftPerformance AS tsp

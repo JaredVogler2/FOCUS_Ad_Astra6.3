@@ -40,7 +40,7 @@ requirement rows, an unparseable date, an unknown status or a missing feed never
 
 | Concern | Single authority | Writes | Never |
 | --- | --- | --- | --- |
-| Team inference (C07) | `focus.usp_InferMechanicTeams` (SQL Server, inside the CAPTURING run) | `focus.TeamInference` | Python never computes the production inference; `reference_inference` is a contract-test mirror only |
+| Team inference (C07) | `focus.usp_InferMechanicTeams` (SQL Server, inside the CAPTURING run) | `focus.TeamInference` | Live runs always use the procedure; `reference_inference` (Python) serves only the fixture store and is contract-tested against the procedure |
 | People, assignments, roster, attendance, conflicts, org chart, pools, availability | `focus/data/workforce.py`, `focus/data/org.py`, `focus/data/pools.py`, `focus/simulation/pools.py` (virtual support) | snapshot sections `workforce`, `pools` → S06 workforce projections | SQL never decides membership |
 | Requirements, holdings, revocations, cert catalog | `focus/data/qualifications.py` | snapshot section `qualifications` → S06 cert projections | — |
 | Whole-interval coverage, bundles, held intervals, role matching | `focus/eligibility.py` | `focus.SnapshotQualification(Reason)` via the eligibility projection | SQL views never re-derive a decision |
@@ -160,8 +160,8 @@ queue compared lower-case values with upper-case constants and listed every job)
 - **Rework (NC/PU/CI)** jobs need their own exact rows, census receipt or approved groups. They never inherit a
   parent's or root's requirements and are never cleared because they are rework (A14).
 - **Applicability** is the exact job key only. Every valid holding of a code satisfies that code on every job that
-  requires it (`Applicability = ALL_JOBS_REQUIRING_CODE`) until an approved applicability source exists (open decision,
-  §13). Metadata (`CRITICAL_PROCESS_NAME`, `CERT_TYPE`, course map, census `Applicability`) never restricts or extends it.
+  requires it (`Applicability = ALL_JOBS_REQUIRING_CODE`) until an approved applicability source exists (DEC-38,
+  §14). Metadata (`CRITICAL_PROCESS_NAME`, `CERT_TYPE`, course map, census `Applicability`) never restricts or extends it.
 - **QA phases** (`IP_QA`, `FINAL_QA`, `OTHER_BUYOFF`) never use NEO rows: one INSPECTOR slot of 1 person from team
   `qa.inspector_team` holding bundle `qa.inspector_cert_groups` (`[["QA"]]`, census REQUIRED). An empty policy bundle is
   rejected at policy load (`QA_BUNDLE_EMPTY`). A WORK job whose team is the QA team uses its own NEO bundle with role
@@ -358,8 +358,10 @@ Inference therefore never changes membership or basis — `INFERRED` and `ROSTER
 
 - **EXECUTABLE member** iff basis ∈ `workforce.executable_availability_bases` (`ATTENDANCE_CONFIRMED`,
   `SCHEDULED_ROSTER`), the person is not synthetic, and (d is after the production day **or** the attendance feed has at
-  least one row for d). An empty day of attendance makes nobody executable that day (`ATTENDANCE_FEED_EMPTY`,
-  `BLOCKS_EXECUTABLE`); assigned people of that day are counted in `UnknownAvailabilityCount`, never in N.
+  least one row for d). An empty day of attendance on or before the production day (normally the production day; also
+  the previous day when its S3 is still open at the cut) makes nobody executable that day (`ATTENDANCE_FEED_EMPTY`,
+  `BLOCKS_EXECUTABLE`, detail names the day); assigned people of that day are counted in `UnknownAvailabilityCount`,
+  never in N.
 - **FORECAST member** iff basis ∈ `workforce.forecast_availability_bases` (adds `INFERRED_NOMINAL`, `SYNTHETIC`).
 - The production day is the cut's site-local date. Live attendance and assignment feeds are empty today (OD-10): live
   executable crews are unready, honestly.
@@ -750,7 +752,7 @@ Acceptance cases owned: A08–A14, A34, A37, A41, A64 ([`13_ACCEPTANCE_CATALOG.m
 
 | # | Topic | Resolution (normative here) |
 | ---: | --- | --- |
-| 1 | Requirement applicability | Exact (line, SOI) only; holdings apply to every job requiring the code; an applicability source is an open decision (proposed OD: requirement applicability feed). Metadata never restricts. |
+| 1 | Requirement applicability | Exact (line, SOI) only; holdings apply to every job requiring the code; an applicability source is data decision DEC-38 (requirement applicability feed). Metadata never restricts. |
 | 2 | Explicit role slots | Multi-slot model (`SnapshotRoleDemand.SlotOrdinal`); `match_crew` is the production path for > 1 slot; one slot per phase until a role source is approved (proposed OD: role-phase definitions). |
 | 3 | Crew preference order | Incumbent defense (exact crew) and economic opportunity (job dispatch order) above the person key (reserve, usable, affinity, load, id); overrides are explained (§8.6). |
 | 4 | Service interface | `Eligibility.check(person, role, phase, interval, snapshot)` (stage 02 protocol) delegates to `check_bundle(person, bundle, start, end)`; prompt 13's call maps to `check_bundle`. |
@@ -799,5 +801,5 @@ Acceptance cases owned: A08–A14, A34, A37, A41, A64 ([`13_ACCEPTANCE_CATALOG.m
 | OD-04 OT authority | live OT = 0 |
 | OD-09 affirmative no-cert census | jobs without positive rows are `REQUIREMENTS_UNKNOWN` (blocked) |
 | OD-10 assignment and attendance feeds | no live executable crew; inference is forecast-only |
-| proposed: requirement applicability source | holdings apply to every job requiring the code |
-| proposed: role-phase (multi-slot) definitions | one slot per crewed phase |
+| DEC-38 requirement applicability source | holdings apply to every job requiring the code |
+| DEC-39 role-phase (multi-slot) definitions | one slot per crewed phase |

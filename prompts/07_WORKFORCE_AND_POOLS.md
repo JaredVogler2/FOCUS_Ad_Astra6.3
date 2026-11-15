@@ -259,8 +259,9 @@ the S06 tables (`sql/ddl/06_focus_snapshot_workforce.sql`, generated); `sql/test
    reference §5.3) MUST exclude the person from every pool on every day and raise one `WORKFORCE_CONFLICT` gap per person;
    no conflict is ever "resolved" by row order or recency.
 10. **R07.10 (C06)** `ASSIGNMENT_FEED_EMPTY` (`BLOCKS_EXECUTABLE`) when the person map has no in-scope row;
-    `ATTENDANCE_FEED_EMPTY` (`BLOCKS_EXECUTABLE`, scope TEAM per affected team) when attendance has no row for the
-    production day.
+    `ATTENDANCE_FEED_EMPTY` (`BLOCKS_EXECUTABLE`, scope TEAM per affected team, detail names the day) for every day on or
+    before the production day that has a pool but no attendance row (normally the production day; also the previous day
+    when its S3 is open at the cut).
 11. **R07.11 (C06)** Attendance: visible when `LOAD_TIMESTAMP` ≤ cut; `PRESENT` strict bit; `PRESENT = 0` excludes the
     person from that shift's pool (`ABSENT`); a missing row is never an absence. `LEAVE` (exact) excludes the person
     (checked before attendance). Other exception kinds with both local times → `LockedDuty(kind=OTHER)`; without both →
@@ -490,7 +491,7 @@ Constraints you must satisfy (and that catch bugs): `CK_SnapshotPool_Caps` (cap 
 | `TEAM_INFERENCE_STALE` | RUN, INFO | any stale label |
 | `WORKFORCE_CONFLICT` (`ASSIGNMENT_CONFLICT`, `ROSTER_CONFLICT`, `ROSTER_ASSIGNMENT_MISMATCH`) | PERSON, INFO; person in no pool | §6.3–§6.4 |
 | `ASSIGNMENT_FEED_EMPTY` | RUN, BLOCKS_EXECUTABLE | no in-scope person-map row |
-| `ATTENDANCE_FEED_EMPTY` | TEAM, BLOCKS_EXECUTABLE | no attendance row for the production day |
+| `ATTENDANCE_FEED_EMPTY` | TEAM, BLOCKS_EXECUTABLE | no attendance row for a pooled day on or before the production day |
 | `HORIZON_UNKNOWN` | RUN, BLOCKS_ALL_PLANS | no admitted calendar (no pools) |
 | `ROSTER_SHIFT_UNDEFINED` | PERSON, BLOCKS_EXECUTABLE | roster shift ∉ {1, 2, 3} |
 | `SUPPORT_RESOURCE_UNAVAILABLE` (+ `VIRTUAL_SUPPORT_POOL`) | JOB, executable-only | §6.7 |

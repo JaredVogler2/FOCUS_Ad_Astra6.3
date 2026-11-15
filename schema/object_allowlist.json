@@ -210,6 +210,7 @@
     "focus.usp_AppendEvents": "PROCEDURE",
     "focus.usp_AppendSequenceViolations": "PROCEDURE",
     "focus.usp_BeginSourceRun": "PROCEDURE",
+    "focus.usp_CheckDurationParity": "PROCEDURE",
     "focus.usp_CompleteSourceRun": "PROCEDURE",
     "focus.usp_FinalizePlanAcceptance": "PROCEDURE",
     "focus.usp_InferMechanicTeams": "PROCEDURE",
@@ -236,6 +237,7 @@
     "focus.vCurrentEvaluation": "VIEW",
     "focus.vCurrentPlan": "VIEW",
     "focus.vDeliveryCommitmentState": "VIEW",
+    "focus.vDurationStatisticSql": "VIEW",
     "focus.vEligiblePersonJob": "VIEW",
     "focus.vEligiblePersonJobShift": "VIEW",
     "focus.vEvaluationHistory": "VIEW",
@@ -322,7 +324,7 @@
     "WEB_APP.NEO_GRAPH_REWORK",
     "WEB_APP.NEO_SOI_CERT_REQUIREMENTS"
   ],
-  "spec_sha256": "f52e7aa4ccc7c6d9b76ffeda64f5829cb71a2b301248c60c38832f616b8ef734",
+  "spec_sha256": "edaecf609074914746c3d0414b324d391479d8a953dc23a65c7b39c326c55c6a",
   "tables": [
     "IE787.BERT_DAILY",
     "IE787.StaffAnalyst_Employees_FA_01",

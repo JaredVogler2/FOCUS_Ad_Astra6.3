@@ -104,6 +104,7 @@ are read only by the platform adapters inside `config.py`.
 | `FOCUS_BCAI_ENDPOINT` / `FOCUS_BCAI_CREDENTIAL_REF` | none | `https://` only (`BCAI_ENDPOINT_NOT_TLS`); credential `env:NAME` or `vcap:service/field`. |
 | `FOCUS_SESSION_SECRET` | random per process (ephemeral) | `Secret`; live preflight FAILs when ephemeral; Tanzu `focus-secrets.session_secret`. |
 | `FOCUS_SIGN_KEY_ID` / `FOCUS_SIGN_KEY_REF` | none | **Signer processes only** (stage 19); preflight WARNs if present in a web/worker process. |
+| `FOCUS_GRIDIRON_IDENTITY_KEY_REF` | none | **Gridiron worker only** (stage 24): the person-token HMAC key; preflight WARNs if present in a web process and FAILs live when Gridiron is enabled without it. |
 | `FOCUS_IDENTITY_PROVIDER` | `posit_connect` on Connect, `trusted_header` on Tanzu, `fixture` locally (`none` for live + local) | `fixture` in live → `FIXTURE_IDENTITY_IN_LIVE`; `posit_connect` off Connect → `IDENTITY_PROVIDER_PLATFORM_MISMATCH`. |
 | `FOCUS_TRUSTED_USER_HEADER` / `FOCUS_TRUSTED_GROUPS_HEADER` | `X-Forwarded-User` / none | Required header name for `trusted_header`. |
 | `FOCUS_TRUSTED_PROXY_SECRET_REF` | none | When set, every request must carry `X-Focus-Proxy-Auth` equal to this secret (constant-time). |

@@ -282,7 +282,7 @@ pilot (some teams dispatched from the accepted plan, scores computed but unused,
 | C17 | Benchmark job counts (open vs all) | Benchmarks report open jobs, all jobs, phases and edges separately. |
 | C18 | Playwright image vs lock | CI image tag equals the locked Playwright version. |
 | C19 | Native wheel Python range | abi3 wheel for CPython ≥ 3.12; tested on 3.12 in CI. |
-| C20 | OD range ambiguity | OD-01…OD-19 in the policy bundles; decided: OD-01, OD-06. |
+| C20 | OD range ambiguity | OD-01…OD-20 in the policy bundles; decided: OD-01, OD-06. |
 | C21 | Job-level `when: manual` with `rules` | `when: manual` inside `rules` entries. |
 | C22 | Evaluate job red until feeds exist | Unknown is exit 0; unavailable is exit 3 and an allowed failure. |
 | C23 | Forecast skipped when executable invalid | Forecast runs after step 5 is terminal; needs only `acquire_admit`. |

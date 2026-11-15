@@ -84,7 +84,7 @@ repository verified on a disposable SQL Server 2022, the CI verification jobs, a
    the signing key exists only in the signer environment; one SQL login per role; identity provider per host; `Cache-Control:
    no-store` on every non-static response; CSP without external origins.
 10. **MUST** list every live gate with owner, action and evidence needed (10 §8), and every open owner decision (OD-02…OD-05,
-    OD-07…OD-19, DEC-11, DEC-23, DEC-26, DEC-31…DEC-37) with the default in force and its live effect.
+    OD-07…OD-20, DEC-11, DEC-23, DEC-26, DEC-31…DEC-39) with the default in force and its live effect.
 11. **MUST NOT** deploy, push to a remote, apply DDL to a shared server, rotate keys, activate CI schedules or change grants unless
     the executing session holds that authority for that exact environment; otherwise deliver the exact, reviewable artifacts and
     commands and mark the gate `blocked_live`.
@@ -272,6 +272,16 @@ from the catalog and their evidence kind and gate from the owning prompt's tests
 | A98 | 19, 20 | S | LG-03 |
 | A99 | 21 | I | LG-07 |
 | A100 | 31 | S | LG-02 |
+| A101 | 24 | U | — |
+| A102 | 24 | U | — |
+| A103 | 24 | U, I | LG-10 |
+| A104 | 25 | U | — |
+| A105 | 25 | U, S, N | — |
+| A106 | 25 | N | — |
+| A107 | 25 | I, S | — |
+| A108 | 28 | W | — |
+| A109 | 24 | I | — |
+| A110 | 24 | S | LG-02 |
 | A121 | 21 | S | LG-02, LG-09 |
 | A122 | 21 | S | LG-02 |
 | A123 | 22 | S | LG-02 |
@@ -323,6 +333,16 @@ from the catalog and their evidence kind and gate from the owning prompt's tests
 | A235 | 12 | U | — |
 | A236 | 12 | U, S | — |
 | A237 | 12 | U, S | — |
+| A241 | 07 | S | LG-02 |
+| A242 | 07 | U | LG-06 |
+| A243 | 08 | U | — |
+| A244 | 08 | U | LG-06 |
+| A245 | 08 | U | — |
+| A246 | 08 | S | LG-02 |
+| A247 | 07 | U | LG-06 |
+| A248 | 08 | U | — |
+| A249 | 08 | U, S | — |
+| A250 | 07 | U | — |
 
 ### 6.7 Go-live gate register (`focus/release/gates.py`, rendered into `RELEASE_CHECKLIST.md`)
 
