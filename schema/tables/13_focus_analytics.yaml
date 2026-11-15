@@ -1,0 +1,275 @@
+tables:
+  - name: focus.TwinBuild
+    domain: S13
+    kind: analytics
+    purpose: >-
+      One digital-twin build: its identity inputs (source run, accepted executable and forecast plans, policy and the
+      evaluation revision set), whether every reconciliation check passed, and the checks themselves. The web serves the
+      twin only from a build with Ok = 1; a failed build makes the twin unknown, never ready.
+    grain: one row per TwinKey
+    writer: evaluator (twin worker)
+    readers: [app reader (Twin view)]
+    lifecycle: mutable_projection
+    retention: 90 days (rebuildable)
+    columns:
+      - TwinKey char(64) NOT NULL | SHA-256 of the five identity inputs.
+      - SourceRunId varchar(80) NOT NULL | Source run.
+      - ExecutablePlanId varchar(80) NULL | Accepted executable plan (planned layer).
+      - ForecastPlanId varchar(80) NULL | Accepted forecast plan (forecast layer).
+      - PolicyId varchar(80) NOT NULL | Policy revision.
+      - EvaluationSetSha char(64) NOT NULL | Hash of the evaluation revisions used for the observed layer.
+      - Ok bit NOT NULL | 1 only when every reconciliation check passed.
+      - ChecksPayload varbinary(max) NOT NULL | Canonical checks (cells sum to totals; states partition the census; planned effort = frozen B0 of the plan of record; observed = stored evaluations; duty = ledger).
+      - BuiltAtUtc datetime2(6) NOT NULL | Build time.
+    pk: [TwinKey]
+    fks:
+      - {name: FK_TwinBuild_SourceRun, cols: [SourceRunId], ref: "focus.SourceRun(SourceRunId)"}
+      - {name: FK_TwinBuild_ExecutablePlan, cols: [ExecutablePlanId], ref: "focus.PublishedPlan(PlanId)"}
+      - {name: FK_TwinBuild_ForecastPlan, cols: [ForecastPlanId], ref: "focus.PublishedPlan(PlanId)"}
+      - {name: FK_TwinBuild_Policy, cols: [PolicyId], ref: "focus.Policy(PolicyId)"}
+    indexes:
+      IX_TwinBuild_Built: {cols: [BuiltAtUtc DESC], include: [Ok, ExecutablePlanId]}
+
+  - name: focus.AdditionProposal
+    domain: S13
+    kind: analytics
+    purpose: >-
+      A Team Lead emergency-addition proposal assessed by the dispatch_check step: a ready, crew-feasible job phase the
+      team could add to its current shift goal, with the same readiness and crew-feasibility rule that amend_goal uses
+      (performance.amendments.assess_addition). Proposals exist only inside the shift window; approving one creates a
+      focus.GoalAmendment, never a mutation of the frozen goal.
+    grain: one row per (assessment, team, shift, phase)
+    writer: pipeline worker (dispatch_check step)
+    readers: [app reader (Team Lead view)]
+    lifecycle: immutable
+    retention: 90 days
+    columns:
+      - ProposalId varchar(80) NOT NULL | ADP-<sha256(plan|team|shift|phase|assessed at)>.
+      - PlanId varchar(80) NOT NULL | Accepted executable plan of record for the shift.
+      - GoalId varchar(80) NULL | Frozen goal the addition would amend (NULL when the team-shift has no goal row yet).
+      - SourceRunId varchar(80) NOT NULL | Current source run used for the assessment.
+      - ScopeKey nvarchar(128) NOT NULL | Business scope.
+      - Team nvarchar(80) NOT NULL | Team.
+      - ShiftId varchar(48) NOT NULL | Shift id.
+      - JobId varchar(80) NOT NULL | Job transport id.
+      - PhaseId varchar(80) NOT NULL | Phase transport id.
+      - LineNumber int NOT NULL | Aircraft line.
+      - Soi varchar(40) NOT NULL | Shop order id.
+      - StandardPersonMinutesDisplay decimal(19,6) NOT NULL | Standard person-minutes the addition would add to B.
+      - Feasible bit NOT NULL | 1 when ready and a full eligible crew from the team's pure pool fits the remaining shift.
+      - ReasonCodes nvarchar(400) NULL | Why not feasible (SHIFT_NOT_STARTED, SHIFT_ENDED, CREW_UNAVAILABLE, PREDECESSOR_INCOMPLETE, PART_NOT_RECEIVED, …).
+      - AssessedAtUtc datetime2(6) NOT NULL | Assessment time (inside the shift window).
+      - Payload varbinary(max) NOT NULL | Canonical assessment (crew candidates, readiness evidence).
+    pk: [ProposalId]
+    fks:
+      - {name: FK_AdditionProposal_Plan, cols: [PlanId], ref: "focus.PublishedPlan(PlanId)"}
+      - {name: FK_AdditionProposal_Goal, cols: [GoalId], ref: "focus.FrozenGoal(GoalId)"}
+      - {name: FK_AdditionProposal_SourceRun, cols: [SourceRunId], ref: "focus.SourceRun(SourceRunId)"}
+    checks:
+      CK_AdditionProposal_Reason: "Feasible = 1 OR ReasonCodes IS NOT NULL"
+      CK_AdditionProposal_Minutes: "StandardPersonMinutesDisplay > 0"
+    indexes:
+      IX_AdditionProposal_TeamShift: {cols: [ScopeKey, Team, ShiftId, AssessedAtUtc DESC], include: [PhaseId, Feasible]}
+
+  - name: focus.TwinCell
+    domain: S13
+    kind: analytics
+    purpose: >-
+      Precomputed digital-twin cells keyed by plan set, evaluation revision set, team, shift and aircraft line, with
+      separate OBSERVED (stored canonical evaluations and verified facts), PLANNED (accepted executable plan),
+      FORECAST (accepted forecast, conditional) and UNKNOWN layers. Cells reconcile exactly to team, shift, line and
+      grand totals; a failed reconciliation makes the twin unknown, never ready.
+    grain: one row per (TwinKey, Team, ShiftId, LineNumber, Layer)
+    writer: evaluator (after evaluation) and signer projection step (planned/forecast layers)
+    readers: [app reader (Twin view)]
+    lifecycle: mutable_projection
+    retention: 90 days (rebuildable)
+    columns:
+      - TwinKey char(64) NOT NULL | SHA-256 of (source run, executable plan, forecast plan, policy, evaluation revision set).
+      - Team nvarchar(80) NOT NULL | Team.
+      - ShiftId varchar(48) NOT NULL | Shift id.
+      - ShiftDate date NOT NULL | Shift start-date label.
+      - ShiftNumber tinyint NOT NULL | 1–3.
+      - LineNumber int NOT NULL | Aircraft line.
+      - Layer varchar(12) NOT NULL | OBSERVED, PLANNED, FORECAST or UNKNOWN.
+      - PersonMinutesDisplay decimal(19,6) NOT NULL | Standard person-minutes in the cell.
+      - DutyMinutes int NOT NULL | Ledger duty minutes (planned/forecast layers).
+      - Jobs int NOT NULL | Jobs in the cell.
+      - ReconciliationSha char(64) NOT NULL | Hash of the reconciliation proof for the TwinKey.
+      - BuiltAtUtc datetime2(6) NOT NULL | Build time.
+    pk: [TwinKey, Team, ShiftId, LineNumber, Layer]
+    fks:
+      - {name: FK_TwinCell_Build, cols: [TwinKey], ref: "focus.TwinBuild(TwinKey)"}
+    checks:
+      CK_TwinCell_Layer: "Layer IN ('OBSERVED','PLANNED','FORECAST','UNKNOWN')"
+      CK_TwinCell_Shift: "ShiftNumber BETWEEN 1 AND 3"
+      CK_TwinCell_Values: "PersonMinutesDisplay >= 0 AND DutyMinutes >= 0 AND Jobs >= 0"
+
+  - name: focus.Scenario
+    domain: S13
+    kind: analytics
+    purpose: >-
+      An isolated what-if: a copy of an immutable snapshot in the SCENARIO namespace with typed, allowlisted changes
+      (virtual staffing, ETA forecast, duration statistic, calendar, daily cost, travel minutes, task priority), run
+      through the same optimizer and validator as a same-settings baseline. It can never write source/plan heads, goals,
+      commitments, actuals or official evaluations.
+    grain: one row per scenario request
+    writer: app role (scenario worker)
+    readers: [app reader (Scenario view)]
+    lifecycle: lease_state
+    retention: 90 days
+    columns:
+      - ScenarioId varchar(80) NOT NULL | SCN-<sha256(base snapshot|changes|requester|idempotency key)>.
+      - BaseSnapshotId varchar(80) NOT NULL | Immutable snapshot copied.
+      - ScenarioSnapshotId varchar(80) NULL | The changed copy (Namespace SCENARIO).
+      - WorkerRunId varchar(80) NOT NULL | Worker run executing it.
+      - RequestedBy nvarchar(128) NOT NULL | Requester.
+      - ChangesSha char(64) NOT NULL | Hash of the typed change list.
+      - ChangesPayload varbinary(max) NOT NULL | Canonical typed changes.
+      - Status varchar(16) NOT NULL | queued, running, completed, failed, cancelled.
+      - BaselineCandidateId varchar(80) NULL | Same-settings baseline candidate.
+      - ScenarioCandidateId varchar(80) NULL | Changed candidate (purpose SCENARIO).
+      - ResultPayload varbinary(max) NULL | Comparison (cost, completion, travel, OT, commitments, check receipts).
+      - CreatedAtUtc datetime2(6) NOT NULL | Request time.
+      - CompletedAtUtc datetime2(6) NULL | Completion time.
+    pk: [ScenarioId]
+    fks:
+      - {name: FK_Scenario_BaseSnapshot, cols: [BaseSnapshotId], ref: "focus.Snapshot(SnapshotId)"}
+      - {name: FK_Scenario_ScenarioSnapshot, cols: [ScenarioSnapshotId], ref: "focus.Snapshot(SnapshotId)"}
+      - {name: FK_Scenario_WorkerRun, cols: [WorkerRunId], ref: "focus.WorkerRun(WorkerRunId)"}
+      - {name: FK_Scenario_Baseline, cols: [BaselineCandidateId], ref: "focus.CandidatePlan(CandidateId)"}
+      - {name: FK_Scenario_Candidate, cols: [ScenarioCandidateId], ref: "focus.CandidatePlan(CandidateId)"}
+    checks:
+      CK_Scenario_Status: "Status IN ('queued','running','completed','failed','cancelled')"
+
+  - name: focus.Explanation
+    domain: S13
+    kind: analytics
+    purpose: >-
+      An explanation record: deterministic candidates → privacy-minimized fact rows → data-only prompt → provider
+      (none, mock, recorded, bcai) → strict validation of schema, every claim and every narrative word → immutable record.
+      Any failure returns the complete deterministic explanation in the unchanged rank. Explanations never change ranks,
+      crews, dates, qualifications or plans.
+    grain: one row per explanation request
+    writer: app role (explanation worker)
+    readers: [app reader]
+    lifecycle: immutable
+    retention: 90 days
+    columns:
+      - ExplanationId varchar(80) NOT NULL | XPL-<sha256(request sha|provider)>.
+      - PlanId varchar(80) NULL | Accepted plan whose candidates are explained.
+      - Provider varchar(12) NOT NULL | none, mock, recorded or bcai.
+      - RequestSha char(64) NOT NULL | Hash of the canonical ExplainRequest (fact rows, candidate whitelist, hashes).
+      - PromptSha char(64) NOT NULL | Hash of the versioned data-only prompt.
+      - ResponseSha char(64) NULL | Hash of the provider response (NULL for none or timeout).
+      - Validated bit NOT NULL | 1 when the provider response passed every validator.
+      - FallbackUsed bit NOT NULL | 1 when the deterministic explanation was returned.
+      - FailureCode varchar(48) NULL | SCHEMA_INVALID, UNKNOWN_ID, UNGROUNDED_NUMBER, NARRATIVE_UNGROUNDED, NONFINITE, TIMEOUT, PROVIDER_UNAVAILABLE, INJECTION_DETECTED.
+      - Payload varbinary(max) NOT NULL | Canonical explanation returned to the user.
+      - CreatedAtUtc datetime2(6) NOT NULL | Insert time.
+    pk: [ExplanationId]
+    fks:
+      - {name: FK_Explanation_Plan, cols: [PlanId], ref: "focus.PublishedPlan(PlanId)"}
+    checks:
+      CK_Explanation_Provider: "Provider IN ('none','mock','recorded','bcai')"
+      CK_Explanation_Fallback: "Validated = 1 OR FallbackUsed = 1"
+
+  - name: focus.RecordedExplanationResponse
+    domain: S13
+    kind: analytics
+    purpose: Recorded-provider responses keyed by canonical request hash; validated exactly like a live response on every replay.
+    grain: one row per request hash
+    writer: operators (fixture recording tool)
+    readers: [explanation worker]
+    lifecycle: immutable
+    retention: forever
+    columns:
+      - RequestSha char(64) NOT NULL | Hash of the canonical request.
+      - ResponseSha char(64) NOT NULL | Hash of the stored response.
+      - ResponsePayload varbinary(max) NOT NULL | Stored strict-JSON response.
+      - RecordedAtUtc datetime2(6) NOT NULL | Record time.
+    pk: [RequestSha]
+
+  - name: focus.DispatchCheck
+    domain: S13
+    kind: analytics
+    purpose: >-
+      A current-action recheck of an accepted EXECUTABLE assignment against current certs, attendance and full crew,
+      graph/QA/parts release, clock/duty/line/CS and source freshness. A blocked action records a repair request.
+    grain: one row per check
+    writer: app role (dispatch-check command / pipeline step)
+    readers: [app reader (Team Lead)]
+    lifecycle: immutable
+    retention: 400 days
+    columns:
+      - DispatchCheckId varchar(80) NOT NULL | DCK-<sha256(plan|assignment|checked at)>.
+      - PlanId varchar(80) NOT NULL | Accepted executable plan.
+      - AssignmentId varchar(80) NOT NULL | Assignment checked.
+      - ShiftId varchar(48) NULL | Shift of the assignment (Team Lead filter).
+      - Team nvarchar(80) NULL | Executing team (Team Lead filter).
+      - Rank int NULL | Position in the server-side Team Lead ranking at check time (publication.dispatch.ranked_actions).
+      - SourceRunId varchar(80) NOT NULL | Current source run used for the recheck.
+      - Allowed bit NOT NULL | 1 when the action is currently executable.
+      - ReasonCodes nvarchar(400) NULL | Blocking reasons (CERT_REVOKED, SHORTAGE_REOPENED, PREDECESSOR_INCOMPLETE, ATTENDANCE_WITHDRAWN, SOURCE_STALE, …).
+      - CheckedAtUtc datetime2(6) NOT NULL | Check time.
+      - Payload varbinary(max) NOT NULL | Canonical check.
+    pk: [DispatchCheckId]
+    fks:
+      - {name: FK_DispatchCheck_Plan, cols: [PlanId], ref: "focus.PublishedPlan(PlanId)"}
+      - {name: FK_DispatchCheck_SourceRun, cols: [SourceRunId], ref: "focus.SourceRun(SourceRunId)"}
+    checks:
+      CK_DispatchCheck_Reason: "Allowed = 1 OR ReasonCodes IS NOT NULL"
+    indexes:
+      IX_DispatchCheck_Plan: {cols: [PlanId, CheckedAtUtc DESC], include: [AssignmentId, Allowed]}
+      IX_DispatchCheck_TeamShift: {cols: [PlanId, Team, ShiftId, CheckedAtUtc DESC], include: [AssignmentId, Allowed, Rank]}
+
+  - name: focus.RepairRequest
+    domain: S13
+    kind: analytics
+    purpose: A request to repair an accepted plan after adverse current evidence blocked an action; resolved by a later accepted plan.
+    grain: one row per request
+    writer: app role (dispatch check); signer (sets ResolvedByPlanId once when an accepted plan resolves it)
+    readers: [scheduler (repair mode), app reader]
+    lifecycle: append_only
+    update_allowed: [ResolvedByPlanId]
+    retention: forever
+    columns:
+      - RepairRequestId varchar(80) NOT NULL | RPR-<sha256(dispatch check)>.
+      - DispatchCheckId varchar(80) NOT NULL | Check that raised it.
+      - PlanId varchar(80) NOT NULL | Plan to repair.
+      - AssignmentId varchar(80) NOT NULL | Blocked assignment.
+      - ReasonCode varchar(64) NOT NULL | First blocking reason.
+      - RaisedAtUtc datetime2(6) NOT NULL | Raise time.
+      - ResolvedByPlanId varchar(80) NULL | Accepted plan that resolved it; set once (from NULL) by the signer path, never changed afterwards.
+      - Payload varbinary(max) NOT NULL | Canonical request.
+    pk: [RepairRequestId]
+    fks:
+      - {name: FK_RepairRequest_Check, cols: [DispatchCheckId], ref: "focus.DispatchCheck(DispatchCheckId)"}
+      - {name: FK_RepairRequest_Plan, cols: [PlanId], ref: "focus.PublishedPlan(PlanId)"}
+      - {name: FK_RepairRequest_Resolved, cols: [ResolvedByPlanId], ref: "focus.PublishedPlan(PlanId)"}
+
+  - name: focus.IEReview
+    domain: S13
+    kind: analytics
+    purpose: >-
+      An Industrial Engineering proposal to correct a standard, crew demand or data defect. It never rewrites an issued
+      goal or a historical score; adoption flows through the source producers and a new snapshot.
+    grain: one row per proposal
+    writer: app role (ie-reviews command)
+    readers: [app reader (IE view)]
+    lifecycle: append_only
+    retention: forever
+    columns:
+      - IEReviewId varchar(80) NOT NULL | IER-<sha256(scope|job|revision|requested at)>.
+      - ScopeKey nvarchar(128) NOT NULL | Business scope.
+      - JobId varchar(80) NOT NULL | Job transport id.
+      - StandardRevision nvarchar(64) NOT NULL | Standard revision reviewed.
+      - ProposalKind varchar(24) NOT NULL | DURATION, CREW_DEMAND, CERT_REQUIREMENT, PRECEDENCE, DATA_DEFECT.
+      - RequestedBy nvarchar(128) NOT NULL | Requester.
+      - RequestedAtUtc datetime2(6) NOT NULL | Request time.
+      - AffectsIssuedGoals bit NOT NULL | Always 0: issued goals are immutable.
+      - Payload varbinary(max) NOT NULL | Canonical proposal and reason.
+    pk: [IEReviewId]
+    checks:
+      CK_IEReview_Kind: "ProposalKind IN ('DURATION','CREW_DEMAND','CERT_REQUIREMENT','PRECEDENCE','DATA_DEFECT')"
+      CK_IEReview_Goals: "AffectsIssuedGoals = 0"

@@ -1,0 +1,48 @@
+# Verifies this specification repository on every push and pull request:
+#   1. the schema YAML is valid and every generated artifact (DDL, dictionary, triggers, grants, allowlist) is current;
+#   2. the owner's airline rate-table seed (sql/seed/) is generated from fixtures/economics/ and current;
+#   3. every DDL file, programmability script, seed and SQL test runs on a disposable SQL Server 2022 instance.
+# The SA password below protects a throwaway CI container that exists only for the duration of the job.
+name: verify-spec
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  schema-and-sql:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      mssql:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_PID: Developer
+          MSSQL_SA_PASSWORD: DisposableCi_2026x
+        ports:
+          - 1433:1433
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P DisposableCi_2026x -C -b -Q 'SELECT 1'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install generator dependency
+        run: pip install pyyaml==6.0.3
+      - name: Validate the schema authority
+        run: python tools/schema_tool.py check
+      - name: Generated artifacts are current and warning-free
+        run: python tools/schema_tool.py generate --check --strict
+      - name: The owner rate-table seed matches the repository files
+        run: python tools/economics_seed.py --check
+      - name: Install everything on SQL Server 2022 and run the SQL tests
+        env:
+          SQLCMD: docker exec -i ${{ job.services.mssql.id }} /opt/mssql-tools18/bin/sqlcmd
+          FOCUS_VERIFY_PASSWORD: DisposableCi_2026x
+          FOCUS_VERIFY_DB: FOCUS_VERIFY
+        run: bash tools/verify_sql_server.sh

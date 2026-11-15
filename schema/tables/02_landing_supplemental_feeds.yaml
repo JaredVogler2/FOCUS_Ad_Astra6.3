@@ -1,0 +1,737 @@
+# S02 — Supplemental producer feeds (schema focus_stage). Producer-owned landing tables: company producers write,
+# the FOCUS source worker (planning feeds) and evaluator (observation feeds) read. FOCUS never writes, updates or
+# deletes landing rows.
+#
+# Two feed styles (docs/reference/09_DATA_SOURCES.md §5):
+#   SNAPSHOT — each load is a complete batch. Rows carry BatchId; the producer publishes a batch by updating
+#              focus_stage.ProducerReceipt.CurrentBatchId in the same transaction that marks the receipt Complete.
+#              Readers read ONLY the current batch, so publication is atomic without truncate-and-reload.
+#   EVENT    — append-only history keyed by the producer's key (+ revision where corrections exist). Readers see a row
+#              when ObservedAtUtc <= the run's cutoff and take the latest revision per key.
+# Landing tables enforce structure (keys, types, required columns). Domains and cross-row rules are enforced by FOCUS
+# admission with stable codes, so a bad value is a visible readiness gap or quarantine, never a silently failed load.
+# Canonical projection column names (UPPER_SNAKE, used in snapshots and fixtures) are given in each table's notes.
+tables:
+  - name: focus_stage.ProducerReceipt
+    domain: S02
+    kind: landing
+    purpose: >-
+      One receipt row per landing feed (all 15 supplemental planning feeds and all 8 observation feeds). It is the
+      producer's affirmation of completeness: Complete, CertifiedEmpty, the coverage watermark and, for SNAPSHOT feeds,
+      the batch that is currently published. A landing table with no receipt row, or with Complete = 0, is UNKNOWN —
+      never "empty" and never "nothing to do". Fixes the first build's receipt table, whose CHECK listed only six feeds
+      and whose producer role could not UPDATE its own watermark.
+    grain: one row per Feed
+    writer: focus_observation_producer (company producers; INSERT and UPDATE of their own feed rows)
+    readers: [focus_source_worker, focus_evaluator]
+    lifecycle: producer_refreshed
+    retention: producer-owned (one row per feed, updated in place)
+    columns:
+      - Feed varchar(32) NOT NULL | Feed name, exactly one of the 23 dataset/feed ids (e.g. shift_roster, lifecycle_events).
+      - FeedKind varchar(8) NOT NULL | SNAPSHOT (complete batch per load, read by CurrentBatchId) or EVENT (append-only history read by ObservedAtUtc).
+      - 'Complete bit NOT NULL | 1 = the producer affirms the feed is complete through CoveredThroughUtc (SNAPSHOT: the current batch is the whole truth). 0 = incomplete → capture status FAILED (RECEIPT_INCOMPLETE).'
+      - CertifiedEmpty bit NOT NULL | 1 = the producer affirms there are legitimately no rows (capture status CERTIFIED_EMPTY). Only meaningful with Complete = 1.
+      - 'CurrentBatchId varchar(80) NULL | SNAPSHOT feeds only: the BatchId of the published batch. Readers read rows of this batch only. NULL for EVENT feeds.'
+      - RowsPublished int NULL | Rows the producer published in the current batch (SNAPSHOT) or in the last increment (EVENT); FOCUS compares it with the rows it reads (RECEIPT_ROWCOUNT_MISMATCH).
+      - 'CoveredThroughUtc datetime2(6) NULL | Watermark. SNAPSHOT: the extraction instant the batch represents. EVENT: every event observed at or before this instant is present. Drives freshness (age at the cut) and evaluation coverage (COVERAGE_<FEED>_BEHIND).'
+      - Producer nvarchar(128) NOT NULL | Producing system or job name (audit; not interpreted).
+      - UpstreamRevision nvarchar(128) NOT NULL | Producer's version/revision of its own mapping or source (audit; copied into the dataset receipt).
+      - MappingVersion nvarchar(64) NULL | Version of the private source-to-canonical mapping the producer used (crosswalk record id).
+      - UpdatedAtUtc datetime2(6) NOT NULL | When the producer last updated this receipt row.
+    pk: [Feed]
+    checks:
+      CK_StageProducerReceipt_Feed: "Feed IN ('scope_receipt','shift_roster','availability_exceptions','ot_authorizations','requirement_census','requirement_alternatives','holding_events','rework_classification','inspection_holds','work_progress','part_events','carry_in','people_directory','clock_observations','duration_episodes','lifecycle_events','actual_intervals','defect_evidence','goal_amendments','disruption_claims','excusal_decisions','attendance_evidence','holding_evidence')"
+      CK_StageProducerReceipt_Kind: "(FeedKind = 'SNAPSHOT' AND Feed IN ('scope_receipt','shift_roster','ot_authorizations','requirement_census','requirement_alternatives','rework_classification','inspection_holds','work_progress','carry_in','people_directory')) OR (FeedKind = 'EVENT' AND Feed IN ('availability_exceptions','holding_events','part_events','clock_observations','duration_episodes','lifecycle_events','actual_intervals','defect_evidence','goal_amendments','disruption_claims','excusal_decisions','attendance_evidence','holding_evidence'))"
+      CK_StageProducerReceipt_Empty: "CertifiedEmpty = 0 OR (Complete = 1 AND (RowsPublished IS NULL OR RowsPublished = 0))"
+      CK_StageProducerReceipt_Batch: "(FeedKind = 'EVENT' AND CurrentBatchId IS NULL) OR (FeedKind = 'SNAPSHOT' AND (Complete = 0 OR CertifiedEmpty = 1 OR CurrentBatchId IS NOT NULL))"
+      CK_StageProducerReceipt_Rows: "RowsPublished IS NULL OR RowsPublished >= 0"
+    rules:
+      - A producer publishes a SNAPSHOT batch in one transaction — insert every row of the new BatchId, then UPDATE this row (CurrentBatchId, RowsPublished, CoveredThroughUtc, Complete = 1, CertifiedEmpty, UpdatedAtUtc). Old batches may be deleted by the producer later; FOCUS never deletes landing rows.
+      - The FOCUS reader reads the receipt and the feed rows in ONE transaction at SNAPSHOT isolation (database option ALLOW_SNAPSHOT_ISOLATION ON) so a batch switch cannot interleave with a capture.
+      - Capture status from the receipt — no row or Complete = 0 → FAILED (RECEIPT_MISSING / RECEIPT_INCOMPLETE); Complete = 1 and rows visible → ROWS; Complete = 1, no visible rows and CertifiedEmpty = 1 (or, for EVENT feeds, a watermark at or after the cut) → CERTIFIED_EMPTY; otherwise EMPTY_UNCERTIFIED.
+      - Single-scope design (one receipt per feed). A second site/program sharing the database adds ScopeKey to the key in a later migration.
+
+  # ------------------------------------------------------------------ SNAPSHOT planning feeds
+  - name: focus_stage.ScopeReceipt
+    domain: S02
+    kind: landing
+    purpose: >-
+      Optional explicit operational scope for a run: site, program and scope basis (one run-level row), and explicit
+      line exclusions (line rows). The default with no receipt is ALL_WIP — every line with any non-COMPLETE job (D-32).
+      Only an explicit EXCLUDE row narrows the fleet, and excluded jobs stay counted in the census.
+    grain: one row per (BatchId, RowOrdinal); at most one run-level row and one row per line per batch
+    writer: focus_observation_producer (scope owner, e.g. production control)
+    readers: [focus_source_worker (dataset scope_receipt)]
+    lifecycle: producer_refreshed
+    retention: producer-owned
+    columns:
+      - BatchId varchar(80) NOT NULL | Producer batch id; only the batch named by ProducerReceipt.CurrentBatchId is read.
+      - RowOrdinal int NOT NULL | Row number within the batch.
+      - 'Site varchar(16) NULL | Run-level row only: site code that replaces the configured FOCUS_SITE in every job key and shift id (changing it changes every id).'
+      - 'Program varchar(16) NULL | Run-level row only: program code that replaces FOCUS_PROGRAM in every job key.'
+      - 'ScopeBasis varchar(32) NULL | Run-level row only: label such as ALL_WIP; it narrows nothing by itself.'
+      - LineNumber int NULL | NULL = the run-level row; otherwise the aircraft line this row decides.
+      - 'Admission varchar(16) NULL | Line rows: EXCLUDE removes every job of the line from planning (disposition EXCLUDED, reason SCOPE_EXCLUDED); ADMIT or NULL has no effect. Other values → gap SCOPE_ADMISSION_UNKNOWN (row ignored).'
+      - 'Reason nvarchar(400) NULL | Why the line is excluded (shown as SCOPE_EXCLUDED: <reason>; empty → "explicit scope receipt").'
+      - EvidenceRef nvarchar(256) NULL | Producer evidence reference (approval memo, ticket).
+      - LoadedAtUtc datetime2(6) NOT NULL DEFAULT SYSUTCDATETIME() | Producer load time (audit; not projected).
+    pk: [BatchId, RowOrdinal]
+    indexes:
+      IX_StageScopeReceipt_OneRunRow: {cols: [BatchId], unique: true, where: "LineNumber IS NULL"}
+      IX_StageScopeReceipt_OneRowPerLine: {cols: [BatchId, LineNumber], unique: true, where: "LineNumber IS NOT NULL"}
+    notes:
+      - Canonical projection (dataset scope_receipt) — SITE, PROGRAM, SCOPE_BASIS, LINE_NUMBER, ADMISSION, REASON, EVIDENCE_REF.
+      - A line row for a line not in the census is ignored with an INFO note. The first build let a later line row silently replace an earlier one; the filtered unique index makes that impossible.
+
+  - name: focus_stage.ShiftRoster
+    domain: S02
+    kind: landing
+    purpose: >-
+      The scheduled roster: which person works for which team on which shift, effective over a date range. A roster
+      row is the ONLY way into a team/shift/day pool; inference and HR records never create pool membership. Required
+      for executable crews (with attendance) and for nominal forecast crews.
+    grain: one row per (BatchId, PersonKey, ShiftNumber, EffectiveFromDate)
+    writer: focus_observation_producer (workforce/timekeeping producer)
+    readers: [focus_source_worker (dataset shift_roster)]
+    lifecycle: producer_refreshed
+    retention: producer-owned
+    columns:
+      - BatchId varchar(80) NOT NULL | Producer batch id (current batch only is read).
+      - PersonKey varchar(64) NOT NULL | Person key exactly as other feeds use it (BEMS id text for live; ≤ 64 chars, pattern [A-Za-z0-9._-], starting alphanumeric). Never a name.
+      - Team nvarchar(80) NULL | Team the person works for on that shift; must equal the job TEAM text exactly (no trim/case-fold). NULL → row not admitted (ROSTER_TEAM_MISSING); the first build turned NULL into the team "None".
+      - Role varchar(32) NULL | Role on the team (e.g. MECHANIC, INSPECTOR, LEAD).
+      - Site varchar(16) NULL | Site code (audit; scope comes from the run).
+      - ShiftNumber tinyint NOT NULL | 1, 2 or 3; any other value → row not admitted (ROSTER_SHIFT_UNDEFINED).
+      - EffectiveFromDate date NOT NULL | First site-local date the row applies (inclusive).
+      - EffectiveToDate date NULL | Exclusive end date; NULL = open-ended.
+      - Basis varchar(32) NULL | Roster basis label (e.g. SCHEDULED_ROSTER).
+      - EvidenceRef nvarchar(256) NULL | Producer evidence reference.
+      - LoadedAtUtc datetime2(6) NOT NULL DEFAULT SYSUTCDATETIME() | Producer load time (audit; not projected).
+    pk: [BatchId, PersonKey, ShiftNumber, EffectiveFromDate]
+    checks:
+      CK_StageShiftRoster_Effective: "EffectiveToDate IS NULL OR EffectiveToDate > EffectiveFromDate"
+    notes:
+      - Canonical projection (dataset shift_roster) — PERSON_KEY, TEAM, ROLE, SITE, SHIFT_NUMBER, EFFECTIVE_FROM, EFFECTIVE_TO, BASIS, EVIDENCE_REF.
+      - Overlapping effective ranges of one person on one shift for two teams are an admission conflict (the person is excluded from both pools with a reason); see docs/reference/07_CERTIFICATION_AND_ELIGIBILITY.md.
+
+  - name: focus_stage.OvertimeAuthorization
+    domain: S02
+    kind: landing
+    purpose: >-
+      Authorized overtime minutes per team and shift over an inclusive date range. Without a covering row the
+      authorized overtime is 0 (never assumed). Minutes are capped at the policy maximum (60) and rows never add up:
+      the largest covering authorization applies.
+    grain: one row per (BatchId, Team, ShiftNumber, FromDate)
+    writer: focus_observation_producer (production management)
+    readers: [focus_source_worker (dataset ot_authorizations)]
+    lifecycle: producer_refreshed
+    retention: producer-owned
+    columns:
+      - BatchId varchar(80) NOT NULL | Producer batch id.
+      - Team nvarchar(80) NOT NULL | Team authorized.
+      - ShiftNumber tinyint NOT NULL | Shift 1, 2 or 3 (others → row not admitted, OT_SHIFT_UNDEFINED).
+      - FromDate date NOT NULL | First site-local date (inclusive).
+      - ToDate date NOT NULL | Last site-local date (INCLUSIVE).
+      - Minutes int NOT NULL | Authorized OT minutes per person per shift; values above shift.maximum_ot_minutes (60) are capped with an INFO note; negative → row not admitted (OT_MINUTES_INVALID).
+      - Authority nvarchar(128) NULL | Who authorized it.
+      - EvidenceRef nvarchar(256) NULL | Producer evidence reference.
+      - LoadedAtUtc datetime2(6) NOT NULL DEFAULT SYSUTCDATETIME() | Producer load time (audit; not projected).
+    pk: [BatchId, Team, ShiftNumber, FromDate]
+    checks:
+      CK_StageOvertimeAuthorization_Range: "ToDate >= FromDate"
+    notes:
+      - Canonical projection (dataset ot_authorizations) — TEAM, SHIFT_NUMBER, DATE_FROM, DATE_TO, MINUTES, AUTHORITY, EVIDENCE_REF.
+      - Authorization is per team and shift (no person column). Physical OT windows and per-person consent are separate policy (OD-04).
+
+  - name: focus_stage.RequirementCensus
+    domain: S02
+    kind: landing
+    purpose: >-
+      Affirmative certification census per job: whether a job has been checked and AFFIRMATIVELY needs no
+      certification, or is known to require certifications. The positive-only source table cannot prove "no certs
+      required"; without an affirmative census row a job with no requirement rows is REQUIREMENTS_UNKNOWN (blocked),
+      never cert-free (OD-09).
+    grain: one row per (BatchId, LineNumber, SoiId)
+    writer: focus_observation_producer (training/qualification owner)
+    readers: [focus_source_worker (dataset requirement_census)]
+    lifecycle: producer_refreshed
+    retention: producer-owned
+    columns:
+      - BatchId varchar(80) NOT NULL | Producer batch id.
+      - LineNumber int NOT NULL | Aircraft line.
+      - SoiId varchar(50) NOT NULL | Job SOI, exact text.
+      - Status varchar(24) NOT NULL | AFFIRMATIVELY_NONE (the only value that clears a job with no requirement rows), REQUIRED (requirements are expected in NEO_SOI_CERT_REQUIREMENTS) or UNKNOWN. Case-sensitive; other values → CENSUS_STATUS_UNKNOWN.
+      - Applicability varchar(24) NULL | Scope of the statement, e.g. JOB (whole job) — recorded; operation-level applicability needs a defined source.
+      - EvidenceRef nvarchar(256) NULL | Evidence of the census decision.
+      - LoadedAtUtc datetime2(6) NOT NULL DEFAULT SYSUTCDATETIME() | Producer load time (audit; not projected).
+    pk: [BatchId, LineNumber, SoiId]
+    notes:
+      - Canonical projection (dataset requirement_census) — SOI_ID, LINE_NUMBER, STATUS, APPLICABILITY, EVIDENCE_REF.
+      - Rework (NC/PU/CI) never clears requirements automatically.
+
+  - name: focus_stage.RequirementAlternative
+    domain: S02
+    kind: landing
+    purpose: >-
+      Approved OR alternatives for a job's certification requirement: rows sharing a GroupId for one job form one OR
+      group (any one cert of the group satisfies it); groups combine with AND. A person must hold a full bundle
+      individually (docs/reference/07_CERTIFICATION_AND_ELIGIBILITY.md).
+    grain: one row per (BatchId, LineNumber, SoiId, GroupId, CertCode)
+    writer: focus_observation_producer (training/qualification owner)
+    readers: [focus_source_worker (dataset requirement_alternatives)]
+    lifecycle: producer_refreshed
+    retention: producer-owned
+    columns:
+      - BatchId varchar(80) NOT NULL | Producer batch id.
+      - LineNumber int NOT NULL | Aircraft line.
+      - SoiId varchar(50) NOT NULL | Job SOI, exact text.
+      - GroupId varchar(32) NOT NULL | OR-group id within the job; groups are ordered by GroupId as text.
+      - CertCode varchar(100) NOT NULL | Acceptable certification code (exact; compared without truncation to holdings).
+      - ApprovalRef nvarchar(256) NULL | Approval of the alternative (required for the alternative to count; missing → ALTERNATIVE_UNAPPROVED and the group falls back to the source requirement).
+      - LoadedAtUtc datetime2(6) NOT NULL DEFAULT SYSUTCDATETIME() | Producer load time (audit; not projected).
+    pk: [BatchId, LineNumber, SoiId, GroupId, CertCode]
+    notes:
+      - Canonical projection (dataset requirement_alternatives) — SOI_ID, LINE_NUMBER, GROUP_ID, CERT_CODE, APPROVAL_REF.
+
+  - name: focus_stage.ReworkClassification
+    domain: S02
+    kind: landing
+    purpose: >-
+      Authoritative rework class (NC, PU, CI), root job and defect-origin team per rework child. Open IS_REWORK jobs
+      without a row are blocked REWORK_CLASS_UNKNOWN (OD-08). The class selects the P75 elapsed-statistic duration
+      (prompt 09); the root drives rework injection (prompt 11); the origin team feeds REWORK_INJECTION claims.
+    grain: one row per (BatchId, LineNumber, ChildSoi)
+    writer: focus_observation_producer (quality/rework owner)
+    readers: [focus_source_worker (dataset rework_classification)]
+    lifecycle: producer_refreshed
+    retention: producer-owned
+    columns:
+      - BatchId varchar(80) NOT NULL | Producer batch id.
+      - LineNumber int NOT NULL | Aircraft line (child and root are on the same line).
+      - ChildSoi varchar(50) NOT NULL | Rework job SOI, exact text; must be a census job on the line (else INFO note, row skipped).
+      - ReworkClass varchar(8) NOT NULL | NC, PU or CI. Any other value → REWORK_CLASS_UNKNOWN for the job (never silently treated as a flow job).
+      - RootSoi varchar(50) NULL | Root job on the same line; preferred over NEO_GRAPH_REWORK.PARENT_SOI; not on the line → REWORK_ROOT_UNRESOLVED.
+      - DefectOriginTeam nvarchar(80) NULL | Team whose defect caused the rework (explicit evidence only; never filled from the executing team).
+      - EvidenceRef nvarchar(256) NULL | Evidence (NCR id etc.).
+      - LoadedAtUtc datetime2(6) NOT NULL DEFAULT SYSUTCDATETIME() | Producer load time (audit; not projected).
+    pk: [BatchId, LineNumber, ChildSoi]
+    notes:
+      - Canonical projection (dataset rework_classification) — LINE_NUMBER, CHILD_SOI, REWORK_CLASS, ROOT_SOI, DEFECT_ORIGIN_TEAM, EVIDENCE_REF.
+
+  - name: focus_stage.InspectionHold
+    domain: S02
+    kind: landing
+    purpose: >-
+      Located in-process QA hold points per job: after how many production minutes each hold occurs and how many
+      active inspector minutes it takes. Counts in FOCUS_BUYOFF_PLAN never locate holds; a job requiring in-process QA
+      without located holds totalling exactly 45 inspector minutes is blocked in every plan (IP_HOLD_UNKNOWN_LOCATION /
+      IP_HOLD_ALLOCATION_MISMATCH; OD-03).
+    grain: one row per (BatchId, LineNumber, Soi, HoldSequence)
+    writer: focus_observation_producer (quality planning)
+    readers: [focus_source_worker (dataset inspection_holds)]
+    lifecycle: producer_refreshed
+    retention: producer-owned
+    columns:
+      - BatchId varchar(80) NOT NULL | Producer batch id.
+      - LineNumber int NOT NULL | Aircraft line.
+      - Soi varchar(50) NOT NULL | Job SOI, exact text.
+      - HoldSequence int NOT NULL | Order number of the hold in the job (identity only; holds are ordered by AfterWorkMinutes).
+      - AfterWorkMinutes int NOT NULL | Production minutes from the job start before the hold, excluding inspection time. Must satisfy 0 < value < total production minutes (IP_HOLD_POSITION_INVALID); two holds at one position → IP_HOLD_DUPLICATE_POSITION.
+      - InspectorMinutes int NOT NULL | Active inspector minutes for this hold; the job's holds must sum to exactly qa.total_ip_minutes (45).
+      - EvidenceRef nvarchar(256) NULL | Operation/hold evidence reference.
+      - LoadedAtUtc datetime2(6) NOT NULL DEFAULT SYSUTCDATETIME() | Producer load time (audit; not projected).
+    pk: [BatchId, LineNumber, Soi, HoldSequence]
+    notes:
+      - Canonical projection (dataset inspection_holds) — LINE_NUMBER, SOI, SEQUENCE, AFTER_WORK_MINUTES, INSPECTOR_MINUTES, EVIDENCE_REF.
+
+  - name: focus_stage.WorkProgress
+    domain: S02
+    kind: landing
+    purpose: >-
+      Performed and remaining elapsed minutes of in-progress (IN WORK) jobs. Every IN WORK job needs a row, else it is
+      blocked REMAINING_UNKNOWN. Remaining minutes replace the flow/rework duration for the continuation; performed
+      history is never rewritten.
+    grain: one row per (BatchId, LineNumber, Soi)
+    writer: focus_observation_producer (production progress producer)
+    readers: [focus_source_worker (dataset work_progress)]
+    lifecycle: producer_refreshed
+    retention: producer-owned
+    columns:
+      - BatchId varchar(80) NOT NULL | Producer batch id.
+      - LineNumber int NOT NULL | Aircraft line.
+      - Soi varchar(50) NOT NULL | Job SOI, exact text; must be an IN WORK census job (a row for any other job → WORK_PROGRESS_NOT_IN_WORK, row ignored; the first build instead failed every plan in V1).
+      - PerformedElapsedMinutes int NOT NULL | Elapsed minutes already performed (same scale as CRITICAL_FLOW_MINUTES); ≥ 0.
+      - RemainingElapsedMinutes int NOT NULL | Elapsed minutes still to do; must be > 0 (REMAINING_NONPOSITIVE). A finished job arrives as COMPLETE in the master list, never as 0 remaining.
+      - AsOfUtc datetime2(6) NOT NULL | Instant the figures are true at; rows with AsOfUtc after the run cutoff are not visible.
+      - EvidenceRef nvarchar(256) NULL | Evidence reference.
+      - LoadedAtUtc datetime2(6) NOT NULL DEFAULT SYSUTCDATETIME() | Producer load time (audit; not projected).
+    pk: [BatchId, LineNumber, Soi]
+    checks:
+      CK_StageWorkProgress_Minutes: "PerformedElapsedMinutes >= 0"
+    notes:
+      - Canonical projection (dataset work_progress) — LINE_NUMBER, SOI, PERFORMED_ELAPSED_MINUTES, REMAINING_ELAPSED_MINUTES, AS_OF_UTC, EVIDENCE_REF.
+
+  - name: focus_stage.CarryIn
+    domain: S02
+    kind: landing
+    purpose: >-
+      Duty a person already carries into the planning horizon (actual work in progress, training, meetings, other
+      duty) that the duty ledger must book as LOCKED duty before planning. A carry-in on an aircraft also sets the
+      travel origin.
+    grain: one row per (BatchId, CarryInKey)
+    writer: focus_observation_producer (timekeeping/production producer)
+    readers: [focus_source_worker (dataset carry_in)]
+    lifecycle: producer_refreshed
+    retention: producer-owned
+    columns:
+      - BatchId varchar(80) NOT NULL | Producer batch id.
+      - CarryInKey varchar(128) NOT NULL | Producer's duty record id (new in the rebuild; gives every carry-in a stable identity).
+      - PersonKey varchar(64) NOT NULL | Person carrying the duty; unknown person → gap CARRY_IN_PERSON_UNKNOWN (INFO), row skipped.
+      - Kind varchar(12) NOT NULL | WORK, TRAVEL, TOOL, WAIT or OTHER; any other value → treated as OTHER with an INFO note.
+      - StartUtc datetime2(6) NOT NULL | Duty start (UTC).
+      - EndUtc datetime2(6) NOT NULL | Duty end (UTC), > start.
+      - LineNumber int NULL | Aircraft line the duty is on (travel origin); NULL = not on an aircraft.
+      - Soi varchar(50) NULL | Job SOI when Kind = WORK.
+      - EvidenceRef nvarchar(256) NULL | Evidence reference.
+      - LoadedAtUtc datetime2(6) NOT NULL DEFAULT SYSUTCDATETIME() | Producer load time (audit; not projected).
+    pk: [BatchId, CarryInKey]
+    checks:
+      CK_StageCarryIn_Interval: "EndUtc > StartUtc"
+    notes:
+      - Canonical projection (dataset carry_in) — PERSON_KEY, KIND, START_UTC, END_UTC, LINE_NUMBER, SOI, EVIDENCE_REF, plus CARRY_IN_KEY (new).
+
+  - name: focus_stage.PeopleDirectory
+    domain: S02
+    kind: landing
+    purpose: >-
+      Display names for person keys, shown only to users whose scope includes the person. A directory row never
+      creates a person, a pool membership or a qualification.
+    grain: one row per (BatchId, PersonKey)
+    writer: focus_observation_producer (HR directory producer)
+    readers: [focus_source_worker (dataset people_directory)]
+    lifecycle: producer_refreshed
+    retention: producer-owned
+    columns:
+      - BatchId varchar(80) NOT NULL | Producer batch id.
+      - PersonKey varchar(64) NOT NULL | Person key.
+      - DisplayName nvarchar(128) NULL | Name to display; NULL → the UI shows the key (the first build displayed the text "None").
+      - Origin varchar(24) NOT NULL | REAL or a fixture/synthetic label (FIXTURE_DEMO, SYNTHETIC). Synthetic origin can never become an executable crew member.
+      - LoadedAtUtc datetime2(6) NOT NULL DEFAULT SYSUTCDATETIME() | Producer load time (audit; not projected).
+    pk: [BatchId, PersonKey]
+    notes:
+      - Canonical projection (dataset people_directory) — PERSON_KEY, DISPLAY_NAME, ORIGIN.
+      - Personal data. Readable only by the source worker; the web shows names through scoped read models, never in logs, prompts or explanations.
+
+  # ------------------------------------------------------------------ EVENT planning feeds
+  - name: focus_stage.AvailabilityException
+    domain: S02
+    kind: landing
+    purpose: >-
+      Leave and other-duty exceptions per person and shift. LEAVE removes the person from that shift's pool; any other
+      kind with both local times becomes OTHER duty in the ledger. Corrections and cancellations are new revisions
+      (IsVoided = 1 withdraws the exception).
+    grain: one row per (ExceptionKey, SourceRevision)
+    writer: focus_observation_producer (timekeeping/HR producer)
+    readers: [focus_source_worker (dataset availability_exceptions)]
+    lifecycle: producer_refreshed
+    retention: producer-owned (append-only history)
+    columns:
+      - ExceptionKey varchar(128) NOT NULL | Producer's stable exception id (new in the rebuild).
+      - SourceRevision varchar(64) NOT NULL | Revision; the latest visible revision per key wins (whole-number revisions outrank text, then larger wins).
+      - PersonKey varchar(64) NOT NULL | Person concerned (any key; unknown persons are ignored with an INFO note).
+      - ProductionDay date NOT NULL | Site-local shift start-date label.
+      - ShiftNumber tinyint NOT NULL | Shift 1, 2 or 3 (others → EXCEPTION_SHIFT_UNDEFINED, row ignored).
+      - Kind varchar(24) NOT NULL | LEAVE, or another duty kind (TRAINING, MEETING, MEDICAL, OTHER …) that becomes OTHER duty.
+      - StartLocal datetime2(0) NULL | Local start of the other duty (wall time in LocalTimeZone); ignored for LEAVE.
+      - EndLocal datetime2(0) NULL | Local end of the other duty; must be after StartLocal.
+      - LocalTimeZone varchar(64) NULL | IANA zone of StartLocal/EndLocal; NULL → the site zone (policy shift.timezone). Invalid name → BAD_TIMEZONE, row quarantined.
+      - IsVoided bit NOT NULL DEFAULT 0 | 1 = this revision withdraws the exception.
+      - ObservedAtUtc datetime2(6) NOT NULL | When the producer first knew this revision; rows observed after the run cutoff are invisible to that run.
+      - EvidenceRef nvarchar(256) NULL | Evidence reference.
+      - LoadedAtUtc datetime2(6) NOT NULL DEFAULT SYSUTCDATETIME() | Producer load time (audit; not projected).
+    pk: [ExceptionKey, SourceRevision]
+    checks:
+      CK_StageAvailabilityException_Local: "StartLocal IS NULL OR EndLocal IS NULL OR EndLocal > StartLocal"
+    indexes:
+      IX_StageAvailabilityException_Observed: {cols: [ObservedAtUtc], include: [ExceptionKey, PersonKey, ProductionDay, ShiftNumber]}
+    notes:
+      - Canonical projection (dataset availability_exceptions) — PERSON_KEY, PRODUCTION_DAY, SHIFT_NUMBER, KIND, START_LOCAL, END_LOCAL, OBSERVED_AT_UTC, EVIDENCE_REF, plus EXCEPTION_KEY, SOURCE_REVISION, LOCAL_TIME_ZONE, IS_VOIDED (new).
+
+  - name: focus_stage.HoldingEvent
+    domain: S02
+    kind: landing
+    purpose: >-
+      Certification revocations and reinstatements per person (planning input). A revocation effective before a
+      proposed work interval ends disqualifies the person for that interval; a later reinstatement restores it.
+    grain: one row per (HoldingEventKey, SourceRevision)
+    writer: focus_observation_producer (training/qualification producer)
+    readers: [focus_source_worker (dataset holding_events)]
+    lifecycle: producer_refreshed
+    retention: producer-owned (append-only history)
+    columns:
+      - HoldingEventKey varchar(128) NOT NULL | Producer's stable event id (new in the rebuild).
+      - SourceRevision varchar(64) NOT NULL | Revision; latest visible revision per key wins.
+      - BemsId varchar(64) NOT NULL | Person key (BEMS id text; the same key space as FOCUS_MECHANIC_CERTS.BEMS_ID).
+      - CertCode varchar(100) NOT NULL | Certification affected (exact text).
+      - EventKind varchar(16) NOT NULL | REVOKED or REINSTATED; any other value → HOLDING_EVENT_UNKNOWN, row ignored.
+      - EffectiveAtUtc datetime2(6) NOT NULL | When the revocation/reinstatement takes effect.
+      - ObservedAtUtc datetime2(6) NOT NULL | When the producer first knew it (visibility cutoff).
+      - IsVoided bit NOT NULL DEFAULT 0 | 1 = this revision withdraws the event.
+      - EvidenceRef nvarchar(256) NULL | Evidence reference.
+      - LoadedAtUtc datetime2(6) NOT NULL DEFAULT SYSUTCDATETIME() | Producer load time (audit; not projected).
+    pk: [HoldingEventKey, SourceRevision]
+    indexes:
+      IX_StageHoldingEvent_Person: {cols: [BemsId, CertCode, EffectiveAtUtc], include: [EventKind, ObservedAtUtc, IsVoided]}
+    notes:
+      - Canonical projection (dataset holding_events) — BEMS_ID, CERT_CODE, EVENT, EFFECTIVE_AT_UTC, OBSERVED_AT_UTC, EVIDENCE_REF, plus HOLDING_EVENT_KEY, SOURCE_REVISION, IS_VOIDED (new).
+
+  - name: focus_stage.PartEvent
+    domain: S02
+    kind: landing
+    purpose: >-
+      Physical part receipts, deletions, reopenings and timed ETAs for active shortages (FOCUS_ETRACS_ACTIVE.RECORD_ID).
+      Only a RECEIVED (or DELETED) event confirms a part release for executable work; an ECD alone never does. REOPENED
+      after a receipt revokes it.
+    grain: one row per (PartEventKey, SourceRevision)
+    writer: focus_observation_producer (supply-chain/receiving producer)
+    readers: [focus_source_worker (dataset part_events)]
+    lifecycle: producer_refreshed
+    retention: producer-owned (append-only history)
+    columns:
+      - PartEventKey varchar(128) NOT NULL | Producer's stable event id (new in the rebuild).
+      - SourceRevision varchar(64) NOT NULL | Revision; latest visible revision per key wins.
+      - RecordId int NOT NULL | Shortage record (FOCUS_ETRACS_ACTIVE.RECORD_ID); events for unknown records have no effect (INFO note).
+      - EventKind varchar(12) NOT NULL | RECEIVED, DELETED, REOPENED or ETA; other values → PART_EVENT_UNKNOWN, row ignored.
+      - 'EffectiveAtUtc datetime2(6) NOT NULL | When it is effective (receipt time, deletion time, reopen time, or the ETA instant). Not compared with the cutoff: a future-effective RECEIVED is a confirmed release at that future time.'
+      - ObservedAtUtc datetime2(6) NOT NULL | When the producer first knew it (visibility cutoff).
+      - IsVoided bit NOT NULL DEFAULT 0 | 1 = this revision withdraws the event.
+      - EvidenceRef nvarchar(256) NULL | Evidence reference (receiving document).
+      - LoadedAtUtc datetime2(6) NOT NULL DEFAULT SYSUTCDATETIME() | Producer load time (audit; not projected).
+    pk: [PartEventKey, SourceRevision]
+    indexes:
+      IX_StagePartEvent_Record: {cols: [RecordId, EffectiveAtUtc], include: [EventKind, ObservedAtUtc, IsVoided]}
+    notes:
+      - Canonical projection (dataset part_events) — RECORD_ID, EVENT, EFFECTIVE_AT_UTC, OBSERVED_AT_UTC, EVIDENCE_REF, plus PART_EVENT_KEY, SOURCE_REVISION, IS_VOIDED (new).
+
+  - name: focus_stage.ClockObservation
+    domain: S02
+    kind: landing
+    purpose: >-
+      Raw labor clock intervals (one person on one job), with revisions and voids. Inputs to the SQL team inference
+      (trailing 30-day labor plurality) and to the rework duration episodes (interval-union method). Raw clock time is
+      evidence, not a productive standard.
+    grain: one row per (SourceEventKey, SourceRevision)
+    writer: focus_observation_producer (labor collection producer)
+    readers: [focus_source_worker (dataset clock_observations; team-inference and duration-episode builders)]
+    lifecycle: producer_refreshed
+    retention: producer-owned (append-only history; at least 400 days for inference and statistics windows)
+    columns:
+      - SourceEventKey varchar(256) NOT NULL | Stable key of one clock event across corrections.
+      - SourceRevision varchar(64) NOT NULL | Revision; latest per key wins (whole-number revisions outrank text, then larger wins).
+      - LineNumber int NOT NULL | Aircraft line charged.
+      - NativeSoi varchar(50) NOT NULL | Job SOI charged (exact text).
+      - PersonKey varchar(64) NOT NULL | Clock OWNER (the worker), not the person who entered or audited the record.
+      - EpisodeKey varchar(256) NULL | Rework episode key (groups intervals of one rework episode); NULL for non-rework clocks.
+      - Team nvarchar(80) NULL | Team charged (team-inference evidence).
+      - ReworkClass varchar(8) NULL | NC, PU or CI for rework clocks.
+      - StartUtc datetime2(6) NOT NULL | Clock-on (UTC).
+      - EndUtc datetime2(6) NOT NULL | Clock-off (UTC), > start; half-open; touching intervals merge in the union.
+      - IsVoided bit NOT NULL | 1 = the latest revision voids the event (excluded from every use).
+      - ObservedAtUtc datetime2(6) NOT NULL | When the producer first knew this revision (visibility cutoff; new in the rebuild).
+      - EvidenceRef nvarchar(256) NULL | Evidence reference.
+      - LoadedAtUtc datetime2(6) NOT NULL DEFAULT SYSUTCDATETIME() | Producer load time (audit; not projected).
+    pk: [SourceEventKey, SourceRevision]
+    checks:
+      CK_StageClockObservation_Interval: "EndUtc > StartUtc"
+    indexes:
+      IX_StageClockObservation_PersonStart: {cols: [PersonKey, StartUtc], include: [Team, EndUtc, IsVoided, ObservedAtUtc]}
+      IX_StageClockObservation_Episode: {cols: [ReworkClass, EpisodeKey], include: [PersonKey, StartUtc, EndUtc, IsVoided]}
+    notes:
+      - Canonical projection (dataset clock_observations) — SOURCE_EVENT_KEY, LINE_NUMBER, NATIVE_SOI, PERSON_KEY, EPISODE_KEY, TEAM, REWORK_CLASS, START_UTC, END_UTC, SOURCE_REVISION, IS_VOIDED, plus OBSERVED_AT_UTC (new).
+      - IsVoided is a SQL bit read strictly as a boolean; the first build treated the text "false" as truthy.
+
+  - name: focus_stage.DurationEpisode
+    domain: S02
+    kind: landing
+    purpose: >-
+      Completed, comparable rework episodes (NC/PU/CI) with their active elapsed minutes (union of everyone's clocks),
+      person effort and cycle. The planner's rework duration is the policy statistic (P75 by default) of admitted
+      verified-complete episodes of the comparable group — never a flat default and never effort ÷ crew.
+    grain: one row per (EpisodeKey, SourceRevision)
+    writer: focus_observation_producer (company producer, or FOCUS's own episode builder over ClockObservation acting as producer)
+    readers: [focus_source_worker (dataset duration_episodes)]
+    lifecycle: producer_refreshed
+    retention: producer-owned (append-only history)
+    columns:
+      - EpisodeKey varchar(256) NOT NULL | Episode id; one episode counts once (the first build counted duplicates twice).
+      - SourceRevision varchar(64) NOT NULL | Revision; latest visible revision per episode wins.
+      - ReworkClass varchar(8) NOT NULL | NC, PU or CI (first grouping level).
+      - Team nvarchar(80) NULL | Team (second grouping level; must equal the job TEAM text).
+      - Model varchar(10) NULL | Minor model (exact-group level; must equal the job MINOR_MODEL_IDENT).
+      - ElapsedMinutes decimal(19,6) NOT NULL | Active elapsed minutes (union of all owners' clocks); ≤ 0 → excluded ELAPSED_NONPOSITIVE.
+      - PersonEffortMinutes decimal(19,6) NULL | Sum over owners of each owner's own union (descriptive only).
+      - CycleMinutes decimal(19,6) NULL | First clock-on to last clock-off (descriptive only).
+      - Status varchar(24) NOT NULL | verified_complete (only this value is admitted), reopened, unverified, voided …; others excluded as STATUS_<VALUE>.
+      - Crew int NULL | Simultaneous crew of the episode (exact-group level; must equal the job's TOTAL_MECHANICS).
+      - CompletedAtUtc datetime2(6) NOT NULL | Verified completion instant (sample window and staleness).
+      - SourceLabel varchar(32) NULL | Producer's source label (audit).
+      - ObservedAtUtc datetime2(6) NOT NULL | When the producer first knew this revision (visibility cutoff; new in the rebuild).
+      - EvidenceRef nvarchar(256) NULL | Evidence reference.
+      - LoadedAtUtc datetime2(6) NOT NULL DEFAULT SYSUTCDATETIME() | Producer load time (audit; not projected).
+    pk: [EpisodeKey, SourceRevision]
+    indexes:
+      IX_StageDurationEpisode_Group: {cols: [ReworkClass, Team, Model, Crew], include: [ElapsedMinutes, Status, CompletedAtUtc, ObservedAtUtc]}
+    notes:
+      - Canonical projection (dataset duration_episodes) — EPISODE_KEY, REWORK_CLASS, TEAM, MODEL, ELAPSED_MINUTES, PERSON_EFFORT_MINUTES, CYCLE_MINUTES, STATUS, CREW, COMPLETED_AT_UTC, SOURCE, plus SOURCE_REVISION, OBSERVED_AT_UTC (new).
+
+  # ------------------------------------------------------------------ EVENT observation feeds (post-plan; scoring)
+  - name: focus_stage.LifecycleEvent
+    domain: S02
+    kind: landing
+    purpose: >-
+      Lifecycle facts per job phase: STARTED, PROGRESS (verified segment completion), COMPLETED (verified whole-phase
+      completion), REPORTED_COMPLETION (a claim, never credit), CANCELLED, DETABBED, TERMINAL_STATUS, REOPENED, VOIDED,
+      CORRECTION, SEQUENCE_VIOLATION, OOS_DISCRETIONARY. Required feed for official evaluation.
+    grain: one row per (SourceEventKey, SourceRevision)
+    writer: focus_observation_producer (manufacturing execution system producer)
+    readers: [focus_evaluator (feed lifecycle_events)]
+    lifecycle: producer_refreshed
+    retention: producer-owned (append-only history; kept as long as evaluations may be revised)
+    columns:
+      - SourceEventKey varchar(128) NOT NULL | Stable key of one source fact; revisions compete; target of SupersedesEventKey.
+      - SourceRevision varchar(64) NOT NULL | Revision label; highest supersedes (numeric outranks text).
+      - SourceSequence bigint NOT NULL | Source sequence for ordering ties at equal effective time.
+      - LineNumber int NOT NULL | Aircraft line.
+      - Soi varchar(50) NOT NULL | Job SOI, byte-for-byte (an unknown SOI is stored and never credits).
+      - PhaseKind varchar(16) NULL | WORK, IP_QA, FINAL_QA, OTHER_BUYOFF or RELEASE; NULL = a job-level fact (applies to every phase).
+      - PhaseOrdinal int NULL | Phase index within its kind (from 0); ignored when PhaseKind is NULL.
+      - SegmentsJson nvarchar(400) NULL | JSON array of distinct segment numbers ≥ 0 that a PROGRESS verifies (required for PROGRESS, forbidden elsewhere).
+      - EventKind varchar(24) NOT NULL | Lifecycle kind (see purpose); DISAPPEARED is derived by FOCUS and may not be sent (DERIVED_ONLY).
+      - PersonKey varchar(64) NULL | Person named on the fact (stored; never used to credit a person).
+      - EffectiveAtUtc datetime2(6) NOT NULL | When it physically happened (credit time; OOS start time).
+      - RecordedAtUtc datetime2(6) NOT NULL | When the source system recorded it (must be ≤ ObservedAtUtc).
+      - ObservedAtUtc datetime2(6) NOT NULL | When the producer saw it (visibility as-of).
+      - Verified bit NOT NULL | 1 = source-verified (only verified COMPLETED/PROGRESS earn); REPORTED_COMPLETION must be 0.
+      - VerifiedBy nvarchar(64) NULL | Verifier (required when Verified = 1; VERIFIER_REQUIRED).
+      - 'DirectiveRef nvarchar(128) NULL | STARTED only: authority directing an out-of-sequence start (DIRECTED → no charge).'
+      - SupersedesEventKey varchar(128) NULL | Required for VOIDED and CORRECTION; empty otherwise.
+      - EvidenceRef nvarchar(256) NULL | Evidence reference (optional; NULL-able here — absence is recorded, the first build's NOT NULL landing column contradicted the feed contract).
+      - Detail nvarchar(500) NULL | Free text (first 500 characters kept).
+      - LoadedAtUtc datetime2(6) NOT NULL DEFAULT SYSUTCDATETIME() | Producer load time (audit; not projected).
+    pk: [SourceEventKey, SourceRevision]
+    checks:
+      CK_StageLifecycleEvent_Clocks: "RecordedAtUtc <= ObservedAtUtc"
+      CK_StageLifecycleEvent_Sequence: "SourceSequence >= 0"
+    indexes:
+      IX_StageLifecycleEvent_Observed: {cols: [ObservedAtUtc], include: [SourceEventKey, SourceRevision, LineNumber, Soi, EventKind]}
+    notes:
+      - Canonical projection (feed lifecycle_events) — SOURCE_EVENT_KEY, SOURCE_SEQUENCE, SOURCE_REVISION, LINE_NUMBER, SOI, PHASE_KIND, PHASE_ORDINAL, SEGMENTS, KIND, PERSON_KEY, EFFECTIVE_AT_UTC, RECORDED_AT_UTC, OBSERVED_AT_UTC, VERIFIED, VERIFIED_BY, DIRECTIVE_REF, SUPERSEDES_EVENT_KEY, EVIDENCE_REF, DETAIL.
+
+  - name: focus_stage.ActualInterval
+    domain: S02
+    kind: landing
+    purpose: >-
+      Actual clock intervals per person per job phase after the plan (evidence only, never credit): the earliest start
+      per phase feeds out-of-sequence detection; per-owner unions feed burn evidence for DURATION_OVERRUN proposals.
+      Required feed for official evaluation.
+    grain: one row per (SourceEventKey, SourceRevision)
+    writer: focus_observation_producer (labor collection producer)
+    readers: [focus_evaluator (feed actual_intervals)]
+    lifecycle: producer_refreshed
+    retention: producer-owned (append-only history)
+    columns:
+      - SourceEventKey varchar(128) NOT NULL | Stable interval key; revisions compete.
+      - SourceRevision varchar(64) NOT NULL | Revision; latest counts.
+      - LineNumber int NOT NULL | Aircraft line.
+      - Soi varchar(50) NOT NULL | Job SOI.
+      - PhaseKind varchar(16) NOT NULL | WORK, IP_QA, FINAL_QA, OTHER_BUYOFF or RELEASE.
+      - PhaseOrdinal int NOT NULL | Phase index within its kind (from 0).
+      - PersonKey varchar(64) NOT NULL | Interval owner (the person on the clock).
+      - StartUtc datetime2(6) NOT NULL | Actual start.
+      - EndUtc datetime2(6) NOT NULL | Actual end (> start; equal → EMPTY_INTERVAL).
+      - IsVoided bit NOT NULL | 1 = voided latest revision (dropped; an OOS it triggered stops charging, TRIGGER_EVIDENCE_VOIDED).
+      - ObservedAtUtc datetime2(6) NOT NULL | Visibility as-of.
+      - EvidenceRef nvarchar(256) NULL | Evidence reference (optional; NULL-able, see LifecycleEvent).
+      - LoadedAtUtc datetime2(6) NOT NULL DEFAULT SYSUTCDATETIME() | Producer load time (audit; not projected).
+    pk: [SourceEventKey, SourceRevision]
+    checks:
+      CK_StageActualInterval_Order: "StartUtc < EndUtc"
+    indexes:
+      IX_StageActualInterval_Observed: {cols: [ObservedAtUtc], include: [SourceEventKey, LineNumber, Soi, PhaseKind, PhaseOrdinal]}
+    notes:
+      - Canonical projection (feed actual_intervals) — SOURCE_EVENT_KEY, SOURCE_REVISION, LINE_NUMBER, SOI, PHASE_KIND, PHASE_ORDINAL, PERSON_KEY, START_UTC, END_UTC, IS_VOIDED, OBSERVED_AT_UTC, EVIDENCE_REF.
+
+  - name: focus_stage.DefectEvidence
+    domain: S02
+    kind: landing
+    purpose: >-
+      Explicit defect-origin evidence for rework jobs: which team originated the defect. The only admitted source of a
+      REWORK_INJECTION claim's origin besides the admitted rework classification — never the DAG direction or the
+      executing crew.
+    grain: one row per SourceEventKey (no revisions; a change is a new key)
+    writer: focus_observation_producer (quality/NCR producer)
+    readers: [focus_evaluator (feed defect_evidence)]
+    lifecycle: producer_refreshed
+    retention: producer-owned (append-only history)
+    columns:
+      - SourceEventKey varchar(128) NOT NULL | Evidence key; changed content under one key → REVISION_CONTENT_CONFLICT (first ingestion stays).
+      - LineNumber int NOT NULL | Line of the rework job and its root.
+      - Soi varchar(50) NOT NULL | Rework job SOI.
+      - RootSoi varchar(50) NULL | Root job SOI.
+      - ReworkClass varchar(8) NOT NULL | NC, PU or CI (others → BAD_REWORK_CLASS).
+      - DefectOriginTeam nvarchar(80) NOT NULL | Team that originated the defect (non-empty).
+      - EvidenceRef nvarchar(256) NULL | Evidence reference; REQUIRED by admission (ORIGIN_EVIDENCE_REQUIRED) — NULL-able here so a missing reference is reported as a quarantine, not a failed load.
+      - ObservedAtUtc datetime2(6) NOT NULL | Visibility as-of.
+      - LoadedAtUtc datetime2(6) NOT NULL DEFAULT SYSUTCDATETIME() | Producer load time (audit; not projected).
+    pk: [SourceEventKey]
+    notes:
+      - Canonical projection (feed defect_evidence) — SOURCE_EVENT_KEY, LINE_NUMBER, SOI, ROOT_SOI, REWORK_CLASS, DEFECT_ORIGIN_TEAM, EVIDENCE_REF, OBSERVED_AT_UTC.
+
+  - name: focus_stage.GoalAmendment
+    domain: S02
+    kind: landing
+    purpose: >-
+      Approved, feasible emergency additions to a team-shift goal, decided during the shift. B = B0 + additions; B0 and
+      the original units never change. Required feed for official evaluation.
+    grain: one row per AmendmentKey
+    writer: focus_observation_producer (production control producer)
+    readers: [focus_evaluator (feed goal_amendments)]
+    lifecycle: producer_refreshed
+    retention: producer-owned (append-only history)
+    columns:
+      - AmendmentKey varchar(128) NOT NULL | Amendment id; names the new earning unit.
+      - Team nvarchar(80) NOT NULL | Team whose goal is amended.
+      - ShiftDate date NOT NULL | Shift start-date label.
+      - ShiftNumber tinyint NOT NULL | 1, 2 or 3 (others → BAD_SHIFT / OUT_OF_RANGE).
+      - WorkRefJson nvarchar(400) NOT NULL | One whole phase {line, soi, kind, ordinal} (no segment); must not already be in the goal or already added.
+      - StandardPersonMinutes int NOT NULL | Frozen standard person-minutes of the new unit (> 0).
+      - EffortBasis nvarchar(400) NOT NULL | How the minutes were derived (stored).
+      - FeasibilityRef nvarchar(400) NULL | Readiness/crew feasibility evidence; REQUIRED by admission (FEASIBILITY_REQUIRED).
+      - Authority nvarchar(128) NOT NULL | Approver.
+      - DecisionAtUtc datetime2(6) NOT NULL | Approval instant; must lie inside the shift window (SHIFT_NOT_STARTED / SHIFT_ENDED).
+      - Reason nvarchar(2000) NOT NULL | Reason.
+      - ObservedAtUtc datetime2(6) NOT NULL | Visibility as-of (the first build never re-parsed this column for amendments, claims and decisions, so such rows were visible at every as-of; the rebuild applies it to every feed).
+      - LoadedAtUtc datetime2(6) NOT NULL DEFAULT SYSUTCDATETIME() | Producer load time (audit; not projected).
+    pk: [AmendmentKey]
+    checks:
+      CK_StageGoalAmendment_Minutes: "StandardPersonMinutes > 0"
+    notes:
+      - Canonical projection (feed goal_amendments) — AMENDMENT_KEY, TEAM, SHIFT_DATE, SHIFT_NUMBER, WORK_REF, STANDARD_PERSON_MINUTES, EFFORT_BASIS, FEASIBILITY_REF, AUTHORITY, DECISION_AT_UTC, REASON, OBSERVED_AT_UTC.
+
+  - name: focus_stage.DisruptionClaim
+    domain: S02
+    kind: landing
+    purpose: >-
+      Claims that missed planned units were caused by one of exactly eight causes. A claim is evidence, never relief;
+      revisions and withdrawals are new keys naming the old one. Required feed for official evaluation.
+    grain: one row per ClaimKey
+    writer: focus_observation_producer (claims producer)
+    readers: [focus_evaluator (feed disruption_claims)]
+    lifecycle: producer_refreshed
+    retention: producer-owned (append-only history)
+    columns:
+      - ClaimKey varchar(128) NOT NULL | Claim id; referenced by decisions and by SupersedesClaimKey.
+      - Team nvarchar(80) NOT NULL | Team whose goal the claim is about.
+      - ShiftDate date NOT NULL | Shift start-date label.
+      - ShiftNumber tinyint NOT NULL | 1, 2 or 3.
+      - WorkRefsJson nvarchar(max) NOT NULL | JSON array (≥ 1) of work references to missed frozen units (no segment = every unit of the phase).
+      - Cause varchar(32) NOT NULL | LATE_PART, CROSS_TEAM_PREDECESSOR, SAME_TEAM_PREDECESSOR, CAPACITY_SHORTAGE, SKILL_SHORTAGE, DURATION_OVERRUN, REWORK_INJECTION or PLAN_CHURN (others → BAD_CAUSE).
+      - OriginTeam nvarchar(80) NULL | Origin team (rules per cause; REWORK_INJECTION needs cited defect evidence).
+      - ExecutingTeam nvarchar(80) NULL | Executing team (stored).
+      - EvidenceRefsJson nvarchar(max) NULL | JSON array of evidence references; NULL or [] = none. Required for SUBMITTED claims of every cause except SAME_TEAM_PREDECESSOR and DURATION_OVERRUN (EVIDENCE_REQUIRED).
+      - Notes nvarchar(2000) NULL | Required (≥ 10 characters) for submitted SAME_TEAM_PREDECESSOR and DURATION_OVERRUN.
+      - ClaimStatus varchar(16) NOT NULL | SUBMITTED or WITHDRAWN (PROPOSED is reserved for FOCUS's automatic claims).
+      - ReportedBy nvarchar(128) NOT NULL | Reporter (a decision by the same subject is SELF_REVIEW).
+      - ReportedAtUtc datetime2(6) NOT NULL | Report time; orders revisions.
+      - ObservedAtUtc datetime2(6) NOT NULL | Visibility as-of.
+      - SupersedesClaimKey varchar(128) NULL | Earlier claim of the same goal this one revises or withdraws.
+      - LoadedAtUtc datetime2(6) NOT NULL DEFAULT SYSUTCDATETIME() | Producer load time (audit; not projected).
+    pk: [ClaimKey]
+    notes:
+      - Canonical projection (feed disruption_claims) — CLAIM_KEY, TEAM, SHIFT_DATE, SHIFT_NUMBER, WORK_REFS, CAUSE, ORIGIN_TEAM, EXECUTING_TEAM, EVIDENCE_REFS, NOTES, STATUS, REPORTED_BY, REPORTED_AT_UTC, OBSERVED_AT_UTC, SUPERSEDES_CLAIM_KEY.
+
+  - name: focus_stage.ExcusalDecision
+    domain: S02
+    kind: landing
+    purpose: >-
+      Reviewed decisions on claims by an excusal decider who is not the claimant. Only effective APPROVED decisions
+      create relief (the union of approved units still missed). Appeals append superseding decisions. Required feed for
+      official evaluation.
+    grain: one row per DecisionKey
+    writer: focus_observation_producer (review workflow producer)
+    readers: [focus_evaluator (feed excusal_decisions)]
+    lifecycle: producer_refreshed
+    retention: producer-owned (append-only history)
+    columns:
+      - DecisionKey varchar(128) NOT NULL | Decision id; target of SupersedesDecisionKey.
+      - Team nvarchar(80) NOT NULL | Team whose goal is decided.
+      - ShiftDate date NOT NULL | Shift start-date label.
+      - ShiftNumber tinyint NOT NULL | 1, 2 or 3.
+      - ClaimKeysJson nvarchar(max) NOT NULL | JSON array of reviewed claim keys (all SUBMITTED claims of one goal).
+      - ApprovedWorkRefsJson nvarchar(max) NULL | JSON array of approved units; NULL or [] unless APPROVED (APPROVED needs ≥ 1).
+      - Decision varchar(16) NOT NULL | APPROVED, REJECTED or PENDING (others → BAD_DECISION).
+      - Authority nvarchar(128) NOT NULL | Reviewer subject (never a reviewed claim's reporter).
+      - AuthorityRole varchar(32) NOT NULL | Role used; must be excusal_decider (AUTHORITY_NOT_REVIEWER).
+      - DecisionAtUtc datetime2(6) NOT NULL | Decision time; orders effective decisions.
+      - Reason nvarchar(2000) NOT NULL | Reason (≥ 10 characters for REJECTED and exception approvals).
+      - ReviewTrack varchar(16) NULL | STANDARD or PLAN_CHURN; NULL derives PLAN_CHURN for PLAN_CHURN claims, else STANDARD.
+      - SupersedesDecisionKey varchar(128) NULL | Earlier decision of the same goal this appeal replaces (once only).
+      - ObservedAtUtc datetime2(6) NOT NULL | Visibility as-of.
+      - LoadedAtUtc datetime2(6) NOT NULL DEFAULT SYSUTCDATETIME() | Producer load time (audit; not projected).
+    pk: [DecisionKey]
+    notes:
+      - Canonical projection (feed excusal_decisions) — DECISION_KEY, TEAM, SHIFT_DATE, SHIFT_NUMBER, CLAIM_KEYS, APPROVED_WORK_REFS, DECISION, AUTHORITY, AUTHORITY_ROLE, DECISION_AT_UTC, REASON, REVIEW_TRACK, SUPERSEDES_DECISION_KEY, OBSERVED_AT_UTC.
+
+  - name: focus_stage.AttendanceEvidence
+    domain: S02
+    kind: landing
+    purpose: >-
+      Post-plan attendance evidence (call-offs). A planned crew member recorded absent, observed after the plan's source
+      cutoff, yields an automatic CAPACITY_SHORTAGE claim for the missed units (a claim, never relief). The first build
+      had no landing table, query or receipt value for this feed.
+    grain: one row per SourceEventKey (no revisions; a correction is a new record)
+    writer: focus_observation_producer (timekeeping producer)
+    readers: [focus_evaluator (feed attendance_evidence)]
+    lifecycle: producer_refreshed
+    retention: producer-owned (append-only history)
+    columns:
+      - SourceEventKey varchar(128) NOT NULL | Evidence key.
+      - PersonKey varchar(64) NOT NULL | Person (must match the admission's person keys exactly).
+      - ShiftDate date NOT NULL | Shift start-date label.
+      - ShiftNumber tinyint NOT NULL | 1, 2 or 3 (others → BAD_SHIFT).
+      - Present bit NOT NULL | 0 = call-off/absent; 1 = present (a later present record withdraws an automatic claim).
+      - Reason nvarchar(200) NULL | Reason text (first 200 characters).
+      - RecordedAtUtc datetime2(6) NOT NULL | When the source recorded it (latest per person and shift wins; must be ≤ ObservedAtUtc).
+      - ObservedAtUtc datetime2(6) NOT NULL | When the producer first knew it; counts only if after the plan's source cutoff.
+      - EvidenceRef nvarchar(256) NULL | Evidence reference; REQUIRED by admission (ATTENDANCE_EVIDENCE_REQUIRED).
+      - LoadedAtUtc datetime2(6) NOT NULL DEFAULT SYSUTCDATETIME() | Producer load time (audit; not projected).
+    pk: [SourceEventKey]
+    checks:
+      CK_StageAttendanceEvidence_Clocks: "RecordedAtUtc <= ObservedAtUtc"
+    notes:
+      - Canonical projection (feed attendance_evidence) — SOURCE_EVENT_KEY, PERSON_KEY, SHIFT_DATE, SHIFT_NUMBER, PRESENT, REASON, RECORDED_AT_UTC, OBSERVED_AT_UTC, EVIDENCE_REF.
+
+  - name: focus_stage.HoldingEvidence
+    domain: S02
+    kind: landing
+    purpose: >-
+      Post-plan certification revocation/reinstatement evidence. A revocation of a bundle cert effective before a
+      unit's planned end, observed after the plan's source cutoff and not reinstated before the planned start, yields
+      an automatic SKILL_SHORTAGE claim. The first build had no landing table, query or receipt value for this feed.
+    grain: one row per SourceEventKey (no revisions)
+    writer: focus_observation_producer (training/qualification producer)
+    readers: [focus_evaluator (feed holding_evidence)]
+    lifecycle: producer_refreshed
+    retention: producer-owned (append-only history)
+    columns:
+      - SourceEventKey varchar(128) NOT NULL | Evidence key.
+      - PersonKey varchar(64) NOT NULL | Person.
+      - CertCode varchar(100) NOT NULL | Certification (counts only if in the work's requirement bundle).
+      - EventKind varchar(16) NOT NULL | REVOKED or REINSTATED (others → BAD_HOLDING_EVENT).
+      - EffectiveAtUtc datetime2(6) NOT NULL | When it takes effect.
+      - ObservedAtUtc datetime2(6) NOT NULL | When the producer first knew it; a revocation counts only if after the plan's source cutoff.
+      - EvidenceRef nvarchar(256) NULL | Evidence reference; REQUIRED by admission (HOLDING_EVIDENCE_REQUIRED).
+      - LoadedAtUtc datetime2(6) NOT NULL DEFAULT SYSUTCDATETIME() | Producer load time (audit; not projected).
+    pk: [SourceEventKey]
+    notes:
+      - Canonical projection (feed holding_evidence) — SOURCE_EVENT_KEY, PERSON_KEY, CERT_CODE, EVENT, EFFECTIVE_AT_UTC, OBSERVED_AT_UTC, EVIDENCE_REF.

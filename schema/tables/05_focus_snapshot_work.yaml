@@ -1,0 +1,644 @@
+# Domain S05 — snapshot projections of the admitted WORK facts.
+#
+# Every table here is a normalized, read-only projection of one immutable focus.Snapshot (its PayloadGzip is the
+# authority the planner and validator read). Rows are written once by the source worker's projection step, after the
+# snapshot row exists and before the source head moves; they are verified by focus.Snapshot.ProjectionManifestSha
+# (row counts + SHA-256 over the canonical rows in key order) and can always be rebuilt from the payload. Retention may
+# purge them (kind SNAPSHOT_PROJECTION). SCENARIO-namespace snapshots are not projected.
+#
+# Nothing in SQL decides anything from these rows. Dashboards, SQL reporting and audits read them; the scheduler never does.
+tables:
+  - name: focus.SnapshotAircraft
+    domain: S05
+    kind: snapshot
+    purpose: >-
+      One row per aircraft line in a snapshot's census (every line with any non-complete job at the cut, D-32): the
+      census reconciliation by disposition, the admitted line calendar generation and bounds, the CS744 dates, the
+      delivery due instant (CS744 planned unload + 2 days to the end of that local day) and the calendar coverage gap.
+      Management, Project and Economics views and the objective status read it.
+    grain: one row per (SnapshotId, LineNumber)
+    writer: source worker (projection step of acquire_admit, before usp_PromoteSourceHead)
+    readers: [app reader (Fleet, Project, Management, Economics views), objective status, auditors]
+    lifecycle: mutable_projection
+    retention: >-
+      snapshots that are a source head, referenced by a plan accepted in the last 30 days, or captured in the last 14
+      days; older rows purged by the retention role (SNAPSHOT_PROJECTION) and rebuildable from focus.Snapshot.PayloadGzip
+    columns:
+      - SnapshotId varchar(80) NOT NULL | Owning snapshot.
+      - LineNumber int NOT NULL | Aircraft line (one aircraft).
+      - Site nvarchar(32) NOT NULL | Site part of every job key on the line (settings FOCUS_SITE or the scope receipt).
+      - Program nvarchar(32) NOT NULL | Program part of every job key on the line (settings FOCUS_PROGRAM or the scope receipt).
+      - CustomerCode varchar(10) NULL | First non-null CUSTOMER_CODE of the line's census rows (display; economics resolves its own customer).
+      - MinorModel varchar(10) NULL | First non-null MINOR_MODEL_IDENT of the line's census rows (template-edge effectivity, duration groups).
+      - SourceRows int NOT NULL | FOCUS_MASTER_TASK_LIST rows captured for the line (duplicates included).
+      - DuplicateSourceRows int NOT NULL | Extra rows of a repeated (LINE_NUMBER, SOI) pair; each makes its job QUARANTINED DUPLICATE_SOURCE_KEY.
+      - CensusJobs int NOT NULL | Distinct jobs (line, SOI) on the line.
+      - AdmittedOpenJobs int NOT NULL | Open jobs with disposition ADMITTED (forecast-eligible; some may be withheld from executable plans).
+      - VerifiedCompleteJobs int NOT NULL | COMPLETE anchors kept so successors can depend on them; never rescheduled.
+      - BlockedJobs int NOT NULL | Jobs BLOCKED (a needed fact is missing or invalid).
+      - QuarantinedJobs int NOT NULL | Jobs QUARANTINED (source rows contradict each other or cannot be read).
+      - ExcludedJobs int NOT NULL | Jobs EXCLUDED by an explicit, source-backed scope receipt.
+      - ExecutableOnlyJobs int NOT NULL | Admitted jobs withheld from EXECUTABLE plans only (e.g. PART_NOT_RECEIVED, STATUS_FORECAST_ONLY); still in FORECAST.
+      - ConditionalJobs int NOT NULL | Admitted jobs whose forecast rests on conditional facts (part ETA, virtual support, conditional predecessor).
+      - StatusCountsJson nvarchar(1000) NOT NULL | JSON object of raw SHOP_ORDER_STATUS text to row count for the line (exact text, no case folding).
+      - ScopeAdmission varchar(8) NOT NULL | ADMIT or EXCLUDE (scope receipt line decision; default ADMIT).
+      - ScopeReason nvarchar(200) NULL | Reason text of an EXCLUDE decision (required when ScopeAdmission = EXCLUDE).
+      - CalendarStatus varchar(12) NOT NULL | ADMITTED, MISSING (no active FOCUS_CDAY_OP_PLAN rows) or CONFLICT (more than one active LOAD_ID without an approved selector).
+      - CalendarLoadId int NULL | The one admitted active calendar generation (LOAD_ID).
+      - CalendarMinDate date NULL | First admitted calendar date (hard lower bound; never extended).
+      - CalendarMaxDate date NULL | Last admitted calendar date (hard upper bound; never extended).
+      - CalendarHoles int NOT NULL | Dates missing inside the admitted bounds (each is unusable; gap CALENDAR_HOLES).
+      - CalendarConflictDays int NOT NULL | Dates carrying two statuses inside the generation (each becomes UNKNOWN; gap CALENDAR_DAY_CONFLICT).
+      - CalendarRevision char(16) NULL | First 16 hex of the SHA-256 over (date, status, load id) of the admitted days.
+      - Cs744LoadDate date NULL | CS_OP_LOAD of the line's station-744 row in the same source run.
+      - Cs744UnloadDate date NULL | CS_OP_UNLOAD of the line's station-744 row in the same source run (the due anchor).
+      - DueProxyDate date NULL | Cs744UnloadDate + due.grace_days (2) calendar days (owner decision OD-06 / D-31; no other grace). Depends only on an unambiguous admitted CS744 unload date; a missing CS_OP_LOAD does not erase it.
+      - DueUtc datetime2(6) NULL | End of DueProxyDate as a local day in shift.timezone (America/New_York), i.e. the next local midnight converted to UTC. Lateness begins the next minute.
+      - DueState varchar(8) NOT NULL | KNOWN or UNKNOWN.
+      - DueUnknownReason varchar(48) NULL | First cause when DueState = UNKNOWN, e.g. CS_WINDOW_GAP (no CS744 row), CS_LOAD_CONFLICT, CS_ROW_CONFLICT, CS_CONVERSION_POLICY_MISSING, CS_UNLOAD_MISSING.
+      - CoverageGap varchar(32) NULL | CALENDAR_NO_DAYS_LEFT (no eligible shift ends after the cut) or CALENDAR_ENDS_BEFORE_DUE (the last eligible shift, OT window included, ends at or before DueUtc); NULL when neither (D-30, DEC-28).
+      - LastEligibleShiftEndUtc datetime2(6) NULL | Latest end (OT window end included) of an eligible shift after the cut on this line.
+    pk: [SnapshotId, LineNumber]
+    fks:
+      - {name: FK_SnapshotAircraft_Snapshot, cols: [SnapshotId], ref: "focus.Snapshot(SnapshotId)"}
+    checks:
+      CK_SnapshotAircraft_Census: "CensusJobs = AdmittedOpenJobs + VerifiedCompleteJobs + BlockedJobs + QuarantinedJobs + ExcludedJobs AND SourceRows = CensusJobs + DuplicateSourceRows AND CensusJobs >= 1"
+      CK_SnapshotAircraft_Counts: "DuplicateSourceRows >= 0 AND ExecutableOnlyJobs BETWEEN 0 AND AdmittedOpenJobs AND ConditionalJobs BETWEEN 0 AND AdmittedOpenJobs AND CalendarHoles >= 0 AND CalendarConflictDays >= 0"
+      CK_SnapshotAircraft_Scope: "ScopeAdmission IN ('ADMIT','EXCLUDE') AND (ScopeAdmission = 'ADMIT' OR ScopeReason IS NOT NULL)"
+      CK_SnapshotAircraft_Calendar: "CalendarStatus IN ('ADMITTED','MISSING','CONFLICT') AND ((CalendarStatus = 'ADMITTED' AND CalendarLoadId IS NOT NULL AND CalendarMinDate IS NOT NULL AND CalendarMaxDate >= CalendarMinDate) OR (CalendarStatus <> 'ADMITTED' AND CalendarLoadId IS NULL AND CalendarMinDate IS NULL AND CalendarMaxDate IS NULL))"
+      CK_SnapshotAircraft_Due: "DueState IN ('KNOWN','UNKNOWN') AND ((DueState = 'KNOWN' AND DueUtc IS NOT NULL AND DueProxyDate IS NOT NULL AND DueUnknownReason IS NULL) OR (DueState = 'UNKNOWN' AND DueUtc IS NULL AND DueUnknownReason IS NOT NULL))"
+      CK_SnapshotAircraft_Coverage: "CoverageGap IS NULL OR CoverageGap IN ('CALENDAR_NO_DAYS_LEFT','CALENDAR_ENDS_BEFORE_DUE')"
+      CK_SnapshotAircraft_Json: "ISJSON(StatusCountsJson) = 1"
+    indexes:
+      IX_SnapshotAircraft_Coverage: {cols: [SnapshotId, CoverageGap], include: [DueState, CalendarStatus]}
+    rules:
+      - The census always reconciles (CK_SnapshotAircraft_Census). Missing data is a gap, never a smaller fleet.
+      - The due is computed only from an ADMITTED station-744 fact of the same source run; a 744 row with a null CS_OP_LOAD, two active loads or disagreeing duplicates leaves the due UNKNOWN (first build conflict 10, resolved here).
+
+  - name: focus.SnapshotJob
+    domain: S05
+    kind: snapshot
+    purpose: >-
+      One row per census job (line + SOI, lossless) in a snapshot: native identity, source status and its class, team,
+      station, model, rework linkage and class, earliest/actual times, in-progress performed/remaining minutes, the flow
+      standard and simultaneous crew demand as sourced, the resolved duration (basis, scheduled elapsed, standard
+      person-minutes), QA requirements, and exactly one disposition with every reason. Job lists, job detail, readiness
+      reasons and the Schedule Budget view read it.
+    grain: one row per (SnapshotId, JobId)
+    writer: source worker (projection step of acquire_admit)
+    readers: [app reader (job list/detail, Team Lead reasons, IE, Supply Chain, Schedule Budget), auditors]
+    lifecycle: mutable_projection
+    retention: same as focus.SnapshotAircraft
+    columns:
+      - SnapshotId varchar(80) NOT NULL | Owning snapshot.
+      - JobId varchar(80) NOT NULL | JOB-<sha256 of the canonical JobKey (site, program, line, native SOI, revision, operation, effectivity)>.
+      - Site nvarchar(32) NOT NULL | JobKey site.
+      - Program nvarchar(32) NOT NULL | JobKey program.
+      - LineNumber int NOT NULL | Aircraft line.
+      - Soi varchar(40) NOT NULL | SHOP_ORDER_IDENTIFIER exactly as sourced (no trim, no case fold). The same SOI on two lines is two jobs.
+      - Revision varchar(64) NULL | Source revision when a source provides one; NULL means the source omitted it (never fabricated).
+      - Operation varchar(64) NULL | Source operation when provided; NULL means omitted.
+      - EffectiveFromDate date NULL | Source effectivity start when provided.
+      - EffectiveToDate date NULL | Source effectivity end when provided.
+      - Description nvarchar(500) NULL | SHOP_ORDER_DESCRIPTION (display).
+      - SourceStatus varchar(20) NULL | Raw SHOP_ORDER_STATUS text; NULL only for a DUPLICATE_SOURCE_KEY job, which keeps no row values (DC-14).
+      - StatusClass varchar(24) NOT NULL | Policy scope.status_classes result — TERMINAL_COMPLETE, OPEN, IN_PROGRESS, OPEN_FORECAST_ONLY, BLOCKED_HOLD, BLOCKED_SOURCE, BLOCKED_UNRELEASED, or UNKNOWN (quarantined UNKNOWN_STATUS; meanings are OD-13).
+      - Team nvarchar(80) NULL | Owning production team (NULL = TEAM_UNKNOWN, blocked). Staffing comes only from this team's pure pools.
+      - ControlStation varchar(10) NULL | CURRENT_CONTROL_STATION raw text; joined to the CS fact by (line, text). Non-digit text is CS_STATION_UNPARSEABLE.
+      - MinorModel varchar(10) NULL | MINOR_MODEL_IDENT (template effectivity, exact duration group).
+      - CustomerCode varchar(10) NULL | CUSTOMER_CODE (display).
+      - ParentSoi varchar(40) NULL | PARENT_SOI on the same line (part gating walks this chain to the root).
+      - RootSoi varchar(40) NULL | Root of the job's parent chain on the same line (the job itself when it has no parent).
+      - IsRework bit NULL | Source IS_REWORK flag as a real bit (never text truthiness).
+      - ReworkClass varchar(4) NULL | NC, PU or CI from the authoritative rework classification; NULL when not classified.
+      - DefectOriginTeam nvarchar(80) NULL | Team whose defect caused the rework (explicit evidence only; never the executing team).
+      - FirstAvailableUtc datetime2(6) NULL | FIRST_AVAILABLE converted through the dataset timezone policy and ceiled to the minute (no work before it).
+      - ActualStartUtc datetime2(6) NULL | ACT_START converted (history; never rewritten).
+      - ActualCompleteUtc datetime2(6) NULL | ACT_COMP converted; a COMPLETE anchor satisfies successors at min(ceil(ACT_COMP), cutoff), or the cutoff when null.
+      - PerformedElapsedMinutes int NULL | In-progress only — elapsed minutes already performed (focus_stage.WorkProgress).
+      - RemainingElapsedMinutes int NULL | In-progress only — elapsed minutes still to do (replaces flow/rework duration); must be > 0.
+      - CriticalFlowMinutes int NULL | FOCUS_FLOW_BUDGET.CRITICAL_FLOW_MINUTES for exactly (LINE_NUMBER, JOB_NUMBER), as sourced (NULL/≤0 preserved for display; the job is then blocked).
+      - TotalMechanics int NULL | FOCUS_FLOW_BUDGET.TOTAL_MECHANICS as sourced — the simultaneous crew (OD-01). NULL/0/negative preserved for display; the job is then blocked FLOW_CREW_INVALID.
+      - PrimaryMechanicCount int NULL | Sourced primary count (display/conflict check only; never the crew demand).
+      - AssistCount int NULL | Sourced assist count (display/conflict check only).
+      - TotalLaborMinutes int NULL | Sourced total labor person-minutes (display; standard effort only under basis TOTAL_LABOR_MINUTES).
+      - CrewDemand smallint NULL | Simultaneous distinct people every WORK phase needs (= TotalMechanics when valid); NULL when unavailable (never 1 by default).
+      - DurationBasis varchar(32) NULL | FLOW_CRITICAL_MINUTES, REMAINING_ELAPSED or ELAPSED_ACTIVE_EPISODES; NULL when no estimate exists.
+      - ScheduledElapsedMinutes int NULL | Whole scheduling minutes of production elapsed (ceiling applied only after the statistic was chosen).
+      - StandardPersonMinutes int NULL | Standard person effort of the production work (policy duration.standard_effort_basis; fixture ELAPSED_TIMES_CREW).
+      - DurationStatisticId varchar(80) NULL | Statistic used for NC/PU/CI rework (focus.SnapshotDurationStatistic).
+      - DurationGroupLevel varchar(16) NULL | EXACT, CLASS_TEAM or CLASS — the comparable group the rework estimate came from.
+      - FinalQaRequired bit NOT NULL | 1 when FOCUS_BUYOFF_PLAN.FINAL_QUALITY_INSP > 0 (one FINAL_QA phase of qa.final_minutes).
+      - InProcessQaRequired bit NOT NULL | 1 when FOCUS_BUYOFF_PLAN.IN_PROCESS_QUALITY_INSP > 0 (sourced holds totalling qa.total_ip_minutes required).
+      - IpHoldStatus varchar(24) NULL | NOT_REQUIRED, SOURCED, UNKNOWN_LOCATION, ALLOCATION_MISMATCH, DUPLICATE_POSITION or POSITION_INVALID.
+      - OtherBuyoffsJson nvarchar(400) NULL | JSON array of parallel buyoff kinds (MANUFACTURING, QUALITY, CC, ODAUNITMEMBER, PARTNER_QT).
+      - StartPhaseId varchar(80) NULL | First WORK phase (or the COMPLETE RELEASE node of an anchor) — the job's start endpoint.
+      - FinishPhaseId varchar(80) NULL | The job's RELEASE (AND) milestone — the job's finish endpoint.
+      - Disposition varchar(20) NOT NULL | Exactly one of VERIFIED_COMPLETE, EXCLUDED, QUARANTINED, BLOCKED, ADMITTED (that precedence).
+      - FirstReasonCode varchar(64) NULL | First reason code of the disposition (required unless ADMITTED or VERIFIED_COMPLETE).
+      - ReasonsJson nvarchar(max) NULL | JSON array of every quarantine/exclusion/block reason; each string is the CODE, a colon, then the detail.
+      - ExecutableEligible bit NOT NULL | 1 when ADMITTED and no executable-only reason applies.
+      - ExecutableOnlyReasonsJson nvarchar(max) NULL | JSON array of reasons withholding the job from EXECUTABLE plans while it stays in FORECAST.
+      - ConditionalReasonsJson nvarchar(max) NULL | JSON array of conditional facts the forecast relies on.
+      - SourceEvidenceRef varchar(160) NOT NULL | <SourceDatasetId>#<ordinal> of the census row that built the job (a DUPLICATE_SOURCE_KEY job lists every ordinal, comma-separated).
+    pk: [SnapshotId, JobId]
+    unique:
+      UX_SnapshotJob_NativeKey: [SnapshotId, Site, Program, LineNumber, Soi, Revision, Operation]
+    nulls_collide: [UX_SnapshotJob_NativeKey]   # an omitted (NULL) revision/operation is part of the native key; two rows with the same key are one job (DUPLICATE_SOURCE_KEY)
+    fks:
+      - {name: FK_SnapshotJob_Aircraft, cols: [SnapshotId, LineNumber], ref: "focus.SnapshotAircraft(SnapshotId, LineNumber)"}
+      - {name: FK_SnapshotJob_Statistic, cols: [SnapshotId, DurationStatisticId], ref: "focus.SnapshotDurationStatistic(SnapshotId, StatisticId)"}
+    checks:
+      CK_SnapshotJob_Disposition: "Disposition IN ('VERIFIED_COMPLETE','EXCLUDED','QUARANTINED','BLOCKED','ADMITTED')"
+      CK_SnapshotJob_Reason: "Disposition IN ('ADMITTED','VERIFIED_COMPLETE') OR FirstReasonCode IS NOT NULL"
+      CK_SnapshotJob_Executable: "ExecutableEligible = 0 OR Disposition = 'ADMITTED'"
+      CK_SnapshotJob_StatusClass: "StatusClass IN ('TERMINAL_COMPLETE','OPEN','IN_PROGRESS','OPEN_FORECAST_ONLY','BLOCKED_HOLD','BLOCKED_SOURCE','BLOCKED_UNRELEASED','UNKNOWN')"
+      CK_SnapshotJob_Complete: "(Disposition = 'VERIFIED_COMPLETE' AND StatusClass = 'TERMINAL_COMPLETE') OR Disposition <> 'VERIFIED_COMPLETE'"
+      CK_SnapshotJob_ReworkClass: "ReworkClass IS NULL OR ReworkClass IN ('NC','PU','CI')"
+      CK_SnapshotJob_Duration: "(DurationBasis IS NULL AND ScheduledElapsedMinutes IS NULL) OR (DurationBasis IN ('FLOW_CRITICAL_MINUTES','REMAINING_ELAPSED','ELAPSED_ACTIVE_EPISODES') AND ScheduledElapsedMinutes > 0)"
+      CK_SnapshotJob_Crew: "CrewDemand IS NULL OR CrewDemand >= 1"
+      CK_SnapshotJob_Progress: "(RemainingElapsedMinutes IS NULL OR RemainingElapsedMinutes > 0) AND (PerformedElapsedMinutes IS NULL OR PerformedElapsedMinutes >= 0)"
+      CK_SnapshotJob_GroupLevel: "DurationGroupLevel IS NULL OR DurationGroupLevel IN ('EXACT','CLASS_TEAM','CLASS')"
+      CK_SnapshotJob_IpHold: "IpHoldStatus IS NULL OR IpHoldStatus IN ('NOT_REQUIRED','SOURCED','UNKNOWN_LOCATION','ALLOCATION_MISMATCH','DUPLICATE_POSITION','POSITION_INVALID')"
+      CK_SnapshotJob_Json: "ISJSON(ReasonsJson) = 1 AND ISJSON(ExecutableOnlyReasonsJson) = 1 AND ISJSON(ConditionalReasonsJson) = 1 AND ISJSON(OtherBuyoffsJson) = 1"
+    indexes:
+      IX_SnapshotJob_LineDisposition: {cols: [SnapshotId, LineNumber, Disposition], include: [Soi, Team, FirstReasonCode, ExecutableEligible]}
+      IX_SnapshotJob_TeamDisposition: {cols: [SnapshotId, Team, Disposition], include: [LineNumber, Soi, FirstReasonCode]}
+      IX_SnapshotJob_Reason: {cols: [SnapshotId, Disposition, FirstReasonCode], include: [LineNumber, Soi]}
+    rules:
+      - ISJSON on a NULL column yields NULL, which a CHECK accepts; NULL JSON columns mean "none".
+      - A job is never dropped from the census to make a plan feasible; a dropped open job would silently stop holding back its successors.
+
+  - name: focus.SnapshotPhase
+    domain: S05
+    kind: snapshot
+    purpose: >-
+      The typed phases of every job: WORK segments (split at sourced in-process hold points, then into near-equal pieces
+      of at most duration.max_segment_minutes), IP_QA holds (45 minutes TOTAL across the job's sourced holds), one
+      FINAL_QA of 45 minutes, parallel OTHER_BUYOFF branches and the zero-work RELEASE (AND) milestone every successor
+      waits on. Production elapsed and standard effort are conserved back to the job.
+    grain: one row per (SnapshotId, PhaseId)
+    writer: source worker (projection step of acquire_admit)
+    readers: [app reader (job detail, Quality view, Schedule Budget), auditors]
+    lifecycle: mutable_projection
+    retention: same as focus.SnapshotAircraft
+    columns:
+      - SnapshotId varchar(80) NOT NULL | Owning snapshot.
+      - PhaseId varchar(80) NOT NULL | PHS-<sha256 of the canonical PhaseKey (JobKey, kind, ordinal)>.
+      - JobId varchar(80) NOT NULL | Owning job.
+      - LineNumber int NOT NULL | Aircraft line.
+      - PhaseKind varchar(16) NOT NULL | WORK, IP_QA, FINAL_QA, OTHER_BUYOFF or RELEASE.
+      - Ordinal int NOT NULL | Ordinal within the phase kind for the job (0-based).
+      - SequenceInJob int NOT NULL | Position in the job's phase list (main chain first, then parallel branches, RELEASE last).
+      - IsParallelBranch bit NOT NULL | 1 for OTHER_BUYOFF branches (they start after the last WORK segment and run beside FINAL_QA).
+      - BuyoffKind varchar(16) NULL | OTHER_BUYOFF kind — MANUFACTURING, QUALITY, CC, ODAUNITMEMBER or PARTNER_QT.
+      - HoldAfterWorkMinutes int NULL | IP_QA only — production minutes from the job start (inspection time excluded) after which the hold sits.
+      - HoldEvidenceRef nvarchar(256) NULL | IP_QA only — sourced hold evidence (focus_stage.InspectionHold EVIDENCE_REF or hold#ordinal).
+      - ElapsedMinutes int NOT NULL | Active elapsed minutes of the phase (0 for RELEASE and for a WORK placeholder whose duration is unavailable).
+      - StandardPersonMinutes int NOT NULL | Standard person effort (WORK — segment minutes × crew, or the exact apportioned total-labor basis; QA — the phase minutes; RELEASE — 0).
+      - ParentElapsedMinutes int NOT NULL | Total production elapsed of the job's remaining work (conservation reference; WORK segments sum to it).
+      - CrewDemand smallint NOT NULL | Distinct simultaneous people (WORK — the job's crew demand, 0 = unavailable; QA kinds — 1 qualified inspector; RELEASE — 0).
+      - RoleCode varchar(16) NOT NULL | MECHANIC (WORK), INSPECTOR (QA kinds) or NONE (RELEASE).
+      - DemandTeam nvarchar(80) NULL | Pool team the demand is drawn from (WORK — the job's team; QA kinds — policy qa.inspector_team).
+      - Status varchar(12) NOT NULL | OPEN, or COMPLETE for the RELEASE node of a verified-complete anchor.
+      - BlockedReasonsJson nvarchar(max) NULL | JSON array of the job's blocking reasons (copied onto each phase for quick reads).
+      - ConditionalReasonsJson nvarchar(max) NULL | JSON array of the job's conditional facts.
+      - Label nvarchar(200) NOT NULL | Human label, e.g. "1303/ROOT3 in-process hold @40".
+    pk: [SnapshotId, PhaseId]
+    unique:
+      UX_SnapshotPhase_JobKindOrdinal: [SnapshotId, JobId, PhaseKind, Ordinal]
+    fks:
+      - {name: FK_SnapshotPhase_Job, cols: [SnapshotId, JobId], ref: "focus.SnapshotJob(SnapshotId, JobId)"}
+    checks:
+      CK_SnapshotPhase_Kind: "PhaseKind IN ('WORK','IP_QA','FINAL_QA','OTHER_BUYOFF','RELEASE')"
+      CK_SnapshotPhase_Shape: "(PhaseKind = 'RELEASE' AND ElapsedMinutes = 0 AND StandardPersonMinutes = 0 AND CrewDemand = 0 AND RoleCode = 'NONE') OR (PhaseKind IN ('IP_QA','FINAL_QA','OTHER_BUYOFF') AND ElapsedMinutes > 0 AND CrewDemand = 1 AND RoleCode = 'INSPECTOR') OR (PhaseKind = 'WORK' AND ElapsedMinutes >= 0 AND CrewDemand >= 0 AND RoleCode = 'MECHANIC')"
+      CK_SnapshotPhase_Buyoff: "(PhaseKind = 'OTHER_BUYOFF' AND IsParallelBranch = 1 AND BuyoffKind IN ('MANUFACTURING','QUALITY','CC','ODAUNITMEMBER','PARTNER_QT')) OR (PhaseKind <> 'OTHER_BUYOFF' AND IsParallelBranch = 0 AND BuyoffKind IS NULL)"
+      CK_SnapshotPhase_Hold: "(PhaseKind = 'IP_QA' AND HoldAfterWorkMinutes > 0) OR (PhaseKind <> 'IP_QA' AND HoldAfterWorkMinutes IS NULL)"
+      CK_SnapshotPhase_Status: "Status IN ('OPEN','COMPLETE') AND (Status = 'OPEN' OR PhaseKind = 'RELEASE')"
+      CK_SnapshotPhase_Values: "Ordinal >= 0 AND SequenceInJob >= 0 AND StandardPersonMinutes >= 0 AND ParentElapsedMinutes >= 0"
+      CK_SnapshotPhase_Json: "ISJSON(BlockedReasonsJson) = 1 AND ISJSON(ConditionalReasonsJson) = 1"
+    indexes:
+      IX_SnapshotPhase_Job: {cols: [SnapshotId, JobId, SequenceInJob], include: [PhaseKind, ElapsedMinutes, CrewDemand]}
+      IX_SnapshotPhase_KindLine: {cols: [SnapshotId, PhaseKind, LineNumber], include: [JobId, ElapsedMinutes]}
+    rules:
+      - IP_QA minutes of one job sum to exactly qa.total_ip_minutes (45), never 45 per hold; FINAL_QA is a separate 45 (C10, C11).
+      - Sum of WORK ElapsedMinutes of a job equals its ParentElapsedMinutes; sum of WORK StandardPersonMinutes equals the job's StandardPersonMinutes (V1 conservation).
+
+  - name: focus.SnapshotEdge
+    domain: S05
+    kind: snapshot
+    purpose: >-
+      Every typed precedence edge of the snapshot's graph — instantiated model-template edges (only where both endpoints
+      exist on the line with matching effectivity; never a cross-join), bridged template edges through tasks a line does
+      not carry, phase-chain and AND-release edges, rework injections and holds, and part-release gates — with the raw
+      source type and hardness, signed lag and evidence. No edge is ever deleted to break a cycle.
+    grain: one row per (SnapshotId, EdgeId)
+    writer: source worker (projection step of acquire_admit)
+    readers: [app reader (job detail predecessors/successors, Supply Chain impact), auditors]
+    lifecycle: mutable_projection
+    retention: same as focus.SnapshotAircraft
+    columns:
+      - SnapshotId varchar(80) NOT NULL | Owning snapshot.
+      - EdgeId varchar(80) NOT NULL | EDG-<sha256(from node, to node, type, lag, basis)>.
+      - FromNodeId varchar(80) NOT NULL | Predecessor node — a phase id (PHS-…) or a release milestone id (REL-…).
+      - ToNodeId varchar(80) NOT NULL | Successor node — a phase id.
+      - FromJobId varchar(80) NULL | Predecessor job (NULL when the predecessor is a milestone).
+      - ToJobId varchar(80) NOT NULL | Successor job.
+      - LineNumber int NOT NULL | Aircraft line (edges never cross lines).
+      - EdgeType varchar(16) NOT NULL | FS (pred.finish + lag <= succ.start), SS (pred.start + lag <= succ.start), FF (pred.finish + lag <= succ.finish), SF (pred.start + lag <= succ.finish), CONCURRENT or NONCONCURRENT.
+      - LagMinutes int NOT NULL | Signed lag in minutes (negative kept; never clamped to 0).
+      - IsHard bit NOT NULL | 1 = enforced; 0 = advisory (recorded, not enforced unless policy edges.advisory_mandatory).
+      - Basis varchar(32) NOT NULL | SOURCE_PNET, BRIDGED_PNET, PHASE_CHAIN, QA_PARALLEL_BRANCH, AND_RELEASE, REWORK_INJECTED, REWORK_CONTINUATION_HOLD, REWORK_CLOSURE_HOLD, REWORK_REOPENED_ROOT or PART_RELEASE.
+      - RawRelationshipType varchar(30) NULL | FOCUS_PNET_DAG.RELATIONSHIP_TYPE text for template edges.
+      - RawIsHard char(1) NULL | FOCUS_PNET_DAG.IS_HARD for template edges.
+      - ConcurrencyMode varchar(20) NULL | For CONCURRENT/NONCONCURRENT — the admitted policy mode (REQUIRED_OVERLAP, NO_OVERLAP, SAME_START).
+      - BridgedTaskCount int NULL | BRIDGED_PNET only — number of uncarried tasks bridged (lags summed along the binding path).
+      - EvidenceRefsJson nvarchar(max) NOT NULL | JSON array of evidence references (dataset ordinals, rework/part records).
+    pk: [SnapshotId, EdgeId]
+    fks:
+      - {name: FK_SnapshotEdge_Snapshot, cols: [SnapshotId], ref: "focus.Snapshot(SnapshotId)"}
+    checks:
+      CK_SnapshotEdge_Type: "EdgeType IN ('FS','SS','FF','SF','CONCURRENT','NONCONCURRENT')"
+      CK_SnapshotEdge_Basis: "Basis IN ('SOURCE_PNET','BRIDGED_PNET','PHASE_CHAIN','QA_PARALLEL_BRANCH','AND_RELEASE','REWORK_INJECTED','REWORK_CONTINUATION_HOLD','REWORK_CLOSURE_HOLD','REWORK_REOPENED_ROOT','PART_RELEASE')"
+      CK_SnapshotEdge_Nodes: "FromNodeId <> ToNodeId"
+      CK_SnapshotEdge_Concurrency: "(EdgeType IN ('CONCURRENT','NONCONCURRENT') AND ConcurrencyMode IN ('REQUIRED_OVERLAP','NO_OVERLAP','SAME_START')) OR (EdgeType NOT IN ('CONCURRENT','NONCONCURRENT') AND ConcurrencyMode IS NULL)"
+      CK_SnapshotEdge_Bridge: "(Basis = 'BRIDGED_PNET' AND BridgedTaskCount >= 1) OR (Basis <> 'BRIDGED_PNET' AND BridgedTaskCount IS NULL)"
+      CK_SnapshotEdge_Json: "ISJSON(EvidenceRefsJson) = 1"
+    indexes:
+      IX_SnapshotEdge_To: {cols: [SnapshotId, ToJobId], include: [FromJobId, EdgeType, LagMinutes, IsHard, Basis]}
+      IX_SnapshotEdge_From: {cols: [SnapshotId, FromJobId], include: [ToJobId, EdgeType, IsHard, Basis]}
+
+  - name: focus.SnapshotReworkLink
+    domain: S05
+    kind: snapshot
+    purpose: >-
+      One row per rework child (NC/PU/CI) on a line: its resolved root (classification ROOT_SOI preferred, else the NEO
+      parent), link status, the injected gate (child release → unstarted root start, or a continuation/closure hold on a
+      started root, or a re-evidence gate on a reopened root) and the explicit defect-origin team.
+    grain: one row per (SnapshotId, ChildJobId)
+    writer: source worker (projection step of acquire_admit)
+    readers: [app reader (job detail, Quality and IE views, disruption attribution displays), auditors]
+    lifecycle: mutable_projection
+    retention: same as focus.SnapshotAircraft
+    columns:
+      - SnapshotId varchar(80) NOT NULL | Owning snapshot.
+      - ChildJobId varchar(80) NOT NULL | Rework child job.
+      - LineNumber int NOT NULL | Line of child and root (no cross-line links).
+      - ChildSoi varchar(40) NOT NULL | Child SOI as sourced.
+      - RootSoi varchar(40) NULL | Resolved root SOI (NULL when unresolved).
+      - ParentSoi varchar(40) NULL | NEO_GRAPH_REWORK.PARENT_SOI as sourced.
+      - RootJobId varchar(80) NULL | Resolved root job.
+      - ReworkClass varchar(4) NULL | NC, PU or CI (focus_stage.ReworkClassification).
+      - ChildSourceStatus varchar(30) NULL | NEO CHILD_STATUS text; disagreement with the census makes the root executable-only REWORK_STATUS_CONFLICT.
+      - LinkStatus varchar(12) NOT NULL | LINKED, QUARANTINED (REWORK_LINK_CONFLICT or REWORK_CYCLE) or UNRESOLVED (REWORK_ROOT_UNRESOLVED).
+      - InjectionBasis varchar(32) NOT NULL | REWORK_INJECTED, REWORK_CONTINUATION_HOLD, REWORK_CLOSURE_HOLD, REWORK_REOPENED_ROOT, or NONE (child complete or link not LINKED).
+      - DefectOriginTeam nvarchar(80) NULL | Explicit defect-origin team (never inferred from DAG direction or the executing crew).
+      - ReasonsJson nvarchar(1000) NULL | JSON array of reasons (conflict, cycle, status disagreement).
+      - EvidenceRef nvarchar(256) NULL | Classification evidence reference.
+    pk: [SnapshotId, ChildJobId]
+    fks:
+      - {name: FK_SnapshotReworkLink_Job, cols: [SnapshotId, ChildJobId], ref: "focus.SnapshotJob(SnapshotId, JobId)"}
+    checks:
+      CK_SnapshotReworkLink_Status: "LinkStatus IN ('LINKED','QUARANTINED','UNRESOLVED')"
+      CK_SnapshotReworkLink_Basis: "InjectionBasis IN ('REWORK_INJECTED','REWORK_CONTINUATION_HOLD','REWORK_CLOSURE_HOLD','REWORK_REOPENED_ROOT','NONE') AND (LinkStatus = 'LINKED' OR InjectionBasis = 'NONE')"
+      CK_SnapshotReworkLink_Root: "LinkStatus = 'UNRESOLVED' OR RootJobId IS NOT NULL"
+      CK_SnapshotReworkLink_Class: "ReworkClass IS NULL OR ReworkClass IN ('NC','PU','CI')"
+      CK_SnapshotReworkLink_Json: "ISJSON(ReasonsJson) = 1"
+
+  - name: focus.SnapshotReleaseMilestone
+    domain: S05
+    kind: snapshot
+    purpose: >-
+      Zero-work release milestones that gate job starts — part releases (one per linked shortage), and any QA, rework or
+      engineering release a source provides — with forecast versus confirmed readiness and a precision-aware floor. An
+      ETA or ECD is a conditional forecast floor; only a confirmed receipt makes a release CONFIRMED.
+    grain: one row per (SnapshotId, MilestoneId)
+    writer: source worker (projection step of acquire_admit)
+    readers: [app reader (Supply Chain view, job detail), auditors]
+    lifecycle: mutable_projection
+    retention: same as focus.SnapshotAircraft
+    columns:
+      - SnapshotId varchar(80) NOT NULL | Owning snapshot.
+      - MilestoneId varchar(80) NOT NULL | REL-<sha256(kind, line, source record)> (transport id).
+      - NativeKey varchar(40) NOT NULL | Native milestone key, e.g. R:PART:50501 (kind and source record), as quoted in labels and evidence.
+      - Kind varchar(12) NOT NULL | PART, QA, REWORK or ENGINEERING.
+      - LineNumber int NOT NULL | Aircraft line.
+      - Label nvarchar(200) NOT NULL | e.g. "Part DEMO-P-0001 for 1305/CHILD5".
+      - ReleaseStatus varchar(12) NOT NULL | CONFIRMED (receipt evidenced), CONDITIONAL (ETA/ECD forecast floor, never received), REVOKED (a later REOPENED event revoked the receipt; floor = the later of the ETA/ECD floor and the reopen minute) or UNKNOWN (no current receipt and no ETA or ECD, a reopened receipt included; blocks every plan, DC-04).
+      - FloorPrecision varchar(12) NOT NULL | TIMESTAMP (receipt or timed ETA), DATE (date-only ECD) or NONE.
+      - ForecastFloorUtc datetime2(6) NULL | Earliest instant a successor may start in a FORECAST — timed ETA ceiled to the minute, or the next local midnight after a date-only ECD (end of the ECD local day).
+      - ReadyAtUtc datetime2(6) NULL | Confirmed ready instant (receipt time ceiled to the minute); required when CONFIRMED.
+      - ReopenedAtUtc datetime2(6) NULL | Latest reopen after a receipt (revokes confirmation; floors move to at least this instant). Set on REVOKED, and on UNKNOWN when the reopened shortage has no ETA or ECD.
+      - SourceRecordId int NULL | PART only — FOCUS_ETRACS_ACTIVE.RECORD_ID.
+      - ScopeJobIdsJson nvarchar(max) NOT NULL | JSON array of the jobs gated (the used-on job and every ancestor through PARENT_SOI to the root; verified-complete jobs skipped).
+      - ReasonCodesJson nvarchar(1000) NOT NULL | JSON array — DATE_ONLY_ECD_FLOOR, TIMED_ETA, PAST_ECD_NOT_RECEIPT, UNKNOWN_ECD, SHORTAGE_DELETED, REOPENED, ROOT_CHAIN_CYCLE, SOURCE_ROW_INVALID.
+      - EvidenceRefsJson nvarchar(max) NOT NULL | JSON array of shortage/event evidence references.
+    pk: [SnapshotId, MilestoneId]
+    fks:
+      - {name: FK_SnapshotReleaseMilestone_Snapshot, cols: [SnapshotId], ref: "focus.Snapshot(SnapshotId)"}
+    checks:
+      CK_SnapshotReleaseMilestone_Kind: "Kind IN ('PART','QA','REWORK','ENGINEERING')"
+      CK_SnapshotReleaseMilestone_Status: "ReleaseStatus IN ('CONFIRMED','CONDITIONAL','REVOKED','UNKNOWN') AND FloorPrecision IN ('TIMESTAMP','DATE','NONE')"
+      CK_SnapshotReleaseMilestone_Floors: "(ReleaseStatus = 'CONFIRMED' AND ReadyAtUtc IS NOT NULL AND ForecastFloorUtc = ReadyAtUtc AND ReopenedAtUtc IS NULL AND FloorPrecision = 'TIMESTAMP') OR (ReleaseStatus = 'CONDITIONAL' AND ReadyAtUtc IS NULL AND ReopenedAtUtc IS NULL AND ForecastFloorUtc IS NOT NULL AND FloorPrecision IN ('TIMESTAMP','DATE')) OR (ReleaseStatus = 'REVOKED' AND ReadyAtUtc IS NULL AND ReopenedAtUtc IS NOT NULL AND ForecastFloorUtc IS NOT NULL AND FloorPrecision IN ('TIMESTAMP','DATE')) OR (ReleaseStatus = 'UNKNOWN' AND ReadyAtUtc IS NULL AND ForecastFloorUtc IS NULL AND FloorPrecision = 'NONE')"
+      CK_SnapshotReleaseMilestone_Part: "Kind <> 'PART' OR SourceRecordId IS NOT NULL"
+      CK_SnapshotReleaseMilestone_Json: "ISJSON(ScopeJobIdsJson) = 1 AND ISJSON(ReasonCodesJson) = 1 AND ISJSON(EvidenceRefsJson) = 1"
+    unique:
+      UX_SnapshotReleaseMilestone_NativeKey: [SnapshotId, NativeKey]
+    indexes:
+      IX_SnapshotReleaseMilestone_LineStatus: {cols: [SnapshotId, LineNumber, ReleaseStatus], include: [Kind, ForecastFloorUtc, ReadyAtUtc]}
+    rules:
+      - A past ECD is never a receipt (PAST_ECD_NOT_RECEIPT). EXECUTABLE plans require CONFIRMED releases for every own and ancestor milestone (C25, C26).
+
+  - name: focus.SnapshotPartShortage
+    domain: S05
+    kind: snapshot
+    purpose: >-
+      Every active shortage row (FOCUS_ETRACS_ACTIVE) in a snapshot, including null ECD and blank USED_ON, with how its
+      used-on scope resolved (exact SOI on the same line, then the child-to-root chain), its shortage status and its
+      release milestone. An unresolved used-on scope makes every non-complete job on the line executable-only
+      MATERIAL_SCOPE_UNRESOLVED and conditional.
+    grain: one row per (SnapshotId, RecordId)
+    writer: source worker (projection step of acquire_admit)
+    readers: [app reader (Supply Chain view, aircraft and job detail), auditors]
+    lifecycle: mutable_projection
+    retention: same as focus.SnapshotAircraft
+    columns:
+      - SnapshotId varchar(80) NOT NULL | Owning snapshot.
+      - RecordId int NOT NULL | FOCUS_ETRACS_ACTIVE.RECORD_ID.
+      - LineNumber int NOT NULL | Aircraft line.
+      - ItemNumber varchar(50) NULL | Part number (display).
+      - UsedOnSoi varchar(50) NULL | USED_ON as sourced (NULL or whitespace-only = blank).
+      - UsedOnJobId varchar(80) NULL | Job matched EXACTLY (no trim) to (line, USED_ON); NULL when unresolved.
+      - RootJobId varchar(80) NULL | Root of the used-on job's PARENT_SOI chain.
+      - ScopeJobCount int NOT NULL | Jobs the release gates (used-on job + ancestors, verified-complete skipped).
+      - ShortageStatus varchar(20) NOT NULL | LINKED (release CONDITIONAL), RECEIVED (CONFIRMED), REOPENED (REVOKED), UNKNOWN_ECD (UNKNOWN) or UNRESOLVED_USED_ON (no release; the line's open jobs are executable-only and conditional).
+      - EcdDate date NULL | ETRAC_ECD (a predicted part date; never a receipt).
+      - EtaUtc datetime2(6) NULL | Latest ETA event instant (focus_stage.PartEvent EVENT = ETA).
+      - ReceivedAtUtc datetime2(6) NULL | Receipt instant (EVENT = RECEIVED or DELETED).
+      - ReopenedAtUtc datetime2(6) NULL | Reopen instant after a receipt (EVENT = REOPENED).
+      - ReleaseMilestoneId varchar(80) NULL | Release milestone built for the shortage (NULL when the used-on scope is unresolved).
+      - SourceReasonCode varchar(10) NULL | FOCUS_ETRACS_ACTIVE.REASON_CODE (display only).
+      - SourceTeam nvarchar(80) NULL | FOCUS_ETRACS_ACTIVE.TEAM (display only).
+      - CreatedDate date NULL | ETRAC_CREATED_DT (display).
+      - ReasonCodesJson nvarchar(1000) NOT NULL | JSON array — UNRESOLVED_USED_ON, USED_ON_NOT_IN_CENSUS, UNKNOWN_ECD, DATE_ONLY_ECD_FLOOR, TIMED_ETA, PAST_ECD_NOT_RECEIPT, SHORTAGE_DELETED, REOPENED, ROOT_CHAIN_CYCLE, SOURCE_ROW_INVALID.
+      - SourceEvidenceRef varchar(160) NOT NULL | <SourceDatasetId>#<ordinal> of the shortage row.
+    pk: [SnapshotId, RecordId]
+    fks:
+      - {name: FK_SnapshotPartShortage_Aircraft, cols: [SnapshotId, LineNumber], ref: "focus.SnapshotAircraft(SnapshotId, LineNumber)"}
+      - {name: FK_SnapshotPartShortage_Milestone, cols: [SnapshotId, ReleaseMilestoneId], ref: "focus.SnapshotReleaseMilestone(SnapshotId, MilestoneId)"}
+    checks:
+      CK_SnapshotPartShortage_Status: "ShortageStatus IN ('LINKED','UNRESOLVED_USED_ON','UNKNOWN_ECD','RECEIVED','REOPENED')"
+      CK_SnapshotPartShortage_Scope: "(ShortageStatus = 'UNRESOLVED_USED_ON' AND UsedOnJobId IS NULL AND ReleaseMilestoneId IS NULL) OR (ShortageStatus <> 'UNRESOLVED_USED_ON' AND UsedOnJobId IS NOT NULL AND ReleaseMilestoneId IS NOT NULL)"
+      CK_SnapshotPartShortage_Count: "ScopeJobCount >= 0"
+      CK_SnapshotPartShortage_Json: "ISJSON(ReasonCodesJson) = 1"
+    indexes:
+      IX_SnapshotPartShortage_LineStatus: {cols: [SnapshotId, LineNumber, ShortageStatus], include: [UsedOnSoi, EcdDate, ReleaseMilestoneId]}
+
+  - name: focus.SnapshotDurationEpisode
+    domain: S05
+    kind: snapshot
+    purpose: >-
+      Every completed comparable rework episode (NC/PU/CI) offered to the snapshot's duration statistics, admitted or
+      excluded with its reason: active elapsed (running-max union of all owners' clocks), person effort (sum of each
+      owner's own union), cycle (first-on to last-off), class, team, model and crew context. It is the evidence behind
+      focus.SnapshotDurationStatistic and the input of the SQL parity view.
+    grain: one row per (SnapshotId, EpisodeSeq)
+    writer: source worker (projection step of acquire_admit)
+    readers: [app reader (IE view), SQL parity view, auditors]
+    lifecycle: mutable_projection
+    retention: same as focus.SnapshotAircraft
+    columns:
+      - SnapshotId varchar(80) NOT NULL | Owning snapshot.
+      - EpisodeSeq int NOT NULL | Ordinal of the episode row in the captured dataset (duplicates are distinct rows and are reported).
+      - EpisodeKey nvarchar(256) NOT NULL | Producer episode key.
+      - ReworkClass varchar(4) NOT NULL | NC, PU or CI.
+      - Team nvarchar(80) NULL | Team context (must equal a job's TEAM text to join its group).
+      - MinorModel varchar(10) NULL | Model context (exact group only).
+      - Crew smallint NULL | Crew context (exact group only; compared with the job's TOTAL_MECHANICS).
+      - ActiveElapsedMinutesDisplay decimal(19,6) NULL | Active elapsed minutes at 6 dp (exact Fraction in the snapshot payload); NULL when unparseable.
+      - PersonEffortMinutesDisplay decimal(19,6) NULL | Person effort minutes at 6 dp (descriptive only).
+      - CycleMinutesDisplay decimal(19,6) NULL | Cycle minutes at 6 dp (descriptive only).
+      - SourceStatus varchar(32) NOT NULL | Producer status text (only exact verified_complete is admitted).
+      - CompletedAtUtc datetime2(6) NULL | Verified completion instant (required for admission).
+      - Admitted bit NOT NULL | 1 when the episode entered the statistics.
+      - ExclusionReason varchar(32) NULL | ELAPSED_INVALID, STATUS_<VALUE> (e.g. STATUS_REOPENED, STATUS_UNVERIFIED), ELAPSED_NONPOSITIVE or COMPLETED_AT_MISSING (first failing check in that order).
+      - SourceEvidenceRef varchar(160) NOT NULL | <SourceDatasetId>#<ordinal> of the episode row.
+    pk: [SnapshotId, EpisodeSeq]
+    fks:
+      - {name: FK_SnapshotDurationEpisode_Snapshot, cols: [SnapshotId], ref: "focus.Snapshot(SnapshotId)"}
+    checks:
+      CK_SnapshotDurationEpisode_Class: "ReworkClass IN ('NC','PU','CI')"
+      CK_SnapshotDurationEpisode_Admitted: "(Admitted = 1 AND ExclusionReason IS NULL AND ActiveElapsedMinutesDisplay > 0 AND CompletedAtUtc IS NOT NULL) OR (Admitted = 0 AND ExclusionReason IS NOT NULL)"
+      CK_SnapshotDurationEpisode_Values: "(PersonEffortMinutesDisplay IS NULL OR PersonEffortMinutesDisplay >= 0) AND (CycleMinutesDisplay IS NULL OR CycleMinutesDisplay > 0) AND (Crew IS NULL OR Crew >= 1)"
+    indexes:
+      IX_SnapshotDurationEpisode_Group: {cols: [SnapshotId, ReworkClass, Team, Admitted], include: [MinorModel, Crew, ActiveElapsedMinutesDisplay, CompletedAtUtc]}
+
+  - name: focus.SnapshotDurationStatistic
+    domain: S05
+    kind: snapshot
+    purpose: >-
+      Descriptive statistics of one comparable rework group (exact class+team+model+crew, then the approved broader
+      class+team and class groups) under one policy: raw/admitted/excluded counts, mean, P50, P55, P75, P90 by
+      continuous percentile, the P75 order-statistic interval, the sample window, sufficiency (minimum sample) and
+      staleness, and the selected statistic (default P75) with its ceiled scheduling minutes. A statistic toggle is a new
+      policy and a new snapshot; issued goals keep the statistics they were made from.
+    grain: one row per (SnapshotId, StatisticId)
+    writer: source worker (projection step of acquire_admit)
+    readers: [app reader (IE view, job detail), SQL parity view, auditors]
+    lifecycle: mutable_projection
+    retention: same as focus.SnapshotAircraft
+    columns:
+      - SnapshotId varchar(80) NOT NULL | Owning snapshot.
+      - StatisticId varchar(80) NOT NULL | DUR-<sha256(policy id, group level, class, team, model, crew)>.
+      - PolicyId varchar(80) NOT NULL | Policy revision the statistic is bound to (the selected statistic and minimum sample live in it).
+      - GroupLevel varchar(16) NOT NULL | EXACT (class, team, MODEL=, CREW=), CLASS_TEAM or CLASS.
+      - ReworkClass varchar(4) NOT NULL | NC, PU or CI.
+      - Team nvarchar(80) NULL | Team (NULL at CLASS level).
+      - MinorModel varchar(10) NULL | Model (EXACT level only).
+      - Crew smallint NULL | Crew (EXACT level only).
+      - GroupKeySha char(64) NOT NULL | SHA-256 of the canonical group key.
+      - MeasurementBasis varchar(16) NOT NULL | ELAPSED_ACTIVE (the only consumed basis; never person effort divided by crew).
+      - RawCount int NOT NULL | Episodes offered to the group.
+      - AdmittedCount int NOT NULL | Episodes admitted.
+      - ExcludedCount int NOT NULL | Episodes excluded (RawCount − AdmittedCount).
+      - ExclusionsJson nvarchar(1000) NOT NULL | JSON object of exclusion reason to count.
+      - MeanMinutes decimal(19,6) NULL | Mean active elapsed (persisted 6 dp half-even; exact Fraction in the payload). Need not lie between P55 and P75.
+      - P50Minutes decimal(19,6) NULL | Continuous percentile p = 0.50 (h = (n − 1)p; x_lo + (h − lo)(x_hi − x_lo)).
+      - P55Minutes decimal(19,6) NULL | Continuous percentile p = 0.55 (user requirement to persist).
+      - P75Minutes decimal(19,6) NULL | Continuous percentile p = 0.75 (the default consumed statistic).
+      - P90Minutes decimal(19,6) NULL | Continuous percentile p = 0.90.
+      - P75LowerMinutes decimal(19,6) NULL | Lower bound of the distribution-free order-statistic interval for P75.
+      - P75UpperMinutes decimal(19,6) NULL | Upper bound of that interval.
+      - ConfidenceLevel decimal(4,3) NOT NULL | Interval coverage target (policy duration.confidence_level; fixture 0.900).
+      - SampleStartUtc datetime2(6) NULL | Earliest admitted completion.
+      - SampleEndUtc datetime2(6) NULL | Newest admitted completion (staleness is measured from it).
+      - Sufficient bit NOT NULL | AdmittedCount >= duration.minimum_fixture_sample (30, manual_specified).
+      - Stale bit NOT NULL | (cutoff − SampleEndUtc) in days > duration.stale_after_days (365, fixture_default).
+      - Usable bit NOT NULL | Sufficient = 1 and Stale = 0. An unusable group is never replaced by a flat default.
+      - SelectedStatistic varchar(8) NOT NULL | P50, P55, MEAN, P75 or P90 (policy duration.default_statistic; default P75).
+      - SelectedMinutes decimal(19,6) NULL | Value of the selected statistic (6 dp; exact in the payload).
+      - ScheduledTicks int NULL | Whole scheduling minutes = ceiling of the exact selected value (e.g. 51.75 → 52); NULL when not usable.
+      - SourceSha char(64) NOT NULL | SHA-256 of the admitted episode keys and values.
+      - MethodSha char(64) NOT NULL | SHA-256 of the method description (union, percentile, rounding, grouping version).
+    pk: [SnapshotId, StatisticId]
+    fks:
+      - {name: FK_SnapshotDurationStatistic_Snapshot, cols: [SnapshotId], ref: "focus.Snapshot(SnapshotId)"}
+      - {name: FK_SnapshotDurationStatistic_Policy, cols: [PolicyId], ref: "focus.Policy(PolicyId)"}
+    unique:
+      UX_SnapshotDurationStatistic_Group: [SnapshotId, PolicyId, GroupKeySha]
+    checks:
+      CK_SnapshotDurationStatistic_Level: "GroupLevel IN ('EXACT','CLASS_TEAM','CLASS') AND ReworkClass IN ('NC','PU','CI')"
+      CK_SnapshotDurationStatistic_Shape: "(GroupLevel = 'EXACT' AND Team IS NOT NULL AND MinorModel IS NOT NULL AND Crew IS NOT NULL) OR (GroupLevel = 'CLASS_TEAM' AND Team IS NOT NULL AND MinorModel IS NULL AND Crew IS NULL) OR (GroupLevel = 'CLASS' AND Team IS NULL AND MinorModel IS NULL AND Crew IS NULL)"
+      CK_SnapshotDurationStatistic_Basis: "MeasurementBasis = 'ELAPSED_ACTIVE'"
+      CK_SnapshotDurationStatistic_Counts: "RawCount = AdmittedCount + ExcludedCount AND AdmittedCount >= 0 AND ExcludedCount >= 0"
+      CK_SnapshotDurationStatistic_Order: "AdmittedCount = 0 OR (P50Minutes <= P55Minutes AND P55Minutes <= P75Minutes AND P75Minutes <= P90Minutes)"
+      CK_SnapshotDurationStatistic_Empty: "AdmittedCount > 0 OR (MeanMinutes IS NULL AND P50Minutes IS NULL AND P75Minutes IS NULL AND SelectedMinutes IS NULL)"
+      CK_SnapshotDurationStatistic_Usable: "Usable = CASE WHEN Sufficient = 1 AND Stale = 0 THEN 1 ELSE 0 END AND (Usable = 0 OR (SelectedMinutes > 0 AND ScheduledTicks >= 1))"
+      CK_SnapshotDurationStatistic_Selected: "SelectedStatistic IN ('P50','P55','MEAN','P75','P90')"
+      CK_SnapshotDurationStatistic_Confidence: "ConfidenceLevel > 0 AND ConfidenceLevel < 1"
+      CK_SnapshotDurationStatistic_Json: "ISJSON(ExclusionsJson) = 1"
+    rules:
+      - The mean is not asserted to lie between P55 and P75 (a skewed sample with mean > P75 is legitimate, A18).
+      - SQL Server recomputes mean/P50/P55/P75/P90 with PERCENTILE_CONT over focus.SnapshotDurationEpisode in a parity view; any difference above 0.000001 minute after 6-dp rounding fails the parity test (C09).
+
+  - name: focus.SnapshotCalendarDay
+    domain: S05
+    kind: snapshot
+    purpose: >-
+      The admitted per-line operating calendar of a snapshot: one row per line and date inside the admitted generation's
+      bounds (holes projected explicitly as HOLE), with the raw status, position and generation, and the shift
+      eligibility decisions (S1/S2 need a WORKING date; S3 is allowed on a WORKING date, or on a nonworking date only
+      when the same line's next date is evidenced WORKING).
+    grain: one row per (SnapshotId, LineNumber, CalendarDate)
+    writer: source worker (projection step of acquire_admit)
+    readers: [app reader (Project view, Capacity, calendar drill-down), auditors]
+    lifecycle: mutable_projection
+    retention: same as focus.SnapshotAircraft
+    columns:
+      - SnapshotId varchar(80) NOT NULL | Owning snapshot.
+      - LineNumber int NOT NULL | Aircraft line.
+      - CalendarDate date NOT NULL | Calendar date (compared with each shift's LOCAL start date).
+      - DayStatus varchar(12) NOT NULL | WORKING, WEEKEND, NONWORKING, UNKNOWN (unrecognized or conflicting status) or HOLE (missing inside bounds). Only WORKING is eligible.
+      - RawDayStatus nvarchar(15) NULL | DAY_STATUS text as sourced (NULL for HOLE rows).
+      - Position nvarchar(10) NULL | POSITION as sourced (used only by CS offset mode).
+      - LoadId int NOT NULL | The admitted generation (LOAD_ID).
+      - S12Decision varchar(24) NOT NULL | Shift 1/2 eligibility — WORKDAY, NONWORKING_DAY or CALENDAR_DATE_UNKNOWN.
+      - S3Decision varchar(24) NOT NULL | Shift 3 eligibility — WORKDAY, S3_EXCEPTION (nonworking date, next date WORKING), S3_NONWORKING, S3_NEXT_DAY_UNKNOWN or CALENDAR_DATE_UNKNOWN.
+      - LastModifiedDate date NULL | LAST_MODIFIED_DT as sourced.
+    pk: [SnapshotId, LineNumber, CalendarDate]
+    fks:
+      - {name: FK_SnapshotCalendarDay_Aircraft, cols: [SnapshotId, LineNumber], ref: "focus.SnapshotAircraft(SnapshotId, LineNumber)"}
+    checks:
+      CK_SnapshotCalendarDay_Status: "DayStatus IN ('WORKING','WEEKEND','NONWORKING','UNKNOWN','HOLE')"
+      CK_SnapshotCalendarDay_S12: "S12Decision IN ('WORKDAY','NONWORKING_DAY','CALENDAR_DATE_UNKNOWN') AND ((DayStatus = 'WORKING' AND S12Decision = 'WORKDAY') OR (DayStatus IN ('WEEKEND','NONWORKING') AND S12Decision = 'NONWORKING_DAY') OR (DayStatus IN ('UNKNOWN','HOLE') AND S12Decision = 'CALENDAR_DATE_UNKNOWN'))"
+      CK_SnapshotCalendarDay_S3: "S3Decision IN ('WORKDAY','S3_EXCEPTION','S3_NONWORKING','S3_NEXT_DAY_UNKNOWN','CALENDAR_DATE_UNKNOWN') AND ((DayStatus = 'WORKING' AND S3Decision = 'WORKDAY') OR (DayStatus IN ('WEEKEND','NONWORKING') AND S3Decision IN ('S3_EXCEPTION','S3_NONWORKING','S3_NEXT_DAY_UNKNOWN')) OR (DayStatus IN ('UNKNOWN','HOLE') AND S3Decision = 'CALENDAR_DATE_UNKNOWN'))"
+      CK_SnapshotCalendarDay_Hole: "(DayStatus = 'HOLE' AND RawDayStatus IS NULL) OR DayStatus <> 'HOLE'"
+
+  - name: focus.SnapshotShift
+    domain: S05
+    kind: snapshot
+    purpose: >-
+      Every physical shift instance in the snapshot horizon for the site: S1 06:00, S2 14:30, S3 23:00 local
+      (America/New_York), labeled by their LOCAL START DATE, with independently built UTC endpoints (DST changes real
+      elapsed time), protected windows, open regular windows, the regular cap (min of nominal 430/430/340 and the open
+      physical minutes), the no-start cutoff coordinate and instant, and the OT window. Line eligibility comes from
+      focus.SnapshotCalendarDay; personal OT authorization and attendance come from the workforce projection.
+    grain: one row per (SnapshotId, ShiftId)
+    writer: source worker (projection step of acquire_admit)
+    readers: [app reader (Shift Book, My Day, Worker Gantt headers, Capacity), auditors]
+    lifecycle: mutable_projection
+    retention: same as focus.SnapshotAircraft
+    columns:
+      - SnapshotId varchar(80) NOT NULL | Owning snapshot.
+      - ShiftId varchar(48) NOT NULL | <site>:<local start date>:S<n>, e.g. DEMO:2026-10-26:S1.
+      - Site nvarchar(32) NOT NULL | Site.
+      - ShiftDate date NOT NULL | Local start-date label (S3 belongs to the date it starts, at 23:00).
+      - ShiftNumber tinyint NOT NULL | 1, 2 or 3.
+      - TimeZone varchar(64) NOT NULL | IANA zone the local times are built in (policy shift.timezone).
+      - StartLocal datetime2(0) NOT NULL | Local wall-clock start (naive, in TimeZone).
+      - StartUtc datetime2(6) NOT NULL | Start instant (local start converted independently to UTC).
+      - EndUtc datetime2(6) NOT NULL | End instant (local start + wall minutes, converted independently to UTC).
+      - WallMinutes int NOT NULL | Real elapsed minutes between StartUtc and EndUtc (differs from 510/510/420 across a DST change).
+      - NominalRegularMinutes int NOT NULL | Policy shift.regular_minutes for the shift number (430, 430, 340).
+      - OpenRegularMinutes int NOT NULL | Physical minutes in open regular windows (wall time minus protected windows).
+      - RegularCapMinutes int NOT NULL | min(NominalRegularMinutes, OpenRegularMinutes) — never an extra hour of work after a DST change.
+      - NoStartCutoffCoord int NOT NULL | max(0, RegularCapMinutes − shift.no_start_buffer_minutes (30)) in open-regular-minute coordinates.
+      - NoStartCutoffUtc datetime2(6) NOT NULL | Earliest instant whose coordinate equals the cutoff (a start at it is allowed; one minute later is not).
+      - RegularWindowsJson nvarchar(1000) NOT NULL | JSON array of [startUtc, endUtc] open regular windows.
+      - ProtectedWindowsJson nvarchar(1000) NOT NULL | JSON array of [startUtc, endUtc, kind] protected windows (PRE, BREAK, LUNCH, POST).
+      - OtWindowStartUtc datetime2(6) NULL | Start of the physical OT window (fixture anchor WALL_END).
+      - OtWindowEndUtc datetime2(6) NULL | End of the physical OT window.
+      - OtMaxMinutes int NOT NULL | Policy shift.maximum_ot_minutes (60); a person may use OT only with an authorization.
+      - DstAdjusted bit NOT NULL | 1 when the wall minutes or the regular cap differ from nominal because of a DST change.
+    pk: [SnapshotId, ShiftId]
+    fks:
+      - {name: FK_SnapshotShift_Snapshot, cols: [SnapshotId], ref: "focus.Snapshot(SnapshotId)"}
+    checks:
+      CK_SnapshotShift_Number: "ShiftNumber BETWEEN 1 AND 3"
+      CK_SnapshotShift_Interval: "StartUtc < EndUtc AND WallMinutes > 0"
+      CK_SnapshotShift_Cap: "RegularCapMinutes <= NominalRegularMinutes AND RegularCapMinutes <= OpenRegularMinutes AND RegularCapMinutes >= 0 AND OpenRegularMinutes <= WallMinutes"
+      CK_SnapshotShift_Cutoff: "NoStartCutoffCoord BETWEEN 0 AND RegularCapMinutes AND NoStartCutoffUtc >= StartUtc AND NoStartCutoffUtc <= EndUtc"
+      CK_SnapshotShift_Ot: "(OtWindowStartUtc IS NULL AND OtWindowEndUtc IS NULL) OR (OtWindowStartUtc >= EndUtc AND OtWindowEndUtc > OtWindowStartUtc)"
+      CK_SnapshotShift_OtMax: "OtMaxMinutes BETWEEN 0 AND 60"
+      CK_SnapshotShift_Json: "ISJSON(RegularWindowsJson) = 1 AND ISJSON(ProtectedWindowsJson) = 1"
+    unique:
+      UX_SnapshotShift_DateNumber: [SnapshotId, Site, ShiftDate, ShiftNumber]
+
+  - name: focus.SnapshotControlStationFact
+    domain: S05
+    kind: snapshot
+    purpose: >-
+      The control-station facts a snapshot needs — one per (line, station text) of every non-complete job plus (line,
+      "744") for every census line — built ONLY from FOCUS_CS_WINDOWS rows of the same source run: raw reference
+      positions and signed offsets, resolved load/unload dates, the selected active load, the earliest authorized start
+      (feasibility), the station gate date (recognition pressure, not a deadline), an optional hard latest, and for
+      station 744 the delivery-due proxy. Gaps and conflicts are explicit; nothing is filled from another line, station
+      or the calendar.
+    grain: one row per (SnapshotId, LineNumber, StationText)
+    writer: source worker (projection step of acquire_admit)
+    readers: [app reader (Project view, job detail), validator lineage audits, auditors]
+    lifecycle: mutable_projection
+    retention: same as focus.SnapshotAircraft
+    columns:
+      - SnapshotId varchar(80) NOT NULL | Owning snapshot.
+      - LineNumber int NOT NULL | Aircraft line.
+      - StationText varchar(10) NOT NULL | Station as the job carries it (CURRENT_CONTROL_STATION text), or '744' for the due proxy.
+      - ControlStation int NULL | Station parsed as an integer (NULL when the text is not all digits → CS_STATION_UNPARSEABLE).
+      - IsDueStation bit NOT NULL | 1 for the due-proxy station (policy due.proxy_station = 744).
+      - Mbu nvarchar(15) NULL | MBU of the selected row.
+      - LoadId int NULL | Selected active load (NULL for gaps and conflicts).
+      - ActiveLoadIdsJson nvarchar(200) NULL | JSON array of every active LOAD_ID seen for the pair (two or more = CS_LOAD_CONFLICT; never MAX).
+      - LoadRefPos nvarchar(5) NULL | LOAD_REF_POS as sourced (kept and compared by the validator).
+      - LoadOffset int NULL | LOAD_OFFSET as sourced (sign preserved).
+      - CsOpLoadDate date NULL | CS_OP_LOAD as sourced (RESOLVED mode earliest date).
+      - UnloadRefPos nvarchar(5) NULL | UNLOAD_REF_POS as sourced.
+      - UnloadOffset int NULL | UNLOAD_OFFSET as sourced (sign preserved).
+      - CsOpUnloadDate date NULL | CS_OP_UNLOAD as sourced (gate date; for 744 the due anchor).
+      - DateMode varchar(24) NOT NULL | Policy cs.date_mode — RESOLVED or OFFSET_FROM_REFERENCE.
+      - DateSemanticsStatus varchar(16) NOT NULL | CONFIRMED (owner decided) or UNCONFIRMED (OD-05 open; live jobs are executable-only CS_DATE_SEMANTICS_UNCONFIRMED).
+      - SourceTimezone varchar(64) NULL | Zone used to turn CS dates into instants (dataset policy); NULL = CS_SOURCE_TIMEZONE_MISSING.
+      - FactStatus varchar(16) NOT NULL | ADMITTED, GAP, CONFLICT or POLICY_MISSING.
+      - ReasonCode varchar(48) NULL | CS_WINDOW_GAP, CS_LOAD_CONFLICT, CS_ROW_CONFLICT, CS_EARLIEST_MISSING, CS_ANCHOR_UNRESOLVED, CS_CONVERSION_POLICY_MISSING, CS_SOURCE_TIMEZONE_MISSING or CS_STATION_UNPARSEABLE.
+      - EarliestUtc datetime2(6) NULL | Earliest authorized start (local midnight of the earliest date, policy cs.date_instant LOCAL_MIDNIGHT).
+      - GateDate date NULL | Station gate date (recognition pressure; past and day-zero gates retained).
+      - HardLatestUtc datetime2(6) NULL | Hard latest work boundary — only when policy cs.hard_latest is not NONE.
+      - DueProxyDate date NULL | IsDueStation only — CsOpUnloadDate + due.grace_days (2) calendar days, applied once. Set whenever the unload date is unambiguous and resolved, even if the earliest date is missing.
+      - DueUtc datetime2(6) NULL | IsDueStation only — end of DueProxyDate as a local day in shift.timezone, converted to UTC.
+      - SourceDatasetId varchar(80) NOT NULL | The cs_windows dataset of the SAME source run (lineage; A06).
+      - SourceRowOrdinalsJson nvarchar(400) NULL | JSON array of the raw row ordinals considered.
+    pk: [SnapshotId, LineNumber, StationText]
+    fks:
+      - {name: FK_SnapshotControlStationFact_Aircraft, cols: [SnapshotId, LineNumber], ref: "focus.SnapshotAircraft(SnapshotId, LineNumber)"}
+      - {name: FK_SnapshotControlStationFact_Dataset, cols: [SourceDatasetId], ref: "focus.SourceDataset(SourceDatasetId)"}
+    checks:
+      CK_SnapshotControlStationFact_Status: "FactStatus IN ('ADMITTED','GAP','CONFLICT','POLICY_MISSING')"
+      CK_SnapshotControlStationFact_Admitted: "(FactStatus = 'ADMITTED' AND ReasonCode IS NULL AND LoadId IS NOT NULL AND EarliestUtc IS NOT NULL AND ControlStation IS NOT NULL) OR (FactStatus <> 'ADMITTED' AND ReasonCode IS NOT NULL)"
+      CK_SnapshotControlStationFact_Reason: "ReasonCode IS NULL OR ReasonCode IN ('CS_WINDOW_GAP','CS_LOAD_CONFLICT','CS_ROW_CONFLICT','CS_EARLIEST_MISSING','CS_ANCHOR_UNRESOLVED','CS_CONVERSION_POLICY_MISSING','CS_SOURCE_TIMEZONE_MISSING','CS_STATION_UNPARSEABLE')"
+      CK_SnapshotControlStationFact_Mode: "DateMode IN ('RESOLVED','OFFSET_FROM_REFERENCE') AND DateSemanticsStatus IN ('CONFIRMED','UNCONFIRMED')"
+      CK_SnapshotControlStationFact_Due: "(IsDueStation = 1 OR (DueProxyDate IS NULL AND DueUtc IS NULL)) AND (DueUtc IS NULL OR (DueProxyDate IS NOT NULL AND (FactStatus = 'ADMITTED' OR (FactStatus = 'GAP' AND ReasonCode IN ('CS_EARLIEST_MISSING','CS_ANCHOR_UNRESOLVED')))))"
+      CK_SnapshotControlStationFact_Json: "ISJSON(ActiveLoadIdsJson) = 1 AND ISJSON(SourceRowOrdinalsJson) = 1"
+    indexes:
+      IX_SnapshotControlStationFact_Status: {cols: [SnapshotId, FactStatus], include: [LineNumber, StationText, ReasonCode]}
+    rules:
+      - Earliest authorized start is feasibility; the gate is recognition pressure; the due (744 only) is economics. They are never merged or widened across stations (C12).
+      - A fact whose dataset is not the snapshot's own run fails admission (CS_GENERATION_MISMATCH / E_CS CS_FACT_FOREIGN_RUN).

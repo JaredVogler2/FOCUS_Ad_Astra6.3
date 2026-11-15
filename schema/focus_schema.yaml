@@ -1,0 +1,186 @@
+# FOCUS + Gridiron — SQL Server schema authority (root file)
+#
+# This file and every file in schema/tables/ are the ONE authority for every table FOCUS reads or writes.
+# tools/schema_tool.py validates them and generates:
+#   sql/ddl/*.sql                 CREATE SCHEMA / TABLE / constraints / indexes / MS_Description properties
+#   docs/sql/*.md                 the data dictionary (one page per domain + INDEX.md)
+#   schema/object_allowlist.json  the only object names the application's SQL layer may reference
+# Hand-written views, procedures, triggers and grants live in sql/programmability/ and are listed under
+# `programmability` below so the allowlist covers them too.
+#
+# Never edit generated files. Edit YAML, run `python tools/schema_tool.py generate`, commit both.
+
+spec_version: 1
+target: "SQL Server 2022 (16.x), database compatibility level 160"
+default_database: SHARED
+
+conventions:
+  identifiers: >-
+    Every FOCUS-generated entity id is a deterministic, content-derived string `PREFIX-<64 lowercase hex>` stored
+    as varchar(80): the SHA-256 of the canonical identity tuple (or of the canonical payload for immutable artifacts).
+    Replaying the same input yields the same id, so idempotent retries are natural. uniqueidentifier is NOT used for
+    FOCUS ids (the first build mixed uniqueidentifier columns with digest ids in code; that mismatch is removed).
+    Prefixes are registered in docs/sql/00_SCHEMA_GUIDE.md.
+  native_keys: >-
+    Company identifiers (SOI, line number, BEMS id, cert code) are stored exactly as the source wrote them — no trim,
+    case-fold or suffix removal — in columns named after the source meaning (Soi, LineNumber, BemsId, CertCode).
+    Joins never normalize text implicitly.
+  time: >-
+    All instants are UTC datetime2(6) in columns ending `Utc`; intervals are half-open [StartUtc, EndUtc).
+    Calendar dates are `date` columns ending `Date` or `Day`. A local wall-clock value is only stored with a `Local`
+    suffix and an explicit IANA zone column. Source datetime2 values without zone stay raw in landing tables and
+    are converted only by the declared source-timezone policy.
+  money: >-
+    Authority is exact: integer cents or exact rationals {num,den} inside canonical payloads. SQL decimal columns
+    ending `Display` are projections for filtering and reporting only; no code reads authority from them.
+  payloads: >-
+    Canonical artifacts are UTF-8 canonical JSON (sorted keys, compact separators, no NaN/Infinity, decimals as
+    strings, rationals as {num,den}). `ContentSha` is the SHA-256 (lowercase hex) of the uncompressed canonical bytes.
+    Large payloads are stored gzip-compressed in `PayloadGzip` (compatible with T-SQL DECOMPRESS); small ones in
+    `Payload`. Readback always decompresses and re-hashes before trusting a payload.
+  mutability: >-
+    History is append-only. Corrections append a superseding row (Supersedes… column) or an explicit VOIDED/CORRECTION
+    fact. Heads move only by optimistic `Version + 1` under sp_getapplock. Projections (lifecycle mutable_projection)
+    are caches rebuilt from immutable records and are the only rows retention may delete, plus the owner-approved
+    exception for per-unit evaluation evidence after 90 days (D-25).
+  naming: >-
+    Schemas are lowercase; FOCUS-owned tables and columns are PascalCase; source tables keep their verified names.
+    Constraint and index names are globally unique: PK_<schema>_<Table>, UX_…, FK_…, CK_…, IX_…, DF_<schema>_<Table>_<Column>.
+  errors: >-
+    THROW numbers are unique per object and registered in docs/sql/00_SCHEMA_GUIDE.md (the first build reused 51700
+    in two triggers).
+
+schemas:
+  WEB_APP:
+    role: source (existing, company-owned, read-only to FOCUS)
+    description: >-
+      Existing company tables verified read-only on 2026-10-27 (server SQL-D-22D10090, database SHARED). FOCUS never
+      creates, alters, truncates or writes them in production. The DDL here builds a replica for disposable test
+      databases only.
+  IE787:
+    role: source (existing HR reference, read-only to FOCUS)
+    description: >-
+      HR reference tables verified on 2026-10-27 (documented columns only). Reference assignment candidates, never proof
+      of current attendance. Private HR fields are never extracted.
+  focus_stage:
+    role: landing (producer-owned supplemental feeds)
+    description: >-
+      Feeds FOCUS needs that do not exist in WEB_APP today (rosters, attendance evidence, requirement census,
+      inspection hold locations, part receipts, work progress, lifecycle/actuals/claims/decisions, …). Company
+      producers write them; the FOCUS source and evaluator workers read them. Every feed has a producer receipt row
+      that affirms completeness or certified-empty; an empty table without a receipt is UNKNOWN, never empty.
+  focus:
+    role: application (FOCUS-owned)
+    description: >-
+      Control, source runs, immutable planning snapshots and their normalized projections, plans, validation,
+      publication, commitments, observations, evaluations, rollups, recognition and analytics.
+  gridiron:
+    role: application (Gridiron, FOCUS-owned)
+    description: >-
+      The Gridiron performance league. Derived only from canonical FOCUS facts (accepted plans, verified
+      completions, canonical team-shift evaluations). It never computes a second score of record.
+
+# Domain files are created in this order; foreign keys to a later domain are deferred to 99_deferred_foreign_keys.sql.
+domains:
+  - id: S01
+    file: 01_source_web_app
+    title: "Existing company source tables (WEB_APP, read-only)"
+    reference_only: true
+    description: >-
+      The 28 verified source contracts FOCUS reads (work scope, precedence, rework, flow budget, inspections,
+      calendars, control-station windows, parts shortages, labor, certifications, workforce, economics), plus the
+      two HR reference tables. Columns, types, lengths and nullability are exactly as verified on 2026-10-27.
+      Readers use explicit projections; a mismatch at runtime is SCHEMA_DRIFT, never a guessed column.
+  - id: S02
+    file: 02_landing_supplemental_feeds
+    title: "Supplemental producer feeds (focus_stage landing tables)"
+    description: >-
+      Producer-owned landing tables for every fact the planner, validator or evaluator needs that no WEB_APP table
+      carries. One receipt table affirms each feed's completeness. These are the 'staging contract' a company data
+      team implements; until a producer exists the feed is NOT_PROBED and its readiness gap is reported.
+  - id: S03
+    file: 03_focus_control
+    title: "FOCUS control: migrations, policies, workers, pipelines, outbox, retention"
+    description: >-
+      Operational control tables: the migration ledger, immutable policy revisions, worker runs (commands and
+      background jobs), the pre-shift pipeline and its durable steps, the append-only outbox and retention runs.
+  - id: S04
+    file: 04_focus_source_runs
+    title: "Source runs, datasets, heads, readiness gaps and planning snapshots"
+    description: >-
+      Atomic acquisition: one CAPTURING→COMPLETE|REJECTED run per data cut, every dataset's receipt and compressed
+      canonical rows, the scoped source head (moves forward only, only to COMPLETE runs), readiness gaps by code,
+      schema discovery findings and the immutable PlanningSnapshot header.
+  - id: S05
+    file: 05_focus_snapshot_work
+    title: "Snapshot projections: aircraft, jobs, phases, precedence, parts, durations, calendars, control stations"
+    description: >-
+      Normalized, immutable-per-snapshot projections of the admitted work facts. They exist for dashboards,
+      SQL reporting and audit. The planner reads the canonical snapshot payload; these tables are rebuilt from it
+      and verified by row-count and hash manifests.
+  - id: S06
+    file: 06_focus_snapshot_workforce
+    title: "Snapshot projections: people, teams, org chart, pools, availability, certifications and eligibility"
+    description: >-
+      Certs-to-jobs (requirement bundles), certs-to-people (normalized holdings with validity intervals),
+      eligible-people-per-job (qualified person × job phase role with the qualified interval and reasons), pure
+      team/shift/day pools, availability, team inference and the org chart (superintendent per team).
+  - id: S07
+    file: 07_focus_snapshot_economics
+    title: "Snapshot projections: economics terms, rates and due dates per aircraft"
+    description: >-
+      The one resolved economics term per aircraft (daily late-delivery rate from the owner's airline economic
+      proxy table, due instant = CS744 planned unload + 2 days to end of local day), with authority labels, and the
+      list of aircraft that cannot be priced. Unknown stays unknown.
+  - id: S08
+    file: 08_focus_planning
+    title: "Planning runs, candidate plans and validation receipts"
+    description: >-
+      Every candidate plan the scheduler produces (executable, forecast, scenario), its lexicographic objective
+      summary, and every independent validation receipt with normalized violations.
+  - id: S09
+    file: 09_focus_publication
+    title: "Publication: stage, readback, signed acceptance, heads, frozen goals and plan read models"
+    description: >-
+      The canonical acceptance protocol (private stage → exact readback → independent revalidation → sign →
+      accept → head LAST), frozen shift goals and their earning units, and the normalized read model of each
+      accepted plan that the web application reads instead of decoding plan artifacts.
+  - id: S10
+    file: 10_focus_commitments
+    title: "Incumbent defense results and delivery commitments (hysteresis)"
+    description: >-
+      Per-task commitment defense outcomes of each accepted plan and the per-aircraft delivery commitment state
+      machine (2-day hysteresis, 7-day bad news, 2 distinct confirmations within 1 day).
+  - id: S11
+    file: 11_focus_observations
+    title: "Observations: lifecycle facts, actual intervals, claims, excusal decisions, sequence violations"
+    description: >-
+      Append-only application history collected from the landing feeds: verified lifecycle events, actual
+      intervals, defect-origin evidence, approved amendments, disruption claims, reviewed excusal decisions,
+      sequence violations and per-collection feed receipts.
+  - id: S12
+    file: 12_focus_performance
+    title: "Performance: canonical evaluations, team-shift rollup rows, job outcomes, recognition and badges"
+    description: >-
+      Every canonical evaluation revision (one formula, in focus/performance/score.py), its evidence, the light
+      per-team-shift rows behind any period rollup (D-25), the compact job record behind each score, and the
+      supplementary recognition/XP/badge chains.
+  - id: S13
+    file: 13_focus_analytics
+    title: "Analytics and workflow: twin cells, scenarios, explanations, dispatch checks, repair requests, IE reviews"
+    description: >-
+      Read-only projections and isolated what-if/explanation records. None of them is a scheduling, completion,
+      qualification or scoring authority.
+  - id: S14
+    file: 14_gridiron
+    title: "Gridiron performance league"
+    description: >-
+      Gridiron's league, franchises (production teams), rosters, weekly evidence receipts, attribute ratings,
+      matchups and simulated games. Every number traces back to canonical FOCUS facts through receipts.
+
+# Hand-written programmability (sql/programmability/*.sql). Listed here so the allowlist includes them.
+programmability:
+  views: []
+  procedures: []
+  triggers: []
+  roles: []

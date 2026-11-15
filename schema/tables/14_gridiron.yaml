@@ -1,0 +1,957 @@
+# Gridiron performance league (domain S14, schema `gridiron`).
+# Normative spec: docs/reference/12_GRIDIRON.md. Gridiron is a CONSUMER ONLY of canonical FOCUS facts; nothing in FOCUS
+# reads these tables, and no table here references a focus table by foreign key, so the whole schema can be disabled or
+# dropped without changing any plan, validation, score, XP award or eligibility result (A91).
+# Vocabulary firewall: columns say Rating / Points / Result — never Score or Grade.
+# Ids: varchar(80) `G??-<64 lowercase hex>` (prefixes in 12_GRIDIRON.md §13). No native or FOCUS person id is ever stored;
+# a person is represented only by a per-scope HMAC identity token.
+tables:
+  - name: gridiron.Policy
+    domain: S14
+    kind: gridiron
+    purpose: >-
+      Immutable Gridiron policy revisions: the attribute catalog and weights, unit compositions, position-fit matrix,
+      rating dynamics (initial value, shrinkage prior, weekly cap), season format, simulation constants (in integer parts
+      per million), privacy flags and retention. A changed value is a new revision; frozen rating runs and game results
+      keep the policy they used. Separate from FOCUS grading policy — it never defines a score.
+    grain: one row per policy revision
+    writer: focus_gridiron_worker (registers the policy bundle a season uses); installer for the initial seed
+    readers: [focus_gridiron_worker, focus_app_reader]
+    lifecycle: immutable
+    trigger_error: 52050
+    retention: forever (every season, rating run and game references its policy)
+    columns:
+      - GridironPolicyId varchar(80) NOT NULL | GPO-<sha256 of the canonical payload>.
+      - PolicyKey varchar(64) NOT NULL | Bundle name, e.g. gridiron-demo-v1 (fixture) or gridiron-live-v1 (live, owner approval required).
+      - Revision int NOT NULL | Monotonic revision within (PolicyKey, ScopeKey).
+      - ScopeKey nvarchar(128) NOT NULL | Business scope the policy applies to.
+      - Status varchar(16) NOT NULL | DEMONSTRATION or APPROVED. APPROVED requires ApprovalRef (OD-20 for any live league; OD-19 additionally for live player cards).
+      - ApprovalRef nvarchar(256) NULL | Owner/governance approval reference; NULL for demonstration policies.
+      - PlayerCardsEnabled bit NOT NULL | Mirror of gridiron.player_cards.enabled. Live leagues may use 1 only with an APPROVED policy (checked by the worker and API, A92).
+      - PublicIndividualLeaderboards bit NOT NULL | Mirror of gridiron.individual_leaderboard.enabled (default 0).
+      - EngineVersion varchar(32) NOT NULL | Simulation engine version the policy targets, e.g. gridiron-sim-2.
+      - ContentSha char(64) NOT NULL | SHA-256 of the canonical payload.
+      - Payload varbinary(max) NOT NULL | Canonical JSON of every key, value, unit and authority label (12_GRIDIRON.md §11).
+      - EffectiveFromUtc datetime2(6) NOT NULL | First instant the revision may be used.
+      - CreatedAtUtc datetime2(6) NOT NULL DEFAULT SYSUTCDATETIME() | Insert time.
+    pk: [GridironPolicyId]
+    unique:
+      UX_GrPolicy_KeyRevision: [PolicyKey, ScopeKey, Revision]
+    checks:
+      CK_GrPolicy_Status: "Status IN ('DEMONSTRATION','APPROVED')"
+      CK_GrPolicy_Approval: "Status = 'DEMONSTRATION' OR ApprovalRef IS NOT NULL"
+      CK_GrPolicy_Revision: "Revision >= 1"
+      CK_GrPolicy_Sha: "LEN(ContentSha) = 64"
+    rules:
+      - Attribute weights in the payload sum to exactly 1 (checked with exact Fractions when the policy is registered); an attribute marked unavailable has weight 0 by policy — weights are never redistributed at run time.
+
+  - name: gridiron.League
+    domain: S14
+    kind: gridiron
+    purpose: >-
+      One Gridiron league per scope and mode. FIXTURE leagues use synthetic people and the synthetic canonical-fact
+      generator; LIVE_TEAM leagues use real team-level canonical facts and avatar squads only (no personal data);
+      LIVE_PERSONAL leagues additionally allow enrolled people and personal player cards (owner decision OD-19).
+    grain: one row per (ScopeKey, LeagueCode)
+    writer: focus_gridiron_worker (league setup command)
+    readers: [focus_gridiron_worker, focus_app_reader]
+    lifecycle: immutable
+    trigger_error: 52051
+    update_allowed: [RetiredAtUtc]
+    retention: forever
+    columns:
+      - LeagueId varchar(80) NOT NULL | GLG-<sha256(scope|league code)>.
+      - ScopeKey nvarchar(128) NOT NULL | Business scope.
+      - LeagueCode varchar(40) NOT NULL | Stable code, e.g. DEMO-LEAGUE or SITE-787.
+      - Title nvarchar(100) NOT NULL | Display title.
+      - Mode varchar(16) NOT NULL | FIXTURE, LIVE_TEAM or LIVE_PERSONAL.
+      - SiteTimezone varchar(64) NOT NULL | IANA zone that defines ISO weeks (America/New_York for the fixture).
+      - CreatedBy nvarchar(128) NOT NULL | Subject that created the league.
+      - CreatedAtUtc datetime2(6) NOT NULL DEFAULT SYSUTCDATETIME() | Insert time.
+      - RetiredAtUtc datetime2(6) NULL | Set once when the league is retired.
+    pk: [LeagueId]
+    unique:
+      UX_GrLeague_Code: [ScopeKey, LeagueCode]
+    checks:
+      CK_GrLeague_Mode: "Mode IN ('FIXTURE','LIVE_TEAM','LIVE_PERSONAL')"
+
+  - name: gridiron.Season
+    domain: S14
+    kind: gridiron
+    purpose: >-
+      A season of a league: its policy, the ISO week of regular-season week 1, the number of regular weeks and the
+      playoff field. The franchise count comes from the data (franchises entered), never a fixed number.
+    grain: one row per (LeagueId, SeasonCode)
+    writer: focus_gridiron_worker (season setup command)
+    readers: [focus_gridiron_worker, focus_app_reader]
+    lifecycle: immutable
+    trigger_error: 52052
+    update_allowed: [ClosedAtUtc]
+    retention: forever
+    columns:
+      - SeasonId varchar(80) NOT NULL | GSN-<sha256(league id|season code)>.
+      - LeagueId varchar(80) NOT NULL | League.
+      - SeasonCode varchar(40) NOT NULL | Stable code, e.g. 2027-S1.
+      - Title nvarchar(100) NOT NULL | Display title.
+      - GridironPolicyId varchar(80) NOT NULL | Policy revision the season uses.
+      - StartIsoWeek char(8) NOT NULL | ISO week of regular-season week 1, 'YYYY-Www'.
+      - RegularWeeks tinyint NOT NULL | Regular-season weeks (policy gridiron.season.regular_weeks; demo 10).
+      - PlayoffFranchises tinyint NOT NULL | 0, 2 or 4 (4 when at least 4 franchises, 2 when 2–3, else 0).
+      - FranchiseCount smallint NOT NULL | Franchises entered (SeasonFranchise rows).
+      - CreatedAtUtc datetime2(6) NOT NULL DEFAULT SYSUTCDATETIME() | Insert time.
+      - ClosedAtUtc datetime2(6) NULL | Set once after the final is closed.
+    pk: [SeasonId]
+    unique:
+      UX_GrSeason_Code: [LeagueId, SeasonCode]
+    fks:
+      - {name: FK_GrSeason_League, cols: [LeagueId], ref: "gridiron.League(LeagueId)"}
+      - {name: FK_GrSeason_Policy, cols: [GridironPolicyId], ref: "gridiron.Policy(GridironPolicyId)"}
+    checks:
+      CK_GrSeason_IsoWeek: "StartIsoWeek LIKE '[12][0-9][0-9][0-9]-W[0-5][0-9]'"
+      CK_GrSeason_Weeks: "RegularWeeks BETWEEN 1 AND 52"
+      CK_GrSeason_Playoffs: "PlayoffFranchises IN (0, 2, 4) AND PlayoffFranchises <= FranchiseCount"
+      CK_GrSeason_Franchises: "FranchiseCount >= 2"
+
+  - name: gridiron.Franchise
+    domain: S14
+    kind: gridiron
+    purpose: >-
+      A franchise = one real FOCUS production team (FocusTeam), never a draft of people from several teams. Its jersey
+      color and ink must pass WCAG 2.2 AA against the ink actually rendered (A95). Colors avoid green hues (80–170°) so
+      jerseys stand out on turf; hues are at least 25° apart within a league.
+    grain: one row per (LeagueId, FranchiseCode)
+    writer: focus_gridiron_worker via gridiron.usp_UpsertFranchise (expected version)
+    readers: [focus_gridiron_worker, focus_app_reader]
+    lifecycle: versioned_head
+    retention: forever
+    columns:
+      - FranchiseId varchar(80) NOT NULL | GFR-<sha256(league id|franchise code)>.
+      - LeagueId varchar(80) NOT NULL | League.
+      - FranchiseCode varchar(40) NOT NULL | Stable code, e.g. RIV.
+      - FocusTeam nvarchar(80) NOT NULL | The FOCUS production team code whose canonical team-shift facts rate this franchise (synthetic team codes in FIXTURE leagues).
+      - DisplayName nvarchar(100) NOT NULL | Franchise name, e.g. Riveters.
+      - ShortName nvarchar(8) NOT NULL | Short label shown on crests and end zones.
+      - ColorHex char(7) NOT NULL | Jersey color '#RRGGBB' (uppercase hex).
+      - InkHex char(7) NOT NULL | Jersey-number ink, either #000000 or #FFFFFF (whichever contrasts more with ColorHex); the pair must reach at least 4.5 to 1.
+      - Motto nvarchar(140) NULL | Optional motto (no company names).
+      - IsActive bit NOT NULL | Whether the franchise can enter new seasons.
+      - Version bigint NOT NULL | Optimistic version (+1 per change).
+      - UpdatedAtUtc datetime2(6) NOT NULL | Last change.
+    pk: [FranchiseId]
+    unique:
+      UX_GrFranchise_Code: [LeagueId, FranchiseCode]
+      UX_GrFranchise_FocusTeam: [LeagueId, FocusTeam]
+    fks:
+      - {name: FK_GrFranchise_League, cols: [LeagueId], ref: "gridiron.League(LeagueId)"}
+    checks:
+      CK_GrFranchise_Color: "ColorHex LIKE '#[0-9A-F][0-9A-F][0-9A-F][0-9A-F][0-9A-F][0-9A-F]' COLLATE Latin1_General_BIN2"
+      CK_GrFranchise_Ink: "InkHex IN ('#000000','#FFFFFF')"
+      CK_GrFranchise_Version: "Version >= 1"
+
+  - name: gridiron.SeasonFranchise
+    domain: S14
+    kind: gridiron
+    purpose: The franchises entered in a season, with their deterministic schedule order (circle method by FranchiseCode).
+    grain: one row per (SeasonId, FranchiseId)
+    writer: focus_gridiron_worker (season setup)
+    readers: [focus_gridiron_worker, focus_app_reader]
+    lifecycle: immutable
+    trigger_error: 52053
+    retention: forever
+    columns:
+      - SeasonId varchar(80) NOT NULL | Season.
+      - FranchiseId varchar(80) NOT NULL | Franchise.
+      - EntryOrdinal smallint NOT NULL | 1..N in FranchiseCode order (binary collation); drives the circle-method schedule.
+      - EnteredAtUtc datetime2(6) NOT NULL | Entry time.
+    pk: [SeasonId, FranchiseId]
+    unique:
+      UX_GrSeasonFranchise_Ordinal: [SeasonId, EntryOrdinal]
+    fks:
+      - {name: FK_GrSeasonFranchise_Season, cols: [SeasonId], ref: "gridiron.Season(SeasonId)"}
+      - {name: FK_GrSeasonFranchise_Franchise, cols: [FranchiseId], ref: "gridiron.Franchise(FranchiseId)"}
+    checks:
+      CK_GrSeasonFranchise_Ordinal: "EntryOrdinal >= 1"
+
+  - name: gridiron.Week
+    domain: S14
+    kind: gridiron
+    purpose: >-
+      One league week = one ISO week of production (team-shifts whose production day falls Monday–Sunday in the league's
+      timezone), or a playoff week. State machine UPCOMING → OPEN → RATING_FROZEN → SIMULATED → CLOSED, moved only by
+      gridiron.usp_AdvanceWeek with an expected version. CurrentRatingRunId is the explicit head of the week's frozen
+      ratings (never "latest by clock"); a late FOCUS correction moves it to a superseding revision.
+    grain: one row per (SeasonId, WeekNumber)
+    writer: focus_gridiron_worker via gridiron.usp_AdvanceWeek and gridiron.usp_ReviseWeekRatings
+    readers: [focus_gridiron_worker, focus_app_reader]
+    lifecycle: versioned_head
+    retention: forever
+    columns:
+      - WeekId varchar(80) NOT NULL | GWK-<sha256(season id|week number)>.
+      - SeasonId varchar(80) NOT NULL | Season.
+      - WeekNumber tinyint NOT NULL | 1..RegularWeeks, then playoff weeks.
+      - Phase varchar(12) NOT NULL | REGULAR, SEMIFINAL or FINAL.
+      - IsoWeek char(8) NOT NULL | 'YYYY-Www' production week whose canonical facts rate this week.
+      - WeekStartUtc datetime2(6) NOT NULL | Monday 00:00 in SiteTimezone, as UTC.
+      - WeekEndUtc datetime2(6) NOT NULL | Following Monday 00:00 in SiteTimezone, as UTC (DST-correct).
+      - EvidenceCutoffUtc datetime2(6) NOT NULL | WeekEndUtc + gridiron.week.evidence_lag_hours (late completions of the last shift and overtime are captured first, D-26).
+      - State varchar(16) NOT NULL | UPCOMING, OPEN, RATING_FROZEN, SIMULATED or CLOSED.
+      - CurrentRatingRunId varchar(80) NULL | Head — the week's current FROZEN rating run.
+      - Version bigint NOT NULL | Optimistic version (+1 per transition or revision).
+      - UpdatedAtUtc datetime2(6) NOT NULL | Last change.
+    pk: [WeekId]
+    unique:
+      UX_GrWeek_Number: [SeasonId, WeekNumber]
+      UX_GrWeek_IsoWeek: [SeasonId, IsoWeek]
+    fks:
+      - {name: FK_GrWeek_Season, cols: [SeasonId], ref: "gridiron.Season(SeasonId)"}
+      - {name: FK_GrWeek_RatingRun, cols: [CurrentRatingRunId], ref: "gridiron.RatingRun(RatingRunId)"}
+    checks:
+      CK_GrWeek_Phase: "Phase IN ('REGULAR','SEMIFINAL','FINAL')"
+      CK_GrWeek_State: "State IN ('UPCOMING','OPEN','RATING_FROZEN','SIMULATED','CLOSED')"
+      CK_GrWeek_IsoWeek: "IsoWeek LIKE '[12][0-9][0-9][0-9]-W[0-5][0-9]'"
+      CK_GrWeek_Window: "WeekEndUtc > WeekStartUtc AND EvidenceCutoffUtc >= WeekEndUtc"
+      CK_GrWeek_Head: "(State IN ('UPCOMING','OPEN') AND CurrentRatingRunId IS NULL) OR (State IN ('RATING_FROZEN','SIMULATED','CLOSED') AND CurrentRatingRunId IS NOT NULL)"
+      CK_GrWeek_Version: "Version >= 1 AND WeekNumber >= 1"
+
+  - name: gridiron.Player
+    domain: S14
+    kind: gridiron
+    purpose: >-
+      A football player. AVATAR players are generated, clearly labeled stand-ins with no link to any person and no
+      personal attributes (the only kind a LIVE_TEAM league uses). SYNTHETIC_PERSON players stand for invented fixture
+      people. ENROLLED_PERSON players exist only in LIVE_PERSONAL leagues after the person opts in (OD-19). A person is
+      represented only by IdentityTokenHash = HMAC-SHA256(identity key, scope | FOCUS person transport id).
+    grain: one row per player per league
+    writer: focus_gridiron_worker
+    readers: [focus_gridiron_worker, focus_app_reader (alias, number and kind only)]
+    lifecycle: immutable
+    trigger_error: 52054
+    update_allowed: [RetiredAtUtc]
+    retention: forever for avatars; persons pseudonymized (token kept, alias replaced) on erasure request through the audited procedure
+    columns:
+      - PlayerId varchar(80) NOT NULL | GPL-<sha256(league id|kind|identity)>; identity = franchise code + avatar index for avatars (league-scoped, reused across seasons), the identity token for persons.
+      - LeagueId varchar(80) NOT NULL | League.
+      - PlayerKind varchar(16) NOT NULL | AVATAR, SYNTHETIC_PERSON or ENROLLED_PERSON.
+      - IdentityTokenHash binary(32) NULL | Per-scope HMAC token; NULL for avatars. Never a BEMS id, name or FOCUS person id.
+      - Alias nvarchar(40) NOT NULL | Display alias, unique within the league (generated for avatars; chosen or generated for persons).
+      - JerseyNumber tinyint NOT NULL | 0–99.
+      - PreferredPosition varchar(4) NULL | QB, RB, WR, TE, OL, DL, LB, DB, K or P (a game preference only).
+      - IsSynthetic bit NOT NULL | 1 for AVATAR and SYNTHETIC_PERSON.
+      - CreatedAtUtc datetime2(6) NOT NULL DEFAULT SYSUTCDATETIME() | Insert time.
+      - RetiredAtUtc datetime2(6) NULL | Set once when the player leaves the league.
+    pk: [PlayerId]
+    unique:
+      UX_GrPlayer_Alias: [LeagueId, Alias]
+    fks:
+      - {name: FK_GrPlayer_League, cols: [LeagueId], ref: "gridiron.League(LeagueId)"}
+    checks:
+      CK_GrPlayer_Kind: "(PlayerKind = 'AVATAR' AND IdentityTokenHash IS NULL AND IsSynthetic = 1) OR (PlayerKind = 'SYNTHETIC_PERSON' AND IdentityTokenHash IS NOT NULL AND IsSynthetic = 1) OR (PlayerKind = 'ENROLLED_PERSON' AND IdentityTokenHash IS NOT NULL AND IsSynthetic = 0)"
+      CK_GrPlayer_Jersey: "JerseyNumber BETWEEN 0 AND 99"
+      CK_GrPlayer_Position: "PreferredPosition IS NULL OR PreferredPosition IN ('QB','RB','WR','TE','OL','DL','LB','DB','K','P')"
+    indexes:
+      IX_GrPlayer_Identity: {cols: [LeagueId, IdentityTokenHash], unique: true, where: "IdentityTokenHash IS NOT NULL"}
+
+  - name: gridiron.Enrollment
+    domain: S14
+    kind: gridiron
+    purpose: >-
+      Append-only consent events of ENROLLED_PERSON players (LIVE_PERSONAL leagues only). Nobody is opted in by
+      default; the latest effective event decides. An opted-out person is never delivered to, nor computed by, the
+      rating engine (C-54).
+    grain: one row per consent decision
+    writer: focus_gridiron_worker (enrollment command, self only)
+    readers: [focus_gridiron_worker]
+    lifecycle: append_only
+    trigger_error: 52055
+    retention: forever (consent history is evidence)
+    columns:
+      - EnrollmentId varchar(80) NOT NULL | GEN-<sha256(player id|season id|decision at)>.
+      - SeasonId varchar(80) NOT NULL | Season.
+      - PlayerId varchar(80) NOT NULL | ENROLLED_PERSON player.
+      - Decision varchar(8) NOT NULL | OPT_IN or OPT_OUT.
+      - Source varchar(16) NOT NULL | SELF or ADMIN_APPROVED (an administrator recording a written request).
+      - NoticeVersion varchar(32) NOT NULL | Version of the participation notice the person accepted.
+      - ProofSha char(64) NULL | Hash of the consent record.
+      - DecisionAtUtc datetime2(6) NOT NULL | When the person decided.
+      - EffectiveAtUtc datetime2(6) NOT NULL | When the decision takes effect (OPT_OUT — immediately; OPT_IN — next week freeze).
+      - SupersedesEnrollmentId varchar(80) NULL | Previous decision.
+      - CreatedAtUtc datetime2(6) NOT NULL DEFAULT SYSUTCDATETIME() | Insert time.
+    pk: [EnrollmentId]
+    fks:
+      - {name: FK_GrEnrollment_Season, cols: [SeasonId], ref: "gridiron.Season(SeasonId)"}
+      - {name: FK_GrEnrollment_Player, cols: [PlayerId], ref: "gridiron.Player(PlayerId)"}
+      - {name: FK_GrEnrollment_Supersedes, cols: [SupersedesEnrollmentId], ref: "gridiron.Enrollment(EnrollmentId)"}
+    checks:
+      CK_GrEnrollment_Decision: "Decision IN ('OPT_IN','OPT_OUT')"
+      CK_GrEnrollment_Source: "Source IN ('SELF','ADMIN_APPROVED')"
+      CK_GrEnrollment_Clock: "EffectiveAtUtc >= DecisionAtUtc"
+    indexes:
+      IX_GrEnrollment_Latest: {cols: [SeasonId, PlayerId, EffectiveAtUtc DESC], include: [Decision]}
+
+  - name: gridiron.RosterEntry
+    domain: S14
+    kind: gridiron
+    purpose: >-
+      A player's membership of one franchise for a range of weeks. Persons need a FOCUS effective-team membership
+      receipt at the week freeze (same team only — no borrowing); avatars need none. At most one active entry per player
+      per week (gridiron.usp_AddRosterEntry rejects overlaps). Ending an entry sets EffectiveThroughWeek and EndReason once.
+    grain: one row per membership interval
+    writer: focus_gridiron_worker via gridiron.usp_AddRosterEntry
+    readers: [focus_gridiron_worker, focus_app_reader]
+    lifecycle: append_only
+    trigger_error: 52056
+    update_allowed: [EffectiveThroughWeek, EndReason]
+    retention: forever
+    columns:
+      - RosterEntryId varchar(80) NOT NULL | GRS-<sha256(season|franchise|player|from week)>.
+      - SeasonId varchar(80) NOT NULL | Season.
+      - FranchiseId varchar(80) NOT NULL | Franchise.
+      - PlayerId varchar(80) NOT NULL | Player.
+      - PositionCode varchar(4) NOT NULL | Roster position (avatars — fixed by index; persons — preference or assignment).
+      - EffectiveFromWeek tinyint NOT NULL | First week (inclusive).
+      - EffectiveThroughWeek tinyint NULL | Last week (inclusive); set once when the entry ends.
+      - EndReason varchar(16) NULL | TRANSFERRED, RELEASED, OPTED_OUT or RETIRED; set together with EffectiveThroughWeek.
+      - MembershipReceiptSha char(64) NULL | Hash of the FOCUS effective team-membership receipt (required for persons; NULL for avatars).
+      - CreatedAtUtc datetime2(6) NOT NULL DEFAULT SYSUTCDATETIME() | Insert time.
+    pk: [RosterEntryId]
+    fks:
+      - {name: FK_GrRosterEntry_SeasonFranchise, cols: [SeasonId, FranchiseId], ref: "gridiron.SeasonFranchise(SeasonId, FranchiseId)"}
+      - {name: FK_GrRosterEntry_Player, cols: [PlayerId], ref: "gridiron.Player(PlayerId)"}
+    checks:
+      CK_GrRosterEntry_Interval: "EffectiveFromWeek >= 1 AND (EffectiveThroughWeek IS NULL OR EffectiveThroughWeek >= EffectiveFromWeek)"
+      CK_GrRosterEntry_End: "(EffectiveThroughWeek IS NULL AND EndReason IS NULL) OR (EffectiveThroughWeek IS NOT NULL AND EndReason IN ('TRANSFERRED','RELEASED','OPTED_OUT','RETIRED'))"
+      CK_GrRosterEntry_Position: "PositionCode IN ('QB','RB','WR','TE','OL','DL','LB','DB','K','P')"
+    indexes:
+      IX_GrRosterEntry_Franchise: {cols: [SeasonId, FranchiseId, EffectiveFromWeek], include: [PlayerId, PositionCode, EffectiveThroughWeek]}
+      IX_GrRosterEntry_Player: {cols: [SeasonId, PlayerId, EffectiveFromWeek], include: [FranchiseId, EffectiveThroughWeek]}
+
+  - name: gridiron.FeedReceipt
+    domain: S14
+    kind: gridiron
+    purpose: >-
+      Receipt of one canonical FOCUS input read for a week's rating revision (team-shift performance, current job
+      outcomes, defect-origin evidence and its feed coverage, goal-of-record units, crew membership, team membership):
+      coverage status, rows read and a digest of exactly what was read. NOT_PROBED or FAILED inputs make the dependent
+      attributes UNKNOWN — never empty, never zero.
+    grain: one row per (WeekId, RatingRevision, FeedCode)
+    writer: focus_gridiron_worker
+    readers: [focus_gridiron_worker, focus_app_reader (diagnostics)]
+    lifecycle: immutable
+    trigger_error: 52057
+    retention: forever
+    columns:
+      - FeedReceiptId varchar(80) NOT NULL | GFD-<sha256(week|revision|feed|digest)>.
+      - WeekId varchar(80) NOT NULL | Week.
+      - RatingRevision int NOT NULL | Rating-run revision this receipt fed.
+      - FeedCode varchar(32) NOT NULL | TEAM_SHIFT_PERFORMANCE, JOB_OUTCOME, DEFECT_EVIDENCE, GOAL_UNITS, CREW_MEMBERSHIP or TEAM_MEMBERSHIP.
+      - CoverageStatus varchar(24) NOT NULL | ROWS, CERTIFIED_EMPTY, EMPTY_UNCERTIFIED, NOT_PROBED or FAILED.
+      - CoveredThroughUtc datetime2(6) NULL | Watermark the input covers (must be ≥ the week's EvidenceCutoffUtc to count).
+      - RowsRead int NOT NULL | Rows read.
+      - SourceDigestSha char(64) NOT NULL | SHA-256 over the canonical rows read (ids and content hashes).
+      - FocusRefsSha char(64) NOT NULL | SHA-256 of the FOCUS ids referenced (evaluation ids, observation run id, plan ids).
+      - IssueCode varchar(64) NULL | e.g. TEAM_SHIFT_UNSCORED, FEED_NOT_CERTIFIED, WATERMARK_BEFORE_CUTOFF.
+      - CapturedAtUtc datetime2(6) NOT NULL | Read time.
+    pk: [FeedReceiptId]
+    unique:
+      UX_GrFeedReceipt_WeekFeed: [WeekId, RatingRevision, FeedCode]
+    fks:
+      - {name: FK_GrFeedReceipt_Week, cols: [WeekId], ref: "gridiron.Week(WeekId)"}
+    checks:
+      CK_GrFeedReceipt_Feed: "FeedCode IN ('TEAM_SHIFT_PERFORMANCE','JOB_OUTCOME','DEFECT_EVIDENCE','GOAL_UNITS','CREW_MEMBERSHIP','TEAM_MEMBERSHIP')"
+      CK_GrFeedReceipt_Coverage: "CoverageStatus IN ('ROWS','CERTIFIED_EMPTY','EMPTY_UNCERTIFIED','NOT_PROBED','FAILED')"
+      CK_GrFeedReceipt_Rows: "RowsRead >= 0 AND RatingRevision >= 1 AND (CoverageStatus <> 'ROWS' OR RowsRead > 0)"
+
+  - name: gridiron.WeekRun
+    domain: S14
+    kind: gridiron
+    purpose: >-
+      Durable, idempotent run of the weekly Gridiron worker for one week (rate → lineups → simulate → standings →
+      awards). The FOCUS pipeline step `gridiron_week` records its own receipt in focus.PipelineStep; this table is the
+      Gridiron-side lease and result so a crash resumes from durable state.
+    grain: one row per (WeekId, IdempotencyKey)
+    writer: focus_gridiron_worker
+    readers: [focus_gridiron_worker, focus_app_reader (diagnostics)]
+    lifecycle: lease_state
+    retention: 400 days
+    columns:
+      - WeekRunId varchar(80) NOT NULL | GWR-<sha256(week id|idempotency key)>.
+      - WeekId varchar(80) NOT NULL | Week.
+      - IdempotencyKey varchar(128) NOT NULL | e.g. <pipeline id> or <command idempotency key>.
+      - TriggerKind varchar(16) NOT NULL | PIPELINE, COMMAND or REVISION.
+      - Status varchar(16) NOT NULL | queued, running, completed, failed or not_due (cut-off not reached; a cheap no-op).
+      - LeaseOwner varchar(128) NULL | Worker instance holding the lease.
+      - LeaseUntilUtc datetime2(6) NULL | Lease expiry.
+      - Attempts int NOT NULL | Attempts started (at most 3).
+      - Version bigint NOT NULL | Optimistic version.
+      - ResultSha char(64) NULL | SHA-256 of the result receipt (the pipeline step's OutputSha).
+      - ResultReceipt varbinary(max) NULL | Canonical receipt — rating run id, fixtures simulated, counts by status, timings.
+      - ErrorCode varchar(64) NULL | Stable failure reason.
+      - CreatedAtUtc datetime2(6) NOT NULL DEFAULT SYSUTCDATETIME() | Insert time.
+      - FinishedAtUtc datetime2(6) NULL | Completion or failure time.
+    pk: [WeekRunId]
+    unique:
+      UX_GrWeekRun_Dedupe: [WeekId, IdempotencyKey]
+    fks:
+      - {name: FK_GrWeekRun_Week, cols: [WeekId], ref: "gridiron.Week(WeekId)"}
+    checks:
+      CK_GrWeekRun_Trigger: "TriggerKind IN ('PIPELINE','COMMAND','REVISION')"
+      CK_GrWeekRun_Status: "Status IN ('queued','running','completed','failed','not_due')"
+      CK_GrWeekRun_Lease: "(LeaseOwner IS NULL AND LeaseUntilUtc IS NULL) OR (LeaseOwner IS NOT NULL AND LeaseUntilUtc IS NOT NULL)"
+      CK_GrWeekRun_Attempts: "Attempts BETWEEN 0 AND 3 AND Version >= 1"
+      CK_GrWeekRun_Done: "(Status IN ('completed','not_due') AND ResultSha IS NOT NULL AND FinishedAtUtc IS NOT NULL) OR (Status = 'failed' AND ErrorCode IS NOT NULL AND FinishedAtUtc IS NOT NULL) OR (Status IN ('queued','running') AND FinishedAtUtc IS NULL)"
+
+  - name: gridiron.RatingRun
+    domain: S14
+    kind: gridiron
+    purpose: >-
+      One immutable rating revision of a week: the policy, the evidence cutoff, the digest of every input receipt and of
+      every output row. Written once (FROZEN or REJECTED); the week's head (Week.CurrentRatingRunId) chooses the current
+      revision. A late FOCUS correction appends revision n+1 superseding n; earlier games stay historical.
+    grain: one row per (WeekId, Revision)
+    writer: focus_gridiron_worker
+    readers: [focus_gridiron_worker, focus_app_reader]
+    lifecycle: immutable
+    trigger_error: 52058
+    retention: forever
+    columns:
+      - RatingRunId varchar(80) NOT NULL | GRR-<sha256(week id|revision|inputs sha)>.
+      - WeekId varchar(80) NOT NULL | Week.
+      - Revision int NOT NULL | 1, 2, … within the week.
+      - SupersedesRatingRunId varchar(80) NULL | Previous revision (NULL for revision 1).
+      - GridironPolicyId varchar(80) NOT NULL | Policy used.
+      - Outcome varchar(12) NOT NULL | FROZEN (usable) or REJECTED (kept for audit; never a head).
+      - AlgorithmVersion varchar(32) NOT NULL | Rating engine version, e.g. gridiron-ratings-1.
+      - EvidenceCutoffUtc datetime2(6) NOT NULL | Cutoff the inputs were read at.
+      - InputsSha char(64) NOT NULL | SHA-256 over the week's FeedReceipt digests for this revision.
+      - OutputsSha char(64) NOT NULL | SHA-256 over every rating, attribute and receipt row written for this run.
+      - ReasonCode varchar(64) NULL | REJECTED reason, or revision reason (LATE_CORRECTION, POLICY_FIX).
+      - CreatedAtUtc datetime2(6) NOT NULL DEFAULT SYSUTCDATETIME() | Insert time.
+    pk: [RatingRunId]
+    unique:
+      UX_GrRatingRun_Revision: [WeekId, Revision]
+    fks:
+      - {name: FK_GrRatingRun_Week, cols: [WeekId], ref: "gridiron.Week(WeekId)"}
+      - {name: FK_GrRatingRun_Supersedes, cols: [SupersedesRatingRunId], ref: "gridiron.RatingRun(RatingRunId)"}
+      - {name: FK_GrRatingRun_Policy, cols: [GridironPolicyId], ref: "gridiron.Policy(GridironPolicyId)"}
+    checks:
+      CK_GrRatingRun_Outcome: "Outcome IN ('FROZEN','REJECTED')"
+      CK_GrRatingRun_Revision: "(Revision = 1 AND SupersedesRatingRunId IS NULL) OR (Revision > 1 AND SupersedesRatingRunId IS NOT NULL)"
+      CK_GrRatingRun_Rejected: "Outcome <> 'REJECTED' OR ReasonCode IS NOT NULL"
+
+  - name: gridiron.FranchiseRating
+    domain: S14
+    kind: gridiron
+    purpose: >-
+      A franchise's game ratings for one rating run: overall, offense and defense (0–100, one decimal), computed from
+      team-level canonical FOCUS measures pooled over the week (sum, then divide) — never a mean of player ratings. READY
+      = computed this week; NEUTRAL = no planned work (ratings carried forward unchanged); UNKNOWN = an input is unscored,
+      uncertified or failed (no ratings; its games are not simulated).
+    grain: one row per (RatingRunId, FranchiseId)
+    writer: focus_gridiron_worker
+    readers: [focus_gridiron_worker, focus_app_reader]
+    lifecycle: immutable
+    trigger_error: 52059
+    retention: forever
+    columns:
+      - RatingRunId varchar(80) NOT NULL | Rating run.
+      - FranchiseId varchar(80) NOT NULL | Franchise.
+      - Status varchar(12) NOT NULL | READY, NEUTRAL or UNKNOWN.
+      - OverallRating decimal(5,1) NULL | Σ weight × attribute rating over active attributes (half-up to 0.1).
+      - OffenseRating decimal(5,1) NULL | Offense unit composition (policy gridiron.units.offense).
+      - DefenseRating decimal(5,1) NULL | Defense unit composition (policy gridiron.units.defense).
+      - CanonicalStatus varchar(16) NOT NULL | Status of the FOCUS period result consumed — official, demonstration, neutral or unknown.
+      - CanonicalPolicySha char(64) NULL | Grading-policy hash of the consumed FOCUS evaluations (MIXED_POLICY makes the input unknown).
+      - EvaluationSetSha char(64) NOT NULL | SHA-256 of the sorted FOCUS evaluation ids consumed (or of the empty set).
+      - ExpectedMinutesDisplay decimal(19,6) NULL | D of the week (display; exact in Payload).
+      - ReasonCodes varchar(256) NULL | Comma-separated reasons, e.g. TEAM_SHIFT_UNSCORED, DEFECT_FEED_NOT_CERTIFIED, NO_PLANNED_WORK.
+      - ReconciliationSha char(64) NOT NULL | SHA-256 of the raw → measure → attribute → franchise reconciliation proof.
+      - Payload varbinary(max) NOT NULL | Exact inputs (rationals), priors, shrinkage, caps and the formula trace.
+    pk: [RatingRunId, FranchiseId]
+    fks:
+      - {name: FK_GrFranchiseRating_Run, cols: [RatingRunId], ref: "gridiron.RatingRun(RatingRunId)"}
+      - {name: FK_GrFranchiseRating_Franchise, cols: [FranchiseId], ref: "gridiron.Franchise(FranchiseId)"}
+    checks:
+      CK_GrFranchiseRating_Status: "Status IN ('READY','NEUTRAL','UNKNOWN')"
+      CK_GrFranchiseRating_Values: "(Status = 'UNKNOWN' AND OverallRating IS NULL AND OffenseRating IS NULL AND DefenseRating IS NULL) OR (Status IN ('READY','NEUTRAL') AND OverallRating BETWEEN 0 AND 100 AND OffenseRating BETWEEN 0 AND 100 AND DefenseRating BETWEEN 0 AND 100)"
+      CK_GrFranchiseRating_Canonical: "CanonicalStatus IN ('official','demonstration','neutral','unknown')"
+      CK_GrFranchiseRating_Consistent: "(CanonicalStatus = 'unknown' AND Status = 'UNKNOWN') OR CanonicalStatus <> 'unknown'"
+
+  - name: gridiron.FranchiseAttribute
+    domain: S14
+    kind: gridiron
+    purpose: >-
+      One attribute of a franchise's rating run: the canonical measure behind it, this week's raw value (0–1), the prior,
+      and the rating after shrinkage and the weekly cap. UNAVAILABLE attributes (SPEED, PLAYMAKING, TEAMWORK) await an
+      owner decision or a producer and carry weight 0 by policy.
+    grain: one row per (RatingRunId, FranchiseId, AttributeCode)
+    writer: focus_gridiron_worker
+    readers: [focus_gridiron_worker, focus_app_reader]
+    lifecycle: immutable
+    trigger_error: 52060
+    retention: forever
+    columns:
+      - RatingRunId varchar(80) NOT NULL | Rating run.
+      - FranchiseId varchar(80) NOT NULL | Franchise.
+      - AttributeCode varchar(16) NOT NULL | PLAYBOOK, DRIVE, DISCIPLINE, BALL_SECURITY, COMEBACK, SPEED, PLAYMAKING or TEAMWORK.
+      - MeasureCode varchar(32) NOT NULL | PLAN_ADHERENCE, OUTPUT_ATTAINMENT, SEQUENCE_DISCIPLINE, FIRST_PASS_QUALITY, GATE_RECOVERY, LABOR_EFFICIENCY, FLOW_IMPACT or CREW_SUPPORT.
+      - Status varchar(12) NOT NULL | READY, NEUTRAL, UNKNOWN or UNAVAILABLE.
+      - Weight decimal(6,5) NOT NULL | Weight in the overall rating (0 for UNAVAILABLE).
+      - RawValueDisplay decimal(9,6) NULL | This week's measure value 0–1 (display; exact rational in the franchise payload).
+      - SampleDisplay decimal(19,6) NULL | Sample size n used for shrinkage (minutes or jobs).
+      - SampleUnit varchar(12) NULL | minutes or jobs.
+      - PriorRating decimal(5,1) NULL | Previous frozen rating (or the policy initial value in week 1).
+      - Rating decimal(5,1) NULL | Rating after shrinkage and the weekly cap (= PriorRating when NEUTRAL).
+      - ReasonCode varchar(64) NULL | Why NEUTRAL, UNKNOWN or UNAVAILABLE (e.g. NO_PLANNED_WORK, DEFECT_FEED_NOT_CERTIFIED, OWNER_DECISION_DEC_32).
+    pk: [RatingRunId, FranchiseId, AttributeCode]
+    fks:
+      - {name: FK_GrFranchiseAttribute_Rating, cols: [RatingRunId, FranchiseId], ref: "gridiron.FranchiseRating(RatingRunId, FranchiseId)"}
+    checks:
+      CK_GrFranchiseAttribute_Code: "AttributeCode IN ('PLAYBOOK','DRIVE','DISCIPLINE','BALL_SECURITY','COMEBACK','SPEED','PLAYMAKING','TEAMWORK')"
+      CK_GrFranchiseAttribute_Measure: "MeasureCode IN ('PLAN_ADHERENCE','OUTPUT_ATTAINMENT','SEQUENCE_DISCIPLINE','FIRST_PASS_QUALITY','GATE_RECOVERY','LABOR_EFFICIENCY','FLOW_IMPACT','CREW_SUPPORT')"
+      CK_GrFranchiseAttribute_Status: "Status IN ('READY','NEUTRAL','UNKNOWN','UNAVAILABLE')"
+      CK_GrFranchiseAttribute_Values: "(Status = 'READY' AND Rating BETWEEN 0 AND 100 AND RawValueDisplay BETWEEN 0 AND 1) OR (Status = 'NEUTRAL' AND Rating BETWEEN 0 AND 100 AND RawValueDisplay IS NULL) OR (Status IN ('UNKNOWN','UNAVAILABLE') AND Rating IS NULL AND RawValueDisplay IS NULL)"
+      CK_GrFranchiseAttribute_Weight: "Weight BETWEEN 0 AND 1 AND (Status <> 'UNAVAILABLE' OR Weight = 0) AND (Status = 'READY' OR ReasonCode IS NOT NULL)"
+
+  - name: gridiron.MeasureReceipt
+    domain: S14
+    kind: gridiron
+    purpose: >-
+      The per-measure evidence receipt behind every attribute (the drill-down the prototype's tap-to-expand bars need):
+      numerator, denominator, unit, labels, the canonical FOCUS object it came from, row count, digest and the exact
+      rationals with contributing FOCUS ids (evaluation and job ids — never person ids). Franchise receipts are visible to
+      league viewers; player receipts are own-scope only and purged after the policy period.
+    grain: one row per (RatingRunId, SubjectKind, SubjectId, MeasureCode)
+    writer: focus_gridiron_worker; focus_retention via gridiron.usp_PurgePlayerEvidence and gridiron.usp_ErasePlayerEvidence (player rows only)
+    readers: [focus_gridiron_worker, focus_app_reader (scoped)]
+    lifecycle: immutable
+    trigger_error: 52061
+    retention_delete: true
+    retention: franchise receipts forever; player receipts gridiron.retention.player_evidence_days (demo 400)
+    columns:
+      - RatingRunId varchar(80) NOT NULL | Rating run.
+      - SubjectKind varchar(10) NOT NULL | FRANCHISE or PLAYER.
+      - SubjectId varchar(80) NOT NULL | FranchiseId or PlayerId.
+      - MeasureCode varchar(32) NOT NULL | Canonical measure code.
+      - AttributeCode varchar(16) NOT NULL | Attribute the measure feeds.
+      - Status varchar(12) NOT NULL | READY, NEUTRAL, UNKNOWN or UNAVAILABLE.
+      - NumeratorDisplay decimal(19,6) NULL | Numerator (display; exact in ExactPayload).
+      - DenominatorDisplay decimal(19,6) NULL | Denominator (display; exact in ExactPayload).
+      - NumeratorLabel nvarchar(80) NOT NULL | e.g. "Planned standard minutes verified done".
+      - DenominatorLabel nvarchar(80) NOT NULL | e.g. "Expected standard minutes (planned − excused)".
+      - Unit varchar(12) NOT NULL | minutes or jobs.
+      - SourceObject varchar(64) NOT NULL | Canonical source, e.g. focus.TeamShiftPerformance, focus.JobOutcome, focus.DefectEvidence.
+      - SourceRows int NOT NULL | Canonical rows contributing.
+      - SourceDigestSha char(64) NOT NULL | SHA-256 of the contributing rows.
+      - ExactPayload varbinary(max) NOT NULL | Exact rationals and contributing FOCUS ids (no person ids).
+    pk: [RatingRunId, SubjectKind, SubjectId, MeasureCode]
+    fks:
+      - {name: FK_GrMeasureReceipt_Run, cols: [RatingRunId], ref: "gridiron.RatingRun(RatingRunId)"}
+    checks:
+      CK_GrMeasureReceipt_Subject: "SubjectKind IN ('FRANCHISE','PLAYER')"
+      CK_GrMeasureReceipt_Status: "Status IN ('READY','NEUTRAL','UNKNOWN','UNAVAILABLE')"
+      CK_GrMeasureReceipt_Unit: "Unit IN ('minutes','jobs')"
+      CK_GrMeasureReceipt_Fraction: "(NumeratorDisplay IS NULL OR NumeratorDisplay >= 0) AND (DenominatorDisplay IS NULL OR DenominatorDisplay >= 0) AND SourceRows >= 0"
+
+  - name: gridiron.PlayerRating
+    domain: S14
+    kind: gridiron
+    purpose: >-
+      A person-player's game rating for one rating run (personal player cards, C62). Written ONLY in FIXTURE leagues
+      (synthetic people) or LIVE_PERSONAL leagues with an APPROVED policy that enables player cards and an effective
+      OPT_IN; never for avatars, never for opted-out people. Uses the same measure definitions restricted to the person's
+      crew assignments in the team's plans of record. Ratings affect only who is credited in the game log, never results.
+    grain: one row per (RatingRunId, PlayerId)
+    writer: focus_gridiron_worker; focus_retention via gridiron.usp_PurgePlayerEvidence and gridiron.usp_ErasePlayerEvidence
+    readers: [focus_gridiron_worker, focus_app_reader (own card only; synthetic players open in FIXTURE leagues)]
+    lifecycle: immutable
+    trigger_error: 52062
+    retention_delete: true
+    retention: gridiron.retention.player_evidence_days (demo 400); erased at once on request (gridiron.usp_ErasePlayerEvidence)
+    columns:
+      - RatingRunId varchar(80) NOT NULL | Rating run.
+      - PlayerId varchar(80) NOT NULL | SYNTHETIC_PERSON or ENROLLED_PERSON player.
+      - FranchiseId varchar(80) NOT NULL | Franchise the person played for that week.
+      - Status varchar(12) NOT NULL | READY, PROVISIONAL (below the minimum sample), UNKNOWN or EXCLUDED (membership unverified).
+      - OverallRating decimal(5,1) NULL | Σ weight × attribute rating (READY only).
+      - EligibleShifts smallint NULL | Distinct team-shifts with crew assignments.
+      - SampleMinutesDisplay decimal(19,6) NULL | Expected standard minutes attributed to the person (crew share).
+      - ReasonCode varchar(64) NULL | e.g. BELOW_MIN_SAMPLE, TEAM_MEMBERSHIP_UNVERIFIED, INPUT_UNKNOWN.
+      - EvidenceSha char(64) NULL | SHA-256 of the person's receipts.
+    pk: [RatingRunId, PlayerId]
+    fks:
+      - {name: FK_GrPlayerRating_Run, cols: [RatingRunId], ref: "gridiron.RatingRun(RatingRunId)"}
+      - {name: FK_GrPlayerRating_Player, cols: [PlayerId], ref: "gridiron.Player(PlayerId)"}
+      - {name: FK_GrPlayerRating_Franchise, cols: [FranchiseId], ref: "gridiron.Franchise(FranchiseId)"}
+    checks:
+      CK_GrPlayerRating_Status: "Status IN ('READY','PROVISIONAL','UNKNOWN','EXCLUDED')"
+      CK_GrPlayerRating_Values: "(Status = 'READY' AND OverallRating BETWEEN 0 AND 100) OR (Status <> 'READY' AND OverallRating IS NULL AND ReasonCode IS NOT NULL)"
+
+  - name: gridiron.PlayerAttribute
+    domain: S14
+    kind: gridiron
+    purpose: One attribute of a person-player's rating run (own-scope drill-down).
+    grain: one row per (RatingRunId, PlayerId, AttributeCode)
+    writer: focus_gridiron_worker; focus_retention via gridiron.usp_PurgePlayerEvidence and gridiron.usp_ErasePlayerEvidence
+    readers: [focus_gridiron_worker, focus_app_reader (own card only)]
+    lifecycle: immutable
+    trigger_error: 52063
+    retention_delete: true
+    retention: same as gridiron.PlayerRating
+    columns:
+      - RatingRunId varchar(80) NOT NULL | Rating run.
+      - PlayerId varchar(80) NOT NULL | Player.
+      - AttributeCode varchar(16) NOT NULL | Attribute code (same catalog as franchises).
+      - Status varchar(12) NOT NULL | READY, NEUTRAL, UNKNOWN or UNAVAILABLE.
+      - RawValueDisplay decimal(9,6) NULL | Crew-attributed measure value 0–1.
+      - SampleDisplay decimal(19,6) NULL | Sample size n.
+      - Rating decimal(5,1) NULL | Rating after shrinkage toward the franchise's rating.
+      - ReasonCode varchar(64) NULL | Reason when not READY.
+    pk: [RatingRunId, PlayerId, AttributeCode]
+    fks:
+      - {name: FK_GrPlayerAttribute_Rating, cols: [RatingRunId, PlayerId], ref: "gridiron.PlayerRating(RatingRunId, PlayerId)"}
+    checks:
+      CK_GrPlayerAttribute_Code: "AttributeCode IN ('PLAYBOOK','DRIVE','DISCIPLINE','BALL_SECURITY','COMEBACK','SPEED','PLAYMAKING','TEAMWORK')"
+      CK_GrPlayerAttribute_Status: "Status IN ('READY','NEUTRAL','UNKNOWN','UNAVAILABLE')"
+      CK_GrPlayerAttribute_Values: "(Status IN ('READY','NEUTRAL') AND Rating BETWEEN 0 AND 100) OR (Status IN ('UNKNOWN','UNAVAILABLE') AND Rating IS NULL)"
+
+  - name: gridiron.PlayerPositionFit
+    domain: S14
+    kind: gridiron
+    purpose: >-
+      Position-fit ratings of a person-player (policy matrix × attribute ratings). Used only to choose the starting lineup
+      and to weight who is credited in the game log — demonstration game-position affinities, never workplace evaluations.
+    grain: one row per (RatingRunId, PlayerId, PositionCode)
+    writer: focus_gridiron_worker; focus_retention via gridiron.usp_PurgePlayerEvidence and gridiron.usp_ErasePlayerEvidence
+    readers: [focus_gridiron_worker, focus_app_reader (own card only)]
+    lifecycle: immutable
+    trigger_error: 52064
+    retention_delete: true
+    retention: same as gridiron.PlayerRating
+    columns:
+      - RatingRunId varchar(80) NOT NULL | Rating run.
+      - PlayerId varchar(80) NOT NULL | Player.
+      - PositionCode varchar(4) NOT NULL | QB, RB, WR, TE, OL, DL, LB, DB, K or P.
+      - FitRating decimal(5,1) NOT NULL | Σ matrix weight × attribute rating (0–100).
+    pk: [RatingRunId, PlayerId, PositionCode]
+    fks:
+      - {name: FK_GrPlayerPositionFit_Rating, cols: [RatingRunId, PlayerId], ref: "gridiron.PlayerRating(RatingRunId, PlayerId)"}
+    checks:
+      CK_GrPlayerPositionFit_Position: "PositionCode IN ('QB','RB','WR','TE','OL','DL','LB','DB','K','P')"
+      CK_GrPlayerPositionFit_Value: "FitRating BETWEEN 0 AND 100"
+
+  - name: gridiron.Fixture
+    domain: S14
+    kind: gridiron
+    purpose: >-
+      A scheduled game: regular-season fixtures are generated at season setup by the circle method (byes when the
+      franchise count is odd); playoff fixtures are created when seeds are known (seed 1 hosts seed 4, seed 2 hosts seed 3;
+      the better seed hosts the final).
+    grain: one row per (WeekId, Slot)
+    writer: focus_gridiron_worker
+    readers: [focus_gridiron_worker, focus_app_reader]
+    lifecycle: immutable
+    trigger_error: 52065
+    retention: forever
+    columns:
+      - FixtureId varchar(80) NOT NULL | GFX-<sha256(season id|week number|slot)>.
+      - SeasonId varchar(80) NOT NULL | Season.
+      - WeekId varchar(80) NOT NULL | Week.
+      - Slot tinyint NOT NULL | 1..floor(N/2) within the week.
+      - Phase varchar(12) NOT NULL | REGULAR, SEMIFINAL or FINAL.
+      - HomeFranchiseId varchar(80) NOT NULL | Home franchise (better seed in playoffs).
+      - AwayFranchiseId varchar(80) NOT NULL | Away franchise.
+      - HomeSeed tinyint NULL | Playoff seed of the home franchise (NULL in the regular season).
+      - AwaySeed tinyint NULL | Playoff seed of the away franchise.
+      - CreatedAtUtc datetime2(6) NOT NULL DEFAULT SYSUTCDATETIME() | Insert time.
+    pk: [FixtureId]
+    unique:
+      UX_GrFixture_Slot: [WeekId, Slot]
+    fks:
+      - {name: FK_GrFixture_Season, cols: [SeasonId], ref: "gridiron.Season(SeasonId)"}
+      - {name: FK_GrFixture_Week, cols: [WeekId], ref: "gridiron.Week(WeekId)"}
+      - {name: FK_GrFixture_Home, cols: [SeasonId, HomeFranchiseId], ref: "gridiron.SeasonFranchise(SeasonId, FranchiseId)"}
+      - {name: FK_GrFixture_Away, cols: [SeasonId, AwayFranchiseId], ref: "gridiron.SeasonFranchise(SeasonId, FranchiseId)"}
+    checks:
+      CK_GrFixture_Teams: "HomeFranchiseId <> AwayFranchiseId"
+      CK_GrFixture_Phase: "Phase IN ('REGULAR','SEMIFINAL','FINAL')"
+      CK_GrFixture_Seeds: "(Phase = 'REGULAR' AND HomeSeed IS NULL AND AwaySeed IS NULL) OR (Phase <> 'REGULAR' AND HomeSeed IS NOT NULL AND AwaySeed IS NOT NULL AND HomeSeed < AwaySeed)"
+      CK_GrFixture_Slot: "Slot >= 1"
+
+  - name: gridiron.GameResult
+    domain: S14
+    kind: gridiron
+    purpose: >-
+      One immutable result revision of a fixture: SIMULATED (deterministic engine run with a 63-bit seed, points, play-log
+      and box-score hashes), RATING_UNKNOWN (a franchise's ratings are unknown — not simulated, no standings effect) or
+      VOIDED (reviewed correction). A resimulation after a late correction is a new revision superseding the old one; the
+      current result of a fixture is its highest revision.
+    grain: one row per (FixtureId, Revision)
+    writer: focus_gridiron_worker
+    readers: [focus_gridiron_worker, focus_app_reader]
+    lifecycle: immutable
+    trigger_error: 52066
+    retention: forever
+    columns:
+      - GameResultId varchar(80) NOT NULL | GGR-<sha256(fixture id|revision)>.
+      - FixtureId varchar(80) NOT NULL | Fixture.
+      - Revision int NOT NULL | 1, 2, … within the fixture.
+      - SupersedesGameResultId varchar(80) NULL | Previous revision.
+      - RatingRunId varchar(80) NOT NULL | Frozen rating run of the fixture's week used for this result.
+      - Outcome varchar(16) NOT NULL | SIMULATED, RATING_UNKNOWN or VOIDED.
+      - EngineVersion varchar(32) NOT NULL | e.g. gridiron-sim-2.
+      - Seed bigint NULL | sha256('gridiron-seed'|engine|league|season|week number|slot) first 8 bytes & 0x7FFFFFFFFFFFFFFF (fits bigint; identical for every revision of the fixture, so unchanged ratings replay byte-identically); NULL unless SIMULATED.
+      - HomePoints smallint NULL | Home points (SIMULATED only).
+      - AwayPoints smallint NULL | Away points (SIMULATED only).
+      - WentToOvertime bit NULL | 1 when playoff overtime rounds were played.
+      - WinnerFranchiseId varchar(80) NULL | Winner (NULL for a regular-season tie or when not simulated).
+      - TiebreakRule varchar(24) NULL | OVERTIME, HIGHER_SEED (tied after the bounded overtime rounds) or HIGHER_SEED_BY_VOID.
+      - PlayCount smallint NULL | Rows in gridiron.Play for this result.
+      - PlayLogSha char(64) NULL | SHA-256 of the canonical play rows in order.
+      - BoxScoreSha char(64) NULL | SHA-256 of the canonical box-score rows (recomputed from the play log before persisting).
+      - LineupSha char(64) NULL | SHA-256 of the lineup slots used.
+      - ReasonCode varchar(64) NULL | Why RATING_UNKNOWN or VOIDED.
+      - CreatedAtUtc datetime2(6) NOT NULL DEFAULT SYSUTCDATETIME() | Insert time.
+    pk: [GameResultId]
+    unique:
+      UX_GrGameResult_Revision: [FixtureId, Revision]
+    fks:
+      - {name: FK_GrGameResult_Fixture, cols: [FixtureId], ref: "gridiron.Fixture(FixtureId)"}
+      - {name: FK_GrGameResult_Supersedes, cols: [SupersedesGameResultId], ref: "gridiron.GameResult(GameResultId)"}
+      - {name: FK_GrGameResult_Run, cols: [RatingRunId], ref: "gridiron.RatingRun(RatingRunId)"}
+      - {name: FK_GrGameResult_Winner, cols: [WinnerFranchiseId], ref: "gridiron.Franchise(FranchiseId)"}
+    checks:
+      CK_GrGameResult_Outcome: "Outcome IN ('SIMULATED','RATING_UNKNOWN','VOIDED')"
+      CK_GrGameResult_Revision: "(Revision = 1 AND SupersedesGameResultId IS NULL) OR (Revision > 1 AND SupersedesGameResultId IS NOT NULL)"
+      CK_GrGameResult_Simulated: "(Outcome = 'SIMULATED' AND Seed IS NOT NULL AND Seed >= 0 AND HomePoints >= 0 AND AwayPoints >= 0 AND WentToOvertime IS NOT NULL AND PlayCount > 0 AND PlayLogSha IS NOT NULL AND BoxScoreSha IS NOT NULL AND LineupSha IS NOT NULL AND ReasonCode IS NULL) OR (Outcome IN ('RATING_UNKNOWN','VOIDED') AND Seed IS NULL AND HomePoints IS NULL AND AwayPoints IS NULL AND PlayCount IS NULL AND ReasonCode IS NOT NULL)"
+      CK_GrGameResult_Tiebreak: "TiebreakRule IS NULL OR TiebreakRule IN ('OVERTIME','HIGHER_SEED','HIGHER_SEED_BY_VOID')"
+
+  - name: gridiron.LineupSlot
+    domain: S14
+    kind: gridiron
+    purpose: >-
+      The starters each franchise fielded in a game result: offense 11 (QB, RB, 3 WR, TE, 5 OL), defense 11 (4 DL, 3 LB,
+      4 DB) and special 2 (K, P), all from the franchise's own roster — never another team's people. A squad is either
+      all avatars or all persons (an incomplete person roster plays its avatar squad, flagged).
+    grain: one row per (GameResultId, FranchiseId, Side, PositionCode, SlotNumber)
+    writer: focus_gridiron_worker
+    readers: [focus_gridiron_worker, focus_app_reader]
+    lifecycle: immutable
+    trigger_error: 52067
+    retention: forever
+    columns:
+      - GameResultId varchar(80) NOT NULL | Game result.
+      - FranchiseId varchar(80) NOT NULL | Franchise.
+      - Side varchar(8) NOT NULL | OFFENSE, DEFENSE or SPECIAL.
+      - PositionCode varchar(4) NOT NULL | Position.
+      - SlotNumber tinyint NOT NULL | 1..count of that position on the side.
+      - PlayerId varchar(80) NOT NULL | Player.
+      - SquadKind varchar(16) NOT NULL | AVATAR_SQUAD or PERSON_SQUAD.
+      - IsTwoWay bit NOT NULL | 1 when the player also starts on the other side (policy gridiron.lineup.allow_two_way = WHEN_SHORT).
+      - FitRatingAtKickoff decimal(5,1) NULL | Position fit (persons with player cards only; NULL for avatars).
+      - SelectionRank smallint NOT NULL | Deterministic selection order within the side.
+    pk: [GameResultId, FranchiseId, Side, PositionCode, SlotNumber]
+    unique:
+      UX_GrLineupSlot_PlayerSide: [GameResultId, FranchiseId, Side, PlayerId]
+    fks:
+      - {name: FK_GrLineupSlot_Result, cols: [GameResultId], ref: "gridiron.GameResult(GameResultId)"}
+      - {name: FK_GrLineupSlot_Franchise, cols: [FranchiseId], ref: "gridiron.Franchise(FranchiseId)"}
+      - {name: FK_GrLineupSlot_Player, cols: [PlayerId], ref: "gridiron.Player(PlayerId)"}
+    checks:
+      CK_GrLineupSlot_Side: "Side IN ('OFFENSE','DEFENSE','SPECIAL')"
+      CK_GrLineupSlot_Position: "(Side = 'OFFENSE' AND PositionCode IN ('QB','RB','WR','TE','OL')) OR (Side = 'DEFENSE' AND PositionCode IN ('DL','LB','DB')) OR (Side = 'SPECIAL' AND PositionCode IN ('K','P'))"
+      CK_GrLineupSlot_Squad: "SquadKind IN ('AVATAR_SQUAD','PERSON_SQUAD') AND (SquadKind = 'PERSON_SQUAD' OR FitRatingAtKickoff IS NULL)"
+      CK_GrLineupSlot_Slot: "SlotNumber BETWEEN 1 AND 5 AND SelectionRank >= 1"
+
+  - name: gridiron.Play
+    domain: S14
+    kind: gridiron
+    purpose: >-
+      One play of a simulated game (exactly one row per play: first downs, touchdowns and turnovers are outcomes/flags of
+      the play, not extra rows). Down/distance are recorded before the play; DistanceToGo is 1–99 or NULL (kickoff, PAT,
+      two-point); yard lines stay within 0–100; a play never spans quarters, so the last regulation play ends at 0:00.
+    grain: one row per (GameResultId, PlayNumber)
+    writer: focus_gridiron_worker; focus_retention via gridiron.usp_PurgeGameReplays
+    readers: [focus_gridiron_worker, focus_app_reader]
+    lifecycle: immutable
+    trigger_error: 52068
+    retention_delete: true
+    retention: gridiron.retention.replay_days (demo 800); results, lineups and box scores are kept forever
+    columns:
+      - GameResultId varchar(80) NOT NULL | Game result.
+      - PlayNumber smallint NOT NULL | 1..PlayCount, strictly increasing.
+      - Quarter tinyint NOT NULL | 1–4 regulation; 5–7 playoff overtime rounds.
+      - ClockSecondsRemaining smallint NULL | Seconds left in the quarter after the play (0–900); NULL in untimed overtime.
+      - PossessionFranchiseId varchar(80) NOT NULL | Offense (kicking team for kickoffs).
+      - DefenseFranchiseId varchar(80) NOT NULL | Defense (receiving team for kickoffs).
+      - Down tinyint NULL | 1–4 before the play; NULL for KICKOFF, PAT and TWO_POINT.
+      - DistanceToGo tinyint NULL | Yards to gain before the play (1–99); NULL when Down is NULL.
+      - YardLine tinyint NOT NULL | Ball spot before the play, offense perspective (0 own goal line – 100 opponent goal line).
+      - EndYardLine tinyint NOT NULL | Spot after the play, same perspective (0–100).
+      - PlayType varchar(12) NOT NULL | KICKOFF, RUN, PASS, PUNT, FIELD_GOAL, PAT or TWO_POINT.
+      - Outcome varchar(24) NOT NULL | GAIN, NO_GAIN, LOSS, INCOMPLETE, SACK, INTERCEPTION, FUMBLE_LOST, TOUCHDOWN, SAFETY, FIELD_GOAL_GOOD, FIELD_GOAL_MISSED, PUNTED, TOUCHBACK, RETURNED, PAT_GOOD, PAT_MISSED, TWO_POINT_GOOD, TWO_POINT_FAILED, TURNOVER_ON_DOWNS.
+      - YardsGained smallint NOT NULL | Net yards on the play (negative for losses).
+      - FirstDown bit NOT NULL | 1 when the play earned a first down.
+      - PointsScored tinyint NOT NULL | 0, 1, 2, 3 or 6.
+      - ScoringFranchiseId varchar(80) NULL | Franchise credited with PointsScored (the defense for a safety).
+      - HomePointsAfter smallint NOT NULL | Home points after the play.
+      - AwayPointsAfter smallint NOT NULL | Away points after the play.
+      - ActorPlayerId varchar(80) NULL | Ball carrier, passer or kicker.
+      - TargetPlayerId varchar(80) NULL | Receiver of a pass.
+      - DefenderPlayerId varchar(80) NULL | Tackler, sacker or interceptor.
+      - RngDigest char(16) NOT NULL | First 16 hex characters of SHA-256 of the PRNG state after the play (replay audit).
+      - Description nvarchar(200) NOT NULL | Plain-language play text using aliases only.
+      - PlaySha char(64) NOT NULL | SHA-256 of the canonical play row.
+    pk: [GameResultId, PlayNumber]
+    fks:
+      - {name: FK_GrPlay_Result, cols: [GameResultId], ref: "gridiron.GameResult(GameResultId)"}
+      - {name: FK_GrPlay_Possession, cols: [PossessionFranchiseId], ref: "gridiron.Franchise(FranchiseId)"}
+      - {name: FK_GrPlay_Defense, cols: [DefenseFranchiseId], ref: "gridiron.Franchise(FranchiseId)"}
+      - {name: FK_GrPlay_Scoring, cols: [ScoringFranchiseId], ref: "gridiron.Franchise(FranchiseId)"}
+      - {name: FK_GrPlay_Actor, cols: [ActorPlayerId], ref: "gridiron.Player(PlayerId)"}
+      - {name: FK_GrPlay_Target, cols: [TargetPlayerId], ref: "gridiron.Player(PlayerId)"}
+      - {name: FK_GrPlay_Defender, cols: [DefenderPlayerId], ref: "gridiron.Player(PlayerId)"}
+    checks:
+      CK_GrPlay_Number: "PlayNumber >= 1"
+      CK_GrPlay_Clock: "(Quarter BETWEEN 1 AND 4 AND ClockSecondsRemaining BETWEEN 0 AND 900) OR (Quarter BETWEEN 5 AND 7 AND ClockSecondsRemaining IS NULL)"
+      CK_GrPlay_Down: "(Down IS NULL AND DistanceToGo IS NULL) OR (Down BETWEEN 1 AND 4 AND DistanceToGo BETWEEN 1 AND 99)"
+      CK_GrPlay_Yards: "YardLine BETWEEN 0 AND 100 AND EndYardLine BETWEEN 0 AND 100 AND YardsGained BETWEEN -99 AND 100"
+      CK_GrPlay_Type: "PlayType IN ('KICKOFF','RUN','PASS','PUNT','FIELD_GOAL','PAT','TWO_POINT')"
+      CK_GrPlay_Outcome: "Outcome IN ('GAIN','NO_GAIN','LOSS','INCOMPLETE','SACK','INTERCEPTION','FUMBLE_LOST','TOUCHDOWN','SAFETY','FIELD_GOAL_GOOD','FIELD_GOAL_MISSED','PUNTED','TOUCHBACK','RETURNED','PAT_GOOD','PAT_MISSED','TWO_POINT_GOOD','TWO_POINT_FAILED','TURNOVER_ON_DOWNS')"
+      CK_GrPlay_Points: "PointsScored IN (0, 1, 2, 3, 6) AND (PointsScored = 0 OR ScoringFranchiseId IS NOT NULL) AND HomePointsAfter >= 0 AND AwayPointsAfter >= 0"
+      CK_GrPlay_Teams: "PossessionFranchiseId <> DefenseFranchiseId"
+
+  - name: gridiron.BoxStat
+    domain: S14
+    kind: gridiron
+    purpose: Football statistics per player per game result, recomputed from the play log and verified equal before persisting.
+    grain: one row per (GameResultId, PlayerId, StatCode)
+    writer: focus_gridiron_worker
+    readers: [focus_gridiron_worker, focus_app_reader]
+    lifecycle: immutable
+    trigger_error: 52069
+    retention: forever
+    columns:
+      - GameResultId varchar(80) NOT NULL | Game result.
+      - PlayerId varchar(80) NOT NULL | Player credited.
+      - FranchiseId varchar(80) NOT NULL | Player's franchise in that game.
+      - StatCode varchar(24) NOT NULL | One code of the policy stat list (12_GRIDIRON.md §6.7).
+      - StatValue int NOT NULL | Value (yards may be negative).
+      - DisplayOrder smallint NOT NULL | Server-assigned box-score order (the browser never ranks).
+    pk: [GameResultId, PlayerId, StatCode]
+    fks:
+      - {name: FK_GrBoxStat_Result, cols: [GameResultId], ref: "gridiron.GameResult(GameResultId)"}
+      - {name: FK_GrBoxStat_Player, cols: [PlayerId], ref: "gridiron.Player(PlayerId)"}
+      - {name: FK_GrBoxStat_Franchise, cols: [FranchiseId], ref: "gridiron.Franchise(FranchiseId)"}
+    checks:
+      CK_GrBoxStat_Code: "StatCode IN ('pass_att','pass_cmp','pass_yds','pass_td','int_thrown','sacked','rush_att','rush_yds','rush_td','fumbles_lost','rec','rec_yds','rec_td','tackles','sacks','def_int','forced_fumbles','fg_att','fg_made','xp_att','xp_made','two_pt_att','two_pt_made','punts','punt_yds','kick_returns','kick_return_yds')"
+      CK_GrBoxStat_Order: "DisplayOrder >= 1"
+
+  - name: gridiron.StandingRow
+    domain: S14
+    kind: gridiron
+    purpose: >-
+      Standings projection through a week, rebuilt by the worker from current game results: W/L/T, points for/against,
+      league points (2 per win, 1 per tie), win percentage (NULL with no games played — never 0), rank and playoff seed.
+    grain: one row per (SeasonId, ThroughWeekNumber, FranchiseId)
+    writer: focus_gridiron_worker
+    readers: [focus_app_reader]
+    lifecycle: mutable_projection
+    retention: forever (small)
+    columns:
+      - SeasonId varchar(80) NOT NULL | Season.
+      - ThroughWeekNumber tinyint NOT NULL | Last week included.
+      - FranchiseId varchar(80) NOT NULL | Franchise.
+      - Played smallint NOT NULL | SIMULATED games counted.
+      - Wins smallint NOT NULL | Wins.
+      - Losses smallint NOT NULL | Losses.
+      - Ties smallint NOT NULL | Ties (regular season only).
+      - NotPlayed smallint NOT NULL | Fixtures with RATING_UNKNOWN or VOIDED results (no standings effect, shown).
+      - PointsFor int NOT NULL | Points scored.
+      - PointsAgainst int NOT NULL | Points allowed.
+      - LeaguePoints smallint NOT NULL | 2 × Wins + Ties.
+      - WinPct decimal(5,3) NULL | (Wins + 0.5 × Ties) ÷ Played; NULL when Played = 0.
+      - StandingRank smallint NOT NULL | Rank by (−LeaguePoints, −(PointsFor − PointsAgainst), −PointsFor, FranchiseCode).
+      - PlayoffSeed tinyint NULL | Seed after the regular season (top PlayoffFranchises).
+      - SourceSha char(64) NOT NULL | SHA-256 of the game-result ids and revisions used.
+      - BuiltAtUtc datetime2(6) NOT NULL | Build time.
+    pk: [SeasonId, ThroughWeekNumber, FranchiseId]
+    unique:
+      UX_GrStandingRow_Rank: [SeasonId, ThroughWeekNumber, StandingRank]
+    fks:
+      - {name: FK_GrStandingRow_SeasonFranchise, cols: [SeasonId, FranchiseId], ref: "gridiron.SeasonFranchise(SeasonId, FranchiseId)"}
+    checks:
+      CK_GrStandingRow_Counts: "Played = Wins + Losses + Ties AND Played >= 0 AND NotPlayed >= 0 AND PointsFor >= 0 AND PointsAgainst >= 0 AND LeaguePoints = 2 * Wins + Ties"
+      CK_GrStandingRow_Pct: "(Played = 0 AND WinPct IS NULL) OR (Played > 0 AND WinPct BETWEEN 0 AND 1)"
+      CK_GrStandingRow_Rank: "StandingRank >= 1 AND (PlayoffSeed IS NULL OR PlayoffSeed BETWEEN 1 AND 4)"
+
+  - name: gridiron.Award
+    domain: S14
+    kind: gridiron
+    purpose: >-
+      Game-only awards (CHAMPION, RUNNER_UP, WEEK_GAME_BALL for a franchise; MVP_POINTS_LEADER for a person-player only
+      when player cards and individual leaderboards are enabled, or in FIXTURE leagues). Football statistics only, never
+      work ratings; no qualification effect; separate from FOCUS recognition, XP and badges. Revocations append.
+    grain: one row per (DedupeKey)
+    writer: focus_gridiron_worker
+    readers: [focus_app_reader]
+    lifecycle: append_only
+    trigger_error: 52070
+    retention: forever
+    columns:
+      - AwardId varchar(80) NOT NULL | GAW-<sha256(dedupe key)>.
+      - DedupeKey varchar(200) NOT NULL | '<season>|<week or SEASON>|<award code>|<subject>#r<revision>'.
+      - SeasonId varchar(80) NOT NULL | Season.
+      - WeekId varchar(80) NULL | Week (NULL for season awards).
+      - AwardCode varchar(32) NOT NULL | CHAMPION, RUNNER_UP, WEEK_GAME_BALL or MVP_POINTS_LEADER.
+      - SubjectKind varchar(10) NOT NULL | FRANCHISE or PLAYER.
+      - FranchiseId varchar(80) NULL | Franchise subject.
+      - PlayerId varchar(80) NULL | Player subject.
+      - Revision int NOT NULL | Revision.
+      - Revoked bit NOT NULL | 1 for a revocation revision.
+      - SupersedesAwardId varchar(80) NULL | Revision superseded.
+      - EvidenceSha char(64) NOT NULL | Hash of the game results/stats that earned it.
+      - Detail nvarchar(200) NOT NULL | Display text.
+      - AwardedAtUtc datetime2(6) NOT NULL | Award time.
+    pk: [AwardId]
+    unique:
+      UX_GrAward_Dedupe: [DedupeKey]
+    fks:
+      - {name: FK_GrAward_Season, cols: [SeasonId], ref: "gridiron.Season(SeasonId)"}
+      - {name: FK_GrAward_Week, cols: [WeekId], ref: "gridiron.Week(WeekId)"}
+      - {name: FK_GrAward_Franchise, cols: [FranchiseId], ref: "gridiron.Franchise(FranchiseId)"}
+      - {name: FK_GrAward_Player, cols: [PlayerId], ref: "gridiron.Player(PlayerId)"}
+      - {name: FK_GrAward_Supersedes, cols: [SupersedesAwardId], ref: "gridiron.Award(AwardId)"}
+    checks:
+      CK_GrAward_Code: "AwardCode IN ('CHAMPION','RUNNER_UP','WEEK_GAME_BALL','MVP_POINTS_LEADER')"
+      CK_GrAward_Subject: "(SubjectKind = 'FRANCHISE' AND FranchiseId IS NOT NULL AND PlayerId IS NULL AND AwardCode <> 'MVP_POINTS_LEADER') OR (SubjectKind = 'PLAYER' AND PlayerId IS NOT NULL AND FranchiseId IS NULL AND AwardCode = 'MVP_POINTS_LEADER')"
+      CK_GrAward_Revision: "Revision >= 1"
+
+  - name: gridiron.Audit
+    domain: S14
+    kind: gridiron
+    purpose: >-
+      Append-only audit of every Gridiron state change and command: league/season setup, enrollment, roster changes,
+      rating freezes and revisions, simulations, voids, awards, retention and policy registration. No names or free text
+      about people; actors are HMAC subject hashes.
+    grain: one row per audited event
+    writer: focus_gridiron_worker (and the Gridiron procedures)
+    readers: [focus_app_reader (operators and auditors only)]
+    lifecycle: append_only
+    trigger_error: 52071
+    retention: forever
+    columns:
+      - AuditId varchar(80) NOT NULL | GAU-<sha256(scope|event kind|entity|request id|created)>.
+      - ScopeKey nvarchar(128) NOT NULL | Business scope.
+      - EventKind varchar(40) NOT NULL | e.g. WEEK_ADVANCED, RATINGS_REVISED, GAME_VOIDED, ENROLLMENT_RECORDED, ROSTER_ADDED, EVIDENCE_PURGED.
+      - ActorSubjectHash char(64) NOT NULL | HMAC of the acting subject (worker principal or user).
+      - EntityKind varchar(32) NOT NULL | Week, RatingRun, GameResult, Enrollment, RosterEntry, Franchise, Policy, Award, Retention.
+      - EntityId varchar(80) NOT NULL | Entity id.
+      - ReasonCode varchar(64) NOT NULL | Stable reason.
+      - RequestId varchar(80) NULL | Correlating request id.
+      - IdempotencyKey varchar(128) NULL | Command idempotency key.
+      - BeforeSha char(64) NULL | Hash of the state before.
+      - AfterSha char(64) NULL | Hash of the state after.
+      - CreatedAtUtc datetime2(6) NOT NULL DEFAULT SYSUTCDATETIME() | Insert time.
+    pk: [AuditId]
+    indexes:
+      IX_GrAudit_Recent: {cols: [ScopeKey, CreatedAtUtc DESC], include: [EventKind, EntityKind, EntityId]}

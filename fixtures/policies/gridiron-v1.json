@@ -1,0 +1,670 @@
+{
+  "schema_version": 2,
+  "type": "PolicyFile",
+  "policy_key": "gridiron-v1",
+  "revision": 1,
+  "scope": "DEMO",
+  "mode": "fixture",
+  "purpose": "GRIDIRON",
+  "effective_from_utc": "2026-01-01T00:00:00Z",
+  "effective_to_utc": null,
+  "includes": [],
+  "note": "Gridiron governance, rating-model, lineup, simulation, worker and retention keys. Their normative meaning is docs/reference/12_GRIDIRON.md (§3, §4, §6, §7, §9–§12, §15).",
+  "values": {
+    "gridiron.enabled": {
+      "value": true,
+      "unit": "flag",
+      "authority": "fixture_default",
+      "ref": "C61"
+    },
+    "gridiron.player_cards.enabled": {
+      "value": false,
+      "unit": "flag",
+      "authority": "open_decision",
+      "ref": "OD-19; C62"
+    },
+    "gridiron.player_cards.fixture_synthetic_enabled": {
+      "value": true,
+      "unit": "flag",
+      "authority": "fixture_default",
+      "ref": "C62"
+    },
+    "gridiron.player_cards.opt_in_required": {
+      "value": true,
+      "unit": "flag",
+      "authority": "manual_specified",
+      "ref": "C62"
+    },
+    "gridiron.player_cards.visibility": {
+      "value": "SELF_AND_OWN_TEAM_LEADS",
+      "unit": "enum",
+      "authority": "manual_specified",
+      "ref": "C62"
+    },
+    "gridiron.individual_leaderboard.enabled": {
+      "value": false,
+      "unit": "flag",
+      "authority": "manual_specified",
+      "ref": "C62"
+    },
+    "gridiron.week_basis": {
+      "value": "ISO_WEEK_OF_SHIFT_START_DATE",
+      "unit": "enum",
+      "authority": "manual_specified",
+      "ref": "C61"
+    },
+    "gridiron.week_close": {
+      "value": "AFTER_LAST_CREDIT_DEADLINE_AND_EVALUATE",
+      "unit": "enum",
+      "authority": "manual_specified",
+      "ref": "C61"
+    },
+    "gridiron.neutral_week_rule": {
+      "value": "NO_PLANNED_WORK_IS_NEUTRAL",
+      "unit": "enum",
+      "authority": "manual_specified",
+      "ref": "C63"
+    },
+    "gridiron.unknown_feed_rule": {
+      "value": "MISSING_OR_UNCERTIFIED_FEED_MAKES_CARD_UNKNOWN",
+      "unit": "enum",
+      "authority": "manual_specified",
+      "ref": "C63"
+    },
+    "gridiron.reconciliation": {
+      "value": "FAIL_CLOSED",
+      "unit": "enum",
+      "authority": "manual_specified",
+      "ref": "C63"
+    },
+    "gridiron.seed_derivation": {
+      "value": "SHA256_LEAGUE_SEASON_WEEK_MATCHUP_TO_SIGNED_BIGINT",
+      "unit": "enum",
+      "authority": "manual_specified",
+      "ref": "C64"
+    },
+    "gridiron.forbidden_terms": {
+      "value": [
+        "score",
+        "grade"
+      ],
+      "unit": "list",
+      "authority": "manual_specified",
+      "ref": "C61"
+    },
+    "gridiron.labor_efficiency_measures": {
+      "value": false,
+      "unit": "flag",
+      "authority": "open_decision",
+      "ref": "DEC-32"
+    },
+    "gridiron.criticality_weighting": {
+      "value": false,
+      "unit": "flag",
+      "authority": "open_decision",
+      "ref": "DEC-31"
+    },
+    "gridiron.contrast_min_text": {
+      "value": "4.5",
+      "unit": "ratio",
+      "authority": "manual_specified",
+      "ref": "C65"
+    },
+    "gridiron.contrast_min_graphics": {
+      "value": "3.0",
+      "unit": "ratio",
+      "authority": "manual_specified",
+      "ref": "C65"
+    },
+    "gridiron.ratings.algorithm_version": {
+      "value": "gridiron-ratings-1",
+      "unit": "enum",
+      "authority": "manual_specified",
+      "ref": "C61; 12_GRIDIRON §7"
+    },
+    "gridiron.ratings.initial": {
+      "value": "70.0",
+      "unit": "rating",
+      "authority": "demo_default",
+      "ref": "C63; 12_GRIDIRON §7.1"
+    },
+    "gridiron.ratings.weekly_cap": {
+      "value": "5.0",
+      "unit": "rating points",
+      "authority": "demo_default",
+      "ref": "C63; 12_GRIDIRON §7.1"
+    },
+    "gridiron.ratings.prior_weight": {
+      "value": {
+        "PLAYBOOK": "2400",
+        "DRIVE": "2400",
+        "DISCIPLINE": "2400",
+        "BALL_SECURITY": "40",
+        "COMEBACK": "600"
+      },
+      "unit": "map",
+      "authority": "demo_default",
+      "ref": "C63; 12_GRIDIRON §6"
+    },
+    "gridiron.ratings.rounding": {
+      "value": "HALF_UP_0.1",
+      "unit": "enum",
+      "authority": "manual_specified",
+      "ref": "C63; 12_GRIDIRON §7.1"
+    },
+    "gridiron.attributes.weights.overall": {
+      "value": {
+        "PLAYBOOK": "0.30",
+        "DRIVE": "0.25",
+        "DISCIPLINE": "0.20",
+        "BALL_SECURITY": "0.15",
+        "COMEBACK": "0.10",
+        "SPEED": "0",
+        "PLAYMAKING": "0",
+        "TEAMWORK": "0"
+      },
+      "unit": "map",
+      "authority": "demo_default",
+      "ref": "C61; 12_GRIDIRON §6, §7.2"
+    },
+    "gridiron.units.offense": {
+      "value": {
+        "PLAYBOOK": "0.50",
+        "DRIVE": "0.35",
+        "COMEBACK": "0.15"
+      },
+      "unit": "map",
+      "authority": "demo_default",
+      "ref": "C61; 12_GRIDIRON §7.2"
+    },
+    "gridiron.units.defense": {
+      "value": {
+        "DISCIPLINE": "0.50",
+        "BALL_SECURITY": "0.50"
+      },
+      "unit": "map",
+      "authority": "demo_default",
+      "ref": "C61; 12_GRIDIRON §7.2"
+    },
+    "gridiron.attributes.unavailable": {
+      "value": {
+        "SPEED": "DEC-32",
+        "PLAYMAKING": "DEC-31",
+        "TEAMWORK": "NO_PRODUCER"
+      },
+      "unit": "map",
+      "authority": "manual_specified",
+      "ref": "C61; DEC-31; DEC-32; 12_GRIDIRON §6"
+    },
+    "gridiron.player.attributes": {
+      "value": [
+        "PLAYBOOK",
+        "DISCIPLINE",
+        "COMEBACK"
+      ],
+      "unit": "list",
+      "authority": "manual_specified",
+      "ref": "C62; 12_GRIDIRON §7.5"
+    },
+    "gridiron.player.weights.overall": {
+      "value": {
+        "PLAYBOOK": "0.50",
+        "DISCIPLINE": "0.30",
+        "COMEBACK": "0.20"
+      },
+      "unit": "map",
+      "authority": "demo_default",
+      "ref": "C62; 12_GRIDIRON §7.5"
+    },
+    "gridiron.player.prior_weight": {
+      "value": "600",
+      "unit": "spm",
+      "authority": "demo_default",
+      "ref": "C62; 12_GRIDIRON §7.5"
+    },
+    "gridiron.player.min_shifts": {
+      "value": 3,
+      "unit": "shifts",
+      "authority": "demo_default",
+      "ref": "C62; 12_GRIDIRON §7.5"
+    },
+    "gridiron.player.min_minutes": {
+      "value": 120,
+      "unit": "spm",
+      "authority": "demo_default",
+      "ref": "C62; 12_GRIDIRON §7.5"
+    },
+    "gridiron.positions.fit_weights": {
+      "value": {
+        "QB": {
+          "PLAYBOOK": "0.50",
+          "DISCIPLINE": "0.30",
+          "COMEBACK": "0.20"
+        },
+        "RB": {
+          "PLAYBOOK": "0.40",
+          "DISCIPLINE": "0.20",
+          "COMEBACK": "0.40"
+        },
+        "WR": {
+          "PLAYBOOK": "0.45",
+          "DISCIPLINE": "0.15",
+          "COMEBACK": "0.40"
+        },
+        "TE": {
+          "PLAYBOOK": "0.40",
+          "DISCIPLINE": "0.30",
+          "COMEBACK": "0.30"
+        },
+        "OL": {
+          "PLAYBOOK": "0.35",
+          "DISCIPLINE": "0.50",
+          "COMEBACK": "0.15"
+        },
+        "DL": {
+          "PLAYBOOK": "0.30",
+          "DISCIPLINE": "0.45",
+          "COMEBACK": "0.25"
+        },
+        "LB": {
+          "PLAYBOOK": "0.35",
+          "DISCIPLINE": "0.40",
+          "COMEBACK": "0.25"
+        },
+        "DB": {
+          "PLAYBOOK": "0.35",
+          "DISCIPLINE": "0.30",
+          "COMEBACK": "0.35"
+        },
+        "K": {
+          "PLAYBOOK": "0.60",
+          "DISCIPLINE": "0.40",
+          "COMEBACK": "0"
+        },
+        "P": {
+          "PLAYBOOK": "0.50",
+          "DISCIPLINE": "0.50",
+          "COMEBACK": "0"
+        }
+      },
+      "unit": "map",
+      "authority": "demo_default",
+      "ref": "C62; 12_GRIDIRON §7.5"
+    },
+    "gridiron.lineup.formation": {
+      "value": {
+        "OFFENSE": {
+          "QB": 1,
+          "RB": 1,
+          "WR": 3,
+          "TE": 1,
+          "OL": 5
+        },
+        "DEFENSE": {
+          "DL": 4,
+          "LB": 3,
+          "DB": 4
+        },
+        "SPECIAL": {
+          "K": 1,
+          "P": 1
+        }
+      },
+      "unit": "map",
+      "authority": "manual_specified",
+      "ref": "C64; 12_GRIDIRON §7.6"
+    },
+    "gridiron.lineup.allow_two_way": {
+      "value": "WHEN_SHORT",
+      "unit": "enum",
+      "authority": "fixture_default",
+      "ref": "C62; 12_GRIDIRON §7.6"
+    },
+    "gridiron.lineup.min_ready_players": {
+      "value": 11,
+      "unit": "players",
+      "authority": "manual_specified",
+      "ref": "C62; 12_GRIDIRON §7.6"
+    },
+    "gridiron.identity.token": {
+      "value": "HMAC_SHA256_SCOPE_PERSON",
+      "unit": "enum",
+      "authority": "manual_specified",
+      "ref": "C62; 12_GRIDIRON §3.2"
+    },
+    "gridiron.privacy.alias_source": {
+      "value": "GENERATED_CALL_SIGN",
+      "unit": "enum",
+      "authority": "manual_specified",
+      "ref": "C62; 12_GRIDIRON §3.2"
+    },
+    "gridiron.season.regular_weeks": {
+      "value": 10,
+      "unit": "weeks",
+      "authority": "fixture_default",
+      "ref": "C61; 12_GRIDIRON §4"
+    },
+    "gridiron.season.playoff_franchises": {
+      "value": 4,
+      "unit": "franchises",
+      "authority": "fixture_default",
+      "ref": "C64; 12_GRIDIRON §4"
+    },
+    "gridiron.season.rating_carryover": {
+      "value": "RESET_TO_INITIAL",
+      "unit": "enum",
+      "authority": "demo_default",
+      "ref": "C63; 12_GRIDIRON §4"
+    },
+    "gridiron.week.evidence_lag_hours": {
+      "value": 48,
+      "unit": "hours",
+      "authority": "fixture_default",
+      "ref": "C61; D-26; 12_GRIDIRON §4"
+    },
+    "gridiron.revision.lookback_days": {
+      "value": 28,
+      "unit": "days",
+      "authority": "fixture_default",
+      "ref": "C63; 12_GRIDIRON §11.3"
+    },
+    "gridiron.worker.lease_seconds": {
+      "value": 900,
+      "unit": "seconds",
+      "authority": "fixture_default",
+      "ref": "C63; 12_GRIDIRON §11.2"
+    },
+    "gridiron.worker.max_attempts": {
+      "value": 3,
+      "unit": "attempts",
+      "authority": "manual_specified",
+      "ref": "C63; 12_GRIDIRON §11.2"
+    },
+    "gridiron.sim.engine_version": {
+      "value": "gridiron-sim-2",
+      "unit": "enum",
+      "authority": "manual_specified",
+      "ref": "C64; 12_GRIDIRON §9"
+    },
+    "gridiron.sim.prng": {
+      "value": "SPLITMIX64",
+      "unit": "enum",
+      "authority": "manual_specified",
+      "ref": "C64; 12_GRIDIRON §9.2"
+    },
+    "gridiron.sim.max_plays": {
+      "value": 400,
+      "unit": "plays",
+      "authority": "manual_specified",
+      "ref": "C64; 12_GRIDIRON §9.5"
+    },
+    "gridiron.sim.overtime_rounds": {
+      "value": 3,
+      "unit": "rounds",
+      "authority": "demo_default",
+      "ref": "C64; 12_GRIDIRON §9.5"
+    },
+    "gridiron.sim.regular_season_ties": {
+      "value": true,
+      "unit": "flag",
+      "authority": "demo_default",
+      "ref": "C64; 12_GRIDIRON §9.5"
+    },
+    "gridiron.sim.adv_clamp_tenths": {
+      "value": 200,
+      "unit": "tenths of a rating point",
+      "authority": "demo_default",
+      "ref": "C64; 12_GRIDIRON §9.3"
+    },
+    "gridiron.sim.probabilities": {
+      "value": {
+        "sack": {
+          "base": 62000,
+          "per_tenth": -250,
+          "min": 25000,
+          "max": 150000
+        },
+        "interception": {
+          "base": 28000,
+          "per_tenth": -100,
+          "min": 10000,
+          "max": 65000
+        },
+        "completion": {
+          "base": 610000,
+          "per_tenth": 800,
+          "min": 380000,
+          "max": 820000
+        },
+        "explosive": 140000,
+        "field_goal": {
+          "base": 680000,
+          "per_yard": 10000,
+          "pivot_yard": 72,
+          "per_tenth": 500,
+          "min": 200000,
+          "max": 940000
+        },
+        "pat": 940000,
+        "two_point": {
+          "base": 480000,
+          "per_tenth": 400,
+          "min": 300000,
+          "max": 650000
+        },
+        "fumble": 8000,
+        "touchback": 600000,
+        "pass_long": 580000,
+        "pass_short": 430000,
+        "pass_trailing": 700000,
+        "pass_protect_lead": 250000
+      },
+      "unit": "map",
+      "authority": "demo_default",
+      "ref": "C64; 12_GRIDIRON §9.4"
+    },
+    "gridiron.sim.run_yards": {
+      "value": {
+        "mean_milli": 4500,
+        "per_tenth_milli": 12,
+        "sigma_milli": 4100,
+        "min": -5,
+        "max": 21
+      },
+      "unit": "map",
+      "authority": "demo_default",
+      "ref": "C64; 12_GRIDIRON §9.4"
+    },
+    "gridiron.sim.ranges": {
+      "value": {
+        "completion_yards": [
+          1,
+          13
+        ],
+        "explosive_bonus_yards": [
+          6,
+          24
+        ],
+        "sack_loss_yards": [
+          2,
+          9
+        ],
+        "interception_return_yards": [
+          0,
+          22
+        ],
+        "punt_yards": [
+          33,
+          53
+        ],
+        "kickoff_return_spot": [
+          15,
+          40
+        ],
+        "tick_seconds": {
+          "run_complete_sack": [
+            22,
+            38
+          ],
+          "incomplete": [
+            5,
+            9
+          ],
+          "interception": [
+            8,
+            16
+          ],
+          "punt_field_goal": [
+            5,
+            9
+          ],
+          "kickoff_return": [
+            4,
+            8
+          ]
+        }
+      },
+      "unit": "map",
+      "authority": "demo_default",
+      "ref": "C64; 12_GRIDIRON §9.4, §9.5"
+    },
+    "gridiron.sim.decisions": {
+      "value": {
+        "go_for_it_max_distance": 1,
+        "go_for_it_min_yard": 40,
+        "field_goal_min_yard": 63,
+        "kick_distance_offset": 17,
+        "late_game_seconds": 300,
+        "late_trailing_go_max": 8,
+        "pass_trailing_min_margin": 9
+      },
+      "unit": "map",
+      "authority": "demo_default",
+      "ref": "C64; 12_GRIDIRON §9.5"
+    },
+    "gridiron.sim.spots": {
+      "value": {
+        "kickoff": 35,
+        "kickoff_touchback": 25,
+        "punt_touchback": 20,
+        "overtime_start": 25,
+        "pat": 85,
+        "two_point": 98
+      },
+      "unit": "map",
+      "authority": "manual_specified",
+      "ref": "C64; 12_GRIDIRON §9.5"
+    },
+    "gridiron.sim.two_point_margins": {
+      "value": [
+        -10,
+        -5,
+        -2,
+        1,
+        5
+      ],
+      "unit": "list",
+      "authority": "demo_default",
+      "ref": "C64; 12_GRIDIRON §9.5"
+    },
+    "gridiron.sim.attribution_tickets": {
+      "value": {
+        "pass_target": {
+          "WR1": 2,
+          "WR2": 2,
+          "WR3": 1,
+          "TE1": 1,
+          "RB1": 1
+        },
+        "pass_defender": {
+          "DB": 2,
+          "LB": 1
+        },
+        "pass_rusher": {
+          "DL": 2,
+          "LB": 1
+        },
+        "run_tackler": {
+          "DL": 1,
+          "LB": 2,
+          "DB": 1
+        },
+        "kick_returner": "WR3"
+      },
+      "unit": "map",
+      "authority": "demo_default",
+      "ref": "C64; 12_GRIDIRON §9.6"
+    },
+    "gridiron.awards.mvp_points_weights": {
+      "value": {
+        "pass_yds": "0.04",
+        "pass_td": "4",
+        "int_thrown": "-2",
+        "rush_yds": "0.1",
+        "rush_td": "6",
+        "rec": "0.5",
+        "rec_yds": "0.1",
+        "rec_td": "6",
+        "tackles": "1",
+        "sacks": "3",
+        "def_int": "4",
+        "forced_fumbles": "3",
+        "fg_made": "3",
+        "xp_made": "1"
+      },
+      "unit": "map",
+      "authority": "demo_default",
+      "ref": "C62; 12_GRIDIRON §10"
+    },
+    "gridiron.retention.player_evidence_days": {
+      "value": 400,
+      "unit": "days",
+      "authority": "fixture_default",
+      "ref": "C62; 12_GRIDIRON §12"
+    },
+    "gridiron.retention.replay_days": {
+      "value": 800,
+      "unit": "days",
+      "authority": "fixture_default",
+      "ref": "C64; 12_GRIDIRON §12"
+    }
+  },
+  "open_decisions": [
+    {
+      "id": "DEC-31",
+      "topic": "Whether criticality weights team scores (and Gridiron ratings)",
+      "keys": [
+        "gridiron.criticality_weighting"
+      ],
+      "fixture_choice": false,
+      "live_effect": "Gap DEC-31 (INFO): ratings are not weighted by criticality."
+    },
+    {
+      "id": "DEC-32",
+      "topic": "Labor efficiency / work-beyond-plan measures",
+      "keys": [
+        "gridiron.labor_efficiency_measures"
+      ],
+      "fixture_choice": false,
+      "live_effect": "Gap DEC-32 (INFO): no labor-efficiency measure is used; attributes that depend on one are unavailable."
+    },
+    {
+      "id": "OD-19",
+      "topic": "Gridiron personal player cards",
+      "keys": [
+        "gridiron.player_cards.enabled"
+      ],
+      "fixture_choice": false,
+      "live_effect": "Gap OD-19 (scope POLICY, INFO): player-card endpoints return PLAYER_CARDS_DISABLED in live mode; team cards only."
+    },
+    {
+      "id": "OD-20",
+      "topic": "Confirm the live Gridiron team league",
+      "keys": [
+        "gridiron.enabled"
+      ],
+      "fixture_choice": true,
+      "live_effect": "Gap OD-20 (scope POLICY, INFO): the live gridiron_week step is not_due GRIDIRON_LIVE_NOT_CONFIRMED and Gridiron endpoints answer blocked; planning, scoring and publication are unaffected."
+    }
+  ]
+}
