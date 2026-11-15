@@ -89,6 +89,7 @@ KINDS = {
     "source_existing",  # company table that already exists; FOCUS never creates or alters it in production
     "landing",          # producer-owned supplemental feed FOCUS needs; producers write, FOCUS reads
     "control",          # FOCUS operational control (schema version, policy, runs, workers, outbox)
+    "economics",        # owner economic reference data: the airline rate table revisions, rows, customer list, head
     "snapshot",         # immutable per-source-run normalized projection of admitted facts
     "plan",             # candidate/accepted plan artifacts and their normalized read model
     "publication",      # staging, validation, acceptance, heads, frozen goals
@@ -737,13 +738,19 @@ def render_index_md(data: dict, tables: list[Table], spec_sha: str) -> str:
 PROG_RE = re.compile(r"CREATE\s+OR\s+ALTER\s+(PROCEDURE|VIEW|FUNCTION|TRIGGER)\s+\[?([A-Za-z_0-9]+)\]?\.\[?([A-Za-z_0-9]+)\]?", re.I)
 
 
-def programmability_objects() -> dict[str, str]:
-    """name -> kind (PROCEDURE, VIEW, FUNCTION, TRIGGER) parsed from hand-written and generated programmability files."""
+def programmability_objects(rendered: dict[Path, str] | None = None) -> dict[str, str]:
+    """name -> kind (PROCEDURE, VIEW, FUNCTION, TRIGGER) parsed from hand-written and generated programmability files.
+    `rendered` supplies the content of generated files produced in this run, so one `generate` is always complete (the
+    allowlist must list triggers generated for new tables without a second run)."""
+    rendered = rendered or {}
+    files = {f: None for f in PROG_DIR.glob("[0-9][0-9]_*.sql")}
+    files.update({f: None for f in rendered if f.parent == PROG_DIR})
     objs: dict[str, str] = {}
-    for f in sorted(PROG_DIR.glob("[0-9][0-9]_*.sql")):
+    for f in sorted(files):
         if f.name == GRANTS_FILE.name:
             continue
-        for kind, schema, name in PROG_RE.findall(f.read_text(encoding="utf-8")):
+        text = rendered[f] if f in rendered else f.read_text(encoding="utf-8")
+        for kind, schema, name in PROG_RE.findall(text):
             objs[f"{schema}.{name}"] = kind.upper()
     return objs
 
@@ -876,7 +883,7 @@ def generate(check_only: bool = False, strict: bool = False) -> int:
         "source_tables": sorted(t.fq for t in tables if t.kind == "source_existing"),
         "landing_tables": sorted(t.fq for t in tables if t.kind == "landing"),
         "app_tables": sorted(t.fq for t in tables if t.kind not in ("source_existing", "landing")),
-        "programmability": {name: kind for name, kind in sorted(programmability_objects().items())},
+        "programmability": {name: kind for name, kind in sorted(programmability_objects(outputs).items())},
     }
     outputs[ALLOWLIST] = json.dumps(allow, indent=2, sort_keys=True) + "\n"
     stale = []

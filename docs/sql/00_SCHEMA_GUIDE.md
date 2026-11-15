@@ -69,7 +69,7 @@ layer resolves every object name through `schema/object_allowlist.json` plus one
 | `POOL` | pool key | `RPR` | repair request | `IER` | IE review |
 | `EDG` | snapshot edge (prompt 11) | `REL` | release milestone (prompt 11) | `DUR` | duration statistic (prompt 09) |
 | `BND` | requirement bundle (prompt 08) | `CRT` | certification (prompt 08) | `HLD` | person holding (prompt 08) |
-| `AVL` | availability record (prompt 07) | | | | |
+| `AVL` | availability record (prompt 07) | `RTB` | owner rate-table revision (prompt 06) | | |
 
 Gridiron prefixes are registered in `docs/reference/12_GRIDIRON.md` and must not collide with these.
 
@@ -88,6 +88,7 @@ Gridiron prefixes are registered in `docs/reference/12_GRIDIRON.md` and must not
 | `focus_outbox_dispatcher` | Event delivery | SELECT `focus.Outbox`; UPDATE (`DeliveredAtUtc`, `DeliveredBy`) only | anything else |
 | `focus_retention` | Retention jobs | EXECUTE purge procedures only | ad-hoc DELETE |
 | `focus_gridiron_worker` | Weekly Gridiron worker | SELECT canonical read views; INSERT/UPDATE `gridiron` tables | write any `focus` table |
+| `focus_rate_loader` | Owner rate-table loads (operator action under an owner decision) | EXECUTE `usp_LoadEconomicRateTable`, `usp_ActivateEconomicRateTable`; SELECT the rate-table tables and views | anything else (no direct INSERT/UPDATE) |
 
 The installer is a DBA principal; no script grants DDL. The app login is never a member of any role except
 `focus_app_reader` and `focus_app_command`. Grants are generated from one matrix and tested positively and negatively
@@ -99,7 +100,7 @@ on the engine (A89, A98).
 | --- | --- | --- | --- |
 | 51000–51049 | control, pipeline, outbox (51010 outbox append-only) | 51500–51599 | observations, claims, decisions, amendments |
 | 51050–51099 | migrations | 51600–51699 | publication (51610 stage idempotency conflict, 51611 stage sha mismatch, 51620 publish lock, 51621 no staged bytes, 51622 no clean readback, 51623 head moved) |
-| 51100–51199 | source runs and snapshots (51110 dataset sealed) | 51700–51799 | (reserved) |
+| 51100–51199 | source runs and snapshots (51110 dataset sealed; 51130–51149 the owner rate table) | 51700–51799 | (reserved) |
 | 51200–51299 | workforce, pools, eligibility | 51800–51899 | evaluation and recognition (51821 evidence guard) |
 | 51300–51399 | durations and statistics | 51900–51999 | retention |
 | 51400–51499 | commitments | 52000–52099 | Gridiron |
@@ -131,6 +132,7 @@ on the engine (A89, A98).
 | `09_retention.sql` | `usp_PurgePlanReadModel`, `usp_PurgeSnapshotProjections`, `usp_PurgeEvaluationEvidence` (90 days, only with job records), `usp_PurgeTwinCells` — each writes a `focus.RetentionRun` |
 | `10_analytics.sql` | `usp_InsertScenarioSnapshot` (the only way the compute role creates a snapshot, SCENARIO namespace only) |
 | `11_durations.sql` | `vDurationStatisticSql` and `usp_CheckDurationParity` — SQL Server recomputes the duration statistics from admitted episodes (PERCENTILE_CONT) and reports drift (A221) |
+| `12_economics.sql` | The owner's airline rate table in SQL Server: `usp_LoadEconomicRateTable` (exact file bytes hashed, rows validated, immutable revision), `usp_ActivateEconomicRateTable` (forward-only head + history), views `vActiveEconomicRate`, `vActiveCustomerOperator`, `vActiveCustomerModelRate` (A211, A212) |
 | `90_roles_and_grants.sql` | Generated from `schema/roles.yaml` (column-level SELECT for the app reader excludes payload columns; coverage-checked) |
 
 `sql/tests/*.sql` run after installation and print one `PASS` line per proved rule; any failure stops the verification.
@@ -151,13 +153,20 @@ header line `-- requires: <file> …` and the runner replays exactly those files
 | `09_observations_scoring_test.sql` | Amendments, claims, decisions, observation runs and heads, job-record arithmetic, evaluation heads, recognition dedupe/reversal (A121–A127) |
 | `10_gridiron_test.sql` | Gridiron schema, procedures and lifecycle triggers |
 | `11_duration_parity_test.sql` | The SQL recomputation of duration statistics matches stored statistics; a wrong percentile and a missing group are reported (A221) |
+| `12_economics_rate_table_test.sql` | The seeded owner rate table (94 rates, 63 operators) is stored byte for byte with exact rates per airline and minor model; load/activation guards; immutability; only the rate loader writes (A211) |
 
 ## 9. Installing
 
 ```bash
 python tools/schema_tool.py generate --check      # generated files are current
+python tools/economics_seed.py --check            # the owner rate-table seed matches fixtures/economics/
 SQLCMD="sqlcmd" FOCUS_VERIFY_PASSWORD=... tools/verify_sql_server.sh   # disposable SQL Server 2022 only
 ```
+
+The verification run applies, in order: `sql/ddl/`, `sql/programmability/`, then `sql/seed/` (reference data generated
+from repository files and loaded through the production procedures — today the owner's airline rate table, 94 rates),
+backs the database up, and runs each `sql/tests/` file on a fresh restore. Production loads the rate table with
+`python -m focus.cli rates load … --activate` under `focus_rate_loader` instead of the seed.
 
 Production installation goes through the application's migration runner (`python -m focus.cli migrate --dry-run`, then
 `--apply` by an installer principal with the reviewed manifest SHA-256), one transaction per version under

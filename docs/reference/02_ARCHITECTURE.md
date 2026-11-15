@@ -39,6 +39,7 @@ role's credentials. The web process never schedules, stages, signs, accepts, acq
 | `gridiron` | Pipeline runner (after `evaluate`) | Weekly Gridiron evidence, ratings, games, standings | `focus_gridiron_worker` | — |
 | `retention` | Scheduled job (off the critical path) | Purges only rebuildable projections and owner-approved expired evidence through purge procedures | `focus_retention` | — |
 | `dispatcher` | Small daemon or scheduled job | Delivers outbox events (notifications, BI refresh, Gridiron trigger) | `focus_outbox_dispatcher` | — |
+| `rates` | Operator CLI session under an owner decision (rare) | `rates load` / `rates verify` / `rates show`: stores and activates a revision of the owner's airline rate table in SQL Server (exact file bytes + SHA-256) | `focus_rate_loader` | — |
 | `installer` | DBA session | Migration runner (`migrate --apply`), grants | DBA principal | installer identity |
 | producers | Company data team | Staging loader for `WEB_APP`/`focus_stage` feeds and observation landing tables + receipts | `focus_observation_producer` (landing only) | source credentials (company) |
 
@@ -67,7 +68,7 @@ One rule authority per concern (D-02). Everything else consumes it; nothing re-i
 | `focus/calendar.py`, `focus/data/cs_windows.py` | Line calendars, shift windows, DST, no-start cutoff, OT windows, CS facts, due instant | 10 |
 | `focus/data/graph.py`, `parts.py`, `inspections.py` | Typed precedence, rework injection, part milestones, QA phases, AND release | 11, 12 |
 | `focus/engine/ledger.py`, `travel.py`, `crew_selection.py`, `model.py` | Per-person duty ledger, transfers, capacity, activation cap, crew choice | 13 |
-| `focus/economics/` (`rate_file`, `repository`, `registry`, `evaluator`), `focus/valuation/criticality.py` | Rates, terms, exact penalty, priority weights, objective status, criticality | 14 |
+| `focus/economics/` (`rate_file`, `rate_table_store`, `repository`, `registry`, `evaluator`), `focus/valuation/criticality.py` | The owner's rate table stored in SQL Server (load, verify, activate), terms and their agreement with the stored table, exact penalty, priority weights, objective status, criticality | 06, 14 |
 | `focus/engine/max/optimizer/` (`orchestrator`, `greedy`, `urgency`, `repair`, `continuity`, `neighborhoods`, `solver`) | Rich MAX: seed, economic redispatch, delay repair, neighborhoods, repair mode, optional CP-SAT probes, comparator | 15, 17 |
 | `focus/engine/commitments.py` | Incumbent task defense and delivery hysteresis | 16 |
 | `focus/validation/` (`input`, `plan`, `duty`, `publication`) | Independent validator V1–V9 + E-checks; never imports `focus.engine` | 18 |
@@ -185,6 +186,7 @@ collections with no table). The schema is generated from `schema/` and verified 
 | --- | --- | --- |
 | Control | `SchemaVersion`, `Policy`, `WorkerRun`, `PipelineRun`, `PipelineStep`, `Outbox`, `RetentionRun` | append-only / lease state |
 | Sources | `SourceRun`, `SourceDataset`, `SourceHead`, `ReadinessGap`, `DiscoveryRun`, `DiscoveryFinding`, `Snapshot` + snapshot projections (S05–S07) | sealed with run / immutable / versioned head / projection |
+| Owner economics | `EconomicRateTable` (the owner's rate file, exact bytes + SHA-256), `EconomicRate` (operator × minor model), `EconomicCustomerOperator`, `EconomicRateTableHead`, `EconomicRateTableActivation` | immutable / versioned head / append-only |
 | Planning | `CandidatePlan`, `ValidationReceipt`, `ValidationViolation` | immutable |
 | Publication | `PlanStage`, `PublishedPlan`, `PlanHead`, `FrozenGoal`, `GoalUnit`, `PlanProjectionManifest` + read model (`PlanAssignment`, `PlanCrewMember`, `PlanDuty`, `PlanJobDisposition`, `PlanAircraftOutcome`) | immutable / versioned head / projection |
 | Commitments | `CommitmentResult`, `DeliveryCommitment`, `DeliveryCommitmentObservation`, `DeliveryReceipt` | immutable / versioned head |

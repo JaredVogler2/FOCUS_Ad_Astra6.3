@@ -48,7 +48,7 @@
 | C37 | Stable nine-check validator with independent mandatory enforcement | 18, 19, 31 | A47, A48, A52 |
 | C38 | An in-progress successor never voids an incoming incomplete predecessor | 11, 15, 18, 19, 21 | A26, A47, A53 |
 | C39 | Separate once-only out-of-sequence charge | 21, 22, 26 | A56, A57, A60 |
-| C40 | The owner's airline economic proxy is the only daily rate; rows built from the rate file; unpriced aircraft listed, never filled (D-31, D-30, DEC-35) | 14, 06 | A73 |
+| C40 | The owner's airline economic proxy is the only daily rate; rows built from the rate file; unpriced aircraft listed, never filled (D-31, D-30, DEC-35) | 14, 06 | A73, A211, A212 |
 | C41 | Due = CS744 planned unload + 2 days to the end of that local day; lateness begins the next minute; no other grace (OD-06, D-31) | 10, 14 | A74 |
 | C42 | No cap; cost = daily rate × minutes late ÷ 1,440 exact; booked liability is a floor (D-31) | 14 | A73, A74 |
 | C43 | Unknown cost is never zero; comparator order 0–7; strict-subset rule; kept commitments never downgraded | 14, 15 | A75 |
@@ -261,7 +261,7 @@ Proved on the engine by `sql/tests/09_observations_scoring_test.sql`; the Python
 - **A169 · 26** — The latest `DispatchCheck` older than the policy limit → Team Lead readiness `stale` with `DISPATCH_CHECK_STALE`; `POST /dispatch-checks` enqueues an app-role run.
 - **A170 · 26** — A corrupted manifest hash, a missing `PlanAssignment` row or a missing manifest → plan-backed operations `blocked READ_MODEL_NOT_VERIFIED` and `/health/ready` 503 (`READ_MODEL_MISSING`; also on a schema checksum mismatch); a purged historical plan → `unknown READ_MODEL_PURGED`.
 
-### Sources and snapshots (A201–A210)
+### Sources, snapshots and the stored rate table (A201–A212)
 
 - **A201 · 06** — While a capture of landing batch B1 is open, a producer inserts batch B2 and flips `CurrentBatchId` → the stored dataset holds exactly B1's rows and B1's receipt; the next run sees B2.
 - **A202 · 06** — Receipt-driven statuses: no receipt → `FAILED/RECEIPT_MISSING`; `Complete = 0` → `FAILED/RECEIPT_INCOMPLETE`; complete + certified empty → `CERTIFIED_EMPTY`; complete, no rows, no certification → `EMPTY_UNCERTIFIED`; an EVENT feed covered past the cut with no visible row → certified empty only by its receipt; SNAPSHOT rows ≠ `RowsPublished` → `FAILED`.
@@ -273,6 +273,8 @@ Proved on the engine by `sql/tests/09_observations_scoring_test.sql`; the Python
 - **A208 · 05** — Two master rows for one (line, shop order) with different values → one job `DUPLICATE_SOURCE_KEY` (row count 2) whose team, earliest and status are all absent (no row's values are used); reconciliation counts the extra row.
 - **A209 · 11** — Duplicate precedence rows that differ only in hardness merge into one HARD edge in either order (same as A229, owned by stage 11).
 - **A210 · 05** — Strict booleans: `IS_REWORK = "0"` as text or `IS_ACTIVE = 'false'` → `BAD_BOOLEAN`, the row is `SOURCE_ROW_INVALID`, and the value is never read as truthy.
+- **A211 · 06** — The owner's rate file and customer list are stored in SQL Server: loading the repository files writes one immutable revision `RTB-<canonical sha>` with the exact bytes (re-hashed by the engine), 94 rates for 63 operators and 12 customer codes, exact rate text per operator airline × minor model (British Airways 787-10 = 84372.07; Aeroméxico with its accent); an identical reload replays; the same id with other bytes, a wrong SHA-256, an unknown minor model, a non-positive or 5-decimal rate, a conflicting duplicate or a second operator for one customer code is refused with its number; activation is versioned and forward-only in effective time; coverage lists Qatar Airways 787-10 and Turkish Airlines 787-10 as `UNPRICED_OPERATOR_MODEL`; only `focus_rate_loader` loads or activates and the web never reads the file bytes; `rates verify` re-parses the stored bytes to the stored rows (`sql/tests/12_economics_rate_table_test.sql`).
+- **A212 · 14** — Every source run captures the active stored revision (`econ_rate_table`, `econ_customer_operator`, one `RateTableId`); a CUSTOMER_MODEL term equal to the stored rate prices the aircraft and the S07 row records `RateTableId`, `OperatorName` and `RateTableRateText`; a different rate → `RATE_TABLE_MISMATCH`, no active revision → `RATE_TABLE_UNAVAILABLE` (line UNKNOWN, run not rejected); the database refuses a priced CUSTOMER_MODEL S07 row that disagrees with its stored rate (`CK_SnapshotAircraftEconomics_RateTable`, `sql/tests/08_landing_economics_test.sql`).
 
 ### Durations, calendars, graph and phases (A221–A237)
 

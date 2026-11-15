@@ -57,6 +57,7 @@ Terms are listed alphabetically within groups. **Bold** terms are used as exact 
 | **Objective status** | The per-plan report of rate/due/finish coverage, unknown-cost reasons and unplanned jobs (D-30). |
 | **Plan of record** | For one shift: the last EXECUTABLE plan finalized (head moved; `focus.PlanHeadHistory.FinalizedAtUtc`) at or before the shift start, else the first finalized plan covering the day (D-26). An accepted plan that was never finalized is never a plan of record. |
 | **Pool / pure pool** | `PoolKey(site, team, shift date, shift number, source run)`; only its members can staff its team's work in that shift. |
+| **Rate table (owner's)** | `airline_economic_proxy.csv`: the daily late-delivery cost per operator airline × 787 minor model (column `daily_airline_economic_proxy_usd`, 94 rows, 63 operators, D-31). Stored in SQL Server as immutable revisions (`focus.EconomicRateTable` with the exact file bytes and SHA-256, `focus.EconomicRate`, `focus.EconomicCustomerOperator`; active revision in `focus.EconomicRateTableHead`), captured in every source run; every CUSTOMER_MODEL rate the objective uses must equal it. |
 | **Read model** | The normalized rows of an accepted plan (assignments, crews, duties, dispositions, aircraft outcomes) that the web reads, verified by a signed manifest. |
 | **Readback** | Reading back the exact staged bytes from SQL and revalidating them from source before signing. |
 | **Rich MAX** | The scheduler: named list scheduling over the ready frontier plus exact-cost local search (no solver required). |

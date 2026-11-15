@@ -316,6 +316,8 @@ from the catalog and their evidence kind and gate from the owning prompt's tests
 | A208 | 05 | U | — |
 | A209 | 11 | U | — |
 | A210 | 05 | U | — |
+| A211 | 06 | S, I | LG-06 |
+| A212 | 14, 06 | U, S | LG-06 |
 | A221 | 09 | S | LG-06 |
 | A222 | 09 | U | — |
 | A223 | 09 | U | — |
@@ -353,7 +355,7 @@ from the catalog and their evidence kind and gate from the owning prompt's tests
 | LG-03 | DBA | Generated grants applied; one login per role | Grant test receipts per role, positive and negative (A89, A98) |
 | LG-04 | Security | Signing key created in the secret store and bound only to the signer environment | Key id (never the key), preflight of every role showing signing material only on the signer |
 | LG-05 | Operator | Stage → readback → sign → accept → read model → finalize rehearsed on non-production with the staging loader | Pipeline status JSON, window minutes, recovery drill log (A48–A53, A79, A81, A141) |
-| LG-06 | Data owners | Workforce, certification, calendar, CS, parts and economics feeds populated; producer cadences agreed and written into `admission.max_source_age_hours` (new policy revision replacing the fixture placeholders); OD-02…OD-14 decided or accepted as gaps | Source run receipts with readiness gaps (no `SOURCE_STALE`/`SOURCE_CLOCK_UNKNOWN` at the agreed cadence); policy revision; decision records |
+| LG-06 | Data owners | Workforce, certification, calendar, CS, parts and economics feeds populated; producer cadences agreed and written into `admission.max_source_age_hours` (new policy revision replacing the fixture placeholders); OD-02…OD-14 decided or accepted as gaps; the owner's airline rate table loaded and activated in SQL Server (`rates load --activate`, decision D-31) | Source run receipts with readiness gaps (no `SOURCE_STALE`/`SOURCE_CLOCK_UNKNOWN` at the agreed cadence); policy revision; decision records; `rates verify` = match and the active `RateTableId` recorded |
 | LG-07 | Data team | Observation producers with receipts for the eight feeds (OD-15) | `ObservationFeedReceipt` rows with ROWS/CERTIFIED_EMPTY (A99) |
 | LG-08 | Owner + HR/labor relations | Score policy approved (OD-16); bands from pilot data (DEC-23) | `grading` revision with `Status = OFFICIAL` and `ApprovalRef` |
 | LG-09 | Owner | Excusal reviewers mapped (OD-17) | Grants with `excusal_decider` scopes |

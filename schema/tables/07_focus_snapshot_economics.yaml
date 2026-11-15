@@ -24,7 +24,7 @@ tables:
       - LineNumber int NOT NULL | Aircraft line (every census line has a row, priced or not).
       - Status varchar(12) NOT NULL | KNOWN (supported term with a positive rate and a due instant), ZERO (supported term with rate 0 and a due — known zero, no pressure), UNKNOWN (no usable term or no due), UNSUPPORTED (term exists but its currency/curve/rate cannot be modeled).
       - Authority varchar(12) NOT NULL | ASSUMED (planning value — the owner's airline economic proxy), ACTUAL (Provenance ACTUAL + non-empty ApprovedBy + exactly one original sale basis) or UNKNOWN.
-      - FirstUnknownReason varchar(48) NULL | First cause when Status is UNKNOWN/UNSUPPORTED — NO_CURRENT_MAPPING_REVISION, MULTIPLE_CURRENT_MAPPING_REVISIONS, NO_SINGLE_ACTIVE_SCENARIO, MULTIPLE_ACTIVE_SCENARIOS, AIRCRAFT_NOT_MAPPED, CONTRACT_ASSIGNMENT_CONFLICT, TERM_VERSION_CONFLICT, NO_EFFECTIVE_TERM, ECON_ROW_INVALID, DUE_UNKNOWN, DUE_POLICY_UNSUPPORTED, UNSUPPORTED_CURRENCY, DAILY_RATE_INVALID, UNSUPPORTED_CURVE.
+      - FirstUnknownReason varchar(48) NULL | First cause when Status is UNKNOWN/UNSUPPORTED — NO_CURRENT_MAPPING_REVISION, MULTIPLE_CURRENT_MAPPING_REVISIONS, NO_SINGLE_ACTIVE_SCENARIO, MULTIPLE_ACTIVE_SCENARIOS, AIRCRAFT_NOT_MAPPED, CONTRACT_ASSIGNMENT_CONFLICT, TERM_VERSION_CONFLICT, NO_EFFECTIVE_TERM, ECON_ROW_INVALID, DUE_UNKNOWN, DUE_POLICY_UNSUPPORTED, UNSUPPORTED_CURRENCY, DAILY_RATE_INVALID, UNSUPPORTED_CURVE, RATE_TABLE_UNAVAILABLE, RATE_TABLE_MISMATCH.
       - ReasonCodes nvarchar(1000) NULL | Every reason and information code, semicolon-separated in resolution order (e.g. ASSUMED_PLANNING_TERM;CAP_FIELD_NOT_APPLIED).
       - CustomerCode varchar(7) NULL | Customer code from the current aircraft mapping (the economics key); NULL when AIRCRAFT_NOT_MAPPED.
       - MinorModel tinyint NULL | Minor model number from the current aircraft mapping.
@@ -44,6 +44,9 @@ tables:
       - AccruedFloorCentsDisplay decimal(19,2) NULL | Booked liability floor (latest CumulativeAccounted checkpoint × 100) — a floor on exposure, never added on top.
       - OriginalSaleCentsDisplay decimal(19,2) NULL | Original sale price in cents (display only; in no cost).
       - RateSourceReference nvarchar(512) NULL | Term SourceReference (e.g. "airline_economic_proxy.csv, owner decision 2026-11-11").
+      - RateTableId varchar(80) NULL | Active owner rate-table revision captured in the same run (focus.EconomicRateTable) that a CUSTOMER_MODEL rate was verified against; NULL for other selectors and for lines with no term.
+      - OperatorName nvarchar(128) NULL | Operator airline of the line's customer code from the stored customer list (focus.EconomicCustomerOperator), exactly as written in the rate file.
+      - RateTableRateText varchar(40) NULL | The stored table's daily rate for (operator, minor model), exactly as read from the file; a CUSTOMER_MODEL term must equal it (else RATE_TABLE_MISMATCH and the line is UNKNOWN).
       - Cs744UnloadDate date NULL | CS_OP_UNLOAD of the line's admitted station-744 window in the SAME source run (site-local date).
       - DueProxyDate date NULL | Cs744UnloadDate + due.grace_days (2, OD-06/D-31), added once; computed only by focus/data/cs_windows.py due_instant (never the recognition key gate.proxy_grace_days).
       - DueUtc datetime2(6) NULL | End of DueProxyDate in the site zone (next local midnight, America/New_York, converted to UTC). Lateness begins the next minute; NULL = DUE_UNKNOWN.
@@ -51,6 +54,7 @@ tables:
     pk: [SnapshotId, LineNumber]
     fks:
       - {name: FK_SnapshotAircraftEconomics_Snapshot, cols: [SnapshotId], ref: "focus.Snapshot(SnapshotId)"}
+      - {name: FK_SnapshotAircraftEconomics_RateTable, cols: [RateTableId], ref: "focus.EconomicRateTable(RateTableId)"}
     checks:
       CK_SnapshotAircraftEconomics_Status: "Status IN ('KNOWN','ZERO','UNKNOWN','UNSUPPORTED')"
       CK_SnapshotAircraftEconomics_Authority: "Authority IN ('ACTUAL','ASSUMED','UNKNOWN')"
@@ -60,6 +64,7 @@ tables:
       CK_SnapshotAircraftEconomics_Unknown: "Status NOT IN ('UNKNOWN','UNSUPPORTED') OR FirstUnknownReason IS NOT NULL"
       CK_SnapshotAircraftEconomics_Due: "(DueUtc IS NULL) OR (DueProxyDate IS NOT NULL AND Cs744UnloadDate IS NOT NULL)"
       CK_SnapshotAircraftEconomics_Cap: "CapPolicy <> 'EXPLICIT_ONLY' OR CapCentsDisplay IS NULL OR TermId IS NOT NULL"
+      CK_SnapshotAircraftEconomics_RateTable: "SelectorType IS NULL OR SelectorType <> 'CUSTOMER_MODEL' OR Status NOT IN ('KNOWN','ZERO') OR (RateTableId IS NOT NULL AND OperatorName IS NOT NULL AND TRY_CONVERT(decimal(19,4), RateTableRateText) = TRY_CONVERT(decimal(19,4), DailyRateText))"
     indexes:
       IX_SnapshotAircraftEconomics_Status: {cols: [SnapshotId, Status], include: [FirstUnknownReason, CustomerCode, MinorModel, DueUtc]}
     rules:
@@ -90,10 +95,173 @@ tables:
       - AircraftWithoutRateJson nvarchar(max) NOT NULL | JSON array of line numbers without a usable rate (never filled in).
       - AircraftWithoutDueJson nvarchar(max) NOT NULL | JSON array of line numbers without a due instant.
       - UnknownByReasonJson nvarchar(max) NOT NULL | JSON object first-reason code → count, largest first.
-      - RateTableSha char(64) NULL | ContentSha256 of the current mapping revision (identifies the rate-file build that priced the fleet).
+      - RateTableId varchar(80) NULL | Active owner rate-table revision captured in this run (focus.EconomicRateTable); NULL when none was active (every CUSTOMER_MODEL line is then RATE_TABLE_UNAVAILABLE).
+      - RateTableSha char(64) NULL | FileSha of that revision: the SHA-256 of the exact owner rate file (airline_economic_proxy.csv) that priced the fleet.
       - BuiltAtUtc datetime2(6) NOT NULL | Projection write time.
     pk: [SnapshotId]
     fks:
       - {name: FK_SnapshotEconomicsSummary_Snapshot, cols: [SnapshotId], ref: "focus.Snapshot(SnapshotId)"}
+      - {name: FK_SnapshotEconomicsSummary_RateTable, cols: [RateTableId], ref: "focus.EconomicRateTable(RateTableId)"}
     checks:
       CK_SnapshotEconomicsSummary_Counts: "AircraftTotal >= 0 AND RateKnown BETWEEN 0 AND AircraftTotal AND DueKnown BETWEEN 0 AND AircraftTotal AND PricedKnown BETWEEN 0 AND AircraftTotal AND PricedKnown <= RateKnown AND PricedKnown <= DueKnown AND PastDueAtCutoff BETWEEN 0 AND DueKnown"
+
+  - name: focus.EconomicRateTable
+    domain: S07
+    kind: economics
+    purpose: >-
+      One immutable revision of the owner's airline economic proxy rate table (D-31) — the file of daily late-delivery
+      cost per operator airline and 787 minor model — stored byte for byte (gzip) with its SHA-256, together with the
+      explicit customer-code → operator list it is used with. Its rows are focus.EconomicRate and
+      focus.EconomicCustomerOperator; focus.EconomicRateTableHead names the active revision. Every source run captures the
+      active revision and admission refuses to price an aircraft whose CUSTOMER_MODEL term differs from it
+      (RATE_TABLE_MISMATCH), so the objective function's planning rate is provably this table.
+    grain: one row per revision (RateTableId)
+    writer: rate loader via focus.usp_LoadEconomicRateTable
+    readers: [source worker (capture through the active views), app reader (Economics view; never the file bytes), rate loader]
+    lifecycle: immutable
+    retention: forever (a few KB per revision)
+    columns:
+      - RateTableId varchar(80) NOT NULL | RTB-<CanonicalSha>; the same scope, rates and customer list always give the same id, so a reload is an idempotent replay.
+      - ScopeKey nvarchar(128) NOT NULL | Business scope the table prices.
+      - RateTableKey varchar(64) NOT NULL | Human name of the revision, unique per scope, e.g. AIRLINE-PROXY-2026-11.
+      - SourceFileName nvarchar(260) NOT NULL | Rate file name as loaded (airline_economic_proxy.csv).
+      - CustomerFileName nvarchar(260) NOT NULL | Customer list file name as loaded (customer_operator_map.csv).
+      - RateColumn varchar(64) NOT NULL | The one rate column read, policy economics.rate_column (daily_airline_economic_proxy_usd); no other column of the file is used.
+      - Currency char(3) NOT NULL | USD.
+      - Authority varchar(12) NOT NULL | ASSUMED — a planning value for what one late day costs the airline, never contractual liability (OD-12).
+      - DecisionRef varchar(64) NOT NULL | Owner decision that adopted the table (D-31).
+      - OwnerSubject nvarchar(128) NOT NULL | Who supplied the table.
+      - RatesLoaded int NOT NULL | Distinct (operator, minor model) rate rows (94 in the 2026-11 table).
+      - OperatorCount int NOT NULL | Distinct operators (63 in the 2026-11 table).
+      - CustomerCodes int NOT NULL | Rows of the customer list stored with it (12 in the repository list).
+      - MinDailyRateText varchar(40) NOT NULL | Lowest daily rate exactly as read (39010.36).
+      - MaxDailyRateText varchar(40) NOT NULL | Highest daily rate exactly as read (84372.07).
+      - FileSha char(64) NOT NULL | SHA-256 (lowercase hex) of the exact rate-file bytes; the load procedure hashes the received bytes and refuses a mismatch (51131).
+      - CustomerFileSha char(64) NOT NULL | SHA-256 of the exact customer-list bytes (51132 on mismatch).
+      - CanonicalSha char(64) NOT NULL | SHA-256 of the canonical JSON {customers, rates, scope_key} computed by the Python loader (focus/economics/rate_file.py, tools/economics_seed.py).
+      - PayloadGzip varbinary(max) NOT NULL | COMPRESS() (gzip) of the exact rate-file bytes, written by the load procedure — the owner's file itself, kept for audit and re-verification (DECOMPRESS returns the hashed bytes).
+      - CustomerPayloadGzip varbinary(max) NOT NULL | COMPRESS() of the exact customer-list bytes.
+      - EffectiveFromUtc datetime2(6) NOT NULL | When the owner's decision makes this revision effective (activation is forward-only in this time).
+      - LoadedAtUtc datetime2(6) NOT NULL | Load commit time (UTC).
+      - LoadedBy nvarchar(128) NOT NULL | Loading principal.
+    pk: [RateTableId]
+    unique:
+      UX_EconomicRateTable_Key: [ScopeKey, RateTableKey]
+    checks:
+      CK_EconomicRateTable_Id: "RateTableId = 'RTB-' + CanonicalSha"
+      CK_EconomicRateTable_Rule: "RateColumn = 'daily_airline_economic_proxy_usd' AND Currency = 'USD' AND Authority = 'ASSUMED'"
+      CK_EconomicRateTable_Counts: "RatesLoaded > 0 AND OperatorCount > 0 AND OperatorCount <= RatesLoaded AND RatesLoaded <= 3 * OperatorCount AND CustomerCodes >= 0"
+      CK_EconomicRateTable_Range: "TRY_CONVERT(decimal(19,4), MinDailyRateText) > 0 AND TRY_CONVERT(decimal(19,4), MinDailyRateText) <= TRY_CONVERT(decimal(19,4), MaxDailyRateText)"
+      CK_EconomicRateTable_Sha: "LEN(FileSha) = 64 AND LEN(CustomerFileSha) = 64 AND LEN(CanonicalSha) = 64"
+    rules:
+      - Written only by focus.usp_LoadEconomicRateTable, which hashes both received files, refuses a revision id stored with different bytes (51134) and writes the revision and all its rows in one transaction.
+      - The Python loader parses the file (by column name, UTF-8 with BOM removed, names trimmed, case and accents significant, 787-8/-9/-10 only, rates > 0 with at most 4 decimals, identical duplicates collapsed, different duplicates refused); `python -m focus.cli rates verify` re-parses PayloadGzip and must reproduce every stored row and CanonicalSha.
+      - Never edited: a corrected table is a new revision with a new RateTableKey, activated by the owner's decision.
+
+  - name: focus.EconomicRate
+    domain: S07
+    kind: economics
+    purpose: >-
+      The owner's daily late-delivery rate for one operator airline and one 787 minor model, exactly as in the stored rate
+      file (D-31): $39,010.36–$84,372.07 per day across 94 rows and 63 operators in the 2026-11 table. A pair with no row
+      has no rate — an aircraft of that pair is unpriced and listed every run (DEC-35), never given another model's,
+      another airline's, an average or a median rate.
+    grain: one row per (RateTableId, OperatorName, MinorModel)
+    writer: rate loader via focus.usp_LoadEconomicRateTable (same transaction as the revision row)
+    readers: [source worker (capture), app reader, rate loader]
+    lifecycle: immutable
+    retention: forever
+    columns:
+      - RateTableId varchar(80) NOT NULL | Revision.
+      - OperatorName nvarchar(128) NOT NULL | Operator airline exactly as in the file after removing leading and trailing whitespace; case and accents are significant (Aeroméxico is not Aeromexico).
+      - MinorModel tinyint NOT NULL | 8, 9 or 10.
+      - MinorModelText varchar(8) NOT NULL | 787-8, 787-9 or 787-10 exactly as in the file.
+      - DailyRateText varchar(40) NOT NULL | Daily rate text exactly as read (e.g. 84372.07): the exact authority — cents = Fraction(text) × 100, never a float.
+      - DailyRate decimal(19,4) NOT NULL | The same value, exact (at most 4 decimals), greater than zero.
+      - SourceRowOrdinal int NOT NULL | 1-based data-row number in the file (the first of identical duplicates).
+    pk: [RateTableId, OperatorName, MinorModel]
+    fks:
+      - {name: FK_EconomicRate_Table, cols: [RateTableId], ref: "focus.EconomicRateTable(RateTableId)"}
+    checks:
+      CK_EconomicRate_Model: "(MinorModel = 8 AND MinorModelText = '787-8') OR (MinorModel = 9 AND MinorModelText = '787-9') OR (MinorModel = 10 AND MinorModelText = '787-10')"
+      CK_EconomicRate_Rate: "DailyRate > 0 AND TRY_CONVERT(decimal(19,4), DailyRateText) = DailyRate"
+      CK_EconomicRate_Name: "LEN(OperatorName) > 0 AND DATALENGTH(OperatorName) = DATALENGTH(LTRIM(RTRIM(OperatorName)))"
+      CK_EconomicRate_Ordinal: "SourceRowOrdinal >= 1"
+    indexes:
+      IX_EconomicRate_Model: {cols: [RateTableId, MinorModel], include: [OperatorName, DailyRateText]}
+
+  - name: focus.EconomicCustomerOperator
+    domain: S07
+    kind: economics
+    purpose: >-
+      The explicit, exact-match list customer code → operator airline stored with a rate-table revision (the `--customers`
+      file of `rates build`). An aircraft's economics key is (CustomerCode, MinorModel) from the current aircraft mapping;
+      its operator comes only from this list (no fuzzy matching, no abbreviations) and its rate only from
+      focus.EconomicRate for (operator, minor model).
+    grain: one row per (RateTableId, CustomerCode)
+    writer: rate loader via focus.usp_LoadEconomicRateTable
+    readers: [source worker (capture), app reader, rate loader]
+    lifecycle: immutable
+    retention: forever
+    columns:
+      - RateTableId varchar(80) NOT NULL | Revision.
+      - CustomerCode varchar(7) NOT NULL | Customer code exactly as in the aircraft mapping (at most 7 characters).
+      - OperatorName nvarchar(128) NOT NULL | Operator airline name exactly as written in the rate file (an operator with no row for a model leaves that pair unpriced).
+      - SourceRowOrdinal int NOT NULL | 1-based data-row number in the customer list.
+    pk: [RateTableId, CustomerCode]
+    fks:
+      - {name: FK_EconomicCustomerOperator_Table, cols: [RateTableId], ref: "focus.EconomicRateTable(RateTableId)"}
+    checks:
+      CK_EconomicCustomerOperator_Text: "LEN(CustomerCode) > 0 AND DATALENGTH(CustomerCode) = DATALENGTH(LTRIM(RTRIM(CustomerCode))) AND LEN(OperatorName) > 0 AND DATALENGTH(OperatorName) = DATALENGTH(LTRIM(RTRIM(OperatorName))) AND SourceRowOrdinal >= 1"
+
+  - name: focus.EconomicRateTableHead
+    domain: S07
+    kind: economics
+    purpose: >-
+      The active owner rate-table revision per scope. Moved only by focus.usp_ActivateEconomicRateTable with the expected
+      version, forward-only in effective time; every move is appended to focus.EconomicRateTableActivation. Source runs
+      capture the revision named here.
+    grain: one row per ScopeKey
+    writer: rate loader via focus.usp_ActivateEconomicRateTable
+    readers: [source worker, app reader, rate loader]
+    lifecycle: versioned_head
+    retention: forever
+    columns:
+      - ScopeKey nvarchar(128) NOT NULL | Business scope.
+      - RateTableId varchar(80) NOT NULL | Active revision.
+      - Version bigint NOT NULL | +1 per activation.
+      - EffectiveFromUtc datetime2(6) NOT NULL | Effective time of the active revision (activation never moves backwards in it).
+      - UpdatedAtUtc datetime2(6) NOT NULL | When the head moved.
+    pk: [ScopeKey]
+    fks:
+      - {name: FK_EconomicRateTableHead_Table, cols: [RateTableId], ref: "focus.EconomicRateTable(RateTableId)"}
+    checks:
+      CK_EconomicRateTableHead_Version: "Version >= 1"
+
+  - name: focus.EconomicRateTableActivation
+    domain: S07
+    kind: economics
+    purpose: >-
+      Append-only history of rate-table activations: which revision became active for a scope, replacing which, under
+      which owner decision, by whom and when — so every past plan's rates can be traced to the table in force.
+    grain: one row per (ScopeKey, Version)
+    writer: rate loader via focus.usp_ActivateEconomicRateTable (same transaction as the head move)
+    readers: [app reader (history), auditors]
+    lifecycle: append_only
+    retention: forever
+    columns:
+      - ScopeKey nvarchar(128) NOT NULL | Business scope.
+      - Version bigint NOT NULL | Head version after the activation.
+      - RateTableId varchar(80) NOT NULL | Revision that became active.
+      - PreviousRateTableId varchar(80) NULL | Revision it replaced (NULL for the first).
+      - DecisionRef varchar(64) NOT NULL | Owner decision authorizing the activation (D-31 for the 2026-11 table).
+      - ActivatedBy nvarchar(128) NOT NULL | Activating principal.
+      - ActivatedAtUtc datetime2(6) NOT NULL | Commit time (UTC).
+    pk: [ScopeKey, Version]
+    unique:
+      UX_EconomicRateTableActivation_Table: [ScopeKey, RateTableId]
+    fks:
+      - {name: FK_EconomicRateTableActivation_Table, cols: [RateTableId], ref: "focus.EconomicRateTable(RateTableId)"}
+      - {name: FK_EconomicRateTableActivation_Previous, cols: [PreviousRateTableId], ref: "focus.EconomicRateTable(RateTableId)"}
+    checks:
+      CK_EconomicRateTableActivation_Version: "Version >= 1 AND (Version = 1 OR PreviousRateTableId IS NOT NULL)"

@@ -205,6 +205,8 @@ Fixture files: `fixtures/inputs/manufacturing_demo/<dataset>.json` (feeds: `…/
 | 25 | `econ_term` | SOURCE | `…_EconomicsTerm` | term id | no | economics | — | — | economics/repository |
 | 26 | `econ_original_sale_basis` | SOURCE | `…_OriginalSaleBasis` | basis id | no | economics | — | — | economics/repository |
 | 27 | `econ_liability_checkpoint` | SOURCE | `…_LiabilityCheckpoint` | checkpoint id | no | economics | — | — | economics/repository |
+| 27a | `econ_rate_table` | SOURCE (FOCUS-owned) | `focus.vActiveEconomicRate` (the stored owner rate table, active revision) | (operator, minor model) | no | economics | — | — | economics/repository (rate-table cross-check) |
+| 27b | `econ_customer_operator` | SOURCE (FOCUS-owned) | `focus.vActiveCustomerOperator` | customer code | no | economics | — | — | economics/repository (rate-table cross-check) |
 | 28 | `soi_cert_requirements` | SOURCE | `WEB_APP.NEO_SOI_CERT_REQUIREMENTS` | (SOI, line, cert) (no PK) | yes | forecast, executable | — | 48 | data/qualifications |
 | 29 | `cert_course_map` | SOURCE | `WEB_APP.NEO_CERT_COURSE_MAP` | (process, cert) | no | forecast | — | 168 | explanations only |
 | 30 | `mechanic_certs` | SOURCE | `WEB_APP.FOCUS_MECHANIC_CERTS` | (person, cert, date) (no PK) | yes | forecast, executable | — | 48 | data/qualifications |
@@ -642,13 +644,15 @@ Columns marked † are source computed/actor columns FOCUS never projects.
 
 | Dataset · object | Projection (in order) | Rules |
 | --- | --- | --- |
-| `econ_mapping_revision` · `FOCUS_SOL_TESTING2_MappingRevision` | `MappingRevisionId` uniqueidentifier, `SourceName` varchar(128), `SourcePredicate` nvarchar(500), `QuerySha256` char(64), `ContentSha256` char(64), `RowCount` int, `ImportedAtUtc` datetime2(3), `CoverageJson` nvarchar(4000), `IsCurrent` bit (all NOT NULL; † `ImportedByKey`, `ImportedByKeyLength`) | Exactly one `IsCurrent = 1` row: 0 → `NO_CURRENT_MAPPING_REVISION`, ≥ 2 → `MULTIPLE_CURRENT_MAPPING_REVISIONS` (every line unknown). `RowCount` ≠ mapping rows of that revision → INFO `MAPPING_ROWCOUNT_MISMATCH`. `ContentSha256` identifies the rate build (`SnapshotEconomicsSummary.RateTableSha`). Never newest-by-date, never `TOP 1`. |
+| `econ_mapping_revision` · `FOCUS_SOL_TESTING2_MappingRevision` | `MappingRevisionId` uniqueidentifier, `SourceName` varchar(128), `SourcePredicate` nvarchar(500), `QuerySha256` char(64), `ContentSha256` char(64), `RowCount` int, `ImportedAtUtc` datetime2(3), `CoverageJson` nvarchar(4000), `IsCurrent` bit (all NOT NULL; † `ImportedByKey`, `ImportedByKeyLength`) | Exactly one `IsCurrent = 1` row: 0 → `NO_CURRENT_MAPPING_REVISION`, ≥ 2 → `MULTIPLE_CURRENT_MAPPING_REVISIONS` (every line unknown). `RowCount` ≠ mapping rows of that revision → INFO `MAPPING_ROWCOUNT_MISMATCH`. `ContentSha256` identifies the aircraft-mapping import (each S07 row records its `MappingRevisionId`); the rate build is identified by the stored rate-table revision (`SnapshotEconomicsSummary.RateTableId` / `RateTableSha` = the rate file's SHA-256). Never newest-by-date, never `TOP 1`. |
 | `econ_aircraft_mapping` · `…_AircraftMapping` | `MappingRevisionId`, `LineNumber` int, `CustomerCode` varchar(7), `MinorModel` tinyint, `SourceStart`/`SourceEnd` datetimeoffset(6) NULL, `RevisionDate`/`ShopCompleteDate` date NULL, `AssemblyLocation` char(1) NULL, `SourceContentSha256` char(64), `ImportedAtUtc` († `CustomerBytes`, `CustomerLength`) | Rows of the current revision only, keyed by line. No row → `AIRCRAFT_NOT_MAPPED` and no term search at all. `CustomerCode`/`MinorModel` are the **only** economics keys (never the master `CUSTOMER_CODE`/`MINOR_MODEL_IDENT`). Two rows for one line in the revision → `ECON_ROW_INVALID` for that line. `ShopCompleteDate` is never a due date. |
 | `econ_scenario` · `…_EconomicsScenario` | `ScenarioRevisionId`, `ScenarioKey` varchar(64), `ScenarioRevision` int, `Provenance` varchar(24), `Methodology` nvarchar(1000), `OwnerSubject` nvarchar(128), `EffectiveFromUtc`, `EffectiveToUtc` NULL, `Currency` char(3), `CapFraction` decimal(5,4), `PriorityWeight` decimal(6,5), `CreatedAtUtc`, `IsActive` bit († key bytes/length, creator key) | Exactly one active and effective row: else `NO_SINGLE_ACTIVE_SCENARIO` / `MULTIPLE_ACTIVE_SCENARIOS` on every line. `CapFraction` is never applied: non-zero → INFO reason `CAP_FIELD_NOT_APPLIED` on each priced line. `ScenarioRevision` is never a tie-breaker. |
 | `econ_contract_assignment` · `…_ContractAssignment` | `AssignmentId`, `LineNumber`, `MappingRevisionId`, `ScenarioRevisionId`, `ContractKey` varchar(128), `Provenance`, `EffectiveFromUtc`, `EffectiveToUtc` NULL, `OwnerSubject`, `ApprovedBy` NULL, `SourceReference` nvarchar(512), `CreatedAtUtc`, `IsActive` († key bytes/length, creator key) | Active, effective, in the chosen scenario. > 1 per line → `CONTRACT_ASSIGNMENT_CONFLICT` (no term at all for that aircraft). None → the CONTRACT selector is skipped. |
 | `econ_term` · `…_EconomicsTerm` | `TermId`, `ScenarioRevisionId`, `SelectorType` varchar(24), `SelectorLength` smallint, `CustomerCode` varchar(7), `MinorModel` tinyint, `LineNumber` int NULL, `ContractKey` varchar(128) NULL, `OriginalSalePrice` decimal(19,4), `DailyRate` decimal(19,4), `Currency` char(3), `EffectiveFromUtc`, `EffectiveToUtc` NULL, `Provenance` varchar(24), `Methodology`, `SourceReference`, `OwnerSubject`, `ApprovedBy` NULL, `TermVersion` bigint, `CreatedAtUtc` († `SelectorKey`, computed bytes/lengths, creator key) | Selectors `AIRCRAFT_OVERRIDE` (LineNumber = line), `CONTRACT` (ContractKey = assignment key), `CUSTOMER_MODEL` (CustomerCode and MinorModel equal the mapping, LineNumber and ContractKey NULL); any other selector type never matches. Precedence override > contract > customer model; highest `TermVersion` within the winning selector; a duplicate version among its matches → `TERM_VERSION_CONFLICT` (no fallback to a lower selector). `DailyRate` negative → `DAILY_RATE_INVALID` (UNSUPPORTED); 0 → known zero. Currency ∉ `economics.supported_currencies` → `UNSUPPORTED_CURRENCY`. Authority: `ACTUAL` needs Provenance ACTUAL + non-empty `ApprovedBy` + exactly one sale basis naming the term; `ASSUMED` → `ASSUMED_PLANNING_TERM`; else `TERM_AUTHORITY_UNPROVEN`. |
 | `econ_original_sale_basis` · `…_OriginalSaleBasis` | `OriginalBasisId`, `LineNumber`, `ContractKey`, `ScenarioRevisionId`, `AssignmentId`, `OriginalSalePrice`, `Currency`, `Provenance`, `TermId`, `SourceReference`, `CreatedAtUtc` († key bytes/length, creator key) | Counted per (line, chosen `TermId`) for ACTUAL authority; price is display only (in no cost). |
 | `econ_liability_checkpoint` · `…_LiabilityCheckpoint` | `CheckpointId`, `OriginalBasisId`, `SequenceNumber` bigint, `AsOfUtc`, `ElapsedLateDays` decimal(18,6), `AssessedAmount` decimal(19,4), `CumulativeAccounted` decimal(19,4), `AssessmentCoverage` varchar(32), `AssessmentReference` nvarchar(512) NULL, `CheckpointKind` varchar(16), `CreatedAtUtc` († actor key) | Highest `SequenceNumber` with `CreatedAtUtc ≤ cutoff` for the line's basis: `CumulativeAccounted × 100` = booked liability floor (a floor, never added on top). Tie at the highest sequence → `CHECKPOINT_SEQUENCE_CONFLICT` (no floor assumed). |
+| `econ_rate_table` · `focus.vActiveEconomicRate` (FOCUS-owned) | `ScopeKey`, `RateTableId` varchar(80), `HeadVersion` bigint, `RateTableKey`, `FileSha` char(64), `EffectiveFromUtc`, `OperatorName` nvarchar(128), `MinorModel` tinyint, `MinorModelText` varchar(8), `DailyRateText` varchar(40), `DailyRate` decimal(19,4), `SourceRowOrdinal` — `WHERE ScopeKey = @scope` | The owner's rate table as stored in SQL Server (`focus.EconomicRateTable` / `EconomicRate`, loaded by `rates load` or the seed, activated by the owner's decision). Captured every run like any dataset. No rows (nothing activated for the scope) → every CUSTOMER_MODEL line `RATE_TABLE_UNAVAILABLE`. Names compared byte for byte. |
+| `econ_customer_operator` · `focus.vActiveCustomerOperator` (FOCUS-owned) | `ScopeKey`, `RateTableId`, `CustomerCode` varchar(7), `OperatorName` nvarchar(128), `SourceRowOrdinal` — `WHERE ScopeKey = @scope` | The explicit customer list stored with that revision. Must name the same `RateTableId` as `econ_rate_table` in the same run (else every CUSTOMER_MODEL line `RATE_TABLE_UNAVAILABLE`). |
 
 ### 4.8 Certifications and workforce
 
@@ -763,6 +767,10 @@ economics_scenario.csv + economics_term.csv (ASSUMED rows) + unpriced.csv + buil
       │  company economics import (test databases: the replica loader)
       ▼
 WEB_APP.FOCUS_SOL_TESTING2_* (7 tables)  ──captured in the SAME source run as cs_windows──▶  build_economics(snapshot)
+                                                                                                   ▲  cross-check: every
+the same two CSV files  ──python -m focus.cli rates load --activate (seed: sql/seed/01_…)──▶       │  CUSTOMER_MODEL rate
+focus.EconomicRateTable + EconomicRate + EconomicCustomerOperator (SQL Server, exact bytes + SHA-256)  │  must equal the
+      │  active revision (focus.EconomicRateTableHead) captured as econ_rate_table / econ_customer_operator ─┘  stored rate
       ▼
 snapshot economics facts  ──▶  focus.SnapshotAircraftEconomics + focus.SnapshotEconomicsSummary (S07)
 ```
@@ -805,6 +813,19 @@ holds the input SHA-256s, counts and the unpriced list. Exit **0** when every ai
 (rows are still written for the priced pairs). An unpriced aircraft is never given another model's, airline's, average or
 median rate (C40, DEC-35, A73); at admission it resolves to `NO_EFFECTIVE_TERM`.
 
+**Storing the table in SQL Server (`rates load`, A211).** The same parser feeds
+`python -m focus.cli rates load --rates CSV --customers CSV --scope K --key AIRLINE-PROXY-2026-11 --decision D-31
+[--effective-from TS] [--owner SUBJECT] [--activate --expected-version N]` (role `focus_rate_loader`): it sends the exact
+bytes of both files (base64) with their SHA-256, the parsed rows and the canonical SHA-256 (canonical JSON of
+`{customers, rates, scope_key}`, ordinals excluded, `RateTableId = RTB-<sha>`) to `focus.usp_LoadEconomicRateTable`,
+which hashes the bytes, validates every row (51130–51141), stores `COMPRESS`ed files and rows in one transaction and
+treats an identical reload as a replay; `--activate` calls `focus.usp_ActivateEconomicRateTable` (expected version,
+forward-only in effective time, history row). `rates verify --rate-table RTB-…` decompresses the stored bytes, re-parses
+them and must reproduce every stored row and the canonical SHA-256 (exit 0; 1 on any difference). `rates show
+[--customer QR] [--model 787-10]` prints `focus.vActiveCustomerModelRate`. The repository files are loaded into every
+verification database by `sql/seed/01_airline_economic_proxy.sql`, generated by `tools/economics_seed.py` (same rules;
+CI checks it is current).
+
 ### 6.3 Resolution per census aircraft (`build_economics`, prompt 14)
 
 1. Policy check: `economics.penalty_curve = LINEAR_DAILY` (else every line `UNSUPPORTED_CURVE`); `due.basis = CS_PLANNING_PROXY`.
@@ -817,6 +838,13 @@ median rate (C40, DEC-35, A73); at admission it resolves to `NO_EFFECTIVE_TERM`.
 8. Winning selector = the highest precedence with at least one match; none → `NO_EFFECTIVE_TERM`.
 9. Highest `TermVersion` within it; a shared version → `TERM_VERSION_CONFLICT`.
 10. Term checks: currency (`UNSUPPORTED_CURRENCY`), rate (`DAILY_RATE_INVALID`; 0 = known zero).
+10a. Rate-table agreement (CUSTOMER_MODEL terms only): the line's operator is the captured `econ_customer_operator` row
+    for its `CustomerCode` and the stored rate is the captured `econ_rate_table` row for (operator, minor model), both of
+    the same `RateTableId`, compared byte for byte; no captured revision → `RATE_TABLE_UNAVAILABLE`; no customer row,
+    no rate row or `Fraction(term.DailyRate) ≠ Fraction(stored DailyRateText)` → `RATE_TABLE_MISMATCH`. Either makes the
+    line UNKNOWN — the run is never rejected and no rate is chosen between the two. A match records `RateTableId`,
+    `OperatorName` and `RateTableRateText` on the S07 row (a database CHECK refuses a priced CUSTOMER_MODEL row that
+    disagrees). `AIRCRAFT_OVERRIDE` and `CONTRACT` terms are contract terms (OD-12), not proxy rates, and are not compared.
 11. Authority (`ACTUAL` / `ASSUMED` + `ASSUMED_PLANNING_TERM` / `UNKNOWN` + `TERM_AUTHORITY_UNPROVEN`); sale basis count;
     booked-liability floor from the latest checkpoint (`CHECKPOINT_SEQUENCE_CONFLICT` → no floor); scenario
     `CapFraction ≠ 0` → `CAP_FIELD_NOT_APPLIED`.

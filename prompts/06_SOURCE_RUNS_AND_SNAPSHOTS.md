@@ -3,9 +3,10 @@
 > Stage 06 of 31 · Needs: 05 (registry, readers, time policy, census, discovery) · Produces:
 > `focus/data/acquisition.py`, `focus/data/freshness.py`, `focus/data/readiness.py`, `focus/data/snapshot_builder.py`,
 > `focus/data/projections.py`, `focus/economics/rate_file.py`, `tools/build_economics_rows.py`, the SQL implementations of
-> `SourceRunRepository` and `SnapshotRepository` used end to end, CLI `acquire` and `rates build`,
+> `SourceRunRepository` and `SnapshotRepository` used end to end, CLI `acquire` and `rates build|load|verify|show`,
 > `sql/tests/20_snapshot_projection_test.sql`, tests · Requirement IDs: C12, C25, C40, C46, C58 (coverage-gap plumbing),
-> C59 · Acceptance cases: A05, A06, A07, A48 (lineage groundwork), A73 (row builder), A201, A202, A204, A206, A207
+> C59 · Acceptance cases: A05, A06, A07, A48 (lineage groundwork), A73 (row builder), A201, A202, A204, A206, A207, A211,
+> A212 (capture side)
 
 ## 1. Why this stage matters
 
@@ -68,6 +69,8 @@ rate.
 | `focus/data/repositories.py` (extend) | `SourceRunRepository` + `read_run(run_id)`, `read_datasets(run_id) -> list[StoredDataset]`, `read_gaps(run_id)`; `SnapshotRepository` (`insert_with_projections`, `get`, `for_run`, `projection_counts`) in the fixture and SQL stores |
 | `focus/economics/rate_file.py` | `load_rate_table(path) -> RateTable`; `load_customer_map(path) -> CustomerOperatorMap`; `load_aircraft(path) -> list[AircraftKey]`; `scenario_row(scenario_key, effective_from, owner) -> ScenarioRow`; `penalty_terms(rate_table, customer_operator_map) -> list[TermRow]`; `unpriced_pairs(aircraft, rate_table, customer_operator_map) -> list[UnpricedAircraft]`; `RateFileError(problems)` — names and signatures are shared with prompt 14, which uses this module |
 | `tools/build_economics_rows.py` | Thin wrapper that calls `python -m focus.cli rates build` with the same flags and exit codes |
+| `focus/economics/rate_table_store.py` | `RateTableStore` (SQL and fixture implementations): `load(rate_bytes, customer_bytes, parsed, scope, key, decision, effective_from, owner) -> LoadResult(rate_table_id, replayed)` through `focus.usp_LoadEconomicRateTable`; `activate(scope, rate_table_id, expected_version, decision) -> int` through `focus.usp_ActivateEconomicRateTable`; `active(scope)`; `stored_bytes(rate_table_id)`; `coverage(scope)` from `focus.vActiveCustomerModelRate` |
+| CLI `python -m focus.cli rates load\|verify\|show` | `load --rates CSV --customers CSV --scope K --key K --decision D [--effective-from TS] [--owner S] [--activate --expected-version N]` (role `focus_rate_loader`; exit 0 stored or replayed, 1 invalid input or refused); `verify --rate-table RTB-…` (re-parses the stored bytes; exit 0 match, 1 difference); `show [--customer C] [--model 787-10]` |
 | CLI `python -m focus.cli acquire` | `--mode fixture\|live`, `--scenario`, `--cutoff RFC3339`, `--stage-receipt PATH` (live, required), `--idempotency-key`; prints run id, status, outcome, replayed, snapshot id, head moved, gaps summary; exit 0 COMPLETE (promoted, already admitted or superseded), 1 REJECTED or step failure (head unchanged), 2 invalid input, 3 unavailable |
 | CLI `python -m focus.cli rates build` | `--rates CSV --customers CSV` (alias `--customer-codes`) `--aircraft CSV --out DIR --scenario-key K --effective-from TS --owner SUBJECT [--term-version N]`; exit 0 all priced, 2 any unpriced (rows still written), 1 input error (nothing written) |
 | `sql/tests/20_snapshot_projection_test.sql` | Engine test: snapshot immutability (51153), projection FK to the snapshot, gaps and datasets sealed after COMPLETE (51150/51110), head forward-only, projection row counts equal a manifest |
@@ -179,7 +182,9 @@ def acquire_admit(req, deps):
 ### 6.2 Capture order and derived datasets
 
 1. `master_task_list` (the census; a failure here is reported but capture continues so the rejection lists everything).
-2. Every other SOURCE dataset in registry order (`cs_windows` and `cday_op_plan` check the receipt's `active_loads`).
+2. Every other SOURCE dataset in registry order (`cs_windows` and `cday_op_plan` check the receipt's `active_loads`),
+   including the FOCUS-owned `econ_rate_table` and `econ_customer_operator` read from `focus.vActiveEconomicRate` /
+   `focus.vActiveCustomerOperator` for the run's scope (the stored owner rate table; both must name one `RateTableId`).
 3. Landing planning feeds (one SNAPSHOT-isolation transaction each).
 4. Derived datasets in dependency order: `team_inference` runs its registered producer
    (`EXEC focus.usp_InferMechanicTeams @SourceRunId, @CutoffLocalDate, @WindowDays, @AlgorithmVersion, @RowsWritten OUTPUT,
@@ -370,6 +375,34 @@ Read rules, problem codes and output columns: §6.2 of the reference (`RATE_FILE
 Columns the company import sets (`CreatedByKey`, `CreatedByKeyLength`, `CreatedAtUtc`, computed byte/length columns,
 `SelectorKey`) are not written by the loader; `SelectorLength` = length of `CustomerCode`.
 
+**Storing the table in SQL Server (`rates load`, `rates verify`; A211).** The rate table is also stored in SQL Server so
+the objective function's rates are provably the owner's file (reference §6.2 "Storing the table in SQL Server"):
+
+```python
+def rates_load(args):
+    rate_bytes, customer_bytes = read_bytes(args.rates), read_bytes(args.customers)
+    rate_table, customer_map = parse_rate_table(rate_bytes), parse_customer_map(customer_bytes)   # same rules as build
+    if rate_table.problems or customer_map.problems: print_json(status="invalid_input", ...); return 1
+    canonical = canonical_json({"scope_key": args.scope, "rates": rate_table.rows, "customers": customer_map.rows})
+    result = store.load(rate_bytes, customer_bytes, rate_table, customer_map, scope=args.scope, key=args.key,
+                        decision=args.decision, effective_from=args.effective_from, owner=args.owner,
+                        canonical_sha=sha256(canonical))                     # usp_LoadEconomicRateTable (bytes as base64)
+    version = store.activate(args.scope, result.rate_table_id, args.expected_version, args.decision) if args.activate else None
+    print_json(status="replayed" if result.replayed else "stored", rate_table_id=result.rate_table_id, version=version,
+               rates=len(rate_table.rows), operators=rate_table.operator_count, customers=len(customer_map.rows))
+    return 0
+
+def rates_verify(args):                                   # the stored bytes must reproduce the stored rows exactly
+    stored = store.stored_bytes(args.rate_table)          # DECOMPRESS(PayloadGzip), DECOMPRESS(CustomerPayloadGzip)
+    reparsed = parse_rate_table(stored.rate_bytes), parse_customer_map(stored.customer_bytes)
+    return 0 if rows_equal(reparsed, store.rows(args.rate_table)) and canonical_sha(...) == stored.canonical_sha else 1
+```
+
+`canonical_json` sorts keys, uses no spaces and UTF-8 without ASCII escaping; rates sorted by (operator UTF-8 bytes,
+minor model), customers by code bytes; ordinals excluded, so the same rates always give the same `RateTableId`.
+`tools/economics_seed.py` implements the same rules for the repository files and writes `sql/seed/01_airline_economic_proxy.sql`
+(the verification seed); a test asserts both produce the same `RateTableId` for the same files.
+
 Worked example with the repository fixtures: 12 customer codes → **26** `CUSTOMER_MODEL` rows (AA 787-8/-9; AC, BA, NH,
 UA 787-8/-9/-10; BR, EY, KE 787-9/-10; JL, QR 787-8/-9; SQ 787-10; TK 787-9), rates from $46,167.96 (JL 787-8) to
 $84,372.07 (BA 787-10). An aircraft list with a Qatar Airways (`QR`) 787-10 and a Turkish Airlines (`TK`) 787-10 lists
@@ -430,6 +463,8 @@ projections; it cannot update or delete them. Gap `Scope` values are `RUN`, `DAT
 | `test_fixture_run_never_live_head` | GIVEN `FOCUS_MODE=live` WHEN a FIXTURE run completes THEN outcome `NOT_PROMOTED` / `FIXTURE_RUN_NOT_PROMOTABLE` | C70 |
 | `test_lineage_recorded_for_validator` | GIVEN an admitted snapshot THEN it lists every dataset's `SourceDatasetId` and `ContentSha` (incl. `cs_windows`); altering a stored dataset after COMPLETE fails (51110) | A48 |
 | `test_rate_loader_fixture_rows` | GIVEN the repository's rate table and customer list WHEN built THEN 26 ASSUMED `CUSTOMER_MODEL` rows with the §6.12 rates, deterministic UUIDs, byte-identical on rerun | C40 |
+| `test_rates_load_stores_exact_bytes_and_replays` (sqlserver) | GIVEN the repository files WHEN `rates load --activate` runs twice THEN one revision `RTB-…` (94 rates, 63 operators, 12 customers), the second call `replayed`, `rates verify` exit 0, and the id equals the one in `sql/seed/01_airline_economic_proxy.sql` | A211 |
+| `test_capture_includes_active_rate_table` (sqlserver) | GIVEN an activated revision WHEN `acquire` runs THEN datasets `econ_rate_table` (94 rows) and `econ_customer_operator` (12 rows) are stored with one `RateTableId`; with no active revision both are empty and admission marks CUSTOMER_MODEL lines `RATE_TABLE_UNAVAILABLE` | A212 |
 | `test_rate_loader_unpriced_listed_never_filled` | GIVEN aircraft QR 787-10 and TK 787-10 THEN both `UNPRICED_OPERATOR_MODEL`, exit 2, no term row for either pair, no rate from 787-9 or another airline | A73 |
 | `test_rate_loader_conflicts_whitespace_case` | GIVEN a duplicate BA 787-10 row with a different rate THEN `RATE_CONFLICT`, exit 1, nothing written; GIVEN `" British Airways "` in the customer list THEN it matches; GIVEN `british airways` THEN no match → that customer's aircraft `UNPRICED_OPERATOR_MODEL` | A207 |
 | `test_rate_loader_column_by_name` | GIVEN the rate file with its columns reordered and an extra column THEN identical output; GIVEN the rate column missing THEN `RATE_FILE_COLUMN_MISSING` exit 1 | C40 |
@@ -470,7 +505,8 @@ python -m focus.cli rates build --rates fixtures/economics/airline_economic_prox
 
 Expected: tests green; the SQL verify run prints PASS for every test file; the first `acquire` prints `COMPLETE`,
 `PROMOTED`, a `SNP-…` id and the gaps summary, the second prints `replayed: true`, `ALREADY_ADMITTED` and the same ids;
-`rates build` writes 26 term rows, lists QR 787-10 and TK 787-10 and prints `exit=2`. Save to `evidence/06/`: the
+`rates build` writes 26 term rows, lists QR 787-10 and TK 787-10 and prints `exit=2`; `rates load --activate` stores
+the table (`stored`, then `replayed` on a second call) and `rates verify` prints `match`. Save to `evidence/06/`: the
 command transcript, the run manifest JSON, the gap table (code, scope, effect, count), the rejection outputs of the
 A05/A06/A204 tests, the projection manifest (written and deferred tables), timings per step, the rate loader outputs and
 case results A05, A06, A07, A48, A73, A201, A202, A204, A206, A207 (expected vs observed). Update

@@ -35,8 +35,21 @@ VALUES (@pol,'rebuild-v1',1,N'SITE=DEMO;PROGRAM=787','ALL','DEMONSTRATION','2026
 EXEC focus.usp_BeginSourceRun @run, N'SITE=DEMO;PROGRAM=787', 'k-s07', 'FIXTURE', '2026-10-26T10:00:00', @pol, 'ref', N't', @r OUTPUT;
 INSERT focus.Snapshot (SnapshotId, SourceRunId, PolicyId, Namespace, CensusAircraft, CensusJobs, AdmittedJobs, BlockedJobs, QuarantinedJobs, ExcludedJobs, ContentSha, PayloadGzip)
 VALUES (@snp, @run, @pol, 'FIXTURE', 6, 19, 18, 1, 0, 0, REPLICATE('7',64), COMPRESS(CAST('{}' AS varbinary(max))));
-INSERT focus.SnapshotAircraftEconomics (SnapshotId, LineNumber, Status, Authority, CustomerCode, MinorModel, TermId, SelectorType, TermVersion, DailyRateText, DailyRateCentsDisplay, Currency, Curve, CapPolicy, Cs744UnloadDate, DueProxyDate, DueUtc, DueBasis, ReasonCodes)
-VALUES (@snp, 1301, 'KNOWN', 'ASSUMED', 'DEMO', 9, NEWID(), 'CUSTOMER_MODEL', 1, '40.0000', 4000.00, 'USD', 'LINEAR_DAILY', 'EXPLICIT_ONLY', '2026-10-28', '2026-10-30', '2026-10-31T04:00:00', 'CS_PLANNING_PROXY', N'ASSUMED_PLANNING_TERM;CAP_FIELD_NOT_APPLIED');
+-- a CUSTOMER_MODEL rate is priced only when it equals the stored owner rate table (seeded by sql/seed/01_airline_economic_proxy.sql)
+DECLARE @rtb varchar(80) = (SELECT RateTableId FROM focus.EconomicRateTableHead WHERE ScopeKey = N'SITE=DEMO;PROGRAM=787');
+IF @rtb IS NULL THROW 59119, 'TEST FAILED: the seeded rate table is not active', 1;
+INSERT focus.SnapshotAircraftEconomics (SnapshotId, LineNumber, Status, Authority, CustomerCode, MinorModel, TermId, SelectorType, TermVersion, DailyRateText, DailyRateCentsDisplay, Currency, Curve, CapPolicy, RateTableId, OperatorName, RateTableRateText, Cs744UnloadDate, DueProxyDate, DueUtc, DueBasis, ReasonCodes)
+VALUES (@snp, 1301, 'KNOWN', 'ASSUMED', 'BA', 10, NEWID(), 'CUSTOMER_MODEL', 1, '84372.0700', 8437207.00, 'USD', 'LINEAR_DAILY', 'EXPLICIT_ONLY', @rtb, N'British Airways', '84372.07', '2026-10-28', '2026-10-30', '2026-10-31T04:00:00', 'CS_PLANNING_PROXY', N'ASSUMED_PLANNING_TERM;CAP_FIELD_NOT_APPLIED');
+BEGIN TRY   -- a CUSTOMER_MODEL rate that differs from the stored table must never be stored as KNOWN
+  INSERT focus.SnapshotAircraftEconomics (SnapshotId, LineNumber, Status, Authority, CustomerCode, MinorModel, TermId, SelectorType, TermVersion, DailyRateText, DailyRateCentsDisplay, Currency, Curve, CapPolicy, RateTableId, OperatorName, RateTableRateText, Cs744UnloadDate, DueProxyDate, DueUtc, DueBasis)
+  VALUES (@snp, 1305, 'KNOWN', 'ASSUMED', 'SQ', 10, NEWID(), 'CUSTOMER_MODEL', 1, '55340.3500', 5534035.00, 'USD', 'LINEAR_DAILY', 'EXPLICIT_ONLY', @rtb, N'Singapore Airlines', '55340.34', '2026-10-30', '2026-11-01', '2026-11-02T05:00:00', 'CS_PLANNING_PROXY');
+  THROW 59120, 'TEST FAILED: KNOWN CUSTOMER_MODEL rate different from the stored rate table accepted', 1;
+END TRY BEGIN CATCH IF ERROR_NUMBER() <> 547 BEGIN SET @msg = ERROR_MESSAGE(); THROW 59121, @msg, 1; END END CATCH;
+BEGIN TRY   -- a KNOWN CUSTOMER_MODEL rate without its rate-table revision is refused
+  INSERT focus.SnapshotAircraftEconomics (SnapshotId, LineNumber, Status, Authority, CustomerCode, MinorModel, TermId, SelectorType, TermVersion, DailyRateText, DailyRateCentsDisplay, Currency, Curve, CapPolicy, Cs744UnloadDate, DueProxyDate, DueUtc, DueBasis)
+  VALUES (@snp, 1305, 'KNOWN', 'ASSUMED', 'SQ', 10, NEWID(), 'CUSTOMER_MODEL', 1, '55340.3400', 5534034.00, 'USD', 'LINEAR_DAILY', 'EXPLICIT_ONLY', '2026-10-30', '2026-11-01', '2026-11-02T05:00:00', 'CS_PLANNING_PROXY');
+  THROW 59122, 'TEST FAILED: KNOWN CUSTOMER_MODEL rate without a rate-table revision accepted', 1;
+END TRY BEGIN CATCH IF ERROR_NUMBER() <> 547 BEGIN SET @msg = ERROR_MESSAGE(); THROW 59123, @msg, 1; END END CATCH;
 INSERT focus.SnapshotAircraftEconomics (SnapshotId, LineNumber, Status, Authority, FirstUnknownReason, ReasonCodes, Curve, CapPolicy, Cs744UnloadDate, DueProxyDate, DueUtc, DueBasis)
 VALUES (@snp, 1306, 'UNKNOWN', 'UNKNOWN', 'AIRCRAFT_NOT_MAPPED', N'AIRCRAFT_NOT_MAPPED', 'LINEAR_DAILY', 'EXPLICIT_ONLY', '2026-10-28', '2026-10-30', '2026-10-31T04:00:00', 'CS_PLANNING_PROXY');
 BEGIN TRY   -- KNOWN without a due instant
@@ -60,4 +73,4 @@ BEGIN TRY   -- priced cannot exceed rate-known
   UPDATE focus.SnapshotEconomicsSummary SET PricedKnown = 6 WHERE SnapshotId = @snp;
   THROW 59117, 'TEST FAILED: PricedKnown > RateKnown accepted', 1;
 END TRY BEGIN CATCH IF ERROR_NUMBER() <> 547 BEGIN SET @msg = ERROR_MESSAGE(); THROW 59118, @msg, 1; END END CATCH;
-PRINT 'PASS S07 status, due, zero, unknown and summary checks';
+PRINT 'PASS S07 status, due, zero, unknown, rate-table agreement and summary checks';

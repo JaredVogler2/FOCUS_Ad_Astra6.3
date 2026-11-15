@@ -36,9 +36,9 @@ Give it to a coding agent with this instruction:
 | [`docs/reference/`](docs/reference/00_INDEX.md) | Normative reference: glossary, architecture, policy registry, decisions and lessons, **economic objective**, scheduling constraints, **certification and eligibility**, scoring, data sources, pipeline and operations, UI and API, Gridiron, acceptance catalog (C01–C70, A01–A100+), synthetic fixtures. |
 | [`docs/sql/`](docs/sql/INDEX.md) | **SQL Server data dictionary**: every table and column with type, nullability, keys, constraints, indexes, lifecycle enforcement, writer/reader and retention (generated), plus the hand-written [schema guide](docs/sql/00_SCHEMA_GUIDE.md). |
 | [`schema/`](schema/focus_schema.yaml) | The single schema authority (YAML) and the role/grant matrix. |
-| [`sql/`](sql/) | Generated DDL, generated lifecycle triggers and grants, hand-written procedures/views, and SQL tests. |
-| [`tools/`](tools/) | `schema_tool.py` (validate + generate) and `verify_sql_server.sh` (install and test on SQL Server 2022). |
-| [`fixtures/`](fixtures/) | The owner's rate table, the open-order mix, the customer→operator map and reference policy bundles. |
+| [`sql/`](sql/) | Generated DDL, generated lifecycle triggers and grants, hand-written procedures/views, generated reference-data seeds (the owner's rate table) and SQL tests. |
+| [`tools/`](tools/) | `schema_tool.py` (validate + generate), `economics_seed.py` (rate-table seed from the owner's CSV) and `verify_sql_server.sh` (install, seed and test on SQL Server 2022). |
+| [`fixtures/`](fixtures/) | The owner's rate table ([`airline_economic_proxy.csv`](fixtures/economics/airline_economic_proxy.csv): daily late-delivery cost per operator airline × 787 minor model, 94 rows), the open-order mix, the customer→operator map and reference policy bundles. |
 
 ## Verification performed on this specification
 
@@ -50,6 +50,11 @@ Give it to a coding agent with this instruction:
   validations of exactly the staged bytes; acceptance needs a clean READBACK; the plan head moves last and only when the
   read model matches its manifest; test keys cannot accept live executable plans; history is append-only; each SQL role
   can do exactly its job (positive and negative grant tests executed as role members).
+- The owner's rate table is **stored in SQL Server** on every verification run: `sql/seed/01_airline_economic_proxy.sql`
+  (generated from the CSV) loads all 94 operator × minor-model rates through `focus.usp_LoadEconomicRateTable`, which
+  hashes the exact file bytes; the test proves exact rates per airline and model, unpriced pairs listed (Qatar Airways
+  787-10, Turkish Airlines 787-10), immutability and least privilege. Admission refuses to price an aircraft whose rate
+  differs from the stored table, so the objective function's rates are provably the owner's file.
 
 ## Where it comes from
 
@@ -65,6 +70,7 @@ recorded in [`docs/reference/04_DECISIONS_AND_LESSONS.md`](docs/reference/04_DEC
 pip install pyyaml
 python tools/schema_tool.py check
 python tools/schema_tool.py generate
+python tools/economics_seed.py          # after any change to fixtures/economics/*.csv
 ```
 
 ```bash

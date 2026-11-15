@@ -43,6 +43,12 @@ for f in "$ROOT"/sql/programmability/[0-9][0-9]_*.sql; do
   echo "== programmability $(basename "$f")"
   run < "$f"
 done
+# Reference data generated from repository files (e.g. the owner's airline rate table, tools/economics_seed.py): loaded
+# through the same procedures production uses, so every verification stores and re-hashes the real file.
+for f in "$ROOT"/sql/seed/[0-9][0-9]_*.sql; do
+  echo "== seed $(basename "$f")"
+  run_show < "$f"
+done
 # Every test file runs against a fresh copy of the installed database, so no test depends on another's rows.
 # The backup is written by the SQL Server process (path on the server), COPY_ONLY so it never disturbs a backup chain.
 BACKUP_FILE="${FOCUS_VERIFY_BACKUP_FILE:-/var/opt/mssql/data/${DB}_installed.bak}"

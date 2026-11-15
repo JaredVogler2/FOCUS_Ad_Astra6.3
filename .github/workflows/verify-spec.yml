@@ -1,6 +1,7 @@
 # Verifies this specification repository on every push and pull request:
 #   1. the schema YAML is valid and every generated artifact (DDL, dictionary, triggers, grants, allowlist) is current;
-#   2. every DDL file, programmability script and SQL test runs on a disposable SQL Server 2022 instance.
+#   2. the owner's airline rate-table seed (sql/seed/) is generated from fixtures/economics/ and current;
+#   3. every DDL file, programmability script, seed and SQL test runs on a disposable SQL Server 2022 instance.
 # The SA password below protects a throwaway CI container that exists only for the duration of the job.
 name: verify-spec
 on:
@@ -37,6 +38,8 @@ jobs:
         run: python tools/schema_tool.py check
       - name: Generated artifacts are current and warning-free
         run: python tools/schema_tool.py generate --check --strict
+      - name: The owner rate-table seed matches the repository files
+        run: python tools/economics_seed.py --check
       - name: Install everything on SQL Server 2022 and run the SQL tests
         env:
           SQLCMD: docker exec -i ${{ job.services.mssql.id }} /opt/mssql-tools18/bin/sqlcmd
