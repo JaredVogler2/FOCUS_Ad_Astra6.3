@@ -34,7 +34,8 @@ This stage makes sure you understand the system before you write code.
 2. `prompts/README.md` — the stages, gates and the template every prompt follows.
 3. `docs/reference/00_INDEX.md`, then **every** reference page it lists. These are normative. In particular:
    `05_ECONOMIC_OBJECTIVE.md`, `06_SCHEDULING_CONSTRAINTS.md`, `07_CERTIFICATION_AND_ELIGIBILITY.md`,
-   `08_SCORING_AND_PERFORMANCE.md`, `04_DECISIONS_AND_LESSONS.md`, `13_ACCEPTANCE_CATALOG.md`.
+   `08_SCORING_AND_PERFORMANCE.md` with `15_SCORING_POLICY_DECISION.md` (what is adopted and what is only proposed), `04_DECISIONS_AND_LESSONS.md`,
+   `13_ACCEPTANCE_CATALOG.md`.
 4. `docs/sql/00_SCHEMA_GUIDE.md` and `docs/sql/INDEX.md` — every table you will create, and why the schema is generated.
 5. `fixtures/` — the owner's rate table (`fixtures/economics/airline_economic_proxy.csv`), the open-order mix and the
    reference policy bundles (`fixtures/policies/`).

@@ -3,8 +3,9 @@
 > Stage 30 of 31 · Needs: 15–22 (and 20 for window measurements) · Produces: the shift-by-shift floor simulator
 > (`focus/sim/`), calibration and search-budget tools, the template and production-shaped benchmark suites with measured
 > evidence, the native-acceleration decision (and, if justified, the optional byte-identical native kernel), the optional CP-SAT
-> ordering stage · Requirement IDs: C27, C66, C67, C47 (timing), C49 (timing), C17/C20 (no shortcut may break them) ·
-> Acceptance cases: A70, A96, A97, A146
+> ordering stage, and the scoring lab phases 0–3 (`tools/scoring_lab/`, `focus/sim/traits.py`) · Requirement IDs: C27,
+> C66, C67, C47 (timing), C49 (timing), C17/C20 (no shortcut may break them) · Acceptance cases: A70, A96, A97, A146,
+> A132, A133, A134, A135, A136
 
 ## 1. Why this stage matters
 
@@ -28,6 +29,8 @@ optimizes without changing a single decision the rules make.
 | `docs/reference/04_DECISIONS_AND_LESSONS.md` | D-20, D-22, DEC-34, R-12 | Exact-shortcut rule; repair; search budget |
 | `docs/reference/08_SCORING_AND_PERFORMANCE.md` | formula and pooling | The simulator scores with this, nothing else (C67) |
 | `docs/reference/14_SYNTHETIC_FIXTURES.md` | §8 (`scale_51`, `scale_100/150/300`, `rotating_fleets`) | Fleet generators |
+| `docs/reference/16_SCORING_LAB_TESTING_GUIDE.md` | all (build §11–§13; phases 0–3) | The scoring lab this stage builds: candidates, axioms, team archetypes, simulator extensions, experiments, metrics, best response, decision rules |
+| `docs/reference/15_SCORING_POLICY_DECISION.md` | §4, §5.5, §6 | Why the lab exists and the proposals SP-B1 … SP-B3 it evaluates (implemented only inside the lab) |
 | `fixtures/economics/airline_economic_proxy.csv`, `ticket_revenue_proxy.csv` | — | Rates (D-31) and the synthetic open-order mix |
 
 ## 3. Inputs you can rely on
@@ -50,6 +53,9 @@ scoring (21–22), the fixture generators of stage 06 (`build_scale_fixture(n)`)
 | `tools/search_budget_study.py` (stage 17's tool; this stage supplies the production-shaped builder behind `--shape production`) | DEC-34 study at scale (§6.4) |
 | `tools/calibrate_scores.py` | Calibration reports on stored scores or a simulation DB (§6.7) |
 | `tools/right_work_score.py` | DEC-33 proposal as a read-only tool outside `focus/` (never read by `focus/`) |
+| `focus/sim/traits.py` (+ hooks in `execute.py`, `state.py`, `db.py`, `runner.py`) | `TeamTraits` and the measurement extensions of `16` §5.1: defect events (`FloorSpec.defect_found`, default 0), execution-log tables `exec_wait` / `exec_defect` and twin runs (off by default; nothing changes when off); and, always on, unit facts `perf_unit`, independent random streams keyed by (run seed, stream, entity) and `--fleet-seed` (default: the run seed). |
+| `tools/scoring_lab/` (outside `focus/`) | Scoring lab phases 0–3 exactly as `16` §11 lays out (`candidates.py` exists from stage 22), its specs and `preregistration.yaml` |
+| `evidence/30/scoring_lab/` | Axiom report, metric tables, best-response table, run receipts and the synthetic `DECISION_REPORT.md` (labeled synthetic) |
 | `docs/execution/SCALE_REPORT.md`, `PERFORMANCE.md`, `NATIVE_DECISION.md`, `SEARCH_BUDGET.md`, `CALIBRATION.md` | Measured evidence with commit, configuration, hardware |
 | `evidence/30/` | Raw JSON receipts of every benchmark run |
 
@@ -141,7 +147,10 @@ horizon 120 days. Customer/model mix from `ticket_revenue_proxy.csv` open orders
 `FloorSpec` defaults (deviations are labeled experiments): duration lognormal σ 0.15; late absence 0.01 per person-shift;
 part slip 0.15 (1–3 days); QA reject 0.04; new undated shortage 0.02 per aircraft-shift; dating 0.4 per shift; OOS work 0.15
 (discretionary share 0.6, charged once); deviation 0.05; pull-ahead 0.35 (team with ≥ 2 idle hours, horizon 600 min);
-unannounced slip 0.5; kit shortage 0.003; upstream defect 0.35. Optional `TeamTraits` for measurement studies only.
+unannounced slip 0.5; kit shortage 0.003; upstream defect 0.35. Optional `TeamTraits`, defect events and execution-log
+tables for measurement studies only (`16` §5.1): off by default, and a run with them off is identical to one built without
+them. Randomness is always drawn from independent streams keyed by (run seed, stream, entity), and the fleet seed is
+separate from the run seed (`--fleet-seed`, default the run seed).
 
 The simulator's SQLite tables (`sim_run`, `sim_shift`, `plan_*`, `exec_*`, `perf_*`, `method_*`) are a research store, never a
 FOCUS authority. The dashboard refuses an outdated database (`SIMULATION_SCHEMA_OUTDATED`) and shows `SIMULATION_NOT_RUN`
@@ -297,6 +306,7 @@ file, never the FOCUS schema.
 | `::test_work_finished_after_the_cut_counts_once_in_its_own_shift` | THEN `DONE_BEFORE_SHIFT` in the next shift, never earned twice | A83 |
 | `tests/native/test_parity.py::*` (when native exists) | §6.5 item 5 | A146 |
 | `tests/native/test_fallback.py::test_protocol_mismatch_uses_python` | GIVEN a wrong protocol THEN Python runs and the receipt says `engine.used = python` with the reason | A146 |
+| `tests/scoring_lab/*` | Every test of `16` §12 (parity with `score.py`, axioms and their expected failures, SC2 vectors and excusal counterexamples, TAX10 and `capacity_recovered` vectors, determinism, independent streams, traits-off identity, archetype sanity, harm attribution, metrics, decision rules, private outputs, no import from `focus/`) | A132–A136 |
 
 ## 10. Lessons from the first build
 
@@ -329,6 +339,12 @@ python tools/benchmark.py compare --baseline evidence/30/baseline.json --run evi
 python tools/calibrate_scores.py sim runtime/sim/fleet.db --out evidence/30/calibration
 pytest -q tests/bench tests/integration/test_fleet_simulation.py tests/integration/test_search_split.py tests/unit/test_exact_shortcuts.py tests/unit/test_budget_study.py
 pytest -q tests/native            # if the native kernel was built
+python -m pytest -q tests/scoring_lab
+python -m tools.scoring_lab axioms --candidates all --out evidence/30/scoring_lab/axioms
+python -m tools.scoring_lab simulate --spec tools/scoring_lab/specs/smoke.yaml --workers 2
+# manual or weekend: EX1/EX2/EX4–EX6 (16 §5.7), then
+python -m tools.scoring_lab metrics --facts runtime/scoring_lab --out evidence/30/scoring_lab/metrics
+python -m tools.scoring_lab decide --prereg tools/scoring_lab/preregistration.yaml --metrics evidence/30/scoring_lab/metrics --out evidence/30/scoring_lab/DECISION_REPORT.md
 ```
 
 Expected: every benchmark plan valid with zero required skips and complete inventory; Rule 4 targets met at 50 aircraft or each
@@ -346,10 +362,11 @@ runs cannot show).
 - Do not compile native code in a live pipeline.
 - Do not quote a timing without commit, configuration and hardware.
 - Do not let the simulator or a calibration tool compute a score with anything but `score.py`, or present synthetic results as
-  company performance.
+  company performance. The scoring lab's candidates other than SC0 are proposals measured in `tools/`; none enters
+  `focus/` without the owner's decision (OD-21).
 
 ## 13. Hand-off to the next stage
 
 Stage 31 consumes the evidence (A70, A96, A97, A146), the native decision, the proposed `optimizer.*` revision (DEC-34) and calibration
-proposals for the owner, and folds the benchmark suites into release acceptance (the 51-aircraft template run in the default suite;
+proposals for the owner, the scoring lab with its synthetic decision report (`16` §13), and folds the benchmark suites into release acceptance (the 51-aircraft template run in the default suite;
 larger sizes and the production shape in the nightly job).

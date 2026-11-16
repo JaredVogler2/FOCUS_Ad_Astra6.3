@@ -360,6 +360,9 @@ on re-run, and SQL and fixture repositories agree. Set stage 23 to `fixture_veri
 - Do not edit or delete an award; append a correction.
 - Do not let XP, badges or levels touch eligibility, crews, schedules or scores; do not imply certification.
 - Do not award to individuals without an approved personal policy.
+- Do not add the `capacity_recovered` event. It is proposal SP-B2 (`docs/reference/15_SCORING_POLICY_DECISION.md` §6.2,
+  open decision OD-21b) and lives only in the scoring lab until the owner approves; on approval, apply that section's
+  adoption steps (b1: a zero-value stream event; b2: valued, an explicit exception to `xp.offplan_earns = false`).
 
 ## 13. Hand-off to the next stage
 

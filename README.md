@@ -33,7 +33,7 @@ Give it to a coding agent with this instruction:
 | --- | --- |
 | [`AGENTS.md`](AGENTS.md) | The brief the coding agent reads first. |
 | [`prompts/`](prompts/README.md) | 32 stage prompts (00–31), each with read-first list, deliverables, normative rules, algorithms, SQL objects, reason codes, named tests, lessons from the first build, an acceptance gate and a hand-off. |
-| [`docs/reference/`](docs/reference/00_INDEX.md) | Normative reference: glossary, architecture, policy registry, decisions and lessons, **economic objective**, scheduling constraints, **certification and eligibility**, scoring, data sources, pipeline and operations, UI and API, Gridiron, acceptance catalog (C01–C70, A01–A100+), synthetic fixtures. |
+| [`docs/reference/`](docs/reference/00_INDEX.md) | Normative reference: glossary, architecture, policy registry, decisions and lessons, **economic objective**, scheduling constraints, **certification and eligibility**, scoring, data sources, pipeline and operations, UI and API, Gridiron, acceptance catalog (C01–C70, A01–A100+), synthetic fixtures, **scoring policy decision** and **scoring lab testing guide**. |
 | [`docs/sql/`](docs/sql/INDEX.md) | **SQL Server data dictionary**: every table and column with type, nullability, keys, constraints, indexes, lifecycle enforcement, writer/reader and retention (generated), plus the hand-written [schema guide](docs/sql/00_SCHEMA_GUIDE.md). |
 | [`schema/`](schema/focus_schema.yaml) | The single schema authority (YAML) and the role/grant matrix. |
 | [`sql/`](sql/) | Generated DDL, generated lifecycle triggers and grants, hand-written procedures/views, generated reference-data seeds (the owner's rate table) and SQL tests. |

@@ -374,7 +374,7 @@ open; excused work is not expected; unplanned work never enters it).
 
 | Id | Question | Default in force |
 | --- | --- | --- |
-| DEC-20 | Swap watch: unplanned work done in place of planned work. Report "possible swap" minutes (unplanned minutes beside planned work missed with no reason on record); if > ~5% of unplanned minutes and supervisors confirm, the owner decides. | Reported (calibration tool); changes no score |
+| DEC-20 | Swap watch: unplanned work done in place of planned work. Report "possible swap" minutes (unplanned minutes beside planned work missed with no reason on record); if > ~5% of unplanned minutes and supervisors confirm, the owner decides. | Reported as a diagnostic beside the score (SP-A2, `15` §5.2) and in the calibration tool; changes no score |
 | DEC-23 | Grade bands from pilot data (tolerance set with flip rate ≤ 5%; supervisors agree within one grade for ≥ 9 in 10). | 90/80/70/60, DEMONSTRATION |
 | DEC-24 | Late-plan protection: (a) status quo; (b) automatic evidence-only `PLAN_CHURN` claims for frozen units a late plan moved out (behind `FOCUS_AUTO_PLAN_CHURN=false`); (c) stale-plan shifts neutral; (d) score against a late plan accepted within N minutes. | Status quo; build (b) switched off |
 | DEC-25 | Overtime credit to the crew that completed it (`DONE_IN_PREVIOUS_OVERTIME` relief) — only if > 1% of goal minutes. | Shift window before OT window |
@@ -383,6 +383,11 @@ open; excused work is not expected; unplanned work never enters it).
 | DEC-32 | Which measures beside the score (labor efficiency, work beyond plan, loss by cause and owner). | Score only; hours and loss-by-cause stored on the row, unread |
 | DEC-33 | Right-work score: lower credit for work in place of planned work (ρ 0.30 with DEC-26 b, 0.50 without) and dependency tiers MUST/PLAN/FILL (2/1/½). Proposal lives in `tools/right_work_score.py`, outside `focus/`. | 80%, no tiers; tier frozen per unit and reported only |
 | OD-16 | OFFICIAL score policy approval; personal-grade policy. | DEMONSTRATION; personal grades disabled |
+| OD-21 | Scoring proposals of `15` §6: SP-B1 (safety, quality and tool-down stops excusable; a pending safety claim holds the evaluation unknown), SP-B2 (`capacity_recovered` recognition), SP-B3 (lower credit w_M for extra work matched to a missed MUST unit). | None adopted; the proposals live only in `tools/` and the scoring lab |
+
+The scoring policy decision record (`15_SCORING_POLICY_DECISION.md`) confirms D-27 and records why. It adopts diagnostics
+that change no score (R-16: dependency tiers, swap watch, plan executability, guardrail tests) and sends SP-B1 … SP-B3 to
+the owner as OD-21. Any change to the score is first measured by the scoring lab (`16_SCORING_LAB_TESTING_GUIDE.md`).
 
 ## 17. Rules → module → test
 
@@ -407,6 +412,9 @@ open; excused work is not expected; unplanned work never enters it).
 | 17 | Job record adds up; evidence 90 days | `rollup.job_rows`; `performance/details.py` | A86 |
 | 18 | The simulation uses the same formula | `focus/sim/execute.py` calls `score.formula` / `status_and_score` | A97 |
 | 19 | Coverage of the eight feeds | `performance/actuals.py` (`collect_observations`, `coverage_reasons`) | A99 |
+| 20 | Dependency tier computed before serialization, frozen in the signed payload, copied to the job record, read by no score (SP-A1) | `valuation/priority.py` (`unit_tiers`); `publication/goals.py`; `rollup.job_rows` | A128 |
+| 21 | Swap watch and plan executability are diagnostics beside the score, never ranked (SP-A2, SP-A3) | `performance/diagnostics.py` | A129, A130 |
+| 22 | The incentive properties SP-P1 … SP-P11 hold for the formula (SP-A4) | `tests/unit/test_score_properties.py` against `score.py` | A131 |
 
 A guard test fails the build if any module other than `focus/performance/score.py` (and `focus/policy.py`, which loads
 the weights) contains `score.attainment_weight`, or if more than one `def formula(` exists under `focus/`.

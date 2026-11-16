@@ -19,8 +19,10 @@ corrected wherever the first build was later found wrong.
 | 10 | [Pipeline and operations](10_PIPELINE_AND_OPERATIONS.md) | Pre-shift pipeline, 20-minute window, workers, CI/CD, deployment, runbooks, monitoring |
 | 11 | [UI and API](11_UI_AND_API.md) | Design tokens, iOS/Classic shells, 17 views, API envelope, endpoints, commands |
 | 12 | [Gridiron](12_GRIDIRON.md) | The league, canonical evidence, ratings, simulation, cards, governance |
-| 13 | [Acceptance catalog](13_ACCEPTANCE_CATALOG.md) | Requirements C01–C70 and acceptance cases A01–A100 |
+| 13 | [Acceptance catalog](13_ACCEPTANCE_CATALOG.md) | Requirements C01–C70 and acceptance cases A01–A100 and A101+ |
 | 14 | [Synthetic fixtures](14_SYNTHETIC_FIXTURES.md) | The manufacturing_demo scenario and scale fleets, exactly |
+| 15 | [Scoring policy decision](15_SCORING_POLICY_DECISION.md) | Decision record SP: keep D-27; adopted diagnostics, dependency tiers, guardrail tests and the scoring lab (R-16); proposals SP-B1…SP-B3 for the owner (OD-21) with exact rules, reasoning and adoption steps |
+| 16 | [Scoring lab testing guide](16_SCORING_LAB_TESTING_GUIDE.md) | How any scoring method is tested before the owner decides: axioms, floor simulation with team archetypes, best response, real-data retrospective, pilot, statistics, pre-registered decision rules |
 
 SQL Server: [`docs/sql/00_SCHEMA_GUIDE.md`](../sql/00_SCHEMA_GUIDE.md) (conventions, ids, programmability, roles,
 retention, install) and the generated data dictionary [`docs/sql/INDEX.md`](../sql/INDEX.md).
