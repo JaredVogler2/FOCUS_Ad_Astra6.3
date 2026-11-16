@@ -255,9 +255,10 @@ environment; LG-05 stage/readback/sign/accept/read-model/finalize rehearsed on n
 `admission.max_source_age_hours` placeholders) and OD-02…OD-14 decided or accepted as gaps; LG-07 observation producers (OD-15); LG-08 score policy approval (OD-16); LG-09 excusal reviewers
 mapped (OD-17); LG-10 identity provider and grants per host; LG-11 reviewed commit deployed (Connect, then Tanzu); LG-12
 independent review of bound hashes; LG-13 CI activated with protected environments per role; OPT-01 CP-SAT; OPT-02 BCAI
-(OD-18); OPT-03 MCP; OPT-04 economic curves beyond `LINEAR_DAILY`; OPT-05 Gridiron player cards (OD-19). Pilot path: shadow →
-pilot (some teams dispatched from the accepted plan, scores computed but unused, ≥ 4 weeks) → calibration of bands and budgets
-(DEC-23, DEC-34) → production.
+(OD-18); OPT-03 MCP; OPT-04 economic curves beyond `LINEAR_DAILY`; OPT-05 Gridiron player cards (OD-19); OPT-06 scoring
+proposals SP-B1 … SP-B3 decided on the scoring lab's report (OD-21). Pilot path: shadow → pilot (some teams dispatched from
+the accepted plan, scores computed but unused, ≥ 4 weeks; the scoring lab's pilot protocol, `16` §8) → calibration of bands
+and budgets (DEC-23, DEC-34) → production.
 
 ## 9. Resolutions of the first build's architecture conflicts
 

@@ -2,8 +2,10 @@
 
 > Stage 22 of 31 · **Needs:** 21 (observations, unit facts, relief, off-plan and OOS facts, coverage) ·
 > **Produces:** `focus/performance/score.py` (the one formula), evaluation revisions, the light team-shift rows, any-group
-> any-period rollups, the permanent job record, the 90-day evidence retention, the performance read API ·
-> **Requirement IDs:** C31, C39, C52, C53, C54, C55, C67 · **Acceptance cases:** A57, A58, A59, A60, A84, A85, A86, A97
+> any-period rollups, the permanent job record, the 90-day evidence retention, the performance read API, the scoring
+> diagnostics (swap watch, plan executability), the incentive guardrail tests and the shared scoring-candidate module ·
+> **Requirement IDs:** C31, C39, C52, C53, C54, C55, C67 · **Acceptance cases:** A57, A58, A59, A60, A84, A85, A86, A97,
+> A129, A130, A131
 
 ## 1. Why this stage matters
 
@@ -22,7 +24,9 @@ that job's planned minutes, once. Every surface — iOS and Classic dashboards, 
 | `docs/sql/12_focus_performance.md` and `sql/programmability/06_evaluation.sql` | `focus.Evaluation`, `EvaluationEvidence`, `EvaluationHead`, `TeamShiftPerformance`, `JobOutcome`, `JobName`; `usp_AppendEvaluation`, `usp_UpsertTeamShiftPerformance`, `vCurrentEvaluation`, `vEvaluationHistory` |
 | `docs/reference/04_DECISIONS_AND_LESSONS.md` — D-25, D-26, D-27, DEC-19…DEC-26, DEC-31…DEC-33, OD-16; lessons L-01, L-05, L-22–L-24, L-28–L-30, L-40, L-42 | Decisions, open questions and what went wrong before |
 | `docs/reference/03_POLICY_REGISTRY.md` — `score.*`, `performance.*`, `disruption.*` | Weights, bands, rounding, statuses, retention days, targets |
-| `docs/reference/13_ACCEPTANCE_CATALOG.md` — A57–A60, A84–A86, A97 | Cases to observe |
+| `docs/reference/15_SCORING_POLICY_DECISION.md` — §4 and §5 (adopted, normative here); §6 (proposals: `tools/` only) | Why D-27 stays; the swap watch, plan executability, tier copy and property tests this stage builds; what must not enter `focus/` |
+| `docs/reference/16_SCORING_LAB_TESTING_GUIDE.md` — §3 and §4 | The candidate definitions SC0–SC9 that `tools/scoring_lab/candidates.py` holds, and their expected axiom results |
+| `docs/reference/13_ACCEPTANCE_CATALOG.md` — A57–A60, A84–A86, A97, A129–A131 | Cases to observe |
 
 ## 3. Inputs you can rely on
 
@@ -42,8 +46,11 @@ stage 07: the org chart admitted with each source run (each team's members name 
 | `focus/performance/details.py` | Evidence retention: `DEFAULT_KEEP_DAYS = 90`, `MIN_KEEP_DAYS = 7`; report by default, `--apply` purges through `focus.usp_PurgeEvaluationEvidence` only for evidence whose team-shift job record carries the current evaluation; writes a `focus.RetentionRun` receipt. |
 | `focus/web/performance_api.py` (read service; routes in stage 26) | The operations `get_performance`, `get_performance_history`, `get_performance_rollup`, `get_performance_jobs` with exactly the params and `data` keys of `docs/reference/11_UI_AND_API.md` §7.6 (`/performance?shift_id&team`, `/performance/history?team`, `/performance/rollup?level&node&period&date&shift&by&target&from&to`, `/performance/jobs?level&node&period&date&shift&group&outcome&limit&from&to`) — all from `vCurrentEvaluation`, `EvaluationEvidence` (drill-down ≤ 90 days), `TeamShiftPerformance`, `JobOutcome`, `JobName`; components (incl. `base`, `final`, `attainment_a`, `adherence_h`) always returned beside the score. |
 | CLI | `python -m focus.cli evaluate --scope K [--as-of T] [--team T --shift-id S]`; `python -m focus.cli performance-ledger --scope K --from D --to D` (rebuild rows and job records from stored evaluations, idempotent); `python -m focus.cli performance-details --scope K [--apply]`. |
-| `tools/calibrate_scores.py` (outside `focus/`) | Read-only analysis: spread, flips, weight grid `WS = (0.5, 0.6, 0.7, 0.8, 0.9, 1.0)`, band sets, `swap_watch`, `stale_plans`, `by_shift_number`, `weekly`, supervisor grade check. Never writes a score; outputs stay in company storage on real data. |
-| `tools/right_work_score.py` (outside `focus/`) | The DEC-33 proposal for the owner (tiers MUST/PLAN/FILL, credit ρ); with flat tiers and ρ = 0.80 it must reproduce the stored canonical score for every team-shift. Nothing that grades, stores or shows a score reads it. |
+| `focus/performance/diagnostics.py` | The scoring diagnostics of `15` §5.2–§5.3, exact `Fraction`s: `swap_watch(unit_facts, offplan) -> SwapWatch` (missed_unexcused, missed_no_reason, missed_no_reason_MUST, possible_swap, possible_swap_MUST), `pooled_swap(items) -> SwapWatch` (sums first), `swap_flags(series) -> flags` (`SWAP_WATCH` when possible-swap > 0.05 of Uc over ≥ 5 team-shifts of a team in a period; `SWAP_WATCH_MUST` when MUST possible-swap > 0.02 of D_MUST), `executability(rows) -> Executability` (adherence_pooled, unexcused_shortfall_share, excused_share by cause and causing team, done_before_shift_share), `repeat_miss_jobs(job_rows, as_of)` (≥ 3 distinct team-shifts in 14 days), `plan_quality_alarm(fleet_series)` (unexcused shortfall > 0.10 on 2 consecutive shifts). Thresholds are diagnostic constants in this module, never policy; `score.py` never imports it. |
+| `tests/unit/test_score_properties.py` | SP-A4: property-based tests (Hypothesis, exact `Fraction`s, D 30–3,000 spm) of SP-P1 … SP-P11 against `score.py`, plus the regressions of `15` §5.4. |
+| `tools/scoring_lab/candidates.py` (outside `focus/`) | The scoring candidates SC0–SC9 of `16` §3 as pure functions over extended components; SC0 delegates to `score.formula`. Stage 30 builds the rest of the lab around it. |
+| `tools/calibrate_scores.py` (outside `focus/`) | Read-only analysis: spread, flips, weight grid `WS = (0.5, 0.6, 0.7, 0.8, 0.9, 1.0)`, band sets, `swap_watch` (imported from `focus.performance.diagnostics`, one definition), `stale_plans`, `by_shift_number`, `weekly`, supervisor grade check. Never writes a score; outputs stay in company storage on real data. |
+| `tools/right_work_score.py` (outside `focus/`) | The owner's what-if scorer: `--variant dec33 --rho 0.30|0.50` (full DEC-33, candidate SC4) and `--variant must-only --w-m 0.30` (SP-B3, candidate SC2), both imported from `tools/scoring_lab/candidates.py`. With flat tiers and ρ = 0.80, or w_M = 0.80, it must reproduce the stored canonical score for every team-shift. Nothing that grades, stores or shows a score reads it. |
 | Pipeline step | `evaluate` (role `evaluator`) after `collect_observations`, writing each new revision, its light row and its job record in one unit of work. |
 
 ### 4.1 Data contracts (exact names; stages 23, 24, 26 and 30 depend on them)
@@ -142,6 +149,16 @@ hash, L-51).
 15. MUST check scope before any read: a team must be in the caller's scope; a superintendent or business unit opens only
     when every team in it is in scope (`OUT_OF_SCOPE`). (C54)
 16. MUST make the floor simulation (stage 30) call `score.formula` / `status_and_score` — no second formula. (C67)
+17. MUST copy each planned unit's frozen dependency tier from the goal payload (stage 19) into the job record
+    (`JobOutcome.PriorityTier`; null with `TIER_UNKNOWN` when the goal has none) and never recompute it. No score reads a
+    tier: a static guard fails if `score.py` references `tier`. (SP-A1, A128)
+18. MUST compute the swap watch and plan executability (`diagnostics.py`, `15` §5.2–§5.3) for every evaluated team-shift
+    and every rollup, and return them in the `diagnostics` object of `get_performance` and `get_performance_rollup`
+    (`11` §7.6). They never change a score, a status or a policy hash, and no response carries a rank field. (SP-A2, SP-A3;
+    A129, A130)
+19. MUST keep every proposal of `15` Part B (SP-B1 … SP-B3) and every scoring-lab candidate other than SC0 out of
+    `focus/` until the owner decides OD-21; they live only in `tools/`. (SP-A4 guards the properties of what is in
+    `focus/`, A131.)
 
 ## 6. Algorithms and data flow
 
@@ -365,6 +382,14 @@ exact components and applies the formula once.
 | `test_weights_are_exact_fractions` | Policy weights `"0.80"`/`"0.20"` → `Fraction(4, 5)`/`Fraction(1, 5)`; a float weight is rejected | A57 |
 | `test_rollup_periods_use_production_days` | A night shift starting 22:40 on Sunday belongs to that ISO week; rolling30 includes exactly 30 calendar days; custom 401 days → `PERIOD_TOO_LONG` | A85 |
 | `test_api_returns_components_beside_every_score` | `/performance`, `/performance/rollup` and `/performance/history` return the §7.6 keys; partial is labeled and never in `official` | A85 |
+| `test_job_record_copies_frozen_tier` and `test_no_score_reads_tier` | Job rows carry the goal's tier exactly; static guard: `score.py` never references `tier` | A128 |
+| `test_swap_watch_definitions` | The worked example of `15` §5.2 (Σ D 2,000, Σ Uc 400, per-shift overlaps 0, 60, 0, 40, 20) → possible swap 120, 30% of Uc → `SWAP_WATCH`, 6% of D | A129 |
+| `test_swap_ignores_claimed_misses`, `test_swap_must_restricted_to_must_units`, `test_swap_pooled_by_sums` | A claimed miss (approved or not) never counts; MUST values use MUST units only; pooled values are sums first | A129 |
+| `test_swap_never_changes_score` and `test_no_rank_fields` | Scores before and after computing diagnostics are byte-identical; no score, swap or executability response has a rank field | A129 |
+| `test_plan_executability_values`, `test_loss_by_causing_team_from_claim_origin`, `test_repeat_miss_jobs_threshold`, `test_alarm_two_consecutive_shifts`, `test_executability_changes_no_score` | Three-team fixture → exact shares; loss by the claim's `OriginTeam`; 3 team-shifts in 14 days → candidate, 2 → not; alarm only on two consecutive shifts over 0.10 | A130 |
+| `test_prop_*` in `tests/unit/test_score_properties.py` | SP-P1 … SP-P11 hold for `score.py` on random components; SP-P5 on the base score; SP-P10's ratio equals `score.attainment_weight` | A131 |
+| `test_overrun_never_auto_excused` | `disruption.overrun_auto_excuse = NEVER` refuses automatic relief for `DURATION_OVERRUN` | A131 |
+| `test_candidates_sc0_equals_score_py` and `test_right_work_variants_reproduce_canonical_at_flat_settings` | SC0 equals `score.formula` on V1–V25; `--variant dec33` with flat tiers and ρ 0.80 and `--variant must-only` with w_M 0.80 equal every stored score | A131 |
 
 ## 10. Lessons from the first build
 
@@ -390,7 +415,7 @@ exact components and applies the formula once.
 ```bash
 python -m pytest -q tests/unit/test_score_facts.py tests/unit/test_scoring_explained.py \
     tests/unit/test_goal_of_record_per_shift.py tests/integration/test_performance_rollup.py \
-    tests/integration/test_lifecycle_excusals.py
+    tests/integration/test_lifecycle_excusals.py tests/unit/test_score_properties.py tests/unit/test_diagnostics.py
 python -m focus.cli evaluate --scope DEMO --as-of 2026-10-26T20:00:00Z
 python -m focus.cli performance-ledger --scope DEMO --from 2026-10-26 --to 2026-10-27
 python -m focus.cli performance-details --scope DEMO            # report only
@@ -398,8 +423,9 @@ SQLCMD=... FOCUS_VERIFY_PASSWORD=... tools/verify_sql_server.sh  # disposable SQ
 ```
 
 Pass when every vector of `08_SCORING_AND_PERFORMANCE.md` §15 is asserted and green, the ledger rebuild is idempotent,
-SQL and fixture repositories agree, and the guard test proves one formula. Save `evidence/22/REPORT.md` (case results
-A57–A60, A84–A86, A97 with expected and observed values) and set stage 22 to `fixture_verified`. Official grades remain
+SQL and fixture repositories agree, the guard test proves one formula, every SP-P property holds, and the diagnostics
+reproduce the worked examples of `15` §5.2–§5.3. Save `evidence/22/REPORT.md` (case results A57–A60, A84–A86, A97,
+A128 (tier copy), A129–A131 with expected and observed values) and set stage 22 to `fixture_verified`. Official grades remain
 blocked on OD-16; say so.
 
 ## 12. Do not
@@ -410,7 +436,8 @@ blocked on OD-16; say so.
 - Do not grade a person, rank teams by throughput/points/output per hour, or grade on delivery cost or late days.
 - Do not label anything OFFICIAL without the owner's approval receipt.
 - Do not delete an evaluation, a light row or a job record; purge only per-unit evidence, only through the procedure.
-- Do not build DEC-20/23/24/25/26/31/32/33 rule changes without the owner; build DEC-24 (b) switched off only.
+- Do not build DEC-20/23/24/25/26/31/32/33 rule changes or the proposals SP-B1 … SP-B3 (OD-21) without the owner; build
+  DEC-24 (b) switched off only. Diagnostics are not rule changes: they change no score.
 
 ## 13. Hand-off to the next stage
 

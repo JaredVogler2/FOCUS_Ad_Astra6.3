@@ -39,6 +39,8 @@ You need no other code, document or conversation.
 | Every scheduling constraint and the validator checks | `docs/reference/06_SCHEDULING_CONSTRAINTS.md` |
 | Certs-to-jobs, certs-to-people, eligible people per job | `docs/reference/07_CERTIFICATION_AND_ELIGIBILITY.md` |
 | The score, plan of record, excusals, rollups | `docs/reference/08_SCORING_AND_PERFORMANCE.md` |
+| Why the score is what it is, what is adopted and what is only proposed (SP) | `docs/reference/15_SCORING_POLICY_DECISION.md` |
+| How any scoring change is tested before the owner decides (scoring lab) | `docs/reference/16_SCORING_LAB_TESTING_GUIDE.md` |
 | Every input dataset, column by column | `docs/reference/09_DATA_SOURCES.md` |
 | Every SQL Server table, column, key and constraint | `docs/sql/INDEX.md` (generated from `schema/`) |
 | The owner's decisions, open questions and lessons from the first build | `docs/reference/04_DECISIONS_AND_LESSONS.md` |

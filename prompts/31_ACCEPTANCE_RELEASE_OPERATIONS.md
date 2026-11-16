@@ -23,6 +23,8 @@ SQL. This stage closes everything the build itself can close and lists, precisel
 | `docs/reference/02_ARCHITECTURE.md` | §2, §6, §9 | Roles, persistence, security boundaries |
 | `docs/reference/03_POLICY_REGISTRY.md` | §5, §6 | Open decisions and fixture-only values that gate live use |
 | `docs/reference/04_DECISIONS_AND_LESSONS.md` | open owner questions, first-build defects | What must be shown fixed; what is the owner's |
+| `docs/reference/16_SCORING_LAB_TESTING_GUIDE.md` | §7–§10, §13 | Scoring lab phases 4–6 on real data (retrospective, pilot, decision report) in company storage |
+| `docs/reference/15_SCORING_POLICY_DECISION.md` | §6, §8 | The proposals the owner decides (OD-21) and how an adopted one enters a grading revision |
 | `docs/sql/00_SCHEMA_GUIDE.md` | §5, §9 | Roles and installation |
 | `AGENTS.md` | Non-negotiables | The bar every claim is held to |
 
@@ -52,6 +54,8 @@ repository verified on a disposable SQL Server 2022, the CI verification jobs, a
 | `security/` | `SBOM.cdx.json` (CycloneDX), `pip-audit.json`, secret-scan report, license report, threat model (`THREAT_MODEL.md`), ASVS-style checklist results |
 | `docs/execution/ACCESSIBILITY.md` | WCAG 2.2 AA conformance summary from stages 27/28 (both layouts, 375/390/820/1280 px) |
 | `evidence/31/` | Fresh-environment transcript, acceptance, review, rehearsal logs |
+| `$FOCUS_LAB_PRIVATE_DIR/` (company storage, never the repository) | Scoring lab phases 4–6 (`16` §7–§10): retrospective report with 100% parity, weekly pilot reports, the final `DECISION_REPORT.md` |
+| `docs/execution/SCORING_LAB.md` | What the lab ran, where the private reports live, and the owner's recorded decisions (OD-16, OD-21a/b/c, DEC-20, DEC-23, DEC-33) — no real rows, team names or scores |
 
 ## 5. Rules
 
@@ -84,11 +88,16 @@ repository verified on a disposable SQL Server 2022, the CI verification jobs, a
    the signing key exists only in the signer environment; one SQL login per role; identity provider per host; `Cache-Control:
    no-store` on every non-static response; CSP without external origins.
 10. **MUST** list every live gate with owner, action and evidence needed (10 §8), and every open owner decision (OD-02…OD-05,
-    OD-07…OD-20, DEC-11, DEC-23, DEC-26, DEC-31…DEC-39) with the default in force and its live effect.
+    OD-07…OD-21, DEC-11, DEC-23, DEC-26, DEC-31…DEC-39) with the default in force and its live effect.
 11. **MUST NOT** deploy, push to a remote, apply DDL to a shared server, rotate keys, activate CI schedules or change grants unless
     the executing session holds that authority for that exact environment; otherwise deliver the exact, reviewable artifacts and
     commands and mark the gate `blocked_live`.
 12. **MUST NOT** claim an install, signature, acceptance, deployment or review that did not happen.
+13. **MUST** run scoring lab phases 4–6 (`16` §7–§10) only against company storage with outputs in
+    `$FOCUS_LAB_PRIVATE_DIR`: retrospective parity must be 100% before any analysis (`RETRO_PARITY_FAILED` otherwise); the
+    pilot shows teams and supervisors only D-27; the final decision report goes to the owner, who records OD-16, OD-21a/b/c,
+    DEC-20, DEC-23 and DEC-33. Until the owner decides OD-21, A134–A136 are proven by their `tools/` tests and the
+    proposals stay out of `focus/`; `blocked_live` on OPT-06 is the honest label.
 
 ## 6. Algorithms and data flow
 
@@ -289,6 +298,15 @@ from the catalog and their evidence kind and gate from the owning prompt's tests
 | A125 | 21 | S | LG-02 |
 | A126 | 22 | S | LG-02 |
 | A127 | 23 | S | LG-02 |
+| A128 | 19, 21, 22 | U, I | — |
+| A129 | 22, 27 | U, W | — |
+| A130 | 22, 27 | U, I, W | — |
+| A131 | 22 | U | — |
+| A132 | 30 | U, N | — |
+| A133 | 30, 31 | U, N | LG-08 |
+| A134 | 30 (21 after OD-21a) | U | OPT-06 |
+| A135 | 30 (23 after OD-21b) | U | OPT-06 |
+| A136 | 22, 30 | U | OPT-06 |
 | A141 | 20 | I | LG-05 |
 | A142 | 20 | I | — |
 | A143 | 20 | I | — |
@@ -368,6 +386,7 @@ from the catalog and their evidence kind and gate from the owning prompt's tests
 | OPT-03 | Owner | Read-only MCP endpoint | Persona grants, catalog review |
 | OPT-04 | Owner | Economic curves beyond `LINEAR_DAILY` | Policy revision with owner authority |
 | OPT-05 | Owner + HR/labor relations | Gridiron player cards (OD-19) | Adopted card policy; `gridiron` revision; A92 |
+| OPT-06 | Owner + HR/labor relations | Scoring proposals SP-B1 … SP-B3 decided (OD-21a/b/c) on the lab's decision report | OD-21 rows decided in `04`; each approved item applied through the adoption steps of `15` §6 in a new grading revision at a period boundary, acceptance re-recorded (L-40) |
 
 A gate is `open`, `in_progress`, `closed` (with an evidence path that exists and a date) or `not_applicable` (with the owner's
 reason). The release script refuses a production deployment while any mandatory gate (LG-xx) is open (`GATE_OPEN`).

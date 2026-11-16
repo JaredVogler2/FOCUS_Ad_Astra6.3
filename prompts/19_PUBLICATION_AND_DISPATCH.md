@@ -1,8 +1,9 @@
 # Prompt 19 — Publication: stage, readback, sign, accept, frozen goals, read model and dispatch
 
 > Stage 19 of 31 · Needs: 16, 18 · Produces: `focus/publication/{serializer,signing,goals,projections,service,dispatch,repository}.py`,
-> CLI `publish`, `dispatch-check`, the plan read model, tests · Requirement IDs: C04, C12, C23, C25, C26, C37, C38, C56,
-> C57, C68 · Acceptance cases: A48, A51, A52, A53, A87, A98, A143
+> `focus/valuation/priority.py` (dependency tiers, SP-A1), CLI `publish`, `dispatch-check`, the plan read model, tests ·
+> Requirement IDs: C04, C12, C23, C25, C26, C37, C38, C56, C57, C68 · Acceptance cases: A48, A51, A52, A53, A87, A98,
+> A128, A143
 
 ## 1. Why this stage matters
 
@@ -21,6 +22,8 @@ plan, the head moves last, history never changes, and every current action is re
   `docs/sql/13_focus_analytics.md` (DispatchCheck, RepairRequest).
 - `sql/programmability/03_publication.sql` and `sql/tests/02_publication_test.sql` — the database enforces the order you implement.
 - `docs/reference/08_SCORING_AND_PERFORMANCE.md` (what a frozen goal and an earning unit must contain; D-26 plan of record).
+- `docs/reference/15_SCORING_POLICY_DECISION.md` §5.1 (SP-A1: the dependency tier MUST / PLAN / FILL of every earning
+  unit, its exact algorithm and its tests). The tier is reported only; no score reads it.
 - `docs/reference/06_SCHEDULING_CONSTRAINTS.md` (the dispatch recheck list) and `docs/reference/04_DECISIONS_AND_LESSONS.md`
   (D-12, D-18, D-23, D-24, D-26, D-28, R-05, DEC-11).
 
@@ -34,7 +37,8 @@ source head from stage 06.
 
 | Module | Functions |
 | --- | --- |
-| `focus/publication/serializer.py` | `canonical_plan_bytes(candidate) -> bytes` — the payload is **self-contained for projection**: besides the transport ids it carries every label the read model shows and every input `freeze_goals` needs (earning units, frozen standard person-minutes, shift and overtime windows, membership hash, recognition basis), so the signer never needs the snapshot (A143); `decode_plan(bytes, snapshot) -> CandidatePlan` (detached decode for validation: rebuilds every reference from the snapshot's transport index; unknown ids are errors). |
+| `focus/valuation/priority.py` | `unit_tiers(candidate, snapshot) -> dict[unit_id, TierFact]` — pure and deterministic, exactly as `15` §5.1 defines it (`TIER_RULE_VERSION = "tiers-1"`, horizon 1,440 min, one-shift slip probe 420 min; commitment units MUST; unknown → null with `TIER_UNKNOWN`; amendment units are added later, in stage 21, with tier PLAN). |
+| `focus/publication/serializer.py` | `canonical_plan_bytes(candidate, tiers) -> bytes` — the payload is **self-contained for projection**: besides the transport ids it carries every label the read model shows and every input `freeze_goals` needs (earning units with their `tier`, `tier_reason` and `tier_rule_version`, frozen standard person-minutes, shift and overtime windows, membership hash, recognition basis), so the signer never needs the snapshot (A143); `decode_plan(bytes, snapshot) -> CandidatePlan` (detached decode for validation: rebuilds every reference from the snapshot's transport index; unknown ids are errors). |
 | `focus/publication/signing.py` | `plan_envelope(scope, purpose, source_sha, policy_sha, payload_sha) -> bytes`; `sign(envelope, key) -> bytes`; `verify(...)`; `display_envelope(plan_id, manifest_sha)`; `KeyProvider` (secret store / env, never source code). |
 | `focus/publication/goals.py` | `freeze_goals(plan_payload: bytes, policy) -> tuple[FrozenGoal, ...]` with earning units and frozen recognition basis — computed from the signed payload alone, never from a snapshot (A143). |
 | `focus/publication/projections.py` | `read_model_rows(plan_payload: bytes) -> ReadModel` (rows for PlanAssignment, PlanCrewMember, PlanDuty, PlanJobDisposition, PlanAircraftOutcome, CommitmentResult) and `manifest(read_model) -> (row_counts, manifest_sha)` — deterministic, computed from the signed payload alone; the signer is denied SELECT on `focus.Snapshot.PayloadGzip` and never loads a snapshot (A143). |
@@ -88,6 +92,10 @@ source head from stage 06.
     `usp_RecordDeliveryReceipt`) for the plan purpose that drives commitments (policy `forecast.delivery_commitment_purpose`,
     fixture `FORECAST`, OD-14), on the signer path.
 11. **MUST NOT** let a stale accepted plan become executable after recovery or rollback without current revalidation.
+12. **MUST** compute every earning unit's dependency tier once, for EXECUTABLE candidates, in the pipeline role that still
+    holds the snapshot: `tiers = unit_tiers(candidate, snapshot)` immediately before `canonical_plan_bytes(candidate,
+    tiers)` (SP-A1, A128). The tier travels inside the signed payload; `freeze_goals` copies it into the goal payload
+    (`focus.FrozenGoal.Payload`; no schema change) and **never computes it** (A143). A later plan never changes a frozen tier. Forecast candidates carry no tiers.
 
 ## 6. Algorithms and data flow
 
@@ -185,6 +193,12 @@ dispatch: `CERT_REVOKED`, `CERT_EXPIRES_DURING_WORK`, `ATTENDANCE_WITHDRAWN`, `C
 - `test_finalize_appends_head_history` — each finalize appends exactly one `PlanHeadHistory` row (version = head
   version, `FinalizedAtUtc` = commit time, previous plan id); a failed finalize appends nothing.
 - `test_assess_action_shared_with_team_lead_ranking` — the same inputs give the same decision in both callers.
+- `test_tiers_frozen_at_acceptance_from_plan_only` — the same candidate and snapshot give the same tiers; the tiers are in
+  the signed payload; `freeze_goals` copies them without reading a snapshot; a later accepted plan leaves earlier goals'
+  tiers unchanged (A128).
+- `test_tier_gating_by_one_shift_slip` — a planned successor whose free slack is 400 min → MUST; 500 min → PLAN; no
+  planned hard successor within 1,440 min → FILL; SS, FF and SF edges use the free-slack formulas of `15` §5.1 (A128).
+- `test_commitment_units_are_must` and `test_unknown_tier_is_null_with_reason`.
 
 ## 10. Lessons from the first build
 

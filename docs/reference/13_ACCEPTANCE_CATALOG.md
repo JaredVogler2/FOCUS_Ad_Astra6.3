@@ -60,10 +60,10 @@
 | C49 | 20-minute pre-shift window measured from the data cut to executable finalize (head moved); tests on merge; protected refs (D-28) | 20 | A81 |
 | C50 | Per-shift plan of record: last EXECUTABLE plan finalized at or before the shift start (`PlanHeadHistory.FinalizedAtUtc`), else the first finalized covering the day (D-26) | 21, 22 | A82 |
 | C51 | Credit window: the shift, then its authorized OT; never early; DONE_BEFORE_SHIFT is excused (D-26) | 21, 22 | A83 |
-| C52 | Score = 80% × min(1,(Cp+Uc)/D) + 20% × min(1,Cp/D) − OOS share; extra work at 80% except OOS-by-choice; shift capped at 100; pooled periods (D-27) | 22 | A84 |
+| C52 | Score = 80% × min(1,(Cp+Uc)/D) + 20% × min(1,Cp/D) − OOS share; extra work at 80% except OOS-by-choice; shift capped at 100; pooled periods (D-27) | 22 | A84, A131 |
 | C53 | NO_REASON_ON_RECORD is information only and changes no score (D-27) | 21, 22 | A84 |
-| C54 | Rollups for team / superintendent / business unit over any period; superintendent fixed at first write; strict official result with a labeled partial (D-25) | 22, 27 | A85 |
-| C55 | Job outcome record kept forever; per-unit evidence purged after 90 days only once the record exists (D-25) | 22 | A86 |
+| C54 | Rollups for team / superintendent / business unit over any period; superintendent fixed at first write; strict official result with a labeled partial (D-25) | 22, 27 | A85, A129, A130 |
+| C55 | Job outcome record kept forever; per-unit evidence purged after 90 days only once the record exists (D-25) | 22 | A86, A128 |
 | C56 | The web reads only read models and manifests; never decodes snapshots or plan payloads (D-23) | 19, 26, 27 | A87 |
 | C57 | Read-model and projection retention deletes only rebuildable caches (D-24) | 19, 31 | A87 |
 | C58 | Calendar coverage gaps CALENDAR_NO_DAYS_LEFT / CALENDAR_ENDS_BEFORE_DUE; FOCUS never adds days (D-30, DEC-28) | 10, 14 | A88 |
@@ -75,7 +75,7 @@
 | C64 | Gridiron simulation is deterministic and bounded (seeded, reproducible, seeds fit bigint) | 25 | A94 |
 | C65 | WCAG 2.2 AA contrast for every color including team colors; no external fonts or assets | 27, 28 | A95 |
 | C66 | Search budget: the first pass leaves the improvement search measurable time; receipts report the split (DEC-34) | 15, 17, 30 | A96 |
-| C67 | The floor simulation scores with the same formula (score.py) | 22, 30 | A97 |
+| C67 | The floor simulation scores with the same formula (score.py) | 22, 30 | A97, A132, A133 |
 | C68 | Plan acceptance only by the signer role; the app principal can never sign or accept (DEC-11) | 19, 20 | A98 |
 | C69 | Eight observation feeds with producer receipts; certified-empty differs from unknown (OD-15) | 21 | A99 |
 | C70 | A live-data port keeps the rules and the test suite; only adapters change | 31 | A100 |
@@ -237,6 +237,22 @@ Proved on the engine by `sql/tests/09_observations_scoring_test.sql`; the Python
 - **A125 · 21** — Two original excusal decisions for different claims of one team-shift are both stored (the "superseded at most once" rule is a filtered unique index, not a UNIQUE over a NULL-able column — L-57); a second supersession of the same decision or claim is refused.
 - **A126 · 22** — A new GOAL evaluation revision without its `TeamShiftPerformance` row → 51809 and the evaluation head stays where it was; unchanged evidence appends no revision (`UNCHANGED`); a stale expected head version → `HEAD_MOVED`; evaluation evidence is deleted only by the purge procedure (51821).
 - **A127 · 23** — Recognition events dedupe on their key; an award is reversed at most once; awards are positive except `correction_applied`; team XP after a full reversal is exactly 0; a badge revocation names the award it revokes.
+
+### Scoring policy decision and scoring lab (A128–A136)
+
+From `15_SCORING_POLICY_DECISION.md` (SP-A1 … SP-A5 adopted under R-16; SP-B1 … SP-B3 proposed under OD-21) and
+`16_SCORING_LAB_TESTING_GUIDE.md`. A134–A136 are proven by their `tools/` tests until the owner decides OD-21; on approval
+each moves into its production stage with the same vectors.
+
+- **A128 · 19, 21, 22** — Dependency tiers (SP-A1): `unit_tiers` runs once per EXECUTABLE candidate before canonical serialization; every earning unit in the signed payload carries `tier`, `tier_reason` and `tier_rule_version`; `freeze_goals` copies them without reading a snapshot; the same candidate and snapshot give the same tiers; a later plan never changes a frozen tier. A planned successor with 400 min of free slack → MUST, 500 min → PLAN, none within 1,440 min → FILL; commitment units → MUST; amendment units (stage 21) → PLAN; missing graph facts → null `TIER_UNKNOWN`. The job record copies the tier; a static guard proves no score reads it.
+- **A129 · 22, 27** — Swap watch (SP-A2): the `15` §5.2 example (Σ D 2,000; Σ Uc 400; per-shift overlaps 0, 60, 0, 40, 20) gives possible swap 120, 30% of Uc and `SWAP_WATCH`, 6% of D; claimed misses never count; MUST values use MUST units only; pooled values are sums first; scores are byte-identical with and without diagnostics; `/performance` and `/performance/rollup` return `diagnostics.swap`; the Shift Performance view shows it beside the score; no rank field anywhere.
+- **A130 · 22, 27** — Plan executability (SP-A3): a three-team fixture gives exact pooled adherence, unexcused-shortfall, excused-by-cause and done-before-shift shares; loss by causing team follows the claim's `OriginTeam`; an SOI missed by 3 distinct team-shifts in 14 days is a repeat-miss candidate and by 2 is not; the plan-quality alarm fires only on two consecutive shifts over 0.10; the IE view lists candidates and no review exists until a person proposes one; no score changes.
+- **A131 · 22** — Incentive guardrails (SP-A4): property tests show SP-P1 … SP-P11 for `score.py` on random exact components (SP-P5 on the base score; the SP-P10 ratio equals `score.attainment_weight`); `disruption.overrun_auto_excuse = NEVER` refuses automatic overrun relief; no person-level score; `tools/scoring_lab/candidates.py` SC0 equals `score.formula` on V1–V25; `tools/right_work_score.py` reproduces every stored score at flat tiers with ρ 0.80 and at w_M 0.80.
+- **A132 · 30** — Scoring lab infrastructure (SP-A5): the `tiny` spec run twice gives an identical facts sha; twins differing in one team's traits leave every other entity's random draws unchanged; a run with traits off is identical to the simulator without the lab hooks; unit-row splits add up exactly to the stored components; bootstrap intervals reproduce with the same seed; nothing in `focus/` imports `tools/scoring_lab`.
+- **A133 · 30, 31** — Scoring lab method (SP-A5): the axiom phase gives exactly the expected passes, and at least the expected failures, of `16` §4; archetype sanity holds (TB2 leaves 27% ± 3% of planned spm, TB3 skips MUST first, TB4 makes discretionary violations, TB8 makes defect escapes); harm attribution and metrics equal hand-computed values; the decision rules pick the expected candidate on synthetic tables; the synthetic `DECISION_REPORT.md` lists every gate outcome. Live part: retrospective parity 100% or `RETRO_PARITY_FAILED`; outputs refused inside the repository; pilot reports to the owner.
+- **A134 · 30 (21 after OD-21a)** — SP-B1 in the lab's TAX10 environment: the `15` §6.1 example scores 75.0 under TAX8; with the hold it is unknown `SAFETY_CLAIM_PENDING` while the claim is pending and 100.0 after approval; a `TOOL_OR_EQUIPMENT_DOWN` claim without evidence is refused.
+- **A135 · 30 (23 after OD-21b)** — SP-B2 `capacity_recovered`: the `15` §6.2 example gives 100 recovered spm and 20 XP at b2; 0 without relief; out-of-sequence work excluded; reversed when a later revision lowers it; scores byte-identical with and without the event.
+- **A136 · 22, 30 (22 after OD-21c)** — SP-B3 tiered substitution credit (candidate SC2, `right_work_score.py --variant must-only`): the `15` §6.3 table exactly (95.0; 82.5, or 87.5 at w_M 0.50; 75.0; 67.5; 80.8 = 485/6 with the PLAN unit excused against 57.5 without; 100.0; 100.0); equal to D-27 without MUST shortfall or at w_M 0.80; both counterexamples of `15` §6.3 rise after the excusal; pooled from summed components.
 
 ### Pipeline, policy and release operations (A141–A147)
 

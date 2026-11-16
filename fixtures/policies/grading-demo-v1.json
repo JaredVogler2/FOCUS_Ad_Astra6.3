@@ -284,6 +284,12 @@
       "authority": "open_decision",
       "ref": "DEC-33"
     },
+    "score.sp_part_b_adopted": {
+      "value": [],
+      "unit": "list",
+      "authority": "open_decision",
+      "ref": "OD-21"
+    },
     "gate.weight": {
       "value": 35,
       "unit": "percent",
@@ -423,6 +429,15 @@
       ],
       "fixture_choice": null,
       "live_effect": "Gap OD-17 (scope POLICY): without the mapping no decision is admitted and relief stays zero."
+    },
+    {
+      "id": "OD-21",
+      "topic": "Scoring proposals SP-B1 (safety, quality and tool-down stops excusable; pending-safety hold), SP-B2 (capacity_recovered recognition), SP-B3 (tiered substitution credit for MUST shortfall)",
+      "keys": [
+        "score.sp_part_b_adopted"
+      ],
+      "fixture_choice": [],
+      "live_effect": "Gap OD-21 (scope POLICY, INFO): none adopted; the taxonomy stays eight causes, no safety hold, no capacity_recovered event and D-27 unchanged; the proposals exist only in tools/ and the scoring lab."
     }
   ],
   "decided_decisions": [

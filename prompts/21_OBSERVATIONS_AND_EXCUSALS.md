@@ -3,7 +3,8 @@
 > Stage 21 of 31 · **Needs:** 19 (accepted plans, frozen goals), 20 (pipeline, workers) — and the facts built in 06–13 ·
 > **Produces:** the eight observation feeds and their receipts, the append-only application history, the plan of
 > record per shift, unit facts, off-plan facts, sequence violations, automatic attribution, reviewed excusals ·
-> **Requirement IDs:** C30, C38, C39, C50, C51, C53, C69 · **Acceptance cases:** A26, A54, A55, A56, A82, A83, A99
+> **Requirement IDs:** C30, C38, C39, C50, C51, C53, C69 · **Acceptance cases:** A26, A54, A55, A56, A82, A83, A99, A128
+> (amendment tiers)
 
 ## 1. Why this stage matters
 
@@ -122,7 +123,9 @@ independent reviewer. Three things must hold everywhere:
 
 18. MUST accept an amendment only during its shift (refuse `SHIFT_NOT_STARTED`, `SHIFT_ENDED`, `PLAN_NOT_OF_RECORD`;
     the feed quarantines the same), one whole phase, not `ALREADY_IN_GOAL` or `ALREADY_AMENDED`; it raises B and never
-    touches B0 or original unit ids. (C50)
+    touches B0 or original unit ids. An amendment unit carries dependency tier `PLAN` with reason `AMENDMENT` (its
+    successors were not planned around it; `docs/reference/15_SCORING_POLICY_DECISION.md` §5.1; test
+    `test_amendment_units_are_plan`, A128). (C50)
 
 **Feeds, receipts, coverage (C69)**
 
@@ -367,6 +370,9 @@ observed values, gaps) and set stage 21 to `fixture_verified` in `docs/execution
 - Do not let anyone decide their own claim; do not mix PLAN_CHURN with other causes in one decision.
 - Do not delete or edit a history row, a frozen unit or a sequence violation; corrections append.
 - Do not compute a score here — stage 22 owns the one formula.
+- Do not add `QUALITY_OR_SAFETY_STOP`, `TOOL_OR_EQUIPMENT_DOWN` or the safety-claim hold. They are proposal SP-B1
+  (`docs/reference/15_SCORING_POLICY_DECISION.md` §6.1, open decision OD-21a). Until the owner approves, the taxonomy is
+  exactly the eight causes; on approval, apply that section's adoption steps as one change set at a period boundary.
 - Do not read raw personal details into logs; claims and decisions carry subjects, never names in public artifacts.
 
 ## 13. Hand-off to the next stage

@@ -39,10 +39,10 @@ repository.
 | 16 | [Incumbent defense and delivery commitments](16_COMMITMENTS.md) | Two-attempt task defense (3-day horizon), delivery hysteresis | 13–15 |
 | 17 | [Plan repair between full solves and the search budget](17_PLAN_REPAIR_AND_SEARCH_BUDGET.md) | Repair mode, fallback to full solve, budget split, shadow comparison | 15, 16 |
 | 18 | [Independent validator and mutation corpus](18_INDEPENDENT_VALIDATOR.md) | V1–V9 + E-checks reconstructed from source, mutation corpus over every path | 06–17 |
-| 19 | [Publication, acceptance, frozen goals, read model and dispatch](19_PUBLICATION_AND_DISPATCH.md) | Stage → readback → revalidate → sign → accept → head last; goals; plan read model; dispatch check | 16, 18 |
+| 19 | [Publication, acceptance, frozen goals, read model and dispatch](19_PUBLICATION_AND_DISPATCH.md) | Stage → readback → revalidate → sign → accept → head last; goals with frozen dependency tiers; plan read model; dispatch check | 16, 18 |
 | 20 | [Pre-shift pipeline, workers and the 20-minute window](20_PRESHIFT_PIPELINE.md) | Orchestration, leases, outbox, roles, executable-first, status report, CI/CD | 06–19 |
 | 21 | [Observations: actuals, plan of record, disruptions and excusals](21_OBSERVATIONS_AND_EXCUSALS.md) | Eight feeds + receipts, lifecycle, D-26 plan of record, claims, reviewed decisions, OOS facts | 19, 20 |
-| 22 | [Canonical team-shift scoring, rollups and job outcomes](22_SCORING_AND_ROLLUPS.md) | score.py (D-27), evaluations, pooled rollups (D-25), job records, evidence retention | 21 |
+| 22 | [Canonical team-shift scoring, rollups and job outcomes](22_SCORING_AND_ROLLUPS.md) | score.py (D-27), evaluations, pooled rollups (D-25), job records, evidence retention, swap watch and plan executability, guardrail property tests | 21 |
 | 23 | [Recognition, XP, badges and progression](23_RECOGNITION_AND_PROGRESSION.md) | Gate recognition (35/5/2), XP streams, badges, levels — supplementary only | 22 |
 | 24 | [Gridiron I: league domain, canonical evidence and team ratings](24_GRIDIRON_DOMAIN_AND_RATINGS.md) | League/franchise/roster model, evidence receipts from canonical facts, team ratings | 22, 23 |
 | 25 | [Gridiron II: game simulation, weekly worker and persistence](25_GRIDIRON_SIMULATION_AND_LEAGUE.md) | Deterministic game engine, schedule/standings, weekly worker, SQL persistence | 24 |
@@ -50,7 +50,7 @@ repository.
 | 27 | [Operational dashboards (17 views)](27_OPERATIONAL_DASHBOARDS.md) | Every view with real states, parity iOS/Classic, accessibility, screenshots | 26 |
 | 28 | [Gridiron III: cards, gamecenter and standings UI](28_GRIDIRON_UI.md) | Team cards, policy-gated player cards, drilldowns, gamecenter, standings | 25–27 |
 | 29 | [Digital twin, scenarios and grounded explanations](29_TWIN_SCENARIOS_EXPLANATIONS.md) | Twin cells, isolated what-ifs, deterministic + mock/recorded/BCAI explanations | 19, 22, 27 |
-| 30 | [Floor simulation, calibration, scale and performance](30_SIMULATION_SCALE_PERFORMANCE.md) | Shift simulator, calibration tools, 51/100/150/300-aircraft benchmarks, optional solver | 15–22 |
+| 30 | [Floor simulation, calibration, scale and performance](30_SIMULATION_SCALE_PERFORMANCE.md) | Shift simulator, calibration tools, 51/100/150/300-aircraft benchmarks, optional solver, the scoring lab (phases 0–3) | 15–22 |
 | 31 | [Acceptance, release review, deployment and operations](31_ACCEPTANCE_RELEASE_OPERATIONS.md) | All acceptance cases, traceability, review artifacts, deployment, runbooks, monitoring | all |
 
 ## Gates between stages

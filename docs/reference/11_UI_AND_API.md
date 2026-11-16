@@ -357,9 +357,9 @@ parameters unless shown in the path; every list operation pages (§5.3). "Read m
 
 | Path | Operation | Params | `data` keys | Read models |
 | --- | --- | --- | --- | --- |
-| `/performance` | `get_performance` | shift_id (`^[A-Za-z0-9._-]{1,32}:[0-9]{4}-[0-9]{2}-[0-9]{2}:S[1-3]$`), team | shift_id, team, goals[{goal_id, team, status, score, grade, components{b0, b, e, d, cp, u, uc, o, base, final}, attainment_a, adherence_h, units[{unit_id, job, origin, minutes, outcome, causes, verified_at}] (DETAILS_EXPIRED after 90 days), offplan[], oos[]}], pooled{status, score, grade, components}, policy{policy_id, status} | vCurrentEvaluation, EvaluationEvidence, TeamShiftPerformance |
+| `/performance` | `get_performance` | shift_id (`^[A-Za-z0-9._-]{1,32}:[0-9]{4}-[0-9]{2}-[0-9]{2}:S[1-3]$`), team | shift_id, team, goals[{goal_id, team, status, score, grade, components{b0, b, e, d, cp, u, uc, o, base, final}, attainment_a, adherence_h, units[{unit_id, job, origin, minutes, outcome, causes, verified_at}] (DETAILS_EXPIRED after 90 days), offplan[], oos[]}], pooled{status, score, grade, components}, diagnostics{swap, executability} (`15` §5.2–§5.3: exact text plus display decimals; never ranked; change no score), policy{policy_id, status} | vCurrentEvaluation, EvaluationEvidence, TeamShiftPerformance |
 | `/performance/history` | `get_performance_history` | team | series[{shift_id, score, status, revision}] | TeamShiftPerformance, Evaluation (header) |
-| `/performance/rollup` | `get_performance_rollup` | level (team/superintendent/business_unit, default business_unit), node, period (shift/day/week/rolling30/month/quarter/year/custom, default day), date, shift, by (none/shift/day/week/month/quarter), target (0–100, default 80), from, to (custom ≤ 400 days) | level, node, choices, team_shifts, unscored, official{status, score, grade, components}, partial{score, scored, missing} (labeled, never official), children[], series[], spread{teams, at_or_above_target, lowest, highest, range, grades}, attribution_notes, period{start, end, kind} | TeamShiftPerformance (pooled in Python) |
+| `/performance/rollup` | `get_performance_rollup` | level (team/superintendent/business_unit, default business_unit), node, period (shift/day/week/rolling30/month/quarter/year/custom, default day), date, shift, by (none/shift/day/week/month/quarter), target (0–100, default 80), from, to (custom ≤ 400 days) | level, node, choices, team_shifts, unscored, official{status, score, grade, components}, partial{score, scored, missing} (labeled, never official), children[], series[], spread{teams, at_or_above_target, lowest, highest, range, grades}, diagnostics{swap, executability} (pooled by sums, `15` §5.2–§5.3; never ranked), attribution_notes, period{start, end, kind} | TeamShiftPerformance (pooled in Python), JobOutcome |
 | `/performance/jobs` | `get_performance_jobs` | level, node, period, date, shift, group (job/job_aircraft), outcome (all/done/missed/excused/open/unplanned/out_of_sequence/no_plan), limit (default 50), from, to | jobs[{soi, description, line?, planned_minutes, done, missed, excused, unplanned, out_of_sequence, causes{}}], team_shifts, totals | JobOutcome, JobName |
 | `/disruption-claims` | `list_disruption_claims` | shift_id, team | goals[{goal_id, claims[], decisions[], decision_version}], known_at | DisruptionClaim, ClaimUnit, ExcusalDecision, DecisionUnit, FrozenGoal |
 | `/recognition` | `get_recognition` | team | events[{type, team, value, units, created_at, revision}] | RecognitionEvent |
@@ -524,11 +524,14 @@ decorative zero.
 - **Drill-downs:** action → Job detail (`/jobs/{id}`); crew member → My Day (in scope only); proposal → amendment form.
 
 ### 12.2 Management (`management`) — Plan
-- **Audience:** managers. **Reads:** `/fleet`, `/capacity`, `/objective`, `/readiness-gaps`.
+- **Audience:** managers. **Reads:** `/fleet`, `/capacity`, `/objective`, `/readiness-gaps`, `/performance/rollup`
+  (business unit, day).
 - **Widgets:** metrics Aircraft (jobs in WIP), Verified complete jobs, Completion known / conditional / unknown,
   Economics visible or withheld, Cost steering (forecast) badge; cards Fleet (per aircraft: finish state, due, minutes
   late, cost state, criticality), Burndown (remaining jobs by day), Capacity summary, Readiness gaps (code, scope,
-  effect, count, decision ref), "Is the objective working?" (cost_steering message, lines without rate/due/finish).
+  effect, count, decision ref), "Is the objective working?" (cost_steering message, lines without rate/due/finish),
+  Plan executability (pooled adherence, unexcused shortfall share, excused share by cause and causing team, the
+  plan-quality alarm, swap-watch flags; `15` §5.2–§5.3; diagnostics, never ranked).
 - **States:** unknown with reasons when the forecast head is missing; economics withheld → `ECONOMICS_RESTRICTED`.
 - **Drill-downs:** aircraft → Project; gap code → Objective & Readiness panel filtered by code.
 
@@ -540,11 +543,14 @@ decorative zero.
 - **States:** blocked `PERSON_REQUIRED` when the identity maps to no person.
 
 ### 12.4 Industrial Engineering (`ie`) — Improve
-- **Audience:** IE. **Reads:** `/standards`, `/ie-reviews`. **Commands:** `POST /ie-reviews`.
+- **Audience:** IE. **Reads:** `/standards`, `/ie-reviews`, `/performance/rollup` (repeat-miss jobs). **Commands:**
+  `POST /ie-reviews`.
 - **Widgets:** cards Duration standards (basis FLOW_STANDARD/REWORK_P75/…, statistic, n, sample window, crew demand),
   Certificate requirements (census state required / affirmatively none / unknown), Team authority (inference basis,
   ties, department fallbacks), review queue (weak durations, unknown requirements, team ties, data gaps) with
-  provenance; proposal form (kind, correction, reason). Issued goals are never changed by a proposal.
+  provenance; repeat-miss jobs (SOIs missed unexcused or claimed `DURATION_OVERRUN` by ≥ 3 distinct team-shifts in 14
+  days, `15` §5.3) as review candidates; proposal form (kind, correction, reason). Issued goals are never changed by a
+  proposal, and FOCUS never opens a review on its own.
 
 ### 12.5 Staffing (`staffing`) — Plan
 - **Audience:** managers. **Reads:** `/workforce?date&shift`, `/capacity`.
@@ -574,7 +580,10 @@ decorative zero.
   outcome, causes including DONE_BEFORE_SHIFT and NO_REASON_ON_RECORD, verified at; DETAILS_EXPIRED after 90 days);
   off-plan output (credited / not credited — out of sequence by choice); OOS (charged once / evidence only); "Disruption
   claims and excusal decisions" (claims are evidence only; Approve/Reject only for deciders and never on their own
-  claims); "How the canonical score is formed" (the D-27 formula with this goal's numbers, read from the evaluation).
+  claims); "How the canonical score is formed" (the D-27 formula with this goal's numbers, read from the evaluation);
+  beside the score, the swap watch (possible-swap minutes, the silently missed units, `SWAP_WATCH` / `SWAP_WATCH_MUST`
+  flags) and plan executability (`15` §5.2–§5.3), labeled diagnostics and never ranked; each unit shows its frozen tier
+  and tier reason.
 - **Parity:** iOS and Classic show identical numbers (A63).
 
 ### 12.9 Project (`project`) — Plan

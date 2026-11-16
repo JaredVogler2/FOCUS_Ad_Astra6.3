@@ -3,7 +3,7 @@
 > Stage 27 of 31 · Needs: 26 (and the data stages 13–23 whose read models the views show) · Produces: the 17
 > operational view modules, the 7 supplementary panels, `charts.js`, the Gantt, formatters, the browser test matrix,
 > contrast verification and screenshot evidence · Requirement IDs: C31, C33, C45, C52, C54, C56, C65 · Acceptance
-> cases: A59, A63, A69, A95 (FOCUS palette), A165, A166 (and the UI side of A54, A57, A60, A61, A84, A85)
+> cases: A59, A63, A69, A95 (FOCUS palette), A165, A166 (and the UI side of A54, A57, A60, A61, A84, A85, A129, A130)
 
 ## 1. Why this stage matters
 
@@ -28,7 +28,8 @@ in both layouts at four widths with automated contrast checks — and fixes the 
    commands, widgets, states, drill-downs), §13 (supplementary panels), §14 (accessibility), §15 (test matrix).
 2. `prompts/26_WEB_SHELL_AND_API.md` — operations, envelope, placeholders you replace, client core.
 3. `docs/reference/08_SCORING_AND_PERFORMANCE.md` — components, statuses, D-27 formula text shown in "How the score is
-   formed", rollups and job outcomes.
+   formed", rollups and job outcomes. `docs/reference/15_SCORING_POLICY_DECISION.md` §5.2–§5.3 — the swap watch and plan
+   executability shown beside the score (diagnostics: never ranked, never part of the score).
 4. `docs/reference/05_ECONOMIC_OBJECTIVE.md` §8–9 — criticality states and the objective status shown in Management,
    Economics and the Objective & Readiness panel.
 5. `docs/reference/13_ACCEPTANCE_CATALOG.md` — A59, A63, A69, A95 and the A161–A170 proposals in §9 below.
@@ -106,14 +107,17 @@ Each subsection lists the operations, the exact widgets, and the view's own test
   proposals outside the shift; a lead without team scope sees blocked `NO_TEAM_SCOPE`.
 
 ### 6.2 Management (`management`)
-- Reads `/fleet`, `/capacity`, `/objective`, `/readiness-gaps?limit=10`.
+- Reads `/fleet`, `/capacity`, `/objective`, `/readiness-gaps?limit=10`, `/performance/rollup?level=business_unit&period=day`.
 - Metrics: Aircraft (jobs in WIP), Verified complete jobs, Completion known / conditional / unknown, Cost steering
   (forecast) badge with the one-sentence message, Economics visible / withheld.
 - Cards: Fleet table (line, model · customer, open jobs, finish state, finish, due, minutes late, cost state,
   controllable cost — or "withheld" — criticality label); Burndown line chart (remaining jobs by day; "never finishing"
   count called out); Capacity summary; Readiness gaps (code, effect, count, decision ref); "Is the objective working?"
-  (lines without rate / due / finish, linking to the Objective panel).
-- Test `test_management_view`: unknown completion counted, never hidden; economics withheld for non-managers.
+  (lines without rate / due / finish, linking to the Objective panel); Plan executability (pooled adherence, unexcused
+  shortfall share, excused share by cause and by causing team, plan-quality alarm, swap-watch flags), labeled as
+  diagnostics.
+- Test `test_management_view`: unknown completion counted, never hidden; economics withheld for non-managers; plan
+  executability equals `diagnostics.executability` of the rollup.
 
 ### 6.3 Mechanic (`mechanic`)
 - Reads `/myday` for the signed-in person; command `POST /reported-observations`.
@@ -123,12 +127,16 @@ Each subsection lists the operations, the exact widgets, and the view's own test
 - Test `test_mechanic_view`: report enqueues a run; the evaluation does not change from a report alone.
 
 ### 6.4 Industrial Engineering (`ie`)
-- Reads `/standards` (paged), `/ie-reviews`; command `POST /ie-reviews`.
+- Reads `/standards` (paged), `/ie-reviews`, `/performance/rollup` (`diagnostics.executability.repeat_miss_jobs`); command
+  `POST /ie-reviews`.
 - Cards: Duration standards (job, basis FLOW_STANDARD / REWORK_P75 / ENGINEERED, statistic, n, sample window, crew
   demand), Certificate requirements (census state required / affirmatively none / unknown; groups), Team authority
   (inference basis, ties, department fallbacks), Review queue (weak durations, unknown requirements, team ties, data
-  gaps) with provenance; proposal form (kind, correction, reason).
-- Test `test_ie_view`: unknown requirement shown as unknown (never "none"); proposal enqueues an IE review.
+  gaps) with provenance; Repeat-miss jobs (SOIs missed unexcused or claimed `DURATION_OVERRUN` by ≥ 3 distinct
+  team-shifts in 14 days) as review candidates, each with a "Propose review" action that opens the proposal form; proposal
+  form (kind, correction, reason). FOCUS never opens a review on its own.
+- Test `test_ie_view`: unknown requirement shown as unknown (never "none"); proposal enqueues an IE review; a repeat-miss
+  job is listed but no review exists until a person proposes one.
 
 ### 6.5 Staffing (`staffing`)
 - Reads `/workforce?date&shift`, `/capacity`.
@@ -165,8 +173,13 @@ Each subsection lists the operations, the exact widgets, and the view's own test
 - "Disruption claims and excusal decisions": claims are evidence; Approve / Reject only for `excusal_decider` and never
   on their own claims (the API returns `SELF_REVIEW`); notes required for same-team predecessor and overrun.
 - "How the canonical score is formed": the D-27 formula with this goal's returned values.
-- Tests `test_performance_view` (A84 numbers render as returned: 96.0 / 100.0 / 80.0; worked example 87.1 B) and
-  `test_claim_then_review_workflow` (A54 UI path).
+- Beside the score: "Swap watch" (possible-swap minutes, the silently missed units, `SWAP_WATCH` / `SWAP_WATCH_MUST`
+  flags) and "Plan executability", labeled diagnostics; each unit row shows its frozen tier and tier reason. No rank,
+  position or league-table ordering of teams anywhere on the view.
+- Tests `test_performance_view` (A84 numbers render as returned: 96.0 / 100.0 / 80.0; worked example 87.1 B),
+  `test_claim_then_review_workflow` (A54 UI path), `test_swap_shown_beside_score` (the `15` §5.2 worked example renders
+  30% of Uc and the flag, A129) and `test_no_rank_fields` (no rank or ordinal is rendered for scores, swap watch or
+  executability).
 
 ### 6.9 Project (`project`)
 - Reads `/aircraft/{line}` (line picker from context).
