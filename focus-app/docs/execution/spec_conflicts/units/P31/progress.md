@@ -1,0 +1,2 @@
+- done: read prompt 31; catalog compare; 10 §6-§13; 04 §3,§4,§7,§8; 16 §7-15; 03 §5-7; 02 §2,§6,§9; schema guide §5,§9; AGENTS; prompt 04, 20 gate. findings P31-01..06 (gates OPT-06, judge rollup, marker sql/sqlserver, FOCUS_REPOSITORY, migrate syntax, rates CLI)
+- done: findings P31-07..13 (open decisions list, verdict binding, register stages, A121-A127 and A209 untested, 10 §6 acceptance scope, runbook numbering). All sections covered.

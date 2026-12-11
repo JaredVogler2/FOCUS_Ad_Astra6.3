@@ -1,0 +1,26 @@
+{
+ "complete": true,
+ "coverage": "Census script spec_conflicts/tools/census/X-TEST.py over 109 spec files (prompts, reference pages, schema guide, schema, sql programmability/tests/seed, fixtures, tools, .github): 1930 occurrences, 1325 distinct things (test files and names in sections 4/9/11, pytest markers, CLI uses vs the 10 section 6 catalog, tools, evidence paths, register files, CI jobs, status sets, go-live gate ids/ranges, case-stage assignments in catalog vs prompt 31 register vs prompt headers/section-9 tables, stage needs README vs headers, SQL test files). 117 candidate groups, all triaged. Read prompts 00, 01, 04, 31, prompts/README.md, AGENTS.md, docs/reference/10 sections 5-13, docs/reference/13 in full, plus targeted sections of 03, 05-12, 19-22, 27, 30 and the schema guide section 8.",
+ "findings_in_ledger": 20,
+ "golden": [
+  {
+   "match": true,
+   "printed": "87.1",
+   "recomputed": "D=900; 0.8*min(1,800/900)+0.2*min(1,720/900)=0.71111+0.16=0.87111 -> 87.1",
+   "what": "A84 worked example score B 1000, E 100, Cp 720, U 80 (prompt 00 gate Q4)",
+   "where": "prompts/00_READ_FIRST.md line 223; docs/reference/13 line 193"
+  },
+  {
+   "match": true,
+   "printed": "8, 1, 0",
+   "recomputed": "floor(8.5)=8, floor(1.7)=1, floor(0.85)=0",
+   "what": "A37 activation caps floor(85*N/100) for N=10,2,1 (prompt 00 gate Q7)",
+   "where": "prompts/00_READ_FIRST.md line 223"
+  }
+ ],
+ "not_covered": "",
+ "notes": "20 findings recorded (X-TEST-01..20). ~79 candidate groups dropped: 5 stage-needs differences (transitively equivalent), 31 header case claims marked groundwork/part, A203/A136 stage attribution, A46 parse miss, 14 CLI commands and 16 extra-option groups absent from a non-exhaustive CLI catalog, 6 unregistered-marker groups, status-set line wraps, an example evidence path, sql/tests/20_ created by stage 06, ROOTS.md producer overlap, a test-file extension and 4 shared test names. SC-02 (spec_repository_commit vs _sha) deliberately not repeated in X-TEST-17.",
+ "statements_checked": 1930,
+ "unit": "X-TEST",
+ "verdicts_in_ledger": 0
+}

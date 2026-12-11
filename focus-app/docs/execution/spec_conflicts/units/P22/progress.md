@@ -1,0 +1,4 @@
+- sections 4 (score.py deliverable), 5 rules 1-6, 6.1 formula/status/policy sketch, 6.1a worked examples (all recomputed OK) done
+- sections 6.2 ids/series, 6.3, 6.5 retention, 7 SQL objects (06_evaluation.sql, 09_retention.sql, schema 12 yaml), job-record add-up done
+- interfaces: stage 21 hand-off, stage 07 org chart, stage 24 calls, stage 26 rollup, stage 30 simulator; API 7.6; policy keys done
+- sections 8 codes vs SQL, 9 tests vs catalog/15/16, 11 gate, 12 Do-not vs register, 13 hand-off done

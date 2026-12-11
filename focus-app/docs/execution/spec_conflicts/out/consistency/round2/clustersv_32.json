@@ -1,0 +1,19 @@
+[
+{"case": "156", "ids": ["P21-01", "Q05-05", "R04-02"], "verdict": "SAME",
+ "what": "No conflict any more on 04 line 568: P21-01 has dropped its edit there and Q05-05 says its own edit is not needed once R04-02 replaces the parenthesis, so only R04-02's text applies on line 568 and Q05-05's line-568 clause should be struck. On 09 line 871 P21-01 and Q05-05 make the identical edit (CLAIM_EVIDENCE_REQUIRED -> EVIDENCE_REQUIRED) for the same reason: Q05-05 is the disruption_claims row of P21-01 and should be folded into it (SAME). There is still a TOGETHER point: P21-01 and R04-02 both edit the defect_evidence cell, which is 09 line 869 although R04-02 calls it line 868, with different wording. P21-01 already gives the combined text, and R04-02's citation should be corrected to 869.",
+ "file": "docs/reference/09_DATA_SOURCES.md (line 869); docs/reference/04_DECISIONS_AND_LESSONS.md (line 568)",
+ "lines": "09: 869 (defect_evidence row); 04: 568 (X-28)",
+ "combined": "09 line 869: '| `defect_evidence` | `focus_stage.DefectEvidence` | `SourceEventKey` | no | `BAD_REWORK_CLASS`, `ORIGIN_EVIDENCE_REQUIRED` |' (one edit replacing P21-01's and R04-02's separate edits of the cell). 04 line 568: R04-02's text alone, '(`ATTENDANCE_EVIDENCE_REQUIRED`, `CLAIM_EVIDENCE_REQUIRED`; `09_DATA_SOURCES.md` §7)' -> '(the feeds whose landing contract marks the reference REQUIRED by admission: attendance, holding, defect-origin evidence and submitted claims; codes in `09_DATA_SOURCES.md` §7)'; drop Q05-05's line-568 clause."},
+{"case": "157", "ids": ["P21-01", "Q05-06"], "verdict": "SAME",
+ "what": "Both still change 09 line 870 (goal_amendments row) with the identical edit '`AMENDMENT_FEASIBILITY_REQUIRED`' -> '`FEASIBILITY_REQUIRED`', for the same reason (schema YAML line 609 and prompt 21 line 278 outrank page 09). Q05-06 is the goal_amendments row of P21-01. It should be folded into P21-01 and the edit applied once. The rulings do not conflict.",
+ "file": "", "lines": "", "combined": ""},
+{"case": "158", "ids": ["Y02-05", "Q05-06", "P21-01"], "verdict": "SAME",
+ "what": "The texts match, so the MUST_AGREE request is met. Y02-05 changes 09 line 868 to '`EMPTY_INTERVAL`, `UNKNOWN_PHASE`', and P21-01's '`INTERVAL_ORDER`' -> '`EMPTY_INTERVAL`' gives the same cell. Q05-06 and P21-01 both give '`FEASIBILITY_REQUIRED`' on line 870. Y02-05 compares the same two passages as P21-01, whose side B is that very 09 line 868 row, and Q05-06 is P21-01's line-870 row, so both should be folded into P21-01. Both Y02-05 and P21-01 leave UNKNOWN_PHASE on line 868 to Y11-V01, which edits the same line and must be applied after or together with them.",
+ "file": "", "lines": "", "combined": ""},
+{"case": "159", "ids": ["P21-01", "Q05-07"], "verdict": "SAME",
+ "what": "Resolved as far as agreement goes: P21-01's ruling now uses Q05-07's text for 09 line 872, '`DECISION_AUTHORITY_REQUIRED`' -> '`SELF_REVIEW`, `AUTHORITY_NOT_REVIEWER`', so the round-1 split (AUTHORITY_NOT_REVIEWER alone vs the superset) is gone. With identical text and the same reason (schema YAML lines 644/674, prompt 21), Q05-07 is the excusal_decisions row of P21-01. It should be folded into P21-01 and applied once.",
+ "file": "", "lines": "", "combined": ""},
+{"case": "160", "ids": ["Q05-08", "P21-01"], "verdict": "SAME",
+ "what": "Q05-08's third reader itself says it is the defect_evidence row of P21-01. Both now give the same text for 09 line 869, '`BAD_REWORK_CLASS`, `ORIGIN_EVIDENCE_REQUIRED`', as one combined edit with R04-02. Both leave adding ORIGIN_EVIDENCE_REQUIRED to prompt 21 line 277 to R04-02. Q05-08 should be folded into P21-01; nothing conflicts.",
+ "file": "", "lines": "", "combined": ""}
+]

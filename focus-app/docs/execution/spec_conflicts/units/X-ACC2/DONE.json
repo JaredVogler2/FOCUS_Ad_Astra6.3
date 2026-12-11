@@ -1,0 +1,19 @@
+{
+ "complete": true,
+ "coverage": "Prompt 31 section 6.6 (all 182 case rows A01-A250): stage, evidence kind and live gate of every row compared by script and by reading with the catalog case text (13), the section-9 tests (table and bullet forms) and section-11 gates and headers of every owning prompt (02-31), including SQL markers, Playwright/UI, nightly/benchmark tests; gates checked against the open decisions OD-01..OD-21 in 04 section 3 and the live-effect tests. Section 6.7 (LG-01..LG-13, OPT-01..OPT-06, status rule) compared with 10 section 8, 04 first-build gate table and OD rows, the schema (Policy Status/ApprovalRef, GrPolicy, ObservationFeedReceipt, roles.yaml), 03/05/09 and prompt 14 for curves, and section 8 of the prompt. Already-recorded items from WB, X-ACC, X-TEST, P31, R13a-c (stage ownership, sql marker, OPT-05 list, migrate/rates CLI, live_only, A121-A127, A209) were not re-recorded.",
+ "findings_in_ledger": 7,
+ "golden": [
+  {
+   "match": true,
+   "printed": "182 rows",
+   "recomputed": "182 catalog cases, none missing either way",
+   "what": "register rows vs catalog cases",
+   "where": "prompts/31 lines 182-365 vs docs/reference/13 Part 2"
+  }
+ ],
+ "not_covered": "",
+ "notes": "Softer evidence-kind gaps not recorded: S listed without an owning-stage SQL test for A05, A07, A17, A49, A65, A85 (prompts 06, 09, 16, 29, 22), and S tests existing where the register omits S (A62, A92, A99, A229, A230, A232); LG-05 closing evidence does not list A201/A202/A205 that wait on it.",
+ "statements_checked": 760,
+ "unit": "X-ACC2",
+ "verdicts_in_ledger": 0
+}

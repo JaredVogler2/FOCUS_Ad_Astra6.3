@@ -1,0 +1,11 @@
+{
+ "added": 1,
+ "confirmed": 6,
+ "findings_in_ledger": 7,
+ "judged": 6,
+ "notes": "All 6 confirmed. R02-04: recommend keep (D-21), owner confirm. R02-06: recommend B (schema plus prompt 18). Added: prompt 03 preflight role list.",
+ "partly": 0,
+ "refuted": 0,
+ "unit": "R02",
+ "verdicts_in_ledger": 6
+}

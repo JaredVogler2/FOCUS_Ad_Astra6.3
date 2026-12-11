@@ -1,0 +1,4 @@
+- census script written (X-MOD.py); groups done: MULTI_CREATOR (urgency, solver, calibrate/right_work, docs/execution 00/01), ARCH_STAGE (urgency, solver, retention, model, comparator), NOT_CREATED (all 23 reviewed), FUNC_MODULE (16 reviewed, all dropped), config/policies, Services fields -> X-MOD-01..13
+- app.py stage01/03; arch module-map omissions (NOT_IN_ARCH 19 + list-row omissions) -> X-MOD-14..15
+- header-vs-deliverables per prompt (8 header-only reviewed: publication/repository recorded); ops/schedules; stage-20 inputs and step handler table vs stages 06/15/17/16/19/21/22/25 -> X-MOD-16..24
+- page 10 worker handler table vs prompt 29 -> X-MOD-25; all candidate groups reviewed

@@ -1,0 +1,11 @@
+{
+ "added": 1,
+ "confirmed": 13,
+ "findings_in_ledger": 16,
+ "judged": 15,
+ "notes": "X-SET-10 refuted (refs are pointers; rule 4 covers resolved secrets). X-SET-15 partly (FOCUS_LAB_PRIVATE_DIR is a shell --out argument). Added V01: pytest marker sqlserver vs sql.",
+ "partly": 1,
+ "refuted": 1,
+ "unit": "X-SET",
+ "verdicts_in_ledger": 15
+}

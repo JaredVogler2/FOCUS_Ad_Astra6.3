@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 13,
+ "findings_in_ledger": 22,
+ "judged": 16,
+ "notes": "P04-06 refuted: prompt 01 copies all of sql/ incl. sql/seed. P04-04/05 stale counts are editorial (glob install). P04-14 and P04-15 partly.",
+ "partly": 2,
+ "refuted": 1,
+ "unit": "P04",
+ "verdicts_in_ledger": 22
+}

@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 15,
+ "findings_in_ledger": 17,
+ "judged": 16,
+ "notes": "All 16 entries survive; Q08-09 partly (focus_pipeline_worker can insert RetentionRun). Q08-07 recommendation changed to B (page 12 /gridiron/me and prompt 28 read Enrollment).",
+ "partly": 1,
+ "refuted": 0,
+ "unit": "Q08",
+ "verdicts_in_ledger": 16
+}

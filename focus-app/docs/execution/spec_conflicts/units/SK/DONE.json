@@ -1,0 +1,9 @@
+{
+ "complete": true,
+ "coverage": "Second completeness pass, over the closing notes of the readers and judges that finished after the first pass was started (60 results, cut into four chunks 07-10). Each note was read for differences its writer mentioned but did not record, or left to another unit; each such mention was looked up in the ledger index and, when not found there, checked in the specification files and recorded only if both quotes stood. 62 mentions: 48 were already in the ledger under another unit, 11 were not differences when checked against the files, and 5 were real and missing and are the entries SK-01 to SK-05 (one mention was partly recorded and partly new and is counted on both sides).",
+ "findings_in_ledger": 5,
+ "not_covered": "Notes of judges and third readers that finished after this pass was started; they are read in a last pass before the report is rendered.",
+ "notes": "Per-chunk working files: notes_NN/mentions.md (every mention, with where it was found in the ledger) and notes_NN/result.md.",
+ "unit": "SK",
+ "verdicts_in_ledger": 0
+}

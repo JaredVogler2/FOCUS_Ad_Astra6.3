@@ -1,0 +1,2 @@
+- sections 0-2 (source tables vs schema 01/02/06 yaml), 5.3, 5.8, 9.1 constraints: done; gap catalog vs 09 done (R07a-01..05)
+- sections 3-7 (bundles, census, QA, slots, holdings, dates, revocations, people, inference SQL+test, digest, labels, pools, N/cap table, virtual pools) vs schema 06, SQL 07, test 07, bundles, pages 03/06/09/13/14, decisions 04: done (R07a-06..09)

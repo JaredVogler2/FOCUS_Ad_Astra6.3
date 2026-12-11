@@ -1,0 +1,3 @@
+- batch1: erasure/retention (FitRatingAtKickoff, alias), PlayerRating EXCLUDED, OPT_IN guard 52014, defect coverage threshold -> Q08-01..05
+- batch2: roles/grants (direct DML on Week/Franchise/RosterEntry, Enrollment reader, StandingRow DELETE), retention receipts and CLI kinds -> Q08-06..10
+- batch3: audit ids/EntityKind, usp_CheckGameResult scope vs §9.7, prompt 24 trigger list, alias, PlayoffSeed, YAML section refs -> Q08-11..17; all files covered

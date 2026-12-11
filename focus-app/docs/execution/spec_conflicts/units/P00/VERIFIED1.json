@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 5,
+ "findings_in_ledger": 7,
+ "judged": 7,
+ "notes": "P00-03 and P00-07 narrowed: commands shape is a gap in prompt 00; prompt 00 §5.3 does carry the D-27/29/31/32 quotations.",
+ "partly": 2,
+ "refuted": 0,
+ "unit": "P00",
+ "verdicts_in_ledger": 7
+}

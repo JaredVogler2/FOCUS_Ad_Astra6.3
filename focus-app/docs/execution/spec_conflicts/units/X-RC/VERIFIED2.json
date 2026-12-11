@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 6,
+ "findings_in_ledger": 24,
+ "judged": 7,
+ "notes": "X-RC-19 reduced to an omission (rejection is possible, lists lack the code); 51700-reserved range already covered by X-RC-16.",
+ "partly": 1,
+ "refuted": 0,
+ "unit": "X-RC",
+ "verdicts_in_ledger": 23
+}

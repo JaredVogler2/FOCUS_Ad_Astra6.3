@@ -1,0 +1,1 @@
+- section 6.6 all rows: stage/evidence/gate vs catalog and owning prompts' tests (scan.py); section 6.7 gates vs 10 §8, 04 (OD/LG tables), schema; findings X-ACC2-01..07 added

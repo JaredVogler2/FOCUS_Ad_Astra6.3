@@ -1,0 +1,11 @@
+{
+ "added": 1,
+ "confirmed": 11,
+ "findings_in_ledger": 14,
+ "judged": 13,
+ "notes": "X-POL-05 and X-POL-13 partly; added X-POL-V01 (Gridiron keys read via GridironPolicy loader vs registry consumer column).",
+ "partly": 2,
+ "refuted": 0,
+ "unit": "X-POL",
+ "verdicts_in_ledger": 13
+}

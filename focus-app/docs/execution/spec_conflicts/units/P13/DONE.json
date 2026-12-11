@@ -1,0 +1,61 @@
+{
+ "complete": true,
+ "coverage": "Prompt 13 read in full. Checked against: 06 (whole, G13 and G15-G20, §4 policy rows, §5 V checks); 07 ref §8.3-8.8; 03 registry crew/activation/travel/tools rows; the policy bundles (rebuild-v1, shift-fixture-v1); 04 (D-09, D-20, OD-01, OD-11, DEC-39, X list); catalog C05-C34 and A11/A13/A22/A34-A41/A245; schema PlanDuty/PlanCrewMember; prompts 02 (domain Duty, service protocols), 07 §4.2/4.4 (Pool, PoolMember, LockedDuty), 08 §4.2/6.7/6.8 (check_bundle, rare_holders, match_crew), 10 §4.1/R10.10/§6.4 (Shift, cutoff), 12 (RoleDemand, WAIT), 15 §3/§4.1 (EngineContext, validator timing), 16, 17, 18 V4-V8 and the mutation corpus, 30 native kernel. Golden values recomputed.",
+ "findings_in_ledger": 13,
+ "golden": [
+  {
+   "match": true,
+   "printed": "0,0,1,8",
+   "recomputed": "0,0,1,8",
+   "what": "activation caps N=0,1,2,10",
+   "where": "prompts/13 line 171, 312"
+  },
+  {
+   "match": true,
+   "printed": "450 = 430 regular + 20 OT",
+   "recomputed": "S1 open 165+100+165=430; 420+30=450; OT 20",
+   "what": "A35 duty split",
+   "where": "prompts/13 line 306-307"
+  },
+  {
+   "match": false,
+   "printed": "REGULAR_CAP",
+   "recomputed": "OUTSIDE_ADMITTED_WINDOW (no OT window) or OT_CAP",
+   "what": "A35 code without OT",
+   "where": "prompts/13 line 308"
+  },
+  {
+   "match": false,
+   "printed": "OT_CAP",
+   "recomputed": "OUTSIDE_ADMITTED_WINDOW (only 490 open minutes)",
+   "what": "A36 code for 491",
+   "where": "prompts/13 line 310"
+  },
+  {
+   "match": true,
+   "printed": "75",
+   "recomputed": "60+15=75",
+   "what": "A39 earliest B start",
+   "where": "prompts/13 line 314"
+  },
+  {
+   "match": true,
+   "printed": "bound after 2000",
+   "recomputed": "C(25,3)=2300>2000",
+   "what": "search bound reachable with 25 people, crews of 3",
+   "where": "prompts/13 line 377"
+  },
+  {
+   "match": true,
+   "printed": "13:45 coord 400",
+   "recomputed": "165+100+135=400 at 13:45",
+   "what": "A22 cutoff instant 2026-10-26 S1",
+   "where": "prompts/10 line 375"
+  }
+ ],
+ "not_covered": "",
+ "notes": "Main problems: two CANNOT_PASS reason codes in A35/A36 (the validator mutation V7-cap repeats one of them); cutoff tests that depend on the stage-18 validator; CK_PlanDuty_Travel rejects unknown-origin transfers; CARRY_IN missing from DutyKind (this affects activation); interface mismatches with prompts 02, 08 and 30.",
+ "statements_checked": 120,
+ "unit": "P13",
+ "verdicts_in_ledger": 0
+}

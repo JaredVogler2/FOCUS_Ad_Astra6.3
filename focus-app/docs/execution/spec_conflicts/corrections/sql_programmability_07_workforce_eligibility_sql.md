@@ -1,0 +1,8 @@
+# Corrections proposed for `sql/programmability/07_workforce_eligibility.sql` (2)
+
+In line order. Part of the register in [`../../SPEC_CONFLICTS.md`](../../SPEC_CONFLICTS.md); the file itself: [`sql/programmability/07_workforce_eligibility.sql`](../../../../../sql/programmability/07_workforce_eligibility.sql). Nothing has been applied.
+
+| line | id | checked by | correction |
+| ---: | --- | --- | --- |
+| — | [Q07-08](../detail/Q07.md#q07-08) | final judgment | docs/reference/07_CERTIFICATION_AND_ELIGIBILITY.md lines 412-413: 'and SQL (`CK_SnapshotPoolMember_Basis`).' -> 'and SQL for members labelled SYNTHETIC (`CK_SnapshotPoolMember_Basis`; the person-level test is the writer's and V5's).'; line 534: '`CK_SnapshotPoolMember_Basis` (synthetic never executable)' -> '`CK_SnapshotPoolMember_Basis` (SYNTHETIC-labelled members never executable)'. Optional hardening an engineer may add without the owner: sql/programmability/07_workforce_eligibility.sql vRoleSlotCoverage, join focus.SnapshotPerson pe and add 'AND pe.IsSynthetic = 0' to the ExecutableWhole count (line 361). |
+| 147 | [WB-09](../detail/WB.md#wb-09) | final judgment | docs/reference/03_POLICY_REGISTRY.md line 145, Consumed by: '`queries/workforce/infer_mechanic_teams.sql`' -> '`focus/data/team_inference.py`' (it passes the value as `@WindowDays` to `focus.usp_InferMechanicTeams` in `sql/programmability/07_workforce_eligibility.sql`); line 147, Consumed by: '`queries/workforce/infer_mechanic_teams.sql`' -> '`focus/data/team_inference.py`' (it refuses any value other than the procedure's fixed order, prompt 07 R07.5; the SQL file does not read this key). |

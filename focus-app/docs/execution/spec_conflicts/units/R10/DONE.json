@@ -1,0 +1,68 @@
+{
+ "complete": true,
+ "coverage": "docs/reference/10_PIPELINE_AND_OPERATIONS.md read whole, §1-§13. I checked: the crons, cut lead, cutoff lead, evaluate times and credit deadlines (recomputed from the shift policy); every pipeline.*, planning.*, retention.*, api.* and optimizer.* key against rebuild-v1.json and 03; the step list, needs and roles against 02, schema 03_focus_control (PipelineRun, PipelineStep, WorkerRun, Outbox, RetentionRun) and prompt 20 (others only); every THROW number and reason code against 03_publication.sql and 04_commitments.sql; retention against 09_retention.sql and schema retention texts; grants against roles.yaml and 90_roles_and_grants.sql; the status report against 05 and 11; health against 11 and A170; the CLI catalog against 02, 03 §7, 05, 09, 12 and the tools; CI against tools/schema_tool.py and verify-spec.yml; decisions D-22..D-30, R-15, DEC-11/12/23/34/35, OD refs, LG/OPT gates; A79/A81/A141/A142/A147/C44/C49/C57; 'accepted' vs 'finalized' wording.",
+ "findings_in_ledger": 26,
+ "golden": [
+  {
+   "match": true,
+   "printed": "15:35",
+   "recomputed": "06:00 + 510 wall + 60 OT + 5 = 15:35",
+   "what": "S1 evaluate cron = credit deadline + 5",
+   "where": "10 line 23"
+  },
+  {
+   "match": true,
+   "printed": "00:05",
+   "recomputed": "14:30 + 510 + 60 + 5 = 00:05",
+   "what": "S2 evaluate cron",
+   "where": "10 line 24"
+  },
+  {
+   "match": true,
+   "printed": "07:05",
+   "recomputed": "23:00 + 420 + 60 + 5 = 07:05",
+   "what": "S3 evaluate cron",
+   "where": "10 line 25"
+  },
+  {
+   "match": true,
+   "printed": "05:40/14:10/22:40",
+   "recomputed": "05:40/14:10/22:40",
+   "what": "data cuts at a 20-minute lead",
+   "where": "10 lines 23-25"
+  },
+  {
+   "match": true,
+   "printed": "S1/S2/S3",
+   "recomputed": "06:40 S1, 15:10 S2, 23:40 S3",
+   "what": "target shift = shift containing cut + 60",
+   "where": "10 line 28"
+  },
+  {
+   "match": true,
+   "printed": "<= 20 min with >= 120 s margin",
+   "recomputed": "180+240+420+60+120+60 = 1080 s; +120 = 1200 s = 20 min",
+   "what": "step budgets plus margin",
+   "where": "10 lines 108-115"
+  },
+  {
+   "match": true,
+   "printed": "18.2",
+   "recomputed": "05:40:00 -> 05:58:12 = 18.2 min",
+   "what": "A141 window",
+   "where": "13 line 259"
+  },
+  {
+   "match": false,
+   "printed": "13:50, 22:20",
+   "recomputed": "14:10, 22:40",
+   "what": "03 cutoff-lead example cuts",
+   "where": "03 line 181"
+  }
+ ],
+ "not_covered": "",
+ "notes": "26 findings. Most serious: the grants (roles.yaml) give step bookkeeping, outbox and WorkerRun claims only to focus_pipeline_worker, so per-role steps and workers cannot run (R10-23/24/26); PipelineStep status/role/step enumerations and InputSha disagree with the schema (R10-01/03/04); retention kinds have no purge procedures and their scope disagrees with the RetentionRun rule (R10-07/08/09/22); the schema column texts still say acceptance where 10/R-15 say finalize (R10-05/21). WB-02/04/05/10/11/14/18/32/33 were not recorded again.",
+ "statements_checked": 230,
+ "unit": "R10",
+ "verdicts_in_ledger": 0
+}

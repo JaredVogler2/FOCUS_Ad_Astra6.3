@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 9,
+ "findings_in_ledger": 12,
+ "judged": 12,
+ "notes": "P16-02 refuted (started piece has position beyond remaining work, so both definitions coincide); P16-11 and P16-12 reduced to editorial.",
+ "partly": 2,
+ "refuted": 1,
+ "unit": "P16",
+ "verdicts_in_ledger": 12
+}

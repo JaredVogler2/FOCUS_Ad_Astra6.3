@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 8,
+ "findings_in_ledger": 9,
+ "judged": 9,
+ "notes": "R11b-04 partly: 11 7.7 already defers Gridiron MCP to 12; residual is unqualified wording and the stage-26 catalog test.",
+ "partly": 1,
+ "refuted": 0,
+ "unit": "R11b",
+ "verdicts_in_ledger": 9
+}

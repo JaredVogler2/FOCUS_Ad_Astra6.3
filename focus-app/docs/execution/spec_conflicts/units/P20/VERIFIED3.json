@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 3,
+ "findings_in_ledger": 38,
+ "judged": 6,
+ "notes": "P20-33 downgraded to editorial (no CHECK violation; mapping unstated); P20-36 depends on fixture clock; P20-38 settled toward page 11 by 00_INDEX.",
+ "partly": 3,
+ "refuted": 0,
+ "unit": "P20",
+ "verdicts_in_ledger": 38
+}

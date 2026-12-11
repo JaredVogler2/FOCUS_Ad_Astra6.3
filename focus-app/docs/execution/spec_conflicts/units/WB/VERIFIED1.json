@@ -1,0 +1,11 @@
+{
+ "added": 1,
+ "confirmed": 12,
+ "findings_in_ledger": 36,
+ "judged": 16,
+ "notes": "WB-02/03/16 downgraded to EDITORIAL (D-26 reading note and R-15 settle finalize time; prompts 20/21 build finalize). WB-06 partly: due.basis consumer is correct. WB-01, WB-07, WB-08 need the owner. Added WB-V02 (prompt 26 read-model --rebuild vs 10 project --rebuild).",
+ "partly": 4,
+ "refuted": 0,
+ "unit": "WB",
+ "verdicts_in_ledger": 34
+}

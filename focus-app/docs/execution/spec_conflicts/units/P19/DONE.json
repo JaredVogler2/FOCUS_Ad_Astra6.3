@@ -1,0 +1,19 @@
+{
+ "complete": true,
+ "coverage": "Prompt 19 sections 1-13 in full; read-first sources: 02 sections 2-10, 10 sections 2-6, 08 section 3, 15 section 5.1, 06 G30/G31 and dispatch rows, 04 D-12..D-28/R-15/R-16/DEC-11/OD-14 and X-list; schema/tables/09 (whole), 10 (whole), 13 DispatchCheck/RepairRequest; roles.yaml and generated grants for publication objects; sql/programmability/03_publication.sql and 04_commitments.sql; sql/tests/02_publication_test.sql and 04_grants_test.sql grep; policy keys dispatch.max_source_age_hours, forecast.delivery_commitment_purpose, publication.* and observations.plan_of_record_rule; catalog rows C04..C68 and A48/A51/A52/A53/A87/A98/A128/A143; interfaces with prompts 04, 16, 18, 20, 21, 22, 26, 27, 29; gate commands vs CLI catalog and tools/verify_sql_server.sh.",
+ "findings_in_ledger": 24,
+ "golden": [
+  {
+   "match": true,
+   "printed": "400 min slack -> MUST, 500 -> PLAN (probe 420, horizon 1440)",
+   "recomputed": "400 < 420 -> MUST; 500 >= 420 and within 1440 -> PLAN; 420 = shortest shift S3 23:00-06:00",
+   "what": "tier gating by one-shift slip",
+   "where": "prompts/19 line 199-200"
+  }
+ ],
+ "not_covered": "",
+ "notes": "Key items: tier map keyed by unit_id is circular with PLN/GOAL/UNIT id derivation; FINAL receipt cannot bind the canonical bytes because tiers are added after FINAL; validator call signatures differ from stage 18; delivery observations recorded before finalize and for every purpose.",
+ "statements_checked": 120,
+ "unit": "P19",
+ "verdicts_in_ledger": 0
+}

@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 1,
+ "findings_in_ledger": 23,
+ "judged": 1,
+ "notes": "P08-V01 confirmed; correction widened to the other diverging dispatch codes in ref 07 line 622/412 (crew size, duty overlap, synthetic/capability) instead of a separate finding.",
+ "partly": 0,
+ "refuted": 0,
+ "unit": "P08",
+ "verdicts_in_ledger": 23
+}

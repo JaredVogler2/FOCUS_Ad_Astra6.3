@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 1,
+ "findings_in_ledger": 26,
+ "judged": 1,
+ "notes": "Y03-V02 confirmed but recommendation changed to NEITHER: page 11 (11_UI_AND_API.md:280) backs prompt 03's INVALID_BODY against page 10/registry/prompt 20 BUDGET_TOO_LARGE. Not in packet: maximum budget value differs - prompts/03_RUNTIME_HOST_AND_SECURITY.md:100 FOCUS_WORKER_MAX_BUDGET_SECONDS 600 and 11_UI_AND_API.md:284-285 budget_seconds up to 600 vs fixtures/policies/rebuild-v1.json:1113-1114 and 03_POLICY_REGISTRY.md:216 api.command_budget_max_seconds = 1800; prompt 03 also uses an env setting rather than the policy key.",
+ "partly": 0,
+ "refuted": 0,
+ "unit": "Y03",
+ "verdicts_in_ledger": 26
+}

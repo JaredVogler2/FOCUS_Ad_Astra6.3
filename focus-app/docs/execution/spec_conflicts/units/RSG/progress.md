@@ -1,0 +1,2 @@
+- 00_SCHEMA_GUIDE §1-§9 checked (conventions, prefixes, roles, error ranges, lifecycles, programmability, tests, install); batches 1-2 added
+- INDEX.md checked (domain/table/column counts, spec sha, schema descriptions, sampled purposes vs pages/policies); batch 3 added

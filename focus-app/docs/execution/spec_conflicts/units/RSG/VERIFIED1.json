@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 10,
+ "findings_in_ledger": 10,
+ "judged": 10,
+ "notes": "All 10 survive. RSG-01 recommended as a rewording (one meaning per THROW number); RSG-05 needs owner; RSG-06 and RSG-05 should be fixed together (TWIN_CELLS kind).",
+ "partly": 0,
+ "refuted": 0,
+ "unit": "RSG",
+ "verdicts_in_ledger": 10
+}

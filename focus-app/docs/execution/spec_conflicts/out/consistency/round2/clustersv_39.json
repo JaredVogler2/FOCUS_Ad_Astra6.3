@@ -1,0 +1,71 @@
+[
+ {
+  "case": "191",
+  "ids": [
+   "R10-09",
+   "Q06-05",
+   "R10-10",
+   "R02-04",
+   "Y03-12",
+   "Q90-08",
+   "Q06-12"
+  ],
+  "verdict": "TOGETHER",
+  "what": "Each shared line now has one text, repeated word for word: page 10 line 187 (R02-04, R10-07 and Q07-07, with ', `--legal-hold FILE`' added only under R10-10 (a)), the deletion of rows 347-348, line 344 (R10-09 only), lines 351-352 (R10-09 and Q06-06), 03_focus_control.yaml lines 267/281, 04_focus_source_runs.yaml line 12 (R02-04 and Y03-12) and line 212 (Q90-08 and Q06-12), and the 'forever (D-21)' lines. In substance nothing conflicts. The one remaining overlap is physical: page 10 line 352 holds both the end of the sentence that R10-09/Q06-06 rewrite and the start of the legal-hold sentence that R10-10 (b) deletes (lines 352-353). Both corrections leave the legal-hold sentence to R10-10, so they must be applied as one edit of lines 351-353 (the same edit as case 195).",
+  "file": "docs/reference/10_PIPELINE_AND_OPERATIONS.md",
+  "lines": "351-353",
+  "combined": "Replace the whole of lines 351-353 ('Every purge runs through a purge procedure that sets `SESSION_CONTEXT('focus_retention') = 1`, takes a lock, writes a / `focus.RetentionRun` receipt and refuses periods shorter than the minimum. Legal holds (`--legal-hold FILE`) exclude listed / records.') with: 'Every purge runs through a purge procedure that writes a `focus.RetentionRun` receipt and, where it takes a keep period, refuses one shorter than its own built-in minimum (7 days for the three projection purges). Every purge procedure except the twin-cell purge also sets `SESSION_CONTEXT('focus_retention') = 1` and takes a lock; `focus.usp_PurgeTwinCells` does neither (twin cells and twin builds are `mutable_projection` rows with no delete trigger).' This is the text under R10-10's default in force, (b), where the legal-hold sentence is deleted. If the owner answers R10-10 with (a), append ' Legal holds (`--legal-hold FILE`) exclude listed records.' to it, and line 187 also gets ', `--legal-hold FILE`' after '`--apply`'."
+ },
+ {
+  "case": "192",
+  "ids": [
+   "Q06-05",
+   "R02-04",
+   "R10-07",
+   "Q07-07"
+  ],
+  "verdict": "AGREE",
+  "what": "The round-1 concern has been resolved. Q06-05 (Q06-06) no longer rewrites registry line 207 to describe the TEAM_INFERENCE/DURATION_EVIDENCE purges; it deletes the key `retention.minimum_keep_days` (row 207, rebuild-v1.json lines 1059-1064, its name on line 651). The key counts are one edit, the same in Q06-06 and R02-04: 161->156, 288->283, 126->121 for five keys, and all five are in rebuild-v1.json and the line-651 list. Line 187, lines 267/281 and the deletion of rows 347-348 carry identical texts in R02-04, R10-07 and Q07-07. No correction now rests on the removed purges (grep finds no other user of the key), and the only owner-dependent part (the ', `--legal-hold FILE`' added only under R10-10 (a)) is stated the same way in all of them.",
+  "file": "",
+  "lines": "",
+  "combined": ""
+ },
+ {
+  "case": "193",
+  "ids": [
+   "R02-04",
+   "Q06-05"
+  ],
+  "verdict": "AGREE",
+  "what": "The judges asked that line 207 stop describing purges that R02-04 removes. Q06-06 now deletes the key (option 'delete the key' suggested in round 1), and R02-04 counts it among the five keys removed, with the same counts on registry lines 23, 28 and 651. Line 423 is untouched by this key in both (it is `manual_specified`). The related overlap at page 10 lines 351-352 with R10-09 has also been merged into one identical text. The remaining overlap of line 352 with R10-10 is dealt with in case 195.",
+  "file": "",
+  "lines": "",
+  "combined": ""
+ },
+ {
+  "case": "194",
+  "ids": [
+   "Q06-05",
+   "R10-07",
+   "R02-04"
+  ],
+  "verdict": "AGREE",
+  "what": "Q06-06 no longer bounds the TEAM_INFERENCE/DURATION_EVIDENCE purges that R10-07 and R02-04 remove; it deletes `retention.minimum_keep_days` together with R02-04's four keys, and the key counts are one shared edit (-5). R10-07's line-187 text and its deletion of rows 347-348 are identical to R02-04's. No reference to the key survives anywhere else in the specification.",
+  "file": "",
+  "lines": "",
+  "combined": ""
+ },
+ {
+  "case": "195",
+  "ids": [
+   "R10-09",
+   "Q06-05",
+   "R10-10"
+  ],
+  "verdict": "TOGETHER",
+  "what": "R10-09 and Q06-06 now carry one identical replacement for the first sentence (lines 351-352), so they no longer clash with each other. But the sentence R10-10 (b) deletes ('Legal holds (`--legal-hold FILE`) exclude listed records.') starts on line 352 after '...shorter than the minimum.' and ends on line 353, so the edits still meet on line 352. They do not contradict: R10-09/Q06-06 explicitly leave the legal-hold sentence to R10-10. They must be applied as one edit of lines 351-353 that follows the owner's answer, with (b) as the default in force.",
+  "file": "docs/reference/10_PIPELINE_AND_OPERATIONS.md",
+  "lines": "351-353",
+  "combined": "Replace the whole of lines 351-353 ('Every purge runs through a purge procedure that sets `SESSION_CONTEXT('focus_retention') = 1`, takes a lock, writes a / `focus.RetentionRun` receipt and refuses periods shorter than the minimum. Legal holds (`--legal-hold FILE`) exclude listed / records.') with: 'Every purge runs through a purge procedure that writes a `focus.RetentionRun` receipt and, where it takes a keep period, refuses one shorter than its own built-in minimum (7 days for the three projection purges). Every purge procedure except the twin-cell purge also sets `SESSION_CONTEXT('focus_retention') = 1` and takes a lock; `focus.usp_PurgeTwinCells` does neither (twin cells and twin builds are `mutable_projection` rows with no delete trigger).' This is the text under R10-10's default in force, (b), where the legal-hold sentence is deleted. If the owner answers R10-10 with (a), append ' Legal holds (`--legal-hold FILE`) exclude listed records.' to it, and line 187 also gets ', `--legal-hold FILE`' after '`--apply`'."
+ }
+]

@@ -1,0 +1,22 @@
+[
+ {"from": "reconcile:044", "ids": ["P01-15", "P01-13"], "relation": "APPLY_TOGETHER",
+  "what": "P01-15 must be applied together with P01-13. P01-15 was changed (P01-13 unchanged): the proxy secret is a Secret everywhere; P01-15 lists six names in prompt 01 line 134 and 02_ARCHITECTURE lines 271-272 and marks prompts/03 line 110 `Secret` beside line 107."},
+ {"from": "reconcile:044", "ids": ["P01-13", "P03-06", "P03-15", "P01-15"], "relation": "APPLY_TOGETHER",
+  "what": "The section 4.2 rows and the line-75 sentence are a combined edit for P01-13/P03-06/P03-15; P01-15's rule-cell edits are stated not to touch them, so the combined edit must stay intact when P01-15 is applied."},
+ {"from": "reconcile:044", "ids": ["P05-01", "P05-02"], "relation": "MUST_AGREE",
+  "what": "P05-01's correction depends on P05-02's: P05-02 rule 10 states the rate-table view source once (column order from 12_economics.sql views / 09 §4.7, types from base tables in schema/tables/07_focus_snapshot_economics.yaml, keys from their primary keys without RateTableId), and P05-01's line 57 now only points to rule 10; P05-01 keeps its 09 line 19 edit."},
+ {"from": "reconcile:044", "ids": ["P05-01", "X-NUM-03"], "relation": "MUST_AGREE",
+  "what": "P05-01's old correction held a duplicate, mutually different replacement text copied from X-NUM-03; the reconciler removed that copy, so X-NUM-03's correction must not reintroduce a conflicting text for the same passage (P05-01 now defers to P05-02 rule 10)."},
+ {"from": "reconcile:044", "ids": ["P05-02"], "relation": "MUST_AGREE",
+  "what": "P05-02 rule 10 was extended to also name the DERIVED team_inference (focus.TeamInference, schema/tables/06), which had the same gap; if another (unnamed) difference covers team_inference, that clause must be struck to avoid a colliding correction."},
+ {"from": "reconcile:044", "ids": ["P05-12", "P05-22"], "relation": "APPLY_TOGETHER",
+  "what": "Both rulings carry the same combined text for prompts/05 lines 208-209 and 299-301. P05-22 keeps count-after-cutoff (a late row fails the whole work_progress feed) for the SQL reader; P05-12 stays B for the fixture reader but drops the certified-empty-receipt clause and instead records a late work_progress row as the one exception to rule 17."},
+ {"from": "reconcile:044", "ids": ["P05-12", "P05-22", "Y02-09"], "relation": "APPLY_TOGETHER",
+  "what": "The edit to 09 line 46 is given as one combined edit with Y02-09 (in the P05-12/P05-22 rulings), so Y02-09's correction must be merged with it."},
+ {"from": "reconcile:044", "ids": ["P05-12", "P05-22"], "relation": "MUST_AGREE",
+  "what": "P05-12's rule-17 exception depends on P05-22's reading (count after the cutoff filter, resting on 04 §0.2). If P05-22 were instead decided as count-before-filter holding out only late jobs, no rule-17 exception would be needed and P05-12 must change accordingly; the reconciler suggests possibly promoting this to an owner question."},
+ {"from": "reconcile:044", "ids": ["P09-01", "P09-02"], "relation": "APPLY_TOGETHER",
+  "what": "P09-01 still carries the shared replacement text for prompts/09 lines 174-176 and 442 with 'OD-22' twice; it must be replaced exactly as in P09-02 with \"question Q25 of `04_DECISIONS_AND_LESSONS.md` §8\" / \"(live effect: owner question Q25, `04` §8)\". Q25 must be renumbered if another correction also adds a §8 row."},
+ {"from": "reconcile:044", "ids": ["P09-02", "WB-31"], "relation": "MUST_AGREE",
+  "what": "P09-02 was changed to agree with WB-31's third reading, which stands: no 'OD-22 tracked here only'; the open question is registered as row Q25 in 04 §8 with no OD row or bundle entry (needs_owner stays true, BUSINESS)."}
+]

@@ -1,0 +1,68 @@
+{
+ "complete": true,
+ "coverage": "Lines 415-805 of docs/reference/07: §8 coverage/holds/bundle/held intervals/eligibility/match_crew/qualification_sha/cache/matrix against schema 06 YAML CHECKs, 09/publication QualificationSha, registry and bundles; §9.1 tables and constraints against schema/tables/06 (all 22 tables, grains, CK/UX names); §9.2 views and every column of the 8 example queries against sql/programmability/07_workforce_eligibility.sql, 02_source_runs.sql (vSourceHead) and Snapshot namespace CHECK; §10 reason codes against 06 (G13-G15, G31), 09 §8 catalog, schema CHECKs, prompts 07/08/19 (cited as others); §11 all vectors recomputed (bundles, DST dates, coverage, superset, role matching, pool caps, team-inference contract against sql/tests/07_eligibility_test.sql row by row); §11.6/§9.3 fixture facts against 14_SYNTHETIC_FIXTURES and shift-fixture-v1.json; §12 policy keys/values/labels against rebuild-v1.json, shift-fixture-v1.json and 03; A241-A250 and A08-A14/A34/A37/A41/A64 against 13; §13-§14 against 04 (OD-01/04/09/10, DEC-38/39).",
+ "findings_in_ledger": 14,
+ "golden": [
+  {
+   "match": true,
+   "printed": "2026-10-28T04:00Z",
+   "recomputed": "next local midnight 2026-10-28 00:00 EDT = 04:00Z",
+   "what": "valid_to for expiry 2026/10/27",
+   "where": "07 §11.2 line 653"
+  },
+  {
+   "match": true,
+   "printed": "2026-11-02T05:00Z",
+   "recomputed": "00:00 EST = 05:00Z (DST ended 11-01)",
+   "what": "valid_from for start 2026/11/02",
+   "where": "07 §11.2 line 654"
+  },
+  {
+   "match": true,
+   "printed": "18:30Z-03:00Z VALID",
+   "recomputed": "14:30 EDT + 510 min = 18:30Z-03:00Z < valid_to 04:00Z -> VALID",
+   "what": "S2 2026-10-27 in UTC",
+   "where": "07 §11.3 line 665"
+  },
+  {
+   "match": true,
+   "printed": "EXPIRES_DURING_INTERVAL",
+   "recomputed": "s=02:00Z < valid_to 04:00Z < e=05:00Z",
+   "what": "22:00-01:00 local across midnight",
+   "where": "07 §11.3 line 667"
+  },
+  {
+   "match": true,
+   "printed": "5, 3, 1, 8",
+   "recomputed": "floor(85N/100) = 5, 3, 1, 8",
+   "what": "pool caps 7/4/2/10",
+   "where": "07 §11.6 lines 689-693"
+  },
+  {
+   "match": true,
+   "printed": "90.000000, 0.50000000, tie PROD-B 2",
+   "recomputed": "union 10:00-11:30 = 90 min; 2/4; E05 rev2 voided -> PROD-B 2",
+   "what": "7100 effort and share",
+   "where": "07 §11.7 line 699"
+  },
+  {
+   "match": true,
+   "printed": "0.166667 / 0.000001",
+   "recomputed": "10 s = 0.1666.. min; 30 us = 0.0000005 -> half away from zero 0.000001",
+   "what": "7900/7901 effort rounding",
+   "where": "07 §11.7 line 709"
+  },
+  {
+   "match": true,
+   "printed": "SEARCH_BOUND",
+   "recomputed": "with a_only present: R_C abc (1), R_A a_b2 (2), R_A a_only (3) > 2 -> SEARCH_BOUND",
+   "what": "role matching with max_nodes 2",
+   "where": "07 §11.5 line 683"
+  }
+ ],
+ "not_covered": "",
+ "notes": "14 findings. Main themes: reason-code names disagree between 07 and 06 (cert reasons, dispatch, membership conflict) and 09 (workforce gaps, ROSTER_TEAM_MISSING effect); 07's fixture facts disagree with page 14 (PROD-A S3 size, ROOT5 alternative group, QA vs QA-1 team, person-key and SOI formats, expiry-during-S2 claim). §11.5 SEARCH_BOUND vector holds only if a_only is present (wording implies it). All SQL objects/columns/constraints named in §9 exist as stated.",
+ "statements_checked": 230,
+ "unit": "R07b",
+ "verdicts_in_ledger": 0
+}

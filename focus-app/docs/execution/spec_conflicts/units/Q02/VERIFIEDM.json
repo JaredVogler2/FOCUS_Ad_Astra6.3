@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 1,
+ "findings_in_ledger": 15,
+ "judged": 1,
+ "notes": "Q02-V02 confirmed (needs owner). Side note, not added: 09_retention.sql 65-69 never excludes the current SOURCE head snapshot, while 05 yaml line 24 and 03_POLICY_REGISTRY.md line 201 say source-head snapshots are kept; an old source head (stalled source, >14 days) would lose its projection rows.",
+ "partly": 0,
+ "refuted": 0,
+ "unit": "Q02",
+ "verdicts_in_ledger": 15
+}

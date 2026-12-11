@@ -1,0 +1,216 @@
+[
+ {
+  "kind": "INCOMPATIBLE",
+  "ids": [
+   "P22-13",
+   "P26-06"
+  ],
+  "file": "prompts/26_WEB_SHELL_AND_API.md",
+  "lines": "188-194, 197",
+  "what": "P22-13 replaces the whole rollup sketch with one call 'result = focus.performance.rollup.rollup(level, key, period, start, end, scope)' (stage 22 selects the rows; this module only checks scope and labels) and leaves line 197 alone. P26-06 keeps stage 26 selecting the rows, replaces the aggregate calls in the same lines with 'summary = summarize(rows, policy)', and rewrites line 197 to say '`summarize` is `focus.performance.rollup.summarize` ...; this module only selects rows and labels results'. The two give the same lines different functions (rollup vs summarize) and opposite owners of the row selection; after P22-13 line 197 still names `aggregate` and the 'only selects rows' sentence P26-06 rewrites no longer describes the sketch.",
+  "suggest": "Follow P22-13 (08 section 11 and prompt 22 lines 45/270 make stage 22's rollup() own selection, neutral pooling and SHIFTS_NOT_SCORED; summarize is called inside it). Combined: lines 188-194 as P22-13; line 197 -> '`rollup` is `focus.performance.rollup.rollup` (stage 22; it pools through `summarize` and `score.aggregate(evaluations, policy)`); this module only checks scope and labels the result.' P26-06 is then absorbed."
+ },
+ {
+  "kind": "DUPLICATE",
+  "ids": [
+   "P26-02",
+   "P04-22"
+  ],
+  "file": "prompts/26_WEB_SHELL_AND_API.md",
+  "lines": "290-291 (and docs/reference/11_UI_AND_API.md line 674)",
+  "what": "Both correct the A161 test from 'error 229' on every payload column to 230 for the three column-withheld PayloadGzip columns and 229 for the withheld table focus.PlanStage, for the same reason (column-list grants in schema/roles.yaml; sql/tests/04_grants_test.sql). P04-22's final judgment calls this 'a second point [that] stands with it', but P26-02 (which folds Q90-02, R11b-01, X-API-05) was not folded with it. The replacement texts differ in wording on both lines ('THEN error 230 for the column-withheld payloads and 229 for focus.PlanStage' vs 'THEN error 230 (column permission denied) for the Snapshot, CandidatePlan and SourceDataset PayloadGzip columns and 229 (object permission denied) for focus.PlanStage'; 11:674 'error 230/229 on each payload column' vs 'error 230 on the three column-level payload columns and 229 on focus.PlanStage'), so applying both edits the lines twice.",
+  "suggest": "Fold: keep P04-22 for lines 74-75 and 11 lines 89-90/702-704, and use P26-02's more precise wording once for prompts/26 lines 290-291 and 11 line 674."
+ },
+ {
+  "kind": "DUPLICATE",
+  "ids": [
+   "P26-21",
+   "R11a-10"
+  ],
+  "file": "prompts/26_WEB_SHELL_AND_API.md",
+  "lines": "316 (and 11_UI_AND_API.md lines 204, 391; prompts/03 line 325)",
+  "what": "Same difference (unqualified 'every read operation is an MCP tool' vs Gridiron reads never being tools), same four lines. P26-21's reconciled ruling folds P26-21, X-API-10, R11b-04, R12c-02 but not R11a-10, and its final judgment explicitly rejects the 'every FOCUS read operation' wording that R11a-10 uses ('would leave it open whether a simulation read is a FOCUS read operation'). R11a-10 would write 'every FOCUS read operation is an MCP tool (Gridiron reads never are, per 12)' and 'with `mcp_tool` true (never a Gridiron operation)' into the same lines P26-21 rewrites to 'every read operation except Gridiron's'.",
+  "suggest": "Fold R11a-10 into P26-21 and apply only P26-21's wording (it also covers prompts/26 line 66 and prompts/03 line 66)."
+ },
+ {
+  "kind": "OVERLAP",
+  "ids": [
+   "P26-16",
+   "X-ACC-14"
+  ],
+  "file": "prompts/26_WEB_SHELL_AND_API.md",
+  "lines": "5-6",
+  "what": "P26-16 rewrites the header 'Requirement IDs: C52, C54, C56, C59, C68' to 'C31, C39, C56 (groundwork: C52, C54, C59, C68)'; X-ACC-14 adds 'C31, C39' to the same header. Both put C31 and C39 there, but applied one after the other the second edit no longer finds its text (or C31, C39 end up listed twice).",
+  "suggest": "Apply once as P26-16's text, which already contains X-ACC-14's addition: 'Requirement IDs: C31, C39, C56 (groundwork: C52, C54, C59, C68)'."
+ },
+ {
+  "kind": "INCOMPATIBLE",
+  "ids": [
+   "P27-02",
+   "R14-07",
+   "SK-02"
+  ],
+  "file": "prompts/27_OPERATIONAL_DASHBOARDS.md",
+  "lines": "310-311 (and docs/reference/14_SYNTHETIC_FIXTURES.md lines 22-23)",
+  "what": "Three rulings rewrite the GIVEN of test_objective_panel_matches_api with three different cost-steering facts for the demo plans. P27-02 keeps 'the demo plans (`cost_steering = full`)' and takes 14 lines 22-23 (forecast 'reaches full') as the authority; R14-07 rewrites 14 lines 22-23 to say the demo forecast is `partial` (line 1303's blocked rework job) and makes line 310 'executable and forecast `cost_steering = partial`'; SK-02 makes the executable `partial` (line 1306's support tasks) and the forecast `full`. The demo forecast cannot be full (P27-02, SK-02) and partial (R14-07) at once, and P27-02's 'full' for the executable contradicts both others.",
+  "suggest": "R14-07 and SK-02 rest on 05 (owner of the status rule, rank 5) and on 14's own base-fixture facts, and R14-07 corrects the very 14 sentence P27-02 relies on. Combined: 'GIVEN the demo plans (executable and forecast `cost_steering = partial`: line 1303 COMPLETION_UNKNOWN in both, line 1306's support tasks unscheduled in the executable) and a test-only forecast fixture `unpriced_forecast` in which no aircraft is priced (`cost_steering = none`)', keeping P27-02's new 14 test fixture and dropping SK-02's 'forecast `full`'."
+ },
+ {
+  "kind": "INCOMPATIBLE",
+  "ids": [
+   "P29-18",
+   "P27-06"
+  ],
+  "file": "docs/reference/11_UI_AND_API.md",
+  "lines": "370 (and schema/tables/13_focus_analytics.yaml focus.TwinCell / focus.TwinBuild; prompts/29 lines 144-146)",
+  "what": "Both complete the /twin data keys for frozen recognition and behind-station value, but differently. P29-18 adds a column FrozenRecognitionDisplay to focus.TwinCell and puts `frozen_recognition` inside each `cells[]` item, plus `behind_station{display_date, rows[{line, station, gate, basis, age_days, grace_days, factor}]}`. P27-06 adds a separate `frozen_recognition{label, by_cell[{team, shift_id, line, base, bonus}]}`, `inventory_by_line[...]` and `behind_station[{line, gate, basis, effective_gate_date, display_date, age_days, factor}]` (an array, other fields), stored in the focus.TwinBuild payload, not a TwinCell column. The same key `behind_station` gets two shapes, and the recognition value gets two storage places and two forms (one sum vs base/bonus).",
+  "suggest": "Choose one storage and one key shape before regenerating the schema. P29-18 follows prompt 29's own rule that /twin is served from TwinCell; P27-06 adds inventory_by_line, which P29-18 lacks; a combined edit could take P29-18's TwinCell column and cells[].frozen_recognition, plus P27-06's inventory_by_line and one behind_station shape."
+ },
+ {
+  "kind": "DUPLICATE",
+  "ids": [
+   "P28-13",
+   "R12a-09"
+  ],
+  "file": "prompts/28_GRIDIRON_UI.md",
+  "lines": "8, 296 (and docs/reference/12_GRIDIRON.md lines 7, 827)",
+  "what": "Both remove 'proposed' from A101-A110 / A108 for the same reason (the catalog already lists them). R12a-09 (folding R12a-09, R12c-04, R13c-08, X-ACC-08) covers every line P28-13 edits, but P28-13 was not folded in. The texts differ on 12 line 827: P28-13 'plus these cases (listed in the catalog)' vs R12a-09 'plus these cases (catalogued in 13 as A101–A110):', so the line would be edited twice.",
+  "suggest": "Fold P28-13 into R12a-09 and apply R12a-09's text once."
+ },
+ {
+  "kind": "OVERLAP",
+  "ids": [
+   "R12a-09",
+   "P28-17"
+  ],
+  "file": "prompts/28_GRIDIRON_UI.md",
+  "lines": "313",
+  "what": "R12a-09 changes 'A91–A95 (plus the confirmed proposed cases)' to 'A91–A95 and A101–A110'; P28-17 (optional part) changes '(plus the confirmed proposed cases)' to '(plus A101–A110)'. Same meaning, same passage, different text.",
+  "suggest": "One edit: 'A91–A95 and A101–A110' (R12a-09); drop P28-17's optional line-313 edit, keep its line-314 OD-20 edit."
+ },
+ {
+  "kind": "OVERLAP",
+  "ids": [
+   "P28-07",
+   "P28-08"
+  ],
+  "file": "prompts/28_GRIDIRON_UI.md",
+  "lines": "215",
+  "what": "Both add `gridiron.FranchiseRating` to the read-object row that serves team cards and receipts: P28-07 as '`gridiron.FranchiseRating` (earlier rating runs)' between vCurrentFranchiseRating and FranchiseAttribute, P28-08 as '`gridiron.FranchiseRating` (`ReconciliationSha`, proof payload)'. Applied separately the table is listed twice with two annotations.",
+  "suggest": "One edit: '`gridiron.vCurrentFranchiseRating`, `gridiron.FranchiseRating` (earlier rating runs; `ReconciliationSha`, proof payload), `gridiron.FranchiseAttribute`, ...'."
+ },
+ {
+  "kind": "OVERLAP",
+  "ids": [
+   "P28-03",
+   "P24-09",
+   "P28-02"
+  ],
+  "file": "prompts/28_GRIDIRON_UI.md",
+  "lines": "157",
+  "what": "P28-03 rewrites the condition to 'if not p.effective_opt_in(week) or p.status_at(week) == \"EXCLUDED\":', P24-09 to 'if not p.enrolled_at(week) or p.status_at(week) == \"EXCLUDED\":' (same meaning, different method name), and P28-02 adds 'data=game_only_block(ctx, wk)' to the envelope on the same line. Three edits of one line; the two method names cannot both be introduced.",
+  "suggest": "One edit: 'if not p.enrolled_at(week) or p.status_at(week) == \"EXCLUDED\": return envelope(status=\"blocked\", data=game_only_block(ctx, wk), reasons=[reason(\"NOT_ENROLLED\")])' (one method name, defined once, e.g. enrolled_at = effective decision OPT_IN at that week)."
+ },
+ {
+  "kind": "OVERLAP",
+  "ids": [
+   "P28-05",
+   "P28-06"
+  ],
+  "file": "docs/reference/12_GRIDIRON.md",
+  "lines": "144",
+  "what": "Both edit gate item 1 '`FOCUS_GRIDIRON_ENABLED=true` and `gridiron.enabled = true` (else `GRIDIRON_DISABLED`);': P28-06 appends inside the parenthesis '; with the setting false the routes are not registered at all: 404', P28-05 appends after it ' in live mode `gridiron.enabled` confirmed per section 3.1 (else `GRIDIRON_LIVE_NOT_CONFIRMED`);'. Compatible, but only as one combined edit of the line.",
+  "suggest": "'1. `FOCUS_GRIDIRON_ENABLED=true` and `gridiron.enabled = true` (else `GRIDIRON_DISABLED`; with the setting false the routes are not registered at all: 404); in live mode `gridiron.enabled` confirmed per section 3.1 (else `GRIDIRON_LIVE_NOT_CONFIRMED`);'"
+ },
+ {
+  "kind": "OVERLAP",
+  "ids": [
+   "P28-03",
+   "R12c-12"
+  ],
+  "file": "docs/reference/12_GRIDIRON.md",
+  "lines": "150-153",
+  "what": "P28-03 (firm) swaps gate items 3 and 4, so that the visibility item, still worded 'the caller is the player or holds `team_lead` ...', becomes item 3. R12c-12 waits for the owner; its alternative (b) rewrites that very sentence (line 151) to 'the caller holds `team_lead`' (no self-view in a LIVE_PERSONAL league) and aligns prompt 28 line 155. After P28-03 the sentence alternative (b) edits has moved, and P28-03's new test text at prompt 28 line 249 ('the opted-out Steel player asking for their own card') builds on self-view.",
+  "suggest": "Apply P28-03 first; if the owner picks R12c-12 (b), apply it to the new item 3 and restrict P28-03's self-view test to fixture mode."
+ },
+ {
+  "kind": "INCOMPATIBLE",
+  "ids": [
+   "P15-17",
+   "P29-09",
+   "P02-26"
+  ],
+  "file": "prompts/29_TWIN_SCENARIOS_EXPLANATIONS.md",
+  "lines": "47 (and prompts/02_CANONICAL_DOMAIN.md line 196)",
+  "what": "Three rulings replace the stage-15 'MaxOptimizer.optimize(...)' input differently. P15-17 makes the scenario call '`MaxOptimizer(ctx, ..., purpose=\"SCENARIO\").run()`' (stage 15 directly, no receipt or planning decision); P29-09 makes it '`planning.plan(EngineContext.build(...), services, purpose=\"SCENARIO\", ...)`' and also writes `planning.plan` into prompts/02 line 196; P02-26 makes line 47 'likewise' its `orchestrator.plan(ctx, services, ...)`. The entry point (run vs plan) and the module (planning vs orchestrator) differ; prompt 17 puts plan() in orchestrator.py (lines 60-65), planning.py being mode selection.",
+  "suggest": "Use prompt 17's `orchestrator.plan(ctx, services, *, purpose=\"SCENARIO\", requested_mode=..., budget=...)` (P02-26/P29-09 route through plan; P29-09's module name corrected to orchestrator) on prompts/29 line 47 and prompts/02 line 196; drop P15-17's run() for line 47."
+ },
+ {
+  "kind": "DUPLICATE",
+  "ids": [
+   "P02-26",
+   "P15-17"
+  ],
+  "file": "prompts/20_PRESHIFT_PIPELINE.md",
+  "lines": "35, 188 (and prompts/02_CANONICAL_DOMAIN.md line 196)",
+  "what": "Same difference (consumers call schedule/optimize, which the building stages 15/17 never define) recorded twice and not folded: both replace prompts/20 line 35 'MaxOptimizer.schedule(...) -> CandidateResult' and line 188 'orchestrator.schedule(snapshot, \"EXECUTABLE\", ...)' with prompt 17's plan(ctx, services, *, purpose, requested_mode, budget), and both rewrite prompts/02 line 196, with slightly different texts ('orchestrator.plan(...)' vs 'plan(...) (stage 17, over MaxOptimizer.run, stage 15)'; P02-26's line 188 also says the incumbent is read into ctx).",
+  "suggest": "Fold into one id and apply one text per line (prompt 17's module-qualified `orchestrator.plan`)."
+ },
+ {
+  "kind": "DUPLICATE",
+  "ids": [
+   "P05-V01",
+   "X-SET-V01"
+  ],
+  "file": "prompts/31_ACCEPTANCE_RELEASE_OPERATIONS.md",
+  "lines": "176, 372, 424, 447 (and prompts/30 line 303)",
+  "what": "Identical corrections for the identical difference (SQL test marker `sql` in stages 30-31 vs `sqlserver` in stages 05-12): every line and replacement is the same. P05-V01 folds P05-V01, P31-03, X-CLI-17, X-TEST-01 but not X-SET-V01. X-SET-14 repeats the same rename as part of a larger correction.",
+  "suggest": "Fold X-SET-V01 into P05-V01; apply once."
+ },
+ {
+  "kind": "INCOMPATIBLE",
+  "ids": [
+   "P31-04",
+   "X-SET-14"
+  ],
+  "file": "prompts/31_ACCEPTANCE_RELEASE_OPERATIONS.md",
+  "lines": "142-143, 424, 447 (and docs/reference/03_POLICY_REGISTRY.md section 7; prompts/03 section 4.2)",
+  "what": "Both resolve the unregistered FOCUS_REPOSITORY=sql switch, in opposite ways. P31-04 (firm) removes it from prompt 31 and selects the store with a pytest option '--repository sql' (lines 142, 424, 447), its registry row being only an alternative. X-SET-14 (firm) keeps FOCUS_REPOSITORY and registers it as a setting in 03 section 7 and prompts/03 section 4.2 (consumed by build_services). Applied together, the registry gains a setting that no line uses any more.",
+  "suggest": "Pick one mechanism. P31-04 changes only rank-7 text and needs no new setting; X-SET-14 adds a registered setting (rank 5) with a live-refusal rule. If X-SET-14 is taken, P31-04 becomes moot; if P31-04, drop X-SET-14's registry rows and keep only its marker part (which duplicates P05-V01)."
+ },
+ {
+  "kind": "OVERLAP",
+  "ids": [
+   "P31-04",
+   "P05-V01",
+   "X-SET-V01"
+  ],
+  "file": "prompts/31_ACCEPTANCE_RELEASE_OPERATIONS.md",
+  "lines": "142, 447",
+  "what": "P31-04 rewrites line 447 to 'pytest -q -m sql --repository sql tests' and writes new text into line 142 ('pytest -m sql --repository sql'), keeping the marker `sql`; P05-V01/X-SET-V01 change the marker on line 447 to 'pytest -q -m sqlserver tests' (keeping FOCUS_REPOSITORY=sql). The same line is replaced twice with different text, and P31-04 reintroduces the marker the other two remove.",
+  "suggest": "If P31-04 is kept: line 447 'SQLCMD=... FOCUS_VERIFY_PASSWORD=... tools/verify_sql_server.sh && pytest -q -m sqlserver --repository sql tests', and line 142 'pytest -m sqlserver --repository sql'."
+ },
+ {
+  "kind": "INCOMPATIBLE",
+  "ids": [
+   "P31-01",
+   "X-ACC2-01",
+   "X-TEST-20"
+  ],
+  "file": "prompts/31_ACCEPTANCE_RELEASE_OPERATIONS.md",
+  "lines": "45, 420",
+  "what": "The range of optional gates in the gate-register deliverable (line 45) and its completeness test (line 420) is set three ways: P31-01 makes it 'OPT-01…OPT-06'; X-ACC2-01 adds an OPT-07 row after line 389 and makes it 'OPT-01…OPT-07'; X-TEST-20 rewrites line 45 wholesale and keeps '(LG-01…LG-13, OPT-01…OPT-05)'. The texts cannot all be applied and give three different counts.",
+  "suggest": "If X-ACC2-01's OPT-07 row (OD-20, rank 1) is added, both lines say 'OPT-01…OPT-07'; line 45 then reads 'Go-live gate register (LG-01…LG-13, OPT-01…OPT-07): owner, action and the evidence that closes each gate; each gate's status, evidence path and date are recorded in `docs/execution/STATUS.json` (`gates`) and read from there'."
+ },
+ {
+  "kind": "INCOMPATIBLE",
+  "ids": [
+   "X-ACC-03",
+   "X-ACC2-03"
+  ],
+  "file": "prompts/31_ACCEPTANCE_RELEASE_OPERATIONS.md",
+  "lines": "312",
+  "what": "Both rewrite the A143 register row and agree on stages '19, 20' and evidence 'I, S', but X-ACC-03 sets the live-gate column to '—' ('| A143 | 19, 20 | I, S | — |') while X-ACC2-03 (folding X-ACC-04) sets it to 'LG-03' ('| A143 | 19, 20 | I, S | LG-03 |'). They give the gate opposite values.",
+  "suggest": "X-ACC2-03: its ruling aligns A143 with the analogous grant cases A98 and A161 (S | LG-03) on the strength of schema/roles.yaml and sql/tests/04_grants_test.sql; X-ACC-03's '—' only carried the old value forward."
+ }
+]

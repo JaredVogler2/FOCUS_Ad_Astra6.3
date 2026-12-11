@@ -1,0 +1,336 @@
+id	weight	type	detail
+A65	5	HEADER_UNKNOWN_REQ	prompts/29_TWIN_SCENARIOS_EXPLANATIONS.md header names A65
+A65	2	TESTS_CASE_OTHER_STAGE	prompts/20_PRESHIFT_PIPELINE.md §9 L[321, 323] names A65; catalog '29'
+A121	4	CATALOG_STAGE_PROMPT_NEVER_MENTIONS	catalog L233 gives stage 21 (21); prompts/21_OBSERVATIONS_AND_EXCUSALS.md never names A121
+A121	4	CASE_IN_NO_STAGE_PROMPT	catalog L233: no prompt 01-30 names A121
+A122	4	CATALOG_STAGE_PROMPT_NEVER_MENTIONS	catalog L234 gives stage 21 (21); prompts/21_OBSERVATIONS_AND_EXCUSALS.md never names A122
+A122	4	CASE_IN_NO_STAGE_PROMPT	catalog L234: no prompt 01-30 names A122
+A123	4	CATALOG_STAGE_PROMPT_NEVER_MENTIONS	catalog L235 gives stage 22 (22); prompts/22_SCORING_AND_ROLLUPS.md never names A123
+A123	4	CASE_IN_NO_STAGE_PROMPT	catalog L235: no prompt 01-30 names A123
+A124	4	CATALOG_STAGE_PROMPT_NEVER_MENTIONS	catalog L236 gives stage 21 (21); prompts/21_OBSERVATIONS_AND_EXCUSALS.md never names A124
+A124	4	CASE_IN_NO_STAGE_PROMPT	catalog L236: no prompt 01-30 names A124
+A125	4	CATALOG_STAGE_PROMPT_NEVER_MENTIONS	catalog L237 gives stage 21 (21); prompts/21_OBSERVATIONS_AND_EXCUSALS.md never names A125
+A125	4	CASE_IN_NO_STAGE_PROMPT	catalog L237: no prompt 01-30 names A125
+A126	4	CATALOG_STAGE_PROMPT_NEVER_MENTIONS	catalog L238 gives stage 22 (22); prompts/22_SCORING_AND_ROLLUPS.md never names A126
+A126	4	CASE_IN_NO_STAGE_PROMPT	catalog L238: no prompt 01-30 names A126
+A127	4	CATALOG_STAGE_PROMPT_NEVER_MENTIONS	catalog L239 gives stage 23 (23); prompts/23_RECOGNITION_AND_PROGRESSION.md never names A127
+A127	4	CASE_IN_NO_STAGE_PROMPT	catalog L239: no prompt 01-30 names A127
+A136	4	CATALOG_STAGE_PROMPT_NEVER_MENTIONS	catalog L255 gives stage 22 (22, 30 (22 after OD-21c)); prompts/22_SCORING_AND_ROLLUPS.md never names A136
+A136	1	P31_TABLE_STAGE_DIFFERS	catalog L255 '22, 30 (22 after OD-21c)' vs prompts/31_ACCEPTANCE_RELEASE_OPERATIONS.md L309 '22, 30'
+A143	4	P31_TABLE_STAGE_DIFFERS	catalog L261 '19, 20' vs prompts/31_ACCEPTANCE_RELEASE_OPERATIONS.md L312 '20'
+A145	4	CASE_IN_NO_STAGE_PROMPT	catalog L263: no prompt 01-30 names A145
+A203	4	CATALOG_STAGE_PROMPT_NEVER_MENTIONS	catalog L284 gives stage 10 (05, 10); prompts/10_CALENDARS_SHIFTS_AND_CS_WINDOWS.md never names A203
+A209	4	CATALOG_STAGE_PROMPT_NEVER_MENTIONS	catalog L290 gives stage 11 (11); prompts/11_PRECEDENCE_REWORK_AND_PARTS.md never names A209
+A209	4	CASE_IN_NO_STAGE_PROMPT	catalog L290: no prompt 01-30 names A209
+A212	4	P31_TABLE_STAGE_DIFFERS	catalog L293 '14' vs prompts/31_ACCEPTANCE_RELEASE_OPERATIONS.md L338 '14, 06'
+A212	3	HEADER_CASE_OTHER_STAGE	prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md header 3-9 claims A212 (flags []); catalog L293 gives '14'
+A212	2	TESTS_CASE_OTHER_STAGE	prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md §9 L[467] names A212; catalog '14'
+A33	4	P31_TABLE_STAGE_DIFFERS	catalog L130 '12, 15' vs prompts/31_ACCEPTANCE_RELEASE_OPERATIONS.md L216 '12'
+A33	1	CATALOG_STAGE_NOT_IN_TESTS	catalog stage 15; prompts/15_WHOLE_FLEET_SCHEDULER.md §9 L370-401 never names A33
+A33	1	HEADER_SAYS_PROPOSED	prompts/12_QUALITY_AND_PHASES.md header 3-12 calls A33 proposed; catalog L130 lists it
+A02	3	HEADER_CASE_OTHER_STAGE	prompts/01_PROGRAM_SETUP_AND_POLICY_REGISTRY.md header 3-6 claims A02 (flags ['groundwork']); catalog L90 gives '03'
+A02	2	TESTS_CASE_OTHER_STAGE	prompts/01_PROGRAM_SETUP_AND_POLICY_REGISTRY.md §9 L[296] names A02; catalog '03'
+A05	3	HEADER_CASE_OTHER_STAGE	prompts/04_SQL_SERVER_PERSISTENCE.md header 3-6 claims A05 (flags ['part']); catalog L93 gives '06'
+A05	2	TESTS_CASE_OTHER_STAGE	prompts/04_SQL_SERVER_PERSISTENCE.md §9 L[175] names A05; catalog '06'
+A05	2	TESTS_CASE_OTHER_STAGE	prompts/05_SOURCE_CONTRACTS_AND_WIP_CENSUS.md §9 L[341] names A05; catalog '06'
+A100	3	HEADER_CASE_OTHER_STAGE	prompts/04_SQL_SERVER_PERSISTENCE.md header 3-6 claims A100 (flags ['groundwork']); catalog L212 gives '31'
+A100	2	TESTS_CASE_OTHER_STAGE	prompts/08_CERTIFICATIONS_AND_ELIGIBILITY.md §9 L[532] names A100; catalog '31'
+A100	2	TESTS_CASE_OTHER_STAGE	prompts/24_GRIDIRON_DOMAIN_AND_RATINGS.md §9 L[344] names A100; catalog '31'
+A211	3	HEADER_CASE_OTHER_STAGE	prompts/14_ECONOMIC_OBJECTIVE.md header 3-9 claims A211 (flags ['with']); catalog L292 gives '06'
+A26	3	HEADER_CASE_OTHER_STAGE	prompts/15_WHOLE_FLEET_SCHEDULER.md header 3-8 claims A26 (flags []); catalog L123 gives '11, 18, 21'
+A26	2	TESTS_CASE_OTHER_STAGE	prompts/09_DURATIONS_AND_CREW_DEMAND.md §9 L[458] names A26; catalog '11, 18, 21'
+A26	2	TESTS_CASE_OTHER_STAGE	prompts/12_QUALITY_AND_PHASES.md §9 L[498] names A26; catalog '11, 18, 21'
+A26	2	TESTS_CASE_OTHER_STAGE	prompts/15_WHOLE_FLEET_SCHEDULER.md §9 L[384] names A26; catalog '11, 18, 21'
+A26	1	STATED_STAGE_DIFFERS	prompts/15_WHOLE_FLEET_SCHEDULER.md:435 says stage 15; catalog '11, 18, 21'
+A34	3	HEADER_CASE_OTHER_STAGE	prompts/08_CERTIFICATIONS_AND_ELIGIBILITY.md header 3-10 claims A34 (flags []); catalog L131 gives '13'
+A34	2	TESTS_CASE_OTHER_STAGE	prompts/08_CERTIFICATIONS_AND_ELIGIBILITY.md §9 L[511, 524, 534] names A34; catalog '13'
+A37	3	HEADER_CASE_OTHER_STAGE	prompts/07_WORKFORCE_AND_POOLS.md header 3-10 claims A37 (flags []); catalog L134 gives '13'
+A37	2	TESTS_CASE_OTHER_STAGE	prompts/07_WORKFORCE_AND_POOLS.md §9 L[520, 521] names A37; catalog '13'
+A37	2	TESTS_CASE_OTHER_STAGE	prompts/08_CERTIFICATIONS_AND_ELIGIBILITY.md §9 L[534] names A37; catalog '13'
+A41	3	HEADER_CASE_OTHER_STAGE	prompts/08_CERTIFICATIONS_AND_ELIGIBILITY.md header 3-10 claims A41 (flags []); catalog L138 gives '13'
+A41	2	TESTS_CASE_OTHER_STAGE	prompts/08_CERTIFICATIONS_AND_ELIGIBILITY.md §9 L[525, 526] names A41; catalog '13'
+A45	3	HEADER_CASE_OTHER_STAGE	prompts/15_WHOLE_FLEET_SCHEDULER.md header 3-8 claims A45 (flags []); catalog L145 gives '14'
+A45	2	TESTS_CASE_OTHER_STAGE	prompts/15_WHOLE_FLEET_SCHEDULER.md §9 L[383] names A45; catalog '14'
+A45	1	STATED_STAGE_DIFFERS	prompts/12_QUALITY_AND_PHASES.md:582 says stage 15; catalog '14'
+A47	3	HEADER_CASE_OTHER_STAGE	prompts/15_WHOLE_FLEET_SCHEDULER.md header 3-8 claims A47 (flags []); catalog L147 gives '18'
+A47	2	TESTS_CASE_OTHER_STAGE	prompts/15_WHOLE_FLEET_SCHEDULER.md §9 L[388, 389] names A47; catalog '18'
+A47	2	TESTS_CASE_OTHER_STAGE	prompts/16_COMMITMENTS.md §9 L[314] names A47; catalog '18'
+A47	1	STATED_STAGE_DIFFERS	prompts/18_INDEPENDENT_VALIDATOR.md:340 says stage 15; catalog '18'
+A48	3	HEADER_CASE_OTHER_STAGE	prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md header 3-9 claims A48 (flags ['groundwork']); catalog L148 gives '19'
+A48	3	HEADER_CASE_OTHER_STAGE	prompts/18_INDEPENDENT_VALIDATOR.md header 3-7 claims A48 (flags ['part']); catalog L148 gives '19'
+A48	2	TESTS_CASE_OTHER_STAGE	prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md §9 L[464] names A48; catalog '19'
+A48	2	TESTS_CASE_OTHER_STAGE	prompts/18_INDEPENDENT_VALIDATOR.md §9 L[328] names A48; catalog '19'
+A54	3	HEADER_CASE_OTHER_STAGE	prompts/27_OPERATIONAL_DASHBOARDS.md header 3-6 claims A54 (flags []); catalog L157 gives '21'
+A57	3	HEADER_CASE_OTHER_STAGE	prompts/27_OPERATIONAL_DASHBOARDS.md header 3-6 claims A57 (flags []); catalog L160 gives '22'
+A59	3	HEADER_CASE_OTHER_STAGE	prompts/26_WEB_SHELL_AND_API.md header 3-6 claims A59 (flags ['groundwork']); catalog L162 gives '22'
+A59	3	HEADER_CASE_OTHER_STAGE	prompts/27_OPERATIONAL_DASHBOARDS.md header 3-6 claims A59 (flags []); catalog L162 gives '22'
+A59	2	TESTS_CASE_OTHER_STAGE	prompts/26_WEB_SHELL_AND_API.md §9 L[312] names A59; catalog '22'
+A59	2	TESTS_CASE_OTHER_STAGE	prompts/27_OPERATIONAL_DASHBOARDS.md §9 L[307, 309] names A59; catalog '22'
+A60	3	HEADER_CASE_OTHER_STAGE	prompts/27_OPERATIONAL_DASHBOARDS.md header 3-6 claims A60 (flags []); catalog L163 gives '22'
+A61	3	HEADER_CASE_OTHER_STAGE	prompts/27_OPERATIONAL_DASHBOARDS.md header 3-6 claims A61 (flags []); catalog L164 gives '23'
+A64	3	HEADER_CASE_OTHER_STAGE	prompts/08_CERTIFICATIONS_AND_ELIGIBILITY.md header 3-10 claims A64 (flags []); catalog L170 gives '07, 18, 29'
+A64	2	TESTS_CASE_OTHER_STAGE	prompts/08_CERTIFICATIONS_AND_ELIGIBILITY.md §9 L[530, 534] names A64; catalog '07, 18, 29'
+A64	2	TESTS_CASE_OTHER_STAGE	prompts/15_WHOLE_FLEET_SCHEDULER.md §9 L[391] names A64; catalog '07, 18, 29'
+A68	3	HEADER_CASE_OTHER_STAGE	prompts/03_RUNTIME_HOST_AND_SECURITY.md header 3-6 claims A68 (flags ['groundwork']); catalog L174 gives '26'
+A68	2	TESTS_CASE_OTHER_STAGE	prompts/03_RUNTIME_HOST_AND_SECURITY.md §9 L[313, 315, 317, 319, 321] names A68; catalog '26'
+A68	2	TESTS_CASE_OTHER_STAGE	prompts/20_PRESHIFT_PIPELINE.md §9 L[319] names A68; catalog '26'
+A70	3	HEADER_CASE_OTHER_STAGE	prompts/15_WHOLE_FLEET_SCHEDULER.md header 3-8 claims A70 (flags []); catalog L176 gives '30'
+A70	2	TESTS_CASE_OTHER_STAGE	prompts/15_WHOLE_FLEET_SCHEDULER.md §9 L[399, 400] names A70; catalog '30'
+A70	2	TESTS_CASE_OTHER_STAGE	prompts/18_INDEPENDENT_VALIDATOR.md §9 L[342] names A70; catalog '30'
+A70	1	STATED_STAGE_DIFFERS	prompts/30_SIMULATION_SCALE_PERFORMANCE.md:370 says stage 31; catalog '30'
+A72	3	HEADER_CASE_OTHER_STAGE	prompts/01_PROGRAM_SETUP_AND_POLICY_REGISTRY.md header 3-6 claims A72 (flags ['groundwork']); catalog L178 gives '31'
+A72	2	TESTS_CASE_OTHER_STAGE	prompts/01_PROGRAM_SETUP_AND_POLICY_REGISTRY.md §9 L[297] names A72; catalog '31'
+A73	3	HEADER_CASE_OTHER_STAGE	prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md header 3-9 claims A73 (flags []); catalog L182 gives '14'
+A73	2	TESTS_CASE_OTHER_STAGE	prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md §9 L[468] names A73; catalog '14'
+A73	1	STATED_STAGE_DIFFERS	prompts/14_ECONOMIC_OBJECTIVE.md:67 says stage 06; catalog '14'
+A79	3	HEADER_CASE_OTHER_STAGE	prompts/17_PLAN_REPAIR_AND_SEARCH_BUDGET.md header 3-6 claims A79 (flags []); catalog L188 gives '15, 20'
+A79	2	TESTS_CASE_OTHER_STAGE	prompts/17_PLAN_REPAIR_AND_SEARCH_BUDGET.md §9 L[266] names A79; catalog '15, 20'
+A80	3	HEADER_CASE_OTHER_STAGE	prompts/20_PRESHIFT_PIPELINE.md header 3-7 claims A80 (flags []); catalog L189 gives '17'
+A80	2	TESTS_CASE_OTHER_STAGE	prompts/20_PRESHIFT_PIPELINE.md §9 L[302] names A80; catalog '17'
+A84	3	HEADER_CASE_OTHER_STAGE	prompts/27_OPERATIONAL_DASHBOARDS.md header 3-6 claims A84 (flags []); catalog L193 gives '22'
+A85	3	HEADER_CASE_OTHER_STAGE	prompts/27_OPERATIONAL_DASHBOARDS.md header 3-6 claims A85 (flags []); catalog L194 gives '22'
+A97	3	HEADER_CASE_OTHER_STAGE	prompts/22_SCORING_AND_ROLLUPS.md header 3-8 claims A97 (flags []); catalog L209 gives '30'
+A97	2	TESTS_CASE_OTHER_STAGE	prompts/22_SCORING_AND_ROLLUPS.md §9 L[372, 373] names A97; catalog '30'
+A97	1	STATED_STAGE_DIFFERS	prompts/30_SIMULATION_SCALE_PERFORMANCE.md:370 says stage 31; catalog '30'
+A98	3	HEADER_CASE_OTHER_STAGE	prompts/04_SQL_SERVER_PERSISTENCE.md header 3-6 claims A98 (flags []); catalog L210 gives '19, 20'
+A98	2	TESTS_CASE_OTHER_STAGE	prompts/04_SQL_SERVER_PERSISTENCE.md §9 L[173] names A98; catalog '19, 20'
+A99	3	HEADER_CASE_OTHER_STAGE	prompts/20_PRESHIFT_PIPELINE.md header 3-7 claims A99 (flags []); catalog L211 gives '21'
+A99	2	TESTS_CASE_OTHER_STAGE	prompts/20_PRESHIFT_PIPELINE.md §9 L[318] names A99; catalog '21'
+C00	3	ID_NOT_IN_CATALOG	docs/reference/06_SCHEDULING_CONSTRAINTS.md:14
+C01	3	REQ_STAGE_NOT_IN_HEADER	catalog L12 gives C01 stage 18; prompts/18_INDEPENDENT_VALIDATOR.md header lacks it; prompt mentions L
+C01	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C01; catalog L12 stages '11, 15, 18'
+C02	3	REQ_STAGE_NOT_IN_HEADER	catalog L13 gives C02 stage 12; prompts/12_QUALITY_AND_PHASES.md header lacks it; prompt mentions L
+C02	3	REQ_STAGE_NOT_IN_HEADER	catalog L13 gives C02 stage 18; prompts/18_INDEPENDENT_VALIDATOR.md header lacks it; prompt mentions L
+C02	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C02; catalog L13 stages '11, 12, 18'
+C03	3	REQ_STAGE_NOT_IN_HEADER	catalog L14 gives C03 stage 18; prompts/18_INDEPENDENT_VALIDATOR.md header lacks it; prompt mentions L
+C03	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C03; catalog L14 stages '11, 18'
+C05	3	REQ_STAGE_NOT_IN_HEADER	catalog L16 gives C05 stage 18; prompts/18_INDEPENDENT_VALIDATOR.md header lacks it; prompt mentions L
+C05	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C05; catalog L16 stages '08, 13, 18'
+C06	3	REQ_STAGE_NOT_IN_HEADER	catalog L17 gives C06 stage 18; prompts/18_INDEPENDENT_VALIDATOR.md header lacks it; prompt mentions L
+C06	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C06; catalog L17 stages '07, 08, 13, 18'
+C07	3	REQ_STAGE_NOT_IN_HEADER	catalog L18 gives C07 stage 04; prompts/04_SQL_SERVER_PERSISTENCE.md header lacks it; prompt mentions L
+C07	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C07; catalog L18 stages '07, 04'
+C08	3	REQ_STAGE_NOT_IN_HEADER	catalog L19 gives C08 stage 15; prompts/15_WHOLE_FLEET_SCHEDULER.md header lacks it; prompt mentions L
+C08	3	REQ_STAGE_NOT_IN_HEADER	catalog L19 gives C08 stage 18; prompts/18_INDEPENDENT_VALIDATOR.md header lacks it; prompt mentions L
+C08	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C08; catalog L19 stages '09, 15, 18'
+C09	3	REQ_STAGE_NOT_IN_HEADER	catalog L20 gives C09 stage 04; prompts/04_SQL_SERVER_PERSISTENCE.md header lacks it; prompt mentions L
+C09	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C09; catalog L20 stages '09, 04'
+C10	3	REQ_STAGE_NOT_IN_HEADER	catalog L21 gives C10 stage 18; prompts/18_INDEPENDENT_VALIDATOR.md header lacks it; prompt mentions L
+C10	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C10; catalog L21 stages '12, 18'
+C11	3	REQ_STAGE_NOT_IN_HEADER	catalog L22 gives C11 stage 15; prompts/15_WHOLE_FLEET_SCHEDULER.md header lacks it; prompt mentions L
+C11	3	REQ_STAGE_NOT_IN_HEADER	catalog L22 gives C11 stage 18; prompts/18_INDEPENDENT_VALIDATOR.md header lacks it; prompt mentions L
+C11	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C11; catalog L22 stages '12, 15, 18'
+C12	3	REQ_STAGE_NOT_IN_HEADER	catalog L23 gives C12 stage 18; prompts/18_INDEPENDENT_VALIDATOR.md header lacks it; prompt mentions L
+C12	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C12; catalog L23 stages '06, 10, 14, 18, 19'
+C13	3	REQ_STAGE_NOT_IN_HEADER	catalog L24 gives C13 stage 15; prompts/15_WHOLE_FLEET_SCHEDULER.md header lacks it; prompt mentions L
+C13	3	REQ_STAGE_NOT_IN_HEADER	catalog L24 gives C13 stage 18; prompts/18_INDEPENDENT_VALIDATOR.md header lacks it; prompt mentions L
+C13	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C13; catalog L24 stages '10, 15, 18'
+C14	3	REQ_STAGE_NOT_IN_HEADER	catalog L25 gives C14 stage 18; prompts/18_INDEPENDENT_VALIDATOR.md header lacks it; prompt mentions L
+C14	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C14; catalog L25 stages '09, 12, 13, 18'
+C14	2	HEADER_REQ_OTHER_STAGE	prompts/08_CERTIFICATIONS_AND_ELIGIBILITY.md header 3-10 claims C14; catalog L25 stages '09, 12, 13, 18'
+C14	1	REQ_STAGE_NOT_IN_HEADER	catalog L25 gives C14 stage 12; prompts/12_QUALITY_AND_PHASES.md header lacks it; prompt mentions L275,281,287,289
+C15	3	REQ_STAGE_NOT_IN_HEADER	catalog L26 gives C15 stage 18; prompts/18_INDEPENDENT_VALIDATOR.md header lacks it; prompt mentions L
+C15	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C15; catalog L26 stages '10, 13, 18'
+C16	3	REQ_STAGE_NOT_IN_HEADER	catalog L27 gives C16 stage 18; prompts/18_INDEPENDENT_VALIDATOR.md header lacks it; prompt mentions L
+C16	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C16; catalog L27 stages '10, 18'
+C17	3	REQ_STAGE_NOT_IN_HEADER	catalog L28 gives C17 stage 15; prompts/15_WHOLE_FLEET_SCHEDULER.md header lacks it; prompt mentions L
+C17	3	REQ_STAGE_NOT_IN_HEADER	catalog L28 gives C17 stage 18; prompts/18_INDEPENDENT_VALIDATOR.md header lacks it; prompt mentions L
+C17	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C17; catalog L28 stages '13, 15, 18'
+C17	2	HEADER_REQ_OTHER_STAGE	prompts/07_WORKFORCE_AND_POOLS.md header 3-10 claims C17; catalog L28 stages '13, 15, 18'
+C17	2	HEADER_REQ_OTHER_STAGE	prompts/30_SIMULATION_SCALE_PERFORMANCE.md header 3-8 claims C17; catalog L28 stages '13, 15, 18'
+C18	3	REQ_STAGE_NOT_IN_HEADER	catalog L29 gives C18 stage 18; prompts/18_INDEPENDENT_VALIDATOR.md header lacks it; prompt mentions L
+C18	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C18; catalog L29 stages '13, 18'
+C19	3	REQ_STAGE_NOT_IN_HEADER	catalog L30 gives C19 stage 18; prompts/18_INDEPENDENT_VALIDATOR.md header lacks it; prompt mentions L
+C19	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C19; catalog L30 stages '10, 13, 18'
+C20	3	REQ_STAGE_NOT_IN_HEADER	catalog L31 gives C20 stage 15; prompts/15_WHOLE_FLEET_SCHEDULER.md header lacks it; prompt mentions L
+C20	3	REQ_STAGE_NOT_IN_HEADER	catalog L31 gives C20 stage 18; prompts/18_INDEPENDENT_VALIDATOR.md header lacks it; prompt mentions L
+C20	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C20; catalog L31 stages '13, 15, 18'
+C21	3	REQ_STAGE_NOT_IN_HEADER	catalog L32 gives C21 stage 15; prompts/15_WHOLE_FLEET_SCHEDULER.md header lacks it; prompt mentions L
+C21	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C21; catalog L32 stages '13, 15'
+C22	3	REQ_STAGE_NOT_IN_HEADER	catalog L33 gives C22 stage 15; prompts/15_WHOLE_FLEET_SCHEDULER.md header lacks it; prompt mentions L
+C22	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C22; catalog L33 stages '08, 13, 15'
+C24	3	REQ_STAGE_NOT_IN_HEADER	catalog L35 gives C24 stage 18; prompts/18_INDEPENDENT_VALIDATOR.md header lacks it; prompt mentions L
+C24	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C24; catalog L35 stages '16, 18'
+C26	3	REQ_STAGE_NOT_IN_HEADER	catalog L37 gives C26 stage 18; prompts/18_INDEPENDENT_VALIDATOR.md header lacks it; prompt mentions L
+C26	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C26; catalog L37 stages '11, 15, 18, 19'
+C28	3	REQ_STAGE_NOT_IN_HEADER	catalog L39 gives C28 stage 20; prompts/20_PRESHIFT_PIPELINE.md header lacks it; prompt mentions L
+C28	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C28; catalog L39 stages '16, 20'
+C30	3	REQ_STAGE_NOT_IN_HEADER	catalog L41 gives C30 stage 22; prompts/22_SCORING_AND_ROLLUPS.md header lacks it; prompt mentions L
+C30	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C30; catalog L41 stages '21, 22'
+C31	3	REQ_STAGE_NOT_IN_HEADER	catalog L42 gives C31 stage 26; prompts/26_WEB_SHELL_AND_API.md header lacks it; prompt mentions L
+C31	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C31; catalog L42 stages '23, 26, 27'
+C31	2	HEADER_REQ_OTHER_STAGE	prompts/22_SCORING_AND_ROLLUPS.md header 3-8 claims C31; catalog L42 stages '23, 26, 27'
+C31	2	REQ_CASE_STAGE_DISJOINT	C31 stages ['23', '26', '27'] vs A57 stages ['22']
+C31	2	REQ_CASE_STAGE_DISJOINT	C31 stages ['23', '26', '27'] vs A60 stages ['22']
+C32	3	REQ_STAGE_NOT_IN_HEADER	catalog L43 gives C32 stage 27; prompts/27_OPERATIONAL_DASHBOARDS.md header lacks it; prompt mentions L
+C32	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C32; catalog L43 stages '27, 29'
+C34	3	REQ_STAGE_NOT_IN_HEADER	catalog L45 gives C34 stage 18; prompts/18_INDEPENDENT_VALIDATOR.md header lacks it; prompt mentions L
+C34	3	REQ_STAGE_NOT_IN_HEADER	catalog L45 gives C34 stage 19; prompts/19_PUBLICATION_AND_DISPATCH.md header lacks it; prompt mentions L
+C34	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C34; catalog L45 stages '08, 18, 19'
+C35	3	REQ_STAGE_NOT_IN_HEADER	catalog L46 gives C35 stage 18; prompts/18_INDEPENDENT_VALIDATOR.md header lacks it; prompt mentions L
+C35	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C35; catalog L46 stages '07, 08, 18, 29'
+C39	3	REQ_STAGE_NOT_IN_HEADER	catalog L50 gives C39 stage 26; prompts/26_WEB_SHELL_AND_API.md header lacks it; prompt mentions L
+C39	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C39; catalog L50 stages '21, 22, 26'
+C39	2	HEADER_REQ_OTHER_STAGE	prompts/23_RECOGNITION_AND_PROGRESSION.md header 3-6 claims C39; catalog L50 stages '21, 22, 26'
+C50	3	REQ_STAGE_NOT_IN_HEADER	catalog L61 gives C50 stage 22; prompts/22_SCORING_AND_ROLLUPS.md header lacks it; prompt mentions L
+C50	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C50; catalog L61 stages '21, 22'
+C51	3	REQ_STAGE_NOT_IN_HEADER	catalog L62 gives C51 stage 22; prompts/22_SCORING_AND_ROLLUPS.md header lacks it; prompt mentions L
+C51	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C51; catalog L62 stages '21, 22'
+A03	2	TESTS_CASE_OTHER_STAGE	prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md §9 L[471] names A03; catalog '05'
+A04	2	TESTS_CASE_OTHER_STAGE	prompts/09_DURATIONS_AND_CREW_DEMAND.md §9 L[453] names A04; catalog '02, 05'
+A07	2	TESTS_CASE_OTHER_STAGE	prompts/04_SQL_SERVER_PERSISTENCE.md §9 L[175] names A07; catalog '06'
+A101	2	TESTS_CASE_OTHER_STAGE	prompts/28_GRIDIRON_UI.md §9 L[246, 247] names A101; catalog '24'
+A101	1	HEADER_SAYS_PROPOSED	prompts/24_GRIDIRON_DOMAIN_AND_RATINGS.md header 3-9 calls A101 proposed; catalog L218 lists it
+A107	2	TESTS_CASE_OTHER_STAGE	prompts/24_GRIDIRON_DOMAIN_AND_RATINGS.md §9 L[335] names A107; catalog '25'
+A107	2	TESTS_CASE_OTHER_STAGE	prompts/28_GRIDIRON_UI.md §9 L[254] names A107; catalog '25'
+A107	1	HEADER_SAYS_PROPOSED	prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md header 3-8 calls A107 proposed; catalog L224 lists it
+A109	2	TESTS_CASE_OTHER_STAGE	prompts/28_GRIDIRON_UI.md §9 L[255] names A109; catalog '24'
+A109	1	HEADER_SAYS_PROPOSED	prompts/24_GRIDIRON_DOMAIN_AND_RATINGS.md header 3-9 calls A109 proposed; catalog L226 lists it
+A11	2	TESTS_CASE_OTHER_STAGE	prompts/13_DUTY_LEDGER_AND_CREW_SELECTION.md §9 L[372] names A11; catalog '08'
+A110	2	TESTS_CASE_OTHER_STAGE	prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md §9 L[341] names A110; catalog '24'
+A110	1	HEADER_SAYS_PROPOSED	prompts/24_GRIDIRON_DOMAIN_AND_RATINGS.md header 3-9 calls A110 proposed; catalog L227 lists it
+A128	2	CATALOG_STAGE_NOT_IN_HEADER	catalog L247 stage 22; prompts/22_SCORING_AND_ROLLUPS.md header 3-8 lacks it; mentioned at L154,385,428
+A128	1	CATALOG_STAGE_NOT_IN_TESTS	catalog stage 21; prompts/21_OBSERVATIONS_AND_EXCUSALS.md §9 L290-319 never names A128
+A13	2	TESTS_CASE_OTHER_STAGE	prompts/13_DUTY_LEDGER_AND_CREW_SELECTION.md §9 L[373] names A13; catalog '08'
+A14	2	TESTS_CASE_OTHER_STAGE	prompts/09_DURATIONS_AND_CREW_DEMAND.md §9 L[459] names A14; catalog '08'
+A167	2	TESTS_CASE_OTHER_STAGE	prompts/26_WEB_SHELL_AND_API.md §9 L[304] names A167; catalog '29'
+A18	2	TESTS_CASE_OTHER_STAGE	prompts/01_PROGRAM_SETUP_AND_POLICY_REGISTRY.md §9 L[285] names A18; catalog '09'
+A18	1	HEADER_SAYS_PROPOSED	prompts/09_DURATIONS_AND_CREW_DEMAND.md header 3-7 calls A18 proposed; catalog L112 lists it
+A201	2	TESTS_CASE_OTHER_STAGE	prompts/05_SOURCE_CONTRACTS_AND_WIP_CENSUS.md §9 L[355] names A201; catalog '06'
+A204	2	TESTS_CASE_OTHER_STAGE	prompts/05_SOURCE_CONTRACTS_AND_WIP_CENSUS.md §9 L[351] names A204; catalog '06'
+A25	2	TESTS_CASE_OTHER_STAGE	prompts/15_WHOLE_FLEET_SCHEDULER.md §9 L[386] names A25; catalog '11'
+A27	2	TESTS_CASE_OTHER_STAGE	prompts/12_QUALITY_AND_PHASES.md §9 L[508] names A27; catalog '11'
+A35	2	TESTS_CASE_OTHER_STAGE	prompts/10_CALENDARS_SHIFTS_AND_CS_WINDOWS.md §9 L[521] names A35; catalog '13'
+A50	2	TESTS_CASE_OTHER_STAGE	prompts/20_PRESHIFT_PIPELINE.md §9 L[310, 317] names A50; catalog '16'
+A51	2	TESTS_CASE_OTHER_STAGE	prompts/20_PRESHIFT_PIPELINE.md §9 L[306, 307, 310] names A51; catalog '19'
+A53	2	TESTS_CASE_OTHER_STAGE	prompts/18_INDEPENDENT_VALIDATOR.md §9 L[346] names A53; catalog '19'
+A69	2	TESTS_CASE_OTHER_STAGE	prompts/28_GRIDIRON_UI.md §9 L[265] names A69; catalog '27'
+A74	2	TESTS_CASE_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md §9 L[227] names A74; catalog '10, 14'
+A75	2	TESTS_CASE_OTHER_STAGE	prompts/15_WHOLE_FLEET_SCHEDULER.md §9 L[379, 380] names A75; catalog '14'
+A76	2	CATALOG_STAGE_NOT_IN_HEADER	catalog L185 stage 20; prompts/20_PRESHIFT_PIPELINE.md header 3-7 lacks it; mentioned at L315
+A81	2	TESTS_CASE_OTHER_STAGE	prompts/30_SIMULATION_SCALE_PERFORMANCE.md §9 L[303] names A81; catalog '20'
+A82	2	TESTS_CASE_OTHER_STAGE	prompts/20_PRESHIFT_PIPELINE.md §9 L[305, 307] names A82; catalog '21'
+A83	2	TESTS_CASE_OTHER_STAGE	prompts/30_SIMULATION_SCALE_PERFORMANCE.md §9 L[306] names A83; catalog '21'
+A87	2	TESTS_CASE_OTHER_STAGE	prompts/20_PRESHIFT_PIPELINE.md §9 L[308] names A87; catalog '19, 26'
+A89	2	TESTS_CASE_OTHER_STAGE	prompts/20_PRESHIFT_PIPELINE.md §9 L[322, 323] names A89; catalog '04'
+A90	2	TESTS_CASE_OTHER_STAGE	prompts/07_WORKFORCE_AND_POOLS.md §9 L[533] names A90; catalog '02, 04'
+A91	2	TESTS_CASE_OTHER_STAGE	prompts/28_GRIDIRON_UI.md §9 L[245] names A91; catalog '24, 25'
+A93	2	TESTS_CASE_OTHER_STAGE	prompts/28_GRIDIRON_UI.md §9 L[253] names A93; catalog '24, 25'
+A93	1	HEADER_SAYS_PROPOSED	prompts/24_GRIDIRON_DOMAIN_AND_RATINGS.md header 3-9 calls A93 proposed; catalog L205 lists it
+A95	2	TESTS_CASE_OTHER_STAGE	prompts/24_GRIDIRON_DOMAIN_AND_RATINGS.md §9 L[342] names A95; catalog '27, 28'
+A95	1	HEADER_SAYS_PROPOSED	prompts/28_GRIDIRON_UI.md header 3-8 calls A95 proposed; catalog L207 lists it
+A96	2	TESTS_CASE_OTHER_STAGE	prompts/20_PRESHIFT_PIPELINE.md §9 L[316] names A96; catalog '15, 17, 30'
+A96	1	STATED_STAGE_DIFFERS	prompts/30_SIMULATION_SCALE_PERFORMANCE.md:370 says stage 31; catalog '15, 17, 30'
+C04	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C04; catalog L15 stages '11, 19'
+C23	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C23; catalog L34 stages '15, 16, 19'
+C25	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C25; catalog L36 stages '06, 11, 19'
+C27	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C27; catalog L38 stages '14, 15, 30'
+C29	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C29; catalog L40 stages '16'
+C33	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C33; catalog L44 stages '23, 27'
+C33	2	HEADER_REQ_OTHER_STAGE	prompts/29_TWIN_SCENARIOS_EXPLANATIONS.md header 3-7 claims C33; catalog L44 stages '23, 27'
+C36	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C36; catalog L47 stages '29'
+C37	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C37; catalog L48 stages '18, 19, 31'
+C38	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C38; catalog L49 stages '11, 15, 18, 19, 21'
+C38	1	REQ_STAGE_NOT_IN_HEADER	catalog L49 gives C38 stage 15; prompts/15_WHOLE_FLEET_SCHEDULER.md header lacks it; prompt mentions L132
+C40	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C40; catalog L51 stages '14, 06'
+C41	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C41; catalog L52 stages '10, 14'
+C42	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C42; catalog L53 stages '14'
+C43	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C43; catalog L54 stages '14, 15'
+C44	2	HEADER_REQ_OTHER_STAGE	prompts/01_PROGRAM_SETUP_AND_POLICY_REGISTRY.md header 3-6 claims C44; catalog L55 stages '14, 20'
+C44	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C44; catalog L55 stages '14, 20'
+C45	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C45; catalog L56 stages '14, 27'
+C46	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C46; catalog L57 stages '05, 06'
+C46	2	HEADER_REQ_OTHER_STAGE	prompts/14_ECONOMIC_OBJECTIVE.md header 3-9 claims C46; catalog L57 stages '05, 06'
+C46	2	HEADER_REQ_OTHER_STAGE	prompts/15_WHOLE_FLEET_SCHEDULER.md header 3-8 claims C46; catalog L57 stages '05, 06'
+C47	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C47; catalog L58 stages '15, 20'
+C47	2	HEADER_REQ_OTHER_STAGE	prompts/17_PLAN_REPAIR_AND_SEARCH_BUDGET.md header 3-6 claims C47; catalog L58 stages '15, 20'
+C47	2	HEADER_REQ_OTHER_STAGE	prompts/30_SIMULATION_SCALE_PERFORMANCE.md header 3-8 claims C47; catalog L58 stages '15, 20'
+C48	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C48; catalog L59 stages '17, 20'
+C49	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C49; catalog L60 stages '20'
+C49	2	HEADER_REQ_OTHER_STAGE	prompts/17_PLAN_REPAIR_AND_SEARCH_BUDGET.md header 3-6 claims C49; catalog L60 stages '20'
+C49	2	HEADER_REQ_OTHER_STAGE	prompts/30_SIMULATION_SCALE_PERFORMANCE.md header 3-8 claims C49; catalog L60 stages '20'
+C52	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C52; catalog L63 stages '22'
+C52	2	HEADER_REQ_OTHER_STAGE	prompts/24_GRIDIRON_DOMAIN_AND_RATINGS.md header 3-9 claims C52; catalog L63 stages '22'
+C52	2	HEADER_REQ_OTHER_STAGE	prompts/26_WEB_SHELL_AND_API.md header 3-6 claims C52; catalog L63 stages '22'
+C52	2	HEADER_REQ_OTHER_STAGE	prompts/27_OPERATIONAL_DASHBOARDS.md header 3-6 claims C52; catalog L63 stages '22'
+C53	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C53; catalog L64 stages '21, 22'
+C54	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C54; catalog L65 stages '22, 27'
+C54	2	HEADER_REQ_OTHER_STAGE	prompts/24_GRIDIRON_DOMAIN_AND_RATINGS.md header 3-9 claims C54; catalog L65 stages '22, 27'
+C54	2	HEADER_REQ_OTHER_STAGE	prompts/26_WEB_SHELL_AND_API.md header 3-6 claims C54; catalog L65 stages '22, 27'
+C55	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C55; catalog L66 stages '22'
+C56	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C56; catalog L67 stages '19, 26, 27'
+C56	2	HEADER_REQ_OTHER_STAGE	prompts/03_RUNTIME_HOST_AND_SECURITY.md header 3-6 claims C56; catalog L67 stages '19, 26, 27'
+C56	2	HEADER_REQ_OTHER_STAGE	prompts/29_TWIN_SCENARIOS_EXPLANATIONS.md header 3-7 claims C56; catalog L67 stages '19, 26, 27'
+C57	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C57; catalog L68 stages '19, 31'
+C58	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C58; catalog L69 stages '10, 14'
+C58	2	HEADER_REQ_OTHER_STAGE	prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md header 3-9 claims C58; catalog L69 stages '10, 14'
+C59	2	HEADER_REQ_OTHER_STAGE	prompts/01_PROGRAM_SETUP_AND_POLICY_REGISTRY.md header 3-6 claims C59; catalog L70 stages '04, 31'
+C59	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C59; catalog L70 stages '04, 31'
+C59	2	HEADER_REQ_OTHER_STAGE	prompts/03_RUNTIME_HOST_AND_SECURITY.md header 3-6 claims C59; catalog L70 stages '04, 31'
+C59	2	HEADER_REQ_OTHER_STAGE	prompts/05_SOURCE_CONTRACTS_AND_WIP_CENSUS.md header 3-9 claims C59; catalog L70 stages '04, 31'
+C59	2	HEADER_REQ_OTHER_STAGE	prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md header 3-9 claims C59; catalog L70 stages '04, 31'
+C59	2	HEADER_REQ_OTHER_STAGE	prompts/09_DURATIONS_AND_CREW_DEMAND.md header 3-7 claims C59; catalog L70 stages '04, 31'
+C59	2	HEADER_REQ_OTHER_STAGE	prompts/20_PRESHIFT_PIPELINE.md header 3-7 claims C59; catalog L70 stages '04, 31'
+C59	2	HEADER_REQ_OTHER_STAGE	prompts/26_WEB_SHELL_AND_API.md header 3-6 claims C59; catalog L70 stages '04, 31'
+C60	2	HEADER_REQ_OTHER_STAGE	prompts/01_PROGRAM_SETUP_AND_POLICY_REGISTRY.md header 3-6 claims C60; catalog L71 stages '02, 04'
+C60	2	HEADER_REQ_OTHER_STAGE	prompts/05_SOURCE_CONTRACTS_AND_WIP_CENSUS.md header 3-9 claims C60; catalog L71 stages '02, 04'
+C61	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C61; catalog L72 stages '24, 25, 28'
+C61	2	HEADER_REQ_OTHER_STAGE	prompts/23_RECOGNITION_AND_PROGRESSION.md header 3-6 claims C61; catalog L72 stages '24, 25, 28'
+C62	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C62; catalog L73 stages '24, 28'
+C63	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C63; catalog L74 stages '24, 25'
+C64	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C64; catalog L75 stages '25'
+C65	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C65; catalog L76 stages '27, 28'
+C66	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C66; catalog L77 stages '15, 17, 30'
+C66	2	HEADER_REQ_OTHER_STAGE	prompts/20_PRESHIFT_PIPELINE.md header 3-7 claims C66; catalog L77 stages '15, 17, 30'
+C67	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C67; catalog L78 stages '22, 30'
+C68	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C68; catalog L79 stages '19, 20'
+C68	2	HEADER_REQ_OTHER_STAGE	prompts/03_RUNTIME_HOST_AND_SECURITY.md header 3-6 claims C68; catalog L79 stages '19, 20'
+C68	2	HEADER_REQ_OTHER_STAGE	prompts/04_SQL_SERVER_PERSISTENCE.md header 3-6 claims C68; catalog L79 stages '19, 20'
+C68	2	HEADER_REQ_OTHER_STAGE	prompts/26_WEB_SHELL_AND_API.md header 3-6 claims C68; catalog L79 stages '19, 20'
+C69	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C69; catalog L80 stages '21'
+C69	2	HEADER_REQ_OTHER_STAGE	prompts/20_PRESHIFT_PIPELINE.md header 3-7 claims C69; catalog L80 stages '21'
+C70	2	HEADER_REQ_OTHER_STAGE	prompts/01_PROGRAM_SETUP_AND_POLICY_REGISTRY.md header 3-6 claims C70; catalog L81 stages '31'
+C70	2	HEADER_REQ_OTHER_STAGE	prompts/02_CANONICAL_DOMAIN.md header 3-5 claims C70; catalog L81 stages '31'
+C70	2	HEADER_REQ_OTHER_STAGE	prompts/04_SQL_SERVER_PERSISTENCE.md header 3-6 claims C70; catalog L81 stages '31'
+C70	2	HEADER_REQ_OTHER_STAGE	prompts/05_SOURCE_CONTRACTS_AND_WIP_CENSUS.md header 3-9 claims C70; catalog L81 stages '31'
+STAGE14	2	README_NEEDS_DIFFER	prompts/README.md L37 '06, 10, 11, 13' vs prompts/14_ECONOMIC_OBJECTIVE.md header '02 (exact money and time helpers), 06 (admitted snapshot, economics datasets, rate-file loader), 10 (`due_instant`, calendar coverage gaps), 11 (release graph), 13 (duty-ledger travel/wait/OT accounting)'
+STAGE21	2	README_NEEDS_DIFFER	prompts/README.md L44 '19, 20' vs prompts/21_OBSERVATIONS_AND_EXCUSALS.md header '19 (accepted plans, frozen goals), 20 (pipeline, workers) — and the facts built in 06–13'
+STAGE23	2	README_NEEDS_DIFFER	prompts/README.md L46 '22' vs prompts/23_RECOGNITION_AND_PROGRESSION.md header '19 (frozen goals with frozen recognition basis), 22 (stored canonical evaluations)'
+STAGE26	2	README_NEEDS_DIFFER	prompts/README.md L49 '19, 22' vs prompts/26_WEB_SHELL_AND_API.md header '03, 19, 22 (and 04 for SQL)'
+STAGE29	2	README_NEEDS_DIFFER	prompts/README.md L52 '19, 22, 27' vs prompts/29_TWIN_SCENARIOS_EXPLANATIONS.md header '15, 18, 19, 22, 26, 27'
+STAGE31	2	README_NEEDS_DIFFER	prompts/README.md L54 'all' vs prompts/31_ACCEPTANCE_RELEASE_OPERATIONS.md header 'all stages 00–30'
+A102	1	HEADER_SAYS_PROPOSED	prompts/24_GRIDIRON_DOMAIN_AND_RATINGS.md header 3-9 calls A102 proposed; catalog L219 lists it
+A103	1	HEADER_SAYS_PROPOSED	prompts/24_GRIDIRON_DOMAIN_AND_RATINGS.md header 3-9 calls A103 proposed; catalog L220 lists it
+A104	1	HEADER_SAYS_PROPOSED	prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md header 3-8 calls A104 proposed; catalog L221 lists it
+A105	1	HEADER_SAYS_PROPOSED	prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md header 3-8 calls A105 proposed; catalog L222 lists it
+A106	1	HEADER_SAYS_PROPOSED	prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md header 3-8 calls A106 proposed; catalog L223 lists it
+A108	1	HEADER_SAYS_PROPOSED	prompts/28_GRIDIRON_UI.md header 3-8 calls A108 proposed; catalog L225 lists it
+A129	1	CATALOG_STAGE_NOT_IN_TESTS	catalog stage 27; prompts/27_OPERATIONAL_DASHBOARDS.md §9 L299-327 never names A129
+A130	1	CATALOG_STAGE_NOT_IN_TESTS	catalog stage 27; prompts/27_OPERATIONAL_DASHBOARDS.md §9 L299-327 never names A130
+A133	1	CATALOG_STAGE_NOT_IN_TESTS	catalog stage 31; prompts/31_ACCEPTANCE_RELEASE_OPERATIONS.md §9 L414-429 never names A133
+A134	1	STATED_STAGE_DIFFERS	docs/reference/15_SCORING_POLICY_DECISION.md:577 says stage 21,22,23; catalog '30 (21 after OD-21a)'
+A135	1	STATED_STAGE_DIFFERS	docs/reference/15_SCORING_POLICY_DECISION.md:577 says stage 21,22,23; catalog '30 (23 after OD-21b)'
+A146	1	STATED_STAGE_DIFFERS	prompts/30_SIMULATION_SCALE_PERFORMANCE.md:370 says stage 31; catalog '30'
+A161	1	STATED_STAGE_DIFFERS	prompts/26_WEB_SHELL_AND_API.md:74 says stage 04; catalog '26'
+A206	1	CATALOG_STAGE_NOT_IN_TESTS	catalog stage 14; prompts/14_ECONOMIC_OBJECTIVE.md §9 L502-552 never names A206
+A221	1	HEADER_SAYS_PROPOSED	prompts/09_DURATIONS_AND_CREW_DEMAND.md header 3-7 calls A221 proposed; catalog L300 lists it
+A222	1	HEADER_SAYS_PROPOSED	prompts/09_DURATIONS_AND_CREW_DEMAND.md header 3-7 calls A222 proposed; catalog L301 lists it
+A223	1	HEADER_SAYS_PROPOSED	prompts/09_DURATIONS_AND_CREW_DEMAND.md header 3-7 calls A223 proposed; catalog L302 lists it
+A224	1	HEADER_SAYS_PROPOSED	prompts/09_DURATIONS_AND_CREW_DEMAND.md header 3-7 calls A224 proposed; catalog L303 lists it
+A225	1	HEADER_SAYS_PROPOSED	prompts/10_CALENDARS_SHIFTS_AND_CS_WINDOWS.md header 3-9 calls A225 proposed; catalog L304 lists it
+A226	1	HEADER_SAYS_PROPOSED	prompts/10_CALENDARS_SHIFTS_AND_CS_WINDOWS.md header 3-9 calls A226 proposed; catalog L305 lists it
+A227	1	HEADER_SAYS_PROPOSED	prompts/10_CALENDARS_SHIFTS_AND_CS_WINDOWS.md header 3-9 calls A227 proposed; catalog L306 lists it
+A228	1	HEADER_SAYS_PROPOSED	prompts/10_CALENDARS_SHIFTS_AND_CS_WINDOWS.md header 3-9 calls A228 proposed; catalog L307 lists it
+A229	1	HEADER_SAYS_PROPOSED	prompts/11_PRECEDENCE_REWORK_AND_PARTS.md header 3-12 calls A229 proposed; catalog L308 lists it
+A230	1	HEADER_SAYS_PROPOSED	prompts/11_PRECEDENCE_REWORK_AND_PARTS.md header 3-12 calls A230 proposed; catalog L309 lists it
+A231	1	HEADER_SAYS_PROPOSED	prompts/11_PRECEDENCE_REWORK_AND_PARTS.md header 3-12 calls A231 proposed; catalog L310 lists it
+A232	1	HEADER_SAYS_PROPOSED	prompts/11_PRECEDENCE_REWORK_AND_PARTS.md header 3-12 calls A232 proposed; catalog L311 lists it
+A233	1	HEADER_SAYS_PROPOSED	prompts/12_QUALITY_AND_PHASES.md header 3-12 calls A233 proposed; catalog L312 lists it
+A234	1	HEADER_SAYS_PROPOSED	prompts/12_QUALITY_AND_PHASES.md header 3-12 calls A234 proposed; catalog L313 lists it
+A235	1	HEADER_SAYS_PROPOSED	prompts/12_QUALITY_AND_PHASES.md header 3-12 calls A235 proposed; catalog L314 lists it
+A236	1	HEADER_SAYS_PROPOSED	prompts/12_QUALITY_AND_PHASES.md header 3-12 calls A236 proposed; catalog L315 lists it
+A237	1	HEADER_SAYS_PROPOSED	prompts/12_QUALITY_AND_PHASES.md header 3-12 calls A237 proposed; catalog L316 lists it
+A30	1	HEADER_SAYS_PROPOSED	prompts/11_PRECEDENCE_REWORK_AND_PARTS.md header 3-12 calls A30 proposed; catalog L127 lists it
+A31	1	STATED_STAGE_DIFFERS	prompts/12_QUALITY_AND_PHASES.md:563 says stage 15; catalog '12'
+A88	1	HEADER_SAYS_PROPOSED	prompts/10_CALENDARS_SHIFTS_AND_CS_WINDOWS.md header 3-9 calls A88 proposed; catalog L197 lists it
+A94	1	HEADER_SAYS_PROPOSED	prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md header 3-8 calls A94 proposed; catalog L206 lists it

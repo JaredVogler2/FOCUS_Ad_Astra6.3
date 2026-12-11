@@ -1,0 +1,47 @@
+{
+ "complete": true,
+ "coverage": "Prompt 28 read whole (sections 1-13). Compared with 12_GRIDIRON.md (whole), 11_UI_AND_API.md sections 3-5, 9.3, 10, 11, 14; prompts 24 (deliverables, sketch 6.1, failure table, tests, hand-off), 25 (deliverables, hand-off), 26 (deliverables, context, view_registry), 27 (deliverables, tests, gate); 08_gridiron.sql read views; 14_gridiron.yaml Policy/Franchise/Player/FranchiseRating/MeasureReceipt/BoxStat/Award; roles.yaml and generated grants for focus_app_reader; gridiron-v1.json policy keys named by the prompt; 03 section 4a and section 5 OD rows; 13 catalog rows C61-C65, A69, A91-A95, A101-A110; 04 decisions OD-19/OD-20; 14_SYNTHETIC_FIXTURES (no Gridiron content). Recomputed every contrast ratio of 12 section 14.2/14.3 and franchise hue/saturation constraints; field LOS geometry.",
+ "findings_in_ledger": 18,
+ "golden": [
+  {
+   "match": true,
+   "printed": "17.29/14.84/12.94 ... 2.04/1.75/1.53",
+   "recomputed": "identical to 2 dp",
+   "what": "--gr-* token contrasts (ink, muted, accent, gold, negative, steel, line-strong, line) vs bg/panel/raised",
+   "where": "docs/reference/12_GRIDIRON.md 708-716"
+  },
+  {
+   "match": true,
+   "printed": "7.84; 6.53; 15.33",
+   "recomputed": "7.84; 6.53; 15.33",
+   "what": "accent-ink on accent; white on aviation blue; ink on aviation navy",
+   "where": "docs/reference/12_GRIDIRON.md 711, 717"
+  },
+  {
+   "match": true,
+   "printed": "7.27/5.56, 15.91/12.17, 12.27/9.38, 4.95/3.78, 5.92/4.53, 5.74/2.80",
+   "recomputed": "same; ink choice (higher of black/white) also matches",
+   "what": "franchise ink contrast and on-panel contrast (RIV, TRQ, VLT, WNG, STL, FLT)",
+   "where": "docs/reference/12_GRIDIRON.md 724-729"
+  },
+  {
+   "match": true,
+   "printed": "7.18/6.32, 6.02/5.30, 5.85/5.15, 6.77/5.95, 3.48/3.06, 7.66/6.74, 12.76",
+   "recomputed": "same",
+   "what": "field colors vs turf stripes and caption",
+   "where": "docs/reference/12_GRIDIRON.md 737-743"
+  },
+  {
+   "match": false,
+   "printed": "100 + 8y / 900 - 8y",
+   "recomputed": "884/116 unclamped vs 880/120 clamped",
+   "what": "LOS x for a two-point try at the 98 (home/away)",
+   "where": "prompts/28_GRIDIRON_UI.md 179 vs 262"
+  }
+ ],
+ "not_covered": "docs/sql/14_gridiron.md (generated) not read beyond greps; prompt 27 sections 4-6 and 11 read only through greps.",
+ "notes": "18 findings. Main: vocabulary firewall vs official_employment_grade key; unknown/blocked envelopes without GAME_ONLY fields; player gate order and NOT_ENROLLED scope; three player_card_gate signatures; live-mode test impossible while OD-20 open; disabled 404 vs blocked GRIDIRON_DISABLED; rating revisions and team-card provenance not reachable through section 13; view_registry lacks policy; import boundary vs serializers; A92 own-card-only; gridiron_odd_league built by nobody.",
+ "statements_checked": 140,
+ "unit": "P28",
+ "verdicts_in_ledger": 0
+}

@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 4,
+ "findings_in_ledger": 5,
+ "judged": 5,
+ "notes": "X-NUM-02 is partly acknowledged as a requested schema addition (page 11 lines 699-704); its error-code part (229 vs 230) stands firmly.",
+ "partly": 1,
+ "refuted": 0,
+ "unit": "X-NUM",
+ "verdicts_in_ledger": 5
+}

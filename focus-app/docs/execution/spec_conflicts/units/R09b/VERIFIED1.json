@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 8,
+ "findings_in_ledger": 9,
+ "judged": 9,
+ "notes": "R09b-03: rank-2 split found (01 YAML:692 supports 05), recommend NEITHER/owner. R09b-02 PARTLY: fact PK (line,station) settles A; 01 YAML grain is source key only. R09b-05: all should be SHORTAGE_REOPENED.",
+ "partly": 1,
+ "refuted": 0,
+ "unit": "R09b",
+ "verdicts_in_ledger": 9
+}

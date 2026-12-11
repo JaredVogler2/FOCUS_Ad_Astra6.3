@@ -1,0 +1,68 @@
+{
+ "complete": true,
+ "coverage": "Prompt 17 read whole. Read first: prompts 15 and 16 whole; 05 §6/§9/§11; 06 §4 policy rows; 10 §2.1-§3 (schedule, steps, window, budgets) and status search fields; 04 D-22, D-28, D-32, DEC-34, X-01..X-28. Policy keys in rebuild-v1.json (values, units, authority) vs prompt §3 and registry rows 167-184, 190, 418. Catalog C47/C48/C49/C66 and A79/A80/A96. Schema CandidatePlan Mode/StopReason/CostSteering CHECKs, PipelineRun Mode/window columns/StatusReport, PipelineStep DurationMs; SQL tests using FULL_SOLVE/MOVE_LIMIT. Interfaces: stage 15 (MaxOptimizer, Decoder hints, _keep, run pipeline, stop-reason mapping, R15.8/R15.9/R15.12, hand-off), stage 16 (repair_hints, IncumbentPlan.previous_cutoff, defense), stage 20 (schedule call, target_shift, mode_ran, budgets, A80/A96 tests), stage 30 (budget study, build_production_fixture), 14 §7-§8 fleet names. Feasibility of gate commands and tests (fleet names, A96). Golden values recomputed.",
+ "findings_in_ledger": 14,
+ "golden": [
+  {
+   "match": true,
+   "printed": "-24.1%",
+   "recomputed": "-24.08%",
+   "what": "3 moves + 2 repairs saving",
+   "where": "prompts/17 line 195"
+  },
+  {
+   "match": true,
+   "printed": "-25.1%",
+   "recomputed": "-25.09%",
+   "what": "10 moves + 5 repairs saving",
+   "where": "prompts/17 line 196"
+  },
+  {
+   "match": true,
+   "printed": "30% more",
+   "recomputed": "1,779,625/1,369,330 = 1.2996",
+   "what": "owner-rate vs flat first pass",
+   "where": "prompts/17 line 196-197 vs 05 line 150"
+  },
+  {
+   "match": true,
+   "printed": "+$37.2M",
+   "recomputed": "+37.18M",
+   "what": "kept slots only delta",
+   "where": "prompts/17 line 282"
+  },
+  {
+   "match": true,
+   "printed": "+$0.07M (0.06%)",
+   "recomputed": "0.07/115.82 = 0.060%",
+   "what": "repair delta and share",
+   "where": "prompts/17 line 283"
+  },
+  {
+   "match": true,
+   "printed": "+$66.5M",
+   "recomputed": "+66.48M",
+   "what": "accepted order only delta",
+   "where": "prompts/17 line 284"
+  },
+  {
+   "match": true,
+   "printed": "+$2.0M",
+   "recomputed": "+2.03M",
+   "what": "accepted order + redispatch delta",
+   "where": "prompts/17 line 285"
+  },
+  {
+   "match": true,
+   "printed": "05:40->S1, 13:50->S2, 22:20->S3",
+   "recomputed": "06:40 in S1, 14:50 in S2, 23:20 in S3",
+   "what": "target shift from cutoff+60",
+   "where": "prompts/17 line 267 vs 10 §2.1 shift starts 06:00/14:30/23:00"
+  }
+ ],
+ "not_covered": "",
+ "notes": "Main issues: stage-20 interface mismatches (plan vs MaxOptimizer.schedule, missing target_shift, mode_ran full vs FULL_SOLVE); prompt 15 hand-off wrong about repair_hints owner and run(repair=True); first-pass budget includes/excludes validation; forecast 10-minute margin; window step targets vs policy; A96 catalog wording cannot pass with the flag expectation; fleet names scale51 vs scale_51; R15.8/R15.9 not scoped to full solves. Schema already accepts REPAIR and the registry already has the two keys named in the hand-off (no finding).",
+ "statements_checked": 95,
+ "unit": "P17",
+ "verdicts_in_ledger": 0
+}

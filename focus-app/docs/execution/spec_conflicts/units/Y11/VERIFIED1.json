@@ -1,0 +1,11 @@
+{
+ "added": 2,
+ "confirmed": 5,
+ "findings_in_ledger": 9,
+ "judged": 7,
+ "notes": "Y11-02 and Y11-04 partly; added V01 (UNKNOWN_PHASE quarantine vs stored-without-credit) and V02 (EVT/AIV digest inputs).",
+ "partly": 2,
+ "refuted": 0,
+ "unit": "Y11",
+ "verdicts_in_ledger": 7
+}

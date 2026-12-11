@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 2,
+ "findings_in_ledger": 2,
+ "judged": 2,
+ "notes": "SA-01 recomputed: 1.575x open-order pairs, 1.83x all priced pairs of 12 customers. SA-02 editorial only; API already returns all columns.",
+ "partly": 1,
+ "refuted": 0,
+ "unit": "SA",
+ "verdicts_in_ledger": 2
+}

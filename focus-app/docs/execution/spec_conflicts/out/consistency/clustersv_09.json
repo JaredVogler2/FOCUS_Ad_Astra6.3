@@ -1,0 +1,60 @@
+[
+ {
+  "case": "041",
+  "ids": [
+   "P19-06",
+   "X-MOD-21",
+   "P20-17",
+   "P19-08"
+  ],
+  "verdict": "TOGETHER",
+  "what": "The rulings now agree in substance. There is one recorder, stage 16's DeliveryCommitments.record_accepted_plan(plan_id, projections), and one caller, stage 19's publish, after finalize and only for forecast.delivery_commitment_purpose. P19-06's prompts/19 lines 45 and 127-128 match X-MOD-21/P20-17's prompts/20 lines 41 and 193, and both put the receipt in the PublishResult. X-MOD-21 and P20-17 give prompts/20 lines 41 and 193 word-for-word the same text, so apply it once (fold the two, see case 043). The only remaining overlap is prompts/19 line 44: P20-17 now defers to P19-08 but quotes it in slightly different wording, so apply ONE text. P19-06 (line 45) and P19-08 (lines 46-47) edit different lines, checked against the file.",
+  "file": "prompts/19_PUBLICATION_AND_DISPATCH.md",
+  "lines": "44 (projections.py row of the deliverables table)",
+  "combined": "Insert once, after '... never loads a snapshot (A143).' and before the closing table bar ' |': '; `verify(plan_id) -> (manifest_sha, rehashed_sha, verified)` (re-hash the stored rows against `PublishedPlan.ProjectionManifestSha`); `worker_rebuild(run)` (WorkerRun kind rebuild_projection, signer)'. This is P19-08's line-44 text with P20-17's wording of the parenthesis (P20-17 adds 'the' and backticks). P20-17's prompt-19 part is not applied separately. P19-08's appends to lines 46 and 47 and P19-06's addition to line 45 are separate edits of other lines and stay as written."
+ },
+ {
+  "case": "042",
+  "ids": [
+   "P20-17",
+   "P19-08"
+  ],
+  "verdict": "TOGETHER",
+  "what": "After its re-ruling, P20-17 no longer writes its own text for prompts/19 line 44 and points to P19-08's append. Its quoted text still differs slightly from P19-08's: 're-hash the stored rows against `PublishedPlan.ProjectionManifestSha`' against 're-hash stored rows against PublishedPlan.ProjectionManifestSha'. Applied separately, verify would be listed twice on the projections.py row, so it must be one edit. P19-08's appends to lines 46 and 47 are separate and stay.",
+  "file": "prompts/19_PUBLICATION_AND_DISPATCH.md",
+  "lines": "44 (projections.py row of the deliverables table)",
+  "combined": "Insert once, after '... never loads a snapshot (A143).' and before the closing table bar ' |': '; `verify(plan_id) -> (manifest_sha, rehashed_sha, verified)` (re-hash the stored rows against `PublishedPlan.ProjectionManifestSha`); `worker_rebuild(run)` (WorkerRun kind rebuild_projection, signer)'. This is P19-08's line-44 text with P20-17's wording of the parenthesis (P20-17 adds 'the' and backticks). P20-17's prompt-19 part is not applied separately. P19-08's appends to lines 46 and 47 and P19-06's addition to line 45 are separate edits of other lines and stay as written."
+ },
+ {
+  "case": "043",
+  "ids": [
+   "P20-17",
+   "X-MOD-21",
+   "P19-08"
+  ],
+  "verdict": "SAME",
+  "what": "P20-17 is the union of two differences already recorded. Its delivery-observation half has the same passage (prompts/20 line 41, record_delivery_observations) and the same cause as X-MOD-21. Its edits of prompts/20 lines 41 and 193 are now word for word X-MOD-21's, consistent with P19-06's one caller. Its verify half (prompts/19 line 44 lacks the verify that prompts/20 line 192 calls) is P19-08's and already defers to P19-08's text. Fold P20-17 into X-MOD-21 and P19-08; also TOGETHER on prompts/19 line 44 (one text, as given in cases 041/042), while P19-08's lines 46-47 stay separate.",
+  "file": "prompts/19_PUBLICATION_AND_DISPATCH.md",
+  "lines": "44 (projections.py row of the deliverables table)",
+  "combined": "Insert once, after '... never loads a snapshot (A143).' and before the closing table bar ' |': '; `verify(plan_id) -> (manifest_sha, rehashed_sha, verified)` (re-hash the stored rows against `PublishedPlan.ProjectionManifestSha`); `worker_rebuild(run)` (WorkerRun kind rebuild_projection, signer)'. This is P19-08's line-44 text with P20-17's wording of the parenthesis (P20-17 adds 'the' and backticks). P20-17's prompt-19 part is not applied separately. P19-08's appends to lines 46 and 47 and P19-06's addition to line 45 are separate edits of other lines and stay as written."
+ },
+ {
+  "case": "044",
+  "ids": [
+   "P19-16",
+   "Q03-06"
+  ],
+  "verdict": "SAME",
+  "what": "Both record the same difference: 'pipeline (role) only' for focus.vIncumbentAtHead in prompts/20 line 258, prompts/19 line 160 and the sql/programmability/03_publication.sql line 247 comment, set against schema/roles.yaml and the grants generated from it. Both have the same ruling (A, roles.yaml rank 2), and after the packet-043 reconciliation the three replacement texts are word for word identical (SM-01's wording, naming the stager). Q03-06's side A (90_roles_and_grants.sql line 298) is generated from the roles.yaml lines that P19-16/Q90-03 cite. Fold Q03-06 into P19-16/Q90-03 and apply the three texts once."
+ },
+ {
+  "case": "045",
+  "ids": [
+   "P19-16",
+   "Q03-06",
+   "SM-01"
+  ],
+  "verdict": "AGREE",
+  "what": "The case is settled. P19-16/Q90-03, Q03-06 and SM-01 item (3) now give prompts/20 line 258, prompts/19 line 160 and 03_publication.sql line 247 the same single text, naming pipeline, stager, signer and evaluator, or 'worker roles per schema/roles.yaml' in the SQL comment. All three mark it 'apply once', so no closed three-role list remains. The stager wording rests on SM-01's roles.yaml line-36 grant, and SM-01 stands with no open owner question, so the fallback wording in P19-16/Q03-06 does not come into play. P19-16 and Q03-06 are themselves one difference (case 044)."
+ }
+]

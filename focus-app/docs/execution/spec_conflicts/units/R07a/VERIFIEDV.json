@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 1,
+ "findings_in_ledger": 10,
+ "judged": 1,
+ "notes": "related catalog omissions (ASSIGNMENT_FEED_EMPTY, WORKFORCE_CONFLICT) already in P07/R07b; not re-added",
+ "partly": 0,
+ "refuted": 0,
+ "unit": "R07a",
+ "verdicts_in_ledger": 10
+}

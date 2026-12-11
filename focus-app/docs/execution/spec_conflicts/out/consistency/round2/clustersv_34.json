@@ -1,0 +1,66 @@
+[
+ {
+  "case": "166",
+  "ids": [
+   "P21-11",
+   "P21-13"
+  ],
+  "verdict": "AGREE",
+  "what": "P21-13's correction now lists NAIVE_DATETIME/BAD_DATETIME among the fixture-file reasons (copying 09 line 46), which is exactly what P21-11's rewritten rule 19 (lines 132-134, 153) makes a naive or unparseable fixture OBSERVED_AT_UTC record when the feed is FAILED. The two edit different lines of prompts/21 (132-134, 153, 173 vs 283-284), both recommend page 09, and neither removes anything the other relies on; NOT_INSTALLED/QUERY_MISSING are kept without the false 09 citation, and NAIVE_DATETIME stays a row code for other timestamps as P21-11's line 173 keeps it.",
+  "file": "",
+  "lines": "",
+  "combined": ""
+ },
+ {
+  "case": "167",
+  "ids": [
+   "P22-20",
+   "X-TEST-18",
+   "P22-12",
+   "X-ACC-14",
+   "X-ACC-17"
+  ],
+  "verdict": "TOGETHER",
+  "what": "All five corrections still edit the header lines 7-8 of prompts/22 and do not conflict in substance: P22-12 drops A97 (so P22-20's old text 'A97,\\n> A129...' would no longer match), P22-20 and the optional part of X-ACC-17 both add A128 (must appear once), P22-20 adds A136, X-TEST-18/P31-10 (re-ruled, its final correction itself names this combined edit) adds A123 and A126, and X-ACC-14 adds C30, C50, C51 to the Requirement IDs. They must be applied as one edit; P22-12's other edits (lines 29, 372-373, 427) and X-TEST-18's new test rows are separate.",
+  "file": "prompts/22_SCORING_AND_ROLLUPS.md",
+  "lines": "7-8",
+  "combined": "> **Requirement IDs:** C30, C31, C39, C50, C51, C52, C53, C54, C55, C67 · **Acceptance cases:** A57, A58, A59, A60, A84, A85, A86,\n> A123, A126, A128, A129, A130, A131, A136"
+ },
+ {
+  "case": "168",
+  "ids": [
+   "P22-13",
+   "P26-06"
+  ],
+  "verdict": "AGREE",
+  "what": "P26-06 has been rewritten to defer lines 188-194 of prompts/26 entirely to P22-13's single call 'result = focus.performance.rollup.rollup(level, key, period, start, end, scope)' (stage 22 selects and pools rows; the summarize sketch is dropped), and edits only line 197, which P22-13 does not touch (line 197 lies after the closing fence at 195). The new line 197 names rollup.rollup with score.pooled and score.status_and_score, which matches prompts/22 lines 270-276, and says the module only checks scope and labels the result, as P22-13's comment does; no line has two texts and both give row selection to stage 22.",
+  "file": "",
+  "lines": "",
+  "combined": ""
+ },
+ {
+  "case": "169",
+  "ids": [
+   "P23-05",
+   "P23-03"
+  ],
+  "verdict": "TOGETHER",
+  "what": "No conflict in substance: P23-03 now adopts P23-05's signature freeze_recognition(unit, accepted_at_utc, policy) (no cs_facts, gate date carried in the signed payload) and P23-05's parenthetical, so lines 53 and 166 agree. But both corrections edit prompts/23 line 53 with different wording (P23-05 only the parenthetical, P23-03 the signature plus the parenthetical), so they must be applied as one edit of that line; lines 166 and 169-170 are P23-05's alone.",
+  "file": "prompts/23_RECOGNITION_AND_PROGRESSION.md",
+  "lines": "53",
+  "combined": "| `focus/analytics/points.py` | `behind_factor(valuation_date, effective_gate_date, policy) -> Fraction | None`; `effective_gate_date(basis, source_gate_date, policy)`; `recognition_value(spm, factor, policy) -> Fraction`; `freeze_recognition(unit, accepted_at_utc, policy)` (created and called by stage 19 at acceptance; stage 23 tests and extends it). |"
+ },
+ {
+  "case": "170",
+  "ids": [
+   "P28-03",
+   "P24-09",
+   "P28-02"
+  ],
+  "verdict": "TOGETHER",
+  "what": "The re-ruled P28-03 now uses the same helper name and condition as P24-09 ('if not p.enrolled_at(week) or p.status_at(week) == \"EXCLUDED\":', enrolled_at = effective decision OPT_IN at that week), so the method-name clash is gone, and P28-02 adds a data= argument to the envelope on the same line 157; all three must be applied as one edit of line 157 (P28-02's edits of lines 129 and 153 and P28-03's other edits are separate). Note for P28-02: get_player_card has no `wk` variable (its parameter is `week`), so 'game_only_block(ctx, wk)' at lines 153 and 157 needs the week resolved first; this is internal to P28-02 and does not change the combined line's other parts.",
+  "file": "prompts/28_GRIDIRON_UI.md",
+  "lines": "157",
+  "combined": "    if not p.enrolled_at(week) or p.status_at(week) == \"EXCLUDED\": return envelope(status=\"blocked\", data=game_only_block(ctx, wk), reasons=[reason(\"NOT_ENROLLED\")])"
+ }
+]

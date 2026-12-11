@@ -1,0 +1,209 @@
+[
+ {
+  "kind": "INCOMPATIBLE",
+  "ids": [
+   "P01-17",
+   "R02-01",
+   "P03-06"
+  ],
+  "file": "docs/reference/03_POLICY_REGISTRY.md",
+  "lines": "439 (also 02_ARCHITECTURE.md 42; 10_PIPELINE_AND_OPERATIONS.md 170; prompts/03_RUNTIME_HOST_AND_SECURITY.md 59, 248 and the new section 4.2 FOCUS_ROLE row)",
+  "what": "P01-17's final judgment rules that `rates` is an operator session and NOT a FOCUS_ROLE value: it relabels 02 line 42 '(operator session; not a `FOCUS_ROLE` value)' and gives preflight a ten-value list without `rates`. R02-01 rules the opposite: `rates` IS a FOCUS_ROLE value, adds it to registry line 439 and 10 line 170 and requires the prompt-03 FOCUS_ROLE row to carry it. P03-06 copies the ten values and explicitly waits for 'the single decision that reconciles R02-01 with P01-17', so the conflict is known but unresolved.",
+  "suggest": "One ruling must win before either is applied. R02-01 relies on schema/roles.yaml (rank 2: a separate focus_rate_loader login) and 02 line 31 ('Process (`FOCUS_ROLE`)'); P01-17 relies on the registry/10 lists (rank 5) and the 'operator' role of `rates build`. Since roles.yaml outranks both and 02 owns process boundaries, R02-01 has the stronger basis; then P01-17's 02 line-42 relabel is dropped, and `rates` is added to prompts/03 lines 59/248 and to P03-06's row."
+ },
+ {
+  "kind": "INCOMPATIBLE",
+  "ids": [
+   "X-SET-14",
+   "P31-04"
+  ],
+  "file": "prompts/31_ACCEPTANCE_RELEASE_OPERATIONS.md",
+  "lines": "142, 424, 447 (and docs/reference/03_POLICY_REGISTRY.md section 7 table; prompts/03 section 4.2)",
+  "what": "X-SET-14 makes FOCUS_REPOSITORY a registered deployment setting (new rows in registry section 7 and prompt 03 section 4.2), keeps `FOCUS_REPOSITORY=sql` in prompt 31 and renames the marker `-m sql` -> `-m sqlserver` on lines 176, 372, 424, 447. P31-04 rules that no setting is added and rewrites the same lines 142, 424, 447 to a pytest option (`pytest -q -m sql --repository sql`), keeping marker `sql` and deleting FOCUS_REPOSITORY. Line 447 would get two different texts, and the registry either gains the row or not.",
+  "suggest": "Pick one mechanism. P31-04's test-side selector avoids widening the closed settings list (registry rank 5 + A164) and needs no owner input; combine it with X-SET-14's marker fix: line 447 'pytest -q -m sqlserver --repository sql tests', line 424 'with `--repository sql`', lines 176/372 marker `sqlserver`; drop X-SET-14's registry and prompt-03 rows."
+ },
+ {
+  "kind": "OWNER_PREEMPTED",
+  "ids": [
+   "R03-08",
+   "R02-04",
+   "Y03-14",
+   "Q06-12",
+   "Y12-04"
+  ],
+  "file": "docs/reference/03_POLICY_REGISTRY.md",
+  "lines": "202-206 (and schema/tables/03_focus_control.yaml 83, 230-232; 08_focus_planning.yaml 13; 13_focus_analytics.yaml 45, 120, 157, 203; fixtures/policies/rebuild-v1.json 1029-1058)",
+  "what": "R03-08 waits for the owner with (a) keep: delete registry rows 203-205 and their bundle keys, set the schema retention notes to 'forever' (08 line 13, 03_focus_control 83/232, 13_focus_analytics 45/120/157/203), line 206 -> 'Twin builds and twin cells (rebuildable).'; or (b) delete: dated owner decision, new kinds and purge procedures. R02-04 firmly applies (a) (deletes rows 202-205, the keys, the schema notes) and even counts its key deletions 'together with ruling R03-08' as if decided; Y03-14 firmly applies a variant of (a) for worker runs/outbox; Q06-12 and Y12-04 firmly set 13_focus_analytics lines 45/120/157/203 to forever and rewrite line 206 with texts different from (a).",
+  "suggest": "Either withdraw the owner question (the firm rulings rest on D-21, rank 1, which R03-08's own judgment also cites) and mark R03-08 resolved as (a), or hold R02-04/Y03-14/Q06-12/Y12-04 until the owner answers; also settle one text for line 206."
+ },
+ {
+  "kind": "INCOMPATIBLE",
+  "ids": [
+   "R02-04",
+   "Y03-14"
+  ],
+  "file": "docs/reference/03_POLICY_REGISTRY.md",
+  "lines": "204-205 (and fixtures/policies/rebuild-v1.json 1041-1052; lines 24, 28, 651)",
+  "what": "R02-04 deletes registry rows 202-205 (including retention.worker_run_keep_days and retention.outbox_keep_days_after_delivery) and the four keys from rebuild-v1.json now, and lowers the counts (161->157, 288->284, 126->122). Y03-14 keeps rows 204-205, appends ' Reserved: no purge exists; rows are kept (D-21).', changes their consumer to 'none' and removes the keys from the bundle only 'at the next policy revision'. One deletes the rows the other rewrites and keeps.",
+  "suggest": "Both rest on D-21; R02-04 is the reconciled, wider ruling and adjusts all counts, so apply R02-04 and drop Y03-14's registry/bundle part (its schema edits are the same as R02-04's apart from the '(D-21)' wording)."
+ },
+ {
+  "kind": "INCOMPATIBLE",
+  "ids": [
+   "R02-04",
+   "Q06-05"
+  ],
+  "file": "docs/reference/03_POLICY_REGISTRY.md",
+  "lines": "207 (and docs/reference/10_PIPELINE_AND_OPERATIONS.md 347, 352; schema/tables/03_focus_control.yaml 267, 281)",
+  "what": "Q06-05 rewrites line 207 so that retention.minimum_keep_days is the 'Lower bound for the keep period of the TEAM_INFERENCE and DURATION_EVIDENCE purges only (10 section 12)', with consumer focus/retention.py. R02-04 removes the TEAM_INFERENCE, DURATION_EVIDENCE and SOURCE_ROWS kinds from CK_RetentionRun_Kind and the CLI, and deletes page 10 row 347 (the TEAM_INFERENCE/DURATION_EVIDENCE row that is the only user of the minimum). After R02-04, Q06-05's new text describes purges that no longer exist.",
+  "suggest": "Under R02-04 (D-21) the key has no purge left to bound; line 207 should say so (e.g. 'Reserved: no purge reads it; the projection purges refuse periods under 7 days') or the key goes with the other deleted retention keys; Q06-05's page-10 line-352 wording ('its own minimum (7 days for the projection purges)') stays compatible."
+ },
+ {
+  "kind": "INCOMPATIBLE",
+  "ids": [
+   "R02-04",
+   "P20-23"
+  ],
+  "file": "prompts/20_PRESHIFT_PIPELINE.md",
+  "lines": "section 4, new row after line 51 (and docs/reference/10_PIPELINE_AND_OPERATIONS.md 187; schema/tables/03_focus_control.yaml 281)",
+  "what": "P20-23 adds the deliverable row for focus/retention.py: 'run(kind, apply) for kinds PLAN_READ_MODEL, SNAPSHOT_PROJECTION, EVALUATION_EVIDENCE, TEAM_INFERENCE, DURATION_EVIDENCE, SOURCE_ROWS, ALL'. R02-04 removes TEAM_INFERENCE, DURATION_EVIDENCE and SOURCE_ROWS from the schema kind check and from the `retention --kind` list of page 10 line 187. Stage 20 would be told to build three kinds that the schema refuses.",
+  "suggest": "Combined: P20-23's row lists 'PLAN_READ_MODEL, SNAPSHOT_PROJECTION, EVALUATION_EVIDENCE, ALL (10 section 12; stage 25 adds the Gridiron kinds)'; R02-04 follows D-21 (rank 1)."
+ },
+ {
+  "kind": "INCOMPATIBLE",
+  "ids": [
+   "R02-04",
+   "P01-25"
+  ],
+  "file": "docs/reference/03_POLICY_REGISTRY.md",
+  "lines": "423 (with 24, 28, 651)",
+  "what": "P01-25 sets line 423 to '123 values (86 `fixture_default`, 37 `demo_default`, across the four bundles)', counted on the current bundles. R02-04 deletes four fixture_default keys from rebuild-v1.json (lines 202-205 are all fixture_default) and updates the counts on lines 24, 28 and 651 but not line 423, so with both applied line 423 is wrong again (it would be 119: 82 fixture_default + 37 demo_default).",
+  "suggest": "If R02-04 is applied, P01-25's text becomes '119 values (82 `fixture_default`, 37 `demo_default`, across the four bundles)'; recount if R03-08 or Y03-14 change the key set differently."
+ },
+ {
+  "kind": "DUPLICATE",
+  "ids": [
+   "Q06-12",
+   "Y12-04"
+  ],
+  "file": "docs/reference/03_POLICY_REGISTRY.md",
+  "lines": "206 (and schema/tables/13_focus_analytics.yaml 45, 120, 157, 203)",
+  "what": "Same difference (AdditionProposal/Scenario/Explanation/DispatchCheck carry 90/400-day retention notes that D-21, the triggers and 09_retention.sql forbid) ruled twice on the same basis. Q06-12 writes 'retention: forever' and line 206 'Twin cells (rebuildable).' (plus 04_focus_source_runs.yaml line 212); Y12-04 writes 'retention: forever (D-21)' and line 206 'Twin cells (rebuildable); scenarios and explanations are kept (D-21).' Same meaning, different text on the same lines.",
+  "suggest": "Fold into one: schema notes 'retention: forever (D-21)'; line 206 'Twin cells (rebuildable); scenarios and explanations are kept (D-21).'; keep Q06-12's 04_focus_source_runs.yaml line 212 edit. (R03-08 (a) proposes a third text for line 206.)"
+ },
+ {
+  "kind": "OVERLAP",
+  "ids": [
+   "P20-09",
+   "P20-10"
+  ],
+  "file": "docs/reference/03_POLICY_REGISTRY.md",
+  "lines": "191 (and prompts/20_PRESHIFT_PIPELINE.md 314)",
+  "what": "Both change 'accepted' to 'finalized' in the late-risk alert. Line 191: P20-09 -> 'If no executable plan has finalized (focus.usp_FinalizePlanAcceptance committed) this many minutes before the shift starts, ...'; P20-10 (ruling of WB-04) -> 'If the executable plan is not finalized this many minutes before the shift starts, ...'. Prompt 20 line 314: P20-09 'GIVEN no executable finalize 5 minutes before the shift (including a plan accepted but not finalized)' vs P20-10 'GIVEN no executable finalize 5 minutes before the shift'. Same meaning, two texts for the same lines.",
+  "suggest": "Apply once with P20-09's fuller texts for line 191 and prompt 20 line 314; the rest of P20-10 (13 lines 188/190, prompt 20 line 300, 03_focus_control.yaml line 150) is unaffected."
+ },
+ {
+  "kind": "DUPLICATE",
+  "ids": [
+   "R12a-15",
+   "R12c-10"
+  ],
+  "file": "docs/reference/03_POLICY_REGISTRY.md",
+  "lines": "357 (and docs/reference/12_GRIDIRON.md 171)",
+  "what": "Same difference (the evidence-lag rationale says 'longest shift' though S3, 420 min, is the shortest; 12 line 815 fixes > 8 h) ruled twice. R12a-15: 357 -> 'must exceed 8 hours (the week's last shift, S3, plus authorized overtime)', 171 -> '...exceed 8 hours: the week's last shift (S3, 420 min, which runs past the week end) plus authorized overtime (60 min)'. R12c-10: 357 -> 'must exceed the shift that crosses the week end (S3, 420 min) plus authorized overtime (60 min), i.e. > 8 h.', 171 -> 'the shift that crosses the week end plus authorized overtime (S3 420 min + 60 min)'. Same meaning, different texts.",
+  "suggest": "Fold into one id and apply one text per line (e.g. R12c-10's, which keeps 12's parenthetical)."
+ },
+ {
+  "kind": "OVERLAP",
+  "ids": [
+   "P31-07",
+   "WB-20"
+  ],
+  "file": "docs/reference/03_POLICY_REGISTRY.md",
+  "lines": "380",
+  "what": "Both rescope the sentence 'Every open decision is in a bundle's `open_decisions` list'. P31-07 replaces only that clause ('...that gates a policy key is in ...; the others are in the table below and in `04` §4 and §8') and leaves '(OD-18 … OD-21 included — nothing is tracked only in prose)', which then contradicts it; WB-20 replaces the whole line ('...whose policy key carries authority `open_decision` ... raises a live POLICY gap; ... fixture or demonstration defaults are listed at the end of this section, and those without a policy key (DEC-24, DEC-25, DEC-36) are only on the decisions register (`04` §4)'). Compatible only as one edit.",
+  "suggest": "Use WB-20's whole-line text and end it with '(`04_DECISIONS_AND_LESSONS.md` §4 and §8)' to keep P31-07's reference to §8."
+ },
+ {
+  "kind": "OVERLAP",
+  "ids": [
+   "P01-20",
+   "X-POL-V01"
+  ],
+  "file": "docs/reference/03_POLICY_REGISTRY.md",
+  "lines": "656",
+  "what": "P01-20 appends after '... in its named module and nowhere else for rules.' the sentence ' A key whose named module is not built yet is reported pending, not failed; stage 31 fails on any key still pending.' X-POL-V01 replaces the same ending with '... nowhere else for rules (Gridiron keys: the key string is read only in focus/gridiron/policy.py and its accessor is used for rules only in the named module).' Both edit the same sentence end.",
+  "suggest": "Combined: '... in its named module and nowhere else for rules (Gridiron keys: the key string is read only in focus/gridiron/policy.py and its accessor is used for rules only in the named module). A key whose named module is not built yet is reported pending, not failed; stage 31 fails on any key still pending.'"
+ },
+ {
+  "kind": "DUPLICATE",
+  "ids": [
+   "P03-16",
+   "P01-13",
+   "R12c-01",
+   "R11a-09"
+  ],
+  "file": "docs/reference/03_POLICY_REGISTRY.md",
+  "lines": "section 7 table (insertions after 430, 450, 459, 461)",
+  "what": "Missing allowlist rows are added several times, at different places and with different wording: FOCUS_GRIDIRON_ENABLED by P03-16 (and P24-20, after line 459), P01-13 (after 430) and R12c-01 (after 450); FOCUS_TRUSTED_PROXY_SECRET_REF by P03-16, P01-13 and R11a-09 (after 461); FOCUS_SQL_PORT and FOCUS_SQL_ODBC_DRIVER by P03-16 and P01-13. Same change for the same reason (the closed list lacks names that 11, 12 and prompt 03 define); applied as written the table would hold two or three rows per setting.",
+  "suggest": "Apply once, using P03-16's four rows (fullest texts: 'secret ref: yes', 401 UNTRUSTED_PROXY, A91, plus P24-20's 'Gridiron also needs policy `gridiron.enabled`'), each placed by its neighbour row; drop the registry parts of P01-13, R12c-01 and R11a-09."
+ },
+ {
+  "kind": "DUPLICATE",
+  "ids": [
+   "X-DEC-05",
+   "R03-03"
+  ],
+  "file": "docs/reference/03_POLICY_REGISTRY.md",
+  "lines": "after 474 (and prompts/03_RUNTIME_HOST_AND_SECURITY.md section 4.2, after line 118)",
+  "what": "Same difference (DEC-24/X-03 require FOCUS_AUTO_PLAN_CHURN, built off, but neither settings list has it) recorded twice and ruled twice. Both add a FOCUS_AUTO_PLAN_CHURN | false row after the FOCUS_AUTO_ACCEPT row of the registry and a row in prompt 03 section 4.2, with slightly different wording ('evaluator environment only' vs 'off until the owner decides DEC-24; read by the evaluator').",
+  "suggest": "Fold into one id; one row each in the registry and in prompt 03."
+ },
+ {
+  "kind": "DUPLICATE",
+  "ids": [
+   "P01-13",
+   "P03-06",
+   "P03-15"
+  ],
+  "file": "prompts/03_RUNTIME_HOST_AND_SECURITY.md",
+  "lines": "section 4.2 table (after line 83)",
+  "what": "P01-13 adds section 4.2 rows for FOCUS_ROLE, FOCUS_STAGE_RECEIPT, FOCUS_STAGE_COMMAND, FOCUS_PIPELINE_KEY, FOCUS_LOG_FORMAT, FOCUS_GRADING_POLICY_ID and FOCUS_GRIDIRON_POLICY_ID 'with the registry's defaults'. P03-06 (reconciled) adds the FOCUS_ROLE row and P03-15 adds the other six rows, for the same reason (names in the registry allowlist missing from prompt 03). P03-06 lists the corrections it replaces but not P01-13, so each row would be added twice.",
+  "suggest": "Keep P03-06 and P03-15's explicit rows; drop P01-13's prompt-03 row list (its line-75 sentence edit stays)."
+ },
+ {
+  "kind": "OVERLAP",
+  "ids": [
+   "X-MOD-11",
+   "P15-08",
+   "R05-07"
+  ],
+  "file": "docs/reference/02_ARCHITECTURE.md",
+  "lines": "71-72",
+  "what": "All move urgency/comparator to stage 14 in the architecture map, with different edits to row 72. X-MOD-11: add comparator.py to the stage-14 row (line 71) and change 'optional CP-SAT probes, comparator' -> 'optional CP-SAT probes (comparator from stage 14)'. P15-08 (ruling of X-MOD-01): stage column '15, 17' -> '14 (urgency, comparator), 15, 17'. R05-07: module list -> '(`comparator`, `urgency` (stage 14); `orchestrator`, `greedy`, `repair`, ...)' and stage column '15, 17' -> '14, 15, 17'. Same meaning, but the stage cell gets two texts and comparator would appear in rows 71 and 72.",
+  "suggest": "One edit: line 72 '| `focus/engine/max/optimizer/` (`comparator`, `urgency` (stage 14); `orchestrator`, `greedy`, `repair`, `continuity`, `neighborhoods`, `solver`) | Rich MAX: seed, economic redispatch, delay repair, neighborhoods, repair mode, optional CP-SAT probes (comparator from stage 14) | 14, 15, 17 |'; skip X-MOD-11's line-71 addition (or keep it and leave comparator out of row 72's list)."
+ },
+ {
+  "kind": "OVERLAP",
+  "ids": [
+   "P26-09",
+   "WB-05"
+  ],
+  "file": "docs/reference/02_ARCHITECTURE.md",
+  "lines": "255-256",
+  "what": "Both add `--rebuild` and the signer to the rebuild command on lines 255-256, for the same reason (10 line 180 makes `project --plan` verify-only; `--rebuild` runs as signer). P26-09: '(`python -m focus.cli project\\n --plan <id> --rebuild`, signer role)'; WB-05: '(`python -m focus.cli project --plan <id> --rebuild`, signer environment)'. Same change, two texts.",
+  "suggest": "Apply once: '(`python -m focus.cli project --plan <id> --rebuild`, signer role)' (10 line 180 says 'signer'); P26-09's prompt-26 edit stays."
+ },
+ {
+  "kind": "OVERLAP",
+  "ids": [
+   "R11a-14",
+   "P03-08",
+   "P03-09"
+  ],
+  "file": "prompts/03_RUNTIME_HOST_AND_SECURITY.md",
+  "lines": "100, 240-241",
+  "what": "R11a-14's own correction (on the registry page at line 453) still rewrites prompt 03 line 100 to 'Default compute budget when a CLI command gives none, and maximum compute budget', which keeps the maximum setting FOCUS_WORKER_MAX_BUDGET_SECONDS. P03-08/P03-09 (reconciled) delete that setting and give a combined line 100 that only borrows R11a-14's first clause. P03-08 says its combined text supersedes, but R11a-14's row was not updated, so applying it literally reinstates the maximum setting.",
+  "suggest": "Apply P03-08's combined text for prompt 03 lines 100 and 240-241; from R11a-14 apply only registry line 453 and the 'required in API bodies' clause, and amend its row to point to P03-08."
+ }
+]

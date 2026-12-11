@@ -1,0 +1,7 @@
+# Corrections proposed for `docs/sql/12_focus_performance.md` (1)
+
+In line order. Part of the register in [`../../SPEC_CONFLICTS.md`](../../SPEC_CONFLICTS.md); the file itself: [`docs/sql/12_focus_performance.md`](../../../../../docs/sql/12_focus_performance.md). Nothing has been applied.
+
+| line | id | checked by | correction |
+| ---: | --- | --- | --- |
+| 40 | [R08-01](../detail/R08.md#r08-01) | final judgment, reconciled | schema/tables/12_focus_performance.yaml line 17: 'kind + goal-set + policy identity; revisions of one series supersede each other.' -> 'GOAL:<team>:<shift id>:<grading policy key> or AGG:<level>:<key>:<period>:<start>:<end> (the policy key, never a goal-set, evidence or policy hash); revisions of one series supersede each other; a changed goal set, evidence or policy revision appends a revision, never a new series.' Line 8: 'only when the evidence changed.' -> 'only when the evidence, goal set or policy changed.' Then run python tools/schema_tool.py generate (this regenerates docs/sql/12_focus_performance.md lines 40 and 52 and sql/ddl/12_focus_performance.sql lines 238 and 241; do not hand-edit them). docs/reference/10_PIPELINE_AND_OPERATIONS.md line 62: '`Evaluation` revision (only when evidence changed)' -> '`Evaluation` revision (only when evidence, goal set or policy changed)'; line 185: 'evaluations appended (only when evidence changed)' -> 'evaluations appended (only when evidence, goal set or policy changed)'. |

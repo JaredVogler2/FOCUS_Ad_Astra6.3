@@ -1,0 +1,64 @@
+[
+ {
+  "case": "061",
+  "ids": [
+   "Q02-V01",
+   "Q06-07",
+   "Q02-10"
+  ],
+  "verdict": "TOGETHER",
+  "what": "The re-ruled Q06-07 (R10-22) withdrew its own source-head clause and comment and now points to Q02-V01's combined text for 09_retention.sql lines 56-57 and 68-69, so the doubled predicate the checkers feared is gone and the SAME concern is resolved (the source-head half of R10-22 is the same change as Q02-V01, now carried by one text). Q02-10 (Y05-03) still states its edit of lines 66-69 only descriptively ('add the two NOT EXISTS clauses' for source head, current plan head and plans accepted in the last 30 days), which Q02-V01's explicit text already contains; the three agree in substance but touch the same lines and must be applied as one edit with Q02-V01's wording. Y05-03's other edits (YAML 05 line 24, YAML 06 line 91, registry 201, page 10 line 345) do not touch these lines.",
+  "file": "sql/programmability/09_retention.sql",
+  "lines": "56-57 and 68-69 (focus.usp_PurgeSnapshotProjections)",
+  "combined": "sql/programmability/09_retention.sql, applied ONCE (this is Q02-V01's text; R10-22/Q06-07 part (2) only points to it, Y05-03/Q02-10's descriptive 'add the two NOT EXISTS clauses' is satisfied by it and is not applied separately). Lines 56-57 -> '-- Snapshot projections (every focus table named Snapshot<Something> with a SnapshotId column) of snapshots older than\n-- @KeepDays that are not a source head's snapshot and that no current plan head (nor a plan accepted in the last 30 days)\n-- uses. focus.Snapshot itself (the immutable payload) is never deleted here.' Lines 68-69 -> '    WHERE s.CreatedAtUtc < @cutoff\n      AND NOT EXISTS (SELECT 1 FROM focus.SourceHead AS sh WHERE sh.SourceRunId = s.SourceRunId)\n      AND NOT EXISTS (SELECT 1 FROM focus.PlanHead AS h JOIN focus.PublishedPlan AS p ON p.PlanId = h.PlanId WHERE p.SnapshotId = s.SnapshotId)\n      AND NOT EXISTS (SELECT 1 FROM focus.PublishedPlan AS p WHERE p.SnapshotId = s.SnapshotId AND p.AcceptedAtUtc >= DATEADD(day, -30, SYSUTCDATETIME()));' Y05-03's other edits (S05 YAML line 24, S06 YAML line 91, registry line 201, page 10 line 345) stand unchanged beside it; the test cases go into sql/tests/13_retention_test.sql (see case 064)."
+ },
+ {
+  "case": "062",
+  "ids": [
+   "R02-04",
+   "Y09-03",
+   "Q06-07",
+   "Q02-V01",
+   "Q02-10",
+   "Q06-11"
+  ],
+  "verdict": "AGREE",
+  "what": "R02-04 item (10) now says this ruling adds, removes and widens no purge in 09_retention.sql, names Y09-03/Q06-07 (lines 15-27), Q02-V01/Q02-10 (lines 56-57, 68-69) and Q06-11 as the rulings that edit the file, and leaves the list open; each of those only narrows an existing purge (extra NOT EXISTS, a grace parameter, a corrected eligible count and a transaction) and adds no delete, so nothing conflicts with R02-04's keep ruling. R02-04's other edits in the same pages (registry rows 202-205, page 10 rows 347-348 and line 187, 03 YAML line 267 'PLAN_READ_MODEL (plan read models and twin cells)') sit on different lines from Q02-10's registry 201 / page 10 345 and match Q06-11 keeping Kind 'PLAN_READ_MODEL' for the twin receipt. Minor, not a conflict: Q06-11 asks for 'a twin purge call to sql/tests' without naming a file; it can go into the new sql/tests/13_retention_test.sql (case 064), whose schema-guide row would then need a clause on the twin purge."
+ },
+ {
+  "case": "063",
+  "ids": [
+   "Y09-03",
+   "Q06-07",
+   "Q02-V01",
+   "Q02-10",
+   "R10-18"
+  ],
+  "verdict": "AGREE",
+  "what": "(1) 09_retention.sql today uses 51901-51906 only (grep THROW 519: 51901, 51903, 51906 for keep days; 51902, 51904, 51905 RETENTION_LOCK_UNAVAILABLE), so the new 51907 of Y09-03 = R10-22 is free and R10-18 only cites the three existing lock numbers in its page-10 line 54 text, adding none; no number is taken twice. (2) sql/tests holds 01-12 and no retention test; Y09-03/R10-22 name the new file 13_retention_test.sql and say the snapshot cases of Q02-V01 and Q02-10 go into it; Q02-V01's 'add one case to the SQL retention tests' is merely less specific and Y05-03 asks for no test, neither names another or a non-existent file. (3) Nothing in Q02-V01, Y05-03 or R10-18 touches lines 15-27 of usp_PurgePlanReadModel, and R10-22 carries the same procedure text as Y09-03 word for word."
+ },
+ {
+  "case": "064",
+  "ids": [
+   "Y09-03",
+   "Q06-07",
+   "Q02-V01",
+   "Q02-10"
+  ],
+  "verdict": "TOGETHER",
+  "what": "Y09-03 and R10-22 (Q06-07) carry the identical test item: one new file sql/tests/13_retention_test.sql and one schema-guide row after docs/sql/00_SCHEMA_GUIDE.md line 156 (the 12_economics row; the file is the one docs/sql page that may be hand-edited). Q02-V01 still says only 'add one case to the SQL retention tests' and Y05-03 names no test at all, although the guide row claims the file proves the 30-day keep; no conflict, but the file and the row must be created once with all cases, including a 30-day case that no ruling now spells out.",
+  "file": "sql/tests/13_retention_test.sql (new) and docs/sql/00_SCHEMA_GUIDE.md",
+  "lines": "new file; insert after 00_SCHEMA_GUIDE.md line 156",
+  "combined": "Create ONE new file sql/tests/13_retention_test.sql (no file 13 exists today; tools/verify_sql_server.sh picks it up by its glob sql/tests/[0-9][0-9]_*.sql) holding: (a) Y09-03 = R10-22 (Q06-07): a plan accepted longer ago than the keep period and replaced as head 5 minutes ago is not purged with @GraceMinutes = 60; the same plan replaced 61 minutes ago is purged; @GraceMinutes NULL or negative is refused with 51907 READ_MODEL_GRACE_INVALID; (b) Q02-V01: a source-head snapshot older than the keep period with no plan on it is not purged; after the source head moves it is; (c) Q02-10 (Y05-03): a snapshot older than the keep period used only by a non-head plan accepted less than 30 days ago is not purged; once that plan is older than 30 days it is. docs/sql/00_SCHEMA_GUIDE.md: insert ONCE after line 156 (the 12_economics_rate_table_test.sql row): '| `13_retention_test.sql` | Plan read-model purge keeps current heads and a plan replaced as head inside the grace window (D-24); snapshot-projection purge keeps the source head, current plan heads and plans accepted in the last 30 days |'. Q02-V01's 'add one case to the SQL retention tests' and Y09-03/R10-22's '(The snapshot cases of Q02-V01 and Q02-10 go into the same file.)' both mean this file and this row; neither is applied as a second file or row."
+ },
+ {
+  "case": "065",
+  "ids": [
+   "R02-04",
+   "Q02-10",
+   "Y09-03"
+  ],
+  "verdict": "AGREE",
+  "what": "The round-2 incompatibility (R02-04 item (10) calling 09_retention.sql unchanged apart from Q06-11) is settled: item (10) now names Y09-03's read-model grace (lines 15-27) and Q02-10's snapshot keep clauses (lines 56-57, 68-69) as edits by other rulings, says R02-04 adds no purge, and no longer closes the list. Lines 15-27 have one text (Y09-03 = R10-22) and lines 56-57/68-69 one text (Q02-V01's combined text, see case 061); nothing in Q02-10 or Y09-03 rests on a line R02-04 deletes (its deletions are registry rows 202-205, page 10 rows 347-348, YAML retention flags), and none is needs_owner; R02-04's only open owner alternative (legal hold, R10-10) concerns page 10 line 187, which neither of the others edits."
+ }
+]

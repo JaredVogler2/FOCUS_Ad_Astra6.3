@@ -1,0 +1,40 @@
+{
+ "complete": true,
+ "coverage": "Census script spec_conflicts/tools/census/X-RC.py over AGENTS/CLAUDE/README, prompts, docs/reference, 00_SCHEMA_GUIDE, schema, sql/programmability (incl. generated triggers), sql/tests, sql/seed, fixtures/policies, fixtures/economics, tools, .github: 8473 occurrences (7714 code, 643 THROW, 40 THROW ranges, 74+ HTTP), 1914 distinct things, catalogs parsed (09 s8 133 codes, 07 s10 70, 11 s5.2 36, 06 183). 215 candidates in 11 groups (T1 number two meanings, T2 cited not raised, T4 cited with other code, T5 ranges vs raised, C1 two effects, C2 gap-context code not in catalog, C3 listed never used, C4 near alias, C6 HTTP code not in 11 s5.2, C7 stated counts, C8 table gap code not in 09 s8, C9 disposition vs 09 s8 = 0). Manual reads: every THROW number cited by a page/prompt checked against the SQL message (all consistent); prompts 05-14 section 8 failure tables vs 09 s8/07 s10/06; run rejection codes (09 s2.2 vs prompt 06 vs YAML); dispatch, crew and V5 codes vs 07 s10; HTTP statuses vs 11 s5.2; CLI exit codes vs the 10 s6 exit map; SQL header error ranges vs 00_SCHEMA_GUIDE s6 and schema_tool.py.",
+ "findings_in_ledger": 23,
+ "golden": [
+  {
+   "match": true,
+   "printed": "22 generated lifecycle triggers (errors 52050–52071)",
+   "recomputed": "52050..52071 raised in 01_append_only_triggers.sql = 22 numbers",
+   "what": "Gridiron generated lifecycle trigger count",
+   "where": "docs/reference/12_GRIDIRON.md:610-611"
+  },
+  {
+   "match": true,
+   "printed": "9 corruptions -> 52033–52041",
+   "recomputed": "52033..52041 = 9 THROWs in usp_CheckGameResult, one per corruption in the same order",
+   "what": "usp_CheckGameResult corruption numbers",
+   "where": "prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md:334"
+  },
+  {
+   "match": false,
+   "printed": "(reserved)",
+   "recomputed": "51701-51703 (usp_InsertScenarioSnapshot) and 51750-51755 (S13 triggers) raised",
+   "what": "51700–51799 range status",
+   "where": "docs/sql/00_SCHEMA_GUIDE.md:103"
+  },
+  {
+   "match": true,
+   "printed": "51201–51207, 51250",
+   "recomputed": "usp_InferMechanicTeams throws 51201..51207; TR_TeamInference_Sealed 51250",
+   "what": "Team inference error numbers",
+   "where": "docs/reference/07_CERTIFICATION_AND_ELIGIBILITY.md:629"
+  }
+ ],
+ "not_covered": "",
+ "notes": "23 findings recorded (X-RC-01..23). About 194 candidates dropped: generated-trigger reuse of one number for DELETE and UPDATE of the same table (7), range endpoints read as numbers (22), THROW citations whose wording matched the SQL meaning (21), block allocations with gaps (29), same-row or explained effects (4), column names/statuses picked up by the gap-context heuristic (77), listed-only notes with no contradicting use (2), near-alias names that are distinct concepts (16), *_NOT_FOUND covered by the 11 s5.2 wildcard and readiness/ECONOMICS_RESTRICTED (9), the eight-cause count (consistent with OD-21) (2), non-code table cells (5).",
+ "statements_checked": 8473,
+ "unit": "X-RC",
+ "verdicts_in_ledger": 0
+}

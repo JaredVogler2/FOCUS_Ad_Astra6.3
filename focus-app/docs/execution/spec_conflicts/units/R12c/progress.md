@@ -1,0 +1,2 @@
+- done: §13 API vs page 11; §14 UI tokens/contrast recomputed (all match); §16 cases vs 13 (texts identical) and personas vs 11 -> R12c-01..05
+- done: §15 all 60 keys vs gridiron-v1.json and 03 §4a (value/unit/authority/ref/consumer all match), validation and settings; §17 C-01..C-54 against schema/roles/catalog; §18 OD and P-01..P-06 against 04, schema, roles.yaml, prompt 22 -> R12c-06..13

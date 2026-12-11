@@ -1,0 +1,5 @@
+- done: §2.2/§2.3/§3 vs schema 03_focus_control (PipelineRun, PipelineStep, WorkerRun) and §5 worker kinds; findings R10-01..06
+- done: §12 retention vs 09_retention.sql/schema; §8 health vs 11; §4 status vs 11; §6 rates and gridiron CLI vs 02/05/09/12; §9 C-IDs; step budget ref. R10-07..16
+- done: §2.2 reason codes vs 03_publication.sql/04_commitments.sql/11; §7 CI vs tools; §2.1 schedule vs 03/02/shift policy (recomputed crons, evaluate times). R10-17..20
+- done: grants (roles.yaml/90_roles) vs §2.3 step claims, §5 workers; §10 monitoring wording; §12 purge exclusions; schema 09_focus_publication AcceptedAtUtc. R10-21..25
+- done: twin_build enqueue grant (R10-26); §1, §7, §8, §11, §13 checked against 03/04/16/11; whole page covered

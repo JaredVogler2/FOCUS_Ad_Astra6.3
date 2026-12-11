@@ -1,0 +1,40 @@
+{
+ "complete": true,
+ "coverage": "prompts/00_READ_FIRST.md all sections; AGENTS.md; prompts/README.md; docs/reference/00_INDEX.md, 04 (whole), 05 (whole), 08 §1-§15; catalog rows C05,C17,C37,C41-C43,C46,C49-C53,C56,C58,C59,C61-C63,C66 and cases A12,A13,A37,A57,A74,A75,A81-A84; spot checks of 06 G19, 02 §7, 07 §8.3, 12 player cards, 00_SCHEMA_GUIDE section list, fixtures/economics and fixtures/policies file list and activation keys; interface 00->01 (prompt 01 §3,§4,§6.3,§13).",
+ "findings_in_ledger": 7,
+ "golden": [
+  {
+   "match": true,
+   "printed": "2026-03-11T04:00Z",
+   "recomputed": "2026-03-11 04:00:00+00:00 (zoneinfo America/New_York)",
+   "what": "Q3 due instant for CS744 unload 2026-03-08",
+   "where": "prompts/00_READ_FIRST.md:222"
+  },
+  {
+   "match": true,
+   "printed": "5,828,243/1,440 cents",
+   "recomputed": "Fraction 5828243/1440",
+   "what": "Q3 cost per minute at $58,282.43/day",
+   "where": "prompts/00_READ_FIRST.md:223"
+  },
+  {
+   "match": true,
+   "printed": "87.1, then 86.0",
+   "recomputed": "87.111 -> 87.1; 86.000 -> 86.0",
+   "what": "Q4 score D 900, Cp 720, Uc 80; then 100-spm OOS by choice",
+   "where": "prompts/00_READ_FIRST.md:223"
+  },
+  {
+   "match": true,
+   "printed": "8, 1, 0",
+   "recomputed": "floor(0.85N) = 8, 1, 0",
+   "what": "Q7 activation caps N=10,2,1",
+   "where": "prompts/00_READ_FIRST.md:223"
+  }
+ ],
+ "not_covered": "Reference pages 01,02,03,06,07,09-12,14,16 not read whole (orientation stage names them all; only the parts cited by the self-check were checked).",
+ "notes": "Main issues are the stage 00 -> 01 execution-register interface (PROGRESS.md sections, register ownership/empty APP_ROOT, STATUS.json entry shape beyond SC-02, DECISIONS.md columns), plus a misattributed owner quote, a broken D-01 reference and an incomplete owner-words pointer.",
+ "statements_checked": 70,
+ "unit": "P00",
+ "verdicts_in_ledger": 0
+}

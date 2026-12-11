@@ -1,0 +1,14 @@
+[
+  {"kind": "OVERLAP",
+   "ids": ["R05-07", "P15-08", "X-MOD-11"],
+   "file": "docs/reference/02_ARCHITECTURE.md",
+   "lines": "71-72",
+   "what": "All three move urgency/comparator to stage 14 in the module map but edit the optimizer row (line 72) with three different texts. R05-07 rewrites the module list to '(`comparator`, `urgency` (stage 14); `orchestrator`, ...)' and the stage cell to '14, 15, 17'; P15-08 (carrying the folded X-MOD-01) sets the stage cell to '14 (urgency, comparator), 15, 17'; X-MOD-11 changes the responsibility cell to 'optional CP-SAT probes (comparator from stage 14)' and in addition adds `focus/engine/max/optimizer/comparator.py` to the stage-14 economics row (line 71), so together with R05-07 the module would be listed in two rows. They agree in substance (stage 14 builds both modules) but the stage cell cannot take two texts, and comparator must be listed in only one row.",
+   "suggest": "One combined edit of line 72: '| `focus/engine/max/optimizer/` (`comparator`, `urgency` (stage 14); `orchestrator`, `greedy`, `repair`, `continuity`, `neighborhoods`, `solver`) | Rich MAX: seed, economic redispatch, delay repair, neighborhoods, repair mode, optional CP-SAT probes (comparator from stage 14) | 14, 15, 17 |'; drop X-MOD-11's addition to line 71 (the module belongs to the optimizer package row) and P15-08's parenthesised stage cell. The prompt 15/16 parts of P15-08 and X-MOD-11 are unaffected."},
+  {"kind": "OVERLAP",
+   "ids": ["WB-05", "P26-09"],
+   "file": "docs/reference/02_ARCHITECTURE.md",
+   "lines": "255-256",
+   "what": "Both replace the same parenthesis '(`python -m focus.cli project --plan <id>`)' for the same reason (02 dropped the --rebuild flag that 10 l.180/l.370 require). WB-05 makes it '(`python -m focus.cli project --plan <id> --rebuild`, signer environment)'; P26-09, whose own difference is prompt 26 l.173, adds a secondary edit of the same passage ending ', signer role)'. The meaning is the same, but the second edit cannot apply after the first (its old text is gone) and the two wordings differ; the 02 part of P26-09 is WB-05's difference not folded together.",
+   "suggest": "Apply one text once: '(`python -m focus.cli project --plan <id> --rebuild`, signer environment)' (wording of 10 l.370); keep P26-09's prompt 26 l.173 edit and drop its 02 part as covered by WB-05."}
+]

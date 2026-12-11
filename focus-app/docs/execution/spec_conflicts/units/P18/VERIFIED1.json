@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 11,
+ "findings_in_ledger": 15,
+ "judged": 15,
+ "notes": "P18-08/09/10 share one root (prompt 19 section 6.1 validation sketch); P18-07 reduced to missing DISPATCH receipt call in prompt 19; P18-06 needs owner.",
+ "partly": 1,
+ "refuted": 3,
+ "unit": "P18",
+ "verdicts_in_ledger": 15
+}

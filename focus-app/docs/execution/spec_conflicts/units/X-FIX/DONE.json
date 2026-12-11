@@ -1,0 +1,47 @@
+{
+ "complete": false,
+ "coverage": "Census script tools/census/X-FIX.py (585 occurrences, 69 distinct things, 30 candidate groups) over seeds, cuts, scope keys, fixture/fleet names, fixture builders and their stages, policy bundles, person ids, admission/census counts, job-to-line facts, aircraft line facts, team sizes. All 30 groups read: 8 groups gave findings, 23 dropped (gridiron fixtures owned by 12_GRIDIRON; scoring-lab fleets fleet10a..25h are labelled experiments; 17 vs 18 admitted explained by prompt 06; economics_seed/build_fleet/fixture_gridiron/build_economics_rows correctly attributed; 1301 example consistent). Manually checked against 14_SYNTHETIC_FIXTURES.md: rates of the six demo lines against airline_economic_proxy.csv, due instants (DST), unpriced 90 of 509 orders, duration statistics (prompt 09), calendar facts (prompt 10), caps arithmetic, pools table (prompt 07, ref 07 §11.6), cert expiry variant against the inclusive rule, plan-of-record times (A82), policy bundle fixture values, gridiron demo seed.",
+ "findings_in_ledger": 15,
+ "golden": [
+  {
+   "match": true,
+   "printed": "90 of 509 orders",
+   "recomputed": "Qatar 787-10 75 + Turkish 787-10 15 = 90 of 509 (ticket_revenue_proxy.csv vs airline_economic_proxy.csv)",
+   "what": "unpriced open orders excluded from scale_51",
+   "where": "docs/reference/14_SYNTHETIC_FIXTURES.md:119"
+  },
+  {
+   "match": true,
+   "printed": "mean 44.5, P50 44.5, P55 45.95, P75 51.75 -> 52, P90 56.1",
+   "recomputed": "linear-interpolation percentiles give the same; ceiling 52",
+   "what": "duration statistics 30..59",
+   "where": "docs/reference/14_SYNTHETIC_FIXTURES.md:99-100"
+  },
+  {
+   "match": true,
+   "printed": "2026-11-02T05:00:00Z",
+   "recomputed": "unload 2026-10-30 + 2 days, end of local day 2026-11-01 = 2026-11-02 00:00 EST = 05:00Z",
+   "what": "1305 due instant",
+   "where": "docs/reference/14_SYNTHETIC_FIXTURES.md:31"
+  },
+  {
+   "match": true,
+   "printed": "84,372.07 / 55,264.43 / 75,960.07 / 64,281.13 / 55,340.34 / 56,508.63",
+   "recomputed": "identical rows in airline_economic_proxy.csv",
+   "what": "demo daily rates",
+   "where": "docs/reference/14_SYNTHETIC_FIXTURES.md:27-32"
+  },
+  {
+   "match": false,
+   "printed": "expires during shift-2 work",
+   "recomputed": "valid_to 2026-10-27T04:00Z > S2 end 03:00Z -> VALID",
+   "what": "cert expiring 2026-10-26 during S2",
+   "where": "docs/reference/14_SYNTHETIC_FIXTURES.md:74"
+  }
+ ],
+ "not_covered": "Line-by-line comparison of 14_SYNTHETIC_FIXTURES.md §4 certification holdings table with prompt 08/ref 07 cases, §5 job facts with prompts 11/12 examples (only spot-checked: 50501/ROOT5/CHILD5, NC3), §7 commitment deltas and the ten-job / 1,000-minute goal fixtures against prompts 16 and 22.",
+ "notes": "X-FIX-09: docs/reference/07_CERTIFICATION_AND_ELIGIBILITY.md line 691 (PROD-A S3 4 members, caps 3) also sides with prompt 07 (B) against the fixture page; page-vs-page, owner may need to decide. Census script re-runnable: SC_SPEC env var, writes occurrences.tsv and candidates.tsv.",
+ "statements_checked": 620,
+ "unit": "X-FIX",
+ "verdicts_in_ledger": 0
+}

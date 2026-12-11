@@ -1,0 +1,2 @@
+- done: 12_economics.sql procs/views vs YAML 07, roles.yaml, 90_grants, 01_append_only triggers; seed recount (94/63/12, min/max, SHAs, generator current); tests 12 and 08 assertions; pages 05 s3/s13, 09 s4.7 & s6.2-6.3, 13 A201-A212, prompts 06 s6.12/s9 and 14 s6.1a/s7, README, fixtures README, schema guide. Findings Q12-01..03
+- done: Q12-04/05 (operator code, ActivatedBy); also-files 01_source_web_app.yaml economics columns -> Q12-06/07

@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 13,
+ "findings_in_ledger": 15,
+ "judged": 15,
+ "notes": "Q90-11 and Q90-14 reduced to PARTLY (coverage gap / under-stated summary); Q90-15 recommended B (comment vs operative key, all Gridiron history is trigger-protected).",
+ "partly": 2,
+ "refuted": 0,
+ "unit": "Q90",
+ "verdicts_in_ledger": 15
+}

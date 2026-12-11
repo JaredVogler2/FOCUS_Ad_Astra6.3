@@ -1,0 +1,9 @@
+{
+ "complete": true,
+ "coverage": "Two differences noticed while the owner's economics addendum of 2026-12-04 was answered and not already in the ledger: the printed rate spread among customer pairs with open orders (recomputed from the rate table and the open-order counts), and the per-aircraft columns of the Economics and Management views (API page widget lists against the stage-27 prompt and the page's own operation rows). The other differences met on the way were already recorded by other units (Y01-01, Q12-07, R09a-12, Q12-03).",
+ "findings_in_ledger": 2,
+ "not_covered": "",
+ "notes": "Entered by the build session from the addendum's checks; recomputation script focus-app/evidence/00/economics_addendum/spread.py.",
+ "unit": "SA",
+ "verdicts_in_ledger": 0
+}

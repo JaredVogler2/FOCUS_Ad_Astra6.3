@@ -1,0 +1,33 @@
+{
+ "complete": true,
+ "coverage": "All 17 tables of schema/tables/12_focus_performance.yaml and 13_focus_analytics.yaml (purpose, grain, writer, readers, lifecycle, retention, every column comment, CHECK, key, index, FK) against each other and against FrozenGoal/RetentionRun YAML, roles.yaml, docs/reference/08 (whole), 02, 03 (retention, performance, xp, badges rows), 04 (D-18, D-19, D-33, X-list), 10 §12, 11 (tables, endpoints, §16), 12 (canonical views, P-01), 13 (A54-A62, A82-A86, A123-A131, A166-A170), 15 (§5.1, SP-B2), 16 §7; fixtures grading-demo-v1 and rebuild-v1 retention/score keys; sql/programmability 06, 09, 10 and generated triggers; sql/tests/09.",
+ "findings_in_ledger": 14,
+ "golden": [
+  {
+   "match": false,
+   "printed": "66.7 F",
+   "recomputed": "66.7 D",
+   "what": "SQL test team-shift grade for D 150, Cp 100",
+   "where": "sql/tests/09_observations_scoring_test.sql:197"
+  },
+  {
+   "match": true,
+   "printed": "87.1",
+   "recomputed": "100*(0.8*800/900+0.2*720/900)=87.11 -> 87.1",
+   "what": "08 V16 worked example",
+   "where": "docs/reference/08_SCORING_AND_PERFORMANCE.md:362"
+  },
+  {
+   "match": true,
+   "printed": "87.5 / 97.1",
+   "recomputed": "D 2400 Cp 2100 -> 87.5; D 2100 Cp 1800 Uc 300 -> 100*(0.8*1+0.2*1800/2100)=97.14 -> 97.1",
+   "what": "08 DEC-26 illustration approved addition",
+   "where": "docs/reference/08_SCORING_AND_PERFORMANCE.md:139"
+  }
+ ],
+ "not_covered": "",
+ "notes": "Prompt-only disagreement not recorded as a finding (rule: prompts go under others): Evaluation.EvaluationId is EVL-<sha256(scope|series|revision|evidence sha)> in schema/tables/12_focus_performance.yaml line 15 but EVL-sha256(scope, series, cutoff, policy hash, goal-set hash, evidence hash) in prompts/22_SCORING_AND_ROLLUPS.md line 250 (no reference page states the format). Also sql/tests/09 line 271 uses BaseKey 'correction:completion:UNIT-A1#r1' (contains #r, against the 'revision-independent' BaseKey comment) - illustrative data, not recorded.",
+ "statements_checked": 230,
+ "unit": "Y12",
+ "verdicts_in_ledger": 0
+}

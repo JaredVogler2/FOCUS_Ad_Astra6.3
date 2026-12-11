@@ -1,0 +1,2 @@
+- §6 economics (6.1-6.3) and §8 catalog vs 05/06/07/schema done (findings R09c-01..06)
+- §5 staging contract, §7 observation feeds, §9 live counts, §10 DC table, §11 modules done (R09c-07..16)

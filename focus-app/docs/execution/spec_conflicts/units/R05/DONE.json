@@ -1,0 +1,82 @@
+{
+ "complete": true,
+ "coverage": "docs/reference/05_ECONOMIC_OBJECTIVE.md all sections (1-13) and fixtures/economics/README.md: inputs vs 09 §4.7/§6.3, schema 07/08/09 yaml and the CSV fixtures (94 rows, 63 operators, range, 12 customer codes, 90/509 unpriced orders, caveat counts); comparator levels vs objective.order in rebuild-v1.json, 03, 06 and X-01; policy keys due.*, economics.*, criticality.weights_scores, COD/long-wait constants vs 03 and bundles; status fields vs 10 §4 and 11 /objective, /criticality; criticality vs 01, 04 D-29/DEC-31/L-09/L-24, 08, 15, schema PlanAircraftOutcome; decisions/lessons figures vs 04 (D-29..D-32, DEC-31/34/35, L-13, L-14, OD-06, OD-12); acceptance C27/C40-C46/C49/C58, A44-A46, A73-A77, A211/A212; sql 12_economics.sql, sql/tests 08 and 12, seed, CI check; module contract vs 02 and 03 consumers.",
+ "findings_in_ledger": 7,
+ "golden": [
+  {
+   "match": true,
+   "printed": "$114,000",
+   "recomputed": "76,000 x 1.5 = 114,000",
+   "what": "worked example schedule 1",
+   "where": "05 §5 line 104"
+  },
+  {
+   "match": true,
+   "printed": "$51,350",
+   "recomputed": "38,000 + 13,350 = 51,350",
+   "what": "worked example schedule 2",
+   "where": "05 §5 line 105"
+  },
+  {
+   "match": true,
+   "printed": "11,400,000 cents",
+   "recomputed": "7,600,000*2160/1440 = 11,400,000",
+   "what": "T1",
+   "where": "05 §10 line 227"
+  },
+  {
+   "match": true,
+   "printed": "1,335,000 cents",
+   "recomputed": "5,340,000*360/1440 = 1,335,000",
+   "what": "T2",
+   "where": "05 §10 line 228"
+  },
+  {
+   "match": true,
+   "printed": "5,828,243/1,440",
+   "recomputed": "5,828,243/1,440",
+   "what": "T3",
+   "where": "05 §10 line 229"
+  },
+  {
+   "match": true,
+   "printed": "1, 1/2, 1/4; 1, 0.5, 0.25, 0",
+   "recomputed": "same",
+   "what": "T13/T14 normalization",
+   "where": "05 §10 lines 239-240"
+  },
+  {
+   "match": true,
+   "printed": "1000000/1000000/778801/367879/1/0; first five 1000000,778801,606531,472367,367879",
+   "recomputed": "steps 0,0,1,4,58,59 -> same; exp(-14.5)*1e6=0.504 -> 1; index 59 -> 0",
+   "what": "T15 COD_DECAY",
+   "where": "05 §10 line 241, §6 line 139"
+  },
+  {
+   "match": true,
+   "printed": "$40,000",
+   "recomputed": "80,000 x 0.5",
+   "what": "ON_TIME criticality 12 h margin",
+   "where": "05 §8 line 170"
+  },
+  {
+   "match": true,
+   "printed": "18% (90 of 509)",
+   "recomputed": "75+15=90 of 509 = 17.7%",
+   "what": "unpriced share",
+   "where": "05 §3 line 33; README line 53"
+  },
+  {
+   "match": true,
+   "printed": "94 rows, 63 airlines, $39,010.36-$84,372.07; 92 'may differ' rows",
+   "recomputed": "94, 63, 39010.36-84372.07, 92",
+   "what": "rate table counts/range",
+   "where": "05 §3 line 33; README"
+  }
+ ],
+ "not_covered": "",
+ "notes": "Window end acceptance-vs-finalize (04 D-28 'end of executable acceptance') treated as covered by WB-04; COD constants-as-policy-keys by WB-01; due.* consumers by WB-06.",
+ "statements_checked": 140,
+ "unit": "R05",
+ "verdicts_in_ledger": 0
+}

@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 15,
+ "findings_in_ledger": 36,
+ "judged": 16,
+ "notes": "All 16 stage-02 contract conflicts survive; P02-06 only partly (pipe notation most plausibly shorthand). Most settled by schema YAML or building-stage prompt; none need owner.",
+ "partly": 1,
+ "refuted": 0,
+ "unit": "P02",
+ "verdicts_in_ledger": 16
+}

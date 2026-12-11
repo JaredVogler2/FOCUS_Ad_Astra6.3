@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 1,
+ "findings_in_ledger": 25,
+ "judged": 1,
+ "notes": "P24-V01 confirmed; catalog runs to A250, not A110, so the correction uses an open range (A101+).",
+ "partly": 0,
+ "refuted": 0,
+ "unit": "P24",
+ "verdicts_in_ledger": 25
+}

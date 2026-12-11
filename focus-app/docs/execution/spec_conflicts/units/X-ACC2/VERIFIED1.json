@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 4,
+ "findings_in_ledger": 7,
+ "judged": 7,
+ "notes": "OPT-06 vs OPT-01..OPT-05 count already in ledger (P31, X-ACC2); not re-added",
+ "partly": 2,
+ "refuted": 1,
+ "unit": "X-ACC2",
+ "verdicts_in_ledger": 7
+}

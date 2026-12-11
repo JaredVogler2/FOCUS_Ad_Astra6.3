@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 0,
+ "findings_in_ledger": 21,
+ "judged": 1,
+ "notes": "V01 PARTLY: discrepancy real but catalog is non-exhaustive; recommend adding --scope to catalog (A).",
+ "partly": 1,
+ "refuted": 0,
+ "unit": "X-TEST",
+ "verdicts_in_ledger": 21
+}

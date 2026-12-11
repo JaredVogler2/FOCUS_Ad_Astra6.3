@@ -1,0 +1,68 @@
+{
+ "complete": true,
+ "coverage": "Prompt 08 read whole; reference 07 whole; schema YAML 06 certification/qualification tables and CHECKs; sql/programmability/07 views; sql/tests/07 PASS coverage; fixture page 14; policy keys in fixtures/policies (values, units, authority) and registry rows; catalog rows C05/C06/C14/C22/C34/C35, A11-A14, A34, A41, A64, A243-A249; G13/G14/G15/G24 of reference 06; 09_DATA_SOURCES 2.3-2.5 and 4.8; interfaces with prompts 02 (contracts, digest_id, time helpers, Eligibility protocol), 05/06 (census, DispositionBook, admission order, ordinals), 07 (WorkforceFacts, PoolBook, VirtualSupport, RequirementsView, eligibility_projection_end, step orders), 09, 12 (RoleDemand, bundle_with_count, inspector_bundle), 13 (check_bundle, qualifies, rare_holders, match_crew), 18 (V5), 19 (dispatch codes); roles/grants for the views; decisions register (D-20, DEC-38, DEC-39, X list); gate and test feasibility; golden vectors recomputed with zoneinfo and a match_crew simulation.",
+ "findings_in_ledger": 22,
+ "golden": [
+  {
+   "match": true,
+   "printed": "2026-10-28T04:00Z",
+   "recomputed": "2026-10-28T04:00Z",
+   "what": "inclusive expiry 2026/10/27 valid_to",
+   "where": "prompts/08 line 460"
+  },
+  {
+   "match": true,
+   "printed": "18:30Z-03:00Z",
+   "recomputed": "18:30Z-03:00Z",
+   "what": "S2 2026-10-27 in UTC",
+   "where": "prompts/08 line 464"
+  },
+  {
+   "match": true,
+   "printed": "2026-11-02T05:00Z / 2028-01-01T05:00Z",
+   "recomputed": "2026-11-02T05:00Z / 2028-01-01T05:00Z",
+   "what": "valid_from 2026-11-02 / valid_to 2027-12-31",
+   "where": "reference 07 lines 651-654"
+  },
+  {
+   "match": false,
+   "printed": "missing (B:NOT_HELD OR C:REVOKED)",
+   "recomputed": "CERT_BUNDLE_HELD (revocation at e passes)",
+   "what": "gate explain 10-29 10:00Z-12:00Z with C revoked effective 12:00Z",
+   "where": "prompts/08 lines 558, 563"
+  },
+  {
+   "match": false,
+   "printed": "S2 starts at 18:00Z, part window",
+   "recomputed": "S2 starts 18:30Z, whole window; S1 is the part window",
+   "what": "reinstatement 10-29T18:00Z, S2 bundle_intervals start",
+   "where": "prompts/08 line 466"
+  },
+  {
+   "match": true,
+   "printed": "CREW_CARDINALITY; R_C=abc R_A=a_b2; veto a_only; SEARCH_BOUND",
+   "recomputed": "same (bound needs a_only present: node 3 > 2)",
+   "what": "match_crew A12 two seats / A245 veto / bound",
+   "where": "prompts/08 lines 456-457, 470-471"
+  },
+  {
+   "match": false,
+   "printed": "expires during shift-2 work",
+   "recomputed": "valid_to 2026-10-27T04:00Z after S2 end 03:00Z and OT end <= 04:00Z: never expires during S2",
+   "what": "expiry 2026-10-26 vs S2 of 10-26",
+   "where": "docs/reference/14 line 74"
+  },
+  {
+   "match": true,
+   "printed": "cut + 3 days",
+   "recomputed": "2026-10-29T10:00Z (10-29 S1 starts exactly then: not projected)",
+   "what": "projection horizon end",
+   "where": "reference 07 line 467"
+  }
+ ],
+ "not_covered": "",
+ "notes": "22 findings. Strongest: gate explain cannot pass (revocation at interval end passes); fixture page 14 disagrees with prompt/ref 07 on ROOT5 group, revocation and future-valid dates, inclusive-expiry example, native key style, QA team name, number of UNKNOWN jobs; match_crew qualifies signature vs prompt 13; JobRequirement lacks team; census job_index undefined; G14 and prompt 19 cert codes; CertId hash text vs digest_id.",
+ "statements_checked": 160,
+ "unit": "P08",
+ "verdicts_in_ledger": 0
+}

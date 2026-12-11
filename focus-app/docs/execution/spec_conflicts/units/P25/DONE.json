@@ -1,0 +1,61 @@
+{
+ "complete": true,
+ "coverage": "prompts/25 read completely; checked against 12_GRIDIRON §4, §5.1, §7.6, §9-§12, §15-§18 (lines 160-937), sql/programmability/08_gridiron.sql (all procedures/views, THROW numbers), schema/tables/14_gridiron.yaml (Season, Week, WeekRun, Fixture, GameResult, LineupSlot, Play, BoxStat, StandingRow, Award, Audit), 03_focus_control.yaml retention/role checks, sql/tests/10_gridiron_test.sql expectations, fixtures/policies/gridiron-v1.json (values, units, authorities; 12 §15 and 03 §4a tables compared programmatically: match), catalog C61-C64, A91-A94, A101-A110, 10_PIPELINE §2 E3, §2.3 outbox, §5 workers, §6 CLI and exit codes, retention table; interfaces with prompts 20, 24, 28; decisions L-56, OD-19, OD-20. Golden vectors recomputed (SplitMix64, ids, seed, first draws, week windows/DST). Round-robin claims verified by running the sketch. Calibration feasibility probed with an approximate re-implementation of the engine (sim.py).",
+ "findings_in_ledger": 20,
+ "golden": [
+  {
+   "match": true,
+   "printed": "e220a8397b1dcdaf, 6e789e6aa1b965f4, 06c45d188009454f",
+   "recomputed": "e220a8397b1dcdaf, 6e789e6aa1b965f4, 06c45d188009454f",
+   "what": "SplitMix64 seed 0 first three outputs",
+   "where": "prompts/25 line 121; 12_GRIDIRON line 422"
+  },
+  {
+   "match": true,
+   "printed": "GLG-06ca527b…, GSN-a5aa0d97…",
+   "recomputed": "GLG-06ca527b…, GSN-a5aa0d97…",
+   "what": "gridiron_demo league and season ids",
+   "where": "prompts/25 line 140; 12_GRIDIRON line 403"
+  },
+  {
+   "match": true,
+   "printed": "3643610477029687211",
+   "recomputed": "3643610477029687211",
+   "what": "seed week 1 slot 1",
+   "where": "prompts/25 line 141; 12_GRIDIRON line 404"
+  },
+  {
+   "match": true,
+   "printed": "1, 616508",
+   "recomputed": "1, 616508",
+   "what": "first draws uniform_int(0,1), uniform_int(0,999999)",
+   "where": "prompts/25 lines 141-142"
+  },
+  {
+   "match": true,
+   "printed": "0.722",
+   "recomputed": "0.722",
+   "what": "WinPct 13 of 18",
+   "where": "prompts/25 line 213"
+  },
+  {
+   "match": true,
+   "printed": "each ordered pair once",
+   "recomputed": "30 ordered pairs once each; 2 games per round with 5",
+   "what": "6 franchises / 10 weeks each ordered pair once; 5 franchises one bye",
+   "where": "prompts/25 line 211, 331"
+  },
+  {
+   "match": false,
+   "printed": "as_of 2026-11-15T12:00Z (week 8 revision expected)",
+   "recomputed": "week 8 cutoff 2026-10-07T04:00Z < as_of-28d 2026-10-18T12:00Z: outside",
+   "what": "week 8 cutoff vs lookback at gate as_of",
+   "where": "prompts/25 line 365"
+  }
+ ],
+ "not_covered": "docs/sql/14_gridiron.md (generated from the YAML) not re-read; exact engine behaviour beyond an approximate re-implementation (pass-call details, end-of-quarter try handling) not settled.",
+ "notes": "20 findings. Strongest: per-run centering breaks the 'unchanged pairs byte-identical' claim (P25-01); the gate's as_of cannot produce week 8 revision 2 (P25-02); rate_week signature lacks revision fields (P25-03); Season.ClosedAtUtc never set (P25-10); standings of later closed weeks not rebuilt in the sketch (P25-18).",
+ "statements_checked": 190,
+ "unit": "P25",
+ "verdicts_in_ledger": 0
+}

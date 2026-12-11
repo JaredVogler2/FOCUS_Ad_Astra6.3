@@ -1,0 +1,26 @@
+{
+ "complete": true,
+ "coverage": "Census script spec_conflicts/tools/census/X-CLI.py over AGENTS/CLAUDE/README, prompts, docs/reference, schema guide, schema, sql/programmability, sql/tests, sql/seed, fixtures/policies, fixtures/economics, tools, .github: 947 occurrences, 118 distinct identities (30 catalog commands, 49 commands used), 69 candidates in 37 groups. Every group read: CLI catalog 10 §6 vs every 'focus.cli' invocation in prompts and pages (commands, subcommands, flags, roles, exit codes); process-role lists (02 §2, 03 FOCUS_ROLE, 10 preflight/pipeline/worker, prompt 03, prompt 20); CI job names and gate commands (10 §7, prompts 04/05/06/20/31, verify-spec.yml, schema_tool argparse); tools references vs existence/builder; retention kinds vs schema CHECK; pytest markers; acceptance case range.",
+ "findings_in_ledger": 19,
+ "golden": [
+  {
+   "match": false,
+   "printed": "one exception (rates build)",
+   "recomputed": "stage prompts 06/07/08/25 and 09 add further exceptions (exit 1 for verification mismatch) - see X-CLI-13",
+   "what": "rates build exit 2 as 'the one exception to the exit map'",
+   "where": "docs/reference/10_PIPELINE_AND_OPERATIONS.md:176"
+  },
+  {
+   "match": false,
+   "printed": "10 roles vs 4 roles",
+   "recomputed": "FOCUS_ROLE setting lists 10 (03 registry line 439); 02 process table lists 11 incl. rates",
+   "what": "preflight --role value count",
+   "where": "docs/reference/10_PIPELINE_AND_OPERATIONS.md:170 vs prompts/03_RUNTIME_HOST_AND_SECURITY.md:248"
+  }
+ ],
+ "not_covered": "",
+ "notes": "19 findings recorded (X-CLI-01..19). 21 candidates dropped: 8 schema_tool prose mentions misparsed as subcommands, tools/validate_plan.py (built by stage 18), and 12 purely additive stage flags not contradicting the catalog (duration-stats --episode/--measurement/--policy/--json, schedule --policy/--json, gridiron-week --rebuild/--enqueue/--as-of, collect-observations --scope, publish --mode, validate --kind). 8 findings came from reading beyond the mechanical candidates (retention kinds, explain, benchmark suite, exit codes, acceptance range, CI job name, --strict, pytest marker).",
+ "statements_checked": 947,
+ "unit": "X-CLI",
+ "verdicts_in_ledger": 0
+}

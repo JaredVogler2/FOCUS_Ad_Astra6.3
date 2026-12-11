@@ -1,0 +1,76 @@
+[
+ {
+  "case": "016",
+  "ids": [
+   "P06-03",
+   "P11-10",
+   "P12-13"
+  ],
+  "verdict": "SAME",
+  "what": "The concern did not come true: P06-03's text for prompt 06 lines 311-313 now says 'the final `DispositionBook` after `propagate`', the name P11-10/P12-13 keep, and P11-10/P12-13 rewrite prompt 12 l.196 to the same 'final `DispositionBook` after `propagate`', so P06-03 agrees with them. But P11-10 and P12-13 are one and the same difference (one root: prompts 11/12 name JobReasons while prompt 06 builds DispositionBook) with a word-for-word identical correction (prompt 06 l.66 row combined with P12-12, prompt 11 l.55-57/114/123-124/423-431/505/511/571-573, prompt 12 l.51/196); both rulings say so and should be folded into one entry. P06-03 is a distinct difference (who writes the S05 disposition columns) and is not part of the fold.",
+  "file": "",
+  "lines": "",
+  "combined": ""
+ },
+ {
+  "case": "017",
+  "ids": [
+   "P06-03",
+   "P12-11"
+  ],
+  "verdict": "SAME",
+  "what": "Both have the same side A (prompt 06 line 312: stage 06 provides the disposition columns of SnapshotAircraft/SnapshotJob), the same root cause (it contradicts prompt 12 §4.4's single-writer ownership table, A237) and the same correction in substance (stage 06 keeps only the census columns; final dispositions mapped by stage 11 in work_projection.py after propagate). P06-03's current text is a superset of P12-11's (P12-11's wording plus 'S05 tables written only by work_projection.py' plus 'from the final DispositionBook'), and as stored P12-11 still carries its own separate edit of lines 311-312, which after P06-03 would find no old text. Fold P12-11 into P06-03 and apply only the combined text below; it uses DispositionBook, consistent with P11-10/P12-13.",
+  "file": "prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md",
+  "lines": "311-313",
+  "combined": "prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md lines 311-313: 'Stage 06 itself provides the census and disposition columns of `focus.SnapshotAircraft` and `focus.SnapshotJob`; stage 10 completes the calendar and due columns of `SnapshotAircraft`, stage 12 the QA columns of `SnapshotJob`,' -> 'The twelve S05 tables are written only by `focus/data/work_projection.py` (prompt 12 §4.4, ownership table): stage 06 itself provides the census columns of `focus.SnapshotAircraft` and `focus.SnapshotJob` as mappers there (the final disposition columns and counts are mapped by stage 11 in `work_projection.py` from the final `DispositionBook` after `propagate`); stage 10 completes the calendar and due columns of `SnapshotAircraft`, stage 12 the QA columns of `SnapshotJob`,' (rest of the bullet, from 'stage 14 registers', unchanged). P12-11's separate edit of the same clause is dropped."
+ },
+ {
+  "case": "018",
+  "ids": [
+   "SP-02",
+   "P07-08",
+   "P07-09",
+   "P11-16",
+   "R07a-V01",
+   "SO-01",
+   "X-RC-20",
+   "P07-10"
+  ],
+  "verdict": "TOGETHER",
+  "what": "SP-02 meets the others only on 09 line 920: it inserts '`TEAM_UNKNOWN` (assignment row), ' before `AVAILABILITY_EXCEPTION_UNUSABLE`, exactly where P07-08/P07-09 insert `ROSTER_TEAM_MISSING`, `ROSTER_SITE_MISMATCH` after it, while X-RC-20/P11-16 (already one shared text) insert prompt-11 codes elsewhere in the row and SO-01 moves `AVAILABILITY_EXCEPTION_UNUSABLE` and the other workforce/certification notes out of the counted row into a new 'Workforce and certification notes' row - which removes the anchor of SP-02's and P07-08's insertions. In substance all agree (TEAM_UNKNOWN assignment-row, ROSTER_TEAM_MISSING, ROSTER_SITE_MISMATCH are SnapshotWorkforceNote notes, not readiness gaps), so the three workforce codes belong in SO-01's new row; line 920 must be one edit. SP-02's line 670 and P07-10's line 671/918 edits do not touch each other; R07a-V01's row is part (3) of the P07-08/P07-09 917-920 combined edit and is applied once there.",
+  "file": "docs/reference/09_DATA_SOURCES.md",
+  "lines": "920",
+  "combined": "'| Notes (INFO, counted): ...whole row... | as raised | INFO | — | §4 |' -> two rows: '| Notes (INFO, counted): `EDGE_HARDNESS_DUPLICATE`, `EDGE_TYPE_UNSUPPORTED_ADVISORY`, `EDGE_NOT_BRIDGEABLE`, `REWORK_CHILD_NOT_IN_CENSUS`, `ROOT_CLOSURE_REOPENED`, `SEQUENCE_VIOLATION`, `IN_PROGRESS_CONTINUATION_HOLD`, `IN_PROGRESS_CLOSURE_HOLD`, `WORK_PROGRESS_NOT_IN_WORK`, `BUYOFF_JOB_NOT_IN_CENSUS`, `BUYOFF_ROW_MISSING`, `BUYOFF_STANDARD_DEFAULTED`, `INSPECTION_COUNT_MISMATCH`, `PART_EVENT_RECORD_UNKNOWN`, `PART_EVENT_UNKNOWN`, `PART_REOPEN_WITHOUT_RECEIPT`, `CARRY_IN_UNAVAILABLE`, `SCOPE_ADMISSION_UNKNOWN`, `MAPPING_ROWCOUNT_MISMATCH`, `CAP_FIELD_NOT_APPLIED`, `ASSUMED_PLANNING_TERM`, `TERM_AUTHORITY_UNPROVEN`, `CHECKPOINT_SEQUENCE_CONFLICT` | as raised | INFO | — | §4 |' and '| Workforce and certification notes (stored in `focus.SnapshotWorkforceNote`, not `ReadinessGap`; 07 §10): `REQ_CERT_NOT_Y`, `HOLDING_PERSON_UNKNOWN`, `HOLDING_CERT_BLANK`, `HOLDING_EVENT_UNKNOWN`, `CERT_CODE_TOO_LONG_TO_HOLD`, `ALTERNATIVE_UNAPPROVED`, `ELIGIBILITY_MATRIX_DISAGREES`, `TEAM_UNKNOWN` (assignment row), `AVAILABILITY_EXCEPTION_UNUSABLE`, `ROSTER_TEAM_MISSING`, `ROSTER_SITE_MISMATCH`, `CARRY_IN_PERSON_UNKNOWN`, `CARRY_IN_KIND_UNKNOWN` | as raised | INFO | — | §4.8 |'. This one text carries X-RC-20/P11-16 (five prompt-11 INFO codes, applied once), SO-01 (workforce/certification notes moved to their own row), SP-02 (`TEAM_UNKNOWN` (assignment row) before `AVAILABILITY_EXCEPTION_UNUSABLE`) and P07-08/P07-09 (`ROSTER_TEAM_MISSING`, `ROSTER_SITE_MISMATCH` after `AVAILABILITY_EXCEPTION_UNUSABLE`), the last two now placed in SO-01's workforce-notes row instead of the counted row. Lines 917-918 (P07-08/P07-09/P07-12/R07a-V01 combined edit, P07-10's last cell of 918), line 907 (X-RC-20), line 670 (SP-02), line 671 (P07-10) and prompts/06 line 439 (SO-01) are separate edits and unchanged by this."
+ },
+ {
+  "case": "019",
+  "ids": [
+   "SO-01",
+   "P07-08",
+   "P07-09",
+   "P11-16",
+   "R07a-V01",
+   "SP-02",
+   "X-RC-20",
+   "P14-06"
+  ],
+  "verdict": "TOGETHER",
+  "what": "SO-01 moves REQ_CERT_NOT_Y ... AVAILABILITY_EXCEPTION_UNUSABLE ... CARRY_IN_KIND_UNKNOWN out of 09 line 920's counted Notes row into a new workforce-notes row, while P07-08/P07-09 and SP-02 insert `ROSTER_TEAM_MISSING`, `ROSTER_SITE_MISMATCH` and `TEAM_UNKNOWN` (assignment row) next to `AVAILABILITY_EXCEPTION_UNUSABLE` in the counted row (P07-09's reason relies on the counted row holding workforce notes) and X-RC-20/P11-16 insert five prompt-11 INFO codes; applied in sequence the anchors vanish or workforce notes stay in the row SO-01 makes ReadinessGap-only. No conflict in substance - all rule these workforce codes are SnapshotWorkforceNote notes, not readiness gaps - so one combined line-920 edit places them in SO-01's new row. SO-01's prompt 06 line 439 edit touches nothing else; P14-06 no longer edits line 919 (its edits are 09 line 831 and prompt 14; line 919 belongs to R09c-03), so P14-06 and SO-01 AGREE; R07a-V01 repeats part (3) of the P07-08/P07-09 917-920 edit (apply once).",
+  "file": "docs/reference/09_DATA_SOURCES.md",
+  "lines": "920",
+  "combined": "'| Notes (INFO, counted): ...whole row... | as raised | INFO | — | §4 |' -> two rows: '| Notes (INFO, counted): `EDGE_HARDNESS_DUPLICATE`, `EDGE_TYPE_UNSUPPORTED_ADVISORY`, `EDGE_NOT_BRIDGEABLE`, `REWORK_CHILD_NOT_IN_CENSUS`, `ROOT_CLOSURE_REOPENED`, `SEQUENCE_VIOLATION`, `IN_PROGRESS_CONTINUATION_HOLD`, `IN_PROGRESS_CLOSURE_HOLD`, `WORK_PROGRESS_NOT_IN_WORK`, `BUYOFF_JOB_NOT_IN_CENSUS`, `BUYOFF_ROW_MISSING`, `BUYOFF_STANDARD_DEFAULTED`, `INSPECTION_COUNT_MISMATCH`, `PART_EVENT_RECORD_UNKNOWN`, `PART_EVENT_UNKNOWN`, `PART_REOPEN_WITHOUT_RECEIPT`, `CARRY_IN_UNAVAILABLE`, `SCOPE_ADMISSION_UNKNOWN`, `MAPPING_ROWCOUNT_MISMATCH`, `CAP_FIELD_NOT_APPLIED`, `ASSUMED_PLANNING_TERM`, `TERM_AUTHORITY_UNPROVEN`, `CHECKPOINT_SEQUENCE_CONFLICT` | as raised | INFO | — | §4 |' and '| Workforce and certification notes (stored in `focus.SnapshotWorkforceNote`, not `ReadinessGap`; 07 §10): `REQ_CERT_NOT_Y`, `HOLDING_PERSON_UNKNOWN`, `HOLDING_CERT_BLANK`, `HOLDING_EVENT_UNKNOWN`, `CERT_CODE_TOO_LONG_TO_HOLD`, `ALTERNATIVE_UNAPPROVED`, `ELIGIBILITY_MATRIX_DISAGREES`, `TEAM_UNKNOWN` (assignment row), `AVAILABILITY_EXCEPTION_UNUSABLE`, `ROSTER_TEAM_MISSING`, `ROSTER_SITE_MISMATCH`, `CARRY_IN_PERSON_UNKNOWN`, `CARRY_IN_KIND_UNKNOWN` | as raised | INFO | — | §4.8 |'. This one text carries X-RC-20/P11-16 (five prompt-11 INFO codes, applied once), SO-01 (workforce/certification notes moved to their own row), SP-02 (`TEAM_UNKNOWN` (assignment row) before `AVAILABILITY_EXCEPTION_UNUSABLE`) and P07-08/P07-09 (`ROSTER_TEAM_MISSING`, `ROSTER_SITE_MISMATCH` after `AVAILABILITY_EXCEPTION_UNUSABLE`), the last two now placed in SO-01's workforce-notes row instead of the counted row. Lines 917-918 (P07-08/P07-09/P07-12/R07a-V01 combined edit, P07-10's last cell of 918), line 907 (X-RC-20), line 670 (SP-02), line 671 (P07-10) and prompts/06 line 439 (SO-01) are separate edits and unchanged by this."
+ },
+ {
+  "case": "020",
+  "ids": [
+   "SP-02",
+   "P07-08",
+   "X-RC-20"
+  ],
+  "verdict": "TOGETHER",
+  "what": "All three edit 09 line 920, the section-8 Notes row: SP-02 inserts `TEAM_UNKNOWN` (assignment row) before `AVAILABILITY_EXCEPTION_UNUSABLE`, P07-08 inserts `ROSTER_TEAM_MISSING`, `ROSTER_SITE_MISMATCH` after it, and X-RC-20 inserts five prompt-11 INFO codes after `EDGE_HARDNESS_DUPLICATE` and `PART_EVENT_RECORD_UNKNOWN`; P07-08's claim that these insertions 'do not collide' holds textually but they are one line and must be one edit. No conflict in substance. The combined text also carries SO-01 (case 019), which moves the workforce/certification notes to their own row, so the SP-02 and P07-08 codes go into that row and line 920 has one final text.",
+  "file": "docs/reference/09_DATA_SOURCES.md",
+  "lines": "920",
+  "combined": "'| Notes (INFO, counted): ...whole row... | as raised | INFO | — | §4 |' -> two rows: '| Notes (INFO, counted): `EDGE_HARDNESS_DUPLICATE`, `EDGE_TYPE_UNSUPPORTED_ADVISORY`, `EDGE_NOT_BRIDGEABLE`, `REWORK_CHILD_NOT_IN_CENSUS`, `ROOT_CLOSURE_REOPENED`, `SEQUENCE_VIOLATION`, `IN_PROGRESS_CONTINUATION_HOLD`, `IN_PROGRESS_CLOSURE_HOLD`, `WORK_PROGRESS_NOT_IN_WORK`, `BUYOFF_JOB_NOT_IN_CENSUS`, `BUYOFF_ROW_MISSING`, `BUYOFF_STANDARD_DEFAULTED`, `INSPECTION_COUNT_MISMATCH`, `PART_EVENT_RECORD_UNKNOWN`, `PART_EVENT_UNKNOWN`, `PART_REOPEN_WITHOUT_RECEIPT`, `CARRY_IN_UNAVAILABLE`, `SCOPE_ADMISSION_UNKNOWN`, `MAPPING_ROWCOUNT_MISMATCH`, `CAP_FIELD_NOT_APPLIED`, `ASSUMED_PLANNING_TERM`, `TERM_AUTHORITY_UNPROVEN`, `CHECKPOINT_SEQUENCE_CONFLICT` | as raised | INFO | — | §4 |' and '| Workforce and certification notes (stored in `focus.SnapshotWorkforceNote`, not `ReadinessGap`; 07 §10): `REQ_CERT_NOT_Y`, `HOLDING_PERSON_UNKNOWN`, `HOLDING_CERT_BLANK`, `HOLDING_EVENT_UNKNOWN`, `CERT_CODE_TOO_LONG_TO_HOLD`, `ALTERNATIVE_UNAPPROVED`, `ELIGIBILITY_MATRIX_DISAGREES`, `TEAM_UNKNOWN` (assignment row), `AVAILABILITY_EXCEPTION_UNUSABLE`, `ROSTER_TEAM_MISSING`, `ROSTER_SITE_MISMATCH`, `CARRY_IN_PERSON_UNKNOWN`, `CARRY_IN_KIND_UNKNOWN` | as raised | INFO | — | §4.8 |'. This one text carries X-RC-20/P11-16 (five prompt-11 INFO codes, applied once), SO-01 (workforce/certification notes moved to their own row), SP-02 (`TEAM_UNKNOWN` (assignment row) before `AVAILABILITY_EXCEPTION_UNUSABLE`) and P07-08/P07-09 (`ROSTER_TEAM_MISSING`, `ROSTER_SITE_MISMATCH` after `AVAILABILITY_EXCEPTION_UNUSABLE`), the last two now placed in SO-01's workforce-notes row instead of the counted row. Lines 917-918 (P07-08/P07-09/P07-12/R07a-V01 combined edit, P07-10's last cell of 918), line 907 (X-RC-20), line 670 (SP-02), line 671 (P07-10) and prompts/06 line 439 (SO-01) are separate edits and unchanged by this."
+ }
+]

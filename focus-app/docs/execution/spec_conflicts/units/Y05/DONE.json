@@ -1,0 +1,47 @@
+{
+ "complete": true,
+ "coverage": "All 12 tables of schema/tables/05_focus_snapshot_work.yaml read completely (purpose, grain, writer, readers, lifecycle, retention, every column comment, CHECK, key, index, FK, rules). Compared against docs/reference/06 (full), 09 (sections 1-4, 6.3 due, 8 code catalog, 10 DC resolutions), 10 (full, retention), 03 retention/duration keys, 04 OD/DEC/X lists, 05 due row, 07 SOI widths, 08 shift id, 13 A74/A88/A205/A221/A233/A237; fixtures/policies rebuild-v1 and shift-fixture-v1 values and authority labels for every key the YAML names; sql/programmability 09_retention.sql and 11_durations.sql (parity view), sql/tests 05/06; landing YAML widths for the feeds the projections copy; prompts 09/10/11/12 for corroboration.",
+ "findings_in_ledger": 9,
+ "golden": [
+  {
+   "match": true,
+   "printed": "unload 2026-03-08 -> due 2026-03-11T04:00Z",
+   "recomputed": "2026-03-08 + 2 days = 2026-03-10; end of local day = 2026-03-11 00:00 EDT (DST began 2026-03-08) = 04:00Z",
+   "what": "A74 due instant",
+   "where": "docs/reference/13_ACCEPTANCE_CATALOG.md:183"
+  },
+  {
+   "match": true,
+   "printed": "unload 2026-10-28, DueProxy 2026-10-30, DueUtc 2026-10-31T04:00:00",
+   "recomputed": "2026-10-28 + 2 = 2026-10-30; next local midnight 2026-10-31 00:00 EDT = 04:00Z",
+   "what": "DC-10 SQL test due on GAP fact",
+   "where": "sql/tests/06_snapshot_work_milestones_test.sql:45"
+  },
+  {
+   "match": true,
+   "printed": "SourceRows 4, Duplicate 1, Census 3 = 1+1+0+1+0",
+   "recomputed": "4 = 3 + 1; 3 = 1 admitted + 1 complete + 1 quarantined",
+   "what": "census reconciliation in SQL test",
+   "where": "sql/tests/06_snapshot_work_milestones_test.sql:10"
+  },
+  {
+   "match": true,
+   "printed": "51.75 -> 52",
+   "recomputed": "ceil(51.75) = 52",
+   "what": "ScheduledTicks example",
+   "where": "schema/tables/05_focus_snapshot_work.yaml:480"
+  },
+  {
+   "match": true,
+   "printed": "wall 510/420, regular 430/340",
+   "recomputed": "510-(15+20+30+15)=430; 420-80=340",
+   "what": "regular minutes vs protected windows",
+   "where": "docs/reference/06_SCHEDULING_CONSTRAINTS.md:394"
+  }
+ ],
+ "not_covered": "",
+ "notes": "Strongest: Y05-01 (line 76 rule restates the superseded first-build due behaviour against DC-10, the same table's comment, CHECK and SQL test) and Y05-03/04 (snapshot projection retention stated four ways; 14-day keep below the 30-day minimum; installed SQL lacks source-head protection).",
+ "statements_checked": 240,
+ "unit": "Y05",
+ "verdicts_in_ledger": 0
+}

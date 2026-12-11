@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 14,
+ "findings_in_ledger": 25,
+ "judged": 16,
+ "notes": "X-MOD-14 cannot-pass reduced to PARTLY (placeholder reading); X-MOD-07 recommend A (architecture plural matches PolicySet).",
+ "partly": 2,
+ "refuted": 0,
+ "unit": "X-MOD",
+ "verdicts_in_ledger": 16
+}

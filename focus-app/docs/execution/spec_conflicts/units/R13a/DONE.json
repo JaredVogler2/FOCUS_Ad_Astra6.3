@@ -1,0 +1,33 @@
+{
+ "complete": true,
+ "coverage": "13_ACCEPTANCE_CATALOG.md lines 1-82 (header and requirement register C01-C70). Scripted cross-check of every row's stages and case ids against Part 2 (all 182 cases parsed): missing cases, case stages outside the requirement's stages, cases tied to no requirement; and against prompt headers (prompt mismatches cited only as others). Each row's wording, numbers and decision refs compared with 04 (D-22..D-32, OD-01/06/15, DEC-11/28/31/34/35, X-01..X-28), 05 (formula, comparator 0-7, strict subset, booked floor, due), 06 (G00-G32 requirement/case tags, G10-G19 numbers), 07 (C07, C17, C35), 08 (credit window, formula, OOS charge, 8 feeds, retention, rule-to-case table), 10 (window, conflict table), 11, 12, 03 registry rows, fixtures/policies bundles (activation 85/100, OT 60, cutoff 30, QA 45/45, causes 8/5, hysteresis 2, bad news 7, horizon 3, attempts 2, gate 35/5/2, virtual 10, evidence 90, feeds 8, cap EXPLICIT_ONLY) and schema (PlanHeadHistory.FinalizedAtUtc, TeamShiftPerformance.PlanFinalizedAfterShiftStart, TwinCell grain).",
+ "findings_in_ledger": 5,
+ "golden": [
+  {
+   "match": true,
+   "printed": "N=0,1,2,10 -> 0,0,1,8",
+   "recomputed": "0,0,1,8",
+   "what": "C17 activation cap floor(85N/100)",
+   "where": "13 line 28 / A37"
+  },
+  {
+   "match": true,
+   "printed": "unload 2026-03-08 -> due 2026-03-11T04:00Z",
+   "recomputed": "end of 2026-03-10 local = 2026-03-11 00:00 EDT = 04:00Z",
+   "what": "C41 due rule applied to A74",
+   "where": "13 line 52 / line 183"
+  },
+  {
+   "match": true,
+   "printed": "87.1",
+   "recomputed": "0.8*800/900+0.2*720/900 = 0.8711 -> 87.1",
+   "what": "C52 formula on V16",
+   "where": "13 line 63 / 08 V16"
+  }
+ ],
+ "not_covered": "",
+ "notes": "Requirement wording and numbers agree with owning pages and bundles; findings are about case-to-requirement mapping (R13a-01, -02, -05), the D-28 window end (R13a-03, distinct from WB-04) and C-id collisions in 10 (R13a-04). Prompt header vs register stage mismatches (e.g. prompt 18 header lacks most C rows naming stage 18; prompts 02/31 claim all) left to prompt sweeps.",
+ "statements_checked": 230,
+ "unit": "R13a",
+ "verdicts_in_ledger": 0
+}

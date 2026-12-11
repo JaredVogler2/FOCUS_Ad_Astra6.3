@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 5,
+ "findings_in_ledger": 7,
+ "judged": 7,
+ "notes": "Q12-01 refuted: the CHECK and test 08 implement the comparison on the S07 row as prompt 14 6.1a defines it; Q12-07 correction extended to MINOR_MODEL_IDENT line 28.",
+ "partly": 1,
+ "refuted": 1,
+ "unit": "Q12",
+ "verdicts_in_ledger": 7
+}

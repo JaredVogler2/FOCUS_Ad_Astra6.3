@@ -1,0 +1,68 @@
+[
+ {
+  "case": "001",
+  "ids": [
+   "P01-05",
+   "P01-04"
+  ],
+  "verdict": "AGREE",
+  "what": "The judge asked that P01-05's 'per decision, at most BLOCKS_EXECUTABLE' be replaced by P01-04's rule; it has been. Both rulings now carry the identical page-09 text (effect = class named in the live_effect text, BLOCKS_EXECUTABLE when none) for lines 169-170 and row 896, and the same 24-code result. P01-05's other edits (schema description of DecisionRef, prompt 06 lines 224 and 267) and P01-04's other edits (prompt 01 lines 89 and 130-131, page 04) touch different lines and do not conflict. The two are different questions (id range vs effect class), so not SAME.",
+  "file": "",
+  "lines": "",
+  "combined": ""
+ },
+ {
+  "case": "002",
+  "ids": [
+   "P01-04",
+   "WB-07",
+   "X-DEC-04",
+   "P01-05",
+   "R09a-13"
+  ],
+  "verdict": "SAME",
+  "what": "P01-04, X-DEC-04, P01-05 and R09a-13 now carry one identical text for 09 lines 169-170 and row 896, and P01-04 and X-DEC-04 carry WB-07's page-04 edit word for word; the 04 edit is applied once. But WB-07's correction (ruling PARTLY) still lists its own page-09 edit, worded differently ('INFO where the bundle says so, else BLOCKS_EXECUTABLE (03 section 5)'; row 896 effect cell only, keeping the 'OD-02 … OD-19' range); the same substance, but only one text can be applied, so TOGETHER: apply the combined text below and drop WB-07's page-09 part, as the reconciling judge said. More seriously, the ids hold two duplicated differences: X-DEC-04, P01-04 and WB-07 (with X-POL-10) are one difference (effect class; see case 004), and R09a-13 is by its own judge's words the OD-20/OD-21 part of P01-05 (see case 003); fold them.",
+  "file": "docs/reference/09_DATA_SOURCES.md; docs/reference/04_DECISIONS_AND_LESSONS.md",
+  "lines": "09: 169-170, 896; 04: 243-244, 259, 260, 262, 264, 266, 267",
+  "combined": "docs/reference/09_DATA_SOURCES.md lines 169-170: '(`OD-02` … `OD-19`, scope `POLICY`, effect `BLOCKS_EXECUTABLE`)' -> '(every id in a policy bundle's `open_decisions` list, `OD-nn` and `DEC-nn` alike — `03_POLICY_REGISTRY.md` §5; scope `POLICY`; effect = the class named in the decision's `live_effect` text, `BLOCKS_EXECUTABLE` when it names none; detail = that text)' (the following words 'with the specific live effect listed in `04_DECISIONS_AND_LESSONS.md`; only OD-05 … admission directly.' stay). Line 896: '| `OD-02` … `OD-19` | POLICY | BLOCKS_EXECUTABLE | per decision | an open owner decision in live mode (§2.7) |' -> '| every id in a policy bundle's `open_decisions` list (today `OD-02` … `OD-05`, `OD-07` … `OD-21`, `DEC-11`, `DEC-26`, `DEC-31`, `DEC-32`, `DEC-33`) | POLICY | per decision: the class named in its `live_effect` text; BLOCKS_EXECUTABLE when none is named | per decision | an open owner decision in live mode (§2.7) |'. docs/reference/04_DECISIONS_AND_LESSONS.md lines 243-244 (once): '(scope `policy`, effect `BLOCKS_EXECUTABLE` unless stated)' -> '(scope `POLICY`; effect = the class named in the decision's live-effect text, `BLOCKS_EXECUTABLE` when it names none)'; lines 259, 260, 262, 264, 266, 267 (OD-11, OD-12, OD-14, OD-16, OD-18, OD-19): append ' (gap INFO)' to the 'Live effect until decided' cell (line 266 also takes WB-31's Status-cell edit). WB-07's own page-09 texts ('effect per decision: `INFO` where the policy bundle's live-effect text says so, else `BLOCKS_EXECUTABLE` (03 section 5)' and the effect cell 'BLOCKS_EXECUTABLE or INFO per decision (03 section 5)') are dropped."
+ },
+ {
+  "case": "003",
+  "ids": [
+   "R09a-13",
+   "X-DEC-04",
+   "P01-04",
+   "P01-05"
+  ],
+  "verdict": "SAME",
+  "what": "The common question (do DEC-nn open decisions raise live gaps) is now decided one way in all four: yes, 24 ids, and all four carry one identical text for 09 lines 169-170 and row 896, to be applied once; no entry rests on something another removes. R09a-13 and P01-05 are one difference: the same stale range 'OD-02 … OD-19' on 09 line 169 and row 896, the same correction, and R09a-13's final judge calls it 'the OD-20/OD-21 part of P01-05'; fold R09a-13 into P01-05 (which also carries the schema description and prompt 06 edits). X-DEC-04 and P01-04 are likewise one difference (case 004).",
+  "file": "",
+  "lines": "",
+  "combined": ""
+ },
+ {
+  "case": "004",
+  "ids": [
+   "X-DEC-04",
+   "WB-07",
+   "P01-04"
+  ],
+  "verdict": "SAME",
+  "what": "All three (and X-POL-10, already folded into WB-07) record one difference: the flat BLOCKS_EXECUTABLE class for open-decision gaps on pages 09/04 against the per-decision class in the bundles and registry section 5, and all rule for the bundle class (P01-04 side A and X-DEC-04/WB-07 side B are each the bundle side; matter HISTORY in all). X-DEC-04's page-04 edit is now WB-07's version (243-244 rewritten, six rows incl. OD-19), and X-DEC-04 and P01-04 carry identical 09 and 04 texts; fold into one entry (P01-04 also carries the prompt 01 edits). WB-07's correction still holds a stale differently-worded page-09 edit that must be dropped in favour of the combined text (TOGETHER, text below).",
+  "file": "docs/reference/09_DATA_SOURCES.md; docs/reference/04_DECISIONS_AND_LESSONS.md",
+  "lines": "09: 169-170, 896; 04: 243-244, 259, 260, 262, 264, 266, 267",
+  "combined": "docs/reference/09_DATA_SOURCES.md lines 169-170: '(`OD-02` … `OD-19`, scope `POLICY`, effect `BLOCKS_EXECUTABLE`)' -> '(every id in a policy bundle's `open_decisions` list, `OD-nn` and `DEC-nn` alike — `03_POLICY_REGISTRY.md` §5; scope `POLICY`; effect = the class named in the decision's `live_effect` text, `BLOCKS_EXECUTABLE` when it names none; detail = that text)' (the following words 'with the specific live effect listed in `04_DECISIONS_AND_LESSONS.md`; only OD-05 … admission directly.' stay). Line 896: '| `OD-02` … `OD-19` | POLICY | BLOCKS_EXECUTABLE | per decision | an open owner decision in live mode (§2.7) |' -> '| every id in a policy bundle's `open_decisions` list (today `OD-02` … `OD-05`, `OD-07` … `OD-21`, `DEC-11`, `DEC-26`, `DEC-31`, `DEC-32`, `DEC-33`) | POLICY | per decision: the class named in its `live_effect` text; BLOCKS_EXECUTABLE when none is named | per decision | an open owner decision in live mode (§2.7) |'. docs/reference/04_DECISIONS_AND_LESSONS.md lines 243-244 (once): '(scope `policy`, effect `BLOCKS_EXECUTABLE` unless stated)' -> '(scope `POLICY`; effect = the class named in the decision's live-effect text, `BLOCKS_EXECUTABLE` when it names none)'; lines 259, 260, 262, 264, 266, 267 (OD-11, OD-12, OD-14, OD-16, OD-18, OD-19): append ' (gap INFO)' to the 'Live effect until decided' cell (line 266 also takes WB-31's Status-cell edit). WB-07's own page-09 texts ('effect per decision: `INFO` where the policy bundle's live-effect text says so, else `BLOCKS_EXECUTABLE` (03 section 5)' and the effect cell 'BLOCKS_EXECUTABLE or INFO per decision (03 section 5)') are dropped."
+ },
+ {
+  "case": "005",
+  "ids": [
+   "WB-08",
+   "P01-04"
+  ],
+  "verdict": "AGREE",
+  "what": "WB-08 edits only fixtures/policies/rebuild-v1.json line 1219 and 03 line 400 (OD-11 live-effect text, register wins under X-05) and keeps the label 'Gap OD-11 (scope POLICY, INFO)'; P01-04 edits page 09, prompt 01 and page 04 and gives OD-11 the class INFO. The edits do not touch the same lines, the class (bundle) and text (register) questions are distinct, and P01-04's combined 09 text keeps the pointer to 04_DECISIONS_AND_LESSONS.md as WB-08 requires.",
+  "file": "",
+  "lines": "",
+  "combined": ""
+ }
+]

@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 14,
+ "findings_in_ledger": 23,
+ "judged": 16,
+ "notes": "P14-09 basis corrected: PlanAircraftOutcome.CostUnknownReason (schema 09 yaml 411) sides with 05, so schema is split; recommend NEITHER, owner question. P14-07 narrowed to fixture description (schema says cap always NULL today).",
+ "partly": 2,
+ "refuted": 0,
+ "unit": "P14",
+ "verdicts_in_ledger": 23
+}

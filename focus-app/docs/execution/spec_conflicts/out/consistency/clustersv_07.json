@@ -1,0 +1,66 @@
+[
+ {
+  "case": "031",
+  "ids": [
+   "P14-23",
+   "Y07-06"
+  ],
+  "verdict": "AGREE",
+  "what": "The concern did not come true. P14-23's sentence for prompts/14 line 462 now gives the cost state of a no-open-work aircraft only as 'projected in the sentence before' (ZERO when its economics are KNOWN or ZERO, otherwise UNKNOWN with the reason that P14-22's sentence gives). So it holds under answer (a), the S07 code that is in force, and under answer (b), where Y07-06 item (7) changes only P14-22's reason clause (UNSUPPORTED -> UNSUPPORTED_TERM). Y07-06 asks for no change to P14-23, and both use the same S07 code with COMPLETION_UNKNOWN as the fallback.",
+  "file": "",
+  "lines": "",
+  "combined": ""
+ },
+ {
+  "case": "032",
+  "ids": [
+   "P15-17",
+   "P18-08"
+  ],
+  "verdict": "DISAGREE",
+  "what": "The loose end is still open, and the two corrections give FINAL validation in stage 20 two owners. P15-17 rewrites prompts/20 line 188 (schedule_executable) to call orchestrator.plan(...) -> (CandidatePlan, ValidationReceipt, PlanningDecision), which FINAL-validates (prompts/17 lines 65-66). It leaves line 189 to P18-08, whose validate_executable step runs a second validation.validate(snapshot, policy, candidate, purpose=\"EXECUTABLE\", kind=\"FINAL\", incumbent=...), and prompt 19's publish line 107 (P18-08/P18-10) runs a third. Neither ruling says which FINAL receipt counts, and plan()'s receipt is dropped from line 188's output column. One of the two must decide it: line 189 either records/reuses the receipt from plan() or is dropped, or line 188 says the receipt from plan() is provisional. Q03-03, which requires the recorded FINAL receipt to carry the sha of the staged bytes, points to publish as the owner.",
+  "file": "",
+  "lines": "",
+  "combined": ""
+ },
+ {
+  "case": "033",
+  "ids": [
+   "SM-01",
+   "P15-18"
+  ],
+  "verdict": "DISAGREE",
+  "what": "The conflict is in the wording, not the substance, but it is still there. SM-01's correction still says 'Keep prompts/18_INDEPENDENT_VALIDATOR.md lines 96-97 and 100-103 as they are', while P15-18 edits line 100 (R18.6: 'neutral seed (`GATE_CHECKS`), economic redispatch' -> 'neutral seed (`GATE_CHECKS`), both repair decodes, economic redispatch'). Applied literally, SM-01's keep clause would block or undo P15-18's insertion. SM-01 needs only the E_COMMITMENT/READBACK rule (lines 96-97, and the FINAL/READBACK clauses on lines 102-103), so its keep clause should read 'lines 96-97 and 102-103 (line 100 changes only by P15-18's insertion of the repair decodes)'.",
+  "file": "",
+  "lines": "",
+  "combined": ""
+ },
+ {
+  "case": "034",
+  "ids": [
+   "P16-03",
+   "P16-04",
+   "P16-07"
+  ],
+  "verdict": "TOGETHER",
+  "what": "There is no conflict in substance. P16-03 (event type names in the second cell) and P16-04 (DedupeKey/EventId in the third cell) both rewrite prompts/16 line 273, and P16-07 splits line 272 into two rows (DeliveryReceipt via usp_RecordDeliveryReceipt). So lines 272-273 become one edit. Their other lines do not overlap (P16-03: 127-129, 160, 176, 198, 210, 214, 304, 306; P16-04: 183, 311; P16-07: 219), and SM-01's edit of line 270 is a separate line. The pipe in P16-04's 'EVT-<sha256(scope|dedupe key)>' must be escaped inside the table cell.",
+  "file": "prompts/16_COMMITMENTS.md",
+  "lines": "272-273",
+  "combined": "| `focus.DeliveryCommitment`, `focus.DeliveryCommitmentObservation` | written via `usp_RecordDeliveryObservation` (signer path) | Optimistic version; observation replay key; immutable observations/receipts |\n| `focus.DeliveryReceipt` | written via `usp_RecordDeliveryReceipt` after all observations (signer path) | 51404 different content on replay, 51405 aircraft count ≠ stored observations; immutable |\n| `focus.Event` | commitment change events (`COMMITMENT_ESTABLISHED`, `COMMITMENT_CHANGED`, `COMMITMENT_BAD_NEWS`, `COMMITMENT_SAFETY_ALERT`, `COMMITMENT_COHORT_EXIT`, `COMMITMENT_COHORT_REENTRY`; event type names exactly as `schema/tables/11_focus_observations.yaml`) | Append-only; DedupeKey from plan, line, kind and state version; EventId `EVT-<sha256(scope \\| dedupe key)>` |"
+ },
+ {
+  "case": "035",
+  "ids": [
+   "P18-08",
+   "P18-10",
+   "P18-09",
+   "Q03-03",
+   "SM-01"
+  ],
+  "verdict": "TOGETHER",
+  "what": "All five rewrite the prompt 19 section 6.1 sketch (lines 106-115), and they agree in substance: validator form per stage 18, incumbent from the accepted head, validate_artifact for DETACHED/READBACK, FINAL receipt bound to the sha of the staged bytes, and a stager re-read of the incumbent. But their literal texts must not be applied one by one. P18-10's and Q03-03's line-107 texts still quote the old call validate(snapshot, cand, purpose, kind=\"FINAL\") without policy, which would undo P18-08's form. P18-08 uses an app-role `incumbent` on READBACK, where SM-01 requires `inc` to be re-read under the stager login. P18-08 writes validator.validate_artifact, while prompt 18 puts it in focus/validation/publication.py (P18-09). Merged into the single edit below.",
+  "file": "prompts/19_PUBLICATION_AND_DISPATCH.md",
+  "lines": "106-115",
+  "combined": "    cand  = repo.candidate(candidate_id)                                  # app role\n    inc   = repo.incumbent_at_head(scope, purpose)                        # accepted head via focus.vIncumbentAtHead; None only when the scope has no accepted plan\n    final = validator.validate(snapshot, policy, cand, purpose=purpose, kind=\"FINAL\", incumbent=inc)     # app role\n    require(final.valid)\n    tiers = unit_tiers(cand, snapshot) if purpose == \"EXECUTABLE\" else {}\n    raw   = canonical_plan_bytes(cand, tiers); sha = sha256(raw)\n    # record the FINAL receipt with content_sha = sha (ValidationId derives from it); usp_StagePlan requires it\n    bindings = ...   # stage 18's ArtifactBindings for this candidate and these bytes: expected scope, purpose, source run, snapshot sha, policy sha\n    det   = validate_artifact(raw, kind=\"DETACHED\", expected=bindings, snapshot=snapshot, policy=policy, incumbent=inc)   # stage 18: strict decode + every required check + E_ARTIFACT\n    require(det.valid and det.content_sha == sha)\n    # ---- stager ----\n    inc   = repo.incumbent_at_head(scope, purpose)   # re-read under the stager login from focus.vIncumbentAtHead; never handed over from another process (R16.1)\n    stage = repo.stage(stage_id(scope, key), cand.id, scope, purpose, policy_sha, key, sha, gzip.compress(raw, mtime=0))\n    back  = gzip.decompress(repo.read_stage(stage.id).payload_gz); require(back == raw)\n    rb    = validate_artifact(back, kind=\"READBACK\", expected=bindings, snapshot=snapshot, policy=policy, incumbent=inc); validator.persist_receipt(repositories, rb, cand, stage_id=stage.id)     # stager: usp_RecordValidation, the receipt names its StageId\n(line 116 'require(rb.valid)' and the rest unchanged)"
+ }
+]

@@ -1,0 +1,54 @@
+{
+ "complete": true,
+ "coverage": "Prompt 12 read completely. Checked against: 06_SCHEDULING_CONSTRAINTS G04/G21/§4 policy table/§6 interaction 10; 09_DATA_SOURCES §4.3 flow_budget+work_progress, §4.5 all four QA datasets, §8 gap catalog rows; schema/tables/05 SnapshotAircraft/SnapshotJob/SnapshotPhase columns, CHECKs and rules (column lists counted 34/51/21 against the §4.4 tables), S05 FK order vs S05_INSERT_ORDER; schema/tables/02 InspectionHold; schema/tables/06 SnapshotRoleDemand; fixtures/policies rebuild-v1 qa.* and duration.* keys (value, unit, authority) and 03 registry rows; 04 decisions D-08, OD-03, DEC-37, DEC-39, X-list; 07 certification §3.4-3.5; 13 catalog C10/C11/C14, A31-A33, A233-A237; 14 fixtures §5 lines 1303/1304; interfaces with prompts 02 (Phase/Edge/PlanningSnapshot/PhaseKey), 05 (census), 06 (admission, projection framework, payload sections, propagate), 08 (bundle_with_count, inspector_bundle, QA_BUNDLE_EMPTY), 09 (DurationEstimate/Unavailable/effort), 11 (PhaseIndex, materialize, propagate, build order, §6.9 1303), 13 (role demands, WAIT), 15 (A33 scheduling side, WAIT), 18 (V1/V2/V5), 19 (QA_HOLD_OPEN); 10 CLI catalog for gate commands; sql/tests/05 phase CHECK tests. Recomputed all §6.4/§6.5 vectors.",
+ "findings_in_ledger": 16,
+ "golden": [
+  {
+   "match": true,
+   "printed": "167/167/166, effort 501/501/498, Σ 1,500",
+   "recomputed": "[167,167,166], [501,501,498], 1500",
+   "what": "500-minute segment split and effort crew 3",
+   "where": "prompts/12_QUALITY_AND_PHASES.md line 417"
+  },
+  {
+   "match": true,
+   "printed": "41 / 40 / 20",
+   "recomputed": "[41,40,20]",
+   "what": "Largest-remainder apportionment of total labor 101 over 40/40/20",
+   "where": "line 418"
+  },
+  {
+   "match": true,
+   "printed": "production 100, effort 200, IP 45, IP+FINAL 90",
+   "recomputed": "100, 200, 45, 90",
+   "what": "ROOT3 phase model totals",
+   "where": "lines 395-408"
+  },
+  {
+   "match": true,
+   "printed": "WORK 50, IP 25, WORK 80 (Σ 130)",
+   "recomputed": "50, 25, 80; Σ 130",
+   "what": "IN_PROGRESS performed 70 remaining 130 holds @50/@120",
+   "where": "line 419"
+  },
+  {
+   "match": true,
+   "printed": "WORK 100 (90 carved); flow 80 invalid",
+   "recomputed": "190-90=100; 80-90<=0 invalid",
+   "what": "QA carve-out flow 190 / 80 with IP+final",
+   "where": "line 425"
+  },
+  {
+   "match": true,
+   "printed": "WORK 60 (effort 120)",
+   "recomputed": "60 x 2 = 120",
+   "what": "ROOT4 remaining WORK effort",
+   "where": "line 420"
+  }
+ ],
+ "not_covered": "",
+ "notes": "16 findings, the main ones: the QA_RECONCILIATION_INVALID branch conflicts with the check_phase_model invariants (it would reject the run); the schema IP-45 rule ignores skipped in-progress holds; carve-out effort vs the job's StandardPersonMinutes; hold InspectorMinutes<=0 is not validated although the CHECK requires >0; a QA-team WORK job conflicts with the test; the stage-15 A33 test and WAIT_DUTY_INFEASIBLE are missing; the snapshot-graph CLI is absent; the payload section names and the projection/propagate/JobReasons interfaces differ from prompt 06.",
+ "statements_checked": 140,
+ "unit": "P12",
+ "verdicts_in_ledger": 0
+}

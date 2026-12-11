@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 10,
+ "findings_in_ledger": 22,
+ "judged": 16,
+ "notes": "No refutations. P07-08 code settled by schema (WORKFORCE_CONFLICT), effect by 09; P07-11 compatible via 09 §2.7 maximum-effect rule; P07-07 not CANNOT_PASS but missing re-run; P07-01 needs owner.",
+ "partly": 6,
+ "refuted": 0,
+ "unit": "P07",
+ "verdicts_in_ledger": 16
+}

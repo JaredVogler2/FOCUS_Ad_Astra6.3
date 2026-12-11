@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 1,
+ "findings_in_ledger": 2,
+ "judged": 2,
+ "notes": "Seen but not added (possible, unverified): ROSTER_TEAM_MISSING is a PERSON-scope BLOCKS_EXECUTABLE gap in docs/reference/09_DATA_SOURCES.md line 918, but only an INFO SnapshotWorkforceNote in schema/tables/06_focus_snapshot_workforce.yaml line 766, docs/reference/07_CERTIFICATION_AND_ELIGIBILITY.md line 630 and prompts/07_WORKFORCE_AND_POOLS.md line 499. It may be meant as both a gap and a note, so this needs checking. Also docs/reference/10_PIPELINE_AND_OPERATIONS.md line 188 lists gridiron-week without --rebuild/--enqueue (already covered by other entries).",
+ "partly": 1,
+ "refuted": 0,
+ "unit": "SP",
+ "verdicts_in_ledger": 2
+}

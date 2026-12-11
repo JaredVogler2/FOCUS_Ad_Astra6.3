@@ -1,0 +1,11 @@
+{
+ "added": 1,
+ "confirmed": 3,
+ "findings_in_ledger": 24,
+ "judged": 7,
+ "notes": "P05-20 and P05-21 only partly stand: layout and receipts are in prompt 05 section 6.8, and the test setup could enable snapshot isolation. Added P05-V01: prompt 31 uses -m sql where earlier stages mark tests sqlserver.",
+ "partly": 2,
+ "refuted": 2,
+ "unit": "P05",
+ "verdicts_in_ledger": 23
+}

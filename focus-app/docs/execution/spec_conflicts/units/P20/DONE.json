@@ -1,0 +1,47 @@
+{
+ "complete": true,
+ "coverage": "prompts/20 read whole (all sections 1-13). Compared against: docs/reference/10 (whole), 02 (whole), 05 §7-9, 08 plan of record, 04 D-21/D-22/D-26/D-28/DEC-10/DEC-11/DEC-34/R-15/X-list; 03 registry rows for every pipeline.*, planning.*, optimizer.*, publication.auto_accept, api.command_budget_max_seconds, forecast.delivery_commitment_purpose, FOCUS_ROLE/FOCUS_LIVE_VERIFY/FOCUS_PIPELINE_PART, and the rebuild-v1 bundle values/units/authority; schema/tables/03_focus_control.yaml (WorkerRun, PipelineRun, PipelineStep, Outbox, RetentionRun) and schema/roles.yaml; sql/programmability 03_publication.sql (all procedures/views), 04_commitments.sql, 10_analytics.sql; sql/tests/04_grants_test.sql EXECUTE matrix; docs/sql/00_SCHEMA_GUIDE §4-6; catalog rows C44/C47/C48/C49/C50/C56/C59/C66/C68/C69 and A50/A51/A65/A68/A71/A76/A79/A80/A81/A82/A87/A89/A96/A98/A99/A141/A142/A143/A147; 14 fixture cut and scale fleets; interfaces with prompts 02, 03, 04, 06, 15, 17, 18, 19, 21, 22, 25; gate command sequence traced through run_role/claim_step; worked example recomputed.",
+ "findings_in_ledger": 38,
+ "golden": [
+  {
+   "match": true,
+   "printed": "18.2",
+   "recomputed": "18.2 (exact 18.2)",
+   "what": "window minutes, cut 05:40:00 -> finalize 05:58:12",
+   "where": "prompts/20 line 215, A141"
+  },
+  {
+   "match": true,
+   "printed": "20.0, not late",
+   "recomputed": "20.0, ready > 06:00 false",
+   "what": "window minutes, finalize 06:00:00 exactly; late flag",
+   "where": "prompts/20 line 216"
+  },
+  {
+   "match": true,
+   "printed": "23.7, late = true",
+   "recomputed": "23.6667 -> 23.7 half-up, late true",
+   "what": "window minutes, finalize 06:03:40; late flag",
+   "where": "prompts/20 line 217"
+  },
+  {
+   "match": true,
+   "printed": "15:35/00:05/07:05",
+   "recomputed": "15:35/00:05/07:05",
+   "what": "evaluate crons = credit deadline + 5 min (S1 14:30, S2 23:00, S3 06:00 ends + 60 OT)",
+   "where": "prompts/20 line 57, 10 §2.1"
+  },
+  {
+   "match": true,
+   "printed": "05:40/14:10/22:40",
+   "recomputed": "05:40/14:10/22:40",
+   "what": "plan crons = shift start - 20 min",
+   "where": "prompts/20 line 57"
+  }
+ ],
+ "not_covered": "",
+ "notes": "Most serious: P20-01 (no blocked cascade -> forecast never runs after EXECUTABLE_INVALID), P20-02/P20-28 (role logins lack PipelineStep/Outbox/WorkerRun grants), P20-03 (late-risk in dispatcher), P20-07 (unprotected-ref exception vs D-28), P20-18 (delivery observations before vs after finalize), P20-36 (fixture cut = S1 start makes every fixture plan late). Many stage-interface name/signature mismatches (P20-11..23).",
+ "statements_checked": 165,
+ "unit": "P20",
+ "verdicts_in_ledger": 0
+}

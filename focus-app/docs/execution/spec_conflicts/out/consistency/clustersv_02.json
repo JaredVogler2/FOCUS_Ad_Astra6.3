@@ -1,0 +1,72 @@
+[
+ {
+  "case": "006",
+  "ids": [
+   "P02-05",
+   "P16-04",
+   "P16-05"
+  ],
+  "verdict": "AGREE",
+  "what": "The reconciliation has come true: P02-05 is now PARTLY and registers only ADP on docs/sql/00_SCHEMA_GUIDE.md line 72, with no INCA/DEV row, which matches P16-05 (prompt 16 line 148 uses the incumbent's own ASG- id) and P16-04 (lines 183, 273, 311 use EVT-<sha256(scope|dedupe key)>). All three follow the rank-2 schema over prompt 16, and their corrections touch disjoint lines (guide line 72; prompt 16 lines 50, 148, after 234; prompt 16 lines 183, 273, 311).",
+  "file": "",
+  "lines": "",
+  "combined": ""
+ },
+ {
+  "case": "007",
+  "ids": [
+   "SO-02",
+   "P02-14",
+   "P07-05",
+   "P06-01",
+   "P11-10",
+   "P12-12",
+   "P12-13",
+   "SO-07"
+  ],
+  "verdict": "SAME",
+  "what": "SO-02 only repeats an edit P02-14 already makes. P02-14's reconciled ruling takes in the same root cause as its point (2): a single-section StepResult at prompt 06 lines 67/227, while rule 9 and the payload need two sections per step. It then rewrites both lines in the same direction, so SO-02 should be folded into P02-14 and P02-14's wording used ('one entry per snapshot section the step writes, usually one' rather than 'one or more payload sections'; line 227 keeps '; ctx.gaps += result.gaps'). Within the cluster P12-12 is also the same difference as P06-01: prompt 06's own propagate after all steps against stage 11's propagate inside stage 12, with P06-01's correction as the superset. P11-10 and P12-13 carry one identical correction and are one difference too. The rest must be applied as one combined edit (see combined), which settles the following. Line 66: P11-10's full-row text would undo SO-07's 'open_decision_gaps(policy_set, mode)', so the row must carry both. Lines 108-110: P06-01 and P02-14 both rewrite rule 9 and meet on line 109. Lines 228-229: P06-01 deletes and P12-12 replaces with a comment; use one. No two rulings decide a question differently. Note: SO-07 adds policy_set to AdmissionContext at line 168 but not to the field list on line 67.",
+  "file": "prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md",
+  "lines": "66, 67, 108-110, 227, 228-229",
+  "combined": "line 66 (P06-01 + P12-12 + P11-10/P12-13 + SO-07, one row): '| `focus/data/readiness.py` | `Gap` (code, scope, effect, dataset, decision_ref, line, entity_key, detail); `GAP_CATALOG: Mapping[str, GapSpec]` (exactly §8 of the reference); `DispositionBook` (reasons kept per job and class in insertion order; `add(job, disposition, reason) -> bool`, `flag_executable_only(job, reason) -> bool`, `flag_conditional(job, reason) -> bool` (each True when the job's reason set grew), `final(job)`; read queries `unschedulable(job)` (the job has a QUARANTINED, EXCLUDED or BLOCKED reason, `09_DATA_SOURCES.md` §2.7), `executable_only_any(job)`, `conditional_any(job)`), precedence `VERIFIED_COMPLETE > EXCLUDED > QUARANTINED > BLOCKED > ADMITTED`; `open_decision_gaps(policy_set, mode) -> list[Gap]`; `sequence(gaps) -> list[ReadinessGapRow]` |'. line 67 (P02-14's text, SO-02 folded in): '`requires: tuple[str, ...]`' -> '`requires: tuple[str, ...]` (names of registered steps)' and '`StepResult` (section, facts, gaps, projection hints)' -> '`StepResult` (sections: Mapping[str, facts] - one entry per snapshot section the step writes, usually one; gaps, projection hints)'. lines 108-110 (P06-01 + P02-14): 'This stage owns the census step, freshness, capture skew, open-decision gaps, the disposition book and reconciliation (disposition propagation is stage 11's `graph.propagate`, called inside the stage 12 step before economics, prompt 11 §6.1 step 12); stages 07–14 and 16 register their steps (`workforce` and `pools` 07, `qualifications` 08, `durations` 09, `calendars_cs` 10 - sections `calendars` and `cs_facts`, `graph_parts` 11 - sections `graph` and `parts`, `quality` 12, `economics` 14, `incumbent` 16; a step writes the section of its own name unless sections are named here; every section has one writing step, except that the `quality` step also re-issues `graph` with the node-level `edges` returned by `materialize`) and their projection columns.' line 227 (P02-14's text): 'ctx.sections.update(result.sections); ctx.gaps += result.gaps'. lines 228-229 (P06-01 + P12-12): the two lines 'if \"graph\" in ctx.sections:' / 'propagate(...)' -> the single comment '# propagate runs inside the build order (prompt 11 §6.1 step 12; signature prompt 11 §4.1)'."
+ },
+ {
+  "case": "008",
+  "ids": [
+   "P04-13",
+   "Q90-07"
+  ],
+  "verdict": "TOGETHER",
+  "what": "Both still rewrite the right pair of cells of docs/sql/00_SCHEMA_GUIDE.md line 103 in the same direction (relabel 51700-51799 to describe the analytics procedures and the generated triggers 51750+, renumber nothing). The wording still differs: P04-13 has 'analytics and workflow (...)' and Q90-07 has 'analytics, explanations and dispatch (...)'. Q90-07 declares its text the one correction for that cell, but P04-13's correction has not been marked superseded. Apply line 103 once with Q90-07's text and drop P04-13's text for that cell. The left pair, including '51130–51149 the owner rate table', stays as it is.",
+  "file": "docs/sql/00_SCHEMA_GUIDE.md",
+  "lines": "103",
+  "combined": "| 51100–51199 | source runs and snapshots (51110 dataset sealed; 51130–51149 the owner rate table) | 51700–51799 | analytics, explanations and dispatch (51701–51749 hand-written procedures, e.g. 51701–51703 scenario snapshots; 51750+ generated lifecycle triggers) |"
+ },
+ {
+  "case": "009",
+  "ids": [
+   "Q90-07",
+   "WB-30",
+   "P04-13",
+   "RSG-01"
+  ],
+  "verdict": "TOGETHER",
+  "what": "After WB-30's re-ruling, its text for line 102 and for the new line after 106 is word for word Q90-07's items (3) and (5), keeping 'migrations', so these go in once. P04-13 still carries 'analytics and workflow' for line 103 and must be superseded by Q90-07's 'analytics, explanations and dispatch'. RSG-01 renumbers 51620 to 51624 for finalize and so edits the right pair of the same physical line 102. That does not conflict: RSG-01's per-object uniqueness agrees with Q90-07's prompt-04 wording, and none of its new numbers fall in 51050-51099 or 51700-51799. All the guide edits therefore have to be applied as one combined edit.",
+  "file": "docs/sql/00_SCHEMA_GUIDE.md",
+  "lines": "102, 103, new line after 106 (blank line, then before '## 7.')",
+  "combined": "line 102: '| 51050–51099 | migrations (51050 SchemaVersion) and generated control-domain lifecycle triggers (51051 Policy, 51052 RetentionRun) | 51600–51699 | publication (51610 stage idempotency conflict, 51611 stage sha mismatch, 51620 publish lock (accept), 51624 publish lock (finalize), 51621 no staged bytes, 51622 no clean readback, 51623 head moved) |'; line 103: '| 51100–51199 | source runs and snapshots (51110 dataset sealed; 51130–51149 the owner rate table) | 51700–51799 | analytics, explanations and dispatch (51701–51749 hand-written procedures, e.g. 51701–51703 scenario snapshots; 51750+ generated lifecycle triggers) |'; new line after 106: 'Generated lifecycle triggers take their domain base + 50 + ordinal unless the table sets `trigger_error`.'"
+ },
+ {
+  "case": "010",
+  "ids": [
+   "WB-30",
+   "Q90-07",
+   "P04-13"
+  ],
+  "verdict": "TOGETHER",
+  "what": "This is the same cluster as case 009 without RSG-01. WB-30 now gives Q90-07's text word for word for line 102 (left pair) and for the sentence under the table, and P04-13 still gives its own wording for line 103 ('analytics and workflow'), so it must be superseded by Q90-07's. The substance agrees (relabel, renumber nothing, leave the rate-table note alone). The edit is applied once, with RSG-01's right-pair change on line 102 included because it lands on the same physical line.",
+  "file": "docs/sql/00_SCHEMA_GUIDE.md",
+  "lines": "102, 103, new line after 106 (blank line, then before '## 7.')",
+  "combined": "line 102: '| 51050–51099 | migrations (51050 SchemaVersion) and generated control-domain lifecycle triggers (51051 Policy, 51052 RetentionRun) | 51600–51699 | publication (51610 stage idempotency conflict, 51611 stage sha mismatch, 51620 publish lock (accept), 51624 publish lock (finalize), 51621 no staged bytes, 51622 no clean readback, 51623 head moved) |'; line 103: '| 51100–51199 | source runs and snapshots (51110 dataset sealed; 51130–51149 the owner rate table) | 51700–51799 | analytics, explanations and dispatch (51701–51749 hand-written procedures, e.g. 51701–51703 scenario snapshots; 51750+ generated lifecycle triggers) |'; new line after 106: 'Generated lifecycle triggers take their domain base + 50 + ordinal unless the table sets `trigger_error`.'"
+ }
+]

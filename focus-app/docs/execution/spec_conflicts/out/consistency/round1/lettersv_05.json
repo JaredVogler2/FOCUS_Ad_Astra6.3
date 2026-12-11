@@ -1,0 +1,3 @@
+[
+  {"id": "R13a-05", "problem": "TARGET", "what": "The letter keeps side A, the C57 register row '| 19, 31 | A87 |'. The basis keeps only the requirement. The correction rewrites that same row, replacing A87 with A148 and A170, and adds a new case. It leaves side B (the A87 text, line 196) unchanged, because A87 does not need to change. In effect the ruling corrects side A's stale case mapping and keeps B, so the entry should recommend B (or NEITHER: keep the C57 requirement, keep A87's text, fix the mapping), not A."}
+]

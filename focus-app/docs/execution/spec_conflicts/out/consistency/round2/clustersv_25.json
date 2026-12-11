@@ -1,0 +1,66 @@
+[
+ {
+  "case": "121",
+  "ids": [
+   "SM-01",
+   "P19-16",
+   "Q90-03",
+   "Q03-06",
+   "P18-10",
+   "P20-02"
+  ],
+  "verdict": "TOGETHER",
+  "what": "No conflict in substance: all rule that schema/roles.yaml decides who reads focus.vIncumbentAtHead, SM-01 adds the stager to the readers, and P18-10's READBACK call with incumbent=inc depends on that grant. But the edits meet. (a) schema/roles.yaml line 36: SM-01 adds focus.vIncumbentAtHead and P20-02 adds focus.PipelineRun and focus.PipelineStep, and SM-01's replacement text leaves out P20-02's two tables. (b) docs/sql/00_SCHEMA_GUIDE.md line 84, the stager's 'May' cell: SM-01 and P20-02 each append a clause. (c) prompts/20 line 258, prompts/19 line 160 and 03_publication.sql line 247: P19-16/Q90-03 and Q03-06 still list only 'pipeline, signer and evaluator' (or use other wording), so SM-01's merged wording, which adds the stager, has to replace all three. P18-10 (inserted after prompt 19 line 106, and ', incumbent=inc' on lines 107/110/115) and SM-01's re-read after line 112 '# ---- stager ----' are on different lines and fit together.",
+  "file": "schema/roles.yaml; docs/sql/00_SCHEMA_GUIDE.md; prompts/20_PRESHIFT_PIPELINE.md; prompts/19_PUBLICATION_AND_DISPATCH.md; sql/programmability/03_publication.sql",
+  "lines": "roles.yaml 36; 00_SCHEMA_GUIDE.md 84; prompts/20 258; prompts/19 160; 03_publication.sql 247",
+  "combined": "schema/roles.yaml line 36 -> 'select: [focus.CandidatePlan, focus.ValidationReceipt, focus.Snapshot, focus.Policy, focus.PlanStage, focus.SourceRun, focus.PipelineRun, focus.PipelineStep, focus.vIncumbentAtHead]   # PipelineRun/PipelineStep: its own step bookkeeping (P20-02); vIncumbentAtHead: the accepted incumbent for E_COMMITMENT on READBACK (view only; no grant on focus.PlanHead or focus.PublishedPlan)' (then python tools/schema_tool.py generate). docs/sql/00_SCHEMA_GUIDE.md line 84, focus_stager 'May' cell -> 'EXECUTE `usp_StagePlan`, `usp_ReadPlanStage`, `usp_RecordValidation`; SELECT `focus.vIncumbentAtHead` (the accepted incumbent for the READBACK commitment check); EXECUTE the pipeline-control procedures for its own steps and runs'. prompts/20 line 258 -> '`focus.vIncumbentAtHead` (pipeline, stager, signer and evaluator roles per `schema/roles.yaml`; never the web reader), `focus.vCurrentPlan` | The scheduler's and the validator's incumbent with its exact signed bytes; ...' (rest of the row unchanged). prompts/19 line 160: '`focus.vIncumbentAtHead` (pipeline only)' -> '`focus.vIncumbentAtHead` (worker roles only: pipeline, stager, signer, evaluator; never the web)'. 03_publication.sql line 247 -> '-- What the scheduler reads to defend commitments and the validator reads for E_COMMITMENT: the accepted incumbent with its exact signed bytes (worker roles per schema/roles.yaml; never the web reader).' Apply these instead of the separate texts of P19-16/Q90-03 and Q03-06 for those three lines."
+ },
+ {
+  "case": "122",
+  "ids": [
+   "P19-06",
+   "P19-07"
+  ],
+  "verdict": "TOGETHER",
+  "what": "These agree: in both, CommitmentResult rows are written for every accepted plan before finalize, and delivery observations are recorded only for the delivery-commitment purpose and only after finalize. P19-07's prompts/16 lines 355-356 edit (stage 19 calls record_accepted_plan after finalize) matches P19-06's new caller. Both rewrite rule 10 of prompts/19 (lines 91-93): P19-06 inserts a phrase and P19-07 replaces the whole sentence, which already carries that phrase, so apply P19-07's sentence once.",
+  "file": "prompts/19_PUBLICATION_AND_DISPATCH.md",
+  "lines": "91-93",
+  "combined": "'**MUST** write `focus.CommitmentResult` rows for every accepted plan (before finalize; the manifest counts them) and, only for the plan purpose that drives commitments (policy `forecast.delivery_commitment_purpose`, fixture `FORECAST`, OD-14) and only after that plan's finalize commits, record delivery observations (`usp_RecordDeliveryObservation`, then `usp_RecordDeliveryReceipt`); both on the signer path.' (P19-07's text; P19-06's insertion is not applied separately)"
+ },
+ {
+  "case": "123",
+  "ids": [
+   "P19-06",
+   "X-MOD-21",
+   "P20-17",
+   "P19-08"
+  ],
+  "verdict": "TOGETHER",
+  "what": "Of these four, no ruling other than X-MOD-21/P20-17 (word-for-word the same text, apply once) edits prompts/20 line 41, and only P19-06 edits prompts/19 line 45, so the new texts of those lines need no merge. They do overlap on prompts/19 line 44 (the projections.py row): P20-17 appends `verify(plan_id)` and P19-08 appends `verify(plan_id)` plus `worker_rebuild(run)` with slightly different wording, and applying both would list verify twice. Apply P19-08's text once.",
+  "file": "prompts/19_PUBLICATION_AND_DISPATCH.md",
+  "lines": "44",
+  "combined": "prompts/19_PUBLICATION_AND_DISPATCH.md line 44 (projections.py row), append once: '; `verify(plan_id) -> (manifest_sha, rehashed_sha, verified)` (re-hash the stored rows against `PublishedPlan.ProjectionManifestSha`); `worker_rebuild(run)` (WorkerRun kind rebuild_projection, signer)' - P19-08's text; P20-17's prompt-19 part is not applied separately. (P19-08's appends to lines 46 and 47 stay as written.)"
+ },
+ {
+  "case": "124",
+  "ids": [
+   "P19-06",
+   "X-MOD-21",
+   "P20-17"
+  ],
+  "verdict": "AGREE",
+  "what": "All three now give one recorder and one caller: stage 16's DeliveryCommitments.record_accepted_plan(plan_id, projections), called inside stage 19's publish after finalize, only for forecast.delivery_commitment_purpose. P19-06 drops the record_delivery_observations wrapper and adds the call to the outline and to the line-45 row. X-MOD-21 and P20-17 give prompts/20 lines 41 and 193 the same text: publish(until=\"accepted\") does the recording, and the step makes no second call. Each line therefore has one text and nothing rests on something another entry removes. Note: X-MOD-21 duplicates half (1) of P20-17, so their prompt-20 edits are applied once."
+ },
+ {
+  "case": "125",
+  "ids": [
+   "P19-08",
+   "P20-17"
+  ],
+  "verdict": "TOGETHER",
+  "what": "The concern still applies after P20-17's re-ruling, which left its prompt-19 half unchanged: both append `verify(plan_id) -> (manifest_sha, rehashed_sha, verified)` to prompts/19 line 44 with slightly different wording, and P19-08 also adds `worker_rebuild(run)`. Applied separately, verify would be listed twice. They are not wholly the same difference, because P20-17's other half is X-MOD-21's and P19-08 also covers lines 46-47. So apply P19-08's line-44 text once and drop P20-17's prompt-19 part.",
+  "file": "prompts/19_PUBLICATION_AND_DISPATCH.md",
+  "lines": "44",
+  "combined": "prompts/19_PUBLICATION_AND_DISPATCH.md line 44 (projections.py row), append once: '; `verify(plan_id) -> (manifest_sha, rehashed_sha, verified)` (re-hash the stored rows against `PublishedPlan.ProjectionManifestSha`); `worker_rebuild(run)` (WorkerRun kind rebuild_projection, signer)' - P19-08's text; P20-17's prompt-19 part is not applied separately. (P19-08's appends to lines 46 and 47 stay as written.)"
+ }
+]

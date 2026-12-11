@@ -1,0 +1,47 @@
+{
+ "complete": true,
+ "coverage": "Whole page 06 read; every G00-G32 group (rule, inputs, authority module, reason codes, proof, requirements) checked against 09 dataset index and section 8 code catalog, 07 (pools, activation cap, cert reasons, dispatch codes, virtual pools), 05 comparator/due/completion, 04 decisions (D-02, D-03, OD-01..OD-19, DEC-34), 13 C-IDs and cited A-cases, schema 05/08/09/10/13 yaml enumerations, prompt 11/18 code tables; section 4 policy table (every key, value, authority) against the four fixture bundles; section 5 validator checks vs schema CheckId CHECK and prompt 18 GATE_CHECKS/coverage; section 6 interaction cases vs 13; section 7 crosswalk; worked examples recomputed.",
+ "findings_in_ledger": 12,
+ "golden": [
+  {
+   "match": true,
+   "printed": "0/0/1/8",
+   "recomputed": "(85*N)//100 = 0,0,1,8",
+   "what": "activation caps N=0/1/2/10",
+   "where": "06 line 252"
+  },
+  {
+   "match": true,
+   "printed": "450 -> 430 regular + 20 OT; 490 valid, 491 rejected",
+   "recomputed": "420+30=450; 450-430=20; 430+60=490",
+   "what": "S1 duty 420 work + two 15-min transfers",
+   "where": "06 lines 244-245"
+  },
+  {
+   "match": true,
+   "printed": "WORK 40, IP 20, WORK 40, IP 25, WORK 20, FINAL 45",
+   "recomputed": "work 40+40+20=100; IP 20+25=45",
+   "what": "IP split WORK 100 with holds after 40 and 80",
+   "where": "06 lines 274-275"
+  },
+  {
+   "match": true,
+   "printed": "430/430/340 from 510/510/420",
+   "recomputed": "510-(15+20+30+15)=430; 420-80=340; S3 POST 405+15=420; S1 POST 495+15=510",
+   "what": "regular minutes from wall minus protected windows",
+   "where": "06 lines 389-394"
+  },
+  {
+   "match": true,
+   "printed": "3 days = offsets 0,1,2",
+   "recomputed": "0,1,2 (schema DayOffset 3+ OUT_OF_HORIZON)",
+   "what": "commitment horizon offsets",
+   "where": "06 line 317"
+  }
+ ],
+ "not_covered": "",
+ "notes": "Known items not re-recorded: WB-13 (CYCLE_DETECTED vs CYCLE), WB-22 (travel.shift_start_origin authority), WB-23 (planning.default_mode authority), WB-08 (OD-11 executable effect).",
+ "statements_checked": 260,
+ "unit": "R06",
+ "verdicts_in_ledger": 0
+}

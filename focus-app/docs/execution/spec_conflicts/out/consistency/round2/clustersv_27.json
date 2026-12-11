@@ -1,0 +1,51 @@
+[
+ {
+  "case": "131",
+  "ids": [
+   "P19-16",
+   "Q03-06"
+  ],
+  "verdict": "SAME",
+  "what": "Both are the same difference: who may SELECT focus.vIncumbentAtHead, with the same three wrong passages (prompts/20_PRESHIFT_PIPELINE.md:258 '(pipeline role only)', prompts/19_PUBLICATION_AND_DISPATCH.md:160 '(pipeline only)', sql/programmability/03_publication.sql:247 '(pipeline role only)') against schema/roles.yaml:41/50-51 and the generated grants (90_roles_and_grants.sql 298, 622, 687); both recommend A on the same basis and correct the same three lines, only with different wording. Fold Q03-06 into P19-16 (which already absorbs Q90-03) and apply one wording per line, e.g. prompts/20 line 258 '`focus.vIncumbentAtHead` (pipeline, signer and evaluator roles per `schema/roles.yaml`; never the web reader)'; prompts/19 line 160 '`focus.vIncumbentAtHead` (worker roles per `schema/roles.yaml`: pipeline, signer, evaluator; never the web)'; 03_publication.sql line 247 '(pipeline, signer and evaluator roles per schema/roles.yaml; never the web reader)'.",
+  "file": "prompts/20_PRESHIFT_PIPELINE.md; prompts/19_PUBLICATION_AND_DISPATCH.md; sql/programmability/03_publication.sql",
+  "lines": "258; 160; 247",
+  "combined": "prompts/20 line 258: '`focus.vIncumbentAtHead` (pipeline role only)' -> '`focus.vIncumbentAtHead` (pipeline, signer and evaluator roles per `schema/roles.yaml`; never the web reader)'. prompts/19 line 160: '`focus.vIncumbentAtHead` (pipeline only)' -> '`focus.vIncumbentAtHead` (worker roles per `schema/roles.yaml`: pipeline, signer, evaluator; never the web)'. sql/programmability/03_publication.sql line 247: '(pipeline role only)' -> '(pipeline, signer and evaluator roles per schema/roles.yaml; never the web reader)'."
+ },
+ {
+  "case": "132",
+  "ids": [
+   "P20-01",
+   "P20-02"
+  ],
+  "verdict": "AGREE",
+  "what": "Settled: both rulings now put the cascade inside focus.usp_FailPipelineStep, apply the role check to the failing step only, and find dependents from the 'needs' list of NeedsJson (not 'after'); P20-02 also carries this into 03_focus_control.yaml line 182, the guide section 8 row and the grants test, and the run_step paragraph (the shared `run_step` paragraph of prompts/20_PRESHIFT_PIPELINE.md lines 178-181) is character-identical in both. P20-01's separate run_role edit (lines 167-169) is not touched by P20-02, and no owner question is open (both needs_owner=false)."
+ },
+ {
+  "case": "133",
+  "ids": [
+   "P20-02",
+   "P20-27",
+   "P20-01"
+  ],
+  "verdict": "AGREE",
+  "what": "The three corrections give a character-identical replacement (the shared `run_step` paragraph of prompts/20_PRESHIFT_PIPELINE.md lines 178-181) (checked mechanically) and each says it is one edit to apply once; its 'from' text matches the current lines 178-181. P20-01's run_role edit (lines 167-169) and P20-02's other edits (lines 157, 173, 230-231, 261-267, 322) touch different lines, so nothing further needs merging."
+ },
+ {
+  "case": "134",
+  "ids": [
+   "P20-01",
+   "P20-27"
+  ],
+  "verdict": "AGREE",
+  "what": "The round-1 combined edit has been superseded: both rulings now carry the same, character-identical replacement of the whole run_step paragraph (prompts/20 lines 178-181), which keeps P20-27's retry rule (back to pending while Attempts < pipeline.step_max_attempts, then failed/EXHAUSTED; domain refusals fail at once) and adds P20-01's cascade when a step ends failed either way. They still meet in those lines but with one text to apply once, so no further combination is needed; P20-01's run_role change at lines 167-169 stands apart."
+ },
+ {
+  "case": "135",
+  "ids": [
+   "P20-02",
+   "P20-27"
+  ],
+  "verdict": "AGREE",
+  "what": "Settled: P20-02's focus.usp_FailPipelineStep now implements P20-27's rule (exception -> pending while Attempts < pipeline.step_max_attempts, then failed with ErrorCode 'EXHAUSTED'; a domain refusal fails at once; lease always cleared) instead of the two-transient-codes rule, and both give the identical run_step text for prompts/20 lines 178-181, so the line-180 anchor problem is gone. Neither ruling leaves an owner question open."
+ }
+]

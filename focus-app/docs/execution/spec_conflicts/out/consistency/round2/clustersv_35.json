@@ -1,0 +1,56 @@
+[
+ {
+  "case": "171",
+  "ids": [
+   "P24-09",
+   "P28-03"
+  ],
+  "verdict": "AGREE",
+  "what": "Both corrections now give prompts/28 line 157 the identical text 'if not p.enrolled_at(week) or p.status_at(week) == \"EXCLUDED\":' (P28-03 dropped effective_opt_in), so the line is changed once and needs no combined wording; both make the opted-out state NOT_ENROLLED with no rating row. P24-09's sentence 'No change ... to 12 line 150 or to prompt 28 lines 74 and 249, which already say this' is still in its correction and must be read as 'this difference needs no change there' (or struck); P28-03 swaps 12 lines 150-153 and rewrites prompt 28 lines 73-75 and 249 for its own reason, and the results still say NOT_ENROLLED. Residual wording point, not a conflict of rulings: P24-09's new texts at 12 lines 135-137 and A103 (12 line 833, 13 line 220) say the player card/endpoints answer NOT_ENROLLED without naming the caller; under P28-03's visibility-first gate only the player's own request gets NOT_ENROLLED and other callers (gr-player, gr-lead) get 404, so adding 'to the player themself; other callers 404 (§3.4)' to A103 would keep an A103 test from expecting NOT_ENROLLED for a Riveters persona."
+ },
+ {
+  "case": "172",
+  "ids": [
+   "R10-07",
+   "R02-04",
+   "P25-11",
+   "Q07-07",
+   "Y06-06"
+  ],
+  "verdict": "AGREE",
+  "what": "All five corrections now carry the same text for docs/reference/10_PIPELINE_AND_OPERATIONS.md line 187 ('--kind PLAN_READ_MODEL|SNAPSHOT_PROJECTION|EVALUATION_EVIDENCE|GRIDIRON_REPLAY|GRIDIRON_PLAYER_EVIDENCE|ALL', with the same R10-10(a) proviso) and each declares the deletion of rows 347-348 and the edit of schema 06 lines 36-37 ('retention: with its SourceRun (kept; D-21)') as one shared edit. R10-07, Q07-07 and Y06-06 no longer carry the R03-12 owner branch; Y06-06's remaining sentence about a possible future dated decision changes no line now. P25-11's extra GRIDIRON_PLAYER_EVIDENCE row after line 349 touches nothing the others edit."
+ },
+ {
+  "case": "173",
+  "ids": [
+   "P25-11",
+   "R10-10",
+   "R03-08",
+   "R10-09",
+   "R02-04"
+  ],
+  "verdict": "AGREE",
+  "what": "R03-08 now rules keep (B, needs_owner=false) on the same D-21/D-24/D-25 basis as R02-04 and carries the same texts (registry rows 202-205 and bundle keys deleted, counts 161->156 / 288->283 / 126->121, 03_focus_control lines 83/230/232, 08_focus_planning line 13), so the candidate/worker-run/outbox question is decided once. Line 187 has one text in R02-04 and P25-11, and both treat R10-10 (still an open BUSINESS owner question) only conditionally: '--legal-hold FILE' is appended only under answer (a), which matches R10-10(a). On page 10 lines 351-353, R10-09 replaces only the first sentence (351-352) and explicitly leaves the legal-hold sentence (352-353) to R10-10, whose option (b) deletes only that sentence; the old texts do not overlap, so the two edits compose in either order. R10-09 now gives one text for line 344. One loose end to strike: R10-09 still offers an unowned parenthetical 'TWIN_CELL' alternative that would re-edit lines 187, 267, 281 and 344-349 differently from R02-04's single texts; its recommendation does not take it."
+ },
+ {
+  "case": "174",
+  "ids": [
+   "R10-14",
+   "P25-11"
+  ],
+  "verdict": "AGREE",
+  "what": "R10-14's correction no longer points to P25-11; it says the line-188 options and the gridiron-league/-evidence/-replay/-calibrate/-erase rows are made under R10-14 only, and P25-11 says it touches only line 187 and its GRIDIRON_PLAYER_EVIDENCE row after line 349, handing line 188 and the command rows to R10-14. The lines do not overlap and neither correction rests on the other."
+ },
+ {
+  "case": "175",
+  "ids": [
+   "SL-03",
+   "P25-15"
+  ],
+  "verdict": "TOGETHER",
+  "what": "No conflict in substance: both make stage 25 test GridironPolicy.live_confirmed, defined (P25-15, prompt 24 line 63) as 'gridiron.enabled carries authority owner_decision (OD-20)'. But P25-15's correction still says 'prompts/25 line 223 unchanged' while SL-03 rewrites lines 219-228, including line 223 to 'if league.mode != \"FIXTURE\" and not gp.live_confirmed:'. Apply SL-03's block as the one edit of prompts/25 lines 219-228, keep P25-15's addition to prompts/24 line 63, and drop 'line 223 unchanged' from P25-15.",
+  "file": "prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md",
+  "lines": "219-228 (line 223 included; lines 229-231 unchanged)",
+  "combined": "def run_closed_weeks(as_of, services, run_key) -> GridironReceipt:\n    gp = GridironPolicy.from_values(services.policies.gridiron.values)        # stage 24; Services carries the stage-01 PolicySet (P03-19)\n    if not services.settings.gridiron_enabled or not gp.enabled: return disabled()\n    receipt = GridironReceipt(as_of=as_of)\n    for league in services.repositories.active_leagues(services.settings.scope_key):\n        if league.mode != \"FIXTURE\" and not gp.live_confirmed:              # true only when gridiron.enabled carries authority owner_decision (stage 24, OD-20)\n            receipt.not_due.append((\"*\", \"GRIDIRON_LIVE_NOT_CONFIRMED\")); continue\n        season = services.repositories.open_season(league.id)\n        revise_frozen_weeks(services, league, season, as_of, receipt)         # §6.6, before advancing\n        for week in services.repositories.weeks(season.id, states=(\"UPCOMING\", \"OPEN\", \"RATING_FROZEN\", \"SIMULATED\")):\n            r = process_week(services, league, season, week, as_of, run_key=run_key)"
+ }
+]

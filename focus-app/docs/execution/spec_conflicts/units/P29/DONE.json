@@ -1,0 +1,19 @@
+{
+ "complete": true,
+ "coverage": "Prompt 29 read whole; checked against 11_UI_AND_API (whole: commands, reads, twin panel, test matrix, lessons/requested additions), docs/sql/13_focus_analytics + schema/tables/13_focus_analytics.yaml (TwinBuild, TwinCell, Scenario, Explanation, RecordedExplanationResponse, DispatchCheck), Snapshot/CandidatePlan/WorkerRun/Policy definitions, 90_roles_and_grants.sql and 00_SCHEMA_GUIDE roles, 10_analytics.sql (usp_InsertScenarioSnapshot), 03_publication.sql 51605, policy keys (gate.*, recognition.base_divisor, duration.*, travel.changed_aircraft_minutes, explanations.*, llm.provider), catalog rows C32/C33/C35/C36/C56, A61, A64-A67, A167, A168, 04 D-18/D-19/OD-18/L-25 and conflicts X-01..X-28, 07 virtual pools, 08 (behind-station absence), 10 pipeline steps/worker handlers/CLI catalog, 14 demo fixture names, interfaces with prompts 02, 03, 07, 15, 17, 18, 19, 23, 26, 27, 30, 31.",
+ "findings_in_ledger": 19,
+ "golden": [
+  {
+   "match": true,
+   "printed": "ages 0,2,3,5,7 -> 0, 0.4, 0.6, 1, 1",
+   "recomputed": "0, 0.4, 0.6, 1, 1",
+   "what": "behind-station factor vector min(age/5,1)",
+   "where": "prompts/29 line 161"
+  }
+ ],
+ "not_covered": "",
+ "notes": "Main behavioral gaps: Scenario TIMED_OUT not storable; scenario policy revisions have no Policy insert path; TwinCell writer (signer vs evaluator); twin frozen recognition has no storage; stage interfaces (optimize, IndependentValidator, ranked_actions, worker handler names, explain CLI flags, origin SYNTHETIC_VIRTUAL).",
+ "statements_checked": 130,
+ "unit": "P29",
+ "verdicts_in_ledger": 0
+}

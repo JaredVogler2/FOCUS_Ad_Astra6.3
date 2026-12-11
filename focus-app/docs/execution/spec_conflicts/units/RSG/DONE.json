@@ -1,0 +1,47 @@
+{
+ "complete": true,
+ "coverage": "docs/sql/00_SCHEMA_GUIDE.md sections 1-9 line by line: first-build lessons vs 04/02/prompt 04; schema ownership and fallback placement (FOCUS_SQL_PLACEMENT, prefixes) vs 02/03/prompts; every convention vs all YAML columns via the schema_tool loader (datetime2(6)/Utc, date suffix, decimals/Display, uniqueidentifier, constraint prefixes); the id-prefix registry vs every 'XXX-<' in YAML column descriptions and the reference pages; the 12 roles vs schema/roles.yaml, 90_roles_and_grants.sql and 02's process table; every THROW number in sql/programmability mapped to the section 6 ranges and checked for reuse; lifecycle classes vs table lifecycles, Version/lease columns, grants and the generated triggers; programmability file inventory vs CREATE statements; test table vs sql/tests headers, A-ids in 13 and the runner (requires, backup/restore); install commands vs tools flags, seed counts (94 rates, 63 operators, 12 customers) and 10's migrate/rates CLI. docs/sql/INDEX.md: spec SHA recomputed, per-domain table counts, 186/2304 totals, schema descriptions, and the factual claims in the printed purposes (shift times, QA 45/45, 30-day inference, 15+8 feeds, hysteresis 2/7/2, 3-day horizon, eight causes/five excusable, D-25/D-30/D-31/D-32, OD-03/OD-10/OD-12, Gridiron points/seed/lineup) against policies and pages.",
+ "findings_in_ledger": 10,
+ "golden": [
+  {
+   "match": true,
+   "printed": "b0526f666bc80888cd5a35ffdd023847b9d24a67db89445c0f0a58ca29a80120",
+   "recomputed": "b0526f666bc80888cd5a35ffdd023847b9d24a67db89445c0f0a58ca29a80120",
+   "what": "spec SHA-256 in INDEX header",
+   "where": "docs/sql/INDEX.md:3"
+  },
+  {
+   "match": true,
+   "printed": "186 tables, 2304 columns",
+   "recomputed": "186 tables, 2304 columns (schema_tool check)",
+   "what": "table and column totals",
+   "where": "docs/sql/INDEX.md:34"
+  },
+  {
+   "match": true,
+   "printed": "28",
+   "recomputed": "28 WEB_APP + 3 IE787 = 31 S01",
+   "what": "WEB_APP verified source tables",
+   "where": "docs/sql/00_SCHEMA_GUIDE.md:23"
+  },
+  {
+   "match": true,
+   "printed": "94 rates, 63 operators",
+   "recomputed": "94 rows, 63 distinct operators in fixtures/economics/airline_economic_proxy.csv",
+   "what": "owner rate table rows/operators",
+   "where": "docs/sql/00_SCHEMA_GUIDE.md:156"
+  },
+  {
+   "match": true,
+   "printed": "15 planning + 8 observation",
+   "recomputed": "24 landing tables = ProducerReceipt + 15 + 8",
+   "what": "landing feeds behind ProducerReceipt",
+   "where": "docs/sql/INDEX.md:71"
+  }
+ ],
+ "not_covered": "",
+ "notes": "Outside this unit, noticed: schema/tables/03_focus_control.yaml line 251 names the outbox trigger TR_Outbox_AppendOnly while the generator emits TR_Outbox_Immutable; prompt 16 uses unregistered prefixes DEV- (delivery events, stored as focus.Event whose YAML id is EVT-) and INCA-. WB-12/WB-30 (error ranges 51700 reserved, 51050 migrations/51900 retention) not re-recorded.",
+ "statements_checked": 165,
+ "unit": "RSG",
+ "verdicts_in_ledger": 0
+}

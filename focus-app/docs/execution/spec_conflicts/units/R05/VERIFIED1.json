@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 5,
+ "findings_in_ledger": 7,
+ "judged": 7,
+ "notes": "R05-05 is contingent on R05-04 (passes under the 05 six-code reading). R05-01: the claimed consumer-scan test does not exist, so reclassified EDITORIAL.",
+ "partly": 2,
+ "refuted": 0,
+ "unit": "R05",
+ "verdicts_in_ledger": 7
+}

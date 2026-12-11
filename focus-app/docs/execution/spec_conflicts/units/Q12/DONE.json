@@ -1,0 +1,61 @@
+{
+ "complete": true,
+ "coverage": "sql/programmability/12_economics.sql (3 views, usp_LoadEconomicRateTable 51130-51141, usp_ActivateEconomicRateTable 51142-51147) against schema/tables/07_focus_snapshot_economics.yaml columns/CHECKs/keys/writer/lifecycle text, roles.yaml + 90_roles_and_grants.sql (rate loader, app reader column exclusion, source worker views), 01_append_only_triggers.sql (51154-51157); sql/seed/01_airline_economic_proxy.sql recounted against fixtures (94 rates, 63 operators, 12 codes, min/max, both SHA-256, seed equals a fresh render of tools/economics_seed.py); sql/tests/12_economics_rate_table_test.sql and 08_landing_economics_test.sql assertions traced through the procedures and CHECKs (all expected THROW numbers reachable; due dates recomputed incl. DST); pages 05 s3/s13, 09 s4.7 and s6.2-6.3, 13 A201-A212, 02, 01, 00_SCHEMA_GUIDE error ranges/roles, prompts 06 s6.12/s8/s9 and 14 s6.1a/s7, README, fixtures/economics/README; 01_source_web_app.yaml economics columns; THROW-number collision search across sql/programmability and docs.",
+ "findings_in_ledger": 7,
+ "golden": [
+  {
+   "match": true,
+   "printed": "94 / 63 / 12",
+   "recomputed": "94 / 63 / 12",
+   "what": "rate rows / operators / customer codes",
+   "where": "sql/tests/12_economics_rate_table_test.sql line 14; seed line 4"
+  },
+  {
+   "match": true,
+   "printed": "39010.36 / 84372.07",
+   "recomputed": "39010.36 / 84372.07",
+   "what": "min and max daily rate",
+   "where": "sql/tests/12_economics_rate_table_test.sql line 15"
+  },
+  {
+   "match": true,
+   "printed": "1219fa1e... / 05466b7d...",
+   "recomputed": "1219fa1e... / 05466b7d...",
+   "what": "rate file and customer list SHA-256",
+   "where": "sql/seed/01_airline_economic_proxy.sql lines 5-6"
+  },
+  {
+   "match": true,
+   "printed": "26",
+   "recomputed": "26 (36 - 10 unpriced)",
+   "what": "priced customer x model pairs",
+   "where": "prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md line 406"
+  },
+  {
+   "match": false,
+   "printed": "3 pairs (QR 787-10, TK 787-8, TK 787-10)",
+   "recomputed": "10 pairs",
+   "what": "unpriced pairs named in the coverage-view comment",
+   "where": "sql/programmability/12_economics.sql line 37"
+  },
+  {
+   "match": true,
+   "printed": "92",
+   "recomputed": "92",
+   "what": "caveat rows 'Operator may differ from contractual buyer'",
+   "where": "fixtures/economics/README.md"
+  },
+  {
+   "match": true,
+   "printed": "2026-11-02T05:00:00",
+   "recomputed": "2026-11-02T05:00:00Z (EST after DST end 2026-11-01)",
+   "what": "due instant for unload 2026-10-30",
+   "where": "sql/tests/08_landing_economics_test.sql line 45"
+  }
+ ],
+ "not_covered": "",
+ "notes": "Importing tools/economics_seed.py to compare the seed briefly created tools/__pycache__/economics_seed.cpython-313.pyc under the specification root; it was removed immediately (directory did not exist before; git status clean).",
+ "statements_checked": 120,
+ "unit": "Q12",
+ "verdicts_in_ledger": 0
+}

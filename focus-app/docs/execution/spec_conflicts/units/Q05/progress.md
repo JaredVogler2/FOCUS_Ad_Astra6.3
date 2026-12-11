@@ -1,0 +1,1 @@
+- done: 05_observations.sql all procs/views; 09 test; YAML 11 and 02 observation feeds; 08 s6-7,10,18; 09 s2.1,s7; 13 A121-A127; prompt 21; roles/grants for S11

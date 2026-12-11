@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 13,
+ "findings_in_ledger": 23,
+ "judged": 16,
+ "notes": "X-API-03 not CANNOT_PASS (no sub-second test) but type mismatch stands; X-API-11 and X-API-13 reconcilable by splitting cases, kept PARTLY with clarifying corrections.",
+ "partly": 3,
+ "refuted": 0,
+ "unit": "X-API",
+ "verdicts_in_ledger": 23
+}

@@ -1,0 +1,68 @@
+{
+ "complete": true,
+ "coverage": "Census script X-DEC.py over the whole specification (109 files, focus-app and generated DDL/docs excluded): 2267 occurrences of 313 distinct decision/question/conflict ids (D, OD, DEC, R, L, X, Q, LG, SP-*, C-nn and P-nn of page 12). Register parsed from 04 (+ page 12 C/P/OD rows, page 15 SP rows). Mechanical candidates (unknown ids, dates, ranges, next-free, decided/open claims, bundle authority labels vs register status, bundle open/decided lists, page-12 OD rows, gloss mis-citation, never-cited) reviewed group by group. Read: 04 entirely; 12 §17-18; 15 §0-5.3; 03 §5; bundle open_decisions/decided_decisions and every open_decision/owner_decision value; register live-effect column vs bundle live_effect; decision-named FOCUS_* settings vs the settings allowlist; R-15/D-26 statements; D-16/D-21/D-24/D-25 superseded or bounded rules; X-01..X-28 resolutions vs current text; DC register; Q1-Q24 defaults vs DEC defaults; all D/OD/DEC citations with low topical overlap; L-nn and C-nn citations.",
+ "findings_in_ledger": 16,
+ "golden": [
+  {
+   "match": true,
+   "printed": "94 rows, 63 airlines, $39,010.36–$84,372.07",
+   "recomputed": "94 rows, 63 operators, 39010.36–84372.07 (fixtures/economics/airline_economic_proxy.csv)",
+   "what": "rate table rows / airlines / range",
+   "where": "docs/reference/04_DECISIONS_AND_LESSONS.md:222"
+  },
+  {
+   "match": true,
+   "printed": "2.16×",
+   "recomputed": "84372.07/39010.36 = 2.163",
+   "what": "rate spread across table (X-23)",
+   "where": "docs/reference/04_DECISIONS_AND_LESSONS.md:563"
+  },
+  {
+   "match": true,
+   "printed": "$66,908 Qatar, $65,404 Turkish, $64,431 787-10 average",
+   "recomputed": "66907.91, 65404.10, 64431.05 (11 rows)",
+   "what": "DEC-35 stand-in rates and 787-10 average",
+   "where": "docs/reference/04_DECISIONS_AND_LESSONS.md:311"
+  },
+  {
+   "match": true,
+   "printed": "B200/Cp100 → 50; B200/Cp100/U100 → 90; pooled → 60",
+   "recomputed": "50.0; 80+10=90.0; D500 Cp300 → 60.0",
+   "what": "D-27 examples",
+   "where": "docs/reference/04_DECISIONS_AND_LESSONS.md:205"
+  },
+  {
+   "match": true,
+   "printed": "approved 87.5 vs unapproved 97.1",
+   "recomputed": "2100/2400=87.5; 80+20*1800/2100=97.14",
+   "what": "DEC-26 example",
+   "where": "docs/reference/04_DECISIONS_AND_LESSONS.md:302"
+  },
+  {
+   "match": true,
+   "printed": "100.0",
+   "recomputed": "D=400, Cp=400 → 100.0",
+   "what": "L-42 relief example",
+   "where": "docs/reference/04_DECISIONS_AND_LESSONS.md:420"
+  },
+  {
+   "match": true,
+   "printed": "75.0 then 74.4 (exact 670/9)",
+   "recomputed": "80-5=75; 80-500/90=670/9=74.44",
+   "what": "SP-P5 example",
+   "where": "docs/reference/15_SCORING_POLICY_DECISION.md:140-141"
+  },
+  {
+   "match": true,
+   "printed": "18–240 h; skew 30 min",
+   "recomputed": "bundle admission.max_source_age_hours min 18 max 240; max_capture_skew_minutes 30",
+   "what": "DEC-13 fixture freshness limits",
+   "where": "docs/reference/04_DECISIONS_AND_LESSONS.md:294"
+  }
+ ],
+ "not_covered": "",
+ "notes": "Candidate groups 156 after the range fix (158 at review time; 213 rows): 1 candidate row recorded (OD range in 10 C20), 87 non-informational rows dropped (D-34 next-free valid, D-40/41 test data, DEC-14/18 'no such ids' sentence, 5 date rows attached to the neighbouring id, bare Cnn/Rn/Qn other families, 37 conditional 'until decided' claims, 6 gloss false positives, page-12 OD rows consistent) and 125 never-cited register ids (informational, not contradictions). 15 of 16 findings came from reading beyond the mechanical candidates. Also dropped after reading: D-24 grace 60 min labeled fixture_default (owner value unclear), Gridiron SQL test reason codes (example rows), LG-03 role list (owned by roles census).",
+ "statements_checked": 430,
+ "unit": "X-DEC",
+ "verdicts_in_ledger": 0
+}

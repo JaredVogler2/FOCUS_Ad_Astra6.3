@@ -1,0 +1,96 @@
+{
+ "complete": true,
+ "coverage": "Lines 83-213 (A01-A100) of docs/reference/13_ACCEPTANCE_CATALOG.md. Every case's stage tag checked against prompts/README.md and against the stage prompts that cite it (each named stage cites its case). Worked examples recomputed: A16, A31/A32, A35-A39, A42, A49, A57-A61, A74, A78, A81, A84 (V15-V20), with 08 §9/§15, 06 G12/G17/G19, 05 §8/§10, 03 and the bundles. Reason codes and enumerations checked against schema/SQL/pages: CS_LOAD_CONFLICT, CS_DATE_SEMANTICS_UNCONFIRMED, CALENDAR_* gaps, cost_steering, DONE_BEFORE_SHIFT, NO_REASON_ON_RECORD, MIXED_POLICY, DETAILS_EXPIRED, feed statuses (ROWS..NOT_PROBED), PLAYER_CARDS_DISABLED, RECONCILIATION_FAILED, PlanFinalizedAfterShiftStart, V1-V9 numbering, roles/grants for A98, evidence purge SQL for A86. Fixture page 14 checked for A16, A42, A49, A82, A88, due instants. Plan-of-record and window cases (A79, A81, A82) checked against 08 §3, 10 §3, R-15 and goals.obligation_days.",
+ "findings_in_ledger": 2,
+ "golden": [
+  {
+   "match": true,
+   "printed": "50.0 / 90.0 / 0.0",
+   "recomputed": "0.8*0.5+0.2*0.5=0.50; 0.8*1+0.2*0.5=0.90; 0",
+   "what": "A57 score",
+   "where": "13:160"
+  },
+  {
+   "match": true,
+   "printed": "60.0 not 75.0",
+   "recomputed": "300/500=0.6 -> 60.0; mean(50,100)=75",
+   "what": "A59 pooled",
+   "where": "13:162"
+  },
+  {
+   "match": true,
+   "printed": "O=20, 90.0",
+   "recomputed": "0.10*200=20; 100-100*20/200=90",
+   "what": "A60 OOS",
+   "where": "13:163"
+  },
+  {
+   "match": true,
+   "printed": "87.1; 96.0/100.0/80.0; 80.0/88.9/86.0/100.0",
+   "recomputed": "0.8*800/900+0.2*720/900=0.8711; 0.8+0.16=0.96; 480/480=1; 0.8; 80.0; 800/900=88.9; 87.11-1.11=86.0; 100",
+   "what": "A84 worked example",
+   "where": "13:193"
+  },
+  {
+   "match": true,
+   "printed": "2026-03-11T04:00Z",
+   "recomputed": "end of 2026-03-10 local = 2026-03-11 00:00 EDT = 04:00Z",
+   "what": "A74 due",
+   "where": "13:183"
+  },
+  {
+   "match": true,
+   "printed": "0,0,1,8",
+   "recomputed": "floor(85N/100) for N=0,1,2,10",
+   "what": "A37 caps",
+   "where": "13:134"
+  },
+  {
+   "match": true,
+   "printed": "450 with 20 OT",
+   "recomputed": "420+30=450; 450-430=20",
+   "what": "A35 duty",
+   "where": "13:132"
+  },
+  {
+   "match": true,
+   "printed": "100",
+   "recomputed": "[0,90]+[100,110]=100",
+   "what": "A16 union",
+   "where": "13:110"
+  },
+  {
+   "match": true,
+   "printed": "75",
+   "recomputed": "60+15",
+   "what": "A39 earliest",
+   "where": "13:136"
+  },
+  {
+   "match": true,
+   "printed": "0,0.4,0.6,1,1",
+   "recomputed": "min(age/5,1) for 0,2,3,5,7",
+   "what": "A61 behind factor",
+   "where": "13:164"
+  },
+  {
+   "match": true,
+   "printed": "51",
+   "recomputed": "50-2+3",
+   "what": "A78 census",
+   "where": "13:187"
+  },
+  {
+   "match": true,
+   "printed": "18 min",
+   "recomputed": "05:40->05:58",
+   "what": "A81 window",
+   "where": "13:190"
+  }
+ ],
+ "not_covered": "",
+ "notes": "Known WB-03/WB-04/WB-15/WB-33 not re-recorded. Outside my unit, noticed: 05 §6 line 139 prints COD_DECAY last entry as 1 but round(exp(-58/4)*1e6)=round(0.499)=0 (T15 at 05:241 also says index 58 = 1); 12 lines 7/827 call A101-A110 'proposed (numbers to be confirmed)' while 13 lists them as cases.",
+ "statements_checked": 190,
+ "unit": "R13b",
+ "verdicts_in_ledger": 0
+}

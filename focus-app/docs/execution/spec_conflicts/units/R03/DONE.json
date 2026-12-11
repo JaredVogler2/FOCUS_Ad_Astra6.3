@@ -1,0 +1,82 @@
+{
+ "complete": true,
+ "coverage": "docs/reference/03_POLICY_REGISTRY.md read completely. Mechanical comparison of every key row of §3/§4/§4a (288 keys: value, unit, authority, ref) against the four JSON bundles (exact match); §2 counts (161/16/51/60/288), §8 crosswalk counts (164 = 121+15+28; 126 new keys = exactly the keys not in the crosswalk); §5 open-decision table against bundle open_decisions and 04 §3/§4/§8; §1 labels against authority_legend; float/ratio rule against bundles; 06 §4 and 12 §15 key tables; every planning/grading key's mentions in other reference pages, schema YAML, programmability and SQL tests (values, rules); consumer modules against 02/05/07/10/16 module maps; §7 settings allowlist against every FOCUS_* name in the spec and against 02/09/10/11/12/04/08; engine constants against 05 §6 and prompt 15; retention keys against schema lifecycles, RetentionRun CHECK, generated triggers and 09_retention.sql; decisions register D-21..D-33, X-01..X-28; 13 acceptance cases that cite policy values; 10 §2/§3 schedule, crons, step budgets; freshness map against 09 §2.4 and dataset index.",
+ "findings_in_ledger": 13,
+ "golden": [
+  {
+   "match": true,
+   "printed": "round(exp(-i/4)*1e6), i=0..58; 1000000, 778801, 606531, 472367, 367879 ... 1",
+   "recomputed": "1000000, 778801, 606531, 472367, 367879; i=57,58 -> 1; i=59 -> 0",
+   "what": "COD_DECAY table endpoints",
+   "where": "03 line 164/248; 05 §6"
+  },
+  {
+   "match": true,
+   "printed": "N 0,1,2,3,4,7,8,10,20 -> 0,0,1,2,3,5,6,8,17",
+   "recomputed": "0,0,1,2,3,5,6,8,17",
+   "what": "activation cap floor(85N/100)",
+   "where": "03 line 77; 07 §6.5; 06 G19"
+  },
+  {
+   "match": true,
+   "printed": ">= 120 s margin inside 20 minutes",
+   "recomputed": "180+240+420+60+120+60 = 1080 s; 1200-1080 = 120 s",
+   "what": "pipeline.step_budget_seconds margin",
+   "where": "03 line 190; 10 §3"
+  },
+  {
+   "match": true,
+   "printed": "15:35 / 00:05 / 07:05",
+   "recomputed": "06:00+510+60+5=15:35; 14:30+510+60+5=00:05; 23:00+420+60+5=07:05",
+   "what": "evaluate crons = credit deadline + 5",
+   "where": "03 line 194; 10 §2.1"
+  },
+  {
+   "match": true,
+   "printed": "cut 05:40 -> S1, 13:50 -> S2, 22:20 -> S3",
+   "recomputed": "06:40 in S1, 14:50 in S2, 23:20 in S3",
+   "what": "planning.cutoff_lead_minutes examples",
+   "where": "03 line 181"
+  },
+  {
+   "match": true,
+   "printed": "05:40/14:10/22:40",
+   "recomputed": "06:00-20, 14:30-20, 23:00-20",
+   "what": "pipeline.cut_lead_before_shift_minutes crons",
+   "where": "03 line 187"
+  },
+  {
+   "match": true,
+   "printed": "24 per franchise",
+   "recomputed": "11+11+2 = 24",
+   "what": "gridiron lineup slots",
+   "where": "03 line 349"
+  },
+  {
+   "match": true,
+   "printed": "sums to 1",
+   "recomputed": "overall 1.00, offense 1.00, defense 1.00, player 1.00, all 10 fit rows 1.00",
+   "what": "gridiron weight maps sum to 1",
+   "where": "03 lines 339-348"
+  },
+  {
+   "match": true,
+   "printed": "164 = 121 + 15 + 28",
+   "recomputed": "164 rows: 121/15/28",
+   "what": "first-build key count",
+   "where": "03 line 479-481"
+  },
+  {
+   "match": true,
+   "printed": "126",
+   "recomputed": "126 listed = 288 current keys minus 162 carried keys",
+   "what": "new keys",
+   "where": "03 line 651"
+  }
+ ],
+ "not_covered": "Consumer-module column was checked against reference pages and module maps, not against every stage prompt (prompt sweeps); gridiron sim probability/range maps compared to 12 §15 only, not to 12 §9 prose numbers one by one.",
+ "notes": "13 findings. R03-08 says the RetentionRun CHECK has no kind for twin cells: 09_retention.sql usp_PurgeTwinCells does purge TwinCell/TwinBuild but writes Kind 'PLAN_READ_MODEL'; the finding stands for candidates, worker runs, outbox, scenarios and explanations. Page tables match the JSON bundles exactly; the many page-vs-page issues already in WB-01..WB-34 were not re-recorded.",
+ "statements_checked": 420,
+ "unit": "R03",
+ "verdicts_in_ledger": 0
+}

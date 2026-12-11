@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 5,
+ "findings_in_ledger": 23,
+ "judged": 7,
+ "notes": "X-API-18 and X-API-22 PARTLY; X-API-20 correction uses WorkerRun.ErrorCode (Scenario has none); X-API-17 also covers 15 line 574.",
+ "partly": 2,
+ "refuted": 0,
+ "unit": "X-API",
+ "verdicts_in_ledger": 7
+}

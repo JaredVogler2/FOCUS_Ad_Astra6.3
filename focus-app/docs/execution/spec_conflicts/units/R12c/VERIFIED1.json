@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 10,
+ "findings_in_ledger": 13,
+ "judged": 13,
+ "notes": "No refutations. Downgraded to PARTLY/EDITORIAL: 02 (11 §7.7 defers MCP to 12), 03 (11 §5.1 POL- is a schematic; Season.GridironPolicyId fixes GPO), 08 (OD-20 settles gridiron-v1). 12: gate 4 caller-token check needs the HMAC key in the web, so a presence check cannot fix it. Owner questions: 11, 12.",
+ "partly": 3,
+ "refuted": 0,
+ "unit": "R12c",
+ "verdicts_in_ledger": 13
+}

@@ -1,0 +1,64 @@
+[
+ {
+  "case": "026",
+  "ids": [
+   "R02-04",
+   "P01-25"
+  ],
+  "verdict": "AGREE",
+  "what": "The round-1 concern no longer applies: R02-04 now leaves 03_POLICY_REGISTRY.md line 423 to P01-25 with the number 119 (82 fixture_default, 37 demo_default), and P01-25 now prints exactly that text, '119 values (82 `fixture_default`, 37 `demo_default`, across the four bundles) are ...'. Recount of fixtures/policies/*.json confirms 86+37=123 today; the four keys R02-04 deletes (unreferenced_source_rows, candidate, worker_run, outbox_after_delivery keep periods) are all fixture_default, giving 119, and the fifth key removed (retention.minimum_keep_days, Q06-06) is manual_specified and does not enter the count. Lines 23, 28 and 651 are edited only by R02-04 and line 423 only by P01-25, so each line has one text; the only open owner question mentioned (R10-10 legal hold) touches page 10 line 187, not these counts.",
+  "file": "",
+  "lines": "",
+  "combined": ""
+ },
+ {
+  "case": "027",
+  "ids": [
+   "SC-01",
+   "P01-V01",
+   "P01-V02"
+  ],
+  "verdict": "SAME",
+  "what": "All three rule B on the same root cause (prompt 01's policy-hash construction against schema/tables/03_focus_control.yaml lines 45 and 56) and their corrections now carry identical text: SC-01's correction is exactly P01-V01's edits (prompt 01 lines 85, 126, 161, 240, 256, 258, 259-260, incl. the agreed line-85 wording and `SemanticSha = semantic_sha` on line 258) plus P01-V02's edits (lines 83, 125, 159, 231, 236-238 with the recomputed vectors 3796a3c0...9161 and b76d82cd...cc3c). The round-1 wording differences on lines 85 and 256 are resolved. Fold P01-V01 and P01-V02 into SC-01 so the edits to prompt 01 are applied once; no conflict remains.",
+  "file": "",
+  "lines": "",
+  "combined": ""
+ },
+ {
+  "case": "028",
+  "ids": [
+   "SC-01",
+   "P01-V01"
+  ],
+  "verdict": "SAME",
+  "what": "P01-V01 is the policy-id half of SC-01: same passages (prompt 01 lines 85/126 vs schema 03_focus_control.yaml line 45), same ruling (B, no owner question) and word-for-word the same edits on prompt 01 lines 85, 126, 161, 240, 256, 258 and 259-260 (verified against the current prompt text). Fold P01-V01 into SC-01 (as in case 027).",
+  "file": "",
+  "lines": "",
+  "combined": ""
+ },
+ {
+  "case": "029",
+  "ids": [
+   "WB-15",
+   "SC-01",
+   "P01-V01"
+  ],
+  "verdict": "AGREE",
+  "what": "WB-15's note now says the OD-13 live_effect edit in rebuild-v1.json line 1249 changes the bundle's content hash and therefore its policy id (POL-<content sha>, as SC-01/P01-V01 rewrite prompt 01), while the semantic hash is unchanged - exactly what the round-1 suggestion asked for. The edits touch different lines (03_POLICY_REGISTRY.md 402 and rebuild-v1.json 1249 vs prompt 01), no rebuild-v1 hash or id is pinned anywhere (only the example-v1 vector at prompt 01 line 240), and SC-01 no longer rests on an undocumented owner ruling: its 04 entry is 'once the owner confirms it' with needs_owner=false because the schema decides.",
+  "file": "",
+  "lines": "",
+  "combined": ""
+ },
+ {
+  "case": "030",
+  "ids": [
+   "SC-01",
+   "P01-V02"
+  ],
+  "verdict": "SAME",
+  "what": "The rulings agree (both B on schema line 56: no revision inside the semantic hash) and SC-01's edits to prompt 01 lines 83, 125, 159, 231 and 236-238 are the same as P01-V02's, including the same replacement vectors and the line-237 'unchanged (`3796a3c0…`)' text. Since SC-01 fully contains P01-V02's correction for the same root cause, P01-V02 should be folded into SC-01 (as in case 027) rather than applied separately; there is no conflict.",
+  "file": "",
+  "lines": "",
+  "combined": ""
+ }
+]

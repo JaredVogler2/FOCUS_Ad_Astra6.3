@@ -1,0 +1,54 @@
+{
+ "complete": true,
+ "coverage": "Prompt 07 read completely. Checked against: reference 07 (§0-§2, §5-§7, §9-§14 whole), reference 09 (§2.1-§2.7, §3 index, §4.3 clock_observations, §4.8-§4.9, §8 gap catalog), reference 06 (§1, G15, G19, G24), policy registry rows and fixtures/policies values/units/authorities for workforce.*, activation.*, support.*, shift.timezone, shift.maximum_ot_minutes, qualifications.projection_horizon_days, qa.inspector_team; schema/tables/06 (all S06 workforce tables and CHECKs), sql/programmability/07 (procedure, head view), sql/tests/07 (PASS lines, contract); acceptance catalog rows A08/A09/A10/A37/A64/A241/A242/A247/A250, C06/C07/C17/C35; fixture page 14; decisions register (D-25, OD-04, OD-10, X-28, lessons). Interfaces: prompts 02 (PersonKey, PoolKey, digest_id, time helpers, AVL prefix), 04 (roles grant), 05 (census, timezone, strict parsing), 06 (derived datasets, AdmissionContext/Step, GAP_CATALOG, step order, projections, payload sections), 08 (RequirementsView, VirtualSupport, eligibility_projection_end, gate), 10 (Shift fields, OT windows, sections, gate), 13 (pool caps by purpose). Gate/test feasibility: test_pools re-runs, calendars_cs requires, BERT_DAILY capture for fixture mirror.",
+ "findings_in_ledger": 22,
+ "golden": [
+  {
+   "match": true,
+   "printed": "0, 0, 1, 2, 3, 5, 6, 8, 17",
+   "recomputed": "0, 0, 1, 2, 3, 5, 6, 8, 17",
+   "what": "activation caps floor(85N/100) for N=0,1,2,3,4,7,8,10,20",
+   "where": "prompts/07 §6.8 line 453; reference 07 §6.5"
+  },
+  {
+   "match": true,
+   "printed": "N = 8, cap 6",
+   "recomputed": "N = 8, cap 6",
+   "what": "10 roster rows, 2 exact duplicates of one person, 1 absent -> N, cap",
+   "where": "prompts/07 line 453-454"
+  },
+  {
+   "match": true,
+   "printed": "0.166667 / 0.000001",
+   "recomputed": "0.166667 / 0.000001",
+   "what": "effort rounding 10 s and 30 us to 6 dp half away from zero",
+   "where": "reference 07 §11.7 line 709"
+  },
+  {
+   "match": true,
+   "printed": "0.33333333 / 0.75000000",
+   "recomputed": "0.33333333 / 0.75000000",
+   "what": "TopShare 1/3 and 3/4 at 8 dp",
+   "where": "reference 07 §11.7"
+  },
+  {
+   "match": true,
+   "printed": "05:40 local; S3 23:00-06:00 ends after cut",
+   "recomputed": "05:40 EDT; S3 03:00Z-10:00Z, ends after 09:40Z",
+   "what": "cut 2026-10-26T09:40Z local time; S3 of 2026-10-25 bounds",
+   "where": "prompts/07 line 464"
+  },
+  {
+   "match": true,
+   "printed": "2026-10-25",
+   "recomputed": "2026-10-25",
+   "what": "cutoff local date for window end 2026-10-26T00:00Z",
+   "where": "reference 07 §11.7 heading"
+  }
+ ],
+ "not_covered": "Did not verify the 09:40Z gate cutoff against fixture receipt/attendance load times (no fixture data files shipped); did not check docs/sql/06 generated dictionary separately (generated from the YAML read).",
+ "notes": "22 findings. Most material: PoolsStep requires a calendars_cs step prompt 10 never defines (P07-05); gap-catalog mismatches (WORKFORCE_CONFLICT, ROSTER_TEAM_MISSING, ASSIGNMENT_FEED_EMPTY, TEAM_INFERENCE_STALE, DATASET_NOT_PROBED effect); fixture page 14 vs pools (PROD-A S3 size, QA vs QA-1, person key style); no captured dataset for IE787.BERT_DAILY for the fixture mirror; SCENARIO key missing from pool caps.",
+ "statements_checked": 165,
+ "unit": "P07",
+ "verdicts_in_ledger": 0
+}

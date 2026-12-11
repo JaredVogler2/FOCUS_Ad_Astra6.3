@@ -1,0 +1,2 @@
+- done: §1 counts, §2.1-2.7 global rules, §3 index (freshness vs bundle, keys vs YAML, objects), JobKey/status/scope/remaining code checks vs 06/schema; batch b1 (11 findings)
+- done: §4.1 master_task_list, scope_receipt; §4.2 pnet_dag, neo_graph_rework, rework_classification (lines to 330 and context); YAML 01/02/04/05 cross-checks; batches b2,b3

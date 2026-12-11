@@ -1,0 +1,4 @@
+# chunk 19 mentions (spec differences not presented as recorded)
+1. detect:17 - "weaker point left out": docs/reference/11_UI_AND_API.md (line 700, also line 79) calls dispatch_check a "step" (writer of AdditionProposal), while Y03-03 treats dispatch_check as a worker run, not a PipelineStep (page 10 has no such step; schema 03_focus_control.yaml Step list has it).
+2. detect:15 - P19-16 / Q03-06 (vIncumbentAtHead pipeline-only comment) named as a same-meaning duplicate not in the collision file (spot-check only: both ids exist).
+Not listed (category e / ledger-collision remarks, no new spec difference): all other remarks in this chunk concern collisions or citation slips between ledger corrections (e.g. R02-03/P01-15 same edit, X-DEC-04 leaving OD-19 unmarked, R14-07 vs X-FIX2-01 on which job is blocked, SK-02 vs P27-02 on prompt 27 lines 310-311, R04-02 citing 09 line 868 for 869, SM-01 widening of P19-16/Q03-06 corrections).

@@ -1,0 +1,68 @@
+[
+ {
+  "case": "036",
+  "ids": [
+   "SM-01",
+   "P19-16",
+   "Q03-06",
+   "P18-10",
+   "P20-02"
+  ],
+  "verdict": "SAME",
+  "what": "No conflict in substance: SM-01, P19-16/Q90-03 and Q03-06 now carry word-for-word the same texts for prompts/20 line 258, prompts/19 line 160 and 03_publication.sql line 247 (naming the stager), and P18-10's inserted line after prompts/19 line 106 plus ', incumbent=inc' on 107/110/115 fits SM-01's stager re-read after line 112 (different lines); P20-02's prompts/20 'Grants exercised' insertion (line 267) and SM-01's line-264 edit also do not overlap. SAME: Q03-06 is the same difference as P19-16/Q90-03 (same three passages against the same roles.yaml matrix, side A being the generated grant of that matrix, identical correction - Q03-06's own reason says so) and should be folded into that group. TOGETHER still applies: schema/roles.yaml line 36 (SM-01 adds focus.vIncumbentAtHead, P20-02 adds focus.PipelineRun, focus.PipelineStep; SM-01's replacement text omits P20-02's tables) and docs/sql/00_SCHEMA_GUIDE.md line 84 stager 'May' cell (each appends a clause) must each be one combined edit, given below; then python tools/schema_tool.py generate.",
+  "file": "schema/roles.yaml; docs/sql/00_SCHEMA_GUIDE.md",
+  "lines": "schema/roles.yaml 36; docs/sql/00_SCHEMA_GUIDE.md 84",
+  "combined": "schema/roles.yaml line 36 -> '    select: [focus.CandidatePlan, focus.ValidationReceipt, focus.Snapshot, focus.Policy, focus.PlanStage, focus.SourceRun, focus.PipelineRun, focus.PipelineStep, focus.vIncumbentAtHead]   # PipelineRun/PipelineStep: its own step bookkeeping (P20-02); vIncumbentAtHead: the accepted incumbent for E_COMMITMENT on READBACK (view only; no grant on focus.PlanHead or focus.PublishedPlan)'. docs/sql/00_SCHEMA_GUIDE.md line 84 -> '| `focus_stager` | Private stage and readback | EXECUTE `usp_StagePlan`, `usp_ReadPlanStage`, `usp_RecordValidation`; SELECT `focus.vIncumbentAtHead` (the accepted incumbent for the READBACK commitment check); EXECUTE the pipeline-control procedures for its own steps and runs | sign or accept |'."
+ },
+ {
+  "case": "037",
+  "ids": [
+   "P19-05",
+   "P19-06"
+  ],
+  "verdict": "TOGETHER",
+  "what": "No conflict: P19-05 replaces the signature at the start of prompts/19 line 45 (adds `*, until=...` and the stager/signer note) and P19-06 appends a sentence after '`recover(idempotency_key)`' on the same line; both must be applied as one edit of line 45 (keep the period after `recover(idempotency_key)` before P19-06's sentence). P19-05's line-105 `def publish(candidate_id, purpose, key, *, until)` and P19-06's lines 127-128 (record_accepted_plan after finalize, inside the signer block, returning the receipt in the result) touch different lines and fit, since until=\"readback\" returns before the signer block. Minor: the new `\"readback\"|\"accepted\"` sits inside a Markdown table cell, as the existing CLI row at line 47 already does; write `\\|` if the table must render.",
+  "file": "prompts/19_PUBLICATION_AND_DISPATCH.md",
+  "lines": "45",
+  "combined": "| `focus/publication/service.py` | `Publisher.publish(candidate_id, purpose, idempotency_key, *, until=\"readback\"|\"accepted\") -> PublishResult` (stager stops after READBACK; signer resumes from the stage) orchestrating §6.1 with role-separated steps; `recover(idempotency_key)`. For the purpose in `forecast.delivery_commitment_purpose`, `publish` itself calls stage 16's `DeliveryCommitments.record_accepted_plan(plan_id, projections)` — only after that plan's finalize committed — and returns its `DeliveryReceipt` in the result; stage 19 builds no recorder of its own. |"
+ },
+ {
+  "case": "038",
+  "ids": [
+   "X-MOD-21",
+   "P20-17",
+   "P19-05",
+   "P19-06"
+  ],
+  "verdict": "SAME",
+  "what": "The concern is met: X-MOD-21 and P20-17 now carry identical texts for prompts/20 lines 41 and 193; line 193 uses `publication.publish(candidate_id, purpose, key, until=\"accepted\")` as P19-05 sets for lines 38, 190 and 191, and line 41 says the receipt is returned 'in the `PublishResult`', matching P19-05's result name and P19-06's line-45 sentence and outline (`return result` with the DeliveryReceipt; one recorder, stage 16's record_accepted_plan, one caller, publish). SAME: X-MOD-21 is the delivery-observation half of P20-17 (same prompts/20 line-41 passage, same root cause, same correction); fold X-MOD-21 into P20-17, which additionally carries the verify(plan_id) half delegated to P19-08. Also TOGETHER for prompts/19 line 45 between P19-05 and P19-06 (combined text in case 037).",
+  "file": "",
+  "lines": "",
+  "combined": ""
+ },
+ {
+  "case": "039",
+  "ids": [
+   "P19-05",
+   "P19-23"
+  ],
+  "verdict": "TOGETHER",
+  "what": "No conflict in substance: P19-23 rules on which role serializes and runs DETACHED and does not decide the publish argument list, while P19-05 sets `(candidate_id, purpose, key, until=...)`. But P19-23's own correction still writes line 190 as '`publication.publish(candidate, until=\"readback\")` from the stager boundary: ...', the old call shape; only P19-05 carries the combined text and says P19-23's text is not applied separately, so P19-23's correction should point to it. Line 191 takes P19-05's form alone; P19-23's edits of line 189 and page 10 line 45 are separate and unaffected.",
+  "file": "prompts/20_PRESHIFT_PIPELINE.md",
+  "lines": "190",
+  "combined": "| `stage_readback_executable` | `publication.publish(candidate_id, purpose, key, until=\"readback\")` from the stager boundary: stages exactly the bytes whose sha the DETACHED receipt names; records only READBACK | `{stage_id, readback_validation_id, status}` |"
+ },
+ {
+  "case": "040",
+  "ids": [
+   "P19-05",
+   "X-MOD-21",
+   "P20-17"
+  ],
+  "verdict": "SAME",
+  "what": "Settled: the line-193 text of X-MOD-21/P20-17 now writes `publication.publish(candidate_id, purpose, key, until=\"accepted\")`, the same call shape P19-05 gives lines 38, 190 and 191, and line 41 uses `PublishResult`; every line named has one text (lines 41/193 identical in X-MOD-21 and P20-17, applied once; line 190 combined with P19-23 per case 039), nothing rests on a removed text and no owner question is open. SAME: X-MOD-21 duplicates the delivery-observation half of P20-17 (same passage, root cause and correction) and should be folded into P20-17, as in case 038.",
+  "file": "",
+  "lines": "",
+  "combined": ""
+ }
+]

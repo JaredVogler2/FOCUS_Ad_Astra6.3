@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 9,
+ "findings_in_ledger": 13,
+ "judged": 13,
+ "notes": "Q05-10 refuted: 09 line 738 says landing enforces CHECKs while admission codes are reached through the fixture reader; Q05-09 reduced to the code-name mismatch. Q05-11 recommend B under DEC-05, owner to confirm.",
+ "partly": 3,
+ "refuted": 1,
+ "unit": "Q05",
+ "verdicts_in_ledger": 13
+}

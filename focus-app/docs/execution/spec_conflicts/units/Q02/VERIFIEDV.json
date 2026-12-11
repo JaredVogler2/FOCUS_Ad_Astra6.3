@@ -1,0 +1,11 @@
+{
+ "added": 1,
+ "confirmed": 1,
+ "findings_in_ledger": 15,
+ "judged": 1,
+ "notes": "V01 confirmed (procedure lacks source-head exemption). Added V02: plan-reference exemption differs between S05 YAML, S06 YAML and procedure/registry.",
+ "partly": 0,
+ "refuted": 0,
+ "unit": "Q02",
+ "verdicts_in_ledger": 14
+}

@@ -1,0 +1,33 @@
+{
+ "complete": true,
+ "coverage": "schema/tables/14_gridiron.yaml read completely (26 tables: purpose, grain, writer, readers, lifecycle, retention, every column comment, CHECK, key, index, FK) against docs/reference/12_GRIDIRON.md (read completely), sql/programmability/08_gridiron.sql (read completely: 12 views, 9 procedures, error numbers 52001-52045), sql/tests/10_gridiron_test.sql (literal codes), schema/roles.yaml gridiron grants, fixtures/policies/gridiron-v1.json (policy_key, alias source, playoff franchises, leaderboard flag, retention days, unavailable map), docs/sql/00_SCHEMA_GUIDE.md (prefix registry, error ranges, roles), 04_DECISIONS_AND_LESSONS (OD-19, OD-20, D-26, X-26/X-27). Counts verified: 26 tables, 12 views, 9 procedures, 22 lifecycle triggers 52050-52071, 27 stat codes; Gridiron prefixes do not collide with the FOCUS registry.",
+ "findings_in_ledger": 21,
+ "golden": [
+  {
+   "match": true,
+   "printed": "3643610477029687211 (GLG-06ca527b..., GSN-a5aa0d97...)",
+   "recomputed": "3643610477029687211; GLG-06ca527b, GSN-a5aa0d97",
+   "what": "game seed example",
+   "where": "docs/reference/12_GRIDIRON.md line 404"
+  },
+  {
+   "match": true,
+   "printed": "0xe220a8397b1dcdaf, 0x6e789e6aa1b965f4, 0x06c45d188009454f",
+   "recomputed": "same",
+   "what": "SplitMix64 test vector seed 0",
+   "where": "docs/reference/12_GRIDIRON.md line 422"
+  },
+  {
+   "match": true,
+   "printed": "7.27/5.56, 15.91/12.17, 12.27/9.38, 4.95/3.78, 5.92/4.53, 5.74/2.80",
+   "recomputed": "same; hues 24.7, 52.7, 189.2, 270.7, 331.2, 221.7 (outside 80-170, gaps >= 28)",
+   "what": "jersey ink contrasts",
+   "where": "docs/reference/12_GRIDIRON.md lines 724-729"
+  }
+ ],
+ "not_covered": "WeekRun 400-day retention has no purge procedure, but focus.WorkerRun has the same pattern; left to the cross-domain retention reader. Full line-by-line read of sql/tests/10_gridiron_test.sql was not done (only its literal codes were checked).",
+ "notes": "Highest-impact: Y14-02 (EXCLUDED row for opted-out people), Y14-03 (player shrinkage target), Y14-04 (playoff void winner), Y14-05 (defect feed watermark), Y14-10/11 (web role reads identity tokens and consent history), Y14-13 (playoff field: derived vs policy key).",
+ "statements_checked": 240,
+ "unit": "Y14",
+ "verdicts_in_ledger": 0
+}

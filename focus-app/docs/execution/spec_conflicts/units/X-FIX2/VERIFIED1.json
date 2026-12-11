@@ -1,0 +1,11 @@
+{
+ "added": 1,
+ "confirmed": 5,
+ "findings_in_ledger": 7,
+ "judged": 6,
+ "notes": "01 confirmed but correction moved to page 14 line 77 (TST6B is the first-build blocked job); 03 refuted (disposition vs column count reconciled by prompt 06); added PROD-A S3 pool size conflict.",
+ "partly": 2,
+ "refuted": 1,
+ "unit": "X-FIX2",
+ "verdicts_in_ledger": 6
+}

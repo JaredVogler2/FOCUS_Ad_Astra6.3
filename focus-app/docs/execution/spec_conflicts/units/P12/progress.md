@@ -1,0 +1,1 @@
+batch1 done: read prompt 12 whole; G04/G21/policy/interactions (06); 09 §4.3/§4.5; schema 05 Aircraft/Job/Phase + 02 InspectionHold; policy bundle qa./duration.; registry; OD-03/DEC-37; ref 07 §3.4-3.5; fixture 14 §5; catalog A31-33,A233-237; prompts 02/06/08/09/11/13/15/18/19 interfaces; CLI catalog. 16 findings.

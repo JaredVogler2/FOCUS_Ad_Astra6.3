@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 11,
+ "findings_in_ledger": 18,
+ "judged": 16,
+ "notes": "P28-09 refuted (stage 28 extends views.py; 12 §11.1 defines disabled). Partly: P28-07 (games have revision param; only ratings lack it), P28-08 (revision and canonical status present; rating run id and ReconciliationSha missing), P28-12 (test can build its own fixture; builder of gridiron_odd_league missing), P28-15 (test wording only). P28-03 needs owner (opt-out status leak).",
+ "partly": 4,
+ "refuted": 1,
+ "unit": "P28",
+ "verdicts_in_ledger": 18
+}

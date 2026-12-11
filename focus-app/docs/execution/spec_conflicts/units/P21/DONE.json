@@ -1,0 +1,33 @@
+{
+ "complete": true,
+ "coverage": "Prompt 21 read whole and compared statement by statement with: 08 (whole), 09 §2.1-2.5, §5.3, §7; schema/tables/02 (ProducerReceipt + eight observation landing tables), 11_focus_observations.yaml, 09_focus_publication (PlanHeadHistory, FrozenGoal), 12 (TeamShiftPerformance, JobOutcome tier); sql/programmability/05_observations.sql (all procedures and views); roles.yaml evaluator/producer grants; policy keys observations.*, lifecycle.*, disruption.*, pipeline.evaluate_after_credit_deadline_minutes in grading-demo-v1/rebuild-v1 and 03 registry; 04 decisions D-26/R-15/DEC-06/07/24/25/26/OD-15/17, lessons and X-01..X-28; catalog C30/C38/C39/C50/C51/C53/C69 and A26/A54-A56/A82/A83/A99/A121-A128; 14 fixtures §7; 15 §5.1; interfaces with prompts 02, 05, 07, 19, 20, 22 and page 10 CLI / page 11 API; gate feasibility (as-of, idempotent rerun, SQL/fixture equivalence).",
+ "findings_in_ledger": 15,
+ "golden": [
+  {
+   "match": true,
+   "printed": "15:35, 00:05, 07:05",
+   "recomputed": "15:35, 00:05, 07:05 (S1 14:30+60+5, S2 23:00+60+5, S3 06:00+60+5)",
+   "what": "collection schedule after credit deadline (+5 min, 60-min OT)",
+   "where": "prompts/21 line 60"
+  },
+  {
+   "match": true,
+   "printed": "2026-10-26T20:00:00Z",
+   "recomputed": "16:00 EDT; S1 deadline 15:30 EDT = 19:30Z, so S1 closed, S2 open",
+   "what": "gate as-of 2026-10-26T20:00Z is after S1 credit deadline",
+   "where": "prompts/21 line 352"
+  },
+  {
+   "match": true,
+   "printed": "S1->05:55, S2->05:55, S3->22:50",
+   "recomputed": "same under last-finalized-at-or-before-start (S1 06:00, S2 14:30, S3 23:00)",
+   "what": "A82 plan-of-record example",
+   "where": "prompts/21 line 294"
+  }
+ ],
+ "not_covered": "",
+ "notes": "15 findings. Main: quarantine/feed reason code names disagree with 09 §7/X-28 and 09 §2.1; strict booleans and naive-UTC rules of 09 §2 contradicted; record-id and phase-id formulas differ from schema; single-record procedures throw REVISION_CONTENT_CONFLICT where the prompt quarantines; prompt 20 calls actuals.collect; catalog cases A121-A125 and test_amendment_units_are_plan missing from prompt; CLI/API contract gaps; rework-classification origin source; NO_OBLIGATION_PLAN accepted vs finalized.",
+ "statements_checked": 160,
+ "unit": "P21",
+ "verdicts_in_ledger": 0
+}

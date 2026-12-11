@@ -1,0 +1,2 @@
+- §10 reason codes checked against 06, 09 §8, schema, prompts: findings R07b-01..05
+- §8, §9 (tables/views/queries vs YAML+SQL+test), §11 vectors recomputed, §11.6 vs page 14, §12 keys vs bundles/03/13, §13-14 vs 04: findings R07b-06..14

@@ -1,0 +1,19 @@
+{
+ "complete": true,
+ "coverage": "Census script tools/census/X-MOD.py (env SC_SPEC, re-runnable) over prompts, prompts/README, docs/reference, 00_SCHEMA_GUIDE, AGENTS/README/CLAUDE, schema, sql/programmability, sql/tests, sql/seed, fixtures/policies, fixtures/economics, tools, .github: 1884 path/module occurrences, 494 distinct identities, 268 created by some stage; candidates 133 in 116 groups (MULTI_CREATOR 37, ARCH_STAGE 14, NOT_CREATED 23, NOT_IN_ARCH 19, ARCH_NOT_CREATED 12, NEAR_DUP 10, ATTRIB_STAGE 2, FUNC_MODULE 16). All groups read. Extra manual checks: header Produces vs Deliverables per prompt; architecture module map §3 vs every prompt's deliverables; stage-20 inputs list and step-handler table vs the creating stages; page 10 worker handler table vs prompt 29. 25 findings recorded; about 83 candidate groups dropped (extensions declared as such, e.g. focus/cli, repositories, orchestration, workers, data/sql, mcp/catalog, web/views; test/evidence files created in Tests/Gate sections; MCP method names tools/call, tools/list; package directories created by prompt 01's skeleton; function-name homonyms in different modules; consistent relative paths such as static/js/*.js and manifest.yml).",
+ "findings_in_ledger": 25,
+ "golden": [
+  {
+   "match": true,
+   "printed": "not stated",
+   "recomputed": "19 (NOT_IN_ARCH) plus omissions inside listed packages",
+   "what": "modules created by prompts but absent from the 02_ARCHITECTURE module map (top-level and data-package modules)",
+   "where": "docs/reference/02_ARCHITECTURE.md §3"
+  }
+ ],
+ "not_covered": "Function-signature consistency beyond module entry points used across stages (only the stage-20 consumer lists and page-10 worker handlers were checked); .github/workflows paths are not in the census root list (checked by hand for ci.yml/live-pipeline.yml).",
+ "notes": "Candidates were computed mechanically; findings X-MOD-18..25 are interface-name mismatches between the stage-20/page-10 consumer side and the building prompts and may overlap with an interface unit.",
+ "statements_checked": 1884,
+ "unit": "X-MOD",
+ "verdicts_in_ledger": 0
+}

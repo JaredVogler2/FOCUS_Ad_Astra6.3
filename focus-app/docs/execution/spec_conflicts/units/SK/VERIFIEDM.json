@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 4,
+ "findings_in_ledger": 5,
+ "judged": 5,
+ "notes": "SK-04 A65 part refuted (prompt 20 line 323 SQL test tagged A65). Seen, not in packet: page 10 line 149 names handler focus.analytics.scenarios:worker_scenario while prompt 29 line 59 delivers run_scenario(services, run) in that module - same naming gap as SK-03.",
+ "partly": 1,
+ "refuted": 0,
+ "unit": "SK",
+ "verdicts_in_ledger": 5
+}

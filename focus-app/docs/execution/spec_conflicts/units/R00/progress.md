@@ -1,0 +1,2 @@
+- prompts/README.md stage table needs chain vs prompt headers (00-31), titles, template sections; AGENTS.md; CLAUDE.md; README.md checked
+- 00_INDEX, 01_GLOSSARY (all terms vs owning pages, schema, policy bundles, 04 register) checked

@@ -1,0 +1,9 @@
+{
+ "complete": true,
+ "coverage": "Completeness pass over the closing notes of every reader and judge that had finished when the pass was started (241 results, cut into six chunks). Each note was read for differences its writer mentioned but did not record, or left to another unit; each such mention was looked up in the ledger index and, when not found there, checked in the specification files and recorded only if both quotes stood. 110 mentions: 79 were already in the ledger under another unit, 19 were not differences when checked against the files (among them two claims in notes that turned out to be wrong), 12 were real and missing and are the entries SJ-01 to SJ-12.",
+ "findings_in_ledger": 12,
+ "not_covered": "Notes of final judges that finished after the pass was started; they are read in a second pass at the end of the check.",
+ "notes": "Per-chunk working files: notes_NN/mentions.md (every mention, with where it was found in the ledger) and notes_NN/result.md.",
+ "unit": "SJ",
+ "verdicts_in_ledger": 0
+}

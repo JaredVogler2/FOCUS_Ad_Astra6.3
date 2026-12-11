@@ -1,0 +1,3 @@
+- batch1: registry counts, projections/YAML, landing aliases, StatusClass, OD-13 code, stage 01/02 interfaces (transport_id, JobKey, load_policy, canonical encoder), FOCUS_ENV
+- batch2: census flags vs stage 07, fixture certification, capture inner codes, WEB_APP receipt rowcount vs filtered queries, SELECT s.*, §6.6 test map, discovery contract scope, census CLI, CI job
+- batch3: fixture inputs missing (gate), SNAPSHOT isolation option in verify DB, work_progress cutoff vs RowsPublished, requirement id attribution. All sections of prompt 05 covered.

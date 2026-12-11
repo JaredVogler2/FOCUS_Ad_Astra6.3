@@ -1,0 +1,19 @@
+{
+ "complete": true,
+ "coverage": "prompts/16_COMMITMENTS.md read whole; compared with 06_SCHEDULING_CONSTRAINTS G25 + policy rows, 05_ECONOMIC_OBJECTIVE §5, prompt 15 §3-§6.6/§13, prompt 13 choose_crew, prompt 14 ObjectiveKey, prompt 17 interfaces, prompt 18 E_COMMITMENT, prompt 19 acceptance steps, prompts 06/11 build order, docs/sql/10, schema/tables/10 and 11 (Event), 09 PlanAssignment, sql/programmability/04_commitments.sql and vIncumbentAtHead, sql/tests/03, 00_SCHEMA_GUIDE §4/§6/§8, policy keys in rebuild-v1.json (values, units, authorities match), catalog C23/C24/C28/C29/A42/A43/A49/A50, fixtures §7, decisions register (DEC-04, OD-14, L-33). Recomputed §6.3 hysteresis sequence.",
+ "findings_in_ledger": 12,
+ "golden": [
+  {
+   "match": true,
+   "printed": "HOLD, PENDING 1/2, CONFIRMED 12-13, PENDING 1/2, BAD_NEWS 12-20, HOLD, PENDING 1/2, REPLAY, CONFIRMED 12-17, HOLD",
+   "recomputed": "identical decisions and committed dates with hold 2, bad news 7, confirmations 2, tolerance 1",
+   "what": "§6.3 worked hysteresis sequence (A49), 10 rows",
+   "where": "prompts/16_COMMITMENTS.md lines 187-198"
+  }
+ ],
+ "not_covered": "",
+ "notes": "Policy values/authorities for commitment.* and forecast.* agree across prompt, registry rows and bundle. Hand-off schema note (CK must list PERFORMED/MERGED) is already satisfied by the schema.",
+ "statements_checked": 120,
+ "unit": "P16",
+ "verdicts_in_ledger": 0
+}

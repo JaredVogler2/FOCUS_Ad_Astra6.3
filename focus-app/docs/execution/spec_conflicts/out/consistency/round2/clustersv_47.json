@@ -1,0 +1,63 @@
+[
+ {
+  "case": "231",
+  "ids": [
+   "R09c-11",
+   "X-CLI-13"
+  ],
+  "verdict": "AGREE",
+  "what": "Both now give `rates verify` on a difference exit 2: R09c-11's new page-10 row says 'any difference exit **2** (invalid result)' and defers the edits of prompts/06 line 73 and 09 line 824 to X-CLI-13, whose correction changes exactly those two passages from 1 to 2. Neither correction edits the other's lines, and X-CLI-13 leaves the `rates load` exit 1 of prompt 06 line 73 alone, as R09c-11 and X-RC-22 require.",
+  "file": "",
+  "lines": "",
+  "combined": ""
+ },
+ {
+  "case": "232",
+  "ids": [
+   "X-RC-22",
+   "R09c-11"
+  ],
+  "verdict": "AGREE",
+  "what": "X-RC-22's texts now name both commands (page 10 line 176: 'exit **1** for a rate-file input error, here and in `rates load`, are exceptions'; prompt 01 line 295: 'except `rates build` and `rates load`'), and R09c-11's new row gives `rates load` exit 1 on a rate-file input error 'with the same exception to the exit map as `build`'. X-RC-22 edits only the Output phrase of line 176, and R09c-11 adds a separate row after it while keeping line 176's command, arguments and Role, so the two edits do not overlap.",
+  "file": "",
+  "lines": "",
+  "combined": ""
+ },
+ {
+  "case": "233",
+  "ids": [
+   "R10-03",
+   "Y03-03"
+  ],
+  "verdict": "TOGETHER",
+  "what": "Both decide B and agree in substance, but both rewrite page 10 line 36 in different words and both remove 'duration_stats, ' and 'dispatch_check, ' from schema/tables/03_focus_control.yaml line 188. Whichever is applied second would fail, so the edits must be applied as one. They are close to duplicates: both cover the loader-step and stale-step-name issues. They are not identical, though, so keep the extra parts as separate edits: R10-03's line 43 After cell ('stage_sources' -> '— (reads the step-0 receipt)'), and Y03-03's edits of 13_focus_analytics.yaml lines 37/42 and 11_UI_AND_API.md lines 79/700. Use R10-03's more explicit line-36 wording: it matches the tables (steps 1-12, E1-E3 at lines 43-63). Run python tools/schema_tool.py generate once.",
+  "file": "docs/reference/10_PIPELINE_AND_OPERATIONS.md; schema/tables/03_focus_control.yaml",
+  "lines": "10_PIPELINE line 36; 03_focus_control.yaml line 188",
+  "combined": "10_PIPELINE line 36: 'Step names are stable (they are rows of `focus.PipelineStep`).' -> 'Step names are stable (steps 1–12 and E1–E3 are rows of `focus.PipelineStep`; steps 0 and E0 are the company loader, outside FOCUS, known only through its receipt).' 03_focus_control.yaml line 188, Step description (once): '- Step varchar(32) NOT NULL | acquire_admit, schedule_executable, validate_executable, stage_readback_executable, sign_accept_executable, project_executable, schedule_forecast, validate_forecast, stage_readback_forecast, sign_accept_forecast, project_forecast, collect_observations, evaluate, gridiron_week, retention.' then python tools/schema_tool.py generate."
+ },
+ {
+  "case": "234",
+  "ids": [
+   "R10-15",
+   "R13a-04",
+   "R11b-08"
+  ],
+  "verdict": "AGREE",
+  "what": "All three now follow one convention: the rows keep C1-C30 (R13a-04 dropped its rename to K1-K30), and a two-digit row is cited as '§9 (Cn)' / '10 §9 (Cn)'. R11b-08/X-SET-08's new prompts/03 line 101 text cites '(`10` §9 (C12))' in that form, and its row-C12 edit at 10:278 assumes the number is kept. Registry line 465 (checked: it reads '... only for kinds that read no snapshot (C12 resolved).') gets the identical combined text in R10-15/R13a-04 and X-SET-08: 'fixture only, and only for app-role kinds that read no snapshot (10 §9 (C12) resolved).'",
+  "file": "",
+  "lines": "",
+  "combined": ""
+ },
+ {
+  "case": "235",
+  "ids": [
+   "R10-15",
+   "R13a-04"
+  ],
+  "verdict": "SAME",
+  "what": "Both record the collision of page 10 section 9's row numbers C1-C30 with page 13's requirement IDs, and both now carry the word-for-word identical correction: keep C1-C30, add the note after line 263, and qualify the bare citations at 10:226/229/244 and registry 460/465/470. Fold them into one entry and apply the correction once. The only difference is the recommend label (R10-15 BOTH_COMPATIBLE, R13a-04 A), which follows from their different quoted sides and does not change the decision.",
+  "file": "",
+  "lines": "",
+  "combined": ""
+ }
+]

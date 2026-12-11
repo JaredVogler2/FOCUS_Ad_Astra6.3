@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 14,
+ "findings_in_ledger": 15,
+ "judged": 15,
+ "notes": "All 15 survive; Y09-10 partly (different checks, same missing code); Y09-06 recommend B via DC-07 and prompt 14; Y09-14 correction keeps OUT_OF_HORIZON.",
+ "partly": 1,
+ "refuted": 0,
+ "unit": "Y09",
+ "verdicts_in_ledger": 15
+}

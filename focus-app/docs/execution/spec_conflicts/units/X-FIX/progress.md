@@ -1,0 +1,4 @@
+- groups G001(scope),G003-cut pending,G005,G006,G007 recorded as X-FIX-01..06; G004,G009,G011,G014,G015,G016-G030 dropped (dropped so far: 22)
+- f2: fixture input generator, demo cmds, PROD-A S3, BEMS ids, 09:40 cut (G003), ref05 broken ref recorded X-FIX-07..12; G002,G008,G010-other dropped (admission 17 vs 18 explained by prompt 06; census consistent) dropped total 25
+- f3: ref14 cert expiry variant vs A243, ref08 A82 accepted vs finalized (X-FIX-13..14). Note: ref07 line 691 also says PROD-A S3 4/3 (sides with prompt 07 in X-FIX-09)
+- f4: scale fleet QA holds 1-in-10 vs every aircraft (X-FIX-15). Checked: calendar facts (prompt 10), durations (prompt 09), economics rates (CSV), unpriced 90/509, policy values, plan-of-record times, gridiron seeds

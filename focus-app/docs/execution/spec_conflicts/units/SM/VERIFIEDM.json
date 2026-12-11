@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 3,
+ "findings_in_ledger": 3,
+ "judged": 3,
+ "notes": "Not in the packet: (1) vIncumbentAtHead is described as 'pipeline role only' in prompts/20 l.258, prompts/19 l.160 and sql/programmability/03_publication.sql l.247, but schema/roles.yaml l.41 (signer) and the generated 90_roles_and_grants.sql l.298 (evaluator) and l.687 (signer) grant it to more roles. (2) Prompt 03 uses a third process-role set for preflight, web|worker|signer|installer (l.59, l.248), which does not match the FOCUS_ROLE values in 03_POLICY_REGISTRY l.439.",
+ "partly": 0,
+ "refuted": 0,
+ "unit": "SM",
+ "verdicts_in_ledger": 3
+}

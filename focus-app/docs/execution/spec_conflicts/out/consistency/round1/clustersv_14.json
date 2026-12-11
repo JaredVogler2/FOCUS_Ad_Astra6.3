@@ -1,0 +1,56 @@
+[
+ {
+  "case": "066",
+  "ids": [
+   "P15-21",
+   "X-ACC-11",
+   "X-ACC-18",
+   "P14-19"
+  ],
+  "verdict": "DISAGREE",
+  "what": "P15-21 (final ruling B) keeps docs/reference/13_ACCEPTANCE_CATALOG.md and prompt 31 unchanged and only qualifies prompt 15's header: C46 '(complete inventory; owned by stages 05, 06)' and A26 '(scheduler side; owned by 11, 18, 21)'. P14-19 (BOTH_COMPATIBLE) instead widens catalog line 57 to '| 05, 06, 14, 15 | A78 |', citing P15-21 for the 15, and X-ACC-18 (BOTH_COMPATIBLE) widens catalog line 123 to '**A26 · 11, 15, 18, 21**' and prompt 31 line 209 to match - exactly the catalog-widening the P15-21 judge rejected, so the stage lists for C46 and A26 come out different. X-ACC-11 agrees in substance with P15-21 (A45/A70 qualified in the prompt only) but words the same qualifiers differently on prompt 15 lines 6-7 (see case 069, TOGETHER). To align: X-ACC-18 and the stage-15 part of P14-19 should follow P15-21 (no catalog change for 15), or P15-21 must be reopened; whether stage 14 is added to C46 is P14-19's own question."
+ },
+ {
+  "case": "067",
+  "ids": [
+   "P14-22",
+   "P14-23"
+  ],
+  "verdict": "TOGETHER",
+  "what": "Both rulings are BOTH_COMPATIBLE and agree in substance: both store a NO_OPEN_WORK aircraft with CostState ZERO, and P14-22's UNSUPPORTED -> UNKNOWN/UNSUPPORTED_TERM mapping concerns a different column from P14-23's FinishState mapping. Both append to the Content cell of the `focus.PlanAircraftOutcome` row on prompts/14_ECONOMIC_OBJECTIVE.md line 462, so they are one edit; in the combined text the NO_OPEN_WORK rule takes precedence, because P14-22's wording ('KNOWN and CONDITIONAL as they are, except ZERO ...') leaves open an aircraft with no open work whose line status is UNKNOWN. P14-23's other edits (§6.9 after line 446, page 05 line 196) are separate. Its alternative (widen CK_PlanAircraftOutcome_Finish) is not part of this edit and would replace the FinishState sentence if chosen.",
+  "file": "prompts/14_ECONOMIC_OBJECTIVE.md",
+  "lines": "462 (section 6.10, row `focus.PlanAircraftOutcome`, Content cell)",
+  "combined": "append to the Content cell: ' Projection onto the stored states: a `NO_OPEN_WORK` completion is stored as `FinishState = UNKNOWN` with `FinishUtc` NULL (the only form `CK_PlanAircraftOutcome_Finish` admits without a finish time), `CostState = ZERO`, `CriticalityState = NO_OPEN_WORK`, `OpenJobs = 0`; readers label it from `CriticalityState`, never as an unknown finish. Otherwise `LineCost.status` maps onto `CostState`: KNOWN and CONDITIONAL as they are, except `ZERO` when the aircraft's economics status is ZERO (rate 0, known zero); UNKNOWN -> `UNKNOWN` with `CostUnknownReason` = the first cause; UNSUPPORTED -> `UNKNOWN` with `CostUnknownReason = UNSUPPORTED_TERM` (the specific code stays in the snapshot economics row).'"
+ },
+ {
+  "case": "068",
+  "ids": [
+   "P19-05",
+   "P15-17",
+   "P18-08"
+  ],
+  "verdict": "AGREE",
+  "what": "In prompts/20_PRESHIFT_PIPELINE.md the three corrections touch different lines: P15-17 changes lines 35 and 188 (scheduler -> stage 17 plan()), P18-08 (which now also covers P20-15) changes lines 37 and 189 (validator), and P19-05 changes lines 38 and 190-191 (publish with until=). Each follows the building stage, and none rewrites another's text. The argument names fit each callee: validate takes the candidate plan, publish takes candidate_id, purpose and key. One remark, not a conflict: stage 17's plan() already returns a FINAL ValidationReceipt, and the pipeline still keeps its separate validate_executable step at line 189."
+ },
+ {
+  "case": "069",
+  "ids": [
+   "X-ACC-11",
+   "P15-21"
+  ],
+  "verdict": "TOGETHER",
+  "what": "Both rulings recommend B and qualify A45 and A70 in prompt 15's header without touching the catalog, so they agree in substance. X-ACC-11 is in fact a subset of P15-21's correction and could be folded into it. The wording differs on the same lines: X-ACC-11 gives 'A45 (scheduler side)' and 'A70 (51-aircraft smoke; full benchmark at stage 30)', P15-21 gives 'A45 (scheduler side; owned by 14)' and 'A70 (51-aircraft run; owned by 30)'. The combined text below applies P15-21's whole header edit with a merged A70 qualifier. The A26 qualifier in it is still disputed by X-ACC-18 (case 070).",
+  "file": "prompts/15_WHOLE_FLEET_SCHEDULER.md",
+  "lines": "6-7",
+  "combined": "> rows · **Requirement IDs:** C01, C08, C11, C13, C17, C20, C21, C22, C23, C26, C27, C38, C43, C46 (complete inventory; owned by stages 05, 06), C47, C66 · **Acceptance cases:** A26 (scheduler side; owned by 11, 18, 21), A38, A44, A45 (scheduler side; owned by 14), A47\n> (search paths; owned by 18), A70 (51-aircraft smoke run; full benchmark owned by stage 30), A79, A96, A33 (scheduling side: stage 12 builds the QA phases; the inspector-overlap and retained-crew"
+ },
+ {
+  "case": "070",
+  "ids": [
+   "X-ACC-18",
+   "P15-21"
+  ],
+  "verdict": "DISAGREE",
+  "what": "The two rulings settle A26's stage list differently, so there is no shared edit to apply once. X-ACC-18 (BOTH_COMPATIBLE) adds stage 15 to A26: catalog line 123 becomes '**A26 · 11, 15, 18, 21**' and prompt 31 line 209 becomes '| A26 | 11, 15, 18, 21 |'. P15-21's final ruling (B) explicitly rejects BOTH_COMPATIBLE and the catalog widening: it leaves catalog and prompt 31 unchanged and qualifies prompt 15's header as 'A26 (scheduler side; owned by 11, 18, 21)'. third:060's note that P15-21 is BOTH_COMPATIBLE no longer matches P15-21's ruling, and after both edits prompt 15 would say 'owned by 11, 18, 21' while the catalog says 11, 15, 18, 21."
+ }
+]

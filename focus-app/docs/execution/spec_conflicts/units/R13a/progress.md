@@ -1,0 +1,2 @@
+- register rows C01-C70: case-id/stage cross-check vs Part 2 done (R13a-01, -02)
+- register rows C01-C70 wording vs owning pages 04/05/06/07/08/10/11/12, policy bundles, schema checked (R13a-03..05); header lines 1-6 checked

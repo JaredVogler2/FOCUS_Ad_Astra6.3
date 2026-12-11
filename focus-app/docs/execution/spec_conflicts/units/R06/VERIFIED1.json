@@ -1,0 +1,11 @@
+{
+ "added": 1,
+ "confirmed": 9,
+ "findings_in_ledger": 13,
+ "judged": 12,
+ "notes": "R06-05 partly: CERT_EXPIRES_DURING_WORK/CERT_REVOKED are backed as violation/dispatch codes; R06-11 and R06-12 refuted; added V01 shift_start_origin authority label.",
+ "partly": 1,
+ "refuted": 2,
+ "unit": "R06",
+ "verdicts_in_ledger": 12
+}

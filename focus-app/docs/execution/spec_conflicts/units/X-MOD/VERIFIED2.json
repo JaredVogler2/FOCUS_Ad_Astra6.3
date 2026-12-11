@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 8,
+ "findings_in_ledger": 25,
+ "judged": 9,
+ "notes": "X-MOD-20 settled by D-21 (recommend A, not NEITHER); X-MOD-19 correction fixed: plan() lives in orchestrator.py, not planning.py; X-MOD-23 matter changed to INTERFACE.",
+ "partly": 0,
+ "refuted": 1,
+ "unit": "X-MOD",
+ "verdicts_in_ledger": 25
+}

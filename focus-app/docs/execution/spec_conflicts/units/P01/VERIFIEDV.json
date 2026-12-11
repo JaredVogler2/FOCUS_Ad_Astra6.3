@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 2,
+ "findings_in_ledger": 31,
+ "judged": 2,
+ "notes": "Both confirmed; golden vectors in prompt 01 section 6.6 were computed with revision inside the semantic hash - recomputed revision-free values given in V02 correction.",
+ "partly": 0,
+ "refuted": 0,
+ "unit": "P01",
+ "verdicts_in_ledger": 31
+}

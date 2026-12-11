@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 1,
+ "findings_in_ledger": 7,
+ "judged": 1,
+ "notes": "V01 confirmed; correction also supplies the S3 certificate holdings that page 14 lacks",
+ "partly": 0,
+ "refuted": 0,
+ "unit": "X-FIX2",
+ "verdicts_in_ledger": 7
+}

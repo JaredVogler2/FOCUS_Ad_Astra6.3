@@ -1,0 +1,2 @@
+- interfaces 00->01 (hand-off, PROGRESS/STATUS/DECISIONS/ROOTS) done
+- self-check citations, golden vectors (Q3,Q4,Q7), owner-words table, non-negotiables vs 04/catalog done

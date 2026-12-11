@@ -1,0 +1,52 @@
+[
+ {
+  "case": "026",
+  "ids": [
+   "P12-06",
+   "X-ACC-03"
+  ],
+  "verdict": "AGREE",
+  "what": "The concern did not come true: P12-06 (third reading) no longer adds its own section-9 row; it adopts X-ACC-03's row name `test_a33_one_inspector_never_overlaps_and_wait_duty_booked` and places that function in tests/engine/test_qa_inspector_competition.py (the file prompt 12 line 516 promises). X-ACC-03 adds the one row; P12-06 adds only the file-list entry at prompts/15 line 373, the gate command after line 427 and A33 at line 435, none of which X-ACC-03 touches. Section 9 gets one row under one name. The two are not the same difference (different sides: prompt 12 l.516 vs prompt 15, and catalog l.130 vs prompts/31 l.216)."
+ },
+ {
+  "case": "027",
+  "ids": [
+   "P12-06",
+   "X-ACC-03",
+   "X-ACC-05"
+  ],
+  "verdict": "TOGETHER",
+  "what": "The A212 catalog bullet (docs/reference/13_ACCEPTANCE_CATALOG.md line 293) is edited by X-ACC-03 to '**A212 · 14, 06**' and by X-ACC-05 to '**A212 · 06, 14**': same substance (stages 06 and 14), different wording, so the 'already-agreed combined text' the note assumes does not exist yet. Apply one edit; the catalog bullets list stages ascending (A206 · 06, 14 at line 287, A33 · 12, 15), so '06, 14' fits. P12-06 does not touch this line; the register row prompts/31 line 338 ('14, 06') is unchanged by all three.",
+  "file": "docs/reference/13_ACCEPTANCE_CATALOG.md",
+  "lines": "293",
+  "combined": "'**A212 · 14**' -> '**A212 · 06, 14**' (one edit, recorded under X-ACC-03 and X-ACC-05)"
+ },
+ {
+  "case": "028",
+  "ids": [
+   "P14-14",
+   "P14-15",
+   "P14-18"
+  ],
+  "verdict": "AGREE",
+  "what": "P14-14's re-saved final ruling no longer keeps the four-argument signature: its closing sentence says the ledger parameter stays and lines 71 and 323 are corrected by P14-15 to evaluate_key(policy, decode, summary, commitments, ledger), which is the signature P14-18's five-argument call at prompts/15 line 267 uses. The edits are on distinct lines (P14-14: prompts/14 l.327, prompts/13 l.428; P14-15: prompts/14 l.71 and l.323; P14-18: prompts/15 l.267), and P14-18 repeats P14-15's edit with identical text, so it is applied once. Only a register nit remains open: P14-15 is still classed EDITORIAL while P14-18, which carries the same signature edit, is BEHAVIOR."
+ },
+ {
+  "case": "029",
+  "ids": [
+   "P14-18",
+   "P14-14"
+  ],
+  "verdict": "AGREE",
+  "what": "The fix asked for is in force: P14-14's correction now ends that no ledger-totals argument is added, the ledger parameter stays, and the parameter list at prompts/14 lines 71 and 323 is P14-15's evaluate_key(policy, decode, summary, commitments, ledger). P14-18's call at prompts/15 line 267 passes exactly those five arguments, and P14-14 edits only line 327 (body) and prompts/13 line 428."
+ },
+ {
+  "case": "030",
+  "ids": [
+   "P14-22",
+   "P14-23"
+  ],
+  "verdict": "AGREE",
+  "what": "P14-23's cost clause now reads 'CostState as projected in the sentence before' (ZERO when the economics are KNOWN or ZERO, UNKNOWN with that sentence's reason when UNKNOWN or UNSUPPORTED), which matches P14-22's projection and the order of prompts/14 section 6.4 (lines 296-298); AircraftEconomics has no other status (line 82), so no case is left between them. P14-23 gives the one combined append for prompts/14 line 462 with P14-22's sentence verbatim first (checked string-equal), as P14-22 itself prescribes, and both are written for answer (a) to Y07-06 with the (b) clause carried by P14-22. P14-23's other edits (section 6.9 after line 446, page 05 line 196) are not touched by P14-22."
+ }
+]

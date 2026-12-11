@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 14,
+ "findings_in_ledger": 25,
+ "judged": 16,
+ "notes": "P24-12 PARTLY: an OutOfSequence-type mismatch loads into SQL too; P24-14 PARTLY: incomplete example, both texts agree. P24-08: schema FranchiseRating purpose supports the franchise-level reading.",
+ "partly": 2,
+ "refuted": 0,
+ "unit": "P24",
+ "verdicts_in_ledger": 24
+}

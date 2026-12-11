@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 2,
+ "findings_in_ledger": 20,
+ "judged": 4,
+ "notes": "P06-19 settled by D-28; P06-17 print part settled by 10 line 162; P06-20 mostly omission (role mismatch stands).",
+ "partly": 2,
+ "refuted": 0,
+ "unit": "P06",
+ "verdicts_in_ledger": 4
+}

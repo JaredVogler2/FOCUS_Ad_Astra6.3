@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 10,
+ "findings_in_ledger": 20,
+ "judged": 16,
+ "notes": "P06-09 refuted by 00_SCHEMA_GUIDE lines 36-37 (| is tuple notation). P06-02 recommend changed to B (02/09-12 agree; 06 is the outlier). P06-04 infeasibility refuted (rows built in memory before completion).",
+ "partly": 5,
+ "refuted": 1,
+ "unit": "P06",
+ "verdicts_in_ledger": 20
+}

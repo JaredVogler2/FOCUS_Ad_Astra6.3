@@ -1,0 +1,1 @@
+Done: whole page 15 read; §1-§10 checked against 04, 08, 03, grading-demo-v1.json, 13 A128-A136, 16, 12, 11, schema 09/11/12, 05_observations.sql; all worked examples recomputed; findings R15-01..07 added

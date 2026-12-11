@@ -1,0 +1,33 @@
+{
+ "complete": true,
+ "coverage": "schema/tables/02_landing_supplemental_feeds.yaml read completely (all 24 tables: ProducerReceipt, 10 SNAPSHOT planning feeds, 5 EVENT planning feeds, 8 observation feeds; every column comment, CHECK, key, index, note, writer/reader/retention). Compared with docs/reference/09 (sections 1-5, 7, 8 read fully), 08 (read fully), 07 sections 2-5, 04 OD register and X-28, DEC-07, docs/sql/00_SCHEMA_GUIDE landing rows, schema/roles.yaml grants and generated 90_roles_and_grants.sql, sql/programmability/07_workforce_eligibility.sql landing read, sql/tests/08 and 07 landing inserts, prompt 21 code list (others only), fixtures/policies keys named in comments (shift.maximum_ot_minutes 60, qa.total_ip_minutes 45, shift.timezone, duration.* , workforce.inference_window_days 30), acceptance A201-A210, A244.",
+ "findings_in_ledger": 16,
+ "golden": [
+  {
+   "match": true,
+   "printed": "15 planning + 8 observation = 23; 10 SNAPSHOT + 13 EVENT",
+   "recomputed": "23 feeds in CK_Feed; 10 SNAPSHOT + 13 EVENT in CK_Kind; matches 09 section 5.3",
+   "what": "receipt feed count",
+   "where": "schema/tables/02_landing_supplemental_feeds.yaml lines 19, 43-44"
+  },
+  {
+   "match": true,
+   "printed": "96 feed columns",
+   "recomputed": "19+12+8+12+15+14+9+7 = 96 from the YAML canonical projections",
+   "what": "observation feed column count",
+   "where": "docs/reference/09_DATA_SOURCES.md line 24"
+  },
+  {
+   "match": false,
+   "printed": "14 columns on six event-style feeds",
+   "recomputed": "4+3+3+1+2+1 = 14 on six feeds, but carry_in is SNAPSHOT (Y02-16)",
+   "what": "appended producer identity columns",
+   "where": "docs/reference/09_DATA_SOURCES.md lines 25-26"
+  }
+ ],
+ "not_covered": "",
+ "notes": "16 findings. Main themes: 09 section 7 malformed-row codes differ from the landing YAML and prompt 21 for 6 feeds; landing CHECKs make documented quarantine codes unreachable; RowsPublished comparison cannot pass for EVENT feeds (A202 limits it to SNAPSHOT, supporting the SNAPSHOT-only correction); roster site/conflict rules differ between the 02 and 06 schema YAMLs; grants contradict PeopleDirectory privacy and EVENT append-only.",
+ "statements_checked": 230,
+ "unit": "Y02",
+ "verdicts_in_ledger": 0
+}

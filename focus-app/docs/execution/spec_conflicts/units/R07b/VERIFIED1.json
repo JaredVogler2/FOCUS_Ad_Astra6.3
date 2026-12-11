@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 13,
+ "findings_in_ledger": 14,
+ "judged": 14,
+ "notes": "All 14 survive; R07b-02 narrowed (06 G31 shorter list is omission; real conflict is cert code CERT_NOT_HELD vs CERT_REVOKED and crew codes 07 vs prompt 19). R07b-04/05 settled by schema text; 08 by policy bundle.",
+ "partly": 1,
+ "refuted": 0,
+ "unit": "R07b",
+ "verdicts_in_ledger": 14
+}

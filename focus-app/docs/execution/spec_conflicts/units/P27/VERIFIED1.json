@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 13,
+ "findings_in_ledger": 15,
+ "judged": 15,
+ "notes": "P27-02 and P27-11 PARTLY (reconcilable readings exist). Five entries are missing data keys in 11 section 7 vs the view contracts.",
+ "partly": 2,
+ "refuted": 0,
+ "unit": "P27",
+ "verdicts_in_ledger": 15
+}

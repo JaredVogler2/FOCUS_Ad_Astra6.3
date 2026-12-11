@@ -1,0 +1,75 @@
+{
+ "complete": true,
+ "coverage": "All of docs/reference/16 (§0-§15) line by line: candidates SC0-SC9 and parameter grids vs 15 §4/§6/§7, 08 §9/§15/§16 and 04 DEC-19..33/L-xx; axiom table vs 15 §4.3 (each expected pass/fail re-derived); archetypes/FloorSpec vs prompt 30 and 14 §8a; experiments run counts and compute budget recomputed; metrics/thresholds/gates/hypotheses cross-checked inside the page and vs 15 adoption criteria; §7 sources vs schema 09/11/12 YAML and roles.yaml; §8 pilot vs DEC-19/DEC-23 and 15 §6.4; §9 power formulas recomputed; §11 layout vs 02, 03, 10, prompts 22/30/31; §12 tests vs 13 A128-A136; grading-demo-v1.json keys; WB list consulted.",
+ "findings_in_ledger": 9,
+ "golden": [
+  {
+   "match": true,
+   "printed": "95.0, 82.5 (87.5), 75.0, 67.5, 80.8 (485/6), 57.5, 100.0, 100.0",
+   "recomputed": "95.0, 82.5 (87.5), 75.0, 67.5, 485/6=80.83, 57.5, 100.0, 100.0",
+   "what": "SC2/SP-B3 vectors",
+   "where": "16 §12 test_sc2_vectors (15 §6.3)"
+  },
+  {
+   "match": true,
+   "printed": "rises",
+   "recomputed": "15.0 -> 19.44; 63.0 -> 63.89",
+   "what": "SC2 rises after both 15 §6.3 counterexample excusals",
+   "where": "16 §12 test_sc2_excusal_never_lowers"
+  },
+  {
+   "match": true,
+   "printed": "100 spm, 20 XP",
+   "recomputed": "min(120,100)=100; 100/5=20",
+   "what": "capacity_recovered",
+   "where": "16 §12 (15 §6.2)"
+  },
+  {
+   "match": true,
+   "printed": "σ≈0.51, n≈17",
+   "recomputed": "1.0/1.96=0.510; 2(1.96+0.8416)^2·0.51^2/0.25=16.3 -> 17",
+   "what": "power n per arm",
+   "where": "16 §9"
+  },
+  {
+   "match": true,
+   "printed": "139",
+   "recomputed": "1.96^2·0.09/0.0025=138.3 -> 139",
+   "what": "supervisor agreement n",
+   "where": "16 §9"
+  },
+  {
+   "match": true,
+   "printed": "27, 39, 20, 30, 10",
+   "recomputed": "3x3x3=27; 12x3+3=39; 2x10=20; 6x5=30; 2x5=10",
+   "what": "run counts",
+   "where": "16 §5.7"
+  },
+  {
+   "match": true,
+   "printed": "EX1≈38, EX2≈27, EX4≈14, EX5≈21, EX6≈7; ~110 h; ~14 h on 8",
+   "recomputed": "37.8, 27.3, 14, 21, 7 = 107 h; /8 = 13.4-13.8 h",
+   "what": "compute budget",
+   "where": "16 §5.7"
+  },
+  {
+   "match": false,
+   "printed": "reduces to SC1 at wA = ρ_s",
+   "recomputed": "only when B = D, and SC1 grid holds only 0.5 of {0, 0.30, 0.50}",
+   "what": "SC1 covers SC3-all variant",
+   "where": "16 §3 line 85"
+  },
+  {
+   "match": false,
+   "printed": "require ≥ 30",
+   "recomputed": "EX2 gives 18 team-weeks per archetype",
+   "what": "EX2 sample vs ≥30 per arm",
+   "where": "16 §5.7/§9"
+  }
+ ],
+ "not_covered": "",
+ "notes": "9 findings: 2 within-page gate/candidate-grid inconsistencies, EX2 sample-size cannot-pass, pilot label unit (team-weeks vs team-shifts), A131/A132 test tagging, FOCUS_LAB_PRIVATE_DIR not allowlisted in 03 §7, stage-30 gate missing EX4-EX6/best-response commands, check_imports lab rule absent from 02, candidates.py missing from 15 §9 stage-22 files.",
+ "statements_checked": 165,
+ "unit": "R16",
+ "verdicts_in_ledger": 0
+}

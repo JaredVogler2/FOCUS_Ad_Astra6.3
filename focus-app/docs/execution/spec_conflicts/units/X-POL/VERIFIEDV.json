@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 1,
+ "findings_in_ledger": 14,
+ "judged": 1,
+ "notes": "Gridiron typed loader vs registry static-scan test confirmed; recommend B per 12_GRIDIRON.md line 46.",
+ "partly": 0,
+ "refuted": 0,
+ "unit": "X-POL",
+ "verdicts_in_ledger": 14
+}

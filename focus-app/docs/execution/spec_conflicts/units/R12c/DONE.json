@@ -1,0 +1,75 @@
+{
+ "complete": true,
+ "coverage": "12_GRIDIRON.md lines 651-937 (§13 API, §14 UI, §15 policy keys, §16 tests/fixtures, §17 conflict table, §18 open decisions and producers). §13 checked against 11 §4, §5, §7.7 and §8 (envelope, errors, MCP, pagination). §14 tokens, franchise colors and field colors checked by recomputing every WCAG ratio, plus the hue and saturation rules. §15: all 60 keys compared with fixtures/policies/gridiron-v1.json and 03 §4a (value, unit, authority, ref, consumer); validation compared with schema CHECKs and shift policy; settings compared with 03 §7 and prompt 03. §16: A101–A110 compared with 13 (text and stage identical), fixtures and personas with 11 and 14. §17: every row checked against schema/tables/14_gridiron.yaml (26 tables, 27 stat codes, Outcome/Tiebreak/WinPct CHECKs, LineupSlot keys, UX_GrPlayer_Alias), the schema guide fallback prefixes and C60. §18: compared with 04 (OD-15/19/20, DEC-31/32), 03_focus_control.yaml (roles, kinds), 12_focus_performance.yaml (JobOutcome.UnitId), 08_gridiron.sql (jo.UnitId in the view), roles.yaml grants and prompt 22 (P-02 API). Also checked the YAML cross-references into §13/§15.",
+ "findings_in_ledger": 13,
+ "golden": [
+  {
+   "match": true,
+   "printed": "17.29 · 14.84 · 12.94",
+   "recomputed": "17.29 · 14.84 · 12.94",
+   "what": "gr-ink contrast vs bg/panel/raised",
+   "where": "12_GRIDIRON.md:708"
+  },
+  {
+   "match": true,
+   "printed": "as printed",
+   "recomputed": "identical to 2 dp",
+   "what": "all other --gr-* token contrasts, accent-ink, aviation pairs",
+   "where": "12_GRIDIRON.md:709-717"
+  },
+  {
+   "match": true,
+   "printed": "7.27/5.56, 15.91/12.17, 12.27/9.38, 4.95/3.78, 5.92/4.53, 5.74/2.80",
+   "recomputed": "same",
+   "what": "franchise ink contrast / on panel",
+   "where": "12_GRIDIRON.md:724-729"
+  },
+  {
+   "match": true,
+   "printed": "7.18/6.32, 6.02/5.30, 5.85/5.15, 6.77/5.95, 3.48/3.06, 7.66/6.74, 12.76",
+   "recomputed": "same",
+   "what": "field colors vs turf stripes, caption",
+   "where": "12_GRIDIRON.md:737-743"
+  },
+  {
+   "match": true,
+   "printed": "rule",
+   "recomputed": "min gap 28 deg (Riveters-Torque); Wing HSV saturation 0.72",
+   "what": "franchise hue gap >= 25 and saturation > 0.70",
+   "where": "12_GRIDIRON.md:719"
+  },
+  {
+   "match": true,
+   "printed": "60 = 17 governance + 43 model",
+   "recomputed": "60 in JSON; 17 + 43 in page",
+   "what": "bundle key count",
+   "where": "12_GRIDIRON.md:763"
+  },
+  {
+   "match": false,
+   "printed": "> 8 h",
+   "recomputed": "longest shift 510 + 60 = 9.5 h (03 wording); shift crossing week end 420 + 60 = 8 h",
+   "what": "evidence lag threshold",
+   "where": "12_GRIDIRON.md:815"
+  },
+  {
+   "match": true,
+   "printed": "0.6",
+   "recomputed": "300/500 = 0.6",
+   "what": "pooling vector A102",
+   "where": "12_GRIDIRON.md:832"
+  },
+  {
+   "match": true,
+   "printed": "26 / 27 / 54 / 11",
+   "recomputed": "26 / 27 / 54 / 11",
+   "what": "gridiron tables / stat codes / conflict rows / API ops",
+   "where": "12 §17, §9.6, §13"
+  }
+ ],
+ "not_covered": "",
+ "notes": "13 findings. The material ones: FOCUS_GRIDIRON_ENABLED is missing from the 03 settings allowlist; Gridiron MCP exposure conflicts with 11 §8; envelope policy_id POL vs GPO; the identity key ref is required by the web gate but kept out of web processes; the fixture key is shorter than 32 bytes; the policy key is named gridiron-demo-v1 in the schema but gridiron-v1 elsewhere; the evidence-lag wording 'longest shift'. The rest are editorial.",
+ "statements_checked": 230,
+ "unit": "R12c",
+ "verdicts_in_ledger": 0
+}

@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 2,
+ "findings_in_ledger": 19,
+ "judged": 3,
+ "notes": "P29-17 settled by roles.yaml/grants test; P29-18 schema and /twin contract lack the frozen recognition value; P29-19 refuted: stage 03 defers bcai to stage 29.",
+ "partly": 0,
+ "refuted": 1,
+ "unit": "P29",
+ "verdicts_in_ledger": 11
+}

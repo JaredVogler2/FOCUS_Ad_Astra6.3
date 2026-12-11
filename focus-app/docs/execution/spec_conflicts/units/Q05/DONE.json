@@ -1,0 +1,33 @@
+{
+ "complete": true,
+ "coverage": "sql/programmability/05_observations.sql (8 procedures, 2 views: parameters, result sets, guards, THROW 51500-51536, tables/columns written) against schema/tables/11_focus_observations.yaml and the observation feeds in 02_landing_supplemental_feeds.yaml; sql/tests/09_observations_scoring_test.sql (all assertions, including the 06_evaluation THROW numbers and the recomputed score/grade); object names and THROW numbers grepped across docs/ and prompts/; 08 sections 6, 7, 9, 10, 18; 09 sections 2.1 and 7; 13 A121-A127; 00_SCHEMA_GUIDE error ranges and programmability table; prompt 21 complete; roles.yaml and 90_roles_and_grants.sql for S11 and focus_stage observation tables; generated trigger numbers 51550-51562; grading-demo policy bands and disruption keys.",
+ "findings_in_ledger": 13,
+ "golden": [
+  {
+   "match": false,
+   "printed": "66.7 / F",
+   "recomputed": "100*Cp/D = 100*100/150 = 66.7 -> band D (>= 60)",
+   "what": "test evaluation score and grade",
+   "where": "sql/tests/09_observations_scoring_test.sql:197,208"
+  },
+  {
+   "match": true,
+   "printed": "5",
+   "recomputed": "5 (4 ROWS + 1 CERTIFIED_EMPTY, all complete)",
+   "what": "usable feeds in coverage view",
+   "where": "sql/tests/09_observations_scoring_test.sql:173"
+  },
+  {
+   "match": true,
+   "printed": "B 250, Cp 100, E 100, U 0",
+   "recomputed": "100+100+50 = 250; done 100; excused 100; unplanned 0",
+   "what": "job record add-up",
+   "where": "sql/tests/09_observations_scoring_test.sql:199-201"
+  }
+ ],
+ "not_covered": "06_evaluation.sql bodies and recognition objects (vTeamXp, RecognitionEvent, BadgeAward) beyond the THROW numbers the test expects: those belong to the evaluation/recognition units.",
+ "notes": "Recorded the 05 header range 51500-51549 vs schema guide 51500-51599 as compatible (guide block includes the observation triggers 51550+); not recorded.",
+ "statements_checked": 120,
+ "unit": "Q05",
+ "verdicts_in_ledger": 0
+}

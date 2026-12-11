@@ -1,0 +1,11 @@
+{
+ "added": 1,
+ "confirmed": 1,
+ "findings_in_ledger": 17,
+ "judged": 1,
+ "notes": "V01 confirmed (also 31:372, 31:424); added V02 CI job name sql-verify vs sql_server / test selection",
+ "partly": 0,
+ "refuted": 0,
+ "unit": "X-SET",
+ "verdicts_in_ledger": 16
+}

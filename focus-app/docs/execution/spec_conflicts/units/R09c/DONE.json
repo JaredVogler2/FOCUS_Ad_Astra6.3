@@ -1,0 +1,54 @@
+{
+ "complete": true,
+ "coverage": "09 lines 687-972 read line by line (whole page read for context): §5.1 stage loader exit codes/receipt vs 10 steps 0-1, 03, A141; §5.2-5.3 SNAPSHOT/EVENT protocol vs ProducerReceipt CHECKs and every landing table in 02 yaml; §5.4 priorities and READY checks vs discovery schema/10 CLI; §6.1-6.3 economics chain vs 05, 07 yaml, 01 yaml economics tables, 12_economics.sql, economics_seed.py, fixtures/economics, policy bundle keys, 10 CLI, roles.yaml; §6.3 worked due example recomputed; §7 feed table vs 08, 11 yaml, 02 yaml, prompt 21; §8 every code/scope/effect vs bundles' open_decisions, 04 §3 and X-register, 05 §9, 06 G-sections, 07 §10, schemas 04/05/06/07/09, 13; §9 live counts vs §4 and sums; §10 DC-01..21 vs schema and 04; §11 module paths vs 02/03/05/prompts.",
+ "findings_in_ledger": 16,
+ "golden": [
+  {
+   "match": true,
+   "printed": "unload 2026-10-28 -> due 2026-10-31T04:00:00Z",
+   "recomputed": "2026-10-28 + 2 d = 2026-10-30; end of local date = 2026-10-31 00:00 EDT (UTC-4, DST ends 2026-11-01) = 04:00Z",
+   "what": "due worked example",
+   "where": "09 line 852"
+  },
+  {
+   "match": true,
+   "printed": "$39,010.36-$84,372.07, 2.16x",
+   "recomputed": "min 39010.36, max 84372.07, ratio 2.163",
+   "what": "rate range and whole-table spread",
+   "where": "09 line 928-929"
+  },
+  {
+   "match": false,
+   "printed": "1.8x",
+   "recomputed": "1.575x (1.83x over all priced customer pairs)",
+   "what": "spread among pairs with open orders",
+   "where": "09 line 929"
+  },
+  {
+   "match": true,
+   "printed": "294,941 total",
+   "recomputed": "290118+1929+1747+5+581+561 = 294941; 96690+198251 = 294941",
+   "what": "pnet relationship counts",
+   "where": "09 lines 339-340"
+  },
+  {
+   "match": true,
+   "printed": "QR 787-10, TK 787-10",
+   "recomputed": "QR 787-10 (75), TK 787-10 (15); 90 of 509 orders",
+   "what": "unpriced open-order pairs",
+   "where": "09 line 811"
+  },
+  {
+   "match": true,
+   "printed": "94 rows, 63 operators, 12 customer codes",
+   "recomputed": "94, 63, 12",
+   "what": "rate table counts",
+   "where": "05 line 33 / README"
+  }
+ ],
+ "not_covered": "",
+ "notes": "Known items not re-recorded: WB-06 (due consumers), WB-07 (OD effects), WB-13 (CYCLE), WB-15 (UNKNOWN_STATUS), WB-25 (dataset counts). Possible extra (not recorded, weak): 09 §6.3 checks economics.penalty_curve inside build_economics while 03 names focus/economics/registry.py as its only consumer.",
+ "statements_checked": 230,
+ "unit": "R09c",
+ "verdicts_in_ledger": 0
+}

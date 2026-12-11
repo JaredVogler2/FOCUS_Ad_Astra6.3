@@ -1,0 +1,75 @@
+{
+ "complete": true,
+ "coverage": "12_GRIDIRON.md lines 1-393 (header, G1-G11, §2 layout/import boundary/vocabulary, §3 modes/identity/enrollment/gates, §4 weeks/state machine/due rule, §5 canonical views and feed receipts, §6 attribute model, §7 ratings/composition/worked example/statuses/players/lineups, §8 reconciliation) against gridiron-v1.json (all 60 keys, values, units, authorities), schema/tables/14_gridiron.yaml (all 26 tables), sql/programmability/08_gridiron.sql (views, procedures, THROW numbers), sql/tests/10_gridiron_test.sql (reason code), roles.yaml, 03_focus_control.yaml (roles/step/kind), 02, 03 §1/§7, 04 (OD-19/20, DEC-31/32), 08 §2/§8/§9/§11/§12/§14, 10 pipeline/CLI, 11 grants, 13 A59/A91-A95/A101-A110/C61-C65.",
+ "findings_in_ledger": 16,
+ "golden": [
+  {
+   "match": true,
+   "printed": "86.8 / 92.8 / 96.9 / 97.1 / 79.4; overall 91.1, offense 87.8, defense 97.0",
+   "recomputed": "86.777->86.8, 92.777->92.8, 96.851->96.9, 97.125->97.1, 79.428->79.4; 91.125->91.1; 87.79->87.8; 97.0",
+   "what": "Riveters worked example ratings",
+   "where": "12 §7.3 lines 314-321"
+  },
+  {
+   "match": false,
+   "printed": "PLAYBOOK, BALL_SECURITY, COMEBACK -> 75.0",
+   "recomputed": "all five attributes -> 75.0",
+   "what": "Season-start capping",
+   "where": "12 §7.3 line 322"
+  },
+  {
+   "match": true,
+   "printed": "adherence 0.6, not 0.75",
+   "recomputed": "300/500 = 0.6; mean 0.75",
+   "what": "Pooling example",
+   "where": "12 §7.3 line 323"
+  },
+  {
+   "match": true,
+   "printed": "0.87, 0.93, 0.97, 0.975, 0.8, O=90",
+   "recomputed": "26100/30000, 27900/30000, 1-900/30000, 1-3/120, 1200/1500, 0.10*900",
+   "what": "Ratios",
+   "where": "12 §7.3 lines 306-309"
+  },
+  {
+   "match": true,
+   "printed": "GLG-06ca527b, GSN-a5aa0d97, seed 3643610477029687211",
+   "recomputed": "same",
+   "what": "Game seed",
+   "where": "12 §9.1 line 404"
+  },
+  {
+   "match": true,
+   "printed": "0xe220a8397b1dcdaf, 0x6e789e6aa1b965f4, 0x06c45d188009454f",
+   "recomputed": "same",
+   "what": "SplitMix64 seed 0",
+   "where": "12 §9.2 line 422"
+  },
+  {
+   "match": true,
+   "printed": "each sums to 1",
+   "recomputed": "each sums to 1.00",
+   "what": "Weight vectors and fit matrix sums",
+   "where": "12 §6/§7.5"
+  },
+  {
+   "match": true,
+   "printed": "24 slots",
+   "recomputed": "11+11+2 = 24; 24 distinct jerseys",
+   "what": "Formation / avatar count / jersey set",
+   "where": "12 §3.2, §7.6"
+  },
+  {
+   "match": true,
+   "printed": "60",
+   "recomputed": "60 in gridiron-v1.json",
+   "what": "Policy key count",
+   "where": "12 line 10"
+  }
+ ],
+ "not_covered": "",
+ "notes": "16 findings. Strongest: defect-feed coverage threshold (WeekEnd vs EvidenceCutoff), opted-out EXCLUDED row vs YAML 'never', fixture consent vs Enrollment LIVE_PERSONAL-only, vocabulary firewall cannot pass with official_employment_grade/personal_grade_refusal, SPEED reason code, player prior vs YAML, missing FOCUS_GRIDIRON_ENABLED setting in 03 §7.",
+ "statements_checked": 175,
+ "unit": "R12a",
+ "verdicts_in_ledger": 0
+}

@@ -1,0 +1,75 @@
+{
+ "complete": true,
+ "coverage": "Read completely: tools/schema_tool.py, tools/economics_seed.py, tools/verify_sql_server.sh, .github/workflows/verify-spec.yml, fixtures/economics/README.md; profiled with python the two CSV data files (94 rate rows, 63 operators, 787-8/9/10 = 31/52/11, range 39010.36-84372.07, caveats 92/1/1), ticket_revenue_proxy.csv (28 rows, 509 open orders, unpriced-with-orders QR/TK 787-10 = 90 = 17.7%), customer_operator_map.csv (12 codes; 10 customer x model pairs unpriced, 26 priced) and object_allowlist.json (186 tables = 31 source [28 WEB_APP + 3 IE787] + 24 landing + 131 app; 144 programmability = 72 triggers, 39 procedures, 31 views, 2 functions). Ran schema_tool check (OK 186/2304) and economics_seed --check (current). Compared against README, CLAUDE.md, AGENTS.md, schema guide (counts, THROW ranges vs DOMAIN_ERROR_BASE and the generated trigger numbers, install order, -- requires isolation, programmability inventory vs allowlist, id prefix RTB), focus_schema.yaml header/conventions, page 09 section 6 (parse rules, problem codes, rates load, RTB id, canonical JSON), page 10 (CLI rates row, tools list, CI 7.1/7.3), pages 05/12/14 (rates, due, gridiron 52050-52071, fixture rates per line, scale-fleet mix), page 13 (A89, A211, C59), sql/tests/12 and 12_economics.sql, prompts 00, 01, 04, 06 (worked example 26 rows, 46,167.96-84,372.07 recomputed), 07, 08, 14, 19-26, 30, 31 for every tool invocation, container name, port and env var.",
+ "findings_in_ledger": 5,
+ "golden": [
+  {
+   "match": true,
+   "printed": "94 rows, 63 operators",
+   "recomputed": "94, 63",
+   "what": "rate table rows / operators",
+   "where": "fixtures/economics/README.md line 5; schema guide 156; A211"
+  },
+  {
+   "match": true,
+   "printed": "$39,010.36-$84,372.07",
+   "recomputed": "39010.36-84372.07",
+   "what": "rate range",
+   "where": "fixtures/economics/README.md line 5"
+  },
+  {
+   "match": true,
+   "printed": "90 of 509 (18%)",
+   "recomputed": "90 of 509 = 17.68%",
+   "what": "unpriced open orders",
+   "where": "fixtures/economics/README.md line 53; 14 line 119"
+  },
+  {
+   "match": true,
+   "printed": "26 rows, $46,167.96 (JL 787-8) to $84,372.07 (BA 787-10)",
+   "recomputed": "26, 46167.96 JL 787-8, 84372.07 BA 787-10",
+   "what": "CUSTOMER_MODEL rows and range",
+   "where": "prompts/06 lines 406-408"
+  },
+  {
+   "match": true,
+   "printed": "36",
+   "recomputed": "12 x 3 = 36",
+   "what": "coverage view rows",
+   "where": "sql/tests/12 line 32"
+  },
+  {
+   "match": true,
+   "printed": "186 tables",
+   "recomputed": "186 (31+24+131)",
+   "what": "allowlist tables",
+   "where": "schema_tool check / INDEX"
+  },
+  {
+   "match": true,
+   "printed": "28",
+   "recomputed": "28",
+   "what": "WEB_APP source tables",
+   "where": "schema guide line 23; prompt 05 line 307"
+  },
+  {
+   "match": true,
+   "printed": "52050-52071",
+   "recomputed": "52050-52071 (22 triggers)",
+   "what": "Gridiron trigger numbers",
+   "where": "12_GRIDIRON line 611"
+  },
+  {
+   "match": true,
+   "printed": "84372.07, 55264.43, 75960.07, 64281.13, 55340.34, 56508.63",
+   "recomputed": "same",
+   "what": "demo fixture rates",
+   "where": "14 lines 27-32"
+  }
+ ],
+ "not_covered": "",
+ "notes": "Not re-recorded (already held): X-CLI-15/16 and X-TEST-14 (CI job name, --strict), Q12-03/04/05 (coverage comment, RATE_OPERATOR_INVALID, ActivatedBy), Q90-07/13 and WB-12/30 (THROW ranges, programmability lists), SA-01 (1.8x spread).",
+ "statements_checked": 140,
+ "unit": "T01",
+ "verdicts_in_ledger": 0
+}

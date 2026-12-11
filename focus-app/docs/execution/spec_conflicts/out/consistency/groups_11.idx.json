@@ -1,0 +1,60 @@
+{
+ "P15-01": {
+  "members": [
+   "P15-01",
+   "P30-01"
+  ],
+  "rulings": [
+   "final:P15-01:52",
+   "final:P30-01:155"
+  ],
+  "shown": "P15-01"
+ },
+ "P15-02": {
+  "members": [
+   "P15-02",
+   "Y07-02",
+   "P15-03"
+  ],
+  "rulings": [
+   "final:P15-02:53",
+   "final:P15-03:48",
+   "final:Y07-02:484"
+  ],
+  "shown": "P15-02"
+ },
+ "P15-07": {
+  "members": [
+   "P15-07",
+   "X-MOD-02"
+  ],
+  "rulings": [
+   "final:X-MOD-02:110"
+  ],
+  "shown": "X-MOD-02"
+ },
+ "P15-08": {
+  "members": [
+   "P15-08",
+   "X-MOD-01"
+  ],
+  "rulings": [
+   "third:P15-08:562",
+   "third:X-MOD-01:535"
+  ],
+  "shown": "P15-08"
+ },
+ "P15-25": {
+  "members": [
+   "P15-25",
+   "P30-04",
+   "X-FIX-06"
+  ],
+  "rulings": [
+   "final:P30-04:545",
+   "third:P15-25:194",
+   "third:X-FIX-06:272"
+  ],
+  "shown": "P30-04"
+ }
+}

@@ -1,0 +1,2 @@
+- batch 1 recorded (X-SET-01..07): budget ceiling, PIPELINE_PART, SCOPE_KEY, SQL_AUTH, FOCUS_ROLE, registry-only names, p03-only names. Census script written and run (360 occ, 96 distinct, 70 groups).
+- batch 2 recorded (X-SET-08..15): in-process worker, gridiron key, secret refs, identity default, AUTO_SIGN obsolete, AUTO_PLAN_CHURN, FOCUS_REPOSITORY, tool vars. All 70 candidate groups read; remaining dropped.

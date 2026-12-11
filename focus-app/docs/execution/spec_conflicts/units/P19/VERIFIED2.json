@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 6,
+ "findings_in_ledger": 24,
+ "judged": 8,
+ "notes": "P19-18 refuted (stage 26 lists A87; stage 03 serves /dashboard). P19-19 refuted (stage 04 list illustrative; stage 19 owns publication/repository.py). P19-22 blocks every EXECUTABLE publication; P19-23 is tied to it.",
+ "partly": 0,
+ "refuted": 2,
+ "unit": "P19",
+ "verdicts_in_ledger": 24
+}

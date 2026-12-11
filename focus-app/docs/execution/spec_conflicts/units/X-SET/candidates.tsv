@@ -1,0 +1,78 @@
+identity	check	detail	side_a	side_b
+FOCUS_LIVE_VERIFY	ASSIGNED_VALUE_NOT_ALLOWED	'full' not in ['all', 'false', 'merged']	prompts/20_PRESHIFT_PIPELINE.md:135	docs/reference/03_POLICY_REGISTRY.md:473
+FOCUS_LIVE_VERIFY	ASSIGNED_VALUE_NOT_ALLOWED	'full' not in ['all', 'false', 'merged']	prompts/20_PRESHIFT_PIPELINE.md:143	docs/reference/03_POLICY_REGISTRY.md:473
+FOCUS_LIVE_VERIFY	ASSIGNED_VALUE_NOT_ALLOWED	'full' not in ['all', 'false', 'merged']	docs/reference/04_DECISIONS_AND_LESSONS.md:212	docs/reference/03_POLICY_REGISTRY.md:473
+FOCUS_LIVE_VERIFY	ASSIGNED_VALUE_NOT_ALLOWED	'full' not in ['all', 'false', 'merged']	docs/reference/04_DECISIONS_AND_LESSONS.md:291	docs/reference/03_POLICY_REGISTRY.md:473
+FOCUS_LIVE_VERIFY	ASSIGNED_VALUE_NOT_ALLOWED	'full' not in ['all', 'false', 'merged']	docs/reference/10_PIPELINE_AND_OPERATIONS.md:79	docs/reference/03_POLICY_REGISTRY.md:473
+FOCUS_AUTO_ACCEPT	ASSIGNED_VALUE_NOT_ALLOWED	'true' not in ['all', 'false', 'merged']	prompts/20_PRESHIFT_PIPELINE.md:141	docs/reference/03_POLICY_REGISTRY.md:474
+FOCUS_AUTO_ACCEPT	ASSIGNED_VALUE_NOT_ALLOWED	'true' not in ['all', 'false', 'merged']	docs/reference/10_PIPELINE_AND_OPERATIONS.md:227	docs/reference/03_POLICY_REGISTRY.md:474
+FOCUS_ROLE	ONLY_IN_REGISTRY	absent from prompt 03 §4.2	docs/reference/03_POLICY_REGISTRY.md:439	prompts/03_RUNTIME_HOST_AND_SECURITY.md §4.2
+FOCUS_ROLE	ROW_DEFAULT_DIFF	'Runs' vs list 'web'	docs/reference/02_ARCHITECTURE.md:31	docs/reference/03_POLICY_REGISTRY.md:439
+FOCUS_SQL_PLACEMENT	ASSIGNED_VALUE_NOT_ALLOWED	'schemas|webapp_prefix' not in ['schemas', 'webapp_prefix']	prompts/04_SQL_SERVER_PERSISTENCE.md:66	docs/reference/03_POLICY_REGISTRY.md:448
+FOCUS_SQL_PLACEMENT	ASSIGNED_VALUE_NOT_ALLOWED	'schemas|webapp_prefix' not in ['schemas', 'webapp_prefix']	docs/sql/00_SCHEMA_GUIDE.md:32	docs/reference/03_POLICY_REGISTRY.md:448
+ACCEPT_EULA	PLATFORM_VAR	5 occurrences	README.md:77	prompts/04_SQL_SERVER_PERSISTENCE.md:203;docs/reference/10_PIPELINE_AND_OPERATIONS.md:211;tools/verify_sql_server.sh:6;.github/workflows/verify-spec.yml:20
+CONNECT_CONTENT_GUID	PLATFORM_VAR	4 occurrences	prompts/03_RUNTIME_HOST_AND_SECURITY.md:78	prompts/03_RUNTIME_HOST_AND_SECURITY.md:171;prompts/03_RUNTIME_HOST_AND_SECURITY.md:308;docs/reference/11_UI_AND_API.md:117
+CONNECT_SERVER	PLATFORM_VAR	1 occurrences	prompts/03_RUNTIME_HOST_AND_SECURITY.md:78	
+COUNT	STATED_COUNT	stated 03; registry rows names=55 p03 names=53	docs/reference/12_GRIDIRON.md:937	
+FOCUS_AUTO_PLAN_CHURN	USED_NOT_LISTED	4 occurrences, in neither settings list	prompts/21_OBSERVATIONS_AND_EXCUSALS.md:243	docs/reference/04_DECISIONS_AND_LESSONS.md:300;docs/reference/04_DECISIONS_AND_LESSONS.md:543;docs/reference/08_SCORING_AND_PERFORMANCE.md:379
+FOCUS_AUTO_SIGN	USED_NOT_LISTED	3 occurrences, in neither settings list	prompts/03_RUNTIME_HOST_AND_SECURITY.md:118	docs/reference/03_POLICY_REGISTRY.md:477;docs/reference/04_DECISIONS_AND_LESSONS.md:292
+FOCUS_BCAI_CREDENTIAL_REF	SECRET_DIFF	registry=yes p03=-	docs/reference/03_POLICY_REGISTRY.md:456	prompts/03_RUNTIME_HOST_AND_SECURITY.md:104
+FOCUS_BCAI_ENDPOINT	SECRET_DIFF	registry=yes p03=-	docs/reference/03_POLICY_REGISTRY.md:456	prompts/03_RUNTIME_HOST_AND_SECURITY.md:104
+FOCUS_BIND	DEFAULT_DIFF	registry='127.0.0.1 / 5055 (Tanzu: 0.0.0.0 / $PORT)' p03='`127.0.0.1` (`0.0.0.0` on Tanzu)'	docs/reference/03_POLICY_REGISTRY.md:441	prompts/03_RUNTIME_HOST_AND_SECURITY.md:85
+FOCUS_DATA_SOURCE	USED_NOT_LISTED	1 occurrences, in neither settings list	docs/reference/12_GRIDIRON.md:820	
+FOCUS_DEPLOYMENT_CLASS	USED_NOT_LISTED	1 occurrences, in neither settings list	docs/reference/12_GRIDIRON.md:820	
+FOCUS_DISPLAY_CACHE_MB	OBSOLETE_ONLY	named only as obsolete/removed (check every use agrees)	prompts/01_PROGRAM_SETUP_AND_POLICY_REGISTRY.md:307	prompts/03_RUNTIME_HOST_AND_SECURITY.md:77;prompts/03_RUNTIME_HOST_AND_SECURITY.md:335;docs/reference/03_POLICY_REGISTRY.md:476;docs/reference/11_UI_AND_API.md:687;docs/reference/11_UI_AND_API.md:690
+FOCUS_ENV	USED_NOT_LISTED	2 occurrences, in neither settings list	prompts/05_SOURCE_CONTRACTS_AND_WIP_CENSUS.md:64	prompts/05_SOURCE_CONTRACTS_AND_WIP_CENSUS.md:384
+FOCUS_FOO	OBSOLETE_ONLY	named only as obsolete/removed (check every use agrees)	prompts/03_RUNTIME_HOST_AND_SECURITY.md:303	prompts/03_RUNTIME_HOST_AND_SECURITY.md:304
+FOCUS_FROM_NOTHING_MASTER	USED_NOT_LISTED	2 occurrences, in neither settings list	README.md:61	docs/reference/00_INDEX.md:4
+FOCUS_GRADING_POLICY_ID	ONLY_IN_REGISTRY	absent from prompt 03 §4.2	docs/reference/03_POLICY_REGISTRY.md:450	prompts/03_RUNTIME_HOST_AND_SECURITY.md §4.2
+FOCUS_GRANTS_JSON	DEFAULT_DIFF	registry='{subjects:{}, groups:{}, default:[], scopes:{}}' p03='`{"subjects":{}, "groups":{}, "default":[], "scopes":{}}`'	docs/reference/03_POLICY_REGISTRY.md:462	prompts/03_RUNTIME_HOST_AND_SECURITY.md:111
+FOCUS_GRIDIRON_ENABLED	ONLY_IN_P03	absent from registry §7	docs/reference/03_POLICY_REGISTRY.md §7	prompts/03_RUNTIME_HOST_AND_SECURITY.md:117
+FOCUS_GRIDIRON_IDENTITY_KEY_REF	SECRET_DIFF	registry=yes p03=-	docs/reference/03_POLICY_REGISTRY.md:459	prompts/03_RUNTIME_HOST_AND_SECURITY.md:107
+FOCUS_GRIDIRON_POLICY_ID	ONLY_IN_REGISTRY	absent from prompt 03 §4.2	docs/reference/03_POLICY_REGISTRY.md:450	prompts/03_RUNTIME_HOST_AND_SECURITY.md §4.2
+FOCUS_IDENTITY_PROVIDER	DEFAULT_DIFF	registry='fixture locally; posit_connect on Connect; trusted_header on Tanzu' p03='`posit_connect` on Connect, `trusted_header` on Tanzu, `fixture` locally (`none` for live + local)'	docs/reference/03_POLICY_REGISTRY.md:460	prompts/03_RUNTIME_HOST_AND_SECURITY.md:108
+FOCUS_INPROCESS_WORKER	DEFAULT_DIFF	registry='true only in fixture' p03='`true` in fixture, `false` in live'	docs/reference/03_POLICY_REGISTRY.md:465	prompts/03_RUNTIME_HOST_AND_SECURITY.md:101
+FOCUS_LAB_PRIVATE_DIR	USED_NOT_LISTED	6 occurrences, in neither settings list	prompts/31_ACCEPTANCE_RELEASE_OPERATIONS.md:57	prompts/31_ACCEPTANCE_RELEASE_OPERATIONS.md:97;docs/reference/16_SCORING_LAB_TESTING_GUIDE.md:18;docs/reference/16_SCORING_LAB_TESTING_GUIDE.md:393;docs/reference/16_SCORING_LAB_TESTING_GUIDE.md:606;docs/reference/16_SCORING_LAB_TESTING_GUIDE.md:607
+FOCUS_LLM_PROVIDER	SECRET_DIFF	registry=yes p03=-	docs/reference/03_POLICY_REGISTRY.md:456	prompts/03_RUNTIME_HOST_AND_SECURITY.md:103
+FOCUS_LOG_FORMAT	ONLY_IN_REGISTRY	absent from prompt 03 §4.2	docs/reference/03_POLICY_REGISTRY.md:469	prompts/03_RUNTIME_HOST_AND_SECURITY.md §4.2
+FOCUS_MIGRATIONS	USED_NOT_LISTED	4 occurrences, in neither settings list	prompts/04_SQL_SERVER_PERSISTENCE.md:57	prompts/04_SQL_SERVER_PERSISTENCE.md:100;docs/sql/00_SCHEMA_GUIDE.md:173;schema/tables/03_focus_control.yaml:27
+FOCUS_PIPELINE	USED_NOT_LISTED	1 occurrences, in neither settings list	prompts/20_PRESHIFT_PIPELINE.md:138	
+FOCUS_PIPELINE_KEY	ONLY_IN_REGISTRY	absent from prompt 03 §4.2	docs/reference/03_POLICY_REGISTRY.md:471	prompts/03_RUNTIME_HOST_AND_SECURITY.md §4.2
+FOCUS_PIPELINE_PART	DEFAULT_DIFF	registry='plan' p03='`all`'	docs/reference/03_POLICY_REGISTRY.md:471	prompts/03_RUNTIME_HOST_AND_SECURITY.md:118
+FOCUS_PORT	DEFAULT_DIFF	registry='127.0.0.1 / 5055 (Tanzu: 0.0.0.0 / $PORT)' p03='`5055` (Tanzu `PORT`)'	docs/reference/03_POLICY_REGISTRY.md:441	prompts/03_RUNTIME_HOST_AND_SECURITY.md:85
+FOCUS_PROXY_FIX	DEFAULT_DIFF	registry='1 on Connect/Tanzu, else 0' p03='`1` on Connect/Tanzu, `0` locally'	docs/reference/03_POLICY_REGISTRY.md:464	prompts/03_RUNTIME_HOST_AND_SECURITY.md:113
+FOCUS_PUBLISH	USED_NOT_LISTED	2 occurrences, in neither settings list	sql/programmability/03_publication.sql:134	sql/programmability/03_publication.sql:199
+FOCUS_REPOSITORY	USED_NOT_LISTED	3 occurrences, in neither settings list	prompts/31_ACCEPTANCE_RELEASE_OPERATIONS.md:142	prompts/31_ACCEPTANCE_RELEASE_OPERATIONS.md:424;prompts/31_ACCEPTANCE_RELEASE_OPERATIONS.md:447
+FOCUS_RETENTION	USED_NOT_LISTED	3 occurrences, in neither settings list	sql/programmability/09_retention.sql:38	sql/programmability/09_retention.sql:81;sql/programmability/09_retention.sql:132
+FOCUS_SCOPE_KEY	DEFAULT_DIFF	registry='SITE=DEMO;PROGRAM=787' p03='`DEMO-787`'	docs/reference/03_POLICY_REGISTRY.md:452	prompts/03_RUNTIME_HOST_AND_SECURITY.md:90
+FOCUS_SECURE_COOKIES	DEFAULT_DIFF	registry='true unless local' p03='`true` unless platform `local`'	docs/reference/03_POLICY_REGISTRY.md:468	prompts/03_RUNTIME_HOST_AND_SECURITY.md:112
+FOCUS_SESSION_SECRET	DEFAULT_DIFF	registry='ephemeral in fixture' p03='random per process (ephemeral)'	docs/reference/03_POLICY_REGISTRY.md:457	prompts/03_RUNTIME_HOST_AND_SECURITY.md:105
+FOCUS_SIGN_KEY_ID	SECRET_DIFF	registry=yes p03=-	docs/reference/03_POLICY_REGISTRY.md:458	prompts/03_RUNTIME_HOST_AND_SECURITY.md:106
+FOCUS_SIGN_KEY_REF	SECRET_DIFF	registry=yes p03=-	docs/reference/03_POLICY_REGISTRY.md:458	prompts/03_RUNTIME_HOST_AND_SECURITY.md:106
+FOCUS_SOURCE	USED_NOT_LISTED	1 occurrences, in neither settings list	sql/programmability/02_source_runs.sql:21	
+FOCUS_SOURCE_HEAD	USED_NOT_LISTED	1 occurrences, in neither settings list	sql/programmability/02_source_runs.sql:89	
+FOCUS_SOURCE_TIMEZONE_MAP_JSON	DEFAULT_DIFF	registry='{} (fixture) / {"*": "UTC"} (live)' p03='`{}`'	docs/reference/03_POLICY_REGISTRY.md:449	prompts/03_RUNTIME_HOST_AND_SECURITY.md:99
+FOCUS_SQL_APPROVED	USED_NOT_LISTED	1 occurrences, in neither settings list	docs/reference/12_GRIDIRON.md:820	
+FOCUS_SQL_ODBC_DRIVER	ONLY_IN_P03	absent from registry §7	docs/reference/03_POLICY_REGISTRY.md §7	prompts/03_RUNTIME_HOST_AND_SECURITY.md:93
+FOCUS_SQL_PORT	ONLY_IN_P03	absent from registry §7	docs/reference/03_POLICY_REGISTRY.md §7	prompts/03_RUNTIME_HOST_AND_SECURITY.md:91
+FOCUS_STAGE_COMMAND	ONLY_IN_REGISTRY	absent from prompt 03 §4.2	docs/reference/03_POLICY_REGISTRY.md:472	prompts/03_RUNTIME_HOST_AND_SECURITY.md §4.2
+FOCUS_STAGE_RECEIPT	ONLY_IN_REGISTRY	absent from prompt 03 §4.2	docs/reference/03_POLICY_REGISTRY.md:472	prompts/03_RUNTIME_HOST_AND_SECURITY.md §4.2
+FOCUS_TEAM_INFERENCE	USED_NOT_LISTED	2 occurrences, in neither settings list	docs/reference/07_CERTIFICATION_AND_ELIGIBILITY.md:279	sql/programmability/07_workforce_eligibility.sql:49
+FOCUS_TRUSTED_PROXY_SECRET_REF	ONLY_IN_P03	absent from registry §7	docs/reference/03_POLICY_REGISTRY.md §7	prompts/03_RUNTIME_HOST_AND_SECURITY.md:110
+FOCUS_TWIN_FULL_LOAD	OBSOLETE_ONLY	named only as obsolete/removed (check every use agrees)	prompts/03_RUNTIME_HOST_AND_SECURITY.md:77	prompts/03_RUNTIME_HOST_AND_SECURITY.md:303;prompts/03_RUNTIME_HOST_AND_SECURITY.md:304;prompts/29_TWIN_SCENARIOS_EXPLANATIONS.md:305;docs/reference/03_POLICY_REGISTRY.md:476;docs/reference/11_UI_AND_API.md:689
+FOCUS_UNKNOWN	USED_NOT_LISTED	1 occurrences, in neither settings list	prompts/01_PROGRAM_SETUP_AND_POLICY_REGISTRY.md:293	
+FOCUS_VERIFY_BACKUP_FILE	USED_NOT_LISTED	1 occurrences, in neither settings list	tools/verify_sql_server.sh:54	
+FOCUS_VERIFY_DB	USED_NOT_LISTED	2 occurrences, in neither settings list	tools/verify_sql_server.sh:18	.github/workflows/verify-spec.yml:47
+FOCUS_VERIFY_PASSWORD	USED_NOT_LISTED	16 occurrences, in neither settings list	README.md:81	prompts/04_SQL_SERVER_PERSISTENCE.md:203;prompts/04_SQL_SERVER_PERSISTENCE.md:204;prompts/07_WORKFORCE_AND_POOLS.md:559;prompts/08_CERTIFICATIONS_AND_ELIGIBILITY.md:557;prompts/19_PUBLICATION_AND_DISPATCH.md:226
+FOCUS_VERIFY_SERVER	USED_NOT_LISTED	1 occurrences, in neither settings list	tools/verify_sql_server.sh:15	
+FOCUS_VERIFY_USER	USED_NOT_LISTED	1 occurrences, in neither settings list	tools/verify_sql_server.sh:16	
+FOCUS_WORKER_BUDGET_SECONDS	DEFAULT_DIFF	registry='policy optimizer.budget_seconds_by_purpose[purpose] (fallback optimizer.budget_seconds)' p03='`30`'	docs/reference/03_POLICY_REGISTRY.md:453	prompts/03_RUNTIME_HOST_AND_SECURITY.md:100
+FOCUS_WORKER_MAX_BUDGET_SECONDS	ONLY_IN_P03	absent from registry §7	docs/reference/03_POLICY_REGISTRY.md §7	prompts/03_RUNTIME_HOST_AND_SECURITY.md:100
+MSSQL_SA_PASSWORD	PLATFORM_VAR	4 occurrences	README.md:77	prompts/04_SQL_SERVER_PERSISTENCE.md:203;tools/verify_sql_server.sh:6;.github/workflows/verify-spec.yml:22
+PORT	PLATFORM_VAR	6 occurrences	prompts/03_RUNTIME_HOST_AND_SECURITY.md:78	prompts/03_RUNTIME_HOST_AND_SECURITY.md:85;prompts/03_RUNTIME_HOST_AND_SECURITY.md:176;docs/reference/03_POLICY_REGISTRY.md:441;docs/reference/04_DECISIONS_AND_LESSONS.md:127;docs/reference/11_UI_AND_API.md:42
+PYTHONHASHSEED	PLATFORM_VAR	1 occurrences	prompts/15_WHOLE_FLEET_SCHEDULER.md:393	
+RSTUDIO_PRODUCT	PLATFORM_VAR	4 occurrences	prompts/03_RUNTIME_HOST_AND_SECURITY.md:78	prompts/03_RUNTIME_HOST_AND_SECURITY.md:170;prompts/03_RUNTIME_HOST_AND_SECURITY.md:308;docs/reference/11_UI_AND_API.md:117
+SQLCMD	PLATFORM_VAR	18 occurrences	README.md:81	prompts/07_WORKFORCE_AND_POOLS.md:559;prompts/08_CERTIFICATIONS_AND_ELIGIBILITY.md:557;prompts/20_PRESHIFT_PIPELINE.md:359;prompts/21_OBSERVATIONS_AND_EXCUSALS.md:354;prompts/22_SCORING_AND_ROLLUPS.md:422
+VCAP_APPLICATION	PLATFORM_VAR	2 occurrences	prompts/03_RUNTIME_HOST_AND_SECURITY.md:78	prompts/03_RUNTIME_HOST_AND_SECURITY.md:170
+VCAP_SERVICES	PLATFORM_VAR	3 occurrences	prompts/03_RUNTIME_HOST_AND_SECURITY.md:78	prompts/03_RUNTIME_HOST_AND_SECURITY.md:176;docs/reference/04_DECISIONS_AND_LESSONS.md:127
+VERBOSE	PLATFORM_VAR	1 occurrences	tools/verify_sql_server.sh:26	

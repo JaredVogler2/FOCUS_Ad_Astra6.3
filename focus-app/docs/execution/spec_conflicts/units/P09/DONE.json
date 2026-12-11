@@ -1,0 +1,61 @@
+{
+ "complete": true,
+ "coverage": "Whole of prompt 09 (sections 1-13). Against: sql/programmability/11_durations.sql and sql/tests/11_duration_parity_test.sql; schema YAML focus.SnapshotJob duration columns, SnapshotDurationEpisode, SnapshotDurationStatistic, focus_stage.DurationEpisode/ClockObservation/WorkProgress, ReadinessGap; the grants in 90_roles_and_grants.sql; every duration.* key in rebuild-v1.json and 03_POLICY_REGISTRY.md (values, units, authority labels, the toggle rule); 04_DECISIONS OD-01/OD-02/OD-08; 06_SCHEDULING_CONSTRAINTS G04-G06; 09_DATA_SOURCES capture statuses, rework_classification, flow_budget, work_progress, clock_observations, duration_episodes, actual_labor/labor_shift, gap catalog §8; catalog rows C08/C09/C14/C59, A04/A14/A15-A18/A26/A221-A224; 14_SYNTHETIC_FIXTURES. Interfaces checked: prompt 06 (acquire_admit order, gap sealing, projection step), prompt 12 §4.4 and its SnapshotJob column map and DurationEstimate consumption, prompt 02 digest_id, prompt 01 Policy accessors, prompt 04 bulk path, prompt 08 hand-off, sealing trigger and reject procedure.",
+ "findings_in_ledger": 12,
+ "golden": [
+  {
+   "match": true,
+   "printed": "44.5, 44.5, 45.95, 51.75, 56.1",
+   "recomputed": "89/2, 44.5, 45.95, 51.75, 56.1",
+   "what": "mean/P50/P55/P75/P90 of 30..59",
+   "where": "prompts/09 line 347-348"
+  },
+  {
+   "match": true,
+   "printed": "[48, 56]",
+   "recomputed": "[48, 56] (ranks 19..27, achieved coverage 0.91189)",
+   "what": "P75 90% order-statistic interval, n=30",
+   "where": "prompts/09 line 348"
+  },
+  {
+   "match": true,
+   "printed": "52, 104",
+   "recomputed": "ceil(51.75)=52, 52*2=104",
+   "what": "scheduled ticks and effort at crew 2",
+   "where": "prompts/09 line 348, 409"
+  },
+  {
+   "match": true,
+   "printed": "active 100, gap 10, 2 islands",
+   "recomputed": "[0,90],[100,110] -> 100, gap 10",
+   "what": "union example",
+   "where": "prompts/09 line 307-308"
+  },
+  {
+   "match": true,
+   "printed": "mean 25, P50 25, P55 26.5, P75 32.5, P90 37",
+   "recomputed": "25, 25, 26.5, 32.5, 37",
+   "what": "SQL parity test statistics for 10,20,30,40",
+   "where": "sql/tests/11_duration_parity_test.sql line 2-3"
+  },
+  {
+   "match": true,
+   "printed": "240, 270, 120",
+   "recomputed": "120*2, 90*3, 60*2",
+   "what": "worked example efforts",
+   "where": "prompts/09 lines 406-410"
+  },
+  {
+   "match": true,
+   "printed": "0.0000005 half-even",
+   "recomputed": "0.000000",
+   "what": "7th-decimal tie half-even",
+   "where": "prompts/09 line 471"
+  }
+ ],
+ "not_covered": "",
+ "notes": "Main material items: P09-01 (parity drift gap cannot be written after the run is COMPLETE; trigger 51150 / reject 51108), P09-04 (ConfidenceLevel achieved vs target), P09-05 (CrewDemand of Unavailable jobs, prompt 09 vs 12), P09-10 (fixture facts missing from the normative fixture page).",
+ "statements_checked": 120,
+ "unit": "P09",
+ "verdicts_in_ledger": 0
+}

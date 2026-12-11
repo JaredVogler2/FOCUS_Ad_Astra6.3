@@ -1,0 +1,26 @@
+{
+ "complete": true,
+ "coverage": "All 33 contradictions of the earlier reference-page cross-check (X-R01..X-R33 in legacy/WB_raw.json) re-opened at the cited lines, supporting lines spot-checked (pages, prompts 01/07/10/11/20/25/31, policy bundles, schema CHECK, installed SQL, schema_tool.py), checked against the 04 §9 conflicts register X-01..X-28 (only X-11 touches an item: L-09 still states the superseded range, so X-R21 stands), and recorded as WB-01..WB-33 with orig_id. One more found on the way: WB-34 (OD-20 key gridiron.enabled labelled fixture_default against the prompt-01 open_decision labelling rule/test).",
+ "findings_in_ledger": 34,
+ "golden": [
+  {
+   "match": false,
+   "printed": "90",
+   "recomputed": "123 (86 fixture_default + 37 demo_default; four JSON bundles and 03 table rows l.56-376 agree)",
+   "what": "count of fixture_default + demo_default values",
+   "where": "docs/reference/03_POLICY_REGISTRY.md l.423"
+  },
+  {
+   "match": false,
+   "printed": "none (prompt 01 l.213/l.291 rule)",
+   "recomputed": "1: gridiron.enabled (OD-20, fixture_default)",
+   "what": "keys in open_decisions[].keys not labelled open_decision",
+   "where": "fixtures/policies/*.json"
+  }
+ ],
+ "not_covered": "",
+ "notes": "No legacy item was dismissed on re-reading. Earlier report's side remarks 2 (window field names; it dismissed this itself as F03), 3 (usp_PurgeTwinCells writes Kind PLAN_READ_MODEL; no page names a twin kind) and 4 (prompt 09 lookup dict includes P50) were not recorded: not two statements of the same thing that disagree. Memory: nothing used.",
+ "statements_checked": 110,
+ "unit": "WB",
+ "verdicts_in_ledger": 0
+}

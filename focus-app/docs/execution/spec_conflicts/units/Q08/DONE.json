@@ -1,0 +1,26 @@
+{
+ "complete": true,
+ "coverage": "sql/programmability/08_gridiron.sql (9 canonical-input views, 3 read views, 9 procedures, THROW 52001-52045) and sql/tests/10_gridiron_test.sql read in full; compared with schema/tables/14_gridiron.yaml (all 26 tables: columns, CHECKs, lifecycles, trigger_error 52050-52071, writers/readers/retention), docs/reference/12_GRIDIRON.md §3-§5, §7.5-§12, §15-§18, schema/roles.yaml and generated 90_roles_and_grants.sql (gridiron grants), focus CHECK lists used by the views (PipelineStep Step/Status, PlanHead Purpose, ObservationFeedReceipt Feed/Status, SnapshotTeamAuthority basis, RetentionRun Kind), 10_PIPELINE retention section, 13 acceptance A91-A110/C61-C64, prompts 24/25 object and THROW mentions, docs/sql/00_SCHEMA_GUIDE gridiron rows.",
+ "findings_in_ledger": 17,
+ "golden": [
+  {
+   "match": true,
+   "printed": "12 views and 9 procedures",
+   "recomputed": "12 views (9 canonical/watermark + 3 read) and 9 procedures",
+   "what": "count of views and procedures in 08_gridiron.sql",
+   "where": "docs/reference/12_GRIDIRON.md line 610"
+  },
+  {
+   "match": true,
+   "printed": "22 generated lifecycle triggers (errors 52050-52071)",
+   "recomputed": "22 trigger_error values 52050..52071 in 14_gridiron.yaml; 22 gridiron triggers in 01_append_only_triggers.sql",
+   "what": "generated gridiron lifecycle triggers and error range",
+   "where": "docs/reference/12_GRIDIRON.md lines 610-611"
+  }
+ ],
+ "not_covered": "",
+ "notes": "THROW numbers, messages and the week state machine in 08_gridiron.sql agree with page §12 and prompts 24/25; test expectations (52003/52004/52013-52015/52017/52022-52025/52038/52043/52045 and trigger codes 52056/52058/52062/52071) match the procedures and YAML. Findings concentrate on privacy/erasure, consent scope, grants versus procedure-only writes, retention receipts, and audit id inputs.",
+ "statements_checked": 140,
+ "unit": "Q08",
+ "verdicts_in_ledger": 0
+}

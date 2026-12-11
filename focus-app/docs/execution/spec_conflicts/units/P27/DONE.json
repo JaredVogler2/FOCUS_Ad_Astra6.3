@@ -1,0 +1,75 @@
+{
+ "complete": true,
+ "coverage": "prompts/27 read whole; 11_UI_AND_API.md whole (ops, data keys, tokens, views §12-13, a11y, test matrix, §16); prompt 26 whole (deliverables, client core, hand-off); prompt 28/29 headers, inputs and stage-27 dependencies; 15 §5.2-5.3; 05 §8-9; 08 off-plan/neutral/ranking greps; 14 fixtures §1-7; catalog rows A39 A49 A54 A57 A59-A63 A69 A84 A85 A95 A129 A130 A161-A170 and C31 C33 C45 C52 C54 C56 C65; policy keys (activation 85/100, qa 45/45, OT 60, retention 90, pipeline budget 20, dispatch age, api paging, offplan rule); schema CHECK lists PlanDuty.Kind, TwinCell.Layer, CommitmentResult.Outcome, DeliveryCommitmentObservation.Decision, AdditionProposal/TwinBuild/DispatchCheck columns; contrast of every token and chart/Gantt color recomputed",
+ "findings_in_ledger": 15,
+ "golden": [
+  {
+   "match": true,
+   "printed": "5.0:1 / 5.4:1",
+   "recomputed": "5.01 / 5.43",
+   "what": "--muted on --bg / --surface",
+   "where": "docs/reference/11_UI_AND_API.md:406"
+  },
+  {
+   "match": false,
+   "printed": "15.6:1",
+   "recomputed": "15.53",
+   "what": "--text on --surface",
+   "where": "docs/reference/11_UI_AND_API.md:405"
+  },
+  {
+   "match": true,
+   "printed": "6.3 / 5.7",
+   "recomputed": "6.33 / 5.76",
+   "what": "warning-ink on white / warning-bg",
+   "where": "docs/reference/11_UI_AND_API.md:412"
+  },
+  {
+   "match": true,
+   "printed": "4.39, 2.48, 3.5",
+   "recomputed": "4.39, 2.48, 3.48",
+   "what": "old muted, old orange, TRAVEL",
+   "where": "11:421,432,434"
+  },
+  {
+   "match": true,
+   "printed": ">=3:1",
+   "recomputed": "min 3.43 (#1098ad)",
+   "what": "all 12 series colors >= 3:1 on white",
+   "where": "11:431"
+  },
+  {
+   "match": true,
+   "printed": "0,0,1,8",
+   "recomputed": "0,0,1,8",
+   "what": "activation caps N=0,1,2,10",
+   "where": "prompts/27:146"
+  },
+  {
+   "match": true,
+   "printed": "60.0 not 75.0",
+   "recomputed": "60.0 / 75.0",
+   "what": "pooled A59",
+   "where": "prompts/27:309"
+  },
+  {
+   "match": true,
+   "printed": "87.1",
+   "recomputed": "87.11 (Uc=80, D=900)",
+   "what": "A84 worked example",
+   "where": "prompts/27:180"
+  },
+  {
+   "match": true,
+   "printed": "30% of Uc",
+   "recomputed": "120/400 = 30%",
+   "what": "swap share A129",
+   "where": "prompts/27:181"
+  }
+ ],
+ "not_covered": "",
+ "notes": "Main issues: stage-27 gate depends on stage-29 workers (P27-01); several view widgets need fields absent from the 11 §7 data keys (tier, present/absent, change ledger, behind-station); schema CHECK lists wider than UI enumerations; SP-A2/SP-A3 placements missing from Team Lead/Objective.",
+ "statements_checked": 140,
+ "unit": "P27",
+ "verdicts_in_ledger": 0
+}

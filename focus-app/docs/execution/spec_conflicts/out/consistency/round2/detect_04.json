@@ -1,0 +1,8 @@
+[
+  {"kind": "OVERLAP",
+   "ids": ["P21-14", "WB-03"],
+   "file": "docs/reference/08_SCORING_AND_PERFORMANCE.md",
+   "lines": "54",
+   "what": "Both rulings rewrite the bullet at line 54 'No accepted plan covers the day'. P21-14 makes it 'No finalized EXECUTABLE plan covers the day'; WB-03 makes it 'No finalized plan covers the day' and calls this 'the same edit as P21-14 proposes; apply once', but its text drops 'EXECUTABLE'. Applied as written the line would be edited twice with different text, and WB-03's wording would also count a finalized non-EXECUTABLE plan, which the selection code at lines 43-45 excludes.",
+   "suggest": "One edit of line 54: 'No finalized EXECUTABLE plan covers the day → `NO_OBLIGATION_PLAN`; ...' (P21-14's wording). It matches the selection code in the same section (08 lines 43-45: finalized EXECUTABLE plans from focus.PlanHeadHistory) and R-15 (04 line 336), which both rulings cite. WB-03's edits to lines 51 and 64 stay as they are."}
+]

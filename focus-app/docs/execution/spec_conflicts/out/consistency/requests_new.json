@@ -1,0 +1,122 @@
+[
+ {
+  "from": "orchestrator: entry recorded after the per-file check",
+  "ids": [
+   "SO-01",
+   "P07-08",
+   "P07-09",
+   "P11-16",
+   "R07a-V01",
+   "SP-02",
+   "X-RC-20",
+   "P14-06"
+  ],
+  "relation": "APPLY_TOGETHER",
+  "what": "SO-01 WAS RECORDED AFTER THE PER-FILE CHECK, so its correction has not been compared with the other corrections of the same files. It edits: docs/reference/09_DATA_SOURCES.md lines 920-920; prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md lines 439-439. The other entries listed edit the same or neighbouring lines (P07-08: docs/reference/09_DATA_SOURCES.md lines 917-920; P07-09: docs/reference/09_DATA_SOURCES.md lines 917-920; P11-16: docs/reference/09_DATA_SOURCES.md lines 920-920; R07a-V01: docs/reference/09_DATA_SOURCES.md lines 917-920; SP-02: docs/reference/09_DATA_SOURCES.md lines 920-920; X-RC-20: docs/reference/09_DATA_SOURCES.md lines 920-920; P14-06: docs/reference/09_DATA_SOURCES.md lines 919-919). Check SO-01 against each of them as the texts now stand: TOGETHER with the one combined text if two edits meet in the same lines; SAME if SO-01 only repeats an edit another entry already makes; DISAGREE if two corrections cannot both be applied or rest on opposite readings; AGREE otherwise."
+ },
+ {
+  "from": "orchestrator: entry recorded after the per-file check",
+  "ids": [
+   "SO-02",
+   "P02-14",
+   "P07-05",
+   "P06-01",
+   "P11-10",
+   "P12-12",
+   "P12-13",
+   "SO-07"
+  ],
+  "relation": "APPLY_TOGETHER",
+  "what": "SO-02 WAS RECORDED AFTER THE PER-FILE CHECK, so its correction has not been compared with the other corrections of the same files. It edits: prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md lines 227-227; prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md lines 67-67. The other entries listed edit the same or neighbouring lines (P02-14: prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md lines 67-67; P07-05: prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md lines 67-67; P06-01: prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md lines 66-66; P11-10: prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md lines 66-66; P12-12: prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md lines 66-66; P12-13: prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md lines 66-66; SO-07: prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md lines 66-66). Check SO-02 against each of them as the texts now stand: TOGETHER with the one combined text if two edits meet in the same lines; SAME if SO-02 only repeats an edit another entry already makes; DISAGREE if two corrections cannot both be applied or rest on opposite readings; AGREE otherwise."
+ },
+ {
+  "from": "orchestrator: entry recorded after the per-file check",
+  "ids": [
+   "SO-04",
+   "P25-11",
+   "R10-14",
+   "SL-03",
+   "SP-01",
+   "X-CLI-13",
+   "P20-02",
+   "Q07-07"
+  ],
+  "relation": "APPLY_TOGETHER",
+  "what": "SO-04 WAS RECORDED AFTER THE PER-FILE CHECK, so its correction has not been compared with the other corrections of the same files. It edits: docs/reference/10_PIPELINE_AND_OPERATIONS.md lines 188-188; docs/reference/12_GRIDIRON.md lines 569-569; prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md lines 228-228; prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md lines 54-54. The other entries listed edit the same or neighbouring lines (P25-11: docs/reference/10_PIPELINE_AND_OPERATIONS.md lines 188-188; R10-14: docs/reference/10_PIPELINE_AND_OPERATIONS.md lines 188-188; SL-03: prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md lines 219-228; SP-01: docs/reference/10_PIPELINE_AND_OPERATIONS.md lines 188-188; X-CLI-13: prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md lines 54-54; P20-02: docs/reference/12_GRIDIRON.md lines 566-568; Q07-07: docs/reference/10_PIPELINE_AND_OPERATIONS.md lines 187-187). Check SO-04 against each of them as the texts now stand: TOGETHER with the one combined text if two edits meet in the same lines; SAME if SO-04 only repeats an edit another entry already makes; DISAGREE if two corrections cannot both be applied or rest on opposite readings; AGREE otherwise."
+ },
+ {
+  "from": "orchestrator: entry recorded after the per-file check",
+  "ids": [
+   "SO-05",
+   "P25-10",
+   "Q08-08",
+   "SL-03",
+   "X-MOD-24",
+   "P20-02",
+   "R12b-02",
+   "SO-04"
+  ],
+  "relation": "APPLY_TOGETHER",
+  "what": "SO-05 WAS RECORDED AFTER THE PER-FILE CHECK, so its correction has not been compared with the other corrections of the same files. It edits: docs/reference/12_GRIDIRON.md lines 577-577; prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md lines 234-234; prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md lines 50-50; prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md lines 51-51. The other entries listed edit the same or neighbouring lines (P25-10: prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md lines 51-51; Q08-08: prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md lines 51-51; SL-03: prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md lines 50-50; X-MOD-24: prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md lines 50-50; P20-02: prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md lines 52-52; R12b-02: prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md lines 52-52; SO-04: prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md lines 54-54). Check SO-05 against each of them as the texts now stand: TOGETHER with the one combined text if two edits meet in the same lines; SAME if SO-05 only repeats an edit another entry already makes; DISAGREE if two corrections cannot both be applied or rest on opposite readings; AGREE otherwise."
+ },
+ {
+  "from": "orchestrator: entry recorded after the per-file check",
+  "ids": [
+   "SO-06",
+   "P02-14",
+   "P06-01",
+   "P07-05",
+   "P01-05",
+   "SO-07",
+   "P16-09",
+   "SO-02"
+  ],
+  "relation": "APPLY_TOGETHER",
+  "what": "SO-06 WAS RECORDED AFTER THE PER-FILE CHECK, so its correction has not been compared with the other corrections of the same files. It edits: prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md lines 109-110; prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md lines 225-225. The other entries listed edit the same or neighbouring lines (P02-14: prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md lines 109-110; P06-01: prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md lines 108-109; P07-05: prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md lines 109-110; P01-05: prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md lines 224-224; SO-07: prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md lines 224-224; P16-09: prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md lines 107-107; SO-02: prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md lines 227-227). Check SO-06 against each of them as the texts now stand: TOGETHER with the one combined text if two edits meet in the same lines; SAME if SO-06 only repeats an edit another entry already makes; DISAGREE if two corrections cannot both be applied or rest on opposite readings; AGREE otherwise."
+ },
+ {
+  "from": "orchestrator: entry recorded after the per-file check",
+  "ids": [
+   "SO-07",
+   "P01-04",
+   "P01-05",
+   "P01-20",
+   "P06-01",
+   "P06-05",
+   "P11-10",
+   "P12-12"
+  ],
+  "relation": "APPLY_TOGETHER",
+  "what": "SO-07 WAS RECORDED AFTER THE PER-FILE CHECK, so its correction has not been compared with the other corrections of the same files. It edits: docs/reference/09_DATA_SOURCES.md lines 169-169; prompts/01_PROGRAM_SETUP_AND_POLICY_REGISTRY.md lines 130-131; prompts/01_PROGRAM_SETUP_AND_POLICY_REGISTRY.md lines 286-286; prompts/01_PROGRAM_SETUP_AND_POLICY_REGISTRY.md lines 352-352; prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md lines 168-168; prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md lines 224-224; prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md lines 66-66. The other entries listed edit the same or neighbouring lines (P01-04: prompts/01_PROGRAM_SETUP_AND_POLICY_REGISTRY.md lines 130-131; P01-05: prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md lines 224-224; P01-20: prompts/01_PROGRAM_SETUP_AND_POLICY_REGISTRY.md lines 286-286; P06-01: prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md lines 66-66; P06-05: prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md lines 168-168; P11-10: prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md lines 66-66; P12-12: prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md lines 66-66). Check SO-07 against each of them as the texts now stand: TOGETHER with the one combined text if two edits meet in the same lines; SAME if SO-07 only repeats an edit another entry already makes; DISAGREE if two corrections cannot both be applied or rest on opposite readings; AGREE otherwise."
+ },
+ {
+  "from": "orchestrator: entry recorded after the per-file check",
+  "ids": [
+   "SP-01",
+   "P25-11",
+   "R10-14",
+   "SO-04",
+   "X-CLI-13",
+   "Q07-07",
+   "R02-04",
+   "R10-07"
+  ],
+  "relation": "APPLY_TOGETHER",
+  "what": "SP-01 WAS RECORDED AFTER THE PER-FILE CHECK, so its correction has not been compared with the other corrections of the same files. It edits: docs/reference/10_PIPELINE_AND_OPERATIONS.md lines 188-188; docs/reference/12_GRIDIRON.md lines 570-570; prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md lines 54-54; prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md lines 62-62. The other entries listed edit the same or neighbouring lines (P25-11: docs/reference/10_PIPELINE_AND_OPERATIONS.md lines 188-188; R10-14: docs/reference/10_PIPELINE_AND_OPERATIONS.md lines 188-188; SO-04: docs/reference/10_PIPELINE_AND_OPERATIONS.md lines 188-188; X-CLI-13: prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md lines 54-54; Q07-07: docs/reference/10_PIPELINE_AND_OPERATIONS.md lines 187-187; R02-04: docs/reference/10_PIPELINE_AND_OPERATIONS.md lines 187-187; R10-07: docs/reference/10_PIPELINE_AND_OPERATIONS.md lines 187-187). Check SP-01 against each of them as the texts now stand: TOGETHER with the one combined text if two edits meet in the same lines; SAME if SP-01 only repeats an edit another entry already makes; DISAGREE if two corrections cannot both be applied or rest on opposite readings; AGREE otherwise."
+ },
+ {
+  "from": "orchestrator: entry recorded after the per-file check",
+  "ids": [
+   "SP-02",
+   "P07-08",
+   "P07-09",
+   "P11-16",
+   "R07a-V01",
+   "SO-01",
+   "X-RC-20",
+   "P07-10"
+  ],
+  "relation": "APPLY_TOGETHER",
+  "what": "SP-02 WAS RECORDED AFTER THE PER-FILE CHECK, so its correction has not been compared with the other corrections of the same files. It edits: docs/reference/09_DATA_SOURCES.md lines 670-670; docs/reference/09_DATA_SOURCES.md lines 920-920. The other entries listed edit the same or neighbouring lines (P07-08: docs/reference/09_DATA_SOURCES.md lines 917-920; P07-09: docs/reference/09_DATA_SOURCES.md lines 917-920; P11-16: docs/reference/09_DATA_SOURCES.md lines 920-920; R07a-V01: docs/reference/09_DATA_SOURCES.md lines 917-920; SO-01: docs/reference/09_DATA_SOURCES.md lines 920-920; X-RC-20: docs/reference/09_DATA_SOURCES.md lines 920-920; P07-10: docs/reference/09_DATA_SOURCES.md lines 671-671). Check SP-02 against each of them as the texts now stand: TOGETHER with the one combined text if two edits meet in the same lines; SAME if SP-02 only repeats an edit another entry already makes; DISAGREE if two corrections cannot both be applied or rest on opposite readings; AGREE otherwise."
+ }
+]

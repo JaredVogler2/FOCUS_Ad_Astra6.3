@@ -1,0 +1,11 @@
+{
+ "added": 1,
+ "confirmed": 15,
+ "findings_in_ledger": 24,
+ "judged": 16,
+ "notes": "X-RC-10 partly: prompt 09 lines 174-176 give the live effect; only the catalog entry is missing. Added X-RC-V01 (SourceTimezone dataset vs site zone).",
+ "partly": 1,
+ "refuted": 0,
+ "unit": "X-RC",
+ "verdicts_in_ledger": 16
+}

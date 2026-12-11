@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 5,
+ "findings_in_ledger": 8,
+ "judged": 8,
+ "notes": "R13c-06 recommendation changed to A (09 is the lone outlier; prompt 11 line 647 aliases 06 code). R13c-03 count part refuted, test-coverage part stands.",
+ "partly": 3,
+ "refuted": 0,
+ "unit": "R13c",
+ "verdicts_in_ledger": 8
+}

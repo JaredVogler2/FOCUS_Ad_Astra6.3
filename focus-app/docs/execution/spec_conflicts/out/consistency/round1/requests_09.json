@@ -1,0 +1,10 @@
+[
+  {"from": "judge:053",
+   "ids": ["X-ACC2-01"],
+   "relation": "APPLY_TOGETHER",
+   "what": "The X-ACC2-01 correction (ruled PARTLY, matter INTERFACE: add the missing OD-20 gate) also changes 'OPT-01…OPT-05' to 'OPT-01…OPT-07' on prompt 31 lines 45 and 420, lines that are already stale against the existing OPT-06 row (line 389). If another group covers that stale OPT count, the two corrections must be merged into one edit rather than applied separately. The judge did not check whether such a group exists. The verify:X-ACC2/1 note in this chunk says the OPT-06 vs OPT-01…OPT-05 count mismatch is already in the ledger under units P31 and X-ACC2."},
+  {"from": "judge:052",
+   "ids": ["SJ-12", "R03-08"],
+   "relation": "MUST_AGREE",
+   "what": "SJ-12 was ruled B (retention label corrected to 'forever') without the owner. The orchestrator should compare it with the ruling on the sibling group about focus.WorkerRun retention (R03-08). The judge notes that WorkerRun and the outbox do have policy keys (retention.worker_run_keep_days, retention.outbox_keep_days_after_delivery) but likewise no RetentionRun kind or purge procedure, and that candidates, source runs and analytics tables also have finite retention on non-projection tables. So the rule in focus_schema.yaml lines 41-45 and D-21 that only projections may be deleted is contradicted more widely than this one table, and the two rulings must treat it the same way."}
+]

@@ -1,0 +1,62 @@
+[
+ {
+  "case": "101",
+  "ids": [
+   "Y07-06",
+   "P14-01",
+   "R09c-03",
+   "P14-06",
+   "P14-22"
+  ],
+  "verdict": "TOGETHER",
+  "what": "The round-1 conflict is gone: P14-22 now stores UNKNOWN/UNSUPPORTED lines with CostUnknownReason = LineCost.reason (the S07 first-cause code, e.g. UNSUPPORTED_CURVE, or COMPLETION_UNKNOWN), exactly what Y07-06's edit (1) writes at schema 09 line 411; P14-01 (05 line 234) and P14-22's reason clause are both made only under Y07-06 answer (a), and Y07-06 items (6)-(7) list the same conditional edits and the (b) alternatives, so no entry silently takes an open owner alternative. What remains is mechanical: R09c-03 and P14-06 still both carry the edit of 09_DATA_SOURCES.md line 831 and the new prompt-14 section-8 row, now word for word identical and each marked 'apply once', so they must be applied as ONE edit (no wording conflict). P14-22's line-462 sentence is separately combined with P14-23 (outside this case).",
+  "file": "docs/reference/09_DATA_SOURCES.md; prompts/14_ECONOMIC_OBJECTIVE.md",
+  "lines": "09_DATA_SOURCES.md 831; prompts/14 new row after 482",
+  "combined": "docs/reference/09_DATA_SOURCES.md line 831 becomes: '1. Policy check: `economics.penalty_curve = LINEAR_DAILY` (else every line `UNSUPPORTED_CURVE`); `due.basis = CS_PLANNING_PROXY` (else every line UNKNOWN with `DUE_POLICY_UNSUPPORTED`).' (once). prompts/14_ECONOMIC_OBJECTIVE.md section 8: insert ONE row after line 482: '| `DUE_POLICY_UNSUPPORTED` | `due.basis` ≠ `CS_PLANNING_PROXY` | every line UNKNOWN |'."
+ },
+ {
+  "case": "102",
+  "ids": [
+   "R09b-03",
+   "P14-01",
+   "R05-06",
+   "P14-08"
+  ],
+  "verdict": "SAME",
+  "what": "R05-06 and P14-08 have the same root cause (lower-case selector names where the stored, exactly matched values are AIRCRAFT_OVERRIDE/CONTRACT/CUSTOMER_MODEL), the same recommended side (upper case) and the identical 05 line 34 correction, which P14-08 already contains; fold R05-06 into P14-08. Also TOGETHER: R09b-03 rewrites the last sentence of the same docs/reference/05_ECONOMIC_OBJECTIVE.md line 34 (and itself defers the selector names to R05-06), so line 34 is one edit; the two parts do not conflict. P14-01 now edits only 05 line 234 (conditionally on Y07-06 (a)) and touches none of these lines; R09b-03's other edits (01 yaml 692, 14_SYNTHETIC_FIXTURES 37-38) and P14-08's 01 yaml 670 do not overlap.",
+  "file": "docs/reference/05_ECONOMIC_OBJECTIVE.md",
+  "lines": "34",
+  "combined": "| Term resolution | The seven economics source tables (mapping revision → aircraft mapping → scenario → contract assignment → term → sale basis → liability checkpoint). | Exactly one current mapping revision, one active scenario revision, one effective term per aircraft by **selector precedence `AIRCRAFT_OVERRIDE` > `CONTRACT` > `CUSTOMER_MODEL`**, matched on exact keys/bytes/lengths and effectivity. Missing → unknown. Within the winning precedence the highest `TermVersion` is used; two effective candidates sharing that highest version → **ambiguous → unknown** (`TERM_VERSION_CONFLICT`), never resolved by row order. |"
+ },
+ {
+  "case": "103",
+  "ids": [
+   "P14-01",
+   "Y07-06"
+  ],
+  "verdict": "AGREE",
+  "what": "P14-01's edit of 05 line 234 (NO_EFFECTIVE_TERM (ambiguous) -> TERM_VERSION_CONFLICT (ambiguous)) is now made only under answer (a) of Y07-06, and under (b) line 234 stays and the heading table must map TERM_VERSION_CONFLICT -> NO_EFFECTIVE_TERM; Y07-06 items (6) and (7) state exactly the same, and Y07-06's basis no longer cites the T8 edit as support. The line has one text under each answer and neither ruling preempts the owner question."
+ },
+ {
+  "case": "104",
+  "ids": [
+   "R09c-03",
+   "P14-06"
+  ],
+  "verdict": "TOGETHER",
+  "what": "Both rulings now carry the identical text for 09_DATA_SOURCES.md line 831 ('... (else every line UNKNOWN with `DUE_POLICY_UNSUPPORTED`).') and the identical section-8 row for prompt 14, each marked 'apply once'; the status UNKNOWN agrees with P14-06's build_economics line and schema 07 line 25. They are not one difference (R09c-03 is the §8 catalog row at 09 line 919, incl. the two rate-table codes; P14-06 is the missing check in build_economics after prompts/14 line 190), so they stay separate but the shared edits are applied once. Neither depends on the owner's answer to Y07-06.",
+  "file": "docs/reference/09_DATA_SOURCES.md; prompts/14_ECONOMIC_OBJECTIVE.md",
+  "lines": "09_DATA_SOURCES.md 831; prompts/14 new row after 482",
+  "combined": "docs/reference/09_DATA_SOURCES.md line 831 becomes: '1. Policy check: `economics.penalty_curve = LINEAR_DAILY` (else every line `UNSUPPORTED_CURVE`); `due.basis = CS_PLANNING_PROXY` (else every line UNKNOWN with `DUE_POLICY_UNSUPPORTED`).' (once). prompts/14_ECONOMIC_OBJECTIVE.md section 8: insert ONE row after line 482: '| `DUE_POLICY_UNSUPPORTED` | `due.basis` ≠ `CS_PLANNING_PROXY` | every line UNKNOWN |'."
+ },
+ {
+  "case": "105",
+  "ids": [
+   "P14-12",
+   "P14-11",
+   "P15-05"
+  ],
+  "verdict": "AGREE",
+  "what": "Only P14-12 now touches prompts/14 line 574 (deletes it) and lines 577-579 (replacement wording that names no key); P14-11 and P15-05 have expressly dropped their line-574 edits. Their remaining edits do not meet: P14-11 at prompts/15 lines 167-168 and 333, P15-05 at prompts/15 line 116 and page 10 line 177, P14-12 at prompts/14 lines 504, 523, 535-536 and prompts/15 line 434 ('objective status' as prose, no key). Prompt 15's gate lines 428-429 still pass --policy, which P15-05's bracketed [--policy <id>] keeps valid."
+ }
+]

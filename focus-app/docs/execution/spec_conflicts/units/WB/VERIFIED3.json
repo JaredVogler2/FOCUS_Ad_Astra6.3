@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 2,
+ "findings_in_ledger": 35,
+ "judged": 2,
+ "notes": "WB-34 recommended B (bundle/03/12 outrank prompt 01) instead of NEITHER.",
+ "partly": 0,
+ "refuted": 0,
+ "unit": "WB",
+ "verdicts_in_ledger": 25
+}

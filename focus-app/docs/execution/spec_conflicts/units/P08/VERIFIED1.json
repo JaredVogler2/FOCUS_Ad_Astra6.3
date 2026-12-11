@@ -1,0 +1,11 @@
+{
+ "added": 1,
+ "confirmed": 13,
+ "findings_in_ledger": 23,
+ "judged": 16,
+ "notes": "P08-05 refuted (unit-test vector vs fixture variant); P08-10, P08-15 partly; P08-01 and P08-04 interact (an effective-10-25 revocation would let the gate pass but break 10-28 S1 VALID).",
+ "partly": 2,
+ "refuted": 1,
+ "unit": "P08",
+ "verdicts_in_ledger": 16
+}

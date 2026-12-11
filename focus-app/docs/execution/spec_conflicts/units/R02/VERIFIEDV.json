@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 1,
+ "findings_in_ledger": 7,
+ "judged": 1,
+ "notes": "V01 confirmed; correction extended to prompt 03 lines 59 and 106. Proposed rates-role finding was already in the ledger as R02-01.",
+ "partly": 0,
+ "refuted": 0,
+ "unit": "R02",
+ "verdicts_in_ledger": 7
+}

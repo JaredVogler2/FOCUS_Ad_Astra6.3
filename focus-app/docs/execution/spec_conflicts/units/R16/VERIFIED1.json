@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 6,
+ "findings_in_ledger": 9,
+ "judged": 9,
+ "notes": "R16-08 refuted: prompt 01 §6.4 module check covers the import boundary. R16-06: A164 part refuted, allowlist gap stands. R16-07: prompt 30 already runs EX4-EX6, but the best-response command is still missing.",
+ "partly": 2,
+ "refuted": 1,
+ "unit": "R16",
+ "verdicts_in_ledger": 9
+}

@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 13,
+ "findings_in_ledger": 16,
+ "judged": 16,
+ "notes": "R12a-03 downgraded to PARTLY (player prior undefined on page; needs owner). R12a-11 PARTLY: section 12 holds no id-prefix list, so the proposed section 13 -> 12 fix is wrong. R12a-13 PARTLY/EDITORIAL: commands are specified by the building prompts 24/25. R12a-02 and R12a-05 recommendation changed to A.",
+ "partly": 3,
+ "refuted": 0,
+ "unit": "R12a",
+ "verdicts_in_ledger": 16
+}

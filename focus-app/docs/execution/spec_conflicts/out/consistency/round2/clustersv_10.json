@@ -1,0 +1,56 @@
+[
+ {
+  "case": "046",
+  "ids": [
+   "P03-11",
+   "R11b-08"
+  ],
+  "verdict": "SAME",
+  "what": "Same two passages (prompt 03 L101 'app-role kinds only' against page 10 L158 / registry L465 'only kinds that read no snapshot'), same reading (BOTH_COMPATIBLE: only app-role kinds that read no snapshot) and the same correction lines; fold P03-11 into R11b-08 (X-SET-08), whose scope is wider (registry L465 combined with R10-15, page 10 L158 and L278). The texts differ only in wording: prompt 03 L101 cites '(10 §5; D-23)' in P03-11 and '(`10` §9 (C12))' in R11b-08 (both valid: L158 is in §5, row C12 at L278 is in §9), and page 11 L693 reads 'snapshot-reading kinds need the app worker and evaluator kinds the evaluator worker' versus 'schedule, scenario and evaluator kinds need their workers'. Prompt 03 L344 is identical in both. Apply one combined text (below) for the shared lines; R11b-08's edits of registry L465 and page 10 L158/L278 stand as proposed.",
+  "file": "prompts/03_RUNTIME_HOST_AND_SECURITY.md; docs/reference/11_UI_AND_API.md",
+  "lines": "prompts/03 L101 and L344; 11_UI_AND_API L693",
+  "combined": "prompts/03_RUNTIME_HOST_AND_SECURITY.md L101: 'runs **app-role** kinds only' -> 'runs only **app-role** kinds that read no snapshot (`10` §9 (C12); D-23)'; L344: 'It now runs app-role kinds only, and never in live mode.' -> 'It now runs only app-role kinds that read no snapshot, and never in live mode.' docs/reference/11_UI_AND_API.md L693: 'runs app-role kinds only; evaluator kinds need the evaluator worker' -> 'runs only app-role kinds that read no snapshot; snapshot-reading kinds (`schedule`, `scenario`) need the app worker and evaluator kinds the evaluator worker'."
+ },
+ {
+  "case": "047",
+  "ids": [
+   "P03-16",
+   "R12c-01"
+  ],
+  "verdict": "SAME",
+  "what": "R12c-01 (with R03-02) is the same difference as R12a-16, already folded into P03-16: registry §7 (closed allowlist, L432-433) lacks FOCUS_GRIDIRON_ENABLED that 12_GRIDIRON L818 and prompt 03 L117 define; both recommend A with default true. Their corrections still differ in placement and wording (R12c-01: after L450, without the policy `gridiron.enabled` clause; P03-16: once, after L459, P24-20 wording with the clause), so applying both would add the row twice. Fold R12c-01 into P03-16 and drop R12c-01's correction in favour of P03-16's single row after L459."
+ },
+ {
+  "case": "048",
+  "ids": [
+   "P03-16",
+   "X-DEC-05"
+  ],
+  "verdict": "AGREE",
+  "what": "P03-16 now inserts its rows at stated points after L443, L459 and L461 of the registry §7 table, each once, and X-DEC-05 inserts FOCUS_AUTO_PLAN_CHURN after L474 (the FOCUS_AUTO_ACCEPT row, checked); the insertion points do not meet and neither removes or renames the other's names. P03-16 makes no change to prompt 03, so X-DEC-05's prompt 03 §4.2 row stands alone. The two apply side by side as the reconciliation asked."
+ },
+ {
+  "case": "049",
+  "ids": [
+   "SL-03",
+   "SL-02",
+   "P03-19",
+   "P25-15"
+  ],
+  "verdict": "TOGETHER",
+  "what": "No conflict in substance: all four keep one frozen Services with fields settings, clock, repositories, policies (P03-19); SL-03's block reads services.repositories (SL-02), services.policies.gridiron (P03-19) and gp.live_confirmed, the property P25-15 adds to GridironPolicy in prompt 24 L63. But SL-02's prompt-25 companion fix (L222, 225, 227 'services.repo.' -> 'services.repositories.') and P25-15's 'prompts/25 line 223 unchanged' still stand as separate texts on lines that SL-03's block rewrites (L223 becomes 'not gp.live_confirmed'); they must be dropped in favour of the one block below. Prompt 29 edits do not meet (SL-02 L180/L183 services.repos; P03-19 L182/L184 services.policy, checked), and the prompt 03 L58, prompt 24 L63, page 12 and prompt 20 edits stand as proposed.",
+  "file": "prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md",
+  "lines": "219-228 (lines 229-231 unchanged); with SL-03's L50 and L52 edits",
+  "combined": "def run_closed_weeks(as_of, services, run_key) -> GridironReceipt:\n    gp = GridironPolicy.from_values(services.policies.gridiron.values)        # stage 24; Services carries the stage-01 PolicySet\n    if not services.settings.gridiron_enabled or not gp.enabled: return disabled()\n    receipt = GridironReceipt(as_of=as_of)\n    for league in services.repositories.active_leagues(services.settings.scope_key):\n        if league.mode != \"FIXTURE\" and not gp.live_confirmed:              # true only when gridiron.enabled carries authority owner_decision (stage 24, OD-20)\n            receipt.not_due.append((\"*\", \"GRIDIRON_LIVE_NOT_CONFIRMED\")); continue\n        season = services.repositories.open_season(league.id)\n        revise_frozen_weeks(services, league, season, as_of, receipt)         # §6.6, before advancing\n        for week in services.repositories.weeks(season.id, states=(\"UPCOMING\", \"OPEN\", \"RATING_FROZEN\", \"SIMULATED\")):\n            r = process_week(services, league, season, week, as_of, run_key=run_key)\n(this block replaces SL-02's prompt-25 rename and P25-15's 'line 223 unchanged'; if P03-19 is not applied the gp line reads 'gp = GridironPolicy.from_values(load_policy_set(services.settings).gridiron.values)')"
+ },
+ {
+  "case": "050",
+  "ids": [
+   "P03-24",
+   "P03-26",
+   "WB-28"
+  ],
+  "verdict": "AGREE",
+  "what": "WB-28's rewritten l.273 text exempts cancel_run only from idempotency_key, the new WorkerRun row and the 202 reply, exactly the exemption P03-24 writes into prompt 03 rule 8 and A167 (cancel_run keeps the security checks, inserts no run, returns 200). P03-26 rewrites l.293 so queued and running runs get a durable cancel request and still 'Returns 200', which neither P03-24 nor WB-28 restates or contradicts. The edits touch different lines (prompt 03 l.147-149 and 13 l.275; 11 l.273; 11 l.293 and prompt 20 l.231)."
+ }
+]

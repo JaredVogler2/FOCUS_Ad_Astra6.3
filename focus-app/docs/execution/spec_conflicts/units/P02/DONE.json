@@ -1,0 +1,9 @@
+{
+ "complete": true,
+ "coverage": "swept on 2026-12-04 by the first run; imported from its journal",
+ "findings_in_ledger": 36,
+ "not_covered": "",
+ "notes": "legacy import: matter, recommendation, basis and correction are left to the second reader",
+ "unit": "P02",
+ "verdicts_in_ledger": 0
+}

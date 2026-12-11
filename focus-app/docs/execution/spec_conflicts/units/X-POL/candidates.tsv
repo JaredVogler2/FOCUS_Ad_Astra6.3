@@ -1,0 +1,172 @@
+group	identity	kind	divergence	detail	places
+1	gridiron.enabled	TEXT_VALUE_VS_BUNDLE	6	text=false bundle=true	prompts/28_GRIDIRON_UI.md:227
+1	gridiron.enabled	TEXT_VALUE_VS_BUNDLE	6	text=false bundle=true	docs/reference/12_GRIDIRON.md:571
+1	gridiron.enabled	TEXT_AUTHORITY_VS_BUNDLE	5	text=owner_decision bundle=fixture_default	docs/reference/04_DECISIONS_AND_LESSONS.md:268
+1	gridiron.enabled	TEXT_CONSUMER_VS_REGISTRY	4	text=focus/web/views.py registry=`focus/gridiron/worker.py`	prompts/28_GRIDIRON_UI.md:53
+1	gridiron.enabled	MODULE_ROW_VS_REGISTRY_CONSUMER	3	row module=focus/web/views.py registry=`focus/gridiron/worker.py`	prompts/28_GRIDIRON_UI.md:53
+1	gridiron.enabled	LISTED_OPEN_BUT_AUTHORITY	2	gridiron.enabled in OD-20 open_decisions but authority=fixture_default	gridiron-v1.json
+2	economics.cod_decay_table	ENGINE_CONSTANT_IS_POLICY_KEY	6	engine constant COD_DECAY[i] also bundle key economics.cod_decay_table	docs/reference/03_POLICY_REGISTRY.md:248 ; fixtures/policies/rebuild-v1.json:782
+2	economics.cod_decay_table	BUNDLE_KEY_ONLY_IN_BUNDLE_AND_REGISTRY	1	no prompt/page/sql mentions	
+3	economics.cod_step_minutes	ENGINE_CONSTANT_IS_POLICY_KEY	6	engine constant COD_STEP_MINUTES also bundle key economics.cod_step_minutes	docs/reference/03_POLICY_REGISTRY.md:247 ; fixtures/policies/rebuild-v1.json:776
+3	economics.cod_step_minutes	BUNDLE_KEY_ONLY_IN_BUNDLE_AND_REGISTRY	1	no prompt/page/sql mentions	
+4	gridiron.player_cards.enabled	TEXT_VALUE_VS_BUNDLE	6	text=true bundle=false	docs/reference/12_GRIDIRON.md:146
+4	gridiron.player_cards.enabled	TEXT_AUTHORITY_VS_BUNDLE	5	text=owner_decision bundle=open_decision	docs/reference/12_GRIDIRON.md:146
+5	qa.crew_during_ip	TEXT_VALUE_VS_BUNDLE	6	text=WAIT bundle=RELEASE	prompts/12_QUALITY_AND_PHASES.md:504
+5	qa.crew_during_ip	TEXT_VALUE_VS_BUNDLE	6	text=WAIT bundle=RELEASE	prompts/15_WHOLE_FLEET_SCHEDULER.md:234
+6	qa.standard_includes_inspection_minutes	TEXT_VALUE_VS_BUNDLE	6	text=true bundle=false	prompts/12_QUALITY_AND_PHASES.md:264
+6	qa.standard_includes_inspection_minutes	TEXT_VALUE_VS_BUNDLE	6	text=true bundle=false	prompts/12_QUALITY_AND_PHASES.md:425
+7	COUNT:fixture_or_demo	STATED_COUNT	6	stated 90 actual 123	docs/reference/03_POLICY_REGISTRY.md:423
+8	commitment.enabled	TEXT_VALUE_VS_BUNDLE	6	text=false bundle=true	prompts/16_COMMITMENTS.md:89
+9	crew.match_max_nodes	TEXT_VALUE_VS_BUNDLE	6	text=20 bundle=20000	docs/reference/07_CERTIFICATION_AND_ELIGIBILITY.md:480
+10	duration.default_statistic	TEXT_VALUE_VS_BUNDLE	6	text=P55 bundle=P75	docs/reference/03_POLICY_REGISTRY.md:46
+11	duration.standard_effort_basis	TEXT_VALUE_VS_BUNDLE	6	text=TOTAL_LABOR_MINUTES bundle=ELAPSED_TIMES_CREW	docs/reference/09_DATA_SOURCES.md:394
+12	gate.proxy_grace_days	TEXT_VALUE_VS_BUNDLE	6	text=5 bundle=2	prompts/14_ECONOMIC_OBJECTIVE.md:540
+13	gridiron.individual_leaderboard.enabled	TEXT_VALUE_VS_BUNDLE	6	text=true bundle=false	docs/reference/03_POLICY_REGISTRY.md:374
+14	gridiron.week_close	TEXT_VALUE_VS_BUNDLE	6	text=AFTER_LAST_CREDIT_DEADLINE_AND_EVALUA bundle=AFTER_LAST_CREDIT_DEADLINE_AND_EVALUATE	docs/reference/12_GRIDIRON.md:187
+15	publication.auto_accept	TEXT_VALUE_VS_BUNDLE	6	text=PROTECTED_AUTOMATIC bundle=OFF	prompts/20_PRESHIFT_PIPELINE.md:141
+16	scope.fixed_line_cap	TEXT_VALUE_VS_BUNDLE	6	text=50 bundle=null	prompts/05_SOURCE_CONTRACTS_AND_WIP_CENSUS.md:343
+17	shift.maximum_ot_minutes	TEXT_VALUE_VS_BUNDLE	6	text=OT_MINUTES_CAPPED bundle=60	docs/reference/07_CERTIFICATION_AND_ELIGIBILITY.md:93
+18	solver.enabled	TEXT_VALUE_VS_BUNDLE	6	text=true bundle=false	prompts/15_WHOLE_FLEET_SCHEDULER.md:400
+19	admission.max_source_age_hours	TABLE_VALUE_VS_BUNDLE	5	table=18–240 h per dataset bundle={"actual_labor": 36, "attendance_shift": 18, "availability_exceptions"	docs/reference/06_SCHEDULING_CONSTRAINTS.md:386
+20	gridiron.css	KEY_NOT_IN_ANY_BUNDLE	5	2 mentions	prompts/28_GRIDIRON_UI.md:261 ; docs/reference/12_GRIDIRON.md:80
+21	gridiron.sim	KEY_NOT_IN_ANY_BUNDLE	5	2 mentions	prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md:31 ; prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md:163
+22	gridiron.week.closed	KEY_NOT_IN_ANY_BUNDLE	5	3 mentions	prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md:52 ; docs/reference/12_GRIDIRON.md:567 ; schema/tables/03_focus_control.yaml:237
+23	lifecycle._offplan	KEY_NOT_IN_ANY_BUNDLE	5	2 mentions	docs/reference/08_SCORING_AND_PERFORMANCE.md:118 ; docs/reference/08_SCORING_AND_PERFORMANCE.md:404
+24	lifecycle.completed_at	KEY_NOT_IN_ANY_BUNDLE	5	2 mentions	prompts/21_OBSERVATIONS_AND_EXCUSALS.md:224 ; prompts/21_OBSERVATIONS_AND_EXCUSALS.md:224
+25	lifecycle.unit_facts	KEY_NOT_IN_ANY_BUNDLE	5	3 mentions	docs/reference/08_SCORING_AND_PERFORMANCE.md:104 ; docs/reference/08_SCORING_AND_PERFORMANCE.md:400 ; docs/reference/08_SCORING_AND_PERFORMANCE.md:405
+26	optimizer.budget_seconds_by_purpose	TABLE_VALUE_VS_BUNDLE	5	table={EXECUTABLE: 30, FORECAST: 30} (new; production values DEC-34) bundle={"EXECUTABLE": 30, "FORECAST": 30}	docs/reference/06_SCHEDULING_CONSTRAINTS.md:429
+27	parts.append	KEY_NOT_IN_ANY_BUNDLE	5	7 mentions	tools/schema_tool.py:400 ; tools/schema_tool.py:401 ; tools/schema_tool.py:403 ; tools/schema_tool.py:479 ; tools/schema_tool.py:481 ; tools/schema_tool.py:491
+28	performance.amendments.assess_addition	KEY_NOT_IN_ANY_BUNDLE	5	2 mentions	docs/reference/04_DECISIONS_AND_LESSONS.md:143 ; schema/tables/13_focus_analytics.yaml:39
+29	pipeline.late_risk	KEY_NOT_IN_ANY_BUNDLE	5	9 mentions	prompts/20_PRESHIFT_PIPELINE.md:131 ; prompts/20_PRESHIFT_PIPELINE.md:224 ; prompts/20_PRESHIFT_PIPELINE.md:254 ; prompts/20_PRESHIFT_PIPELINE.md:314 ; docs/reference/03_POLICY_REGISTRY.md:191 ; docs/reference/10_PIPELINE_AND_OPERATIONS.md:118
+30	planning.default_mode	MULTIROW_AUTHORITY_VS_BUNDLE	5	row labels=fixture_default bundle=owner_decision	docs/reference/06_SCHEDULING_CONSTRAINTS.md:431
+31	publication.dispatch.ranked_actions	KEY_NOT_IN_ANY_BUNDLE	5	3 mentions	prompts/29_TWIN_SCENARIOS_EXPLANATIONS.md:50 ; prompts/29_TWIN_SCENARIOS_EXPLANATIONS.md:98 ; schema/tables/13_focus_analytics.yaml:210
+32	publication.publish	KEY_NOT_IN_ANY_BUNDLE	5	2 mentions	prompts/20_PRESHIFT_PIPELINE.md:190 ; prompts/20_PRESHIFT_PIPELINE.md:191
+33	qa.inspector_	KEY_NOT_IN_ANY_BUNDLE	5	2 mentions	prompts/08_CERTIFICATIONS_AND_ELIGIBILITY.md:33 ; docs/reference/07_CERTIFICATION_AND_ELIGIBILITY.md:22
+34	score.aggregate	KEY_NOT_IN_ANY_BUNDLE	5	3 mentions	prompts/22_SCORING_AND_ROLLUPS.md:368 ; docs/reference/08_SCORING_AND_PERFORMANCE.md:286 ; docs/reference/08_SCORING_AND_PERFORMANCE.md:411
+35	score.components	KEY_NOT_IN_ANY_BUNDLE	5	5 mentions	prompts/24_GRIDIRON_DOMAIN_AND_RATINGS.md:275 ; docs/reference/08_SCORING_AND_PERFORMANCE.md:400 ; docs/reference/08_SCORING_AND_PERFORMANCE.md:404 ; docs/reference/08_SCORING_AND_PERFORMANCE.md:406 ; docs/reference/12_GRIDIRON.md:844
+36	score.formula	KEY_NOT_IN_ANY_BUNDLE	5	9 mentions	prompts/22_SCORING_AND_ROLLUPS.md:51 ; prompts/22_SCORING_AND_ROLLUPS.md:151 ; prompts/22_SCORING_AND_ROLLUPS.md:372 ; prompts/22_SCORING_AND_ROLLUPS.md:392 ; prompts/30_SIMULATION_SCALE_PERFORMANCE.md:304 ; docs/reference/08_SCORING_AND_PERFORMANCE.md:407
+37	score.pooled	KEY_NOT_IN_ANY_BUNDLE	5	4 mentions	docs/reference/08_SCORING_AND_PERFORMANCE.md:286 ; docs/reference/08_SCORING_AND_PERFORMANCE.md:411 ; docs/reference/15_SCORING_POLICY_DECISION.md:133 ; docs/reference/15_SCORING_POLICY_DECISION.md:308
+38	score.status_and_score	KEY_NOT_IN_ANY_BUNDLE	5	2 mentions	docs/reference/08_SCORING_AND_PERFORMANCE.md:408 ; docs/reference/15_SCORING_POLICY_DECISION.md:383
+39	shift.cutoff_instant	KEY_NOT_IN_ANY_BUNDLE	5	2 mentions	prompts/13_DUTY_LEDGER_AND_CREW_SELECTION.md:166 ; prompts/15_WHOLE_FLEET_SCHEDULER.md:228
+40	shift.protected_windows	TABLE_VALUE_VS_BUNDLE	5	table=PRE 0+15, BREAK 180+20, LUNCH 300+30 (S3: 240+30), POST 495+15 (S3: 40 bundle={"1": [{"kind": "PRE", "offset": 0, "minutes": 15}, {"kind": "BREAK", 	docs/reference/06_SCHEDULING_CONSTRAINTS.md:394
+41	shift.regular_minutes	TABLE_VALUE_VS_BUNDLE	5	table=430 / 430 / 340 bundle={"1": 430, "2": 430, "3": 340}	docs/reference/06_SCHEDULING_CONSTRAINTS.md:390
+42	shift.start	KEY_NOT_IN_ANY_BUNDLE	5	3 mentions	prompts/15_WHOLE_FLEET_SCHEDULER.md:228 ; prompts/22_SCORING_AND_ROLLUPS.md:261 ; docs/reference/08_SCORING_AND_PERFORMANCE.md:46
+43	shift.start_date	KEY_NOT_IN_ANY_BUNDLE	5	2 mentions	prompts/10_CALENDARS_SHIFTS_AND_CS_WINDOWS.md:398 ; prompts/10_CALENDARS_SHIFTS_AND_CS_WINDOWS.md:403
+44	shift.wall_minutes	TABLE_VALUE_VS_BUNDLE	5	table=510 / 510 / 420 bundle={"1": 510, "2": 510, "3": 420}	docs/reference/06_SCHEDULING_CONSTRAINTS.md:389
+45	tools.scoring_lab	KEY_NOT_IN_ANY_BUNDLE	5	20 mentions	prompts/30_SIMULATION_SCALE_PERFORMANCE.md:343 ; prompts/30_SIMULATION_SCALE_PERFORMANCE.md:344 ; prompts/30_SIMULATION_SCALE_PERFORMANCE.md:346 ; prompts/30_SIMULATION_SCALE_PERFORMANCE.md:347 ; docs/reference/16_SCORING_LAB_TESTING_GUIDE.md:598 ; docs/reference/16_SCORING_LAB_TESTING_GUIDE.md:599
+46	travel.shift_start_origin	MULTIROW_AUTHORITY_VS_BUNDLE	5	row labels=fixture_default/manual_specified bundle=open_decision	docs/reference/06_SCHEDULING_CONSTRAINTS.md:409
+47	objective.order	TEXT_CONSUMER_VS_REGISTRY	4	text=focus/engine/max/optimizer/comparator.py registry=`focus/engine/max/optimizer/orchestrator.py`	docs/reference/05_ECONOMIC_OBJECTIVE.md:281
+47	objective.order	MODULE_ROW_VS_REGISTRY_CONSUMER	3	row module=focus/engine/max/optimizer/comparator.py registry=`focus/engine/max/optimizer/orchestrator.py`	docs/reference/05_ECONOMIC_OBJECTIVE.md:281
+48	OD-05	OD_CHOICE_VS_VALUE	4	cs.offset_day_basis fixture_choice=RESOLVED value=null	rebuild-v1.json
+49	OD-07	OD_CHOICE_VS_VALUE	4	edges.nonconcurrent_mode fixture_choice=REQUIRED_OVERLAP value=NO_OVERLAP	rebuild-v1.json
+50	admission.gaps	KEY_NOT_IN_ANY_BUNDLE	4	1 mentions	prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md:174
+51	admission.reconciliation.detail	KEY_NOT_IN_ANY_BUNDLE	4	1 mentions	prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md:171
+52	admission.reconciliation.ok	KEY_NOT_IN_ANY_BUNDLE	4	1 mentions	prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md:170
+53	api.get	KEY_NOT_IN_ANY_BUNDLE	4	1 mentions	prompts/26_WEB_SHELL_AND_API.md:203
+54	commitment.changed	KEY_NOT_IN_ANY_BUNDLE	4	1 mentions	schema/tables/03_focus_control.yaml:237
+55	disruption.explained_units	KEY_NOT_IN_ANY_BUNDLE	4	1 mentions	docs/reference/08_SCORING_AND_PERFORMANCE.md:405
+56	due.proxy_date_basis	KEY_NOT_IN_ANY_BUNDLE	4	1 mentions	docs/reference/03_POLICY_REGISTRY.md:545
+57	gridiron.contrast_min_	KEY_NOT_IN_ANY_BUNDLE	4	1 mentions	prompts/28_GRIDIRON_UI.md:31
+58	gridiron.player_cards	KEY_NOT_IN_ANY_BUNDLE	4	1 mentions	prompts/28_GRIDIRON_UI.md:31
+59	gridiron.retention	KEY_NOT_IN_ANY_BUNDLE	4	1 mentions	prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md:31
+60	gridiron.revision	KEY_NOT_IN_ANY_BUNDLE	4	1 mentions	prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md:31
+61	gridiron.season	KEY_NOT_IN_ANY_BUNDLE	4	1 mentions	prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md:31
+62	gridiron.usp_	KEY_NOT_IN_ANY_BUNDLE	4	1 mentions	docs/reference/12_GRIDIRON.md:641
+63	gridiron.week	KEY_NOT_IN_ANY_BUNDLE	4	1 mentions	prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md:31
+64	gridiron.worker	KEY_NOT_IN_ANY_BUNDLE	4	1 mentions	prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md:31
+65	lifecycle.derive_sequence_violations	KEY_NOT_IN_ANY_BUNDLE	4	1 mentions	docs/reference/08_SCORING_AND_PERFORMANCE.md:406
+66	lifecycle.disposition_unknown	KEY_NOT_IN_ANY_BUNDLE	4	1 mentions	prompts/21_OBSERVATIONS_AND_EXCUSALS.md:225
+67	lifecycle.select_goal	KEY_NOT_IN_ANY_BUNDLE	4	1 mentions	docs/reference/08_SCORING_AND_PERFORMANCE.md:92
+68	lifecycle.verified_completions	KEY_NOT_IN_ANY_BUNDLE	4	1 mentions	prompts/21_OBSERVATIONS_AND_EXCUSALS.md:216
+69	observations.collected	KEY_NOT_IN_ANY_BUNDLE	4	1 mentions	prompts/21_OBSERVATIONS_AND_EXCUSALS.md:159
+70	planning.reason	KEY_NOT_IN_ANY_BUNDLE	4	1 mentions	prompts/17_PLAN_REPAIR_AND_SEARCH_BUDGET.md:154
+71	planning.target_shift	KEY_NOT_IN_ANY_BUNDLE	4	1 mentions	prompts/20_PRESHIFT_PIPELINE.md:157
+72	publication.dispatch.assess_action	KEY_NOT_IN_ANY_BUNDLE	4	1 mentions	docs/reference/04_DECISIONS_AND_LESSONS.md:141
+73	publication.projections.verify	KEY_NOT_IN_ANY_BUNDLE	4	1 mentions	prompts/20_PRESHIFT_PIPELINE.md:192
+74	qualifications.projection_horizon_days	TEXT_CONSUMER_VS_REGISTRY	4	text=focus/eligibility.py registry=`focus/data/eligibility_projection.py`	schema/tables/06_focus_snapshot_workforce.yaml:327
+75	rework.started_root_mode	KEY_NOT_IN_ANY_BUNDLE	4	1 mentions	docs/reference/03_POLICY_REGISTRY.md:561
+76	scope.excluded.items	KEY_NOT_IN_ANY_BUNDLE	4	1 mentions	prompts/05_SOURCE_CONTRACTS_AND_WIP_CENSUS.md:244
+77	scope.program	KEY_NOT_IN_ANY_BUNDLE	4	1 mentions	prompts/05_SOURCE_CONTRACTS_AND_WIP_CENSUS.md:237
+78	scope.site	KEY_NOT_IN_ANY_BUNDLE	4	1 mentions	prompts/05_SOURCE_CONTRACTS_AND_WIP_CENSUS.md:237
+79	score.attainment_weight	TEXT_CONSUMER_VS_REGISTRY	4	text=focus/policy.py registry=`focus/performance/score.py`	prompts/22_SCORING_AND_ROLLUPS.md:112
+80	score.hold_for_safety_claims	KEY_NOT_IN_ANY_BUNDLE	4	1 mentions	docs/reference/15_SCORING_POLICY_DECISION.md:376
+81	score.must_substitute_rate	KEY_NOT_IN_ANY_BUNDLE	4	1 mentions	docs/reference/15_SCORING_POLICY_DECISION.md:519
+82	score.score_policy_errors	KEY_NOT_IN_ANY_BUNDLE	4	1 mentions	docs/reference/08_SCORING_AND_PERFORMANCE.md:409
+83	score.tier_horizon_minutes	KEY_NOT_IN_ANY_BUNDLE	4	1 mentions	docs/reference/15_SCORING_POLICY_DECISION.md:520
+84	score.tier_slip_probe_minutes	KEY_NOT_IN_ANY_BUNDLE	4	1 mentions	docs/reference/15_SCORING_POLICY_DECISION.md:520
+85	shift.advance	KEY_NOT_IN_ANY_BUNDLE	4	1 mentions	prompts/15_WHOLE_FLEET_SCHEDULER.md:230
+86	shift.next_open	KEY_NOT_IN_ANY_BUNDLE	4	1 mentions	prompts/15_WHOLE_FLEET_SCHEDULER.md:227
+87	shift.number	KEY_NOT_IN_ANY_BUNDLE	4	1 mentions	prompts/10_CALENDARS_SHIFTS_AND_CS_WINDOWS.md:401
+88	shift.production_day	KEY_NOT_IN_ANY_BUNDLE	4	1 mentions	prompts/21_OBSERVATIONS_AND_EXCUSALS.md:202
+89	shift.start_utc	KEY_NOT_IN_ANY_BUNDLE	4	1 mentions	prompts/21_OBSERVATIONS_AND_EXCUSALS.md:203
+90	travel.minutes	KEY_NOT_IN_ANY_BUNDLE	4	1 mentions	prompts/13_DUTY_LEDGER_AND_CREW_SELECTION.md:224
+91	xp.capacity_recovered_rule	KEY_NOT_IN_ANY_BUNDLE	4	1 mentions	docs/reference/15_SCORING_POLICY_DECISION.md:430
+92	optimizer.max_neighborhood_moves	PROSE_NUMBER_VS_BUNDLE	3	prose=3 bundle=400 (3 moves)	prompts/17_PLAN_REPAIR_AND_SEARCH_BUDGET.md:194
+92	optimizer.max_neighborhood_moves	PROSE_NUMBER_VS_BUNDLE	3	prose=10 bundle=400 (10 moves)	prompts/17_PLAN_REPAIR_AND_SEARCH_BUDGET.md:195
+92	optimizer.max_neighborhood_moves	PROSE_NUMBER_VS_BUNDLE	3	prose=3 bundle=400 (3 moves)	prompts/17_PLAN_REPAIR_AND_SEARCH_BUDGET.md:196
+92	optimizer.max_neighborhood_moves	PROSE_NUMBER_VS_BUNDLE	3	prose=3 bundle=400 (3 moves)	prompts/30_SIMULATION_SCALE_PERFORMANCE.md:168
+92	optimizer.max_neighborhood_moves	PROSE_NUMBER_VS_BUNDLE	3	prose=10 bundle=400 (10 moves)	prompts/30_SIMULATION_SCALE_PERFORMANCE.md:168
+92	optimizer.max_neighborhood_moves	PROSE_NUMBER_VS_BUNDLE	3	prose=20 bundle=400 (20 moves)	prompts/30_SIMULATION_SCALE_PERFORMANCE.md:204
+92	optimizer.max_neighborhood_moves	PROSE_NUMBER_VS_BUNDLE	3	prose=1 bundle=400 (1 moves)	docs/reference/04_DECISIONS_AND_LESSONS.md:307
+92	optimizer.max_neighborhood_moves	PROSE_NUMBER_VS_BUNDLE	3	prose=3 bundle=400 (3 moves)	docs/reference/04_DECISIONS_AND_LESSONS.md:369
+92	optimizer.max_neighborhood_moves	PROSE_NUMBER_VS_BUNDLE	3	prose=3 bundle=400 (3 moves)	docs/reference/04_DECISIONS_AND_LESSONS.md:562
+93	optimizer.max_repairs	PROSE_NUMBER_VS_BUNDLE	3	prose=6 bundle=20 (6 Repair)	prompts/15_WHOLE_FLEET_SCHEDULER.md:252
+93	optimizer.max_repairs	PROSE_NUMBER_VS_BUNDLE	3	prose=3 bundle=20 (3 repair)	prompts/17_PLAN_REPAIR_AND_SEARCH_BUDGET.md:138
+93	optimizer.max_repairs	PROSE_NUMBER_VS_BUNDLE	3	prose=2 bundle=20 (2 Repair)	prompts/17_PLAN_REPAIR_AND_SEARCH_BUDGET.md:140
+93	optimizer.max_repairs	PROSE_NUMBER_VS_BUNDLE	3	prose=3 bundle=20 (3 repair)	docs/reference/02_ARCHITECTURE.md:284
+93	optimizer.max_repairs	PROSE_NUMBER_VS_BUNDLE	3	prose=22 bundle=20 (22 repair)	schema/tables/08_focus_planning.yaml:19
+94	gridiron.lineup.min_ready_players	PROSE_NUMBER_VS_BUNDLE	3	prose=10 bundle=11 (10 READY players)	prompts/24_GRIDIRON_DOMAIN_AND_RATINGS.md:340
+94	gridiron.lineup.min_ready_players	PROSE_NUMBER_VS_BUNDLE	3	prose=24 bundle=11 (24 READY players)	docs/reference/03_POLICY_REGISTRY.md:350
+95	gridiron.sim.max_plays	PROSE_NUMBER_VS_BUNDLE	3	prose=25 bundle=400 (25 plays)	prompts/24_GRIDIRON_DOMAIN_AND_RATINGS.md:19
+95	gridiron.sim.max_plays	PROSE_NUMBER_VS_BUNDLE	3	prose=20 bundle=400 (20 plays)	prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md:185
+96	optimizer.seed	PROSE_NUMBER_VS_BUNDLE	3	prose=20261026 bundle=2601027 (seed20261026)	prompts/17_PLAN_REPAIR_AND_SEARCH_BUDGET.md:222
+96	optimizer.seed	PROSE_NUMBER_VS_BUNDLE	3	prose=20261026 bundle=2601027 (seed 20261026)	prompts/30_SIMULATION_SCALE_PERFORMANCE.md:127
+97	support.virtual_people_per_team_shift	PROSE_NUMBER_VS_BUNDLE	3	prose=26 bundle=10 (26 synthetic people)	prompts/24_GRIDIRON_DOMAIN_AND_RATINGS.md:73
+97	support.virtual_people_per_team_shift	PROSE_NUMBER_VS_BUNDLE	3	prose=26 bundle=10 (26 synthetic people)	prompts/24_GRIDIRON_DOMAIN_AND_RATINGS.md:272
+98	disruption.notes_min_chars	PROSE_NUMBER_VS_BUNDLE	3	prose=1 bundle=10 (At least 1 char)	schema/tables/11_focus_observations.yaml:335
+99	performance.evidence_retention_days	PROSE_NUMBER_VS_BUNDLE	3	prose=30 bundle=90 (30-day evidence)	docs/reference/13_ACCEPTANCE_CATALOG.md:99
+100	pipeline.pre_shift_budget_minutes	PROSE_NUMBER_VS_BUNDLE	3	prose=2 bundle=20 (2-minute budget)	docs/reference/04_DECISIONS_AND_LESSONS.md:289
+101	retention.minimum_keep_days	PROSE_NUMBER_VS_BUNDLE	3	prose=7 bundle=30 (at least 7 days (policy performance.evidence_retention)	sql/programmability/06_evaluation.sql:178
+102	DEC-31	REGISTRY_OD_EFFECT_TEXT	1	live_effect differs from gridiron-v1.json	docs/reference/03_POLICY_REGISTRY.md:388
+103	OD-21	REGISTRY_OD_EFFECT_TEXT	1	live_effect differs from grading-demo-v1.json	docs/reference/03_POLICY_REGISTRY.md:391
+104	calendar.coverage_check	BUNDLE_KEY_ONLY_IN_BUNDLE_AND_REGISTRY	1	no prompt/page/sql mentions	
+105	criticality.weights_scores	BUNDLE_KEY_ONLY_IN_BUNDLE_AND_REGISTRY	1	no prompt/page/sql mentions	
+106	disruption.notes_required	BUNDLE_KEY_ONLY_IN_BUNDLE_AND_REGISTRY	1	no prompt/page/sql mentions	
+107	disruption.reviewer_identity_mapping	BUNDLE_KEY_ONLY_IN_BUNDLE_AND_REGISTRY	1	no prompt/page/sql mentions	
+108	disruption.separate_review	BUNDLE_KEY_ONLY_IN_BUNDLE_AND_REGISTRY	1	no prompt/page/sql mentions	
+109	duration.available_statistics	BUNDLE_KEY_ONLY_IN_BUNDLE_AND_REGISTRY	1	no prompt/page/sql mentions	
+110	duration.elapsed_episode_source	BUNDLE_KEY_ONLY_IN_BUNDLE_AND_REGISTRY	1	no prompt/page/sql mentions	
+111	economics.contract_terms_source	BUNDLE_KEY_ONLY_IN_BUNDLE_AND_REGISTRY	1	no prompt/page/sql mentions	
+112	economics.rate_authority_label	BUNDLE_KEY_ONLY_IN_BUNDLE_AND_REGISTRY	1	no prompt/page/sql mentions	
+113	economics.selector_precedence	BUNDLE_KEY_ONLY_IN_BUNDLE_AND_REGISTRY	1	no prompt/page/sql mentions	
+114	explanations.bcai_approval	BUNDLE_KEY_ONLY_IN_BUNDLE_AND_REGISTRY	1	no prompt/page/sql mentions	
+115	explanations.max_candidates	BUNDLE_KEY_ONLY_IN_BUNDLE_AND_REGISTRY	1	no prompt/page/sql mentions	
+116	goals.obligation_days	BUNDLE_KEY_ONLY_IN_BUNDLE_AND_REGISTRY	1	no prompt/page/sql mentions	
+117	llm.provider	BUNDLE_KEY_ONLY_IN_BUNDLE_AND_REGISTRY	1	no prompt/page/sql mentions	
+118	observations.done_before_shift	BUNDLE_KEY_ONLY_IN_BUNDLE_AND_REGISTRY	1	no prompt/page/sql mentions	
+119	observations.early_credit	BUNDLE_KEY_ONLY_IN_BUNDLE_AND_REGISTRY	1	no prompt/page/sql mentions	
+120	observations.feeds	BUNDLE_KEY_ONLY_IN_BUNDLE_AND_REGISTRY	1	no prompt/page/sql mentions	
+121	observations.planned_credit_window	BUNDLE_KEY_ONLY_IN_BUNDLE_AND_REGISTRY	1	no prompt/page/sql mentions	
+122	observations.producers	BUNDLE_KEY_ONLY_IN_BUNDLE_AND_REGISTRY	1	no prompt/page/sql mentions	
+123	offplan.credit_rule	BUNDLE_KEY_ONLY_IN_BUNDLE_AND_REGISTRY	1	no prompt/page/sql mentions	
+124	performance.rollup_periods	BUNDLE_KEY_ONLY_IN_BUNDLE_AND_REGISTRY	1	no prompt/page/sql mentions	
+125	performance.team_target_score	BUNDLE_KEY_ONLY_IN_BUNDLE_AND_REGISTRY	1	no prompt/page/sql mentions	
+126	pipeline.evaluate_after_credit_deadline_minutes	BUNDLE_KEY_ONLY_IN_BUNDLE_AND_REGISTRY	1	no prompt/page/sql mentions	
+127	pipeline.executable_first	BUNDLE_KEY_ONLY_IN_BUNDLE_AND_REGISTRY	1	no prompt/page/sql mentions	
+128	pipeline.forecast_after	BUNDLE_KEY_ONLY_IN_BUNDLE_AND_REGISTRY	1	no prompt/page/sql mentions	
+129	pipeline.window_start	BUNDLE_KEY_ONLY_IN_BUNDLE_AND_REGISTRY	1	no prompt/page/sql mentions	
+130	publication.fixture_key_prefix	BUNDLE_KEY_ONLY_IN_BUNDLE_AND_REGISTRY	1	no prompt/page/sql mentions	
+131	publication.read_model_domain	BUNDLE_KEY_ONLY_IN_BUNDLE_AND_REGISTRY	1	no prompt/page/sql mentions	
+132	publication.signature_domain	BUNDLE_KEY_ONLY_IN_BUNDLE_AND_REGISTRY	1	no prompt/page/sql mentions	
+133	retention.analytics_keep_days	BUNDLE_KEY_ONLY_IN_BUNDLE_AND_REGISTRY	1	no prompt/page/sql mentions	
+134	retention.candidate_keep_days	BUNDLE_KEY_ONLY_IN_BUNDLE_AND_REGISTRY	1	no prompt/page/sql mentions	
+135	retention.outbox_keep_days_after_delivery	BUNDLE_KEY_ONLY_IN_BUNDLE_AND_REGISTRY	1	no prompt/page/sql mentions	
+136	retention.worker_run_keep_days	BUNDLE_KEY_ONLY_IN_BUNDLE_AND_REGISTRY	1	no prompt/page/sql mentions	
+137	rework.classification_source	BUNDLE_KEY_ONLY_IN_BUNDLE_AND_REGISTRY	1	no prompt/page/sql mentions	
+138	score.approved_addition_raises_expected	BUNDLE_KEY_ONLY_IN_BUNDLE_AND_REGISTRY	1	no prompt/page/sql mentions	
+139	score.round_decimals	BUNDLE_KEY_ONLY_IN_BUNDLE_AND_REGISTRY	1	no prompt/page/sql mentions	
+140	score.rounding	BUNDLE_KEY_ONLY_IN_BUNDLE_AND_REGISTRY	1	no prompt/page/sql mentions	
+141	score.shift_cap	BUNDLE_KEY_ONLY_IN_BUNDLE_AND_REGISTRY	1	no prompt/page/sql mentions	
+142	shift.continuation_across_shifts	BUNDLE_KEY_ONLY_IN_BUNDLE_AND_REGISTRY	1	no prompt/page/sql mentions	
+143	shift.numbers	BUNDLE_KEY_ONLY_IN_BUNDLE_AND_REGISTRY	1	no prompt/page/sql mentions	
+144	shift.ot_authorization_source	BUNDLE_KEY_ONLY_IN_BUNDLE_AND_REGISTRY	1	no prompt/page/sql mentions	

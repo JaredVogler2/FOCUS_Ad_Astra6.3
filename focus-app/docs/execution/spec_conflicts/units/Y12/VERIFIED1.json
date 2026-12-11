@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 13,
+ "findings_in_ledger": 14,
+ "judged": 14,
+ "notes": "Y12-01 not strictly CANNOT_PASS (all-NULL insert passes) and prompt 22 line 258 sides with the CHECK; Y12-07 divergence depends on Y12-08; Y12-12/13 editorial; Y12-14 tied to Y12-04.",
+ "partly": 1,
+ "refuted": 0,
+ "unit": "Y12",
+ "verdicts_in_ledger": 14
+}

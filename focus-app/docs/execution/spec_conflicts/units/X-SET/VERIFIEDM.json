@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 1,
+ "findings_in_ledger": 17,
+ "judged": 1,
+ "notes": "Seen, not in packet: prompts/31:424 marks tests/sql/test_port_sql_repository.py with marker `sql`, while prompts 05-12 use marker `sqlserver`. prompts/04:44 puts the repository contract suite at tests/integration/test_repository_contract.py; docs/reference/10:211 and prompts/31:397 put repository contract tests under tests/sql.",
+ "partly": 0,
+ "refuted": 0,
+ "unit": "X-SET",
+ "verdicts_in_ledger": 17
+}

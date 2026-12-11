@@ -1,0 +1,2 @@
+- batch1+2: read prompt 17 fully; prompts 15, 16 whole; 20/30 interface greps; policy keys (rebuild-v1); catalog A79/A80/A96, C47/48/49/66; 04 D-22/D-28/DEC-34/X-list; 05 §6/§9/§11; 06 §4; 10 §2-§3; 03 registry rows; 14 §7-§8; schema CandidatePlan/PipelineRun/PipelineStep. Golden §6.5/§10 percentages recomputed (match).
+- done: all sections finished

@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 4,
+ "findings_in_ledger": 6,
+ "judged": 6,
+ "notes": "E4 partly: 11 silent on cancel_run data, prompt key undefined; E6 refuted by 11 line 55 /simulation route.",
+ "partly": 1,
+ "refuted": 1,
+ "unit": "X-API2",
+ "verdicts_in_ledger": 6
+}

@@ -1,0 +1,11 @@
+{
+ "added": 1,
+ "confirmed": 6,
+ "findings_in_ledger": 25,
+ "judged": 8,
+ "notes": "P24-17 and P24-24 refuted (non-exhaustive CLI list; settings injected in create_league). Added stale A01-A100 count in pages 10/02 vs prompt 31 and catalog.",
+ "partly": 0,
+ "refuted": 2,
+ "unit": "P24",
+ "verdicts_in_ledger": 16
+}

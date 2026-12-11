@@ -1,0 +1,61 @@
+{
+ "complete": true,
+ "coverage": "Prompt 23 read whole; policy keys gate.*, recognition.*, xp.*, badges.*, shift.timezone in grading-demo-v1/shift-fixture-v1 and registry rows; schema YAML GoalUnit, RecognitionEvent, BadgeAward, CommitmentResult, ExcusalDecision, PublishedPlan, FrozenGoal, Event; vTeamXp; generated triggers and grants; roles.yaml; sql/tests/09 recognition inserts; catalog C31/C33/C39/C61, A61-A63; decisions D-16, D-27, D-33, OD-16, OD-19, OD-21; 08 sections 8/13/14; 11 section 7.6; 12_GRIDIRON inputs; interfaces with prompts 10 (CSFact), 19 (freeze_goals/serializer), 21/22 (UnitFact, hand-off), 24, 27; gate command/scope/verify script env; worked examples recomputed.",
+ "findings_in_ledger": 12,
+ "golden": [
+  {
+   "match": true,
+   "printed": "60 + 8.4 = 68.4",
+   "recomputed": "60 + 42/5 = 342/5 = 68.4",
+   "what": "base + gate bonus, 300 spm, 2 days behind",
+   "where": "prompts/23 line 260"
+  },
+  {
+   "match": true,
+   "printed": "0, 0.4, 0.6, 1, 1",
+   "recomputed": "0, 2/5, 3/5, 1, 1",
+   "what": "factor at ages 0,2,3,5,7",
+   "where": "prompts/23 line 163"
+  },
+  {
+   "match": true,
+   "printed": "16.8 bonus",
+   "recomputed": "age 4, factor 4/5, bonus 84/5 = 16.8",
+   "what": "baseline proxy 20 Oct, valuation 26 Oct",
+   "where": "prompts/23 line 263"
+  },
+  {
+   "match": true,
+   "printed": "24",
+   "recomputed": "24",
+   "what": "amendment 120 minutes",
+   "where": "prompts/23 line 265"
+  },
+  {
+   "match": true,
+   "printed": "level 3, 350, 3000",
+   "recomputed": "3, 350, 3000",
+   "what": "level for 2,350 XP",
+   "where": "prompts/23 line 267"
+  },
+  {
+   "match": true,
+   "printed": "2026-10-26",
+   "recomputed": "2026-10-26 (EDT)",
+   "what": "valuation date of 2026-10-27T03:10Z",
+   "where": "prompts/23 line 327"
+  },
+  {
+   "match": true,
+   "printed": "team XP 68.4",
+   "recomputed": "68.4",
+   "what": "re-completion after void",
+   "where": "prompts/23 line 262"
+  }
+ ],
+ "not_covered": "",
+ "notes": "12 findings; strongest: Gridiron worker has no grant on recognition tables (P23-01), surface test cannot pass at stage 23 (P23-02), recognition freezing at acceptance vs prompt 19 payload-only freeze_goals (P23-05), correction dedupe key form (P23-07).",
+ "statements_checked": 95,
+ "unit": "P23",
+ "verdicts_in_ledger": 0
+}

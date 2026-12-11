@@ -1,0 +1,47 @@
+{
+ "complete": true,
+ "coverage": "Census script X-NUM.py (953 occurrences, 370 identities, 56 candidate groups, all reviewed) plus targeted recounts: tables per schema/kind (186 = 31+24+131; 28 WEB_APP, 3 IE787, 24 focus_stage, 26 gridiron), columns 2304, programmability (gridiron 12 views/9 procedures/22 triggers, THROW 52001-52045), roles 12, SQL tests 12, programmability files; policy bundles 161/16/51/60 = 288, crosswalk 164 (121/15/28) and 126 new keys (162+126=288), 17+43 gridiron keys, fixture/demo label count; economics CSVs (94 rates, 63 operators, 12 customer codes, 26 CUSTOMER_MODEL rows, 92 caveats, 509/90 open orders, 2.16x spread); datasets (09 index 46 vs 44), 23 landing feed ids, 8 observation feeds, 15 landing planning feeds, 14 new identity columns; UI 17+7 views, 8 Gridiron views, 11 Gridiron reads, 11 sim reads, 10 commands; acceptance catalog C01-C70, A-section ranges, no A-id used outside the catalog; X-01..X-28; C-01..C-54; validator V1-V9 + 7 E checks; 7 coverage checks; T1-T16; 27 box-stat codes; 8 causes/5 excusable; 6 objective levels; 12 self-check questions; payload-column grants.",
+ "findings_in_ledger": 5,
+ "golden": [
+  {
+   "match": true,
+   "printed": "288",
+   "recomputed": "288",
+   "what": "total policy keys",
+   "where": "docs/reference/03_POLICY_REGISTRY.md:28"
+  },
+  {
+   "match": false,
+   "printed": "90",
+   "recomputed": "123",
+   "what": "fixture/demo default values",
+   "where": "docs/reference/03_POLICY_REGISTRY.md:423"
+  },
+  {
+   "match": false,
+   "printed": "44",
+   "recomputed": "46",
+   "what": "planning datasets",
+   "where": "docs/reference/09_DATA_SOURCES.md:23"
+  },
+  {
+   "match": true,
+   "printed": "26",
+   "recomputed": "26",
+   "what": "CUSTOMER_MODEL rows",
+   "where": "prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md:406"
+  },
+  {
+   "match": true,
+   "printed": "27",
+   "recomputed": "27",
+   "what": "box stat codes",
+   "where": "docs/reference/12_GRIDIRON.md:509"
+  }
+ ],
+ "not_covered": "Counts inside prose of docs/reference/15 and 16 (scoring-lab experiment sizes) were only scanned by the script, not recomputed; S3 exception 'six cases' (prompt 10 §6.5, table has 7 rows incl. a non-S3 hole row) judged not a contradiction.",
+ "notes": "5 findings recorded; 55 candidate groups dropped (noise: numbers that are section refs, stage numbers, error codes, measurements, first-build history, or different scope). Script: spec_conflicts/tools/census/X-NUM.py.",
+ "statements_checked": 953,
+ "unit": "X-NUM",
+ "verdicts_in_ledger": 0
+}

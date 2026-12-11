@@ -1,0 +1,2 @@
+batch1: read all 3 YAML files; checked 07 S07 tables vs 05, 09 §4.7/§6/§8, 12_economics.sql, tests 08/12, policies; 08 CandidatePlan vs 05/06/10, retention; 10 CommitmentResult vs 06/11; 8 findings
+batch2: checked S10 DeliveryCommitment/Observation/Receipt vs 04_commitments.sql, tests 03, registry forecast.*; S08 ValidationReceipt/Violation vs 03_publication.sql, 06 §5, 10; focus_schema S07/S08/S10 text; retention procs; no new findings

@@ -1,0 +1,81 @@
+== A. inventory
+airline_economic_proxy.csv data rows 94 cols 7 bad rows [] sha 1219fa1eeb78
+customer_operator_map.csv data rows 12 cols 2 bad rows [] sha 05466b7da65c
+ticket_revenue_proxy.csv data rows 28 cols 27 bad rows [] sha 397b9b68dfb4
+README lines 62
+== B. rate file: rows 94 operators 63 by model Counter({'787-9': 52, '787-8': 31, '787-10': 11})
+proxy min 39010.36 max 84372.07 sum 5531046.96 sales sum 32481645.49
+caveats Counter({'Operator may differ from contractual buyer': 92, 'Planned layout; verify before use': 1, 'Leased from Norse; not a direct buyer': 1})
+distinct keys 94
+== C. relation P = round(0.15 S + K)
+ROUND_HALF_UP 94 of 94
+ROUND_HALF_EVEN 80 of 94
+proxy/sales min 0.165713 British Airways 787-10  max 0.178556 Air Premia 787-9
+sales/proxy min 5.6005 max 6.0345
+distinct ratios 91
+== E. map 12 all operators present True
+== D. ticket rows 28 codes ['AA', 'AC', 'BA', 'BR', 'EY', 'JL', 'KE', 'NH', 'QR', 'SQ', 'TK', 'UA']
+open orders by model {'8': 0, '9': 237, '10': 272} total 509
+total_seats = sum classes: 28
+revenue_per_flight HALF_EVEN 28 HALF_UP 27 max residual 0.5
+fare sets per customer {'UA': 1, 'AA': 1, 'QR': 1, 'BA': 1, 'AC': 1, 'NH': 1, 'JL': 1, 'EY': 1, 'SQ': 1, 'BR': 1, 'KE': 1, 'TK': 1}
+fare_confidence values Counter({'medium': 17, 'low': 4, 'medium (first low)': 3, 'medium (business low)': 2, 'low (premium economy benchmark)': 2})
+== F. join and coverage
+coverage rows 36 unpriced 10 [('AA', '787-10'), ('BR', '787-8'), ('EY', '787-8'), ('JL', '787-10'), ('KE', '787-8'), ('QR', '787-10'), ('SQ', '787-8'), ('SQ', '787-9'), ('TK', '787-8'), ('TK', '787-10')]
+unpriced with ticket row [('QR', '787-10', 75), ('TK', '787-10', 15)]
+unpriced orders 90 of 509 share 90/509 0.1768
+priced pairs with ticket row 26 with orders>0 17
+ticket/proxy min 2.6720 KE 787-9 max 5.2042 SQ 787-10
+spearman 26 = 407/585 0.69573
+rate rows without seat data 68 operators 51
+rate rows of mapped operators 26
+== Illustration: one aircraft per priced open order, one day late
+orders 419 proxy 28946258.41 mean 69084.15 ticket 123094000.00 x4.2525 sales 171576381.48 x5.9274
+ticket incl QR/TK 787-10 153754000.00 orders 509
+   QR 787-10 ticket_revenue_usd_per_day 357000
+   TK 787-10 ticket_revenue_usd_per_day 259000
+== Per-fill variants over 26 priced pairs
+revenue_per_flight min 114710 max 256118
+rpf/proxy min 2.1668 QR 787-8 max 4.0008 EY 787-10
+full-load fill min 132920 max 302740
+fill/proxy min 2.5107 QR 787-8 max 4.9347 BR 787-10
+full-load fill over all 28 rows min 132920 max 302740
+revenue_per_flight over all 28 rows min 114710 max 256118
+== Full table (36 coverage rows)
+| code | airline | model | seats | open orders | rate | expected sales/day |
+| AA | American Airlines | 787-8 | 234 | 0 | 53418.84 | 316125.60 |
+| AA | American Airlines | 787-9 | 244 | 19 | 70379.37 | 419862.45 |
+| AA | American Airlines | 787-10 | no row | no row | UNPRICED | — |
+| AC | Air Canada | 787-8 | 255 | 0 | 55264.43 | 328429.50 |
+| AC | Air Canada | 787-9 | 298 | 0 | 68206.66 | 405377.70 |
+| AC | Air Canada | 787-10 | 332 | 14 | 81276.56 | 488510.40 |
+| BA | British Airways | 787-8 | 204 | 0 | 56865.89 | 339105.90 |
+| BA | British Airways | 787-9 | 215 | 0 | 74290.25 | 445935.00 |
+| BA | British Airways | 787-10 | 251 | 38 | 84372.07 | 509147.10 |
+| BR | EVA Air | 787-8 | no row | no row | UNPRICED | — |
+| BR | EVA Air | 787-9 | 278 | 8 | 63958.88 | 377059.20 |
+| BR | EVA Air | 787-10 | 342 | 4 | 55301.79 | 315345.24 |
+| EY | Etihad Airways | 787-8 | no row | no row | UNPRICED | — |
+| EY | Etihad Airways | 787-9 | 303 | 4 | 64300.66 | 379337.70 |
+| EY | Etihad Airways | 787-10 | 336 | 19 | 53569.98 | 303799.86 |
+| JL | Japan Airlines | 787-8 | 186 | 0 | 46167.96 | 267786.40 |
+| JL | Japan Airlines | 787-9 | 195 | 10 | 64281.13 | 379207.50 |
+| JL | Japan Airlines | 787-10 | no row | no row | UNPRICED | — |
+| KE | Korean Air | 787-8 | no row | no row | UNPRICED | — |
+| KE | Korean Air | 787-9 | 278 | 6 | 58383.07 | 339887.10 |
+| KE | Korean Air | 787-10 | 325 | 47 | 54029.44 | 306862.92 |
+| NH | ANA | 787-8 | 240 | 0 | 49637.37 | 290915.80 |
+| NH | ANA | 787-9 | 206 | 24 | 56508.63 | 327390.84 |
+| NH | ANA | 787-10 | 294 | 1 | 59814.00 | 345426.69 |
+| QR | Qatar Airways | 787-8 | 254 | 0 | 52940.36 | 312935.70 |
+| QR | Qatar Airways | 787-9 | 311 | 57 | 66907.91 | 396719.40 |
+| QR | Qatar Airways | 787-10 | 332 | 75 | UNPRICED | — |
+| SQ | Singapore Airlines | 787-8 | no row | no row | UNPRICED | — |
+| SQ | Singapore Airlines | 787-9 | no row | no row | UNPRICED | — |
+| SQ | Singapore Airlines | 787-10 | 337 | 3 | 55340.34 | 315602.28 |
+| TK | Turkish Airlines | 787-8 | no row | no row | UNPRICED | — |
+| TK | Turkish Airlines | 787-9 | 300 | 38 | 65404.10 | 386694.00 |
+| TK | Turkish Airlines | 787-10 | 332 | 15 | UNPRICED | — |
+| UA | United Airlines | 787-8 | 243 | 0 | 58154.87 | 347699.10 |
+| UA | United Airlines | 787-9 | 222 | 71 | 75960.07 | 457067.10 |
+| UA | United Airlines | 787-10 | 318 | 56 | 79470.04 | 476466.90 |

@@ -1,0 +1,68 @@
+[
+ {
+  "case": "136",
+  "ids": [
+   "P20-02",
+   "R11a-01",
+   "P29-02",
+   "R10-26",
+   "RSG-03"
+  ],
+  "verdict": "TOGETHER",
+  "what": "No conflict in substance, but the hand-written role table of docs/sql/00_SCHEMA_GUIDE.md still takes two edits in the same cells: line 83 (R11a-01 adds `IEReview`; P20-02 appends its EXECUTE clause), line 85 (P29-02 drops 'twin cells'; P20-02 appends), line 90 (RSG-03's 'May' text, which is the same in Q08-06 and Q90-15; P20-02 appends its clause and rewrites 'Must never'). Line 86 is already given as one identical text in both P20-02 and R10-26, and is repeated below only so that the four rows are applied together. Lines 82, 84 and 89 take P20-02's edit alone. Apply each row below as one replacement of the whole table row.",
+  "file": "docs/sql/00_SCHEMA_GUIDE.md",
+  "lines": "83, 85, 86, 90",
+  "combined": "line 83: | `focus_pipeline_worker` | Orchestration and app compute steps | INSERT/UPDATE `focus.PipelineRun`, `PipelineStep`, `WorkerRun`, `Scenario`; INSERT `CandidatePlan`, `Outbox`, `DispatchCheck`, `RepairRequest`, `AdditionProposal`, `Explanation`, `IEReview`; EXECUTE `usp_RecordValidation` (non-READBACK) and `usp_InsertScenarioSnapshot` (SCENARIO namespace only); EXECUTE the pipeline-control procedures for its own steps and runs | stage, sign, accept, create LIVE snapshots |  ||  line 85: | `focus_signer` | Signed acceptance and the plan read model | EXECUTE `usp_AcceptPlan`, `usp_FinalizePlanAcceptance`, `usp_RecordDeliveryObservation`, `usp_RecordDeliveryReceipt`; INSERT the plan read model, manifest, commitment results; EXECUTE the pipeline-control procedures for its own steps and runs | acquire sources, stage, evaluate |  ||  line 86: | `focus_evaluator` | Observations and scoring | EXECUTE the observation and evaluation procedures (the only writers of observation, evaluation and performance rows); INSERT `JobName`, recognition events, badge awards, twin builds/cells, outbox events and `focus.WorkerRun` (twin_build after evaluate); EXECUTE the pipeline-control procedures for its own steps and runs | stage, sign, accept |  ||  line 90: | `focus_gridiron_worker` | Weekly Gridiron worker | SELECT canonical read views; INSERT `gridiron` tables except `Franchise` and `RosterEntry`; UPDATE only `WeekRun`, `StandingRow` and the set-once columns `League.RetiredAtUtc`, `Season.ClosedAtUtc`, `Player.RetiredAtUtc`; `Franchise`, `Week` state and roster entries change only through their procedures; EXECUTE the pipeline-control procedures for its own steps and runs | hold a write grant on any `focus` table |"
+ },
+ {
+  "case": "137",
+  "ids": [
+   "P20-02",
+   "Q03-04"
+  ],
+  "verdict": "TOGETHER",
+  "what": "The two rulings agree in substance: Q03-04 gives focus_signer SELECT on the five read-model tables, CommitmentResult and PlanProjectionManifest, and P20-02 gives it SELECT on PipelineRun, PipelineStep and WorkerRun. Both still edit the end of the signer select list in schema/roles.yaml line 41. Q03-04's whole-line replacement would drop P20-02's three tables, and if P20-02 is applied first, Q03-04's old text no longer matches. Apply them as one edit; line 40 is unchanged, and P20-02's other select addition (gridiron, line 70) does not touch this line.",
+  "file": "schema/roles.yaml",
+  "lines": "41 (end of focus_signer select list begun on line 40)",
+  "combined": "             focus.Snapshot, focus.SourceRun, \"focus.Delivery*\", focus.RepairRequest, focus.vCurrentPlan, focus.vIncumbentAtHead, focus.PlanAssignment, focus.PlanCrewMember, focus.PlanDuty, focus.PlanJobDisposition, focus.PlanAircraftOutcome, focus.CommitmentResult, focus.PlanProjectionManifest, focus.PipelineRun, focus.PipelineStep, focus.WorkerRun]   # reads its own read-model rows for crash recovery and rebuild; own pipeline step and run bookkeeping"
+ },
+ {
+  "case": "138",
+  "ids": [
+   "Q06-14",
+   "P20-02"
+  ],
+  "verdict": "AGREE",
+  "what": "P20-02 now says that lines 30-32 get no change from it and that line 31 separately loses focus.RetentionRun under Q06-14, so roles.yaml line 31 has one text: Q06-14's, which removes RetentionRun and adds the procedure_writes entry. No correction depends on the removed grant: P20-02 gives focus_retention only SELECT and the pipeline-control procedures, and R11a-01's guide line 83 leaves RetentionRun out, deferring to Q06-14. No owner question is open.",
+  "file": "",
+  "lines": "",
+  "combined": ""
+ },
+ {
+  "case": "139",
+  "ids": [
+   "P20-02",
+   "Q08-06",
+   "Q90-15",
+   "RSG-03"
+  ],
+  "verdict": "SAME",
+  "what": "Q08-06, Q90-15 and RSG-03 now carry word for word the same combined correction. It covers roles.yaml lines 7, 71 and 72, the procedure_writes entries, 12_GRIDIRON.md lines 640-641 and guide line 90. The root cause is also the same: the gridiron.* INSERT/UPDATE wildcard. Q08-06 and RSG-03 each call the other the same difference, so the three should be folded into one entry (Q90-15 may be kept as a facet, history tables, but it has no separate edit). Guide line 90 still takes P20-02's appended clause and its 'Must never' change on top of that text (TOGETHER; combined row below). Minor: the trio places its procedure_writes entries 'after line 115, the last existing one', but the block runs to line 121, which is where Q06-14 adds its entry; the entries should go after line 121, next to Q06-14's.",
+  "file": "docs/sql/00_SCHEMA_GUIDE.md",
+  "lines": "90",
+  "combined": "| `focus_gridiron_worker` | Weekly Gridiron worker | SELECT canonical read views; INSERT `gridiron` tables except `Franchise` and `RosterEntry`; UPDATE only `WeekRun`, `StandingRow` and the set-once columns `League.RetiredAtUtc`, `Season.ClosedAtUtc`, `Player.RetiredAtUtc`; `Franchise`, `Week` state and roster entries change only through their procedures; EXECUTE the pipeline-control procedures for its own steps and runs | hold a write grant on any `focus` table |"
+ },
+ {
+  "case": "140",
+  "ids": [
+   "RSG-03",
+   "Q90-15",
+   "P20-02"
+  ],
+  "verdict": "SAME",
+  "what": "The round-1 concern is gone: RSG-03 and Q90-15 now give the same roles.yaml line 72 list (update WeekRun and StandingRow, plus update_columns on the three set-once columns) and the same guide line 90 text, which now names the set-once columns. They are one correction for one root cause (the gridiron.* wildcard) and should be folded, with Q08-06, as in case 139. P20-02's EXECUTE clause and 'Must never' change still meet that text on line 90, so line 90 must be applied as one combined edit (TOGETHER; text below), matching case 139.",
+  "file": "docs/sql/00_SCHEMA_GUIDE.md",
+  "lines": "90",
+  "combined": "| `focus_gridiron_worker` | Weekly Gridiron worker | SELECT canonical read views; INSERT `gridiron` tables except `Franchise` and `RosterEntry`; UPDATE only `WeekRun`, `StandingRow` and the set-once columns `League.RetiredAtUtc`, `Season.ClosedAtUtc`, `Player.RetiredAtUtc`; `Franchise`, `Week` state and roster entries change only through their procedures; EXECUTE the pipeline-control procedures for its own steps and runs | hold a write grant on any `focus` table |"
+ }
+]

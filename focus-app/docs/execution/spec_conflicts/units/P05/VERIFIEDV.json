@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 1,
+ "findings_in_ledger": 24,
+ "judged": 1,
+ "notes": "P05-V01 confirmed; correction extended to prompt 30 L303 and prompt 31 L424 which also use marker sql.",
+ "partly": 0,
+ "refuted": 0,
+ "unit": "P05",
+ "verdicts_in_ledger": 24
+}

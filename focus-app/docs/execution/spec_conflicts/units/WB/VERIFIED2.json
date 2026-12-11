@@ -1,0 +1,11 @@
+{
+ "added": 1,
+ "confirmed": 16,
+ "findings_in_ledger": 35,
+ "judged": 16,
+ "notes": "WB-28 PARTLY (auth/MCP routes are not section-6 commands). Added WB-V01: the guide labels 51700-51799 reserved, but the S13 triggers are 51750-51755.",
+ "partly": 1,
+ "refuted": 0,
+ "unit": "WB",
+ "verdicts_in_ledger": 16
+}

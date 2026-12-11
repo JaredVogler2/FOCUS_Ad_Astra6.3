@@ -1,0 +1,61 @@
+{
+ "complete": true,
+ "coverage": "Prompt 05 read whole. Read 09_DATA_SOURCES §1-§11 whole (972 lines); 14_SYNTHETIC_FIXTURES whole; schema YAML 01/02/04 (all tables parsed: columns, notes, checks; DiscoveryRun/Finding, SourceDataset, ProducerReceipt); roles.yaml focus_source_worker; generated triggers 51151/51152 and grants; policy keys scope.*, admission.*, shift.timezone/nonexistent/ambiguous, support.virtual_teams in bundles and registry; decisions D-06, D-07, D-32, OD-13 and X-01..X-28; catalog rows C46, C59, C60, C70, A03, A04, A05, A78, A201, A203-A205, A208, A210; 10_PIPELINE §6 CLI catalog and §7.1 CI; interfaces with prompts 01 (load_policy, settings), 02 (JobKey, digest_id, canonical encoder), 03 (settings), 04 (sql.py, CI job, verify script), 06 (inputs, capture order, admit, rejection order), 07 (support pools); feasibility of every gate command and test (fixture inputs, SNAPSHOT isolation, §6.6 test, discovery modes). Recomputed every §6.6 time example with zoneinfo and the revision ordering of the EVENT-feed test.",
+ "findings_in_ledger": 23,
+ "golden": [
+  {
+   "match": true,
+   "printed": "2026-10-26T04:00:00Z",
+   "recomputed": "2026-10-26T04:00:00Z",
+   "what": "CS_OP_LOAD 2026-10-26 site midnight",
+   "where": "prompts/05 line 261"
+  },
+  {
+   "match": true,
+   "printed": "2026-10-28T04:00:00Z",
+   "recomputed": "2026-10-28T04:00:00Z",
+   "what": "ETRAC_ECD 2026-10-27 end of local date",
+   "where": "prompts/05 line 262"
+  },
+  {
+   "match": true,
+   "printed": "2026-10-31T04:00:00Z",
+   "recomputed": "2026-10-31T04:00:00Z",
+   "what": "CS_OP_UNLOAD 2026-10-28 + 2 days due",
+   "where": "prompts/05 line 263"
+  },
+  {
+   "match": true,
+   "printed": "06:00Z / 10:00Z",
+   "recomputed": "06:00Z / 10:00Z",
+   "what": "FIRST_AVAILABLE 06:00 naive under UTC / New York",
+   "where": "prompts/05 lines 264-265"
+  },
+  {
+   "match": true,
+   "printed": "07:00Z",
+   "recomputed": "03:00 EDT = 07:00Z",
+   "what": "2026-03-08 02:30 New York SHIFT_FORWARD",
+   "where": "prompts/05 line 267"
+  },
+  {
+   "match": true,
+   "printed": "05:30Z",
+   "recomputed": "05:30Z",
+   "what": "2026-11-01 01:30 New York FIRST_OCCURRENCE",
+   "where": "prompts/05 line 268"
+  },
+  {
+   "match": true,
+   "printed": "2",
+   "recomputed": "2 (TRY_CONVERT DESC puts NULL text last)",
+   "what": "EVENT latest visible revision among 1, 2, x (10 after cut)",
+   "where": "prompts/05 line 356"
+  }
+ ],
+ "not_covered": "docs/sql/01 and 02 generated dictionaries were not read line by line (they are generated from the YAML that was parsed); docs/sql/00_SCHEMA_GUIDE read only for §2 placement and §4 prefixes.",
+ "notes": "Biggest items: registry 52 vs 54 datasets (rate-table capture), BLOCKED_SOURCE vs BLOCKED_SOURCE_FAILED, YAML lacks projections/landing aliases, canonical key order vs sorted-key encoder, JobKey/transport id interface, no planning fixture files for the gate, SNAPSHOT isolation not enabled in the verify DB, live WEB_APP receipt row count vs filtered queries.",
+ "statements_checked": 165,
+ "unit": "P05",
+ "verdicts_in_ledger": 0
+}

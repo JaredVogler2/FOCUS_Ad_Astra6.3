@@ -1,0 +1,40 @@
+{
+ "complete": true,
+ "coverage": "Prompt 15 read whole. Compared against: 05_ECONOMIC_OBJECTIVE (whole), 06_SCHEDULING_CONSTRAINTS (whole), prompt 14 (whole), prompt 16 §4-6, prompt 17 §3-6, prompt 18 interfaces (validate, GATE_CHECKS, PATH receipts), prompt 13 (choose_crew, DutyLedger, EngineContext helpers, hand-off), prompt 10 (Shift API), prompt 11 (release_floor), prompt 12 (WAIT/A33), prompts 19/20/29/30 (entry points, benchmark, solver, scale fixtures), schema/tables/08_focus_planning.yaml (CandidatePlan, ValidationReceipt, ValidationViolation), 03_focus_control.yaml WorkerRun, roles.yaml, sql/programmability/03_publication.sql usp_RecordValidation, policy keys in fixtures/policies/rebuild-v1.json (objective.order, optimizer.*, solver.*, economics.*, qa.crew_during_ip, cs.hard_latest, activation.*), catalog rows C01/C11/C17/C23/C26/C27/C38/C43/C46/C47/C66 and A25/A26/A33/A38/A44/A45/A47/A64/A70/A75/A79/A96, 14_SYNTHETIC_FIXTURES §2/§5/§8, 04 decisions D-20, D-22, DEC-34, X-01/X-02/X-07, README/AGENTS stage-order rules, 10_PIPELINE CLI table.",
+ "findings_in_ledger": 26,
+ "golden": [
+  {
+   "match": true,
+   "printed": "1000000, 778801, 606531, 472367, 367879 ... 1 (59 entries)",
+   "recomputed": "(1000000, 778801, 606531, 472367, 367879) ... 1, len 59",
+   "what": "COD_DECAY first entries and last",
+   "where": "prompts/15 line 96 via 05 §6 line 139"
+  },
+  {
+   "match": true,
+   "printed": "0/359/360/1440/21239/21240 -> 1000000/1000000/778801/367879/1/0",
+   "recomputed": "1000000/1000000/778801/367879/1/0",
+   "what": "T15 slack -> decay",
+   "where": "05 line 241 (prompt 15 test_cost_of_delay_decay_table)"
+  },
+  {
+   "match": true,
+   "printed": "cap 8",
+   "recomputed": "(85*10)//100 = 8",
+   "what": "Activation cap N=10",
+   "where": "prompts/15 test_a38 line 390, 6.1 step 4"
+  },
+  {
+   "match": true,
+   "printed": "share 0.5 x budget 30 s",
+   "recomputed": "15 s (prompt 30 reference forecast at 51 aircraft 15.8 s exceeds it)",
+   "what": "First-pass budget share at fixture policy",
+   "where": "prompts/15 R15.12; rebuild-v1.json"
+  }
+ ],
+ "not_covered": "",
+ "notes": "26 findings. Highest impact: SolverStatus CHECK/width cannot store prompt 15/30 statuses (P15-01); repair mode compares unvalidated decodes vs R15.8/05 order 0 (P15-18); circular 15<->18 dependency (P15-20); scale_51 generator built by no stage before 15 (P15-25); MaxOptimizer entry point named differently in 15/17/20/29 (P15-17). Note: in P15-17 the 'others' entry for prompt 29 cites the wrong file name (prompts/29_SCENARIOS_EXPLANATIONS_AND_DIGITAL_TWIN.md); the actual file is prompts/29_TWIN_SCENARIOS_EXPLANATIONS.md line 47.",
+ "statements_checked": 140,
+ "unit": "P15",
+ "verdicts_in_ledger": 0
+}

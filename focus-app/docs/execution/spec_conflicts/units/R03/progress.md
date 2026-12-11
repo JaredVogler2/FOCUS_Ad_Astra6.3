@@ -1,0 +1,3 @@
+- done: bundle tables §3/§4/§4a vs JSON (exact match), counts §2 (161/16/51/60/288), crosswalk counts 164/126, §5 vs bundle open_decisions, 12 §15 table, §7 settings allowlist vs 02/09/10/11/12/04/08 (R03-01..06)
+- done: §2 rules 1-6 partially (toggle), key mentions in other ref pages/schema/sql for planning+grading keys (keyhits.txt), consumer modules vs 05/07, retention keys vs schema (R03-07..09)
+- done: §2 hashing/rules, engine constants vs prompt 15/05 §6 (COD_DECAY recomputed), 10 §2 schedule/step budgets/crons recomputed, decisions register D-21..D-33 vs keys, observation feeds vs schema, freshness map vs 09 (R03-10..13)

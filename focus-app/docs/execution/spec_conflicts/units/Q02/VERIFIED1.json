@@ -1,0 +1,11 @@
+{
+ "added": 1,
+ "confirmed": 12,
+ "findings_in_ledger": 14,
+ "judged": 13,
+ "notes": "Q02-06 reduced to editorial (comment overstates the DB backstop). Q02-10 and Q02-11 need the owner. Added Q02-V01: the snapshot projection purge does not exempt the source head.",
+ "partly": 1,
+ "refuted": 0,
+ "unit": "Q02",
+ "verdicts_in_ledger": 13
+}

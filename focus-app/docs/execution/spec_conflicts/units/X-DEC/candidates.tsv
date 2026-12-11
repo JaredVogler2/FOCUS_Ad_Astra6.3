@@ -1,0 +1,197 @@
+group	score	kind	detail	file	line	register
+D-34	9	UNKNOWN_ID	cited but not defined in its register	docs/reference/04_DECISIONS_AND_LESSONS.md	48	
+D-34	9	UNKNOWN_ID	cited but not defined in its register	docs/reference/04_DECISIONS_AND_LESSONS.md	546	
+D-40	9	UNKNOWN_ID	cited but not defined in its register	sql/tests/12_economics_rate_table_test.sql	122	
+D-40	9	UNKNOWN_ID	cited but not defined in its register	sql/tests/12_economics_rate_table_test.sql	127	
+D-40	9	UNKNOWN_ID	cited but not defined in its register	sql/tests/12_economics_rate_table_test.sql	134	
+D-41	9	UNKNOWN_ID	cited but not defined in its register	sql/tests/12_economics_rate_table_test.sql	124	
+D-41	9	UNKNOWN_ID	cited but not defined in its register	sql/tests/12_economics_rate_table_test.sql	138	
+DEC-14	9	UNKNOWN_ID	cited but not defined in its register	docs/reference/04_DECISIONS_AND_LESSONS.md	277	
+DEC-18	9	UNKNOWN_ID	cited but not defined in its register	docs/reference/04_DECISIONS_AND_LESSONS.md	277	
+D-31	7	DATE	date 2026-11-02 vs register 2026-11-11	docs/reference/03_POLICY_REGISTRY.md	120	docs/reference/04_DECISIONS_AND_LESSONS.md:221 DECIDED 2026-11-11
+D-31	7	DATE	date 2026-11-02 vs register 2026-11-11	fixtures/policies/rebuild-v1.json	481	docs/reference/04_DECISIONS_AND_LESSONS.md:221 DECIDED 2026-11-11
+D-32	7	DATE	date 2026-10-27 vs register 2026-11-11	schema/tables/01_source_web_app.yaml	13	docs/reference/04_DECISIONS_AND_LESSONS.md:226 DECIDED 2026-11-11
+OD-06	7	DATE	date 2026-11-11 vs register 2026-11-02	docs/reference/03_POLICY_REGISTRY.md	122	docs/reference/04_DECISIONS_AND_LESSONS.md:254 DECIDED 2026-11-02
+OD-06	7	DATE	date 2026-11-11 vs register 2026-11-02	fixtures/policies/rebuild-v1.json	493	docs/reference/04_DECISIONS_AND_LESSONS.md:254 DECIDED 2026-11-02
+OD-18	6	CLAIM_DECIDED_VS_OPEN	text near id says decided; register OPEN	prompts/29_TWIN_SCENARIOS_EXPLANATIONS.md	261	docs/reference/04_DECISIONS_AND_LESSONS.md:266 OPEN 
+OD-18	6	CLAIM_DECIDED_VS_OPEN	text near id says decided; register OPEN	prompts/29_TWIN_SCENARIOS_EXPLANATIONS.md	348	docs/reference/04_DECISIONS_AND_LESSONS.md:266 OPEN 
+OD-18	2	GLOSS_FITS_OTHER_ID	words near id fit OD-19 (3) better than own (0)	docs/reference/10_PIPELINE_AND_OPERATIONS.md	258	docs/reference/04_DECISIONS_AND_LESSONS.md:266 OPEN 
+OD-20	6	CLAIM_DECIDED_VS_OPEN	text near id says decided; register OPEN	docs/reference/03_POLICY_REGISTRY.md	409	docs/reference/04_DECISIONS_AND_LESSONS.md:268 OPEN 
+OD-20	6	CLAIM_DECIDED_VS_OPEN	text near id says decided; register OPEN	docs/reference/03_POLICY_REGISTRY.md	409	docs/reference/04_DECISIONS_AND_LESSONS.md:268 OPEN 
+OD-20	6	CLAIM_DECIDED_VS_OPEN	text near id says decided; register OPEN	docs/reference/10_PIPELINE_AND_OPERATIONS.md	286	docs/reference/04_DECISIONS_AND_LESSONS.md:268 OPEN 
+OD-20	6	PAGE12_OD_STATUS	page 12 says 'Until confirmed, live `gridiron_week` is `not_due` `GRIDIRON' vs register OPEN	docs/reference/12_GRIDIRON.md	924	docs/reference/04_DECISIONS_AND_LESSONS.md:268 OPEN 
+SP-B3	6	CLAIM_DECIDED_VS_OPEN	text near id says decided; register PROPOSED	prompts/31_ACCEPTANCE_RELEASE_OPERATIONS.md	389	docs/reference/15_SCORING_POLICY_DECISION.md:39 PROPOSED 
+SP-B3	6	CLAIM_DECIDED_VS_OPEN	text near id says decided; register PROPOSED	docs/reference/08_SCORING_AND_PERFORMANCE.md	386	docs/reference/15_SCORING_POLICY_DECISION.md:39 PROPOSED 
+SP-B3	6	CLAIM_DECIDED_VS_OPEN	text near id says decided; register PROPOSED	docs/reference/10_PIPELINE_AND_OPERATIONS.md	259	docs/reference/15_SCORING_POLICY_DECISION.md:39 PROPOSED 
+SP-B3	6	CLAIM_DECIDED_VS_OPEN	text near id says decided; register PROPOSED	docs/reference/15_SCORING_POLICY_DECISION.md	178	docs/reference/15_SCORING_POLICY_DECISION.md:39 PROPOSED 
+SP-B3	6	CLAIM_DECIDED_VS_OPEN	text near id says decided; register PROPOSED	docs/reference/15_SCORING_POLICY_DECISION.md	355	docs/reference/15_SCORING_POLICY_DECISION.md:39 PROPOSED 
+SP-B3	6	CLAIM_DECIDED_VS_OPEN	text near id says decided; register PROPOSED	docs/reference/15_SCORING_POLICY_DECISION.md	514	docs/reference/15_SCORING_POLICY_DECISION.md:39 PROPOSED 
+SP-B3	2	GLOSS_FITS_OTHER_ID	words near id fit SP-B1 (3) better than own (0)	docs/reference/04_DECISIONS_AND_LESSONS.md	269	docs/reference/15_SCORING_POLICY_DECISION.md:39 PROPOSED 
+DEC-20	6	CLAIM_DECIDED_VS_OPEN	text near id says decided; register OPEN	docs/reference/15_SCORING_POLICY_DECISION.md	33	docs/reference/04_DECISIONS_AND_LESSONS.md:296 OPEN 
+DEC-20	6	CLAIM_DECIDED_VS_OPEN	text near id says decided; register OPEN	docs/reference/15_SCORING_POLICY_DECISION.md	258	docs/reference/04_DECISIONS_AND_LESSONS.md:296 OPEN 
+DEC-20	6	CLAIM_DECIDED_VS_OPEN	text near id says decided; register OPEN	docs/reference/15_SCORING_POLICY_DECISION.md	514	docs/reference/04_DECISIONS_AND_LESSONS.md:296 OPEN 
+DEC-25	6	CLAIM_DECIDED_VS_OPEN	text near id says decided; register OPEN	docs/reference/04_DECISIONS_AND_LESSONS.md	264	docs/reference/04_DECISIONS_AND_LESSONS.md:301 OPEN 
+DEC-25	6	CLAIM_DECIDED_VS_OPEN	text near id says decided; register OPEN	docs/reference/16_SCORING_LAB_TESTING_GUIDE.md	400	docs/reference/04_DECISIONS_AND_LESSONS.md:301 OPEN 
+DEC-32	6	CLAIM_DECIDED_VS_OPEN	text near id says decided; register OPEN	prompts/24_GRIDIRON_DOMAIN_AND_RATINGS.md	362	docs/reference/04_DECISIONS_AND_LESSONS.md:308 OPEN 
+DEC-33	6	CLAIM_DECIDED_VS_OPEN	text near id says decided; register OPEN	docs/reference/03_POLICY_REGISTRY.md	390	docs/reference/04_DECISIONS_AND_LESSONS.md:309 OPEN 
+DEC-33	6	CLAIM_DECIDED_VS_OPEN	text near id says decided; register OPEN	fixtures/policies/grading-demo-v1.json	404	docs/reference/04_DECISIONS_AND_LESSONS.md:309 OPEN 
+OD-05	6	CLAIM_DECIDED_VS_OPEN	text near id says decided; register OPEN	prompts/10_CALENDARS_SHIFTS_AND_CS_WINDOWS.md	148	docs/reference/04_DECISIONS_AND_LESSONS.md:253 OPEN 
+OD-07	6	CLAIM_DECIDED_VS_OPEN	text near id says decided; register OPEN	prompts/11_PRECEDENCE_REWORK_AND_PARTS.md	736	docs/reference/04_DECISIONS_AND_LESSONS.md:255 OPEN 
+OD-14	6	CLAIM_DECIDED_VS_OPEN	text near id says decided; register OPEN	prompts/31_ACCEPTANCE_RELEASE_OPERATIONS.md	376	docs/reference/04_DECISIONS_AND_LESSONS.md:262 OPEN 
+OD-14	6	CLAIM_DECIDED_VS_OPEN	text near id says decided; register OPEN	docs/reference/10_PIPELINE_AND_OPERATIONS.md	255	docs/reference/04_DECISIONS_AND_LESSONS.md:262 OPEN 
+OD-15	6	PAGE12_OD_STATUS	page 12 says 'Until certified, live canonical statuses and the defect feed' vs register OPEN	docs/reference/12_GRIDIRON.md	926	docs/reference/04_DECISIONS_AND_LESSONS.md:263 OPEN 
+OD-19	6	CLAIM_DECIDED_VS_OPEN	text near id says decided; register OPEN	prompts/31_ACCEPTANCE_RELEASE_OPERATIONS.md	388	docs/reference/04_DECISIONS_AND_LESSONS.md:267 OPEN 
+OD-19	6	CLAIM_DECIDED_VS_OPEN	text near id says decided; register OPEN	docs/reference/12_GRIDIRON.md	146	docs/reference/04_DECISIONS_AND_LESSONS.md:267 OPEN 
+OD-21	6	CLAIM_DECIDED_VS_OPEN	text near id says decided; register OPEN	prompts/31_ACCEPTANCE_RELEASE_OPERATIONS.md	27	docs/reference/04_DECISIONS_AND_LESSONS.md:269 OPEN 
+OD-21	6	CLAIM_DECIDED_VS_OPEN	text near id says decided; register OPEN	prompts/31_ACCEPTANCE_RELEASE_OPERATIONS.md	389	docs/reference/04_DECISIONS_AND_LESSONS.md:269 OPEN 
+OD-21	6	CLAIM_DECIDED_VS_OPEN	text near id says decided; register OPEN	prompts/31_ACCEPTANCE_RELEASE_OPERATIONS.md	389	docs/reference/04_DECISIONS_AND_LESSONS.md:269 OPEN 
+OD-21	6	CLAIM_DECIDED_VS_OPEN	text near id says decided; register OPEN	docs/reference/03_POLICY_REGISTRY.md	391	docs/reference/04_DECISIONS_AND_LESSONS.md:269 OPEN 
+OD-21	6	CLAIM_DECIDED_VS_OPEN	text near id says decided; register OPEN	docs/reference/10_PIPELINE_AND_OPERATIONS.md	259	docs/reference/04_DECISIONS_AND_LESSONS.md:269 OPEN 
+OD-21	6	CLAIM_DECIDED_VS_OPEN	text near id says decided; register OPEN	docs/reference/15_SCORING_POLICY_DECISION.md	376	docs/reference/04_DECISIONS_AND_LESSONS.md:269 OPEN 
+OD-21	6	CLAIM_DECIDED_VS_OPEN	text near id says decided; register OPEN	docs/reference/15_SCORING_POLICY_DECISION.md	431	docs/reference/04_DECISIONS_AND_LESSONS.md:269 OPEN 
+OD-21	6	CLAIM_DECIDED_VS_OPEN	text near id says decided; register OPEN	docs/reference/15_SCORING_POLICY_DECISION.md	519	docs/reference/04_DECISIONS_AND_LESSONS.md:269 OPEN 
+OD-21	6	CLAIM_DECIDED_VS_OPEN	text near id says decided; register OPEN	fixtures/policies/grading-demo-v1.json	440	docs/reference/04_DECISIONS_AND_LESSONS.md:269 OPEN 
+SP-B1	6	CLAIM_DECIDED_VS_OPEN	text near id says decided; register PROPOSED	docs/reference/03_POLICY_REGISTRY.md	294	docs/reference/15_SCORING_POLICY_DECISION.md:37 PROPOSED 
+SP-B1	6	CLAIM_DECIDED_VS_OPEN	text near id says decided; register PROPOSED	docs/reference/15_SCORING_POLICY_DECISION.md	355	docs/reference/15_SCORING_POLICY_DECISION.md:37 PROPOSED 
+OD-01	5	CLAIM_OPEN_VS_DECIDED	text near id says open; register DECIDED	docs/reference/04_DECISIONS_AND_LESSONS.md	549	docs/reference/04_DECISIONS_AND_LESSONS.md:249 DECIDED 2026-10-31
+D-range	3	RANGE_SHORT_OF_REGISTER	D-01…D-32 vs register 1..33	README.md	61	
+D-range	3	RANGE_SHORT_OF_REGISTER	D-01 … D-32 vs register 1..33	docs/reference/04_DECISIONS_AND_LESSONS.md	3	
+D-range	3	RANGE_SHORT_OF_REGISTER	D-01 … D-32 vs register 1..33	docs/reference/04_DECISIONS_AND_LESSONS.md	77	
+DEC-range	3	RANGE_SHORT_OF_REGISTER	DEC-00…DEC-35 vs register 0..39	README.md	62	
+DEC-range	3	RANGE_SHORT_OF_REGISTER	DEC-00 … DEC-35 vs register 0..39	docs/reference/04_DECISIONS_AND_LESSONS.md	4	
+OD-range	3	RANGE_SHORT_OF_REGISTER	OD-01…OD-18 vs register 1..21	README.md	62	
+OD-range	3	RANGE_SHORT_OF_REGISTER	OD-01…OD-14 vs register 1..21	docs/reference/04_DECISIONS_AND_LESSONS.md	549	
+OD-range	3	RANGE_SHORT_OF_REGISTER	OD-01…OD-20 vs register 1..21	docs/reference/10_PIPELINE_AND_OPERATIONS.md	286	
+Q-range	3	RANGE_SHORT_OF_REGISTER	Q1–Q4 vs register 1..24	prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md	74	
+Q-range	3	RANGE_SHORT_OF_REGISTER	Q1–Q4 vs register 1..24	docs/reference/12_GRIDIRON.md	519	
+Q-range	3	RANGE_SHORT_OF_REGISTER	Q1–Q4 vs register 1..24	docs/reference/12_GRIDIRON.md	879	
+R-range	3	RANGE_SHORT_OF_REGISTER	R-01…R-15 vs register 1..16	prompts/01_PROGRAM_SETUP_AND_POLICY_REGISTRY.md	27	
+C-41	2	GLOSS_FITS_OTHER_ID	words near id fit C-42 (3) better than own (0)	prompts/28_GRIDIRON_UI.md	273	docs/reference/12_GRIDIRON.md:904 RESOLVED 
+SP-A5	2	GLOSS_FITS_OTHER_ID	words near id fit SP-A1 (4) better than own (0)	docs/reference/04_DECISIONS_AND_LESSONS.md	337	docs/reference/15_SCORING_POLICY_DECISION.md:36 ADOPTED 
+SP-P10	2	GLOSS_FITS_OTHER_ID	words near id fit SP-B3 (3) better than own (0)	docs/reference/16_SCORING_LAB_TESTING_GUIDE.md	129	docs/reference/15_SCORING_POLICY_DECISION.md:135 PROPERTY 
+SP-P10	2	GLOSS_FITS_OTHER_ID	words near id fit SP-P2 (3) better than own (0)	docs/reference/16_SCORING_LAB_TESTING_GUIDE.md	133	docs/reference/15_SCORING_POLICY_DECISION.md:135 PROPERTY 
+C-02	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/12_GRIDIRON.md	865	docs/reference/12_GRIDIRON.md:865 RESOLVED 
+C-03	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/12_GRIDIRON.md	866	docs/reference/12_GRIDIRON.md:866 RESOLVED 
+C-04	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/12_GRIDIRON.md	867	docs/reference/12_GRIDIRON.md:867 RESOLVED 
+C-05	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/12_GRIDIRON.md	868	docs/reference/12_GRIDIRON.md:868 RESOLVED 
+C-06	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/12_GRIDIRON.md	869	docs/reference/12_GRIDIRON.md:869 RESOLVED 
+C-07	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/12_GRIDIRON.md	870	docs/reference/12_GRIDIRON.md:870 RESOLVED 
+C-08	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/12_GRIDIRON.md	871	docs/reference/12_GRIDIRON.md:871 RESOLVED 
+C-09	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/12_GRIDIRON.md	872	docs/reference/12_GRIDIRON.md:872 RESOLVED 
+C-10	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/12_GRIDIRON.md	873	docs/reference/12_GRIDIRON.md:873 RESOLVED 
+C-11	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/12_GRIDIRON.md	874	docs/reference/12_GRIDIRON.md:874 RESOLVED 
+C-12	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/12_GRIDIRON.md	875	docs/reference/12_GRIDIRON.md:875 RESOLVED 
+C-13	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/12_GRIDIRON.md	876	docs/reference/12_GRIDIRON.md:876 RESOLVED 
+C-14	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/12_GRIDIRON.md	877	docs/reference/12_GRIDIRON.md:877 RESOLVED 
+C-15	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/12_GRIDIRON.md	878	docs/reference/12_GRIDIRON.md:878 RESOLVED 
+C-16	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/12_GRIDIRON.md	879	docs/reference/12_GRIDIRON.md:879 RESOLVED 
+C-17	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/12_GRIDIRON.md	880	docs/reference/12_GRIDIRON.md:880 RESOLVED 
+C-18	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/12_GRIDIRON.md	881	docs/reference/12_GRIDIRON.md:881 RESOLVED 
+C-19	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/12_GRIDIRON.md	882	docs/reference/12_GRIDIRON.md:882 RESOLVED 
+C-20	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/12_GRIDIRON.md	883	docs/reference/12_GRIDIRON.md:883 RESOLVED 
+C-21	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/12_GRIDIRON.md	884	docs/reference/12_GRIDIRON.md:884 RESOLVED 
+C-23	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/12_GRIDIRON.md	886	docs/reference/12_GRIDIRON.md:886 RESOLVED 
+C-26	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/12_GRIDIRON.md	889	docs/reference/12_GRIDIRON.md:889 RESOLVED 
+C-27	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/12_GRIDIRON.md	890	docs/reference/12_GRIDIRON.md:890 RESOLVED 
+C-28	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/12_GRIDIRON.md	891	docs/reference/12_GRIDIRON.md:891 RESOLVED 
+C-29	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/12_GRIDIRON.md	892	docs/reference/12_GRIDIRON.md:892 RESOLVED 
+C-30	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/12_GRIDIRON.md	893	docs/reference/12_GRIDIRON.md:893 RESOLVED 
+C-31	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/12_GRIDIRON.md	894	docs/reference/12_GRIDIRON.md:894 RESOLVED 
+C-32	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/12_GRIDIRON.md	895	docs/reference/12_GRIDIRON.md:895 RESOLVED 
+C-35	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/12_GRIDIRON.md	898	docs/reference/12_GRIDIRON.md:898 RESOLVED 
+C-39	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/12_GRIDIRON.md	902	docs/reference/12_GRIDIRON.md:902 RESOLVED 
+C-40	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/12_GRIDIRON.md	903	docs/reference/12_GRIDIRON.md:903 RESOLVED 
+C-44	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/12_GRIDIRON.md	907	docs/reference/12_GRIDIRON.md:907 RESOLVED 
+C-45	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/12_GRIDIRON.md	908	docs/reference/12_GRIDIRON.md:908 RESOLVED 
+C-46	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/12_GRIDIRON.md	909	docs/reference/12_GRIDIRON.md:909 RESOLVED 
+C-47	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/12_GRIDIRON.md	910	docs/reference/12_GRIDIRON.md:910 RESOLVED 
+C-48	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/12_GRIDIRON.md	911	docs/reference/12_GRIDIRON.md:911 RESOLVED 
+C-49	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/12_GRIDIRON.md	912	docs/reference/12_GRIDIRON.md:912 RESOLVED 
+C-50	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/12_GRIDIRON.md	913	docs/reference/12_GRIDIRON.md:913 RESOLVED 
+C-51	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/12_GRIDIRON.md	914	docs/reference/12_GRIDIRON.md:914 RESOLVED 
+C-52	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/12_GRIDIRON.md	915	docs/reference/12_GRIDIRON.md:915 RESOLVED 
+C-53	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/12_GRIDIRON.md	916	docs/reference/12_GRIDIRON.md:916 RESOLVED 
+DEC-01	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	282	docs/reference/04_DECISIONS_AND_LESSONS.md:282 ENGINEERING 
+DEC-04	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	285	docs/reference/04_DECISIONS_AND_LESSONS.md:285 ENGINEERING 
+DEC-05	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	286	docs/reference/04_DECISIONS_AND_LESSONS.md:286 ENGINEERING 
+DEC-08	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	289	docs/reference/04_DECISIONS_AND_LESSONS.md:289 ENGINEERING 
+DEC-09	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	290	docs/reference/04_DECISIONS_AND_LESSONS.md:290 ENGINEERING 
+DEC-10	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	291	docs/reference/04_DECISIONS_AND_LESSONS.md:291 DECIDED 
+DEC-12	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	293	docs/reference/04_DECISIONS_AND_LESSONS.md:293 OPEN 
+DEC-13	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	294	docs/reference/04_DECISIONS_AND_LESSONS.md:294 OPEN 
+DEC-29	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	305	docs/reference/04_DECISIONS_AND_LESSONS.md:305 ENGINEERING 
+DEC-37	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	313	docs/reference/04_DECISIONS_AND_LESSONS.md:313 OPEN 
+L-03	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	349	docs/reference/04_DECISIONS_AND_LESSONS.md:349 LESSON 
+L-06	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	355	docs/reference/04_DECISIONS_AND_LESSONS.md:355 LESSON 
+L-10	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	364	docs/reference/04_DECISIONS_AND_LESSONS.md:364 LESSON 
+L-11	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	366	docs/reference/04_DECISIONS_AND_LESSONS.md:366 LESSON 
+L-12	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	367	docs/reference/04_DECISIONS_AND_LESSONS.md:367 LESSON 
+L-13	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	368	docs/reference/04_DECISIONS_AND_LESSONS.md:368 LESSON 
+L-14	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	371	docs/reference/04_DECISIONS_AND_LESSONS.md:371 LESSON 
+L-15	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	373	docs/reference/04_DECISIONS_AND_LESSONS.md:373 LESSON 
+L-25	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	390	docs/reference/04_DECISIONS_AND_LESSONS.md:390 LESSON 
+L-26	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	393	docs/reference/04_DECISIONS_AND_LESSONS.md:393 LESSON 
+L-31	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	400	docs/reference/04_DECISIONS_AND_LESSONS.md:400 LESSON 
+L-33	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	404	docs/reference/04_DECISIONS_AND_LESSONS.md:404 LESSON 
+L-34	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	407	docs/reference/04_DECISIONS_AND_LESSONS.md:407 LESSON 
+L-35	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	409	docs/reference/04_DECISIONS_AND_LESSONS.md:409 LESSON 
+L-36	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	411	docs/reference/04_DECISIONS_AND_LESSONS.md:411 LESSON 
+L-38	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	414	docs/reference/04_DECISIONS_AND_LESSONS.md:414 LESSON 
+L-39	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	415	docs/reference/04_DECISIONS_AND_LESSONS.md:415 LESSON 
+L-43	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	421	docs/reference/04_DECISIONS_AND_LESSONS.md:421 LESSON 
+L-44	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	423	docs/reference/04_DECISIONS_AND_LESSONS.md:423 LESSON 
+L-45	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	425	docs/reference/04_DECISIONS_AND_LESSONS.md:425 LESSON 
+L-46	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	427	docs/reference/04_DECISIONS_AND_LESSONS.md:427 LESSON 
+L-47	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	429	docs/reference/04_DECISIONS_AND_LESSONS.md:429 LESSON 
+L-48	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	430	docs/reference/04_DECISIONS_AND_LESSONS.md:430 LESSON 
+L-49	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	432	docs/reference/04_DECISIONS_AND_LESSONS.md:432 LESSON 
+L-50	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	433	docs/reference/04_DECISIONS_AND_LESSONS.md:433 LESSON 
+L-52	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	437	docs/reference/04_DECISIONS_AND_LESSONS.md:437 LESSON 
+L-53	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	438	docs/reference/04_DECISIONS_AND_LESSONS.md:438 LESSON 
+L-54	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	439	docs/reference/04_DECISIONS_AND_LESSONS.md:439 LESSON 
+L-55	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	440	docs/reference/04_DECISIONS_AND_LESSONS.md:440 LESSON 
+P-03	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/12_GRIDIRON.md	934	docs/reference/12_GRIDIRON.md:934 DEPENDENCY 
+P-04	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/12_GRIDIRON.md	935	docs/reference/12_GRIDIRON.md:935 DEPENDENCY 
+Q10	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	517	docs/reference/04_DECISIONS_AND_LESSONS.md:517 OPEN 
+Q11	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	518	docs/reference/04_DECISIONS_AND_LESSONS.md:518 OPEN 
+Q12	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	519	docs/reference/04_DECISIONS_AND_LESSONS.md:519 OPEN 
+Q13	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	520	docs/reference/04_DECISIONS_AND_LESSONS.md:520 OPEN 
+Q14	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	521	docs/reference/04_DECISIONS_AND_LESSONS.md:521 OPEN 
+Q15	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	522	docs/reference/04_DECISIONS_AND_LESSONS.md:522 OPEN 
+Q16	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	523	docs/reference/04_DECISIONS_AND_LESSONS.md:523 OPEN 
+Q18	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	525	docs/reference/04_DECISIONS_AND_LESSONS.md:525 OPEN 
+Q19	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	526	docs/reference/04_DECISIONS_AND_LESSONS.md:526 OPEN 
+Q20	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	527	docs/reference/04_DECISIONS_AND_LESSONS.md:527 OPEN 
+Q21	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	528	docs/reference/04_DECISIONS_AND_LESSONS.md:528 OPEN 
+Q22	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	529	docs/reference/04_DECISIONS_AND_LESSONS.md:529 OPEN 
+Q23	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	530	docs/reference/04_DECISIONS_AND_LESSONS.md:530 OPEN 
+Q24	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	531	docs/reference/04_DECISIONS_AND_LESSONS.md:531 OPEN 
+Q6	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	513	docs/reference/04_DECISIONS_AND_LESSONS.md:513 OPEN 
+Q8	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	515	docs/reference/04_DECISIONS_AND_LESSONS.md:515 OPEN 
+Q9	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	516	docs/reference/04_DECISIONS_AND_LESSONS.md:516 OPEN 
+R-08	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	329	docs/reference/04_DECISIONS_AND_LESSONS.md:329 DECIDED 
+X-01	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	541	docs/reference/04_DECISIONS_AND_LESSONS.md:541 RESOLVED 
+X-02	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	542	docs/reference/04_DECISIONS_AND_LESSONS.md:542 RESOLVED 
+X-03	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	543	docs/reference/04_DECISIONS_AND_LESSONS.md:543 RESOLVED 
+X-04	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	544	docs/reference/04_DECISIONS_AND_LESSONS.md:544 RESOLVED 
+X-05	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	545	docs/reference/04_DECISIONS_AND_LESSONS.md:545 RESOLVED 
+X-06	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	546	docs/reference/04_DECISIONS_AND_LESSONS.md:546 RESOLVED 
+X-08	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	548	docs/reference/04_DECISIONS_AND_LESSONS.md:548 RESOLVED 
+X-09	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	549	docs/reference/04_DECISIONS_AND_LESSONS.md:549 RESOLVED 
+X-10	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	550	docs/reference/04_DECISIONS_AND_LESSONS.md:550 RESOLVED 
+X-11	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	551	docs/reference/04_DECISIONS_AND_LESSONS.md:551 RESOLVED 
+X-12	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	552	docs/reference/04_DECISIONS_AND_LESSONS.md:552 RESOLVED 
+X-13	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	553	docs/reference/04_DECISIONS_AND_LESSONS.md:553 RESOLVED 
+X-14	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	554	docs/reference/04_DECISIONS_AND_LESSONS.md:554 RESOLVED 
+X-15	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	555	docs/reference/04_DECISIONS_AND_LESSONS.md:555 RESOLVED 
+X-16	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	556	docs/reference/04_DECISIONS_AND_LESSONS.md:556 RESOLVED 
+X-17	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	557	docs/reference/04_DECISIONS_AND_LESSONS.md:557 RESOLVED 
+X-18	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	558	docs/reference/04_DECISIONS_AND_LESSONS.md:558 RESOLVED 
+X-19	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	559	docs/reference/04_DECISIONS_AND_LESSONS.md:559 RESOLVED 
+X-20	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	560	docs/reference/04_DECISIONS_AND_LESSONS.md:560 RESOLVED 
+X-21	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	561	docs/reference/04_DECISIONS_AND_LESSONS.md:561 RESOLVED 
+X-22	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	562	docs/reference/04_DECISIONS_AND_LESSONS.md:562 RESOLVED 
+X-23	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	563	docs/reference/04_DECISIONS_AND_LESSONS.md:563 RESOLVED 
+X-24	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	564	docs/reference/04_DECISIONS_AND_LESSONS.md:564 RESOLVED 
+X-25	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	565	docs/reference/04_DECISIONS_AND_LESSONS.md:565 RESOLVED 
+X-28	1	NEVER_CITED	defined but never cited elsewhere	docs/reference/04_DECISIONS_AND_LESSONS.md	568	docs/reference/04_DECISIONS_AND_LESSONS.md:568 RESOLVED 

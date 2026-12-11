@@ -1,0 +1,33 @@
+{
+ "complete": true,
+ "coverage": "schema/roles.yaml (all 12 roles, procedure_writes) against sql/programmability/90_roles_and_grants.sql (full file), docs/sql/00_SCHEMA_GUIDE.md sections 2,5,6,7,8, docs/reference/02 (process/role table, lifecycle table, SQL rules), 10 (steps, leases, worker kinds, retention), 11 (section 2.4, tests), 12 (roles, views, lifecycle table), 13 (A89, A98, A143, A161), 16 section 7.1, prompts 03/04/05/06/07/09/19/20/22/24/25/26/28 role and trigger passages; sql/programmability/01_append_only_triggers.sql (all 72 triggers) against YAML lifecycle/update_allowed/retention_delete of every table and against every cited trigger number in prompts, pages and sql/tests; THROW numbers of all programmability files against guide section 6 ranges (no cross-file duplicates); sql/tests/04_grants_test.sql (every statement, procedure signatures checked); YAML writer/readers text against grant holders.",
+ "findings_in_ledger": 15,
+ "golden": [
+  {
+   "match": true,
+   "printed": "72 CREATE OR ALTER TRIGGER",
+   "recomputed": "27 append_only + 42 immutable + 3 sealed_with_run tables in schema/tables/*.yaml = 72",
+   "what": "number of generated lifecycle triggers",
+   "where": "sql/programmability/01_append_only_triggers.sql"
+  },
+  {
+   "match": true,
+   "printed": "12 CREATE ROLE",
+   "recomputed": "12 roles under roles: in schema/roles.yaml",
+   "what": "number of roles created",
+   "where": "sql/programmability/90_roles_and_grants.sql lines 9-20"
+  },
+  {
+   "match": true,
+   "printed": "51051",
+   "recomputed": "S03 base 51000 + 50 + ordinal 1 (SchemaVersion 0, Outbox explicit 51010) = 51051",
+   "what": "Policy trigger number",
+   "where": "01_append_only_triggers.sql line 31"
+  }
+ ],
+ "not_covered": "",
+ "notes": "15 findings. Most material: Q90-05 (step/worker-run bookkeeping grants exist only for the pipeline role, so role-separated steps cannot claim/complete), Q90-09 (retention kinds without purge procedures), Q90-08 (scenario snapshot retention vs immutable trigger), Q90-01/02 (DENY vs column grants; 229 vs 230).",
+ "statements_checked": 210,
+ "unit": "Q90",
+ "verdicts_in_ledger": 0
+}

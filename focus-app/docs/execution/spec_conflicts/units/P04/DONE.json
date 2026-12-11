@@ -1,0 +1,11 @@
+{
+ "complete": true,
+ "coverage": "Prompt 04 read whole (sections 1-13). Compared against: docs/sql/00_SCHEMA_GUIDE.md (whole), tools/verify_sql_server.sh (whole), schema/roles.yaml (whole), tools/schema_tool.py (CLI, generate, trigger numbering, grants), schema/object_allowlist.json shape, .github/workflows/verify-spec.yml, docs/reference/02_ARCHITECTURE.md (whole), 04_DECISIONS_AND_LESSONS.md (sections 0-6 whole, rest grepped: L-44..57, LG, X-01..28), 10_PIPELINE_AND_OPERATIONS.md (CLI and CI tables), 03_POLICY_REGISTRY settings, 13_ACCEPTANCE_CATALOG rows C07/C09/C59/C60/C68/C70 and A05/A07/A89/A90/A98/A100; sql/programmability/02_source_runs.sql whole, 03_publication.sql header and THROW codes, every reason code of sections 6.2/6.3/8 located in SQL, generated trigger THROW numbers versus guide section 6 ranges, SchemaVersion and ValidationReceipt YAML, sql/tests/04 and 12 headers, -- requires lines. Interfaces: prompts 03 (settings, unavailability code), 05 (snapshot isolation, sql-verify), 06 (SourceRunRepository, seed), 19, 20 (Pipeline/WorkerRepository), 26 (grants DENY), 31 (migrate CLI). Feasibility of the gate (port, seed, test ranges, A90 test).",
+ "findings_in_ledger": 22,
+ "golden": [],
+ "not_covered": "Did not read every generated dictionary page, the hand-written programmability files 04-12 in full, or the SQL tests 01-11 bodies line by line (relied on the verified baseline that they install and pass); did not compare every roles.yaml grant with the hand-written guide role table beyond the signer/pipeline rows.",
+ "notes": "Prompt 04 has no formulas or numeric golden vectors; numeric statements checked: batch size 10,000 (R-14 agrees), THROW ranges (two findings), migration file prefix width (editorial).",
+ "statements_checked": 115,
+ "unit": "P04",
+ "verdicts_in_ledger": 0
+}

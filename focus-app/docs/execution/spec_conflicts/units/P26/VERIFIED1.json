@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 14,
+ "findings_in_ledger": 21,
+ "judged": 16,
+ "notes": "P26-07 refuted (page 06 line 27 ties source freshness at dispatch to dispatch.max_source_age_hours); P26-13 partly (no observable difference); P26-03 recommends A against rank because the page rule defeats its own stated guarantee; P26-08 settled by the policy bundle (1800 s, BUDGET_TOO_LARGE).",
+ "partly": 1,
+ "refuted": 1,
+ "unit": "P26",
+ "verdicts_in_ledger": 21
+}

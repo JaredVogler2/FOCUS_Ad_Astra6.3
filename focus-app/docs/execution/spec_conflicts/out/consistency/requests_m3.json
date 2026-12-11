@@ -1,0 +1,56 @@
+[
+ {
+  "from": "orchestrator: asked by the final judge who re-ruled P09-02",
+  "ids": [
+   "P09-01",
+   "P09-02"
+  ],
+  "relation": "MUST_AGREE",
+  "what": "P09-02 WAS RULED ON AGAIN: its open owner question is now registered as question row Q25 in section 8 of docs/reference/04_DECISIONS_AND_LESSONS.md, not as an open-decision row 'OD-22' (an 'OD-22 tracked here only' would contradict 03_POLICY_REGISTRY.md lines 380-381, 04 lines 243-244 and prompt 01 rule 7). The judge says that P09-01, which was outside its packet, still carries the shared replacement text for prompts/09_DURATIONS_AND_CREW_DEMAND.md lines 174-176 and 442 with 'OD-22' twice, and that these must read exactly as in P09-02 ('question Q25 of `04_DECISIONS_AND_LESSONS.md` §8' / '(live effect: owner question Q25, `04` §8)'). Check the two corrections as they now stand, line by line: every line of prompts/09 and prompts/06 that both edit must have ONE text. DISAGREE if P09-01 still names OD-22 or differs in any shared line."
+ },
+ {
+  "from": "orchestrator: asked by the final judge of SP-01",
+  "ids": [
+   "SP-01",
+   "P20-02",
+   "R10-26"
+  ],
+  "relation": "MUST_AGREE",
+  "what": "SP-01 IS NEW (recorded after the per-file check). Its correction routes `gridiron-week --enqueue` through the application role (the `focus_pipeline_worker` connection, which already holds INSERT on focus.WorkerRun; never the gridiron login) and leaves schema/roles.yaml unchanged. Its judge asks that it be decided together with the entries on who may insert, claim and finish focus.WorkerRun rows: P20-02 (procedures focus.usp_ClaimWorkerRun / usp_FinishWorkerRun for 'the role named in Role'; a sentence listing the only direct rights on WorkerRun) and R10-26 (INSERT for focus_evaluator; the writer line of schema/tables/03_focus_control.yaml line 80; the 'May' cell of docs/sql/00_SCHEMA_GUIDE.md). Check that the three corrections together give ONE consistent answer for a WorkerRun row of kind gridiron_rebuild_week: who inserts it, who claims and finishes it (the gridiron login has no SELECT or UPDATE on focus.WorkerRun in schema/roles.yaml lines 68-74), and that no text makes one process hold two roles' credentials (prompts/20 rules 1 and 10, lines 99 and 126). DISAGREE if a sentence of P20-02 or R10-26 that enumerates who writes WorkerRun becomes false or incomplete once SP-01 is applied, or the reverse."
+ },
+ {
+  "from": "orchestrator: asked by the final judge who re-ruled P05-02",
+  "ids": [
+   "P05-02",
+   "R03-13",
+   "WB-09",
+   "X-RC-11"
+  ],
+  "relation": "MUST_AGREE",
+  "what": "P05-02 WAS RULED ON AGAIN. Its rule-10 text for prompts/05_SOURCE_CONTRACTS_AND_WIP_CENSUS.md now also names the DERIVED dataset `team_inference` (focus.TeamInference, schema/tables/06_focus_snapshot_workforce.yaml) as a projection whose columns do not come from the two source YAML files; the judge added this beyond the case and wrote 'strike that clause if another difference covers it'. The other entries listed mention `team_inference` in their corrections. Check whether any of them states the source of the `team_inference` columns or keys differently from P05-02's rule 10, or edits the same lines of prompts/05; AGREE if they concern other things."
+ },
+ {
+  "from": "orchestrator: asked by the final judge who re-ruled Y09-03 and Q06-07",
+  "ids": [
+   "Y09-03",
+   "Q06-07",
+   "P20-23",
+   "P20-06",
+   "P21-06"
+  ],
+  "relation": "APPLY_TOGETHER",
+  "what": "Y09-03 AND Q06-07 WERE RULED ON AGAIN and carry one text for focus.usp_PurgePlanReadModel (sql/programmability/09_retention.sql lines 15-27), with a new error 51907 READ_MODEL_GRACE_INVALID, a new test file sql/tests/13_retention_test.sql and a clause added on prompts/20_PRESHIFT_PIPELINE.md line 194. P20-23 adds the module focus/retention.py to prompt 20 (it names focus.usp_PurgePlanReadModel and the retention keys); P20-06 and P21-06 edit prompt 20 near line 194. Check: (1) lines 190-195 of prompts/20 have ONE text after all of these (give the combined text if two edits meet in a line); (2) P20-23's description of what the clean-up calls and with which arguments matches the procedure text that Y09-03 / Q06-07 now carry (parameters, the grace period, the refusal 51907)."
+ },
+ {
+  "from": "orchestrator: asked by the final judge who re-ruled Y09-03 and Q06-07",
+  "ids": [
+   "Y09-03",
+   "Q06-07",
+   "Q02-V01",
+   "Y05-03",
+   "R10-18"
+  ],
+  "relation": "MUST_AGREE",
+  "what": "Y09-03 AND Q06-07 WERE RULED ON AGAIN: the new error number 51907 (READ_MODEL_GRACE_INVALID) and the new test file sql/tests/13_retention_test.sql are now named. Q02-V01 and Y05-03 were written earlier and are said to still say only 'add a case to the SQL retention tests'; R10-18 uses numbers 51902, 51904 and 51905 of the same range. Check: (1) no error number is taken twice across these corrections and the numbers already used in sql/programmability (grep THROW 519); (2) where Q02-V01 or Y05-03 ask for a retention test, the file they mean is the one Y09-03 names, and none of them names another file or an existing file that does not exist (ls sql/tests); (3) nothing in them contradicts the procedure text now carried by Y09-03 / Q06-07. DISAGREE only for a real contradiction; a correction that is merely less specific is AGREE, and say so in your reason."
+ }
+]

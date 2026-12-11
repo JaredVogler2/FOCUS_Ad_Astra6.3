@@ -1,0 +1,2 @@
+- batch1: roles.yaml/90 grants vs pages 11/02, prompts 19/20/26 (DENY vs column grants, 229/230, vIncumbentAtHead, ReadPlanStage, step-lease grants)
+- batch2+3: THROW ranges (guide s6), triggers vs lifecycle (guide s7), Snapshot retention, missing purge procs, prompt 24 Week, 04_grants_test coverage, 02_ARCH labels, focus_schema programmability comment, gridiron UPDATE grant

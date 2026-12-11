@@ -1,0 +1,26 @@
+{
+ "complete": true,
+ "coverage": "11 §6 (all 10 command rows: body fields, limits, enumerations, worker kind/role vs WorkerRun, IEReview, DisruptionClaim, ExcusalDecision, GoalAmendment, Event, Scenario, Explanation, DispatchCheck columns/CHECKs and roles.yaml grants) and §7.1-7.7 (every read operation's data keys vs schema/tables 03-13 columns and CHECK lists, the views vCurrentEvaluation, vDeliveryCommitmentState, vTeamXp, policy keys api.*, performance.rollup_*, activation.fraction_numerator), §12 and §13 per-view read lists vs the operations, prompts 26/27/29/30 data keys, 10 §3-§5, 13 A161-A170; sim operations vs prompt 30, page 16 (none defined there), prompt 26 rule 13; Gridiron §7.7 vs 12/policy.",
+ "findings_in_ledger": 6,
+ "golden": [
+  {
+   "match": true,
+   "printed": "{1,32}:YYYY-MM-DD:S[1-3]",
+   "recomputed": "max 32+1+10+1+2 = 46 <= 48",
+   "what": "/performance shift_id pattern fits FrozenGoal.ShiftId varchar(48)",
+   "where": "docs/reference/11_UI_AND_API.md:360"
+  },
+  {
+   "match": true,
+   "printed": "custom <= 400 days, target default 80",
+   "recomputed": "grading-demo-v1.json rollup_max_custom_days 400, team_target_score 80",
+   "what": "rollup custom period max and target",
+   "where": "docs/reference/11_UI_AND_API.md:362"
+  }
+ ],
+ "not_covered": "",
+ "notes": "Most data-key gaps were already held by X-API, R11a, R11b, P26-P29 and WB (not re-recorded). Correction: X-API2-04's 'others' citation of schema/tables/03_focus_control.yaml should be line 90, not 79.",
+ "statements_checked": 230,
+ "unit": "X-API2",
+ "verdicts_in_ledger": 0
+}

@@ -1,0 +1,8 @@
+{"id": "P07-02", "why": "the final judge of packet 018 found that P07-02 (inspector team named QA or QA-1) is a different difference from P07-01 (size of the PROD-A shift-3 pool); they only share lines of the fixture tables"}
+{"id": "X-CLI-18", "why": "final judge of packet 006: performance-ledger arguments (catalog line 186) are a different difference from the evaluate arguments (line 185)"}
+{"id": "P08-08", "why": "final judge of packet 008: the TST6B / PSC6 gate expectation is a different difference from the ROOT5 alternative group"}
+{"id": "P17-06", "why": "final judge of packet 009: validation time inside first_pass_ms is a different report from the forecast budget rule"}
+{"id": "P25-12", "why": "final judge of packet 046: missing gridiron commands and flags in the CLI catalog (line 188) are a different difference from the missing retention kind (line 187)"}
+{"hard": true, "id": "X-FIX2-02", "merges_before": 300, "why": "group check (chunk 08): the 1305 shortage called E5 on page 14 line 90 but record 50501 elsewhere is a different difference from the line-1306 rows of prompt 11 (P11-21); correcting one leaves the other standing"}
+{"hard": true, "id": "Q02-V01", "merges_before": 300, "why": "group check: the missing source-head exemption in usp_PurgeSnapshotProjections is a different difference from the missing grace window in usp_PurgePlanReadModel; R10-22 reported both in one report"}
+{"hard": true, "id": "Q06-08", "merges_before": 300, "why": "group check: the missing source-head exemption in usp_PurgeSnapshotProjections is a different difference from the missing grace window in usp_PurgePlanReadModel; R10-22 reported both in one report"}

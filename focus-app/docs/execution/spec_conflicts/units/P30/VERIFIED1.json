@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 13,
+ "findings_in_ledger": 17,
+ "judged": 16,
+ "notes": "P30-15 refuted (N evidence consistent with opt-in sizes). P30-11 and P30-12 partly. P30-01 needs owner (solver status mapping vs widening).",
+ "partly": 2,
+ "refuted": 1,
+ "unit": "P30",
+ "verdicts_in_ledger": 17
+}

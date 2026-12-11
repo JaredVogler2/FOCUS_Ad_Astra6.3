@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 6,
+ "findings_in_ledger": 10,
+ "judged": 10,
+ "notes": "R14-09 and R14-10 refuted (omission / valid pointer). R14-03 and R14-06 partly. R14-05 settled by schema numeric BEMS_ID columns (recommend A). R14-02 and R14-07 need the owner.",
+ "partly": 2,
+ "refuted": 2,
+ "unit": "R14",
+ "verdicts_in_ledger": 10
+}

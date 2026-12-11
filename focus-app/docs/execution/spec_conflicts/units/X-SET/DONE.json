@@ -1,0 +1,26 @@
+{
+ "complete": true,
+ "coverage": "Census script tools/census/X-SET.py over all specification files except generated DDL/data dictionary and focus-app: 109 files, 360 occurrences, 96 distinct names (FOCUS_* settings, tool and platform variables), registry §7 (55 names) vs prompt 03 §4.2 (53 names). All 70 candidate groups read (77 candidate rows) plus a manual read of both settings tables row by row (defaults, allowed values, secret column), prompt 05/06/10/20/21/24/29/31 and pages 02/09/10/11/12/16 setting mentions, CI workflow and README tool variables.",
+ "findings_in_ledger": 15,
+ "golden": [
+  {
+   "match": false,
+   "printed": "600 (prompt 03)",
+   "recomputed": "1800 (policy key)",
+   "what": "command budget ceiling",
+   "where": "prompts/03 line 100 vs docs/reference/03 line 216 / fixtures/policies/rebuild-v1.json api.command_budget_max_seconds"
+  },
+  {
+   "match": false,
+   "printed": "both called the complete allowlist",
+   "recomputed": "55 vs 53 names; 7 registry-only, 5 prompt-03-only",
+   "what": "registry §7 setting names vs prompt 03 §4.2 names",
+   "where": "census"
+  }
+ ],
+ "not_covered": "",
+ "notes": "15 findings recorded; about 42 candidate groups dropped (SQL applock resource names such as FOCUS_MIGRATIONS/FOCUS_PUBLISH/FOCUS_RETENTION, table/domain tokens, prototype names that 12_GRIDIRON says do not exist, test examples FOCUS_FOO/FOCUS_UNKNOWN, consistent obsolete names, formatting-only default differences, consistent FOCUS_VERIFY_* tool variables and platform variables, parser artefacts). FOCUS_SQL_AUTH choice difference was found by reading, not by the script's choice parser.",
+ "statements_checked": 360,
+ "unit": "X-SET",
+ "verdicts_in_ledger": 0
+}

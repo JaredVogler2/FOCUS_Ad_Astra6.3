@@ -1,0 +1,3 @@
+- done: read prompt 10, policy keys, catalog rows, fixture page, YAML S05 tables, 06 G10-G12/G23/§4, 09 §2.4/§4.4/§6.3/§8/§10, 05 §3/§9; batch1 (P10-01..04) added
+- done: interfaces with 02, 06, 14 (batch2 P10-05..09)
+- done: validator/dispatch codes, cutoff formula, CS ordering/scope, source table columns (batch3 P10-10..15); finishing

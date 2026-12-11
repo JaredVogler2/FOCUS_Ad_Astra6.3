@@ -1,0 +1,96 @@
+{
+ "complete": true,
+ "coverage": "docs/reference/15_SCORING_POLICY_DECISION.md lines 1-588 in full: status (R-16 adopted vs OD-21 proposed) against 04 §3/§4/§5/§8/§9, 08 §16, 03 §4/§5 and grading-demo-v1.json; every policy key named (score.attainment_weight, oos_rate, bands, right_work_proposal, sp_part_b_adopted, disruption.*, xp.offplan_earns, xp.zero_value_events, recognition.base_divisor, xp.inflation_alert_awards_per_team_week) with value/unit/authority; lessons and DEC numbers (L-04/07/08/09/16-24/28/29/40-42, DEC-19..23/31/33); D-27 formula and SP-P1..P11 against 08 §9/§11/§15 (V8, V15); tier algorithm and storage against schema 09/12 (FrozenGoal.Payload, JobOutcome.PriorityTier, CK_JobOutcome_Tier), CommitmentResult outcomes, A128/A143, prompt 19 rule 12; swap watch and executability against 11 (/performance, /performance/rollup, create_ie_review), 13 A129/A130; SP-B1 adoption steps against 11_focus_observations.yaml, 02 landing, 05_observations.sql (51527, review-queue view); SP-B2 against 12_focus_performance.yaml (seven stream types), 12_GRIDIRON, D-33; SP-B3 formula against 16 SC2 and §10; §9 stage plan against prompts/README.md and 13 A128-A136; §8 governance against 04 and 08.",
+ "findings_in_ledger": 7,
+ "golden": [
+  {
+   "match": true,
+   "printed": "100.0/100.0/95.0/75.0/100.0",
+   "recomputed": "100/100/95/75/100",
+   "what": "§4.2 table D=400",
+   "where": "15:111-117"
+  },
+  {
+   "match": true,
+   "printed": "96.0, 100.0, 80.0",
+   "recomputed": "96, 100, 80",
+   "what": "owner example V15",
+   "where": "15:119-120"
+  },
+  {
+   "match": true,
+   "printed": "75.0 then 74.4 (670/9)",
+   "recomputed": "75, 670/9=74.44",
+   "what": "SP-P5 OOS illustration",
+   "where": "15:140-141"
+  },
+  {
+   "match": true,
+   "printed": "30%, 6%",
+   "recomputed": "120/400=0.30, 120/2000=0.06",
+   "what": "swap watch example",
+   "where": "15:255-257"
+  },
+  {
+   "match": true,
+   "printed": "75.0 -> 100.0",
+   "recomputed": "75, 100",
+   "what": "SP-B1 example",
+   "where": "15:362-363"
+  },
+  {
+   "match": true,
+   "printed": "recovered 100, 20 XP",
+   "recomputed": "min(120,100)=100, 100/5=20",
+   "what": "SP-B2 example",
+   "where": "15:418-420"
+  },
+  {
+   "match": true,
+   "printed": "40.0->38.9 (350/9); 63.0->61.1 (550/9)",
+   "recomputed": "40, 350/9; 63, 550/9",
+   "what": "SP-B3 counterexamples",
+   "where": "15:457-462"
+  },
+  {
+   "match": true,
+   "printed": "95.0;82.5(87.5);75.0;67.5;80.8 (485/6) vs 93.3 (280/3);57.5 vs 70.0;100.0;100.0",
+   "recomputed": "identical",
+   "what": "SP-B3 table (8 rows)",
+   "where": "15:489-498"
+  },
+  {
+   "match": true,
+   "printed": "17.5 instead of 5",
+   "recomputed": "100-82.5=17.5, 100-95=5",
+   "what": "SP-B3 loss vs D-27",
+   "where": "15:502-503"
+  },
+  {
+   "match": true,
+   "printed": "no violation",
+   "recomputed": "0 violations",
+   "what": "SP-B3 properties P2-P5 brute force (w=0.30, 10-spm grid)",
+   "where": "15:469-471"
+  },
+  {
+   "match": true,
+   "printed": "k >= 0.25",
+   "recomputed": "0.8(1+k)>=1 <=> k>=0.25",
+   "what": "DEC-31 SP-P10 break threshold",
+   "where": "15:548"
+  },
+  {
+   "match": true,
+   "printed": "51",
+   "recomputed": "51",
+   "what": "grading-demo-v1 key count",
+   "where": "03 §2"
+  }
+ ],
+ "not_covered": "",
+ "notes": "All arithmetic on the page is correct. Findings are about adoption-step completeness (sp_part_b_adopted), stage assignment of A134-A136, Gridiron vs Arena, band-labelling unit (team-shifts vs team-weeks), the OOS summary line vs 08 §8, and the weight-0/1 validity rule.",
+ "statements_checked": 165,
+ "unit": "R15",
+ "verdicts_in_ledger": 0
+}

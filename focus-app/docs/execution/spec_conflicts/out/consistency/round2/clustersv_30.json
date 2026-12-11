@@ -1,0 +1,65 @@
+[
+ {
+  "case": "146",
+  "ids": [
+   "R13b-01",
+   "P20-10"
+  ],
+  "verdict": "AGREE",
+  "what": "The round-1 concern is met: both rulings now give word-for-word the same combined text for the three shared lines (13_ACCEPTANCE_CATALOG.md line 190 with P20-10's finalize instants 05:58:12/18.2 min/06:03:40 plus R13b-01's stand-in clause; prompts/20 line 300 renamed `test_late_finalize_sets_late_and_late_plan_stands_in`, no longer 'keeps_plan_of_record'; 03_focus_control.yaml line 150), each marked 'apply once'. Both recommend B on compatible grounds (window ends at finalize; D-26 stand-in for S1). Their other edits (R13b-01: prompt 20 lines 13, 217-218; P20-10: catalog line 188, prompt 20 line 314, registry line 191) do not overlap.",
+  "file": "",
+  "lines": "",
+  "combined": ""
+ },
+ {
+  "case": "147",
+  "ids": [
+   "X-MOD-21",
+   "P20-17"
+  ],
+  "verdict": "SAME",
+  "what": "Half 1 of P20-17 is the same difference as X-MOD-21 (prompts/20 lines 41 and 193 call a non-existent stage-19 `record_delivery_observations`; stage 16 builds `DeliveryCommitments.record_accepted_plan`), and both now carry identical corrections for lines 41 and 193 (publish(until=\"accepted\") makes the one call; the step makes no second call). Fold P20-17's half 1 into X-MOD-21 and apply those two edits once; the earlier wording differences of round 1 are gone. P20-17 keeps only its half 2 (prompts/19 line 44 adds `verify(plan_id)`, as ruled in P19-08), which X-MOD-21 does not touch.",
+  "file": "",
+  "lines": "",
+  "combined": ""
+ },
+ {
+  "case": "148",
+  "ids": [
+   "P20-23",
+   "X-CLI-07",
+   "P26-11",
+   "R10-10"
+  ],
+  "verdict": "SAME",
+  "what": "X-CLI-07's whole correction (register `retention` in the focus/cli.py row of prompts/20 line 53) is verbatim part of P20-23's correction, whose side B already names the missing `retention` CLI command and whose judge calls it the same missing command; fold X-CLI-07 into P20-23. P26-11 edits the same cell with different wording (adds `demo-bootstrap` and `demo-run`), so line 53 must be one combined edit (TOGETHER, text below; the cell is line 53 before P20-23 inserts its focus/retention.py row after line 51). R10-10 is consistent: P20-23's new row is written without a hold list, matching R10-10's default in force (b), and adds `--legal-hold` only if the owner answers (a).",
+  "file": "prompts/20_PRESHIFT_PIPELINE.md",
+  "lines": "53 (the `focus/cli.py` row)",
+  "combined": "| `focus/cli.py` | registers `pipeline`, `worker`, `retention` (10 §6 and §12; calls `focus.retention.run`), `demo-bootstrap` and `demo-run` (10 section 5: demo-run = demo-bootstrap, then the pipeline for every registered role; idempotent, a rerun leaves the runtime byte-identical), extends `status` (heads + latest pipeline window + gaps), `preflight` role checks |"
+ },
+ {
+  "case": "149",
+  "ids": [
+   "P20-23",
+   "X-CLI-07",
+   "P26-11"
+  ],
+  "verdict": "SAME",
+  "what": "As in case 148: X-CLI-07 (CI runs a `retention` command no stage registers) is contained in P20-23 (no `focus/retention.py` and no `retention` CLI command in prompt 20 section 4), with an identical line-53 text; fold X-CLI-07 into P20-23. P26-11 still rewrites the same cell to add `demo-bootstrap` and `demo-run`, so the three line-53 edits must be applied as the one combined text below (TOGETHER).",
+  "file": "prompts/20_PRESHIFT_PIPELINE.md",
+  "lines": "53 (the `focus/cli.py` row)",
+  "combined": "| `focus/cli.py` | registers `pipeline`, `worker`, `retention` (10 §6 and §12; calls `focus.retention.run`), `demo-bootstrap` and `demo-run` (10 section 5: demo-run = demo-bootstrap, then the pipeline for every registered role; idempotent, a rerun leaves the runtime byte-identical), extends `status` (heads + latest pipeline window + gaps), `preflight` role checks |"
+ },
+ {
+  "case": "150",
+  "ids": [
+   "R02-04",
+   "P20-23"
+  ],
+  "verdict": "AGREE",
+  "what": "Settled: P20-23's new focus/retention.py row now lists only PLAN_READ_MODEL (with twin cells), SNAPSHOT_PROJECTION, EVALUATION_EVIDENCE and ALL plus stage 25's two Gridiron kinds, exactly the kinds R02-04 leaves in CK_RetentionRun_Kind (03_focus_control.yaml line 281) and in page 10 line 187; TEAM_INFERENCE, DURATION_EVIDENCE and SOURCE_ROWS are gone from both. Both treat the legal hold the same way (no option unless the owner answers R10-10 with (a)), and the `retention.analytics_keep_days` key P20-23 names is not among the keys R02-04 deletes. No line is edited by both.",
+  "file": "",
+  "lines": "",
+  "combined": ""
+ }
+]

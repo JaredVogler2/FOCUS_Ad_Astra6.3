@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 8,
+ "findings_in_ledger": 13,
+ "judged": 13,
+ "notes": "P31-10/13 refuted by prompt 31 line 35 (stage 31 adds missing case markers); P31-03 also affects prompt 30 line 303.",
+ "partly": 3,
+ "refuted": 2,
+ "unit": "P31",
+ "verdicts_in_ledger": 13
+}

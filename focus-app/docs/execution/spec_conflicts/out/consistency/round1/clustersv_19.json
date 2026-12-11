@@ -1,0 +1,62 @@
+[
+ {
+  "case": "091",
+  "ids": [
+   "P22-05",
+   "Y12-07"
+  ],
+  "verdict": "AGREE",
+  "what": "P22-05 assumed Y12-07 would keep the schema rule (purge only once the team-shift's job record carries the current evaluation), and that is what happened: Y12-07 recommends A (schema/D-25) and tightens the procedure to it. Judge 058's worry about two edits to usp_PurgeEvaluationEvidence no longer applies. P22-05's correction now changes only prompts/22 lines 303-305, and Y12-07 changes only sql/programmability/09_retention.sql (the condition after line 125, header lines 6-7 and the receipt at line 142), so no line is edited twice. The new prompt text also takes its report count from the procedure (@Apply = 0), so it follows Y12-07's tightened test. One small point: the procedure still requires every GOAL revision to have its own job rows as well, while the prompt states only the schema condition. They agree in practice because every revision is written with its job rows; this is not a conflict.",
+  "file": "",
+  "lines": "",
+  "combined": ""
+ },
+ {
+  "case": "092",
+  "ids": [
+   "P22-09",
+   "R08-03"
+  ],
+  "verdict": "SAME",
+  "what": "R08-03 (schema example codes FEED_NOT_CERTIFIED and OPEN_WINDOW against page 08's COVERAGE_<FEED>_<STATUS> and WINDOW_OPEN) is the line-42 half of P22-09. P22-09 already names it in its reason and corrects the same line, on the same basis (page 08 owns the reason vocabulary; the schema's text is unconstrained description) and with the same recommendation (page 08). Fold R08-03 into P22-09, as R08-02 already is. The two line-42 corrections differ only in wording ('Codes of 08 section 9, e.g.' against 'Codes, e.g.'), so keep P22-09's text, shown below.",
+  "file": "schema/tables/12_focus_performance.yaml",
+  "lines": "42",
+  "combined": "- StatusReasons nvarchar(400) NULL | Codes of 08 section 9, e.g. NO_OBLIGATION_PLAN, NO_PLAN, ALL_EXCUSED, COVERAGE_<FEED>_<STATUS>, WINDOW_OPEN, OFFPLAN_OOS_CLASSIFICATION_UNKNOWN, MIXED_POLICY.  (then run tools/schema_tool.py generate)"
+ },
+ {
+  "case": "093",
+  "ids": [
+   "Y12-01",
+   "P22-09"
+  ],
+  "verdict": "TOGETHER",
+  "what": "The substance agrees. P22-09 renames the no-plan-covered case to NO_OBLIGATION_PLAN, and Y12-01 adds a second GoalId-NULL case (a plan of record that froze no units for the team: B0 = 0, neutral NO_PLAN, PlanOfRecordId kept); its prompt-22 line 258 text uses the same vocabulary. Both corrections, however, edit schema/tables/12_focus_performance.yaml lines 20 and 141 with different wording, and Y12-01's line-141 insertion is anchored on the text 'the row is neutral NO_PLAN', which P22-09 rewrites. Apply them as one edit. Y12-01's other edits (line 173 CHECK; prompt 22 lines 258 and 264) and P22-09's line 42 do not overlap.",
+  "file": "schema/tables/12_focus_performance.yaml",
+  "lines": "20, 141",
+  "combined": "line 20: '- GoalId varchar(80) NULL | For Kind = GOAL: the goal of record of the team-shift (D-26); NULL for a team-shift no plan covered (neutral NO_OBLIGATION_PLAN), for a team-shift whose plan of record froze no units for the team and to which no amendment added work (B0 = 0, neutral NO_PLAN; PlanOfRecordId stays set and its work is listed as unplanned), and for AGGREGATE.'  line 141: '- GoalId varchar(80) NULL | Goal of record (NULL when no accepted executable plan covered the shift: the row is neutral NO_OBLIGATION_PLAN and its work is listed as no_plan; also NULL when the plan of record froze no units for the team and no amendment added work: B0 = 0, neutral NO_PLAN, PlanOfRecordId stays set and its work is listed as unplanned).'  Then run tools/schema_tool.py generate."
+ },
+ {
+  "case": "094",
+  "ids": [
+   "P22-13",
+   "P26-06"
+  ],
+  "verdict": "TOGETHER",
+  "what": "The substance agrees: both remove prompt 26's own pooling (the neutral-row exclusion, UNSCORED_TEAM_SHIFTS and the mis-typed aggregate calls) and hand the period rollup to stage 22's focus/performance/rollup.py. That file (prompts/22 line 45) defines both rollup(level, key, period, start, end, scope) and summarize(rows, policy). But P22-13 replaces prompts/26 lines 188-194 with a call to rollup.rollup, while P26-06 rewrites lines 189-193 with 'summary = summarize(rows, policy)' and line 197 to name summarize; P22-13 leaves line 197 saying '`aggregate` is focus.performance.score.aggregate', which its own sketch would contradict. Apply one edit over lines 188-197 that keeps P22-13's call (stage 22 also builds the read service, and stage 26 only adds routes) and rewrites line 197 to match.",
+  "file": "prompts/26_WEB_SHELL_AND_API.md",
+  "lines": "188-197",
+  "combined": "lines 188-194 -> 'result = focus.performance.rollup.rollup(level, key, period, start, end, scope)   # stage 22: pools every team-shift (neutral included); official, labeled partial (summarize(rows, policy)), `SHIFTS_NOT_SCORED: k of n`, `MIXED_POLICY`'; line 197 -> '`rollup` and `summarize` are stage 22`s `focus.performance.rollup` (pooling through `score.aggregate(evaluations, policy)`); this module only checks scope and labels the result.'"
+ },
+ {
+  "case": "095",
+  "ids": [
+   "P23-06",
+   "P23-05"
+  ],
+  "verdict": "TOGETHER",
+  "what": "The substance agrees: P23-06 (only a missing gate date makes a unit unavailable; a GAP fact for a missing load date keeps its gate, DC-10) anticipates P23-05 and says that the rule moves to the serializer. But both rewrite prompts/23 line 170 differently. P23-06 writes 'fact.status in (\"ADMITTED\", \"GAP\")'; P23-05 writes 'gate = unit.gate_date' and drops cs_facts from lines 166 and 169. P23-05's serializer text for prompts/19 line 41 does not yet say which facts' gate dates are written. Apply one edit covering prompt 23 line 170 and prompt 19 line 41; the rest of P23-05 (lines 166, 169, prompt 19 lines 43 and 122, A143) stands as written.",
+  "file": "prompts/23_RECOGNITION_AND_PROGRESSION.md (line 170) and prompts/19_PUBLICATION_AND_DISPATCH.md (line 41)",
+  "lines": "23: 166, 169-170; 19: 41",
+  "combined": "prompts/23 line 166: 'def freeze_recognition(unit, accepted_at_utc, policy) -> FrozenRecognition:   # stage 19, inside acceptance'; line 169 removed; line 170: '    gate = unit.gate_date   # carried in the signed payload: the gate date of the stage 10 CS fact of the same source run whenever that fact carries one (ADMITTED, or GAP for a missing earliest, DC-10); None -> unavailable'. prompts/19 line 41: 'recognition basis' -> 'recognition inputs (gate basis and each earning unit's station gate date, taken by the serializer from the stage 10 CS fact of the same source run whenever that fact carries a gate date: ADMITTED, or GAP for a missing load date, DC-10)'."
+ }
+]

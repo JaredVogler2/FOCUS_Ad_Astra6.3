@@ -1,0 +1,3 @@
+- batch1: read prompt 08 whole; ref 07 whole; YAML 06 cert tables; SQL views 07; fixture page 14; policies; prompts 02/07/09/12/13 interfaces; G13-G15/G24; catalog rows. 19 findings (fixture, gate, interfaces, matcher, ids).
+- batch2: prompt 18/19 consumers, policy refusal code, header case ownership. 3 findings.
+- done: summary written

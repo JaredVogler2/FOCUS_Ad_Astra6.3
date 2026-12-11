@@ -1,0 +1,54 @@
+{
+ "complete": true,
+ "coverage": "Read completely: sql/programmability/07_workforce_eligibility.sql, sql/programmability/11_durations.sql, sql/tests/07_eligibility_test.sql, sql/tests/11_duration_parity_test.sql, docs/reference/07 (all sections incl. §9 SQL and §11 vectors), schema/tables/06 (all tables), schema/tables/05 duration tables. Compared procedure guards/THROW numbers (51201-51207, 51250, 51301) with ref 07, prompt 07, 00_SCHEMA_GUIDE §6 and acceptance A241; columns/CHECKs of TeamInference, pool, qualification, requirement and duration tables against the procedure, views and tests; source tables (BERT_DAILY, DEPT_TEAM_SKILL_REF, MECH_TEAM_INFERRED, ClockObservation, ProducerReceipt) types and keys; roles.yaml and generated grants for the procedure, parity procedure and views; retention path (09_retention.sql, trigger); prompts 06/07/08/09 statements naming these objects; reference 06 G06 and 09 duration_episodes and exact-text rule; policy keys workforce.inference_*, qualifications.projection_horizon_days in rebuild-v1.json and registry; recomputed every §11.7 inference vector, the cap table, and the parity-test and prompt-09 percentile vectors.",
+ "findings_in_ledger": 10,
+ "golden": [
+  {
+   "match": true,
+   "printed": "count 4, mean 25, P50 25, P55 26.5, P75 32.5, P90 37",
+   "recomputed": "h=(n-1)p: P50 25, P55 26.5, P75 32.5, P90 37, mean 25",
+   "what": "duration parity test statistics for episodes 10,20,30,40",
+   "where": "sql/tests/11_duration_parity_test.sql:3"
+  },
+  {
+   "match": true,
+   "printed": "mean 44.5, P50 44.5, P55 45.95, P75 51.75, P90 56.1",
+   "recomputed": "44.5, 44.5, 45.95, 51.75, 56.1",
+   "what": "prompt 09 fixture percentiles 30..59",
+   "where": "prompts/09_DURATIONS_AND_CREW_DEMAND.md:463"
+  },
+  {
+   "match": true,
+   "printed": "PROD-A 2/4, 90.000000, 0.50000000, tie PROD-B 2",
+   "recomputed": "PROD-A 2/4, union 10:00-11:30 = 90 min, 0.5, tie PROD-B 2",
+   "what": "team inference 7100 (tie 2:2, union effort)",
+   "where": "sql/tests/07_eligibility_test.sql:119"
+  },
+  {
+   "match": true,
+   "printed": "PROD-A 1/3, 10.000000, 0.33333333",
+   "recomputed": "1/3 = 0.33333333 (8 dp), effort 10",
+   "what": "team inference 7700 three-way tie",
+   "where": "sql/tests/07_eligibility_test.sql:126"
+  },
+  {
+   "match": true,
+   "printed": "0.166667 / 0.000001",
+   "recomputed": "10 s = 0.1666667 -> 0.166667; 30 us = 0.0000005 -> 0.000001 half away (0.000000 half-even)",
+   "what": "effort rounding 7900/7901",
+   "where": "sql/tests/07_eligibility_test.sql:129-130"
+  },
+  {
+   "match": true,
+   "printed": "N 0,1,2,3,4,7,8,10,20 -> 0,0,1,2,3,5,6,8,17",
+   "recomputed": "floor(85N/100) gives the same",
+   "what": "activation cap table",
+   "where": "docs/reference/07_CERTIFICATION_AND_ELIGIBILITY.md:385-387"
+  }
+ ],
+ "not_covered": "",
+ "notes": "10 findings: 2 BEHAVIOR contradictions with real effect (EffortMinutes rounding vs the one-rounding-rule A222/R9.21; parity view uses collation equality on Team/MinorModel), 2 MISSING (TeamInference purge; person-level synthetic guard / vRoleSlotCoverage), legacy-columns wording, and 5 editorial (test-number collision, broken refs, BERT_DAILY pk).",
+ "statements_checked": 130,
+ "unit": "Q07",
+ "verdicts_in_ledger": 0
+}

@@ -1,0 +1,2 @@
+batch1: sections 1-12 of prompt 13 read; 06 whole; 07 ref 440-530; prompts 07/08/10/12/15/18 interfaces; findings P13-01..08 (A35, A36, cutoff test, MAX_COMBINATIONS, CK_PlanDuty_Travel, WAIT_DUTY_INFEASIBLE, match_crew adapters, memo)
+batch2: domain protocol (prompt 02), DutyKind CARRY_IN, prompt 30 native names, OD-11 ref, Needs header; hand-off to 15/16/17/18 checked; golden recomputed. P13-09..13

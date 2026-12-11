@@ -1,0 +1,58 @@
+[
+ {
+  "case": "111",
+  "ids": [
+   "P15-21",
+   "X-ACC-11",
+   "X-ACC-18",
+   "P14-19"
+  ],
+  "verdict": "TOGETHER",
+  "what": "The round-1 conflict is gone: all four now recommend B, none widens docs/reference/13_ACCEPTANCE_CATALOG.md lines 57 or 123 or prompts/31 line 209, and P14-19 now edits only prompts/14 line 8 ('C46 (economics side: no aircraft filtered; owned by 05, 06)'), consistent with P15-21's 'C46 (complete inventory; owned by stages 05, 06)'. What remains is wording: P15-21's correction of prompts/15 lines 6-7 still qualifies A70 as '(51-aircraft run; owned by 30)', while X-ACC-11 and X-ACC-18 carry the one combined header text with 'A70 (51-aircraft smoke run; full benchmark owned by stage 30)'; the header must be applied once with the combined text. X-ACC-11 and X-ACC-18 are parts of P15-21 (same header, same root cause) and could be folded into it (see case 115).",
+  "file": "prompts/15_WHOLE_FLEET_SCHEDULER.md",
+  "lines": "6-7",
+  "combined": "Replace '**Requirement IDs:** C01, C23, C26, C27, C43, C46, C47, C66 · **Acceptance cases:** A26, A38, A44, A45, A47 / (search paths), A70, A79, A96,' (old text runs from line 6 over the line break after 'A47' into line 7) with '**Requirement IDs:** C01, C08, C11, C13, C17, C20, C21, C22, C23, C26, C27, C38, C43, C46 (complete inventory; owned by stages 05, 06), C47, C66 · **Acceptance cases:** A26 (scheduler side; owned by 11, 18, 21), A38, A44, A45 (scheduler side; owned by 14), A47 (search paths; owned by 18), A70 (51-aircraft smoke run; full benchmark owned by stage 30), A79, A96,'; the '> rows · ' prefix of line 6 and the rest of line 7 from 'A33 (scheduling side: ...' stay unchanged. Apply once for P15-21, X-ACC-11, X-ACC-18 (and X-ACC-14); P15-21's own A70 wording '(51-aircraft run; owned by 30)' is superseded by this text."
+ },
+ {
+  "case": "112",
+  "ids": [
+   "P14-22",
+   "P14-23"
+  ],
+  "verdict": "DISAGREE",
+  "what": "Both append to the Content cell of the focus.PlanAircraftOutcome row on prompts/14 line 462 (P14-22 first, P14-23 after), but they give different CostState values for an aircraft with no open work whose economics are UNKNOWN or UNSUPPORTED: prompts/14 section 6.4 (lines 294-297) tests e.status UNKNOWN/UNSUPPORTED before comp.state NO_OPEN_WORK, so its LineCost is UNKNOWN, and P14-22 stores it as CostState UNKNOWN with the S07 reason, whereas P14-23's sentence stores every NO_OPEN_WORK completion with 'CostState = ZERO' unconditionally. The reconciling note (P14-22's order is right; P14-23 must not take precedence for unpriced aircraft) has not been written into P14-23's correction, which is unchanged. Fix: in P14-23's sentence replace '`CostState = ZERO`' by '`CostState` as projected in the sentence before (ZERO when its economics are KNOWN or ZERO; UNKNOWN with its S07 reason when they are UNKNOWN or UNSUPPORTED)', then append both sentences once, P14-22's first."
+ },
+ {
+  "case": "113",
+  "ids": [
+   "P14-22",
+   "Y07-06"
+  ],
+  "verdict": "AGREE",
+  "what": "P14-22's reason clause is now written for Y07-06's default (a) (CostUnknownReason = LineCost.reason, the S07 FirstUnknownReason code or COMPLETION_UNKNOWN), with the UNSUPPORTED_TERM wording only as the (b) alternative, and Y07-06 items (5)-(7) name exactly that sentence and that (b) variant; both keep the state mapping (UNSUPPORTED -> UNKNOWN) and P14-22 leaves schema 09 line 411 to Y07-06. No entry settles the open owner question on its own."
+ },
+ {
+  "case": "114",
+  "ids": [
+   "P15-25",
+   "P15-06"
+  ],
+  "verdict": "TOGETHER",
+  "what": "No conflict: P15-25 inserts the stage-06 build_scale_fixture(n) clause at the start of prompts/15 line 124 and P15-06 rewrites the rest of the same sentence (one JSON per size under --out DIR); P15-25's ruling now states the combined text and drops the stage-01 fallback. P15-06's own correction still gives line 124 without the generator clause, so the line must be edited once with the combined text below. P15-06's other edits (lines 118, 430, prompts/30 line 52) and P15-25's edits (1)-(2) do not overlap.",
+  "file": "prompts/15_WHOLE_FLEET_SCHEDULER.md",
+  "lines": "124",
+  "combined": "'`benchmark` runs each size in its own process and writes `evidence/<stage>/benchmark_*.json`.' -> '`benchmark` builds each fleet with stage 06's `build_scale_fixture(n)`, runs each size in its own process and writes one JSON per size under `--out DIR` (both purposes are run for each size; stage 30 adds the production and pipeline suites and `--engine`).'"
+ },
+ {
+  "case": "115",
+  "ids": [
+   "X-ACC-11",
+   "P15-21"
+  ],
+  "verdict": "SAME",
+  "what": "X-ACC-11 is the A45/A70 part of P15-21: same side A (prompts/15 header lines 6-7), same root cause (the header claims cases the catalog gives to other stages), same reading B with no catalog or prompt-31 change; X-ACC-11's ruling itself says it is part of P15-21. Fold it into P15-21. Their corrections still word the A70 qualifier differently on the same line (P15-21 '(51-aircraft run; owned by 30)', X-ACC-11 '(51-aircraft smoke run; full benchmark owned by stage 30)'), so the folded entry carries the one combined header text below (TOGETHER).",
+  "file": "prompts/15_WHOLE_FLEET_SCHEDULER.md",
+  "lines": "6-7",
+  "combined": "Replace '**Requirement IDs:** C01, C23, C26, C27, C43, C46, C47, C66 · **Acceptance cases:** A26, A38, A44, A45, A47 / (search paths), A70, A79, A96,' (old text runs from line 6 over the line break after 'A47' into line 7) with '**Requirement IDs:** C01, C08, C11, C13, C17, C20, C21, C22, C23, C26, C27, C38, C43, C46 (complete inventory; owned by stages 05, 06), C47, C66 · **Acceptance cases:** A26 (scheduler side; owned by 11, 18, 21), A38, A44, A45 (scheduler side; owned by 14), A47 (search paths; owned by 18), A70 (51-aircraft smoke run; full benchmark owned by stage 30), A79, A96,'; the '> rows · ' prefix of line 6 and the rest of line 7 from 'A33 (scheduling side: ...' stay unchanged. Apply once for P15-21, X-ACC-11, X-ACC-18 (and X-ACC-14); P15-21's own A70 wording '(51-aircraft run; owned by 30)' is superseded by this text."
+ }
+]

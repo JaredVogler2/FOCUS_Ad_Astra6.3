@@ -1,0 +1,33 @@
+{
+ "complete": true,
+ "coverage": "All 20 tables of schema/tables/06_focus_snapshot_workforce.yaml (purpose, grain, writer/readers, lifecycle, retention, every column comment, CHECK lists, keys, FKs, indexes, rules) against: the rest of the YAML; docs/reference/07 (all sections incl. state lists, reason codes, worked examples, open decisions); docs/reference/06 G11-G19 (shifts, OT, crew, pools, activation cap); docs/reference/09 §4.8-4.9 dataset rows; 10_PIPELINE retention table; 03_POLICY_REGISTRY retention key; 04 decisions (D-25, OD-09/10, DEC-38, X-list); docs/sql/00_SCHEMA_GUIDE §3-§7; fixtures/policies rebuild-v1 and shift-fixture-v1 keys cited in comments; sql/programmability/07_workforce_eligibility.sql, 09_retention.sql, generated TeamInference seal trigger; sql/tests/07_eligibility_test.sql assertions; schema/roles.yaml grants; 05 and 02 YAML where referenced (SnapshotPhase, TotalMechanics, ClockObservation, ShiftRoster).",
+ "findings_in_ledger": 14,
+ "golden": [
+  {
+   "match": true,
+   "printed": "N = 0, 1, 2, 10 → 0, 0, 1, 8",
+   "recomputed": "floor(85*N/100) = 0, 0, 1, 8",
+   "what": "activation cap examples",
+   "where": "schema/tables/06_focus_snapshot_workforce.yaml line 321"
+  },
+  {
+   "match": true,
+   "printed": "forecast N 10, cap 8",
+   "recomputed": "floor(850/100) = 8",
+   "what": "virtual pool forecast cap",
+   "where": "docs/reference/07 line 404"
+  },
+  {
+   "match": true,
+   "printed": "0 0 1 2 3 5 6 8 17 for N 0 1 2 3 4 7 8 10 20",
+   "recomputed": "0 0 1 2 3 5 6 8 17",
+   "what": "cap table",
+   "where": "docs/reference/07 line 387"
+  }
+ ],
+ "not_covered": "",
+ "notes": "14 findings. Main behavior ones: future-day attendance rule (Y06-01), bundle identity vs per-bundle origin (Y06-02), MIXED_SUPERINTENDENT meaning (Y06-03), snapshot-projection and team-inference retention rules plus missing TeamInference purge procedure (Y06-05..07), roster site check (Y06-08), synthetic heads in forecast N vs 06 G19 (Y06-09).",
+ "statements_checked": 260,
+ "unit": "Y06",
+ "verdicts_in_ledger": 0
+}
