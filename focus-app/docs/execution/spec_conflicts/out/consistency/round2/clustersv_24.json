@@ -1,0 +1,59 @@
+[
+ {
+  "case": "116",
+  "ids": [
+   "P15-21",
+   "X-ACC-11",
+   "X-ACC-14"
+  ],
+  "verdict": "TOGETHER",
+  "what": "No conflict in substance: all three take the catalog's side (B/A), leave catalog and prompt 31 unchanged, and add the same eight C ids and the same A45 qualifier to prompt 15's header. But P15-21's stored correction still writes 'A70 (51-aircraft run; owned by 30)' while X-ACC-11 now writes 'A70 (51-aircraft smoke run; full benchmark owned by stage 30)' inside its full combined header text, and X-ACC-14 adds the eight ids to the same line 6; applied in sequence the old texts no longer match and the ids would be added twice. Apply X-ACC-11's combined header text once (it contains P15-21's text with the merged A70 qualifier and X-ACC-14's eight ids); P15-21's stored A70 wording should be updated to match.",
+  "file": "prompts/15_WHOLE_FLEET_SCHEDULER.md",
+  "lines": "6-7",
+  "combined": "'**Requirement IDs:** C01, C23, C26, C27, C43, C46, C47, C66 · **Acceptance cases:** A26, A38, A44, A45, A47 (search paths), A70, A79, A96,' -> '**Requirement IDs:** C01, C08, C11, C13, C17, C20, C21, C22, C23, C26, C27, C38, C43, C46 (complete inventory; owned by stages 05, 06), C47, C66 · **Acceptance cases:** A26 (scheduler side; owned by 11, 18, 21), A38, A44, A45 (scheduler side; owned by 14), A47 (search paths; owned by 18), A70 (51-aircraft smoke run; full benchmark owned by stage 30), A79, A96,' (the old text runs over the line break after 'A47'; the rest of line 7, 'A33 (scheduling side: ...', is unchanged). Apply once for P15-21, X-ACC-11, X-ACC-18 and the prompt-15 part of X-ACC-14; X-ACC-14's edits to prompts 04, 12, 19, 20, 22, 26 and 27 stay separate."
+ },
+ {
+  "case": "117",
+  "ids": [
+   "X-ACC-18",
+   "X-ACC-11",
+   "P15-21",
+   "X-ACC-14"
+  ],
+  "verdict": "TOGETHER",
+  "what": "X-ACC-18 and X-ACC-11 now carry exactly the combined header text the reconciling judge asked for (A26 '(scheduler side; owned by 11, 18, 21)', merged A70 qualifier, X-ACC-14's eight ids), and X-ACC-18 no longer widens catalog line 123 or prompt 31 line 209. P15-21's stored correction has not been updated and still writes 'A70 (51-aircraft run; owned by 30)', and X-ACC-14 lists the eight ids separately for line 6, so the four corrections still meet in the same lines with different wording. Apply the one combined text once; it supersedes P15-21's stored A70 wording.",
+  "file": "prompts/15_WHOLE_FLEET_SCHEDULER.md",
+  "lines": "6-7",
+  "combined": "'**Requirement IDs:** C01, C23, C26, C27, C43, C46, C47, C66 · **Acceptance cases:** A26, A38, A44, A45, A47 (search paths), A70, A79, A96,' -> '**Requirement IDs:** C01, C08, C11, C13, C17, C20, C21, C22, C23, C26, C27, C38, C43, C46 (complete inventory; owned by stages 05, 06), C47, C66 · **Acceptance cases:** A26 (scheduler side; owned by 11, 18, 21), A38, A44, A45 (scheduler side; owned by 14), A47 (search paths; owned by 18), A70 (51-aircraft smoke run; full benchmark owned by stage 30), A79, A96,' (the old text runs over the line break after 'A47'; the rest of line 7, 'A33 (scheduling side: ...', is unchanged). Apply once for P15-21, X-ACC-11, X-ACC-18 and the prompt-15 part of X-ACC-14; X-ACC-14's edits to prompts 04, 12, 19, 20, 22, 26 and 27 stay separate."
+ },
+ {
+  "case": "118",
+  "ids": [
+   "X-ACC-18",
+   "P15-21"
+  ],
+  "verdict": "SAME",
+  "what": "The round-1 conflict is resolved: X-ACC-18 now recommends B (not BOTH_COMPATIBLE), drops its edits to catalog line 123 and prompts/31 line 209, and qualifies A26 in prompt 15's header with exactly P15-21's text 'A26 (scheduler side; owned by 11, 18, 21)'; both say stage 15 does not own A26. X-ACC-18 is the A26 part of P15-21 (same header line, same root cause, same answer) and should be folded into P15-21. The only remaining difference is wording of the shared header edit (A70 qualifier), which is the TOGETHER edit of cases 116/117 on prompts/15 lines 6-7."
+ },
+ {
+  "case": "119",
+  "ids": [
+   "X-FIX-05",
+   "P15-25"
+  ],
+  "verdict": "SAME",
+  "what": "Both are the one difference 'no stage builds the template scale-fleet generator' (prompt 17 line 74 says stage 01, prompt 30 lines 39/97 say stage 06). Both now decide stage 06 with needs_owner=false (X-FIX-05 records it as side B, P15-25 as side A because its sides are framed differently, but the substance is identical) and carry edits (1)-(3) word for word, including the combined prompts/15 line 124 text with P15-06, so applying once adds a single row to prompts/06 section 4. They should be folded into one entry (P15-25, which already absorbs P30-04 and X-FIX-06); no conflict remains."
+ },
+ {
+  "case": "120",
+  "ids": [
+   "SJ-03",
+   "P17-10"
+  ],
+  "verdict": "TOGETHER",
+  "what": "No conflict in substance: both keep the single seed 2601027 of page 14 and P17-10 now builds on SJ-03 instead of reintroducing 20261026. But both correct prompts/17 line 222 with different end texts (SJ-03: '\"fleet\": \"scale100-seed2601027\"'; P17-10: '\"fleet\": \"scale_100\", \"seed\": 2601027'), so line 222 must be applied as one edit with P17-10's form. SJ-03's prompt 30 edits (lines 127, 230) and P17-10's line 303 edit are separate and untouched.",
+  "file": "prompts/17_PLAN_REPAIR_AND_SEARCH_BUDGET.md",
+  "lines": "222",
+  "combined": "'\"fleet\": \"scale100-seed20261026\"' -> '\"fleet\": \"scale_100\", \"seed\": 2601027' (rest of line 222 unchanged; matches the form of prompts/30 line 230 after SJ-03's change there to '\"seed\": 2601027')."
+ }
+]

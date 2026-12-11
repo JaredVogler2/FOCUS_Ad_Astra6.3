@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 6,
+ "findings_in_ledger": 7,
+ "judged": 7,
+ "notes": "Seen, not in packet: (1) ROSTER_TEAM_MISSING is a PERSON BLOCKS_EXECUTABLE readiness gap in docs/reference/09_DATA_SOURCES.md line 917 but a SnapshotWorkforceNote note in schema/tables/06_focus_snapshot_workforce.yaml line 766 and prompts/07_WORKFORCE_AND_POOLS.md line 499. (2) prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md lines 225-229 run propagate after all steps incl. economics and incumbent, while prompts/11_PRECEDENCE_REWORK_AND_PARTS.md section 6.1 (line ~399-403) puts propagate (12) before economics (13) and incumbent (14). (3) prompt 06 payload example lines 296-297 has no 'pools' section though PoolsStep returns section 'pools' (prompts/07 line 183). SO-03: first reader cited X-CLI-13, which does not exist in the spec. SO-07: OD-15/OD-17 live_effect not marked INFO, so default BLOCKS_EXECUTABLE would apply if raised in planning snapshots.",
+ "partly": 1,
+ "refuted": 0,
+ "unit": "SO",
+ "verdicts_in_ledger": 7
+}

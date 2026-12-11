@@ -1,0 +1,55 @@
+[
+ {
+  "case": "006",
+  "ids": [
+   "X-FIX-02",
+   "P01-14"
+  ],
+  "verdict": "AGREE",
+  "what": "The concern was that X-FIX-02's demo scope string must match the ruling on X-FIX-01; X-FIX-01 is folded into P01-14, which recommends side A and corrects prompts/03 line 90 from `DEMO-787` to `SITE=DEMO;PROGRAM=787`, the same key X-FIX-02 puts into the stage 21-23 gate commands. The corrections touch different files and lines (prompts/03 line 90 versus prompts/21 lines 352-353, prompts/22 lines 419-421, prompts/23 line 349), so nothing has to be combined."
+ },
+ {
+  "case": "007",
+  "ids": [
+   "R02-01",
+   "P01-17",
+   "P03-06",
+   "R09c-11"
+  ],
+  "verdict": "DISAGREE",
+  "what": "R02-01 makes `rates` a FOCUS_ROLE value: it adds `rates` to docs/reference/03_POLICY_REGISTRY.md line 439 and docs/reference/10_PIPELINE_AND_OPERATIONS.md line 170, and requires the prompt 03 FOCUS_ROLE row to carry it. P01-17 rules that `rates` is an operator session and not a FOCUS_ROLE value. It rewrites docs/reference/02_ARCHITECTURE.md line 42 to '| rates (operator session; not a `FOCUS_ROLE` value) | ...' and leaves `rates` out of prompts/03 lines 59, 106 and 248. Both are in force and settle the same question in opposite ways, so one decision is needed. P03-06 is written to follow whichever way the decision goes. R09c-11 already follows R02-01: its new page-10 row gives the role 'rates (`focus_rate_loader`)' and leaves the role lists to R02-01. The files favour R02-01. 02 line 28 requires one role and its own SQL login per process, and line 31 heads the table 'Process (`FOCUS_ROLE`)'. Line 42 writes `rates` in backticks like the other role values, while 'producers' is unquoted. schema/roles.yaml lines 75-78 define focus_rate_loader. If R02-01 prevails, P01-17 must drop its line-42 rewording and add `rates` to its lists at prompts/03 lines 59 and 248."
+ },
+ {
+  "case": "008",
+  "ids": [
+   "R03-01",
+   "R03-07",
+   "WB-06",
+   "WB-09",
+   "P01-20"
+  ],
+  "verdict": "AGREE",
+  "what": "The P01-20 correction now in force builds the one-reader scan in stage 01: modules not yet built are reported pending, and stage 31 fails on any key still pending (prompt 01 and prompt 31 rows plus registry line 656). The wrong-consumer cells therefore do break a real test, which is what R03-01, R03-07, WB-06 and WB-09 assume when they class themselves BEHAVIOR. R03-01's remark that no prompt builds the scan is out of date but changes nothing. The corrections edit disjoint lines of 03_POLICY_REGISTRY.md: 160/166, 77-79/228, 121/123, 145/147 for the consumer cells and 653/656 for P01-20. They agree."
+ },
+ {
+  "case": "009",
+  "ids": [
+   "P01-20",
+   "WB-09"
+  ],
+  "verdict": "AGREE",
+  "what": "WB-09 treats the consumer scan at docs/reference/03_POLICY_REGISTRY.md line 656 as a binding stage-01 test. P01-20 now keeps that test in stage 01: it adds the row to prompt 01 section 9, reports unbuilt modules as pending, and adds a stage-31 closing row that fails on anything still pending. Both name stage 01 as where the scan is built and runs, and their edits touch different lines (145/147 versus 653/656 plus the prompt rows)."
+ },
+ {
+  "case": "010",
+  "ids": [
+   "P01-20",
+   "X-POL-V01"
+  ],
+  "verdict": "TOGETHER",
+  "what": "Both corrections edit the same bullet, docs/reference/03_POLICY_REGISTRY.md line 656. P01-20 appends the pending/stage-31 sentence after 'nowhere else for rules.', and X-POL-V01 inserts a Gridiron parenthesis before that full stop, so they must go in as one edit. There is no conflict in substance, because P01-20 explicitly leaves the Gridiron handling to X-POL-V01. However, the test rows P01-20 adds (prompt 01 section 9, its item 5; prompt 31 section 9, its item 7) say only 'each key is read in its named consumer module and in no other module'. That wording would fail for the 60 Gridiron keys. Both rows should carry the same clause: '(Gridiron keys: the key string is read only in `focus/gridiron/policy.py` and its accessor is used for rules only in the named module)'. X-POL-V01's separate §4a intro sentence after line 313 is unaffected.",
+  "file": "docs/reference/03_POLICY_REGISTRY.md",
+  "lines": "656",
+  "combined": "- `::test_every_key_has_one_consumer_module_that_reads_it` — a static scan finds each key read in its named module and nowhere else for rules (Gridiron keys: the key string is read only in focus/gridiron/policy.py and its accessor is used for rules only in the named module). A key whose named module is not built yet is reported pending, not failed; stage 31 fails on any key still pending."
+ }
+]

@@ -2,56 +2,67 @@
  {
   "case": "036",
   "ids": [
-   "P07-08",
-   "P07-09",
-   "P07-12"
+   "SM-01",
+   "P19-16",
+   "Q03-06",
+   "P18-10",
+   "P20-02"
   ],
-  "verdict": "TOGETHER",
-  "what": "No conflict in substance: all three keep WORKFORCE_CONFLICT as one PERSON BLOCKS_EXECUTABLE gap, move ROSTER_TEAM_MISSING to the notes row and add ASSIGNMENT_FEED_EMPTY and TEAM_INFERENCE_STALE as RUN rows. But P07-09's stored correction still rewrites line 917 with its own text (the old row minus ROSTER_TEAM_MISSING, three conflict kinds kept as codes), which would overwrite P07-08's two-row text if applied separately; P07-08 already folds P07-09's removal in. Apply as one edit of 09 lines 917-920: P07-08's line 917 text, P07-12's two rows after line 918, and P07-09's insertion of ROSTER_TEAM_MISSING into line 920 (once); P07-09's own line-917 text is then dropped. P07-08's further edits (07 line 623, prompt 07 line 492) are unaffected; line 918 itself is left to P07-10.",
-  "file": "docs/reference/09_DATA_SOURCES.md",
-  "lines": "917-920 (replace 917 by two rows; keep 918; insert two rows after 918; keep 919; edit 920)",
-  "combined": "| `WORKFORCE_CONFLICT` | PERSON | BLOCKS_EXECUTABLE | — | one gap per person with an admission conflict; `Detail` = the sorted distinct problems `ASSIGNMENT_CONFLICT`, `ROSTER_CONFLICT`, `ROSTER_ASSIGNMENT_MISMATCH` (conflict kinds, not gap codes); the person is in no pool on any day (§4.8; `07` §5.3) |\n| `ROSTER_SHIFT_UNDEFINED` | PERSON | BLOCKS_EXECUTABLE | — | roster shift not 1, 2 or 3; row not admitted (§4.8; `07` §2.3) |\n| `ATTENDANCE_FEED_EMPTY` | TEAM | BLOCKS_EXECUTABLE | — | no attendance rows for the production day (§4.8) |   [line 918 unchanged here; reworded by P07-10]\n| `ASSIGNMENT_FEED_EMPTY` | RUN | BLOCKS_EXECUTABLE | — | `person_team_map` has no in-scope row (empty, or only `IN_SCOPE = 0`) (§4.8; `07` §5.3) |\n| `TEAM_INFERENCE_STALE` | RUN | INFO | — | any team-inference label is stale (§4.8; `07` §5.7) |\n[line 919 AIRCRAFT_NOT_MAPPED ... row unchanged]\nLine 920: in 'Notes (INFO, counted): ...', '`AVAILABILITY_EXCEPTION_UNUSABLE`, `CARRY_IN_PERSON_UNKNOWN`' -> '`AVAILABILITY_EXCEPTION_UNUSABLE`, `ROSTER_TEAM_MISSING`, `CARRY_IN_PERSON_UNKNOWN`'"
+  "verdict": "SAME",
+  "what": "No conflict in substance: SM-01, P19-16/Q90-03 and Q03-06 now carry word-for-word the same texts for prompts/20 line 258, prompts/19 line 160 and 03_publication.sql line 247 (naming the stager), and P18-10's inserted line after prompts/19 line 106 plus ', incumbent=inc' on 107/110/115 fits SM-01's stager re-read after line 112 (different lines); P20-02's prompts/20 'Grants exercised' insertion (line 267) and SM-01's line-264 edit also do not overlap. SAME: Q03-06 is the same difference as P19-16/Q90-03 (same three passages against the same roles.yaml matrix, side A being the generated grant of that matrix, identical correction - Q03-06's own reason says so) and should be folded into that group. TOGETHER still applies: schema/roles.yaml line 36 (SM-01 adds focus.vIncumbentAtHead, P20-02 adds focus.PipelineRun, focus.PipelineStep; SM-01's replacement text omits P20-02's tables) and docs/sql/00_SCHEMA_GUIDE.md line 84 stager 'May' cell (each appends a clause) must each be one combined edit, given below; then python tools/schema_tool.py generate.",
+  "file": "schema/roles.yaml; docs/sql/00_SCHEMA_GUIDE.md",
+  "lines": "schema/roles.yaml 36; docs/sql/00_SCHEMA_GUIDE.md 84",
+  "combined": "schema/roles.yaml line 36 -> '    select: [focus.CandidatePlan, focus.ValidationReceipt, focus.Snapshot, focus.Policy, focus.PlanStage, focus.SourceRun, focus.PipelineRun, focus.PipelineStep, focus.vIncumbentAtHead]   # PipelineRun/PipelineStep: its own step bookkeeping (P20-02); vIncumbentAtHead: the accepted incumbent for E_COMMITMENT on READBACK (view only; no grant on focus.PlanHead or focus.PublishedPlan)'. docs/sql/00_SCHEMA_GUIDE.md line 84 -> '| `focus_stager` | Private stage and readback | EXECUTE `usp_StagePlan`, `usp_ReadPlanStage`, `usp_RecordValidation`; SELECT `focus.vIncumbentAtHead` (the accepted incumbent for the READBACK commitment check); EXECUTE the pipeline-control procedures for its own steps and runs | sign or accept |'."
  },
  {
   "case": "037",
   "ids": [
-   "R07b-03",
-   "P07-08"
+   "P19-05",
+   "P19-06"
   ],
-  "verdict": "AGREE",
-  "what": "P07-08 settles on one WORKFORCE_CONFLICT gap per person (not separate gaps per conflict kind), which is exactly the premise of R07b-03's main correction (06 line 215: MEMBERSHIP_CONFLICT -> WORKFORCE_CONFLICT). The conditional alternative in R07b-03's parenthesis therefore does not apply and can be deleted from its correction; the two corrections touch different files."
+  "verdict": "TOGETHER",
+  "what": "No conflict: P19-05 replaces the signature at the start of prompts/19 line 45 (adds `*, until=...` and the stager/signer note) and P19-06 appends a sentence after '`recover(idempotency_key)`' on the same line; both must be applied as one edit of line 45 (keep the period after `recover(idempotency_key)` before P19-06's sentence). P19-05's line-105 `def publish(candidate_id, purpose, key, *, until)` and P19-06's lines 127-128 (record_accepted_plan after finalize, inside the signer block, returning the receipt in the result) touch different lines and fit, since until=\"readback\" returns before the signer block. Minor: the new `\"readback\"|\"accepted\"` sits inside a Markdown table cell, as the existing CLI row at line 47 already does; write `\\|` if the table must render.",
+  "file": "prompts/19_PUBLICATION_AND_DISPATCH.md",
+  "lines": "45",
+  "combined": "| `focus/publication/service.py` | `Publisher.publish(candidate_id, purpose, idempotency_key, *, until=\"readback\"|\"accepted\") -> PublishResult` (stager stops after READBACK; signer resumes from the stage) orchestrating §6.1 with role-separated steps; `recover(idempotency_key)`. For the purpose in `forecast.delivery_commitment_purpose`, `publish` itself calls stage 16's `DeliveryCommitments.record_accepted_plan(plan_id, projections)` — only after that plan's finalize committed — and returns its `DeliveryReceipt` in the result; stage 19 builds no recorder of its own. |"
  },
  {
   "case": "038",
   "ids": [
-   "R07a-V01",
-   "P07-12"
+   "X-MOD-21",
+   "P20-17",
+   "P19-05",
+   "P19-06"
   ],
   "verdict": "SAME",
-  "what": "Both record the absence of TEAM_INFERENCE_STALE from the closed gap catalog of 09 section 8 (same root cause, same B side) and propose the same row after line 918 (RUN, INFO, 'any team-inference label is stale'); P07-12 says expressly that its second row is R07a-V01's edit, applied once. R07a-V01 is a subset of P07-12 and should be folded into it (same_as), using P07-12's wording with backticks ('`07` §5.7'), so the row is added only once."
+  "what": "The concern is met: X-MOD-21 and P20-17 now carry identical texts for prompts/20 lines 41 and 193; line 193 uses `publication.publish(candidate_id, purpose, key, until=\"accepted\")` as P19-05 sets for lines 38, 190 and 191, and line 41 says the receipt is returned 'in the `PublishResult`', matching P19-05's result name and P19-06's line-45 sentence and outline (`return result` with the DeliveryReceipt; one recorder, stage 16's record_accepted_plan, one caller, publish). SAME: X-MOD-21 is the delivery-observation half of P20-17 (same prompts/20 line-41 passage, same root cause, same correction); fold X-MOD-21 into P20-17, which additionally carries the verify(plan_id) half delegated to P19-08. Also TOGETHER for prompts/19 line 45 between P19-05 and P19-06 (combined text in case 037).",
+  "file": "",
+  "lines": "",
+  "combined": ""
  },
  {
   "case": "039",
   "ids": [
-   "P08-01",
-   "P08-04",
-   "P08-03",
-   "P08-06"
+   "P19-05",
+   "P19-23"
   ],
   "verdict": "TOGETHER",
-  "what": "The judge's concern did not come true: P08-04 makes the fixture revocation effective 2026-10-25 (PROD-A 8's C, as a revocation event), P08-03 only rewrites the expiry variant, and P08-06 only changes the keys (DEMO-A1-08 -> 9000008, ROOT5 -> DEMO-1305-ROOT5); none sets the revocation to 2026-10-29T12:00Z, so P08-01 (DOES_NOT_STAND) holds and the gate interval need not move. The leftover correction shown under P08-01 (line 558 '--end ...12:00:00Z' -> '18:30:00Z') belongs to the overturned reading and should be dropped, not merged with P08-06's edit of the same line 558. P08-03 and P08-04 both edit page 14 line 74 (different phrases) and must be applied as one edit.",
-  "file": "docs/reference/14_SYNTHETIC_FIXTURES.md",
-  "lines": "74",
-  "combined": "Variants: one holding expires 2026-10-26 (valid for all shift-2 work of that day, overtime included; EXPIRES_DURING_INTERVAL only for work that crosses local midnight 2026-10-27T04:00Z, i.e. the S3 that starts 23:00 that day; EXPIRED from 2026-10-27 S1), one revoked by a REVOKED holding event effective 2026-10-25, before the data cut (PROD-A 8's certificate C; the holding row stays ACTIVE, so the reason is REVOKED, not STATUS_REVOKED), one valid from 2026-11-01"
+  "what": "No conflict in substance: P19-23 rules on which role serializes and runs DETACHED and does not decide the publish argument list, while P19-05 sets `(candidate_id, purpose, key, until=...)`. But P19-23's own correction still writes line 190 as '`publication.publish(candidate, until=\"readback\")` from the stager boundary: ...', the old call shape; only P19-05 carries the combined text and says P19-23's text is not applied separately, so P19-23's correction should point to it. Line 191 takes P19-05's form alone; P19-23's edits of line 189 and page 10 line 45 are separate and unaffected.",
+  "file": "prompts/20_PRESHIFT_PIPELINE.md",
+  "lines": "190",
+  "combined": "| `stage_readback_executable` | `publication.publish(candidate_id, purpose, key, until=\"readback\")` from the stager boundary: stages exactly the bytes whose sha the DETACHED receipt names; records only READBACK | `{stage_id, readback_validation_id, status}` |"
  },
  {
   "case": "040",
   "ids": [
-   "P08-02",
-   "P08-08",
-   "X-FIX2-01"
+   "P19-05",
+   "X-MOD-21",
+   "P20-17"
   ],
-  "verdict": "DISAGREE",
-  "what": "P08-08 (recommend B) rules that the one requirements-unknown fixture job is a rework job and rewrites prompt 08 line 564 to drop 'TST6B `UNKNOWN`' in favour of 'the one rework job without requirement rows `UNKNOWN`' citing page 14 section 4; X-FIX2-01 rules that this job is support job TST6B and rewrites page 14 lines 77-78 to say so (the rework-NC form of A14 being a unit test vector). Applied together, prompt 08 line 564 would cite page 14 for a rework job that page 14 no longer names. X-FIX2-01's reading is the one that keeps the '1 blocked' count and ROOT3's propagation consistent, so P08-08 should flip to keeping TST6B: line 564 -> '(and `14_SYNTHETIC_FIXTURES.md` §4: ROOT5 `(B OR C) AND (A)`, PSC6 `AFFIRMATIVELY_NONE`, TST6B `UNKNOWN`)'. Separately, P08-02 (line 78) and X-FIX2-01 (lines 77-78) edit the same sentence of page 14 and must be one edit: '... except the support job TST6B on line 1306 with neither (blocked unknown, A14; the rework-NC form of A14 is a unit test vector, reference 07 §11.1, not a base-fixture job) and one job with an approved alternative group: 1305/`ROOT5` requires `A` plus the approved OR group G1 {`B`, `C`}, bundle `(B OR C) AND (A)` (A12; `07` §11.1); the true-substitution case of A244 is a test vector (`07` §11.1, §11.4), not a job of this fixture.'"
+  "verdict": "SAME",
+  "what": "Settled: the line-193 text of X-MOD-21/P20-17 now writes `publication.publish(candidate_id, purpose, key, until=\"accepted\")`, the same call shape P19-05 gives lines 38, 190 and 191, and line 41 uses `PublishResult`; every line named has one text (lines 41/193 identical in X-MOD-21 and P20-17, applied once; line 190 combined with P19-23 per case 039), nothing rests on a removed text and no owner question is open. SAME: X-MOD-21 duplicates the delivery-observation half of P20-17 (same passage, root cause and correction) and should be folded into P20-17, as in case 038.",
+  "file": "",
+  "lines": "",
+  "combined": ""
  }
 ]

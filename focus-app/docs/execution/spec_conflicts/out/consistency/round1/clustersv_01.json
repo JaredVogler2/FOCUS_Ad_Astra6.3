@@ -1,0 +1,68 @@
+[
+ {
+  "case": "001",
+  "ids": [
+   "P01-01",
+   "WB-34"
+  ],
+  "verdict": "SAME",
+  "what": "Both groups set prompts/01 lines 213 (loader rule) and 291 (test) against OD-20's gridiron.enabled, which is fixture_default in gridiron-v1.json; both recommend B on the same basis (04 line 268, the bundle, 03 lines 317/409, 12 line 98) and both add an OD-20 exception to the same two lines. Only the wording differs (P01-01 words line 213 at length and line 291 as a parenthesis; WB-34 words line 291 at length and line 213 as 'the same exception'). Fold WB-34 (with X-DEC-02, X-POL-03) into P01-01 and keep the one combined edit below.",
+  "file": "prompts/01_PROGRAM_SETUP_AND_POLICY_REGISTRY.md",
+  "lines": "213, 291",
+  "combined": "Line 213: 'every key listed must exist in the merged `values` with authority `open_decision`' -> 'every key listed must exist in the merged `values` with authority `open_decision`, except OD-20 `gridiron.enabled`, which stays `fixture_default` until a live revision relabels it `owner_decision` (04 OD-20, 12 §3.1)'. Line 291: 'THEN every key in every `open_decisions[].keys` has authority `open_decision`' -> 'THEN every key in every `open_decisions[].keys` has authority `open_decision`, except OD-20 `gridiron.enabled` (`fixture_default`, 04 OD-20)'."
+ },
+ {
+  "case": "002",
+  "ids": [
+   "R09a-13",
+   "P01-04",
+   "X-DEC-04",
+   "P01-05"
+  ],
+  "verdict": "DISAGREE",
+  "what": "All four rewrite docs/reference/09_DATA_SOURCES.md lines 169-170 and 896 with different texts, and they differ on which codes the gap catalogue holds: R09a-13 bases the list on 04 §3 ('OD-02 … OD-21', no DEC ids) and X-DEC-04 makes row 896 'each open `OD-nn` of the bundles' (no DEC ids, though its line 169 says 'every id in a bundle's open_decisions'), while P01-04 ('OD-nn, DEC-nn') and P01-05 (OD-02 … OD-21 plus DEC-11/26/31/32/33) include the DEC gaps; since prompt 06 line 66 builds GAP_CATALOG exactly from row 896, applying X-DEC-04's or R09a-13's text would drop the DEC gaps that P01-05 adds. On the effect class they agree (bundle class, BLOCKS_EXECUTABLE when none is named). Resolution: one combined edit (below) that includes the DEC ids; X-DEC-04's 04 edit (append '(gap INFO)' to OD-11/12/14/16/18) is a subset of WB-07/X-POL-10's, which P01-04 adopts, and P01-05's schema description edit (04_focus_source_runs.yaml line 137) stands alone.",
+  "file": "docs/reference/09_DATA_SOURCES.md",
+  "lines": "169-170, 896",
+  "combined": "docs/reference/09_DATA_SOURCES.md lines 169-170: '(`OD-02` … `OD-19`, scope `POLICY`, effect `BLOCKS_EXECUTABLE`) with the specific live effect listed in `04_DECISIONS_AND_LESSONS.md`' -> '(every id in a bundle's `open_decisions`: each decision still open in 04 §3, `OD-02` … `OD-21`, and `DEC-11`, `DEC-26`, `DEC-31`, `DEC-32`, `DEC-33`; scope `POLICY`; effect = the class named in the decision's `live_effect` text, `BLOCKS_EXECUTABLE` when it names none; detail = that text, mirrored in `03_POLICY_REGISTRY.md` §5)'. Line 896: '| `OD-02` … `OD-19` | POLICY | BLOCKS_EXECUTABLE | per decision |' -> '| each open decision id of the active bundles (`OD-02` … `OD-21` while open, `DEC-11`, `DEC-26`, `DEC-31`, `DEC-32`, `DEC-33`) | POLICY | per decision (`live_effect`, 03 §5: INFO where stated, else BLOCKS_EXECUTABLE) | per decision |'."
+ },
+ {
+  "case": "003",
+  "ids": [
+   "WB-08",
+   "P01-04",
+   "X-DEC-04"
+  ],
+  "verdict": "DISAGREE",
+  "what": "On the effect class they agree: WB-08 rewrites only the OD-11 sentence in rebuild-v1.json line 1219 and 03 line 400 and keeps 'Gap OD-11 (scope POLICY, INFO)', and P01-04 and X-DEC-04 both give OD-11, 12, 14, 16, 18-21 INFO from the bundles; their 04 edits (X-DEC-04: append '(gap INFO)' to OD-11/12/14/16/18; P01-04 via WB-07/X-POL-10: the same plus OD-19 and lines 243-244) are compatible, WB-08 touches no 04 line. The conflict is the one of case 002: P01-04 and X-DEC-04 rewrite 09 lines 169-170 and 896 differently, and X-DEC-04's row 896 ('each open `OD-nn` of the bundles') leaves out the DEC gaps that P01-04's row ('OD-nn, DEC-nn') catalogues. Apply the combined 09 text given in case 002. Minor: WB-08 reads X-05 as general (register text beats bundle text), P01-04/X-DEC-04 read it as limited to OD-02/03/05/08; outcomes do not differ here because the register row for OD-11 gets '(gap INFO)'.",
+  "file": "docs/reference/09_DATA_SOURCES.md",
+  "lines": "169-170, 896",
+  "combined": "docs/reference/09_DATA_SOURCES.md lines 169-170: '(`OD-02` … `OD-19`, scope `POLICY`, effect `BLOCKS_EXECUTABLE`) with the specific live effect listed in `04_DECISIONS_AND_LESSONS.md`' -> '(every id in a bundle's `open_decisions`: each decision still open in 04 §3, `OD-02` … `OD-21`, and `DEC-11`, `DEC-26`, `DEC-31`, `DEC-32`, `DEC-33`; scope `POLICY`; effect = the class named in the decision's `live_effect` text, `BLOCKS_EXECUTABLE` when it names none; detail = that text, mirrored in `03_POLICY_REGISTRY.md` §5)'. Line 896: '| `OD-02` … `OD-19` | POLICY | BLOCKS_EXECUTABLE | per decision |' -> '| each open decision id of the active bundles (`OD-02` … `OD-21` while open, `DEC-11`, `DEC-26`, `DEC-31`, `DEC-32`, `DEC-33`) | POLICY | per decision (`live_effect`, 03 §5: INFO where stated, else BLOCKS_EXECUTABLE) | per decision |'."
+ },
+ {
+  "case": "004",
+  "ids": [
+   "SJ-10",
+   "P01-12"
+  ],
+  "verdict": "AGREE",
+  "what": "No conflict: both make stage 01's focus.policy.Policy with typed getters by key the one interface (SJ-10: prompt 06 line 157 -> deps.policy.str(\"shift.timezone\"); P01-12: prompt 02 line 91 defers to stage 01's Policy). But the hand-off did not land: P01-12's correction edits only prompt 02 line 91, so the subscript form deps.policy[...] that SJ-10 left to it (prompt 06 line 160; also prompts 07 lines 335, 337, 391, 439, 441, prompt 08 line 304, prompt 29 line 138) is corrected by neither, and the stage-01 Policy (prompt 01 lines 79-89) defines no __getitem__. That needs its own entry or an addition to P01-12 (e.g. prompt 06 line 160 -> deps.policy.bool(\"admission.live_requires_stage_receipt\"), or a Policy.__getitem__ in prompt 01).",
+  "file": "",
+  "lines": "",
+  "combined": ""
+ },
+ {
+  "case": "005",
+  "ids": [
+   "P03-08",
+   "P03-09",
+   "P01-14",
+   "P03-10",
+   "R11a-14"
+  ],
+  "verdict": "DISAGREE",
+  "what": "P03-08 and P03-09 carry one identical correction (apply once; different differences, ceiling and code, so not SAME) and it already states the merged text and declares the others' conflicting parts superseded, but the saved rulings P01-14 and P03-10 still carry them: P03-10 makes page 11 line 284 'whole seconds, 1–600' and keeps '<= settings.worker_max_budget_seconds' at prompt 03 line 241 (ceiling 600 by setting) where P03-08 makes the ceiling policy api.command_budget_max_seconds (1800) with no setting; P01-14 makes lines 240-241 one check answering BUDGET_TOO_LARGE for every out-of-range value where P03-09 keeps INVALID_BODY below the minimum; and R11a-14's line-100 wording keeps 'and maximum compute budget' in the setting row that P03-08 removes. P01-14 and P03-10 (and R11a-14's line-100 phrase) must be amended to the combined text below; P03-08's 'No change: registry line 453' means only its own scope, R11a-14's edit of line 453 stands.",
+  "file": "prompts/03_RUNTIME_HOST_AND_SECURITY.md; docs/reference/11_UI_AND_API.md; docs/reference/03_POLICY_REGISTRY.md",
+  "lines": "prompt 03: 100, 240-241, 287, 320; page 11: 251, 279-280, 284, 285; registry 03: 453",
+  "combined": "prompts/03 line 100 -> '| `FOCUS_WORKER_BUDGET_SECONDS` | policy `optimizer.budget_seconds_by_purpose[purpose]` (fallback `optimizer.budget_seconds`) | Default compute budget when a CLI command gives none (API bodies always carry `budget_seconds`, `11` §6); must be <= policy `api.command_budget_max_seconds`. That policy key is the maximum for every command (there is no maximum setting); a request above it is refused with 422 `BUDGET_TOO_LARGE` (never clamped). |'. Lines 240-241 -> 'budget = body.get(\"budget_seconds\")   # required by the body schema of schedule and scenario (11 §6); other kinds store NULL' / 'if budget is not None:' / '    if not (isinstance(budget, int) and budget >= 1): raise ApiError(\"INVALID_BODY\", 422)' / '    if budget > policy.int(\"api.command_budget_max_seconds\"): raise ApiError(\"BUDGET_TOO_LARGE\", 422)   # message names the maximum'. Line 287 -> '| Command budget above policy `api.command_budget_max_seconds` | 422 `BUDGET_TOO_LARGE` naming the maximum (a budget below the minimum is 422 `INVALID_BODY`). |'. Line 320: 'budget 601 → 422.' -> 'budget above policy `api.command_budget_max_seconds` (1801 with the fixture policy) → 422 `BUDGET_TOO_LARGE`.'. docs/reference/11 line 251: '422 `INVALID_BODY`, `TOO_MANY_CANDIDATES`' -> '422 `INVALID_BODY`, `BUDGET_TOO_LARGE`, `TOO_MANY_CANDIDATES`'; lines 279-280: 'a request above the configured maximum is 422 `INVALID_BODY` naming the maximum' -> 'a request above policy `api.command_budget_max_seconds` is 422 `BUDGET_TOO_LARGE` naming the maximum'; line 284: 'budget_seconds\\* (0.1–600)' -> 'budget_seconds\\* (whole seconds, 1 – policy `api.command_budget_max_seconds`)'; line 285: 'budget_seconds\\* (1–600)' -> 'budget_seconds\\* (1 – policy `api.command_budget_max_seconds`)'. docs/reference/03_POLICY_REGISTRY.md line 453: 'Default budget of a command-started compute run; must be <= api.command_budget_max_seconds.' -> 'Default budget of a compute run started without an explicit budget (CLI schedule / scenario / demo-run without --budget-seconds); API bodies always carry budget_seconds (11 section 6); must be <= api.command_budget_max_seconds.'"
+ }
+]

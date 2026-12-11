@@ -733,10 +733,12 @@ def _write_rpackets(clusters, per, kind):
     return 0
 
 
-def cmd_reconcile_select(per_group=4, per_cross=3, dry=False):
+def cmd_reconcile_select(per_group=4, per_cross=3, dry=False, recut=False):
     """out/consistency/to_reconcile.json (written by consist.py collect) -> reconciliation packets. Cases inside one folded
     difference ("in_group") and cases across differences are cut into separate packets. A case that already went into a
-    packet (same ids) is not cut again; an in-group case whose group has a reconciling ruling by now is skipped."""
+    packet (same ids) is not cut again; an in-group case whose group has a reconciling ruling by now is skipped.
+    With --recut a family across differences is cut even if the same differences went into a packet in an earlier round
+    (a later round of the cross-difference check found them to disagree again)."""
     import render  # noqa: E402
     reg = cmd_merge(quiet=True)
     recs = reg['records']
@@ -820,7 +822,7 @@ def cmd_reconcile_select(per_group=4, per_cross=3, dry=False):
             f_['why'].append(why)
     for f_ in sorted(fam.values(), key=lambda f_: (-len(f_['ids']), f_['ids'])):
         ids = f_['ids']
-        if ('DIF', tuple(sorted(ids))) in cut:
+        if ('DIF', tuple(sorted(ids))) in cut and not recut:
             continue
         gs = [G[i] for i in ids]
         why = f_['why'][0] if len(f_['why']) == 1 else '\n'.join('  (%d) %s' % (n, w) for n, w in enumerate(f_['why'], 1))
@@ -1120,7 +1122,7 @@ if __name__ == '__main__':
         sys.exit(cmd_same_as(apply='--apply' in a, third='--third' in a))
     elif a[0] == 'reconcile-select':
         sys.exit(cmd_reconcile_select(int(a[a.index('--per') + 1]) if '--per' in a else 4,
-                                      int(a[a.index('--per-cross') + 1]) if '--per-cross' in a else 3, '--dry' in a))
+                                      int(a[a.index('--per-cross') + 1]) if '--per-cross' in a else 3, '--dry' in a, '--recut' in a))
     elif a[0] == 'conflict-select':
         sys.exit(cmd_conflict_select(a[1], int(a[a.index('--per') + 1]) if '--per' in a else 3))
     elif a[0] == 'split':

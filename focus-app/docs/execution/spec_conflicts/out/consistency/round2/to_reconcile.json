@@ -1,0 +1,158 @@
+[
+ {
+  "ids": [
+   "P31-07",
+   "WB-20"
+  ],
+  "why": "INCOMPATIBLE in docs/reference/03_POLICY_REGISTRY.md lines 380: Both rewrite the opening sentence of section 5. P31-07 replaces only its head with 'Every open decision that gates a policy key is in a bundle's `open_decisions` list; the others are in the table below and in `04` §4 and §8' and leaves the tail '(OD-18 … OD-21 included — nothing is tracked only in prose)'. WB-20 replaces the whole sentence with 'Every open decision whose policy key carries authority `open_decision` is in a bundle's `open_decisions` list (OD-18 … OD-21 included) and raises a live POLICY gap; fixture/demo-default open decisions are listed at the end of this section, and those without a policy key (DEC-24, DEC-25, DEC-36) are only on the decisions register (04 §4)'. The rules differ in substance: DEC-23 (score.bands) and DEC-34 (optimizer budget keys) gate policy keys but are in no open_decisions list (WB-20's recount; prompts/01 l.213 forbids listing them while their keys are demo/fixture_default), so P31-07's text stays false, and its kept tail ('nothing is tracked only in prose') contradicts its own 'the others are ... in 04'. SUGGESTED: Apply WB-20's sentence (it is checked against the policy files, rank 4, and prompt 01's listing rule); if P31-07's pointer to 04 §8 is wanted, append '(questions in `04` §8)' after '§4'. P31-07's edit of prompts/31 lines 90-91 is unaffected."
+ },
+ {
+  "ids": [
+   "P09-02",
+   "WB-31"
+  ],
+  "why": "INCOMPATIBLE in docs/reference/04_DECISIONS_AND_LESSONS.md lines 266, new row after 269 (with 242-244): WB-31 rules, on the authority of the bundle and 03 line 380 ('Every open decision is in a bundle's open_decisions list ... nothing is tracked only in prose'), that the status 'Open (tracked here only)' of OD-18 is stale. It replaces that status with the bundle key and gap OD-18. P09-02 adds a new row OD-22 with Status 'Open (tracked here only: no policy key, no live gap)', and its final judgment justifies this as 'like OD-18', which is exactly the pattern WB-31 removes. With both applied, 04 has an open decision that is outside every bundle and raises no gap. That contradicts 03 line 380 and 04 lines 242-244 ('In live mode every OD still open appears in every snapshot as a readiness gap'), which the combined edit of P01-04/X-DEC-04/WB-07 keeps. SUGGESTED: The bundle and 03 §5 outrank the register's status notes, so WB-31 follows the higher authority. P09-02's OD-22 must either be put into a bundle's open_decisions list with a live_effect (the combined P01-04 rule then gives it a gap, with effect class INFO or BLOCKS_EXECUTABLE), or the 04 line 242 sentence and 03 line 380 must name OD-22 as an explicit exception. Alternatively, record the step-failure default without a new OD number."
+ },
+ {
+  "ids": [
+   "X-ACC-09",
+   "X-ACC-15",
+   "P07-16"
+  ],
+  "why": "INCOMPATIBLE in docs/reference/13_ACCEPTANCE_CATALOG.md lines 134 (A37), 85, 28 (C17); also prompts/31_ACCEPTANCE_RELEASE_OPERATIONS.md line 220 and prompts/07_WORKFORCE_AND_POOLS.md lines 9-10: X-ACC-09 (third reading only) handles prompt 07's unqualified claim of A37 by adding stage 07 to the catalog: line 134 '**A37 · 13**' -> '**A37 · 07, 13**' and prompts/31 line 220 '| A37 | 13 |' -> '| A37 | 07, 13 |'. X-ACC-15's final ruling settles this kind of claim the other way. Its new line 85 says case stage numbers 'name the stage or stages that own the case; another stage may tag a test with a case it observes in part'. Claims are qualified in the prompt header, and the catalog is not widened (that ruling rewrote four other rulings to this one convention). P07-16 applies the same convention to stage 07's claim of C17, whose cases are A37 and A38. It keeps line 28 '| 13, 15, 18 | A37, A38 |' and calls stage 07's part 'pool-side cap computation; owned by 13, 15, 18'; it names X-ACC-09 as 'the A37 half'. If both were applied, stage 07 would own case A37 but not the requirement C17 that A37 proves, and the catalog would again use two conventions. SUGGESTED: Follow X-ACC-15/P07-16 (final, reconciled; the catalog at rank 6 stays as written). Replace X-ACC-09's correction with a header qualifier: prompts/07 line 10 'A37,' -> 'A37 (pool-side cap computation; owned by 13),'. Leave 13 line 134 and prompts/31 line 220 unchanged. || INCOMPATIBLE in docs/reference/13_ACCEPTANCE_CATALOG.md (case line A37; with prompts/07_WORKFORCE_AND_POOLS.md lines 9-10 and prompts/31_ACCEPTANCE_RELEASE_OPERATIONS.md line 220) lines 134: X-ACC-09 (third reading) widens the catalog so that stage 07 is listed as owner of A37: '**A37 · 13**' -> '**A37 · 07, 13**', and the same in prompts/31 line 220. P07-16's final judgment calls the A37 half 'the separate difference X-ACC-09' and settles the same pair (prompt 07 lines 9-10 against the catalog's C17/A37 assignment) the opposite way: the catalog stays as written and the prompt-07 header carries a qualifier. X-ACC-15's final ruling, which P07-16 follows, adds to line 85 that case stage numbers name the owning stages and says explicitly that no case line changes and the four third readings that widened catalog rows are withdrawn. Applying X-ACC-09 would make stage 07 an owner of A37 in the very catalog that X-ACC-15 and P07-16 keep restricted to owners. SUGGESTED: Follow the final rulings X-ACC-15 / P07-16 (catalog rank 6 as written, one convention everywhere): drop X-ACC-09's edits of 13 line 134 and prompts/31 line 220 and replace them with a qualifier in prompts/07 line 10, e.g. 'A37 (pool-side cap; owned by 13)'."
+ },
+ {
+  "ids": [
+   "P02-05",
+   "P16-04",
+   "P16-05"
+  ],
+  "why": "INCOMPATIBLE in docs/sql/00_SCHEMA_GUIDE.md lines 72 (prefix registry, section 4); prompts/16_COMMITMENTS.md lines 148, 183, 273, 311: P02-05 adds ADP, INCA ('defended incumbent task (prompt 16)') and DEV ('delivery commitment event (prompt 16)') to the id-prefix registry, on the ground that prompt 16 mints INCA- and DEV- ids. P16-05 rewrites prompt 16 line 148 so the defended task carries the incumbent plan's own ASG- id (no INCA- id is minted), and P16-04 rewrites line 183/273/311 so commitment events use EVT-<sha256(scope|dedupe key)> (no DEV- id is minted). After P16-04/P16-05 nothing in the specification uses INCA or DEV, so P02-05 would register two prefixes for ids the other two rulings abolish; the three rulings settle 'does prompt 16 mint INCA-/DEV- ids' in opposite ways. SUGGESTED: P16-04 and P16-05 follow the rank-2 schema (11_focus_observations.yaml:116 EVT-, 10_focus_commitments.yaml:21 assignment id) over prompt 16 (rank 7); reduce P02-05 to the ADP part only: line 72 gets '| `ADP` | addition proposal (dispatch check) |' and the extra row for INCA and DEV is not added."
+ },
+ {
+  "ids": [
+   "WB-30",
+   "Q90-07"
+  ],
+  "why": "INCOMPATIBLE in docs/sql/00_SCHEMA_GUIDE.md lines 102 (left pair of cells, 51050-51099): WB-30 replaces '| 51050–51099 | migrations |' with 'control-domain lifecycle triggers, generated (51050 schema version, 51051 policy, 51052 retention run)', dropping the 'migrations' label. Q90-07 (reconciled) replaces the same cell with 'migrations (51050 SchemaVersion) and generated control-domain lifecycle triggers (51051 Policy, 51052 RetentionRun)', explicitly keeping 'migrations' and stating that its text replaces WB-30's for this cell. WB-30's own row still carries its different text, so the register gives two different replacements for one cell. SUGGESTED: Apply Q90-07's text once (it is the later, reconciling ruling and names WB-30); mark WB-30's line-102 correction as superseded by Q90-07. WB-30's optional sentence under the table is identical to Q90-07 item (5) and is applied once."
+ },
+ {
+  "ids": [
+   "Q03-14",
+   "RSG-01"
+  ],
+  "why": "INCOMPATIBLE in sql/programmability/03_publication.sql lines 16 (header comment); 201 (usp_FinalizePlanAcceptance THROW): Q03-14 rewrites the header comment to list the publication error numbers cited by the docs as '51608–51613, 51616–51618 and 51620–51623'. RSG-01 renumbers usp_FinalizePlanAcceptance's lock error from 51620 to 51624 (line 201) and writes 51624 into docs/sql/00_SCHEMA_GUIDE.md line 102 and docs/reference/10_PIPELINE_AND_OPERATIONS.md line 47. With both applied, the comment Q03-14 writes omits 51624, which the docs then cite - the very defect (a stale 'referenced' list) Q03-14 corrects. SUGGESTED: Apply Q03-14 after RSG-01 with the range '51620–51624': '(51608–51613, 51616–51618 and 51620–51624 are referenced by docs/reference and docs/sql/00_SCHEMA_GUIDE.md)'."
+ },
+ {
+  "ids": [
+   "P01-13",
+   "P01-15"
+  ],
+  "why": "INCOMPATIBLE in prompts/01_PROGRAM_SETUP_AND_POLICY_REGISTRY.md (with docs/reference/03_POLICY_REGISTRY.md §7) lines prompts/01 134-135; 03_POLICY_REGISTRY §7 table (after line 430): P01-13 adds a row for `FOCUS_TRUSTED_PROXY_SECRET_REF` to the registry §7 settings table with Secret = 'yes'. P01-15 rewrites prompt 01 rule 9 as a closed list: '(every setting marked secret in `03_POLICY_REGISTRY.md` §7: `FOCUS_SQL_PASSWORD`, `FOCUS_SESSION_SECRET`, `FOCUS_SIGN_KEY_REF`, `FOCUS_BCAI_CREDENTIAL_REF`, `FOCUS_GRIDIRON_IDENTITY_KEY_REF`)'. It makes the same five-name change in 02_ARCHITECTURE lines 271-272, and at prompts/03 marks only line 107, not line 110, as `Secret`. With both applied, the registry marks six settings secret while prompt 01's MUST rule and 02 say the secret settings are those five. The proxy secret would then not be wrapped, and test_secrets_never_rendered would not cover it. P01-15's entry even cites prompts/03 line 110 (FOCUS_TRUSTED_PROXY_SECRET_REF) but leaves it out of its list. SUGGESTED: The registry (rank 5) owns the Secret column, so P01-15 should follow P01-13: add `FOCUS_TRUSTED_PROXY_SECRET_REF` to its prompt 01 line 134 list and to 02_ARCHITECTURE lines 271-272, and prefix `Secret`; to the rule cell of prompts/03 line 110."
+ },
+ {
+  "ids": [
+   "P01-18",
+   "P08-21"
+  ],
+  "why": "INCOMPATIBLE in prompts/01_PROGRAM_SETUP_AND_POLICY_REGISTRY.md lines 75; §8 table after 270: P01-18 rewrites the PolicyError code comment on line 75 to list the policy codes of the §8 failure table: 'POLICY_INVALID | POLICY_INCOMPLETE | POLICY_UNKNOWN_KEY | POLICY_NOT_TOGGLEABLE | POLICY_TYPE_MISMATCH | POLICY_MODE_MISMATCH (§8)'. Its basis is that the §8 table is the complete list. P08-21 adds a seventh policy-load code to that §8 table after line 270: '| `POLICY_VALUE_FORBIDDEN` | ... | exit 2 |'. Once both are applied, the line 75 list that claims to mirror §8 has six codes while §8 has seven, so the two rulings disagree on the set of PolicyError codes. SUGGESTED: Combine them: P01-18's line 75 text should also list `POLICY_VALUE_FORBIDDEN`, i.e. '# POLICY_INVALID | POLICY_INCOMPLETE | POLICY_UNKNOWN_KEY | POLICY_NOT_TOGGLEABLE | POLICY_TYPE_MISMATCH | POLICY_MODE_MISMATCH | POLICY_VALUE_FORBIDDEN (§8)'."
+ },
+ {
+  "ids": [
+   "P05-12",
+   "P05-22"
+  ],
+  "why": "INCOMPATIBLE in prompts/05_SOURCE_CONTRACTS_AND_WIP_CENSUS.md lines 208-209, 300 (with docs/reference/09_DATA_SOURCES.md 44, 46, 408): P05-22 makes the landing count 'after the cutoff filter' and adds to 09 line 408 'A current batch holding any row dated after the cutoff therefore fails the capture (RECEIPT_ROWCOUNT_MISMATCH); it is never read in part' (its judgment: an all-future batch is FAILED). P05-12 makes a fixture file whose rows are all after the cut CERTIFIED_EMPTY and adds on line 300 'the replica loader writes the matching certified-empty receipt so both readers agree'. For a SNAPSHOT feed with a cutoff column (work_progress) the replica loader writes those after-cut rows into focus_stage.WorkProgress, and under P05-22 that batch is FAILED, not CERTIFIED_EMPTY, unless the receipt declares RowsPublished = 0 while the batch holds rows, which P05-22's new sentence forbids. The two corrections settle the all-after-cut batch oppositely (FAILED vs CERTIFIED_EMPTY with reader parity); both also edit the same sentence on line 208. SUGGESTED: Reconcile in one text: have the replica loader skip rows after the scenario cut for datasets with a cutoff column (writing an empty, CertifiedEmpty = 1, RowsPublished = 0 batch when none remain), so P05-12's parity claim holds without contradicting P05-22's rule for live batches; or limit P05-12's parity sentence to WEB_APP datasets. Line 208 combined: 'file receipt `certified_empty`, or every row after the cut, for fixtures), else `EMPTY_UNCERTIFIED`. A landing row count after the cutoff filter ≠ `RowsPublished` (SNAPSHOT feeds) is `FAILED` `RECEIPT_ROWCOUNT_MISMATCH`.'"
+ },
+ {
+  "ids": [
+   "P05-01",
+   "P05-02"
+  ],
+  "why": "INCOMPATIBLE in prompts/05_SOURCE_CONTRACTS_AND_WIP_CENSUS.md lines 57 vs 95-96: P05-01 adds the two FOCUS-owned SOURCE datasets `econ_rate_table` and `econ_customer_operator` to the registry and says they 'take their contract from 09 §4.7 and the views of sql/programmability/12_economics.sql'. P05-02 rewrites rule 10 so that the registry's keys and types MUST be generated from `01_source_web_app.yaml` and `02_landing_supplemental_feeds.yaml` only (projections from those YAML notes or 09 §4), with 'no second hand-kept copy of a type, length, nullability or key anywhere in code'. Neither YAML holds the two views, so after both edits rule 10 and line 57 give two different sources for those two datasets' contracts. SUGGESTED: Add to P05-02's rule-10 text: '; the two FOCUS-owned datasets `econ_rate_table` and `econ_customer_operator` take keys, types and projection from the views of sql/programmability/12_economics.sql as 09 §4.7 lists them'. P05-01 follows 09 §3/§4.7 (rank 5) and 12_economics.sql (rank 3), which outrank rule 10 (rank 7)."
+ },
+ {
+  "ids": [
+   "P06-03",
+   "P11-10",
+   "P12-13"
+  ],
+  "why": "INCOMPATIBLE in prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md (and prompts/12_QUALITY_AND_PHASES.md line 196) lines 311-313: P06-03's new text for prompt 06 lines 311-313 says 'the disposition columns come from the final JobReasons after `propagate` (11)', introducing the name `JobReasons` into prompt 06. P11-10 and P12-13 settle the accumulator's name the other way: `JobReasons` is removed everywhere in favour of stage 06's `DispositionBook` (prompt 11 lines 55-57, 114, 123-124; prompt 12 line 51 and line 196 'final `JobReasons` after `propagate`' -> 'final `DispositionBook` after `propagate`'). Applying all three leaves prompt 06 naming an accumulator that no stage builds. SUGGESTED: P11-10/P12-13 follow the building stage (rank 7: prompt 06 builds `DispositionBook`); in P06-03's text write 'the final `DispositionBook` after `propagate` (11)'."
+ },
+ {
+  "ids": [
+   "P14-14",
+   "P14-15",
+   "P14-18"
+  ],
+  "why": "INCOMPATIBLE in prompts/14_ECONOMIC_OBJECTIVE.md lines 71, 323 (and prompts/15_WHOLE_FLEET_SCHEDULER.md 267): P14-15 changes the evaluate_key signature at lines 71 and 323 to evaluate_key(policy, decode, summary, commitments, ledger), and P14-18 makes stage 15 call it with that five-argument signature. P14-14 (final judgment) rewrites the body at line 327 and states explicitly that 'the signature evaluate_key(decode, summary, commitments, ledger) (prompt 14 lines 71 and 323) stays' - its final judgment rests on the signature being fixed. One keeps the four-argument signature, the other replaces it. SUGGESTED: Follow P14-15/P14-18: docs/reference/05_ECONOMIC_OBJECTIVE.md line 281 (rank 5) requires the levels from policy objective.order, and the body at line 330 already calls key_levels(policy). Keep P14-14's body edit at line 327 and its prompt-13 line-428 sentence, but drop its 'signature stays' clause (or restate it as 'the ledger parameter stays; policy is added per P14-15')."
+ },
+ {
+  "ids": [
+   "P12-06",
+   "X-ACC-03"
+  ],
+  "why": "INCOMPATIBLE in prompts/15_WHOLE_FLEET_SCHEDULER.md lines section 9 test table (after line 375); also lines 372, 426, 435: Both corrections fill the same gap: prompt 15 section 9 has no test for the stage-15 half of A33 (one inspector, two aircraft, retained crew on WAIT duty). P12-06 adds the row `test_qa_inspector_competition` (tests/engine/test_qa_inspector_competition.py), lists the file, runs it at the line-426 gate and adds A33 to line 435. X-ACC-03 adds a row for the same case under a different name, `test_a33_one_inspector_never_overlaps_and_wait_duty_booked`, with no file, gate or evidence edit. Applied together, section 9 gets two rows for one test under two names; neither ruling mentions the other. SUGGESTED: Keep P12-06's row and its gate and evidence edits. Prompt 12 line 516 already names `tests/engine/test_qa_inspector_competition.py` as the stage-15 test, so that name avoids contradicting the stage that defers to it. X-ACC-03 should keep only its prompts/31 and catalog edits and drop its own prompt-15 row, or reuse P12-06's name. || JUDGES ASKED FOR AGREEMENT AND THE RULINGS DO NOT AGREE: Both still add an A33 row to prompts/15 section 9 (the test table, lines 375-400), but they name the test differently. P12-06 calls it `test_qa_inspector_competition` in tests/engine/test_qa_inspector_competition.py, the file prompt 12 l.516 already promises, and adds it to the section 9 file list, the section 11 gate (l.426) and the A33 list at l.435. X-ACC-03 (re-ruled only on A143) still adds `test_a33_one_inspector_never_overlaps_and_wait_duty_booked`, with no file and no gate line. Applying both gives two rows for one case under two names. Fix: keep P12-06's row, file, gate and l.435 edits, drop X-ACC-03's prompt-15 row, and keep X-ACC-03's edits to prompts/31 (l.216, l.312) and catalog 13 l.293. The duplicate row is also the same difference recorded twice."
+ },
+ {
+  "ids": [
+   "P19-16",
+   "Q03-06",
+   "SM-01"
+  ],
+  "why": "INCOMPATIBLE in prompts/19_PUBLICATION_AND_DISPATCH.md lines 160 (also prompts/20_PRESHIFT_PIPELINE.md 258, sql/programmability/03_publication.sql 247): P19-16 makes line 160 '(worker roles only: pipeline, signer, evaluator; never the web)' and prompts/20 258 / 03_publication.sql 247 name the same three roles; Q03-06 rewrites the same three passages ('pipeline, signer and evaluator roles' in the SQL comment). SM-01 grants focus_stager SELECT on focus.vIncumbentAtHead in schema/roles.yaml and rewrites the same three passages to name the stager too. If P19-16 or Q03-06 is applied as written alongside SM-01, the texts enumerate a role set that excludes a role the matrix grants. SUGGESTED: Apply only SM-01's texts for the three passages (it states it supersedes P19-16/Q90-03 and Q03-06); SM-01 rests on DEC-05 (rank 1) and completes roles.yaml (rank 2). || INCOMPATIBLE in prompts/20_PRESHIFT_PIPELINE.md lines 258 (also prompts/19 line 160, sql/programmability/03_publication.sql line 247): All three replace '`focus.vIncumbentAtHead` (pipeline role only)' with different texts. P19-16 lists the readers as 'pipeline, signer and evaluator roles per schema/roles.yaml; never the web reader'. SM-01 adds a stager SELECT grant on the view in roles.yaml and makes the same text 'pipeline, stager, signer and evaluator roles ...'. Q03-06 writes 'worker roles per schema/roles.yaml; never the app reader'. P19-16's closed list of three roles contradicts SM-01's grant to the stager, and the same three-way clash repeats in prompt 19 line 160 and the 03_publication.sql line 247 comment. SUGGESTED: Use SM-01's texts, which name the stager and keep the matrix (rank 2) as the authority. SM-01 already says it is to be applied together with P19-16 and Q03-06, so P19-16's and Q03-06's own texts should not be applied as written."
+ },
+ {
+  "ids": [
+   "P19-05",
+   "X-MOD-21",
+   "P20-17"
+  ],
+  "why": "INCOMPATIBLE in prompts/20_PRESHIFT_PIPELINE.md lines 190-193 (and 38): P19-05 changes the publish call in prompts/20 (line 38 and the step rows at lines 190-191) from 'publication.publish(candidate, until=...)' to 'publication.publish(candidate_id, purpose, key, until=...)' to match stage 19's Publisher.publish signature. The new line-193 text of X-MOD-21 / P20-17 writes 'publication.publish(candidate, until=\"accepted\")', reintroducing the call shape P19-05 removes, so the forecast row would show a different publish signature from the rows above it. SUGGESTED: In X-MOD-21/P20-17's line-193 text write 'publication.publish(candidate_id, purpose, key, until=\"accepted\")' (P19-05 follows D-21 for the until split and the building stage 19 for the arguments). || INCOMPATIBLE in prompts/20_PRESHIFT_PIPELINE.md lines 190-193 (and 38, 41): P19-05 settles the publish interface as 'Publisher.publish(candidate_id, purpose, idempotency_key, *, until=...)' (lines 38 and 190-191), following building stage 19. X-MOD-21/P20-17 (one shared text) write a new line 193 that calls 'publication.publish(candidate, until=\"accepted\")', which is the candidate-object form P19-05 removes. Applying both leaves the prompt with two different call shapes for the same function. SUGGESTED: In the X-MOD-21/P20-17 text for line 193, write '`publication.publish(candidate_id, purpose, key, until=\"accepted\")`'. P19-05's signature comes from the building stage (rank 7, prompt 19) and D-21."
+ },
+ {
+  "ids": [
+   "P21-02",
+   "Y11-02"
+  ],
+  "why": "INCOMPATIBLE in schema/tables/11_focus_observations.yaml lines 97: P21-02's correction (still listed on the prompt-21 page) rewrites the ObservationQuarantine.Code examples to 'e.g. BAD_PHASE_KIND, OBSERVED_BEFORE_RECORDED, SHIFT_ENDED, REVISION_CONTENT_CONFLICT, SELF_REVIEW'. Y11-02 rewrites the same line to 'e.g. UNKNOWN_PHASE, OBSERVED_BEFORE_RECORDED, EFFECTIVE_AFTER_RECORDED, SHIFT_NOT_STARTED, SHIFT_ENDED, REVISION_CONTENT_CONFLICT, SELF_REVIEW (catalog: prompt 21 section 8)'. The texts differ: Y11-02 keeps an unknown-work-reference code (UNKNOWN_PHASE, which Y11-V01 relies on) and P21-02 drops it. Y11-02 says P21-02's clause is not applied, but P21-02's own correction was never changed. SUGGESTED: Keep Y11-02's text. It fits the final ruling Y11-V01 (an unresolved phase reference is quarantined as UNKNOWN_PHASE, rank-5 page 09 lines 867-868). Drop the schema clause from P21-02's correction. || INCOMPATIBLE in schema/tables/11_focus_observations.yaml lines 97: P21-02 (third reading) rewrites the Quarantine Code examples to 'e.g. BAD_PHASE_KIND, OBSERVED_BEFORE_RECORDED, SHIFT_ENDED, REVISION_CONTENT_CONFLICT, SELF_REVIEW'. Y11-02 (final judgment) rewrites the same line to 'e.g. UNKNOWN_PHASE, OBSERVED_BEFORE_RECORDED, EFFECTIVE_AFTER_RECORDED, SHIFT_NOT_STARTED, SHIFT_ENDED, REVISION_CONTENT_CONFLICT, SELF_REVIEW (catalog: prompt 21 section 8).' and says that P21-02's edit of this line is not applied. P21-02's own correction still carries its line-97 edit, so the register gives two different code lists for one line (BAD_PHASE_KIND against UNKNOWN_PHASE). SUGGESTED: Apply Y11-02's text. It is a final judgment and follows Y11-V01's UNKNOWN_PHASE spelling. Drop the line-97 part of P21-02's correction and keep only its prompts/21 section 8 addition. || JUDGES ASKED FOR AGREEMENT AND THE RULINGS DO NOT AGREE: The reconciler ruled that Y11-02's text is the single text of schema/tables/11_focus_observations.yaml line 97 and P21-02's schema clause is dropped; Y11-02 complies ('e.g. UNKNOWN_PHASE, OBSERVED_BEFORE_RECORDED, EFFECTIVE_AFTER_RECORDED, SHIFT_NOT_STARTED, SHIFT_ENDED, REVISION_CONTENT_CONFLICT, SELF_REVIEW (catalog: prompt 21 section 8).'), but P21-02's correction now in force still rewrites line 97 to 'e.g. BAD_PHASE_KIND, OBSERVED_BEFORE_RECORDED, SHIFT_ENDED, REVISION_CONTENT_CONFLICT, SELF_REVIEW', so one edit would overwrite the other. P21-02's list also omits any unknown-reference code on the premise (its reason, prompt 21 line 168) that unresolved keys are stored without credit, which final Y11-V01 decided the other way (quarantined as UNKNOWN_PHASE), the premise Y11-02 rests on. Fix: strike P21-02's schema/11 line 97 clause and its generate step; keep only its prompt 21 section 8 additions, and since R04-02 already inserts ORIGIN_EVIDENCE_REQUIRED at prompt 21 line 277, P21-02 should add only BAD_CAUSE, BAD_DECISION and PLAN_NOT_OF_RECORD."
+ },
+ {
+  "ids": [
+   "R02-04",
+   "Q02-10",
+   "Y09-03"
+  ],
+  "why": "INCOMPATIBLE in sql/programmability/09_retention.sql lines 16-27 (usp_PurgePlanReadModel), 66-69 (snapshot projection purge): R02-04 item (10) declares sql/programmability/09_retention.sql 'Unchanged ... (apart from the twin-purge fix of Q06-11)'. Q02-10 rewrites lines 66-69 (adds NOT EXISTS clauses that keep snapshots of current plan heads and of plans accepted in the last 30 days). Y09-03 rewrites usp_PurgePlanReadModel at lines 16-27 (adds @GraceMinutes and a PlanHeadHistory grace clause). In substance all three agree, since the two edits only narrow existing purges and add no delete. But R02-04's closed list of exceptions cannot stand once they are applied. SUGGESTED: Amend R02-04 item (10) to read 'apart from the twin-purge fix of Q06-11, the snapshot-purge keep clauses of Q02-10 and the read-model grace of Y09-03; no purge procedure is added'. The D-24 grace (rank 1) and schema 05 lines 23-25 (rank 2) require those two edits."
+ },
+ {
+  "ids": [
+   "R02-04",
+   "Q02-V01",
+   "Q06-07",
+   "Y09-03"
+  ],
+  "why": "INCOMPATIBLE in sql/programmability/09_retention.sql lines 15-27, 56-69: R02-04 item (10), a reconciled ruling that lists the other rulings sharing its lines, says 09_retention.sql stays 'Unchanged ... (apart from the twin-purge fix of Q06-11)'. Q02-V01, Q06-07 and Y09-03 are firm corrections that edit the same file (the snapshot-purge selection at lines 56-69 and the plan-read-model purge at lines 15-27). Read literally, R02-04 keeps text that the other three rewrite. The conflict is only in R02-04's cross-reference: its intent, that no purge procedure is added for the unapproved deletes, does not clash with the exemptions the others add. SUGGESTED: Reword R02-04 item (10) to: 'sql/programmability/09_retention.sql: no purge procedure is added or removed (its exemption and twin-purge fixes are made under Q02-V01/Q02-10, Q06-07/Y09-03 and Q06-11)'."
+ },
+ {
+  "ids": [
+   "P14-18",
+   "P14-14"
+  ],
+  "why": "JUDGES ASKED FOR AGREEMENT AND THE RULINGS DO NOT AGREE: The specific question agrees: P14-14 keeps `ledger` as an argument and changes only the body at prompts/14 line 327, so P14-18's call at prompts/15 line 267 can pass `ledger` as written. But P14-14's correction ends 'The signature evaluate_key(decode, summary, commitments, ledger) (prompt 14 lines 71 and 323) stays'. That keeps the four-argument text on the lines P14-15 changes to evaluate_key(policy, decode, summary, commitments, ledger), and P14-18's five-argument call depends on P14-15's version. Fix: P14-14's closing sentence should read 'No ledger-totals argument is added; the signature is evaluate_key(policy, decode, summary, commitments, ledger) as corrected by P14-15 (prompt 14 lines 71 and 323).'"
+ },
+ {
+  "ids": [
+   "P14-22",
+   "P14-23"
+  ],
+  "why": "JUDGES ASKED FOR AGREEMENT AND THE RULINGS DO NOT AGREE: Both append to the Content cell of the focus.PlanAircraftOutcome row on prompts/14 line 462 (P14-22 first, P14-23 after), but they give different CostState values for an aircraft with no open work whose economics are UNKNOWN or UNSUPPORTED: prompts/14 section 6.4 (lines 294-297) tests e.status UNKNOWN/UNSUPPORTED before comp.state NO_OPEN_WORK, so its LineCost is UNKNOWN, and P14-22 stores it as CostState UNKNOWN with the S07 reason, whereas P14-23's sentence stores every NO_OPEN_WORK completion with 'CostState = ZERO' unconditionally. The reconciling note (P14-22's order is right; P14-23 must not take precedence for unpriced aircraft) has not been written into P14-23's correction, which is unchanged. Fix: in P14-23's sentence replace '`CostState = ZERO`' by '`CostState` as projected in the sentence before (ZERO when its economics are KNOWN or ZERO; UNKNOWN with its S07 reason when they are UNKNOWN or UNSUPPORTED)', then append both sentences once, P14-22's first."
+ },
+ {
+  "ids": [
+   "X-ACC-09",
+   "X-ACC-15"
+  ],
+  "why": "JUDGES ASKED FOR AGREEMENT AND THE RULINGS DO NOT AGREE: X-ACC-15 (final) fixes one convention: catalog stage lists name the owning stages only, no case line or register row is widened, and contributing stages are marked by a qualifier in the prompt header (its added sentence at catalog line 85). X-ACC-09 (third reading in force, never rewritten) does the opposite for A37: it widens catalog line 134 '**A37 · 13**' -> '**A37 · 07, 13**' and prompts/31 line 220 to '| A37 | 07, 13 | U | — |', which is exactly the 'larger alternative' X-ACC-15 withdrew. To agree, X-ACC-09 should drop both edits and instead qualify prompts/07 line 10 as 'A37 (pool-side caps; owned by 13)', leaving catalog line 134 and prompts/31 line 220 as written."
+ }
+]

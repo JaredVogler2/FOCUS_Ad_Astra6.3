@@ -1,58 +1,14 @@
 [
- {
-  "case": "071",
-  "ids": [
-   "P15-25",
-   "X-FIX-05"
-  ],
-  "verdict": "SAME",
-  "what": "Both entries are the one root cause (no stage builds build_scale_fixture; prompt 17 line 74 credits stage 01, prompt 30 lines 39/97 stage 06), and P15-25 already absorbs P30-04 and X-FIX-06. They do not disagree in substance: both put stage 06 in force, both edit prompts/17 line 74 word for word ('uses stage 06's `build_scale_fixture(n)`'), and P15-25 says what moves if the owner answers stage 01. But X-FIX-05's alternative (a) adds its own, vaguer row to prompts/06 section 4 while P15-25 adds the full row (focus/data/scale_fixture.py, build_scale_fixture(n, seed=2601027) -> FixtureSources), so applying both would add two rows; and the flags differ (P15-25 needs_owner=false, X-FIX-05 needs_owner=true). Fold X-FIX-05 into the P15-25 entry: take P15-25's correction (including its stage-01 alternative) as alternative (a)/(b). Then either keep the one owner question with stage 06 in force and set needs_owner=true on the folded entry, or, as third:032 proposed, settle it as stage 06 on the files and drop the question."
- },
- {
-  "case": "072",
-  "ids": [
-   "P16-03",
-   "P16-04",
-   "P16-07"
-  ],
-  "verdict": "TOGETHER",
-  "what": "No conflict in substance. P16-03 renames the event types to the schema names, P16-04 replaces the DEV id with EVT-<sha256(scope|dedupe key)>, and P16-07 moves the receipt to usp_RecordDeliveryReceipt. P16-03 (the event-name cell) and P16-04 (the Notes cell, 'DedupeKey from the DEV id') both rewrite line 273 of the section 7 table. P16-07 rewrites line 272 directly above it and adds a receipt row, so lines 272-273 must be one edit. In the cell, the pipe in `EVT-<sha256(scope|dedupe key)>` must be escaped as \\| or it splits the table row. The other lines are separate: P16-03 edits 127-129, 160, 176, 198, 210, 214, 304 and 306; P16-04 edits 183 and 311; P16-07 edits 219.",
-  "file": "prompts/16_COMMITMENTS.md",
-  "lines": "272-273 (one new row inserted between them)",
-  "combined": "| `focus.DeliveryCommitment`, `focus.DeliveryCommitmentObservation` | written via `usp_RecordDeliveryObservation` (signer path) | Optimistic version; observation replay key; immutable observations/receipts |\n| `focus.DeliveryReceipt` | written via `usp_RecordDeliveryReceipt` after all observations (signer path) | 51404 different content on replay, 51405 aircraft count ≠ stored observations; immutable |\n| `focus.Event` | commitment change events (`COMMITMENT_ESTABLISHED`, `COMMITMENT_CHANGED`, `COMMITMENT_BAD_NEWS`, `COMMITMENT_SAFETY_ALERT`, `COMMITMENT_COHORT_EXIT`, `COMMITMENT_COHORT_REENTRY`; event type names exactly as `schema/tables/11_focus_observations.yaml`) | Append-only; DedupeKey from plan, line, kind and state version; EventId `EVT-<sha256(scope\\|dedupe key)>` |"
- },
- {
-  "case": "073",
-  "ids": [
-   "P18-09",
-   "P18-10"
-  ],
-  "verdict": "TOGETHER",
-  "what": "The concern is met: P18-10's correction keeps the line it adds after line 106 (inc = repo.incumbent_at_head(scope, purpose)), and P18-09's validate_artifact(..., incumbent=inc) relies on that line. But both corrections edit lines 110 and 115 differently. P18-09 replaces each call outright with validate_artifact(..., incumbent=inc), while P18-10 appends ', incumbent=inc' to the old validator.validate(decode_plan(...)) calls; applied one after the other they would clash or repeat the argument. Lines 107-109 are also rewritten by Q03-03/P19-01 (case 075), so the combined block below includes those lines. 'bindings' (expected scope, purpose, source run, snapshot sha, policy sha) is still to be defined, as P18-09 notes.",
-  "file": "prompts/19_PUBLICATION_AND_DISPATCH.md",
-  "lines": "106-115 (inc inserted after 106; 107-110 and 115 rewritten; 111-114 unchanged)",
-  "combined": "    cand  = repo.candidate(candidate_id)                                  # app role\n    inc   = repo.incumbent_at_head(scope, purpose)      # accepted head via focus.vIncumbentAtHead; None only when the scope has no accepted plan\n    final = validator.validate(snapshot, cand, purpose, kind=\"FINAL\", incumbent=inc); require(final.valid)     # app role\n    tiers = unit_tiers(cand, snapshot) if purpose == \"EXECUTABLE\" else {}\n    raw   = canonical_plan_bytes(cand, tiers); sha = sha256(raw)\n    # record the FINAL receipt with content_sha = sha (ValidationId derives from it)\n    det   = validate_artifact(raw, kind=\"DETACHED\", expected=bindings, snapshot=snapshot, policy=policy, incumbent=inc)   # stage 18: strict decode + every required check + E_ARTIFACT\n    require(det.valid and det.content_sha == sha)\n    # ---- stager ----                                                    (lines 112-114 unchanged)\n    stage = repo.stage(stage_id(scope, key), cand.id, scope, purpose, policy_sha, key, sha, gzip.compress(raw, mtime=0))\n    back  = gzip.decompress(repo.read_stage(stage.id).payload_gz); require(back == raw)\n    rb    = validate_artifact(back, kind=\"READBACK\", expected=bindings, snapshot=snapshot, policy=policy, incumbent=inc)   # persisted by the stager with stage_id=stage.id"
- },
- {
-  "case": "074",
-  "ids": [
-   "SL-01",
-   "P19-01",
-   "P19-02"
-  ],
-  "verdict": "AGREE",
-  "what": "The three corrections touch different lines of prompts/19 and fit together. P19-02 changes line 40 (unit_tiers -> dict[unit_key, TierFact]); SL-01 changes line 43 (freeze_goals gains plan_id) and line 122 (computes plan_id from stage.id, sha and key_id, then calls freeze_goals(back, plan_id, policy)); P19-01 changes line 109 (tiers = unit_tiers(...), canonical_plan_bytes(cand, tiers)). P19-01's tiers map uses P19-02's plan-local key and is still built before serialization. SL-01's plan_id uses the sha that P19-01's line 109 still defines. Under P19-02 the stored UNIT- id is assigned when freeze_goals runs with that plan_id, which is exactly what SL-01 makes possible. Line 109 also belongs to the combined edit of cases 073 and 075."
- },
- {
-  "case": "075",
-  "ids": [
-   "P19-01",
-   "Q03-03"
-  ],
-  "verdict": "TOGETHER",
-  "what": "No conflict: both compute tiers = unit_tiers(cand, snapshot) and serialize with canonical_plan_bytes(cand, tiers). Q03-03 additionally joins require(final.valid) onto line 107 and records the FINAL receipt with content_sha = sha, and P19-01 itself points to that. Both rewrite line 109 (Q03-03 rewrites 107-109), so they must be applied as one edit, which is Q03-03's text. P18-10 (case 073) also edits line 107 (adds incumbent=inc after an inserted inc line), so the combined block is the same as case 073's. Q03-03's other edits (rule 1 line 52, page 10 line 45, prompt 20 line 189, schema 08 line 82) are not touched by P19-01.",
-  "file": "prompts/19_PUBLICATION_AND_DISPATCH.md",
-  "lines": "106-115 (the 107-109 part is the joint P19-01/Q03-03 edit; inc line and lines 110/115 from case 073)",
-  "combined": "    cand  = repo.candidate(candidate_id)                                  # app role\n    inc   = repo.incumbent_at_head(scope, purpose)      # accepted head via focus.vIncumbentAtHead; None only when the scope has no accepted plan\n    final = validator.validate(snapshot, cand, purpose, kind=\"FINAL\", incumbent=inc); require(final.valid)     # app role\n    tiers = unit_tiers(cand, snapshot) if purpose == \"EXECUTABLE\" else {}\n    raw   = canonical_plan_bytes(cand, tiers); sha = sha256(raw)\n    # record the FINAL receipt with content_sha = sha (ValidationId derives from it)\n    det   = validate_artifact(raw, kind=\"DETACHED\", expected=bindings, snapshot=snapshot, policy=policy, incumbent=inc)   # stage 18: strict decode + every required check + E_ARTIFACT\n    require(det.valid and det.content_sha == sha)\n    # ---- stager ----                                                    (lines 112-114 unchanged)\n    stage = repo.stage(stage_id(scope, key), cand.id, scope, purpose, policy_sha, key, sha, gzip.compress(raw, mtime=0))\n    back  = gzip.decompress(repo.read_stage(stage.id).payload_gz); require(back == raw)\n    rb    = validate_artifact(back, kind=\"READBACK\", expected=bindings, snapshot=snapshot, policy=policy, incumbent=inc)   # persisted by the stager with stage_id=stage.id"
- }
+{"case": "071", "ids": ["R10-09", "Q06-05", "R10-10", "R02-04", "Y03-12", "Q90-08", "Q06-12"], "verdict": "TOGETHER",
+ "what": "Nothing conflicts in substance and every shared line still carries one word-for-word text: page 10 line 187 (R02-04's --kind list, with ', `--legal-hold FILE`' only under R10-10 (a)), lines 351-352 (R10-09 = Q06-06), 03_focus_control.yaml lines 267/281, 04_focus_source_runs.yaml line 12 (R02-04 = Y03-12) and line 212 (Q90-08 = Q06-12). R02-04's re-ruling (packet 042) changed only its item (10) on 09_retention.sql and touches none of these lines. The one physical overlap remains: page 10 line 352 (checked) holds the end of the sentence R10-09/Q06-06 rewrite and the start of the legal-hold sentence ('... exclude listed' / line 353 'records.') that R10-10 (b, default in force) deletes, so lines 351-353 must be applied as one edit. Under R10-10 (a) the sentence ' Legal holds (`--legal-hold FILE`) exclude listed records.' is appended instead of deleted, and line 187 gets ', `--legal-hold FILE`' after '`--apply`'.",
+ "file": "docs/reference/10_PIPELINE_AND_OPERATIONS.md", "lines": "351-353",
+ "combined": "Every purge runs through a purge procedure that writes a `focus.RetentionRun` receipt and, where it takes a keep period, refuses one shorter than its own built-in minimum (7 days for the three projection purges). Every purge procedure except the twin-cell purge also sets `SESSION_CONTEXT('focus_retention') = 1` and takes a lock; `focus.usp_PurgeTwinCells` does neither (twin cells and twin builds are `mutable_projection` rows with no delete trigger)."},
+{"case": "072", "ids": ["Y09-03", "Q06-07", "Q06-11"], "verdict": "AGREE",
+ "what": "Error number 51907 is taken only once: Y09-03 and R10-22 (Q06-07) carry the same single inserted line 'IF @GraceMinutes IS NULL OR @GraceMinutes < 0 THROW 51907, ...' in usp_PurgePlanReadModel, to be applied once. Q06-11's correction of usp_PurgeTwinCells only rewrites the eligible count on line 154 and wraps lines 156-166 in one transaction; it adds no THROW and no error number. The file today uses only 51901-51906 (checked), so 51907 is free and no number has to move."},
+{"case": "073", "ids": ["Y09-03", "Q06-07"], "verdict": "SAME",
+ "what": "The grace-window half of Q06-07 (ruled under R10-22) and Y09-03 are one difference: usp_PurgePlanReadModel ignores D-24's 60-minute grace. Both now carry identical texts for 09_retention.sql lines 15-27 (comment, '@GraceMinutes int' on line 17 only, THROW 51907, PlanHeadHistory clause), 09_focus_publication.yaml line 263, prompts/20 line 194 and the new sql/tests/13_retention_test.sql with its schema-guide row, so no conflict and no combined edit remains (apply once). R10-22's own judge calls the group the sum of Y09-03 and Q02-V01, and its source-head half only points to Q02-V01's text; fold Y09-03 into Q06-07 (or reduce Q06-07 to a pointer to Y09-03 and Q02-V01) so the edits are recorded once."},
+{"case": "074", "ids": ["R03-08", "R02-04", "Y03-14", "Q06-12", "Y12-04", "R10-10"], "verdict": "SAME",
+ "what": "No conflict remains: R03-08, R02-04, Y03-14, Q06-12 and Y12-04 are all keep-under-D-21 with needs_owner false and give identical texts for 03_focus_control.yaml lines 83/230/232, registry rows 202-205 and bundle lines 1029-1052, the counts 156/283/121, registry line 206 and 13_focus_analytics.yaml lines 45/120/157/203; R02-04's re-ruling changed only item (10). R10-10 is a separate difference (legal hold, owner question, default (b)) and agrees with R02-04, which adds '--legal-hold FILE' to line 187 only under (a). But Q06-12 and Y12-04 are one difference (same four analytics tables, same texts; each judge says so) and should be folded; Y03-14 is the worker-run/outbox part of R02-04 and R03-08 is wholly R02-04 plus Q06-12/Y12-04, so both should be folded too. Minor: R03-08 points to 'R02-04 item (12)' for the owner-widening path, which is item (11) in R02-04's current correction."},
+{"case": "075", "ids": ["R03-08", "R02-04", "Y03-14", "Q06-12"], "verdict": "SAME",
+ "what": "All four rule keep under D-21 without the owner and give word-for-word identical texts for the lines they share (03_focus_control.yaml 83/230/232, registry rows 202-205 and bundle keys deleted now, counts 156/283/121, registry line 206, 13_focus_analytics.yaml 45/120/157/203); Y03-14 no longer keeps rows 204-205 as 'reserved'. Y03-14 is, by its own judge, the worker-run and outbox part of R02-04 with the same texts, and R03-08 is by its own judge R02-04 (candidates, worker runs, outbox) plus Q06-12/Y12-04 (scenarios, explanations), so both should be folded: Y03-14 into R02-04, and R03-08 into R02-04 and Q06-12. Q06-12 itself remains its own entry (with Y12-04, case 074)."}
 ]

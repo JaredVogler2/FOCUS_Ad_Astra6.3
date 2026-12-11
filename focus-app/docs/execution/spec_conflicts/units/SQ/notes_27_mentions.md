@@ -1,0 +1,3 @@
+# chunk 27 mentions
+1. reconcile:044 (case 2) - the DERIVED dataset team_inference (focus.TeamInference, schema/tables/06_focus_snapshot_workforce.yaml line 21; 09 lines 218, 672) has the same gap as the two rate-table views: prompts/05 rule 10 (line 95) says registry projections come from schema/tables/01/02 YAML, which do not declare it. Judge folded it into P05-02's correction and said "strike that clause if another difference covers it".
+Excluded: reconcile:044 cases 1, 3, 4 and the ACTION NEEDED on P09-01 (rulings/correction bookkeeping on existing entries P01-13/15, P05-01/12/22, P09-01/02, WB-31 - rules a/e); the P05-22 alternative reading (about an existing entry - rule e); notes:26 entry (results of another notes reader - rule c/f).

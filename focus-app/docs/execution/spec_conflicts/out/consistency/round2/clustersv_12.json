@@ -1,0 +1,68 @@
+[
+ {
+  "case": "056",
+  "ids": [
+   "P20-02",
+   "Q03-04",
+   "P04-12"
+  ],
+  "verdict": "TOGETHER",
+  "what": "P20-02's re-ruling still adds focus.PipelineRun, focus.PipelineStep, focus.WorkerRun to the focus_signer select list (roles.yaml lines 40-41) and the six pipeline-control procedures to its execute list (lines 46-47); Q03-04 replaces lines 40-41 and P04-12 replaces line 46 with literal texts that would drop P20-02's additions if applied after it. No conflict in substance (Q03-04 adds read-model reads, P04-12 removes usp_ReadPlanStage, P20-02 adds pipeline bookkeeping), so the signer block must be written once with all three. P04-12's test line (04_grants_test.sql line 133) and the new grant-test cases of P20-02 and Q03-04 are additions that do not collide.",
+  "file": "schema/roles.yaml",
+  "lines": "40-41 and 46-47",
+  "combined": "lines 40-41: '    select: [focus.PlanStage, focus.ValidationReceipt, focus.PublishedPlan, focus.PlanHead, focus.PlanHeadHistory, focus.CandidatePlan,\\n             focus.Snapshot, focus.SourceRun, \"focus.Delivery*\", focus.RepairRequest, focus.vCurrentPlan, focus.vIncumbentAtHead, focus.PlanAssignment, focus.PlanCrewMember, focus.PlanDuty, focus.PlanJobDisposition, focus.PlanAircraftOutcome, focus.CommitmentResult, focus.PlanProjectionManifest, focus.PipelineRun, focus.PipelineStep, focus.WorkerRun]   # reads its own read-model rows for crash recovery and rebuild, and its pipeline steps and runs'; lines 46-47: '    execute: [focus.usp_AcceptPlan, focus.usp_FinalizePlanAcceptance, focus.usp_RecordDeliveryObservation, focus.usp_RecordDeliveryReceipt,\\n              focus.usp_EnsurePipelineRun, focus.usp_ClaimPipelineStep, focus.usp_CompletePipelineStep, focus.usp_FailPipelineStep, focus.usp_ClaimWorkerRun, focus.usp_FinishWorkerRun, \"focus.ufn_*\"]'; then python tools/schema_tool.py generate."
+ },
+ {
+  "case": "057",
+  "ids": [
+   "Q90-07",
+   "P04-13"
+  ],
+  "verdict": "TOGETHER",
+  "what": "Both still rewrite the right-hand cell of docs/sql/00_SCHEMA_GUIDE.md line 103 ('| 51700–51799 | (reserved) |'): Q90-07 (ruling object P04-14) with 'analytics, explanations and dispatch (...)', P04-13 with 'analytics and workflow (...)'; the parentheses are identical and the substance (describe the numbers, renumber nothing) agrees. Q90-07's re-ruling declares its text the one correction for that cell, but P04-13's ruling still carries its own wording, so only one text may be applied. Q90-07 no longer touches the '51130–51149 the owner rate table' note on the left of the same line.",
+  "file": "docs/sql/00_SCHEMA_GUIDE.md",
+  "lines": "103 (right pair of cells only)",
+  "combined": "| 51100–51199 | source runs and snapshots (51110 dataset sealed; 51130–51149 the owner rate table) | 51700–51799 | analytics, explanations and dispatch (51701–51749 hand-written procedures, e.g. 51701–51703 scenario snapshots; 51750+ generated lifecycle triggers) |"
+ },
+ {
+  "case": "058",
+  "ids": [
+   "Q90-07",
+   "WB-30",
+   "P04-13",
+   "RSG-01"
+  ],
+  "verdict": "TOGETHER",
+  "what": "Q90-07/P04-14 now gives the one text for the left cell of line 102 (keeping 'migrations') and the right cell of line 103, but WB-30's ruling still proposes a different text for line 102 (it drops 'migrations') and P04-13's a different text for line 103; the substance is the same (relabel, renumber nothing), so WB-30's and P04-13's texts must be superseded, not applied in addition. RSG-01 edits the right pair of the same line 102 ('51620 publish lock,' -> '51620 publish lock (accept), 51624 publish lock (finalize),'), which does not conflict but lands on the same physical line. WB-30's optional note and Q90-07's item (5) are the same sentence and go in once.",
+  "file": "docs/sql/00_SCHEMA_GUIDE.md",
+  "lines": "102, 103 and one new line after 106",
+  "combined": "line 102: '| 51050–51099 | migrations (51050 SchemaVersion) and generated control-domain lifecycle triggers (51051 Policy, 51052 RetentionRun) | 51600–51699 | publication (51610 stage idempotency conflict, 51611 stage sha mismatch, 51620 publish lock (accept), 51624 publish lock (finalize), 51621 no staged bytes, 51622 no clean readback, 51623 head moved) |'; line 103: '| 51100–51199 | source runs and snapshots (51110 dataset sealed; 51130–51149 the owner rate table) | 51700–51799 | analytics, explanations and dispatch (51701–51749 hand-written procedures, e.g. 51701–51703 scenario snapshots; 51750+ generated lifecycle triggers) |'; new line after 106 (after a blank line, before section 7): 'Generated lifecycle triggers take their domain base + 50 + ordinal unless the table sets `trigger_error`.'"
+ },
+ {
+  "case": "059",
+  "ids": [
+   "WB-30",
+   "Q90-07",
+   "P04-13"
+  ],
+  "verdict": "TOGETHER",
+  "what": "Unchanged in substance since round 1: all three align the hand-written range table with the generated numbers and renumber nothing. Q90-07's re-ruling has adopted the round-1 combined text (keeps 'migrations' on line 102, 'analytics, explanations and dispatch' on line 103, leaves the '51130–51149 the owner rate table' note alone), but WB-30 and P04-13 still carry their own wordings for the same cells, so the edit is applied once with Q90-07's text. Line 102's right pair is also edited by RSG-01 (case 058); the combined line below includes it.",
+  "file": "docs/sql/00_SCHEMA_GUIDE.md",
+  "lines": "102, 103 and one new line after 106",
+  "combined": "line 102: '| 51050–51099 | migrations (51050 SchemaVersion) and generated control-domain lifecycle triggers (51051 Policy, 51052 RetentionRun) | 51600–51699 | publication (51610 stage idempotency conflict, 51611 stage sha mismatch, 51620 publish lock (accept), 51624 publish lock (finalize), 51621 no staged bytes, 51622 no clean readback, 51623 head moved) |'; line 103: '| 51100–51199 | source runs and snapshots (51110 dataset sealed; 51130–51149 the owner rate table) | 51700–51799 | analytics, explanations and dispatch (51701–51749 hand-written procedures, e.g. 51701–51703 scenario snapshots; 51750+ generated lifecycle triggers) |'; new line after 106: 'Generated lifecycle triggers take their domain base + 50 + ordinal unless the table sets `trigger_error`.'"
+ },
+ {
+  "case": "060",
+  "ids": [
+   "X-SET-14",
+   "P31-04",
+   "P05-V01",
+   "X-SET-V01"
+  ],
+  "verdict": "SAME",
+  "what": "X-SET-14 and P31-04 are one difference (FOCUS_REPOSITORY in prompt 31 is not in the closed settings list), both now ruled B with identical texts for prompts/31 lines 142, 424 and 447; X-SET-14 calls it 'the same difference, ruled twice', so fold P31-04 into X-SET-14. P05-V01 and X-SET-V01 are likewise one difference (marker `sql` vs `sqlserver`) with identical corrections (prompt 31 lines 176, 372, 424, 447; prompt 30 line 303), and X-SET-V01 should be folded into P05-V01. Across the two pairs there is no conflict (both choose `sqlserver`), and lines 176 and 372 are identical, but on lines 424 and 447 P05-V01/X-SET-V01 replace only the marker substring and would leave `FOCUS_REPOSITORY=sql`, so those lines are TOGETHER with X-SET-14's full texts (given below); line 142 is X-SET-14/P31-04 only and line 303 of prompt 30 is P05-V01 only.",
+  "file": "prompts/31_ACCEPTANCE_RELEASE_OPERATIONS.md",
+  "lines": "424 and 447",
+  "combined": "line 424: '| `tests/sql/test_port_sql_repository.py` (marked `sqlserver`) | The integration suite with `--repository sql` on SQL Server 2022 seeded from fixtures passes | A100 |'; line 447: 'SQLCMD=... FOCUS_VERIFY_PASSWORD=... tools/verify_sql_server.sh && pytest -q -m sqlserver --repository sql tests'"
+ }
+]

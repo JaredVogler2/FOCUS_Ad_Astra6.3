@@ -100,6 +100,60 @@ _THIRD = None
 _COMP = None
 
 
+def facts():
+    """report_facts.json: the counts and hand-written notes the ledger itself does not hold."""
+    try:
+        return json.load(open(os.path.join(co.ROOT, 'report_facts.json'), encoding='utf-8'))
+    except Exception:
+        return {}
+
+
+def attention_rows(live, where):
+    """Rows for the list 'settled without a question, but shown to the owner' (report_facts.json key `attention`:
+    [{'id': difference id, 'what': ..., 'why': ...}]). An item whose difference no longer stands is left out."""
+    by = {}
+    for e in live:
+        for m in e['members']:
+            by[m] = e
+    rows = []
+    for a in facts().get('attention') or []:
+        e = by.get(a.get('id'))
+        if not e:
+            continue
+        rows.append('| [%s](%s) | %s | %s |' % (e['id'], where(e), esc(a.get('what', '')), esc(a.get('why', ''))))
+    return rows
+
+
+def apply_notes(live):
+    """Notes on correction texts that the last judges and checkers raised and that no further reading settled
+    (report_facts.json key `apply_notes`: [{'ids': [difference ids], 'note': ..., 'from': who raised it}]).
+    Returns {present id: [item, ...]} and the list of items that name at least one standing difference."""
+    by = {}
+    for e in live:
+        for m in e['members']:
+            by[m] = e['id']
+    per, items = {}, []
+    for a in facts().get('apply_notes') or []:
+        ids = []
+        for i in a.get('ids') or []:
+            j = by.get(i)
+            if j and j not in ids:
+                ids.append(j)
+        if not ids:
+            continue
+        it = {'ids': ids, 'note': a.get('note', ''), 'from': a.get('from', '')}
+        items.append(it)
+        for i in ids:
+            per.setdefault(i, []).append(it)
+    return per, items
+
+
+ATTENTION_INTRO = ['No question is asked on these: the specification\'s own order of authority settles them, and the entries say how.',
+                   'They are shown here because the correction removes or changes something that the specification labels as set by',
+                   'hand, or because the judge who ruled asked that the owner be shown it.', '',
+                   '| id | what the correction does | why it is shown |', '| --- | --- | --- |']
+
+
 def compatible(refresh=False):
     """Folded differences whose several rulings were compared by a checker and found to decide the same thing
     (out/consistency/compatible.json): {group id: {'show': report id, 'also': [report ids], 'members': [...],
@@ -433,6 +487,9 @@ def entry_md(e, up, quote_limit=420, heading='###'):
         L.append('- **Apply together with %s:** %s%s%s' % (
             ', '.join(t['with']), ('`%s`%s — ' % (t['file'], (' lines %s' % t['lines']) if t.get('lines') else '')) if t.get('file') else '',
             txt(t.get('what', '')), (' Combined edit: ' + txt(t['combined'])) if t.get('combined') else ''))
+    for t in e.get('apply_notes') or []:
+        L.append('- **Note for whoever applies this correction%s:** %s *(Raised by %s after the last check; looked up in the files by the orchestrator, not read by a further reader.)*' % (
+            (' (with %s)' % ', '.join(i for i in t['ids'] if i != e['id'])) if len(t['ids']) > 1 else '', txt(t['note']), txt(t['from'] or 'a judge')))
     if e.get('reconciled'):
         L.append('- This ruling was written after the rulings on %s were compared with one another; it replaces the earlier ruling(s) on this difference (all are kept in `out/adjudications.jsonl` and `out/third_readings.jsonl`).' % ', '.join(e['reconciled']))
     extra = []
@@ -494,6 +551,10 @@ def main(dest):
             e['together'] = tog[e['id']]
     tier = {g['id']: co.tier_of(g) for g in reg['groups']}
     live = [e for e in E if e['status'] != 'REFUTED']
+    notes_per, notes_all = apply_notes(live)
+    for e in live:
+        if e['id'] in notes_per:
+            e['apply_notes'] = notes_per[e['id']]
     refuted = [e for e in E if e['status'] == 'REFUTED']
     sub = os.path.join(dest, 'spec_conflicts')
     unit_of = {e['id']: recs[e['id']]['unit'] for e in E}
@@ -607,6 +668,16 @@ def main(dest):
              '| line | id | checked by | correction |', '| ---: | --- | --- | --- |'] + body
         write(os.path.join(sub, 'corrections', slug_of[f] + '.md'), '\n'.join(P))
     L.append('')
+    if notes_all:
+        by_id = {e['id']: e for e in live}
+        L += ['## Notes on correction texts, raised after the last check (%d)' % len(notes_all), '',
+              'The last judges and checkers remarked on these correction texts when no further round of checking followed.',
+              'The orchestrator looked each one up in the files; none was read by a further reader. Each note is repeated in',
+              'the entries it names.', '',
+              '| entries | note | raised by |', '| --- | --- | --- |']
+        for it in notes_all:
+            L.append('| %s | %s | %s |' % (', '.join('[%s](%s)' % (i, where_sub(by_id[i])) for i in it['ids']), esc(it['note']), esc(it['from'])))
+        L.append('')
     write(os.path.join(sub, 'CORRECTIONS.md'), '\n'.join(L))
 
     # ---- refuted
@@ -677,6 +748,9 @@ def main(dest):
             P.append('| [%s](%s) | %s | %s | %s | %s |' % (e['id'], where_sub(e), MATTER_SHORT[e['matter']], esc(e['title'])[:220],
                                                          esc(owner_rec_text(e)), esc(str(e.get('basis', ''))[:420])))
         P.append('')
+    att = attention_rows(live, where_sub)
+    if att:
+        P += ['## Settled without a question, but shown to the owner (%d)' % len(att), ''] + ATTENTION_INTRO + att + ['']
     write(os.path.join(sub, 'OWNER_DECISIONS.md'), '\n'.join(P))
 
     for mt in MATTER_ORDER:
@@ -828,6 +902,12 @@ def main(dest):
                     e['id'], anchor(e), MATTER_SHORT[e['matter']], esc(e.get('owner_question') or e['title']), esc(owner_rec_text(e)),
                     esc(e.get('default_in_force') or '—')))
             L.append('')
+    att = attention_rows(live, lambda e: 'spec_conflicts/' + where_sub(e))
+    if att:
+        L += ['### Settled without a question, but shown to the owner (%d)' % len(att), ''] + ATTENTION_INTRO + att + ['']
+    L += ['Questions that a reader or an earlier ruling wanted to put to the owner, and that the ruling now in force settles from',
+          'the specification, are listed at the end of [`spec_conflicts/OWNER_DECISIONS.md`](spec_conflicts/OWNER_DECISIONS.md), so',
+          'that the owner can overrule any of them.', '']
 
     L += ['## 3. Differences that change the build, settled by the order of authority (%d)' % len(beh), '',
           'The recommended reading follows the order: dated owner decisions; the schema; the SQL procedures and their tests;',
@@ -901,7 +981,7 @@ The register itself is [`../SPEC_CONFLICTS.md`](../SPEC_CONFLICTS.md). This fold
 | [`CORRECTIONS.md`](CORRECTIONS.md), `corrections/<file>.md` | every proposed correction: an index, and one page per file that would change, in line order |
 | [`REFUTED.md`](REFUTED.md) | reports that did not stand, with the reason |
 | [`all_differences.csv`](all_differences.csv) | one row per difference (sortable, filterable) |
-| `register.json` | the same, machine-readable, with quotes |
+| `register.json` | the same, machine-readable, with quotes. The fields `depends`, `recomputed` and `safer` are the first reader's words, kept as reported; what is in force is in `recommend`, `basis`, `correction`, `needs_owner` and the reason fields |
 | `detail/<unit>.md` | every difference in full, grouped by the check that reported it |
 | `units/<unit>/` | the ledger as written by the readers: `findings.jsonl` (as recorded), `verdicts.jsonl` (second reading), `DONE.json` and `VERIFIED*.json` (what was covered), `progress.md`, and for the censuses `candidates.tsv` (the mismatches the script reported) |
 | `out/adjudications.jsonl` | the final rulings (one JSON object per line; the last line for an id is the one in force; a ruling's "A" and "B" are the two sides of the report whose id it carries) |
@@ -909,7 +989,7 @@ The register itself is [`../SPEC_CONFLICTS.md`](../SPEC_CONFLICTS.md). This fold
 | `out/merges.jsonl` | reports that a final judge or a third reader ruled to be one and the same difference, folded together (each fold was compared again in the consistency pass) |
 | `out/splits.jsonl` | reports that a final judge ruled to be a different difference from the reports whose passages they share, kept apart; with `hard`, reports a checker found to be a different difference after they had been folded, taken out again |
 | `out/seen.json` | for every ruling in force: the packet it was written from and the reports and third readings of its group that the packet showed (so that rulings written apart can be told from rulings written in sight of each other) |
-| `out/consistency/` | the consistency pass. Checkers' answers: `groupsv_*.json` (folded differences whose rulings were written apart), `lettersv_*.json` (recommended side against the entry's own basis and correction), `requests_*.json` and `clustersv_*.json` (what judges asked to be kept in agreement, and whether it is), `detect_*.json` (corrections that collide in one file). Collected from them: `compatible.json` (folded differences where one ruling stands for all, and which further corrections are kept), `splits_proposed.json`, `to_reconcile.json` (sent to a reconciling judge), `together.json` (edits of the same lines to apply as one), `duplicates.json` |
+| `out/consistency/` | the consistency pass. Checkers' answers: `groupsv_*.json` (folded differences whose rulings were written apart), `lettersv_*.json` (recommended side against the entry's own basis and correction), `requests_*.json` and `clustersv_*.json` (what judges asked to be kept in agreement, and whether it is), `detect_*.json` (corrections that collide in one file). Collected from them: `compatible.json` (folded differences where one ruling stands for all, and which further corrections are kept), `splits_proposed.json`, `to_reconcile.json` (sent to a reconciling judge), `together.json` (edits of the same lines to apply as one), `duplicates.json` (entries a checker found to be one difference recorded under two ids). The check ran in three rounds. `round1/` and `round2/` hold the first round and the second, confirming round as they were (answers, inputs and lists; `escalated_r1.json` and `escalated_r2.json` are the cases a bound reconciler sent on to a final judge; `round2/requests_r2.json` the first-round cases and sets that the second round checked again). The files at this level are those of the third, closing check, which read only what had changed since the second round: `changed.json` (the differences ruled on again or recorded since the second round's render), `requests_r3.json` (the second-round cases and sets that touch them), `requests_new.json` (entries recorded after the per-file check, against the entries that edit the same or neighbouring lines), `requests_2*.json` (what the judges of the second reconciliation asked for in their notes), `carried.json` (sets whose differences were not ruled on again, kept as they were); no per-file check was run in the closing check. `applynotes_*.json`: every remark the last judges made about a correction text, checked against the present entries and the files; those that hold are printed in the entries and listed at the end of `CORRECTIONS.md`. Files named `*_m<n>.json` were written by the orchestrator from a judge's or checker's remark, not by a checker |
 | `out/reader_notes.txt` | the closing notes of every reader and judge, as returned |
 | `units/SJ/notes_*`, `units/SK/notes_*`, `units/SL/notes_*` (`…_mentions.md`, `…_result.md`) | the three completeness passes: every difference a reader or judge mentioned without recording it, and what became of it |
 | [`METHOD_READER_INSTRUCTIONS.md`](METHOD_READER_INSTRUCTIONS.md) | the instructions each kind of reader received, word for word |
@@ -954,17 +1034,26 @@ def readme_text():
         F = json.load(open(os.path.join(co.ROOT, 'report_facts.json'), encoding='utf-8'))
     except Exception:
         F = {}
-    us = [c['unit'] for c in (F.get('completeness') or [])] or ['SJ', 'SK', 'SL']
-    words = {1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven', 8: 'eight'}
+    cps = F.get('completeness') or []
+    us = [c['unit'] for c in cps] or ['SJ', 'SK', 'SL']
+    words = {1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven', 8: 'eight', 9: 'nine'}
     n = words.get(len(us), str(len(us)))
     files = ', '.join('`units/%s/notes_*`' % u for u in us)
-    names = ', '.join('`%s`' % u for u in us[:-1]) + (' and ' if len(us) > 1 else '') + '`%s`' % us[-1]
+    full = [c['unit'] for c in cps if c.get('added')] or us
+    names = ', '.join('`%s`' % u for u in full[:-1]) + (' and ' if len(full) > 1 else '') + '`%s`' % full[-1]
+    empty = [c['unit'] for c in cps if not c.get('added')]
     t = README
     for old, new in (('`units/SJ/notes_*`, `units/SK/notes_*`, `units/SL/notes_*`', files),
                      ('the three completeness passes', 'the %s completeness passes' % n),
                      ('`SJ`, `SK` and\n`SL` differences', names + ' differences')):
         assert old in t, old
         t = t.replace(old, new)
+    if empty:
+        old = 'without recording them (the %s completeness passes);' % n
+        assert old in t, old
+        t = t.replace(old, 'without recording them (the %s completeness passes; %s found none, so %s);' % (
+            n, 'the last one' if len(empty) == 1 else 'the last %d' % len(empty),
+            ' and '.join('unit `%s` is empty' % u for u in empty)))
     return t
 
 

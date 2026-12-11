@@ -1,39 +1,5 @@
 [
  {
-  "id": "P01-14",
-  "show": "P01-14",
-  "also": [],
-  "why": "P01-14 rules on four settings in prompt 03 (scope key, SQL auth, budget ceiling, pipeline part) and changes prompts/03 line 90 from `DEMO-787` to `SITE=DEMO;PROGRAM=787`; X-FIX-01 rules only on that scope-key leg with the identical line-90 edit and names P01-14 as the same difference. P03-05 and X-SET-03 (no ruling) record only the scope-key leg and propose the same line-90 edit, so the shown correction removes their contradiction. The program's 'different file' notice comes only from the side labels (registry versus fixture page); both rulings keep SITE=DEMO;PROGRAM=787.",
-  "members": [
-   "P01-14",
-   "P03-05",
-   "X-FIX-01",
-   "X-SET-03"
-  ],
-  "rulings": [
-   "final:P01-14:8",
-   "final:X-FIX-01:470"
-  ]
- },
- {
-  "id": "P01-17",
-  "show": "P01-17",
-  "also": [
-   "R02-V01"
-  ],
-  "why": "P01-17 and R02-V01 both replace the four preflight roles in prompts/03 lines 59 and 248 with the same ten roles (no `worker`). P01-17 also decides that `rates` is an operator session, not a FOCUS_ROLE value (02_ARCHITECTURE line 42). R02-V01 adds `rates` only if P01-17 makes it a role, which it does not, so the two agree. R02-V01 also changes prompts/03 line 106 ('in a web/worker process' -> 'in any process that is not the signer'). P01-17 lacks that edit, it is still needed once `worker` is no longer a role, and it does not conflict, so R02-V01 goes in 'also'. P03-07 and X-CLI-02 (no ruling) propose exactly the line 59/248 edits that the shown ruling contains.",
-  "members": [
-   "P01-17",
-   "P03-07",
-   "R02-V01",
-   "X-CLI-02"
-  ],
-  "rulings": [
-   "final:P01-17:18",
-   "final:R02-V01:469"
-  ]
- },
- {
   "id": "P02-01",
   "show": "P02-01",
   "also": [],
@@ -62,39 +28,6 @@
   ]
  },
  {
-  "id": "P02-05",
-  "show": "P02-05",
-  "also": [],
-  "why": "P02-05 adds ADP, INCA and DEV to the prefix registry in docs/sql/00_SCHEMA_GUIDE.md section 4 (L72 plus a new row). RSG-02 records only the ADP part of the same omission and its correction is the identical L72 edit, stated as such. Both are BEHAVIOR/INTERFACE and recommend the schema side (letters differ only because the reports label sides differently). P02-05's correction contains everything RSG-02 asks for.",
-  "members": [
-   "P02-05",
-   "RSG-02"
-  ],
-  "rulings": [
-   "final:P02-05:38",
-   "final:RSG-02:581"
-  ]
- },
- {
-  "id": "P02-14",
-  "show": "P02-14",
-  "also": [
-   "P06-02",
-   "P12-10"
-  ],
-  "why": "All three rulings make stage 06's sectioned payload the stored and hashed snapshot shape, with the same section map: graph holds edges, rework_links, release_milestones, hard_edges and topo_order; parts holds shortages; quality holds phases and role_demands; calendars holds shifts and cs_facts holds raw_cs_rows; pools is added to the prompt 06 L296 example. They rewrite prompts 10 L164, 11 L8/L192 and 12 L9/L138 with the same outcome, and all are BEHAVIOR and settled without the owner. P06-02 adds one edit P02-14 lacks: prompts/07 L317 'calendars_cs' -> 'calendars and cs_facts'. P12-10 makes explicit that the node-level edges listed in prompts/12 L138-139 go to the graph section, which P02-14's L138 rewrite would otherwise leave under the quality heading. That agrees with P02-14's own prompt 11 mapping.",
-  "members": [
-   "P02-14",
-   "P06-02",
-   "P12-10"
-  ],
-  "rulings": [
-   "final:P02-14:14",
-   "final:P06-02:561",
-   "final:P12-10:524"
-  ]
- },
- {
   "id": "P02-18",
   "show": "P02-18",
   "also": [],
@@ -105,40 +38,6 @@
   ],
   "rulings": [
    "final:P02-18:33"
-  ]
- },
- {
-  "id": "P03-10",
-  "show": "P03-10",
-  "also": [],
-  "why": "The ruling on P03-10 makes prompts/03 line 241 accept only integer budgets of at least 1. It changes page 11 line 284 to 'whole seconds, 1–600' to match the int columns WorkerRun.BudgetSeconds and CandidatePlan.BudgetSeconds. Third reading R11a-13 makes the same two edits ('integer, 1–600', upper bound as settled by P03-08), and X-API-03 (no ruling) proposes the same ('integer, 1–max'), so the type and the lower bound come out the same everywhere. The only textual difference is the upper bound. That belongs to group P03-08 (600 versus policy api.command_budget_max_seconds), and the 600 in this ruling's replacement text must follow whatever that group decides.",
-  "members": [
-   "P03-10",
-   "R11a-13",
-   "X-API-03"
-  ],
-  "rulings": [
-   "final:P03-10:42",
-   "third:R11a-13:354"
-  ]
- },
- {
-  "id": "P03-16",
-  "show": "P03-16",
-  "also": [
-   "P24-20"
-  ],
-  "why": "All four reports record the closed settings list of 03_POLICY_REGISTRY.md section 7 (L432-474) missing settings that prompt 03 and the owner pages define; P24-20, R12a-16 and X-SET-07 cover FOCUS_GRIDIRON_ENABLED or a subset of the four names. P03-16 adds four rows (SQL port 1433, ODBC driver, proxy secret ref, FOCUS_GRIDIRON_ENABLED default true) and keeps FOCUS_WORKER_MAX_BUDGET_SECONDS out, which matches X-SET-07's second reader. P24-20 and R12a-16 add the same Gridiron row with the same default and meaning; they differ only in where it goes (after L459 or after L450) and in an extra note on policy gridiron.enabled, so the outcome is the same. P24-20 also edits docs/reference/12_GRIDIRON.md L937 (P-06), which still lists only FOCUS_GRIDIRON_IDENTITY_KEY_REF; P03-16 lacks that edit, it does not conflict, and it is listed in also.",
-  "members": [
-   "P03-16",
-   "P24-20",
-   "R12a-16",
-   "X-SET-07"
-  ],
-  "rulings": [
-   "final:P03-16:45",
-   "final:P24-20:661",
-   "third:R12a-16:375"
   ]
  },
  {
@@ -188,23 +87,6 @@
   "rulings": [
    "final:P04-22:81",
    "final:P26-01:80"
-  ]
- },
- {
-  "id": "P05-01",
-  "show": "P05-01",
-  "also": [
-   "X-NUM-03"
-  ],
-  "why": "Both final rulings make the specification count 46 planning datasets (30 SOURCE, including econ_rate_table and econ_customer_operator) plus 8 feeds. They edit the same passages the same way: 09 line 23, 09 line 635 ('nine SOURCE datasets'), and prompt 05 lines 57 and 337. The wording added at prompt 05 line 57/337 differs slightly, but both name the same contract source. P05-01 also edits prompt 05 line 128 ('all 54'). X-NUM-03 adds one edit P05-01 lacks: 09 line 19, where the layer table's Datasets cell still says '28 SOURCE datasets' and would contradict the corrected line 23. WB-25, which has no ruling, records the same 09 line 23/635 contradiction against the index and table rows 27a/27b; P05-01's correction removes it (by the 46 reading, not by WB-25's suggested counted-apart wording).",
-  "members": [
-   "P05-01",
-   "X-NUM-03",
-   "WB-25"
-  ],
-  "rulings": [
-   "final:P05-01:342",
-   "final:X-NUM-03:102"
   ]
  },
  {
@@ -316,22 +198,6 @@
   ]
  },
  {
-  "id": "P07-09",
-  "show": "P07-09",
-  "also": [],
-  "why": "P07-09 and R07b-05 make the same correction. Both remove ROSTER_TEAM_MISSING from the PERSON BLOCKS_EXECUTABLE gap row at 09 line 917 and add it to the INFO notes row at line 920, as a SnapshotWorkforceNote and not a readiness gap. R07b-05 only adds an explanatory remark. The program's 'recommends a different file' notice comes only from how the reports label their sides. The unruled reports R07a-04 and X-RC-08 propose exactly the same edit. X-RC-08's extra citation of 09 line 673 ('NULL TEAM -> ROSTER_TEAM_MISSING') takes no side, so the shown correction leaves nothing undecided.",
-  "members": [
-   "P07-09",
-   "R07a-04",
-   "R07b-05",
-   "X-RC-08"
-  ],
-  "rulings": [
-   "final:P07-09:377",
-   "final:R07b-05:222"
-  ]
- },
- {
   "id": "P08-03",
   "show": "P08-03",
   "also": [],
@@ -362,19 +228,6 @@
    "third:P08-19:408",
    "third:Q07-06:409",
    "third:WB-24:336"
-  ]
- },
- {
-  "id": "P09-02",
-  "show": "P09-02",
-  "also": [],
-  "why": "Both reports record that DURATION_SQL_PARITY_DRIFT, which prompt 09 lines 174-176 and 442 state as a readiness gap, is missing from the 09 §8 gap catalog. The final ruling P09-02 sends the live effect to the owner and gives a correction for each answer. Under (a) prompt 09 turns the code into a step failure, so the catalog needs no row. Under (b) or (c) the row is added to 09 §8. Both branches remove X-RC-10's contradiction. X-RC-10 has no ruling. Its second reader's proposal (add the row with BLOCKS_EXECUTABLE as the live effect) is one of the options inside P09-02's owner question, not a rival ruling.",
-  "members": [
-   "P09-02",
-   "X-RC-10"
-  ],
-  "rulings": [
-   "final:P09-02:253"
   ]
  },
  {
@@ -460,20 +313,6 @@
   ]
  },
  {
-  "id": "P12-06",
-  "show": "P12-06",
-  "also": [],
-  "why": "Both third readings record the same gap: prompt 12 lines 514-517 defer A33's inspector-competition and retained-crew WAIT proof to stage 15, which claims A33 in its header but has no test, no gate command and no A33 in its evidence list (line 435). Both make the same three edits to prompts/15_WHOLE_FLEET_SCHEDULER.md: add the test_qa_inspector_competition row to section 9, add the pytest command to the section 11 gate (line 426), and change 'A26/A38/' to 'A26/A33/A38/' at line 435. P15-14's correction points back to P12-06's row text, so P12-06's is the more complete one.",
-  "members": [
-   "P12-06",
-   "P15-14"
-  ],
-  "rulings": [
-   "third:P12-06:116",
-   "third:P15-14:118"
-  ]
- },
- {
   "id": "P12-07",
   "show": "P12-07",
   "also": [],
@@ -487,21 +326,6 @@
    "third:P12-07:110",
    "third:P13-06:111",
    "third:P15-13:117"
-  ]
- },
- {
-  "id": "P14-01",
-  "show": "P14-01",
-  "also": [],
-  "why": "The final ruling on P14-01 and the third reading on R05-03 make the same single edit: docs/reference/05_ECONOMIC_OBJECTIVE.md line 234, where T8's '`NO_EFFECTIVE_TERM` (ambiguous)' becomes '`TERM_VERSION_CONFLICT` (ambiguous)'. Both rest on the S07 schema (line 27), on 09 line 839 and on prompt 14. The letters differ (A against B) only because the reports put the sides in opposite order, and the program's 'different file' flag reflects the same thing. Y07-07, which has no ruling, records the same T8 row against the same sources and proposes the identical edit, which P14-01 makes.",
-  "members": [
-   "P14-01",
-   "R05-03",
-   "Y07-07"
-  ],
-  "rulings": [
-   "final:P14-01:281",
-   "third:R05-03:81"
   ]
  },
  {
@@ -588,75 +412,6 @@
   "rulings": [
    "final:P18-09:508",
    "final:P19-04:526"
-  ]
- },
- {
-  "id": "P19-06",
-  "show": "P19-06",
-  "also": [],
-  "why": "P19-06 and P20-18 both rule the same way: delivery observations are recorded after finalize and only for the delivery-commitment purpose. Both replace prompts/19 lines 127-128 with the same sequence: write commitment results, finalize, then record_delivery_observations, then return the result. Both also add record_delivery_observations to the line-45 deliverable. P19-06 is the more complete correction because it also adds the 'after finalize' wording to rule 10 (lines 91-93). The opposite A/B letters only reflect reversed side labels. Q03-07 has no ruling; its proposal (keep CommitmentResult before finalize, add the observations after it, delivery-commitment purpose only) is already contained in P19-06's correction.",
-  "members": [
-   "P19-06",
-   "P20-18",
-   "Q03-07"
-  ],
-  "rulings": [
-   "final:P19-06:322",
-   "final:P20-18:304"
-  ]
- },
- {
-  "id": "P19-12",
-  "show": "X-DEC-09",
-  "also": [],
-  "why": "All rulings apply R-15: finalize time, not acceptance time, decides lateness and the plan of record. Each report covers part of the stale acceptance-time wording. P20-08, R10-05 and Y03-01 cover 03_focus_control.yaml line 150 (and line 140). P19-12, Q03-02, R10-21 and Y09-01 cover 09_focus_publication.yaml line 65. X-DEC-09's ruling corrects lines 150, 140 and 65 with the same meaning as the other rulings, and adds the 10 line-120 and 13 line-190 rewordings, which already include Q03-02's optional edit and Y09-01's proposal. The register currently shows P20-08, which corrects line 150 only, so X-DEC-09 should be shown instead; no other ruling has an edit it lacks.",
-  "members": [
-   "P19-12",
-   "P20-08",
-   "Q03-02",
-   "R10-05",
-   "R10-21",
-   "X-DEC-09",
-   "Y03-01",
-   "Y09-01"
-  ],
-  "rulings": [
-   "final:P20-08:493",
-   "final:Q03-02:485",
-   "final:R10-05:192",
-   "final:R10-21:249",
-   "final:X-DEC-09:491"
-  ]
- },
- {
-  "id": "P19-16",
-  "show": "Q90-03",
-  "also": [],
-  "why": "Both rulings follow roles.yaml: the vIncumbentAtHead view is readable by the pipeline, signer and evaluator roles, and never by the web reader. Both reword prompts/19 line 160 and the comment at 03_publication.sql line 247 with the same meaning. Q90-03 also corrects prompts/20 line 258, so its correction contains all of P19-16's edits. The A/B letters differ only because the reports label their sides differently.",
-  "members": [
-   "P19-16",
-   "Q90-03"
-  ],
-  "rulings": [
-   "final:P19-16:527",
-   "final:Q90-03:460"
-  ]
- },
- {
-  "id": "P20-10",
-  "show": "P20-10",
-  "also": [
-   "WB-04"
-  ],
-  "why": "All three reports record the same residue: A79/A81 (13:188, :190) end the pre-shift window and set `late` at executable acceptance while policy pipeline.window_end, page 10 and C49/A141/A147 use the finalize commit. P20-10 and WB-04 both recommend the finalize commit and give identical replacement text for 13:188/190 (WB-04 says 'as under P20-10': finalized 05:58:12, 18.2 min, finalized 06:03:40). P20-10 adds prompt 20 lines 300 and 314; WB-04 adds the same reading to 03_POLICY_REGISTRY.md:191 and schema/tables/03_focus_control.yaml:150 (AcceptedAfterShiftStart), edits P20-10 lacks and that do not conflict, so WB-04 goes in 'also'. X-ACC-01 (no ruling) proposes the same edits to 13:188/190 and prompt 20:300 (only '05:58' vs '05:58:12'), all contained in P20-10's correction.",
-  "members": [
-   "P20-10",
-   "WB-04",
-   "X-ACC-01"
-  ],
-  "rulings": [
-   "final:P20-10:268",
-   "final:WB-04:257"
   ]
  },
  {
@@ -861,20 +616,6 @@
   ]
  },
  {
-  "id": "P31-01",
-  "show": "P31-01",
-  "also": [],
-  "why": "The final ruling (P31-01) and the third reading (X-TEST-08) make the same two edits in prompts/31_ACCEPTANCE_RELEASE_OPERATIONS.md: line 45 and line 420 'OPT-01…OPT-05' -> 'OPT-01…OPT-06'. Both give side B, class BEHAVIOR and matter INTERFACE. Both reports cite the same pair of passages (lines 45/420 against the gate table at 389, rule 13 and page 10 §8).",
-  "members": [
-   "P31-01",
-   "X-TEST-08"
-  ],
-  "rulings": [
-   "final:P31-01:407",
-   "third:X-TEST-08:215"
-  ]
- },
- {
   "id": "Q02-10",
   "show": "Y05-03",
   "also": [],
@@ -933,85 +674,6 @@
    "final:Q05-03:532",
    "third:Q06-01:673",
    "third:Y12-13:674"
-  ]
- },
- {
-  "id": "Q06-05",
-  "show": "Q06-06",
-  "also": [],
-  "why": "Both final rulings (Q06-06 and X-POL-01) keep retention.minimum_keep_days = 30 and the 14-day snapshot-projection period. Both rewrite the meaning cell at 03_POLICY_REGISTRY.md L207 so the key only bounds the TEAM_INFERENCE and DURATION_EVIDENCE purges, keep the 7-day per-procedure floors and their codes in 09_retention.sql, change the consumer to focus/retention.py, and change 10_PIPELINE L352 to 'its own minimum / the procedure's own floor'. The two L352 parentheticals are worded differently ('7 days for the projection purges' versus '7 days; Gridiron 30 and 90') but state the same rule. Of the reports without a ruling, Q06-05 and Y09-04 had offered to lower the value to 7 or raise the SQL floors, and Q07-V01, WB-14, Y05-04 and Y12-06 add the 7-day floor of the 08/06_evaluation evidence purge. The scoped L207 text removes all of these contradictions. Note across groups: group R02-04 would delete the TEAM_INFERENCE/DURATION_EVIDENCE rows (10 L347-348) that this scoped text refers to, so the two final texts must be reconciled.",
-  "members": [
-   "Q06-05",
-   "Q06-06",
-   "Q07-V01",
-   "WB-14",
-   "X-POL-01",
-   "Y05-04",
-   "Y09-04",
-   "Y12-06"
-  ],
-  "rulings": [
-   "final:Q06-06:94",
-   "final:X-POL-01:26"
-  ]
- },
- {
-  "id": "Q06-07",
-  "show": "R10-22",
-  "also": [
-   "R02-05"
-  ],
-  "why": "R02-05 and R10-22 both add an @GraceMinutes parameter to usp_PurgePlanReadModel (09_retention.sql L17). Both append the identical clause NOT EXISTS (focus.PlanHeadHistory hh WHERE hh.PreviousPlanId = p.PlanId AND hh.FinalizedAtUtc > DATEADD(minute,-@GraceMinutes,...)) at L27, and both update the header comment, so the grace outcome is the same (D-24 applied). R10-22 also decides the further source-head exemption for usp_PurgeSnapshotProjections (L69), which its own report records. R02-05 adds the edit making focus/retention.py pass retention.plan_read_model_grace_minutes, which R10-22 lacks, and nothing in it conflicts with R10-22. Q06-07, which has no ruling, records only the grace half, and both corrections remove it.",
-  "members": [
-   "Q06-07",
-   "R02-05",
-   "R10-22"
-  ],
-  "rulings": [
-   "final:R02-05:325",
-   "final:R10-22:408"
-  ]
- },
- {
-  "id": "Q06-11",
-  "show": "Q06-11",
-  "also": [
-   "RSG-06"
-  ],
-  "why": "Both final rulings decide the same defect in the same way. usp_PurgeTwinCells counts only TwinCell rows as RowsEligible but adds deleted TwinBuild rows to RowsDeleted, which breaks CK_RetentionRun_Counts after the deletes have already committed. Both replace line 154 with the identical TwinCell+TwinBuild count and wrap the body in a transaction. The 'recommend' letters point at different files only because the reports label their sides differently: both conform the procedure to the schema constraint and to the guide's receipt promise. Q06-11 also adds sp_getapplock like usp_PurgePlanReadModel. RSG-06 defers the lock, session context and the wrong receipt Kind 'PLAN_READ_MODEL' to R10-09 (ruled there) and adds a twin-purge call to sql/tests; that test edit is missing from Q06-11 and does not conflict with it.",
-  "members": [
-   "Q06-11",
-   "RSG-06"
-  ],
-  "rulings": [
-   "final:Q06-11:516",
-   "final:RSG-06:452"
-  ]
- },
- {
-  "id": "Q08-02",
-  "show": "Q08-02",
-  "also": [],
-  "why": "Both reports record the same conflict on a person-player's erasure: 14_gridiron.yaml line 230 promises the alias is replaced, while line 229 (update_allowed only RetiredAtUtc, trigger 52054) and usp_ErasePlayerEvidence (08_gridiron.sql 521-555) keep it. The Q08-02 ruling sends the choice to the owner (default in force: alias kept), with corrections written for both readings. Y14-09 has no ruling; its second reader proposed reading (a), which is the shown ruling's default and first correction. Either reading removes Y14-09's contradiction, and no other ruling settles the question differently.",
-  "members": [
-   "Q08-02",
-   "Y14-09"
-  ],
-  "rulings": [
-   "final:Q08-02:117"
-  ]
- },
- {
-  "id": "Q90-07",
-  "show": "P04-14",
-  "also": [],
-  "why": "Both reports record that the generated trigger numbers (Policy 51051, RetentionRun 51052 in the row labelled migrations; rate-table triggers 51154-51157 beside the 51130-51149 rate-table note) do not match the labels in docs/sql/00_SCHEMA_GUIDE.md lines 102-103. P04-14 keeps the numbers as generated and relabels line 102 (control-table triggers from 51050) and line 103 (51130-51149 rate-table procedures; generated triggers from 51150, rate-table triggers 51154-51157), and adds the prompt 04 lines 87-88 fix and the 51700-51799 reserved row. Q90-07's second reader proposed the same relabelling of lines 102 and 103 in nearly the same words, so P04-14's correction removes its contradiction too. P04-14's 'rate-table part does not stand' still edits line 103 to the same outcome.",
-  "members": [
-   "Q90-07",
-   "P04-14"
-  ],
-  "rulings": [
-   "final:P04-14:232"
   ]
  },
  {
@@ -1109,24 +771,6 @@
   ]
  },
  {
-  "id": "R10-09",
-  "show": "R10-09",
-  "also": [
-   "Q06-10"
-  ],
-  "why": "Both final rulings keep Kind PLAN_READ_MODEL in 09_retention.sql line 165 and the schema kind list unchanged. Both extend page 10's PLAN_READ_MODEL row (line 344) to cover twin cells purged by usp_PurgeTwinCells, with the table named in the receipt. R10-09 also rewrites 10 lines 351-352 so that only trigger-protected purges take the lock and set SESSION_CONTEXT, which settles the lock and session-context part that Y12-05 also raises. Q06-10 adds a non-conflicting description edit to schema/tables/03_focus_control.yaml line 267 (PLAN_READ_MODEL covers plan read models and twin cells), which R10-09 lacks. Its TWIN_CELL alternative is offered only as an optional improvement. Y03-10 and Y12-05 (no ruling) propose a new TWIN_CELL(S) kind, but the contradiction they record (the twin purge filed under a kind defined as plan rows only, and no lock) is removed by the shown corrections.",
-  "members": [
-   "R10-09",
-   "Q06-10",
-   "Y03-10",
-   "Y12-05"
-  ],
-  "rulings": [
-   "final:Q06-10:135",
-   "final:R10-09:105"
-  ]
- },
- {
   "id": "R10-17",
   "show": "R10-17",
   "also": [],
@@ -1151,20 +795,6 @@
   ],
   "rulings": [
    "final:R11a-09:409"
-  ]
- },
- {
-  "id": "R11b-08",
-  "show": "X-SET-08",
-  "also": [],
-  "why": "Both final rulings make the fixture in-process worker run only app-role kinds that read no snapshot. Each rewrites prompt 03 lines 101 and 344 and page 11 line 693 to that rule. The page 11 wording differs a little ('snapshot-reading kinds need the app worker and evaluator kinds the evaluator worker' against 'schedule, scenario and evaluator kinds need their workers'), but the rule is the same. The labels differ (B against BOTH_COMPATIBLE), yet the outcome is the same conjunction. X-SET-08 is shown because its correction contains all of R11b-08's edits and also adds 'app-role' to registry line 465 and to page 10 lines 158 and 278, which closes the evaluator-kind gap that R11b-08 leaves implicit.",
-  "members": [
-   "R11b-08",
-   "X-SET-08"
-  ],
-  "rulings": [
-   "final:R11b-08:224",
-   "final:X-SET-08:10"
   ]
  },
  {
@@ -1250,21 +880,6 @@
   ]
  },
  {
-  "id": "X-MOD-24",
-  "show": "X-MOD-24",
-  "also": [],
-  "why": "The final ruling on X-MOD-24 changes prompts/20 line 197 to run_closed_weeks(as_of, services). It also rewrites line 43 to 'stage 25 provides focus.gridiron.worker.run_closed_weeks(as_of, services) for the step gridiron_week later'. The third reading on P20-21 makes the same line-43 edit with almost the same words and sees the line-197 services gap as a separate group, which the shown correction fixes anyway. Both class it EDITORIAL and recommend the stage 25 / page 12 signature. P25-05 has no ruling; its second reader proposed the same two edits, so the shown correction removes its contradiction.",
-  "members": [
-   "X-MOD-24",
-   "P20-21",
-   "P25-05"
-  ],
-  "rulings": [
-   "final:X-MOD-24:641",
-   "third:P20-21:660"
-  ]
- },
- {
   "id": "X-NUM-04",
   "show": "X-NUM-04",
   "also": [],
@@ -1277,20 +892,6 @@
   "rulings": [
    "final:X-NUM-04:559",
    "third:P04-04:442"
-  ]
- },
- {
-  "id": "X-TEST-18",
-  "show": "P31-10",
-  "also": [],
-  "why": "All three reports record the same gap: catalog line 231 and prompt 31 lines 294-300 assign A121-A127 to stages 21-23, but prompts 21, 22 and 23 neither list nor test these cases. The final ruling on P31-10 adds the case ids to the headers of prompts 21 (l.6), 22 (l.7-8) and 23 (l.6), with one -m sql test row per prompt covering the listed vectors. That removes the contradiction X-TEST-18 and X-ACC-07 record, though neither had a ruling. Their second readers proposed the same header additions with tagged tests (a sqlserver test running sql/tests/09; tagging test_evaluation_sql_round_trip). Those are other ways to supply the missing tagged tests, and none decides a different case assignment or stage. P31-10 rejects the claim that NOT_RUN is forced, but that does not change the correction.",
-  "members": [
-   "X-TEST-18",
-   "X-ACC-07",
-   "P31-10"
-  ],
-  "rulings": [
-   "final:P31-10:309"
   ]
  },
  {
@@ -1381,6 +982,405 @@
   ],
   "rulings": [
    "final:R12c-08:226"
+  ]
+ },
+ {
+  "id": "P02-05",
+  "show": "P02-05",
+  "also": [],
+  "why": "P02-05 adds ADP, INCA and DEV to the prefix registry in docs/sql/00_SCHEMA_GUIDE.md section 4 (L72 plus a new row). RSG-02 records only the ADP part of the same omission and its correction is the identical L72 edit, stated as such. Both are BEHAVIOR/INTERFACE and recommend the schema side (letters differ only because the reports label sides differently). P02-05's correction contains everything RSG-02 asks for.",
+  "members": [
+   "P02-05",
+   "RSG-02"
+  ],
+  "rulings": [
+   "final:P02-05:38",
+   "final:RSG-02:581"
+  ]
+ },
+ {
+  "id": "P05-01",
+  "show": "P05-01",
+  "also": [
+   "X-NUM-03"
+  ],
+  "why": "Both final rulings make the specification count 46 planning datasets (30 SOURCE, including econ_rate_table and econ_customer_operator) plus 8 feeds. They edit the same passages the same way: 09 line 23, 09 line 635 ('nine SOURCE datasets'), and prompt 05 lines 57 and 337. The wording added at prompt 05 line 57/337 differs slightly, but both name the same contract source. P05-01 also edits prompt 05 line 128 ('all 54'). X-NUM-03 adds one edit P05-01 lacks: 09 line 19, where the layer table's Datasets cell still says '28 SOURCE datasets' and would contradict the corrected line 23. WB-25, which has no ruling, records the same 09 line 23/635 contradiction against the index and table rows 27a/27b; P05-01's correction removes it (by the 46 reading, not by WB-25's suggested counted-apart wording).",
+  "members": [
+   "P05-01",
+   "X-NUM-03",
+   "WB-25"
+  ],
+  "rulings": [
+   "final:P05-01:342",
+   "final:X-NUM-03:102"
+  ]
+ },
+ {
+  "id": "P12-06",
+  "show": "P12-06",
+  "also": [],
+  "why": "Both third readings record the same gap: prompt 12 lines 514-517 defer A33's inspector-competition and retained-crew WAIT proof to stage 15, which claims A33 in its header but has no test, no gate command and no A33 in its evidence list (line 435). Both make the same three edits to prompts/15_WHOLE_FLEET_SCHEDULER.md: add the test_qa_inspector_competition row to section 9, add the pytest command to the section 11 gate (line 426), and change 'A26/A38/' to 'A26/A33/A38/' at line 435. P15-14's correction points back to P12-06's row text, so P12-06's is the more complete one.",
+  "members": [
+   "P12-06",
+   "P15-14"
+  ],
+  "rulings": [
+   "third:P12-06:116",
+   "third:P15-14:118"
+  ]
+ },
+ {
+  "id": "P19-16",
+  "show": "Q90-03",
+  "also": [],
+  "why": "Both rulings follow roles.yaml: the vIncumbentAtHead view is readable by the pipeline, signer and evaluator roles, and never by the web reader. Both reword prompts/19 line 160 and the comment at 03_publication.sql line 247 with the same meaning. Q90-03 also corrects prompts/20 line 258, so its correction contains all of P19-16's edits. The A/B letters differ only because the reports label their sides differently.",
+  "members": [
+   "P19-16",
+   "Q90-03"
+  ],
+  "rulings": [
+   "final:P19-16:527",
+   "final:Q90-03:460"
+  ]
+ },
+ {
+  "id": "Q06-07",
+  "show": "R10-22",
+  "also": [
+   "R02-05"
+  ],
+  "why": "R02-05 and R10-22 both add an @GraceMinutes parameter to usp_PurgePlanReadModel (09_retention.sql L17). Both append the identical clause NOT EXISTS (focus.PlanHeadHistory hh WHERE hh.PreviousPlanId = p.PlanId AND hh.FinalizedAtUtc > DATEADD(minute,-@GraceMinutes,...)) at L27, and both update the header comment, so the grace outcome is the same (D-24 applied). R10-22 also decides the further source-head exemption for usp_PurgeSnapshotProjections (L69), which its own report records. R02-05 adds the edit making focus/retention.py pass retention.plan_read_model_grace_minutes, which R10-22 lacks, and nothing in it conflicts with R10-22. Q06-07, which has no ruling, records only the grace half, and both corrections remove it.",
+  "members": [
+   "Q06-07",
+   "R02-05",
+   "R10-22"
+  ],
+  "rulings": [
+   "final:R02-05:325",
+   "final:R10-22:408"
+  ]
+ },
+ {
+  "id": "P01-14",
+  "show": "P01-14",
+  "also": [],
+  "why": "P01-14 rules on four settings in prompt 03 (scope key, SQL auth, budget ceiling, pipeline part) and changes prompts/03 line 90 from `DEMO-787` to `SITE=DEMO;PROGRAM=787`; X-FIX-01 rules only on that scope-key leg with the identical line-90 edit and names P01-14 as the same difference. P03-05 and X-SET-03 (no ruling) record only the scope-key leg and propose the same line-90 edit, so the shown correction removes their contradiction. The program's 'different file' notice comes only from the side labels (registry versus fixture page); both rulings keep SITE=DEMO;PROGRAM=787.",
+  "members": [
+   "P01-14",
+   "P03-05",
+   "X-FIX-01",
+   "X-SET-03"
+  ],
+  "rulings": [
+   "final:P01-14:8",
+   "final:X-FIX-01:470"
+  ]
+ },
+ {
+  "id": "P01-17",
+  "show": "P01-17",
+  "also": [
+   "R02-V01"
+  ],
+  "why": "P01-17 and R02-V01 both replace the four preflight roles in prompts/03 lines 59 and 248 with the same ten roles (no `worker`). P01-17 also decides that `rates` is an operator session, not a FOCUS_ROLE value (02_ARCHITECTURE line 42). R02-V01 adds `rates` only if P01-17 makes it a role, which it does not, so the two agree. R02-V01 also changes prompts/03 line 106 ('in a web/worker process' -> 'in any process that is not the signer'). P01-17 lacks that edit, it is still needed once `worker` is no longer a role, and it does not conflict, so R02-V01 goes in 'also'. P03-07 and X-CLI-02 (no ruling) propose exactly the line 59/248 edits that the shown ruling contains.",
+  "members": [
+   "P01-17",
+   "P03-07",
+   "R02-V01",
+   "X-CLI-02"
+  ],
+  "rulings": [
+   "final:P01-17:18",
+   "final:R02-V01:469"
+  ]
+ },
+ {
+  "id": "P02-14",
+  "show": "P02-14",
+  "also": [
+   "P06-02",
+   "P12-10"
+  ],
+  "why": "All three rulings make stage 06's sectioned payload the stored and hashed snapshot shape, with the same section map: graph holds edges, rework_links, release_milestones, hard_edges and topo_order; parts holds shortages; quality holds phases and role_demands; calendars holds shifts and cs_facts holds raw_cs_rows; pools is added to the prompt 06 L296 example. They rewrite prompts 10 L164, 11 L8/L192 and 12 L9/L138 with the same outcome, and all are BEHAVIOR and settled without the owner. P06-02 adds one edit P02-14 lacks: prompts/07 L317 'calendars_cs' -> 'calendars and cs_facts'. P12-10 makes explicit that the node-level edges listed in prompts/12 L138-139 go to the graph section, which P02-14's L138 rewrite would otherwise leave under the quality heading. That agrees with P02-14's own prompt 11 mapping.",
+  "members": [
+   "P02-14",
+   "P06-02",
+   "P12-10"
+  ],
+  "rulings": [
+   "final:P02-14:14",
+   "final:P06-02:561",
+   "final:P12-10:524"
+  ]
+ },
+ {
+  "id": "P03-10",
+  "show": "P03-10",
+  "also": [],
+  "why": "The ruling on P03-10 makes prompts/03 line 241 accept only integer budgets of at least 1. It changes page 11 line 284 to 'whole seconds, 1–600' to match the int columns WorkerRun.BudgetSeconds and CandidatePlan.BudgetSeconds. Third reading R11a-13 makes the same two edits ('integer, 1–600', upper bound as settled by P03-08), and X-API-03 (no ruling) proposes the same ('integer, 1–max'), so the type and the lower bound come out the same everywhere. The only textual difference is the upper bound. That belongs to group P03-08 (600 versus policy api.command_budget_max_seconds), and the 600 in this ruling's replacement text must follow whatever that group decides.",
+  "members": [
+   "P03-10",
+   "R11a-13",
+   "X-API-03"
+  ],
+  "rulings": [
+   "final:P03-10:42",
+   "third:R11a-13:354"
+  ]
+ },
+ {
+  "id": "P03-16",
+  "show": "P03-16",
+  "also": [
+   "P24-20"
+  ],
+  "why": "All four reports record the closed settings list of 03_POLICY_REGISTRY.md section 7 (L432-474) missing settings that prompt 03 and the owner pages define; P24-20, R12a-16 and X-SET-07 cover FOCUS_GRIDIRON_ENABLED or a subset of the four names. P03-16 adds four rows (SQL port 1433, ODBC driver, proxy secret ref, FOCUS_GRIDIRON_ENABLED default true) and keeps FOCUS_WORKER_MAX_BUDGET_SECONDS out, which matches X-SET-07's second reader. P24-20 and R12a-16 add the same Gridiron row with the same default and meaning; they differ only in where it goes (after L459 or after L450) and in an extra note on policy gridiron.enabled, so the outcome is the same. P24-20 also edits docs/reference/12_GRIDIRON.md L937 (P-06), which still lists only FOCUS_GRIDIRON_IDENTITY_KEY_REF; P03-16 lacks that edit, it does not conflict, and it is listed in also.",
+  "members": [
+   "P03-16",
+   "P24-20",
+   "R12a-16",
+   "X-SET-07"
+  ],
+  "rulings": [
+   "final:P03-16:45",
+   "final:P24-20:661",
+   "third:R12a-16:375"
+  ]
+ },
+ {
+  "id": "P07-09",
+  "show": "P07-09",
+  "also": [],
+  "why": "P07-09 and R07b-05 make the same correction. Both remove ROSTER_TEAM_MISSING from the PERSON BLOCKS_EXECUTABLE gap row at 09 line 917 and add it to the INFO notes row at line 920, as a SnapshotWorkforceNote and not a readiness gap. R07b-05 only adds an explanatory remark. The program's 'recommends a different file' notice comes only from how the reports label their sides. The unruled reports R07a-04 and X-RC-08 propose exactly the same edit. X-RC-08's extra citation of 09 line 673 ('NULL TEAM -> ROSTER_TEAM_MISSING') takes no side, so the shown correction leaves nothing undecided.",
+  "members": [
+   "P07-09",
+   "R07a-04",
+   "R07b-05",
+   "X-RC-08"
+  ],
+  "rulings": [
+   "final:P07-09:377",
+   "final:R07b-05:222"
+  ]
+ },
+ {
+  "id": "P09-02",
+  "show": "P09-02",
+  "also": [],
+  "why": "Both reports record that DURATION_SQL_PARITY_DRIFT, which prompt 09 lines 174-176 and 442 state as a readiness gap, is missing from the 09 §8 gap catalog. The final ruling P09-02 sends the live effect to the owner and gives a correction for each answer. Under (a) prompt 09 turns the code into a step failure, so the catalog needs no row. Under (b) or (c) the row is added to 09 §8. Both branches remove X-RC-10's contradiction. X-RC-10 has no ruling. Its second reader's proposal (add the row with BLOCKS_EXECUTABLE as the live effect) is one of the options inside P09-02's owner question, not a rival ruling.",
+  "members": [
+   "P09-02",
+   "X-RC-10"
+  ],
+  "rulings": [
+   "final:P09-02:253"
+  ]
+ },
+ {
+  "id": "P14-01",
+  "show": "P14-01",
+  "also": [],
+  "why": "The final ruling on P14-01 and the third reading on R05-03 make the same single edit: docs/reference/05_ECONOMIC_OBJECTIVE.md line 234, where T8's '`NO_EFFECTIVE_TERM` (ambiguous)' becomes '`TERM_VERSION_CONFLICT` (ambiguous)'. Both rest on the S07 schema (line 27), on 09 line 839 and on prompt 14. The letters differ (A against B) only because the reports put the sides in opposite order, and the program's 'different file' flag reflects the same thing. Y07-07, which has no ruling, records the same T8 row against the same sources and proposes the identical edit, which P14-01 makes.",
+  "members": [
+   "P14-01",
+   "R05-03",
+   "Y07-07"
+  ],
+  "rulings": [
+   "final:P14-01:281",
+   "third:R05-03:81"
+  ]
+ },
+ {
+  "id": "P19-06",
+  "show": "P19-06",
+  "also": [],
+  "why": "P19-06 and P20-18 both rule the same way: delivery observations are recorded after finalize and only for the delivery-commitment purpose. Both replace prompts/19 lines 127-128 with the same sequence: write commitment results, finalize, then record_delivery_observations, then return the result. Both also add record_delivery_observations to the line-45 deliverable. P19-06 is the more complete correction because it also adds the 'after finalize' wording to rule 10 (lines 91-93). The opposite A/B letters only reflect reversed side labels. Q03-07 has no ruling; its proposal (keep CommitmentResult before finalize, add the observations after it, delivery-commitment purpose only) is already contained in P19-06's correction.",
+  "members": [
+   "P19-06",
+   "P20-18",
+   "Q03-07"
+  ],
+  "rulings": [
+   "final:P19-06:322",
+   "final:P20-18:304"
+  ]
+ },
+ {
+  "id": "P19-12",
+  "show": "X-DEC-09",
+  "also": [],
+  "why": "All rulings apply R-15: finalize time, not acceptance time, decides lateness and the plan of record. Each report covers part of the stale acceptance-time wording. P20-08, R10-05 and Y03-01 cover 03_focus_control.yaml line 150 (and line 140). P19-12, Q03-02, R10-21 and Y09-01 cover 09_focus_publication.yaml line 65. X-DEC-09's ruling corrects lines 150, 140 and 65 with the same meaning as the other rulings, and adds the 10 line-120 and 13 line-190 rewordings, which already include Q03-02's optional edit and Y09-01's proposal. The register currently shows P20-08, which corrects line 150 only, so X-DEC-09 should be shown instead; no other ruling has an edit it lacks.",
+  "members": [
+   "P19-12",
+   "P20-08",
+   "Q03-02",
+   "R10-05",
+   "R10-21",
+   "X-DEC-09",
+   "Y03-01",
+   "Y09-01"
+  ],
+  "rulings": [
+   "final:P20-08:493",
+   "final:Q03-02:485",
+   "final:R10-05:192",
+   "final:R10-21:249",
+   "final:X-DEC-09:491"
+  ]
+ },
+ {
+  "id": "P20-10",
+  "show": "P20-10",
+  "also": [
+   "WB-04"
+  ],
+  "why": "All three reports record the same residue: A79/A81 (13:188, :190) end the pre-shift window and set `late` at executable acceptance while policy pipeline.window_end, page 10 and C49/A141/A147 use the finalize commit. P20-10 and WB-04 both recommend the finalize commit and give identical replacement text for 13:188/190 (WB-04 says 'as under P20-10': finalized 05:58:12, 18.2 min, finalized 06:03:40). P20-10 adds prompt 20 lines 300 and 314; WB-04 adds the same reading to 03_POLICY_REGISTRY.md:191 and schema/tables/03_focus_control.yaml:150 (AcceptedAfterShiftStart), edits P20-10 lacks and that do not conflict, so WB-04 goes in 'also'. X-ACC-01 (no ruling) proposes the same edits to 13:188/190 and prompt 20:300 (only '05:58' vs '05:58:12'), all contained in P20-10's correction.",
+  "members": [
+   "P20-10",
+   "WB-04",
+   "X-ACC-01"
+  ],
+  "rulings": [
+   "final:P20-10:268",
+   "final:WB-04:257"
+  ]
+ },
+ {
+  "id": "P31-01",
+  "show": "P31-01",
+  "also": [],
+  "why": "The final ruling (P31-01) and the third reading (X-TEST-08) make the same two edits in prompts/31_ACCEPTANCE_RELEASE_OPERATIONS.md: line 45 and line 420 'OPT-01…OPT-05' -> 'OPT-01…OPT-06'. Both give side B, class BEHAVIOR and matter INTERFACE. Both reports cite the same pair of passages (lines 45/420 against the gate table at 389, rule 13 and page 10 §8).",
+  "members": [
+   "P31-01",
+   "X-TEST-08"
+  ],
+  "rulings": [
+   "final:P31-01:407",
+   "third:X-TEST-08:215"
+  ]
+ },
+ {
+  "id": "Q06-05",
+  "show": "Q06-06",
+  "also": [],
+  "why": "Both final rulings (Q06-06 and X-POL-01) keep retention.minimum_keep_days = 30 and the 14-day snapshot-projection period. Both rewrite the meaning cell at 03_POLICY_REGISTRY.md L207 so the key only bounds the TEAM_INFERENCE and DURATION_EVIDENCE purges, keep the 7-day per-procedure floors and their codes in 09_retention.sql, change the consumer to focus/retention.py, and change 10_PIPELINE L352 to 'its own minimum / the procedure's own floor'. The two L352 parentheticals are worded differently ('7 days for the projection purges' versus '7 days; Gridiron 30 and 90') but state the same rule. Of the reports without a ruling, Q06-05 and Y09-04 had offered to lower the value to 7 or raise the SQL floors, and Q07-V01, WB-14, Y05-04 and Y12-06 add the 7-day floor of the 08/06_evaluation evidence purge. The scoped L207 text removes all of these contradictions. Note across groups: group R02-04 would delete the TEAM_INFERENCE/DURATION_EVIDENCE rows (10 L347-348) that this scoped text refers to, so the two final texts must be reconciled.",
+  "members": [
+   "Q06-05",
+   "Q06-06",
+   "Q07-V01",
+   "WB-14",
+   "X-POL-01",
+   "Y05-04",
+   "Y09-04",
+   "Y12-06"
+  ],
+  "rulings": [
+   "final:Q06-06:94",
+   "final:X-POL-01:26"
+  ]
+ },
+ {
+  "id": "Q06-11",
+  "show": "Q06-11",
+  "also": [
+   "RSG-06"
+  ],
+  "why": "Both final rulings decide the same defect in the same way. usp_PurgeTwinCells counts only TwinCell rows as RowsEligible but adds deleted TwinBuild rows to RowsDeleted, which breaks CK_RetentionRun_Counts after the deletes have already committed. Both replace line 154 with the identical TwinCell+TwinBuild count and wrap the body in a transaction. The 'recommend' letters point at different files only because the reports label their sides differently: both conform the procedure to the schema constraint and to the guide's receipt promise. Q06-11 also adds sp_getapplock like usp_PurgePlanReadModel. RSG-06 defers the lock, session context and the wrong receipt Kind 'PLAN_READ_MODEL' to R10-09 (ruled there) and adds a twin-purge call to sql/tests; that test edit is missing from Q06-11 and does not conflict with it.",
+  "members": [
+   "Q06-11",
+   "RSG-06"
+  ],
+  "rulings": [
+   "final:Q06-11:516",
+   "final:RSG-06:452"
+  ]
+ },
+ {
+  "id": "Q08-02",
+  "show": "Q08-02",
+  "also": [],
+  "why": "Both reports record the same conflict on a person-player's erasure: 14_gridiron.yaml line 230 promises the alias is replaced, while line 229 (update_allowed only RetiredAtUtc, trigger 52054) and usp_ErasePlayerEvidence (08_gridiron.sql 521-555) keep it. The Q08-02 ruling sends the choice to the owner (default in force: alias kept), with corrections written for both readings. Y14-09 has no ruling; its second reader proposed reading (a), which is the shown ruling's default and first correction. Either reading removes Y14-09's contradiction, and no other ruling settles the question differently.",
+  "members": [
+   "Q08-02",
+   "Y14-09"
+  ],
+  "rulings": [
+   "final:Q08-02:117"
+  ]
+ },
+ {
+  "id": "Q90-07",
+  "show": "P04-14",
+  "also": [],
+  "why": "Both reports record that the generated trigger numbers (Policy 51051, RetentionRun 51052 in the row labelled migrations; rate-table triggers 51154-51157 beside the 51130-51149 rate-table note) do not match the labels in docs/sql/00_SCHEMA_GUIDE.md lines 102-103. P04-14 keeps the numbers as generated and relabels line 102 (control-table triggers from 51050) and line 103 (51130-51149 rate-table procedures; generated triggers from 51150, rate-table triggers 51154-51157), and adds the prompt 04 lines 87-88 fix and the 51700-51799 reserved row. Q90-07's second reader proposed the same relabelling of lines 102 and 103 in nearly the same words, so P04-14's correction removes its contradiction too. P04-14's 'rate-table part does not stand' still edits line 103 to the same outcome.",
+  "members": [
+   "Q90-07",
+   "P04-14"
+  ],
+  "rulings": [
+   "final:P04-14:232"
+  ]
+ },
+ {
+  "id": "R10-09",
+  "show": "R10-09",
+  "also": [
+   "Q06-10"
+  ],
+  "why": "Both final rulings keep Kind PLAN_READ_MODEL in 09_retention.sql line 165 and the schema kind list unchanged. Both extend page 10's PLAN_READ_MODEL row (line 344) to cover twin cells purged by usp_PurgeTwinCells, with the table named in the receipt. R10-09 also rewrites 10 lines 351-352 so that only trigger-protected purges take the lock and set SESSION_CONTEXT, which settles the lock and session-context part that Y12-05 also raises. Q06-10 adds a non-conflicting description edit to schema/tables/03_focus_control.yaml line 267 (PLAN_READ_MODEL covers plan read models and twin cells), which R10-09 lacks. Its TWIN_CELL alternative is offered only as an optional improvement. Y03-10 and Y12-05 (no ruling) propose a new TWIN_CELL(S) kind, but the contradiction they record (the twin purge filed under a kind defined as plan rows only, and no lock) is removed by the shown corrections.",
+  "members": [
+   "R10-09",
+   "Q06-10",
+   "Y03-10",
+   "Y12-05"
+  ],
+  "rulings": [
+   "final:Q06-10:135",
+   "final:R10-09:105"
+  ]
+ },
+ {
+  "id": "R11b-08",
+  "show": "X-SET-08",
+  "also": [],
+  "why": "Both final rulings make the fixture in-process worker run only app-role kinds that read no snapshot. Each rewrites prompt 03 lines 101 and 344 and page 11 line 693 to that rule. The page 11 wording differs a little ('snapshot-reading kinds need the app worker and evaluator kinds the evaluator worker' against 'schedule, scenario and evaluator kinds need their workers'), but the rule is the same. The labels differ (B against BOTH_COMPATIBLE), yet the outcome is the same conjunction. X-SET-08 is shown because its correction contains all of R11b-08's edits and also adds 'app-role' to registry line 465 and to page 10 lines 158 and 278, which closes the evaluator-kind gap that R11b-08 leaves implicit.",
+  "members": [
+   "R11b-08",
+   "X-SET-08"
+  ],
+  "rulings": [
+   "final:R11b-08:224",
+   "final:X-SET-08:10"
+  ]
+ },
+ {
+  "id": "X-MOD-24",
+  "show": "X-MOD-24",
+  "also": [],
+  "why": "The final ruling on X-MOD-24 changes prompts/20 line 197 to run_closed_weeks(as_of, services). It also rewrites line 43 to 'stage 25 provides focus.gridiron.worker.run_closed_weeks(as_of, services) for the step gridiron_week later'. The third reading on P20-21 makes the same line-43 edit with almost the same words and sees the line-197 services gap as a separate group, which the shown correction fixes anyway. Both class it EDITORIAL and recommend the stage 25 / page 12 signature. P25-05 has no ruling; its second reader proposed the same two edits, so the shown correction removes its contradiction.",
+  "members": [
+   "X-MOD-24",
+   "P20-21",
+   "P25-05"
+  ],
+  "rulings": [
+   "final:X-MOD-24:641",
+   "third:P20-21:660"
+  ]
+ },
+ {
+  "id": "X-TEST-18",
+  "show": "P31-10",
+  "also": [],
+  "why": "All three reports record the same gap: catalog line 231 and prompt 31 lines 294-300 assign A121-A127 to stages 21-23, but prompts 21, 22 and 23 neither list nor test these cases. The final ruling on P31-10 adds the case ids to the headers of prompts 21 (l.6), 22 (l.7-8) and 23 (l.6), with one -m sql test row per prompt covering the listed vectors. That removes the contradiction X-TEST-18 and X-ACC-07 record, though neither had a ruling. Their second readers proposed the same header additions with tagged tests (a sqlserver test running sql/tests/09; tagging test_evaluation_sql_round_trip). Those are other ways to supply the missing tagged tests, and none decides a different case assignment or stage. P31-10 rejects the claim that NOT_RUN is forced, but that does not change the correction.",
+  "members": [
+   "X-TEST-18",
+   "X-ACC-07",
+   "P31-10"
+  ],
+  "rulings": [
+   "final:P31-10:309"
   ]
  },
  {

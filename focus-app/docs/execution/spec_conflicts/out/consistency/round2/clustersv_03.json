@@ -1,0 +1,74 @@
+[
+ {
+  "case": "011",
+  "ids": [
+   "P03-16",
+   "P01-13",
+   "R11a-09"
+  ],
+  "verdict": "SAME",
+  "what": "All three still recommend adding the same missing rows to the closed settings table and agree in substance, but the judge's request is not met: P01-13 still adds all four rows 'after line 430' in its own wording (Secret 'yes', '11_UI_AND_API section 3', no gridiron.enabled clause) and R11a-09 still adds the proxy-secret row after line 461 in its own wording ('yes', no §3.1). R11a-09 (with R03-04) is the same difference as P03-16's proxy-secret row: same root cause (registry §7 lacks FOCUS_TRUSTED_PROXY_SECRET_REF while 11 L118 / prompt 03 L110 define it), same row at the same place. It should be folded into P03-16. P01-13 is a broader difference (two-way table mismatch, plus prompt 03 edits), so it stays separate, but its registry rows must be applied TOGETHER as the one P03-16 table edit below.",
+  "file": "docs/reference/03_POLICY_REGISTRY.md",
+  "lines": "section 7 table: insertions after 443, 459, 461 (replacing P01-13's 'after 430' and R11a-09's 'after 461' texts)",
+  "combined": "docs/reference/03_POLICY_REGISTRY.md section 7 table, ONE edit, each row once in P03-16's wording: after line 443 (`FOCUS_SQL_HOST / FOCUS_SQL_DATABASE`) insert '| `FOCUS_SQL_PORT` | 1433 | SQL Server TCP port. | no |' and '| `FOCUS_SQL_ODBC_DRIVER` | ODBC Driver 18 for SQL Server | Driver name for pyodbc. | no |'; after line 459 (`FOCUS_GRIDIRON_IDENTITY_KEY_REF`) insert '| `FOCUS_GRIDIRON_ENABLED` | true | Registers Gridiron routes, views and the `gridiron_week` step; false leaves every other output byte-identical (A91); Gridiron also needs policy `gridiron.enabled` (12_GRIDIRON §3.4). | no |'; after line 461 (`FOCUS_TRUSTED_USER_HEADER / FOCUS_TRUSTED_GROUPS_HEADER`) insert '| `FOCUS_TRUSTED_PROXY_SECRET_REF` | none | trusted_header only (env:NAME or vcap:service/field): when set, every request must carry `X-Focus-Proxy-Auth` equal to the secret (constant-time compare), else 401 `UNTRUSTED_PROXY` (11_UI_AND_API §3.1). | secret ref: yes |'. Not applied separately: the registry rows of P01-13 (all four 'after line 430') and R11a-09's proxy-secret row (after line 461). Unchanged and applied as written: P03-16's docs/reference/12_GRIDIRON.md line 937 edit, and P01-13's prompts/03_RUNTIME_HOST_AND_SECURITY.md line 75 sentence and its section 4.2 rows for the seven registry-only names. X-DEC-05's row after line 474 is unaffected."
+ },
+ {
+  "case": "012",
+  "ids": [
+   "P03-16",
+   "P01-13",
+   "R12c-01",
+   "R11a-09"
+  ],
+  "verdict": "SAME",
+  "what": "The edits still meet in the same table: FOCUS_GRIDIRON_ENABLED is added by P03-16 (after 459), P01-13 (after 430) and R12c-01 (after 450, wording without the gridiron.enabled clause); FOCUS_TRUSTED_PROXY_SECRET_REF by P03-16, P01-13 and R11a-09 (after 461); the SQL rows by P03-16 and P01-13. Applied as written the table would hold two or three rows per setting; there is no conflict in substance (all recommend adding, defaults agree). R12c-01 (third reader: 'same difference as R12a-16', which is already a report in group P03-16) and R11a-09 are the same difference as parts of P03-16 and should be folded into it; P01-13 stays separate but its registry part must be applied TOGETHER as the one P03-16 edit.",
+  "file": "docs/reference/03_POLICY_REGISTRY.md",
+  "lines": "section 7 table: insertions after 443, 459, 461 (replacing P01-13's 'after 430', R12c-01's 'after 450' and R11a-09's 'after 461' texts)",
+  "combined": "docs/reference/03_POLICY_REGISTRY.md section 7 table, ONE edit, each row once in P03-16's wording: after line 443 (`FOCUS_SQL_HOST / FOCUS_SQL_DATABASE`) insert '| `FOCUS_SQL_PORT` | 1433 | SQL Server TCP port. | no |' and '| `FOCUS_SQL_ODBC_DRIVER` | ODBC Driver 18 for SQL Server | Driver name for pyodbc. | no |'; after line 459 (`FOCUS_GRIDIRON_IDENTITY_KEY_REF`) insert '| `FOCUS_GRIDIRON_ENABLED` | true | Registers Gridiron routes, views and the `gridiron_week` step; false leaves every other output byte-identical (A91); Gridiron also needs policy `gridiron.enabled` (12_GRIDIRON §3.4). | no |'; after line 461 (`FOCUS_TRUSTED_USER_HEADER / FOCUS_TRUSTED_GROUPS_HEADER`) insert '| `FOCUS_TRUSTED_PROXY_SECRET_REF` | none | trusted_header only (env:NAME or vcap:service/field): when set, every request must carry `X-Focus-Proxy-Auth` equal to the secret (constant-time compare), else 401 `UNTRUSTED_PROXY` (11_UI_AND_API §3.1). | secret ref: yes |'. Not applied separately: the registry rows of P01-13 (all four 'after line 430'), R12c-01's Gridiron row (after line 450) and R11a-09's proxy-secret row (after line 461). Unchanged and applied as written: P03-16's docs/reference/12_GRIDIRON.md line 937 edit, and P01-13's prompts/03_RUNTIME_HOST_AND_SECURITY.md line 75 sentence and its section 4.2 rows for the seven registry-only names. X-DEC-05's row after line 474 is unaffected."
+ },
+ {
+  "case": "013",
+  "ids": [
+   "P03-10",
+   "P01-14",
+   "P03-08",
+   "P03-09"
+  ],
+  "verdict": "AGREE",
+  "what": "Settled: P03-10, P01-14, P03-08 and P03-09 (and R11a-14) now carry one byte-identical combined budget text (checked: identical in all five ruling objects) that replaces their earlier texts, so page 11 line 284 has one text ('whole seconds, 1 - policy api.command_budget_max_seconds') and prompt 03 lines 240-241 have one text (INVALID_BODY when not whole or below 1, BUDGET_TOO_LARGE above the policy maximum). P03-10's '1-600' and '<= settings.worker_max_budget_seconds' and P01-14's single BUDGET_TOO_LARGE check are gone. No entry needs the owner, and nothing else in this chunk rests on the removed FOCUS_WORKER_MAX_BUDGET_SECONDS (P03-16 explicitly does not add it; P01-13 defers it to P01-14).",
+  "file": "",
+  "lines": "",
+  "combined": ""
+ },
+ {
+  "case": "014",
+  "ids": [
+   "P03-25",
+   "P03-10",
+   "P01-14",
+   "P03-08",
+   "P03-09",
+   "R11a-14"
+  ],
+  "verdict": "TOGETHER",
+  "what": "No conflict in substance: the five budget rulings carry one identical combined text, and P03-25 (third reading, PARTLY/BOTH_COMPATIBLE) also makes line 320 refuse above api.command_budget_max_seconds with BUDGET_TOO_LARGE (per X-SET-01, i.e. P03-08). But the claim that the line-320 wording 'matches word for word' the P03-25 edit is not true of P03-25's correction as it stands: P03-25 still rewrites 'budget 601 → 422' to 'budget above api.command_budget_max_seconds → 422 BUDGET_TOO_LARGE', while the combined text gives 'budget above policy `api.command_budget_max_seconds` (1801 with the fixture policy) → 422 `BUDGET_TOO_LARGE`.' Both edit prompts/03 line 320, so apply one edit: the combined-text wording for line 320 plus P03-25's added sentence after it; P03-25's own line-320 wording is dropped.",
+  "file": "prompts/03_RUNTIME_HOST_AND_SECURITY.md",
+  "lines": "320 (and insertion after 320)",
+  "combined": "Line 320: '  body → 409 `IDEMPOTENCY_CONFLICT`; budget 601 → 422.' -> '  body → 409 `IDEMPOTENCY_CONFLICT`; budget above policy `api.command_budget_max_seconds` (1801 with the fixture policy) → 422 `BUDGET_TOO_LARGE`.' Then after line 320 add: 'These command tests register a test-only operation `test_enqueue` (POST, body {idempotency_key, budget_seconds}) in a separate Registry injected into create_app; the production REGISTRY stays get_context, get_run, cancel_run.' (P03-25's own replacement text for line 320 is not applied.)"
+ },
+ {
+  "case": "015",
+  "ids": [
+   "P03-10",
+   "P01-14",
+   "P03-08",
+   "P03-09",
+   "R11a-14"
+  ],
+  "verdict": "AGREE",
+  "what": "All five rulings now carry the same combined budget text word for word (verified by comparing the five correction strings: identical, 3985 characters), covering prompts/03 lines 100, 240-241, 287, 320, page 11 lines 251, 279-280, 284, 285 and registry line 453; P01-14's own edits (prompts/03 lines 90, 94, 118) precede it and touch no other ruling's lines. R11a-14's line-100 'and maximum' phrase and P03-08's 'no change to line 453' are gone; P03-08 and P03-09 remain separate entries sharing the text. No owner question is open (needs_owner false on all five).",
+  "file": "",
+  "lines": "",
+  "combined": ""
+ }
+]

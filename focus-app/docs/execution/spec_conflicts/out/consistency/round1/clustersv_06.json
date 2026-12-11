@@ -1,0 +1,54 @@
+[
+ {
+  "case": "026",
+  "ids": [
+   "P04-09",
+   "P05-V01"
+  ],
+  "verdict": "AGREE",
+  "what": "P04-09's correction selects the SQL-backed tests with '-m sqlserver' on page 10 line 211 and excludes them with '-m \"not sqlserver\"' on line 212, and adds '-m sqlserver' to prompts 21/24/25. P05-V01 changes every 'sql' marker in prompts/31 (lines 176, 372, 424, 447) and prompts/30 line 303 to 'sqlserver'. Both settle on the single marker name 'sqlserver', so the judge's request is met; their edits touch different lines."
+ },
+ {
+  "case": "027",
+  "ids": [
+   "WB-30",
+   "Q90-07",
+   "P04-13"
+  ],
+  "verdict": "TOGETHER",
+  "what": "All three rulings agree in substance: B, align the hand-written range table in docs/sql/00_SCHEMA_GUIDE.md with the generator's numbers and do not renumber anything through trigger_error. Their corrections overlap, though. WB-30 and Q90-07 (ruling object P04-14) both rewrite the 51050-51099 cell on line 102. WB-30 drops the word 'migrations' and Q90-07 keeps it; both list 51050/51051/51052. Q90-07 and P04-13 both rewrite the '(reserved)' cell on line 103 with different wording. Q90-07 also contradicts itself: its reason says the rate-table part 'does not stand', yet its correction still rewrites the '51130-51149 the owner rate table' note. The combined edit below therefore leaves that note unchanged. Q90-07's edit of prompts/04 lines 87-88 is separate and unaffected.",
+  "file": "docs/sql/00_SCHEMA_GUIDE.md",
+  "lines": "102-103 (plus one optional note line under the table after line 106)",
+  "combined": "line 102: '| 51050–51099 | migrations | 51600–51699 |' -> '| 51050–51099 | migrations (51050 SchemaVersion) and generated control-domain lifecycle triggers (51051 Policy, 51052 RetentionRun) | 51600–51699 |' (rest of line unchanged); line 103: '| 51700–51799 | (reserved) |' -> '| 51700–51799 | analytics, explanations and dispatch (51701–51749 hand-written procedures, e.g. 51701–51703 scenario snapshots; 51750+ generated lifecycle triggers) |' (the '51130–51149 the owner rate table' note stays as it is); optional note under the table: 'Generated lifecycle triggers take their domain base + 50 + ordinal unless the table sets `trigger_error`.'"
+ },
+ {
+  "case": "028",
+  "ids": [
+   "P04-13",
+   "WB-30"
+  ],
+  "verdict": "AGREE",
+  "what": "Both rulings are EDITORIAL with recommend B and the same basis: the generator and the installed SQL fix the numbers, and the hand-written guide label is aligned. Their corrections edit different rows (WB-30 line 102, P04-13 line 103), so the class consistency the judge asked for holds. The wording overlap of P04-13 with Q90-07 on line 103 is handled in case 027."
+ },
+ {
+  "case": "029",
+  "ids": [
+   "X-ACC-12",
+   "P04-20"
+  ],
+  "verdict": "AGREE",
+  "what": "The header of prompts/04 is a two-line blockquote. P04-20 edits only the 'Requirement IDs' text on line 5, and X-ACC-12 edits only the 'Acceptance cases' list on line 6, so the edits do not touch the same line and need no merging. They are also consistent: line 5 becomes 'groundwork for C68, C70', and line 6 marks A98 (the acceptance case of C68) as 'grant side; owned by 19, 20'. P04-09 also edits line 5 ('sql-verify' -> 'sql_server'), but on a different substring that P04-20's quoted text does not include."
+ },
+ {
+  "case": "030",
+  "ids": [
+   "P26-14",
+   "P04-22"
+  ],
+  "verdict": "TOGETHER",
+  "what": "The rulings agree: the DENY SELECT sentence at docs/reference/11_UI_AND_API.md lines 702-704 is deleted, not replaced, which also meets third:046's request that P04-22 cover it. As written, the two corrections still edit the same physical lines (line 702 holds both the end of the additions list and the start of the DENY sentence) with different results. P04-22 alone leaves the stale 'Requested schema additions (not yet in the YAML ...)' paragraph without its last sentence. P26-14 replaces the whole paragraph, and its old-text anchor ends with the very sentence P04-22 deletes. They must be applied as one edit that takes P26-14's replacement text, with P04-22's deletion recorded as included. P04-22's other edits (lines 89-90 and 674, prompts/26) and P26-14's other edits (lines 79 and 82, page 02, prompts 26/29) are unaffected.",
+  "file": "docs/reference/11_UI_AND_API.md",
+  "lines": "699-704",
+  "combined": "Replace the whole paragraph (from '**Requested schema additions** (not yet in the YAML; owners must add them before prompts 26–29 complete):' through 'belongs in the generated grant matrix.') with: '**Schema additions made for this page** (in `schema/tables/13_focus_analytics.yaml` and `09_focus_publication.yaml`): `focus.AdditionProposal` (Team Lead emergency-addition proposals written by the `dispatch_check` step); `focus.TwinBuild` (one row per `TwinKey` with the reconciliation proof); `DispatchCheck.ShiftId`, `.Team` and `.Rank`; `PlanAssignment.StandardPersonMinutesDisplay` and `.DurationBasis`.' (no DENY SELECT sentence: this one edit applies both P26-14 and the lines 702-704 deletion of P04-22)."
+ }
+]

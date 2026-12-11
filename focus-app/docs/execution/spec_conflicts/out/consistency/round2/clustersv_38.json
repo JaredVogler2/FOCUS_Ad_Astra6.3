@@ -1,0 +1,55 @@
+[
+ {
+  "case": "186",
+  "ids": [
+   "R10-15",
+   "R13a-04",
+   "R11b-08",
+   "P30-12"
+  ],
+  "verdict": "SAME",
+  "what": "The one convention asked for holds everywhere: the rows of page 10 section 9 keep C1-C30 (the K-rename is dropped), a note after 10:263 declares them local, and every bare two-digit citation becomes '§9 (Cn)' - P30-12 gives prompts/30 line 70 '(`10` §9 (C17, C26))', X-SET-08 (group R11b-08) cites '(`10` §9 (C12))' on prompts/03 line 101, and registry line 465 has the identical combined text in R10-15 and X-SET-08 ('fixture only, and only for app-role kinds that read no snapshot (10 §9 (C12) resolved).'); the current texts of 10:226/229/244 and registry 460/465/470 match what the corrections quote. X-SET-08's edits of 10:158 and 10:278 touch no line R10-15 edits. However R10-15 and R13a-04 are one difference (same root cause, page 10 section 9 numbering colliding with the catalog's C-IDs, and a word-for-word identical correction that says 'apply it once'), so they should be folded into one entry; their letters (BOTH_COMPATIBLE vs A) differ only in framing, both keeping the catalog's ownership of bare C-IDs and the local list."
+ },
+ {
+  "case": "187",
+  "ids": [
+   "P31-01",
+   "X-ACC2-01",
+   "X-TEST-20"
+  ],
+  "verdict": "AGREE",
+  "what": "All three rulings now carry the identical combined text for prompts/31 line 45 (X-TEST-20's wording with range OPT-01…OPT-07) and line 420 (gates.py plus the STATUS.json `gates` object, range OPT-07), and the OPT-07 row X-ACC2-01 adds after line 389 is what makes the range end at OPT-07. Their other edits do not overlap (X-ACC2-01: row after 389, line 286, 10:259; X-TEST-20: line 367 and the STATUS.json key set LG-01…LG-13, OPT-01…OPT-07 in prompts/00 and 01, which matches the same range). No ruling has needs_owner set, so the 'if the owner declines OPT-07, end at OPT-06' note is a contingency stated identically in all, not an open alternative."
+ },
+ {
+  "case": "188",
+  "ids": [
+   "X-SET-14",
+   "P31-04"
+  ],
+  "verdict": "SAME",
+  "what": "Both now recommend B (no new setting; the closed list in registry section 7 and prompts/03 section 4.2 stays unchanged), choose the same test-side selector `--repository sql` and the marker `sqlserver`, and give word-for-word the same texts for prompts/31 lines 142, 424 and 447; X-SET-14 additionally fixes the marker on lines 176 and 372, which P31-04 explicitly defers to it. Nothing conflicts any more, but they are one difference (FOCUS_REPOSITORY in prompt 31 is absent from the closed settings list) with one correction recorded under two ids, and should be folded into one entry carrying X-SET-14's fuller correction (lines 142, 176, 372, 424, 447)."
+ },
+ {
+  "case": "189",
+  "ids": [
+   "R13a-05",
+   "Q06-07",
+   "Y09-03",
+   "Q02-V01"
+  ],
+  "verdict": "SAME",
+  "what": "The dependency asked for holds: A148 (R13a-05) requires exactly the grace-window and source-head exemptions that Q06-07/R02-05/R10-22, Y09-03 and Q02-V01 add, and all are STANDS, so A148 is satisfiable once they are applied. But the entries overlap as the same difference: Y09-03 is the grace-window half of the Q06-07 group (the R02-05 part, same root cause and the same NOT EXISTS PlanHeadHistory clause on line 27), and Q02-V01 is its source-head half (R10-22's own same_as lists Q02-V01, while Q02-V01's ruling calls itself a different difference - the records contradict each other). In addition their corrections give different wordings for the same lines of sql/programmability/09_retention.sql (TOGETHER): the parameter on line 17 (R10-22 says 'line 18' and again 'line 17'), the comment on line 15 (cited as 15 and 16), and lines 56-57 and 69, where R10-22's SourceHead-joined-to-Snapshot clause and Q02-V01's 'sh.SourceRunId = s.SourceRunId' clause are equivalent but would be applied twice; Y09-03's 'refuse NULL or negative' gives no error number (51901-51906 are taken; 51907 is unused). Apply one combined edit as below; the YAML line 263, prompts/20 line 194 and SQL test additions of Y09-03/Q06-07/Q02-V01 stand alongside.",
+  "file": "sql/programmability/09_retention.sql",
+  "lines": "15, 17, 21 (insert after), 27, 56-57, 68-69",
+  "combined": "line 15: '-- Plan read models of plans that are not current, accepted more than @KeepDays ago and not replaced as head less than @GraceMinutes ago (D-24). The manifest row stays (PurgedAtUtc set).'; line 17: '    @RetentionRunId varchar(80), @PolicyId varchar(80), @KeepDays int, @GraceMinutes int, @Apply bit, @Operator nvarchar(128), @Deleted bigint OUTPUT'; after line 21 insert: '    IF @GraceMinutes IS NULL OR @GraceMinutes < 0 THROW 51907, 'READ_MODEL_GRACE_INVALID: grace minutes must be zero or more', 1;'; line 27: '    WHERE p.AcceptedAtUtc < @cutoff AND NOT EXISTS (SELECT 1 FROM focus.PlanHead AS h WHERE h.PlanId = p.PlanId) AND NOT EXISTS (SELECT 1 FROM focus.PlanHeadHistory AS hh WHERE hh.PreviousPlanId = p.PlanId AND hh.FinalizedAtUtc > DATEADD(minute, -@GraceMinutes, SYSUTCDATETIME()));'; lines 56-57: '-- Snapshot projections (every focus table named Snapshot<Something> with a SnapshotId column) of snapshots older than\\n-- @KeepDays that are not a source head's snapshot and that no current plan head (nor a plan accepted in the last 30 days) uses. focus.Snapshot itself (the immutable payload) is never deleted here.'; lines 68-69 (Q02-V01's combined text with Q02-10, replacing R10-22's equivalent join form): '    WHERE s.CreatedAtUtc < @cutoff\\n      AND NOT EXISTS (SELECT 1 FROM focus.SourceHead AS sh WHERE sh.SourceRunId = s.SourceRunId)\\n      AND NOT EXISTS (SELECT 1 FROM focus.PlanHead AS h JOIN focus.PublishedPlan AS p ON p.PlanId = h.PlanId WHERE p.SnapshotId = s.SnapshotId)\\n      AND NOT EXISTS (SELECT 1 FROM focus.PublishedPlan AS p WHERE p.SnapshotId = s.SnapshotId AND p.AcceptedAtUtc >= DATEADD(day, -30, SYSUTCDATETIME()));'"
+ },
+ {
+  "case": "190",
+  "ids": [
+   "Q05-13",
+   "RSG-01"
+  ],
+  "verdict": "AGREE",
+  "what": "Q05-13's correction now names, per procedure, exactly the numbers RSG-01 part A assigns (usp_AppendEvents 51505, usp_AppendActualIntervals 51507, usp_AppendDefectEvidence 51508, usp_AppendSequenceViolations 51509, usp_RecordObservationRun 51515; 51514, 51519, 51536, 51803, 51804 unchanged), the same ten numbers RSG-01 writes into 13:234 and 08:435, and it is ordered after RSG-01 part A. RSG-01's remark that no engine test asserts a renumbered value describes today's test file and is not undone; the two corrections edit different files' lines."
+ }
+]

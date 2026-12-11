@@ -1,58 +1,7 @@
 [
- {
-  "case": "081",
-  "ids": [
-   "P19-23",
-   "Q03-03",
-   "P19-22"
-  ],
-  "verdict": "TOGETHER",
-  "what": "No conflict in substance: both rulings recommend the side that keeps tiers, canonical serialization and the FINAL/DETACHED receipts with the app role in step 3 (validate_executable), with the stager only staging, reading back and recording READBACK, so the placement P19-23 assumes for P19-22/Q03-03 holds. But both corrections rewrite the same two lines with different wording: the step-3 output cell of docs/reference/10_PIPELINE_AND_OPERATIONS.md line 45 (P19-23 adds tiers, canonical bytes and DETACHED; Q03-03 binds the FINAL ContentSha to the staged bytes) and prompts/20_PRESHIFT_PIPELINE.md line 189 (P19-23 rewrites the handler and output; Q03-03 says 'add the same binding'). Apply each as one edit; P19-23's line 190 change and Q03-03's prompt 19 lines 52 and 107-109 and schema line 82 changes are untouched by the other.",
-  "file": "docs/reference/10_PIPELINE_AND_OPERATIONS.md; prompts/20_PRESHIFT_PIPELINE.md",
-  "lines": "10_PIPELINE_AND_OPERATIONS.md line 45 (step 3, output column); 20_PRESHIFT_PIPELINE.md line 189 (validate_executable row)",
-  "combined": "10_PIPELINE line 45 output cell: 'Candidate + snapshot → FINAL `ValidationReceipt`' -> 'Candidate + snapshot → tiers (EXECUTABLE), canonical plan bytes; FINAL `ValidationReceipt` whose ContentSha is the SHA-256 of those canonical plan bytes (tiers included), the bytes step 4 stages; DETACHED `ValidationReceipt`'. Prompt 20 line 189: handler '`validation.validate(snapshot, candidate, kind=\"FINAL\", incumbent=…)`' -> 'FINAL validation, then the app-role part of prompt 19 §6.1: `unit_tiers` (EXECUTABLE), `canonical_plan_bytes`, the FINAL receipt recorded with `content_sha` = SHA-256 of those bytes (the bytes step 4 stages), DETACHED decode + validation'; output '`{validation_id, valid, violations, required_skips}`' -> '`{validation_id, valid, violations, required_skips, content_sha, detached_validation_id}`' (the rest of the cell, 'invalid → `EXECUTABLE_INVALID` failure (forecast unaffected)', stays)."
- },
- {
-  "case": "082",
-  "ids": [
-   "P19-24",
-   "X-MOD-16"
-  ],
-  "verdict": "AGREE",
-  "what": "As asked, P19-24's correction now adds only goals and valuation/priority.py to docs/reference/02_ARCHITECTURE.md line 75 and explicitly leaves repository out, while X-MOD-16 removes repository from prompts/19_PUBLICATION_AND_DISPATCH.md line 3 and points persistence to PublicationRepository in focus/data/repositories.py. The two edits touch different files and together leave the map and the prompt header listing the same publication modules (serializer, signing, goals, service/projections, dispatch) plus priority.py."
- },
- {
-  "case": "083",
-  "ids": [
-   "P20-01",
-   "P20-27"
-  ],
-  "verdict": "TOGETHER",
-  "what": "No conflict in substance: P20-27 makes exceptions retry up to pipeline.step_max_attempts and ends a step failed with EXHAUSTED or at once with a domain code, and P20-01's cascade fires exactly when a step ends failed 'with no attempt left or by a domain refusal'. But P20-27 replaces the whole failure clause of prompts/20_PRESHIFT_PIPELINE.md lines 180-181, including the anchor '`ErrorCode`, lease cleared.' after which P20-01 inserts its cascade, so they must be one edit. P20-01's run_role change (lines 167-169) is not touched by P20-27 and applies as proposed.",
-  "file": "prompts/20_PRESHIFT_PIPELINE.md",
-  "lines": "180-181 (run_step failure clause); lines 167-169 per P20-01 unchanged",
-  "combined": "Lines 180-181: 'on failure `Status='failed'` (or back to `pending` if attempts remain and the error is transient: `SQL_TRANSIENT`, `LOCK_TIMEOUT`), `ErrorCode`, lease cleared.' -> 'on failure: an exception sends the step back to `pending` while `Attempts` < `pipeline.step_max_attempts`; at the last attempt `Status='failed'` with `ErrorCode='EXHAUSTED'` (the status list has no separate value); a domain outcome that a retry cannot change (`EXECUTABLE_INVALID`, `STAGE_REJECTED`, `CUTOFF_MISMATCH`, `ACQUISITION_REJECTED`) sets `Status='failed'` at once with its code; `ErrorCode` recorded, lease cleared. When a step ends `failed` in either way (attempts exhausted or a domain refusal), the same transaction sets every step that needs it, directly or through other steps, and is still `pending` to `Status='blocked'` with `ErrorCode` naming the failed need. A BLOCKED claim outcome for a need that is merely not yet completed is never persisted.'"
- },
- {
-  "case": "084",
-  "ids": [
-   "P20-35",
-   "P20-10"
-  ],
-  "verdict": "AGREE",
-  "what": "P20-35's new test row (test_forecast_failure_after_executable_finalize) measures window.plan_and_dashboard_ready_utc to the executable finalize, which matches P20-10's finalize reading (catalog line 188 A79 corrected to 'window measured to the executable finalize commit'). Their edits do not overlap: P20-35 inserts a row after prompt 20 line 301 and retags line 301, while P20-10 edits catalog lines 188/190 and prompt 20 lines 300 and 314."
- },
- {
-  "case": "085",
-  "ids": [
-   "R13b-01",
-   "P20-10",
-   "WB-04"
-  ],
-  "verdict": "TOGETHER",
-  "what": "No conflict in substance: P20-10/WB-04 move the late/window instant from acceptance to the finalize commit, R13b-01 replaces 'previous plan' with D-26's stand-in clause; both fit together (a plan finalized at 06:03:40 is late and, for S1, stands in with PlanFinalizedAfterShiftStart = 1). But they edit different fragments of the same three lines: catalog line 190 (A81), prompt 20 line 300 (the A81 test row) and schema/tables/03_focus_control.yaml line 150 (AcceptedAfterShiftStart), so each must be one combined edit, followed by python tools/schema_tool.py generate. Optionally the test name 'keeps_plan_of_record' could become 'selects_plan_of_record', since under R13b-01 the S1 plan of record is the late plan.",
-  "file": "docs/reference/13_ACCEPTANCE_CATALOG.md; prompts/20_PRESHIFT_PIPELINE.md; schema/tables/03_focus_control.yaml",
-  "lines": "13_ACCEPTANCE_CATALOG.md line 190; 20_PRESHIFT_PIPELINE.md line 300; 03_focus_control.yaml line 150",
-  "combined": "Catalog line 190: '- **A81 · 20** — Pipeline cut at 05:40, executable finalized at 05:58:12, shift starts 06:00 → window 18.2 min, within budget, `late` false; finalized at 06:03:40 → `late` true and D-26 keeps an earlier finalized plan covering the day as the shift's plan of record; when none covers the day (always the case for S1 with goals.obligation_days = 1) the late plan stands in with `PlanFinalizedAfterShiftStart = 1`.' Prompt 20 line 300: '| `::test_late_finalize_sets_late_and_keeps_plan_of_record` | GIVEN finalize at 06:03:40 for S1 THEN `late = true`; the S1 plan of record is the late plan as stand-in (flag set); with an earlier same-day plan finalized before 06:00, that plan stays the plan of record | A81 |'. Schema line 150: '- AcceptedAfterShiftStart bit NULL | 1 when the executable finalize committed after TargetShiftStartUtc (late; D-26 scores the shift against an earlier plan covering the day, else this plan stands in).' then run python tools/schema_tool.py generate."
- }
+ {"case": "081", "ids": ["WB-30", "Q90-07"], "verdict": "AGREE", "what": "The concern is settled: WB-30's correction now carries Q90-07's item (3) word for word for the left pair of docs/sql/00_SCHEMA_GUIDE.md line 102 ('| 51050–51099 | migrations (51050 SchemaVersion) and generated control-domain lifecycle triggers (51051 Policy, 51052 RetentionRun) |'), keeping 'migrations', and its sentence under the table is identical to Q90-07 item (5), marked to be inserted once. Both rule B with no number change and leave the right pair (51600–51699) to RSG-01, so each line has one text and the shared edit is applied once. They are not the same difference: Q90-07/P04-14 also corrects prompt 04 lines 87-88 and 193 and guide line 103."},
+ {"case": "082", "ids": ["R03-08", "R02-04", "Y03-14"], "verdict": "SAME", "what": "All three now rule keep under D-21/D-24/D-25 with needs_owner false (R03-08's owner question is withdrawn). They give 03_focus_control.yaml lines 83 and 232 the same text, 'retention: forever (D-21)', and delete 'retention_delete: true' at line 230. All three delete registry rows 204-205 (R02-04 and R03-08: rows 202-205) and their bundle keys now, and all use the counts 156 / 283 / 121, so no line has two texts. Y03-14's correction is a word-for-word subset of R02-04's (its own judge calls it the worker-run and outbox part) and should be folded into R02-04. R03-08's candidate, worker-run and outbox items repeat R02-04 verbatim and fold into it too. Its scenario and explanation items (registry line 206; 13_focus_analytics.yaml lines 45, 120, 157, 203) belong with Y12-04/Q06-12. The A/B labels differ only because the sides are swapped: R02-04's side A and the others' side B are both the keep side."},
+ {"case": "083", "ids": ["R10-07", "R02-04"], "verdict": "SAME", "what": "R10-07's whole correction is contained word for word in R02-04 item (7): line 187 of 10_PIPELINE_AND_OPERATIONS.md becomes '--kind PLAN_READ_MODEL|SNAPSHOT_PROJECTION|EVALUATION_EVIDENCE|GRIDIRON_REPLAY|GRIDIRON_PLAYER_EVIDENCE|ALL' (keeping GRIDIRON_PLAYER_EVIDENCE), and rows 347-348 are deleted once. The only condition left, the ', `--legal-hold FILE`' addition that depends on the owner's answer to R10-10, has the same wording in both. Both rule from D-21 without the owner, and R10-07's judge calls it the page-10 part of R02-04, so it should be folded into R02-04."},
+ {"case": "084", "ids": ["Y03-12", "R02-04"], "verdict": "SAME", "what": "Y03-12 has dropped its pointer to the 400-day dataset rule and now sets schema/tables/04_focus_source_runs.yaml line 12 to exactly R02-04's text, 'retention: forever (run rows and receipts are never deleted)'. That is consistent with R02-04 removing the SourceDataset purge (lines 61-62, SOURCE_ROWS and the keep-days key). Both rule keep under D-21 with needs_owner false. Y03-12's side B, page-10 row 348, is deleted by R02-04, but its correction does not depend on that row. Its judge calls it the SourceRun line of R02-04, so it should be folded into R02-04."},
+ {"case": "085", "ids": ["Y03-14", "R02-04"], "verdict": "SAME", "what": "Y03-14 gives 03_focus_control.yaml lines 83, 230 and 232 the same edits as R02-04 item (1) ('retention: forever (D-21)'; retention_delete removed from Outbox). It deletes registry rows 204-205 and bundle lines 1041-1052 now, a subset of R02-04's rows 202-205 and lines 1029-1052, and it takes R02-04's counts 156 / 283 / 121. The 'reserved, remove at the next revision' route is gone, so nothing conflicts, and Y03-14 should be folded into R02-04. This is the same fold already found in case 082."}
 ]

@@ -127,7 +127,9 @@ def main(argv):
     day = F.get('date', '')
 
     # ---- status line
-    if draft:
+    if draft and F.get('draft_status'):
+        status = '> **Draft (%s).** %s' % (day, F['draft_status'])
+    elif draft:
         status = ('> **Draft — the check is still running (%s).** This page is a checkpoint, written so that the work so far is '
                   'kept in the repository. Final judgments and third readings are still being made, and the rulings have not yet '
                   'been checked against one another. The counts, the recommended readings and the list of decisions for the '
@@ -215,7 +217,8 @@ def main(argv):
                  'recorded and went through the same readings (units %s). The passes found %s new differences in turn.%s' % (
                      sum(c['notes'] for c in cp), len(cp), sum(c['mentions'] for c in cp), sum(c['already'] for c in cp),
                      sum(c['not_a_difference'] for c in cp), sum(c['added'] for c in cp),
-                     ', '.join('`%s`' % c['unit'] for c in cp[:-1]) + (' and ' if len(cp) > 1 else '') + '`%s`' % cp[-1]['unit'],
+                     (lambda us: ', '.join('`%s`' % u for u in us[:-1]) + (' and ' if len(us) > 1 else '') + '`%s`' % us[-1])(
+                         [c['unit'] for c in cp if c['added']]),
                      ', '.join(str(c['added']) for c in cp[:-1]) + (' and ' if len(cp) > 1 else '') + str(cp[-1]['added']),
                      (' ' + F['completeness_extra']) if F.get('completeness_extra') else ''))
     cs = F.get('consistency') or {}

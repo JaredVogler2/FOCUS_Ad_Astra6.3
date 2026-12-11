@@ -1,7 +1,72 @@
 [
-{"case": "046", "ids": ["R07b-01", "P08-20"], "verdict": "AGREE", "what": "R07b-01 now replaces only the 06 G14 list (line 205) with 07 section 8.1's per-certificate reasons and points dispatch codes to G31, leaving 06 G31 line 366 unchanged; P08-20 also leaves G31 line 366 and the schema description unchanged and makes CERT_REVOKED / CERT_EXPIRES_DURING_WORK the dispatch codes (07 line 622, prompt 08 line 589), exactly the codes G31 carries. The earlier concern (R06-05 / P08-V01 keeping CERT_* in G14) is gone because both reports are folded into these two rulings. P08-20's addition of SYNTHETIC_RESOURCE to prompt 19 line 171 is on a different line from anything R07b-01 says to leave untouched (its 'no change to prompt 19' concerns the CERT_* dispatch codes on line 169).", "file": "", "lines": "", "combined": ""},
-{"case": "047", "ids": ["P09-02", "P09-01"], "verdict": "DISAGREE", "what": "P09-01 (needs_owner=false) corrects prompts/09 lines 174-176, 265, 423, 442, 470, prompt 06 line 437 and 11_durations.sql unconditionally to 'step failure after COMPLETE, head does not move, alert, exit 1' in every mode, i.e. the data load is never adopted - which is option (a) of the question P09-02 sends to the owner; P09-02 keeps (b) adopt and withhold EXECUTABLE plans and (c) adopt and report open, and for those requires moving the check before run completion 'as described under P09-01', while P09-01 describes no such move and says nothing in the specification supports it. So P09-01 settles what P09-02 sends to the owner. They agree only under the default (a); then the two edits of prompts/09 lines 174-176 and 442 must still be one text, e.g. 174-176: 'any returned row is the step failure `DURATION_SQL_PARITY_DRIFT` (the run is already COMPLETE and sealed: no gap row is written, the head does not move, an alert is raised and the step exits 1; every mode, owner decision OD-22)' and 442: '| `DURATION_SQL_PARITY_DRIFT` | step failure after COMPLETE: no head move, alert |'. Either P09-01's correction is made conditional on OD-22 answer (a), or P09-02 drops (b)/(c).", "file": "", "lines": "", "combined": ""},
-{"case": "048", "ids": ["X-FIX-07", "X-FIX-12", "P09-10"], "verdict": "TOGETHER", "what": "On prompts/05 line 39 X-FIX-07 (2) and X-FIX-12 already give the identical replacement '— the `manufacturing_demo` scenario values and expected census (file layout and receipts: §6.8 below).', so that line is one edit. On docs/reference/14_SYNTHETIC_FIXTURES.md section 5 X-FIX-07 (3) adds the 19-row 'Base census' list between line 91 and line 93 and P09-10 adds the prompt 09 §6.6 flow facts to the table (lines 86-91) and also asks to 'enumerate the 19 rows'; no fact conflicts (both put FGI on 1301 and 1302, PSC6/TST6B on 1306), but they must be applied as one list. P09-10's edit of lines 100-101 (UNION-DEMO) and line 509 of prompt 09 are separate and unaffected.", "file": "docs/reference/14_SYNTHETIC_FIXTURES.md", "lines": "86-93 (section 5 table and the new list before line 93)", "combined": "In the section 5 table rows (lines 86-91) add the flow facts of prompts/09 §6.6: 1301 `A1` flow 120, TOTAL 2; 1303 `NC3` class NC, team PROD-B, model 9, TOTAL 2; 1304 `ROOT4` TOTAL 2; 1305 `ROOT5` flow 90, TOTAL 3, PRIMARY 2, ASSIST 1, TOTAL_LABOR 270. Then between the table (line 91) and line 93 add ONE list 'Base census: the 19 `master_task_list` rows at the cut', one entry per row with line, SOI and its flow facts: 1301 A1, A2, `FGI` (flow 30); 1302 B1, B2, `FGI` (flow 40); 1303 ROOT3, NC3, PU3; 1304 ROOT4, PRE4; 1305 ROOT5, CHILD5, NEXT5; 1306 each MHE/PSC/TST support task by SOI, including `PSC6` and `TST6B` (TOTAL_MECHANICS 0); and the remaining rows (invented demo data fixed once, consistent with prompts 07-13), marking which row is the verified-complete anchor and which is the blocked job, so that the list totals 19 and reconciles to line 93 (17 admitted, 1 blocked, 1 verified complete)."},
-{"case": "049", "ids": ["P10-04", "P10-13"], "verdict": "DISAGREE", "what": "P10-04 adds an eighth row to the prompts/10 §6.5 case table after line 418 ('S3 on Saturday 2026-10-31 (WEEKEND), Sunday 2026-11-01 WEEKEND | denied S3_NONWORKING') and assigns the working-Saturday S3 row to A21 (line 517); P10-13, written against the seven-row table, changes line 516 to 'the seven cases of §6.5', counting all rows including the working-Saturday one. After P10-04 the table has eight rows, so P10-13's 'seven' again does not match the table and leaves unsaid which row is excluded - the very defect P10-13 corrects. Line 516 should read e.g. '| the seven A20 cases of §6.5 (every row except the working-Saturday S3 row, which is A21) |' (or 'the eight cases of §6.5' if the A20 matrix keeps that row).", "file": "", "lines": "", "combined": ""},
-{"case": "050", "ids": ["P10-15", "X-RC-05"], "verdict": "AGREE", "what": "X-RC-05's correction does add the missing catalogue row: docs/reference/09 line 897 becomes the POLICY / BLOCKS_ALL_PLANS / B row for `CS_CONVERSION_POLICY_MISSING`, `CS_SOURCE_TIMEZONE_MISSING`, and line 509 names the code. P10-15's replacement of prompts/10 line 501 gives exactly that scope (both codes a POLICY gap, the other CS codes a LINE gap BLOCKS_ALL_PLANS per (line, station), jobs BLOCKED), so the two corrections agree and touch different files.", "file": "", "lines": "", "combined": ""}
+ {
+  "case": "046",
+  "ids": [
+   "SO-05",
+   "P25-10",
+   "Q08-08",
+   "SL-03",
+   "X-MOD-24",
+   "P20-02",
+   "R12b-02",
+   "SO-04"
+  ],
+  "verdict": "DISAGREE",
+  "what": "SO-05 makes TriggerKind depend on the caller (PIPELINE from the gridiron_week step, COMMAND from the CLI or a gridiron_rebuild_week WorkerRun) and threads trigger_kind through process_week at prompt 25 lines 50 and 228. SL-03 (with X-MOD-24) fixes run_closed_weeks as (as_of, services, run_key) in six places and rewrites line 228 as 'process_week(..., run_key=run_key)', so no trigger_kind reaches process_week and the two corrections cannot both be applied as written: either run_closed_weeks gains trigger_kind wherever SL-03 states the signature (prompt 25 lines 50/219, page 12 lines 53/565, prompt 20 lines 43/197) or SO-05 must state how the kind is derived from run_key. Apart from that, prompt 25 line 51 is edited by SO-05 (claim_week_run), Q08-08 (rebuild_standings) and P25-10 (adds close_season), and line 50 by SL-03 (run_closed_weeks) and SO-05 (process_week); these need one combined edit each (given below). SO-05 does not touch line 52 (SL-03 and R12b-02/P20-02 edit different sentences of it) or line 54 (SO-04), and its page-12 line-577 edit is unique to it.",
+  "file": "prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md",
+  "lines": "50; 51",
+  "combined": "line 50 -> | `focus/gridiron/worker.py` | `run_closed_weeks(as_of: datetime, services: Services, run_key: str) -> GridironReceipt`; `process_week(services, league, season, week, as_of, run_key, trigger_kind) -> WeekReceipt`; `rate_and_freeze(...)`, `play_week(...)`, `close_week(...)`, `revise_week(...)`; `worker_rebuild_week(run: WorkerRun) -> dict` (kind `gridiron_rebuild_week`, role `gridiron`). |  [run_closed_weeks also needs trigger_kind, or a stated derivation, once the DISAGREE is settled]\nline 51 -> | `focus/data/repositories.py` (`GridironRepository` additions) + SQL/fixture implementations | `claim_week_run(week_id, key, trigger_kind, owner, lease_seconds)` (`trigger_kind`: `PIPELINE` when called from the `gridiron_week` pipeline step, `COMMAND` when called from the `gridiron-week` CLI or a `gridiron_rebuild_week` WorkerRun, `REVISION` when the week was returned to RATING_FROZEN by `revise_frozen_weeks` in this call), `finish_week_run(...)`, `fixtures(week_id)`, `write_fixtures(...)`, `write_game_result(result, slots, plays, box)` (one transaction **including** `EXEC gridiron.usp_CheckGameResult`; any error rolls back), `current_results(season_id, through_week)`, `rebuild_standings(season_id, through_week, rows)` (one set-based MERGE keyed by season, through week and franchise that updates existing rows and inserts missing ones, in one transaction; no DELETE - the worker role has none; a row-by-row update would collide on UX_GrStandingRow_Rank), `append_awards(...)`, `advance_week(week_id, expected_version, to_state, rating_run_id, actor, request_id, now)`, `revise_week_ratings(...)`, `close_season(season_id, now)`. |"
+ },
+ {
+  "case": "047",
+  "ids": [
+   "SO-04",
+   "P25-11",
+   "R10-14",
+   "SL-03",
+   "SP-01",
+   "X-CLI-13",
+   "P20-02",
+   "Q07-07"
+  ],
+  "verdict": "DISAGREE",
+  "what": "SO-04 adds at prompt 25 line 228 the note 'services.idempotency_key = pipeline id, or the command key', which keeps the run key on Services; SL-03 replaces lines 219-228 with a block in which the key is the argument run_key, says services.idempotency_key does not exist and that no field is added to Services. SO-04's line-228 note must be dropped and its CLI must instead pass the command key as run_key (as SL-03's page 12 line 565 text already says). Apart from that, page 10 line 188 is edited by SO-04 (--idempotency-key), R10-14 (--rebuild, --enqueue, --as-of) and SP-01 (role column), and prompt 25 line 54 by SO-04, SP-01 and X-CLI-13 (exit 2); each needs the one combined text given below (SP-01's parenthesis is placed after the code span). P25-11 and Q07-07 edit line 187 only, SP-01 page 12 line 570 and P20-02 page 12 lines 566-568, none of which SO-04 touches (it edits line 569).",
+  "file": "docs/reference/10_PIPELINE_AND_OPERATIONS.md; prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md",
+  "lines": "188; 54",
+  "combined": "docs/reference/10 line 188 -> | `gridiron-week` | `--week YYYY-Www` \\| `--closed`, `--rebuild`, `--enqueue`, `--as-of T`, `--idempotency-key K` (default: `command|<week id or closed>|<as-of>`; TriggerKind COMMAND) | gridiron (`--enqueue`: app) | evidence/ratings/games/standings receipt ([12](12_GRIDIRON.md)) |\nprompts/25 line 54 -> | CLI | `python -m focus.cli gridiron-week --week YYYY-Www \\| --closed [--rebuild] [--enqueue] [--as-of T] [--idempotency-key K]` (enqueue through `focus.workers.enqueue` under the app role, not the gridiron login); `gridiron-replay --fixture GFX-… [--revision n]` (re-simulate from stored seed, ratings and lineups; compare `PlayLogSha`, `BoxScoreSha`; exit 2 on mismatch); `gridiron-calibrate --games 10000 --seed 2601027 [--out evidence/25/]`; `gridiron-erase --player GPL-… --request-id R` (retention role). |"
+ },
+ {
+  "case": "048",
+  "ids": [
+   "SP-01",
+   "P20-02",
+   "R10-26"
+  ],
+  "verdict": "AGREE",
+  "what": "One answer for a gridiron_rebuild_week WorkerRun: SP-01 has it inserted under the app role on the focus_pipeline_worker connection, which keeps its direct INSERT on WorkerRun under P20-02 (lines 30-32 unchanged). P20-02's sentence lists only the 'other' direct rights besides focus_pipeline_worker (focus_app_command, plus focus_evaluator from R10-26), and the line-80 writer text ('pipeline worker and evaluator (insert); the role named in Role (claim, lease, finish ...)') still covers it. The run is claimed and finished by the gridiron login through usp_ClaimWorkerRun / usp_FinishWorkerRun, which P20-02 grants together with SELECT on WorkerRun; no grant is added for Gridiron. No process holds two roles' credentials, because SP-01 runs the --enqueue invocation as app only and never on the gridiron login."
+ },
+ {
+  "case": "049",
+  "ids": [
+   "SM-01",
+   "P20-02"
+  ],
+  "verdict": "TOGETHER",
+  "what": "Both rulings add to schema/roles.yaml line 36 (the focus_stager select list): P20-02 adds focus.PipelineRun and focus.PipelineStep, SM-01 adds focus.vIncumbentAtHead and a comment. They do not conflict, but no combined text was given, so the line must be written once with all three additions. Then regenerate.",
+  "file": "schema/roles.yaml",
+  "lines": "36",
+  "combined": "    select: [focus.CandidatePlan, focus.ValidationReceipt, focus.Snapshot, focus.Policy, focus.PlanStage, focus.SourceRun, focus.PipelineRun, focus.PipelineStep, focus.vIncumbentAtHead]   # PipelineRun/PipelineStep: own step bookkeeping (P20-02); vIncumbentAtHead: the accepted incumbent for E_COMMITMENT on READBACK (view only; no grant on focus.PlanHead or focus.PublishedPlan) (SM-01)"
+ },
+ {
+  "case": "050",
+  "ids": [
+   "Y09-03",
+   "Q06-07",
+   "P20-23",
+   "P20-06",
+   "P21-06"
+  ],
+  "verdict": "AGREE",
+  "what": "(1) Of prompt 20 lines 190-195, only line 194 is edited, with the same text in Y09-03 and Q06-07 (apply it once), and line 195 by P21-06. P20-06 edits line 102, not 194, and P20-23 edits the deliverables table (after line 51 and line 53), so no line in 190-195 carries two texts. (2) P20-23's new retention.py row agrees with the procedure Y09-03 and Q06-07 now carry: PLAN_READ_MODEL goes through focus.usp_PurgePlanReadModel, 'reads the retention.* keys' covers keep_days and grace_minutes, and 'report-only unless apply' maps to @Apply. 51907 refuses only a NULL or negative grace. P20-23 does not name @GraceMinutes; line 194 names it, so nothing contradicts. Y09-03 is the grace half of Q06-07; both carry it word for word, and Q06-07 also carries the source-head half, so they are not one and the same difference."
+ }
 ]

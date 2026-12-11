@@ -577,5 +577,20 @@
   "kind": "legacy",
   "title": "differences that the cross-difference checkers and the last judges mentioned in their notes but had not recorded (fifth completeness pass)",
   "files": []
+ },
+ "SO": {
+  "kind": "legacy",
+  "title": "differences that the reconciling judges mentioned in their notes but had not recorded (sixth completeness pass)",
+  "files": []
+ },
+ "SP": {
+  "kind": "legacy",
+  "title": "differences that the checkers of the confirming round and the readers of unit SO mentioned in their notes but had not recorded (seventh completeness pass)",
+  "files": []
+ },
+ "SQ": {
+  "kind": "legacy",
+  "title": "differences that the judges of the second reconciliation round and the last readers mentioned in their notes but had not recorded (eighth completeness pass)",
+  "files": []
  }
 }

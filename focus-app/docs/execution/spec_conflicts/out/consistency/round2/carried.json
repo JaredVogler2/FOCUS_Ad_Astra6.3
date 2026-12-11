@@ -1,0 +1,928 @@
+[
+ {
+  "ids": [
+   "P31-07",
+   "WB-20"
+  ],
+  "why": "Both rescope the sentence 'Every open decision is in a bundle's `open_decisions` list'. P31-07 replaces only that clause ('...that gates a policy key is in ...; the others are in the table below and in `04` §4 and §8') and leaves '(OD-18 … OD-21 included — nothing is tracked only in prose)', which then contradicts it; WB-20 replaces the whole line ('...whose policy key carries authority `open_decision` ... raises a live POLICY gap; ... fixture or demonstration defaults are listed at the end of this section, and those without a policy key (DEC-24, DEC-25, DEC-36) are only on the decisions register (`04` §4)'). Compatible only as one edit.",
+  "file": "docs/reference/03_POLICY_REGISTRY.md",
+  "lines": "380",
+  "combined": "Use WB-20's whole-line text and end it with '(`04_DECISIONS_AND_LESSONS.md` §4 and §8)' to keep P31-07's reference to §8.",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "X-MOD-11",
+   "P15-08",
+   "R05-07"
+  ],
+  "why": "All move urgency/comparator to stage 14 in the architecture map, with different edits to row 72. X-MOD-11: add comparator.py to the stage-14 row (line 71) and change 'optional CP-SAT probes, comparator' -> 'optional CP-SAT probes (comparator from stage 14)'. P15-08 (ruling of X-MOD-01): stage column '15, 17' -> '14 (urgency, comparator), 15, 17'. R05-07: module list -> '(`comparator`, `urgency` (stage 14); `orchestrator`, `greedy`, `repair`, ...)' and stage column '15, 17' -> '14, 15, 17'. Same meaning, but the stage cell gets two texts and comparator would appear in rows 71 and 72.",
+  "file": "docs/reference/02_ARCHITECTURE.md",
+  "lines": "71-72",
+  "combined": "One edit: line 72 '| `focus/engine/max/optimizer/` (`comparator`, `urgency` (stage 14); `orchestrator`, `greedy`, `repair`, `continuity`, `neighborhoods`, `solver`) | Rich MAX: seed, economic redispatch, delay repair, neighborhoods, repair mode, optional CP-SAT probes (comparator from stage 14) | 14, 15, 17 |'; skip X-MOD-11's line-71 addition (or keep it and leave comparator out of row 72's list).",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "P26-09",
+   "WB-05"
+  ],
+  "why": "Both add `--rebuild` and the signer to the rebuild command on lines 255-256, for the same reason (10 line 180 makes `project --plan` verify-only; `--rebuild` runs as signer). P26-09: '(`python -m focus.cli project\\n --plan <id> --rebuild`, signer role)'; WB-05: '(`python -m focus.cli project --plan <id> --rebuild`, signer environment)'. Same change, two texts. || No conflict in substance: both recommend B (page 10 l.180, `project --plan ID --rebuild` under the signer role). They are not one difference, because P26-09's main edit is prompts/26 l.173. Both corrections rewrite the same command in docs/reference/02_ARCHITECTURE.md l.255-256, with different wording ('signer role' and 'signer environment'). Apply that part once, using the 'Role' wording of the page 10 catalog column.",
+  "file": "docs/reference/02_ARCHITECTURE.md",
+  "lines": "255-256",
+  "combined": "Apply once: '(`python -m focus.cli project --plan <id> --rebuild`, signer role)' (10 line 180 says 'signer'); P26-09's prompt-26 edit stays.",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "R06-01",
+   "R06-03",
+   "Y05-05"
+  ],
+  "why": "R06-01 changes 'STATUS_UNSUPPORTED' -> 'UNKNOWN_STATUS', and R06-03 changes 'SCOPE_RECEIPT_MISSING, EXCLUDED_BY_RECEIPT' -> 'SCOPE_EXCLUDED, SCOPE_ADMISSION_UNKNOWN', on the same code list. Y05-05 rewrites the whole list in one edit and also adds DUPLICATE_SOURCE_KEY, which neither R06 ruling adds. Applying R06-01 and R06-03 and then Y05-05 edits the line twice; the result differs only in whether DUPLICATE_SOURCE_KEY is listed. || No conflict: all three replace the codes on docs/reference/06_SCHEDULING_CONSTRAINTS.md line 63 with the names used by the schema, 09 and prompt 05 (R06-01: STATUS_UNSUPPORTED -> UNKNOWN_STATUS; R06-03: SCOPE_RECEIPT_MISSING, EXCLUDED_BY_RECEIPT -> SCOPE_EXCLUDED, SCOPE_ADMISSION_UNKNOWN). Y05-05's text is the union and adds DUPLICATE_SOURCE_KEY (09 line 903 lists it with UNKNOWN_STATUS as a master-list quarantine code). Apply Y05-05's wording as the single edit; R09a-03 (same_as R06-03) is covered too.",
+  "file": "docs/reference/06_SCHEDULING_CONSTRAINTS.md",
+  "lines": "63",
+  "combined": "One combined edit: line 63 '`STATUS_UNSUPPORTED`, `SCOPE_RECEIPT_MISSING`, `EXCLUDED_BY_RECEIPT`' -> '`UNKNOWN_STATUS`, `DUPLICATE_SOURCE_KEY`, `SCOPE_EXCLUDED`, `SCOPE_ADMISSION_UNKNOWN`' (Y05-05's text). Leave out DUPLICATE_SOURCE_KEY only if the folded ruling rejects it.",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "P11-15",
+   "SJ-05"
+  ],
+  "why": "P11-15 (folded with R06-02, R09a-04, R09c-06) renames 'REMAINING_WORK_UNKNOWN' -> 'REMAINING_UNKNOWN' on the G03 code list. SJ-05 rewrites the same list to '`REMAINING_WORK_UNKNOWN`, `STATUS_FORECAST_ONLY`', dropping COMPLETION_UNVERIFIED, and still writes the old name; it defers the rename to R06-02, which has no correction of its own (folded into P11-15). Applied literally, SJ-05 would put the old name back. || There is no conflict in substance. SJ-05 (recommends B) removes COMPLETION_UNVERIFIED and P11-15 (recommends B, which also covers R06-02, R09a-04 and R09c-06) renames REMAINING_WORK_UNKNOWN to REMAINING_UNKNOWN. Both rewrite the same code list on docs/reference/06_SCHEDULING_CONSTRAINTS.md line 92, so applying either one's from-text after the other has been applied fails. They must be applied as one edit.",
+  "file": "docs/reference/06_SCHEDULING_CONSTRAINTS.md",
+  "lines": "92",
+  "combined": "One combined edit: line 92 '`REMAINING_WORK_UNKNOWN`, `COMPLETION_UNVERIFIED`, `STATUS_FORECAST_ONLY`' -> '`REMAINING_UNKNOWN`, `STATUS_FORECAST_ONLY`'. In SJ-05, change the pointer 'R06-02' to P11-15.",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "P17-14",
+   "WB-23"
+  ],
+  "why": "Both relabel planning.default_mode as owner_decision (D-22) in the policy table row. P17-14 splits the row into two rows ('planning.default_mode | auto | owner_decision (D-22)' and 'planning.full_solve_shifts, planning.cutoff_lead_minutes | [1], 60 | fixture_default'). WB-23 (folded with X-POL-07) keeps one row and changes the authority cell to 'owner_decision (D-22) / fixture_default / fixture_default'. They mean the same, but the cell can take only one of the two edits.",
+  "file": "docs/reference/06_SCHEDULING_CONSTRAINTS.md",
+  "lines": "431",
+  "combined": "Apply one of the two. WB-23's single-row form matches the 'a / b' label convention the table already uses (e.g. line 409); P17-14 keeps its prompt 17 edits (lines 38, 41).",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "P21-14",
+   "WB-03"
+  ],
+  "why": "P21-14 rewrites 'No accepted plan covers the day' -> 'No finalized EXECUTABLE plan covers the day'. WB-03 rewrites the same words -> 'No finalized plan covers the day' and calls it 'same edit as P21-14 proposes; apply once', but the texts differ by 'EXECUTABLE'. WB-03's final judgment adds that 'the two corrections must agree'. || Both rulings recommend B under R-15 (finalize time) and both rewrite docs/reference/08_SCORING_AND_PERFORMANCE.md line 54, but with different wording: WB-03 gives 'No finalized plan covers the day' and P21-14 gives 'No finalized EXECUTABLE plan covers the day'. Apply P21-14's fuller wording once on line 54, which also matches the selection code on lines 44-47. The other edits do not overlap and stay as proposed: WB-03 on lines 51 and 64, and P21-14 on prompt 21 lines 36 and 71. Lines 60-62 stay unchanged.",
+  "file": "docs/reference/08_SCORING_AND_PERFORMANCE.md",
+  "lines": "54",
+  "combined": "One combined edit: 'No finalized EXECUTABLE plan covers the day'. This matches 08's own selection code (lines 44-45: finalized EXECUTABLE plans from focus.PlanHeadHistory) and the P21-14 wording in prompt 21 line 71.",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "Y02-09",
+   "P05-22"
+  ],
+  "why": "Both rewrite the same clause 'rows read ≠ `RowsPublished` (`RECEIPT_ROWCOUNT_MISMATCH`)': Y02-09 to 'SNAPSHOT feed: rows read ≠ `RowsPublished` ...' (limit to SNAPSHOT feeds), P05-22 to 'rows read (after the as-of filter of §2.4) ≠ `RowsPublished` ...' (count after the cutoff filter). The meanings are compatible, but each old text disappears once the other is applied.",
+  "file": "docs/reference/09_DATA_SOURCES.md",
+  "lines": "46",
+  "combined": "Combined: 'SNAPSHOT feed: rows read (after the as-of filter of §2.4) ≠ `RowsPublished` (`RECEIPT_ROWCOUNT_MISMATCH`)'.",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "P19-23",
+   "Q03-03"
+  ],
+  "why": "Both rewrite the step-3 cell 'Candidate + snapshot → FINAL ValidationReceipt'. P19-23 appends '; tiers (EXECUTABLE), canonical bytes, DETACHED ValidationReceipt', so the app step also serializes and runs the DETACHED check. Q03-03 appends 'whose ContentSha is the SHA-256 of the canonical plan bytes (tiers included) that step 4 stages'. Both also change the validate_executable handler in prompt 20 line 189 (P19-23 rewrites the handler and output; Q03-03 'adds the same binding'). The two meanings are compatible, but each replaces the same text. || No conflict in substance: both rulings recommend the side that keeps tiers, canonical serialization and the FINAL/DETACHED receipts with the app role in step 3 (validate_executable), with the stager only staging, reading back and recording READBACK, so the placement P19-23 assumes for P19-22/Q03-03 holds. But both corrections rewrite the same two lines with different wording: the step-3 output cell of docs/reference/10_PIPELINE_AND_OPERATIONS.md line 45 (P19-23 adds tiers, canonical bytes and DETACHED; Q03-03 binds the FINAL ContentSha to the staged bytes) and prompts/20_PRESHIFT_PIPELINE.md line 189 (P19-23 rewrites the handler and output; Q03-03 says 'add the same binding'). Apply each as one edit; P19-23's line 190 change and Q03-03's prompt 19 lines 52 and 107-109 and schema line 82 changes are untouched by the other.",
+  "file": "docs/reference/10_PIPELINE_AND_OPERATIONS.md",
+  "lines": "45 (also prompts/20_PRESHIFT_PIPELINE.md 189)",
+  "combined": "One combined line-45 cell: 'Candidate + snapshot → FINAL `ValidationReceipt` whose ContentSha is the SHA-256 of the canonical plan bytes (tiers included) that step 4 stages; tiers (EXECUTABLE), canonical bytes, DETACHED `ValidationReceipt`'. For prompt 20 line 189: P19-23's handler/output text, with the FINAL receipt recorded with content_sha = sha of those bytes.",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "X-CLI-06",
+   "X-CLI-18",
+   "P22-17"
+  ],
+  "why": "Three corrections replace the arguments '—' of the performance-ledger row. X-CLI-06 writes '`--from D --to D` (default: all stored evaluations), `--freeze-period` (stores a closed period as an `AGGREGATE` evaluation)', which makes the range optional. X-CLI-18 rewrites the whole row with '`--scope K --from D --to D`, `--freeze-period`' and adds '(idempotent)' plus the AGGREGATE note to the output cell. P22-17 'adds the option', and its prompt 22 line 48 form is `--freeze-period --level L --node N --period P`. Each later edit fails on the old text, and they differ on whether --from/--to are optional and whether --freeze-period takes --level/--node/--period.",
+  "file": "docs/reference/10_PIPELINE_AND_OPERATIONS.md",
+  "lines": "186",
+  "combined": "One combined row: '| `performance-ledger` | `--scope K`, `--from D --to D`, `--freeze-period --level L --node N --period P` (stores a closed period as an `AGGREGATE` evaluation) | evaluator | rebuild `TeamShiftPerformance` + `JobOutcome` from current evaluations (idempotent); `--freeze-period` appends the period's `AGGREGATE` evaluation |'. The option set must match P22-17's prompt 22 line 48, the stage that builds the command; drop X-CLI-06's '(default: all stored evaluations)' unless prompt 22 adopts it too.",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "P04-10",
+   "T01-02"
+  ],
+  "why": "Both edit the script cell of the CI `schema` job on line 210. P04-10 changes `python tools/schema_tool.py generate --check` to `... generate --check --strict`. T01-02 appends '; `python tools/economics_seed.py --check`'. The two are compatible, but the cell is edited twice.",
+  "file": "docs/reference/10_PIPELINE_AND_OPERATIONS.md",
+  "lines": "210",
+  "combined": "Combined cell: '`python tools/schema_tool.py generate --check --strict`; `python tools/economics_seed.py --check`'.",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "R10-01",
+   "R10-25"
+  ],
+  "why": "Both rewrite the 'Step failures / exhausted' alert row, and their quoted old passages share 'or a live pipeline'. R10-01 changes the source to `PipelineStep.Status`, `ErrorCode` and the page condition to '`failed` with ErrorCode `EXHAUSTED` (Attempts = `pipeline.step_max_attempts`), or a live pipeline'. R10-25 changes 'without an accepted executable plan' to 'without a finalized executable plan (head not moved)'. They are compatible, and applying R10-01 first keeps R10-25's anchor; still, it is one row edited twice.",
+  "file": "docs/reference/10_PIPELINE_AND_OPERATIONS.md",
+  "lines": "304",
+  "combined": "Combined row: '| Step failures / exhausted | `PipelineStep.Status`, `ErrorCode` | any `failed` attempt | `failed` with `ErrorCode` `EXHAUSTED` (Attempts = `pipeline.step_max_attempts`), or a live pipeline without a finalized executable plan (head not moved) |'.",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "P04-22",
+   "P26-02"
+  ],
+  "why": "The same correction (error 230 for the column-withheld payloads, 229 for focus.PlanStage) is made twice with different texts. For line 674, P04-22 writes 'error 230/229 on each payload column' and P26-02 writes 'gets error 230 on the three column-level payload columns and 229 on `focus.PlanStage`'. For prompt 26 line 290 they likewise differ. P04-22's final judgment names this as a second point of its own difference, so it is the same point recorded under two ids.",
+  "file": "docs/reference/11_UI_AND_API.md",
+  "lines": "674 (also prompts/26_WEB_SHELL_AND_API.md 290-291)",
+  "combined": "Apply P26-02's more explicit text once, for both lines. Keep P04-22's other edits (prompts/26 lines 74-75, page 11 lines 89-90 and 702-704).",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "P28-05",
+   "P28-06"
+  ],
+  "why": "Both extend gate item 1 on line 144. P28-05 keeps the text and appends ' in live mode `gridiron.enabled` confirmed per section 3.1 (else `GRIDIRON_LIVE_NOT_CONFIRMED`);'. P28-06 changes '(else `GRIDIRON_DISABLED`)' to '(else `GRIDIRON_DISABLED`; with the setting false the routes are not registered at all: 404)'. P28-05's 'same text plus' would no longer match once P28-06 is applied. || Both edit gate item 1 '`FOCUS_GRIDIRON_ENABLED=true` and `gridiron.enabled = true` (else `GRIDIRON_DISABLED`);': P28-06 appends inside the parenthesis '; with the setting false the routes are not registered at all: 404', P28-05 appends after it ' in live mode `gridiron.enabled` confirmed per section 3.1 (else `GRIDIRON_LIVE_NOT_CONFIRMED`);'. Compatible, but only as one combined edit of the line.",
+  "file": "docs/reference/12_GRIDIRON.md",
+  "lines": "144",
+  "combined": "Combined line: '1. `FOCUS_GRIDIRON_ENABLED=true` and `gridiron.enabled = true` (else `GRIDIRON_DISABLED`; with the setting false the routes are not registered at all: 404); in live mode `gridiron.enabled` confirmed per section 3.1 (else `GRIDIRON_LIVE_NOT_CONFIRMED`);'",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "R12b-07",
+   "P25-10"
+  ],
+  "why": "Both rewrite the close line 'close rebuild StandingRow(season, through week) → awards → usp_AdvanceWeek(SIMULATED→CLOSED)'. R12b-07 inserts 'next week's playoff fixtures when its seeds are known' before usp_AdvanceWeek. P25-10 appends '→ after the season's last week: Season.ClosedAtUtc set once'. Each replaces the whole quoted text, so whichever is applied second no longer finds its anchor. Both also add steps to the same prompt-25 close block, R12b-07 before advance(week, \"CLOSED\") and P25-10 after it. || Both rewrite the close step 'close rebuild StandingRow(season, through week) → awards → usp_AdvanceWeek(SIMULATED→CLOSED)'. R12b-07 inserts 'next week's playoff fixtures when its seeds are known' before usp_AdvanceWeek. P25-10 appends '→ after the season's last week: Season.ClosedAtUtc set once' after it. Each starts from the original text, so they are compatible only as one combined edit.",
+  "file": "docs/reference/12_GRIDIRON.md",
+  "lines": "588 (also prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md §6.5 SIMULATED/close block)",
+  "combined": "Combined line 588: 'close rebuild StandingRow(season, through week) → awards → next week's playoff fixtures when its seeds are known → usp_AdvanceWeek(SIMULATED→CLOSED) → after the season's last week: Season.ClosedAtUtc set once'. In the prompt 25 block, the order is create_playoff_fixtures(next_week), then advance(week, \"CLOSED\"), then close_season.",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "RSG-01",
+   "R12b-01"
+  ],
+  "why": "RSG-01 edits the error column of the two purge rows ('52042' -> '52008 lock, 52042'; '52043' -> '52009 lock, 52043') and renumbers the lock THROWs in both procedure bodies (lines 470, 503). R12b-01 adds the receipt and plan/apply mode to the same two rows. It also rewrites both procedures' signatures (lines 461, 494) and bodies to add @RetentionRunId, @PolicyId, @Apply and @Operator and an INSERT of focus.RetentionRun. Both must land as one edit of each row and each procedure.",
+  "file": "docs/reference/12_GRIDIRON.md",
+  "lines": "636-637 (also sql/programmability/08_gridiron.sql usp_PurgePlayerEvidence / usp_PurgeGameReplays, lines 461-518)",
+  "combined": "Row 636: '| `usp_PurgePlayerEvidence` | Purge player evidence older than @KeepDays (≥ 30); plan or apply (@Apply); writes the focus.RetentionRun receipt (GRIDIRON_PLAYER_EVIDENCE) | 52008 lock, 52042 |'. Row 637 follows the same pattern (GRIDIRON_REPLAY; 52009 lock, 52043). The rewritten bodies keep THROW 52008 / 52009.",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "P28-07",
+   "P28-08"
+  ],
+  "why": "Both add gridiron.FranchiseRating to the read-object row that serves team cards and receipts, with different notes. P28-07 inserts it as '`gridiron.FranchiseRating` (earlier rating runs)' between vCurrentFranchiseRating and FranchiseAttribute. P28-08 adds '`gridiron.FranchiseRating` (`ReconciliationSha`, proof payload)'. Applying both would list the table twice. || Both add `gridiron.FranchiseRating` to the read-object row that serves team cards and receipts: P28-07 as '`gridiron.FranchiseRating` (earlier rating runs)' between vCurrentFranchiseRating and FranchiseAttribute, P28-08 as '`gridiron.FranchiseRating` (`ReconciliationSha`, proof payload)'. Applied separately the table is listed twice with two annotations.",
+  "file": "prompts/28_GRIDIRON_UI.md",
+  "lines": "215",
+  "combined": "One edit: '`gridiron.vCurrentFranchiseRating`, `gridiron.FranchiseRating` (earlier rating runs; `ReconciliationSha`, proof payload), `gridiron.FranchiseAttribute`, ...'.",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "P04-16",
+   "X-ACC-12"
+  ],
+  "why": "Line 6 reads 'Acceptance cases: A89, A90, A98, A100 (groundwork), A05/A07 (repository part)'. P04-16 replaces 'A89, A90, A98' with 'A89, A90 (repository part), A98', and X-ACC-12 replaces 'A89, A90, A98, A100 (groundwork)' with 'A89, A90, A98 (grant side; owned by 19, 20), A100 (groundwork)'. Applying P04-16 first leaves X-ACC-12's old text unmatched. The two edits are compatible in meaning. || X-ACC-12 changes 'A89, A90, A98, A100 (groundwork)' to 'A89, A90, A98 (grant side; owned by 19, 20), A100 (groundwork)'. P04-16 changes 'A89, A90, A98' to 'A89, A90 (repository part), A98'. Both old strings contain 'A89, A90, A98', so the second edit no longer matches once the first is applied. The two qualifiers are compatible.",
+  "file": "prompts/04_SQL_SERVER_PERSISTENCE.md",
+  "lines": "6",
+  "combined": "One edit: 'A89, A90 (repository part), A98 (grant side; owned by 19, 20), A100 (groundwork), A05/A07 (repository part)'.",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "P09-10",
+   "X-FIX-07"
+  ],
+  "why": "Both add an enumeration of the 19 base-census rows to section 5. P09-10 adds them to the table of lines 86-91, with the flow facts (FGI 30/40 on 1301/1302, ROOT5 TOTAL 3/PRIMARY 2/ASSIST 1/TOTAL_LABOR 270, NC3 PROD-B model 9, ROOT4 TOTAL 2, TST6B TOTAL_MECHANICS 0), 'so the 17/1/1 count can be checked'. X-FIX-07 adds a separate list 'Base census: the 19 master_task_list rows' between line 91 and line 93, with line, SOI, the anchor and the blocked job. Applied separately, the page would carry the 19 rows twice, in two lists that could differ.",
+  "file": "docs/reference/14_SYNTHETIC_FIXTURES.md",
+  "lines": "86-93 (section 5 table and census sentence)",
+  "combined": "One list after the table: the 19 rows with line, SOI (per R07b-10's `DEMO-<line>-<code>` note), P09-10's flow facts, and X-FIX-07's anchor and blocked-row markers (blocked = TST6B per X-FIX2-01).",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "Q03-14",
+   "RSG-01"
+  ],
+  "why": "Q03-14 rewrites the header comment to '(51608–51613, 51616–51618 and 51620–51623 are referenced by docs/reference and docs/sql/00_SCHEMA_GUIDE.md)'. RSG-01 renumbers line 201 from 51620 to the new 51624 and makes docs/reference/10 line 47 and guide line 102 cite it ('51620/51624 → PUBLICATION_LOCK_UNAVAILABLE'). With both applied the new comment is already wrong: it omits 51624, which RSG-01 makes a referenced number. || Q03-14 rewrites the header comment to list the numbers the docs cite: '(51608–51613, 51616–51618 and 51620–51623 are referenced by docs/reference and docs/sql/00_SCHEMA_GUIDE.md)'. RSG-01 renumbers usp_FinalizePlanAcceptance's lock error from 51620 to 51624. It also adds 51624 to docs/sql/00_SCHEMA_GUIDE.md line 102 and docs/reference/10_PIPELINE_AND_OPERATIONS.md line 47. With both applied, Q03-14's new list is already incomplete.",
+  "file": "sql/programmability/03_publication.sql",
+  "lines": "16 (header comment) and 201 (THROW in usp_FinalizePlanAcceptance)",
+  "combined": "Combined comment: '(51608–51613, 51616–51618 and 51620–51624 are referenced by docs/reference and docs/sql/00_SCHEMA_GUIDE.md)'.",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "P01-02",
+   "T01-02"
+  ],
+  "why": "Both extend the same copy lists: P01-02 adds `docs/sql/` after `sql/`, T01-02 adds `tools/economics_seed.py` after `tools/verify_sql_server.sh`, each giving a full replacement for line 56 and line 136 that lacks the other's item. Compatible only as one edit. || P01-02 replaces the whole copy list on line 136 ('copy `schema/`, `tools/schema_tool.py`, `tools/verify_sql_server.sh`, `sql/`, `fixtures/policies/`' -> adds `docs/sql/`) and the tree entry on line 56 ('... tools/verify_sql_server.sh sql/' -> '... sql/ docs/sql/'). T01-02 rewrites 'tools/verify_sql_server.sh' inside those same strings to add `tools/economics_seed.py`. Whichever edit goes in first destroys the other's old text, and T01-02's backticked replacement does not fit line 56, which has no backticks. || P01-02 adds docs/sql/ to the copy list on both lines; T01-02 adds tools/economics_seed.py to the same two lines. Each quotes the old text without the other's addition, so applied one after the other the second no longer matches; T01-02's backticked replacement also does not fit line 56, which has no backticks. Compatible only as one combined edit.",
+  "file": "prompts/01_PROGRAM_SETUP_AND_POLICY_REGISTRY.md",
+  "lines": "56, 136",
+  "combined": "Line 56: 'schema/ tools/schema_tool.py tools/verify_sql_server.sh tools/economics_seed.py sql/ docs/sql/'; line 136: 'copy `schema/`, `tools/schema_tool.py`, `tools/verify_sql_server.sh`, `tools/economics_seed.py`, `sql/`, `docs/sql/`, `fixtures/policies/`, `fixtures/economics/`'.",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "P01-18",
+   "P08-21"
+  ],
+  "why": "P01-18 rewrites the PolicyError code comment on line 75 to the full list of the section-8 table ('POLICY_INVALID | ... | POLICY_MODE_MISMATCH (§8)'), its basis being that section 8 is the complete list. P08-21 adds a new row `POLICY_VALUE_FORBIDDEN` (exit 2) to that section-8 table. With both applied, line 75 claims to list section 8 but omits POLICY_VALUE_FORBIDDEN.",
+  "file": "prompts/01_PROGRAM_SETUP_AND_POLICY_REGISTRY.md",
+  "lines": "75 (and section 8 table after 270)",
+  "combined": "Line 75: '# POLICY_INVALID | POLICY_INCOMPLETE | POLICY_UNKNOWN_KEY | POLICY_NOT_TOGGLEABLE | POLICY_TYPE_MISMATCH | POLICY_VALUE_FORBIDDEN | POLICY_MODE_MISMATCH (§8)'.",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "P01-16",
+   "P03-14"
+  ],
+  "why": "Both add FOCUS_AUTO_SIGN to the OBSOLETE_SETTINGS list '(`FOCUS_DISPLAY_CACHE_MB`, `FOCUS_TWIN_FULL_LOAD`)', with different text: P01-16 '..., `FOCUS_AUTO_SIGN`)', P03-14 '..., `FOCUS_AUTO_SIGN` → `FOCUS_AUTO_ACCEPT`)'. Same intent (registry line 476-477 removes FOCUS_AUTO_SIGN), but the passage would be edited twice differently.",
+  "file": "prompts/03_RUNTIME_HOST_AND_SECURITY.md",
+  "lines": "76-77",
+  "combined": "Apply P03-14's text once ('`FOCUS_AUTO_SIGN` → `FOCUS_AUTO_ACCEPT`', since the sentence says 'with the replacement noted'); drop that part of P01-16.",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "P04-20",
+   "X-ACC-14"
+  ],
+  "why": "P04-20 rewrites the Requirement IDs header to 'C07, C09 (SQL objects), C59, C60; groundwork for C68, C70'. X-ACC-14 adds 'C07, C09' to the same header. Both make the same change for the same reason (register 13 lines 18/20 give C07/C09 to stage 04). If both are applied as written, C07 and C09 end up listed twice.",
+  "file": "prompts/04_SQL_SERVER_PERSISTENCE.md",
+  "lines": "5",
+  "combined": "Apply P04-20's text once. That covers X-ACC-14's prompt-04 part; X-ACC-14's other headers stay as they are.",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "P20-22",
+   "P04-03",
+   "P01-07"
+  ],
+  "why": "P20-22 rewrites the line-42 family list to add 'worker runs, pipeline runs/steps and outbox ... protocol names per 02_ARCHITECTURE.md'. P04-03 replaces the same sentence with a closed list 'as listed in 02 §6' of twelve named protocols, which already includes WorkerRepository and PipelineRepository. The two replacement texts cannot both be applied; they agree in substance. P01-07 adds a `PolicyRepository` to stage 04's deliverables and rules, but P04-03's closed list (and 02 §6) does not name it, so after all three edits line 42 still contradicts the new rule.",
+  "file": "prompts/04_SQL_SERVER_PERSISTENCE.md",
+  "lines": "42 (and 3-5, section 5)",
+  "combined": "Use P04-03's list as the single line-42 text and add `PolicyRepository` to it (and to 02_ARCHITECTURE.md line 198-200, which P04-03 already edits). Keep P20-22's second edit, the contract-test cases at lines 174-175.",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "P04-08",
+   "P04-02"
+  ],
+  "why": "P04-08 extends rule 5 on line 61 with '(tables of kind `source_existing` are checked by stage 05 discovery, never by `migrate verify`)'. P04-02 changes every `migrate verify` on lines 62 and 166 to `migrate --verify`, because the CLI catalog (page 10, rank 5) uses flags. P04-08's new text reintroduces the subcommand form that P04-02 removes.",
+  "file": "prompts/04_SQL_SERVER_PERSISTENCE.md",
+  "lines": "61-62",
+  "combined": "Write P04-08's parenthesis with `migrate --verify`.",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "P11-25",
+   "P07-21"
+  ],
+  "why": "Both add the missing census lookups to the `Census` description on line 60. P11-25 replaces '(lines, rows, jobs by `JobKey`, duplicate counts, raw status counts per line)' with a list of derived views (job_id, job_index, status_class, verified_complete, parent_of, label, carriers_by_soi). P07-21 inserts `job_index[...]` and `CensusJob.key_bytes` after '`Census` (lines, rows, jobs by `JobKey`, ', which is a prefix of P11-25's old text. Both also rewrite prompt 11 line 49, P11-25 to 'From stages 05/06: the census' and P07-21 to 'From stage 05: the census', so the two texts differ on which stage supplies the census. || Both rewrite prompt 05 line 60 (the Census description) and prompt 11 line 49 with different text. P07-21 adds `job_index[(line, SOI exact bytes)] -> job id` and `CensusJob.key_bytes`, and makes line 49 'From stage 05: the census'. P11-25 adds derived views keyed by the JOB- id (job_id, job_index, status_class, verified_complete, parent_of, label, carriers_by_soi) and makes line 49 'From stages 05/06: the census — jobs keyed by JobKey ... with the derived views keyed by the JOB- transport id'. They are compatible in substance but replace the same passages.",
+  "file": "prompts/05_SOURCE_CONTRACTS_AND_WIP_CENSUS.md",
+  "lines": "60 (also prompts/11_PRECEDENCE_REWORK_AND_PARTS.md line 49)",
+  "combined": "One line-60 text: P11-25's derived views plus P07-21's 'one entry per census job' and `CensusJob.key_bytes = (line, SOI bytes)`, and add `job_index` to the Census(...) return at lines 245-246. Prompt 11 line 49 once, as 'From stage 05 (passed on by stage 06): the census — `jobs` keyed by `JobKey` (prompt 05 rule 6) with the derived views keyed by the `JOB-` transport id'.",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "P02-22",
+   "P06-04"
+  ],
+  "why": "P02-22 replaces the manifest's '\"timings_seconds\": {... 0.0 ...}' with '\"timings_ms\": {\"capture\": 0, \"readback\": 0, \"admission\": 0, \"snapshot\": 0}', because the stage-02 encoder refuses floats. P06-04 changes '\"snapshot\": 0.0}}' on the same line to add '\"projection_rows\": 0.0' and rewords line 139 to 'projection-row build seconds'. P06-04's addition is a float seconds key that P02-22's rule forbids, and its old text disappears once P02-22 is applied.",
+  "file": "prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md",
+  "lines": "281 (and 139)",
+  "combined": "Line 281: '\"timings_ms\": {\"capture\": 0, \"readback\": 0, \"admission\": 0, \"snapshot\": 0, \"projection_rows\": 0}'. Line 139: 'record capture, readback, admission, snapshot and projection-row build milliseconds'.",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "P02-36",
+   "P11-20"
+  ],
+  "why": "This is the same difference (local_midnight is not delivered by stage 10; stage 02 provides next_local_midnight), recorded twice with slightly different text. P02-36 makes line 59 'From stage 10: the site zone `shift.timezone` and the cutoff minute; from stage 02: `start_of_local_day(date, tz)`, `next_local_midnight(date, tz)`.' and edits line 536. P11-20 makes line 59 '... from stage 02 (`focus/timebase.py`): `next_local_midnight(date, tz)`.' and edits lines 536 and 538. The line 59 texts differ and line 538 is edited only by P11-20. || No conflict in substance: both rulings name the same stage-02 helpers from focus/timebase.py (next_local_midnight, and for P02-36 also start_of_local_day), and P02-36's correction alone already covers prompt 10 lines 442, 445 and 454 and reference 05 line 47, so together every call is covered. But both rewrite prompts/11 line 59 with different wording, and P02-36 rewrites only line 536 while P11-20 also rewrites line 538, which holds the second call 'local_midnight(ecd + 1 day, zone)'; prompt 11 lines 59/536/538 must be applied as one edit. P11-20 is wholly contained in P02-36 (same root cause, narrower correction) and could also be folded into it; P02-36's other edits (reference 05 line 47; prompt 10 lines 442, 445, 454) stand unchanged.",
+  "file": "prompts/11_PRECEDENCE_REWORK_AND_PARTS.md",
+  "lines": "59, 536, 538",
+  "combined": "One edit. Line 59: 'From stage 10: the site zone `shift.timezone` and the cutoff minute; from stage 02 (`focus/timebase.py`): `start_of_local_day(date, tz)`, `next_local_midnight(date, tz)`.' Lines 536 and 538: 'local_midnight(ecd + 1 day, zone)' -> 'next_local_midnight(ecd, zone)'.",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "P11-01",
+   "P11-21"
+  ],
+  "why": "P11-21 deletes ', line 1306 `MATERIAL_SCOPE_UNRESOLVED`' from the base-fixture gate expectation on line 720, because the 1306 shortage becomes a variant. P11-01 replaces the whole passage of lines 719-721 with a new text that still ends the parenthesis with '... `MATERIAL_SCOPE_UNRESOLVED`)'. Applied as written, P11-01 re-asserts or keeps the 1306 item that P11-21 removes, and the second edit no longer finds its old text.",
+  "file": "prompts/11_PRECEDENCE_REWORK_AND_PARTS.md",
+  "lines": "719-721",
+  "combined": "Combined text: 'the fixture snapshot shows the §6.9 rows (two REWORK_INJECTED job-level edges on 1303 in the topology, the ROOT4 continuation hold, `R:PART:50501` CONDITIONAL at 2026-10-28T04:00Z), no `CYCLE` on the base fixture, and the rework-link, milestone and shortage projection counts equal to the payload's; node-level `SnapshotEdge` rows are checked at the stage-12 gate' (the 1306 MATERIAL_SCOPE_UNRESOLVED assertion moves to the variant test, per P11-21).",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "R12a-09",
+   "P11-24",
+   "P31-13",
+   "X-TEST-19"
+  ],
+  "why": "Four ids edit the header '(plus A229–A232 / proposed in §9)'. P31-13 and X-TEST-19 both make it '(plus A209, A229–A232' and both make line 675 '| A209, A229 |', a duplicate; P31-13 also changes line 682. R12a-09 makes the header '(plus A229–A232, listed in §9)'. P11-24 makes it '(plus A229–A232)'. For line 681, R12a-09 gives 'Acceptance cases (also in the catalog):' and P11-24 gives 'Acceptance cases of this stage (already in 13_ACCEPTANCE_CATALOG.md):'. Each assumes the original text, so only one combined edit can be applied.",
+  "file": "prompts/11_PRECEDENCE_REWORK_AND_PARTS.md",
+  "lines": "11-12, 675, 681-682",
+  "combined": "One edit. Lines 11-12: '(plus A209, A229–A232)'. Line 675: '| A209, A229 |'. Line 681: 'Acceptance cases of this stage (already in 13_ACCEPTANCE_CATALOG.md):'. Line 682: '- **A209 / A229 · 11** —'. Fold X-TEST-19 into P31-13, and P11-24 into R12a-09 (or the reverse).",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "P09-05",
+   "P12-04"
+  ],
+  "why": "Both rewrite the stage-09 row of the SnapshotJob column table on line 193. P12-04 removes `StandardPersonMinutes` from the row's column list and adds a separate row for it (source 09/12). P09-05 rewrites the row's source cell '`DurationEstimate` (or `Unavailable`: NULLs)' to '... `Unavailable`: `CrewDemand` = its `crew_size` (NULL when not valid), the other columns NULL'. The edits are compatible, but each quotes the row as it is now.",
+  "file": "prompts/12_QUALITY_AND_PHASES.md",
+  "lines": "193",
+  "combined": "Combined row 193: '| `CrewDemand`, `DurationBasis`, `ScheduledElapsedMinutes`, `DurationStatisticId`, `DurationGroupLevel` | `DurationEstimate` (or `Unavailable`: `CrewDemand` = its `crew_size` (NULL when not valid), the other columns NULL) | 09 |', followed by P12-04's new `StandardPersonMinutes` row.",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "P14-02",
+   "P14-03"
+  ],
+  "why": "Both drop 'unparseable' from the DAILY_RATE_INVALID rule but write different texts. Line 215: P14-03 '# DAILY_RATE_INVALID when negative (an unparseable candidate is ECON_ROW_INVALID at matching, 09 section 6.3 step 7)' vs P14-02 '# negative -> unsupported(line, \"DAILY_RATE_INVALID\"); unparseable text is ECON_ROW_INVALID (unknown)'. Line 490: P14-03 changes only the condition cell (leaving the outcome 'UNSUPPORTED / UNKNOWN'), P14-02 also changes the outcome to 'line UNSUPPORTED (both)'.",
+  "file": "prompts/14_ECONOMIC_OBJECTIVE.md",
+  "lines": "215, 490",
+  "combined": "One edit: line 490 as P14-02; line 215 '# negative -> unsupported(line, \"DAILY_RATE_INVALID\"); an unparseable candidate is ECON_ROW_INVALID (unknown) at matching, 09 section 6.3 step 7'.",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "P15-08",
+   "X-MOD-11"
+  ],
+  "why": "X-MOD-01 (folded under P15-08) changes row 72's stage column '15, 17' -> '14 (urgency, comparator), 15, 17'; X-MOD-11 adds `focus/engine/max/optimizer/comparator.py` to the stage-14 row 71 and changes row 72's cell 'optional CP-SAT probes, comparator' -> '... (comparator from stage 14)'. Both say stage 14 builds the comparator, but together the comparator is credited to stage 14 in two rows in two different ways.",
+  "file": "docs/reference/02_ARCHITECTURE.md",
+  "lines": "71-72",
+  "combined": "One edit: row 71 gains comparator.py and urgency.py; row 72 stage column '15, 17' with responsibility '... optional CP-SAT probes (comparator and urgency from stage 14)'.",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "P23-05",
+   "R03-11",
+   "SL-01"
+  ],
+  "why": "All three replace the same signature `freeze_goals(plan_payload: bytes, policy)` with a different one: P23-05 gives (plan_payload, accepted_at_utc, policy), R03-11 gives (plan_payload, grading_policy) and SL-01 gives (plan_payload, plan_id, policy). On line 122, P23-05 writes `freeze_goals(back, now_utc, policy)` and SL-01 writes `plan_id = ...; freeze_goals(back, plan_id, policy)`. Each needs its own argument, so only one combined signature works.",
+  "file": "prompts/19_PUBLICATION_AND_DISPATCH.md",
+  "lines": "43, 122",
+  "combined": "Line 43: '`freeze_goals(plan_payload: bytes, plan_id: str, accepted_at_utc, grading_policy) -> tuple[FrozenGoal, ...]`', plus P23-05's points.py sentence. Line 122: SL-01's `plan_id = \"PLN-\" + sha256(...)` line, then 'goals = freeze_goals(back, plan_id, now_utc, policy) if purpose == \"EXECUTABLE\" else ()  # now_utc = the @NowUtc passed to usp_AcceptPlan'.",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "P18-08",
+   "P18-10",
+   "P18-09",
+   "Q03-03"
+  ],
+  "why": "Four corrections retype the same three validator calls of section 6.1. P18-08 (reconciled) uses the stage-18 signature `validator.validate(snapshot, policy, cand, purpose=purpose, kind=\"FINAL\", incumbent=incumbent)` and `validator.validate_artifact(...)` for DETACHED and READBACK, with `persist_receipt(..., stage_id=stage.id)`. P18-10 keeps the old shape `validator.validate(snapshot, cand, purpose, kind=\"FINAL\", incumbent=inc)`, which P18-08 rules does not exist, adds an `inc = repo.incumbent_at_head(...)` line after 106, and appends `incumbent=inc` to the old DETACHED and READBACK calls. P18-09 writes a bare `validate_artifact(...)`. Q03-03 rewrites lines 107-109 with the old FINAL call and adds the tiers, the canonical bytes and the FINAL receipt bound to `content_sha = sha` (P19-01's line-109 edit is the subset it names).",
+  "file": "prompts/19_PUBLICATION_AND_DISPATCH.md",
+  "lines": "106-110, 115",
+  "combined": "Use one combined block: P18-10's `inc = repo.incumbent_at_head(scope, purpose)` line; P18-08's FINAL call with `incumbent=inc`; Q03-03's `tiers = unit_tiers(...)`, `raw = canonical_plan_bytes(cand, tiers)` and the FINAL receipt recorded with `content_sha = sha`; P18-08's `validator.validate_artifact(raw|back, kind=..., expected=bindings, snapshot=snapshot, policy=policy, incumbent=inc)` calls, with `persist_receipt(..., stage_id=stage.id)` for READBACK. Drop the call shapes of P18-10 and Q03-03, which keep the signature P18-08 rules wrong.",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "P18-08",
+   "P19-23",
+   "Q03-03"
+  ],
+  "why": "Three corrections rewrite the `validate_executable` handler differently. P18-08 makes it the single call `validation.validate(snapshot, policy, candidate, purpose=\"EXECUTABLE\", kind=\"FINAL\", incumbent=…)`. P19-23 makes it 'FINAL validation, then the app-role part of prompt 19 §6.1: unit_tiers, canonical_plan_bytes, DETACHED decode + validation', with the output gaining content_sha and detached_validation_id. Q03-03 adds the FINAL receipt's binding to the canonical bytes. P18-08's line 37 also says DETACHED runs 'inside stage 19's publish', while P19-23 runs it in the validate step and has `publish(until=\"readback\")` record only READBACK.",
+  "file": "prompts/20_PRESHIFT_PIPELINE.md",
+  "lines": "189 (and 37)",
+  "combined": "Line 189 handler: 'FINAL validation `validation.validate(snapshot, policy, candidate, purpose=\"EXECUTABLE\", kind=\"FINAL\", incumbent=…)`, then the app-role part of prompt 19 §6.1: `unit_tiers` (EXECUTABLE), `canonical_plan_bytes`, the FINAL receipt bound to their sha, DETACHED through `validate_artifact`'; output as P19-23. Line 37: 'DETACHED (app-role part of §6.1, run by the validate step) and READBACK (stager) run through `validate_artifact`'.",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "P19-05",
+   "P19-23"
+  ],
+  "why": "P19-05 replaces 'publication.publish(candidate, until=...)' with 'publication.publish(candidate_id, purpose, key, until=...)' to match stage 19's signature. P19-23 rewrites the line-190 handler but keeps the old argument form, '`publication.publish(candidate, until=\"readback\")` from the stager boundary: stages exactly the bytes whose sha the DETACHED receipt names; records only READBACK'. Applied in sequence, one edit's anchor or argument list undoes the other.",
+  "file": "prompts/20_PRESHIFT_PIPELINE.md",
+  "lines": "190-191",
+  "combined": "Line 190: '`publication.publish(candidate_id, \"EXECUTABLE\", key, until=\"readback\")` from the stager boundary: stages exactly the bytes whose sha the DETACHED receipt names; records only READBACK'. Line 191 as P19-05.",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "P06-07",
+   "P20-12"
+  ],
+  "why": "P06-07 replaces the whole acquire_admit handler with '`focus.data.acquisition.acquire_admit(AcquireRequest(mode, scope, cutoff_utc=stage_receipt.as_of, idempotency_key=key, ...), deps)`'. P20-12 replaces only 'idempotency_key=f\"pipeline:{key}\")' with 'idempotency_key=key)'. Both give the same answer (the bare pipeline key, page 10 line 43 and prompt 06 line 535), but once P06-07 is applied P20-12's anchor no longer exists.",
+  "file": "prompts/20_PRESHIFT_PIPELINE.md",
+  "lines": "187",
+  "combined": "Apply P06-07's text. It already carries P20-12's fix.",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "P21-02",
+   "R04-02"
+  ],
+  "why": "P21-02 adds `BAD_CAUSE`, `BAD_DECISION`, `ORIGIN_EVIDENCE_REQUIRED` and `PLAN_NOT_OF_RECORD` to the section 8 quarantine-code list. R04-02 adds `ORIGIN_EVIDENCE_REQUIRED` to the same list at line 277, after `HOLDING_EVIDENCE_REQUIRED`. Applied separately, the list would name `ORIGIN_EVIDENCE_REQUIRED` twice.",
+  "file": "prompts/21_OBSERVATIONS_AND_EXCUSALS.md",
+  "lines": "272-282 (277)",
+  "combined": "One edit: insert `ORIGIN_EVIDENCE_REQUIRED` once at line 277 (R04-02's position), and add `BAD_CAUSE`, `BAD_DECISION` and `PLAN_NOT_OF_RECORD` from P21-02.",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "P22-10",
+   "Y12-01"
+  ],
+  "why": "P22-10 rewrites the whole of line 264 to 'team-shifts with verified work and no plan of record -> neutral NO_OBLIGATION_PLAN evaluation with every component 0 ...; that work is listed `no_plan`, is not off-plan output ...'. Y12-01 changes only 'and no goal' to 'and no plan of record' on the same line and keeps 'with only off-plan output', which P22-10 contradicts ('is not off-plan output'). The two can be applied only as one edit.",
+  "file": "prompts/22_SCORING_AND_ROLLUPS.md",
+  "lines": "264",
+  "combined": "Take P22-10's full text for line 264. It already contains Y12-01's 'no plan of record'. Y12-01's line-258 comment and schema edits stay as they are.",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "X-FIX-02",
+   "X-CLI-06"
+  ],
+  "why": "X-FIX-02 replaces `--scope DEMO` with `--scope 'SITE=DEMO;PROGRAM=787'` on lines 419-421. X-CLI-06 rewrites line 419 to 'evaluate --scope DEMO --closed --as-of ...'. Both edit the same gate command, each starting from the original text.",
+  "file": "prompts/22_SCORING_AND_ROLLUPS.md",
+  "lines": "419",
+  "combined": "Line 419 becomes `python -m focus.cli evaluate --scope 'SITE=DEMO;PROGRAM=787' --closed --as-of 2026-10-26T20:00:00Z`.",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "P22-17",
+   "X-CLI-06"
+  ],
+  "why": "Both add `--freeze-period` to the empty `performance-ledger` row of the CLI catalog. X-CLI-06 (which folded X-CLI-18) gives '`--from D --to D` (default: all stored evaluations), `--freeze-period`', which makes the range optional and has no level, node or period. P22-17 says only 'add the option', but its own prompt-22 line-48 text makes the range required (`--scope K --from D --to D`) and the freeze needs `--level L --node N --period P`. The P22-17 judge treated X-CLI-06 as a different difference, yet both rewrite the same cell and disagree on whether the range has a default.",
+  "file": "docs/reference/10_PIPELINE_AND_OPERATIONS.md",
+  "lines": "186 (and prompts/22 line 48)",
+  "combined": "One catalog cell matching P22-17's line-48 signature: '`--from D --to D`, `[--freeze-period --level L --node N --period P]` (stores a closed period as an `AGGREGATE` evaluation)'. Decide once whether `--from`/`--to` are optional, and use the same answer in prompt 22 line 48.",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "P23-05",
+   "P23-06"
+  ],
+  "why": "P23-06 rewrites line 170 so that a gate date is kept for ADMITTED or GAP facts. P23-05 replaces lines 169-170 with 'gate = unit.gate_date' (the serializer puts the gate date in the payload). P23-06 notes that under P23-05 the rule moves to the serializer, but P23-05's serializer text (prompts/19 line 41) does not state the GAP rule. Applied literally, the same line is edited twice. || The substance agrees: P23-06 (only a missing gate date makes a unit unavailable; a GAP fact for a missing load date keeps its gate, DC-10) anticipates P23-05 and says that the rule moves to the serializer. But both rewrite prompts/23 line 170 differently. P23-06 writes 'fact.status in (\"ADMITTED\", \"GAP\")'; P23-05 writes 'gate = unit.gate_date' and drops cs_facts from lines 166 and 169. P23-05's serializer text for prompts/19 line 41 does not yet say which facts' gate dates are written. Apply one edit covering prompt 23 line 170 and prompt 19 line 41; the rest of P23-05 (lines 166, 169, prompt 19 lines 43 and 122, A143) stands as written.",
+  "file": "prompts/23_RECOGNITION_AND_PROGRESSION.md",
+  "lines": "169-170",
+  "combined": "Apply P23-05 at lines 169-170, and add P23-06's rule to P23-05's prompts/19 line 41 text: 'taken by the serializer from the stage 10 CS fact of the same source run, ADMITTED or GAP (DC-10); no gate date -> unavailable'.",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "P26-16",
+   "X-ACC-14"
+  ],
+  "why": "P26-16 rewrites the header 'Requirement IDs: C52, C54, C56, C59, C68' to 'C31, C39, C56 (groundwork: C52, C54, C59, C68)'; X-ACC-14 adds 'C31, C39' to the same header. Both put C31 and C39 there, but applied one after the other the second edit no longer finds its text (or C31, C39 end up listed twice).",
+  "file": "prompts/26_WEB_SHELL_AND_API.md",
+  "lines": "5-6",
+  "combined": "Apply once as P26-16's text, which already contains X-ACC-14's addition: 'Requirement IDs: C31, C39, C56 (groundwork: C52, C54, C59, C68)'.",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "R12a-09",
+   "P28-17"
+  ],
+  "why": "R12a-09 changes 'A91–A95 (plus the confirmed proposed cases)' to 'A91–A95 and A101–A110'; P28-17 (optional part) changes '(plus the confirmed proposed cases)' to '(plus A101–A110)'. Same meaning, same passage, different text.",
+  "file": "prompts/28_GRIDIRON_UI.md",
+  "lines": "313",
+  "combined": "One edit: 'A91–A95 and A101–A110' (R12a-09); drop P28-17's optional line-313 edit, keep its line-314 OD-20 edit.",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "T01-04",
+   "Q90-13"
+  ],
+  "why": "T01-04 changes the start of line 8, 'Hand-written views, procedures, triggers and grants live in' -> 'Hand-written views and procedures live in', and adds a line after line 7. Q90-13 rewrites the clause that starts at the end of line 8 ('and are listed under `programmability` below so the allowlist covers them too.') into 'and are parsed from those files by tools/schema_tool.py into the allowlist; the `programmability` lists below stay empty.'. Both edit line 8. They are compatible only as one combined sentence.",
+  "file": "schema/focus_schema.yaml",
+  "lines": "8-9",
+  "combined": "Lines 8-9: '# Hand-written views and procedures live in sql/programmability/ and are parsed from those files by tools/schema_tool.py into the allowlist; the `programmability` lists below stay empty.' plus T01-04's added generated-files line after line 7.",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "P10-02",
+   "X-RC-05"
+  ],
+  "why": "P10-02 replaces the SourceTimezone description with 'Site zone (policy shift.timezone) used to turn CS dates into instants, never the dataset zone (09 section 2.4, DC-03); NULL = CS_SOURCE_TIMEZONE_MISSING.' X-RC-05's optional alignment edits the same line in place, changing '(dataset policy)' to '(the site zone, policy shift.timezone)'. They mean the same, but once P10-02 has been applied, X-RC-05's old text is no longer there to replace.",
+  "file": "schema/tables/05_focus_snapshot_work.yaml",
+  "lines": "619",
+  "combined": "Apply only P10-02's text, and drop the optional line-619 part of X-RC-05 or mark it as covered by P10-02.",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "P21-04",
+   "Y11-04"
+  ],
+  "why": "Both replace the 'Record ids' bullet with the recipes of schema/tables/11_focus_observations.yaml, in different wording. P21-04 lists each recipe and says revision is '' for a feed row and the revision number for an automatic claim. Y11-04 lists the recipes in brief and says revision is '' where the source carries none; it also edits YAML lines 258 and 327. The meaning agrees, but the same line would be replaced twice.",
+  "file": "prompts/21_OBSERVATIONS_AND_EXCUSALS.md",
+  "lines": "177",
+  "combined": "Apply one text, P21-04's, which is the more complete (it includes the automatic-claim revision), and drop the prompt-21 part from Y11-04's correction.",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "P22-09",
+   "Y12-01"
+  ],
+  "why": "On lines 20 and 141, P22-09 renames the no-plan-covered case from 'neutral NO_PLAN' to 'neutral NO_OBLIGATION_PLAN'. Y12-01 adds a second NULL case to the same two descriptions: plan of record without a goal row, B0 = 0, neutral. Its insertion point is the old text 'the row is neutral NO_PLAN and its work is listed as no_plan', which P22-09 rewrites. Both are needed, so they must be applied as one edit. || P22-09 changes 'neutral NO_PLAN' to 'neutral NO_OBLIGATION_PLAN' on line 20 (Evaluation.GoalId) and line 141 (TeamShiftPerformance.GoalId). Y12-01 adds a second NULL case to the same two comments, anchored after the unchanged text 'the row is neutral NO_PLAN and its work is listed as no_plan' (plan of record that froze no units: B0 = 0, neutral; PlanOfRecordId stays set). Y12-01's own prompt 22 edit names the no-plan case NO_OBLIGATION_PLAN and the B0 = 0 case NO_PLAN, so the two agree in substance. Whichever is applied second no longer finds its anchor text. || The substance agrees. P22-09 renames the no-plan-covered case to NO_OBLIGATION_PLAN, and Y12-01 adds a second GoalId-NULL case (a plan of record that froze no units for the team: B0 = 0, neutral NO_PLAN, PlanOfRecordId kept); its prompt-22 line 258 text uses the same vocabulary. Both corrections, however, edit schema/tables/12_focus_performance.yaml lines 20 and 141 with different wording, and Y12-01's line-141 insertion is anchored on the text 'the row is neutral NO_PLAN', which P22-09 rewrites. Apply them as one edit. Y12-01's other edits (line 173 CHECK; prompt 22 lines 258 and 264) and P22-09's line 42 do not overlap.",
+  "file": "schema/tables/12_focus_performance.yaml",
+  "lines": "20, 141",
+  "combined": "Line 141: 'Goal of record (NULL when no accepted executable plan covered the shift: the row is neutral NO_OBLIGATION_PLAN and its work is listed as no_plan; also NULL when the plan of record froze no units for the team and no amendment added work (B0 = 0, neutral NO_PLAN; PlanOfRecordId stays set and work is listed as unplanned)).' Line 20 likewise, with NO_OBLIGATION_PLAN for the no-plan case plus the B0 = 0 case.",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "P26-14",
+   "P29-02"
+  ],
+  "why": "Both edit the same table row '| `TwinCell` (and `TwinBuild`, requested — §16) | evaluator / signer | Digital Twin |'. P26-14 changes the first cell to '`TwinCell`, `TwinBuild`' (TwinBuild is in the schema). P29-02 changes the writer cell 'evaluator / signer' to 'evaluator' (the signer projection step no longer writes TwinCell). The edits are compatible but apply to one line.",
+  "file": "docs/reference/11_UI_AND_API.md",
+  "lines": "82",
+  "combined": "Combined: '| `TwinCell`, `TwinBuild` | evaluator | Digital Twin |'.",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "P26-14",
+   "P04-22"
+  ],
+  "why": "The rulings agree: the DENY SELECT sentence at docs/reference/11_UI_AND_API.md lines 702-704 is deleted, not replaced, which also meets third:046's request that P04-22 cover it. As written, the two corrections still edit the same physical lines (line 702 holds both the end of the additions list and the start of the DENY sentence) with different results. P04-22 alone leaves the stale 'Requested schema additions (not yet in the YAML ...)' paragraph without its last sentence. P26-14 replaces the whole paragraph, and its old-text anchor ends with the very sentence P04-22 deletes. They must be applied as one edit that takes P26-14's replacement text, with P04-22's deletion recorded as included. P04-22's other edits (lines 89-90 and 674, prompts/26) and P26-14's other edits (lines 79 and 82, page 02, prompts 26/29) are unaffected.",
+  "file": "docs/reference/11_UI_AND_API.md",
+  "lines": "699-704",
+  "combined": "Replace the whole paragraph (from '**Requested schema additions** (not yet in the YAML; owners must add them before prompts 26–29 complete):' through 'belongs in the generated grant matrix.') with: '**Schema additions made for this page** (in `schema/tables/13_focus_analytics.yaml` and `09_focus_publication.yaml`): `focus.AdditionProposal` (Team Lead emergency-addition proposals written by the `dispatch_check` step); `focus.TwinBuild` (one row per `TwinKey` with the reconciliation proof); `DispatchCheck.ShiftId`, `.Team` and `.Rank`; `PlanAssignment.StandardPersonMinutesDisplay` and `.DurationBasis`.' (no DENY SELECT sentence: this one edit applies both P26-14 and the lines 702-704 deletion of P04-22).",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "X-FIX-07",
+   "X-FIX-12",
+   "P09-10"
+  ],
+  "why": "On prompts/05 line 39 X-FIX-07 (2) and X-FIX-12 already give the identical replacement '— the `manufacturing_demo` scenario values and expected census (file layout and receipts: §6.8 below).', so that line is one edit. On docs/reference/14_SYNTHETIC_FIXTURES.md section 5 X-FIX-07 (3) adds the 19-row 'Base census' list between line 91 and line 93 and P09-10 adds the prompt 09 §6.6 flow facts to the table (lines 86-91) and also asks to 'enumerate the 19 rows'; no fact conflicts (both put FGI on 1301 and 1302, PSC6/TST6B on 1306), but they must be applied as one list. P09-10's edit of lines 100-101 (UNION-DEMO) and line 509 of prompt 09 are separate and unaffected.",
+  "file": "docs/reference/14_SYNTHETIC_FIXTURES.md",
+  "lines": "86-93 (section 5 table and the new list before line 93)",
+  "combined": "In the section 5 table rows (lines 86-91) add the flow facts of prompts/09 §6.6: 1301 `A1` flow 120, TOTAL 2; 1303 `NC3` class NC, team PROD-B, model 9, TOTAL 2; 1304 `ROOT4` TOTAL 2; 1305 `ROOT5` flow 90, TOTAL 3, PRIMARY 2, ASSIST 1, TOTAL_LABOR 270. Then between the table (line 91) and line 93 add ONE list 'Base census: the 19 `master_task_list` rows at the cut', one entry per row with line, SOI and its flow facts: 1301 A1, A2, `FGI` (flow 30); 1302 B1, B2, `FGI` (flow 40); 1303 ROOT3, NC3, PU3; 1304 ROOT4, PRE4; 1305 ROOT5, CHILD5, NEXT5; 1306 each MHE/PSC/TST support task by SOI, including `PSC6` and `TST6B` (TOTAL_MECHANICS 0); and the remaining rows (invented demo data fixed once, consistent with prompts 07-13), marking which row is the verified-complete anchor and which is the blocked job, so that the list totals 19 and reconciles to line 93 (17 admitted, 1 blocked, 1 verified complete).",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "P16-03",
+   "P16-04",
+   "P16-07"
+  ],
+  "why": "No conflict in substance. P16-03 renames the event types to the schema names, P16-04 replaces the DEV id with EVT-<sha256(scope|dedupe key)>, and P16-07 moves the receipt to usp_RecordDeliveryReceipt. P16-03 (the event-name cell) and P16-04 (the Notes cell, 'DedupeKey from the DEV id') both rewrite line 273 of the section 7 table. P16-07 rewrites line 272 directly above it and adds a receipt row, so lines 272-273 must be one edit. In the cell, the pipe in `EVT-<sha256(scope|dedupe key)>` must be escaped as \\| or it splits the table row. The other lines are separate: P16-03 edits 127-129, 160, 176, 198, 210, 214, 304 and 306; P16-04 edits 183 and 311; P16-07 edits 219.",
+  "file": "prompts/16_COMMITMENTS.md",
+  "lines": "272-273 (one new row inserted between them)",
+  "combined": "| `focus.DeliveryCommitment`, `focus.DeliveryCommitmentObservation` | written via `usp_RecordDeliveryObservation` (signer path) | Optimistic version; observation replay key; immutable observations/receipts |\n| `focus.DeliveryReceipt` | written via `usp_RecordDeliveryReceipt` after all observations (signer path) | 51404 different content on replay, 51405 aircraft count ≠ stored observations; immutable |\n| `focus.Event` | commitment change events (`COMMITMENT_ESTABLISHED`, `COMMITMENT_CHANGED`, `COMMITMENT_BAD_NEWS`, `COMMITMENT_SAFETY_ALERT`, `COMMITMENT_COHORT_EXIT`, `COMMITMENT_COHORT_REENTRY`; event type names exactly as `schema/tables/11_focus_observations.yaml`) | Append-only; DedupeKey from plan, line, kind and state version; EventId `EVT-<sha256(scope\\|dedupe key)>` |",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "P18-09",
+   "P18-10"
+  ],
+  "why": "The concern is met: P18-10's correction keeps the line it adds after line 106 (inc = repo.incumbent_at_head(scope, purpose)), and P18-09's validate_artifact(..., incumbent=inc) relies on that line. But both corrections edit lines 110 and 115 differently. P18-09 replaces each call outright with validate_artifact(..., incumbent=inc), while P18-10 appends ', incumbent=inc' to the old validator.validate(decode_plan(...)) calls; applied one after the other they would clash or repeat the argument. Lines 107-109 are also rewritten by Q03-03/P19-01 (case 075), so the combined block below includes those lines. 'bindings' (expected scope, purpose, source run, snapshot sha, policy sha) is still to be defined, as P18-09 notes.",
+  "file": "prompts/19_PUBLICATION_AND_DISPATCH.md",
+  "lines": "106-115 (inc inserted after 106; 107-110 and 115 rewritten; 111-114 unchanged)",
+  "combined": "    cand  = repo.candidate(candidate_id)                                  # app role\n    inc   = repo.incumbent_at_head(scope, purpose)      # accepted head via focus.vIncumbentAtHead; None only when the scope has no accepted plan\n    final = validator.validate(snapshot, cand, purpose, kind=\"FINAL\", incumbent=inc); require(final.valid)     # app role\n    tiers = unit_tiers(cand, snapshot) if purpose == \"EXECUTABLE\" else {}\n    raw   = canonical_plan_bytes(cand, tiers); sha = sha256(raw)\n    # record the FINAL receipt with content_sha = sha (ValidationId derives from it)\n    det   = validate_artifact(raw, kind=\"DETACHED\", expected=bindings, snapshot=snapshot, policy=policy, incumbent=inc)   # stage 18: strict decode + every required check + E_ARTIFACT\n    require(det.valid and det.content_sha == sha)\n    # ---- stager ----                                                    (lines 112-114 unchanged)\n    stage = repo.stage(stage_id(scope, key), cand.id, scope, purpose, policy_sha, key, sha, gzip.compress(raw, mtime=0))\n    back  = gzip.decompress(repo.read_stage(stage.id).payload_gz); require(back == raw)\n    rb    = validate_artifact(back, kind=\"READBACK\", expected=bindings, snapshot=snapshot, policy=policy, incumbent=inc)   # persisted by the stager with stage_id=stage.id",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "P19-01",
+   "Q03-03"
+  ],
+  "why": "No conflict: both compute tiers = unit_tiers(cand, snapshot) and serialize with canonical_plan_bytes(cand, tiers). Q03-03 additionally joins require(final.valid) onto line 107 and records the FINAL receipt with content_sha = sha, and P19-01 itself points to that. Both rewrite line 109 (Q03-03 rewrites 107-109), so they must be applied as one edit, which is Q03-03's text. P18-10 (case 073) also edits line 107 (adds incumbent=inc after an inserted inc line), so the combined block is the same as case 073's. Q03-03's other edits (rule 1 line 52, page 10 line 45, prompt 20 line 189, schema 08 line 82) are not touched by P19-01.",
+  "file": "prompts/19_PUBLICATION_AND_DISPATCH.md",
+  "lines": "106-115 (the 107-109 part is the joint P19-01/Q03-03 edit; inc line and lines 110/115 from case 073)",
+  "combined": "    cand  = repo.candidate(candidate_id)                                  # app role\n    inc   = repo.incumbent_at_head(scope, purpose)      # accepted head via focus.vIncumbentAtHead; None only when the scope has no accepted plan\n    final = validator.validate(snapshot, cand, purpose, kind=\"FINAL\", incumbent=inc); require(final.valid)     # app role\n    tiers = unit_tiers(cand, snapshot) if purpose == \"EXECUTABLE\" else {}\n    raw   = canonical_plan_bytes(cand, tiers); sha = sha256(raw)\n    # record the FINAL receipt with content_sha = sha (ValidationId derives from it)\n    det   = validate_artifact(raw, kind=\"DETACHED\", expected=bindings, snapshot=snapshot, policy=policy, incumbent=inc)   # stage 18: strict decode + every required check + E_ARTIFACT\n    require(det.valid and det.content_sha == sha)\n    # ---- stager ----                                                    (lines 112-114 unchanged)\n    stage = repo.stage(stage_id(scope, key), cand.id, scope, purpose, policy_sha, key, sha, gzip.compress(raw, mtime=0))\n    back  = gzip.decompress(repo.read_stage(stage.id).payload_gz); require(back == raw)\n    rb    = validate_artifact(back, kind=\"READBACK\", expected=bindings, snapshot=snapshot, policy=policy, incumbent=inc)   # persisted by the stager with stage_id=stage.id",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "Q02-10",
+   "Q02-V01"
+  ],
+  "why": "No conflict in substance: both keep a snapshot's projections when it is the source head's, used by a current plan head, or used by a plan accepted in the last 30 days. Q02-10 (ruling Y05-03) states the SQL edit only descriptively for lines 66-69, while Q02-V01 gives the exact combined text for lines 68-69 plus the comment at 56-57; the SQL edit must be applied once, as below. Q02-10's YAML, S06 and page edits are on other lines and stand as given.",
+  "file": "sql/programmability/09_retention.sql",
+  "lines": "56-57, 68-69",
+  "combined": "sql/programmability/09_retention.sql lines 56-57 -> '-- Snapshot projections (every focus table named Snapshot<Something> with a SnapshotId column) of snapshots older than\n-- @KeepDays that are not a source head's snapshot and that no current plan head (nor a plan accepted in the last 30 days) uses. focus.Snapshot itself (the immutable payload) is never deleted here.'\nlines 68-69 -> '    WHERE s.CreatedAtUtc < @cutoff\n      AND NOT EXISTS (SELECT 1 FROM focus.SourceHead AS sh WHERE sh.SourceRunId = s.SourceRunId)\n      AND NOT EXISTS (SELECT 1 FROM focus.PlanHead AS h JOIN focus.PublishedPlan AS p ON p.PlanId = h.PlanId WHERE p.SnapshotId = s.SnapshotId)\n      AND NOT EXISTS (SELECT 1 FROM focus.PublishedPlan AS p WHERE p.SnapshotId = s.SnapshotId AND p.AcceptedAtUtc >= DATEADD(day, -30, SYSUTCDATETIME()));'\nplus one SQL retention test case per exemption (head snapshot past keep period not purged, purged after the head moves; snapshot of a plan accepted <30 days ago not purged); verify with tools/verify_sql_server.sh.",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "Q02-V01",
+   "Q06-07",
+   "Q02-10"
+  ],
+  "why": "All three add the source-head exemption to usp_PurgeSnapshotProjections with different wording: Q02-V01 'NOT EXISTS (SELECT 1 FROM focus.SourceHead AS sh WHERE sh.SourceRunId = s.SourceRunId)', R10-22 (Q06-07) part (2) an equivalent join through focus.Snapshot, Q02-10 descriptively together with the 30-day clause; the comment at lines 56-57 is also reworded differently by Q02-V01 and R10-22. Apply one combined edit (below) and drop part (2) of R10-22's correction (and Q02-V01 from its same_as list, since Q02-V01 was split off as its own entry), leaving R10-22 with only the grace-window edit of usp_PurgePlanReadModel (lines 15-27). Separately, R10-22's own text gives the grace parameter twice (line 18 vs line 17; only line 17 holds the parameter list) and should be stated once.",
+  "file": "sql/programmability/09_retention.sql",
+  "lines": "56-57, 68-69",
+  "combined": "sql/programmability/09_retention.sql lines 56-57 -> '-- Snapshot projections (every focus table named Snapshot<Something> with a SnapshotId column) of snapshots older than\n-- @KeepDays that are not a source head's snapshot and that no current plan head (nor a plan accepted in the last 30 days) uses. focus.Snapshot itself (the immutable payload) is never deleted here.'\nlines 68-69 -> '    WHERE s.CreatedAtUtc < @cutoff\n      AND NOT EXISTS (SELECT 1 FROM focus.SourceHead AS sh WHERE sh.SourceRunId = s.SourceRunId)\n      AND NOT EXISTS (SELECT 1 FROM focus.PlanHead AS h JOIN focus.PublishedPlan AS p ON p.PlanId = h.PlanId WHERE p.SnapshotId = s.SnapshotId)\n      AND NOT EXISTS (SELECT 1 FROM focus.PublishedPlan AS p WHERE p.SnapshotId = s.SnapshotId AND p.AcceptedAtUtc >= DATEADD(day, -30, SYSUTCDATETIME()));'\nplus one SQL retention test case per exemption (head snapshot past keep period not purged, purged after the head moves; snapshot of a plan accepted <30 days ago not purged); verify with tools/verify_sql_server.sh.",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "Q05-05",
+   "R04-02"
+  ],
+  "why": "No conflict in substance any more: Q05-05's final ruling (A, EVIDENCE_REQUIRED from the landing YAML line 641) overturned the third reading that followed X-28, and R04-02 likewise treats the landing schema as the authority for the codes and lists submitted claims with EVIDENCE_REQUIRED. Both corrections edit docs/reference/04_DECISIONS_AND_LESSONS.md line 568, though. Q05-05 changes the code inside the parenthesis, which R04-02 replaces as a whole, so if Q05-05's edit is applied first, R04-02's old text no longer matches. Apply only R04-02's replacement (Q05-05 already marks its own line-568 edit as not needed). Q05-05's edit of 09 line 871 (claims row) is separate. Side note: R04-02 calls 09 line 868 the defect_evidence row, but that row is line 869; line 868 is the actual_intervals row that Y02-05 edits. R04-02's old text there is unique, so the edit still applies.",
+  "file": "docs/reference/04_DECISIONS_AND_LESSONS.md",
+  "lines": "568",
+  "combined": "'(`ATTENDANCE_EVIDENCE_REQUIRED`, `CLAIM_EVIDENCE_REQUIRED`; `09_DATA_SOURCES.md` §7)' -> '(the feeds whose landing contract marks the reference REQUIRED by admission: attendance, holding, defect-origin evidence and submitted claims; codes in `09_DATA_SOURCES.md` §7)' (Q05-05's separate replacement of `CLAIM_EVIDENCE_REQUIRED` on this line is dropped; its 09 line 871 edit stays)",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "Y05-05",
+   "R06-01"
+  ],
+  "why": "No conflict on the shared code: both rulings make the unrecognised-status code UNKNOWN_STATUS (Y05-05 recommends B, R06-01/R09a-02 recommends A, both pointing to the schema and page 09). But both corrections rewrite the same codes list on docs/reference/06_SCHEDULING_CONSTRAINTS.md line 63: R06-01 changes only `STATUS_UNSUPPORTED` -> `UNKNOWN_STATUS`, while Y05-05 replaces all three codes. Y05-05's wording contains R06-01's change, so apply one edit with Y05-05's text (R06-01 then needs no separate edit).",
+  "file": "docs/reference/06_SCHEDULING_CONSTRAINTS.md",
+  "lines": "63",
+  "combined": "'- **Codes.** `STATUS_UNSUPPORTED`, `SCOPE_RECEIPT_MISSING`, `EXCLUDED_BY_RECEIPT`.' -> '- **Codes.** `UNKNOWN_STATUS`, `DUPLICATE_SOURCE_KEY`, `SCOPE_EXCLUDED`, `SCOPE_ADMISSION_UNKNOWN`.'",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "R12a-15",
+   "R12c-10"
+  ],
+  "why": "DUPLICATE in docs/reference/03_POLICY_REGISTRY.md lines 357 (and docs/reference/12_GRIDIRON.md 171): Same difference (the evidence-lag rationale says 'longest shift' though S3, 420 min, is the shortest; 12 line 815 fixes > 8 h) ruled twice. R12a-15: 357 -> 'must exceed 8 hours (the week's last shift, S3, plus authorized overtime)', 171 -> '...exceed 8 hours: the week's last shift (S3, 420 min, which runs past the week end) plus authorized overtime (60 min)'. R12c-10: 357 -> 'must exceed the shift that crosses the week end (S3, 420 min) plus authorized overtime (60 min), i.e. > 8 h.', 171 -> 'the shift that crosses the week end plus authorized overtime (S3 420 min + 60 min)'. Same meaning, different texts. SUGGESTED: Fold into one id and apply one text per line (e.g. R12c-10's, which keeps 12's parenthetical). || DUPLICATE in docs/reference/12_GRIDIRON.md lines 171 (also docs/reference/03_POLICY_REGISTRY.md 357): Both fix the same wrong word 'longest shift' (S3 is the shortest) in the evidence-lag bound (> 8 h). They write different texts for the same two lines. For 12 line 171, R12a-15 writes 'requires the lag to exceed 8 hours: the week's last shift (S3, 420 min, which runs past the week end) plus authorized overtime (60 min)'. R12c-10 writes 'the shift that crosses the week end plus authorized overtime (S3 420 min + 60 min)'. Registry line 357 likewise gets two wordings. R12a-15's judgment says the registry line was 'not reported' by earlier readers, so it did not see R12c-10. SUGGESTED: Fold into one id and apply one text to each line (R12a-15's is the final judgment). || a judge and the checker say these are one difference: Both have one root cause, the word 'longest' in the rationale for the evidence-lag bound, and both keep the bound at > 8 h (S3 420 min + 60 min OT). Both corrections edit the same two lines (docs/reference/12_GRIDIRON.md line 171 and docs/reference/03_POLICY_REGISTRY.md line 357) with different wording. The labels differ (R12c-10 recommends A, R12a-15 BOTH_COMPATIBLE), but the outcome is the same. Fold them into one entry and apply one combined wording, given below. This is also a TOGETHER case.",
+  "list": "duplicates"
+ },
+ {
+  "ids": [
+   "X-DEC-05",
+   "R03-03"
+  ],
+  "why": "DUPLICATE in docs/reference/03_POLICY_REGISTRY.md lines after 474 (and prompts/03_RUNTIME_HOST_AND_SECURITY.md section 4.2, after line 118): Same difference (DEC-24/X-03 require FOCUS_AUTO_PLAN_CHURN, built off, but neither settings list has it) recorded twice and ruled twice. Both add a FOCUS_AUTO_PLAN_CHURN | false row after the FOCUS_AUTO_ACCEPT row of the registry and a row in prompt 03 section 4.2, with slightly different wording ('evaluator environment only' vs 'off until the owner decides DEC-24; read by the evaluator'). SUGGESTED: Fold into one id; one row each in the registry and in prompt 03. || DUPLICATE in prompts/03_RUNTIME_HOST_AND_SECURITY.md (also docs/reference/03_POLICY_REGISTRY.md section 7) lines prompts/03 section 4.2 (after 118); registry after 474: Both add a `FOCUS_AUTO_PLAN_CHURN` row (default false, DEC-24 option (b), read by stage 21 / evaluator) to registry section 7 after the FOCUS_AUTO_ACCEPT row and to the prompt-03 settings table, for the same reason (DEC-24, X-03 in 04). X-DEC-05 folds X-SET-13 and R03-03 folds R04-05, but they are not folded together; applying both adds each row twice with slightly different text. SUGGESTED: Fold into one id; registry row: '| `FOCUS_AUTO_PLAN_CHURN` | false | DEC-24 option (b): automatic evidence-only PLAN_CHURN claims for frozen units a late plan moved out of the shift; off until the owner decides DEC-24; evaluator environment only (stage 21). | no |'; one prompt-03 row after line 118.",
+  "list": "duplicates"
+ },
+ {
+  "ids": [
+   "P14-08",
+   "R05-06"
+  ],
+  "why": "DUPLICATE in docs/reference/05_ECONOMIC_OBJECTIVE.md lines 34: Both make the same edit for the same reason: line 34 '`aircraft_override` > `contract` > `customer_model`' -> '`AIRCRAFT_OVERRIDE` > `CONTRACT` > `CUSTOMER_MODEL`', because the stored and matched selector values are upper case (S07 CHECK, policy value, 09 line 651). P14-08's final judgment already treats the lower case on 05:34 as part of its difference, and P14-08 adds the schema line 670 edit. R05-06 is not folded into P14-08 (reported 4 times: P14-08, Q12-06, R09c-01, Y01-11), and R09b-03 points to R05-06 for this edit. SUGGESTED: Fold R05-06 into P14-08 and apply the line 34 edit once. Change R09b-03's pointer to P14-08. || DUPLICATE in docs/reference/05_ECONOMIC_OBJECTIVE.md lines 34: Both change '`aircraft_override` > `contract` > `customer_model`' to '`AIRCRAFT_OVERRIDE` > `CONTRACT` > `CUSTOMER_MODEL`' on line 34, for the same reason: selector values are upper case and matched exactly. P14-08 also fixes schema/tables/01_source_web_app.yaml line 670. R05-06 is not among P14-08's folded reports. R09b-03 edits another sentence of the same line and points to R05-06 for this change. SUGGESTED: Fold R05-06 into P14-08, and point R09b-03's cross-reference to P14-08.",
+  "list": "duplicates"
+ },
+ {
+  "ids": [
+   "P06-11",
+   "Q02-03"
+  ],
+  "why": "DUPLICATE in docs/reference/10_PIPELINE_AND_OPERATIONS.md lines 43 (also schema/tables/04_focus_source_runs.yaml 27): This is the same difference recorded twice: page 10 lets any schema drift reject the run, and the YAML names the non-codes SCHEMA_DRIFT and CS_RUN_MISMATCH. Q02-03's reconciliation (which folded R09a-07, X-RC-13 and Y03-23) did not fold in P06-11. Both replace the same Failure-behavior text on line 43 and the same YAML 'e.g.' list, with different texts. On YAML line 27, P06-11 lists CUTOFF_MISMATCH and Q02-03 does not. On line 43, Q02-03 adds 'uncertified-empty required dataset' and 'never a rejection'. Whichever is applied second fails. SUGGESTED: Apply Q02-03's reconciled texts once and mark P06-11 as the same difference. || DUPLICATE in schema/tables/04_focus_source_runs.yaml lines 27 (and docs/reference/10_PIPELINE_AND_OPERATIONS.md line 43): Both differences concern the same two passages and the same flaw: the YAML example codes SCHEMA_DRIFT and CS_RUN_MISMATCH, and page 10's unqualified 'schema drift rejects the run'. Both replace YAML line 27 and page 10 line 43 with different wording. YAML: P06-11 gives '(e.g. MANDATORY_DATASET_FAILED, CS_GENERATION_MISMATCH, CUTOFF_MISMATCH; the list is 09_DATA_SOURCES.md §2.2)'; Q02-03 gives '(e.g. MANDATORY_DATASET_FAILED, CS_GENERATION_MISMATCH; the closed list is docs/reference/09_DATA_SOURCES.md §2.2)'. Q02-03's reconciled ruling folds four reports (Q02-03, R09a-07, X-RC-13, Y03-23) but not P06-11, so each line would be edited twice. SUGGESTED: Fold P06-11 into Q02-03 and apply Q02-03's two texts. They are the reconciled ruling, and Q02-03's page-10 text also covers uncertified-empty required datasets and drifted optional ones. || DUPLICATE in schema/tables/04_focus_source_runs.yaml lines 27 (also docs/reference/10_PIPELINE_AND_OPERATIONS.md 43, Failure behavior cell): The same difference, two rulings: SCHEMA_DRIFT/CS_RUN_MISMATCH are not rejection codes, and page 10's 'schema drift' must be limited to required datasets. Both rewrite the same two passages with different text. YAML line 27: P06-11 gives '(e.g. MANDATORY_DATASET_FAILED, CS_GENERATION_MISMATCH, CUTOFF_MISMATCH; the list is 09_DATA_SOURCES.md §2.2)'. Q02-03 gives '(e.g. MANDATORY_DATASET_FAILED, CS_GENERATION_MISMATCH; the closed list is docs/reference/09_DATA_SOURCES.md §2.2)' and calls CUTOFF_MISMATCH not needed. Page 10 line 43 gets two different rewordings; Q02-03's also names uncertified-empty required datasets and drifted optional datasets. Q02-03 folds four reports (Q02-03, R09a-07, X-RC-13, Y03-23), but not P06-11. SUGGESTED: Fold P06-11 into Q02-03 and apply Q02-03's text to both lines. Q02-03 is the more complete one: it covers the uncertified-empty rule of 09 line 28.",
+  "list": "duplicates"
+ },
+ {
+  "ids": [
+   "P21-09",
+   "X-TEST-V01"
+  ],
+  "why": "DUPLICATE in docs/reference/10_PIPELINE_AND_OPERATIONS.md lines 184: Both replace the collect-observations row's arguments with '`--scope K`, `--as-of`, `--mode fixture|live`', for the same reason (prompt 21 requires --scope). X-TEST-V01 says itself that it is 'the same edit as P21-09' and the --scope part of P21-09, but the two are not folded. P21-09 also adds the review-queue and plan-of-record rows. SUGGESTED: Apply the line-184 edit once, under P21-09.",
+  "list": "duplicates"
+ },
+ {
+  "ids": [
+   "P26-21",
+   "R11a-10"
+  ],
+  "why": "DUPLICATE in docs/reference/11_UI_AND_API.md lines 204, 391 (also prompts/26_WEB_SHELL_AND_API.md 316, prompts/03_RUNTIME_HOST_AND_SECURITY.md 325): Both ids report the same difference: the unqualified rule that every read operation is an MCP tool, against Gridiron reads that never are. Both rewrite the same four lines with different texts. P26-21 makes line 204 'true for every read operation except Gridiron's'. R11a-10 makes it 'every FOCUS read operation is an MCP tool (Gridiron reads never are)'. P26-21's final judgment says the 'FOCUS read operation' wording leaves it open whether the /api/v1/sim/* reads are tools, and rejects it. Applying both would edit each line twice. SUGGESTED: Fold R11a-10 into P26-21 and apply P26-21's text only. It is the later ruling and changes only the one exception the specification states. P26-21 also covers prompts/26 line 66 and prompts/03 line 66. || DUPLICATE in prompts/03_RUNTIME_HOST_AND_SECURITY.md (also docs/reference/11_UI_AND_API.md 204, 391; prompts/26 316) lines 325: Both qualify 'MCP tools == read operations' (prompts/03 line 325, page 11 lines 204 and 391, prompts/26 line 316) with the Gridiron exception. P26-21's reconciled ruling folds P26-21, X-API-10, R11b-04, R12c-02 but not R11a-10, and expressly rejects R11a-10's wording 'every FOCUS read operation' for page 11 line 204 because it leaves the floor-simulation reads open; R11a-10 still carries that wording. P26-21 also edits prompts/03 line 66 and prompts/26 line 66. SUGGESTED: Fold R11a-10 into P26-21 and apply only P26-21's texts ('true for every read operation except Gridiron's ...'). || DUPLICATE in prompts/26_WEB_SHELL_AND_API.md lines 316 (and 11_UI_AND_API.md lines 204, 391; prompts/03 line 325): Same difference (unqualified 'every read operation is an MCP tool' vs Gridiron reads never being tools), same four lines. P26-21's reconciled ruling folds P26-21, X-API-10, R11b-04, R12c-02 but not R11a-10, and its final judgment explicitly rejects the 'every FOCUS read operation' wording that R11a-10 uses ('would leave it open whether a simulation read is a FOCUS read operation'). R11a-10 would write 'every FOCUS read operation is an MCP tool (Gridiron reads never are, per 12)' and 'with `mcp_tool` true (never a Gridiron operation)' into the same lines P26-21 rewrites to 'every read operation except Gridiron's'. SUGGESTED: Fold R11a-10 into P26-21 and apply only P26-21's wording (it also covers prompts/26 line 66 and prompts/03 line 66).",
+  "list": "duplicates"
+ },
+ {
+  "ids": [
+   "R12a-09",
+   "P28-13",
+   "P25-07",
+   "P24-18"
+  ],
+  "why": "DUPLICATE in docs/reference/12_GRIDIRON.md lines 7, 827 (also prompts/28_GRIDIRON_UI.md 8, 296; prompts/25 7-8, 371-372; prompts/24 8-9, 378): All four remove the stale word 'proposed' from A101-A110, which the catalog has adopted, but they were not folded together (R12a-09 folds other ids only, and P25-07 says 'no same_as'). They write different texts for the same lines. For 12 line 827, P28-13 writes 'plus these cases (listed in the catalog)' and R12a-09 writes 'plus these cases (catalogued in 13 as A101–A110):'. For prompt 25 lines 7-8, P25-07 writes '(and A104, A105, A106, A107; detail in ... §16)' and R12a-09 writes '(and A104, A105, A106, A107 in ... §16)'. Prompt 24 lines 8-9 differ the same way between P24-18 and R12a-09. SUGGESTED: Fold P28-13, P25-07 and P24-18 into R12a-09, whose scope is the widest, and apply R12a-09's texts once.",
+  "list": "duplicates"
+ },
+ {
+  "ids": [
+   "P10-09",
+   "P02-27"
+  ],
+  "why": "DUPLICATE in prompts/02_CANONICAL_DOMAIN.md lines 192: Both replace '`Calendar.eligible(line, shift, snapshot) -> RuleDecision`' with '`CalendarService.eligible(line, shift) -> RuleDecision`' because stage 10 builds the service; P10-09 adds '(built from the snapshot's calendars)', P02-27 '(prompt 10 §4.1)'. SUGGESTED: One edit: '`CalendarService.eligible(line, shift) -> RuleDecision` (built from the snapshot's calendars; prompt 10 §4.1)'.",
+  "list": "duplicates"
+ },
+ {
+  "ids": [
+   "P01-01",
+   "WB-34"
+  ],
+  "why": "DUPLICATE in prompts/01_PROGRAM_SETUP_AND_POLICY_REGISTRY.md lines 213, 291: Both add the OD-20 `gridiron.enabled` exception (authority stays `fixture_default`) to the open_decisions rule on line 213 and to test_open_decision_keys_are_labeled on line 291, for the same reason (04 OD-20, gridiron-v1.json). Wording differs: P01-01 line 291 '(except OD-20 `gridiron.enabled`: `fixture_default`)', WB-34 ', except OD-20 `gridiron.enabled` (`fixture_default`, 04 OD-20)'; line 213 P01-01 adds 'until a live revision relabels it `owner_decision`'. WB-34 folds X-DEC-02 and X-POL-03 but not P01-01. SUGGESTED: Fold into one id; line 213: P01-01's text; line 291: ', except OD-20 `gridiron.enabled` (`fixture_default`, 04 OD-20)'. || a judge and the checker say these are one difference: Both groups set prompts/01 lines 213 (loader rule) and 291 (test) against OD-20's gridiron.enabled, which is fixture_default in gridiron-v1.json; both recommend B on the same basis (04 line 268, the bundle, 03 lines 317/409, 12 line 98) and both add an OD-20 exception to the same two lines. Only the wording differs (P01-01 words line 213 at length and line 291 as a parenthesis; WB-34 words line 291 at length and line 213 as 'the same exception'). Fold WB-34 (with X-DEC-02, X-POL-03) into P01-01 and keep the one combined edit below.",
+  "list": "duplicates"
+ },
+ {
+  "ids": [
+   "P06-01",
+   "P12-12"
+  ],
+  "why": "DUPLICATE in prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md lines 66, 228-229: Both remove stage 06's own `propagate(book, hard_edges, topo_order)`, deleting it from the readiness.py cell on line 66 and removing the post-loop call on lines 228-229, because propagation is stage 11's `graph.propagate` run in the prompt 11 §6.1 build order. It is the same difference (where disposition propagation runs) and was not folded. The only textual difference is that P06-01 deletes lines 228-229, while P12-12 replaces them with the comment '# propagate runs inside the build order (prompt 11 §6.1 step 12; signature prompt 11 §4.1)'. SUGGESTED: Fold P12-12 into P06-01, which also covers lines 108-109, 169 and 245-247 and page 09 line 159. Optionally keep P12-12's comment in place of the deleted lines.",
+  "list": "duplicates"
+ },
+ {
+  "ids": [
+   "P06-03",
+   "P12-11"
+  ],
+  "why": "DUPLICATE in prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md lines 311-313: Both rewrite the same sentence so that stage 06 supplies only the census columns of SnapshotAircraft/SnapshotJob, the final disposition columns are mapped by stage 11 in `work_projection.py` after `propagate`, and prompt 12 §4.4 owns the S05 writer. The replacement texts differ in wording but mean the same thing; it is one difference recorded twice and not folded. P06-03's text names the 'final JobReasons', the name that P11-10/P12-13 replace with `DispositionBook`. SUGGESTED: One text, for example P06-03's fuller sentence with 'the final `DispositionBook` after `propagate` (11)' in place of 'the final JobReasons'.",
+  "list": "duplicates"
+ },
+ {
+  "ids": [
+   "R12a-09",
+   "P09-12"
+  ],
+  "why": "DUPLICATE in prompts/09_DURATIONS_AND_CREW_DEMAND.md lines 7, 475: Both drop 'proposed' because A221–A224 are already in the catalog. R12a-09 gives line 7 '(plus A221–A224, listed in §9)' and line 475 'Acceptance cases (also in the catalog):'. P09-12 gives '(plus A221–A224)' and 'Acceptance cases of this stage (already in 13_ACCEPTANCE_CATALOG.md):'. It is the same change for the same reason (catalog rank 6 over prompt rank 7), in two wordings of the same lines. SUGGESTED: Apply one wording only, e.g. P09-12's, and fold it into R12a-09's multi-file correction.",
+  "list": "duplicates"
+ },
+ {
+  "ids": [
+   "R12a-09",
+   "P12-16"
+  ],
+  "why": "DUPLICATE in prompts/12_QUALITY_AND_PHASES.md lines 12, 519: Both drop 'proposed' because A233–A237 are already catalogued. R12a-09 gives line 12 '(plus A233–A237, listed in §9)' and line 519 'Acceptance cases (also in the catalog):'. P12-16 gives '(plus A233–A237)' and 'Acceptance cases A233–A237 (in the catalog):'. It is the same change for the same reason under two ids, with different text for the same lines. X-ACC-14's addition of 'C02, C14' to the Requirement IDs on line 12 is independent. SUGGESTED: Apply one wording once, folded into R12a-09.",
+  "list": "duplicates"
+ },
+ {
+  "ids": [
+   "P17-07",
+   "P30-16"
+  ],
+  "why": "DUPLICATE in prompts/17_PLAN_REPAIR_AND_SEARCH_BUDGET.md lines 107, 214-215: Both correct R17.6 and section 6.6 so the forecast budget ends at least 10 minutes before the next run's cut (registry line 170), with slightly different texts ('next scheduled cut' / 'has until 10 minutes before' vs 'next run's cut' / 'must end at least 10 minutes before ... largest that does'). Same difference, recorded twice and not folded. SUGGESTED: Fold into one; e.g. P30-16's text, which keeps the 'largest budget' wording of R17.6.",
+  "list": "duplicates"
+ },
+ {
+  "ids": [
+   "P29-08",
+   "P19-11"
+  ],
+  "why": "DUPLICATE in prompts/19_PUBLICATION_AND_DISPATCH.md lines 46, 150: Both add the missing `ranked_actions(plan_id, team, shift_id, current)` to the dispatch.py row (line 46) for the same reason: schema 13 line 210 and other places name publication.dispatch.ranked_actions, which stage 19 does not list. They also both rewrite line 150 differently. P29-08 writes 'The Team Lead ranking (`ranked_actions`, built here, displayed by stage 27 and reused by stage 29) calls the same `assess_action`'. P19-11 replaces the sentence with '`ranked_actions` (this stage) calls the same `assess_action`; stages 26-27 only read the stored `focus.DispatchCheck` rows...'. Applied together, the function is listed twice and line 150 is edited twice. SUGGESTED: One line-46 addition: '`ranked_actions(plan_id, team, shift_id, current) -> list[RankedAction]` (the one Team Lead ranking: dispatchable first, then server order; calls `assess_action` for each action; `dispatch_check` stores the position in `focus.DispatchCheck.Rank`; reused by stage 29)'. Line 150 as P19-11 (it settles the caller question), adding 'and stage 29 reuses it'.",
+  "list": "duplicates"
+ },
+ {
+  "ids": [
+   "P19-16",
+   "Q03-06"
+  ],
+  "why": "DUPLICATE in prompts/19_PUBLICATION_AND_DISPATCH.md lines 160 (and prompts/20_PRESHIFT_PIPELINE.md 258, sql/programmability/03_publication.sql 247): The same difference, recorded twice and not folded together: 'focus.vIncumbentAtHead (pipeline only)' against schema/roles.yaml, which also grants the signer and the evaluator. Both rulings make the same three edits for the same reason (the role matrix is the authority), with different wording: P19-16 says 'pipeline, signer and evaluator roles per schema/roles.yaml; never the web reader' or 'worker roles only: pipeline, signer, evaluator; never the web', and Q03-06 says 'worker roles per schema/roles.yaml; never the app reader'. SUGGESTED: Fold Q03-06 into P19-16 and apply one wording in all three places. || DUPLICATE in sql/programmability/03_publication.sql (also prompts/19_PUBLICATION_AND_DISPATCH.md 160, prompts/20_PRESHIFT_PIPELINE.md 258) lines 247: Both replace '(pipeline role only)' on the focus.vIncumbentAtHead comment, and the matching words in prompt 19 line 160 and prompt 20 line 258, for the same reason: schema/roles.yaml grants the view to the pipeline, signer and evaluator roles and never to the web reader. P19-16's text is '(worker roles per schema/roles.yaml; never the web reader)'. Q03-06's is '(pipeline, signer and evaluator roles; never the web application's reader)'. Same meaning, two ids, not folded. SUGGESTED: Fold into one id with one text per line, e.g. '(pipeline, signer and evaluator roles per schema/roles.yaml; never the web reader)'.",
+  "list": "duplicates"
+ },
+ {
+  "ids": [
+   "P19-17",
+   "X-ACC-14"
+  ],
+  "why": "DUPLICATE in prompts/19_PUBLICATION_AND_DISPATCH.md lines 5: Both add C34 to the Requirement IDs header of prompt 19 for the same reason: the register in 13 (line 45) assigns C34 to stage 19. X-ACC-14 lists it as one of its header additions ('prompts/19 line 5 C34'), and P19-17 is the same single edit. Applying both would insert C34 twice. SUGGESTED: Apply once, in place: 'C04, C12, C23, C25, C26, C34, C37, C38, ...'.",
+  "list": "duplicates"
+ },
+ {
+  "ids": [
+   "P20-05",
+   "Y03-04"
+  ],
+  "why": "DUPLICATE in prompts/20_PRESHIFT_PIPELINE.md lines 95: The same difference (focus.PipelineStep.NeedsJson is an array in schema 03 line 191 but an object {needs, after} in prompt 20 line 95), ruled twice the same way: the schema wins and the after-list is not stored. The replacement texts differ slightly: P20-05 adds 'in `StepSpec.needs` order', and Y03-04 adds '(as the schema states); the `after` list is taken from the step registry (`StepSpec.after`)'. Y03-04 also rewords schema line 180. SUGGESTED: Fold together. Use Y03-04's text plus 'in `StepSpec.needs` order', which P20-06 relies on: its InputSha hashes the needs 'in the order the step's needs are listed in NeedsJson'.",
+  "list": "duplicates"
+ },
+ {
+  "ids": [
+   "P02-04",
+   "P20-30",
+   "P02-06"
+  ],
+  "why": "DUPLICATE in prompts/20_PRESHIFT_PIPELINE.md lines 155, 228: Line 155: P02-04 and P20-30 make the identical edit 'digest_id(\"PIP\", scope, key)' -> 'digest_id(\"PIP\", (scope, key))' for the same reason (digest_id takes one identity tuple). P02-04 folds P09-06 but not P20-30. Line 228: P20-30's optional edit '`WRK-sha256(kind|scope|key)`' -> '`digest_id(\"WRK\", (kind, scope, key))`' is the same as P02-06's (which adds ', as stage 03'). Applied separately, each line is edited twice. SUGGESTED: Fold P20-30 into P02-04 (line 155) and P02-06 (line 228), and apply each edit once.",
+  "list": "duplicates"
+ },
+ {
+  "ids": [
+   "P22-20",
+   "X-ACC-17"
+  ],
+  "why": "DUPLICATE in prompts/22_SCORING_AND_ROLLUPS.md lines 7-8: X-ACC-17's optional header-only correction adds A128 to prompt 22 lines 7-8. P22-20 makes the same addition (along with A136) for the same reason: catalog line 247 assigns A128 to stages 19, 21 and 22. This is the same change recorded under two ids. SUGGESTED: Keep P22-20, the difference about prompt 22, and drop the optional prompt-22 clause from X-ACC-17.",
+  "list": "duplicates"
+ },
+ {
+  "ids": [
+   "P24-18",
+   "R12a-09"
+  ],
+  "why": "DUPLICATE in prompts/24_GRIDIRON_DOMAIN_AND_RATINGS.md lines 8-9, 378: Both drop 'the proposed' before A101-A103, A109, A110 in prompt 24's header (line 8) and evidence line (378), for the same reason: catalog 13 has numbered the cases. The line-378 texts are identical. The line-8 texts differ only in wording ('; detail in' vs 'in'). SUGGESTED: Fold P24-18 into R12a-09, the wider ruling, and apply the line-8/378 edit once.",
+  "list": "duplicates"
+ },
+ {
+  "ids": [
+   "P25-07",
+   "R12a-09"
+  ],
+  "why": "DUPLICATE in prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md lines 7-8, 371-372: Both drop 'the proposed' before A104-A107 in prompt 25's header (lines 7-8) and pass line (371-372), for the same reason: the catalog already lists A104-A107. Only the wording differs ('; detail in' vs 'in'). SUGGESTED: Fold P25-07 into R12a-09 and apply the edit once.",
+  "list": "duplicates"
+ },
+ {
+  "ids": [
+   "P26-02",
+   "P04-22"
+  ],
+  "why": "DUPLICATE in prompts/26_WEB_SHELL_AND_API.md lines 290-291 (and docs/reference/11_UI_AND_API.md line 674): Both correct the A161 test from 'error 229' on every payload column to 230 for the three column-withheld PayloadGzip columns and 229 for the withheld table focus.PlanStage, for the same reason (column-list grants in schema/roles.yaml; sql/tests/04_grants_test.sql). P04-22's final judgment calls this 'a second point [that] stands with it', but P26-02 (which folds Q90-02, R11b-01, X-API-05) was not folded with it. The replacement texts differ in wording on both lines ('THEN error 230 for the column-withheld payloads and 229 for focus.PlanStage' vs 'THEN error 230 (column permission denied) for the Snapshot, CandidatePlan and SourceDataset PayloadGzip columns and 229 (object permission denied) for focus.PlanStage'; 11:674 'error 230/229 on each payload column' vs 'error 230 on the three column-level payload columns and 229 on focus.PlanStage'), so applying both edits the lines twice. SUGGESTED: Fold: keep P04-22 for lines 74-75 and 11 lines 89-90/702-704, and use P26-02's more precise wording once for prompts/26 lines 290-291 and 11 line 674.",
+  "list": "duplicates"
+ },
+ {
+  "ids": [
+   "P28-13",
+   "R12a-09"
+  ],
+  "why": "DUPLICATE in prompts/28_GRIDIRON_UI.md lines 8, 296 (and docs/reference/12_GRIDIRON.md lines 7, 827): Both remove 'proposed' from A101-A110 / A108 for the same reason (the catalog already lists them). R12a-09 (folding R12a-09, R12c-04, R13c-08, X-ACC-08) covers every line P28-13 edits, but P28-13 was not folded in. The texts differ on 12 line 827: P28-13 'plus these cases (listed in the catalog)' vs R12a-09 'plus these cases (catalogued in 13 as A101–A110):', so the line would be edited twice. SUGGESTED: Fold P28-13 into R12a-09 and apply R12a-09's text once.",
+  "list": "duplicates"
+ },
+ {
+  "ids": [
+   "P05-V01",
+   "X-SET-V01"
+  ],
+  "why": "DUPLICATE in prompts/31_ACCEPTANCE_RELEASE_OPERATIONS.md lines 176, 372, 424, 447 (and prompts/30 line 303): Identical corrections for the identical difference (SQL test marker `sql` in stages 30-31 vs `sqlserver` in stages 05-12): every line and replacement is the same. P05-V01 folds P05-V01, P31-03, X-CLI-17, X-TEST-01 but not X-SET-V01. X-SET-14 repeats the same rename as part of a larger correction. SUGGESTED: Fold X-SET-V01 into P05-V01; apply once.",
+  "list": "duplicates"
+ },
+ {
+  "ids": [
+   "P01-26",
+   "Y03-17"
+  ],
+  "why": "DUPLICATE in schema/tables/03_focus_control.yaml lines 46: Both fix the same difference: the PolicyKey example names the merged part shift-fixture-v1 as if it were a policy. They give different replacement texts for the same line. P01-26 has 'e.g. rebuild-v1, grading-demo-v1, gridiron-v1 (a part such as shift-fixture-v1 carries its root key and has no row).' Y03-17 has 'Bundle name (policy_key), e.g. rebuild-v1 (its part shift-fixture-v1 is merged in), grading-demo-v1, gridiron-v1.' The meaning is the same. Each lists the other as 'related', but they are not folded together. SUGGESTED: Fold them under one id with one text, e.g. 'Bundle name (policy_key), e.g. rebuild-v1, grading-demo-v1, gridiron-v1; a part such as shift-fixture-v1 is merged into its root bundle and has no row.'",
+  "list": "duplicates"
+ },
+ {
+  "ids": [
+   "P22-09",
+   "R08-03"
+  ],
+  "why": "DUPLICATE in schema/tables/12_focus_performance.yaml lines 42: Both replace the StatusReasons examples FEED_NOT_CERTIFIED and OPEN_WINDOW with COVERAGE_<FEED>_<STATUS> and WINDOW_OPEN, and add NO_OBLIGATION_PLAN, because page 08 owns the reason vocabulary. P22-09 writes 'Codes of 08 section 9, e.g. NO_OBLIGATION_PLAN, NO_PLAN, ALL_EXCUSED, COVERAGE_<FEED>_<STATUS>, WINDOW_OPEN, OFFPLAN_OOS_CLASSIFICATION_UNKNOWN, MIXED_POLICY.' and R08-03 writes the same list after 'Codes, e.g.'. R08-03's whole correction is this one line, and P22-09 already includes it. SUGGESTED: Fold R08-03 (with Y12-03) into P22-09 and apply P22-09's text once. || DUPLICATE in schema/tables/12_focus_performance.yaml lines 42: Both replace the StatusReasons example list with the same codes (NO_OBLIGATION_PLAN, NO_PLAN, ALL_EXCUSED, COVERAGE_<FEED>_<STATUS>, WINDOW_OPEN, OFFPLAN_OOS_CLASSIFICATION_UNKNOWN, MIXED_POLICY), for the same reason: page 08 owns the reason vocabulary. The only difference is P22-09's lead-in 'Codes of 08 section 9, e.g.' against R08-03's 'Codes, e.g.'. SUGGESTED: Fold the two into one edit (P22-09's text, which also names the owning section). || a judge and the checker say these are one difference: R08-03 (schema example codes FEED_NOT_CERTIFIED and OPEN_WINDOW against page 08's COVERAGE_<FEED>_<STATUS> and WINDOW_OPEN) is the line-42 half of P22-09. P22-09 already names it in its reason and corrects the same line, on the same basis (page 08 owns the reason vocabulary; the schema's text is unconstrained description) and with the same recommendation (page 08). Fold R08-03 into P22-09, as R08-02 already is. The two line-42 corrections differ only in wording ('Codes of 08 section 9, e.g.' against 'Codes, e.g.'), so keep P22-09's text, shown below.",
+  "list": "duplicates"
+ },
+ {
+  "ids": [
+   "Y09-03",
+   "Q06-07"
+  ],
+  "why": "DUPLICATE in sql/programmability/09_retention.sql lines 15-18, 27: Both add a @GraceMinutes int parameter to usp_PurgePlanReadModel and append the same clause to the WHERE at line 27: 'AND NOT EXISTS (SELECT 1 FROM focus.PlanHeadHistory AS hh WHERE hh.PreviousPlanId = p.PlanId AND hh.FinalizedAtUtc > DATEADD(minute, -@GraceMinutes, SYSUTCDATETIME()))'. They also update the header comment. The reason is the same: D-24's 60-minute grace. Q06-07 already folds R02-05 but not Y09-03. Y09-03 adds 'refuse NULL or negative' and the 09_focus_publication.yaml line 263 edit. SUGGESTED: Fold Y09-03 into Q06-07. Parameter list '@KeepDays int, @GraceMinutes int, @Apply bit,' with a refusal of NULL or negative grace, the clause once, one comment text, and Y09-03's YAML line 263 edit kept. || DUPLICATE in sql/programmability/09_retention.sql lines 15-17, 27: Both ids add a @GraceMinutes parameter to focus.usp_PurgePlanReadModel and append the same clause 'AND NOT EXISTS (SELECT 1 FROM focus.PlanHeadHistory AS hh WHERE hh.PreviousPlanId = p.PlanId AND hh.FinalizedAtUtc > DATEADD(minute, -@GraceMinutes, SYSUTCDATETIME()))' to line 27, for the same reason (D-24 grace window, retention.plan_read_model_grace_minutes not enforced). They differ only in details: Y09-03 also refuses NULL or negative @GraceMinutes and edits the comment at line 15; Q06-07 names the comment at line 16 and the parameter at line 17/18 and adds the 5-minute/61-minute test. Applied separately the parameter and the clause would be added twice. SUGGESTED: One correction: parameter list '@KeepDays int, @GraceMinutes int, @Apply bit,' (line 17), a NULL/negative refusal, the clause once on line 27, one comment text on line 15, the Q06-07 test case, and Y09-03's YAML line 263 and prompt 20 line 194 edits.",
+  "list": "duplicates"
+ },
+ {
+  "ids": [
+   "Q06-07",
+   "Q02-V01",
+   "Q02-10"
+  ],
+  "why": "DUPLICATE in sql/programmability/09_retention.sql lines 56-57 (comment), 67-69: Q06-07 part (2) and Q02-V01 both add the source-head exemption to usp_PurgeSnapshotProjections at line 69, for the same reason (D-24 and the S05 YAML). Q06-07 adds 'NOT EXISTS (SELECT 1 FROM focus.SourceHead sh JOIN focus.Snapshot hs ON hs.SourceRunId = sh.SourceRunId WHERE hs.SnapshotId = s.SnapshotId)'; Q02-V01 adds 'NOT EXISTS (SELECT 1 FROM focus.SourceHead AS sh WHERE sh.SourceRunId = s.SourceRunId)'. The two are equivalent. Q02-V01 gives one combined text with Q02-10 (adding the 30-day accepted-plan clause) but does not fold Q06-07, so line 69 would get the clause twice. The comment at 56-57 also gets two different rewrites. SUGGESTED: Use Q02-V01's combined lines 68-69 (source head + current plan head + plan accepted in the last 30 days) and its comment at 56-57. Drop Q06-07 part (2), and keep one test case for the head-snapshot exemption.",
+  "list": "duplicates"
+ },
+ {
+  "ids": [
+   "Q02-V01",
+   "Q06-07"
+  ],
+  "why": "DUPLICATE in sql/programmability/09_retention.sql lines 56-57, 68-69: Both ids add the source-head exemption to usp_PurgeSnapshotProjections for the same reason (D-24 and schema/tables/05_focus_snapshot_work.yaml 23-25). Q02-V01 adds 'AND NOT EXISTS (SELECT 1 FROM focus.SourceHead AS sh WHERE sh.SourceRunId = s.SourceRunId)' as part of one combined text with Q02-10 and rewrites the 56-57 comment to 'not a source head's snapshot and that no current plan head (nor a plan accepted in the last 30 days) uses'. Q06-07 part (2) adds the equivalent clause through a self-join on focus.Snapshot (hs.SnapshotId = s.SnapshotId, so hs.SourceRunId = s.SourceRunId) and rewrites the same comment to 'not the source head's and that no current plan head uses'. Q02-V01's final judgment says it differs from Q06-07, but Q06-07's correction and final judgment cover the same exemption, so line 69 and the comment would be edited twice with different text. SUGGESTED: Fold into one: keep Q02-V01's combined text for lines 68-69 (simpler join, already merged with Q02-10's 30-day clause) and its comment, and drop part (2) of Q06-07 (Q06-07 keeps only the grace-window part).",
+  "list": "duplicates"
+ },
+ {
+  "ids": [
+   "P24-18",
+   "P25-07",
+   "R12a-09"
+  ],
+  "why": "a judge and the checker say these are one difference: All three have one root cause: 'proposed' wording for cases that 13_ACCEPTANCE_CATALOG already lists. R12a-09, which reconciles R12c-04, R13c-08 and X-ACC-08, already edits every line P24-18 and P25-07 touch (prompt 24 lines 8 and 378; prompt 25 lines 7-8 and 371-372), with the same ruling (B, no owner). The replacement wording differs: P24-18 and P25-07 write '(and A101, ...; detail in `docs/reference/12_GRIDIRON.md` §16)', while R12a-09 just removes 'the proposed'. Fold P24-18 and P25-07 into R12a-09 and apply only R12a-09's text. Its result, e.g. '(and' + '> A101, A102, A103, A109, A110 in `docs/reference/12_GRIDIRON.md` §16)', reads correctly as it stands.",
+  "list": "duplicates"
+ }
+]

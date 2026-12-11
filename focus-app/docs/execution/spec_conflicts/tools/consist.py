@@ -407,6 +407,10 @@ def cmd_archive(name):
 
 def cmd_round2(name, old_render, new_render, per):
     src = os.path.join(OUTC, name)
+    m_ = re.fullmatch(r'round(\d+)', name)
+    rno = int(m_.group(1)) if m_ else 1          # the number of the finished round the requests are built from
+    RL, rl = 'ROUND %d' % rno, 'round %d' % rno
+    rfile = 'requests_r%d.json' % (rno + 1)
 
     def reg_of(r):
         return {e['id']: e for e in json.load(open(os.path.join(r, 'spec_conflicts', 'register.json'), encoding='utf-8'))['differences']}
@@ -428,11 +432,11 @@ def cmd_round2(name, old_render, new_render, per):
         if len(x.get('ids', [])) < 2:
             singles += x.get('ids', [])
             continue
-        reqs.append({'from': 'round 1: sent to a reconciling judge', 'ids': x['ids'], 'relation': 'MUST_AGREE',
-                     'what': 'ROUND 1 FOUND WHAT FOLLOWS, AND THE DIFFERENCES WENT TO A RECONCILING JUDGE. Check against the '
+        reqs.append({'from': rl + ': sent to a reconciling judge', 'ids': x['ids'], 'relation': 'MUST_AGREE',
+                     'what': RL + ' FOUND WHAT FOLLOWS, AND THE DIFFERENCES WENT TO A RECONCILING JUDGE. Check against the '
                              'rulings and corrections NOW in force that it is settled: every line named has ONE text, no '
                              'correction rests on something another entry removes, and no entry takes an alternative that '
-                             'an open owner question leaves open. Answer DISAGREE if any part is still open. ROUND 1: '
+                             'an open owner question leaves open. Answer DISAGREE if any part is still open. ' + RL + ': '
                              + str(x.get('why', ''))[:2200]})
     carried = []
     for fn, rel, lab in (('together.json', 'APPLY_TOGETHER', 'together'), ('duplicates.json', 'SAME_DIFFERENCE', 'duplicates')):
@@ -444,21 +448,21 @@ def cmd_round2(name, old_render, new_render, per):
                 o['list'] = lab
                 carried.append(o)
                 continue
-            reqs.append({'from': 'round 1: %s' % ('edits of the same lines, to apply as one' if lab == 'together'
-                                                  else 'a checker said these are one difference, reported from two places'),
+            reqs.append({'from': rl + ': %s' % ('edits of the same lines, to apply as one' if lab == 'together'
+                                               else 'a checker said these are one difference, reported from two places'),
                          'ids': x['ids'], 'relation': rel,
-                         'what': 'ROUND 1 FOUND WHAT FOLLOWS; SINCE THEN %s %s BEEN RULED ON AGAIN. Check it against the rulings and '
+                         'what': RL + ' FOUND WHAT FOLLOWS; SINCE THEN %s %s BEEN RULED ON AGAIN. Check it against the rulings and '
                                  'corrections now in force (TOGETHER with the one combined text if the edits still meet in '
-                                 'the same lines; AGREE if they no longer touch; DISAGREE if they now contradict). ROUND 1: %s%s' % (
+                                 'the same lines; AGREE if they no longer touch; DISAGREE if they now contradict). THEN: %s%s' % (
                                      ', '.join(hit), 'HAS' if len(hit) == 1 else 'HAVE', str(x.get('why', ''))[:1500],
                                      (' COMBINED EDIT THEN PROPOSED: ' + str(x['combined'])[:1200]) if x.get('combined') else '')})
-    with open(os.path.join(OUTC, 'requests_r2.json'), 'w', encoding='utf-8') as f:
+    with open(os.path.join(OUTC, rfile), 'w', encoding='utf-8') as f:
         json.dump(reqs, f, ensure_ascii=False, indent=1)
     with open(os.path.join(OUTC, 'carried.json'), 'w', encoding='utf-8') as f:
         json.dump(carried, f, ensure_ascii=False, indent=1)
     only = set(changed) | set(singles)
     print('round2: %d difference(s) changed since the earlier render, %d no longer an entry; %d request(s) to check again '
-          '-> requests_r2.json; %d set(s) carried over unchanged -> carried.json' % (len(changed), len(gone), len(reqs), len(carried)))
+          '-> %s; %d set(s) carried over unchanged -> carried.json' % (len(changed), len(gone), len(reqs), rfile, len(carried)))
     cmd_letters(per, only)
     return 0
 

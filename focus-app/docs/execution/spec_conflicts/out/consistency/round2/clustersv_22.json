@@ -1,0 +1,17 @@
+[
+ {"case": "106", "ids": ["R14-07", "P14-12", "P14-11", "P15-05"], "verdict": "AGREE",
+  "what": "What was asked is now in force. P14-12 (4) deletes prompts/14 line 574, and P14-11 and P15-05 both say they make no edit of that line. R14-07 (3) makes no edit of line 578, which P14-12 (5) rewrites, and R14-07 quotes P14-12 (6)'s prompts/15 line 434 text word for word with the value `partial`, line 1306. The remaining edits touch separate lines: R14-07 edits prompts/14 451-452; P14-12 edits prompts/14 504, 523, 535-536 and 577-579 and prompts/15 434; P14-11 edits prompts/15 167-168 and 333; P15-05 edits prompts/15 116 and page 10 line 177. I checked these against the files and none of them overlap.",
+  "file": "", "lines": "", "combined": ""},
+ {"case": "107", "ids": ["P14-12", "R14-07"], "verdict": "AGREE",
+  "what": "The round-1 conflict is resolved. Both rulings now give the demo forecast as `partial`, with line 1306 / TST6B as the unknown aircraft (no longer 1303). R14-07 dropped its edit of prompts/14 line 578, which P14-12 (5) replaces. The prompts/15 line 434 text is identical in both: 'objective status (on the demo fleet the forecast reports cost steering `partial`: rate known 6 of 6, line 1306 `COMPLETION_UNKNOWN`), criticality)'. Every named line has one text.",
+  "file": "", "lines": "", "combined": ""},
+ {"case": "108", "ids": ["P14-18", "P14-14"], "verdict": "DISAGREE",
+  "what": "The specific question agrees: P14-14 keeps `ledger` as an argument and changes only the body at prompts/14 line 327, so P14-18's call at prompts/15 line 267 can pass `ledger` as written. But P14-14's correction ends 'The signature evaluate_key(decode, summary, commitments, ledger) (prompt 14 lines 71 and 323) stays'. That keeps the four-argument text on the lines P14-15 changes to evaluate_key(policy, decode, summary, commitments, ledger), and P14-18's five-argument call depends on P14-15's version. Fix: P14-14's closing sentence should read 'No ledger-totals argument is added; the signature is evaluate_key(policy, decode, summary, commitments, ledger) as corrected by P14-15 (prompt 14 lines 71 and 323).'",
+  "file": "", "lines": "", "combined": ""},
+ {"case": "109", "ids": ["P14-15", "P14-18"], "verdict": "AGREE",
+  "what": "The round-1 conflict is resolved. P14-15 makes the signature evaluate_key(policy, decode, summary, commitments, ledger) at prompts/14 lines 71 and 323, and P14-18 now calls it at prompts/15 line 267 with the same five arguments in the same order. They edit different files and lines. One related wording conflict sits outside this pair: P14-14's sentence that the four-argument signature 'stays' (see case 108).",
+  "file": "", "lines": "", "combined": ""},
+ {"case": "110", "ids": ["P14-19", "P15-21"], "verdict": "AGREE",
+  "what": "The round-1 conflict is resolved. P14-19's final ruling no longer widens the catalog: it makes no change to docs/reference/13_ACCEPTANCE_CATALOG.md line 57 (neither 14 nor 15 is added) and qualifies C46 in prompts/14 line 8 instead. That is the same convention P15-21 applies to prompts/15 lines 6-7 ('C46 (complete inventory; owned by stages 05, 06)'). Both leave the C46 row as '05, 06' and edit different prompt headers.",
+  "file": "", "lines": "", "combined": ""}
+]

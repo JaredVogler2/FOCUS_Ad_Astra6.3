@@ -1,0 +1,65 @@
+[
+ {
+  "case": "006",
+  "ids": [
+   "WB-08",
+   "P01-04",
+   "X-DEC-04"
+  ],
+  "verdict": "SAME",
+  "what": "The round-1 conflict is gone: P01-04 and X-DEC-04 now carry the identical combined text for 09_DATA_SOURCES.md lines 169-170 and row 896 (every bundle open_decisions id, OD-nn and DEC-nn; class named in the live_effect text, BLOCKS_EXECUTABLE when none), and the identical 04 edit (lines 243-244 rule; ' (gap INFO)' on rows 259, 260, 262, 264, 266, 267, apply once). WB-08 rewrites only the OD-11 sentence in rebuild-v1.json line 1219 and 03 line 400 and keeps 'Gap OD-11 (scope POLICY, INFO)', so under P01-04's class rule OD-11 is INFO, which matches the ' (gap INFO)' that is appended to 04 line 259; nothing WB-08 relies on is removed. The only leftover is that P01-04's earlier reason still reads X-05 as limited to OD-02/03/05/08, while WB-08 reads it as general. That changes no outcome, and the reconciling text says the two rulings do not collide. But X-DEC-04 and P01-04 are one difference: the same root cause (09's flat BLOCKS_EXECUTABLE against the class stated in the bundles), the same correction, and X-DEC-04's own final judge says 'It is the same difference as P01-04'. Fold X-DEC-04 into P01-04 and keep P01-04's correction, which is the larger one (it adds prompt 01 lines 89 and 130-131).",
+  "file": "",
+  "lines": "",
+  "combined": ""
+ },
+ {
+  "case": "007",
+  "ids": [
+   "WB-31",
+   "X-DEC-04",
+   "P01-04"
+  ],
+  "verdict": "SAME",
+  "what": "X-DEC-04 and P01-04 are one difference (see case 006): fold X-DEC-04 into P01-04. On the question asked, there is no conflict in substance: WB-31 changes the Status cell of 04 line 266 and the shared X-DEC-04/P01-04 edit appends ' (gap INFO)' to the Live-effect cell of the same line. Both must be applied as ONE edit of line 266, with the combined text given here. The result says INFO twice (once in the Status cell, once in the Live-effect cell). That repetition is harmless, but dropping ', INFO' from WB-31's Status text would be optional tidying.",
+  "file": "docs/reference/04_DECISIONS_AND_LESSONS.md",
+  "lines": "266",
+  "combined": "| OD-18 | Explanation provider | Open (bundle key `explanations.bcai_approval`; gap OD-18, INFO) | Deterministic explanations (`FOCUS_LLM_PROVIDER=none`) (gap INFO) | An approved https endpoint returning the `focus-explain-v1` contract, validated like any provider |"
+ },
+ {
+  "case": "008",
+  "ids": [
+   "R09a-13",
+   "P01-05"
+  ],
+  "verdict": "SAME",
+  "what": "Both have the same root cause: the stale range 'OD-02 … OD-19' on 09_DATA_SOURCES.md line 169 and row 896. Both now carry the identical combined replacement text, and R09a-13's final judge says R09a-13 'is the OD-20/OD-21 part of P01-05 (same range, same two places)'. The recommended sides agree (09 is the stale side in each; the sides are only listed in the opposite order). P01-05's correction is the larger one: it adds the schema description of 04_focus_source_runs.yaml line 137 (then a regenerate) and prompt 06 lines 224 and 267. So fold R09a-13 into P01-05 and keep P01-05's correction.",
+  "file": "",
+  "lines": "",
+  "combined": ""
+ },
+ {
+  "case": "009",
+  "ids": [
+   "SJ-10",
+   "P01-12"
+  ],
+  "verdict": "AGREE",
+  "what": "The hand-off has now landed. SJ-10 corrects only prompt 06 line 157 (deps.policy.site_zone -> deps.policy.str(\"shift.timezone\")). P01-12 (third reading in force) now replaces each subscript read with the typed getter of stage 01, line by line: 06:160 bool; 07:335 str, 337 int, 391 int, 439 seq, 441 int; 08:304 str; 29:138 int. It also says expressly that line 157 stays with SJ-10. Each of these lines holds a policy[...] subscript in the specification as it stands, no line is edited by both entries, and both use the same getter form, which is the form prompt 10 line 454 already uses.",
+  "file": "",
+  "lines": "",
+  "combined": ""
+ },
+ {
+  "case": "010",
+  "ids": [
+   "P01-13",
+   "P03-06",
+   "P03-15"
+  ],
+  "verdict": "TOGETHER",
+  "what": "The round-1 duplicate is still there. P01-13's correction still says 'add rows to the table of section 4.2 for FOCUS_ROLE, FOCUS_STAGE_RECEIPT, FOCUS_STAGE_COMMAND, FOCUS_PIPELINE_KEY, FOCUS_LOG_FORMAT, FOCUS_GRADING_POLICY_ID, FOCUS_GRIDIRON_POLICY_ID'. P03-06 (reconciled) adds the FOCUS_ROLE row, with eleven values including rates, and P03-15 adds the six other rows, so applying all three would add every row twice. There is no conflict in substance: the defaults are the same, the registry is the allowlist in all three, and P01-13's line-75 sentence and its four registry rows touch nothing the others edit. Apply them as ONE edit of prompt 03 section 4.2: P01-13's line-75 sentence, plus the rows of P03-06 and P03-15, with P01-13's list of rows struck. P05-10's FOCUS_ENV row may also go after line 83, in either order.",
+  "file": "prompts/03_RUNTIME_HOST_AND_SECURITY.md",
+  "lines": "75 (sentence) and section 4.2 table lines 81-119 (rows inserted after line 83, after line 87 and after line 118)",
+  "combined": "Line 75: 'Every name below is a field of `Settings`.' -> 'The allowlist is the table of `03_POLICY_REGISTRY.md` section 7; every name there is a field of `Settings`, and the table below gives the parse rule of each.' After line 83 (FOCUS_MODE) insert: '| `FOCUS_ROLE` | `web` | The process role, exactly the values of `03_POLICY_REGISTRY.md` section 7: `web`, `source`, `app`, `stager`, `signer`, `evaluator`, `retention`, `gridiron`, `dispatcher`, `rates`, `installer` (`BAD_CHOICE`); field `Settings.role`; preflight checks that the credentials present match the role. |'. After line 87 (FOCUS_POLICY_ID) insert: '| `FOCUS_GRADING_POLICY_ID` / `FOCUS_GRIDIRON_POLICY_ID` | `grading-demo-v1` / `gridiron-v1` | Active grading and Gridiron bundles (stages 01, 24). |' and '| `FOCUS_LOG_FORMAT` | `json` | Structured logs. |'. After line 118 insert: '| `FOCUS_PIPELINE_KEY` | `ci-<pipeline id>` | Pipeline idempotency key (stage 20). |' and '| `FOCUS_STAGE_COMMAND` / `FOCUS_STAGE_RECEIPT` | none / `ci-receipts/stage.json` | Company staging loader command and receipt path (source role, live; stage 06). |'. Strike from P01-13 the clause 'and add rows to the table of section 4.2 for FOCUS_ROLE, ... FOCUS_GRIDIRON_POLICY_ID with the registry's defaults'; P01-13's four registry section 7 rows stay unchanged."
+ }
+]

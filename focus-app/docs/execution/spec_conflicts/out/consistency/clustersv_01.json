@@ -2,67 +2,75 @@
  {
   "case": "001",
   "ids": [
-   "P01-01",
-   "WB-34"
+   "SO-07",
+   "P01-04",
+   "P01-05",
+   "P01-20",
+   "P06-01",
+   "P06-05",
+   "P11-10",
+   "P12-12"
   ],
-  "verdict": "SAME",
-  "what": "Both groups set prompts/01 lines 213 (loader rule) and 291 (test) against OD-20's gridiron.enabled, which is fixture_default in gridiron-v1.json; both recommend B on the same basis (04 line 268, the bundle, 03 lines 317/409, 12 line 98) and both add an OD-20 exception to the same two lines. Only the wording differs (P01-01 words line 213 at length and line 291 as a parenthesis; WB-34 words line 291 at length and line 213 as 'the same exception'). Fold WB-34 (with X-DEC-02, X-POL-03) into P01-01 and keep the one combined edit below.",
-  "file": "prompts/01_PROGRAM_SETUP_AND_POLICY_REGISTRY.md",
-  "lines": "213, 291",
-  "combined": "Line 213: 'every key listed must exist in the merged `values` with authority `open_decision`' -> 'every key listed must exist in the merged `values` with authority `open_decision`, except OD-20 `gridiron.enabled`, which stays `fixture_default` until a live revision relabels it `owner_decision` (04 OD-20, 12 §3.1)'. Line 291: 'THEN every key in every `open_decisions[].keys` has authority `open_decision`' -> 'THEN every key in every `open_decisions[].keys` has authority `open_decision`, except OD-20 `gridiron.enabled` (`fixture_default`, 04 OD-20)'."
+  "verdict": "DISAGREE",
+  "what": "SO-07 makes stage 06 raise the open decisions of all three bundles of the policy set (24 gaps), but P01-20 item (6) adds a prompt-06 test expecting 'exactly one POLICY-scope ReadinessGap per open decision of the active policy', which in prompt 06 is ctx.policy, the planning bundle (14 gaps); P01-20's row must say the policy set. SAME: P12-12 is the same root and a subset of P06-01's correction (prompt 06 lines 66 and 228-229), and SO-07's page-09 edit of lines 169/896 repeats what the one combined P01-04/P01-05 text already does, so it is dropped. TOGETHER: prompt 06 line 66 (P06-01/P12-12 delete propagate; P11-10 rewrites the whole row but keeps open_decision_gaps(policy, mode), which would undo SO-07's policy_set), line 67 (P06-05 adds settings; SO-07 passes policy_set at line 168 but never adds the field), line 168 (SO-07 + P06-05), line 224 (SO-07 + P01-05 comment), lines 228-229 (P06-01 deletes, P12-12 leaves a comment) and prompt 01 lines 130-131 (P01-04 + SO-07). Also SO-07's optional 'add INFO to OD-15/OD-17' would contradict P01-04's fixed result list (BLOCKS_EXECUTABLE by the rule for OD-15 and OD-17); drop it or decide it once.",
+  "file": "prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md (also prompts/01_PROGRAM_SETUP_AND_POLICY_REGISTRY.md)",
+  "lines": "prompts/06: 66, 67, 168-169, 224, 228-229, section 9 new row; prompts/01: 130-131",
+  "combined": "prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md line 66 (readiness.py row, ONE edit for SO-07, P06-01, P12-12, P11-10): '| `focus/data/readiness.py` | `Gap` (code, scope, effect, dataset, decision_ref, line, entity_key, detail); `GAP_CATALOG: Mapping[str, GapSpec]` (exactly §8 of the reference); `DispositionBook` (reasons kept per job and class in insertion order; `add(job, disposition, reason) -> bool`, `flag_executable_only(job, reason) -> bool`, `flag_conditional(job, reason) -> bool` (each True when the job's reason set grew), `final(job)`; read queries `unschedulable(job)` (the job has a QUARANTINED, EXCLUDED or BLOCKED reason, `09_DATA_SOURCES.md` §2.7), `executable_only_any(job)`, `conditional_any(job)`), precedence `VERIFIED_COMPLETE > EXCLUDED > QUARANTINED > BLOCKED > ADMITTED`; `open_decision_gaps(policy_set, mode) -> list[Gap]`; `sequence(gaps) -> list[ReadinessGapRow]` |'. Line 67 (P06-05 + SO-07, and P02-14 of case 002): `AdmissionContext` (run, captures, census, policy, policy_set, settings, tz, cutoff, mode, book, gaps, sections); `requires: tuple[str, ...]` (names of registered steps); `StepResult` (sections: Mapping[str, facts] - one entry per snapshot section the step writes, usually one; gaps, projection hints); rest of the row unchanged. Line 168 (SO-07 + P06-05): 'ctx = AdmissionContext(run=handle, captures=stored, policy=deps.policy, policy_set=deps.policy_set, settings=deps.settings, tz=tz, cutoff=cutoff, mode=req.mode)'; line 169 comment (P06-01): '# census + registered steps'. Line 224 (SO-07 + P01-05): 'ctx.gaps += open_decision_gaps(ctx.policy_set, ctx.mode)          # live mode: one gap per decision id (OD-nn and DEC-nn) of the planning, grading and Gridiron bundles (DEC-31, listed in two bundles, once)'. Lines 228-229 (P06-01 + P12-12): replace the two lines by the single line '    # propagation: stage 11 `graph.propagate`, run inside the stage 12 step before economics (prompt 11 §6.1 step 12)'. prompts/01_PROGRAM_SETUP_AND_POLICY_REGISTRY.md lines 130-131 (P01-04 + SO-07): '7. **MUST** expose `Policy.live_gaps()` returning one gap per open decision with code = decision id, scope `POLICY`, the effect class named in the bundle's `live_effect` text (in the parenthesis after `Gap <id>`; `BLOCKS_EXECUTABLE` when it names none) and that text as detail; stage 06 raises those of all three bundles of the policy set on every live snapshot, one gap per decision id (C44 support).' docs/reference/09_DATA_SOURCES.md lines 169-170 and 896: only the ONE combined text of P01-04/P01-05 (SO-07's own page-09 wording is dropped). P01-20 item (6), prompts/06 section 9 row, reworded to fit SO-07: '| `tests/unit/test_policy_registry.py::test_open_decisions_raise_named_live_gaps` | GIVEN the fixture and live mode WHEN admitted THEN exactly one POLICY-scope `ReadinessGap` per distinct decision id of the `open_decisions` lists of the three bundles of the policy set (24 with the shipped bundles), code = DecisionRef = decision id | C44 |'."
  },
  {
   "case": "002",
   "ids": [
-   "R09a-13",
-   "P01-04",
-   "X-DEC-04",
-   "P01-05"
+   "SO-06",
+   "P02-14",
+   "P06-01",
+   "P07-05",
+   "P01-05",
+   "SO-07",
+   "P16-09",
+   "SO-02"
   ],
   "verdict": "DISAGREE",
-  "what": "All four rewrite docs/reference/09_DATA_SOURCES.md lines 169-170 and 896 with different texts, and they differ on which codes the gap catalogue holds: R09a-13 bases the list on 04 §3 ('OD-02 … OD-21', no DEC ids) and X-DEC-04 makes row 896 'each open `OD-nn` of the bundles' (no DEC ids, though its line 169 says 'every id in a bundle's open_decisions'), while P01-04 ('OD-nn, DEC-nn') and P01-05 (OD-02 … OD-21 plus DEC-11/26/31/32/33) include the DEC gaps; since prompt 06 line 66 builds GAP_CATALOG exactly from row 896, applying X-DEC-04's or R09a-13's text would drop the DEC gaps that P01-05 adds. On the effect class they agree (bundle class, BLOCKS_EXECUTABLE when none is named). Resolution: one combined edit (below) that includes the DEC ids; X-DEC-04's 04 edit (append '(gap INFO)' to OD-11/12/14/16/18) is a subset of WB-07/X-POL-10's, which P01-04 adopts, and P01-05's schema description edit (04_focus_source_runs.yaml line 137) stands alone.",
-  "file": "docs/reference/09_DATA_SOURCES.md",
-  "lines": "169-170, 896",
-  "combined": "docs/reference/09_DATA_SOURCES.md lines 169-170: '(`OD-02` … `OD-19`, scope `POLICY`, effect `BLOCKS_EXECUTABLE`) with the specific live effect listed in `04_DECISIONS_AND_LESSONS.md`' -> '(every id in a bundle's `open_decisions`: each decision still open in 04 §3, `OD-02` … `OD-21`, and `DEC-11`, `DEC-26`, `DEC-31`, `DEC-32`, `DEC-33`; scope `POLICY`; effect = the class named in the decision's `live_effect` text, `BLOCKS_EXECUTABLE` when it names none; detail = that text, mirrored in `03_POLICY_REGISTRY.md` §5)'. Line 896: '| `OD-02` … `OD-19` | POLICY | BLOCKS_EXECUTABLE | per decision |' -> '| each open decision id of the active bundles (`OD-02` … `OD-21` while open, `DEC-11`, `DEC-26`, `DEC-31`, `DEC-32`, `DEC-33`) | POLICY | per decision (`live_effect`, 03 §5: INFO where stated, else BLOCKS_EXECUTABLE) | per decision |'."
+  "what": "SO-06 fixes the integer step orders as economics 14 and incumbent 16, but P16-09 adds to prompt 16 'Admission step `incumbent` (order 14, prompt 11 section 6.1 ...)', taking the position in prompt 11's build list (step 14) as the order; it would tie with economics, so P16-09 must say order 16. SAME: SO-02's correction (prompt 06 line 67 StepResult with a mapping of sections, line 227 ctx.sections.update) is already part of P02-14's correction in other words; fold SO-02 into P02-14. TOGETHER: rule 9 of prompt 06 (lines 107-111) is edited by P16-09 (line 107), P06-01 (108-109), P02-14 and SO-06 (109-110: P02-14's numbers are stage numbers, SO-06's are orders, and they do not conflict), and needs one combined text; line 224 needs the SO-07 + P01-05 text of case 001. P07-05 (prompt 10 order 10, prompt 07) agrees with SO-06.",
+  "file": "prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md (also prompts/16_COMMITMENTS.md)",
+  "lines": "prompts/06: 107-111, 224, 225, 227; prompts/16: section 4 (about line 54)",
+  "combined": "prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md lines 107-111 (rule 9; ONE edit for P16-09 line 107, P06-01 lines 108-109, P02-14 and SO-06 lines 109-110): '9. **MUST** keep admission pure and deterministic: the same stored datasets, policy, accepted heads and code produce the same snapshot bytes. This stage owns the census step, freshness, capture skew, open-decision gaps, the disposition book and reconciliation (disposition propagation is stage 11's `graph.propagate`, called inside the stage 12 step before economics, prompt 11 §6.1 step 12); stages 07–14 and 16 register their steps (step name, stage and `order`: `workforce` 07 order 7, `qualifications` 08 order 8, `durations` 09 order 9, `calendars_cs` 10 order 10 - sections `calendars` and `cs_facts`, `pools` 07 order 11, `graph_parts` 11 order 12 - sections `graph` and `parts`, `quality` 12 order 13, `economics` 14 order 14, `incumbent` 16 order 16; a step writes the section of its own name unless sections are named here; every section has one writing step, except that the `quality` step also re-issues `graph` with the node-level `edges` returned by `materialize`) and their projection columns.' Line 225 comment (SO-06 only): '# orders 7 8 9 10 11(pools) 12(graph_parts) 13(quality) 14 16 — prompt 11 §6.1'. Line 227 (P02-14, which absorbs SO-02): 'ctx.sections.update(result.sections); ctx.gaps += result.gaps'. Line 224: the combined SO-07 + P01-05 text given in case 001. prompts/16_COMMITMENTS.md section 4 (P16-09, aligned with SO-06): 'Admission step `incumbent` (order 16, after `economics` order 14; prompt 11 section 6.1 step 14; registered with the stage 06 framework): ...' with the rest of P16-09's sentence unchanged."
  },
  {
   "case": "003",
   "ids": [
-   "WB-08",
-   "P01-04",
-   "X-DEC-04"
-  ],
-  "verdict": "DISAGREE",
-  "what": "On the effect class they agree: WB-08 rewrites only the OD-11 sentence in rebuild-v1.json line 1219 and 03 line 400 and keeps 'Gap OD-11 (scope POLICY, INFO)', and P01-04 and X-DEC-04 both give OD-11, 12, 14, 16, 18-21 INFO from the bundles; their 04 edits (X-DEC-04: append '(gap INFO)' to OD-11/12/14/16/18; P01-04 via WB-07/X-POL-10: the same plus OD-19 and lines 243-244) are compatible, WB-08 touches no 04 line. The conflict is the one of case 002: P01-04 and X-DEC-04 rewrite 09 lines 169-170 and 896 differently, and X-DEC-04's row 896 ('each open `OD-nn` of the bundles') leaves out the DEC gaps that P01-04's row ('OD-nn, DEC-nn') catalogues. Apply the combined 09 text given in case 002. Minor: WB-08 reads X-05 as general (register text beats bundle text), P01-04/X-DEC-04 read it as limited to OD-02/03/05/08; outcomes do not differ here because the register row for OD-11 gets '(gap INFO)'.",
-  "file": "docs/reference/09_DATA_SOURCES.md",
-  "lines": "169-170, 896",
-  "combined": "docs/reference/09_DATA_SOURCES.md lines 169-170: '(`OD-02` … `OD-19`, scope `POLICY`, effect `BLOCKS_EXECUTABLE`) with the specific live effect listed in `04_DECISIONS_AND_LESSONS.md`' -> '(every id in a bundle's `open_decisions`: each decision still open in 04 §3, `OD-02` … `OD-21`, and `DEC-11`, `DEC-26`, `DEC-31`, `DEC-32`, `DEC-33`; scope `POLICY`; effect = the class named in the decision's `live_effect` text, `BLOCKS_EXECUTABLE` when it names none; detail = that text, mirrored in `03_POLICY_REGISTRY.md` §5)'. Line 896: '| `OD-02` … `OD-19` | POLICY | BLOCKS_EXECUTABLE | per decision |' -> '| each open decision id of the active bundles (`OD-02` … `OD-21` while open, `DEC-11`, `DEC-26`, `DEC-31`, `DEC-32`, `DEC-33`) | POLICY | per decision (`live_effect`, 03 §5: INFO where stated, else BLOCKS_EXECUTABLE) | per decision |'."
- },
- {
-  "case": "004",
-  "ids": [
-   "SJ-10",
-   "P01-12"
+   "P01-15",
+   "P01-13"
   ],
   "verdict": "AGREE",
-  "what": "No conflict: both make stage 01's focus.policy.Policy with typed getters by key the one interface (SJ-10: prompt 06 line 157 -> deps.policy.str(\"shift.timezone\"); P01-12: prompt 02 line 91 defers to stage 01's Policy). But the hand-off did not land: P01-12's correction edits only prompt 02 line 91, so the subscript form deps.policy[...] that SJ-10 left to it (prompt 06 line 160; also prompts 07 lines 335, 337, 391, 439, 441, prompt 08 line 304, prompt 29 line 138) is corrected by neither, and the stage-01 Policy (prompt 01 lines 79-89) defines no __getitem__. That needs its own entry or an addition to P01-12 (e.g. prompt 06 line 160 -> deps.policy.bool(\"admission.live_requires_stage_receipt\"), or a Policy.__getitem__ in prompt 01).",
+  "what": "P01-15 now adds the sixth name FOCUS_TRUSTED_PROXY_SECRET_REF to prompt 01 line 134 and to 02_ARCHITECTURE lines 271-272, and marks prompts/03 line 110 `Secret`, which matches P01-13's new registry section-7 row with Secret = yes. Every line named has one text, and P01-15 depends explicitly on P01-13's row being applied with it.",
   "file": "",
   "lines": "",
   "combined": ""
  },
  {
+  "case": "004",
+  "ids": [
+   "P01-13",
+   "P03-06",
+   "P03-15",
+   "P01-15"
+  ],
+  "verdict": "TOGETHER",
+  "what": "P01-15 edits only the rule cells of prompt 03 lines 107 and 110, so the section 4.2 insertions and the line-75 sentence are untouched, as the judge asked. But the rows themselves are written twice: P01-13 adds rows for FOCUS_ROLE, FOCUS_STAGE_RECEIPT, FOCUS_STAGE_COMMAND, FOCUS_PIPELINE_KEY, FOCUS_LOG_FORMAT, FOCUS_GRADING_POLICY_ID and FOCUS_GRIDIRON_POLICY_ID 'with the registry's defaults', while P03-06 (FOCUS_ROLE, after line 83) and P03-15 (the other six) give the exact rows. Applied separately, the rows would be duplicated. They must be applied once, as the combined text below. Nothing conflicts in substance (the defaults agree with registry lines 439, 450, 469, 471 and 472).",
+  "file": "prompts/03_RUNTIME_HOST_AND_SECURITY.md",
+  "lines": "75; section 4.2 table after 83, 86, 87 and 118 (107 and 110 rule cells by P01-15)",
+  "combined": "Line 75 (P01-13): 'The allowlist is the table of `03_POLICY_REGISTRY.md` section 7; every name there is a field of `Settings`, and the table below gives the parse rule of each.' After line 83 (P03-06; P05-10's FOCUS_ENV row may sit beside it): '| `FOCUS_ROLE` | `web` | The process role, exactly the values of `03_POLICY_REGISTRY.md` section 7: `web`, `source`, `app`, `stager`, `signer`, `evaluator`, `retention`, `gridiron`, `dispatcher`, `rates`, `installer` (`BAD_CHOICE`); field `Settings.role`; preflight checks that the credentials present match the role. |'. After line 86 (P03-15): '| `FOCUS_LOG_FORMAT` | `json` | Structured logs. |'. After line 87 (P03-15): '| `FOCUS_GRADING_POLICY_ID` / `FOCUS_GRIDIRON_POLICY_ID` | `grading-demo-v1` / `gridiron-v1` | Active grading and Gridiron bundles (stages 01, 24). |'. After line 118 (P03-15): '| `FOCUS_PIPELINE_KEY` | `ci-<pipeline id>` | Pipeline idempotency key (stage 20). |' and '| `FOCUS_STAGE_COMMAND` / `FOCUS_STAGE_RECEIPT` | none / `ci-receipts/stage.json` | Company staging loader command and receipt path (source role, live; stage 06). |'. P01-13 adds no further prompt-03 rows. Lines 107 and 110: P01-15's rule-cell edits, unchanged."
+ },
+ {
   "case": "005",
   "ids": [
-   "P03-08",
-   "P03-09",
-   "P01-14",
-   "P03-10",
-   "R11a-14"
+   "P01-18",
+   "P08-21"
   ],
-  "verdict": "DISAGREE",
-  "what": "P03-08 and P03-09 carry one identical correction (apply once; different differences, ceiling and code, so not SAME) and it already states the merged text and declares the others' conflicting parts superseded, but the saved rulings P01-14 and P03-10 still carry them: P03-10 makes page 11 line 284 'whole seconds, 1–600' and keeps '<= settings.worker_max_budget_seconds' at prompt 03 line 241 (ceiling 600 by setting) where P03-08 makes the ceiling policy api.command_budget_max_seconds (1800) with no setting; P01-14 makes lines 240-241 one check answering BUDGET_TOO_LARGE for every out-of-range value where P03-09 keeps INVALID_BODY below the minimum; and R11a-14's line-100 wording keeps 'and maximum compute budget' in the setting row that P03-08 removes. P01-14 and P03-10 (and R11a-14's line-100 phrase) must be amended to the combined text below; P03-08's 'No change: registry line 453' means only its own scope, R11a-14's edit of line 453 stands.",
-  "file": "prompts/03_RUNTIME_HOST_AND_SECURITY.md; docs/reference/11_UI_AND_API.md; docs/reference/03_POLICY_REGISTRY.md",
-  "lines": "prompt 03: 100, 240-241, 287, 320; page 11: 251, 279-280, 284, 285; registry 03: 453",
-  "combined": "prompts/03 line 100 -> '| `FOCUS_WORKER_BUDGET_SECONDS` | policy `optimizer.budget_seconds_by_purpose[purpose]` (fallback `optimizer.budget_seconds`) | Default compute budget when a CLI command gives none (API bodies always carry `budget_seconds`, `11` §6); must be <= policy `api.command_budget_max_seconds`. That policy key is the maximum for every command (there is no maximum setting); a request above it is refused with 422 `BUDGET_TOO_LARGE` (never clamped). |'. Lines 240-241 -> 'budget = body.get(\"budget_seconds\")   # required by the body schema of schedule and scenario (11 §6); other kinds store NULL' / 'if budget is not None:' / '    if not (isinstance(budget, int) and budget >= 1): raise ApiError(\"INVALID_BODY\", 422)' / '    if budget > policy.int(\"api.command_budget_max_seconds\"): raise ApiError(\"BUDGET_TOO_LARGE\", 422)   # message names the maximum'. Line 287 -> '| Command budget above policy `api.command_budget_max_seconds` | 422 `BUDGET_TOO_LARGE` naming the maximum (a budget below the minimum is 422 `INVALID_BODY`). |'. Line 320: 'budget 601 → 422.' -> 'budget above policy `api.command_budget_max_seconds` (1801 with the fixture policy) → 422 `BUDGET_TOO_LARGE`.'. docs/reference/11 line 251: '422 `INVALID_BODY`, `TOO_MANY_CANDIDATES`' -> '422 `INVALID_BODY`, `BUDGET_TOO_LARGE`, `TOO_MANY_CANDIDATES`'; lines 279-280: 'a request above the configured maximum is 422 `INVALID_BODY` naming the maximum' -> 'a request above policy `api.command_budget_max_seconds` is 422 `BUDGET_TOO_LARGE` naming the maximum'; line 284: 'budget_seconds\\* (0.1–600)' -> 'budget_seconds\\* (whole seconds, 1 – policy `api.command_budget_max_seconds`)'; line 285: 'budget_seconds\\* (1–600)' -> 'budget_seconds\\* (1 – policy `api.command_budget_max_seconds`)'. docs/reference/03_POLICY_REGISTRY.md line 453: 'Default budget of a command-started compute run; must be <= api.command_budget_max_seconds.' -> 'Default budget of a compute run started without an explicit budget (CLI schedule / scenario / demo-run without --budget-seconds); API bodies always carry budget_seconds (11 section 6); must be <= api.command_budget_max_seconds.'"
+  "verdict": "AGREE",
+  "what": "P01-18's line-75 text now lists all seven codes, with POLICY_VALUE_FORBIDDEN between POLICY_TYPE_MISMATCH and POLICY_MODE_MISMATCH. That is exactly the table order once P08-21 adds its row after line 270 (POLICY_TYPE_MISMATCH), before line 271 (POLICY_MODE_MISMATCH). The two edits touch different lines, and P01-18 depends on P08-21's row, which stays as it is.",
+  "file": "",
+  "lines": "",
+  "combined": ""
  }
 ]

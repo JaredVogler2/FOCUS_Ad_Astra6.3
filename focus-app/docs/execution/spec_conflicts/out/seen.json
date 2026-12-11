@@ -27,13 +27,6 @@
 ],
 "thirds": []
 },
-"final:P01-15": {
-"packet": "packet_001",
-"reports": [
-"P01-15"
-],
-"thirds": []
-},
 "final:P01-27": {
 "packet": "packet_064",
 "reports": [
@@ -61,13 +54,6 @@
 "packet": "packet_003",
 "reports": [
 "P02-04"
-],
-"thirds": []
-},
-"final:P02-05": {
-"packet": "packet_003",
-"reports": [
-"P02-05"
 ],
 "thirds": []
 },
@@ -336,20 +322,6 @@
 ],
 "thirds": []
 },
-"final:P05-01": {
-"packet": "packet_024",
-"reports": [
-"P05-01"
-],
-"thirds": []
-},
-"final:P05-02": {
-"packet": "packet_042",
-"reports": [
-"P05-02"
-],
-"thirds": []
-},
 "final:P05-04": {
 "packet": "rpacket_002",
 "reports": [
@@ -381,13 +353,6 @@
 ],
 "thirds": []
 },
-"final:P05-12": {
-"packet": "packet_018",
-"reports": [
-"P05-12"
-],
-"thirds": []
-},
 "final:P05-13": {
 "packet": "packet_042",
 "reports": [
@@ -413,13 +378,6 @@
 "packet": "packet_018",
 "reports": [
 "P05-20"
-],
-"thirds": []
-},
-"final:P05-22": {
-"packet": "packet_017",
-"reports": [
-"P05-22"
 ],
 "thirds": []
 },
@@ -975,26 +933,10 @@
 ],
 "thirds": []
 },
-"final:P14-14": {
-"packet": "packet_074",
-"reports": [
-"P14-14"
-],
-"thirds": [
-"P14-14"
-]
-},
 "final:P14-21": {
 "packet": "packet_048",
 "reports": [
 "P14-21"
-],
-"thirds": []
-},
-"final:P14-23": {
-"packet": "packet_008",
-"reports": [
-"P14-23"
 ],
 "thirds": []
 },
@@ -2197,14 +2139,6 @@
 ],
 "thirds": []
 },
-"final:P31-07": {
-"packet": "packet_030",
-"reports": [
-"P31-07",
-"X-DEC-10"
-],
-"thirds": []
-},
 "final:P31-08": {
 "packet": "packet_047",
 "reports": [
@@ -2315,13 +2249,6 @@
 "packet": "packet_011",
 "reports": [
 "Q03-05"
-],
-"thirds": []
-},
-"final:Q03-06": {
-"packet": "packet_059",
-"reports": [
-"Q03-06"
 ],
 "thirds": []
 },
@@ -2546,13 +2473,6 @@
 "R09a-12",
 "Y01-01",
 "Y01-02"
-],
-"thirds": []
-},
-"final:Q90-03": {
-"packet": "packet_047",
-"reports": [
-"Q90-03"
 ],
 "thirds": []
 },
@@ -3024,13 +2944,6 @@
 ],
 "thirds": []
 },
-"final:R10-22": {
-"packet": "packet_040",
-"reports": [
-"R10-22"
-],
-"thirds": []
-},
 "final:R10-23": {
 "packet": "packet_006",
 "reports": [
@@ -3407,6 +3320,41 @@
 ],
 "thirds": []
 },
+"final:SO-01": {
+"packet": "packet_075",
+"reports": [
+"SO-01"
+],
+"thirds": []
+},
+"final:SO-05": {
+"packet": "packet_075",
+"reports": [
+"SO-05"
+],
+"thirds": []
+},
+"final:SO-07": {
+"packet": "packet_075",
+"reports": [
+"SO-07"
+],
+"thirds": []
+},
+"final:SP-01": {
+"packet": "packet_076",
+"reports": [
+"SP-01"
+],
+"thirds": []
+},
+"final:SP-02": {
+"packet": "packet_076",
+"reports": [
+"SP-02"
+],
+"thirds": []
+},
 "final:WB-01": {
 "packet": "packet_005",
 "reports": [
@@ -3460,25 +3408,6 @@
 "X-POL-11",
 "P07-15"
 ]
-},
-"final:WB-20": {
-"packet": "packet_060",
-"reports": [
-"WB-20",
-"X-POL-13"
-],
-"thirds": [
-"WB-20",
-"X-POL-13"
-]
-},
-"final:WB-30": {
-"packet": "packet_008",
-"reports": [
-"WB-30",
-"Y03-18"
-],
-"thirds": []
 },
 "final:X-ACC-06": {
 "packet": "packet_022",
@@ -4069,13 +3998,6 @@
 ],
 "thirds": []
 },
-"final:Y09-03": {
-"packet": "packet_048",
-"reports": [
-"Y09-03"
-],
-"thirds": []
-},
 "final:Y09-05": {
 "packet": "packet_057",
 "reports": [
@@ -4312,13 +4234,6 @@
 "reports": [
 "P01-16",
 "P03-18"
-],
-"thirds": []
-},
-"third:P01-18": {
-"packet": "tpacket_011",
-"reports": [
-"P01-18"
 ],
 "thirds": []
 },
@@ -4789,13 +4704,6 @@
 ],
 "thirds": []
 },
-"third:P06-03": {
-"packet": "tpacket_055",
-"reports": [
-"P06-03"
-],
-"thirds": []
-},
 "third:P06-04": {
 "packet": "tpacket_055",
 "reports": [
@@ -5182,13 +5090,6 @@
 "packet": "tpacket_020",
 "reports": [
 "P11-25"
-],
-"thirds": []
-},
-"third:P12-06": {
-"packet": "tpacket_021",
-"reports": [
-"P12-06"
 ],
 "thirds": []
 },
@@ -5751,13 +5652,6 @@
 "packet": "tpacket_062",
 "reports": [
 "P20-37"
-],
-"thirds": []
-},
-"third:P21-02": {
-"packet": "tpacket_064",
-"reports": [
-"P21-02"
 ],
 "thirds": []
 },
@@ -6494,13 +6388,6 @@
 "packet": "tpacket_073",
 "reports": [
 "Q03-12"
-],
-"thirds": []
-},
-"third:Q03-14": {
-"packet": "tpacket_073",
-"reports": [
-"Q03-14"
 ],
 "thirds": []
 },
@@ -7601,6 +7488,34 @@
 "packet": "tpacket_081",
 "reports": [
 "SN-01"
+],
+"thirds": []
+},
+"third:SO-02": {
+"packet": "tpacket_082",
+"reports": [
+"SO-02"
+],
+"thirds": []
+},
+"third:SO-03": {
+"packet": "tpacket_082",
+"reports": [
+"SO-03"
+],
+"thirds": []
+},
+"third:SO-04": {
+"packet": "tpacket_082",
+"reports": [
+"SO-04"
+],
+"thirds": []
+},
+"third:SO-06": {
+"packet": "tpacket_082",
+"reports": [
+"SO-06"
 ],
 "thirds": []
 },

@@ -1,60 +1,7 @@
 [
- {
-  "case": "021",
-  "ids": [
-   "X-DEC-05",
-   "P03-16"
-  ],
-  "verdict": "TOGETHER",
-  "what": "No conflict in substance: the two differences add different setting names (FOCUS_AUTO_PLAN_CHURN versus FOCUS_SQL_PORT, FOCUS_SQL_ODBC_DRIVER, FOCUS_TRUSTED_PROXY_SECRET_REF, FOCUS_GRIDIRON_ENABLED) and neither removes or renames the other's. Both insert rows into the same table, docs/reference/03_POLICY_REGISTRY.md section 7 (lines 436-474). P03-16 places its first four rows nowhere in particular, which could also mean after line 474, where X-DEC-05 inserts its row. P03-16's correction also gives the FOCUS_GRIDIRON_ENABLED row twice, in two wordings (its own and P24-20's), so it must be applied once. Apply as one table edit; the other edits are not touched by the case and stand as proposed: X-DEC-05's row in the prompts/03 section 4.2 Settings table (where FOCUS_SQL_PORT, FOCUS_SQL_ODBC_DRIVER, FOCUS_TRUSTED_PROXY_SECRET_REF and FOCUS_GRIDIRON_ENABLED are already present, lines 91, 93, 110, 117) and P03-16's edit of 12_GRIDIRON line 937.",
-  "file": "docs/reference/03_POLICY_REGISTRY.md",
-  "lines": "section 7 table, lines 443, 459, 461 and 474 (insertions after each)",
-  "combined": "After line 443 (`FOCUS_SQL_HOST / FOCUS_SQL_DATABASE` row) insert: '| `FOCUS_SQL_PORT` | 1433 | SQL Server TCP port. | no |' and '| `FOCUS_SQL_ODBC_DRIVER` | ODBC Driver 18 for SQL Server | Driver name for pyodbc. | no |'. After line 459 (`FOCUS_GRIDIRON_IDENTITY_KEY_REF` row) insert once: '| `FOCUS_GRIDIRON_ENABLED` | true | Registers Gridiron routes, views and the `gridiron_week` step; false leaves every other output byte-identical (A91); Gridiron also needs policy `gridiron.enabled` (12_GRIDIRON §3.4). | no |'. After line 461 (`FOCUS_TRUSTED_USER_HEADER / FOCUS_TRUSTED_GROUPS_HEADER` row) insert: '| `FOCUS_TRUSTED_PROXY_SECRET_REF` | none | trusted_header only (env:NAME or vcap:service/field): when set, every request must carry X-Focus-Proxy-Auth equal to the secret, else 401 UNTRUSTED_PROXY (11 §3.1). | secret ref: yes |'. After line 474 (`FOCUS_AUTO_ACCEPT` row) insert: '| `FOCUS_AUTO_PLAN_CHURN` | false | DEC-24 option (b): automatic evidence-only `PLAN_CHURN` claims for frozen units a late plan moved out of the shift (stage 21); evaluator environment only. | no |'. Do not add FOCUS_WORKER_MAX_BUDGET_SECONDS."
- },
- {
-  "case": "022",
-  "ids": [
-   "SL-02",
-   "SL-03",
-   "P03-19",
-   "P25-15"
-  ],
-  "verdict": "TOGETHER",
-  "what": "The rulings agree that there is one Services object. P03-19 gives it the fields settings, clock, repositories and policies, where policies is the stage-01 PolicySet of planning, grading and gridiron bundles. SL-02 and SL-03 both use services.repositories, and SL-03 adds no field to Services. P25-15 makes live_confirmed a property of GridironPolicy, which SL-03's local gp is, so its substance fits. The edits overlap on prompts/25 lines 219-228: SL-02 and SL-03 make the same rename (services.repo -> services.repositories) on lines 222, 225 and 227. SL-03 rewrites line 223 (services.gridiron_policy -> gp), while P25-15 says 'line 223 unchanged'; read that as 'the live_confirmed test is kept'. SL-03 also leaves the source of gp as a placeholder ('loaded through focus.policy'); under P03-19 that source is services.policies.gridiron. In prompts/29 the edits fall on different lines (SL-02 on 180 and 183, P03-19 on 182 and 184), and P25-15's prompts/24 line 63 addition and SL-03's prompts/20 line 197 change stand as proposed. Apply the prompts/25 parts as one edit.",
-  "file": "prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md",
-  "lines": "50 and 219-228",
-  "combined": "Line 50: 'run_closed_weeks(as_of: datetime, services: Services) -> GridironReceipt' -> 'run_closed_weeks(as_of: datetime, services: Services, run_key: str) -> GridironReceipt'. Lines 219-228 become:\ndef run_closed_weeks(as_of, services, run_key) -> GridironReceipt:\n    gp = GridironPolicy.from_values(services.policies.gridiron.values)        # stage 24; Services carries the stage-01 PolicySet\n    if not services.settings.gridiron_enabled or not gp.enabled: return disabled()\n    receipt = GridironReceipt(as_of=as_of)\n    for league in services.repositories.active_leagues(services.settings.scope_key):\n        if league.mode != \"FIXTURE\" and not gp.live_confirmed:              # true only when gridiron.enabled carries authority owner_decision (stage 24, OD-20)\n            receipt.not_due.append((\"*\", \"GRIDIRON_LIVE_NOT_CONFIRMED\")); continue\n        season = services.repositories.open_season(league.id)\n        revise_frozen_weeks(services, league, season, as_of, receipt)         # §6.6, before advancing\n        for week in services.repositories.weeks(season.id, states=(\"UPCOMING\", \"OPEN\", \"RATING_FROZEN\", \"SIMULATED\")):\n            r = process_week(services, league, season, week, as_of, run_key=run_key)\n(SL-02's prompt-25 part, SL-03's prompt-25 part and P25-15's 'line 223 unchanged' are all replaced by this one edit.)"
- },
- {
-  "case": "023",
-  "ids": [
-   "P03-24",
-   "P03-26",
-   "X-API2-04",
-   "WB-28"
-  ],
-  "verdict": "DISAGREE",
-  "what": "WB-28 and P03-24 decide differently which checks cancel_run passes. P03-24's prompts/03 rule 8 keeps cancel_run under same-origin, CSRF, grants, schema and scope, and exempts it only from idempotency, the run insert and the 202. WB-28 rewrites 11 line 273 to 'Common rules for every command POST except `cancel_run` ...:', which takes cancel_run out of the whole list on lines 273-278, including 'grants checked; scope checked before fetch; body validated against body_schema'. That is the over-broad exemption P03-24's third reader rejected. WB-28's text should instead read: 'Common rules for every POST (`cancel_run` is exempt only from `idempotency_key`, the new `focus.WorkerRun` row and the 202 reply; its row below defines it):'. Separately, P03-26 and X-API2-04 both edit 11 line 293 and fit together, but P03-26's 'reply `cancel_requested`' must be read as X-API2-04's boolean field, never a status; the combined line is given here.",
-  "file": "docs/reference/11_UI_AND_API.md",
-  "lines": "293 (and 273 for the WB-28 fix)",
-  "combined": "Line 293: '| POST | `/runs/{run_id}/cancel` | `cancel_run` | requester or manager | reason (≤ 200) | — | Queued or running → durable cancel request (`CancelRequestedAtUtc`); a worker finishes a queued run as `cancelled` without executing it and a running one at its next checkpoint; finished → 409 `RUN_NOT_CANCELLABLE`. Returns 200 with the run view plus `cancel_requested` (true once `CancelRequestedAtUtc` is set; never a status value). |'. Line 273: 'Common rules for every POST:' -> 'Common rules for every POST (`cancel_run` is exempt only from `idempotency_key`, the new `focus.WorkerRun` row and the 202 reply; its row below defines it):'."
- },
- {
-  "case": "024",
-  "ids": [
-   "P04-02",
-   "P04-07"
-  ],
-  "verdict": "AGREE",
-  "what": "The two corrections touch different lines of the prompts/04 acceptance gate, which I checked in the file. P04-07 rewrites lines 203-204 (container name focus-mssql, and verify_sql_server.sh run through SQLCMD with docker exec). P04-02 rewrites lines 205-208 (migrate --build, --dry-run --catalog live, --apply, --verify) and also lines 39, 55, 62 and 166 and page 10 line 172. Neither rewrites the other's lines, and neither ruling decides a question the other decides. One side note: once P04-02 drops '--target test', the gate no longer says how the migrate commands reach the container P04-07 starts on host port 14333; this is a gap outside both corrections, not a conflict between them."
- },
- {
-  "case": "025",
-  "ids": [
-   "P04-10",
-   "P04-09"
-  ],
-  "verdict": "AGREE",
-  "what": "The corrections do not overlap. P04-10 edits page 10 line 210 (the `schema` job gains --strict) and prompts/01 line 138. P04-09 edits page 10 lines 211-212 (separate table rows) and prompts/04 lines 5, 44, 45 and 209, prompts 05, 06, 21, 24 and 25. Contrary to the judge's note, P04-10 does not edit prompts/04 line 45. One residue: each ruling leaves the job-script part of prompts/04 line 45 to the other, so after P04-09's rename that line still says the `sql_server` job runs 'generate --check --strict', while page 10 puts that check in the `schema` job. P04-10 rules this harmless (BOTH_COMPATIBLE), so it is not a conflict."
- }
+ {"case": "021", "ids": ["X-ACC-09", "X-ACC-15", "P07-16"], "verdict": "AGREE", "what": "The concern of round 2 was the third reading of X-ACC-09, which widened catalog line 134 and prompts/31 line 220 to '07, 13'. X-ACC-09's final ruling withdraws that edit. Its current correction only qualifies A37 on prompts/07 line 10 ('A37 (pool-side cap computation; owned by 13)'), and it leaves 13 line 134 and prompts/31 line 220 unchanged. That follows the convention X-ACC-15 states once (catalog after line 8 and at line 85) and P07-16 applies to C17 on prompts/07 line 9. I checked the prompt: line 9 carries 'Requirement IDs: ... C17, C35' and line 10 carries 'A08, ... A37, ...', so the two header edits touch different lines. No line has two texts, and no correction rests on a ruling that went the other way.", "file": "", "lines": "", "combined": ""},
+ {"case": "022", "ids": ["P08-18", "Y06-04"], "verdict": "SAME", "what": "Both final rulings were reconciled as one question: which BlockedReason is stored on the slot row of a job whose TOTAL_MECHANICS is null or not positive. Both now carry the same recommendation (BOTH_COMPATIBLE, the slot row carries the cause), the same basis and the identical four-part correction (schema/tables/06 lines 586 and 591, prompts/08 line 198, docs/reference/07 line 174). The quoted passages differ (prompt 08 l.198 / prompt 09 l.200 against schema 06 l.586 / ref 07 l.70), but the root cause and the correction are one. They should be folded into one entry so the correction is applied once.", "file": "", "lines": "", "combined": ""},
+ {"case": "023", "ids": ["P09-01", "P09-02"], "verdict": "DISAGREE", "what": "Both corrections edit prompts/09 lines 174-176 and 442, and they still give different texts. P09-01 ends the 174-176 replacement with 'until the owner answers OD-22' and writes '(live effect: OD-22)' on line 442. P09-02 gives 'until the owner answers question Q25 of `04_DECISIONS_AND_LESSONS.md` §8' and '(live effect: owner question Q25, `04` §8)'. P09-01 also still says that P09-02 'adds the OD-22 row to docs/reference/04', a row P09-02 has withdrawn, so that correction rests on something another entry removes. To fix it, put P09-02's Q25 wording into P09-01's two shared lines and its closing sentence; the other edits of P09-01 (lines 265, 423 and 470, prompts/06 line 437, the comment in 11_durations.sql lines 6-7) do not conflict.", "file": "", "lines": "", "combined": ""},
+ {"case": "024", "ids": ["P09-02", "WB-31"], "verdict": "AGREE", "what": "P09-02 was re-ruled to agree with WB-31. It withdraws the 'OD-22 ... Open (tracked here only)' row and adds no OD row and no bundle entry. It registers the question as row Q25 in section 8 of 04 (after Q24 at line 531), with needs_owner still true (BUSINESS). WB-31's edit of 04 line 266 (OD-18 'tracked here only' -> bundle key and gap OD-18) is then not contradicted, and 03 line 380 and 04 lines 242-244 stay true. The two corrections touch different lines of 04, and only P09-02's superseded earlier reasoning still mentions 'like OD-18' (the remaining 'OD-22' wording in P09-01 is case 023).", "file": "", "lines": "", "combined": ""},
+ {"case": "025", "ids": ["P11-10", "P12-13"], "verdict": "SAME", "what": "Both third readings name the same root: prompts 11 and 12 use a 'JobReasons' accumulator, while prompt 06 builds a 'DispositionBook'. Both carry the identical recommendation (B), basis and six-part correction: the prompt 06 line 66 row combined with P12-12, prompts/11 lines 55-57, 114, 123-124, 423-431, 505, 511 and 571-573, and prompts/12 lines 51 and 196. They should be folded into one entry so the correction is applied once. The combined line-66 edit with P12-12 is already given inside that shared correction.", "file": "", "lines": "", "combined": ""}
 ]

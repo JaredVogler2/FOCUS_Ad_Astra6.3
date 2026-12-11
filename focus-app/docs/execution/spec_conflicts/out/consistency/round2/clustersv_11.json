@@ -1,0 +1,61 @@
+[
+ {
+  "case": "051",
+  "ids": [
+   "P03-24",
+   "P03-26",
+   "X-API2-04",
+   "WB-28"
+  ],
+  "verdict": "TOGETHER",
+  "what": "The round-1 conflict is gone: WB-28's line-273 text now reads 'Common rules for every POST (`cancel_run` is exempt only from `idempotency_key`, the new `focus.WorkerRun` row and the 202 reply; its row below defines it):', which is the same exemption that P03-24 writes into prompt 03 rule 8. cancel_run keeps grants, scope and body-schema checks under both, and P03-24's 200 points to page 11 section 6. P03-26 (final) and X-API2-04 both still edit the cancel_run cell of 11 line 293. X-API2-04 builds on P03-26's text word for word, replacing only the closing 'Returns 200.' and making `cancel_requested` a boolean reply field, never a status. Apply them as the one combined row below. Lines 273 (WB-28), prompt 03 l.147-149 and catalog l.275 (P03-24) are not touched by the others.",
+  "file": "docs/reference/11_UI_AND_API.md",
+  "lines": "293",
+  "combined": "| POST | `/runs/{run_id}/cancel` | `cancel_run` | requester or manager | reason (≤ 200) | — | Queued or running → durable cancel request (`CancelRequestedAtUtc`), reply `cancel_requested`; a worker finishes a queued run as `cancelled` without executing it and a running one at its next checkpoint; finished → 409 `RUN_NOT_CANCELLABLE`. Returns 200 with the run view plus `cancel_requested` (true once `CancelRequestedAtUtc` is set; never a status value). |"
+ },
+ {
+  "case": "052",
+  "ids": [
+   "P20-02",
+   "P03-26"
+  ],
+  "verdict": "TOGETHER",
+  "what": "P20-02 (final, re-ruled) still rewrites prompts/20 lines 230-231 ('`run_once(role)` claims one queued run of a kind that role may execute ... writes the result receipt') to route the claim through focus.usp_ClaimWorkerRun and the finish through focus.usp_FinishWorkerRun. P03-26 inserts its cancelled-before-handler clause after 'claims one queued run', in the middle of that same sentence (its 'line 231' is the same sentence, which wraps from l.230). The two do not conflict: usp_FinishWorkerRun allows the status cancelled. They must be applied as one sentence. The rest of line 231 ('; `request_cancel` sets ...') stays.",
+  "file": "prompts/20_PRESHIFT_PIPELINE.md",
+  "lines": "230-231",
+  "combined": "`run_once(role)` claims one queued run of a kind that role may execute through `focus.usp_ClaimWorkerRun` (lease + optimistic version); a claimed run whose `CancelRequestedAtUtc` is set is finished as `cancelled` through `focus.usp_FinishWorkerRun` before its handler starts; otherwise it executes and writes the result receipt through `focus.usp_FinishWorkerRun`"
+ },
+ {
+  "case": "053",
+  "ids": [
+   "X-API2-04",
+   "P03-26"
+  ],
+  "verdict": "TOGETHER",
+  "what": "Both edit the cancel_run cell of 11 line 293. X-API2-04 was rebased onto final P03-26: it keeps P03-26's text, including 'reply `cancel_requested`', and replaces only the closing 'Returns 200.'. It also defines `cancel_requested` as a boolean field of the reply, never a status. The round-1 combined cell, which dropped 'reply `cancel_requested`', is superseded. Apply the combined row below once; it is the same text as in case 051.",
+  "file": "docs/reference/11_UI_AND_API.md",
+  "lines": "293",
+  "combined": "| POST | `/runs/{run_id}/cancel` | `cancel_run` | requester or manager | reason (≤ 200) | — | Queued or running → durable cancel request (`CancelRequestedAtUtc`), reply `cancel_requested`; a worker finishes a queued run as `cancelled` without executing it and a running one at its next checkpoint; finished → 409 `RUN_NOT_CANCELLABLE`. Returns 200 with the run view plus `cancel_requested` (true once `CancelRequestedAtUtc` is set; never a status value). |"
+ },
+ {
+  "case": "054",
+  "ids": [
+   "X-TEST-18",
+   "P04-09"
+  ],
+  "verdict": "AGREE",
+  "what": "The ruling for the X-TEST-18 group (P31-10, reconciled) now gives the new SQL Server test rows of prompts 21, 22 and 23 the marker `sqlserver` (never `sql`) and places them in tests/integration/*_sql.py. P04-09's page-10 line 211 selects exactly those with `pytest -m sqlserver tests --ignore=tests/ui --ignore=tests/sql`, and line 212 excludes them with -m \"not sqlserver\". The edits do not share lines: P31-10 changes prompt 21 l.6 and its tests table, while P04-09 adds -m sqlserver to the command on prompt 21 l.355, the file the new row names. The prompt-31 legend (l.176) is left to X-SET-14 / P05-V01, which both rulings cite to the same name."
+ },
+ {
+  "case": "055",
+  "ids": [
+   "P04-12",
+   "P20-02"
+  ],
+  "verdict": "TOGETHER",
+  "what": "No conflict in substance: P04-12 removes focus.usp_ReadPlanStage from focus_signer's execute list, and P20-02 (re-ruled) still adds the six pipeline-control procedures to that same list (roles.yaml lines 46-47). P04-12 quotes the whole of line 46 and P20-02 appends to the list, so applied one after the other, each breaks the other's anchor. They must be one edit, without usp_ReadPlanStage. P04-12's grant-test line (04_grants_test.sql l.133) and P20-02's new test cases and signer select lines (40-41) do not overlap.",
+  "file": "schema/roles.yaml",
+  "lines": "46-47",
+  "combined": "    execute: [focus.usp_AcceptPlan, focus.usp_FinalizePlanAcceptance, focus.usp_RecordDeliveryObservation,\n              focus.usp_RecordDeliveryReceipt, focus.usp_EnsurePipelineRun, focus.usp_ClaimPipelineStep,\n              focus.usp_CompletePipelineStep, focus.usp_FailPipelineStep, focus.usp_ClaimWorkerRun, focus.usp_FinishWorkerRun,\n              \"focus.ufn_*\"]"
+ }
+]

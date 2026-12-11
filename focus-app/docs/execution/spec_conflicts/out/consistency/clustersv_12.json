@@ -2,57 +2,67 @@
  {
   "case": "056",
   "ids": [
-   "P12-13",
-   "P12-12"
+   "P21-02",
+   "Y11-V01"
   ],
-  "verdict": "TOGETHER",
-  "what": "No conflict in substance: P12-12 moves propagate out of readiness.py into prompt 11's graph module (step 12 of the build order), and P12-13 renames JobReasons to DispositionBook and adds to prompt 06's DispositionBook the query/add methods that prompt 11's propagate calls, so the two fit. But both corrections edit the same row, prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md line 66 (P12-13 widens the DispositionBook method list, P12-12 deletes '`propagate(book, hard_edges, topo_order)`;'), so they must go in as one edit. P12-12's edit of lines 228-229 and P12-13's renames in prompts 11/12 do not overlap. P11-10 (third:020), not in this case, also adds read queries to the same DispositionBook list on line 66 and must be merged into the same edit.",
-  "file": "prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md",
-  "lines": "66 (row focus/data/readiness.py)",
-  "combined": "| `focus/data/readiness.py` | `Gap` (code, scope, effect, dataset, decision_ref, line, entity_key, detail); `GAP_CATALOG: Mapping[str, GapSpec]` (exactly §8 of the reference); `DispositionBook` (`add(job, disposition, reason)`, `flag_executable_only(job, reason)`, `flag_conditional(job, reason)`, `final(job)`, and for prompt 11 §6.7 `unschedulable(job)`, `executable_only_any(job)`, `conditional_any(job)`, `add_blocked/add_executable_only/add_conditional(job, reason) -> bool` (True when the set grew)), precedence `VERIFIED_COMPLETE > EXCLUDED > QUARANTINED > BLOCKED > ADMITTED`; `open_decision_gaps(policy, mode) -> list[Gap]`; `sequence(gaps) -> list[ReadinessGapRow]` |"
+  "verdict": "AGREE",
+  "what": "Both rulings agree in substance: P21-02's third reading explicitly accepts Y11-V01 (an unresolved job/phase reference is quarantined as UNKNOWN_PHASE) and adds only PLAN_NOT_OF_RECORD, BAD_DECISION and BAD_CAUSE on prompts/21 lines 278, 280, 281 (R04-02 takes line 277). Y11-V01 names no line for UNKNOWN_PHASE in the list (lines 272-282); its natural place is line 276 after `PHASE_REQUIRED` (or line 273 after `BAD_PHASE_KIND`), neither of which P21-02 or R04-02 edits, so no shared-line edit arises. Recommend Y11-V01's correction name that place: line 276 '`SEGMENTS_UNEXPECTED`, `PHASE_REQUIRED`,' -> '`SEGMENTS_UNEXPECTED`, `PHASE_REQUIRED`, `UNKNOWN_PHASE`,'; only if it were put on line 278, 280 or 281 would the two have to be applied as one edit.",
+  "file": "",
+  "lines": "",
+  "combined": ""
  },
  {
   "case": "057",
   "ids": [
-   "P13-02",
-   "P13-01"
+   "P22-09",
+   "R08-03"
   ],
-  "verdict": "AGREE",
-  "what": "Both rulings read prompt 13 the same way (recommend B): the OT window is exactly ot_cap wide (prompt 07 line 433, page 07 lines 371-373) and the window check runs first, so A35 without authorization and A36 at 491 both give OUTSIDE_ADMITTED_WINDOW. Their corrections touch different lines (P13-01: lines 307-308 and 359; P13-02: lines 310 and 360 and prompt 18 line 318), checked in the file, so nothing overlaps. P13-02 also keeps OT_CAP reachable through a hand-built test window; P13-01 does not need the same for REGULAR_CAP, which does not contradict it."
+  "verdict": "SAME",
+  "what": "R08-03 (schema example codes OPEN_WINDOW and FEED_NOT_CERTIFIED at schema/tables/12_focus_performance.yaml line 42 vs page 08's WINDOW_OPEN and COVERAGE_<FEED>_<STATUS>) is wholly contained in P22-09, whose reason and correction already cover the same line-42 codes on the same basis (page 08 owns the vocabulary; recommend page 08 / A in both). Both rulings agree; their line-42 texts differ only in P22-09's 'Codes of 08 section 9, e.g.' versus R08-03's 'Codes, e.g.' (same list, same order). Fold R08-03 into P22-09 and apply line 42 once, with P22-09's wording, together with P22-09's lines 20 and 141 and one generate step.",
+  "file": "schema/tables/12_focus_performance.yaml",
+  "lines": "42",
+  "combined": "- StatusReasons nvarchar(400) NULL | Codes of 08 section 9, e.g. NO_OBLIGATION_PLAN, NO_PLAN, ALL_EXCUSED, COVERAGE_<FEED>_<STATUS>, WINDOW_OPEN, OFFPLAN_OOS_CLASSIFICATION_UNKNOWN, MIXED_POLICY."
  },
  {
   "case": "058",
   "ids": [
-   "Y07-06",
-   "P14-01",
-   "R09c-03",
-   "P14-06",
-   "P14-22"
+   "SP-01",
+   "P25-11",
+   "R10-14",
+   "SO-04",
+   "X-CLI-13",
+   "Q07-07",
+   "R02-04",
+   "R10-07"
   ],
-  "verdict": "DISAGREE",
-  "what": "P14-22's correction (prompt 14 line 462) stores an UNSUPPORTED line as CostState UNKNOWN with CostUnknownReason = UNSUPPORTED_TERM, 'the specific code stays in the snapshot economics row'. It rests on schema 09 line 411 and page 05 line 197 listing UNSUPPORTED_TERM. Y07-06 removes UNSUPPORTED_TERM from exactly those lines and stores the S07 first-cause code (e.g. UNSUPPORTED_CURVE) whenever economics are UNKNOWN or UNSUPPORTED, saying prompt 14 needs no change, so the same aircraft gets reason UNSUPPORTED_TERM under one and UNSUPPORTED_CURVE under the other. P14-22's projection text should say 'UNSUPPORTED -> UNKNOWN with CostUnknownReason = the S07 first cause (e.g. UNSUPPORTED_CURVE)'; its CostState mapping and ZERO rule agree with Y07-06. Also TOGETHER: R09c-03 and P14-06 both rewrite docs/reference/09_DATA_SOURCES.md line 831 with different wording; combine as '`due.basis = CS_PLANNING_PROXY` (else every line UNKNOWN with `DUE_POLICY_UNSUPPORTED`).'. Both add the identical DUE_POLICY_UNSUPPORTED row after prompt 14 line 482, which must be added only once. P14-01 (05 line 234, TERM_VERSION_CONFLICT) holds as Y07-06 assumes."
+  "verdict": "TOGETHER",
+  "what": "No conflict in substance with the primary SP-01 correction, but three corrections edit page 10 line 188 (R10-14 and SO-04 the options cell, SP-01 the role cell). Three also edit prompt 25 line 54: SP-01 inserts a parenthesis 'after [--enqueue]', SO-04 adds [--idempotency-key K] and X-CLI-13 changes the replay exit code. Inserted literally, SP-01's parenthesis would break the code span and SO-04's anchor, so it goes after the closing backtick. Line 187 (P25-11, Q07-07, R02-04, R10-07) already carries one identical text and SP-01 does not touch it. Page 12 lines 569 (SO-04) and 570 (SP-01) are separate lines and both edits apply. SP-01's 'alternative of equal effect' (delete [--enqueue] at page 12 lines 62 and 570 and prompt 25 line 54) must be struck: it would undo R10-14's `--enqueue` on line 188 and page 12 lines 61-63, and SO-04's line-54 text.",
+  "file": "docs/reference/10_PIPELINE_AND_OPERATIONS.md; prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md",
+  "lines": "188; 54",
+  "combined": "docs/reference/10_PIPELINE_AND_OPERATIONS.md line 188: '| `gridiron-week` | `--week YYYY-Www` \\| `--closed`, `--rebuild`, `--enqueue`, `--as-of T`, `--idempotency-key K` (default: `command|<week id or closed>|<as-of>`; TriggerKind COMMAND) | gridiron (`--enqueue`: app) | evidence/ratings/games/standings receipt ([12](12_GRIDIRON.md)) |'. prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md line 54: '| CLI | `python -m focus.cli gridiron-week --week YYYY-Www \\| --closed [--rebuild] [--enqueue] [--as-of T] [--idempotency-key K]` (enqueue through `focus.workers.enqueue` under the app role, not the gridiron login); `gridiron-replay --fixture GFX-… [--revision n]` (re-simulate from stored seed, ratings and lineups; compare `PlayLogSha`, `BoxScoreSha`; exit 2 on mismatch); `gridiron-calibrate --games 10000 --seed 2601027 [--out evidence/25/]`; `gridiron-erase --player GPL-… --request-id R` (retention role). |'"
  },
  {
   "case": "059",
   "ids": [
-   "R09b-03",
-   "P14-01",
-   "R05-06",
-   "P14-08"
+   "P31-07",
+   "WB-20"
   ],
-  "verdict": "SAME",
-  "what": "R05-06 has the same root cause as P14-08 (lower-case selector names where the stored, exactly matched values are AIRCRAFT_OVERRIDE/CONTRACT/CUSTOMER_MODEL), and its only correction (05 line 34) is identical to P14-08's, whose reason already covers 05:34. So R05-06 should be folded into P14-08. Also TOGETHER: R09b-03 rewrites the last sentence of the same docs/reference/05_ECONOMIC_OBJECTIVE.md line 34 and P14-08/R05-06 rewrite the selector names earlier on it, so line 34 must be one edit (combined text below). The sentences do not conflict, and none of the other edits overlap: P14-01 is line 234, R09b-03 is 01 yaml line 692 and 14_SYNTHETIC_FIXTURES 37-38, and P14-08 is 01 yaml line 670.",
-  "file": "docs/reference/05_ECONOMIC_OBJECTIVE.md",
-  "lines": "34 (row 'Term resolution', third cell)",
-  "combined": "Exactly one current mapping revision, one active scenario revision, one effective term per aircraft by **selector precedence `AIRCRAFT_OVERRIDE` > `CONTRACT` > `CUSTOMER_MODEL`**, matched on exact keys/bytes/lengths and effectivity. Missing → unknown. Within the winning precedence the highest `TermVersion` is used; two effective candidates sharing that highest version → **ambiguous → unknown** (`TERM_VERSION_CONFLICT`), never resolved by row order. |"
+  "verdict": "AGREE",
+  "what": "Both rulings now carry character-for-character the same whole-line text for docs/reference/03_POLICY_REGISTRY.md line 380, and each says to apply it once. That text is WB-20's criterion (authority `open_decision`) with P31-07's pointer to 04 §8 and the keyless decisions given as examples. The old text they replace matches the file today. P31-07's other edit (prompts/31 lines 90-91) is not touched by WB-20, and no part rests on an open owner question. They remain two differences (release list vs registry sentence), not SAME.",
+  "file": "",
+  "lines": "",
+  "combined": ""
  },
  {
   "case": "060",
   "ids": [
-   "R09b-03",
-   "P14-01"
+   "Q02-10",
+   "Q02-V01"
   ],
   "verdict": "AGREE",
-  "what": "The concern was that the reason-code correction (R05-03, now part of P14-01) might decide what counts as ambiguous while R09b-03 was still with the owner. R09b-03 is now ruled without the owner (highest TermVersion wins, only a shared top version is TERM_VERSION_CONFLICT), and P14-01's T8 code TERM_VERSION_CONFLICT matches that rule and the code R09b-03 itself writes into line 34. Their corrections touch different lines (05:34 and others vs 05:234), and R09b-03 explicitly leaves line 234 to P14-01."
+  "what": "Y05-03 (group Q02-10) asks for two NOT EXISTS clauses in sql/programmability/09_retention.sql (current source head; plan accepted in the last 30 days), next to the existing current-plan-head clause. Q02-V01's combined text for lines 68-69 contains exactly those two clauses plus the existing one and labels which is whose. It matches the file's current lines 68-69, and its comment edit (lines 56-57) describes both exemptions. The schema and page edits of Y05-03 say the same rule, so the corrections agree. To avoid adding the clauses twice, Y05-03's prose edit of 'lines 66-69' should be applied as Q02-V01's combined text, once.",
+  "file": "",
+  "lines": "",
+  "combined": ""
  }
 ]

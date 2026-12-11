@@ -1,0 +1,58 @@
+[
+ {
+  "case": "091",
+  "ids": [
+   "P11-10",
+   "P12-13",
+   "P12-12"
+  ],
+  "verdict": "SAME",
+  "what": "P11-10 and P12-13 are one difference with a word-for-word identical correction (see case 092) and should be folded into one entry. With P12-12 there is no conflict in substance but a TOGETHER: both rewrite the prompt 06 line 66 readiness.py row (P11-10/P12-13 extend the DispositionBook interface, P12-12 deletes '`propagate(book, hard_edges, topo_order)`; '); the combined row already given in the P11-10/P12-13 correction applies both changes correctly (checked against the current line 66), and P12-12's separate lines 228-229 edit is untouched. The rulings also fit: P12-12 moves propagate to prompt 11's signature, whose `reasons` parameter P11-10/P12-13 retype to DispositionBook.",
+  "file": "prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md",
+  "lines": "66 (plus P12-12's separate edit of lines 228-229)",
+  "combined": "| `focus/data/readiness.py` | `Gap` (code, scope, effect, dataset, decision_ref, line, entity_key, detail); `GAP_CATALOG: Mapping[str, GapSpec]` (exactly §8 of the reference); `DispositionBook` (reasons kept per job and class in insertion order; `add(job, disposition, reason) -> bool`, `flag_executable_only(job, reason) -> bool`, `flag_conditional(job, reason) -> bool` (each True when the job's reason set grew), `final(job)`; read queries `unschedulable(job)` (the job has a QUARANTINED, EXCLUDED or BLOCKED reason, `09_DATA_SOURCES.md` §2.7), `executable_only_any(job)`, `conditional_any(job)`), precedence `VERIFIED_COMPLETE > EXCLUDED > QUARANTINED > BLOCKED > ADMITTED`; `open_decision_gaps(policy, mode) -> list[Gap]`; `sequence(gaps) -> list[ReadinessGapRow]` |"
+ },
+ {
+  "case": "092",
+  "ids": [
+   "P11-10",
+   "P12-13"
+  ],
+  "verdict": "SAME",
+  "what": "Same root (prompts 11/12 name a JobReasons accumulator that stage 06 builds as DispositionBook) and the corrections now in force are character-for-character identical (checked), resolving the round-1 incompatibility: one interface with prompt 06's names, bool-returning add/flag_executable_only/flag_conditional, single-job queries unschedulable/executable_only_any/conditional_any, and prompt 11 call sites mapped to them. Fold into one entry; its line 66 edit must still be applied as one with P12-12 (case 091)."
+ },
+ {
+  "case": "093",
+  "ids": [
+   "P11-13",
+   "P11-16",
+   "X-RC-20"
+  ],
+  "verdict": "TOGETHER",
+  "what": "The name clash is settled: all three now use PART_EVENT_UNKNOWN (schema, rank 2) - P11-13 renames prompt 11 lines 149 and 645, and P11-16 and X-RC-20 carry the word-for-word identical line 920 edit with the same placement. That shared line 920 edit must be applied once (both anchors occur exactly once in the current line), together with P11-13's prompt 11 rename. X-RC-20's separate line 907 edit (CONCURRENCY_MODE_UNADMITTED) is untouched; P11-16 is the INFO subset of X-RC-20.",
+  "file": "docs/reference/09_DATA_SOURCES.md",
+  "lines": "920",
+  "combined": "| Notes (INFO, counted): `EDGE_HARDNESS_DUPLICATE`, `EDGE_TYPE_UNSUPPORTED_ADVISORY`, `EDGE_NOT_BRIDGEABLE`, `REWORK_CHILD_NOT_IN_CENSUS`, `ROOT_CLOSURE_REOPENED`, `SEQUENCE_VIOLATION`, `IN_PROGRESS_CONTINUATION_HOLD`, `IN_PROGRESS_CLOSURE_HOLD`, `WORK_PROGRESS_NOT_IN_WORK`, `BUYOFF_JOB_NOT_IN_CENSUS`, `BUYOFF_ROW_MISSING`, `BUYOFF_STANDARD_DEFAULTED`, `INSPECTION_COUNT_MISMATCH`, `PART_EVENT_RECORD_UNKNOWN`, `PART_EVENT_UNKNOWN`, `PART_REOPEN_WITHOUT_RECEIPT`, `REQ_CERT_NOT_Y`, `HOLDING_PERSON_UNKNOWN`, `HOLDING_CERT_BLANK`, `HOLDING_EVENT_UNKNOWN`, `CERT_CODE_TOO_LONG_TO_HOLD`, `ALTERNATIVE_UNAPPROVED`, `ELIGIBILITY_MATRIX_DISAGREES`, `AVAILABILITY_EXCEPTION_UNUSABLE`, `CARRY_IN_PERSON_UNKNOWN`, `CARRY_IN_KIND_UNKNOWN`, `CARRY_IN_UNAVAILABLE`, `SCOPE_ADMISSION_UNKNOWN`, `MAPPING_ROWCOUNT_MISMATCH`, `CAP_FIELD_NOT_APPLIED`, `ASSUMED_PLANNING_TERM`, `TERM_AUTHORITY_UNPROVEN`, `CHECKPOINT_SEQUENCE_CONFLICT` | as raised | INFO | — | §4 |"
+ },
+ {
+  "case": "094",
+  "ids": [
+   "X-RC-20",
+   "P11-13"
+  ],
+  "verdict": "AGREE",
+  "what": "The escalated change has been made: X-RC-20's final correction now inserts PART_EVENT_UNKNOWN (not PART_EVENT_KIND_UNKNOWN) into 09 line 920, keeping its placement and its line 907 edit, and P11-13 renames prompt 11 lines 149 and 645 to the same schema name. They edit different files; the shared line 920 application is covered in case 093."
+ },
+ {
+  "case": "095",
+  "ids": [
+   "P11-14",
+   "X-RC-04"
+  ],
+  "verdict": "TOGETHER",
+  "what": "No conflict any more: both rulings now give the same one text for schema/tables/09_focus_publication.yaml line 374 (REQUIREMENTS_UNKNOWN and CYCLE, as in the 09 section 8 catalog), so X-RC-04 no longer writes back CYCLE_DETECTED. The edits still meet on that line and must be applied once, then python tools/schema_tool.py generate (regenerating sql/ddl/09_focus_publication.sql and docs/sql/09_focus_publication.md); P11-14 keeps its separate 06_SCHEDULING_CONSTRAINTS.md line 132 edit (CYCLE_DETECTED -> CYCLE).",
+  "file": "schema/tables/09_focus_publication.yaml",
+  "lines": "374 (then regenerate)",
+  "combined": "      - ReasonCode varchar(64) NULL | First reason (required unless SCHEDULED or VERIFIED_COMPLETE), e.g. PART_NOT_RECEIVED, REQUIREMENTS_UNKNOWN, CYCLE."
+ }
+]

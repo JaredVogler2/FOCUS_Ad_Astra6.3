@@ -1,0 +1,61 @@
+[
+ {
+  "case": "031",
+  "ids": [
+   "R09a-01",
+   "P02-07"
+  ],
+  "verdict": "SAME",
+  "what": "Both rest on the same root cause, the four-part `JobKey(site, program, LINE_NUMBER, SOI)` of docs/reference/09_DATA_SOURCES.md line 76 against the full key of D-07/schema 05 line 94/prompts/02 lines 81-82. Both now recommend the full eight-field key (R09a-01: B; P02-07: BOTH_COMPATIBLE, with the four-part forms corrected), both are BEHAVIOR/HISTORY, and R09a-01's only correction is item (3) of P02-07; R09a-01 should be folded into P02-07. The two line-76 texts differ only in wording (R09a-01 adds '(D-07)' and '(no job dataset carries one today)' and says 'full key' where P02-07 says 'full eight-field key'), so the folded entry carries one combined text for that line, given below.",
+  "file": "docs/reference/09_DATA_SOURCES.md",
+  "lines": "76",
+  "combined": "'`JobKey(site, program, LINE_NUMBER, SOI)` where SOI is' -> '`JobKey(site, program, LINE_NUMBER, SOI, revision, operation, effective_from, effective_to)` (D-07) - the last four are None wherever the dataset has no such column (no job dataset carries one today), and the id is always the hash of the full eight-field key - where SOI is'"
+ },
+ {
+  "case": "032",
+  "ids": [
+   "P02-14",
+   "P07-05"
+  ],
+  "verdict": "AGREE",
+  "what": "The round-1 conflict is settled. Both rulings now give word-for-word the same texts for prompts/10 line 164 and prompts/07 lines 182, 317 and 589, and both keep `calendars_cs` as the step name, writing the sections `calendars` and `cs_facts`. P07-05 relies on P02-14's prompt-06 edits (a mapping-valued StepResult at line 67, `ctx.sections.update(result.sections)` at line 227, rule 9 listing `calendars_cs` 10 with its sections), and P02-14 makes exactly those edits; P02-14 no longer renames line 317."
+ },
+ {
+  "case": "033",
+  "ids": [
+   "P02-19",
+   "P02-26",
+   "P18-08",
+   "P29-10",
+   "P15-17",
+   "P17-01"
+  ],
+  "verdict": "AGREE",
+  "what": "Both round-1 conflicts are gone. prompts/29 line 47 now gets one `orchestrator.plan(...)` text in P02-26, P15-17 and P29-09, P15-17's direct `MaxOptimizer(...).run()` is dropped, and P29-10's line-48 text says the validation runs inside `plan`; prompts/15 line 452 now reads 'stage 20 calls stage 17's `plan`' in both P15-17 and P17-01. Each shared line also has one identical text: prompts/02 lines 196-197 (the same combined text in P02-19, P02-26, P29-10 and P15-17), and prompts/20 lines 35 and 188 (the same text in P02-26, P15-17 and P17-01). P18-08 edits only prompts/19 lines 107/110/115 and prompts/20 lines 37 and 189, which are separate table rows (checked), and its validator form matches the validator half of 02:196-197. Side note, not a conflict between rulings: the stage-20 `validate_executable` row (line 189, P18-08) keeps a second FINAL validation after `plan()`, which already FINAL-validates."
+ },
+ {
+  "case": "034",
+  "ids": [
+   "P15-17",
+   "P29-09",
+   "P02-26",
+   "P17-01",
+   "P02-19"
+  ],
+  "verdict": "AGREE",
+  "what": "What was asked holds. The prompts/02 lines 196-197 text is character-identical in all five corrections; prompts/20 lines 35 and 188 are identical in P15-17, P02-26 and P17-01; prompts/15 line 452 is identical in P15-17 and P17-01; and prompts/29 line 47 is identical in P15-17, P29-09 and P02-26. Each line is applied once."
+ },
+ {
+  "case": "035",
+  "ids": [
+   "P15-17",
+   "P29-09",
+   "P02-26",
+   "P17-01",
+   "P02-19",
+   "P29-10"
+  ],
+  "verdict": "AGREE",
+  "what": "All six now name stage 17's `orchestrator.plan(ctx, services, *, purpose, requested_mode, budget)` over `MaxOptimizer.run` as the one entry point for every consumer. P15-17's direct `MaxOptimizer` call and its CLI reading of 15:452 are dropped, and P29-09's correction says `orchestrator.plan`, not `planning.plan`. P29-10's line-48 text says the validation runs inside stage 17's `plan`, consistent with the shared line-47 text. Recommendations point the same way (building stages 15/17 for the optimizer, stage 18 for the validator)."
+ }
+]

@@ -1,0 +1,69 @@
+[
+ {
+  "case": "196",
+  "ids": [
+   "R10-09",
+   "Q06-11",
+   "R03-08"
+  ],
+  "verdict": "AGREE",
+  "what": "The lock conflict is resolved: R10-09 rewrites page 10 lines 351-352 to say every purge procedure except focus.usp_PurgeTwinCells sets SESSION_CONTEXT and takes a lock, and Q06-11 now adds only the corrected @eligible count and one BEGIN/COMMIT TRANSACTION, explicitly no sp_getapplock and no session context, keeping Kind 'PLAN_READ_MODEL' on line 165 as R10-09 requires. R03-08 no longer asks the owner (needs_owner false) and carries the same keep texts as R02-04, and 03_focus_control.yaml line 267 has one combined text in both R10-09 and R02-04. R10-09's line-344 append (twin cells and builds under retention.analytics_keep_days) fits R03-08's registry line 206 text, which keeps that key. The minimum of 7 days that R10-09's page text gives matches the twin purge's own check (09_retention.sql line 152).",
+  "file": "",
+  "lines": "",
+  "combined": ""
+ },
+ {
+  "case": "197",
+  "ids": [
+   "R10-09",
+   "Q06-11"
+  ],
+  "verdict": "AGREE",
+  "what": "Both say the twin-cell purge takes no lock. Q06-11's correction now drops sp_getapplock and SESSION_CONTEXT and keeps only the fixed count and one transaction, which is exactly what R10-09's page-10 text for lines 351-352 describes ('focus.usp_PurgeTwinCells does neither'). R10-09 now has a single append text for page 10 line 344. Both corrections touch different files (page 10 and 09_retention.sql).",
+  "file": "",
+  "lines": "",
+  "combined": ""
+ },
+ {
+  "case": "198",
+  "ids": [
+   "Q06-12",
+   "Q90-08"
+  ],
+  "verdict": "AGREE",
+  "what": "Both corrections still edit schema/tables/04_focus_source_runs.yaml line 212, but now with the identical text 'retention: forever (D-21; only the snapshot projections are purged, kind SNAPSHOT_PROJECTION)'. Q06-12 marks it as 'ONE edit with Q90-08', so the line has one text and is edited once. Both rule B on D-21 with no owner question. They are not the same difference: Q90-08 covers only scenario snapshots, while Q06-12 mainly covers the analytics tables.",
+  "file": "",
+  "lines": "",
+  "combined": ""
+ },
+ {
+  "case": "199",
+  "ids": [
+   "R03-08",
+   "R02-04",
+   "Y03-14",
+   "Q06-12",
+   "Y12-04",
+   "R10-10"
+  ],
+  "verdict": "SAME",
+  "what": "Keep is now settled the same way everywhere and there is no disagreement left. R03-08, R02-04, Y03-14, Q06-12 and Y12-04 all have needs_owner false. They give identical texts for the lines they share: 03_focus_control.yaml lines 83/230/232; registry rows 202-205 and the bundle keys; counts 156/283/121; registry line 206; and 13_focus_analytics.yaml lines 45/120/157/203. R10-10 stays the only owner question with default (b), and R02-04 adds '--legal-hold FILE' to line 187 only if the answer is (a). But Q06-12 and Y12-04 are one and the same difference under two ids: the same four analytics tables, the same D-21 root cause and the same correction texts (Q06-12 adds only the line-212 edit shared with Q90-08). Each final judge states 'This report and Y12-04 / Q06-12 are the same difference', yet they remain separate entries and should be folded. Two more overlaps, by their own judges: Y03-14 is the worker-run/outbox part of R02-04 with the same texts, and R03-08 is wholly covered by R02-04 plus Q06-12/Y12-04.",
+  "file": "",
+  "lines": "",
+  "combined": ""
+ },
+ {
+  "case": "200",
+  "ids": [
+   "R03-08",
+   "R02-04",
+   "Y03-14",
+   "Q06-12"
+  ],
+  "verdict": "SAME",
+  "what": "The owner preemption is gone: R03-08 now has needs_owner false and takes only alternative (a). Registry line 206 has one text in both R03-08 and Q06-12: 'Twin builds and twin cells (rebuildable); scenarios and explanations are kept (D-21).' The YAML lines and registry/bundle deletions carry identical texts in all four entries, and Y03-14 now deletes rows 204-205 now instead of keeping them as 'reserved'. However, Y03-14's own final judge says it 'is the worker-run and outbox part of the difference ruled under R02-04 (same lines, same rule)', and its correction repeats R02-04's texts, so it should be folded into R02-04 as the other partial reports (R03-12, R10-08, Y03-11 ...) were. R03-08's judge likewise says it is not a separate difference: it is R02-04 plus Q06-12/Y12-04.",
+  "file": "",
+  "lines": "",
+  "combined": ""
+ }
+]
