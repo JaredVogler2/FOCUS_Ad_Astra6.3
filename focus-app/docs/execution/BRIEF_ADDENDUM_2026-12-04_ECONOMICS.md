@@ -15,12 +15,19 @@ Words used below:
 - **Minor model**: 787-8, 787-9 or 787-10 (stored as 8, 9 or 10).
 - **Daily rate**: the dollars one late day of one aircraft costs in the plan. Cost = daily rate × minutes late ÷ 1,440.
 - **Due**: planned unload at control station 744 plus 2 days, to the end of that local day.
+- **Census line**: an aircraft line in a planning run's data snapshot, that is "every line with any non-complete job at
+  the cut" (`schema/tables/05_focus_snapshot_work.yaml:15`); every such line gets one economics row.
+- **Term row**: one row of the company's economics data that gives the daily rate for a customer code and minor model
+  (or for one line or one contract).
+- **Unpriced**: no daily rate can be found for the aircraft; its late cost is shown as unknown, never as zero.
+- **Stage**: one numbered step of the build plan (`prompts/NN_*.md`); the stage that builds a part owns it.
 
 Every statement about the specification gives the file (path from the repository root) and line. Line numbers are
 those of the specification commit `d6ba4aaa`; no specification file outside `focus-app/` has changed since (checked with
-`git diff --name-only d6ba4aa HEAD`, HEAD `6dc2adc`). All numbers were recomputed from the primary files with exact
-arithmetic (`decimal.Decimal`, `fractions.Fraction`). "Observation from the rows" marks an arithmetic relation proven
-from the files; it is never a claim about how the owner made a figure.
+`git diff --name-only d6ba4aa HEAD` at HEAD `6dc2adc` and again at `c5088e6`, the commit that added this record).
+Files under `focus-app/` are cited as they stand at that HEAD. All numbers were recomputed from the primary files with
+exact arithmetic (`decimal.Decimal`, `fractions.Fraction`). "Observation from the rows" marks an arithmetic relation
+proven from the files; it is never a claim about how the owner made a figure.
 
 ## 1. The owner's words
 
@@ -34,7 +41,8 @@ from the files; it is never a claim about how the owner made a figure.
 ## 2. Answer in short
 
 1. The specification already defines the table: `focus.SnapshotAircraftEconomics`, one row per aircraft line, with
-   customer code, minor model, operator, daily rate and due (`schema/tables/07_focus_snapshot_economics.yaml:7`, `:17`).
+   customer code, minor model, operator, daily rate and due (`schema/tables/07_focus_snapshot_economics.yaml:7`, `:17`,
+   `:29-30`, `:38`, `:48`, `:52`).
 2. The repository holds the owner's rate table (94 rates, 63 operators), a 12-code customer list, and an earlier
    ticket-revenue file with seats, fares and open orders for those 12 customers (509 open orders).
 3. It does not hold the real line-to-customer assignment, rates for Qatar Airways 787-10 and Turkish Airlines 787-10
@@ -42,8 +50,9 @@ from the files; it is never a claim about how the owner made a figure.
 4. The specified dashboard and API do not show customer and minor model next to the rate on one per-line table. A
    small addition is proposed (section 6a).
 5. The daily rate in force stays the owner's 2026-11-11 choice, column `daily_airline_economic_proxy_usd` (D-31). The
-   addendum's seats-times-price description matches the earlier ticket-revenue file, not that column. Whether it
-   changes D-31 is asked once (BA-1); until the owner answers, nothing changes.
+   addendum describes a seats-times-price figure; of the repository's files, only the earlier ticket-revenue file holds
+   seats and fares (observation from the rows, section 4), and the owner's rate table has no seat or fare column.
+   Whether the addendum changes D-31 is asked once (BA-1); until the owner answers, nothing changes.
 
 ## 3. Clause by clause
 
@@ -77,8 +86,8 @@ X-20 "Ticket-revenue rates … The decisions win; reports are historical." (`doc
 
 **How the two money columns of the owner's rate table relate (observation from the rows).** In all 94 rows,
 `daily_airline_economic_proxy_usd` = 0.15 × `expected_ticket_sales_usd_per_day` + K, rounded half-up to cents, with
-K = 6,000 for 787-8, 7,400 for 787-9 and 8,000 for 787-10. Half-up rounding reproduces 94 of 94 rows; half-even
-reproduces 80. So the daily rate is between 16.5713% (British Airways 787-10) and 17.8556% (Air Premia 787-9) of the
+K = 6,000 for 787-8, 7,400 for 787-9 and 8,000 for 787-10. Half-up rounding (halves of a cent rounded up) reproduces
+94 of 94 rows; half-even rounding (halves rounded to the even cent) reproduces 80. So the daily rate is between 16.5713% (British Airways 787-10) and 17.8556% (Air Premia 787-9) of the
 expected daily ticket sales on the same row; put the other way, expected sales are 5.6005 to 6.0345 times the rate.
 The 94 rows give 91 different ratios, so the rate is not a fixed share. The repository does not say how the owner made
 either column; the only statement is "supplied 2026-11-11, derived from public data" (`fixtures/economics/README.md:5`).
@@ -163,15 +172,17 @@ minor model come from (the aircraft mapping or the job rows) is not stated in th
 
 ### Data flow
 
-1. **The owner's files are stored.** Stage 06 builds `RateTableStore` and `rates load` (role `focus_rate_loader`)
-   (`prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md:72-73`; `docs/reference/09_DATA_SOURCES.md:816-822`). The rows land in
-   `focus.EconomicRateTable`, `focus.EconomicRate` and `focus.EconomicCustomerOperator`. Only the rate column is a
-   stored column; the other columns survive only inside the compressed file bytes (`PayloadGzip`,
-   `schema/tables/07_focus_snapshot_economics.yaml:142`), and a CHECK pins the column: "RateColumn =
+1. **The owner's files are stored.** Stage 06 builds the store for the rate table (`RateTableStore`) and the load
+   command (`rates load`, run under the database role `focus_rate_loader`) (`prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md:72-73`;
+   `docs/reference/09_DATA_SOURCES.md:816-822`). The rows land in `focus.EconomicRateTable`, `focus.EconomicRate` and
+   `focus.EconomicCustomerOperator`. Of the file's columns only operator, minor model and the rate are stored as columns
+   (`schema/tables/07_focus_snapshot_economics.yaml:176-180`); the other columns survive only inside the compressed file
+   bytes (`PayloadGzip`, `:142`), and a database rule (CHECK) pins the column: "RateColumn =
    'daily_airline_economic_proxy_usd'" (`:152`). Verification databases get the same rows from
    `sql/seed/01_airline_economic_proxy.sql`, generated by `tools/economics_seed.py` (`fixtures/economics/README.md:24-26`).
    `ticket_revenue_proxy.csv` is not loaded.
-2. **Term rows are written.** Stage 06 builds `rates build` (`prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md:70-71`). It takes
+2. **Term rows are written.** Stage 06 builds the command that writes them (`rates build`,
+   `prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md:70-71`). It takes
    the rate table, the customer list and an aircraft list "(LineNumber, CustomerCode, MinorModel of the current aircraft
    mapping)" (`docs/reference/09_DATA_SOURCES.md:760-763`) and writes one row per (CustomerCode, MinorModel) with
    "SelectorType `CUSTOMER_MODEL`, LineNumber NULL, … OriginalSalePrice `0.0000`" (`docs/reference/09_DATA_SOURCES.md:804-806`),
@@ -179,14 +190,16 @@ minor model come from (the aircraft mapping or the job rows) is not stated in th
    (`docs/reference/09_DATA_SOURCES.md:767-769`).
 3. **Every source run captures them,** including the stored table (`econ_rate_table`, `econ_customer_operator`)
    (`docs/reference/09_DATA_SOURCES.md:201-209`; `prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md:185-187`). Stage 06.
-4. **Each line gets its term.** Stage 14 builds `build_economics` (`prompts/14_ECONOMIC_OBJECTIVE.md:68`): "cust, model =
+4. **Each line gets its term.** Stage 14 builds the step that finds each line's rate (`build_economics`,
+   `prompts/14_ECONOMIC_OBJECTIVE.md:68`): "cust, model =
    mapping[0].CustomerCode, mapping[0].MinorModel # the ONLY economics keys" (`:200`); precedence AIRCRAFT_OVERRIDE,
    CONTRACT, CUSTOMER_MODEL (`:208`); the rate must equal the stored table, else `RATE_TABLE_MISMATCH`
    (`docs/reference/09_DATA_SOURCES.md:841-845`). The due comes from stage 10's `due_instant`
    (`docs/reference/05_ECONOMIC_OBJECTIVE.md:35`).
 5. **The per-line row is written** at admission, one per census line, priced or not (`prompts/14_ECONOMIC_OBJECTIVE.md:74`,
    `:458`). Stage 14.
-6. **The plan outcome is written** by the signer at acceptance (`prompts/14_ECONOMIC_OBJECTIVE.md:462`;
+6. **The plan outcome is written** at acceptance of a plan, by the signing service ("writer: signer (projection
+   step)", `schema/tables/09_focus_publication.yaml:395`; `prompts/14_ECONOMIC_OBJECTIVE.md:462`;
    `prompts/19_PUBLICATION_AND_DISPATCH.md:44`). Stage 19.
 7. **The API serves it.** Stage 26 registers every operation of the API page and adds "economics redaction"
    (`prompts/26_WEB_SHELL_AND_API.md:56`, `:59`): `/economics` (`docs/reference/11_UI_AND_API.md:352`), `/fleet` (`:325`),
@@ -219,7 +232,8 @@ These go to `SPEC_CONFLICTS.md` (decision A-06); none of them is resolved here.
   unavoidable / controllable / marginal one-day cost, cost state and reason" (`docs/reference/11_UI_AND_API.md:620`) and
   the Management fleet card as "finish state, due, minutes late, cost state, criticality"
   (`docs/reference/11_UI_AND_API.md:530-531`); stage 27 adds rate, due, finish and minutes late to the first
-  (`prompts/27_OPERATIONAL_DASHBOARDS.md:224`) and model, customer and controllable cost to the second (`:113-114`).
+  (`prompts/27_OPERATIONAL_DASHBOARDS.md:224`) and model and customer, open jobs, finish and controllable cost to the
+  second (`:113-114`).
 - **Unpriced pairs today.** The view's comment says "(today: Qatar Airways 787-10, Turkish Airlines 787-8 and 787-10)"
   (`sql/programmability/12_economics.sql:37`); the reference says "(today: Qatar Airways 787-10, Turkish Airlines 787-10 —
   18% of open orders)" (`docs/reference/05_ECONOMIC_OBJECTIVE.md:33`). A recount of the view over the repository files
@@ -250,7 +264,7 @@ owner's answer to BA-3.
 
 | Data | What the system does until it is supplied | Rule (file:line) |
 | --- | --- | --- |
-| The real line → customer code and minor model assignment (the aircraft mapping). The repository has no rows for it; the demo uses six invented lines, 1301–1306 (`docs/reference/14_SYNTHETIC_FIXTURES.md:27-32`). | `AIRCRAFT_NOT_MAPPED`: the line's cost is unknown. | `docs/reference/09_DATA_SOURCES.md:835` |
+| The real line → customer code and minor model assignment (the aircraft mapping). The repository has no rows for it; the demo uses six synthetic lines, 1301–1306 (`docs/reference/14_SYNTHETIC_FIXTURES.md:27-32`). | `AIRCRAFT_NOT_MAPPED`: the line's cost is unknown. | `docs/reference/09_DATA_SOURCES.md:835` |
 | Rates for Qatar Airways 787-10 and Turkish Airlines 787-10 (90 of 509 open orders). | Listed every run; cost unknown; `rates build` exits 2. | `docs/reference/05_ECONOMIC_OBJECTIVE.md:33`; `docs/reference/09_DATA_SOURCES.md:810-813` |
 | Rates for the other 8 unpriced customer × model pairs (AA 787-10, BR 787-8, EY 787-8, JL 787-10, KE 787-8, SQ 787-8, SQ 787-9, TK 787-8). No open orders today. | Same as above if such an aircraft appears. | same |
 | Customer codes not on the 12-code list. | `CUSTOMER_CODE_NOT_MAPPED`: unpriced and listed. | `docs/reference/09_DATA_SOURCES.md:810` |
@@ -279,12 +293,13 @@ aircraft late." It is written in the past tense ("we were looking at").
 
 | | Reading A: a description of how a figure was arrived at | Reading B: a request to make the daily penalty a seat-based revenue figure |
 | --- | --- | --- |
-| What it means | Background. The owner's rate table holds no seats or fares (`fixtures/economics/airline_economic_proxy.csv:1`). The description matches the earlier ticket-revenue file, which is built from seats × cabin fare × load factor (observation from the rows, section 4), and that file was "superseded as a rate on 2026-11-11" (`fixtures/economics/README.md:6`). So "we were looking at" may recall the approach D-31 replaced. | The rate becomes seats × price. The words do not say which figure: per day (`ticket_revenue_usd_per_day` in the earlier file, or `expected_ticket_sales_usd_per_day` in the owner's table) or one fill of the aircraft (`revenue_per_flight_usd`, or seats × fare at full load); nor whether it is charged per late day or once per late aircraft. |
+| What it means | Background. The owner's rate table holds no seats or fares (`fixtures/economics/airline_economic_proxy.csv:1`). The description resembles the earlier ticket-revenue file, whose figures are reproduced by seats × cabin fare × load factor (observation from the rows, section 4), and that file was "superseded as a rate on 2026-11-11" (`fixtures/economics/README.md:6`). So "we were looking at" may recall the approach D-31 replaced. | The rate becomes seats × price. The words do not say which figure: per day (`ticket_revenue_usd_per_day` in the earlier file, or `expected_ticket_sales_usd_per_day` in the owner's table) or one fill of the aircraft (`revenue_per_flight_usd`, or seats × fare at full load); nor whether it is charged per late day or once per late aircraft. |
 | Agrees with | D-31 (`docs/reference/04_DECISIONS_AND_LESSONS.md:221-225`); "No other column of the table is used." (`docs/reference/05_ECONOMIC_OBJECTIVE.md:33`); L-14 (`docs/reference/04_DECISIONS_AND_LESSONS.md:371-372`); X-20 (`:560`); policy `economics.rate_column` (`docs/reference/03_POLICY_REGISTRY.md:155`); C40 (`docs/reference/13_ACCEPTANCE_CATALOG.md:51`) | The words "associate that as lost revenue per aircraft late" |
 | Conflicts with | Nothing recorded | All of the left column; "Never a rate." (`fixtures/economics/README.md:6`) for the earlier file; "LINEAR_DAILY" (`docs/reference/03_POLICY_REGISTRY.md:158`) for a once-per-aircraft amount |
 | Effect | None | See below |
 
-**Default in force: Reading A, D-31 unchanged.** Why:
+**Default in force: D-31, unchanged (column `daily_airline_economic_proxy_usd`; this is also what Reading A gives).**
+Why:
 
 - A-02 point 2: "A recorded owner decision stays in force until the owner changes it explicitly"; point 5: "the
   recorded decision is the default in force" (`focus-app/docs/execution/DECISIONS.md:14`).
@@ -292,8 +307,8 @@ aircraft late." It is written in the past tense ("we were looking at").
   no cap (D-31)" (`docs/reference/04_DECISIONS_AND_LESSONS.md:533-535`), and "A decision recorded here is not reopened
   without the owner." (`docs/reference/04_DECISIONS_AND_LESSONS.md:7-8`). A-02's rejected alternatives add that decided
   items "must not be re-asked or re-introduced from other material" (`focus-app/docs/execution/DECISIONS.md:14`).
-- Here the owner raised the subject. Answering the owner's own message is not re-asking, and A-02 point 2 says the
-  brief "is not silently ignored". BA-1 is therefore one confirmation question; if the owner does not answer it, D-31
+- Here the owner raised the subject. This record reads an answer to the owner's own message as not re-asking, and
+  A-02 point 2 says the brief "is not silently ignored". BA-1 is therefore one confirmation question; if the owner does not answer it, D-31
   stays. Whether the addendum is itself an explicit change is not stated in the repository.
 - A-02 point 5 asks for the alternative to be built behind a switch that is off. Under Reading B the alternative is not
   defined (four candidate figures, two charging rules), so no switch is built until BA-2 is answered; building one now
@@ -316,9 +331,10 @@ aircraft late." It is written in the past tense ("we were looking at").
   stated in the repository). Plans would favour different aircraft.
 - File and stored revision. With `expected_ticket_sales_usd_per_day` the file stays `airline_economic_proxy.csv`, but a
   new stored revision is needed and the schema refuses it today: "RateColumn = 'daily_airline_economic_proxy_usd'"
-  (`schema/tables/07_focus_snapshot_economics.yaml:152`). With the earlier file, its rows are keyed by customer code,
-  while the loader needs `operator` and `minor_model` (`docs/reference/09_DATA_SOURCES.md:788-789`), and the file is
-  not stored at all today.
+  (`schema/tables/07_focus_snapshot_economics.yaml:152`). With the earlier file, its rows carry a customer code and an
+  airline name in a column `customer` (no column `operator`) and minor models written 8, 9, 10, while the loader needs a
+  column `operator` (`docs/reference/09_DATA_SOURCES.md:788-789`) and minor models written exactly `787-8`, `787-9` or
+  `787-10` (`:795`); and the file is not stored at all today.
 - Nothing in code reads another column. The seed generator: "the policy column `daily_airline_economic_proxy_usd` (no
   other column is read)" (`tools/economics_seed.py:15`), `RATE_COLUMN = "daily_airline_economic_proxy_usd"` (`:39`);
   the specified parser: "no other column is read" (`docs/reference/09_DATA_SOURCES.md:789-790`); stage 14 rule 1: "no
@@ -332,28 +348,28 @@ This record recommends no change to D-31.
 
 | id | Question in plain words | Default in force | What changes with the alternative |
 | --- | --- | --- | --- |
-| BA-1 | Your note of 4 December describes the late penalty as seats × price per customer, the revenue of a full aircraft. On 11 November you chose the "airline economic proxy" column of your rate table. In that table the proxy is about one sixth (16.6% to 17.9%) of the expected daily ticket sales. Was the note describing how a figure was arrived at, or do you want the daily penalty changed? | The 11 November figure: $39,010.36 to $84,372.07 per aircraft per late day, by airline and minor model. | Every late-dollar amount rises about 2 to 6 times (section 7); the order of airlines changes, so plans favour different aircraft; the schema, policy, seed and a test change, and a new stored revision is needed. |
+| BA-1 | We read your note of 4 December as describing the late penalty as seats × price per customer, the revenue of a full aircraft. On 11 November you chose the "airline economic proxy" column of your rate table. In that table the proxy is about one sixth (16.6% to 17.9%) of the expected daily ticket sales. Was the note describing how a figure was arrived at, or do you want the daily penalty changed? | The 11 November figure: $39,010.36 to $84,372.07 per aircraft per late day, by airline and minor model. | Every late-dollar amount rises about 2 to 6 times (section 7); the order of airlines changes, so plans favour different aircraft; the schema, policy, seed and a test change, and a new stored revision is needed. |
 | BA-2 | Only if you want a change: which figure? (a) the earlier daily ticket revenue, (b) the expected daily ticket sales in your 11 November table, (c) the revenue of one full flight (about $115,000–$256,000 at the recorded load factors, or $133,000–$303,000 with every seat sold). And is it charged for every day an aircraft is late, pro rata by the minute as today, or once per late aircraft? | Not applicable while BA-1 keeps D-31. | (a) also prices Qatar Airways and Turkish Airlines 787-10 but uses a file the specification marks "Never a rate"; (b) keeps today's file and its 94 rows; (c) once per aircraft would replace the linear daily curve. Seats and fares exist only for 12 customers, so (a) and (c) leave 51 operators without a figure. |
-| BA-3 | Besides the daily rate, do you want the per-aircraft table to show seats, fares and ticket revenue, for information only? | The table shows per aircraft: customer, minor model, airline, daily rate, due, cost state and the reason when unknown (G-A1). | A display-only addition: a new stored table for the earlier file (not loaded today). Costs and plans would not change. Data exists for 12 customers only; fares are one set per customer, some marked low confidence. |
+| BA-3 | Besides the daily rate, do you want the per-aircraft table to show seats, fares and ticket revenue, for information only? | As specified, the per-aircraft table shows the daily rate, due, cost state and the reason when unknown; with the proposed addition G-A1 it also shows customer, minor model and airline. No seats or fares. | A display-only addition: a new stored table for the earlier file (not loaded today). Costs and plans would not change. Data exists for 12 customers only; fares are one set per customer, some marked low confidence. |
 | BA-4 | Your rate table has no row for Qatar Airways 787-10 or Turkish Airlines 787-10 (90 of 509 open orders). Can you supply the two rates or a rule? (Same as register Q11, `docs/reference/04_DECISIONS_AND_LESSONS.md:518`, and question 37 of `focus-app/docs/execution/BRIEF_RECONCILIATION.md:211`.) | Unpriced and listed every run; cost shown as unknown, never zero. | They are priced and take part in the dollar comparison. Options recorded in DEC-35: add rows (recommended), a marked stand-in from the same airline's 787-9, a model average, or leave unpriced (`docs/reference/04_DECISIONS_AND_LESSONS.md:311`). |
 | BA-5 | The Air Canada 787-10 row of your table says "Planned layout; verify before use". Is it confirmed? It prices 14 open orders. | Used as is. | If withdrawn, those aircraft become unpriced and listed. |
 
 ## 9. Not established
 
-No claim of the three investigations was refuted or found unverifiable. The points below are statements from the
-investigations or earlier records that the files, re-opened for this record, do not support as written; the corrected
-reading is the one used above.
+The points below are statements from the working notes behind this record or from earlier records that the files,
+re-opened for this record, do not support as written; the corrected reading is the one used above.
 
-- The repository head is `6dc2adc`, not `d6ba4aa`, `4acf78e` or `60196ad` as the investigations reported; only files
-  under `focus-app/` changed since `d6ba4aa`.
+- The repository head was `6dc2adc` when this record was written (now `c5088e6`, the commit that added it), not
+  `d6ba4aa`, `4acf78e` or `60196ad` as the working notes reported; only files under `focus-app/` changed since `d6ba4aa`.
 - `focus-app/docs/execution/BRIEF_RECONCILIATION.md` is now committed (`15474bf`); earlier reports said it did not
   exist or was untracked. Its line 433 still says this addendum file did not exist when it was written.
-- A grep of `schema/tables/*.yaml` for seat, fare or ticket matches 9 lines, not 1 (8 only through the name
-  `FranchiseAttribute`); none is an economics column. The conclusion (no seat, fare or ticket column) stands.
+- A case-insensitive search of `schema/tables/*.yaml` for seat, fare or ticket matches 8 lines, not 1 (7 only through
+  the name `FranchiseAttribute`, one the word "ticket" in an evidence-reference note,
+  `schema/tables/02_landing_supplemental_feeds.yaml:76`); none is an economics column. The conclusion (no seat, fare or ticket column) stands.
 - "`focus.SnapshotAircraftEconomics` holds no cost column": it has no late-delivery cost column, but it has cap, floor
   and sale-price display columns (`schema/tables/07_focus_snapshot_economics.yaml:43-45`).
-- "The application reader may select every `focus.*` object": `schema/roles.yaml:12` excludes three objects and line
-  13-14 five payload columns; for the economics objects the statement holds except the two file-byte columns.
+- "The application reader may select every `focus.*` object": `schema/roles.yaml:12` excludes three `focus` objects
+  (and two `gridiron` ones) and lines 13-14 five payload columns; for the economics objects the statement holds except the two file-byte columns.
 - "Take customer and minor model for `/economics` from `focus.PlanAircraftOutcome`": its source is not stated
   (`schema/tables/09_focus_publication.yaml:402-403`), so G-A1 uses the per-line table instead.
 - "The six demo lines are not generated from the seed": not stated; `docs/reference/14_SYNTHETIC_FIXTURES.md:22-32`
