@@ -20,7 +20,12 @@
         "docs/execution/BRIEF_RECONCILIATION.md",
         "docs/execution/SPEC_CONFLICTS.md",
         "evidence/00/REPORT.md",
-        "evidence/00/baseline_verify_sql_server.log"
+        "evidence/00/baseline_verify_sql_server.log",
+        "docs/execution/BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md",
+        "evidence/00/economics_addendum/recheck.py",
+        "evidence/00/economics_addendum/recheck.out",
+        "evidence/00/economics_addendum/spread.py",
+        "evidence/00/economics_addendum/spread.out"
       ],
       "interfaces": [],
       "case_results": [],
@@ -28,15 +33,20 @@
         "python tools/schema_tool.py check   (specification root; OK: 186 tables, 2304 columns)",
         "python tools/schema_tool.py generate --check --strict   (specification root; clean)",
         "python tools/economics_seed.py --check   (specification root; current)",
-        "tools/verify_sql_server.sh   (specification root, disposable SQL Server 2022; exit 0, SQL tests 01-12 passed)"
+        "tools/verify_sql_server.sh   (specification root, disposable SQL Server 2022; exit 0, SQL tests 01-12 passed)",
+        "python3 -I focus-app/evidence/00/economics_addendum/recheck.py   (any folder; exit 0; every figure of the economics addendum recomputed from fixtures/economics/)",
+        "python3 -I focus-app/evidence/00/economics_addendum/spread.py   (any folder; rate spreads 1.8275 over 26 priced pairs, 1.5750 over the 17 with open orders, 2.1628 table-wide)"
       ],
       "evidence": [
         "evidence/00/REPORT.md",
-        "evidence/00/baseline_verify_sql_server.log"
+        "evidence/00/baseline_verify_sql_server.log",
+        "evidence/00/economics_addendum/recheck.out",
+        "evidence/00/economics_addendum/spread.out"
       ],
       "remaining_gaps": [
         "Owner ruling A-07 (2026-12-04): the build is paused; stage 01 does not start until the owner has the complete list of the specification's internal differences (docs/execution/SPEC_CONFLICTS.md, being completed) and releases the build.",
-        "52 questions for the owner from the brief of 2026-12-04 are open, each with a default in force (docs/execution/BRIEF_RECONCILIATION.md; the first twenty are in PROGRESS.md)."
+        "52 questions for the owner from the brief of 2026-12-04 are open, each with a default in force (docs/execution/BRIEF_RECONCILIATION.md; the first twenty are in PROGRESS.md).",
+        "Five open items for the owner from the economics addendum of 2026-12-04 (BA-1 to BA-5 in docs/execution/BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md section 8; repeated in PROGRESS.md), each with a default in force."
       ]
     },
     "01": {

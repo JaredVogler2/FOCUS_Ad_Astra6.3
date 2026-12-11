@@ -3,7 +3,8 @@
 Every session starts by reading this file and `STATUS.json`, and ends by updating both. The owner's words are in
 [`OWNER_REQUIREMENTS.md`](OWNER_REQUIREMENTS.md) (verbatim, dated); app-level decisions in [`DECISIONS.md`](DECISIONS.md);
 specification inconsistencies in [`SPEC_CONFLICTS.md`](SPEC_CONFLICTS.md); the reconciliation of the owner's brief of
-2026-12-04 in [`BRIEF_RECONCILIATION.md`](BRIEF_RECONCILIATION.md).
+2026-12-04 in [`BRIEF_RECONCILIATION.md`](BRIEF_RECONCILIATION.md); the answer to the owner's economics addendum of the
+same day in [`BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md`](BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md).
 
 ## Current stage: 00 — READ FIRST (fixture_verified); stage 01 not started — build paused by the owner (A-07)
 
@@ -24,9 +25,17 @@ specification inconsistencies in [`SPEC_CONFLICTS.md`](SPEC_CONFLICTS.md); the r
     judgment.
   - Recorded the owner's ruling A-07 and the economics addendum of 2026-12-04 verbatim (`OWNER_REQUIREMENTS.md`
     Part 3) and decision A-08 (`DECISIONS.md`).
+  - Answered the economics addendum (`BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md`): the specification already defines the
+    table of economics per line number (`focus.SnapshotAircraftEconomics`, one row per aircraft per run, from the
+    owner's rate table by airline and minor model); the repository holds the owner's rate table (94 rates, 63
+    operators), the 12-code customer list and the earlier ticket-revenue file; it lacks the real line-to-customer
+    mapping (company data), rates for Qatar Airways 787-10 and Turkish Airlines 787-10 (90 of 509 open orders), and
+    contract terms. The owner's decision of 2026-11-11 (D-31) stays in force; five open items BA-1…BA-5 below.
 - Measured: (commands, timings, counts)
   - `BRIEF_RECONCILIATION.md`: 727 citations of specification lines checked by program — every cited file exists and
     every line range is inside its file.
+  - Economics addendum: every figure in it is recomputed from `fixtures/economics/` by
+    `evidence/00/economics_addendum/recheck.py` (exit 0; output `recheck.out`) and `spread.py` (output `spread.out`).
   - No specification file is changed: `git diff --stat d6ba4aa HEAD -- . ':!focus-app'` is empty.
   - Baseline of the specification (unchanged since 2026-12-04): `python tools/schema_tool.py check` →
     `OK: 186 tables, 2304 columns`; `tools/verify_sql_server.sh` on SQL Server 2022 `16.0.4325.4` exit 0, SQL test
@@ -47,8 +56,11 @@ Two sources. **(1) The owner's brief of 2026-12-04 against the specification** �
 is built and are repeated here (BR-nn is question nn of that section); questions 21–37 are meanings of source data
 that keep live work out of the plan until answered, 38–50 are operating choices with a working default, 51–52 are
 sizes of the synthetic data sets. **(2) Differences inside the specification itself** that only the owner can settle —
-listed in section 2 of [`SPEC_CONFLICTS.md`](SPEC_CONFLICTS.md) when that list is complete. Until a question is
-answered the default named is in force and is recorded as a default, not as an owner decision.
+listed in section 2 of [`SPEC_CONFLICTS.md`](SPEC_CONFLICTS.md) when that list is complete. **(3) The economics
+addendum of 2026-12-04** — five items BA-1…BA-5 from
+[`BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md`](BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md) section 8, repeated after the
+BR rows. Until a question is answered the default named is in force and is recorded as a default, not as an owner
+decision.
 
 | id | question | default in force |
 | --- | --- | --- |
@@ -72,6 +84,11 @@ answered the default named is in force and is recorded as a default, not as an o
 | BR-18 | Does the 90-day deletion of the per-job detail behind each score (your decision D-25 of 2026-11-02) still stand now that history is to be retained for analytics and agents? | Deleted after 90 days once the compact job record exists (D-25). |
 | BR-19 | May FOCUS delete material that never became an accepted plan (unaccepted candidates and stages after 90 days, source rows of unaccepted runs after 400 days), or must everything be kept? | Nothing outside the four existing purge kinds is deleted. |
 | BR-20 | Is it acceptable that delivery dates, late cost and criticality (the forecast) reach the dashboard after the time limit, as long as the shift's work plan is inside it? | Work plan inside the window; forecast after it (D-22, D-28). |
+| BA-1 | Your note of 4 December describes the late penalty as seats × price per customer, the revenue of a full aircraft. On 11 November you chose the "airline economic proxy" column of your rate table. In that table the proxy is about one sixth (16.6% to 17.9%) of the expected daily ticket sales. Was the note describing how a figure was arrived at, or do you want the daily penalty changed? | The 11 November figure: $39,010.36 to $84,372.07 per aircraft per late day, by airline and minor model. |
+| BA-2 | Only if you want a change: which figure? (a) the earlier daily ticket revenue, (b) the expected daily ticket sales in your 11 November table, (c) the revenue of one full flight (about $115,000–$256,000 at the recorded load factors, or $133,000–$303,000 with every seat sold). And is it charged for every day an aircraft is late, pro rata by the minute as today, or once per late aircraft? | Not applicable while BA-1 keeps D-31. |
+| BA-3 | Besides the daily rate, do you want the per-aircraft table to show seats, fares and ticket revenue, for information only? | The table shows per aircraft: customer, minor model, airline, daily rate, due, cost state and the reason when unknown (G-A1). |
+| BA-4 | Your rate table has no row for Qatar Airways 787-10 or Turkish Airlines 787-10 (90 of 509 open orders). Can you supply the two rates or a rule? (Same as register Q11, `docs/reference/04_DECISIONS_AND_LESSONS.md:518`, and question 37 of `focus-app/docs/execution/BRIEF_RECONCILIATION.md:211`.) | Unpriced and listed every run; cost shown as unknown, never zero. |
+| BA-5 | The Air Canada 787-10 row of your table says "Planned layout; verify before use". Is it confirmed? It prices 14 open orders. | Used as is. |
 
 ## Deviations from the specification (none without an entry in DECISIONS.md)
 
