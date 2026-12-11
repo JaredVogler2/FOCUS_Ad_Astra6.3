@@ -108,3 +108,25 @@ reference pages and in `DECISIONS.md`. Three sources, in the order they were sai
 > Already decided — do not ask again: extra-work rate 0.80 (D-27); adherence = planned jobs worked, no timing test; each
 > shift against its own plan (D-26); 20-minute window (D-28); criticality definition (D-29); rate column, lateness start,
 > no cap (D-31); dynamic fleet (D-32); OD-01; OD-06; airline names kept.
+
+## Part 3 — the owner's brief and rulings given in the build session
+
+### 3.1 The brief of 2026-12-04
+
+Recorded verbatim in [`OWNER_BRIEF_2026-12-04.md`](OWNER_BRIEF_2026-12-04.md) (the owner sent it twice, identically).
+**Addendum 1** — sent later the same day, on a table of economics per line number, customer and minor model and on the
+seat-and-price proxy for late penalties — is recorded verbatim at the end of the same file. How each statement relates
+to the specification: [`BRIEF_RECONCILIATION.md`](BRIEF_RECONCILIATION.md) and
+[`BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md`](BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md). The rule for differences between
+the brief and decisions the owner recorded earlier is decision A-02: a recorded decision stays in force until the
+owner changes it explicitly; nothing in the brief is silently dropped.
+
+### 3.2 Rulings and instructions (the owner's words)
+
+| Date | Asked | The owner's answer | Recorded as |
+| --- | --- | --- | --- |
+| 2026-12-04 | Which of the two definitions of a policy revision's id is built (conflict SC-01)? | "Schema + registry page" | A-04 |
+| 2026-12-04 | Where should the application be built? | "focus-app/ folder here" | A-01, A-05 |
+| 2026-12-04 | "The specification disagrees with itself much more often than expected … How should I proceed?" | "Pause, full report first" — the option read: "Stop building now. I sweep all 32 stage prompts against the reference pages, schema and SQL, and give you one complete, verified list of every difference with a recommended reading, so the specification can be corrected before any application code is written. Roughly a day of checking before stage 01 starts." | A-07 |
+| 2026-12-04 | (standing instruction) | "If GitHub is not connecting then let me know ASAP" | — |
+| 2026-12-11 | (after the checking run was cut off by the session's weekly usage limit) | "Proceed" | A-08 |

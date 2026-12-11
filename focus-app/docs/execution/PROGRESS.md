@@ -5,35 +5,73 @@ Every session starts by reading this file and `STATUS.json`, and ends by updatin
 specification inconsistencies in [`SPEC_CONFLICTS.md`](SPEC_CONFLICTS.md); the reconciliation of the owner's brief of
 2026-12-04 in [`BRIEF_RECONCILIATION.md`](BRIEF_RECONCILIATION.md).
 
-## Current stage: 00 — READ FIRST (in_progress)
+## Current stage: 00 — READ FIRST (fixture_verified); stage 01 not started — build paused by the owner (A-07)
 
-## Last session (2026-12-04)
+## Last session (2026-12-11)
 
 - Done:
-  - Read `AGENTS.md`, `prompts/README.md`, `prompts/00_READ_FIRST.md` and every reference page of `docs/reference/`
-    (00–16), `docs/sql/00_SCHEMA_GUIDE.md`, `docs/sql/INDEX.md`, the policy bundles and the economics fixtures
-    (list in `evidence/00/REPORT.md`).
-  - Recorded the owner's brief of 2026-12-04 verbatim and the owner's two rulings of the same day (A-04 policy id,
-    A-01/A-05 application location and CI).
-  - Created the application root and the execution register (this file, `STATUS.json`, `OWNER_REQUIREMENTS.md`,
-    `DECISIONS.md`, `SELF_CHECK.md`, `ROOTS.md`, `SPEC_CONFLICTS.md`, `BRIEF_RECONCILIATION.md`).
+  - Closed the gate of stage 00 (`evidence/00/REPORT.md` section 5): the five register files, the twelve self-check
+    answers, the owner's requirements verbatim, the list of what was read.
+  - Reconciled the owner's brief of 2026-12-04 with the specification, sentence by sentence
+    (`BRIEF_RECONCILIATION.md`): 199 findings, of which 95 differ from the specification (6 direct conflicts,
+    15 differences from an earlier dated owner decision, 27 things the specification does not contain, 14 where the
+    brief is stricter, 33 where the specification is stricter) and 104 are covered; 52 questions for the owner, each
+    with the default in force.
+  - Restarted the check of the specification against itself (owner ruling A-07) under decision A-08: 89 units of
+    reading (every stage prompt, reference page, schema file, SQL file and SQL test, plus cross-cutting censuses);
+    every finding is saved to disk when made, its two quotes are checked by program against the cited lines, a second
+    independent reader tries to refute it, and the findings that need the owner or change behavior get a final
+    judgment.
+  - Recorded the owner's ruling A-07 and the economics addendum of 2026-12-04 verbatim (`OWNER_REQUIREMENTS.md`
+    Part 3) and decision A-08 (`DECISIONS.md`).
 - Measured: (commands, timings, counts)
-  - `python tools/schema_tool.py check` in the specification: `OK: 186 tables, 2304 columns`; `generate --check --strict`
-    clean; `tools/economics_seed.py --check` current.
-  - `tools/verify_sql_server.sh` on SQL Server 2022 `16.0.4325.4` (RTM CU28, Developer): every DDL, programmability and
-    seed file applied, SQL test files 01–12 passed, exit 0. Inventory `focus` 105 tables / 19 views / 30 procedures /
-    50 triggers; `focus_stage` 24 tables; `gridiron` 26 tables / 12 views / 9 procedures / 22 triggers; `IE787` 3 tables;
-    `WEB_APP` 28 tables.
+  - `BRIEF_RECONCILIATION.md`: 727 citations of specification lines checked by program — every cited file exists and
+    every line range is inside its file.
+  - No specification file is changed: `git diff --stat d6ba4aa HEAD -- . ':!focus-app'` is empty.
+  - Baseline of the specification (unchanged since 2026-12-04): `python tools/schema_tool.py check` →
+    `OK: 186 tables, 2304 columns`; `tools/verify_sql_server.sh` on SQL Server 2022 `16.0.4325.4` exit 0, SQL test
+    files 01–12 passed (`evidence/00/baseline_verify_sql_server.log`).
 - Blocked (on whom): **the build is paused by the owner's ruling of 2026-12-04 (A-07): no application code and no
   stage 01 until the owner has the complete, verified list of the specification's internal differences and releases the
-  build.** The list is being produced (`SPEC_CONFLICTS.md`, `spec_conflicts/`).
-- Interrupted: the checking run of 2026-12-04 stopped when the build session reached its weekly usage limit; the checks
-  were restarted on 2026-12-11 with findings saved to disk as they are found.
-- Next: finish the conflict report; close stage 00 (`evidence/00/REPORT.md`, gate); then wait for the owner's release.
+  build.** On the owner: the release, and the answers below (each has a default, so none of them blocks by itself).
+- Interrupted: the checking run of 2026-12-04 stopped when the build session reached its weekly usage limit. The 65
+  findings it had written down were kept and re-checked by program (all 65 quotes stand); what its readers had found
+  but not yet written down was lost and is read again. The restarted check saves every finding to disk as it is made.
+- Next: finish the list of differences (`SPEC_CONFLICTS.md`, detail in `spec_conflicts/`); put the differences that
+  need the owner's decision into the table below; then wait for the owner's release before stage 01.
 
 ## Open questions for the owner (id, question, default in force)
 
-To be completed from `BRIEF_RECONCILIATION.md` and `SPEC_CONFLICTS.md` at the end of stage 00.
+Two sources. **(1) The owner's brief of 2026-12-04 against the specification** — 52 questions in
+[`BRIEF_RECONCILIATION.md`](BRIEF_RECONCILIATION.md), section "Questions for the owner". The first twenty change what
+is built and are repeated here (BR-nn is question nn of that section); questions 21–37 are meanings of source data
+that keep live work out of the plan until answered, 38–50 are operating choices with a working default, 51–52 are
+sizes of the synthetic data sets. **(2) Differences inside the specification itself** that only the owner can settle —
+listed in section 2 of [`SPEC_CONFLICTS.md`](SPEC_CONFLICTS.md) when that list is complete. Until a question is
+answered the default named is in force and is recorded as a default, not as an owner decision.
+
+| id | question | default in force |
+| --- | --- | --- |
+| BR-01 | Fleet size. Today's brief says "limited to 50, oldest to most recent aircraft"; your decision of 2026-11-11 (D-32) is recorded as "a dynamic 50 aircraft only depending on what tasks are open" and is built as no limit. When more than 50 aircraft have open tasks (the live source showed 150 on 2026-10-27), should the run schedule all of them or only 50, and if 50, the 50 lowest line numbers with open tasks? | All aircraft with open work are scheduled (D-32). |
+| BR-02 | Cycles. When the PNet contains a cycle, should the scheduler break it for that run (relax one chosen dependency and report it to IE), or keep the jobs in the cycle and everything behind them out of the plan until IE fixes the table? | No dependency is relaxed; the jobs in the cycle are quarantined and their successors blocked, with a report. |
+| BR-03 | Time limit. Today's brief says the full process "should take no longer than 15 minutes"; your decision of 2026-11-10 (D-28) says "ready to go within 20 minutes". Is the limit now 15 minutes, or does 20 stand with 15 as the engineering goal? | 20 minutes is the limit; the build is engineered to and reported against 15 as well. |
+| BR-04 | Run start. Should each run start 30 minutes before the shift (05:30, 14:00, 22:30), as the brief says twice, or 20 minutes before (05:40, 14:10, 22:40), as the specification sets? | 20 minutes before each shift. |
+| BR-05 | Wrong jobs. Your example (planned 1,2,3,4; worked 1,3 and four other equal jobs) grades 90.0 under the 80% extra-work rate you set on 2026-11-10 (D-27), where the brief suggests about 600 of 1000. Do you keep 80% for all extra work, or should extra work that replaced a missed planned job earn less (open items OD-21(c), proposed 30% beside a missed gating job, and DEC-33)? | 80% for all verified extra work (D-27); job tiers are stored and reported only. |
+| BR-06 | Points per job. Your decision of 2026-11-10 (D-29) makes criticality one value per aircraft, shared by all its jobs and reported only; today's brief describes "a column of point values per job" where a predecessor of many jobs is higher than its successors. Do you want a per-job value shown on the lead's list, and if so based on the number of jobs downstream or on the longest remaining chain of work behind it? | No per-job points; the aircraft's criticality label is shown on each action (D-29). |
+| BR-07 | Should criticality or such a per-job value weight a team's grade (open item DEC-31), or stay display only? | Reported only; no grade reads it. |
+| BR-08 | Supplier assistance. When a job needs supplier or vendor support, must the scheduler book a limited supplier resource or hold the job until a supplier date, or only show a flag on the job, and what do the two columns of data set 5 hold? | Supplier assistance is not captured and the scheduler ignores it. |
+| BR-09 | Who builds and runs the loader that copies the Teradata and Oracle data into the SQL Server staging tables: the company data team (as the specification assumes) or this build? | The company data team; FOCUS reads SQL Server only. |
+| BR-10 | Are PNet rows that are not flagged hard (about two thirds of the live table) real constraints the scheduler must obey, and do your 3–6 and 50+ successor figures count them? | Only rows flagged hard are enforced; the others are kept for explanation. |
+| BR-11 | Do you want a fleet-wide Daily Plan view (all aircraft, all teams, one date, with text search and the booked crew) added to the 24 specified views, full for managers and limited to own teams for leads? | Not in the specification; recommended as a labeled addition, built only on your yes. |
+| BR-12 | For the lead's week-ahead view, is it acceptable that days 4 to 7 are shown as provisional (the scheduler may move them at any run), or should the defended window be widened from 3 days? | One date per request, no week view; commitments defended 3 days ahead. |
+| BR-13 | Should the lead's main screen list the shift's missed jobs with a button to give the reason, or is it acceptable that reasons are entered on the separate Shift Performance screen? | Unresolved between two reference pages; page 11 puts it on Shift Performance. |
+| BR-14 | Should a lead be able to flag, before the shift, a planned job they know cannot run as scheduled, as an advisory note to IE and planners that does not change the plan by itself? | No such entry exists; the lead files a reason after the miss. |
+| BR-15 | Should a mechanic see only the jobs the plan assigned to them (as specified), or also every open job of their own team and shift that they are certified to work? | Assigned duties and own certificates only. |
+| BR-16 | For the specification owner: which worker stores IE reviews, the app worker (as the database grants say) or the evaluator worker (as the API and pipeline pages say), and is the standard-revision field 64 or 160 characters? | Unresolved; the schema authority says the app worker and 64 characters. Stage 26 does not build this command until ruled. |
+| BR-17 | Should the detailed rows of past plans and past data snapshots stay query-ready for longer than 30 and 14 days (for example 400 days, or for good) for analytics, chatbot and agent use, or be rebuilt on demand, and must rebuilt rows be readable again through the dashboards and API? | Plan rows 30 days (D-24 with a fixture-default period), snapshot rows 14 days; as written a rebuilt plan would not be readable again. |
+| BR-18 | Does the 90-day deletion of the per-job detail behind each score (your decision D-25 of 2026-11-02) still stand now that history is to be retained for analytics and agents? | Deleted after 90 days once the compact job record exists (D-25). |
+| BR-19 | May FOCUS delete material that never became an accepted plan (unaccepted candidates and stages after 90 days, source rows of unaccepted runs after 400 days), or must everything be kept? | Nothing outside the four existing purge kinds is deleted. |
+| BR-20 | Is it acceptable that delivery dates, late cost and criticality (the forecast) reach the dashboard after the time limit, as long as the shift's work plan is inside it? | Work plan inside the window; forecast after it (D-22, D-28). |
 
 ## Deviations from the specification (none without an entry in DECISIONS.md)
 
