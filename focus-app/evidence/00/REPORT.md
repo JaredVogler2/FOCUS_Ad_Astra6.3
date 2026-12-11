@@ -81,4 +81,4 @@ Gate values (prompt 00 §11), recomputed again by hand with exact fractions:
 | The five files of §4 exist; `STATUS.json` validates against §6.2 and lists stages 00–31 | `docs/execution/{PROGRESS.md, STATUS.json, OWNER_REQUIREMENTS.md, DECISIONS.md, SELF_CHECK.md}`; checked by script: the four top-level keys, 32 stages `00`…`31`, the ten fields per stage, statuses from the allowed list | yes |
 | `SELF_CHECK.md` answers all twelve questions with citations; Q3, Q4, Q7 exactly right | section 3 above | yes |
 | `OWNER_REQUIREMENTS.md` holds §5.3 verbatim | Part 1 of that file; checked by script: all 13 content lines of §5.3 present unchanged | yes |
-| Stage 00 marked `fixture_verified` with `evidence/00/REPORT.md` listing what was read | this file; `STATUS.json` | pending — set in the commit that adds `BRIEF_RECONCILIATION.md` (being written) |
+| Stage 00 marked `fixture_verified` with `evidence/00/REPORT.md` listing what was read | this file; `STATUS.json` | yes — set on 2026-12-11 in the commit that follows `BRIEF_RECONCILIATION.md` |
