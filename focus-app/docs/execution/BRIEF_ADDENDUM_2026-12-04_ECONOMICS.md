@@ -24,7 +24,7 @@ Words used below:
 
 Every statement about the specification gives the file (path from the repository root) and line. Line numbers are
 those of the specification commit `d6ba4aaa`; no specification file outside `focus-app/` has changed since (checked with
-`git diff --name-only d6ba4aa HEAD` at HEAD `6dc2adc` and again at `c5088e6`, the commit that added this record).
+`git diff --name-only d6ba4aa HEAD` at HEAD `6dc2adc` and again at the commit that added this record).
 Files under `focus-app/` are cited as they stand at that HEAD. All numbers were recomputed from the primary files with
 exact arithmetic (`decimal.Decimal`, `fractions.Fraction`). "Observation from the rows" marks an arithmetic relation
 proven from the files; it is never a claim about how the owner made a figure.
@@ -359,7 +359,7 @@ This record recommends no change to D-31.
 The points below are statements from the working notes behind this record or from earlier records that the files,
 re-opened for this record, do not support as written; the corrected reading is the one used above.
 
-- The repository head was `6dc2adc` when this record was written (now `c5088e6`, the commit that added it), not
+- The repository head was `6dc2adc` when this record was written, not
   `d6ba4aa`, `4acf78e` or `60196ad` as the working notes reported; only files under `focus-app/` changed since `d6ba4aa`.
 - `focus-app/docs/execution/BRIEF_RECONCILIATION.md` is now committed (`15474bf`); earlier reports said it did not
   exist or was untracked. Its line 433 still says this addendum file did not exist when it was written.
