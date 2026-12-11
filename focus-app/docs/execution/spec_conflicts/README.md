@@ -22,7 +22,7 @@ The register itself is [`../SPEC_CONFLICTS.md`](../SPEC_CONFLICTS.md). This fold
 | `out/seen.json` | for every ruling in force: the packet it was written from and the reports and third readings of its group that the packet showed (so that rulings written apart can be told from rulings written in sight of each other) |
 | `out/consistency/` | the consistency pass. Checkers' answers: `groupsv_*.json` (folded differences whose rulings were written apart), `lettersv_*.json` (recommended side against the entry's own basis and correction), `requests_*.json` and `clustersv_*.json` (what judges asked to be kept in agreement, and whether it is), `detect_*.json` (corrections that collide in one file). Collected from them: `compatible.json` (folded differences where one ruling stands for all, and which further corrections are kept), `splits_proposed.json`, `to_reconcile.json` (sent to a reconciling judge), `together.json` (edits of the same lines to apply as one), `duplicates.json` |
 | `out/reader_notes.txt` | the closing notes of every reader and judge, as returned |
-| `units/SJ/notes_*`, `units/SK/notes_*`, `units/SL/notes_*` (`…_mentions.md`, `…_result.md`) | the three completeness passes: every difference a reader or judge mentioned without recording it, and what became of it |
+| `units/SJ/notes_*`, `units/SK/notes_*`, `units/SL/notes_*`, `units/SM/notes_*`, `units/SN/notes_*` (`…_mentions.md`, `…_result.md`) | the five completeness passes: every difference a reader or judge mentioned without recording it, and what became of it |
 | [`METHOD_READER_INSTRUCTIONS.md`](METHOD_READER_INSTRUCTIONS.md) | the instructions each kind of reader received, word for word |
 | `legacy/WB_raw.json` | the free-text result of the first cross-check of the reference pages (2026-12-04), re-established in the ledger as unit `WB` |
 | `units.json` | what each unit was asked to check |
@@ -37,8 +37,7 @@ Unit ids: `P00`…`P31` a stage prompt checked against everything it names; `X-�
 commands, reason codes, API operations, acceptance ids, decision ids, numbers, module names, test names, fixtures);
 `R…` a reference page; `Q…` hand-written SQL and its tests; `Y…` schema YAML; `T01` the repository's own tools, CI
 workflow and data files; `WB` the first cross-check of the reference pages (2026-12-04); `SC` the two conflicts recorded
-before the full check began; `SA` two differences met while the owner's economics addendum was answered; `SJ`, `SK` and
-`SL` differences that readers and judges mentioned in their notes without recording them (the three completeness passes);
+before the full check began; `SA` two differences met while the owner's economics addendum was answered; `SJ`, `SK`, `SL`, `SM` and `SN` differences that readers and judges mentioned in their notes without recording them (the five completeness passes);
 `X-FIX2`, `X-API2` and `X-ACC2` the parts that the censuses `X-FIX`, `X-API` and `X-ACC` reported as not reached. A
 difference keeps the id of the first report that found it; later reports of the same difference are listed with it.
 

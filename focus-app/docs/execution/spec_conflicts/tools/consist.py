@@ -10,6 +10,16 @@ stand together, and the collection of their answers.
                                          to_reconcile.json (sent back for a reconciling ruling), together.json (edits of
                                          the same lines that must be applied as one), compatible.json (folded differences
                                          whose rulings decide alike), splits_proposed.json and duplicates.json (for review)
+  consist.py archive NAME                after the reconciliation of a round: move the round's inputs and answers
+                                         (letters, clusters, detect, requests, pages) into out/consistency/NAME/
+  consist.py round2 NAME OLD NEW [--per 40]
+                                         the inputs of the confirming round. OLD and NEW are two renders of the register
+                                         (before and after the reconciliation). Writes changed.json (differences whose
+                                         entry is no longer what OLD showed), requests_r2.json (every case of round NAME
+                                         that went to a reconciling judge, and every set of edits or duplicates of that
+                                         round that touches a changed difference: to be checked again), carried.json (the
+                                         sets of that round whose differences were not ruled on again: kept as they are)
+                                         and the letters chunks of the changed differences only
 
 Each of the first four prints the list of chunk numbers it wrote. Standard library only."""
 import json
@@ -55,13 +65,15 @@ def side_line(nm, s, n=360):
     return t
 
 
-def cmd_letters(per):
+def cmd_letters(per, only=None):
     reg, recs, adj, thr, G, gid = load()
     clear('letters')
     blocks = []
     for g in reg['groups']:
         e = render.effective(g, recs, adj, thr)
         if e['status'] == 'REFUTED' or e.get('recommend') not in ('A', 'B'):
+            continue
+        if only is not None and e['id'] not in only:
             continue
         L = ['### %s   [%s]   %s / %s%s' % (e['id'], render.checked_text(e), e['class'], e['matter'],
                                            '   OWNER QUESTION' if e['needs_owner'] else '')]
@@ -297,6 +309,16 @@ def cmd_collect():
             add(tog, ids, x.get('what', ''), {'file': x.get('file', ''), 'lines': x.get('lines', ''), 'combined': x.get('combined', '')})
         elif v == 'SAME':
             add(dup, ids, 'a judge and the checker say these are one difference: %s' % x.get('what', ''))
+    # 3a. sets of an earlier round whose differences have not been ruled on again (written by `round2`): kept as they
+    #     were, unless this round found the same set again
+    p = os.path.join(OUTC, 'carried.json')
+    if os.path.exists(p):
+        for x in json.load(open(p, encoding='utf-8')):
+            lst = tog if x.get('list') == 'together' else dup
+            gs = groups_of(x.get('ids'))
+            if len(gs) < 2 or (id(lst), tuple(sorted(gs))) in seen:
+                continue
+            add(lst, x.get('ids'), x.get('why', ''), {k: v for k, v in x.items() if k not in ('ids', 'why', 'list')})
     # 4. folded differences whose rulings were written apart. Each answer file groupsv_<chunk>.json is read against
     #    groups_<chunk>.idx.json (the reports and rulings its cases showed); a later round replaces an earlier answer
     #    for the same difference; an answer whose reports or rulings are no longer the present ones is dropped.
@@ -361,6 +383,86 @@ def cmd_collect():
     return 0
 
 
+ROUND_FILES = re.compile(r'letters_\d+\.txt|lettersv_\w+\.json|clusters_\d+\.txt|clustersv_\w+\.json|clusters_index\.json|'
+                         r'detect_\w+\.json|requests_\w+\.json|pages\.json|changed\.json|carried\.json|escalated_\w+\.json')
+
+
+def cmd_archive(name):
+    """Move the inputs and answers of a finished round of the cross-difference check into out/consistency/NAME/ and
+    copy what was collected from them (to_reconcile, together, duplicates) next to them."""
+    import shutil
+    dst = os.path.join(OUTC, name)
+    os.makedirs(dst, exist_ok=True)
+    n = 0
+    for f in sorted(os.listdir(OUTC)):
+        if ROUND_FILES.fullmatch(f):
+            os.replace(os.path.join(OUTC, f), os.path.join(dst, f))
+            n += 1
+    for f in ('to_reconcile.json', 'together.json', 'duplicates.json'):
+        if os.path.exists(os.path.join(OUTC, f)):
+            shutil.copyfile(os.path.join(OUTC, f), os.path.join(dst, f))
+    print('archived %d file(s) of the finished round into out/consistency/%s/' % (n, name))
+    return 0
+
+
+def cmd_round2(name, old_render, new_render, per):
+    src = os.path.join(OUTC, name)
+
+    def reg_of(r):
+        return {e['id']: e for e in json.load(open(os.path.join(r, 'spec_conflicts', 'register.json'), encoding='utf-8'))['differences']}
+    old, now = reg_of(old_render), reg_of(new_render)
+    keys = ('recommend', 'correction', 'class', 'matter', 'needs_owner', 'title', 'plain', 'basis', 'owner_question',
+            'default_in_force', 'members', 'ruled_as', 'ruled_kind')
+
+    def norm(v):
+        return re.sub(r'\s+', ' ', v).strip() if isinstance(v, str) else json.dumps(v, sort_keys=True, ensure_ascii=False)
+    changed = sorted(i for i, e in now.items() if i not in old or any(norm(old[i].get(k)) != norm(e.get(k)) for k in keys))
+    gone = sorted(i for i in old if i not in now)
+    C = set(changed) | set(gone)
+    with open(os.path.join(OUTC, 'changed.json'), 'w', encoding='utf-8') as f:
+        json.dump({'changed': changed, 'no_longer_an_entry': gone}, f, indent=1)
+    reqs, singles = [], []
+    for x in json.load(open(os.path.join(src, 'to_reconcile.json'), encoding='utf-8')):
+        if x.get('in_group'):
+            continue
+        if len(x.get('ids', [])) < 2:
+            singles += x.get('ids', [])
+            continue
+        reqs.append({'from': 'round 1: sent to a reconciling judge', 'ids': x['ids'], 'relation': 'MUST_AGREE',
+                     'what': 'ROUND 1 FOUND WHAT FOLLOWS, AND THE DIFFERENCES WENT TO A RECONCILING JUDGE. Check against the '
+                             'rulings and corrections NOW in force that it is settled: every line named has ONE text, no '
+                             'correction rests on something another entry removes, and no entry takes an alternative that '
+                             'an open owner question leaves open. Answer DISAGREE if any part is still open. ROUND 1: '
+                             + str(x.get('why', ''))[:2200]})
+    carried = []
+    for fn, rel, lab in (('together.json', 'APPLY_TOGETHER', 'together'), ('duplicates.json', 'SAME_DIFFERENCE', 'duplicates')):
+        pth = os.path.join(src, fn)
+        for x in json.load(open(pth, encoding='utf-8')) if os.path.exists(pth) else []:
+            hit = sorted(C & set(x.get('ids', [])))
+            if not hit:
+                o = dict(x)
+                o['list'] = lab
+                carried.append(o)
+                continue
+            reqs.append({'from': 'round 1: %s' % ('edits of the same lines, to apply as one' if lab == 'together'
+                                                  else 'a checker said these are one difference, reported from two places'),
+                         'ids': x['ids'], 'relation': rel,
+                         'what': 'ROUND 1 FOUND WHAT FOLLOWS; SINCE THEN %s %s BEEN RULED ON AGAIN. Check it against the rulings and '
+                                 'corrections now in force (TOGETHER with the one combined text if the edits still meet in '
+                                 'the same lines; AGREE if they no longer touch; DISAGREE if they now contradict). ROUND 1: %s%s' % (
+                                     ', '.join(hit), 'HAS' if len(hit) == 1 else 'HAVE', str(x.get('why', ''))[:1500],
+                                     (' COMBINED EDIT THEN PROPOSED: ' + str(x['combined'])[:1200]) if x.get('combined') else '')})
+    with open(os.path.join(OUTC, 'requests_r2.json'), 'w', encoding='utf-8') as f:
+        json.dump(reqs, f, ensure_ascii=False, indent=1)
+    with open(os.path.join(OUTC, 'carried.json'), 'w', encoding='utf-8') as f:
+        json.dump(carried, f, ensure_ascii=False, indent=1)
+    only = set(changed) | set(singles)
+    print('round2: %d difference(s) changed since the earlier render, %d no longer an entry; %d request(s) to check again '
+          '-> requests_r2.json; %d set(s) carried over unchanged -> carried.json' % (len(changed), len(gone), len(reqs), len(carried)))
+    cmd_letters(per, only)
+    return 0
+
+
 if __name__ == '__main__':
     a = sys.argv[1:]
     if not a or a[0] in ('-h', '--help'):
@@ -379,6 +481,10 @@ if __name__ == '__main__':
         cmd_clusters(opt('--per', 5))
     elif a[0] == 'collect':
         sys.exit(cmd_collect())
+    elif a[0] == 'archive':
+        sys.exit(cmd_archive(a[1]))
+    elif a[0] == 'round2':
+        sys.exit(cmd_round2(a[1], a[2], a[3], opt('--per', 40)))
     else:
         print('unknown command %r' % a[0])
         sys.exit(2)

@@ -625,7 +625,7 @@ def main(dest):
                                  ensure_ascii=False, indent=1, sort_keys=True)) + '\n')
 
     # ---- folder guide
-    write(os.path.join(sub, 'README.md'), README)
+    write(os.path.join(sub, 'README.md'), readme_text())
 
     # ---- the lists
     up = '../../../'
@@ -946,6 +946,26 @@ python3 tools/consolidate.py render ..   # re-render ../SPEC_CONFLICTS.md and th
 `recheck` is the way to follow a correction pass: an entry whose quoted passage is no longer in its file has been
 changed (corrected or moved) and can be closed or re-read.
 """
+
+
+def readme_text():
+    """The README of the detail folder, with the completeness units named from report_facts.json."""
+    try:
+        F = json.load(open(os.path.join(co.ROOT, 'report_facts.json'), encoding='utf-8'))
+    except Exception:
+        F = {}
+    us = [c['unit'] for c in (F.get('completeness') or [])] or ['SJ', 'SK', 'SL']
+    words = {1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven', 8: 'eight'}
+    n = words.get(len(us), str(len(us)))
+    files = ', '.join('`units/%s/notes_*`' % u for u in us)
+    names = ', '.join('`%s`' % u for u in us[:-1]) + (' and ' if len(us) > 1 else '') + '`%s`' % us[-1]
+    t = README
+    for old, new in (('`units/SJ/notes_*`, `units/SK/notes_*`, `units/SL/notes_*`', files),
+                     ('the three completeness passes', 'the %s completeness passes' % n),
+                     ('`SJ`, `SK` and\n`SL` differences', names + ' differences')):
+        assert old in t, old
+        t = t.replace(old, new)
+    return t
 
 
 def unit_title(u, m):

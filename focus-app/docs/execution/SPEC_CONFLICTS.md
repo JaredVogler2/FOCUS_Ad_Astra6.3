@@ -1,16 +1,16 @@
 # Specification conflicts — the complete register
 
-> **Draft — the check is still running (2026-12-11).** This page is a checkpoint, written so that the work so far is kept in the repository. Final judgments and third readings are still being made, and the rulings have not yet been checked against one another. The counts, the recommended readings and the list of decisions for the owner can still change. The finished register replaces this page and says so here. So far: 511 of the 911 differences have a final judgment, 400 a third reading, 0 have been read twice only.
+> **Draft — the check is still running (2026-12-11).** This page is a checkpoint, written so that the work so far is kept in the repository. Final judgments and third readings are still being made, and the rulings have not yet been checked against one another. The counts, the recommended readings and the list of decisions for the owner can still change. The finished register replaces this page and says so here. So far: 537 of the 912 differences have a final judgment, 375 a third reading, 0 have been read twice only.
 
 ## 1. The result on one page
 
-- **847 differences** are in the register: 667 confirmed, 180 confirmed in part. 1461 reports were filed in all; 550 repeated a difference already reported; 64 did not stand and are listed in [`spec_conflicts/REFUTED.md`](spec_conflicts/REFUTED.md).
-- **12 need the owner's decision** — nothing of higher authority in the specification settles them (section 2).
-- **581 change what would be built** and are settled by the specification's own order of authority (section 3); **254 are editorial** — names, counts, references (section 5).
+- **849 differences** are in the register: 670 confirmed, 179 confirmed in part. 1462 reports were filed in all; 550 repeated a difference already reported; 63 did not stand and are listed in [`spec_conflicts/REFUTED.md`](spec_conflicts/REFUTED.md).
+- **10 need the owner's decision** — nothing of higher authority in the specification settles them (section 2).
+- **586 change what would be built** and are settled by the specification's own order of authority (section 3); **253 are editorial** — names, counts, references (section 5).
 - **81 gates or tests cannot pass as written** (section 4).
 - **110 are between two normative reference pages** — the case for which the repository rule says "report both (file and line) and stop": [`spec_conflicts/REFERENCE_PAGES.md`](spec_conflicts/REFERENCE_PAGES.md).
-- Every difference was read twice: the reader who found it, and a second reader who tried to refute it. **488 differences were then judged a third time** by a final judge who had both earlier readings and re-opened the cited files — 464 of the 464 that need the owner, were disputed between readers, or change a plan, a score, a dollar figure, access or stored history.
-- **400 more were read a third time** by a third reader working to the final judge's instructions: 194 differences that change only a name, path, code or count that other parts depend on, 165 editorial ones, and 41 findings the second reader had refuted, which the third reader also found not to stand. Where the third reader disagreed with the second, the difference went to the final judge and is counted above.
+- Every difference was read twice: the reader who found it, and a second reader who tried to refute it. **514 differences were then judged a third time** by a final judge who had both earlier readings and re-opened the cited files — 469 of the 469 that need the owner, were disputed between readers, or change a plan, a score, a dollar figure, access or stored history.
+- **375 more were read a third time** by a third reader working to the final judge's instructions: 178 differences that change only a name, path, code or count that other parts depend on, 157 editorial ones, and 40 findings the second reader had refuted, which the third reader also found not to stand. Where the third reader disagreed with the second, the difference went to the final judge and is counted above.
 - Every quoted passage was checked by a program against the cited file and lines before it was accepted.
 - Proposed corrections, by file and line: [`spec_conflicts/CORRECTIONS.md`](spec_conflicts/CORRECTIONS.md). Nothing has been changed in the specification.
 
@@ -20,10 +20,10 @@
 | changes a score, a grade or a ranking | 0 | 35 | 9 | 44 |
 | changes a dollar figure | 0 | 11 | 1 | 12 |
 | changes who may see or do something | 2 | 47 | 6 | 55 |
-| changes what is stored, kept or may be altered | 5 | 104 | 8 | 117 |
-| two parts of the build would not fit together (names, fields, codes, formats) | 1 | 321 | 74 | 396 |
-| no effect on what is built | 0 | 3 | 150 | 153 |
-| **all** | **12** | **581** | **254** | **847** |
+| changes what is stored, kept or may be altered | 4 | 107 | 8 | 119 |
+| two parts of the build would not fit together (names, fields, codes, formats) | 0 | 323 | 74 | 397 |
+| no effect on what is built | 0 | 3 | 149 | 152 |
+| **all** | **10** | **586** | **253** | **849** |
 
 Files with the most proposed corrections (all files: [`spec_conflicts/CORRECTIONS.md`](spec_conflicts/CORRECTIONS.md)):
 
@@ -32,49 +32,48 @@ Files with the most proposed corrections (all files: [`spec_conflicts/CORRECTION
 | [`docs/reference/10_PIPELINE_AND_OPERATIONS.md`](spec_conflicts/corrections/docs_reference_10_PIPELINE_AND_OPERATIONS_md.md) | 39 |
 | [`docs/reference/03_POLICY_REGISTRY.md`](spec_conflicts/corrections/docs_reference_03_POLICY_REGISTRY_md.md) | 35 |
 | [`docs/reference/09_DATA_SOURCES.md`](spec_conflicts/corrections/docs_reference_09_DATA_SOURCES_md.md) | 34 |
-| [`docs/reference/11_UI_AND_API.md`](spec_conflicts/corrections/docs_reference_11_UI_AND_API_md.md) | 30 |
-| [`prompts/03_RUNTIME_HOST_AND_SECURITY.md`](spec_conflicts/corrections/prompts_03_RUNTIME_HOST_AND_SECURITY_md.md) | 28 |
-| [`docs/reference/13_ACCEPTANCE_CATALOG.md`](spec_conflicts/corrections/docs_reference_13_ACCEPTANCE_CATALOG_md.md) | 27 |
+| [`docs/reference/11_UI_AND_API.md`](spec_conflicts/corrections/docs_reference_11_UI_AND_API_md.md) | 31 |
+| [`prompts/20_PRESHIFT_PIPELINE.md`](spec_conflicts/corrections/prompts_20_PRESHIFT_PIPELINE_md.md) | 28 |
 | [`prompts/02_CANONICAL_DOMAIN.md`](spec_conflicts/corrections/prompts_02_CANONICAL_DOMAIN_md.md) | 27 |
-| [`prompts/20_PRESHIFT_PIPELINE.md`](spec_conflicts/corrections/prompts_20_PRESHIFT_PIPELINE_md.md) | 27 |
+| [`prompts/03_RUNTIME_HOST_AND_SECURITY.md`](spec_conflicts/corrections/prompts_03_RUNTIME_HOST_AND_SECURITY_md.md) | 27 |
 | [`docs/reference/12_GRIDIRON.md`](spec_conflicts/corrections/docs_reference_12_GRIDIRON_md.md) | 24 |
 | [`prompts/01_PROGRAM_SETUP_AND_POLICY_REGISTRY.md`](spec_conflicts/corrections/prompts_01_PROGRAM_SETUP_AND_POLICY_REGISTRY_md.md) | 24 |
+| [`docs/reference/13_ACCEPTANCE_CATALOG.md`](spec_conflicts/corrections/docs_reference_13_ACCEPTANCE_CATALOG_md.md) | 23 |
 | [`prompts/15_WHOLE_FLEET_SCHEDULER.md`](spec_conflicts/corrections/prompts_15_WHOLE_FLEET_SCHEDULER_md.md) | 21 |
 | [`prompts/19_PUBLICATION_AND_DISPATCH.md`](spec_conflicts/corrections/prompts_19_PUBLICATION_AND_DISPATCH_md.md) | 21 |
 | [`schema/tables/14_gridiron.yaml`](spec_conflicts/corrections/schema_tables_14_gridiron_yaml.md) | 21 |
+| [`prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md`](spec_conflicts/corrections/prompts_06_SOURCE_RUNS_AND_SNAPSHOTS_md.md) | 20 |
 | [`docs/reference/06_SCHEDULING_CONSTRAINTS.md`](spec_conflicts/corrections/docs_reference_06_SCHEDULING_CONSTRAINTS_md.md) | 19 |
-| [`prompts/11_PRECEDENCE_REWORK_AND_PARTS.md`](spec_conflicts/corrections/prompts_11_PRECEDENCE_REWORK_AND_PARTS_md.md) | 19 |
 
 ### What this means for the build
 
 - **The build stays paused** until the owner releases it (decision A-07). Nothing in this register has been applied to the specification.
-- **To correct the specification first:** answer the 12 questions in section 2, then work through [`spec_conflicts/CORRECTIONS.md`](spec_conflicts/CORRECTIONS.md), which lists every proposed correction under the file that would change, in line order, with the wording. After the edits, `python3 spec_conflicts/tools/sc.py recheck` reports which recorded passages no longer stand at their lines, that is, which entries have been closed or need another look.
+- **To correct the specification first:** answer the 10 questions in section 2, then work through [`spec_conflicts/CORRECTIONS.md`](spec_conflicts/CORRECTIONS.md), which lists every proposed correction under the file that would change, in line order, with the wording. After the edits, `python3 spec_conflicts/tools/sc.py recheck` reports which recorded passages no longer stand at their lines, that is, which entries have been closed or need another look.
 - **To release the build without correcting first:** each stage follows the recommended reading of every difference that touches it and, for the questions in section 2, the default in the last column; each is recorded in `DECISIONS.md` as a default, not as a decision. A stage whose gate cannot pass as written (section 4) stops and reports rather than weakening the gate.
-- **Where the weight is:** 269 of the 847 differences change a plan, a score, a dollar figure, access or stored history, or wait for the owner; 324 change only a name, a path, a code or a count that other parts depend on; 254 are editorial.
+- **Where the weight is:** 270 of the 849 differences change a plan, a score, a dollar figure, access or stored history, or wait for the owner; 326 change only a name, a path, a code or a count that other parts depend on; 253 are editorial.
 
-## 2. Decisions needed from the owner (12)
+## 2. Decisions needed from the owner (10)
 
 Each row is one question. Both readings with file and line, what depends on the choice and the reasoning are behind
 the id, in [`spec_conflicts/OWNER_DECISIONS.md`](spec_conflicts/OWNER_DECISIONS.md). Until a question is answered the build
 does what the last column says — the reading that withholds rather than guesses — and records it as a default,
 not as a decision.
 
-### 2.1 Decisions about how the plan, the scores, the money, access and the records work (8)
+### 2.1 Decisions about how the plan, the scores, the money, access and the records work (7)
 
 Only the owner can answer these: the answer changes what the plant sees or what is kept.
 
 | id | affects | question | recommended | until decided, the build would |
 | --- | --- | --- | --- | --- |
-| [P09-02](spec_conflicts/OWNER_DECISIONS.md#p09-02) | plan | In live operation, when the database's own recomputation of the rework duration statistics disagrees with the planner's exact figures for a data load, should the system (a) refuse to adopt that data load - planning continues from the previous load and an alert is raised; (b) adopt the load but withhold executable (floor-ready) plans and publish forecasts only; or (c) adopt the load, plan normally and only report the mismatch? | neither as written | (a) in every mode: a data load whose check finds a mismatch is not adopted - the previous load stays current, the step fails with an alert, and the demonstration and CI checks fail. It withholds plans rather than guessing and is the only reading the installed database procedures allow without change (see P09-01). |
+| [P09-02](spec_conflicts/OWNER_DECISIONS.md#p09-02) | plan | In live operation, when the database's own recomputation of the rework duration statistics disagrees with the planner's exact figures for a data load, should the system (a) refuse to adopt that data load - planning continues from the previous load and an alert is raised; (b) adopt the load but withhold executable (floor-ready) plans and publish forecasts only; or (c) adopt the load, plan normally and only report the mismatch? | neither as written | (a) in every mode: a data load whose check finds a mismatch is not adopted - the previous load stays current, the step fails with an alert, and the demonstration and CI checks fail. It withholds plans rather than guessing and is the only reading the installed database procedures allow without change; P09-01 writes exactly this into the instructions and marks it, for live operation, as the default until this question is answered. |
 | [P09-08](spec_conflicts/OWNER_DECISIONS.md#p09-08) | plan | When a job's flow standard has empty, zero or negative flow minutes but a valid crew size, should the system (a) block the job in every case, including a job already in progress and NC/PU/CI rework whose duration comes from elsewhere, or (b) block it only when the job's duration actually comes from the flow minutes (a normal, not-yet-started job), and plan in-progress and rework jobs normally? | neither as written | (a) block the job in every case (reason STANDARD_INVALID) until the owner answers: this withholds work rather than planning on a partly invalid standard. |
 | [P10-08](spec_conflicts/OWNER_DECISIONS.md#p10-08) | plan | In live operation, when the control-station date feed holds a second active load for an aircraft beside the one the loader declared: (a) reject the whole data run, so no new plan is produced for any aircraft until the feed is fixed, or (b) accept the run and hold back only the jobs of the affected station on that aircraft (and treat that aircraft's due date as unknown if its last station is affected)? | neither as written | (a) Reject the whole run (CS_GENERATION_MISMATCH), exactly as the rejection rule is written; the station-level block remains for runs without a loader receipt (the demonstration data). This is the reading that withholds every plan rather than guessing which load is right. |
 | [Y01-04](spec_conflicts/OWNER_DECISIONS.md#y01-04) | plan | When the certification feed holds an older active record and a newer expired, revoked, suspended or inactive record for the same mechanic and certificate, is the mechanic qualified for a job that falls inside the older record's dates? (a) Yes - every record stands on its own and any active record whose dates cover the job counts (what the eligibility rules say; recommended if the feed keeps history rows that do not cancel each other); or (b) No - the most recent record decides, so a newer non-active record cancels the older active one. | as written in docs/reference/07_CERTIFICATION_AND_ELIGIBILITY.md | (b), the cautious reading, until the owner answers: a mechanic is not counted as holding a certificate when a record for the same certificate with a later certification date carries a non-active status (expired, revoked, suspended, inactive or unknown); where no such newer record exists, the any-active-record rule of the eligibility page applies unchanged. Engine, validator, dispatch and the stored reason use this one rule. |
 | [R12c-12](spec_conflicts/OWNER_DECISIONS.md#r12c-12) | access | When personal player cards are switched on for a live league (OD-19), which do you want: (a) the web server may hold the identity key, so a person can open their own card and team leads see their team's cards; or (b) the key stays only in the background worker, so the web server can never link a signed-in person to a player - team leads still see their team's cards, and a person's own-card view stays unavailable until a separately approved way to recognise the person is specified? | neither as written | (b): the key is never given to a web process; in live mode every player endpoint answers blocked PLAYER_CARDS_DISABLED (as it does today while OD-19 is open); fixture mode uses the built-in demo key so the demo own-card view works. |
 | [Q08-02](spec_conflicts/OWNER_DECISIONS.md#q08-02) | access | When a person in a personal league asks for their game evidence to be erased: (a) only the work-derived ratings and receipts are removed, and their generated call sign stays on past lineups, plays and box scores; or (b) the call sign is also replaced with a fresh generated one, so past games no longer show the name colleagues knew? | neither as written | (a): the installed behaviour - the erase routine removes the person's ratings, attributes, position fits and receipts and leaves the generated call sign unchanged. No real person is affected meanwhile, because a personal league cannot be created while OD-19 is open. |
-| [R03-08](spec_conflicts/OWNER_DECISIONS.md#r03-08) | stored history | Should the system ever delete these working records: candidate plans that were never staged (after 90 days), what-if scenarios and explanations (after 90 days), worker-run records not tied to any plan (after 400 days) and delivered notifications (after 400 days)? (a) No - keep them for good, as decision D-21 says; or (b) Yes - delete them after those periods (say which ones if not all); this becomes a new dated decision and the database is changed to allow it. | as written in schema/tables/03_focus_control.yaml | (a) Keep: no clean-up is built for candidates, worker runs, notifications, scenarios or explanations; only the installed twin-cell clean-up uses the 90-day analytics period. |
 | [R10-10](spec_conflicts/OWNER_DECISIONS.md#r10-10) | stored history | Must the retention job be able to keep records that are under a legal hold? (a) Yes - a hold list is added to the retention command and to every deletion routine, and listed records are never deleted; or (b) No - the sentence about legal holds is removed and retention deletes exactly what was already approved (display caches, and per-job scoring evidence after 90 days). | neither as written | (b) until answered: no legal-hold option is built (it exists in no command list, procedure or build stage), the sentence is treated as not in force, and deletion stays limited to what the owner already approved in D-24 and D-25. |
 
-### 2.2 Choices about the specification and its demonstration data (4)
+### 2.2 Choices about the specification and its demonstration data (3)
 
 Two places of equal authority say different things and either would work, as long as one is chosen. The build proposes the reading in the last column and proceeds on it unless told otherwise.
 
@@ -83,9 +82,8 @@ Two places of equal authority say different things and either would work, as lon
 | [R12c-11](spec_conflicts/OWNER_DECISIONS.md#r12c-11) | stored history | For the demonstration league only, how should the named test key be turned into key bytes: (a) keep the 32-byte rule everywhere and use the SHA-256 digest of the text TEST-GRIDIRON-IDENTITY as the demo key, or (b) exempt the demonstration from the length rule and use the 22 characters of the name as the key (still refused in live operation)? | neither as written | (a): the demo key is the 32-byte SHA-256 digest of the ASCII text TEST-GRIDIRON-IDENTITY, used only in fixture mode when FOCUS_GRIDIRON_IDENTITY_KEY_REF is unset, and refused in live mode; the 32-byte rule of the settings page stays unchanged. |
 | [Y06-02](spec_conflicts/OWNER_DECISIONS.md#y06-02) | stored history | When two jobs need exactly the same certificates but under different approvals or sources, should the system (a) store a separate requirement record for each distinct combination of certificates plus source and approval, so every approval stays traceable on the record, or (b) keep one shared record per certificate combination and store each job's source and approval reference with the job instead? | neither as written | (a): the bundle identifier is computed from the certificate groups together with their source, alternative-group id and approval reference, so records are shared only when all of these are identical. No table changes; only the identifier recipe changes in three places. |
 | [Y07-06](spec_conflicts/OWNER_DECISIONS.md#y07-06) | stored history | When the system cannot price an aircraft, what should the permanent plan record keep as the reason? (a) the precise cause, exactly as the step that works it out records it (one of sixteen; the place that stores it has to be made a little wider; a screen can still group causes under broad headings), or (b) one of six broad headings (then the specification must also say which heading each of the sixteen causes falls under, which it does not say today). | as written in schema/tables/07_focus_snapshot_economics.yaml | (a): the precise cause is stored in the plan record and no translation into headings is invented. This is also the recommended reading. |
-| [X-FIX-05](spec_conflicts/OWNER_DECISIONS.md#x-fix-05) | fit between parts | Which build stage should deliver the generator of the invented 51/100/150/300-aircraft benchmark fleets: (a) stage 06, the stage that builds source runs and planning snapshots, as the performance stage already assumes, or (b) stage 01, the set-up stage, as the search-budget stage assumes? | neither as written | (a): stage 06 delivers `build_scale_fixture(n)` under the name prompt 30 already uses; prompt 17's comment is read as pointing to it. This changes two files (prompt 17 line 74, prompt 06 deliverables) and stage 06 is the first stage that has the dataset contracts the generator must emit. |
 
-## 3. Differences that change the build, settled by the order of authority (581)
+## 3. Differences that change the build, settled by the order of authority (586)
 
 The recommended reading follows the order: dated owner decisions; the schema; the SQL procedures and their tests;
 the policy bundles; the reference pages; the acceptance catalog; the stage prompts. One page per kind of effect:
@@ -96,8 +94,8 @@ the policy bundles; the reference pages; the acceptance catalog; the stage promp
 | changes a score, a grade or a ranking | 35 | 35 | 0 | [`spec_conflicts/BEHAVIOR_SCORE.md`](spec_conflicts/BEHAVIOR_SCORE.md) |
 | changes a dollar figure | 11 | 11 | 0 | [`spec_conflicts/BEHAVIOR_MONEY.md`](spec_conflicts/BEHAVIOR_MONEY.md) |
 | changes who may see or do something | 47 | 47 | 0 | [`spec_conflicts/BEHAVIOR_ACCESS.md`](spec_conflicts/BEHAVIOR_ACCESS.md) |
-| changes what is stored, kept or may be altered | 104 | 104 | 0 | [`spec_conflicts/BEHAVIOR_HISTORY.md`](spec_conflicts/BEHAVIOR_HISTORY.md) |
-| two parts of the build would not fit together (names, fields, codes, formats) | 321 | 128 | 193 | [`spec_conflicts/BEHAVIOR_INTERFACE.md`](spec_conflicts/BEHAVIOR_INTERFACE.md) |
+| changes what is stored, kept or may be altered | 107 | 107 | 0 | [`spec_conflicts/BEHAVIOR_HISTORY.md`](spec_conflicts/BEHAVIOR_HISTORY.md) |
+| two parts of the build would not fit together (names, fields, codes, formats) | 323 | 146 | 177 | [`spec_conflicts/BEHAVIOR_INTERFACE.md`](spec_conflicts/BEHAVIOR_INTERFACE.md) |
 | no effect on what is built | 3 | 2 | 1 | [`spec_conflicts/BEHAVIOR_NONE.md`](spec_conflicts/BEHAVIOR_NONE.md) |
 
 "Changes the build" means that an implementer who follows one passage builds something observably different from one who follows the other: a computed value, a stored column, an id or hash, a name other code depends on, a refusal or reason code, or what a test expects. Where a recommendation goes against the literal order of authority (for example a schema description that the installed SQL contradicts), the entry says so and gives the reason.
@@ -140,7 +138,7 @@ A stage whose gate cannot pass cannot be closed as its prompt is written. The li
 | 30 | 2 | [P30-11](spec_conflicts/detail/P30.md#p30-11), [R16-03](spec_conflicts/detail/R16.md#r16-03) |
 | 31 | 2 | [P31-02](spec_conflicts/detail/P31.md#p31-02), [X-ACC2-06](spec_conflicts/detail/X-ACC2.md#x-acc2-06) |
 
-## 5. Editorial differences (254)
+## 5. Editorial differences (253)
 
 Names, counts, section numbers and references that disagree without changing what is built:
 [`spec_conflicts/EDITORIAL.md`](spec_conflicts/EDITORIAL.md).
@@ -149,28 +147,28 @@ Names, counts, section numbers and references that disagree without changing wha
 
 **How the check was done.** The specification was cut into 98 units, so that every file was read in full by a reader with one question: 32 stage prompts, each checked against everything it names (`P00`–`P31`); 25 reference pages or parts of pages (`R…`); 10 schema files (`Y…`); 8 units of hand-written SQL and its tests (`Q…`); 11 censuses, each following one kind of name or number through every file (`X-…`: settings, policy keys, CLI commands, reason codes, API operations, acceptance ids, decision ids, numbers, module names, test names, fixtures); and 12 smaller units (the repository's own tools and CI, the first cross-check of 2026-12-04 re-established with exact quotes, the parts three censuses had reported as not reached, and the differences found along the way).
 
-1. **First reading.** A reader recorded each difference with both passages quoted exactly. A program accepted a report only if both quotes stood at the cited lines of the cited files. 1461 reports were recorded.
-2. **Second reading.** A second reader tried to refute each report by opening the files again: 1160 were confirmed, 241 confirmed in part and 60 refuted. 27 of the reports were added by second readers themselves.
-3. **Folding.** Reports that cite the same two passages are one difference. A further 305 sets of reports were folded because a judge, a third reader or a checker found them to be the same difference, and 8 reports were kept apart because one of them found they were not. That leaves 847 differences that stand and 64 reports that do not.
-4. **Final judgment.** 511 differences and refuted reports were ruled on by a final judge — a stronger reader than the first three, given both earlier readings and told to re-open the files and overturn where warranted: every difference a second reader said needs the owner, every one the readers disagreed on, every one that changes a plan, a score, a dollar figure, access or stored history, random samples of the rest (5% of the standing ones, 20% of the refuted ones), and every one on which the third reader disagreed with the second.
-5. **Third reading.** The other 400 differences and refuted reports were read a third time, by a reader of the first kind working to the final judge's instructions. In all, the third reader ruled on 524 and disagreed with the second reader on 70 (13%); each of those went to the final judge, who sided with the third reader in 30, with the second in 5 and with neither in 35.
-6. **Completeness.** Readers and judges often mention a difference in their closing notes without recording it. All 456 closing notes were therefore read again, in 4 passes: 233 mentions, of which 171 were already in the register, 42 were not differences when checked against the files, and 22 were real and missing; those were recorded and went through the same readings (units `SJ`, `SK`, `SL` and `SM`). The passes found 12, 5, 2 and 3 new differences in turn. One further difference (`SL-03`) was named by the second and third readers of unit `SL` in their own notes; it was recorded with checked quotes and read the same way.
+1. **First reading.** A reader recorded each difference with both passages quoted exactly. A program accepted a report only if both quotes stood at the cited lines of the cited files. 1462 reports were recorded.
+2. **Second reading.** A second reader tried to refute each report by opening the files again: 1161 were confirmed, 241 confirmed in part and 60 refuted. 27 of the reports were added by second readers themselves.
+3. **Folding.** Reports that cite the same two passages are one difference. A further 305 sets of reports were folded because a judge, a third reader or a checker found them to be the same difference, and 8 reports were kept apart because one of them found they were not. That leaves 849 differences that stand and 63 reports that do not.
+4. **Final judgment.** 537 differences and refuted reports were ruled on by a final judge — a stronger reader than the first three, given both earlier readings and told to re-open the files and overturn where warranted: every difference a second reader said needs the owner, every one the readers disagreed on, every one that changes a plan, a score, a dollar figure, access or stored history, random samples of the rest (5% of the standing ones, 20% of the refuted ones), and every one on which the third reader disagreed with the second.
+5. **Third reading.** The other 375 differences and refuted reports were read a third time, by a reader of the first kind working to the final judge's instructions. In all, the third reader ruled on 525 and disagreed with the second reader on 74 (14%); each of those went to the final judge, who sided with the third reader in 32, with the second in 5 and with neither in 37.
+6. **Completeness.** Readers and judges often mention a difference in their closing notes without recording it. All 530 closing notes were therefore read again, in 5 passes: 241 mentions, of which 178 were already in the register, 42 were not differences when checked against the files, and 23 were real and missing; those were recorded and went through the same readings (units `SJ`, `SK`, `SL`, `SM` and `SN`). The passes found 12, 5, 2, 3 and 1 new differences in turn. One further difference (`SL-03`) was named by the second and third readers of unit `SL` in their own notes; it was recorded with checked quotes and read the same way.
 
 **What the final judgment changed** (measured, by why a difference was sent to the judge):
 
 | sent to the final judge because | judged | stands | stands in part | does not stand | recommended reading changed | owner question removed | owner question added |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| a reader asked for the owner, or readers disagreed | 181 | 150 | 30 | 1 | 97 | 104 | 0 |
-| the third reader disagreed with the second | 66 | 44 | 14 | 8 | 21 | 0 | 0 |
-| it changes a plan, a score or a dollar figure | 150 | 112 | 35 | 3 | 16 | 7 | 1 |
-| it changes access or stored history | 138 | 108 | 28 | 2 | 10 | 7 | 0 |
-| random sample of the other standing differences | 31 | 23 | 8 | 0 | 4 | 1 | 0 |
-| random sample of the refuted reports | 10 | 0 | 1 | 9 | 0 | 0 | 0 |
+| a reader asked for the owner, or readers disagreed | 154 | 128 | 25 | 1 | 85 | 91 | 0 |
+| the third reader disagreed with the second | 55 | 36 | 11 | 8 | 18 | 0 | 0 |
+| it changes a plan, a score or a dollar figure | 136 | 99 | 34 | 3 | 15 | 7 | 1 |
+| it changes access or stored history | 119 | 91 | 26 | 2 | 7 | 7 | 0 |
+| random sample of the other standing differences | 27 | 22 | 5 | 0 | 3 | 1 | 0 |
+| random sample of the refuted reports | 9 | 0 | 0 | 9 | 0 | 0 | 0 |
 | other (ruled together with a related difference) | 1 | 1 | 0 | 0 | 0 | 0 | 0 |
 
-The two samples are the measure of what was *not* sent to the judge. Of 31 standing differences drawn at random, the judge found 0 that do not stand, narrowed 8 to a part and changed the recommended reading in 4. Of 10 refuted reports drawn at random, 9 stayed refuted and 1 were reinstated at least in part.
+The two samples are the measure of what was *not* sent to the judge. Of 27 standing differences drawn at random, the judge found 0 that do not stand, narrowed 5 to a part and changed the recommended reading in 3. Of 9 refuted reports drawn at random, 9 stayed refuted and 0 were reinstated at least in part.
 
-41 rulings are reconciling rulings: written after earlier rulings on the same or on linked differences were compared and found not to agree. They replace the rulings they name and are marked in the entries.
+143 rulings are reconciling rulings: written after earlier rulings on the same or on linked differences were compared and found not to agree. They replace the rulings they name and are marked in the entries.
 
 | unit | what | first reading | reports | stand | did not stand | not second-read | detail |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
@@ -180,7 +178,7 @@ The two samples are the measure of what was *not* sent to the judge. Of 31 stand
 | SK | differences that later judges and readers mentioned in their notes but had not recorded (second completeness p | complete | 5 | 5 | 0 | 0 | [detail](spec_conflicts/detail/SK.md) |
 | SL | differences that the last judges and third readers mentioned in their notes but had not recorded (third comple | complete | 3 | 3 | 0 | 0 | [detail](spec_conflicts/detail/SL.md) |
 | SM | differences that the reconciling judges, the group checkers and the last readers mentioned in their notes but  | complete | 3 | 3 | 0 | 0 | [detail](spec_conflicts/detail/SM.md) |
-| SN | differences that the cross-difference checkers and the last judges mentioned in their notes but had not record | not finished | 0 | 0 | 0 | 0 | [detail](spec_conflicts/detail/SN.md) |
+| SN | differences that the cross-difference checkers and the last judges mentioned in their notes but had not record | complete | 1 | 1 | 0 | 0 | [detail](spec_conflicts/detail/SN.md) |
 | P00 | stage prompt `prompts/00_READ_FIRST.md` | complete | 7 | 7 | 0 | 0 | [detail](spec_conflicts/detail/P00.md) |
 | P01 | stage prompt `prompts/01_PROGRAM_SETUP_AND_POLICY_REGISTRY.md` | complete | 31 | 28 | 3 | 0 | [detail](spec_conflicts/detail/P01.md) |
 | P02 | stage prompt `prompts/02_CANONICAL_DOMAIN.md` | complete | 36 | 34 | 2 | 0 | [detail](spec_conflicts/detail/P02.md) |
@@ -277,7 +275,7 @@ The two samples are the measure of what was *not* sent to the judge. Of 31 stand
 
 - **It lists disagreements, not gaps.** A difference is recorded where two passages say different things about the same object, or where a gate or test cannot pass as written. A rule that is merely missing is recorded only where one place says the thing exists and the place that would have to contain it does not. The register does not judge whether the design is good.
 - **The recommended reading is a proposal.** It follows the specification's own order of authority; where nothing of higher rank settles a difference the entry says NEITHER and, if the choice matters to the plant, asks the owner.
-- **Expected error in what was not sent to the final judge.** The sample above is small (31 standing differences, 10 refuted reports). On it, no standing difference was overturned outright, about one in 4 was narrowed to a part, and the recommended reading changed in about one in 8. The third reading was added to catch these cases; it disagreed with the second reader on 13% of what it read, and those went to the judge. Some wrong details will remain among the entries marked "third reading" or "second reader" in the lists.
+- **Expected error in what was not sent to the final judge.** The sample above is small (27 standing differences, 9 refuted reports). On it, no standing difference was overturned outright, about one in 5 was narrowed to a part, and the recommended reading changed in about one in 9. The third reading was added to catch these cases; it disagreed with the second reader on 14% of what it read, and those went to the judge. Some wrong details will remain among the entries marked "third reading" or "second reader" in the lists.
 - **Line numbers** are those of specification commit `d6ba4aaa7509`. After any edit, `sc.py recheck` finds the entries whose passages have moved or changed.
 - **The owner's brief** (2026-12-04) differs from the specification in several places (fleet cap, cycle handling, the 15-minute limit, when the run starts, per-job points, retention). Those are not differences inside the specification and are not listed here; they are in `BRIEF_RECONCILIATION.md` and, for the economics, in `BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md`, next to this page.
 

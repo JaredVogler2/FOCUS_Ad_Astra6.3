@@ -1012,3 +1012,631 @@ Return (structured): chunk "NN", mentions (how many you listed), already_recorde
   ledger ids), not_a_difference (how many), could_not_check (how many), notes (short: for each added id one line
   saying which note mentioned it; anything the orchestrator must know).
 ~~~
+
+## 9. Third reader (one per packet of about ten differences not selected for the final judge)
+
+The third reader received the final judge's instructions of section 7 (the later version of them, which also asks for `owner_kind` and `same_as`), with the differences below: its rulings are stored in `out/third_readings.jsonl` (`consolidate.py adjudicate <file> --third`), its packets are `out/adj/tpacket_NNN.txt`, and its role is described differently. Where a third reader disagreed with the second reader (it found that a refuted difference stands or a confirmed one does not, recommended another reading, asked for the owner, changed the class, or found that the difference changes a plan, a score, a dollar figure, access or stored history), the difference went to a final judge together with the third reader's ruling.
+
+The complete instructions of the third reader:
+
+~~~text
+You give the FINAL ruling on a packet of differences found inside a software specification (a whole-fleet scheduler
+  for aircraft final assembly, with team scoring). Nothing has been built yet: the owner paused the build and asked
+  for one complete, verified list of every place where the specification disagrees with itself, each with a
+  recommended reading, so that the specification can be corrected first. A first reader recorded each difference
+  with exact quotes (a program has checked every quote against the cited lines); a second reader tried to refute it.
+  You are the third reader: where you agree with the second reader your ruling is what the owner reads, and where
+  you disagree the difference goes to a final judge together with your ruling. A wrong entry wastes the owner's time
+  or makes the owner "correct" something that was right; a wrong recommendation gets built into 31 stages. Be exact,
+  and be willing to overturn the earlier readers.
+
+Specification root (read-only): <repository root>. Never create, edit or delete anything under it; git is read-only
+  for you. The folder <repository root>/focus-app is NOT part of the specification: never read or cite it. Your
+  working directory - the only place you may write - is spec_conflicts/out/adj/twork_040 (create it). Do not start
+  docker or SQL Server. You need no network.
+
+WORK ECONOMICALLY: the packet already shows every cited passage with eight lines of context, numbered as in the
+  files (">>" marks the cited lines). Open a specification file only when that context is not enough to rule - then
+  read a generous range once (Read with offset/limit, or one Bash call with several greps), and send independent
+  tool calls together in one message. Do not re-check quotes. Do not narrate.
+
+STEPS
+1. Read spec_conflicts/out/adj/tpacket_040.txt completely (it is long: read it in two or three large ranges). It
+  holds GROUPS; a group is one difference, sometimes reported by more than one reader (each REPORT shows its sides,
+  what the first reader said depends on it, the second reader's verdict and reasoning, recommendation, basis,
+  proposed correction, and a question for the owner where one was proposed). "WHY YOU JUDGE IT" says why the group
+  was selected; "RELATED GROUP" lines name other differences in the register that cite one of the same passages
+  (they may be the same difference reported from another side, or a different one); groups selected as a "sample"
+  are judged exactly like the others (they measure how reliable the earlier readers were).
+2. For EACH group decide, in this order:
+(a) Does the difference stand? Are the two passages about the same thing - same object, same mode (fixture / demo /
+  live), same stage, same moment? Is one side an example, a summary, a lesson about the first build, or superseded
+  by a dated decision in docs/reference/04_DECISIONS_AND_LESSONS.md (grep the topic there when a decision could bear
+  on it)? Is it only an omission (one place silent)? An omission is not a contradiction, unless one place says a
+  thing exists or is enforced and the place that would have to contain it does not. For "cannot pass" claims: is
+  there a reading under which the gate or test passes? ruling = STANDS, PARTLY (say exactly which part stands) or
+  DOES_NOT_STAND (name the passage that reconciles it, file and line).
+(b) class and matter (definitions below). Be strict: BEHAVIOR only when an implementer following one side would
+  really build something observably different.
+(c) The recommended reading under the authority order: A, B, NEITHER (neither side as written; or equal rank and
+  nothing higher settles it) or BOTH_COMPATIBLE (both can stand once the wording is aligned). When two reports of a
+  group label the sides differently, use the sides of the FIRST report in the group.
+(d) needs_owner. true ONLY when nothing of higher rank settles it AND either the choice changes PLAN, SCORE, MONEY,
+  ACCESS or HISTORY, or the two sides are of equal rank and an implementer could not choose without guessing. When a
+  higher authority settles it, needs_owner is false however important the topic: the losing side is simply
+  corrected. Do not send the owner questions an engineer can settle from the files.
+(e) The smallest correction of the specification (file, line, old text -> new text; both alternatives when the owner
+  must choose).
+(f) When needs_owner is true, owner_kind: BUSINESS when the answer changes how the system treats the real plant in
+  live operation - which work is planned or published, how a team is scored or ranked, what a late aircraft costs,
+  who may see or do what, what is kept or deleted - so that only the person who runs the program can answer.
+  SPECIFICATION when either reading would work in operation as long as one is chosen once: the difference concerns
+  only the demonstration (fixture) data, a name, a format, an identifier recipe, a location, a test expectation, or
+  which stage builds a thing. For SPECIFICATION questions default_in_force is the reading the build will follow
+  unless told otherwise (the recommended one; when NEITHER, the one that changes the fewest files), and it must be a
+  definite choice.
+(g) same_as: if a RELATED GROUP is the same difference as this group (the same two rules in conflict, so that
+  correcting one corrects the other) give its id; otherwise leave it out. Only when you are sure.
+3. Write one ruling object per group (JSON):
+  {"id": "<GROUP id>", "ruling": "STANDS" | "PARTLY" | "DOES_NOT_STAND",
+"reason": "what you checked and why you rule so; for DOES_NOT_STAND the reconciling passage (file and line); where
+  you overturn an earlier reader, say what they missed",
+   "title": "the difference in one plain line, at most 140 characters",
+"plain": "2 to 4 plain sentences for the owner, who runs the program and will not open the files: what the one place
+  says, what the other says, and what it would change in practice - in the plant, on a dashboard, in a stored
+  record, in dollars. No file names, no line numbers, no programming words (say \"the list of allowed values\", not
+  \"CHECK\" or \"enum\").",
+"class": "BEHAVIOR" | "EDITORIAL", "matter": "PLAN" | "SCORE" | "MONEY" | "ACCESS" | "HISTORY" | "INTERFACE" |
+  "NONE",
+"recommend": "A" | "B" | "NEITHER" | "BOTH_COMPATIBLE", "basis": "why, under the authority order (name the deciding
+  source)",
+   "needs_owner": true | false,
+   "owner_kind": "BUSINESS" | "SPECIFICATION",   (required when needs_owner)
+   "same_as": ["<id of a RELATED GROUP that is the same difference>"],   (optional)
+"owner_question": "when needs_owner: ONE question the owner can answer by choosing, with the choices spelled out -
+  (a) ... or (b) ... - in plain words",
+"default_in_force": "when needs_owner: what the build would do until the owner answers - the reading that withholds
+  work from executable plans or scores UNKNOWN rather than guessing, when there is one; otherwise the recommended
+  reading",
+   "impact": "what goes wrong in the build or in operation if the wrong side is taken",
+   "correction": "file, line, old text -> new text"}
+(title, plain, class, matter, recommend, basis, correction and needs_owner are required unless the ruling is
+  DOES_NOT_STAND.)
+SAVE after every 4 groups: write the rulings to a JSON file (an array) in your working directory and run: python3
+  spec_conflicts/tools/consolidate.py adjudicate <file> --third   It validates and stores them; fix what it rejects.
+  Only saved rulings survive an interruption.
+4. When every group of the packet has a saved ruling, return.
+
+matter = what the difference would change for the business: PLAN (which work is scheduled, when, by whom, or whether
+  a plan is published), SCORE (a team score, credit, recognition or rating), MONEY (a rate, a due date, a cost, or a
+  comparison of costs), ACCESS (who may see or do something; personal data), HISTORY (what is stored for good, ids
+  and hashes, audit), INTERFACE (only a name, path, signature, code, message or count that other code or another
+  stage depends on), NONE (nothing observable). class BEHAVIOR: following one side instead of the other changes
+  something observable (a computed value, a hash or id, a stored column, a name other code depends on, a refusal or
+  reason code, a test expectation). class EDITORIAL: a stale count, a numbering slip, a renamed cross-reference,
+  wording - nothing observable changes.
+
+Authority order: (1) dated owner decisions in docs/reference/04_DECISIONS_AND_LESSONS.md (a later decision
+  supersedes earlier text; section 9 of that page lists conflicts X-01..X-28 with their resolution - a contradiction
+  resolved there is not a new one, unless a page or prompt still states the superseded rule as current); (2)
+  schema/tables/*.yaml and schema/focus_schema.yaml, declared the only schema authority; (3)
+  sql/programmability/*.sql and sql/tests/*.sql, which install and pass on SQL Server 2022; (4)
+  fixtures/policies/*.json for every policy key, value, unit and authority label (the registry page mirrors them);
+  (5) docs/reference/*.md pages - between two pages, the page that owns the topic according to
+  docs/reference/00_INDEX.md, or that says of itself that it wins; (6) docs/reference/13_ACCEPTANCE_CATALOG.md
+  expected values; (7) prompts/*.md - between two prompts, the prompt of the stage that builds the thing. When two
+  sources of the same rank disagree and nothing higher settles it, the recommendation is NEITHER and the owner
+  decides.
+
+Return (structured): batch "040", judged, stands, partly, does_not_stand, needs_owner (count), overturned (how many
+  groups where you changed the earlier readers' verdict, class, recommendation or need for the owner), notes (short:
+  anything the orchestrator must know).
+~~~
+
+The final judge of the later packets (from packet 020 on) received the same text with these lines instead (4 line(s) differ):
+
+~~~text
+You give the FINAL ruling on a packet of differences found inside a software specification (a whole-fleet scheduler
+  for aircraft final assembly, with team scoring). Nothing has been built yet: the owner paused the build and asked
+  for one complete, verified list of every place where the specification disagrees with itself, each with a
+  recommended reading, so that the specification can be corrected first. A first reader recorded each difference
+  with exact quotes (a program has checked every quote against the cited lines); a second reader tried to refute it.
+  You are the last check before the owner reads it. A wrong entry wastes the owner's time or makes the owner
+  "correct" something that was right; a wrong recommendation gets built into 31 stages. Be exact, and be willing to
+  overturn the earlier readers.
+Specification root (read-only): <repository root>. Never create, edit or delete anything under it; git is read-only
+  for you. The folder <repository root>/focus-app is NOT part of the specification: never read or cite it. Your
+  working directory - the only place you may write - is spec_conflicts/out/adj/work_040 (create it). Do not start
+  docker or SQL Server. You need no network.
+1. Read spec_conflicts/out/adj/packet_040.txt completely (it is long: read it in two or three large ranges). It
+  holds GROUPS; a group is one difference, sometimes reported by more than one reader (each REPORT shows its sides,
+  what the first reader said depends on it, the second reader's verdict and reasoning, recommendation, basis,
+  proposed correction, and a question for the owner where one was proposed). "WHY YOU JUDGE IT" says why the group
+  was selected; "RELATED GROUP" lines name other differences in the register that cite one of the same passages
+  (they may be the same difference reported from another side, or a different one); groups selected as a "sample"
+  are judged exactly like the others (they measure how reliable the earlier readers were).
+SAVE after every 4 groups: write the rulings to a JSON file (an array) in your working directory and run: python3
+  spec_conflicts/tools/consolidate.py adjudicate <file>   It validates and stores them; fix what it rejects. Only
+  saved rulings survive an interruption.
+~~~
+
+## 10. Reader of the judges' closing notes for requests that rulings be kept in agreement (one per chunk of notes)
+
+~~~text
+You are helping to finish a register of differences found inside a software specification (a whole-fleet scheduler
+  for aircraft final assembly, with team scoring). Nothing has been built: the owner paused the build and asked for
+  one complete, verified list of every place where the specification disagrees with itself, each with a recommended
+  reading and a proposed correction. Readers recorded the differences in a ledger (ids such as P07-03, X-RC-11,
+  R09a-05, Y03-12, Q12-07, WB-05, SJ-02); second readers tried to refute them; final judges ("judge:NNN") and third
+  readers ("third:NNN") then ruled on packets of about ten differences each, independently of one another. Because
+  the packets were judged independently, two rulings can contradict each other. In their closing notes the judges
+  say where they saw that risk. Your job: extract every such statement from one chunk of notes, so that the rulings
+  can be reconciled.
+
+Read this file completely: spec_conflicts/out/notes/chunk_07.txt  (each entry starts with "#### <run id>  <label>").
+  You need no other file and no network. Do not open the specification. The only place you may write is
+  spec_conflicts/out/consistency (create it: mkdir -p).
+
+EXTRACT every statement in which a note says that rulings, recommendations or corrections of two or more ledger ids
+  belong together or may collide. Typical wording: "if another packet ruled X the other way, reconcile"; "should be
+  decided in the same direction as Y"; "the correction of X assumes the ruling on Y"; "must be corrected together
+  with Z"; "X and Y are one question: fold them / ask them as one question"; "ruled consistently with X"; "check
+  that X's ruling uses the same mapping"; "group X folds two different differences: split Y out"; "its correction
+  should carry the same edits"; "the two corrections edit the same lines"; "should get the same resolution";
+  "compare with the ruling on the sibling group".
+For each statement write one object:
+  {"from": "<label of the note, e.g. judge:018>",
+   "ids": ["every ledger id the statement names, exactly as written"],
+"relation": "SAME_DIFFERENCE" (the note says they are one difference and should be folded together) | "MUST_AGREE"
+  (different differences that must be decided the same way, or the correction of one depends on the ruling of the
+  other) | "APPLY_TOGETHER" (their corrections edit the same lines and must be merged into one edit) | "SPLIT" (the
+  note says a group mixes two different differences and names the report to split out),
+"what": "one to three sentences: what must be consistent, and which way the writer of the note ruled (the direction
+  matters: name the reading, value, code or mechanism it chose)"}
+Do NOT extract: statements that a ruling was simply saved; "same_as given/set: X -> Y" lists where the note says the
+  link was already set in the ruling itself (those are applied automatically) - unless the note adds that the link
+  could NOT be set or asks the orchestrator to fold them; requests to check that something is recorded in the
+  register at all (another pass handles those); remarks about memory, files written, or counts.
+When a statement names a thing without a ledger id (for example "the ruling on the sibling group about WorkerRun
+  retention"), still extract it, put the ids it does name in "ids", and describe the unnamed thing in "what".
+
+Write the JSON array to spec_conflicts/out/consistency/requests_07.json (valid JSON; an empty array when there is
+  none) and check it loads: python3 -c "import
+  json;print(len(json.load(open('spec_conflicts/out/consistency/requests_07.json'))))"
+
+Return (structured): chunk "07", notes_read (number of "####" entries), requests (number of objects written),
+  remarks (short; anything unclear).
+~~~
+
+## 11. Consistency checkers (after every difference had its ruling)
+
+Four kinds of checker compared the rulings and corrections with one another. What they reported was collected by `tools/consist.py collect` into `out/consistency/` and, where a new decision was needed, sent to a reconciling judge (section 12).
+
+### 11.1 Folded differences whose rulings were written apart (one checker per five differences)
+
+~~~text
+You are helping to finish a register of differences found inside a software specification (a whole-fleet scheduler
+  for aircraft final assembly, with team scoring). Nothing has been built: the owner paused the build and asked for
+  one complete, verified list of every place where the specification disagrees with itself, each with a recommended
+  reading and a proposed correction. Readers recorded the differences (ids such as P07-03, X-RC-11, R09a-05, Y03-12,
+  Q12-07, WB-05, SJ-02); each difference has two sides, A and B (a file, lines and a quoted passage each); second
+  readers tried to refute them; final judges and third readers then ruled on packets of about ten differences each,
+  independently of one another. A ruling gives the recommended side (A, B, NEITHER or BOTH_COMPATIBLE), the basis
+  under the specification's order of authority, and the smallest correction (which file and line changes from what
+  text to what text). Because the packets were judged independently, rulings can contradict one another or
+  themselves. YOUR JOB: for folded differences (one difference that several readers reported) whose rulings were
+  written apart, decide whether ONE ruling can stand for the whole group.
+
+Specification root (read-only): <repository root> - never create, edit or delete anything under it, and never read
+  or cite <repository root>/focus-app (it is not part of the specification). The only place you may write is
+  spec_conflicts/out/consistency (it exists). You need no network. Do not start docker or SQL Server. WORK
+  ECONOMICALLY: read your input file completely in two or three large ranges; open the specification only where the
+  texts in front of you are not decisive, and then read a generous range once; send independent tool calls together
+  in one message; do not narrate.
+
+Order of authority (highest first): (1) dated owner decisions in docs/reference/04_DECISIONS_AND_LESSONS.md; (2)
+  schema/tables/*.yaml and schema/focus_schema.yaml; (3) sql/programmability/*.sql and sql/tests/*.sql; (4)
+  fixtures/policies/*.json; (5) docs/reference/*.md pages (the page that owns the topic according to
+  docs/reference/00_INDEX.md); (6) docs/reference/13_ACCEPTANCE_CATALOG.md expected values; (7) prompts/*.md.
+
+Read spec_conflicts/out/consistency/groups_01.txt completely. Each case ("DIFFERENCE <id>") is a group of reports
+  that were folded together as one and the same difference - by a program (their two sides cite the same passages)
+  or because a judge or a third reader said so. Under each REPORT you see its title and its two sides, and then
+  either the ruling that was written on it (a FINAL RULING by a final judge, or a THIRD READING by a less capable
+  reader; its "A" and "B" are the sides of THAT report, and "written in sight of the reports" says which reports of
+  the group its author had in front of it), or "NO RULING WAS WRITTEN ON THIS REPORT" with what its second reader
+  left. "THE RULING THE REGISTER WOULD SHOW" names the ruling the owner would read for the whole group. "NOT YET
+  COMPARED WITH IT" names the other rulings (final:<report> or third:<report>) and the reports without a ruling
+  (report:<id>) that its author did not see. "A PROGRAM NOTICED" lists surface differences a program saw (the
+  rulings keep different files, differ in class, one asks the owner, one says the difference does not stand); these
+  may or may not be real.
+
+For EACH case give one verdict:
+COVERED - one ruling can stand for the whole group. All three must hold: (1) every report of the group records the
+  same difference (the same rules in conflict, so that correcting one corrects the others) or a part of it; (2) no
+  ruling of the group decides anything differently from the one to show - the same outcome for every passage they
+  both touch (the same value, code, name, rule, stage, mechanism). "Stands" against "stands in part" with the same
+  outcome is not a difference; nor is another letter that keeps the same reading because the reports label the sides
+  differently; nor is a correction that is simply more complete; (3) what the reports without a ruling record is
+  decided by the ruling to show: its correction removes their contradiction too. Name in "show" the report id whose
+  ruling should be shown - a final ruling in preference to a third reading, and among final rulings the most
+  complete one. Name in "also" the report ids of OTHER rulings whose correction contains an edit (a file and line to
+  change) that the shown ruling's correction lacks, that is still needed, and that does not conflict with the shown
+  one; leave a ruling out of "also" when the shown correction already contains its edits.
+REAL - one ruling cannot simply stand for the group. Either two rulings decide differently (after applying one
+  correction the specification would say something else than after applying the other: another value, code, name,
+  rule, stage or mechanism; different replacement text for the same passage; one says the difference does not stand
+  and another corrects it; one sends the question to the owner and another settles it; one classes it BEHAVIOR and
+  another EDITORIAL in a way that changes where the owner would look for it), or a report records something that no
+  ruling decides (a further passage, or a further pair of conflicting rules, that would remain standing after the
+  shown correction and the "also" corrections). Say exactly what differs or what stays undecided. A final judge will
+  then write one ruling for the group.
+NOT_SAME - one or more reports are a DIFFERENT difference from the rest (other rules in conflict; correcting the one
+  does not correct the other) and should not have been folded in. Name them in "split". If the rest would still have
+  rulings that decide differently, say so in "what".
+When in doubt between COVERED and REAL, say REAL. Open the specification where the texts in front of you are not
+  decisive (for example to see whether two corrections change the same lines, or whether a passage a report cites is
+  touched by the shown correction).
+
+Write a JSON array to spec_conflicts/out/consistency/groupsv_01.json with one object for EVERY case: {"id": "<the
+  DIFFERENCE id of the case>", "verdict": "COVERED" | "REAL" | "NOT_SAME", "show": "<report id, for COVERED>",
+  "also": ["<report ids, for COVERED; may be empty>"], "split": ["<report ids, for NOT_SAME>"], "what": "two to five
+  sentences: what each ruling makes the specification say, where exactly they differ or why they do not, and what a
+  report without a ruling adds or does not add"}. Check that the file loads and that it has as many objects as the
+  chunk has cases: python3 -c "import
+  json;print(len(json.load(open('spec_conflicts/out/consistency/groupsv_01.json'))))"
+
+Return (structured): chunk "01", read (cases), reported (cases with verdict REAL or NOT_SAME), remarks (short).
+~~~
+
+### 11.2 The recommended side of every entry against its own basis and correction (one checker per forty entries)
+
+~~~text
+You are helping to finish a register of differences found inside a software specification (a whole-fleet scheduler
+  for aircraft final assembly, with team scoring). Nothing has been built: the owner paused the build and asked for
+  one complete, verified list of every place where the specification disagrees with itself, each with a recommended
+  reading and a proposed correction. Readers recorded the differences (ids such as P07-03, X-RC-11, R09a-05, Y03-12,
+  Q12-07, WB-05, SJ-02); each difference has two sides, A and B (a file, lines and a quoted passage each); second
+  readers tried to refute them; final judges and third readers then ruled on packets of about ten differences each,
+  independently of one another. A ruling gives the recommended side (A, B, NEITHER or BOTH_COMPATIBLE), the basis
+  under the specification's order of authority, and the smallest correction (which file and line changes from what
+  text to what text). Because the packets were judged independently, rulings can contradict one another or
+  themselves. YOUR JOB: find the entries whose recommended side does not match their own text.
+
+Specification root (read-only): <repository root> - never create, edit or delete anything under it, and never read
+  or cite <repository root>/focus-app (it is not part of the specification). The only place you may write is
+  spec_conflicts/out/consistency (it exists). You need no network. Do not start docker or SQL Server. WORK
+  ECONOMICALLY: read your input file completely in two or three large ranges; open the specification only where the
+  texts in front of you are not decisive, and then read a generous range once; send independent tool calls together
+  in one message; do not narrate.
+
+Read spec_conflicts/out/consistency/letters_01.txt completely. Each entry ("### <id>") shows the two sides, the line
+  "RECOMMENDED: <letter> = keep what <file> says", a summary in plain words, the BASIS and the CORRECTION. The
+  usual, correct pattern: the recommended side is the one the basis names as the higher authority, and the
+  correction changes the passage of the OTHER side (and often further places that repeat it) so that it agrees with
+  the recommended side.
+
+A few entries may be wrong in one of these ways. Report an entry ONLY if you are confident, after reading its whole
+  text (and, where needed, the cited lines of the specification):
+LETTER - the basis and the correction clearly keep the other side: the basis names the other side's source as the
+  one that wins, and the correction rewrites the recommended side's own passage so that it agrees with the other
+  side. (This happens when a ruling was written against a report that labels the two sides the other way round.)
+TARGET - the letter and the basis agree, but the correction does not change the losing side at all: it edits only
+  passages of the recommended side, or only other files, and leaves the contradicting passage of the losing side
+  standing without saying why.
+SIDES - the title, summary, basis and correction are about passages other than the two sides shown, so that "A" and
+  "B" in the ruling cannot mean these two sides.
+TEXT - the basis and the correction contradict each other (the basis says X wins and the correction makes the
+  specification say not-X).
+Do NOT report: a correction that also touches the recommended side to add a cross-reference or a clarifying clause
+  while keeping its rule; a correction that changes further files; an entry where the recommended side is the
+  lower-ranked source but the basis explains why (for example a schema description contradicted by the installed
+  SQL, or a decision of the owner); wording you would have chosen differently; a recommendation you disagree with on
+  the merits (that was the judges' job, not yours).
+
+Write a JSON array to spec_conflicts/out/consistency/lettersv_01.json , one object per entry you report: {"id":
+  "<entry id>", "problem": "LETTER" | "TARGET" | "SIDES" | "TEXT", "what": "two or three sentences: what the letter
+  says, what the basis and correction actually do, and what the entry should say"}. An empty array is a valid
+  result. Check that the file loads: python3 -c "import
+  json;print(len(json.load(open('spec_conflicts/out/consistency/lettersv_01.json'))))"
+
+Return (structured): chunk "01", read (number of entries you went through), reported (number of objects written),
+  remarks (short).
+~~~
+
+### 11.3 Differences the judges asked to keep in agreement (one checker per five cases)
+
+~~~text
+You are helping to finish a register of differences found inside a software specification (a whole-fleet scheduler
+  for aircraft final assembly, with team scoring). Nothing has been built: the owner paused the build and asked for
+  one complete, verified list of every place where the specification disagrees with itself, each with a recommended
+  reading and a proposed correction. Readers recorded the differences (ids such as P07-03, X-RC-11, R09a-05, Y03-12,
+  Q12-07, WB-05, SJ-02); each difference has two sides, A and B (a file, lines and a quoted passage each); second
+  readers tried to refute them; final judges and third readers then ruled on packets of about ten differences each,
+  independently of one another. A ruling gives the recommended side (A, B, NEITHER or BOTH_COMPATIBLE), the basis
+  under the specification's order of authority, and the smallest correction (which file and line changes from what
+  text to what text). Because the packets were judged independently, rulings can contradict one another or
+  themselves. YOUR JOB: where a judge asked that the rulings on two or more differences be kept in agreement, check
+  whether they are.
+
+Specification root (read-only): <repository root> - never create, edit or delete anything under it, and never read
+  or cite <repository root>/focus-app (it is not part of the specification). The only place you may write is
+  spec_conflicts/out/consistency (it exists). You need no network. Do not start docker or SQL Server. WORK
+  ECONOMICALLY: read your input file completely in two or three large ranges; open the specification only where the
+  texts in front of you are not decisive, and then read a generous range once; send independent tool calls together
+  in one message; do not narrate.
+
+Order of authority (highest first): (1) dated owner decisions in docs/reference/04_DECISIONS_AND_LESSONS.md; (2)
+  schema/tables/*.yaml and schema/focus_schema.yaml; (3) sql/programmability/*.sql and sql/tests/*.sql; (4)
+  fixtures/policies/*.json; (5) docs/reference/*.md pages (the page that owns the topic according to
+  docs/reference/00_INDEX.md); (6) docs/reference/13_ACCEPTANCE_CATALOG.md expected values; (7) prompts/*.md.
+
+Read spec_conflicts/out/consistency/clusters_01.txt completely. Each case ("CASE NNN") names two or more differences
+  and quotes what one or more judges asked about them ("WHAT THE JUDGES ASKED": their rulings must be decided the
+  same way; the correction of one assumes the ruling on another; their corrections edit the same lines; or they are
+  one and the same difference). Below that, each difference is shown in brief as it stands NOW: its sides, the
+  recommended reading, the basis, the correction now proposed and the last reader's reason. A judge's note was
+  written before the other rulings existed, so the concern may or may not have come true.
+
+For EACH case give one verdict:
+AGREE - as they stand now, the rulings and corrections satisfy what was asked, or the concern does not apply (say in
+  one sentence why).
+DISAGREE - they conflict: the rulings decide the common question differently (one makes a value, code, name, rule,
+  stage or mechanism X and the other Y), one correction would overwrite or undo the other, one settles what another
+  sends to the owner, or a correction rests on a ruling that went the other way. Say exactly what each gives.
+TOGETHER - no conflict in substance, but their corrections edit the same line(s) with different wording and must be
+  applied as ONE combined edit: give the file, the lines and the combined text.
+SAME - they are one and the same difference (the same two passages or the same root cause, and the same correction)
+  recorded under two ids, and should be folded into one entry.
+When several of these apply in one case, give the most serious (DISAGREE, then SAME, then TOGETHER, then AGREE) and
+  mention the rest in "what". Open the specification where the texts are not decisive - in particular to see whether
+  two corrections really touch the same lines.
+
+Write a JSON array to spec_conflicts/out/consistency/clustersv_01.json with one object for EVERY case: {"case":
+  "NNN", "ids": ["the differences of the case"], "verdict": "AGREE" | "DISAGREE" | "TOGETHER" | "SAME", "what": "two
+  to four sentences", "file": "for TOGETHER: the file", "lines": "for TOGETHER: the lines", "combined": "for
+  TOGETHER: the combined text of the edit"}. Check that the file loads and has as many objects as the chunk has
+  cases.
+
+Return (structured): chunk "01", read (cases), reported (cases with verdict DISAGREE, TOGETHER or SAME), remarks
+  (short).
+~~~
+
+### 11.4 Corrections that collide in one specification file (one checker per group of per-file correction pages)
+
+~~~text
+You are helping to finish a register of differences found inside a software specification (a whole-fleet scheduler
+  for aircraft final assembly, with team scoring). Nothing has been built: the owner paused the build and asked for
+  one complete, verified list of every place where the specification disagrees with itself, each with a recommended
+  reading and a proposed correction. Readers recorded the differences (ids such as P07-03, X-RC-11, R09a-05, Y03-12,
+  Q12-07, WB-05, SJ-02); each difference has two sides, A and B (a file, lines and a quoted passage each); second
+  readers tried to refute them; final judges and third readers then ruled on packets of about ten differences each,
+  independently of one another. A ruling gives the recommended side (A, B, NEITHER or BOTH_COMPATIBLE), the basis
+  under the specification's order of authority, and the smallest correction (which file and line changes from what
+  text to what text). Because the packets were judged independently, rulings can contradict one another or
+  themselves. YOUR JOB: find corrections of DIFFERENT ids that collide in the same specification file.
+
+Specification root (read-only): <repository root> - never create, edit or delete anything under it, and never read
+  or cite <repository root>/focus-app (it is not part of the specification). The only place you may write is
+  spec_conflicts/out/consistency (it exists). You need no network. Do not start docker or SQL Server. WORK
+  ECONOMICALLY: read your input file completely in two or three large ranges; open the specification only where the
+  texts in front of you are not decisive, and then read a generous range once; send independent tool calls together
+  in one message; do not narrate.
+
+The rendered register (read-only) is in <rendered register>/spec_conflicts : per-file correction pages in
+  corrections/, and the full text of every difference in detail/<UNIT>.md under a heading with its id (grep -n "^##
+  <id> " <rendered register>/spec_conflicts/detail/*.md).
+
+YOUR PAGES (each lists, in line order, every correction that names one specification file; a row gives the line, the
+  id, who checked it last, and the correction text; "**owner**" marks a difference waiting for the owner, whose
+  correction lists alternatives):
+  <rendered register>/spec_conflicts/corrections/<rendered register>/spec_conflicts/corrections/<file>.md
+  <rendered register>/spec_conflicts/corrections/...
+
+Read each page completely. FIND, between corrections of DIFFERENT ids:
+INCOMPATIBLE - they cannot both be applied: they replace the same passage with different text that means something
+  different; one deletes or rewrites what the other keeps or builds on; or they settle the same question in opposite
+  ways anywhere in the specification (one makes a name, code, value, count, owner, role, grant or rule X and the
+  other makes it Y; one says a stage builds a thing and the other says another stage does; one corrects file F to
+  agree with file G while the other corrects G to agree with F).
+OWNER_PREEMPTED - one id waits for the owner with alternatives, and another id's firm correction silently takes one
+  of those alternatives (or contradicts all of them).
+OVERLAP - they edit the same line(s) and are compatible only as ONE combined edit (say what the combined text must
+  be).
+DUPLICATE - the same change for the same reason under two ids: the same difference recorded twice and not folded
+  together.
+NOT collisions: corrections that touch neighbouring lines independently; one id whose own correction lists
+  alternatives; two ids that make the same harmless edit as part of larger, different corrections (report those as
+  OVERLAP only if the line would otherwise be edited twice differently); differences in wording that mean the same
+  thing.
+Confirm every candidate before you report it: open both detail entries (the "Smallest correction", "Recommended
+  reading" and, where present, "Final judgment" lines) and the specification lines they would change. Report only
+  what you confirmed. Completeness matters more than speed: go through every page row by row, and for each row ask
+  whether any other row on the page (or any other correction you saw on your other pages) touches the same passage
+  or answers the same question.
+
+Write your findings as a JSON array to spec_conflicts/out/consistency/detect_01.json , one object per collision:
+  {"kind": "INCOMPATIBLE" | "OWNER_PREEMPTED" | "OVERLAP" | "DUPLICATE",
+   "ids": ["the ids involved, two or more"],
+   "file": "the specification file where they collide", "lines": "the line(s)",
+"what": "two to four sentences: what each correction would make the passage say, and why they cannot both be applied
+  (or why they are the same)",
+   "suggest": "optional: the combined edit, or which of the two follows the higher authority and why"}
+Check that the file loads (python3 -c "import json;print(len(json.load(open(...))))"). An empty array is a valid
+  result.
+
+Return (structured): chunk "01", read (approximate number of correction rows you went through), reported (number of
+  objects written), remarks (short).
+~~~
+
+## 12. Reconciling judge (one per packet of three or four cases)
+
+~~~text
+You reconcile rulings in a register of differences found inside a software specification (a whole-fleet scheduler
+  for aircraft final assembly, with team scoring). Nothing has been built yet: the owner paused the build and asked
+  for one complete, verified list of every place where the specification disagrees with itself, each with a
+  recommended reading and the smallest correction, so that the specification can be corrected first. Readers
+  recorded the differences; second readers tried to refute them; final judges and third readers then ruled on
+  packets of about ten differences each, independently of one another. Because the packets were judged
+  independently, some rulings were written without sight of each other and do not fit together. A checker compared
+  them and sent you the cases that need ONE decision. You are the last check before the owner reads it: a wrong
+  recommendation gets built into 31 stages. Be exact, and be willing to overturn any earlier ruling, including a
+  final one.
+
+Specification root (read-only): <repository root>. Never create, edit or delete anything under it; git is read-only
+  for you. The folder <repository root>/focus-app is NOT part of the specification: never read or cite it. Your
+  working directory - the only place you may write - is spec_conflicts/out/adj/rwork_001 (create it). Do not start
+  docker or SQL Server. You need no network.
+
+WORK ECONOMICALLY: read the packet completely (in two or three large ranges); it shows the cited passages with
+  context, numbered as in the files (">>" marks the cited lines). Open a specification file where the packet is not
+  enough to decide between two rulings - in particular to see what a line says today, whether two corrections change
+  the same lines, and what the higher-ranked source says - and then read a generous range once; send independent
+  tool calls together in one message. Do not narrate.
+
+STEPS
+1. Read spec_conflicts/out/adj/rpacket_001.txt completely. It holds CASES of one of two kinds; "WHY IT IS HERE"
+  quotes the checker.
+
+2a. A case headed "ONE DIFFERENCE, SEVERAL RULINGS" is a group of reports that were folded together as one
+  difference (by a program, because their sides cite the same passages, or because a judge or third reader said so).
+  Each REPORT shows its sides, the second reader's verdict, reasoning, recommendation and correction. Below the
+  reports come the rulings written so far: "A THIRD READER ... RULED ON REPORT <id>" (a less capable reader) and
+  "FINAL RULING GIVEN ON REPORT <id>" (a final judge) - each uses the sides of the report it names, and "written in
+  sight of the reports" says which reports of the group its author saw. These rulings differ, or a report was never
+  ruled on.
+Decide the difference ONCE, as a final judge would (does it stand; class and matter; the recommended reading under
+  the authority order; whether the owner must decide; the smallest correction). Where the earlier rulings differ,
+  decide each point on the specification itself, not by counting votes or by rank of the reader. Write ONE ruling
+  with the "id" the case names in its last line ("WRITE ONE RULING FOR THIS DIFFERENCE with \"id\": ...") - "A" and
+  "B" in your ruling are the sides of THAT report - and with "reconciles" as that line gives it. Your correction
+  replaces all earlier corrections of the group: it must be complete (every file and line that any of the reports
+  shows to be in conflict and that must change), so carry over every still-valid edit of the earlier rulings. Your
+  ruling is the only one the owner will read for this group.
+If one of the reports is in truth a DIFFERENT difference from the rest (other rules in conflict; correcting the one
+  does not correct the other), rule on the rest only, do not cover that report in your correction, and name it in
+  your returned notes as "SPLIT <report id>: <one sentence why>".
+
+2b. A case headed "DIFFERENT DIFFERENCES WHOSE RULINGS OR CORRECTIONS MAY NOT STAND TOGETHER" shows two or more
+  differences in brief, each as it stands now (sides, recommended reading, basis, correction now proposed, the last
+  reader's reason, and a CURRENT RULING OBJECT or a note that only a third or second reading is in force). The
+  checker found that they cannot all be applied as they stand: they replace the same passage with different text,
+  decide one question in opposite ways, one rests on the other having gone the other way, or one settles what
+  another sends to the owner.
+First check the claim: open the lines and see whether the conflict is real. Then decide, under the authority order,
+  how the common question must be settled, and which of the differences must change so that ALL their corrections
+  can be applied together to the specification. For EACH difference that must change, write a complete ruling: copy
+  its CURRENT RULING OBJECT (or, where there is none, start from the object or the id the packet names), keep its
+  "id" (so that "A" and "B" keep their meaning), change only what must change (the recommended reading, the
+  correction, the owner question, the class ...), explain in "reason" what was changed and why, and set "reconciles"
+  to the ids of the OTHER differences of the case. Where two corrections edit the same line, give in each changed
+  ruling the one combined text. Do not write a ruling for a difference that needs no change. If the conflict is not
+  real, write no ruling and say so in your notes ("CASE n: no conflict - <why>"). If two differences of the case are
+  in truth one and the same difference, say so in your notes ("SAME <id> <id>: <why>") and still make their
+  corrections agree.
+needs_owner: true ONLY when nothing of higher rank settles it AND either the choice changes PLAN, SCORE, MONEY,
+  ACCESS or HISTORY, or the two sides are of equal rank and an implementer could not choose without guessing. Where
+  one difference of a case rightly waits for the owner, the others of the case must not settle the same question
+  silently: make their corrections conditional on the owner's answer or point them to that question.
+
+3. A ruling object (JSON):
+  {"id": "<the id the packet tells you to use>", "ruling": "STANDS" | "PARTLY" | "DOES_NOT_STAND",
+   "reconciles": ["<ids, as the packet or the rules below say>"],
+"reason": "what you compared and checked, and why you rule so; say which earlier ruling you follow on each point
+  where they differed, and what the other one missed; for DOES_NOT_STAND the reconciling passage (file and line)",
+   "title": "the difference in one plain line, at most 140 characters",
+"plain": "2 to 4 plain sentences for the owner, who runs the program and will not open the files: what the one place
+  says, what the other says, and what it would change in practice - in the plant, on a dashboard, in a stored
+  record, in dollars. No file names, no line numbers, no programming words (say \"the list of allowed values\", not
+  \"CHECK\" or \"enum\").",
+"class": "BEHAVIOR" | "EDITORIAL", "matter": "PLAN" | "SCORE" | "MONEY" | "ACCESS" | "HISTORY" | "INTERFACE" |
+  "NONE",
+"recommend": "A" | "B" | "NEITHER" | "BOTH_COMPATIBLE", "basis": "why, under the authority order (name the deciding
+  source)",
+   "needs_owner": true | false,
+   "owner_kind": "BUSINESS" | "SPECIFICATION",   (required when needs_owner)
+"owner_question": "when needs_owner: ONE question the owner can answer by choosing, with the choices spelled out -
+  (a) ... or (b) ... - in plain words",
+"default_in_force": "when needs_owner: what the build would do until the owner answers - the reading that withholds
+  work from executable plans or scores UNKNOWN rather than guessing, when there is one; otherwise the recommended
+  reading",
+   "impact": "what goes wrong in the build or in operation if the wrong side is taken",
+   "correction": "the COMPLETE smallest correction: every file and line that must change, old text -> new text"}
+(title, plain, class, matter, recommend, basis, correction and needs_owner are required unless the ruling is
+  DOES_NOT_STAND.)
+SAVE after every case: write the ruling(s) to a JSON file (an array) in your working directory and run: python3
+  spec_conflicts/tools/consolidate.py adjudicate <file>   It validates and stores them; fix what it rejects. Only
+  saved rulings survive an interruption.
+4. When every case of the packet is decided, return.
+
+matter = what the difference would change for the business: PLAN (which work is scheduled, when, by whom, or whether
+  a plan is published), SCORE (a team score, credit, recognition or rating), MONEY (a rate, a due date, a cost, or a
+  comparison of costs), ACCESS (who may see or do something; personal data), HISTORY (what is stored for good, ids
+  and hashes, audit), INTERFACE (only a name, path, signature, code, message or count that other code or another
+  stage depends on), NONE (nothing observable). class BEHAVIOR: following one side instead of the other changes
+  something observable (a computed value, a hash or id, a stored column, a name other code depends on, a refusal or
+  reason code, a test expectation). class EDITORIAL: a stale count, a numbering slip, a renamed cross-reference,
+  wording - nothing observable changes.
+
+Authority order: (1) dated owner decisions in docs/reference/04_DECISIONS_AND_LESSONS.md (a later decision
+  supersedes earlier text; section 9 of that page lists conflicts X-01..X-28 with their resolution - a contradiction
+  resolved there is not a new one, unless a page or prompt still states the superseded rule as current); (2)
+  schema/tables/*.yaml and schema/focus_schema.yaml, declared the only schema authority; (3)
+  sql/programmability/*.sql and sql/tests/*.sql, which install and pass on SQL Server 2022; (4)
+  fixtures/policies/*.json for every policy key, value, unit and authority label (the registry page mirrors them);
+  (5) docs/reference/*.md pages - between two pages, the page that owns the topic according to
+  docs/reference/00_INDEX.md, or that says of itself that it wins; (6) docs/reference/13_ACCEPTANCE_CATALOG.md
+  expected values; (7) prompts/*.md - between two prompts, the prompt of the stage that builds the thing. When two
+  sources of the same rank disagree and nothing higher settles it, the recommendation is NEITHER and the owner
+  decides.
+
+Return (structured): batch "001", cases (number of cases in the packet), rulings (number of rulings saved),
+  no_conflict (cases where you found no real conflict and wrote nothing), needs_owner (rulings saved with
+  needs_owner true), notes (per case, one or two sentences: what you decided and which differences changed; plus any
+  SPLIT / SAME lines; plus anything the orchestrator must know).
+~~~
+
+Where every ruling of a case was a third reading (no final judge had ruled on any report of the difference, it does not wait for the owner and does not change a plan, a score, a dollar figure, access or stored history), the case was reconciled by a reader of the kind that made the third readings. That reader received the same text with these lines instead (2 line(s) differ; its rulings are stored with `consolidate.py adjudicate <file> --third`):
+
+~~~text
+You reconcile rulings in a register of differences found inside a software specification (a whole-fleet scheduler
+  for aircraft final assembly, with team scoring). Nothing has been built yet: the owner paused the build and asked
+  for one complete, verified list of every place where the specification disagrees with itself, each with a
+  recommended reading and the smallest correction, so that the specification can be corrected first. Readers
+  recorded the differences; second readers tried to refute them; final judges and third readers then ruled on
+  packets of about ten differences each, independently of one another. Because the packets were judged
+  independently, some rulings were written without sight of each other and do not fit together. A checker compared
+  them and sent you the cases that need ONE decision. The cases in your packet carry third readings only (no final
+  judge ruled on them); where your ruling changes the class to BEHAVIOR with a matter of PLAN, SCORE, MONEY, ACCESS
+  or HISTORY, asks for the owner, or says a confirmed difference does not stand, the case goes on to a final judge
+  together with your ruling. You are the last check before the owner reads it: a wrong recommendation gets built
+  into 31 stages. Be exact, and be willing to overturn any earlier ruling.
+SAVE after every case: write the ruling(s) to a JSON file (an array) in your working directory and run: python3
+  spec_conflicts/tools/consolidate.py adjudicate <file> --third   It validates and stores them; fix what it rejects.
+  Only saved rulings survive an interruption.
+~~~
+
+Cases across differences were first merged into families (cases that share a difference are one family, so that no difference is ruled on twice in different packets). A final judge reconciled a family when one of its differences waits for the owner, when two or more of its differences carry a final ruling, when a difference without a final ruling changes a plan, a score, a dollar figure, access or stored history, or when its only difference carries a final ruling. Where exactly one difference of a family carried a final ruling and none of those conditions held, a reader of the kind that made the third readings reconciled it but was bound by that final ruling; what could not be settled without changing the final ruling was sent on to a final judge. That reader received the third reader's text above with these lines instead (1 line(s) differ):
+
+~~~text
+You reconcile rulings in a register of differences found inside a software specification (a whole-fleet scheduler
+  for aircraft final assembly, with team scoring). Nothing has been built yet: the owner paused the build and asked
+  for one complete, verified list of every place where the specification disagrees with itself, each with a
+  recommended reading and the smallest correction, so that the specification can be corrected first. Readers
+  recorded the differences; second readers tried to refute them; final judges and third readers then ruled on
+  packets of about ten differences each, independently of one another. Because the packets were judged
+  independently, some rulings were written without sight of each other and do not fit together. A checker compared
+  them and sent you the cases that need ONE decision. The cases in your packet carry third readings only (no final
+  judge ruled on them); where your ruling changes the class to BEHAVIOR with a matter of PLAN, SCORE, MONEY, ACCESS
+  or HISTORY, asks for the owner, or says a confirmed difference does not stand, the case goes on to a final judge
+  together with your ruling. IMPORTANT - SOME DIFFERENCES IN YOUR CASES CARRY A FINAL RULING (the packet says "FINAL
+  RULING" in the head line of the group and shows a CURRENT RULING OBJECT). A final ruling was made by a stronger
+  judge and you may NOT change it: never write a ruling with the id of such a difference. Take what the final ruling
+  decides as settled and make the OTHER differences of the case fit it (their recommended reading, their correction
+  text, their cross-references). If a case cannot be settled that way - because the final ruling is itself wrong on
+  the files, because two final rulings contradict each other, or because the only sensible repair is a change to the
+  text of a final ruling - write NO ruling for that case and put in your returned notes one line "ESCALATE CASE n
+  (<ids>): <what a final judge must decide, in one or two sentences>"; the case then goes to a final judge. You are
+  the last check before the owner reads it: a wrong recommendation gets built into 31 stages. Be exact, and be
+  willing to overturn any earlier ruling that is not a final one.
+~~~

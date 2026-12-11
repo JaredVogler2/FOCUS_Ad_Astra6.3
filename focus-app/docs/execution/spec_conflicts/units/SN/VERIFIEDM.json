@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 1,
+ "findings_in_ledger": 1,
+ "judged": 1,
+ "notes": "SN-01 confirmed as editorial/interface; recommend prompt 01 getter API.",
+ "partly": 0,
+ "refuted": 0,
+ "unit": "SN",
+ "verdicts_in_ledger": 1
+}
