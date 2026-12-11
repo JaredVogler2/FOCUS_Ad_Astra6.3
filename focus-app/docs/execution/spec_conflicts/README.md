@@ -17,11 +17,12 @@ The register itself is [`../SPEC_CONFLICTS.md`](../SPEC_CONFLICTS.md). This fold
 | `units/<unit>/` | the ledger as written by the readers: `findings.jsonl` (as recorded), `verdicts.jsonl` (second reading), `DONE.json` and `VERIFIED*.json` (what was covered), `progress.md`, and for the censuses `candidates.tsv` (the mismatches the script reported) |
 | `out/adjudications.jsonl` | the final rulings (one JSON object per line; the last line for an id is the one in force; a ruling's "A" and "B" are the two sides of the report whose id it carries) |
 | `out/third_readings.jsonl` | the third readings, in the same format |
-| `out/merges.jsonl` | reports that a final judge ruled to be one and the same difference, folded together |
-| `out/splits.jsonl` | reports that a final judge ruled to be a different difference from the reports whose passages they share, kept apart |
-| `out/consistency/` | the consistency pass: what judges asked to be kept in agreement (`requests_*.json`), what the per-file check of the proposed corrections found (`detect_*.json`), and what was sent back for a reconciling ruling |
+| `out/merges.jsonl` | reports that a final judge or a third reader ruled to be one and the same difference, folded together (each fold was compared again in the consistency pass) |
+| `out/splits.jsonl` | reports that a final judge ruled to be a different difference from the reports whose passages they share, kept apart; with `hard`, reports a checker found to be a different difference after they had been folded, taken out again |
+| `out/seen.json` | for every ruling in force: the packet it was written from and the reports and third readings of its group that the packet showed (so that rulings written apart can be told from rulings written in sight of each other) |
+| `out/consistency/` | the consistency pass. Checkers' answers: `groupsv_*.json` (folded differences whose rulings were written apart), `lettersv_*.json` (recommended side against the entry's own basis and correction), `requests_*.json` and `clustersv_*.json` (what judges asked to be kept in agreement, and whether it is), `detect_*.json` (corrections that collide in one file). Collected from them: `compatible.json` (folded differences where one ruling stands for all, and which further corrections are kept), `splits_proposed.json`, `to_reconcile.json` (sent to a reconciling judge), `together.json` (edits of the same lines to apply as one), `duplicates.json` |
 | `out/reader_notes.txt` | the closing notes of every reader and judge, as returned |
-| `units/SJ/notes_*`, `units/SK/notes_*` (`…_mentions.md`, `…_result.md`) | the two completeness passes: every difference a reader or judge mentioned without recording it, and what became of it |
+| `units/SJ/notes_*`, `units/SK/notes_*`, `units/SL/notes_*` (`…_mentions.md`, `…_result.md`) | the three completeness passes: every difference a reader or judge mentioned without recording it, and what became of it |
 | [`METHOD_READER_INSTRUCTIONS.md`](METHOD_READER_INSTRUCTIONS.md) | the instructions each kind of reader received, word for word |
 | `legacy/WB_raw.json` | the free-text result of the first cross-check of the reference pages (2026-12-04), re-established in the ledger as unit `WB` |
 | `units.json` | what each unit was asked to check |
@@ -29,14 +30,15 @@ The register itself is [`../SPEC_CONFLICTS.md`](../SPEC_CONFLICTS.md). This fold
 | `tools/consolidate.py`, `tools/render.py` | merge the ledgers, fold repeated reports, select what gets a final ruling or a third reading, render the pages |
 | `tools/checksaved.py` | check that every ruling a judge wrote is stored, under the report it was written on (needs the judges' work folders, which are not kept here) |
 | `tools/notes.py`, `tools/meta.py` | collect the readers' closing notes for the completeness passes; compute the counts quoted on the main page |
+| `tools/consist.py` | the inputs of the consistency checkers and the collection of their answers |
 | `tools/census/*.py` | re-runnable censuses of one kind of name or number across every specification file |
 
 Unit ids: `P00`…`P31` a stage prompt checked against everything it names; `X-…` a census (settings, policy keys, CLI
 commands, reason codes, API operations, acceptance ids, decision ids, numbers, module names, test names, fixtures);
 `R…` a reference page; `Q…` hand-written SQL and its tests; `Y…` schema YAML; `T01` the repository's own tools, CI
 workflow and data files; `WB` the first cross-check of the reference pages (2026-12-04); `SC` the two conflicts recorded
-before the full check began; `SA` two differences met while the owner's economics addendum was answered; `SJ` and `SK`
-differences that readers and judges mentioned in their notes without recording them (the two completeness passes);
+before the full check began; `SA` two differences met while the owner's economics addendum was answered; `SJ`, `SK` and
+`SL` differences that readers and judges mentioned in their notes without recording them (the three completeness passes);
 `X-FIX2`, `X-API2` and `X-ACC2` the parts that the censuses `X-FIX`, `X-API` and `X-ACC` reported as not reached. A
 difference keeps the id of the first report that found it; later reports of the same difference are listed with it.
 

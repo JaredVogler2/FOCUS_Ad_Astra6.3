@@ -1,0 +1,521 @@
+[
+ {
+  "case": "001",
+  "ids": [
+   "X-FIX-05",
+   "X-FIX-06",
+   "P01-24"
+  ],
+  "asks": [
+   "judge:009 (MUST_AGREE, ids X-FIX-05, X-FIX-06, P01-24): X-FIX-06 and P01-24 are not the same difference as X-FIX-05, but the default correction for X-FIX-05 (stage 06 delivers build_scale_fixture; add the generator to prompt 06) also closes X-FIX-06, so their rulings depend on the X-FIX-05 owner answer."
+  ]
+ },
+ {
+  "case": "002",
+  "ids": [
+   "R02-01",
+   "P03-06"
+  ],
+  "asks": [
+   "judge:038 (MUST_AGREE, ids R02-01, P03-06): R02-01 adds `rates` to the process-role list in 03 line 439 and 10 line 170; the FOCUS_ROLE row that P03-06 adds to prompt 03 must carry `rates` too."
+  ]
+ },
+ {
+  "case": "003",
+  "ids": [
+   "X-DEC-05",
+   "P03-16",
+   "P24-20",
+   "R12a-16"
+  ],
+  "asks": [
+   "judge:028 (APPLY_TOGETHER, ids X-DEC-05, P03-16, P24-20, R12a-16): X-DEC-05's correction adds a settings row to the same two tables as the P03-16 / P24-20 / R12a-16 corrections (with different names); the edits must be merged and the names reconciled."
+  ]
+ },
+ {
+  "case": "004",
+  "ids": [
+   "WB-30",
+   "Q90-07",
+   "WB-V01",
+   "P04-13",
+   "Q90-06"
+  ],
+  "asks": [
+   "judge:008 (MUST_AGREE, ids WB-30, Q90-07, WB-V01, P04-13, Q90-06): WB-30 shares its root cause (the generator's base + 50 + ordinal numbering) with Q90-07, WB-V01, P04-13 and Q90-06; not marked same_as because they concern other rows of the range table. judge:008 ruled WB-30: correct the guide label, do not renumber via trigger_error."
+  ]
+ },
+ {
+  "case": "005",
+  "ids": [
+   "P06-15",
+   "P05-04"
+  ],
+  "asks": [
+   "judge:024 (APPLY_TOGETHER, ids P06-15, P05-04): P06-15 overlaps P05-04 (same enum against the same stored list) but adds the missing UNKNOWN member, so not declared the same; its correction of prompt 05 line 60 must be merged with P05-04's (BLOCKED_SOURCE_FAILED -> BLOCKED_SOURCE)."
+  ]
+ },
+ {
+  "case": "006",
+  "ids": [
+   "R08-01",
+   "P20-06",
+   "P05-17",
+   "Y07-06"
+  ],
+  "asks": [
+   "judge:039 (MUST_AGREE, ids R08-01, R10-04, R09c-10, R09c-16, P22-08, P20-06, P05-17, Y07-06, P14-21): R08-01, R10-04, R09c-10 and R09c-16 all recommend against a free-text description in the rank-2 schema YAML where it is contradicted by installed SQL, not computable or not buildable; rulings on the same_as partners P22-08, P20-06, P05-17, Y07-06, P14-21 should use the same principle. (R09c-16 ruled A: precise S07 codes pass through, column widened to varchar(48).)"
+  ]
+ },
+ {
+  "case": "007",
+  "ids": [
+   "X-FIX2-04",
+   "P07-01"
+  ],
+  "asks": [
+   "judge:038 (MUST_AGREE, ids X-FIX2-04, P07-01): X-FIX2-04 recommends adding the LEAVE row (A1-06, 2026-10-28 S1) to fixture page 14; stated as consistent with P07-01, where page 14 won a real conflict (here page 14 is silent, not contrary)."
+  ]
+ },
+ {
+  "case": "008",
+  "ids": [
+   "P07-08",
+   "P07-09"
+  ],
+  "asks": [
+   "judge:018 (APPLY_TOGETHER, ids P07-08, P07-09, R07a-04, R07b-05): The P07-08 correction to 09 line 917 leaves ROSTER_TEAM_MISSING in place; that code belongs to the P07-09/R07a-04/R07b-05 group, whose correction edits the same line. Merge into one edit.",
+   "judge:024 (APPLY_TOGETHER, ids P07-09, P07-08): Both edit 09 line 917. P07-08's stored correction still lists ROSTER_TEAM_MISSING in the PERSON gap row, deferring to P07-09; judge:024's P07-09 correction removes it. Apply together."
+  ]
+ },
+ {
+  "case": "009",
+  "ids": [
+   "P07-08",
+   "P07-09",
+   "P07-12"
+  ],
+  "asks": [
+   "judge:020 (APPLY_TOGETHER, ids R07b-04, R07b-05, R07a-05): R07b-04 and R07b-05 both rewrite 09 line 917 (WORKFORCE_CONFLICT row plus ROSTER_SHIFT_UNDEFINED row, ROSTER_TEAM_MISSING moved to the notes row at line 920); R07a-05 adds an ASSIGNMENT_FEED_EMPTY row after line 918. Apply as one edit."
+  ]
+ },
+ {
+  "case": "010",
+  "ids": [
+   "R07b-10",
+   "P08-06",
+   "R11a-11"
+  ],
+  "asks": [
+   "judge:017 (MUST_AGREE, ids R07b-10, P08-06, P07-03, X-FIX-10): R07b-10 ruled page 14 wins on the SOI part (DEMO-<line>-<code>, also prompt 11:605); the BEMS-id groups (P07-03, X-FIX-10, P08-06) are separate, but P08-06 overlaps this group on the SOI half and should follow the same reading there."
+  ]
+ },
+ {
+  "case": "011",
+  "ids": [
+   "R11a-11",
+   "P08-06"
+  ],
+  "asks": [
+   "judge:018 (MUST_AGREE, ids X-FIX-10, P07-03, R11a-11, P08-06): Demo person keys must be decided the same way. judge:018 recommends DEMO-A1-nn keys (schema 06 line 96, 10 characters, fits varchar(10)), not numeric ids; if another batch ruled P07-03, R11a-11 or P08-06 the other way, reconcile."
+  ]
+ },
+ {
+  "case": "012",
+  "ids": [
+   "P09-02",
+   "P09-01"
+  ],
+  "asks": [
+   "judge:018 (MUST_AGREE, ids P09-02, P09-01): Must be read together: the default in force for owner question P09-02 (do not adopt the data load) is the same mechanism as the P09-01 correction (a duration-statistics mismatch becomes a step failure after COMPLETE with no head move)."
+  ]
+ },
+ {
+  "case": "013",
+  "ids": [
+   "P11-07",
+   "P11-08"
+  ],
+  "asks": [
+   "judge:019 (APPLY_TOGETHER, ids P11-07, P11-08): Both corrections edit prompt 15 lines 222-223 and prompt 11 R11.7 (compatible wording): P11-07 recommend A (concurrency partner resolved before dependent), P11-08 recommend B (no lag; offset question added to OD-07)."
+  ]
+ },
+ {
+  "case": "014",
+  "ids": [
+   "P13-02",
+   "P13-01"
+  ],
+  "asks": [
+   "judge:036 (MUST_AGREE, ids P13-02, P13-01): P13-02 (A36: 491 minutes gives OUTSIDE_ADMITTED_WINDOW, not OT_CAP) must be corrected together with P13-01 (A35's 'without OT gives REGULAR_CAP' has the same defect under prompt 13 section 6.2 and page 07 lines 371-373). P13-01 was not judged here."
+  ]
+ },
+ {
+  "case": "015",
+  "ids": [
+   "R09b-03",
+   "P14-01"
+  ],
+  "asks": [
+   "judge:017 (MUST_AGREE, ids R09b-03, R05-03): The reason-code part of the TermVersion question (05 T8 NO_EFFECTIVE_TERM) is the separate group R05-03 and is not decided in R09b-03's ruling."
+  ]
+ },
+ {
+  "case": "016",
+  "ids": [
+   "P14-01",
+   "Y07-06"
+  ],
+  "asks": [
+   "judge:036 (MUST_AGREE, ids P14-01, R05-04, Y07-06, P14-09, P14-21, R05-05, R09c-16, Y09-06): P14-01 recommends TERM_VERSION_CONFLICT on schema S07 line 27; the plan-level six-code vocabulary difference (registered as R05-04, Y07-06, P14-09, P14-21, R05-05, R09c-16, Y09-06) must not be ruled in a way that contradicts this."
+  ]
+ },
+ {
+  "case": "017",
+  "ids": [
+   "Y01-12",
+   "P14-07"
+  ],
+  "asks": [
+   "judge:037 (MUST_AGREE, ids Y01-12, P14-07): Y01-12 ruled DOES_NOT_STAND (S07 l.43 'always NULL today', D-31 no cap) on the basis that the residual gap (where the capped_term fixture and prompt 14's undefined term_cap(term) get a cap) is carried by P14-07; P14-07 must be judged and keep that gap."
+  ]
+ },
+ {
+  "case": "018",
+  "ids": [
+   "P19-01",
+   "Q03-03"
+  ],
+  "asks": [
+   "judge:027 (APPLY_TOGETHER, ids P19-01, Q03-03, P19-22): Corrections of P19-01 and Q03-03/P19-22 both edit prompts/19 lines 107-109 and must be applied together."
+  ]
+ },
+ {
+  "case": "019",
+  "ids": [
+   "P19-06",
+   "P19-07"
+  ],
+  "asks": [
+   "judge:027 (APPLY_TOGETHER, ids P19-06, P20-18, P19-07): Corrections of P19-06/P20-18 (delivery observations after finalize) and P19-07 (EDITORIAL, BOTH_COMPATIBLE; CommitmentResult for every plan) both edit prompts/19 lines 91-93 and 127-128 and must be applied together."
+  ]
+ },
+ {
+  "case": "020",
+  "ids": [
+   "P19-19",
+   "P19-06"
+  ],
+  "asks": [
+   "judge:036 (MUST_AGREE, ids P19-19, P19-06, P20-18): P19-19 is DOES_NOT_STAND, but when the delivery-observation order (P19-06 / P20-18) is corrected, the comment on prompts/19 line 127 should follow that ruling."
+  ]
+ },
+ {
+  "case": "021",
+  "ids": [
+   "P19-23",
+   "Q03-03"
+  ],
+  "asks": [
+   "judge:009 (MUST_AGREE, ids P19-23, P19-22): The P19-23 correction (A: app role serializes and records DETACHED, in the app step) assumes the tier/serialization placement of P19-22 is resolved the same way (in the app step)."
+  ]
+ },
+ {
+  "case": "022",
+  "ids": [
+   "P20-01",
+   "P20-27"
+  ],
+  "asks": [
+   "judge:027 (APPLY_TOGETHER, ids P20-01, P20-27): Corrections of P20-01 (blocked cascade) and P20-27 (retry rule) both edit prompts/20 lines 167-181 and must be applied together."
+  ]
+ },
+ {
+  "case": "023",
+  "ids": [
+   "P20-08",
+   "R10-25"
+  ],
+  "asks": [
+   "judge:021 (MUST_AGREE, ids X-DEC-09, R10-25): Registry 03:191 says late-risk fires when the plan 'is not accepted' N minutes before the shift while prompt 20 and A147 say 'finalized'; same wording family as R10-25, so the X-DEC-09/R10-05 finalize reading and R10-25 should be corrected consistently (finalize)."
+  ]
+ },
+ {
+  "case": "024",
+  "ids": [
+   "P20-35",
+   "P20-10"
+  ],
+  "asks": [
+   "judge:022 (MUST_AGREE, ids P20-35, P20-10): P20-35's new test row uses the finalize wording, so it stays consistent with P20-10 (finalize reading, matter PLAN)."
+  ]
+ },
+ {
+  "case": "025",
+  "ids": [
+   "R13b-01",
+   "P20-10"
+  ],
+  "asks": [
+   "judge:022 (APPLY_TOGETHER, ids R13b-01, P20-10, WB-04): Catalog line 190 (A81) is corrected by both R13b-01 (stand-in clause) and P20-10/WB-04 (finalize wording); the two edits must be merged.",
+   "judge:022 (APPLY_TOGETHER, ids WB-04, R13b-01): schema/tables/03_focus_control.yaml line 150 is corrected by both WB-04 ('finalize committed after') and R13b-01 ('previous plan' clause); merge into one edit."
+  ]
+ },
+ {
+  "case": "026",
+  "ids": [
+   "P21-04",
+   "P22-09"
+  ],
+  "asks": [
+   "judge:045 (SAME_DIFFERENCE, ids P21-04, Y11-V02, P22-09, R08-02): same_as set (P21-04 = Y11-V02, P22-09 = R08-02); the note asks the consistency pass to reconcile these related groups if ruled differently elsewhere. For P21-04 the correction proposes revision = empty string for claim/decision feed rows (convention of schema 11 line 96) and the revision number for automatic claims - the judge's own convention."
+  ]
+ },
+ {
+  "case": "027",
+  "ids": [
+   "P22-05",
+   "Y12-07"
+  ],
+  "asks": [
+   "judge:019 (MUST_AGREE, ids P22-05, Y12-07): Deliberately not merged, but judge:019's P22-05 ruling (NEITHER; schema rule and D-25 decide; prompt 22 line 303 corrected) assumes Y12-07 keeps the schema rule ('job record carries the current evaluation'). The procedure-versus-schema edge case is left to Y12-07."
+  ]
+ },
+ {
+  "case": "028",
+  "ids": [
+   "P22-13",
+   "P26-06"
+  ],
+  "asks": [
+   "judge:028 (MUST_AGREE, ids P22-13, P26-06): P26-06 is a separate difference, but the P22-13 correction (stage 26 calls rollup.rollup; neutral rows excluded, reason code UNSCORED_TEAM_SHIFTS) removes it too; P26-06's ruling/correction should rely on that."
+  ]
+ },
+ {
+  "case": "029",
+  "ids": [
+   "P23-06",
+   "P23-05"
+  ],
+  "asks": [
+   "judge:028 (MUST_AGREE, ids P23-06, P23-05): The P23-06 correction (recommend B, PARTLY; A61, DC-10) moves to the serializer if the P23-05 correction (BOTH_COMPATIBLE; A143 data path, usp_AcceptPlan takes the instant from the caller) is applied."
+  ]
+ },
+ {
+  "case": "030",
+  "ids": [
+   "P24-09",
+   "P24-10"
+  ],
+  "asks": [
+   "judge:014 (MUST_AGREE, ids Y14-02, P24-10): Y14-02 assumes no rating row for opted-out people (schema and installed SQL by rank) and P24-10 assumes fixture enrollments exist (page/prompt side); together the demo's week-6 opt-out becomes 'roster entry ends OPTED_OUT, no rating row'. Y14-02's correction also touches prompts/28 line 157."
+  ]
+ },
+ {
+  "case": "031",
+  "ids": [
+   "P28-03",
+   "P24-09"
+  ],
+  "asks": [
+   "judge:010 (MUST_AGREE, ids P28-03, P24-09): P28-03's correction depends on the P24-09 ruling (B: no rating row for opted-out people; excluded state from RosterEntry.EndReason = OPTED_OUT), so the P28-03 sketch must read the opt-in state rather than a rating status. P28-03 ruled NEITHER with no owner: visibility-first order plus the 'no effective opt-in' test."
+  ]
+ },
+ {
+  "case": "032",
+  "ids": [
+   "P24-10",
+   "P25-08",
+   "Y14-20"
+  ],
+  "asks": [
+   "judge:014 (MUST_AGREE, ids P24-10, P25-08, Y14-20): All three recommendations go against the literal rank order (schema YAML prose loses to page, prompt or installed SQL); if the register must follow rank mechanically, all three flip to the YAML side together (YAML-side corrections written for P25-08 and Y14-20 only)."
+  ]
+ },
+ {
+  "case": "033",
+  "ids": [
+   "P25-11",
+   "R10-14"
+  ],
+  "asks": [
+   "judge:046 (SAME_DIFFERENCE, ids P25-11, P25-12, R10-14, R12b-13): The second report inside group P25-11 (P25-12, CLI catalog missing the gridiron commands and flags) is the same difference as R10-14 / R12b-13, but same_as was NOT set because P25-11's first report is the retention kind. The P25-11 correction covers both halves, so the R10-14 / R12b-13 rulings and corrections must agree with it (add the missing gridiron commands and flags to the CLI catalog)."
+  ]
+ },
+ {
+  "case": "034",
+  "ids": [
+   "R14-07",
+   "P27-02"
+  ],
+  "asks": [
+   "judge:007 (APPLY_TOGETHER, ids R14-07, P27-02): R14-07's correction changes 'full' to 'partial' in prompt 27 line 310 (with page 14 line 23 and prompt 14 line 577); that same line is also partial for a second reason (line 1306 support tasks are unscheduled in the executable plan, 14 line 91), relevant to related group P27-02, so the two corrections touch the same line and should agree on 'partial'."
+  ]
+ },
+ {
+  "case": "035",
+  "ids": [
+   "P28-06",
+   "X-API-14"
+  ],
+  "asks": [
+   "judge:010 (MUST_AGREE, ids P28-06, X-API-14): P28-06 (PARTLY, BOTH_COMPATIBLE: setting off = routes absent 404; policy switch off = views hidden and operations blocked GRIDIRON_DISABLED) is stated as consistent with the X-API-14 ruling that views need both switches."
+  ]
+ },
+ {
+  "case": "036",
+  "ids": [
+   "P30-06",
+   "X-CLI-13",
+   "X-RC-22",
+   "X-RC-23"
+  ],
+  "asks": [
+   "judge:036 (MUST_AGREE, ids P30-06, X-CLI-13, X-RC-22, X-RC-23): P30-06 (benchmark exit 2 per the catalog map) should be decided in the same direction as X-CLI-13, X-RC-22 and X-RC-23; X-CLI-13's recommendation already follows the catalog map."
+  ]
+ },
+ {
+  "case": "037",
+  "ids": [
+   "Q02-10",
+   "Q02-V01"
+  ],
+  "asks": [
+   "judge:013 (APPLY_TOGETHER, ids Q02-10, Y05-03, Q06-09, Q02-V01): Q02-10/Y05-03 (same_as Q06-09; recommend A = S05 YAML) correction adds 'current plan head' to the YAML and the source-head exemption to 09_retention.sql, which Q02-V01 covers separately; the 09_retention.sql edits must be merged."
+  ]
+ },
+ {
+  "case": "038",
+  "ids": [
+   "Q05-09",
+   "Y02-05"
+  ],
+  "asks": [
+   "judge:012 (MUST_AGREE, ids Q05-09, Y02-05): Q05-09 ruled PARTLY editorial: the zero-length-interval CHECK stays (09 line 738), only the column comment is corrected; the code name (EMPTY_INTERVAL vs INTERVAL_ORDER) is left to Y02-05, a different difference."
+  ]
+ },
+ {
+  "case": "039",
+  "ids": [
+   "Q06-06",
+   "Q06-05"
+  ],
+  "asks": [
+   "judge:005 (MUST_AGREE, ids Q06-06, Q06-05): Q06-05 (7 vs 30 day retention guard) is the neighbouring difference and should be ruled the same way as Q06-06. judge:005 recommended A for Q06-06: schema YAML keeps snapshot projections 14 days and 09_retention.sql refuses only periods under 7 days; the 'refuse under 30' sentence exists only on the registry page and is corrected."
+  ]
+ },
+ {
+  "case": "040",
+  "ids": [
+   "R10-09",
+   "Q06-11"
+  ],
+  "asks": [
+   "judge:015 (APPLY_TOGETHER, ids Q06-10, Q06-11): Q06-11 (count check on the same procedure) is a separate difference, but both corrections edit the same procedure, so the edits must be coordinated."
+  ]
+ },
+ {
+  "case": "041",
+  "ids": [
+   "Q90-08",
+   "Y12-04",
+   "Y12-14",
+   "R02-04",
+   "Y03-14"
+  ],
+  "asks": [
+   "judge:013 (MUST_AGREE, ids Q90-08, Y12-04, Y12-14, R03-12, Y03-13, Y03-14): All turn on the same D-21 sentence (retention never deletes except D-24 display caches and D-25 evaluation evidence). judge:013 ruled Q90-08, Y12-04, Y12-14 keep forever and correct the 90/400-day prose; they must be kept consistent with R03-12, Y03-13, Y03-14, and follow if another judge sends D-21 to the owner (default keep)."
+  ]
+ },
+ {
+  "case": "042",
+  "ids": [
+   "R02-03",
+   "R12c-12"
+  ],
+  "asks": [
+   "judge:038 (MUST_AGREE, ids R02-03, R12c-12): R02-03's correction to page 02 deliberately omits 'only here' for the Gridiron identity key, because R12c-12 (may the web process also hold it) is still with the owner; if R12c-12 is answered, R02-03's correction must follow (default in force: key never in a web process)."
+  ]
+ },
+ {
+  "case": "043",
+  "ids": [
+   "R03-08",
+   "R02-04"
+  ],
+  "asks": [
+   "judge:016 (MUST_AGREE, ids R03-08, R03-12): R03-08 is a companion BUSINESS question (candidate plans, worker runs, delivered outbox events, scenarios, explanations), not marked same_as; it overlaps R03-12 only on candidates. Recommendation and default: keep."
+  ]
+ },
+ {
+  "case": "044",
+  "ids": [
+   "R10-07",
+   "R02-04"
+  ],
+  "asks": [
+   "judge:039 (MUST_AGREE, ids R10-07, R03-12): R10-07 depends on R03-12, which is with the owner. judge:039 recommends B for R10-07 (D-21 and installed SQL: the three purge kinds delete nothing), no owner; if the owner answers R03-12 by allowing 400-day deletion of unreferenced source data, R10-07's correction flips to adding the purge procedures (alternative written into its correction)."
+  ]
+ },
+ {
+  "case": "045",
+  "ids": [
+   "R10-09",
+   "RSG-06",
+   "R03-08"
+  ],
+  "asks": [
+   "judge:015 (MUST_AGREE, ids Q06-10, Y12-05, R10-09, RSG-06, R03-08): judge:015 ruled Q06-10 (same_as Y12-05) recommend A = installed procedure writing PLAN_READ_MODEL, page 10 aligned, no new TWIN_CELL kind. Judges of R10-09, RSG-06, R03-08 or Y12-05 may recommend adding TWIN_CELL; align before rendering."
+  ]
+ },
+ {
+  "case": "046",
+  "ids": [
+   "SJ-12",
+   "R03-08"
+  ],
+  "asks": [
+   "judge:052 (MUST_AGREE, ids SJ-12, R03-08): SJ-12 was ruled B (retention label corrected to 'forever') without the owner. The orchestrator should compare it with the ruling on the sibling group about focus.WorkerRun retention (R03-08). The judge notes that WorkerRun and the outbox do have policy keys (retention.worker_run_keep_days, retention.outbox_keep_days_after_delivery) but likewise no RetentionRun kind or purge procedure, and that candidates, source runs and analytics tables also have finite retention on non-projection tables. So the rule in focus_schema.yaml lines 41-45 and D-21 that only projections may be deleted is contradicted more widely than this one table, and the two rulings must treat it the same way."
+  ]
+ },
+ {
+  "case": "047",
+  "ids": [
+   "Y05-05",
+   "R06-01"
+  ],
+  "asks": [
+   "judge:034 (MUST_AGREE, ids Y05-05, R09a-02): Y05-05 overlaps R09a-02 (same_as R06-01) for one of its two codes, so not marked same; the rulings on that shared code must not contradict."
+  ]
+ },
+ {
+  "case": "048",
+  "ids": [
+   "X-FIX-02",
+   "X-FIX-01"
+  ],
+  "asks": [
+   "judge:028 (MUST_AGREE, ids X-FIX-02, X-FIX-01): X-FIX-02's correction uses the demo scope string 'SITE=DEMO;PROGRAM=787' and must agree with the ruling on X-FIX-01 (prompt 03 default 'DEMO-787')."
+  ]
+ },
+ {
+  "case": "049",
+  "ids": [
+   "Y11-V01",
+   "Y11-02"
+  ],
+  "asks": [
+   "judge:039 (MUST_AGREE, ids Y11-V01, Y11-02): Y11-V01 settles only store versus quarantine for an unresolved job/phase reference (quarantine wins); the code spelling (UNKNOWN_PHASE on page 09 vs UNKNOWN_WORK_REF in schema 11) is left to Y11-02, whose ruling must assume quarantine."
+  ]
+ },
+ {
+  "case": "050",
+  "ids": [
+   "Y12-14",
+   "Y12-04"
+  ],
+  "asks": [
+   "judge:013 (APPLY_TOGETHER, ids Y12-14, Y12-04): Both corrections edit 13_focus_analytics.yaml line 203 (keep forever per D-21) but were not listed as related and no same_as was set; merge the edit."
+  ]
+ }
+]

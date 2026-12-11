@@ -28,6 +28,26 @@ The demonstration data page says exactly one job is blocked, and also says the o
 - **Final judgment:** The printed count (1 blocked) and the propagation rule (prompt 11 R11.21; 09 line 160) do not conflict with each other; both hold if the single blocked job is one without hard successors. The conflict is inside the fixture description: 14_SYNTHETIC_FIXTURES.md lines 77-78 say the one job without requirement data is 'one rework job', and the only rework jobs the page defines are NC3 and PU3 (line 88), both hard predecessors of ROOT3 - that gives at least 2 blocked, and 3 with TST6B. Everything else points to TST6B as the single blocked job: prompt 08 line 564 (first-build fixture table: 'TST6B UNKNOWN'), prompt 09 line 411 (TST6B BLOCKED FLOW_CREW_INVALID), prompt 09 line 409 (NC3 gets a normal 52-minute estimate), prompt 11 line 609 and prompt 12 line 411 (ROOT3 waits for the release of NC3 and PU3, i.e. they are schedulable), and the count 17 + 1 + 1 in 14 line 93, prompt 05 line 254 and prompt 06 lines 278/305. The rework-NC row of A14 is a unit test vector (07 section 11.1 line 644; prompt 08 line 518), not a base-fixture job. The first reader's claim that the stage 05/06 gates fail is too strong (requirements and propagation are not registered at stage 06; the counts become final after propagate, prompt 12 line 180), and the first reader's 'safer reading' (block ROOT3, change the count) would remove the 1303 rework scenario. I overturn the second reader's request for the owner: the files settle which job it is, and it concerns demonstration data only.
 - related: X-FIX2-03
 
+<a id="x-fix2-02"></a>
+## X-FIX2-02 — Fixture page calls the line-1305 shortage 'E5' and gives no record id; the gate, schema example and SQL tests need record 50501
+
+*behavior — two parts of the build would not fit together (names, fields, codes, formats); confirmed in part; third reading: stands in part*
+
+The page that defines the demonstration data calls the parts shortage on line 1305 'E5' and never gives it a record number, although the source field is a whole number. Every other place (the building instructions, the database examples and the database tests) uses record number 50501. If the demonstration data were built from that page alone, the shortage would get some other number and the parts-hold checks would fail. This only affects the demonstration data, not the real plant.
+
+- **A** [`docs/reference/14_SYNTHETIC_FIXTURES.md:90`](../../../../../docs/reference/14_SYNTHETIC_FIXTURES.md#L90): `` shortage `E5` used on `CHILD5` ``
+- **B** [`prompts/11_PRECEDENCE_REWORK_AND_PARTS.md:611`](../../../../../prompts/11_PRECEDENCE_REWORK_AND_PARTS.md#L611): `` Shortage 50501 used on CHILD5 → milestone `R:PART:50501` ``
+  - also (B) [`schema/tables/01_source_web_app.yaml:261`](../../../../../schema/tables/01_source_web_app.yaml#L261): `RECORD_ID int NOT NULL | Shortage record id.`
+  - also (B) [`prompts/11_PRECEDENCE_REWORK_AND_PARTS.md:720`](../../../../../prompts/11_PRECEDENCE_REWORK_AND_PARTS.md#L720): `` `R:PART:50501` CONDITIONAL at 2026-10-28T04:00Z ``
+  - also (B) [`sql/tests/08_landing_economics_test.sql:29`](../../../../../sql/tests/08_landing_economics_test.sql#L29): `('PE-1','2',50501,'RECEIVED','2026-10-27T18:15:00','2026-10-27T18:20:00',N'RCV-1')`
+- **What depends on it:** The fixture generator writes FOCUS_ETRACS_ACTIVE.RECORD_ID and PartEvent.RecordId for this shortage; the milestone native key R:PART:<RECORD_ID> and its digest id follow from it, and the stage 11 gate expects R:PART:50501. 'E5' cannot be stored in an int column.
+- **If the wrong side is built:** The fixture shortage gets an id other than 50501, the milestone key R:PART:<id> and its digest id differ, and the stage 11 gate and SQL-test-aligned expectations fail.
+- **Recommended reading:** reading B (prompts/11_PRECEDENCE_REWORK_AND_PARTS.md). The schema (rank 2) types RECORD_ID as int, so 'E5' cannot be the id; the schema example and the installed SQL tests (rank 3) and prompt 11 agree on 50501. Page 14 only has to state the id.
+- **Smallest correction:** docs/reference/14_SYNTHETIC_FIXTURES.md line 90: 'shortage `E5` used on `CHILD5`' -> 'shortage record `50501` (RECORD_ID) used on `CHILD5`'
+- **Second reader:** Page 14 never says E5 is the RECORD_ID. It reads as a short label, in the style of the page's job short codes (CHILD5, ROOT5), so it is not a strict contradiction. But page 14 gives no record id for this shortage, and the stage 11 gate (prompt 11 lines 611 and 720), the schema example (05_focus_snapshot_work.yaml line 323) and SQL tests 05/06/08 all use 50501. RECORD_ID is int (01_source_web_app.yaml line 261). A generator built from page 14 alone has to invent an id, and the gate expecting R:PART:50501 then fails. The 1306 shortage 50502 (prompt 11 line 612) is missing from page 14 as well.
+- **Third reader:** Agree with the second reader. Page 14 line 90 never says E5 is the RECORD_ID; it is a short label in the style of the page's job codes, and its 'Native key style' row (line 17) covers SOIs, BEMS ids and teams but no shortage record ids, so 'E5 vs 50501' is not a strict contradiction. What stands: page 14 is the normative fixture page that would have to define the shortage's record id, and it does not, while prompt 11 (lines 611, 720), the schema example (05_focus_snapshot_work.yaml), SQL tests 05/06/08 and the int RECORD_ID column (01_source_web_app.yaml line 261) all require the integer 50501. 'E5' appears nowhere else in the specification. A generator built from page 14 must invent the id, and the stage 11 gate expecting R:PART:50501 then fails.
+- related: P11-21, SK-02
+
 <a id="x-fix2-04"></a>
 ## X-FIX2-04 — Demo data: two places expect one PROD-A mechanic to be on leave on 2026-10-28 shift 1, but the page that defines the demo data has no leave
 
@@ -44,7 +64,7 @@ The eligibility page and stage 07 expect the demonstration crew PROD-A on 28 Oct
 - **Smallest correction:** docs/reference/14_SYNTHETIC_FIXTURES.md line 79: 'one person is absent on 2026-10-26 S1 (A09).' -> 'PROD-A person 3 (`DEMO-A1-03`) is absent on 2026-10-26 S1 (A09), and PROD-A person 6 (`DEMO-A1-06`) has one `LEAVE` availability exception for 2026-10-28 S1 (no other exception rows).'
 - **Second reader:** Ref 07 line 690 and prompt 07 line 456 expect PROD-A 2026-10-28 S1 with 7 members, caps 5/5 and DEMO-A1-06 excluded LEAVE. Page 14 §4 (lines 54-80), which defines the fixture people, rosters and attendance variants, says roster and attendance rows exist for every person and shift and names only one exception, the absence on 2026-10-26 S1. It has no LEAVE or availability-exception row. Built from page 14, the pool is 8 members with cap 6. Two places say the exclusion exists, and the page that has to define it does not.
 - **Final judgment:** An omission that counts. docs/reference/07_CERTIFICATION_AND_ELIGIBILITY.md line 690 (section 11.6, fixture pools) and prompts/07 line 456 (section 6.8, 'assert exactly') expect the demo pool PROD-A 2026-10-28 shift 1 to have 7 members, caps 5/5, with DEMO-A1-06 excluded LEAVE. docs/reference/14_SYNTHETIC_FIXTURES.md owns the demo scenario 'exactly' (00_INDEX line 23); its section 4 (lines 54-80) gives PROD-A 8 people per shift and names one attendance variant only, an absence on 2026-10-26 shift 1; the page has no leave and no availability-exception row at all (search for LEAVE, A1-06 and the exception feed finds nothing), and no prompt writes such a fixture row. Built from page 14 the pool is 8 members with cap 6 and the stage-07 assertion fails. Page 14 does not deny a leave (leave comes from a separate feed, so 'attendance rows exist for every person and shift' is not contrary), which is why this differs from P07-01, where the two pages gave different numbers and page 14 won. Demo data only; live pools are unaffected.
-- related: P05-20, P07-01, P09-10, P12-15, R14-10, X-FIX-12
+- related: P07-01, P09-10, P12-15, R14-10, X-FIX-07, X-FIX-12
 
 <a id="x-fix2-05"></a>
 ## X-FIX2-05 — Fixture page lists a plan finalized at 06:02 next to the three A82 plans; loaded into the same day, shift 2 would be judged on it, not on 05:55
@@ -69,22 +89,24 @@ The rule itself is clear: a shift is judged on the last plan that was published 
 - related: P20-10, R13b-01, WB-03
 
 <a id="x-fix2-06"></a>
-## X-FIX2-06 — The fixture page attributes the 200-spm goal's actual, relief, off-plan and OOS variants to A57-A63, but A61-A63 are stage-23 recognition and XP cases; the goal cases are A57-A60.
+## X-FIX2-06 — The fixture page credits the 200-minute goal variants to cases A57-A63, but only A57-A60 are goal cases; A61-A63 are recognition and XP cases
 
-*editorial — no effect on what is built; a reference points at nothing*
+*editorial — no effect on what is built; third reading: stands; a reference points at nothing*
+
+The description of the demonstration data says the 200-minute shift goal and its variants feed seven test cases, while the list of test cases shows that only four of them use that goal; the other three test recognition and badges. Nothing computed changes; only a reader looking for where the goal data is used would be misled.
 
 - **A** [`docs/reference/14_SYNTHETIC_FIXTURES.md:110`](../../../../../docs/reference/14_SYNTHETIC_FIXTURES.md#L110): `relief, off-plan and OOS variants of A57–A63`
 - **B** [`docs/reference/13_ACCEPTANCE_CATALOG.md:164`](../../../../../docs/reference/13_ACCEPTANCE_CATALOG.md#L164): `**A61 · 23** — Actual gate G at ages 0, 2, 3, 5, 7`
   - also (B) [`prompts/22_SCORING_AND_ROLLUPS.md:7`](../../../../../prompts/22_SCORING_AND_ROLLUPS.md#L7): `**Acceptance cases:** A57, A58, A59, A60, A84`
 - **What depends on it:** Nothing computed changes; a reader looking for the goal fixture's use in A61-A63 (recognition gate ages, recognition freezing, XP/badge idempotence) finds unrelated cases.
-- **If the wrong side is built:** A reader looking for the goal fixture in A61-A63 finds unrelated cases. No behavior changes.
-- **Recommended reading:** reading B (docs/reference/13_ACCEPTANCE_CATALOG.md). The catalog defines what each case id covers.
+- **If the wrong side is built:** A reader looking for the goal fixture in A61-A63 finds unrelated cases; no behavior changes.
+- **Recommended reading:** reading B (docs/reference/13_ACCEPTANCE_CATALOG.md). The acceptance catalog (rank 6) defines what each case covers and prompt 22 (rank 7, building stage) agrees; the fixture page's case range is a cross-reference slip.
 - **Smallest correction:** docs/reference/14_SYNTHETIC_FIXTURES.md line 110: 'variants of A57–A63' -> 'variants of A57–A60'
 - **Second reader:** Catalog lines 160-163: A57-A60 are the stage 22 goal and score cases (B=200 and the OOS variants). Catalog lines 164-166: A61-A63 are stage 23/27 recognition gate ages, recognition freezing and XP/badge idempotence, none of which use the 200-spm goal fixture. Prompt 22 line 7 lists A57-A60 and A84. The range on page 14 is a broken reference; nothing computed changes.
+- **Third reader:** Catalog lines 160-163 make A57-A60 the stage-22 goal and score cases built on B=200 (actual, relief/E, pooled, planned and off-plan OOS variants); lines 164-166 make A61-A63 stage-23/27 recognition gate-age, recognition-freezing and XP/badge cases that do not use the 200-spm goal fixture. Prompt 22 line 7 lists A57-A60 and A84. The fixture page's range A57-A63 is a broken reference. Agree with the second reader.
 
 ## Reports folded into another entry
 
-- X-FIX2-02 — The 1305 shortage is named E5 on the fixture page but record 50501 (R:PART:50501) in prompt 11, the schema examples and the SQL test; RECORD_ID is an int, so E5 cannot be a record id. → see [P11-21](P11.md#p11-21)
 - X-FIX2-V01 — The fixture page defines PROD-A shift 3 with 3 people (cap 2), but reference 07 and prompt 07 expect a PROD-A S3 pool of 4 members with cap 3 (A3-03/A3-04 qualifying for ROOT5). → see [P07-01](P07.md#p07-01)
 
 ## Did not stand (not counted)

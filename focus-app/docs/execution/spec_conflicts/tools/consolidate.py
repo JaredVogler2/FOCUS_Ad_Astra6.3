@@ -168,8 +168,14 @@ def build_groups(recs):
             related[i].add(j)
             related[j].add(i)
     idx_of = {r['id']: i for i, r in enumerate(recs)}
-    for m in sc.jl_read(os.path.join(OUT, 'merges.jsonl')):
-        ids = [idx_of[x] for x in m.get('ids', []) if x in idx_of]
+    # a split recorded with "hard" also undoes the folds of out/merges.jsonl that were recorded before it (a checker
+    # found that the report is a different difference); a fold recorded after the split holds
+    hard = {}
+    for x in sc.jl_read(os.path.join(OUT, 'splits.jsonl')):
+        if x.get('hard'):
+            hard[x.get('id')] = max(hard.get(x.get('id'), 0), int(x.get('merges_before', 0)))
+    for k, m in enumerate(sc.jl_read(os.path.join(OUT, 'merges.jsonl'))):
+        ids = [idx_of[x] for x in m.get('ids', []) if x in idx_of and not (x in hard and k < hard[x])]
         for x in ids[1:]:
             parent[find(x)] = find(ids[0])
     groups = {}
@@ -308,7 +314,8 @@ def load_reg():
 
 def adjudications():
     out = {}
-    for v in sc.jl_read(os.path.join(OUT, 'adjudications.jsonl')):
+    for i, v in enumerate(sc.jl_read(os.path.join(OUT, 'adjudications.jsonl'))):
+        v['_seq'] = i          # position in the append-only store: a later line replaces an earlier one of the same id
         out[v['id']] = v
     return out
 
@@ -317,7 +324,8 @@ def third_readings():
     """Third readings (out/third_readings.jsonl): rulings in the final judge's format, given by a reader of the second
     pool on groups that were not selected for the final judgment. The last line per id is the one in force."""
     out = {}
-    for v in sc.jl_read(os.path.join(OUT, 'third_readings.jsonl')):
+    for i, v in enumerate(sc.jl_read(os.path.join(OUT, 'third_readings.jsonl'))):
+        v['_seq'] = i
         out[v['id']] = v
     return out
 
@@ -330,30 +338,147 @@ def third_of(g, thr):
     return None, None
 
 
+def thirds_of(g, thr):
+    """Every (report id, third reading) of a group, in member order."""
+    return [(m, thr[m]) for m in g['members'] if m in thr]
+
+
 def third_disagrees(g, recs, thr):
-    """Why the third reader's ruling on a group differs from the second reader's view ('' when it does not).
-    Such a group goes to the final judge."""
-    m, t = third_of(g, thr)
-    if not t:
-        return ''
-    r = recs[m]
+    """Why a third reader's ruling on a group differs from the second reader's view ('' when none does).
+    Such a group goes to the final judge. Every third reading of a folded group is compared (reports folded after
+    they were read a third time each carry their own)."""
     refuted = g['status'] == 'REFUTED'
-    if refuted:
-        return '' if t['ruling'] == 'DOES_NOT_STAND' else 'the second reader refuted it, the third reader says it stands'
-    if t['ruling'] == 'DOES_NOT_STAND':
-        return 'the second reader confirmed it, the third reader says it does not stand'
-    if t.get('needs_owner'):
-        return 'the third reader says the owner must decide'
-    if t.get('class') == 'BEHAVIOR' and t.get('matter') in MAT:
-        return 'the third reader says it changes %s' % t['matter']
-    if r.get('status') != 'REFUTED' and winner_place(dict(r, recommend=t.get('recommend'))) != winner_place(r):
-        return 'the third reader recommends another reading than the second reader'
-    if t.get('class') != g.get('class'):
-        return 'the third reader classes it %s, the second reader %s' % (t.get('class'), g.get('class'))
+    for m, t in thirds_of(g, thr):
+        r = recs[m]
+        if refuted or r.get('status') == 'REFUTED':
+            # a report its second reader refuted (inside a group that otherwise stands, or a refuted group)
+            if t['ruling'] != 'DOES_NOT_STAND':
+                return 'the second reader refuted it, the third reader says it stands'
+            continue
+        if t['ruling'] == 'DOES_NOT_STAND':
+            return 'the second reader confirmed it, the third reader says it does not stand'
+        if t.get('needs_owner'):
+            return 'the third reader says the owner must decide'
+        if t.get('class') == 'BEHAVIOR' and t.get('matter') in MAT:
+            return 'the third reader says it changes %s' % t['matter']
+        if r.get('status') != 'REFUTED' and winner_place(dict(r, recommend=t.get('recommend'))) != winner_place(r):
+            return 'the third reader recommends another reading than the second reader'
+        if t.get('class') != g.get('class'):
+            return 'the third reader classes it %s, the second reader %s' % (t.get('class'), g.get('class'))
     return ''
 
 
 THIRD = None      # cache of third readings for why_selected
+
+def _norm_ruling(v):
+    d = {k: v[k] for k in v if k != 'id' and not k.startswith('_')}
+    for k in ('same_as', 'reconciles'):
+        if isinstance(d.get(k), str):
+            d[k] = [x for x in re.split(r'[\s,;]+', d[k]) if x]
+    return json.dumps(d, sort_keys=True, ensure_ascii=False)
+
+
+_SEEN = None
+
+
+def seen_map(refresh=False):
+    """What each ruling in force was written in sight of. {('final' | 'third', report id): {'packet': name,
+    'reports': [report ids shown in the packet group], 'thirds': [report ids whose third reading was shown]}}.
+    Found by matching the stored ruling with the rulings in the readers' work folders and reading that packet."""
+    global _SEEN
+    if _SEEN is not None and not refresh:
+        return _SEEN
+    import glob
+    d = os.path.join(OUT, 'adj')
+    out = {}
+    if not glob.glob(os.path.join(d, '*packet_*.txt')):
+        # no packets here (a copy of the ledger without the judges' work folders): use the saved map
+        p = os.path.join(OUT, 'seen.json')
+        if os.path.exists(p):
+            for k, v in json.load(open(p, encoding='utf-8')).items():
+                out[tuple(k.split(':', 1))] = v
+        _SEEN = out
+        return out
+    for kind, store, wpat, ppre in (('final', adjudications(), 'work_', 'packet_'), ('third', third_readings(), 'twork_', 'tpacket_'),
+                                    ('final', adjudications(), 'rwork_', 'rpacket_'),
+                                    ('third', third_readings(), 'rtwork_', 'rpacket_')):
+        written = {}
+        for wd in sorted(glob.glob(os.path.join(d, wpat + '*'))):
+            n = os.path.basename(wd)[len(wpat):]
+            for f in sorted(glob.glob(os.path.join(wd, '*.json'))):
+                try:
+                    items = sc.load_items(f)
+                except Exception:
+                    continue
+                for it in items:
+                    if isinstance(it, dict) and it.get('id') and it.get('ruling'):
+                        written[(it['id'], _norm_ruling(it))] = n
+        packets = {}
+        for rid, v in store.items():
+            n = written.get((rid, _norm_ruling(v)))
+            if n is None:
+                continue
+            if n not in packets:
+                blocks = {}
+                pp = os.path.join(d, '%s%s.txt' % (ppre, n))
+                if os.path.exists(pp):
+                    cur = None
+                    for line in open(pp, encoding='utf-8'):
+                        m = re.match(r'GROUP (\S+)   class=', line)
+                        if m:
+                            cur = {'reports': [], 'thirds': []}
+                            blocks[m.group(1)] = cur
+                            continue
+                        if cur is None:
+                            continue
+                        m = re.match(r'REPORT (\S+)   second reader:', line)
+                        if m:
+                            cur['reports'].append(m.group(1))
+                            continue
+                        m = re.match(r'A THIRD READER .* RULED ON REPORT (\S+) - its', line)
+                        if m:
+                            cur['thirds'].append(m.group(1))
+                packets[n] = blocks
+            blk = packets[n].get(rid) or next((b for b in packets[n].values() if rid in b['reports']), None)
+            if blk and (kind, rid) not in out:
+                out[(kind, rid)] = {'packet': ppre + n, 'reports': list(blk['reports']), 'thirds': list(blk['thirds'])}
+    _SEEN = out
+    return out
+
+
+def cmd_seen():
+    """Write out/seen.json: for every ruling in force, the packet it was written from and the reports and third readings
+    that packet showed (so that the comparison of rulings can be repeated without the judges' work folders)."""
+    sm = seen_map(refresh=True)
+    with open(os.path.join(OUT, 'seen.json'), 'w', encoding='utf-8') as f:
+        json.dump({'%s:%s' % k: v for k, v in sorted(sm.items())}, f, ensure_ascii=False, indent=0, sort_keys=True)
+    print('%d ruling(s) mapped to the packet they were written from -> out/seen.json' % len(sm))
+    return 0
+
+
+def group_rulings(g, adj, thr):
+    """Every ruling in force inside a group: [(report id, ruling, 'final' | 'third')], finals first. A third reading of a
+    report that also has a final ruling is superseded by it (the final judge saw it)."""
+    out = [(m, adj[m], 'final') for m in g['members'] if m in adj]
+    out += [(m, thr[m], 'third') for m in g['members'] if m in thr and m not in adj]
+    return out
+
+
+def unseen_by(g, m0, kind0, adj, thr):
+    """What the ruling (m0, kind0) of a group was written WITHOUT sight of: (reports, rulings) - member reports that were
+    not in its packet, and other rulings in force in the group that its packet did not show."""
+    sm = seen_map().get((kind0, m0)) or {'reports': [m0], 'thirds': []}
+    reports = [m for m in g['members'] if m not in sm['reports']]
+    rulings = []
+    for m, r, k in group_rulings(g, adj, thr):
+        if m == m0 and k == kind0:
+            continue
+        if k == 'third' and m in sm['thirds']:
+            continue
+        rulings.append((m, k))
+    return reports, rulings
+
+
 
 
 def packet_text(g, recs, why, ctx=8, done=None):
@@ -393,8 +518,7 @@ def packet_text(g, recs, why, ctx=8, done=None):
         fr = r.get('first') or {}
         if fr.get('recommend') and fr.get('recommend') != r.get('recommend'):
             L.append('FIRST READER RECOMMENDED: %s  (%s)' % (fr.get('recommend'), str(fr.get('basis', ''))[:400]))
-    tm, t = third_of(g, THIRD or {})
-    if t:
+    for tm, t in thirds_of(g, THIRD or {}):
         L.append('-' * 112)
         L.append('A THIRD READER (same instructions as yours, a less capable reader) RULED ON REPORT %s - its "A" and "B" are the sides of that report:' % tm)
         for k in RULING_KEYS:
@@ -562,8 +686,9 @@ RULING_KEYS = ('id', 'ruling', 'title', 'class', 'matter', 'recommend', 'needs_o
                'default_in_force', 'basis', 'reason', 'plain', 'impact', 'correction', 'same_as', 'reconciles')
 
 
-def ruling_text(member, a):
-    L = ['FINAL RULING GIVEN ON REPORT %s (its "A" and "B" are the sides of REPORT %s):' % (member, member)]
+def ruling_text(member, a, kind='final'):
+    L = ['%s GIVEN ON REPORT %s (its "A" and "B" are the sides of REPORT %s):' % (
+        'FINAL RULING' if kind == 'final' else 'THIRD READING (a less capable reader than a final judge)', member, member)]
     for k in RULING_KEYS:
         if a.get(k) not in (None, '', []):
             L.append('   %s: %s' % (k, a[k] if not isinstance(a[k], (list, dict)) else json.dumps(a[k], ensure_ascii=False)))
@@ -571,10 +696,13 @@ def ruling_text(member, a):
 
 
 def _write_rpackets(clusters, per, kind):
-    """clusters: list of (list of groups, why text). Writes out/adj/rbatch_NNN.json and rpacket_NNN.txt."""
+    """clusters: list of (list of groups, why text). Writes out/adj/rbatch_NNN.json and rpacket_NNN.txt: each case is ONE
+    folded difference with every report in full (as in a final-judgment packet) and every ruling in force inside it."""
     reg = load_reg()
     recs = reg['records']
     done = adjudications()
+    thr = third_readings()
+    seen = seen_map(refresh=True)
     d = os.path.join(OUT, 'adj')
     os.makedirs(d, exist_ok=True)
     nb = max([int(m.group(1)) for m in (re.fullmatch(r'rbatch_(\d+)\.json', f) for f in os.listdir(d)) if m] or [0])
@@ -591,30 +719,77 @@ def _write_rpackets(clusters, per, kind):
                     n, len(chunk), kind, why, ', '.join(g['id'] for g in gs)))
                 for g in gs:
                     f.write('\n' + packet_text(g, recs, ['reconciliation'], done=done) + '\n')
-                    for m in g['members']:
-                        if m in done:
-                            f.write('-' * 112 + '\n' + ruling_text(m, done[m]) + '\n')
-                    if not any(m in done for m in g['members']):
-                        f.write('-' * 112 + '\n(no final ruling on this group yet: the second reader\'s view above is the one in force)\n')
+                    R = group_rulings(g, done, thr)
+                    for m, r, kd in R:
+                        if kd != 'final':
+                            continue          # the third readings are printed by packet_text above
+                        sm = seen.get((kd, m)) or {}
+                        f.write('-' * 112 + '\n' + ruling_text(m, r, kd) + '\n   (written in sight of the reports: %s)\n' % ', '.join(sm.get('reports') or [m]))
+                    if not R:
+                        f.write('-' * 112 + '\n(no ruling on this group yet: the second reader\'s view above is the one in force)\n')
+                    f.write('-' * 112 + '\nWRITE ONE RULING FOR THIS DIFFERENCE with "id": "%s" - its "A" and "B" are the sides of REPORT %s - and "reconciles": %s\n' % (
+                        g['id'], g['id'], json.dumps([m for m in g['members'] if m != g['id']])))
     print('new reconciliation batches: %s' % (' '.join('%03d' % k for k in range(first, nb + 1)) or 'none'))
     return 0
 
 
-def cmd_reconcile_select(per=4):
-    """Merged groups whose final rulings disagree (one does not stand, one asks the owner and one does not, or they keep
-    different files), and that carry no reconciling ruling yet -> reconciliation packets."""
+def cmd_reconcile_select(per_group=4, per_cross=3):
+    """out/consistency/to_reconcile.json (written by consist.py collect) -> reconciliation packets. Cases inside one folded
+    difference ("in_group") and cases across differences are cut into separate packets. A case that already went into a
+    packet (same ids) is not cut again; an in-group case whose group has a reconciling ruling by now is skipped."""
     import render  # noqa: E402
     reg = cmd_merge(quiet=True)
     recs = reg['records']
     adj = adjudications()
-    clusters = []
-    for g in reg['groups']:
-        e = render.effective(g, recs, adj)
-        dis = [x for x in e.get('flags', []) if x.startswith('rulings_disagree')]
-        if dis:
-            clusters.append(([g], 'reports of ONE difference were judged in different packets and the final rulings differ: ' + '; '.join(dis)))
-    print('%d merged group(s) with final rulings that disagree' % len(clusters))
-    return _write_rpackets(clusters, per, 'ONE DIFFERENCE, SEVERAL RULINGS')
+    thr = third_readings()
+    gid = {m: g['id'] for g in reg['groups'] for m in g['members']}
+    G = {g['id']: g for g in reg['groups']}
+    p = os.path.join(OUT, 'consistency', 'to_reconcile.json')
+    cases = json.load(open(p, encoding='utf-8')) if os.path.exists(p) else []
+    d = os.path.join(OUT, 'adj')
+    os.makedirs(d, exist_ok=True)
+    cut = set()
+    for f in os.listdir(d):
+        if re.fullmatch(r'rbatch_\d+\.json', f):
+            for x in json.load(open(os.path.join(d, f), encoding='utf-8')):
+                cut.add((x.get('kind', '')[:3], tuple(sorted(x.get('ids', [])))))
+    def level(gs):
+        """A case goes to a final judge when any of its differences carries a final ruling, waits for the owner or
+        changes a plan, a score, a dollar figure, access or stored history; otherwise a third reader reconciles it."""
+        for g in gs:
+            e = render.effective(g, recs, adj, thr)
+            if any(m in adj for m in g['members']) or e.get('needs_owner') or (e.get('class') == 'BEHAVIOR' and e.get('matter') in MAT):
+                return 'final'
+        return 'third'
+    ing, cross = {'final': [], 'third': []}, {'final': [], 'third': []}
+    for c in cases:
+        ids = []
+        for x in c.get('ids', []):
+            if x in gid and gid[x] not in ids:
+                ids.append(gid[x])
+        if not ids:
+            continue
+        if c.get('in_group'):
+            g = G[ids[0]]
+            e = render.effective(g, recs, adj, thr)
+            if e.get('reconciled') or not e.get('unchecked'):
+                continue
+            if ('ONE', (g['id'],)) in cut:
+                continue
+            ing[level([g])].append(([g], c.get('why', '')))
+        else:
+            if ('DIF', tuple(sorted(ids))) in cut:
+                continue
+            gs = [G[i] for i in ids]
+            cross[level(gs)].append((gs, c.get('why', '')))
+    for lv in ('final', 'third'):
+        print('for a %s: %d case(s) inside one folded difference, %d case(s) across differences' % (
+            'final judge' if lv == 'final' else 'third reader', len(ing[lv]), len(cross[lv])))
+        if ing[lv]:
+            _write_rpackets(ing[lv], per_group, 'ONE DIFFERENCE, SEVERAL RULINGS')
+        if cross[lv]:
+            _write_cpackets(cross[lv], per_cross)
+    return 0
 
 
 def compact_text(g, recs, done):
@@ -624,7 +799,8 @@ def compact_text(g, recs, done):
     L = ['=' * 112]
     L.append('GROUP %s   reports: %s   class=%s matter=%s   %s' % (
         g['id'], ', '.join(g['members']), e['class'], e['matter'],
-        ('FINAL RULING: ' + e['final']) if e.get('final') else 'no final ruling (second reader: %s)' % e['status']))
+        ('FINAL RULING: ' + e['final']) if e.get('final') else
+        ('no final ruling; third reading: %s' % e['third']) if e.get('third') else 'no final ruling (second reader: %s)' % e['status']))
     L.append('TITLE: ' + e['title'])
     for nm in ('a', 'b'):
         s_ = e[nm]
@@ -637,13 +813,30 @@ def compact_text(g, recs, done):
     L.append('RECOMMENDED READING NOW: %s   needs_owner=%s%s' % (e.get('recommend'), e['needs_owner'],
                                                                ('   owner_kind=' + e['owner_kind']) if e.get('owner_kind') else ''))
     for k, lab in (('basis', 'BASIS'), ('owner_question', 'QUESTION FOR THE OWNER'), ('default_in_force', 'DEFAULT IN FORCE'),
-                   ('correction', 'CORRECTION NOW PROPOSED'), ('final_reason', 'FINAL JUDGE, REASON'), ('reason', 'SECOND READER, REASON')):
+                   ('correction', 'CORRECTION NOW PROPOSED'), ('final_reason', 'FINAL JUDGE, REASON'),
+                   ('third_reason', 'THIRD READER, REASON'), ('reason', 'SECOND READER, REASON')):
         if e.get(k):
-            L.append('%s: %s' % (lab, str(e[k]).strip()[:2600]))
-    cur = next((done[m] for m in [e.get('ruled_as')] if m and m in done), None)
+            L.append('%s: %s' % (lab, str(e[k]).strip()[:3200]))
+    cur = next((done[m] for m in [e.get('ruled_as')] if m and m in done and e.get('ruled_kind') == 'final'), None)
     if cur:
-        L.append('CURRENT RULING OBJECT (copy it and change only what must change): ' + json.dumps(
-            {k: cur[k] for k in RULING_KEYS if k in cur}, ensure_ascii=False))
+        o = {k: cur[k] for k in RULING_KEYS if k in cur}
+        if e.get('correction') and cur.get('ruling') != 'DOES_NOT_STAND':
+            o['correction'] = e['correction']      # as shown: with the corrections kept from other rulings of the group
+        L.append('CURRENT RULING OBJECT (to change this difference, copy it, keep its "id", and change only what must change): ' + json.dumps(
+            o, ensure_ascii=False))
+    else:
+        thr_ = THIRD if THIRD is not None else third_readings()
+        t = thr_.get(e.get('ruled_as')) if e.get('ruled_kind') == 'third' else None
+        if t and not any(str(x).startswith('third_reader_disagrees') for x in e.get('flags', [])):
+            o = {k: t[k] for k in RULING_KEYS if k in t and k != 'id'}
+            if e.get('correction') and t.get('ruling') != 'DOES_NOT_STAND':
+                o['correction'] = e['correction']
+            L.append('NO FINAL RULING YET; THE VIEW IN FORCE IS THE THIRD READING. To change this difference write a complete '
+                     'ruling with "id": "%s" (its "A" and "B" are the two sides shown above); you may start from the third '
+                     'reader\'s object: ' % e.get('sides_of', g['id']) + json.dumps(o, ensure_ascii=False))
+        else:
+            L.append('NO FINAL RULING YET; THE VIEW IN FORCE IS THE SECOND READER\'S. To change this difference write a complete '
+                     'ruling with "id": "%s" (its "A" and "B" are the two sides shown above).' % e.get('sides_of', g['id']))
     return '\n'.join(L)
 
 
@@ -714,7 +907,7 @@ def cmd_adj_status():
     return 0
 
 
-def cmd_same_as(apply=False):
+def cmd_same_as(apply=False, third=False):
     """Pairs the final reader called the same difference and that are not yet folded together. With --apply each pair
     is folded (recorded in out/merges.jsonl with the judge's group as the reason)."""
     reg = cmd_merge(quiet=True)
@@ -722,7 +915,11 @@ def cmd_same_as(apply=False):
     gid = {m: g['id'] for g in reg['groups'] for m in g['members']}
     n = 0
     seen = set()
-    for aid, a in adjudications().items():
+    split = {x.get('id') for x in sc.jl_read(os.path.join(OUT, 'splits.jsonl'))}
+    src = [(aid, a, 'final judge') for aid, a in adjudications().items()]
+    if third:
+        src += [(aid, a, 'third reader') for aid, a in third_readings().items()]
+    for aid, a, who in src:
         sa = a.get('same_as') or []
         if isinstance(sa, str):
             sa = [sa]
@@ -732,13 +929,16 @@ def cmd_same_as(apply=False):
                 if key in seen:
                     continue
                 seen.add(key)
+                if aid in split or x in split:
+                    print('(not folded: %s or %s was split out by a final judge)' % (aid, x))
+                    continue
                 n += 1
-                print('%s  ==  %s' % (gid[aid], gid[x]))
+                print('%s  ==  %s   (%s of %s)' % (gid[aid], gid[x], who, aid))
                 print('    %s' % recs[gid[aid]]['title'][:200])
                 print('    %s' % recs[gid[x]]['title'][:200])
                 if apply:
                     sc.jl_append(os.path.join(OUT, 'merges.jsonl'),
-                                 {'ids': [gid[aid], gid[x]], 'why': 'the final judge of %s ruled these the same difference' % aid})
+                                 {'ids': [aid, x], 'why': 'the %s of %s ruled these the same difference' % (who, aid)})
     print('%d proposal(s) %s' % (n, 'folded' if apply else 'not yet folded'))
     return 0
 
@@ -755,14 +955,19 @@ def cmd_merge_add(ids, why):
     return 0
 
 
-def cmd_split(rid, why):
+def cmd_split(rid, why, hard=False):
     reg = load_reg()
     known = {m for g in reg['groups'] for m in g['members']}
     if rid not in known:
         print('unknown id %r' % rid)
         return 1
-    sc.jl_append(os.path.join(OUT, 'splits.jsonl'), {'id': rid, 'why': why})
-    print('%s will no longer be folded with reports that only share its passages' % rid)
+    o = {'id': rid, 'why': why}
+    if hard:
+        o['hard'] = True
+        o['merges_before'] = len(list(sc.jl_read(os.path.join(OUT, 'merges.jsonl'))))
+    sc.jl_append(os.path.join(OUT, 'splits.jsonl'), o)
+    print('%s will no longer be folded with reports that only share its passages%s' % (
+        rid, ' and is taken out of the folds recorded so far' if hard else ''))
     return 0
 
 
@@ -842,15 +1047,18 @@ if __name__ == '__main__':
     elif a[0] == 'adj-status':
         sys.exit(cmd_adj_status())
     elif a[0] == 'same-as':
-        sys.exit(cmd_same_as(apply='--apply' in a))
+        sys.exit(cmd_same_as(apply='--apply' in a, third='--third' in a))
     elif a[0] == 'reconcile-select':
-        sys.exit(cmd_reconcile_select(int(a[a.index('--per') + 1]) if '--per' in a else 4))
+        sys.exit(cmd_reconcile_select(int(a[a.index('--per') + 1]) if '--per' in a else 4,
+                                      int(a[a.index('--per-cross') + 1]) if '--per-cross' in a else 3))
     elif a[0] == 'conflict-select':
         sys.exit(cmd_conflict_select(a[1], int(a[a.index('--per') + 1]) if '--per' in a else 3))
     elif a[0] == 'split':
-        sys.exit(cmd_split(a[1], ' '.join(x[4:] for x in a[2:] if x.startswith('why='))))
+        sys.exit(cmd_split(a[1], ' '.join(x[4:] for x in a[2:] if x.startswith('why=')), hard='--hard' in a))
     elif a[0] == 'merge-add':
         sys.exit(cmd_merge_add([x for x in a[1:] if not x.startswith('why=')], ' '.join(x[4:] for x in a[1:] if x.startswith('why='))))
+    elif a[0] == 'seen':
+        sys.exit(cmd_seen())
     elif a[0] == 'reliability':
         print(json.dumps(reliability(), indent=1, sort_keys=True))
     elif a[0] == 'render':

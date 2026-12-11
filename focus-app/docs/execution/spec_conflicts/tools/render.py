@@ -97,9 +97,67 @@ def side_text(side, limit):
 _THIRD = None
 
 
+_COMP = None
+
+
+def compatible(refresh=False):
+    """Folded differences whose several rulings were compared by a checker and found to decide the same thing
+    (out/consistency/compatible.json): {group id: {'show': report id, 'also': [report ids], 'members': [...],
+    'rulings': [...]}}. An entry holds only while the group still has the members and rulings that were compared."""
+    global _COMP
+    if _COMP is None or refresh:
+        _COMP = {}
+        p = os.path.join(co.OUT, 'consistency', 'compatible.json')
+        if os.path.exists(p):
+            for x in json.load(open(p, encoding='utf-8')):
+                _COMP[x['id']] = x
+    return _COMP
+
+
+def together_sets(gid):
+    """Sets of differences whose corrections edit the same lines and have to be applied as ONE edit
+    (out/consistency/together.json, written by the consistency pass), by the present id of each difference."""
+    out = {}
+    p = os.path.join(co.OUT, 'consistency', 'together.json')
+    if not os.path.exists(p):
+        return out
+    for x in json.load(open(p, encoding='utf-8')):
+        ids = []
+        for i in x.get('ids', []):
+            j = gid.get(i)
+            if j and j not in ids:
+                ids.append(j)
+        if len(ids) < 2:
+            continue
+        for i in ids:
+            out.setdefault(i, []).append({'with': [j for j in ids if j != i], 'file': x.get('file', ''), 'lines': x.get('lines', ''),
+                                          'what': x.get('why', ''), 'combined': x.get('combined', '')})
+    return out
+
+
+def ruling_keys(R):
+    """Stable names of the rulings in force in a group: kind:report id:position in its store."""
+    return sorted('%s:%s:%d' % (k, m, r.get('_seq', -1)) for m, r, k in R)
+
+
+def compat_for(g, R):
+    x = compatible().get(g['id'])
+    if not x or sorted(x.get('members') or []) != sorted(g['members']) or sorted(x.get('rulings') or []) != ruling_keys(R):
+        return None
+    return x
+
+
 def effective(g, recs, adj, thr=None):
-    """The final view of a group: the primary report, overridden by the final ruling when there is one, else by the
-    third reading when there is one and it agrees with the second reader (a disagreement goes to the final judge)."""
+    """The view of a group that the report shows: the primary report, overridden by the ruling in force.
+
+    Rulings in force inside a group: the final rulings of its reports, and the third readings of reports that have no
+    final ruling. A final ruling outranks a third reading. Among several, the one shown is a reconciling ruling when
+    there is one (it replaces the others), else the one a checker named after comparing them, else the first that
+    stands and asks the owner, else the first that stands, else the first. Rulings and reports that the shown ruling
+    was written without sight of are compared with it: disagreements are flagged ("rulings_disagree"), further
+    corrections are kept ("ALSO"), and reports nobody ruled on are flagged ("unseen_report"); e["unchecked"] lists
+    what a checker still has to compare. With third readings only, a third reader who disagrees with the second
+    reader leaves the second reader's view in force until the final judge has ruled."""
     global _THIRD
     if thr is None:
         if _THIRD is None:
@@ -113,94 +171,129 @@ def effective(g, recs, adj, thr=None):
          'recommend': p.get('recommend'), 'basis': p.get('basis', ''), 'correction': p.get('correction', ''),
          'needs_owner': bool(g.get('needs_owner')), 'owner_question': '', 'impact': p.get('impact', ''),
          'settled_by': p.get('settled_by', ''), 'reason': p.get('reason', ''), 'stages': p.get('stages') or [],
-         'plain': '', 'default_in_force': '', 'final': None, 'owner_ruled': g.get('owner_ruled', ''), 'owner_kind': ''}
+         'plain': '', 'default_in_force': '', 'final': None, 'owner_ruled': g.get('owner_ruled', ''), 'owner_kind': '',
+         'sides_of': g['id']}
     if e['needs_owner']:
         e['owner_question'] = next((recs[m].get('owner_question') for m in g['members']
                                     if recs[m].get('needs_owner') and recs[m].get('owner_question')), p.get('owner_question', ''))
-    rulings = [(m, adj[m]) for m in g['members'] if m in adj]
-    if not rulings:
-        tm, t = co.third_of(g, thr)
-        if t:
-            why = co.third_disagrees(g, recs, thr)
-            e['third'] = t['ruling']
-            e['third_reason'] = t.get('reason', '')
-            if why:
-                # waiting for the final judge: the second reader's view stays in force
-                e['flags'] = e['flags'] + ['third_reader_disagrees: ' + why]
-            elif t['ruling'] != 'DOES_NOT_STAND':
-                e['status'] = 'CONFIRMED' if t['ruling'] == 'STANDS' else 'PARTLY'
-                if tm != g['id']:
-                    q = recs[tm]
-                    for k in ('a', 'b'):
-                        e[k] = q[k]
-                    e['others'] = q.get('others') or []
-                    e['kind'] = q.get('kind', e['kind'])
-                    e['depends'] = q.get('depends', e['depends'])
-                for k in ('class', 'matter', 'recommend', 'basis', 'correction', 'plain', 'impact'):
-                    if t.get(k):
-                        e[k] = t[k]
-                if t.get('title'):
-                    e['title'] = t['title']
-    if rulings:
-        # A merged group can carry several final rulings (reports of one difference judged in different packets).
-        # The one shown is the first that stands and asks the owner, else the first that stands, else the first;
-        # the corrections of the others are kept, and disagreements between them are flagged for review.
-        def rank(x):
-            r = x[1]
-            if r['ruling'] == 'DOES_NOT_STAND':
-                return 2
-            return 0 if r.get('needs_owner') else 1
-        m0, a = sorted(rulings, key=rank)[0]
-        # A reconciling ruling (written after the rulings of a group were found to differ) replaces the others.
-        rec_rulings = [x for x in rulings if x[1].get('reconciles')]
-        if rec_rulings:
-            m0, a = rec_rulings[-1]
-            e['reconciled'] = [m for m, _ in rulings if m != m0] or list(a.get('reconciles') or [])
-            rulings = [(m0, a)]
-        e['ruled_as'] = m0
-        e['rulings'] = [m for m, _ in rulings]
+    R = co.group_rulings(g, adj, thr)
+    if not R:
+        return e
+    finals = [(m, r) for m, r, k in R if k == 'final']
+    kind0 = 'final' if finals else 'third'
+    pool = finals or [(m, r) for m, r, k in R]
+    if not finals:
+        why = co.third_disagrees(g, recs, thr)
+        if why:
+            # waiting for the final judge: the second reader's view stays in force
+            e['third'] = pool[0][1]['ruling']
+            e['third_reason'] = pool[0][1].get('reason', '')
+            e['flags'] = e['flags'] + ['third_reader_disagrees: ' + why]
+            return e
+
+    def rank(x):
+        r = x[1]
+        if r['ruling'] == 'DOES_NOT_STAND':
+            return 2
+        return 0 if r.get('needs_owner') else 1
+    C = compat_for(g, R)
+    # (among final rulings when there are any; else among third readings: a group that only third readers ruled on
+    # is reconciled by a third reader who had all of them in view)
+    rec_rulings = sorted([x for x in pool if x[1].get('reconciles')], key=lambda x: x[1].get('_seq', 0))
+    if rec_rulings:
+        # a reconciling ruling (written after rulings were compared and found to differ) replaces the others
+        m0, a = rec_rulings[-1]
+        e['reconciled'] = sorted(set(a.get('reconciles') or []) | {m for m, _, _ in R if m != m0})
+        others = []
+    else:
+        m0, a = sorted(pool, key=rank)[0]
+        if C and C.get('show') in dict(pool):
+            m0, a = C['show'], dict(pool)[C['show']]
+        others = [(m, r, k) for m, r, k in R if m != m0]
+    e['ruled_as'] = m0
+    e['ruled_kind'] = kind0
+    e['rulings'] = [m for m, _, _ in R]
+    if kind0 == 'final':
         e['final'] = a['ruling']
         e['final_reason'] = a.get('reason', '')
-        if a['ruling'] == 'DOES_NOT_STAND':
+    else:
+        e['third'] = a['ruling']
+        e['third_reason'] = a.get('reason', '')
+    if a['ruling'] == 'DOES_NOT_STAND':
+        if kind0 == 'final':
             e['status'] = 'REFUTED'
-        else:
-            e['status'] = 'CONFIRMED' if a['ruling'] == 'STANDS' else 'PARTLY'
-            if m0 != g['id']:
-                # the ruling was written against another report of the same difference: show that report's two sides,
-                # so that "reading A" and "reading B" mean what the ruling meant
-                q = recs[m0]
-                for k in ('a', 'b'):
-                    e[k] = q[k]
-                e['others'] = q.get('others') or []
-                e['kind'] = q.get('kind', e['kind'])
-                e['depends'] = q.get('depends', e['depends'])
-            for k in ('class', 'matter', 'recommend', 'basis', 'correction', 'plain', 'default_in_force', 'impact'):
-                if a.get(k):
-                    e[k] = a[k]
+        # (a third reading that does not stand agrees with the second reader's refutation; anything else was a
+        # disagreement and returned above)
+    else:
+        e['status'] = 'CONFIRMED' if a['ruling'] == 'STANDS' else 'PARTLY'
+        if m0 != g['id']:
+            # the ruling was written against another report of the same difference: show that report's two sides,
+            # so that "reading A" and "reading B" mean what the ruling meant
+            q = recs[m0]
+            e['sides_of'] = m0
+            for k in ('a', 'b'):
+                e[k] = q[k]
+            e['others'] = q.get('others') or []
+            e['kind'] = q.get('kind', e['kind'])
+            e['depends'] = q.get('depends', e['depends'])
+        for k in ('class', 'matter', 'recommend', 'basis', 'correction', 'plain', 'impact') + (('default_in_force',) if kind0 == 'final' else ()):
+            if a.get(k):
+                e[k] = a[k]
+        if kind0 == 'final':
             e['needs_owner'] = bool(a.get('needs_owner')) and not e.get('owner_ruled')
             e['owner_question'] = a.get('owner_question', '') if e['needs_owner'] else ''
             e['owner_kind'] = (a.get('owner_kind') or '') if e['needs_owner'] else ''
-            if a.get('title'):
-                e['title'] = a['title']
-            also = []
-            for m, r in rulings:
-                if r is a:
-                    continue
-                if r['ruling'] == 'DOES_NOT_STAND':
-                    e['flags'] = e['flags'] + ['rulings_disagree: %s does not stand' % m]
-                    continue
-                if bool(r.get('needs_owner')) != bool(a.get('needs_owner')):
-                    e['flags'] = e['flags'] + ['rulings_disagree: owner decision per %s, not per %s' % (
-                        m0 if a.get('needs_owner') else m, m if a.get('needs_owner') else m0)]
-                fa = side_file(recs[m0], a.get('recommend'))
-                fr = side_file(recs[m], r.get('recommend'))
-                if fa and fr and fa != fr:
-                    e['flags'] = e['flags'] + ['rulings_disagree: %s recommends %s, %s recommends %s' % (m0, fa, m, fr)]
-                c = (r.get('correction') or '').strip()
-                if c and c not in e['correction']:
-                    also.append('ALSO, from the ruling on the same difference as reported in %s: %s' % (m, c))
-            if also:
-                e['correction'] = e['correction'].rstrip() + ' — ' + ' — '.join(also)
+        if a.get('title'):
+            e['title'] = a['title']
+    if not others and len(g['members']) == 1:
+        return e
+    if rec_rulings:
+        return e
+    unseen_reports, unseen_rulings = co.unseen_by(g, m0, kind0, adj, thr)
+    unseen = set(unseen_rulings)
+    ruled = {m for m, _, _ in R}
+    also, unchecked = [], []
+    a_dns = a['ruling'] == 'DOES_NOT_STAND'
+    for m, r, k in others:
+        if (m, k) not in unseen:
+            continue                 # the ruling shown was written in sight of this one
+        dns = r['ruling'] == 'DOES_NOT_STAND'
+        if dns and recs[m].get('status') == 'REFUTED':
+            continue                 # a refuted report whose refutation was confirmed: nothing to add
+        c = (r.get('correction') or '').strip()
+        label = 'ALSO, from the %s on the same difference as reported in %s: %s' % ('ruling' if k == 'final' else 'third reading', m, c)
+        if C is not None:
+            if not dns and not a_dns and c and m in (C.get('also') or []) and c not in e['correction']:
+                also.append(label)
+            continue
+        unchecked.append('%s:%s' % (k, m))
+        if a_dns or dns:
+            if not (a_dns and dns):
+                e['flags'] = e['flags'] + ['rulings_disagree: %s does not stand per the %s on %s' % (
+                    g['id'], 'ruling' if (k if dns else kind0) == 'final' else 'third reading', m if dns else m0)]
+            continue
+        if k == 'final' and kind0 == 'final' and bool(r.get('needs_owner')) != bool(a.get('needs_owner')):
+            e['flags'] = e['flags'] + ['rulings_disagree: owner decision per %s, not per %s' % (
+                m0 if a.get('needs_owner') else m, m if a.get('needs_owner') else m0)]
+        fa = side_file(recs[m0], a.get('recommend'))
+        fr = side_file(recs[m], r.get('recommend'))
+        if fa and fr and fa != fr:
+            e['flags'] = e['flags'] + ['rulings_disagree: %s recommends %s, %s recommends %s' % (m0, fa, m, fr)]
+        if r.get('class') and a.get('class') and r['class'] != a['class']:
+            e['flags'] = e['flags'] + ['rulings_disagree: %s classes it %s, %s classes it %s' % (m0, a['class'], m, r['class'])]
+        if c and c not in e['correction']:
+            also.append(label)
+    if C is None:
+        lone = [m for m in unseen_reports if m not in ruled and recs[m].get('status') != 'REFUTED']
+        if lone:
+            e['flags'] = e['flags'] + ['unseen_report: the ruling shown (on %s) was written without sight of %s' % (m0, ', '.join(lone))]
+            unchecked += ['report:' + m for m in lone]
+    if unchecked:
+        e['unchecked'] = unchecked
+    if C is not None:
+        e['compared'] = True
+    if also and not a_dns:
+        e['correction'] = e['correction'].rstrip() + ' — ' + ' — '.join(also)
     return e
 
 
@@ -323,8 +416,12 @@ def entry_md(e, up, quote_limit=420, heading='###'):
         L.append('- **Final judgment:** ' + txt(e['final_reason']))
     elif e.get('third_reason'):
         L.append('- **Third reader:** ' + txt(e['third_reason']))
+    for t in e.get('together') or []:
+        L.append('- **Apply together with %s:** %s%s%s' % (
+            ', '.join(t['with']), ('`%s`%s — ' % (t['file'], (' lines %s' % t['lines']) if t.get('lines') else '')) if t.get('file') else '',
+            txt(t.get('what', '')), (' Combined edit: ' + txt(t['combined'])) if t.get('combined') else ''))
     if e.get('reconciled'):
-        L.append('- This ruling was written after the earlier final rulings on %s were compared and found to differ; it replaces them (all are kept in `out/adjudications.jsonl`).' % ', '.join(e['reconciled']))
+        L.append('- This ruling was written after the rulings on %s were compared with one another; it replaces the earlier ruling(s) on this difference (all are kept in `out/adjudications.jsonl` and `out/third_readings.jsonl`).' % ', '.join(e['reconciled']))
     extra = []
     if len(e['members']) > 1:
         extra.append('reported %d times (%s)' % (len(e['members']), ', '.join(e['members'])))
@@ -378,6 +475,10 @@ def main(dest):
     recs, units = reg['records'], reg['units']
     adj = co.adjudications()
     E = [effective(g, recs, adj) for g in reg['groups']]
+    tog = together_sets({m: g['id'] for g in reg['groups'] for m in g['members']})
+    for e in E:
+        if e['id'] in tog and e['status'] != 'REFUTED':
+            e['together'] = tog[e['id']]
     tier = {g['id']: co.tier_of(g) for g in reg['groups']}
     live = [e for e in E if e['status'] != 'REFUTED']
     refuted = [e for e in E if e['status'] == 'REFUTED']
@@ -590,11 +691,15 @@ def main(dest):
                         e['a'].get('lines') or '', e['b'].get('file'), e['b'].get('lines') or '', e.get('recommend'),
                         '; '.join(sorted({x.get('file', '?') for x in loser_sides(e)})), ' '.join(e['members'])])
 
-    disagree = [(e['id'], f) for e in E for f in e.get('flags', []) if str(f).startswith('rulings_disagree')]
+    disagree = [(e['id'], f) for e in E for f in e.get('flags', []) if str(f).startswith(('rulings_disagree', 'unseen_report'))]
     if disagree:
-        print('REVIEW: %d merged group(s) carry final rulings that disagree:' % len({i for i, _ in disagree}))
+        print('REVIEW: %d folded difference(s) carry rulings that differ, or a report nobody ruled on:' % len({i for i, _ in disagree}))
         for i, f in disagree:
             print('   %s  %s' % (i, f))
+    unch = [e for e in E if e.get('unchecked')]
+    if unch:
+        print('UNCHECKED: %d folded difference(s) whose rulings were written apart and have not been compared: %s' % (
+            len(unch), ' '.join(e['id'] for e in unch[:400])))
 
     # ---- main page
     L = ['# Specification conflicts — the complete register', '']
@@ -756,11 +861,12 @@ The register itself is [`../SPEC_CONFLICTS.md`](../SPEC_CONFLICTS.md). This fold
 | `units/<unit>/` | the ledger as written by the readers: `findings.jsonl` (as recorded), `verdicts.jsonl` (second reading), `DONE.json` and `VERIFIED*.json` (what was covered), `progress.md`, and for the censuses `candidates.tsv` (the mismatches the script reported) |
 | `out/adjudications.jsonl` | the final rulings (one JSON object per line; the last line for an id is the one in force; a ruling's "A" and "B" are the two sides of the report whose id it carries) |
 | `out/third_readings.jsonl` | the third readings, in the same format |
-| `out/merges.jsonl` | reports that a final judge ruled to be one and the same difference, folded together |
-| `out/splits.jsonl` | reports that a final judge ruled to be a different difference from the reports whose passages they share, kept apart |
-| `out/consistency/` | the consistency pass: what judges asked to be kept in agreement (`requests_*.json`), what the per-file check of the proposed corrections found (`detect_*.json`), and what was sent back for a reconciling ruling |
+| `out/merges.jsonl` | reports that a final judge or a third reader ruled to be one and the same difference, folded together (each fold was compared again in the consistency pass) |
+| `out/splits.jsonl` | reports that a final judge ruled to be a different difference from the reports whose passages they share, kept apart; with `hard`, reports a checker found to be a different difference after they had been folded, taken out again |
+| `out/seen.json` | for every ruling in force: the packet it was written from and the reports and third readings of its group that the packet showed (so that rulings written apart can be told from rulings written in sight of each other) |
+| `out/consistency/` | the consistency pass. Checkers' answers: `groupsv_*.json` (folded differences whose rulings were written apart), `lettersv_*.json` (recommended side against the entry's own basis and correction), `requests_*.json` and `clustersv_*.json` (what judges asked to be kept in agreement, and whether it is), `detect_*.json` (corrections that collide in one file). Collected from them: `compatible.json` (folded differences where one ruling stands for all, and which further corrections are kept), `splits_proposed.json`, `to_reconcile.json` (sent to a reconciling judge), `together.json` (edits of the same lines to apply as one), `duplicates.json` |
 | `out/reader_notes.txt` | the closing notes of every reader and judge, as returned |
-| `units/SJ/notes_*`, `units/SK/notes_*` (`…_mentions.md`, `…_result.md`) | the two completeness passes: every difference a reader or judge mentioned without recording it, and what became of it |
+| `units/SJ/notes_*`, `units/SK/notes_*`, `units/SL/notes_*` (`…_mentions.md`, `…_result.md`) | the three completeness passes: every difference a reader or judge mentioned without recording it, and what became of it |
 | [`METHOD_READER_INSTRUCTIONS.md`](METHOD_READER_INSTRUCTIONS.md) | the instructions each kind of reader received, word for word |
 | `legacy/WB_raw.json` | the free-text result of the first cross-check of the reference pages (2026-12-04), re-established in the ledger as unit `WB` |
 | `units.json` | what each unit was asked to check |
@@ -768,14 +874,15 @@ The register itself is [`../SPEC_CONFLICTS.md`](../SPEC_CONFLICTS.md). This fold
 | `tools/consolidate.py`, `tools/render.py` | merge the ledgers, fold repeated reports, select what gets a final ruling or a third reading, render the pages |
 | `tools/checksaved.py` | check that every ruling a judge wrote is stored, under the report it was written on (needs the judges' work folders, which are not kept here) |
 | `tools/notes.py`, `tools/meta.py` | collect the readers' closing notes for the completeness passes; compute the counts quoted on the main page |
+| `tools/consist.py` | the inputs of the consistency checkers and the collection of their answers |
 | `tools/census/*.py` | re-runnable censuses of one kind of name or number across every specification file |
 
 Unit ids: `P00`…`P31` a stage prompt checked against everything it names; `X-…` a census (settings, policy keys, CLI
 commands, reason codes, API operations, acceptance ids, decision ids, numbers, module names, test names, fixtures);
 `R…` a reference page; `Q…` hand-written SQL and its tests; `Y…` schema YAML; `T01` the repository's own tools, CI
 workflow and data files; `WB` the first cross-check of the reference pages (2026-12-04); `SC` the two conflicts recorded
-before the full check began; `SA` two differences met while the owner's economics addendum was answered; `SJ` and `SK`
-differences that readers and judges mentioned in their notes without recording them (the two completeness passes);
+before the full check began; `SA` two differences met while the owner's economics addendum was answered; `SJ`, `SK` and
+`SL` differences that readers and judges mentioned in their notes without recording them (the three completeness passes);
 `X-FIX2`, `X-API2` and `X-ACC2` the parts that the censuses `X-FIX`, `X-API` and `X-ACC` reported as not reached. A
 difference keeps the id of the first report that found it; later reports of the same difference are listed with it.
 

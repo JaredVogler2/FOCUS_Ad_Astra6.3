@@ -1,0 +1,59 @@
+{
+ "X-FIX-07": {
+  "members": [
+   "X-FIX-07",
+   "P05-20"
+  ],
+  "rulings": [
+   "final:P05-20:240",
+   "third:X-FIX-07:487"
+  ],
+  "shown": "P05-20"
+ },
+ "X-MOD-24": {
+  "members": [
+   "X-MOD-24",
+   "P20-21",
+   "P25-05"
+  ],
+  "rulings": [
+   "final:X-MOD-24:641",
+   "third:P20-21:660"
+  ],
+  "shown": "X-MOD-24"
+ },
+ "X-NUM-04": {
+  "members": [
+   "X-NUM-04",
+   "P04-04",
+   "T01-03"
+  ],
+  "rulings": [
+   "final:X-NUM-04:559",
+   "third:P04-04:442"
+  ],
+  "shown": "X-NUM-04"
+ },
+ "X-TEST-18": {
+  "members": [
+   "X-TEST-18",
+   "X-ACC-07",
+   "P31-10"
+  ],
+  "rulings": [
+   "final:P31-10:309"
+  ],
+  "shown": "P31-10"
+ },
+ "Y02-09": {
+  "members": [
+   "Y02-09",
+   "R09a-14"
+  ],
+  "rulings": [
+   "final:R09a-14:189",
+   "final:Y02-09:198"
+  ],
+  "shown": "Y02-09"
+ }
+}

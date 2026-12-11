@@ -42,7 +42,7 @@ When someone starts or checks a background run, the reply includes a 'last updat
 - **Smallest correction:** docs/reference/11_UI_AND_API.md line 277: 'created_at, updated_at,' -> 'created_at, updated_at (latest of CreatedAtUtc, StartedAtUtc, CancelRequestedAtUtc, FinishedAtUtc),'
 - **Second reader:** 11 line 277 run view has updated_at; get_run (line 307) reads only WorkerRun; WorkerRun columns (03_focus_control.yaml lines 85-107) have CreatedAtUtc, StartedAtUtc, FinishedAtUtc, CancelRequestedAtUtc, LeaseUntilUtc, Version but no update time, and no page derives it. A gap where the place that must hold it lacks it. Note focus_app_command may UPDATE only CancelRequestedAtUtc (roles.yaml line 19), so a new column would also need grant changes - the derivation is smaller.
 - **Third reader:** Page 11 line 277 puts updated_at in the run view returned by every command and by get_run, whose only read model is focus.WorkerRun (line 307). WorkerRun (03_focus_control.yaml lines 85-107) has CreatedAtUtc, StartedAtUtc, CancelRequestedAtUtc, FinishedAtUtc, LeaseUntilUtc and Version but no update time, and no page or prompt says how updated_at is derived. The field can be derived, so no schema change is needed (and focus_app_command may update only CancelRequestedAtUtc, roles.yaml line 19, so a maintained column would also need grant changes); the derivation must be written once.
-- related: RSG-04
+- related: Q02-13
 
 <a id="x-api2-04"></a>
 ## X-API2-04 — cancel_run returns 200 'with cancel_requested' per prompt 26, but page 11 defines no reply data for cancel_run and no such field exists
@@ -60,7 +60,7 @@ The rules for cancelling a background run say only that the request succeeds; th
 - **Smallest correction:** docs/reference/11_UI_AND_API.md line 293: 'Returns 200.' -> 'Returns 200 with the run view plus `cancel_requested` (true once `CancelRequestedAtUtc` is set; never a status value).'
 - **Second reader:** Not a direct contradiction: 11 line 277's run view is the 202 reply of command POSTs that insert a WorkerRun; cancel_run (line 293, and success_status 'cancel_run: 200' at line 206) is the explicit exception and 11 gives no data keys for it. Prompt 26 line 183 adds 'with cancel_requested', which 11 neither has nor forbids. What stands: 'cancel_requested' is undefined (a boolean key? the CancelRequestedAtUtc instant? a status that WorkerRun.Status CK cannot hold, 03_focus_control.yaml line 90?), so the cancel_run data_schema is unspecified.
 - **Third reader:** Page 11 line 277 (202 + run view) covers commands that insert a WorkerRun; cancel_run is the declared exception (line 206 'cancel_run: 200', line 293 'Returns 200.') and page 11 gives its reply no data keys at all. Prompt 26 line 183 adds 'with cancel_requested', a word defined nowhere (the only other use, prompt 29 line 183, is a repository function name). So there is no direct clash with the run view; what stands is that the cancel reply's data is undefined on the owning page and the prompt names an undefined key. It must be a field, never a status: WorkerRun.Status allows only queued/running/completed/failed/cancelled (03_focus_control.yaml line 90/111).
-- related: P03-24, P03-26, WB-28, X-API-23
+- related: P03-24, P03-26, WB-28
 
 <a id="x-api2-05"></a>
 ## X-API2-05 — The Industrial Engineering view labels duration bases FLOW_STANDARD/REWORK_P75 (prompt 27 adds ENGINEERED); the data it reads uses other values
@@ -84,7 +84,4 @@ The Industrial Engineering screen is described as showing where each job's durat
 ## Reports folded into another entry
 
 - X-API2-01 — get_pipeline_run's window keys are data_cut and plan_and_dashboard_ready_at in 11 §7.1, but data_cut_utc and plan_and_dashboard_ready_utc in 10 §3, the stage 20 window function and the stage 30 test → see [P20-38](P20.md#p20-38)
-
-## Did not stand (not counted)
-
-- X-API2-06 — Prompt 30 builds the simulation dashboard operations with views ('+ stage 27 views', a dashboard that shows SIMULATION_NOT_RUN), but 11 §11.3's registry (24 FOCUS views + Gridiron) and prompt 27 contain no simulation view, so the 11 /sim/* . *Why it does not stand:* 11 section 2.2 line 55 defines the consumer: non-API routes GET /simulation and /simulation/ios, 'Floor-simulation dashboard (owned by prompt 30; synthetic, labeled DEMONSTRATION)', and 11 line 377 says the /sim/* operations are registered through the same registry. The section 11.3 count (line 492) is of workspace views under /dashboard; the simulation dashboard is a separate page, so prompt 30's 'dashboard' and '(+ stage 27 views)' (view modules on stage 27's framework for that page) are compatible. Missing operation names/data keys for /sim/* is an omission, not a contradiction.
+- X-API2-06 — Prompt 30 builds the simulation dashboard operations with views ('+ stage 27 views', a dashboard that shows SIMULATION_NOT_RUN), but 11 §11.3's registry (24 FOCUS views + Gridiron) and prompt 27 conta → see [P30-10](P30.md#p30-10)

@@ -1,0 +1,56 @@
+{
+ "WB-01": {
+  "members": [
+   "WB-01",
+   "P01-03",
+   "X-POL-02"
+  ],
+  "rulings": [
+   "final:WB-01:95"
+  ],
+  "shown": "WB-01"
+ },
+ "WB-07": {
+  "members": [
+   "WB-07",
+   "X-POL-10"
+  ],
+  "rulings": [
+   "final:WB-07:96",
+   "final:X-POL-10:27"
+  ],
+  "shown": "WB-07"
+ },
+ "WB-08": {
+  "members": [
+   "WB-08",
+   "X-DEC-03"
+  ],
+  "rulings": [
+   "final:WB-08:97",
+   "final:X-DEC-03:99"
+  ],
+  "shown": "WB-08"
+ },
+ "WB-18": {
+  "members": [
+   "WB-18",
+   "X-DEC-07"
+  ],
+  "rulings": [
+   "final:X-DEC-07:231"
+  ],
+  "shown": "X-DEC-07"
+ },
+ "X-API-20": {
+  "members": [
+   "X-API-20",
+   "P29-03"
+  ],
+  "rulings": [
+   "final:X-API-20:392",
+   "third:P29-03:179"
+  ],
+  "shown": "X-API-20"
+ }
+}

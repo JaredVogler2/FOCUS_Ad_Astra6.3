@@ -34,11 +34,12 @@ def main(argv):
     reg = json.load(open(os.path.join(OUT, 'register.json'), encoding='utf-8'))
     recs = reg['records']
     wrong = 0
-    for fn, pat in (('adjudications.jsonl', 'work_*'), ('third_readings.jsonl', 'twork_*')):
+    # work_NNN / twork_NNN: packets of a final judge / a third reader; rwork_NNN / rtwork_NNN: reconciliation packets
+    for fn, pats in (('adjudications.jsonl', ('work_*', 'rwork_*')), ('third_readings.jsonl', ('twork_*', 'rtwork_*'))):
         p = os.path.join(OUT, fn)
         stored = list(sc.jl_read(p))
         written = {}
-        for d in sorted(glob.glob(os.path.join(OUT, 'adj', pat))):
+        for d in sorted(x for pat in pats for x in glob.glob(os.path.join(OUT, 'adj', pat))):
             for f in sorted(glob.glob(os.path.join(d, '*.json'))):
                 try:
                     items = sc.load_items(f)

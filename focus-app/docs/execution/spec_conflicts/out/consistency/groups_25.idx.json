@@ -1,0 +1,58 @@
+{
+ "R11b-08": {
+  "members": [
+   "R11b-08",
+   "X-SET-08"
+  ],
+  "rulings": [
+   "final:R11b-08:224",
+   "final:X-SET-08:10"
+  ],
+  "shown": "R11b-08"
+ },
+ "R12a-08": {
+  "members": [
+   "R12a-08",
+   "Y14-14"
+  ],
+  "rulings": [
+   "final:R12a-08:419",
+   "final:Y14-14:514"
+  ],
+  "shown": "R12a-08"
+ },
+ "R12a-09": {
+  "members": [
+   "R12a-09",
+   "R12c-04",
+   "R13c-08",
+   "X-ACC-08"
+  ],
+  "rulings": [
+   "third:R12a-09:399",
+   "third:R12c-04:400"
+  ],
+  "shown": "R12a-09"
+ },
+ "R12b-01": {
+  "members": [
+   "R12b-01",
+   "Q08-09"
+  ],
+  "rulings": [
+   "final:Q08-09:132"
+  ],
+  "shown": "Q08-09"
+ },
+ "RSG-01": {
+  "members": [
+   "RSG-01",
+   "X-RC-17"
+  ],
+  "rulings": [
+   "final:RSG-01:556",
+   "third:X-RC-17:668"
+  ],
+  "shown": "RSG-01"
+ }
+}

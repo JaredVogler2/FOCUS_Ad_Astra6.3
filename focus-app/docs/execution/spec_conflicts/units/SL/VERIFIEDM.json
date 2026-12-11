@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 1,
+ "findings_in_ledger": 3,
+ "judged": 1,
+ "notes": "SL-03 confirmed; prompt 20 line 197 calls run_closed_weeks(as_of) with one argument while prompt 25 line 50 declares (as_of, services) - folded into the SL-03 correction.",
+ "partly": 0,
+ "refuted": 0,
+ "unit": "SL",
+ "verdicts_in_ledger": 3
+}

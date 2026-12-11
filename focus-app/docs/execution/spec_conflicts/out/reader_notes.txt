@@ -226,6 +226,27 @@ notes: I judged entries P02-17 to P02-32. 14 are confirmed: in each, prompt 02's
 (unit=P31 judged=13 confirmed=11 refuted=2 added=0)
 notes: I judged 13 entries: 8 confirmed, 3 partly confirmed (P31-02, P31-04, P31-09) and 2 refuted (P31-10, P31-13). Both refutations rest on prompts/31 line 35, which tells stage 31 to add missing case tags to existing tests. With those tags, test_install_on_fresh_sql_server (prompt 04) covers A121-A127 and prompt 11's A229 test covers A209. P31-03 also affects prompt 30 line 303, which uses the `sql` marker too. P31-09: for A212 the catalog is the incomplete side, not the register. P31-02: the claim that it can never pass is overstated, but `live_only` is defined nowhere and the PASS_FIXTURE roll-up needs an owner choice.
 
+#### wf_0b10f7b5-a14  judge:060
+(batch=060 judged=8 stands=6 partly=1 does_not_stand=1 needs_owner=0 overturned=3)
+notes: All 8 rulings saved (rulings_a.json, rulings_b.json in <ledger>/out/adj/work_060); none needs the owner. Overturned: X-MOD-15 (CONFIRMED -> PARTLY; the 'forty omitted modules' part is an omission; recommendation B -> BOTH_COMPATIBLE because the page outranks the prompt and only its row needs completing), X-MOD-12 (B -> BOTH_COMPATIBLE), R10-20 (CONFIRMED -> DOES_NOT_STAND: 03 l.181 is an example of the target-shift rule with valid inputs, and prompts/17 l.267 uses the same instants 13:50/22:20 as test inputs; any cosmetic alignment would have to change both together). WB-09: kept BEHAVIOR (03 l.49 and the stage-01 scan test at 03 l.656 make the consumer cell binding) but changed the correction from the first report: name focus/data/team_inference.py for both rows, because the SQL file never mentions workforce.inference_tie_break and naming it would still fail the scan for l.147. WB-15: correcting the OD-13 live_effect in rebuild-v1.json changes the bundle's content hash only (not semantic hash / policy id); no rebuild-v1 hash is pinned in the specification. WB-15 is NOT the same difference as R06-01 (06 G00 uses a third name, STATUS_UNSUPPORTED) - that needs its own correction. WB-20 covers six open decisions in one correction of 03 l.380 (DEC-23/34/35 from WB-20 and DEC-24/25/36 from X-POL-13). No same_as set for any group. No memory notes were used.
+
+#### wf_0b10f7b5-a14  judge:061
+(batch=061 judged=8 stands=7 partly=1 does_not_stand=0 needs_owner=0 overturned=3)
+notes: All 8 rulings are saved (files <ledger>/out/adj/work_061/rulings_a.json and <ledger>/out/adj/work_061/rulings_b.json; the second was re-saved once to fix a cited line number, 09:945 for DC-11). None needs the owner: a higher authority settles each one.
+
+Overturned (3):
+- R07b-01: ruled STANDS / BEHAVIOR / A for the whole 06 G14 code list. The second readers of R06-05 and P08-15 (and the third reader on P08-15) said PARTLY because CERT_REVOKED and CERT_EXPIRES_DURING_WORK exist as dispatch codes. That does not reconcile G14, whose stated module is eligibility.py; the schema's allowed-values list, 07 section 8.1 and prompt 08 give that module other names. The correction replaces the four names in G14 only and leaves the dispatch codes (06 G31, prompt 19, schema 08 example) untouched.
+- R07b-14: recommendation changed from the second reader's A to B (the installed SQL test wins; the page's sentence is narrowed). The second reader's "A" was a labelling slip; the third reader already had B.
+- R09a-13: ruled BEHAVIOR, against the EDITORIAL class of report R09c-12 and its third reader. Prompt 06 line 66 requires GAP_CATALOG to equal 09 section 8 exactly, so following 09 leaves OD-20 and OD-21 without gap codes or rows.
+
+Cross-group coordination:
+- WB-03 (PARTLY, wording only): its correction of 08 line 54 ("No accepted plan covers the day" -> "No finalized plan ...") overlaps P21-14; apply once and keep the two consistent. Lines 60-62 of 08 are left alone.
+- R07b-03: the correction to WORKFORCE_CONFLICT depends on P07-08. If P07-08 is corrected toward separate gaps per conflict code, 06 G15 should list those three codes instead; MEMBERSHIP_CONFLICT goes either way.
+- R09a-13 corrects only the range (to OD-21). The blanket BLOCKS_EXECUTABLE effect on the same two lines of 09 belongs to P01-04 / X-DEC-04. P01-05 overlaps but also covers DEC ids as gap codes, so it is not marked same_as.
+- P11-14: the schema description example at schema/tables/09_focus_publication.yaml line 374 also says CERT_REQUIREMENTS_UNKNOWN where the catalog code is REQUIREMENTS_UNKNOWN. This is not part of the ruling; it is worth fixing in the same regeneration.
+
+No same_as was set on any group. Matter was kept as PLAN for R06-V01 and SCORE for WB-03 although both are EDITORIAL: it names the area that would be affected if the stale wording were followed. Nothing from memory was used.
+
 #### wf_0b2276af-5db  sweep:X-ACC
 (unit=X-ACC findings_total=18 complete=True)
 notes: Occurrences 5247; distinct ids 253; candidate groups 190; 18 findings recorded (X-ACC-01..18); about 216 candidates dropped. Dropped kinds: prompt tests marked shared or groundwork for another stage's case, header claims that already carry a qualifier, the catch-all clauses in the prompt 02 and 18 headers, parser false positives, C00 (an old constraint-group name that 06_SCHEDULING_CONSTRAINTS explains), and A209 (an alias of A229 that the catalog explains). Behavioural findings: X-ACC-01 — A79/A81 end the pre-shift window at acceptance, while C49, A141, A147, page 10 and prompt 20 end it at the finalize commit. X-ACC-02 — prompt 22 claims and tests A97, which needs the simulator that stage 30 builds, so stage 22 cannot pass it. X-ACC-03..06 — prompt 31's case register and the catalog disagree on the stages of A33, A143, A212 and A136; A136 also puts a rule still undecided under OD-21 at stage 22. X-ACC-07 — A121-A127 are named by no stage prompt 21-23. The rest are editorial: cases still called 'proposed', header claims of other stages' cases, register Stages column versus headers, README Needs versus headers, and cases missing from headers.
@@ -444,6 +465,70 @@ R09c-13: the X-23 resolution in the decisions register (04:563) states the same 
 X-DEC-11: the cited line 382 is the DEC-31 row; the DEC-32 row is line 383.
 
 X-RC-21: side B was cited at 918, but the row is 919.
+
+#### wf_0f78b338-f17  third:047
+(batch=047 judged=10 stands=9 partly=0 does_not_stand=1 needs_owner=0 overturned=1)
+notes: All 10 rulings were saved, in three batches, with no rejections (files rulings.json, rulings2.json and rulings3.json in <ledger>/out/adj/twork_047).
+
+One overturn: R12c-13 does not stand. Section 18 of page 12 lists only what producers must still add. GRIDIRON_REPLAY was already supplied: 10_PIPELINE line 187 lists it in the retention command, and 03_focus_control.yaml line 281 has both kinds. So P-05 correctly lists only GRIDIRON_PLAYER_EVIDENCE. The real gap is P25-11, which is already ruled.
+
+R12a-09 and R12c-04 are the same difference, and I marked each as same_as the other. That link is not in the packet's RELATED lines, but the tool accepted it.
+
+Other same_as links:
+- R12a-10 = P24-14
+- R12a-02 = P24-23
+- R12a-14 = P24-19
+
+R12b-07: I kept A, creating playoff fixtures when the previous week closes. One more reason: if they are created later, a playoff week could show as 'empty' (certified: no fixtures that week) before its ratings freeze. The correction also updates prompt 25's worker pseudo-code.
+
+R12b-14: the correction adds 03_POLICY_REGISTRY line 328. Its description of the seed ('league, season, week, matchup') carries the same loose wording as the policy label. The policy value stays unchanged so the bundle hash does not move.
+
+R12a-02: the first reader's B (the schema example) was rejected by both second readers and by me. Page/prompt wording (UNAVAILABLE_*) wins because the schema text is only an 'e.g.' and the test only inserts sample data.
+
+#### wf_0f78b338-f17  third:053
+(batch=053 judged=10 stands=9 partly=0 does_not_stand=1 needs_owner=0 overturned=1)
+notes: All 10 rulings saved (files r1.json, r2.json, r3.json in <ledger>/out/adj/twork_053). One overturn: P05-05 is raised from EDITORIAL to BEHAVIOR/INTERFACE. If a builder took the registry's STATUS_UNKNOWN as the quarantine code, jobs would carry a different reason code, A205 would fail, and the code would collide with the certificate reason STATUS_UNKNOWN. The recommendation (A, the schema wording) is unchanged. Groups marked as the same difference: P05-05 with WB-15, P04-04 with X-NUM-04, P04-19 with Y03-16. X-ACC-12 (acceptance case A98) and P04-20 (requirement ids) are different differences on the same header lines. P05-18 does not stand: it is an omission, and the CLI catalog in 10 section 6 never says it lists every command. Fixing P05-05 changes rebuild-v1.json, which changes the policy hashes pinned in ROOTS. No owner questions.
+
+#### wf_0f78b338-f17  third:059
+(batch=059 judged=10 stands=6 partly=4 does_not_stand=0 needs_owner=0 overturned=0)
+notes: All 10 groups were saved in three files under <ledger>/out/adj/twork_059 (r1.json, r2.json, r3.json), and consolidate accepted every one with no rejections. All 10 are editorial and none needs the owner. I agreed with the second reader on all 10. In P11-06 I did not take the first reader's recommendation A: the schema check on concurrency mode makes the code impossible to trigger, so the fix is to drop it from prompt 11. Duplicates: P11-02 and P12-08 are the same difference, and each is marked same_as the other. P13-07 is marked same_as P08-12, because both corrections fall on prompt 13 line 285. X-RC-19 is PARTLY: page 09 §2.2 does not call its list closed, but the stage-06 run-rejection lists and orchestration do lack SNAPSHOT_INVARIANT_FAILED, so the correction is to add that code to both lists. P13-12's correction also covers page 06 lines 230 and 408.
+
+#### wf_0f78b338-f17  third:065
+(batch=065 judged=10 stands=6 partly=2 does_not_stand=1 needs_owner=0 overturned=2)
+notes: All 10 groups are saved, in r1.json, r2.json and r3.json under <ledger>/out/adj/twork_065. The counts above cover 9 groups (6 + 2 + 1); I miscounted when filling in the totals. Re-count from those three files before using them.
+
+Two overturns:
+- P22-16, the second reader CONFIRMED it; I rule DOES_NOT_STAND. The four other files in stage 22's gate appear only in that gate too. Prompt 22's section 9 gives no file names, so the gate itself tells the builder where the tests go.
+- P22-22, the second reader said PARTLY; I rule STANDS. The swap-watch test is a rename exactly like the personal-grades one, so both halves stand.
+
+Duplicates I could not mark with same_as because neither group lists the other as related:
+- X-ACC-02 and P22-12 are the same difference (A97 claimed at stage 22). I gave both the same correction: drop A97 from prompt 22 and relabel the static guard at L373 as C67, since catalog L78 gives C67 to stages 22 and 30. Merge them in the register.
+
+same_as set where I was sure: P22-03 = P24-05, P24-20 = R12a-16, P24-14 = R12a-10.
+
+P23-12: I kept it PARTLY and recommend correcting prompt 23 to use RECOGNITION_POLICY_INVALID. Prompt 23's own section 8 and rule 12 settle it, so it does not need the owner.
+
+No owner questions in this batch.
+
+#### wf_0f78b338-f17  third:071
+(batch=071 judged=10 stands=7 partly=3 does_not_stand=0 needs_owner=0 overturned=2)
+notes: All 10 rulings saved in three files (r1.json, r2.json, r3.json under <ledger>/out/adj/twork_071); consolidate.py accepted every one.
+
+Same-difference pairs:
+- Y09-15 and X-RC-04 are one difference.
+- Y09-13 and P19-20 are one difference.
+
+Overturned (2):
+- X-RC-04: class changed from BEHAVIOR to EDITORIAL. The code is only an 'e.g.' in a column description with no list of allowed values.
+- Y09-14: changed to PARTLY, EDITORIAL, BOTH_COMPATIBLE.
+  - The second reader's proposed correction would list PERFORMED and MERGED as outcomes on the new assignment. Prompt 16:358 and CK_CommitmentResult_Assignment (10 YAML:34) allow both without a new assignment.
+  - The real defect is narrower: 09:285 lists DEFERRED and UNSAFE, which can never have an assignment.
+
+Y11-02:
+- The correction uses only codes found in both catalogs.
+- The unknown-phase code is deliberately left to the separate group Y11-V01. It must not be settled here.
+
+No group needs the owner.
 
 #### wf_10bb3a29-c57  sweep:X-SET
 (unit=X-SET findings_total=15 complete=True)
@@ -1059,6 +1144,106 @@ The orchestrator should check these against P30-06 (BENCHMARK_INVALID) so the ex
 (batch=037 judged=10 stands=6 partly=4 does_not_stand=0 needs_owner=0 overturned=2)
 notes: All 10 groups are editorial and none needs the owner; rulings are saved (files r1/r2/r3.json in <ledger>/out/adj/twork_037). Two overturns, both of the recommendation label only. X-MOD-15 and X-MOD-12 move from the prompt's side to BOTH_COMPATIBLE: page 02 outranks the prompts and is only incomplete, so the correction (extend the page's module and stage lists) is unchanged. X-MOD-15 is PARTLY: the 'forty unlisted modules' part is an omission, not a contradiction. SJ-11 follows the authority order (page 02 over prompts 26/28), and the Gridiron import rule in page 12 supports it. No same_as links were set.
 
+#### wf_25d796bf-5a3  third:043
+(batch=043 judged=10 stands=8 partly=2 does_not_stand=0 needs_owner=0 overturned=2)
+notes: All 10 rulings were saved with no rejections, in three files: <ledger>/out/adj/twork_043/rulings1.json, rulings2.json and rulings3.json.
+
+Two groups overturn the earlier readers:
+- X-TEST-20: the recommendation changes from B to A. Page 10 (rank 5) outranks prompts 31 and 00 (rank 7), so gate status goes in STATUS.json and the prompts are corrected: gates.py keeps the register's definitions and reads each gate's status from a new STATUS.json 'gates' field.
+- R10-19: ruled PARTLY with BOTH_COMPATIBLE instead of B. Prompt 04's test_generated_artifacts_are_current runs '--strict' inside page 10's own CI jobs, so CI fails on generator warnings either way. Only the wording of the schema job differs. The tool help is not in the authority order.
+
+R10-03: the correction removes duration_stats and dispatch_check from the schema's Step column description (03_focus_control.yaml line 188). That is rank-2 text, but the column has no list of allowed values, so nothing enforces it. Nothing else defines those two steps, so the description is the outlier; the final judge may want to confirm this.
+
+same_as links: P24-V01 = WB-33, R10-19 = X-CLI-16, P26-08 = Y03-20, P27-15 = R11b-09. P27-15 is a subset of R11b-09.
+
+Nothing in memory bore on this batch.
+
+#### wf_25d796bf-5a3  third:049
+(batch=049 judged=10 stands=5 partly=3 does_not_stand=2 needs_owner=0 overturned=1)
+notes: All 10 rulings are saved and none was rejected. The files are <ledger>/out/adj/twork_049/rulings.json, rulings2.json and rulings3.json.
+
+Overturned (1):
+- Q05-13: I changed the class from BEHAVIOR to EDITORIAL; its two reports had disagreed on the class. The procedures already enforce the guards, and the release verdict comes out the same either way. Only the engine test's coverage is short of what the catalog claims.
+
+Agreed with the second reader:
+- Q12-01 and R14-09 do not stand.
+- R13c-03 recommends A. This follows the second reader, not the first reader's B: the role file names exactly four payload kinds.
+- The other groups follow the second reader as well.
+
+Same type of gap across three groups (Q90-11, R13c-03, Q05-13): in each, a page claims an engine test proves something the test does not try. All three are EDITORIAL with no owner question, and the fix is to add test cases.
+
+X-TEST-19 stays BEHAVIOR: A209 has no receipt, so the stage-31 release check marks it NOT_RUN and the release criterion fails.
+
+X-ACC-17: only the A203 part stands. Stage 05 already records A203, so release is not blocked; only stage 10's own evidence lacks it.
+
+No same_as links: none of the related groups is the same difference.
+
+#### wf_25d796bf-5a3  third:055
+(batch=055 judged=10 stands=5 partly=5 does_not_stand=0 needs_owner=0 overturned=3)
+notes: All 10 rulings are saved: consolidate.py stored 10 and rejected none. The file is <ledger>/out/adj/twork_055/rulings_055.json.
+
+Overturns are all class changes:
+- P06-18 goes from EDITORIAL to BEHAVIOR: the stored rejection detail and the A05 test expectation change.
+- SJ-10 goes from BEHAVIOR to EDITORIAL: the site zone value is unambiguous (shift.timezone).
+- P06-17 goes from BEHAVIOR to EDITORIAL: only the gate transcript differs, not the software built.
+
+P06-18 recommends A (align page 09 to prompt 06) although the page outranks the prompt. The basis is that page 09 line 244 says detail text may vary, and the reason code agrees on both sides.
+
+P06-20 is marked same_as R09c-11: correcting the rates row of the page-10 CLI catalog fixes both.
+
+SJ-10 leaves the deps.policy[...] subscript (prompt 06 line 160) to P01-12, which covers the broader policy-API question.
+
+P06-16 adds the shared fixture page 14_SYNTHETIC_FIXTURES to the correction: the cs_windows and cday_op_plan fixture receipts should declare active load 7001.
+
+No owner questions in this batch.
+
+#### wf_25d796bf-5a3  third:061
+(batch=061 judged=10 stands=6 partly=3 does_not_stand=1 needs_owner=0 overturned=2)
+notes: All 10 rulings were saved through consolidate.py with 0 rejected; the files are r1.json, r2.json and r3.json in <ledger>/out/adj/twork_061.
+
+Two groups overturned:
+- P15-26: changed the recommendation from A to B. The second reader wanted DEC- added to prompt 30, but the schema's DecisionId reserves DEC for excusal decisions, so prompt 15 line 333 should use the bare hex digest. One correction settles both P15-26 and SJ-08, so I marked them same_as each other.
+- SJ-08: changed class from EDITORIAL to BEHAVIOR, because the form of a printed hash differs. P15-26 was also reclassified the same way.
+
+Other same_as links: P15-08 with X-MOD-01 (X-MOD-01 also covers the architecture map), and P15-22 with Y07-01.
+
+P17-06: I agree with the second reader's refutation (DOES_NOT_STAND). Prompt 15 lines 281-284 take first_pass_ms after the seed's validation. Drop the second reader's proposed edit to prompt 17.
+
+P15-20, P16-11 and P16-12: PARTLY. In each, the cannot-pass or missing part falls; the wording or gate-exception part stands, with corrections given. No group needs the owner.
+
+Nothing from memory was used.
+
+#### wf_25d796bf-5a3  third:073
+(batch=073 judged=10 stands=10 partly=0 does_not_stand=0 needs_owner=0 overturned=0)
+notes: All 10 groups stand, none needs the owner, and I overturned no earlier reading. Rulings are saved in <ledger>/out/adj/twork_073/r1.json, r2.json and r3.json.
+
+Same differences:
+- R09c-15 and Q12-03 are one difference: a single comment in sql/programmability/12_economics.sql, line 37. I recomputed it from the fixtures: 10 of the 36 airline-by-model pairs have no rate. 09 line 811 is about aircraft on order and is correct.
+- Q03-10 is marked same_as P16-06 (the @Replayed output parameter versus ReplayedObservation).
+
+Small changes to earlier readings, none counted as an overturn:
+- P24-19: matter changed from INTERFACE to NONE because the line is a comment only. It stays EDITORIAL.
+- Q03-14: the correction now also mentions that 51611 is cited only by docs/sql/00_SCHEMA_GUIDE.md line 102.
+- Q05-01: the correction now notes that the evaluation row JSON carries its components as base64.
+
+Q07-03 keeps recommendation NEITHER because the two sides are equal-rank tests. It needs no owner, and the default correction is the one-line comment fix.
+
+#### wf_25d796bf-5a3  third:067
+(batch=067 judged=10 stands=7 partly=3 does_not_stand=0 needs_owner=0 overturned=1)
+notes: All 10 rulings saved to <ledger>/out/adj/twork_067/rulings.json and accepted by consolidate.py. None goes to the owner; all are editorial.
+
+Overturned:
+- P30-12: recommendation changed from B to BOTH_COMPATIBLE. Line 70 of prompt 30 correctly cites conflicts C17/C26 in §9 of page 10, so the fix is to say which numbering it means.
+
+Same difference, all checked by me:
+- P28-18 is the same as P24-22.
+- P29-16 is the same as R11a-02, Y03-06 and P20-29. Y03-06 also covers the extra kinds evaluate, acquire and retention.
+- P31-06 is the same as R10-13.
+
+Additions to the corrections:
+- P28-13: line 7 of 12_GRIDIRON.md also says 'proposed A101–A110'. I added it to the correction.
+- P28-18: sql/tests/10_gridiron_test.sql line 146 uses TEAM_SHIFT_UNSCORED only as a filler value. Changing it is optional.
+
 #### wf_3535e857-596  third:039
 (batch=039 judged=10 stands=9 partly=1 does_not_stand=0 needs_owner=0 overturned=0)
 notes: All 10 rulings were saved with 0 rejected, in three files under <ledger>/out/adj/twork_039 (r1.json, r2.json, r3.json). All are editorial, and none needs the owner. I agree with the second reader on every group.
@@ -1090,6 +1275,85 @@ same_as links:
 - P26-14 = Y09-08, P27-14, R11a-04 (the same stale 'requested schema additions' paragraph in page 11 §16).
 
 No owner questions: every group is settled by the schema YAML or by page 11's own definitions. X-API2-05 is also backed by decision L-39 (standard effort is not an engineered labor standard), which rules out the ENGINEERED value.
+
+#### wf_3535e857-596  third:051
+(batch=051 judged=10 stands=8 partly=2 does_not_stand=0 needs_owner=0 overturned=1)
+notes: All 10 rulings saved (r1/r2/r3.json in <ledger>/out/adj/twork_051). P08-19 and Q07-06 are the same difference (same_as set both ways). Overturned: SC-02 class EDITORIAL -> BEHAVIOR/INTERFACE (field name a gate validator depends on); recommendation A kept, but the second reader's basis cited an application decision A-03 from outside the specification, which I set aside. Matter changed (not counted as an overturn) on P00-06 and P01-29: HISTORY -> NONE. Seen while working but not part of this batch (may already be in the register): prompt 01 line 240 says policy_id = POL-<semantic hash>, while 03_POLICY_REGISTRY line 39 says PolicyId = POL-<content hash>. Fixing the P08-19 ref changes rebuild-v1's content hash, but no rebuild-v1 hash is pinned anywhere, so the fixture can be corrected in place.
+
+#### wf_3535e857-596  third:057
+(batch=057 judged=10 stands=7 partly=2 does_not_stand=1 needs_owner=0 overturned=2)
+notes: All 10 rulings saved (r1-r3.json in twork_057). Overturned: P07-05 (second reader PARTLY -> STANDS; prompt 10 never declares the calendars_cs step that prompts 06/07 say it registers) and P08-22 (REFUTED -> STANDS as EDITORIAL; the catalog lists contributing stages elsewhere, e.g. A33 12,15, so leaving out 08 is a real but editorial attribution gap; fixed with a qualifier in the prompt 08 header). Same-difference pairs: P07-21 = P08-14 (census job_index missing from prompt 05), P08-22 = X-ACC-10 (P08-22 also covers C14), P07-17 = Y06-12 (SnapshotWorkforceNote purpose list). P08-06: I ruled B (fixture page 14 owns the key style), as the second reader did, not the first reader's NEITHER; its correction overlaps R07b-10 and R11a-11 (the same DEMO-A1-08/ROOT5 keys in reference 07, prompt 07 and reference 11). P08-10 kept PARTLY: wording only, the pseudo-code is unambiguous. No owner questions.
+
+#### wf_3535e857-596  third:063
+(batch=063 judged=10 stands=8 partly=1 does_not_stand=1 needs_owner=0 overturned=3)
+notes: All 10 rulings were saved with consolidate.py, none rejected (files r1.json, r2.json, r3.json in <ledger>/out/adj/twork_063). No group needs the owner.
+
+Three overturns:
+- X-MOD-24: reclassified from BEHAVIOR to EDITORIAL. The stage-20 entry is a NOT_INSTALLED no-op, and stage 25 rebinds the registry entry itself (prompt 25 line 52).
+- P21-01: CONFIRMED changed to PARTLY. Only the five pure renamings stand. UNVERIFIED_COMPLETION and UNKNOWN_PHASE are different rules, already ruled under Y02-06 and Y11-V01. The earlier correction mapping UNKNOWN_PHASE to BAD_PHASE_KIND/BAD_ORDINAL was dropped because it would change meaning.
+- X-TEST-V01: the second reader's PARTLY is relabelled STANDS. The difference stands in full; only the first reader's recommendation (B) is rejected.
+
+Other notes for the orchestrator:
+- P20-29: the correction is now the union of the kind lists. It keeps evaluate, acquire and retention, which schema line 78 supports, instead of dropping them. same_as is set to R11a-02, Y03-06 and P29-16.
+- X-TEST-V01 is the --scope subset of P21-09. It is not marked same_as because P21-09 also covers the two missing commands.
+- X-MOD-17 does not stand: both rows describe the same ops/schedules.md file with agreeing content.
+
+#### wf_3535e857-596  third:069
+(batch=069 judged=10 stands=7 partly=3 does_not_stand=0 needs_owner=0 overturned=1)
+notes: All 10 rulings are saved: 4 + 4 + 2 stored, none rejected. The work files are in <ledger>/out/adj/twork_069 (r1.json, r2.json, r3.json). No group needs the owner.
+
+Overturned (1): Y01-09. The second reader marked side A (the pk [BEMS_ID] line) as recommended, but their own correction changes the pk to (BEMS_ID, EFFDT). The recommendation is now B, which matches that correction.
+
+Q05-08 rules only on the rework-class row. The wider code differences in reports R09c-07 and Y11-03 are left to their own groups (Y02-05, Q05-06, P21-01). Y11-03's point that X-28 fixes CLAIM_EVIDENCE_REQUIRED belongs to those groups.
+
+Q02-13 has same_as RSG-04: the same schema-guide line, and one wording fix corrects both.
+
+Y03-03's correction also aligns the wording "dispatch_check step" in 13_focus_analytics.yaml lines 37/42.
+
+Y03-06's correction also updates the WorkerRun purpose text at 03_focus_control.yaml lines 77-78.
+
+Y03-15: I set the matter to HISTORY instead of INTERFACE, because the substance is the retention purge. The Outbox's 400-day retention confirms that retention_delete is intended, which bears on related group Y03-14.
+
+#### wf_35755ae8-bd2  judge:056
+(batch=056 judged=10 stands=7 partly=3 does_not_stand=0 needs_owner=0 overturned=2)
+notes: All 10 rulings saved (work_056/r1.json, r2.json, r3.json; consolidate accepted all, 0 rejected). No owner questions: every group is settled by a higher-ranked source.
+
+Overturned (2):
+- P19-21: second reader CONFIRMED/BEHAVIOR/HISTORY -> PARTLY/EDITORIAL/NONE. The installed finalize procedure fixes the stored time (@NowUtc), and a test can only compare against the value it passed, so neither "test cannot pass" nor "plan of record changes" holds; only the phrase "commit time" in prompt 19 line 194 needs rewording.
+- P20-17: recommendation A -> NEITHER (agreeing with the third reader). Half 1 is corrected in prompt 20 (rename to stage 16's record_accepted_plan, as already ruled in X-MOD-21); half 2 is corrected in prompt 19 (add projections.verify, as already ruled in P19-08).
+
+Same difference (for folding):
+- P18-09 and P19-04 are one difference reported from the two sides; each carries same_as to the other, although the packet did not list them as RELATED to each other. Identical correction (prompt 19 lines 110/115 -> validate_artifact).
+- P19-16 same_as Q90-03 (already ruled); correction worded to match it.
+- P20-17 is the union of X-MOD-21 and P19-08. I gave no same_as because neither alone corrects it; the orchestrator may want to fold it into those two.
+
+Matter changed without counting as overturned: P16-03 HISTORY -> INTERFACE (event type names; kept NEITHER, needs_owner false, with one definite correction: schema names win, schema gains COMMITMENT_SAFETY_ALERT and COMMITMENT_COHORT_REENTRY, prompt 16 renamed); P19-02 HISTORY -> INTERFACE (the stored UnitId recipe is not in doubt, only the pre-signing key of the tier map).
+
+Consistency points for the corrections pass:
+- P18-09/P19-04 correction uses incumbent=inc, which relies on the P18-10 ruling's added line in prompt 19 section 6.1.
+- P16-03 correction touches prompt 16 line 273, which P16-04 (DedupeKey wording) and P16-07 (DeliveryReceipt row at line 272) also edit; the three edits are compatible but land on adjacent text.
+- Seen in passing, not ruled here: prompt 19's outline calls freeze_goals(back, policy) with no plan id, though GoalId and UnitId need the plan id; and it records commitments/delivery observations before finalize, while page 10 step 10 and prompt 20 line 193 put delivery observations after finalize.
+
+The adjudication counter moved from 459 to 484 while I saved 10, so other judges are writing to the same store concurrently. No memory notes were relevant; nothing under the specification root was modified.
+
+#### wf_35755ae8-bd2  judge:057
+(batch=057 judged=10 stands=5 partly=4 does_not_stand=1 needs_owner=0 overturned=7)
+notes: All 10 rulings saved (r1.json, r2.json, r3.json in <ledger>/out/adj/work_057; consolidate.py rejected none). Nothing under the specification root was touched.
+
+Overturned (7):
+- P20-04: recommendation flipped. Both readers sided with roles.yaml; DEC-03 (04 line 284) and D-21 (04 lines 165-166) say the signer never reads back, so prompt 20 is right and roles.yaml line 46 is corrected. Same correction as the stored P04-12 ruling; same_as P04-12.
+- P28-12: class BEHAVIOR -> EDITORIAL (only a test-fixture name is missing from prompt 28).
+- P30-04: NEITHER -> A, no owner. Stage 06 builds build_scale_fixture; prompt 17's "stage 01" is not feasible. same_as X-FIX-06 and P15-25, neither ruled yet in the store: their corrections should match (add the deliverable to prompt 06, fix prompt 17 line 74).
+- P31-04: NEITHER -> B. The settings registry outranks prompt 31 and no higher source names FOCUS_REPOSITORY, so the prompt moves to a test-side selector. The option name `--repository sql` in my correction is my own wording, not from the files.
+- P31-13: REFUTED -> PARTLY, EDITORIAL (prompt 11 omits A209, which the catalog assigns to it).
+- Y11-04: A -> BOTH_COMPATIBLE, no owner. The recipe keeps "revision", defined as the empty string where the source has none (the same file's convention at 11 line 96). The second reader's proposed correction (delete "revision") was not adopted.
+- Q05-12: PARTLY -> DOES_NOT_STAND (a hardening suggestion, not a disagreement).
+
+Sibling difference seen but not in this packet: schema/tables/08_focus_planning.yaml line 13 (CandidatePlan "others 90 days", immutable, no retention_delete) with policy key retention.candidate_keep_days = 90 (03 line 203: "may be deleted") has the same shape as Y09-05: no purge procedure and no retention kind in 10 section 12. Worth checking that the register carries it, and that its ruling is consistent with Y09-05 (there: keep forever, per D-21).
+
+Also seen in passing: 14_SYNTHETIC_FIXTURES.md line 131 places build_production_fixture in focus/data/fullscale_fixture.py, while prompt 30 section 4 puts it in focus/data/production_fixture.py and uses fullscale_fixture.py for build_fleet.
+
+Nothing from memory was used.
 
 #### wf_36565e08-069  sweep:P19
 (unit=P19 findings_total=24 complete=True)
@@ -1356,6 +1620,40 @@ Adjacent differences seen while checking, not in this packet (verify they are re
 
 Nothing in memory was used; no files under the specification root were touched.
 
+#### wf_4b9a87ad-afe  judge:064
+(batch=064 judged=8 stands=6 partly=1 does_not_stand=1 needs_owner=0 overturned=6)
+notes: All 8 groups have a saved ruling (files in <ledger>/out/adj/work_064: r1.json, r2.json, r3.json; R15-07 and P02-25 were re-saved once to fix line references and an over-long title - the later line is the one in force). None needs the owner.
+
+Overturned (6): R13a-01 class BEHAVIOR -> EDITORIAL (stale register cross-reference; release criterion unaffected); Q05-13 class -> EDITORIAL (procedures enforce every guard, only the claimed test coverage is short); R15-07 recommendation A -> BOTH_COMPATIBLE (schema is right today, only the SP-B1 checklist is completed); P04-13 class -> EDITORIAL (consistent with the earlier ruling on WB-30); SC-02 class EDITORIAL -> BEHAVIOR (field name a gate and a command read; recommend prompt 00's name, consistent with X-TEST-17); P01-27 PARTLY -> DOES_NOT_STAND (file field vs stored column, subset; prompt 01 lines 255-260 only require the column to contain GRIDIRON). Confirmed unchanged: P02-25, P03-12.
+
+No same_as given: the RELATED GROUPS (R08-04, X-TEST-18, Q02-05, Q06-16, Q90-07, WB-30, X-TEST-17) are all different differences.
+
+Things seen while ruling that the orchestrator should check are in the register (not verified beyond the lines read):
+1. prompts/01_PROGRAM_SETUP_AND_POLICY_REGISTRY.md lines 256 and 259-260 say PolicyId is the semantic id and order a stop if the schema "describes PolicyId as a content hash"; schema/tables/03_focus_control.yaml line 45 describes PolicyId as "POL-<content sha>" (line 55: "PolicyId derives from it"). A real, separate difference from P01-27.
+2. R13a-01: a grep of the requirement register shows A58 and A59 under no requirement row at all; the correction adds A57-A60 to C52. C39 (13:50) also lists A57, which has no out-of-sequence content (optional clean-up included in the correction).
+3. P03-12 context shows another mismatch in the same two tables: FOCUS_SCOPE_KEY default "DEMO-787" (prompts/03 line 90) vs "SITE=DEMO;PROGRAM=787" (docs/reference/03_POLICY_REGISTRY.md line 452).
+4. Q05-13: the "second supersession of a claim" test case should be added only after Q05-02 is settled (the second reader says it depends on it).
+5. SC-02: the second reader's basis cited an "application decision A-03", which comes from outside the specification; I disregarded it.
+
+Nothing from memory was used; the one stored note (disposable SQL Server) was not relevant because no SQL Server was to be started.
+
+#### wf_4b9a87ad-afe  judge:065
+(batch=065 judged=8 stands=7 partly=1 does_not_stand=0 needs_owner=0 overturned=4)
+notes: All 8 rulings saved (files <ledger>/out/adj/work_065/rulings_a.json and <ledger>/out/adj/work_065/rulings_b.json; consolidate.py accepted 8, rejected 0). No owner questions: every group is settled by a higher-ranked source or the building stage. No same_as set (none of the RELATED groups is the same two rules in conflict).
+
+Overturned (4):
+- P26-13: PARTLY/NEITHER -> STANDS/B. Page 11 is complete as written (kind and role per command in its section 6 table), so only prompt 03's enqueue sketch is corrected.
+- P04-10: CONFIRMED/BEHAVIOR/A -> PARTLY/EDITORIAL/BOTH_COMPATIBLE. Stage 04's own test (prompt 04 line 163) runs the strict generator check inside page 10's pytest jobs, so a warning fails CI under either reading; only the schema job's script wording differs.
+- P06-18: class EDITORIAL -> BEHAVIOR (stored rejection detail and the A05 test expectation differ). Recommendation A kept although the page outranks the prompt, because page 09 line 244 itself says detail text may vary.
+- SJ-10: class BEHAVIOR -> EDITORIAL (sketch names a non-existent attribute; the value shift.timezone is unambiguous).
+
+Points for the consistency pass:
+- P04-02: I did not adopt the first report's mapping of 'migrate build' onto --emit-dir (prompt 31 uses --emit-dir for the reviewable install bundle, a different operation). The correction adds --build and --verify to the page 10 catalog and converts prompt 04 to flags; '--target test' becomes '--catalog live'. Check this against any ruling on P04-07 (gate port) that rewrites the same gate lines 203-208.
+- P04-09: correction renames the job in prompts 04/05/06, moves stage 04's contract suite to tests/sql, and changes page 10 lines 211-212 to select the 'sqlserver' marker (R-02, decisions line 323, requires every repository test to run on SQL Server in CI). It uses the marker name 'sqlserver'; P05-V01 (prompt 31 uses '-m sql') must be corrected to the same marker. Prompts 21/24/25 run tests/integration/*_sql.py without any marker; the correction adds the marker there. The alternative fix (move all SQL tests of prompts 05-12, 21, 24, 25 into tests/sql and leave page 10 untouched) is equally valid but touches eleven prompts.
+- P03-04: the correction has stage 03 supply its own minimal in-memory repository (heads, worker_runs). Related P20-22 (stage 04's repository families omit worker and pipeline runs) is a separate difference; its correction should name the same worker_runs protocol.
+- P04-10 and P04-09 both touch prompt 04 line 45 and page 10 lines 210-212; the two corrections do not overlap textually (210 vs 211-212).
+- Memory: nothing from memory was used; nothing new worth saving.
+
 #### wf_4e82a3bb-815  sweep:X-CLI
 (unit=X-CLI findings_total=19 complete=True)
 notes: 19 findings (X-CLI-01..19), 18 BEHAVIOR and 1 EDITORIAL: migrate flags vs subcommands; preflight --role list (prompt 03 'worker'); 'rates' role missing from FOCUS_ROLE; read-model --rebuild vs project --rebuild; dispatch-check --assignment vs --action; evaluate --shift vs --shift-id; no stage builds the retention CLI that CI runs; GRIDIRON_PLAYER_EVIDENCE missing from the catalog's retention kinds; mcp-catalog listed but never built; explain --candidates count vs ids; benchmark suite 'pipeline' missing from the catalog; benchmark --complete-scope (stage 15); exit code 1 vs 2 for a verification mismatch; acceptance A01-A100 vs A101+; CI job sql-verify vs sql_server; schema job without --strict; pytest marker sqlserver vs -m sql; performance-ledger arguments; about 20 stage-built commands missing from the catalog. 21 candidates dropped: 8 prose misparses, validate_plan.py (stage 18 builds it), 12 flags that stages add without contradicting the catalog.
@@ -1598,6 +1896,73 @@ coverage: docs/reference/12_GRIDIRON.md lines 651-937, read in full. §13 API ch
 #### wf_59a9a5a4-d78  verify:R12c/1
 (unit=R12c judged=13 confirmed=13 refuted=0 added=0)
 notes: 10 CONFIRMED, 3 PARTLY (02, 03 and 08, all downgraded to EDITORIAL), 0 refuted. 02: 11 §7.7 already hands MCP exposure of Gridiron to 12. 03: the POL- in 11 §5.1 is only a schematic, and Season.GridironPolicyId fixes the GPO id. 08: OD-20 settles it on gridiron-v1. 10: the 8 h bound is right because S3 is the shift that crosses the week end, so only the wording is wrong. 12: gate 4 compares the caller's token, which needs the HMAC key in the web process, so a presence check cannot fix it. Owner questions on 11 (fixture key length) and 12 (whether the web process may hold the identity key). Verdicts saved in <ledger>/units/R12c/verify1/v1.json and v2.json.
+
+#### wf_59ee1764-669  judge:063
+(batch=063 judged=8 stands=4 partly=1 does_not_stand=3 needs_owner=0 overturned=5)
+notes: All 8 rulings saved (r1.json, r2.json in <ledger>/out/adj/work_063; tool stored 8, rejected 0). None needs the owner.
+
+Overturned (5, counted against the second reader):
+- R11a-10: class EDITORIAL -> BEHAVIOR. Prompt 03 l.325 and prompt 26 l.316 test "MCP tools == read operations", which fails once stage 28 registers the 11 Gridiron reads with mcp_tool false. Correction covers 11 l.204/391 and both prompts.
+- R11a-02: class BEHAVIOR -> EDITORIAL. WorkerRun.Kind has no allowed-values rule and every building prompt names the kinds. Correction is the union: add the four kinds, keep evaluate/acquire/retention.
+- R11a-12: PARTLY -> DOES_NOT_STAND. Web pre-check (404 CLAIM_NOT_FOUND) and procedure backstop (51521) are different layers; no text has the API answer CLAIMS_ACROSS_GOALS.
+- R12a-15: recommend A -> BOTH_COMPATIBLE. Only the word "longest" is wrong; 12 l.815 fixes the bound at > 8.
+- R12c-13: CONFIRMED -> DOES_NOT_STAND. P-05 is a producer-dependency entry, not the list of kinds.
+
+Kept as the second reader had it: P26-14, R12a-10, and R13a-02 (DOES_NOT_STAND; here the third reader's PARTLY is overturned).
+
+For the orchestrator:
+- R12a-15: docs/reference/03_POLICY_REGISTRY.md l.357 repeats "must exceed the longest shift plus authorized overtime"; no earlier reader cited it. It is included in the correction.
+- P26-14: same_as P29-01 (the same stale "requested" status for TwinBuild); the correction also covers prompt 29 l.33/146/236 and prompt 26 l.258-259. The DENY sentence at 11 l.702-704 is left to P04-22.
+- R11a-02: the YAML also lists evaluate, acquire and retention kinds that no page or prompt enqueues, and Role values source/stager/retention with no worker in page 10. Not ruled as a separate difference here.
+- R13a-02: adding A03 to C46 and A04 to C60 in the register is an optional tidy-up, not a conflict.
+
+Nothing from memory was used.
+
+#### wf_59ee1764-669  judge:062
+(batch=062 judged=8 stands=7 partly=0 does_not_stand=1 needs_owner=0 overturned=4)
+notes: All 8 rulings saved (rulings_1.json, rulings_2.json in <ledger>/out/adj/work_062); none needs the owner. Overturned vs the second reader: (1) R09a-11 PARTLY -> DOES_NOT_STAND: omission only; the dataset index Fresh column (09:213-214, also '—' for team_inference and the 8 observation feeds) and the bundle carry no limit, and prompts/05:57 keeps row_clock_column and freshness_key separate. (2) R10-15 recommendation B -> BOTH_COMPATIBLE: a one-line 'local numbering' note on 10 §9 instead of renaming C1-C30, which would edit four ref strings in fixtures/policies/rebuild-v1.json. (3) X-CLI-10 B -> BOTH_COMPATIBLE: the catalog's default '(5)' has a referent the readers missed, 11:520 'explanation of the top five' ranked by ranked_actions; ids when given, else top five; --provider overrides FOCUS_LLM_PROVIDER. Corrects both 10:190 and prompts/29:64. (4) X-TEST-20 B -> A: page 10 §8 (rank 5, named by prompt 31:22 as its authority for go-live gates) outranks prompts 31/00/01; gate status goes to STATUS.json 'gates', gates.py keeps definitions; supporting point: prompt 31 rule 5 binds the implementation-tree hash, so closing a gate by editing code under focus/ after review would break 'review --verify' (this inference about what the tree hash covers was not verified further). R09c-03: STANDS for all three codes including DUE_POLICY_UNSUPPORTED (schema 07 yaml:27, rank 2); class BEHAVIOR, matter INTERFACE rather than the group header's MONEY (cost is unknown either way). My correction adds 'else every line UNKNOWN with DUE_POLICY_UNSUPPORTED' at 09:831 and a row in prompt 14 §8; the UNKNOWN status is my reading of the S07 Status definition ('no due'), not stated anywhere. Side observation, not part of any group here: prompts/31 lines 45 and 420 say the gate register holds OPT-01…OPT-05 while its own §6.7 table and 10:257-259 list OPT-06; check whether the register already has that difference. No same_as set to RELATED GROUPs (all different differences); within-group duplicate reports (Y02-16; R09b-06, X-RC-21; P29-05; P31-11, X-CLI-14, X-TEST-13, WB-33; R11b-09) are covered by the group rulings. Nothing from memory was used.
+
+#### wf_5b4c8fbf-5d1  judge:069
+(batch=069 judged=8 stands=6 partly=2 does_not_stand=0 needs_owner=0 overturned=4)
+notes: All 8 rulings are saved (rulings_1.json and rulings_2.json in <ledger>/out/adj/work_069; the consolidator rejected none). No group needs the owner: each is settled by a higher-ranked source or by the owning page.
+
+Overturned (4):
+- P25-17: class EDITORIAL -> BEHAVIOR and recommendation A -> B. The schema file's column description is a definition sentence (rank 2), not an example, so prompt 25 line 193 follows it. Only the PlayLogSha part stands; the PlaySha part does not. Either recipe works technically, and the correction text gives the alternative. P25-16 (LineupSha, already ruled) should be checked for the same principle so the two hash rulings do not point opposite ways.
+- P27-12: class EDITORIAL -> BEHAVIOR. The on-screen string is a different literal and is what the view tests compare.
+- X-ACC-13: BOTH_COMPATIBLE -> B. The catalog stays; prompt 27 moves A59 into its "UI side of" list, as it already does for A57 and A60.
+- P30-12: B -> BOTH_COMPATIBLE. The correction is the second reader's own: qualify the citation as page 10 section 9 conflicts.
+
+Other points:
+- P24-23: recommend A (UNAVAILABLE_DEC_32). The schema text is an "e.g." and the SQL test row is unasserted sample data. Earlier corrections cite line 139 of sql/tests/10_gridiron_test.sql for the bare 'NO_PRODUCER'; it is line 138. Regeneration also rewrites sql/ddl/14_gridiron.sql line 804 and docs/sql/14_gridiron.md line 607.
+- P30-10: STANDS on the first report's terms (no stage is told to build /simulation and /simulation/ios). The second report's angle (X-API2-06, the 24-view count) does not stand, because page 11 line 55 makes the simulation dashboard a separate page outside the view registry. Page 11 section 7.7 gives no names, data keys or grants for the eleven /sim/* operations; that is an omission, not a contradiction, and may deserve its own register entry.
+- SK-02: the correction asserts executable cost_steering = partial. That assumes at least one demo aircraft (e.g. 1301, 1302) is cost-known in EXECUTABLE; the fixture page implies this but does not state it.
+- P28-01: the allowlist needs both the payload key official_employment_grade and canonical.personal_grade_refusal. R12a-06 is the same difference with the sides swapped.
+
+No same_as links were set to RELATED GROUPs; each one I checked was a different difference. Memory was not used.
+
+#### wf_5b4c8fbf-5d1  judge:068
+(batch=068 judged=8 stands=6 partly=1 does_not_stand=1 needs_owner=0 overturned=4)
+notes: All 8 groups have a saved ruling (files: <ledger>/out/adj/work_068/rulings_a.json and <ledger>/out/adj/work_068/rulings_b.json). None needs the owner.
+
+Overturned (4):
+- X-MOD-24: class BEHAVIOR -> EDITORIAL. Stage 20 only registers a NOT_INSTALLED no-op, and prompt 25 line 52 makes stage 25 rebind the step itself. Recommend B.
+- P22-16: CONFIRMED -> DOES_NOT_STAND. Prompt 22 names all its test files only in the gate (four other gate files are in the same position), and catalog line 61 assigns C50 to stages 21 and 22. This is an omission, not a contradiction.
+- P24-02: recommendation NEITHER -> A, the builder's declared player_card_gate(context), with the context defined to carry league, policy and settings. 12 §3.4 rules out the (league, policy) form.
+- P24-22: class BEHAVIOR -> EDITORIAL. TEAM_SHIFT_UNSCORED exists only as an "e.g." in two schema column descriptions and as a filler literal in one SQL test. The correction is to the schema YAML and needs schema_tool.py generate.
+
+Upheld (4): P22-21 (editorial count in D-25), P22-11 (PARTLY, EDITORIAL: the cannot-pass claim is refuted, only the wording of prompt 22 line 47 and the test name stand), P22-03 (three-argument status_and_score), P24-20 (add the settings row).
+
+same_as links to review:
+- X-MOD-24 = P20-21: the same prompt-20 Gridiron step mismatch, and one correction covers lines 43 and 197. P20-21 had no final ruling when I checked.
+- P24-20 = P03-16: P24-20 is a subset of the already-ruled P03-16, whose stored correction adds the same FOCUS_GRIDIRON_ENABLED row. Only P24-20 carries the extra edit to 12_GRIDIRON.md line 937 (P-06), so keep that if the two are folded.
+
+Correction of a saved ruling: P22-16 was saved twice. The second line fixes two line references in the reason (§9 table at 356-392, test at line 359) and is the one in force.
+
+Found while ruling, not in this packet:
+- collect_week_evidence in prompt 24 (lines 66 and 150) receives no settings, so the gate call at line 160 cannot see deployment settings under any of the three signatures. The P24-02 correction adds a settings keyword.
+- 12_GRIDIRON.md line 48 gives collect_week_evidence(repo, league, week, policy), while prompt 24 line 66 gives (repo, league, season, week, policy, *, identity_key=None). I did not check whether this signature difference is already in the register.
+
+Memory: nothing from memory was used; the one stored note (disposable SQL Server) was not relevant, as no SQL Server was started.
 
 #### wf_6f131c64-e28  judge:028
 (batch=028 judged=10 stands=7 partly=3 does_not_stand=0 needs_owner=0 overturned=4)
@@ -2112,6 +2477,60 @@ No question for the owner: none of the 10 groups needs one.
 (batch=044 judged=10 stands=8 partly=2 does_not_stand=0 needs_owner=0 overturned=1)
 notes: All 10 rulings are saved (r1-r3.json in twork_044; consolidate accepted all of them). One reclassification: R11a-10 moves from EDITORIAL to BEHAVIOR. The earlier readers missed that two tests, prompt 03 l.324-325 (test_registry_generates_routes_openapi_mcp) and prompt 26 l.316 (test_mcp_catalog_complete), assert 'MCP tools == read operations'. Both would fail once stage 28 registers the Gridiron GETs, so the correction now also covers both prompts. X-API2-02: I replaced the second reader's 'accepted_by_role -> accepted_by' with accepted_by under 11's existing person-redaction rule (l.149), so the fix does not expose a signer's identity to all readers. Verdict and recommendation are unchanged. P28-14 and R12c-05 are the same difference (same_as set both ways). R11b-09 includes P27-15's figure but is wider, so I did not mark them same_as. WB-28 is a different difference from P03-24 / X-API-23 (prompt 03 rule 8), from X-API2-04 and from P03-26, and correcting it does not correct those. In R11b-09 the table's rounding convention (6.497 -> 6.5, 3.479 -> 3.5) confirms 5.755 should print 5.8.
 
+#### wf_8039d1d8-9b6  third:050
+(batch=050 judged=10 stands=8 partly=2 does_not_stand=0 needs_owner=0 overturned=2)
+notes: All 10 rulings are saved and none were rejected. The files are r1.json, r2.json and r3.json in <ledger>/out/adj/twork_050. All 10 are editorial, and none needs the owner.
+
+Overturned 2:
+- R15-05: the second reader said PARTLY; I rule STANDS. Line 106 of page 15 contradicts section 8 of page 08 under either reading (planned work or extra work). It is still settled by item 4 of section 0 of page 15, so the recommendation stays B.
+- R15-07: I changed the recommendation from A to BOTH_COMPATIBLE. Today's schema is right with eight causes, so the fix is to complete the adoption checklist rather than declare one side wrong.
+
+Same-difference links:
+- RSG-04 is the same difference as Q02-13.
+- WB-V01 is the same difference as P04-13 and Q90-06. Its correction also covers the hand-written error numbers 51701-51749 in sql/programmability/10_analytics.sql.
+
+Other points:
+- R15-02 is PARTLY. Only the gap in the stage-30 row stands. The question of A136 in stage 22 is left to X-ACC-06 (not the same difference). The correction touches only line 575 of page 15.
+- RSG-08: the correction has to change the generator (lines 787-788 of tools/schema_tool.py) and then regenerate sql/programmability/90_roles_and_grants.sql. Do not hand-edit that file.
+- R16-07: the correction also adds the rescore and best-response commands to prompt 30.
+
+#### wf_8039d1d8-9b6  third:056
+(batch=056 judged=10 stands=7 partly=2 does_not_stand=1 needs_owner=0 overturned=2)
+notes: All 10 rulings saved; the tool rejected none. File: <ledger>/out/adj/twork_056/rulings.json.
+
+Overturned (2):
+- P06-13: changed from PARTLY/EDITORIAL to STANDS/BEHAVIOR. Prompt 14 has no test at all for A206.
+- P06-09: changed from REFUTED/NEITHER with owner to PARTLY, recommend A, no owner. The schema guide (docs/sql/00_SCHEMA_GUIDE.md lines 36-37) settles that ids hash the canonical tuple; only the schema wording "sha256(scope|key)" needs fixing. Linked as same_as P02-06.
+
+Other notes:
+- P06-07: X-MOD-18's proposed correction keeps the "pipeline:" prefix on the idempotency key. My correction uses the bare pipeline key, following ref 10 line 43 and prompt 06 line 535.
+- P07-15: linked as same_as X-POL-11 and WB-09.
+- P07-16: ruled PARTLY on the C17 half only (add stage 07 to catalog line 28). Its A37 half is judged in X-ACC-09: both compatible, add stage 07 to catalog line 134 and prompt 31 line 220.
+- P16-09: matter changed to HISTORY because it affects snapshot bytes and hash. Recommend A (prompt 16 adds the snapshot step), settled by the schema purpose text at schema/tables/04 line 206. The step should record the head plan id per purpose (EXECUTABLE and FORECAST), not one incumbent_plan_id.
+
+#### wf_8039d1d8-9b6  third:062
+(batch=062 judged=10 stands=5 partly=4 does_not_stand=1 needs_owner=0 overturned=3)
+notes: All 10 rulings saved (<ledger>/out/adj/twork_062/rulings.json). Overturned 3. X-DEC-12: PARTLY -> DOES_NOT_STAND, because prompt 17 section 6.7 (lines 218-228) and its test at line 271 put the open_decision label only on the study file's decision block, while X-07 covers the policy keys. P18-03: class EDITORIAL -> BEHAVIOR; the status is a stored receipt value outside the list of allowed values. It is marked same_as R06-09. P19-24: CONFIRMED -> PARTLY. Only goals.py and priority.py are missing from the module map; the repository.py part belongs to X-MOD-16, where the architecture page wins, so the second reader's correction no longer adds repository to the map. Watch for: the corrections for P19-24 and X-MOD-16 must be applied together. P20-37 overlaps the already-ruled X-ACC-15 for C59; it was not listed as related, so no same_as. P20-21 and X-MOD-24 both touch prompt 20's Gridiron step but are different defects (line 43 per-week signature vs line 197 missing services). No owner questions.
+
+#### wf_8039d1d8-9b6  third:074
+(batch=074 judged=4 stands=4 partly=0 does_not_stand=0 needs_owner=0 overturned=0)
+notes: All 4 confirmed as editorial, with no owner questions. Q06-01 and Y12-13 are the same difference, and so is Q05-03 (not in this packet). They are marked same_as each other. Y12-13's proposed correction left out sql/tests/09_observations_scoring_test.sql line 226, which also stores @Grade = 'F'. My correction covers lines 197, 208, 218 and 226. T01-04 is confirmed: no file in sql/programmability other than the generated 01 and 90 holds a hand-written trigger or grant. Separate point, not a group here: schema/focus_schema.yaml line 8 says hand-written programmability objects are "listed under `programmability` below", but all of those lists (lines 182-186) are empty while files 02-12 define many views. This may be worth a separate check. Rulings are saved in <ledger>/out/adj/twork_074/rulings.json and were stored by consolidate.py (4 stored, 0 rejected).
+
+#### wf_8039d1d8-9b6  third:068
+(batch=068 judged=10 stands=9 partly=1 does_not_stand=0 needs_owner=0 overturned=5)
+notes: All 10 rulings are saved and were accepted by the tool (files r1.json to r3.json in <ledger>/out/adj/twork_068).
+
+Overturned (5):
+- X-RC-17: I changed the recommendation from B to A and the class to BEHAVIOR. Several sources outrank the installed SQL and all require unique THROW numbers per object: R-13 and L-47 in the decisions page, and the root schema file at lines 49-50. The second reader's rewording ("one number per condition") would allow exactly the 51700 case that L-47 records as a defect. The SQL is also inconsistent with itself: some payload-hash refusals already have their own numbers (51514, 51519, 51536, 51803), and page 12 assigns per-procedure ranges that usp_ReviseWeekRatings does not follow. The correction is to renumber the repeated THROWs in 03_publication, 05_observations and 08_gridiron, then update guide section 6, page 12 (lines 594 and 630-638), page 08 (line 435), prompt 20 (line 287), prompt 24 (line 295) and prompt 25 (lines 255-256 and 311).
+- Q90-15: I changed the class to BEHAVIOR (following line 7 would narrow the installed grants and change what the role tests expect) but kept B. The owner is not needed: the Gridiron page settles which design to build, and the history tables are protected by triggers under either reading.
+- Y01-05, Y01-06, Y01-07: I changed PARTLY to STANDS. The contradiction between the key list and the grain text stands in full. What the second reader refuted was only the claimed effect on behaviour, and it is already covered by class EDITORIAL with matter NONE (I changed matter from INTERFACE to NONE because nothing consumes the natural grain of a table without a verified key).
+
+same_as links: Q07-10 is the same difference as Y01-09, and Q07-04 is the same as R09b-09.
+
+One point for the orchestrator: Y01-09 notes that the BERT_DAILY test holds two rows with the same (BEMS_ID, EFFDT). I treated that as compatible with grain (BEMS_ID, EFFDT), because the generated dictionary label for a source table without a verified key says duplicates are possible.
+
+Nothing was saved to memory.
+
 #### wf_8b157aa9-323  judge:034
 (batch=034 judged=9 stands=5 partly=1 does_not_stand=3 needs_owner=0 overturned=1)
 notes: All 9 rulings saved (part1.json, part2.json in <ledger>/out/adj/work_034); none needs the owner. The three refuted samples (R06-11, R06-12, R14-10) were correctly refuted: DOES_NOT_STAND. Overturned: R09b-07 recommendation changed from "rewrite the schema YAML to match page 09" to BOTH_COMPATIBLE with a one-sentence correction in 09 only (schema is rank 2, 09 rank 5; no regeneration). R06-08: earlier readers missed a second place stating the narrow rule - prompts/18 line 231 "build_shift (the one shared authority)" - so the correction covers 06 line 46 and prompt 18 line 231. same_as given: R04-03 = X-DEC-06, R06-08 = P18-05, R09a-02 = R06-01, X-DEC-07 = WB-18. Y05-05 overlaps R09a-02 only for one of its two codes, so not marked same. Observed but not in this packet (check the register has them): (1) the personal-grade test is named test_personal_grades_stay_disabled_without_their_own_policy in 08 line 396 but test_personal_grades_stay_disabled in prompts/22 line 365; (2) page 13 has no requirement row or acceptance case mentioning amendments at all (R08-04 correction extends A82); (3) 06 line 409 labels travel.shift_start_origin without OD-11 while line 408 carries the OD-11 tag on the minutes row - the R06-V01/WB-22 correction can tidy line 408 at the same time.
@@ -2451,6 +2870,49 @@ notes: All 10 groups are editorial. None needs the owner. Overturned one: R07b-1
 (batch=046 judged=10 stands=8 partly=1 does_not_stand=1 needs_owner=0 overturned=2)
 notes: All 10 rulings saved (r1/r2/r3.json in <ledger>/out/adj/twork_046). Overturned: R11a-12 to DOES_NOT_STAND. The 404 CLAIM_NOT_FOUND is the web check made before the run is queued. The procedure's 51521 CLAIMS_ACROSS_GOALS is a storage backstop that fails the step (prompt 21 line 283). SELF_REVIEW is built the same way. R12a-15 recommendation changed from A to BOTH_COMPATIBLE, class EDITORIAL/NONE: only the word 'longest' in 12 line 171 is wrong. R12c-03 agrees with the second reader (A, no owner), not the first reader's NEITHER. Same-difference pairs I could not link with same_as because neither lists the other as a related group: R12a-16 with R12c-01 (FOCUS_GRIDIRON_ENABLED), P27-14 with R11a-04 (both linked to P26-14), and R12c-10 with R12a-15 (evidence lag; their corrections to 12 line 171 overlap, so apply one wording). The P27-14 and R11a-04 corrections leave the DENY SELECT sentence at 11 lines 702-704 to P04-22.
 
+#### wf_9d17387c-8d8  third:052
+(batch=052 judged=10 stands=8 partly=1 does_not_stand=1 needs_owner=0 overturned=2)
+notes: All 10 rulings were saved (files r1/r2/r3.json in <ledger>/out/adj/twork_052) and none was rejected. Two overturns. P01-27: PARTLY becomes DOES_NOT_STAND, because the file field and the database column are different things and the three file values are a subset of the six column values (prompt 01 lines 255-257 list the values the stored rows carry). P26-13: PARTLY/NEITHER becomes STANDS/B, because page 11 as written (its §6 table has a worker kind/role column) is sufficient and outranks prompt 03, so only prompt 03's pseudocode is corrected. same_as links: P02-34 = P03-03 and P03-04; P02-03 = P05-06. P01-24 is the union of P02-34 and X-FIX-05 (generator part). I gave it no same_as, and its correction for prompt 17 defers the generator's building stage to the owner's answer on X-FIX-05. P01-26's correction edits the schema YAML and requires a regenerate, which also touches the description in sql/ddl/03_focus_control.sql line 213. I kept every name-mismatch group as EDITORIAL/INTERFACE, as the earlier readers did, because they are input-list cross-references to names that the building stage fixes.
+
+#### wf_9d17387c-8d8  third:058
+(batch=058 judged=10 stands=8 partly=1 does_not_stand=1 needs_owner=0 overturned=3)
+notes: All 10 rulings are saved in <ledger>/out/adj/twork_058/ (r1.json, r2.json, r3.json). The consolidation tool accepted every one with no rejections.
+
+Overturned (3):
+- P08-18: PARTLY changed to DOES_NOT_STAND. The two codes apply at different levels. FLOW_CREW_INVALID blocks the job. CREW_DEMAND_UNAVAILABLE belongs to a role slot with count 0. Prompt 12 line 371 gives such a job crew 0, and schema/tables/06 line 586 says a CrewCount of 0 means CREW_DEMAND_UNAVAILABLE.
+- P10-11: class EDITORIAL changed to BEHAVIOR, and recommendation BOTH_COMPATIBLE changed to A. Add the dispatch codes CALENDAR_CHANGED and CS_NOT_ADMITTED to prompt 19, because prompt 10 is the only place that names them.
+- X-RC-20: class EDITORIAL changed to BEHAVIOR. GAP_CATALOG must match the catalog exactly, so the gap rows stored for stage 11's codes would differ.
+
+P08-13 correction also covers prompt 09 line 2 ('Needs: 08 (job teams ...)'), which the earlier readers missed.
+
+P11-20: prompt 10 lines 442, 445 and 454 also use the helper local_midnight, which no stage delivers. This may need a separate entry if no other group covers it.
+
+X-RC-20 overlaps P11-16 on the INFO codes, but I did not mark them same_as because X-RC-20 also covers the quarantine code.
+
+No owner questions in this batch.
+
+#### wf_9d17387c-8d8  third:064
+(batch=064 judged=10 stands=6 partly=4 does_not_stand=0 needs_owner=0 overturned=1)
+notes: All 10 rulings saved; the tool rejected none. Files: <ledger>/out/adj/twork_064/r1.json, r2.json, r3.json. One overturn: P22-11 changes class from EDITORIAL to BEHAVIOR. Read literally, prompt 22 line 47 ('components always beside the score') would add components to the /performance/history response. The recommendation stays B, as the second reader had it (the first reader had A). Same-difference links: P21-05 is the same as P02-08 (already STANDS; P02-08 is the broader three-way phase-id conflict); P22-21 is the same as R04-11, R08-05 and RSG-10 (all fixed by one change, D-25 '(seven since D-27...)' -> eight). In P21-06, report P20-19 had called it EDITORIAL; the ruling is BEHAVIOR, matching the group's class. No group needs the owner: every one is settled by a higher-ranked source.
+
+#### wf_9d17387c-8d8  third:070
+(batch=070 judged=10 stands=9 partly=0 does_not_stand=1 needs_owner=0 overturned=4)
+notes: All 10 rulings are saved (three files, none rejected) in <ledger>/out/adj/twork_070/r1.json, r2.json and r3.json.
+
+Overturns:
+- Y06-11 and Q07-09: the second reader ruled PARTLY; I rule STANDS. Their reservation was about how serious the impact is, not about whether the two passages disagree. Both stay EDITORIAL, side A.
+- X-RC-15: class changed from BEHAVIOR to EDITORIAL. The code is an illustrative example in a column description, and the building prompt and the V8-cap test define the real code.
+- Y06-13: I keep DOES_NOT_STAND but change the recommendation from B to BOTH_COMPATIBLE, with an optional wording tidy. The reconciling passage is reference 07 lines 128-129 and 140-141.
+
+Q02-08 (side B): the schema YAML ranks above page 09, but the YAML sentence is prose about a run-rejection code. No constraint stands behind it, and 09 section 2.2 plus prompt 06's test own that vocabulary.
+
+same_as links:
+- Y06-10 = R07b-03
+- Y07-01 = P15-22
+- P18-04 = X-RC-15, linked both ways. P18-04's correction covers both, since both edit the same line.
+
+No owner questions in this batch. Nothing new for memory.
+
 #### wf_a70a7224-a8d  mopup:SJ
 (unit=SJ judged=12 confirmed=12 refuted=0 added=0)
 notes: 12 judged: 9 CONFIRMED, 3 PARTLY (SJ-01, SJ-06, SJ-07), 0 REFUTED. No entry needs the owner.
@@ -2475,6 +2937,29 @@ Other points:
 - R13a-03: DOES_NOT_STAND, agreeing with the second reader. Page 10, lines 86-93, together with D-28's own clause "which also writes the dashboard data", fixes the window end at the finalize commit.
 - Related groups that overlap partly (not marked same_as): R13a-01 and R13a-02 both add A59 to the C52 row of 13; keep their corrections in step. X-API-23 and P03-24 both rest on prompt 03 rule 8 versus cancel_run. X-API-23 also covers A167, and P03-24 also covers idempotency.
 - R13c-04: used the first report's sides (A = 13/A131) and recommend A. This overrides the first reader's NEITHER, because 00_INDEX gives page 13 ownership of case ids.
+
+#### wf_a9d6ca41-deb  third:054
+(batch=054 judged=10 stands=6 partly=4 does_not_stand=0 needs_owner=0 overturned=1)
+notes: All 10 rulings were saved and validated (r1.json, r2.json, r3.json in <ledger>/out/adj/twork_054). The one overturn is P05-19, where I changed the recommendation from B to NEITHER. Page 10 decides the CI job name (sql_server). But decision R-02 (04_DECISIONS l.323) outranks page 10 and says every repository and procedure test runs on SQL Server 2022 in CI, so page 10 must also run the tests marked sqlserver. Nothing needs the owner. same_as links: P05-07 = P02-07; P04-15 = P05-21 (each points to the other); X-FIX-07 = P05-20; P06-15 = P05-04. Two corrections change tools/verify_sql_server.sh (P04-15 and P05-21), a file prompt 04 says is copied unchanged, so the change has to be made in the specification's own copy. For P05-16 I wrote a new correction that keeps the UTC map and narrows the test to the date-only rows; the second reader's version dropped the UTC map, which is what proves A203.
+
+#### wf_a9d6ca41-deb  third:060
+(batch=060 judged=10 stands=9 partly=1 does_not_stand=0 needs_owner=0 overturned=1)
+notes: All 10 rulings were saved and none were rejected. Files are in <ledger>/out/adj/twork_060 (r1.json, r2.json, r3.json). One overturn, P15-21: the second reader's verdict was B, but its own correction edits both the catalog and the prompt, so I changed the recommendation to BOTH_COMPATIBLE. I also found that the prompt-15 header leaves out C08, C13, C20, C21 and C22, which the catalog assigns to stage 15; the readers had found only C11, C17 and C38. A45 and A70 are corrected by qualifying them in the prompt, not by widening the catalog, so the correction matches the one in X-ACC-11. The C46 edit at catalog line 57 is shared by P14-19 and P15-21, so apply it once: stages become 05, 06, 14, 15. The A26 edit is shared by X-ACC-18 and P15-21, and the A45/A70 qualifiers by X-ACC-11 and P15-21. X-MOD-01 is marked same_as P15-08 (urgency.py built twice). P14-07 is PARTLY: the no-cap rule is consistent; what stands is the "cap on the term" wording and the capped_term fixture, which source data cannot carry. P14-10 recommends A over page 05, because page 05's own rules (05 line 281, 09 section 6.3 step 1) need the policy as an input, so its one-argument signature is a summary slip. No memory items were used or found.
+
+#### wf_a9d6ca41-deb  third:066
+(batch=066 judged=10 stands=8 partly=2 does_not_stand=0 needs_owner=0 overturned=3)
+notes: All 10 rulings saved without rejections: rulings.json holds 4 and rulings2.json holds 6, both in <ledger>/out/adj/twork_066/. None needs the owner.
+
+Three overturned:
+- P25-17: the second reader called it EDITORIAL and recommended A. I rule BEHAVIOR/HISTORY and recommend B. The stored PlayLogSha recipe differs between the two sides. The YAML ranks higher (rank 2), and 12_GRIDIRON line 645 puts the hash and id inputs in the YAML column descriptions. The correction goes in prompt 25 line 193. The PlaySha part does not stand.
+- P27-12: EDITORIAL changed to BEHAVIOR/INTERFACE. The on-screen text that the tests check differs between the two sides.
+- X-ACC-13: BOTH_COMPATIBLE changed to B. The catalog is right and only prompts 27 and 26 change.
+
+P25-06 is PARTLY: only the A93 tag on test_week_state_machine_sql (prompt 25 line 333) stands. P24-18 and P25-07 are the same kind of stale 'proposed' wording as R12c-04, but each is in a different file, so none of them is marked same_as.
+
+#### wf_a9d6ca41-deb  third:072
+(batch=072 judged=10 stands=9 partly=1 does_not_stand=0 needs_owner=0 overturned=2)
+notes: All 10 groups saved and validated (files r1.json, r2.json, r3.json in <ledger>/out/adj/twork_072). Overturns: (1) RSG-02 changed from EDITORIAL to BEHAVIOR. prompts/02_CANONICAL_DOMAIN.md lines 157-159 build digest_id's prefix list from the schema guide's section 4 and refuse any prefix not on it, so a missing ADP stops addition-proposal ids from being made. Already-ruled P02-05 (ADP, INCA, DEV) covers this case; I did not set same_as because the two are not symmetric. (2) Q90-14 changed from PARTLY to STANDS. The second reader's limit was about impact, not about whether the difference stands. Pairs I marked as the same difference: Q02-05 = X-RC-18; Q90-06 = P04-13 = WB-V01. In group P25-13, report R12a-11's second reader wrongly said section 12 of 12_GRIDIRON.md holds no id-prefix list; lines 643-645 list them, so the correction from section 13 to section 12 (group Q08-17) is right. In Q02-06 I sided with the second reader (B, no owner question) against the first reader's NEITHER. Q02-09 stays EDITORIAL with recommendation A: the YAML's own fields (NOT NULL at insert, end time required on early rejection, no per-dataset start time) only fit what the code stores. Nothing new for memory.
 
 #### wf_acb29052-2fd  judge:013
 (batch=013 judged=10 stands=8 partly=2 does_not_stand=0 needs_owner=1 overturned=9)
@@ -2581,6 +3066,48 @@ notes: 12 CONFIRMED, 4 PARTLY (Q06-02, Q06-03, Q06-13, Q06-16), 0 refuted. Q06-0
 #### wf_b28f462c-b6b  verify:Q06/added
 (unit=Q06 judged=1 confirmed=1 refuted=0 added=0)
 notes: Q06-V01 is confirmed. The schema derives the EvaluationId from scope, series, revision and evidence sha. Prompt 22 line 250 derives it from scope, series, cutoff, policy hash, goal-set hash and evidence hash, with no revision. Under prompt 22, a series that returns to an earlier set of inputs gets an id that already exists. usp_AppendEvaluation then refuses it with error 51805. The schema (rank 2) settles it: change prompt 22 to the schema formula. No owner decision is needed.
+
+#### wf_b88d2f4e-054  judge:055
+(batch=055 judged=10 stands=8 partly=2 does_not_stand=0 needs_owner=0 overturned=3)
+notes: All 10 groups of packet 055 have a saved ruling (files in <ledger>/out/adj/work_055: r1.json, r2.json, r3.json, r4.json; P11-19 and P14-22 were re-saved once to fix a line reference, the later entry is the valid one). No owner questions: every group is settled by a higher-ranked source.
+
+Overturned (3):
+- P11-17: second reader said PARTLY / follow prompt 11 (schema ambiguous). Ruled STANDS / follow the schema (B): "unresolved" is defined one way across the schema (02_landing_supplemental_feeds.yaml line 213, 05_focus_snapshot_work.yaml lines 293 and 304), and the unmatched root SOI is kept in the reason text anyway.
+- P11-25: second reader recommended A; ruled BOTH_COMPATIBLE (agreeing with the third reader): Census.jobs stays keyed by JobKey, derived views are added to prompt 05.
+- P14-22: second reader's B restated as BOTH_COMPATIBLE (first reader's NEITHER/owner rejected): the schema already supplies the mapping (UNSUPPORTED is stored as UNKNOWN with reason UNSUPPORTED_TERM). The correction lands on prompt 14 line 462, the same line as P14-23's correction, so the two must be merged into one edit.
+
+Upheld: P12-10 follows the second reader (prompt 06) against the third reader, for consistency with the saved P02-14 ruling.
+
+same_as: P10-02 = X-RC-V01 = Y05-02 (note the side labels are swapped: this report's A is their B, the site zone). P12-10 = P06-02, which had no saved ruling when I checked (it is in batch 054); its ruling should keep the stage-06 section names (quality, graph) or P12-10 and P02-14 become inconsistent.
+
+Possible further difference seen while ruling P14-22, not in this packet and not checked against the register: PlanAircraftOutcome.CostUnknownReason is varchar(32) with six listed codes (schema/tables/09_focus_publication.yaml line 411), while prompt 14's first-cause codes include MULTIPLE_CURRENT_MAPPING_REVISIONS (34 characters) and others outside that list (TERM_VERSION_CONFLICT, CONTRACT_ASSIGNMENT_CONFLICT, RATE_TABLE_MISMATCH). A direct copy of LineCost.reason would overflow or leave the documented list.
+
+P09-03: ruled on the numbering only. Whether superseded episode revisions appear as stored rows is left open by both texts (the schema says duplicates are distinct rows and are reported but has no exclusion reason for them; prompt 09 R9.14 admits only the latest revision).
+
+Evidence the earlier readers did not cite: P09-04 is settled additionally by sql/tests/11_duration_parity_test.sql lines 43-51, which store ConfidenceLevel 0.900 for 4-episode groups where no interval exists.
+
+#### wf_b88d2f4e-054  judge:054
+(batch=054 judged=10 stands=9 partly=1 does_not_stand=0 needs_owner=0 overturned=6)
+notes: All 10 groups have a saved ruling (files r1-r4.json in <ledger>/out/adj/work_054). Five rulings (R09c-11, R10-13, R10-14, P08-08, P09-11) were saved twice: the second copy only shortens the title to the 140-character limit, so the later line is the one to use. No owner questions in this batch.
+
+Overturned (6):
+- R09c-11, R10-13, X-NUM-04: class BEHAVIOR -> EDITORIAL. The building prompts (06, and 01/04 for the sql tree) specify everything; page 10's catalog and prompt 04's deliverables row are incomplete or stale, and no test compares commands with the catalog.
+- RSG-01: recommendation B -> A. schema/focus_schema.yaml line 50 (rank 2, 'unique per object') plus R-13 and L-47 outrank the SQL. I verified the generator and the retention procedures already give one number per object. The correction renumbers 13 THROW sites to numbers I checked as unused, and lists the page citations to update. tools/verify_sql_server.sh must be rerun after that change; no sql/tests file asserts the five numbers.
+- P04-16: CONFIRMED / NEITHER -> PARTLY / B. A90 is proved in parts (prompt 02 'domain part', prompt 07), so stage 04's test is reworded to the repository part; nothing has to be chosen between catalog and stage order.
+- P06-02: recommendation B -> A, to stay consistent with the stored ruling P02-14 (stage 06's section names win). It adds one fix P02-14 lacks: prompts/07 line 317 `calendars_cs` -> `calendars` and `cs_facts`.
+
+same_as recorded: R09c-11 = P06-20; R10-13 = P31-06; RSG-01 = X-RC-17; X-NUM-04 = P04-04; P06-02 = P02-14 and P12-10. P12-10 is the stage-12 part of P06-02: correcting P06-02 corrects it fully, the reverse only partly. R09c-11 and R10-13 are also the same difference as each other (one catalog row to add once), but neither lists the other as a related group, so no same_as links them.
+
+Corrections that overlap stored rulings (apply once): R10-14 repeats the line-188 change and the replay / calibrate / erase rows already in P25-11; P06-02 repeats the wording changes of P02-14.
+
+Three adjacent points that are not part of any ruling here and may be unrecorded:
+1. prompts/06 line 73 gives `rates load` exit 1 for invalid input, while page 10's general exit map says 2 for invalid input and names `rates build` exit 2 as 'the one exception'.
+2. prompts/09 line 411 shows 1306/TST6B blocked for TOTAL_MECHANICS=0. If that is a base-fixture fact, the base fixture has a second blocked job besides the A14 rework job, against '1 blocked' in 14_SYNTHETIC_FIXTURES.md line 93, prompts/05 line 255 and prompts/06 line 305.
+3. docs/reference/12_GRIDIRON.md lines 61-63 lack `--as-of`, gridiron-evidence and gridiron-erase, which prompts 24 line 75 and 25 line 54 build. This is included in the R10-14 correction.
+
+P08-16: I kept the second reader's A (digest_id) although the YAML column text, read literally, says bare bytes. The sibling id descriptions in the same YAML (lines 94, 310, 362, 624) are demonstrably identity shorthand implemented through digest_id, so line 427 is a wording alignment. The consistency pass may want to confirm this against any other ruling that treats YAML column descriptions as literal recipes.
+
+Memory: nothing from the stored note was used, and nothing new is worth saving.
 
 #### wf_bc527cca-b99  sweep:P15
 (unit=P15 findings_total=26 complete=True)
@@ -2906,6 +3433,13 @@ coverage: I checked every row of the case register in prompt 31 section 6.6 (182
 #### wf_c8572287-51e  verify:X-ACC2/1
 (unit=X-ACC2 judged=7 confirmed=6 refuted=1 added=0)
 notes: 4 CONFIRMED (01, 03, 05, 07), 2 PARTLY (02 OPT-04 gate evidence incomplete, but the gate is optional and future, per 04 line 474; 06 the W kind is a mislabel, not CANNOT_PASS, because judge() ignores evidence kinds), 1 REFUTED (04: catalog A25 has nothing on concurrency, and the live quarantine is the specified OD-07 default, fully proven by a fixture unit test). Entry 01 strengthened by prompt 28 line 314, which expects OD-20 on the go-live register. 05 recommends B (prompt 31 line 162) and limits line 411 to LG gates. The OPT-06 vs OPT-01…OPT-05 count mismatch is already in the ledger (P31, X-ACC2), so not re-added. Verdicts saved and VERIFIED1.json written.
+
+#### wf_ccde1b23-d54  third:075
+(batch=075 judged=3 stands=2 partly=1 does_not_stand=0 needs_owner=0 overturned=0)
+notes: All 3 rulings saved in <ledger>/out/adj/twork_075/rulings.json; consolidate.py stored 3 and rejected none. Every ruling agrees with the second reader.
+- SK-01: the basis is now stronger. Acceptance catalog A96 (13_ACCEPTANCE_CATALOG.md line 208, rank 6) expects the first pass to stay within its budget share on the benchmark fleets, which settles it for B above the prompts. SK-01 is related to P30-07 but is a different difference, so no same_as.
+- SK-03: the scheduler stage never delivers worker_schedule. Other handlers in the same page-10 table (twin_build, explanation, dispatch_check, rebuild) may have the same gap; I checked only that grep finds them nowhere in the prompts (worker_rebuild_week is delivered by prompt 25).
+- SK-04: the A65 part is refuted because prompt 20 line 323 is SQL Server evidence for A65.
 
 #### wf_d9b7c178-2d5  investigate:data
 notes: The repository HEAD is 4acf78e, not d6ba4aaa; d6ba4aa is HEAD's parent. git diff --stat d6ba4aa HEAD touches only focus-app/docs/execution/*, so every primary file audited here is byte-identical at both commits. The working tree also shows a modified focus-app/docs/execution/OWNER_REQUIREMENTS.md and an untracked focus-app/evidence/. Neither was made by this audit: nothing under SPEC_ROOT was written, git was used read-only, and docker, SQL Server and verify_sql_server.sh were not touched. Scripts, all in <scratch>/addendum-econ/investigate-data/ and run with python3 -I: audit.py (A, B), relation.py (C), ticket_join.py (D, E, F), seed_check.py (G plus rounding follow-ups), coverage.py (H). Money arithmetic used Decimal and Fraction only; square roots for correlations used Decimal at 40 digits. One consistency point for the parent: the D-31 column is, row by row, 0.15 × expected_ticket_sales + a per-model constant (787-8 6000, 787-9 7400, 787-10 8000), rounded half-up to cents. The seats × fare × load-factor construction the owner described on 2026-12-04 appears only in the superseded ticket_revenue_proxy.csv. These are observations from the rows, not a stated method. No memory note was used.
@@ -3331,6 +3865,24 @@ Nothing in this report comes from memory; no notes were listed.
 #### wf_df95cf64-cd8  requests:09
 (chunk=09)
 
+#### wf_e1e1b25f-f86  judge:071
+(batch=071 judged=7 stands=6 partly=1 does_not_stand=0 needs_owner=0 overturned=3)
+notes: All 7 rulings saved (rulings_a.json, rulings_b.json in <ledger>/out/adj/work_071); none needs the owner. Overturned: X-RC-04 (second reader's class BEHAVIOR -> EDITORIAL: the spelling exists only in an 'e.g.' of a column description); Y09-14 (CONFIRMED/BEHAVIOR/B -> PARTLY/EDITORIAL/BOTH_COMPATIBLE: the assignment column is a per-assignment subset of the nine outcomes; only the listing of DEFERRED and UNSAFE, which have no assignment, stands; the second reader's correction would wrongly have added PERFORMED/MERGED); RSG-02 (EDITORIAL -> BEHAVIOR, because prompt 02 lines 157-160 make the id function refuse unregistered prefixes; same_as P02-05, of which it is the ADP part - P02-05's stored correction already contains the same edit). The 'different readings' flags on P19-20, Q02-05, P24-19 and Q12-03 were only different side labels; both reports of each want the same correction. P19-20 matter set NONE (not HISTORY). Possible separate difference seen while judging Y09-14, not ruled here: PERFORMED is described in schema/tables/10_focus_commitments.yaml line 23 as 'actually started; physical carry-in, not defeasible', but in prompts/16_COMMITMENTS.md line 92 as a position beyond the job's remaining work ('done since acceptance'); and line 27 of the same YAML lists NewAssignmentId NULL only for DEFERRED/UNSAFE/COMPLETED while the CHECK also allows NULL for OUT_OF_HORIZON/PERFORMED/MERGED. Also: the example in 09 YAML line 374 uses CYCLE_DETECTED (06 line 132, scheduler code) while the gap catalog code is CYCLE (09_DATA_SOURCES line 907) - different layers, not ruled. I mistakenly ran consolidate.py adjudicate once with '--help' as the file argument; it failed at load with a traceback and stored nothing. Memory: nothing from memory was used.
+
+#### wf_e1e1b25f-f86  judge:070
+(batch=070 judged=8 stands=8 partly=0 does_not_stand=0 needs_owner=0 overturned=4)
+notes: All 8 groups have a saved ruling (files r1.json, r2.json, r3.json in <ledger>/out/adj/work_070; r3 re-saves Q05-05 and X-RC-15 with titles shortened to the 140 limit, so the later entry is the valid one). No owner questions.
+
+Overturned (4):
+- Q90-15: recommendation B -> A, class BEHAVIOR. Narrow the Gridiron worker's UPDATE grant instead of rewording the header comment. RSG-03 and Q08-06 already replace the gridiron.* wildcard and RSG-03 left "any others" to this group. Definite list given: update [gridiron.WeekRun, gridiron.StandingRow] plus update_columns for League.RetiredAtUtc, Season.ClosedAtUtc, Player.RetiredAtUtc (no procedure sets those three). The three corrections to schema/roles.yaml line 72 must be applied as one edit.
+- Q05-05: recommendation B -> A (EVIDENCE_REQUIRED, the schema and stage 21 name). X-28 only cites page 09 section 7, which itself defers to the landing contract; this matches the earlier ruling R04-02, which rewrites the X-28 parenthesis. Q05-06 and Q05-07 (same outlier code column in 09 section 7) should come out the same way, on the schema names; they had no ruling when I checked.
+- Y03-15: recommendation B -> NEITHER, matter HISTORY. The trigger name follows the generated TR_Outbox_Immutable, but the rule's "rejects DELETE" is right under D-21 and the ruling Y03-14. The second and third readers' added words "except inside a retention purge" must NOT be applied. Y03-14 was not listed as a related group, so no same_as was set; the two corrections belong together.
+- X-RC-15: class BEHAVIOR -> EDITORIAL (stale "e.g." in a column description). The correction also fixes the CERT_EXPIRES_DURING_WORK example from report P18-04.
+
+Not counted as overturned: Q02-13 recommend A (schema stands, guide line 117 reworded) where the two reports said BOTH_COMPATIBLE and "schema side"; same correction either way. Q07-10: the extra claim of report Y01-09 (test rows sharing person and date break the grain) does not stand; the generator accepts pk [BEMS_ID, EFFDT] for a source table with a nullable column. SK-05 (sample) upheld as reported.
+
+Nothing from memory was used.
+
 #### wf_e27e6e84-030  sweep:Y11
 (unit=Y11 findings_total=7 complete=True)
 notes: Disagreements found only in prompts were not recorded on their own. Prompt 16 line 273 names different commitment event types from YAML line 121. Prompt 21 line 177 puts the feed into the AIV- id hash; this is attached to Y11-04. Two small points were also left out: 'data owners' is listed as a reader of the quarantine table but is not a role, and the DisruptionClaim writer text mentions only auto-attributed PROPOSED claims.
@@ -3677,6 +4229,14 @@ notes: Both entries confirmed, recommend B. R13b-01 is settled by D-26's stand-i
 (unit=R13c judged=8 confirmed=8 refuted=0 added=0)
 notes: 8 judged: 5 CONFIRMED, 3 PARTLY, 0 refuted, 0 added; all 8 verdicts saved. R13c-01 (claim fork, no unique index on SupersedesClaimId) needs the owner. R13c-03: the count 'four' is refuted because roles.yaml withholds all four; the gap in grant-test coverage stands. R13c-06: recommendation changed to A, because 09's PART_SHORTAGE_REOPENED is the lone outlier and prompts/11 line 647 already aliases 06's PART_REOPENED. R13c-04: recommend A, since 00_INDEX gives 13 the case ids. R13c-05: the correction must also cover prompts/09 lines 129, 471 and 478. Verdicts: <ledger>/units/R13c/verify1/v.json
 
+#### wf_fde93295-226  judge:067
+(batch=067 judged=8 stands=7 partly=0 does_not_stand=1 needs_owner=0 overturned=4)
+notes: All 8 rulings saved (rulings_a.json, rulings_b.json in <ledger>/out/adj/work_067); none needs the owner. Overturned: (1) P10-11 - all earlier readers missed that prompt 19 section 8 (lines 169-171) DOES define dispatch codes for the calendar and CS checks (CALENDAR_NOT_WORKING, CS_WINDOW_CLOSED); the difference is two sets of names, not an empty attribution. Ruled BEHAVIOR, recommend B (dispatch stage's names), correction in prompt 10 line 507 only. (2) X-RC-20 - class raised to BEHAVIOR (catalog is declared exact by prompt 06 line 66); recommendation A unchanged. (3) P15-26 - recommend B (bare hash): DEC is the registered prefix of the excusal DecisionId (schema 11 yaml line 327, schema guide section 4, prompt 02 digest_id); the P15-26 report's proposal to spread DEC- into prompt 30 must not be applied. (4) X-DEC-12 - DOES_NOT_STAND (second reader said PARTLY): prompt 17 lines 38-43 themselves label the policy keys fixture_default and lines 218-227, 271, 307 confine open_decision to the study evidence. For the consistency pass: P15-21 is ruled B with a prompt-only correction (header gains C08, C11, C13, C17, C20, C21, C22, C38 and qualifiers on C46, A26, A45, A47, A70; catalog and prompt 31 unchanged) - check it against the corrections of X-ACC-11, X-ACC-18 and P14-19, which cover parts of the same header; if any of those widened the catalog's stage column instead, the two corrections must be aligned. X-RC-20 overlaps P11-16 (INFO codes) but also covers CONCURRENCY_MODE_UNADMITTED, so no same_as was set; its line-920 correction should be merged with P11-16's. No same_as set in any group (the duplicates were already reports inside the same group). Nothing from memory was used.
+
+#### wf_fde93295-226  judge:066
+(batch=066 judged=8 stands=6 partly=2 does_not_stand=0 needs_owner=0 overturned=4)
+notes: All 8 rulings saved (rulings_a.json, rulings_b.json in <ledger>/out/adj/work_066); none needs the owner. Overturned (4, counted against first/second readers): P06-17 class BEHAVIOR -> EDITORIAL (same software either way; only the gate transcript differs); P06-13 PARTLY -> STANDS (class kept EDITORIAL); X-ACC-10 the REFUTED verdict on report P08-22 -> STANDS, editorial; P08-12 class BEHAVIOR -> EDITORIAL (matter INTERFACE). Not counted: P16-09 matter INTERFACE -> HISTORY (snapshot id is the hash of its payload); P08-18 I kept the second reader's PARTLY and rejected the third reader's DOES_NOT_STAND, because nothing says which blocked reason the stored role-demand row carries for a count-0 slot. New points found while ruling, for the consistency pass: (1) P06-17 - docs/reference/09 lines 825-826 say the seed already loads the rate files into every verification database, so the gate's 'stored, then replayed' holds only on an unseeded database; correction words this. (2) P16-09 - prompt 02's single incumbent_plan_id does not cover two purposes (one snapshot feeds the executable and the forecast schedule), and prompt 06 line 107 says snapshot bytes depend only on datasets, policy and code; the correction touches prompts 16, 06 and 02. (3) P07-21 - prompt 11 line 49 says census `jobs` is keyed by the JOB- transport id and comes from stage 06, while prompt 05 keys it by JobKey; folded into the correction but may deserve its own entry if not already registered. (4) P08-18 correction also rewords schema/tables/06 line 586 (needs regenerate). No same_as set: the related groups listed (P07-06, P15-25, P14-06, Y07-06, P16-12, X-FIX-07, P07-09, R10-15, X-ACC-03, P13-08) are different differences. Nothing from memory was used.
+
 #### wf_fead3989-9b9  notes:01
 (chunk=01 mentions=6 already_recorded=6)
 notes: All 6 unrecorded mentions in chunk 01 are already in the ledger. Turkish 787-8 unpriced pair (sweep:Y07) -> Q12-03, R09c-15. Source-head projection purge (sweep:Y07) -> Q06-08, Q02-V01, R10-22, Y05-03, Y06-05. Preflight roles prompt 03 vs page 10 (sweep:X-API) -> P03-07, X-CLI-02, R02-V01, P01-17. usp_PurgeTwinCells writes Kind PLAN_READ_MODEL (sweep:WB) -> Q06-10, Y03-10, Y12-05, R10-09, RSG-06. P50 in the prompt 09 statistic lookup (sweep:WB) -> P09-07, R03-09, X-POL-12. Prompt 06 registry-order capture vs prompt 05's count of 44 datasets (verify:WB/2) -> X-NUM-03, WB-25. Spot-checked that these ids exist: SC-01, SC-02, WB-V01, WB-V02, X-SET-V01, X-SET-V02. Nothing was added. Files: <ledger>/units/SJ/notes_01/mentions.md and <ledger>/units/SJ/notes_01/result.md.
@@ -3729,4 +4289,25 @@ The "seen but not recorded" lists in sweep:01, self-check:write and cross-check:
 SJ-03 and SJ-07 were already in unit SJ, added by other chunks; they cover the seed mention and the --pure mention here.
 
 Files are in <ledger>/units/SJ/notes_06/: mentions.md, result.md and f1.json to f4.json.
+
+#### wf_fed054db-d5f  judge:059
+(batch=059 judged=8 stands=6 partly=2 does_not_stand=0 needs_owner=0 overturned=1)
+notes: All 8 rulings saved (rulings_1.json, rulings_2.json in <ledger>/out/adj/work_059); none needs the owner. Overturned: Q05-03 class BEHAVIOR/SCORE -> EDITORIAL/NONE (the test passes grade F as an input and never asserts it; nothing built depends on it) - the related Y12-13 should get the same class. Matter changed without counting as overturn: Q08-06 HISTORY -> ACCESS, Q07-02 PLAN -> INTERFACE (schedules use the Python statistics; the false drift only raises a readiness gap). Q03-06: upheld the second reader (A, roles.yaml settles) against the first reader's NEITHER/owner. same_as given: Y14-14 = R12a-08, Q06-03 = Y12-08, Q06-11 = RSG-06, Q05-03 = Y12-13. Q08-06 overlaps RSG-03 (direct UPDATE on Week and Franchise) but adds direct INSERT on RosterEntry (consent and membership guards bypassed), so it was NOT folded; the two corrections to schema/roles.yaml lines 71-72 must be merged into one edit, and INSERT on gridiron.Week must stay because sql/programmability/08_gridiron.sql has no procedure that creates weeks. Q06-11 correction should be combined with R10-09 (same procedure: lock and transaction) and RSG-06. Three corrections change installed SQL (06_evaluation.sql 208, 09_retention.sql 154-166, 03_publication.sql 90-96, 11_durations.sql 26-31/66-68) and need tools/verify_sql_server.sh after editing; none was run here. Side observation not in the packet: 09_retention.sql 122-125 keeps evaluation evidence while a GOAL evaluation has no JobOutcome rows, so a legitimately empty job record (team-shift with no jobs) would never let its evidence be purged - worth a check by the completeness pass. Nothing from memory was used.
+
+#### wf_fed054db-d5f  judge:058
+(batch=058 judged=10 stands=9 partly=1 does_not_stand=0 needs_owner=0 overturned=1)
+notes: All 10 rulings saved (files r1.json, r2.json, r3.json in <ledger>/out/adj/work_058; consolidate.py rejected none). No owner questions: every group is settled by a higher source.
+
+Overturned (1): Q08-14 - class changed from BEHAVIOR/HISTORY to EDITORIAL/INTERFACE (prompt 24's object table names Week where RosterEntry belongs; triggers are generated from the schema, no test depends on it). Recommendation A unchanged.
+
+Points the orchestrator should know:
+- Q06-12: I side with the second reader (B, keep forever, no owner) against the first reader's NEITHER/owner. D-21 with D-24/D-25 limits deletion to display caches and per-unit evaluation evidence. The proposed change to fixtures/policies/rebuild-v1.json is not needed (the JSON holds no description); only the registry page text and four retention labels change. Storage growth of scenario snapshots is a possible future owner decision, not a contradiction.
+- Y14-07: recommended B (team-scope only) with no owner question although the schema file nominally outranks the Gridiron page. Reason: the schema file is the authority for schema objects; API visibility is owned by 12_GRIDIRON.md section 3.4, backed by requirement C62 and prompt 28 rule 7 with its test; the grant is identical under both readings. If the consistency pass applies rank mechanically, this is the one ruling in the batch that depends on that judgment.
+- Y12-01: ruled a contradiction, not a cannot-pass (an all-NULL insert passes the CHECK). Recommended B on D-26 (rank 1) over the schema CHECK. The correction also touches Evaluation.GoalId comment (line 20) and prompt 22 lines 258 and 264; the NO_PLAN / NO_OBLIGATION_PLAN naming is left to P22-09.
+- same_as set: Y12-08 = Q06-03; P24-21 = R12a-07. Y12-07 is NOT marked the same as P22-05 (different pair: schema/D-25 wording vs the procedure, where P22-05 is prompt 22's wording vs the procedure); their corrections to usp_PurgeEvaluationEvidence should be reconciled into one edit.
+- Y12-07 ruled PARTLY: the two purge tests differ only when a team-shift's current revision has no job rows (possible until Y12-08 is corrected); the AGGREGATE-only evidence part is an omission.
+- P24-08: 'FAILED' has two senses in 12_GRIDIRON.md (defect head receipt status FAILED = uncovered feed, franchises UNKNOWN; a feed Gridiron cannot read = FEED_UNREADABLE, run REJECTED). My correction text keeps both; the second reader's proposed wording would have collapsed them.
+- P25-10: the worker already holds UPDATE on gridiron.Season and trigger 52052 permits the one-time set, so no SQL change is needed, only the stage-25 step, the repository method and a test.
+
+Nothing was read from memory or from focus-app; nothing under the specification root was modified.
 

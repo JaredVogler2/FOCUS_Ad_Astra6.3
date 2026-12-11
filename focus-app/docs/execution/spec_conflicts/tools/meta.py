@@ -191,9 +191,9 @@ def main(argv):
                  st['CONFIRMED'], st['PARTLY'], st['REFUTED'],
                  (', %d are not yet second-read' % st['UNJUDGED']) if st.get('UNJUDGED') else '', added2))
     M.append('3. **Folding.** Reports that cite the same two passages are one difference. A further %d sets of reports were '
-             'folded because a judge ruled them to be the same difference, and %d reports were kept apart because a judge ruled '
-             'they were not. That leaves %d differences that stand and %d reports that do not.' % (
-                 merges, splits, len(live), len(refuted)))
+             'folded because a judge, a third reader or a checker found them to be the same difference, and %d reports were '
+             'kept apart because one of them found they were not. That leaves %d differences that stand and %d reports that '
+             'do not.' % (merges, splits, len(live), len(refuted)))
     M.append('4. **Final judgment.** %d differences and refuted reports were ruled on by a final judge — a stronger reader than '
              'the first three, given both earlier readings and told to re-open the files and overturn where warranted: every '
              'difference a second reader said needs the owner, every one the readers disagreed on, every one that changes a '
@@ -212,9 +212,12 @@ def main(argv):
         M.append('6. **Completeness.** Readers and judges often mention a difference in their closing notes without recording '
                  'it. All %d closing notes were therefore read again, in %d passes: %d mentions, of which %d were already in the '
                  'register, %d were not differences when checked against the files, and %d were real and missing; those were '
-                 'recorded and went through the same readings (units `SJ` and `SK`).' % (
+                 'recorded and went through the same readings (units %s). The passes found %s new differences in turn.%s' % (
                      sum(c['notes'] for c in cp), len(cp), sum(c['mentions'] for c in cp), sum(c['already'] for c in cp),
-                     sum(c['not_a_difference'] for c in cp), sum(c['added'] for c in cp)))
+                     sum(c['not_a_difference'] for c in cp), sum(c['added'] for c in cp),
+                     ', '.join('`%s`' % c['unit'] for c in cp[:-1]) + (' and ' if len(cp) > 1 else '') + '`%s`' % cp[-1]['unit'],
+                     ', '.join(str(c['added']) for c in cp[:-1]) + (' and ' if len(cp) > 1 else '') + str(cp[-1]['added']),
+                     (' ' + F['completeness_extra']) if F.get('completeness_extra') else ''))
     cs = F.get('consistency') or {}
     if cs:
         M.append('7. **Consistency.** Rulings are made one packet at a time, so two rulings can be right alone and wrong '

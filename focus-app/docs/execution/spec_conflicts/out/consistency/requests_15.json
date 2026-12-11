@@ -1,0 +1,324 @@
+[
+ {
+  "from": "orchestrator (remark of the request reader, chunk 11)",
+  "ids": [
+   "P01-20",
+   "X-TEST-10",
+   "WB-09"
+  ],
+  "relation": "MUST_AGREE",
+  "what": "Stage of the consumer-scan test of the policy registry: one third reading moves it to stage 31, another adds it to prompt 01, and the final ruling on WB-09 treats the stage-01 scan at docs/reference/03_POLICY_REGISTRY.md line 656 as binding. The rulings on P01-20 (with X-TEST-10) and WB-09 must name the same stage for that test."
+ },
+ {
+  "from": "orchestrator (remark of the request reader, chunk 11)",
+  "ids": [
+   "WB-08",
+   "X-DEC-03",
+   "P01-04",
+   "X-DEC-04"
+  ],
+  "relation": "MUST_AGREE",
+  "what": "Effect class of the open decisions OD-11, OD-12, OD-14, OD-16, OD-18..OD-21: a third reading (X-RC/X-DEC packet 004) rules that the policy bundles win (INFO), while the final ruling of packet 061 assigns the BLOCKS_EXECUTABLE effect on the same lines of docs/reference/09_DATA_SOURCES.md to P01-04 / X-DEC-04. The rulings on WB-08 (with X-DEC-03), P01-04 and X-DEC-04 must give each open decision ONE effect class and must not rewrite the same lines differently."
+ },
+ {
+  "from": "orchestrator (remark of the request reader, chunk 13)",
+  "ids": [
+   "R10-15",
+   "WB-24",
+   "R10-16",
+   "P08-19"
+  ],
+  "relation": "MUST_AGREE",
+  "what": "fixtures/policies/rebuild-v1.json and its pinned hash: the ruling on R10-15 avoids changing rebuild-v1.json because that would change its hash, while the corrections of WB-24 (group P08-19) and R10-16 do change that file. Either all of them may change the bundle (and every one says the hash is re-pinned once), or none; the corrections must not rest on opposite assumptions."
+ },
+ {
+  "from": "orchestrator (note of the third completeness pass, chunk 13)",
+  "ids": [
+   "P11-20",
+   "P02-36"
+  ],
+  "relation": "APPLY_TOGETHER",
+  "what": "The helper local_midnight that no stage delivers: neither the correction of P11-20 nor that of P02-36 edits prompts/10 lines 442, 445 and 454, which call the same helper (local_midnight(d) there means start_of_local_day(d)). The two corrections must name the same replacement helper and together cover every call."
+ },
+ {
+  "from": "orchestrator (remark of the group checker, round b)",
+  "ids": [
+   "Q06-05",
+   "Q06-06",
+   "R02-04"
+  ],
+  "relation": "MUST_AGREE",
+  "what": "The correction of Q06-05/Q06-06 rewrites docs/reference/03_POLICY_REGISTRY.md line 207 so that retention.minimum_keep_days bounds only the TEAM_INFERENCE and DURATION_EVIDENCE purges; the retention question under D-21 (R02-04) decides whether those purges exist at all (its keep branch removes them). The text of line 207 must hold under whichever answer the owner gives, or be made conditional on it."
+ },
+ {
+  "from": "orchestrator (split made after the group check)",
+  "ids": [
+   "Q02-V01",
+   "Q06-07",
+   "Q02-10"
+  ],
+  "relation": "APPLY_TOGETHER",
+  "what": "Three differences correct the same lines of sql/programmability/09_retention.sql (usp_PurgeSnapshotProjections, lines 63-69): the missing source-head exemption (Q02-V01, split from Q06-07; the ruling on R10-22 in Q06-07 also carries that edit) and which plan references keep a snapshot's projections (Q02-10, whose ruling on Y05-03 adds the same source-head clause together with a 30-day clause). The edits must be given once, as one combined text."
+ },
+ {
+  "from": "orchestrator (note of the second reader of unit SL)",
+  "ids": [
+   "SL-02",
+   "SL-03",
+   "P03-19",
+   "X-MOD-07",
+   "P25-15"
+  ],
+  "relation": "MUST_AGREE",
+  "what": "Fields of the Services object: SL-02 renames services.repos / services.repo to services.repositories in prompts 29 and 25; SL-03 removes services.gridiron_policy, services.scope and services.idempotency_key from the worker sketch of prompt 25 (lines 218-228); P03-19 / X-MOD-07 decide the field list of Services (policy against policies; order); P25-15 corrects gridiron_policy.live_confirmed in the same sketch. The corrections must describe ONE Services object and edit prompt 25 lines 218-228 once, as one combined text."
+ },
+ {
+  "from": "orchestrator (note of the third completeness pass, chunk 12)",
+  "ids": [
+   "SL-01",
+   "P19-01",
+   "P19-02"
+  ],
+  "relation": "APPLY_TOGETHER",
+  "what": "The publish sketch of prompts/19_PUBLICATION_AND_DISPATCH.md (lines 96-122) and the signatures in its deliverables table (lines 41-43): SL-01 adds the plan id to freeze_goals (lines 43 and 122), P19-01 adds the tiers to canonical_plan_bytes (line 109), P19-02 changes the key of unit_tiers. The three corrections edit neighbouring lines of one sketch and must fit together."
+ },
+ {
+  "from": "orchestrator (note of the reconciling third reader, packet r011)",
+  "ids": [
+   "P03-24",
+   "X-API-23",
+   "P03-26",
+   "X-API2-04",
+   "WB-28"
+  ],
+  "relation": "APPLY_TOGETHER",
+  "what": "The reconciling ruling on P03-24 rewrites prompts/03_RUNTIME_HOST_AND_SECURITY.md rule 8 (lines 147-149) and corrects acceptance case A167 (docs/reference/13_ACCEPTANCE_CATALOG.md line 275): cancel_run is exempt only from the idempotency check, the run insert and the 202. It leaves open who updates the run status (P03-26), the reply body (X-API2-04) and the common idempotency_key rule at docs/reference/11_UI_AND_API.md lines 273-274 (WB-28). The corrections of these differences must fit the new rule-8 text and must not rewrite the same lines differently."
+ },
+ {
+  "from": "orchestrator (note of the reconciling third reader, packet r011)",
+  "ids": [
+   "P14-12",
+   "P15-04",
+   "P14-11",
+   "P15-05"
+  ],
+  "relation": "APPLY_TOGETHER",
+  "what": "The reconciling ruling on P14-12 deletes prompts/14 line 574 (the gate line with test_a44) and replaces line 578. P14-11 edits the same lines 574 and 578 (objective against objective_status), and P15-05 fixes the flags on line 574. Their corrections must give way to the deletion and replacement, or be merged into one text."
+ },
+ {
+  "from": "orchestrator (note of the reconciling third reader, packet r012)",
+  "ids": [
+   "R12a-09",
+   "P24-18",
+   "P25-07"
+  ],
+  "relation": "SAME_DIFFERENCE",
+  "what": "Stale wording 'proposed' for acceptance cases the catalog already lists: R12a-09 (A101-A110 on page 12 and in prompts 24, 25, 28; A221-A237 in prompts 09-12), P24-18 (prompt 24: A101-A103, A109, A110) and P25-07 (prompt 25 and page 12: A104-A107). The reconciling reader says they are in substance one difference and edit the same lines (prompt 24 lines 8 and 378; prompt 25 lines 7-8 and 371-372; page 12 lines 7 and 827): fold them, or make the corrections use exactly the same replacement text."
+ },
+ {
+  "from": "orchestrator (note of the second reader of SL-03)",
+  "ids": [
+   "SL-03",
+   "X-MOD-24",
+   "P20-21",
+   "P25-05"
+  ],
+  "relation": "APPLY_TOGETHER",
+  "what": "Signature of the weekly Gridiron worker: the second reader of SL-03 put into its correction that prompts/20 line 197 calls run_closed_weeks(as_of) with one argument while prompt 25 line 50 declares (as_of, services); X-MOD-24, P20-21 and P25-05 are the differences recorded on exactly that. If SL-03 adds a run-key parameter to run_closed_weeks, their corrections of prompt 20 (step table, line 197) must call the same signature."
+ },
+ {
+  "from": "orchestrator (note of the reconciling judge, packet r007)",
+  "ids": [
+   "P25-11",
+   "R10-14",
+   "P25-12",
+   "R12b-13"
+  ],
+  "relation": "MUST_AGREE",
+  "what": "The reconciling ruling on P25-11 no longer carries the gridiron-week options (docs/reference/10_PIPELINE_AND_OPERATIONS.md line 188) and the catalog rows for gridiron-replay, gridiron-calibrate and gridiron-erase: they belong to the difference ruled as R10-14, which is now their only carrier. The correction text of R10-14 still says those rows 'are the same ones ruling P25-11 already lists; add them once' - that cross-reference is stale and must go."
+ },
+ {
+  "from": "orchestrator (note of the reconciling judge, packet r007)",
+  "ids": [
+   "P25-11",
+   "R10-10",
+   "R03-08",
+   "R10-09",
+   "R02-04"
+  ],
+  "relation": "APPLY_TOGETHER",
+  "what": "docs/reference/10_PIPELINE_AND_OPERATIONS.md: P25-11 adds GRIDIRON_PLAYER_EVIDENCE to line 187 and one row after line 349; R10-10 and R03-08 also edit line 187, R10-09 edits lines 344 and 351-352. The edits of line 187 must be given as one combined text. The reconciling ruling on the retention question (R02-04) also edits line 187, by removing tokens, and gives a combined list that includes the P25-11 addition."
+ },
+ {
+  "from": "orchestrator (note of the reconciling judge, packet r007)",
+  "ids": [
+   "P26-14",
+   "P04-22"
+  ],
+  "relation": "APPLY_TOGETHER",
+  "what": "docs/reference/11_UI_AND_API.md lines 699-704: the reconciling ruling on P26-14 deletes the DENY sentence at lines 702-704, the same edit as P04-22. Apply once; the two corrections must give the same text for lines 699-704."
+ },
+ {
+  "from": "orchestrator (note of the reconciling judge, packet r007)",
+  "ids": [
+   "P30-07",
+   "SK-01"
+  ],
+  "relation": "APPLY_TOGETHER",
+  "what": "prompts/20_PRESHIFT_PIPELINE.md line 316: the reconciling ruling on P30-07 rewrites it with the text of the third reading on SK-01, word for word. Apply once; if either changes, the other must follow."
+ },
+ {
+  "from": "orchestrator (note of the reconciling judge, packet r009)",
+  "ids": [
+   "R09b-03",
+   "P14-01",
+   "R05-06",
+   "P14-08"
+  ],
+  "relation": "APPLY_TOGETHER",
+  "what": "docs/reference/05_ECONOMIC_OBJECTIVE.md line 34: the reconciling ruling on R09b-03 (TermVersion: the highest version within the winning selector wins; only a shared top version is TERM_VERSION_CONFLICT) rewrites its one sentence; P14-01 corrects the T8 reason code at line 234, and R05-06 / P14-08 correct the lower-case selector names on line 34 and in schema/tables/01_source_web_app.yaml line 662. They must not replace the same sentence of line 34 with different texts."
+ },
+ {
+  "from": "orchestrator (note of the reconciling judge, packet r009)",
+  "ids": [
+   "R11a-01",
+   "Q06-14"
+  ],
+  "relation": "MUST_AGREE",
+  "what": "docs/sql/00_SCHEMA_GUIDE.md line 83: the reconciling ruling on R11a-01 adds IEReview to the app-role worker's tables and deliberately does not add RetentionRun, because that grant is the subject of Q06-14. The guide line must follow the ruling on Q06-14; the two corrections must give one text for line 83."
+ },
+ {
+  "from": "orchestrator (note of the reconciling judge, packet r009)",
+  "ids": [
+   "R11a-11",
+   "R07b-10",
+   "P08-06",
+   "P07-02"
+  ],
+  "relation": "APPLY_TOGETHER",
+  "what": "docs/reference/14_SYNTHETIC_FIXTURES.md line 17: the reconciling ruling on R11a-11 rewrites only the BEMS clause (keep the DEMO-A1-nn keys; team letters A, B, Q); the SOI clause and the team list on the same line are left to R07b-10 / P08-06 and P07-02. The edits of line 17 must be given as one combined text."
+ },
+ {
+  "from": "orchestrator (note of the reconciling judge, packet r010)",
+  "ids": [
+   "X-FIX-07",
+   "X-FIX-12",
+   "P09-10"
+  ],
+  "relation": "APPLY_TOGETHER",
+  "what": "prompts/05 line 39 is edited both by the reconciling ruling on X-FIX-07 and by X-FIX-12 (the ruling uses X-FIX-12's replacement text verbatim: keep them identical). The 19-row list the ruling adds to docs/reference/14_SYNTHETIC_FIXTURES.md section 5 is the same enumeration the ruling on P09-10 asks for in the same place: the two corrections must be applied as ONE list."
+ },
+ {
+  "from": "orchestrator (note of the reconciling judge, packet r010)",
+  "ids": [
+   "Y07-06",
+   "P14-01",
+   "R09c-03",
+   "P14-06",
+   "P14-22"
+  ],
+  "relation": "MUST_AGREE",
+  "what": "Reason codes for an unknown aircraft cost: the reconciling ruling on Y07-06 (the plan record carries the S07 first-cause code; column widened to varchar(48)) depends on P14-01 staying as ruled (05 line 234, T8 -> TERM_VERSION_CONFLICT) and must stay consistent with R09c-03 and P14-06 (docs/reference/09_DATA_SOURCES.md line 919) and with P14-22 (cost state values), which it does not touch."
+ },
+ {
+  "from": "orchestrator (note of the reconciling judge, packet r013)",
+  "ids": [
+   "R02-04",
+   "R03-08",
+   "R10-07",
+   "Y06-06",
+   "Q07-07",
+   "Y03-12"
+  ],
+  "relation": "MUST_AGREE",
+  "what": "Retention under D-21: the reconciling ruling on R02-04 settles 'keep' WITHOUT an owner question (D-21 is restated by the dated owner decisions D-24 and D-25; deleting more needs a new dated owner decision). (a) R03-08 still asks the owner about candidates, worker runs and delivered notifications, which R02-04 now settles: its owner question must be withdrawn or narrowed to scenarios and explanations (schema/tables/13_focus_analytics.yaml), which R02-04 does not cover; its keep-branch edits (registry lines 203-205, bundle keys, 08_focus_planning.yaml line 13, 03_focus_control.yaml lines 83, 230, 232) are identical and the removed policy keys are counted once. (b) R10-07, Y06-06 and Q07-07 carry clauses 'only if the owner answers R03-12 by allowing ...': that question no longer exists and the clauses must go. (c) Y03-12 replaces schema/tables/04_focus_source_runs.yaml line 12 with a text that still mentions 'the 400-day rule, where allowed'; R02-04 gives the one text for that line ('forever (run rows and receipts are never deleted)')."
+ },
+ {
+  "from": "orchestrator (note of the reconciling judge, packet r013)",
+  "ids": [
+   "R09c-11",
+   "R02-01"
+  ],
+  "relation": "MUST_AGREE",
+  "what": "The rates commands: the reconciling ruling on R09c-11 adds ONE separate row after docs/reference/10_PIPELINE_AND_OPERATIONS.md line 176 (rates load / verify / show, role focus_rate_loader, exit codes) and leaves line 176 unchanged, 'consistent with R02-01'; the role lists (page 10 line 170, docs/reference/03_POLICY_REGISTRY.md line 439) remain with R02-01. The two corrections must name the same role and must not edit line 176 differently."
+ },
+ {
+  "from": "orchestrator (note of the reconciling judge, packet r001)",
+  "ids": [
+   "P02-07",
+   "P02-08"
+  ],
+  "relation": "APPLY_TOGETHER",
+  "what": "prompts/21 lines 168-169 are edited by both reconciling rulings (P02-07: the job-key part; P02-08: the phase-id part). Both carry the identical combined replacement text: apply it once; if either changes, the other must follow."
+ },
+ {
+  "from": "orchestrator (note of the reconciling judge, packet r001)",
+  "ids": [
+   "R02-01",
+   "P01-17",
+   "P03-06",
+   "R09c-11"
+  ],
+  "relation": "MUST_AGREE",
+  "what": "Is 'rates' a process role (a FOCUS_ROLE value)? The final ruling on R02-01 adds 'rates' to docs/reference/03_POLICY_REGISTRY.md line 439 and docs/reference/10_PIPELINE_AND_OPERATIONS.md line 170 and says the FOCUS_ROLE row of prompt 03 must carry it. The final ruling on P01-17 says 'rates' is an operator session and not a FOCUS_ROLE value, and rewords docs/reference/02_ARCHITECTURE.md line 42. Both are in force and decide the question in opposite ways. The reconciling ruling on P03-06 mirrors registry line 439 as it is today (ten values; insert 'rates' before 'installer' if the decision adds it), and the reconciling ruling on R09c-11 gives the rates commands the role focus_rate_loader. ONE decision is needed; the judge of packet r001 notes that R02-01's side fits the files better (02 line 28 requires one role and its own login per process; 02 line 42 formats `rates` like the other role values; schema/roles.yaml defines focus_rate_loader; the preflight check 'credentials match the role' has no role to match that login against otherwise)."
+ },
+ {
+  "from": "orchestrator (note of the reconciling judge, packet r002)",
+  "ids": [
+   "P03-08",
+   "P03-09",
+   "P26-08",
+   "P01-14",
+   "P03-10",
+   "R11a-14"
+  ],
+  "relation": "APPLY_TOGETHER",
+  "what": "The command-budget ceiling and its refusal code: the reconciling rulings on P03-08 and P03-09 carry ONE identical correction text (prompts/03 lines 100, 241, 287, 320; docs/reference/11_UI_AND_API.md lines 251, 279-280, 284, 285): apply once. Three other rulings edit the same lines: P01-14 (prompt 03 lines 100 and 240-241; page 11 lines 284-285), P03-10 (prompt 03 line 241; page 11 line 284) and R11a-14 (prompt 03 lines 100 and 240-241; registry line 453). Two of their texts are superseded and must give way: P01-14's single check at lines 240-241 (it would answer BUDGET_TOO_LARGE for a too-small budget) and P03-10's '1-600' on page 11 line 284 (it keeps the 600-second ceiling that is removed)."
+ },
+ {
+  "from": "orchestrator (note of the reconciling judge, packet r003)",
+  "ids": [
+   "P07-08",
+   "P07-09",
+   "P07-12",
+   "P07-13",
+   "P07-17",
+   "R07b-03",
+   "P07-10",
+   "R07a-V01"
+  ],
+  "relation": "APPLY_TOGETHER",
+  "what": "docs/reference/09_DATA_SOURCES.md lines 917-920 (workforce reason codes): the reconciling ruling on P07-08 gives ONE final text for line 917 (two rows: WORKFORCE_CONFLICT and ROSTER_SHIFT_UNDEFINED) which already contains P07-09's removal of ROSTER_TEAM_MISSING - P07-09's own replacement of line 917 must NOT be applied on top; only its insertion at line 920 remains. The reconciling ruling on P07-12 adds two rows after line 918 (ASSIGNMENT_FEED_EMPTY, TEAM_INFERENCE_STALE); its TEAM_INFERENCE_STALE row is the exact text of the third reading on R07a-V01 (apply once). ROSTER_SITE_MISMATCH (P07-13, P07-17), MEMBERSHIP_CONFLICT (R07b-03) and the wording of line 918 (P07-10) are left to their own differences and must fit the same rows."
+ },
+ {
+  "from": "orchestrator (note of the reconciling judge, packet r003)",
+  "ids": [
+   "P08-02",
+   "P08-08",
+   "X-FIX2-01"
+  ],
+  "relation": "MUST_AGREE",
+  "what": "Demo fixture, prompts/08 line 564 and docs/reference/14_SYNTHETIC_FIXTURES.md lines 77-78: the reconciling ruling on P08-02 rewrites page 14 line 78 (ROOT5 = A plus approved group G1 {B, C}). The stored corrections of P08-08 ('the one rework job ... UNKNOWN') and X-FIX2-01 (the job without certification data is TST6B, not a rework job) do not agree with each other on prompt 08 line 564 / page 14 lines 77-78."
+ },
+ {
+  "from": "orchestrator (note of the reconciling judge, packet r003)",
+  "ids": [
+   "P08-20",
+   "Q07-08"
+  ],
+  "relation": "APPLY_TOGETHER",
+  "what": "docs/reference/07_CERTIFICATION_AND_ELIGIBILITY.md lines 412-413 and 622: the reconciling ruling on P08-20 (dispatch codes; SYNTHETIC_RESOURCE stays) leaves line 412 unchanged and gives line 622 an explicit list; Q07-08 edits another phrase of lines 412-413. Both must apply to the same lines without contradiction."
+ },
+ {
+  "from": "orchestrator (note of the reconciling judge, packet r004)",
+  "ids": [
+   "P15-25",
+   "X-FIX-05",
+   "P01-24",
+   "P30-04",
+   "X-FIX-06"
+  ],
+  "relation": "MUST_AGREE",
+  "what": "The scale-fixture generator: the reconciling ruling on P15-25 places focus/data/scale_fixture.py with build_scale_fixture(n, seed=2601027) in prompt 06 section 4 and edits prompts/17 line 74 ('uses stage 06's `build_scale_fixture(n)`') and prompts/15 line 124. X-FIX-05 still asks the owner 'stage 06 or stage 01' for the same generator (P15-25's correction is its alternative (a) word for word; the judge thinks stage 06 can be settled without the owner, because stage 01 has neither the fixture store nor the dataset contracts). The third reading on P01-24 edits prompts/17 line 74 with a different text and should take the text of P15-25."
+ }
+]
