@@ -733,7 +733,7 @@ def _write_rpackets(clusters, per, kind):
     return 0
 
 
-def cmd_reconcile_select(per_group=4, per_cross=3):
+def cmd_reconcile_select(per_group=4, per_cross=3, dry=False):
     """out/consistency/to_reconcile.json (written by consist.py collect) -> reconciliation packets. Cases inside one folded
     difference ("in_group") and cases across differences are cut into separate packets. A case that already went into a
     packet (same ids) is not cut again; an in-group case whose group has a reconciling ruling by now is skipped."""
@@ -761,7 +761,25 @@ def cmd_reconcile_select(per_group=4, per_cross=3):
             if any(m in adj for m in g['members']) or e.get('needs_owner') or (e.get('class') == 'BEHAVIOR' and e.get('matter') in MAT):
                 return 'final'
         return 'third'
-    ing, cross = {'final': [], 'third': []}, {'final': [], 'third': []}
+    def level_x(gs):
+        """A family of cases across differences. A final judge settles it when a difference of the family waits for the
+        owner, when two or more of its differences carry a final ruling, when a difference without a final ruling
+        changes a plan, a score, a dollar figure, access or stored history, or when its only difference carries a final
+        ruling. With exactly one final ruling in the family a third reader settles it but may not change that ruling
+        ('mixed'; what cannot be settled that way is escalated). With none, a third reader settles it."""
+        nfin, owner, mat = 0, False, False
+        for g in gs:
+            e = render.effective(g, recs, adj, thr)
+            fin = any(m in adj for m in g['members'])
+            nfin += 1 if fin else 0
+            owner = owner or bool(e.get('needs_owner'))
+            if not fin and e.get('class') == 'BEHAVIOR' and e.get('matter') in MAT:
+                mat = True
+        if owner or mat or nfin >= 2 or (nfin == 1 and len(gs) == 1):
+            return 'final'
+        return 'mixed' if nfin == 1 else 'third'
+    ing, cross = {'final': [], 'third': [], 'mixed': []}, {'final': [], 'third': [], 'mixed': []}
+    xcases = []
     for c in cases:
         ids = []
         for x in c.get('ids', []):
@@ -778,13 +796,43 @@ def cmd_reconcile_select(per_group=4, per_cross=3):
                 continue
             ing[level([g])].append(([g], c.get('why', '')))
         else:
-            if ('DIF', tuple(sorted(ids))) in cut:
-                continue
-            gs = [G[i] for i in ids]
-            cross[level(gs)].append((gs, c.get('why', '')))
-    for lv in ('final', 'third'):
+            xcases.append((ids, c.get('why', '')))
+    # Cases across differences that share a difference are one family: one judge settles the family once, so that no
+    # difference is ruled on twice in different packets.
+    par = {}
+
+    def find(x):
+        par.setdefault(x, x)
+        while par[x] != x:
+            par[x] = par[par[x]]
+            x = par[x]
+        return x
+    for ids, _ in xcases:
+        for i in ids:
+            par[find(ids[0])] = find(i)
+    fam = {}
+    for ids, why in xcases:
+        f_ = fam.setdefault(find(ids[0]), {'ids': [], 'why': []})
+        for i in ids:
+            if i not in f_['ids']:
+                f_['ids'].append(i)
+        if why and why not in f_['why']:
+            f_['why'].append(why)
+    for f_ in sorted(fam.values(), key=lambda f_: (-len(f_['ids']), f_['ids'])):
+        ids = f_['ids']
+        if ('DIF', tuple(sorted(ids))) in cut:
+            continue
+        gs = [G[i] for i in ids]
+        why = f_['why'][0] if len(f_['why']) == 1 else '\n'.join('  (%d) %s' % (n, w) for n, w in enumerate(f_['why'], 1))
+        cross[level_x(gs)].append((gs, why))
+    for lv in ('final', 'mixed', 'third'):
         print('for a %s: %d case(s) inside one folded difference, %d case(s) across differences' % (
-            'final judge' if lv == 'final' else 'third reader', len(ing[lv]), len(cross[lv])))
+            {'final': 'final judge', 'third': 'third reader',
+             'mixed': 'third reader bound by the one final ruling in the case'}[lv], len(ing[lv]), len(cross[lv])))
+        if dry:
+            for gs, why in cross[lv]:
+                print('   %2d difference(s): %s' % (len(gs), ' '.join(g['id'] for g in gs)))
+            continue
         if ing[lv]:
             _write_rpackets(ing[lv], per_group, 'ONE DIFFERENCE, SEVERAL RULINGS')
         if cross[lv]:
@@ -849,9 +897,21 @@ def _write_cpackets(clusters, per):
     nb = max([int(m.group(1)) for m in (re.fullmatch(r'rbatch_(\d+)\.json', f) for f in os.listdir(d)) if m] or [0])
     first = nb + 1
     kind = 'DIFFERENT DIFFERENCES WHOSE RULINGS OR CORRECTIONS MAY NOT STAND TOGETHER'
-    for k in range(0, len(clusters), per):
+    chunks, cur, load_ = [], [], 0
+    for gs, why in clusters:                 # at most `per` cases and about nine differences to a packet
+        if cur and (len(cur) >= per or load_ + len(gs) > 9):
+            chunks.append(cur)
+            cur, load_ = [], 0
+        cur.append((gs, why))
+        load_ += len(gs)
+    if cur:
+        chunks.append(cur)
+    tog = []
+    tp = os.path.join(OUT, 'consistency', 'together.json')
+    if os.path.exists(tp):
+        tog = json.load(open(tp, encoding='utf-8'))
+    for chunk in chunks:
         nb += 1
-        chunk = clusters[k:k + per]
         with open(os.path.join(d, 'rbatch_%03d.json' % nb), 'w', encoding='utf-8') as f:
             json.dump([{'ids': [g['id'] for g in gs], 'why': why, 'kind': kind} for gs, why in chunk], f, ensure_ascii=False, indent=1)
         with open(os.path.join(d, 'rpacket_%03d.txt' % nb), 'w', encoding='utf-8') as f:
@@ -861,6 +921,16 @@ def _write_cpackets(clusters, per):
                     n, len(chunk), kind, why, ', '.join(g['id'] for g in gs)))
                 for g in gs:
                     f.write('\n' + compact_text(g, recs, done) + '\n')
+                ids_ = {g['id'] for g in gs}
+                ov = [t for t in tog if len(ids_ & set(t.get('ids', []))) >= 1 and len(t.get('ids', [])) > 1]
+                if ov:
+                    f.write('\n' + '-' * 112 + '\nEDITS OF THE SAME LINES ALREADY FOUND (for information: a checker found that these corrections edit '
+                            'the same lines and can be applied as ONE combined edit; they are not in dispute. Where your ruling changes '
+                            'one of these lines, keep the combined edit workable and say so):\n')
+                    for t in ov:
+                        f.write('- %s   %s lines %s: %s%s\n' % (', '.join(t.get('ids', [])), t.get('file', ''), t.get('lines', ''),
+                                                               str(t.get('why', '')).strip()[:900],
+                                                               ('   COMBINED: ' + str(t['combined']).strip()[:900]) if t.get('combined') else ''))
     print('new reconciliation batches: %s' % (' '.join('%03d' % k for k in range(first, nb + 1)) or 'none'))
     return 0
 
@@ -1050,7 +1120,7 @@ if __name__ == '__main__':
         sys.exit(cmd_same_as(apply='--apply' in a, third='--third' in a))
     elif a[0] == 'reconcile-select':
         sys.exit(cmd_reconcile_select(int(a[a.index('--per') + 1]) if '--per' in a else 4,
-                                      int(a[a.index('--per-cross') + 1]) if '--per-cross' in a else 3))
+                                      int(a[a.index('--per-cross') + 1]) if '--per-cross' in a else 3, '--dry' in a))
     elif a[0] == 'conflict-select':
         sys.exit(cmd_conflict_select(a[1], int(a[a.index('--per') + 1]) if '--per' in a else 3))
     elif a[0] == 'split':

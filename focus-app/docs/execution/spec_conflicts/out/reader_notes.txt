@@ -76,6 +76,43 @@ For the consistency pass:
 
 Nothing from memory was used.
 
+#### wf_024e4465-36d  reconcile:001
+(batch=001 needs_owner=0)
+notes: All four cases decided and saved (one ruling each, none needs the owner). Rulings are in <ledger>/out/adj/rwork_001/case1.json to case4.json and stored through consolidate.py adjudicate.
+
+CASE 1 (P02-06, reconciles P06-09): PARTLY, BEHAVIOR/HISTORY, recommend A (canonical identity tuple). Followed the final ruling: one defining sentence in docs/sql/00_SCHEMA_GUIDE.md and no YAML change. The third reader's rewrite of schema/tables/04_focus_source_runs.yaml line 14 is dropped, because more than thirty sibling FOCUS descriptions carry the same bar shorthand. The sentence is widened from "column descriptions" to reference pages and prompts, since prompts 16, 18, 20 and 23 use the shorthand too. Carried over the third reader's rewrite of DC-20 (docs/reference/09_DATA_SOURCES.md line 954) and the final ruling's rewrite of prompts/20 line 228. Confirmed that Gridiron ids really are literal bar-joins (prompt 24, sql/programmability/08_gridiron.sql, sql/tests/10_gridiron_test.sql), so the sentence exempts gridiron.* ids.
+
+CASE 2 (P02-07, reconciles P05-07 and R04-08): PARTLY, BEHAVIOR/HISTORY (earlier final rulings said INTERFACE), recommend BOTH_COMPATIBLE. No "=None" defaults in prompts/02 (line 256 forbids convenience defaults); the four-part forms in prompts/05 lines 85 and 237, 09 line 76 and prompts/21 line 168 are written out with all eight fields. D-07 (04 line 99), G01 (06 line 69) and schema 05 line 94 are left unchanged, so nothing is regenerated; one comment at prompts/02 line 82 says the two dates are D-07's effectivity. This drops the P02-07 final ruling's rewrite of D-07, G01 and the schema line.
+
+CASE 3 (P02-08, reconciles P21-05): STANDS, BEHAVIOR/HISTORY, recommend B (schema: PhaseKey = JobKey, kind, ordinal). "segment" is removed from PhaseKey in prompts/02 line 83 and prompts/12 line 115; prompts/21 lines 39-40 and 168-169 use PhaseKey(JobKey, PHASE_KIND, PHASE_ORDINAL). The third reader's version with a segment argument is dropped; its rewording of the line 39 lead (ids credited to stage 07) is carried over.
+
+SHARED LINE: prompts/21 lines 168-169 are edited by both P02-07 (job-key part) and P02-08 (phase-id part). Both rulings carry the identical combined replacement text; apply it once.
+
+CASE 4 (P03-06, reconciles R03-V01 and X-SET-05): STANDS, BEHAVIOR/ACCESS (the final ruling said INTERFACE), recommend A. Adds the FOCUS_ROLE row to prompts/03 section 4.2 with the registry's ten values and field Settings.role. No SPLIT: the two bundle-id settings raised by R03-V01 (FOCUS_GRADING_POLICY_ID, FOCUS_GRIDIRON_POLICY_ID) are the separate difference P03-15, whose third-reading correction already adds a row for them, so prompts/03 line 87 is not edited here. The preflight role list (prompts/03 lines 59 and 248) is left to P01-17. P05-10 also adds a row (FOCUS_ENV) after line 83; the order of the two rows does not matter.
+
+ORCHESTRATOR MUST KNOW - open conflict outside this packet: the final rulings R02-01 and P01-17 are both in force and decide the "rates" process role in opposite ways. R02-01 adds "rates" to docs/reference/03_POLICY_REGISTRY.md line 439 and 10_PIPELINE_AND_OPERATIONS.md line 170, and says the P03-06 row must carry it. P01-17 says "rates" is an operator session and not a FOCUS_ROLE value, and rewords 02_ARCHITECTURE.md line 42. They need one reconciling decision. The P03-06 correction is written to mirror registry line 439: ten values now, insert "rates" before "installer" if that decision adds it. My reading, not ruled here: R02-01's side fits the files better. 02 line 28 requires one role and its own login per process, 02 line 42 code-formats `rates` like the other role values (unlike the unquoted "producers" row), schema/roles.yaml defines focus_rate_loader, and the registry's credentials-match-role preflight check has no role to match that login against otherwise.
+
+Also seen, not ruled: prompts/03 line 94 lists "one login per process role (web, source, stager, signer, evaluator)", an incomplete parenthetical next to the ten roles.
+
+Memory: nothing from memory was used (the one indexed note concerns the disposable SQL Server, which this task does not start).
+
+#### wf_024e4465-36d  reconcile:002
+(batch=002 needs_owner=0)
+notes: All four cases are decided and saved (one ruling each, none needs the owner, no SPLIT). Ruling files: <ledger>/out/adj/rwork_002/case1.json, case2.json, case3.json, case4.json. Nothing under the specification root was touched.
+
+CASE 1 (P03-08, STANDS, B, INTERFACE): the ceiling is the policy key api.command_budget_max_seconds = 1800 (fixtures/policies/rebuild-v1.json 1113-1118, rank 4); the setting FOCUS_WORKER_MAX_BUDGET_SECONDS = 600 goes. Against the earlier final ruling, the default in prompt 03 line 100 becomes the registry's policy per-purpose budget (registry line 453), not the literal 30. With the earlier final ruling and against both third readings, the check at prompt 03 line 241 is split so a too-small budget keeps INVALID_BODY. Prompt 03 line 287 is now also corrected.
+
+CASE 2 (P03-09, STANDS, B = BUDGET_TOO_LARGE, INTERFACE): overturns the final rulings Y03-20 and Y03-V02 (INVALID_BODY on page-11 ownership). Reasons: the policy file's own entry names 10 §9 (C15) as the key's decision reference, and C15 carries the code; page 11's sentence belongs to the 600-second setting/schema-range ceiling that case 1 removes; page 11's error list is not closed (SHIFT_NOT_STARTED, SHIFT_ENDED, PLAN_NOT_OF_RECORD at line 286 are absent from lines 245-252). The fixture holds no code string, so this rests on the reference field; the ruling states the alternative edit set (page 10 lines 148/281, registry 216, prompt 20 lines 230/291/320) in its reason.
+
+CASES 1+2 TOGETHER: P03-08 and P03-09 carry ONE identical correction text (prompt 03 lines 100, 241, 287, 320; page 11 lines 251, 279-280, 284, 285); apply it once. P26-08 spans both differences and is covered by that text.
+ORCHESTRATOR - same lines in three saved rulings outside this packet: P01-14 (prompt 03 lines 100 and 240-241; page 11 lines 284-285), P03-10 (prompt 03 line 241; page 11 line 284) and R11a-14 (prompt 03 lines 100 and 240-241; registry 453). Both new rulings give the combined text with all three applied. Two stored texts are superseded by it and should point to P03-08: P01-14's single check at lines 240-241 (it would answer BUDGET_TOO_LARGE for a too-small budget) and P03-10's '1–600' on page 11 line 284 (it keeps the 600).
+
+CASE 3 (P05-04, STANDS, B, INTERFACE): both halves decided in one ruling. BLOCKED_SOURCE_FAILED -> BLOCKED_SOURCE (as both earlier rulings). UNKNOWN is added to the stage-05 enum and classify_status returns it for unlisted text, because the schema (05_focus_snapshot_work.yaml lines 105, 155) counts UNKNOWN among the status classes in a NOT NULL column and sql/tests/06 lines 13-15 store it. The third reader's correction is completed: prompt 05 line 242 comment, and line 239 (a duplicate-key job carries UNKNOWN). The final ruling P05-04 had left this half aside.
+
+CASE 4 (P07-01, STANDS, B = 3 people / cap 2, INTERFACE, no owner): follows the P07-01 final ruling and overturns P08-09's owner question; 00_INDEX line 23 gives the demo scenario 'exactly' to page 14. The coverage view (sql/programmability/07_workforce_eligibility.sql 348-350) tests qualification before the cap, so the reason stays CREW_UNQUALIFIED; X-FIX-09's ACTIVATION_CAP_BELOW_CREW and P08-09's option-(b) note are wrong. Correction: prompt 07 line 456 -> '3, caps 2'; page 07 line 691 -> '3 | 2 | 2', 'only A3-03 qualifies' (the earlier 'A3-02/A3-03' had no source); page 14 line 59 gains the shift-3 holdings and the PROD-B / QA shift-3 sizes. One fill-in is marked in the ruling: person 3's extra certificate is B (C would serve equally). The reason gives the one-line alternative should the owner prefer 4 people. Matter changed from PLAN to INTERFACE (demo data only). The 'QA-1' -> 'QA' edit in the old P07-01 ruling is dropped here; it stays with P07-02 / P08-07. No collision with P08-07 (page 14 lines 17, 58, 71, 72) or X-FIX2-04 (line 79), whose reasoning relies on page 14 having won here.
+
+Memory: nothing from stored memory was used (the one indexed note concerns a disposable SQL Server, not needed here).
+
 #### wf_0293a6b5-a09  sweep:Y07
 (unit=Y07 findings_total=8 complete=True)
 notes: Ledger findings Y07-01..08. Y07-01: the Seed column cites search.seed, but the policy key is optimizer.seed. Y07-02: unplaced jobs in the YAML vs unplaced phases in 05/06 at comparator order 6. Y07-03: the 90-day candidate retention cannot run, because the immutable triggers and the RetentionRun Kind list allow no candidate purge. Y07-04: CommitmentResult has 9 outcomes, but the /commitments task_outcomes lists 7. Y07-05: the example SourceReference in the YAML differs from 09's format (editorial). Y07-06: the S07 FirstUnknownReason codes differ from the ECONOMICS_MISSING/UNSUPPORTED_TERM list in 05 and PlanAircraftOutcome, with no mapping; MULTIPLE_CURRENT_MAPPING_REVISIONS is 34 characters, longer than varchar(32). Y07-07: test vector T8 expects NO_EFFECTIVE_TERM for an ambiguous term, while S07/09 use TERM_VERSION_CONFLICT. Y07-08: 05 says a missing authority makes the cost unknown, while S07/09 treat TERM_AUTHORITY_UNPROVEN as INFO only. Two out-of-unit observations, not recorded as findings, are in the done notes: the Turkish 787-8 unpriced pair, and the snapshot-projection purge not protecting the source-head snapshot. The memory note (SQL Server setup) was read and was not relevant.
@@ -371,6 +408,10 @@ notes: All 16 entries in the packet were judged: 10 CONFIRMED, 6 PARTLY (P07-05,
 #### wf_0b2276af-5db  verify:P07/2
 (unit=P07 judged=6 confirmed=5 refuted=1 added=0)
 notes: 4 CONFIRMED (17, 18, 20, 21), 1 PARTLY (22), 1 REFUTED (19). P07-19 refuted: prompt 06 rule 6 (stored-dataset readback, run rejected) and rule 8 (derived producer digest, capture FAILED) scope the two uses of DATASET_HASH_MISMATCH. P07-22 is only an ambiguity in the Status flag; the chosen superintendent is the same under both readings. P07-18 needs the owner: a dataset holding HR department and status rows would have to be added to the registry. Verdicts are in <ledger>/units/P07/verify2/v1.json; VERIFIED2.json written.
+
+#### wf_0b855f8d-6a9  judge:072
+(batch=072 judged=2 stands=2 partly=0 does_not_stand=0 needs_owner=0 overturned=0)
+notes: Both groups saved (consolidate: stored 2, rejected 0) from <ledger>/out/adj/work_072/rulings_072.json. P22-12: STANDS, recommend B (catalog line 209 gives A97 to stage 30 only); the two reports agreed on the side and differed only in the correction - I chose removing A97 from prompt 22 (lines 7, 29, 427), deleting the test row at line 372 and relabeling the static guard at line 373 to C52, C67; no same_as (P22-20 and X-ACC-12 are different differences). Q02-V01: STANDS, recommend B (the procedure must exempt the source-head snapshot; D-24 and the S05 table file settle it), matter HISTORY, no owner question. No same_as given: it is a different difference from Q06-07 (grace window) and Q02-10 (plan-reference window). For agreement with earlier rulings: (1) R10-22 lists same_as ["Q06-07","Q02-V01"], but after the split R10-22 stays with the grace-window difference, so its same_as to Q02-V01 should be dropped or read as covering only its part (2); no change of substance is needed. (2) Q02-10 and Y05-03 edit the same lines 68-69 of sql/programmability/09_retention.sql; my correction gives the one combined text (source-head clause + current plan head clause + plan accepted in last 30 days clause), which is compatible with both and with R10-22 part (2) (my clause 'sh.SourceRunId = s.SourceRunId' is equivalent to R10-22's join form). Nothing from memory was used.
 
 #### wf_0dfba487-a5d  judge:038
 (batch=038 judged=10 stands=8 partly=2 does_not_stand=0 needs_owner=0 overturned=1)
@@ -1055,6 +1096,30 @@ notes: The packet held only P30-17; I marked it PARTLY. Stage 22 already deliver
 (unit=P30 judged=16 confirmed=15 refuted=1 added=0)
 notes: 13 CONFIRMED, 2 PARTLY, 1 REFUTED. P30-15 refuted: N (nightly/opt-in) evidence for A70 fits the opt-in 100/150/300 runs. PARTLY: P30-11 (a first baseline can be committed, but how to make it is unspecified) and P30-12 (editorial clash of C-ids). P30-01 needs the owner: map the eleven solver statuses onto the six the schema stores, or widen the column. Verdicts are in <ledger>/units/P30/verify1/v1.json and <ledger>/units/P30/verify1/v2.json.
 
+#### wf_20da36b2-f61  groups:01
+(chunk=01)
+remarks: All 5 cases are in <ledger>/out/consistency/groupsv_01.json, and the file loads with 5 objects. One case is REAL: P01-20. Its two third readings put the consumer-scan test in different stages (31 against 01) and handle the live-gaps test differently (keep l.286 and add the new test in stage 06, against rename l.286 in stage 01). Four cases are COVERED: P01-14, P01-17, P02-01 and P02-04. For P01-17 the shown ruling needs R02-V01's extra edit to prompt 03 line 106 (also: R02-V01). In P02-01 the two rulings word the prompt 02 replacement differently but set the same rule (SHIFT_FORWARD and FIRST_OCCURRENCE); P02-01's correction is the more complete one.
+
+#### wf_20da36b2-f61  groups:02
+(chunk=02)
+remarks: Verdicts are in <ledger>/out/consistency/groupsv_02.json (5 objects; the file loads). COVERED (2): P02-05 shows P02-05 with no "also"; P02-14 shows P02-14 with "also" P06-02 (adds the prompts/07 L317 calendars_cs rename) and P12-10 (sends prompt 12's node-level edges to graph). REAL (3): P02-06, because P02-06 says no YAML change is needed while P06-09 rewrites YAML L14 and 09 L954, and the class differs (BEHAVIOR vs EDITORIAL). P02-07, because P05-07 adds =None defaults to JobKey in prompt 02 while P02-07 passes all eight fields explicitly, and R04-08 says to leave D-07 L99 as it is while P02-07 rewrites it. P02-08, because P21-05's replacement text for prompt 21 L40/L168 keeps segment, and its L39 edit (which stage the ids are credited to) is left undecided by P02-08.
+
+#### wf_20da36b2-f61  groups:03
+(chunk=03)
+remarks: Verdicts written to <ledger>/out/consistency/groupsv_03.json (5 objects; the file loads). COVERED: P02-18 (show P02-18) and P03-10 (show P03-10; its upper bound of 600 must follow group P03-08). REAL: P03-06, because R03-V01's missing FOCUS_GRADING_POLICY_ID and FOCUS_GRIDIRON_POLICY_ID rows are decided by no ruling (I checked prompt 03 line 87 against registry line 450); P03-08, where the rulings set a different default at prompt 03 line 100 and treat line 241 differently; P03-09, where the rulings choose BUDGET_TOO_LARGE in one case and INVALID_BODY in the other.
+
+#### wf_20da36b2-f61  groups:04
+(chunk=04)
+remarks: I wrote <ledger>/out/consistency/groupsv_04.json; it loads and holds 5 objects. One case is REAL: P03-24. Its two third readings write different text for prompt 03 L147-148. P03-24's exception takes cancel_run out of every rule-8 check, CSRF and grants included. X-API-23's keeps cancel_run under the idempotency checks, and only X-API-23 corrects A167 (13 L275). Four cases are COVERED. P03-16 is shown with also P24-20, for the 12_GRIDIRON L937 P-06 edit. P04-12 is shown with no also. P04-15 is shown with no also. For P04-22, P26-01 is shown instead of P04-22 because it is more complete: it also corrects the error code 229 to 230/229.
+
+#### wf_20da36b2-f61  groups:06
+(chunk=06)
+remarks: 4 COVERED, 1 REAL. P07-01 is REAL: P07-01 settles PROD-A shift 3 at 3 people/cap 2, while P08-09 sends it to the owner with default 4/cap 3, and their edits to the same lines conflict. P06-01 is shown with P11-11 in 'also' for the docs/reference/09 line 159 edit. Output: <ledger>/out/consistency/groupsv_06.json
+
+#### wf_20da36b2-f61  groups:05
+(chunk=05)
+remarks: Wrote 5 verdicts to <ledger>/out/consistency/groupsv_05.json; the file loads and has 5 objects. P05-04 is REAL. The final ruling only renames BLOCKED_SOURCE_FAILED to BLOCKED_SOURCE. Adding UNKNOWN, and making classify_status return UNKNOWN instead of None, is decided only by a third reading, and that correction leaves prompt 05 line 242 stale. The other four are COVERED. P05-01 is shown with X-NUM-03 in "also", for the 09 line 19 edit. P05-06 is shown as P06-08 with P02-03 in "also", for the digest-to-digest_id edits in prompts 14 and 15. P05-10 and P05-17 are shown with nothing in "also".
+
 #### wf_21f61842-286  third:002
 (batch=002 judged=10 stands=8 partly=0 does_not_stand=2 needs_owner=0 overturned=0)
 notes: All 10 rulings are saved in <ledger>/out/adj/twork_002/rulings.json, and consolidate accepted every one. I agree with the second reader on all 10, so nothing is overturned. X-SET-10 and R04-04 do not stand: the second reader's refutations are correct.
@@ -1243,6 +1308,14 @@ Same difference, all checked by me:
 Additions to the corrections:
 - P28-13: line 7 of 12_GRIDIRON.md also says 'proposed A101–A110'. I added it to the correction.
 - P28-18: sql/tests/10_gridiron_test.sql line 146 uses TEAM_SHIFT_UNSCORED only as a filler value. Changing it is optional.
+
+#### wf_2eb1fbff-103  third:077
+(batch=077 judged=1 stands=1 partly=0 does_not_stand=0 needs_owner=0 overturned=1)
+notes: SL-02: changed the second reader's PARTLY to STANDS. Their objection was only that the proposed fix for prompt 25 was incomplete, which is a problem with the correction, not with the difference itself. Recommend side B (prompt 03 builds Services and its field is named repositories), class EDITORIAL. It does not need the owner. Prompt 25's weekly worker sketch (lines 220-227) also reads services.gridiron_policy, services.scope and services.idempotency_key, which Services does not have. No group in this packet covers that; the orchestrator should check whether another group already does. Rulings saved in <ledger>/out/adj/twork_077/rulings.json.
+
+#### wf_2eb1fbff-103  third:076
+(batch=076 judged=2 stands=1 partly=1 does_not_stand=0 needs_owner=0 overturned=0)
+notes: Both rulings saved in <ledger>/out/adj/twork_076/rulings.json. X-FIX2-02 is PARTLY. "E5" is only a label, but the fixture page never gives the record id that the schema, the SQL tests and prompt 11 need (50501). The 50502 shortage on line 1306 is a different difference (P11-21), so same_as was not set. SL-01 STANDS: plan_id is also never computed in the prompt 19 sketch, and the correction adds that step. Neither group needs the owner.
 
 #### wf_3535e857-596  third:039
 (batch=039 judged=10 stands=9 partly=1 does_not_stand=0 needs_owner=0 overturned=0)
@@ -1508,6 +1581,30 @@ coverage: Read all of docs/reference/16_SCORING_LAB_TESTING_GUIDE.md (§0–§15
 (unit=R16 judged=9 confirmed=8 refuted=1 added=0)
 notes: 6 confirmed, 2 partly confirmed, 1 refuted, 0 added; all 9 verdicts saved. R16-08 refuted: the import check in prompt 01 §6.4 already enforces the lab boundary. R16-06 partly: the scan-failure part is refuted (the lab only receives --out), but FOCUS_LAB_PRIVATE_DIR is still missing from the 03 §7 allowlist. R16-07 partly: prompt 30 already runs EX4-EX6, but no best-response command appears in either 16 §13 or prompt 30. Owner decisions needed: R16-02 (SC3 all-misses variant at rate 0.30), R16-03 (EX2 too small for the 30 team-week rule), R16-04 (pilot labels per team-week or per team-shift).
 
+#### wf_40cdb14e-b95  groups:08
+(chunk=08)
+remarks: I wrote 5 verdicts to <ledger>/out/consistency/groupsv_08.json; the file loads and holds 5 objects. COVERED (3): P08-19 (show P08-19), P09-02 (show P09-02), P09-07 (show P09-07); none needs an 'also'. REAL (2): P08-20 and P10-01. P08-20: R06-06 keeps SYNTHETIC_RESOURCE and adds it to prompt 19's dispatch list. The unseen reports P08-V01 and X-RC-01 replace it with NOT_EXECUTABLE_CAPABILITY in 07 lines 412 and 622, so the code names differ. P10-01: the three final rulings agree on the outcome but give three different replacement texts for schema 05 line 76. Only P10-01 also changes 09 line 851, and 09 lines 852 and 944 keep the 'admitted' wording.
+
+#### wf_40cdb14e-b95  groups:07
+(chunk=07)
+remarks: All 5 cases have a verdict; the file loads with 5 objects (<ledger>/out/consistency/groupsv_07.json). COVERED (2): P07-09 (show P07-09) and P08-03 (show P08-03). REAL (3): P07-08: P07-08 keeps ROSTER_TEAM_MISSING in the line-917 gap row while R07b-04 drops it, and the unruled reports R09b-04 and R09c-04 bring in the ROSTER_TEAM_MISSING-as-note point and the missing ASSIGNMENT_FEED_EMPTY and TEAM_INFERENCE_STALE rows. P07-12: no ruling in the group adds TEAM_INFERENCE_STALE to 09 §8. P08-02: R07b-07 adds a second, true-substitution job (A244) to 14 line 78, where P08-02 and R07a-07 keep 'one job' and also edit line 90. No case was NOT_SAME.
+
+#### wf_40cdb14e-b95  groups:10
+(chunk=10)
+remarks: Verdicts are in <ledger>/out/consistency/groupsv_10.json (5 objects; the file loads). Four cases are COVERED, each shown by its own report: P12-06, P12-07, P14-01 and P14-08. In P14-08 the two final rulings differ only by the synonyms 'value' and 'text'. One case is REAL: P14-12. The two rulings there write different replacement text for the stage 14 evidence sentence at prompts/14_ECONOMIC_OBJECTIVE.md line 578: one keeps an objective_status from a unit fixture in stage 14's evidence, the other moves it to stage 15. Both also leave open whether test_t16 and test_a44 move or only get a note, and neither touches 'sixteen vectors' in the same sentence.
+
+#### wf_40cdb14e-b95  groups:09
+(chunk=09)
+remarks: All 5 cases are written to <ledger>/out/consistency/groupsv_09.json, and the file loads with 5 objects. Four are COVERED and one is NOT_SAME. P10-02: show Y05-02, not P10-02, because only Y05-02 was written in sight of R09a-05 and decides its CS_SOURCE_TIMEZONE_MISSING sub-claim; the corrections are identical. P11-02: show P11-02; both third readings make the same two edits. P11-12: show R06-04, whose correction contains P11-12's edit to 09:914 plus the 06:290 and prompt 11:647 edits the unruled reports ask for; I checked those lines in the specification. P11-26: show P11-26, with Y05-08 in also for its extra edit to 06:282. P11-21 is NOT_SAME: split X-FIX2-02, which is about the 1305 shortage (E5 against record 50501), a different conflict from the 1306 rows.
+
+#### wf_40cdb14e-b95  groups:11
+(chunk=11)
+remarks: All 5 verdicts are written to <ledger>/out/consistency/groupsv_11.json (the file loads; 5 objects). REAL (3): P15-01, P15-02, P15-25. P15-01: the two status mappings differ for INFEASIBLE and CANCELLED. P15-02: the rulings write different text on the same lines, one keeping 'for lack of capacity' and the others dropping it; P15-03 asks a related but separable question on overlapping lines. P15-25: the added stage-06 row names a different module path and signature (focus/fixtures/scale.py with (n) against focus/data/scale_fixture.py with (n, seed)). COVERED (2): P15-07 (show X-MOD-02, also none) and P15-08 (show P15-08, also X-MOD-01 for its extra edit to 02_ARCHITECTURE line 72).
+
+#### wf_40cdb14e-b95  groups:12
+(chunk=12)
+remarks: Verdicts are in <ledger>/out/consistency/groupsv_12.json (5 objects; checked that it loads). COVERED (3): P16-06 (show P16-06), P18-05 (show R06-08), P18-09 (show P18-09). REAL (2). P17-08: the rulings differ in class and finding. P17-08 rules EDITORIAL, PARTLY (no behaviour changes); P30-08 rules BEHAVIOR, STANDS (it changes the budget ceiling). Their line 208 texts also differ on keeping 'repair <= 2 min'. P18-08: the shown P20-15 corrects only prompt 20, so the P18-08 third reading's prompt 19 edits would be needed too. Beyond that, the unruled P19-03 sends DETACHED/READBACK on prompt 20 line 37 to validate_artifact, while P20-15's replacement leaves them under validate/validate_stored. That stays undecided.
+
 #### wf_45eb8b44-09b  synthesize:reconciliation
 notes: File written: 437 lines, about 136 KB, with the required sections plus one extra section ("Places where the specification disagrees with itself", 19 items, both sides by file and line, none resolved). 199 findings (175 investigator + 24 added by the verifier): 95 differ, 104 covered; 52 owner questions in four groups, each with its default.
 
@@ -1654,6 +1751,10 @@ Points for the consistency pass:
 - P04-10 and P04-09 both touch prompt 04 line 45 and page 10 lines 210-212; the two corrections do not overlap textually (210 vs 211-212).
 - Memory: nothing from memory was used; nothing new worth saving.
 
+#### wf_4d5f3b01-109  letters:02
+(chunk=02)
+remarks: I checked all 40 entries and found no problems, so <ledger>/out/consistency/lettersv_02.json is an empty array (it loads, length 0). In every entry the basis supports the recommended letter, and the correction edits the other side, or adds the missing text when the other side is an absence. In a few entries the correction also adds a clarifying clause to the recommended side (P14-06 at 09 line 831, R07a-01 at schema line 269); that is allowed. Two small things that are not problems: in X-DEC-11 the side is quoted from line 382 but the correction cites line 383, and in WB-23 the new cell repeats fixture_default for the two other keys in that row. I did not need to open the specification.
+
 #### wf_4e82a3bb-815  sweep:X-CLI
 (unit=X-CLI findings_total=19 complete=True)
 notes: 19 findings (X-CLI-01..19), 18 BEHAVIOR and 1 EDITORIAL: migrate flags vs subcommands; preflight --role list (prompt 03 'worker'); 'rates' role missing from FOCUS_ROLE; read-model --rebuild vs project --rebuild; dispatch-check --assignment vs --action; evaluate --shift vs --shift-id; no stage builds the retention CLI that CI runs; GRIDIRON_PLAYER_EVIDENCE missing from the catalog's retention kinds; mcp-catalog listed but never built; explain --candidates count vs ids; benchmark suite 'pipeline' missing from the catalog; benchmark --complete-scope (stage 15); exit code 1 vs 2 for a verification mismatch; acceptance A01-A100 vs A101+; CI job sql-verify vs sql_server; schema job without --strict; pytest marker sqlserver vs -m sql; performance-ledger arguments; about 20 stage-built commands missing from the catalog. 21 candidates dropped: 8 prose misparses, validate_plan.py (stage 18 builds it), 12 flags that stages add without contradicting the catalog.
@@ -1715,6 +1816,10 @@ notes: X-RC-V01 is confirmed (BEHAVIOR, MONEY, recommend B). The column descript
 #### wf_4e82a3bb-815  verify:P05/added
 (unit=P05 judged=1 confirmed=1 refuted=0 added=0)
 notes: P05-V01 confirmed: stages 05-12 mark and select SQL tests with the pytest marker sqlserver, while prompt 31 selects with -m sql (lines 176, 372, 447). The first reader's fix was incomplete. Prompt 30 line 303 and prompt 31 line 424 also mark tests `sql`, so the correction now covers them too. needs_owner is false. Verdicts: <ledger>/units/P05/verifyV/v.json
+
+#### wf_55b2f337-164  mopup:SL
+(unit=SL judged=2 confirmed=2 refuted=0 added=0)
+notes: SL-01 CONFIRMED (BEHAVIOR/INTERFACE, recommend B, settled by schema 09): prompt 19's freeze_goals(payload, policy) cannot produce GoalId, UnitId or FrozenGoal.plan_id. These depend on the plan id (stage id, content sha, key id), which the payload cannot hold. The fix is to add a plan_id parameter. SL-02 PARTLY (EDITORIAL/INTERFACE, recommend B): the name mismatch between services.repos in prompt 29 and repositories in prompt 03 stands. The prompt-25 part of the correction is incomplete: its sketch (lines 220-228) also uses services.scope, gridiron_policy and idempotency_key, and Services (prompt 03 line 58) has none of these. Two possible contradictions I saw but did not add to the ledger: docs/reference/02_ARCHITECTURE.md line 59 names the field 'policies' where prompt 03 line 58 says 'policy'; prompt 19 line 115 calls canonical_plan_bytes(cand) while line 41 declares (candidate, tiers). Files: <ledger>/units/SL/verifyM/v1.json and <ledger>/units/SL/verifyM/summary.json.
 
 #### wf_586ec617-dea  sweep:Y01
 (unit=Y01 findings_total=15 complete=True)
@@ -1964,6 +2069,10 @@ Found while ruling, not in this packet:
 
 Memory: nothing from memory was used; the one stored note (disposable SQL Server) was not relevant, as no SQL Server was started.
 
+#### wf_6c6c4fba-151  third:078
+(batch=078 judged=1 stands=1 partly=0 does_not_stand=0 needs_owner=0 overturned=0)
+notes: SL-03 STANDS, BEHAVIOR/INTERFACE, B (stage 03 builds Services), no owner question. The correction also fixes prompt 20 line 197, which calls run_closed_weeks(as_of) with no services or run key. Related groups P03-19 (policy vs policies) and SL-02 (repos vs repositories) are separate differences, so they are not marked same_as. Saved at <ledger>/out/adj/twork_078/rulings.json.
+
 #### wf_6f131c64-e28  judge:028
 (batch=028 judged=10 stands=7 partly=3 does_not_stand=0 needs_owner=0 overturned=4)
 notes: All 10 rulings saved (rulings_a/b/c.json in <ledger>/out/adj/work_028; consolidate.py rejected none). No group needs the owner: each is settled by a higher-ranked source.
@@ -2059,6 +2168,32 @@ Correction location changed: X-RC-05 - CS_SOURCE_TIMEZONE_MISSING belongs on the
 same_as set: Q12-07 = R09a-12; X-DEC-09 = P20-08, R10-05, Q03-02 (all acceptance-time vs finalize-time under R-15; X-DEC-09's correction covers all of them); P20-08 = X-DEC-09, R10-05; Y05-01 = Q02-01, P10-01. Y02-06 was deliberately not marked same as P21-01 (P21-01 covers several renamed codes).
 
 Extra wording alignments recorded inside corrections: Y02-13 also aligns A244 (13 line 325) and 07 line 736 ('a group without ApprovalRef' -> 'a row without ApprovalRef'); X-DEC-09 notes that 10 line 120 and A81 are covered by D-26's declared reading of 'accepted' and need wording changes only. The policy key observations.plan_of_record_rule that R-15 says names the reading was not found by a grep of fixtures/policies/rebuild-v1.json (not investigated further; outside this packet).
+
+#### wf_6ff0c8b6-ce1  reconcile3:012
+(batch=012 needs_owner=0)
+notes: CASE 1 (group R12a-09, which reconciles R12c-04, R13c-08 and X-ACC-08): the difference STANDS. It is EDITORIAL, matter NONE, recommend B (the acceptance catalog), and the owner is not needed. I took the wider scope of R12c-04's third reading over R12a-09's, which covered page 12 only. Neither third reading covered the following stale 'proposed' wording, so I added it: the header lines of prompts 09 (line 7), 10 (line 9), 11 (lines 11-12) and 12 (line 12); prompt 25 lines 7 and 371-372; and prompt 28 lines 296 and 313. Prompt 28 line 314 ('the proposed OD-20') is about an owner decision, not an acceptance case, so I left it unchanged. I kept the A221-A237 part of X-ACC-08 in this group rather than splitting it off: it is the same stale wording measured against the same catalog. For the orchestrator: the related groups P24-18 (prompt 24's 'proposed' A101-A103, A109, A110) and P25-07 (prompt 25 and page 12 calling A104-A107 'proposed') are in substance the same difference and edit the same lines (prompt 24 lines 8 and 378; prompt 25 lines 7-8 and 371-372; page 12 lines 7 and 827). Fold them into R12a-09, or make their corrections use exactly the replacement text in R12a-09's correction. The ruling is saved in <ledger>/out/adj/rtwork_012/case1.json; the consolidate tool stored it with 0 rejected.
+
+#### wf_6ff0c8b6-ce1  reconcile3:011
+(batch=011 needs_owner=0)
+notes: I saved 4 rulings, all STANDS with needs_owner false, through consolidate.py adjudicate --third. The files are in <ledger>/out/adj/rtwork_011 (c1.json to c4.json).
+
+CASE 1 (P01-20, reconciles X-TEST-10): The registry page outranks prompt 01, so prompt 01 l.283 and l.284 take the registry's test names. The renamed l.284 test also covers unknown authority labels.
+- Live gaps: I follow P01-20. Prompt 01 l.286 (the Policy.live_gaps() unit test) stays as it is. The registry's live-admission test goes into prompt 06 section 9, because stage 06 builds admission. The registry heading at l.653 now says so.
+- Consumer scan: I follow neither ruling fully. The scan is written at stage 01 (as X-TEST-10 had it), and a module not built yet is reported as pending. Prompt 31 adds a release check that fails on any key still pending, so a never-built module cannot pass for good. The registry l.656 gets the same note.
+- Which module is named for the Gridiron keys is left to group X-POL-V01.
+
+CASE 2 (P03-24, reconciles X-API-23): I rewrote prompt 03 rule 8 (l.147-149) as one text. cancel_run is exempt only from the idempotency check, the run insert and the 202. Every other check (origin, content type, CSRF, grants, schema, scope) still applies. Acceptance case A167 (13 l.275) is corrected as X-API-23 proposed.
+- The ruling does not settle who updates the run status (group P03-26), the reply body (group X-API2-04) or the common idempotency_key rule at 11 l.273-274 (group WB-28). That last rule still needs its own fix.
+
+CASE 3 (P14-12, reconciles P15-04): Prompt 14's gate line l.574 is deleted. Its copy of test_a44 is dropped, because prompt 15 l.380 already has the same test.
+- T16 is the same scenario, so prompt 14 now says that T16 is proved by stage 15's test_a44 and is not written in stage 14.
+- "Sixteen vectors" becomes T01–T15 at l.504 and l.577.
+- The stage-14 evidence now records the cost-steering states of test_a76. The "full on the demo fleet" expectation moves to stage 15's evidence (prompt 15 l.434).
+- The orchestrator must make group P14-11's edits to prompt 14 l.574 and l.578 (the objective vs objective_status name) give way to this deletion and replacement. P15-05 no longer needs to fix the flags on l.574, because that line is gone.
+
+CASE 4 (R09c-13, reconciles SA-01): I recomputed the spreads from the fixtures and got 2.1628x over the whole table, 1.8275x over the 26 priced pairs of the 12 customers, and 1.57499x over the 17 priced pairs with open orders. The chosen text uses two decimals: 1.83x and 1.57x. SA-01's 1.58x rounds the wrong way, and R09c-13's 1.6x/1.8x mixes precisions with the 2.16x already on the page. I wrote one text for 09 l.929, 09 l.955 and 04 l.563.
+
+No SPLIT or SAME findings. Nothing for memory.
 
 #### wf_7231b1bb-a2b  mopup:SK
 (unit=SK judged=5 confirmed=5 refuted=0 added=0)
@@ -2599,6 +2734,42 @@ Files are in <ledger>/units/SK/notes_10/: mentions.md and result.md.
 (chunk=09 mentions=35 already_recorded=27)
 notes: SK-04 came from sweep:X-ACC2, which called it too weak to record. Prompt 31's register lists evidence kind S for A17, A65 and A85, but no SQL Server test in prompts 09, 22 or 29, or in sql/tests, carries those cases. The same note also named A05, A07 and A49; those three are not a difference, because sql/tests/01 and 03 carry them. SK-05 also came from sweep:X-ACC2: the register leaves out S for A62, A92, A99, A229, A230 and A232, although prompts 11, 21, 23 and 24 (and sql/tests/10) have SQL Server tests tagged with them. Both are EDITORIAL, the same kind of mislabel as X-ACC2-06, and judge() ignores evidence kinds. Item 1 counts once as added, even though part of it (A05, A07, A49) is not a difference. The 7 not-a-difference mentions are: the LG-05 evidence list (not stated to be exhaustive), DEC-31 appearing in two bundles, the policy vs POLICY spelling, D-21's role families, page 16's 100*O/D charge (O already includes oos_rate), the unavailable-attribute map values, and the D-21/LG-03 count (only LG-03 vs roles.yaml is a real difference, already recorded as R04-07). Most of the read:S01-S12 slice notes repeat differences the ledger already holds. Files are in <ledger>/units/SK/notes_09: mentions.md, result.md, f1.json, f2.json. No memory notes were used.
 
+#### wf_8d804a93-b11  requests:12
+(chunk=12)
+remarks: I wrote the 36 objects to <ledger>/out/consistency/requests_12.json, and the file loads as valid JSON. Clashes between packets: judge:031 set X-DEC-09 = P20-08, R10-05, Q03-02, but judge:032 kept X-DEC-09 separate from Q03-02. I extracted both notes. P21-01 also turns up in third:063, third:069 and judge:031. Uncertain items: (1) third:014 gives its pairs under the heading "Same difference:" and never says same_as was set. I included P03-12=P04-11 and P03-24=X-API-23 anyway, so they may be duplicates of links already applied. (2) judge:068 calls X-MOD-24=P20-21 and P24-20=P03-16 "same_as links to review". I extracted them because P20-21 had no ruling yet and P24-20 carries an extra edit. (3) judge:063 says P26-14 leaves the DENY sentence to P04-22. I recorded that as SPLIT, though it is close to a scope note. (4) judge:057's P30-04 already had same_as set to X-FIX-06 and P15-25. I extracted it because neither of those had been ruled and the note asks that the corrections match. (5) In judge:031's X-RC-05 entry, the group that corrects line 619 of 05_focus_snapshot_work.yaml has no ledger id, so I described it in "what" instead. I skipped the requests to check whether something is in the register: PolicyId, OPT-06, collect_week_evidence, services.repos, worker_scenario and /sim.
+
+#### wf_8d804a93-b11  requests:11
+(chunk=11)
+remarks: Output is in <ledger>/out/consistency/requests_11.json (51 objects, loads as JSON). One judgement call to check: some notes list duplicate pairs without saying whether same_as was set. These are third:001, third:002, third:039, third:057, third:067, third:071 and the R09c-15/Q12-03 pair in third:073. I extracted them as SAME_DIFFERENCE, and each object's "what" says the link may not have been set. Pairs the notes call "same_as set", "same_as links" or "Duplicates (same_as)" were skipped. Possible collisions between notes that no note states itself: (1) The rebuild-v1 hash. judge:060 says the WB-15 fix changes only the content hash and no rebuild-v1 hash is pinned (third:051 agrees). third:053 says the P05-05 fix (WB-15 = P05-05) changes the policy hashes pinned in ROOTS. (2) The --strict flag. third:005 rules X-CLI-16 recommendation B, and third:043 rules R10-19 PARTLY/BOTH_COMPATIBLE, but the two are same_as. (3) The consumer-scan test. third:001 proposes moving it to stage 31, while third:002 has the X-TEST-10/P01-20 fix add it to prompt 01. judge:060 treats the stage-01 scan at 03 l.656 as binding for WB-09. (4) Schema line 374. judge:061 (P11-14) and third:004 (X-RC-03, same_as P11-14) both flag the CERT_REQUIREMENTS_UNKNOWN example at 09_focus_publication.yaml line 374. Each names only one id, so I did not extract them. third:004 includes the fix in the correction; judge:061 leaves it out of the ruling. (5) X-DEC-04 effect class. third:004 rules bundles win (INFO for OD-11/12/14/16/18-21); judge:061 assigns the BLOCKS_EXECUTABLE effect on the same 09 lines to P01-04/X-DEC-04.
+
+#### wf_8d804a93-b11  requests:13
+(chunk=13)
+remarks: I wrote 43 requests from 30 notes to <ledger>/out/consistency/requests_13.json. Judgement calls:
+(a) Three entries were included even though the link was already set, because each note adds a caveat. third:070 says P18-04 and X-RC-15 edit the same line. judge:055 warns that the side labels are swapped across P10-02, X-RC-V01 and Y05-02. third:038 says WB-24 and R10-16 both edit rebuild-v1.json. That third reading is loose: the note may only mean each fix must update the page and the JSON file together.
+(b) Not extracted, but possible collisions:
+- third:042 set X-CLI-10 same_as P29-05, while third:030 says the two are NOT the same difference.
+- RSG-01 (judge:054) and X-RC-17 (third:068) are linked same_as, and both renumber THROW sites with different site lists.
+- Q05-03 is same_as Q06-01 and Y12-13, but its correction may lack line 226 of sql/tests/09, which third:074 added.
+- third:042's R10-15 avoids changing rebuild-v1.json because that would change its hash, while third:038's WB-24 and R10-16 corrections do change it.
+(c) Statements that two groups are DIFFERENT differences were not extracted: WB-28 vs P03-24, X-API-23, X-API2-04 and P03-26 (third:044), and P20-21 vs X-MOD-24 (third:062).
+(d) Not extracted:
+- notes:09 calling SK-04 and SK-05 the same kind of mislabel as X-ACC2-06.
+- 'already recorded' id lists in notes:07, 08 and 10.
+
+#### wf_8d804a93-b11  requests:14
+(chunk=14)
+remarks: Read all 19 entries. Four of them (requests:07-10) were empty placeholders. Output: <ledger>/out/consistency/requests_14.json, 29 objects, loads as valid JSON.
+
+Conflict inside this chunk: third:033 ruled Q05-05 following X-28 (CLAIM_EVIDENCE_REQUIRED, same_as R04-01), but judge:070 ruled Q05-05 A (EVIDENCE_REQUIRED, matching R04-02). This is noted in the judge:070 object.
+
+Judgment calls:
+- I included third:023's P15-25/X-FIX-06/P30-04 link and judge:071's RSG-02/P02-05 even though same_as was set in the ruling. The first is needed to reconcile with the X-FIX-05 owner question (third:032); the second because the note says P02-05's correction already carries the same edit.
+- I left out the P15-06=P30-13 duplicate from third:022 because third:032 set that link.
+- I included two single-id objects (third:022 P14-17 weight-state spelling, judge:066 P07-21 census key) because they flag rulings that may collide with others.
+- I left out judge:058 Y14-07: it depends on rank judgment but names no second id.
+- Possible collision not stated in any note: third:020 P11-10 and third:021 P12-13 both add query methods to prompt 06's DispositionBook. I mentioned it in the P12-13 object.
+- I did not put X-28 (a decision) and P29-* (a wildcard) in the ids lists; both are named in "what".
+
 #### wf_8e5e97c7-139  sweep:X-NUM
 (unit=X-NUM findings_total=5 complete=True)
 notes: 5 findings recorded:
@@ -2862,6 +3033,100 @@ Files are in <ledger>/units/P26/verify1: v1.json, v2.json, summary.json.
 (unit=P24 judged=1 confirmed=1 refuted=0 added=0)
 notes: P24-V01 is confirmed, and the problem is wider than reported. Pages 10:194 and 02:84 limit the acceptance runner to A01-A100. Page 13 numbers cases up to A250, not only A101-A110, and prompt 31 judges every case. I changed the correction to an open range (A101+) because the first reader's "A01-A110" would also be stale. needs_owner is false: page 13 owns the case ids.
 
+#### wf_912c0be7-5cc  groups:26
+(chunk=26)
+remarks: I read all 5 cases and found 4 COVERED and 1 REAL. COVERED: WB-01 (shown WB-01, which keeps the keys; the rulings of WB-07 and the others are noted per case), WB-07 (shown WB-07, a superset of X-POL-10), WB-08 (shown WB-08, identical to X-DEC-03) and WB-18 (shown X-DEC-07). REAL: X-API-20. Both its rulings store failed with error code TIMED_OUT, but the final ruling changes the result status at line 185 to failed and line 187 to completed. The third reading keeps the result status TIMED_OUT, shows it in the receipt at line 257, and leaves line 187 as it is. Output: <ledger>/out/consistency/groupsv_26.json (it loads and holds 5 objects).
+
+#### wf_912c0be7-5cc  groups:25
+(chunk=25)
+remarks: Wrote 5 verdicts to <ledger>/out/consistency/groupsv_25.json (the file loads and has 5 objects). Three are COVERED: R11b-08 (show X-SET-08, whose correction contains R11b-08's and adds registry line 465 and page 10 lines 158/278), R12a-08 (show Y14-14) and R12b-01 (show Q08-09). Two are REAL. R12a-09: the header lines of prompts 09 (l7), 10 (l9), 11 (l12) and 12 (l12), recorded only by the unruled report X-ACC-08, are touched by no ruling. RSG-01: X-RC-17 rewrites page 12 line 594 and prompt 24 line 295 differently (message code instead of listed numbers), and prompt 25 lines 255-256 would go stale under RSG-01, which renumbers usp_AdvanceWeek's lock from 52001 to 52006 without editing them.
+
+#### wf_912c0be7-5cc  groups:27
+(chunk=27)
+remarks: One case is REAL and four are COVERED. X-FIX-07 is REAL: both rulings insert a different row at the same place in prompts/05 §4. The third reading covers SOURCE and LANDING datasets and adds an 'extend, never re-create' rule. The final ruling on P05-20 names a seed, edits line 39 and adds the 19 census rows to page 14. X-MOD-24, X-NUM-04, X-TEST-18 (shown: P31-10) and Y02-09 are COVERED with an empty 'also' list. The file loads with 5 objects: <ledger>/out/consistency/groupsv_27.json
+
+#### wf_912c0be7-5cc  groups:29
+(chunk=29)
+remarks: Case Y14-12 is COVERED: show the final ruling on R12c-08, with nothing in "also". The two unruled reports (Y14-12 and R12a-12) propose the same correction to the same line (schema/tables/14_gridiron.yaml line 25, change to gridiron-v1 per OD-20), with the same optional change to the test data. The output file <ledger>/out/consistency/groupsv_29.json loads and holds 1 object.
+
+#### wf_912c0be7-5cc  groups:28
+(chunk=28)
+remarks: Verdicts are in <ledger>/out/consistency/groupsv_28.json (5 objects; the file loads). Y07-06 is REAL: P14-09 keeps the six plan-level codes in varchar(32) and adds a mapping in prompt 14, while the other four rulings switch the column to the S07 codes in varchar(48). Y02-11, Y12-08 and Y14-11 are COVERED with nothing in "also". Y11-07 is COVERED with "also" P21-12, which adds the prompt 21 line 307 test row. One fine point on Y11-07: only its line 237 text says defect evidence is used before the classification. P21-12's text does not say this but does not contradict it either, so I counted it as more complete, not as a different rule.
+
+#### wf_913a6f62-b69  groups:b01
+(chunk=b01)
+remarks: Verdicts in <ledger>/out/consistency/groupsv_b01.json (the file loads and holds 5 objects). COVERED: P22-12 (show X-ACC-02), Q06-05 (show Q06-06), Q06-07 (show R10-22, also R02-05). REAL: R02-04, because some rulings send it to the owner while others settle it under D-21, and their scopes differ (candidates, outbox and worker-run keys, R04-12 alone rewrites D-21). REAL: R09c-11, because the third readings put different text into 10 L176 and the rates-load exit-code conflict in R02-02 is decided by no ruling. Across groups: the scoped minimum_keep_days text in Q06-05 refers to TEAM_INFERENCE/DURATION_EVIDENCE, which the keep branch of R02-04 would delete.
+
+#### wf_9226801a-273  reconcile:004
+(batch=004 needs_owner=0)
+notes: All four cases were "one difference, several rulings"; one reconciling ruling saved per case (P10-01, P15-01, P15-02, P15-25), none needs the owner, no SPLIT. Ruling files: <ledger>/out/adj/rwork_004/c12.json and <ledger>/out/adj/rwork_004/c34.json (c1.json and c3.json are earlier drafts, superseded).
+
+CASE 1 (P10-01, reconciles Q02-01, Y05-01): STANDS, recommend A (due kept when the 744 load date is missing), MONEY, no owner. One text for schema 05 line 76, following Q02-01's naming of the fact statuses (matches the constraint at line 638) and completed with every cause of an unknown due from prompt 10 R10.22; Y05-01's text dropped two causes, and P10-01's "resolved CS_OP_UNLOAD" is wrong for offset mode. On the checker's question: 09 line 851 ("the admitted (line, 744) CS fact") repeats the slip and changes; schema line 55 and 09 lines 512, 853, 944 get a one-word alignment "admitted" -> "resolved" (no behavior). Added basis: owner decision OD-06 (04 line 254) makes the due the 744 unload date plus two days.
+
+CASE 2 (P15-01, reconciles P30-01): STANDS, recommend B (schema's six stored values), HISTORY, no owner. One mapping: UNKNOWN and CANCELLED -> TIMEOUT; INFEASIBLE, MODEL_INVALID, INVALID_CANDIDATE, ERROR -> INVALID; NOT_BETTER -> NO_IMPROVEMENT. CANCELLED follows P15-01 (D-20 lists cancellation with the wall clock as a bound); INFEASIBLE follows P30-01 (no probe was compared; A70 names the classes timeout/unavailable/invalid). The orchestrator should know that no source states any mapping: this sentence is authored, and the owner may prefer another, as long as prompts 15 and 30 carry the same one.
+
+CASE 3 (P15-02, reconciles Y07-02, P15-03): STANDS, recommend A, matter set to PLAN (the count is the order-6 tie-break as well as a stored figure), no owner. Kept as one difference: unit and scope are two wording questions on the same five lines. Phases, not jobs (R-09/X-02, key deferred_phases); every deferred phase, not a capacity-only count (follows P15-03; Y07-02's "for lack of capacity" wording is dropped because no source defines such a filter). One text each for schema 08 lines 37 and 60, 05 lines 23 and 78, 06 line 10.
+
+CASE 4 (P15-25, reconciles P30-04, X-FIX-06): STANDS, recommend A, INTERFACE, no owner. One row for prompt 06 section 4: focus/data/scale_fixture.py, build_scale_fixture(n, seed=2601027) -> FixtureSources, fleets scale_51/100/150/300 only (rotating_fleets left out: prompt 30 uses it only with the production shape). Also prompts/17 line 74 and one clause at prompts/15 line 124.
+
+For the orchestrator:
+- YAML hazard: the earlier P15-02 correction for schema 08 line 37 ("Deferred phases: every phase ...") would break the file, because that line is an unquoted YAML scalar and cannot hold a colon followed by a space. My texts for 08 line 37 and 05 line 76 avoid it; other corrections to unquoted schema lines may need the same check.
+- X-FIX-05 (not in this packet) still asks the owner "stage 06 or stage 01" for the same generator. My P15-25 correction is its alternative (a), word for word on prompts/17 line 74, and says what moves if the owner answers stage 01. I think stage 06 can be settled without the owner (stage 01 has neither the fixture store nor the dataset contracts; the P01-24 third reading already calls stage 01 wrong under any answer), so X-FIX-05 could be re-ruled to no owner.
+- P01-24 (third reading, not in this packet) edits prompts/17 line 74 with different text; it should take the text given here: "uses stage 06's `build_scale_fixture(n)`".
+- Seen but not ruled (possible unreported differences): FixtureSources is named only at prompts/30 line 46 and defined nowhere (my row places its definition in stage 06); prompts/30 line 230 shows seed 20261026 for scale_51 while page 14 gives one fixture seed 2601027; prompts/17 line 303 writes fleets "scale51, scale100" while page 14 names them scale_51, scale_100; page 14 line 131 puts build_production_fixture in focus/data/fullscale_fixture.py while prompts/30 line 46 puts it in focus/data/production_fixture.py.
+- Nothing from memory was used; nothing new worth saving to memory.
+
+#### wf_9226801a-273  reconcile:003
+(batch=003 needs_owner=0)
+notes: All four cases were "one difference, several rulings"; one ruling saved per case, none needs the owner, no SPLIT. Files: <ledger>/out/adj/rwork_003/case1.json ... case4.json.
+
+CASE 1 (id P07-08, STANDS, NEITHER, BEHAVIOR/INTERFACE): One WORKFORCE_CONFLICT gap per person (schema 06 yaml line 243) with effect BLOCKS_EXECUTABLE (09 section 8 outranks prompt 07's INFO). No gate anywhere reads a gap row's effect, so the plan is unchanged; I set matter INTERFACE (as R07b-04), not HISTORY (as P07-08).
+- Line 917 of 09 now has ONE final text, two rows: WORKFORCE_CONFLICT (the three conflict kinds moved into the "Raised when" cell, so a catalog copied exactly cannot read them as codes) and ROSTER_SHIFT_UNDEFINED.
+- That text already contains P07-09's removal of ROSTER_TEAM_MISSING. P07-09's own line-917 replacement must therefore NOT be applied on top; only its line-920 insertion remains (repeated in my correction, apply once).
+- Carried over: 07 line 623 (state the effect) and prompt 07 line 492 (INFO -> BLOCKS_EXECUTABLE).
+- Left to their own groups: ASSIGNMENT_FEED_EMPTY / TEAM_INFERENCE_STALE (P07-12), ROSTER_SITE_MISMATCH (P07-13, P07-17), MEMBERSHIP_CONFLICT (R07b-03), line 918 wording (P07-10).
+
+CASE 2 (id P07-12, STANDS, A, BEHAVIOR/INTERFACE): Both missing catalog rows are added after 09 line 918: ASSIGNMENT_FEED_EMPTY (RUN, BLOCKS_EXECUTABLE; R07a-05's row unchanged) and TEAM_INFERENCE_STALE (RUN, INFO).
+- The TEAM_INFERENCE_STALE row uses the exact text of the third reading R07a-V01, which is in another group; it is the same edit and must be applied once. In effect this is "SAME P07-12 R07a-V01" for that row.
+
+CASE 3 (id P08-02, STANDS, A, BEHAVIOR/INTERFACE): ROOT5 = A plus approved group G1 {B, C}; page 14 line 78 is rewritten and line 90 gains the ROOT5 bundle.
+- On the point where the finals differed (one job or two) I did NOT follow R07b-07's unnamed second true-substitution job. No file defines such a job, page 14 has no certificate B2, and inventing one would shift pinned demo results. The A244 case is the fully specified test vector (07 section 11.1 third row and 11.4; prompt 08 test_a244).
+- To remove the leftover contradiction I also reword 07 line 789 (row 35) and prompt 08 line 549. This is a judgment on demonstration data only; if the owner wants a demo job for A244 it must be added to page 14 with job, codes and expected results.
+- Compatible with X-FIX2-01 (another phrase of 14 lines 77-78) and P08-08 (prompt 08 line 564, which cites page 14 for ROOT5 (B OR C) AND (A); my correction supplies that statement).
+- Seen in passing, not in this packet: the stored corrections of P08-08 ("the one rework job ... UNKNOWN") and X-FIX2-01 (the job without certification data is TST6B, not a rework job) do not agree with each other on prompt 08 line 564 / page 14 lines 77-78.
+
+CASE 4 (id P08-20, STANDS, B, BEHAVIOR/INTERFACE): Dispatch codes are CERT_REVOKED / CERT_EXPIRES_DURING_WORK, CREW_INCOMPLETE, PERSON_OVERLAP (all agreed).
+- The one disputed point, the code for a synthetic person at dispatch: I follow the final ruling R06-06. SYNTHETIC_RESOURCE stays, because 07 line 412 is body text of a reference page and outranks prompt 19, the only source of NOT_EXECUTABLE_CAPABILITY. This is against the second readers of P08-V01 and X-RC-01 and the third reading's ellipsis text.
+- Completed beyond R06-06: prompt 19 line 171 (not 170) gains SYNTHETIC_RESOURCE with the rule for which condition reports which code (synthetic crew member -> SYNTHETIC_RESOURCE; assignment not of an accepted EXECUTABLE plan -> NOT_EXECUTABLE_CAPABILITY).
+- 07 line 622 gets the explicit list; 07 line 412 is unchanged by this ruling (Q07-08 edits another phrase of lines 412-413; both apply). 06 line 366 and schema 13 line 213 are unchanged.
+- Residual gap for the orchestrator, not a contradiction and not ruled: once CERT_NOT_HELD is removed, prompt 19 names no dispatch code for a certificate that is no longer held, not yet valid or of unknown validity in the current run.
+
+Memory: nothing from the stored notes was used or needed; nothing new worth saving.
+
+#### wf_9666896f-e73  groups:19
+(chunk=19)
+remarks: I read all 5 cases; the verdicts are in <ledger>/out/consistency/groupsv_19.json, which loads and holds 5 objects. Four are COVERED. Q02-10: show Y05-03 rather than Q02-10, because only Y05-03 also edits 06 YAML line 91. Q03-03, Q05-02 and Q05-03: show the ruling the register already names. One is NOT_SAME. Q02-V01: split Q02-V01 and Q06-08. They are the missing source-head exemption in the snapshot purge, which is a separate difference from the missing grace window in the plan read-model purge (Q06-07, R02-05). They were folded together only because R10-22 reported both. R02-05 and R10-22 agree on the grace correction, and the source-head part is already corrected by Y05-03 in group Q02-10.
+
+#### wf_9666896f-e73  groups:20
+(chunk=20)
+remarks: Verdicts are in <ledger>/out/consistency/groupsv_20.json (5 objects; the file loads). Four cases are COVERED: Q06-05 (show X-POL-01), Q06-06 (show Q06-06), Q06-11 (show Q06-11, also RSG-06 for its sql/tests twin-purge call) and Q08-02 (show Q08-02). Q12-07 is REAL: both rulings agree the master columns are never economics keys, but for 01_source_web_app.yaml line 28 Q12-07 writes 'duration groups' and R09a-12 writes 'rework-statistics group'. One thing outside the verdicts: the Q06-05 and Q06-06 groups are the same difference (registry line 207). Their shown rulings word line 207 and page 10 line 352 differently but mean the same, so the register may want to merge the two groups.
+
+#### wf_9666896f-e73  groups:21
+(chunk=21)
+remarks: Wrote 5 verdicts to <ledger>/out/consistency/groupsv_21.json (the file loads and holds 5 objects). Three are COVERED: Q90-07 (show P04-14), Q90-08 (show Q90-08) and R04-03 (show R04-03). Two are REAL. In R02-04 the rulings split: R02-04, R03-12 and R04-12 ask the owner, while RSG-05 and X-DEC-16 say D-21 settles it. Their scope also differs (candidate plans, worker runs, outbox, R04-12's rewrite of D-21), and Q90-09 proposes the opposite fix of adding purge procedures. In R04-09 the shown correction leaves docs/sql/00_SCHEMA_GUIDE.md line 146 ('TEST- keys never accept LIVE') unchanged, which P19-14 cites.
+
+#### wf_9666896f-e73  groups:22
+(chunk=22)
+remarks: All 5 cases are COVERED, so no case needs a new final ruling. In R06-03, show R09a-03 instead of R06-03: both are third readings, and R09a-03's correction contains R06-03's edit and also replaces SCOPE_RECEIPT_MISSING with SCOPE_ADMISSION_UNKNOWN, the gap code 09 line 301, schema 02 line 74 and prompt 05 actually raise. In R06-07, the two final rulings word the replacement for 06 line 253 slightly differently but give the same rule. The file is <ledger>/out/consistency/groupsv_22.json; it loads and has 5 objects.
+
+#### wf_9666896f-e73  groups:23
+(chunk=23)
+remarks: Verdicts are in <ledger>/out/consistency/groupsv_23.json; the file loads and holds 5 objects. One case is COVERED: R10-09 (show R10-09, also Q06-10 for its schema/tables/03_focus_control.yaml line 267 description edit). Four cases are REAL. R08-01: the corrections are the same, but the two rulings disagree on whether the series-key part stands and on its class (BEHAVIOR/HISTORY against EDITORIAL/NONE). R09b-03: two rulings send it to the owner while Y01-10 settles it as B, and the unruled R05-02 adds a 14_SYNTHETIC_FIXTURES line 37 edit that no ruling contains. R09c-11: one ruling adds a new catalog row, the other edits line 176, and they give verify/show different roles. R09c-13: same reading, but the replacement figures differ (1.8x/1.6x against 1.83x/1.58x). No case is NOT_SAME.
+
+#### wf_9666896f-e73  groups:24
+(chunk=24)
+remarks: Written to <ledger>/out/consistency/groupsv_24.json (5 objects, loads). COVERED: R10-13, R10-17, R11a-09. REAL: R11a-01 and R11a-11. R11a-01 is REAL because report Y12-09 also cites docs/sql/00_SCHEMA_GUIDE.md line 83, which leaves IEReview out of the pipeline-worker inserts, and the shown ruling does not touch that line. R11a-11 is REAL because the final rulings on X-FIX-10 (keep DEMO-A1-nn keys, edit page 14) and P03-27 (use 7-digit ids, edit pages 11 and 07 and prompts 07 and 08) are opposite. In R10-13, R02-02's exit-code point was set aside by the ruling as a separate difference.
+
 #### wf_9d17387c-8d8  third:040
 (batch=040 judged=10 stands=8 partly=2 does_not_stand=0 needs_owner=0 overturned=1)
 notes: All 10 groups are editorial. None needs the owner. Overturned one: R07b-14, where the recommendation changes from A to B. The second reader recommended A but corrected A to match the SQL test, so the test (side B) is the side that wins. SJ-05: I narrowed the correction to removing only COMPLETION_UNVERIFIED. The REMAINING_WORK_UNKNOWN rename on the same line belongs to R06-02 and R09a-04. same_as links: R06-V01 = WB-22; P08-15 = R07b-01; R08-05 = R04-11, RSG-10 and P22-21; X-FIX-14 = WB-03. Rulings are in <ledger>/out/adj/twork_040/r1.json, r2.json and r3.json. All are stored, with 0 rejected. Nothing new for memory.
@@ -3066,6 +3331,30 @@ notes: 12 CONFIRMED, 4 PARTLY (Q06-02, Q06-03, Q06-13, Q06-16), 0 refuted. Q06-0
 #### wf_b28f462c-b6b  verify:Q06/added
 (unit=Q06 judged=1 confirmed=1 refuted=0 added=0)
 notes: Q06-V01 is confirmed. The schema derives the EvaluationId from scope, series, revision and evidence sha. Prompt 22 line 250 derives it from scope, series, cutoff, policy hash, goal-set hash and evidence hash, with no revision. Under prompt 22, a series that returns to an earlier set of inputs gets an id that already exists. usp_AppendEvaluation then refuses it with error 51805. The schema (rank 2) settles it: change prompt 22 to the schema formula. No owner decision is needed.
+
+#### wf_b4272828-efc  groups:13
+(chunk=13)
+remarks: I wrote all 5 verdicts to <ledger>/out/consistency/groupsv_13.json (it loads and has 5 objects). Three are COVERED. P19-06: show P19-06. P19-12: show X-DEC-09 instead of P20-08, because only X-DEC-09 corrects all of 03_focus_control.yaml lines 150 and 140 and 09_focus_publication.yaml line 65. P19-16: show Q90-03, which also corrects prompts/20 line 258. Two are REAL. P20-02: some rulings send the question to the owner and others settle it, and the settled ones disagree on how (a new focus_step_runner role with direct table grants, or execute-only claim/complete procedures); the group also mixes pipeline steps and worker runs. P20-06: the InputSha recipe is opposite (schema concatenation in NeedsJson order against the canonical {need: OutputSha} map). I made the calls from the rulings' quoted texts alone, without opening the specification.
+
+#### wf_b4272828-efc  groups:14
+(chunk=14)
+remarks: I wrote 5 verdicts to <ledger>/out/consistency/groupsv_14.json and checked that the file loads with 5 objects. One case is REAL: P20-38. P20-38 and R10-12 keep page 11's endpoint window keys (data_cut, plan_and_dashboard_ready_at). X-API2-01, which has no ruling, gives evidence for page 10's _utc names: 10:97, prompt 20:207 and prompt 30:303 use them, and page 11's names appear nowhere else. The shown ruling never touches 11:309 and was written without seeing that report. The other four are COVERED: P20-10 (also WB-04), P21-04, P22-09 and P22-10. P22-10 counts as covered even though Q06-04's unruled proposal points the other way, because the judge weighed the same passages and explicitly rejected changing the SQL.
+
+#### wf_b4272828-efc  groups:15
+(chunk=15)
+remarks: I wrote all 5 cases to <ledger>/out/consistency/groupsv_15.json; the file loads with 5 objects. Covered: P22-13 (show P22-13), P24-07 (show P24-07) and P24-10, where I show Q08-04 instead of P24-10 because it is the more complete ruling and also settles the opt-in check in 08_gridiron.sql line 251. Real: P24-09, because P24-09 says the card shows the player as excluded from the ended roster entry while Y14-02 says the card answers NOT_ENROLLED, and Y14-02 makes extra edits (12 line 853, prompt 24 line 337, prompt 28 line 157). Real: P24-21, because the corrections have the same meaning but are worded differently, and P24-21 classes it BEHAVIOR while R12a-07 classes it EDITORIAL.
+
+#### wf_b4272828-efc  groups:16
+(chunk=16)
+remarks: Wrote 5 verdicts to <ledger>/out/consistency/groupsv_16.json; the file loads and has 5 objects. COVERED: P26-02 (show P26-02) and P26-11 (show P26-11). REAL: P25-08 (P25-08 asks the owner, R12b-04 settles it, though both pick the flag-gated reading), P25-11 (every ruling writes a different 'Never deletes' cell for the new retention-table row; P25-11 also bundles edits that belong to a separate difference, P25-12/R10-14) and P26-14 (Y12-11's 02_ARCHITECTURE.md line 195 omission is decided by no ruling, and Y09-08's DENY-sentence wording is left to P04-22, outside the group). NOT_SAME: none.
+
+#### wf_b4272828-efc  groups:17
+(chunk=17)
+remarks: I wrote all 5 verdicts to <ledger>/out/consistency/groupsv_17.json, which loads and holds 5 objects. One case is REAL: P26-21. Its two final rulings (P26-21 and X-API-10) change 11:204 and 11:391 differently. X-API-10 makes every read except /api/v1/gridiron/* a tool, which includes the 11 /sim/* reads. P26-21 says 'every FOCUS read operation', which leaves /sim open. R11b-04's second reader raised that /sim question, and neither ruling settles it on purpose. The other 4 are COVERED with no extra corrections needed: P27-03, P27-07, P27-09 and P27-10. In P27-09 and P27-10 the rulings' corrections are identical; their A/B letters differ only because the reports label the sides the other way round.
+
+#### wf_b4272828-efc  groups:18
+(chunk=18)
+remarks: Wrote <ledger>/out/consistency/groupsv_18.json: 5 objects, and the file loads. COVERED: P28-11 (show R13b-02, the more complete text), P28-14 (show P28-14) and P31-01 (show P31-01). REAL: P30-07 and Q02-03. In P30-07, P20-26 rewrites prompts/20 line 316 and calls the flag only possible at 30 s, while P30-07 keeps that test and calls the flag expected at 50/51 aircraft. In Q02-03, report Q02-03 (no ruling) wants page 10 line 43 corrected because schema drift rejects a run only for a required dataset; the shown ruling R09a-07 holds that line compatible and leaves it unchanged.
 
 #### wf_b88d2f4e-054  judge:055
 (batch=055 judged=10 stands=8 partly=2 does_not_stand=0 needs_owner=0 overturned=3)
@@ -3434,12 +3723,67 @@ coverage: I checked every row of the case register in prompt 31 section 6.6 (182
 (unit=X-ACC2 judged=7 confirmed=6 refuted=1 added=0)
 notes: 4 CONFIRMED (01, 03, 05, 07), 2 PARTLY (02 OPT-04 gate evidence incomplete, but the gate is optional and future, per 04 line 474; 06 the W kind is a mislabel, not CANNOT_PASS, because judge() ignores evidence kinds), 1 REFUTED (04: catalog A25 has nothing on concurrency, and the live quarantine is the specified OD-07 default, fully proven by a fixture unit test). Entry 01 strengthened by prompt 28 line 314, which expects OD-20 on the go-live register. 05 recommends B (prompt 31 line 162) and limits line 411 to LG gates. The OPT-06 vs OPT-01…OPT-05 count mismatch is already in the ledger (P31, X-ACC2), so not re-added. Verdicts saved and VERIFIED1.json written.
 
+#### wf_cb1c6647-3d4  reconcile:008
+(batch=008 needs_owner=0)
+notes: All four cases were "one difference, several rulings"; one ruling saved per case, no SPLIT, no SAME, no owner question. Rulings are in <ledger>/out/adj/rwork_008/case1.json .. case4.json.
+
+DUPLICATE ROWS: Q02-03 and R08-01 were each saved twice. The first save had a title over 140 characters (154 and 156) which the tool accepted without rejecting; I re-saved both with shortened titles (114 and 134), everything else identical. The later row of each id in out/adjudications.jsonl is the one to use.
+
+CASE 1 (Q02-03; reconciles R09a-07, X-RC-13, Y03-23): STANDS, recommend B (page 09 section 2.2 list), no owner. Overturned the final ruling R09a-07 on two points. (a) Page 10 line 43 is not compatible prose: it lets "schema drift" reject the run without limit, while page 09 lines 28, 61 and 888 and prompt 06 lines 116 and 523 reject only for a required dataset and turn an optional failure into a gap. The correction now edits page 10 line 43 as well as schema/tables/04_focus_source_runs.yaml line 27. (b) Class raised from EDITORIAL/NONE to BEHAVIOR/PLAN, because the literal page 10 reading blocks the shift's plan for an optional-feed drift. The YAML text points to "the closed list in 09 section 2.2" and names no detail format, so it stays compatible with the related groups P06-10 and P06-18 whichever way they go.
+
+CASE 2 (Q12-07; reconciles R09a-12, Y01-01, Y01-02): STANDS, BEHAVIOR/MONEY, recommend B, no owner; both final rulings confirmed. The one line-28 wording is "joins model-template precedence edges and the exact rework duration group; never an economics key (economics uses the aircraft mapping's MinorModel)". It agrees with page 09 line 274 and with 05_focus_snapshot_work.yaml lines 108, 416 and 457, where the model enters only the EXACT statistics group. Line 29 becomes display only, and the D-31 citation is dropped because D-31 names no key column.
+
+CASE 3 (R04-09; reconciles P19-14): STANDS, BEHAVIOR/ACCESS, recommend A (D-12, schema, installed SQL: LIVE executable only), no owner; final ruling R04-09 confirmed. Its three edits (page 03 lines 198 and 458, page 10 line 273) are carried over, and the missing fourth is added: docs/sql/00_SCHEMA_GUIDE.md line 146, "TEST- keys never accept LIVE" -> "TEST- keys never accept a LIVE executable plan". That page is the one hand-written file under docs/sql. The impact text says that refusing a test-signed live forecast as well would be a new owner decision, not part of this correction.
+
+CASE 4 (R08-01; reconciles P22-08, Q06-02): STANDS, BEHAVIOR/HISTORY, recommend A, no owner. Followed R08-01 and overturned P22-08's "series-key part does not stand" and its EDITORIAL/NONE. usp_AppendEvaluation takes @SeriesKey as an opaque string from the caller and compares the hashes only inside that series, so a key carrying the goal-set hash silently opens a second series with its own head; the caller's key format decides. The correction covers schema/tables/12_focus_performance.yaml lines 8 and 17 and page 10 lines 62 and 185 (R08-01 had only line 62). The AGG segment is written "<key>" as in prompt 22 line 248; prompt 22 section 6.4a calls the same segment "<node>".
+
+FOR THE ORCHESTRATOR - two things seen in case 4 that this ruling does not cover; check whether the register already holds them:
+(1) schema/tables/12_focus_performance.yaml line 15 describes EvaluationId as sha256(scope|series|revision|evidence sha); prompts/22_SCORING_AND_ROLLUPS.md line 250 hashes scope, series, cutoff, policy hash, goal-set hash and evidence hash.
+(2) The series key in sql/tests/09_observations_scoring_test.sql lines 204-255 is 'GOAL:PROD-A:DEMO:2026-10-26:S1', i.e. GOAL:<team>:<shift id> with no policy-key segment, while prompt 22 line 248 adds "<grading policy key>". That term appears nowhere else in the specification and is not defined. The corrected YAML keeps the policy key because the YAML already said "policy identity" and prompt 22 is the only place that defines the format. A different policy key for the same team-shift would still give two series against the single focus.TeamShiftPerformance row per (ScopeKey, Team, ShiftId).
+
+Nothing from memory was used; the one stored note (disposable SQL Server) does not bear on this task.
+
+#### wf_cb1c6647-3d4  reconcile:007
+(batch=007 needs_owner=0)
+notes: All four cases were "one difference, several rulings"; one ruling was saved per case (P25-11, P26-14, P26-21, P30-07), none needs the owner, no SPLIT and no SAME lines. Rulings were saved from <ledger>/out/adj/rwork_007/case1.json to case4.json.
+
+CASE 1 (P25-11, STANDS, recommend A, BEHAVIOR/ACCESS): Page 10 line 187 gets GRIDIRON_PLAYER_EVIDENCE and one new row after line 349. The row follows the Q08-10 wording (keep-forever list of page 12 lines 646-647) plus what the installed gridiron.usp_PurgePlayerEvidence deletes. The other proposed "never deletes" cells were wrong for this row: player ratings are what this purge deletes, and "at once on erasure" belongs to the separate erase command. ORCHESTRATOR: the earlier final ruling on P25-11 also carried the gridiron-week options (line 188) and catalog rows for gridiron-replay, -calibrate and -erase. I dropped them because they are the difference ruled as R10-14, whose correction already contains all of them. R10-14's correction text still says those rows "are the same ones ruling P25-11 already lists; add them once"; that cross-reference is now stale and R10-14 is the only carrier of those edits. The edits of R10-10 and R03-08 to line 187 and of R10-09 to lines 344 and 351-352 combine with this one.
+
+CASE 2 (P26-14, STANDS, recommend B, EDITORIAL/NONE): I kept the P26-14 final ruling's rewrite and settled the two open points. (1) Y12-11: docs/reference/02_ARCHITECTURE.md line 195 now gets TwinBuild and AdditionProposal; that table lists every table of the other schema files I compared and omits exactly these two. (2) Y09-08: the DENY sentence at page 11 lines 702-704 is deleted, the same edit as P04-22 (apply once), so lines 699-704 have one combined text. I also added prompts/26 lines 29-30 ("requested schema additions"), which no earlier ruling listed. Not split: Y09-08's DENY part is P04-22's difference but is covered by adopting P04-22's own edit.
+
+CASE 3 (P26-21, STANDS, recommend B, BEHAVIOR/ACCESS): I followed the X-API-10 wording ("every read operation except Gridiron's") over P26-21's "every FOCUS read operation". Page 11 section 7.7 registers the 11 /api/v1/sim/* reads in the same registry with no MCP exception and prompt 30 never mentions MCP, so under the page as written they remain tools; "FOCUS read operation" would have left that open. I added two lines no earlier ruling listed, which state the catalog generation rule without the flag: prompts/03 line 66 and prompts/26 line 66. ORCHESTRATOR, worth showing the owner as an observation, not a conflict: the corrected text keeps the synthetic simulation reads available through MCP, although the MCP greeting text describes "canonical FOCUS projections"; no passage excepts them.
+
+CASE 4 (P30-07, PARTLY, BOTH_COMPATIBLE, BEHAVIOR/PLAN): One text for catalog line 208: the flag is set exactly when the share is exceeded (a warning; validation and scope unchanged; expected at 30 s on the 50-aircraft production-shaped fleet), and the first pass fits the share at the budget the stage-30 study proposes for DEC-34. I followed P20-26 against P30-07 on the stage-20 test. P30-07's "expected at 50/51 aircraft" is wrong for the 51-aircraft template fleet: prompts/30 lines 105-106 give 12.8 s / 15.8 s whole-run times against a 15 s share. prompts/20 line 316 is therefore rewritten, using the SK-01 third-reading text word for word. ORCHESTRATOR: SK-01 and P30-07 now carry the identical edit to prompts/20 line 316; apply once. I wrote "the budget the stage-30 study proposes for DEC-34" rather than "chosen under DEC-34" because DEC-34 is still open and the case must be judgeable at stage 30.
+
+Memory: the one stored note (disposable SQL Server setup) did not bear on this task and was not used; nothing new worth saving.
+
 #### wf_ccde1b23-d54  third:075
 (batch=075 judged=3 stands=2 partly=1 does_not_stand=0 needs_owner=0 overturned=0)
 notes: All 3 rulings saved in <ledger>/out/adj/twork_075/rulings.json; consolidate.py stored 3 and rejected none. Every ruling agrees with the second reader.
 - SK-01: the basis is now stronger. Acceptance catalog A96 (13_ACCEPTANCE_CATALOG.md line 208, rank 6) expects the first pass to stay within its budget share on the benchmark fleets, which settles it for B above the prompts. SK-01 is related to P30-07 but is a different difference, so no same_as.
 - SK-03: the scheduler stage never delivers worker_schedule. Other handlers in the same page-10 table (twin_build, explanation, dispatch_check, rebuild) may have the same gap; I checked only that grep finds them nowhere in the prompts (worker_rebuild_week is delivered by prompt 25).
 - SK-04: the A65 part is refuted because prompt 20 line 323 is SQL Server evidence for A65.
+
+#### wf_cfc4c28a-82a  reconcile:013
+(batch=013 needs_owner=0)
+notes: CASE 1 (R02-04, reconciles R03-12, R04-12, RSG-05, X-DEC-16, Q90-09, R10-08, Y03-11, Y07-03): one ruling, STANDS, BEHAVIOR/HISTORY, recommend A (keep), needs_owner FALSE. I followed X-DEC-16, RSG-05 and Y07-03 against R02-04, R03-12 and R04-12 on the owner question: D-21 (04 lines 169-170, Kept) is restated by the dated owner decisions D-24 and D-25 (2026-11-02), the register's status line says a recorded decision is not reopened without the owner, and the tie inside the schema is broken by the installed 09_retention.sql, not by the fixture_default keys that cite D-21. Deleting more is a new dated owner decision, not an open contradiction; every earlier ruling already built "keep" meanwhile. Scope is the widest of the reports: source datasets, readiness gaps, team inference, duration evidence, never-staged candidates and their validation receipts, worker runs, delivered outbox events. Q90-09's opposite correction (write the missing purge procedures) is not followed. D-21's sentence is NOT rewritten (R04-12's rewrite is dropped; only an optional wording note to its italic rebuild remark). No SPLIT: Y07-03 (candidates) is the same difference.
+
+Things the orchestrator must know for case 1:
+(a) R03-08 (outside this packet, PARTLY, needs_owner true) asks the owner about candidates, worker runs and delivered notifications, which this ruling now settles without the owner. Its keep-branch edits to registry lines 203-205, the bundle keys, 08_focus_planning.yaml line 13 and 03_focus_control.yaml lines 83, 230, 232 are identical to mine, so both apply together; but its owner question should be withdrawn or narrowed to scenarios and explanations (13_focus_analytics.yaml), which this ruling does not cover.
+(b) R10-07, Y06-06 and Q07-07 carry clauses "only if the owner answers R03-12 by allowing..."; that question no longer exists. Their main (keep) corrections agree with mine and stand unconditionally.
+(c) Y03-12 replaces 04_focus_source_runs.yaml line 12 with a text that still mentions "the 400-day rule, where allowed"; my ruling gives the one text for that line: 'forever (run rows and receipts are never deleted)'.
+(d) Line 187 of page 10 is edited by token removal so it composes with P25-11 (combined list given in the correction). Key counts in 03 (161 -> 157, 288 -> 284, 126 -> 122) count the four removed keys once together with R03-08.
+(e) New instance found while checking, in no report: schema/tables/09_focus_publication.yaml line 13 "unaccepted stages 90 days" (focus.PlanStage, lifecycle immutable, no purge exists) breaks the same rule; I included it in the correction (-> 'forever').
+(f) Literal reading of D-21 and focus_schema.yaml lines 43-45 also does not cover the Gridiron player-evidence purge (lifecycle immutable with retention_delete, 400 days / erase on request); I followed R04-12 that this is incompleteness governed by 12_GRIDIRON.md lines 646-649, not a conflict, and decided nothing further on it.
+(g) The first save of R02-04 had a title over 140 characters; it was re-saved with a shorter title and one wording fix (the later line replaces the earlier).
+
+CASE 2 (R09c-11, reconciles R10-13, P31-06, R02-02, P06-20): one ruling, STANDS, recommend A, needs_owner false. I followed the two final rulings on placement: ONE separate row added after page 10 line 176, line 176 left unchanged (consistent with R02-01), not the in-place rewrites of the third readings on P31-06 and P06-20. I decided the point no ruling had decided (R02-02: exit code of `rates load` on invalid input) inside this ruling rather than splitting it: exit 1, because 09 section 6.2 rule 6 (line 800, same parser feeds load), page 10's own build row and prompt 06 are the specific rules and displace page 10's general exit map; the new row states the exit codes, prompt 06 is unchanged. Because role and exit code are observable, I set class BEHAVIOR (matter INTERFACE), overturning the EDITORIAL class of the earlier finals. No SPLIT. The role lists (page 10 line 170, 03 line 439) remain with R02-01.
+
+Memory: nothing from the stored notes was used (the one note concerns the disposable SQL Server, which this task did not start). Rulings files: <ledger>/out/adj/rwork_013/case1.json and <ledger>/out/adj/rwork_013/case2.json.
+
+#### wf_d1259771-af1  mopup:SL
+(unit=SL judged=1 confirmed=1 refuted=0 added=0)
+notes: SL-03 CONFIRMED (BEHAVIOR/INTERFACE, recommend B, no owner needed). Prompt 25's sketch reads services.gridiron_policy, services.scope, services.idempotency_key and services.repo, but the frozen Services built in stage 03 (line 58) has only settings, clock, policy and repositories. Related mismatch: prompt 20 line 197 calls run_closed_weeks(as_of) with one argument, while prompt 25 line 50 declares (as_of, services). That fix is folded into the SL-03 correction. Saved in <ledger>/units/SL/verifyM/v1.json and sum.json.
 
 #### wf_d9b7c178-2d5  investigate:data
 notes: The repository HEAD is 4acf78e, not d6ba4aaa; d6ba4aa is HEAD's parent. git diff --stat d6ba4aa HEAD touches only focus-app/docs/execution/*, so every primary file audited here is byte-identical at both commits. The working tree also shows a modified focus-app/docs/execution/OWNER_REQUIREMENTS.md and an untracked focus-app/evidence/. Neither was made by this audit: nothing under SPEC_ROOT was written, git was used read-only, and docker, SQL Server and verify_sql_server.sh were not touched. Scripts, all in <scratch>/addendum-econ/investigate-data/ and run with python3 -I: audit.py (A, B), relation.py (C), ticket_join.py (D, E, F), seed_check.py (G plus rounding follow-ups), coverage.py (H). Money arithmetic used Decimal and Fraction only; square roots for correlations used Decimal at 40 digits. One consistency point for the parent: the D-31 column is, row by row, 0.15 × expected_ticket_sales + a per-model constant (787-8 6000, 787-9 7400, 787-10 8000), rounded half-up to cents. The seats × fare × load-factor construction the owner described on 2026-12-04 appears only in the superseded ticket_revenue_proxy.csv. These are observations from the rows, not a stated method. No memory note was used.
@@ -3855,15 +4199,57 @@ Nothing in this report comes from memory; no notes were listed.
 
 #### wf_df95cf64-cd8  requests:07
 (chunk=07)
+remarks: Wrote <ledger>/out/consistency/requests_07.json (44 objects, loads). Three sweep/verify entries for X-FIX2 contained no consistency statements. Several rulings directly conflict and need reconciling. (1) TermVersion: judge:012 ruled Y01-10 B (highest TermVersion wins, no owner), but judge:017 ruled the same question (R09b-03/R09c-02) NEITHER with an owner question, default UNKNOWN. (2) Bookkeeping cluster (R10-23/R10-24/P20-02/P20-28/Q03-05/Q90-05/Y03-07/Y03-08): judge:006 chose a shared bookkeeping role and no owner; judge:012 chose four narrow EXECUTE procedures and no owner; judges 009 and 011 kept an owner question with execute-only procedures as the default. (3) Retention/deletion: judge:005 settled X-DEC-16 with no owner; judge:016 folds X-DEC-16 into an owner question with R02-04/R03-12/R04-12. Judgment calls: I extracted scope boundaries (Y11-V01/Y11-02, Q05-09/Y02-05, R09b-03/R05-03) as MUST_AGREE. I also included same_as links that were already set when the note asked for reconciliation (judge:045, 005, 006, 010, 038). I skipped two-report disagreements resolved inside one group (P15-18 vs P17-11, P04-01) and the 'not the same difference' remarks (Q06-14, R11a-01, RSG-06 vs R10-09). Not extracted but worth checking: judge:005 (P14-09, varchar(32), detailed-to-broad grouping) and judge:039 (R09c-16, codes pass through, varchar(48)) may disagree via Y07-06. No memory was used.
 
 #### wf_df95cf64-cd8  requests:08
 (chunk=08)
+remarks: Wrote <ledger>/out/consistency/requests_08.json (53 objects, loads as valid JSON). Not extracted: same_as lists that were already set, including judge:022's same_as proposals for R10-21, R11b-05 and P20-10 (I took them as set) and judge:023's P08-03/R14-04/X-FIX-13 cross-links. Also skipped sweep:T01, which has no consistency statements. judge:027 gives a general warning with no ids: adjudicate moves a member's ruling onto its group id without translating A/B, so rulings saved after a merge may carry the wrong letter. I put that warning in the Q03-03/P19-22 entry instead of making an entry with no ids. There is a possible letter mismatch: judge:022 recorded R11b-05 as recommend A, and judge:023 says P27-09 is B "matching R11b-05"; this is flagged in that entry. Borderline entries I included: judge:034 Y05-05/R09a-02 (overlap on one code), mopup:SJ (an unregistered finding said to be the same mismatch as SJ-10), and judge:014 P24-10/P25-08/Y14-20 (they would flip together if the register followed rank order mechanically).
 
 #### wf_df95cf64-cd8  requests:10
 (chunk=10)
+remarks: Chunk has only 2 entries (mopup:X-SET, mopup:Y03). Each rules one id (X-SET-V02, Y03-V02). Neither says that its ruling must agree with, fold into, or be applied together with another ledger id's ruling. Both mention contradictions outside the packet that have no ids: in X-SET, test marker sql vs sqlserver and contract suite in tests/integration vs tests/sql; in Y03, maximum command budget 600 s vs 1800 s. These are new differences, not consistency links, so they were not extracted. The other pass that checks register coverage may want them. Written: <ledger>/out/consistency/requests_10.json (an empty array).
 
 #### wf_df95cf64-cd8  requests:09
 (chunk=09)
+remarks: Wrote 2 requests to <ledger>/out/consistency/requests_09.json; the file loads as valid JSON. Only the two judge notes (053, 052) contain link statements. The other 21 notes are sweep, verify, read, addendum and mopup notes, and none of them link rulings.
+1. judge:053 to merge the X-ACC2-01 OPT-count edit with any group that covers the stale 'OPT-01…OPT-05' count (relation APPLY_TOGETHER). That group has no id in the note. verify:X-ACC2/1 says the mismatch is in the ledger under units P31 and X-ACC2, but gives no entry id.
+2. judge:052 to make SJ-12 agree with R03-08 on WorkerRun retention (relation MUST_AGREE). The note does not say what SJ-12's 'label corrected to forever' refers to.
+Left out on purpose:
+- 'both reports merged/one difference' inside X-ACC2-03 and inside SJ-03: each names one id and was handled within its own ruling.
+- judge:052's statement that R11a-01, R11a-03, Y12-09 and P20-36 are different differences from SJ-12: this is the opposite of a link.
+- Possible overlap, not stated by any judge: SA-01 (mopup:SA) and the addendum's X-23 note both correct the 1.8x spread at 04:563 to 1.575x.
+
+#### wf_e04329e9-dd4  reconcile:006
+(batch=006 needs_owner=0)
+notes: All four cases were "one difference, several rulings"; one ruling saved per case (files case1.json .. case4.json in <ledger>/out/adj/rwork_006, all accepted by consolidate.py adjudicate). No SPLIT, no SAME lines. Nothing from memory was used.
+
+CASE 1 (id P20-38, reconciles R10-12, X-API-06, X-API2-01): STANDS, BEHAVIOR / INTERFACE, recommend B, no owner. The endpoint GET /api/v1/pipeline-runs/{id} returns page 11's summary (00_INDEX line 20; step keys step / error_code are the PipelineStep column names), as the earlier final ruling and third reading said. New relative to them: I follow X-API2-01 on the two window instants - 11:309 is corrected to data_cut_utc / plan_and_dashboard_ready_utc, because the window is page 10's topic (00_INDEX line 19), the endpoint reads it from PipelineRun.StatusReport under those names (prompt 20:207, prompt 30:303), the page-11 names occur nowhere else in the specification, and page 11 itself calls the same cut cutoff_utc in rows 305 and 308. Correction now has three edits: 10:126, 11:309 (two window key names only), prompt 20:54. Orchestrator: "recommend B" here means page 11's payload shape, but the correction DOES edit one passage of side B (11:309); any other ruling that edits 11:309 should be checked for a collision.
+
+CASE 2 (id P24-09, reconciles Y14-02, Q08-03, R12a-04): STANDS, BEHAVIOR / ACCESS, recommend B (schema: no PlayerRating row for an opted-out person), no owner (schema rank 2 + installed SQL rank 3 settle it; Q08-03's opposite reading rejected). On the visible state I follow Y14-02, not the earlier P24-09 ruling: the card answers NOT_ENROLLED, which the specification already states (12:150 gate rule 3, prompt 28:74 and 28:249); "shown as excluded from the ended roster entry" was an invented state. The correction is the union of both rulings' valid edits: 12 lines 135-137, 331, 833, 853, 917; catalog A103 (13:220); prompt 24 lines 126-127, 310, 337; prompt 28 line 157 (the card gate must test enrollment, since it currently reads the opted-out state from the EXCLUDED row that will no longer exist). No schema or SQL change.
+
+CASE 3 (id P24-21, reconciles R12a-07, Y14-01, Q08-15): STANDS, recommend B (generated call signs only), no owner; class set to EDITORIAL (matter kept ACCESS), following the R12a-07 ruling over the P24-21 ruling: the schema sentence only permits, and no stage of the rebuild has a point where a person could choose an alias (LIVE_PERSONAL cannot be created while OD-19 is open; no enrollment command; fixture players get call_sign()). One edit: schema/tables/14_gridiron.yaml line 236, then schema_tool generate (mirrors at docs/sql/14_gridiron.md:331 and sql/ddl/14_gridiron.sql:709 follow).
+
+CASE 4 (id P25-08, reconciles R12b-04, Y14-08): STANDS, BEHAVIOR / SCORE, recommend B (MVP_POINTS_LEADER only when gridiron.individual_leaderboard.enabled), needs_owner changed from true to FALSE, following the R12b-04 ruling: the schema sentence is an "only when" outer limit, the flag-gated rule lies inside it, so no source of higher rank is overridden, whereas awarding in the demo league with the switch off breaks prompt 25 rule 19, 12:161 and 554-555, the registry meaning of the MVP weights and prompt 28's no-individual-ranking rules. One edit: schema/tables/14_gridiron.yaml lines 891-892 (drop "or in FIXTURE leagues"), then schema_tool generate; alternative correction (b) of the earlier P25-08 ruling is dropped. Orchestrator: this removes one owner question from the register (the P25-08 question about a demonstration-league MVP).
+
+Consistency note across cases 2-4 (all three touch schema purpose prose in 14_gridiron.yaml): case 2 treats the prose as binding because it is a prohibition the page contradicts; cases 3 and 4 correct the prose because it is a permission wider than the stricter rule every other source states - the stricter rule violates nothing in the schema. The three YAML edits are on different lines (236, 891-892; case 2 edits no YAML) and can be applied together.
+
+#### wf_e04329e9-dd4  reconcile:005
+(batch=005 needs_owner=0)
+notes: All four cases were "one difference, several rulings"; one reconciling ruling saved per case (files in <ledger>/out/adj/rwork_005/case1.json .. case4.json). No SPLIT, no SAME. None needs the owner.
+
+CASE 1 (id P17-08, reconciles P30-08): PARTLY, EDITORIAL / NONE, recommend B (policy pipeline.step_budget_seconds). Followed P17-08 on finding and class: only prompt 17 lines 207 and 208 conflict; the "headroom >= 25%" total equals page 10's 15-minute warning, and nothing built, tested or stored reads prompt 17's column (over_step_budget, stage 30 rule 4 and the DEC-34 ceiling all come from the policy). Kept from P30-08 the "repair <= 2 min" aim, reworded as a repair-decode aim inside the 420 s step; dropped P17-08's rewrite of lines 209-211 (values already equal the policy). Correction: prompt 17 lines 207, 208, 212 only.
+
+CASE 2 (id P18-08, reconciles P19-03, P20-15): STANDS, BEHAVIOR / INTERFACE, recommend A (prompt 18, the building stage; page 06 line 46 agrees). Carried over the third reader's edits of prompt 19 lines 107/110/115 and P20-15's edit of prompt 20 line 189. Decided the open point on prompt 20 line 37: DETACHED and READBACK go through validate_artifact (prompt 18 lines 70-71, 297, 386-387), so line 37 gets one combined text; P20-15's text for that line is replaced.
+
+CASE 3 (id P20-02, reconciles P20-28, Q03-05, Q90-05, R10-23, R10-24, Y03-07, Y03-08): STANDS, BEHAVIOR / ACCESS, recommend A (each role's own process records its own steps and runs), needs_owner false. One ruling covers both the pipeline-step half and the worker-run half. Owner question dropped: D-21 and LG-03 fix role-owned leased steps with one login per role, and DEC-05 classes worker-role grants as an engineering decision with "least privilege per step" in force. Mechanism: execute-only procedures that check the caller's role (as Y03-07/08, Q03-05, Q90-05), not R10-23/24's shared role with table-wide rights; precedent IS_ROLEMEMBER in usp_RecordValidation (03_publication.sql line 47). The correction ADDS two things no report or earlier ruling named, because without them the pipeline still cannot pass: (a) creating the run - the first command of each part runs as source or evaluator and ensure_pipeline inserts PipelineRun/PipelineStep, which only focus_pipeline_worker may do (new focus.usp_EnsurePipelineRun; run-level fields written by the completion procedure); (b) SELECT on PipelineRun/PipelineStep (and WorkerRun for signer and gridiron) for the roles that cannot read them. Files touched: new sql/programmability/13_pipeline_control.sql (six procedures), schema/roles.yaml (execute and select lists, line 66), schema/tables/03_focus_control.yaml lines 80, 130, 182, 226, docs/sql/00_SCHEMA_GUIDE.md sections 5 and 8, prompts/20 lines 157, 173, 178, 180, 230-231, 261-267, 322, docs/reference/10 lines 71 and 157, sql/tests/04_grants_test.sql. 02_ARCHITECTURE lines 28-29 and 12_GRIDIRON lines 565-568 deliberately left unchanged.
+
+CASE 4 (id P20-06, reconciles R10-04, Y03-02): STANDS, BEHAVIOR / HISTORY, recommend B (the schema recipe: concatenated OutputSha values), needs_owner false. Followed P20-06 by rank (table YAML rank 2 over page 10 and prompt 20) and overturned R10-04; made the clarification of schema line 193 (64-char lowercase hex, needs order, empty string when no needs) a required part of the correction instead of optional. Corrects schema line 193 (regenerate), page 10 line 68, prompt 20 line 102. R10-04's and Y03-02's rewrite of line 193 to the canonical-object recipe must NOT be applied.
+
+FOR THE ORCHESTRATOR:
+- P20-06 was stored twice by me (the first copy had a 145-character title); the last stored entry (title 136 characters) is the valid one. P17-08 and P20-02 now each have an older first-instance entry plus my reconciling entry; mine is the last.
+- My four corrections do not edit the same lines as each other (prompt 20: case 2 lines 37/189, case 3 lines 157-322 as listed, case 4 line 102; page 10: case 3 lines 71/157, case 4 line 68; 03_focus_control.yaml: case 3 lines 80/130/182/226, case 4 line 193). Possible neighbours in other groups, not checked by me: Q06-14 (roles.yaml line 31), Q03-04 (signer select list, roles.yaml lines 40-41, which case 3 also extends), P03-11 (page 10 line 158), R12b-02 (12_GRIDIRON section 11.1), R11a-01.
+- Seen while checking, outside this packet; I did not verify whether they are already registered: (1) prompt 20 section 6.4 runs late_risk_check "from the dispatcher process" and inserts an outbox event, but focus_outbox_dispatcher has only SELECT and the two delivered columns on focus.Outbox and no read of PipelineRun/PipelineStep (roles.yaml lines 61-64). (2) The stager must supply the accepted incumbent for the READBACK check (prompt 18 lines 95-97: E_COMMITMENT required, SKIPPED = invalid without it) but focus_stager cannot read focus.vIncumbentAtHead or PublishedPlan (roles.yaml line 36; prompt 20 line 258 says "pipeline role only"). (3) ArtifactBindings is used once (prompt 18 line 70) and defined nowhere; my case 2 correction passes expected=bindings without naming its fields. (4) NeedsJson is "JSON array of step names" in schema line 191 but an object {"needs": [...], "after": [...]} in prompt 20 line 95; case 4's wording works under both. (5) prompt 19 line 109 calls canonical_plan_bytes(cand) while its deliverable is canonical_plan_bytes(candidate, tiers). (6) WorkerRun.Kind in schema line 86 lists evaluate, acquire, retention kinds that page 10 section 5 does not list, and omits twin_build, dispatch_check, disruption_claim, reported_observation.
+- Nothing from memory was used (the one stored note concerns starting a disposable SQL Server, which this task forbade). No file under the specification root was changed; no docker, SQL Server or network was used.
 
 #### wf_e1e1b25f-f86  judge:071
 (batch=071 judged=7 stands=6 partly=1 does_not_stand=0 needs_owner=0 overturned=3)
@@ -4023,6 +4409,56 @@ For the orchestrator: the X-ACC2-01 correction also changes 'OPT-01…OPT-05' on
 (batch=052 judged=5 stands=2 partly=3 does_not_stand=0 needs_owner=0 overturned=2)
 notes: All 5 rulings saved (rulings_a.json, rulings_b.json in <ledger>/out/adj/work_052); none needs the owner. Overturned: SJ-02 (CONFIRMED/A -> PARTLY/BOTH_COMPATIBLE: page 12 never fixes the round index and its own sentence is zero-based - positions c0/c[i]/c[-1] and 'mirrored on odd cycles' at line 542 only hold counting from 0 - so the correction goes into page 12 line 541 ('Rounds r = 0..n-2'), not into prompt 25's code; no expected value anywhere depends on the home team). SJ-01 (recommendation A -> BOTH_COMPATIBLE: page 11 keeps request value COMPLETED and gains the stored kind REPORTED_COMPLETION; substance unchanged from the second reader). SJ-03: matter set to INTERFACE (synthetic benchmark fleets only); both reports are one difference; prompt 17 line 222 correction keeps the label form with the seed digits replaced. SJ-06: A224 text also appears in prompts/09 line 480, added to the correction. SJ-12: ruled B (label corrected to forever) without owner; for consistency the orchestrator should compare with the ruling on the sibling group about focus.WorkerRun retention (R03-08, not in this packet): WorkerRun and the outbox do have policy keys (retention.worker_run_keep_days, retention.outbox_keep_days_after_delivery) but likewise no RetentionRun kind or purge procedure, and candidates, source runs and analytics tables carry finite retention on non-projection tables too, so the general 'only projections may be deleted' rule in focus_schema.yaml lines 41-45 and D-21 is contradicted more widely than this one table. No same_as: related groups R11a-01, R11a-03, Y12-09 (IE-review row) and P20-36 (06:00 data cut) are different differences. No memory notes were used.
 
+#### wf_e5153855-396  notes:11
+(chunk=11 mentions=10 already_recorded=10)
+notes: I found 10 mentions in chunk 11. Every one is already in the ledger, so I added nothing. The mention, the note it came from, and the ledger ids that hold it:
+- judge:048, purge keep period 7 days vs 30: Q06-05.
+- judge:047, the Gridiron purge procedures write no RetentionRun receipt: R12b-01 and Q08-09.
+- judge:060, the STATUS_UNSUPPORTED name in 06 G00: R06-01.
+- judge:061 and third:004, CERT_REQUIREMENTS_UNKNOWN at 09_focus_publication.yaml:374: X-RC-04 and Y09-15.
+- judge:041, the demo census count "17 admitted, 1 blocked" stated as of stage 06: X-FIX2-01. That entry cites prompt 05:254 and 06:305 and says TST6B is blocked only at stage 09. The stage-06 gate test checks only 6 lines / 19 rows, so there is no separate timing contradiction.
+- third:041, DUE_POLICY_UNSUPPORTED as an orphan code: R09b-06, R09c-03 and P14-06. It is not actually an orphan, because 09 §6.3 step 1 raises it.
+- third:004, rate-loader exit code 1 vs 2: X-RC-22.
+- third:004, the OD-11 bundle wording conflicting with its INFO effect: WB-08 and X-DEC-03. WB-08's depends field states this tension explicitly.
+- third:003, the dispatch CERT_* codes: P08-V01.
+- third:051, POL-<semantic hash> vs POL-<content hash>: P01-V01 and SC-01. Prompt 01 line 240 is a worked example of the same rule as line 126.
+
+The files are <ledger>/units/SL/notes_11/mentions.md and <ledger>/units/SL/notes_11/result.md.
+
+Bookkeeping items for the orchestrator, from the notes (none of them is a new difference):
+- third:065 says X-ACC-02 and P22-12 should be merged in the register.
+- third:004 says R09c-11 and R10-13 are the same difference but could not be linked with same_as.
+- third:065 says its totals miscount 9 of 10 groups; re-count from its rulings files.
+- judge:048 suggests folding Y07-03 into R03-12 or aligning their needs_owner flags.
+
+No memory notes were used.
+
+#### wf_e5153855-396  notes:12
+(chunk=12 mentions=15 already_recorded=10)
+notes: SL-01 came from judge:056 (wf_35755ae8-bd2). In prompt 19, freeze_goals(plan_payload, policy) has no plan id, but schema 09 line 158 derives GoalId from the plan id. Prompt 02's FrozenGoal and usp_AcceptPlan's @GoalsJson also need it. It is related to P19-02 (unit_tiers keyed by unit_id) but is a different difference. SL-02 came from third:014 (wf_759b5af8-53f). Prompt 29 lines 179/182 use services.repos, while prompt 03 line 58/382 and page 02 line 59 name the field repositories. Prompt 25 line 222 (services.repo) is included under 'others'. Three mentions are not differences. M7 (unused WorkerRun Role values) is an omission, and its unused kinds are already inside R11a-02. M9 (/sim/* operation names) is an omission, and the related gap is P30-10. M12: plan_of_record_rule sits in grading-demo-v1.json line 185, as the registry places it, so it is not missing. The SL unit counter showed 2 after my adds, so no other chunk had written to SL yet. Files: <ledger>/units/SL/notes_12/mentions.md and <ledger>/units/SL/notes_12/result.md. Memory was not used.
+
+#### wf_e5153855-396  notes:13
+(chunk=13 mentions=8 already_recorded=6)
+notes: Nothing new to add from chunk 13. The ledger already holds 6 of the 8 mentions:
+- the empty programmability lists in focus_schema.yaml (third:074): Q90-13
+- local_midnight (third:058): P11-20 and P02-36
+- CostUnknownReason being varchar(32) (judge:055): P14-21, R05-05, R09c-16, Y07-06 and Y09-06
+- rates load exiting 1 (judge:054): X-RC-22
+- TST6B as a second blocked job (judge:054): X-FIX2-01, P08-08 and P09-10
+- the Gridiron CLI list on page 12 (judge:054): R10-14, P24-17 and P25-12
+
+The other 2 are not differences. The question of whether superseded episode revisions get stored rows is left unsaid in both places, which makes it an omission and not a contradiction; P09-03 and SJ-06 already cover the related parts. The doubt about which fleet variant the prompt 30 timings were measured on is a guess, and no file says which variant was used.
+
+Action for the orchestrator: neither the P11-20 correction nor P02-36 edits prompts/10 lines 442, 445 and 454, which also call the local_midnight helper that no stage delivers. The fix should rename those calls too: local_midnight(d) there means start_of_local_day(d).
+
+I spot-checked these ids named in the notes and all of them exist in the index: Q05-03, R10-14, WB-05, P11-20, P09-03, P30-09, P14-22 and P14-23.
+
+Files: <ledger>/units/SL/notes_13/mentions.md and <ledger>/units/SL/notes_13/result.md. I used nothing from memory.
+
+#### wf_e5153855-396  notes:14
+(chunk=14 mentions=8 already_recorded=6)
+notes: I added no new entries. Six of the eight mentions are already in the ledger: SJ-05 (third:033); P19-08, P29-07 and X-MOD-25 (third:075); P16-02 (judge:071); X-RC-03 (judge:071); P14-02 (third:022); P11-25 (judge:066). The other two are not differences. First, the NewAssignmentId column description versus its CHECK in 10_focus_commitments.yaml: the CHECK is broader but does not conflict with the description. Second, judge:059 saw that evidence for an empty job record is never purged: every source states the same purge condition, so this is an edge case the specification does not cover, not two passages disagreeing (Y12-08 and Y12-07 cover the related ground). I confirmed that P14-17 exists. I left out ruling-consistency notes about existing entries (X-FIX-05/P30-04, Q05-06/07, P11-22/P12-09, X-RC-20/P11-16, Y12-07/P22-05) because they are part of those entries. Files: <ledger>/units/SL/notes_14/mentions.md and <ledger>/units/SL/notes_14/result.md. I used nothing from memory.
+
 #### wf_e5bce4df-f7c  mopup:Q02
 (unit=Q02 judged=1 confirmed=1 refuted=0 added=0)
 notes: Q02-V02 CONFIRMED, owner must decide (recommend NEITHER). Three rules disagree on how long snapshot projection rows are kept. 05 yaml lines 24-25 keeps them while a plan accepted in the last 30 days references the snapshot. The 06 yaml line 91 parenthetical says any accepted plan, with no time limit; it misstates the S05 rule that line 91 points to. The installed 09_retention.sql line 69, the registry (line 201) and 10_PIPELINE section 12 (line 345) keep them only for the current plan head. Nothing in 04_DECISIONS settles it. Side observation, not added as an entry: 09_retention.sql lines 65-69 never excludes the current source-head snapshot, although 05 yaml line 24 and registry line 201 say source-head snapshots are kept. Verdicts saved via sc.py verdict; part M written. Working dir: <ledger>/units/Q02/verifyM
@@ -4038,6 +4474,39 @@ notes: X-SET-V02 CONFIRMED (BEHAVIOR/INTERFACE, recommend B; ref 10 owns CI). Pr
 #### wf_e5bce4df-f7c  mopup:Y03
 (unit=Y03 judged=1 confirmed=1 refuted=0 added=0)
 notes: Y03-V02 is confirmed, but I changed the recommendation from B to NEITHER and set needs_owner to true. The first reader's basis ("prompt 03 stands alone") is wrong. docs/reference/11_UI_AND_API.md:279-280 owns commands and API error codes, and it says INVALID_BODY. Prompt 03 follows that page at lines 241 and 287. On the other side, page 10 (lines 148 and 281, item C15), registry page line 216 and prompt 20 (lines 230, 291, 320) say BUDGET_TOO_LARGE. These are two reference pages of the same rank. The policy JSON holds only the key and its value, not the error code, so it does not settle the question. Contradiction outside the packet: the maximum budget differs. prompts/03_RUNTIME_HOST_AND_SECURITY.md:100 and 11_UI_AND_API.md:284-285 give 600 s. fixtures/policies/rebuild-v1.json:1113-1114 and 03_POLICY_REGISTRY.md:216 set api.command_budget_max_seconds to 1800. Prompt 03 also reads the maximum from an environment setting, not from the policy key.
+
+#### wf_e91ccf41-82d  reconcile:010
+(batch=010 needs_owner=0)
+notes: All three cases were "one difference, several rulings"; one ruling saved per case (files in <ledger>/out/adj/rwork_010: case1.json, case2.json, case3.json). No SPLIT, no SAME lines.
+
+CASE 1 (X-API-20, reconciles P29-03): STANDS, recommend B (schema), INTERFACE, no owner. A timed-out baseline is stored as failed with WorkerRun.ErrorCode TIMED_OUT. On the three points where the earlier rulings differed I follow the final ruling on X-API-20: prompt 29 line 185 becomes status="failed", error_code="TIMED_OUT" (one status vocabulary; the third reading's "result status TIMED_OUT in the receipt" is dropped because it leaves two vocabularies for the one API status field), line 187 COMPLETED -> completed, and line 257 names both the run and the scenario as failed. Lines 96, 185, 187, 257 of prompts/29 change; no schema change.
+
+CASE 2 (X-FIX-07, reconciles P05-20): STANDS, recommend A, INTERFACE, no owner. Stage 05 gets the deliverable row for fixtures/inputs/manufacturing_demo/<dataset>.json (SOURCE and LANDING planning datasets, seed 2601027 and cut named, no file count because the one DERIVED dataset has no file). I follow the final ruling on P05-20 against the third reading: page 14 is NOT sufficient as it stands (section 5 names twelve jobs and an unnumbered set of 1306 support tasks; 17+1+1 is a count, not a row list), so the correction also adds the 19-row list to 14 section 5. The third reading's "later stages extend these files" is replaced by "written once from page 14; a later stage's extra fixture fact is added to page 14 first".
+Things the orchestrator must know for case 2: (a) prompts/05 line 39 is also edited by the separate difference X-FIX-12 (third reading in force); I used X-FIX-12's replacement text verbatim so the line has one text. (b) The 14 section 5 edit is not fully mechanical: the specification names only twelve jobs plus PSC6, TST6B (prompts 08/09) and FGI on 1301/1302 (prompt 09); the remaining rows, the verified-complete anchor and the blocked job are named nowhere and must be fixed once by whoever corrects the page. The ruling on P09-10 already asks for the same enumeration in the same place, so the two corrections must be applied as one list. (c) Neighbouring differences left untouched: X-FIX-08 (demo-bootstrap in no stage), R14-10 (09 line 176 pointer), X-FIX-05/06 and P30-04 (scale fixture generators).
+
+CASE 3 (Y07-06, reconciles P14-21, R05-04, Y09-06, P14-09, R09c-16, R05-05): STANDS, recommend A (S07 FirstUnknownReason code or COMPLETION_UNKNOWN carried into the plan record), HISTORY, no owner. The final ruling on P14-09 (keep six codes, add a plan_reason grouping, no schema change) is OVERTURNED: its grouping is invented (it says so itself), it rests on T8's "NO_EFFECTIVE_TERM (ambiguous)", which the final ruling on P14-01 has since corrected to TERM_VERSION_CONFLICT, and a stored broad code cannot be made precise again while a precise one can always be grouped for display. I did concede its two valid points in the reason (by rank alone the plan-column note outranks prompt 14; DC-07 was written about the retired SQL mirror). Complete correction: schema/tables/09_focus_publication.yaml line 411 to varchar(48) with a new note, then python tools/schema_tool.py generate (rewrites sql/ddl/09_focus_publication.sql lines 262 and 455 and docs/sql/09_focus_publication.md line 471); docs/reference/05 lines 197 and 209; docs/reference/09_DATA_SOURCES.md line 941 (DC-07 addition carried over from R09c-16); prompts/14 unchanged.
+Things the orchestrator must know for case 3: (a) the matter is set to HISTORY (the group's own class; three earlier finals said INTERFACE). (b) I held needs_owner false although the two column notes are both rank 2 and the stored code differs; four second readers had asked the owner. If the orchestrator applies the "equal rank, nothing higher" rule strictly, this is the one ruling of the batch where an owner question (precise causes or six broad headings) could be argued; the recommended reading would also be the default in force. (c) It depends on P14-01 staying as ruled (05 line 234 T8 -> TERM_VERSION_CONFLICT) and is consistent with R09c-03 and P14-06; 09_DATA_SOURCES line 919 is edited by R09c-03 only, line 941 by this ruling only as far as I could see. (d) P14-22 (LineCost status UNSUPPORTED versus the stored cost-state list) is a separate difference and was not touched.
+
+Memory: nothing from stored memory was used (the one note is about a disposable SQL Server, which this task forbade starting).
+
+#### wf_e91ccf41-82d  reconcile:009
+(batch=009 needs_owner=0)
+notes: All four cases are decided and saved, one ruling each, none needing the owner. Rulings are in <ledger>/out/adj/rwork_009/case1.json to case4.json; no SPLIT or SAME lines.
+
+CASE 1 (R09b-03; reconciles R09c-02, Y01-10, R05-02): STANDS, BEHAVIOR/MONEY, recommend A (the highest TermVersion within the winning selector wins; only a shared top version is TERM_VERSION_CONFLICT), needs_owner false. This overturns the two identical final rulings on R09b-03 and R09c-02 (NEITHER, owner, default "any two conflict") and follows Y01-10. The schema is not an even split: 01_source_web_app.yaml declares only types, lengths, precision and nullability authoritative, and 09's header takes only column types from it and claims admission and gap semantics for itself. The S07 YAML line 37 defines the stored version as the highest within the winning selector, and prompt 14 rule 3 implements 09 §6.3. Correction: 05:34 (the one sentence), 01 YAML:692 plus regenerate, and 14:37-38 (ambiguous_term fixture must share the same TermVersion, taken from R05-02). 05:234 (T8 reason code) is left to P14-01, and the lower-case selector names on 05:34 and 01 YAML:662 to R05-06 and P14-08. The orchestrator should check that P14-01 and R05-06 do not replace the same sentence of 05:34.
+
+CASE 2 (R11a-01; reconciles Y12-09): STANDS, BEHAVIOR/ACCESS, recommend B (roles.yaml and the 13 YAML: the app-role pipeline worker writes IEReview). The earlier final ruling is confirmed and completed. Correction: 11:289, 10:153 (ie_review moved to its own app-worker row), prompt 26:179, and additionally docs/sql/00_SCHEMA_GUIDE.md line 83 gets `IEReview`. `RetentionRun` is deliberately not added to the guide: that grant is the subject of Q06-14, and the guide should follow that ruling.
+
+CASE 3 (R11a-11; reconciles X-FIX-10, P03-27, P07-03, R07b-09, R14-05): STANDS, BEHAVIOR, matter set to INTERFACE (the reports varied between ACCESS, HISTORY and INTERFACE), recommend A (keep the DEMO-A1-nn keys), needs_owner false. This follows the X-FIX-10 ruling and overturns P03-27. The 06 YAML line 96 (rank 2) names "DEMO-… keys in fixtures". The bigint/int BEMS columns P03-27 relied on belong to tables that are display-only, legacy evidence or optional, and no demo person has to appear in them. DEMO-A1-nn is exactly 10 characters and fits every varchar(10) person table. Correction: only the BEMS clause of 14:17. It also fixes the team letters (A = PROD-A, B = PROD-B, Q = the inspector team), a naming choice no existing text makes. The P03-27 correction (id table in 14 §4 and 900000n substitutions) is withdrawn. The SOI clause and team list on 14:17 are left to R07b-10 / P08-06 and P07-02.
+
+CASE 4 (RSG-01; reconciles X-RC-17): STANDS, BEHAVIOR/INTERFACE, recommend A (the rule "one object per THROW number" stands; the SQL is renumbered), needs_owner false. A per-object extraction of every THROW in sql/programmability and sql/ddl confirms exactly five shared numbers: 51505, 51620, 52001, 52019, 52020. The ruling uses the concrete numbers of the RSG-01 final ruling, re-checked as unused anywhere: 51507-51509, 51515, 51624, 52005-52009, 52030, 52046, 52047. The "numbers per procedure" wording of the X-RC-17 reading is not used. Citations added that the RSG-01 ruling lacked:
+- prompts/25 line 256 (lock of usp_AdvanceWeek becomes 52006);
+- docs/reference/10_PIPELINE_AND_OPERATIONS.md line 47 (51620 becomes 51620/51624), which neither earlier ruling listed;
+- prompts/24 line 289;
+- exact text for the six rows of the 12_GRIDIRON procedure table (lines 631-638).
+The rewording of focus_schema.yaml line 50 is dropped, since that sentence already states the rule. No engine test asserts a renumbered value; tools/verify_sql_server.sh must be rerun after the renumbering.
+
+Nothing was written under the specification root. Memory was not used for any ruling, and nothing new is worth saving.
 
 #### wf_ea90933b-971  third:019
 (batch=019 judged=10 stands=9 partly=1 does_not_stand=0 needs_owner=0 overturned=0)

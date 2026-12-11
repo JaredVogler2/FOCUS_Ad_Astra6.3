@@ -1,0 +1,56 @@
+[
+ {
+  "case": "016",
+  "ids": [
+   "P11-20",
+   "P02-36"
+  ],
+  "verdict": "TOGETHER",
+  "what": "No conflict in substance: both rulings name the same stage-02 helpers from focus/timebase.py (next_local_midnight, and for P02-36 also start_of_local_day), and P02-36's correction alone already covers prompt 10 lines 442, 445 and 454 and reference 05 line 47, so together every call is covered. But both rewrite prompts/11 line 59 with different wording, and P02-36 rewrites only line 536 while P11-20 also rewrites line 538, which holds the second call 'local_midnight(ecd + 1 day, zone)'; prompt 11 lines 59/536/538 must be applied as one edit. P11-20 is wholly contained in P02-36 (same root cause, narrower correction) and could also be folded into it; P02-36's other edits (reference 05 line 47; prompt 10 lines 442, 445, 454) stand unchanged.",
+  "file": "prompts/11_PRECEDENCE_REWORK_AND_PARTS.md",
+  "lines": "59, 536, 538",
+  "combined": "Line 59: '- From stage 10: the site zone `shift.timezone`, `local_midnight(date, zone)`, the cutoff minute.' -> '- From stage 10: the site zone `shift.timezone` and the cutoff minute; from stage 02 (`focus/timebase.py`): `next_local_midnight(date, tz)` (and `start_of_local_day(date, tz)`).'. Line 536: 'local_midnight(ecd + 1 day, zone)' -> 'next_local_midnight(ecd, zone)'. Line 538: 'local_midnight(ecd + 1 day, zone)' -> 'next_local_midnight(ecd, zone)'. (Applied with P02-36's own edits of docs/reference/05_ECONOMIC_OBJECTIVE.md line 47 and prompts/10 lines 442, 445, 454.)"
+ },
+ {
+  "case": "017",
+  "ids": [
+   "P03-04",
+   "P20-22"
+  ],
+  "verdict": "AGREE",
+  "what": "The two corrections edit different files (prompts/03 lines 42-47 vs prompts/04 lines 42 and 174-175) and are compatible: P03-04's interim in-memory store exposes `worker_runs` get/insert/update (the calls prompt 03 lines 236 and 242 make) and is replaced by stage 04's fixture_store, and P20-22 adds the 'worker runs' family to stage 04 under the protocol names of 02_ARCHITECTURE.md line 200 (`WorkerRepository`), with claim/lease cases in the contract suite. The stage-04 protocol is a superset of the stage-03 interim one, so nothing is overwritten. Minor optional tightening, not a conflict: P20-22 could say that `WorkerRepository` is reached as `repo.worker_runs` and keeps the get/insert/update calls stage 03 already uses."
+ },
+ {
+  "case": "018",
+  "ids": [
+   "R02-01",
+   "P03-06"
+  ],
+  "verdict": "DISAGREE",
+  "what": "R02-01 (final) adds `rates` to docs/reference/03_POLICY_REGISTRY.md line 439 and 10 line 170 and requires P03-06's new FOCUS_ROLE row in prompts/03 section 4.2 to carry `rates` (eleven values). P03-06's correction writes the row with ten values (no `rates`) and makes `rates` conditional on 'the single decision that reconciles R02-01 with P01-17', stating that P01-17 (also final) rules the opposite: `rates` is an operator session, not a FOCUS_ROLE value, and rewords 02 line 42. So the row's content is not settled: R02-01 gives `...|dispatcher|rates|installer`, P03-06 as written gives `...|dispatcher|installer` pending a reconciliation that does not exist. The underlying R02-01 vs P01-17 conflict over whether `rates` is a process role must be decided once; if R02-01 stands, P03-06's row must insert `rates` before `installer` unconditionally."
+ },
+ {
+  "case": "019",
+  "ids": [
+   "P03-08",
+   "P03-25"
+  ],
+  "verdict": "TOGETHER",
+  "what": "Same substance: both replace the stage-03 test's 'budget 601 → 422' by a refusal above policy `api.command_budget_max_seconds` with 422 `BUDGET_TOO_LARGE`, so P03-25 follows the P03-08 ruling as asked. But both rewrite prompts/03 line 320 with different wording (P03-08 adds '(1801 with the fixture policy)' and code formatting), and P03-25 also adds a sentence after line 320; apply as one edit. The test-only `test_enqueue` body must respect P03-10's whole-second budget (1801 does).",
+  "file": "prompts/03_RUNTIME_HOST_AND_SECURITY.md",
+  "lines": "320 (and a new line after 320)",
+  "combined": "Line 320: '  body → 409 `IDEMPOTENCY_CONFLICT`; budget 601 → 422.' -> '  body → 409 `IDEMPOTENCY_CONFLICT`; budget above policy `api.command_budget_max_seconds` (1801 with the fixture policy) → 422 `BUDGET_TOO_LARGE`.' Then add after line 320: '  These command tests register a test-only operation `test_enqueue` (POST, body {idempotency_key, budget_seconds}) in a separate Registry injected into create_app; the production REGISTRY stays get_context, get_run, cancel_run.'"
+ },
+ {
+  "case": "020",
+  "ids": [
+   "P03-16",
+   "R12c-01"
+  ],
+  "verdict": "SAME",
+  "what": "R12c-01 (with R03-02) is the same difference as R12a-16, which is already folded into P03-16: registry section 7 (closed allowlist, line 432) lacks FOCUS_GRIDIRON_ENABLED, which 12_GRIDIRON line 818 and prompts/03 line 117 define; both recommend the same side and add the same row. Fold R12c-01 into P03-16. The rows differ only in placement and wording (R12c-01: after line 450; P03-16 via P24-20: after line 459, the FOCUS_GRIDIRON_IDENTITY_KEY_REF row, with the policy `gridiron.enabled` clause); note also that P03-16's own correction carries the FOCUS_GRIDIRON_ENABLED row twice (in its four-row list and in the P24-20 addendum) - add it once.",
+  "file": "docs/reference/03_POLICY_REGISTRY.md",
+  "lines": "after 459 (section 7 table)",
+  "combined": "Add once, after the `FOCUS_GRIDIRON_IDENTITY_KEY_REF` row (line 459): '| `FOCUS_GRIDIRON_ENABLED` | true | Registers Gridiron routes, views and the `gridiron_week` step; false leaves every other output byte-identical (A91); Gridiron also needs policy `gridiron.enabled` (12_GRIDIRON §3.4). | no |'. The other three rows of P03-16 (FOCUS_SQL_PORT, FOCUS_SQL_ODBC_DRIVER, FOCUS_TRUSTED_PROXY_SECRET_REF) and its 12_GRIDIRON line 937 edit are unchanged."
+ }
+]

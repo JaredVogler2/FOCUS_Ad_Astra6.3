@@ -1,0 +1,263 @@
+[
+ {
+  "kind": "INCOMPATIBLE",
+  "ids": [
+   "P19-06",
+   "X-MOD-21",
+   "P20-17"
+  ],
+  "file": "prompts/19_PUBLICATION_AND_DISPATCH.md",
+  "lines": "45, 127-128 (and prompts/20_PRESHIFT_PIPELINE.md 41, 193)",
+  "what": "P19-06 adds a stage-19 deliverable `record_delivery_observations(plan_id)` to service.py (line 45) and has `publish` itself call it after finalize for the commitment purpose (lines 127-128). X-MOD-21 and P20-17 rule that no stage builds a function of that name, that the operation is stage 16's `DeliveryCommitments.record_accepted_plan(plan_id, projections)`, and keep the call in prompt 20's `sign_accept_forecast` step after finalize; P20-17's final judgment says a second recorder in stage 19 would duplicate stage 16's. Applied together, the name exists in prompt 19 but is removed from prompt 20 as non-existent, and the observations are recorded twice per forecast plan (once inside `publish(until=\"accepted\")`, once again by the step after `publish` returns).",
+  "suggest": "Keep one caller and one name. Follow X-MOD-21/P20-17 on the name (the building stage 16 wins): P19-06's outline line becomes 'if purpose == policy[\"forecast.delivery_commitment_purpose\"]: DeliveryCommitments.record_accepted_plan(plan_id, projections) # after finalize', and its line-45 deliverable is dropped. Then make prompt 20 line 193 say this happens inside `publish(until=\"accepted\")`, not as a second call."
+ },
+ {
+  "kind": "DUPLICATE",
+  "ids": [
+   "X-MOD-21",
+   "P20-17"
+  ],
+  "file": "prompts/20_PRESHIFT_PIPELINE.md",
+  "lines": "41, 193",
+  "what": "P20-17's first half is the same difference as X-MOD-21 (its final judgment says so) and replaces the same two passages with the same call, `DeliveryCommitments.record_accepted_plan(plan_id, projections)`. The texts differ: P20-17 adds '(called on the signer path)' on line 41, and on line 193 it replaces only 'also calls `record_delivery_observations(plan_id)` after finalize', leaving '(51420 → re-read and re-derive, ≤ 3 attempts) and `usp_RecordDeliveryReceipt`'. X-MOD-21 replaces the whole clause ('it re-reads and re-derives on 51420, ≤ 3 attempts, and writes the `DeliveryReceipt`').",
+  "suggest": "Fold P20-17's first half into X-MOD-21. Use X-MOD-21's line-193 text and, on line 41, add '(called on the signer path)'. Also see the P19-06 collision."
+ },
+ {
+  "kind": "DUPLICATE",
+  "ids": [
+   "P19-08",
+   "P20-17"
+  ],
+  "file": "prompts/19_PUBLICATION_AND_DISPATCH.md",
+  "lines": "44",
+  "what": "Both append the projection re-hash `verify(plan_id) -> (manifest_sha, rehashed_sha, verified)` to the projections.py row. P20-17's second half says it is 'covered by the ruling on P19-08'. P19-08's append also adds `worker_rebuild(run)`. Applying both adds `verify` to the row twice.",
+  "suggest": "Apply P19-08's text only and drop P20-17's prompt-19 part."
+ },
+ {
+  "kind": "OVERLAP",
+  "ids": [
+   "P19-06",
+   "P19-07"
+  ],
+  "file": "prompts/19_PUBLICATION_AND_DISPATCH.md",
+  "lines": "91-93",
+  "what": "P19-06 inserts 'after that plan's finalize commits' after 'record delivery observations' in rule 10. P19-07 replaces the whole sentence of rule 10. Its new text already says the observations are recorded 'only after that plan's finalize commits', and it also splits CommitmentResult (every plan, before finalize) from the observations (commitment purpose only). Once P19-07 is applied, P19-06's anchor text is gone.",
+  "suggest": "Apply P19-07's sentence once. It already carries P19-06's insertion."
+ },
+ {
+  "kind": "OVERLAP",
+  "ids": [
+   "P23-05",
+   "R03-11",
+   "SL-01"
+  ],
+  "file": "prompts/19_PUBLICATION_AND_DISPATCH.md",
+  "lines": "43, 122",
+  "what": "All three replace the same signature `freeze_goals(plan_payload: bytes, policy)` with a different one: P23-05 gives (plan_payload, accepted_at_utc, policy), R03-11 gives (plan_payload, grading_policy) and SL-01 gives (plan_payload, plan_id, policy). On line 122, P23-05 writes `freeze_goals(back, now_utc, policy)` and SL-01 writes `plan_id = ...; freeze_goals(back, plan_id, policy)`. Each needs its own argument, so only one combined signature works.",
+  "suggest": "Line 43: '`freeze_goals(plan_payload: bytes, plan_id: str, accepted_at_utc, grading_policy) -> tuple[FrozenGoal, ...]`', plus P23-05's points.py sentence. Line 122: SL-01's `plan_id = \"PLN-\" + sha256(...)` line, then 'goals = freeze_goals(back, plan_id, now_utc, policy) if purpose == \"EXECUTABLE\" else ()  # now_utc = the @NowUtc passed to usp_AcceptPlan'."
+ },
+ {
+  "kind": "OVERLAP",
+  "ids": [
+   "P18-08",
+   "P18-10",
+   "P18-09",
+   "Q03-03"
+  ],
+  "file": "prompts/19_PUBLICATION_AND_DISPATCH.md",
+  "lines": "106-110, 115",
+  "what": "Four corrections retype the same three validator calls of section 6.1. P18-08 (reconciled) uses the stage-18 signature `validator.validate(snapshot, policy, cand, purpose=purpose, kind=\"FINAL\", incumbent=incumbent)` and `validator.validate_artifact(...)` for DETACHED and READBACK, with `persist_receipt(..., stage_id=stage.id)`. P18-10 keeps the old shape `validator.validate(snapshot, cand, purpose, kind=\"FINAL\", incumbent=inc)`, which P18-08 rules does not exist, adds an `inc = repo.incumbent_at_head(...)` line after 106, and appends `incumbent=inc` to the old DETACHED and READBACK calls. P18-09 writes a bare `validate_artifact(...)`. Q03-03 rewrites lines 107-109 with the old FINAL call and adds the tiers, the canonical bytes and the FINAL receipt bound to `content_sha = sha` (P19-01's line-109 edit is the subset it names).",
+  "suggest": "Use one combined block: P18-10's `inc = repo.incumbent_at_head(scope, purpose)` line; P18-08's FINAL call with `incumbent=inc`; Q03-03's `tiers = unit_tiers(...)`, `raw = canonical_plan_bytes(cand, tiers)` and the FINAL receipt recorded with `content_sha = sha`; P18-08's `validator.validate_artifact(raw|back, kind=..., expected=bindings, snapshot=snapshot, policy=policy, incumbent=inc)` calls, with `persist_receipt(..., stage_id=stage.id)` for READBACK. Drop the call shapes of P18-10 and Q03-03, which keep the signature P18-08 rules wrong."
+ },
+ {
+  "kind": "OVERLAP",
+  "ids": [
+   "P18-08",
+   "P19-23",
+   "Q03-03"
+  ],
+  "file": "prompts/20_PRESHIFT_PIPELINE.md",
+  "lines": "189 (and 37)",
+  "what": "Three corrections rewrite the `validate_executable` handler differently. P18-08 makes it the single call `validation.validate(snapshot, policy, candidate, purpose=\"EXECUTABLE\", kind=\"FINAL\", incumbent=…)`. P19-23 makes it 'FINAL validation, then the app-role part of prompt 19 §6.1: unit_tiers, canonical_plan_bytes, DETACHED decode + validation', with the output gaining content_sha and detached_validation_id. Q03-03 adds the FINAL receipt's binding to the canonical bytes. P18-08's line 37 also says DETACHED runs 'inside stage 19's publish', while P19-23 runs it in the validate step and has `publish(until=\"readback\")` record only READBACK.",
+  "suggest": "Line 189 handler: 'FINAL validation `validation.validate(snapshot, policy, candidate, purpose=\"EXECUTABLE\", kind=\"FINAL\", incumbent=…)`, then the app-role part of prompt 19 §6.1: `unit_tiers` (EXECUTABLE), `canonical_plan_bytes`, the FINAL receipt bound to their sha, DETACHED through `validate_artifact`'; output as P19-23. Line 37: 'DETACHED (app-role part of §6.1, run by the validate step) and READBACK (stager) run through `validate_artifact`'."
+ },
+ {
+  "kind": "OVERLAP",
+  "ids": [
+   "P19-05",
+   "P19-23"
+  ],
+  "file": "prompts/20_PRESHIFT_PIPELINE.md",
+  "lines": "190-191",
+  "what": "P19-05 replaces 'publication.publish(candidate, until=...)' with 'publication.publish(candidate_id, purpose, key, until=...)' to match stage 19's signature. P19-23 rewrites the line-190 handler but keeps the old argument form, '`publication.publish(candidate, until=\"readback\")` from the stager boundary: stages exactly the bytes whose sha the DETACHED receipt names; records only READBACK'. Applied in sequence, one edit's anchor or argument list undoes the other.",
+  "suggest": "Line 190: '`publication.publish(candidate_id, \"EXECUTABLE\", key, until=\"readback\")` from the stager boundary: stages exactly the bytes whose sha the DETACHED receipt names; records only READBACK'. Line 191 as P19-05."
+ },
+ {
+  "kind": "DUPLICATE",
+  "ids": [
+   "P29-08",
+   "P19-11"
+  ],
+  "file": "prompts/19_PUBLICATION_AND_DISPATCH.md",
+  "lines": "46, 150",
+  "what": "Both add the missing `ranked_actions(plan_id, team, shift_id, current)` to the dispatch.py row (line 46) for the same reason: schema 13 line 210 and other places name publication.dispatch.ranked_actions, which stage 19 does not list. They also both rewrite line 150 differently. P29-08 writes 'The Team Lead ranking (`ranked_actions`, built here, displayed by stage 27 and reused by stage 29) calls the same `assess_action`'. P19-11 replaces the sentence with '`ranked_actions` (this stage) calls the same `assess_action`; stages 26-27 only read the stored `focus.DispatchCheck` rows...'. Applied together, the function is listed twice and line 150 is edited twice.",
+  "suggest": "One line-46 addition: '`ranked_actions(plan_id, team, shift_id, current) -> list[RankedAction]` (the one Team Lead ranking: dispatchable first, then server order; calls `assess_action` for each action; `dispatch_check` stores the position in `focus.DispatchCheck.Rank`; reused by stage 29)'. Line 150 as P19-11 (it settles the caller question), adding 'and stage 29 reuses it'."
+ },
+ {
+  "kind": "DUPLICATE",
+  "ids": [
+   "P19-16",
+   "Q03-06"
+  ],
+  "file": "prompts/19_PUBLICATION_AND_DISPATCH.md",
+  "lines": "160 (and prompts/20_PRESHIFT_PIPELINE.md 258, sql/programmability/03_publication.sql 247)",
+  "what": "The same difference, recorded twice and not folded together: 'focus.vIncumbentAtHead (pipeline only)' against schema/roles.yaml, which also grants the signer and the evaluator. Both rulings make the same three edits for the same reason (the role matrix is the authority), with different wording: P19-16 says 'pipeline, signer and evaluator roles per schema/roles.yaml; never the web reader' or 'worker roles only: pipeline, signer, evaluator; never the web', and Q03-06 says 'worker roles per schema/roles.yaml; never the app reader'.",
+  "suggest": "Fold Q03-06 into P19-16 and apply one wording in all three places."
+ },
+ {
+  "kind": "DUPLICATE",
+  "ids": [
+   "P19-17",
+   "X-ACC-14"
+  ],
+  "file": "prompts/19_PUBLICATION_AND_DISPATCH.md",
+  "lines": "5",
+  "what": "Both add C34 to the Requirement IDs header of prompt 19 for the same reason: the register in 13 (line 45) assigns C34 to stage 19. X-ACC-14 lists it as one of its header additions ('prompts/19 line 5 C34'), and P19-17 is the same single edit. Applying both would insert C34 twice.",
+  "suggest": "Apply once, in place: 'C04, C12, C23, C25, C26, C34, C37, C38, ...'."
+ },
+ {
+  "kind": "DUPLICATE",
+  "ids": [
+   "P02-26",
+   "P15-17",
+   "P17-01"
+  ],
+  "file": "prompts/20_PRESHIFT_PIPELINE.md",
+  "lines": "35, 188",
+  "what": "All three replace prompt 20's `MaxOptimizer.schedule(...) -> CandidateResult` (line 35) and `orchestrator.schedule(...)` (line 188) with stage 17's `orchestrator.plan(ctx, services, *, purpose, requested_mode, budget) -> (CandidatePlan, ValidationReceipt, PlanningDecision)`, for the same reason (the building stages 15 and 17 win). Only the annotations differ ('ctx carries the snapshot and the accepted incumbent', 'over MaxOptimizer.run, stage 15', 'incumbent read from vIncumbentAtHead into ctx'). P02-26 and P15-17 also make near-identical edits to prompts/02 line 196. They are not folded: P17-01 folds P20-13 and X-MOD-19 only.",
+  "suggest": "Apply one text, for example P17-01's for prompt 20 lines 35 and 188, and P02-26's for prompt 02 line 196. Separately, P02-26 ('prompts/29 L47 likewise', i.e. orchestrator.plan) and P15-17 ('MaxOptimizer(ctx, ..., purpose=\"SCENARIO\").run()') give different texts for prompts/29 line 47 (also P29-09); that is left to the page for prompt 29."
+ },
+ {
+  "kind": "OVERLAP",
+  "ids": [
+   "P20-23",
+   "X-CLI-07",
+   "P26-11"
+  ],
+  "file": "prompts/20_PRESHIFT_PIPELINE.md",
+  "lines": "53",
+  "what": "All three rewrite the `focus/cli.py` row 'registers `pipeline`, `worker`, extends `status`'. P20-23 adds `retention`. X-CLI-07 adds `retention (10 §6 and §12; calls focus.retention.run)`, the same missing command for the same reason (P20-23 folds X-MOD-04 but not X-CLI-07). P26-11 adds `demo-bootstrap` and `demo-run (...)`. Each replaces the same anchor, so applied one after another the second and third edits no longer find their text.",
+  "suggest": "One text: 'registers `pipeline`, `worker`, `retention` (10 §6 and §12; calls `focus.retention.run`), `demo-bootstrap` and `demo-run` (10 section 5: demo-run = demo-bootstrap, then the pipeline for every registered role; idempotent, a rerun leaves the runtime byte-identical), extends `status`'. Fold X-CLI-07 into P20-23."
+ },
+ {
+  "kind": "OWNER_PREEMPTED",
+  "ids": [
+   "R10-10",
+   "P20-23"
+  ],
+  "file": "prompts/20_PRESHIFT_PIPELINE.md",
+  "lines": "section 4 after 51, 53",
+  "what": "R10-10 waits for the owner. Under (a), the retention command gets `--legal-hold FILE`, the purge procedures get a hold-list parameter and prompt 20's retention step is named as the builder; under (b), the legal-hold sentence of page 10 is deleted. P20-23's firm correction writes the stage-20 deliverable for focus/retention.py as exactly `run(kind, apply) -> RetentionRunReceipt` and registers the `retention` command (with X-CLI-07), with no hold list. As written, it builds the interface of alternative (b) before the owner has chosen.",
+  "suggest": "Keep P20-23's row but add 'and, if the owner adopts R10-10 (a), the legal-hold list (`--legal-hold FILE`) passed to every purge procedure', or hold the parameter list of the row until R10-10 is decided."
+ },
+ {
+  "kind": "DUPLICATE",
+  "ids": [
+   "P20-05",
+   "Y03-04"
+  ],
+  "file": "prompts/20_PRESHIFT_PIPELINE.md",
+  "lines": "95",
+  "what": "The same difference (focus.PipelineStep.NeedsJson is an array in schema 03 line 191 but an object {needs, after} in prompt 20 line 95), ruled twice the same way: the schema wins and the after-list is not stored. The replacement texts differ slightly: P20-05 adds 'in `StepSpec.needs` order', and Y03-04 adds '(as the schema states); the `after` list is taken from the step registry (`StepSpec.after`)'. Y03-04 also rewords schema line 180.",
+  "suggest": "Fold together. Use Y03-04's text plus 'in `StepSpec.needs` order', which P20-06 relies on: its InputSha hashes the needs 'in the order the step's needs are listed in NeedsJson'."
+ },
+ {
+  "kind": "DUPLICATE",
+  "ids": [
+   "P02-04",
+   "P20-30",
+   "P02-06"
+  ],
+  "file": "prompts/20_PRESHIFT_PIPELINE.md",
+  "lines": "155, 228",
+  "what": "Line 155: P02-04 and P20-30 make the identical edit 'digest_id(\"PIP\", scope, key)' -> 'digest_id(\"PIP\", (scope, key))' for the same reason (digest_id takes one identity tuple). P02-04 folds P09-06 but not P20-30. Line 228: P20-30's optional edit '`WRK-sha256(kind|scope|key)`' -> '`digest_id(\"WRK\", (kind, scope, key))`' is the same as P02-06's (which adds ', as stage 03'). Applied separately, each line is edited twice.",
+  "suggest": "Fold P20-30 into P02-04 (line 155) and P02-06 (line 228), and apply each edit once."
+ },
+ {
+  "kind": "INCOMPATIBLE",
+  "ids": [
+   "P20-02",
+   "P20-27"
+  ],
+  "file": "prompts/20_PRESHIFT_PIPELINE.md",
+  "lines": "178-181 (and the new sql/programmability/13_pipeline_control.sql)",
+  "what": "P20-02 (reconciled) specifies the new procedure focus.usp_FailPipelineStep as 'failed, or back to pending for a transient error while attempts remain'. That is the rule of today's line 180 ('only SQL_TRANSIENT, LOCK_TIMEOUT'). It also rewrites line 180 as 'on failure `focus.usp_FailPipelineStep` sets `Status='failed'`'. P20-27 replaces lines 180-181 with the opposite rule from page 10: any exception goes back to pending while Attempts < pipeline.step_max_attempts, then 'failed' with ErrorCode EXHAUSTED; domain refusals fail at once. The procedure P20-02 defines would implement the retry rule P20-27 rules wrong, and P20-02's line-180 anchor does not survive P20-27's rewrite.",
+  "suggest": "P20-27 follows the higher source (page 10, rank 5, and policy pipeline.step_max_attempts). Change P20-02's procedure text to: 'usp_FailPipelineStep: back to pending while Attempts < pipeline.step_max_attempts for an exception, else failed with ErrorCode (EXHAUSTED or the domain code); lease cleared'. Write lines 180-181 as P20-27's text, naming usp_FailPipelineStep."
+ },
+ {
+  "kind": "INCOMPATIBLE",
+  "ids": [
+   "P20-01",
+   "P20-02"
+  ],
+  "file": "prompts/20_PRESHIFT_PIPELINE.md",
+  "lines": "178-181",
+  "what": "P20-01 requires that when a step fails terminally 'the same transaction sets every step that needs it, directly or through other steps, and is still pending to Status='blocked''. Those dependent steps belong to other roles: a stager failure blocks the signer's sign_accept, and an app failure blocks stager and signer steps. P20-02 makes every step write go through procedures that 'refuse a caller that is not a member of the SQL role of the row's Role column' ('a caller may change only rows whose Role is its own'), and gives no role except focus_pipeline_worker a direct UPDATE. Its usp_FailPipelineStep does not cascade. With both applied, the failing role is not allowed to block the dependent steps, so the cascade P20-01 requires cannot run.",
+  "suggest": "Put the cascade inside usp_FailPipelineStep, which applies the role check to the failing step only and sets the pending dependents to blocked in the same transaction. Say so in both P20-02's procedure list and P20-01's line-181 sentence."
+ },
+ {
+  "kind": "OVERLAP",
+  "ids": [
+   "P06-07",
+   "P20-12"
+  ],
+  "file": "prompts/20_PRESHIFT_PIPELINE.md",
+  "lines": "187",
+  "what": "P06-07 replaces the whole acquire_admit handler with '`focus.data.acquisition.acquire_admit(AcquireRequest(mode, scope, cutoff_utc=stage_receipt.as_of, idempotency_key=key, ...), deps)`'. P20-12 replaces only 'idempotency_key=f\"pipeline:{key}\")' with 'idempotency_key=key)'. Both give the same answer (the bare pipeline key, page 10 line 43 and prompt 06 line 535), but once P06-07 is applied P20-12's anchor no longer exists.",
+  "suggest": "Apply P06-07's text. It already carries P20-12's fix."
+ },
+ {
+  "kind": "INCOMPATIBLE",
+  "ids": [
+   "SL-03",
+   "X-MOD-24"
+  ],
+  "file": "prompts/20_PRESHIFT_PIPELINE.md",
+  "lines": "43, 197 (and prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md 50, 219-228)",
+  "what": "X-MOD-24 makes the gridiron step call `focus.gridiron.worker.run_closed_weeks(as_of, services)` (line 197) and names that signature as stage 25's entry point (line 43), following page 12 lines 53 and 565 and prompt 25 line 50. SL-03 makes line 197 `run_closed_weeks(as_of, services, run_key=f\"pipeline:{key}\")` and changes prompt 25 line 50 and its sketch to a three-parameter `run_closed_weeks(as_of, services, run_key)`. The two settle the same signature differently: with both applied, line 43 and page 12 say two arguments while line 197 and prompt 25 say three.",
+  "suggest": "Page 12 (rank 5, owner of Gridiron) gives (as_of, services). Either SL-03 also changes page 12 lines 53 and 565 and X-MOD-24's line-43 text to carry run_key, or SL-03 takes the run key from a source inside Services or the step context and keeps the two-argument signature."
+ },
+ {
+  "kind": "OVERLAP",
+  "ids": [
+   "P20-09",
+   "P20-10"
+  ],
+  "file": "prompts/20_PRESHIFT_PIPELINE.md",
+  "lines": "314 (and docs/reference/03_POLICY_REGISTRY.md 191)",
+  "what": "Both replace 'GIVEN no acceptance 5 minutes before the shift' on line 314: P20-10 with 'GIVEN no executable finalize 5 minutes before the shift', and P20-09 with the same plus '(including a plan accepted but not finalized)'. P20-10 (from WB-04) and P20-09 also rewrite registry line 191 differently: 'If the executable plan is not finalized ...' against 'If no executable plan has finalized (focus.usp_FinalizePlanAcceptance committed) ...'. The meaning is the same (finalize, R-15), but each line would be edited twice.",
+  "suggest": "Apply P20-09's texts for both lines; they contain P20-10's."
+ },
+ {
+  "kind": "OVERLAP",
+  "ids": [
+   "P20-02",
+   "P03-26"
+  ],
+  "file": "prompts/20_PRESHIFT_PIPELINE.md",
+  "lines": "230-231",
+  "what": "P20-02 rewrites the sentence '`run_once(role)` claims one queued run of a kind that role may execute (lease + optimistic version), executes, writes the result receipt' to route the claim and finish through focus.usp_ClaimWorkerRun and focus.usp_FinishWorkerRun. P03-26 inserts 'a claimed run whose `CancelRequestedAtUtc` is set is finished as `cancelled` before its handler starts' right after 'claims one queued run', in the middle of that same sentence. The two are compatible, but only as one combined sentence.",
+  "suggest": "'`run_once(role)` claims one queued run of a kind that role may execute through `focus.usp_ClaimWorkerRun` (lease + optimistic version); a claimed run whose `CancelRequestedAtUtc` is set is finished as `cancelled` through `focus.usp_FinishWorkerRun` before its handler starts; otherwise it executes and writes the result receipt through `focus.usp_FinishWorkerRun`'."
+ },
+ {
+  "kind": "OVERLAP",
+  "ids": [
+   "R13b-01",
+   "P20-10"
+  ],
+  "file": "prompts/20_PRESHIFT_PIPELINE.md",
+  "lines": "300 (and docs/reference/13_ACCEPTANCE_CATALOG.md 190, schema/tables/03_focus_control.yaml 150)",
+  "what": "Both edit the same test row and the same sentences. P20-10 renames the test to `test_late_finalize_sets_late_and_keeps_plan_of_record` and changes 'acceptance' to 'finalize'. R13b-01 changes its THEN from 'the S1 plan of record is the previous plan' to 'the late plan as stand-in (flag set)'. With both applied, a test named 'keeps_plan_of_record' asserts that the late plan replaces the plan of record. A81 (13 line 190) and schema line 150 are also each edited by both, in different parts of one sentence.",
+  "suggest": "Apply both substring edits and name the test after R13b-01's outcome, for example `test_late_finalize_sets_late_and_late_plan_stands_in`."
+ }
+]

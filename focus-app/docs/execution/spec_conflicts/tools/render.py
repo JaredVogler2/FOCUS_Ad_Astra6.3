@@ -118,20 +118,24 @@ def together_sets(gid):
     """Sets of differences whose corrections edit the same lines and have to be applied as ONE edit
     (out/consistency/together.json, written by the consistency pass), by the present id of each difference."""
     out = {}
-    p = os.path.join(co.OUT, 'consistency', 'together.json')
-    if not os.path.exists(p):
-        return out
-    for x in json.load(open(p, encoding='utf-8')):
-        ids = []
-        for i in x.get('ids', []):
-            j = gid.get(i)
-            if j and j not in ids:
-                ids.append(j)
-        if len(ids) < 2:
+    for name, lead in (('together.json', ''),
+                       ('duplicates.json', 'A checker found that these entries describe the same difference, reported from two places; '
+                                           'their corrections are one edit, to be applied once. ')):
+        p = os.path.join(co.OUT, 'consistency', name)
+        if not os.path.exists(p):
             continue
-        for i in ids:
-            out.setdefault(i, []).append({'with': [j for j in ids if j != i], 'file': x.get('file', ''), 'lines': x.get('lines', ''),
-                                          'what': x.get('why', ''), 'combined': x.get('combined', '')})
+        for x in json.load(open(p, encoding='utf-8')):
+            ids = []
+            for i in x.get('ids', []):
+                j = gid.get(i)
+                if j and j not in ids:
+                    ids.append(j)
+            if len(ids) < 2:
+                continue
+            for i in ids:
+                out.setdefault(i, []).append({'with': [j for j in ids if j != i], 'file': x.get('file', ''), 'lines': x.get('lines', ''),
+                                              'what': lead + x.get('why', ''), 'combined': x.get('combined', ''),
+                                              'same': bool(lead)})
     return out
 
 
@@ -358,6 +362,15 @@ def rec_text(e):
     return 'neither as written'
 
 
+def owner_rec_text(e):
+    """The recommended reading in the table of owner questions. A question has its own options (a), (b); the letter of
+    a side of the report is left out there, so that the two are not mistaken for one another."""
+    r = e.get('recommend')
+    if r in ('A', 'B'):
+        return 'as written in %s' % e['a' if r == 'A' else 'b'].get('file')
+    return rec_text(e)
+
+
 def loser_sides(e):
     r = e.get('recommend')
     if r == 'A':
@@ -567,7 +580,8 @@ def main(dest):
     L = ['# Proposed corrections, by file', '',
          'One line per difference, listed under the file that would change (the side that is *not* the recommended reading;',
          'both files when neither side stands as written). Nothing here has been applied: no specification file is edited by',
-         'the build (decision A-07, point 6). Entries marked **owner** wait for a decision.', '',
+         'the build (decision A-07, point 6). Entries marked **owner** wait for a decision. Where two or more entries edit',
+         'the same lines of a file, the row says "one edit with ..." and the entry gives the combined text.', '',
          '| file that would change | corrections | of which wait for the owner |', '| --- | ---: | ---: |']
     for f in sorted(corr, key=lambda f: (-len({x[1]['id'] for x in corr[f]}), f)):
         rows = sorted(corr[f], key=lambda x: (x[0], x[1]['id']))
@@ -576,8 +590,15 @@ def main(dest):
             if e['id'] in seen:
                 continue
             seen.add(e['id'])
-            body.append('| %s | [%s](%s)%s | %s | %s |' % (s.get('lines') or '—', e['id'], where_sub2(e),
-                                                          ' **owner**' if e['needs_owner'] else '', checked_text(e), esc(e['correction'])))
+            tg = []
+            for t in e.get('together') or []:
+                tf = str(t.get('file') or '')
+                if not tf or f in tf or tf in f or os.path.basename(f) in tf:
+                    tg += [j for j in t['with'] if j not in tg]
+            body.append('| %s | [%s](%s)%s%s | %s | %s |' % (s.get('lines') or '—', e['id'], where_sub2(e),
+                                                            ' **owner**' if e['needs_owner'] else '',
+                                                            (' — one edit with %s (see the entry)' % ', '.join(sorted(tg))) if tg else '',
+                                                            checked_text(e), esc(e['correction'])))
         n_own = len({x[1]['id'] for x in corr[f] if x[1]['needs_owner']})
         L.append('| [`%s`](corrections/%s.md) | %d | %d |' % (f, slug_of[f], len(seen), n_own))
         P = ['# Corrections proposed for `%s` (%d)' % (f, len(seen)), '',
@@ -632,6 +653,30 @@ def main(dest):
             for e in sel:
                 P.append('<a id="%s"></a>' % anchor(e))
                 P.append(entry_md(e, up_sub, quote_limit=420, heading='####'))
+    # questions a reader or an earlier ruling wanted to put to the owner, which the ruling now in force settles from the
+    # specification: listed, so that the owner can overrule any of them
+    asked = set()
+    for store in ('adjudications.jsonl', 'third_readings.jsonl'):
+        for v in sc.jl_read(os.path.join(co.OUT, store)):
+            if v.get('needs_owner') and v.get('ruling') != 'DOES_NOT_STAND':
+                asked.add(v.get('id'))
+    settled = []
+    for e in live:
+        if e['needs_owner']:
+            continue
+        was = [m for m in e['members'] if (recs[m].get('needs_owner') and recs[m].get('status') != 'REFUTED') or m in asked]
+        if was:
+            settled.append((e, was))
+    if settled:
+        P += ['## Questions that were raised for the owner and settled from the specification (%d)' % len(settled), '',
+              'A reader or an earlier ruling wanted to put each of these to the owner. The ruling now in force found that a dated',
+              'owner decision or a text of higher authority already answers it, and recommends that answer without asking again.',
+              'They are listed here so that the owner can overrule any of them; the reasoning is behind the id.', '',
+              '| id | affects | difference | recommended | settled by |', '| --- | --- | --- | --- | --- |']
+        for e, was in sorted(settled, key=lambda x: (MATTER_ORDER.index(x[0]['matter']), x[0]['id'])):
+            P.append('| [%s](%s) | %s | %s | %s | %s |' % (e['id'], where_sub(e), MATTER_SHORT[e['matter']], esc(e['title'])[:220],
+                                                         esc(owner_rec_text(e)), esc(str(e.get('basis', ''))[:420])))
+        P.append('')
     write(os.path.join(sub, 'OWNER_DECISIONS.md'), '\n'.join(P))
 
     for mt in MATTER_ORDER:
@@ -780,7 +825,7 @@ def main(dest):
                   '| id | affects | question | recommended | until decided, the build would |', '| --- | --- | --- | --- | --- |']
             for e in ksel:
                 L.append('| [%s](spec_conflicts/OWNER_DECISIONS.md#%s) | %s | %s | %s | %s |' % (
-                    e['id'], anchor(e), MATTER_SHORT[e['matter']], esc(e.get('owner_question') or e['title']), esc(rec_text(e)),
+                    e['id'], anchor(e), MATTER_SHORT[e['matter']], esc(e.get('owner_question') or e['title']), esc(owner_rec_text(e)),
                     esc(e.get('default_in_force') or '—')))
             L.append('')
 

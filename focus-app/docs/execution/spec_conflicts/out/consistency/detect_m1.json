@@ -1,0 +1,123 @@
+[
+ {
+  "kind": "INCOMPATIBLE",
+  "ids": [
+   "P19-06",
+   "X-MOD-21",
+   "P20-17"
+  ],
+  "file": "prompts/19_PUBLICATION_AND_DISPATCH.md, prompts/20_PRESHIFT_PIPELINE.md",
+  "lines": "",
+  "what": "(noted by a cluster checker, outside its cases) P19-06 adds a stage-19 record_delivery_observations(plan_id) that publish() calls after finalize. X-MOD-21 and P20-17 instead have stage 20 call stage 16's record_accepted_plan after finalize, and say a stage-19 recorder would duplicate it. Applied together, a forecast's delivery observations would be recorded twice: only one caller should remain."
+ },
+ {
+  "kind": "INCOMPATIBLE",
+  "ids": [
+   "SJ-10",
+   "P01-12"
+  ],
+  "file": "prompts/06, prompts/07, prompts/08, prompts/29",
+  "lines": "06:160; 07:335,337,391,439,441; 08:304; 29:138",
+  "what": "(noted by a cluster checker) SJ-10 hands its correction over to P01-12, but the hand-off did not land: P01-12 edits only prompt 02 line 91. The deps.policy[...] subscript is left uncorrected at prompt 06 line 160, prompt 07 lines 335/337/391/439/441, prompt 08 line 304 and prompt 29 line 138, and the stage-01 Policy object defines no __getitem__. One of the two entries has to carry the correction of those lines."
+ },
+ {
+  "kind": "INCOMPATIBLE",
+  "ids": [
+   "Q90-07"
+  ],
+  "file": "docs/sql/00_SCHEMA_GUIDE.md",
+  "lines": "102-103",
+  "what": "(noted by a cluster checker) Q90-07 contradicts itself: its reason says the rate-table part does not stand, yet its correction still rewrites that note. WB-30, Q90-07 and P04-13 all rewrite the same cells of the range table; the combined edit proposed by the checker leaves the note unchanged."
+ },
+ {
+  "kind": "INCOMPATIBLE",
+  "ids": [
+   "P03-16"
+  ],
+  "file": "docs/reference/03_POLICY_REGISTRY.md",
+  "lines": "after 459",
+  "what": "(noted by two cluster checkers) P03-16's own correction gives the FOCUS_GRIDIRON_ENABLED row twice, in two wordings; the row must be added once (after registry line 459). X-DEC-05 adds rows to the same settings table."
+ },
+ {
+  "kind": "INCOMPATIBLE",
+  "ids": [
+   "R10-09"
+  ],
+  "file": "docs/reference/10_PIPELINE_AND_OPERATIONS.md",
+  "lines": "344",
+  "what": "(noted by a cluster checker) R10-09's correction has two different texts for page 10 line 344; lines 351-353 are touched by both R10-09 and R10-10 (b)."
+ },
+ {
+  "kind": "INCOMPATIBLE",
+  "ids": [
+   "R04-02"
+  ],
+  "file": "docs/reference/09_DATA_SOURCES.md",
+  "lines": "868-869",
+  "what": "(noted by a cluster checker) R04-02 cites 09 line 868 for the defect_evidence row, which is actually line 869."
+ },
+ {
+  "kind": "INCOMPATIBLE",
+  "ids": [
+   "P07-08",
+   "P07-09",
+   "P07-12",
+   "R07a-V01"
+  ],
+  "file": "docs/reference/09_DATA_SOURCES.md",
+  "lines": "917-920",
+  "what": "(noted by a cluster checker) 09 lines 917-920 need one combined edit (line 917 takes P07-08's two-row text once; P07-09's line-920 insert and P07-12's two rows after line 918 go in the same edit; R07a-V01 and P07-12 propose the same TEAM_INFERENCE_STALE row). One point is still open: no ruling adds ROSTER_SITE_MISMATCH to the line-920 notes row."
+ },
+ {
+  "kind": "INCOMPATIBLE",
+  "ids": [
+   "SK-02",
+   "P27-02",
+   "R14-07"
+  ],
+  "file": "prompts/27_OPERATIONAL_DASHBOARDS.md",
+  "lines": "310-311",
+  "what": "(noted by a letter checker and a cluster checker) SK-02 (executable plan cost_steering = partial) and R14-07 (final: 'partial') against P27-02 (keeps 'full'): all rewrite prompts/27 lines 310-311 with different text."
+ },
+ {
+  "kind": "INCOMPATIBLE",
+  "ids": [
+   "P11-13",
+   "P11-16",
+   "X-RC-20"
+  ],
+  "file": "docs/reference/09_DATA_SOURCES.md",
+  "lines": "920",
+  "what": "(noted by a letter checker and a cluster checker) P11-13 and P11-16 call the part-event code PART_EVENT_UNKNOWN, while X-RC-20 adds PART_EVENT_KIND_UNKNOWN to the 09 section 8 catalog; the two line-920 insertions also overlap and would list each code twice."
+ },
+ {
+  "kind": "INCOMPATIBLE",
+  "ids": [
+   "P01-20",
+   "X-POL-V01"
+  ],
+  "file": "docs/reference/03_POLICY_REGISTRY.md, prompts/01, prompts/31",
+  "lines": "03:656",
+  "what": "(noted by a cluster checker) P01-20 and X-POL-V01 both edit registry line 656 (one combined edit). In addition P01-20's new test rows for prompt 01 and prompt 31 need the same Gridiron clause, or the test fails for the 60 Gridiron keys."
+ },
+ {
+  "kind": "INCOMPATIBLE",
+  "ids": [
+   "Y03-03",
+   "P26-14"
+  ],
+  "file": "docs/reference/11_UI_AND_API.md",
+  "lines": "699-704",
+  "what": "(noted by a collision checker as a weaker point) Y03-03 rules that dispatch_check is a worker run, not a step, while the paragraph of 11_UI_AND_API.md that P26-14 rewrites still says 'the dispatch_check step' (the wording was there before P26-14). The rewritten paragraph should not keep a word another ruling corrects."
+ },
+ {
+  "kind": "INCOMPATIBLE",
+  "ids": [
+   "P11-14",
+   "X-RC-04"
+  ],
+  "file": "schema/tables/09_focus_publication.yaml",
+  "lines": "374",
+  "what": "(reported by two collision checkers as an overlap, but the texts point opposite ways) P11-14 changes CYCLE_DETECTED to CYCLE on schema/tables/09_focus_publication.yaml line 374, while X-RC-04's correction writes CYCLE_DETECTED back on the same line. Only one spelling of the code can be the corrected text."
+ }
+]

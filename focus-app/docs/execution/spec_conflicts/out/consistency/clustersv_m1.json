@@ -1,0 +1,17 @@
+[
+ {
+  "case": "m1",
+  "ids": [
+   "SM-01",
+   "P19-16",
+   "Q03-06",
+   "P18-10",
+   "P20-02"
+  ],
+  "verdict": "TOGETHER",
+  "file": "schema/roles.yaml; prompts/19; prompts/20; sql/programmability/03_publication.sql",
+  "lines": "roles.yaml 36; prompt 19 160; prompt 20 258; 03_publication.sql 247",
+  "what": "The final judge of SM-01 (the stager needs the accepted incumbent for the READBACK check) noted: SM-01 and P20-02 both add entries to the focus_stager select list at schema/roles.yaml line 36 - apply both. P18-10 stays right and in live mode depends on this grant. The replacement texts of P19-16 and Q03-06 that enumerate 'pipeline, signer and evaluator' (prompt 20 line 258, prompt 19 line 160, 03_publication.sql line 247) must also name the stager; SM-01's correction gives the merged wording.",
+  "combined": ""
+ }
+]

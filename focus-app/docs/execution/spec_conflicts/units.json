@@ -567,5 +567,15 @@
   "kind": "legacy",
   "title": "differences that the last judges and third readers mentioned in their notes but had not recorded (third completeness pass)",
   "files": []
+ },
+ "SM": {
+  "kind": "legacy",
+  "title": "differences that the reconciling judges, the group checkers and the last readers mentioned in their notes but had not recorded (fourth completeness pass)",
+  "files": []
+ },
+ "SN": {
+  "kind": "legacy",
+  "title": "differences that the cross-difference checkers and the last judges mentioned in their notes but had not recorded (fifth completeness pass)",
+  "files": []
  }
 }

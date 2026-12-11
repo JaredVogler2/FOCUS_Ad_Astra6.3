@@ -1,0 +1,8 @@
+{
+ "complete": true,
+ "coverage": "Third completeness pass, over the closing notes of the judges and third readers that finished after the second pass was started (98 results, cut into four chunks 11-14). Each note was read for differences its writer mentioned but did not record, or left to another unit; each such mention was looked up in the ledger index and, when not found there, checked in the specification files and recorded only if both quotes stood. 41 mentions: 32 were already in the ledger under another unit, 7 were not differences when checked against the files, and 2 were real and missing and are the entries SL-01 and SL-02. One further difference, SL-03, was named by the second and the third reader of this unit in their own notes and was recorded with checked quotes.",
+ "findings_in_ledger": 3,
+ "not_covered": "Notes of the readers and judges that finished after this pass was started; they are read in the fourth pass (unit SM).",
+ "unit": "SL",
+ "verdicts_in_ledger": 3
+}

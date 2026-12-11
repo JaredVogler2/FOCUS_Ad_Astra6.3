@@ -1,0 +1,8 @@
+{
+ "complete": true,
+ "coverage": "Fourth completeness pass, over the closing notes of the checkers of folded differences, the reconciling judges and the last readers (57 results, cut into two chunks 15-16). Each note was read for differences its writer mentioned but did not record; each such mention was looked up in the ledger index and, when not found there, checked in the specification files and recorded only if both quotes stood. 20 mentions: 12 were already in the ledger under another unit, 5 were not differences when checked against the files, and 3 were real and missing and are the entries SM-01 to SM-03.",
+ "findings_in_ledger": 3,
+ "not_covered": "Notes of the cross-difference checkers and of the judges who ruled after this pass was started; they are read in a last pass before the report is rendered.",
+ "unit": "SM",
+ "verdicts_in_ledger": 0
+}

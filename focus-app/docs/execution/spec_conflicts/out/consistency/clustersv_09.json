@@ -1,0 +1,17 @@
+[
+ {"case": "041", "ids": ["R07b-10", "P08-06", "R11a-11"], "verdict": "DISAGREE",
+  "what": "On the SOI half all agree: R07b-10 and P08-06 both make the demo job key DEMO-1305-ROOT5 (07 lines 562/574, prompt 08 lines 558-559). On the person key they conflict: P08-06 (third reading, B) rewrites DEMO-A1-08 to 9000008 in prompt 08 lines 558-559, 07 lines 562-581, prompt 07 line 456 and 11 line 161, while R11a-11 (final ruling, A, citing schema 06 yaml line 96) keeps DEMO-A1-nn, rewrites only the BEMS clause of 14 line 17, and says explicitly that those very lines stay as they are. P08-06's person half must be withdrawn in favour of R11a-11, leaving its SOI half, which duplicates R07b-10 on the same lines (07:562/574, prompt 08:558-559) and should be applied as one edit with R07b-10.",
+  "file": "", "lines": "", "combined": ""},
+ {"case": "042", "ids": ["R11a-11", "P08-06"], "verdict": "DISAGREE",
+  "what": "Demo person keys are decided opposite ways: R11a-11 (final, recommend A) keeps DEMO-A1-nn (10 characters, schema 06 yaml line 96) and corrects only the BEMS clause of docs/reference/14_SYNTHETIC_FIXTURES.md line 17, stating that prompt 08 lines 472/558, 07 lines 568/581, prompt 07 line 456 and 11 line 161 stay unchanged. P08-06 (third reading, recommend B) treats page 14's 9000001-style ids as authoritative and replaces DEMO-A1-08 by 9000008 in prompt 08 lines 558-559, 07 lines 562-581, prompt 07 line 456 and 11 line 161. P08-06 should be re-ruled to follow R11a-11 on the person key (rank 2 outranks page 14) and keep only its SOI correction.",
+  "file": "", "lines": "", "combined": ""},
+ {"case": "043", "ids": ["R10-15", "P08-19", "R10-16"], "verdict": "AGREE",
+  "what": "R10-15 does not rest on a hash assumption: it avoids editing rebuild-v1.json only because a rename to AC-n would change four ref strings for no functional gain, and its one-line note on page 10 makes that unnecessary. P08-19 and R10-16 edit ref strings in rebuild-v1.json (lines 642 and 961); per 03_POLICY_REGISTRY.md lines 36-41 and A144 a ref edit changes only the content hash, not the semantic hash, and no rebuild-v1 hash is pinned anywhere in the specification (only placeholder ContentSha values in sql/tests 05/06), so there is nothing to re-pin and no opposite assumptions.",
+  "file": "", "lines": "", "combined": ""},
+ {"case": "044", "ids": ["P08-19", "R10-16"], "verdict": "AGREE",
+  "what": "The two corrections edit different lines: P08-19 changes rebuild-v1.json line 642 and 03_POLICY_REGISTRY.md line 143 ('§7' -> '§8.5'), R10-16 changes rebuild-v1.json line 961 and 03_POLICY_REGISTRY.md line 190 ('§2' -> '§3'); neither overwrites the other. Both are ref-only edits that change the content hash but not the semantic hash, and no rebuild-v1 hash is pinned, so they can simply be applied in the same revision of the bundle (bundle and registry page together for each, as both already say).",
+  "file": "", "lines": "", "combined": ""},
+ {"case": "045", "ids": ["P08-20", "Q07-08"], "verdict": "AGREE",
+  "what": "P08-20 edits 07 line 622 (explicit dispatch-code list) and leaves the 'dispatch `SYNTHETIC_RESOURCE`' phrase of line 412 unchanged; Q07-08 edits only the trailing phrase 'and SQL (`CK_SnapshotPoolMember_Basis`).' that runs from the end of line 412 onto line 413, plus line 534, and keeps the dispatch phrase intact. The edits do not overlap in text and neither contradicts the other (SYNTHETIC_RESOURCE stays in 412 and is added to 622 and prompt 19).",
+  "file": "", "lines": "", "combined": ""}
+]

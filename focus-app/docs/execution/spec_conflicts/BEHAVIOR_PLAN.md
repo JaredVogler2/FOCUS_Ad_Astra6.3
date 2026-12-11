@@ -1,4 +1,4 @@
-# Differences that change the build — changes which plan is produced or accepted (59)
+# Differences that change the build — changes which plan is produced or accepted (60)
 
 Part of the register in [`../SPEC_CONFLICTS.md`](../SPEC_CONFLICTS.md) (section 3). The recommended reading follows the
 specification's own order of authority. Full text of each entry (quotes, what depends on it, the reasoning, the
@@ -6,6 +6,7 @@ correction) is behind the id. Differences that wait for the owner are in [`OWNER
 
 | id | difference | A | B | recommended | checked by |
 | --- | --- | --- | --- | --- | --- |
+| [SM-01](detail/SM.md#sm-01) | The staging step must re-check commitments against the plan in force before signing, but its account is not allowed to read which plan is in force | [`prompts/18_INDEPENDENT_VALIDATOR.md:96-97`](../../../../prompts/18_INDEPENDENT_VALIDATOR.md#L96) | [`schema/roles.yaml:36`](../../../../schema/roles.yaml#L36) | reading A (prompts/18_INDEPENDENT_VALIDATOR.md) | final judgment |
 | [P02-01](detail/P02.md#p02-01) | Clock times skipped by the spring daylight-saving change: stage 02 says the library default (lands 30 minutes later), the policy says move forward to the first valid minute | [`prompts/02_CANONICAL_DOMAIN.md:187-188`](../../../../prompts/02_CANONICAL_DOMAIN.md#L187) | [`docs/reference/09_DATA_SOURCES.md:102-104`](../../../../docs/reference/09_DATA_SOURCES.md#L102) | reading B (docs/reference/09_DATA_SOURCES.md) | final judgment |
 | [P03-13](detail/P03.md#p03-13) | Default of the pipeline-part setting: `all` in stage 03 vs `plan` (allowed values plan or evaluate) in the settings registry and pipeline page | [`prompts/03_RUNTIME_HOST_AND_SECURITY.md:118`](../../../../prompts/03_RUNTIME_HOST_AND_SECURITY.md#L118) | [`docs/reference/03_POLICY_REGISTRY.md:471`](../../../../docs/reference/03_POLICY_REGISTRY.md#L471) | reading B (docs/reference/03_POLICY_REGISTRY.md) | final judgment |
 | [P05-11](detail/P05.md#p05-11) | Which stage flags support work as not executable for lack of a real support crew: the job census (stage 05) or the workforce pools step (stage 07) | [`prompts/05_SOURCE_CONTRACTS_AND_WIP_CENSUS.md:251-252`](../../../../prompts/05_SOURCE_CONTRACTS_AND_WIP_CENSUS.md#L251) | [`prompts/07_WORKFORCE_AND_POOLS.md:298`](../../../../prompts/07_WORKFORCE_AND_POOLS.md#L298) | reading B (prompts/07_WORKFORCE_AND_POOLS.md) | final judgment |

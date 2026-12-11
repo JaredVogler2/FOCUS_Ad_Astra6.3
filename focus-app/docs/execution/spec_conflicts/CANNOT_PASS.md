@@ -1,4 +1,4 @@
-# Gates and tests that cannot pass as written (80)
+# Gates and tests that cannot pass as written (81)
 
 Part of the register in [`../SPEC_CONFLICTS.md`](../SPEC_CONFLICTS.md) (section 4). A stage whose gate cannot pass cannot be
 closed as its prompt is written; each entry names the smallest correction.
@@ -41,6 +41,7 @@ closed as its prompt is written; each entry names the smallest correction.
 | 15 | [P15-25](detail/P15.md#p15-25) | Stage 15 must benchmark the 51-aircraft test fleet, but no stage builds its generator (prompt 30 credits stage 06, prompt 17 stage 01) | [`prompts/15_WHOLE_FLEET_SCHEDULER.md:430`](../../../../prompts/15_WHOLE_FLEET_SCHEDULER.md#L430) | reading A (prompts/15_WHOLE_FLEET_SCHEDULER.md) | final judgment, reconciled |
 | 16 | [P16-01](detail/P16.md#p16-01) | Prompt 16 stores a commitment result for assignments dated before the new plan's date; the table refuses a negative day offset | [`prompts/16_COMMITMENTS.md:146`](../../../../prompts/16_COMMITMENTS.md#L146) | reading B (schema/tables/10_focus_commitments.yaml) | final judgment |
 | 16 | [P16-11](detail/P16.md#p16-11) | Crash test says the rerun 'returns the stored receipt', but no receipt exists before the rerun; the rerun writes it | [`prompts/16_COMMITMENTS.md:307`](../../../../prompts/16_COMMITMENTS.md#L307) | reading B (prompts/16_COMMITMENTS.md) | third reading |
+| 18 | [SM-01](detail/SM.md#sm-01) | The staging step must re-check commitments against the plan in force before signing, but its account is not allowed to read which plan is in force | [`prompts/18_INDEPENDENT_VALIDATOR.md:96-97`](../../../../prompts/18_INDEPENDENT_VALIDATOR.md#L96) | reading A (prompts/18_INDEPENDENT_VALIDATOR.md) | final judgment |
 | 18 | [P18-06](detail/P18.md#p18-06) | Validation receipt id cannot tell two dispatch rechecks (or two readbacks) of one plan apart, so later receipts are silently dropped | [`prompts/18_INDEPENDENT_VALIDATOR.md:106`](../../../../prompts/18_INDEPENDENT_VALIDATOR.md#L106) | reading A (prompts/18_INDEPENDENT_VALIDATOR.md) | final judgment |
 | 18 | [P18-10](detail/P18.md#p18-10) | Prompt 19's publish flow validates without the accepted incumbent, which prompt 18 makes mandatory (receipt invalid when missing) | [`prompts/18_INDEPENDENT_VALIDATOR.md:96`](../../../../prompts/18_INDEPENDENT_VALIDATOR.md#L96) | reading A (prompts/18_INDEPENDENT_VALIDATOR.md) | final judgment |
 | 18 | [P18-12](detail/P18.md#p18-12) | Mutation entry V5-short asks for 'crew of 2 for demand 3', but no demo phase demands 3 people | [`prompts/18_INDEPENDENT_VALIDATOR.md:311`](../../../../prompts/18_INDEPENDENT_VALIDATOR.md#L311) | reading B (docs/reference/14_SYNTHETIC_FIXTURES.md) | third reading |

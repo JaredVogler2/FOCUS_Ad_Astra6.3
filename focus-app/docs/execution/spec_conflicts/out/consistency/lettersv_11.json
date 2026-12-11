@@ -1,0 +1,3 @@
+[
+  {"id": "P14-14", "problem": "TEXT", "what": "The letter says B = keep what prompts/13 says, and side B is the quoted line 428 'Stage 14 (economics) needs nothing from this stage directly.' The basis keeps prompt 13's DutyLedger interface (the building stage wins), but the correction replaces that very line 428 with its opposite ('Stage 14's evaluate_key reads TRAVEL/WAIT minutes through all_items() and OT minutes through duty_minutes()'), besides fixing prompt 14 line 327. The entry should say that what is kept is prompt 13's ledger queries (no travel/wait/OT totals), not its line 428, and that line 428 is corrected too (or the letter should be NEITHER, with prompt 13's ledger interface as the rule kept)."}
+]

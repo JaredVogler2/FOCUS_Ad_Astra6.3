@@ -1,0 +1,3 @@
+[
+  {"id": "X-API2-02", "problem": "LETTER", "what": "The letter says A, keeping what docs/reference/11_UI_AND_API.md line 306 says. But the basis says only 11's read-model lists must change, and the correction rewrites that line itself: it renames the quoted data key accepted_by_role to accepted_by and adds PlanHeadHistory and FrozenGoal to the read models. Prompt 26 line 71 (every read is served only from its named read_models) is left unchanged, so the entry should recommend B = keep what prompts/26_WEB_SHELL_AND_API.md says."}
+]

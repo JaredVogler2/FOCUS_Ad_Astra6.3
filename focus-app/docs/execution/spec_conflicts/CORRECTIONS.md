@@ -2,36 +2,37 @@
 
 One line per difference, listed under the file that would change (the side that is *not* the recommended reading;
 both files when neither side stands as written). Nothing here has been applied: no specification file is edited by
-the build (decision A-07, point 6). Entries marked **owner** wait for a decision.
+the build (decision A-07, point 6). Entries marked **owner** wait for a decision. Where two or more entries edit
+the same lines of a file, the row says "one edit with ..." and the entry gives the combined text.
 
 | file that would change | corrections | of which wait for the owner |
 | --- | ---: | ---: |
-| [`tools/schema_tool.py`](corrections/tools_schema_tool_py.md) | 83 | 1 |
+| [`tools/schema_tool.py`](corrections/tools_schema_tool_py.md) | 84 | 1 |
 | [`docs/reference/10_PIPELINE_AND_OPERATIONS.md`](corrections/docs_reference_10_PIPELINE_AND_OPERATIONS_md.md) | 68 | 2 |
 | [`docs/reference/03_POLICY_REGISTRY.md`](corrections/docs_reference_03_POLICY_REGISTRY_md.md) | 58 | 4 |
 | [`docs/reference/09_DATA_SOURCES.md`](corrections/docs_reference_09_DATA_SOURCES_md.md) | 57 | 4 |
-| [`prompts/20_PRESHIFT_PIPELINE.md`](corrections/prompts_20_PRESHIFT_PIPELINE_md.md) | 53 | 1 |
-| [`docs/reference/11_UI_AND_API.md`](corrections/docs_reference_11_UI_AND_API_md.md) | 49 | 0 |
+| [`prompts/20_PRESHIFT_PIPELINE.md`](corrections/prompts_20_PRESHIFT_PIPELINE_md.md) | 54 | 1 |
+| [`docs/reference/11_UI_AND_API.md`](corrections/docs_reference_11_UI_AND_API_md.md) | 50 | 0 |
 | [`docs/reference/12_GRIDIRON.md`](corrections/docs_reference_12_GRIDIRON_md.md) | 47 | 2 |
 | [`docs/reference/13_ACCEPTANCE_CATALOG.md`](corrections/docs_reference_13_ACCEPTANCE_CATALOG_md.md) | 47 | 0 |
-| [`prompts/03_RUNTIME_HOST_AND_SECURITY.md`](corrections/prompts_03_RUNTIME_HOST_AND_SECURITY_md.md) | 40 | 1 |
+| [`prompts/03_RUNTIME_HOST_AND_SECURITY.md`](corrections/prompts_03_RUNTIME_HOST_AND_SECURITY_md.md) | 41 | 1 |
 | [`prompts/15_WHOLE_FLEET_SCHEDULER.md`](corrections/prompts_15_WHOLE_FLEET_SCHEDULER_md.md) | 34 | 0 |
 | [`prompts/01_PROGRAM_SETUP_AND_POLICY_REGISTRY.md`](corrections/prompts_01_PROGRAM_SETUP_AND_POLICY_REGISTRY_md.md) | 33 | 1 |
 | [`prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md`](corrections/prompts_06_SOURCE_RUNS_AND_SNAPSHOTS_md.md) | 33 | 3 |
 | [`prompts/02_CANONICAL_DOMAIN.md`](corrections/prompts_02_CANONICAL_DOMAIN_md.md) | 32 | 0 |
+| [`docs/reference/02_ARCHITECTURE.md`](corrections/docs_reference_02_ARCHITECTURE_md.md) | 28 | 0 |
 | [`prompts/11_PRECEDENCE_REWORK_AND_PARTS.md`](corrections/prompts_11_PRECEDENCE_REWORK_AND_PARTS_md.md) | 28 | 0 |
-| [`docs/reference/02_ARCHITECTURE.md`](corrections/docs_reference_02_ARCHITECTURE_md.md) | 27 | 0 |
+| [`prompts/19_PUBLICATION_AND_DISPATCH.md`](corrections/prompts_19_PUBLICATION_AND_DISPATCH_md.md) | 27 | 0 |
 | [`schema/tables/14_gridiron.yaml`](corrections/schema_tables_14_gridiron_yaml.md) | 27 | 1 |
 | [`docs/reference/06_SCHEDULING_CONSTRAINTS.md`](corrections/docs_reference_06_SCHEDULING_CONSTRAINTS_md.md) | 26 | 0 |
 | [`prompts/14_ECONOMIC_OBJECTIVE.md`](corrections/prompts_14_ECONOMIC_OBJECTIVE_md.md) | 26 | 1 |
-| [`prompts/19_PUBLICATION_AND_DISPATCH.md`](corrections/prompts_19_PUBLICATION_AND_DISPATCH_md.md) | 26 | 0 |
 | [`prompts/22_SCORING_AND_ROLLUPS.md`](corrections/prompts_22_SCORING_AND_ROLLUPS_md.md) | 26 | 0 |
 | [`docs/reference/04_DECISIONS_AND_LESSONS.md`](corrections/docs_reference_04_DECISIONS_AND_LESSONS_md.md) | 25 | 3 |
 | [`prompts/21_OBSERVATIONS_AND_EXCUSALS.md`](corrections/prompts_21_OBSERVATIONS_AND_EXCUSALS_md.md) | 25 | 0 |
 | [`prompts/26_WEB_SHELL_AND_API.md`](corrections/prompts_26_WEB_SHELL_AND_API_md.md) | 25 | 0 |
 | [`docs/reference/14_SYNTHETIC_FIXTURES.md`](corrections/docs_reference_14_SYNTHETIC_FIXTURES_md.md) | 24 | 1 |
+| [`docs/sql/00_SCHEMA_GUIDE.md`](corrections/docs_sql_00_SCHEMA_GUIDE_md.md) | 24 | 0 |
 | [`prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md`](corrections/prompts_25_GRIDIRON_SIMULATION_AND_LEAGUE_md.md) | 24 | 0 |
-| [`docs/sql/00_SCHEMA_GUIDE.md`](corrections/docs_sql_00_SCHEMA_GUIDE_md.md) | 23 | 0 |
 | [`prompts/05_SOURCE_CONTRACTS_AND_WIP_CENSUS.md`](corrections/prompts_05_SOURCE_CONTRACTS_AND_WIP_CENSUS_md.md) | 23 | 0 |
 | [`prompts/31_ACCEPTANCE_RELEASE_OPERATIONS.md`](corrections/prompts_31_ACCEPTANCE_RELEASE_OPERATIONS_md.md) | 23 | 0 |
 | [`prompts/04_SQL_SERVER_PERSISTENCE.md`](corrections/prompts_04_SQL_SERVER_PERSISTENCE_md.md) | 22 | 0 |
@@ -39,9 +40,9 @@ the build (decision A-07, point 6). Entries marked **owner** wait for a decision
 | [`prompts/28_GRIDIRON_UI.md`](corrections/prompts_28_GRIDIRON_UI_md.md) | 20 | 1 |
 | [`prompts/29_TWIN_SCENARIOS_EXPLANATIONS.md`](corrections/prompts_29_TWIN_SCENARIOS_EXPLANATIONS_md.md) | 20 | 0 |
 | [`prompts/30_SIMULATION_SCALE_PERFORMANCE.md`](corrections/prompts_30_SIMULATION_SCALE_PERFORMANCE_md.md) | 20 | 1 |
+| [`schema/roles.yaml`](corrections/schema_roles_yaml.md) | 19 | 0 |
+| [`tools/verify_sql_server.sh`](corrections/tools_verify_sql_server_sh.md) | 19 | 0 |
 | [`prompts/12_QUALITY_AND_PHASES.md`](corrections/prompts_12_QUALITY_AND_PHASES_md.md) | 18 | 0 |
-| [`schema/roles.yaml`](corrections/schema_roles_yaml.md) | 18 | 0 |
-| [`tools/verify_sql_server.sh`](corrections/tools_verify_sql_server_sh.md) | 18 | 0 |
 | [`prompts/08_CERTIFICATIONS_AND_ELIGIBILITY.md`](corrections/prompts_08_CERTIFICATIONS_AND_ELIGIBILITY_md.md) | 17 | 2 |
 | [`prompts/09_DURATIONS_AND_CREW_DEMAND.md`](corrections/prompts_09_DURATIONS_AND_CREW_DEMAND_md.md) | 17 | 2 |
 | [`prompts/10_CALENDARS_SHIFTS_AND_CS_WINDOWS.md`](corrections/prompts_10_CALENDARS_SHIFTS_AND_CS_WINDOWS_md.md) | 17 | 1 |
@@ -53,11 +54,11 @@ the build (decision A-07, point 6). Entries marked **owner** wait for a decision
 | [`prompts/24_GRIDIRON_DOMAIN_AND_RATINGS.md`](corrections/prompts_24_GRIDIRON_DOMAIN_AND_RATINGS_md.md) | 15 | 0 |
 | [`schema/tables/01_source_web_app.yaml`](corrections/schema_tables_01_source_web_app_yaml.md) | 15 | 1 |
 | [`schema/tables/09_focus_publication.yaml`](corrections/schema_tables_09_focus_publication_yaml.md) | 15 | 1 |
+| [`prompts/16_COMMITMENTS.md`](corrections/prompts_16_COMMITMENTS_md.md) | 14 | 0 |
+| [`prompts/18_INDEPENDENT_VALIDATOR.md`](corrections/prompts_18_INDEPENDENT_VALIDATOR_md.md) | 14 | 0 |
 | [`schema/tables/05_focus_snapshot_work.yaml`](corrections/schema_tables_05_focus_snapshot_work_yaml.md) | 14 | 1 |
 | [`schema/tables/06_focus_snapshot_workforce.yaml`](corrections/schema_tables_06_focus_snapshot_workforce_yaml.md) | 14 | 2 |
 | [`fixtures/policies/rebuild-v1.json`](corrections/fixtures_policies_rebuild-v1_json.md) | 13 | 2 |
-| [`prompts/16_COMMITMENTS.md`](corrections/prompts_16_COMMITMENTS_md.md) | 13 | 0 |
-| [`prompts/18_INDEPENDENT_VALIDATOR.md`](corrections/prompts_18_INDEPENDENT_VALIDATOR_md.md) | 13 | 0 |
 | [`sql/programmability/09_retention.sql`](corrections/sql_programmability_09_retention_sql.md) | 13 | 2 |
 | [`docs/reference/05_ECONOMIC_OBJECTIVE.md`](corrections/docs_reference_05_ECONOMIC_OBJECTIVE_md.md) | 12 | 1 |
 | [`prompts/23_RECOGNITION_AND_PROGRESSION.md`](corrections/prompts_23_RECOGNITION_AND_PROGRESSION_md.md) | 12 | 0 |
@@ -68,18 +69,18 @@ the build (decision A-07, point 6). Entries marked **owner** wait for a decision
 | [`schema/tables/13_focus_analytics.yaml`](corrections/schema_tables_13_focus_analytics_yaml.md) | 11 | 0 |
 | [`docs/reference/15_SCORING_POLICY_DECISION.md`](corrections/docs_reference_15_SCORING_POLICY_DECISION_md.md) | 10 | 0 |
 | [`schema/tables/11_focus_observations.yaml`](corrections/schema_tables_11_focus_observations_yaml.md) | 10 | 0 |
+| [`sql/programmability/90_roles_and_grants.sql`](corrections/sql_programmability_90_roles_and_grants_sql.md) | 10 | 0 |
 | [`sql/programmability/08_gridiron.sql`](corrections/sql_programmability_08_gridiron_sql.md) | 9 | 1 |
-| [`sql/programmability/90_roles_and_grants.sql`](corrections/sql_programmability_90_roles_and_grants_sql.md) | 9 | 0 |
 | [`schema/tables/08_focus_planning.yaml`](corrections/schema_tables_08_focus_planning_yaml.md) | 8 | 1 |
 | [`schema/tables/12_focus_performance.yaml`](corrections/schema_tables_12_focus_performance_yaml.md) | 8 | 0 |
 | [`prompts/00_READ_FIRST.md`](corrections/prompts_00_READ_FIRST_md.md) | 7 | 0 |
+| [`sql/programmability/03_publication.sql`](corrections/sql_programmability_03_publication_sql.md) | 7 | 0 |
 | [`sql/tests/10_gridiron_test.sql`](corrections/sql_tests_10_gridiron_test_sql.md) | 7 | 1 |
 | [`docs/sql/01_source_web_app.md`](corrections/docs_sql_01_source_web_app_md.md) | 6 | 1 |
-| [`sql/programmability/03_publication.sql`](corrections/sql_programmability_03_publication_sql.md) | 6 | 0 |
+| [`sql/tests/04_grants_test.sql`](corrections/sql_tests_04_grants_test_sql.md) | 6 | 0 |
 | [`docs/reference/16_SCORING_LAB_TESTING_GUIDE.md`](corrections/docs_reference_16_SCORING_LAB_TESTING_GUIDE_md.md) | 5 | 0 |
 | [`docs/sql/03_focus_control.md`](corrections/docs_sql_03_focus_control_md.md) | 5 | 0 |
 | [`schema/focus_schema.yaml`](corrections/schema_focus_schema_yaml.md) | 5 | 0 |
-| [`sql/tests/04_grants_test.sql`](corrections/sql_tests_04_grants_test_sql.md) | 5 | 0 |
 | [`schema/tables/07_focus_snapshot_economics.yaml`](corrections/schema_tables_07_focus_snapshot_economics_yaml.md) | 4 | 0 |
 | [`AGENTS.md`](corrections/AGENTS_md.md) | 3 | 0 |
 | [`docs/sql/09_focus_publication.md`](corrections/docs_sql_09_focus_publication_md.md) | 3 | 1 |

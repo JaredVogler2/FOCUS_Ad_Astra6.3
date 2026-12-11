@@ -23,7 +23,7 @@ import consolidate as co  # noqa: E402
 
 ND = os.path.join(co.OUT, 'notes')
 DEFAULT_RUNS = os.environ.get('SC_RUNS_DIR', '')
-TEXT_KEYS = ('notes', 'not_covered', 'coverage')
+TEXT_KEYS = ('notes', 'not_covered', 'coverage', 'remarks')
 
 
 def scrub(s):

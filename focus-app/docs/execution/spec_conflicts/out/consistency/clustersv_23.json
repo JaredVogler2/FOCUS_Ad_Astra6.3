@@ -1,0 +1,64 @@
+[
+ {
+  "case": "111",
+  "ids": [
+   "SK-01",
+   "P30-07"
+  ],
+  "verdict": "AGREE",
+  "what": "Both rulings make prompts/20 line 316 assert the conditional rule (flag exactly when first_pass_ms exceeds the share, forced with a tiny budget) and P30-07 quotes SK-01's replacement text word for word, so it is one identical edit to apply once; P30-07's other edit (catalog line 208) is on a different line. Minor stale basis: SK-01 cites A96 line 208 as written ('first pass within share on benchmark fleets'), which P30-07 rewrites to scope that to the studied DEC-34 budget while keeping the flag expected only on the 50-aircraft production-shaped fleet at 30 s, which still supports SK-01's conclusion; SK-01's basis could cite the reworded A96 or prompt 30 rule 4.",
+  "file": "",
+  "lines": "",
+  "combined": ""
+ },
+ {
+  "case": "112",
+  "ids": [
+   "Q02-10",
+   "Q02-V01"
+  ],
+  "verdict": "TOGETHER",
+  "what": "No conflict in substance: both keep a snapshot's projections when it is the source head's, used by a current plan head, or used by a plan accepted in the last 30 days. Q02-10 (ruling Y05-03) states the SQL edit only descriptively for lines 66-69, while Q02-V01 gives the exact combined text for lines 68-69 plus the comment at 56-57; the SQL edit must be applied once, as below. Q02-10's YAML, S06 and page edits are on other lines and stand as given.",
+  "file": "sql/programmability/09_retention.sql",
+  "lines": "56-57, 68-69",
+  "combined": "sql/programmability/09_retention.sql lines 56-57 -> '-- Snapshot projections (every focus table named Snapshot<Something> with a SnapshotId column) of snapshots older than\n-- @KeepDays that are not a source head's snapshot and that no current plan head (nor a plan accepted in the last 30 days) uses. focus.Snapshot itself (the immutable payload) is never deleted here.'\nlines 68-69 -> '    WHERE s.CreatedAtUtc < @cutoff\n      AND NOT EXISTS (SELECT 1 FROM focus.SourceHead AS sh WHERE sh.SourceRunId = s.SourceRunId)\n      AND NOT EXISTS (SELECT 1 FROM focus.PlanHead AS h JOIN focus.PublishedPlan AS p ON p.PlanId = h.PlanId WHERE p.SnapshotId = s.SnapshotId)\n      AND NOT EXISTS (SELECT 1 FROM focus.PublishedPlan AS p WHERE p.SnapshotId = s.SnapshotId AND p.AcceptedAtUtc >= DATEADD(day, -30, SYSUTCDATETIME()));'\nplus one SQL retention test case per exemption (head snapshot past keep period not purged, purged after the head moves; snapshot of a plan accepted <30 days ago not purged); verify with tools/verify_sql_server.sh."
+ },
+ {
+  "case": "113",
+  "ids": [
+   "Q02-V01",
+   "Q06-07",
+   "Q02-10"
+  ],
+  "verdict": "TOGETHER",
+  "what": "All three add the source-head exemption to usp_PurgeSnapshotProjections with different wording: Q02-V01 'NOT EXISTS (SELECT 1 FROM focus.SourceHead AS sh WHERE sh.SourceRunId = s.SourceRunId)', R10-22 (Q06-07) part (2) an equivalent join through focus.Snapshot, Q02-10 descriptively together with the 30-day clause; the comment at lines 56-57 is also reworded differently by Q02-V01 and R10-22. Apply one combined edit (below) and drop part (2) of R10-22's correction (and Q02-V01 from its same_as list, since Q02-V01 was split off as its own entry), leaving R10-22 with only the grace-window edit of usp_PurgePlanReadModel (lines 15-27). Separately, R10-22's own text gives the grace parameter twice (line 18 vs line 17; only line 17 holds the parameter list) and should be stated once.",
+  "file": "sql/programmability/09_retention.sql",
+  "lines": "56-57, 68-69",
+  "combined": "sql/programmability/09_retention.sql lines 56-57 -> '-- Snapshot projections (every focus table named Snapshot<Something> with a SnapshotId column) of snapshots older than\n-- @KeepDays that are not a source head's snapshot and that no current plan head (nor a plan accepted in the last 30 days) uses. focus.Snapshot itself (the immutable payload) is never deleted here.'\nlines 68-69 -> '    WHERE s.CreatedAtUtc < @cutoff\n      AND NOT EXISTS (SELECT 1 FROM focus.SourceHead AS sh WHERE sh.SourceRunId = s.SourceRunId)\n      AND NOT EXISTS (SELECT 1 FROM focus.PlanHead AS h JOIN focus.PublishedPlan AS p ON p.PlanId = h.PlanId WHERE p.SnapshotId = s.SnapshotId)\n      AND NOT EXISTS (SELECT 1 FROM focus.PublishedPlan AS p WHERE p.SnapshotId = s.SnapshotId AND p.AcceptedAtUtc >= DATEADD(day, -30, SYSUTCDATETIME()));'\nplus one SQL retention test case per exemption (head snapshot past keep period not purged, purged after the head moves; snapshot of a plan accepted <30 days ago not purged); verify with tools/verify_sql_server.sh."
+ },
+ {
+  "case": "114",
+  "ids": [
+   "Q05-13",
+   "Q05-02"
+  ],
+  "verdict": "AGREE",
+  "what": "Q05-02 settles A125 as decision-only (catalog line 237 -> 'a second supersession of the same decision is refused (51529)'), and Q05-13's correction already adds only 'a second supersession of the same decision refused' to sql/tests/09 (which today has no 51529 case), with no claim-supersession case. The two edit different lines (13:231 alternative vs 13:237), so the dependency the judge feared is satisfied; if the owner later adopts Q05-02's optional claim index, a claim case would be added then.",
+  "file": "",
+  "lines": "",
+  "combined": ""
+ },
+ {
+  "case": "115",
+  "ids": [
+   "Q05-05",
+   "Q05-06",
+   "Q05-07"
+  ],
+  "verdict": "AGREE",
+  "what": "All three rule A, the schema/prompt-21 names: EVIDENCE_REQUIRED, FEASIBILITY_REQUIRED and AUTHORITY_NOT_REVIEWER (with SELF_REVIEW). Their corrections edit separate rows of docs/reference/09_DATA_SOURCES.md (lines 870, 871, 872, confirmed as distinct table rows), so they neither conflict nor overlap.",
+  "file": "",
+  "lines": "",
+  "combined": ""
+ }
+]

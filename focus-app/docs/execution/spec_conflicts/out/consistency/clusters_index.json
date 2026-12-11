@@ -2,16 +2,194 @@
  {
   "case": "001",
   "ids": [
-   "X-FIX-05",
-   "X-FIX-06",
-   "P01-24"
+   "P01-01",
+   "WB-34"
   ],
   "asks": [
-   "judge:009 (MUST_AGREE, ids X-FIX-05, X-FIX-06, P01-24): X-FIX-06 and P01-24 are not the same difference as X-FIX-05, but the default correction for X-FIX-05 (stage 06 delivers build_scale_fixture; add the generator to prompt 06) also closes X-FIX-06, so their rulings depend on the X-FIX-05 owner answer."
+   "third:011 (SAME_DIFFERENCE, ids P01-01, WB-34): P01-01 and WB-34 are the same conflict: prompt 01 lines 213/291 against gridiron.enabled, fixture_default under OD-20. same_as not set because neither lists the other; merge and keep one correction for prompt 01 lines 213/291. WB-34 ruled B (OD-20 settles it, no owner)."
   ]
  },
  {
   "case": "002",
+  "ids": [
+   "R09a-13",
+   "P01-04",
+   "X-DEC-04",
+   "P01-05"
+  ],
+  "asks": [
+   "judge:061 (APPLY_TOGETHER, ids R09a-13, P01-04, X-DEC-04, P01-05): R09a-13 corrects only the range on two lines of 09 (to OD-21). The blanket BLOCKS_EXECUTABLE effect on the same two lines belongs to P01-04 / X-DEC-04, so the edits must be merged. P01-05 overlaps but also covers DEC ids used as gap codes, so it is not marked same_as."
+  ]
+ },
+ {
+  "case": "003",
+  "ids": [
+   "WB-08",
+   "P01-04",
+   "X-DEC-04"
+  ],
+  "asks": [
+   "orchestrator (remark of the request reader, chunk 11) (MUST_AGREE, ids WB-08, X-DEC-03, P01-04, X-DEC-04): Effect class of the open decisions OD-11, OD-12, OD-14, OD-16, OD-18..OD-21: a third reading (X-RC/X-DEC packet 004) rules that the policy bundles win (INFO), while the final ruling of packet 061 assigns the BLOCKS_EXECUTABLE effect on the same lines of docs/reference/09_DATA_SOURCES.md to P01-04 / X-DEC-04. The rulings on WB-08 (with X-DEC-03), P01-04 and X-DEC-04 must give each open decision ONE effect class and must not rewrite the same lines differently."
+  ]
+ },
+ {
+  "case": "004",
+  "ids": [
+   "SJ-10",
+   "P01-12"
+  ],
+  "asks": [
+   "third:055 (MUST_AGREE, ids SJ-10, P01-12): SJ-10 (ruled EDITORIAL: the site zone is shift.timezone) leaves the deps.policy[...] subscript at prompt 06 line 160 to P01-12, which covers the broader policy-API question."
+  ]
+ },
+ {
+  "case": "005",
+  "ids": [
+   "P03-08",
+   "P03-09",
+   "P01-14",
+   "P03-10",
+   "R11a-14"
+  ],
+  "asks": [
+   "orchestrator (note of the reconciling judge, packet r002) (APPLY_TOGETHER, ids P03-08, P03-09, P26-08, P01-14, P03-10, R11a-14): The command-budget ceiling and its refusal code: the reconciling rulings on P03-08 and P03-09 carry ONE identical correction text (prompts/03 lines 100, 241, 287, 320; docs/reference/11_UI_AND_API.md lines 251, 279-280, 284, 285): apply once. Three other rulings edit the same lines: P01-14 (prompt 03 lines 100 and 240-241; page 11 lines 284-285), P03-10 (prompt 03 line 241; page 11 line 284) and R11a-14 (prompt 03 lines 100 and 240-241; registry line 453). Two of their texts are superseded and must give way: P01-14's single check at lines 240-241 (it would answer BUDGET_TOO_LARGE for a too-small budget) and P03-10's '1-600' on page 11 line 284 (it keeps the 600-second ceiling that is removed)."
+  ]
+ },
+ {
+  "case": "006",
+  "ids": [
+   "X-FIX-02",
+   "P01-14"
+  ],
+  "asks": [
+   "judge:028 (MUST_AGREE, ids X-FIX-02, X-FIX-01): X-FIX-02's correction uses the demo scope string 'SITE=DEMO;PROGRAM=787' and must agree with the ruling on X-FIX-01 (prompt 03 default 'DEMO-787')."
+  ]
+ },
+ {
+  "case": "007",
+  "ids": [
+   "R02-01",
+   "P01-17",
+   "P03-06",
+   "R09c-11"
+  ],
+  "asks": [
+   "orchestrator (note of the reconciling judge, packet r001) (MUST_AGREE, ids R02-01, P01-17, P03-06, R09c-11): Is 'rates' a process role (a FOCUS_ROLE value)? The final ruling on R02-01 adds 'rates' to docs/reference/03_POLICY_REGISTRY.md line 439 and docs/reference/10_PIPELINE_AND_OPERATIONS.md line 170 and says the FOCUS_ROLE row of prompt 03 must carry it. The final ruling on P01-17 says 'rates' is an operator session and not a FOCUS_ROLE value, and rewords docs/reference/02_ARCHITECTURE.md line 42. Both are in force and decide the question in opposite ways. The reconciling ruling on P03-06 mirrors registry line 439 as it is today (ten values; insert 'rates' before 'installer' if the decision adds it), and the reconciling ruling on R09c-11 gives the rates commands the role focus_rate_loader. ONE decision is needed; the judge of packet r001 notes that R02-01's side fits the files better (02 line 28 requires one role and its own login per process; 02 line 42 formats `rates` like the other role values; schema/roles.yaml defines focus_rate_loader; the preflight check 'credentials match the role' has no role to match that login against otherwise)."
+  ]
+ },
+ {
+  "case": "008",
+  "ids": [
+   "R03-01",
+   "R03-07",
+   "WB-06",
+   "WB-09",
+   "P01-20"
+  ],
+  "asks": [
+   "third:001 (MUST_AGREE, ids R03-01, R03-07, WB-06, WB-09, P01-20): The per-key consumer-scan test (registry line 656) appears only on the registry page; no prompt builds it. The groups about wrong consumer modules (R03-01, R03-07, WB-06, WB-09 and any similar ones elsewhere) break a test only if the P01-20 correction is adopted. The reader kept them BEHAVIOR/INTERFACE and proposed moving that scan to stage 31; third:002 instead has the X-TEST-10/P01-20 fix add it to prompt 01."
+  ]
+ },
+ {
+  "case": "009",
+  "ids": [
+   "P01-20",
+   "WB-09"
+  ],
+  "asks": [
+   "orchestrator (remark of the request reader, chunk 11) (MUST_AGREE, ids P01-20, X-TEST-10, WB-09): Stage of the consumer-scan test of the policy registry: one third reading moves it to stage 31, another adds it to prompt 01, and the final ruling on WB-09 treats the stage-01 scan at docs/reference/03_POLICY_REGISTRY.md line 656 as binding. The rulings on P01-20 (with X-TEST-10) and WB-09 must name the same stage for that test."
+  ]
+ },
+ {
+  "case": "010",
+  "ids": [
+   "P01-20",
+   "X-POL-V01"
+  ],
+  "asks": [
+   "third:002 (MUST_AGREE, ids X-TEST-10, X-POL-V01): X-TEST-10 and X-POL-V01 overlap. The X-TEST-10 fix adds the one-reader scan test to prompt 01. That test must mark modules not yet built as pending and must handle Gridiron keys the way X-POL-V01 says."
+  ]
+ },
+ {
+  "case": "011",
+  "ids": [
+   "P01-24",
+   "P03-04",
+   "X-FIX-05"
+  ],
+  "asks": [
+   "third:052 (MUST_AGREE, ids P01-24, P02-34, X-FIX-05): P01-24 is the union of P02-34 and X-FIX-05 (generator part) and was given no same_as. Its correction for prompt 17 defers the generator's building stage to the owner's answer on X-FIX-05, so it depends on that ruling."
+  ]
+ },
+ {
+  "case": "012",
+  "ids": [
+   "X-FIX-05",
+   "P15-25",
+   "P01-24"
+  ],
+  "asks": [
+   "judge:009 (MUST_AGREE, ids X-FIX-05, X-FIX-06, P01-24): X-FIX-06 and P01-24 are not the same difference as X-FIX-05, but the default correction for X-FIX-05 (stage 06 delivers build_scale_fixture; add the generator to prompt 06) also closes X-FIX-06, so their rulings depend on the X-FIX-05 owner answer.",
+   "orchestrator (note of the reconciling judge, packet r004) (MUST_AGREE, ids P15-25, X-FIX-05, P01-24, P30-04, X-FIX-06): The scale-fixture generator: the reconciling ruling on P15-25 places focus/data/scale_fixture.py with build_scale_fixture(n, seed=2601027) in prompt 06 section 4 and edits prompts/17 line 74 ('uses stage 06's `build_scale_fixture(n)`') and prompts/15 line 124. X-FIX-05 still asks the owner 'stage 06 or stage 01' for the same generator (P15-25's correction is its alternative (a) word for word; the judge thinks stage 06 can be settled without the owner, because stage 01 has neither the fixture store nor the dataset contracts). The third reading on P01-24 edits prompts/17 line 74 with a different text and should take the text of P15-25."
+  ]
+ },
+ {
+  "case": "013",
+  "ids": [
+   "P02-07",
+   "P02-08"
+  ],
+  "asks": [
+   "orchestrator (note of the reconciling judge, packet r001) (APPLY_TOGETHER, ids P02-07, P02-08): prompts/21 lines 168-169 are edited by both reconciling rulings (P02-07: the job-key part; P02-08: the phase-id part). Both carry the identical combined replacement text: apply it once; if either changes, the other must follow."
+  ]
+ },
+ {
+  "case": "014",
+  "ids": [
+   "P02-19",
+   "P02-26",
+   "P18-08",
+   "P29-10",
+   "P15-17",
+   "P17-01"
+  ],
+  "asks": [
+   "third:013 (APPLY_TOGETHER, ids P02-19, P02-26, P20-15, P29-10, P15-17, P17-01): The P02-19 and P02-26 corrections also touch prompts 20 and 29, overlapping related groups P20-15, P29-10, P15-17 and P17-01; keep the corrections consistent. P02-26 ruled NEITHER: both sides should cite prompt 17's orchestrator.plan()."
+  ]
+ },
+ {
+  "case": "015",
+  "ids": [
+   "P15-17",
+   "P17-01",
+   "P02-26"
+  ],
+  "asks": [
+   "third:023 (MUST_AGREE, ids P15-17, P17-01, P02-26): The P17-01 and P02-26 entries overlap with P15-17 but were not marked same_as. third:023 says stages 15 and 17 can coexist (plan() wraps run()); the real conflict is in the callers, prompts 20, 29 and 02. The overlapping rulings must agree on that."
+  ]
+ },
+ {
+  "case": "016",
+  "ids": [
+   "P11-20",
+   "P02-36"
+  ],
+  "asks": [
+   "orchestrator (note of the third completeness pass, chunk 13) (APPLY_TOGETHER, ids P11-20, P02-36): The helper local_midnight that no stage delivers: neither the correction of P11-20 nor that of P02-36 edits prompts/10 lines 442, 445 and 454, which call the same helper (local_midnight(d) there means start_of_local_day(d)). The two corrections must name the same replacement helper and together cover every call."
+  ]
+ },
+ {
+  "case": "017",
+  "ids": [
+   "P03-04",
+   "P20-22"
+  ],
+  "asks": [
+   "judge:065 (MUST_AGREE, ids P03-04, P20-22): P03-04's correction has stage 03 supply its own minimal in-memory repository (heads, worker_runs). P20-22 (stage 04's repository families omit worker and pipeline runs) is a separate difference, but its correction should name the same worker_runs protocol."
+  ]
+ },
+ {
+  "case": "018",
   "ids": [
    "R02-01",
    "P03-06"
@@ -21,42 +199,133 @@
   ]
  },
  {
-  "case": "003",
+  "case": "019",
+  "ids": [
+   "P03-08",
+   "P03-25"
+  ],
+  "asks": [
+   "third:014 (MUST_AGREE, ids X-SET-01, Y03-V01, P03-08, P03-25): X-SET-01 = Y03-V01 = P03-08 (command budget ceiling) are one difference; the correction must also cover page 11 (line 280 422 INVALID_BODY; lines 284-285 budgets 0.1-600 / 1-600 s, which agree with prompt 03 and against the policy key). P03-25's 'budget 601' test should follow the same correction."
+  ]
+ },
+ {
+  "case": "020",
+  "ids": [
+   "P03-16",
+   "R12c-01"
+  ],
+  "asks": [
+   "third:046 (SAME_DIFFERENCE, ids R12a-16, R12c-01): Same difference (FOCUS_GRIDIRON_ENABLED), but same_as could not be set because neither lists the other as a related group. Asks for them to be folded."
+  ]
+ },
+ {
+  "case": "021",
   "ids": [
    "X-DEC-05",
-   "P03-16",
-   "P24-20",
-   "R12a-16"
+   "P03-16"
   ],
   "asks": [
    "judge:028 (APPLY_TOGETHER, ids X-DEC-05, P03-16, P24-20, R12a-16): X-DEC-05's correction adds a settings row to the same two tables as the P03-16 / P24-20 / R12a-16 corrections (with different names); the edits must be merged and the names reconciled."
   ]
  },
  {
-  "case": "004",
+  "case": "022",
+  "ids": [
+   "SL-02",
+   "SL-03",
+   "P03-19",
+   "P25-15"
+  ],
+  "asks": [
+   "orchestrator (note of the second reader of unit SL) (MUST_AGREE, ids SL-02, SL-03, P03-19, X-MOD-07, P25-15): Fields of the Services object: SL-02 renames services.repos / services.repo to services.repositories in prompts 29 and 25; SL-03 removes services.gridiron_policy, services.scope and services.idempotency_key from the worker sketch of prompt 25 (lines 218-228); P03-19 / X-MOD-07 decide the field list of Services (policy against policies; order); P25-15 corrects gridiron_policy.live_confirmed in the same sketch. The corrections must describe ONE Services object and edit prompt 25 lines 218-228 once, as one combined text."
+  ]
+ },
+ {
+  "case": "023",
+  "ids": [
+   "P03-24",
+   "P03-26",
+   "X-API2-04",
+   "WB-28"
+  ],
+  "asks": [
+   "orchestrator (note of the reconciling third reader, packet r011) (APPLY_TOGETHER, ids P03-24, X-API-23, P03-26, X-API2-04, WB-28): The reconciling ruling on P03-24 rewrites prompts/03_RUNTIME_HOST_AND_SECURITY.md rule 8 (lines 147-149) and corrects acceptance case A167 (docs/reference/13_ACCEPTANCE_CATALOG.md line 275): cancel_run is exempt only from the idempotency check, the run insert and the 202. It leaves open who updates the run status (P03-26), the reply body (X-API2-04) and the common idempotency_key rule at docs/reference/11_UI_AND_API.md lines 273-274 (WB-28). The corrections of these differences must fit the new rule-8 text and must not rewrite the same lines differently."
+  ]
+ },
+ {
+  "case": "024",
+  "ids": [
+   "P04-02",
+   "P04-07"
+  ],
+  "asks": [
+   "judge:065 (APPLY_TOGETHER, ids P04-02, P04-07): P04-02's correction adds --build and --verify to the page 10 catalog, converts prompt 04 to flags and changes '--target test' to '--catalog live' (not mapping 'migrate build' onto --emit-dir). Check against any P04-07 (gate port) ruling that rewrites the same gate lines 203-208."
+  ]
+ },
+ {
+  "case": "025",
+  "ids": [
+   "P04-10",
+   "P04-09"
+  ],
+  "asks": [
+   "judge:065 (APPLY_TOGETHER, ids P04-10, P04-09): P04-10 (PARTLY/EDITORIAL/BOTH_COMPATIBLE, schema job script wording) and P04-09 both touch prompt 04 line 45 and page 10 lines 210-212; the writer says they do not overlap textually (210 vs 211-212), but the edits land on the same passage."
+  ]
+ },
+ {
+  "case": "026",
+  "ids": [
+   "P04-09",
+   "P05-V01"
+  ],
+  "asks": [
+   "judge:065 (MUST_AGREE, ids P04-09, P05-V01): P04-09's correction uses pytest marker name 'sqlserver' (page 10 lines 211-212 select it; job renamed in prompts 04/05/06; contract suite moved to tests/sql; marker added to prompts 21/24/25). P05-V01 (prompt 31 uses '-m sql') must be corrected to the same 'sqlserver' marker."
+  ]
+ },
+ {
+  "case": "027",
   "ids": [
    "WB-30",
    "Q90-07",
-   "WB-V01",
-   "P04-13",
-   "Q90-06"
+   "P04-13"
   ],
   "asks": [
    "judge:008 (MUST_AGREE, ids WB-30, Q90-07, WB-V01, P04-13, Q90-06): WB-30 shares its root cause (the generator's base + 50 + ordinal numbering) with Q90-07, WB-V01, P04-13 and Q90-06; not marked same_as because they concern other rows of the range table. judge:008 ruled WB-30: correct the guide label, do not renumber via trigger_error."
   ]
  },
  {
-  "case": "005",
+  "case": "028",
   "ids": [
-   "P06-15",
-   "P05-04"
+   "P04-13",
+   "WB-30"
   ],
   "asks": [
-   "judge:024 (APPLY_TOGETHER, ids P06-15, P05-04): P06-15 overlaps P05-04 (same enum against the same stored list) but adds the missing UNKNOWN member, so not declared the same; its correction of prompt 05 line 60 must be merged with P05-04's (BLOCKED_SOURCE_FAILED -> BLOCKED_SOURCE)."
+   "judge:064 (MUST_AGREE, ids P04-13, WB-30): P04-13 class overturned to EDITORIAL, consistent with the earlier ruling on WB-30."
   ]
  },
  {
-  "case": "006",
+  "case": "029",
+  "ids": [
+   "X-ACC-12",
+   "P04-20"
+  ],
+  "asks": [
+   "third:053 (APPLY_TOGETHER, ids X-ACC-12, P04-20): X-ACC-12 (acceptance case A98) and P04-20 (requirement ids) are different differences on the same header lines. Do not fold them, but coordinate their edits to those lines."
+  ]
+ },
+ {
+  "case": "030",
+  "ids": [
+   "P26-14",
+   "P04-22"
+  ],
+  "asks": [
+   "third:046 (MUST_AGREE, ids P27-14, R11a-04, P04-22): The P27-14 and R11a-04 corrections leave the DENY SELECT sentence at page 11 lines 702-704 to P04-22, so P04-22's correction must cover it.",
+   "orchestrator (note of the reconciling judge, packet r007) (APPLY_TOGETHER, ids P26-14, P04-22): docs/reference/11_UI_AND_API.md lines 699-704: the reconciling ruling on P26-14 deletes the DENY sentence at lines 702-704, the same edit as P04-22. Apply once; the two corrections must give the same text for lines 699-704."
+  ]
+ },
+ {
+  "case": "031",
   "ids": [
    "R08-01",
    "P20-06",
@@ -68,7 +337,7 @@
   ]
  },
  {
-  "case": "007",
+  "case": "032",
   "ids": [
    "X-FIX2-04",
    "P07-01"
@@ -78,7 +347,19 @@
   ]
  },
  {
-  "case": "008",
+  "case": "033",
+  "ids": [
+   "R11a-11",
+   "R07b-10",
+   "P08-06",
+   "P07-02"
+  ],
+  "asks": [
+   "orchestrator (note of the reconciling judge, packet r009) (APPLY_TOGETHER, ids R11a-11, R07b-10, P08-06, P07-02): docs/reference/14_SYNTHETIC_FIXTURES.md line 17: the reconciling ruling on R11a-11 rewrites only the BEMS clause (keep the DEMO-A1-nn keys; team letters A, B, Q); the SOI clause and the team list on the same line are left to R07b-10 / P08-06 and P07-02. The edits of line 17 must be given as one combined text."
+  ]
+ },
+ {
+  "case": "034",
   "ids": [
    "P07-08",
    "P07-09"
@@ -89,7 +370,23 @@
   ]
  },
  {
-  "case": "009",
+  "case": "035",
+  "ids": [
+   "P07-08",
+   "P07-09",
+   "P07-12",
+   "Y02-11",
+   "P07-17",
+   "R07b-03",
+   "P07-10",
+   "R07a-V01"
+  ],
+  "asks": [
+   "orchestrator (note of the reconciling judge, packet r003) (APPLY_TOGETHER, ids P07-08, P07-09, P07-12, P07-13, P07-17, R07b-03, P07-10, R07a-V01): docs/reference/09_DATA_SOURCES.md lines 917-920 (workforce reason codes): the reconciling ruling on P07-08 gives ONE final text for line 917 (two rows: WORKFORCE_CONFLICT and ROSTER_SHIFT_UNDEFINED) which already contains P07-09's removal of ROSTER_TEAM_MISSING - P07-09's own replacement of line 917 must NOT be applied on top; only its insertion at line 920 remains. The reconciling ruling on P07-12 adds two rows after line 918 (ASSIGNMENT_FEED_EMPTY, TEAM_INFERENCE_STALE); its TEAM_INFERENCE_STALE row is the exact text of the third reading on R07a-V01 (apply once). ROSTER_SITE_MISMATCH (P07-13, P07-17), MEMBERSHIP_CONFLICT (R07b-03) and the wording of line 918 (P07-10) are left to their own differences and must fit the same rows."
+  ]
+ },
+ {
+  "case": "036",
   "ids": [
    "P07-08",
    "P07-09",
@@ -100,18 +397,62 @@
   ]
  },
  {
-  "case": "010",
+  "case": "037",
+  "ids": [
+   "R07b-03",
+   "P07-08"
+  ],
+  "asks": [
+   "judge:061 (MUST_AGREE, ids R07b-03, P07-08): The WORKFORCE_CONFLICT correction in R07b-03 depends on P07-08. If P07-08 is corrected toward separate gaps per conflict code, 06 G15 should list those three codes instead. MEMBERSHIP_CONFLICT is corrected either way."
+  ]
+ },
+ {
+  "case": "038",
+  "ids": [
+   "R07a-V01",
+   "P07-12"
+  ],
+  "asks": [
+   "third:003 (SAME_DIFFERENCE, ids R07a-V01, P07-12): R07a-V01 is a subset of P07-12, and adding both catalog rows settles both. Same_as was not set."
+  ]
+ },
+ {
+  "case": "039",
+  "ids": [
+   "P08-01",
+   "P08-04",
+   "P08-03",
+   "P08-06"
+  ],
+  "asks": [
+   "judge:025 (MUST_AGREE, ids P08-01, P08-04, P08-03, R14-04, X-FIX-13, P08-06): P08-01 (DOES_NOT_STAND) and P08-04 (PARTLY, B: fixture page completed with revocation effective 2026-10-25) are one decision. If any ruling on P08-03, R14-04, X-FIX-13 or P08-06 sets the fixture revocation to 'effective 2026-10-29T12:00Z', P08-01 becomes real and the gate interval at prompt 08 l.558 must end after 12:00Z."
+  ]
+ },
+ {
+  "case": "040",
+  "ids": [
+   "P08-02",
+   "P08-08",
+   "X-FIX2-01"
+  ],
+  "asks": [
+   "orchestrator (note of the reconciling judge, packet r003) (MUST_AGREE, ids P08-02, P08-08, X-FIX2-01): Demo fixture, prompts/08 line 564 and docs/reference/14_SYNTHETIC_FIXTURES.md lines 77-78: the reconciling ruling on P08-02 rewrites page 14 line 78 (ROOT5 = A plus approved group G1 {B, C}). The stored corrections of P08-08 ('the one rework job ... UNKNOWN') and X-FIX2-01 (the job without certification data is TST6B, not a rework job) do not agree with each other on prompt 08 line 564 / page 14 lines 77-78."
+  ]
+ },
+ {
+  "case": "041",
   "ids": [
    "R07b-10",
    "P08-06",
    "R11a-11"
   ],
   "asks": [
-   "judge:017 (MUST_AGREE, ids R07b-10, P08-06, P07-03, X-FIX-10): R07b-10 ruled page 14 wins on the SOI part (DEMO-<line>-<code>, also prompt 11:605); the BEMS-id groups (P07-03, X-FIX-10, P08-06) are separate, but P08-06 overlaps this group on the SOI half and should follow the same reading there."
+   "judge:017 (MUST_AGREE, ids R07b-10, P08-06, P07-03, X-FIX-10): R07b-10 ruled page 14 wins on the SOI part (DEMO-<line>-<code>, also prompt 11:605); the BEMS-id groups (P07-03, X-FIX-10, P08-06) are separate, but P08-06 overlaps this group on the SOI half and should follow the same reading there.",
+   "third:057 (APPLY_TOGETHER, ids P08-06, R07b-10, R11a-11): P08-06 is ruled B: fixture page 14 owns the key style. Its correction overlaps R07b-10 and R11a-11, which concern the same DEMO-A1-08/ROOT5 keys in reference 07, prompt 07 and reference 11. Merge the edits."
   ]
  },
  {
-  "case": "011",
+  "case": "042",
   "ids": [
    "R11a-11",
    "P08-06"
@@ -121,7 +462,48 @@
   ]
  },
  {
-  "case": "012",
+  "case": "043",
+  "ids": [
+   "R10-15",
+   "P08-19",
+   "R10-16"
+  ],
+  "asks": [
+   "orchestrator (remark of the request reader, chunk 13) (MUST_AGREE, ids R10-15, WB-24, R10-16, P08-19): fixtures/policies/rebuild-v1.json and its pinned hash: the ruling on R10-15 avoids changing rebuild-v1.json because that would change its hash, while the corrections of WB-24 (group P08-19) and R10-16 do change that file. Either all of them may change the bundle (and every one says the hash is re-pinned once), or none; the corrections must not rest on opposite assumptions."
+  ]
+ },
+ {
+  "case": "044",
+  "ids": [
+   "P08-19",
+   "R10-16"
+  ],
+  "asks": [
+   "third:038 (APPLY_TOGETHER, ids WB-24, R10-16): Both fixes change a policy file: each must edit the page and fixtures/policies/rebuild-v1.json together, because the registry test compares the references. The two corrections touch the same file (and its hash), so merge them."
+  ]
+ },
+ {
+  "case": "045",
+  "ids": [
+   "P08-20",
+   "Q07-08"
+  ],
+  "asks": [
+   "orchestrator (note of the reconciling judge, packet r003) (APPLY_TOGETHER, ids P08-20, Q07-08): docs/reference/07_CERTIFICATION_AND_ELIGIBILITY.md lines 412-413 and 622: the reconciling ruling on P08-20 (dispatch codes; SYNTHETIC_RESOURCE stays) leaves line 412 unchanged and gives line 622 an explicit list; Q07-08 edits another phrase of lines 412-413. Both must apply to the same lines without contradiction."
+  ]
+ },
+ {
+  "case": "046",
+  "ids": [
+   "R07b-01",
+   "P08-20"
+  ],
+  "asks": [
+   "third:003 (MUST_AGREE, ids R07b-01, R06-05, P08-V01): R07b-01 is overturned against report R06-05, which was ruled PARTLY with a correction that keeps CERT_EXPIRES_DURING_WORK and CERT_REVOKED in 06 G14. The reader ruled the whole G14 list STANDS and corrected it to 07 section 8.1's reasons (eligibility.py; the CHECK at schema 06 line 757). Whether dispatch uses the CERT_* codes is the separate difference P08-V01."
+  ]
+ },
+ {
+  "case": "047",
   "ids": [
    "P09-02",
    "P09-01"
@@ -131,7 +513,38 @@
   ]
  },
  {
-  "case": "013",
+  "case": "048",
+  "ids": [
+   "X-FIX-07",
+   "X-FIX-12",
+   "P09-10"
+  ],
+  "asks": [
+   "orchestrator (note of the reconciling judge, packet r010) (APPLY_TOGETHER, ids X-FIX-07, X-FIX-12, P09-10): prompts/05 line 39 is edited both by the reconciling ruling on X-FIX-07 and by X-FIX-12 (the ruling uses X-FIX-12's replacement text verbatim: keep them identical). The 19-row list the ruling adds to docs/reference/14_SYNTHETIC_FIXTURES.md section 5 is the same enumeration the ruling on P09-10 asks for in the same place: the two corrections must be applied as ONE list."
+  ]
+ },
+ {
+  "case": "049",
+  "ids": [
+   "P10-04",
+   "P10-13"
+  ],
+  "asks": [
+   "judge:025 (MUST_AGREE, ids P10-04, P10-13): P10-04's correction (PARTLY/EDITORIAL/BOTH_COMPATIBLE) adds a row to prompt 10 section 6.5, which changes the case count that P10-13 is about; P10-13's correction must use the new count."
+  ]
+ },
+ {
+  "case": "050",
+  "ids": [
+   "P10-15",
+   "X-RC-05"
+  ],
+  "asks": [
+   "third:019 (MUST_AGREE, ids P10-15, X-RC-05): P10-15's correction leaves out the missing catalogue row for CS_SOURCE_TIMEZONE_MISSING, because the related group X-RC-05 covers it. X-RC-05's correction must therefore add that row."
+  ]
+ },
+ {
+  "case": "051",
   "ids": [
    "P11-07",
    "P11-08"
@@ -141,7 +554,59 @@
   ]
  },
  {
-  "case": "014",
+  "case": "052",
+  "ids": [
+   "P11-16",
+   "P11-13"
+  ],
+  "asks": [
+   "third:020 (MUST_AGREE, ids P11-16, P11-13): P11-16's correction already uses the code PART_EVENT_UNKNOWN, following the ruling on P11-13."
+  ]
+ },
+ {
+  "case": "053",
+  "ids": [
+   "SJ-05",
+   "P11-15"
+  ],
+  "asks": [
+   "third:040 (APPLY_TOGETHER, ids SJ-05, R06-02, R09a-04): third:040 narrowed SJ-05's correction to removing only COMPLETION_UNVERIFIED. The REMAINING_WORK_UNKNOWN rename on the same line belongs to R06-02 and R09a-04, so the edits to that line must be merged."
+  ]
+ },
+ {
+  "case": "054",
+  "ids": [
+   "X-RC-20",
+   "P11-16"
+  ],
+  "asks": [
+   "third:058 (MUST_AGREE, ids X-RC-20, P11-16): X-RC-20 overlaps P11-16 on the INFO codes but was not marked same_as, because X-RC-20 also covers the quarantine code. third:058 reclassified X-RC-20 to BEHAVIOR (GAP_CATALOG must match the catalog exactly). The INFO-code part must be decided the same way in both.",
+   "third:020 (SAME_DIFFERENCE, ids P11-16, X-RC-20): P11-16 is a subset of X-RC-20, which also has CONCURRENCY_MODE_UNADMITTED. same_as could not be set. Fold them or keep their corrections consistent.",
+   "judge:067 (APPLY_TOGETHER, ids X-RC-20, P11-16): X-RC-20 overlaps P11-16 (INFO codes) but also covers CONCURRENCY_MODE_UNADMITTED, so no same_as was set. X-RC-20's line-920 correction should be merged with P11-16's. judge:067 raised X-RC-20 to BEHAVIOR and kept recommendation A."
+  ]
+ },
+ {
+  "case": "055",
+  "ids": [
+   "P11-22",
+   "P12-09"
+  ],
+  "asks": [
+   "third:020 (SAME_DIFFERENCE, ids P11-22, P12-09): P11-22 and P12-09 are the same missing snapshot-graph command. same_as could not be set (only related-group ids are allowed). Merge them or apply one correction to both. P12-09 needs no owner question."
+  ]
+ },
+ {
+  "case": "056",
+  "ids": [
+   "P12-13",
+   "P12-12"
+  ],
+  "asks": [
+   "third:021 (MUST_AGREE, ids P12-13, P12-12): P12-13's correction adds to prompt 06's DispositionBook declaration the query methods that prompt 11's propagate needs, not just the rename. P12-12's correction drops propagate from readiness.py. The two are related but separate differences, and their corrections must stay compatible. (Separately, third:020's P11-10 correction also adds read queries to the same DispositionBook interface.)"
+  ]
+ },
+ {
+  "case": "057",
   "ids": [
    "P13-02",
    "P13-01"
@@ -151,17 +616,43 @@
   ]
  },
  {
-  "case": "015",
+  "case": "058",
+  "ids": [
+   "Y07-06",
+   "P14-01",
+   "R09c-03",
+   "P14-06",
+   "P14-22"
+  ],
+  "asks": [
+   "orchestrator (note of the reconciling judge, packet r010) (MUST_AGREE, ids Y07-06, P14-01, R09c-03, P14-06, P14-22): Reason codes for an unknown aircraft cost: the reconciling ruling on Y07-06 (the plan record carries the S07 first-cause code; column widened to varchar(48)) depends on P14-01 staying as ruled (05 line 234, T8 -> TERM_VERSION_CONFLICT) and must stay consistent with R09c-03 and P14-06 (docs/reference/09_DATA_SOURCES.md line 919) and with P14-22 (cost state values), which it does not touch."
+  ]
+ },
+ {
+  "case": "059",
+  "ids": [
+   "R09b-03",
+   "P14-01",
+   "R05-06",
+   "P14-08"
+  ],
+  "asks": [
+   "orchestrator (note of the reconciling judge, packet r009) (APPLY_TOGETHER, ids R09b-03, P14-01, R05-06, P14-08): docs/reference/05_ECONOMIC_OBJECTIVE.md line 34: the reconciling ruling on R09b-03 (TermVersion: the highest version within the winning selector wins; only a shared top version is TERM_VERSION_CONFLICT) rewrites its one sentence; P14-01 corrects the T8 reason code at line 234, and R05-06 / P14-08 correct the lower-case selector names on line 34 and in schema/tables/01_source_web_app.yaml line 662. They must not replace the same sentence of line 34 with different texts."
+  ]
+ },
+ {
+  "case": "060",
   "ids": [
    "R09b-03",
    "P14-01"
   ],
   "asks": [
-   "judge:017 (MUST_AGREE, ids R09b-03, R05-03): The reason-code part of the TermVersion question (05 T8 NO_EFFECTIVE_TERM) is the separate group R05-03 and is not decided in R09b-03's ruling."
+   "judge:017 (MUST_AGREE, ids R09b-03, R05-03): The reason-code part of the TermVersion question (05 T8 NO_EFFECTIVE_TERM) is the separate group R05-03 and is not decided in R09b-03's ruling.",
+   "third:002 (MUST_AGREE, ids R05-03, R09b-03): R05-03 covers only the reason-code name. What counts as an ambiguous term is a separate question, still open in R09b-03 with the owner, so R05-03's correction must not settle it."
   ]
  },
  {
-  "case": "016",
+  "case": "061",
   "ids": [
    "P14-01",
    "Y07-06"
@@ -171,7 +662,7 @@
   ]
  },
  {
-  "case": "017",
+  "case": "062",
   "ids": [
    "Y01-12",
    "P14-07"
@@ -181,7 +672,133 @@
   ]
  },
  {
-  "case": "018",
+  "case": "063",
+  "ids": [
+   "P14-12",
+   "P14-11",
+   "P15-05"
+  ],
+  "asks": [
+   "orchestrator (note of the reconciling third reader, packet r011) (APPLY_TOGETHER, ids P14-12, P15-04, P14-11, P15-05): The reconciling ruling on P14-12 deletes prompts/14 line 574 (the gate line with test_a44) and replaces line 578. P14-11 edits the same lines 574 and 578 (objective against objective_status), and P15-05 fixes the flags on line 574. Their corrections must give way to the deletion and replacement, or be merged into one text."
+  ]
+ },
+ {
+  "case": "064",
+  "ids": [
+   "P14-18",
+   "P14-14"
+  ],
+  "asks": [
+   "third:022 (MUST_AGREE, ids P14-18, P14-14): P14-14 keeps evaluate_key's ledger parameter and computes the totals from the ledger's existing queries (all_items, duty_minutes) instead of changing the signature, because prompt 14 line 71 and prompt 15 line 109 depend on it. P14-18's correction calls evaluate_key with that same signature and must stay consistent with P14-14."
+  ]
+ },
+ {
+  "case": "065",
+  "ids": [
+   "P14-19",
+   "P15-21"
+  ],
+  "asks": [
+   "third:060 (APPLY_TOGETHER, ids P14-19, P15-21): The C46 edit at catalog line 57 is shared. Apply it once, with stages 05, 06, 14, 15."
+  ]
+ },
+ {
+  "case": "066",
+  "ids": [
+   "P15-21",
+   "X-ACC-11",
+   "X-ACC-18",
+   "P14-19"
+  ],
+  "asks": [
+   "judge:067 (MUST_AGREE, ids P15-21, X-ACC-11, X-ACC-18, P14-19): P15-21 was ruled B with a prompt-only correction: the header gains C08, C11, C13, C17, C20, C21, C22, C38 and qualifiers on C46, A26, A45, A47, A70; the catalog and prompt 31 are unchanged. Check it against the corrections of X-ACC-11, X-ACC-18 and P14-19, which cover parts of the same header. If any of them widened the catalog's stage column instead, align the corrections."
+  ]
+ },
+ {
+  "case": "067",
+  "ids": [
+   "P14-22",
+   "P14-23"
+  ],
+  "asks": [
+   "judge:055 (APPLY_TOGETHER, ids P14-22, P14-23): P14-22's correction lands on prompt 14 line 462, the same line as P14-23's correction, so the two must be merged into one edit. judge:055 ruled P14-22 BOTH_COMPATIBLE: UNSUPPORTED is stored as UNKNOWN with reason UNSUPPORTED_TERM."
+  ]
+ },
+ {
+  "case": "068",
+  "ids": [
+   "P19-05",
+   "P15-17",
+   "P18-08"
+  ],
+  "asks": [
+   "third:024 (MUST_AGREE, ids P19-05, P15-17, P20-15): P19-05 is settled by D-21, and its correction also brings prompt 20's argument and result names in line with stage 19's. No same_as was set, because the related groups (P15-17, P20-15, P29-*) overlap only in part. Their corrections to prompt 20 may collide and should be checked together."
+  ]
+ },
+ {
+  "case": "069",
+  "ids": [
+   "X-ACC-11",
+   "P15-21"
+  ],
+  "asks": [
+   "third:060 (APPLY_TOGETHER, ids X-ACC-11, P15-21): The A45/A70 qualifiers are shared. A45 and A70 are corrected by qualifying them in prompt 15, not by widening the catalog, matching X-ACC-11's correction. Apply once."
+  ]
+ },
+ {
+  "case": "070",
+  "ids": [
+   "X-ACC-18",
+   "P15-21"
+  ],
+  "asks": [
+   "third:060 (APPLY_TOGETHER, ids X-ACC-18, P15-21): The A26 edit is shared by both corrections. Apply it once. third:060 recommends BOTH_COMPATIBLE for P15-21."
+  ]
+ },
+ {
+  "case": "071",
+  "ids": [
+   "P15-25",
+   "X-FIX-05"
+  ],
+  "asks": [
+   "third:032 (SAME_DIFFERENCE, ids P30-04, X-FIX-06, X-FIX-05): P30-04 and X-FIX-06 are same_as each other (needs_owner=false), and X-FIX-05, already ruled STANDS with an owner question, is the same question of which stage builds the scale-fleet generator. third:032 ruled stage 06 builds build_scale_fixture; if accepted, drop X-FIX-05's owner question, settle it as stage 06 and align prompt 17 line 74. Otherwise make all three consistent."
+  ]
+ },
+ {
+  "case": "072",
+  "ids": [
+   "P16-03",
+   "P16-04",
+   "P16-07"
+  ],
+  "asks": [
+   "judge:056 (APPLY_TOGETHER, ids P16-03, P16-04, P16-07): P16-03's correction (schema event-type names win, schema gains COMMITMENT_SAFETY_ALERT and COMMITMENT_COHORT_REENTRY, prompt 16 renamed) touches prompt 16 line 273, which P16-04 (DedupeKey wording) and P16-07 (DeliveryReceipt row at line 272) also edit; compatible but adjacent, merge carefully."
+  ]
+ },
+ {
+  "case": "073",
+  "ids": [
+   "P18-09",
+   "P18-10"
+  ],
+  "asks": [
+   "judge:056 (MUST_AGREE, ids P18-09, P19-04, P18-10): The P18-09/P19-04 correction (prompt 19 lines 110/115 -> validate_artifact) uses incumbent=inc, which relies on the line the P18-10 ruling adds in prompt 19 section 6.1; P18-10's correction must keep that line."
+  ]
+ },
+ {
+  "case": "074",
+  "ids": [
+   "SL-01",
+   "P19-01",
+   "P19-02"
+  ],
+  "asks": [
+   "orchestrator (note of the third completeness pass, chunk 12) (APPLY_TOGETHER, ids SL-01, P19-01, P19-02): The publish sketch of prompts/19_PUBLICATION_AND_DISPATCH.md (lines 96-122) and the signatures in its deliverables table (lines 41-43): SL-01 adds the plan id to freeze_goals (lines 43 and 122), P19-01 adds the tiers to canonical_plan_bytes (line 109), P19-02 changes the key of unit_tiers. The three corrections edit neighbouring lines of one sketch and must fit together."
+  ]
+ },
+ {
+  "case": "075",
   "ids": [
    "P19-01",
    "Q03-03"
@@ -191,7 +808,7 @@
   ]
  },
  {
-  "case": "019",
+  "case": "076",
   "ids": [
    "P19-06",
    "P19-07"
@@ -201,7 +818,7 @@
   ]
  },
  {
-  "case": "020",
+  "case": "077",
   "ids": [
    "P19-19",
    "P19-06"
@@ -211,7 +828,39 @@
   ]
  },
  {
-  "case": "021",
+  "case": "078",
+  "ids": [
+   "P20-17",
+   "X-MOD-21",
+   "P19-08"
+  ],
+  "asks": [
+   "judge:056 (SAME_DIFFERENCE, ids P20-17, X-MOD-21, P19-08): P20-17 (recommendation NEITHER) is the union of X-MOD-21 (prompt 20 renamed to stage 16's record_accepted_plan) and P19-08 (prompt 19 adds projections.verify). No same_as given because neither alone corrects it; orchestrator may fold P20-17 into those two."
+  ]
+ },
+ {
+  "case": "079",
+  "ids": [
+   "P19-12",
+   "WB-03",
+   "P21-14"
+  ],
+  "asks": [
+   "judge:032 (MUST_AGREE, ids Q03-02, P19-12, R10-21, X-DEC-09, X-FIX-14, P21-14): judge:032 set Q03-02 = P19-12, R10-21 but deliberately left X-DEC-09 unfolded as wider (X-FIX-14 and P21-14 are different). Possible collision with a ruling folding Q03-02 into X-DEC-09 (acceptance-time vs finalize-time under R-15)."
+  ]
+ },
+ {
+  "case": "080",
+  "ids": [
+   "P19-12",
+   "R10-25"
+  ],
+  "asks": [
+   "judge:021 (MUST_AGREE, ids X-DEC-09, R10-25): Registry 03:191 says late-risk fires when the plan 'is not accepted' N minutes before the shift while prompt 20 and A147 say 'finalized'; same wording family as R10-25, so the X-DEC-09/R10-05 finalize reading and R10-25 should be corrected consistently (finalize)."
+  ]
+ },
+ {
+  "case": "081",
   "ids": [
    "P19-23",
    "Q03-03"
@@ -221,7 +870,17 @@
   ]
  },
  {
-  "case": "022",
+  "case": "082",
+  "ids": [
+   "P19-24",
+   "X-MOD-16"
+  ],
+  "asks": [
+   "third:062 (APPLY_TOGETHER, ids P19-24, X-MOD-16): The corrections for P19-24 and X-MOD-16 must be applied together. P19-24 is PARTLY: only goals.py and priority.py are missing from the module map. The repository.py part is split out to X-MOD-16, where the architecture page wins, so P19-24's correction no longer adds repository to the map."
+  ]
+ },
+ {
+  "case": "083",
   "ids": [
    "P20-01",
    "P20-27"
@@ -231,17 +890,7 @@
   ]
  },
  {
-  "case": "023",
-  "ids": [
-   "P20-08",
-   "R10-25"
-  ],
-  "asks": [
-   "judge:021 (MUST_AGREE, ids X-DEC-09, R10-25): Registry 03:191 says late-risk fires when the plan 'is not accepted' N minutes before the shift while prompt 20 and A147 say 'finalized'; same wording family as R10-25, so the X-DEC-09/R10-05 finalize reading and R10-25 should be corrected consistently (finalize)."
-  ]
- },
- {
-  "case": "024",
+  "case": "084",
   "ids": [
    "P20-35",
    "P20-10"
@@ -251,7 +900,7 @@
   ]
  },
  {
-  "case": "025",
+  "case": "085",
   "ids": [
    "R13b-01",
    "P20-10"
@@ -262,7 +911,27 @@
   ]
  },
  {
-  "case": "026",
+  "case": "086",
+  "ids": [
+   "P20-37",
+   "X-ACC-15"
+  ],
+  "asks": [
+   "third:062 (MUST_AGREE, ids P20-37, X-ACC-15): P20-37 overlaps the already-ruled X-ACC-15 for C59. No same_as was set because neither was listed as related, so the two rulings on C59 must be reconciled."
+  ]
+ },
+ {
+  "case": "087",
+  "ids": [
+   "Y02-06",
+   "P21-01"
+  ],
+  "asks": [
+   "judge:031 (MUST_AGREE, ids Y02-06, P21-01): Y02-06 (matter SCORE -> HISTORY: unverified completions earn nothing either way, only stored vs quarantined differs) deliberately not marked same as P21-01, because P21-01 covers several renamed codes; the two rulings must agree on the UNVERIFIED_COMPLETION code."
+  ]
+ },
+ {
+  "case": "088",
   "ids": [
    "P21-04",
    "P22-09"
@@ -272,27 +941,69 @@
   ]
  },
  {
-  "case": "027",
+  "case": "089",
+  "ids": [
+   "X-TEST-V01",
+   "P21-09"
+  ],
+  "asks": [
+   "third:063 (MUST_AGREE, ids X-TEST-V01, P21-09): X-TEST-V01 is the --scope subset of P21-09; not marked same_as because P21-09 also covers two missing commands. X-TEST-V01 ruled STANDS (first reader's recommendation B rejected); its correction must agree with P21-09's on --scope."
+  ]
+ },
+ {
+  "case": "090",
+  "ids": [
+   "WB-03",
+   "P21-14"
+  ],
+  "asks": [
+   "judge:061 (APPLY_TOGETHER, ids WB-03, P21-14): WB-03's wording correction of 08 line 54 ('No accepted plan covers the day' -> 'No finalized plan ...') overlaps P21-14. Apply it once and keep the two consistent; lines 60-62 of 08 are left alone."
+  ]
+ },
+ {
+  "case": "091",
   "ids": [
    "P22-05",
    "Y12-07"
   ],
   "asks": [
-   "judge:019 (MUST_AGREE, ids P22-05, Y12-07): Deliberately not merged, but judge:019's P22-05 ruling (NEITHER; schema rule and D-25 decide; prompt 22 line 303 corrected) assumes Y12-07 keeps the schema rule ('job record carries the current evaluation'). The procedure-versus-schema edge case is left to Y12-07."
+   "judge:019 (MUST_AGREE, ids P22-05, Y12-07): Deliberately not merged, but judge:019's P22-05 ruling (NEITHER; schema rule and D-25 decide; prompt 22 line 303 corrected) assumes Y12-07 keeps the schema rule ('job record carries the current evaluation'). The procedure-versus-schema edge case is left to Y12-07.",
+   "judge:058 (APPLY_TOGETHER, ids Y12-07, P22-05): Y12-07 (schema/D-25 wording vs the procedure) is not the same difference as P22-05 (prompt 22's wording vs the procedure). Their corrections to usp_PurgeEvaluationEvidence should be reconciled into one edit."
   ]
  },
  {
-  "case": "028",
+  "case": "092",
+  "ids": [
+   "P22-09",
+   "R08-03"
+  ],
+  "asks": [
+   "third:003 (SAME_DIFFERENCE, ids R08-02, R08-03, P22-09): R08-02 and R08-03 are each part of P22-09, which is already ruled. The reader put page 08 above the schema YAML text, because the YAML is only column-description prose with no CHECK. Same_as was not set; the rulings must agree with P22-09."
+  ]
+ },
+ {
+  "case": "093",
+  "ids": [
+   "Y12-01",
+   "P22-09"
+  ],
+  "asks": [
+   "judge:058 (MUST_AGREE, ids Y12-01, P22-09): Y12-01 was ruled a contradiction and recommended B, on D-26 over the schema CHECK. Its correction also touches the Evaluation.GoalId comment and prompt 22 lines 258 and 264, but leaves the NO_PLAN / NO_OBLIGATION_PLAN naming to P22-09."
+  ]
+ },
+ {
+  "case": "094",
   "ids": [
    "P22-13",
    "P26-06"
   ],
   "asks": [
-   "judge:028 (MUST_AGREE, ids P22-13, P26-06): P26-06 is a separate difference, but the P22-13 correction (stage 26 calls rollup.rollup; neutral rows excluded, reason code UNSCORED_TEAM_SHIFTS) removes it too; P26-06's ruling/correction should rely on that."
+   "judge:028 (MUST_AGREE, ids P22-13, P26-06): P26-06 is a separate difference, but the P22-13 correction (stage 26 calls rollup.rollup; neutral rows excluded, reason code UNSCORED_TEAM_SHIFTS) removes it too; P26-06's ruling/correction should rely on that.",
+   "third:029 (MUST_AGREE, ids P26-06, P22-13): P26-06's correction points prompt 26 at stage 22's rollup.summarize. The neutral-row difference stays in P22-13 and is decided there."
   ]
  },
  {
-  "case": "029",
+  "case": "095",
   "ids": [
    "P23-06",
    "P23-05"
@@ -302,7 +1013,7 @@
   ]
  },
  {
-  "case": "030",
+  "case": "096",
   "ids": [
    "P24-09",
    "P24-10"
@@ -312,7 +1023,7 @@
   ]
  },
  {
-  "case": "031",
+  "case": "097",
   "ids": [
    "P28-03",
    "P24-09"
@@ -322,7 +1033,7 @@
   ]
  },
  {
-  "case": "032",
+  "case": "098",
   "ids": [
    "P24-10",
    "P25-08",
@@ -333,27 +1044,115 @@
   ]
  },
  {
-  "case": "033",
+  "case": "099",
+  "ids": [
+   "P24-18",
+   "P25-07",
+   "R12a-09"
+  ],
+  "asks": [
+   "third:066 (MUST_AGREE, ids P24-18, P25-07, R12c-04): P24-18 and P25-07 are the same kind of stale 'proposed' wording as R12c-04. Each is in a different file, so none was marked same_as, but they should get the same resolution.",
+   "orchestrator (note of the reconciling third reader, packet r012) (SAME_DIFFERENCE, ids R12a-09, P24-18, P25-07): Stale wording 'proposed' for acceptance cases the catalog already lists: R12a-09 (A101-A110 on page 12 and in prompts 24, 25, 28; A221-A237 in prompts 09-12), P24-18 (prompt 24: A101-A103, A109, A110) and P25-07 (prompt 25 and page 12: A104-A107). The reconciling reader says they are in substance one difference and edit the same lines (prompt 24 lines 8 and 378; prompt 25 lines 7-8 and 371-372; page 12 lines 7 and 827): fold them, or make the corrections use exactly the same replacement text."
+  ]
+ },
+ {
+  "case": "100",
+  "ids": [
+   "P25-11",
+   "R10-10",
+   "R03-08",
+   "R10-09",
+   "R02-04"
+  ],
+  "asks": [
+   "orchestrator (note of the reconciling judge, packet r007) (APPLY_TOGETHER, ids P25-11, R10-10, R03-08, R10-09, R02-04): docs/reference/10_PIPELINE_AND_OPERATIONS.md: P25-11 adds GRIDIRON_PLAYER_EVIDENCE to line 187 and one row after line 349; R10-10 and R03-08 also edit line 187, R10-09 edits lines 344 and 351-352. The edits of line 187 must be given as one combined text. The reconciling ruling on the retention question (R02-04) also edits line 187, by removing tokens, and gives a combined list that includes the P25-11 addition."
+  ]
+ },
+ {
+  "case": "101",
   "ids": [
    "P25-11",
    "R10-14"
   ],
   "asks": [
-   "judge:046 (SAME_DIFFERENCE, ids P25-11, P25-12, R10-14, R12b-13): The second report inside group P25-11 (P25-12, CLI catalog missing the gridiron commands and flags) is the same difference as R10-14 / R12b-13, but same_as was NOT set because P25-11's first report is the retention kind. The P25-11 correction covers both halves, so the R10-14 / R12b-13 rulings and corrections must agree with it (add the missing gridiron commands and flags to the CLI catalog)."
+   "judge:046 (SAME_DIFFERENCE, ids P25-11, P25-12, R10-14, R12b-13): The second report inside group P25-11 (P25-12, CLI catalog missing the gridiron commands and flags) is the same difference as R10-14 / R12b-13, but same_as was NOT set because P25-11's first report is the retention kind. The P25-11 correction covers both halves, so the R10-14 / R12b-13 rulings and corrections must agree with it (add the missing gridiron commands and flags to the CLI catalog).",
+   "judge:054 (APPLY_TOGETHER, ids R10-14, P25-11): R10-14's correction repeats the line-188 change and the replay / calibrate / erase rows already in stored P25-11. Apply once.",
+   "orchestrator (note of the reconciling judge, packet r007) (MUST_AGREE, ids P25-11, R10-14, P25-12, R12b-13): The reconciling ruling on P25-11 no longer carries the gridiron-week options (docs/reference/10_PIPELINE_AND_OPERATIONS.md line 188) and the catalog rows for gridiron-replay, gridiron-calibrate and gridiron-erase: they belong to the difference ruled as R10-14, which is now their only carrier. The correction text of R10-14 still says those rows 'are the same ones ruling P25-11 already lists; add them once' - that cross-reference is stale and must go."
   ]
  },
  {
-  "case": "034",
+  "case": "102",
+  "ids": [
+   "R12c-13",
+   "P25-11"
+  ],
+  "asks": [
+   "third:047 (MUST_AGREE, ids R12c-13, P25-11): R12c-13 is overturned to DOES_NOT_STAND: GRIDIRON_REPLAY was already supplied (10_PIPELINE line 187; 03_focus_control.yaml line 281), so P-05 correctly lists only GRIDIRON_PLAYER_EVIDENCE. The real gap is P25-11, which is already ruled; the two rulings must not contradict."
+  ]
+ },
+ {
+  "case": "103",
+  "ids": [
+   "P25-13",
+   "Q08-17"
+  ],
+  "asks": [
+   "third:072 (MUST_AGREE, ids P25-13, R12a-11, Q08-17): In group P25-13, report R12a-11's second reader wrongly said 12_GRIDIRON section 12 has no id-prefix list (lines 643-645 list them). The correction from section 13 to section 12 in group Q08-17 is therefore right, and the rulings must agree on section 12."
+  ]
+ },
+ {
+  "case": "104",
+  "ids": [
+   "P25-17",
+   "P25-16"
+  ],
+  "asks": [
+   "judge:069 (MUST_AGREE, ids P25-17, P25-16): P25-17 ruled B: the schema column description is a rank-2 definition sentence, so prompt 25 line 193 follows the schema (PlayLogSha part stands). P25-16 (LineupSha, already ruled) should be checked for the same principle so the two hash rulings do not point opposite ways."
+  ]
+ },
+ {
+  "case": "105",
+  "ids": [
+   "P25-20",
+   "R12b-02"
+  ],
+  "asks": [
+   "third:028 (MUST_AGREE, ids P25-20, R12b-02): third:028 ruled P25-20 DOES_NOT_STAND: the schema's outbox topics (03_focus_control.yaml line 237) separate step.completed and gridiron.week.closed, and only the per-week DedupeKey recipe is missing, which is an omission. Related group R12b-02 (the page-12 side of the same outbox point) was ruled PARTLY elsewhere and must be reconciled."
+  ]
+ },
+ {
+  "case": "106",
+  "ids": [
+   "P26-09",
+   "WB-05"
+  ],
+  "asks": [
+   "third:029 (APPLY_TOGETHER, ids P26-09, WB-05): P26-09's correction also fixes the 02_ARCHITECTURE l.255-256 command (adding the missing --rebuild), which overlaps WB-05. They are not same_as (different pairs of passages), but both corrections edit that command."
+  ]
+ },
+ {
+  "case": "107",
+  "ids": [
+   "P26-19",
+   "WB-26"
+  ],
+  "asks": [
+   "third:029 (MUST_AGREE, ids P26-19, WB-26): third:029 upheld the refutation of P26-19 (the per-operation default of 50 is consistent). The cursor question belongs to WB-26, so WB-26's ruling must cover it."
+  ]
+ },
+ {
+  "case": "108",
   "ids": [
    "R14-07",
    "P27-02"
   ],
   "asks": [
-   "judge:007 (APPLY_TOGETHER, ids R14-07, P27-02): R14-07's correction changes 'full' to 'partial' in prompt 27 line 310 (with page 14 line 23 and prompt 14 line 577); that same line is also partial for a second reason (line 1306 support tasks are unscheduled in the executable plan, 14 line 91), relevant to related group P27-02, so the two corrections touch the same line and should agree on 'partial'."
+   "judge:007 (APPLY_TOGETHER, ids R14-07, P27-02): R14-07's correction changes 'full' to 'partial' in prompt 27 line 310 (with page 14 line 23 and prompt 14 line 577); that same line is also partial for a second reason (line 1306 support tasks are unscheduled in the executable plan, 14 line 91), relevant to related group P27-02, so the two corrections touch the same line and should agree on 'partial'.",
+   "third:029 (MUST_AGREE, ids P27-02, R14-07): P27-02 depends on R14-07: the open question of whether the demo forecast really reaches 'full'."
   ]
  },
  {
-  "case": "035",
+  "case": "109",
   "ids": [
    "P28-06",
    "X-API-14"
@@ -363,7 +1162,7 @@
   ]
  },
  {
-  "case": "036",
+  "case": "110",
   "ids": [
    "P30-06",
    "X-CLI-13",
@@ -371,11 +1170,23 @@
    "X-RC-23"
   ],
   "asks": [
-   "judge:036 (MUST_AGREE, ids P30-06, X-CLI-13, X-RC-22, X-RC-23): P30-06 (benchmark exit 2 per the catalog map) should be decided in the same direction as X-CLI-13, X-RC-22 and X-RC-23; X-CLI-13's recommendation already follows the catalog map."
+   "judge:036 (MUST_AGREE, ids P30-06, X-CLI-13, X-RC-22, X-RC-23): P30-06 (benchmark exit 2 per the catalog map) should be decided in the same direction as X-CLI-13, X-RC-22 and X-RC-23; X-CLI-13's recommendation already follows the catalog map.",
+   "third:005 (MUST_AGREE, ids X-RC-22, X-CLI-13, X-RC-23, P30-06): The exit-code corrections must stay consistent. X-RC-22: the rate loader's own rule (input error exits 1) wins over the general map, and page 10 names it as a second exception. X-CLI-13: a verification that finds a mismatch follows the general map (exit 2, invalid result). X-RC-23: a held lock is busy and exits 1. Check these against P30-06 (BENCHMARK_INVALID)."
   ]
  },
  {
-  "case": "037",
+  "case": "111",
+  "ids": [
+   "SK-01",
+   "P30-07"
+  ],
+  "asks": [
+   "notes:08 (MUST_AGREE, ids SK-01, P20-26, P30-07, P17-09, P15-19): SK-01 (prompt 20 line 316 expects FIRST_PASS_OVER_BUDGET, but prompt 30 line 106 gives a 12.8 s run, under the 15 s share) is related to group P20-26/P30-07/P17-09/P15-19 and should be read with it. Recommendation B: assert the flag only when the first pass exceeds the share.",
+   "orchestrator (note of the reconciling judge, packet r007) (APPLY_TOGETHER, ids P30-07, SK-01): prompts/20_PRESHIFT_PIPELINE.md line 316: the reconciling ruling on P30-07 rewrites it with the text of the third reading on SK-01, word for word. Apply once; if either changes, the other must follow."
+  ]
+ },
+ {
+  "case": "112",
   "ids": [
    "Q02-10",
    "Q02-V01"
@@ -385,7 +1196,49 @@
   ]
  },
  {
-  "case": "038",
+  "case": "113",
+  "ids": [
+   "Q02-V01",
+   "Q06-07",
+   "Q02-10"
+  ],
+  "asks": [
+   "orchestrator (split made after the group check) (APPLY_TOGETHER, ids Q02-V01, Q06-07, Q02-10): Three differences correct the same lines of sql/programmability/09_retention.sql (usp_PurgeSnapshotProjections, lines 63-69): the missing source-head exemption (Q02-V01, split from Q06-07; the ruling on R10-22 in Q06-07 also carries that edit) and which plan references keep a snapshot's projections (Q02-10, whose ruling on Y05-03 adds the same source-head clause together with a 30-day clause). The edits must be given once, as one combined text."
+  ]
+ },
+ {
+  "case": "114",
+  "ids": [
+   "Q05-13",
+   "Q05-02"
+  ],
+  "asks": [
+   "judge:064 (MUST_AGREE, ids Q05-13, Q05-02): Q05-13 (class EDITORIAL: guards enforced, only claimed test coverage short): the 'second supersession of a claim' test case should be added only after Q05-02 is settled, since it depends on Q05-02's ruling."
+  ]
+ },
+ {
+  "case": "115",
+  "ids": [
+   "Q05-05",
+   "Q05-06",
+   "Q05-07"
+  ],
+  "asks": [
+   "judge:070 (MUST_AGREE, ids Q05-05, Q05-06, Q05-07): Q05-06 and Q05-07 (the same outlier code column in 09 section 7) should come out the same way as Q05-05, on the schema names (EVIDENCE_REQUIRED). They had no ruling when judge:070 checked."
+  ]
+ },
+ {
+  "case": "116",
+  "ids": [
+   "Q05-05",
+   "R04-02"
+  ],
+  "asks": [
+   "judge:070 (MUST_AGREE, ids Q05-05, R04-02): judge:070 ruled Q05-05 A: EVIDENCE_REQUIRED, the schema and stage-21 name, because X-28 only cites page 09 section 7, which defers to the landing contract. It says this matches the earlier ruling R04-02, which rewrites the X-28 parenthesis. Note that third:033, in this same chunk, ruled Q05-05 following X-28 for CLAIM_EVIDENCE_REQUIRED, same_as R04-01: the two rulings conflict."
+  ]
+ },
+ {
+  "case": "117",
   "ids": [
    "Q05-09",
    "Y02-05"
@@ -395,27 +1248,119 @@
   ]
  },
  {
-  "case": "039",
+  "case": "118",
   "ids": [
-   "Q06-06",
-   "Q06-05"
+   "Q90-11",
+   "R13c-03",
+   "Q05-13"
   ],
   "asks": [
-   "judge:005 (MUST_AGREE, ids Q06-06, Q06-05): Q06-05 (7 vs 30 day retention guard) is the neighbouring difference and should be ruled the same way as Q06-06. judge:005 recommended A for Q06-06: schema YAML keeps snapshot projections 14 days and 09_retention.sql refuses only periods under 7 days; the 'refuse under 30' sentence exists only on the registry page and is corrected."
+   "third:049 (MUST_AGREE, ids Q90-11, R13c-03, Q05-13): Same kind of gap in all three: a page claims an engine test proves something the test does not try. All three are ruled EDITORIAL with no owner question, and the fix is to add test cases. They should get the same resolution."
   ]
  },
  {
-  "case": "040",
+  "case": "119",
+  "ids": [
+   "Q06-05",
+   "R02-04"
+  ],
+  "asks": [
+   "orchestrator (remark of the group checker, round b) (MUST_AGREE, ids Q06-05, Q06-06, R02-04): The correction of Q06-05/Q06-06 rewrites docs/reference/03_POLICY_REGISTRY.md line 207 so that retention.minimum_keep_days bounds only the TEAM_INFERENCE and DURATION_EVIDENCE purges; the retention question under D-21 (R02-04) decides whether those purges exist at all (its keep branch removes them). The text of line 207 must hold under whichever answer the owner gives, or be made conditional on it."
+  ]
+ },
+ {
+  "case": "120",
+  "ids": [
+   "R10-09",
+   "Q06-11",
+   "R03-08"
+  ],
+  "asks": [
+   "judge:015 (MUST_AGREE, ids Q06-10, Y12-05, R10-09, RSG-06, R03-08): judge:015 ruled Q06-10 (same_as Y12-05) recommend A = installed procedure writing PLAN_READ_MODEL, page 10 aligned, no new TWIN_CELL kind. Judges of R10-09, RSG-06, R03-08 or Y12-05 may recommend adding TWIN_CELL; align before rendering."
+  ]
+ },
+ {
+  "case": "121",
   "ids": [
    "R10-09",
    "Q06-11"
   ],
   "asks": [
-   "judge:015 (APPLY_TOGETHER, ids Q06-10, Q06-11): Q06-11 (count check on the same procedure) is a separate difference, but both corrections edit the same procedure, so the edits must be coordinated."
+   "judge:015 (APPLY_TOGETHER, ids Q06-10, Q06-11): Q06-11 (count check on the same procedure) is a separate difference, but both corrections edit the same procedure, so the edits must be coordinated.",
+   "judge:041 (MUST_AGREE, ids RSG-06, Q06-11, R10-09): RSG-06 was set same_as Q06-11, but its kind/lock part defers to R10-09, so that part must follow R10-09's ruling.",
+   "judge:059 (APPLY_TOGETHER, ids Q06-11, R10-09, RSG-06): Q06-11's correction should be combined with R10-09 (same procedure: lock and transaction) and RSG-06 (set same_as Q06-11) into one edit."
   ]
  },
  {
-  "case": "041",
+  "case": "122",
+  "ids": [
+   "R11a-01",
+   "Q06-14"
+  ],
+  "asks": [
+   "orchestrator (note of the reconciling judge, packet r009) (MUST_AGREE, ids R11a-01, Q06-14): docs/sql/00_SCHEMA_GUIDE.md line 83: the reconciling ruling on R11a-01 adds IEReview to the app-role worker's tables and deliberately does not add RetentionRun, because that grant is the subject of Q06-14. The guide line must follow the ruling on Q06-14; the two corrections must give one text for line 83."
+  ]
+ },
+ {
+  "case": "123",
+  "ids": [
+   "R02-04",
+   "R03-08",
+   "R10-07",
+   "Y06-06",
+   "Q07-07",
+   "Y03-12"
+  ],
+  "asks": [
+   "orchestrator (note of the reconciling judge, packet r013) (MUST_AGREE, ids R02-04, R03-08, R10-07, Y06-06, Q07-07, Y03-12): Retention under D-21: the reconciling ruling on R02-04 settles 'keep' WITHOUT an owner question (D-21 is restated by the dated owner decisions D-24 and D-25; deleting more needs a new dated owner decision). (a) R03-08 still asks the owner about candidates, worker runs and delivered notifications, which R02-04 now settles: its owner question must be withdrawn or narrowed to scenarios and explanations (schema/tables/13_focus_analytics.yaml), which R02-04 does not cover; its keep-branch edits (registry lines 203-205, bundle keys, 08_focus_planning.yaml line 13, 03_focus_control.yaml lines 83, 230, 232) are identical and the removed policy keys are counted once. (b) R10-07, Y06-06 and Q07-07 carry clauses 'only if the owner answers R03-12 by allowing ...': that question no longer exists and the clauses must go. (c) Y03-12 replaces schema/tables/04_focus_source_runs.yaml line 12 with a text that still mentions 'the 400-day rule, where allowed'; R02-04 gives the one text for that line ('forever (run rows and receipts are never deleted)')."
+  ]
+ },
+ {
+  "case": "124",
+  "ids": [
+   "Q07-07",
+   "Y06-06",
+   "Y03-12",
+   "R02-04"
+  ],
+  "asks": [
+   "judge:048 (MUST_AGREE, ids Q07-07, Y06-06, Y03-12, Y07-03, R03-12): All four hinge on the owner question already recorded under R03-12 (may anything beyond display caches and 90-day evidence be deleted?). Each correction is written for the default answer (keep, no purge; Y06-06 is NEITHER for the same reason as Q07-07), with the alternative spelled out in case the owner allows deletion. Y03-12 holds either way because run rows are never deleted."
+  ]
+ },
+ {
+  "case": "125",
+  "ids": [
+   "Q07-07",
+   "R10-07"
+  ],
+  "asks": [
+   "judge:048 (MUST_AGREE, ids Q07-07, R10-07): Q07-07 was overturned from A (add a team-inference purge procedure) to B (correct the table's retention line, since D-21 and the schema allow no purge). The judge says this matches the final ruling on R10-07. Same_as was not set because R10-07 corrects only page 10, while Q07-07 also corrects schema/tables/06_focus_snapshot_workforce.yaml lines 36-37, prompts/07 line 474 and the RetentionRun kind list. The two page-10 edits must agree."
+  ]
+ },
+ {
+  "case": "126",
+  "ids": [
+   "RSG-03",
+   "Q08-06",
+   "Q90-15"
+  ],
+  "asks": [
+   "judge:041 (APPLY_TOGETHER, ids RSG-03, Q08-06, Q90-15): RSG-03 keeps the Gridiron worker's INSERT on Franchise and Week (no procedure inserts gridiron.Week). It only narrows the UPDATE grant on the two versioned heads, with an explicit update list because the generator supports only select_exclude. The rulings on Q08-06 and Q90-15 touch the same schema/roles.yaml line 72 and must be coordinated. They are not same_as because Q08-06 also covers RosterEntry.",
+   "judge:070 (APPLY_TOGETHER, ids Q90-15, RSG-03, Q08-06): All three corrections edit schema/roles.yaml line 72 (they replace the gridiron.* wildcard) and must be applied as one edit. For Q90-15 judge:070 ruled A, BEHAVIOR: narrow the Gridiron worker's UPDATE grant to gridiron.WeekRun and gridiron.StandingRow, plus update_columns League.RetiredAtUtc, Season.ClosedAtUtc and Player.RetiredAtUtc. RSG-03 had left 'any others' to Q90-15."
+  ]
+ },
+ {
+  "case": "127",
+  "ids": [
+   "Q08-06",
+   "RSG-03"
+  ],
+  "asks": [
+   "judge:059 (APPLY_TOGETHER, ids Q08-06, RSG-03): Q08-06 overlaps RSG-03 (direct UPDATE on Week and Franchise) but adds direct INSERT on RosterEntry, so the two were not folded. Their corrections to schema/roles.yaml lines 71-72 must be merged into one edit. INSERT on gridiron.Week must stay, because 08_gridiron.sql has no procedure that creates weeks. (judge:070's Q90-15 also edits line 72.)"
+  ]
+ },
+ {
+  "case": "128",
   "ids": [
    "Q90-08",
    "Y12-04",
@@ -428,7 +1373,17 @@
   ]
  },
  {
-  "case": "042",
+  "case": "129",
+  "ids": [
+   "R09c-11",
+   "R02-01"
+  ],
+  "asks": [
+   "orchestrator (note of the reconciling judge, packet r013) (MUST_AGREE, ids R09c-11, R02-01): The rates commands: the reconciling ruling on R09c-11 adds ONE separate row after docs/reference/10_PIPELINE_AND_OPERATIONS.md line 176 (rates load / verify / show, role focus_rate_loader, exit codes) and leaves line 176 unchanged, 'consistent with R02-01'; the role lists (page 10 line 170, docs/reference/03_POLICY_REGISTRY.md line 439) remain with R02-01. The two corrections must name the same role and must not edit line 176 differently."
+  ]
+ },
+ {
+  "case": "130",
   "ids": [
    "R02-03",
    "R12c-12"
@@ -438,7 +1393,7 @@
   ]
  },
  {
-  "case": "043",
+  "case": "131",
   "ids": [
    "R03-08",
    "R02-04"
@@ -448,7 +1403,18 @@
   ]
  },
  {
-  "case": "044",
+  "case": "132",
+  "ids": [
+   "Y03-14",
+   "R03-08",
+   "R02-04"
+  ],
+  "asks": [
+   "judge:047 (MUST_AGREE, ids Y03-14, R03-08, R03-12): Y03-14 (400-day periods for outbox and worker runs) is ruled settled by D-21: keep forever, no owner question. R03-08 and R03-12 carry owner questions on overlapping retention periods. Same_as was not set because their corrections may not touch schema/tables/03_focus_control.yaml lines 83, 230 and 232. If the owner widens D-21 through those questions, the Y03-14 correction must flip to adding kinds and procedures."
+  ]
+ },
+ {
+  "case": "133",
   "ids": [
    "R10-07",
    "R02-04"
@@ -458,18 +1424,7 @@
   ]
  },
  {
-  "case": "045",
-  "ids": [
-   "R10-09",
-   "RSG-06",
-   "R03-08"
-  ],
-  "asks": [
-   "judge:015 (MUST_AGREE, ids Q06-10, Y12-05, R10-09, RSG-06, R03-08): judge:015 ruled Q06-10 (same_as Y12-05) recommend A = installed procedure writing PLAN_READ_MODEL, page 10 aligned, no new TWIN_CELL kind. Judges of R10-09, RSG-06, R03-08 or Y12-05 may recommend adding TWIN_CELL; align before rendering."
-  ]
- },
- {
-  "case": "046",
+  "case": "134",
   "ids": [
    "SJ-12",
    "R03-08"
@@ -479,7 +1434,18 @@
   ]
  },
  {
-  "case": "047",
+  "case": "135",
+  "ids": [
+   "R06-03",
+   "Y05-05",
+   "R06-01"
+  ],
+  "asks": [
+   "third:003 (APPLY_TOGETHER, ids R06-03, Y05-05, R06-01, R09a-03): R06-03 and Y05-05 are parts of one fix to 06 line 63, which also covers R06-01 and R09a-03. Y05-05's correction settles all four. Same_as was not set."
+  ]
+ },
+ {
+  "case": "136",
   "ids": [
    "Y05-05",
    "R06-01"
@@ -489,33 +1455,95 @@
   ]
  },
  {
-  "case": "048",
+  "case": "137",
   "ids": [
-   "X-FIX-02",
-   "X-FIX-01"
+   "R12c-10",
+   "R12a-15"
   ],
   "asks": [
-   "judge:028 (MUST_AGREE, ids X-FIX-02, X-FIX-01): X-FIX-02's correction uses the demo scope string 'SITE=DEMO;PROGRAM=787' and must agree with the ruling on X-FIX-01 (prompt 03 default 'DEMO-787')."
+   "third:046 (SAME_DIFFERENCE, ids R12c-10, R12a-15): Same difference (evidence lag), but same_as could not be set. Their corrections to page 12 line 171 overlap, so apply one wording. third:046 ruled R12a-15 BOTH_COMPATIBLE, EDITORIAL/NONE: only the word 'longest' in 12 line 171 is wrong."
   ]
  },
  {
-  "case": "049",
+  "case": "138",
+  "ids": [
+   "R13a-01",
+   "R13a-02"
+  ],
+  "asks": [
+   "third:048 (APPLY_TOGETHER, ids R13a-01, R13a-02): Both corrections add A59 to the C52 row of page 13, so keep them in step and apply that edit once. third:048 ruled both PARTLY, class lowered to EDITORIAL."
+  ]
+ },
+ {
+  "case": "139",
+  "ids": [
+   "R15-02",
+   "X-ACC-06"
+  ],
+  "asks": [
+   "third:050 (MUST_AGREE, ids R15-02, X-ACC-06): R15-02 is PARTLY: only the gap in the stage-30 row stands, and the correction touches only page 15 line 575. The question of A136 in stage 22 is left to X-ACC-06 (a different difference), so X-ACC-06's ruling must cover it."
+  ]
+ },
+ {
+  "case": "140",
+  "ids": [
+   "SC-02",
+   "X-TEST-17"
+  ],
+  "asks": [
+   "judge:064 (MUST_AGREE, ids SC-02, X-TEST-17): SC-02 class EDITORIAL -> BEHAVIOR (field name read by a gate and a command); recommends prompt 00's name, consistent with X-TEST-17."
+  ]
+ },
+ {
+  "case": "141",
+  "ids": [
+   "SL-03",
+   "X-MOD-24"
+  ],
+  "asks": [
+   "orchestrator (note of the second reader of SL-03) (APPLY_TOGETHER, ids SL-03, X-MOD-24, P20-21, P25-05): Signature of the weekly Gridiron worker: the second reader of SL-03 put into its correction that prompts/20 line 197 calls run_closed_weeks(as_of) with one argument while prompt 25 line 50 declares (as_of, services); X-MOD-24, P20-21 and P25-05 are the differences recorded on exactly that. If SL-03 adds a run-key parameter to run_closed_weeks, their corrections of prompt 20 (step table, line 197) must call the same signature."
+  ]
+ },
+ {
+  "case": "142",
+  "ids": [
+   "Y03-15",
+   "Y03-14"
+  ],
+  "asks": [
+   "third:069 (MUST_AGREE, ids Y03-15, Y03-14): Y03-15 set to matter HISTORY (substance is the retention purge); the Outbox's 400-day retention confirms retention_delete is intended, which bears on related group Y03-14 - its ruling should agree that retention_delete is intended.",
+   "judge:070 (MUST_AGREE, ids Y03-15, Y03-14): Y03-15 was ruled NEITHER, matter HISTORY. The trigger name follows the generated TR_Outbox_Immutable, and the rule's 'rejects DELETE' is right under D-21 and the ruling Y03-14. The words 'except inside a retention purge' added by the second and third readers must NOT be applied. No same_as could be set (Y03-14 was not a listed related group), but the two corrections belong together."
+  ]
+ },
+ {
+  "case": "143",
   "ids": [
    "Y11-V01",
    "Y11-02"
   ],
   "asks": [
-   "judge:039 (MUST_AGREE, ids Y11-V01, Y11-02): Y11-V01 settles only store versus quarantine for an unresolved job/phase reference (quarantine wins); the code spelling (UNKNOWN_PHASE on page 09 vs UNKNOWN_WORK_REF in schema 11) is left to Y11-02, whose ruling must assume quarantine."
+   "judge:039 (MUST_AGREE, ids Y11-V01, Y11-02): Y11-V01 settles only store versus quarantine for an unresolved job/phase reference (quarantine wins); the code spelling (UNKNOWN_PHASE on page 09 vs UNKNOWN_WORK_REF in schema 11) is left to Y11-02, whose ruling must assume quarantine.",
+   "third:071 (MUST_AGREE, ids Y11-02, Y11-V01): Y11-02's correction uses only codes found in both catalogs. The unknown-phase code is deliberately left to the separate group Y11-V01 and must not be settled in Y11-02."
   ]
  },
  {
-  "case": "050",
+  "case": "144",
   "ids": [
    "Y12-14",
    "Y12-04"
   ],
   "asks": [
    "judge:013 (APPLY_TOGETHER, ids Y12-14, Y12-04): Both corrections edit 13_focus_analytics.yaml line 203 (keep forever per D-21) but were not listed as related and no same_as was set; merge the edit."
+  ]
+ },
+ {
+  "case": "145",
+  "ids": [
+   "Y12-07",
+   "Y12-08"
+  ],
+  "asks": [
+   "judge:058 (MUST_AGREE, ids Y12-07, Y12-08): Y12-07 was ruled PARTLY. The two purge tests differ only when a team-shift's current revision has no job rows, which is possible only until Y12-08 is corrected. The verdict therefore assumes the ruling and correction on Y12-08."
   ]
  }
 ]
