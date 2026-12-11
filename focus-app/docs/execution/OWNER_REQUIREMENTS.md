@@ -1,0 +1,110 @@
+# Owner requirements — in the owner's own words, with dates
+
+This register holds what the owner said, as the owner said it. Nothing here is paraphrased into a rule; rules live in the
+reference pages and in `DECISIONS.md`. Three sources, in the order they were said:
+
+1. **Part 1** — the table of `prompts/00_READ_FIRST.md` §5.3, copied byte for byte (the stage-00 gate checks this).
+2. **Part 2** — the owner decisions as the specification's decision register records them
+   (`docs/reference/04_DECISIONS_AND_LESSONS.md` §0.2, §2 and §3), copied byte for byte with their line numbers at
+   specification commit `d6ba4aaa75095ef674f8a3d517666ab5cae02c31`.
+3. **Part 3** — the brief the owner wrote on **2026-12-04** at the start of this build, verbatim in
+   [`OWNER_BRIEF_2026-12-04.md`](OWNER_BRIEF_2026-12-04.md) and indexed sentence by sentence below. Where the brief differs
+   from an earlier recorded decision, both are kept: see [`BRIEF_RECONCILIATION.md`](BRIEF_RECONCILIATION.md) for each
+   difference, the default in force and what the owner is asked. Nothing in the brief is silently applied and nothing is
+   silently dropped.
+
+## Part 1 — `prompts/00_READ_FIRST.md` §5.3 (verbatim)
+
+| Date | Ref | Words |
+| --- | --- | --- |
+| 2026-10-31 | OD-01 | TOTAL_MECHANICS is the number of mechanics that must be on the job at once to work it. |
+| 2026-11-01 | D-22, D-23 | The pipeline publishes the executable plan first; dashboards read small precomputed data, never the whole plan. |
+| 2026-11-02 | OD-06 | The delivery due date is the planned unload at control station 744 plus a 2-day grace, as a whole local day. |
+| 2026-11-02 | D-26 | Each shift is scored against its own plan, the one accepted before the shift starts (the rebuild reads "accepted" as *finalized*: published with the head moved). "Adherence is job identity, not timing." |
+| 2026-11-02 | D-25 | Performance for any team, superintendent or the business unit over any period; keep the jobs behind each score; per-unit evidence 90 days. |
+| 2026-11-10 | D-27 | "The teams should get credit because they burned energy getting the work done, but it shouldn't be as rewarded as working the right jobs. If they aren't rewarded they would rather sit stagnant than work ahead, and that isn't acceptable." Extra work earns 80%. |
+| 2026-11-10 | D-28 | "The scheduling is for production prior to each shift to set the plan. The data gathering and scheduling and dashboard should be ready to go within 20 minutes." |
+| 2026-11-10 | D-29 | "Criticality should be a function of how critical that job is toward the objective function of global minimization of penalty costs." |
+| 2026-11-11 | D-31 | "Column should be 'daily_airline_economic_proxy_usd' for daily lateness penalty cost." "Assume deliveries are 744 unload + 2 days." "No cap on penalty costs." "Lateness begins at 744 unload plus 2 days." |
+| 2026-11-11 | D-32 | "a dynamic 50 aircraft only depending on what tasks are open … a schedule derived a year from now will be different from the 50 aircraft of a schedule made today." |
+| (this rebuild) | — | Production-grade, world-class application for aircraft manufacturing systems; Gridiron incorporated; SQL Server tables and columns fully documented, including certs-to-jobs, certs-to-people and eligible people per job. |
+
+## Part 2 — the decision register's record of the owner's decisions (verbatim)
+
+### 2.1 The owner's standing instruction — `04_DECISIONS_AND_LESSONS.md` §0.2, lines 26–31
+
+> "Proceed with the recommendation now where no data is needed. Make the data-dependent decisions once real data is wired,
+> using the rules below. The few decisions marked **OWNER** need the owner's sign-off even so: prepare the evidence, build
+> the change behind a switch, and ask." Authority levels: **ENGINEERING** = decide and implement now; **DATA** = decide from
+> the stated rule once real data is wired, default until then; **OWNER** = prepare evidence and a recommendation, implement
+> behind a switch that is off, the owner signs. When a data rule is ambiguous, take the safer option — the one that
+> withholds work from EXECUTABLE plans or scores UNKNOWN rather than guessing.
+
+### 2.2 Owner decisions D-22 … D-32 — `04_DECISIONS_AND_LESSONS.md` §2, lines 171–216 and 221–227
+
+- **D-22 Shift-cycle speed (owner, 2026-11-01).** Publish the executable plan first; the forecast follows on the same
+  admitted snapshot so dispatch never waits; pipelines repair the accepted plan between daily full solves (`planning.*`,
+  default `auto`): a repair keeps each accepted placement whose slot and crew still hold, re-places the rest over the whole
+  horizon and redispatches by cost of delay; FINAL validation gates it; a failed or impossible repair falls back to the full
+  solve; each scheduled full solve records how far the repair would have landed. *Kept.*
+- **D-23 Display package (owner, 2026-11-01).** The web reads small, partitioned display data that the pipeline publishes
+  and never loads a snapshot or decodes a plan artifact; the signer writes each plan's display data and signs its manifest
+  (`FOCUS_DISPLAY_V1`) before the plan head moves. *Kept in intent; implemented as the SQL plan read model with a signed
+  projection manifest (R-05).*
+- **D-24 Display retention (owner, 2026-11-02).** Display data is deleted once nothing reads it — it is a cache rebuilt from
+  records kept forever and must hash to its (signed) manifest; manifests, receipts and candidate digests are never deleted;
+  kept whole: current packages, any package that can still become current, and every package of a head that moved less
+  than the grace period ago (60 minutes); kept forever: each accepted plan's summary and goals. Without it every shift
+  added up to 5.9 GB at 50 aircraft. *Kept for read-model rows (lifecycle `mutable_projection`).*
+- **D-25 Performance over any period, and the jobs behind each score (owner, 2026-11-02).** One light row per team-shift
+  with the canonical components (seven since D-27, with Uc) and the superintendent as of the shift (fixed at first write;
+  `UNASSIGNED` when none); any group (team, superintendent, business unit) over any period (shift, day, ISO week, rolling
+  30 days, month, quarter, year, custom ≤ 400 days) by summing components and applying the formula once; strict official
+  result with a labeled partial; team spread with target 80; the jobs behind each score kept for good (~107 per team-shift
+  at 50 aircraft, < 0.2 GB/year); per-unit evidence (~58 KB per team-shift) deleted after the owner's 90 days only once the
+  job record carries the current evaluation (views say `DETAILS_EXPIRED`). *Kept.*
+- **D-26 Each shift is scored against its own plan (owner, 2026-11-02).** A team-shift's goal of record is the last
+  EXECUTABLE plan covering the day accepted at or before the shift starts; if none, the first accepted plan covering the
+  day stands in (the rebuild reads "accepted" as *finalized* — head moved, recorded in `focus.PlanHeadHistory` — because
+  an accepted plan whose read model never finalized was never visible to the floor); later plans are proposals; adherence is job identity, not timing; no early credit;
+  `DONE_BEFORE_SHIFT` for whole-phase completions verified before the shift start (in B0, counts in E, never earned twice);
+  amendments only during the shift; late events captured after the fact (scores computed once the window and overtime
+  close, revised when data arrives late). Measured: plan-following work counted off-plan 2,335 → 0 spm; predecessor-
+  blocked misses 16,800 → 635 spm; mean team-shift score 98.6 → 99.8. *Kept.*
+- **D-27 Extra work earns credit, below the same planned work (owner, 2026-11-10).** A = min(1, (Cp + Uc)/D),
+  H = min(1, Cp/D), base = 100(0.80·A + 0.20·H), the OOS charge and clamp unchanged; Uc = every verified off-plan
+  completion except work started out of sequence by choice (an unclassified violation makes the credit unknown); a missed
+  planned unit costs points on its own; `NO_REASON_ON_RECORD` is information only; one shift's score stops at 100, extra
+  minutes count in pooled periods; weights 0.80/0.20 labeled `owner_decision`. Supersedes the manual's `H = Cp/(Cp+U)`
+  and 70/30 split (examples become B200/Cp100 → 50; B200/Cp100/U100 → 90; pooled D400/Cp200 + D100/Cp100 → 60).
+  The owner accepted the swap risk (DEC-20 watches it). *Kept.*
+- **D-28 The pre-shift run takes 20 minutes at most (owner, 2026-11-10).** "The data gathering and scheduling and
+  dashboard should be ready to go within 20 minutes." Measured from the data cut (the source run's cutoff) to the end of
+  executable acceptance, which also writes the dashboard data; staging at the cut counts, a preload before the cut does
+  not; the forecast is outside the window; the report gives minutes, within-budget, seconds per step and `late`; test
+  suites run on merge requests and the default branch, and live runs use only code from a protected ref
+  (`FOCUS_LIVE_VERIFY=full` restores suites in every run). *Kept.*
+- **D-29 A job's criticality comes from the cost objective (owner, 2026-11-10).** Criticality = the modeled cost of one
+  more day late for the job's aircraft in the accepted forecast, as a share of the fleet's highest (0–1); states LATE,
+  ON_TIME, PAST_DUE, FINISH_UNKNOWN, NO_RATE_OR_DUE_DATE, NO_OPEN_WORK; reported only — no plan, goal or score reads it
+  (DEC-31). *Kept; `docs/reference/05_ECONOMIC_OBJECTIVE.md` §8.*
+- **D-31 The daily late-delivery rate is the airline economic proxy (owner, 2026-11-11).** Column
+  `daily_airline_economic_proxy_usd` of the owner's rate table ($39,010.36–$84,372.07/day; 94 rows, 63 airlines); lateness
+  begins at CS744 planned unload + 2 days (end of that local day); no other grace; no cap (`economics.cap_policy =
+  EXPLICIT_ONLY`); rates are ASSUMED planning values, never contract liability; pairs the table lacks stay unpriced and
+  listed (DEC-35). *Kept; `05_ECONOMIC_OBJECTIVE.md`.*
+- **D-32 The fleet is whichever aircraft have open tasks (owner, 2026-11-11).** No list of aircraft, customers or count is
+  fixed; 50 is a planning size; nothing is tuned to one fleet. *Kept.*
+
+### 2.3 Decided semantic gaps — `04_DECISIONS_AND_LESSONS.md` §3, lines 249 and 254
+
+| OD | Topic | Status | Live effect until decided | Recommended answer (how to decide) |
+| --- | --- | --- | --- | --- |
+| OD-01 | `TOTAL_MECHANICS` meaning | **Decided 2026-10-31**: simultaneous crew (`duration.total_mechanics_semantics = SIMULTANEOUS`) | none (any other policy value blocks every job: `FLOW_SEMANTICS_<value>`) | — |
+| OD-06 | Commercial due date | **Decided 2026-11-02**: CS744 planned unload + 2-day grace, whole local day | none; an aircraft without the date still has unknown cost | — |
+
+### 2.4 What the register says is already decided — `04_DECISIONS_AND_LESSONS.md` §8, lines 533–535
+
+> Already decided — do not ask again: extra-work rate 0.80 (D-27); adherence = planned jobs worked, no timing test; each
+> shift against its own plan (D-26); 20-minute window (D-28); criticality definition (D-29); rate column, lateness start,
+> no cap (D-31); dynamic fleet (D-32); OD-01; OD-06; airline names kept.
