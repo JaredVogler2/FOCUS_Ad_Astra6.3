@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 4,
+ "findings_in_ledger": 22,
+ "judged": 6,
+ "notes": "A136 omission from prompt 22 header folded into P22-20 correction.",
+ "partly": 2,
+ "refuted": 0,
+ "unit": "P22",
+ "verdicts_in_ledger": 14
+}

@@ -1,0 +1,2 @@
+- checked A73-A100 (worked examples A74,A78,A81,A82,A84,A86; names; policies; roles A98; feed statuses A99); findings R13b-01, R13b-02
+- checked A01-A72 (stage tags vs prompts/README and stage prompts, worked examples A16,A35-A39,A42,A49,A57-A61, codes, V-check numbering, workforce conflicts A10, percentiles A17, calendar coverage A88); no new findings beyond R13b-01/02

@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 15,
+ "findings_in_ledger": 29,
+ "judged": 16,
+ "notes": "All 16 stand; P03-11 PARTLY (restrictions compatible as intersection, prompt 03/11 omit snapshot limit); P03-02 reclassed EDITORIAL; P03-09 needs owner (error code).",
+ "partly": 1,
+ "refuted": 0,
+ "unit": "P03",
+ "verdicts_in_ledger": 23
+}

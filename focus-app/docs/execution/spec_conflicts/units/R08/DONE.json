@@ -1,0 +1,75 @@
+{
+ "complete": true,
+ "coverage": "docs/reference/08_SCORING_AND_PERFORMANCE.md sections 1-18 line by line: vocabulary, plan-of-record pseudo-code, lifecycle kinds, credit windows and unit statuses, amendments (refusal codes vs usp_RecordAmendment 51531-51535), disruption taxonomy and claim/decision rules (vs schema 11 CHECKs and usp_RecordClaim/usp_RecordExcusalDecision 51510-51529), OOS detection/classification (vs SequenceViolation CHECKs), formula and equivalent form, rounding and bands, status table and reason list, coverage feeds (vs ObservationFeedReceipt CHECKs, 09 s7, usp_RecordObservationRun), rollups and pooling (vs 11 s3.3/s7.6, D-25), job record add-up (vs usp_UpsertTeamShiftPerformance 51812), revisions/retention (vs usp_AppendEvaluation, usp_PurgeEvaluationEvidence, 51807/51821), section 16 open decisions vs 04 register and bundle open_decisions, section 17 rule-to-case map vs 13, section 18 objects and THROW numbers. Every policy key vs grading-demo-v1.json, shift-fixture-v1.json, rebuild-v1.json and 03 registry rows. All 25 vectors, the A82/A84 examples, the DEC-26 example, the L-42 example, the pooled example, the 15 s4.2/s4.3/s5.2 examples recomputed with exact fractions. Measured figures cross-checked against 04 lessons and decisions. WB list consulted; plan-of-record accepted/finalized issues left to WB-02/03/04/16/17.",
+ "findings_in_ledger": 5,
+ "golden": [
+  {
+   "match": true,
+   "printed": "96.0 / 100.0 / 80.0",
+   "recomputed": "D=600,Cp=480,Uc=240 -> 80+16=96; D=480 -> 100; 480/600 -> 80",
+   "what": "V15 owner example",
+   "where": "08 line 361"
+  },
+  {
+   "match": true,
+   "printed": "87.1 (B)",
+   "recomputed": "(0.8*800+0.2*720)/900 = 784/900 = 87.11 -> 87.1 B",
+   "what": "V16 worked example",
+   "where": "08 line 362"
+  },
+  {
+   "match": true,
+   "printed": "86.0",
+   "recomputed": "784/9 - 1000/900 = 774/9 = 86.0",
+   "what": "V19 OOS",
+   "where": "08 line 365"
+  },
+  {
+   "match": true,
+   "printed": "97.5 (87.5)",
+   "recomputed": "D=400,Cp=350,Uc=50 -> 80+17.5=97.5; without Uc 87.5",
+   "what": "V14 pooled",
+   "where": "08 line 360"
+  },
+  {
+   "match": true,
+   "printed": "87.5 / 97.1",
+   "recomputed": "2100/2400=87.5; 80 + 20*1800/2100 = 97.14 -> 97.1",
+   "what": "V23 / DEC-26",
+   "where": "08 lines 139-140, 369"
+  },
+  {
+   "match": true,
+   "printed": "100.0 (97.0)",
+   "recomputed": "100; 70*1+30*900/1000 = 97",
+   "what": "V20 before D-27",
+   "where": "08 line 366"
+  },
+  {
+   "match": true,
+   "printed": "65 / 50 before",
+   "recomputed": "70*0.5+30*1=65; 70*0.5+30*0.5=50",
+   "what": "V2/V3 superseded values",
+   "where": "08 lines 348-349"
+  },
+  {
+   "match": true,
+   "printed": "75.0 then 74.4 (670/9)",
+   "recomputed": "80-5=75; 80-500/90=670/9=74.44",
+   "what": "15 s4.3 SP-P5 example",
+   "where": "15 lines 140-141"
+  },
+  {
+   "match": true,
+   "printed": "OT <= 60 min; score 15:35/00:05/07:05",
+   "recomputed": "14:30+60+5, 23:00+60+5, 06:00+60+5",
+   "what": "Score crons vs credit deadline",
+   "where": "08 line 26 vs 04 DEC-12"
+  }
+ ],
+ "not_covered": "",
+ "notes": "5 findings: SeriesKey definition in schema vs per-team-shift series in page/SQL/test/prompt 22 (BEHAVIOR/HISTORY); NO_OBLIGATION_PLAN vs schema NO_PLAN; schema StatusReasons examples OPEN_WINDOW/FEED_NOT_CERTIFIED; section 17 maps amendments and personal grades to A58/A82 which do not test them (catalog has no amendment case); 04 D-25 'seven' components vs eight. Side observation outside my part (not recorded): 16 line 616 maps the SC0-parity test to A132 while 13 puts SC0 = score.formula on V1-V25 in A131; tools/right_work_score.py is listed as built by both prompt 22 and prompt 30.",
+ "statements_checked": 240,
+ "unit": "R08",
+ "verdicts_in_ledger": 0
+}

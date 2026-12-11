@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 14,
+ "findings_in_ledger": 36,
+ "judged": 16,
+ "notes": "P02-17..32: interface mismatches between prompt 02 and the owning stages confirmed; P02-31 is editorial (a passing reading exists); P02-32 refuted (a re-export satisfies both rows).",
+ "partly": 1,
+ "refuted": 1,
+ "unit": "P02",
+ "verdicts_in_ledger": 36
+}

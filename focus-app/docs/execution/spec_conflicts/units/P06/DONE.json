@@ -1,0 +1,17 @@
+{
+ "complete": true,
+ "coverage": "prompt 06 all sections; docs/reference/09_DATA_SOURCES whole, 10_PIPELINE whole, 13_ACCEPTANCE_CATALOG rows cited by 06, 14_SYNTHETIC_FIXTURES whole, docs/sql/04_focus_source_runs, sql/programmability/02_source_runs.sql, sql/tests/01_source_runs_test.sql, 12_economics.sql signatures, 07_workforce_eligibility usp_InferMechanicTeams, policy bundle keys, schema/roles.yaml, schema S05 tables, tools/economics_seed.py, fixtures/economics; interfaces with prompts 02/04/05/07/11/12/14/20",
+ "findings_in_ledger": 20,
+ "golden": [
+  "ref 09 s6.5 etracs freshness 24.25 h fresh (<=36) and work_progress 20.00 h stale (>18): match",
+  "rate CSV 94 rows, 63 operators, 12 customers, 26 CUSTOMER_MODEL terms: match",
+  "min priced 46,167.96 JL 787-8 / max 84,372.07 BA 787-10, table range 39,010.36-84,372.07: match",
+  "seed RateTableId RTB-d2d1230e68b6975e8840335415602ed349011d5f5f59d0be991618490f061c99: match",
+  "snapshot census 18 admitted + 1 blocked = 19 satisfies CK_Snapshot_Census: match"
+ ],
+ "not_covered": "fixture-dependent manifest example values (freshness_hours 4.25, capture skew 0.40, stage-06-only disposition counts) - the fixture input files they depend on are not shipped, so they could not be recomputed",
+ "notes": "20 findings (P06-01..P06-20), 3 editorial (P06-14, P06-18, P06-20). SC-01 and SC-02 not re-recorded.",
+ "statements_checked": 150,
+ "unit": "P06",
+ "verdicts_in_ledger": 0
+}

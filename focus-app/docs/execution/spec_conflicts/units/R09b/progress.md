@@ -1,0 +1,2 @@
+- batch 1 done: §4.2-4.9 column contracts vs schema YAML (01, 02, 06, 07 S07), pk/grain, §8 codes for workforce/parts/economics, 07 workforce/certs inputs, 05 term resolution
+- batch 2 done: §4.3 durations vs prompt 09, §4.4 calendar/CS vs prompt 10, §4.5 QA vs prompt 12/06/13 catalog, §4.6 parts vs prompt 11, §4.7 economics vs views in 12_economics.sql and S07, §4.8-4.9 vs 07/04 ODs, policy keys vs rebuild-v1/shift-fixture/grading-demo bundles, live counts vs YAML

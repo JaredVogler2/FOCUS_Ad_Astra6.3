@@ -1,0 +1,47 @@
+{
+ "complete": true,
+ "coverage": "docs/reference/07 lines 1-414 (sections 0-7): every source table/column/type in §2.1-2.4 against schema/tables/01, 02 and 06 (and 05 SnapshotJob.Soi); §3 bundle construction, census states, QA slot, role slots against 06 YAML constraints, rebuild-v1 policy, prompt hits; §4 holdings, status mapping, date parsing, validity table, revocation rules against 06 YAML checks and 09 §4.8; §5 people universe, conflicts, assignment instant, team inference steps 0-8 and digest against sql/programmability/07_workforce_eligibility.sql, sql/tests/07_eligibility_test.sql, generated trigger 51250, schema guide range; §5.7-5.8 against 06 YAML and 03; §6 pools, membership order, purposes, OT, N/cap table against 06 YAML CK_SnapshotPool_*, page 06 G19, policies, 13 A37; §7 virtual pools against policy support.*, 06 G24, 14, prompt tests; reason codes against 09 §8 catalog; cross-refs to 04 (D-02, D-07, D-25, OD-01/04/09/10, DEC-38/39), 13 (C05..C35, A08-A14, A34, A37, A41, A64, A241-A250), 14 fixtures.",
+ "findings_in_ledger": 9,
+ "golden": [
+  {
+   "match": true,
+   "printed": "N 0,1,2,3,4,7,8,10,20 -> 0,0,1,2,3,5,6,8,17",
+   "recomputed": "(85*N)//100 = 0,0,1,2,3,5,6,8,17",
+   "what": "activation cap table",
+   "where": "07 §6.5 lines 385-387"
+  },
+  {
+   "match": true,
+   "printed": "executable N 0 cap 0; forecast N 10 cap 8",
+   "recomputed": "0, 850//100=8",
+   "what": "virtual pool caps",
+   "where": "07 §7 line 404"
+  },
+  {
+   "match": true,
+   "printed": "positive {A,B} + G1 {B,B2} -> (B OR B2) AND (A)",
+   "recomputed": "(B OR B2) AND (A)",
+   "what": "substitution bundle",
+   "where": "07 §3.2 line 134"
+  },
+  {
+   "match": true,
+   "printed": "positive {A} + G1 {B,C} -> (B OR C) AND (A)",
+   "recomputed": "(B OR C) AND (A)",
+   "what": "new AND group bundle",
+   "where": "07 §3.2 lines 135-136"
+  },
+  {
+   "match": true,
+   "printed": "UTC map ends expiry 4-5 h early",
+   "recomputed": "America/New_York UTC-4/-5: local midnight = 04:00/05:00Z",
+   "what": "expiry shift under UTC map",
+   "where": "07 §4.4 line 207"
+  }
+ ],
+ "not_covered": "",
+ "notes": "9 findings: org-chart MIXED status, roster site check, WORKFORCE_CONFLICT and ROSTER_TEAM_MISSING and ASSIGNMENT_FEED_EMPTY vs 09 gap catalog, fixture QA-1 vs policy QA, ROOT5 fixture group, latest-status-wins in 01 YAML, stale definition in 03. SQL inference procedure, THROW numbers 51201-51207/51250 and digest format agree with the page.",
+ "statements_checked": 230,
+ "unit": "R07a",
+ "verdicts_in_ledger": 0
+}

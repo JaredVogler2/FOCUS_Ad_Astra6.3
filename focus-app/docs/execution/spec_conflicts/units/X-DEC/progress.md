@@ -1,0 +1,5 @@
+- batch1: census script built and run; mechanical candidate groups reviewed (UNKNOWN_ID, DATE, RANGE, CLAIM, LABEL, PAGE12_OD); bundle open/decided lists vs register; OD live-effect column vs bundle live_effect; decision-named FOCUS_* settings vs allowlist. Findings X-DEC-01..08.
+- batch2: R-15 vs acceptance-time statements; prompt 31 open list completeness; DEC-32 vs SP-A3; DEC-34 label; X-register superseded values (X-10,X-11,X-14,X-20,X-23 checked). Findings X-DEC-09..13.
+- batch3: superseded D-16 parts (obligation day, early credit), superseded first-build terms, DC register cross-check, C-nn citations in prompt 28 (all match), P-01..P-06 dependencies present, prompt 00/README/AGENTS citations. Findings X-DEC-14..15.
+- batch4: D-xx citations skimmed (low-overlap list, all 600+); D-21 retention vs keys/kinds. Finding X-DEC-16.
+- batch5: OD/DEC citations skimmed for mis-citation (low-overlap list); census range check fixed for bare-id families; golden recomputations done (rate table, D-27/DEC-26/L-42/SP examples, DEC-13 range). DONE.

@@ -1,0 +1,4 @@
+- batch1: rules §5, step mechanics §6.1, grants §7 vs roles.yaml, schema 03_focus_control (PipelineStep/Run), late flag, A79/A81 catalog, decisions D-28/R-15 (findings P20-01..10)
+- batch2: inputs/interfaces with stages 04,06,15,17,18,19,21,22,25; tests §9 mode_ran/stop_reason/A96/retry (P20-11..27)
+- batch3: workers §6.5 vs roles/schema/prompt 03, id scheme, status vocab, error ranges, A79 coverage, fixture cut (14), catalog stage columns, golden window recompute (P20-28..37)
+- batch4: web route stubs vs 11_UI_AND_API (P20-38); remaining: gate feasibility, lessons, hand-off checked, no further findings

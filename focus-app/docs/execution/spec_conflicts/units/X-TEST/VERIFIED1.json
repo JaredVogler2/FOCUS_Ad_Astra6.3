@@ -1,0 +1,11 @@
+{
+ "added": 1,
+ "confirmed": 16,
+ "findings_in_ledger": 21,
+ "judged": 16,
+ "notes": "All 16 entries survived; X-TEST-03 CANNOT_PASS softened (a skip reading passes CI but SQL tests never run on the engine). Added collect-observations --scope vs CLI catalog.",
+ "partly": 0,
+ "refuted": 0,
+ "unit": "X-TEST",
+ "verdicts_in_ledger": 16
+}

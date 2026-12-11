@@ -1,0 +1,3 @@
+- batch1: registry rows vs bundles (all 288 match), counts (§2,§6,§8), engine constants, open_decisions vs 03§5 and 04§3, consumer candidates (objective.order, gridiron.enabled), 06 §4 policy table, retention guards -> X-POL-01..10
+- batch2: registry consumer modules vs prompts/SQL (all 288 consumer paths checked), duration statistic toggle set -> X-POL-11..12
+- batch3: 04 §4 open DEC items vs registry §5 completeness claim -> X-POL-13; 12_GRIDIRON §15 table vs registry (consistent); key-adjacent numbers in SQL/YAML/prompts (no mismatch); remaining candidate groups dispositioned (dropped)

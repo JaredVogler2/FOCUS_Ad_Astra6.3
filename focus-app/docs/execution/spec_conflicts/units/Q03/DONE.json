@@ -1,0 +1,26 @@
+{
+ "complete": true,
+ "coverage": "Read fully sql/programmability/03_publication.sql, 04_commitments.sql, sql/tests/02_publication_test.sql, 03_commitments_outbox_test.sql and schema/tables/08,09,10 YAML; compared every procedure/view parameter, THROW number, guard and written column with the YAML (plus focus.Event in 11_focus_observations.yaml and Outbox in 03_focus_control.yaml); grepped every THROW number 514xx/516xx/51010 and every object name across docs/, prompts/, schema/, tools/ and read the hits (02 §4/§8, 10 §2-§2.3/§9, 11 API rows, 06 G25/G26, 04 R-15/D-26/X-list, 03 registry identity, 13 A48-A53/A82/A87/A98/A143, 00_SCHEMA_GUIDE §5-§8, prompts 04, 16, 18, 19, 20); checked roles.yaml and generated grants for stager/signer/pipeline/evaluator/app reader against pages; checked generated trigger numbers for the test expectations; checked commitment policy values in fixtures/policies/rebuild-v1.json.",
+ "findings_in_ledger": 14,
+ "golden": [
+  {
+   "match": true,
+   "printed": "51650-51699",
+   "recomputed": "51654 (PublishedPlan), 51657 (GoalUnit)",
+   "what": "immutability error numbers asserted by test 02",
+   "where": "sql/tests/02_publication_test.sql 172/180 vs 01_append_only_triggers.sql 190/214"
+  },
+  {
+   "match": true,
+   "printed": "2 days hold, 7 days bad news, 2 replans, 1 day tolerance, 3-day horizon",
+   "recomputed": "hysteresis_days 2, bad_news_days 7, confirmation_runs 2, tolerance_days 1, horizon_calendar_days 3",
+   "what": "commitment hysteresis parameters",
+   "where": "schema/tables/10_focus_commitments.yaml 42-44 vs fixtures/policies/rebuild-v1.json"
+  }
+ ],
+ "not_covered": "",
+ "notes": "Main issues: FINAL receipt sha binding cannot match tiered plan bytes (Q03-03); manifest table set (Q03-01); signer/stager grants vs recovery and step bookkeeping (Q03-04/05); plan-of-record AcceptedAtUtc wording (Q03-02); commitment event names/ids and observation timing (Q03-07..10).",
+ "statements_checked": 140,
+ "unit": "Q03",
+ "verdicts_in_ledger": 0
+}

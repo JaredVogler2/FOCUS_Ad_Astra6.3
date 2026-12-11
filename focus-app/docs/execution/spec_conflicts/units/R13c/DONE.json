@@ -1,0 +1,68 @@
+{
+ "complete": true,
+ "coverage": "13_ACCEPTANCE_CATALOG.md lines 214-331 (A101-A110, A121-A127, A128-A136, A141-A147, A161-A170, A201-A212, A221-A237, A241-A250): case texts against 12 §16, 15 §4-§6, 16 test table, 07 §12, 09 reason catalog and rate-file rules, 10, 11, 03 and bundles; THROW numbers against 05_observations.sql, 06_evaluation.sql, 07_workforce_eligibility.sql, 12_economics.sql, 01_append_only_triggers.sql; tests 04, 07, 08, 09, 11, 12; roles.yaml; schema 05/06/07/11/12 yaml; rate table recount from fixtures/economics CSVs.",
+ "findings_in_ledger": 8,
+ "golden": [
+  {
+   "match": true,
+   "printed": "95.0; 82.5 (87.5); 75.0; 67.5; 80.8=485/6 vs 57.5; 100.0; 100.0",
+   "recomputed": "95.0; 82.5 (87.5); 75.0; 67.5; 80.833; 57.5; 100.0; 100.0",
+   "what": "SP-B3 table (A136)",
+   "where": "13 line 255 / 15 lines 491-498"
+  },
+  {
+   "match": true,
+   "printed": "possible swap 120, 30% of Uc, 6% of D",
+   "recomputed": "120/400=30%, 120/2000=6%",
+   "what": "swap watch example (A129)",
+   "where": "13 line 248"
+  },
+  {
+   "match": true,
+   "printed": "0.6",
+   "recomputed": "300/500=0.6",
+   "what": "pooled adherence (A102)",
+   "where": "13 line 219"
+  },
+  {
+   "match": true,
+   "printed": "18.2",
+   "recomputed": "05:40:00 to 05:58:12 = 18.2",
+   "what": "window minutes (A141)",
+   "where": "13 line 259"
+  },
+  {
+   "match": true,
+   "printed": "94 rates, 63 operators, 12 customer codes, BA 787-10 84372.07",
+   "recomputed": "94, 63, 12, 84372.07; 36 coverage rows, 10 unpriced",
+   "what": "rate table counts (A211)",
+   "where": "13 line 292"
+  },
+  {
+   "match": true,
+   "printed": "ECD 2026-10-27 -> 2026-10-28T04:00:00Z; load 2026-10-26 -> 2026-10-26T04:00:00Z",
+   "recomputed": "EDT UTC-4: same",
+   "what": "date floor (A203)",
+   "where": "13 line 284"
+  },
+  {
+   "match": true,
+   "printed": "twelve",
+   "recomputed": "12",
+   "what": "S05 table count (A237)",
+   "where": "13 line 316"
+  },
+  {
+   "match": true,
+   "printed": "400 -> MUST, 500 -> PLAN",
+   "recomputed": "SLIP_PROBE_MIN 420: same",
+   "what": "tier slip probe (A128)",
+   "where": "13 line 247"
+  }
+ ],
+ "not_covered": "",
+ "notes": "8 findings: A125 claim supersession not enforced (CANNOT_PASS); engine tests 09 and 04 do not contain cases the catalog says they prove; A222 half-even vs half-away rounding for team-inference effort; reopened-shortage code SHORTAGE_REOPENED vs PART_SHORTAGE_REOPENED vs PART_REOPENED; A207 operator/model wording; SC0 parity A131 vs A132; A101-A110 proposed vs normative.",
+ "statements_checked": 190,
+ "unit": "R13c",
+ "verdicts_in_ledger": 0
+}

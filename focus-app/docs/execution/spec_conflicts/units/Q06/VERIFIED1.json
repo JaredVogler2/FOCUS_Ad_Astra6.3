@@ -1,0 +1,11 @@
+{
+ "added": 1,
+ "confirmed": 12,
+ "findings_in_ledger": 17,
+ "judged": 16,
+ "notes": "Q06-02 policy part refuted (prompt 22 keeps the grading policy key in the series key); Q06-13 correction should follow the YAML, not prompt 22; Q06-12 settled by D-21; Q06-07 settled by D-24.",
+ "partly": 4,
+ "refuted": 0,
+ "unit": "Q06",
+ "verdicts_in_ledger": 16
+}

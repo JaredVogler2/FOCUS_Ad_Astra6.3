@@ -1,0 +1,3 @@
+batch1 done: prompt 24 read fully; 12_GRIDIRON §1-§8,§11-§18 read; 14_gridiron.yaml lines 14-640 read; 08_gridiron.sql read; interfaces vs prompts 22/25/28 (signatures) checked; schema-vs-prompt rating/consent/feed rules recorded (P24-01..11)
+batch2 done: tests/gate feasibility (SQL vs fixture, roster SQL, live_team fixture, --check, gridiron-evidence), worked example recompute, settings P-06/FOCUS_GRIDIRON_ENABLED, producer deps P-01..P-05 verified present, policy keys vs bundle (all 60 match page table), catalog rows A91-A110/C61-C63 (P24-12..24)
+final: remaining checks (sql/tests/10_gridiron_test roster codes, 02 §3 imports, 14 §1, 04 decisions R-11/L-56/OD-15/19/20/DEC-31/32/X-26/27) found no further conflicts

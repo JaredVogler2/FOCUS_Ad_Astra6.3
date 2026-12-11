@@ -1,0 +1,47 @@
+{
+ "complete": true,
+ "coverage": "docs/reference/00_INDEX.md (every row vs page contents, counts C01-C70/A250, 17 views, D-22..D-32); docs/reference/01_GLOSSARY.md (every term vs 04 decisions D-25..D-32/OD/X register, 05 finish/cost of delay/cost steering, 06 activation and validator V1-V9/E_*, 07 PoolKey/superintendent, 08 plan of record/B0/earning unit, 09 dataset and column names, schema CHECKs for SourceRun status, PlanJobDisposition, PlanDuty kinds, PlanHeadHistory.FinalizedAtUtc, economics tables, policy bundle values for shifts, QA, activation, commitments, hysteresis, virtual pools, authority labels); AGENTS.md (three goals, how-to, statuses, non-negotiables vs D-02, 04 guardrails, CLAUDE.md, schema guide); CLAUDE.md (generated-file list vs schema_tool.py); README.md (counts 32 prompts, 17 views, 94 rows/63 operators, unpriced pairs and open orders recomputed from CSVs, verification claims vs sql/tests and verify-spec.yml, regenerate commands vs verify_sql_server.sh, provenance ranges vs 04); prompts/README.md (stage table titles and needs vs all 32 prompt headers, 13-section template vs every prompt, statuses, 35/5/2, scale sizes, lab phases 0-3).",
+ "findings_in_ledger": 6,
+ "golden": [
+  {
+   "match": true,
+   "printed": "0/0/1/8",
+   "recomputed": "0/0/1/8",
+   "what": "activation cap floor(85*N/100) for N=0/1/2/10",
+   "where": "docs/reference/06_SCHEDULING_CONSTRAINTS.md:252 (glossary line 34 rule)"
+  },
+  {
+   "match": true,
+   "printed": "510/510/420",
+   "recomputed": "510/510/420",
+   "what": "shift wall minutes 06:00-14:30, 14:30-23:00, 23:00-06:00",
+   "where": "docs/reference/01_GLOSSARY.md:26 vs shift-fixture-v1.json wall_minutes"
+  },
+  {
+   "match": true,
+   "printed": "94 rows, 63 operators",
+   "recomputed": "94 rows, 63 operators",
+   "what": "rate table rows / operators",
+   "where": "README.md:41,54; 01_GLOSSARY.md:60"
+  },
+  {
+   "match": true,
+   "printed": "QR 787-10 (75), TK 787-10 (15), 90 of 509 (18%)",
+   "recomputed": "QR 787-10 75, TK 787-10 15, 90/509 = 17.7%",
+   "what": "unpriced open-order pairs and share",
+   "where": "README.md:56; fixtures/economics/README.md:50-53"
+  },
+  {
+   "match": true,
+   "printed": "35/5/2",
+   "recomputed": "gate.weight 35, gate.cap_days 5, gate.proxy_grace_days 2",
+   "what": "gate recognition 35/5/2",
+   "where": "prompts/README.md:46 vs grading-demo-v1.json"
+  }
+ ],
+ "not_covered": "",
+ "notes": "6 findings: AGENTS.md docs/sql hand-edit rule drops the schema-guide exception; glossary D-nn = first-build only vs D-33/D-34+ rebuild; prompts/README needs column omits predecessors named in prompt headers for stages 14, 23, 26, 29. Stage-title wording differences (e.g. 11 'parts graph' vs 'part releases') judged style and not recorded. AGENTS.md accepted-vs-finalized wording already WB-16.",
+ "statements_checked": 165,
+ "unit": "R00",
+ "verdicts_in_ledger": 0
+}

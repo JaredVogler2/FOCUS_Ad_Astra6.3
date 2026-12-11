@@ -1,0 +1,61 @@
+{
+ "complete": true,
+ "coverage": "docs/reference/11_UI_AND_API.md lines 1-382 (sections 1-7): every read-model/table name of 2.3/2.4 against schema/tables/*.yaml and roles.yaml (writers, grants, payload exclusions, 04_grants_test); 2.1/3.1/3.5 settings against 03 §7 and prompt 03; 2.5 readiness against 10; 3.2-3.4 grants/personas against 02, prompt 03, 12, 14, 07; 4 registry fields vs 12 (MCP) and D-13; 5.1-5.4 envelope/reason codes vs 02, 13 A161-A170, prompt 26, policy keys api.* vs rebuild-v1.json and 03; 6 commands (kinds, roles, bodies, ranges, refusals) vs 10 §5, 03 budgets, WorkerRun/IEReview/DisruptionClaim/ExcusalDecision/Event YAML, 05_observations.sql THROWs, D-13/D-17; 7.1-7.7 data keys and enumerations vs PipelineRun/PipelineStep/SourceRun/SourceDataset/ReadinessGap/PlanAircraftOutcome/PlanJobDisposition/CandidatePlan/CommitmentResult/SnapshotPartShortage/SnapshotPhase/JobOutcome/TwinCell/Explanation CHECKs, 05 §8-9 objective fields, 15 §5.2-5.3, grading-demo-v1 performance keys; WB list consulted to avoid duplicates (WB-10, WB-11, WB-26, WB-28 not re-recorded).",
+ "findings_in_ledger": 16,
+ "golden": [
+  {
+   "match": true,
+   "printed": "floor(85·N/100)",
+   "recomputed": "activation.fraction_numerator 85 / fraction_denominator 100 in rebuild-v1.json",
+   "what": "workforce cap formula",
+   "where": "11 line 346"
+  },
+  {
+   "match": true,
+   "printed": "{1,32}:YYYY-MM-DD:S[1-3]",
+   "recomputed": "max length 32+1+10+1+2 = 46 <= varchar(48); example DEMO:2026-10-26:S1 matches",
+   "what": "performance shift_id regex fits ShiftId column",
+   "where": "11 line 360"
+  },
+  {
+   "match": true,
+   "printed": "api.page_default 100, api.page_max 500, api.cache_entries 256",
+   "recomputed": "rebuild-v1.json 100 / 500 / 256 (manual_specified, manual_specified, fixture_default)",
+   "what": "pagination and cache policy values",
+   "where": "11 lines 257, 268"
+  },
+  {
+   "match": true,
+   "printed": "target default 80; custom <= 400 days",
+   "recomputed": "grading-demo-v1.json performance.team_target_score 80, performance.rollup_max_custom_days 400",
+   "what": "rollup target default and custom limit",
+   "where": "11 line 362"
+  },
+  {
+   "match": true,
+   "printed": "candidate_ids <= 20",
+   "recomputed": "explanations.max_candidates 20",
+   "what": "explanation candidate limit",
+   "where": "11 line 291"
+  },
+  {
+   "match": true,
+   "printed": "90 days",
+   "recomputed": "performance.evidence_retention_days 90 (D-25); EvaluationEvidence retention 90 days",
+   "what": "evidence drill-down age",
+   "where": "11 lines 74, 360"
+  },
+  {
+   "match": false,
+   "printed": "7 outcomes",
+   "recomputed": "CK_CommitmentResult_Outcome has 9 (adds PERFORMED, MERGED)",
+   "what": "task commitment outcome set",
+   "where": "11 line 351"
+  }
+ ],
+ "not_covered": "",
+ "notes": "16 findings. The rebuild's operation count is not stated in the part (line 4's 55 is the first build); the rows list 43 FOCUS reads + 10 commands (+11 sim reads, + Gridiron per 12). Strongest: ie_review in evaluator role cannot insert IEReview under roles.yaml (R11a-01); FOCUS_TRUSTED_PROXY_SECRET_REF missing from 03's allowlist (R11a-09); standard_revision 160 vs nvarchar(64) (R11a-03).",
+ "statements_checked": 160,
+ "unit": "R11a",
+ "verdicts_in_ledger": 0
+}

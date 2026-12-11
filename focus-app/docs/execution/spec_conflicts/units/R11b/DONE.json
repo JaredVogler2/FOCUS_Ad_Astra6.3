@@ -1,0 +1,68 @@
+{
+ "complete": true,
+ "coverage": "docs/reference/11_UI_AND_API.md lines 383-704 (sections 8-16): MCP vs 02, 03 §7, 10 CLI and 12 §13; design tokens, series palette and Gantt colors (contrast recomputed); data states vs §5.1; landing/routing; view count 24 = 17 + 7 and group table vs §12 groups; every view's reads and commands vs §6/§7 operations and grants §3; audiences; supplementary panels; Gridiron views vs 12 §14.1; accessibility vs 13 A95/A165/C65; test matrix vs 13 (A87, C56, A161, A68, A162, A63, A59, A69, A95, A166-A168) and sql/tests/04_grants_test.sql; §16 lessons vs 02/03/04/10; requested schema additions vs schema/tables and schema/roles.yaml; QA minutes, ECD floor, commitment defense, activation cap, pipeline 20-minute window, evaluation statuses, DETAILS_EXPIRED vs schema and bundles; 15 §5.1-5.3 diagnostics vs views.",
+ "findings_in_ledger": 9,
+ "golden": [
+  {
+   "match": false,
+   "printed": "15.6:1",
+   "recomputed": "15.53:1",
+   "what": "--text on --surface contrast",
+   "where": "11 line 405"
+  },
+  {
+   "match": false,
+   "printed": "5.7:1",
+   "recomputed": "5.76:1",
+   "what": "--warning-ink on --warning-bg",
+   "where": "11 line 412"
+  },
+  {
+   "match": true,
+   "printed": "5.0 / 5.4",
+   "recomputed": "5.01 / 5.43",
+   "what": "--muted on --bg / --surface",
+   "where": "11 line 406"
+  },
+  {
+   "match": true,
+   "printed": "4.39:1",
+   "recomputed": "4.39:1",
+   "what": "old muted #64748b on --bg",
+   "where": "11 line 421"
+  },
+  {
+   "match": true,
+   "printed": "2.48:1",
+   "recomputed": "2.48:1",
+   "what": "#f08c00 on white",
+   "where": "11 line 432"
+  },
+  {
+   "match": true,
+   "printed": "3.5:1",
+   "recomputed": "3.48:1",
+   "what": "TRAVEL #7c8aa5 on white",
+   "where": "11 line 434"
+  },
+  {
+   "match": true,
+   "printed": ">= 3:1",
+   "recomputed": "min 3.43 (#1098ad)",
+   "what": "series palette min contrast on white",
+   "where": "11 line 431"
+  },
+  {
+   "match": true,
+   "printed": "24 = 17 + 7",
+   "recomputed": "6+8+1+2 = 17; 7 supplementary",
+   "what": "view count",
+   "where": "11 lines 492-502"
+  }
+ ],
+ "not_covered": "",
+ "notes": "9 findings. Out-of-range observations left to the R11a reader: §7.5 task_outcomes lacks PERFORMED/MERGED of CK_CommitmentResult_Outcome; §6 reported-observation kind COMPLETED vs schema EventType REPORTED_COMPLETION.",
+ "statements_checked": 150,
+ "unit": "R11b",
+ "verdicts_in_ledger": 0
+}

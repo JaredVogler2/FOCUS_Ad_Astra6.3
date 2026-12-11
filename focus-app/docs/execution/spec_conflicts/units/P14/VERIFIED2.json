@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 5,
+ "findings_in_ledger": 23,
+ "judged": 7,
+ "notes": "P14-21 correction also covers ref 05 l.197 stale code list; P14-19 correction adds stage 15 which also claims C46.",
+ "partly": 2,
+ "refuted": 0,
+ "unit": "P14",
+ "verdicts_in_ledger": 7
+}

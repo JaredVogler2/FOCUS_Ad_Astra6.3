@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 10,
+ "findings_in_ledger": 29,
+ "judged": 13,
+ "notes": "13 judged: 10 CONFIRMED, 3 PARTLY (P03-21, P03-22, P03-25), none REFUTED",
+ "partly": 3,
+ "refuted": 0,
+ "unit": "P03",
+ "verdicts_in_ledger": 29
+}

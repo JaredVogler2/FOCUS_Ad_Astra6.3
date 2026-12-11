@@ -1,0 +1,54 @@
+{
+ "complete": true,
+ "coverage": "Prompt 24 read completely (all 13 sections). Sources: 12_GRIDIRON.md §1-§8 and §11-§18 (whole relevant parts), 14_gridiron.yaml lines 14-640 (Policy..PlayerPositionFit), sql/programmability/08_gridiron.sql whole, generated trigger numbers 52050-52071, gridiron-v1.json (60 keys, compared value/unit/authority against 12 §15 table: all match), 08 §11-§14, 03 §7 settings, 04 decisions (R-11, L-56, OD-15, OD-19, OD-20, DEC-31, DEC-32, X-26, X-27), 13 catalog rows C52/C54/C61-C65, A91-A110, 02 §3 import rules, 14 §1, roles.yaml and 03_focus_control.yaml (P-01..P-05 present), 12_focus_performance.yaml UnitId/ComponentsPayload, 11_focus_observations feed receipt columns, 06_evaluation.sql job-record add-up check, sql/tests/10_gridiron_test.sql roster codes. Interfaces checked against prompts 22 (score.py API), 25 (is_due, rate_week, collect_week_evidence, SplitMix64), 28 (player_card_gate), 20 (gridiron_week slot), 03 (FOCUS_GRIDIRON_ENABLED). Golden vectors recomputed: Riveters worked example, pooled 3/5, SplitMix64 seed 0, jersey ink contrasts.",
+ "findings_in_ledger": 24,
+ "golden": [
+  {
+   "match": true,
+   "printed": "86.8, 92.8, 96.9, 97.1, 79.4",
+   "recomputed": "86.8, 92.8, 96.9, 97.1, 79.4",
+   "what": "Riveters worked example attribute ratings",
+   "where": "prompts/24 line 217-219; 12_GRIDIRON.md §7.3"
+  },
+  {
+   "match": true,
+   "printed": "91.125->91.1, 87.79->87.8, 97.0",
+   "recomputed": "91.125->91.1, 87.79->87.8, 97.0",
+   "what": "Riveters overall/offense/defense",
+   "where": "prompts/24 line 219-220"
+  },
+  {
+   "match": false,
+   "printed": "PLAYBOOK, BALL_SECURITY, COMEBACK capped at 75.0",
+   "recomputed": "all five attributes capped at 75.0 (DRIVE 91.30, DISCIPLINE 95.00 uncapped)",
+   "what": "Season-start capping with priors 70.0",
+   "where": "prompts/24 line 220; 12 line 321-322"
+  },
+  {
+   "match": true,
+   "printed": "0.6 (3/5)",
+   "recomputed": "3/5",
+   "what": "Pooled adherence D400/Cp200 + D100/Cp100",
+   "where": "prompts/24 line 91, 325"
+  },
+  {
+   "match": true,
+   "printed": "e220a8397b1dcdaf, 6e789e6aa1b965f4, 06c45d188009454f",
+   "recomputed": "e220a8397b1dcdaf, 6e789e6aa1b965f4, 06c45d188009454f",
+   "what": "SplitMix64 seed 0 first three outputs",
+   "where": "prompts/25 line 121 (used by prompt 24 §6.7)"
+  },
+  {
+   "match": true,
+   "printed": "RIV 7.27, TRQ 15.91, VLT 12.27, WNG 4.95, STL 5.92, FLT 5.74 (white)",
+   "recomputed": "7.27, 15.91, 12.27, 4.95, 5.92, 5.74 (white); all >= 4.5",
+   "what": "Jersey ink contrast (test_jersey_ink_is_computed >= 4.5)",
+   "where": "12_GRIDIRON.md §14.2"
+  }
+ ],
+ "not_covered": "docs/sql/14_gridiron.md, 09/11/12 data dictionary pages not read separately (generated from the YAML that was read); 03 §4a table not compared line by line with the bundle (12 §15 was); prompt 19/21 deliverable tables only checked through the schema they produce.",
+ "notes": "Main themes: stage-24 interface signatures disagree with pages/prompts 22, 25, 28; schema YAML prose contradicts prompt/page on feed coverage watermark, feed-failure effect, opted-out EXCLUDED rows, fixture enrollments, player prior, alias source and reason-code examples; two gate tests cannot pass as written (SQL vs fixture agreement over week 7; SQL borrowing refusal).",
+ "statements_checked": 160,
+ "unit": "P24",
+ "verdicts_in_ledger": 0
+}

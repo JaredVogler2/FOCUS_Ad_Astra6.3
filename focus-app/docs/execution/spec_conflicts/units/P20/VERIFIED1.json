@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 15,
+ "findings_in_ledger": 38,
+ "judged": 16,
+ "notes": "P20-01 also: run_role breaks on first failure so forecast steps never reached; P20-16 partly (stage 19 CLI has --until).",
+ "partly": 1,
+ "refuted": 0,
+ "unit": "P20",
+ "verdicts_in_ledger": 16
+}

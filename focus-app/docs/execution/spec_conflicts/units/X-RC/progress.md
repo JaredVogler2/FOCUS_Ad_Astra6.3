@@ -1,0 +1,5 @@
+- batch1 (X-RC-01..15): groups C1 (effects), C3 (listed never used: dispatch, PART_SHORTAGE_REOPENED), C4 (near aliases), C6 (HTTP), C8 (table gap codes), run rejection codes 09 s2.2 vs prompt 06 vs YAML; T4 (THROW cited with other code) all checked - consistent, dropped
+- batch2 (X-RC-16..18): THROW groups T1 (generated trigger reuse - dropped 7), T2 (range endpoints - dropped), T5 (ranges vs raised), SQL header ranges
+- batch3 (X-RC-19..21): prompt 05-14 section 8 failure tables vs 09 s8 / 07 s10 / 06 catalogs; C9 dispositions (0 candidates); HTTP C5/C6 rechecked (ECONOMICS_RESTRICTED, OUT_OF_SCOPE 403/404, READ_MODEL_MISSING dropped)
+- batch4 (X-RC-22..23): CLI exit codes across prompts/pages vs 10 s6 exit map
+- procedure-attributed codes vs THROW messages (noise only); C2 remaining 77 reviewed and dropped as non-codes/statuses; C7 counts (8 causes) consistent with OD-21; all groups done

@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 1,
+ "findings_in_ledger": 13,
+ "judged": 1,
+ "notes": "Cited line is 869, not 868. ORIGIN_EVIDENCE_REQUIRED missing from prompt 21 list noted (related to R04-02), not added.",
+ "partly": 0,
+ "refuted": 0,
+ "unit": "R04",
+ "verdicts_in_ledger": 13
+}

@@ -1,0 +1,11 @@
+{
+ "added": 1,
+ "confirmed": 11,
+ "findings_in_ledger": 14,
+ "judged": 13,
+ "notes": "R03-08 and R03-10 partly; R03-02/04/06/10 editorial; added R03-V01 (FOCUS_ROLE missing from prompt 03 allowlist).",
+ "partly": 2,
+ "refuted": 0,
+ "unit": "R03",
+ "verdicts_in_ledger": 13
+}

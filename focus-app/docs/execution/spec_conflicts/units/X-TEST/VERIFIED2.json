@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 3,
+ "findings_in_ledger": 21,
+ "judged": 4,
+ "notes": "17 PARTLY (commands shape not contradictory); 18-19 missing case tags; 20 recommend correcting page 10",
+ "partly": 1,
+ "refuted": 0,
+ "unit": "X-TEST",
+ "verdicts_in_ledger": 20
+}

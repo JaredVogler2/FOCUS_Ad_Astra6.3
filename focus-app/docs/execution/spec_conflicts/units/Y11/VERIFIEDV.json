@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 1,
+ "findings_in_ledger": 9,
+ "judged": 2,
+ "notes": "V01 confirmed, recommend A (schema YAML quarantine purpose + 09); V02 partly: EVT consistent via DedupeKey, AIV feed difference stands.",
+ "partly": 1,
+ "refuted": 0,
+ "unit": "Y11",
+ "verdicts_in_ledger": 9
+}

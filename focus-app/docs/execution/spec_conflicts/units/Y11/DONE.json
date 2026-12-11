@@ -1,0 +1,40 @@
+{
+ "complete": true,
+ "coverage": "schema/tables/11_focus_observations.yaml read completely (15 tables): purpose/grain/writer/readers/lifecycle/retention, every column comment, CHECK, key, index, FK. Compared against docs/reference/08 (whole page), 09 section 7, 02_ARCHITECTURE section 6-7, 10/11/13/15/16 hits, 04 (X-01..X-28, OD-17, L-57), docs/sql/00_SCHEMA_GUIDE.md (prefixes, roles, error ranges, lifecycle classes), schema/roles.yaml, landing feed YAML (02_landing_supplemental_feeds observation feeds), 09_focus_publication FrozenGoal/GoalUnit, 10_focus_commitments, fixtures/policies/grading-demo-v1.json (score.oos_rate, disruption.* keys, observations.max_feed_age_hours), sql/programmability/05_observations.sql (all procedures and views, THROW numbers), 04_commitments.sql event writes, 08_gridiron.sql reads, sql/tests/09_observations_scoring_test.sql and 03 commitment test.",
+ "findings_in_ledger": 7,
+ "golden": [
+  {
+   "match": true,
+   "printed": "10%",
+   "recomputed": "0.10",
+   "what": "OOS charge rate in SequenceViolation purpose",
+   "where": "schema/tables/11_focus_observations.yaml line 408 vs fixtures/policies/grading-demo-v1.json score.oos_rate"
+  },
+  {
+   "match": true,
+   "printed": "10",
+   "recomputed": "10",
+   "what": "notes minimum length in CHECKs",
+   "where": "CK_DisruptionClaim_Notes / CK_ExcusalDecision_Reason vs disruption.notes_min_chars"
+  },
+  {
+   "match": true,
+   "printed": "5 required, 3 optional",
+   "recomputed": "5 required, 3 optional",
+   "what": "required/optional feed split",
+   "where": "CK_ObservationFeedReceipt_Required vs 08 section 10 table"
+  },
+  {
+   "match": true,
+   "printed": "5 causes",
+   "recomputed": "5 identical causes",
+   "what": "nominally excusable causes",
+   "where": "DisruptionClaim purpose, 05_observations.sql 51527 and vClaimReviewQueue vs disruption.nominally_excusable"
+  }
+ ],
+ "not_covered": "",
+ "notes": "Prompt-only disagreements not recorded as findings (prompts go under others): prompt 16 line 273 commitment event types (COMMITMENT_CONFIRMED, SAFETY_ALERT, COHORT_EXIT, COHORT_REENTRY) vs YAML line 121 (COMMITMENT_CHANGED, COMMITMENT_COHORT_EXIT); prompt 21 line 177 puts the feed into the AIV- digest (attached to Y11-04). Minor, not recorded: ObservationQuarantine reader 'data owners' is not a role; DisruptionClaim writer text lists only auto-attributed PROPOSED claims although 08 and the SQL test admit AUTO SUBMITTED claims (the CHECK allows both).",
+ "statements_checked": 140,
+ "unit": "Y11",
+ "verdicts_in_ledger": 0
+}

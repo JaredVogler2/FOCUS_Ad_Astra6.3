@@ -1,0 +1,89 @@
+{
+ "complete": true,
+ "coverage": "Prompt 22 read whole; 08 read whole; 15 sections 4-5; 16 sections 3-4; 11 section 7.6; 04 D-25/D-26/D-27, DEC-19..26, DEC-31..33, OD-16, OD-21, R-16 rows; 03 grading bundle rows and grading-demo-v1.json keys; schema 12_focus_performance.yaml (Evaluation, EvaluationEvidence, EvaluationHead, TeamShiftPerformance, JobOutcome, JobName) and RetentionRun Kind check; sql/programmability/06_evaluation.sql and 09_retention.sql whole; catalog rows C31/C39/C52-C55/C67 and A57-A60, A84-A86, A97, A128-A131; 14 fixtures section 7; interfaces with prompts 21 (inputs, hand-off, unit status precedence), 07 (org chart), 24 (score API calls), 26 (rollup), 30 (simulator, tools); error-code table vs SQL THROW numbers; all worked examples and vectors V1-V25 recomputed.",
+ "findings_in_ledger": 22,
+ "golden": [
+  {
+   "match": true,
+   "printed": "96.0 / 100.0 / 80.0",
+   "recomputed": "96.0 / 100.0 / 80.0",
+   "what": "owner example 10 jobs, 8 done + 4 unplanned",
+   "where": "prompts/22 6.1a; 08 V15"
+  },
+  {
+   "match": true,
+   "printed": "87.1",
+   "recomputed": "87.111.. -> 87.1",
+   "what": "worked example B1000 E100 Cp720 Uc80",
+   "where": "08 V16"
+  },
+  {
+   "match": true,
+   "printed": "88.9 / 86.0",
+   "recomputed": "88.888.. -> 88.9 / 86.0",
+   "what": "V18 / V19 variants",
+   "where": "08 V18, V19"
+  },
+  {
+   "match": true,
+   "printed": "90.0",
+   "recomputed": "90.0",
+   "what": "OOS charge",
+   "where": "08 V12"
+  },
+  {
+   "match": true,
+   "printed": "60.0",
+   "recomputed": "60.0",
+   "what": "pooled D400/Cp200 + D100/Cp100",
+   "where": "08 V13"
+  },
+  {
+   "match": true,
+   "printed": "97.5 (87.5)",
+   "recomputed": "97.5 (87.5)",
+   "what": "V14 pooled with credit",
+   "where": "08 V14"
+  },
+  {
+   "match": true,
+   "printed": "87.5 / 97.1",
+   "recomputed": "87.5 / 97.142.. -> 97.1",
+   "what": "V23 DEC-26 illustration",
+   "where": "08 V23"
+  },
+  {
+   "match": true,
+   "printed": "70.0, 80.0",
+   "recomputed": "70.0, 80.0",
+   "what": "V5, V8",
+   "where": "08 V5, V8"
+  },
+  {
+   "match": true,
+   "printed": "120, 30%, 6%",
+   "recomputed": "120, 0.30, 0.06",
+   "what": "swap watch example",
+   "where": "15 5.2"
+  },
+  {
+   "match": true,
+   "printed": "372/400, 348/400, 12/400",
+   "recomputed": "372/400, 348/400, 12/400",
+   "what": "ratios test",
+   "where": "prompts/22 test_ratios"
+  },
+  {
+   "match": true,
+   "printed": "20x/D",
+   "recomputed": "100(Cp+0.8Uc)/D -> -0.2x*100/D",
+   "what": "swap cost",
+   "where": "prompts/22 6.1a"
+  }
+ ],
+ "not_covered": "",
+ "notes": "22 findings. Main behavior ones: formula D<=0 guard vs 08 and A131 V1-V25; unknown-reason codes missing in components sketch; status_and_score arity; NO_OBLIGATION_PLAN job record cannot add up to U (51812); purge eligibility prompt vs 09_retention.sql; evaluation id and series key vs schema; prompt 26 rollup excludes neutral rows; DEC-26 switch forbidden by prompt; A97 simulator not built until stage 30.",
+ "statements_checked": 140,
+ "unit": "P22",
+ "verdicts_in_ledger": 0
+}

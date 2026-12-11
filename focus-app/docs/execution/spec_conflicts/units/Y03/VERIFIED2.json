@@ -1,0 +1,11 @@
+{
+ "added": 1,
+ "confirmed": 6,
+ "findings_in_ledger": 25,
+ "judged": 8,
+ "notes": "Y03-17 downgraded to EDITORIAL; Y03-22 correction must also change prompt 05 line 61; Y03-20 also involves prompts 03 and 20; added V01 (budget max env 600 vs policy 1800).",
+ "partly": 2,
+ "refuted": 0,
+ "unit": "Y03",
+ "verdicts_in_ledger": 15
+}

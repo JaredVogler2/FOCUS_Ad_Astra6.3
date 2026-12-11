@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 3,
+ "findings_in_ledger": 23,
+ "judged": 6,
+ "notes": "P08-20 recommendation reversed to B (ref 06 G31, schema DispatchCheck, prompt 18 A53 use CERT_REVOKED). P08-18 and P08-21 partly: layered codes / per-stage keys, no failing test.",
+ "partly": 2,
+ "refuted": 1,
+ "unit": "P08",
+ "verdicts_in_ledger": 22
+}

@@ -1,0 +1,2 @@
+- 06_evaluation.sql (both procedures, 3 views) + sql/tests/09_observations_scoring_test.sql checked vs schema 12, page 08, prompt 22, catalog A121-A127; findings Q06-01..04
+- 09_retention.sql (4 purges) vs RetentionRun YAML, registry retention keys, pages 02/08/10, prompt 22; 10_analytics.sql vs Snapshot YAML, usp_StagePlan, roles; roles.yaml/90 grants for unit objects; findings Q06-05..16

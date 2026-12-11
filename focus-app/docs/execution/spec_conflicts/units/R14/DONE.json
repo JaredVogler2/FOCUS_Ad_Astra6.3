@@ -1,0 +1,68 @@
+{
+ "complete": true,
+ "coverage": "docs/reference/14_SYNTHETIC_FIXTURES.md all sections (1-9, 8a) line by line and fixtures/economics/README.md; rates, unload/due instants, CSV counts (94 rows, 63 operators, 12 codes, 92 caveats, range, 509/90 open orders), activation caps, duration percentiles, interval union and weekdays recomputed; checked against pages 03, 05, 06, 07, 09, 10, 11, 12, 13, 16, 04 decisions, rebuild-v1/shift-fixture-v1 bundles, schema 01/05, sql tests 05/06/07/08/09/12 and the seed.",
+ "findings_in_ledger": 10,
+ "golden": [
+  {
+   "match": true,
+   "printed": "2026-10-31T04:00Z / 2026-11-01T04:00Z / 2026-11-02T05:00Z",
+   "recomputed": "same (DST ends 2026-11-01)",
+   "what": "due instants",
+   "where": "14 lines 27-32"
+  },
+  {
+   "match": true,
+   "printed": "84,372.07; 55,264.43; 75,960.07; 64,281.13; 55,340.34; 56,508.63",
+   "recomputed": "identical in airline_economic_proxy.csv",
+   "what": "six demo daily rates",
+   "where": "14 lines 27-32"
+  },
+  {
+   "match": true,
+   "printed": "90 of 509 (Qatar 75, Turkish 15)",
+   "recomputed": "90 of 509",
+   "what": "unpriced open orders",
+   "where": "14 line 119; README 50-53"
+  },
+  {
+   "match": true,
+   "printed": "94 rows, 63 operators, 12 codes, 92 caveat rows, $39,010.36-$84,372.07",
+   "recomputed": "same",
+   "what": "rate table counts",
+   "where": "README 5, 16, 58"
+  },
+  {
+   "match": true,
+   "printed": "mean 44.5, P50 44.5, P55 45.95, P75 51.75->52, P90 56.1",
+   "recomputed": "same (linear interpolation / PERCENTILE_CONT)",
+   "what": "duration statistics",
+   "where": "14 lines 98-100"
+  },
+  {
+   "match": true,
+   "printed": "100",
+   "recomputed": "100",
+   "what": "interval union",
+   "where": "14 lines 100-101"
+  },
+  {
+   "match": true,
+   "printed": "6, 3, 3, 2",
+   "recomputed": "floor(85N/100): 6, 3, 3, 2",
+   "what": "activation caps",
+   "where": "14 lines 56-59"
+  },
+  {
+   "match": false,
+   "printed": "expires during shift-2 work",
+   "recomputed": "valid to 2026-10-27T04:00Z, covers S2 18:30Z-03:00Z",
+   "what": "cert expiry 2026-10-26 vs S2",
+   "where": "14 line 74"
+  }
+ ],
+ "not_covered": "",
+ "notes": "Prompt-only disagreements left to the prompt sweeps: prompt 30 puts build_production_fixture in focus/data/production_fixture.py (14 line 131 says fullscale_fixture.py) and uses seed 20261026; prompt 05 says page 14 holds file layout/receipts. Outside my part: 09 line 929 says the rate spread among pairs with open orders is 1.8x, recomputed 84,372.07/53,569.98 = 1.575x.",
+ "statements_checked": 120,
+ "unit": "R14",
+ "verdicts_in_ledger": 0
+}

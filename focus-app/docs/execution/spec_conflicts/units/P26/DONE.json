@@ -1,0 +1,26 @@
+{
+ "complete": true,
+ "coverage": "Prompt 26 read whole; docs/reference/11_UI_AND_API.md whole; prompt 03 whole; prompt 19 deliverables/rules/tests; prompt 22 deliverables, contracts, formula, rollup; 08 pooling section; 05 §8-9; 12_GRIDIRON API/MCP lines; schema YAML columns/checks/indexes of WorkerRun, SourceDataset, SourceHead, ReadinessGap, PublishedPlan, PlanHead, PlanProjectionManifest, PlanAssignment, PlanDuty, ObservationHead, EvaluationEvidence, EvaluationHead, TeamShiftPerformance, JobOutcome, AdditionProposal, DispatchCheck, TwinBuild; schema/roles.yaml and generated 90_roles_and_grants.sql; sql/tests/04_grants_test.sql; append-only trigger for PlanProjectionManifest; policy keys api.page_default, api.page_max, api.cache_entries, api.command_budget_max_seconds, dispatch.max_source_age_hours, performance.evidence_retention_days; catalog rows C52/C54/C56/C59/C68, C31/C39, A59, A63, A68, A87, A161, A162, A169, A170; fixtures page personas/teams/scope; page 10 CLI table (project, demo-run); verify_sql_server.sh env vars; stage 27/28 interfaces with the shell; decisions D-23/D-24/R-05/DEC-36 and X-01..X-28.",
+ "findings_in_ledger": 21,
+ "golden": [
+  {
+   "match": true,
+   "printed": "60.0, not 75.0",
+   "recomputed": "100*(0.8*300/500+0.2*300/500)=60.0; mean of 50 and 100 = 75.0",
+   "what": "pooled rollup D400/Cp200 + D100/Cp100",
+   "where": "prompts/26_WEB_SHELL_AND_API.md line 312"
+  },
+  {
+   "match": true,
+   "printed": "800 ms up to 120 s",
+   "recomputed": "same in page 11 line 487",
+   "what": "CSRF/cursor buckets and polling",
+   "where": "prompts/26 lines 217-218 vs 11 §11.2"
+  }
+ ],
+ "not_covered": "docs/sql generated dictionary pages were not read separately (YAML columns used instead, the dictionary is generated from it); S05-S07 projection pages not checked column by column against each read operation's data keys.",
+ "notes": "Main issues: grants are column-list omission + whole-table PlanStage (no DENY) so the 229 expectation cannot pass (230 for three columns); pooled-rollup sketch diverges from stage 22/08 (neutral rows, reason code, aggregate signature); demo-run and decoder names are not built by any earlier stage; budget maximum/code split between pages 10 and 11.",
+ "statements_checked": 120,
+ "unit": "P26",
+ "verdicts_in_ledger": 0
+}

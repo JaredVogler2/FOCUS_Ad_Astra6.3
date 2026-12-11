@@ -1,0 +1,33 @@
+{
+ "complete": true,
+ "coverage": "Read schema/tables/03_focus_control.yaml, 04_focus_source_runs.yaml and schema/focus_schema.yaml in full; every table (SchemaVersion, Policy, WorkerRun, PipelineRun, PipelineStep, Outbox, RetentionRun, SourceRun, SourceDataset, SourceHead, ReadinessGap, DiscoveryRun, DiscoveryFinding, Snapshot) compared against docs/reference/10 (full), docs/sql/00_SCHEMA_GUIDE.md (full), 03 registry §1-2, 02 §6-7, 09 §2 gap/receipt/rejection codes, 11 command table, 12 P-04/P-05, 04 D-21..D-26/R-15/X list, schema/roles.yaml, sql/programmability 01 (S03/S04 triggers), 02_source_runs.sql, 09_retention.sql, 08_gridiron watermark view, sql/tests greps, fixtures rebuild-v1 pipeline/retention/admission keys and shift-fixture-v1 header.",
+ "findings_in_ledger": 24,
+ "golden": [
+  {
+   "match": false,
+   "printed": "2",
+   "recomputed": "3",
+   "what": "IE787 table count in S01 description",
+   "where": "schema/focus_schema.yaml:92"
+  },
+  {
+   "match": true,
+   "printed": "30",
+   "recomputed": "30 (fixtures/policies/rebuild-v1.json)",
+   "what": "admission.max_capture_skew_minutes fixture value cited in SourceRun.MaxCaptureSkewMinutes",
+   "where": "schema/tables/04_focus_source_runs.yaml:22"
+  },
+  {
+   "match": true,
+   "printed": "20",
+   "recomputed": "20 (pipeline.pre_shift_budget_minutes)",
+   "what": "pre-shift budget cited in PipelineRun.BudgetMinutes",
+   "where": "schema/tables/03_focus_control.yaml:144"
+  }
+ ],
+ "not_covered": "",
+ "notes": "Main themes: lateness by acceptance vs finalize (R-15); retention periods in the schema (source rows, source runs, scenario snapshots, outbox, worker runs) that D-21 forbids and no purge implements; role grants that do not let step/run-owning roles write PipelineStep/WorkerRun/Outbox; PipelineStep InputSha, step list and After dependency vs page 10.",
+ "statements_checked": 190,
+ "unit": "Y03",
+ "verdicts_in_ledger": 0
+}

@@ -1,0 +1,11 @@
+{
+ "complete": true,
+ "coverage": "Prompt 31 read whole. Read-first sources: 13 catalog whole (182 cases + C01–C70; register diffed mechanically against catalog ids and stages); 10 §1–§13 whole; 04 §3, §4, §7, §8, §9 (OD/DEC status, open questions, conflicts X-01..X-28); 03 §5–§7 (open decisions, fixture values, FOCUS_* settings); 16 §7–§15; 15 §6 intro, §8, §9; 02 §2, §6–§9; docs/sql/00_SCHEMA_GUIDE §5–§9; AGENTS.md. Interfaces: prompt 04 (migrate runner, repositories, SQL tests), prompt 05–12 SQL marker convention, prompt 06 rates CLI, prompt 20 pipeline role gate, prompt 01 STATUS/requirements.lock/check_imports, prompt 26 A161/A170, prompts 21–23 and 11 for case coverage; policy keys admission.max_source_age_hours, score.bands, score.policy_approval_ref, open_decisions lists in all bundles; schema focus.Policy Status/ApprovalRef (LG-08). Checked rules, gate register vs 10 §8, cutover vs 16 §8 and DEC-11/DEC-19, backup/rollback vs 10 §11, deployment vs 10 §8 and 02 §9, failure codes, tests and acceptance-gate feasibility, evidence-kind S vs owning prompts (heuristic).",
+ "findings_in_ledger": 13,
+ "golden": [],
+ "not_covered": "Evidence-kind and live-gate columns of the case register were not verified case by case against every owning prompt's tests table (only S-kind heuristically and stage ownership mechanically); fixtures in 14_SYNTHETIC_FIXTURES not needed (prompt names none).",
+ "notes": "No numeric golden vectors in prompt 31. Main risks: SQL leg selects `-m sql` (stages use `sqlserver`) and an unregistered FOCUS_REPOSITORY; migrate CLI syntax differs from prompt 04; gate register omits OPT-06 in deliverable/test; A121–A127 and A209 have no tests in owning prompts.",
+ "statements_checked": 140,
+ "unit": "P31",
+ "verdicts_in_ledger": 0
+}

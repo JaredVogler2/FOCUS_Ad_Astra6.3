@@ -1,0 +1,2 @@
+- sections 4 (certification holdings vs prompt 08, ref 07) and 5 (jobs vs prompts 11, 12) checked; findings 01-04 added
+- section 7 (incumbent, hysteresis deltas, goal fixtures, plan-of-record set) vs prompts 16, 22, ref 08, catalog checked; findings 05-06 added

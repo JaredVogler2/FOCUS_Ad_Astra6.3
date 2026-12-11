@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 14,
+ "findings_in_ledger": 19,
+ "judged": 16,
+ "notes": "All 16 entries survived; X-CLI-03 partly (rates build role operator is a different subcommand), X-CLI-13 partly (eligibility explain exit 1 fits blocked). Corrections extended (prompt 03 line 59, prompt 04 line 166, prompt 06 rates load exit).",
+ "partly": 2,
+ "refuted": 0,
+ "unit": "X-CLI",
+ "verdicts_in_ledger": 16
+}

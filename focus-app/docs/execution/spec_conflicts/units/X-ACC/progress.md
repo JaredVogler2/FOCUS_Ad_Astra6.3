@@ -1,0 +1,3 @@
+- batch1 recorded (X-ACC-01..07): window acceptance/finalize (A79/A81), A97@22, p31 table rows A33/A143/A212/A136, A121-A127 missing. Remaining: proposed-wording, header claims, req register, README needs, header gaps.
+- batch2+3 recorded (X-ACC-08..17): proposed wording, header claims 07/08/15/04/27, register vs headers both directions, README needs, header gaps A203/A128/A76. Next: TESTS_CASE_OTHER_STAGE review.
+- batch4 (X-ACC-18 A26@15). TESTS_CASE_OTHER_STAGE (68), STATED_STAGE_DIFFERS (12), REQ_CASE_STAGE_DISJOINT, ID_NOT_IN_CATALOG C00, HEADER_UNKNOWN_REQ A65 reviewed and dropped. Value checks done. ALL GROUPS FINISHED.

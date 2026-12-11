@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 11,
+ "findings_in_ledger": 15,
+ "judged": 15,
+ "notes": "P10-08 partly: live-only (fixture has no receipt, A24 observable); P10-12, P10-13 editorial.",
+ "partly": 3,
+ "refuted": 0,
+ "unit": "P10",
+ "verdicts_in_ledger": 15
+}

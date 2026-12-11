@@ -1,0 +1,33 @@
+{
+ "complete": true,
+ "coverage": "Prompt 03 read whole. Compared against 11_UI_AND_API (whole, §1-§8, §13-§16), 02_ARCHITECTURE (whole), 03_POLICY_REGISTRY §7 settings (+ api/optimizer/publication keys in fixtures/policies), 00_SCHEMA_GUIDE §3-§5, schema/tables/03_focus_control.yaml (Policy, WorkerRun), schema/roles.yaml and 90_roles_and_grants.sql for WorkerRun, 13_ACCEPTANCE_CATALOG rows A01/A02/A68/A163/A164/C56/C59/C68, 14_SYNTHETIC_FIXTURES §1, 04_DECISIONS D-12..D-17/DEC-10/DEC-11/X-register, 10_PIPELINE §5 workers, §6 CLI, §8 deployment, 12_GRIDIRON settings; interfaces with prompts 01, 02, 04, 06, 20, 24, 26, 29. Settings table row by row vs registry; request pipeline, CSRF, identity, grants, envelope/error codes, commands/enqueue, preflight, tests and gate feasibility.",
+ "findings_in_ledger": 29,
+ "golden": [
+  {
+   "match": true,
+   "printed": "43_200 s",
+   "recomputed": "12 h * 3600 = 43200 (matches 11 §3.5 '12 h')",
+   "what": "CSRF bucket length",
+   "where": "prompts/03 line 226"
+  },
+  {
+   "match": true,
+   "printed": "2026-10-26T10:00:00Z",
+   "recomputed": "14_SYNTHETIC_FIXTURES data cut 2026-10-26T10:00:00Z = 06:00 America/New_York (EDT, UTC-4)",
+   "what": "fixture FixedClock instant",
+   "where": "prompts/03 line 57"
+  },
+  {
+   "match": true,
+   "printed": "1048576; 1,024-16,777,216",
+   "recomputed": "2^20 = 1048576; 2^24 = 16777216",
+   "what": "FOCUS_MAX_CONTENT_LENGTH default/range",
+   "where": "prompts/03 line 114"
+  }
+ ],
+ "not_covered": "11 §9-§12 design tokens/views (stage 26-28 scope) only skimmed; MCP protocol details beyond the test list not cross-checked against prompt 26.",
+ "notes": "Main issues: policy path config/policies vs fixtures/policies makes the preflight gate fail; scope key default DEMO-787 vs SITE=DEMO;PROGRAM=787; budget max env 600 vs policy 1800 and INVALID_BODY vs BUDGET_TOO_LARGE; BudgetSeconds int vs 0.1; settings allowlist drift both ways (FOCUS_ROLE, STAGE_*, policy ids); command tests have no enqueue command in the stage-03 registry; /dashboard 200 vs redirect.",
+ "statements_checked": 140,
+ "unit": "P03",
+ "verdicts_in_ledger": 0
+}

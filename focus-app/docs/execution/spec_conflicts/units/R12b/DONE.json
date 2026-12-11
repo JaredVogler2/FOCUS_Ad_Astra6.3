@@ -1,0 +1,61 @@
+{
+ "complete": true,
+ "coverage": "docs/reference/12_GRIDIRON.md lines 394-650 (sections 9.1-9.9, 10, 11.1-11.3, 12) read line by line; checked against schema/tables/14_gridiron.yaml (all 26 tables, checks, id derivations, lifecycles), sql/programmability/08_gridiron.sql (12 views, 9 procedures, every THROW number), 01_append_only_triggers.sql (22 triggers, 52050-52071), sql/tests/10_gridiron_test.sql, schema/roles.yaml + 90_roles_and_grants.sql (worker/retention/app-reader grants), fixtures/policies/gridiron-v1.json (every sim/worker/revision/retention/award key, value, unit, authority; also 03 and page-12 policy tables mirrored exactly), page 10 (gridiron_week step, worker kind, CLI, retention, outbox), 03_focus_control.yaml (PipelineStep, WorkerRun, RetentionRun, Outbox), 00_SCHEMA_GUIDE id registry/error ranges, 13 A91-A110, 04 register.",
+ "findings_in_ledger": 15,
+ "golden": [
+  {
+   "match": true,
+   "printed": "0xe220a8397b1dcdaf, 0x6e789e6aa1b965f4, 0x06c45d188009454f",
+   "recomputed": "0xe220a8397b1dcdaf, 0x6e789e6aa1b965f4, 0x06c45d188009454f",
+   "what": "SplitMix64 seed 0 first three outputs",
+   "where": "docs/reference/12_GRIDIRON.md:422"
+  },
+  {
+   "match": true,
+   "printed": "3643610477029687211",
+   "recomputed": "3643610477029687211 (first uniform_int(0,1) = 1, next uniform_int(0,999999) = 616508, as prompt 25 says)",
+   "what": "game seed for DEMO-LEAGUE / season 2026 / week 1 / slot 1 (league id GLG-sha256(scope|code) = GLG-06ca527b..., season GSN-sha256(league|2026) = GSN-a5aa0d97...)",
+   "where": "docs/reference/12_GRIDIRON.md:403-404"
+  },
+  {
+   "match": true,
+   "printed": "mean 4.5 yd + 0.012 yd per tenth, sd 4.1 yd; z offset 5,999,994",
+   "recomputed": "12 x 499,999.5 = 5,999,994; 4500e6/1e9 = 4.5; 12e6/1e9 = 0.012; 4100 x 1e6/1e9 = 4.1",
+   "what": "run yards formula mean/sd/per-tenth",
+   "where": "docs/reference/12_GRIDIRON.md:447-449"
+  },
+  {
+   "match": true,
+   "printed": "117 - y",
+   "recomputed": "100 - y + 17 = 117 - y (test row YardLine 70 -> 47-yard FG)",
+   "what": "field-goal kick distance",
+   "where": "docs/reference/12_GRIDIRON.md:440 vs gridiron.sim.decisions kick_distance_offset 17"
+  },
+  {
+   "match": true,
+   "printed": "26 tables, 12 views, 9 procedures, 22 triggers 52050-52071",
+   "recomputed": "26 YAML tables; 9 canonical + 3 read views; 9 procedures; 22 gridiron triggers, 22 distinct THROW numbers 52050-52071",
+   "what": "table/view/procedure/trigger counts",
+   "where": "docs/reference/12_GRIDIRON.md:609-611"
+  },
+  {
+   "match": true,
+   "printed": "27",
+   "recomputed": "27 codes in CK_GrBoxStat_Code and 27 in the 9.6 table",
+   "what": "box stat code count",
+   "where": "docs/reference/12_GRIDIRON.md:509"
+  },
+  {
+   "match": true,
+   "printed": "W33 start, 10 regular weeks, semis W43, final W44",
+   "recomputed": "W33+9 = W42 last regular week; W43 semifinal; W44 final",
+   "what": "demo season playoff weeks",
+   "where": "docs/reference/12_GRIDIRON.md:172-174 with 847"
+  }
+ ],
+ "not_covered": "",
+ "notes": "Not recorded (prompt-vs-page, for the prompt sweeps): page 12 section 10 numbers schedule rounds 1..n-1 with 'home first when (r + i) is even', while prompt 25's round_robin uses 0-based r, which flips home/away of every pairing if the page's r is 1-based. Ledger caveat: in R12b-11 the 'others' cite for gridiron-v1.json gives lines 421-430 for '\"pat\": 85'; the true line is 551.",
+ "statements_checked": 165,
+ "unit": "R12b",
+ "verdicts_in_ledger": 0
+}

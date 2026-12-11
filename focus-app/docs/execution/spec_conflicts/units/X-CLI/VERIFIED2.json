@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 2,
+ "findings_in_ledger": 19,
+ "judged": 3,
+ "notes": "evaluate argument mismatch noticed in 10:185 is already X-CLI-06; nothing added.",
+ "partly": 0,
+ "refuted": 1,
+ "unit": "X-CLI",
+ "verdicts_in_ledger": 19
+}

@@ -1,0 +1,19 @@
+{
+ "complete": true,
+ "coverage": "Read completely: sql/programmability/06_evaluation.sql, 09_retention.sql, 10_analytics.sql, sql/tests/09_observations_scoring_test.sql, schema/tables/11,12,13 YAML, schema/roles.yaml. Compared every procedure/view (parameters, guards, THROW 518xx/519xx/517xx, tables/columns written, state transitions) against the YAML columns/CHECKs/purpose/writer/retention, docs/reference/08 (sections 2,3,9,11-13,18), 10 section 12, 02 retention, 03 registry retention and score keys, fixtures rebuild-v1/grading-demo-v1 retention and bands, docs/sql/00_SCHEMA_GUIDE error ranges and file table, prompts 20 and 22 (objects, THROW table, retention), catalog A56/A62/A86/A121-A127, generated triggers 51821/5185x/5175x, grants in 90_roles_and_grants.sql; usp_StagePlan namespace guard for the scenario isolation claim.",
+ "findings_in_ledger": 16,
+ "golden": [
+  {
+   "match": false,
+   "printed": "66.7 F",
+   "recomputed": "66.7 D (D=150, Cp=100)",
+   "what": "test evaluation score and grade",
+   "where": "sql/tests/09_observations_scoring_test.sql:197"
+  }
+ ],
+ "not_covered": "",
+ "notes": "05_observations.sql procedures exercised by the test were checked only as far as the test asserts them (error numbers matched pages); their bodies belong to another unit.",
+ "statements_checked": 140,
+ "unit": "Q06",
+ "verdicts_in_ledger": 0
+}

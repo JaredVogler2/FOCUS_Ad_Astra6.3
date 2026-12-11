@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 14,
+ "findings_in_ledger": 21,
+ "judged": 16,
+ "notes": "Y14-06 downgraded to PARTLY/EDITORIAL with recommendation reversed to B (YAML text is an e.g., SQL test is data; catalog is 12_GRIDIRON + prompt 24). Y14-03 PARTLY: page under-specifies the player prior. Y14-10/11 recommend B (web needs token/enrollment reads), owner needed.",
+ "partly": 2,
+ "refuted": 0,
+ "unit": "Y14",
+ "verdicts_in_ledger": 21
+}

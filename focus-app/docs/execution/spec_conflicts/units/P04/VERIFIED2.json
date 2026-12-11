@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 5,
+ "findings_in_ledger": 22,
+ "judged": 6,
+ "notes": "P04-22 also stated by 11_UI_AND_API.md lines 90 and 702-704 (which call the DENY a pending addition); P04-21 is an omission softened by prompt 04 line 25 citing 02_ARCHITECTURE.",
+ "partly": 1,
+ "refuted": 0,
+ "unit": "P04",
+ "verdicts_in_ledger": 6
+}

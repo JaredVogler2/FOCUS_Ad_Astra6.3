@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 13,
+ "findings_in_ledger": 15,
+ "judged": 15,
+ "notes": "All 15 stand; R12b-13 (non-exhaustive CLI summary) and R12b-15 (WeekRun.ResultReceipt can hold the guard flag) only partly. Retention-kind omission in page 10 already recorded elsewhere (Q08-10, WB-32, X-CLI-08).",
+ "partly": 2,
+ "refuted": 0,
+ "unit": "R12b",
+ "verdicts_in_ledger": 15
+}

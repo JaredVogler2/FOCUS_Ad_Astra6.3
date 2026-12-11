@@ -1,0 +1,82 @@
+{
+ "complete": true,
+ "coverage": "Prompt 10 read whole; Read-first sources: 06 G10/G11/G12/G23 + §4 policy table + §5; 05 §3/§4/§9/§10; 09 §2.4, §2.5, §2.7, §4.4 (cday_op_plan, cs_windows), §6.3, §8 catalog, §10 DC-03/DC-10; 03 registry rows shift.*/calendar.*/cs.*/due.*/gate.proxy_grace_days/optimizer.horizon; policy bundles shift-fixture-v1, rebuild-v1, grading-demo-v1 (value/unit/authority/ref) incl. open_decisions/owner decisions; 04 OD-04/05/06, D-30, D-31, DEC-28, X-01..X-28; 13 C12/C13/C15/C16/C19/C41/C58 and A19-A24, A35, A74, A88, A225-A228; 14 fixture §1-§3; YAML SnapshotAircraft, SnapshotCalendarDay, SnapshotShift, SnapshotControlStationFact (columns, CHECKs, rules), ReadinessGap CHECKs, WEB_APP source tables; interfaces with prompts 02 (PlanningSnapshot fields, timebase, protocols), 03 (FOCUS_SITE), 06 (receipt, rejection order, acquire CLI, projection step), 12 (work_projection writer), 13, 14 (due_instant), 15, 18 (V3/V4/E_CS), 19 (dispatch). All §6.4 shift vectors, §6.4 protected windows/OT, A22 coords, advance test, §6.6 due vectors and the earliest instant recomputed with zoneinfo.",
+ "findings_in_ledger": 15,
+ "golden": [
+  {
+   "match": true,
+   "printed": "510/430/430/400 13:45 EDT; 510/430/430/400 22:15 EDT; 420/340/340/310 05:15 EDT",
+   "recomputed": "same",
+   "what": "2026-10-26 S1/S2/S3 wall/open/cap/cutoff",
+   "where": "prompts/10 §6.4 lines 364-366"
+  },
+  {
+   "match": true,
+   "printed": "wall 480 open 400 cap 340 cc 310 cutoff 04:15 EST (09:15Z)",
+   "recomputed": "same",
+   "what": "2026-10-31 S3 fall back",
+   "where": "prompts/10 line 367"
+  },
+  {
+   "match": true,
+   "printed": "11:00Z-19:30Z, cutoff 13:45 EST 18:45Z",
+   "recomputed": "same",
+   "what": "2026-11-01 S1",
+   "where": "prompts/10 line 368"
+  },
+  {
+   "match": true,
+   "printed": "wall 360 open 300 cap 300 cc 270 cutoff 05:15 EDT 09:15Z, BREAK gone",
+   "recomputed": "same under first-valid-minute; BREAK survives under zoneinfo fold=0 (P10-05)",
+   "what": "2026-03-07 S3 spring forward (SHIFT_FORWARD)",
+   "where": "prompts/10 line 369"
+  },
+  {
+   "match": true,
+   "printed": "PRE 10:00-10:15, BREAK 13:00-13:20, LUNCH 15:00-15:30, POST 18:15-18:30; OT 18:30-19:30",
+   "recomputed": "same",
+   "what": "S1 protected windows and OT 2026-10-26",
+   "where": "prompts/10 lines 372-373"
+  },
+  {
+   "match": true,
+   "printed": "13:44 399, 13:45 400, 13:46 401",
+   "recomputed": "same",
+   "what": "A22 coordinates",
+   "where": "prompts/10 line 375-376"
+  },
+  {
+   "match": true,
+   "printed": "ends 10:40; None with ot 0; OT segment with 30",
+   "recomputed": "ends 10:40 EDT; 15 regular min then 25 OT needed -> None at 0, fits at 30",
+   "what": "advance 120 min from 08:20 / 40 min from 14:00",
+   "where": "prompts/10 line 521"
+  },
+  {
+   "match": true,
+   "printed": "2026-10-31T04:00Z; 2026-03-11T04:00Z; 2026-11-02T05:00Z",
+   "recomputed": "same",
+   "what": "due vectors",
+   "where": "prompts/10 lines 457-459"
+  },
+  {
+   "match": true,
+   "printed": "2026-10-26T04:00Z",
+   "recomputed": "same",
+   "what": "fixture CS744 earliest",
+   "where": "prompts/10 line 569-570, 529"
+  },
+  {
+   "match": false,
+   "printed": "2026-10-31T04:00Z per fixture line",
+   "recomputed": "only lines 1301/1302; 1303/1304 2026-11-01T04:00Z, 1305/1306 2026-11-02T05:00Z (P10-03)",
+   "what": "fixture due per line",
+   "where": "prompts/10 line 566"
+  }
+ ],
+ "not_covered": "",
+ "notes": "15 findings. Strongest: YAML SnapshotAircraft rule restates the pre-DC-10 due rule (P10-01); YAML SourceTimezone says dataset zone (P10-02); gate expects one due for all fixture lines (P10-03); A20 vs prompt on working-Saturday S3 (P10-04); fold=0 vs SHIFT_FORWARD (P10-05); receipt single active load makes CS_LOAD_CONFLICT unreachable (P10-08, owner decision).",
+ "statements_checked": 130,
+ "unit": "P10",
+ "verdicts_in_ledger": 0
+}

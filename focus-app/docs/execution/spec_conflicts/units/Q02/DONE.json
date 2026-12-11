@@ -1,0 +1,33 @@
+{
+ "complete": true,
+ "coverage": "sql/programmability/02_source_runs.sql (usp_BeginSourceRun, usp_CompleteSourceRun, usp_RejectSourceRun, usp_PromoteSourceHead, vSourceHead: params, guards, THROW 51101-51113, state transitions) against schema/tables/04_focus_source_runs.yaml (SourceRun, SourceDataset, SourceHead, ReadinessGap, Snapshot), generated sealed triggers 51110/51150/51153, roles.yaml + 90_roles_and_grants.sql for focus_source_worker, docs/reference/09 §1-2, §4.4 cs_windows, §6.3, §8 gap catalog, §10 DC table, 10_PIPELINE step 1/§3/retention, 02_ARCHITECTURE sequence, 00_SCHEMA_GUIDE error ranges/lifecycles/test list, prompt 06 (rules, §6.1-6.11, §7-9); sql/tests/01, 05, 06 against 05_focus_snapshot_work.yaml CHECKs/columns and 09 DC-04/DC-10/DC-14; THROW-number collisions across all programmability files.",
+ "findings_in_ledger": 13,
+ "golden": [
+  {
+   "match": true,
+   "printed": "unload 2026-10-28 -> DueProxyDate 2026-10-30, DueUtc 2026-10-31T04:00:00",
+   "recomputed": "2026-10-28 + 2 days = 2026-10-30; end of local day in America/New_York (EDT until 2026-11-01) = 2026-10-31T00:00-04:00 = 04:00Z",
+   "what": "CS744 due instant in tests 05/06",
+   "where": "sql/tests/06_snapshot_work_milestones_test.sql line 11/46"
+  },
+  {
+   "match": true,
+   "printed": "P75 51.75 -> ScheduledTicks 52",
+   "recomputed": "ceil(51.75) = 52",
+   "what": "Duration statistic ticks in test 05",
+   "where": "sql/tests/05_snapshot_work_test.sql line 52"
+  },
+  {
+   "match": true,
+   "printed": "SourceRows 4, Duplicate 1, CensusJobs 3 = 1+1+0+1+0",
+   "recomputed": "4 = 3 + 1; 3 = 1+1+0+1+0",
+   "what": "Aircraft census reconciliation in test 06",
+   "where": "sql/tests/06_snapshot_work_milestones_test.sql line 11"
+  }
+ ],
+ "not_covered": "",
+ "notes": "Fixture-mode promotion refusal (FIXTURE_RUN_NOT_PROMOTABLE) is Python-only by design (prompt 06 §6.10) and IDEMPOTENCY_CONFLICT on differing cutoff/mode/policy is the Python replay check; neither recorded. Each SQL test runs on a fresh restore, so shared ids across tests 05/06 are not a conflict.",
+ "statements_checked": 140,
+ "unit": "Q02",
+ "verdicts_in_ledger": 0
+}

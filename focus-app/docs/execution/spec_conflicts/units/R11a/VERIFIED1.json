@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 11,
+ "findings_in_ledger": 16,
+ "judged": 16,
+ "notes": "No refutations. Partly: 06 (detection points differ, code names clash), 08 (derived label, mapping unstated), 10 (11 line 381 defers to 12), 12 (layered checks), 16 (summary omission; key name stands). Budget max 600 vs 1800 and INVALID_BODY vs BUDGET_TOO_LARGE already recorded as WB-10/WB-11.",
+ "partly": 5,
+ "refuted": 0,
+ "unit": "R11a",
+ "verdicts_in_ledger": 16
+}

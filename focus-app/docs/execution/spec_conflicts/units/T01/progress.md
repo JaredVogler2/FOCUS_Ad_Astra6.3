@@ -1,0 +1,1 @@
+- Done: tools/verify_sql_server.sh, tools/schema_tool.py (header/subcommands/outputs/trigger numbering vs guide), tools/economics_seed.py (parse rules vs 09 6.2, constants, canonical sha), fixtures/economics/* (counts, ranges, gaps, caveats), allowlist counts, CI workflow vs README/10/prompt 04; findings T01-01..05

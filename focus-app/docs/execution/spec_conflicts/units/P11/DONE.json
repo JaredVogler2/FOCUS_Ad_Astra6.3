@@ -1,0 +1,75 @@
+{
+ "complete": true,
+ "coverage": "Prompt 11 read whole (749 lines). Checked against: 06_SCHEDULING_CONSTRAINTS G03/G07/G08/G09/G22, §4 policy table, §5-6 interactions; 09_DATA_SOURCES §2.3-2.7, §4.1-4.3, §4.6, §8 gap catalog, §10 DC-03/04/15; 04_DECISIONS OD-07/08/13, L-34, X-register; 03_POLICY_REGISTRY and fixtures/policies/rebuild-v1.json for edges.*, rework.*, parts.*, scope.status_classes (values, units, authorities all match); 13_ACCEPTANCE_CATALOG C01-C04/C25/C26/C38 and A25-A30, A229-A232; 14_SYNTHETIC_FIXTURES §1-5; schema YAML for FOCUS_PNET_DAG, NEO_GRAPH_REWORK, ReworkClassification, FOCUS_ETRACS_ACTIVE/HISTORY, PartEvent, ReadinessGap, SnapshotEdge/ReworkLink/ReleaseMilestone/PartShortage/Job columns and CHECKs/FKs; sql/tests 05/06 snapshot work tests; interfaces with prompts 02 (Edge, ReleaseMilestone, timebase), 05 (Census), 06 (DispositionBook, propagate, admit order, CLI), 09, 10, 12 (PhaseIndex, work_projection, step refs), 15 (EngineContext, decoder concurrency/floors), 18 (V2, V9), 19 (dispatch codes); gate and test feasibility.",
+ "findings_in_ledger": 26,
+ "golden": [
+  {
+   "match": true,
+   "printed": "2026-10-28T04:00Z",
+   "recomputed": "2026-10-28T04:00Z",
+   "what": "ECD 2026-10-27 date-only floor",
+   "where": "prompts/11 line 547"
+  },
+  {
+   "match": true,
+   "printed": "2026-10-21T04:00Z, PAST_ECD_NOT_RECEIPT",
+   "recomputed": "2026-10-21T04:00Z, <= cut",
+   "what": "ECD 2026-10-20 floor + PAST_ECD",
+   "where": "prompts/11 line 548"
+  },
+  {
+   "match": true,
+   "printed": "2026-11-01T04:00Z / 2026-11-02T05:00Z",
+   "recomputed": "2026-11-01T04:00Z / 2026-11-02T05:00Z",
+   "what": "ECD 2026-10-31 / 2026-11-01 (DST)",
+   "where": "prompts/11 line 549"
+  },
+  {
+   "match": true,
+   "printed": "2026-10-27T18:16Z",
+   "recomputed": "2026-10-27T18:16Z",
+   "what": "ETA 14:15:20-04:00 ceiling",
+   "where": "prompts/11 line 550"
+  },
+  {
+   "match": true,
+   "printed": "2026-10-25T15:01Z",
+   "recomputed": "2026-10-25T15:01Z",
+   "what": "RECEIVED 15:00:30Z ceiling",
+   "where": "prompts/11 line 551"
+  },
+  {
+   "match": true,
+   "printed": "2026-10-28T04:00Z",
+   "recomputed": "2026-10-28T04:00Z",
+   "what": "REVOKED with ECD",
+   "where": "prompts/11 line 554"
+  },
+  {
+   "match": true,
+   "printed": "2026-10-26T09:08Z",
+   "recomputed": "2026-10-26T09:08Z",
+   "what": "REVOKED with ETA, max(ETA, reopen) ceiled",
+   "where": "prompts/11 line 555"
+  },
+  {
+   "match": true,
+   "printed": "1000 / 970",
+   "recomputed": "max(1000,915)=1000 / 1000-30=970",
+   "what": "edge arithmetic C start / D start",
+   "where": "prompts/11 lines 602-603"
+  },
+  {
+   "match": true,
+   "printed": "FS 15 hard, BridgedTaskCount 1; binding FS 30",
+   "recomputed": "FS 15 (10+5), count 1; second path FS 30 emitted as a separate edge by the §6.3 rule (finding P11-03)",
+   "what": "bridged A->C lag and task count",
+   "where": "prompts/11 lines 477-480"
+  }
+ ],
+ "not_covered": "Readiness query SQL files named in §4.3 are deliverables (not shipped), so not checked; docs/sql/05 generated dictionary assumed identical to YAML; prompt 27 consumers only grepped.",
+ "notes": "26 findings. Main behavior issues: stage-11 gate needs stage-12 materialize/propagate (P11-01); propagation owned twice with different algorithms (prompt 06 vs 11, P11-11); V9 code/purpose differences with prompt 18 (P11-04/05/06); concurrency readiness and lag differ from prompt 15 (P11-07/08); JobReasons/census accessors not built by 05/06 (P11-10/25); payload Edge lacks fields SnapshotEdge needs (P11-19); shortage FK to census lines (P11-26); 1306 fixture data absent from page 14 (P11-21).",
+ "statements_checked": 160,
+ "unit": "P11",
+ "verdicts_in_ledger": 0
+}

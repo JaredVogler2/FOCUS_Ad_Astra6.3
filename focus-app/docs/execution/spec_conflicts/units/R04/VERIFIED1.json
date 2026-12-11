@@ -1,0 +1,11 @@
+{
+ "added": 1,
+ "confirmed": 8,
+ "findings_in_ledger": 13,
+ "judged": 12,
+ "notes": "R04-04 refuted (end of step 5 = finalize). R04-08 partly: schema JobId includes effectivity, only 09 §2.3 deviates. Added R04-V01 (09 §7 REWORK_CLASS_UNKNOWN vs BAD_REWORK_CLASS).",
+ "partly": 3,
+ "refuted": 1,
+ "unit": "R04",
+ "verdicts_in_ledger": 12
+}

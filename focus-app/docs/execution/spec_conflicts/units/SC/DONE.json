@@ -1,0 +1,9 @@
+{
+ "complete": true,
+ "coverage": "The two conflicts recorded by the build session on 2026-12-04 before the full check began (SC-01, SC-02), entered into the ledger with exact quotes.",
+ "findings_in_ledger": 2,
+ "not_covered": "",
+ "notes": "SC-01 was ruled by the owner on 2026-12-04 (application decision A-04).",
+ "unit": "SC",
+ "verdicts_in_ledger": 2
+}

@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 13,
+ "findings_in_ledger": 18,
+ "judged": 16,
+ "notes": "X-ACC-06: stage 22 builds the tools/ SP-B3 variant, so A136 at 22 is consistent; only the prompt-22 tagging is missing. X-ACC-07: the engine proof exists; the missing part is case tagging. X-ACC-16: the omitted needs are all transitive.",
+ "partly": 2,
+ "refuted": 1,
+ "unit": "X-ACC",
+ "verdicts_in_ledger": 18
+}

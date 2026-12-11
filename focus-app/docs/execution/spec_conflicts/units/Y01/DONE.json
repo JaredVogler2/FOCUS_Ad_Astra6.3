@@ -1,0 +1,33 @@
+{
+ "complete": true,
+ "coverage": "All 34 tables of schema/tables/01_source_web_app.yaml (purpose, grain, writer/readers, pk/pk_verified, FKs, every column comment) against docs/reference/09_DATA_SOURCES.md sections 1-6, 8, 10 (dataset index, projections, types, keys, rules, DC resolutions), docs/reference/07 section 2 (and 4.2-4.4, 5.5, 8.2 for cert/team semantics), 05 section 3 (economics inputs), 04 D-25/D-31/D-32/OD table, fixtures/policies/rebuild-v1.json keys named in comments, and the hand-written SQL that reads the source tables (sql/programmability/07_workforce_eligibility.sql, sql/tests/07_eligibility_test.sql). Types/lengths/nullability checked by script for 238 typed column mentions in 09 and 07: all match.",
+ "findings_in_ledger": 15,
+ "golden": [
+  {
+   "match": true,
+   "printed": "~192,525 rows",
+   "recomputed": "139263+36831+10643+3016+1103+617+478+423+114+24+13 = 192525",
+   "what": "master list status counts sum",
+   "where": "schema/tables/01_source_web_app.yaml:13-14"
+  },
+  {
+   "match": true,
+   "printed": "~294,941 rows",
+   "recomputed": "290118+1929+1747+5+581+561 = 294941; IS_HARD 96690+198251 = 294941",
+   "what": "pnet relationship counts sum",
+   "where": "schema/tables/01_source_web_app.yaml:48-49"
+  },
+  {
+   "match": true,
+   "printed": "~987 rows (LABOR 930, DEPT_FALLBACK 57)",
+   "recomputed": "930+57 = 987",
+   "what": "legacy team inference counts",
+   "where": "schema/tables/01_source_web_app.yaml:430"
+  }
+ ],
+ "not_covered": "",
+ "notes": "Noted but not recorded (outside unit / 09-internal): 09 section 1 says 28 SOURCE datasets and 44 planning datasets while the section 3 index also lists 27a/27b as SOURCE (FOCUS-owned); 07 section 2.4 type-mismatch table omits some widths (eTRACS TEAM varchar(50), labor_shift SOI varchar(40), StaffAnalyst SHIFT_CD int) - omissions only. tools/build_economics_rows.py does not exist yet (built by stage 06 per 09 section 11).",
+ "statements_checked": 420,
+ "unit": "Y01",
+ "verdicts_in_ledger": 0
+}

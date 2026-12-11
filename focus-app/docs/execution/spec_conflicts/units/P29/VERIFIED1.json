@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 11,
+ "findings_in_ledger": 19,
+ "judged": 16,
+ "notes": "P29-06 refuted: CLI catalog not exhaustive (many commands from other prompts absent). P29-03 and P29-05 downgraded to PARTLY (TIMED_OUT storable via failed+ErrorCode; env provider setting is real). P29-02 and P29-04 need the owner.",
+ "partly": 4,
+ "refuted": 1,
+ "unit": "P29",
+ "verdicts_in_ledger": 19
+}

@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 13,
+ "findings_in_ledger": 26,
+ "judged": 16,
+ "notes": "doc 10 part of P15-05 is an omission; P15-03 settled toward counting all deferred phases (R-09).",
+ "partly": 3,
+ "refuted": 0,
+ "unit": "P15",
+ "verdicts_in_ledger": 16
+}

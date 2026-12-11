@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 10,
+ "findings_in_ledger": 12,
+ "judged": 12,
+ "notes": "P09-01/02 linked (parity drift cannot be written to a sealed run); P09-06 same variadic digest_id pattern also at prompts/20 line 155.",
+ "partly": 2,
+ "refuted": 0,
+ "unit": "P09",
+ "verdicts_in_ledger": 12
+}

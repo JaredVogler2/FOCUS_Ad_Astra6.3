@@ -1,0 +1,61 @@
+{
+ "complete": true,
+ "coverage": "Prompt 30 read whole. Checked against: 10 §2-§6 and §9 (window budget, steps, CLI catalog, exit codes, conflicts); 02 §3 module map and §10; 05 §6 lesson and §11; 03 policy rows optimizer.*, solver.*, crew.search_bound_combinations, pipeline.step_budget_seconds, cut lead, DEC-34 row, settings FOCUS_SIM_DB/SOLVER/NATIVE; bundle values in rebuild-v1/grading-demo-v1; prompt 17 whole (R17.6-R17.8, §6.4-§6.7 study, window table); 04 D-20, D-22, D-26..D-28, D-31, D-32, DEC-20/23/33/34, R-12, R-15, OD-21, lessons; 08 line 413; 14 §8 and §8a; 16 §5.1-§5.7 and §11-§15; 15 §5.5/§9; catalog rows A70, A81, A83, A96, A97, A132-A136, A146, C17/C20/C22/C26/C27/C47/C49/C66/C67; schema 08_focus_planning CandidatePlan StopReason/SolverStatus CHECKs, 03_focus_control PipelineRun, 09_focus_publication read-model tables; prompt 15 (solver, benchmark CLI, receipt engine/stop_reason, A70/A96 tests), prompt 06 (scale generator), prompt 20 test, prompt 22 tools, prompt 27 (sim views), prompt 31 inputs and case register; tools/verify_sql_server.sh; feasibility of every gate line.",
+ "findings_in_ledger": 17,
+ "golden": [
+  {
+   "match": true,
+   "printed": "-24.1%",
+   "recomputed": "1-1351099/1779625 = 0.24080",
+   "what": "search saving 3 moves + 2 repairs",
+   "where": "prompts/30 line 168"
+  },
+  {
+   "match": true,
+   "printed": "-25.1%",
+   "recomputed": "1-1333078/1779625 = 0.25092",
+   "what": "search saving 10 moves + 5 repairs",
+   "where": "prompts/30 line 168"
+  },
+  {
+   "match": true,
+   "printed": "30% more",
+   "recomputed": "1779625/1369330 = 1.2996",
+   "what": "owner-rate vs flat first pass",
+   "where": "05 line 149 vs prompts/30 line 169"
+  },
+  {
+   "match": true,
+   "printed": "about 20x (1,141 s vs 56 s / 55.9 s)",
+   "recomputed": "20.4",
+   "what": "Python vs native at 5 aircraft",
+   "where": "prompts/30 lines 14-15, 118-119"
+  },
+  {
+   "match": true,
+   "printed": "<= 20 min with margin >= 120 s",
+   "recomputed": "180+240+420+60+120+60 = 1080 s, margin 120 s",
+   "what": "window step budgets sum",
+   "where": "10 §3 / prompts/30 Rule 4"
+  },
+  {
+   "match": true,
+   "printed": "savings 3%, 1.5%, 0.8% stop at the third budget",
+   "recomputed": "b1->b2 (3%) ->b3 (1.5%) ->break at 0.8%: third budget",
+   "what": "doubling-rule test",
+   "where": "prompts/30 line 302"
+  },
+  {
+   "match": true,
+   "printed": "formula",
+   "recomputed": "51:8, 100:13, 150:19, 300:38",
+   "what": "mechanics per team max(8, ceil(n/8))",
+   "where": "prompts/30 line 98"
+  }
+ ],
+ "not_covered": "",
+ "notes": "17 findings. Strongest: solver statuses vs CandidatePlan CHECK/varchar(16) (P30-01); stop_reason MOVE_LIMIT vs move_bound (P30-02); production fixture module path (P30-03); no stage builds build_scale_fixture (P30-04); A96 catalog expectation vs expected FIRST_PASS_OVER_BUDGET (P30-07); benchmark CLI shape conflicts with page 10 and prompt 15 (P30-05, P30-13); missing baseline.json bootstrap (P30-11).",
+ "statements_checked": 150,
+ "unit": "P30",
+ "verdicts_in_ledger": 0
+}

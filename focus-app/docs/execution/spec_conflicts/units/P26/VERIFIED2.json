@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 4,
+ "findings_in_ledger": 21,
+ "judged": 5,
+ "notes": "P26-19 refuted: /performance/jobs has no cursor; its limit is a top-N with an explicit per-op default. P26-20 also notes the stale not-yet-in-YAML wording at 11:699.",
+ "partly": 0,
+ "refuted": 1,
+ "unit": "P26",
+ "verdicts_in_ledger": 13
+}

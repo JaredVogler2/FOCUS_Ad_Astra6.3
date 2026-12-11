@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 4,
+ "findings_in_ledger": 22,
+ "judged": 6,
+ "notes": "P07-19 refuted: prompt 06 rules 6 and 8 scope the two uses of DATASET_HASH_MISMATCH. P07-22 downgraded to an ambiguity in the status flag only. P07-18 needs the owner (storing HR department rows).",
+ "partly": 1,
+ "refuted": 1,
+ "unit": "P07",
+ "verdicts_in_ledger": 22
+}

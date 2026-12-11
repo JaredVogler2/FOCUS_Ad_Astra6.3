@@ -1,0 +1,1 @@
+- Sections 1-18 of docs/reference/08 checked; all 25 vectors and worked examples recomputed (all match); policy keys vs grading-demo-v1.json and 03; storage vs schema 11/12, SQL 05/06/09, test 09; catalog A54-A62, A82-A86, A97, A99, A128-A131; 04 decisions/X-register; 09 s7; 11 s3.3/s6/s7.6/s12.8; 15 s4-s5. Findings R08-01..05 recorded.

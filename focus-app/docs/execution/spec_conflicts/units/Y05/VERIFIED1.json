@@ -1,0 +1,11 @@
+{
+ "added": 1,
+ "confirmed": 8,
+ "findings_in_ledger": 10,
+ "judged": 9,
+ "notes": "Y05-06 PARTLY: prompt 11 line 647 already aliases the 06 group codes. Y05-04 recommend A (installed 7-day floor). Added V01: PART_SHORTAGE_REOPENED (09) vs SHORTAGE_REOPENED (prompts 11/18/19).",
+ "partly": 1,
+ "refuted": 0,
+ "unit": "Y05",
+ "verdicts_in_ledger": 9
+}

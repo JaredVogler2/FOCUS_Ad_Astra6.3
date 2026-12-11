@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 1,
+ "findings_in_ledger": 10,
+ "judged": 1,
+ "notes": "09:914 is the sole outlier spelling; schema description and A231 use SHORTAGE_REOPENED.",
+ "partly": 0,
+ "refuted": 0,
+ "unit": "Y05",
+ "verdicts_in_ledger": 10
+}

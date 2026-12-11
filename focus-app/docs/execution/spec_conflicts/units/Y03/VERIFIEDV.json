@@ -1,0 +1,11 @@
+{
+ "added": 1,
+ "confirmed": 1,
+ "findings_in_ledger": 26,
+ "judged": 1,
+ "notes": "V01 confirmed; page 11 lines 284-285 also state 600 and need correcting. Added V02: INVALID_BODY vs BUDGET_TOO_LARGE error code.",
+ "partly": 0,
+ "refuted": 0,
+ "unit": "Y03",
+ "verdicts_in_ledger": 25
+}

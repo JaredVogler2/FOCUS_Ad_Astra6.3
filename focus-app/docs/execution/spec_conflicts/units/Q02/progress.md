@@ -1,0 +1,2 @@
+- finished: 02_source_runs.sql (all procs/view), 01_source_runs_test.sql, 06 test CS/due parts, 04 yaml SourceRun/Dataset/Head/ReadinessGap vs 09 §2, 02_ARCH, 10_PIPELINE step 1, prompt 06; findings Q02-01..09
+- finished: 05_snapshot_work_test.sql, 06 test rest, 05 yaml S05 tables touched by tests, retention/width checks; findings Q02-10..13

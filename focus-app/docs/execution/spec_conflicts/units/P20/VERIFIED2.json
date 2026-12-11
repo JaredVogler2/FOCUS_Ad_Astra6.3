@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 13,
+ "findings_in_ledger": 38,
+ "judged": 16,
+ "notes": "P20-25/26/30 PARTLY: stop_reason column mapping exists (prompt 15 341-342); fixture-budget flag reconciled by registry 418/prompt 30; id notation is tuple shorthand. P20-28 needs owner (worker-run grants).",
+ "partly": 3,
+ "refuted": 0,
+ "unit": "P20",
+ "verdicts_in_ledger": 32
+}

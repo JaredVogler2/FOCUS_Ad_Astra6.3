@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 14,
+ "findings_in_ledger": 16,
+ "judged": 16,
+ "notes": "X-DEC-11 and X-DEC-12 narrowed to editorial. X-DEC-16 extended: the schema table YAML (retention_delete flags) is itself split against focus_schema.yaml. X-DEC-03 and X-DEC-16 need the owner.",
+ "partly": 2,
+ "refuted": 0,
+ "unit": "X-DEC",
+ "verdicts_in_ledger": 16
+}

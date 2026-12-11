@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 6,
+ "findings_in_ledger": 26,
+ "judged": 10,
+ "notes": "P15-17 narrowed to consumers 20/29 and protocol prompt 02 line 196; P15-19 narrowed to stages 15/17 at fixture budget (DEC-34); P15-20 downgraded from CANNOT_PASS to editorial README exception; P15-24 refuted (pseudo-code shorthand).",
+ "partly": 3,
+ "refuted": 1,
+ "unit": "P15",
+ "verdicts_in_ledger": 26
+}

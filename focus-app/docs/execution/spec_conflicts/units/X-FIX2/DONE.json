@@ -1,0 +1,61 @@
+{
+ "complete": true,
+ "coverage": "docs/reference/14_SYNTHETIC_FIXTURES.md sections 4, 5 and 7 line by line: team sizes and activation caps, holdings table and A13 variants, requirement census, attendance variants, support teams against prompt 08 (examples, tests, gate) and reference 07 (11.1-11.6, policy keys, fixture SQL examples) and the policy bundle; every 1301-1306 job fact (durations, crews, bundles, IP holds 20+25, FINAL 45, ODA 20, rework links, ROOT4 in-progress, PRE4, CHILD5/ROOT5/NEXT5 shortage, ECD floor, receipt timing, 1306 support) against prompts 11 (6.6, 6.9, rules R11.13-R11.21, tests, gate) and 12 (6.4, 6.5, tests, gate), prompt 09 fixture table, schema census CHECK; section 7 incumbent offsets, delivery deltas, 200-spm goal, ten-job and 1,000-minute examples, plan-of-record finalize times against prompt 16 (R16.1-R16.14, 6.3, tests), prompt 22 vectors, reference 08 sections 3 and 9-15, catalog A42/A49/A50/A57-A63/A82/A84, decisions D-26/R-15.",
+ "findings_in_ledger": 6,
+ "golden": [
+  {
+   "match": true,
+   "printed": "8->6, 4->3, 3->2",
+   "recomputed": "floor(85*8/100)=6, floor(340/100)=3, floor(255/100)=2",
+   "what": "activation caps",
+   "where": "14 §4 lines 56-59"
+  },
+  {
+   "match": true,
+   "printed": "production 100, effort 200, IP 45, QA 90",
+   "recomputed": "40+40+20=100; 80+80+40=200; 20+25=45; 45+45=90",
+   "what": "ROOT3 phase totals",
+   "where": "prompt 12 §6.4"
+  },
+  {
+   "match": true,
+   "printed": "2026-10-28T04:00Z",
+   "recomputed": "end of local 2026-10-27 EDT = 2026-10-28T04:00Z",
+   "what": "ECD floor",
+   "where": "14 line 90 / prompt 11 line 558"
+  },
+  {
+   "match": true,
+   "printed": "96.0 / 100.0 / 80.0",
+   "recomputed": "D 600, Cp 480, Uc 240: 100*(0.8*1+0.2*0.8)=96; E 120: 100; no extra 80",
+   "what": "owner ten-job example",
+   "where": "prompt 22 line 362 / ref 08 V15"
+  },
+  {
+   "match": true,
+   "printed": "87.1 / 80.0 / 88.9 / 86.0",
+   "recomputed": "100*(0.8*8/9+0.2*0.8)=87.11; 80; 88.89; 87.11-1.11=86.0",
+   "what": "1,000-minute worked example",
+   "where": "prompt 22 line 240 / ref 08 V16-V19"
+  },
+  {
+   "match": false,
+   "printed": "S2 on 05:55",
+   "recomputed": "S2 on 06:02 plan (last finalized <= 14:30)",
+   "what": "plan of record S2 with fixture plans 05:55, 06:02, 14:40, 22:50",
+   "where": "catalog A82 line 191"
+  },
+  {
+   "match": false,
+   "printed": "17 admitted, 1 blocked",
+   "recomputed": "AdmittedJobs 18 incl. anchor; blocked >= 2 after propagation (A14 rework child -> ROOT3), 3 with TST6B",
+   "what": "census reconciliation",
+   "where": "14 line 93"
+  }
+ ],
+ "not_covered": "",
+ "notes": "Already-held items not re-recorded: QA-1 vs QA, PROD-A S3 3 vs 4, (A or C) group, expiry 10-26 shift-2 wording, revoked 10-25, BEMS id format, explain [10:00,12:00) revocation boundary (P08-01), TST6B UNKNOWN (P08-08), ROOT3 successors (P12-15), 50502/1306 (P11-21), A82 acceptance vs finalize (WB-03/X-FIX-14). Fixture holdings for shift-2 and shift-3 people (ref 07 A3-03/A3-04) are not defined on page 14: an omission, not recorded.",
+ "statements_checked": 64,
+ "unit": "X-FIX2",
+ "verdicts_in_ledger": 0
+}

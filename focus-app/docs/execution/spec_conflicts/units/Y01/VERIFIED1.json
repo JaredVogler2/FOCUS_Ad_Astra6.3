@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 9,
+ "findings_in_ledger": 15,
+ "judged": 15,
+ "notes": "Y01-01/02/11 settled by S07 YAML; Y01-10 rank-2 vs rank-2, owner decides; Y01-03 and Y01-12 refuted. Unrecorded observation: 06 G03 lists COMPLETION_UNVERIFIED, which 09 never produces (orphan code).",
+ "partly": 4,
+ "refuted": 2,
+ "unit": "Y01",
+ "verdicts_in_ledger": 15
+}

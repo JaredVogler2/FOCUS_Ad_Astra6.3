@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 1,
+ "findings_in_ledger": 18,
+ "judged": 2,
+ "notes": "P28-17 editorial adjective; P28-18 real naming mismatch but only in a free-text column-description example, downgraded to EDITORIAL.",
+ "partly": 1,
+ "refuted": 0,
+ "unit": "P28",
+ "verdicts_in_ledger": 2
+}

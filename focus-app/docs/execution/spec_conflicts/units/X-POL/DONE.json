@@ -1,0 +1,54 @@
+{
+ "complete": true,
+ "coverage": "Census script tools/census/X-POL.py over 109 spec files (prompts, pages, schema guide, YAML/JSON, programmability, tests, seed, policy bundles, economics, tools, .github): 2584 occurrences, 391 distinct identities, 170 candidates in 143 groups. Checked mechanically: all 288 registry rows of 03 §3/§4/§4a against the bundles (value, unit, authority, ref: all equal); registry section placement vs bundle; bundle counts 161/16/51/60/288, crosswalk 164 = 121+15+28 and 126 new (162 kept/moved + 126 = 288); fixture/demo count; open_decisions and decided_decisions of every bundle vs key authority, 03 §5 rows and 04 §3/§4; every dotted policy key mention in text/SQL/YAML for unknown keys, stated values, authority labels, consumer modules and bundle assignment; tables in pages/prompts whose rows start with keys (single and multi-key) for value and authority; 12_GRIDIRON §15 table vs registry (value, unit, authority, consumer); key-adjacent numbers in SQL/YAML/prompts; 50 prose concept patterns restating policy numbers; registry consumer modules vs the modules prompts/SQL build; engine-constant list vs bundle keys; retention guards in SQL vs retention keys. Read every candidate group.",
+ "findings_in_ledger": 13,
+ "golden": [
+  {
+   "match": false,
+   "printed": "90",
+   "recomputed": "123",
+   "what": "fixture_default + demo_default value count",
+   "where": "docs/reference/03_POLICY_REGISTRY.md:423"
+  },
+  {
+   "match": true,
+   "printed": "288",
+   "recomputed": "288",
+   "what": "total policy keys",
+   "where": "docs/reference/03_POLICY_REGISTRY.md:28"
+  },
+  {
+   "match": true,
+   "printed": "164",
+   "recomputed": "164",
+   "what": "first-build crosswalk keys",
+   "where": "docs/reference/03_POLICY_REGISTRY.md:479"
+  },
+  {
+   "match": true,
+   "printed": "126",
+   "recomputed": "126",
+   "what": "keys new in the rebuild",
+   "where": "docs/reference/03_POLICY_REGISTRY.md:651"
+  },
+  {
+   "match": true,
+   "printed": ">= 120 s margin",
+   "recomputed": "1080 s of 1200 s, margin 120 s",
+   "what": "pipeline step budgets inside the 20-minute window, margin",
+   "where": "docs/reference/03_POLICY_REGISTRY.md:190"
+  },
+  {
+   "match": true,
+   "printed": "15:35/00:05/07:05",
+   "recomputed": "15:35/00:05/07:05",
+   "what": "evaluate crons from credit deadline + 5 min",
+   "where": "docs/reference/03_POLICY_REGISTRY.md:194"
+  }
+ ],
+ "not_covered": "",
+ "notes": "13 findings recorded (X-POL-01..13). About 159 candidates dropped: 61 dotted tokens that are function, event, field or file names, crosswalk old keys or not-adopted proposals; 43 bundle keys mentioned only in bundle and registry (no page claims every key is mentioned); 18 text values that are tests of non-default values; 25 prose numbers that are step numbers, fleet seeds or test inputs; 5 abbreviated table values; 2 single-valued OD fixture_choice summaries; 2 per-bundle live_effect variants; 2 non-consumer module mentions; 1 explained fixture_default under OD-20 authority text.",
+ "statements_checked": 2584,
+ "unit": "X-POL",
+ "verdicts_in_ledger": 0
+}

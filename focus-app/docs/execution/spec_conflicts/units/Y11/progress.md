@@ -1,0 +1,2 @@
+- Pass 1 done: read 11_focus_observations.yaml fully; compared with 08 (all), 09 s7, 05_observations.sql, roles.yaml, landing 02 observation feeds, 02_ARCHITECTURE, 00_SCHEMA_GUIDE roles; findings Y11-01..06 added
+- Pass 2 done: REWORK_INJECTION origin sources, FrozenGoal zero-minute row, commitment events (prompt-only disagreement, not recorded); Y11-07 added

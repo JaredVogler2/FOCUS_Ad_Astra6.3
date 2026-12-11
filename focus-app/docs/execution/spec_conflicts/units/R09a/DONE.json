@@ -1,0 +1,54 @@
+{
+ "complete": true,
+ "coverage": "docs/reference/09_DATA_SOURCES.md lines 1-330 (read whole page for context): §1 layer/dataset/column counts (recomputed 28+15+1, 96 feed columns, 14 new columns), required list, capabilities; §2.1 capture statuses vs landing schema rules; §2.2 rejection codes vs sql/programmability/02_source_runs.sql, schema 04, prompt 06 (others); §2.3 JobKey/PersonKey vs 04 D-07, 06 G01, schema 05/06; §2.4 time rules (site-local dates vs schema 05 CS fact, timezone map vs 03, DST keys, freshness table vs rebuild-v1.json admission.max_source_age_hours (33 keys, all match), capture skew, as-of columns); §2.5-2.7 values, reader guard, dispositions vs schema 05/09, OD gaps vs 04 §3; §3 index (54 rows: objects vs YAML 01/02, keys vs YAML pk/grain, freshness column vs bundle, FOCUS-owned views vs 12_economics.sql and grants); §4.1 master_task_list (types vs YAML, status map vs bundle/03/06, codes vs 06/13/schema, live counts recomputed), scope_receipt vs landing YAML; §4.2 pnet_dag, neo_graph_rework, rework_classification (types, policy keys vs bundle, codes vs 06/13/schema 05, live counts recomputed).",
+ "findings_in_ledger": 14,
+ "golden": [
+  {
+   "match": true,
+   "printed": "192,525",
+   "recomputed": "139263+36831+10643+3016+1103+617+478+423+114+24+13 = 192525",
+   "what": "master status counts sum",
+   "where": "schema/tables/01_source_web_app.yaml 13-15 vs 09 line 291"
+  },
+  {
+   "match": true,
+   "printed": "~294,941",
+   "recomputed": "290118+1929+1747+5+581+561 = 294941; Y 96690 + N 198251 = 294941",
+   "what": "pnet_dag relationship counts",
+   "where": "09 lines 339-340"
+  },
+  {
+   "match": true,
+   "printed": "96",
+   "recomputed": "19+12+8+12+15+14+9+7 = 96 (landing YAML canonical projections)",
+   "what": "observation feed columns",
+   "where": "09 line 24"
+  },
+  {
+   "match": false,
+   "printed": "14 columns on six event-style feeds",
+   "recomputed": "1+4+3+3+1+2 = 14 on six feeds, but carry_in is SNAPSHOT (5 event feeds)",
+   "what": "new landing identity columns",
+   "where": "09 lines 25-26"
+  },
+  {
+   "match": true,
+   "printed": "44 (28 SOURCE + 15 LANDING + 1 DERIVED)",
+   "recomputed": "28 WEB_APP SOURCE + 15 landing planning tables + 1 derived = 44 (plus 27a/27b FOCUS-owned, WB-25)",
+   "what": "planning dataset counts",
+   "where": "09 line 23"
+  },
+  {
+   "match": true,
+   "printed": "33 datasets in 5 bands",
+   "recomputed": "33 bundle keys, all values equal page and index",
+   "what": "freshness limits",
+   "where": "09 lines 114-120 vs rebuild-v1.json"
+  }
+ ],
+ "not_covered": "",
+ "notes": "388 planning columns could not be fully recomputed: SOURCE+LANDING projections sum to 373, the remainder depends on the first build's team_inference projection (TeamInference has 24 columns). WB-07/13/15/18/25 not re-recorded.",
+ "statements_checked": 185,
+ "unit": "R09a",
+ "verdicts_in_ledger": 0
+}

@@ -1,0 +1,2 @@
+batch1: WEB_APP work/precedence/quality/calendar/CS/parts/labor/cert tables vs 09 s3-4 and 07 s2 (keys, master columns, cert status) - findings Y01-01..09
+batch2: economics tables vs 09 s4.7/s6, 05; IE787 + team inference vs 07 s2/5.5 and sql/programmability/07 + sql/tests/07; automated type/nullability check of 238 typed mentions in 09/07 (all match); policy keys in comments vs rebuild-v1.json - findings Y01-10..15. Unit complete.

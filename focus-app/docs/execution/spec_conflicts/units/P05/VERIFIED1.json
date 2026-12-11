@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 11,
+ "findings_in_ledger": 23,
+ "judged": 16,
+ "notes": "P05-02, -07, -13, -16 narrowed to PARTLY; P05-12 and P05-14 need owner.",
+ "partly": 4,
+ "refuted": 0,
+ "unit": "P05",
+ "verdicts_in_ledger": 16
+}

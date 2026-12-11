@@ -1,0 +1,11 @@
+{
+ "added": 1,
+ "confirmed": 9,
+ "findings_in_ledger": 10,
+ "judged": 9,
+ "notes": "R07a-02 partly: only 09 line 673 stands, landing column text compatible. R07a-05 scope corrected to RUN. R07a-07 needs owner. Added missing TEAM_INFERENCE_STALE in 09 catalog.",
+ "partly": 1,
+ "refuted": 0,
+ "unit": "R07a",
+ "verdicts_in_ledger": 9
+}

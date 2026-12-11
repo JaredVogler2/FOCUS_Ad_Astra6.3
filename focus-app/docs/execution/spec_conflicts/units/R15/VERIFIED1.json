@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 3,
+ "findings_in_ledger": 7,
+ "judged": 7,
+ "notes": "R15-06 refuted (owner rule forbids, validator silent: omission). R15-02 and R15-05 downgraded to editorial (prompt 30 and 15 §0 item 4 settle). R15-04 recommend B (15 line 539 delegates procedure to 16 §8).",
+ "partly": 3,
+ "refuted": 1,
+ "unit": "R15",
+ "verdicts_in_ledger": 7
+}

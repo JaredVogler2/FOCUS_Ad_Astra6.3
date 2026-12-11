@@ -1,0 +1,47 @@
+{
+ "complete": true,
+ "coverage": "All three unit files read completely (07 S07 economics: SnapshotAircraftEconomics, SnapshotEconomicsSummary, EconomicRateTable, EconomicRate, EconomicCustomerOperator, EconomicRateTableHead, EconomicRateTableActivation; 08 S08: CandidatePlan, ValidationReceipt, ValidationViolation; 10 S10: CommitmentResult, DeliveryCommitment, DeliveryCommitmentObservation, DeliveryReceipt). Compared every column comment, CHECK, key, FK, writer/reader/lifecycle/retention against docs/reference/05 (whole), 06 (G25-G32, §4, §5), 09 §4.7/§6/§8, 10 (receipt fields, steps, retention), 11 (data access, /objective, /commitments, /economics), 02, 03 registry rows, 04 D-22/DEC-04/§9 X-01..X-28, 13 A42-A53/A73-A77/A201-A212, 00_SCHEMA_GUIDE, focus_schema.yaml, policy fixtures (economics.*, due.*, forecast.*, commitment.*, objective.order, optimizer.*, retention.*), sql/programmability 03/04/09/12 and generated triggers, sql/tests 02/03/08/09/12, fixtures/economics CSVs.",
+ "findings_in_ledger": 8,
+ "golden": [
+  {
+   "match": true,
+   "printed": "94 rates, 63 operators, 12 customer codes, min 39010.36, max 84372.07",
+   "recomputed": "94 rows, 63 distinct operators, 12 customer rows, min 39010.36, max 84372.07 from fixtures/economics CSVs",
+   "what": "rate table counts",
+   "where": "schema/tables/07_focus_snapshot_economics.yaml lines 134-138"
+  },
+  {
+   "match": true,
+   "printed": "unload 2026-10-28 -> due 2026-10-31T04:00:00Z",
+   "recomputed": "2026-10-28 + 2 = 2026-10-30; next local midnight 2026-10-31 00:00 EDT = 04:00Z",
+   "what": "due instant worked example",
+   "where": "docs/reference/09_DATA_SOURCES.md line 852 and sql/tests/08_landing_economics_test.sql line 42"
+  },
+  {
+   "match": true,
+   "printed": "unload 2026-10-30 -> DueUtc 2026-11-02T05:00:00",
+   "recomputed": "due date 2026-11-01 (DST ends that day); 2026-11-02 00:00 EST = 05:00Z",
+   "what": "due across DST end",
+   "where": "sql/tests/08_landing_economics_test.sql line 45"
+  },
+  {
+   "match": true,
+   "printed": "unload 2026-03-08 -> 2026-03-11T04:00Z",
+   "recomputed": "2026-03-10 + end of day = 2026-03-11 00:00 EDT = 04:00Z",
+   "what": "A74 due across DST start",
+   "where": "docs/reference/13_ACCEPTANCE_CATALOG.md line 183"
+  },
+  {
+   "match": true,
+   "printed": "11,400,000 cents",
+   "recomputed": "7,600,000 x 2,160 / 1,440 = 11,400,000",
+   "what": "T1 cost",
+   "where": "docs/reference/05_ECONOMIC_OBJECTIVE.md line 227"
+  }
+ ],
+ "not_covered": "",
+ "notes": "Out of unit but seen: sql/programmability/12_economics.sql line 37 lists Turkish Airlines 787-8 and 787-10 unpriced (true for the CSV), while 05 line 33, 09 line 811 and README line 56 name only TK 787-10 (those may refer to open-order pairs). usp_PurgeSnapshotProjections excludes only snapshots of current plan heads, not the source head snapshot that 10 §12 and the 06 YAML also protect.",
+ "statements_checked": 190,
+ "unit": "Y07",
+ "verdicts_in_ledger": 0
+}

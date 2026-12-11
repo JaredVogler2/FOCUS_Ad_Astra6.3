@@ -1,0 +1,70 @@
+group	weight	kind	detail	places
+tool:tools/schema_tool.py	8	TOOL_SUBCOMMAND_UNDEFINED	tools/schema_tool.py validates	schema/focus_schema.yaml:4
+tool:tools/schema_tool.py	8	TOOL_SUBCOMMAND_UNDEFINED	tools/schema_tool.py expands	schema/roles.yaml:1
+tool:tools/schema_tool.py	8	TOOL_SUBCOMMAND_UNDEFINED	tools/schema_tool.py from	sql/programmability/01_append_only_triggers.sql:3
+tool:tools/schema_tool.py	8	TOOL_SUBCOMMAND_UNDEFINED	tools/schema_tool.py from	sql/programmability/90_roles_and_grants.sql:2
+tool:tools/schema_tool.py	8	TOOL_SUBCOMMAND_UNDEFINED	tools/schema_tool.py from	tools/schema_tool.py:466
+tool:tools/schema_tool.py	8	TOOL_SUBCOMMAND_UNDEFINED	tools/schema_tool.py from	tools/schema_tool.py:509
+tool:tools/schema_tool.py	8	TOOL_SUBCOMMAND_UNDEFINED	tools/schema_tool.py from	tools/schema_tool.py:534
+tool:tools/schema_tool.py	8	TOOL_SUBCOMMAND_UNDEFINED	tools/schema_tool.py from	tools/schema_tool.py:784
+roles:FOCUS_ROLE	20	ROLE_SET_DIFFERS	02 process table only ['rates']; FOCUS_ROLE setting only []	
+roles:FOCUS_ROLE	20	ROLE_SET_DIFFERS	02 process table only ['rates']; 10 preflight --role only []	
+cmd:rates	11	SUBCOMMAND_NOT_IN_CATALOG	rates load	prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md:73; prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md:466; prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md:508; prompts/31_ACCEPTANCE_RELEASE_OPERATIONS.md:376; docs/reference/09_DATA_SOURCES.md:771; docs/reference/09_DATA_SOURCES.md:817 (+3)
+cmd:rates	5	FLAG_NOT_IN_CATALOG	rates --activate	prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md:466; prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md:508; prompts/31_ACCEPTANCE_RELEASE_OPERATIONS.md:376; docs/reference/09_DATA_SOURCES.md:771; docs/sql/00_SCHEMA_GUIDE.md:169
+cmd:rates	5	SUBCOMMAND_NOT_IN_CATALOG	rates verify	prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md:73; docs/reference/09_DATA_SOURCES.md:823; schema/tables/07_focus_snapshot_economics.yaml:158
+cmd:rates	3	SUBCOMMAND_NOT_IN_CATALOG	rates show	prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md:73
+cmd:rates	1	FLAG_NOT_IN_CATALOG	rates --decision	docs/reference/09_DATA_SOURCES.md:817
+cmd:rates	1	FLAG_NOT_IN_CATALOG	rates --key	docs/reference/09_DATA_SOURCES.md:817
+cmd:rates	1	FLAG_NOT_IN_CATALOG	rates --rate-table	docs/reference/09_DATA_SOURCES.md:823
+cmd:rates	1	FLAG_NOT_IN_CATALOG	rates --scope	docs/reference/09_DATA_SOURCES.md:817
+cmd:migrate	4	SUBCOMMAND_NOT_IN_CATALOG	migrate build	prompts/04_SQL_SERVER_PERSISTENCE.md:39; prompts/04_SQL_SERVER_PERSISTENCE.md:205
+cmd:migrate	3	FLAG_NOT_IN_CATALOG	migrate --target	prompts/04_SQL_SERVER_PERSISTENCE.md:206; prompts/04_SQL_SERVER_PERSISTENCE.md:207; prompts/04_SQL_SERVER_PERSISTENCE.md:208
+cmd:migrate	3	SUBCOMMAND_NOT_IN_CATALOG	migrate apply	prompts/04_SQL_SERVER_PERSISTENCE.md:207
+cmd:migrate	3	SUBCOMMAND_NOT_IN_CATALOG	migrate dry-run	prompts/04_SQL_SERVER_PERSISTENCE.md:206
+cmd:migrate	3	SUBCOMMAND_NOT_IN_CATALOG	migrate verify	prompts/04_SQL_SERVER_PERSISTENCE.md:208
+cmd:migrate	2	FLAG_NOT_IN_CATALOG	migrate --name	prompts/04_SQL_SERVER_PERSISTENCE.md:39; prompts/04_SQL_SERVER_PERSISTENCE.md:205
+cmd:migrate	2	FLAG_NOT_IN_CATALOG	migrate --version	prompts/04_SQL_SERVER_PERSISTENCE.md:39; prompts/04_SQL_SERVER_PERSISTENCE.md:205
+roles:preflight	20	ROLE_LIST_DIFFERS	web|source|app|stager|signer|evaluator|gridiron|retention|dispatcher|installer vs web|worker|signer|installer	docs/reference/10_PIPELINE_AND_OPERATIONS.md:170; prompts/03_RUNTIME_HOST_AND_SECURITY.md:248
+cmd:duration-stats	3	FLAG_NOT_IN_CATALOG	duration-stats --json	prompts/09_DURATIONS_AND_CREW_DEMAND.md:184; prompts/09_DURATIONS_AND_CREW_DEMAND.md:505; prompts/09_DURATIONS_AND_CREW_DEMAND.md:506
+cmd:duration-stats	2	FLAG_NOT_IN_CATALOG	duration-stats --episode	prompts/09_DURATIONS_AND_CREW_DEMAND.md:184; prompts/09_DURATIONS_AND_CREW_DEMAND.md:506
+cmd:duration-stats	1	FLAG_NOT_IN_CATALOG	duration-stats --measurement	prompts/09_DURATIONS_AND_CREW_DEMAND.md:184
+cmd:duration-stats	1	FLAG_NOT_IN_CATALOG	duration-stats --policy	prompts/09_DURATIONS_AND_CREW_DEMAND.md:184
+cmd:performance-ledger	2	FLAG_NOT_IN_CATALOG	performance-ledger --from	prompts/22_SCORING_AND_ROLLUPS.md:48; prompts/22_SCORING_AND_ROLLUPS.md:420
+cmd:performance-ledger	2	FLAG_NOT_IN_CATALOG	performance-ledger --scope	prompts/22_SCORING_AND_ROLLUPS.md:48; prompts/22_SCORING_AND_ROLLUPS.md:420
+cmd:performance-ledger	2	FLAG_NOT_IN_CATALOG	performance-ledger --to	prompts/22_SCORING_AND_ROLLUPS.md:48; prompts/22_SCORING_AND_ROLLUPS.md:420
+cmd:performance-ledger	1	FLAG_NOT_IN_CATALOG	performance-ledger --freeze-period	prompts/22_SCORING_AND_ROLLUPS.md:295
+tool:tools/validate_plan.py	7	TOOL_NEITHER_EXISTS_NOR_BUILT	tools/validate_plan.py	prompts/18_INDEPENDENT_VALIDATOR.md:5; prompts/18_INDEPENDENT_VALIDATOR.md:82
+cmd:eligibility	6	USED_NOT_IN_CATALOG	eligibility	prompts/08_CERTIFICATIONS_AND_ELIGIBILITY.md:176; prompts/08_CERTIFICATIONS_AND_ELIGIBILITY.md:177; prompts/08_CERTIFICATIONS_AND_ELIGIBILITY.md:178; prompts/08_CERTIFICATIONS_AND_ELIGIBILITY.md:532; prompts/08_CERTIFICATIONS_AND_ELIGIBILITY.md:558; prompts/08_CERTIFICATIONS_AND_ELIGIBILITY.md:559
+cmd:schedule	5	FLAG_NOT_IN_CATALOG	schedule --policy	prompts/15_WHOLE_FLEET_SCHEDULER.md:116; prompts/15_WHOLE_FLEET_SCHEDULER.md:428; prompts/15_WHOLE_FLEET_SCHEDULER.md:429; prompts/16_COMMITMENTS.md:336; prompts/17_PLAN_REPAIR_AND_SEARCH_BUDGET.md:302
+cmd:schedule	1	FLAG_NOT_IN_CATALOG	schedule --json	prompts/14_ECONOMIC_OBJECTIVE.md:574
+cmd:gridiron-league	5	USED_NOT_IN_CATALOG	gridiron-league	prompts/24_GRIDIRON_DOMAIN_AND_RATINGS.md:75; prompts/24_GRIDIRON_DOMAIN_AND_RATINGS.md:256; prompts/24_GRIDIRON_DOMAIN_AND_RATINGS.md:371; docs/reference/12_GRIDIRON.md:61; docs/reference/12_GRIDIRON.md:97
+cmd:twin	5	USED_NOT_IN_CATALOG	twin	prompts/29_TWIN_SCENARIOS_EXPLANATIONS.md:5; prompts/29_TWIN_SCENARIOS_EXPLANATIONS.md:64; prompts/29_TWIN_SCENARIOS_EXPLANATIONS.md:120; prompts/29_TWIN_SCENARIOS_EXPLANATIONS.md:254; prompts/29_TWIN_SCENARIOS_EXPLANATIONS.md:321
+cmd:workforce	5	USED_NOT_IN_CATALOG	workforce	prompts/07_WORKFORCE_AND_POOLS.md:221; prompts/07_WORKFORCE_AND_POOLS.md:222; prompts/07_WORKFORCE_AND_POOLS.md:223; prompts/07_WORKFORCE_AND_POOLS.md:561; prompts/07_WORKFORCE_AND_POOLS.md:562
+cmd:gridiron-week	2	FLAG_NOT_IN_CATALOG	gridiron-week --as-of	prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md:54; prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md:365
+cmd:gridiron-week	1	FLAG_NOT_IN_CATALOG	gridiron-week --enqueue	prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md:54
+cmd:gridiron-week	1	FLAG_NOT_IN_CATALOG	gridiron-week --rebuild	prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md:54
+cmd:benchmark	2	FLAG_NOT_IN_CATALOG	benchmark --complete-scope	prompts/15_WHOLE_FLEET_SCHEDULER.md:118; prompts/15_WHOLE_FLEET_SCHEDULER.md:430
+cmd:benchmark	1	FLAG_NOT_IN_CATALOG	benchmark --purposes	prompts/15_WHOLE_FLEET_SCHEDULER.md:118
+cmd:census	3	USED_NOT_IN_CATALOG	census	prompts/05_SOURCE_CONTRACTS_AND_WIP_CENSUS.md:8; prompts/05_SOURCE_CONTRACTS_AND_WIP_CENSUS.md:66; prompts/05_SOURCE_CONTRACTS_AND_WIP_CENSUS.md:387
+cmd:evaluate	2	FLAG_NOT_IN_CATALOG	evaluate --scope	prompts/22_SCORING_AND_ROLLUPS.md:48; prompts/22_SCORING_AND_ROLLUPS.md:419
+cmd:evaluate	1	FLAG_NOT_IN_CATALOG	evaluate --shift-id	prompts/22_SCORING_AND_ROLLUPS.md:48
+cmd:gridiron-calibrate	3	USED_NOT_IN_CATALOG	gridiron-calibrate	prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md:54; prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md:367; docs/reference/12_GRIDIRON.md:63
+cmd:gridiron-evidence	3	USED_NOT_IN_CATALOG	gridiron-evidence	prompts/24_GRIDIRON_DOMAIN_AND_RATINGS.md:75; prompts/24_GRIDIRON_DOMAIN_AND_RATINGS.md:372; prompts/24_GRIDIRON_DOMAIN_AND_RATINGS.md:373
+tool:tools/benchmark.py	3	TOOL_BUILT_NOT_IN_CATALOG	tools/benchmark.py	prompts/30_SIMULATION_SCALE_PERFORMANCE.md:52
+tool:tools/build_gridiron_demo.py	3	TOOL_BUILT_NOT_IN_CATALOG	tools/build_gridiron_demo.py	prompts/24_GRIDIRON_DOMAIN_AND_RATINGS.md:74; docs/reference/12_GRIDIRON.md:59
+tool:tools/load_source_replica.py	3	TOOL_BUILT_NOT_IN_CATALOG	tools/load_source_replica.py	prompts/05_SOURCE_CONTRACTS_AND_WIP_CENSUS.md:64
+tool:tools/search_budget_study.py	3	TOOL_BUILT_NOT_IN_CATALOG	tools/search_budget_study.py	prompts/30_SIMULATION_SCALE_PERFORMANCE.md:53
+tool:tools/write_source_queries.py	3	TOOL_BUILT_NOT_IN_CATALOG	tools/write_source_queries.py	prompts/05_SOURCE_CONTRACTS_AND_WIP_CENSUS.md:63
+cmd:collect-observations	2	FLAG_NOT_IN_CATALOG	collect-observations --scope	prompts/21_OBSERVATIONS_AND_EXCUSALS.md:58; prompts/21_OBSERVATIONS_AND_EXCUSALS.md:352
+cmd:gridiron-replay	2	USED_NOT_IN_CATALOG	gridiron-replay	prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md:54; prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md:366
+cmd:performance-details	2	USED_NOT_IN_CATALOG	performance-details	prompts/22_SCORING_AND_ROLLUPS.md:48; prompts/22_SCORING_AND_ROLLUPS.md:421
+cmd:publish	2	FLAG_NOT_IN_CATALOG	publish --mode	prompts/19_PUBLICATION_AND_DISPATCH.md:47; prompts/19_PUBLICATION_AND_DISPATCH.md:224
+cmd:recognition	2	USED_NOT_IN_CATALOG	recognition	prompts/23_RECOGNITION_AND_PROGRESSION.md:57; prompts/23_RECOGNITION_AND_PROGRESSION.md:349
+cmd:review-queue	2	USED_NOT_IN_CATALOG	review-queue	prompts/21_OBSERVATIONS_AND_EXCUSALS.md:58; prompts/21_OBSERVATIONS_AND_EXCUSALS.md:353
+cmd:snapshot-graph	2	USED_NOT_IN_CATALOG	snapshot-graph	prompts/11_PRECEDENCE_REWORK_AND_PARTS.md:716; prompts/12_QUALITY_AND_PHASES.md:556
+cmd:dispatch-check	1	FLAG_NOT_IN_CATALOG	dispatch-check --action	prompts/19_PUBLICATION_AND_DISPATCH.md:47
+cmd:mcp-catalog	1	CATALOG_NOT_USED	mcp-catalog	docs/reference/10_PIPELINE_AND_OPERATIONS.md:197
+cmd:plan-of-record	1	USED_NOT_IN_CATALOG	plan-of-record	prompts/21_OBSERVATIONS_AND_EXCUSALS.md:58
+cmd:read-model	1	USED_NOT_IN_CATALOG	read-model	prompts/26_WEB_SHELL_AND_API.md:173
+cmd:retention	1	CATALOG_NOT_USED	retention	docs/reference/10_PIPELINE_AND_OPERATIONS.md:187
+cmd:validate	1	FLAG_NOT_IN_CATALOG	validate --kind	prompts/18_INDEPENDENT_VALIDATOR.md:81

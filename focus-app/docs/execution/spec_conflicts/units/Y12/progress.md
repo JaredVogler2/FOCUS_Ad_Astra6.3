@@ -1,0 +1,3 @@
+- batch1: Evaluation/TeamShiftPerformance status codes + plan CHECK, analytics retention (immutable tables, twin purge kind) recorded (Y12-01..05)
+- batch2: retention floors, evidence purge rule, job record optional, IEReview writer/width, 11 §16 stale, AdditionProposal codes, SQL test grade recorded (Y12-06..13)
+- batch3: DispatchCheck/RepairRequest retention FK (Y12-14); all tables of 12 and 13 YAML checked

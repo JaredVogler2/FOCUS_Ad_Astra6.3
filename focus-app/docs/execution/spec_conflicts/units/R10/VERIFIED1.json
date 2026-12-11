@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 15,
+ "findings_in_ledger": 26,
+ "judged": 16,
+ "notes": "R10-07/08 settled by D-21 (retention deletes only display caches and 90-day evidence): recommend dropping SOURCE_ROWS/TEAM_INFERENCE/DURATION_EVIDENCE from 10 and schema texts; policy retention.unreferenced_source_rows_keep_days cites D-21 wrongly. R10-12 recommend 11 (owns endpoints). Owner questions: R10-09 twin-cell retention kind, R10-10 legal holds.",
+ "partly": 1,
+ "refuted": 0,
+ "unit": "R10",
+ "verdicts_in_ledger": 16
+}

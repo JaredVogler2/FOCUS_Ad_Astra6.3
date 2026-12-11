@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 10,
+ "findings_in_ledger": 14,
+ "judged": 14,
+ "notes": "No entry refuted. 01 is editorial in practice (shorthand for the stage-02 seven-field key), 11 is editorial, 14 is not CANNOT_PASS because prompts 05/06 and A202 restrict the comparison to SNAPSHOT feeds, and in 05 only the zone part stands. 10 needs the owner.",
+ "partly": 4,
+ "refuted": 0,
+ "unit": "R09a",
+ "verdicts_in_ledger": 14
+}

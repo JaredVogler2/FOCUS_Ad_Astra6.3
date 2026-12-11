@@ -1,0 +1,33 @@
+{
+ "complete": true,
+ "coverage": "docs/reference/02_ARCHITECTURE.md §1-§11 line by line: process table vs schema/roles.yaml, schema guide §5, 03 §7 settings (FOCUS_ROLE, secrets, identity providers) and 10 (preflight/pipeline/worker roles, deployment); module map vs 07 §1, 11, 12 §2.1-2.2, 05, 03 consumer modules, D-02; one-shift flow and narrative vs 10 §2.1-§3 steps, needs/after, window, crons, shift policy values; four products vs 07 §7; §6 record classes: every table name checked in schema YAML (all exist), repository protocol vs D-11/prompt 04; §7 web reads vs app_reader grants, views in sql/programmability; §8 read model vs 03_publication.sql (51616/51617, ProjectionManifestSha), retention vs 09_retention.sql and policy keys; §9 grants vs 11 §3.2, headers vs 11 §3.5, personal data vs read-model columns; §10 perf figures vs 04/prompt 17 and policy values; §11 decision ids vs 04 titles; known WB-05, WB-17, WB-33 not re-recorded.",
+ "findings_in_ledger": 6,
+ "golden": [
+  {
+   "match": true,
+   "printed": "S1 06:00-14:30, S2 14:30-23:00, S3 23:00-06:00",
+   "recomputed": "06:00+510=14:30, 14:30+510=23:00, 23:00+420=06:00",
+   "what": "shift ends from start + wall minutes",
+   "where": "02 §4 line 98 vs shift-fixture-v1.json"
+  },
+  {
+   "match": true,
+   "printed": "05:40, 14:10, 22:40",
+   "recomputed": "05:40, 14:10, 22:40",
+   "what": "data cut = shift start - 20 min",
+   "where": "02 §4 line 99"
+  },
+  {
+   "match": true,
+   "printed": "51 s vs 174 s, +0.06%",
+   "recomputed": "0.07/115.82 = 0.060%",
+   "what": "repair cost delta",
+   "where": "02 §10 line 284 vs prompt 17 table"
+  }
+ ],
+ "not_covered": "",
+ "notes": "Six findings: rates role missing from FOCUS_ROLE enum; rates load/verify/show missing from 10 CLI catalog; gridiron identity secret; retention scope (SOURCE_ROWS) vs D-21/02; grace minutes not implementable in usp_PurgePlanReadModel; stager validation input has no schema storage. Page-vs-prompt differences (Services field order in prompt 03, ReadModelRepository module in prompt 26) left to prompt sweeps.",
+ "statements_checked": 160,
+ "unit": "R02",
+ "verdicts_in_ledger": 0
+}

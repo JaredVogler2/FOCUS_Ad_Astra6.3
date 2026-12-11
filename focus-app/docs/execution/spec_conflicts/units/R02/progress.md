@@ -1,0 +1,2 @@
+- done: §2 processes vs roles.yaml/03/10 (findings R02-01..03)
+- done: §1-§11 complete (module map vs 07/11/12, CLI vs 10 §6, steps vs 10 §2, tables vs YAML, SQL names, policy keys, retention, perf) findings R02-04..06

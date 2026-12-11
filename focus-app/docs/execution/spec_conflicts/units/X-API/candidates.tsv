@@ -1,0 +1,17 @@
+group	score	kind	identity	detail	places
+CODE_NOT_IN_52	4	CODE	BUDGET_TOO_LARGE	HTTP error code not in 11 §5.2 / 12 §13	prompts/20_PRESHIFT_PIPELINE.md:230 422 | prompts/20_PRESHIFT_PIPELINE.md:320 422 | docs/reference/10_PIPELINE_AND_OPERATIONS.md:148 422 | docs/reference/10_PIPELINE_AND_OPERATIONS.md:281 422
+KIND_NOT_IN_YAML	2	KIND	dispatch_check	worker kind absent from WorkerRun.Kind list	prompts/26_WEB_SHELL_AND_API.md:180 | docs/reference/11_UI_AND_API.md:292
+KIND_NOT_IN_YAML	2	KIND	disruption_claim	worker kind absent from WorkerRun.Kind list	prompts/26_WEB_SHELL_AND_API.md:179 | docs/reference/11_UI_AND_API.md:287
+KIND_NOT_IN_YAML	2	KIND	reported_observation	worker kind absent from WorkerRun.Kind list	prompts/26_WEB_SHELL_AND_API.md:180 | docs/reference/11_UI_AND_API.md:290
+OP_ATTR	2	OP	get_performance_history	paths=['/performance', '/performance/history'] methods=[]	prompts/22_SCORING_AND_ROLLUPS.md:47 | docs/reference/11_UI_AND_API.md:361
+OP_ATTR	2	OP	get_performance_jobs	paths=['/performance', '/performance/jobs'] methods=[]	prompts/22_SCORING_AND_ROLLUPS.md:47 | docs/reference/11_UI_AND_API.md:363
+OP_ATTR	2	OP	get_performance_rollup	paths=['/performance', '/performance/rollup'] methods=[]	prompts/22_SCORING_AND_ROLLUPS.md:47 | docs/reference/11_UI_AND_API.md:362
+CODE_NOT_IN_52	1	CODE	READ_MODEL_MISSING	HTTP error code not in 11 §5.2 / 12 §13	prompts/26_WEB_SHELL_AND_API.md:270 503
+OP_NO_VIEW	1	OP	get_context	GET /context is read by no view (Reads lists)	docs/reference/11_UI_AND_API.md:305
+OP_NO_VIEW	1	OP	get_pipeline_run	GET /pipeline-runs/{} is read by no view (Reads lists)	docs/reference/11_UI_AND_API.md:309
+OP_NO_VIEW	1	OP	get_plan	GET /plans/{} is read by no view (Reads lists)	docs/reference/11_UI_AND_API.md:306
+OP_NO_VIEW	1	OP	get_run	GET /runs/{} is read by no view (Reads lists)	docs/reference/11_UI_AND_API.md:307
+OP_NO_VIEW	1	OP	get_source_run	GET /source-runs/{} is read by no view (Reads lists)	docs/reference/11_UI_AND_API.md:311
+OP_NO_VIEW	1	OP	list_jobs	GET /jobs is read by no view (Reads lists)	docs/reference/11_UI_AND_API.md:327
+OP_NO_VIEW	1	OP	list_source_runs	GET /source-runs is read by no view (Reads lists)	docs/reference/11_UI_AND_API.md:310
+VIEW_READS	1	VIEW	team-lead	11 only=['/jobs/{}'] 27 only=[]	docs/reference/11_UI_AND_API.md | prompts/27_OPERATIONAL_DASHBOARDS.md

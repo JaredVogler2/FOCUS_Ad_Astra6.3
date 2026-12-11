@@ -1,0 +1,566 @@
+{
+ "X-SET": {
+  "kind": "census",
+  "title": "settings and environment variables",
+  "focus": "Settings and environment variables. Every FOCUS_* name (and any other environment variable) named anywhere, with its default, allowed values, type, whether it is a secret, and which stage defines it; the settings table of docs/reference/03_POLICY_REGISTRY.md section 7 against every prompt and page. Report: different defaults or choices for one setting; names that exist in one list only; a secret treated as plain text in one place; settings a stage reads that no list defines; two names for one setting; stated counts of settings against the rows."
+ },
+ "X-POL": {
+  "kind": "census",
+  "title": "policy keys and restated policy values",
+  "focus": "Policy keys. Every dotted policy key named anywhere (prompts, pages, YAML comments, SQL comments) against fixtures/policies/*.json: keys named that no bundle holds; keys a text gives another value, unit, type or authority label than the bundle; a number in prose that restates a policy value differently (a minute count, a fraction, a weight, a threshold, a band, a cron time, a retention period); keys whose named consumer module differs between places; keys assigned to different bundles in different places; the open_decisions lists of the bundles against docs/reference/03 section 6 and 04; the registry page rows of docs/reference/03 against the bundles row by row (value, unit, authority, consumer). Bundle keys that no page or prompt mentions: list them in one finding only if a page claims every key has a consumer."
+ },
+ "X-CLI": {
+  "kind": "census",
+  "title": "command line across stages",
+  "focus": "Command line. Every CLI command, subcommand, flag, process role, exit code and JSON output key named anywhere ('python -m focus.cli ...', 'focus ...', 'python tools/...', and the catalogs in docs/reference/10_PIPELINE_AND_OPERATIONS.md section 6 and docs/reference/02_ARCHITECTURE.md). Report: commands or flags spelled differently; the same command given different roles, exit codes or outputs; commands a page lists that no stage builds; commands a stage builds that the catalogs lack; process-role lists that differ (names and counts); gate commands that could not run as written (a flag or subcommand no stage defines)."
+ },
+ "X-RC": {
+  "kind": "census",
+  "title": "reason codes, error codes and SQL error numbers",
+  "focus": "Reason codes, error codes and SQL error numbers. Every UPPER_SNAKE reason, gap or error code and every THROW / RAISERROR number (5xxxx) named anywhere (prompts, pages, YAML comments, SQL), with what triggers it, its effect (blocks, information, unknown) and scope, and which stage or object raises it. Report: one code with two meanings or two effects; two codes for one condition; a code a page or prompt uses that a catalog claiming to be complete lacks (docs/reference/09 section 8, docs/reference/11 section 5, docs/reference/06, 07 section 10); a THROW number used for two different conditions; a number a page or prompt cites that the SQL does not raise, or raises with another meaning; HTTP status or exit code given differently for the same error."
+ },
+ "X-API": {
+  "kind": "census",
+  "title": "API operations, MCP tools and UI views",
+  "focus": "API, MCP and views. Every HTTP operation (path, method, operation id, grant, parameters, response fields, source tables), every MCP tool, every UI view id, page and widget named anywhere - docs/reference/11_UI_AND_API.md and 12_GRIDIRON.md against prompts 03, 19, 26, 27, 28, 29 and every other place. Report: different paths, ids, grants, field names, status codes, error codes, envelope keys; different counts of operations, commands or views; views that read operations that do not exist; operations no stage builds; different rules for the same header, token, cursor or cache."
+ },
+ "X-ACC": {
+  "kind": "census",
+  "title": "requirements and acceptance cases across stages",
+  "focus": "Requirements and acceptance cases. Every requirement id (C01..C70) and acceptance case id (A01..A250) wherever it is named: the stage(s) docs/reference/13_ACCEPTANCE_CATALOG.md assigns, the stage prompts whose header or test table claims it, and the expected values each place gives. Report: a case the catalog gives to a stage whose prompt never tests it; a prompt testing a case the catalog gives to another stage; different expected values for the same case; ids used that do not exist; cases no prompt tests; the traceability table of prompts/31_ACCEPTANCE_RELEASE_OPERATIONS.md and the stage table of prompts/README.md against the catalog and against each prompt's own header line (Needs, Requirement IDs, Acceptance cases)."
+ },
+ "X-DEC": {
+  "kind": "census",
+  "title": "decisions and open questions wherever cited",
+  "focus": "Decisions and open questions. Every decision or question id (D-nn, OD-nn, DEC-nn, R-nn, L-nn, X-nn, Q nn, SP-..., P-nn, and the C-nn conflict ids of docs/reference/12_GRIDIRON.md section 17) wherever it is named, with the status and wording given there, against docs/reference/04_DECISIONS_AND_LESSONS.md (and pages 12 and 15 for their own ids). Report: an id cited that does not exist; a decision described differently from the register; an item open in the register but treated as decided in a prompt, page, bundle or YAML comment, or the reverse; a superseded rule still stated as current; two different defaults for the same open question; wrong id ranges or 'next free number' statements."
+ },
+ "X-NUM": {
+  "kind": "census",
+  "title": "counts and totals",
+  "focus": "Counts and totals. Every sentence anywhere in the specification that states how many of something there are - tables, views, procedures, triggers, columns, schemas, roles, policy keys per bundle and in total, settings, datasets, feeds, stages, requirements, acceptance cases, API operations (reads, commands), UI views, MCP tools, constraints, validator checks, reason codes, fixtures, rate rows, operators, customer codes, disruption causes, tests, lines, pages - against the actual count (count it yourself from the files: schema/object_allowlist.json, the YAML, the policy bundles, the CSVs, the rows of the tables on the pages; 'python3 tools/schema_tool.py check' may be run: it only reads) and against every other sentence that states the same count."
+ },
+ "X-MOD": {
+  "kind": "census",
+  "title": "application modules and files across stages",
+  "focus": "Modules and files of the application. Every application file path named anywhere (focus/..., tools/..., tests/..., app.py, pyproject.toml, docs/execution/..., evidence/..., config/..., fixtures/..., templates and static files) with: which stage prompt creates it (its Deliverables section and its header line 'Produces'), which prompts and pages say which stage owns it. Report: a file two stages both create; a file a prompt or page attributes to a different stage than the one whose deliverables list it; a file other prompts import or rely on that no stage creates; two different paths for the same thing; the module tree of docs/reference/02_ARCHITECTURE.md against the deliverables of every prompt."
+ },
+ "X-TEST": {
+  "kind": "census",
+  "title": "tests, gates and evidence conventions",
+  "focus": "Tests, gates and evidence. Every test file path and test name, pytest marker, gate command, CI job, evidence path and STATUS.json / PROGRESS.md / DECISIONS.md convention named anywhere (prompts 00, 01, 31, prompts/README.md, AGENTS.md, docs/reference/10 section 7 and sections 9 and 11 of every prompt). Report: one test file two stages both create; gate commands that use files, markers or options no stage creates; different rules for the same register file; CI jobs described differently; test names a later prompt or page cites that the owning prompt names differently; status values or stage-gate rules stated differently."
+ },
+ "X-FIX": {
+  "kind": "census",
+  "title": "fixtures and test data across stages",
+  "focus": "Fixtures and test data. Every fixture, scenario, seed, cut date, demo scope key, synthetic line number, persona, demo id and expected fixture result named anywhere (docs/reference/14_SYNTHETIC_FIXTURES.md and every prompt and page), and which stage builds each fixture builder. Report: different seeds, dates, sizes, names, scope keys or expected results for the same fixture; a fixture a stage needs before the stage that builds it; fixture builders attributed to two stages; fixture facts that contradict the rules they are meant to show."
+ },
+ "WB": {
+  "kind": "legacy",
+  "title": "earlier cross-check of the reference pages (to be re-established with exact quotes)",
+  "source": "legacy/WB_raw.json"
+ },
+ "R00": {
+  "kind": "reference",
+  "title": "index, glossary and the top-level guides",
+  "files": [
+   "docs/reference/00_INDEX.md",
+   "docs/reference/01_GLOSSARY.md",
+   "AGENTS.md",
+   "CLAUDE.md",
+   "README.md",
+   "prompts/README.md"
+  ],
+  "focus": "every glossary definition against the page that owns the term; the stage list, stage titles and the 'needs' chain in prompts/README.md against each prompt's own header; every count and every 'non-negotiable' in AGENTS.md and README.md against the pages they summarize."
+ },
+ "R02": {
+  "kind": "reference",
+  "title": "architecture",
+  "files": [
+   "docs/reference/02_ARCHITECTURE.md"
+  ],
+  "focus": "process roles and their SQL logins against schema/roles.yaml and page 10; the module tree against page 11 and page 12; the CLI list against page 10 section 6; the pipeline steps against page 10."
+ },
+ "R03": {
+  "kind": "reference",
+  "title": "policy registry",
+  "files": [
+   "docs/reference/03_POLICY_REGISTRY.md"
+  ],
+  "focus": "every key's value, unit, authority and consumer module against the bundles and against the page that owns the rule (05, 06, 07, 08, 10, 12); the settings table of section 7 against pages 02, 10, 11 and 12; open-decision lists against page 04; every count the page states.",
+  "also": [
+   "fixtures/policies/rebuild-v1.json",
+   "fixtures/policies/shift-fixture-v1.json",
+   "fixtures/policies/grading-demo-v1.json",
+   "fixtures/policies/gridiron-v1.json"
+  ]
+ },
+ "R04": {
+  "kind": "reference",
+  "title": "decisions and lessons",
+  "files": [
+   "docs/reference/04_DECISIONS_AND_LESSONS.md"
+  ],
+  "focus": "every decision (D-, OD-, DEC-, R-, L-, X-, Q-) against the pages and policy bundles that implement it: is a decided rule stated differently elsewhere; is an open item treated as decided elsewhere, or a decided one as open; does a default the page gives for an open question differ from the bundle value or from another page; are superseded rules still stated as current anywhere in docs/reference."
+ },
+ "R05": {
+  "kind": "reference",
+  "title": "economic objective",
+  "files": [
+   "docs/reference/05_ECONOMIC_OBJECTIVE.md"
+  ],
+  "focus": "every formula and every test vector of section 10 recomputed; the comparator levels against policy key objective.order and page 06; the inputs of section 3 against page 09 section 6 and schema/tables/07_focus_snapshot_economics.yaml; the status fields of section 9 against pages 10 and 11; criticality (section 8) against pages 08 and 15.",
+  "also": [
+   "fixtures/economics/README.md"
+  ]
+ },
+ "R06": {
+  "kind": "reference",
+  "title": "scheduling constraints",
+  "files": [
+   "docs/reference/06_SCHEDULING_CONSTRAINTS.md"
+  ],
+  "focus": "every constraint G00..G32 and validator check V1..V9 and extended check against pages 05, 07, 08, 10 and 13 and against the policy keys (minutes, fractions, caps, cutoffs) in fixtures/policies; reason codes against page 09 section 8; cycle and quarantine rules against page 09 and schema/tables/05_focus_snapshot_work.yaml."
+ },
+ "R07a": {
+  "kind": "reference",
+  "title": "certification and eligibility, sections 0-7",
+  "files": [
+   "docs/reference/07_CERTIFICATION_AND_ELIGIBILITY.md"
+  ],
+  "focus": "source tables and columns against schema/tables/01_source_web_app.yaml, 02_landing_supplemental_feeds.yaml and 06_focus_snapshot_workforce.yaml column by column; pool and activation numbers against the bundles and page 06; team inference THROW numbers against sql/programmability/07_workforce_eligibility.sql.",
+  "range": "1-414"
+ },
+ "R07b": {
+  "kind": "reference",
+  "title": "certification and eligibility, sections 8-14",
+  "files": [
+   "docs/reference/07_CERTIFICATION_AND_ELIGIBILITY.md"
+  ],
+  "focus": "the SQL objects and example queries of section 9 against sql/programmability/07_workforce_eligibility.sql, sql/tests/07_eligibility_test.sql and schema/tables/06_focus_snapshot_workforce.yaml; every worked example of section 11 recomputed; reason codes of section 10 against page 09 section 8 and page 06; policy keys and case ids of section 12 against the bundles and page 13.",
+  "range": "415-805"
+ },
+ "R08": {
+  "kind": "reference",
+  "title": "scoring and performance",
+  "files": [
+   "docs/reference/08_SCORING_AND_PERFORMANCE.md"
+  ],
+  "focus": "the formula and every vector of section 15 recomputed with exact fractions; policy keys against fixtures/policies/grading-demo-v1.json; storage against schema/tables/11_focus_observations.yaml and 12_focus_performance.yaml and sql/programmability/05_observations.sql and 06_evaluation.sql (THROW numbers, guards); the plan-of-record rule against pages 02, 10 and 13; disruption causes and feeds against page 09 section 7; rollups against page 11."
+ },
+ "R09a": {
+  "kind": "reference",
+  "title": "data sources, sections 1-4 (first part)",
+  "files": [
+   "docs/reference/09_DATA_SOURCES.md"
+  ],
+  "focus": "the dataset index of section 3 (ids, names, source objects, keys, required or optional, consumer) against the per-dataset contracts of section 4 and against schema/tables/01_source_web_app.yaml and 02_landing_supplemental_feeds.yaml; the global rules of section 2 (time zones, dates, keys, duplicates) against pages 05, 07, 10 and the bundles; every count.",
+  "range": "1-330"
+ },
+ "R09b": {
+  "kind": "reference",
+  "title": "data sources, section 4 (rest)",
+  "files": [
+   "docs/reference/09_DATA_SOURCES.md"
+  ],
+  "focus": "each dataset contract column by column against schema/tables/01_source_web_app.yaml and 02_landing_supplemental_feeds.yaml (names, types, lengths, nullability, keys) and against the page that consumes it (06, 07, 08); every reason code a contract names against section 8 and pages 05-07.",
+  "range": "331-686"
+ },
+ "R09c": {
+  "kind": "reference",
+  "title": "data sources, sections 5-11",
+  "files": [
+   "docs/reference/09_DATA_SOURCES.md"
+  ],
+  "focus": "the staging contract against schema/tables/02_landing_supplemental_feeds.yaml; the economics flow of section 6 step by step against page 05, schema/tables/07_focus_snapshot_economics.yaml and sql/programmability/12_economics.sql; observation feeds against page 08 and schema/tables/11_focus_observations.yaml; the gap and reason code catalog of section 8 (code, scope, effect) against the bundles' open_decisions, page 04, page 05 section 9 and page 06.",
+  "range": "687-972"
+ },
+ "R10": {
+  "kind": "reference",
+  "title": "pipeline and operations",
+  "files": [
+   "docs/reference/10_PIPELINE_AND_OPERATIONS.md"
+  ],
+  "focus": "cron times, the 20-minute window and its end, step budgets, lease, retry and alert numbers against the bundles and page 03; the step list and step dependencies against page 02; the CLI catalog of section 6 (commands, flags, roles, exit codes) against page 02; SQL objects against schema/tables/04_focus_source_runs.yaml, 09_focus_publication.yaml and sql/programmability/02_source_runs.sql, 03_publication.sql; 'accepted' versus 'finalized' wording everywhere."
+ },
+ "R11a": {
+  "kind": "reference",
+  "title": "UI and API, sections 1-7",
+  "files": [
+   "docs/reference/11_UI_AND_API.md"
+  ],
+  "focus": "the operation registry: every count the page states against the rows actually listed; each operation's path, id, grant, parameters, fields and source tables against schema/tables/09_focus_publication.yaml and the other read-model tables; roles and grants of section 3 against schema/roles.yaml and page 02; error and reason codes of section 5; the command list of section 6 against page 10 and page 03 (budgets).",
+  "range": "1-382"
+ },
+ "R11b": {
+  "kind": "reference",
+  "title": "UI and API, sections 8-16",
+  "files": [
+   "docs/reference/11_UI_AND_API.md"
+  ],
+  "focus": "the view registry: counts stated against the views actually defined; each view's reads against the operations of section 7; audiences against the grants of section 3; MCP section against page 02 and the settings in page 03 section 7; the test matrix of section 15 against page 13; Gridiron views and operations against page 12 sections 13-14.",
+  "range": "383-704"
+ },
+ "R12a": {
+  "kind": "reference",
+  "title": "Gridiron, sections 1-8",
+  "files": [
+   "docs/reference/12_GRIDIRON.md"
+  ],
+  "focus": "rules G1..G11, modes and gates, identity, weeks, canonical input views, attribute model and rating arithmetic (recompute every example) against fixtures/policies/gridiron-v1.json, schema/tables/14_gridiron.yaml, sql/programmability/08_gridiron.sql and page 08 (the canonical score functions it may import).",
+  "range": "1-393"
+ },
+ "R12b": {
+  "kind": "reference",
+  "title": "Gridiron, sections 9-12",
+  "files": [
+   "docs/reference/12_GRIDIRON.md"
+  ],
+  "focus": "the simulation engine: seed derivation, SplitMix64 vectors, probabilities, guards and stat codes recomputed where printed; schedule, standings, playoffs and awards arithmetic; the weekly worker against page 10; every SQL object, count and error number of section 12 against schema/tables/14_gridiron.yaml, sql/programmability/08_gridiron.sql, sql/programmability/01_append_only_triggers.sql and sql/tests/10_gridiron_test.sql.",
+  "range": "394-650"
+ },
+ "R12c": {
+  "kind": "reference",
+  "title": "Gridiron, sections 13-18",
+  "files": [
+   "docs/reference/12_GRIDIRON.md"
+  ],
+  "focus": "API operations and views against page 11; every policy key row of section 15 against fixtures/policies/gridiron-v1.json and page 03; tests, fixtures and case ids of section 16 against pages 13 and 14; the conflict table of section 17 and the producer dependencies of section 18 against the schema YAML, roles.yaml and page 08.",
+  "range": "651-937"
+ },
+ "RSG": {
+  "kind": "reference",
+  "title": "schema guide and dictionary index",
+  "files": [
+   "docs/sql/00_SCHEMA_GUIDE.md",
+   "docs/sql/INDEX.md"
+  ],
+  "focus": "docs/sql/00_SCHEMA_GUIDE.md is hand-written: every convention, count, id format, role name and object inventory it states against schema/focus_schema.yaml, schema/tables/*.yaml, schema/roles.yaml, schema/object_allowlist.json and the reference pages 02 and 10; 'python3 tools/schema_tool.py check' may be run (it only reads): compare its counts with every count the guide and the pages state."
+ },
+ "R13a": {
+  "kind": "reference",
+  "title": "acceptance catalog, requirements C01-C70",
+  "files": [
+   "docs/reference/13_ACCEPTANCE_CATALOG.md"
+  ],
+  "focus": "each requirement's wording and numbers against the page that owns the rule (05, 06, 07, 08, 10, 11, 12) and the bundles; the stages each requirement names against prompts/README.md; the case ids each requirement lists against Part 2 (cases that do not exist, cases whose stage differs, cases tied to no requirement).",
+  "range": "1-82"
+ },
+ "R13b": {
+  "kind": "reference",
+  "title": "acceptance catalog, cases A01-A100",
+  "files": [
+   "docs/reference/13_ACCEPTANCE_CATALOG.md"
+  ],
+  "focus": "each case's expected values recomputed and compared with the page that owns the rule and with the bundles; the stage each case names against prompts/README.md; 'acceptance' versus 'finalize' for the window and the plan of record; ids, THROW numbers and reason codes against the schema, the SQL and pages 05-12.",
+  "range": "83-213"
+ },
+ "R13c": {
+  "kind": "reference",
+  "title": "acceptance catalog, cases A101-A250",
+  "files": [
+   "docs/reference/13_ACCEPTANCE_CATALOG.md"
+  ],
+  "focus": "each case's expected values recomputed and compared with the page that owns the rule and with the bundles; THROW numbers, constraint names, role names and columns against schema/tables/*.yaml, schema/roles.yaml, sql/programmability/*.sql and sql/tests/*.sql; rate-table counts against fixtures/economics/*.csv (recount).",
+  "range": "214-331"
+ },
+ "R14": {
+  "kind": "reference",
+  "title": "synthetic fixtures",
+  "files": [
+   "docs/reference/14_SYNTHETIC_FIXTURES.md"
+  ],
+  "focus": "fixture names, seeds, cut dates, line numbers, counts and expected results against pages 05, 06, 07, 08, 10, 12 and 13; the customer and model mix and unpriced pairs against fixtures/economics/*.csv (recount); pool tables against page 07; scale fleet sizes against page 13 and the bundles.",
+  "also": [
+   "fixtures/economics/README.md"
+  ]
+ },
+ "R15": {
+  "kind": "reference",
+  "title": "scoring policy decision record",
+  "files": [
+   "docs/reference/15_SCORING_POLICY_DECISION.md"
+  ],
+  "focus": "what the page says is adopted (R-16) versus proposed (OD-21) against page 04, page 08, fixtures/policies/grading-demo-v1.json and page 03; every number, band, threshold and worked example recomputed; the implementation plan by stage against prompts/README.md; cases A128-A136 against page 13."
+ },
+ "R16": {
+  "kind": "reference",
+  "title": "scoring lab testing guide",
+  "files": [
+   "docs/reference/16_SCORING_LAB_TESTING_GUIDE.md"
+  ],
+  "focus": "candidate methods, axioms, metrics, thresholds and decision rules against page 15, page 08, fixtures/policies/grading-demo-v1.json and page 13 cases A128-A136; module and file names of section 11 against pages 02 and 15; every number and worked example recomputed."
+ },
+ "Q02": {
+  "kind": "sql",
+  "title": "source runs and snapshot work procedures",
+  "files": [
+   "sql/programmability/02_source_runs.sql",
+   "sql/tests/01_source_runs_test.sql",
+   "sql/tests/05_snapshot_work_test.sql",
+   "sql/tests/06_snapshot_work_milestones_test.sql"
+  ],
+  "focus": "run states, leases, heads and the readiness-gap rows against docs/reference/10_PIPELINE_AND_OPERATIONS.md, 09_DATA_SOURCES.md and 02_ARCHITECTURE.md.",
+  "also": [
+   "schema/tables/04_focus_source_runs.yaml",
+   "schema/tables/05_focus_snapshot_work.yaml",
+   "schema/tables/03_focus_control.yaml"
+  ]
+ },
+ "Q03": {
+  "kind": "sql",
+  "title": "publication and commitments procedures",
+  "files": [
+   "sql/programmability/03_publication.sql",
+   "sql/programmability/04_commitments.sql",
+   "sql/tests/02_publication_test.sql",
+   "sql/tests/03_commitments_outbox_test.sql"
+  ],
+  "focus": "stage, sign, accept, read model, finalize: the order, who may execute each, what moves the head, PolicyId and PolicySha parameters, FinalizedAtUtc and AcceptedAtUtc - against docs/reference/02, 05, 10 and 11; the commitment and outbox rules against docs/reference/06 and 10.",
+  "also": [
+   "schema/tables/08_focus_planning.yaml",
+   "schema/tables/09_focus_publication.yaml",
+   "schema/tables/10_focus_commitments.yaml"
+  ]
+ },
+ "Q05": {
+  "kind": "sql",
+  "title": "observation procedures",
+  "files": [
+   "sql/programmability/05_observations.sql",
+   "sql/tests/09_observations_scoring_test.sql"
+  ],
+  "focus": "feed receipts, coverage states, claims, excusal review (self review), verification guards and their THROW numbers against docs/reference/08_SCORING_AND_PERFORMANCE.md, 09_DATA_SOURCES.md section 7 and 13_ACCEPTANCE_CATALOG.md cases A121-A127.",
+  "also": [
+   "schema/tables/11_focus_observations.yaml",
+   "schema/tables/02_landing_supplemental_feeds.yaml"
+  ]
+ },
+ "Q06": {
+  "kind": "sql",
+  "title": "evaluation, analytics and retention procedures",
+  "files": [
+   "sql/programmability/06_evaluation.sql",
+   "sql/programmability/10_analytics.sql",
+   "sql/programmability/09_retention.sql",
+   "sql/tests/09_observations_scoring_test.sql"
+  ],
+  "focus": "goal freezing, the plan of record, evaluation writes, job outcome records and their guards (THROW 518xx) against docs/reference/08_SCORING_AND_PERFORMANCE.md and 13_ACCEPTANCE_CATALOG.md; retention periods and what may be purged against docs/reference/02, 08, 10 and 12 and the policy bundles.",
+  "also": [
+   "schema/tables/12_focus_performance.yaml",
+   "schema/tables/13_focus_analytics.yaml",
+   "schema/tables/11_focus_observations.yaml"
+  ]
+ },
+ "Q07": {
+  "kind": "sql",
+  "title": "workforce, eligibility and duration procedures",
+  "files": [
+   "sql/programmability/07_workforce_eligibility.sql",
+   "sql/programmability/11_durations.sql",
+   "sql/tests/07_eligibility_test.sql",
+   "sql/tests/11_duration_parity_test.sql"
+  ],
+  "focus": "team inference, certificate holdings, requirement bundles and the eligibility views against docs/reference/07_CERTIFICATION_AND_ELIGIBILITY.md (its section 9 SQL and section 11 examples); duration statistics (percentiles, mean, rounding, parity tolerance) against docs/reference/06 and 09 and the bundles.",
+  "also": [
+   "schema/tables/06_focus_snapshot_workforce.yaml",
+   "schema/tables/05_focus_snapshot_work.yaml"
+  ]
+ },
+ "Q08": {
+  "kind": "sql",
+  "title": "Gridiron procedures",
+  "files": [
+   "sql/programmability/08_gridiron.sql",
+   "sql/tests/10_gridiron_test.sql"
+  ],
+  "focus": "every procedure, view and guard against docs/reference/12_GRIDIRON.md section 12 and the sections it implements: names, parameters, the error numbers 52001-52071, week states, retention periods, what the canonical views expose and to which role.",
+  "also": [
+   "schema/tables/14_gridiron.yaml"
+  ]
+ },
+ "Q12": {
+  "kind": "sql",
+  "title": "economics rate table procedures and seed",
+  "files": [
+   "sql/programmability/12_economics.sql",
+   "sql/seed/01_airline_economic_proxy.sql",
+   "sql/tests/12_economics_rate_table_test.sql",
+   "sql/tests/08_landing_economics_test.sql"
+  ],
+  "focus": "load, activate and verify of the rate table, the views over the active revision, the rate-table check on the snapshot economics row - against docs/reference/05_ECONOMIC_OBJECTIVE.md, 09_DATA_SOURCES.md section 6, 13_ACCEPTANCE_CATALOG.md cases A201-A212 and fixtures/economics/*.csv (recount rows, operators, customer codes, extremes).",
+  "also": [
+   "schema/tables/07_focus_snapshot_economics.yaml",
+   "schema/tables/01_source_web_app.yaml",
+   "fixtures/economics/README.md"
+  ]
+ },
+ "Q90": {
+  "kind": "sql",
+  "title": "roles, grants and append-only guards",
+  "files": [
+   "schema/roles.yaml",
+   "sql/programmability/90_roles_and_grants.sql",
+   "sql/tests/04_grants_test.sql",
+   "sql/programmability/01_append_only_triggers.sql"
+  ],
+  "focus": "what each page (docs/reference/02, 08, 10, 11, 12 and docs/sql/00_SCHEMA_GUIDE.md) and each stage prompt says a role may read, write or execute, against roles.yaml and the generated grants (role names, counts of roles, denied columns, who may accept or finalize a plan, who may load rates, what the web reader may never read); which tables the pages call immutable or append-only against the lifecycle in the YAML and the generated triggers (and their THROW numbers).",
+  "also": [
+   "schema/focus_schema.yaml",
+   "docs/sql/00_SCHEMA_GUIDE.md"
+  ]
+ },
+ "Y01": {
+  "kind": "schema",
+  "title": "source tables (WEB_APP, IE787)",
+  "files": [
+   "schema/tables/01_source_web_app.yaml"
+  ],
+  "focus": "every source table and column against docs/reference/09_DATA_SOURCES.md sections 3 and 4 (names, types, lengths, nullability, keys, which dataset reads it) and docs/reference/07 section 2."
+ },
+ "Y02": {
+  "kind": "schema",
+  "title": "landing tables for supplemental feeds",
+  "files": [
+   "schema/tables/02_landing_supplemental_feeds.yaml"
+  ],
+  "focus": "every landing table and column against docs/reference/09_DATA_SOURCES.md sections 5 and 7 and docs/reference/08 (observation feeds, receipts, coverage states) and docs/reference/07 (certificate feeds)."
+ },
+ "Y03": {
+  "kind": "schema",
+  "title": "control and source-run tables",
+  "files": [
+   "schema/tables/03_focus_control.yaml",
+   "schema/tables/04_focus_source_runs.yaml",
+   "schema/focus_schema.yaml"
+  ],
+  "focus": "policy, heads, pipeline runs, steps, leases, worker runs, readiness gaps and outbox against docs/reference/02, 03 and 10: statuses and CHECK lists, role lists, step names, id formats, what is immutable."
+ },
+ "Y05": {
+  "kind": "schema",
+  "title": "snapshot work tables",
+  "files": [
+   "schema/tables/05_focus_snapshot_work.yaml"
+  ],
+  "focus": "aircraft census, jobs, phases, edges, rework links, release milestones, part shortages, duration episodes and statistics, calendars and control-station facts against docs/reference/06, 09 and 10: dispositions and reason codes, phase kinds, edge kinds, statistic names, rounding, what a cycle does to a job."
+ },
+ "Y06": {
+  "kind": "schema",
+  "title": "snapshot workforce tables",
+  "files": [
+   "schema/tables/06_focus_snapshot_workforce.yaml"
+  ],
+  "focus": "people, teams, pools, availability, certificate holdings, requirement bundles and eligibility against docs/reference/07 (column by column, state lists, reason codes) and docs/reference/06 (activation cap, shifts)."
+ },
+ "Y07": {
+  "kind": "schema",
+  "title": "economics, planning and commitment tables",
+  "files": [
+   "schema/tables/07_focus_snapshot_economics.yaml",
+   "schema/tables/08_focus_planning.yaml",
+   "schema/tables/10_focus_commitments.yaml"
+  ],
+  "focus": "the per-aircraft economics row, the stored rate table, candidate plans, plan stages and commitments against docs/reference/05, 06, 09 section 6 and 10: statuses, reason codes, id formats, what is signed, what is immutable."
+ },
+ "Y09": {
+  "kind": "schema",
+  "title": "publication and read-model tables",
+  "files": [
+   "schema/tables/09_focus_publication.yaml"
+  ],
+  "focus": "published plans, plan heads and their history, the read-model tables, manifests and dispatch checks against docs/reference/02, 10 and 11 (which operation reads which table and column; the plan of record; accepted versus finalized; what the web may read)."
+ },
+ "Y11": {
+  "kind": "schema",
+  "title": "observation tables",
+  "files": [
+   "schema/tables/11_focus_observations.yaml"
+  ],
+  "focus": "observation runs, heads, feed receipts, claims, decision units, excusals, disruptions and verification against docs/reference/08_SCORING_AND_PERFORMANCE.md and 09_DATA_SOURCES.md section 7: feed names, coverage states, cause lists, review states, who writes, what is immutable, THROW numbers named in comments."
+ },
+ "Y12": {
+  "kind": "schema",
+  "title": "performance and analytics tables",
+  "files": [
+   "schema/tables/12_focus_performance.yaml",
+   "schema/tables/13_focus_analytics.yaml"
+  ],
+  "focus": "goals, goal units, evaluations, team-shift performance, rollups, job outcome records, recognition and progression, twin and scenario tables against docs/reference/08, 11, 15 and the grading bundle: component names, statuses, rounding, bands, retention, what is frozen when, tier columns."
+ },
+ "Y14": {
+  "kind": "schema",
+  "title": "Gridiron tables",
+  "files": [
+   "schema/tables/14_gridiron.yaml"
+  ],
+  "focus": "every Gridiron table and view against docs/reference/12_GRIDIRON.md: counts of tables, views, procedures and triggers; id prefixes; state lists; rating precision and bounds; retention; which canonical views exist and what they expose; error numbers named in comments."
+ },
+ "SC": {
+  "kind": "legacy",
+  "title": "the two conflicts recorded on 2026-12-04 before the full check (SC-01, SC-02)",
+  "files": []
+ },
+ "SA": {
+  "kind": "legacy",
+  "title": "differences noticed while answering the owner's economics addendum of 2026-12-04",
+  "files": [
+   "docs/reference/04_DECISIONS_AND_LESSONS.md",
+   "docs/reference/09_DATA_SOURCES.md",
+   "docs/reference/11_UI_AND_API.md",
+   "prompts/27_OPERATIONAL_DASHBOARDS.md",
+   "fixtures/economics/airline_economic_proxy.csv"
+  ]
+ },
+ "SJ": {
+  "kind": "legacy",
+  "title": "differences that readers and judges mentioned in their notes but had not recorded (completeness pass)",
+  "files": []
+ },
+ "X-FIX2": {
+  "kind": "reference",
+  "title": "synthetic fixtures against the stage prompts that use them (the part the fixtures census X-FIX did not reach)",
+  "files": [
+   "docs/reference/14_SYNTHETIC_FIXTURES.md"
+  ],
+  "focus": "This unit completes the fixtures census X-FIX, which reported three parts as not covered. Work through exactly these, line by line: (1) section 4 of the page (the certification holdings table and every person, team, certificate, date and expected eligibility result in it) against prompts/08_*.md (its rules, examples, tests and expected results) and docs/reference/07_CERTIFICATION_AND_ELIGIBILITY.md (its cases and worked examples); (2) section 5 (job facts: every job, line, predecessor / successor link, rework link, shortage, milestone, duration and expected result) against prompts/11_*.md and prompts/12_*.md (examples, tests, expected results); (3) section 7 (commitment deltas, and the ten-job / 1,000-minute goal fixtures with every expected number) against prompts/16_*.md and prompts/22_*.md and docs/reference/08_SCORING_AND_PERFORMANCE.md. FOR THIS UNIT the general instruction that disagreements with a stage prompt are left to the prompt sweeps does NOT apply: a difference between the fixtures page and one of these prompts is exactly what is wanted, with the prompt as side B. Recompute every expected value the page or the prompt prints for these fixtures. Before recording, run the list command for units X-FIX, R14, P08, P11, P12, P16 and P22 once and do not record again what they already hold.",
+  "range": "sections 4, 5 and 7"
+ },
+ "T01": {
+  "kind": "reference",
+  "title": "the specification's own tools, CI workflow and data files, against what the pages and prompts say about them",
+  "files": [
+   "tools/schema_tool.py",
+   "tools/economics_seed.py",
+   "tools/verify_sql_server.sh",
+   ".github/workflows/verify-spec.yml",
+   "schema/object_allowlist.json",
+   "fixtures/economics/customer_operator_map.csv",
+   "fixtures/economics/ticket_revenue_proxy.csv",
+   "fixtures/economics/airline_economic_proxy.csv",
+   "fixtures/economics/README.md"
+  ],
+  "focus": "These files are the specification's own tools, its CI workflow and its data files - not pages - and no other unit owned them. Read each of them completely (the two CSV data files and the allowlist JSON: read their structure and count their rows with a few lines of python rather than line by line). For every behaviour of a tool - sub-commands, arguments, flags, defaults, exit codes, environment variables, the files it reads and writes, the names and headers of the files it generates, the checks it makes and the messages it prints, the SQL Server image and version, the database name it drops and recreates, the order in which it installs DDL, programmability and seed files and runs the SQL tests, what it treats as a failure - find every place in the specification that says what the tool does, takes, checks or produces (AGENTS.md, CLAUDE.md, README.md, docs/sql/00_SCHEMA_GUIDE.md, docs/reference pages - especially 00, 02, 05, 09 (rate table and seed), 10 (CLI and CI sections) and 13 - and the stage prompts, especially 00, 01, 04, 05, 06, 14, 20 and 31; grep the tool name, each sub-command and each generated file name) and compare. Compare the CI workflow's triggers, jobs, steps, versions and commands with what pages and prompts say CI runs. Compare the allowlist's object list and counts with the schema guide and README counts, and the economics data files' columns, row counts, keys and notes with fixtures/economics/README.md, docs/reference/05, 09 and 14, sql/seed and tools/economics_seed.py. FOR THIS UNIT the general instruction that disagreements with a stage prompt are left to the prompt sweeps does NOT apply: a difference between a tool, the workflow or a data file and a prompt is in scope, with the prompt as side B. Before recording, run the list command for units X-CLI, X-TEST, R00, Q12, Q90 and SA once and do not record again what they already hold. Do not run tools/verify_sql_server.sh or 'schema_tool.py generate' (reading them is enough); 'python3 tools/schema_tool.py check' and 'python3 tools/economics_seed.py --check' are read-only and may be run."
+ },
+ "X-API2": {
+  "kind": "reference",
+  "title": "the data keys of every read operation against the stored columns they are served from (the part the API census X-API did not reach)",
+  "files": [
+   "docs/reference/11_UI_AND_API.md"
+  ],
+  "range": "sections 6 and 7 (lines 271-382), with sections 12 and 13 for the per-view read lists",
+  "focus": "This unit completes the API census X-API, which compared the data keys of the read operations with the stored read models only by spot checks. Work through section 7 of the page operation by operation, and section 6 command by command. For EVERY data key in an operation's data shape (the text in braces and brackets of each row) find the read-model table or view the page, the schema YAML (purpose / readers text) or the building prompt (26, 27, 28, 29) says the operation is served from - schema/tables/05..14 YAML and the views in sql/programmability - and compare field by field: is there a stored column or a stated computation for the key (kind MISSING when the page says a key is read from a named table that has no such column and no place says how it is computed); name and meaning; unit (cents or dollars, minutes or seconds, UTC or site time, ratio or percent, basis points); type and length (a string the API allows longer than the column stores; an integer the API allows fractional); nullability and the stated data state when absent; enumerations (the key's state list against the column's CHECK list); pagination and sort keys against the table's keys and indexes; the reader role's grants for that object (schema/roles.yaml, sql/programmability/90_roles_and_grants.sql). Then the simulation operations (/api/v1/sim/* and section 7.7): compare every place that defines them (page 11, page 16, prompts 29 and 30, page 12 for Gridiron). FOR THIS UNIT the general instruction that disagreements with a stage prompt are left to the prompt sweeps does NOT apply: a difference between the page and prompts 26-30 about an operation's data keys is in scope, with the prompt as side B. Before recording, run the list command for units X-API, R11a, R11b, P26, P27, P28 and P29 once and do not record again what they already hold."
+ },
+ "X-ACC2": {
+  "kind": "reference",
+  "title": "the case register of the release stage, case by case (the part the acceptance census did not reach)",
+  "files": [
+   "prompts/31_ACCEPTANCE_RELEASE_OPERATIONS.md"
+  ],
+  "range": "section 6.6 (lines 174-366) and section 6.7 (lines 367-393)",
+  "focus": "This unit completes the acceptance census X-ACC and the sweep of prompt 31, which checked the stage ownership of each case mechanically but not the other columns case by case. Work through the case register of section 6.6 row by row (every case A-nnn) and the go-live gate register of section 6.7. For each case compare: (1) the register's evidence kind (what kind of proof: unit test, SQL test, integration test, benchmark, review artifact, live observation) and its live-gate column with the text of the case in docs/reference/13_ACCEPTANCE_CATALOG.md (what the case needs: fixture data or live data, a SQL Server, a measured time, an owner approval) - a case the register marks as provable on fixtures while the catalog or the owning page says it needs live data or an owner decision, or the reverse, is a finding; (2) the register row with the tests table (section 9, 'Tests to write') and the acceptance gate (section 11) of the owning stage prompt: is there a test carrying that case id, is it the kind of test the register says, does the owning prompt mark the case as groundwork / partial / live-only where the register says proven at that stage; (3) each live gate id used in section 6.6 with section 6.7 (does the gate exist, does its description fit the cases that wait for it) and with the go-live gates named in docs/reference/04 (open decisions OD-nn), 10 and 13. FOR THIS UNIT the general instruction that disagreements with a stage prompt are left to the prompt sweeps does NOT apply: prompt-versus-prompt differences about a case are in scope. Before recording, run the list command for units X-ACC, X-TEST, P31 and R13a, R13b, R13c once and do not record again what they already hold. Stage ownership differences (which stage a case belongs to) are already recorded: skip them."
+ },
+ "SK": {
+  "kind": "legacy",
+  "title": "differences that later judges and readers mentioned in their notes but had not recorded (second completeness pass)",
+  "files": []
+ }
+}

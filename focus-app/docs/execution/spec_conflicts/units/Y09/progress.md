@@ -1,0 +1,3 @@
+- batch1: PublishedPlan AcceptedAtUtc, manifest/CommitmentResult, read-model grace, minimum_keep_days, PlanStage retention (Y09-01..05)
+- batch2: CostUnknownReason vocabulary, PlanHeadHistory web reads, 11 stale requested additions, PlanStage deny wording, DISPLAY/READ_MODEL_NOT_VERIFIED, vCurrentPlan binding, FrozenGoal CreatedAtUtc, PlanHead.Version (Y09-06..13)
+- batch3: CommitmentOutcome vocabulary, CERT_REQUIREMENTS_UNKNOWN (Y09-14..15); all 14 tables + vCurrentPlan/vIncumbentAtHead checked

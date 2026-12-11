@@ -1,0 +1,764 @@
+{
+ "confirmed_contradictions": [
+  {
+   "id": "X-R01",
+   "topic": "Cost-of-delay step and decay table: engine constant or policy key",
+   "description": "03 declares COD_STEP_MINUTES (360) and COD_DECAY engine constants that are deliberately not policy keys and says the registry test fails if either appears as a policy key. The planning-bundle table of the same page and fixtures/policies/rebuild-v1.json l.776-787 carry them as the policy keys economics.cod_step_minutes and economics.cod_decay_table, with the same consumer module. The values agree (360; round(exp(-i/4)*10^6), i = 0..58); the conflict is their status. As specified, three stage-01 tests cannot all pass on the committed bundle: test_engine_constants_are_not_policy_keys (prompts/01 l.289, 'any case, dotted or not'), test_registry_page_matches_bundles (03 l.655, page rows must equal the JSON) and test_every_key_has_one_consumer_module_that_reads_it (03 l.656, urgency.py must read the key, while prompts/14 l.72 and l.388 and prompts/15 l.96 define a module constant). Removing the keys changes the bundle's semantic hash (PolicySha), the key counts (161 / 288) and the page table; keeping them means changing the constants section and the test. Covers reader item B07 and fact F12.",
+   "a": {
+    "file": "docs/reference/03_POLICY_REGISTRY.md",
+    "lines": "239-247",
+    "quote": "### Engine constants (deliberately not policy keys) […] Stage 15 defines them; the registry test fails if any of them appears as a policy key. […] | `COD_STEP_MINUTES` | 360 | `focus/engine/max/optimizer/urgency.py` | 05 §6 |"
+   },
+   "b": {
+    "file": "docs/reference/03_POLICY_REGISTRY.md",
+    "lines": "163-164",
+    "quote": "| `economics.cod_step_minutes` | `360` | minutes | `manual_specified` | 05_ECONOMIC_OBJECTIVE.md §6 | Cost-of-delay decay step: one table step per 6 hours of slack (four steps divide urgency by e). | `focus/engine/max/optimizer/urgency.py` |"
+   },
+   "severity": "blocking",
+   "stages_affected": [
+    "01",
+    "14",
+    "15"
+   ],
+   "which_side_other_pages_support": "Pages support 'constant': 05_ECONOMIC_OBJECTIVE.md §6 (l.137-139, literal 360 and COD_DECAY), the constants section of 03, prompts/01 l.289, prompts/14 l.72 and l.388, prompts/15 l.96. The policy bundle supports 'policy key': fixtures/policies/rebuild-v1.json l.776-787 holds both keys (manual_specified), matching 03 l.163-164. Pages and bundle point opposite ways, so a decision is needed; the page calls the constant status deliberate, which favours removing the two keys from the bundle and the table."
+  },
+  {
+   "id": "X-R02",
+   "topic": "Plan of record: keyed on acceptance in 10 §3, on finalize in the glossary",
+   "description": "The 'Late plans (D-26)' paragraph of 10 §3 keys the plan of record on acceptance. The glossary keys it on finalize (head moved) and says an accepted plan that was never finalized is never a plan of record. The two give opposite answers for a plan accepted before the shift start and finalized after it, which is the case A82 tests (accepted 05:58, finalized 06:02, not S1's plan of record). Page 10 itself separates the two instants (l.95: `PublishedPlan.AcceptedAtUtc` stamps step (a) and is earlier). Covers reader item B01 and fact F14.",
+   "a": {
+    "file": "docs/reference/10_PIPELINE_AND_OPERATIONS.md",
+    "lines": "120-121",
+    "quote": "**Late plans (D-26).** A plan accepted after its shift started is only a proposal for that shift; the previous plan stays the shift's plan of record (if none covers the day, the late plan stands in)."
+   },
+   "b": {
+    "file": "docs/reference/01_GLOSSARY.md",
+    "lines": "58",
+    "quote": "| **Plan of record** | For one shift: the last EXECUTABLE plan finalized (head moved; `focus.PlanHeadHistory.FinalizedAtUtc`) at or before the shift start, else the first finalized plan covering the day (D-26). An accepted plan that was never finalized is never a plan of record. |"
+   },
+   "severity": "material",
+   "stages_affected": [
+    "20",
+    "21",
+    "22"
+   ],
+   "which_side_other_pages_support": "Finalize: 10 l.13 and l.98-100, 02 l.153-154, 06 G26 (l.328-330), 08 §3 pseudo-code (l.44-47), 13 A82 (l.191), 04 R-15 (l.336) and the reading note in D-26 (l.194). Policy bundle: grading-demo-v1.json l.185-189, observations.plan_of_record_rule = LAST_EXECUTABLE_FINALIZED_AT_OR_BEFORE_SHIFT_START_ELSE_FIRST_FINALIZED_COVERING_DAY."
+  },
+  {
+   "id": "X-R03",
+   "topic": "Plan of record: 08 §3 prose says accepted, its pseudo-code and A82 say finalized",
+   "description": "In 08 §3 the pseudo-code selects the plan of record by finalize time (`p.finalized_at_utc <= shift.start`, l.46), but the prose under it states the rule with 'accepted': proposals are 'Plans accepted later' (l.51), the no-plan case is 'No accepted plan covers the day' (l.54-55), 'A plan accepted after its shift starts is only a proposal' (l.60), and the A82 example lists plans 'accepted 05:55, 14:40 and 22:50' (l.64-65). The catalog states A82 with finalized times and adds that a plan accepted at 05:58 but finalized at 06:02 is not S1's plan of record and that an accepted plan never finalized is never a plan of record. Under 08's prose that plan would be S1's plan of record, and an accepted but unfinalized plan would prevent NO_OBLIGATION_PLAN. Covers reader items B22, B23, B24.",
+   "a": {
+    "file": "docs/reference/08_SCORING_AND_PERFORMANCE.md",
+    "lines": "64-65",
+    "quote": "**Example (A82).** Plans accepted 05:55, 14:40 and 22:50 on one day (S1 06:00, S2 14:30, S3 23:00): S1 → 05:55; S2 → 05:55 (14:40 is a proposal for S2); S3 → 22:50."
+   },
+   "b": {
+    "file": "docs/reference/13_ACCEPTANCE_CATALOG.md",
+    "lines": "191",
+    "quote": "- **A82 · 21** — Plans finalized at 05:55 (before S1), 14:40 (after S2 start) and 22:50 (before S3) → S1 judged on 05:55; S2 on 05:55 (14:40 is a proposal for S2); S3 on 22:50; a plan accepted at 05:58 but finalized at 06:02 is not S1's plan of record; an accepted plan never finalized is never a plan of record; a day with no plan finalized before S1 uses the first plan finalized covering the day (`PlanFinalizedAfterShiftStart = 1`)."
+   },
+   "severity": "material",
+   "stages_affected": [
+    "21",
+    "22"
+   ],
+   "which_side_other_pages_support": "Finalize: the pseudo-code in the same section (08 l.44-47), 01 l.58, 06 l.328-330, 10 l.13, 04 R-15 (l.336). Policy bundle: grading-demo-v1.json l.185-189 (rule keyed on FINALIZED; ref 'finalize reading is rebuild R-15')."
+  },
+  {
+   "id": "X-R04",
+   "topic": "End of the 20-minute window and the `late` flag: acceptance in A79/A81, finalize commit in C49/A141/A147",
+   "description": "The acceptance catalog ends the window and sets `late` at two different instants. C49 (l.60), A141 (l.259) and A147 (l.265) use the executable finalize commit. A79 (l.188) says 'window measured to executable acceptance', and A81 computes the window and `late` from accepted times. A82 in the same file treats accepted and finalized as different instants (accepted 05:58, finalized 06:02); for that plan A81's wording gives late = false and A147 gives late = true. The same wording appears in 03 l.191 for the late-risk alert ('If the executable plan is not accepted this many minutes before the shift starts') against 10 l.117-118 ('no executable finalize by ...'). Covers reader items B35 and B36.",
+   "a": {
+    "file": "docs/reference/13_ACCEPTANCE_CATALOG.md",
+    "lines": "190",
+    "quote": "- **A81 · 20** — Pipeline cut at 05:40, executable accepted at 05:58, shift starts 06:00 → window 18 min, within budget, `late` false; accepted at 06:03 → `late` true and D-26 keeps the previous plan as the shift's plan of record."
+   },
+   "b": {
+    "file": "docs/reference/13_ACCEPTANCE_CATALOG.md",
+    "lines": "265",
+    "quote": "- **A147 · 20** — No executable plan finalized `pipeline.late_risk_alert_minutes_before_shift` (5) minutes before the target shift → exactly one deduplicated `pipeline.late_risk` event; `late = true` only when the finalize commits after the shift start (a plan finalized exactly at the start is still the plan of record)."
+   },
+   "severity": "material",
+   "stages_affected": [
+    "20",
+    "31"
+   ],
+   "which_side_other_pages_support": "Finalize commit: 13 C49 (l.60) and A141 (l.259), 10 l.86-88 and l.95 ('`PublishedPlan.AcceptedAtUtc` stamps step (a) and is earlier; it is never the window end'), 01 l.69, 02 l.153-154. Policy bundle: rebuild-v1.json l.926-927, pipeline.window_end = EXECUTABLE_FINALIZE_COMMIT."
+  },
+  {
+   "id": "X-R05",
+   "topic": "CLI `project --plan`: rebuilds a purged read model (02) or only verifies it (10)",
+   "description": "02 §8 gives `project --plan <id>` as the command that rebuilds a purged read model. 10 §6 says the plain form only re-hashes the stored rows (app role, verify) and that re-inserting purged rows needs `--rebuild` in the signer environment. Followed literally, 02 either makes the app role write read-model rows or leaves an operator with a command that only verifies. Covers reader item B05.",
+   "a": {
+    "file": "docs/reference/02_ARCHITECTURE.md",
+    "lines": "255-256",
+    "quote": "A purged read model can be rebuilt from the stage payload and must hash to the signed manifest (`python -m focus.cli project --plan <id>`)."
+   },
+   "b": {
+    "file": "docs/reference/10_PIPELINE_AND_OPERATIONS.md",
+    "lines": "180",
+    "quote": "| `project` | `--plan ID` \\| `--current-plans`, `--rebuild` | app (verify) · signer (`--rebuild`) | rows re-hashed to `PublishedPlan.ProjectionManifestSha`; `--rebuild` re-inserts purged rows, which must hash to the signed manifest |"
+   },
+   "severity": "material",
+   "stages_affected": [
+    "19",
+    "20"
+   ],
+   "which_side_other_pages_support": "10: the CLI table (l.180), pipeline step 6 `project_executable` (l.48, re-hash only) and the runbook row for READ_MODEL_MISMATCH (l.370, `project --plan <id> --rebuild` in the signer environment). No policy key applies."
+  },
+  {
+   "id": "X-R06",
+   "topic": "Which module consumes the due-rule policy keys",
+   "description": "Within the due-rule rows of 03, `due.grace_days` names `focus/data/cs_windows.py::due_instant` as the only implementation of the due rule (the economics repository calls it), while `due.basis` (l.120), `due.proxy_station` (l.121) and `due.instant` (l.123, the end-of-local-date rule itself) name `focus/economics/repository.py` as consumer. Rule 6 (l.48) allows exactly one consumer module per value, and test_every_key_has_one_consumer_module_that_reads_it (l.656) scans for each key in its named module and nowhere else. So either the repository re-derives the due, which 05 forbids, or the scan fails for keys read in cs_windows.py. Covers reader item B10.",
+   "a": {
+    "file": "docs/reference/03_POLICY_REGISTRY.md",
+    "lines": "122",
+    "quote": "| `due.grace_days` | `2` | calendar days | `owner_decision` | OD-06; D-31 (owner, 2026-11-11: 'Lateness begins at 744 unload plus 2 days') | Added once to the CS744 unload date. Decoupled from the recognition key gate.proxy_grace_days (the first build reused that key). | `focus/data/cs_windows.py` (`due_instant`, the only implementation of the due rule; `focus/economics/repository.py` calls it) |"
+   },
+   "b": {
+    "file": "docs/reference/03_POLICY_REGISTRY.md",
+    "lines": "123",
+    "quote": "| `due.instant` | `\"END_OF_LOCAL_DATE\"` | enum | `owner_decision` | OD-06 (owner, 2026-11-02) | The due date is a whole local day; the due instant is the next local midnight; lateness begins the next minute. | `focus/economics/repository.py` |"
+   },
+   "severity": "material",
+   "stages_affected": [
+    "01",
+    "10",
+    "14"
+   ],
+   "which_side_other_pages_support": "cs_windows.py: 05_ECONOMIC_OBJECTIVE.md l.35 ('One implementation: `focus/data/cs_windows.py::due_instant` (stage 10); the economics repository (stage 14) calls it and never re-derives the due') and prompts/10 l.159 and l.441 (cs_windows.py reads due.proxy_station and due.grace_days). The bundle carries no consumer field."
+  },
+  {
+   "id": "X-R07",
+   "topic": "Effect class of open-decision gaps in live mode: BLOCKS_EXECUTABLE or INFO",
+   "description": "04 §3 says every open OD is a readiness gap with effect BLOCKS_EXECUTABLE unless its row states otherwise; its rows for OD-11, OD-12, OD-14, OD-16, OD-18 and OD-19 (l.259-267) state no effect class, and only OD-20 and OD-21 say INFO (l.268-269). 09 repeats BLOCKS_EXECUTABLE for the whole range, in prose (l.169-170) and in its reason catalog (l.896: '| `OD-02` … `OD-19` | POLICY | BLOCKS_EXECUTABLE | per decision | ...'). 03 §5 and the bundles give INFO for OD-11, OD-12, OD-14, OD-16, OD-18 and OD-19 (03 l.400, 401, 403, 405, 407, 408; rebuild-v1.json l.1219, 1228, 1258, 1267; grading-demo-v1.json l.422; gridiron-v1.json l.658). Under 04 and 09 an undecided explanation provider (OD-18) or player-card decision (OD-19) blocks every live executable plan; under 03 and the bundles it does not. Covers reader item B12.",
+   "a": {
+    "file": "docs/reference/04_DECISIONS_AND_LESSONS.md",
+    "lines": "243-244",
+    "quote": "In live mode every OD still open appears in every snapshot as a readiness gap named by its id (scope `policy`, effect `BLOCKS_EXECUTABLE` unless stated)."
+   },
+   "b": {
+    "file": "docs/reference/03_POLICY_REGISTRY.md",
+    "lines": "403",
+    "quote": "| OD-14 | Which accepted plan purpose drives delivery commitments | `forecast.delivery_commitment_purpose` | `\"FORECAST\"` | Gap OD-14 (scope POLICY, INFO): commitments derive from accepted FORECAST plans and are shown as planning commitments with raw risk, never contractual dates. |"
+   },
+   "severity": "material",
+   "stages_affected": [
+    "01",
+    "06"
+   ],
+   "which_side_other_pages_support": "INFO for those six decisions: 03 §5 and the policy bundles, whose live_effect text is what `Policy.live_gaps()` returns (prompts/01 l.130-131). 04 §3 and 09 (l.169-170, l.896) need the per-decision class."
+  },
+  {
+   "id": "X-R08",
+   "topic": "OD-11: does a live EXECUTABLE plan use the muster rule before the owner decides",
+   "description": "04 gives OD-11's 'Live effect until decided' as the muster rule (0 minutes), with no purpose distinction. 03 §5 and the identical bundle text (rebuild-v1.json l.1219) say the muster rule is used for forecasts and that executable plans use it only after the owner approves a location source or bounded policy. The same sentence labels the gap INFO, which blocks nothing, and names no other origin for executable plans. The two cannot both describe live EXECUTABLE planning before the decision. Covers reader item B13.",
+   "a": {
+    "file": "docs/reference/04_DECISIONS_AND_LESSONS.md",
+    "lines": "259",
+    "quote": "| OD-11 | Travel origin at shift start | Open | Muster at the first assignment, 0 minutes | Keep unless supervisors report material travel |"
+   },
+   "b": {
+    "file": "docs/reference/03_POLICY_REGISTRY.md",
+    "lines": "400",
+    "quote": "| OD-11 | Shift-start travel origin | `travel.shift_start_origin` | `\"MUSTER_AT_FIRST_ASSIGNMENT\"` | Gap OD-11 (scope POLICY, INFO): the fixture muster rule is used for forecasts; executable plans use it only after the owner approves a location source or bounded policy. |"
+   },
+   "severity": "material",
+   "stages_affected": [
+    "01",
+    "13"
+   ],
+   "which_side_other_pages_support": "Muster rule in every purpose: 04 l.259, 06 G17 (l.228-235, no purpose distinction) and prompts/13 l.64 (shift_start_origin must be MUSTER_AT_FIRST_ASSIGNMENT). The policy bundle repeats 03's sentence in its live_effect text (rebuild-v1.json l.1219), but its key value (l.245-249) and the INFO class fit the muster rule being used. The clause about executable plans is the outlier; correcting it is a new content hash with the same semantic hash (03 rule 3, l.36-41)."
+  },
+  {
+   "id": "X-R09",
+   "topic": "File that holds the SQL team inference (consumer of workforce.inference_* keys)",
+   "description": "03 names `queries/workforce/infer_mechanic_teams.sql` as the module that consumes `workforce.inference_window_days` and `workforce.inference_tie_break` (l.145, l.147). 07 puts the SQL team inference (`focus.usp_InferMechanicTeams`, §5.5) in `sql/programmability/07_workforce_eligibility.sql` (l.10) and its conflict table fixes that file name (§13 row 33). The file named by 07 exists in the repository. The consumer-scan test of 03 (l.656) would look for the keys in a file that 07 says does not hold the procedure. Covers reader item B19.",
+   "a": {
+    "file": "docs/reference/03_POLICY_REGISTRY.md",
+    "lines": "145",
+    "quote": "| `workforce.inference_window_days` | `30` | days | `manual_specified` | S07 | Trailing window of admitted clock evidence for SQL team inference. | `queries/workforce/infer_mechanic_teams.sql` |"
+   },
+   "b": {
+    "file": "docs/reference/07_CERTIFICATION_AND_ELIGIBILITY.md",
+    "lines": "787",
+    "quote": "| 33 | P05 file naming | `sql/programmability/07_workforce_eligibility.sql`. |"
+   },
+   "severity": "material",
+   "stages_affected": [
+    "01",
+    "07"
+   ],
+   "which_side_other_pages_support": "07 (l.10, §9.2 heading at l.539, §13 row 33), prompts/07 l.37 and the installed file sql/programmability/07_workforce_eligibility.sql. The bundle carries no consumer field."
+  },
+  {
+   "id": "X-R10",
+   "topic": "Error code for a command budget above the maximum: INVALID_BODY or BUDGET_TOO_LARGE",
+   "description": "11 §5.4 refuses a budget above the configured maximum with 422 `INVALID_BODY`. 10 (l.148, l.281) and 03 (l.216) refuse it with 422 `BUDGET_TOO_LARGE`. `BUDGET_TOO_LARGE` does not appear anywhere in 11, including its error-code list (l.251). Covers reader item B27.",
+   "a": {
+    "file": "docs/reference/11_UI_AND_API.md",
+    "lines": "279-280",
+    "quote": "Budgets are validated against the schema range and **never silently clamped**: a request above the configured maximum is 422 `INVALID_BODY` naming the maximum (the first build clamped silently)."
+   },
+   "b": {
+    "file": "docs/reference/10_PIPELINE_AND_OPERATIONS.md",
+    "lines": "281",
+    "quote": "| C15 | Silent command budget clamp | Refuse above `api.command_budget_max_seconds` with 422 `BUDGET_TOO_LARGE`. |"
+   },
+   "severity": "material",
+   "stages_affected": [
+    "20",
+    "26"
+   ],
+   "which_side_other_pages_support": "BUDGET_TOO_LARGE: 10 l.148 and l.281, 03 l.216 (registry text of api.command_budget_max_seconds), prompts/20 l.230, l.291 and the test at l.320 (budget 99,999 s gives 422 BUDGET_TOO_LARGE). The bundle key carries only the value 1800."
+  },
+  {
+   "id": "X-R11",
+   "topic": "Maximum command budget: 600 s in the API body schema, 1800 s in policy",
+   "description": "11 caps `budget_seconds` at 600 in the body schema of both commands that take a budget (`/schedule-runs` 0.1–600 at l.284, `/scenarios` 1–600 at l.285). The policy maximum is 1800 (`api.command_budget_max_seconds`), and 10 l.148 bounds the `schedule` command by that key. A request for 601–1800 s is refused by one rule and allowed by the other, the policy maximum can never be reached through the API, and it is unclear which maximum the 422 must name. Covers reader item B28.",
+   "a": {
+    "file": "docs/reference/11_UI_AND_API.md",
+    "lines": "284",
+    "quote": "| POST | `/schedule-runs` | `create_schedule_run` | manager, source_worker, scenario_planner | source_run_id\\*, policy_id\\*, budget_seconds\\* (0.1–600), purpose (EXECUTABLE/FORECAST), idempotency_key\\* | `schedule` / app |"
+   },
+   "b": {
+    "file": "docs/reference/03_POLICY_REGISTRY.md",
+    "lines": "216",
+    "quote": "| `api.command_budget_max_seconds` | `1800` | seconds | `fixture_default` | 10_PIPELINE_AND_OPERATIONS.md §9 (C15) | Upper bound for a command's budget_seconds; above it the command is refused with 422 BUDGET_TOO_LARGE (no silent clamp). | `focus/web/api.py` |"
+   },
+   "severity": "material",
+   "stages_affected": [
+    "20",
+    "26"
+   ],
+   "which_side_other_pages_support": "1800 from policy: 03 l.216, 10 l.148 and l.281. Policy bundle: rebuild-v1.json l.1113-1117, api.command_budget_max_seconds = 1800 (fixture_default). The 600 in 11 has no other support."
+  },
+  {
+   "id": "X-R12",
+   "topic": "Error numbers 51700–51799: reserved in the schema guide, used by installed SQL",
+   "description": "The schema guide's error-number table marks 51700–51799 as reserved, with no domain. Installed SQL uses the range: 10_analytics.sql declares 51701–51749 and throws 51701–51703, and the generated trigger file issues 51750–51755 for the analytics tables (01_append_only_triggers.sql l.408, 'focus.AdditionProposal (immutable) → error 51750'; the generator's default base is 51700, tools/schema_tool.py l.524). prompts/04 l.87 requires THROW numbers to stay within the guide's domain ranges, so the guide's table is binding. Side b is installed SQL, not a reference page; both sides were read. Covers reader item B40 and fact F44.",
+   "a": {
+    "file": "docs/sql/00_SCHEMA_GUIDE.md",
+    "lines": "103",
+    "quote": "| 51100–51199 | source runs and snapshots (51110 dataset sealed; 51130–51149 the owner rate table) | 51700–51799 | (reserved) |"
+   },
+   "b": {
+    "file": "sql/programmability/10_analytics.sql",
+    "lines": "6, 18",
+    "quote": "-- Error numbers 51701–51749. […] IF @sourceRun IS NULL THROW 51701, 'SCENARIO_BASE_SNAPSHOT_NOT_FOUND', 1;"
+   },
+   "severity": "material",
+   "stages_affected": [
+    "04",
+    "29"
+   ],
+   "which_side_other_pages_support": "The installed SQL: both the hand-written analytics procedures and the generator already use the range, so the guide row should name the analytics domain. No policy key applies."
+  },
+  {
+   "id": "X-R13",
+   "topic": "Quarantine code for a hard precedence cycle: CYCLE_DETECTED or CYCLE",
+   "description": "The quarantine reason for a job in a hard precedence cycle has two names. 06 G07 lists `CYCLE_DETECTED` (quarantine). 09 §4.2 and its reason catalog (l.907) use `CYCLE`, with `CYCLE_SELF_EDGE` for a self edge. The rule itself agrees on every page (SCC detection, quarantine, no edge deleted). Found while checking fact F47; no reader reported it.",
+   "a": {
+    "file": "docs/reference/06_SCHEDULING_CONSTRAINTS.md",
+    "lines": "132",
+    "quote": "- **Codes.** `PREDECESSOR_UNPLACED`, `PREDECESSOR_CYCLE_OR_UNRESOLVED`, `CYCLE_DETECTED` (quarantine),"
+   },
+   "b": {
+    "file": "docs/reference/09_DATA_SOURCES.md",
+    "lines": "337-338",
+    "quote": "Hard edges feed cycle detection (Tarjan SCC): every job in a hard cycle is quarantined `CYCLE` — no edge is ever deleted."
+   },
+   "severity": "material",
+   "stages_affected": [
+    "11",
+    "19"
+   ],
+   "which_side_other_pages_support": "`CYCLE`: 09 §4.2 and the reason catalog (l.907), prompts/11 l.637 and the A25 test at l.659 ('all three `CYCLE`'). `CYCLE_DETECTED`: 06 G07 and one example in a column description at schema/tables/09_focus_publication.yaml l.374 (an 'e.g.', not a CHECK). No policy key applies. The catalog and the stage test make `CYCLE` the clear choice."
+  },
+  {
+   "id": "X-R14",
+   "topic": "Minimum retention period a purge accepts: 30 days for any period, or per kind (7, 14)",
+   "description": "03 says purge procedures refuse any keep period shorter than `retention.minimum_keep_days` (30). 08 gives the evidence purge a minimum of 7 days, and 03's own `retention.snapshot_projection_keep_days` is 14 (l.201), a period the 30-day rule would refuse. 10 §12 ties the key only to the TEAM_INFERENCE and DURATION_EVIDENCE kinds (l.347), while its closing sentence says every purge procedure 'refuses periods shorter than the minimum' (l.351-352). The installed procedures use fixed 7-day floors and do not read the key (sql/programmability/09_retention.sql l.21, l.63, l.152; 06_evaluation.sql l.178), although 03 names 09_retention.sql as the key's consumer. Found while checking fact F18; no reader reported it.",
+   "a": {
+    "file": "docs/reference/03_POLICY_REGISTRY.md",
+    "lines": "207",
+    "quote": "| `retention.minimum_keep_days` | `30` | days | `manual_specified` | first-build migrations 004/005 | Purge procedures refuse any period shorter than this (RETENTION_TOO_SHORT). | `sql/programmability/09_retention.sql` |"
+   },
+   "b": {
+    "file": "docs/reference/08_SCORING_AND_PERFORMANCE.md",
+    "lines": "318-319",
+    "quote": "- Per-unit evidence (`focus.EvaluationEvidence`, ~58 KB per team-shift) is purged after the owner's **90 days** (`performance.evidence_retention_days`, minimum 7)"
+   },
+   "severity": "material",
+   "stages_affected": [
+    "01",
+    "04",
+    "22",
+    "31"
+   ],
+   "which_side_other_pages_support": "A per-kind minimum: 08 l.318-319, 10 l.347 (the 30-day key applies to TEAM_INFERENCE and DURATION_EVIDENCE), 03 l.201 (14 days) and the installed SQL (7-day floors). Policy bundle: rebuild-v1.json l.1059-1063 sets retention.minimum_keep_days = 30 and l.1023-1027 sets retention.snapshot_projection_keep_days = 14, so the bundle itself holds a period below an 'any period' minimum. Only the words 'any period' in 03 l.207 lack support."
+  },
+  {
+   "id": "X-R15",
+   "topic": "Quarantine code for an unmapped SHOP_ORDER_STATUS: STATUS_UNKNOWN or UNKNOWN_STATUS",
+   "description": "The quarantine code for a master-list row whose status is not in `scope.status_classes` is `STATUS_UNKNOWN` in 03 §5 (OD-13) and in the bundle's live_effect text (rebuild-v1.json l.1249), and `UNKNOWN_STATUS` in 09 (§4.1 l.271, catalog l.903) and 13 (A205, l.286). `STATUS_UNKNOWN` is an existing code with another meaning: the certificate-status reason of 07 §8.1 (l.425). Found during verification; no reader reported it.",
+   "a": {
+    "file": "docs/reference/03_POLICY_REGISTRY.md",
+    "lines": "402",
+    "quote": "Gap OD-13 (scope POLICY) in every live snapshot; PREVIEW/FORECASTED stay forecast-only; any status not in the map is quarantined (STATUS_UNKNOWN)."
+   },
+   "b": {
+    "file": "docs/reference/09_DATA_SOURCES.md",
+    "lines": "903",
+    "quote": "| `UNKNOWN_STATUS`, `DUPLICATE_SOURCE_KEY`, `BAD_SOURCE_DATETIME` | JOB | BLOCKS_ALL_PLANS | Q | master list (§4.1) |"
+   },
+   "severity": "material",
+   "stages_affected": [
+    "01",
+    "05"
+   ],
+   "which_side_other_pages_support": "`UNKNOWN_STATUS`: 09 l.271 and l.903, 13 l.286 (A205), prompts/05 (six uses) and the column description at schema/tables/05_focus_snapshot_work.yaml l.105. The policy bundle sides with 03, but only in descriptive live_effect text that no code parses; correcting it is a new content hash with the same semantic hash."
+  },
+  {
+   "id": "X-R16",
+   "topic": "AGENTS.md states the scoring baseline as the plan accepted before the shift",
+   "description": "AGENTS.md states the scoring baseline as the plan accepted before the shift started (and the 20-minute goal as reaching 'the accepted executable plan', l.16-17). 10, 06 G26 and 13 A82 key the same rule on finalize at or before the start. The texts differ literally, but the difference is labelled elsewhere: 04 D-26 (l.192-195) and prompts/00_READ_FIRST.md l.117 say the rebuild reads 'accepted' as finalized, and 04 R-15 (l.336) says the owner's wording is kept. AGENTS.md carries no such note and never uses the word finalize. Covers reader items B02, B17, B38.",
+   "a": {
+    "file": "AGENTS.md",
+    "lines": "19",
+    "quote": "3. **Score each team's shift** against the plan accepted before that shift started, with a reviewed excusal process,"
+   },
+   "b": {
+    "file": "docs/reference/10_PIPELINE_AND_OPERATIONS.md",
+    "lines": "13",
+    "quote": "| D-26 (2026-11-02) | Each shift is scored against the plan finalized (published, head moved; `focus.PlanHeadHistory.FinalizedAtUtc`) at or before it starts; a plan finalized after the start is a proposal for that shift."
+   },
+   "severity": "editorial",
+   "stages_affected": [
+    "00",
+    "21",
+    "22"
+   ],
+   "which_side_other_pages_support": "Finalized at or before the start: 10 l.13, 01 l.58, 06 l.328-330, 13 l.191, 04 R-15. Policy bundle: grading-demo-v1.json observations.plan_of_record_rule. Adding the reading note to AGENTS.md removes the literal difference."
+  },
+  {
+   "id": "X-R17",
+   "topic": "Boundary instant of the plan-of-record rule: before, or at or before, the shift start",
+   "description": "02 §1 says the plan 'finalized before that shift started'. 10 §3 says a plan ready exactly at the start is still the plan of record. The two differ only when the finalize instant equals the shift start. The detailed sentence in 02 itself (l.153-154, a plan whose finalize commits after its shift started is a proposal) agrees with at-or-before, so l.17-18 is a loose summary. Covers reader item B03.",
+   "a": {
+    "file": "docs/reference/02_ARCHITECTURE.md",
+    "lines": "17-18",
+    "quote": "it collects verified observations and scores every team-shift against the plan finalized before that shift started (D-26, D-27), then updates the Gridiron league;"
+   },
+   "b": {
+    "file": "docs/reference/10_PIPELINE_AND_OPERATIONS.md",
+    "lines": "98-100",
+    "quote": "`late` (`ready > target shift start` — a plan ready exactly at the start is still the plan of record, D-26; persisted as `PipelineRun.AcceptedAfterShiftStart`)"
+   },
+   "severity": "editorial",
+   "stages_affected": [
+    "20",
+    "21"
+   ],
+   "which_side_other_pages_support": "At or before: 01 l.58, 06 l.328-330, 08 l.46 (`<=`), 13 A147 (l.265). Policy bundle: observations.plan_of_record_rule (..._AT_OR_BEFORE_SHIFT_START_...)."
+  },
+  {
+   "id": "X-R18",
+   "topic": "Range of OD ids: OD-01…OD-20 in C20, OD-21 used elsewhere",
+   "description": "The conflict-resolution row C20 gives the OD range in the policy bundles as OD-01…OD-20. The same page uses OD-21, and so do 03 l.380 ('OD-18 … OD-21 included'), 04 l.269 and the bundle (grading-demo-v1.json l.434). Covers reader item B04 and the OD part of fact F40.",
+   "a": {
+    "file": "docs/reference/10_PIPELINE_AND_OPERATIONS.md",
+    "lines": "286",
+    "quote": "| C20 | OD range ambiguity | OD-01…OD-20 in the policy bundles; decided: OD-01, OD-06. |"
+   },
+   "b": {
+    "file": "docs/reference/10_PIPELINE_AND_OPERATIONS.md",
+    "lines": "258-259",
+    "quote": "OPT-06 scoring proposals SP-B1 … SP-B3 decided on the scoring lab's report (OD-21)."
+   },
+   "severity": "editorial",
+   "stages_affected": [
+    "01"
+   ],
+   "which_side_other_pages_support": "OD-21 exists: 10 l.258-259, 03 l.380, 04 l.269. Policy bundle: grading-demo-v1.json l.434 lists OD-21 in open_decisions."
+  },
+  {
+   "id": "X-R19",
+   "topic": "Count of fixture_default and demo_default values: 90 stated, 123 present",
+   "description": "03 §6 says 90 values are fixture_default or demo_default. The bundle tables of the same page hold 86 fixture_default and 37 demo_default rows (123), and the four JSON bundles hold the same 123 (rebuild-v1 66; shift-fixture-v1 6; grading-demo-v1 4 fixture_default and 15 demo_default; gridiron-v1 10 fixture_default and 22 demo_default). Side b quotes the last such row; the tally was recounted from the page and from the JSON in this check. Covers reader item B06.",
+   "a": {
+    "file": "docs/reference/03_POLICY_REGISTRY.md",
+    "lines": "423",
+    "quote": "90 values are `fixture_default` or `demo_default`. They make the synthetic demonstration complete; none is an approved live value."
+   },
+   "b": {
+    "file": "docs/reference/03_POLICY_REGISTRY.md",
+    "lines": "376 (last of 123 such rows in l.56-376)",
+    "quote": "| `gridiron.retention.replay_days` | `800` | days | `fixture_default` | C64; 12_GRIDIRON §12 | Play-by-play rows of closed seasons are kept this long. | `focus/retention.py` |"
+   },
+   "severity": "editorial",
+   "stages_affected": [
+    "01"
+   ],
+   "which_side_other_pages_support": "123: the page's own tables and the four policy bundles agree row for row."
+  },
+  {
+   "id": "X-R20",
+   "topic": "'Every open decision is in a bundle list' against three open decisions that are in none",
+   "description": "03 §5 opens by saying every open decision is in a bundle's open_decisions list and nothing is tracked only in prose. The same section then lists DEC-23, DEC-34 and DEC-35 (l.417-419) as open owner decisions that raise no gap; none of them is in any bundle's list (checked in all four JSON files). The opening sentence over-claims. The registry tests iterate the bundle lists (prompts/01 l.286), so behaviour follows the lists. Covers reader item B09.",
+   "a": {
+    "file": "docs/reference/03_POLICY_REGISTRY.md",
+    "lines": "380",
+    "quote": "Every open decision is in a bundle's `open_decisions` list (OD-18 … OD-21 included — nothing is tracked only in prose)."
+   },
+   "b": {
+    "file": "docs/reference/03_POLICY_REGISTRY.md",
+    "lines": "411-413",
+    "quote": "**Open decisions carried as fixture or demonstration defaults.** These raise no POLICY gap (the capability works on the default) but each is an open owner decision on the go-live register (`10_PIPELINE_AND_OPERATIONS.md` §8) and is shown in every run that depends on it:"
+   },
+   "severity": "editorial",
+   "stages_affected": [
+    "01"
+   ],
+   "which_side_other_pages_support": "The bundle lists govern: rebuild-v1 has DEC-11, OD-02 to OD-05, OD-07 to OD-14 and OD-18; grading-demo-v1 has DEC-26, DEC-31, DEC-33, OD-15, OD-16, OD-17, OD-21; gridiron-v1 has DEC-31, DEC-32, OD-19, OD-20. The opening sentence should be limited to decisions that raise a live gap."
+  },
+  {
+   "id": "X-R21",
+   "topic": "cost_of_delay rank agreement: 0.49–0.58 in L-09, 0.47–0.58 in the conflicts register",
+   "description": "Lesson L-09 quotes the cost_of_delay rank agreement as 0.49–0.58. The page's own conflicts register (X-11) resolves the same figure to 0.47–0.58. A report or note copied from L-09 would use the range the register rejected. Covers reader item B11.",
+   "a": {
+    "file": "docs/reference/04_DECISIONS_AND_LESSONS.md",
+    "lines": "360",
+    "quote": "9. **L-09 Per-task dollar valuation failed and was not built.** `cost_of_delay` rank agreement 0.49–0.58 with the exact"
+   },
+   "b": {
+    "file": "docs/reference/04_DECISIONS_AND_LESSONS.md",
+    "lines": "551",
+    "quote": "| X-11 | `cost_of_delay` rank agreement | 0.49–0.58 | 0.47–0.58 | Report 0.47–0.58 as the range; it is a search aid either way. |"
+   },
+   "severity": "editorial",
+   "stages_affected": [
+    "14"
+   ],
+   "which_side_other_pages_support": "0.47–0.58, by the register's own resolution (04 l.551). No policy key applies."
+  },
+  {
+   "id": "X-R22",
+   "topic": "Authority label of travel.shift_start_origin in 06 §4",
+   "description": "06 §4 labels `travel.shift_start_origin` fixture_default. 03 and the bundle label it open_decision (OD-11). 06 says code never reads its table and that authority labels are defined in 03 (l.377-378), so only the copy is stale. Covers reader item B15.",
+   "a": {
+    "file": "docs/reference/06_SCHEDULING_CONSTRAINTS.md",
+    "lines": "409",
+    "quote": "| `travel.shift_start_origin`, `travel.allow_during_protected_windows` | MUSTER_AT_FIRST_ASSIGNMENT, false | fixture_default / manual_specified | G17 |"
+   },
+   "b": {
+    "file": "docs/reference/03_POLICY_REGISTRY.md",
+    "lines": "85",
+    "quote": "| `travel.shift_start_origin` | `\"MUSTER_AT_FIRST_ASSIGNMENT\"` | enum | `open_decision` | OD-11 | Where a person is at shift start, for the first transfer. | `focus/engine/travel.py` |"
+   },
+   "severity": "editorial",
+   "stages_affected": [
+    "13"
+   ],
+   "which_side_other_pages_support": "open_decision: 03 l.85 and the policy bundle (rebuild-v1.json l.245-249, authority open_decision, ref OD-11)."
+  },
+  {
+   "id": "X-R23",
+   "topic": "Authority label of planning.default_mode in 06 §4",
+   "description": "06 §4 gives one label, fixture_default, for three planning keys. 03 and the bundle label `planning.default_mode` owner_decision (D-22). The values agree (auto, [1], 60). This is the same stale-copy case as X-R22. Covers reader item B16.",
+   "a": {
+    "file": "docs/reference/06_SCHEDULING_CONSTRAINTS.md",
+    "lines": "431",
+    "quote": "| `planning.default_mode`, `planning.full_solve_shifts`, `planning.cutoff_lead_minutes` | auto, [1], 60 | fixture_default | repair (prompt 17) |"
+   },
+   "b": {
+    "file": "docs/reference/03_POLICY_REGISTRY.md",
+    "lines": "179",
+    "quote": "| `planning.default_mode` | `\"auto\"` | enum | `owner_decision` | D-22 (owner, 2026-11-01) | Pipelines repair the accepted plan between daily full solves (auto \\| full \\| repair). | `focus/engine/max/optimizer/planning.py` |"
+   },
+   "severity": "editorial",
+   "stages_affected": [
+    "17"
+   ],
+   "which_side_other_pages_support": "owner_decision: 03 l.179 and the policy bundle (rebuild-v1.json l.882-886, authority owner_decision, ref D-22)."
+  },
+  {
+   "id": "X-R24",
+   "topic": "Section reference for qualifications.projection_horizon_days: §7 cited, §8.5 defines it",
+   "description": "03 and the bundle's `ref` cite 07 §7 for `qualifications.projection_horizon_days`. §7 of 07 is 'Virtual support pools — MHE, PSC, TST (C35)' (heading at l.395) and never mentions the key, which is defined in §8.5 (heading at l.458) and listed in §12 (l.724). The value (3 calendar days) agrees everywhere; only the section pointer is wrong. Covers reader item B18.",
+   "a": {
+    "file": "docs/reference/03_POLICY_REGISTRY.md",
+    "lines": "143",
+    "quote": "| `qualifications.projection_horizon_days` | `3` | calendar days | `fixture_default` | 07_CERTIFICATION_AND_ELIGIBILITY §7; A246 | Eligibility rows are projected for pools whose shift starts before cut + this horizon; a pool beyond it is never shown as \"nobody qualified\". | `focus/data/eligibility_projection.py` |"
+   },
+   "b": {
+    "file": "docs/reference/07_CERTIFICATION_AND_ELIGIBILITY.md",
+    "lines": "467-469",
+    "quote": "The projection `focus.SnapshotQualification` stores 1–3 for every member of every pool whose shift starts before cut + `qualifications.projection_horizon_days`, for every bundle demanded by a placeable slot of that pool's team, over the window `[shift start, max(shift end, OT window end))`; 4 is never projected."
+   },
+   "severity": "editorial",
+   "stages_affected": [
+    "01",
+    "08"
+   ],
+   "which_side_other_pages_support": "§8.5 is where 07 defines the horizon. The policy bundle repeats the wrong pointer (rebuild-v1.json l.638-642, ref '07_CERTIFICATION_AND_ELIGIBILITY §7; A246'), and the registry test compares refs, so page and bundle must change together (new content hash, same semantic hash)."
+  },
+  {
+   "id": "X-R25",
+   "topic": "Dataset counts in 09 leave out the two FOCUS-owned economics datasets",
+   "description": "09 counts 44 planning datasets with 28 SOURCE. Its dataset index has rows numbered 1 to 44 that match that count, plus two sub-numbered rows, 27a `econ_rate_table` and 27b `econ_customer_operator`, with layer 'SOURCE (FOCUS-owned)': 46 rows in all. In §4.7 the heading says 'seven SOURCE datasets' (l.635) over a table of nine (l.654-655 add the same two; l.654 says 'Captured every run like any dataset'). The page never says the two are outside the count. No test conflict follows: prompts/05 l.337 counts 44 from the schema YAML, which declares 28 source datasets and neither of the two, and prompts/06 l.467 captures the two at acquire. Covers reader items B25 and B26.",
+   "a": {
+    "file": "docs/reference/09_DATA_SOURCES.md",
+    "lines": "23",
+    "quote": "**Counts.** 44 planning datasets (28 SOURCE + 15 LANDING + 1 DERIVED) and 8 observation feeds."
+   },
+   "b": {
+    "file": "docs/reference/09_DATA_SOURCES.md",
+    "lines": "208",
+    "quote": "| 27a | `econ_rate_table` | SOURCE (FOCUS-owned) | `focus.vActiveEconomicRate` (the stored owner rate table, active revision) | (operator, minor model) | no | economics | — | — | economics/repository (rate-table cross-check) |"
+   },
+   "severity": "editorial",
+   "stages_affected": [
+    "05",
+    "06"
+   ],
+   "which_side_other_pages_support": "Both hold if the two FOCUS-owned datasets are counted separately: 44 is supported by 09 l.19, the numbered index rows, prompts/05 l.337 and schema/tables/01_source_web_app.yaml; the two extra datasets by 09 l.208-209, l.654-655, l.773, l.841-842 and prompts/06 l.467. The count sentence and the §4.7 heading should say '44 plus two FOCUS-owned' and 'seven plus two'. No policy key applies."
+  },
+  {
+   "id": "X-R26",
+   "topic": "'Every list operation pages' against list operations without paging parameters",
+   "description": "11 says every list operation pages per §5.3 (`limit` 1–500 with policy default 100, plus `cursor`). The operation tables give `/performance/jobs` a `limit` with default 50 and no cursor, and give `list_ie_reviews` (l.330), `list_scenarios` (l.353) and `list_disruption_claims` (l.364) neither `limit` nor `cursor`, while other list rows spell both out (l.308, l.310, l.319, l.327). Covers reader item B29.",
+   "a": {
+    "file": "docs/reference/11_UI_AND_API.md",
+    "lines": "297-298",
+    "quote": "Params are query parameters unless shown in the path; every list operation pages (§5.3)."
+   },
+   "b": {
+    "file": "docs/reference/11_UI_AND_API.md",
+    "lines": "363",
+    "quote": "| `/performance/jobs` | `get_performance_jobs` | level, node, period, date, shift, group (job/job_aircraft), outcome (all/done/missed/excused/open/unplanned/out_of_sequence/no_plan), limit (default 50), from, to |"
+   },
+   "severity": "editorial",
+   "stages_affected": [
+    "22",
+    "26"
+   ],
+   "which_side_other_pages_support": "The operation rows are the specific contract: prompts/22 l.47 pins 'exactly the params' of 11's performance rows, and §5.3 itself (l.257) limits paging to 'Lists that can exceed one page'. The sentence at l.297-298 over-states. Policy bundle: api.page_default = 100 and api.page_max = 500 apply to §5.3 paging; no key gives 50."
+  },
+  {
+   "id": "X-R27",
+   "topic": "Card corner radius: 12px token, 16 px and 6 px in the two layouts",
+   "description": "The token table gives `--radius` 12px for cards. The shell section gives 16 px cards in the iOS layout and 6 px cards in the Classic layout, so no layout uses 12 px. The page does not say that a layout overrides the token. Covers reader item B30.",
+   "a": {
+    "file": "docs/reference/11_UI_AND_API.md",
+    "lines": "417",
+    "quote": "| `--radius` / `--gutter` / `--gap` | `12px` / `16px` / `8px` | cards, page gutters, grid gaps | — |"
+   },
+   "b": {
+    "file": "docs/reference/11_UI_AND_API.md",
+    "lines": "440, 443",
+    "quote": "- **iOS layout** — rounded 16 px cards with shadow; […] - **Classic layout** — persistent 240 px sidebar on desktop; compact 48 px header; flat 6 px cards without shadow;"
+   },
+   "severity": "editorial",
+   "stages_affected": [
+    "26"
+   ],
+   "which_side_other_pages_support": "Neither side has outside support: no prompt mentions a radius and no policy key exists. The layout descriptions are the more specific text."
+  },
+  {
+   "id": "X-R28",
+   "topic": "'Every POST requires idempotency_key and replies 202' against cancel_run",
+   "description": "The common command rules say every POST requires `idempotency_key`, inserts a `focus.WorkerRun` row and replies 202. `cancel_run` has the body `reason` only, no worker kind, and returns 200. The 200 is acknowledged at l.206 ('202 for commands (cancel_run: 200)'); the missing `idempotency_key` is not, and with `additionalProperties: false` a client that sends one would be refused. The three POST routes outside the command table (l.60-62) also take none. Covers reader item B31.",
+   "a": {
+    "file": "docs/reference/11_UI_AND_API.md",
+    "lines": "273-274",
+    "quote": "Common rules for every POST: grants checked; scope checked before fetch; body validated against `body_schema` (`additionalProperties: false`, so a client can never send server facts); `idempotency_key` required"
+   },
+   "b": {
+    "file": "docs/reference/11_UI_AND_API.md",
+    "lines": "293",
+    "quote": "| POST | `/runs/{run_id}/cancel` | `cancel_run` | requester or manager | reason (≤ 200) | — | Queued → cancelled; running → durable cancel request (`CancelRequestedAtUtc`); finished → 409 `RUN_NOT_CANCELLABLE`. Returns 200. |"
+   },
+   "severity": "editorial",
+   "stages_affected": [
+    "20",
+    "26"
+   ],
+   "which_side_other_pages_support": "The specific row and l.206 make cancel_run the exception; nothing else requires an idempotency key for it. No policy key applies."
+  },
+  {
+   "id": "X-R29",
+   "topic": "Dangling section reference §9.10 in 12",
+   "description": "The CLI line points the Monte Carlo calibration report at §9.10. Section 9 ends at 9.9, which is the calibration section. Covers reader item B32.",
+   "a": {
+    "file": "docs/reference/12_GRIDIRON.md",
+    "lines": "63",
+    "quote": "`gridiron-calibrate --games 10000 --seed 2601027` (Monte Carlo report, §9.10)."
+   },
+   "b": {
+    "file": "docs/reference/12_GRIDIRON.md",
+    "lines": "530",
+    "quote": "### 9.9 Calibration targets (`gridiron-calibrate`, 10,000 games per pairing; reasoned ranges, not an NFL claim)"
+   },
+   "severity": "editorial",
+   "stages_affected": [
+    "25"
+   ],
+   "which_side_other_pages_support": "§9.9: 12 l.836 (A106), 13 l.223 (A106) and prompts/25 l.279 and l.342 all cite §9.9. No policy key applies."
+  },
+  {
+   "id": "X-R30",
+   "topic": "Error-range labels in the schema guide against the generated trigger numbers",
+   "description": "The guide labels 51050–51099 'migrations' and 51900–51999 'retention'. The generated trigger file issues 51050 to focus.SchemaVersion, 51051 to focus.Policy (immutable) and 51052 to focus.RetentionRun (append-only), because the generator numbers a domain's lifecycle triggers at base + 50 + ordinal (tools/schema_tool.py l.519-528). Two of those three numbers belong to other domains than 'migrations', and the retention table's trigger number is outside the retention range. Numbers stay unique; only the range labels are inexact. Side b is generated SQL, not a reference page. Covers reader item B41 and fact F44.",
+   "a": {
+    "file": "docs/sql/00_SCHEMA_GUIDE.md",
+    "lines": "102, 105",
+    "quote": "| 51050–51099 | migrations | […] | 51300–51399 | durations and statistics | 51900–51999 | retention |"
+   },
+   "b": {
+    "file": "sql/programmability/01_append_only_triggers.sql",
+    "lines": "27, 57",
+    "quote": "-- focus.Policy (immutable) → error 51051 […] -- focus.RetentionRun (append_only) → error 51052"
+   },
+   "severity": "editorial",
+   "stages_affected": [
+    "04"
+   ],
+   "which_side_other_pages_support": "The generated file is what runs and is never hand-edited; the guide's label for 51050–51099 should describe the control domain's lifecycle triggers. No policy key applies."
+  },
+  {
+   "id": "X-R31",
+   "topic": "OD-18 marked 'tracked here only' in 04 although it is in the planning bundle",
+   "description": "04's register marks OD-18 'Open (tracked here only)'. 03 says OD-18 is in a bundle's open_decisions list and the bundle confirms it (rebuild-v1.json, OD-18 entry with key explanations.bcai_approval, live_effect at l.1267). The status note in 04 is stale. Found during verification; no reader reported it.",
+   "a": {
+    "file": "docs/reference/04_DECISIONS_AND_LESSONS.md",
+    "lines": "266",
+    "quote": "| OD-18 | Explanation provider | Open (tracked here only) | Deterministic explanations (`FOCUS_LLM_PROVIDER=none`) |"
+   },
+   "b": {
+    "file": "docs/reference/03_POLICY_REGISTRY.md",
+    "lines": "380",
+    "quote": "Every open decision is in a bundle's `open_decisions` list (OD-18 … OD-21 included — nothing is tracked only in prose)."
+   },
+   "severity": "editorial",
+   "stages_affected": [
+    "01"
+   ],
+   "which_side_other_pages_support": "In the bundle: 03 l.380 and l.407, and the policy bundle rebuild-v1.json (open_decisions includes OD-18)."
+  },
+  {
+   "id": "X-R32",
+   "topic": "Retention CLI kinds in 10 omit GRIDIRON_PLAYER_EVIDENCE",
+   "description": "12 says Gridiron retention has two `RetentionRun` kinds, and its dependency row P-05 (l.936) requires the retention CLI to carry `GRIDIRON_PLAYER_EVIDENCE`. 10's CLI row enumerates the `--kind` values without it, and the retention table in 10 §12 (l.342-349) lists only `GRIDIRON_REPLAY`. The list in 10 is incomplete rather than conflicting, and the stage prompt names both kinds. Found while checking reader item B33, whose own claim (12 l.649 against 12 l.936) is dismissed.",
+   "a": {
+    "file": "docs/reference/10_PIPELINE_AND_OPERATIONS.md",
+    "lines": "187",
+    "quote": "| `retention` | `--kind PLAN_READ_MODEL|SNAPSHOT_PROJECTION|EVALUATION_EVIDENCE|TEAM_INFERENCE|DURATION_EVIDENCE|SOURCE_ROWS|GRIDIRON_REPLAY|ALL`, `--apply` | retention | `RetentionRun` receipt (eligible, deleted, kept-because) |"
+   },
+   "b": {
+    "file": "docs/reference/12_GRIDIRON.md",
+    "lines": "649",
+    "quote": "The `RetentionRun` kinds are `GRIDIRON_REPLAY` and `GRIDIRON_PLAYER_EVIDENCE` (§18 P-05)."
+   },
+   "severity": "editorial",
+   "stages_affected": [
+    "25",
+    "31"
+   ],
+   "which_side_other_pages_support": "Both kinds: 12 l.649 and P-05 (l.936), the CHECK CK_RetentionRun_Kind at schema/tables/03_focus_control.yaml l.281, and prompts/25 l.53. No policy key applies."
+  },
+  {
+   "id": "X-R33",
+   "topic": "Acceptance runner scope: A01–A100 in 02 and 10, A101+ in the catalog",
+   "description": "10's CLI row (and 02 l.84, 'Acceptance runner (A01–A100, C01–C70)') gives the acceptance runner's scope as A01–A100 and C01–C70. The catalog's title and 00_INDEX l.22 add A101+, the catalog runs to A250, and prompts/31 l.62 requires every case to be judged. The range in 02 and 10 is stale rather than a different rule. Found while checking fact F41; no reader reported it.",
+   "a": {
+    "file": "docs/reference/10_PIPELINE_AND_OPERATIONS.md",
+    "lines": "194",
+    "quote": "| `acceptance` | `--out evidence/31`, `--only CASES` | release | judgment of A01–A100 and C01–C70 from test receipts |"
+   },
+   "b": {
+    "file": "docs/reference/13_ACCEPTANCE_CATALOG.md",
+    "lines": "1",
+    "quote": "# 13 — Requirements (C01–C70) and acceptance cases (A01–A100, A101+)"
+   },
+   "severity": "editorial",
+   "stages_affected": [
+    "31"
+   ],
+   "which_side_other_pages_support": "Every case: 13 l.1, 00_INDEX l.22 and prompts/31 l.62 ('judge every case in 13_ACCEPTANCE_CATALOG.md (A01–A100 and every case added after it)'). No policy key applies."
+  }
+ ],
+ "dismissed": [
+  {
+   "topic": "B08 / F04 — data-cut clock times in 03 (l.181: 05:40, 13:50, 22:20) against the cron cuts 05:40, 14:10, 22:40 (l.187)",
+   "why_not_a_contradiction": "l.181 gives example cut instants for the 'cut + 60 minutes' shift-selection rule and says the key is distinct from pipeline.cut_lead_before_shift_minutes; both sets map to the same shifts, and the 20-minute cut lead and the cron times agree on every page and in the bundle."
+  },
+  {
+   "topic": "F04 — '15–20 minutes' wording (10 l.13, 08 §5) against the 20-minute cut lead",
+   "why_not_a_contradiction": "The range is the owner's wording in D-26; the fixture and policy value of 20 lies inside it, and no page states a different lead."
+  },
+  {
+   "topic": "B14 — D-28 measures the window to 'the end of executable acceptance' (04 l.207-209) against the finalize commit",
+   "why_not_a_contradiction": "D-28 adds 'which also writes the dashboard data', so it names the end of the acceptance sequence that writes the read model, which is the finalize commit; the bundle key pipeline.window_end = EXECUTABLE_FINALIZE_COMMIT matches. Only the word differs (the real conflict is in A79/A81, X-R04)."
+  },
+  {
+   "topic": "B20 — 'proposed OD' (07 l.756) against DEC-39 (07 l.805)",
+   "why_not_a_contradiction": "A naming remark: the role-phase decision is registered once, as DEC-39; no value or rule differs."
+  },
+  {
+   "topic": "B21 — CERT_BUNDLE_PARTLY_HELD listed in 07 §10 without an emission rule in §8.3/§8.4",
+   "why_not_a_contradiction": "A thin definition, not two conflicting statements: the code belongs to the part-window decision (schema check and prompts/08 l.385), while §8.3's CERT_BUNDLE_NOT_HELD covers the whole-interval failure."
+  },
+  {
+   "topic": "B33 — RetentionRun kinds: 12 l.649 lists two, the P-05 row (l.936) names one",
+   "why_not_a_contradiction": "P-05 is a dependency row that names the one kind that had to be added; l.649 lists both and the schema check has both. Nothing conflicts inside 12 (the real omission is in 10, X-R32)."
+  },
+  {
+   "topic": "B34 — opted-out players: 12 §3.3 gives a PlayerRating row with status EXCLUDED, A103 says no rating rows",
+   "why_not_a_contradiction": "A103's second clause says 'an opted-out rostered player shows `EXCLUDED`', which is the §3.3 row (no rating, no evidence); prompts/24 l.127 and l.337 say the same."
+  },
+  {
+   "topic": "B37 — C09 lists four persisted statistics, A17 and the bundle list five",
+   "why_not_a_contradiction": "Persisting P50, P55, mean, P75 and P90 satisfies C09's four; the requirement names a subset, not a different set."
+  },
+  {
+   "topic": "B39 — C31 is assigned to stages 23, 26, 27 but cites stage-22 cases A57 and A60",
+   "why_not_a_contradiction": "A traceability pointer: no rule says a requirement's cited cases must belong to its own stages, and no two statements disagree."
+  },
+  {
+   "topic": "F03 — window field names: data_cut_utc / plan_and_dashboard_ready_utc (10 l.97-98) against data_cut / plan_and_dashboard_ready_at (11 l.309)",
+   "why_not_a_contradiction": "10 names the stored status object on focus.PipelineRun and 11 names the API response keys; the two instants are the same on both pages. A mapping between the layers is needed (see notes)."
+  },
+  {
+   "topic": "F11 — comparator: six objective.order names against orders 0–7",
+   "why_not_a_contradiction": "Reconciled on the page itself by 04 X-01 (l.541): CONTROLLABLE_COST holds two key fields, so six names give the documented order fields."
+  },
+  {
+   "topic": "F28 — '17 views' (00_INDEX, 10) against 24 registered views (11)",
+   "why_not_a_contradiction": "17 is the operational count; 11 gives 17 operational plus 7 supplementary, so the shorter statements give part of the fact."
+  },
+  {
+   "topic": "F33 — virtual support pools: where they are allowed",
+   "why_not_a_contradiction": "Every page keeps virtual people out of EXECUTABLE plans; FORECAST_ONLY is the purpose-scope label, and SCENARIO follows the forecast rules."
+  },
+  {
+   "topic": "F36 — census dispositions: five values in 09, seven in 01 and 06",
+   "why_not_a_contradiction": "Two layers: 09's five are admission dispositions and the seven are plan dispositions; each page is complete for its own layer."
+  },
+  {
+   "topic": "F40 — register ranges: 'D-22 … D-32' in the index against higher D numbers in 04",
+   "why_not_a_contradiction": "The index names the owner decisions; the later D number in 04 is a rebuild engineering decision, so the ranges describe different sets (the OD range is X-R18)."
+  },
+  {
+   "topic": "F43 — memory limits for the scheduler and web processes",
+   "why_not_a_contradiction": "A process budget of at most 8 GB on a 16 GB runner and a statement that an 8 GB runner is not enough are different quantities, as are the web working set (1 GB) and its deployment size (1.5 GB or more)."
+  },
+  {
+   "topic": "F01, F02, F05–F10, F13, F15–F17, F19–F27, F29–F32, F34, F35, F37–F39, F42, F45, F46, F48 (34 facts)",
+   "why_not_a_contradiction": "The values agree on every page that states them and with the bundle value where a policy key exists; the differences are wording or partial statements."
+  }
+ ],
+ "facts_checked": 48,
+ "notes": "Result: 33 confirmed contradictions (1 blocking, 14 material, 18 editorial) and 8 reader items dismissed. Only X-R01 needs a decision before work can proceed: the stage-01 registry tests cannot all pass on the committed rebuild-v1.json.\n\nScope and method: all 48 facts in (A) and all 41 reader items in (B) were checked by opening the cited lines and the surrounding paragraph; every quote was re-read from the file, with line wraps joined and omissions marked […]. Of the 41 reader items, 33 are covered by 27 confirmed entries (each description names the items it covers). X-R13, X-R14, X-R15, X-R31, X-R32 and X-R33 were found during verification and were not reported by a reader.\n\nSeverity rule used: blocking only where the pages and the policy bundle point opposite ways and every resolution changes a hashed or tested artifact; material where an identifier, value, path or behaviour the built system exposes must be chosen and the choice is clear; editorial for counts, cross-references, labels in non-authoritative copies, loose summaries, and incomplete lists whose complete version is explicit elsewhere.\n\nPaths: all file fields are absolute, under (specification root). Reader S06 cited docs/reference/13_REQUIREMENTS_AND_ACCEPTANCE.md, which does not exist; the file is docs/reference/13_ACCEPTANCE_CATALOG.md. Side b of X-R12 and X-R30 is installed SQL, not a reference page; they are reported because prompts/04 l.87 makes the schema guide's ranges binding.\n\nSeen while checking, outside the brief (not contradictions between reference pages):\n1. prompts/01 l.213 and l.291 require every key named in open_decisions[].keys to carry authority open_decision. gridiron-v1.json (l.14-19; OD-20 entry l.660-667) and 03 l.317 and l.409 label OD-20's key gridiron.enabled fixture_default, so that loader rule or test fails on the committed bundle.\n2. The pipeline window keys are data_cut_utc / plan_and_dashboard_ready_utc in 10 l.97-98 and prompts/20 l.207, but data_cut / plan_and_dashboard_ready_at in the API row at 11 l.309; a mapping is needed.\n3. In sql/programmability/09_retention.sql, usp_PurgeTwinCells writes RetentionRun.Kind = 'PLAN_READ_MODEL', and CK_RetentionRun_Kind has no twin kind.\n4. prompts/09 l.366 lets duration.default_statistic select P50, while 03 l.46 lists four toggle values.\n\nRead-only: no repository file was changed. Three scratch copies of the task inputs were written under (session scratch file) only. git status shows one untracked directory, focus-app/, which this step did not create or touch.\n\nMemory: the memory index was empty; nothing from memory was used.\n\nGitHub: this step was local and read-only and did not contact GitHub, so it neither observed a connection problem nor tested the connection. The user asked to be told at once if GitHub is not connecting; this step has no signal on that either way."
+}

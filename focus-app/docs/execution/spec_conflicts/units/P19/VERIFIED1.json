@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 13,
+ "findings_in_ledger": 24,
+ "judged": 16,
+ "notes": "P19-02 not a strict CANNOT_PASS (tiers can travel inline per unit); P19-07 rule 10 ambiguous not contradictory; P19-11 readiness-from-DispatchCheck part refuted, missing ranked_actions stands.",
+ "partly": 3,
+ "refuted": 0,
+ "unit": "P19",
+ "verdicts_in_ledger": 16
+}

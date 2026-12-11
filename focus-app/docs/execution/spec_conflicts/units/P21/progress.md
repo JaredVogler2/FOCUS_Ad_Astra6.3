@@ -1,0 +1,4 @@
+- Done: prompt 21 read; 08 whole; 09 §5.3/§7; 05_observations.sql; schema 02 (obs landing + ProducerReceipt), 11 yaml; policy keys; 04 lessons+X; catalog rows; 14 fixtures §7; prompt 20 handler; page 10 CLI. Batch1 = P21-01..09 (codes, conflicts throw, ids, phase id, collect name, catalog cases, missing test, CLI).
+- Batch2 = P21-10..13 (booleans, naive datetimes, rework origin, feed reasons). Remaining: 15 §5.1, 11/A-UI review queue?, prompts 07/08/10/11/19 interface checks, feasibility of gate, worked examples.
+- Batch3 = P21-14..15 (NO_OBLIGATION accepted vs finalized; claim expected version). Checked API page 11 commands.
+- Checked outbox, top-level docs, SOI widths (no finding), golden schedule times. Finishing.

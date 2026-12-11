@@ -1,0 +1,11 @@
+{
+ "added": 1,
+ "confirmed": 8,
+ "findings_in_ledger": 11,
+ "judged": 10,
+ "notes": "Q07-08 and Q07-09 PARTLY (impact weakened); added Q07-V01 retention floor 30 vs 14/7.",
+ "partly": 2,
+ "refuted": 0,
+ "unit": "Q07",
+ "verdicts_in_ledger": 10
+}

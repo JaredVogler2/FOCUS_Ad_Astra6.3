@@ -1,0 +1,2 @@
+- batch1: read 07_workforce_eligibility.sql, 11_durations.sql, both tests, ref 07 full, YAML 06 full + 05 durations; findings 01-06 (rounding, parity collation, test numbers, broken refs)
+- batch2: roles/grants (roles.yaml, 90 grants), retention path, synthetic guard, legacy columns, BERT_DAILY grain; prompts 06/07/08/09 object mentions, ref 06/09 duration rules, 00_SCHEMA_GUIDE ranges, acceptance A08-A14/A34/A37/A64/A221/A246; findings 07-10. Unit complete.

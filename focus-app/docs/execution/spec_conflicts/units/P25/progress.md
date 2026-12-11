@@ -1,0 +1,4 @@
+- read prompt 25, 12_GRIDIRON 160-937, 08_gridiron.sql, YAML gridiron tables, prompt 24, catalog rows, golden vectors (all match); batch1 added (centering vs byte-identity, gate lookback, rate_week, is_due, run_closed_weeks)
+- batch2 added (A93 mapping, proposed cases, MVP award, CheckGameResult scope, Season.ClosedAtUtc); approximate engine experiment sim.py: adv0 ranges met, symmetric clamp ±200 underdog wins 0/10000
+- batch3+4 added (retention CLI, CLI catalog, StatCode ref, policy-invalid status, live_confirmed, LineupSha, PlayLogSha, standings rebuild sketch, calibration clamp)
+- batch5 added (outbox per closed week); policy tables 12 §15 / 03 §4a match bundle; decisions L-56, OD-20 consistent

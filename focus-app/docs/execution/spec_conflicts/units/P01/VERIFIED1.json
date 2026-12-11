@@ -1,0 +1,11 @@
+{
+ "added": 2,
+ "confirmed": 13,
+ "findings_in_ledger": 31,
+ "judged": 16,
+ "notes": "Refuted P01-06 (two policy tables coexist by schema design), P01-08 (fixture scope DEMO explicit; no policy lookup by ScopeKey), P01-09 (payload wording compatible). P01-04 needs owner (effect class of INFO open decisions). Added V01 PolicyId semantic vs content hash, V02 revision inside semantic hash.",
+ "partly": 0,
+ "refuted": 3,
+ "unit": "P01",
+ "verdicts_in_ledger": 29
+}

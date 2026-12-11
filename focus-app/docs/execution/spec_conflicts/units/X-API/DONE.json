@@ -1,0 +1,47 @@
+{
+ "complete": true,
+ "coverage": "Census script tools/census/X-API.py (666 occurrences, 224 distinct identities: operations, /api/v1 paths, view ids, HTTP-status codes, MCP resources, counts, worker kinds) over the whole specification except generated files; 16 candidates in 6 groups all read. Manual full read of 11_UI_AND_API.md, 12_GRIDIRON.md §3.4/§11-14, prompts 03, 26, 27, 28, 29; targeted reads of 10 §4-5 and health, 20 (API stubs, workers, hand-off), 22/23 (performance/recognition operations), 15 §5.2-5.3, 05 §8-9, 02 §7, 13 A161-A170/A92, schema YAML for WorkerRun, EvaluationHead, DispatchCheck, AdditionProposal, TwinBuild, TwinCell, Explanation, Scenario, IEReview, DisruptionClaim, ExcusalDecision, roles.yaml app reader, sql/tests/04_grants_test.sql, policy bundle api.* keys. Per-view reads 11 §12-13 vs prompt 27 §6 compared mechanically (identical except one drill-down).",
+ "findings_in_ledger": 23,
+ "golden": [
+  {
+   "match": true,
+   "printed": "24 FOCUS views — 17 operational + 7 supplementary",
+   "recomputed": "24 (6+8+1+2 operational, 7 supplementary from the 11 §11.3 table)",
+   "what": "FOCUS view count",
+   "where": "docs/reference/11_UI_AND_API.md line 492"
+  },
+  {
+   "match": true,
+   "printed": "11 read operations",
+   "recomputed": "11 rows in 12 §13",
+   "what": "Gridiron read operations",
+   "where": "prompts/28_GRIDIRON_UI.md line 50"
+  },
+  {
+   "match": true,
+   "printed": "eight gridiron-* views",
+   "recomputed": "8 in 12 §14.1",
+   "what": "Gridiron views",
+   "where": "prompts/28_GRIDIRON_UI.md line 5"
+  },
+  {
+   "match": true,
+   "printed": "(no rebuild count printed; first build 55)",
+   "recomputed": "52 = 42 reads + 10 commands",
+   "what": "FOCUS registry size",
+   "where": "docs/reference/11_UI_AND_API.md §6-7"
+  },
+  {
+   "match": false,
+   "printed": "17 views",
+   "recomputed": "24",
+   "what": "Views stated in index",
+   "where": "docs/reference/00_INDEX.md line 20"
+  }
+ ],
+ "not_covered": "Field-by-field comparison of every data key of 11 §7 against the SQL column names of each read model (only spot checks); /api/v1/sim/* operations (prompt 30 gives no list to compare); preflight role list differences between prompt 03 §6.6 and 10 §6 (CLI, outside this unit, noted only).",
+ "notes": "Candidates dropped 9 (3 OP_ATTR false positives from multi-op rows, 4 API-only operations no view reads (get_context, get_plan, get_run, list_jobs), READ_MODEL_MISSING is a readiness reason not an HTTP code, team-lead /jobs drill-down). 23 findings, most from reading rather than the mechanical candidates. Not in this unit: prompt 03 §6.6 preflight roles web|worker|signer|installer vs 10 §6 web|source|app|stager|signer|evaluator|gridiron|retention|dispatcher|installer.",
+ "statements_checked": 420,
+ "unit": "X-API",
+ "verdicts_in_ledger": 0
+}

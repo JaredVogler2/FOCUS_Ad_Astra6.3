@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 2,
+ "findings_in_ledger": 6,
+ "judged": 6,
+ "notes": "R00-03..06 refuted: README needs lists omit only transitively implied predecessors; gate outcome identical.",
+ "partly": 0,
+ "refuted": 4,
+ "unit": "R00",
+ "verdicts_in_ledger": 6
+}

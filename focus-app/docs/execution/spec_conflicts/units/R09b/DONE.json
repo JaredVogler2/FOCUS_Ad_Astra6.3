@@ -1,0 +1,40 @@
+{
+ "complete": true,
+ "coverage": "docs/reference/09_DATA_SOURCES.md lines 331-686 (§4.2 rest through §4.9): every projected column (name, type, length, nullability, key) against schema/tables/01_source_web_app.yaml and 02_landing_supplemental_feeds.yaml incl. pk/pk_verified/grain and generated DDL PKs; every policy key/value/authority against rebuild-v1, shift-fixture-v1, grading-demo-v1 and 03; every reason code against 09 §8, pages 05/06/07, prompts 07/09/10/11/12/14 and S05/S06/S07 schema; OD references against 04 register; live counts against YAML purposes; rate-table views against sql/programmability/12_economics.sql; team-inference ordering against 07_workforce_eligibility.sql; acceptance items A88/A229/A234/A244.",
+ "findings_in_ledger": 9,
+ "golden": [
+  {
+   "match": true,
+   "printed": "~294,941 total; 290,118+1,929+1,747+5+581+561",
+   "recomputed": "294,941",
+   "what": "pnet_dag relationship counts sum",
+   "where": "09 lines 339-340"
+  },
+  {
+   "match": true,
+   "printed": "Y 96,690 / N 198,251",
+   "recomputed": "294,941",
+   "what": "pnet_dag hardness split",
+   "where": "09 line 340"
+  },
+  {
+   "match": true,
+   "printed": "14 columns on six feeds",
+   "recomputed": "1+2+3+4+3+1 = 14 on clock_observations, duration_episodes, part_events, availability_exceptions, holding_events, carry_in",
+   "what": "new producer identity columns marked in §4",
+   "where": "09 §4 vs line 25-26"
+  },
+  {
+   "match": true,
+   "printed": "45",
+   "recomputed": "qa.total_ip_minutes = 45 in rebuild-v1",
+   "what": "IP hold total",
+   "where": "09 lines 536, 580"
+  }
+ ],
+ "not_covered": "",
+ "notes": "Page-vs-prompt-only differences left to prompt sweeps: prompt 14 gives DAILY_RATE_INVALID status UNKNOWN while 09 and the S07 Status description give UNSUPPORTED; prompt 09 R9.14 voids duration episodes though focus_stage.DurationEpisode has no IsVoided column; landing YAML PartEvent says PART_EVENT_UNKNOWN where prompt 11 says PART_EVENT_KIND_UNKNOWN. WB-13 (CYCLE vs CYCLE_DETECTED) and WB-25 (seven SOURCE datasets) touch this range and were not re-recorded.",
+ "statements_checked": 240,
+ "unit": "R09b",
+ "verdicts_in_ledger": 0
+}

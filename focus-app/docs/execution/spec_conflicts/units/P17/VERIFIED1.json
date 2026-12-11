@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 9,
+ "findings_in_ledger": 14,
+ "judged": 14,
+ "notes": "Refuted: P17-06 (prompt 15 6.8 already counts seed validation in first_pass_ms; registry excludes load and FINAL validation), P17-12 (repair decode 1 is the neutral decode), P17-13 (prompts tag supporting C-IDs per catalog line 3). P17-09 narrowed: stage 30 measures against the studied budget.",
+ "partly": 2,
+ "refuted": 3,
+ "unit": "P17",
+ "verdicts_in_ledger": 14
+}

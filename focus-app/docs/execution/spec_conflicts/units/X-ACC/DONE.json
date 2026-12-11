@@ -1,0 +1,82 @@
+{
+ "complete": true,
+ "coverage": "Census script tools/census/X-ACC.py over AGENTS/CLAUDE/README, prompts, docs/reference, 00_SCHEMA_GUIDE, schema YAML/JSON, sql/programmability, sql/tests, sql/seed, fixtures/policies, fixtures/economics, tools, .github: 5247 occurrences of 253 distinct C/A ids in 109 files. Compared catalog register (C01-C70 stages/cases) and case bullets (182 cases) against every prompt header (Needs / Requirement IDs / Acceptance cases), every prompt section 9, prompt 31 section 6.6 case register (182 rows), prompts/README stage table, reference-page case tables (12_GRIDIRON §16, 07_CERTIFICATION §12, prompt 09-12 case bullets: texts identical to the catalog), undefined ids, cases named by no stage prompt. 335 candidates in 190 groups all reviewed; expected values of numeric cases recomputed.",
+ "findings_in_ledger": 18,
+ "golden": [
+  {
+   "match": true,
+   "printed": "87.1",
+   "recomputed": "80*min(1,800/900)+20*min(1,720/900)=87.11",
+   "what": "A84 worked example score",
+   "where": "docs/reference/13_ACCEPTANCE_CATALOG.md:193"
+  },
+  {
+   "match": true,
+   "printed": "96.0 / 100.0 / 80.0",
+   "recomputed": "96.0 / 100.0 / 80.0 (D=600,Cp=480,Uc=240)",
+   "what": "A84 owner example",
+   "where": "docs/reference/13_ACCEPTANCE_CATALOG.md:193"
+  },
+  {
+   "match": true,
+   "printed": "60.0 not 75.0",
+   "recomputed": "300/500 -> 60.0; mean(50,100)=75",
+   "what": "A59 pooled score",
+   "where": "docs/reference/13_ACCEPTANCE_CATALOG.md:162"
+  },
+  {
+   "match": true,
+   "printed": "120, 30% of Uc, 6% of D",
+   "recomputed": "0+60+0+40+20=120; 120/400=30%; 120/2000=6%",
+   "what": "A129 swap watch",
+   "where": "docs/reference/13_ACCEPTANCE_CATALOG.md:248"
+  },
+  {
+   "match": true,
+   "printed": "80.8 = 485/6",
+   "recomputed": "80.833",
+   "what": "A136 PLAN-excused value",
+   "where": "docs/reference/13_ACCEPTANCE_CATALOG.md:255"
+  },
+  {
+   "match": true,
+   "printed": "2026-03-11T04:00Z",
+   "recomputed": "unload 03-08 +2 days, end of local day = 03-11 00:00 EDT = 04:00Z",
+   "what": "A74 due instant",
+   "where": "docs/reference/13_ACCEPTANCE_CATALOG.md:183"
+  },
+  {
+   "match": true,
+   "printed": "18.2",
+   "recomputed": "05:40:00 -> 05:58:12 = 18.2 min",
+   "what": "A141 window minutes",
+   "where": "docs/reference/13_ACCEPTANCE_CATALOG.md:259"
+  },
+  {
+   "match": true,
+   "printed": "94 rates, 63 operators, 12 customer codes, BA 787-10 = 84372.07",
+   "recomputed": "fixtures/economics: 94, 63, 12, 84372.07 (range 39010.36-84372.07 as in sql/tests/12)",
+   "what": "A211 rate table counts",
+   "where": "docs/reference/13_ACCEPTANCE_CATALOG.md:292"
+  },
+  {
+   "match": true,
+   "printed": "0, 0, 1, 8",
+   "recomputed": "floor(85N/100) for N=0,1,2,10",
+   "what": "A37 caps",
+   "where": "docs/reference/13_ACCEPTANCE_CATALOG.md:134"
+  },
+  {
+   "match": true,
+   "printed": "100",
+   "recomputed": "[0,90]+[100,110]=100",
+   "what": "A16 active elapsed",
+   "where": "docs/reference/13_ACCEPTANCE_CATALOG.md:110"
+  }
+ ],
+ "not_covered": "",
+ "notes": "18 findings. Candidates dropped: about 216 (prompt tests that support another stage's case marked shared/groundwork, header claims already qualified, prompt 02/18 catch-all requirement clauses, stage-mention false positives, C00 = old constraint-group name explained in 06_SCHEDULING_CONSTRAINTS, A209 alias of A229 explained in the catalog). Main behavioural ones: X-ACC-01 window end acceptance vs finalize; X-ACC-02 A97 cannot pass at stage 22; X-ACC-06 A136 undecided rule at stage 22; X-ACC-07 A121-A127 named by no stage prompt.",
+ "statements_checked": 350,
+ "unit": "X-ACC",
+ "verdicts_in_ledger": 0
+}

@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 10,
+ "findings_in_ledger": 15,
+ "judged": 15,
+ "notes": "P21-03 and P21-14 have compatible readings (SQL pre-check; prompt 22 line 258) but the prompt wording still misleads; P21-11 and P21-12 need owner.",
+ "partly": 5,
+ "refuted": 0,
+ "unit": "P21",
+ "verdicts_in_ledger": 15
+}

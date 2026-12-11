@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 14,
+ "findings_in_ledger": 14,
+ "judged": 14,
+ "notes": "Q03-04 PARTLY: duplicate-key tolerant batch replay passes without SELECT. Q03-06 recommendation changed to A (roles.yaml is the one grant authority). Q03-14 correction amended (51611 unreferenced; 51608/51618 referenced).",
+ "partly": 1,
+ "refuted": 0,
+ "unit": "Q03",
+ "verdicts_in_ledger": 14
+}

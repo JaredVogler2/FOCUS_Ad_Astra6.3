@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 10,
+ "findings_in_ledger": 14,
+ "judged": 14,
+ "notes": "Y06-13 refuted (same dedupe behavior, no note emitted). PARTLY: 04 (layered codes, only the slot BlockedReason is unspecified), 06 (keep period compatible, protected set differs), 11 (editorial wording). Owner needed: 02 (bundle identity vs provenance), 05 (snapshot projection retention; SQL also lacks the head exemption).",
+ "partly": 3,
+ "refuted": 1,
+ "unit": "Y06",
+ "verdicts_in_ledger": 14
+}

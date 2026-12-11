@@ -1,0 +1,3 @@
+- batch1 done: migrate, preflight roles, FOCUS_ROLE rates, read-model vs project, dispatch-check, evaluate (X-CLI-01..06)
+- batch2-4 done: retention CLI/kinds, mcp-catalog, explain, benchmark x2, exit codes, acceptance range, CI job name, --strict, pytest marker, performance-ledger, catalog-missing commands (X-CLI-07..19)
+- DONE: all 37 candidate groups reviewed; done.json submitted

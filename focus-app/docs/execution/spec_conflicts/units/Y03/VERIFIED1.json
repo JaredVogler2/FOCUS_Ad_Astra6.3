@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 15,
+ "findings_in_ledger": 25,
+ "judged": 16,
+ "notes": "Y03-04 partly: After is stored in NeedsJson per prompts/20:87; the NeedsJson-format and blocking-wording conflicts stand. Y03-02/03 recommend page 10 + prompt 20 over incomplete or unenforced YAML comments.",
+ "partly": 1,
+ "refuted": 0,
+ "unit": "Y03",
+ "verdicts_in_ledger": 24
+}

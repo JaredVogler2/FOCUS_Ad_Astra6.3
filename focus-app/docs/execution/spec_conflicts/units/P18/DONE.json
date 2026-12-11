@@ -1,0 +1,40 @@
+{
+ "complete": true,
+ "coverage": "Prompt 18 read in full (sections 1-13). Compared with: docs/reference/06 (all, incl. section 5 check map and policy table), 07 sections 6.4-8.7 plus greps, 05 section 13, 04 D-02/D-03 and the X-list, 09 parts semantics/DC-04, 13 catalog rows (C01, C12, C17, C26, C34, C35, C37, C38, C59; A26, A38, A47, A48, A53, A64, A70), 14 synthetic fixtures (pools, crews, rework episodes, parts, incumbent, scale fleets); schema/tables/08_focus_planning.yaml ValidationReceipt/ValidationViolation, schema/roles.yaml, sql/programmability/03_publication.sql (usp_RecordValidation, usp_StagePlan, usp_AcceptPlan), sql/tests/02 publication usage; policy keys (dispatch.max_source_age_hours, activation.*, travel.*, support.*, shift.*, parts.*, tools.*) in rebuild-v1/shift-fixture-v1; interfaces with prompts 11 (V2/V9 semantics), 13 (6.1-6.2, R13.x), 14 (economics modules), 15 (GATE_CHECKS, admit/valid, validator_rejections), 16 (R16.x, 6.1, outcomes), 17 (6.6 FINAL budget), 19 (publish flow, dispatch), 20 (validate calls), 02 codec, 08 parse_cert_date, 10 build_shift. Corpus feasibility checked against the demo fixture.",
+ "findings_in_ledger": 15,
+ "golden": [
+  {
+   "match": true,
+   "printed": "2026-10-28T04:00Z",
+   "recomputed": "2026-10-28T00:00 America/New_York = 2026-10-28T04:00Z",
+   "what": "date-only ECD floor",
+   "where": "prompts/18 V9 / 14_SYNTHETIC_FIXTURES line 90"
+  },
+  {
+   "match": true,
+   "printed": "N 10 -> 8; N 2 -> 1",
+   "recomputed": "(85*10)//100=8; (85*2)//100=1",
+   "what": "activation caps",
+   "where": "prompts/18 V8 (pool 10 cap 8), 06 G19"
+  },
+  {
+   "match": true,
+   "printed": "491 on 430+60 -> OT_CAP",
+   "recomputed": "491-430=61 > 60",
+   "what": "V7 OT cap mutation",
+   "where": "prompts/18 line 318"
+  },
+  {
+   "match": false,
+   "printed": "effort / crew differs from P75 (ESTIMATE_MISMATCH)",
+   "recomputed": "P75 elapsed 51.75->52; P75 effort 103.5/2 = 51.75 -> 52 (identical)",
+   "what": "rework estimate mutation",
+   "where": "prompts/18 line 305 vs 14 line 98-99"
+  }
+ ],
+ "not_covered": "",
+ "notes": "Main issues: receipt-id collision for DISPATCH/READBACK re-runs; stage 19's publish sketch calls validate with a different signature, without the incumbent and without validate_artifact/E_ARTIFACT; dual dispatch rule ownership (validator DISPATCH kind vs assess_action); V9 UNKNOWN code and FORECAST reopened handling; three corpus entries not buildable on the demo fixture.",
+ "statements_checked": 140,
+ "unit": "P18",
+ "verdicts_in_ledger": 0
+}

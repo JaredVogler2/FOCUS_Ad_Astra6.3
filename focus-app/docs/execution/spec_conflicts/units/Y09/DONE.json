@@ -1,0 +1,26 @@
+{
+ "complete": true,
+ "coverage": "schema/tables/09_focus_publication.yaml read completely (all 14 tables: PlanStage, PublishedPlan, PlanHead, PlanHeadHistory, FrozenGoal, GoalUnit, PlanProjectionManifest, PlanAssignment, PlanCrewMember, PlanDuty, PlanJobDisposition, PlanAircraftOutcome); purpose/grain/writer/readers/lifecycle/retention, column comments, CHECKs, keys and FKs compared against sql/programmability/03_publication.sql (whole), 09_retention.sql, 05_observations.sql usp_RecordAmendment, 01_append_only_triggers (PlanStage), sql/tests/02 and 09, schema/roles.yaml, schema/tables/07 and 10 (economics reasons, CommitmentResult), docs/reference/02 (sections 4-10), 10 (window, steps, retention), 11 (web reads, envelope, endpoints, requested additions), 05 (economics), 04 (D-12, D-21..D-31, R-05, R-15, X-list), 08, 16, 13 (publication cases), 03 policy keys and rebuild-v1/grading-demo-v1 fixture values, docs/sql/00_SCHEMA_GUIDE.md.",
+ "findings_in_ledger": 15,
+ "golden": [
+  {
+   "match": false,
+   "printed": "varchar(32)",
+   "recomputed": "MULTIPLE_CURRENT_MAPPING_REVISIONS = 34 characters",
+   "what": "length of the longest S07 FirstUnknownReason code vs PlanAircraftOutcome.CostUnknownReason width",
+   "where": "schema/tables/07_focus_snapshot_economics.yaml line 27; schema/tables/09_focus_publication.yaml line 411"
+  },
+  {
+   "match": false,
+   "printed": "30 days minimum",
+   "recomputed": "SQL floor 7; snapshot keep 14 < 30",
+   "what": "retention.minimum_keep_days vs SQL floor and snapshot keep days",
+   "where": "fixtures/policies/rebuild-v1.json lines 1024, 1060; sql/programmability/09_retention.sql line 21"
+  }
+ ],
+ "not_covered": "",
+ "notes": "Checked and consistent: id prefixes, gate basis lowercase (prompt 23 lowercases policy value), duration statistic CHECK vs policy, disposition list, duty kinds, OT 60, due rule, criticality states, D-26 finalize reading in PlanHeadHistory/FrozenGoal.",
+ "statements_checked": 160,
+ "unit": "Y09",
+ "verdicts_in_ledger": 0
+}

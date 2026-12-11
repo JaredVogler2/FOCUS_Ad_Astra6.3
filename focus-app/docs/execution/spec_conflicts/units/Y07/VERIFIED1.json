@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 8,
+ "findings_in_ledger": 8,
+ "judged": 8,
+ "notes": "Y07-02 recommendation flipped to B (phases): YAML 08:60 defers comparator to 05 key table; prompts 14/15 count phases. Y07-03 settled by D-21. Y07-04 also prompts/27:216.",
+ "partly": 0,
+ "refuted": 0,
+ "unit": "Y07",
+ "verdicts_in_ledger": 8
+}

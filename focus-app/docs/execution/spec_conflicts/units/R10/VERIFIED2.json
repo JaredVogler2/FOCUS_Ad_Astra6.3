@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 9,
+ "findings_in_ledger": 26,
+ "judged": 10,
+ "notes": "R10-19 downgraded to PARTLY/EDITORIAL: the stage-04 --strict test still runs in CI. R10-23/24/26 grant gaps need one owner decision.",
+ "partly": 1,
+ "refuted": 0,
+ "unit": "R10",
+ "verdicts_in_ledger": 26
+}

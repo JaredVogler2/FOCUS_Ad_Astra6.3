@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 2,
+ "findings_in_ledger": 36,
+ "judged": 2,
+ "notes": "Both confirmed; V02 correction also extends to 02_ARCHITECTURE l.255-256 (missing --rebuild).",
+ "partly": 0,
+ "refuted": 0,
+ "unit": "WB",
+ "verdicts_in_ledger": 36
+}

@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 2,
+ "findings_in_ledger": 36,
+ "judged": 4,
+ "notes": "P02-33 refuted (A74 tag is a vector citation; stage-02 gate records only A04/A90). P02-35 partly: import-boundary concern reduces to P02-28 (round_half_up). All confirmed items editorial/INTERFACE.",
+ "partly": 1,
+ "refuted": 1,
+ "unit": "P02",
+ "verdicts_in_ledger": 20
+}

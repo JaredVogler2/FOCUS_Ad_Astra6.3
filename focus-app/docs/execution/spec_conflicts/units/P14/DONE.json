@@ -1,0 +1,82 @@
+{
+ "complete": true,
+ "coverage": "Prompt 14 read whole; compared with 05_ECONOMIC_OBJECTIVE (whole), 09_DATA_SOURCES §4.7 and §6.1-6.3, 14_SYNTHETIC_FIXTURES (whole), schema 07_focus_snapshot_economics.yaml (whole), 01 EconomicsTerm/Scenario columns, 08 CandidatePlan and 09 PlanAircraftOutcome cost columns, policy keys economics.*/objective.order/due.*/criticality.*/gate.proxy_grace_days in rebuild-v1 and grading-demo-v1 plus registry rows, decisions D-29..D-32/OD-06/OD-12/DEC-28/31/34/35 and conflicts X-01.., catalog rows C12,C27,C40-C46,C58,A23,A44-46,A73-78,A88,A206,A211,A212, fixtures/economics (csv, map, README), sql/tests/08 and 12 claims, sql/programmability/12 views; interfaces with prompts 02 (digest_id, SIG prefix), 06 (rate_file, rates build flags, S07 writer), 10 (due_instant signature and reasons), 11, 13 (DutyLedger API, hand-off), 15 (consumer calls, receipt, schedule CLI), 17, 18 (E_ECONOMICS), 19, 20; gate feasibility; all worked numbers recomputed.",
+ "findings_in_ledger": 23,
+ "golden": [
+  {
+   "match": true,
+   "printed": "11,400,000 cents",
+   "recomputed": "11400000",
+   "what": "T1 linear cost",
+   "where": "prompts/14 line 266"
+  },
+  {
+   "match": true,
+   "printed": "1,335,000 cents",
+   "recomputed": "1335000",
+   "what": "T2",
+   "where": "prompts/14 line 267"
+  },
+  {
+   "match": true,
+   "printed": "unavoidable 4,250,000/3; controllable 22,750,000/3",
+   "recomputed": "4250000/3; 22750000/3",
+   "what": "Controllable",
+   "where": "prompts/14 line 269"
+  },
+  {
+   "match": true,
+   "printed": "8,437,207/2 cents",
+   "recomputed": "8437207/2",
+   "what": "Demo line 1301",
+   "where": "prompts/14 line 271"
+  },
+  {
+   "match": true,
+   "printed": "$114,000; $51,350",
+   "recomputed": "114000; 38000+13350=51350",
+   "what": "Owner example",
+   "where": "prompts/14 lines 354-356"
+  },
+  {
+   "match": true,
+   "printed": "(1000000, 778801, 606531, 472367, 367879), last 1",
+   "recomputed": "same; len 59; [58]=1",
+   "what": "COD_DECAY head/tail",
+   "where": "prompts/14 line 390"
+  },
+  {
+   "match": true,
+   "printed": "1,000,000/1,000,000/778,801/367,879/1/0",
+   "recomputed": "same",
+   "what": "T15 steps",
+   "where": "prompts/14 line 409"
+  },
+  {
+   "match": true,
+   "printed": "2,943,032,000,000",
+   "recomputed": "2943032000000",
+   "what": "COD example",
+   "where": "prompts/14 line 410"
+  },
+  {
+   "match": true,
+   "printed": "2026-03-11T04:00Z, 2026-10-31T04:00Z, 2026-11-02T05:00Z",
+   "recomputed": "same (zoneinfo)",
+   "what": "A74 DST dues",
+   "where": "prompts/14 lines 529-530"
+  },
+  {
+   "match": true,
+   "printed": "84372.07/55264.43/75960.07/64281.13/55340.34/56508.63",
+   "recomputed": "same in airline_economic_proxy.csv",
+   "what": "Demo rates",
+   "where": "14_SYNTHETIC_FIXTURES §2"
+  }
+ ],
+ "not_covered": "",
+ "notes": "Main themes: reason-code drift (ambiguous term, DAILY_RATE_INVALID, unparseable rate, DUE_UNKNOWN vs CS reasons, due.basis step); stage 10/13/15 interface mismatches; gate depends on stage 15 CLI and lacks required rates-build flags; schema gaps (no term cap column, lowercase SelectorType, PlanAircraftOutcome enumerations/length).",
+ "statements_checked": 165,
+ "unit": "P14",
+ "verdicts_in_ledger": 0
+}

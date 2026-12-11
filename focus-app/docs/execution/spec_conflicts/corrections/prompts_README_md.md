@@ -1,0 +1,10 @@
+# Corrections proposed for `prompts/README.md` (4)
+
+In line order. Part of the register in [`../../SPEC_CONFLICTS.md`](../../SPEC_CONFLICTS.md); the file itself: [`prompts/README.md`](../../../../../prompts/README.md). Nothing has been applied.
+
+| line | id | checked by | correction |
+| ---: | --- | --- | --- |
+| 38 | [P04-16](../detail/P04.md#p04-16) | third reading | Alternative 1: prompts/04_SQL_SERVER_PERSISTENCE.md lines 176-177 -> '`test_deterministic_ids_no_duplicate_rows` — replaying source-run, stage and acceptance procedure calls with identical records yields identical ids and row counts (A90 repository part; full A90 in stage 20/31).' and line 6 'A90' -> 'A90 (repository part)'. Alternative 2: docs/reference/13_ACCEPTANCE_CATALOG.md line 199 '**A90 · 02, 04**' -> '**A90 · 02, 04, 20**' and prompt 31 line 273 likewise. |
+| 50 | [X-API-22](../detail/X-API.md#x-api-22) | third reading | docs/reference/00_INDEX.md line 20: '17 views' -> '24 views (17 operational + 7 supplementary)'; prompts/README.md line 50: '(17 views)' -> '(24 views: 17 operational + 7 supplementary)'. |
+| 53 | [P15-07](../detail/P15.md#p15-07) | final judgment | prompts/30_SIMULATION_SCALE_PERFORMANCE.md line 50: '\| `focus/engine/max/optimizer/solver.py` \| Optional CP-SAT ordering stage (§6.6), default off \|' -> '\| `focus/engine/max/optimizer/solver.py` (built in stage 15; not rebuilt here) \| This stage measures the optional CP-SAT ordering stage at scale and adds `tests/bench/test_solver_fallback.py` (§6.6); default off \|'. Same file lines 5-6: 'the optional CP-SAT ordering stage' -> 'scale measurements of the optional CP-SAT ordering stage (stage 15's module)'. prompts/README.md line 53: 'optional solver' -> 'optional-solver measurements'. |
+| 58 | [P15-20](../detail/P15.md#p15-20) | second reader | prompts/README.md line 58 append: 'Exception: stage 18's V1-V9 validator core is built during stage 15 (prompt 15 §3) and completed in stage 18.'; prompts/18 line 3 add after Needs: '(its V1-V9 core is built early, during stage 15)'. |

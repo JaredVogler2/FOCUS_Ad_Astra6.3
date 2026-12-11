@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 8,
+ "findings_in_ledger": 26,
+ "judged": 10,
+ "notes": "P11-17 PARTLY (schema text ambiguous; table purpose supports prompt 11). P11-20 and P11-24 editorial. P11-26 needs owner.",
+ "partly": 1,
+ "refuted": 0,
+ "unit": "P11",
+ "verdicts_in_ledger": 26
+}

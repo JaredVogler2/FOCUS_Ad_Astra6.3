@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 10,
+ "findings_in_ledger": 13,
+ "judged": 13,
+ "notes": "P13-07 downgraded to editorial pseudo-code; P13-09 enum mismatch stands, activation claim refuted; P13-13 omission.",
+ "partly": 2,
+ "refuted": 1,
+ "unit": "P13",
+ "verdicts_in_ledger": 13
+}

@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 13,
+ "findings_in_ledger": 15,
+ "judged": 15,
+ "notes": "X-FIX-09 and X-FIX-10 are wider than recorded (07 page line 691; schema 06 line 96 vs source bigint/int BEMS columns). X-FIX-11 refuted: 09:40Z is the deliberate A250 acquisition cut.",
+ "partly": 1,
+ "refuted": 1,
+ "unit": "X-FIX",
+ "verdicts_in_ledger": 15
+}

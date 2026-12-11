@@ -1,0 +1,8 @@
+# Corrections proposed for `docs/sql/02_landing_supplemental_feeds.md` (2)
+
+In line order. Part of the register in [`../../SPEC_CONFLICTS.md`](../../SPEC_CONFLICTS.md); the file itself: [`docs/sql/02_landing_supplemental_feeds.md`](../../../../../docs/sql/02_landing_supplemental_feeds.md). Nothing has been applied.
+
+| line | id | checked by | correction |
+| ---: | --- | --- | --- |
+| — | [R09c-09](../detail/R09c.md#r09c-09) | final judgment | docs/reference/09_DATA_SOURCES.md line 732 (EVENT feeds, Write): 'a correction is a new `SourceRevision` of the same key; a retraction is a revision with `IsVoided = 1`' -> 'corrections and retractions as each table defines them (`docs/sql/02_landing_supplemental_feeds.md`): a new `SourceRevision` and `IsVoided = 1` where the table has those columns; a `VOIDED`/`CORRECTION` fact naming `SupersedesEventKey` for `lifecycle_events`; a new key naming the old one for the feeds without revisions'. Line 733: 'latest revision per key (whole-number revisions outrank text, then the larger), voided latest excluded' -> add 'where the feed has revisions / `IsVoided`; feeds without revisions are read by key'. |
+| — | [Y02-10](../detail/Y02.md#y02-10) | final judgment | schema/tables/02_landing_supplemental_feeds.yaml line 461: "writer: focus_observation_producer (company producer, or FOCUS's own episode builder over ClockObservation acting as producer)" -> 'writer: focus_observation_producer (company producer; a producer deriving episodes from raw clock intervals is open decision OD-02 and would be a producer, never a FOCUS worker role)'; run tools/schema_tool.py generate (docs/sql/02_landing_supplemental_feeds.md follows). |

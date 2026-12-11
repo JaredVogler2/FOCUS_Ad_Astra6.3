@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 9,
+ "findings_in_ledger": 12,
+ "judged": 12,
+ "notes": "Not in packet: prompts/06 line 160 reads deps.policy[\"admission.live_requires_stage_receipt\"] (subscript access), which the stage-01 Policy API (prompts/01 lines 86-89, typed getters only) also does not define. SJ-02 recommendation changed from NEITHER to A (page 12 owns Gridiron and ranks above prompt 25). SJ-12 changed from NEITHER to B (focus_schema.yaml lines 41-45 allow retention deletes only of projections).",
+ "partly": 3,
+ "refuted": 0,
+ "unit": "SJ",
+ "verdicts_in_ledger": 12
+}

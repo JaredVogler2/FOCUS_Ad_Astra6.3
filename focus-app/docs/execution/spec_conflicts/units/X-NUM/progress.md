@@ -1,0 +1,5 @@
+- policy bundles: per-bundle counts, 288 total, crosswalk 164/126, fixture/demo count (finding), gridiron 60/17/43 keys checked
+- economics: 94 rates, 63 operators, 12 customer codes, 26 CUSTOMER_MODEL rows checked OK
+- datasets/feeds: 44/46 planning datasets (finding), 23 feed ids, 8 observation feeds, 15 landing, 14 new columns checked; payload columns DENY (finding)
+- SQL object counts (gridiron 26/12/9/22, 28 WEB_APP, 24 focus_stage, roles 12, tests 12, prog files) checked; prompt 04 02–09 range (finding)
+- UI views 17+7=24, gridiron 8 views, 11 gridiron reads, 11 sim reads, 10 commands; acceptance catalog C01-C70, A-ranges, no dangling A ids; X-01..X-28, C-01..C-54; validator V1-V9+E; 7 coverage checks; T1-T16; self-check 12; schema S01 HR count (finding); economics README 92/509/90 OK. All 56 candidate groups reviewed.

@@ -1,0 +1,4 @@
+- batch1+2: header, read-first 10 §3/§9, 02 §10, 03 keys, 17 prompt, 04 decisions, 14 §8/8a, catalog rows, solver/stop CHECKs, CLI, sim dashboard ownership, baseline
+- batch3: 16 scoring lab (§5, §11-13) checked (no conflicts), 05 §6/§11, golden vectors, prompt 15 interfaces (benchmark cmd, engine key, solver), prompt 31 hand-off/case register, SQL objects §7 (tables exist), settings
+- batch4: §6.4 forecast ceiling vs 17; §6.7 calibration vs 22 tools
+- final: FloorSpec/FleetSpec vs 14 §8a and 16 §5; 08/15 scoring-page references; settings; done
