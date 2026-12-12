@@ -12,6 +12,10 @@ The post-review instruction to incorporate the findings is recorded in [A-13 to 
 See the [build plan](BUILD_PLAN.md) and [application setup](../../README.md).
 Read earlier statements about the pause and absence of code as the history of stage 00.
 
+### Stage 02 fixture verified
+
+[Domain report](../../evidence/02/REPORT.md). 149 domain tests passed, 380 total. A04 and A90 identity checks, the golden digest, DST examples and pure import passed. The 50-line identity test does not measure scheduling performance. Future stages own the remaining snapshot sections, service implementations and the actual plan and evaluation runs. The Python reference precedes any Rust wheel.
+
 ### Stage 01 fixture verified
 
 [Foundation report](../../evidence/01/REPORT.md). The 231 tests, schema and economics checks, independent policies, restricted JSON round trip and 12 disposable SQL smoke scripts passed. Three CI files were added, including the A-05 parent wrapper outside the application. The originals in the specification remain unchanged. A-15 makes ODBC optional. A-16 permits Rust after parity and profiling. Live dependencies belong to the owners in the [build plan](BUILD_PLAN.md). No full-fleet or workplace measurement has been taken.

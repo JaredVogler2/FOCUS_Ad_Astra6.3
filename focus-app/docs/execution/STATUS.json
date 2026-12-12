@@ -273,15 +273,96 @@
     },
     "02": {
       "title": "Canonical domain, identity, time, money, serialization",
-      "status": "not_started",
-      "fixture_verified": false,
+      "status": "fixture_verified",
+      "fixture_verified": true,
       "live_verified": false,
-      "changed_paths": [],
-      "interfaces": [],
-      "case_results": [],
-      "commands": [],
-      "evidence": [],
-      "remaining_gaps": []
+      "changed_paths": [
+        "focus/codec.py",
+        "focus/domain.py",
+        "focus/units.py",
+        "focus/money.py",
+        "focus/timebase.py",
+        "focus/ids.py",
+        "focus/reasons.py",
+        "focus/contracts/",
+        "tests/unit/test_domain_*.py",
+        "docs/execution/",
+        "evidence/02/"
+      ],
+      "interfaces": [
+        "focus.domain domain records and SCHEMAS",
+        "focus.ids.digest_id, TransportIndex",
+        "focus.codec.Record, Envelope, SchemaRegistry, decode_canonical",
+        "focus.timebase.Interval and UTC conversion",
+        "focus.units and focus.money",
+        "focus.reasons.RuleDecision",
+        "focus.contracts.services protocols"
+      ],
+      "case_results": [
+        {
+          "case": "A04",
+          "expected": "Same native order on different lines remains distinct",
+          "observed": "50 distinct keys and IDs survived decoding",
+          "pass": true,
+          "evidence": "evidence/02/vectors.json"
+        },
+        {
+          "case": "A90 domain",
+          "expected": "Repeatable digest IDs and collision detection",
+          "observed": "Golden IDs matched and forced collision raised IDENTITY_COLLISION",
+          "pass": true,
+          "evidence": "evidence/02/domain.txt"
+        },
+        {
+          "case": "A74 foundation",
+          "expected": "Due instant after whole local due day",
+          "observed": "Both DST-adjacent cases matched",
+          "pass": true,
+          "evidence": "evidence/02/vectors.json"
+        },
+        {
+          "case": "C60",
+          "expected": "Pure imports, UTC time, exact quantities and canonical bytes",
+          "observed": "149 domain tests passed, fresh import 0.100 s",
+          "pass": true,
+          "evidence": "evidence/02/REPORT.md"
+        }
+      ],
+      "commands": [
+        {
+          "cmd": "python -m pytest -q tests/unit/test_domain_*.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -c \"import time,importlib;t=time.time();importlib.import_module('focus.domain');print(round(time.time()-t,3))\"",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/check_imports.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m ruff check .",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests",
+          "exit": 0
+        }
+      ],
+      "evidence": [
+        "evidence/02/REPORT.md",
+        "evidence/02/domain.txt",
+        "evidence/02/import-seconds.txt",
+        "evidence/02/imports.json",
+        "evidence/02/lint.txt",
+        "evidence/02/tests.txt",
+        "evidence/02/vectors.json"
+      ],
+      "remaining_gaps": [
+        "Later stages own typed details of census, pools, calendars, economics and other opaque sections.",
+        "Service implementations, SQL mapping, scheduling, evaluation and live execution outstanding."
+      ]
     },
     "03": {
       "title": "Runtime host, configuration, identity and security baseline",

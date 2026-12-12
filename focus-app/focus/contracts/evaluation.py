@@ -1,0 +1,170 @@
+"""Exact result records from stages 22 and 23 (P02-20). No score computation here."""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from dataclasses import dataclass
+from datetime import datetime
+from decimal import Decimal
+from fractions import Fraction
+from typing import Literal
+
+from focus.codec import Record, require_hashes
+from focus.ids import require_id
+
+Grade = Literal["A", "B", "C", "D", "F"]
+
+
+@dataclass(frozen=True, slots=True)
+class Components(Record):
+    """Exact standard person-minutes. Unknown measurements remain null."""
+
+    B0: Fraction
+    B: Fraction
+    E: Fraction
+    D: Fraction
+    Cp: Fraction
+    U: Fraction | None
+    Uc: Fraction | None
+    O: Fraction | None
+    oos_affected: Fraction | None
+    reasons: tuple[str, ...]
+
+    def __post_init__(self):
+        Record.__post_init__(self)
+        measures = (
+            self.B0,
+            self.B,
+            self.E,
+            self.D,
+            self.Cp,
+            self.U,
+            self.Uc,
+            self.O,
+            self.oos_affected,
+        )
+        if any(value < 0 for value in measures if value is not None):
+            raise ValueError("NEGATIVE_STANDARD_EFFORT")
+        if self.U is not None and self.Uc is not None and self.Uc > self.U:
+            raise ValueError("INVALID_OFFPLAN_CREDIT")
+
+
+@dataclass(frozen=True, slots=True)
+class Ratios(Record):
+    attainment: Fraction
+    adherence: Fraction
+    oos_affected_share: Fraction
+
+    def __post_init__(self):
+        Record.__post_init__(self)
+        if not all(
+            0 <= value <= 1 for value in (self.attainment, self.adherence, self.oos_affected_share)
+        ):
+            raise ValueError("RATIO_OUT_OF_RANGE")
+
+
+@dataclass(frozen=True, slots=True)
+class FormulaResult(Record):
+    A: Fraction
+    H: Fraction
+    base: Fraction
+    final: Fraction
+    score: Decimal
+    grade: Grade
+
+    def __post_init__(self):
+        Record.__post_init__(self)
+        if not (0 <= self.A <= 1 and 0 <= self.H <= 1 and 0 <= self.score <= 100):
+            raise ValueError("SCORE_OUT_OF_RANGE")
+
+
+@dataclass(frozen=True, slots=True)
+class Evaluation(Record):
+    evaluation_id: str
+    scope_key: str
+    series_key: str
+    kind: Literal["GOAL", "AGGREGATE"]
+    revision: int
+    supersedes: str | None
+    goal_id: str | None
+    team: str | None
+    shift_id: str | None
+    cutoff_utc: datetime
+    knowledge_time_utc: datetime
+    policy_id: str
+    policy_sha: str
+    policy_status: Literal["DEMONSTRATION", "OFFICIAL"]
+    goal_set_sha: str
+    evidence_sha: str
+    status: Literal["official", "demonstration", "neutral", "unknown"]
+    score: Decimal | None
+    grade: Grade | None
+    components: Components
+    result: FormulaResult | None
+    status_reasons: tuple[str, ...]
+    label: str
+
+    def __post_init__(self):
+        Record.__post_init__(self)
+        require_id(self.evaluation_id, "EVL")
+        require_id(self.policy_id, "POL")
+        require_hashes(self.policy_sha, self.goal_set_sha, self.evidence_sha)
+        if self.goal_id is not None:
+            require_id(self.goal_id, "GOAL")
+        if self.supersedes is not None:
+            require_id(self.supersedes, "EVL")
+        if self.revision < 1 or (self.revision == 1) != (self.supersedes is None):
+            raise ValueError("REVISION_CONFLICT")
+        if self.kind == "GOAL" and (self.team is None or self.shift_id is None):
+            raise ValueError("MISSING_TEAM_SHIFT")
+        if self.kind == "AGGREGATE" and (self.goal_id is not None or self.shift_id is not None):
+            raise ValueError("INVALID_AGGREGATE_SCOPE")
+        if self.status == "official" and self.policy_status != "OFFICIAL":
+            raise ValueError("UNAPPROVED_GRADING_POLICY")
+        if self.status in ("neutral", "unknown"):
+            if self.score is not None or self.grade is not None or self.result is not None:
+                raise ValueError("UNSCORED_RESULT_REQUIRED")
+        elif self.result is None or (self.score, self.grade) != (self.result.score, self.result.grade):
+            raise ValueError("SCORE_TRACE_MISMATCH")
+
+
+@dataclass(frozen=True, slots=True)
+class RecognitionEvent(Record):
+    recognition_event_id: str
+    scope_key: str
+    dedupe_key: str
+    base_key: str
+    event_type: Literal[
+        "completion_credited",
+        "gate_recovery",
+        "dependency_unlocked",
+        "commitment_kept",
+        "excusal_decided",
+        "badge_earned",
+        "correction_applied",
+    ]
+    team: str
+    goal_id: str | None
+    value: Fraction
+    revision: int
+    supersedes: str | None
+    policy_id: str
+    created_at_utc: datetime
+    earning_unit_ids: tuple[str, ...]
+    evidence_refs: tuple[str, ...]
+    frozen_context: Mapping[str, str]
+
+    def __post_init__(self):
+        Record.__post_init__(self)
+        require_id(self.recognition_event_id, "REC")
+        require_id(self.policy_id, "POL")
+        if self.goal_id is not None:
+            require_id(self.goal_id, "GOAL")
+        if self.supersedes is not None:
+            require_id(self.supersedes, "REC")
+        for unit in self.earning_unit_ids:
+            require_id(unit, "UNIT")
+        if self.revision < 1 or self.dedupe_key != f"{self.base_key}#r{self.revision}":
+            raise ValueError("REVISION_CONFLICT")
+        if self.value < 0 and self.event_type != "correction_applied":
+            raise ValueError("INVALID_RECOGNITION_REVERSAL")

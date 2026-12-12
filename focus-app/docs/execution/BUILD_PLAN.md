@@ -55,10 +55,8 @@ the affected gate open.
 
 ## Scheduler performance
 
-Prefer Rust for the native scheduler core when profiling shows a benefit and the results match Python
-byte for byte. Build the Python reference first. Profile the same cuts at 5 and 50 aircraft, including
-crew selection, serialization, independent validation and publication. Measure from data cut through
-dashboard readiness against the 15-minute engineering goal and the 20-minute limit. The executable
+Build the Python reference first. If the 50-aircraft run misses the 420-second scheduling budget including snapshot load, use Rust for the measured slow sections under stage 30 §6.5. Compare crew and slot search, canonical JSON encoding and hashing. Require identical results before enabling it. Profile the same cuts at 5 and 50 aircraft, including
+crew selection, serialization, independent validation and publication. Measure from the earlier of pull or cut through first usable display against the 15-minute engineering goal. Check the 20-minute cut-to-finalize policy independently. The executable
 plan must be ready by shift start.
 
 Follow the [stage 13 ledger contract](spec_conflicts/detail/P13.md#p13-11) and record measured costs

@@ -4,13 +4,27 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from collections.abc import Mapping
-from dataclasses import fields, is_dataclass
+from dataclasses import dataclass, fields, is_dataclass
 from datetime import UTC, date, datetime
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
+from enum import Enum
 from fractions import Fraction
+from functools import cache
 from hashlib import sha256
-from typing import Any, NoReturn
+from types import MappingProxyType, UnionType
+from typing import (
+    Any,
+    Literal,
+    NewType,
+    NoReturn,
+    TypeAliasType,
+    Union,
+    get_args,
+    get_origin,
+    get_type_hints,
+)
 
 
 class CodecError(ValueError):
@@ -24,21 +38,46 @@ class NaiveDatetimeError(CodecError):
         super().__init__("NAIVE_DATETIME")
 
 
+class DuplicateKeyError(CodecError):
+    def __init__(self):
+        super().__init__("DUPLICATE_JSON_KEY")
+
+
+class FloatNotAllowed(CodecError):
+    def __init__(self):
+        super().__init__("FLOAT_NOT_ALLOWED")
+
+
+class NonfiniteNumber(CodecError):
+    def __init__(self):
+        super().__init__("NONFINITE_NUMBER")
+
+
+class UnknownField(CodecError):
+    def __init__(self):
+        super().__init__("UNKNOWN_FIELD")
+
+
+class UnsupportedSchema(CodecError):
+    def __init__(self):
+        super().__init__("SCHEMA_VERSION_UNSUPPORTED")
+
+
 def _unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     result = {}
     for key, value in pairs:
         if key in result:
-            raise CodecError("DUPLICATE_JSON_KEY")
+            raise DuplicateKeyError()
         result[key] = value
     return result
 
 
 def _reject_float(token: str) -> NoReturn:
-    raise CodecError("FLOAT_NOT_ALLOWED")
+    raise FloatNotAllowed()
 
 
 def _reject_constant(token: str) -> NoReturn:
-    raise CodecError("NONFINITE_NUMBER")
+    raise NonfiniteNumber()
 
 
 def _check_strings(value: Any) -> None:
@@ -75,10 +114,10 @@ def _plain(value: Any) -> Any:
     if value is None or isinstance(value, (str, bool, int)):
         return value
     if isinstance(value, float):
-        raise CodecError("FLOAT_NOT_ALLOWED" if math.isfinite(value) else "NONFINITE_NUMBER")
+        raise FloatNotAllowed() if math.isfinite(value) else NonfiniteNumber()
     if isinstance(value, Decimal):
         if not value.is_finite():
-            raise CodecError("NONFINITE_NUMBER")
+            raise NonfiniteNumber()
         return str(value)
     if isinstance(value, Fraction):
         return {"num": value.numerator, "den": value.denominator}
@@ -97,7 +136,7 @@ def _plain(value: Any) -> Any:
     if isinstance(value, frozenset):
         return [_plain(item) for item in sorted(value, key=canonical_bytes)]
     if is_dataclass(value) and not isinstance(value, type):
-        return {f.name: _plain(getattr(value, f.name)) for f in fields(value)}
+        return {f.name: _plain(getattr(value, f.name)) for f in fields(value) if f.init}
     raise CodecError("UNSUPPORTED_TYPE")
 
 
@@ -112,5 +151,236 @@ def canonical_bytes(obj: Any) -> bytes:
         raise CodecError("INVALID_JSON") from None
 
 
+def require_hashes(*values: str) -> None:
+    if any(type(value) is not str or not re.fullmatch("[0-9a-f]{64}", value) for value in values):
+        raise CodecError("INVALID_SHA256")
+
+
 def content_sha256(obj: Any) -> str:
+    """Hash payloads. Exclude only a record's own integrity fields, never its evidence."""
+    if isinstance(obj, Envelope):
+        obj = obj.payload
+    if isinstance(obj, Record):
+        exclude = getattr(obj, "__hash_exclude__", ("sha", "signature"))
+        obj = {f.name: getattr(obj, f.name) for f in fields(obj) if f.init and f.name not in exclude}
     return sha256(canonical_bytes(obj)).hexdigest()
+
+
+@cache
+def _hints(schema: type) -> dict[str, Any]:
+    hints = get_type_hints(schema)
+    return {field.name: hints[field.name] for field in fields(schema) if field.init}
+
+
+def _require(valid: bool, code: str = "TYPE_MISMATCH") -> None:
+    if not valid:
+        raise CodecError(code)
+
+
+def _instant(value: Any, wire: bool) -> datetime:
+    if wire:
+        _require(type(value) is str)
+        try:
+            stamp = datetime.fromisoformat(value)
+        except ValueError:
+            raise CodecError("INVALID_DATETIME") from None
+    else:
+        stamp = value
+    _require(type(stamp) is datetime)
+    if stamp.utcoffset() is None:
+        raise NaiveDatetimeError()
+    utc = stamp.astimezone(UTC)
+    if wire:
+        _require(_plain(utc) == value, "INVALID_DATETIME")
+    return utc
+
+
+def _untyped(value: Any, wire: bool) -> Any:
+    """Opaque JSON fields stay exact and immutable without inventing types."""
+    if isinstance(value, Mapping):
+        return _mapping(value, str, object, wire)
+    if isinstance(value, tuple) or (wire and isinstance(value, list)):
+        return tuple(_untyped(item, wire) for item in value)
+    if isinstance(value, frozenset):
+        return frozenset(_untyped(item, wire) for item in value)
+    if isinstance(value, datetime):
+        return _instant(value, False)
+    if is_dataclass(value) and not isinstance(value, type):
+        _require(value.__dataclass_params__.frozen, "MUTABLE_RECORD")
+        return value
+    _require(value is None or isinstance(value, (str, int, bool, date, Decimal, Fraction, float)))
+    _plain(value)
+    return value
+
+
+def _mapping(value: Any, key: type, item: type, wire: bool):
+    _require(isinstance(value, Mapping))
+    _require(all(isinstance(k, str) for k in value), "NON_STRING_KEY")
+    return MappingProxyType({_convert(k, key, wire): _convert(v, item, wire) for k, v in value.items()})
+
+
+def _record(value: Any, schema: type, wire: bool):
+    if not wire:
+        _require(type(value) is schema and schema.__dataclass_params__.frozen)
+        return value
+    _require(type(value) is dict)
+    hints = _hints(schema)
+    if value.keys() - hints.keys():
+        raise UnknownField()
+    _require(value.keys() == hints.keys(), "MISSING_FIELD")
+    return schema(**{k: _convert(v, hints[k], True) for k, v in value.items()})
+
+
+def _convert(value: Any, schema: Any, wire: bool) -> Any:
+    if isinstance(value, float):
+        raise FloatNotAllowed() if math.isfinite(value) else NonfiniteNumber()
+    if schema is Any or schema is object:
+        return _untyped(value, wire)
+    if isinstance(schema, NewType):
+        return _convert(value, schema.__supertype__, wire)
+    if isinstance(schema, TypeAliasType):
+        return _convert(value, schema.__value__, wire)
+    if schema in (int, bool, str, type(None)):
+        _require(type(value) is schema)
+        return value
+    if schema is datetime:
+        return _instant(value, wire)
+    if schema is date:
+        if wire:
+            _require(type(value) is str)
+            try:
+                result = date.fromisoformat(value)
+            except ValueError:
+                raise CodecError("INVALID_DATE") from None
+            _require(result.isoformat() == value, "INVALID_DATE")
+            return result
+        _require(type(value) is date)
+        return value
+    if schema is Decimal:
+        if wire:
+            _require(type(value) is str)
+            try:
+                parsed = Decimal(value)
+            except InvalidOperation:
+                raise CodecError("INVALID_DECIMAL") from None
+            _require(_plain(parsed) == value, "INVALID_DECIMAL")
+            return parsed
+        _require(type(value) is Decimal)
+        _plain(value)
+        return value
+    if schema is Fraction:
+        if wire:
+            _require(type(value) is dict)
+            if value.keys() - {"num", "den"}:
+                raise UnknownField()
+            _require(value.keys() == {"num", "den"} and all(type(v) is int for v in value.values()))
+            _require(value["den"] > 0, "INVALID_FRACTION")
+            reduced = Fraction(value["num"], value["den"])
+            _require(reduced.denominator == value["den"], "INVALID_FRACTION")
+            return reduced
+        _require(type(value) is Fraction)
+        return value
+    origin, args = get_origin(schema), get_args(schema)
+    if origin is Literal:
+        _require(any(type(value) is type(v) and value == v for v in args))
+        return value
+    if origin in (Union, UnionType):
+        if type(None) in args:
+            if value is None:
+                return None
+            args = tuple(t for t in args if t is not type(None))
+        if len(args) == 1:
+            return _convert(value, args[0], wire)
+        problem = None
+        for choice in args:
+            try:
+                return _convert(value, choice, wire)
+            except (ValueError, TypeError) as exc:
+                if getattr(exc, "code", None) != "TYPE_MISMATCH":
+                    problem = exc
+        if problem is not None:
+            raise problem
+        raise CodecError("TYPE_MISMATCH")
+    if origin is Mapping or schema is Mapping:
+        return _mapping(value, *(args or (str, object)), wire)
+    if origin is tuple or schema is tuple:
+        _require(type(value) is (list if wire else tuple))
+        if schema is tuple or (len(args) == 2 and args[1] is Ellipsis):
+            return tuple(_convert(v, args[0] if args else object, wire) for v in value)
+        _require(len(value) == len(args))
+        return tuple(_convert(v, t, wire) for v, t in zip(value, args, strict=True))
+    if origin is frozenset or schema is frozenset:
+        _require(type(value) is (list if wire else frozenset))
+        frozen = frozenset(_convert(v, args[0] if args else object, wire) for v in value)
+        _require(len(frozen) == len(value), "DUPLICATE_ITEM")
+        return frozen
+    if isinstance(schema, type) and issubclass(schema, Enum):
+        if wire:
+            _require(any(type(item.value) is type(value) and item.value == value for item in schema))
+            return schema(value)
+        _require(type(value) is schema)
+        return value
+    if is_dataclass(schema):
+        return _record(value, schema, wire)
+    raise UnsupportedSchema()
+
+
+class Record:
+    """Check annotated fields once at construction. Nested records have already validated."""
+
+    __slots__ = ()
+
+    def __post_init__(self) -> None:
+        for name, hint in _hints(type(self)).items():
+            raw = getattr(self, name)
+            checked = _convert(raw, hint, False)
+            if checked is not raw:
+                object.__setattr__(self, name, checked)
+
+
+@dataclass(frozen=True, slots=True)
+class Envelope(Record):
+    schema: str
+    schema_version: int
+    payload: object
+
+    def __post_init__(self):
+        Record.__post_init__(self)
+        if not self.schema or self.schema_version < 1:
+            raise UnsupportedSchema()
+
+
+class SchemaRegistry:
+    """Explicit per-boundary allowlist. Wire text never chooses a module to import."""
+
+    def __init__(self):
+        self._schemas: dict[tuple[str, int], type] = {}
+
+    def register(self, name: str, schema_version: int, schema: type) -> None:
+        if type(name) is not str or not name or type(schema_version) is not int or schema_version < 1:
+            raise UnsupportedSchema()
+        key = (name, schema_version)
+        if key in self._schemas:
+            raise CodecError("DUPLICATE_SCHEMA")
+        self._schemas[key] = schema
+
+    def decode(self, value: Any) -> Envelope:
+        _require(type(value) is dict)
+        expected = {"schema", "schema_version", "payload"}
+        if value.keys() - expected:
+            raise UnknownField()
+        _require(expected == value.keys(), "MISSING_FIELD")
+        name, version = value["schema"], value["schema_version"]
+        if type(name) is not str or type(version) is not int or (name, version) not in self._schemas:
+            raise UnsupportedSchema()
+        return Envelope(name, version, _convert(value["payload"], self._schemas[name, version], True))
+
+
+def decode_canonical(data: bytes | str, schema: Any) -> Any:
+    value = strict_loads(data)
+    try:
+        if isinstance(schema, SchemaRegistry):
+            return schema.decode(value)
+        return _convert(value, schema, True)
+    except (TypeError, OverflowError, RecursionError):
+        raise CodecError("TYPE_MISMATCH") from None
