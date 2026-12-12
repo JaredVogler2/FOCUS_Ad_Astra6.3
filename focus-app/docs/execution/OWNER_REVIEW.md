@@ -1,11 +1,8 @@
 # FOCUS decisions for the owner
 
-**Should we release the build now or correct the specification first?** The [pause under A-07](DECISIONS.md) stays in force until you explicitly release the build. No specification edits are authorized.
-
-- **Release now** means start stage 01 with the [recommended readings](SPEC_CONFLICTS.md) and the defaults below. If a [required check cannot pass as written](spec_conflicts/CANNOT_PASS.md), that stage stops and reports it.
-- **Correct first** keeps stage 01 paused. Please say which [corrections](spec_conflicts/CORRECTIONS.md) you authorize in your own words. The build still needs a separate release afterward.
-
-You can reply with the release choice and just the IDs you want to change. Unanswered items keep their defaults. Your [dated decisions](OWNER_REQUIREMENTS.md) stand until you explicitly change them. A default records what the build would do while a question is open.
+The completed review informed the application build under [A-13](DECISIONS.md).
+The [progress register](PROGRESS.md) tracks verified work. Original specifications are unchanged.
+The defaults below continue to apply to fixture development. Live decisions and approvals remain open.
 
 ## Shift readiness and performance grading
 

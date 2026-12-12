@@ -1,5 +1,7 @@
 # Where the pre-shift run can save time
 
+> Stage 00 review. For implementation and current evidence see [progress](PROGRESS.md) and [application setup](../../README.md).
+
 **Measure data movement first, alongside a full solve on exactly the same cut.** One synthetic SQL table took about 139 seconds to write and verify using JSON. The entire acquisition and admission step has 240 seconds. Loading the first build's snapshot more efficiently once saved 103 seconds. These are strong reasons to examine what happens before and after search. The live bottleneck remains unknown. The company loader and rebuilt scheduler have no comparable end-to-end timing yet.
 
 **Protect the result.** One production cycle before each shift must deliver a plan ready at shift start. No mid-shift replan. [Observe changes independently](PERFORMANCE_GRADING.md), recheck dispatch and reconcile the next cut. Keep all current constraints, the complete dynamic fleet, exact objective, independent checks and full evidence. Use the [33-group test matrix](CONSTRAINT_OPTIMIZATION.md) for every change. The review found six more [specification issues](SPEC_CONFLICTS.md), including two ways an apparent optimization could hide a wrong answer. This is engineering advice under A-10 and A-11. No application, policy or SQL changes have been made.

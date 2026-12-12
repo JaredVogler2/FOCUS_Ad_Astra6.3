@@ -6,9 +6,17 @@ specification inconsistencies in [`SPEC_CONFLICTS.md`](SPEC_CONFLICTS.md); the r
 2026-12-04 in [`BRIEF_RECONCILIATION.md`](BRIEF_RECONCILIATION.md); the answer to the owner's economics addendum of the
 same day in [`BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md`](BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md).
 
-## Current stage: 00 — READ FIRST (fixture_verified); stage 01 not started — build paused by the owner (A-07)
+## Build resumed on 2026-12-12
 
-## Last session (2026-12-12) — performance and grading review
+The post-review instruction to incorporate the findings is recorded in [A-13 to A-16](DECISIONS.md).
+See the [build plan](BUILD_PLAN.md) and [application setup](../../README.md).
+Read earlier statements about the pause and absence of code as the history of stage 00.
+
+### Stage 01 fixture verified
+
+[Foundation report](../../evidence/01/REPORT.md). The 231 tests, schema and economics checks, independent policies, restricted JSON round trip and 12 disposable SQL smoke scripts passed. Three CI files were added, including the A-05 parent wrapper outside the application. The originals in the specification remain unchanged. A-15 makes ODBC optional. A-16 permits Rust after parity and profiling. Live dependencies belong to the owners in the [build plan](BUILD_PLAN.md). No full-fleet or workplace measurement has been taken.
+
+## Stage 00 archive (2026-12-12) — performance and grading review
 
 - The owner confirmed [one pre-shift production cycle ready at shift start](PERFORMANCE_GRADING.md). Keep [intraday changes](PERFORMANCE_GRADING.md#capture-the-changes-that-explain-a-miss) separate from scheduling, dispatch authorization and final grading. The existing design covers custom periods through 400 days. Live policy, roles and feed readiness remain open.
 - Reviewed [all 33 constraint groups](CONSTRAINT_OPTIMIZATION.md) and added [six findings](END_TO_END_PERFORMANCE.md). Checked 1,478 reports in 104 units. All have second readings. The 1,418 surviving reports have 2,728 matching primary quotes, 24 within one line, and 108 recorded absences. The [register](SPEC_CONFLICTS.md) has 865 standing entries (10 owner, 601 behavior, 254 editorial), 63 refuted and 83 impossible gates or tests. Rounds 6 and 7 reconciled SS-01 with Y01-04. All eight final rulings in this follow-up were saved correctly.

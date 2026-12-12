@@ -1,0 +1,121 @@
+# Role/grant matrix — the ONE authority for SQL permissions. tools/schema_tool.py expands the patterns (fnmatch over
+# schema-qualified names of tables, views, procedures and functions), writes sql/programmability/90_roles_and_grants.sql
+# and checks coverage: every FOCUS-owned and landing table must have at least one writer (an INSERT grant, a procedure
+# listed under procedure_writes, or the installer) and at least one reader.
+#
+# Procedures are owned by dbo like the tables, so EXECUTE alone lets a role change tables through ownership chaining;
+# no role gets direct UPDATE/DELETE on history. The installer is a DBA principal; no role is granted DDL.
+roles:
+  focus_app_reader:
+    purpose: The web application's reads. Never writes, stages, signs or accepts, and cannot select snapshot, candidate, stage or dataset payload bytes.
+    select: ["focus.*", "gridiron.*"]
+    select_exclude: [focus.PlanStage, focus.vIncumbentAtHead, focus.RecordedExplanationResponse, "gridiron.vCanonical*", gridiron.vEvaluateWatermark]
+    exclude_columns: [focus.Snapshot.PayloadGzip, focus.CandidatePlan.PayloadGzip, focus.SourceDataset.PayloadGzip,
+                      focus.EconomicRateTable.PayloadGzip, focus.EconomicRateTable.CustomerPayloadGzip]
+  focus_app_command:
+    purpose: Web command endpoints. Enqueues worker runs and cooperative cancels; everything else happens in workers.
+    select: [focus.WorkerRun]
+    insert: [focus.WorkerRun]
+    update_columns: {focus.WorkerRun: [CancelRequestedAtUtc]}
+  focus_source_worker:
+    purpose: Acquisition, admission, snapshot building and snapshot projections.
+    select: ["WEB_APP.*", "IE787.*", "focus_stage.*", focus.Policy, "focus.Source*", focus.vSourceHead, "focus.Snapshot*", "focus.Discovery*", focus.ReadinessGap,
+             focus.vTeamInferenceAtHead, focus.vActiveEconomicRate, focus.vActiveCustomerOperator, focus.vActiveCustomerModelRate]
+    insert: [focus.Policy, focus.SourceDataset, focus.ReadinessGap, focus.DiscoveryRun, focus.DiscoveryFinding, "focus.Snapshot*"]
+    execute: [focus.usp_BeginSourceRun, focus.usp_CompleteSourceRun, focus.usp_RejectSourceRun, focus.usp_PromoteSourceHead, "focus.usp_Infer*",
+              focus.usp_CheckDurationParity]
+  focus_pipeline_worker:
+    purpose: Orchestration and app-role compute steps (scheduling, validation, scenarios, explanations, dispatch checks).
+    select: ["focus.*", "focus_stage.ProducerReceipt"]
+    insert: [focus.PipelineRun, focus.PipelineStep, focus.WorkerRun, focus.CandidatePlan, focus.Outbox, focus.Scenario,
+             focus.Explanation, focus.DispatchCheck, focus.RepairRequest, focus.AdditionProposal, focus.IEReview, focus.RetentionRun]
+    update: [focus.PipelineRun, focus.PipelineStep, focus.WorkerRun, focus.Scenario]
+    execute: [focus.usp_RecordValidation, focus.usp_InsertScenarioSnapshot, "focus.ufn_*"]
+  focus_stager:
+    purpose: Private stage, exact readback and the READBACK validation receipt. Never signs or accepts.
+    select: [focus.CandidatePlan, focus.ValidationReceipt, focus.Snapshot, focus.Policy, focus.PlanStage, focus.SourceRun]
+    execute: [focus.usp_StagePlan, focus.usp_ReadPlanStage, focus.usp_RecordValidation, "focus.ufn_*"]
+  focus_signer:
+    purpose: Signed acceptance, the plan read model, commitment results and delivery observations; moves the plan head last.
+    select: [focus.PlanStage, focus.ValidationReceipt, focus.PublishedPlan, focus.PlanHead, focus.PlanHeadHistory, focus.CandidatePlan,
+             focus.Snapshot, focus.SourceRun, "focus.Delivery*", focus.RepairRequest, focus.vCurrentPlan, focus.vIncumbentAtHead]
+    exclude_columns: [focus.Snapshot.PayloadGzip]      # the signer projects from the signed plan payload only (A143)
+    insert: [focus.PlanAssignment, focus.PlanCrewMember, focus.PlanDuty, focus.PlanJobDisposition, focus.PlanAircraftOutcome,
+             focus.PlanProjectionManifest, focus.CommitmentResult, focus.TwinCell]
+    update_columns: {focus.RepairRequest: [ResolvedByPlanId]}
+    execute: [focus.usp_AcceptPlan, focus.usp_FinalizePlanAcceptance, focus.usp_ReadPlanStage, focus.usp_RecordDeliveryObservation,
+              focus.usp_RecordDeliveryReceipt, "focus.ufn_*"]
+  focus_evaluator:
+    purpose: Observation collection, canonical evaluation, rollup rows, job records, recognition and badges.
+    select: ["focus.*", "focus_stage.*"]
+    insert: [focus.JobName, focus.RecognitionEvent, focus.BadgeAward, focus.TwinCell, focus.TwinBuild, focus.Outbox]
+    update: [focus.JobName]
+    execute: ["focus.usp_Append*", focus.usp_RecordAmendment, focus.usp_RecordClaim, focus.usp_RecordExcusalDecision,
+              focus.usp_RecordObservationRun, focus.usp_UpsertTeamShiftPerformance, "focus.ufn_*"]
+  focus_observation_producer:
+    purpose: Company producers writing the landing feeds and their receipts. Reads nothing of FOCUS.
+    select: [focus_stage.ProducerReceipt]
+    insert: ["focus_stage.*"]
+    update: [focus_stage.ProducerReceipt]
+    delete: ["focus_stage.*"]          # producers own their landing tables (full-refresh batches); FOCUS reads only receipted batches
+  focus_outbox_dispatcher:
+    purpose: Delivers outbox events; may only mark them delivered, once.
+    select: [focus.Outbox]
+    update_columns: {focus.Outbox: [DeliveredAtUtc, DeliveredBy]}
+  focus_retention:
+    purpose: Runs the purge procedures only. No ad-hoc DELETE.
+    execute: ["focus.usp_Purge*", "gridiron.usp_Purge*", gridiron.usp_ErasePlayerEvidence]
+  focus_gridiron_worker:
+    purpose: The weekly Gridiron worker. Reads canonical FOCUS facts only through the gridiron.vCanonical* views (ownership chaining); writes only gridiron tables. Cannot purge or erase.
+    select: ["gridiron.*", focus.Policy]
+    insert: ["gridiron.*"]
+    update: ["gridiron.*"]
+    execute: [gridiron.usp_UpsertFranchise, gridiron.usp_AddRosterEntry, gridiron.usp_EndRosterEntry, gridiron.usp_AdvanceWeek,
+              gridiron.usp_ReviseWeekRatings, gridiron.usp_CheckGameResult]
+  focus_rate_loader:
+    purpose: Loads and activates revisions of the owner's airline economic proxy rate table and its customer list (an authorized operator action under an owner decision, D-31). Nothing else.
+    select: ["focus.Economic*", focus.vActiveEconomicRate, focus.vActiveCustomerOperator, focus.vActiveCustomerModelRate]
+    execute: [focus.usp_LoadEconomicRateTable, focus.usp_ActivateEconomicRateTable, "focus.ufn_*"]
+
+# Tables written only through procedures (or the installer); they count as having a writer.
+procedure_writes:
+  focus.SchemaVersion: [installer (migration runner)]
+  focus.SourceRun: [focus.usp_BeginSourceRun, focus.usp_CompleteSourceRun, focus.usp_RejectSourceRun]
+  focus.SourceHead: [focus.usp_PromoteSourceHead]
+  focus.EconomicRateTable: [focus.usp_LoadEconomicRateTable]
+  focus.EconomicRate: [focus.usp_LoadEconomicRateTable]
+  focus.EconomicCustomerOperator: [focus.usp_LoadEconomicRateTable]
+  focus.EconomicRateTableHead: [focus.usp_ActivateEconomicRateTable]
+  focus.EconomicRateTableActivation: [focus.usp_ActivateEconomicRateTable]
+  focus.ValidationReceipt: [focus.usp_RecordValidation]
+  focus.ValidationViolation: [focus.usp_RecordValidation]
+  focus.PlanStage: [focus.usp_StagePlan]
+  focus.PublishedPlan: [focus.usp_AcceptPlan]
+  focus.FrozenGoal: [focus.usp_AcceptPlan, focus.usp_RecordAmendment]
+  focus.GoalUnit: [focus.usp_AcceptPlan]
+  focus.PlanHead: [focus.usp_FinalizePlanAcceptance]
+  focus.DeliveryCommitment: [focus.usp_RecordDeliveryObservation]
+  focus.DeliveryCommitmentObservation: [focus.usp_RecordDeliveryObservation]
+  focus.DeliveryReceipt: [focus.usp_RecordDeliveryReceipt]
+  focus.GoalAmendment: [focus.usp_RecordAmendment]
+  focus.Evaluation: [focus.usp_AppendEvaluation]
+  focus.EvaluationEvidence: [focus.usp_AppendEvaluation]
+  focus.EvaluationHead: [focus.usp_AppendEvaluation]
+  focus.TeamShiftPerformance: [focus.usp_UpsertTeamShiftPerformance]
+  focus.RecordedExplanationResponse: [operator fixture-recording tool (installer-reviewed load script)]
+  focus.PlanHeadHistory: [focus.usp_FinalizePlanAcceptance]
+  focus.Event: [focus.usp_AppendEvents, focus.usp_RecordDeliveryObservation]
+  focus.ActualInterval: [focus.usp_AppendActualIntervals]
+  focus.DefectEvidence: [focus.usp_AppendDefectEvidence]
+  focus.SequenceViolation: [focus.usp_AppendSequenceViolations]
+  focus.DisruptionClaim: [focus.usp_RecordClaim]
+  focus.ClaimUnit: [focus.usp_RecordClaim]
+  focus.ExcusalDecision: [focus.usp_RecordExcusalDecision]
+  focus.DecisionUnit: [focus.usp_RecordExcusalDecision]
+  focus.DecisionClaim: [focus.usp_RecordExcusalDecision]
+  focus.ObservationRun: [focus.usp_RecordObservationRun]
+  focus.ObservationHead: [focus.usp_RecordObservationRun]
+  focus.ObservationFeedReceipt: [focus.usp_RecordObservationRun]
+  focus.ObservationQuarantine: [focus.usp_RecordObservationRun]
+  focus.JobOutcome: [focus.usp_UpsertTeamShiftPerformance]
+  focus.TeamInference: [focus.usp_InferMechanicTeams]

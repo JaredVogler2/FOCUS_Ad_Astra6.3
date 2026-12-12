@@ -1,0 +1,427 @@
+tables:
+  - name: focus.PlanStage
+    domain: S09
+    kind: publication
+    purpose: >-
+      Private, unsigned, unaccepted staging of the exact canonical bytes of a validated candidate. The stager writes it
+      (usp_StagePlan, idempotent and hash-checked), reads it back byte for byte (usp_ReadPlanStage) and the application
+      independently revalidates those bytes from source before anything is signed. The previous head is untouched.
+    grain: one row per (ScopeKey, IdempotencyKey)
+    writer: stager via usp_StagePlan
+    readers: [stager (readback), signer (acceptance procedure)]
+    lifecycle: immutable
+    retention: forever when accepted; unaccepted stages 90 days
+    columns:
+      - StageId varchar(80) NOT NULL | STG-<sha256(scope|idempotency key)>.
+      - CandidateId varchar(80) NOT NULL | Candidate whose canonical bytes are staged.
+      - SourceRunId varchar(80) NOT NULL | Source run of the candidate's snapshot.
+      - ScopeKey nvarchar(128) NOT NULL | Business scope.
+      - Purpose varchar(16) NOT NULL | EXECUTABLE or FORECAST (SCENARIO is never staged).
+      - PolicySha char(64) NOT NULL | Hash of the policy revision.
+      - IdempotencyKey varchar(128) NOT NULL | Replaying identical bytes returns the existing stage; different bytes are a conflict (error 51610).
+      - ContentSha char(64) NOT NULL | SHA-256 of the uncompressed canonical bytes; usp_StagePlan recomputes it from PayloadGzip.
+      - PayloadGzip varbinary(max) NOT NULL | gzip(exact canonical bytes) — the only bytes that may later be signed.
+      - CreatedAtUtc datetime2(6) NOT NULL | Stage time.
+    pk: [StageId]
+    unique:
+      UX_PlanStage_Idempotency: [ScopeKey, IdempotencyKey]
+    fks:
+      - {name: FK_PlanStage_Candidate, cols: [CandidateId], ref: "focus.CandidatePlan(CandidateId)"}
+      - {name: FK_PlanStage_SourceRun, cols: [SourceRunId], ref: "focus.SourceRun(SourceRunId)"}
+    checks:
+      CK_PlanStage_Purpose: "Purpose IN ('EXECUTABLE','FORECAST')"
+      CK_PlanStage_Sha: "LEN(ContentSha) = 64 AND ContentSha = LOWER(ContentSha)"
+
+  - name: focus.PublishedPlan
+    domain: S09
+    kind: publication
+    purpose: >-
+      An accepted, signed, immutable plan. Written only by usp_AcceptPlan in one scoped transaction together with its
+      frozen goals, after verifying the stage bytes and a clean READBACK receipt for exactly those bytes; the head moves
+      LAST. The payload is not duplicated: it is the stage's PayloadGzip.
+    grain: one row per accepted plan
+    writer: signer via usp_AcceptPlan
+    readers: [app reader, evaluator, scheduler (incumbent), dispatch check]
+    lifecycle: immutable
+    retention: forever
+    columns:
+      - PlanId varchar(80) NOT NULL | PLN-<sha256(stage id|content sha|key id)>.
+      - StageId varchar(80) NOT NULL | Stage whose exact bytes were signed.
+      - CandidateId varchar(80) NOT NULL | Candidate accepted.
+      - ReadbackValidationId varchar(80) NOT NULL | Clean READBACK receipt for exactly these bytes (Violations = 0, RequiredSkips = 0).
+      - SnapshotId varchar(80) NOT NULL | Snapshot the plan was built on.
+      - SourceRunId varchar(80) NOT NULL | Source run of the snapshot.
+      - PolicyId varchar(80) NOT NULL | Policy revision.
+      - ScopeKey nvarchar(128) NOT NULL | Business scope.
+      - Purpose varchar(16) NOT NULL | EXECUTABLE or FORECAST.
+      - PlannedForShiftDate date NULL | Start-date label of the shift the pipeline planned for (NULL for ad-hoc publications).
+      - PlannedForShiftNumber tinyint NULL | 1, 2 or 3.
+      - ContentSha char(64) NOT NULL | SHA-256 of the signed canonical bytes.
+      - SignatureDomain varchar(32) NOT NULL | FOCUS_PLAN_V1 (domain-separated HMAC-SHA256 envelope).
+      - KeyId varchar(64) NOT NULL | Signing key id; fixture keys start with TEST- and can never accept a LIVE executable plan.
+      - Signature varbinary(512) NOT NULL | Signature over the canonical envelope (domain, scope, purpose, source sha, policy sha, payload sha).
+      - ProjectionManifestSha char(64) NOT NULL | Hash manifest of this plan's read-model rows (focus.PlanProjectionManifest).
+      - AcceptedBy nvarchar(128) NOT NULL | Signer subject (a person or an approved automatic acceptor; DEC-11).
+      - AcceptedAtUtc datetime2(6) NOT NULL | Acceptance instant; compared with shift starts for the plan of record (D-26).
+      - AcceptanceReceipt varbinary(max) NOT NULL | Canonical receipt binding every hash, receipt id and lock version.
+    pk: [PlanId]
+    unique:
+      UX_PublishedPlan_Stage: [StageId]
+    fks:
+      - {name: FK_PublishedPlan_Stage, cols: [StageId], ref: "focus.PlanStage(StageId)"}
+      - {name: FK_PublishedPlan_Candidate, cols: [CandidateId], ref: "focus.CandidatePlan(CandidateId)"}
+      - {name: FK_PublishedPlan_Readback, cols: [ReadbackValidationId], ref: "focus.ValidationReceipt(ValidationId)"}
+      - {name: FK_PublishedPlan_Snapshot, cols: [SnapshotId], ref: "focus.Snapshot(SnapshotId)"}
+      - {name: FK_PublishedPlan_SourceRun, cols: [SourceRunId], ref: "focus.SourceRun(SourceRunId)"}
+      - {name: FK_PublishedPlan_Policy, cols: [PolicyId], ref: "focus.Policy(PolicyId)"}
+    checks:
+      CK_PublishedPlan_Purpose: "Purpose IN ('EXECUTABLE','FORECAST')"
+      CK_PublishedPlan_Domain: "SignatureDomain = 'FOCUS_PLAN_V1'"
+      CK_PublishedPlan_Shift: "(PlannedForShiftDate IS NULL AND PlannedForShiftNumber IS NULL) OR (PlannedForShiftDate IS NOT NULL AND PlannedForShiftNumber BETWEEN 1 AND 3)"
+    indexes:
+      IX_PublishedPlan_ScopeAccepted: {cols: [ScopeKey, Purpose, AcceptedAtUtc DESC], include: [PlannedForShiftDate, PlannedForShiftNumber]}
+
+  - name: focus.PlanHead
+    domain: S09
+    kind: publication
+    purpose: >-
+      The current accepted plan per scope and purpose. Moves only inside usp_FinalizePlanAcceptance — after the plan's
+      read model matches its signed manifest — last, with the expected version, and only forward in acceptance time. A
+      rejected, failed or unfinalized acceptance never moves it. Every move is also appended to focus.PlanHeadHistory.
+    grain: one row per (ScopeKey, Purpose)
+    writer: signer via usp_FinalizePlanAcceptance
+    readers: [app reader, scheduler (incumbent), evaluator]
+    lifecycle: versioned_head
+    retention: forever
+    columns:
+      - ScopeKey nvarchar(128) NOT NULL | Business scope.
+      - Purpose varchar(16) NOT NULL | EXECUTABLE or FORECAST.
+      - PlanId varchar(80) NOT NULL | Current accepted plan.
+      - Version bigint NOT NULL | +1 per acceptance.
+      - AcceptedAtUtc datetime2(6) NOT NULL | Acceptance time of PlanId.
+      - UpdatedAtUtc datetime2(6) NOT NULL | When the head moved.
+    pk: [ScopeKey, Purpose]
+    fks:
+      - {name: FK_PlanHead_Plan, cols: [PlanId], ref: "focus.PublishedPlan(PlanId)"}
+    checks:
+      CK_PlanHead_Purpose: "Purpose IN ('EXECUTABLE','FORECAST')"
+      CK_PlanHead_Version: "Version >= 1"
+
+  - name: focus.PlanHeadHistory
+    domain: S09
+    kind: publication
+    purpose: >-
+      Append-only history of every plan-head move, written by usp_FinalizePlanAcceptance in the same transaction as the
+      move. FinalizedAtUtc is when a plan actually became current (plan and read model ready); it ends the pre-shift
+      window and decides each shift's plan of record (D-26: the last EXECUTABLE plan finalized at or before the shift
+      start, else the first finalized plan covering the day). A plan whose acceptance was never finalized is not a
+      candidate plan of record.
+    grain: one row per (ScopeKey, Purpose, Version)
+    writer: signer via usp_FinalizePlanAcceptance
+    readers: [evaluator (plan of record), pipeline (window, late flag), app reader (history)]
+    lifecycle: append_only
+    retention: forever
+    columns:
+      - ScopeKey nvarchar(128) NOT NULL | Business scope.
+      - Purpose varchar(16) NOT NULL | EXECUTABLE or FORECAST.
+      - Version bigint NOT NULL | Head version after the move (1, 2, …).
+      - PlanId varchar(80) NOT NULL | Plan that became current.
+      - PreviousPlanId varchar(80) NULL | Plan it replaced (NULL for the first).
+      - AcceptedAtUtc datetime2(6) NOT NULL | When usp_AcceptPlan recorded the plan.
+      - FinalizedAtUtc datetime2(6) NOT NULL | When the head moved (the plan became current).
+    pk: [ScopeKey, Purpose, Version]
+    unique:
+      UX_PlanHeadHistory_Plan: [ScopeKey, Purpose, PlanId]
+    fks:
+      - {name: FK_PlanHeadHistory_Plan, cols: [PlanId], ref: "focus.PublishedPlan(PlanId)"}
+      - {name: FK_PlanHeadHistory_Previous, cols: [PreviousPlanId], ref: "focus.PublishedPlan(PlanId)"}
+    checks:
+      CK_PlanHeadHistory_Purpose: "Purpose IN ('EXECUTABLE','FORECAST')"
+      CK_PlanHeadHistory_Version: "Version >= 1 AND FinalizedAtUtc >= AcceptedAtUtc"
+    indexes:
+      IX_PlanHeadHistory_Finalized: {cols: [ScopeKey, Purpose, FinalizedAtUtc], include: [PlanId]}
+
+  - name: focus.FrozenGoal
+    domain: S09
+    kind: publication
+    purpose: >-
+      The frozen obligation of one team on one shift under one accepted EXECUTABLE plan: the planned earning units and
+      their standard person-minutes (B0). Written in the acceptance transaction; never updated. Which plan is a shift's
+      plan of record is decided at evaluation time from focus.PlanHeadHistory (D-26: the last EXECUTABLE plan finalized at
+      or before the shift start; otherwise the first finalized plan covering the day).
+    grain: one row per (PlanId, Team, ShiftId)
+    writer: signer via usp_AcceptPlan; evaluator via usp_RecordAmendment (zero-minute goal row only when B0 = 0)
+    readers: [evaluator, app reader]
+    lifecycle: immutable
+    retention: forever
+    columns:
+      - GoalId varchar(80) NOT NULL | GOAL-<sha256(plan id|team|shift id)>.
+      - PlanId varchar(80) NOT NULL | Accepted EXECUTABLE plan.
+      - ScopeKey nvarchar(128) NOT NULL | Business scope.
+      - Team nvarchar(80) NOT NULL | Production team (native team code as admitted).
+      - ShiftId varchar(48) NOT NULL | <site>:<shift start date>:S<n>, e.g. DEMO:2026-10-26:S1.
+      - ShiftDate date NOT NULL | Shift start-date label (shift 3 labeled by its 23:00 start date).
+      - ShiftNumber tinyint NOT NULL | 1, 2 or 3.
+      - WindowStartUtc datetime2(6) NOT NULL | Shift window start (credit window, D-26 rule 4).
+      - WindowEndUtc datetime2(6) NOT NULL | Shift window end.
+      - OvertimeEndUtc datetime2(6) NULL | End of the authorized overtime window (completions inside it credit this goal second).
+      - OriginalPersonMinutesDisplay decimal(19,6) NOT NULL | B0 display (exact rational in Payload); never shrinks.
+      - UnitCount int NOT NULL | Number of frozen earning units.
+      - MembershipSha char(64) NOT NULL | Hash of the exact unit membership.
+      - Payload varbinary(max) NOT NULL | Canonical goal: units, standard effort, due ownership, frozen recognition basis.
+      - CreatedAtUtc datetime2(6) NOT NULL | Acceptance time.
+    pk: [GoalId]
+    unique:
+      UX_FrozenGoal_PlanTeamShift: [PlanId, Team, ShiftId]
+    fks:
+      - {name: FK_FrozenGoal_Plan, cols: [PlanId], ref: "focus.PublishedPlan(PlanId)"}
+    checks:
+      CK_FrozenGoal_Shift: "ShiftNumber BETWEEN 1 AND 3"
+      CK_FrozenGoal_Window: "WindowStartUtc < WindowEndUtc AND (OvertimeEndUtc IS NULL OR OvertimeEndUtc > WindowEndUtc)"
+      CK_FrozenGoal_Minutes: "OriginalPersonMinutesDisplay >= 0 AND UnitCount >= 0"
+    indexes:
+      IX_FrozenGoal_TeamShift: {cols: [ScopeKey, Team, ShiftDate, ShiftNumber], include: [PlanId, OriginalPersonMinutesDisplay]}
+
+  - name: focus.GoalUnit
+    domain: S09
+    kind: publication
+    purpose: >-
+      One frozen earning unit of a goal: an exact job phase (or verified segment) with its frozen standard
+      person-minutes and its frozen recognition basis (gate date basis, behind factor). Partial credit comes only from
+      explicit segment units, never from clock burn.
+    grain: one row per (GoalId, UnitSeq)
+    writer: signer via usp_AcceptPlan
+    readers: [evaluator, app reader]
+    lifecycle: immutable
+    retention: forever
+    columns:
+      - GoalId varchar(80) NOT NULL | Owning goal.
+      - UnitSeq int NOT NULL | Sequence within the goal.
+      - UnitId varchar(80) NOT NULL | UNIT-<sha256(goal id|phase id|segment)>.
+      - JobId varchar(80) NOT NULL | Job transport id (JOB-…).
+      - PhaseId varchar(80) NOT NULL | Phase transport id (PHS-…).
+      - PhaseKind varchar(16) NOT NULL | WORK, IP_QA, FINAL_QA, OTHER_BUYOFF.
+      - SegmentOrdinal int NULL | Segment number when the unit is one segment of a split phase.
+      - LineNumber int NOT NULL | Aircraft line.
+      - Soi varchar(40) NOT NULL | Shop order instance id as admitted (native text).
+      - StandardPersonMinutesDisplay decimal(19,6) NOT NULL | Frozen standard person-minutes (exact in goal payload).
+      - GateBasis varchar(24) NULL | actual_cs_gate, baseline_proxy or already_grace_adjusted_proxy (recognition basis).
+      - EffectiveGateDate date NULL | Gate date after the declared grace basis.
+      - BehindFactorDisplay decimal(9,6) NULL | Frozen behind-station factor min(max(valuation − gate, 0)/5, 1).
+      - RecognitionValueDisplay decimal(19,6) NULL | Frozen recognition value (demo: effort/5 × (1 + 0.35 × factor)); earned once on verified completion.
+    pk: [GoalId, UnitSeq]
+    unique:
+      UX_GoalUnit_Unit: [UnitId]
+    fks:
+      - {name: FK_GoalUnit_Goal, cols: [GoalId], ref: "focus.FrozenGoal(GoalId)"}
+    checks:
+      CK_GoalUnit_Kind: "PhaseKind IN ('WORK','IP_QA','FINAL_QA','OTHER_BUYOFF')"
+      CK_GoalUnit_Minutes: "StandardPersonMinutesDisplay > 0"
+      CK_GoalUnit_Basis: "GateBasis IS NULL OR GateBasis IN ('actual_cs_gate','baseline_proxy','already_grace_adjusted_proxy')"
+    indexes:
+      IX_GoalUnit_Phase: {cols: [PhaseId], include: [GoalId, UnitId]}
+
+  - name: focus.PlanProjectionManifest
+    domain: S09
+    kind: publication
+    purpose: >-
+      Hash manifest of an accepted plan's read model (PlanAssignment, PlanCrewMember, PlanDuty, PlanJobDisposition,
+      PlanAircraftOutcome). The signer computes it from the signed payload, signs it under its own domain
+      (FOCUS_DISPLAY_V1) and writes it before the plan head moves, so the dashboard provably shows the signed plan.
+    grain: one row per accepted plan
+    writer: signer (projection step inside the acceptance unit of work)
+    readers: [app reader, auditors, retention]
+    lifecycle: immutable
+    update_allowed: [PurgedAtUtc]
+    retention: forever (rows it describes may be purged and rebuilt)
+    columns:
+      - PlanId varchar(80) NOT NULL | Accepted plan.
+      - ProjectionVersion int NOT NULL | Read-model format version.
+      - RowCountsJson nvarchar(1000) NOT NULL | JSON object of row counts per projection table.
+      - ManifestSha char(64) NOT NULL | SHA-256 over the canonical projection rows in deterministic order.
+      - SignatureDomain varchar(32) NOT NULL | FOCUS_DISPLAY_V1.
+      - KeyId varchar(64) NOT NULL | Signing key id.
+      - Signature varbinary(512) NOT NULL | Signature over the manifest envelope.
+      - WrittenAtUtc datetime2(6) NOT NULL | Write time.
+      - PurgedAtUtc datetime2(6) NULL | Set when retention purged the rows (they remain rebuildable from the stage payload).
+    pk: [PlanId]
+    fks:
+      - {name: FK_PlanProjectionManifest_Plan, cols: [PlanId], ref: "focus.PublishedPlan(PlanId)"}
+    checks:
+      CK_PlanProjectionManifest_Domain: "SignatureDomain = 'FOCUS_DISPLAY_V1'"
+
+  - name: focus.PlanAssignment
+    domain: S09
+    kind: plan
+    purpose: >-
+      Read model: one scheduled phase segment of an accepted plan with its team, shift, interval, crew size and
+      readiness labels. Team Lead, Shift Book, Gantt, Project and Supply views read this, never the plan payload.
+    grain: one row per (PlanId, AssignmentId)
+    writer: signer (projection step)
+    readers: [app reader]
+    lifecycle: mutable_projection
+    retention: "current heads and plans accepted in the last 30 days; older rows purged (rebuildable)"
+    columns:
+      - PlanId varchar(80) NOT NULL | Accepted plan.
+      - AssignmentId varchar(80) NOT NULL | ASG-<sha256(plan|phase|segment)>.
+      - JobId varchar(80) NOT NULL | Job transport id.
+      - PhaseId varchar(80) NOT NULL | Phase transport id.
+      - PhaseKind varchar(16) NOT NULL | WORK, IP_QA, FINAL_QA, OTHER_BUYOFF.
+      - SegmentOrdinal int NOT NULL | Segment number (1 when not split).
+      - LineNumber int NOT NULL | Aircraft line.
+      - Soi varchar(40) NOT NULL | Shop order instance id (native).
+      - Team nvarchar(80) NOT NULL | Executing team (pure pool).
+      - ShiftId varchar(48) NOT NULL | Shift id.
+      - ShiftDate date NOT NULL | Shift start-date label.
+      - ShiftNumber tinyint NOT NULL | 1–3.
+      - StartUtc datetime2(6) NOT NULL | Segment start (UTC).
+      - EndUtc datetime2(6) NOT NULL | Segment end (UTC).
+      - ElapsedMinutes int NOT NULL | Active elapsed minutes of the segment.
+      - StandardPersonMinutesDisplay decimal(19,6) NOT NULL | Frozen standard person-minutes of the segment (exact in the payload); what a goal unit earns.
+      - DurationBasis varchar(32) NOT NULL | FLOW_STANDARD, REWORK_P75 (or the selected statistic), QA_POLICY_IP, QA_POLICY_FINAL, BUYOFF_POLICY or REMAINING_ACTUAL.
+      - CrewSize tinyint NOT NULL | Distinct people assigned (equals the job's simultaneous crew demand).
+      - Conditional bit NOT NULL | 1 when the assignment rests on forecast-only facts (part ETA, nominal or virtual crew).
+      - ConditionalReasons nvarchar(400) NULL | Codes, e.g. PART_ETA_CONDITIONAL, VIRTUAL_SUPPORT_POOL.
+      - CommitmentOutcome varchar(16) NULL | KEPT, CREW_CHANGED, MOVED, DEFERRED, UNSAFE, OUT_OF_HORIZON or NULL when not defended.
+      - CostOfDelayRankDisplay int NULL | Dispatch rank by cost of delay (search aid; display only).
+      - CriticalityDisplay decimal(9,6) NULL | Aircraft criticality 0–1 from the forecast (D-29; reported only).
+    pk: [PlanId, AssignmentId]
+    fks:
+      - {name: FK_PlanAssignment_Plan, cols: [PlanId], ref: "focus.PublishedPlan(PlanId)"}
+    checks:
+      CK_PlanAssignment_Kind: "PhaseKind IN ('WORK','IP_QA','FINAL_QA','OTHER_BUYOFF')"
+      CK_PlanAssignment_Interval: "StartUtc < EndUtc AND ElapsedMinutes > 0 AND CrewSize >= 1 AND StandardPersonMinutesDisplay > 0"
+      CK_PlanAssignment_Basis: "DurationBasis IN ('FLOW_STANDARD','REWORK_P50','REWORK_P55','REWORK_MEAN','REWORK_P75','REWORK_P90','QA_POLICY_IP','QA_POLICY_FINAL','BUYOFF_POLICY','REMAINING_ACTUAL')"
+      CK_PlanAssignment_Shift: "ShiftNumber BETWEEN 1 AND 3"
+    indexes:
+      IX_PlanAssignment_TeamShift: {cols: [PlanId, Team, ShiftDate, ShiftNumber, StartUtc], include: [LineNumber, Soi, PhaseKind, CrewSize, Conditional]}
+      IX_PlanAssignment_Line: {cols: [PlanId, LineNumber, StartUtc], include: [Team, Soi, PhaseKind]}
+
+  - name: focus.PlanCrewMember
+    domain: S09
+    kind: plan
+    purpose: Read model — the named people (or labeled virtual people in a forecast) of each assignment, with their role.
+    grain: one row per (PlanId, AssignmentId, PersonId)
+    writer: signer (projection step)
+    readers: [app reader (scoped; people outside the caller's scope are redacted)]
+    lifecycle: mutable_projection
+    retention: same as PlanAssignment
+    columns:
+      - PlanId varchar(80) NOT NULL | Accepted plan.
+      - AssignmentId varchar(80) NOT NULL | Assignment.
+      - PersonId varchar(80) NOT NULL | Person transport id (PER-…); never a name.
+      - RoleCode varchar(32) NOT NULL | Demanded role slot, e.g. MECHANIC, INSPECTOR, SUPPORT.
+      - IsSynthetic bit NOT NULL | 1 for virtual MHE/PSC/TST support people (forecast/scenario only; executable plans contain none).
+      - QualificationSha char(64) NOT NULL | Hash of the holding evidence that satisfied the role bundle over the whole interval.
+    pk: [PlanId, AssignmentId, PersonId]
+    fks:
+      - {name: FK_PlanCrewMember_Assignment, cols: [PlanId, AssignmentId], ref: "focus.PlanAssignment(PlanId, AssignmentId)"}
+    indexes:
+      IX_PlanCrewMember_Person: {cols: [PlanId, PersonId], include: [AssignmentId, RoleCode]}
+
+  - name: focus.PlanDuty
+    domain: S09
+    kind: plan
+    purpose: >-
+      Read model — every person's chronological duty in an accepted plan: WORK, TRAVEL (derived from consecutive
+      aircraft), TOOL, WAIT, OTHER and locked CARRY_IN, with regular and overtime minutes. My Day and Worker Gantt read it.
+    grain: one row per (PlanId, PersonId, DutySeq)
+    writer: signer (projection step)
+    readers: [app reader (scoped)]
+    lifecycle: mutable_projection
+    retention: same as PlanAssignment
+    columns:
+      - PlanId varchar(80) NOT NULL | Accepted plan.
+      - PersonId varchar(80) NOT NULL | Person transport id.
+      - DutySeq int NOT NULL | Chronological order for the person.
+      - Kind varchar(12) NOT NULL | WORK, TRAVEL, TOOL, WAIT, OTHER or CARRY_IN.
+      - StartUtc datetime2(6) NOT NULL | Duty start.
+      - EndUtc datetime2(6) NOT NULL | Duty end.
+      - ShiftId varchar(48) NOT NULL | Shift the duty is counted in.
+      - AssignmentId varchar(80) NULL | Assignment for WORK/WAIT/TOOL duties.
+      - FromLine int NULL | Aircraft line before a TRAVEL duty.
+      - ToLine int NULL | Aircraft line after a TRAVEL duty.
+      - RegularMinutes int NOT NULL | Minutes counted against the regular budget.
+      - OvertimeMinutes int NOT NULL | Minutes counted against authorized overtime (at most 60 per person per shift).
+    pk: [PlanId, PersonId, DutySeq]
+    fks:
+      - {name: FK_PlanDuty_Plan, cols: [PlanId], ref: "focus.PublishedPlan(PlanId)"}
+    checks:
+      CK_PlanDuty_Kind: "Kind IN ('WORK','TRAVEL','TOOL','WAIT','OTHER','CARRY_IN')"
+      CK_PlanDuty_Interval: "StartUtc < EndUtc AND RegularMinutes >= 0 AND OvertimeMinutes BETWEEN 0 AND 60"
+      CK_PlanDuty_Travel: "Kind <> 'TRAVEL' OR (FromLine IS NOT NULL AND ToLine IS NOT NULL AND FromLine <> ToLine)"
+    indexes:
+      IX_PlanDuty_Shift: {cols: [PlanId, ShiftId, PersonId], include: [Kind, StartUtc, EndUtc]}
+
+  - name: focus.PlanJobDisposition
+    domain: S09
+    kind: plan
+    purpose: >-
+      Read model — exactly one disposition per census job in an accepted plan (scheduled, blocked, quarantined,
+      excluded, verified_complete, conditional, deferred) with its first reason. Reconciles with the snapshot census.
+    grain: one row per (PlanId, JobId)
+    writer: signer (projection step)
+    readers: [app reader]
+    lifecycle: mutable_projection
+    retention: same as PlanAssignment
+    columns:
+      - PlanId varchar(80) NOT NULL | Accepted plan.
+      - JobId varchar(80) NOT NULL | Job transport id.
+      - LineNumber int NOT NULL | Aircraft line.
+      - Soi varchar(40) NOT NULL | Shop order instance id.
+      - Team nvarchar(80) NULL | Owning team (NULL when unknown).
+      - Disposition varchar(20) NOT NULL | SCHEDULED, BLOCKED, QUARANTINED, EXCLUDED, VERIFIED_COMPLETE, CONDITIONAL or DEFERRED.
+      - ReasonCode varchar(64) NULL | First reason (required unless SCHEDULED or VERIFIED_COMPLETE), e.g. PART_NOT_RECEIVED, CERT_REQUIREMENTS_UNKNOWN, CYCLE_DETECTED.
+      - ReasonDetail nvarchar(400) NULL | Human-readable reason.
+      - ReleaseUtc datetime2(6) NULL | Planned release (RELEASE milestone) when scheduled or conditional.
+    pk: [PlanId, JobId]
+    fks:
+      - {name: FK_PlanJobDisposition_Plan, cols: [PlanId], ref: "focus.PublishedPlan(PlanId)"}
+    checks:
+      CK_PlanJobDisposition_Value: "Disposition IN ('SCHEDULED','BLOCKED','QUARANTINED','EXCLUDED','VERIFIED_COMPLETE','CONDITIONAL','DEFERRED')"
+      CK_PlanJobDisposition_Reason: "Disposition IN ('SCHEDULED','VERIFIED_COMPLETE') OR ReasonCode IS NOT NULL"
+    indexes:
+      IX_PlanJobDisposition_Line: {cols: [PlanId, LineNumber, Disposition], include: [ReasonCode, ReleaseUtc]}
+      IX_PlanJobDisposition_Reason: {cols: [PlanId, Disposition, ReasonCode]}
+
+  - name: focus.PlanAircraftOutcome
+    domain: S09
+    kind: plan
+    purpose: >-
+      Read model — per aircraft in an accepted plan: due instant, projected finish (known/conditional/unknown), late
+      minutes, exact late-delivery cost state, marginal cost of one more day and criticality (D-29). The Economics,
+      Management and Project views and the objective status read this.
+    grain: one row per (PlanId, LineNumber)
+    writer: signer (projection step)
+    readers: [app reader (cost columns only for economics grants)]
+    lifecycle: mutable_projection
+    retention: forever for summary reporting (small; one row per aircraft per plan)
+    columns:
+      - PlanId varchar(80) NOT NULL | Accepted plan.
+      - LineNumber int NOT NULL | Aircraft line.
+      - CustomerCode varchar(10) NULL | Customer code as admitted.
+      - MinorModel varchar(10) NULL | Minor model as admitted.
+      - DueUtc datetime2(6) NULL | CS744 planned unload + 2 days to the end of that local day (OD-06/D-31). NULL = DUE_UNKNOWN.
+      - FinishUtc datetime2(6) NULL | Release time of the last required delivery-scope job; NULL when any required job is unplaceable.
+      - FinishState varchar(12) NOT NULL | KNOWN, CONDITIONAL (rests on forecast facts) or UNKNOWN.
+      - MinutesLate int NULL | max(0, FinishUtc − DueUtc) in minutes; NULL when either is unknown.
+      - RateAuthority varchar(12) NULL | ASSUMED (owner's planning proxy, D-31) or ACTUAL (approved contract term).
+      - DailyRateCentsDisplay decimal(19,2) NULL | Daily late-delivery rate in cents (exact rational in payload).
+      - CostState varchar(12) NOT NULL | KNOWN, CONDITIONAL, ZERO (known zero) or UNKNOWN.
+      - CostUnknownReason varchar(32) NULL | First cause: ECONOMICS_MISSING, NO_EFFECTIVE_TERM, AIRCRAFT_NOT_MAPPED, DUE_UNKNOWN, COMPLETION_UNKNOWN, UNSUPPORTED_TERM.
+      - ControllableCostCentsDisplay decimal(19,2) NULL | Exact controllable cost (display).
+      - UnavoidableCostCentsDisplay decimal(19,2) NULL | Cost already incurred by the data cut (display).
+      - MarginalDayCostCentsDisplay decimal(19,2) NULL | Modeled cost of one more day late (priority weight numerator).
+      - CriticalityState varchar(20) NOT NULL | LATE, ON_TIME, PAST_DUE, FINISH_UNKNOWN, NO_RATE_OR_DUE_DATE or NO_OPEN_WORK.
+      - CriticalityDisplay decimal(9,6) NULL | Marginal day cost ÷ the fleet maximum (0–1); NULL when unknown (never zero-filled).
+      - OpenJobs int NOT NULL | Required open jobs on the aircraft.
+      - UnplannedOpenJobs int NOT NULL | Required open jobs the plan could not place.
+    pk: [PlanId, LineNumber]
+    fks:
+      - {name: FK_PlanAircraftOutcome_Plan, cols: [PlanId], ref: "focus.PublishedPlan(PlanId)"}
+    checks:
+      CK_PlanAircraftOutcome_Finish: "FinishState IN ('KNOWN','CONDITIONAL','UNKNOWN') AND (FinishState = 'UNKNOWN' OR FinishUtc IS NOT NULL)"
+      CK_PlanAircraftOutcome_Cost: "CostState IN ('KNOWN','CONDITIONAL','ZERO','UNKNOWN') AND (CostState <> 'UNKNOWN' OR CostUnknownReason IS NOT NULL)"
+      CK_PlanAircraftOutcome_Authority: "RateAuthority IS NULL OR RateAuthority IN ('ASSUMED','ACTUAL')"
+      CK_PlanAircraftOutcome_Criticality: "CriticalityState IN ('LATE','ON_TIME','PAST_DUE','FINISH_UNKNOWN','NO_RATE_OR_DUE_DATE','NO_OPEN_WORK') AND (CriticalityDisplay IS NULL OR CriticalityDisplay BETWEEN 0 AND 1)"
+      CK_PlanAircraftOutcome_Jobs: "OpenJobs >= 0 AND UnplannedOpenJobs BETWEEN 0 AND OpenJobs"

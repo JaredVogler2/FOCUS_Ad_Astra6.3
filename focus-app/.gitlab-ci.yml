@@ -1,0 +1,35 @@
+# Use focus-app/.gitlab-ci.yml in the parent project or .gitlab-ci.yml after splitting.
+# Verification only. No production schedules, credentials or deployment jobs.
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+
+stages: [verify]
+
+default:
+  image: python:3.12-slim
+  before_script:
+    - if [ -f focus-app/pyproject.toml ]; then cd focus-app; fi
+    - python -m pip install -e ".[verify,dev]" -c requirements.lock
+
+lint_imports:
+  stage: verify
+  script:
+    - python -m ruff check .
+    - python tools/check_imports.py
+    - python -m focus.cli policy verify --policy rebuild-v1
+    - python -m focus.cli policy verify --policy grading-demo-v1
+    - python -m focus.cli policy verify --policy gridiron-v1
+    - python -m focus.cli preflight --role web
+
+schema:
+  stage: verify
+  script:
+    - python tools/schema_tool.py generate --check --strict
+    - python tools/economics_seed.py --check
+
+unit_integration:
+  stage: verify
+  script:
+    - python -m pytest -q -p no:cacheprovider tests --ignore=tests/ui --ignore=tests/sql

@@ -1,0 +1,62 @@
+"""Lazy CLI. Every invocation emits one versioned JSON result."""
+
+from __future__ import annotations
+
+import importlib
+import sys
+
+from focus.codec import canonical_bytes
+
+COMMANDS: dict[str, str] = {
+    "status": "focus.commands:status",
+    "policy": "focus.commands:policy",
+    "preflight": "focus.commands:preflight",
+}
+_EXIT = {
+    "ok": 0,
+    "completed": 0,
+    "served": 0,
+    "error": 1,
+    "blocked": 1,
+    "busy": 1,
+    "invalid": 2,
+    "unavailable": 3,
+}
+
+
+def _run(command: str, argv: list[str]) -> dict:
+    if command in {"--help", "-h"} and not argv:
+        return {"status": "ok", "commands": sorted(COMMANDS)}
+    if command not in COMMANDS:
+        return {"status": "invalid", "code": "UNKNOWN_COMMAND", "commands": sorted(COMMANDS)}
+    module, name = COMMANDS[command].split(":")
+    try:
+        handler = getattr(importlib.import_module(module), name)
+    except (AttributeError, ImportError):
+        return {"status": "unavailable", "code": "COMMAND_UNAVAILABLE"}
+    return handler(argv)
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = list(sys.argv[1:] if argv is None else argv)
+    command = args.pop(0) if args else ""
+    envelope = {"schema_version": 1, "command": command if command in COMMANDS else ""}
+    try:
+        result = _run(command, args)
+    except ImportError:
+        result = {"status": "unavailable", "code": "COMMAND_UNAVAILABLE"}
+    except Exception:  # noqa: BLE001 - isolate failures at the CLI boundary
+        # A handler failure must never send settings or a traceback to the caller.
+        result = {"status": "error", "code": "COMMAND_FAILED"}
+    try:
+        code = _EXIT[result["status"]]
+        payload = canonical_bytes({**result, **envelope})
+    except (KeyError, TypeError, ValueError):
+        code = 2
+        payload = canonical_bytes({**envelope, "status": "invalid", "code": "INVALID_RESULT"})
+    print(payload.decode("utf-8"))
+    return code
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

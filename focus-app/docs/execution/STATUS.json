@@ -97,15 +97,179 @@
     },
     "01": {
       "title": "Program setup, toolchain, execution register, policy registry",
-      "status": "not_started",
-      "fixture_verified": false,
+      "status": "fixture_verified",
+      "fixture_verified": true,
       "live_verified": false,
-      "changed_paths": [],
-      "interfaces": [],
-      "case_results": [],
-      "commands": [],
-      "evidence": [],
-      "remaining_gaps": []
+      "changed_paths": [
+        "focus/",
+        "tests/unit/",
+        "app.py",
+        "pyproject.toml",
+        "requirements.lock",
+        ".env.example",
+        ".gitignore",
+        "README.md",
+        "tools/",
+        "schema/",
+        "sql/",
+        "fixtures/",
+        "docs/reference/03_POLICY_REGISTRY.md",
+        "docs/sql/",
+        "docs/execution/",
+        "evidence/01/",
+        ".gitlab-ci.yml",
+        ".github/workflows/ci.yml",
+        "../.github/workflows/focus-app-ci.yml"
+      ],
+      "interfaces": [
+        "focus.config.load_settings, public_view",
+        "focus.policy.load_policy, load_policy_set, Policy.with_overrides",
+        "focus.codec.strict_loads, canonical_bytes, content_sha256",
+        "focus.cli.main, COMMANDS, status, policy, preflight",
+        "focus.execution.status",
+        "WSGI app (503 until stage 03)",
+        "evidence.01.check_shift_timing.compare"
+      ],
+      "case_results": [
+        {
+          "case": "A02 groundwork",
+          "expected": "Import without I/O or optional dependencies",
+          "observed": "Three targets and negative controls passed",
+          "pass": true,
+          "evidence": "evidence/01/imports.json"
+        },
+        {
+          "case": "A72 groundwork",
+          "expected": "Idempotent status initialization",
+          "observed": "Init and status identical, existing register and progress unchanged",
+          "pass": true,
+          "evidence": "evidence/01/init.json"
+        },
+        {
+          "case": "A144",
+          "expected": "Grading changes isolated from planning",
+          "observed": "288 entries validated, separate content and semantic digests, 231 tests passed",
+          "pass": true,
+          "evidence": "evidence/01/unit.txt"
+        },
+        {
+          "case": "C44 groundwork",
+          "expected": "One gap per open policy decision",
+          "observed": "24 distinct open decisions",
+          "pass": true,
+          "evidence": "evidence/01/preflight.json"
+        },
+        {
+          "case": "A-12 transport",
+          "expected": "Restricted Python worker with no ODBC",
+          "observed": "5000 rows verified and 0 after rollback",
+          "pass": true,
+          "evidence": "evidence/01/python-job.json"
+        },
+        {
+          "case": "A-13 timing",
+          "expected": "Separate budget from observation",
+          "observed": "1080 seconds allocated before display, actual unknown",
+          "pass": true,
+          "evidence": "evidence/01/budget.json"
+        }
+      ],
+      "commands": [
+        {
+          "cmd": "python -m pip install -e \".[verify,dev]\" -c requirements.lock",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pip check",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m ruff check .",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/check_imports.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/schema_tool.py generate --check",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/schema_tool.py generate --check --strict",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/economics_seed.py --check",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m focus.cli policy verify --policy rebuild-v1",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m focus.cli policy verify --policy grading-demo-v1",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m focus.cli policy verify --policy gridiron-v1",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m focus.cli status --init",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m focus.cli status",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m focus.cli preflight --role web",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.01.check_shift_timing --policy rebuild-v1 --target-minutes 15",
+          "exit": 0
+        },
+        {
+          "cmd": "pytest -q tests/unit",
+          "exit": 0
+        },
+        {
+          "cmd": "python -I evidence/00/performance/python_job_probe.py disposable-setup",
+          "exit": 0
+        },
+        {
+          "cmd": "bash tools/verify_sql_server.sh (disposable SQL container only)",
+          "exit": 0
+        }
+      ],
+      "evidence": [
+        "evidence/01/REPORT.md",
+        "evidence/01/budget.json",
+        "evidence/01/check_shift_timing.py",
+        "evidence/01/checks.json",
+        "evidence/01/dependencies.txt",
+        "evidence/01/economics.txt",
+        "evidence/01/grading.json",
+        "evidence/01/gridiron.json",
+        "evidence/01/imports.json",
+        "evidence/01/init.json",
+        "evidence/01/lint.txt",
+        "evidence/01/planning.json",
+        "evidence/01/preflight.json",
+        "evidence/01/python-job.json",
+        "evidence/01/schema.txt",
+        "evidence/01/sql-smoke.txt",
+        "evidence/01/status.json",
+        "evidence/01/strict.txt",
+        "evidence/01/unit.txt"
+      ],
+      "remaining_gaps": [
+        "287 policy consumers await their implementation stages.",
+        "Company source, GitLab runner, live roles and approvals unverified.",
+        "No fleet run, timing measurement, operational host or score."
+      ]
     },
     "02": {
       "title": "Canonical domain, identity, time, money, serialization",
@@ -466,6 +630,128 @@
       "commands": [],
       "evidence": [],
       "remaining_gaps": []
+    }
+  },
+  "gates": {
+    "LG-01": {
+      "status": "open",
+      "evidence": null,
+      "date": null,
+      "reason": null
+    },
+    "LG-02": {
+      "status": "open",
+      "evidence": null,
+      "date": null,
+      "reason": null
+    },
+    "LG-03": {
+      "status": "open",
+      "evidence": null,
+      "date": null,
+      "reason": null
+    },
+    "LG-04": {
+      "status": "open",
+      "evidence": null,
+      "date": null,
+      "reason": null
+    },
+    "LG-05": {
+      "status": "open",
+      "evidence": null,
+      "date": null,
+      "reason": null
+    },
+    "LG-06": {
+      "status": "open",
+      "evidence": null,
+      "date": null,
+      "reason": null
+    },
+    "LG-07": {
+      "status": "open",
+      "evidence": null,
+      "date": null,
+      "reason": null
+    },
+    "LG-08": {
+      "status": "open",
+      "evidence": null,
+      "date": null,
+      "reason": null
+    },
+    "LG-09": {
+      "status": "open",
+      "evidence": null,
+      "date": null,
+      "reason": null
+    },
+    "LG-10": {
+      "status": "open",
+      "evidence": null,
+      "date": null,
+      "reason": null
+    },
+    "LG-11": {
+      "status": "open",
+      "evidence": null,
+      "date": null,
+      "reason": null
+    },
+    "LG-12": {
+      "status": "open",
+      "evidence": null,
+      "date": null,
+      "reason": null
+    },
+    "LG-13": {
+      "status": "open",
+      "evidence": null,
+      "date": null,
+      "reason": null
+    },
+    "OPT-01": {
+      "status": "open",
+      "evidence": null,
+      "date": null,
+      "reason": null
+    },
+    "OPT-02": {
+      "status": "open",
+      "evidence": null,
+      "date": null,
+      "reason": null
+    },
+    "OPT-03": {
+      "status": "open",
+      "evidence": null,
+      "date": null,
+      "reason": null
+    },
+    "OPT-04": {
+      "status": "open",
+      "evidence": null,
+      "date": null,
+      "reason": null
+    },
+    "OPT-05": {
+      "status": "open",
+      "evidence": null,
+      "date": null,
+      "reason": null
+    },
+    "OPT-06": {
+      "status": "open",
+      "evidence": null,
+      "date": null,
+      "reason": null
+    },
+    "OPT-07": {
+      "status": "open",
+      "evidence": null,
+      "date": null,
+      "reason": null
     }
   }
 }

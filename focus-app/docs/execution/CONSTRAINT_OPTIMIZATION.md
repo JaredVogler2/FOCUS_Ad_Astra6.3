@@ -1,5 +1,7 @@
 # Constraint coverage and regression tests
 
+> Stage 00 review. For implementation and current evidence see [progress](PROGRESS.md) and [application setup](../../README.md).
+
 These 33 groups cover the current rules, including data integrity, publication and evaluation. Only some are placement constraints. Use the groups as a checklist for each proposed speedup. G numbers and line ranges refer to [Scheduling constraints](../../../docs/reference/06_SCHEDULING_CONSTRAINTS.md). Its [proof table and interaction tests](../../../docs/reference/06_SCHEDULING_CONSTRAINTS.md#L434) map the independent checks and cross-rule cases. P numbers refer to numbered files in [prompts](../../../prompts/README.md). Finding IDs refer to the [review register](SPEC_CONFLICTS.md) and describe proposed readings.
 
 | Groups and lines | Where to save work | Failure to expose in testing |

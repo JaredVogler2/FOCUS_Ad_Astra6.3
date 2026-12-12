@@ -1,0 +1,1 @@
+No standard output. See checks.json for exit status.

@@ -1,0 +1,60 @@
+# Stage 01 verifies fixture code only. No live data or deployment credentials.
+name: focus-app-ci
+"on":
+  push:
+    paths: ["focus-app/**", ".github/workflows/focus-app-ci.yml"]
+  pull_request:
+    paths: ["focus-app/**", ".github/workflows/focus-app-ci.yml"]
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: focus-app
+jobs:
+  lint_imports:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -e ".[verify,dev]" -c requirements.lock
+      - run: |
+          python -m ruff check .
+          python tools/check_imports.py
+          python -m focus.cli policy verify --policy rebuild-v1
+          python -m focus.cli policy verify --policy grading-demo-v1
+          python -m focus.cli policy verify --policy gridiron-v1
+          python -m focus.cli preflight --role web
+
+  schema:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -e ".[verify,dev]" -c requirements.lock
+      - run: |
+          python tools/schema_tool.py generate --check --strict
+          python tools/economics_seed.py --check
+
+  unit_integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -e ".[verify,dev]" -c requirements.lock
+      - run: |
+          python -m pytest -q -p no:cacheprovider tests --ignore=tests/ui --ignore=tests/sql

@@ -1,0 +1,1 @@
+economics_seed: sql/seed/01_airline_economic_proxy.sql is current

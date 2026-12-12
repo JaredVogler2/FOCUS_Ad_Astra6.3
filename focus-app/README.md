@@ -1,0 +1,60 @@
+# FOCUS with Gridiron
+
+FOCUS is being built to plan all open aircraft work across shared resources before each shift and compare actual work with the accepted plan. [Progress](docs/execution/PROGRESS.md) and the [stage register](docs/execution/STATUS.json) distinguish tested features from planned ones.
+
+The command line checks configuration, the schema and independent planning, grading and league policies. The timing check evaluates a supplied engineering trace. This build cannot pull a live source, schedule aircraft, accept a plan, open a crew dashboard or calculate official grades. The WSGI entry point returns HTTP 503 until the runtime is built.
+
+## Install from this directory
+
+Use CPython 3.12. On Linux or macOS run
+
+```sh
+python3.12 -m venv .venv
+. .venv/bin/activate
+python -m pip install -e ".[verify,dev]" -c requirements.lock
+```
+
+On Windows PowerShell run
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -e ".[verify,dev]" -c requirements.lock
+```
+
+The default SQL Server driver is `pymssql`. Use `python -m pip install -e ".[producer]" -c requirements.lock` for `teradatasql` on a producer host. Neither installation needs ODBC. The optional ODBC and solver extras have separate prerequisites and remain unverified. Use [.env.example](.env.example) as a reference for process variables. No file is automatically sourced.
+
+## Try the fixture checks
+
+```sh
+python -m focus.cli status
+python -m focus.cli preflight --role web
+python -m focus.cli policy verify --policy rebuild-v1
+python -m focus.cli policy show --policy grading-demo-v1
+python -m focus.cli policy diff --policy gridiron-v1 --against gridiron-v1
+python -m evidence.01.check_shift_timing --policy rebuild-v1 --target-minutes 15
+```
+
+Each application command prints one JSON object. Exit code 0 indicates success, 1 a blocked or failed operation, 2 invalid input or result, and 3 an unavailable operation. `status --init` creates missing execution files and preserves existing history. Fixture preflight warns about the temporary session key. `--probe-sql` is unavailable until persistence is built.
+
+The engineering check returns `unknown` without observation data. For the fields and exit codes run `python -m evidence.01.check_shift_timing --help`. Add `--receipt path.json` to compare one supplied trace, including waits, from the earlier of pull and cut through the first usable display. It checks fleet counts and required validation flags. It cannot verify the truth of a trace or authorize a plan. The current step budgets total 900 seconds to validation and 1,080 to acceptance. The 900-second display objective requires saving at least 180 seconds plus waits and display latency.
+
+## Verify locally
+
+```sh
+python -m ruff check .
+python tools/check_imports.py
+python tools/schema_tool.py generate --check --strict
+python tools/economics_seed.py --check
+python -m pytest -q tests/unit
+```
+
+The [GitLab file](.gitlab-ci.yml) runs verification jobs only. Select `focus-app/.gitlab-ci.yml` as the CI configuration path in a parent checkout. The GitHub parent workflow runs the same checks from this directory. SQL installation tests require a separate disposable host and are outside these jobs. Never run the reset script against a shared database.
+
+## Design and evidence
+
+- [Build order and conditions for Rust acceleration](docs/execution/BUILD_PLAN.md)
+- [One pre-shift plan and independent intraday observation](docs/execution/PERFORMANCE_GRADING.md)
+- [Constraint coverage and optimization safeguards](docs/execution/CONSTRAINT_OPTIMIZATION.md)
+- [SQL schema](docs/sql/INDEX.md) and [Python transfer experiment](docs/execution/GITLAB_DATA_PIPELINE.md)
+- [Foundation verification](evidence/01/REPORT.md) and [source checksums](docs/execution/ROOTS.md)

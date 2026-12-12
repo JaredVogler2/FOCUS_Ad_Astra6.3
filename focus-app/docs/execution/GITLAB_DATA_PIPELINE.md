@@ -1,5 +1,7 @@
 # GitLab data pipelines using Python and JSON
 
+> Stage 00 review. For implementation and current evidence see [progress](PROGRESS.md) and [application setup](../../README.md).
+
 **Preferred path for the workplace trial.** Run Python on an approved internal GitLab runner. Use `teradatasql` where the company loader reads Teradata. Use `pymssql` for SQL Server, sending bounded JSON batches to typed `OPENJSON` statements. This path needs no ODBC installation. JSON carries the records. The Python packages provide the database connections. The target SQL Server must support `OPENJSON` with database compatibility level 130 or higher.
 
 The owner expressed a preference for GitLab and Python packages on December 12. We interpreted “mymssql” as `pymssql`, the SQL Server package already supported by [stage 04](../../../prompts/04_SQL_SERVER_PERSISTENCE.md#L69). This is a proposed deployment profile. No workplace connection, CI job or change to application dependencies has been made.

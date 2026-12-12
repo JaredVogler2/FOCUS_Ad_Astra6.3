@@ -1,0 +1,826 @@
+# Verified source contracts (WEB_APP and IE787), exactly as read on 2026-10-27 from SQL-D-22D10090 / SHARED.
+# Types, lengths, precision and nullability are authoritative. FOCUS never writes these tables in production.
+# Computed source columns (^ in the verified catalog) are modeled as plain nullable columns in the replica because
+# the catalog does not disclose their expressions; FOCUS never reads them.
+tables:
+  - name: WEB_APP.FOCUS_MASTER_TASK_LIST
+    domain: S01
+    kind: source_existing
+    purpose: >-
+      The work census: every shop order instance (SOI, a job) on every aircraft line with its status, team, current
+      control station, model, customer, parent (rework root) and actual start/complete times. The broad WIP query takes
+      every row (all statuses, including COMPLETE anchors) on every line with any non-COMPLETE row; there is no line cap
+      (D-32). Observed 2026-10-27 — ~192,525 rows; statuses COMPLETE 139,263, AVAILABLE 36,831, PREVIEW 10,643, IDLE 3,016,
+      PLANNED 1,103, FORECASTED 617, ON HOLD 478, IN WORK 423, FAILPREVIEW 114, REVISIONHOLD 24, UNRELEASED 13; 150 distinct
+      lines with non-COMPLETE work.
+    grain: one row per (SHOP_ORDER_IDENTIFIER, LINE_NUMBER)
+    writer: company planning feed
+    readers: [FOCUS source worker (dataset master_task_list)]
+    lifecycle: producer_refreshed
+    retention: producer-owned
+    pk_verified: true
+    columns:
+      - SHOP_ORDER_IDENTIFIER varchar(30) NOT NULL | SOI — the shop order instance (job) id. Native text; never trimmed or case-folded. The same SOI on two lines is two jobs.
+      - SHOP_ORDER_DESCRIPTION varchar(500) NULL | Job description (display only).
+      - LINE_NUMBER int NOT NULL | Aircraft line number (airframe sequence) the job belongs to.
+      - TEAM varchar(30) NULL | Owning production team code. Pure pools are per team; no cross-team borrowing.
+      - CURRENT_CONTROL_STATION varchar(10) NULL | Control station (assembly position) where the job is worked; joins the CS window grain.
+      - MINOR_MODEL_IDENT varchar(10) NULL | Minor model (e.g. 787-8/-9/-10 encoded by the source); joins model-template precedence edges and economics.
+      - CUSTOMER_CODE varchar(10) NULL | Customer code; joins the rate table through an explicit customer-to-operator list (D-31).
+      - PARENT_SOI varchar(30) NULL | Parent SOI (rework child → root linkage on the same line).
+      - SUPERINTENDENT varchar(50) NULL | Superintendent recorded on the job (display; org-chart attribution comes from FOCUS_PERSON_TEAM_MAP).
+      - SHOP_ORDER_STATUS varchar(20) NOT NULL | Source status (COMPLETE, AVAILABLE, PREVIEW, IDLE, PLANNED, FORECASTED, ON HOLD, IN WORK, FAILPREVIEW, REVISIONHOLD, UNRELEASED). Meanings beyond COMPLETE are OD-13; unsupported statuses are quarantined, never dropped.
+      - FIRST_AVAILABLE datetime2(0) NULL | Earliest availability (source-local naive time; converted by the dataset timezone policy). Feasibility floor.
+      - ACT_START datetime2(0) NULL | Actual start (source-local naive).
+      - ACT_COMP datetime2(0) NULL | Actual completion (source-local naive). A verified completion makes the job a COMPLETE anchor.
+      - LOAD_TIMESTAMP datetime2(3) NOT NULL | Producer load time (freshness).
+      - PLANNING_SYSTEM_NAME varchar(50) NULL | Producing planning system.
+      - IS_REWORK bit NULL | Rework flag. Open IS_REWORK jobs need a rework class (NC/PU/CI) source or are blocked REWORK_CLASS_UNKNOWN (OD-08).
+      - RECORD_KEY int NULL | Producer record key.
+    pk: [SHOP_ORDER_IDENTIFIER, LINE_NUMBER]
+
+  - name: WEB_APP.FOCUS_PNET_DAG
+    domain: S01
+    kind: source_existing
+    purpose: >-
+      Model-template precedence edges between SOIs, per minor model, instantiated per admitted aircraft only where job
+      and line effectivity match (never a cross-join of all templates and aircraft). Observed relationship domain —
+      FINISH <= START 290,118; FINISH <= FINISH 1,929; START <= START 1,747; START <= FINISH 5; CONCURRENT 581;
+      NON-CONCURRENT 561. IS_HARD Y 96,690 / N 198,251. ~294,941 rows.
+    grain: natural edge (PREDECESSOR_SOI, SUCCESSOR_SOI, RELATIONSHIP_TYPE, PRED_MINOR_MODEL, SUC_MINOR_MODEL); duplicates possible
+    writer: company engineering/planning feed
+    readers: [FOCUS source worker (dataset pnet_dag)]
+    lifecycle: producer_refreshed
+    retention: producer-owned
+    pk_verified: false
+    columns:
+      - PREDECESSOR_SOI varchar(30) NOT NULL | Predecessor job (template SOI).
+      - SUCCESSOR_SOI varchar(30) NOT NULL | Successor job (template SOI).
+      - RELATIONSHIP_TYPE varchar(30) NULL | 'FINISH <= START' (FS), 'START <= START' (SS), 'FINISH <= FINISH' (FF), 'START <= FINISH' (SF), 'CONCURRENT', 'NON-CONCURRENT'. Raw text is preserved; concurrency meanings need OD-07 before hard execution.
+      - IS_HARD char(1) NULL | Y = enforced physical relationship; N = advisory unless a policy makes it mandatory.
+      - PRED_MINOR_MODEL varchar(10) NULL | Minor model the predecessor template applies to.
+      - SUC_MINOR_MODEL varchar(10) NULL | Minor model the successor template applies to.
+      - ORIGINAL_PRED_JOBNUMBER varchar(50) NULL | Original predecessor job number in the producing system.
+      - ORIGINAL_SUC_JOBNUMBER varchar(50) NULL | Original successor job number in the producing system.
+      - NOTE varchar(200) NULL | Producer note.
+      - OFFSET_MINUTES int NULL | Signed lag in minutes (negative lag is preserved, never clamped to 0).
+      - LOAD_TIMESTAMP datetime2(3) NOT NULL | Producer load time.
+    pk: [PREDECESSOR_SOI, SUCCESSOR_SOI]
+
+  - name: WEB_APP.NEO_GRAPH_REWORK
+    domain: S01
+    kind: source_existing
+    purpose: >-
+      Same-line rework parent/child links (rework child → affected root). Each unfinished NC/PU/CI child injects its
+      final release → the unstarted root's start; a started root gets a continuation/closure hold.
+    grain: one row per (LINE_NUMBER, CHILD_SOI)
+    writer: company quality/rework feed
+    readers: [FOCUS source worker (dataset neo_graph_rework)]
+    lifecycle: producer_refreshed
+    retention: producer-owned
+    pk_verified: true
+    columns:
+      - LINE_NUMBER int NOT NULL | Aircraft line.
+      - PARENT_SOI varchar(30) NOT NULL | Root (parent) SOI affected by the rework.
+      - CHILD_SOI varchar(30) NOT NULL | Rework child SOI.
+      - CHILD_STATUS varchar(30) NULL | Child status text.
+      - CHILD_DESCRIPTION varchar(200) NULL | Child description.
+      - SNAPSHOT_TS datetime NULL | Producer snapshot time (legacy datetime).
+    pk: [LINE_NUMBER, CHILD_SOI]
+
+  - name: WEB_APP.FOCUS_FLOW_BUDGET
+    domain: S01
+    kind: source_existing
+    purpose: >-
+      Flow-budget standards per job and line: critical flow (elapsed) minutes and crew demand. TOTAL_MECHANICS is the
+      number of mechanics that must be on the job at once (owner decision OD-01, 2026-10-31). Missing, zero, negative
+      or conflicting values are unavailable — never defaulted to 1. Observed — ~8,721 rows; 984 invalid/null/
+      nonpositive TOTAL_MECHANICS.
+    grain: one row per (JOB_NUMBER, LINE_NUMBER)
+    writer: company industrial-engineering feed
+    readers: [FOCUS source worker (dataset flow_budget)]
+    lifecycle: producer_refreshed
+    retention: producer-owned
+    pk_verified: true
+    columns:
+      - JOB_NUMBER varchar(30) NOT NULL | SOI the standard applies to.
+      - LINE_NUMBER int NOT NULL | Aircraft line (standards are keyed by job AND line).
+      - MINOR_MODEL_IDENT varchar(10) NULL | Minor model.
+      - CUSTOMER_CODE varchar(10) NULL | Customer code.
+      - SUPERINTENDENT varchar(50) NULL | Superintendent recorded on the standard.
+      - TEAM varchar(30) NULL | Team recorded on the standard.
+      - ASSIST_COUNT int NULL | Assisting mechanics (preserved; not the crew demand).
+      - ASSIST_LABOR_MINUTES int NULL | Assist labor minutes.
+      - PRIMARY_MECHANIC_COUNT int NULL | Primary mechanics (preserved; never used alone as the crew demand).
+      - PRIMARY_MECHANIC_DURATION int NULL | Primary mechanic duration minutes.
+      - TOTAL_MECHANICS int NULL | Simultaneous crew demand (OD-01). Must be a positive integer.
+      - TOTAL_LABOR_MINUTES int NULL | Total labor (person) minutes.
+      - CRITICAL_FLOW_MINUTES int NULL | Elapsed (flow) minutes — the scheduling duration basis for non-rework jobs.
+      - DURATION_SOURCE varchar(30) NULL | Producer's duration provenance label.
+      - LOAD_TIMESTAMP datetime2(3) NOT NULL | Producer load time.
+    pk: [JOB_NUMBER, LINE_NUMBER]
+
+  - name: WEB_APP.FOCUS_BUYOFF_PLAN
+    domain: S01
+    kind: source_existing
+    purpose: >-
+      Planned buyoff (inspection) counts per job by inspection type. Counts never locate in-process hold points
+      (OD-03); in-process QA is 45 minutes TOTAL across located holds and final QA is a separate 45 minutes.
+    grain: one row per (SHOP_ORDER_IDENTIFIER, LINE_NUMBER)
+    writer: company quality feed
+    readers: [FOCUS source worker (dataset buyoff_plan)]
+    lifecycle: producer_refreshed
+    retention: producer-owned
+    pk_verified: true
+    columns:
+      - SHOP_ORDER_IDENTIFIER varchar(30) NOT NULL | SOI.
+      - LINE_NUMBER int NOT NULL | Aircraft line.
+      - SHOP_ORDER_STATUS varchar(20) NULL | Status as seen by the quality feed.
+      - MANUFACTURING_INSP int NULL | Manufacturing inspections planned.
+      - QUALITY_INSP int NULL | Quality inspections planned.
+      - CC_INSP int NULL | Customer (CC) inspections planned (parallel buyoff branch).
+      - ODAUNITMEMBER_INSP int NULL | ODA unit member inspections planned (parallel buyoff branch).
+      - PARTNER_QT_INSP int NULL | Partner quality inspections planned.
+      - FINAL_QUALITY_INSP int NULL | Final quality inspections planned (final 45-minute QA phase).
+      - IN_PROCESS_QUALITY_INSP int NULL | In-process quality inspections planned (45 minutes total across located holds).
+      - LOAD_TIMESTAMP datetime2(3) NOT NULL | Producer load time.
+    pk: [SHOP_ORDER_IDENTIFIER, LINE_NUMBER]
+
+  - name: WEB_APP.FOCUS_INSPECTION_COUNTS
+    domain: S01
+    kind: source_existing
+    purpose: Inspection counts per job (alternate producer of buyoff counts). Counts alone cannot prove hold locations, inspector authorization or completed release.
+    grain: natural (SHOP_ORDER_IDENTIFIER, LINE_NUMBER); no primary key in source
+    writer: company quality feed
+    readers: [FOCUS source worker (dataset inspection_counts)]
+    lifecycle: producer_refreshed
+    retention: producer-owned
+    pk_verified: false
+    columns:
+      - SHOP_ORDER_IDENTIFIER varchar(50) NOT NULL | SOI (note the wider varchar(50) than the master list's varchar(30)).
+      - LINE_NUMBER int NOT NULL | Aircraft line.
+      - MANUFACTURING_INSPECTIONS int NOT NULL | Manufacturing inspections.
+      - QUALITY_INSPECTIONS int NOT NULL | Quality inspections.
+      - FINAL_QUALITY_INSPECTIONS int NOT NULL | Final quality inspections.
+      - IN_PROCESS_QUALITY_INSPECTIONS int NOT NULL | In-process quality inspections.
+      - CC_INSPECTIONS int NOT NULL | Customer inspections.
+      - ODAUNITMEMBER_INSPECTIONS int NOT NULL | ODA unit member inspections.
+      - PARTNER_QT_INSPECTIONS int NOT NULL | Partner quality inspections.
+      - LOAD_TIMESTAMP datetime2(3) NOT NULL | Producer load time.
+    pk: [SHOP_ORDER_IDENTIFIER, LINE_NUMBER]
+
+  - name: WEB_APP.FOCUS_INSPECTION_STANDARDS
+    domain: S01
+    kind: source_existing
+    purpose: Standard duration and scheduling relationship per inspection type (reference; the user requirement fixes IP total 45 and final 45 minutes).
+    grain: one row per INSPECTION_TYPE
+    writer: company quality feed
+    readers: [FOCUS source worker (dataset inspection_standards)]
+    lifecycle: producer_refreshed
+    retention: producer-owned
+    pk_verified: true
+    columns:
+      - INSPECTION_TYPE varchar(30) NOT NULL | Inspection type code.
+      - DURATION_MINUTES int NOT NULL | Standard minutes.
+      - SCHEDULING_RELATIONSHIP varchar(20) NOT NULL | How the inspection relates to its work (e.g. in-process vs final).
+      - DESCRIPTION varchar(200) NULL | Description.
+    pk: [INSPECTION_TYPE]
+
+  - name: WEB_APP.FOCUS_CDAY_OP_PLAN
+    domain: S01
+    kind: source_existing
+    purpose: >-
+      Authoritative per-line operating calendar: one status per line and date (WORKING eligible; WEEKEND and
+      NONWORKING ineligible). One admitted active generation per line with dense bounds; holes and dates outside the
+      bounds are blocked — never a weekday fallback or automatic extension. Observed — ~87,417 rows; active statuses
+      WORKING 5,079, WEEKEND 2,409, NONWORKING 1,305. The calendar must run past each line's due date or the line's
+      lateness can never be costed (CALENDAR_ENDS_BEFORE_DUE).
+    grain: natural (LINE_NUMBER, CALENDAR_DATE, LOAD_ID); no primary key in source
+    writer: company production-control feed
+    readers: [FOCUS source worker (dataset cday_op_plan, WHERE IS_ACTIVE = 1)]
+    lifecycle: producer_refreshed
+    retention: producer-owned
+    pk_verified: false
+    columns:
+      - LINE_NUMBER int NOT NULL | Aircraft line.
+      - LINE nvarchar(10) NULL | Line label as text.
+      - CALENDAR_DATE date NOT NULL | Calendar date.
+      - POSITION nvarchar(10) NULL | Position (control station) on that date.
+      - DAY_STATUS nvarchar(15) NULL | WORKING, WEEKEND or NONWORKING. Unknown values block the date.
+      - LAST_MODIFIED_DT date NOT NULL | Producer modification date.
+      - LOAD_ID int NOT NULL | Load generation id; one active generation per line is admitted.
+      - LOAD_TS datetime2(0) NOT NULL | Load timestamp.
+      - IS_ACTIVE bit NOT NULL | Active row flag (readers filter IS_ACTIVE = 1).
+    pk: [LINE_NUMBER, CALENDAR_DATE, LOAD_ID]
+
+  - name: WEB_APP.FOCUS_CS_WINDOWS
+    domain: S01
+    kind: source_existing
+    purpose: >-
+      Control-station load/unload windows per line and station: reference positions, signed offsets and resolved
+      CS_OP_LOAD/CS_OP_UNLOAD dates. Earliest authorized start is feasibility; the station gate is recognition
+      pressure; the delivery due is CS744 CS_OP_UNLOAD + 2 days to the end of that local day (OD-06/D-31). Captured
+      in the SAME source run as the snapshot. Conflicting active loads give CS_LOAD_CONFLICT; date semantics are OD-05.
+      Observed — ~40,840 rows.
+    grain: natural (LINE_NUMBER, CONTROL_STATION, MBU, LOAD_ID); no primary key in source
+    writer: company production-control feed
+    readers: [FOCUS source worker (dataset cs_windows, WHERE IS_ACTIVE = 1)]
+    lifecycle: producer_refreshed
+    retention: producer-owned
+    pk_verified: false
+    columns:
+      - MBU nvarchar(15) NULL | Manufacturing business unit.
+      - CONTROL_STATION int NOT NULL | Control station number (744 = final station; its unload date anchors delivery due).
+      - LINE_NUMBER int NOT NULL | Aircraft line.
+      - LOAD_REF_POS nvarchar(5) NULL | Reference position for the load offset.
+      - LOAD_OFFSET int NULL | Signed load offset (sign preserved; unit/basis per OD-05).
+      - CS_OP_LOAD date NULL | Resolved station load date (earliest authorized start date).
+      - UNLOAD_REF_POS nvarchar(5) NULL | Reference position for the unload offset.
+      - UNLOAD_OFFSET int NULL | Signed unload offset.
+      - CS_OP_UNLOAD date NULL | Resolved station unload date (gate; for station 744 the delivery-due anchor).
+      - LAST_MODIFIED_DT date NOT NULL | Producer modification date.
+      - LOAD_ID int NOT NULL | Load generation id.
+      - LOAD_TS datetime2(0) NOT NULL | Load timestamp.
+      - IS_ACTIVE bit NOT NULL | Active row flag.
+    pk: [LINE_NUMBER, CONTROL_STATION, LOAD_ID]
+
+  - name: WEB_APP.FOCUS_ETRACS_ACTIVE
+    domain: S01
+    kind: source_existing
+    purpose: >-
+      Current active part shortages (eTRACS). Every row is kept, including unknown ECD and blank USED_ON (gaps). An ECD
+      is a conditional forecast floor (date-only → end of the local ECD date), never proof of receipt; executable plans
+      need a confirmed receipt. Observed — ~4,841 rows; 450 null ECD; 1,484 blank USED_ON.
+    grain: one row per RECORD_ID
+    writer: company supply-chain feed
+    readers: [FOCUS source worker (dataset etracs_active)]
+    lifecycle: producer_refreshed
+    retention: producer-owned
+    pk_verified: true
+    columns:
+      - RECORD_ID int NOT NULL | Shortage record id.
+      - LINE_NUMBER int NOT NULL | Aircraft line.
+      - MINOR_MODEL_IDENT varchar(10) NULL | Minor model.
+      - ETRAC_CREATED_DT date NULL | Shortage creation date.
+      - ITEM_NUMBER varchar(50) NULL | Part number.
+      - USED_ON varchar(50) NULL | SOI the part is used on (resolved through the child-to-root chain on the same line). Blank = unresolved scope gap.
+      - ITEM_DESCRIPTION varchar(500) NULL | Part description.
+      - BUS_PARTNER_NAME varchar(200) NULL | Supplier name.
+      - BUS_PARTNER_CODE varchar(30) NULL | Supplier code.
+      - REASON_CODE varchar(10) NULL | Shortage reason code.
+      - TEAM varchar(50) NULL | Team recorded on the shortage.
+      - ETRAC_ECD date NULL | Estimated completion (arrival) date — conditional forecast only. NULL = unknown (blocks/conditional).
+      - LEAD_TIME_FLOW_DAYS int NULL | Lead time in flow days.
+      - LOAD_TIMESTAMP datetime2(3) NOT NULL | Producer load time.
+    pk: [RECORD_ID]
+
+  - name: WEB_APP.FOCUS_ETRACS_HISTORY
+    domain: S01
+    kind: source_existing
+    purpose: Historical shortages with closure dates. Freshness-checked only; a historical closure date alone is not proof of current receipt.
+    grain: one row per RECORD_ID
+    writer: company supply-chain feed
+    readers: [FOCUS source worker (dataset etracs_history)]
+    lifecycle: producer_refreshed
+    retention: producer-owned
+    pk_verified: true
+    columns:
+      - RECORD_ID int NOT NULL | Shortage record id.
+      - LINE_NUMBER int NOT NULL | Aircraft line.
+      - MINOR_MODEL_IDENT varchar(10) NULL | Minor model.
+      - ETRAC_CREATED_DT date NULL | Creation date.
+      - ITEM_NUMBER varchar(50) NULL | Part number.
+      - ITEM_DESCRIPTION varchar(500) NULL | Part description.
+      - BUS_PARTNER_NAME varchar(200) NULL | Supplier name.
+      - REASON_CODE varchar(10) NULL | Reason code.
+      - TEAM varchar(50) NULL | Team.
+      - CONTROL_STATION varchar(10) NULL | Control station.
+      - USED_ON varchar(50) NULL | SOI used on.
+      - PARENT_SOI varchar(50) NULL | Parent SOI.
+      - ETRAC_ECD date NULL | Estimated completion date.
+      - ACTUAL_CLOSURE_DATE date NULL | Actual closure date.
+      - PRIMARY_JOB varchar(50) NULL | Primary job.
+      - LOAD_TIMESTAMP datetime2(3) NOT NULL | Producer load time.
+    pk: [RECORD_ID]
+
+  - name: WEB_APP.FOCUS_ACTUAL_LABOR
+    domain: S01
+    kind: source_existing
+    purpose: >-
+      Aggregate actual person-effort per job. It is person effort, NOT active elapsed time, and has no raw intervals:
+      it may support labeled effort statistics but must never be used as an elapsed rework estimate. ~143,862 rows.
+    grain: one row per (SHOP_ORDER_IDENTIFIER, LINE_NUMBER)
+    writer: company labor-collection feed
+    readers: [FOCUS source worker (dataset actual_labor)]
+    lifecycle: producer_refreshed
+    retention: producer-owned
+    pk_verified: true
+    columns:
+      - SHOP_ORDER_IDENTIFIER varchar(30) NOT NULL | SOI.
+      - LINE_NUMBER int NOT NULL | Aircraft line.
+      - SHOP_ORDER_STATUS varchar(20) NULL | Status.
+      - LABOR_RECORDS int NULL | Labor records aggregated.
+      - ACTUAL_MINUTES_BURNED decimal(18,2) NULL | Person-minutes charged.
+      - ACTUAL_HOURS_BURNED decimal(18,2) NULL | Person-hours charged.
+      - LOAD_TIMESTAMP datetime2(3) NOT NULL | Producer load time.
+    pk: [SHOP_ORDER_IDENTIFIER, LINE_NUMBER]
+
+  - name: WEB_APP.NEO_SOI_CERT_REQUIREMENTS
+    domain: S01
+    kind: source_existing
+    purpose: >-
+      Certs-to-jobs (positive rows only): the certification codes a job requires through its critical processes.
+      Absence of rows does NOT mean cert-free — an affirmative requirement census (focus_stage.RequirementCensus) is
+      needed; NC/PU/CI never clear requirements. ~300,115 rows.
+    grain: natural (SOI_ID, LINE_NUMBER, CRITICAL_PROCESS_NAME, CERT_CODE); no primary key in source
+    writer: company training/qualification feed
+    readers: [FOCUS source worker (dataset soi_cert_requirements)]
+    lifecycle: producer_refreshed
+    retention: producer-owned
+    pk_verified: false
+    columns:
+      - SOI_ID varchar(30) NOT NULL | Job SOI.
+      - LINE_NUMBER int NOT NULL | Aircraft line.
+      - CRITICAL_PROCESS_NAME varchar(200) NULL | Critical process requiring certification (joins NEO_CERT_COURSE_MAP).
+      - CERT_CODE varchar(100) NOT NULL | Required certification code (varchar(100); holdings store varchar(20) — compare exactly, never truncate).
+      - CERT_TYPE varchar(20) NULL | Certification type.
+      - REQ_CERT char(1) NULL | Requirement flag from the producer.
+      - SNAPSHOT_TS datetime NULL | Producer snapshot time.
+    pk: [SOI_ID, LINE_NUMBER, CERT_CODE]
+
+  - name: WEB_APP.NEO_CERT_COURSE_MAP
+    domain: S01
+    kind: source_existing
+    purpose: Critical process → certification code (and BAC spec/verb) map; reference for explaining requirements.
+    grain: one row per (CRITICAL_PROCESS_NAME, CERT_CODE)
+    writer: company training feed
+    readers: [FOCUS source worker (dataset cert_course_map)]
+    lifecycle: producer_refreshed
+    retention: producer-owned
+    pk_verified: true
+    columns:
+      - CRITICAL_PROCESS_NAME varchar(200) NOT NULL | Critical process.
+      - CERT_CODE varchar(100) NOT NULL | Certification code.
+      - CERT_TYPE varchar(20) NULL | Certification type.
+      - BAC_SPEC varchar(50) NULL | Boeing process specification reference.
+      - BAC_VERB varchar(150) NULL | Specification verb/operation.
+      - SNAPSHOT_TS datetime NULL | Producer snapshot time.
+    pk: [CRITICAL_PROCESS_NAME, CERT_CODE]
+
+  - name: WEB_APP.FOCUS_MECHANIC_CERTS
+    domain: S01
+    kind: source_existing
+    purpose: >-
+      Certs-to-people: each person's certification holdings. Dates are varchar(10) in slash (YYYY/MM/DD), ISO
+      (YYYY-MM-DD) or compact (YYYYMMDD) form and are parsed strictly; an inclusive expiry converts to the next local
+      midnight exclusive; 9999/12/31 is perpetual only under an explicit sentinel policy; blank/malformed/unknown expiry is
+      unknown, never unlimited. ~88,093 rows.
+    grain: natural (BEMS_ID, CERT_CODE, LAST_CERT_DATE); no primary key in source
+    writer: company training feed
+    readers: [FOCUS source worker (dataset mechanic_certs)]
+    lifecycle: producer_refreshed
+    retention: producer-owned
+    pk_verified: false
+    columns:
+      - BEMS_ID varchar(10) NOT NULL | Employee (BEMS) id as text (other tables store it as bigint; never join through implicit conversion).
+      - CERT_CODE varchar(20) NULL | Certification code held (NULL rows are a data gap).
+      - STATUS varchar(10) NULL | Holding status (active/expired/revoked … per the producer). Latest status effective for the job interval wins.
+      - LAST_CERT_DATE varchar(10) NULL | Last certification date (valid-from) as text.
+      - CERT_EXP_DATE varchar(10) NULL | Expiry date (inclusive) as text.
+      - SNAPSHOT_TS datetime NULL | Producer snapshot time.
+    pk: [BEMS_ID]
+
+  - name: WEB_APP.FOCUS_CERT_ELIGIBILITY
+    domain: S01
+    kind: source_existing
+    purpose: >-
+      A convenience eligibility matrix (team × job × mechanic). DISPLAY ONLY: its ELIGIBLE, PCT_CERTS_HELD and
+      SUBSTITUTION labels grant nothing. FOCUS never reads MECHANIC names, descriptions or missing-cert text from it;
+      eligibility is always recomputed from requirements and holdings.
+    grain: natural (JOB_SOI, LINE_NUMBER, BEMS_ID); no primary key in source
+    writer: company training feed
+    readers: [FOCUS source worker (dataset cert_eligibility_matrix — projection excluding names)]
+    lifecycle: producer_refreshed
+    retention: producer-owned
+    pk_verified: false
+    columns:
+      - TEAM varchar(30) NULL | Team.
+      - JOB_SOI varchar(30) NULL | Job SOI.
+      - DESCRIPTION varchar(500) NULL | Job description (not read).
+      - MINOR_MODEL varchar(10) NULL | Minor model.
+      - LINE_NUMBER int NULL | Aircraft line.
+      - CONTROL_STATION varchar(10) NULL | Control station.
+      - BEMS_ID bigint NULL | Employee id (bigint here; varchar(10) in FOCUS_MECHANIC_CERTS).
+      - MECHANIC varchar(80) NULL | Employee name — never read by FOCUS.
+      - SHIFT varchar(5) NULL | Shift label.
+      - ELIGIBLE varchar(15) NULL | Producer's eligibility label (display only; grants nothing).
+      - PCT_CERTS_HELD decimal(5,1) NULL | Percent of required certs held (display only).
+      - CERTS_REQUIRED int NULL | Count required (display only).
+      - CERTS_HELD int NULL | Count held (display only).
+      - MISSING_CERTS varchar(2000) NULL | Missing certs text (not read).
+      - MISSING_TRAININGS varchar(4000) NULL | Missing trainings text (not read).
+      - SUBSTITUTION varchar(8) NULL | SUBST label — grants no authorization.
+      - LINE_RANGE varchar(20) NULL | Line range label.
+      - LOAD_TIMESTAMP datetime2(3) NOT NULL | Producer load time.
+    pk: [JOB_SOI, LINE_NUMBER, BEMS_ID]
+
+  - name: WEB_APP.FOCUS_MECH_TEAM_INFERRED
+    domain: S01
+    kind: source_existing
+    purpose: Legacy inferred home team per mechanic (labor plurality or department fallback). Input evidence only; FOCUS's own SQL inference (focus.SnapshotTeamInference) is the authority and never asserts presence. ~987 rows (LABOR 930, DEPT_FALLBACK 57).
+    grain: one row per (BEMS_ID, INFERRED_TEAM)
+    writer: legacy inference job
+    readers: [FOCUS source worker (dataset mech_team_inferred)]
+    lifecycle: producer_refreshed
+    retention: producer-owned
+    pk_verified: true
+    columns:
+      - BEMS_ID bigint NOT NULL | Employee id.
+      - INFERRED_TEAM varchar(30) NOT NULL | Inferred team.
+      - SOURCE varchar(15) NOT NULL | LABOR or DEPT_FALLBACK.
+      - LABOR_RECORDS int NOT NULL | Labor records supporting it.
+      - LOAD_TIMESTAMP datetime2(3) NOT NULL | Load time.
+    pk: [BEMS_ID, INFERRED_TEAM]
+
+  - name: WEB_APP.FOCUS_DEPT_TEAM_SKILL_REF
+    domain: S01
+    kind: source_existing
+    purpose: Accounting department → primary team and dominant skill reference, used only as the explicit, labeled department fallback of team inference.
+    grain: one row per ACCTG_DEPT_CD
+    writer: company HR/IE reference feed
+    readers: [FOCUS source worker (dataset dept_team_skill_ref)]
+    lifecycle: producer_refreshed
+    retention: producer-owned
+    pk_verified: true
+    columns:
+      - ACCTG_DEPT_CD varchar(10) NOT NULL | Accounting department code.
+      - PRIMARY_TEAM varchar(30) NULL | Primary team of the department.
+      - DOMINANT_SKILL varchar(5) NULL | Dominant skill code.
+      - LABOR_RECORDS int NULL | Supporting labor records.
+      - LOAD_TIMESTAMP datetime2(3) NOT NULL | Load time.
+    pk: [ACCTG_DEPT_CD]
+
+  - name: WEB_APP.FOCUS_PERSON_TEAM_MAP
+    domain: S01
+    kind: source_existing
+    purpose: >-
+      Effective person → team/role assignment with effectivity intervals and superintendent (the org chart admitted
+      with each source run; D-25 attributes each team-shift to the superintendent most members name at the shift start).
+      An effective assignment overrides inference at its exact instant; it does not prove attendance. EMPTY on
+      2026-10-27, so live executable crews are unready (OD-10).
+    grain: one row per (BEMS_ID, EFFECTIVE_FROM)
+    writer: company HR/production-control feed
+    readers: [FOCUS source worker (dataset person_team_map)]
+    lifecycle: producer_refreshed
+    retention: producer-owned
+    pk_verified: true
+    columns:
+      - BEMS_ID varchar(10) NOT NULL | Employee id.
+      - ROLE varchar(10) NOT NULL | Role (e.g. mechanic, inspector, lead).
+      - TEAM varchar(40) NULL | Assigned team.
+      - SUPERINTENDENT varchar(50) NULL | Superintendent the person reports to.
+      - QA_AREA varchar(20) NULL | Quality area for inspectors.
+      - IN_SCOPE bit NOT NULL | Whether the person is in FOCUS scope.
+      - BASIS varchar(30) NOT NULL | Basis of the assignment (e.g. HR record, labor plurality).
+      - TOP_SHARE decimal(5,4) NULL | Share of the top team in the evidence window.
+      - SECOND_TEAM varchar(40) NULL | Runner-up team.
+      - EVIDENCE_COUNT int NOT NULL | Evidence records.
+      - LOOKBACK_DAYS smallint NOT NULL | Evidence window length.
+      - LAST_EVIDENCE_DATE date NULL | Last evidence date.
+      - FLAGS varchar(40) NULL | Producer flags.
+      - EFFECTIVE_FROM datetime2(0) NOT NULL | Effective start (inclusive).
+      - EFFECTIVE_TO datetime2(0) NULL | Effective end (exclusive); NULL open-ended.
+      - RUN_ID varchar(40) NULL | Producer run id.
+      - LOAD_TIMESTAMP datetime2(3) NOT NULL | Load time.
+    pk: [BEMS_ID, EFFECTIVE_FROM]
+
+  - name: WEB_APP.FOCUS_ATTENDANCE_SHIFT
+    domain: S01
+    kind: source_existing
+    purpose: Attendance per person per production day and shift. Needed for executable crews (presence). EMPTY on 2026-10-27 (OD-10); an empty feed without a certified-empty receipt is unknown availability, never zero or full.
+    grain: one row per (PRODUCTION_DAY, SHIFT_NUMBER, BEMS_ID)
+    writer: company timekeeping feed
+    readers: [FOCUS source worker (dataset attendance_shift)]
+    lifecycle: producer_refreshed
+    retention: producer-owned
+    pk_verified: true
+    columns:
+      - PRODUCTION_DAY date NOT NULL | Production day (shift start-date label).
+      - SHIFT_NUMBER tinyint NOT NULL | Shift 1, 2 or 3.
+      - BEMS_ID varchar(10) NOT NULL | Employee id.
+      - PRESENT bit NOT NULL | Present flag.
+      - SOURCE varchar(20) NOT NULL | Producer source.
+      - HOURS decimal(5,2) NULL | Hours recorded.
+      - LOAD_TIMESTAMP datetime2(3) NOT NULL | Load time.
+    pk: [PRODUCTION_DAY, SHIFT_NUMBER, BEMS_ID]
+
+  - name: WEB_APP.FOCUS_LABOR_SHIFT
+    domain: S01
+    kind: source_existing
+    purpose: Labor minutes per person per job per shift with first-on/last-off times (aggregate; person effort). EMPTY on 2026-10-27.
+    grain: one row per (PRODUCTION_DAY, SHIFT_NUMBER, LINE_NUMBER, SOI, BEMS_ID)
+    writer: company labor-collection feed
+    readers: [FOCUS source worker (dataset labor_shift)]
+    lifecycle: producer_refreshed
+    retention: producer-owned
+    pk_verified: true
+    columns:
+      - PRODUCTION_DAY date NOT NULL | Production day.
+      - SHIFT_NUMBER tinyint NOT NULL | Shift.
+      - LINE_NUMBER int NOT NULL | Aircraft line.
+      - SOI varchar(40) NOT NULL | Job SOI.
+      - BEMS_ID varchar(10) NOT NULL | Employee id.
+      - MINUTES decimal(9,2) NOT NULL | Person-minutes charged.
+      - FIRST_ON_ET datetime2(0) NULL | First clock-on (Eastern time, naive).
+      - LAST_OFF_ET datetime2(0) NULL | Last clock-off (Eastern time, naive).
+      - LOAD_TIMESTAMP datetime2(3) NOT NULL | Load time.
+    pk: [PRODUCTION_DAY, SHIFT_NUMBER, LINE_NUMBER, SOI, BEMS_ID]
+
+  - name: WEB_APP.FOCUS_SOL_TESTING2_MappingRevision
+    domain: S01
+    kind: source_existing
+    purpose: Economics aircraft-mapping revisions (import receipts). Exactly one current revision is admitted.
+    grain: one row per MappingRevisionId
+    writer: economics import process
+    readers: [FOCUS source worker (dataset econ_mapping_revision)]
+    lifecycle: producer_refreshed
+    retention: producer-owned
+    pk_verified: true
+    columns:
+      - MappingRevisionId uniqueidentifier NOT NULL | Revision id.
+      - SourceName varchar(128) NOT NULL | Imported source.
+      - SourcePredicate nvarchar(500) NOT NULL | Import predicate.
+      - QuerySha256 char(64) NOT NULL | Import query hash.
+      - ContentSha256 char(64) NOT NULL | Import content hash.
+      - RowCount int NOT NULL | Imported rows (reserved word — always bracketed in SQL).
+      - ImportedByKey varbinary(256) NOT NULL | Importer key bytes.
+      - ImportedByKeyLength int NULL | Computed in source.
+      - ImportedAtUtc datetime2(3) NOT NULL | Import time.
+      - CoverageJson nvarchar(4000) NOT NULL | Coverage description.
+      - IsCurrent bit NOT NULL | Current revision flag (exactly one expected).
+    pk: [MappingRevisionId]
+
+  - name: WEB_APP.FOCUS_SOL_TESTING2_AircraftMapping
+    domain: S01
+    kind: source_existing
+    purpose: Line → customer code and minor model mapping per mapping revision, with lossless byte/length columns.
+    grain: one row per (MappingRevisionId, LineNumber)
+    writer: economics import process
+    readers: [FOCUS source worker (dataset econ_aircraft_mapping)]
+    lifecycle: producer_refreshed
+    retention: producer-owned
+    pk_verified: true
+    columns:
+      - MappingRevisionId uniqueidentifier NOT NULL | Mapping revision.
+      - LineNumber int NOT NULL | Aircraft line.
+      - CustomerCode varchar(7) NOT NULL | Customer code.
+      - CustomerBytes varbinary(7) NULL | Computed in source (lossless bytes).
+      - CustomerLength int NULL | Computed in source.
+      - MinorModel tinyint NOT NULL | Minor model number.
+      - SourceStart datetimeoffset(6) NULL | Source effectivity start.
+      - SourceEnd datetimeoffset(6) NULL | Source effectivity end.
+      - RevisionDate date NULL | Revision date.
+      - ShopCompleteDate date NULL | Shop complete date.
+      - AssemblyLocation char(1) NULL | Assembly location code.
+      - SourceContentSha256 char(64) NOT NULL | Source row hash.
+      - ImportedAtUtc datetime2(3) NOT NULL | Import time.
+    pk: [MappingRevisionId, LineNumber]
+    fks:
+      - {name: FK_SrcAircraftMapping_MappingRevision, cols: [MappingRevisionId], ref: "WEB_APP.FOCUS_SOL_TESTING2_MappingRevision(MappingRevisionId)"}
+
+  - name: WEB_APP.FOCUS_SOL_TESTING2_EconomicsScenario
+    domain: S01
+    kind: source_existing
+    purpose: Economics scenario revisions (provenance, methodology, currency, cap fraction). One active scenario revision is admitted; a cap applies only when explicit (no silent cap from CapFraction — D-31 no cap).
+    grain: one row per ScenarioRevisionId
+    writer: economics import process
+    readers: [FOCUS source worker (dataset econ_scenario)]
+    lifecycle: producer_refreshed
+    retention: producer-owned
+    pk_verified: true
+    columns:
+      - ScenarioRevisionId uniqueidentifier NOT NULL | Scenario revision id.
+      - ScenarioKey varchar(64) NOT NULL | Scenario key.
+      - ScenarioKeyBytes varbinary(64) NULL | Computed in source.
+      - ScenarioKeyLength int NULL | Computed in source.
+      - ScenarioRevision int NOT NULL | Revision number.
+      - Provenance varchar(24) NOT NULL | ASSUMED or ACTUAL authority.
+      - Methodology nvarchar(1000) NOT NULL | Methodology text.
+      - OwnerSubject nvarchar(128) NOT NULL | Owner.
+      - EffectiveFromUtc datetime2(3) NOT NULL | Effective start.
+      - EffectiveToUtc datetime2(3) NULL | Effective end.
+      - Currency char(3) NOT NULL | ISO currency (USD supported).
+      - CapFraction decimal(5,4) NOT NULL | Cap fraction field — not applied unless a term carries an explicit cap (economics.cap_policy EXPLICIT_ONLY).
+      - PriorityWeight decimal(6,5) NOT NULL | Legacy weight (not used by the objective).
+      - CreatedByKey varbinary(256) NOT NULL | Creator key bytes.
+      - CreatedByKeyLength int NULL | Computed in source.
+      - CreatedAtUtc datetime2(3) NOT NULL | Creation time.
+      - IsActive bit NOT NULL | Active flag.
+    pk: [ScenarioRevisionId]
+
+  - name: WEB_APP.FOCUS_SOL_TESTING2_ContractAssignment
+    domain: S01
+    kind: source_existing
+    purpose: Line → contract assignment per mapping and scenario revision.
+    grain: one row per AssignmentId
+    writer: economics import process
+    readers: [FOCUS source worker (dataset econ_contract_assignment)]
+    lifecycle: producer_refreshed
+    retention: producer-owned
+    pk_verified: true
+    columns:
+      - AssignmentId uniqueidentifier NOT NULL | Assignment id.
+      - LineNumber int NOT NULL | Aircraft line.
+      - MappingRevisionId uniqueidentifier NOT NULL | Mapping revision.
+      - ScenarioRevisionId uniqueidentifier NOT NULL | Scenario revision.
+      - ContractKey varchar(128) NOT NULL | Contract key.
+      - ContractKeyBytes varbinary(128) NULL | Computed in source.
+      - ContractKeyLength int NULL | Computed in source.
+      - Provenance varchar(24) NOT NULL | Authority label.
+      - EffectiveFromUtc datetime2(3) NOT NULL | Effective start.
+      - EffectiveToUtc datetime2(3) NULL | Effective end.
+      - OwnerSubject nvarchar(128) NOT NULL | Owner.
+      - ApprovedBy nvarchar(128) NULL | Approver (NULL = unapproved assumption).
+      - SourceReference nvarchar(512) NOT NULL | Source reference.
+      - CreatedByKey varbinary(256) NOT NULL | Creator key.
+      - CreatedByKeyLength int NULL | Computed in source.
+      - CreatedAtUtc datetime2(3) NOT NULL | Creation time.
+      - IsActive bit NOT NULL | Active flag.
+    pk: [AssignmentId]
+    fks:
+      - {name: FK_SrcContractAssignment_MappingRevision, cols: [MappingRevisionId], ref: "WEB_APP.FOCUS_SOL_TESTING2_MappingRevision(MappingRevisionId)"}
+      - {name: FK_SrcContractAssignment_Scenario, cols: [ScenarioRevisionId], ref: "WEB_APP.FOCUS_SOL_TESTING2_EconomicsScenario(ScenarioRevisionId)"}
+
+  - name: WEB_APP.FOCUS_SOL_TESTING2_EconomicsTerm
+    domain: S01
+    kind: source_existing
+    purpose: >-
+      Economics terms: original sale price and DAILY RATE per selector (aircraft override > contract > customer+model)
+      under a scenario revision. The owner's planning rate rows (airline economic proxy, D-31) are loaded here by
+      tools/build_economics_rows.py with Provenance ASSUMED; unpriced aircraft stay unpriced.
+    grain: one row per TermId
+    writer: economics import process (and tools/build_economics_rows.py)
+    readers: [FOCUS source worker (dataset econ_term)]
+    lifecycle: producer_refreshed
+    retention: producer-owned
+    pk_verified: true
+    columns:
+      - TermId uniqueidentifier NOT NULL | Term id.
+      - ScenarioRevisionId uniqueidentifier NOT NULL | Scenario revision.
+      - SelectorType varchar(24) NOT NULL | aircraft_override, contract or customer_model.
+      - SelectorKey varbinary(256) NOT NULL | Lossless selector key bytes.
+      - SelectorLength smallint NOT NULL | Selector key length.
+      - CustomerCode varchar(7) NOT NULL | Customer code.
+      - CustomerBytes varbinary(7) NULL | Computed in source.
+      - CustomerLength int NULL | Computed in source.
+      - MinorModel tinyint NOT NULL | Minor model number.
+      - LineNumber int NULL | Line for aircraft overrides.
+      - ContractKey varchar(128) NULL | Contract key for contract selectors.
+      - ContractIsNull bit NULL | Computed in source.
+      - ContractBytes varbinary(128) NULL | Computed in source.
+      - ContractLength int NULL | Computed in source.
+      - OriginalSalePrice decimal(19,4) NOT NULL | Original sale price (not used by the planning objective).
+      - DailyRate decimal(19,4) NOT NULL | Daily late-delivery rate in Currency (converted to exact rational cents).
+      - Currency char(3) NOT NULL | ISO currency.
+      - EffectiveFromUtc datetime2(3) NOT NULL | Effective start.
+      - EffectiveToUtc datetime2(3) NULL | Effective end.
+      - Provenance varchar(24) NOT NULL | ASSUMED or ACTUAL.
+      - Methodology nvarchar(1000) NOT NULL | Methodology.
+      - SourceReference nvarchar(512) NOT NULL | Source reference (e.g. airline_economic_proxy.csv row).
+      - OwnerSubject nvarchar(128) NOT NULL | Owner.
+      - ApprovedBy nvarchar(128) NULL | Approver.
+      - TermVersion bigint NOT NULL | Version; two effective versions for one selector are a conflict, never resolved by row order.
+      - CreatedByKey varbinary(256) NOT NULL | Creator key.
+      - CreatedByKeyLength int NULL | Computed in source.
+      - CreatedAtUtc datetime2(3) NOT NULL | Creation time.
+    pk: [TermId]
+    fks:
+      - {name: FK_SrcEconomicsTerm_Scenario, cols: [ScenarioRevisionId], ref: "WEB_APP.FOCUS_SOL_TESTING2_EconomicsScenario(ScenarioRevisionId)"}
+
+  - name: WEB_APP.FOCUS_SOL_TESTING2_OriginalSaleBasis
+    domain: S01
+    kind: source_existing
+    purpose: Original sale basis per line and contract (for actual contractual liability only; OD-12 open).
+    grain: one row per OriginalBasisId
+    writer: economics import process
+    readers: [FOCUS source worker (dataset econ_original_sale_basis)]
+    lifecycle: producer_refreshed
+    retention: producer-owned
+    pk_verified: true
+    columns:
+      - OriginalBasisId uniqueidentifier NOT NULL | Basis id.
+      - LineNumber int NOT NULL | Aircraft line.
+      - ContractKey varchar(128) NOT NULL | Contract key.
+      - ContractKeyBytes varbinary(128) NULL | Computed in source.
+      - ContractKeyLength int NULL | Computed in source.
+      - ScenarioRevisionId uniqueidentifier NOT NULL | Scenario revision.
+      - AssignmentId uniqueidentifier NOT NULL | Contract assignment.
+      - OriginalSalePrice decimal(19,4) NOT NULL | Sale price.
+      - Currency char(3) NOT NULL | Currency.
+      - Provenance varchar(24) NOT NULL | Authority.
+      - TermId uniqueidentifier NOT NULL | Term.
+      - SourceReference nvarchar(512) NOT NULL | Source reference.
+      - CreatedByKey varbinary(256) NOT NULL | Creator key.
+      - CreatedByKeyLength int NULL | Computed in source.
+      - CreatedAtUtc datetime2(3) NOT NULL | Creation time.
+    pk: [OriginalBasisId]
+    fks:
+      - {name: FK_SrcOriginalSaleBasis_Assignment, cols: [AssignmentId], ref: "WEB_APP.FOCUS_SOL_TESTING2_ContractAssignment(AssignmentId)"}
+      - {name: FK_SrcOriginalSaleBasis_Scenario, cols: [ScenarioRevisionId], ref: "WEB_APP.FOCUS_SOL_TESTING2_EconomicsScenario(ScenarioRevisionId)"}
+      - {name: FK_SrcOriginalSaleBasis_Term, cols: [TermId], ref: "WEB_APP.FOCUS_SOL_TESTING2_EconomicsTerm(TermId)"}
+
+  - name: WEB_APP.FOCUS_SOL_TESTING2_LiabilityCheckpoint
+    domain: S01
+    kind: source_existing
+    purpose: Booked liability checkpoints. CumulativeAccounted is a floor on exposure, never added on top of the modeled cost.
+    grain: one row per CheckpointId
+    writer: economics/accounting process
+    readers: [FOCUS source worker (dataset econ_liability_checkpoint)]
+    lifecycle: producer_refreshed
+    retention: producer-owned
+    pk_verified: true
+    columns:
+      - CheckpointId uniqueidentifier NOT NULL | Checkpoint id.
+      - OriginalBasisId uniqueidentifier NOT NULL | Sale basis.
+      - SequenceNumber bigint NOT NULL | Sequence (latest checkpoint wins).
+      - AsOfUtc datetime2(3) NOT NULL | As-of time.
+      - ElapsedLateDays decimal(18,6) NOT NULL | Late days elapsed as of the checkpoint.
+      - AssessedAmount decimal(19,4) NOT NULL | Assessed amount.
+      - CumulativeAccounted decimal(19,4) NOT NULL | Cumulative booked liability (floor).
+      - AssessmentCoverage varchar(32) NOT NULL | Coverage label.
+      - AssessmentReference nvarchar(512) NULL | Reference.
+      - CheckpointKind varchar(16) NOT NULL | Kind.
+      - ActorKey varbinary(256) NOT NULL | Actor key.
+      - ActorKeyLength int NULL | Computed in source.
+      - CreatedAtUtc datetime2(3) NOT NULL | Creation time.
+    pk: [CheckpointId]
+    fks:
+      - {name: FK_SrcLiabilityCheckpoint_Basis, cols: [OriginalBasisId], ref: "WEB_APP.FOCUS_SOL_TESTING2_OriginalSaleBasis(OriginalBasisId)"}
+
+  - name: IE787.BERT_DAILY
+    domain: S01
+    kind: source_existing
+    purpose: HR daily reference (documented columns only). Reference assignment candidates — not proof of attendance; EFFDT is an effective date, not a freshness receipt. The table holds private HR fields FOCUS must not extract.
+    grain: natural (BEMS_ID, EFFDT); primary key not documented
+    writer: HR feed
+    readers: [FOCUS source worker (optional reference only)]
+    lifecycle: producer_refreshed
+    retention: producer-owned
+    pk_verified: false
+    columns:
+      - BEMS_ID int NOT NULL | Employee id (int here).
+      - SHIFT_CD nchar(1) NULL | HR shift code.
+      - ACCTG_DEPT_CD nvarchar(4) NULL | Accounting department.
+      - EFFDT date NULL | Effective date.
+      - EMPL_STAT_CD nchar(1) NULL | Employment status.
+      - WORK_CITY nvarchar(30) NULL | Work city.
+      - BUILDING nvarchar(15) NULL | Building.
+      - BASE_JOBCODE nvarchar(6) NULL | Base job code.
+      - SKILLS_MGMT_CD nvarchar(5) NULL | Skills management code.
+    pk: [BEMS_ID]
+
+  - name: IE787.StaffAnalyst_Employees_FA_01
+    domain: S01
+    kind: source_existing
+    purpose: Staff-analyst employee reference (final assembly 01). Reference assignment candidates, not attendance.
+    grain: one row per INDEX_COL
+    writer: staff analyst process
+    readers: [FOCUS source worker (optional reference only)]
+    lifecycle: producer_refreshed
+    retention: producer-owned
+    pk_verified: false
+    columns:
+      - BEMS int NOT NULL | Employee id.
+      - SKILL_CODE nvarchar(3) NULL | Skill code.
+      - MGR_BEMS int NULL | Manager id.
+      - VST_TEAM_NM nvarchar(15) NOT NULL | Team name.
+      - SHIFT_CD int NULL | Shift code.
+      - ACCTG_DEPT_CD nvarchar(4) NOT NULL | Department.
+      - SIDE nvarchar(255) NULL | Side.
+      - NOTES nvarchar(500) NULL | Notes (not read).
+      - UPDATE_TS datetime NULL | Update time.
+      - INDEX_COL int NOT NULL | Identity column in source.
+    pk: [INDEX_COL]
+
+  - name: IE787.StaffAnalyst_Employees_FA_23
+    domain: S01
+    kind: source_existing
+    purpose: Staff-analyst employee reference (final assembly 23). Same contract as _FA_01.
+    grain: one row per INDEX_COL
+    writer: staff analyst process
+    readers: [FOCUS source worker (optional reference only)]
+    lifecycle: producer_refreshed
+    retention: producer-owned
+    pk_verified: false
+    columns:
+      - BEMS int NOT NULL | Employee id.
+      - SKILL_CODE nvarchar(3) NULL | Skill code.
+      - MGR_BEMS int NULL | Manager id.
+      - VST_TEAM_NM nvarchar(15) NOT NULL | Team name.
+      - SHIFT_CD int NULL | Shift code.
+      - ACCTG_DEPT_CD nvarchar(4) NOT NULL | Department.
+      - SIDE nvarchar(255) NULL | Side.
+      - NOTES nvarchar(500) NULL | Notes (not read).
+      - UPDATE_TS datetime NULL | Update time.
+      - INDEX_COL int NOT NULL | Identity column in source.
+    pk: [INDEX_COL]

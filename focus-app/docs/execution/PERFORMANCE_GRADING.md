@@ -1,5 +1,7 @@
 # What happened during the shift?
 
+> Stage 00 review. For implementation and current evidence see [progress](PROGRESS.md) and [application setup](../../README.md).
+
 **The grading requirement is in the specification. A complete history of changes during a shift is only partly covered.** The owner confirmed one pre-shift production run, with the plan ready at shift start. Keep observing after that plan is ready. A change in factory conditions can make an assignment unsafe, provide evidence for a missed goal or affect the next plan. Those are three separate decisions.
 
 This is a review of [the owner's requirements](OWNER_REQUIREMENTS.md#part-3--the-owners-brief-and-rulings-given-in-the-build-session) under A-11. The application, feeds and screens have yet to be built and tested. The live grade needs approved policy and reviewers (OD-15 to OD-17). The collector below is a proposal.

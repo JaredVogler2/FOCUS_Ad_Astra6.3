@@ -136,3 +136,7 @@ owner changes it explicitly; nothing in the brief is silently dropped.
 | 2026-12-12 | When should the plan be ready? | "Ready at shift start, with one pre-shift run" | A-11 |
 | 2026-12-12 | (pipeline environment) | "The data pipelines will need to run in GitLab I believe I haven’t found a way to use ODBC GitLab to push data to sql servers" | A-12 |
 | 2026-12-12 | (workplace transfer preference) | "At work I haven’t found the way to do it so I want to stick to JSON and Python packages or or other like Teradatasql or mymssql" | A-12 |
+| 2026-12-12 | (end-to-end readiness) | "where do we stand in terms of this aircraft scheduling software and ability to completely pull data, schedule, display results to use, within 15 minutes or so. 50 aircraft global constraint aware scheduling." | A-13 |
+| 2026-12-12 | (implementation status) | "Has the codebase itself been developed to operate with any changes" | A-13 |
+| 2026-12-12 | (proceeding after the review) | "Incorporate  as you best see fit." | A-13 |
+| 2026-12-12 | (scheduler implementation) | "RUST is perfectly acceptable as well. Is that being used for the scheduler" | A-16 |

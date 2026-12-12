@@ -1,0 +1,183 @@
+== recreate database FOCUS_REVIEW_3B9E694
+== ddl 01_source_web_app.sql
+== ddl 02_landing_supplemental_feeds.sql
+== ddl 03_focus_control.sql
+== ddl 04_focus_source_runs.sql
+== ddl 05_focus_snapshot_work.sql
+== ddl 06_focus_snapshot_workforce.sql
+== ddl 07_focus_snapshot_economics.sql
+== ddl 08_focus_planning.sql
+== ddl 09_focus_publication.sql
+== ddl 10_focus_commitments.sql
+== ddl 11_focus_observations.sql
+== ddl 12_focus_performance.sql
+== ddl 13_focus_analytics.sql
+== ddl 14_gridiron.sql
+== ddl 99_deferred_foreign_keys.sql
+== programmability 01_append_only_triggers.sql
+== programmability 02_source_runs.sql
+== programmability 03_publication.sql
+== programmability 04_commitments.sql
+== programmability 05_observations.sql
+== programmability 06_evaluation.sql
+== programmability 07_workforce_eligibility.sql
+== programmability 08_gridiron.sql
+== programmability 09_retention.sql
+== programmability 10_analytics.sql
+== programmability 11_durations.sql
+== programmability 12_economics.sql
+== programmability 90_roles_and_grants.sql
+== seed 01_airline_economic_proxy.sql
+SEEDED airline economic proxy rate table RTB-d2d1230e68b6... (94 rates, 63 operators)
+== back up the installed database (test isolation)
+== test 01_source_runs_test.sql
+PASS begin/replay/idempotency
+PASS completion requires mandatory datasets and same-run cs_windows
+PASS sealed run rejects changes
+PASS head promotion: replay, version conflict, forward-only, rejected never promotes
+   (replaying prerequisite 01_source_runs_test.sql)
+== test 02_publication_test.sql
+PASS stage requires FINAL+DETACHED, exact sha, idempotent replay
+PASS accept requires clean READBACK; exact bytes; replay; head not moved
+PASS finalize checks the read model and moves the head last
+PASS accepted plans and frozen goal units are immutable (and FKs protect goal rows)
+PASS fixture keys cannot accept live executable plans
+   (replaying prerequisite 01_source_runs_test.sql)
+   (replaying prerequisite 02_publication_test.sql)
+== test 03_commitments_outbox_test.sql
+PASS delivery observation is atomic and replay-safe
+PASS delivery receipt requires every observation
+PASS outbox is append-only; delivery marked once
+== test 04_grants_test.sql
+PASS app reader: reads read models only; no writes, no payload bytes, no acceptance
+PASS app command: enqueue and cancel only
+PASS stager and signer are separated
+PASS outbox dispatcher marks delivered only
+PASS every role can execute exactly its procedures; the signer cannot read snapshot payload bytes
+== test 05_snapshot_work_test.sql
+aircraft ok
+census check rejects: The INSERT statement conflicted with the CHECK constraint "CK_SnapshotAircraft_Census". The conflict occurred in database "FOCUS_REVIEW_3B9E694", table "focus.SnapshotAircraft".
+reason check rejects: The INSERT statement conflicted with the CHECK constraint "CK_SnapshotJob_Reason". The conflict occurred in database "FOCUS_REVIEW_3B9E694", table "focus.SnapshotJob".
+crew check rejects: The INSERT statement conflicted with the CHECK constraint "CK_SnapshotJob_Crew". The conflict occurred in database "FOCUS_REVIEW_3B9E694", table "focus.SnapshotJob", column 'CrewDemand'.
+phase shape rejects: The INSERT statement conflicted with the CHECK constraint "CK_SnapshotPhase_Shape". The conflict occurred in database "FOCUS_REVIEW_3B9E694", table "focus.SnapshotPhase".
+calendar decision rejects: The INSERT statement conflicted with the CHECK constraint "CK_SnapshotCalendarDay_S3". The conflict occurred in database "FOCUS_REVIEW_3B9E694", table "focus.SnapshotCalendarDay".
+milestone floor rejects: The INSERT statement conflicted with the CHECK constraint "CK_SnapshotReleaseMilestone_Floors". The conflict occurred in database "FOCUS_REVIEW_3B9E694", table "focus.SnapshotReleaseMilestone".
+statistic with mean > P75 accepted (legitimate)
+statistic checks reject: The INSERT statement conflicted with the CHECK constraint "CK_SnapshotDurationStatistic_Order". The conflict occurred in database "FOCUS_REVIEW_3B9E694", table "focus.SnapshotDurationStatistic".
+PASS S05 snapshot-work constraints
+== test 06_snapshot_work_milestones_test.sql
+ok 1: aircraft with a duplicate source row reconciles (4 rows = 3 jobs + 1 duplicate)
+ok 2: DUPLICATE_SOURCE_KEY job without row values accepted
+ok 3: native key with NULL revision/operation collides: Violation of UNIQUE KEY constraint 'UX_SnapshotJob_NativeKey'. Cannot insert duplicate key
+ok 4: REVOKED milestone with floor and reopen accepted
+ok 5: UNKNOWN milestone after a reopen (no ETA/ECD) accepted
+ok 6: REVOKED without floor rejected: The INSERT statement conflicted with the CHECK constraint "CK_SnapshotReleaseMil
+ok 7: CONFIRMED with a reopen rejected: The INSERT statement conflicted with the CHECK constraint "CK_SnapshotReleaseMil
+ok 8: duplicate milestone native key rejected: Violation of UNIQUE KEY constraint 'UX_SnapshotReleaseMilestone_Native
+ok 9: CS744 GAP CS_EARLIEST_MISSING keeps its due
+ok 10: CONFLICT fact with a due rejected: The INSERT statement conflicted with the CHECK constraint "CK_SnapshotControlSta
+PASS S05 native keys, milestones and CS744 due rules
+== test 07_eligibility_test.sql
+PASS team inference guards (window, unknown run)
+PASS team inference contract: plurality, tie-break, effort rounding, revisions, voids, window, fallback, UNKNOWN, no invented team
+PASS team inference recomputation is run-isolated and idempotent
+PASS ambiguous person keys fail loudly and atomically
+PASS inference is sealed with its run and read through the head view
+PASS only the individual superset qualifies; a union across two people never does; no borrowing (A11, A12, A34)
+PASS UNKNOWN requirements never qualify anyone; affirmative no-cert waives only certificates (A14)
+PASS certs-to-jobs and certs-to-people views
+PASS projection constraints: floor(85N/100) caps, one pool per shift, synthetic never executable, unknown dates never unlimited, exact windows
+== test 08_landing_economics_test.sql
+PASS producer receipt feed/kind/batch checks
+PASS event revisions and NULL evidence
+PASS S07 status, due, zero, unknown, rate-table agreement and summary checks
+== test 09_observations_scoring_test.sql
+setup ok
+Replayed GoalId
+-------- --------------------------------------------------------------------------------
+       0 GOAL-A
+Replayed GoalId
+-------- --------------------------------------------------------------------------------
+       1 GOAL-A
+amendment SHIFT_ENDED ok
+Replayed GoalId
+-------- --------------------------------------------------------------------------------
+       0 GOAL-B
+amendments ok
+Replayed
+--------
+       0
+claim NOTES rule ok
+claim UNIT_NOT_IN_GOAL ok
+claims ok
+decision SELF_REVIEW ok
+Replayed
+--------
+       0
+decision UNIT_NOT_IN_REVIEWED_CLAIMS ok
+Replayed
+--------
+       0
+Replayed
+--------
+       0
+decision second original ok
+decisions ok
+Offered     Inserted    Duplicates  Conflicts
+----------- ----------- ----------- -----------
+          1           1           0           0
+DedupeKey                                                                                                                                                                                                                                                        ExistingContentSha                                               OfferedContentSha
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- ---------------------------------------------------------------- ----------------------------------------------------------------
+Offered     Inserted    Duplicates  Conflicts
+----------- ----------- ----------- -----------
+          1           0           1           0
+DedupeKey                                                                                                                                                                                                                                                        ExistingContentSha                                               OfferedContentSha
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- ---------------------------------------------------------------- ----------------------------------------------------------------
+events ok
+Replayed HeadVersion
+-------- --------------------
+       0                    1
+observation head forward-only ok
+observation run ok
+job record add-up rule ok
+Appended EvaluationId                                                                     HeadVersion          RowOutcome       JobRowsInserted
+-------- -------------------------------------------------------------------------------- -------------------- ---------------- ---------------
+       1 EVL-1                                                                                               1 INSERTED                       3
+Appended EvaluationId                                                                     HeadVersion          RowOutcome       JobRowsInserted
+-------- -------------------------------------------------------------------------------- -------------------- ---------------- ---------------
+       0 EVL-1                                                                                               1 UNCHANGED                      0
+evaluation HEAD_MOVED ok
+evaluation ROW_REQUIRED ok
+evaluation immutable ok
+evidence guard ok
+evaluation ok
+recognition reversed once ok
+recognition dedupe ok
+recognition positive ok
+badge revocation rule ok
+recognition ok
+ALL SCORING SMOKE TESTS PASSED
+== test 10_gridiron_test.sql
+PASS franchise is a versioned head with immutable identity and checked jersey colors
+PASS rosters: no borrowing, persons need membership and OPT_IN, avatars carry no identity, replay is a no-op
+PASS week freezes only after the evidence cutoff on a FROZEN run; ratings are immutable; unknown is never 0
+PASS game results: lineup/roster/score/final-play/box checks; one row per play; current result = highest revision
+PASS revisions supersede the head; roster ends once; audit is append-only and complete
+PASS retention purges player evidence only through the procedure; franchise receipts and open-season replays stay
+PASS erasure removes one person-player's evidence at once, keeps the pseudonymous player, refuses avatars
+== test 11_duration_parity_test.sql
+PASS stored statistics equal the SQL recomputation (PERCENTILE_CONT, mean, counts)
+PASS a wrong percentile and a missing group are both reported (DURATION_SQL_PARITY_DRIFT)
+PASS unknown snapshot refused (51301)
+== test 12_economics_rate_table_test.sql
+PASS the owner rate table is stored byte for byte: 94 rates, 63 operators, exact rates per airline and minor model, unpriced pairs listed
+PASS loads hash the exact bytes, replay idempotently, refuse conflicts and every malformed row
+PASS activation: expected version, idempotent replay, history, forward-only in effective time, own scope only
+PASS revisions are immutable; only the rate loader loads or activates; the web reads rates but never the file bytes
+== object inventory
+focus: 105 tables, 19 views, 30 procedures, 50 triggers
+focus_stage: 24 tables, 0 views, 0 procedures, 0 triggers
+gridiron: 26 tables, 12 views, 9 procedures, 22 triggers
+IE787: 3 tables, 0 views, 0 procedures, 0 triggers
+WEB_APP: 28 tables, 0 views, 0 procedures, 0 triggers
+OK

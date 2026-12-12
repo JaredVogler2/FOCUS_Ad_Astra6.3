@@ -1,5 +1,7 @@
 # Can the whole fleet be scheduled and checked in 15 minutes?
 
+> Stage 00 review. For implementation and current evidence see [progress](PROGRESS.md) and [application setup](../../README.md).
+
 **The current budget leaves zero seconds of margin for a validated schedule at 15 minutes.** At 50 production-shaped aircraft, the step targets allow 7 minutes for data, 7 for scheduling and 1 for validation. Publication takes the total to 18 minutes before additional waits. **No end-to-end time has been measured for the rebuild.** [Stage 00](../../evidence/00/REPORT.md) checked the specification and SQL. The [implementation stages](STATUS.json) have yet to start.
 
 The first measurements after build release should pair a real data pull with a full solve on the same cut. Measure the time to the first valid plan and the improvement in exact late cost from further search. Keep every constraint active. A plan that appears fast because hard jobs, aircraft or validations disappeared fails the test.

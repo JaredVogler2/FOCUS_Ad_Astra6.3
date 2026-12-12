@@ -1,0 +1,286 @@
+tables:
+  - name: focus.SchemaVersion
+    domain: S03
+    kind: control
+    purpose: >-
+      Migration ledger. One row per applied migration version, written by the migration runner in the same
+      transaction that created and verified the version's objects. A rerun compares ScriptSha instead of re-running DDL.
+    grain: one row per applied migration version
+    writer: migration runner (installer principal, DBA)
+    readers: [app reader, all workers, preflight]
+    lifecycle: append_only
+    retention: forever
+    columns:
+      - Version int NOT NULL | Migration version number (1, 2, …); matches the NNN prefix of the migration file.
+      - Name varchar(128) NOT NULL | Migration file name, e.g. 0007_publication.sql.
+      - ScriptSha char(64) NOT NULL | SHA-256 of the exact migration script bytes that were executed.
+      - ManifestSha char(64) NOT NULL | SHA-256 of the reviewed migration manifest the installer confirmed (--confirm-manifest).
+      - ObjectsVerified int NOT NULL | Number of declared objects verified to exist after the batch, before this row was written.
+      - DurationMs int NOT NULL | Wall-clock milliseconds the version took to apply.
+      - InstallerSubject nvarchar(128) NOT NULL | Authenticated installer identity (never the app login).
+      - InstalledAtUtc datetime2(6) NOT NULL | When the version committed (UTC).
+    pk: [Version]
+    checks:
+      CK_SchemaVersion_Version: "Version >= 1"
+      CK_SchemaVersion_Sha: "LEN(ScriptSha) = 64 AND LEN(ManifestSha) = 64"
+    rules:
+      - The runner holds sp_getapplock('FOCUS_MIGRATIONS') for the whole version and writes this row last.
+      - A version whose stored ScriptSha differs from the file on disk blocks every later migration (MIGRATION_CHECKSUM_MISMATCH).
+      - Only the latest, data-free version may be rolled back, through its generated rollback script.
+
+  - name: focus.Policy
+    domain: S03
+    kind: control
+    purpose: >-
+      Immutable policy revisions: every constant the planner, validator, economics, scoring and pipeline use, each
+      value carrying its authority label (user_requirement, owner_decision, manual_specified, fixture_default,
+      demo_default, open_decision). A changed value is a new revision with a new PolicyId; issued plans, goals and
+      evaluations keep the policy they were made with.
+    grain: one row per policy revision
+    writer: source worker (registers the policy bundle it runs with); installer for initial seed
+    readers: [all workers, app reader]
+    lifecycle: immutable
+    retention: forever (every plan, goal and evaluation references its policy)
+    columns:
+      - PolicyId varchar(80) NOT NULL | POL-<content sha>: SHA-256 of the canonical merged document (unique per revision).
+      - PolicyKey varchar(64) NOT NULL | Bundle name, e.g. rebuild-v1, grading-demo-v1, shift-fixture-v1.
+      - Revision int NOT NULL | Monotonic revision within (PolicyKey, ScopeKey, Purpose).
+      - ScopeKey nvarchar(128) NOT NULL | Business scope the policy applies to (site/program), e.g. SITE=DEMO;PROGRAM=787.
+      - Purpose varchar(16) NOT NULL | ALL, EXECUTABLE, FORECAST, SCENARIO, GRADING or GRIDIRON.
+      - Status varchar(16) NOT NULL | DEMONSTRATION or OFFICIAL. OFFICIAL requires ApprovalRef (owner approval receipt).
+      - ApprovalRef nvarchar(256) NULL | Owner approval reference (e.g. the decision id and date). NULL for demonstration policies.
+      - AuthoritySubject nvarchar(128) NULL | Who registered the revision.
+      - EffectiveFromUtc datetime2(6) NOT NULL | First instant the revision may be used.
+      - EffectiveToUtc datetime2(6) NULL | Exclusive end; NULL while current.
+      - ContentSha char(64) NOT NULL | SHA-256 of the canonical merged document (integrity; PolicyId derives from it).
+      - SemanticSha char(64) NOT NULL | SHA-256 of {policy_key, scope, mode, purpose, values{value, unit, authority}} — no revision, refs or notes. The PolicySha plans and evaluations bind; a text-only correction keeps it, so it neither invalidates the incumbent nor mixes evaluation policies.
+      - Payload varbinary(max) NOT NULL | Canonical JSON of every key, value, unit and authority label.
+      - CreatedAtUtc datetime2(6) NOT NULL DEFAULT SYSUTCDATETIME() | Insert time.
+    pk: [PolicyId]
+    unique:
+      UX_Policy_KeyRevision: [PolicyKey, ScopeKey, Purpose, Revision]
+    checks:
+      CK_Policy_Purpose: "Purpose IN ('ALL','EXECUTABLE','FORECAST','SCENARIO','GRADING','GRIDIRON')"
+      CK_Policy_Status: "Status IN ('DEMONSTRATION','OFFICIAL')"
+      CK_Policy_Official: "Status = 'DEMONSTRATION' OR ApprovalRef IS NOT NULL"
+      CK_Policy_Effective: "EffectiveToUtc IS NULL OR EffectiveToUtc > EffectiveFromUtc"
+    indexes:
+      IX_Policy_Semantic: {cols: [SemanticSha], include: [PolicyKey, Revision, Purpose]}
+    rules:
+      - Code never reads a constant from anywhere but the active policy revision (no hard-coded numbers).
+      - An open_decision value is usable in fixture mode only; in live mode it raises a readiness gap named by its OD id.
+
+  - name: focus.WorkerRun
+    domain: S03
+    kind: control
+    purpose: >-
+      Every queued background unit of work: schedule runs, scenarios, amendments, explanations, evaluations,
+      acquisitions and retention jobs requested through commands or the pipeline. Web GET requests never create one.
+    grain: one row per (Kind, ScopeKey, IdempotencyKey)
+    writer: app command role (insert, cancel request); pipeline/worker roles (claim, lease, finish)
+    readers: [app reader (run status endpoint), workers]
+    lifecycle: lease_state
+    retention: "keep 400 days; never delete a run referenced by a plan, candidate, scenario or evaluation"
+    columns:
+      - WorkerRunId varchar(80) NOT NULL | WRK-<sha256(kind|scope|idempotency key)>.
+      - Kind varchar(32) NOT NULL | schedule, scenario, amendment, excusal_decision, ie_review, explanation, evaluate, acquire, retention, rebuild_projection, gridiron_rebuild_week.
+      - ScopeKey nvarchar(128) NOT NULL | Business scope.
+      - IdempotencyKey varchar(128) NOT NULL | Client- or pipeline-supplied idempotency key.
+      - Role varchar(16) NOT NULL | Role that must execute it: app, source, stager, signer, evaluator, retention, gridiron.
+      - Status varchar(16) NOT NULL | queued, running, completed, failed, cancelled.
+      - RequestedBy nvarchar(128) NOT NULL | Trusted server-side subject that requested the run.
+      - RequestSha char(64) NOT NULL | SHA-256 of the canonical request payload; a replay with different bytes is IDEMPOTENCY_CONFLICT.
+      - RequestPayload varbinary(max) NOT NULL | Canonical request (includes server-derived authority under _server).
+      - LeaseOwner varchar(128) NULL | Worker instance holding the lease.
+      - LeaseUntilUtc datetime2(6) NULL | Lease expiry; an expired lease may be taken over after reconciling receipts.
+      - Attempts int NOT NULL DEFAULT 0 | Attempts started so far.
+      - MaxAttempts int NOT NULL DEFAULT 3 | Bounded retries.
+      - BudgetSeconds int NULL | Wall-clock budget for compute runs (schedule/scenario).
+      - CancelRequestedAtUtc datetime2(6) NULL | Durable cooperative cancel request; a running worker stops at the next checkpoint.
+      - Version bigint NOT NULL | Optimistic concurrency version (claim/finish use expected version).
+      - ResultSha char(64) NULL | SHA-256 of the result receipt.
+      - ResultReceipt varbinary(max) NULL | Canonical result receipt (ids produced, counts, reasons).
+      - ErrorCode varchar(64) NULL | Stable failure reason when Status = failed.
+      - CreatedAtUtc datetime2(6) NOT NULL DEFAULT SYSUTCDATETIME() | Enqueue time.
+      - StartedAtUtc datetime2(6) NULL | First claim time.
+      - FinishedAtUtc datetime2(6) NULL | Completion, failure or cancellation time.
+    pk: [WorkerRunId]
+    unique:
+      UX_WorkerRun_Dedupe: [Kind, ScopeKey, IdempotencyKey]
+    checks:
+      CK_WorkerRun_Status: "Status IN ('queued','running','completed','failed','cancelled')"
+      CK_WorkerRun_Role: "Role IN ('app','source','stager','signer','evaluator','retention','gridiron')"
+      CK_WorkerRun_Lease: "(LeaseOwner IS NULL AND LeaseUntilUtc IS NULL) OR (LeaseOwner IS NOT NULL AND LeaseUntilUtc IS NOT NULL)"
+      CK_WorkerRun_Attempts: "Attempts >= 0 AND MaxAttempts BETWEEN 1 AND 10 AND Attempts <= MaxAttempts"
+      CK_WorkerRun_Finished: "(Status IN ('completed','failed','cancelled') AND FinishedAtUtc IS NOT NULL) OR (Status IN ('queued','running') AND FinishedAtUtc IS NULL)"
+      CK_WorkerRun_Failed: "Status <> 'failed' OR ErrorCode IS NOT NULL"
+    indexes:
+      IX_WorkerRun_Queue: {cols: [Status, Kind, LeaseUntilUtc], include: [ScopeKey, Version, Role]}
+      IX_WorkerRun_Scope: {cols: [ScopeKey, CreatedAtUtc DESC], include: [Kind, Status]}
+    rules:
+      - A command returns HTTP 202 with WorkerRunId; a queued run is never reported as a completed schedule or publication.
+
+  - name: focus.PipelineRun
+    domain: S03
+    kind: control
+    purpose: >-
+      One pre-shift pipeline instance: gather data at the cut, schedule, validate, stage, read back, sign, accept and
+      publish the executable plan for the next shift within the owner's 20-minute window (D-28), then the forecast.
+    grain: one row per pipeline instance (ScopeKey, IdempotencyKey)
+    writer: pipeline worker
+    readers: [app reader (status), operators]
+    lifecycle: lease_state
+    retention: forever (window and objective history is an operating record)
+    columns:
+      - PipelineId varchar(80) NOT NULL | PIP-<sha256(scope|idempotency key)>.
+      - ScopeKey nvarchar(128) NOT NULL | Business scope.
+      - IdempotencyKey varchar(128) NOT NULL | Usually <ShiftDate>:S<ShiftNumber>:<attempt>.
+      - TargetShiftDate date NOT NULL | Start date label of the shift this pipeline plans for (shift 3 is labeled by its 23:00 start date).
+      - TargetShiftNumber tinyint NOT NULL | 1, 2 or 3.
+      - TargetShiftStartUtc datetime2(6) NOT NULL | Instant the target shift starts; acceptance after it makes the plan a proposal for that shift (D-26).
+      - CutoffUtc datetime2(6) NOT NULL | The data cut; the 20-minute window is measured from here.
+      - Mode varchar(16) NOT NULL | AUTO, FULL_SOLVE or REPAIR (D-22). AUTO repairs the accepted plan between daily full solves.
+      - Status varchar(16) NOT NULL | pending, running, completed, failed, blocked.
+      - BudgetMinutes int NOT NULL | Window budget from policy pipeline.pre_shift_budget_minutes (owner decision: 20).
+      - SourceRunId varchar(80) NULL | Source run acquired at the cut.
+      - ExecutablePlanId varchar(80) NULL | Accepted executable plan (published first).
+      - ForecastPlanId varchar(80) NULL | Accepted forecast plan (follows; outside the window).
+      - WindowMinutesUsed decimal(9,2) NULL | Minutes from CutoffUtc to the executable plan's finalize commit (usp_FinalizePlanAcceptance: read model verified, head moved), C49.
+      - WithinBudget bit NULL | WindowMinutesUsed <= BudgetMinutes.
+      - AcceptedAfterShiftStart bit NULL | 1 when executable acceptance happened after TargetShiftStartUtc (late; D-26 scores the shift against the previous plan).
+      - CostSteeringExecutable varchar(8) NULL | full, partial or none for the executable plan (D-30).
+      - CostSteeringForecast varchar(8) NULL | full, partial or none for the forecast plan; must be full for fleet totals to be fleet totals.
+      - StatusReportSha char(64) NULL | SHA-256 of the status report.
+      - StatusReport varbinary(max) NULL | Canonical JSON: objective (per plan), readiness_gaps, criticality, window, step timings.
+      - RequestPayload varbinary(max) NOT NULL | Canonical request (who/what started it, code ref).
+      - CodeRef varchar(80) NOT NULL | Protected git ref/commit the run used (live runs refuse unprotected refs).
+      - CreatedAtUtc datetime2(6) NOT NULL DEFAULT SYSUTCDATETIME() | Creation time.
+      - CompletedAtUtc datetime2(6) NULL | Completion or failure time.
+    pk: [PipelineId]
+    unique:
+      UX_PipelineRun_Dedupe: [ScopeKey, IdempotencyKey]
+    fks:
+      - {name: FK_PipelineRun_SourceRun, cols: [SourceRunId], ref: "focus.SourceRun(SourceRunId)"}
+      - {name: FK_PipelineRun_ExecutablePlan, cols: [ExecutablePlanId], ref: "focus.PublishedPlan(PlanId)"}
+      - {name: FK_PipelineRun_ForecastPlan, cols: [ForecastPlanId], ref: "focus.PublishedPlan(PlanId)"}
+    checks:
+      CK_PipelineRun_Shift: "TargetShiftNumber BETWEEN 1 AND 3"
+      CK_PipelineRun_Mode: "Mode IN ('AUTO','FULL_SOLVE','REPAIR')"
+      CK_PipelineRun_Status: "Status IN ('pending','running','completed','failed','blocked')"
+      CK_PipelineRun_Budget: "BudgetMinutes BETWEEN 1 AND 240"
+      CK_PipelineRun_Steering: "(CostSteeringExecutable IS NULL OR CostSteeringExecutable IN ('full','partial','none')) AND (CostSteeringForecast IS NULL OR CostSteeringForecast IN ('full','partial','none'))"
+    indexes:
+      IX_PipelineRun_Shift: {cols: [ScopeKey, TargetShiftDate DESC, TargetShiftNumber DESC], include: [Status, WithinBudget, ExecutablePlanId]}
+
+  - name: focus.PipelineStep
+    domain: S03
+    kind: control
+    purpose: >-
+      Durable receipt of one pipeline step. A step runs only when every step it needs completed with the outputs its
+      InputSha names; a missing or failed input blocks it and everything after it. Each step is owned by exactly one role.
+    grain: one row per (PipelineId, Step)
+    writer: pipeline worker (the role named in Role)
+    readers: [app reader (status), operators]
+    lifecycle: lease_state
+    retention: forever with its PipelineRun
+    columns:
+      - PipelineId varchar(80) NOT NULL | Owning pipeline.
+      - Step varchar(32) NOT NULL | acquire_admit, duration_stats, schedule_executable, validate_executable, stage_readback_executable, sign_accept_executable, project_executable, schedule_forecast, validate_forecast, stage_readback_forecast, sign_accept_forecast, project_forecast, dispatch_check, collect_observations, evaluate, gridiron_week, retention.
+      - Ordinal int NOT NULL | Execution order within the pipeline.
+      - Role varchar(16) NOT NULL | source, app, stager, signer, evaluator, retention, gridiron.
+      - NeedsJson nvarchar(400) NOT NULL | JSON array of step names this step needs.
+      - Status varchar(16) NOT NULL | pending, running, completed, failed, blocked.
+      - InputSha char(64) NULL | SHA-256 of the concatenated OutputSha values of the needed steps.
+      - OutputSha char(64) NULL | SHA-256 of what this step produced; required when completed.
+      - LeaseOwner varchar(128) NULL | Worker instance holding the lease (running only).
+      - LeaseUntilUtc datetime2(6) NULL | Lease expiry (running only).
+      - Attempts int NOT NULL | Attempts started (at most 3 by policy).
+      - Version bigint NOT NULL | Optimistic concurrency version.
+      - StartedAtUtc datetime2(6) NULL | First start.
+      - FinishedAtUtc datetime2(6) NULL | Completion or failure.
+      - DurationMs int NULL | Duration of the successful attempt; summed into the window report.
+      - ErrorCode varchar(64) NULL | Stable failure reason.
+      - ReceiptPayload varbinary(max) NULL | Canonical step receipt.
+      - UpdatedAtUtc datetime2(6) NOT NULL | Last state change.
+    pk: [PipelineId, Step]
+    fks:
+      - {name: FK_PipelineStep_PipelineRun, cols: [PipelineId], ref: "focus.PipelineRun(PipelineId)"}
+    checks:
+      CK_PipelineStep_Role: "Role IN ('source','app','stager','signer','evaluator','retention','gridiron')"
+      CK_PipelineStep_Status: "Status IN ('pending','running','completed','failed','blocked')"
+      CK_PipelineStep_Lease: "(Status = 'running' AND LeaseOwner IS NOT NULL AND LeaseUntilUtc IS NOT NULL) OR (Status <> 'running' AND LeaseOwner IS NULL AND LeaseUntilUtc IS NULL)"
+      CK_PipelineStep_Output: "Status <> 'completed' OR OutputSha IS NOT NULL"
+      CK_PipelineStep_Attempts: "Attempts BETWEEN 0 AND 10"
+    rules:
+      - Exactly one Outbox event is written per completed step, in the same transaction, re-emitted idempotently after a crash.
+      - The stager's stage_readback step and the signer's sign_accept step are separate, so signing never precedes a clean readback.
+
+  - name: focus.Outbox
+    domain: S03
+    kind: control
+    purpose: >-
+      Append-only integration events (one per completed pipeline step, accepted plan, commitment change and evaluation
+      revision). Consumers (notifications, Gridiron weekly worker, BI refresh) read in OutboxId order. Only DeliveredAtUtc
+      and DeliveredBy may be set, once.
+    grain: one row per event (ScopeKey, DedupeKey)
+    writer: pipeline worker and evaluator (insert); outbox dispatcher (marks delivered)
+    readers: [outbox dispatcher, app reader]
+    lifecycle: append_only
+    update_allowed: [DeliveredAtUtc, DeliveredBy]
+    retention_delete: true
+    trigger_error: 51010
+    retention: "400 days after delivery"
+    columns:
+      - OutboxId bigint NOT NULL IDENTITY | Delivery order.
+      - ScopeKey nvarchar(128) NOT NULL | Business scope.
+      - DedupeKey varchar(256) NOT NULL | Deterministic event key, e.g. pipeline:<PipelineId>:<Step>.
+      - Topic varchar(64) NOT NULL | plan.accepted, step.completed, commitment.changed, evaluation.revised, gridiron.week.closed, …
+      - ContentSha char(64) NOT NULL | SHA-256 of Payload.
+      - Payload varbinary(max) NOT NULL | Canonical event JSON (ids and hashes only; no personal data).
+      - CreatedAtUtc datetime2(6) NOT NULL DEFAULT SYSUTCDATETIME() | Insert time.
+      - DeliveredAtUtc datetime2(6) NULL | Set once by the dispatcher.
+      - DeliveredBy varchar(128) NULL | Dispatcher instance that delivered it.
+    pk: [OutboxId]
+    unique:
+      UX_Outbox_Dedupe: [ScopeKey, DedupeKey]
+    checks:
+      CK_Outbox_Delivered: "(DeliveredAtUtc IS NULL AND DeliveredBy IS NULL) OR (DeliveredAtUtc IS NOT NULL AND DeliveredBy IS NOT NULL)"
+    indexes:
+      IX_Outbox_Undelivered: {cols: [OutboxId], include: [Topic, ScopeKey], where: "DeliveredAtUtc IS NULL"}
+    rules:
+      - Trigger TR_Outbox_AppendOnly rejects DELETE and any UPDATE other than setting DeliveredAtUtc/DeliveredBy from NULL (error 51010).
+      - The dispatcher role holds UPDATE on (DeliveredAtUtc, DeliveredBy) only (the first build granted no role this update).
+
+  - name: focus.RetentionRun
+    domain: S03
+    kind: control
+    purpose: >-
+      Record of every retention execution (plan or apply): which projection or evidence class, the cutoff, the rows
+      eligible and deleted, and the receipt proving every deleted row was rebuildable or past its owner-approved period.
+    grain: one row per retention execution
+    writer: retention role
+    readers: [app reader, operators, auditors]
+    lifecycle: append_only
+    retention: forever
+    columns:
+      - RetentionRunId varchar(80) NOT NULL | RET-<sha256(kind|cutoff|started)>.
+      - Kind varchar(32) NOT NULL | PLAN_READ_MODEL, SNAPSHOT_PROJECTION, EVALUATION_EVIDENCE, TEAM_INFERENCE, DURATION_EVIDENCE, SOURCE_ROWS, GRIDIRON_REPLAY, GRIDIRON_PLAYER_EVIDENCE.
+      - Applied bit NOT NULL | 0 = plan only (report), 1 = rows deleted.
+      - PolicyId varchar(80) NOT NULL | Policy revision that supplied the retention period.
+      - CutoffUtc datetime2(6) NOT NULL | Rows older than this were eligible.
+      - RowsEligible bigint NOT NULL | Rows that met the rule.
+      - RowsDeleted bigint NOT NULL | Rows actually deleted (0 when Applied = 0).
+      - Operator nvarchar(128) NOT NULL | Subject that ran it.
+      - StartedAtUtc datetime2(6) NOT NULL | Start.
+      - FinishedAtUtc datetime2(6) NOT NULL | Finish.
+      - ReceiptPayload varbinary(max) NOT NULL | Canonical receipt (per-table counts, kept-because reasons, rebuild proofs).
+    pk: [RetentionRunId]
+    fks:
+      - {name: FK_RetentionRun_Policy, cols: [PolicyId], ref: "focus.Policy(PolicyId)"}
+    checks:
+      CK_RetentionRun_Kind: "Kind IN ('PLAN_READ_MODEL','SNAPSHOT_PROJECTION','EVALUATION_EVIDENCE','TEAM_INFERENCE','DURATION_EVIDENCE','SOURCE_ROWS','GRIDIRON_REPLAY','GRIDIRON_PLAYER_EVIDENCE')"
+      CK_RetentionRun_Counts: "RowsEligible >= 0 AND RowsDeleted >= 0 AND RowsDeleted <= RowsEligible AND (Applied = 1 OR RowsDeleted = 0)"
+      CK_RetentionRun_Window: "FinishedAtUtc >= StartedAtUtc"
+    rules:
+      - Retention never deletes accepted plans, frozen goals, events, decisions, evaluations, policies or source receipts.
+      - It may delete only rebuildable projections and the owner-approved 90-day per-unit evaluation evidence (D-25), and only after the compact job record exists.

@@ -1,0 +1,72 @@
+[
+  {
+    "cmd": "python -m pip check",
+    "exit": 0,
+    "output": "evidence/01/dependencies.txt"
+  },
+  {
+    "cmd": "python -m ruff check .",
+    "exit": 0,
+    "output": "evidence/01/lint.txt"
+  },
+  {
+    "cmd": "python tools/check_imports.py",
+    "exit": 0,
+    "output": "evidence/01/imports.json"
+  },
+  {
+    "cmd": "python tools/schema_tool.py generate --check",
+    "exit": 0,
+    "output": "evidence/01/schema.txt"
+  },
+  {
+    "cmd": "python tools/schema_tool.py generate --check --strict",
+    "exit": 0,
+    "output": "evidence/01/strict.txt"
+  },
+  {
+    "cmd": "python tools/economics_seed.py --check",
+    "exit": 0,
+    "output": "evidence/01/economics.txt"
+  },
+  {
+    "cmd": "python -m focus.cli policy verify --policy rebuild-v1",
+    "exit": 0,
+    "output": "evidence/01/planning.json"
+  },
+  {
+    "cmd": "python -m focus.cli policy verify --policy grading-demo-v1",
+    "exit": 0,
+    "output": "evidence/01/grading.json"
+  },
+  {
+    "cmd": "python -m focus.cli policy verify --policy gridiron-v1",
+    "exit": 0,
+    "output": "evidence/01/gridiron.json"
+  },
+  {
+    "cmd": "python -m focus.cli status --init",
+    "exit": 0,
+    "output": "evidence/01/init.json"
+  },
+  {
+    "cmd": "python -m focus.cli status",
+    "exit": 0,
+    "output": "evidence/01/status.json"
+  },
+  {
+    "cmd": "python -m focus.cli preflight --role web",
+    "exit": 0,
+    "output": "evidence/01/preflight.json"
+  },
+  {
+    "cmd": "python -m evidence.01.check_shift_timing --policy rebuild-v1 --target-minutes 15",
+    "exit": 0,
+    "output": "evidence/01/budget.json"
+  },
+  {
+    "cmd": "pytest -q tests/unit",
+    "exit": 0,
+    "output": "evidence/01/unit.txt"
+  }
+]

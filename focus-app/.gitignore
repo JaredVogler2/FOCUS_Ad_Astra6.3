@@ -1,0 +1,15 @@
+.venv/
+*.egg-info/
+build/
+dist/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.py[cod]
+.env
+.env.*
+!.env.example
+runtime/
+fixtures/runtime/
+evidence/**/tmp/
+docs/execution/spec_conflicts/out/register.json

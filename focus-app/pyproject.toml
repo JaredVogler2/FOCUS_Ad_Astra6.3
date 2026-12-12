@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "focus"
+version = "1.0.0"
+description = "Whole-fleet production planning and team-shift evaluation"
+requires-python = ">=3.12"
+dependencies = [
+    "Flask>=3.1,<4",
+    "waitress>=3,<4",
+    "pymssql>=2.3,<3",
+    "tzdata>=2025.2",
+    "PyYAML>=6,<7",
+]
+
+[project.optional-dependencies]
+odbc = ["pyodbc>=5.1,<6"]
+producer = ["teradatasql>=20,<21"]
+verify = ["pytest>=8,<10", "playwright>=1.50,<2"]
+solver = ["ortools>=9.12,<10"]
+dev = ["ruff>=0.6"]
+
+[project.scripts]
+focus = "focus.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["focus", "focus.*"]
+namespaces = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "--strict-markers"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 104
+extend-exclude = ["docs", "evidence", "tools/schema_tool.py", "tools/economics_seed.py"]
+
+[tool.ruff.lint]
+extend-select = ["I"]
