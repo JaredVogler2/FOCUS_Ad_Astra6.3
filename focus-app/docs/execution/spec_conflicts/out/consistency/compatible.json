@@ -136,22 +136,6 @@
   ]
  },
  {
-  "id": "P06-01",
-  "show": "P06-01",
-  "also": [
-   "P11-11"
-  ],
-  "why": "Both final rulings record the same conflict (prompt 06 builds and runs its own readiness.propagate, prompt 11 owns graph.propagate at build step 12 and forbids it elsewhere) and both recommend prompt 11 with the same prompt 06 edits (line 66, lines 108-109, lines 228-229, lines 245-247 with identical replacement text); P06-01 additionally fixes the line 169 comment. P11-11 adds one compatible edit the shown ruling lacks: docs/reference/09_DATA_SOURCES.md line 159 rewritten to propagation over hard predecessors and concurrency partners, repeated until nothing changes, with conditional passed on. Without it page 09 would still describe the one-pass, predecessor-only version, so it belongs in 'also'.",
-  "members": [
-   "P06-01",
-   "P11-11"
-  ],
-  "rulings": [
-   "final:P06-01:363",
-   "final:P11-11:364"
-  ]
- },
- {
   "id": "P06-10",
   "show": "P06-10",
   "also": [],
@@ -982,6 +966,22 @@
   ],
   "rulings": [
    "final:R12c-08:226"
+  ]
+ },
+ {
+  "id": "P06-01",
+  "show": "P06-01",
+  "also": [
+   "P11-11"
+  ],
+  "why": "Both final rulings record the same conflict (prompt 06 builds and runs its own readiness.propagate, prompt 11 owns graph.propagate at build step 12 and forbids it elsewhere) and both recommend prompt 11 with the same prompt 06 edits (line 66, lines 108-109, lines 228-229, lines 245-247 with identical replacement text); P06-01 additionally fixes the line 169 comment. P11-11 adds one compatible edit the shown ruling lacks: docs/reference/09_DATA_SOURCES.md line 159 rewritten to propagation over hard predecessors and concurrency partners, repeated until nothing changes, with conditional passed on. Without it page 09 would still describe the one-pass, predecessor-only version, so it belongs in 'also'.",
+  "members": [
+   "P06-01",
+   "P11-11"
+  ],
+  "rulings": [
+   "final:P06-01:363",
+   "final:P11-11:364"
   ]
  },
  {

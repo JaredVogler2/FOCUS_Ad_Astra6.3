@@ -1,0 +1,67 @@
+[
+  {
+    "case": "031",
+    "ids": [
+      "P15-17",
+      "Q03-03",
+      "P19-23",
+      "P18-08",
+      "P19-05"
+    ],
+    "verdict": "TOGETHER",
+    "what": "P15-17 keeps the scheduling check for candidate selection and repair fallback. P18-08, P19-23 and Q03-03 each supply part of the publication check on line 189, and P19-05 supplies the full call on line 190. The app must record FINAL and DETACHED against the same candidate and byte hash before the stager records READBACK, as required by schema/tables/08_focus_planning.yaml:71 and sql/programmability/03_publication.sql:97–102. On reference page 10 line 50, ‘as step 3’ covers only idempotency, so the forecast output cell must explicitly include DETACHED.",
+    "file": "prompts/20_PRESHIFT_PIPELINE.md, docs/reference/10_PIPELINE_AND_OPERATIONS.md, prompts/19_PUBLICATION_AND_DISPATCH.md",
+    "lines": "189–190, 45 and 50, 106–111 respectively",
+    "combined": "prompts/20_PRESHIFT_PIPELINE.md lines 189–190, one replacement for the two rows. Keep the P15-17 paragraph after line 183 for both purposes and the P18-08 validator declarations on line 37.\n| `validate_executable` | App runs the app portion of stage 19 §6.1 once. Run `validation.validate(snapshot, policy, candidate, purpose=\"EXECUTABLE\", kind=\"FINAL\", incumbent=inc)` with the incumbent from the accepted head. On success compute `tiers = unit_tiers(candidate, snapshot)`, `raw = canonical_plan_bytes(candidate, tiers)` and `sha = sha256(raw)`. Record the publication FINAL receipt with `content_sha = sha`. Run and record `validate_artifact(raw, kind=\"DETACHED\", expected=bindings, snapshot=snapshot, policy=policy, incumbent=inc)`. Require both receipts valid for this candidate and hash before staging. | `{validation_id, valid, violations, required_skips, content_sha, detached_validation_id}`. Invalid → `EXECUTABLE_INVALID` failure (forecast unaffected). |\n| `stage_readback_executable` | `publication.publish(candidate_id, purpose, key, until=\"readback\")` resumes at the stager boundary. Re-read the incumbent under the stager login. Stage the exact bytes identified by both receipts, require `back == raw`, run `validate_artifact(back, kind=\"READBACK\", expected=bindings, snapshot=snapshot, policy=policy, incumbent=inc)` and record only READBACK via `persist_receipt(repositories, rb, candidate, stage_id=stage.id)`. Require a valid receipt before the signer resumes. | `{stage_id, readback_validation_id, status}` |\ndocs/reference/10_PIPELINE_AND_OPERATIONS.md, change only the Inputs → outputs cells. Keep each row's idempotency and failure cells.\nLine 45, step 3 — Candidate + snapshot + policy + accepted incumbent → app runs FINAL, computes EXECUTABLE unit tiers and serializes canonical plan bytes with the tiers. Record FINAL and independently validate those bytes for DETACHED. Require valid FINAL and DETACHED `ValidationReceipt` rows for this candidate, both with `ContentSha` equal to the SHA-256 of the exact bytes passed to step 4.\nLine 50, step 8 — FORECAST candidate + snapshot + policy + accepted incumbent → app runs FINAL and serializes canonical plan bytes without tiers. Record FINAL and independently validate those bytes for DETACHED. Require valid FINAL and DETACHED `ValidationReceipt` rows for this candidate, both with `ContentSha` equal to the SHA-256 of the exact bytes passed to step 9.\nApply the same app sequence in prompts/19_PUBLICATION_AND_DISPATCH.md lines 106–111 using the local name `cand`, the actual `purpose` and `tiers = unit_tiers(cand, snapshot) if purpose == \"EXECUTABLE\" else {}`. Keep P18-08's policy and incumbent arguments when applying Q03-03's hash binding. The stager resumes at line 112 for either purpose, with the stage id supplied to receipt persistence only."
+  },
+  {
+    "case": "032",
+    "ids": [
+      "SM-01",
+      "P15-18"
+    ],
+    "verdict": "AGREE",
+    "what": "SM-01 preserves prompt 18 lines 96–97 and 101–103 and explicitly leaves line 100 to P15-18. Both give the same insertion of the two repair decodes under GATE_CHECKS, leaving the incumbent check on FINAL, DETACHED and READBACK intact."
+  },
+  {
+    "case": "033",
+    "ids": [
+      "SO-05",
+      "P25-10",
+      "Q08-08",
+      "SL-03",
+      "X-MOD-24",
+      "P20-02",
+      "R12b-02",
+      "SO-04"
+    ],
+    "verdict": "AGREE",
+    "what": "SO-05 and SL-03 give the same line 50 and worker loop, passing run_key and trigger_kind through process_week to the claim. X-MOD-24 supplies the pipeline id and PIPELINE, SO-04 supplies the command key and COMMAND, and only weeks reopened in this call switch to REVISION. The shared line 51 includes the claim, standings update without DELETE and season close. The two clauses of line 52 fit together and P20-02 and R12b-02 both use the completion procedure for the step event and separately keyed week events."
+  },
+  {
+    "case": "034",
+    "ids": [
+      "SO-04",
+      "P25-11",
+      "R10-14",
+      "SL-03",
+      "SP-01",
+      "X-CLI-13",
+      "P20-02",
+      "Q07-07"
+    ],
+    "verdict": "AGREE",
+    "what": "SO-04 passes the resolved command key as run_key, leaving Services unchanged as SL-03 requires. Page 10 line 188 and prompt 25 line 54 now agree across the rulings on the options, app-only enqueue and exit 2 for replay mismatches. Page 12 lines 569–570 keep the command request for retries, and P20-02 lets the Gridiron worker claim and finish it without direct write grants. P25-11 and Q07-07 share the separate retention edit on line 187 and leave the legal-hold choice conditional."
+  },
+  {
+    "case": "035",
+    "ids": [
+      "SO-04",
+      "SP-01",
+      "P25-02",
+      "X-MOD-24"
+    ],
+    "verdict": "AGREE",
+    "what": "Both command paths resolve one UTC instant, preserve the selector and rebuild flag, and pass COMMAND with K or command|<YYYY-Www or closed>|<as-of>, while X-MOD-24 supplies the pipeline id and PIPELINE. The app enqueues the resolved request and the Gridiron worker reuses it. For --week, scope both repository iterations at prompt 25 lines 227 and 262 to the selected ISO week through the services supplied to the call, preserving required later standings rebuilds, and keep --closed open to all due weeks without parsing a caller-chosen key. P25-02 uses --closed with three distinct dates, so the 23 October correction follows the initial freeze and falls within 28 days of the 7 October cutoff before the November season close."
+  }
+]

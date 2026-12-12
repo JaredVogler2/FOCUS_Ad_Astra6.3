@@ -1,6 +1,219 @@
 [
  {
   "ids": [
+   "SO-02",
+   "P02-14",
+   "P07-05",
+   "P06-01",
+   "P11-10",
+   "P12-12",
+   "P12-13",
+   "SO-07"
+  ],
+  "why": "P11-10 and P12-13 give the same disposition book, P06-01 and P12-12 remove the same local propagation pass, and SO-07 supplies the policy set. The shared section mapping permits calendars_cs to write calendars and cs_facts and quality to add the materialized edges to graph. Apply the combined lines once and retain the agreed step and section names in prompts 07 and 10.",
+  "file": "prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md",
+  "lines": "66–67, 107–111, 224, 227–229",
+  "combined": "Line 66 | `focus/data/readiness.py` | `Gap` (code, scope, effect, dataset, decision_ref, line, entity_key, detail); `GAP_CATALOG: Mapping[str, GapSpec]` (exactly §8 of the reference); `DispositionBook` (reasons kept per job and class in insertion order; `add(job, disposition, reason) -> bool`, `flag_executable_only(job, reason) -> bool`, `flag_conditional(job, reason) -> bool` (each True when the job's reason set grew), `final(job)`; read queries `unschedulable(job)` (the job has a QUARANTINED, EXCLUDED or BLOCKED reason, `09_DATA_SOURCES.md` §2.7), `executable_only_any(job)`, `conditional_any(job)`), precedence `VERIFIED_COMPLETE > EXCLUDED > QUARANTINED > BLOCKED > ADMITTED`; `open_decision_gaps(policy_set, mode) -> list[Gap]`; `sequence(gaps) -> list[ReadinessGapRow]` |\nLine 67 | `focus/data/snapshot_builder.py` | `AdmissionContext` (run, captures, census, policy, policy_set, settings, tz, cutoff, mode, book, gaps, sections); `AdmissionStep` protocol (`name`, `order: int`, `requires: tuple[str, ...]` (registered step names), `apply(ctx) -> StepResult`); `StepResult` (sections: Mapping[str, facts], gaps, projection hints); `register_step(step)`; `admit(ctx) -> Admission`; `build_snapshot(admission) -> Snapshot` (canonical payload, `SNP-<sha256>`); `rebuild_from_run(run_id, repo, policy, code_ref) -> Snapshot` |\nLines 107–111 9. **MUST** keep admission pure and deterministic. The same stored datasets, policy set, accepted head references and code produce the same snapshot bytes. Stage 06 owns census, freshness, capture skew, open-decision gaps, the disposition book and reconciliation. Register each step and its projection columns (step, stage/order): `workforce` 07/7, `qualifications` 08/8, `durations` 09/9, `calendars_cs` 10/10, `pools` 07/11, `graph_parts` 11/12, `quality` 12/13, `economics` 14/14, `incumbent` 16/16. Each writes its namesake section except `calendars_cs` writes `calendars` and `cs_facts` and `graph_parts` writes `graph` and `parts`. After phase expansion and QA checks, the `quality` step calls `materialize`, reissues `graph` with its edges, then calls stage 11’s `graph.propagate` before `check_phase_model` and economics.\nLine 224 `ctx.gaps += open_decision_gaps(ctx.policy_set, ctx.mode)  # OD-nn and DEC-nn in live mode, one per distinct id`\nLine 227 `ctx.sections.update(result.sections); ctx.gaps += result.gaps`\nDelete lines 228–229."
+ },
+ {
+  "ids": [
+   "P02-14",
+   "SO-02",
+   "P06-05",
+   "SO-07"
+  ],
+  "why": "The four rulings give the same context, registered-step dependencies and mapping of sections. Both constructor edits pass the planning policy, complete policy set and settings. Apply the row and constructor once.",
+  "file": "prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md",
+  "lines": "67, 168",
+  "combined": "Line 67 | `focus/data/snapshot_builder.py` | `AdmissionContext` (run, captures, census, policy, policy_set, settings, tz, cutoff, mode, book, gaps, sections); `AdmissionStep` protocol (`name`, `order: int`, `requires: tuple[str, ...]` (registered step names), `apply(ctx) -> StepResult`); `StepResult` (sections: Mapping[str, facts], gaps, projection hints); `register_step(step)`; `admit(ctx) -> Admission`; `build_snapshot(admission) -> Snapshot` (canonical payload, `SNP-<sha256>`); `rebuild_from_run(run_id, repo, policy, code_ref) -> Snapshot` |\nLine 168 `ctx = AdmissionContext(run=handle, captures=stored, policy=deps.policy, policy_set=deps.policy_set, settings=deps.settings, tz=tz, cutoff=cutoff, mode=req.mode)`"
+ },
+ {
+  "ids": [
+   "P06-01",
+   "P12-12",
+   "P12-13",
+   "P11-10",
+   "SO-07"
+  ],
+  "why": "The shared row implements the disposition book and policy-set lookup and removes the duplicate propagation declaration. Deleting the post-loop pass leaves stage 12 calling stage 11’s propagation once between materialization and check_phase_model. Keep the matching propagation descriptions in prompt 06 lines 245–247 and reference 09 lines 159–161.",
+  "file": "prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md",
+  "lines": "66, 228–229",
+  "combined": "Line 66 | `focus/data/readiness.py` | `Gap` (code, scope, effect, dataset, decision_ref, line, entity_key, detail); `GAP_CATALOG: Mapping[str, GapSpec]` (exactly §8 of the reference); `DispositionBook` (reasons kept per job and class in insertion order; `add(job, disposition, reason) -> bool`, `flag_executable_only(job, reason) -> bool`, `flag_conditional(job, reason) -> bool` (each True when the job's reason set grew), `final(job)`; read queries `unschedulable(job)` (the job has a QUARANTINED, EXCLUDED or BLOCKED reason, `09_DATA_SOURCES.md` §2.7), `executable_only_any(job)`, `conditional_any(job)`), precedence `VERIFIED_COMPLETE > EXCLUDED > QUARANTINED > BLOCKED > ADMITTED`; `open_decision_gaps(policy_set, mode) -> list[Gap]`; `sequence(gaps) -> list[ReadinessGapRow]` |\nDelete lines 228–229."
+ },
+ {
+  "ids": [
+   "P06-01",
+   "P12-12"
+  ],
+  "why": "P12-12 reports the same placement and signature issue as part of P06-01 and now explicitly delegates both edits to P06-01. Both remove the local declaration and the post-loop call, leaving stage 12 to call stage 11’s graph.propagate after materialization and before check_phase_model and economics. Apply the shared lines once and retain P06-01’s broader rule 9, line 169, lines 245–247 and reference 09 lines 159–161.",
+  "file": "prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md",
+  "lines": "66, 228–229",
+  "combined": "Replace line 66 once with the shared P11-10 and P12-13 row.\n| `focus/data/readiness.py` | `Gap` (code, scope, effect, dataset, decision_ref, line, entity_key, detail); `GAP_CATALOG: Mapping[str, GapSpec]` (exactly §8 of the reference); `DispositionBook` (reasons kept per job and class in insertion order; `add(job, disposition, reason) -> bool`, `flag_executable_only(job, reason) -> bool`, `flag_conditional(job, reason) -> bool` (each True when the job's reason set grew), `final(job)`; read queries `unschedulable(job)` (the job has a QUARANTINED, EXCLUDED or BLOCKED reason, `09_DATA_SOURCES.md` §2.7), `executable_only_any(job)`, `conditional_any(job)`), precedence `VERIFIED_COMPLETE > EXCLUDED > QUARANTINED > BLOCKED > ADMITTED`; `open_decision_gaps(policy_set, mode) -> list[Gap]`; `sequence(gaps) -> list[ReadinessGapRow]` |\nDelete lines 228–229 in full, including the conditional and its body. Line 230 follows the registered-step loop without a second propagation pass."
+ },
+ {
+  "ids": [
+   "WB-07",
+   "P01-04",
+   "R09a-13",
+   "X-DEC-04",
+   "P01-05"
+  ],
+  "why": "The effect-class reports WB-07, P01-04 and X-DEC-04 overlap each other, while P01-05 and R09a-13 concern which codes the catalogue includes. WB-07 still supplies a narrower edit of page 09 that would leave the old code range in place. Use the shared full text there and apply the matching page 04 edits once.",
+  "file": "docs/reference/09_DATA_SOURCES.md",
+  "lines": "169–170 and 896",
+  "combined": "Apply the shared replacement once. Omit WB-07’s separate changes to page 09. docs/reference/09_DATA_SOURCES.md lines 169-170 (ONE combined edit, identical in R09a-13, X-DEC-04, P01-04 and P01-05; it also replaces the page-09 part of WB-07): '(`OD-02` … `OD-19`, scope `POLICY`, effect `BLOCKS_EXECUTABLE`)' -> '(every id in a policy bundle's `open_decisions` list, `OD-nn` and `DEC-nn` alike — `03_POLICY_REGISTRY.md` §5; scope `POLICY`; effect = the class named in the decision's `live_effect` text, `BLOCKS_EXECUTABLE` when it names none; detail = that text)'. The words that follow, 'with the specific live effect listed in `04_DECISIONS_AND_LESSONS.md`; only OD-05 … admission directly.', stay as they are. docs/reference/09_DATA_SOURCES.md line 896 (the same ONE combined edit): '| `OD-02` … `OD-19` | POLICY | BLOCKS_EXECUTABLE | per decision | an open owner decision in live mode (§2.7) |' -> '| every id in a policy bundle's `open_decisions` list (today `OD-02` … `OD-05`, `OD-07` … `OD-21`, `DEC-11`, `DEC-26`, `DEC-31`, `DEC-32`, `DEC-33`) | POLICY | per decision: the class named in its `live_effect` text; BLOCKS_EXECUTABLE when none is named | per decision | an open owner decision in live mode (§2.7) |'."
+ },
+ {
+  "ids": [
+   "R09a-13",
+   "X-DEC-04",
+   "P01-04",
+   "P01-05"
+  ],
+  "why": "The catalogue’s missing codes (R09a-13 and P01-05) and its uniform severity (X-DEC-04 and P01-04) are distinct defects. All four entries now supply the same combined wording for both passages, so use it once and keep the separate schema, prompt and decision-register edits.",
+  "file": "docs/reference/09_DATA_SOURCES.md",
+  "lines": "169–170 and 896",
+  "combined": "docs/reference/09_DATA_SOURCES.md lines 169-170 (ONE combined edit, identical in R09a-13, X-DEC-04, P01-04 and P01-05; it also replaces the page-09 part of WB-07): '(`OD-02` … `OD-19`, scope `POLICY`, effect `BLOCKS_EXECUTABLE`)' -> '(every id in a policy bundle's `open_decisions` list, `OD-nn` and `DEC-nn` alike — `03_POLICY_REGISTRY.md` §5; scope `POLICY`; effect = the class named in the decision's `live_effect` text, `BLOCKS_EXECUTABLE` when it names none; detail = that text)'. The words that follow, 'with the specific live effect listed in `04_DECISIONS_AND_LESSONS.md`; only OD-05 … admission directly.', stay as they are. docs/reference/09_DATA_SOURCES.md line 896 (the same ONE combined edit): '| `OD-02` … `OD-19` | POLICY | BLOCKS_EXECUTABLE | per decision | an open owner decision in live mode (§2.7) |' -> '| every id in a policy bundle's `open_decisions` list (today `OD-02` … `OD-05`, `OD-07` … `OD-21`, `DEC-11`, `DEC-26`, `DEC-31`, `DEC-32`, `DEC-33`) | POLICY | per decision: the class named in its `live_effect` text; BLOCKS_EXECUTABLE when none is named | per decision | an open owner decision in live mode (§2.7) |'."
+ },
+ {
+  "ids": [
+   "WB-07",
+   "P01-04",
+   "P01-05",
+   "X-DEC-04"
+  ],
+  "why": "The three severity entries agree on the labels, while P01-05 adds missing decision codes. WB-07’s local effect-only wording is superseded by the complete page 09 edit, which also excludes closed OD-06. Apply the common page 04 rule and six INFO annotations once.",
+  "file": "docs/reference/09_DATA_SOURCES.md",
+  "lines": "169–170 and 896",
+  "combined": "Apply the shared replacement once. Omit WB-07’s separate changes to page 09. docs/reference/09_DATA_SOURCES.md lines 169-170 (ONE combined edit, identical in R09a-13, X-DEC-04, P01-04 and P01-05; it also replaces the page-09 part of WB-07): '(`OD-02` … `OD-19`, scope `POLICY`, effect `BLOCKS_EXECUTABLE`)' -> '(every id in a policy bundle's `open_decisions` list, `OD-nn` and `DEC-nn` alike — `03_POLICY_REGISTRY.md` §5; scope `POLICY`; effect = the class named in the decision's `live_effect` text, `BLOCKS_EXECUTABLE` when it names none; detail = that text)'. The words that follow, 'with the specific live effect listed in `04_DECISIONS_AND_LESSONS.md`; only OD-05 … admission directly.', stay as they are. docs/reference/09_DATA_SOURCES.md line 896 (the same ONE combined edit): '| `OD-02` … `OD-19` | POLICY | BLOCKS_EXECUTABLE | per decision | an open owner decision in live mode (§2.7) |' -> '| every id in a policy bundle's `open_decisions` list (today `OD-02` … `OD-05`, `OD-07` … `OD-21`, `DEC-11`, `DEC-26`, `DEC-31`, `DEC-32`, `DEC-33`) | POLICY | per decision: the class named in its `live_effect` text; BLOCKS_EXECUTABLE when none is named | per decision | an open owner decision in live mode (§2.7) |'."
+ },
+ {
+  "ids": [
+   "WB-31",
+   "X-DEC-04",
+   "P01-04"
+  ],
+  "why": "WB-31 corrects the status of OD-18, while X-DEC-04 and P01-04 both append the same INFO label to the live-effect cell. Apply these distinct changes in a single row and leave the recommended answer unchanged.",
+  "file": "docs/reference/04_DECISIONS_AND_LESSONS.md",
+  "lines": "266",
+  "combined": "| OD-18 | Explanation provider | Open (bundle key `explanations.bcai_approval`; gap OD-18, INFO) | Deterministic explanations (`FOCUS_LLM_PROVIDER=none`) (gap INFO) | An approved https endpoint returning the `focus-explain-v1` contract, validated like any provider |"
+ },
+ {
+  "ids": [
+   "P02-27",
+   "P19-05",
+   "P15-17",
+   "P02-26"
+  ],
+  "why": "P02-27 and P19-05 now agree on the keyword-only until argument, the three positional inputs and the PublishResult type. The optimizer and validator protocols in P15-17 and P02-26 sit between the economics and publication edits on those same lines. Preserve the role split and the separate scheduling and publication checks added by P15-17.",
+  "file": "prompts/02_CANONICAL_DOMAIN.md",
+  "lines": "195–197",
+  "combined": "From the evaluator on line 195 through dispatch on line 197, retain the separators and use economics evaluator functions `aircraft_completions`, `line_costs`, `summarize`, `objective_status` (reference 05 §13) · `orchestrator.plan(ctx, services, *, purpose, requested_mode, budget) -> tuple[CandidatePlan, ValidationReceipt, PlanningDecision]` over `MaxOptimizer(...).run()` (stages 15 §6.8 and 17 §4) · `validation.plan.validate(snapshot, policy, plan, *, purpose=None, kind=\"FINAL\", ...) -> ValidationReceipt` (stage 18 §4) · `Publisher.publish(candidate_id, purpose, idempotency_key, *, until=\"readback\"|\"accepted\") -> PublishResult`, `recover(idempotency_key)` (prompt 19 §4) · `assess_action(assignment, current) -> RuleDecision`, `dispatch_check(plan_id, assignment_id) -> DispatchCheck` (prompt 19 §4) ·"
+ },
+ {
+  "ids": [
+   "P10-09",
+   "P02-27"
+  ],
+  "why": "Both specify the same two-argument calendar check, with the calendars supplied at construction. Replace the span across the line break once so the return type remains inside the code span and both annotations survive. The other three services in P02-27 are separate corrections.",
+  "file": "prompts/02_CANONICAL_DOMAIN.md",
+  "lines": "192–193",
+  "combined": "Replace only the calendar protocol with `CalendarService.eligible(line, shift) -> RuleDecision` (built from the snapshot’s calendars, prompt 10 §4.1). Keep the surrounding separators and the adjacent eligibility and graph protocols."
+ },
+ {
+  "ids": [
+   "SL-03",
+   "SL-02",
+   "P03-19",
+   "P25-15"
+  ],
+  "why": "Apply SL-03's current block once in place of SL-02's three prompt-25 substitutions and P25-15's clause keeping line 223. This uses the policy set from P03-19, the repositories from SL-02 and the live confirmation property defined by P25-15 in prompt 24 line 63. Keep SL-03's §6.6 return of reopened week IDs so the four-argument worker can override the trigger for those weeks. The prompt 29 edits at lines 180 and 183 and at 182 and 184 are independent.",
+  "file": "prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md",
+  "lines": "219–228",
+  "combined": "def run_closed_weeks(as_of, services, run_key, trigger_kind) -> GridironReceipt:\n    gp = GridironPolicy.from_values(services.policies.gridiron.values)        # stage 24; Services carries the stage-01 PolicySet (P03-19)\n    if not services.settings.gridiron_enabled or not gp.enabled: return disabled()\n    receipt = GridironReceipt(as_of=as_of)\n    for league in services.repositories.active_leagues(services.settings.scope_key):\n        if league.mode != \"FIXTURE\" and not gp.live_confirmed:              # true only when gridiron.enabled carries authority owner_decision (stage 24, OD-20)\n            receipt.not_due.append((\"*\", \"GRIDIRON_LIVE_NOT_CONFIRMED\")); continue\n        season = services.repositories.open_season(league.id)\n        revised_week_ids = revise_frozen_weeks(services, league, season, as_of, receipt)         # §6.6, before advancing\n        for week in services.repositories.weeks(season.id, states=(\"UPCOMING\", \"OPEN\", \"RATING_FROZEN\", \"SIMULATED\")):\n            r = process_week(services, league, season, week, as_of, run_key=run_key, trigger_kind=(\"REVISION\" if week.id in revised_week_ids else trigger_kind))"
+ },
+ {
+  "ids": [
+   "P11-10",
+   "P12-13",
+   "P12-12"
+  ],
+  "why": "P11-10 and P12-13 repeat each other as recorded in case 028, while P12-12 removes the duplicate propagation step. Apply their shared line 66 once with the full DispositionBook interface and SO-07's policy-set signature. Delete the post-loop call at lines 228–229 once under P06-01, preserving the stage-11 propagation call inside stage 12.",
+  "file": "prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md",
+  "lines": "66",
+  "combined": "| `focus/data/readiness.py` | `Gap` (code, scope, effect, dataset, decision_ref, line, entity_key, detail); `GAP_CATALOG: Mapping[str, GapSpec]` (exactly §8 of the reference); `DispositionBook` (reasons kept per job and class in insertion order; `add(job, disposition, reason) -> bool`, `flag_executable_only(job, reason) -> bool`, `flag_conditional(job, reason) -> bool` (each True when the job's reason set grew), `final(job)`; read queries `unschedulable(job)` (the job has a QUARANTINED, EXCLUDED or BLOCKED reason, `09_DATA_SOURCES.md` §2.7), `executable_only_any(job)`, `conditional_any(job)`), precedence `VERIFIED_COMPLETE > EXCLUDED > QUARANTINED > BLOCKED > ADMITTED`; `open_decision_gaps(policy_set, mode) -> list[Gap]`; `sequence(gaps) -> list[ReadinessGapRow]` |"
+ },
+ {
+  "ids": [
+   "P12-13",
+   "P12-12"
+  ],
+  "why": "P12-12 removes the local propagate declaration from the same row that P12-13 expands with the DispositionBook operations. Apply the full current row once, including the policy_set argument required by SO-07. The removal of lines 228–229 and the stage-11 and stage-12 renames remain separate.",
+  "file": "prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md",
+  "lines": "66",
+  "combined": "| `focus/data/readiness.py` | `Gap` (code, scope, effect, dataset, decision_ref, line, entity_key, detail); `GAP_CATALOG: Mapping[str, GapSpec]` (exactly §8 of the reference); `DispositionBook` (reasons kept per job and class in insertion order; `add(job, disposition, reason) -> bool`, `flag_executable_only(job, reason) -> bool`, `flag_conditional(job, reason) -> bool` (each True when the job's reason set grew), `final(job)`; read queries `unschedulable(job)` (the job has a QUARANTINED, EXCLUDED or BLOCKED reason, `09_DATA_SOURCES.md` §2.7), `executable_only_any(job)`, `conditional_any(job)`), precedence `VERIFIED_COMPLETE > EXCLUDED > QUARANTINED > BLOCKED > ADMITTED`; `open_decision_gaps(policy_set, mode) -> list[Gap]`; `sequence(gaps) -> list[ReadinessGapRow]` |"
+ },
+ {
+  "ids": [
+   "P15-17",
+   "Q03-03",
+   "P19-23",
+   "P18-08",
+   "P19-05"
+  ],
+  "why": "P15-17 keeps the scheduling check for candidate selection and repair fallback. P18-08, P19-23 and Q03-03 each supply part of the publication check on line 189, and P19-05 supplies the full call on line 190. The app must record FINAL and DETACHED against the same candidate and byte hash before the stager records READBACK, as required by schema/tables/08_focus_planning.yaml:71 and sql/programmability/03_publication.sql:97–102. On reference page 10 line 50, ‘as step 3’ covers only idempotency, so the forecast output cell must explicitly include DETACHED.",
+  "file": "prompts/20_PRESHIFT_PIPELINE.md, docs/reference/10_PIPELINE_AND_OPERATIONS.md, prompts/19_PUBLICATION_AND_DISPATCH.md",
+  "lines": "189–190, 45 and 50, 106–111 respectively",
+  "combined": "prompts/20_PRESHIFT_PIPELINE.md lines 189–190, one replacement for the two rows. Keep the P15-17 paragraph after line 183 for both purposes and the P18-08 validator declarations on line 37.\n| `validate_executable` | App runs the app portion of stage 19 §6.1 once. Run `validation.validate(snapshot, policy, candidate, purpose=\"EXECUTABLE\", kind=\"FINAL\", incumbent=inc)` with the incumbent from the accepted head. On success compute `tiers = unit_tiers(candidate, snapshot)`, `raw = canonical_plan_bytes(candidate, tiers)` and `sha = sha256(raw)`. Record the publication FINAL receipt with `content_sha = sha`. Run and record `validate_artifact(raw, kind=\"DETACHED\", expected=bindings, snapshot=snapshot, policy=policy, incumbent=inc)`. Require both receipts valid for this candidate and hash before staging. | `{validation_id, valid, violations, required_skips, content_sha, detached_validation_id}`. Invalid → `EXECUTABLE_INVALID` failure (forecast unaffected). |\n| `stage_readback_executable` | `publication.publish(candidate_id, purpose, key, until=\"readback\")` resumes at the stager boundary. Re-read the incumbent under the stager login. Stage the exact bytes identified by both receipts, require `back == raw`, run `validate_artifact(back, kind=\"READBACK\", expected=bindings, snapshot=snapshot, policy=policy, incumbent=inc)` and record only READBACK via `persist_receipt(repositories, rb, candidate, stage_id=stage.id)`. Require a valid receipt before the signer resumes. | `{stage_id, readback_validation_id, status}` |\ndocs/reference/10_PIPELINE_AND_OPERATIONS.md, change only the Inputs → outputs cells. Keep each row's idempotency and failure cells.\nLine 45, step 3 — Candidate + snapshot + policy + accepted incumbent → app runs FINAL, computes EXECUTABLE unit tiers and serializes canonical plan bytes with the tiers. Record FINAL and independently validate those bytes for DETACHED. Require valid FINAL and DETACHED `ValidationReceipt` rows for this candidate, both with `ContentSha` equal to the SHA-256 of the exact bytes passed to step 4.\nLine 50, step 8 — FORECAST candidate + snapshot + policy + accepted incumbent → app runs FINAL and serializes canonical plan bytes without tiers. Record FINAL and independently validate those bytes for DETACHED. Require valid FINAL and DETACHED `ValidationReceipt` rows for this candidate, both with `ContentSha` equal to the SHA-256 of the exact bytes passed to step 9.\nApply the same app sequence in prompts/19_PUBLICATION_AND_DISPATCH.md lines 106–111 using the local name `cand`, the actual `purpose` and `tiers = unit_tiers(cand, snapshot) if purpose == \"EXECUTABLE\" else {}`. Keep P18-08's policy and incumbent arguments when applying Q03-03's hash binding. The stager resumes at line 112 for either purpose, with the stage id supplied to receipt persistence only."
+ },
+ {
+  "ids": [
+   "R12b-07",
+   "P25-10"
+  ],
+  "why": "P25-10 now includes R12b-07’s fixture creation in both close sequences. Apply the combined sequence once, with playoff fixtures before the week closes and the season timestamp after the last week closes.",
+  "file": "docs/reference/12_GRIDIRON.md",
+  "lines": "588",
+  "combined": "close  rebuild StandingRow(season, through week) → awards → next week's playoff fixtures when its seeds are known → usp_AdvanceWeek(SIMULATED→CLOSED) → after the season's last week: Season.ClosedAtUtc set once\nIn prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md lines 249–252, keep the standings and awards calls, insert `create_playoff_fixtures(next_week)` when its seeds are known, then call `advance(week, \"CLOSED\")`. Before `return finish_completed(run, ...)`, call `repo.close_season(season.id, now)` once if this was the FINAL or the last regular week with `PlayoffFranchises = 0`."
+ },
+ {
+  "ids": [
+   "SP-01",
+   "P25-11",
+   "R10-14",
+   "SO-04",
+   "X-CLI-13",
+   "Q07-07",
+   "R02-04",
+   "R10-07"
+  ],
+  "why": "The weekly command rows now agree on the selector, rebuild, app-only enqueue, effective time and command key. SP-01 no longer offers to remove `--enqueue`, and the role explanation follows the command. Both replay entries give exit 2 on a mismatch. Apply the identical retention list on line 187 separately from the weekly row and insert the five new rows once under R10-14.",
+  "file": "docs/reference/10_PIPELINE_AND_OPERATIONS.md",
+  "lines": "187–188",
+  "combined": "Line 187 replaces only the kind list with `--kind PLAN_READ_MODEL|SNAPSHOT_PROJECTION|EVALUATION_EVIDENCE|GRIDIRON_REPLAY|GRIDIRON_PLAYER_EVIDENCE|ALL`. Keep `--apply` and add `--legal-hold FILE` only for answer (a) to R10-10.\ndocs/reference/10_PIPELINE_AND_OPERATIONS.md line 188 (one replacement shared by SO-04, R10-14 and SP-01, apply once) ->\n| `gridiron-week` | `--week YYYY-Www` \\| `--closed`, `--rebuild`, `--enqueue`, `--as-of T`, `--idempotency-key K` (default: `command\\|<week id or closed>\\|<as-of>`; TriggerKind COMMAND) | gridiron (`--enqueue`: app) | evidence/ratings/games/standings receipt ([12](12_GRIDIRON.md)) |\ndocs/reference/10_PIPELINE_AND_OPERATIONS.md after line 188, insert these five rows once under R10-14 only, in this order.\n| `gridiron-league` | `--setup FILE` | gridiron | league, season, weeks, franchises created (idempotent) |\n| `gridiron-evidence` | `--week YYYY-Www --dry-run` | gridiron | the week's evidence per franchise, nothing written |\n| `gridiron-replay` | `--fixture GFX-… [--revision n]` | gridiron | re-simulated hashes compared; exit 2 on mismatch |\n| `gridiron-calibrate` | `--games N --seed S [--out DIR]` | gridiron | Monte Carlo calibration report |\n| `gridiron-erase` | `--player GPL-… --request-id R` | retention | erasure receipt |\nprompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md line 54 (one replacement shared by SO-04, SP-01 and X-CLI-13, apply once) ->\n| CLI | `python -m focus.cli gridiron-week --week YYYY-Www \\| --closed [--rebuild] [--enqueue] [--as-of T] [--idempotency-key K]` (enqueue through `focus.workers.enqueue` under the app role, not the gridiron login); `gridiron-replay --fixture GFX-… [--revision n]` (re-simulate from stored seed, ratings and lineups; compare `PlayLogSha`, `BoxScoreSha`; exit 2 on mismatch); `gridiron-calibrate --games 10000 --seed 2601027 [--out evidence/25/]`; `gridiron-erase --player GPL-… --request-id R` (retention role). |\ndocs/reference/12_GRIDIRON.md lines 61–62, `gridiron-week --week YYYY-Www | --closed [--rebuild] [--enqueue]` -> `gridiron-week --week YYYY-Www | --closed [--rebuild] [--enqueue] [--as-of T] [--idempotency-key K]` (one change shared by SO-04 and R10-14). In the same list on lines 61–63 add `gridiron-evidence --week YYYY-Www --dry-run` and `gridiron-erase --player GPL-… --request-id R` (retention role) as defined by prompt 24 line 75 and prompt 25 line 54.\ndocs/reference/12_GRIDIRON.md lines 569–570 (one replacement shared by SO-04 and SP-01, apply once) ->\n- CLI `python -m focus.cli gridiron-week --week 2026-W40 | --closed [--rebuild] [--enqueue] [--as-of T] [--idempotency-key K]` selects one week or all due weeks. `--rebuild` forces the late-correction check. Resolve `as_of` once from `--as-of T` or the service clock, using canonical UTC (RFC 3339 with Z). Use `K` when supplied. Otherwise use `command|<week id or closed>|<as-of>` with the selected ISO week (`YYYY-Www`) or the literal `closed` and that same instant.\n  `--enqueue` runs only as `app`. Call `focus.workers.enqueue` on the `focus_pipeline_worker` connection to create a `focus.WorkerRun` of kind `gridiron_rebuild_week` for role `gridiron`. Use the command key as its idempotency key and preserve the selector, rebuild flag, effective time and key in the request for retries. The direct command and the queued Gridiron worker call `run_closed_weeks(as_of, services, run_key=command_key, trigger_kind=\"COMMAND\")` with the same resolved values. Only weeks reopened in this call take `REVISION` (§11.3)."
+ },
+ {
+  "ids": [
+   "SL-03",
+   "P25-15"
+  ],
+  "why": "Keep P25-15’s definition of `GridironPolicy.live_confirmed` in prompt 24 line 63. SL-03 explicitly replaces the older instruction to leave prompt 25 line 223 unchanged, retaining the same authority check through `gp.live_confirmed`. Use the same block as case 040 once, including the fourth argument and the per-week revision test.",
+  "file": "prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md",
+  "lines": "219–228",
+  "combined": "def run_closed_weeks(as_of, services, run_key, trigger_kind) -> GridironReceipt:\n    gp = GridironPolicy.from_values(services.policies.gridiron.values)        # stage 24; Services carries the stage-01 PolicySet (P03-19)\n    if not services.settings.gridiron_enabled or not gp.enabled: return disabled()\n    receipt = GridironReceipt(as_of=as_of)\n    for league in services.repositories.active_leagues(services.settings.scope_key):\n        if league.mode != \"FIXTURE\" and not gp.live_confirmed:              # true only when gridiron.enabled carries authority owner_decision (stage 24, OD-20)\n            receipt.not_due.append((\"*\", \"GRIDIRON_LIVE_NOT_CONFIRMED\")); continue\n        season = services.repositories.open_season(league.id)\n        revised_week_ids = revise_frozen_weeks(services, league, season, as_of, receipt)         # §6.6, before advancing\n        for week in services.repositories.weeks(season.id, states=(\"UPCOMING\", \"OPEN\", \"RATING_FROZEN\", \"SIMULATED\")):\n            r = process_week(services, league, season, week, as_of, run_key=run_key, trigger_kind=(\"REVISION\" if week.id in revised_week_ids else trigger_kind))"
+ },
+ {
+  "ids": [
+   "SL-02",
+   "SL-03"
+  ],
+  "why": "SL-03’s replacement already uses `services.repositories` at all three sites covered by SL-02 in prompt 25. Apply the same block as case 039 once and keep SL-02’s independent `services.repos.` to `services.repositories.` change on lines 180 and 183 of `prompts/29_TWIN_SCENARIOS_EXPLANATIONS.md`.",
+  "file": "prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md",
+  "lines": "219–228",
+  "combined": "def run_closed_weeks(as_of, services, run_key, trigger_kind) -> GridironReceipt:\n    gp = GridironPolicy.from_values(services.policies.gridiron.values)        # stage 24; Services carries the stage-01 PolicySet (P03-19)\n    if not services.settings.gridiron_enabled or not gp.enabled: return disabled()\n    receipt = GridironReceipt(as_of=as_of)\n    for league in services.repositories.active_leagues(services.settings.scope_key):\n        if league.mode != \"FIXTURE\" and not gp.live_confirmed:              # true only when gridiron.enabled carries authority owner_decision (stage 24, OD-20)\n            receipt.not_due.append((\"*\", \"GRIDIRON_LIVE_NOT_CONFIRMED\")); continue\n        season = services.repositories.open_season(league.id)\n        revised_week_ids = revise_frozen_weeks(services, league, season, as_of, receipt)         # §6.6, before advancing\n        for week in services.repositories.weeks(season.id, states=(\"UPCOMING\", \"OPEN\", \"RATING_FROZEN\", \"SIMULATED\")):\n            r = process_week(services, league, season, week, as_of, run_key=run_key, trigger_kind=(\"REVISION\" if week.id in revised_week_ids else trigger_kind))"
+ },
+ {
+  "ids": [
    "P01-13",
    "P03-06",
    "P03-15",
@@ -197,22 +410,6 @@
  },
  {
   "ids": [
-   "SP-01",
-   "P25-11",
-   "R10-14",
-   "SO-04",
-   "X-CLI-13",
-   "Q07-07",
-   "R02-04",
-   "R10-07"
-  ],
-  "why": "No conflict in substance with the primary SP-01 correction, but three corrections edit page 10 line 188 (R10-14 and SO-04 the options cell, SP-01 the role cell). Three also edit prompt 25 line 54: SP-01 inserts a parenthesis 'after [--enqueue]', SO-04 adds [--idempotency-key K] and X-CLI-13 changes the replay exit code. Inserted literally, SP-01's parenthesis would break the code span and SO-04's anchor, so it goes after the closing backtick. Line 187 (P25-11, Q07-07, R02-04, R10-07) already carries one identical text and SP-01 does not touch it. Page 12 lines 569 (SO-04) and 570 (SP-01) are separate lines and both edits apply. SP-01's 'alternative of equal effect' (delete [--enqueue] at page 12 lines 62 and 570 and prompt 25 line 54) must be struck: it would undo R10-14's `--enqueue` on line 188 and page 12 lines 61-63, and SO-04's line-54 text.",
-  "file": "docs/reference/10_PIPELINE_AND_OPERATIONS.md; prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md",
-  "lines": "188; 54",
-  "combined": "docs/reference/10_PIPELINE_AND_OPERATIONS.md line 188: '| `gridiron-week` | `--week YYYY-Www` \\| `--closed`, `--rebuild`, `--enqueue`, `--as-of T`, `--idempotency-key K` (default: `command|<week id or closed>|<as-of>`; TriggerKind COMMAND) | gridiron (`--enqueue`: app) | evidence/ratings/games/standings receipt ([12](12_GRIDIRON.md)) |'. prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md line 54: '| CLI | `python -m focus.cli gridiron-week --week YYYY-Www \\| --closed [--rebuild] [--enqueue] [--as-of T] [--idempotency-key K]` (enqueue through `focus.workers.enqueue` under the app role, not the gridiron login); `gridiron-replay --fixture GFX-… [--revision n]` (re-simulate from stored seed, ratings and lineups; compare `PlayLogSha`, `BoxScoreSha`; exit 2 on mismatch); `gridiron-calibrate --games 10000 --seed 2601027 [--out evidence/25/]`; `gridiron-erase --player GPL-… --request-id R` (retention role). |'"
- },
- {
-  "ids": [
    "Q02-V01",
    "Q06-07",
    "Q02-10"
@@ -248,16 +445,6 @@
   "file": "docs/reference/10_PIPELINE_AND_OPERATIONS.md",
   "lines": "351-353",
   "combined": "Every purge runs through a purge procedure that writes a `focus.RetentionRun` receipt and, where it takes a keep period, refuses one shorter than its own built-in minimum (7 days for the three projection purges). Every purge procedure except the twin-cell purge also sets `SESSION_CONTEXT('focus_retention') = 1` and takes a lock; `focus.usp_PurgeTwinCells` does neither (twin cells and twin builds are `mutable_projection` rows with no delete trigger)."
- },
- {
-  "ids": [
-   "SO-07",
-   "WB-07"
-  ],
-  "why": "No conflict in substance: SO-07 relies on WB-07's point that a POLICY gap's effect is a label, not a gate, and its optional note on OD-15/OD-17 (BLOCKS_EXECUTABLE unless 'INFO' is added) follows WB-07's rule 'class named in the live-effect text, BLOCKS_EXECUTABLE when it names none'. But both corrections rewrite the same lines of docs/reference/09_DATA_SOURCES.md: SO-07 replaces the id range '`OD-02` … `OD-19`' on lines 169 and 896, WB-07 replaces the effect on lines 169-170 and the effect cell of line 896, so each must be applied as one combined edit. WB-07's edit of 04 lines 243-244/259-267 and SO-07's prompt 06/01 edits do not overlap.",
-  "file": "docs/reference/09_DATA_SOURCES.md",
-  "lines": "169-170 and 896",
-  "combined": "Lines 169-170: '- **Open owner decisions** in live mode each raise a gap named by the decision id (every id in the open_decisions lists of the three policy bundles, OD-nn and DEC-nn; 03 section 5; scope `POLICY`, effect per decision: `INFO` where the policy bundle's live-effect text says so, else `BLOCKS_EXECUTABLE` (03 section 5)) with the specific live effect listed in `04_DECISIONS_AND_LESSONS.md`; only OD-05' (rest of line 170 onward unchanged). Line 896: '| every id in the open_decisions lists of the three policy bundles (OD-nn and DEC-nn; 03 section 5) | POLICY | BLOCKS_EXECUTABLE or INFO per decision (03 section 5) | per decision | an open owner decision in live mode (§2.7) |'"
  },
  {
   "ids": [
@@ -313,18 +500,6 @@
  },
  {
   "ids": [
-   "WB-07",
-   "P01-04",
-   "P01-05",
-   "X-DEC-04"
-  ],
-  "why": "P01-04, P01-05 and X-DEC-04 (with R09a-13) carry ONE combined edit of 09 lines 169-170 and 896. It makes every id in a bundle's open_decisions list, OD-nn and DEC-nn, a POLICY gap whose effect is the class named in its live_effect text. Their text says it 'also replaces the page-09 part of WB-07'. WB-07's own correction is unchanged in the register and still rewrites the same two passages differently ('scope `POLICY`, effect per decision: `INFO` where ... else `BLOCKS_EXECUTABLE` (03 section 5)'; line 896 effect cell 'BLOCKS_EXECUTABLE or INFO per decision'), and it keeps the range `OD-02` … `OD-19`. Applied as recorded, the lines would be edited twice with different text. WB-07's edit of 04 lines 243-244 and 259-267 is identical to the combined edit and is no problem.",
-  "file": "docs/reference/09_DATA_SOURCES.md",
-  "lines": "169-170, 896",
-  "combined": "Remove the 09 lines 169-170 and 896 part from WB-07's correction (or replace it with a pointer to the combined edit), so that the combined text of P01-04/P01-05/X-DEC-04/R09a-13 is the only one."
- },
- {
-  "ids": [
    "P21-14",
    "WB-03"
   ],
@@ -332,19 +507,6 @@
   "file": "docs/reference/08_SCORING_AND_PERFORMANCE.md",
   "lines": "54",
   "combined": "One edit of line 54: 'No finalized EXECUTABLE plan covers the day → `NO_OBLIGATION_PLAN`; ...' (P21-14's wording). It matches the selection code in the same section (08 lines 43-45: finalized EXECUTABLE plans from focus.PlanHeadHistory) and R-15 (04 line 336), which both rulings cite. WB-03's edits to lines 51 and 64 stay as they are."
- },
- {
-  "ids": [
-   "WB-07",
-   "P01-04",
-   "R09a-13",
-   "X-DEC-04",
-   "P01-05"
-  ],
-  "why": "WB-07's own ruling, which is not reconciled, rewrites 169-170 as 'scope `POLICY`, effect per decision: `INFO` where the policy bundle's live-effect text says so, else `BLOCKS_EXECUTABLE` (03 section 5)'. It changes only the effect cell of 896, to 'BLOCKS_EXECUTABLE or INFO per decision (03 section 5)', and leaves the code cell `OD-02` … `OD-19`. The reconciled combined edit of P01-04/R09a-13/X-DEC-04/P01-05 replaces the whole parenthesis on 169-170 with different text ('every id in a policy bundle's `open_decisions` list, `OD-nn` and `DEC-nn` alike ... effect = the class named in the decision's `live_effect` text, `BLOCKS_EXECUTABLE` when it names none; detail = that text'). It also rewrites the whole 896 row, including the code cell, which then lists OD-20/OD-21 and the DEC ids. The combined edit says it 'replaces the page-09 part of WB-07', but WB-07's row and its detail entry still give WB-07's own text for these lines. Applying both edits each line twice; the second finds its old text gone.",
-  "file": "docs/reference/09_DATA_SOURCES.md",
-  "lines": "169-170, 896",
-  "combined": "Apply only the combined P01-04/R09a-13/X-DEC-04/P01-05 text on 09 lines 169-170 and 896, and mark WB-07's page-09 part as superseded in WB-07's entry. The two say the same thing about the effect, but the combined text also fixes the incomplete id range. WB-07's 04 edits are word for word the same as X-DEC-04's and are applied once."
  },
  {
   "ids": [
@@ -446,16 +608,6 @@
   "file": "docs/reference/12_GRIDIRON.md",
   "lines": "144",
   "combined": "Combined line 144: '1. `FOCUS_GRIDIRON_ENABLED=true` and `gridiron.enabled = true` (else `GRIDIRON_DISABLED`; with the setting false the routes are not registered at all: 404); in live mode `gridiron.enabled` confirmed per section 3.1 (else `GRIDIRON_LIVE_NOT_CONFIRMED`);'"
- },
- {
-  "ids": [
-   "R12b-07",
-   "P25-10"
-  ],
-  "why": "Both ids extend the 'close' step. R12b-07 inserts 'next week's playoff fixtures when its seeds are known' between 'awards' and 'usp_AdvanceWeek(SIMULATED→CLOSED)'. P25-10 matches 'awards → usp_AdvanceWeek(SIMULATED→CLOSED)' and appends '→ after the season's last week: Season.ClosedAtUtc set once'. Once R12b-07 is applied, P25-10's match text no longer exists. Prompt 25's SIMULATED block is extended the same way: create_playoff_fixtures before advance(week, \"CLOSED\") under R12b-07, and close_season after it under P25-10. The two are compatible only as one edit. || Both rewrite the 'close' line of the worker-step pseudo-code. P25-10 appends '→ after the season's last week: Season.ClosedAtUtc set once' after 'usp_AdvanceWeek(SIMULATED→CLOSED)'; R12b-07 inserts '→ next week's playoff fixtures when its seeds are known' between 'awards' and 'usp_AdvanceWeek(SIMULATED→CLOSED)'. Each correction's 'from' text includes the passage the other changes, so the second one applied no longer matches; they are compatible only as one edit (the matching prompt-25 insertions in the SIMULATED block, before and after advance(week, \"CLOSED\"), are independent).",
-  "file": "docs/reference/12_GRIDIRON.md (also prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md)",
-  "lines": "12: 588; prompts/25: 249-252 (SIMULATED block of section 6.5)",
-  "combined": "12 line 588: 'close  rebuild StandingRow(season, through week) → awards → next week's playoff fixtures when its seeds are known → usp_AdvanceWeek(SIMULATED→CLOSED) → after the season's last week: Season.ClosedAtUtc set once'. Prompt 25 SIMULATED block: rebuild_standings, append_awards, create_playoff_fixtures(next_week) when its seeds are known, advance(week, \"CLOSED\"), then close_season(season.id, now) if the week is the season's last."
  },
  {
   "ids": [
@@ -561,16 +713,6 @@
  },
  {
   "ids": [
-   "P10-09",
-   "P02-27"
-  ],
-  "why": "Both rewrite the same protocol entry '`Calendar.eligible(line, shift, snapshot)\\n-> RuleDecision`'. P10-09 replaces only the part on line 192 with '`CalendarService.eligible(line, shift)` (built from the snapshot's calendars)' and keeps '-> RuleDecision' (which would leave the backticks unbalanced across the line break); P02-27 replaces the whole span with '`CalendarService.eligible(line, shift) -> RuleDecision` (prompt 10 §4.1)'. Same meaning (prompt 10's service), but two different texts for the same passage; they can only be applied as one edit.",
-  "file": "prompts/02_CANONICAL_DOMAIN.md",
-  "lines": "192-193",
-  "combined": "One combined text: '`CalendarService.eligible(line, shift) -> RuleDecision` (prompt 10 §4.1; built from the snapshot's calendars)'."
- },
- {
-  "ids": [
    "P01-16",
    "P03-14"
   ],
@@ -643,16 +785,6 @@
   "file": "prompts/05_SOURCE_CONTRACTS_AND_WIP_CENSUS.md",
   "lines": "60 (and 245-246)",
   "combined": "One combined text: '`Census` (lines, rows, jobs by `JobKey`, duplicate counts, raw status counts per line; `CensusJob.key_bytes = (line, SOI bytes)`; derived views keyed by the `JOB-` transport id: `job_id(key)`, `job_index[(line, soi exact bytes)] -> job_id` (one entry per census job), `status_class[job_id]`, `verified_complete: frozenset[job_id]`, `parent_of[job_id] -> job_id | None` (same line only), `label(job_id)` = \"<line>/<SOI>\", `carriers_by_soi()`)', plus P07-21's lines 245-246 return change."
- },
- {
-  "ids": [
-   "P06-01",
-   "P12-12"
-  ],
-  "why": "Both record the same difference (prompt 06 runs its own `propagate` after all admission steps; stage 11's `graph.propagate` runs inside the stage-12 step) and both delete '`propagate(book, hard_edges, topo_order)`;' from line 66. For lines 228-229 P06-01 deletes the two lines 'if \"graph\" in ctx.sections:' / 'propagate(...)', while P12-12 replaces them with the comment '# propagate runs inside the build order (prompt 11 §6.1 step 12; signature prompt 11 §4.1)'. P06-01 folds P11-11 but not P12-12, and P11-10/P12-13 combine their line-66 row only with P12-12, so the same lines are edited twice with different results.",
-  "file": "prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md",
-  "lines": "66, 228-229",
-  "combined": "One edit: apply P06-01's full correction (it also fixes lines 108-109, 169 and 245-247, which P12-12 misses) and replace lines 228-229 by P12-12's single comment line rather than deleting them; the line-66 row is the combined row given in P11-10/P12-13 (which already omits propagate)."
  },
  {
   "ids": [
@@ -1067,18 +1199,6 @@
  },
  {
   "ids": [
-   "SL-03",
-   "SL-02",
-   "P03-19",
-   "P25-15"
-  ],
-  "why": "No conflict in substance: all four keep one frozen Services with fields settings, clock, repositories, policies (P03-19); SL-03's block reads services.repositories (SL-02), services.policies.gridiron (P03-19) and gp.live_confirmed, the property P25-15 adds to GridironPolicy in prompt 24 L63. But SL-02's prompt-25 companion fix (L222, 225, 227 'services.repo.' -> 'services.repositories.') and P25-15's 'prompts/25 line 223 unchanged' still stand as separate texts on lines that SL-03's block rewrites (L223 becomes 'not gp.live_confirmed'); they must be dropped in favour of the one block below. Prompt 29 edits do not meet (SL-02 L180/L183 services.repos; P03-19 L182/L184 services.policy, checked), and the prompt 03 L58, prompt 24 L63, page 12 and prompt 20 edits stand as proposed.",
-  "file": "prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md",
-  "lines": "219-228 (lines 229-231 unchanged); with SL-03's L50 and L52 edits",
-  "combined": "def run_closed_weeks(as_of, services, run_key) -> GridironReceipt:\n    gp = GridironPolicy.from_values(services.policies.gridiron.values)        # stage 24; Services carries the stage-01 PolicySet\n    if not services.settings.gridiron_enabled or not gp.enabled: return disabled()\n    receipt = GridironReceipt(as_of=as_of)\n    for league in services.repositories.active_leagues(services.settings.scope_key):\n        if league.mode != \"FIXTURE\" and not gp.live_confirmed:              # true only when gridiron.enabled carries authority owner_decision (stage 24, OD-20)\n            receipt.not_due.append((\"*\", \"GRIDIRON_LIVE_NOT_CONFIRMED\")); continue\n        season = services.repositories.open_season(league.id)\n        revise_frozen_weeks(services, league, season, as_of, receipt)         # §6.6, before advancing\n        for week in services.repositories.weeks(season.id, states=(\"UPCOMING\", \"OPEN\", \"RATING_FROZEN\", \"SIMULATED\")):\n            r = process_week(services, league, season, week, as_of, run_key=run_key)\n(this block replaces SL-02's prompt-25 rename and P25-15's 'line 223 unchanged'; if P03-19 is not applied the gp line reads 'gp = GridironPolicy.from_values(load_policy_set(services.settings).gridiron.values)')"
- },
- {
-  "ids": [
    "P03-24",
    "P03-26",
    "X-API2-04",
@@ -1212,16 +1332,6 @@
   "file": "schema/tables/09_focus_publication.yaml",
   "lines": "374 (then regenerate)",
   "combined": "      - ReasonCode varchar(64) NULL | First reason (required unless SCHEDULED or VERIFIED_COMPLETE), e.g. PART_NOT_RECEIVED, REQUIREMENTS_UNKNOWN, CYCLE."
- },
- {
-  "ids": [
-   "P12-13",
-   "P12-12"
-  ],
-  "why": "There is no conflict in substance: P12-12 moves propagate out of readiness.py into stage 11's build order, and P12-13 widens prompt 06's DispositionBook (writes that return bool, plus read queries) for prompt 11's propagate to call. Both edit prompts/06 line 66: P12-12 deletes '`propagate(book, hard_edges, topo_order)`; ', and P12-13 rewrites the DispositionBook list and already gives the combined row. Checked against the current line 66, that combined row is the current text with exactly those two changes. P11-10 (same as P12-13) uses the same row. P12-12's edit at lines 228-229 and P12-13's renames in prompts 11/12 do not overlap.",
-  "file": "prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md",
-  "lines": "66",
-  "combined": "| `focus/data/readiness.py` | `Gap` (code, scope, effect, dataset, decision_ref, line, entity_key, detail); `GAP_CATALOG: Mapping[str, GapSpec]` (exactly §8 of the reference); `DispositionBook` (reasons kept per job and class in insertion order; `add(job, disposition, reason) -> bool`, `flag_executable_only(job, reason) -> bool`, `flag_conditional(job, reason) -> bool` (each True when the job's reason set grew), `final(job)`; read queries `unschedulable(job)` (the job has a QUARANTINED, EXCLUDED or BLOCKED reason, `09_DATA_SOURCES.md` §2.7), `executable_only_any(job)`, `conditional_any(job)`), precedence `VERIFIED_COMPLETE > EXCLUDED > QUARANTINED > BLOCKED > ADMITTED`; `open_decision_gaps(policy, mode) -> list[Gap]`; `sequence(gaps) -> list[ReadinessGapRow]` |"
  },
  {
   "ids": [
@@ -1389,16 +1499,6 @@
  },
  {
   "ids": [
-   "SL-03",
-   "P25-15"
-  ],
-  "why": "No conflict in substance: both make stage 25 test GridironPolicy.live_confirmed, defined (P25-15, prompt 24 line 63) as 'gridiron.enabled carries authority owner_decision (OD-20)'. But P25-15's correction still says 'prompts/25 line 223 unchanged' while SL-03 rewrites lines 219-228, including line 223 to 'if league.mode != \"FIXTURE\" and not gp.live_confirmed:'. Apply SL-03's block as the one edit of prompts/25 lines 219-228, keep P25-15's addition to prompts/24 line 63, and drop 'line 223 unchanged' from P25-15.",
-  "file": "prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md",
-  "lines": "219-228 (line 223 included; lines 229-231 unchanged)",
-  "combined": "def run_closed_weeks(as_of, services, run_key) -> GridironReceipt:\n    gp = GridironPolicy.from_values(services.policies.gridiron.values)        # stage 24; Services carries the stage-01 PolicySet (P03-19)\n    if not services.settings.gridiron_enabled or not gp.enabled: return disabled()\n    receipt = GridironReceipt(as_of=as_of)\n    for league in services.repositories.active_leagues(services.settings.scope_key):\n        if league.mode != \"FIXTURE\" and not gp.live_confirmed:              # true only when gridiron.enabled carries authority owner_decision (stage 24, OD-20)\n            receipt.not_due.append((\"*\", \"GRIDIRON_LIVE_NOT_CONFIRMED\")); continue\n        season = services.repositories.open_season(league.id)\n        revise_frozen_weeks(services, league, season, as_of, receipt)         # §6.6, before advancing\n        for week in services.repositories.weeks(season.id, states=(\"UPCOMING\", \"OPEN\", \"RATING_FROZEN\", \"SIMULATED\")):\n            r = process_week(services, league, season, week, as_of, run_key=run_key)"
- },
- {
-  "ids": [
    "Y03-03",
    "P26-14"
   ],
@@ -1439,16 +1539,6 @@
   "file": "docs/reference/10_PIPELINE_AND_OPERATIONS.md",
   "lines": "351-353",
   "combined": "Replace the whole of lines 351-353 ('Every purge runs through a purge procedure that sets `SESSION_CONTEXT('focus_retention') = 1`, takes a lock, writes a / `focus.RetentionRun` receipt and refuses periods shorter than the minimum. Legal holds (`--legal-hold FILE`) exclude listed / records.') with: 'Every purge runs through a purge procedure that writes a `focus.RetentionRun` receipt and, where it takes a keep period, refuses one shorter than its own built-in minimum (7 days for the three projection purges). Every purge procedure except the twin-cell purge also sets `SESSION_CONTEXT('focus_retention') = 1` and takes a lock; `focus.usp_PurgeTwinCells` does neither (twin cells and twin builds are `mutable_projection` rows with no delete trigger).' This is the text under R10-10's default in force, (b), where the legal-hold sentence is deleted. If the owner answers R10-10 with (a), append ' Legal holds (`--legal-hold FILE`) exclude listed records.' to it, and line 187 also gets ', `--legal-hold FILE`' after '`--apply`'."
- },
- {
-  "ids": [
-   "SL-02",
-   "SL-03"
-  ],
-  "why": "The two do not conflict in substance: both rename services.repo to services.repositories in prompt 25. But SL-02 still carries its 'companion consistency fix' on prompts/25 lines 222, 225 and 227, and SL-03 now replaces the whole block at lines 219-228, which lies over those three lines and already contains the rename. Apply SL-03's combined block once, and drop the prompt-25 part from SL-02, which keeps only prompts/29 lines 180 and 183 ('services.repos.' -> 'services.repositories.'). Applying SL-02's line edits after the block would find no 'services.repo.' text left to change.",
-  "file": "prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md",
-  "lines": "219-228 (lines 229-231 unchanged)",
-  "combined": "def run_closed_weeks(as_of, services, run_key) -> GridironReceipt:\n    gp = GridironPolicy.from_values(services.policies.gridiron.values)        # stage 24; Services carries the stage-01 PolicySet (P03-19)\n    if not services.settings.gridiron_enabled or not gp.enabled: return disabled()\n    receipt = GridironReceipt(as_of=as_of)\n    for league in services.repositories.active_leagues(services.settings.scope_key):\n        if league.mode != \"FIXTURE\" and not gp.live_confirmed:              # true only when gridiron.enabled carries authority owner_decision (stage 24, OD-20)\n            receipt.not_due.append((\"*\", \"GRIDIRON_LIVE_NOT_CONFIRMED\")); continue\n        season = services.repositories.open_season(league.id)\n        revise_frozen_weeks(services, league, season, as_of, receipt)         # §6.6, before advancing\n        for week in services.repositories.weeks(season.id, states=(\"UPCOMING\", \"OPEN\", \"RATING_FROZEN\", \"SIMULATED\")):\n            r = process_week(services, league, season, week, as_of, run_key=run_key)"
  },
  {
   "ids": [

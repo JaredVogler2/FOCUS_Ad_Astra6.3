@@ -1,0 +1,71 @@
+[
+  {
+    "case": "006",
+    "ids": [
+      "X-DEC-04",
+      "WB-07",
+      "P01-04"
+    ],
+    "verdict": "SAME",
+    "what": "All three report the same stored severity discrepancy between the flat catalogue label and the policy texts. The PARTLY qualification in WB-07 rejects a planning consequence, which agrees with the other two readings. Retain P01-04’s complete correction, including its stage 01 changes, and omit WB-07’s narrower page 09 replacement.",
+    "file": "",
+    "lines": "",
+    "combined": ""
+  },
+  {
+    "case": "007",
+    "ids": [
+      "WB-08",
+      "P01-04",
+      "X-DEC-04"
+    ],
+    "verdict": "AGREE",
+    "what": "WB-08 changes the OD-11 muster sentence for live plans and preserves its INFO label. P01-04 and X-DEC-04 repeat the same severity correction, which adds INFO to the matching decision row and leaves the muster rule intact.",
+    "file": "",
+    "lines": "",
+    "combined": ""
+  },
+  {
+    "case": "008",
+    "ids": [
+      "WB-31",
+      "X-DEC-04",
+      "P01-04"
+    ],
+    "verdict": "TOGETHER",
+    "what": "WB-31 corrects the status of OD-18, while X-DEC-04 and P01-04 both append the same INFO label to the live-effect cell. Apply these distinct changes in a single row and leave the recommended answer unchanged.",
+    "file": "docs/reference/04_DECISIONS_AND_LESSONS.md",
+    "lines": "266",
+    "combined": "| OD-18 | Explanation provider | Open (bundle key `explanations.bcai_approval`; gap OD-18, INFO) | Deterministic explanations (`FOCUS_LLM_PROVIDER=none`) (gap INFO) | An approved https endpoint returning the `focus-explain-v1` contract, validated like any provider |"
+  },
+  {
+    "case": "009",
+    "ids": [
+      "SO-06",
+      "P02-14",
+      "P06-01",
+      "P07-05",
+      "P01-05",
+      "SO-07",
+      "P16-09",
+      "SO-02"
+    ],
+    "verdict": "DISAGREE",
+    "what": "The four copies of rule 9 agree on order 14 for economics and 16 for incumbent, and the context, gap call and multi-section mapping match. P02-14’s proposed comment after prompt 02 line 105 nevertheless says every section is written by one step, while the shared rule and the edits to prompts 11 and 12 have graph_parts write graph and quality reissue it. Say “Each section has one originating step. A step may write multiple sections, and `quality` reissues `graph` with materialized edges” and retain P16-09’s per-purpose incumbent reference. In all four copies of rule 9 put graph.propagate after materialize and before check_phase_model as in prompt 12 lines 319–320.",
+    "file": "",
+    "lines": "",
+    "combined": ""
+  },
+  {
+    "case": "010",
+    "ids": [
+      "R09a-13",
+      "P01-05"
+    ],
+    "verdict": "SAME",
+    "what": "R09a-13 is the OD-20 and OD-21 subset of P01-05’s stale catalogue range. Both give identical replacements for page 09 lines 169–170 and 896. Retain P01-05’s additional DecisionRef schema description and prompt 06 edits.",
+    "file": "",
+    "lines": "",
+    "combined": ""
+  }
+]

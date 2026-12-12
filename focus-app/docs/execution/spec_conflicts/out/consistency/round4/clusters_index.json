@@ -1,0 +1,486 @@
+[
+ {
+  "case": "001",
+  "ids": [
+   "SO-07",
+   "P01-04",
+   "P01-05",
+   "P01-20",
+   "P06-01",
+   "P06-05",
+   "P11-10",
+   "P12-12"
+  ],
+  "asks": [
+   "round 3: sent to a reconciling judge (MUST_AGREE, ids SO-07, P01-04, P01-05, P01-20, P06-01, P06-05, P11-10, P12-12): ROUND 3 FOUND WHAT FOLLOWS, AND THE DIFFERENCES WENT TO A RECONCILING JUDGE. Check against the rulings and corrections NOW in force that it is settled: every line named has ONE text, no correction rests on something another entry removes, and no entry takes an alternative that an open owner question leaves open. Answer DISAGREE if any part is still open. ROUND 3: JUDGES ASKED FOR AGREEMENT AND THE RULINGS DO NOT AGREE: SO-07 makes stage 06 raise the open decisions of all three bundles of the policy set (24 gaps), but P01-20 item (6) adds a prompt-06 test expecting 'exactly one POLICY-scope ReadinessGap per open decision of the active policy', which in prompt 06 is ctx.policy, the planning bundle (14 gaps); P01-20's row must say the policy set. SAME: P12-12 is the same root and a subset of P06-01's correction (prompt 06 lines 66 and 228-229), and SO-07's page-09 edit of lines 169/896 repeats what the one combined P01-04/P01-05 text already does, so it is dropped. TOGETHER: prompt 06 line 66 (P06-01/P12-12 delete propagate; P11-10 rewrites the whole row but keeps open_decision_gaps(policy, mode), which would undo SO-07's policy_set), line 67 (P06-05 adds settings; SO-07 passes policy_set at line 168 but never adds the field), line 168 (SO-07 + P06-05), line 224 (SO-07 + P01-05 comment), lines 228-229 (P06-01 deletes, P12-12 leaves a comment) and prompt 01 lines 130-131 (P01-04 + SO-07). Also SO-07's optional 'add INFO to OD-15/OD-17' would contradict P01-04's fixed result list (BLOCKS_EXECUTABLE by the rule for OD-15 and OD-17); drop it or decide it once."
+  ]
+ },
+ {
+  "case": "002",
+  "ids": [
+   "WB-07",
+   "P01-04",
+   "R09a-13",
+   "X-DEC-04",
+   "P01-05"
+  ],
+  "asks": [
+   "round 3: edits of the same lines, to apply as one (APPLY_TOGETHER, ids WB-07, P01-04, R09a-13, X-DEC-04, P01-05): ROUND 3 FOUND WHAT FOLLOWS; SINCE THEN P01-04, P01-05 HAVE BEEN RULED ON AGAIN. Check it against the rulings and corrections now in force (TOGETHER with the one combined text if the edits still meet in the same lines; AGREE if they no longer touch; DISAGREE if they now contradict). THEN: WB-07's own ruling, which is not reconciled, rewrites 169-170 as 'scope `POLICY`, effect per decision: `INFO` where the policy bundle's live-effect text says so, else `BLOCKS_EXECUTABLE` (03 section 5)'. It changes only the effect cell of 896, to 'BLOCKS_EXECUTABLE or INFO per decision (03 section 5)', and leaves the code cell `OD-02` … `OD-19`. The reconciled combined edit of P01-04/R09a-13/X-DEC-04/P01-05 replaces the whole parenthesis on 169-170 with different text ('every id in a policy bundle's `open_decisions` list, `OD-nn` and `DEC-nn` alike ... effect = the class named in the decision's `live_effect` text, `BLOCKS_EXECUTABLE` when it names none; detail = that text'). It also rewrites the whole 896 row, including the code cell, which then lists OD-20/OD-21 and the DEC ids. The combined edit says it 'replaces the page-09 part of WB-07', but WB-07's row and its detail entry still give WB-07's own text for these lines. Applying both edits each line twice; the second finds its old text gone. COMBINED EDIT THEN PROPOSED: Apply only the combined P01-04/R09a-13/X-DEC-04/P01-05 text on 09 lines 169-170 and 896, and mark WB-07's page-09 part as superseded in WB-07's entry. The two say the same thing about the effect, but the combined text also fixes the incomplete id range. WB-07's 04 edits are word for word the same as X-DEC-04's and are applied once.",
+   "round 3: a checker said these are one difference, reported from two places (SAME_DIFFERENCE, ids P01-04, WB-07, X-DEC-04, P01-05, R09a-13): ROUND 3 FOUND WHAT FOLLOWS; SINCE THEN P01-04, P01-05 HAVE BEEN RULED ON AGAIN. Check it against the rulings and corrections now in force (TOGETHER with the one combined text if the edits still meet in the same lines; AGREE if they no longer touch; DISAGREE if they now contradict). THEN: a judge and the checker say these are one difference: P01-04, X-DEC-04, P01-05 and R09a-13 now carry one identical text for 09 lines 169-170 and row 896, and P01-04 and X-DEC-04 carry WB-07's page-04 edit word for word; the 04 edit is applied once. But WB-07's correction (ruling PARTLY) still lists its own page-09 edit, worded differently ('INFO where the bundle says so, else BLOCKS_EXECUTABLE (03 section 5)'; row 896 effect cell only, keeping the 'OD-02 … OD-19' range); the same substance, but only one text can be applied, so TOGETHER: apply the combined text below and drop WB-07's page-09 part, as the reconciling judge said. More seriously, the ids hold two duplicated differences: X-DEC-04, P01-04 and WB-07 (with X-POL-10) are one difference (effect class; see case 004), and R09a-13 is by its own judge's words the OD-20/OD-21 part of P01-05 (see case 003); fold them."
+  ]
+ },
+ {
+  "case": "003",
+  "ids": [
+   "R09a-13",
+   "X-DEC-04",
+   "P01-04",
+   "P01-05"
+  ],
+  "asks": [
+   "round 3: a checker said these are one difference, reported from two places (SAME_DIFFERENCE, ids R09a-13, X-DEC-04, P01-04, P01-05): ROUND 3 FOUND WHAT FOLLOWS; SINCE THEN P01-04, P01-05 HAVE BEEN RULED ON AGAIN. Check it against the rulings and corrections now in force (TOGETHER with the one combined text if the edits still meet in the same lines; AGREE if they no longer touch; DISAGREE if they now contradict). THEN: a judge and the checker say these are one difference: The common question (do DEC-nn open decisions raise live gaps) is now decided one way in all four: yes, 24 ids, and all four carry one identical text for 09 lines 169-170 and row 896, to be applied once; no entry rests on something another removes. R09a-13 and P01-05 are one difference: the same stale range 'OD-02 … OD-19' on 09 line 169 and row 896, the same correction, and R09a-13's final judge calls it 'the OD-20/OD-21 part of P01-05'; fold R09a-13 into P01-05 (which also carries the schema description and prompt 06 edits). X-DEC-04 and P01-04 are likewise one difference (case 004)."
+  ]
+ },
+ {
+  "case": "004",
+  "ids": [
+   "WB-07",
+   "P01-04",
+   "P01-05",
+   "X-DEC-04"
+  ],
+  "asks": [
+   "round 3: edits of the same lines, to apply as one (APPLY_TOGETHER, ids WB-07, P01-04, P01-05, X-DEC-04): ROUND 3 FOUND WHAT FOLLOWS; SINCE THEN P01-04, P01-05 HAVE BEEN RULED ON AGAIN. Check it against the rulings and corrections now in force (TOGETHER with the one combined text if the edits still meet in the same lines; AGREE if they no longer touch; DISAGREE if they now contradict). THEN: P01-04, P01-05 and X-DEC-04 (with R09a-13) carry ONE combined edit of 09 lines 169-170 and 896. It makes every id in a bundle's open_decisions list, OD-nn and DEC-nn, a POLICY gap whose effect is the class named in its live_effect text. Their text says it 'also replaces the page-09 part of WB-07'. WB-07's own correction is unchanged in the register and still rewrites the same two passages differently ('scope `POLICY`, effect per decision: `INFO` where ... else `BLOCKS_EXECUTABLE` (03 section 5)'; line 896 effect cell 'BLOCKS_EXECUTABLE or INFO per decision'), and it keeps the range `OD-02` … `OD-19`. Applied as recorded, the lines would be edited twice with different text. WB-07's edit of 04 lines 243-244 and 259-267 is identical to the combined edit and is no problem. COMBINED EDIT THEN PROPOSED: Remove the 09 lines 169-170 and 896 part from WB-07's correction (or replace it with a pointer to the combined edit), so that the combined text of P01-04/P01-05/X-DEC-04/R09a-13 is the only one."
+  ]
+ },
+ {
+  "case": "005",
+  "ids": [
+   "P01-04",
+   "SO-07"
+  ],
+  "asks": [
+   "Follow-up on neighboring edits and elapsed-time checks (MUST_AGREE, ids P01-04, SO-07): Check the combined rule on prompt 01 lines 130–131 and the labels for OD-15 and OD-17."
+  ]
+ },
+ {
+  "case": "006",
+  "ids": [
+   "X-DEC-04",
+   "WB-07",
+   "P01-04"
+  ],
+  "asks": [
+   "round 3: a checker said these are one difference, reported from two places (SAME_DIFFERENCE, ids X-DEC-04, WB-07, P01-04): ROUND 3 FOUND WHAT FOLLOWS; SINCE THEN P01-04 HAS BEEN RULED ON AGAIN. Check it against the rulings and corrections now in force (TOGETHER with the one combined text if the edits still meet in the same lines; AGREE if they no longer touch; DISAGREE if they now contradict). THEN: a judge and the checker say these are one difference: All three (and X-POL-10, already folded into WB-07) record one difference: the flat BLOCKS_EXECUTABLE class for open-decision gaps on pages 09/04 against the per-decision class in the bundles and registry section 5, and all rule for the bundle class (P01-04 side A and X-DEC-04/WB-07 side B are each the bundle side; matter HISTORY in all). X-DEC-04's page-04 edit is now WB-07's version (243-244 rewritten, six rows incl. OD-19), and X-DEC-04 and P01-04 carry identical 09 and 04 texts; fold into one entry (P01-04 also carries the prompt 01 edits). WB-07's correction still holds a stale differently-worded page-09 edit that must be dropped in favour of the combined text (TOGETHER, text below)."
+  ]
+ },
+ {
+  "case": "007",
+  "ids": [
+   "WB-08",
+   "P01-04",
+   "X-DEC-04"
+  ],
+  "asks": [
+   "round 3: a checker said these are one difference, reported from two places (SAME_DIFFERENCE, ids WB-08, P01-04, X-DEC-04): ROUND 3 FOUND WHAT FOLLOWS; SINCE THEN P01-04 HAS BEEN RULED ON AGAIN. Check it against the rulings and corrections now in force (TOGETHER with the one combined text if the edits still meet in the same lines; AGREE if they no longer touch; DISAGREE if they now contradict). THEN: a judge and the checker say these are one difference: The round-1 conflict is gone: P01-04 and X-DEC-04 now carry the identical combined text for 09_DATA_SOURCES.md lines 169-170 and row 896 (every bundle open_decisions id, OD-nn and DEC-nn; class named in the live_effect text, BLOCKS_EXECUTABLE when none), and the identical 04 edit (lines 243-244 rule; ' (gap INFO)' on rows 259, 260, 262, 264, 266, 267, apply once). WB-08 rewrites only the OD-11 sentence in rebuild-v1.json line 1219 and 03 line 400 and keeps 'Gap OD-11 (scope POLICY, INFO)', so under P01-04's class rule OD-11 is INFO, which matches the ' (gap INFO)' that is appended to 04 line 259; nothing WB-08 relies on is removed. The only leftover is that P01-04's earlier reason still reads X-05 as limited to OD-02/03/05/08, while WB-08 reads it as general. That changes no outcome, and the reconciling text says the two rulings do not collide. But X-DEC-04 and P01-04 are one difference: the same root cause (09's flat BLOCKS_EXECUTABLE against the class stated in the bundles), the same correction, and X-DEC-04's own final judge says 'It is the same difference as P01-04'. Fold X-DEC-04 into P01-04 and keep P01-04's correction, which is the larger one (it adds prompt 01 lines 89 and 130-131)."
+  ]
+ },
+ {
+  "case": "008",
+  "ids": [
+   "WB-31",
+   "X-DEC-04",
+   "P01-04"
+  ],
+  "asks": [
+   "round 3: a checker said these are one difference, reported from two places (SAME_DIFFERENCE, ids WB-31, X-DEC-04, P01-04): ROUND 3 FOUND WHAT FOLLOWS; SINCE THEN P01-04 HAS BEEN RULED ON AGAIN. Check it against the rulings and corrections now in force (TOGETHER with the one combined text if the edits still meet in the same lines; AGREE if they no longer touch; DISAGREE if they now contradict). THEN: a judge and the checker say these are one difference: X-DEC-04 and P01-04 are one difference (see case 006): fold X-DEC-04 into P01-04. On the question asked, there is no conflict in substance: WB-31 changes the Status cell of 04 line 266 and the shared X-DEC-04/P01-04 edit appends ' (gap INFO)' to the Live-effect cell of the same line. Both must be applied as ONE edit of line 266, with the combined text given here. The result says INFO twice (once in the Status cell, once in the Live-effect cell). That repetition is harmless, but dropping ', INFO' from WB-31's Status text would be optional tidying."
+  ]
+ },
+ {
+  "case": "009",
+  "ids": [
+   "SO-06",
+   "P02-14",
+   "P06-01",
+   "P07-05",
+   "P01-05",
+   "SO-07",
+   "P16-09",
+   "SO-02"
+  ],
+  "asks": [
+   "round 3: sent to a reconciling judge (MUST_AGREE, ids SO-06, P02-14, P06-01, P07-05, P01-05, SO-07, P16-09, SO-02): ROUND 3 FOUND WHAT FOLLOWS, AND THE DIFFERENCES WENT TO A RECONCILING JUDGE. Check against the rulings and corrections NOW in force that it is settled: every line named has ONE text, no correction rests on something another entry removes, and no entry takes an alternative that an open owner question leaves open. Answer DISAGREE if any part is still open. ROUND 3: JUDGES ASKED FOR AGREEMENT AND THE RULINGS DO NOT AGREE: SO-06 fixes the integer step orders as economics 14 and incumbent 16, but P16-09 adds to prompt 16 'Admission step `incumbent` (order 14, prompt 11 section 6.1 ...)', taking the position in prompt 11's build list (step 14) as the order; it would tie with economics, so P16-09 must say order 16. SAME: SO-02's correction (prompt 06 line 67 StepResult with a mapping of sections, line 227 ctx.sections.update) is already part of P02-14's correction in other words; fold SO-02 into P02-14. TOGETHER: rule 9 of prompt 06 (lines 107-111) is edited by P16-09 (line 107), P06-01 (108-109), P02-14 and SO-06 (109-110: P02-14's numbers are stage numbers, SO-06's are orders, and they do not conflict), and needs one combined text; line 224 needs the SO-07 + P01-05 text of case 001. P07-05 (prompt 10 order 10, prompt 07) agrees with SO-06."
+  ]
+ },
+ {
+  "case": "010",
+  "ids": [
+   "R09a-13",
+   "P01-05"
+  ],
+  "asks": [
+   "round 3: a checker said these are one difference, reported from two places (SAME_DIFFERENCE, ids R09a-13, P01-05): ROUND 3 FOUND WHAT FOLLOWS; SINCE THEN P01-05 HAS BEEN RULED ON AGAIN. Check it against the rulings and corrections now in force (TOGETHER with the one combined text if the edits still meet in the same lines; AGREE if they no longer touch; DISAGREE if they now contradict). THEN: a judge and the checker say these are one difference: Both have the same root cause: the stale range 'OD-02 … OD-19' on 09_DATA_SOURCES.md line 169 and row 896. Both now carry the identical combined replacement text, and R09a-13's final judge says R09a-13 'is the OD-20/OD-21 part of P01-05 (same range, same two places)'. The recommended sides agree (09 is the stale side in each; the sides are only listed in the opposite order). P01-05's correction is the larger one: it adds the schema description of 04_focus_source_runs.yaml line 137 (then a regenerate) and prompt 06 lines 224 and 267. So fold R09a-13 into P01-05 and keep P01-05's correction."
+  ]
+ },
+ {
+  "case": "011",
+  "ids": [
+   "P01-05",
+   "SO-07"
+  ],
+  "asks": [
+   "Follow-up on neighboring edits and elapsed-time checks (MUST_AGREE, ids P01-05, SO-07): Compare the complete call at prompt 06 line 224 and its coverage of shared DEC-31."
+  ]
+ },
+ {
+  "case": "012",
+  "ids": [
+   "SO-02",
+   "P02-14",
+   "P07-05",
+   "P06-01",
+   "P11-10",
+   "P12-12",
+   "P12-13",
+   "SO-07"
+  ],
+  "asks": [
+   "round 3: a checker said these are one difference, reported from two places (SAME_DIFFERENCE, ids SO-02, P02-14, P07-05, P06-01, P11-10, P12-12, P12-13, SO-07): ROUND 3 FOUND WHAT FOLLOWS; SINCE THEN P02-14, P06-01, P11-10, P12-12, P12-13, SO-02, SO-07 HAVE BEEN RULED ON AGAIN. Check it against the rulings and corrections now in force (TOGETHER with the one combined text if the edits still meet in the same lines; AGREE if they no longer touch; DISAGREE if they now contradict). THEN: a judge and the checker say these are one difference: SO-02 only repeats an edit P02-14 already makes. P02-14's reconciled ruling takes in the same root cause as its point (2): a single-section StepResult at prompt 06 lines 67/227, while rule 9 and the payload need two sections per step. It then rewrites both lines in the same direction, so SO-02 should be folded into P02-14 and P02-14's wording used ('one entry per snapshot section the step writes, usually one' rather than 'one or more payload sections'; line 227 keeps '; ctx.gaps += result.gaps'). Within the cluster P12-12 is also the same difference as P06-01: prompt 06's own propagate after all steps against stage 11's propagate inside stage 12, with P06-01's correction as the superset. P11-10 and P12-13 carry one identical correction and are one difference too. The rest must be applied as one combined edit (see combined), which settles the following. Line 66: P11-10's full-row text would undo SO-07's 'open_decision_gaps(policy_set, mode)', so the row must carry both. Lines 108-110: P06-01 and P02-14 both rewrite rule 9 and meet on line 109. Lines 228-229: P06-01 deletes and P12-12 replaces with a comment; use one. No two rulings decide a question differently. Note: SO-07 adds policy_set to AdmissionContext at line 168 but not to the field list on line 67."
+  ]
+ },
+ {
+  "case": "013",
+  "ids": [
+   "P02-14",
+   "SO-02",
+   "P06-05",
+   "SO-07"
+  ],
+  "asks": [
+   "Follow-up on neighboring edits and elapsed-time checks (MUST_AGREE, ids P02-14, SO-02, P06-05, SO-07): Give one prompt 06 row 67 and constructor 168 with settings, policy set, registered step names and multi-section result."
+  ]
+ },
+ {
+  "case": "014",
+  "ids": [
+   "SO-02",
+   "P02-14"
+  ],
+  "asks": [
+   "Follow-up on neighboring edits and elapsed-time checks (MUST_AGREE, ids SO-02, P02-14): Check that section updates are the same, applying once."
+  ]
+ },
+ {
+  "case": "015",
+  "ids": [
+   "P02-27",
+   "P19-05",
+   "P15-17",
+   "P02-26"
+  ],
+  "asks": [
+   "Follow-up on neighboring edits and elapsed-time checks (MUST_AGREE, ids P02-27, P19-05, P15-17, P02-26): Compare the added until parameter and the neighboring protocols at prompt 02 lines 196–197."
+  ]
+ },
+ {
+  "case": "016",
+  "ids": [
+   "P02-26",
+   "P15-17"
+  ],
+  "asks": [
+   "round 3: a checker said these are one difference, reported from two places (SAME_DIFFERENCE, ids P02-26, P15-17): ROUND 3 FOUND WHAT FOLLOWS; SINCE THEN P15-17 HAS BEEN RULED ON AGAIN. Check it against the rulings and corrections now in force (TOGETHER with the one combined text if the edits still meet in the same lines; AGREE if they no longer touch; DISAGREE if they now contradict). THEN: a judge and the checker say these are one difference: Both have one root cause: callers name schedule/optimize, which stages 15 and 17 never build, instead of stage 17's orchestrator.plan over stage 15's MaxOptimizer.run. Both also quote the same side B, prompts/20 line 35. Every line P02-26 edits (prompts/02 lines 196-197, prompts/20 lines 35 and 188, prompts/29 line 47) carries the same text, word for word, in P15-17. P15-17 adds only prompts/15 line 452, which it shares with P17-01. Fold P02-26 into P15-17, whose corrections cover both. The folded entry needs one recommended-reading label: P02-26 says NEITHER and P15-17 says A, but in substance both mean plan() over run()."
+  ]
+ },
+ {
+  "case": "017",
+  "ids": [
+   "P15-17",
+   "P17-01",
+   "P02-26"
+  ],
+  "asks": [
+   "round 3: a checker said these are one difference, reported from two places (SAME_DIFFERENCE, ids P15-17, P17-01, P02-26): ROUND 3 FOUND WHAT FOLLOWS; SINCE THEN P15-17 HAS BEEN RULED ON AGAIN. Check it against the rulings and corrections now in force (TOGETHER with the one combined text if the edits still meet in the same lines; AGREE if they no longer touch; DISAGREE if they now contradict). THEN: a judge and the checker say these are one difference: Both questions from round 1 are now settled. Prompts/29 line 47 has one text, orchestrator.plan(EngineContext.build(..., \"SCENARIO\", ...), ..., requested_mode=\"full\", ...), in both P15-17 and P02-26. Prompts/15 line 452 has one text, 'stage 20 calls stage 17's `plan` (over `run`)', in both P15-17 and P17-01. Prompts/20 lines 35 and 188 and prompts/02 lines 196-197 are identical in every entry that edits them, no correction rests on something another removes, and no owner question is open (needs_owner is false for all three). Only the folding remains: one root cause and identical corrections, and P15-17 holds the union. The recommended-reading labels (A, A and NEITHER, from different side pairs) should become one label in the folded entry."
+  ]
+ },
+ {
+  "case": "018",
+  "ids": [
+   "P15-17",
+   "P02-26",
+   "P17-01",
+   "P29-09"
+  ],
+  "asks": [
+   "round 3: a checker said these are one difference, reported from two places (SAME_DIFFERENCE, ids P15-17, P02-26, P17-01, P29-09): ROUND 3 FOUND WHAT FOLLOWS; SINCE THEN P15-17 HAS BEEN RULED ON AGAIN. Check it against the rulings and corrections now in force (TOGETHER with the one combined text if the edits still meet in the same lines; AGREE if they no longer touch; DISAGREE if they now contradict). THEN: a judge and the checker say these are one difference: All four have one root cause: consumers name schedule/optimize instead of stage 17's orchestrator.plan over stage 15's MaxOptimizer.run. Each line they edit carries one identical text: prompts/20 lines 35 and 188 (P15-17, P02-26, P17-01), prompts/29 line 47 (P15-17, P02-26, P29-09), prompts/02 lines 196-197 (P15-17, P02-26, P29-09, also P02-19 and P29-10) and prompts/15 line 452 (P15-17, P17-01). P29-09's old 'planning.plan' is now orchestrator.plan, and prompt 17 lines 59-65 confirm that module. Fold them into one entry, for example P15-17, whose correction is the union of the four. Their recommended-reading labels (A, NEITHER, A, B) differ only because their sides differ and should be restated once."
+  ]
+ },
+ {
+  "case": "019",
+  "ids": [
+   "P15-17",
+   "P29-09",
+   "P02-26"
+  ],
+  "asks": [
+   "round 3: a checker said these are one difference, reported from two places (SAME_DIFFERENCE, ids P15-17, P29-09, P02-26): ROUND 3 FOUND WHAT FOLLOWS; SINCE THEN P15-17 HAS BEEN RULED ON AGAIN. Check it against the rulings and corrections now in force (TOGETHER with the one combined text if the edits still meet in the same lines; AGREE if they no longer touch; DISAGREE if they now contradict). THEN: a judge and the checker say these are one difference: The round-1 conflict is resolved: all three now write the same callable, orchestrator.plan(...) over MaxOptimizer.run, word for word, into prompts/29 line 47 and prompts/02 lines 196-197. P15-17 and P02-26 also carry identical texts for prompts/20 lines 35 and 188. No line has two texts, and none of the three needs an owner decision. The three share one root cause (consumers name schedule/optimize, which stages 15/17 never build) and one correction set. P29-09's correction is a subset of the other two, and P15-17 adds only prompts/15 line 452, which P17-01 shares. So they should be folded into one entry, best under P15-17, which carries the fullest correction."
+  ]
+ },
+ {
+  "case": "020",
+  "ids": [
+   "P10-09",
+   "P02-27"
+  ],
+  "asks": [
+   "round 3: edits of the same lines, to apply as one (APPLY_TOGETHER, ids P10-09, P02-27): ROUND 3 FOUND WHAT FOLLOWS; SINCE THEN P02-27 HAS BEEN RULED ON AGAIN. Check it against the rulings and corrections now in force (TOGETHER with the one combined text if the edits still meet in the same lines; AGREE if they no longer touch; DISAGREE if they now contradict). THEN: Both rewrite the same protocol entry '`Calendar.eligible(line, shift, snapshot)\\n-> RuleDecision`'. P10-09 replaces only the part on line 192 with '`CalendarService.eligible(line, shift)` (built from the snapshot's calendars)' and keeps '-> RuleDecision' (which would leave the backticks unbalanced across the line break); P02-27 replaces the whole span with '`CalendarService.eligible(line, shift) -> RuleDecision` (prompt 10 §4.1)'. Same meaning (prompt 10's service), but two different texts for the same passage; they can only be applied as one edit. COMBINED EDIT THEN PROPOSED: One combined text: '`CalendarService.eligible(line, shift) -> RuleDecision` (prompt 10 §4.1; built from the snapshot's calendars)'.",
+   "round 3: a checker said these are one difference, reported from two places (SAME_DIFFERENCE, ids P10-09, P02-27): ROUND 3 FOUND WHAT FOLLOWS; SINCE THEN P02-27 HAS BEEN RULED ON AGAIN. Check it against the rulings and corrections now in force (TOGETHER with the one combined text if the edits still meet in the same lines; AGREE if they no longer touch; DISAGREE if they now contradict). THEN: DUPLICATE in prompts/02_CANONICAL_DOMAIN.md lines 192: Both replace '`Calendar.eligible(line, shift, snapshot) -> RuleDecision`' with '`CalendarService.eligible(line, shift) -> RuleDecision`' because stage 10 builds the service; P10-09 adds '(built from the snapshot's calendars)', P02-27 '(prompt 10 §4.1)'. SUGGESTED: One edit: '`CalendarService.eligible(line, shift) -> RuleDecision` (built from the snapshot's calendars; prompt 10 §4.1)'."
+  ]
+ },
+ {
+  "case": "021",
+  "ids": [
+   "SR-01",
+   "P02-28",
+   "P19-21",
+   "P20-10",
+   "P17-08"
+  ],
+  "asks": [
+   "Follow-up on neighboring edits and elapsed-time checks (MUST_AGREE, ids SR-01, P02-28, P19-21, P20-10, P17-08): Confirm elapsed comparisons have the same timestamps, precision and endpoint throughout the window."
+  ]
+ },
+ {
+  "case": "022",
+  "ids": [
+   "SL-03",
+   "SL-02",
+   "P03-19",
+   "P25-15"
+  ],
+  "asks": [
+   "round 3: edits of the same lines, to apply as one (APPLY_TOGETHER, ids SL-03, SL-02, P03-19, P25-15): ROUND 3 FOUND WHAT FOLLOWS; SINCE THEN SL-03 HAS BEEN RULED ON AGAIN. Check it against the rulings and corrections now in force (TOGETHER with the one combined text if the edits still meet in the same lines; AGREE if they no longer touch; DISAGREE if they now contradict). THEN: No conflict in substance: all four keep one frozen Services with fields settings, clock, repositories, policies (P03-19); SL-03's block reads services.repositories (SL-02), services.policies.gridiron (P03-19) and gp.live_confirmed, the property P25-15 adds to GridironPolicy in prompt 24 L63. But SL-02's prompt-25 companion fix (L222, 225, 227 'services.repo.' -> 'services.repositories.') and P25-15's 'prompts/25 line 223 unchanged' still stand as separate texts on lines that SL-03's block rewrites (L223 becomes 'not gp.live_confirmed'); they must be dropped in favour of the one block below. Prompt 29 edits do not meet (SL-02 L180/L183 services.repos; P03-19 L182/L184 services.policy, checked), and the prompt 03 L58, prompt 24 L63, page 12 and prompt 20 edits stand as proposed. COMBINED EDIT THEN PROPOSED: def run_closed_weeks(as_of, services, run_key) -> GridironReceipt:\n    gp = GridironPolicy.from_values(services.policies.gridiron.values)        # stage 24; Services carries the stage-01 PolicySet\n    if not services.settings.gridiron_enabled or not gp.enabled: return disabled()\n    receipt = GridironReceipt(as_of=as_of)\n    for league in services.repositories.active_leagues(services.settings.scope_key):\n        if league.mode != \"FIXTURE\" and not gp.live_confirmed:              # true only when gridiron.enabled carries authority owner_decision (stage 24, OD-20)\n            receipt.not_due.append((\"*\", \"GRIDIRON_LIVE_NOT_CONFIRMED\")); continue\n        season = services.repositories.open_season(league.id)\n        revise_frozen_weeks(services, league, season, as_of, receipt)         # §6.6, before advancing\n        for week in services.repositories.weeks(season.id, states=(\"UPCOMING\", \"OPEN\", \"RATING_FROZEN\", \"SIMULATED\")):\n            r = process_week(services, league, season, week, as_of, run_key=run_key)\n(this block replaces SL-02's prompt-25 rename and P25-15's 'line 223 unchanged'; if P03-19 is not applied the gp line reads 'gp = GridironPolicy.from_values(load_policy_set(servic"
+  ]
+ },
+ {
+  "case": "023",
+  "ids": [
+   "P06-01",
+   "P12-12",
+   "P12-13",
+   "P11-10",
+   "SO-07"
+  ],
+  "asks": [
+   "Follow-up on neighboring edits and elapsed-time checks (MUST_AGREE, ids P06-01, P12-12, P12-13, P11-10, SO-07): Compare the full prompt 06 row 66 and the propagation edit to reference 09 lines 159–161."
+  ]
+ },
+ {
+  "case": "024",
+  "ids": [
+   "P06-01",
+   "P12-12"
+  ],
+  "asks": [
+   "round 3: edits of the same lines, to apply as one (APPLY_TOGETHER, ids P06-01, P12-12): ROUND 3 FOUND WHAT FOLLOWS; SINCE THEN P06-01, P12-12 HAVE BEEN RULED ON AGAIN. Check it against the rulings and corrections now in force (TOGETHER with the one combined text if the edits still meet in the same lines; AGREE if they no longer touch; DISAGREE if they now contradict). THEN: Both record the same difference (prompt 06 runs its own `propagate` after all admission steps; stage 11's `graph.propagate` runs inside the stage-12 step) and both delete '`propagate(book, hard_edges, topo_order)`;' from line 66. For lines 228-229 P06-01 deletes the two lines 'if \"graph\" in ctx.sections:' / 'propagate(...)', while P12-12 replaces them with the comment '# propagate runs inside the build order (prompt 11 §6.1 step 12; signature prompt 11 §4.1)'. P06-01 folds P11-11 but not P12-12, and P11-10/P12-13 combine their line-66 row only with P12-12, so the same lines are edited twice with different results. COMBINED EDIT THEN PROPOSED: One edit: apply P06-01's full correction (it also fixes lines 108-109, 169 and 245-247, which P12-12 misses) and replace lines 228-229 by P12-12's single comment line rather than deleting them; the line-66 row is the combined row given in P11-10/P12-13 (which already omits propagate).",
+   "round 3: a checker said these are one difference, reported from two places (SAME_DIFFERENCE, ids P06-01, P12-12): ROUND 3 FOUND WHAT FOLLOWS; SINCE THEN P06-01, P12-12 HAVE BEEN RULED ON AGAIN. Check it against the rulings and corrections now in force (TOGETHER with the one combined text if the edits still meet in the same lines; AGREE if they no longer touch; DISAGREE if they now contradict). THEN: DUPLICATE in prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md lines 66, 228-229: Both remove stage 06's own `propagate(book, hard_edges, topo_order)`, deleting it from the readiness.py cell on line 66 and removing the post-loop call on lines 228-229, because propagation is stage 11's `graph.propagate` run in the prompt 11 §6.1 build order. It is the same difference (where disposition propagation runs) and was not folded. The only textual difference is that P06-01 deletes lines 228-229, while P12-12 replaces them with the comment '# propagate runs inside the build order (prompt 11 §6.1 step 12; signature prompt 11 §4.1)'. SUGGESTED: Fold P12-12 into P06-01, which also covers lines 108-109, 169 and 245-247 and page 09 line 159. Optionally keep P12-12's comment in place of the deleted lines."
+  ]
+ },
+ {
+  "case": "025",
+  "ids": [
+   "P06-03",
+   "P11-10",
+   "P12-13"
+  ],
+  "asks": [
+   "round 3: a checker said these are one difference, reported from two places (SAME_DIFFERENCE, ids P06-03, P11-10, P12-13): ROUND 3 FOUND WHAT FOLLOWS; SINCE THEN P11-10, P12-13 HAVE BEEN RULED ON AGAIN. Check it against the rulings and corrections now in force (TOGETHER with the one combined text if the edits still meet in the same lines; AGREE if they no longer touch; DISAGREE if they now contradict). THEN: a judge and the checker say these are one difference: The concern did not come true: P06-03's text for prompt 06 lines 311-313 now says 'the final `DispositionBook` after `propagate`', the name P11-10/P12-13 keep, and P11-10/P12-13 rewrite prompt 12 l.196 to the same 'final `DispositionBook` after `propagate`', so P06-03 agrees with them. But P11-10 and P12-13 are one and the same difference (one root: prompts 11/12 name JobReasons while prompt 06 builds DispositionBook) with a word-for-word identical correction (prompt 06 l.66 row combined with P12-12, prompt 11 l.55-57/114/123-124/423-431/505/511/571-573, prompt 12 l.51/196); both rulings say so and should be folded into one entry. P06-03 is a distinct difference (who writes the S05 disposition columns) and is not part of the fold."
+  ]
+ },
+ {
+  "case": "026",
+  "ids": [
+   "P09-01",
+   "P09-02"
+  ],
+  "asks": [
+   "round 3: sent to a reconciling judge (MUST_AGREE, ids P09-01, P09-02): ROUND 3 FOUND WHAT FOLLOWS, AND THE DIFFERENCES WENT TO A RECONCILING JUDGE. Check against the rulings and corrections NOW in force that it is settled: every line named has ONE text, no correction rests on something another entry removes, and no entry takes an alternative that an open owner question leaves open. Answer DISAGREE if any part is still open. ROUND 3: JUDGES ASKED FOR AGREEMENT AND THE RULINGS DO NOT AGREE: Both corrections edit prompts/09 lines 174-176 and 442, and they still give different texts. P09-01 ends the 174-176 replacement with 'until the owner answers OD-22' and writes '(live effect: OD-22)' on line 442. P09-02 gives 'until the owner answers question Q25 of `04_DECISIONS_AND_LESSONS.md` §8' and '(live effect: owner question Q25, `04` §8)'. P09-01 also still says that P09-02 'adds the OD-22 row to docs/reference/04', a row P09-02 has withdrawn, so that correction rests on something another entry removes. To fix it, put P09-02's Q25 wording into P09-01's two shared lines and its closing sentence; the other edits of P09-01 (lines 265, 423 and 470, prompts/06 line 437, the comment in 11_durations.sql lines 6-7) do not conflict."
+  ]
+ },
+ {
+  "case": "027",
+  "ids": [
+   "P11-10",
+   "P12-13",
+   "P12-12"
+  ],
+  "asks": [
+   "round 3: a checker said these are one difference, reported from two places (SAME_DIFFERENCE, ids P11-10, P12-13, P12-12): ROUND 3 FOUND WHAT FOLLOWS; SINCE THEN P11-10, P12-12, P12-13 HAVE BEEN RULED ON AGAIN. Check it against the rulings and corrections now in force (TOGETHER with the one combined text if the edits still meet in the same lines; AGREE if they no longer touch; DISAGREE if they now contradict). THEN: a judge and the checker say these are one difference: P11-10 and P12-13 are one difference with a word-for-word identical correction (see case 092) and should be folded into one entry. With P12-12 there is no conflict in substance but a TOGETHER: both rewrite the prompt 06 line 66 readiness.py row (P11-10/P12-13 extend the DispositionBook interface, P12-12 deletes '`propagate(book, hard_edges, topo_order)`; '); the combined row already given in the P11-10/P12-13 correction applies both changes correctly (checked against the current line 66), and P12-12's separate lines 228-229 edit is untouched. The rulings also fit: P12-12 moves propagate to prompt 11's signature, whose `reasons` parameter P11-10/P12-13 retype to DispositionBook."
+  ]
+ },
+ {
+  "case": "028",
+  "ids": [
+   "P11-10",
+   "P12-13"
+  ],
+  "asks": [
+   "round 3: a checker said these are one difference, reported from two places (SAME_DIFFERENCE, ids P11-10, P12-13): ROUND 3 FOUND WHAT FOLLOWS; SINCE THEN P11-10, P12-13 HAVE BEEN RULED ON AGAIN. Check it against the rulings and corrections now in force (TOGETHER with the one combined text if the edits still meet in the same lines; AGREE if they no longer touch; DISAGREE if they now contradict). THEN: a judge and the checker say these are one difference: Both third readings name the same root: prompts 11 and 12 use a 'JobReasons' accumulator, while prompt 06 builds a 'DispositionBook'. Both carry the identical recommendation (B), basis and six-part correction: the prompt 06 line 66 row combined with P12-12, prompts/11 lines 55-57, 114, 123-124, 423-431, 505, 511 and 571-573, and prompts/12 lines 51 and 196. They should be folded into one entry so the correction is applied once. The combined line-66 edit with P12-12 is already given inside that shared correction."
+  ]
+ },
+ {
+  "case": "029",
+  "ids": [
+   "P12-13",
+   "P12-12"
+  ],
+  "asks": [
+   "round 3: edits of the same lines, to apply as one (APPLY_TOGETHER, ids P12-13, P12-12): ROUND 3 FOUND WHAT FOLLOWS; SINCE THEN P12-12, P12-13 HAVE BEEN RULED ON AGAIN. Check it against the rulings and corrections now in force (TOGETHER with the one combined text if the edits still meet in the same lines; AGREE if they no longer touch; DISAGREE if they now contradict). THEN: There is no conflict in substance: P12-12 moves propagate out of readiness.py into stage 11's build order, and P12-13 widens prompt 06's DispositionBook (writes that return bool, plus read queries) for prompt 11's propagate to call. Both edit prompts/06 line 66: P12-12 deletes '`propagate(book, hard_edges, topo_order)`; ', and P12-13 rewrites the DispositionBook list and already gives the combined row. Checked against the current line 66, that combined row is the current text with exactly those two changes. P11-10 (same as P12-13) uses the same row. P12-12's edit at lines 228-229 and P12-13's renames in prompts 11/12 do not overlap. COMBINED EDIT THEN PROPOSED: | `focus/data/readiness.py` | `Gap` (code, scope, effect, dataset, decision_ref, line, entity_key, detail); `GAP_CATALOG: Mapping[str, GapSpec]` (exactly §8 of the reference); `DispositionBook` (reasons kept per job and class in insertion order; `add(job, disposition, reason) -> bool`, `flag_executable_only(job, reason) -> bool`, `flag_conditional(job, reason) -> bool` (each True when the job's reason set grew), `final(job)`; read queries `unschedulable(job)` (the job has a QUARANTINED, EXCLUDED or BLOCKED reason, `09_DATA_SOURCES.md` §2.7), `executable_only_any(job)`, `conditional_any(job)`), precedence `VERIFIED_COMPLETE > EXCLUDED > QUARANTINED > BLOCKED > ADMITTED`; `open_decision_gaps(policy, mode) -> list[Gap]`; `sequence(gaps) -> list[ReadinessGapRow]` |"
+  ]
+ },
+ {
+  "case": "030",
+  "ids": [
+   "P15-17",
+   "P18-08"
+  ],
+  "asks": [
+   "round 3: sent to a reconciling judge (MUST_AGREE, ids P15-17, P18-08): ROUND 3 FOUND WHAT FOLLOWS, AND THE DIFFERENCES WENT TO A RECONCILING JUDGE. Check against the rulings and corrections NOW in force that it is settled: every line named has ONE text, no correction rests on something another entry removes, and no entry takes an alternative that an open owner question leaves open. Answer DISAGREE if any part is still open. ROUND 3: JUDGES ASKED FOR AGREEMENT AND THE RULINGS DO NOT AGREE: The loose end is still open, and the two corrections give FINAL validation in stage 20 two owners. P15-17 rewrites prompts/20 line 188 (schedule_executable) to call orchestrator.plan(...) -> (CandidatePlan, ValidationReceipt, PlanningDecision), which FINAL-validates (prompts/17 lines 65-66). It leaves line 189 to P18-08, whose validate_executable step runs a second validation.validate(snapshot, policy, candidate, purpose=\"EXECUTABLE\", kind=\"FINAL\", incumbent=...), and prompt 19's publish line 107 (P18-08/P18-10) runs a third. Neither ruling says which FINAL receipt counts, and plan()'s receipt is dropped from line 188's output column. One of the two must decide it: line 189 either records/reuses the receipt from plan() or is dropped, or line 188 says the receipt from plan() is provisional. Q03-03, which requires the recorded FINAL receipt to carry the sha of the staged bytes, points to publish as the owner."
+  ]
+ },
+ {
+  "case": "031",
+  "ids": [
+   "P15-17",
+   "Q03-03",
+   "P19-23",
+   "P18-08",
+   "P19-05"
+  ],
+  "asks": [
+   "Follow-up on neighboring edits and elapsed-time checks (MUST_AGREE, ids P15-17, Q03-03, P19-23, P18-08, P19-05): Check FINAL, DETACHED, READBACK roles and byte hash, including the forecast step. Give combined wording for prompt 20 lines 189–190 and reference 10 steps 3 and 8."
+  ]
+ },
+ {
+  "case": "032",
+  "ids": [
+   "SM-01",
+   "P15-18"
+  ],
+  "asks": [
+   "round 3: sent to a reconciling judge (MUST_AGREE, ids SM-01, P15-18): ROUND 3 FOUND WHAT FOLLOWS, AND THE DIFFERENCES WENT TO A RECONCILING JUDGE. Check against the rulings and corrections NOW in force that it is settled: every line named has ONE text, no correction rests on something another entry removes, and no entry takes an alternative that an open owner question leaves open. Answer DISAGREE if any part is still open. ROUND 3: JUDGES ASKED FOR AGREEMENT AND THE RULINGS DO NOT AGREE: The conflict is in the wording, not the substance, but it is still there. SM-01's correction still says 'Keep prompts/18_INDEPENDENT_VALIDATOR.md lines 96-97 and 100-103 as they are', while P15-18 edits line 100 (R18.6: 'neutral seed (`GATE_CHECKS`), economic redispatch' -> 'neutral seed (`GATE_CHECKS`), both repair decodes, economic redispatch'). Applied literally, SM-01's keep clause would block or undo P15-18's insertion. SM-01 needs only the E_COMMITMENT/READBACK rule (lines 96-97, and the FINAL/READBACK clauses on lines 102-103), so its keep clause should read 'lines 96-97 and 102-103 (line 100 changes only by P15-18's insertion of the repair decodes)'."
+  ]
+ },
+ {
+  "case": "033",
+  "ids": [
+   "SO-05",
+   "P25-10",
+   "Q08-08",
+   "SL-03",
+   "X-MOD-24",
+   "P20-02",
+   "R12b-02",
+   "SO-04"
+  ],
+  "asks": [
+   "round 3: sent to a reconciling judge (MUST_AGREE, ids SO-05, P25-10, Q08-08, SL-03, X-MOD-24, P20-02, R12b-02, SO-04): ROUND 3 FOUND WHAT FOLLOWS, AND THE DIFFERENCES WENT TO A RECONCILING JUDGE. Check against the rulings and corrections NOW in force that it is settled: every line named has ONE text, no correction rests on something another entry removes, and no entry takes an alternative that an open owner question leaves open. Answer DISAGREE if any part is still open. ROUND 3: JUDGES ASKED FOR AGREEMENT AND THE RULINGS DO NOT AGREE: SO-05 makes TriggerKind depend on the caller (PIPELINE from the gridiron_week step, COMMAND from the CLI or a gridiron_rebuild_week WorkerRun) and threads trigger_kind through process_week at prompt 25 lines 50 and 228. SL-03 (with X-MOD-24) fixes run_closed_weeks as (as_of, services, run_key) in six places and rewrites line 228 as 'process_week(..., run_key=run_key)', so no trigger_kind reaches process_week and the two corrections cannot both be applied as written: either run_closed_weeks gains trigger_kind wherever SL-03 states the signature (prompt 25 lines 50/219, page 12 lines 53/565, prompt 20 lines 43/197) or SO-05 must state how the kind is derived from run_key. Apart from that, prompt 25 line 51 is edited by SO-05 (claim_week_run), Q08-08 (rebuild_standings) and P25-10 (adds close_season), and line 50 by SL-03 (run_closed_weeks) and SO-05 (process_week); these need one combined edit each (given below). SO-05 does not touch line 52 (SL-03 and R12b-02/P20-02 edit different sentences of it) or line 54 (SO-04), and its page-12 line-577 edit is unique to it."
+  ]
+ },
+ {
+  "case": "034",
+  "ids": [
+   "SO-04",
+   "P25-11",
+   "R10-14",
+   "SL-03",
+   "SP-01",
+   "X-CLI-13",
+   "P20-02",
+   "Q07-07"
+  ],
+  "asks": [
+   "round 3: sent to a reconciling judge (MUST_AGREE, ids SO-04, P25-11, R10-14, SL-03, SP-01, X-CLI-13, P20-02, Q07-07): ROUND 3 FOUND WHAT FOLLOWS, AND THE DIFFERENCES WENT TO A RECONCILING JUDGE. Check against the rulings and corrections NOW in force that it is settled: every line named has ONE text, no correction rests on something another entry removes, and no entry takes an alternative that an open owner question leaves open. Answer DISAGREE if any part is still open. ROUND 3: JUDGES ASKED FOR AGREEMENT AND THE RULINGS DO NOT AGREE: SO-04 adds at prompt 25 line 228 the note 'services.idempotency_key = pipeline id, or the command key', which keeps the run key on Services; SL-03 replaces lines 219-228 with a block in which the key is the argument run_key, says services.idempotency_key does not exist and that no field is added to Services. SO-04's line-228 note must be dropped and its CLI must instead pass the command key as run_key (as SL-03's page 12 line 565 text already says). Apart from that, page 10 line 188 is edited by SO-04 (--idempotency-key), R10-14 (--rebuild, --enqueue, --as-of) and SP-01 (role column), and prompt 25 line 54 by SO-04, SP-01 and X-CLI-13 (exit 2); each needs the one combined text given below (SP-01's parenthesis is placed after the code span). P25-11 and Q07-07 edit line 187 only, SP-01 page 12 line 570 and P20-02 page 12 lines 566-568, none of which SO-04 touches (it edits line 569)."
+  ]
+ },
+ {
+  "case": "035",
+  "ids": [
+   "SO-04",
+   "SP-01",
+   "P25-02",
+   "X-MOD-24"
+  ],
+  "asks": [
+   "Follow-up on neighboring edits and elapsed-time checks (MUST_AGREE, ids SO-04, SP-01, P25-02, X-MOD-24): Check date/selector, effective time, default key and command caller for both direct and queued paths."
+  ]
+ },
+ {
+  "case": "036",
+  "ids": [
+   "R12b-07",
+   "P25-10"
+  ],
+  "asks": [
+   "round 3: edits of the same lines, to apply as one (APPLY_TOGETHER, ids R12b-07, P25-10): ROUND 3 FOUND WHAT FOLLOWS; SINCE THEN P25-10 HAS BEEN RULED ON AGAIN. Check it against the rulings and corrections now in force (TOGETHER with the one combined text if the edits still meet in the same lines; AGREE if they no longer touch; DISAGREE if they now contradict). THEN: Both ids extend the 'close' step. R12b-07 inserts 'next week's playoff fixtures when its seeds are known' between 'awards' and 'usp_AdvanceWeek(SIMULATED→CLOSED)'. P25-10 matches 'awards → usp_AdvanceWeek(SIMULATED→CLOSED)' and appends '→ after the season's last week: Season.ClosedAtUtc set once'. Once R12b-07 is applied, P25-10's match text no longer exists. Prompt 25's SIMULATED block is extended the same way: create_playoff_fixtures before advance(week, \"CLOSED\") under R12b-07, and close_season after it under P25-10. The two are compatible only as one edit. || Both rewrite the 'close' line of the worker-step pseudo-code. P25-10 appends '→ after the season's last week: Season.ClosedAtUtc set once' after 'usp_AdvanceWeek(SIMULATED→CLOSED)'; R12b-07 inserts '→ next week's playoff fixtures when its seeds are known' between 'awards' and 'usp_AdvanceWeek(SIMULATED→CLOSED)'. Each correction's 'from' text includes the passage the other changes, so the second one applied no longer matches; they are compatible only as one edit (the matching prompt-25 insertions in the SIMULATED block, before and after advance(week, \"CLOSED\"), are independent). COMBINED EDIT THEN PROPOSED: 12 line 588: 'close  rebuild StandingRow(season, through week) → awards → next week's playoff fixtures when its seeds are known → usp_AdvanceWeek(SIMULATED→CLOSED) → after the season's last week: Season.ClosedAtUtc set once'. Prompt 25 SIMULATED block: rebuild_standings, append_awards, create_playoff_fixtures(next_week) when its seeds are known, advance(week, \"CLOSED\"), then close_season(season.id, now) if the week is the season's last."
+  ]
+ },
+ {
+  "case": "037",
+  "ids": [
+   "SP-01",
+   "P25-11",
+   "R10-14",
+   "SO-04",
+   "X-CLI-13",
+   "Q07-07",
+   "R02-04",
+   "R10-07"
+  ],
+  "asks": [
+   "round 3: edits of the same lines, to apply as one (APPLY_TOGETHER, ids SP-01, P25-11, R10-14, SO-04, X-CLI-13, Q07-07, R02-04, R10-07): ROUND 3 FOUND WHAT FOLLOWS; SINCE THEN R10-14, SO-04, SP-01, X-CLI-13 HAVE BEEN RULED ON AGAIN. Check it against the rulings and corrections now in force (TOGETHER with the one combined text if the edits still meet in the same lines; AGREE if they no longer touch; DISAGREE if they now contradict). THEN: No conflict in substance with the primary SP-01 correction, but three corrections edit page 10 line 188 (R10-14 and SO-04 the options cell, SP-01 the role cell). Three also edit prompt 25 line 54: SP-01 inserts a parenthesis 'after [--enqueue]', SO-04 adds [--idempotency-key K] and X-CLI-13 changes the replay exit code. Inserted literally, SP-01's parenthesis would break the code span and SO-04's anchor, so it goes after the closing backtick. Line 187 (P25-11, Q07-07, R02-04, R10-07) already carries one identical text and SP-01 does not touch it. Page 12 lines 569 (SO-04) and 570 (SP-01) are separate lines and both edits apply. SP-01's 'alternative of equal effect' (delete [--enqueue] at page 12 lines 62 and 570 and prompt 25 line 54) must be struck: it would undo R10-14's `--enqueue` on line 188 and page 12 lines 61-63, and SO-04's line-54 text. COMBINED EDIT THEN PROPOSED: docs/reference/10_PIPELINE_AND_OPERATIONS.md line 188: '| `gridiron-week` | `--week YYYY-Www` \\| `--closed`, `--rebuild`, `--enqueue`, `--as-of T`, `--idempotency-key K` (default: `command|<week id or closed>|<as-of>`; TriggerKind COMMAND) | gridiron (`--enqueue`: app) | evidence/ratings/games/standings receipt ([12](12_GRIDIRON.md)) |'. prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md line 54: '| CLI | `python -m focus.cli gridiron-week --week YYYY-Www \\| --closed [--rebuild] [--enqueue] [--as-of T] [--idempotency-key K]` (enqueue through `focus.workers.enqueue` under the app role, not the gridiron login); `gridiron-replay --fixture GFX-… [--revision n]` (re-simulate from stored seed, ratings and lineups; compare `PlayLogSha`, `BoxScoreSha`; exit 2 on mismatch); `gridiron-calibrate --games 10000 --seed 2601027 [--out evidence/25/]`; `gridiron-erase --player GPL-… --request-id R` (retention role). |'"
+  ]
+ },
+ {
+  "case": "038",
+  "ids": [
+   "SL-03",
+   "SO-05",
+   "SL-02",
+   "P25-15"
+  ],
+  "asks": [
+   "Follow-up on neighboring edits and elapsed-time checks (MUST_AGREE, ids SL-03, SO-05, SL-02, P25-15): Check trigger_kind through both signatures, loop and week claims, including REVISION and retry."
+  ]
+ },
+ {
+  "case": "039",
+  "ids": [
+   "SL-03",
+   "P25-15"
+  ],
+  "asks": [
+   "round 3: edits of the same lines, to apply as one (APPLY_TOGETHER, ids SL-03, P25-15): ROUND 3 FOUND WHAT FOLLOWS; SINCE THEN SL-03 HAS BEEN RULED ON AGAIN. Check it against the rulings and corrections now in force (TOGETHER with the one combined text if the edits still meet in the same lines; AGREE if they no longer touch; DISAGREE if they now contradict). THEN: No conflict in substance: both make stage 25 test GridironPolicy.live_confirmed, defined (P25-15, prompt 24 line 63) as 'gridiron.enabled carries authority owner_decision (OD-20)'. But P25-15's correction still says 'prompts/25 line 223 unchanged' while SL-03 rewrites lines 219-228, including line 223 to 'if league.mode != \"FIXTURE\" and not gp.live_confirmed:'. Apply SL-03's block as the one edit of prompts/25 lines 219-228, keep P25-15's addition to prompts/24 line 63, and drop 'line 223 unchanged' from P25-15. COMBINED EDIT THEN PROPOSED: def run_closed_weeks(as_of, services, run_key) -> GridironReceipt:\n    gp = GridironPolicy.from_values(services.policies.gridiron.values)        # stage 24; Services carries the stage-01 PolicySet (P03-19)\n    if not services.settings.gridiron_enabled or not gp.enabled: return disabled()\n    receipt = GridironReceipt(as_of=as_of)\n    for league in services.repositories.active_leagues(services.settings.scope_key):\n        if league.mode != \"FIXTURE\" and not gp.live_confirmed:              # true only when gridiron.enabled carries authority owner_decision (stage 24, OD-20)\n            receipt.not_due.append((\"*\", \"GRIDIRON_LIVE_NOT_CONFIRMED\")); continue\n        season = services.repositories.open_season(league.id)\n        revise_frozen_weeks(services, league, season, as_of, receipt)         # §6.6, before advancing\n        for week in services.repositories.weeks(season.id, states=(\"UPCOMING\", \"OPEN\", \"RATING_FROZEN\", \"SIMULATED\")):\n            r = process_week(services, league, season, week, as_of, run_key=run_key)"
+  ]
+ },
+ {
+  "case": "040",
+  "ids": [
+   "SL-02",
+   "SL-03"
+  ],
+  "asks": [
+   "round 3: edits of the same lines, to apply as one (APPLY_TOGETHER, ids SL-02, SL-03): ROUND 3 FOUND WHAT FOLLOWS; SINCE THEN SL-03 HAS BEEN RULED ON AGAIN. Check it against the rulings and corrections now in force (TOGETHER with the one combined text if the edits still meet in the same lines; AGREE if they no longer touch; DISAGREE if they now contradict). THEN: The two do not conflict in substance: both rename services.repo to services.repositories in prompt 25. But SL-02 still carries its 'companion consistency fix' on prompts/25 lines 222, 225 and 227, and SL-03 now replaces the whole block at lines 219-228, which lies over those three lines and already contains the rename. Apply SL-03's combined block once, and drop the prompt-25 part from SL-02, which keeps only prompts/29 lines 180 and 183 ('services.repos.' -> 'services.repositories.'). Applying SL-02's line edits after the block would find no 'services.repo.' text left to change. COMBINED EDIT THEN PROPOSED: def run_closed_weeks(as_of, services, run_key) -> GridironReceipt:\n    gp = GridironPolicy.from_values(services.policies.gridiron.values)        # stage 24; Services carries the stage-01 PolicySet (P03-19)\n    if not services.settings.gridiron_enabled or not gp.enabled: return disabled()\n    receipt = GridironReceipt(as_of=as_of)\n    for league in services.repositories.active_leagues(services.settings.scope_key):\n        if league.mode != \"FIXTURE\" and not gp.live_confirmed:              # true only when gridiron.enabled carries authority owner_decision (stage 24, OD-20)\n            receipt.not_due.append((\"*\", \"GRIDIRON_LIVE_NOT_CONFIRMED\")); continue\n        season = services.repositories.open_season(league.id)\n        revise_frozen_weeks(services, league, season, as_of, receipt)         # §6.6, before advancing\n        for week in services.repositories.weeks(season.id, states=(\"UPCOMING\", \"OPEN\", \"RATING_FROZEN\", \"SIMULATED\")):\n            r = process_week(services, league, season, week, as_of, run_key=run_key)"
+  ]
+ },
+ {
+  "case": "041",
+  "ids": [
+   "SO-07",
+   "WB-07"
+  ],
+  "asks": [
+   "round 3: edits of the same lines, to apply as one (APPLY_TOGETHER, ids SO-07, WB-07): ROUND 3 FOUND WHAT FOLLOWS; SINCE THEN SO-07 HAS BEEN RULED ON AGAIN. Check it against the rulings and corrections now in force (TOGETHER with the one combined text if the edits still meet in the same lines; AGREE if they no longer touch; DISAGREE if they now contradict). THEN: No conflict in substance: SO-07 relies on WB-07's point that a POLICY gap's effect is a label, not a gate, and its optional note on OD-15/OD-17 (BLOCKS_EXECUTABLE unless 'INFO' is added) follows WB-07's rule 'class named in the live-effect text, BLOCKS_EXECUTABLE when it names none'. But both corrections rewrite the same lines of docs/reference/09_DATA_SOURCES.md: SO-07 replaces the id range '`OD-02` … `OD-19`' on lines 169 and 896, WB-07 replaces the effect on lines 169-170 and the effect cell of line 896, so each must be applied as one combined edit. WB-07's edit of 04 lines 243-244/259-267 and SO-07's prompt 06/01 edits do not overlap. COMBINED EDIT THEN PROPOSED: Lines 169-170: '- **Open owner decisions** in live mode each raise a gap named by the decision id (every id in the open_decisions lists of the three policy bundles, OD-nn and DEC-nn; 03 section 5; scope `POLICY`, effect per decision: `INFO` where the policy bundle's live-effect text says so, else `BLOCKS_EXECUTABLE` (03 section 5)) with the specific live effect listed in `04_DECISIONS_AND_LESSONS.md`; only OD-05' (rest of line 170 onward unchanged). Line 896: '| every id in the open_decisions lists of the three policy bundles (OD-nn and DEC-nn; 03 section 5) | POLICY | BLOCKS_EXECUTABLE or INFO per decision (03 section 5) | per decision | an open owner decision in live mode (§2.7) |'"
+  ]
+ }
+]

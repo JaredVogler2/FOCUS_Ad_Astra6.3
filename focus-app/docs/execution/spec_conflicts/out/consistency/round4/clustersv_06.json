@@ -1,0 +1,54 @@
+[
+ {
+  "case": "026",
+  "ids": [
+   "P09-01",
+   "P09-02"
+  ],
+  "verdict": "AGREE",
+  "what": "P09-01 and P09-02 give identical replacements for prompt 09 lines 174–176 and 442 and point to Q25 after Q24 in reference 04 §8. Neither adds a policy decision or a gap to the sealed run. Failure with an alert and no head move is final for CI and fixtures and remains the live default until the owner answers Q25, with adoption subject to the stated redesign."
+ },
+ {
+  "case": "027",
+  "ids": [
+   "P11-10",
+   "P12-13",
+   "P12-12"
+  ],
+  "verdict": "TOGETHER",
+  "what": "P11-10 and P12-13 repeat each other as recorded in case 028, while P12-12 removes the duplicate propagation step. Apply their shared line 66 once with the full DispositionBook interface and SO-07's policy-set signature. Delete the post-loop call at lines 228–229 once under P06-01, preserving the stage-11 propagation call inside stage 12.",
+  "file": "prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md",
+  "lines": "66",
+  "combined": "| `focus/data/readiness.py` | `Gap` (code, scope, effect, dataset, decision_ref, line, entity_key, detail); `GAP_CATALOG: Mapping[str, GapSpec]` (exactly §8 of the reference); `DispositionBook` (reasons kept per job and class in insertion order; `add(job, disposition, reason) -> bool`, `flag_executable_only(job, reason) -> bool`, `flag_conditional(job, reason) -> bool` (each True when the job's reason set grew), `final(job)`; read queries `unschedulable(job)` (the job has a QUARANTINED, EXCLUDED or BLOCKED reason, `09_DATA_SOURCES.md` §2.7), `executable_only_any(job)`, `conditional_any(job)`), precedence `VERIFIED_COMPLETE > EXCLUDED > QUARANTINED > BLOCKED > ADMITTED`; `open_decision_gaps(policy_set, mode) -> list[Gap]`; `sequence(gaps) -> list[ReadinessGapRow]` |"
+ },
+ {
+  "case": "028",
+  "ids": [
+   "P11-10",
+   "P12-13"
+  ],
+  "verdict": "SAME",
+  "what": "P11-10 and P12-13 identify the same JobReasons versus DispositionBook mismatch and give identical six-part corrections. Keep a single copy of the prompt 06 interface and the matching stage-11 and stage-12 call sites, including boolean writes, single-job queries and insertion-ordered reasons."
+ },
+ {
+  "case": "029",
+  "ids": [
+   "P12-13",
+   "P12-12"
+  ],
+  "verdict": "TOGETHER",
+  "what": "P12-12 removes the local propagate declaration from the same row that P12-13 expands with the DispositionBook operations. Apply the full current row once, including the policy_set argument required by SO-07. The removal of lines 228–229 and the stage-11 and stage-12 renames remain separate.",
+  "file": "prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md",
+  "lines": "66",
+  "combined": "| `focus/data/readiness.py` | `Gap` (code, scope, effect, dataset, decision_ref, line, entity_key, detail); `GAP_CATALOG: Mapping[str, GapSpec]` (exactly §8 of the reference); `DispositionBook` (reasons kept per job and class in insertion order; `add(job, disposition, reason) -> bool`, `flag_executable_only(job, reason) -> bool`, `flag_conditional(job, reason) -> bool` (each True when the job's reason set grew), `final(job)`; read queries `unschedulable(job)` (the job has a QUARANTINED, EXCLUDED or BLOCKED reason, `09_DATA_SOURCES.md` §2.7), `executable_only_any(job)`, `conditional_any(job)`), precedence `VERIFIED_COMPLETE > EXCLUDED > QUARANTINED > BLOCKED > ADMITTED`; `open_decision_gaps(policy_set, mode) -> list[Gap]`; `sequence(gaps) -> list[ReadinessGapRow]` |"
+ },
+ {
+  "case": "030",
+  "ids": [
+   "P15-17",
+   "P18-08"
+  ],
+  "verdict": "AGREE",
+  "what": "P15-17's insertion after the prompt 20 §6.2 heading assigns the receipt from plan() to candidate selection and repair fallback. For each purpose validate_<purpose> runs the app portion of stage 19 once, using P18-08's validator calls and recording publication FINAL and DETACHED for the same candidate and canonical byte hash. Staging resumes at prompt 19 line 112 and records READBACK only, so the two matching receipts required by 03_publication.sql lines 97–100 exist before staging without another publication FINAL."
+ }
+]

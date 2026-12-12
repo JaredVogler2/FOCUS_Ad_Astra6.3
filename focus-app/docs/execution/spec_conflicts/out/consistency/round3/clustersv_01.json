@@ -1,0 +1,76 @@
+[
+ {
+  "case": "001",
+  "ids": [
+   "SO-07",
+   "P01-04",
+   "P01-05",
+   "P01-20",
+   "P06-01",
+   "P06-05",
+   "P11-10",
+   "P12-12"
+  ],
+  "verdict": "DISAGREE",
+  "what": "SO-07 makes stage 06 raise the open decisions of all three bundles of the policy set (24 gaps), but P01-20 item (6) adds a prompt-06 test expecting 'exactly one POLICY-scope ReadinessGap per open decision of the active policy', which in prompt 06 is ctx.policy, the planning bundle (14 gaps); P01-20's row must say the policy set. SAME: P12-12 is the same root and a subset of P06-01's correction (prompt 06 lines 66 and 228-229), and SO-07's page-09 edit of lines 169/896 repeats what the one combined P01-04/P01-05 text already does, so it is dropped. TOGETHER: prompt 06 line 66 (P06-01/P12-12 delete propagate; P11-10 rewrites the whole row but keeps open_decision_gaps(policy, mode), which would undo SO-07's policy_set), line 67 (P06-05 adds settings; SO-07 passes policy_set at line 168 but never adds the field), line 168 (SO-07 + P06-05), line 224 (SO-07 + P01-05 comment), lines 228-229 (P06-01 deletes, P12-12 leaves a comment) and prompt 01 lines 130-131 (P01-04 + SO-07). Also SO-07's optional 'add INFO to OD-15/OD-17' would contradict P01-04's fixed result list (BLOCKS_EXECUTABLE by the rule for OD-15 and OD-17); drop it or decide it once.",
+  "file": "prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md (also prompts/01_PROGRAM_SETUP_AND_POLICY_REGISTRY.md)",
+  "lines": "prompts/06: 66, 67, 168-169, 224, 228-229, section 9 new row; prompts/01: 130-131",
+  "combined": "prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md line 66 (readiness.py row, ONE edit for SO-07, P06-01, P12-12, P11-10): '| `focus/data/readiness.py` | `Gap` (code, scope, effect, dataset, decision_ref, line, entity_key, detail); `GAP_CATALOG: Mapping[str, GapSpec]` (exactly §8 of the reference); `DispositionBook` (reasons kept per job and class in insertion order; `add(job, disposition, reason) -> bool`, `flag_executable_only(job, reason) -> bool`, `flag_conditional(job, reason) -> bool` (each True when the job's reason set grew), `final(job)`; read queries `unschedulable(job)` (the job has a QUARANTINED, EXCLUDED or BLOCKED reason, `09_DATA_SOURCES.md` §2.7), `executable_only_any(job)`, `conditional_any(job)`), precedence `VERIFIED_COMPLETE > EXCLUDED > QUARANTINED > BLOCKED > ADMITTED`; `open_decision_gaps(policy_set, mode) -> list[Gap]`; `sequence(gaps) -> list[ReadinessGapRow]` |'. Line 67 (P06-05 + SO-07, and P02-14 of case 002): `AdmissionContext` (run, captures, census, policy, policy_set, settings, tz, cutoff, mode, book, gaps, sections); `requires: tuple[str, ...]` (names of registered steps); `StepResult` (sections: Mapping[str, facts] - one entry per snapshot section the step writes, usually one; gaps, projection hints); rest of the row unchanged. Line 168 (SO-07 + P06-05): 'ctx = AdmissionContext(run=handle, captures=stored, policy=deps.policy, policy_set=deps.policy_set, settings=deps.settings, tz=tz, cutoff=cutoff, mode=req.mode)'; line 169 comment (P06-01): '# census + registered steps'. Line 224 (SO-07 + P01-05): 'ctx.gaps += open_decision_gaps(ctx.policy_set, ctx.mode)          # live mode: one gap per decision id (OD-nn and DEC-nn) of the planning, grading and Gridiron bundles (DEC-31, listed in two bundles, once)'. Lines 228-229 (P06-01 + P12-12): replace the two lines by the single line '    # propagation: stage 11 `graph.propagate`, run inside the stage 12 step before economics (prompt 11 §6.1 step 12)'. prompts/01_PROGRAM_SETUP_AND_POLICY_REGISTRY.md lines 130-131 (P01-04 + SO-07): '7. **MUST** expose `Policy.live_gaps()` returning one gap per open decision with code = decision id, scope `POLICY`, the effect class named in the bundle's `live_effect` text (in the parenthesis after `Gap <id>`; `BLOCKS_EXECUTABLE` when it names none) and that text as detail; stage 06 raises those of all three bundles of the policy set on every live snapshot, one gap per decision id (C44 support).' docs/reference/09_DATA_SOURCES.md lines 169-170 and 896: only the ONE combined text of P01-04/P01-05 (SO-07's own page-09 wording is dropped). P01-20 item (6), prompts/06 section 9 row, reworded to fit SO-07: '| `tests/unit/test_policy_registry.py::test_open_decisions_raise_named_live_gaps` | GIVEN the fixture and live mode WHEN admitted THEN exactly one POLICY-scope `ReadinessGap` per distinct decision id of the `open_decisions` lists of the three bundles of the policy set (24 with the shipped bundles), code = DecisionRef = decision id | C44 |'."
+ },
+ {
+  "case": "002",
+  "ids": [
+   "SO-06",
+   "P02-14",
+   "P06-01",
+   "P07-05",
+   "P01-05",
+   "SO-07",
+   "P16-09",
+   "SO-02"
+  ],
+  "verdict": "DISAGREE",
+  "what": "SO-06 fixes the integer step orders as economics 14 and incumbent 16, but P16-09 adds to prompt 16 'Admission step `incumbent` (order 14, prompt 11 section 6.1 ...)', taking the position in prompt 11's build list (step 14) as the order; it would tie with economics, so P16-09 must say order 16. SAME: SO-02's correction (prompt 06 line 67 StepResult with a mapping of sections, line 227 ctx.sections.update) is already part of P02-14's correction in other words; fold SO-02 into P02-14. TOGETHER: rule 9 of prompt 06 (lines 107-111) is edited by P16-09 (line 107), P06-01 (108-109), P02-14 and SO-06 (109-110: P02-14's numbers are stage numbers, SO-06's are orders, and they do not conflict), and needs one combined text; line 224 needs the SO-07 + P01-05 text of case 001. P07-05 (prompt 10 order 10, prompt 07) agrees with SO-06.",
+  "file": "prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md (also prompts/16_COMMITMENTS.md)",
+  "lines": "prompts/06: 107-111, 224, 225, 227; prompts/16: section 4 (about line 54)",
+  "combined": "prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md lines 107-111 (rule 9; ONE edit for P16-09 line 107, P06-01 lines 108-109, P02-14 and SO-06 lines 109-110): '9. **MUST** keep admission pure and deterministic: the same stored datasets, policy, accepted heads and code produce the same snapshot bytes. This stage owns the census step, freshness, capture skew, open-decision gaps, the disposition book and reconciliation (disposition propagation is stage 11's `graph.propagate`, called inside the stage 12 step before economics, prompt 11 §6.1 step 12); stages 07–14 and 16 register their steps (step name, stage and `order`: `workforce` 07 order 7, `qualifications` 08 order 8, `durations` 09 order 9, `calendars_cs` 10 order 10 - sections `calendars` and `cs_facts`, `pools` 07 order 11, `graph_parts` 11 order 12 - sections `graph` and `parts`, `quality` 12 order 13, `economics` 14 order 14, `incumbent` 16 order 16; a step writes the section of its own name unless sections are named here; every section has one writing step, except that the `quality` step also re-issues `graph` with the node-level `edges` returned by `materialize`) and their projection columns.' Line 225 comment (SO-06 only): '# orders 7 8 9 10 11(pools) 12(graph_parts) 13(quality) 14 16 — prompt 11 §6.1'. Line 227 (P02-14, which absorbs SO-02): 'ctx.sections.update(result.sections); ctx.gaps += result.gaps'. Line 224: the combined SO-07 + P01-05 text given in case 001. prompts/16_COMMITMENTS.md section 4 (P16-09, aligned with SO-06): 'Admission step `incumbent` (order 16, after `economics` order 14; prompt 11 section 6.1 step 14; registered with the stage 06 framework): ...' with the rest of P16-09's sentence unchanged."
+ },
+ {
+  "case": "003",
+  "ids": [
+   "P01-15",
+   "P01-13"
+  ],
+  "verdict": "AGREE",
+  "what": "P01-15 now adds the sixth name FOCUS_TRUSTED_PROXY_SECRET_REF to prompt 01 line 134 and to 02_ARCHITECTURE lines 271-272, and marks prompts/03 line 110 `Secret`, which matches P01-13's new registry section-7 row with Secret = yes. Every line named has one text, and P01-15 depends explicitly on P01-13's row being applied with it.",
+  "file": "",
+  "lines": "",
+  "combined": ""
+ },
+ {
+  "case": "004",
+  "ids": [
+   "P01-13",
+   "P03-06",
+   "P03-15",
+   "P01-15"
+  ],
+  "verdict": "TOGETHER",
+  "what": "P01-15 edits only the rule cells of prompt 03 lines 107 and 110, so the section 4.2 insertions and the line-75 sentence are untouched, as the judge asked. But the rows themselves are written twice: P01-13 adds rows for FOCUS_ROLE, FOCUS_STAGE_RECEIPT, FOCUS_STAGE_COMMAND, FOCUS_PIPELINE_KEY, FOCUS_LOG_FORMAT, FOCUS_GRADING_POLICY_ID and FOCUS_GRIDIRON_POLICY_ID 'with the registry's defaults', while P03-06 (FOCUS_ROLE, after line 83) and P03-15 (the other six) give the exact rows. Applied separately, the rows would be duplicated. They must be applied once, as the combined text below. Nothing conflicts in substance (the defaults agree with registry lines 439, 450, 469, 471 and 472).",
+  "file": "prompts/03_RUNTIME_HOST_AND_SECURITY.md",
+  "lines": "75; section 4.2 table after 83, 86, 87 and 118 (107 and 110 rule cells by P01-15)",
+  "combined": "Line 75 (P01-13): 'The allowlist is the table of `03_POLICY_REGISTRY.md` section 7; every name there is a field of `Settings`, and the table below gives the parse rule of each.' After line 83 (P03-06; P05-10's FOCUS_ENV row may sit beside it): '| `FOCUS_ROLE` | `web` | The process role, exactly the values of `03_POLICY_REGISTRY.md` section 7: `web`, `source`, `app`, `stager`, `signer`, `evaluator`, `retention`, `gridiron`, `dispatcher`, `rates`, `installer` (`BAD_CHOICE`); field `Settings.role`; preflight checks that the credentials present match the role. |'. After line 86 (P03-15): '| `FOCUS_LOG_FORMAT` | `json` | Structured logs. |'. After line 87 (P03-15): '| `FOCUS_GRADING_POLICY_ID` / `FOCUS_GRIDIRON_POLICY_ID` | `grading-demo-v1` / `gridiron-v1` | Active grading and Gridiron bundles (stages 01, 24). |'. After line 118 (P03-15): '| `FOCUS_PIPELINE_KEY` | `ci-<pipeline id>` | Pipeline idempotency key (stage 20). |' and '| `FOCUS_STAGE_COMMAND` / `FOCUS_STAGE_RECEIPT` | none / `ci-receipts/stage.json` | Company staging loader command and receipt path (source role, live; stage 06). |'. P01-13 adds no further prompt-03 rows. Lines 107 and 110: P01-15's rule-cell edits, unchanged."
+ },
+ {
+  "case": "005",
+  "ids": [
+   "P01-18",
+   "P08-21"
+  ],
+  "verdict": "AGREE",
+  "what": "P01-18's line-75 text now lists all seven codes, with POLICY_VALUE_FORBIDDEN between POLICY_TYPE_MISMATCH and POLICY_MODE_MISMATCH. That is exactly the table order once P08-21 adds its row after line 270 (POLICY_TYPE_MISMATCH), before line 271 (POLICY_MODE_MISMATCH). The two edits touch different lines, and P01-18 depends on P08-21's row, which stays as it is.",
+  "file": "",
+  "lines": "",
+  "combined": ""
+ }
+]

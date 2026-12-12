@@ -1,0 +1,79 @@
+[
+ {
+  "from": "round 4: sent to a reconciling judge",
+  "ids": [
+   "SO-07",
+   "P01-04",
+   "P01-05",
+   "P01-20",
+   "P06-01",
+   "P06-05",
+   "P11-10",
+   "P12-12"
+  ],
+  "relation": "MUST_AGREE",
+  "what": "ROUND 4 FOUND WHAT FOLLOWS, AND THE DIFFERENCES WENT TO A RECONCILING JUDGE. Check against the rulings and corrections NOW in force that it is settled: every line named has ONE text, no correction rests on something another entry removes, and no entry takes an alternative that an open owner question leaves open. Answer DISAGREE if any part is still open. ROUND 4: JUDGES ASKED FOR AGREEMENT AND THE RULINGS DO NOT AGREE: The policy-set count (24), DEC-31 deduplication, OD-15 and OD-17 default labels, settings, disposition book and removal of the second propagation pass now agree. P06-01’s rule 9 places propagation “after the QA and phase checks”, while P12-12 follows prompt 12 lines 319–320, where graph.propagate precedes check_phase_model. End rule 9 with “After phase expansion and QA checks, the `quality` step calls `materialize`, reissues `graph` with its edges, then calls stage 11’s `graph.propagate` before `check_phase_model` and economics.” Only P12-12 duplicates the propagation deletion in P06-01."
+ },
+ {
+  "from": "round 4: sent to a reconciling judge",
+  "ids": [
+   "SO-06",
+   "P02-14",
+   "P06-01",
+   "P07-05",
+   "P01-05",
+   "SO-07",
+   "P16-09",
+   "SO-02"
+  ],
+  "relation": "MUST_AGREE",
+  "what": "ROUND 4 FOUND WHAT FOLLOWS, AND THE DIFFERENCES WENT TO A RECONCILING JUDGE. Check against the rulings and corrections NOW in force that it is settled: every line named has ONE text, no correction rests on something another entry removes, and no entry takes an alternative that an open owner question leaves open. Answer DISAGREE if any part is still open. ROUND 4: JUDGES ASKED FOR AGREEMENT AND THE RULINGS DO NOT AGREE: The four copies of rule 9 agree on order 14 for economics and 16 for incumbent, and the context, gap call and multi-section mapping match. P02-14’s proposed comment after prompt 02 line 105 nevertheless says every section is written by one step, while the shared rule and the edits to prompts 11 and 12 have graph_parts write graph and quality reissue it. Say “Each section has one originating step. A step may write multiple sections, and `quality` reissues `graph` with materialized edges” and retain P16-09’s per-purpose incumbent reference. In all four copies of rule 9 put graph.propagate after materialize and before check_phase_model as in prompt 12 lines 319–320."
+ },
+ {
+  "from": "round 4: edits of the same lines, to apply as one",
+  "ids": [
+   "SO-02",
+   "P02-14",
+   "P07-05",
+   "P06-01",
+   "P11-10",
+   "P12-12",
+   "P12-13",
+   "SO-07"
+  ],
+  "relation": "APPLY_TOGETHER",
+  "what": "ROUND 4 FOUND WHAT FOLLOWS; SINCE THEN P02-14, P06-01 HAVE BEEN RULED ON AGAIN. Check it against the rulings and corrections now in force (TOGETHER with the one combined text if the edits still meet in the same lines; AGREE if they no longer touch; DISAGREE if they now contradict). THEN: P11-10 and P12-13 duplicate the disposition-book change, P12-12 repeats the propagation removal in P06-01, and SO-02 repeats the section mapping in P02-14. The other changes have distinct purposes. Apply the shared rows once, with calendars_cs naming the step rather than either section and graph.propagate called by stage 12 after materialization, before check_phase_model and economics (prompts 11 lines 404–406 and 12 lines 316–321). COMBINED EDIT THEN PROPOSED: Line 66 | `focus/data/readiness.py` | `Gap` (code, scope, effect, dataset, decision_ref, line, entity_key, detail); `GAP_CATALOG: Mapping[str, GapSpec]` (exactly §8 of the reference); `DispositionBook` (reasons kept per job and class in insertion order; `add(job, disposition, reason) -> bool`, `flag_executable_only(job, reason) -> bool`, `flag_conditional(job, reason) -> bool` (each True when the job's reason set grew), `final(job)`; read queries `unschedulable(job)` (the job has a QUARANTINED, EXCLUDED or BLOCKED reason, `09_DATA_SOURCES.md` §2.7), `executable_only_any(job)`, `conditional_any(job)`), precedence `VERIFIED_COMPLETE > EXCLUDED > QUARANTINED > BLOCKED > ADMITTED`; `open_decision_gaps(policy_set, mode) -> list[Gap]`; `sequence(gaps) -> list[ReadinessGapRow]` |\nLine 67 | `focus/data/snapshot_builder.py` | `AdmissionContext` (run, captures, census, policy, policy_set, settings, tz, cutoff, mode, book, gaps, sections); `AdmissionStep` protocol (`name`, `order: int`, `requires: tuple[str, ...]` (registered step names), `apply(ctx) -> StepResult`); `StepResult` (sections: Mapping[str, facts], gaps, projection hints); `register_step(step)`; `admit(ctx) -> Admission`; `build_"
+ },
+ {
+  "from": "round 4: edits of the same lines, to apply as one",
+  "ids": [
+   "P02-14",
+   "SO-02",
+   "P06-05",
+   "SO-07"
+  ],
+  "relation": "APPLY_TOGETHER",
+  "what": "ROUND 4 FOUND WHAT FOLLOWS; SINCE THEN P02-14 HAS BEEN RULED ON AGAIN. Check it against the rulings and corrections now in force (TOGETHER with the one combined text if the edits still meet in the same lines; AGREE if they no longer touch; DISAGREE if they now contradict). THEN: All four rulings give an identical row 67, and P06-05 and SO-07 supply an identical constructor at line 168. Apply these once so admission can read both settings and all active policies, dependencies name registered steps and the result carries several sections. COMBINED EDIT THEN PROPOSED: Line 67 | `focus/data/snapshot_builder.py` | `AdmissionContext` (run, captures, census, policy, policy_set, settings, tz, cutoff, mode, book, gaps, sections); `AdmissionStep` protocol (`name`, `order: int`, `requires: tuple[str, ...]` (registered step names), `apply(ctx) -> StepResult`); `StepResult` (sections: Mapping[str, facts], gaps, projection hints); `register_step(step)`; `admit(ctx) -> Admission`; `build_snapshot(admission) -> Snapshot` (canonical payload, `SNP-<sha256>`); `rebuild_from_run(run_id, repo, policy, code_ref) -> Snapshot` |\nLine 168 `ctx = AdmissionContext(run=handle, captures=stored, policy=deps.policy, policy_set=deps.policy_set, settings=deps.settings, tz=tz, cutoff=cutoff, mode=req.mode)`"
+ },
+ {
+  "from": "round 4: edits of the same lines, to apply as one",
+  "ids": [
+   "P06-01",
+   "P12-12",
+   "P12-13",
+   "P11-10",
+   "SO-07"
+  ],
+  "relation": "APPLY_TOGETHER",
+  "what": "ROUND 4 FOUND WHAT FOLLOWS; SINCE THEN P06-01 HAS BEEN RULED ON AGAIN. Check it against the rulings and corrections now in force (TOGETHER with the one combined text if the edits still meet in the same lines; AGREE if they no longer touch; DISAGREE if they now contradict). THEN: Apply the complete P11-10/P12-13 readiness row once, including SO-07's policy set and P06-01/P12-12's removal of the local propagation function. Delete prompt 06 lines 228–229 under P06-01. Page 09 lines 159–161 then describe the same repeated propagation over hard predecessors and concurrency partners, with the blocking, executable-only and conditional states supported by the book. Under R11.21 and prompt 12 lines 316–320, job-level QA and phase reasons precede propagation, anchors are excluded and the separate check_phase_model invariant follows it. COMBINED EDIT THEN PROPOSED: | `focus/data/readiness.py` | `Gap` (code, scope, effect, dataset, decision_ref, line, entity_key, detail); `GAP_CATALOG: Mapping[str, GapSpec]` (exactly §8 of the reference); `DispositionBook` (reasons kept per job and class in insertion order; `add(job, disposition, reason) -> bool`, `flag_executable_only(job, reason) -> bool`, `flag_conditional(job, reason) -> bool` (each True when the job's reason set grew), `final(job)`; read queries `unschedulable(job)` (the job has a QUARANTINED, EXCLUDED or BLOCKED reason, `09_DATA_SOURCES.md` §2.7), `executable_only_any(job)`, `conditional_any(job)`), precedence `VERIFIED_COMPLETE > EXCLUDED > QUARANTINED > BLOCKED > ADMITTED`; `open_decision_gaps(policy_set, mode) -> list[Gap]`; `sequence(gaps) -> list[ReadinessGapRow]` |"
+ },
+ {
+  "from": "round 4: a checker said these are one difference, reported from two places",
+  "ids": [
+   "P06-01",
+   "P12-12"
+  ],
+  "relation": "SAME_DIFFERENCE",
+  "what": "ROUND 4 FOUND WHAT FOLLOWS; SINCE THEN P06-01 HAS BEEN RULED ON AGAIN. Check it against the rulings and corrections now in force (TOGETHER with the one combined text if the edits still meet in the same lines; AGREE if they no longer touch; DISAGREE if they now contradict). THEN: a judge and the checker say these are one difference: P12-12 reports the propagation placement and signature already covered by P06-01. Both remove the local declaration from the combined readiness row and delete lines 228–229 entirely, leaving stage 12 to call stage 11's graph.propagate before economics. Keep P06-01's broader correction, including rule 9, the comment on line 169, lines 245–247 and the reference-page edit."
+ }
+]
