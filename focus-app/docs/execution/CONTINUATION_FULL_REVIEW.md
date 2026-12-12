@@ -1,7 +1,7 @@
 # Continuation brief — the full-scale review of the specification
 
 > **Update after the review, 2026-12-12.** Phase A is complete. Start with the [owner list](OWNER_REVIEW.md),
-> [final register](SPEC_CONFLICTS.md) and [15-minute timing review](OPTIMIZER_TIMING_REVIEW.md).
+> [final register](SPEC_CONFLICTS.md), [end-to-end review](END_TO_END_PERFORMANCE.md) and [grading review](PERFORMANCE_GRADING.md).
 > The original handoff below preserves the earlier checkpoint. Its open cases, missing inputs and counts have
 > been superseded. See [progress](PROGRESS.md) for the current state. Stage 01 still needs the owner's release.
 

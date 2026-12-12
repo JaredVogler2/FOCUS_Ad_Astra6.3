@@ -1,6 +1,61 @@
 [
  {
   "ids": [
+   "SO-02",
+   "P02-14",
+   "P07-05",
+   "P06-01",
+   "P11-10",
+   "P12-12",
+   "P12-13",
+   "SO-07"
+  ],
+  "why": "P11-10 and P12-13 give the same disposition book, P06-01 and P12-12 remove the same local propagation pass, and SO-07 supplies the policy set. The shared section mapping permits calendars_cs to write calendars and cs_facts and quality to add the materialized edges to graph. Apply the combined lines once and retain the agreed step and section names in prompts 07 and 10.",
+  "file": "prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md",
+  "lines": "66–67, 107–111, 224, 227–229",
+  "combined": "Line 66 | `focus/data/readiness.py` | `Gap` (code, scope, effect, dataset, decision_ref, line, entity_key, detail); `GAP_CATALOG: Mapping[str, GapSpec]` (exactly §8 of the reference); `DispositionBook` (reasons kept per job and class in insertion order; `add(job, disposition, reason) -> bool`, `flag_executable_only(job, reason) -> bool`, `flag_conditional(job, reason) -> bool` (each True when the job's reason set grew), `final(job)`; read queries `unschedulable(job)` (the job has a QUARANTINED, EXCLUDED or BLOCKED reason, `09_DATA_SOURCES.md` §2.7), `executable_only_any(job)`, `conditional_any(job)`), precedence `VERIFIED_COMPLETE > EXCLUDED > QUARANTINED > BLOCKED > ADMITTED`; `open_decision_gaps(policy_set, mode) -> list[Gap]`; `sequence(gaps) -> list[ReadinessGapRow]` |\nLine 67 | `focus/data/snapshot_builder.py` | `AdmissionContext` (run, captures, census, policy, policy_set, settings, tz, cutoff, mode, book, gaps, sections); `AdmissionStep` protocol (`name`, `order: int`, `requires: tuple[str, ...]` (registered step names), `apply(ctx) -> StepResult`); `StepResult` (sections: Mapping[str, facts], gaps, projection hints); `register_step(step)`; `admit(ctx) -> Admission`; `build_snapshot(admission) -> Snapshot` (canonical payload, `SNP-<sha256>`); `rebuild_from_run(run_id, repo, policy, code_ref) -> Snapshot` |\nLines 107–111 9. **MUST** keep admission pure and deterministic. The same stored datasets, policy set, accepted head references and code produce the same snapshot bytes. Stage 06 owns census, freshness, capture skew, open-decision gaps, the disposition book and reconciliation. Register each step and its projection columns (step, stage/order): `workforce` 07/7, `qualifications` 08/8, `durations` 09/9, `calendars_cs` 10/10, `pools` 07/11, `graph_parts` 11/12, `quality` 12/13, `economics` 14/14, `incumbent` 16/16. Each writes its namesake section except `calendars_cs` writes `calendars` and `cs_facts` and `graph_parts` writes `graph` and `parts`. After phase expansion and QA checks, the `quality` step calls `materialize`, reissues `graph` with its edges, then calls stage 11’s `graph.propagate` before `check_phase_model` and economics.\nLine 224 `ctx.gaps += open_decision_gaps(ctx.policy_set, ctx.mode)  # OD-nn and DEC-nn in live mode, one per distinct id`\nLine 227 `ctx.sections.update(result.sections); ctx.gaps += result.gaps`\nDelete lines 228–229.",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "P02-14",
+   "SO-02",
+   "P06-05",
+   "SO-07"
+  ],
+  "why": "The four rulings give the same context, registered-step dependencies and mapping of sections. Both constructor edits pass the planning policy, complete policy set and settings. Apply the row and constructor once.",
+  "file": "prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md",
+  "lines": "67, 168",
+  "combined": "Line 67 | `focus/data/snapshot_builder.py` | `AdmissionContext` (run, captures, census, policy, policy_set, settings, tz, cutoff, mode, book, gaps, sections); `AdmissionStep` protocol (`name`, `order: int`, `requires: tuple[str, ...]` (registered step names), `apply(ctx) -> StepResult`); `StepResult` (sections: Mapping[str, facts], gaps, projection hints); `register_step(step)`; `admit(ctx) -> Admission`; `build_snapshot(admission) -> Snapshot` (canonical payload, `SNP-<sha256>`); `rebuild_from_run(run_id, repo, policy, code_ref) -> Snapshot` |\nLine 168 `ctx = AdmissionContext(run=handle, captures=stored, policy=deps.policy, policy_set=deps.policy_set, settings=deps.settings, tz=tz, cutoff=cutoff, mode=req.mode)`",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "P06-01",
+   "P12-12",
+   "P12-13",
+   "P11-10",
+   "SO-07"
+  ],
+  "why": "The shared row implements the disposition book and policy-set lookup and removes the duplicate propagation declaration. Deleting the post-loop pass leaves stage 12 calling stage 11’s propagation once between materialization and check_phase_model. Keep the matching propagation descriptions in prompt 06 lines 245–247 and reference 09 lines 159–161.",
+  "file": "prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md",
+  "lines": "66, 228–229",
+  "combined": "Line 66 | `focus/data/readiness.py` | `Gap` (code, scope, effect, dataset, decision_ref, line, entity_key, detail); `GAP_CATALOG: Mapping[str, GapSpec]` (exactly §8 of the reference); `DispositionBook` (reasons kept per job and class in insertion order; `add(job, disposition, reason) -> bool`, `flag_executable_only(job, reason) -> bool`, `flag_conditional(job, reason) -> bool` (each True when the job's reason set grew), `final(job)`; read queries `unschedulable(job)` (the job has a QUARANTINED, EXCLUDED or BLOCKED reason, `09_DATA_SOURCES.md` §2.7), `executable_only_any(job)`, `conditional_any(job)`), precedence `VERIFIED_COMPLETE > EXCLUDED > QUARANTINED > BLOCKED > ADMITTED`; `open_decision_gaps(policy_set, mode) -> list[Gap]`; `sequence(gaps) -> list[ReadinessGapRow]` |\nDelete lines 228–229.",
+  "list": "together"
+ },
+ {
+  "ids": [
+   "P06-01",
+   "P12-12"
+  ],
+  "why": "P12-12 reports the same placement and signature issue as part of P06-01 and now explicitly delegates both edits to P06-01. Both remove the local declaration and the post-loop call, leaving stage 12 to call stage 11’s graph.propagate after materialization and before check_phase_model and economics. Apply the shared lines once and retain P06-01’s broader rule 9, line 169, lines 245–247 and reference 09 lines 159–161.",
+  "file": "prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md",
+  "lines": "66, 228–229",
+  "combined": "Replace line 66 once with the shared P11-10 and P12-13 row.\n| `focus/data/readiness.py` | `Gap` (code, scope, effect, dataset, decision_ref, line, entity_key, detail); `GAP_CATALOG: Mapping[str, GapSpec]` (exactly §8 of the reference); `DispositionBook` (reasons kept per job and class in insertion order; `add(job, disposition, reason) -> bool`, `flag_executable_only(job, reason) -> bool`, `flag_conditional(job, reason) -> bool` (each True when the job's reason set grew), `final(job)`; read queries `unschedulable(job)` (the job has a QUARANTINED, EXCLUDED or BLOCKED reason, `09_DATA_SOURCES.md` §2.7), `executable_only_any(job)`, `conditional_any(job)`), precedence `VERIFIED_COMPLETE > EXCLUDED > QUARANTINED > BLOCKED > ADMITTED`; `open_decision_gaps(policy_set, mode) -> list[Gap]`; `sequence(gaps) -> list[ReadinessGapRow]` |\nDelete lines 228–229 in full, including the conditional and its body. Line 230 follows the registered-step loop without a second propagation pass.",
+  "list": "together"
+ },
+ {
+  "ids": [
    "WB-07",
    "P01-04",
    "R09a-13",

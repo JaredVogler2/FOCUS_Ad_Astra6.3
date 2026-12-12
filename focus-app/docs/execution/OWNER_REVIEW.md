@@ -7,9 +7,17 @@
 
 You can reply with the release choice and just the IDs you want to change. Unanswered items keep their defaults. Your [dated decisions](OWNER_REQUIREMENTS.md) stand until you explicitly change them. A default records what the build would do while a question is open.
 
+## Shift readiness and performance grading
+
+**Confirmed December 12.** Run one production planning cycle before each shift, with the executable plan ready at shift start. The current cut remains 20 minutes before start. BR-04 concerns only the exact lead. See [performance grading](PERFORMANCE_GRADING.md) for what the existing rules cover and how to collect changes during a shift without rerunning the scheduler. The proposed collector, its frequency and any change in evidence retention remain open.
+
+The [GitLab pipeline proposal](GITLAB_DATA_PIPELINE.md) uses Python and JSON without requiring ODBC on the transfer runner. The dependency and default settings in prompts 01 and 03 need to be reconciled before an ODBC-free application install. BR-09 remains about who operates the loader.
+
 ## Timing before each shift
 
 **The [timing review](OPTIMIZER_TIMING_REVIEW.md) finds no spare time in the 15-minute scheduling goal.** At 50 aircraft, [the step targets](../../../docs/reference/10_PIPELINE_AND_OPERATIONS.md#L104) total 15 minutes from data pull through validation and 18 through acceptance and dashboard data commit. Time the verified dashboard read separately. None of these times has been demonstrated in the rebuild. The full 15-minute publication goal in the December 4 brief needs at least three minutes of savings plus time for waits.
+
+The [end-to-end performance review](END_TO_END_PERFORMANCE.md) reports controlled SQL measurements, six additional findings and [tests for all 33 rule groups](CONSTRAINT_OPTIMIZATION.md). The live bottleneck remains unmeasured.
 
 | ID | Default in force | Choice to change it |
 | --- | --- | --- |
@@ -28,7 +36,7 @@ The links give both source passages and the proposed correction. Letters match t
 | [P09-02](spec_conflicts/OWNER_DECISIONS.md#p09-02) · Rework times disagree between the database and planner | **a** Keep the previous load current, fail the step and alert the operator. | In live use, adopt the new load and **b** publish forecasts only or **c** plan normally and report the mismatch. |
 | [P09-08](spec_conflicts/OWNER_DECISIONS.md#p09-08) · Standard minutes missing, zero or negative despite a valid crew size | **a** Block every affected job, including rework and jobs in progress. | **b** Block only jobs that need those minutes. Allow other jobs with a valid duration from another source. |
 | [P10-08](spec_conflicts/OWNER_DECISIONS.md#p10-08) · The declared load and an extra set of live dates are both present at a station | **a** Reject the whole run. No aircraft gets a new plan that cycle. | **b** Hold only that station’s jobs on that aircraft. If it is the last station, mark the due date unknown. A missing declared load still rejects the whole run under either choice. |
-| [Y01-04](spec_conflicts/OWNER_DECISIONS.md#y01-04) · A later certificate record is inactive or its status is unknown | **b** The later record cancels the older active record for that mechanic and certificate. | **a** Count any active record covering the job if records represent independent qualifications. |
+| [Y01-04](spec_conflicts/OWNER_DECISIONS.md#y01-04) · A later certificate record is inactive or its status is unknown | **b** A later non-active status overrides the older active record for that mechanic and certificate in both direct checks and cached windows. | **a** Count any active record covering the job if records represent independent qualifications. |
 | [R12c-12](spec_conflicts/OWNER_DECISIONS.md#r12c-12) · Access to personal Gridiron cards | **b** Only the background worker holds the identity key. Live cards stay off while OD-19 is open. Even after approval, seeing your own card needs a separate way to verify identity. | **a** Once personal leagues are approved, allow the web server to hold the key for own-card access. Leads can see their team’s cards under either option once enabled. |
 | [Q08-02](spec_conflicts/OWNER_DECISIONS.md#q08-02) · A player asks for erasure | **a** Erase work-derived ratings, attributes, position fits and receipts. Keep the generated call sign in past games. | **b** Also replace the call sign so colleagues no longer see the familiar name. |
 | [R10-10](spec_conflicts/OWNER_DECISIONS.md#r10-10) · Records subject to legal hold | **b** No hold feature. Limit cleanup to what D-24 and D-25 already allow. | **a** Require every deletion routine to skip all records on a legal hold list. |

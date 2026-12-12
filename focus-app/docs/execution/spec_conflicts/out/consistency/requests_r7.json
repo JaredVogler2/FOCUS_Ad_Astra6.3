@@ -1,0 +1,14 @@
+[
+ {
+  "from": "round 6: sent to a reconciling judge",
+  "ids": [
+   "SS-01",
+   "P08-11",
+   "P13-08",
+   "Y01-04",
+   "Y06-02"
+  ],
+  "relation": "MUST_AGREE",
+  "what": "ROUND 6 FOUND WHAT FOLLOWS, AND THE DIFFERENCES WENT TO A RECONCILING JUDGE. Check against the rulings and corrections NOW in force that it is settled: every line named has ONE text, no correction rests on something another entry removes, and no entry takes an alternative that an open owner question leaves open. Answer DISAGREE if any part is still open. ROUND 6: JUDGES ASKED FOR AGREEMENT AND THE RULINGS DO NOT AGREE: Y01-04’s interim default (b) disqualifies a code when the latest record is SUSPENDED, even if an older ACTIVE holding covers the whole shift. SS-01 changes how pieces combine, but prompt 08 lines 366–373 still emit that older holding, so line 383 can grant a whole-window yes that P13-08 would reuse. Apply the same owner-dependent status rule before selecting valid rows in both holds (lines 344–349) and held_intervals (lines 366–373), then apply SS-01’s containment rule and resolve evidence for the actual booking. P08-11’s clipping and Y06-02’s provenance choices remain independent."
+ }
+]

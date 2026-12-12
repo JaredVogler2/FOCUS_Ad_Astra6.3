@@ -602,5 +602,41 @@
    "docs/reference/10_PIPELINE_AND_OPERATIONS.md",
    "schema/tables/03_focus_control.yaml"
   ]
+ },
+ "SS": {
+  "kind": "legacy",
+  "title": "continuous qualification and coverage of feasible starts",
+  "files": [
+   "docs/reference/04_DECISIONS_AND_LESSONS.md",
+   "docs/reference/07_CERTIFICATION_AND_ELIGIBILITY.md",
+   "prompts/08_CERTIFICATIONS_AND_ELIGIBILITY.md",
+   "prompts/10_CALENDARS_SHIFTS_AND_CS_WINDOWS.md",
+   "prompts/13_DUTY_LEDGER_AND_CREW_SELECTION.md",
+   "prompts/15_WHOLE_FLEET_SCHEDULER.md",
+   "prompts/30_SIMULATION_SCALE_PERFORMANCE.md",
+   "schema/tables/06_focus_snapshot_workforce.yaml"
+  ]
+ },
+ "ST": {
+  "kind": "legacy",
+  "title": "source ordering, inference and snapshot retention under load",
+  "files": [
+   "docs/reference/07_CERTIFICATION_AND_ELIGIBILITY.md",
+   "docs/reference/09_DATA_SOURCES.md",
+   "docs/reference/10_PIPELINE_AND_OPERATIONS.md",
+   "docs/reference/13_ACCEPTANCE_CATALOG.md",
+   "prompts/05_SOURCE_CONTRACTS_AND_WIP_CENSUS.md",
+   "prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md",
+   "prompts/07_WORKFORCE_AND_POOLS.md",
+   "prompts/20_PRESHIFT_PIPELINE.md",
+   "prompts/31_ACCEPTANCE_RELEASE_OPERATIONS.md",
+   "schema/roles.yaml",
+   "schema/tables/02_landing_supplemental_feeds.yaml",
+   "schema/tables/05_focus_snapshot_work.yaml",
+   "sql/ddl/05_focus_snapshot_work.sql",
+   "sql/programmability/07_workforce_eligibility.sql",
+   "sql/programmability/09_retention.sql",
+   "sql/programmability/90_roles_and_grants.sql"
+  ]
  }
 }

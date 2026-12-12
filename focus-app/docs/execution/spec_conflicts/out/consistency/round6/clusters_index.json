@@ -1,0 +1,66 @@
+[
+ {
+  "case": "001",
+  "ids": [
+   "ST-04",
+   "ST-03",
+   "P05-01",
+   "P07-06",
+   "Q07-04"
+  ],
+  "asks": [
+   "end-to-end review (MUST_AGREE, ids ST-04, ST-03, P05-01, P07-06, Q07-04): Derived inputs, naming and generation must match the captured run."
+  ]
+ },
+ {
+  "case": "002",
+  "ids": [
+   "ST-03",
+   "P05-09",
+   "P05-14",
+   "P05-15"
+  ],
+  "asks": [
+   "end-to-end review (MUST_AGREE, ids ST-03, P05-09, P05-14, P05-15): Deterministic ordering, row serialization, projection and counts must agree."
+  ]
+ },
+ {
+  "case": "003",
+  "ids": [
+   "SS-01",
+   "P08-11",
+   "P13-08",
+   "Y01-04",
+   "Y06-02"
+  ],
+  "asks": [
+   "end-to-end review (MUST_AGREE, ids SS-01, P08-11, P13-08, Y01-04, Y06-02): Whole-window shortcuts, evidence and qualification boundaries must agree."
+  ]
+ },
+ {
+  "case": "004",
+  "ids": [
+   "SS-02",
+   "SS-01",
+   "P13-04",
+   "P13-11"
+  ],
+  "asks": [
+   "end-to-end review (MUST_AGREE, ids SS-02, SS-01, P13-04, P13-11): Candidate generation completeness, search bounds and kernel parity must agree."
+  ]
+ },
+ {
+  "case": "005",
+  "ids": [
+   "ST-01",
+   "ST-02",
+   "Q06-07",
+   "Q02-10",
+   "Q02-V01",
+   "Q06-05"
+  ],
+  "asks": [
+   "end-to-end review (MUST_AGREE, ids ST-01, ST-02, Q06-07, Q02-10, Q02-V01, Q06-05): Purge authorization, delete order and protection policies must all hold."
+  ]
+ }
+]

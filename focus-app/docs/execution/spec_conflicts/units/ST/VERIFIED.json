@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 4,
+ "findings_in_ledger": 4,
+ "judged": 4,
+ "notes": "ST-01 and ST-02 reproduced as separate effects in SQL Server 2022. ST-03 verified by two-row replay arithmetic. ST-04 identified by transaction scope and watermark semantics, pending a two-connection test.",
+ "partly": 0,
+ "refuted": 0,
+ "unit": "ST",
+ "verdicts_in_ledger": 4
+}

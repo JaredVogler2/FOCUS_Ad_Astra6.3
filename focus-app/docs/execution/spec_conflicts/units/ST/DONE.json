@@ -1,0 +1,10 @@
+{
+ "complete": true,
+ "coverage": "Checked four specific issues in the snapshot data path and retention. Compared the purge with foreign keys, procedure grants and metadata access. Checked the SQL capture order against reader parity and first-appearance evidence. Compared captured clock facts with the inference procedure under a producer update during capture.",
+ "findings_in_ledger": 4,
+ "not_covered": "Static review and a two-row digest example only. SQL execution and timing are separate evidence.",
+ "notes": "ST-01 and ST-02 are independent failure modes of one purge. Apply the two proposals together using static child-first statements. ST-03 concerns row order, distinct from P05-09 field order. ST-04 depends on a complete but lagging producer watermark and an observed-before-cut revision loaded later, permitted for a nonempty event feed.",
+ "statements_checked": 4,
+ "unit": "ST",
+ "verdicts_in_ledger": 0
+}
