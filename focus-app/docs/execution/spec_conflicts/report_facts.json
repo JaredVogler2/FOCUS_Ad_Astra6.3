@@ -1,0 +1,165 @@
+{
+  "date": "2026-12-11",
+  "spec_commit": "d6ba4aaa75095ef674f8a3d517666ab5cae02c31",
+  "draft_status": "This page is a checkpoint, written so that the work is kept in the repository. Every difference has been read by two readers and then ruled on by a final judge or read a third time, and the rulings have been checked against one another in two rounds and a closing check. Seven cases from the closing check (wording of corrections that meet in the same lines; no recommended reading is in question) are with judges now; their rulings, the notes for whoever applies the corrections and the final counts follow. The finished register replaces this page and says so here.",
+  "preface_extra": "- **When the corrections are applied:** an edit that several entries share is applied once (the entries say which); after a schema YAML edit run `python tools/schema_tool.py check` and `generate` (a replacement text that contains \": \" must be quoted in YAML, or the file no longer loads); the generated SQL and data-dictionary files are never edited by hand.",
+  "completeness": [
+    {
+      "unit": "SJ",
+      "notes": 241,
+      "mentions": 110,
+      "already": 79,
+      "not_a_difference": 19,
+      "added": 12
+    },
+    {
+      "unit": "SK",
+      "notes": 60,
+      "mentions": 62,
+      "already": 48,
+      "not_a_difference": 11,
+      "added": 5
+    },
+    {
+      "unit": "SL",
+      "notes": 98,
+      "mentions": 41,
+      "already": 32,
+      "not_a_difference": 7,
+      "added": 2
+    },
+    {
+      "unit": "SM",
+      "notes": 57,
+      "mentions": 20,
+      "already": 12,
+      "not_a_difference": 5,
+      "added": 3
+    },
+    {
+      "unit": "SN",
+      "notes": 74,
+      "mentions": 8,
+      "already": 7,
+      "not_a_difference": 0,
+      "added": 1
+    },
+    {
+      "unit": "SO",
+      "notes": null,
+      "mentions": 27,
+      "already": 10,
+      "not_a_difference": 10,
+      "added": 7
+    },
+    {
+      "unit": "SP",
+      "notes": null,
+      "mentions": 15,
+      "already": 10,
+      "not_a_difference": 3,
+      "added": 2
+    },
+    {
+      "unit": "SQ",
+      "notes": null,
+      "mentions": 7,
+      "already": 5,
+      "not_a_difference": 2,
+      "added": 0
+    }
+  ],
+  "completeness_notes_total": 670,
+  "completeness_notes_source": "The committed method records 670 notes. The first five passes account for 530. The remaining 140 are preserved as a combined count because the per-pass split has not been verified.",
+  "completeness_extra": "One further difference (`SL-03`) was named by the second and third readers of unit `SL` in their own notes; it was recorded with checked quotes and read the same way.",
+  "consistency": {
+    "text": "Three checks were made, each by checkers who read the rulings side by side; whatever they found to disagree went back to a judge for one reconciling ruling.\n   - **Inside one difference.** 146 folded differences carried several rulings written apart. In 95 the rulings decide alike; 48 received one reconciling ruling (47 rulings: 42 by a final judge, 5 by a third reader); 3 reports turned out to be a different difference and were split off.\n   - **The recommended side against the entry's own text** (does \"A\" point at the passage the reasoning says is right?). 741 entries were read; 3 were reported and corrected. After each reconciliation the entries it had changed were read again (127, then 29); none was reported.\n   - **Across differences.** What the judges had asked to be kept in agreement (145 cases), and every proposed correction against every other correction of the same file (105 pages, one per file). The first round found 289 collisions and 112 cases to reconcile, which form 57 families of linked differences. A final judge ruled on 31 families (every family in which a difference waits for the owner, changes a plan, a score, a dollar figure, access or stored history, or in which two or more differences carry a final ruling); a third reader bound by the family's one final ruling on 18; a third reader on 8. In five cases the bound reader found that the final ruling itself had to change, and a final judge ruled on them. 151 rulings were rewritten in that round, and 149 differences changed.\n   - **Confirming round.** The register as it stood after those rulings was checked again from the start. Of 246 cases (every first-round case, every first-round set of shared edits that touched a changed difference, and what the reconciling judges had asked for in their notes) 104 agree, 137 are shared or repeated edits that are marked in the entries, and 5 still disagreed. The per-file check, run afresh over all 106 pages, reported 195 collisions: 22 pairs of corrections that cannot stand together, 104 edits of the same lines that have to be made as one, and 69 repeats of one edit under two ids. The 21 cases that disagreed (18 families) went to judges again: 21 rulings by final judges (one of them on a case that a bound reader had sent on) and 5 by third readers; 26 differences changed.\n   - **Closing check.** Those 26 differences and the 9 recorded after the per-file check were checked once more, in 90 cases: every case of the confirming round that had gone to a judge, every set of shared or repeated edits that touches one of the 35, each new entry against the entries that edit the same or neighbouring lines, and what the judges of the second reconciliation had asked for in their notes. 32 agree, 51 are shared or repeated edits that are marked in the entries, and 7 disagreed; these seven cases (five families of linked differences) are with judges as this draft is written. The per-file check was not run a third time.\n   - **What is marked rather than merged.** 146 sets of entries edit the same lines of a file and have to be applied as one edit; each entry of a set says so and gives the combined text. 127 sets of entries record the same edit under two or more ids; each names the others, and the edit is applied once. Entries are not merged at this stage, so that every ruling stays attached to the report it was written on."
+  },
+  "limits_extra": [
+    "**A fault in the register's own tool was found and repaired during the check.** The step that stores rulings used to move a ruling saved under the id of a folded report onto the first report of its group without translating \"A\" and \"B\"; two reports of one difference often label the sides the other way round, so the recommended side could point at the wrong passage. A judge noticed it. 14 final rulings and 5 third readings were affected; their ids were restored, the rewrite was removed, and a check (`tools/checksaved.py`) has been run after every round since: every ruling a judge wrote is stored, under the report it was written on.",
+    "**The cross-difference check does not find everything.** The confirming round reported collisions the first round had not: partly because the first round's rulings had changed 149 differences, partly because a checker reading sixty corrections of one file misses some. The closing check read only the 35 differences changed or recorded after the confirming round, against the neighbours already known; two corrections that neither earlier round saw to collide, and that were not changed since, can still collide. Anyone applying corrections to a file should work from that file's page under `spec_conflicts/corrections/`, in line order, and read every entry that the page marks as sharing lines with another.",
+    "**The totals count some differences more than once.** The 127 sets of entries that record the same edit under two or more ids are counted as separate differences. The number of distinct differences is therefore lower than the totals on this page, by roughly the number of those sets.",
+    "**What the completeness passes can and cannot show.** The eight passes found 12, 5, 2, 3, 1, 7, 2 and 0 differences in turn; the last, over the notes of the second reconciliation and of the last readings, found none. Two things remain. The notes written after it (by the checkers and judges of the closing check) were read by the orchestrator only. And a pass recovers only what some reader noticed and wrote down: a difference that nobody noticed is still in the specification, and the stage that builds that part will meet it.",
+    "**Silence is not recorded.** Judges also noted places where the specification says nothing (for example: no dispatch code for a certificate that is no longer held once `CERT_NOT_HELD` is removed; `FixtureSources` and `ArtifactBindings` are named and defined nowhere; which reason a slot with several defects carries; which of `NO_OPEN_WORK` and `NO_RATE_OR_DUE_DATE` an aircraft with neither open work nor a rate shows). These are gaps for the stage that builds the part, not differences, and are only in the readers' notes (`spec_conflicts/out/reader_notes.txt`).",
+    "**Two things came from the orchestrator, not from a reader.** The owner question `Y07-06` was flagged when two final rulings were found to assume opposite answers to it; a final judge then confirmed the question and its default. And `P05-22` was put on the list \"settled without a question, but shown to the owner\" because its judge wrote that the choice could be put to the owner; the judge did not make it a question. All other owner questions were raised by readers or judges."
+  ],
+  "attention": [
+    {
+      "id": "Q06-05",
+      "what": "Removes the policy key `retention.minimum_keep_days` (30 days) from the registry page and the policy bundle.",
+      "why": "The key is labelled `manual_specified` (set by hand, from the first build's migrations). No clean-up job reads it, and it contradicts the 14-day keep period that the schema and the installed procedure use, which is why the ruling removes it. A policy floor, if wanted, is a new rule with a named reader and a value of at most 14."
+    },
+    {
+      "id": "P05-22",
+      "what": "Says that a batch of the in-progress work feed which holds any row dated after the data cut fails the whole feed for that run, so that no in-progress job is planned from it, instead of hiding only the late row.",
+      "why": "No passage states it. The ruling takes it from the owner's standing instruction to prefer, where a data rule is ambiguous, the reading that withholds work (page 04, section 0.2) and from lesson L-31. The judge names another reading with support in the text: count the batch before the filter and hold out only the late jobs, which would still plan the other in-progress jobs. The choice changes what is planned in live operation on a day when the feed runs ahead of the cut, and the judge wrote that it could be put to the owner."
+    }
+  ],
+  "apply_notes": [],
+  "historical_selection_counts": {
+    "disputed_or_owner": {
+      "n": 149,
+      "stands": 125,
+      "partly": 23,
+      "does_not_stand": 1,
+      "recommend_changed": 81,
+      "owner_removed": 88,
+      "owner_added": 0
+    },
+    "third_reader_disagreed": {
+      "n": 54,
+      "stands": 35,
+      "partly": 11,
+      "does_not_stand": 8,
+      "recommend_changed": 17,
+      "owner_removed": 0,
+      "owner_added": 0
+    },
+    "behavior_plan_score_money": {
+      "n": 135,
+      "stands": 97,
+      "partly": 35,
+      "does_not_stand": 3,
+      "recommend_changed": 16,
+      "owner_removed": 7,
+      "owner_added": 1
+    },
+    "behavior_access_history": {
+      "n": 115,
+      "stands": 88,
+      "partly": 25,
+      "does_not_stand": 2,
+      "recommend_changed": 7,
+      "owner_removed": 7,
+      "owner_added": 0
+    },
+    "sample_stand": {
+      "n": 27,
+      "stands": 22,
+      "partly": 5,
+      "does_not_stand": 0,
+      "recommend_changed": 3,
+      "owner_removed": 1,
+      "owner_added": 0
+    },
+    "sample_refuted": {
+      "n": 9,
+      "stands": 0,
+      "partly": 0,
+      "does_not_stand": 9,
+      "recommend_changed": 0,
+      "owner_removed": 0,
+      "owner_added": 0
+    },
+    "other": {
+      "n": 1,
+      "stands": 1,
+      "partly": 0,
+      "does_not_stand": 0,
+      "recommend_changed": 0,
+      "owner_removed": 0,
+      "owner_added": 0
+    }
+  },
+  "historical_selection_source": "Recorded in report_meta.json at 2bf8f95. Selection packets for these original judgments were not committed."
+}

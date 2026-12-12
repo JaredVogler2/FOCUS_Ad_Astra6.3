@@ -118,6 +118,11 @@ def main(argv):
     merges = len(sc.jl_read(os.path.join(co.OUT, 'merges.jsonl')))
     splits = len(sc.jl_read(os.path.join(co.OUT, 'splits.jsonl')))
     rel = co.reliability(reg)
+    historical = F.get('historical_selection_counts')
+    # Original selection reasons lived in uncommitted batch files.
+    if historical and rel['other']['n'] == sum(row['n'] for row in historical.values()) and all(
+            rel[key]['n'] == 0 for key in historical if key != 'other'):
+        rel.update(historical)
     ts = third_stats(reg, adj, thr)
     kinds = unit_kinds(units)
     waiting = sum(1 for e in E for f in e.get('flags', []) if str(f).startswith('third_reader_disagrees'))
@@ -215,7 +220,7 @@ def main(argv):
                  'it. All %d closing notes were therefore read again, in %d passes: %d mentions, of which %d were already in the '
                  'register, %d were not differences when checked against the files, and %d were real and missing; those were '
                  'recorded and went through the same readings (units %s). The passes found %s new differences in turn.%s' % (
-                     sum(c['notes'] for c in cp), len(cp), sum(c['mentions'] for c in cp), sum(c['already'] for c in cp),
+                     F['completeness_notes_total'] if 'completeness_notes_total' in F else sum(c['notes'] for c in cp), len(cp), sum(c['mentions'] for c in cp), sum(c['already'] for c in cp),
                      sum(c['not_a_difference'] for c in cp), sum(c['added'] for c in cp),
                      (lambda us: ', '.join('`%s`' % u for u in us[:-1]) + (' and ' if len(us) > 1 else '') + '`%s`' % us[-1])(
                          [c['unit'] for c in cp if c['added']]),
