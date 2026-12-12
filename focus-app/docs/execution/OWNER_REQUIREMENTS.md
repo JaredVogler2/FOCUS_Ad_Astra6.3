@@ -140,3 +140,4 @@ owner changes it explicitly; nothing in the brief is silently dropped.
 | 2026-12-12 | (implementation status) | "Has the codebase itself been developed to operate with any changes" | A-13 |
 | 2026-12-12 | (proceeding after the review) | "Incorporate  as you best see fit." | A-13 |
 | 2026-12-12 | (scheduler implementation) | "RUST is perfectly acceptable as well. Is that being used for the scheduler" | A-16 |
+| 2026-12-12 | (synthetic development) | "How can we continue developing in this environment to establish as much as we can with synthetic data before converting to our production environment with real data" | A-20 |

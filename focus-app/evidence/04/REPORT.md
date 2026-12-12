@@ -2,6 +2,8 @@
 
 **Stage 04 is in progress.** The application can encode, bind and insert batches through Python on a disposable SQL Server. The fixture web app still uses an in-memory store. A company source pull, executable schedule and usable display have no measured end-to-end time yet.
 
+The [subsequent rehearsal](REHEARSAL.md) adds multi-table SQL measurements, role checks and two synthetic intraday feeds.
+
 ## What the experiment measured
 
 The [probe](check_bulk.py) generates 100,000 synthetic job dispositions across 50 line numbers. Each row has nine columns. It uses the installed `focus.PlanJobDisposition` table with its real indexes, foreign key and check constraints. The synthetic plan from SQL smoke test 02 supplies the parent. No constraint was disabled. The operator session sets up a temporary user and executes inserts under `focus_signer` without db_owner. The operator reads every field back, compares in job ID order, rolls the transaction back, and verifies that no probe rows remain. The synthetic parent comes from a disposable fixture. No production publication occurs.
@@ -27,4 +29,4 @@ The fastest write fell below the engineering target of 50,000 rows/s. About 88% 
 
 The adapter checks a closed list of objects and columns. The JSON writer targets application tables only and requires an active transaction. The caller must read back and commit or roll back the whole operation. No direct write to company source or landing tables is exposed. Non-ASCII text requires Unicode columns until a target code page is verified.
 
-Live `pymssql` is disabled in this build. Its encryption setting alone cannot establish whether the driver trusts the right server. A controlled FreeTDS profile with CA and hostname checks, including failure tests, is needed on the intended runner. The optional ODBC path has connection mocks only. Teradata was imported without a source connection. The GitLab file runs verification and driver checks only. Real migrations, audited grants, paired durable repositories, full publication, and the timing objective remain outstanding.
+Live `pymssql` is disabled in this build. Its encryption setting alone cannot establish whether the driver trusts the right server. A controlled FreeTDS profile with CA and hostname checks, including failure tests, is needed on the intended runner. The optional ODBC path has connection mocks only. Teradata was imported without a source connection. The GitLab file runs verification and driver checks only. Real migrations, resolution of the signer grant discrepancies, paired durable repositories, full publication, and the timing objective remain outstanding.

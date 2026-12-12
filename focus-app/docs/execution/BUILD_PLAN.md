@@ -5,6 +5,8 @@ Read [progress](PROGRESS.md) and [stage status](STATUS.json) before each session
 each dependency has verified fixture evidence. Stage links open the full acceptance commands in §11.
 The last column highlights what to check.
 
+Use the [synthetic development guide](SYNTHETIC_DEVELOPMENT.md) for local test scenarios and the workplace handoff.
+
 ## Local acceptance
 
 Write the named tests first. Run the gate, observe the [acceptance cases](../../../docs/reference/13_ACCEPTANCE_CATALOG.md)

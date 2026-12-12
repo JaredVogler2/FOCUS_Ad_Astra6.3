@@ -520,12 +520,20 @@
         ".gitlab-ci.yml",
         "docs/execution/",
         "evidence/04/",
-        "README.md"
+        "README.md",
+        "tools/rehearse_sql.sh",
+        "tests/unit/test_synthetic_roles.py",
+        "tests/unit/test_projection_rehearsal.py",
+        "tests/unit/test_shift_replay.py"
       ],
       "interfaces": [
         "focus.data.sql.bulk_insert, SqlCatalog, SqlConnectionFactory, retry_sql",
         "focus.data.payloads.encode_payload, decode_payload, verify_readback",
-        "evidence.04.check_bulk"
+        "evidence.04.check_bulk",
+        "python -m evidence.04.rehearse --aircraft 1..50 [--sql]",
+        "python -m evidence.04.compare_rehearsals OFFLINE SQL",
+        "bash tools/rehearse_sql.sh [1..50]",
+        "python -m evidence.04.shift_replay"
       ],
       "case_results": [
         {
@@ -555,6 +563,55 @@
           "observed": "Both checked with real SQL Server",
           "pass": true,
           "evidence": "evidence/04/batches.jsonl"
+        },
+        {
+          "case": "Large rollback, first trial",
+          "expected": "Complete before the 600 s client timeout",
+          "observed": "All seven tables verified, rollback timed out. Cleanup confirmed from a fresh connection.",
+          "pass": false,
+          "evidence": "evidence/04/rollback-timeout.txt"
+        },
+        {
+          "case": "A89 grant matrix",
+          "expected": "12 roles, 912 direct grants, every profile includes allows and denials",
+          "observed": "All 12 roles and combined web role matched, 0 principals remaining",
+          "pass": true,
+          "evidence": "evidence/04/sql-50.json"
+        },
+        {
+          "case": "A98 application permissions",
+          "expected": "Web principal cannot accept or finalize",
+          "observed": "Both operations failed with SQL 229",
+          "pass": true,
+          "evidence": "evidence/04/sql-50.json"
+        },
+        {
+          "case": "P04-12 and Q03-04 signer requirements",
+          "expected": "Signer isolated from stager and able to read seven recovery tables",
+          "observed": "Granted stage procedure and missing seven SELECTs in pinned authority",
+          "pass": false,
+          "evidence": "evidence/04/sql-50.json"
+        },
+        {
+          "case": "Synthetic projection storage",
+          "expected": "Matching 50-aircraft offline and local SQL digests plus clean rollback",
+          "observed": "7 tables, 2801050 selected rows verified, zero probe rows afterward",
+          "pass": true,
+          "evidence": "evidence/04/REHEARSAL.md"
+        },
+        {
+          "case": "Synthetic storage performance risk",
+          "expected": "Fit inside 240 s acquisition and admission allowance",
+          "observed": "Writes 259.81 s, read and verify 57.94 s, trial 350.37 s, no end-to-end run",
+          "pass": false,
+          "evidence": "evidence/04/sql-50.json"
+        },
+        {
+          "case": "Synthetic intraday replay",
+          "expected": "Late event recovered, no double counting, frozen plan intact",
+          "observed": "3 event revisions, hold counts 0/1/0, plan and goal unchanged, zero extra events on replay",
+          "pass": true,
+          "evidence": "evidence/04/shift-replay.json"
         }
       ],
       "commands": [
@@ -601,6 +658,42 @@
         {
           "cmd": "python -m evidence.04.check_bulk --batch-rows 10000",
           "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.04.rehearse --sql --aircraft 50 (first 4 GiB SQL run, rollback timeout)",
+          "exit": 1
+        },
+        {
+          "cmd": "python -m evidence.04.rehearse --sql --aircraft 1",
+          "exit": 0
+        },
+        {
+          "cmd": "REHEARSAL_SQL_MB=10240 bash tools/rehearse_sql.sh 50",
+          "exit": 0
+        },
+        {
+          "cmd": "bash tools/rehearse_sql.sh 5",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.04.rehearse --aircraft 50",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.04.compare_rehearsals evidence/04/offline-50.json evidence/04/sql-50.json",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.04.shift_replay",
+          "exit": 0
+        },
+        {
+          "cmd": "bash tools/rehearse_sql.sh 1",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/unit/test_synthetic_roles.py tests/unit/test_shift_replay.py tests/unit/test_projection_rehearsal.py",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -611,13 +704,30 @@
         "evidence/04/driver-tests.txt",
         "evidence/04/imports.json",
         "evidence/04/json-5000.json",
-        "evidence/04/sql-smoke.txt"
+        "evidence/04/sql-smoke.txt",
+        "evidence/04/REHEARSAL.md",
+        "evidence/04/check_roles.py",
+        "evidence/04/compare_rehearsals.py",
+        "evidence/04/offline-50.json",
+        "evidence/04/projections.py",
+        "evidence/04/rehearsal-all-tests.txt",
+        "evidence/04/rehearsal-tests.txt",
+        "evidence/04/rehearse.py",
+        "evidence/04/rollback-timeout.txt",
+        "evidence/04/shift-replay.json",
+        "evidence/04/shift_replay.py",
+        "evidence/04/sql-1.json",
+        "evidence/04/sql-5.json",
+        "evidence/04/sql-50.json"
       ],
       "remaining_gaps": [
         "Migration ledger, catalog drift, rollback and paired repository implementations pending.",
         "Write target missed locally. Repeat on intended GitLab runner with realistic data.",
         "Certificate and hostname verification for live pymssql pending. Live connections disabled.",
-        "No operational source, planning, validation, publication or evaluation path."
+        "No operational source, planning, validation, publication or evaluation path.",
+        "Signer P04-12 and Q03-04 differ from intended duties despite exact installed grant parity.",
+        "Rehearsal transfer time threatens the 240-second allocation. Profile database growth, indexing, logging, batch order and recovery without reducing validation.",
+        "Synthetic replay covers two feeds in one transaction. No durable observer, coverage of all feeds, roster simulation or score engine yet."
       ]
     },
     "05": {

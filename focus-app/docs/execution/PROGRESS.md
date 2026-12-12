@@ -14,7 +14,11 @@ Read earlier statements about the pause and absence of code as the history of st
 
 ### Stage 04 in progress
 
-[SQL transfer report](../../evidence/04/REPORT.md). 624 Python tests and 12 SQL smoke scripts passed locally. Three JSON batch sizes on the actual disposition table preserved all 100,000 synthetic rows, including full text and timestamps. The fastest write was 24,242 rows/s, below the 50,000 target. Each test rolled back. Next implement migration planning and drift checks, role and repository parity, and retest bulk throughput under comparable loads. The platform team must verify CA trust, hostname checks and job isolation before a live trial. No production jobs have been enabled.
+[Development guide](SYNTHETIC_DEVELOPMENT.md) and [SQL rehearsal](../../evidence/04/REHEARSAL.md). On December 12 the offline and final SQL 50-aircraft replays matched across 2,801,050 projected rows. Local generation, write and readback took 350.37 seconds before rollback. Writes alone took 259.81 seconds, against a 240-second acquisition and admission allowance. See the test report for timing limits. The first 4 GiB SQL run timed out during rollback. A fresh connection confirmed cleanup. The repeat used a 10 GiB SQL limit and a longer test-client timeout. These measurements cover storage only. The [earlier test](../../evidence/04/REPORT.md) of a single 100,000-row table reached 24,242 rows/s against the 50,000 engineering goal.
+
+661 Python tests and all 12 SQL scripts passed locally. The 12-role check matched the generated grants. The two-feed shift replay preserved the plan and 200-minute goal while retaining a late start, both completion revisions and a temporary inspection hold. GitLab commands were checked locally. No company infrastructure, hosted jobs, operational scheduling or official grading was used for this rehearsal.
+
+**Next in stage 04.** Implement checksummed migrations, schema drift checks and durable paired repositories. Re-test database growth, commit, rollback and recovery at identical volume. Resolve the signer discrepancies P04-12 and Q03-04 with the schema owner before publication. The platform team owns trust verification, job isolation and the workplace trial. Keep the live path disabled. The stage 05 source contracts and stage 06 six-aircraft input follow these gates.
 
 ### Stage 03 fixture verified
 
