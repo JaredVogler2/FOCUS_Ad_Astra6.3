@@ -391,14 +391,11 @@ def seen_map(refresh=False):
     import glob
     d = os.path.join(OUT, 'adj')
     out = {}
-    if not glob.glob(os.path.join(d, '*packet_*.txt')):
-        # no packets here (a copy of the ledger without the judges' work folders): use the saved map
-        p = os.path.join(OUT, 'seen.json')
-        if os.path.exists(p):
-            for k, v in json.load(open(p, encoding='utf-8')).items():
-                out[tuple(k.split(':', 1))] = v
-        _SEEN = out
-        return out
+    # A resumed review may have only the newest packets on disk.
+    p = os.path.join(OUT, 'seen.json')
+    if os.path.exists(p):
+        for k, v in json.load(open(p, encoding='utf-8')).items():
+            out[tuple(k.split(':', 1))] = v
     for kind, store, wpat, ppre in (('final', adjudications(), 'work_', 'packet_'), ('third', third_readings(), 'twork_', 'tpacket_'),
                                     ('final', adjudications(), 'rwork_', 'rpacket_'),
                                     ('third', third_readings(), 'rtwork_', 'rpacket_')):
