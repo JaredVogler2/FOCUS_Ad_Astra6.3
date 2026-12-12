@@ -70,7 +70,7 @@ The schema guide says the scoring job may write observation and performance reco
 - **A** [`docs/sql/00_SCHEMA_GUIDE.md:86`](../../../../../docs/sql/00_SCHEMA_GUIDE.md#L86): `` | `focus_evaluator` | Observations and scoring | EXECUTE evaluation/observation procedures; INSERT observation, performance and recognition tables | stage, sign, accept | ``
 - **B** [`schema/roles.yaml:51`](../../../../../schema/roles.yaml#L51): `insert: [focus.JobName, focus.RecognitionEvent, focus.BadgeAward, focus.TwinCell, focus.TwinBuild, focus.Outbox]`
   - also (B) [`schema/roles.yaml:107`](../../../../../schema/roles.yaml#L107): `focus.Event: [focus.usp_AppendEvents, focus.usp_RecordDeliveryObservation]`
-  - also (B) [`schema/roles.yaml:100`](../../../../../schema/roles.yaml#L100): `focus.Evaluation: [focus.usp_AppendEvaluation]`
+  - also (B) [`schema/roles.yaml:101`](../../../../../schema/roles.yaml#L101): `focus.Evaluation: [focus.usp_AppendEvaluation]`
 - **What depends on it:** An evaluator repository written from the guide issues direct INSERTs into focus.Event, focus.ActualInterval, focus.Evaluation, focus.TeamShiftPerformance etc. and gets error 229 on SQL Server; under roles.yaml every such write goes through usp_Append*/usp_Record*/usp_UpsertTeamShiftPerformance.
 - **If the wrong side is built:** An evaluator repository written from the guide issues direct INSERTs into focus.Event, focus.Evaluation or focus.TeamShiftPerformance and gets permission denied on SQL Server; widening the grants instead would bypass the procedure guards and contradict the grant tests.
 - **Recommended reading:** reading B (schema/roles.yaml). schema/roles.yaml declares itself the one authority for SQL permissions and generates 90_roles_and_grants.sql, which installs and passes (rank 3); the hand-written guide sentence is the outlier.
@@ -101,7 +101,7 @@ The database guide says the application's login may only read and enqueue comman
 <a id="rsg-09"></a>
 ## RSG-09 — Schema guide says all its conventions are enforced by the schema check, but the check never inspects procedure, view, trigger, role or date-column names
 
-*editorial — no effect on what is built; third reading: stands; something referred to is not there*
+*editorial — other effects or no operational change; third reading: stands; something referred to is not there*
 
 The database guide says every naming convention in its conventions section is enforced automatically by the schema checking tool. In fact the tool checks table, column and constraint rules but never looks at the names of stored procedures, views, triggers, roles or the naming of date columns. Nothing installed breaks the rules today, but a reviewer trusting the guide would assume a misnamed object would be caught, and it would not be.
 

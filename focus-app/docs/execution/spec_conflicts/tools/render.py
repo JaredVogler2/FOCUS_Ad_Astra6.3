@@ -18,7 +18,7 @@ MATTER_TEXT = {
     'ACCESS': 'changes who may see or do something',
     'HISTORY': 'changes what is stored, kept or may be altered',
     'INTERFACE': 'two parts of the build would not fit together (names, fields, codes, formats)',
-    'NONE': 'no effect on what is built',
+    'NONE': 'other effects or no operational change',
 }
 MATTER_ORDER = ('PLAN', 'SCORE', 'MONEY', 'ACCESS', 'HISTORY', 'INTERFACE', 'NONE')
 MATTER_SHORT = {'PLAN': 'plan', 'SCORE': 'score', 'MONEY': 'money', 'ACCESS': 'access', 'HISTORY': 'stored history',
@@ -70,6 +70,11 @@ def txt(s):
     return re.sub(r'\s+', ' ', scrub(str(s))).strip()
 
 
+def literal_links(s):
+    """Keep copied relative links readable as proposed Markdown in a different folder."""
+    return re.sub(r'\[[^\[\]\n]+\]\([^() ]+\.md\)', lambda m: code(m.group()), s)
+
+
 def first_line(spec):
     try:
         return sc.parse_lines(spec)[0][0]
@@ -102,10 +107,8 @@ _COMP = None
 
 def facts():
     """report_facts.json: the counts and hand-written notes the ledger itself does not hold."""
-    try:
-        return json.load(open(os.path.join(co.ROOT, 'report_facts.json'), encoding='utf-8'))
-    except Exception:
-        return {}
+    with open(os.path.join(co.ROOT, 'report_facts.json'), encoding='utf-8') as f:
+        return json.load(f)
 
 
 def attention_rows(live, where):
@@ -476,7 +479,7 @@ def entry_md(e, up, quote_limit=420, heading='###'):
     if e.get('default_in_force'):
         L.append('- **Until decided, the build would:** ' + txt(e['default_in_force']))
     if e.get('correction'):
-        L.append('- **Smallest correction:** ' + txt(e['correction']))
+        L.append('- **Smallest correction:** ' + literal_links(txt(e['correction'])))
     if e.get('reason'):
         L.append('- **Second reader:** ' + txt(e['reason']))
     if e.get('final_reason'):
@@ -486,9 +489,9 @@ def entry_md(e, up, quote_limit=420, heading='###'):
     for t in e.get('together') or []:
         L.append('- **Apply together with %s:** %s%s%s' % (
             ', '.join(t['with']), ('`%s`%s — ' % (t['file'], (' lines %s' % t['lines']) if t.get('lines') else '')) if t.get('file') else '',
-            txt(t.get('what', '')), (' Combined edit: ' + txt(t['combined'])) if t.get('combined') else ''))
+            txt(t.get('what', '')), (' Combined edit: ' + literal_links(txt(t['combined']))) if t.get('combined') else ''))
     for t in e.get('apply_notes') or []:
-        L.append('- **Note for whoever applies this correction%s:** %s *(Raised by %s after the last check; looked up in the files by the orchestrator, not read by a further reader.)*' % (
+        L.append('- **Note for whoever applies this correction%s:** %s *(Source — %s.)*' % (
             (' (with %s)' % ', '.join(i for i in t['ids'] if i != e['id'])) if len(t['ids']) > 1 else '', txt(t['note']), txt(t['from'] or 'a judge')))
     if e.get('reconciled'):
         L.append('- This ruling was written after the rulings on %s were compared with one another; it replaces the earlier ruling(s) on this difference (all are kept in `out/adjudications.jsonl` and `out/third_readings.jsonl`).' % ', '.join(e['reconciled']))
@@ -545,6 +548,13 @@ def main(dest):
     recs, units = reg['records'], reg['units']
     adj = co.adjudications()
     E = [effective(g, recs, adj) for g in reg['groups']]
+    # Resolve adjacent-line citations only after folding, preserving historical group IDs.
+    for e in E:
+        for side in [e['a'], e['b'], *e.get('others', [])]:
+            span = sc.cited_span(side)
+            if span is not None and span != side['lines']:
+                side['lines'] = span
+                side['lines_corrected'] = True
     tog = together_sets({m: g['id'] for g in reg['groups'] for m in g['members']})
     for e in E:
         if e['id'] in tog and e['status'] != 'REFUTED':
@@ -558,11 +568,8 @@ def main(dest):
     refuted = [e for e in E if e['status'] == 'REFUTED']
     sub = os.path.join(dest, 'spec_conflicts')
     unit_of = {e['id']: recs[e['id']]['unit'] for e in E}
-    meta = {}
-    try:
-        meta = json.load(open(os.path.join(co.ROOT, 'report_meta.json'), encoding='utf-8'))
-    except Exception:
-        pass
+    with open(os.path.join(co.ROOT, 'report_meta.json'), encoding='utf-8') as f:
+        meta = json.load(f)
 
     def where_main(e):
         return 'spec_conflicts/detail/%s.md#%s' % (unit_of[e['id']], anchor(e))
@@ -606,7 +613,7 @@ def main(dest):
         if ref_here:
             L += ['## Did not stand (not counted)', '']
             for e in ref_here:
-                L.append('- %s — %s. *Why it does not stand:* %s' % (e['id'], esc(e['title'])[:240], esc(e.get('final_reason') or e.get('reason', ''))))
+                L.append('- <a id="%s"></a>%s — %s. *Why it does not stand:* %s' % (anchor(e), e['id'], esc(e['title'])[:240], esc(e.get('final_reason') or e.get('reason', ''))))
             L.append('')
         write(os.path.join(sub, 'detail', u + '.md'), '\n'.join(L))
 
@@ -639,11 +646,11 @@ def main(dest):
             if fn.endswith('.md'):
                 os.remove(os.path.join(old, fn))
     L = ['# Proposed corrections, by file', '',
-         'One line per difference, listed under the file that would change (the side that is *not* the recommended reading;',
-         'both files when neither side stands as written). Nothing here has been applied: no specification file is edited by',
+         'Each file lists the differences that propose a direct correction or mention the file in the proposed wording.',
+         'A mention can be a verification command or supporting reference. Check the wording before editing. No edits by',
          'the build (decision A-07, point 6). Entries marked **owner** wait for a decision. Where two or more entries edit',
          'the same lines of a file, the row says "one edit with ..." and the entry gives the combined text.', '',
-         '| file that would change | corrections | of which wait for the owner |', '| --- | ---: | ---: |']
+         '| file | related entries | of which wait for the owner |', '| --- | ---: | ---: |']
     for f in sorted(corr, key=lambda f: (-len({x[1]['id'] for x in corr[f]}), f)):
         rows = sorted(corr[f], key=lambda x: (x[0], x[1]['id']))
         seen, body = set(), []
@@ -659,10 +666,10 @@ def main(dest):
             body.append('| %s | [%s](%s)%s%s | %s | %s |' % (s.get('lines') or '—', e['id'], where_sub2(e),
                                                             ' **owner**' if e['needs_owner'] else '',
                                                             (' — one edit with %s (see the entry)' % ', '.join(sorted(tg))) if tg else '',
-                                                            checked_text(e), esc(e['correction'])))
+                                                            checked_text(e), literal_links(esc(e['correction']))))
         n_own = len({x[1]['id'] for x in corr[f] if x[1]['needs_owner']})
         L.append('| [`%s`](corrections/%s.md) | %d | %d |' % (f, slug_of[f], len(seen), n_own))
-        P = ['# Corrections proposed for `%s` (%d)' % (f, len(seen)), '',
+        P = ['# Corrections involving or referring to `%s` (%d)' % (f, len(seen)), '',
              'In line order. Part of the register in [`../../SPEC_CONFLICTS.md`](../../SPEC_CONFLICTS.md); the file itself: '
              '[`%s`](%s%s). Nothing has been applied.' % (f, up_detail, f), '',
              '| line | id | checked by | correction |', '| ---: | --- | --- | --- |'] + body
@@ -670,10 +677,9 @@ def main(dest):
     L.append('')
     if notes_all:
         by_id = {e['id']: e for e in live}
-        L += ['## Notes on correction texts, raised after the last check (%d)' % len(notes_all), '',
-              'The last judges and checkers remarked on these correction texts when no further round of checking followed.',
-              'The orchestrator looked each one up in the files; none was read by a further reader. Each note is repeated in',
-              'the entries it names.', '',
+        L += ['## Notes for applying the corrections (%d)' % len(notes_all), '',
+              'These remarks supplement the proposed edits. Each appears in every entry it names. See the',
+              '[closing review](out/consistency/POST_SQ.md) for the disposition of the original remarks.', '',
               '| entries | note | raised by |', '| --- | --- | --- |']
         for it in notes_all:
             L.append('| %s | %s | %s |' % (', '.join('[%s](%s)' % (i, where_sub(by_id[i])) for i in it['ids']), esc(it['note']), esc(it['from'])))
@@ -830,10 +836,10 @@ def main(dest):
     n_final = sum(1 for e in live if e.get('final'))
     mat_live = [e for e in live if tier.get(e['id'], 0) in (1, 2, 3) or e['needs_owner']
                 or (e['class'] == 'BEHAVIOR' and e['matter'] in co.MAT)]
-    L.append('- **%d differences** are in the register: %d confirmed, %d confirmed in part%s. %d reports were filed in all; %d repeated '
-             'a difference already reported; %d did not stand and are listed in [`spec_conflicts/REFUTED.md`](spec_conflicts/REFUTED.md).' % (
+    L.append('- **%d differences** are in the register: %d confirmed, %d confirmed in part%s. %d reports were filed in all; %d repeated a '
+             'difference already reported. The [%d refuted groups](spec_conflicts/REFUTED.md) cover %d reports.' % (
                  len(live), n_conf, n_part, (', **%d not yet read by a second reader**' % len(unj)) if unj else '',
-                 n_reports, sum(len(e['members']) - 1 for e in E), len(refuted)))
+                 n_reports, sum(len(e['members']) - 1 for e in E), len(refuted), sum(len(e['members']) for e in refuted)))
     L.append('- **%d need the owner\'s decision** — nothing of higher authority in the specification settles them (section 2).' % len(owner))
     L.append('- **%d change what would be built** and are settled by the specification\'s own order of authority (section 3); '
              '**%d are editorial** — names, counts, references (section 5).' % (len(beh), len(edi)))
@@ -848,7 +854,7 @@ def main(dest):
     if n_third:
         t_live = [e for e in live if e.get('third') and not e.get('final')]
         L.append('- **%d more were read a third time** by a third reader working to the final judge\'s instructions: %d differences '
-                 'that change only a name, path, code or count that other parts depend on, %d editorial ones, and %d findings the '
+                 'that change an interface or other build detail, %d editorial ones, and %d findings the '
                  'second reader had refuted, which the third reader also found not to stand. Where the third reader disagreed '
                  'with the second, the difference went to the final judge and is counted above.' % (
                      n_third, sum(1 for e in t_live if e['class'] == 'BEHAVIOR'), sum(1 for e in t_live if e['class'] != 'BEHAVIOR'),
@@ -856,7 +862,7 @@ def main(dest):
     n_two = sum(1 for e in live if not e.get('final') and not e.get('third'))
     if n_two:
         L.append('- %d differences have been read twice only (no final judgment and no third reading).' % n_two)
-    L.append('- Every quoted passage was checked by a program against the cited file and lines before it was accepted.')
+    L.append('- The tool checked quoted passages against the files. The rendered citations correct one-line offsets. Claims of absence rely on reader checks.')
     L.append('- Proposed corrections, by file and line: [`spec_conflicts/CORRECTIONS.md`](spec_conflicts/CORRECTIONS.md). '
              'Nothing has been changed in the specification.')
     L.append('')
@@ -873,8 +879,8 @@ def main(dest):
     for e in live:
         for s in loser_sides(e):
             files.setdefault(s.get('file', '?'), set()).add(e['id'])
-    L += ['Files with the most proposed corrections (all files: [`spec_conflicts/CORRECTIONS.md`](spec_conflicts/CORRECTIONS.md)):', '',
-          '| file | corrections |', '| --- | ---: |']
+    L += ['Files most often cited on a side proposed for correction. The [file index](spec_conflicts/CORRECTIONS.md) also counts references in correction text, including verification commands.', '',
+          '| file | direct entries |', '| --- | ---: |']
     for f, ids in sorted(files.items(), key=lambda x: (-len(x[1]), x[0]))[:15]:
         L.append('| %s | %d |' % (('[`%s`](spec_conflicts/corrections/%s.md)' % (f, slug_of[f])) if f in slug_of else '`%s`' % f, len(ids)))
     L.append('')
@@ -988,9 +994,10 @@ The register itself is [`../SPEC_CONFLICTS.md`](../SPEC_CONFLICTS.md). This fold
 | `out/third_readings.jsonl` | the third readings, in the same format |
 | `out/merges.jsonl` | reports that a final judge or a third reader ruled to be one and the same difference, folded together (each fold was compared again in the consistency pass) |
 | `out/splits.jsonl` | reports that a final judge ruled to be a different difference from the reports whose passages they share, kept apart; with `hard`, reports a checker found to be a different difference after they had been folded, taken out again |
-| `out/seen.json` | for every ruling in force: the packet it was written from and the reports and third readings of its group that the packet showed (so that rulings written apart can be told from rulings written in sight of each other) |
-| `out/consistency/` | the consistency pass. Checkers' answers: `groupsv_*.json` (folded differences whose rulings were written apart), `lettersv_*.json` (recommended side against the entry's own basis and correction), `requests_*.json` and `clustersv_*.json` (what judges asked to be kept in agreement, and whether it is), `detect_*.json` (corrections that collide in one file). Collected from them: `compatible.json` (folded differences where one ruling stands for all, and which further corrections are kept), `splits_proposed.json`, `to_reconcile.json` (sent to a reconciling judge), `together.json` (edits of the same lines to apply as one), `duplicates.json` (entries a checker found to be one difference recorded under two ids). The check ran in three rounds. `round1/` and `round2/` hold the first round and the second, confirming round as they were (answers, inputs and lists; `escalated_r1.json` and `escalated_r2.json` are the cases a bound reconciler sent on to a final judge; `round2/requests_r2.json` the first-round cases and sets that the second round checked again). The files at this level are those of the third, closing check, which read only what had changed since the second round: `changed.json` (the differences ruled on again or recorded since the second round's render), `requests_r3.json` (the second-round cases and sets that touch them), `requests_new.json` (entries recorded after the per-file check, against the entries that edit the same or neighbouring lines), `requests_2*.json` (what the judges of the second reconciliation asked for in their notes), `carried.json` (sets whose differences were not ruled on again, kept as they were); no per-file check was run in the closing check. `applynotes_*.json`: every remark the last judges made about a correction text, checked against the present entries and the files; those that hold are printed in the entries and listed at the end of `CORRECTIONS.md`. Files named `*_m<n>.json` were written by the orchestrator from a judge's or checker's remark, not by a checker |
-| `out/reader_notes.txt` | the closing notes of every reader and judge, as returned |
+| `out/seen.json` | historical packet coverage where recorded, including the original packet name and the reports and third readings of its group that the packet showed (so that rulings written apart can be told from rulings written in sight of each other) |
+| `out/consistency/` | the consistency pass. Checkers' answers: `groupsv_*.json` (folded differences whose rulings were written apart), `lettersv_*.json` (recommended side against the entry's own basis and correction), `requests_*.json` and `clustersv_*.json` (what judges asked to be kept in agreement, and whether it is), `detect_*.json` (corrections that collide in one file). Collected from them: `compatible.json` (folded differences where one ruling stands for all, and which further corrections are kept), `splits_proposed.json`, `to_reconcile.json` (sent to a reconciling judge), `together.json` (edits of the same lines to apply as one), `duplicates.json` (entries a checker found to be one difference recorded under two ids). The first two rounds included per-file checks. Rounds 3–5 focused on changes and related edits. `round1/` through `round4/` preserve earlier results. The top level holds round 5, including unchanged sets in `carried.json`. `applynotes_*.json` preserves the earlier application remarks. See [the closing review](out/consistency/POST_SQ.md) for their disposition. |
+| `report_facts.json`, `report_meta.json` | Required inputs. The first preserves notes, historical counts and owner items. Run `meta.py` to update the second from the facts and ledger before rendering. |
+| `out/reader_notes.txt` | surviving reader notes. Some closing summaries are unavailable |
 | `units/SJ/notes_*`, `units/SK/notes_*`, `units/SL/notes_*` (`…_mentions.md`, `…_result.md`) | the three completeness passes: every difference a reader or judge mentioned without recording it, and what became of it |
 | [`METHOD_READER_INSTRUCTIONS.md`](METHOD_READER_INSTRUCTIONS.md) | the instructions each kind of reader received, word for word |
 | `legacy/WB_raw.json` | the free-text result of the first cross-check of the reference pages (2026-12-04), re-established in the ledger as unit `WB` |
@@ -1008,7 +1015,8 @@ commands, reason codes, API operations, acceptance ids, decision ids, numbers, m
 workflow and data files; `WB` the first cross-check of the reference pages (2026-12-04); `SC` the two conflicts recorded
 before the full check began; `SA` two differences met while the owner's economics addendum was answered; `SJ`, `SK` and
 `SL` differences that readers and judges mentioned in their notes without recording them (the three completeness passes);
-`X-FIX2`, `X-API2` and `X-ACC2` the parts that the censuses `X-FIX`, `X-API` and `X-ACC` reported as not reached. A
+`SR` the review of elapsed time at the warning and publication limits.
+`X-FIX2`, `X-API2` and `X-ACC2` cover the parts that the censuses `X-FIX`, `X-API` and `X-ACC` reported as not reached. A
 difference keeps the id of the first report that found it; later reports of the same difference are listed with it.
 
 ## Using the tools
@@ -1020,6 +1028,7 @@ python3 tools/sc.py status            # every unit: reports, second readings, re
 python3 tools/sc.py recheck           # after the specification is edited: which recorded quotes no longer stand
 python3 tools/census/X-SET.py         # rebuild one census (writes units/X-SET/occurrences.tsv and candidates.tsv)
 python3 tools/consolidate.py merge    # counts by class and by what the difference affects
+python3 tools/meta.py                 # refresh metadata from the ledger and report_facts.json
 python3 tools/consolidate.py render ..   # re-render ../SPEC_CONFLICTS.md and this folder from the ledger
 ```
 
@@ -1030,10 +1039,7 @@ changed (corrected or moved) and can be closed or re-read.
 
 def readme_text():
     """The README of the detail folder, with the completeness units named from report_facts.json."""
-    try:
-        F = json.load(open(os.path.join(co.ROOT, 'report_facts.json'), encoding='utf-8'))
-    except Exception:
-        F = {}
+    F = facts()
     cps = F.get('completeness') or []
     us = [c['unit'] for c in cps] or ['SJ', 'SK', 'SL']
     words = {1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven', 8: 'eight', 9: 'nine'}

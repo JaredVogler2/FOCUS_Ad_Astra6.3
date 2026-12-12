@@ -1,4 +1,4 @@
-# Corrections proposed for `prompts/22_SCORING_AND_ROLLUPS.md` (26)
+# Corrections involving or referring to `prompts/22_SCORING_AND_ROLLUPS.md` (26)
 
 In line order. Part of the register in [`../../SPEC_CONFLICTS.md`](../../SPEC_CONFLICTS.md); the file itself: [`prompts/22_SCORING_AND_ROLLUPS.md`](../../../../../prompts/22_SCORING_AND_ROLLUPS.md). Nothing has been applied.
 

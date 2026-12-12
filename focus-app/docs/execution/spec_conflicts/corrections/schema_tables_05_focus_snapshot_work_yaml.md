@@ -1,4 +1,4 @@
-# Corrections proposed for `schema/tables/05_focus_snapshot_work.yaml` (14)
+# Corrections involving or referring to `schema/tables/05_focus_snapshot_work.yaml` (14)
 
 In line order. Part of the register in [`../../SPEC_CONFLICTS.md`](../../SPEC_CONFLICTS.md); the file itself: [`schema/tables/05_focus_snapshot_work.yaml`](../../../../../schema/tables/05_focus_snapshot_work.yaml). Nothing has been applied.
 

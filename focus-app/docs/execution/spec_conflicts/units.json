@@ -592,5 +592,15 @@
   "kind": "legacy",
   "title": "differences that the judges of the second reconciliation round and the last readers mentioned in their notes but had not recorded (eighth completeness pass)",
   "files": []
+ },
+ "SR": {
+  "kind": "legacy",
+  "title": "elapsed-time thresholds and permanent window reporting in the pre-shift pipeline",
+  "files": [
+   "prompts/20_PRESHIFT_PIPELINE.md",
+   "docs/reference/04_DECISIONS_AND_LESSONS.md",
+   "docs/reference/10_PIPELINE_AND_OPERATIONS.md",
+   "schema/tables/03_focus_control.yaml"
+  ]
  }
 }

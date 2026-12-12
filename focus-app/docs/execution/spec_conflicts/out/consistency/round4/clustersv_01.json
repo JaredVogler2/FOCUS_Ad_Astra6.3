@@ -1,0 +1,75 @@
+[
+  {
+    "case": "001",
+    "ids": [
+      "SO-07",
+      "P01-04",
+      "P01-05",
+      "P01-20",
+      "P06-01",
+      "P06-05",
+      "P11-10",
+      "P12-12"
+    ],
+    "verdict": "DISAGREE",
+    "what": "The policy-set count (24), DEC-31 deduplication, OD-15 and OD-17 default labels, settings, disposition book and removal of the second propagation pass now agree. P06-01’s rule 9 places propagation “after the QA and phase checks”, while P12-12 follows prompt 12 lines 319–320, where graph.propagate precedes check_phase_model. End rule 9 with “After phase expansion and QA checks, the `quality` step calls `materialize`, reissues `graph` with its edges, then calls stage 11’s `graph.propagate` before `check_phase_model` and economics.” Only P12-12 duplicates the propagation deletion in P06-01.",
+    "file": "",
+    "lines": "",
+    "combined": ""
+  },
+  {
+    "case": "002",
+    "ids": [
+      "WB-07",
+      "P01-04",
+      "R09a-13",
+      "X-DEC-04",
+      "P01-05"
+    ],
+    "verdict": "TOGETHER",
+    "what": "The effect-class reports WB-07, P01-04 and X-DEC-04 overlap each other, while P01-05 and R09a-13 concern which codes the catalogue includes. WB-07 still supplies a narrower edit of page 09 that would leave the old code range in place. Use the shared full text there and apply the matching page 04 edits once.",
+    "file": "docs/reference/09_DATA_SOURCES.md",
+    "lines": "169–170 and 896",
+    "combined": "Apply the shared replacement once. Omit WB-07’s separate changes to page 09. docs/reference/09_DATA_SOURCES.md lines 169-170 (ONE combined edit, identical in R09a-13, X-DEC-04, P01-04 and P01-05; it also replaces the page-09 part of WB-07): '(`OD-02` … `OD-19`, scope `POLICY`, effect `BLOCKS_EXECUTABLE`)' -> '(every id in a policy bundle's `open_decisions` list, `OD-nn` and `DEC-nn` alike — `03_POLICY_REGISTRY.md` §5; scope `POLICY`; effect = the class named in the decision's `live_effect` text, `BLOCKS_EXECUTABLE` when it names none; detail = that text)'. The words that follow, 'with the specific live effect listed in `04_DECISIONS_AND_LESSONS.md`; only OD-05 … admission directly.', stay as they are. docs/reference/09_DATA_SOURCES.md line 896 (the same ONE combined edit): '| `OD-02` … `OD-19` | POLICY | BLOCKS_EXECUTABLE | per decision | an open owner decision in live mode (§2.7) |' -> '| every id in a policy bundle's `open_decisions` list (today `OD-02` … `OD-05`, `OD-07` … `OD-21`, `DEC-11`, `DEC-26`, `DEC-31`, `DEC-32`, `DEC-33`) | POLICY | per decision: the class named in its `live_effect` text; BLOCKS_EXECUTABLE when none is named | per decision | an open owner decision in live mode (§2.7) |'."
+  },
+  {
+    "case": "003",
+    "ids": [
+      "R09a-13",
+      "X-DEC-04",
+      "P01-04",
+      "P01-05"
+    ],
+    "verdict": "TOGETHER",
+    "what": "The catalogue’s missing codes (R09a-13 and P01-05) and its uniform severity (X-DEC-04 and P01-04) are distinct defects. All four entries now supply the same combined wording for both passages, so use it once and keep the separate schema, prompt and decision-register edits.",
+    "file": "docs/reference/09_DATA_SOURCES.md",
+    "lines": "169–170 and 896",
+    "combined": "docs/reference/09_DATA_SOURCES.md lines 169-170 (ONE combined edit, identical in R09a-13, X-DEC-04, P01-04 and P01-05; it also replaces the page-09 part of WB-07): '(`OD-02` … `OD-19`, scope `POLICY`, effect `BLOCKS_EXECUTABLE`)' -> '(every id in a policy bundle's `open_decisions` list, `OD-nn` and `DEC-nn` alike — `03_POLICY_REGISTRY.md` §5; scope `POLICY`; effect = the class named in the decision's `live_effect` text, `BLOCKS_EXECUTABLE` when it names none; detail = that text)'. The words that follow, 'with the specific live effect listed in `04_DECISIONS_AND_LESSONS.md`; only OD-05 … admission directly.', stay as they are. docs/reference/09_DATA_SOURCES.md line 896 (the same ONE combined edit): '| `OD-02` … `OD-19` | POLICY | BLOCKS_EXECUTABLE | per decision | an open owner decision in live mode (§2.7) |' -> '| every id in a policy bundle's `open_decisions` list (today `OD-02` … `OD-05`, `OD-07` … `OD-21`, `DEC-11`, `DEC-26`, `DEC-31`, `DEC-32`, `DEC-33`) | POLICY | per decision: the class named in its `live_effect` text; BLOCKS_EXECUTABLE when none is named | per decision | an open owner decision in live mode (§2.7) |'."
+  },
+  {
+    "case": "004",
+    "ids": [
+      "WB-07",
+      "P01-04",
+      "P01-05",
+      "X-DEC-04"
+    ],
+    "verdict": "TOGETHER",
+    "what": "The three severity entries agree on the labels, while P01-05 adds missing decision codes. WB-07’s local effect-only wording is superseded by the complete page 09 edit, which also excludes closed OD-06. Apply the common page 04 rule and six INFO annotations once.",
+    "file": "docs/reference/09_DATA_SOURCES.md",
+    "lines": "169–170 and 896",
+    "combined": "Apply the shared replacement once. Omit WB-07’s separate changes to page 09. docs/reference/09_DATA_SOURCES.md lines 169-170 (ONE combined edit, identical in R09a-13, X-DEC-04, P01-04 and P01-05; it also replaces the page-09 part of WB-07): '(`OD-02` … `OD-19`, scope `POLICY`, effect `BLOCKS_EXECUTABLE`)' -> '(every id in a policy bundle's `open_decisions` list, `OD-nn` and `DEC-nn` alike — `03_POLICY_REGISTRY.md` §5; scope `POLICY`; effect = the class named in the decision's `live_effect` text, `BLOCKS_EXECUTABLE` when it names none; detail = that text)'. The words that follow, 'with the specific live effect listed in `04_DECISIONS_AND_LESSONS.md`; only OD-05 … admission directly.', stay as they are. docs/reference/09_DATA_SOURCES.md line 896 (the same ONE combined edit): '| `OD-02` … `OD-19` | POLICY | BLOCKS_EXECUTABLE | per decision | an open owner decision in live mode (§2.7) |' -> '| every id in a policy bundle's `open_decisions` list (today `OD-02` … `OD-05`, `OD-07` … `OD-21`, `DEC-11`, `DEC-26`, `DEC-31`, `DEC-32`, `DEC-33`) | POLICY | per decision: the class named in its `live_effect` text; BLOCKS_EXECUTABLE when none is named | per decision | an open owner decision in live mode (§2.7) |'."
+  },
+  {
+    "case": "005",
+    "ids": [
+      "P01-04",
+      "SO-07"
+    ],
+    "verdict": "AGREE",
+    "what": "The two rulings give identical prompt 01 lines 130–131, including one INFO gap with both DEC-31 details in grading then Gridiron order. Neither OD-15 nor OD-17 names a class in the grading bundle, so both receive the specified BLOCKS_EXECUTABLE label.",
+    "file": "",
+    "lines": "",
+    "combined": ""
+  }
+]

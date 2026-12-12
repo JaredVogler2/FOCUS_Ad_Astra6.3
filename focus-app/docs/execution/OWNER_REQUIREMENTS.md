@@ -130,3 +130,4 @@ owner changes it explicitly; nothing in the brief is silently dropped.
 | 2026-12-04 | "The specification disagrees with itself much more often than expected … How should I proceed?" | "Pause, full report first" — the option read: "Stop building now. I sweep all 32 stage prompts against the reference pages, schema and SQL, and give you one complete, verified list of every difference with a recommended reading, so the specification can be corrected before any application code is written. Roughly a day of checking before stage 01 starts." | A-07 |
 | 2026-12-04 | (standing instruction) | "If GitHub is not connecting then let me know ASAP" | — |
 | 2026-12-11 | (after the checking run was cut off by the session's weekly usage limit) | "Proceed" | A-08 |
+| 2026-12-12 | (review objective) | "continue review. Goal is for a world class optimizer capable of data pull and scheduling algorithm all constraints within 15 minutes." | A-09 |

@@ -1,4 +1,4 @@
-# Corrections proposed for `sql/programmability/06_evaluation.sql` (1)
+# Corrections involving or referring to `sql/programmability/06_evaluation.sql` (1)
 
 In line order. Part of the register in [`../../SPEC_CONFLICTS.md`](../../SPEC_CONFLICTS.md); the file itself: [`sql/programmability/06_evaluation.sql`](../../../../../sql/programmability/06_evaluation.sql). Nothing has been applied.
 

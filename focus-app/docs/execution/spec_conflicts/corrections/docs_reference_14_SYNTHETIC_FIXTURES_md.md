@@ -1,4 +1,4 @@
-# Corrections proposed for `docs/reference/14_SYNTHETIC_FIXTURES.md` (27)
+# Corrections involving or referring to `docs/reference/14_SYNTHETIC_FIXTURES.md` (27)
 
 In line order. Part of the register in [`../../SPEC_CONFLICTS.md`](../../SPEC_CONFLICTS.md); the file itself: [`docs/reference/14_SYNTHETIC_FIXTURES.md`](../../../../../docs/reference/14_SYNTHETIC_FIXTURES.md). Nothing has been applied.
 

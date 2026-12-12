@@ -1,4 +1,4 @@
-# Corrections proposed for `docs/sql/03_focus_control.md` (4)
+# Corrections involving or referring to `docs/sql/03_focus_control.md` (4)
 
 In line order. Part of the register in [`../../SPEC_CONFLICTS.md`](../../SPEC_CONFLICTS.md); the file itself: [`docs/sql/03_focus_control.md`](../../../../../docs/sql/03_focus_control.md). Nothing has been applied.
 

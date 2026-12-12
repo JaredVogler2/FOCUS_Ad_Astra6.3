@@ -74,6 +74,20 @@ Gate values (prompt 00 §11), recomputed again by hand with exact fractions:
 - The checking run of 2026-12-04 was cut off when the build session reached its weekly usage limit and was restarted
   on 2026-12-11 (decision A-08); findings are now written to disk as they are established.
 
+### Review completed on 2026-12-12
+
+The [final register](../../docs/execution/SPEC_CONFLICTS.md) covers 102 units and 1,472 second-read reports.
+The 1,412 surviving reports have 2,716 primary quote matches (24 within one line) and 108 recorded absences. After folding and judgment, 859 differences stand
+(10 owner, 595 behavior and 254 editorial), 63 were refuted and 83 gates or tests cannot pass as written.
+The last focused check returned no disagreement. All 48 rulings in the resumed work folders were saved under the
+submitted IDs. Historical work folders and some closing summaries are unavailable. See [coverage after
+SQ](../../docs/execution/spec_conflicts/out/consistency/POST_SQ.md) and the [owner list](../../docs/execution/OWNER_REVIEW.md).
+
+Run `python3 -I focus-app/evidence/00/check_timing.py` from the repository root to recompute the 900-second
+validation budget, 1,080-second publication budget and SR-01 boundary examples. These are policy calculations.
+[The timing review](../../docs/execution/OPTIMIZER_TIMING_REVIEW.md) defines the evidence still needed on real workloads.
+The SQL results in section 2 are the earlier baseline. No application runs have been timed and stage 01 remains paused.
+
 ## 5. Gate (prompt 00 §11)
 
 | Gate item | Evidence | Met |

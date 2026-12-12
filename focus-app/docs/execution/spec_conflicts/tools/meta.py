@@ -26,8 +26,7 @@ def pct(a, b):
 
 
 def facts():
-    p = os.path.join(ROOT, 'report_facts.json')
-    return json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}
+    return render.facts()
 
 
 def unit_kinds(units):
@@ -118,6 +117,9 @@ def main(argv):
     merges = len(sc.jl_read(os.path.join(co.OUT, 'merges.jsonl')))
     splits = len(sc.jl_read(os.path.join(co.OUT, 'splits.jsonl')))
     rel = co.reliability(reg)
+    # Preserve the original sample separately. Later reconciliations replace individual rulings.
+    historical = F.get('historical_selection_counts')
+    selection = historical or rel
     ts = third_stats(reg, adj, thr)
     kinds = unit_kinds(units)
     waiting = sum(1 for e in E for f in e.get('flags', []) if str(f).startswith('third_reader_disagrees'))
@@ -158,10 +160,11 @@ def main(argv):
                'recorded in `DECISIONS.md` as a default, not as a decision. A stage whose gate cannot pass as written '
                '(section 4) stops and reports rather than weakening the gate.')
     pre.append('- **Where the weight is:** %d of the %d differences change a plan, a score, a dollar figure, access or stored '
-               'history, or wait for the owner; %d change only a name, a path, a code or a count that other parts depend on; '
+               'history, or wait for the owner. %d affect interfaces and %d affect other build details. '
                '%d are editorial.' % (
                    sum(1 for e in live if e['needs_owner'] or (e['class'] == 'BEHAVIOR' and e['matter'] in co.MAT)), len(live),
-                   sum(1 for e in live if not e['needs_owner'] and e['class'] == 'BEHAVIOR' and e['matter'] not in co.MAT),
+                   sum(1 for e in live if not e['needs_owner'] and e['class'] == 'BEHAVIOR' and e['matter'] == 'INTERFACE'),
+                   sum(1 for e in live if not e['needs_owner'] and e['class'] == 'BEHAVIOR' and e['matter'] == 'NONE'),
                    sum(1 for e in live if not e['needs_owner'] and e['class'] != 'BEHAVIOR')))
     if F.get('preface_extra'):
         pre.append(F['preface_extra'])
@@ -186,22 +189,22 @@ def main(argv):
                  len(units), kinds.get('P', 0), kinds.get('R', 0), kinds.get('Y', 0), kinds.get('Q', 0), kinds.get('X', 0),
                  len(units) - sum(kinds.get(k, 0) for k in ('P', 'R', 'Y', 'Q', 'X'))))
     M.append('')
-    M.append('1. **First reading.** A reader recorded each difference with both passages quoted exactly. A program accepted a '
-             'report only if both quotes stood at the cited lines of the cited files. %d reports were recorded.' % n_reports)
+    M.append('1. **First reading.** A reader recorded each difference with quotations or an explicit claim of absence. A program checked '
+             'quotations within one line of the cited ranges. The render resolves these offsets. %d reports were recorded.' % n_reports)
     M.append('2. **Second reading.** A second reader tried to refute each report by opening the files again: %d were confirmed, '
              '%d confirmed in part and %d refuted%s. %d of the reports were added by second readers themselves.' % (
                  st['CONFIRMED'], st['PARTLY'], st['REFUTED'],
                  (', %d are not yet second-read' % st['UNJUDGED']) if st.get('UNJUDGED') else '', added2))
     M.append('3. **Folding.** Reports that cite the same two passages are one difference. A further %d sets of reports were '
              'folded because a judge, a third reader or a checker found them to be the same difference, and %d reports were '
-             'kept apart because one of them found they were not. That leaves %d differences that stand and %d reports that '
+             'kept apart because one of them found they were not. That leaves %d differences that stand and %d groups that '
              'do not.' % (merges, splits, len(live), len(refuted)))
-    M.append('4. **Final judgment.** %d differences and refuted reports were ruled on by a final judge — a stronger reader than '
-             'the first three, given both earlier readings and told to re-open the files and overturn where warranted: every '
+    M.append('4. **Final judgment.** %d differences and refuted groups were ruled on by a final judge '
+             'given both earlier readings and told to re-open the files and overturn where warranted: every '
              'difference a second reader said needs the owner, every one the readers disagreed on, every one that changes a '
              'plan, a score, a dollar figure, access or stored history, random samples of the rest (5%% of the standing ones, '
              '20%% of the refuted ones), and every one on which the third reader disagreed with the second.' % n_final)
-    M.append('5. **Third reading.** The other %d differences and refuted reports were read a third time, by a reader of the '
+    M.append('5. **Third reading.** The other %d differences and refuted groups were read a third time, by a reader of the '
              'first kind working to the final judge\'s instructions. In all, the third reader ruled on %d and disagreed with '
              'the second reader on %d (%s); each of those went to the final judge%s.' % (
                  n_third, ts['groups'], ts['disagree'], pct(ts['disagree'], ts['groups']),
@@ -211,11 +214,14 @@ def main(argv):
         M.append('   %d differences or refuted reports have been read twice only.' % n_two)
     cp = F.get('completeness') or []
     if cp:
+        notes_total = F.get('completeness_notes_total')
+        if notes_total is None:
+            notes_total = sum(c['notes'] for c in cp)
         M.append('6. **Completeness.** Readers and judges often mention a difference in their closing notes without recording '
-                 'it. All %d closing notes were therefore read again, in %d passes: %d mentions, of which %d were already in the '
+                 'it. The original %d closing notes were read again, in %d passes: %d mentions. Of the resulting dispositions, %d were already in the '
                  'register, %d were not differences when checked against the files, and %d were real and missing; those were '
                  'recorded and went through the same readings (units %s). The passes found %s new differences in turn.%s' % (
-                     sum(c['notes'] for c in cp), len(cp), sum(c['mentions'] for c in cp), sum(c['already'] for c in cp),
+                     notes_total, len(cp), sum(c['mentions'] for c in cp), sum(c['already'] for c in cp),
                      sum(c['not_a_difference'] for c in cp), sum(c['added'] for c in cp),
                      (lambda us: ', '.join('`%s`' % u for u in us[:-1]) + (' and ' if len(us) > 1 else '') + '`%s`' % us[-1])(
                          [c['unit'] for c in cp if c['added']]),
@@ -226,7 +232,17 @@ def main(argv):
         M.append('7. **Consistency.** Rulings are made one packet at a time, so two rulings can be right alone and wrong '
                  'together. %s' % cs.get('text', ''))
     M.append('')
-    M.append('**What the final judgment changed** (measured, by why a difference was sent to the judge):')
+    current = [row for row in rel.values() if isinstance(row, dict)]
+    M.append('**Current final rulings by report ID.** Of %d ordinary rulings, %d upheld the report, %d upheld it in '
+             'part and %d rejected it. The recommended side changed in %d. A folded difference may have several report IDs.' %
+             tuple(sum(row[key] for row in current) for key in ('n', 'stands', 'partly', 'does_not_stand', 'recommend_changed')))
+    M.append('')
+    if historical:
+        M.append('**Historical selection breakdown.** These %d judgments predate the latest reconciliations. %s '
+                 'The reliability command groups unattributed judgments under `other`. It cannot reconstruct these samples.' %
+                 (sum(row['n'] for row in historical.values()), F['historical_selection_source']))
+    else:
+        M.append('**Selection breakdown by reason for sending a report to the judge**')
     M.append('')
     M.append('| sent to the final judge because | judged | stands | stands in part | does not stand | recommended reading changed | '
              'owner question removed | owner question added |')
@@ -239,14 +255,14 @@ def main(argv):
              ('sample_refuted', 'random sample of the refuted reports'),
              ('other', 'other (ruled together with a related difference)'))
     for k, lab in names:
-        o = rel.get(k)
+        o = selection.get(k)
         if not o or not o['n']:
             continue
         M.append('| %s | %d | %d | %d | %d | %d | %d | %d |' % (lab, o['n'], o['stands'], o['partly'], o['does_not_stand'],
                                                              o['recommend_changed'], o['owner_removed'], o['owner_added']))
     M.append('')
-    ss = rel.get('sample_stand') or {}
-    sr = rel.get('sample_refuted') or {}
+    ss = selection.get('sample_stand') or {}
+    sr = selection.get('sample_refuted') or {}
     if ss.get('n'):
         M.append('The two samples are the measure of what was *not* sent to the judge. Of %d standing differences drawn at '
                  'random, the judge found %d that do not stand, narrowed %d to a part and changed the recommended reading in %d. '
@@ -298,7 +314,8 @@ def main(argv):
              'python3 focus-app/docs/execution/spec_conflicts/tools/sc.py status      # every unit: reports, second readings, refuted\n'
              'python3 focus-app/docs/execution/spec_conflicts/tools/sc.py recheck     # which recorded quotes no longer stand at their lines\n'
              'python3 focus-app/docs/execution/spec_conflicts/tools/consolidate.py merge        # counts by class and by what a difference affects\n'
-             'python3 focus-app/docs/execution/spec_conflicts/tools/consolidate.py reliability  # the table above, recomputed\n'
+             'python3 focus-app/docs/execution/spec_conflicts/tools/consolidate.py reliability  # current report-level counts\n'
+             'python3 focus-app/docs/execution/spec_conflicts/tools/meta.py                    # refresh report metadata\n'
              'python3 focus-app/docs/execution/spec_conflicts/tools/consolidate.py render focus-app/docs/execution   # re-render these pages\n'
              '```')
 

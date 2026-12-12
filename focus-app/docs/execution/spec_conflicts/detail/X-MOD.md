@@ -9,7 +9,7 @@ Checked: read completely. Findings recorded: 25 (confirmed 22, confirmed in part
 <a id="x-mod-11"></a>
 ## X-MOD-11 — Prompt 16 and the architecture map credit stage 15 with the comparator, but stage 14 builds comparator.py
 
-*editorial — no effect on what is built; third reading: stands*
+*editorial — other effects or no operational change; third reading: stands*
 
 The rule that decides which of two candidate plans is better is built in the economics stage. The commitments stage's list of inputs and the architecture overview credit it to the scheduler stage, which only uses it. Nothing in the plant changes; only the stated origin is wrong.
 
@@ -29,7 +29,7 @@ The rule that decides which of two candidate plans is better is built in the eco
 <a id="x-mod-12"></a>
 ## X-MOD-12 — Architecture map assigns focus/engine/model.py to stage 13 only; stage 15 builds EngineContext in the same file
 
-*editorial — no effect on what is built; final judgment: stands*
+*editorial — other effects or no operational change; final judgment: stands*
 
 The architecture overview says one part of the scheduler is built in the crew-and-duty stage. The build instructions say that stage builds only its crew-and-duty pieces and the main scheduler stage builds the rest of that part. Nothing observable changes; the overview's stage number is incomplete.
 
@@ -47,7 +47,7 @@ The architecture overview says one part of the scheduler is built in the crew-an
 <a id="x-mod-13"></a>
 ## X-MOD-13 — Constraint page names the virtual-pool snapshot builder beside focus/simulation/, but the only snapshot builder is focus/data/snapshot_builder.py
 
-*editorial — no effect on what is built; third reading: stands; a reference points at nothing*
+*editorial — other effects or no operational change; third reading: stands; a reference points at nothing*
 
 The constraints page names the program file that builds planning snapshots for the virtual support pools in a way that points to the simulation folder. The stage that builds that file puts it in the data folder. Nothing in operation changes. A builder might create a stray, unused file.
 
@@ -81,7 +81,7 @@ The first build stage is told to create the application's start file so that it 
 <a id="x-mod-15"></a>
 ## X-MOD-15 — Architecture map puts ids, time and money helpers in domain.py/codec.py/contracts; stage 02 builds them in ids.py, timebase.py, money.py
 
-*editorial — no effect on what is built; confirmed in part; final judgment: stands in part*
+*editorial — other effects or no operational change; confirmed in part; final judgment: stands in part*
 
 The architecture overview says the shared basics - record identifiers, time handling and exact money - live in three named parts of the program. The instructions for the stage that builds them place them in four further parts. Nothing the system computes, stores or shows changes; the overview simply does not name where these basics are actually built.
 
@@ -140,7 +140,7 @@ After the forecast plan is accepted, the system records each aircraft's projecte
 - related: P20-14, P20-17
 
 <a id="x-mod-24"></a>
-## X-MOD-24 — Stage 20 describes the weekly Gridiron step as gridiron_week(week) / run_closed_weeks(as_of); stage 25 and page 12 define run_closed_weeks(as_of, services)
+## X-MOD-24 — Stage 20 shortens the weekly Gridiron call and uses a different name from stage 25 and the league reference
 
 *editorial — two parts of the build would not fit together (names, fields, codes, formats); final judgment: stands*
 
@@ -151,12 +151,13 @@ The stage that builds the pre-shift pipeline describes the weekly team-league st
   - also (B) [`docs/reference/12_GRIDIRON.md:53`](../../../../../docs/reference/12_GRIDIRON.md#L53): `` `run_closed_weeks(as_of, services) -> GridironReceipt` (pipeline step `gridiron_week`) ``
   - also (NEITHER) [`prompts/20_PRESHIFT_PIPELINE.md:43`](../../../../../prompts/20_PRESHIFT_PIPELINE.md#L43): `` stage 24/25 provides `gridiron_week(week)` later ``
 - **What depends on it:** The call signature the step registry uses for the Gridiron weekly worker (with or without the Services argument; by as_of or by week).
-- **If the wrong side is built:** Small: a stage-20 builder may name the placeholder gridiron_week(week) or expect a one-argument call; stage 25 replaces the registry entry anyway, so the cost is confusion and a little rework, not a wrong result. Left at two arguments while stage 25 and page 12 say three, the same confusion would simply be moved.
-- **Recommended reading:** reading B (prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md). docs/reference/12_GRIDIRON.md (rank 5, the page that owns Gridiron) and prompt 25, the stage that builds the worker and rebinds the step (line 52), define the entry point run_closed_weeks(as_of, services ...); prompt 20 only reserves the step slot and aligns to them. The call it aligns to is the one corrected under SL-03: page 12 line 577 and schema/tables/14_gridiron.yaml line 379 (rank 2) require the weekly run to be keyed by the pipeline id, so the entry point carries a third argument run_key.
-- **Smallest correction:** prompts/20_PRESHIFT_PIPELINE.md line 197 (ONE text shared by X-MOD-24 and SL-03 - apply it once): '`focus.gridiron.worker.run_closed_weeks(as_of)`' -> '`focus.gridiron.worker.run_closed_weeks(as_of, services, run_key=pid)` (`pid` = this pipeline's `PipelineId`; it becomes `gridiron.WeekRun.IdempotencyKey`)'; line 43: 'stage 24/25 provides `gridiron_week(week)` later' -> 'stage 25 provides `focus.gridiron.worker.run_closed_weeks(as_of, services, run_key)` for the step `gridiron_week` later'. (The matching edits to prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md lines 50, 52 and 219-228 and to docs/reference/12_GRIDIRON.md lines 53 and 565 are given under SL-03.)
+- **If the wrong side is built:** The stage-20 builder could use the wrong name or leave the run key or trigger out of the call. Stage 25 wires the actual function and would have to repair the description.
+- **Recommended reading:** reading B (prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md). Page 12 owns Gridiron, and the worker built by prompt 25 replaces the stage-20 placeholder. Schema/tables/14_gridiron.yaml lines 371–380 and page 12 line 577 require a key for each run. The schema also requires its trigger. SL-03 and SO-05 pass both alongside as_of and services.
+- **Smallest correction:** prompts/20_PRESHIFT_PIPELINE.md line 197 (ONE text shared by X-MOD-24 and SL-03 - apply it once): '`focus.gridiron.worker.run_closed_weeks(as_of)`' -> '`focus.gridiron.worker.run_closed_weeks(as_of, services, run_key=pid, trigger_kind="PIPELINE")` (`pid` = this pipeline's `PipelineId`; it becomes `gridiron.WeekRun.IdempotencyKey`)'; line 43: 'stage 24/25 provides `gridiron_week(week)` later' -> 'stage 25 provides `focus.gridiron.worker.run_closed_weeks(as_of, services, run_key, trigger_kind)` for the step `gridiron_week` later'. (The matching edits to prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md lines 50, 52 and 219-228 and to docs/reference/12_GRIDIRON.md lines 53 and 565 are given under SL-03.)
 - **Second reader:** Prompt 25 lines 50 and 219 and page 12 lines 53 and 565 define run_closed_weeks(as_of, services) -> GridironReceipt; prompt 20 line 197 calls run_closed_weeks(as_of) without services and line 43 names the provided callable gridiron_week(week) (by week). Prompt 25 line 52 replaces the stage-20 no-op with run_closed_weeks, so the registry must use the page-12 signature.
-- **Final judgment:** Checked prompts/20_PRESHIFT_PIPELINE.md lines 43 and 197, prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md lines 50, 52 and 219-234, docs/reference/12_GRIDIRON.md lines 53, 565 and 577, and schema/tables/14_gridiron.yaml lines 371-380. The texts differ as reported: prompt 20 names the future entry point gridiron_week(week) (line 43) and writes the handler as run_closed_weeks(as_of) (line 197); the stage that builds it and the page that owns Gridiron give run_closed_weeks(as_of, services). The ruling, side, class and matter of the earlier final judgment are kept: in stage 20 the step is a no-op returning NOT_INSTALLED, focus/gridiron/worker.py does not exist until stage 25, and prompt 25 line 52 makes stage 25 itself replace the registry entry, so the builder of the function also wires the call (EDITORIAL). P20-21 reports the same mismatch from prompt 20's side. RECONCILING CHANGE (correction and basis only): the earlier final ruling wrote the two-argument call into lines 43 and 197, following page 12 lines 53 and 565. It did not weigh page 12 line 577 and the schema (rank 2), which key each gridiron.WeekRun by the pipeline id or the command key; a two-argument function cannot receive that key, because Services is frozen with settings, clock, policy and repositories only (prompt 03 line 58). SL-03 therefore adds run_key to the signature in prompt 25 and on page 12, and this ruling now writes the same three-argument call into prompt 20, so that all the places that state the signature agree. The value passed by the pipeline is the PipelineId ('pid' of prompt 20 section 6.1), not f"pipeline:{key}".
-- This ruling was written after the rulings on P20-21, SL-03 were compared with one another; it replaces the earlier ruling(s) on this difference (all are kept in `out/adjudications.jsonl` and `out/third_readings.jsonl`).
+- **Final judgment:** The two stage-20 descriptions at lines 43 and 197 shorten the call made by stage 25 and page 12. P20-21 and P25-05 report the same mismatch. It remains editorial because stage 20 reserves a slot returning NOT_INSTALLED and stage 25 wires the actual handler. The earlier explanation stopped at the idempotency key. The corrected signature in SL-03 and SO-05 also needs the trigger because schema/tables/14_gridiron.yaml lines 379–380 store the two separately and the caller can choose a command key. Both places now describe all four arguments. The step supplies pid from prompt 20 §6.1 and PIPELINE.
+- **Note for whoever applies this correction (with SO-04, SP-01, P25-02):** For `--week`, scope both repository iterations in prompt 25 lines 227 and 262 to the selected ISO week through the services supplied to the call. Preserve required later standings rebuilds. Let `--closed` cover all due weeks. Use the explicit selector, since a caller can choose the command key. *(Source — round 4 case 035.)*
+- This ruling was written after the rulings on P20-02, P20-21, P25-10, P25-11, Q07-07, Q08-08, R10-14, R12b-02, SL-03, SO-04, SO-05, SP-01, X-CLI-13 were compared with one another; it replaces the earlier ruling(s) on this difference (all are kept in `out/adjudications.jsonl` and `out/third_readings.jsonl`).
 - reported 3 times (X-MOD-24, P20-21, P25-05); related: P20-14, P20-20, Q08-08, SO-05
 
 <a id="x-mod-25"></a>
@@ -199,4 +200,4 @@ The operations page lists, for each kind of background job, the exact function t
 
 ## Did not stand (not counted)
 
-- X-MOD-17 — ops/schedules.md is a deliverable of both stage 20 and stage 31. *Why it does not stand:* Both deliverable rows describe the same file with agreeing content (plan/evaluate crons in America/New_York plus DST procedure/check). Stage 31 is the release stage that assembles operations documents and its gate LG-13 (prompts/31 line 383) checks schedules in America/New_York; listing a file stage 20 already created as a release deliverable means it must exist/be complete at release, not that it is written differently. No reading makes the two rows demand different content, and no gate fails if stage 31 finds the file present and verifies it. Duplication of ownership, not a contradiction; nothing observable changes.
+- <a id="x-mod-17"></a>X-MOD-17 — ops/schedules.md is a deliverable of both stage 20 and stage 31. *Why it does not stand:* Both deliverable rows describe the same file with agreeing content (plan/evaluate crons in America/New_York plus DST procedure/check). Stage 31 is the release stage that assembles operations documents and its gate LG-13 (prompts/31 line 383) checks schedules in America/New_York; listing a file stage 20 already created as a release deliverable means it must exist/be complete at release, not that it is written differently. No reading makes the two rows demand different content, and no gate fails if stage 31 finds the file present and verifies it. Duplication of ownership, not a contradiction; nothing observable changes.

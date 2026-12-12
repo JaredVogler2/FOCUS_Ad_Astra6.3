@@ -1,0 +1,75 @@
+[
+ {
+  "ids": [
+   "SO-07",
+   "P01-04",
+   "P01-05",
+   "P01-20",
+   "P06-01",
+   "P06-05",
+   "P11-10",
+   "P12-12"
+  ],
+  "why": "JUDGES ASKED FOR AGREEMENT AND THE RULINGS DO NOT AGREE: SO-07 makes stage 06 raise the open decisions of all three bundles of the policy set (24 gaps), but P01-20 item (6) adds a prompt-06 test expecting 'exactly one POLICY-scope ReadinessGap per open decision of the active policy', which in prompt 06 is ctx.policy, the planning bundle (14 gaps); P01-20's row must say the policy set. SAME: P12-12 is the same root and a subset of P06-01's correction (prompt 06 lines 66 and 228-229), and SO-07's page-09 edit of lines 169/896 repeats what the one combined P01-04/P01-05 text already does, so it is dropped. TOGETHER: prompt 06 line 66 (P06-01/P12-12 delete propagate; P11-10 rewrites the whole row but keeps open_decision_gaps(policy, mode), which would undo SO-07's policy_set), line 67 (P06-05 adds settings; SO-07 passes policy_set at line 168 but never adds the field), line 168 (SO-07 + P06-05), line 224 (SO-07 + P01-05 comment), lines 228-229 (P06-01 deletes, P12-12 leaves a comment) and prompt 01 lines 130-131 (P01-04 + SO-07). Also SO-07's optional 'add INFO to OD-15/OD-17' would contradict P01-04's fixed result list (BLOCKS_EXECUTABLE by the rule for OD-15 and OD-17); drop it or decide it once."
+ },
+ {
+  "ids": [
+   "SO-06",
+   "P02-14",
+   "P06-01",
+   "P07-05",
+   "P01-05",
+   "SO-07",
+   "P16-09",
+   "SO-02"
+  ],
+  "why": "JUDGES ASKED FOR AGREEMENT AND THE RULINGS DO NOT AGREE: SO-06 fixes the integer step orders as economics 14 and incumbent 16, but P16-09 adds to prompt 16 'Admission step `incumbent` (order 14, prompt 11 section 6.1 ...)', taking the position in prompt 11's build list (step 14) as the order; it would tie with economics, so P16-09 must say order 16. SAME: SO-02's correction (prompt 06 line 67 StepResult with a mapping of sections, line 227 ctx.sections.update) is already part of P02-14's correction in other words; fold SO-02 into P02-14. TOGETHER: rule 9 of prompt 06 (lines 107-111) is edited by P16-09 (line 107), P06-01 (108-109), P02-14 and SO-06 (109-110: P02-14's numbers are stage numbers, SO-06's are orders, and they do not conflict), and needs one combined text; line 224 needs the SO-07 + P01-05 text of case 001. P07-05 (prompt 10 order 10, prompt 07) agrees with SO-06."
+ },
+ {
+  "ids": [
+   "P09-01",
+   "P09-02"
+  ],
+  "why": "JUDGES ASKED FOR AGREEMENT AND THE RULINGS DO NOT AGREE: Both corrections edit prompts/09 lines 174-176 and 442, and they still give different texts. P09-01 ends the 174-176 replacement with 'until the owner answers OD-22' and writes '(live effect: OD-22)' on line 442. P09-02 gives 'until the owner answers question Q25 of `04_DECISIONS_AND_LESSONS.md` §8' and '(live effect: owner question Q25, `04` §8)'. P09-01 also still says that P09-02 'adds the OD-22 row to docs/reference/04', a row P09-02 has withdrawn, so that correction rests on something another entry removes. To fix it, put P09-02's Q25 wording into P09-01's two shared lines and its closing sentence; the other edits of P09-01 (lines 265, 423 and 470, prompts/06 line 437, the comment in 11_durations.sql lines 6-7) do not conflict."
+ },
+ {
+  "ids": [
+   "P15-17",
+   "P18-08"
+  ],
+  "why": "JUDGES ASKED FOR AGREEMENT AND THE RULINGS DO NOT AGREE: The loose end is still open, and the two corrections give FINAL validation in stage 20 two owners. P15-17 rewrites prompts/20 line 188 (schedule_executable) to call orchestrator.plan(...) -> (CandidatePlan, ValidationReceipt, PlanningDecision), which FINAL-validates (prompts/17 lines 65-66). It leaves line 189 to P18-08, whose validate_executable step runs a second validation.validate(snapshot, policy, candidate, purpose=\"EXECUTABLE\", kind=\"FINAL\", incumbent=...), and prompt 19's publish line 107 (P18-08/P18-10) runs a third. Neither ruling says which FINAL receipt counts, and plan()'s receipt is dropped from line 188's output column. One of the two must decide it: line 189 either records/reuses the receipt from plan() or is dropped, or line 188 says the receipt from plan() is provisional. Q03-03, which requires the recorded FINAL receipt to carry the sha of the staged bytes, points to publish as the owner."
+ },
+ {
+  "ids": [
+   "SM-01",
+   "P15-18"
+  ],
+  "why": "JUDGES ASKED FOR AGREEMENT AND THE RULINGS DO NOT AGREE: The conflict is in the wording, not the substance, but it is still there. SM-01's correction still says 'Keep prompts/18_INDEPENDENT_VALIDATOR.md lines 96-97 and 100-103 as they are', while P15-18 edits line 100 (R18.6: 'neutral seed (`GATE_CHECKS`), economic redispatch' -> 'neutral seed (`GATE_CHECKS`), both repair decodes, economic redispatch'). Applied literally, SM-01's keep clause would block or undo P15-18's insertion. SM-01 needs only the E_COMMITMENT/READBACK rule (lines 96-97, and the FINAL/READBACK clauses on lines 102-103), so its keep clause should read 'lines 96-97 and 102-103 (line 100 changes only by P15-18's insertion of the repair decodes)'."
+ },
+ {
+  "ids": [
+   "SO-05",
+   "P25-10",
+   "Q08-08",
+   "SL-03",
+   "X-MOD-24",
+   "P20-02",
+   "R12b-02",
+   "SO-04"
+  ],
+  "why": "JUDGES ASKED FOR AGREEMENT AND THE RULINGS DO NOT AGREE: SO-05 makes TriggerKind depend on the caller (PIPELINE from the gridiron_week step, COMMAND from the CLI or a gridiron_rebuild_week WorkerRun) and threads trigger_kind through process_week at prompt 25 lines 50 and 228. SL-03 (with X-MOD-24) fixes run_closed_weeks as (as_of, services, run_key) in six places and rewrites line 228 as 'process_week(..., run_key=run_key)', so no trigger_kind reaches process_week and the two corrections cannot both be applied as written: either run_closed_weeks gains trigger_kind wherever SL-03 states the signature (prompt 25 lines 50/219, page 12 lines 53/565, prompt 20 lines 43/197) or SO-05 must state how the kind is derived from run_key. Apart from that, prompt 25 line 51 is edited by SO-05 (claim_week_run), Q08-08 (rebuild_standings) and P25-10 (adds close_season), and line 50 by SL-03 (run_closed_weeks) and SO-05 (process_week); these need one combined edit each (given below). SO-05 does not touch line 52 (SL-03 and R12b-02/P20-02 edit different sentences of it) or line 54 (SO-04), and its page-12 line-577 edit is unique to it."
+ },
+ {
+  "ids": [
+   "SO-04",
+   "P25-11",
+   "R10-14",
+   "SL-03",
+   "SP-01",
+   "X-CLI-13",
+   "P20-02",
+   "Q07-07"
+  ],
+  "why": "JUDGES ASKED FOR AGREEMENT AND THE RULINGS DO NOT AGREE: SO-04 adds at prompt 25 line 228 the note 'services.idempotency_key = pipeline id, or the command key', which keeps the run key on Services; SL-03 replaces lines 219-228 with a block in which the key is the argument run_key, says services.idempotency_key does not exist and that no field is added to Services. SO-04's line-228 note must be dropped and its CLI must instead pass the command key as run_key (as SL-03's page 12 line 565 text already says). Apart from that, page 10 line 188 is edited by SO-04 (--idempotency-key), R10-14 (--rebuild, --enqueue, --as-of) and SP-01 (role column), and prompt 25 line 54 by SO-04, SP-01 and X-CLI-13 (exit 2); each needs the one combined text given below (SP-01's parenthesis is placed after the code span). P25-11 and Q07-07 edit line 187 only, SP-01 page 12 line 570 and P20-02 page 12 lines 566-568, none of which SO-04 touches (it edits line 569)."
+ }
+]

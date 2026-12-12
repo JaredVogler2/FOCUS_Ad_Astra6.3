@@ -1,0 +1,66 @@
+[
+  {
+    "case": "016",
+    "ids": [
+      "P02-26",
+      "P15-17"
+    ],
+    "verdict": "SAME",
+    "what": "Both reports concern callers using schedule or optimize for the stage 17 planning entry point. The replacements at prompt 02 lines 196–197, prompt 20 lines 35 and 188 and prompt 29 line 47 match exactly. Use P15-17 once, retaining its handoff and its additional publication clarification. NEITHER in P02-26 rejects two consumer signatures, consistent with A in P15-17.",
+    "file": "",
+    "lines": "",
+    "combined": ""
+  },
+  {
+    "case": "017",
+    "ids": [
+      "P15-17",
+      "P17-01",
+      "P02-26"
+    ],
+    "verdict": "SAME",
+    "what": "The three reports correct the same missing scheduler entry point, with identical replacements for prompt 20 lines 35 and 188. P17-01 and P15-17 also give the very same handoff at prompt 15 line 452. P15-17 covers the union, including its added explanation of the scheduling receipt at prompt 20 line 183.",
+    "file": "",
+    "lines": "",
+    "combined": ""
+  },
+  {
+    "case": "018",
+    "ids": [
+      "P15-17",
+      "P02-26",
+      "P17-01",
+      "P29-09"
+    ],
+    "verdict": "SAME",
+    "what": "All four reports correct the consumer calls to stage 17’s orchestrator.plan over MaxOptimizer.run. The stage 02 protocol, stage 15 handoff, stage 20 pipeline and stage 29 scenario replacements all match where repeated, including full mode for SCENARIO. Use the union in P15-17, keeping its separate note on FINAL and DETACHED before staging.",
+    "file": "",
+    "lines": "",
+    "combined": ""
+  },
+  {
+    "case": "019",
+    "ids": [
+      "P15-17",
+      "P29-09",
+      "P02-26"
+    ],
+    "verdict": "SAME",
+    "what": "All three correct the same invented optimizer API. Their edits agree word for word at prompt 29 line 47 and prompt 02 lines 196–197, including the validation receipt and planning decision. P15-17 includes both other corrections, retains the pipeline call and distinguishes the publication checks from repair fallback.",
+    "file": "",
+    "lines": "",
+    "combined": ""
+  },
+  {
+    "case": "020",
+    "ids": [
+      "P10-09",
+      "P02-27"
+    ],
+    "verdict": "TOGETHER",
+    "what": "Both specify the same two-argument calendar check, with the calendars supplied at construction. Replace the span across the line break once so the return type remains inside the code span and both annotations survive. The other three services in P02-27 are separate corrections.",
+    "file": "prompts/02_CANONICAL_DOMAIN.md",
+    "lines": "192–193",
+    "combined": "Replace only the calendar protocol with `CalendarService.eligible(line, shift) -> RuleDecision` (built from the snapshot’s calendars, prompt 10 §4.1). Keep the surrounding separators and the adjacent eligibility and graph protocols."
+  }
+]

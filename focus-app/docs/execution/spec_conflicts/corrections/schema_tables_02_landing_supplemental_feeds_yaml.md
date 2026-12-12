@@ -1,4 +1,4 @@
-# Corrections proposed for `schema/tables/02_landing_supplemental_feeds.yaml` (14)
+# Corrections involving or referring to `schema/tables/02_landing_supplemental_feeds.yaml` (14)
 
 In line order. Part of the register in [`../../SPEC_CONFLICTS.md`](../../SPEC_CONFLICTS.md); the file itself: [`schema/tables/02_landing_supplemental_feeds.yaml`](../../../../../schema/tables/02_landing_supplemental_feeds.yaml). Nothing has been applied.
 

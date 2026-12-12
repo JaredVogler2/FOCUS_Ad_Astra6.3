@@ -1,4 +1,4 @@
-# Corrections proposed for `prompts/28_GRIDIRON_UI.md` (20)
+# Corrections involving or referring to `prompts/28_GRIDIRON_UI.md` (20)
 
 In line order. Part of the register in [`../../SPEC_CONFLICTS.md`](../../SPEC_CONFLICTS.md); the file itself: [`prompts/28_GRIDIRON_UI.md`](../../../../../prompts/28_GRIDIRON_UI.md). Nothing has been applied.
 

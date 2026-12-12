@@ -1,0 +1,11 @@
+{
+ "added": 0,
+ "confirmed": 1,
+ "findings_in_ledger": 1,
+ "judged": 1,
+ "notes": "Independent second reading confirmed the exact elapsed-time comparison.",
+ "partly": 0,
+ "refuted": 0,
+ "unit": "SR",
+ "verdicts_in_ledger": 1
+}

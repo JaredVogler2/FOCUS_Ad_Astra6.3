@@ -1,4 +1,4 @@
-# Corrections proposed for `docs/sql/14_gridiron.md` (11)
+# Corrections involving or referring to `docs/sql/14_gridiron.md` (11)
 
 In line order. Part of the register in [`../../SPEC_CONFLICTS.md`](../../SPEC_CONFLICTS.md); the file itself: [`docs/sql/14_gridiron.md`](../../../../../docs/sql/14_gridiron.md). Nothing has been applied.
 

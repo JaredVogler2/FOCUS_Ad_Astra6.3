@@ -1,4 +1,4 @@
-# Corrections proposed for `sql/programmability/02_source_runs.sql` (2)
+# Corrections involving or referring to `sql/programmability/02_source_runs.sql` (2)
 
 In line order. Part of the register in [`../../SPEC_CONFLICTS.md`](../../SPEC_CONFLICTS.md); the file itself: [`sql/programmability/02_source_runs.sql`](../../../../../sql/programmability/02_source_runs.sql). Nothing has been applied.
 

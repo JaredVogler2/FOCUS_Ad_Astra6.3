@@ -1,0 +1,14 @@
+[
+  {
+    "case": "041",
+    "ids": [
+      "SO-07",
+      "WB-07"
+    ],
+    "verdict": "AGREE",
+    "what": "SO-07 no longer proposes its own edit of page 09 lines 169–170 and 896. It defers to the single P01-04 and P01-05 replacement, which covers WB-07’s effect wording and all three bundles. Both rulings use the named effect or `BLOCKS_EXECUTABLE` if absent, including OD-15 and OD-17, and treat this label separately from admission decisions.",
+    "file": "",
+    "lines": "",
+    "combined": ""
+  }
+]

@@ -8,18 +8,22 @@ same day in [`BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md`](BRIEF_ADDENDUM_2026-12-04
 
 ## Current stage: 00 — READ FIRST (fixture_verified); stage 01 not started — build paused by the owner (A-07)
 
-## Session 2026-12-12 — hand-off for the next agent
+## Last session (2026-12-12) — review complete, awaiting owner release
 
-- Done: wrote [`CONTINUATION_FULL_REVIEW.md`](CONTINUATION_FULL_REVIEW.md), the brief a new agent reads to finish the
-  full-scale review (state, open issues, remaining order of work, commands, conventions, pitfalls). No specification
-  file, ledger entry or ruling was changed.
-- Measured: the checks in section 12 of that brief (schema check, `sc.py status`/`recheck`, `checksaved.py`, a
-  render in a scratch copy, the reconciliation packet builder in a scratch copy).
-- Found: of the seven closing-check cases, six are still open and one (SM-01/P15-18) looks settled by the last stored
-  ruling; `spec_conflicts/report_facts.json`, which the render and `meta.py` need, is not in the repository.
-- Next: section 8, phase A of the brief.
+- Completed [the register](SPEC_CONFLICTS.md) and the [consolidated owner list](OWNER_REVIEW.md). Recovered the
+  missing report inputs, confirmed SM-01/P15-18 was already settled, reconciled the six other cases, and added
+  [SR-01](spec_conflicts/detail/SR.md#sr-01) on the rounding of elapsed time. No specification changes or application code.
+- Checked 1,472 reports in 102 units. All have second readings. The 1,412 surviving reports had 2,716 matching primary quotes
+  (24 within one line) and 108 recorded absences. After folding and judgment, 859 entries stand (10 for the owner, 595 behavior, 254 editorial) and 63
+  were refuted. There are 83 gates or tests that cannot pass as written. Rounds 4 and 5 checked 41 and 6 linked
+  cases respectively. None remain to reconcile. [Evidence and limits](spec_conflicts/out/consistency/POST_SQ.md)
+  cover the missing summaries and the 16 notes on applying corrections.
+- The [timing review](OPTIMIZER_TIMING_REVIEW.md) finds 900 seconds budgeted through validation at 50 aircraft and
+  1,080 through acceptance before additional waits. No measured optimizer run yet. D-28 and the A-07 pause remain in force.
+- Next, the owner chooses whether to release stage 01 under the proposed readings and defaults or to authorize
+  specific corrections first. Record the answer verbatim and dated in `OWNER_REQUIREMENTS.md` and `DECISIONS.md`.
 
-## Last session (2026-12-11)
+## Previous session (2026-12-11)
 
 - Done:
   - Closed the gate of stage 00 (`evidence/00/REPORT.md` section 5): the five register files, the twelve self-check
@@ -29,7 +33,7 @@ same day in [`BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md`](BRIEF_ADDENDUM_2026-12-04
     15 differences from an earlier dated owner decision, 27 things the specification does not contain, 14 where the
     brief is stricter, 33 where the specification is stricter) and 104 are covered; 52 questions for the owner, each
     with the default in force.
-  - Restarted the check of the specification against itself (owner ruling A-07) under decision A-08: 89 units of
+  - Restarted the check of the specification against itself (owner ruling A-07) under decision A-08: 101 units of
     reading (every stage prompt, reference page, schema file, SQL file and SQL test, plus cross-cutting censuses);
     every finding is saved to disk when made, its two quotes are checked by program against the cited lines, a second
     independent reader tries to refute it, and the findings that need the owner or change behavior get a final
@@ -57,17 +61,14 @@ same day in [`BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md`](BRIEF_ADDENDUM_2026-12-04
 - Interrupted: the checking run of 2026-12-04 stopped when the build session reached its weekly usage limit. The 65
   findings it had written down were kept and re-checked by program (all 65 quotes stand); what its readers had found
   but not yet written down was lost and is read again. The restarted check saves every finding to disk as it is made.
-- Next: finish the list of differences (`SPEC_CONFLICTS.md`, detail in `spec_conflicts/`); put the differences that
-  need the owner's decision into the table below; then wait for the owner's release before stage 01.
-
 ## Open questions for the owner (id, question, default in force)
 
-Two sources. **(1) The owner's brief of 2026-12-04 against the specification** — 52 questions in
+See [the combined decision list](OWNER_REVIEW.md) for current choices and defaults. **(1) The owner's brief of 2026-12-04 against the specification** — 52 questions in
 [`BRIEF_RECONCILIATION.md`](BRIEF_RECONCILIATION.md), section "Questions for the owner". The first twenty change what
 is built and are repeated here (BR-nn is question nn of that section); questions 21–37 are meanings of source data
 that keep live work out of the plan until answered, 38–50 are operating choices with a working default, 51–52 are
 sizes of the synthetic data sets. **(2) Differences inside the specification itself** that only the owner can settle —
-listed in section 2 of [`SPEC_CONFLICTS.md`](SPEC_CONFLICTS.md) when that list is complete. **(3) The economics
+listed in section 2 of [`SPEC_CONFLICTS.md`](SPEC_CONFLICTS.md) with the two additional rulings shown for attention. **(3) The economics
 addendum of 2026-12-04** — five items BA-1…BA-5 from
 [`BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md`](BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md) section 8, repeated after the
 BR rows. Until a question is answered the default named is in force and is recorded as a default, not as an owner
@@ -87,10 +88,10 @@ decision.
 | BR-10 | Are PNet rows that are not flagged hard (about two thirds of the live table) real constraints the scheduler must obey, and do your 3–6 and 50+ successor figures count them? | Only rows flagged hard are enforced; the others are kept for explanation. |
 | BR-11 | Do you want a fleet-wide Daily Plan view (all aircraft, all teams, one date, with text search and the booked crew) added to the 24 specified views, full for managers and limited to own teams for leads? | Not in the specification; recommended as a labeled addition, built only on your yes. |
 | BR-12 | For the lead's week-ahead view, is it acceptable that days 4 to 7 are shown as provisional (the scheduler may move them at any run), or should the defended window be widened from 3 days? | One date per request, no week view; commitments defended 3 days ahead. |
-| BR-13 | Should the lead's main screen list the shift's missed jobs with a button to give the reason, or is it acceptable that reasons are entered on the separate Shift Performance screen? | Unresolved between two reference pages; page 11 puts it on Shift Performance. |
+| BR-13 | Should the lead's main screen list the shift's missed jobs with a button to give the reason, or is it acceptable that reasons are entered on the separate Shift Performance screen? | P27-09 recommends Shift Performance. |
 | BR-14 | Should a lead be able to flag, before the shift, a planned job they know cannot run as scheduled, as an advisory note to IE and planners that does not change the plan by itself? | No such entry exists; the lead files a reason after the miss. |
 | BR-15 | Should a mechanic see only the jobs the plan assigned to them (as specified), or also every open job of their own team and shift that they are certified to work? | Assigned duties and own certificates only. |
-| BR-16 | For the specification owner: which worker stores IE reviews, the app worker (as the database grants say) or the evaluator worker (as the API and pipeline pages say), and is the standard-revision field 64 or 160 characters? | Unresolved; the schema authority says the app worker and 64 characters. Stage 26 does not build this command until ruled. |
+| BR-16 | For the specification owner: which worker stores IE reviews, the app worker (as the database grants say) or the evaluator worker (as the API and pipeline pages say), and is the standard-revision field 64 or 160 characters? | R11a-01 and R11a-03 recommend the app worker and 64 characters. Confirm before the stage 26 command. |
 | BR-17 | Should the detailed rows of past plans and past data snapshots stay query-ready for longer than 30 and 14 days (for example 400 days, or for good) for analytics, chatbot and agent use, or be rebuilt on demand, and must rebuilt rows be readable again through the dashboards and API? | Plan rows 30 days (D-24 with a fixture-default period), snapshot rows 14 days; as written a rebuilt plan would not be readable again. |
 | BR-18 | Does the 90-day deletion of the per-job detail behind each score (your decision D-25 of 2026-11-02) still stand now that history is to be retained for analytics and agents? | Deleted after 90 days once the compact job record exists (D-25). |
 | BR-19 | May FOCUS delete material that never became an accepted plan (unaccepted candidates and stages after 90 days, source rows of unaccepted runs after 400 days), or must everything be kept? | Nothing outside the four existing purge kinds is deleted. |

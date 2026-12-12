@@ -74,7 +74,7 @@ The checks at the end of stage 5 load a set of demonstration input files and exp
 <a id="x-fix-12"></a>
 ## X-FIX-12 — Prompt 05 says the synthetic-fixture page holds the scenario's file layout and receipts; the page has neither (they are in prompt 05 itself)
 
-*editorial — no effect on what is built; third reading: stands; a reference points at nothing*
+*editorial — other effects or no operational change; third reading: stands; a reference points at nothing*
 
 A reading list in the stage 5 instructions says the demonstration-data page describes how the demo input files are laid out. That page only describes the demo aircraft and their expected results; the file layout is written further down in the same stage 5 instructions. Nothing in the plant or on a dashboard changes; it only sends a reader to the wrong place.
 
@@ -104,4 +104,4 @@ A reading list in the stage 5 instructions says the demonstration-data page desc
 
 ## Did not stand (not counted)
 
-- X-FIX-11 — Prompt 07's fixture gate acquires the demo at cutoff 2026-10-26T09:40:00Z while the fixture page fixes the scenario's data cut at 2026-10-26T10:00:00Z and says the cut comes only from that page.. *Why it does not stand:* Not the same moment. 14_SYNTHETIC_FIXTURES.md line 12 fixes the scenario's data cut and line 166 forbids wall-clock reads inside fixture GENERATION; neither forbids acquiring the fixture at another cutoff, which the acquire CLI allows (prompt 06 line 72, --cutoff) and fixture readers handle by hiding rows after the cut (prompt 05 §6.8 line 299). prompts/07 line 464 makes 09:40Z the deliberate A250 cut (open S3 of 2026-10-25 is a pool), and the stage-07 gate (line 567) lists A250 among its results; the gate checks pools and inference, not the scenario census. The gate is self-consistent and no fixture value changes.
+- <a id="x-fix-11"></a>X-FIX-11 — Prompt 07's fixture gate acquires the demo at cutoff 2026-10-26T09:40:00Z while the fixture page fixes the scenario's data cut at 2026-10-26T10:00:00Z and says the cut comes only from that page.. *Why it does not stand:* Not the same moment. 14_SYNTHETIC_FIXTURES.md line 12 fixes the scenario's data cut and line 166 forbids wall-clock reads inside fixture GENERATION; neither forbids acquiring the fixture at another cutoff, which the acquire CLI allows (prompt 06 line 72, --cutoff) and fixture readers handle by hiding rows after the cut (prompt 05 §6.8 line 299). prompts/07 line 464 makes 09:40Z the deliberate A250 cut (open S3 of 2026-10-25 is a pool), and the stage-07 gate (line 567) lists A250 among its results; the gate checks pools and inference, not the scenario census. The gate is self-consistent and no fixture value changes.

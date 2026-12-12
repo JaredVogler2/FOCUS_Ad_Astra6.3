@@ -1,4 +1,4 @@
-# Corrections proposed for `schema/tables/11_focus_observations.yaml` (10)
+# Corrections involving or referring to `schema/tables/11_focus_observations.yaml` (10)
 
 In line order. Part of the register in [`../../SPEC_CONFLICTS.md`](../../SPEC_CONFLICTS.md); the file itself: [`schema/tables/11_focus_observations.yaml`](../../../../../schema/tables/11_focus_observations.yaml). Nothing has been applied.
 

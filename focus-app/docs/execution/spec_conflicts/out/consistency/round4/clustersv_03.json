@@ -1,0 +1,72 @@
+[
+  {
+    "case": "011",
+    "ids": [
+      "P01-05",
+      "SO-07"
+    ],
+    "verdict": "AGREE",
+    "what": "The two corrections give exactly the same line 224, `ctx.gaps += open_decision_gaps(ctx.policy_set, ctx.mode)  # OD-nn and DEC-nn in live mode, one per distinct id`. Apply it once. SO-07 keeps both details for shared DEC-31 in grading then Gridiron order in a single INFO gap, consistent with P01-05’s 24 distinct ids.",
+    "file": "",
+    "lines": "",
+    "combined": ""
+  },
+  {
+    "case": "012",
+    "ids": [
+      "SO-02",
+      "P02-14",
+      "P07-05",
+      "P06-01",
+      "P11-10",
+      "P12-12",
+      "P12-13",
+      "SO-07"
+    ],
+    "verdict": "TOGETHER",
+    "what": "P11-10 and P12-13 duplicate the disposition-book change, P12-12 repeats the propagation removal in P06-01, and SO-02 repeats the section mapping in P02-14. The other changes have distinct purposes. Apply the shared rows once, with calendars_cs naming the step rather than either section and graph.propagate called by stage 12 after materialization, before check_phase_model and economics (prompts 11 lines 404–406 and 12 lines 316–321).",
+    "file": "prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md",
+    "lines": "66–67, 107–111, 227–229",
+    "combined": "Line 66 | `focus/data/readiness.py` | `Gap` (code, scope, effect, dataset, decision_ref, line, entity_key, detail); `GAP_CATALOG: Mapping[str, GapSpec]` (exactly §8 of the reference); `DispositionBook` (reasons kept per job and class in insertion order; `add(job, disposition, reason) -> bool`, `flag_executable_only(job, reason) -> bool`, `flag_conditional(job, reason) -> bool` (each True when the job's reason set grew), `final(job)`; read queries `unschedulable(job)` (the job has a QUARANTINED, EXCLUDED or BLOCKED reason, `09_DATA_SOURCES.md` §2.7), `executable_only_any(job)`, `conditional_any(job)`), precedence `VERIFIED_COMPLETE > EXCLUDED > QUARANTINED > BLOCKED > ADMITTED`; `open_decision_gaps(policy_set, mode) -> list[Gap]`; `sequence(gaps) -> list[ReadinessGapRow]` |\nLine 67 | `focus/data/snapshot_builder.py` | `AdmissionContext` (run, captures, census, policy, policy_set, settings, tz, cutoff, mode, book, gaps, sections); `AdmissionStep` protocol (`name`, `order: int`, `requires: tuple[str, ...]` (registered step names), `apply(ctx) -> StepResult`); `StepResult` (sections: Mapping[str, facts], gaps, projection hints); `register_step(step)`; `admit(ctx) -> Admission`; `build_snapshot(admission) -> Snapshot` (canonical payload, `SNP-<sha256>`); `rebuild_from_run(run_id, repo, policy, code_ref) -> Snapshot` |\nLines 107–111 9. **MUST** keep admission pure and deterministic. The same stored datasets, policy set, accepted head references and code produce the same snapshot bytes. Stage 06 owns census, freshness, capture skew, open-decision gaps, the disposition book and reconciliation. Register each step and its projection columns (step, stage/order): `workforce` 07/7, `qualifications` 08/8, `durations` 09/9, `calendars_cs` 10/10, `pools` 07/11, `graph_parts` 11/12, `quality` 12/13, `economics` 14/14, `incumbent` 16/16. Each writes its namesake section except `calendars_cs` writes `calendars` and `cs_facts` and `graph_parts` writes `graph` and `parts`. The `quality` step also reissues `graph` with the edges from `materialize` and calls stage 11’s `graph.propagate` after the QA and phase checks, before economics.\nLine 227 `ctx.sections.update(result.sections); ctx.gaps += result.gaps`\nDelete lines 228–229 entirely."
+  },
+  {
+    "case": "013",
+    "ids": [
+      "P02-14",
+      "SO-02",
+      "P06-05",
+      "SO-07"
+    ],
+    "verdict": "TOGETHER",
+    "what": "All four rulings give an identical row 67, and P06-05 and SO-07 supply an identical constructor at line 168. Apply these once so admission can read both settings and all active policies, dependencies name registered steps and the result carries several sections.",
+    "file": "prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md",
+    "lines": "67, 168",
+    "combined": "Line 67 | `focus/data/snapshot_builder.py` | `AdmissionContext` (run, captures, census, policy, policy_set, settings, tz, cutoff, mode, book, gaps, sections); `AdmissionStep` protocol (`name`, `order: int`, `requires: tuple[str, ...]` (registered step names), `apply(ctx) -> StepResult`); `StepResult` (sections: Mapping[str, facts], gaps, projection hints); `register_step(step)`; `admit(ctx) -> Admission`; `build_snapshot(admission) -> Snapshot` (canonical payload, `SNP-<sha256>`); `rebuild_from_run(run_id, repo, policy, code_ref) -> Snapshot` |\nLine 168 `ctx = AdmissionContext(run=handle, captures=stored, policy=deps.policy, policy_set=deps.policy_set, settings=deps.settings, tz=tz, cutoff=cutoff, mode=req.mode)`"
+  },
+  {
+    "case": "014",
+    "ids": [
+      "SO-02",
+      "P02-14"
+    ],
+    "verdict": "AGREE",
+    "what": "The shared row 67 and the entire update on line 227, `ctx.sections.update(result.sections); ctx.gaps += result.gaps`, match exactly. Apply each once. SO-02 concerns how many sections one step returns, while P02-14 also distinguishes stored sections from the in-memory field list.",
+    "file": "",
+    "lines": "",
+    "combined": ""
+  },
+  {
+    "case": "015",
+    "ids": [
+      "P02-27",
+      "P19-05",
+      "P15-17",
+      "P02-26"
+    ],
+    "verdict": "TOGETHER",
+    "what": "P02-27 and P19-05 now agree on the keyword-only until argument, the three positional inputs and the PublishResult type. The optimizer and validator protocols in P15-17 and P02-26 sit between the economics and publication edits on those same lines. Preserve the role split and the separate scheduling and publication checks added by P15-17.",
+    "file": "prompts/02_CANONICAL_DOMAIN.md",
+    "lines": "195–197",
+    "combined": "From the evaluator on line 195 through dispatch on line 197, retain the separators and use economics evaluator functions `aircraft_completions`, `line_costs`, `summarize`, `objective_status` (reference 05 §13) · `orchestrator.plan(ctx, services, *, purpose, requested_mode, budget) -> tuple[CandidatePlan, ValidationReceipt, PlanningDecision]` over `MaxOptimizer(...).run()` (stages 15 §6.8 and 17 §4) · `validation.plan.validate(snapshot, policy, plan, *, purpose=None, kind=\"FINAL\", ...) -> ValidationReceipt` (stage 18 §4) · `Publisher.publish(candidate_id, purpose, idempotency_key, *, until=\"readback\"|\"accepted\") -> PublishResult`, `recover(idempotency_key)` (prompt 19 §4) · `assess_action(assignment, current) -> RuleDecision`, `dispatch_check(plan_id, assignment_id) -> DispatchCheck` (prompt 19 §4) ·"
+  }
+]

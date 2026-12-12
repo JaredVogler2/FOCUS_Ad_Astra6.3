@@ -1,4 +1,4 @@
-# Corrections proposed for `sql/programmability/12_economics.sql` (3)
+# Corrections involving or referring to `sql/programmability/12_economics.sql` (3)
 
 In line order. Part of the register in [`../../SPEC_CONFLICTS.md`](../../SPEC_CONFLICTS.md); the file itself: [`sql/programmability/12_economics.sql`](../../../../../sql/programmability/12_economics.sql). Nothing has been applied.
 

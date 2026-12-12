@@ -1,0 +1,109 @@
+[
+ {
+  "ids": [
+   "SR-01",
+   "P02-28",
+   "P19-21",
+   "P20-10",
+   "P17-08"
+  ],
+  "relation": "MUST_AGREE",
+  "what": "Confirm elapsed comparisons have the same timestamps, precision and endpoint throughout the window.",
+  "from": "Follow-up on neighboring edits and elapsed-time checks"
+ },
+ {
+  "ids": [
+   "P15-17",
+   "Q03-03",
+   "P19-23",
+   "P18-08",
+   "P19-05"
+  ],
+  "relation": "MUST_AGREE",
+  "what": "Check FINAL, DETACHED, READBACK roles and byte hash, including the forecast step. Give combined wording for prompt 20 lines 189–190 and reference 10 steps 3 and 8.",
+  "from": "Follow-up on neighboring edits and elapsed-time checks"
+ },
+ {
+  "ids": [
+   "P02-27",
+   "P19-05",
+   "P15-17",
+   "P02-26"
+  ],
+  "relation": "MUST_AGREE",
+  "what": "Compare the added until parameter and the neighboring protocols at prompt 02 lines 196–197.",
+  "from": "Follow-up on neighboring edits and elapsed-time checks"
+ },
+ {
+  "ids": [
+   "P02-14",
+   "SO-02",
+   "P06-05",
+   "SO-07"
+  ],
+  "relation": "MUST_AGREE",
+  "what": "Give one prompt 06 row 67 and constructor 168 with settings, policy set, registered step names and multi-section result.",
+  "from": "Follow-up on neighboring edits and elapsed-time checks"
+ },
+ {
+  "ids": [
+   "P06-01",
+   "P12-12",
+   "P12-13",
+   "P11-10",
+   "SO-07"
+  ],
+  "relation": "MUST_AGREE",
+  "what": "Compare the full prompt 06 row 66 and the propagation edit to reference 09 lines 159–161.",
+  "from": "Follow-up on neighboring edits and elapsed-time checks"
+ },
+ {
+  "ids": [
+   "SO-02",
+   "P02-14"
+  ],
+  "relation": "MUST_AGREE",
+  "what": "Check that section updates are the same, applying once.",
+  "from": "Follow-up on neighboring edits and elapsed-time checks"
+ },
+ {
+  "ids": [
+   "P01-05",
+   "SO-07"
+  ],
+  "relation": "MUST_AGREE",
+  "what": "Compare the complete call at prompt 06 line 224 and its coverage of shared DEC-31.",
+  "from": "Follow-up on neighboring edits and elapsed-time checks"
+ },
+ {
+  "ids": [
+   "P01-04",
+   "SO-07"
+  ],
+  "relation": "MUST_AGREE",
+  "what": "Check the combined rule on prompt 01 lines 130–131 and the labels for OD-15 and OD-17.",
+  "from": "Follow-up on neighboring edits and elapsed-time checks"
+ },
+ {
+  "ids": [
+   "SO-04",
+   "SP-01",
+   "P25-02",
+   "X-MOD-24"
+  ],
+  "relation": "MUST_AGREE",
+  "what": "Check date/selector, effective time, default key and command caller for both direct and queued paths.",
+  "from": "Follow-up on neighboring edits and elapsed-time checks"
+ },
+ {
+  "ids": [
+   "SL-03",
+   "SO-05",
+   "SL-02",
+   "P25-15"
+  ],
+  "relation": "MUST_AGREE",
+  "what": "Check trigger_kind through both signatures, loop and week claims, including REVISION and retry.",
+  "from": "Follow-up on neighboring edits and elapsed-time checks"
+ }
+]

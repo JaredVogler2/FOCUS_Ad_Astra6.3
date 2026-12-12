@@ -1,0 +1,8 @@
+{
+ "complete": true,
+ "coverage": "Recomputed the stage 20 time comparisons at both limits against D-28, the window policy, monitoring rules and stored record.",
+ "findings_in_ledger": 1,
+ "not_covered": "No measured pipeline run.",
+ "unit": "SR",
+ "verdicts_in_ledger": 0
+}

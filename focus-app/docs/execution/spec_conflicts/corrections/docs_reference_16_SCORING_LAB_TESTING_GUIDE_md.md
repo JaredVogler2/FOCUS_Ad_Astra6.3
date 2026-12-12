@@ -1,4 +1,4 @@
-# Corrections proposed for `docs/reference/16_SCORING_LAB_TESTING_GUIDE.md` (5)
+# Corrections involving or referring to `docs/reference/16_SCORING_LAB_TESTING_GUIDE.md` (5)
 
 In line order. Part of the register in [`../../SPEC_CONFLICTS.md`](../../SPEC_CONFLICTS.md); the file itself: [`docs/reference/16_SCORING_LAB_TESTING_GUIDE.md`](../../../../../docs/reference/16_SCORING_LAB_TESTING_GUIDE.md). Nothing has been applied.
 

@@ -1,4 +1,4 @@
-# Corrections proposed for `prompts/README.md` (3)
+# Corrections involving or referring to `prompts/README.md` (3)
 
 In line order. Part of the register in [`../../SPEC_CONFLICTS.md`](../../SPEC_CONFLICTS.md); the file itself: [`prompts/README.md`](../../../../../prompts/README.md). Nothing has been applied.
 

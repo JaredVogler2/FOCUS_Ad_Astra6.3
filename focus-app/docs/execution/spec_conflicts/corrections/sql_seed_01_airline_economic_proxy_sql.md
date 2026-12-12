@@ -1,4 +1,4 @@
-# Corrections proposed for `sql/seed/01_airline_economic_proxy.sql` (1)
+# Corrections involving or referring to `sql/seed/01_airline_economic_proxy.sql` (1)
 
 In line order. Part of the register in [`../../SPEC_CONFLICTS.md`](../../SPEC_CONFLICTS.md); the file itself: [`sql/seed/01_airline_economic_proxy.sql`](../../../../../sql/seed/01_airline_economic_proxy.sql). Nothing has been applied.
 

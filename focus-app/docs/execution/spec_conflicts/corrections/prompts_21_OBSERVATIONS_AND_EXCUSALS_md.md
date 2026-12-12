@@ -1,4 +1,4 @@
-# Corrections proposed for `prompts/21_OBSERVATIONS_AND_EXCUSALS.md` (26)
+# Corrections involving or referring to `prompts/21_OBSERVATIONS_AND_EXCUSALS.md` (26)
 
 In line order. Part of the register in [`../../SPEC_CONFLICTS.md`](../../SPEC_CONFLICTS.md); the file itself: [`prompts/21_OBSERVATIONS_AND_EXCUSALS.md`](../../../../../prompts/21_OBSERVATIONS_AND_EXCUSALS.md). Nothing has been applied.
 

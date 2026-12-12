@@ -1,4 +1,4 @@
-# Corrections proposed for `schema/tables/01_source_web_app.yaml` (15)
+# Corrections involving or referring to `schema/tables/01_source_web_app.yaml` (15)
 
 In line order. Part of the register in [`../../SPEC_CONFLICTS.md`](../../SPEC_CONFLICTS.md); the file itself: [`schema/tables/01_source_web_app.yaml`](../../../../../schema/tables/01_source_web_app.yaml). Nothing has been applied.
 

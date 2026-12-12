@@ -1,0 +1,70 @@
+[
+  {
+    "case": "036",
+    "ids": [
+      "R12b-07",
+      "P25-10"
+    ],
+    "verdict": "TOGETHER",
+    "what": "P25-10 now includes R12b-07’s fixture creation in both close sequences. Apply the combined sequence once, with playoff fixtures before the week closes and the season timestamp after the last week closes.",
+    "file": "docs/reference/12_GRIDIRON.md",
+    "lines": "588",
+    "combined": "close  rebuild StandingRow(season, through week) → awards → next week's playoff fixtures when its seeds are known → usp_AdvanceWeek(SIMULATED→CLOSED) → after the season's last week: Season.ClosedAtUtc set once\nIn prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md lines 249–252, keep the standings and awards calls, insert `create_playoff_fixtures(next_week)` when its seeds are known, then call `advance(week, \"CLOSED\")`. Before `return finish_completed(run, ...)`, call `repo.close_season(season.id, now)` once if this was the FINAL or the last regular week with `PlayoffFranchises = 0`."
+  },
+  {
+    "case": "037",
+    "ids": [
+      "SP-01",
+      "P25-11",
+      "R10-14",
+      "SO-04",
+      "X-CLI-13",
+      "Q07-07",
+      "R02-04",
+      "R10-07"
+    ],
+    "verdict": "TOGETHER",
+    "what": "The weekly command rows now agree on the selector, rebuild, app-only enqueue, effective time and command key. SP-01 no longer offers to remove `--enqueue`, and the role explanation follows the command. Both replay entries give exit 2 on a mismatch. Apply the identical retention list on line 187 separately from the weekly row and insert the five new rows once under R10-14.",
+    "file": "docs/reference/10_PIPELINE_AND_OPERATIONS.md",
+    "lines": "187–188",
+    "combined": "Line 187 replaces only the kind list with `--kind PLAN_READ_MODEL|SNAPSHOT_PROJECTION|EVALUATION_EVIDENCE|GRIDIRON_REPLAY|GRIDIRON_PLAYER_EVIDENCE|ALL`. Keep `--apply` and add `--legal-hold FILE` only for answer (a) to R10-10.\ndocs/reference/10_PIPELINE_AND_OPERATIONS.md line 188 (one replacement shared by SO-04, R10-14 and SP-01, apply once) ->\n| `gridiron-week` | `--week YYYY-Www` \\| `--closed`, `--rebuild`, `--enqueue`, `--as-of T`, `--idempotency-key K` (default: `command\\|<week id or closed>\\|<as-of>`; TriggerKind COMMAND) | gridiron (`--enqueue`: app) | evidence/ratings/games/standings receipt ([12](12_GRIDIRON.md)) |\ndocs/reference/10_PIPELINE_AND_OPERATIONS.md after line 188, insert these five rows once under R10-14 only, in this order.\n| `gridiron-league` | `--setup FILE` | gridiron | league, season, weeks, franchises created (idempotent) |\n| `gridiron-evidence` | `--week YYYY-Www --dry-run` | gridiron | the week's evidence per franchise, nothing written |\n| `gridiron-replay` | `--fixture GFX-… [--revision n]` | gridiron | re-simulated hashes compared; exit 2 on mismatch |\n| `gridiron-calibrate` | `--games N --seed S [--out DIR]` | gridiron | Monte Carlo calibration report |\n| `gridiron-erase` | `--player GPL-… --request-id R` | retention | erasure receipt |\nprompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md line 54 (one replacement shared by SO-04, SP-01 and X-CLI-13, apply once) ->\n| CLI | `python -m focus.cli gridiron-week --week YYYY-Www \\| --closed [--rebuild] [--enqueue] [--as-of T] [--idempotency-key K]` (enqueue through `focus.workers.enqueue` under the app role, not the gridiron login); `gridiron-replay --fixture GFX-… [--revision n]` (re-simulate from stored seed, ratings and lineups; compare `PlayLogSha`, `BoxScoreSha`; exit 2 on mismatch); `gridiron-calibrate --games 10000 --seed 2601027 [--out evidence/25/]`; `gridiron-erase --player GPL-… --request-id R` (retention role). |\ndocs/reference/12_GRIDIRON.md lines 61–62, `gridiron-week --week YYYY-Www | --closed [--rebuild] [--enqueue]` -> `gridiron-week --week YYYY-Www | --closed [--rebuild] [--enqueue] [--as-of T] [--idempotency-key K]` (one change shared by SO-04 and R10-14). In the same list on lines 61–63 add `gridiron-evidence --week YYYY-Www --dry-run` and `gridiron-erase --player GPL-… --request-id R` (retention role) as defined by prompt 24 line 75 and prompt 25 line 54.\ndocs/reference/12_GRIDIRON.md lines 569–570 (one replacement shared by SO-04 and SP-01, apply once) ->\n- CLI `python -m focus.cli gridiron-week --week 2026-W40 | --closed [--rebuild] [--enqueue] [--as-of T] [--idempotency-key K]` selects one week or all due weeks. `--rebuild` forces the late-correction check. Resolve `as_of` once from `--as-of T` or the service clock, using canonical UTC (RFC 3339 with Z). Use `K` when supplied. Otherwise use `command|<week id or closed>|<as-of>` with the selected ISO week (`YYYY-Www`) or the literal `closed` and that same instant.\n  `--enqueue` runs only as `app`. Call `focus.workers.enqueue` on the `focus_pipeline_worker` connection to create a `focus.WorkerRun` of kind `gridiron_rebuild_week` for role `gridiron`. Use the command key as its idempotency key and preserve the selector, rebuild flag, effective time and key in the request for retries. The direct command and the queued Gridiron worker call `run_closed_weeks(as_of, services, run_key=command_key, trigger_kind=\"COMMAND\")` with the same resolved values. Only weeks reopened in this call take `REVISION` (§11.3)."
+  },
+  {
+    "case": "038",
+    "ids": [
+      "SL-03",
+      "SO-05",
+      "SL-02",
+      "P25-15"
+    ],
+    "verdict": "AGREE",
+    "what": "SL-03 and SO-05 pass the same run key and trigger through both worker signatures, the loop and `claim_week_run(week.id, run_key, trigger_kind, owner, lease_seconds=900)`. The pipeline supplies `PIPELINE` and both command paths supply `COMMAND`, with `REVISION` only for weeks returned by `revise_frozen_weeks` after a successful reopening in this call. Retries use the same week and key, and replay of a finished run returns the stored receipt with its original trigger. Cases 039 and 040 give the one shared block preserving the live confirmation check and repository names.",
+    "file": "",
+    "lines": "",
+    "combined": ""
+  },
+  {
+    "case": "039",
+    "ids": [
+      "SL-03",
+      "P25-15"
+    ],
+    "verdict": "TOGETHER",
+    "what": "Keep P25-15’s definition of `GridironPolicy.live_confirmed` in prompt 24 line 63. SL-03 explicitly replaces the older instruction to leave prompt 25 line 223 unchanged, retaining the same authority check through `gp.live_confirmed`. Use the same block as case 040 once, including the fourth argument and the per-week revision test.",
+    "file": "prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md",
+    "lines": "219–228",
+    "combined": "def run_closed_weeks(as_of, services, run_key, trigger_kind) -> GridironReceipt:\n    gp = GridironPolicy.from_values(services.policies.gridiron.values)        # stage 24; Services carries the stage-01 PolicySet (P03-19)\n    if not services.settings.gridiron_enabled or not gp.enabled: return disabled()\n    receipt = GridironReceipt(as_of=as_of)\n    for league in services.repositories.active_leagues(services.settings.scope_key):\n        if league.mode != \"FIXTURE\" and not gp.live_confirmed:              # true only when gridiron.enabled carries authority owner_decision (stage 24, OD-20)\n            receipt.not_due.append((\"*\", \"GRIDIRON_LIVE_NOT_CONFIRMED\")); continue\n        season = services.repositories.open_season(league.id)\n        revised_week_ids = revise_frozen_weeks(services, league, season, as_of, receipt)         # §6.6, before advancing\n        for week in services.repositories.weeks(season.id, states=(\"UPCOMING\", \"OPEN\", \"RATING_FROZEN\", \"SIMULATED\")):\n            r = process_week(services, league, season, week, as_of, run_key=run_key, trigger_kind=(\"REVISION\" if week.id in revised_week_ids else trigger_kind))"
+  },
+  {
+    "case": "040",
+    "ids": [
+      "SL-02",
+      "SL-03"
+    ],
+    "verdict": "TOGETHER",
+    "what": "SL-03’s replacement already uses `services.repositories` at all three sites covered by SL-02 in prompt 25. Apply the same block as case 039 once and keep SL-02’s independent `services.repos.` to `services.repositories.` change on lines 180 and 183 of `prompts/29_TWIN_SCENARIOS_EXPLANATIONS.md`.",
+    "file": "prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md",
+    "lines": "219–228",
+    "combined": "def run_closed_weeks(as_of, services, run_key, trigger_kind) -> GridironReceipt:\n    gp = GridironPolicy.from_values(services.policies.gridiron.values)        # stage 24; Services carries the stage-01 PolicySet (P03-19)\n    if not services.settings.gridiron_enabled or not gp.enabled: return disabled()\n    receipt = GridironReceipt(as_of=as_of)\n    for league in services.repositories.active_leagues(services.settings.scope_key):\n        if league.mode != \"FIXTURE\" and not gp.live_confirmed:              # true only when gridiron.enabled carries authority owner_decision (stage 24, OD-20)\n            receipt.not_due.append((\"*\", \"GRIDIRON_LIVE_NOT_CONFIRMED\")); continue\n        season = services.repositories.open_season(league.id)\n        revised_week_ids = revise_frozen_weeks(services, league, season, as_of, receipt)         # §6.6, before advancing\n        for week in services.repositories.weeks(season.id, states=(\"UPCOMING\", \"OPEN\", \"RATING_FROZEN\", \"SIMULATED\")):\n            r = process_week(services, league, season, week, as_of, run_key=run_key, trigger_kind=(\"REVISION\" if week.id in revised_week_ids else trigger_kind))"
+  }
+]

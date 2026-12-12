@@ -1,4 +1,4 @@
-# Corrections proposed for `docs/reference/07_CERTIFICATION_AND_ELIGIBILITY.md` (17)
+# Corrections involving or referring to `docs/reference/07_CERTIFICATION_AND_ELIGIBILITY.md` (17)
 
 In line order. Part of the register in [`../../SPEC_CONFLICTS.md`](../../SPEC_CONFLICTS.md); the file itself: [`docs/reference/07_CERTIFICATION_AND_ELIGIBILITY.md`](../../../../../docs/reference/07_CERTIFICATION_AND_ELIGIBILITY.md). Nothing has been applied.
 

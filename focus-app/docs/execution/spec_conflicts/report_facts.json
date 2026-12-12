@@ -1,0 +1,310 @@
+{
+  "date": "2026-12-12",
+  "spec_commit": "d6ba4aaa75095ef674f8a3d517666ab5cae02c31",
+  "preface_extra": "- [Owner decisions and build release](OWNER_REVIEW.md) brings together the register, the brief and the economics addendum.\n- [15-minute timing review](OPTIMIZER_TIMING_REVIEW.md) separates independent plan validation from publication and lists the measurements needed before making a performance claim.\n- **When applying corrections**, make each shared edit once. Quote YAML text containing a colon followed by a space. After a schema edit, run `python3 tools/schema_tool.py check` and `python3 tools/schema_tool.py generate`. Regenerate SQL and the data dictionary from the schema.",
+  "completeness": [
+    {
+      "unit": "SJ",
+      "notes": 241,
+      "mentions": 110,
+      "already": 79,
+      "not_a_difference": 19,
+      "added": 12
+    },
+    {
+      "unit": "SK",
+      "notes": 60,
+      "mentions": 62,
+      "already": 48,
+      "not_a_difference": 11,
+      "added": 5
+    },
+    {
+      "unit": "SL",
+      "notes": 98,
+      "mentions": 41,
+      "already": 32,
+      "not_a_difference": 7,
+      "added": 2
+    },
+    {
+      "unit": "SM",
+      "notes": 57,
+      "mentions": 20,
+      "already": 12,
+      "not_a_difference": 5,
+      "added": 3
+    },
+    {
+      "unit": "SN",
+      "notes": 74,
+      "mentions": 8,
+      "already": 7,
+      "not_a_difference": 0,
+      "added": 1
+    },
+    {
+      "unit": "SO",
+      "notes": null,
+      "mentions": 27,
+      "already": 10,
+      "not_a_difference": 10,
+      "added": 7
+    },
+    {
+      "unit": "SP",
+      "notes": null,
+      "mentions": 15,
+      "already": 10,
+      "not_a_difference": 3,
+      "added": 2
+    },
+    {
+      "unit": "SQ",
+      "notes": null,
+      "mentions": 7,
+      "already": 5,
+      "not_a_difference": 2,
+      "added": 0
+    }
+  ],
+  "completeness_notes_total": 670,
+  "completeness_notes_source": "The committed method records 670 notes. The first five passes account for 530. The remaining 140 are preserved as a combined count because the per-pass split has not been verified.",
+  "completeness_extra": "The historical categories overlap. They total 292 for 290 mentions because some SK items cover several issues. One further difference (`SL-03`) was named by the second and third readers of unit `SL` in their own notes; it was recorded with checked quotes and read the same way. The final three passes account for 140 notes in aggregate. Their individual counts could not be verified. The [review after SQ](spec_conflicts/out/consistency/POST_SQ.md) found no additional difference in the available notes. A separate timing check added `SR-01`.",
+  "consistency": {
+    "text": "Three kinds of checks covered folded reports, letter choices and edits across differences. Each disagreement went back for judgment.\n   - **Inside one difference.** 146 folded differences carried several rulings written apart. In 95 the rulings decide alike; 48 received one reconciling ruling (47 rulings: 42 by a final judge, 5 by a third reader); 3 reports turned out to be a different difference and were split off.\n   - **The recommended side against the entry's own text** (does \"A\" point at the passage the reasoning says is right?). 741 entries were read; 3 were reported and corrected. After each reconciliation the entries it had changed were read again (127, then 29); none was reported.\n   - **Across differences.** What the judges had asked to be kept in agreement (145 cases), and every proposed correction against every other correction of the same file (105 pages, one per file). The first round found 289 collisions and 112 cases to reconcile, which form 57 families of linked differences. A final judge ruled on 31 families (every family in which a difference waits for the owner, changes a plan, a score, a dollar figure, access or stored history, or in which two or more differences carry a final ruling); a third reader bound by the family's one final ruling on 18; a third reader on 8. In five cases the bound reader found that the final ruling itself had to change, and a final judge ruled on them. 151 rulings were rewritten in that round, and 149 differences changed.\n   - **Confirming round.** The register as it stood after those rulings was checked again from the start. Of 246 cases (every first-round case, every first-round set of shared edits that touched a changed difference, and what the reconciling judges had asked for in their notes) 104 agree, 137 are shared or repeated edits that are marked in the entries, and 5 still disagreed. The per-file check, run afresh over all 106 pages, reported 195 collisions: 22 pairs of corrections that cannot stand together, 104 edits of the same lines that have to be made as one, and 69 repeats of one edit under two ids. The 21 cases that disagreed (18 families) went to judges again: 21 rulings by final judges (one of them on a case that a bound reader had sent on) and 5 by third readers; 26 differences changed.\n   - **Closing check.** Those 26 differences and the 9 recorded after the per-file check were checked once more, in 90 cases: every case of the confirming round that had gone to a judge, every set of shared or repeated edits that touches one of the 35, each new entry against the entries that edit the same or neighbouring lines, and what the judges of the second reconciliation had asked for in their notes. 32 agree, 51 are shared or repeated edits that are marked in the entries, and 7 disagreed. These seven cases span five families. The latest ruling on SM-01 already leaves prompt 18 line 100 to P15-18. The other four families received revised rulings on admission, duration parity, publication checks and weekly close. No third full per-file check was run.\n   - **Follow-up checks.** Round 4 covered 27 changed or new entries, including SR-01. The side check covered 26 entries with a letter. Of 41 linked cases, 14 agreed, 17 needed combined edits, 8 repeated an edit and 2 disagreed about the order of propagation and the writer of `graph`. The four affected rulings were revised. Round 5 checked all four letters and six linked cases. Two agreed and four required combined edits. No disagreement remained in this check.\n   - **Applying the result.** The final lists mark 153 sets of edits to apply together and 118 possible duplicate sets. Each ruling remains attached to its own report. Apply a repeated edit only once."
+  },
+  "limits_extra": [
+    "**A fault in the register's own tool was found and repaired during the check.** The step that stores rulings used to move a ruling saved under the id of a folded report onto the first report of its group without translating \"A\" and \"B\"; two reports of one difference often label the sides the other way round, so the recommended side could point at the wrong passage. A judge noticed it. 14 final rulings and 5 third readings were affected; their ids were restored, the rewrite was removed. The resumed review checked all 44 final rulings and 4 third readings in its work folders with `tools/checksaved.py`. All were stored under the IDs submitted. Historical work folders are unavailable.",
+    "**Scope of the follow-up checks.** Rounds 3–5 examined changed entries and related corrections. An unchanged pair missed in both full per-file checks could still conflict. Use the per-file pages under `spec_conflicts/corrections/` in line order and check the linked entries before making any shared edit.",
+    "**Possible duplicates remain separately numbered.** The 118 sets may overlap. Subtracting 118 from the entry count would give an unreliable estimate of distinct issues.",
+    "**Completeness depends on the records that survived.** The eight original passes found 12, 5, 2, 3, 1, 7, 2 and 0 new differences. A further review of the available notes and closing verdicts found none. Some closing summaries and the original journals are missing. See [what could be verified](spec_conflicts/out/consistency/POST_SQ.md).",
+    "**Silence is not recorded.** Judges also noted places where the specification says nothing (for example: no dispatch code for a certificate that is no longer held once `CERT_NOT_HELD` is removed; `FixtureSources` and `ArtifactBindings` are named and defined nowhere; which reason a slot with several defects carries; which of `NO_OPEN_WORK` and `NO_RATE_OR_DUE_DATE` an aircraft with neither open work nor a rate shows). These are gaps for the stage that builds the part, not differences, and are only in the readers' notes (`spec_conflicts/out/reader_notes.txt`).",
+    "**Two things came from the orchestrator, not from a reader.** The owner question `Y07-06` was flagged when two final rulings were found to assume opposite answers to it; a final judge then confirmed the question and its default. And `P05-22` was put on the list \"settled without a question, but shown to the owner\" because its judge wrote that the choice could be put to the owner; the judge did not make it a question. All other owner questions were raised by readers or judges."
+  ],
+  "attention": [
+    {
+      "id": "Q06-05",
+      "what": "Removes the policy key `retention.minimum_keep_days` (30 days) from the registry page and the policy bundle.",
+      "why": "The policy defaults to 14 days for eligible snapshot working copies. The installed procedure takes `@KeepDays` with a seven-day minimum. The 30-day key has no reader. A higher floor would require a new rule."
+    },
+    {
+      "id": "P05-22",
+      "what": "Withhold a SQL batch of in-progress work when the published count differs after filtering out late rows. Fixture files only filter the late rows.",
+      "why": "No passage states it. The ruling takes it from the owner's standing instruction to prefer, where a data rule is ambiguous, the reading that withholds work (page 04, section 0.2) and from lesson L-31. The judge names another reading with support in the text: count the batch before the filter and hold out only the late jobs, which would still plan the other in-progress jobs. The choice changes what is planned in live operation on a day when the feed runs ahead of the cut, and the judge wrote that it could be put to the owner."
+    }
+  ],
+  "apply_notes": [
+    {
+      "ids": [
+        "P12-11",
+        "P06-03"
+      ],
+      "note": "Use P06-03’s combined text once for lines 311–313 of `prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md`. Skip P12-11’s separate replacement there. Only `work_projection.py` writes the S05 tables, and stage 11 maps disposition columns and counts from the final `DispositionBook` after `propagate`.",
+      "from": "reconcile3:047"
+    },
+    {
+      "ids": [
+        "Y11-V01",
+        "P21-02",
+        "R04-02"
+      ],
+      "note": "For Y11-V01, insert `UNKNOWN_PHASE` after `BAD_PHASE_KIND` on line 273 of `prompts/21_OBSERVATIONS_AND_EXCUSALS.md`. This keeps it clear of the R04-02 and P21-02 additions on lines 277, 278, 280 and 281.",
+      "from": "reconcile3:047"
+    },
+    {
+      "ids": [
+        "P21-02",
+        "Y11-02",
+        "R04-02"
+      ],
+      "note": "Some earlier instructions for combined edits attribute four additions to P21-02. In `prompts/21_OBSERVATIONS_AND_EXCUSALS.md`, R04-02 alone adds `ORIGIN_EVIDENCE_REQUIRED` on line 277. P21-02 adds `PLAN_NOT_OF_RECORD` on line 278, `BAD_DECISION` on line 280 and `BAD_CAUSE` on line 281. Y11-02 alone updates the examples on line 97 of `schema/tables/11_focus_observations.yaml`.",
+      "from": "checker"
+    },
+    {
+      "ids": [
+        "SP-02",
+        "SO-01",
+        "P07-08",
+        "P07-09",
+        "X-RC-20",
+        "P11-16"
+      ],
+      "note": "Make one edit at line 920 of `docs/reference/09_DATA_SOURCES.md`. In SO-01’s new workforce and certification row, put `TEAM_UNKNOWN` (assignment row, SP-02) before `AVAILABILITY_EXCEPTION_UNUSABLE` and `ROSTER_TEAM_MISSING` and `ROSTER_SITE_MISMATCH` after it (P07-08 and P07-09). Keep the edge and part notes from X-RC-20 and P11-16 in the original row.",
+      "from": "notes:24"
+    },
+    {
+      "ids": [
+        "Q02-V01",
+        "Q02-10",
+        "Y09-03",
+        "Q06-07"
+      ],
+      "note": "Put the Q02-V01 and Q02-10 snapshot cases in the single `sql/tests/13_retention_test.sql` proposed by Y09-03 and Q06-07. Check that an old snapshot with no plan stays while its run is the source head and becomes eligible for purge after the head moves. Add one row for the file after line 156 of `docs/sql/00_SCHEMA_GUIDE.md`.",
+      "from": "reconcile:042"
+    },
+    {
+      "ids": [
+        "Q06-11",
+        "Y09-03",
+        "Q06-07"
+      ],
+      "note": "Add Q06-11’s twin purge case to the same `sql/tests/13_retention_test.sql` proposed by Y09-03 and Q06-07. Purge an old build and its cells with `@Apply = 1` and check the receipt counts. The gap in tests 01–12 concerns the FOCUS purge procedures. `sql/tests/10_gridiron_test.sql` already exercises Gridiron purges on lines 283, 289 and 296.",
+      "from": "checker"
+    },
+    {
+      "ids": [
+        "R02-04",
+        "R03-08",
+        "R10-09",
+        "Q06-05"
+      ],
+      "note": "Look up Q06-06 under Q06-05. That entry removes `retention.minimum_keep_days` from the policy registry (line 207) and `rebuild-v1.json` (lines 1059–1064). Apply its shared edit with R10-09 to lines 351–352 of `docs/reference/10_PIPELINE_AND_OPERATIONS.md` once.",
+      "from": "notes:24"
+    },
+    {
+      "ids": [
+        "R10-15",
+        "R13a-04",
+        "R11b-08"
+      ],
+      "note": "Look up X-SET-08 under R11b-08. That entry gives the text for line 101 of `prompts/03_RUNTIME_HOST_AND_SECURITY.md` and the combined edit of line 465 of `docs/reference/03_POLICY_REGISTRY.md` shared with R10-15 and R13a-04.",
+      "from": "notes:23"
+    },
+    {
+      "ids": [
+        "P12-09",
+        "R09c-11",
+        "P15-05"
+      ],
+      "note": "Insert P12-09’s `snapshot-graph` row directly after the `acquire` row on line 174 of `docs/reference/10_PIPELINE_AND_OPERATIONS.md`. The line number 177 in P12-09 points to `schedule`, which P15-05 edits. R09c-11 adds a `rates` row after line 176.",
+      "from": "notes:23"
+    },
+    {
+      "ids": [
+        "Y03-03",
+        "R10-03"
+      ],
+      "note": "When editing lines 37 and 42 of `schema/tables/13_focus_analytics.yaml`, also change the `DispatchCheck` writer on line 200 from ‘app role (dispatch-check command / pipeline step)’ to ‘app role (dispatch-check command / dispatch_check worker run)’. Then run `python tools/schema_tool.py generate`.",
+      "from": "notes:23"
+    },
+    {
+      "ids": [
+        "P31-07",
+        "WB-20",
+        "P01-01",
+        "WB-34"
+      ],
+      "note": "In the shared replacement for line 380 of `docs/reference/03_POLICY_REGISTRY.md`, make OD-20’s exception explicit. OD-20 is in `gridiron-v1.json`’s `open_decisions` list and raises an INFO gap even though `gridiron.enabled` stays `fixture_default` until the owner confirms the live league (P01-01 and WB-34). Keep OD-20 separate from the defaults that raise no gap at the end of §5.",
+      "from": "checker"
+    },
+    {
+      "ids": [
+        "P14-15",
+        "P14-18",
+        "P14-14"
+      ],
+      "note": "P14-15 and P14-18 both add `policy` as the first parameter of `evaluate_key` on lines 71 and 323 of `prompts/14_ECONOMIC_OBJECTIVE.md`. Make this change once, together with P14-18’s call on prompt 15 line 267 and P14-14’s edits on prompt 14 line 327 and prompt 13 line 428.",
+      "from": "reconcile:048"
+    },
+    {
+      "ids": [
+        "P14-15"
+      ],
+      "note": "P14-15 carries an EDITORIAL label, but it changes the interface used by stage 15. Treat it as required for the behavior change in P14-18 and P14-14. Without the new argument, the call to `key_levels(policy)` on prompt 14 line 330 lacks a value for `policy`.",
+      "from": "reconcile:048"
+    },
+    {
+      "ids": [
+        "P01-15",
+        "P01-13",
+        "P03-16"
+      ],
+      "note": "Use P03-16’s single table edit for the proxy secret row that P01-13 and P01-15 refer to. Insert `FOCUS_TRUSTED_PROXY_SECRET_REF` once after line 461 of `docs/reference/03_POLICY_REGISTRY.md`, with `secret ref: yes` in the Secret column. Apply P01-15 at the same time so the six names on prompt 01 line 134 match the registry.",
+      "from": "reconcile:044"
+    },
+    {
+      "ids": [
+        "P05-22"
+      ],
+      "note": "Confirm P05-22’s reading with the owner before applying the edits to prompt 05 lines 119–120, 208–209 and 299–301 and page 09 lines 46 and 408. The ruling compares `RowsPublished` after the SQL cutoff filter, so one late `work_progress` row fails the whole batch and holds out every in-progress job. This follows the safer reading in `04_DECISIONS_AND_LESSONS.md` lines 30–31. Counting before the filter would hold out only the late jobs. Fixture files have no published count.",
+      "from": "reconcile:044"
+    },
+    {
+      "ids": [
+        "SO-04",
+        "SP-01",
+        "P25-02",
+        "X-MOD-24"
+      ],
+      "note": "For `--week`, scope both repository iterations in prompt 25 lines 227 and 262 to the selected ISO week through the services supplied to the call. Preserve required later standings rebuilds. Let `--closed` cover all due weeks. Use the explicit selector, since a caller can choose the command key.",
+      "from": "round 4 case 035"
+    }
+  ],
+  "historical_selection_counts": {
+    "disputed_or_owner": {
+      "n": 149,
+      "stands": 125,
+      "partly": 23,
+      "does_not_stand": 1,
+      "recommend_changed": 81,
+      "owner_removed": 88,
+      "owner_added": 0
+    },
+    "third_reader_disagreed": {
+      "n": 54,
+      "stands": 35,
+      "partly": 11,
+      "does_not_stand": 8,
+      "recommend_changed": 17,
+      "owner_removed": 0,
+      "owner_added": 0
+    },
+    "behavior_plan_score_money": {
+      "n": 135,
+      "stands": 97,
+      "partly": 35,
+      "does_not_stand": 3,
+      "recommend_changed": 16,
+      "owner_removed": 7,
+      "owner_added": 1
+    },
+    "behavior_access_history": {
+      "n": 115,
+      "stands": 88,
+      "partly": 25,
+      "does_not_stand": 2,
+      "recommend_changed": 7,
+      "owner_removed": 7,
+      "owner_added": 0
+    },
+    "sample_stand": {
+      "n": 27,
+      "stands": 22,
+      "partly": 5,
+      "does_not_stand": 0,
+      "recommend_changed": 3,
+      "owner_removed": 1,
+      "owner_added": 0
+    },
+    "sample_refuted": {
+      "n": 9,
+      "stands": 0,
+      "partly": 0,
+      "does_not_stand": 9,
+      "recommend_changed": 0,
+      "owner_removed": 0,
+      "owner_added": 0
+    },
+    "other": {
+      "n": 1,
+      "stands": 1,
+      "partly": 0,
+      "does_not_stand": 0,
+      "recommend_changed": 0,
+      "owner_removed": 0,
+      "owner_added": 0
+    }
+  },
+  "historical_selection_source": "Recorded in report_meta.json at 2bf8f95. Selection packets for these original judgments were not committed."
+}

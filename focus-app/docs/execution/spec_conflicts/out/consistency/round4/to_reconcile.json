@@ -1,0 +1,28 @@
+[
+ {
+  "ids": [
+   "SO-07",
+   "P01-04",
+   "P01-05",
+   "P01-20",
+   "P06-01",
+   "P06-05",
+   "P11-10",
+   "P12-12"
+  ],
+  "why": "JUDGES ASKED FOR AGREEMENT AND THE RULINGS DO NOT AGREE: The policy-set count (24), DEC-31 deduplication, OD-15 and OD-17 default labels, settings, disposition book and removal of the second propagation pass now agree. P06-01’s rule 9 places propagation “after the QA and phase checks”, while P12-12 follows prompt 12 lines 319–320, where graph.propagate precedes check_phase_model. End rule 9 with “After phase expansion and QA checks, the `quality` step calls `materialize`, reissues `graph` with its edges, then calls stage 11’s `graph.propagate` before `check_phase_model` and economics.” Only P12-12 duplicates the propagation deletion in P06-01."
+ },
+ {
+  "ids": [
+   "SO-06",
+   "P02-14",
+   "P06-01",
+   "P07-05",
+   "P01-05",
+   "SO-07",
+   "P16-09",
+   "SO-02"
+  ],
+  "why": "JUDGES ASKED FOR AGREEMENT AND THE RULINGS DO NOT AGREE: The four copies of rule 9 agree on order 14 for economics and 16 for incumbent, and the context, gap call and multi-section mapping match. P02-14’s proposed comment after prompt 02 line 105 nevertheless says every section is written by one step, while the shared rule and the edits to prompts 11 and 12 have graph_parts write graph and quality reissue it. Say “Each section has one originating step. A step may write multiple sections, and `quality` reissues `graph` with materialized edges” and retain P16-09’s per-purpose incumbent reference. In all four copies of rule 9 put graph.propagate after materialize and before check_phase_model as in prompt 12 lines 319–320."
+ }
+]

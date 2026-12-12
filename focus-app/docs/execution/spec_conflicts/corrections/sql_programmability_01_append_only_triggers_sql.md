@@ -1,4 +1,4 @@
-# Corrections proposed for `sql/programmability/01_append_only_triggers.sql` (2)
+# Corrections involving or referring to `sql/programmability/01_append_only_triggers.sql` (2)
 
 In line order. Part of the register in [`../../SPEC_CONFLICTS.md`](../../SPEC_CONFLICTS.md); the file itself: [`sql/programmability/01_append_only_triggers.sql`](../../../../../sql/programmability/01_append_only_triggers.sql). Nothing has been applied.
 

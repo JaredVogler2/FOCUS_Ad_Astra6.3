@@ -1,4 +1,4 @@
-# Corrections proposed for `schema/tables/13_focus_analytics.yaml` (12)
+# Corrections involving or referring to `schema/tables/13_focus_analytics.yaml` (12)
 
 In line order. Part of the register in [`../../SPEC_CONFLICTS.md`](../../SPEC_CONFLICTS.md); the file itself: [`schema/tables/13_focus_analytics.yaml`](../../../../../schema/tables/13_focus_analytics.yaml). Nothing has been applied.
 

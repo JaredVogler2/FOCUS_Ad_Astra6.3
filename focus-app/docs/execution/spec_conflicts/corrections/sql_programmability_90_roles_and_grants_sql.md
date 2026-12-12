@@ -1,4 +1,4 @@
-# Corrections proposed for `sql/programmability/90_roles_and_grants.sql` (13)
+# Corrections involving or referring to `sql/programmability/90_roles_and_grants.sql` (13)
 
 In line order. Part of the register in [`../../SPEC_CONFLICTS.md`](../../SPEC_CONFLICTS.md); the file itself: [`sql/programmability/90_roles_and_grants.sql`](../../../../../sql/programmability/90_roles_and_grants.sql). Nothing has been applied.
 

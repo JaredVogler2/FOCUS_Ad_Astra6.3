@@ -1,4 +1,4 @@
-# Corrections proposed for `docs/sql/12_focus_performance.md` (1)
+# Corrections involving or referring to `docs/sql/12_focus_performance.md` (1)
 
 In line order. Part of the register in [`../../SPEC_CONFLICTS.md`](../../SPEC_CONFLICTS.md); the file itself: [`docs/sql/12_focus_performance.md`](../../../../../docs/sql/12_focus_performance.md). Nothing has been applied.
 

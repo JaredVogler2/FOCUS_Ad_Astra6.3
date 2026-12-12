@@ -1,4 +1,4 @@
-# Corrections proposed for `sql/programmability/08_gridiron.sql` (9)
+# Corrections involving or referring to `sql/programmability/08_gridiron.sql` (9)
 
 In line order. Part of the register in [`../../SPEC_CONFLICTS.md`](../../SPEC_CONFLICTS.md); the file itself: [`sql/programmability/08_gridiron.sql`](../../../../../sql/programmability/08_gridiron.sql). Nothing has been applied.
 

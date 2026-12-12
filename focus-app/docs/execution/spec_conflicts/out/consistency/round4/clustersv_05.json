@@ -1,0 +1,62 @@
+[
+ {
+  "case": "021",
+  "ids": [
+   "SR-01",
+   "P02-28",
+   "P19-21",
+   "P20-10",
+   "P17-08"
+  ],
+  "verdict": "AGREE",
+  "what": "SR-01 compares the unrounded interval from SourceRun.CutoffUtc to the successful executable finalize timestamp, which P19-21 and page 10 lines 93–95 identify as the signer's @NowUtc stored on the head move. P02-28 changes how prompt 20 line 206 computes the one-decimal display, while SR-01 rounds the original interval separately to two decimals for storage and uses neither rounded value for thresholds. P17-08's step budgets fit the same window, with a warning above 900 seconds and a breach above 1,200 seconds. P20-10's 05:40 to 05:58:12 example gives 18.2 minutes, and its independent late and T−5 checks both use finalize."
+ },
+ {
+  "case": "022",
+  "ids": [
+   "SL-03",
+   "SL-02",
+   "P03-19",
+   "P25-15"
+  ],
+  "verdict": "TOGETHER",
+  "what": "Apply SL-03's current block once in place of SL-02's three prompt-25 substitutions and P25-15's clause keeping line 223. This uses the policy set from P03-19, the repositories from SL-02 and the live confirmation property defined by P25-15 in prompt 24 line 63. Keep SL-03's §6.6 return of reopened week IDs so the four-argument worker can override the trigger for those weeks. The prompt 29 edits at lines 180 and 183 and at 182 and 184 are independent.",
+  "file": "prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md",
+  "lines": "219–228",
+  "combined": "def run_closed_weeks(as_of, services, run_key, trigger_kind) -> GridironReceipt:\n    gp = GridironPolicy.from_values(services.policies.gridiron.values)        # stage 24; Services carries the stage-01 PolicySet (P03-19)\n    if not services.settings.gridiron_enabled or not gp.enabled: return disabled()\n    receipt = GridironReceipt(as_of=as_of)\n    for league in services.repositories.active_leagues(services.settings.scope_key):\n        if league.mode != \"FIXTURE\" and not gp.live_confirmed:              # true only when gridiron.enabled carries authority owner_decision (stage 24, OD-20)\n            receipt.not_due.append((\"*\", \"GRIDIRON_LIVE_NOT_CONFIRMED\")); continue\n        season = services.repositories.open_season(league.id)\n        revised_week_ids = revise_frozen_weeks(services, league, season, as_of, receipt)         # §6.6, before advancing\n        for week in services.repositories.weeks(season.id, states=(\"UPCOMING\", \"OPEN\", \"RATING_FROZEN\", \"SIMULATED\")):\n            r = process_week(services, league, season, week, as_of, run_key=run_key, trigger_kind=(\"REVISION\" if week.id in revised_week_ids else trigger_kind))"
+ },
+ {
+  "case": "023",
+  "ids": [
+   "P06-01",
+   "P12-12",
+   "P12-13",
+   "P11-10",
+   "SO-07"
+  ],
+  "verdict": "TOGETHER",
+  "what": "Apply the complete P11-10/P12-13 readiness row once, including SO-07's policy set and P06-01/P12-12's removal of the local propagation function. Delete prompt 06 lines 228–229 under P06-01. Page 09 lines 159–161 then describe the same repeated propagation over hard predecessors and concurrency partners, with the blocking, executable-only and conditional states supported by the book. Under R11.21 and prompt 12 lines 316–320, job-level QA and phase reasons precede propagation, anchors are excluded and the separate check_phase_model invariant follows it.",
+  "file": "prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md",
+  "lines": "66",
+  "combined": "| `focus/data/readiness.py` | `Gap` (code, scope, effect, dataset, decision_ref, line, entity_key, detail); `GAP_CATALOG: Mapping[str, GapSpec]` (exactly §8 of the reference); `DispositionBook` (reasons kept per job and class in insertion order; `add(job, disposition, reason) -> bool`, `flag_executable_only(job, reason) -> bool`, `flag_conditional(job, reason) -> bool` (each True when the job's reason set grew), `final(job)`; read queries `unschedulable(job)` (the job has a QUARANTINED, EXCLUDED or BLOCKED reason, `09_DATA_SOURCES.md` §2.7), `executable_only_any(job)`, `conditional_any(job)`), precedence `VERIFIED_COMPLETE > EXCLUDED > QUARANTINED > BLOCKED > ADMITTED`; `open_decision_gaps(policy_set, mode) -> list[Gap]`; `sequence(gaps) -> list[ReadinessGapRow]` |"
+ },
+ {
+  "case": "024",
+  "ids": [
+   "P06-01",
+   "P12-12"
+  ],
+  "verdict": "SAME",
+  "what": "P12-12 reports the propagation placement and signature already covered by P06-01. Both remove the local declaration from the combined readiness row and delete lines 228–229 entirely, leaving stage 12 to call stage 11's graph.propagate before economics. Keep P06-01's broader correction, including rule 9, the comment on line 169, lines 245–247 and the reference-page edit."
+ },
+ {
+  "case": "025",
+  "ids": [
+   "P06-03",
+   "P11-10",
+   "P12-13"
+  ],
+  "verdict": "AGREE",
+  "what": "P06-03 assigns the disposition columns to the one work projection writer, using the final DispositionBook after propagation. P11-10 and P12-13 supply that same name and interface at prompt 06 line 66 and prompt 12 line 196. Only P11-10 and P12-13 repeat one another, as recorded separately in case 028."
+ }
+]

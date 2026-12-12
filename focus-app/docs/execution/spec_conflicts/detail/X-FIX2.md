@@ -17,7 +17,7 @@ The demonstration data page says exactly one job is blocked, and also says the o
   - also (B) [`docs/reference/14_SYNTHETIC_FIXTURES.md:88`](../../../../../docs/reference/14_SYNTHETIC_FIXTURES.md#L88): `root unstarted and hard-gated by both rework final releases`
   - also (B) [`docs/reference/09_DATA_SOURCES.md:160`](../../../../../docs/reference/09_DATA_SOURCES.md#L160): `quarantined/excluded/blocked predecessor blocks its successor`
   - also (B) [`prompts/08_CERTIFICATIONS_AND_ELIGIBILITY.md:518`](../../../../../prompts/08_CERTIFICATIONS_AND_ELIGIBILITY.md#L518): `` rework NC without rows (parent requires B) THEN `UNKNOWN`, BLOCKED `REQUIREMENTS_UNKNOWN` ``
-  - also (B) [`prompts/09_DURATIONS_AND_CREW_DEMAND.md:410`](../../../../../prompts/09_DURATIONS_AND_CREW_DEMAND.md#L410): `` BLOCKED `FLOW_CREW_INVALID: TOTAL_MECHANICS=0` ``
+  - also (B) [`prompts/09_DURATIONS_AND_CREW_DEMAND.md:411`](../../../../../prompts/09_DURATIONS_AND_CREW_DEMAND.md#L411): `` BLOCKED `FLOW_CREW_INVALID: TOTAL_MECHANICS=0` ``
   - also (A) [`prompts/05_SOURCE_CONTRACTS_AND_WIP_CENSUS.md:254`](../../../../../prompts/05_SOURCE_CONTRACTS_AND_WIP_CENSUS.md#L254): `after stage 06's full admission it reconciles as 17 admitted,`
 - **What depends on it:** The only rework jobs page 14 defines are NC3 and PU3, both hard REWORK_INJECTED predecessors of ROOT3 (prompt 11 §6.9); the A14 job (rework NC whose parent requires B; ROOT3 requires {B}) is blocked REQUIREMENTS_UNKNOWN, so R11.21 blocks ROOT3 with PREDECESSOR_NOT_SCHEDULABLE, and stage 09 additionally blocks 1306/TST6B. The stage 05/06 gates assert BlockedJobs = 1 and fail (at least 2-3 blocked), and ROOT3, which the page uses for rework injection and inspector competition (A27, A31-A33), is never placeable in any plan.
 - **Recomputed:** printed 1 blocked; following the page's own data and R11.21: NC3 (or PU3) + ROOT3 = 2 blocked, 3 with TST6B (prompt 09).
@@ -94,7 +94,7 @@ The rule itself is clear: a shift is judged on the last plan that was published 
 <a id="x-fix2-06"></a>
 ## X-FIX2-06 — The fixture page credits the 200-minute goal variants to cases A57-A63, but only A57-A60 are goal cases; A61-A63 are recognition and XP cases
 
-*editorial — no effect on what is built; third reading: stands; a reference points at nothing*
+*editorial — other effects or no operational change; third reading: stands; a reference points at nothing*
 
 The description of the demonstration data says the 200-minute shift goal and its variants feed seven test cases, while the list of test cases shows that only four of them use that goal; the other three test recognition and badges. Nothing computed changes; only a reader looking for where the goal data is used would be misled.
 
@@ -114,4 +114,4 @@ The description of the demonstration data says the 200-minute shift goal and its
 
 ## Did not stand (not counted)
 
-- X-FIX2-03 — The fixture page counts 17 admitted plus 1 verified-complete anchor, but the schema counts anchors in AdmittedJobs and the census CHECK needs 18 admitted for 19 census jobs.. *Why it does not stand:* Page 14 line 93 counts census dispositions: ADMITTED 17, BLOCKED 1, VERIFIED_COMPLETE 1. That is the disposition set of prompt 05 lines 249-252, where VERIFIED_COMPLETE is a disposition separate from ADMITTED, and prompt 05 line 254 uses the same words. The schema column AdmittedJobs counts anchors as admitted, and prompt 06 lines 303-305 states the mapping explicitly: 'VERIFIED_COMPLETE jobs are counted in AdmittedJobs ... so the fixture snapshot stores 18 admitted'. The page never names the Snapshot column. Two different counts are each described correctly, and the building stage reconciles them, so an implementer is not left guessing.
+- <a id="x-fix2-03"></a>X-FIX2-03 — The fixture page counts 17 admitted plus 1 verified-complete anchor, but the schema counts anchors in AdmittedJobs and the census CHECK needs 18 admitted for 19 census jobs.. *Why it does not stand:* Page 14 line 93 counts census dispositions: ADMITTED 17, BLOCKED 1, VERIFIED_COMPLETE 1. That is the disposition set of prompt 05 lines 249-252, where VERIFIED_COMPLETE is a disposition separate from ADMITTED, and prompt 05 line 254 uses the same words. The schema column AdmittedJobs counts anchors as admitted, and prompt 06 lines 303-305 states the mapping explicitly: 'VERIFIED_COMPLETE jobs are counted in AdmittedJobs ... so the fixture snapshot stores 18 admitted'. The page never names the Snapshot column. Two different counts are each described correctly, and the building stage reconciles them, so an implementer is not left guessing.

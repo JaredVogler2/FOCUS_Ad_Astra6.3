@@ -1,4 +1,4 @@
-# Corrections proposed for `sql/tests/04_grants_test.sql` (6)
+# Corrections involving or referring to `sql/tests/04_grants_test.sql` (6)
 
 In line order. Part of the register in [`../../SPEC_CONFLICTS.md`](../../SPEC_CONFLICTS.md); the file itself: [`sql/tests/04_grants_test.sql`](../../../../../sql/tests/04_grants_test.sql). Nothing has been applied.
 

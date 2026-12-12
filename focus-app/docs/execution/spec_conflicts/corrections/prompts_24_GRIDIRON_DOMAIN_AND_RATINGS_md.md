@@ -1,4 +1,4 @@
-# Corrections proposed for `prompts/24_GRIDIRON_DOMAIN_AND_RATINGS.md` (16)
+# Corrections involving or referring to `prompts/24_GRIDIRON_DOMAIN_AND_RATINGS.md` (16)
 
 In line order. Part of the register in [`../../SPEC_CONFLICTS.md`](../../SPEC_CONFLICTS.md); the file itself: [`prompts/24_GRIDIRON_DOMAIN_AND_RATINGS.md`](../../../../../prompts/24_GRIDIRON_DOMAIN_AND_RATINGS.md). Nothing has been applied.
 

@@ -1,4 +1,4 @@
-# Differences that change the build — no effect on what is built (3)
+# Differences that change the build — other effects or no operational change (3)
 
 Part of the register in [`../SPEC_CONFLICTS.md`](../SPEC_CONFLICTS.md) (section 3). The recommended reading follows the
 specification's own order of authority. Full text of each entry (quotes, what depends on it, the reasoning, the

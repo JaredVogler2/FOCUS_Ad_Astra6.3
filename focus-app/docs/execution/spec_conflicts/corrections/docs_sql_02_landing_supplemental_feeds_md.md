@@ -1,4 +1,4 @@
-# Corrections proposed for `docs/sql/02_landing_supplemental_feeds.md` (2)
+# Corrections involving or referring to `docs/sql/02_landing_supplemental_feeds.md` (2)
 
 In line order. Part of the register in [`../../SPEC_CONFLICTS.md`](../../SPEC_CONFLICTS.md); the file itself: [`docs/sql/02_landing_supplemental_feeds.md`](../../../../../docs/sql/02_landing_supplemental_feeds.md). Nothing has been applied.
 

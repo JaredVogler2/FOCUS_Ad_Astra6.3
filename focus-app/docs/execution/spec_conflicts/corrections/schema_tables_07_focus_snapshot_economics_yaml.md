@@ -1,4 +1,4 @@
-# Corrections proposed for `schema/tables/07_focus_snapshot_economics.yaml` (6)
+# Corrections involving or referring to `schema/tables/07_focus_snapshot_economics.yaml` (6)
 
 In line order. Part of the register in [`../../SPEC_CONFLICTS.md`](../../SPEC_CONFLICTS.md); the file itself: [`schema/tables/07_focus_snapshot_economics.yaml`](../../../../../schema/tables/07_focus_snapshot_economics.yaml). Nothing has been applied.
 
