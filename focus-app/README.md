@@ -4,7 +4,7 @@ FOCUS is being built to plan all open aircraft work across shared resources befo
 
 The local app shows publication readiness, with role-specific demo access and an API reference. It currently has no live source connection, scheduling engine, accepted shift plan or official grades. The timing check evaluates a supplied engineering trace.
 
-Start with the [synthetic development guide](docs/execution/SYNTHETIC_DEVELOPMENT.md) and [measured SQL rehearsal](evidence/04/REHEARSAL.md).
+Start with the [step-by-step scheduling plan](docs/execution/SCHEDULING_DELIVERY.md) and [synthetic crew assignment test](evidence/04/ASSIGNMENTS.md). For storage and handoff, see the [synthetic development guide](docs/execution/SYNTHETIC_DEVELOPMENT.md) and [measured SQL rehearsal](evidence/04/REHEARSAL.md).
 
 ![FOCUS demo landing page](evidence/03/landing.png)
 
@@ -27,6 +27,19 @@ python -m pip install -e ".[verify,dev]" -c requirements.lock
 ```
 
 The [SQL transfer check](evidence/04/REPORT.md) exercises a disposable database only. Live Python SQL connections through `pymssql` are disabled until the certificate and hostname verification profile is proven. The default SQL Server driver is `pymssql`. Use `python -m pip install -e ".[producer]" -c requirements.lock` for `teradatasql` on a producer host. Neither installation needs ODBC. The optional ODBC and solver extras have separate prerequisites and remain unverified. Use [.env.example](.env.example) as a reference for process variables. No file is automatically sourced.
+
+## Inspect an assignment decision
+
+Each synthetic SQL test case has a single shift, five fixed starts and one remaining job per aircraft. The local test exercises a cost-based crew decision. It cannot publish a plan or issue a grade. The optional output file must be new.
+
+~~~sh
+python -m evidence.04.assignment_trial --case pair
+python -m evidence.04.assignment_trial --case fleet --output fleet.json
+python -m evidence.04.assignment_trial --case disruption
+python -m focus.cli migrate --dry-run --catalog fixture
+~~~
+
+The last command previews the installation manifest against an empty test ledger without contacting SQL Server. Use the [test instructions](evidence/04/ASSIGNMENTS.md#reproduce) to compare the assignment cases with disposable SQL Server.
 
 ## Open the demo
 
@@ -58,7 +71,7 @@ python -m ruff check .
 python tools/check_imports.py
 python tools/schema_tool.py generate --check --strict
 python tools/economics_seed.py --check
-python -m pytest -q tests/unit
+python -m pytest -q tests
 ```
 
 Generate synthetic storage rows without any database or credentials. This prints only the manifest and measurements.

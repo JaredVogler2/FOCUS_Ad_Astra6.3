@@ -18,6 +18,7 @@ lint_imports:
   script:
     - python -m ruff check .
     - python tools/check_imports.py
+    - python -m focus.cli migrate --dry-run --catalog fixture > /tmp/migration-plan.json
     - python -m focus.cli policy verify --policy rebuild-v1
     - python -m focus.cli policy verify --policy grading-demo-v1
     - python -m focus.cli policy verify --policy gridiron-v1
@@ -58,3 +59,6 @@ synthetic_projections:
   script:
     - python -m evidence.04.rehearse --aircraft 1 > synthetic-1.json
     - python -m evidence.04.compare_rehearsals synthetic-1.json evidence/04/sql-1.json
+    - python -m evidence.04.assignment_trial --case pair
+    - python -m evidence.04.assignment_trial --case fleet
+    - python -m evidence.04.assignment_trial --case disruption

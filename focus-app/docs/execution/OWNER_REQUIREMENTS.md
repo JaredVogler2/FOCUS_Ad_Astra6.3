@@ -141,3 +141,6 @@ owner changes it explicitly; nothing in the brief is silently dropped.
 | 2026-12-12 | (proceeding after the review) | "Incorporate  as you best see fit." | A-13 |
 | 2026-12-12 | (scheduler implementation) | "RUST is perfectly acceptable as well. Is that being used for the scheduler" | A-16 |
 | 2026-12-12 | (synthetic development) | "How can we continue developing in this environment to establish as much as we can with synthetic data before converting to our production environment with real data" | A-20 |
+| 2026-12-12 | (purpose of the application) | "What do you mean scheduling engineer not yet implemented? That’s the entire purpose of this application." | A-21 |
+| 2026-12-12 | (scheduling priority and delivery plan) | "Yes proceed with your most critical and intelligent method of creating this application to run queries, retrieve data, perform calculations, performance quantifying, assigning mechanics to work, global constraint aware scheduling across a global system accounting for resource contingencies for 50 aircraft with economic penalty costs per aircraft minor model and customer for each day delivered beyond last control station.  What is your step by step plan." | A-21 |
+| 2026-12-12 | When should late-delivery cost start? | "Keep CS744 unload date plus two days, prorated by minute" | A-21 |

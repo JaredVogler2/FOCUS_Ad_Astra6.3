@@ -45,4 +45,7 @@ done
 bash tools/verify_sql_server.sh >&2
 python -m evidence.04.check_bulk >&2
 python -m evidence.04.shift_replay >&2
+for trial in pair fleet disruption; do
+    python -m evidence.04.assignment_trial --sql --case "$trial" >&2
+done
 python -m evidence.04.rehearse --sql --aircraft "$aircraft"

@@ -1,0 +1,15 @@
+{
+  "batches": 378,
+  "catalog": "fixture",
+  "command": "migrate",
+  "database_probed": false,
+  "declared_objects": 299,
+  "external_sources": 31,
+  "file": "in_memory",
+  "input_files": 27,
+  "manifest_sha256": "45752451c137513b7ff765f375f07420845f62c40bccdb936fe87d71091a5a7a",
+  "schema_version": 1,
+  "script_sha256": "7c3076c8b17bcba23bf3f76a9687d4a1d801a112b83e21d1de96da4fde314689",
+  "state": "PENDING",
+  "status": "ok"
+}

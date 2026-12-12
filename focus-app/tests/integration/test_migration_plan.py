@@ -1,0 +1,147 @@
+"""Stage 04 offline migration review. These tests do not install or execute SQL."""
+
+import hashlib
+import json
+import shutil
+import sys
+from dataclasses import replace
+from pathlib import Path
+
+import pytest
+
+from focus import cli, migrations
+from focus.codec import canonical_bytes
+from focus.data.sql import SqlCatalog, SqlError
+
+ROOT = Path(__file__).resolve().parents[2]
+BUILD = "--build --version 1 --name baseline"
+
+
+@pytest.fixture
+def app(tmp_path, monkeypatch):
+    for directory in ("schema", "sql/ddl", "sql/programmability", "fixtures/policies"):
+        shutil.copytree(ROOT / directory, tmp_path / directory)
+    monkeypatch.setenv("FOCUS_APP_ROOT", str(tmp_path))
+    monkeypatch.setenv("FOCUS_MODE", "fixture")
+    for module in ("pymssql", "pyodbc"):
+        monkeypatch.setitem(sys.modules, module, None)
+    return tmp_path
+
+
+def test_exact_script_order_and_manifest(app):
+    baseline = migrations.build_baseline(app)
+    result = migrations.dry_run(baseline, {})
+    manifest = result["manifest"]
+    catalog = SqlCatalog(app)
+    ddl = sorted((app / "sql/ddl").glob("*.sql"))
+    programs = sorted((app / "sql/programmability").glob("*.sql"))
+    assert ddl[0].name == "01_source_web_app.sql"
+    paths = [*ddl[1:], *programs]
+    assert [p for p, _ in manifest["inputs"]] == [p.relative_to(app).as_posix() for p in paths]
+    assert baseline.script == b"".join(p.read_bytes() for p in paths)
+    assert (
+        manifest["objects"].keys()
+        == catalog.app_tables | catalog.landing_tables | catalog.programmability.keys()
+    )
+    assert manifest["external_sources"] == sorted(catalog.source_tables)
+    assert b"CREATE TABLE [WEB_APP]" not in baseline.script
+    assert b"CREATE TABLE [IE787]" not in baseline.script
+    assert manifest["script_sha256"] == hashlib.sha256(baseline.script).hexdigest()
+    assert result["manifest_sha256"] == hashlib.sha256(canonical_bytes(manifest)).hexdigest()
+    assert not result["database_probed"]
+    assert manifest["batches"] == len(migrations.split_on_go(baseline.script))
+    assert migrations.split_on_go(b"a\n  GO \r\nb\n-- GO\nGO") == (b"a\n", b"b\n-- GO\n")
+
+
+def test_cli_review_is_read_only_and_deterministic(app, capsys):
+    reviews = []
+    for command in ("", "plan", "--dry-run --catalog fixture", "dry-run --target test"):
+        assert cli.main(["migrate", *command.split()]) == 0
+        reviews.append(capsys.readouterr().out)
+    assert len(set(reviews)) == 1
+    report = json.loads(reviews[0])
+    assert report["state"] == "PENDING" and report["catalog"] == "fixture"
+    assert not (app / "sql/migrations").exists()
+
+
+def test_explicit_build_is_atomic_and_never_replaces_existing_file(app):
+    target = app / "sql/migrations/0001_baseline.sql"
+    first = migrations.migrate(BUILD.split())
+    assert first["status"] == "ok"
+    assert first["file"] == "present" and first["state"] == "PENDING"
+    stat = target.stat()
+    assert migrations.migrate(BUILD[2:].split()) == first
+    assert target.stat() == stat
+    assert list(target.parent.iterdir()) == [target]
+    target.write_bytes(b"-- changed")
+    for command in (BUILD, "--dry-run"):
+        assert migrations.migrate(command.split())["code"] == "MIGRATION_CHECKSUM_MISMATCH"
+    assert target.read_bytes() == b"-- changed"
+
+
+def test_output_directory_symlinks_rejected(app):
+    (app / "sql/migrations").symlink_to(app, target_is_directory=True)
+    assert migrations.migrate(BUILD.split())["code"] == "SCHEMA_DRIFT"
+    assert not (app / "0001_baseline.sql").exists()
+
+
+def test_ledger_replay_and_reviewed_manifest_guard():
+    v1 = migrations.build_baseline(ROOT)
+    assert migrations.dry_run(v1, {1: v1.sha})["state"] == "APPLIED"
+    v1.confirm(v1.manifest_sha)
+    with pytest.raises(SqlError, match="MANIFEST_NOT_CONFIRMED"):
+        v1.confirm("0" * 64)
+    with pytest.raises(SqlError, match="MIGRATION_CHECKSUM_MISMATCH"):
+        replace(v1, script=v1.script + b" ").confirm(v1.manifest_sha)
+    with pytest.raises(SqlError, match="MIGRATION_CHECKSUM_MISMATCH"):
+        migrations.plan([replace(v1, script=v1.script + b" ")], {})
+    script = b"second migration"
+    manifest = canonical_bytes({"version": 2, "script_sha256": hashlib.sha256(script).hexdigest()})
+    v2 = migrations.Migration(2, script, manifest)
+    assert migrations.plan([v1, v2], {1: v1.sha}) == (v2,)
+    for ledger in ({1: "0" * 64}, {2: v2.sha}, {True: v1.sha}, {1: v1.sha, 2: v2.sha, 3: v2.sha}):
+        with pytest.raises(SqlError, match="MIGRATION_CHECKSUM_MISMATCH"):
+            migrations.plan([v1, v2], ledger)
+    with pytest.raises(SqlError, match="MIGRATION_CHECKSUM_MISMATCH"):
+        migrations.plan([v1, v1], {})
+
+
+def test_missing_or_stale_inputs_block_build(app):
+    path = app / "sql/programmability/02_source_runs.sql"
+    path.write_bytes(path.read_bytes().replace(b"usp_BeginSourceRun", b"usp_Unknown"))
+    assert migrations.migrate(BUILD.split())["code"] == "SCHEMA_DRIFT"
+    path.rename(path.with_suffix(".missing"))
+    assert migrations.migrate(BUILD.split())["code"] == "MIGRATION_OBJECTS_MISSING"
+    assert not (app / "sql/migrations").exists()
+
+
+@pytest.mark.parametrize(
+    "args",
+    [
+        "--apply",
+        "--rollback 1",
+        "--catalog live",
+        "--build",
+        "--build --version 1 --name ../bad",
+        "--dry-run --version 1 --name baseline",
+        "build --dry-run --version 1 --name baseline",
+    ],
+)
+def test_reject_nonfixture_or_ambiguous_operations(app, args):
+    assert migrations.migrate(args.split())["code"] == "INVALID_ARGUMENTS"
+    assert not (app / "sql/migrations").exists()
+
+
+@pytest.mark.parametrize(
+    ("setting", "value"), [("FOCUS_MODE", "live"), ("FOCUS_SQL_PLACEMENT", "webapp_prefix")]
+)
+def test_fixture_schema_only(app, monkeypatch, setting, value):
+    monkeypatch.setenv(setting, value)
+    assert migrations.migrate(BUILD.split())["code"] == "MIGRATION_FIXTURE_ONLY"
+    assert not (app / "sql/migrations").exists()
+
+
+def test_reject_unreviewed_input(app):
+    (app / "sql/programmability/99_new.sql").write_text("SELECT 1;\nGO\n")
+    assert migrations.migrate(BUILD.split())["code"] == "SCHEMA_DRIFT"
+    assert not (app / "sql/migrations").exists()

@@ -2,7 +2,7 @@
 
 **Stage 04 is in progress.** The application can encode, bind and insert batches through Python on a disposable SQL Server. The fixture web app still uses an in-memory store. A company source pull, executable schedule and usable display have no measured end-to-end time yet.
 
-The [subsequent rehearsal](REHEARSAL.md) adds multi-table SQL measurements, role checks and two synthetic intraday feeds.
+The [candidate test](ASSIGNMENTS.md) reads back synthetic crew assignments and cost decisions under restricted SQL roles. The [subsequent rehearsal](REHEARSAL.md) adds multi-table SQL measurements, role checks and two synthetic intraday feeds.
 
 ## What the experiment measured
 

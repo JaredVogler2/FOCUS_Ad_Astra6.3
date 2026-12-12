@@ -13,6 +13,7 @@ COMMANDS: dict[str, str] = {
     "mcp-stdio": "focus.commands:mcp_stdio",
     "mcp-catalog": "focus.commands:mcp_catalog",
     "policy": "focus.commands:policy",
+    "migrate": "focus.migrations:migrate",
     "preflight": "focus.commands:preflight",
 }
 _EXIT = {

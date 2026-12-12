@@ -4,7 +4,7 @@ The goal is to move a tested build into the company environment and give it appr
 
 ## What works today
 
-The application has domain records, policies, a demo web host and an application SQL writer. A [repeatable rehearsal](../../evidence/04/REHEARSAL.md) exercises SQL permissions, synthetic workload storage and intraday changes. The dashboard correctly reports that it has no accepted plan. No scheduled production pipeline, running optimizer, automatic data collector or official grader exists yet.
+The [scheduling delivery plan](SCHEDULING_DELIVERY.md) traces each milestone to its proof. A [single-shift test](../../evidence/04/ASSIGNMENTS.md) exercises fixed crews, final inspection and late cost on one job per aircraft. The application has domain records, policies, a demo web host and an application SQL writer. A [repeatable rehearsal](../../evidence/04/REHEARSAL.md) exercises SQL permissions, synthetic workload storage and intraday changes. The dashboard correctly reports that it has no accepted plan. No scheduled production pipeline, running optimizer, automatic data collector or official grader exists yet.
 
 Use the [installation steps](../../README.md#install-from-this-directory) with Python 3.12. Run the following from `focus-app/` with the virtual environment active.
 
