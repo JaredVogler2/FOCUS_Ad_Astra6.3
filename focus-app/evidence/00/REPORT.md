@@ -1,6 +1,6 @@
 # Stage 00 — READ FIRST — evidence report
 
-Specification commit `d6ba4aaa75095ef674f8a3d517666ab5cae02c31`. Session dates 2026-12-04 and 2026-12-11. No application
+Specification commit `d6ba4aaa75095ef674f8a3d517666ab5cae02c31`. Session dates 2026-12-04, 2026-12-11 and 2026-12-12. No application
 code was written in this stage (prompt 00 §12).
 
 ## 1. What was read
@@ -74,9 +74,9 @@ Gate values (prompt 00 §11), recomputed again by hand with exact fractions:
 - The checking run of 2026-12-04 was cut off when the build session reached its weekly usage limit and was restarted
   on 2026-12-11 (decision A-08); findings are now written to disk as they are established.
 
-### Review completed on 2026-12-12
+### Initial report on 2026-12-12
 
-The [final register](../../docs/execution/SPEC_CONFLICTS.md) covers 102 units and 1,472 second-read reports.
+The initial register covered 102 units and 1,472 second-read reports.
 The 1,412 surviving reports have 2,716 primary quote matches (24 within one line) and 108 recorded absences. After folding and judgment, 859 differences stand
 (10 owner, 595 behavior and 254 editorial), 63 were refuted and 83 gates or tests cannot pass as written.
 The last focused check returned no disagreement. All 48 rulings in the resumed work folders were saved under the
@@ -87,6 +87,14 @@ Run `python3 -I focus-app/evidence/00/check_timing.py` from the repository root 
 validation budget, 1,080-second publication budget and SR-01 boundary examples. These are policy calculations.
 [The timing review](../../docs/execution/OPTIMIZER_TIMING_REVIEW.md) defines the evidence still needed on real workloads.
 The SQL results in section 2 are the earlier baseline. No application runs have been timed and stage 01 remains paused.
+
+### Performance and grading follow-up on 2026-12-12
+
+The [current register](../../docs/execution/SPEC_CONFLICTS.md) adds SS-01/02 and ST-01 through ST-04. The 104 units have 1,478 second readings, 1,418 surviving reports with 2,728 matching primary quotes (24 within one line) and 108 recorded absences. Of 865 standing entries, 10 await the owner, 601 change behavior and 254 are editorial. Refuted groups remain at 63 and impossible gates or tests at 83. The six new rulings and the SS-01/Y01-04 reconciliation passed the saved-ID check. The last linked check found no disagreement. As in earlier rounds the collection tool discarded 77 obsolete historical group answers. It retained 95 compatible groups. The follow-up covered the new entries and linked cases only.
+
+All 12 SQL smoke tests passed again against an isolated SQL Server 2022 instance. See [measurements and limits](performance/README.md), [end-to-end performance](../../docs/execution/END_TO_END_PERFORMANCE.md), [the constraint checklist](../../docs/execution/CONSTRAINT_OPTIMIZATION.md) and [performance grading](../../docs/execution/PERFORMANCE_GRADING.md). The arithmetic exercises reproduce the two qualification examples, 146,410 comparisons of coverage, pooled work and a retention boundary. Both bulk paths returned identical digests across 38 trials. At 1,258,325 synthetic edges, JSON took 138.96 seconds and ODBC took 166.37 seconds. Two SQL connections reproduced the ST-04 race. The collection test showed both a late event and a transient inspection hold could be missed. A complete run against real producers remains unmeasured. The application and specification remain unchanged.
+
+The [separate Python-only trial](performance/python-only.jsonl) used a restricted login on another fresh local SQL instance. It verified 5,000 rows and rollback without `pyodbc`. See [the proposed GitLab path](../../docs/execution/GITLAB_DATA_PIPELINE.md) for the import check, packaging differences and workplace tests still required.
 
 ## 5. Gate (prompt 00 §11)
 

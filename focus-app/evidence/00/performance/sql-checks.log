@@ -1,0 +1,45 @@
+== test 01_source_runs_test.sql
+== test 02_publication_test.sql
+== test 03_commitments_outbox_test.sql
+== test 04_grants_test.sql
+== test 05_snapshot_work_test.sql
+aircraft ok
+== test 06_snapshot_work_milestones_test.sql
+== test 07_eligibility_test.sql
+== test 08_landing_economics_test.sql
+== test 09_observations_scoring_test.sql
+setup ok
+amendment SHIFT_ENDED ok
+amendments ok
+claim NOTES rule ok
+claim UNIT_NOT_IN_GOAL ok
+claims ok
+decision SELF_REVIEW ok
+decision UNIT_NOT_IN_REVIEWED_CLAIMS ok
+decision second original ok
+decisions ok
+events ok
+observation head forward-only ok
+observation run ok
+job record add-up rule ok
+evaluation HEAD_MOVED ok
+evaluation ROW_REQUIRED ok
+evaluation immutable ok
+evidence guard ok
+evaluation ok
+recognition reversed once ok
+recognition dedupe ok
+recognition positive ok
+badge revocation rule ok
+recognition ok
+ALL SCORING SMOKE TESTS PASSED
+== test 10_gridiron_test.sql
+== test 11_duration_parity_test.sql
+== test 12_economics_rate_table_test.sql
+== object inventory
+focus: 105 tables, 19 views, 30 procedures, 50 triggers
+focus_stage: 24 tables, 0 views, 0 procedures, 0 triggers
+gridiron: 26 tables, 12 views, 9 procedures, 22 triggers
+IE787: 3 tables, 0 views, 0 procedures, 0 triggers
+WEB_APP: 28 tables, 0 views, 0 procedures, 0 triggers
+OK

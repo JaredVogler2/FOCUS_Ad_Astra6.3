@@ -1,0 +1,909 @@
+[
+ {
+  "ids": [
+   "X-DEC-04",
+   "WB-07",
+   "P01-04"
+  ],
+  "why": "a judge and the checker say these are one difference: All three report the same stored severity discrepancy between the flat catalogue label and the policy texts. The PARTLY qualification in WB-07 rejects a planning consequence, which agrees with the other two readings. Retain P01-04’s complete correction, including its stage 01 changes, and omit WB-07’s narrower page 09 replacement."
+ },
+ {
+  "ids": [
+   "R09a-13",
+   "P01-05"
+  ],
+  "why": "a judge and the checker say these are one difference: R09a-13 is the OD-20 and OD-21 subset of P01-05’s stale catalogue range. Both give identical replacements for page 09 lines 169–170 and 896. Retain P01-05’s additional DecisionRef schema description and prompt 06 edits."
+ },
+ {
+  "ids": [
+   "P02-26",
+   "P15-17"
+  ],
+  "why": "a judge and the checker say these are one difference: Both reports concern callers using schedule or optimize for the stage 17 planning entry point. The replacements at prompt 02 lines 196–197, prompt 20 lines 35 and 188 and prompt 29 line 47 match exactly. Use P15-17 once, retaining its handoff and its additional publication clarification. NEITHER in P02-26 rejects two consumer signatures, consistent with A in P15-17."
+ },
+ {
+  "ids": [
+   "P15-17",
+   "P17-01",
+   "P02-26"
+  ],
+  "why": "a judge and the checker say these are one difference: The three reports correct the same missing scheduler entry point, with identical replacements for prompt 20 lines 35 and 188. P17-01 and P15-17 also give the very same handoff at prompt 15 line 452. P15-17 covers the union, including its added explanation of the scheduling receipt at prompt 20 line 183."
+ },
+ {
+  "ids": [
+   "P15-17",
+   "P02-26",
+   "P17-01",
+   "P29-09"
+  ],
+  "why": "a judge and the checker say these are one difference: All four reports correct the consumer calls to stage 17’s orchestrator.plan over MaxOptimizer.run. The stage 02 protocol, stage 15 handoff, stage 20 pipeline and stage 29 scenario replacements all match where repeated, including full mode for SCENARIO. Use the union in P15-17, keeping its separate note on FINAL and DETACHED before staging."
+ },
+ {
+  "ids": [
+   "P15-17",
+   "P29-09",
+   "P02-26"
+  ],
+  "why": "a judge and the checker say these are one difference: All three correct the same invented optimizer API. Their edits agree word for word at prompt 29 line 47 and prompt 02 lines 196–197, including the validation receipt and planning decision. P15-17 includes both other corrections, retains the pipeline call and distinguishes the publication checks from repair fallback."
+ },
+ {
+  "ids": [
+   "P11-10",
+   "P12-13"
+  ],
+  "why": "a judge and the checker say these are one difference: P11-10 and P12-13 identify the same JobReasons versus DispositionBook mismatch and give identical six-part corrections. Keep a single copy of the prompt 06 interface and the matching stage-11 and stage-12 call sites, including boolean writes, single-job queries and insertion-ordered reasons."
+ },
+ {
+  "ids": [
+   "P06-03",
+   "P12-11"
+  ],
+  "why": "a judge and the checker say these are one difference: Both have the same side A (prompt 06 line 312: stage 06 provides the disposition columns of SnapshotAircraft/SnapshotJob), the same root cause (it contradicts prompt 12 §4.4's single-writer ownership table, A237) and the same correction in substance (stage 06 keeps only the census columns; final dispositions mapped by stage 11 in work_projection.py after propagate). P06-03's current text is a superset of P12-11's (P12-11's wording plus 'S05 tables written only by work_projection.py' plus 'from the final DispositionBook'), and as stored P12-11 still carries its own separate edit of lines 311-312, which after P06-03 would find no old text. Fold P12-11 into P06-03 and apply only the combined text below; it uses DispositionBook, consistent with P11-10/P12-13."
+ },
+ {
+  "ids": [
+   "P08-18",
+   "Y06-04"
+  ],
+  "why": "a judge and the checker say these are one difference: Both final rulings were reconciled as one question: which BlockedReason is stored on the slot row of a job whose TOTAL_MECHANICS is null or not positive. Both now carry the same recommendation (BOTH_COMPATIBLE, the slot row carries the cause), the same basis and the identical four-part correction (schema/tables/06 lines 586 and 591, prompts/08 line 198, docs/reference/07 line 174). The quoted passages differ (prompt 08 l.198 / prompt 09 l.200 against schema 06 l.586 / ref 07 l.70), but the root cause and the correction are one. They should be folded into one entry so the correction is applied once."
+ },
+ {
+  "ids": [
+   "SM-01",
+   "P19-16",
+   "Q03-06",
+   "P18-10",
+   "P20-02"
+  ],
+  "why": "a judge and the checker say these are one difference: No conflict in substance: SM-01, P19-16/Q90-03 and Q03-06 now carry word-for-word the same texts for prompts/20 line 258, prompts/19 line 160 and 03_publication.sql line 247 (naming the stager), and P18-10's inserted line after prompts/19 line 106 plus ', incumbent=inc' on 107/110/115 fits SM-01's stager re-read after line 112 (different lines); P20-02's prompts/20 'Grants exercised' insertion (line 267) and SM-01's line-264 edit also do not overlap. SAME: Q03-06 is the same difference as P19-16/Q90-03 (same three passages against the same roles.yaml matrix, side A being the generated grant of that matrix, identical correction - Q03-06's own reason says so) and should be folded into that group. TOGETHER still applies: schema/roles.yaml line 36 (SM-01 adds focus.vIncumbentAtHead, P20-02 adds focus.PipelineRun, focus.PipelineStep; SM-01's replacement text omits P20-02's tables) and docs/sql/00_SCHEMA_GUIDE.md line 84 stager 'May' cell (each appends a clause) must each be one combined edit, given below; then python tools/schema_tool.py generate."
+ },
+ {
+  "ids": [
+   "X-MOD-21",
+   "P20-17",
+   "P19-05",
+   "P19-06"
+  ],
+  "why": "a judge and the checker say these are one difference: The concern is met: X-MOD-21 and P20-17 now carry identical texts for prompts/20 lines 41 and 193; line 193 uses `publication.publish(candidate_id, purpose, key, until=\"accepted\")` as P19-05 sets for lines 38, 190 and 191, and line 41 says the receipt is returned 'in the `PublishResult`', matching P19-05's result name and P19-06's line-45 sentence and outline (`return result` with the DeliveryReceipt; one recorder, stage 16's record_accepted_plan, one caller, publish). SAME: X-MOD-21 is the delivery-observation half of P20-17 (same prompts/20 line-41 passage, same root cause, same correction); fold X-MOD-21 into P20-17, which additionally carries the verify(plan_id) half delegated to P19-08. Also TOGETHER for prompts/19 line 45 between P19-05 and P19-06 (combined text in case 037)."
+ },
+ {
+  "ids": [
+   "P19-05",
+   "X-MOD-21",
+   "P20-17"
+  ],
+  "why": "a judge and the checker say these are one difference: Settled: the line-193 text of X-MOD-21/P20-17 now writes `publication.publish(candidate_id, purpose, key, until=\"accepted\")`, the same call shape P19-05 gives lines 38, 190 and 191, and line 41 uses `PublishResult`; every line named has one text (lines 41/193 identical in X-MOD-21 and P20-17, applied once; line 190 combined with P19-23 per case 039), nothing rests on a removed text and no owner question is open. SAME: X-MOD-21 duplicates the delivery-observation half of P20-17 (same passage, root cause and correction) and should be folded into P20-17, as in case 038."
+ },
+ {
+  "ids": [
+   "P20-17",
+   "X-MOD-21",
+   "P19-08"
+  ],
+  "why": "a judge and the checker say these are one difference: P20-17 is the union of two differences already recorded. Its delivery-observation half has the same passage (prompts/20 line 41, record_delivery_observations) and the same cause as X-MOD-21. Its edits of prompts/20 lines 41 and 193 are now word for word X-MOD-21's, consistent with P19-06's one caller. Its verify half (prompts/19 line 44 lacks the verify that prompts/20 line 192 calls) is P19-08's and already defers to P19-08's text. Fold P20-17 into X-MOD-21 and P19-08; also TOGETHER on prompts/19 line 44 (one text, as given in cases 041/042), while P19-08's lines 46-47 stay separate."
+ },
+ {
+  "ids": [
+   "P19-16",
+   "Q03-06"
+  ],
+  "why": "a judge and the checker say these are one difference: Both record the same difference: 'pipeline (role) only' for focus.vIncumbentAtHead in prompts/20 line 258, prompts/19 line 160 and the sql/programmability/03_publication.sql line 247 comment, set against schema/roles.yaml and the grants generated from it. Both have the same ruling (A, roles.yaml rank 2), and after the packet-043 reconciliation the three replacement texts are word for word identical (SM-01's wording, naming the stager). Q03-06's side A (90_roles_and_grants.sql line 298) is generated from the roles.yaml lines that P19-16/Q90-03 cite. Fold Q03-06 into P19-16/Q90-03 and apply the three texts once."
+ },
+ {
+  "ids": [
+   "X-MOD-21",
+   "P20-17"
+  ],
+  "why": "a judge and the checker say these are one difference: Half 1 of P20-17 and X-MOD-21 are the same difference: prompts/20 lines 41 and 193 call a `record_delivery_observations(plan)` that stage 19 is said to own but no stage builds, while stage 16 builds `DeliveryCommitments.record_accepted_plan`. Both rulings recommend the same reading and now carry word-for-word identical new text for line 41 and line 193 (`publish(until=\"accepted\")` makes the one call and the step reports what `publish` returns), so no combined edit is needed. Fold P20-17 half 1 into X-MOD-21 and apply the two edits once. P20-17 stays only for half 2, the `verify(plan_id)` addition to prompts/19 line 44, which it hands to P19-08 and which X-MOD-21 does not touch."
+ },
+ {
+  "ids": [
+   "P22-09",
+   "R08-03"
+  ],
+  "why": "a judge and the checker say these are one difference: R08-03 (schema example codes OPEN_WINDOW and FEED_NOT_CERTIFIED at schema/tables/12_focus_performance.yaml line 42 vs page 08's WINDOW_OPEN and COVERAGE_<FEED>_<STATUS>) is wholly contained in P22-09, whose reason and correction already cover the same line-42 codes on the same basis (page 08 owns the vocabulary; recommend page 08 / A in both). Both rulings agree; their line-42 texts differ only in P22-09's 'Codes of 08 section 9, e.g.' versus R08-03's 'Codes, e.g.' (same list, same order). Fold R08-03 into P22-09 and apply line 42 once, with P22-09's wording, together with P22-09's lines 20 and 141 and one generate step."
+ },
+ {
+  "ids": [
+   "Q06-07",
+   "Q02-V01"
+  ],
+  "why": "a judge and the checker say these are one difference: The lines no longer clash. Q06-07 (ruling R10-22) has withdrawn its own source-head clause and comment and now points to Q02-V01's combined text for sql/programmability/09_retention.sql lines 56-57 and 68-69, repeating it word for word, so each line gets one edit. The source-head half of Q06-07 is the same difference as Q02-V01: the same missing focus.SourceHead exemption, the same root cause (D-24 and schema/tables/05_focus_snapshot_work.yaml 23-25) and the same correction. It should be folded into Q02-V01; see case 069 for the whole fold. Small point for whoever applies it: in the file the comment wraps after 'older than' (line 56) and '-- @KeepDays ...' (line 57), so use the two-line form that R10-22 gives, not Q02-V01's one-line quote."
+ },
+ {
+  "ids": [
+   "R13a-05",
+   "Q06-07",
+   "Y09-03",
+   "Q02-V01"
+  ],
+  "why": "a judge and the checker say these are one difference: The overlapping wordings the checker found have been fixed. Y09-03 and Q06-07 now carry one text, word for word, for 09_retention.sql lines 15-27: parameter on line 17 only, comment on line 15, a NULL or negative grace refused with 51907. Q06-07 withdraws its SourceHead-joined-to-Snapshot clause in favour of Q02-V01's combined text for lines 56-57 and 68-69, so no TOGETHER edit is left. R13a-05 is a separate difference: it edits only docs/reference/13_ACCEPTANCE_CATALOG.md (C57 row, new case A148) and prompts/31. Its dependency holds, because A148 needs the grace and source-head clauses, which all three rulings (STANDS) provide. Q06-07 is still recorded as a separate entry, but it covers the same ground as Y09-03 plus Q02-V01 and should be folded as in case 069."
+ },
+ {
+  "ids": [
+   "Y09-03",
+   "Q06-07",
+   "Q02-V01"
+  ],
+  "why": "a judge and the checker say these are one difference: The corrections agree, but Q06-07 (reports Q06-07, R02-05, R10-22) is a duplicate register entry. Its grace half has the same root cause as Y09-03 (D-24 grace missing from usp_PurgePlanReadModel) and copies Y09-03's correction word for word: lines 15-27, schema/tables/09_focus_publication.yaml line 263, prompts/20 line 194 and the new sql/tests/13_retention_test.sql. Its source-head half has the same root cause as Q02-V01 and takes over Q02-V01's combined text for lines 56-57 and 68-69. So Q06-07's correction is exactly Y09-03's plus Q02-V01's and adds no edit of its own. Fold it: move reports Q06-07 and R02-05 (grace) and R10-22 (both halves) into Y09-03 and Q02-V01, and drop the separate Q06-07 correction so that no edit is counted or applied twice."
+ },
+ {
+  "ids": [
+   "Y09-03",
+   "Q06-07"
+  ],
+  "why": "a judge and the checker say these are one difference: The grace-window half of Q06-07 (ruled under R10-22) and Y09-03 are one difference: usp_PurgePlanReadModel ignores D-24's 60-minute grace. Both now carry identical texts for 09_retention.sql lines 15-27 (comment, '@GraceMinutes int' on line 17 only, THROW 51907, PlanHeadHistory clause), 09_focus_publication.yaml line 263, prompts/20 line 194 and the new sql/tests/13_retention_test.sql with its schema-guide row, so no conflict and no combined edit remains (apply once). R10-22's own judge calls the group the sum of Y09-03 and Q02-V01, and its source-head half only points to Q02-V01's text; fold Y09-03 into Q06-07 (or reduce Q06-07 to a pointer to Y09-03 and Q02-V01) so the edits are recorded once."
+ },
+ {
+  "ids": [
+   "R03-08",
+   "R02-04",
+   "Y03-14",
+   "Q06-12",
+   "Y12-04",
+   "R10-10"
+  ],
+  "why": "a judge and the checker say these are one difference: No conflict remains: R03-08, R02-04, Y03-14, Q06-12 and Y12-04 are all keep-under-D-21 with needs_owner false and give identical texts for 03_focus_control.yaml lines 83/230/232, registry rows 202-205 and bundle lines 1029-1052, the counts 156/283/121, registry line 206 and 13_focus_analytics.yaml lines 45/120/157/203; R02-04's re-ruling changed only item (10). R10-10 is a separate difference (legal hold, owner question, default (b)) and agrees with R02-04, which adds '--legal-hold FILE' to line 187 only under (a). But Q06-12 and Y12-04 are one difference (same four analytics tables, same texts; each judge says so) and should be folded; Y03-14 is the worker-run/outbox part of R02-04 and R03-08 is wholly R02-04 plus Q06-12/Y12-04, so both should be folded too. Minor: R03-08 points to 'R02-04 item (12)' for the owner-widening path, which is item (11) in R02-04's current correction."
+ },
+ {
+  "ids": [
+   "R03-08",
+   "R02-04",
+   "Y03-14",
+   "Q06-12"
+  ],
+  "why": "a judge and the checker say these are one difference: All four rule keep under D-21 without the owner and give word-for-word identical texts for the lines they share (03_focus_control.yaml 83/230/232, registry rows 202-205 and bundle keys deleted now, counts 156/283/121, registry line 206, 13_focus_analytics.yaml 45/120/157/203); Y03-14 no longer keeps rows 204-205 as 'reserved'. Y03-14 is, by its own judge, the worker-run and outbox part of R02-04 with the same texts, and R03-08 is by its own judge R02-04 (candidates, worker runs, outbox) plus Q06-12/Y12-04 (scenarios, explanations), so both should be folded: Y03-14 into R02-04, and R03-08 into R02-04 and Q06-12. Q06-12 itself remains its own entry (with Y12-04, case 074)."
+ },
+ {
+  "ids": [
+   "R03-08",
+   "R02-04",
+   "Y03-14",
+   "Q06-12",
+   "Y12-04"
+  ],
+  "why": "a judge and the checker say these are one difference: No conflict remains after R02-04's re-ruling (packet 042 changed only its item (10) on 09_retention.sql): all five keep everything under D-21 with needs_owner=false, and every shared line carries one identical text (registry rows 202-205 and bundle lines 1029-1052 deleted now, counts 156/283/121, registry line 206 merged text, 08_focus_planning line 13 'retention: forever', 03_focus_control lines 83/232 'retention: forever (D-21)' with line 230 deleted, 13_focus_analytics 45/120/157/203). But these are one difference under several ids: Q06-12 and Y12-04 are the same (Q06-12 also carries 04_focus_source_runs line 212 with Q90-08, which the folded entry keeps), Y03-14 is the worker-run/outbox part of R02-04 with its correction contained in R02-04's, and R03-08 is R02-04's candidate/worker-run/outbox part plus the Q06-12/Y12-04 scenario/explanation part. Fold Y03-14 and the first half of R03-08 into R02-04, and Y12-04 and the second half of R03-08 into Q06-12. Remaining slip: R03-08's last sentence cites 'R02-04 item (12)', but R02-04's owner-alternative is item (11)."
+ },
+ {
+  "ids": [
+   "R03-08",
+   "R02-04",
+   "Y12-04",
+   "Q06-12"
+  ],
+  "why": "a judge and the checker say these are one difference: Same finding as case 076 without Y03-14. R03-08 (now recommend B, needs_owner=false) matches R02-04 word for word on registry rows 202-205/bundle keys, 08_focus_planning line 13 and 03_focus_control lines 83/230/232, and matches Y12-04/Q06-12 word for word on 13_focus_analytics lines 45/120/157/203 and registry line 206; R02-04's packet-042 change (item 10, 09_retention.sql cross-reference) touches none of these lines. Nothing conflicts, but R03-08 should be folded into R02-04 and Q06-12, and Y12-04 into Q06-12. R03-08's pointer 'R02-04 item (12)' should read item (11)."
+ },
+ {
+  "ids": [
+   "R03-08",
+   "R02-04",
+   "Y12-04",
+   "Q06-12",
+   "Y12-14"
+  ],
+  "why": "a judge and the checker say these are one difference: No owner question remains (R03-08 needs_owner=false) and all rulings keep under D-21; 13_focus_analytics lines 45/120/157 take 'retention: forever (D-21)' and line 203 'retention: forever (D-21; referenced by focus.RepairRequest)' identically in Y12-14, Y12-04, Q06-12 and R03-08, and the R02-04 lines match R03-08's. Y12-04 and Q06-12 are one difference and R03-08 folds into R02-04 plus Q06-12, as in cases 076-077. Y12-14 has the same correction on line 203 but a distinct second passage (FK_RepairRequest_Check, line 247); it may stay a separate entry or be folded into Q06-12, with no conflict either way."
+ },
+ {
+  "ids": [
+   "R02-04",
+   "Q07-07",
+   "R10-09"
+  ],
+  "why": "a judge and the checker say these are one difference: The shared lines agree: 03_focus_control.yaml line 267 has the identical combined text in all three ('- Kind varchar(32) NOT NULL | PLAN_READ_MODEL (plan read models and twin cells), SNAPSHOT_PROJECTION, EVALUATION_EVIDENCE, GRIDIRON_REPLAY, GRIDIRON_PLAYER_EVIDENCE.'), and line 281 is edited once under R02-04; R02-04's packet-042 change touches none of this. Q07-07 (with Y06-07) is the same difference as R02-04: its judge calls it the team-inference part of R02-04, and every edit it proposes (06 YAML 36-37, prompts/07 line 474, 03 YAML 267/281, page 10 lines 187 and 347-348) is contained word for word in R02-04's correction, so it should be folded in. R10-09 is a separate difference (twin-cell purge lock and kind) that only shares line 267 with the same text (AGREE for that part); its optional TWIN_CELL alternative would re-edit lines 267/281/187 and is not proposed."
+ },
+ {
+  "ids": [
+   "Q07-07",
+   "Y06-06",
+   "Y03-12",
+   "R02-04"
+  ],
+  "why": "a judge and the checker say these are one difference: No conflict: 06_focus_snapshot_workforce.yaml lines 36-37 take 'retention: with its SourceRun (kept; D-21)' with retention_delete removed in Q07-07, Y06-06 and R02-04; page-10 rows 347-348 and line 187 match; 04_focus_source_runs.yaml line 12 in Y03-12 is R02-04's 'retention: forever (run rows and receipts are never deleted)'; none depends on an open owner question apart from the identically stated R10-10 legal-hold condition. Q07-07 and Y03-12 are each part of R02-04's difference (their own judges say so, and their corrections are contained word for word in R02-04's), so both should be folded into R02-04. Y06-06 (recommend NEITHER: no clean-up at all) is a distinct finding about the protected set whose correction coincides with R02-04's and agrees with it."
+ },
+ {
+  "ids": [
+   "R03-08",
+   "R02-04",
+   "Y03-14"
+  ],
+  "why": "a judge and the checker say these are one difference: All three now rule keep under D-21/D-24/D-25 with needs_owner false (R03-08's owner question is withdrawn). They give 03_focus_control.yaml lines 83 and 232 the same text, 'retention: forever (D-21)', and delete 'retention_delete: true' at line 230. All three delete registry rows 204-205 (R02-04 and R03-08: rows 202-205) and their bundle keys now, and all use the counts 156 / 283 / 121, so no line has two texts. Y03-14's correction is a word-for-word subset of R02-04's (its own judge calls it the worker-run and outbox part) and should be folded into R02-04. R03-08's candidate, worker-run and outbox items repeat R02-04 verbatim and fold into it too. Its scenario and explanation items (registry line 206; 13_focus_analytics.yaml lines 45, 120, 157, 203) belong with Y12-04/Q06-12. The A/B labels differ only because the sides are swapped: R02-04's side A and the others' side B are both the keep side."
+ },
+ {
+  "ids": [
+   "R10-07",
+   "R02-04"
+  ],
+  "why": "a judge and the checker say these are one difference: R10-07's whole correction is contained word for word in R02-04 item (7): line 187 of 10_PIPELINE_AND_OPERATIONS.md becomes '--kind PLAN_READ_MODEL|SNAPSHOT_PROJECTION|EVALUATION_EVIDENCE|GRIDIRON_REPLAY|GRIDIRON_PLAYER_EVIDENCE|ALL' (keeping GRIDIRON_PLAYER_EVIDENCE), and rows 347-348 are deleted once. The only condition left, the ', `--legal-hold FILE`' addition that depends on the owner's answer to R10-10, has the same wording in both. Both rule from D-21 without the owner, and R10-07's judge calls it the page-10 part of R02-04, so it should be folded into R02-04."
+ },
+ {
+  "ids": [
+   "Y03-12",
+   "R02-04"
+  ],
+  "why": "a judge and the checker say these are one difference: Y03-12 has dropped its pointer to the 400-day dataset rule and now sets schema/tables/04_focus_source_runs.yaml line 12 to exactly R02-04's text, 'retention: forever (run rows and receipts are never deleted)'. That is consistent with R02-04 removing the SourceDataset purge (lines 61-62, SOURCE_ROWS and the keep-days key). Both rule keep under D-21 with needs_owner false. Y03-12's side B, page-10 row 348, is deleted by R02-04, but its correction does not depend on that row. Its judge calls it the SourceRun line of R02-04, so it should be folded into R02-04."
+ },
+ {
+  "ids": [
+   "Y03-14",
+   "R02-04"
+  ],
+  "why": "a judge and the checker say these are one difference: Y03-14 gives 03_focus_control.yaml lines 83, 230 and 232 the same edits as R02-04 item (1) ('retention: forever (D-21)'; retention_delete removed from Outbox). It deletes registry rows 204-205 and bundle lines 1041-1052 now, a subset of R02-04's rows 202-205 and lines 1029-1052, and it takes R02-04's counts 156 / 283 / 121. The 'reserved, remove at the next revision' route is gone, so nothing conflicts, and Y03-14 should be folded into R02-04. This is the same fold already found in case 082."
+ },
+ {
+  "ids": [
+   "R02-04",
+   "Y09-05"
+  ],
+  "why": "a judge and the checker say these are one difference: Y09-05 is exactly item (5) of R02-04's correction: the same passage (schema/tables/09_focus_publication.yaml line 13), the same root cause (a retention delete D-21 does not allow, on a lifecycle-immutable table with no purge) and the identical edit 'retention: forever when accepted; unaccepted stages 90 days' -> 'retention: forever'. The rulings agree in substance (R02-04 recommends A = keep, Y09-05 recommends B = keep; only the side labels differ). Fold Y09-05 into the R02-04 group, apply the edit once, and in R02-04 item (5) replace 'in no report, found while checking' with 'reported as Y09-05'."
+ },
+ {
+  "ids": [
+   "Y03-03",
+   "R10-03"
+  ],
+  "why": "a judge and the checker say these are one difference: Both record the same two faults (the schema Step list at 03_focus_control.yaml line 188 names duration_stats and dispatch_check, which no pipeline runs; page 10 line 36 makes loader steps 0/E0 PipelineStep rows) with the same reading (B) and the identical line-188 edit; they should be folded into one entry. Their corrections differ in wording for page 10 line 36 and each carries edits the other lacks (R10-03: line 43 After 'stage_sources'; Y03-03: 13_focus_analytics.yaml lines 37/42 and page 11 lines 79/700), so the folded correction takes all of them with one line-36 text. The judge's concern came true: neither correction edits schema/tables/13_focus_analytics.yaml line 200 (focus.DispatchCheck 'writer: app role (dispatch-check command / pipeline step)'), which must be added to the folded correction (then regenerate)."
+ },
+ {
+  "ids": [
+   "R12a-15",
+   "R12c-10"
+  ],
+  "why": "DUPLICATE in docs/reference/03_POLICY_REGISTRY.md lines 357 (and docs/reference/12_GRIDIRON.md line 171): Both fix the same wrong word 'longest' in the evidence-lag bound (S3, 420 min, is the shortest shift; the bound is > 8 h per 12 line 815), on the same two lines, with different texts. R12a-15: 03 l.357 -> 'must exceed 8 hours (the week's last shift, S3, plus authorized overtime)', 12 l.171 -> 'requires the lag to exceed 8 hours: the week's last shift (S3, 420 min, which runs past the week end) plus authorized overtime (60 min)'. R12c-10: 03 l.357 -> 'must exceed the shift that crosses the week end (S3, 420 min) plus authorized overtime (60 min), i.e. > 8 h.', 12 l.171 -> 'the shift that crosses the week end plus authorized overtime (S3 420 min + 60 min)'. Same meaning, same reason, not folded together; each line can be replaced only once. SUGGESTED: Fold into one id and apply one text per line, e.g. 03 l.357: 'must exceed 8 hours: the shift that crosses the week end (S3, 420 min) plus authorized overtime (60 min).'; 12 l.171 as R12a-15 gives it. || DUPLICATE in docs/reference/12_GRIDIRON.md (also docs/reference/03_POLICY_REGISTRY.md) lines 12: 171; 03: 357: Both differences are the same error: the word 'longest shift' in the evidence-lag rule, where S3 (420 min) is the shortest shift and the bound is > 8 h. The ids are not folded or cross-referenced, and each rewrites the same two passages with different wording. R12a-15 has 'exceed 8 hours: the week's last shift (S3, 420 min, which runs past the week end) plus authorized overtime (60 min)' and 03 '8 hours (the week's last shift, S3, plus authorized overtime)'. R12c-10 has 'the shift that crosses the week end plus authorized overtime (S3 420 min + 60 min)' and 03 'the shift that crosses the week end (S3, 420 min) plus authorized overtime (60 min), i.e. > 8 h.'. Both mean the same thing, but only one text can be applied. SUGGESTED: Fold into one id. R12a-15 has the final judgment (R12c-10 only a third reading), so use its text."
+ },
+ {
+  "ids": [
+   "X-DEC-05",
+   "R03-03"
+  ],
+  "why": "DUPLICATE in docs/reference/03_POLICY_REGISTRY.md lines after 474 (and prompts/03_RUNTIME_HOST_AND_SECURITY.md section 4.2, after line 118): Both add the missing FOCUS_AUTO_PLAN_CHURN setting (DEC-24 option (b), 04 lines 300 and 543) as a new row after the FOCUS_AUTO_ACCEPT row of 03 section 7 and as a new row of prompts/03 section 4.2, with different wording: X-DEC-05 '... (stage 21); evaluator environment only.' and prompt-03 rule 'DEC-24 option (b) switch, consumed by stage 21 (evaluator).'; R03-03 '...; off until the owner decides DEC-24; read by the evaluator (stage 21).' and 'Read by stage 21 (DEC-24 option (b)); allowlisted here so it is never read outside `config.py`.'. Applied as written the row would appear twice in each table; P03-16 refers only to X-DEC-05's row. SUGGESTED: Fold R03-03 into X-DEC-05 and add each row once; a combined 03 row: '| `FOCUS_AUTO_PLAN_CHURN` | false | DEC-24 option (b): automatic evidence-only `PLAN_CHURN` claims for frozen units a late plan moved out of the shift; off until the owner decides DEC-24; read by the evaluator (stage 21) only. | no |'. || DUPLICATE in prompts/03_RUNTIME_HOST_AND_SECURITY.md lines section 4.2 table (new row after 118); also docs/reference/03_POLICY_REGISTRY.md after 474: Both add a FOCUS_AUTO_PLAN_CHURN row (default false) to registry section 7 after the FOCUS_AUTO_ACCEPT row and to the prompt 03 section 4.2 table, for the same reason (DEC-24 / X-03 require the switch, built off, in stage 21). The texts differ: X-DEC-05 says 'evaluator environment only' / 'DEC-24 option (b) switch, consumed by stage 21 (evaluator)'; R03-03 says 'off until the owner decides DEC-24; read by the evaluator (stage 21)' / 'allowlisted here so it is never read outside config.py'. Applied as written, each table would get the row twice. SUGGESTED: Fold into one id and add each row once; either wording is compatible (they can be merged: 'off until the owner decides DEC-24; evaluator environment only, read by stage 21')."
+ },
+ {
+  "ids": [
+   "P03-16",
+   "R12c-01",
+   "P01-13",
+   "R11a-09"
+  ],
+  "why": "DUPLICATE in docs/reference/03_POLICY_REGISTRY.md lines section 7 table (insertions after 430 / 443 / 450 / 459 / 461): Four corrections insert the same missing settings rows, each at a different point and in different words. FOCUS_GRIDIRON_ENABLED: P03-16 after line 459 ('... Gridiron also needs policy `gridiron.enabled` (12_GRIDIRON §3.4)'), R12c-01 after line 450 ('... (A91, 12_GRIDIRON §3.4)'), P01-13 'after line 430' ('... (12_GRIDIRON section 4, A91)'). FOCUS_TRUSTED_PROXY_SECRET_REF: P03-16 after 461 (secret column 'secret ref: yes'), R11a-09 after 461 (without the 11 §3.1 citation, 'yes'), P01-13 after 430. FOCUS_SQL_PORT / FOCUS_SQL_ODBC_DRIVER: P03-16 after 443, P01-13 after 430. P03-16's reconciled text says it is the wording to use where P01-13 and R11a-09 name the same rows, but those rulings still carry their own texts, and R12c-01 (with its folded report R03-02) is not mentioned at all, so applying the register row by row adds FOCUS_GRIDIRON_ENABLED three times. SUGGESTED: Apply P03-16's single table edit only, and mark the 03 section-7 parts of R12c-01, P01-13 and R11a-09 as superseded by it (P01-13's prompts/03 edits are a separate matter). || a judge and the checker say these are one difference: The edits still meet in the same table: FOCUS_GRIDIRON_ENABLED is added by P03-16 (after 459), P01-13 (after 430) and R12c-01 (after 450, wording without the gridiron.enabled clause); FOCUS_TRUSTED_PROXY_SECRET_REF by P03-16, P01-13 and R11a-09 (after 461); the SQL rows by P03-16 and P01-13. Applied as written the table would hold two or three rows per setting; there is no conflict in substance (all recommend adding, defaults agree). R12c-01 (third reader: 'same difference as R12a-16', which is already a report in group P03-16) and R11a-09 are the same difference as parts of P03-16 and should be folded into it; P01-13 stays separate but its registry part must be applied TOGETHER as the one P03-16 edit."
+ },
+ {
+  "ids": [
+   "P01-13",
+   "P03-06",
+   "P03-15"
+  ],
+  "why": "DUPLICATE in prompts/03_RUNTIME_HOST_AND_SECURITY.md lines section 4.2 table (lines 83-119): P01-13 adds rows to the prompts/03 section 4.2 table for FOCUS_ROLE, FOCUS_STAGE_RECEIPT, FOCUS_STAGE_COMMAND, FOCUS_PIPELINE_KEY, FOCUS_LOG_FORMAT, FOCUS_GRADING_POLICY_ID and FOCUS_GRIDIRON_POLICY_ID 'with the registry's defaults'. P03-06 adds the FOCUS_ROLE row after line 83 with its own text (eleven values, `rates` included, per R02-01 — the registry's present value list has ten), and P03-15 adds the rows for the grading/Gridiron bundle ids, FOCUS_LOG_FORMAT, FOCUS_PIPELINE_KEY and FOCUS_STAGE_COMMAND / FOCUS_STAGE_RECEIPT with its own texts. P03-06 assigns the bundle-id row to P03-15 and says it replaces R03-V01 and X-SET-05, but neither names P01-13, so all seven rows would be added twice. SUGGESTED: Apply the rows once, with P03-06's FOCUS_ROLE row and P03-15's other rows; keep from P01-13 only its line-75 sentence edit. || DUPLICATE in prompts/03_RUNTIME_HOST_AND_SECURITY.md lines section 4.2 table (rows after 83): P01-13 adds section 4.2 rows for FOCUS_ROLE, FOCUS_STAGE_RECEIPT, FOCUS_STAGE_COMMAND, FOCUS_PIPELINE_KEY, FOCUS_LOG_FORMAT, FOCUS_GRADING_POLICY_ID and FOCUS_GRIDIRON_POLICY_ID 'with the registry's defaults'. P03-06 (reconciled) adds the FOCUS_ROLE row with eleven values and explicitly says the other rows are added by P03-15, which adds exactly the other six names. Neither P03-06 nor P03-15 mentions P01-13, so the seven rows would be added twice. SUGGESTED: Treat P03-06 + P03-15 as the texts for these rows and mark P01-13's section 4.2 row additions as covered by them (P01-13's line-75 rewording stays its own)."
+ },
+ {
+  "ids": [
+   "P14-08",
+   "R05-06"
+  ],
+  "why": "DUPLICATE in docs/reference/05_ECONOMIC_OBJECTIVE.md lines 34: Both record the same difference: the rate-term selector values are lower case on 05 line 34 (and in the 01 source YAML description) but upper case and matched exactly everywhere else. Both make the same edit, '`aircraft_override` > `contract` > `customer_model`' -> '`AIRCRAFT_OVERRIDE` > `CONTRACT` > `CUSTOMER_MODEL`', on the same authority (schema CHECK and policy bundle). P14-08 also corrects schema/tables/01_source_web_app.yaml line 670. They have not been folded together. R09b-03, which edits another sentence of the same line, points to R05-06 for this part. SUGGESTED: Fold R05-06 into P14-08, which is the fuller correction (05 line 34 plus 01 YAML line 670 and the regenerated files), and make R09b-03's cross-reference point to P14-08. || DUPLICATE in docs/reference/05_ECONOMIC_OBJECTIVE.md lines 34: Both ids correct the lower-case selector names on line 34 to upper case for the same reason (the S07 CHECK and the policy match exact upper-case bytes), with identical text: '`aircraft_override` > `contract` > `customer_model`' -> '`AIRCRAFT_OVERRIDE` > `CONTRACT` > `CUSTOMER_MODEL`'. P14-08's folded list ('reported 4 times: P14-08, Q12-06, R09c-01, Y01-11') does not include R05-06, and R09b-03 cites R05-06 as the owner of that part of the line. The edits are identical, so only the bookkeeping collides. SUGGESTED: Fold R05-06 into P14-08 (final judgment, which also fixes schema/tables/01_source_web_app.yaml line 670) and point R09b-03's note at P14-08."
+ },
+ {
+  "ids": [
+   "P21-01",
+   "Y02-05"
+  ],
+  "why": "DUPLICATE in docs/reference/09_DATA_SOURCES.md lines 868: P21-01 changes the actual_intervals quarantine code on line 868 from '`INTERVAL_ORDER`' to '`EMPTY_INTERVAL`' and leaves UNKNOWN_PHASE to Y11-V01. Y02-05 makes the same change ('`INTERVAL_ORDER`, `UNKNOWN_PHASE`' -> '`EMPTY_INTERVAL`, `UNKNOWN_PHASE`') for the same reason: the landing YAML line 551 (rank 2) and prompt 21 line 277 outrank page 09. This is the same difference recorded twice, and neither entry names the other. P21-01 does cross-reference Q05-05, Q05-07 and Q05-08. SUGGESTED: Fold Y02-05 into P21-01 and apply the edit once. || a judge and the checker say these are one difference: Both rename INTERVAL_ORDER to EMPTY_INTERVAL on the actual_intervals row (09 line 868, confirmed) on the same basis (YAML 02 line 551, prompt 21 line 277), and both leave UNKNOWN_PHASE on that row to Y11-V01; the resulting cell '`EMPTY_INTERVAL`, `UNKNOWN_PHASE`' is identical. Y02-05 is the line-868 part of P21-01; fold Y02-05 into P21-01 and apply the edit once (P21-01 does not yet say so, unlike its notes for Q05-05/Q05-07/Q05-08)."
+ },
+ {
+  "ids": [
+   "P21-01",
+   "Q05-06"
+  ],
+  "why": "DUPLICATE in docs/reference/09_DATA_SOURCES.md lines 870: P21-01 changes the goal_amendments quarantine code on line 870 from '`AMENDMENT_FEASIBILITY_REQUIRED`' to '`FEASIBILITY_REQUIRED`'. Q05-06 makes the identical edit for the same reason: the landing YAML line 609 (rank 2) and prompt 21 outrank page 09. Neither entry names the other, although P21-01 marks its line-871 and line-872 edits as the same as Q05-05 and Q05-07. SUGGESTED: Fold Q05-06 into P21-01 (or note 'same edit as Q05-06' in P21-01) and apply the edit once. || a judge and the checker say these are one difference: Both still change 09 line 870 (goal_amendments row) with the identical edit '`AMENDMENT_FEASIBILITY_REQUIRED`' -> '`FEASIBILITY_REQUIRED`', for the same reason (schema YAML line 609 and prompt 21 line 278 outrank page 09). Q05-06 is the goal_amendments row of P21-01. It should be folded into P21-01 and the edit applied once. The rulings do not conflict."
+ },
+ {
+  "ids": [
+   "P06-11",
+   "Q02-03"
+  ],
+  "why": "DUPLICATE in docs/reference/10_PIPELINE_AND_OPERATIONS.md (also schema/tables/04_focus_source_runs.yaml line 27) lines 43 (Failure behavior cell); schema 04_focus_source_runs.yaml 27: This is the same difference recorded twice: page 10 line 43 lets any schema drift and a 'CS run mismatch' reject the run, and schema line 27 gives SCHEMA_DRIFT/CS_RUN_MISMATCH as example codes. Each ruling rewrites both passages differently. For line 43, P06-11 gives 'A rejection code of 09 §2.2 rejects the run (a failed mandatory dataset, schema drift of a mandatory dataset included; CS_GENERATION_MISMATCH; CUTOFF_MISMATCH; …); a failed optional dataset is a gap, not a rejection'; Q02-03 gives 'A failed or uncertified-empty required dataset (...), CS_GENERATION_MISMATCH, CUTOFF_MISMATCH or any other rejection code of [09 §2.2] rejects the run (a failed or drifted optional dataset is a gap, never a rejection)' and keeps the tail '; the head never moves; ...'. For schema line 27, P06-11 lists MANDATORY_DATASET_FAILED, CS_GENERATION_MISMATCH, CUTOFF_MISMATCH and 'the list is 09 §2.2'; Q02-03 lists MANDATORY_DATASET_FAILED, CS_GENERATION_MISMATCH and 'the closed list is docs/reference/09_DATA_SOURCES.md §2.2'. Both cannot be applied to the same text. SUGGESTED: Fold them into one entry and use Q02-03's text (its final judgment covers the four reports as one difference and names the uncertified-empty case from 09 line 28). If wanted, add CUTOFF_MISMATCH to its schema example list from P06-11. || DUPLICATE in schema/tables/04_focus_source_runs.yaml lines 27 (RejectReasonCode; generates docs/sql/04_focus_source_runs.md line 58); also docs/reference/10_PIPELINE_AND_OPERATIONS.md line 43 (Failure behavior cell): Same difference (SCHEMA_DRIFT / CS_RUN_MISMATCH are not run rejection codes; page 10 lets any schema drift reject the run), only listed as 'related', with two different texts for the same two passages. Yaml line 27: Q02-03 '(e.g. MANDATORY_DATASET_FAILED, CS_GENERATION_MISMATCH; the closed list is docs/reference/09_DATA_SOURCES.md §2.2)' vs P06-11 '(e.g. MANDATORY_DATASET_FAILED, CS_GENERATION_MISMATCH, CUTOFF_MISMATCH; the list is 09_DATA_SOURCES.md §2.2)'. Page 10 line 43: Q02-03 'A failed or uncertified-empty required dataset (schema drift of a required dataset is such a failure), `CS_GENERATION_MISMATCH`, `CUTOFF_MISMATCH` or any other rejection code of 09 §2.2 rejects the run (a failed or drifted optional dataset is a gap, never a rejection)' vs P06-11 'A rejection code of 09 §2.2 rejects the run (a failed mandatory dataset, schema drift of a mandatory dataset included; ...); a failed optional dataset is a gap, not a rejection'. SUGGESTED: Fold P06-11 into Q02-03 and apply Q02-03's (reconciled, more complete) texts once; if the CUTOFF_MISMATCH example is wanted in the yaml, add it to Q02-03's text. || DUPLICATE in schema/tables/04_focus_source_runs.yaml lines 27 (and docs/reference/10_PIPELINE_AND_OPERATIONS.md line 43, Failure behavior cell): Both differences cover the same defect in the same two places: YAML line 27 gives SCHEMA_DRIFT and CS_RUN_MISMATCH as RejectReasonCode examples, and page 10 line 43 lets any schema drift reject the run. Q02-03 folded R09a-07, X-RC-13 and Y03-23 but not P06-11. The texts differ. On YAML 27, P06-11 writes '(e.g. MANDATORY_DATASET_FAILED, CS_GENERATION_MISMATCH, CUTOFF_MISMATCH; the list is 09_DATA_SOURCES.md §2.2)', while Q02-03 writes '(e.g. MANDATORY_DATASET_FAILED, CS_GENERATION_MISMATCH; the closed list is docs/reference/09_DATA_SOURCES.md §2.2)'. On page 10 line 43, P06-11 writes 'A rejection code of 09 §2.2 rejects the run (a failed mandatory dataset, schema drift of a mandatory dataset included; CS_GENERATION_MISMATCH; CUTOFF_MISMATCH; …); a failed optional dataset is a gap, not a rejection'. Q02-03 writes 'A failed or uncertified-empty required dataset (schema drift of a required dataset is such a failure), CS_GENERATION_MISMATCH, CUTOFF_MISMATCH or any other rejection code of [09 §2.2] rejects the run (a failed or drifted optional dataset is a gap, never a rejection)'. Both lines would be edited twice with different words for the same meaning. SUGGESTED: Fold P06-11 into Q02-03 and apply Q02-03's texts once. Q02-03 is the fuller one: it covers the uncertified-empty required dataset (09 line 28) and the drifted optional dataset, and its final judgment states that CUTOFF_MISMATCH is harmless but not needed as an example."
+ },
+ {
+  "ids": [
+   "P03-11",
+   "R11b-08"
+  ],
+  "why": "DUPLICATE in prompts/03_RUNTIME_HOST_AND_SECURITY.md and docs/reference/11_UI_AND_API.md lines prompts/03 101 and 344; 11_UI_AND_API 693: Both record the same difference: the in-process worker is limited to 'app-role kinds only' in prompt 03 and page 11 but to 'kinds that read no snapshot' on page 10 and in the registry. Both rule that both limits apply. Their replacement texts differ. Prompt 03 line 101: P03-11 'runs only **app-role** kinds that read no snapshot (10 §5; D-23)' vs R11b-08 '... (`10` §9 (C12))'. Page 11 line 693: P03-11 '...; snapshot-reading kinds need the app worker and evaluator kinds the evaluator worker' vs R11b-08 '...; schedule, scenario and evaluator kinds need their workers'. R11b-08's list leaves out `explanation`, which P03-11's own judgment counts as a snapshot-reading app kind. Line 344 is the same in both. Only R11b-08 edits page 10 lines 158 and 278. SUGGESTED: Fold them into one entry. Use R11b-08's citation form '(`10` §9 (C12))' (settled by R10-15/R13a-04) for prompt 03 line 101, and P03-11's wording for page 11 line 693 ('snapshot-reading kinds need the app worker and evaluator kinds the evaluator worker'), which also covers `explanation`. Keep R11b-08's page-10 and registry edits. || DUPLICATE in docs/reference/11_UI_AND_API.md lines 693 (also prompts/03_RUNTIME_HOST_AND_SECURITY.md 101 and 344): Both record the same difference: the in-process worker runs 'app-role kinds only' in prompt 03 and page 11, but 'only kinds that read no snapshot' in page 10 and the registry. Both rule that both limits stand and rewrite the same lines. They list each other only as 'related', and the texts differ. For page 11 line 693, P03-11 writes '...; snapshot-reading kinds need the app worker and evaluator kinds the evaluator worker', while R11b-08 writes '...; schedule, scenario and evaluator kinds need their workers'. R11b-08's list leaves out `explanation`, which P03-11's judgment names as a snapshot-reading app kind. For prompt 03 line 101 the citation differs: P03-11 has '(10 §5; D-23)' and R11b-08 has '(`10` §9 (C12))', the form R11b-08 says the register settled on (R10-15). Line 344 is identical in both. SUGGESTED: Apply once. For prompts/03 line 101 use R11b-08's reconciled citation. For page 11 line 693 use P03-11's wording, or 'schedule, scenario, explanation and evaluator kinds need their workers', so that explanation is covered. R11b-08's additional edits to registry line 465 and page 10 lines 158 and 278 stay. || DUPLICATE in prompts/03_RUNTIME_HOST_AND_SECURITY.md lines 101, 344 (and docs/reference/11_UI_AND_API.md 693): Same difference (in-process worker: app-role kinds vs kinds that read no snapshot) with the same resolution, both limits together. P03-11 rewrites line 101 as 'runs only **app-role** kinds that read no snapshot (10 §5; D-23)' while reconciled R11b-08 writes '... (`10` §9 (C12))' (citation form settled by R10-15); line 344 is identical; 11 line 693 differs: P03-11 'snapshot-reading kinds need the app worker and evaluator kinds the evaluator worker' vs R11b-08 'schedule, scenario and evaluator kinds need their workers'. The two are not folded, so lines 101 and 693 would be edited twice with different texts. SUGGESTED: Fold P03-11 into R11b-08 (reconciled, citation form agreed with R10-15) and apply R11b-08's texts once; D-23 may be added to the line-101 citation if wanted. || a judge and the checker say these are one difference: Same two passages (prompt 03 L101 'app-role kinds only' against page 10 L158 / registry L465 'only kinds that read no snapshot'), same reading (BOTH_COMPATIBLE: only app-role kinds that read no snapshot) and the same correction lines; fold P03-11 into R11b-08 (X-SET-08), whose scope is wider (registry L465 combined with R10-15, page 10 L158 and L278). The texts differ only in wording: prompt 03 L101 cites '(10 §5; D-23)' in P03-11 and '(`10` §9 (C12))' in R11b-08 (both valid: L158 is in §5, row C12 at L278 is in §9), and page 11 L693 reads 'snapshot-reading kinds need the app worker and evaluator kinds the evaluator worker' versus 'schedule, scenario and evaluator kinds need their workers'. Prompt 03 L344 is identical in both. Apply one combined text (below) for the shared lines; R11b-08's edits of registry L465 and page 10 L158/L278 stand as proposed."
+ },
+ {
+  "ids": [
+   "P21-09",
+   "X-TEST-V01"
+  ],
+  "why": "DUPLICATE in docs/reference/10_PIPELINE_AND_OPERATIONS.md lines 184: Both add `--scope K` to the collect-observations row for the same reason (prompt 21 requires --scope; the catalog is incomplete). They use the identical replacement '| `collect-observations` | `--scope K`, `--as-of`, `--mode fixture|live` |', and X-TEST-V01 says it is 'the same edit as P21-09'. P21-09 also adds the review-queue and plan-of-record rows. The texts do not conflict, but the same correction is recorded under two ids. SUGGESTED: Apply once, under P21-09, and mark X-TEST-V01 as folded into it."
+ },
+ {
+  "ids": [
+   "P26-21",
+   "R11a-10"
+  ],
+  "why": "DUPLICATE in docs/reference/11_UI_AND_API.md lines 204, 391 (also prompts/26_WEB_SHELL_AND_API.md 316, prompts/03_RUNTIME_HOST_AND_SECURITY.md 325): Both record the same difference (page 11 says every read operation is an MCP tool; page 12 says Gridiron reads never are), both recommend the Gridiron side, and both rewrite the same four lines, but with different text. R11a-10 writes 'every FOCUS read operation is an MCP tool (Gridiron reads never are, per 12)' and 'Tools = every read operation with `mcp_tool` true (never a Gridiron operation)'. P26-21 writes 'true for every read operation except Gridiron's (§7.7, 12_GRIDIRON.md §13)'. P26-21's reconciled ruling also edits prompts/26 line 66 and prompts/03 line 66, and it rejects the 'FOCUS read operation' wording because that leaves open whether the /api/v1/sim/* reads are tools. R11a-10 was not folded into P26-21's group, which lists P26-21, X-API-10, R11b-04 and R12c-02. SUGGESTED: Fold R11a-10 into P26-21 and apply only P26-21's reconciled text, which is a superset and avoids the sim-read ambiguity its judgment identifies. || DUPLICATE in prompts/03_RUNTIME_HOST_AND_SECURITY.md lines 325 (also docs/reference/11_UI_AND_API.md 204, 391; prompts/26_WEB_SHELL_AND_API.md 316): Same difference (Gridiron reads are never MCP tools, so the unqualified 'every read operation is a tool' wording and tests must carry the exception), same recommended side, same four lines. R11a-10 is not among P26-21's folded reports and gives different text: 11 line 204 'every FOCUS read operation is an MCP tool (Gridiron reads never are, per 12)', which P26-21's reconciled ruling expressly rejects because 'FOCUS read operation' leaves the simulation reads ambiguous; on prompt 03 line 325 the two texts differ only in '`mcp_tool = true`' vs '`mcp_tool` true'. P26-21 also edits prompts/03 line 66 and prompts/26 line 66, which R11a-10 lacks. SUGGESTED: Fold R11a-10 into P26-21 and apply only P26-21's reconciled texts. || DUPLICATE in prompts/26_WEB_SHELL_AND_API.md lines 316 (and docs/reference/11_UI_AND_API.md lines 204, 391; prompts/03_RUNTIME_HOST_AND_SECURITY.md line 325): Both narrow 'every read operation is an MCP tool' to exclude the Gridiron reads (12 lines 162, 658) and edit the same four lines with different texts: P26-21 'tools == read operations with `mcp_tool = true` (every read operation except the Gridiron ones, which are never tools)' and on page 11 line 204 'true for every read operation except Gridiron's'; R11a-10 'tools == read operations with `mcp_tool` true (Gridiron excluded)' and line 204 'every FOCUS read operation is an MCP tool (Gridiron reads never are, per 12)'. P26-21's reconciled final judgment rejects the 'every FOCUS read operation' wording because it leaves open whether the eleven /api/v1/sim/* reads are tools, but R11a-10 still carries it and was not folded in. SUGGESTED: Apply P26-21's reconciled texts (they also cover prompt 26 line 66 and prompt 03 line 66); fold R11a-10 into it and drop its 'FOCUS read operation' wording."
+ },
+ {
+  "ids": [
+   "R12a-09",
+   "P28-13"
+  ],
+  "why": "DUPLICATE in docs/reference/12_GRIDIRON.md (also prompts/28_GRIDIRON_UI.md) lines 12: 7, 827; prompts/28: 8, 296: Both differences say the same thing: A101-A110 (A108 in prompt 28) are still called 'proposed' though 13_ACCEPTANCE_CATALOG lists them. Both are ruled for side B, but P28-13 was not folded into R12a-09, which already covers page 12 and prompt 28. Line 7 gets the same edit under both ids. Line 827 is rewritten twice with different text: P28-13 has 'plus these cases (listed in the catalog)' and R12a-09 has 'plus these cases (catalogued in 13 as A101–A110):'. P28-13's own text also drops the trailing colon. SUGGESTED: Fold P28-13 into R12a-09 and use R12a-09's wording (it keeps the colon and names the range). For prompt 28, 'the proposed A108' -> 'A108' at lines 8 and 296 is the same edit under both ids; apply it once. || DUPLICATE in prompts/28_GRIDIRON_UI.md lines 8, 296 (also docs/reference/12_GRIDIRON.md lines 7 and 827): Both remove the stale word 'proposed' from A108 / A101-A110 because the acceptance catalog already lists them: the same edits of prompt 28 lines 8 and 296 and of page 12 line 7. R12a-09's reconciled ruling folds four reports (R12a-09, R12c-04, R13c-08, X-ACC-08) but not P28-13, so the change stands under two ids. On page 12 line 827 they even give different replacement texts for the same phrase: P28-13 'plus these cases (listed in the catalog)', R12a-09 'plus these cases (catalogued in 13 as A101–A110):', so applying both fails on the second. SUGGESTED: Fold P28-13 into R12a-09 (the wider, reconciled correction) and use R12a-09's text for page 12 line 827."
+ },
+ {
+  "ids": [
+   "X-ACC-03",
+   "X-ACC-05"
+  ],
+  "why": "DUPLICATE in docs/reference/13_ACCEPTANCE_CATALOG.md lines 293 (A212): Both add stage 06 to case A212 for the same reason: the catalog's own C40 row (line 51, '14, 06') and prompt 06 assign A212 to both stages. X-ACC-03 does this as a side part of its A33 correction, X-ACC-05 as its whole correction, and neither folds in the other. The texts differ only in order: X-ACC-03 writes '**A212 · 14**' -> '**A212 · 14, 06**', X-ACC-05 writes '-> '**A212 · 06, 14**''. Applied one after the other, the second edit no longer finds its old text. SUGGESTED: Apply it once under X-ACC-05 and drop the A212 part from X-ACC-03. '06, 14' follows the neighbouring bullet's form (A206 · 06, 14); '14, 06' would copy the C40 row. Either works, but choose one."
+ },
+ {
+  "ids": [
+   "P01-26",
+   "Y03-17"
+  ],
+  "why": "DUPLICATE in schema/tables/03_focus_control.yaml lines 46 (generates docs/sql/03_focus_control.md line 80): Both record the same difference (the PolicyKey description gives shift-fixture-v1, a part merged into rebuild-v1, as an example bundle name) and list each other only as 'related'. P01-26 rewrites line 46 to 'Bundle name, e.g. rebuild-v1, grading-demo-v1, gridiron-v1 (a part such as shift-fixture-v1 carries its root key and has no row).'; Y03-17 rewrites it to 'Bundle name (policy_key), e.g. rebuild-v1 (its part shift-fixture-v1 is merged in), grading-demo-v1, gridiron-v1.' Same meaning, two texts for one line, so only one can be applied. SUGGESTED: Fold Y03-17 into P01-26 and apply one text (e.g. P01-26's), then regenerate. || DUPLICATE in schema/tables/03_focus_control.yaml lines 46: Both differences concern the same defect: the PolicyKey description gives shift-fixture-v1, a part merged into rebuild-v1, as an example bundle name. Each lists the other under 'related', but they were never folded together. P01-26 rewrites line 46 to 'Bundle name, e.g. rebuild-v1, grading-demo-v1, gridiron-v1 (a part such as shift-fixture-v1 carries its root key and has no row).' Y03-17 rewrites it to 'Bundle name (policy_key), e.g. rebuild-v1 (its part shift-fixture-v1 is merged in), grading-demo-v1, gridiron-v1.' The two texts mean the same thing, but the line can only take one of them. SUGGESTED: Fold Y03-17 into P01-26 and apply one text, for example 'Bundle name (policy_key), e.g. rebuild-v1, grading-demo-v1, gridiron-v1 (a part such as shift-fixture-v1 is merged into its root bundle, carries its key and has no row of its own).' Then regenerate once."
+ },
+ {
+  "ids": [
+   "P01-01",
+   "WB-34"
+  ],
+  "why": "DUPLICATE in prompts/01_PROGRAM_SETUP_AND_POLICY_REGISTRY.md lines 213, 291: Both differences set prompt 01's open-decision label rule (file-format table line 213 and test line 291) against the shipped gridiron-v1.json, where OD-20 lists gridiron.enabled labelled fixture_default. Both rule for the bundle and add an OD-20 exception to the same two lines. They word it differently: P01-01 makes line 213 '..., except OD-20 `gridiron.enabled`, which stays `fixture_default` until a live revision relabels it `owner_decision` (04 OD-20, 12 §3.1)' and line 291 '(except OD-20 `gridiron.enabled`: `fixture_default`)'; WB-34 makes line 291 ', except OD-20 `gridiron.enabled` (`fixture_default`, 04 OD-20)' and puts 'the same exception' on line 213. P01-01's third reader says the same difference is also filed as WB-34, and WB-34's third reader says the two are not cross-linked. They have not been folded, so each line would be edited twice. SUGGESTED: Fold WB-34 into P01-01 and apply one text per line. Use P01-01's line 213 text, which gives the relabel path, and one shared wording for line 291, e.g. 'has authority `open_decision`, except OD-20 `gridiron.enabled` (`fixture_default` until a live revision relabels it `owner_decision`, 04 OD-20)'."
+ },
+ {
+  "ids": [
+   "SC-01",
+   "P01-V02"
+  ],
+  "why": "DUPLICATE in prompts/01_PROGRAM_SETUP_AND_POLICY_REGISTRY.md lines 83, 125, 159, 231, 236-238: Both corrections remove `revision` from the semantic hash document: line 83 comment, line 125 rule, line 159 sketch, and the '\"revision\":1,' of the golden document on line 231. Both replace the semantic golden vectors on lines 236-238 with the same values (3796a3c0…9161; ref variant 'unchanged (3796a3c0…)'; value 0.75 b76d82cd…cc3c), for the same reason: schema/tables/03_focus_control.yaml line 56 says 'no revision'. SC-01 says it is reconciled with P01-V01 and WB-15 and that only P01-V01 carries the same text. It never names P01-V02, and P01-V02 does not refer to SC-01. The same change is therefore recorded under two ids without being folded. SUGGESTED: Mark P01-V02 as folded into SC-01 (its edits are a subset of SC-01's, with identical values) and apply them once. || a judge and the checker say these are one difference: The rulings agree (both B on schema line 56: no revision inside the semantic hash) and SC-01's edits to prompt 01 lines 83, 125, 159, 231 and 236-238 are the same as P01-V02's, including the same replacement vectors and the line-237 'unchanged (`3796a3c0…`)' text. Since SC-01 fully contains P01-V02's correction for the same root cause, P01-V02 should be folded into SC-01 (as in case 027) rather than applied separately; there is no conflict."
+ },
+ {
+  "ids": [
+   "P01-14",
+   "P03-12"
+  ],
+  "why": "DUPLICATE in prompts/03_RUNTIME_HOST_AND_SECURITY.md lines 94: Both correct the FOCUS_SQL_AUTH row to add `entra` for the same reason (registry line 444 and prompt 04 line 70 outrank prompt 03). P01-14 writes '`integrated` (Kerberos/AD) or `entra` (Entra ID where the platform supports it)', P03-12 writes '`integrated` (Kerberos/Windows) or `entra` (...)'. P01-14 states its line-94 edit is touched by no other ruling, which is false; applying both edits the same phrase twice with different wording. SUGGESTED: Fold P03-12 into P01-14 (or vice versa) and apply one text; keep '(Kerberos/Windows)' as written today unless the owner wants AD, since only the `entra` addition is the ruled point."
+ },
+ {
+  "ids": [
+   "P01-14",
+   "P03-13"
+  ],
+  "why": "DUPLICATE in prompts/03_RUNTIME_HOST_AND_SECURITY.md lines 118: Both change the FOCUS_PIPELINE_PART default in the second column from `all` to `plan`, for the same reason (registry line 471 and 10_PIPELINE lines 56/182 know only plan|evaluate). P01-14: '`merged`, `false`, `plan`'; P03-13: '`merged`, `false`, `plan` (`plan` or `evaluate`)'. Same change recorded twice with slightly different text; P01-14 claims no other ruling touches the line. SUGGESTED: Apply once, P03-13's text (it also states the allowed values)."
+ },
+ {
+  "ids": [
+   "P01-13",
+   "P03-16"
+  ],
+  "why": "DUPLICATE in docs/reference/03_POLICY_REGISTRY.md lines section 7 table (P01-13: after 430; P03-16: after 443, 459, 461): Both add the same four registry rows FOCUS_GRIDIRON_ENABLED, FOCUS_TRUSTED_PROXY_SECRET_REF, FOCUS_SQL_PORT and FOCUS_SQL_ODBC_DRIVER. P01-13 puts them together after line 430 with shorter wording; P03-16 (reconciled) places each beside its family and says its text 'is the wording to use where P01-13 ... name the same rows', but P01-13's own correction was not updated, so as listed the rows would be added twice in different places and words. SUGGESTED: P03-16 governs (reconciled, says so); P01-13's correction should be cut to point at it."
+ },
+ {
+  "ids": [
+   "R09a-01",
+   "P02-07"
+  ],
+  "why": "DUPLICATE in docs/reference/09_DATA_SOURCES.md lines 76: Both rewrite '`JobKey(site, program, LINE_NUMBER, SOI)` where SOI is' to the eight-field JobKey of D-07 with the last four None where the dataset has no such column and the id the hash of the full key, for the same reason (D-07 and schema 05 line 94 outrank page 09). R09a-01 says 'Same edit as the one proposed under P02-07 for this line; apply once' and leaves prompts/05 lines 85/237 and prompts/21 line 168 to P02-07, but the two are not folded and their texts differ slightly ('(D-07)', 'no job dataset carries one today' vs 'full eight-field key'). SUGGESTED: Fold R09a-01 into P02-07 (the reconciled ruling that already covers 09 line 76, prompts 05 and 21) and keep one wording for line 76. || DUPLICATE in docs/reference/09_DATA_SOURCES.md lines 76: Both make the JobKey of page 09 line 76 the full eight-field key (revision, operation, effective_from, effective_to None where absent, id = hash of the full key) for the same reason (D-07). R09a-01 says 'same edit as P02-07; apply once', but the two texts still differ in wording: R09a-01 adds '(D-07)' and '(no job dataset carries one today)', and P02-07 uses a different dash and phrasing. So two replacement texts remain for one line. SUGGESTED: Apply P02-07's text (the reconciled ruling), optionally with R09a-01's '(D-07)', and record R09a-01 as folded into P02-07. || a judge and the checker say these are one difference: Both rest on the same root cause, the four-part `JobKey(site, program, LINE_NUMBER, SOI)` of docs/reference/09_DATA_SOURCES.md line 76 against the full key of D-07/schema 05 line 94/prompts/02 lines 81-82. Both now recommend the full eight-field key (R09a-01: B; P02-07: BOTH_COMPATIBLE, with the four-part forms corrected), both are BEHAVIOR/HISTORY, and R09a-01's only correction is item (3) of P02-07; R09a-01 should be folded into P02-07. The two line-76 texts differ only in wording (R09a-01 adds '(D-07)' and '(no job dataset carries one today)' and says 'full key' where P02-07 says 'full eight-field key'), so the folded entry carries one combined text for that line, given below."
+ },
+ {
+  "ids": [
+   "P01-12",
+   "SN-01"
+  ],
+  "why": "DUPLICATE in prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md, prompts/07_WORKFORCE_AND_POOLS.md (also prompts/08 line 304, prompts/29 line 138) lines 06: 160; 07: 335, 337, 391, 439, 441: SN-01's whole correction (replace the subscript reads policy[\"key\"] by stage 01's typed getters at prompts/06 line 160, prompts/07 lines 335/337/391/439/441, prompts/08 line 304, prompts/29 line 138) is repeated word for word inside P01-12, whose title explicitly covers 'subscript reads in stages 06, 07, 08, 29'. Same edits, same reason (prompt 01 builds Policy with typed getters only); P01-12 cross-references SJ-10 but not SN-01, so the two are not folded. SUGGESTED: Fold SN-01 into P01-12 and apply the getter edits once (P01-12 additionally changes prompts/02 line 91). || DUPLICATE in prompts/08_CERTIFICATIONS_AND_ELIGIBILITY.md lines 304 (also prompts/06 line 160, prompts/07 lines 335, 337, 391, 439, 441, prompts/29 line 138): Both corrections replace the subscript policy reads with the stage-01 typed getters, for the same reason (prompt 01's Policy has no item access): prompt 08 line 304 'tz = policy[\"shift.timezone\"]' -> 'policy.str(\"shift.timezone\")', and the identical edits on prompts/06:160, 07:335/337/391/439/441 and 29:138. SN-01's whole correction is contained in P01-12's (P01-12 adds only prompt 02 line 91). The two ids only list each other as 'related'; the subscript-read half was never folded, so the same lines are corrected twice under two ids. SUGGESTED: Fold SN-01 into P01-12 (or keep SN-01 and cut the subscript-read half from P01-12, leaving it the prompt 02 line 91 edit); apply the getter edits once. || DUPLICATE in prompts/29_TWIN_SCENARIOS_EXPLANATIONS.md lines 138 (also prompts/06 line 160, prompts/07 lines 335, 337, 391, 439, 441, prompts/08 line 304): Both replace the subscript policy reads policy[\"key\"] with the stage-01 typed getters, with identical texts at every site (e.g. 29 line 138 'policy[\"recognition.base_divisor\"]' -> 'policy.int(\"recognition.base_divisor\")'). P01-12's third reading added these edits to its own correction (beyond prompt 02 line 91) and lists SN-01 only as related; SN-01 is not folded, so the same change is recorded twice. SUGGESTED: Fold SN-01 into P01-12 (or remove the subscript edits from P01-12 and leave them to SN-01); apply the edits once."
+ },
+ {
+  "ids": [
+   "R12a-09",
+   "P09-12"
+  ],
+  "why": "DUPLICATE in prompts/09_DURATIONS_AND_CREW_DEMAND.md lines 7, 475: Both remove the stale 'proposed / add to the catalog' wording for A221-A224 because docs/reference/13 already lists them. R12a-09 makes line 7 '(plus A221–A224, listed in §9)' and line 475 'Acceptance cases (also in the catalog):'; P09-12 makes line 7 '(plus A221–A224)' and line 475 'Acceptance cases of this stage (already in 13_ACCEPTANCE_CATALOG.md):'. Same difference and reason, but R12a-09 (which folded R12c-04, R13c-08, X-ACC-08) did not fold P09-12, so the same two lines would be replaced twice with different wording (the second old-text no longer matches). SUGGESTED: Fold P09-12 into R12a-09 and use R12a-09's wording, which keeps prompts 09-12 uniform (prompt 10 line 534, 11 line 681, 12 line 519 get the same text)."
+ },
+ {
+  "ids": [
+   "P31-13",
+   "X-TEST-19"
+  ],
+  "why": "DUPLICATE in prompts/11_PRECEDENCE_REWORK_AND_PARTS.md lines 11, 675 (P31-13 also 682): Both record the same difference (catalog case A209 is owned by stage 11 and is the same as A229, but prompt 11 never names A209) and make the same edits: line 675 '| A229 |' -> '| A209, A229 |' and line 11 '(plus A229–A232' -> '(plus A209, A229–A232'. P31-13 additionally retags the case list at line 682. Neither entry names the other, and they disagree on class (editorial vs behavior). SUGGESTED: Fold into one entry with P31-13's correction (it is a superset: lines 11, 675 and 682); apply the line-11 and line-675 edits once."
+ },
+ {
+  "ids": [
+   "R12a-09",
+   "P11-24"
+  ],
+  "why": "DUPLICATE in prompts/11_PRECEDENCE_REWORK_AND_PARTS.md lines 11-12, 681: Both fix the same stale wording (A229–A232 called 'proposed' though the catalog lists them) with different texts. R12a-09: header '(plus A229–A232, listed in §9)' and line 681 'Acceptance cases (also in the catalog):'; P11-24: header '(plus A229–A232)' and line 681 'Acceptance cases of this stage (already in 13_ACCEPTANCE_CATALOG.md):'. R12a-09 folds four reports but not P11-24; applying both would edit lines 11-12 and 681 twice differently. SUGGESTED: One edit: line 681 'Proposed new acceptance cases:' -> 'Acceptance cases (also in the catalog):'; lines 11-12 combined with the A209 edit (see the OVERLAP entry) as '(plus A209, A229–A232, listed in §9)'."
+ },
+ {
+  "ids": [
+   "R12a-09",
+   "P12-16"
+  ],
+  "why": "DUPLICATE in prompts/12_QUALITY_AND_PHASES.md lines 12, 519: Same stale-'proposed' fix for A233–A237 under two ids with different texts. R12a-09: line 12 '(plus A233–A237, listed in §9)', line 519 'Acceptance cases (also in the catalog):'; P12-16: line 12 '(plus A233–A237)', line 519 'Acceptance cases A233–A237 (in the catalog):'. R12a-09's fold list (R12c-04, R13c-08, X-ACC-08) does not include P12-16. SUGGESTED: Fold P12-16 into R12a-09 and apply R12a-09's wording once (X-ACC-14's addition of 'C02, C14' to the Requirement IDs on the same line 12 is an independent substring edit)."
+ },
+ {
+  "ids": [
+   "P17-07",
+   "P30-16"
+  ],
+  "why": "DUPLICATE in prompts/17_PLAN_REPAIR_AND_SEARCH_BUDGET.md lines 107; 214-215: Both final judgments fix the same difference for the same reason. Prompt 17 R17.6 gives the forecast the largest budget that ends before the next run, but registry 03 line 170 (with prompts 20 and 30) requires it to end at least 10 minutes before the next cut. P17-07 rewrites line 107 to '... ends at least 10 minutes before the next scheduled cut.' and lines 214-215 to 'has until 10 minutes before the next run's cut (R17.6)'. P30-16 rewrites the same two passages to '... ends at least 10 minutes before the next run's cut.' and 'must end at least 10 minutes before the next run's cut (its budget is the largest that does, R17.6)'. The texts mean the same thing but are worded differently, and the two rulings are not folded together, so the second edit would no longer find its old text. SUGGESTED: Fold them into one correction and apply it once. For example: line 107 '... the largest budget that still ends at least 10 minutes before the next scheduled cut.'; lines 214-215 'must end at least 10 minutes before the next run's cut (its budget is the largest that does, R17.6)'."
+ },
+ {
+  "ids": [
+   "P29-08",
+   "P19-11"
+  ],
+  "why": "DUPLICATE in prompts/19_PUBLICATION_AND_DISPATCH.md lines 46, 150: Both record the same gap - publication.dispatch.ranked_actions is used by schema 13 line 210, page 11 and prompt 29 but not listed in stage 19's dispatch.py deliverable - and both add it to line 46 and rewrite line 150, with different texts: P29-08 appends 'ranked_actions(plan_id, team, shift_id, current) -> list[RankedAction] (... displayed by stage 27, reused by stage 29)' and makes line 150 'The Team Lead ranking (ranked_actions, built here, displayed by stage 27 and reused by stage 29) calls the same assess_action'; P19-11 inserts ranked_actions after the assess_action parenthetical and makes line 150 'ranked_actions (this stage) calls the same assess_action; stages 26-27 only read the stored focus.DispatchCheck rows...'. Applying both lists the function twice and gives line 150 two texts. SUGGESTED: Fold into one: one ranked_actions entry on line 46 (P29-08's signature and return type, P19-11's statement that dispatch_check stores the position in DispatchCheck.Rank) and P19-11's line 150 text (it is the one that says stages 26-27 read stored rows, matching page 11 lines 516-518), adding 'reused by stage 29'."
+ },
+ {
+  "ids": [
+   "P19-17",
+   "X-ACC-14"
+  ],
+  "why": "DUPLICATE in prompts/19_PUBLICATION_AND_DISPATCH.md lines 5: Both add C34 to prompt 19's Requirement IDs header for the same reason (the register in docs/reference/13 assigns C34 to stage 19 and outranks the prompt header). X-ACC-14 does it as part of a cross-stage sweep; P19-17 records the same single edit separately, so C34 would be inserted twice if both are applied. SUGGESTED: Apply once (P19-17's text 'C04, C12, C23, C25, C26, C34, C37, C38, C56, C57, C68'); note in X-ACC-14 that the prompts/19 part is P19-17."
+ },
+ {
+  "ids": [
+   "P20-05",
+   "Y03-04"
+  ],
+  "why": "DUPLICATE in prompts/20_PRESHIFT_PIPELINE.md lines 95: Both rulings find the same difference: schema/tables/03_focus_control.yaml line 191 (NeedsJson is a JSON array of needed step names) against prompt 20 line 95 (an object {needs, after}). Both side with the schema and replace the whole sentence on line 95. P20-05 writes 'the JSON array of the step's needs names, in StepSpec.needs order (the after ordering is a constant of StepSpec, not stored)'. Y03-04 writes 'the JSON array of the step's needs names (as the schema states); the after list is taken from the step registry (StepSpec.after) and is not stored'. Each matches the old text, so only one can be applied, and the two were never folded together. SUGGESTED: Make it one edit that keeps P20-05's order clause, because P20-06 (line 102 and schema line 193) hashes the needs 'in the order the step's needs are listed in NeedsJson': '`focus.PipelineStep.NeedsJson` stores the JSON array of the step's `needs` names in `StepSpec.needs` order (as the schema states); the `after` list is taken from the step registry (`StepSpec.after`) and is not stored.' Y03-04's schema line 180 edit stays separate."
+ },
+ {
+  "ids": [
+   "P02-04",
+   "P20-30"
+  ],
+  "why": "DUPLICATE in prompts/20_PRESHIFT_PIPELINE.md lines 155: Both make the same change for the same reason: prompt 02's digest_id(prefix, identity) takes a single identity object. Both change 'digest_id(\"PIP\", scope, key)' to 'digest_id(\"PIP\", (scope, key))'. P02-04 also fixes prompts/09 line 367. The two were recorded separately and never folded together. SUGGESTED: Apply the line-155 edit once, under P02-04, which also covers prompt 09."
+ },
+ {
+  "ids": [
+   "P02-06",
+   "P20-30"
+  ],
+  "why": "DUPLICATE in prompts/20_PRESHIFT_PIPELINE.md lines 228: P02-06 replaces '(`WRK-sha256(kind|scope|key)`)' with '(`digest_id(\"WRK\", (kind, scope, key))`, as stage 03)'. P20-30's optional part replaces the same text with '`digest_id(\"WRK\", (kind, scope, key))`' for the same reason: the bars are tuple notation and digest_id is the single id function. It is the same change twice, and the wording differs only in ', as stage 03'. SUGGESTED: Apply P02-06's text once. P02-06 is the reconciled final ruling and also adds the schema-guide convention sentence."
+ },
+ {
+  "ids": [
+   "P21-07",
+   "X-TEST-18"
+  ],
+  "why": "DUPLICATE in prompts/21_OBSERVATIONS_AND_EXCUSALS.md lines 6: Both correct the stage-21 header for the same reason (catalog 13 lines 233-237 and prompt 31 lines 294-298 give A121, A122, A124, A125 to stage 21): P21-07 makes line 6 'A26, A54, A55, A56, A82, A83, A99, A121, A122, A124, A125, A128' and X-TEST-18 makes it 'A83, A99, A121, A122, A124, A125, A128' - the same result. Neither entry names the other, so the line would be edited twice for one difference. SUGGESTED: Fold P21-07 into X-TEST-18 (or the reverse) and keep P21-07's extra edit of line 360 (report list adds A121, A122, A124, A125, A128) as part of the one correction."
+ },
+ {
+  "ids": [
+   "P24-18",
+   "R12a-09"
+  ],
+  "why": "DUPLICATE in prompts/24_GRIDIRON_DOMAIN_AND_RATINGS.md lines 8-9, 378: Both remove the stale word 'proposed' for A101-A103, A109, A110 because catalog 13 lines 214-227 lists them. Line 378 gets the identical edit under both ids. Line 8 gets two different texts: R12a-09 makes it '(and' and P24-18 makes it '(and A101, ...; detail in `docs/reference/12_GRIDIRON.md` §16)'. R12a-09 folds four reports but only lists P24-18 as related, so prompt 24 is edited twice. SUGGESTED: Fold P24-18 into R12a-09 and apply R12a-09's prompt-24 edits once. Either line 8 text is acceptable; use one."
+ },
+ {
+  "ids": [
+   "P25-07",
+   "R12a-09"
+  ],
+  "why": "DUPLICATE in prompts/25_GRIDIRON_SIMULATION_AND_LEAGUE.md lines 7-8, 371-372: Both differences drop the word 'proposed' from A104-A107 in prompt 25 for the same reason: the acceptance catalog (rank 6) already lists them. P25-07 rewrites lines 7-8 to '(and A104, A105, A106, A107; detail in `docs/reference/12_GRIDIRON.md` §16)', while R12a-09 (the broader entry covering pages 12, 09-12, 24, 25, 28) makes them '(and A104, A105, A106, A107 in `docs/reference/12_GRIDIRON.md` §16)'; both make lines 371-372 read 'and A104–A107 are observed'. Same change recorded twice and not folded; applied literally, the second edit no longer finds its 'from' text. SUGGESTED: Apply once, as part of R12a-09 (it covers every file with the same wording); fold P25-07 into it. Either wording of lines 7-8 is fine; pick one."
+ },
+ {
+  "ids": [
+   "WB-26",
+   "P26-19"
+  ],
+  "why": "DUPLICATE in prompts/26_WEB_SHELL_AND_API.md lines 98-99: Both rewrite rule 10 (Pagination, A162) as one edit, for the same reason (11 line 363: /performance/jobs is a top-50 cut with no cursor). WB-26 makes it 'Lists whose params in `11` §7 show both `limit` and `cursor` MUST page ...'; P26-19 makes it 'Operations whose params in `11_UI_AND_API.md` §7 show both `limit` and `cursor` MUST page ...'; the rest (default 100, policy `api.page_default`; /performance/jobs top-N cut, default 50, no cursor) is word for word the same. WB-26's third reader says it absorbed P26-19's wording, but P26-19 still carries its own full replacement, so the same lines would be replaced twice. SUGGESTED: Apply the rule-10 text once (either wording means the same); keep page 11 lines 297-298 under WB-26 and fold P26-19's prompt-26 edit into it. || a judge and the checker say these are one difference: Both records are the same over-broad paging rule: 'every list pages, limit default 100 with cursor', stated in prompt 26 rule 10 and page 11 lines 297-298, set against /performance/jobs (page 11 line 363: limit default 50, no cursor). Both rulings are STANDS/B, both keep line 363 unchanged, and P26-19 hands the page 11 lines 297-298 edit to WB-26, so together they give one correction. Fold them into one entry. The only difference is the wording of the prompt 26 lines 98-99 edit ('Operations whose params in `11_UI_AND_API.md` §7...' against 'Lists whose params in `11` §7...'), which must become one text (given here). Keep WB-26's page 11 lines 297-298 edit unchanged."
+ },
+ {
+  "ids": [
+   "P04-22",
+   "P26-02"
+  ],
+  "why": "DUPLICATE in prompts/26_WEB_SHELL_AND_API.md lines 290-291 (and docs/reference/11_UI_AND_API.md line 674): Both correct the A161 test's expected error code to the verified grants (230 for the column-withheld payloads, 229 for focus.PlanStage). P04-22 changes prompt 26 line 290 'THEN error 229' -> 'THEN error 230 for the column-withheld payloads and 229 for `focus.PlanStage`' (leaving '(permission denied)' on line 291) and page 11 line 674 to 'error 230/229 on each payload column'; P26-02 changes lines 290-291 'THEN error 229 (permission denied)' -> 'THEN error 230 (column permission denied) for the Snapshot, CandidatePlan and SourceDataset `PayloadGzip` columns and 229 (object permission denied) for `focus.PlanStage`' and line 674 to 'error 230 on the three column-level payload columns and 229 on `focus.PlanStage`'. Same change for the same reason, with different texts for the same passages; the second applied no longer finds its 'from' text. SUGGESTED: Use P26-02's texts for prompt 26 lines 290-291 and page 11 line 674 (more precise); keep the rest of P04-22 (prompt 26 lines 74-75, page 11 lines 89-90, the 702-704 deletion shared with P26-14)."
+ },
+ {
+  "ids": [
+   "P05-V01",
+   "X-SET-V01"
+  ],
+  "why": "DUPLICATE in prompts/31_ACCEPTANCE_RELEASE_OPERATIONS.md lines 176, 372, 424, 447 (also prompts/30_SIMULATION_SCALE_PERFORMANCE.md line 303): Both rename the SQL Server pytest marker from `sql` to `sqlserver` with the same five edits and the same reasoning (stages 05-12 build the tests and use `sqlserver`). P05-V01 folds P31-03, X-CLI-17 and X-TEST-01 but not X-SET-V01, so the same difference stands under two ids. SUGGESTED: Fold X-SET-V01 into P05-V01."
+ },
+ {
+  "ids": [
+   "P03-16",
+   "P01-13",
+   "R11a-09"
+  ],
+  "why": "a judge and the checker say these are one difference: All three still recommend adding the same missing rows to the closed settings table and agree in substance, but the judge's request is not met: P01-13 still adds all four rows 'after line 430' in its own wording (Secret 'yes', '11_UI_AND_API section 3', no gridiron.enabled clause) and R11a-09 still adds the proxy-secret row after line 461 in its own wording ('yes', no §3.1). R11a-09 (with R03-04) is the same difference as P03-16's proxy-secret row: same root cause (registry §7 lacks FOCUS_TRUSTED_PROXY_SECRET_REF while 11 L118 / prompt 03 L110 define it), same row at the same place. It should be folded into P03-16. P01-13 is a broader difference (two-way table mismatch, plus prompt 03 edits), so it stays separate, but its registry rows must be applied TOGETHER as the one P03-16 table edit below."
+ },
+ {
+  "ids": [
+   "P01-24",
+   "X-FIX-05",
+   "P03-04"
+  ],
+  "why": "a judge and the checker say these are one difference: The round-1 conflict is settled: P01-24 now takes P03-04's exact text for prompts/03 lines 42, 44-45 and 46-47 (stage 03 supplies its own minimal in-memory repository beside UnavailableRepositories), and X-FIX-05's exact text for prompts/17 line 74 ('uses stage 06's `build_scale_fixture(n)`'). X-FIX-05 has withdrawn its owner question (stage 06, needs_owner false), so no entry rests on an open alternative, and every named line has one text. P01-24 is not a difference of its own: its two sides (prompts/01 hand-off vs prompts/17 line 74) are X-FIX-05, its prompt-03 parts are the two slips of P03-04, and every edit it carries is word for word one of theirs. Fold P01-24 into X-FIX-05 (generator part) and P03-04 (prompt-03 parts), keeping its id as an alias; X-FIX-05 and P03-04 themselves are distinct differences."
+ },
+ {
+  "ids": [
+   "P01-24",
+   "X-FIX-05",
+   "P15-25"
+  ],
+  "why": "a judge and the checker say these are one difference: X-FIX-05 and P15-25 are one difference (the template scale-fleet generator has no builder; prompt 17 credits stage 01, prompt 30 stage 06), both entries say so, and their corrections are now word for word identical: the `focus/data/scale_fixture.py` row in prompts/06 section 4, prompts/17 line 74 -> 'uses stage 06's `build_scale_fixture(n)`', and prompts/15 line 124 (with the one combined text shared with P15-06). The owner question is withdrawn in X-FIX-05 (NEITHER/needs_owner -> B, false), so nothing preempts an open question and the round-1 OWNER_PREEMPTED concern no longer applies; P01-24 repeats only edit (2) with the same text. Fold X-FIX-05 into P15-25 (one entry, one correction applied once); note the side labels differ (X-FIX-05 recommends B = prompts/30, P15-25 recommends A = prompts/15 line 430) but both mean stage 06."
+ },
+ {
+  "ids": [
+   "SC-01",
+   "P01-V01",
+   "P01-V02"
+  ],
+  "why": "a judge and the checker say these are one difference: All three rule B on the same root cause (prompt 01's policy-hash construction against schema/tables/03_focus_control.yaml lines 45 and 56) and their corrections now carry identical text: SC-01's correction is exactly P01-V01's edits (prompt 01 lines 85, 126, 161, 240, 256, 258, 259-260, incl. the agreed line-85 wording and `SemanticSha = semantic_sha` on line 258) plus P01-V02's edits (lines 83, 125, 159, 231, 236-238 with the recomputed vectors 3796a3c0...9161 and b76d82cd...cc3c). The round-1 wording differences on lines 85 and 256 are resolved. Fold P01-V01 and P01-V02 into SC-01 so the edits to prompt 01 are applied once; no conflict remains."
+ },
+ {
+  "ids": [
+   "SC-01",
+   "P01-V01"
+  ],
+  "why": "a judge and the checker say these are one difference: P01-V01 is the policy-id half of SC-01: same passages (prompt 01 lines 85/126 vs schema 03_focus_control.yaml line 45), same ruling (B, no owner question) and word-for-word the same edits on prompt 01 lines 85, 126, 161, 240, 256, 258 and 259-260 (verified against the current prompt text). Fold P01-V01 into SC-01 (as in case 027)."
+ },
+ {
+  "ids": [
+   "P03-16",
+   "R12c-01"
+  ],
+  "why": "a judge and the checker say these are one difference: R12c-01 (with R03-02) is the same difference as R12a-16, already folded into P03-16: registry §7 (closed allowlist, L432-433) lacks FOCUS_GRIDIRON_ENABLED that 12_GRIDIRON L818 and prompt 03 L117 define; both recommend A with default true. Their corrections still differ in placement and wording (R12c-01: after L450, without the policy `gridiron.enabled` clause; P03-16: once, after L459, P24-20 wording with the clause), so applying both would add the row twice. Fold R12c-01 into P03-16 and drop R12c-01's correction in favour of P03-16's single row after L459."
+ },
+ {
+  "ids": [
+   "X-SET-14",
+   "P31-04",
+   "P05-V01",
+   "X-SET-V01"
+  ],
+  "why": "a judge and the checker say these are one difference: X-SET-14 and P31-04 are one difference (FOCUS_REPOSITORY in prompt 31 is not in the closed settings list), both now ruled B with identical texts for prompts/31 lines 142, 424 and 447; X-SET-14 calls it 'the same difference, ruled twice', so fold P31-04 into X-SET-14. P05-V01 and X-SET-V01 are likewise one difference (marker `sql` vs `sqlserver`) with identical corrections (prompt 31 lines 176, 372, 424, 447; prompt 30 line 303), and X-SET-V01 should be folded into P05-V01. Across the two pairs there is no conflict (both choose `sqlserver`), and lines 176 and 372 are identical, but on lines 424 and 447 P05-V01/X-SET-V01 replace only the marker substring and would leave `FOCUS_REPOSITORY=sql`, so those lines are TOGETHER with X-SET-14's full texts (given below); line 142 is X-SET-14/P31-04 only and line 303 of prompt 30 is P05-V01 only."
+ },
+ {
+  "ids": [
+   "P31-04",
+   "P05-V01",
+   "X-SET-V01"
+  ],
+  "why": "a judge and the checker say these are one difference: The marker conflict from round 1 is gone: P31-04 now also uses `sqlserver` (line 447 '-m sqlserver --repository sql', line 424 'marked `sqlserver`'), so all three choose the same marker. P05-V01 and X-SET-V01 are one difference (same root cause, the stage 05-12 `sqlserver` marker vs prompt 31/30 `sql`) with word-for-word the same correction (prompts/31 lines 176, 372, 424, 447; prompts/30 line 303), so X-SET-V01 should be folded into the P05-V01 group. Separately (TOGETHER), P31-04 and P05-V01/X-SET-V01 still edit prompts/31 lines 424 and 447 with different wording. Applied alone, P05-V01's line-447 edit would leave `FOCUS_REPOSITORY=sql` in place, and once P31-04 is applied P05-V01's old text 'pytest -q -m sql tests' no longer exists. So lines 424 and 447 must be one edit, in P31-04's wording. Lines 142 (P31-04 only), 176 and 372 (P05-V01 only) and prompts/30 line 303 are not shared."
+ },
+ {
+  "ids": [
+   "R11a-11",
+   "R07b-10",
+   "P08-06",
+   "P07-02"
+  ],
+  "why": "a judge and the checker say these are one difference: The re-ruled P08-06 is the sum of two other entries. Its job half (prompt 08 lines 558-559 '--job 1305/DEMO-1305-ROOT5', page 07 lines 562 and 574 CAST('DEMO-1305-ROOT5')) is the same edit as R07b-10. Its person half (page 14 line 17, BEMS clause, combined with QA) is word for word R11a-11's. Its own final judge says it 'adds nothing beyond R11a-11 and R07b-10', so it should be folded into those two entries. Nothing conflicts any more: the 900000n person half is withdrawn everywhere, line 558 keeps '--person DEMO-A1-08', and page 14 line 17 has one combined text (R11a-11's), which also takes in P07-02/P08-07's QA-1 -> QA change and matches the current line. R07b-10 does not touch line 17."
+ },
+ {
+  "ids": [
+   "P07-08",
+   "P07-09",
+   "P07-12",
+   "Y02-11",
+   "P07-17",
+   "R07b-03",
+   "P07-10",
+   "R07a-V01"
+  ],
+  "why": "a judge and the checker say these are one difference: R07a-V01 is still a separate entry although its own judge calls it 'the same difference as the TEAM_INFERENCE_STALE half of P07-12' with the same row text (missing TEAM_INFERENCE_STALE row in the closed 09 section 8 catalog); it should be folded into P07-12 (group P07-12, R07a-05, X-RC-09). Also TOGETHER: P07-08/P07-09/P07-12/P07-10 make one edit of 09 lines 917-920 (combined text below). The other pieces agree: R07b-03's main branch (06 line 215 -> WORKFORCE_CONFLICT) fits P07-08's single gap; the open ROSTER_SITE_MISMATCH point is now decided by P07-08 (joins line 920) and matches Y02-11/P07-13 (09 line 673 '`SITE` kept only.' -> ROSTER_SITE_MISMATCH) and P07-17 (06 yaml line 766), which edit different lines. Side note, not a conflict: the notes row 920 still lacks the person-map note TEAM_UNKNOWN named at 09 line 670, contrary to P07-08's remark that it lists every section 4.8 note."
+ },
+ {
+  "ids": [
+   "P07-08",
+   "P07-09",
+   "P07-12",
+   "R07a-V01"
+  ],
+  "why": "a judge and the checker say these are one difference: Settled as a ruling: every named line of 09 917-920 now has one text carried identically by P07-08 and P07-09, P07-12 and R07a-V01 give the identical TEAM_INFERENCE_STALE row with 'insert once', and the open point is closed (P07-08 adds ROSTER_SITE_MISMATCH to the line-920 notes row, consistent with Y02-11/P07-13 on 09 line 673). But R07a-V01 is the same difference and correction as the TEAM_INFERENCE_STALE half of P07-12 and is still recorded as its own entry; fold it into P07-12. The whole block is one combined edit (below)."
+ },
+ {
+  "ids": [
+   "R07a-V01",
+   "P07-12"
+  ],
+  "why": "a judge and the checker say these are one difference: Both record the same root cause: TEAM_INFERENCE_STALE is missing from the closed gap catalog in 09 section 8. Both propose the identical row, '| `TEAM_INFERENCE_STALE` | RUN | INFO | — | any team-inference label is stale (§4.8; `07` §5.7) |', inserted after the ATTENDANCE_FEED_EMPTY and ASSIGNMENT_FEED_EMPTY rows. R07a-V01 is the TEAM_INFERENCE_STALE half of P07-12 (both STANDS, A, with the same basis). Fold it into P07-12 so the row is inserted once."
+ },
+ {
+  "ids": [
+   "X-FIX2-01",
+   "R14-07",
+   "P27-02",
+   "SK-02",
+   "P08-08",
+   "P14-12",
+   "P14-11",
+   "P15-05",
+   "P08-02"
+  ],
+  "why": "a judge and the checker say these are one difference: All nine rulings now use the one reading: the single blocked demo job is TST6B on line 1306, so line 1306 is COMPLETION_UNKNOWN and both demo plans are 'partial'. R14-07, SK-02 and P27-02 carry the identical combined text for prompts/27 lines 310-311 and 313-314. P14-11 and P15-05 give up their prompts/14 line 574 edits to P14-12's deletion. P14-12 restates the demo expectation at prompts/15 line 434 as 'partial'. X-FIX2-01 and P08-08 are one difference: they have the same root cause (page 14 lines 77-78 naming 'one rework job') and the same edit of lines 77-78, and P08-08's judge says so. They should be folded into one entry that keeps P08-08's extra citation edit of prompts/08 line 564. Also TOGETHER: P08-02 edits another phrase of the same line 78, and the combined text for lines 76-78 is the one P08-08 gives."
+ },
+ {
+  "ids": [
+   "P08-06",
+   "R07b-10"
+  ],
+  "why": "a judge and the checker say these are one difference: P08-06's job half is the same correction as R07b-10, word for word. On prompt 08 lines 558-559 '--job 1305/ROOT5' becomes '--job 1305/DEMO-1305-ROOT5', and on page 07 lines 562 and 574 CAST('ROOT5' ...) becomes CAST('DEMO-1305-ROOT5' ...). Both rest on the same basis (page 14 owns the fixture; prompt 11 line 605). Both say to apply the edit once, and P08-06's own judge says it adds nothing beyond R07b-10 and R11a-11. Fold P08-06's job half into R07b-10, which also carries prompt 12 line 556, prompt 06 line 294 and the page-14 §5 note. There is no conflict: both now keep '--person DEMO-A1-08' on line 558."
+ },
+ {
+  "ids": [
+   "R07b-10",
+   "P08-06",
+   "R11a-11"
+  ],
+  "why": "a judge and the checker say these are one difference: The round-1 conflict on the person key is resolved. P08-06 has withdrawn every replacement of DEMO-A1-nn by 900000n ids and follows R11a-11 (schema 06 yaml line 96). R11a-11 now expressly allows R07b-10's change of the job literal on prompt 08 line 558, and P08-06 and R11a-11 give identical one-edit text for page 14 line 17. So every line has one text and nothing open remains. P08-06 is the sum of the other two, word for word: its job half is R07b-10 and its person half is R11a-11. Fold it into them."
+ },
+ {
+  "ids": [
+   "P08-06",
+   "R11a-11"
+  ],
+  "why": "a judge and the checker say these are one difference: They no longer conflict: P08-06 has been re-ruled (NEITHER), and its person half now follows R11a-11. Demo person keys stay DEMO-A1-nn, and prompt 07 line 456, page 11 line 161, page 07 lines 568/581 and prompt 08 line 558 keep their person keys. Both corrections give the same single edit of page 14 line 17, combining the BEMS clause with P08-07's change of the team list from QA-1 to QA. P08-06's person half is therefore R11a-11 recorded a second time and should be folded into it; its job half belongs to R07b-10."
+ },
+ {
+  "ids": [
+   "P08-08",
+   "X-FIX2-01"
+  ],
+  "why": "a judge and the checker say these are one difference: Both now answer one question: which base-fixture job has no requirement data. Both answer TST6B. P08-08's page-14 correction is X-FIX2-01's edit of lines 77-78 word for word ('apply once'). The round-1 conflict, with P08-08 rewriting prompt 08 line 564 to name a rework job, is gone: P08-08 now keeps 'TST6B `UNKNOWN`' and only replaces the citation 'the fixture table of the first build' with '`14_SYNTHETIC_FIXTURES.md` §4'. The recommendation labels differ (A against BOTH_COMPATIBLE) only because the sides were recorded differently. Fold them into one entry, keeping P08-08's citation edit of line 564. As case 081 shows, the page-14 edit must be combined with P08-02's."
+ },
+ {
+  "ids": [
+   "X-RC-20",
+   "P11-16"
+  ],
+  "why": "a judge and the checker say these are one difference: The rulings now agree: both recommend A, both use the schema name PART_EVENT_UNKNOWN, and P11-16's line-920 correction is word for word X-RC-20's line-920 edit (three edge/rework notes after EDGE_HARDNESS_DUPLICATE, two part notes after PART_EVENT_RECORD_UNKNOWN; checked against docs/reference/09_DATA_SOURCES.md line 920). P11-16 is the INFO part of X-RC-20's omission from the same catalog, with the same correction minus X-RC-20's line-907 edit (CONCURRENCY_MODE_UNADMITTED). Fold P11-16 into X-RC-20 and apply the line-920 edit once, together with P11-13's rename in prompt 11 (lines 149, 645)."
+ },
+ {
+  "ids": [
+   "P11-22",
+   "P12-09"
+  ],
+  "why": "a judge and the checker say these are one difference: Both have one root: snapshot-graph is run by the gates at prompts 11 l.716 and 12 l.556, but no stage builds it and the catalog in 10 section 6 does not list it. Since P12-09 was narrowed, the two agree that stage 11 builds --line and --job and stage 12 adds only --phases. P12-09's part (2) repeats P11-22's prompt-11 deliverable word for word, and P11-22 points to P12-09 for the catalog row. Fold them into one entry that carries P12-09's three edits: the 10 section 6 row, the prompt 11 section 4.3 bullet, and the prompt 12 section 4.3 --phases bullet."
+ },
+ {
+  "ids": [
+   "R09b-03",
+   "P14-01",
+   "R05-06",
+   "P14-08"
+  ],
+  "why": "a judge and the checker say these are one difference: R05-06 and P14-08 have the same root cause (lower-case selector names where the stored, exactly matched values are AIRCRAFT_OVERRIDE/CONTRACT/CUSTOMER_MODEL), the same recommended side (upper case) and the identical 05 line 34 correction, which P14-08 already contains; fold R05-06 into P14-08. Also TOGETHER: R09b-03 rewrites the last sentence of the same docs/reference/05_ECONOMIC_OBJECTIVE.md line 34 (and itself defers the selector names to R05-06), so line 34 is one edit; the two parts do not conflict. P14-01 now edits only 05 line 234 (conditionally on Y07-06 (a)) and touches none of these lines; R09b-03's other edits (01 yaml 692, 14_SYNTHETIC_FIXTURES 37-38) and P14-08's 01 yaml 670 do not overlap."
+ },
+ {
+  "ids": [
+   "X-ACC-11",
+   "P15-21"
+  ],
+  "why": "a judge and the checker say these are one difference: X-ACC-11 is the A45/A70 part of P15-21: same side A (prompts/15 header lines 6-7), same root cause (the header claims cases the catalog gives to other stages), same reading B with no catalog or prompt-31 change; X-ACC-11's ruling itself says it is part of P15-21. Fold it into P15-21. Their corrections still word the A70 qualifier differently on the same line (P15-21 '(51-aircraft run; owned by 30)', X-ACC-11 '(51-aircraft smoke run; full benchmark owned by stage 30)'), so the folded entry carries the one combined header text below (TOGETHER)."
+ },
+ {
+  "ids": [
+   "X-ACC-18",
+   "P15-21"
+  ],
+  "why": "a judge and the checker say these are one difference: The round-1 conflict is resolved: X-ACC-18 now recommends B (not BOTH_COMPATIBLE), drops its edits to catalog line 123 and prompts/31 line 209, and qualifies A26 in prompt 15's header with exactly P15-21's text 'A26 (scheduler side; owned by 11, 18, 21)'; both say stage 15 does not own A26. X-ACC-18 is the A26 part of P15-21 (same header line, same root cause, same answer) and should be folded into P15-21. The only remaining difference is wording of the shared header edit (A70 qualifier), which is the TOGETHER edit of cases 116/117 on prompts/15 lines 6-7."
+ },
+ {
+  "ids": [
+   "X-FIX-05",
+   "P15-25"
+  ],
+  "why": "a judge and the checker say these are one difference: Both are the one difference 'no stage builds the template scale-fleet generator' (prompt 17 line 74 says stage 01, prompt 30 lines 39/97 say stage 06). Both now decide stage 06 with needs_owner=false (X-FIX-05 records it as side B, P15-25 as side A because its sides are framed differently, but the substance is identical) and carry edits (1)-(3) word for word, including the combined prompts/15 line 124 text with P15-06, so applying once adds a single row to prompts/06 section 4. They should be folded into one entry (P15-25, which already absorbs P30-04 and X-FIX-06); no conflict remains."
+ },
+ {
+  "ids": [
+   "P20-02",
+   "Q08-06",
+   "Q90-15",
+   "RSG-03"
+  ],
+  "why": "a judge and the checker say these are one difference: Q08-06, Q90-15 and RSG-03 now carry word for word the same combined correction. It covers roles.yaml lines 7, 71 and 72, the procedure_writes entries, 12_GRIDIRON.md lines 640-641 and guide line 90. The root cause is also the same: the gridiron.* INSERT/UPDATE wildcard. Q08-06 and RSG-03 each call the other the same difference, so the three should be folded into one entry (Q90-15 may be kept as a facet, history tables, but it has no separate edit). Guide line 90 still takes P20-02's appended clause and its 'Must never' change on top of that text (TOGETHER; combined row below). Minor: the trio places its procedure_writes entries 'after line 115, the last existing one', but the block runs to line 121, which is where Q06-14 adds its entry; the entries should go after line 121, next to Q06-14's."
+ },
+ {
+  "ids": [
+   "RSG-03",
+   "Q90-15",
+   "P20-02"
+  ],
+  "why": "a judge and the checker say these are one difference: The round-1 concern is gone: RSG-03 and Q90-15 now give the same roles.yaml line 72 list (update WeekRun and StandingRow, plus update_columns on the three set-once columns) and the same guide line 90 text, which now names the set-once columns. They are one correction for one root cause (the gridiron.* wildcard) and should be folded, with Q08-06, as in case 139. P20-02's EXECUTE clause and 'Must never' change still meet that text on line 90, so line 90 must be applied as one combined edit (TOGETHER; text below), matching case 139."
+ },
+ {
+  "ids": [
+   "P20-23",
+   "X-CLI-07",
+   "P26-11",
+   "R10-10"
+  ],
+  "why": "a judge and the checker say these are one difference: X-CLI-07's whole correction (register `retention` in the focus/cli.py row of prompts/20 line 53) is verbatim part of P20-23's correction, whose side B already names the missing `retention` CLI command and whose judge calls it the same missing command; fold X-CLI-07 into P20-23. P26-11 edits the same cell with different wording (adds `demo-bootstrap` and `demo-run`), so line 53 must be one combined edit (TOGETHER, text below; the cell is line 53 before P20-23 inserts its focus/retention.py row after line 51). R10-10 is consistent: P20-23's new row is written without a hold list, matching R10-10's default in force (b), and adds `--legal-hold` only if the owner answers (a)."
+ },
+ {
+  "ids": [
+   "P20-23",
+   "X-CLI-07",
+   "P26-11"
+  ],
+  "why": "a judge and the checker say these are one difference: As in case 148: X-CLI-07 (CI runs a `retention` command no stage registers) is contained in P20-23 (no `focus/retention.py` and no `retention` CLI command in prompt 20 section 4), with an identical line-53 text; fold X-CLI-07 into P20-23. P26-11 still rewrites the same cell to add `demo-bootstrap` and `demo-run`, so the three line-53 edits must be applied as the one combined text below (TOGETHER)."
+ },
+ {
+  "ids": [
+   "P20-25",
+   "P30-02"
+  ],
+  "why": "a judge and the checker say these are one difference: Both now carry exactly the same correction: one upper-case stop_reason vocabulary with no mapping. It changes prompt 15 lines 287, 293, 296, 300, 324, 341-342, 393 and 394, and prompt 17 lines 63, 152, 223 and 256 (repair -> REPAIR). Both drop the sentence after prompt 15 line 303. The root cause is the same: prompts 15 and 17 emit lower-case values against the schema, page 10 and prompt 30's upper-case set. Fold them into one entry and apply the edit once. There is no conflict left, because the earlier mapping-versus-rename incompatibility was resolved in favour of P30-02's approach."
+ },
+ {
+  "ids": [
+   "P21-01",
+   "Q05-05"
+  ],
+  "why": "a judge and the checker say these are one difference: Both make the identical edit to docs/reference/09_DATA_SOURCES.md line 871 ('`CLAIM_EVIDENCE_REQUIRED`' -> '`EVIDENCE_REQUIRED`'), for the same root cause: page 09 section 7's code column departs from the landing schema at line 641 and from prompt 21. P21-01 itself says it is the 'same edit as Q05-05'. Q05-05's correction is wholly contained in P21-01's five-code correction, so fold Q05-05 into P21-01 or cross-reference it, and apply the edit once. On 04 line 568 they also agree: P21-01 makes no edit because R04-02 replaces the parenthesis, and Q05-05's edit there is conditional and not needed once R04-02 is applied."
+ },
+ {
+  "ids": [
+   "P21-01",
+   "Q05-05",
+   "R04-02"
+  ],
+  "why": "a judge and the checker say these are one difference: No conflict any more on 04 line 568: P21-01 has dropped its edit there and Q05-05 says its own edit is not needed once R04-02 replaces the parenthesis, so only R04-02's text applies on line 568 and Q05-05's line-568 clause should be struck. On 09 line 871 P21-01 and Q05-05 make the identical edit (CLAIM_EVIDENCE_REQUIRED -> EVIDENCE_REQUIRED) for the same reason: Q05-05 is the disruption_claims row of P21-01 and should be folded into it (SAME). There is still a TOGETHER point: P21-01 and R04-02 both edit the defect_evidence cell, which is 09 line 869 although R04-02 calls it line 868, with different wording. P21-01 already gives the combined text, and R04-02's citation should be corrected to 869."
+ },
+ {
+  "ids": [
+   "Y02-05",
+   "Q05-06",
+   "P21-01"
+  ],
+  "why": "a judge and the checker say these are one difference: The texts match, so the MUST_AGREE request is met. Y02-05 changes 09 line 868 to '`EMPTY_INTERVAL`, `UNKNOWN_PHASE`', and P21-01's '`INTERVAL_ORDER`' -> '`EMPTY_INTERVAL`' gives the same cell. Q05-06 and P21-01 both give '`FEASIBILITY_REQUIRED`' on line 870. Y02-05 compares the same two passages as P21-01, whose side B is that very 09 line 868 row, and Q05-06 is P21-01's line-870 row, so both should be folded into P21-01. Both Y02-05 and P21-01 leave UNKNOWN_PHASE on line 868 to Y11-V01, which edits the same line and must be applied after or together with them."
+ },
+ {
+  "ids": [
+   "P21-01",
+   "Q05-07"
+  ],
+  "why": "a judge and the checker say these are one difference: Resolved as far as agreement goes: P21-01's ruling now uses Q05-07's text for 09 line 872, '`DECISION_AUTHORITY_REQUIRED`' -> '`SELF_REVIEW`, `AUTHORITY_NOT_REVIEWER`', so the round-1 split (AUTHORITY_NOT_REVIEWER alone vs the superset) is gone. With identical text and the same reason (schema YAML lines 644/674, prompt 21), Q05-07 is the excusal_decisions row of P21-01. It should be folded into P21-01 and applied once."
+ },
+ {
+  "ids": [
+   "Q05-08",
+   "P21-01"
+  ],
+  "why": "a judge and the checker say these are one difference: Q05-08's third reader itself says it is the defect_evidence row of P21-01. Both now give the same text for 09 line 869, '`BAD_REWORK_CLASS`, `ORIGIN_EVIDENCE_REQUIRED`', as one combined edit with R04-02. Both leave adding ORIGIN_EVIDENCE_REQUIRED to prompt 21 line 277 to R04-02. Q05-08 should be folded into P21-01; nothing conflicts."
+ },
+ {
+  "ids": [
+   "R04-02",
+   "P21-01",
+   "Q05-08"
+  ],
+  "why": "a judge and the checker say these are one difference: Q05-08 is the defect_evidence row of P21-01: same passages (YAML 02 line 581 / prompt 21 line 277 vs 09 line 869), same root cause and an identical correction text, so fold Q05-08 (with its reports R04-V01, R09c-07, Y02-01, Y11-03) into P21-01. With R04-02 there is no conflict in substance (R04-02 settles that ORIGIN_EVIDENCE_REQUIRED is added, P21-01/Q05-08 settle the name), but R04-02's final text '`REWORK_CLASS_UNKNOWN`, `ORIGIN_EVIDENCE_REQUIRED`' and theirs '`BAD_REWORK_CLASS`, `ORIGIN_EVIDENCE_REQUIRED`' edit the same cell and must be one edit (TOGETHER, text below); R04-02 also mislabels the row as line 868, while the spec shows defect_evidence at 09 line 869 (868 is actual_intervals). Already settled: P21-01 dropped its 04 line 568 edit and Q05-08 its prompt 21 clause; R04-02's 09 line 874, prompt 21 line 277 and 04 line 568 edits stand alone (note P21-02, outside this case, also adds ORIGIN_EVIDENCE_REQUIRED to prompt 21 section 8 and must not list it a second time)."
+ },
+ {
+  "ids": [
+   "P25-20",
+   "R12b-02"
+  ],
+  "why": "a judge and the checker say these are one difference: Both records are the same point. Page 10 lines 73-74 allow one outbox event per completed step, while the per-closed-week gridiron.week.closed event has no DedupeKey. P25-20 records the prompt 25 line 52 side and R12b-02 the page 12 lines 566-568 side, and R12b-02's correction already edits prompt 25 line 52. Their readings agree in substance: P25-20's third reading (DOES_NOT_STAND, the event kinds are compatible under the topic list in 03_focus_control.yaml line 237) and R12b-02 (PARTLY, BOTH_COMPATIBLE) read it the same way. Fold P25-20 into R12b-02 and keep R12b-02's correction and key 'gridiron.week.closed:<WeekId>:<RatingRevision>' (written through focus.usp_CompletePipelineStep per P20-02). Drop P25-20's leftover 'NEITHER' header and its either/or correction: its first alternative ('the step's one outbox event, whose receipt lists the closed weeks') would contradict R12b-02's text for prompt 25 line 52, and its key example 'gridiron:<WeekId>:<rating revision>' differs from R12b-02's key."
+ },
+ {
+  "ids": [
+   "P27-06",
+   "P29-18"
+  ],
+  "why": "a judge and the checker say these are one difference: Both report one gap: frozen recognition, inventory by line and the behind-station table have no place in the /twin data keys (11 line 370) or in the twin tables. Their current correction fields match character for character (I checked this): the new column TwinBuild.DisplayPayload, no TwinCell column, no cells[].frozen_recognition, GoalUnit not added, and age_days and factor computed by GET /twin for the display date. The round-1 shape conflict is gone. Fold them into one entry and apply the correction once."
+ },
+ {
+  "ids": [
+   "R10-15",
+   "R13a-04",
+   "R11b-08",
+   "P30-12"
+  ],
+  "why": "a judge and the checker say these are one difference: The one convention asked for holds everywhere: the rows of page 10 section 9 keep C1-C30 (the K-rename is dropped), a note after 10:263 declares them local, and every bare two-digit citation becomes '§9 (Cn)' - P30-12 gives prompts/30 line 70 '(`10` §9 (C17, C26))', X-SET-08 (group R11b-08) cites '(`10` §9 (C12))' on prompts/03 line 101, and registry line 465 has the identical combined text in R10-15 and X-SET-08 ('fixture only, and only for app-role kinds that read no snapshot (10 §9 (C12) resolved).'); the current texts of 10:226/229/244 and registry 460/465/470 match what the corrections quote. X-SET-08's edits of 10:158 and 10:278 touch no line R10-15 edits. However R10-15 and R13a-04 are one difference (same root cause, page 10 section 9 numbering colliding with the catalog's C-IDs, and a word-for-word identical correction that says 'apply it once'), so they should be folded into one entry; their letters (BOTH_COMPATIBLE vs A) differ only in framing, both keeping the catalog's ownership of bare C-IDs and the local list."
+ },
+ {
+  "ids": [
+   "X-SET-14",
+   "P31-04"
+  ],
+  "why": "a judge and the checker say these are one difference: Both now recommend B (no new setting; the closed list in registry section 7 and prompts/03 section 4.2 stays unchanged), choose the same test-side selector `--repository sql` and the marker `sqlserver`, and give word-for-word the same texts for prompts/31 lines 142, 424 and 447; X-SET-14 additionally fixes the marker on lines 176 and 372, which P31-04 explicitly defers to it. Nothing conflicts any more, but they are one difference (FOCUS_REPOSITORY in prompt 31 is absent from the closed settings list) with one correction recorded under two ids, and should be folded into one entry carrying X-SET-14's fuller correction (lines 142, 176, 372, 424, 447)."
+ },
+ {
+  "ids": [
+   "Y12-04",
+   "Q06-12",
+   "R03-08"
+  ],
+  "why": "a judge and the checker say these are one difference: The three earlier texts for registry line 206 have been merged: Y12-04, Q06-12 and R03-08 now all give the same single text, the one round 1 proposed: 'Twin builds and twin cells (rebuildable); scenarios and explanations are kept (D-21).' So no separate combined edit is needed (the TOGETHER concern is resolved). However, Y12-04 and Q06-12 are, by their judges' own statement, one difference with the same correction, and R03-08's part of this line duplicates them, so they should be folded into one entry."
+ },
+ {
+  "ids": [
+   "Q06-12",
+   "Y12-04"
+  ],
+  "why": "a judge and the checker say these are one difference: Both final judges now state 'This report and Y12-04 are the same difference' and both carry the identical ruling (B, D-21, no owner question) and identical texts on the shared lines: 13_focus_analytics.yaml lines 45/120/157 'retention: forever (D-21)', line 203 'retention: forever (D-21; referenced by focus.RepairRequest)', and 03_POLICY_REGISTRY.md line 206 'Twin builds and twin cells (rebuildable); scenarios and explanations are kept (D-21).'. The round-1 wording conflict is resolved, so there is no longer a TOGETHER edit to write; the two ids should simply be folded into one entry. The folded correction keeps Q06-12's extra edit of 04_focus_source_runs.yaml line 212 (shared with Q90-08), which Y12-04 does not name."
+ },
+ {
+  "ids": [
+   "Q06-12",
+   "Y12-04",
+   "Y12-14"
+  ],
+  "why": "a judge and the checker say these are one difference: Line 203 of schema/tables/13_focus_analytics.yaml now has one text in all three rulings ('retention: forever (D-21; referenced by focus.RepairRequest)'), and lines 45/120/157 have one text in Q06-12 and Y12-04, so the three-texts problem of round 1 is gone and nothing conflicts. Q06-12 and Y12-04 are one difference recorded twice (their judges say so), and Y12-14 is its line-203 part (same ruling B under D-21, same text; its own judge says to decide it together with Y12-04). Fold into one entry (Y12-14's foreign-key evidence, line 247, can be kept as the reason for the line-203 wording); Q06-12's 04_focus_source_runs.yaml line 212 edit stays in the folded correction."
+ },
+ {
+  "ids": [
+   "Q08-06",
+   "Q90-15",
+   "RSG-03"
+  ],
+  "why": "a judge and the checker say these are one difference: All three rulings now carry the one identical combined correction for focus_gridiron_worker, so the conflict over the same lines is settled. RSG-03's 'keep insert gridiron.*' is withdrawn in favour of the explicit list, which keeps INSERT on Week; line 72 takes Q90-15's update list and column grants; and the guide line 90 and page-12 lines 640-641 texts are the same in all three. However, RSG-03 and Q08-06 are one and the same difference: RSG-03's judge says 'This is the same difference as Q08-06 (its UPDATE part for Franchise and Week)', Q08-06's says 'RSG-03 is the same difference seen from the guide', and the root cause (the gridiron.* wildcard bypassing the procedure-only heads) and the correction are identical, so RSG-03 should be folded into Q08-06. Q90-15 is a distinct difference (the header rule against UPDATE on history) whose correction is the same single edit: AGREE for that part."
+ },
+ {
+  "ids": [
+   "Q08-06",
+   "RSG-03"
+  ],
+  "why": "a judge and the checker say these are one difference: The conflict from round 1 is settled. RSG-03 no longer keeps 'insert: [\"gridiron.*\"]'; both rulings now carry the same combined correction word for word: an explicit 24-table insert list without Franchise and RosterEntry (checked against the 26 tables of 14_gridiron.yaml), update limited to WeekRun and StandingRow plus update_columns, two procedure_writes entries, header line 7, page 12 lines 640-641 and guide line 90. Both final judges say RSG-03 is the UPDATE part of Q08-06 seen from the guide, so this is one difference with one correction and should be folded into Q08-06. Minor shared slip: the procedure_writes block of schema/roles.yaml ends at line 121, not 115, so the two new entries go after line 121."
+ },
+ {
+  "ids": [
+   "R10-15",
+   "R13a-04"
+  ],
+  "why": "a judge and the checker say these are one difference: Both record the collision of page 10 section 9's row numbers C1-C30 with page 13's requirement IDs, and both now carry the word-for-word identical correction: keep C1-C30, add the note after line 263, and qualify the bare citations at 10:226/229/244 and registry 460/465/470. Fold them into one entry and apply the correction once. The only difference is the recommend label (R10-15 BOTH_COMPATIBLE, R13a-04 A), which follows from their different quoted sides and does not change the decision."
+ },
+ {
+  "ids": [
+   "R12a-09",
+   "P28-13",
+   "P25-07",
+   "P24-18"
+  ],
+  "why": "DUPLICATE in docs/reference/12_GRIDIRON.md lines 7, 827 (also prompts/28_GRIDIRON_UI.md 8, 296; prompts/25 7-8, 371-372; prompts/24 8-9, 378): All four remove the stale word 'proposed' from A101-A110, which the catalog has adopted, but they were not folded together (R12a-09 folds other ids only, and P25-07 says 'no same_as'). They write different texts for the same lines. For 12 line 827, P28-13 writes 'plus these cases (listed in the catalog)' and R12a-09 writes 'plus these cases (catalogued in 13 as A101–A110):'. For prompt 25 lines 7-8, P25-07 writes '(and A104, A105, A106, A107; detail in ... §16)' and R12a-09 writes '(and A104, A105, A106, A107 in ... §16)'. Prompt 24 lines 8-9 differ the same way between P24-18 and R12a-09. SUGGESTED: Fold P28-13, P25-07 and P24-18 into R12a-09, whose scope is the widest, and apply R12a-09's texts once."
+ },
+ {
+  "ids": [
+   "P02-04",
+   "P20-30",
+   "P02-06"
+  ],
+  "why": "DUPLICATE in prompts/20_PRESHIFT_PIPELINE.md lines 155, 228: Line 155: P02-04 and P20-30 make the identical edit 'digest_id(\"PIP\", scope, key)' -> 'digest_id(\"PIP\", (scope, key))' for the same reason (digest_id takes one identity tuple). P02-04 folds P09-06 but not P20-30. Line 228: P20-30's optional edit '`WRK-sha256(kind|scope|key)`' -> '`digest_id(\"WRK\", (kind, scope, key))`' is the same as P02-06's (which adds ', as stage 03'). Applied separately, each line is edited twice. SUGGESTED: Fold P20-30 into P02-04 (line 155) and P02-06 (line 228), and apply each edit once."
+ },
+ {
+  "ids": [
+   "P22-20",
+   "X-ACC-17"
+  ],
+  "why": "DUPLICATE in prompts/22_SCORING_AND_ROLLUPS.md lines 7-8: X-ACC-17's optional header-only correction adds A128 to prompt 22 lines 7-8. P22-20 makes the same addition (along with A136) for the same reason: catalog line 247 assigns A128 to stages 19, 21 and 22. This is the same change recorded under two ids. SUGGESTED: Keep P22-20, the difference about prompt 22, and drop the optional prompt-22 clause from X-ACC-17."
+ },
+ {
+  "ids": [
+   "P24-18",
+   "P25-07",
+   "R12a-09"
+  ],
+  "why": "a judge and the checker say these are one difference: All three have one root cause: 'proposed' wording for cases that 13_ACCEPTANCE_CATALOG already lists. R12a-09, which reconciles R12c-04, R13c-08 and X-ACC-08, already edits every line P24-18 and P25-07 touch (prompt 24 lines 8 and 378; prompt 25 lines 7-8 and 371-372), with the same ruling (B, no owner). The replacement wording differs: P24-18 and P25-07 write '(and A101, ...; detail in `docs/reference/12_GRIDIRON.md` §16)', while R12a-09 just removes 'the proposed'. Fold P24-18 and P25-07 into R12a-09 and apply only R12a-09's text. Its result, e.g. '(and' + '> A101, A102, A103, A109, A110 in `docs/reference/12_GRIDIRON.md` §16)', reads correctly as it stands."
+ }
+]

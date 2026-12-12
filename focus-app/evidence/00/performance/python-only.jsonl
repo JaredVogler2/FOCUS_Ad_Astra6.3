@@ -1,0 +1,1 @@
+{"synthetic": true, "python": "3.12.14", "pymssql": "2.3.13", "driver": "freetds v1.4.27", "teradatasql_import_only": "20.0.0.76", "pyodbc_installed": false, "object_permissions_checked": ["SELECT", "INSERT"], "admin": false, "rows_verified": 5000, "after_rollback": 0}

@@ -1,0 +1,76 @@
+[
+  {
+    "case": "001",
+    "ids": [
+      "ST-04",
+      "ST-03",
+      "P05-01",
+      "P07-06",
+      "Q07-04"
+    ],
+    "verdict": "AGREE",
+    "what": "ST-04 keeps the clock receipt, rows and inference on the run’s connection and transaction. P07-06 can pass that connection through the store, Q07-04 names the correct focus.TeamInference table and P05-01 preserves a single derived dataset. ST-03 orders ordinary SOURCE rows before hashing, so its change leaves the clock feed’s transaction boundary intact.",
+    "file": "",
+    "lines": "",
+    "combined": ""
+  },
+  {
+    "case": "002",
+    "ids": [
+      "ST-03",
+      "P05-09",
+      "P05-14",
+      "P05-15"
+    ],
+    "verdict": "AGREE",
+    "what": "ST-03 orders rows and preserves duplicates, while P05-09 sorts keys within each row and preserves the column order in schema metadata. P05-15 spells out the inner EVENT columns without changing the projection. P05-14 limits receipt count matching to SNAPSHOT feeds, leaving filtered WEB_APP reads intact.",
+    "file": "",
+    "lines": "",
+    "combined": ""
+  },
+  {
+    "case": "003",
+    "ids": [
+      "SS-01",
+      "P08-11",
+      "P13-08",
+      "Y01-04",
+      "Y06-02"
+    ],
+    "verdict": "DISAGREE",
+    "what": "Y01-04’s interim default (b) disqualifies a code when the latest record is SUSPENDED, even if an older ACTIVE holding covers the whole shift. SS-01 changes how pieces combine, but prompt 08 lines 366–373 still emit that older holding, so line 383 can grant a whole-window yes that P13-08 would reuse. Apply the same owner-dependent status rule before selecting valid rows in both holds (lines 344–349) and held_intervals (lines 366–373), then apply SS-01’s containment rule and resolve evidence for the actual booking. P08-11’s clipping and Y06-02’s provenance choices remain independent.",
+    "file": "",
+    "lines": "",
+    "combined": ""
+  },
+  {
+    "case": "004",
+    "ids": [
+      "SS-02",
+      "SS-01",
+      "P13-04",
+      "P13-11"
+    ],
+    "verdict": "AGREE",
+    "what": "SS-02 checks valid start minutes against the exact booking intervals in SS-01 and preserves the active crew bound from P13-04, including an unknown result on exhaustion. P13-11 names the existing ledger operations for kernel comparison and leaves candidate generation with the scheduler. Both paths can be tested against the same minute enumeration, crew and failure reasons.",
+    "file": "",
+    "lines": "",
+    "combined": ""
+  },
+  {
+    "case": "005",
+    "ids": [
+      "ST-01",
+      "ST-02",
+      "Q06-07",
+      "Q02-10",
+      "Q02-V01",
+      "Q06-05"
+    ],
+    "verdict": "AGREE",
+    "what": "ST-01 and ST-02 already share one static deletion edit for two independent failures, caller visibility and foreign-key order. It consumes the snapshots selected by the single combined Q02-V01 and Q02-10 predicate, which also appears in Q06-07 and protects the source head, current plan heads and plans accepted within 30 days. Q06-07’s grace period applies to the separate plan purge. Q06-05 keeps the 14-day snapshot setting and 7-day procedure minimum without changing those protections.",
+    "file": "",
+    "lines": "",
+    "combined": ""
+  }
+]

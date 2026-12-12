@@ -1,4 +1,4 @@
-# Differences that change the build — changes who may see or do something (48)
+# Differences that change the build — changes who may see or do something (49)
 
 Part of the register in [`../SPEC_CONFLICTS.md`](../SPEC_CONFLICTS.md) (section 3). The recommended reading follows the
 specification's own order of authority. Full text of each entry (quotes, what depends on it, the reasoning, the
@@ -7,6 +7,7 @@ correction) is behind the id. Differences that wait for the owner are in [`OWNER
 | id | difference | A | B | recommended | checked by |
 | --- | --- | --- | --- | --- | --- |
 | [SP-01](detail/SP.md#sp-01) | The Gridiron command's --enqueue option must add a row to the FOCUS work queue, but the Gridiron login is forbidden to write any FOCUS table | [`docs/reference/12_GRIDIRON.md:570`](../../../../docs/reference/12_GRIDIRON.md#L570) | [`schema/roles.yaml:69-71`](../../../../schema/roles.yaml#L69) | reading B (schema/roles.yaml) | final judgment, reconciled |
+| [ST-02](detail/ST.md#st-02) | The cleanup account can report nothing to remove even when old records qualify | [`schema/roles.yaml:65-67`](../../../../schema/roles.yaml#L65) | [`sql/programmability/09_retention.sql:94-95`](../../../../sql/programmability/09_retention.sql#L94) | reading A (schema/roles.yaml) | final judgment |
 | [P01-13](detail/P01.md#p01-13) | Two lists of allowed deployment settings disagree: 7 names only in the registry page, 5 only in the stage-03 instructions | [`prompts/01_PROGRAM_SETUP_AND_POLICY_REGISTRY.md:132-133`](../../../../prompts/01_PROGRAM_SETUP_AND_POLICY_REGISTRY.md#L132) | [`prompts/03_RUNTIME_HOST_AND_SECURITY.md:75-76`](../../../../prompts/03_RUNTIME_HOST_AND_SECURITY.md#L75) | neither as written | final judgment |
 | [P01-15](detail/P01.md#p01-15) | Settings treated as secret: stage 01 names four to hide, the settings registry marks a fifth (the key behind the Gridiron person tokens) | [`prompts/01_PROGRAM_SETUP_AND_POLICY_REGISTRY.md:134-135`](../../../../prompts/01_PROGRAM_SETUP_AND_POLICY_REGISTRY.md#L134) | [`docs/reference/03_POLICY_REGISTRY.md:459`](../../../../docs/reference/03_POLICY_REGISTRY.md#L459) | reading B (docs/reference/03_POLICY_REGISTRY.md) | final judgment, reconciled |
 | [P01-17](detail/P01.md#p01-17) | List of process roles: stage 03's start-up check knows four (with a catch-all 'worker'), the registry and the operations page define ten | [`docs/reference/10_PIPELINE_AND_OPERATIONS.md:170`](../../../../docs/reference/10_PIPELINE_AND_OPERATIONS.md#L170) | [`prompts/03_RUNTIME_HOST_AND_SECURITY.md:59`](../../../../prompts/03_RUNTIME_HOST_AND_SECURITY.md#L59) | reading A (docs/reference/10_PIPELINE_AND_OPERATIONS.md) | final judgment, reconciled |

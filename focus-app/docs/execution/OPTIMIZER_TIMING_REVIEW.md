@@ -4,6 +4,8 @@
 
 The first measurements after build release should pair a real data pull with a full solve on the same cut. Measure the time to the first valid plan and the improvement in exact late cost from further search. Keep every constraint active. A plan that appears fast because hard jobs, aircraft or validations disappeared fails the test.
 
+The [end-to-end performance review](END_TO_END_PERFORMANCE.md) reports controlled SQL measurements, six additional findings and [tests for all 33 rule groups](CONSTRAINT_OPTIMIZATION.md). The live bottleneck remains unmeasured.
+
 ## Start at the pull and record each milestone
 
 Record the beginning of the live data pull and the company loader's single extraction instant (`SourceRun.CutoffUtc`). Use the earlier of the two for the engineering test so a loader that starts before the cut cannot hide work. Also report cut-to-finalize separately for D-28. Include queueing, handoffs, drift checks, failures, waits and fallback in elapsed time. The `pipeline_overhead_seconds` field spans cut to admission start, so adding it to the other steps double counts staging.

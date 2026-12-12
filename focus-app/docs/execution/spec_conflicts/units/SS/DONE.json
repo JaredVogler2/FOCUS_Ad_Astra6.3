@@ -1,0 +1,19 @@
+{
+ "complete": true,
+ "coverage": "Scoped check of the equivalence of whole-booking certification and interval projections, and of bounded start enumeration against D-20 using the normal S3 midnight case and a supporting S1 transfer case. Reviewed rules, schema, policy, shift examples, revocation boundaries and test expectations.",
+ "findings_in_ledger": 2,
+ "golden": [
+  {
+   "match": true,
+   "printed": "23:00 start, 15-minute PRE, 05:15 cut-off",
+   "recomputed": "First open 23:15 EDT = 03:15Z next day. Cutoff 05:15 EDT = 09:15Z. Only 00:00 EDT = 04:00Z permits the example full 60-minute booking.",
+   "what": "S3 26 October 2026, EDT, earliest open and no-start cutoff",
+   "where": "prompts/10_CALENDARS_SHIFTS_AND_CS_WINDOWS.md lines 217–220, 366"
+  }
+ ],
+ "not_covered": "No application exists for an end-to-end test. These are specification counterexamples only.",
+ "notes": "Both corrections are proposed. The S1 example illustrates another omitted opening. The reader-only SQL projection never authorizes an assignment.",
+ "statements_checked": 2,
+ "unit": "SS",
+ "verdicts_in_ledger": 0
+}

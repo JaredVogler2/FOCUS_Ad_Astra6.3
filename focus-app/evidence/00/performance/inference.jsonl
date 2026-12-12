@@ -1,0 +1,2 @@
+{"session": "split", "captured": ["1", "PROD-A"], "inferred": "PROD-B", "after_commit": ["2", "PROD-B"]}
+{"session": "pinned", "captured": ["1", "PROD-A"], "inferred": "PROD-A", "after_commit": ["2", "PROD-B"]}

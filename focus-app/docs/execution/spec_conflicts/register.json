@@ -14059,7 +14059,8 @@
    "recommend": "B",
    "recomputed": "S2 2026-10-29 = 14:30 EDT = 18:30Z start; reinstatement 18:00Z < 18:30Z -> S2 piece = whole window; S1 2026-10-29 = 10:00Z-18:30Z -> pieces [10:00Z,12:00Z), [18:00Z,18:30Z)",
    "related": [
-    "P08-04"
+    "P08-04",
+    "SS-01"
    ],
    "ruled_as": "P08-11",
    "ruled_kind": "final",
@@ -44486,6 +44487,7 @@
    "recommend": "B",
    "recomputed": "",
    "related": [
+    "ST-04",
     "Y02-11"
    ],
    "ruled_as": "Q07-04",
@@ -60533,6 +60535,647 @@
   },
   {
    "a": {
+    "file": "prompts/08_CERTIFICATIONS_AND_ELIGIBILITY.md",
+    "lines": "218-223",
+    "quote": "11. **R08.11 (C05, A12)** `holds` = VALID if any row covers, else the code-point-smallest reason (`NOT_HELD` without\n    rows). A bundle is held only when **every** AND group has an option held **by the same person over the whole\n    interval**; certificates MUST NOT be combined across people (`qualifications.full_bundle_every_member` must be true).\n12. **R08.12 (C05)** Decisions: `CERT_BUNDLE_HELD`, `CERT_BUNDLE_NOT_HELD` with `missing (c:R OR …) AND (…)`,\n    `AFFIRMATIVELY_NONE`, unknown `REQUIREMENTS_UNKNOWN`. `bundle_intervals` MUST be exact: `check_bundle(s, e)` is\n    allowed iff `[s, e)` lies inside one returned piece."
+   },
+   "b": {
+    "file": "prompts/08_CERTIFICATIONS_AND_ELIGIBILITY.md",
+    "lines": "373-377",
+    "quote": "return merge_touching(clip(pieces, window))\n\ndef bundle_intervals(person, bundle, window):\n    group_sets = [merge_touching(⋃ held_intervals(person, c, window) for c in g) for g in bundle.groups]\n    return reduce(intersect, group_sets, [window])                  # empty bundle → [window]"
+   },
+   "basis": "The schema controls the meaning of the stored answer. Lines 730 and 749–750 of schema/tables/06_focus_snapshot_workforce.yaml require exact containment and a covering holding for each valid option. Reference 07 sections 8.2–8.3 and 8.7 require that same evidence for the whole booking. The construction in section 8.4 loses it.",
+   "class": "BEHAVIOR",
+   "correction": "Apply once for SS-01 and Y01-04. In docs/reference/07_CERTIFICATION_AND_ELIGIBILITY.md lines 452–456 replace union and touching-merge with “Apply §8.2's status rule separately to each person and code before constructing intervals. A blocked code contributes no pieces. For each remaining ACTIVE holding of known validity subtract its revocations and clip separately to the window. Collect the pieces of the approved options in each group. Starting with the window, take all nonempty pairwise intersections with each successive group's pieces. At each step retain distinct maximal pieces by containment in start then end order. Never join touching or partially overlapping pieces. A booking qualifies exactly when contained in one resulting piece. Resolve the first held option per group and smallest covering holding ID afresh for the actual booking under §§8.2–8.3.” In prompts/08_CERTIFICATIONS_AND_ELIGIBILITY.md lines 344–349 after NOT_HELD and before selecting valid rows insert `reason = blocking_status(rows)` and `if reason is not None: return False, reason, None`. At lines 366–368 start with `rows = index[(person, cert)]` and `if not rows or blocking_status(rows) is not None: return ()` before filtering ACTIVE rows of known validity. For Y01-04 choice (a) blocking_status always returns None. For (b), the interim default, it returns STATUS_<status> if the latest LAST_CERT_DATE for this person and code has a normalized status other than ACTIVE (including UNKNOWN), otherwise None. Both choices retain the separate revocation checks. At line 373 replace merge_touching with the containment filter above. Replace lines 376–377 with the same group collection and intersection algorithm, returning an ordered tuple, including (window,) for an affirmative empty bundle. At lines 521–522 test bookings before, across and after touching and overlapping periods of approved alternatives and of separate holdings of one code. Under each status choice test an older covering ACTIVE row followed by SUSPENDED or UNKNOWN, with and without a valid alternative. Compare projections, reuse of a whole-window yes, dispatch and independent validation with direct whole and partial booking decisions. Check evidence for each actual booking.",
+   "default_in_force": "",
+   "depends": "The projection can return QUALIFIED_WHOLE_WINDOW for a person whose direct decision for a booking crossing midnight is CERT_BUNDLE_NOT_HELD. The projection is for readers only. The engine must use the authority for the actual booking. Reusing the merged answer as an eligibility shortcut would be unsafe. The promised projection parity test also has a counterexample.",
+   "final": "STANDS",
+   "final_reason": "One approved group can contain two distinct codes (reference 07 lines 128–138). For one mechanic on S3 starting 26 October, let ACTIVE A expire on the 26th inclusive and ACTIVE B start on the 27th and extend through the overtime window. At 23:30–00:30 local, A expires during the booking and B has yet to begin at the start. No option supplies the required holding ID. Merging pieces in prompt 08 lines 373–377 nevertheless covers the entire window and line 383 reports whole-window eligibility. This directly contradicts the property at line 521. The roster view can be wrong even when the independent booking check is right. The example uses distinct codes and survives either policy on successive records for a single code. P08-11 concerns clipping the start of a different shift. The earlier correction solves this interval error but leaves prompt 08 line 368 free to use an older ACTIVE holding even when a later SUSPENDED record disqualifies that code under Y01-04 option (b). A whole-window yes at line 383 could then be reused under P13-08. Keep side A for whole-booking containment only. Apply the same Y01-04 choice before either calculation and obtain evidence for the actual booking. Y06-02 concerns provenance only.",
+   "flags": [],
+   "id": "SS-01",
+   "impact": "The staffing view can overstate availability. Reusing the merged result for crew selection would also be unsafe. The reporting rows alone cannot grant a booking under reference 07 lines 50–52.",
+   "kind": "CONTRADICTION",
+   "matter": "PLAN",
+   "members": [
+    "SS-01"
+   ],
+   "needs_owner": false,
+   "others": [
+    {
+     "agrees": "A",
+     "file": "schema/tables/06_focus_snapshot_workforce.yaml",
+     "lines": "730",
+     "quote": "- \"Reader exactness: QUALIFIED_WHOLE_WINDOW over W implies qualified over every [s, e) ⊆ W; QUALIFIED_PART_WINDOW implies qualified over [s, e) iff [s, e) lies inside one listed piece. The engine still asks the authority for the exact booking interval.\""
+    },
+    {
+     "agrees": "A",
+     "file": "schema/tables/06_focus_snapshot_workforce.yaml",
+     "lines": "749-750",
+     "quote": "- Reason varchar(32) NOT NULL | Reason over the whole window; with several holding rows: VALID if any row covers, else the code-point-smallest reason.\n      - HoldingId varchar(80) NULL | The covering holding when VALID (the evidence id a crew role cites); NULL otherwise."
+    },
+    {
+     "agrees": "A",
+     "file": "docs/reference/07_CERTIFICATION_AND_ELIGIBILITY.md",
+     "lines": "437-448",
+     "quote": "### 8.2 `holds(person, cert, s, e)`\n\nNo holding row → `NOT_HELD`. Any row `VALID` → held (`VALID`, with that row's `HoldingId`; several → the smallest id).\nOtherwise not held with the **code-point-smallest** reason across the person's rows for that cert.\n\n### 8.3 The bundle — individual superset over the whole interval (C05, C34)\n\nFor each AND group in order, try its OR options in order; the first held option satisfies the group. A failed group\nrenders `(c1:R1 OR c2:R2)`. Any failed group → denied `CERT_BUNDLE_NOT_HELD`, reason `missing (…) AND (…)`; all held →\nallowed `CERT_BUNDLE_HELD`. Empty bundle of an `AFFIRMATIVELY_NONE` job → allowed `AFFIRMATIVELY_NONE`; `UNKNOWN`\ncensus → unknown `REQUIREMENTS_UNKNOWN`. The interval is `[first segment start, last segment end)` of the whole booking.\n**Certificates are never combined across people**: an A-only and a B-only person together never satisfy (A) AND (B)."
+    },
+    {
+     "agrees": "B",
+     "file": "docs/reference/07_CERTIFICATION_AND_ELIGIBILITY.md",
+     "lines": "452-456",
+     "quote": "`held_intervals(person, cert)` = ⋃ over the person's rows with status `ACTIVE` and known validity of\n`[valid_from, valid_to or ∞)` minus every revocation window; a group's set = ⋃ of its options; the bundle's set = ∩ of\nits groups; clipped to the window and merged where touching. Property (pinned by tests): `check_bundle(s, e)` is\nallowed **iff** `[s, e)` lies inside one maximal piece. Validity is interval-monotone: allowed over `[a, b)` ⇒ allowed\nover every sub-interval."
+    },
+    {
+     "agrees": "B",
+     "file": "prompts/08_CERTIFICATIONS_AND_ELIGIBILITY.md",
+     "lines": "379-386",
+     "quote": "def decide_window(person, bundle, window):\n    if bundle is None: raise NotPlaceable                            # UNKNOWN jobs are never projected\n    if not bundle.groups: return WindowDecision(\"NO_REQUIREMENTS\", \"AFFIRMATIVELY_NONE\", (window,), None, ())\n    pieces = bundle_intervals(person, bundle, window)\n    if pieces == (window,):  return WindowDecision(\"QUALIFIED_WHOLE_WINDOW\", \"CERT_BUNDLE_HELD\", pieces, None, groups)\n    missing = check_bundle(person, bundle, *window).reason            # reasons over the WHOLE window\n    if pieces:               return WindowDecision(\"QUALIFIED_PART_WINDOW\", \"CERT_BUNDLE_PARTLY_HELD\", pieces, missing, groups)\n    return WindowDecision(\"NOT_QUALIFIED\", \"CERT_BUNDLE_NOT_HELD\", (), missing, groups)"
+    },
+    {
+     "agrees": "A",
+     "file": "prompts/08_CERTIFICATIONS_AND_ELIGIBILITY.md",
+     "lines": "521",
+     "quote": "| `test_bundle_intervals_exact_against_brute_force` | random holdings, revocations and windows (property test, 2,000 cases) THEN `check_bundle(s, e)` allowed iff `[s, e)` ⊆ one piece of `bundle_intervals` | A13, D-20 |"
+    },
+    {
+     "agrees": "NEITHER",
+     "file": "docs/reference/07_CERTIFICATION_AND_ELIGIBILITY.md",
+     "lines": "50-52",
+     "quote": "Every module that needs a decision calls the authority; nothing re-implements a rule \"for speed\". The SQL projections\nexist so that people, the dashboards and SQL users can **read** the authority's answers; they are never inputs to a\ndecision."
+    },
+    {
+     "agrees": "NEITHER",
+     "file": "docs/reference/07_CERTIFICATION_AND_ELIGIBILITY.md",
+     "lines": "128-138",
+     "quote": "2. **Approved alternatives.** Rows with a non-empty `ApprovalRef`, grouped by `GroupId`; inside a group, codes in row\n   order with exact repeats removed. Rows without `ApprovalRef` → `ALTERNATIVE_UNAPPROVED` (ignored).\n3. **Affirmative census.** True iff an admitted census row has `Status` exactly `AFFIRMATIVELY_NONE` and evidence.\n4. **Groups** = approved groups in `GroupId` byte order, then each positive code **not contained in any approved group**\n   as its own one-code group, in first-appearance order. Consequences:\n   - an approved group that **contains** a positive code replaces that code's single group (true substitution: positive\n     {A, B} + approved G1 {B, B2} → `(B OR B2) AND (A)`);\n   - an approved group that contains **no** positive code adds a new AND group (positive {A} + G1 {B, C} →\n     `(B OR C) AND (A)`, fixture ROOT5);\n   - approved groups alone make a job REQUIRED.\n5. **Census state.** ≥ 1 group → `REQUIRED`; else affirmative → `AFFIRMATIVELY_NONE` (empty bundle); else `UNKNOWN`."
+    },
+    {
+     "agrees": "NEITHER",
+     "file": "prompts/08_CERTIFICATIONS_AND_ELIGIBILITY.md",
+     "lines": "207-209",
+     "quote": "8. **R08.8 (C34, A243)** Certificate dates are site-local dates in `shift.timezone`: `valid_from =\n   start_of_local_day(start)`, `valid_to = next_local_midnight(expiry)` (inclusive expiry), whatever datetime map the\n   dataset uses."
+    },
+    {
+     "agrees": "NEITHER",
+     "file": "prompts/10_CALENDARS_SHIFTS_AND_CS_WINDOWS.md",
+     "lines": "366",
+     "quote": "| 2026-10-26 S3 | 23:00 EDT → 06:00 EDT (03:00Z → 10:00Z) | 420 | 340 | 340 | 310 | **05:15 EDT** (09:15Z) |"
+    }
+   ],
+   "owner_kind": "",
+   "owner_question": "",
+   "owner_ruled": "",
+   "plain": "A mechanic may use either of two approved certificates for a job. If one expires at midnight and the other starts then, neither covers a job from 11:30 p.m. to 12:30 a.m. The staffing view can still show the person as qualified all night. Keep the periods separate and check the entire booking.",
+   "reason": "An approved group containing A and B alone is allowed (reference 07 lines 128–138). Both rows can be ACTIVE. On the normal S3, A covers the window up to midnight and B covers it from midnight through the end of the OT window. For 23:30–00:30 A returns EXPIRES_DURING_INTERVAL and B returns NOT_YET_VALID. Neither can supply the required holding ID. Joining the intervals in prompt 08 lines 373–377 makes line 383 say QUALIFIED_WHOLE_WINDOW and breaks the equivalence tested at line 521. This counterexample uses distinct codes and survives any precedence rule for successive rows of one code. SQL display rows cannot themselves grant a booking (reference 07 lines 50–52).",
+   "recommend": "A",
+   "recomputed": "Take the normal shift starting 23:00 local on 26 October 2026. For one mechanic, a required group has approved options A or B. Both rows are ACTIVE. A starts before the shift and expires 26 October inclusive. B starts 27 October and expires after the shift. No revocations. A covers up to midnight exclusive and B from midnight. For 23:30–00:30, A expires during work and B is not yet valid at the start. Neither option covers the booking. The merged pieces nevertheless span the entire shift including its overtime window. Two adjacent rows of one code also cannot supply a single covering holding. The same defect occurs for partially overlapping intervals when neither contains the requested booking.",
+   "reconciled": [
+    "P08-11",
+    "P13-08",
+    "Y01-04",
+    "Y06-02"
+   ],
+   "related": [
+    "P08-11"
+   ],
+   "ruled_as": "SS-01",
+   "ruled_kind": "final",
+   "rulings": [
+    "SS-01"
+   ],
+   "safer": "Require one covering holding for an approved option of each group throughout the proposed booking. Shorter bookings entirely on either side of midnight can still qualify.",
+   "settled_by": "schema/tables/06_focus_snapshot_workforce.yaml:730,749–750",
+   "sides_of": "SS-01",
+   "stages": [
+    "08",
+    "13",
+    "15",
+    "18",
+    "19",
+    "27"
+   ],
+   "status": "CONFIRMED",
+   "title": "Joining certificate periods can show someone as qualified for a job that crosses a change of certificate",
+   "units": [
+    "SS"
+   ]
+  },
+  {
+   "a": {
+    "file": "prompts/15_WHOLE_FLEET_SCHEDULER.md",
+    "lines": "226-232",
+    "quote": "6. **Search.** For each eligible shift of the line in time order (skip shifts ending before the floor or whose cutoff is\n   before it): find the pool for the demanded team (`POOL_MISSING` otherwise); `first = shift.next_open(max(floor,\n   shift.start))`; candidate starts = `{first, shift.cutoff_instant} ∪ {each pool member's duty end, and that end + the\n   changed-aircraft transfer}` within `[first, cutoff_instant]`, ascending; for each start `t` that is a `valid_start`: try\n   regular-only first (`shift.advance(t, work_minutes, ot_allowed=0)`), then with OT up to `shift.maximum_ot_minutes`; a\n   fit ending before the end floor moves on to later starts; call `choose_crew`; the first successful booking wins.\n   Otherwise `NO_FEASIBLE_PLACEMENT: <last reason>` (or `NO_ELIGIBLE_SHIFT` when no shift qualified)."
+   },
+   "b": {
+    "file": "prompts/30_SIMULATION_SCALE_PERFORMANCE.md",
+    "lines": "64-67",
+    "quote": "1. **MUST** keep every optimization exact: it may not change any assignment, duty, disposition, commitment outcome, cost or\n   decision digest. Each shortcut is pinned by a test against the rule it replaces or a brute-force definition (D-20).\n2. **MUST NOT** prune a candidate crew, start time or move in a way that can remove the only feasible choice (rare-role crews,\n   C22); bounds (e.g. `crew.search_bound_combinations`) end in *no crew/unknown*, never a relaxed crew."
+   },
+   "basis": "Decision D-20 bars shortcuts that remove the only feasible rare-role crew. Prompt 15 rule R15.14 includes bounded starts among the techniques that must preserve results. Prompt 30 lines 64–67 applies this to the only feasible start. D-04 fixes the unit as an integer UTC minute. The requirement concerns the current phase and ledger, with no claim of a globally optimal fleet schedule.",
+   "class": "BEHAVIOR",
+   "correction": "In prompts/15_WHOLE_FLEET_SCHEDULER.md lines 228–229 replace the candidate-start set through “ascending” with “consider valid integer UTC minutes from first through cutoff_instant in ascending order. Use events including qualification openings, reinstatements, duty ends and earliest legal contiguous transfer arrivals in open windows. Skip a range only with proof that no start there can succeed under the same rules. Otherwise try its minutes in order”. Keep both finish-fit attempts, the crew search bound as unknown and the final-reason rule in item 9. In section 9 after line 390 compare the reference and accelerated searches with minute enumeration on tiny fixed ledgers under the same crew bound. Include the sole 00:00–01:00 S3 opportunity and an S1 transfer after an 08:55 finish across the 09:00–09:20 break (travel 09:20–09:35). Require the same earliest slot, crew and failure reasons. Establish this corrected baseline before measuring speedups.",
+   "default_in_force": "",
+   "depends": "One eligible crew and one permitted time exist within the current ledger and horizon. The prescribed list can still defer the phase. Changing dispatch order cannot help this isolated job. A validator can reject a bad booking without detecting an omitted feasible one. This concerns completeness of the local start search, not optimality of the fleet schedule.",
+   "final": "STANDS",
+   "final_reason": "On a working day take a ready, unhinted 60-minute phase on S3, an empty ledger, two admitted members available across midnight, no overtime and no other eligible crew or shift. The pool permits one activation. Only one member holds the required code. Its local start date is 27 October 2026 and a revocation already observed at the cut takes effect at 01:00 that day. Reference 07 lines 223–228 permit advance notice and lines 427–430 allow equality at both ends. Thus 00:00–01:00 EDT (04:00–05:00 UTC) fits exactly before the break. The only listed starts are 23:15 on 26 October and 05:15 on 27 October. Neither works. Reordering one job cannot recover the slot. This is a local gap in the baseline start list, independent of any later optimization. The separate travel case depends on whether adding a transfer already accounts for closed periods.",
+   "flags": [],
+   "id": "SS-02",
+   "impact": "A phase and its dependents may be deferred despite an available slot. An accelerated implementation could reproduce the omission while passing a parity test against the current list.",
+   "kind": "CONTRADICTION",
+   "matter": "PLAN",
+   "members": [
+    "SS-02"
+   ],
+   "needs_owner": false,
+   "others": [
+    {
+     "agrees": "B",
+     "file": "docs/reference/04_DECISIONS_AND_LESSONS.md",
+     "lines": "156-157",
+     "quote": "- **D-20 Complete-scope scale and the optional solver.** Scale shortcuts must be exact (never prune the only feasible\n  rare-role crew), each pinned by tests to the rule it replaces; outputs verified identical at 51 and 150 aircraft; the"
+    },
+    {
+     "agrees": "B",
+     "file": "prompts/15_WHOLE_FLEET_SCHEDULER.md",
+     "lines": "12-14",
+     "quote": "This is the scheduler. In one deterministic procedure it places every placeable phase of **every aircraft with open\nwork** (D-32) through delivery, on named crews in one shared duty ledger, honoring every constraint of\n`docs/reference/06_SCHEDULING_CONSTRAINTS.md`, and then improves the plan against the owner's objective — exact"
+    },
+    {
+     "agrees": "B",
+     "file": "prompts/15_WHOLE_FLEET_SCHEDULER.md",
+     "lines": "169-170",
+     "quote": "- **R15.14** No full-scan shortcuts that change results: ready-frontier heap, sorted per-person ledgers, bounded candidate\n  starts and exact pre-checks (stage 13 R13.17). Never an all-jobs-squared scan or a dense assignment matrix."
+    },
+    {
+     "agrees": "NEITHER",
+     "file": "prompts/10_CALENDARS_SHIFTS_AND_CS_WINDOWS.md",
+     "lines": "217-220",
+     "quote": "- **R10.7 (C15)** Protected windows (`shift.protected_windows`, `fixture_default`; real breaks are OD-04) are placed at\n  local offsets from the local start, converted independently, clipped to the shift and removed from the open windows.\n  Fixture: S1 and S2 — PRE +0 for 15, BREAK +180 for 20, LUNCH +300 for 30, POST +495 for 15; S3 — PRE +0 for 15, BREAK +180\n  for 20, LUNCH +240 for 30, POST +405 for 15. Open minutes on a normal day: 430 / 430 / 340."
+    },
+    {
+     "agrees": "NEITHER",
+     "file": "prompts/10_CALENDARS_SHIFTS_AND_CS_WINDOWS.md",
+     "lines": "366",
+     "quote": "| 2026-10-26 S3 | 23:00 EDT → 06:00 EDT (03:00Z → 10:00Z) | 420 | 340 | 340 | 310 | **05:15 EDT** (09:15Z) |"
+    },
+    {
+     "agrees": "NEITHER",
+     "file": "docs/reference/07_CERTIFICATION_AND_ELIGIBILITY.md",
+     "lines": "223-228",
+     "quote": "Events (latest visible revision per `HoldingEventKey`, not voided, `ObservedAtUtc` ≤ cut) are applied per\n(person, cert) in order of (`EffectiveAtUtc`, `EvidenceRef` bytes): `REVOKED` opens a window if none is open (a second\n`REVOKED` changes nothing); `REINSTATED` with an open window closes it as `[revoked, reinstated)` when\nreinstated > revoked, and removes it when reinstated ≤ revoked; `REINSTATED` without an open window is ignored. A\nwindow applies to **every** holding row of that (person, cert). Effective time drives validity: a revocation observed\nbefore the cut but effective later blocks only intervals that end after its effective instant."
+    },
+    {
+     "agrees": "NEITHER",
+     "file": "docs/reference/07_CERTIFICATION_AND_ELIGIBILITY.md",
+     "lines": "425-431",
+     "quote": "| 1 | status ≠ `ACTIVE` | `STATUS_<status>` (`STATUS_EXPIRED`, `STATUS_REVOKED`, `STATUS_SUSPENDED`, `STATUS_INACTIVE`, `STATUS_UNKNOWN`) |\n| 2 | validity `UNKNOWN` | `VALIDITY_UNKNOWN` |\n| 3 | `valid_from > s` | `NOT_YET_VALID` |\n| 4 | `valid_to < e` (BOUNDED) | `EXPIRED` if `valid_to ≤ s`, else `EXPIRES_DURING_INTERVAL` |\n| 5 | open revocation with `revoked < e` | `REVOKED` (a revocation exactly at `e` passes) |\n| 6 | a closed window `[a, b)` with `a < e and s < b` | `REVOKED` (touching at `b = s` passes) |\n| 7 | otherwise | `VALID` |"
+    },
+    {
+     "agrees": "NEITHER",
+     "file": "prompts/08_CERTIFICATIONS_AND_ELIGIBILITY.md",
+     "lines": "207-209",
+     "quote": "8. **R08.8 (C34, A243)** Certificate dates are site-local dates in `shift.timezone`: `valid_from =\n   start_of_local_day(start)`, `valid_to = next_local_midnight(expiry)` (inclusive expiry), whatever datetime map the\n   dataset uses."
+    },
+    {
+     "agrees": "NEITHER",
+     "file": "prompts/13_DUTY_LEDGER_AND_CREW_SELECTION.md",
+     "lines": "170-174",
+     "quote": "- **R13.7 (C17)** Activation cap per pool = `(activation.fraction_numerator × N) // activation.fraction_denominator` with N\n  the pool's **distinct admitted available** members for the purpose. N = 0, 1, 2, 10 → 0, 0, 1, 8. No minimum-one\n  exception (`activation.minimum_one_exception = false`). Activated people = union of people holding counted duty in the\n  pool; reusing an already-active person adds no head; a crew that would push the union above the cap is rejected\n  (`ACTIVATION_CAP`). No second 15% derate of anyone's minutes."
+    },
+    {
+     "agrees": "NEITHER",
+     "file": "prompts/13_DUTY_LEDGER_AND_CREW_SELECTION.md",
+     "lines": "224-228",
+     "quote": "m = travel.minutes(prev.line, prev.location_known, item.line)\n        if m is None: raise TRAVEL_ORIGIN_UNKNOWN\n        if m > 0:\n            slot = first (s, s+m) with s = max(prev.end, ws) for open window (ws, we) such that s + m <= min(we, item.start)\n            if slot is None: raise TRAVEL_INFEASIBLE"
+    },
+    {
+     "agrees": "NEITHER",
+     "file": "prompts/10_CALENDARS_SHIFTS_AND_CS_WINDOWS.md",
+     "lines": "373-376",
+     "quote": "windows on 2026-10-26 (UTC): PRE 10:00–10:15, BREAK 13:00–13:20, LUNCH 15:00–15:30, POST 18:15–18:30; OT window 18:30–19:30.\n\nNo-start boundary (A22) on 2026-10-26 S1: a start at 13:44 and at **13:45** EDT is valid (coord 399, 400); **13:46** is\nrejected (coord 401). Adding OT 60 does not move the cutoff."
+    }
+   ],
+   "owner_kind": "",
+   "owner_question": "",
+   "owner_ruled": "",
+   "plain": "On a night shift a mechanic can be qualified for exactly one hour beginning at midnight. A one-hour job fits, but the scheduler may try only the start of open work and the last permitted start. It can leave the job out even when the mechanic is free. A final check of assigned work alone would miss this.",
+   "reason": "I tested the ordinary search with no defenses or hints, no other occupied intervals and no authorized OT. A two-member pool permits one activation. The ACTIVE holding starts at local midnight. Reference 07 lines 223–228 allow a future-effective revocation already visible at the cut. Lines 427–430 allow the exact end at 01:00. The 60-minute booking therefore has one legal start, 00:00. Neither 23:15 nor 05:15 works. With no other jobs, changing dispatch order cannot add a start (prompt 15 lines 306–310). This is a gap in the baseline event list. An accelerator copying that list exactly would reproduce the miss. The S1 example is conditional on reading end plus transfer as literal addition. If it means earliest legal contiguous arrival under prompt 13 lines 224–228, that example is already covered. The midnight example is independent of this ambiguity.",
+   "recommend": "B",
+   "recomputed": "Use the normal S3 beginning 26 October 2026 at 23:00 EDT. At the 22:40 cut an unrestricted 60-minute phase is ready. A two-person admitted pool has cap one, no duties or commitments, and only one person holds the required code. That ACTIVE row starts 27 October local. A non-voided revocation known at the cut takes effect at 01:00 EDT on 27 October, with no reinstatement or later holding. No other crew, earlier or later eligible slot, or other restriction exists. For a 60-minute booking the inequalities are start ≥ 00:00 and end ≤ 01:00. The only legal start is 00:00 EDT (04:00Z). It finishes at 01:00 (05:00Z), which passes because revocation at the exclusive end is allowed. Both fall before the 02:00 break. First open 23:15 and cutoff 05:15 are the entire candidate list. Neither works. A related S1 case has a sole qualified mechanic finishing on A at 08:55, a 60-minute phase on B ready then, no OT and no other duty ends. An uninterrupted 15-minute transfer cannot finish at 09:10 during the 09:00–09:20 break. It fits 09:20–09:35. Work fits 09:35–10:35 but the 13:45 cutoff leaves only 30 regular minutes.",
+   "related": [],
+   "ruled_as": "SS-02",
+   "ruled_kind": "final",
+   "rulings": [
+    "SS-02"
+   ],
+   "safer": "Add legal start opportunities without ever relaxing the interval, transfer, distinct crew, activation or shift checks. A bound reached without proof leaves feasibility unknown.",
+   "settled_by": "D-20",
+   "sides_of": "SS-02",
+   "stages": [
+    "13",
+    "15",
+    "16",
+    "17",
+    "30"
+   ],
+   "status": "CONFIRMED",
+   "title": "The proposed start times can miss the only hour when a qualified mechanic is available",
+   "units": [
+    "SS"
+   ]
+  },
+  {
+   "a": {
+    "file": "sql/programmability/09_retention.sql",
+    "lines": "85",
+    "quote": "DECLARE c CURSOR LOCAL FAST_FORWARD FOR SELECT TableName FROM @tables ORDER BY TableName;"
+   },
+   "b": {
+    "file": "schema/tables/05_focus_snapshot_work.yaml",
+    "lines": "149",
+    "quote": "- {name: FK_SnapshotJob_Aircraft, cols: [SnapshotId, LineNumber], ref: \"focus.SnapshotAircraft(SnapshotId, LineNumber)\"}"
+   },
+   "basis": "schema/tables/05_focus_snapshot_work.yaml:149–150,211 requires the references. B preserves those constraints by removing the phase before the job and the job before the aircraft.",
+   "class": "BEHAVIOR",
+   "correction": "sql/programmability/09_retention.sql:70–75,85–100,108 (one change for ST-01 and ST-02): caller-visible catalog scan, alphabetical cursor, dynamic COUNT and DELETE, and COUNT(*) FROM @tables -> schema-checked static statements under the same owner for every projection, in child-before-parent dependency order. For each table count rows joined to #snapshots, delete those rows only on apply, accumulate actual counts and record the number of tables in this same list. Preserve eligibility and head protections, transaction, application lock, session context and receipt. Test as a user with only focus_retention on an old unreferenced aircraft, job and phase alongside a protected snapshot. Require 3 eligible and 0 deleted in preview, 3 eligible and 3 deleted on apply, protected rows intact and direct table deletion denied.",
+   "default_in_force": "",
+   "depends": "Even under a principal able to see and delete every projection, apply on an old, unreferenced snapshot carrying a job attempts to remove SnapshotAircraft before SnapshotJob. A non-cascading foreign key rejects the delete. With XACT_ABORT ON the purge cannot finish. A count-only dry run does not exercise this failure.",
+   "final": "STANDS",
+   "final_reason": "sql/programmability/09_retention.sql:85,94 deletes in name order, placing SnapshotAircraft before SnapshotJob and SnapshotPhase. sql/ddl/05_focus_snapshot_work.sql:454,456 enforces both links without cascading deletion. Even an old unreferenced snapshot can contain all three rows. On SQL Server 2022, dbo saw 35 tables and three eligible rows in preview, then error 547 on FK_SnapshotJob_Aircraft during apply. This occurs with full rights independently of ST-02.",
+   "flags": [],
+   "id": "ST-01",
+   "impact": "The preview can succeed while cleanup fails and leaves eligible copies in place.",
+   "kind": "CONTRADICTION",
+   "matter": "HISTORY",
+   "members": [
+    "ST-01"
+   ],
+   "needs_owner": false,
+   "others": [
+    {
+     "agrees": "A",
+     "file": "sql/programmability/09_retention.sql",
+     "lines": "94",
+     "quote": "SET @sql = N'DELETE x FROM focus.' + QUOTENAME(@name) + N' AS x JOIN #snapshots AS s ON s.SnapshotId = x.SnapshotId; SET @n = @@ROWCOUNT;';"
+    },
+    {
+     "agrees": "B",
+     "file": "sql/ddl/05_focus_snapshot_work.sql",
+     "lines": "454",
+     "quote": "ALTER TABLE [focus].[SnapshotJob] WITH CHECK ADD CONSTRAINT [FK_SnapshotJob_Aircraft] FOREIGN KEY ([SnapshotId], [LineNumber]) REFERENCES [focus].[SnapshotAircraft] ([SnapshotId], [LineNumber]);"
+    },
+    {
+     "agrees": "B",
+     "file": "sql/ddl/05_focus_snapshot_work.sql",
+     "lines": "456",
+     "quote": "ALTER TABLE [focus].[SnapshotPhase] WITH CHECK ADD CONSTRAINT [FK_SnapshotPhase_Job] FOREIGN KEY ([SnapshotId], [JobId]) REFERENCES [focus].[SnapshotJob] ([SnapshotId], [JobId]);"
+    },
+    {
+     "agrees": "NEITHER",
+     "file": "sql/programmability/09_retention.sql",
+     "lines": "56-57",
+     "quote": "Snapshot projections (every focus table named Snapshot<Something> with a SnapshotId column) of snapshots older than"
+    },
+    {
+     "agrees": "NEITHER",
+     "file": "docs/reference/10_PIPELINE_AND_OPERATIONS.md",
+     "lines": "345",
+     "quote": "Projection rows of snapshots that are not the head and not referenced by a current plan, older than `retention.snapshot_projection_keep_days`"
+    },
+    {
+     "agrees": "NEITHER",
+     "file": "prompts/20_PRESHIFT_PIPELINE.md",
+     "lines": "194",
+     "quote": "`focus.retention.run(kind=\"ALL\", apply=True)`"
+    }
+   ],
+   "owner_kind": "",
+   "owner_question": "",
+   "owner_ruled": "",
+   "plain": "The records must keep each phase linked to its job and each job linked to its aircraft. Cleanup tries to remove the aircraft first. The preview counted three eligible records, but cleanup stopped when the aircraft still had a job.",
+   "reason": "The procedure’s selection of old, unreferenced snapshots does not eliminate the child rows. The foreign keys at sql/ddl/05_focus_snapshot_work.sql:454,456 enforce the two dependencies without cascade. A controlled SQL Server 2022 test with full rights found 35 tables and 3 eligible rows during dry run, then failed with error 547 on FK_SnapshotJob_Aircraft during apply. This occurs independently of the retention-role issue.",
+   "recommend": "B",
+   "recomputed": "For the path SnapshotPhase → SnapshotJob → SnapshotAircraft, ORDER BY TableName visits SnapshotAircraft, SnapshotJob, SnapshotPhase. Neither foreign key in sql/ddl/05_focus_snapshot_work.sql lines 454 and 456 cascades.",
+   "related": [],
+   "ruled_as": "ST-01",
+   "ruled_kind": "final",
+   "rulings": [
+    "ST-01"
+   ],
+   "safer": "",
+   "settled_by": "schema/tables/05_focus_snapshot_work.yaml:149–150",
+   "sides_of": "ST-01",
+   "stages": [
+    "04",
+    "20",
+    "31"
+   ],
+   "status": "CONFIRMED",
+   "title": "Cleanup tries to remove an aircraft while its jobs still depend on it",
+   "units": [
+    "ST"
+   ]
+  },
+  {
+   "a": {
+    "file": "schema/roles.yaml",
+    "lines": "65-67",
+    "quote": "focus_retention:\n    purpose: Runs the purge procedures only. No ad-hoc DELETE.\n    execute: [\"focus.usp_Purge*\", \"gridiron.usp_Purge*\", gridiron.usp_ErasePlayerEvidence]"
+   },
+   "b": {
+    "file": "sql/programmability/09_retention.sql",
+    "lines": "94-95",
+    "quote": "SET @sql = N'DELETE x FROM focus.' + QUOTENAME(@name) + N' AS x JOIN #snapshots AS s ON s.SnapshotId = x.SnapshotId; SET @n = @@ROWCOUNT;';\n            EXEC sp_executesql @sql, N'@n bigint OUTPUT', @n = @n OUTPUT;"
+   },
+   "basis": "D-21 in docs/reference/04_DECISIONS_AND_LESSONS.md and schema/roles.yaml:65–67 establish the procedure-only boundary. A is achievable with same-owner static statements and no broader grants.",
+   "class": "BEHAVIOR",
+   "correction": "sql/programmability/09_retention.sql:70–75,85–100,108 (one change for ST-01 and ST-02): caller-visible catalog scan, alphabetical cursor, dynamic COUNT and DELETE, and COUNT(*) FROM @tables -> schema-checked static statements under the same owner for every projection, in child-before-parent dependency order. For each table count rows joined to #snapshots, delete those rows only on apply, accumulate actual counts and record the number of tables in this same list. Preserve eligibility and head protections, transaction, application lock, session context and receipt. Test as a user with only focus_retention on an old unreferenced aircraft, job and phase alongside a protected snapshot. Require 3 eligible and 0 deleted in preview, 3 eligible and 3 deleted on apply, protected rows intact and direct table deletion denied.",
+   "default_in_force": "",
+   "depends": "An account with only the declared role may see no matching tables in sys.tables, giving a misleading zero-count receipt. Even with metadata visibility, dynamic SELECT and DELETE run with the caller's permissions, outside the procedure's ordinary ownership chain. Direct grants would let the account delete rows outside the procedure. This is independent of deletion order.",
+   "final": "STANDS",
+   "final_reason": "schema/roles.yaml:65–67 and sql/programmability/90_roles_and_grants.sql:664–667 grant procedure execution. sql/programmability/09_retention.sql:71–74 discovers tables under caller visibility. In the isolated SQL Server 2022 test, bench_keep with only focus_retention saw one snapshot but zero tables and zero eligible rows in both modes. The owner saw 35 tables and three eligible rows. No permission error was observed for bench_keep. Even if metadata were exposed, the dynamic statements at lines 89–95 would require separate table rights. This failure occurs before deletion order matters.",
+   "flags": [],
+   "id": "ST-02",
+   "impact": "A successful receipt can conceal skipped cleanup. Granting direct table deletion would allow the account to bypass the approved process.",
+   "kind": "CONTRADICTION",
+   "matter": "ACCESS",
+   "members": [
+    "ST-02"
+   ],
+   "needs_owner": false,
+   "others": [
+    {
+     "agrees": "B",
+     "file": "sql/programmability/09_retention.sql",
+     "lines": "71-74",
+     "quote": "SELECT t.name FROM sys.tables AS t JOIN sys.schemas AS sc ON sc.schema_id = t.schema_id"
+    },
+    {
+     "agrees": "B",
+     "file": "sql/programmability/09_retention.sql",
+     "lines": "89-90",
+     "quote": "SET @sql = N'SELECT @n = COUNT_BIG(*) FROM focus.' + QUOTENAME(@name) + N' AS x JOIN #snapshots AS s ON s.SnapshotId = x.SnapshotId;';"
+    },
+    {
+     "agrees": "A",
+     "file": "sql/programmability/90_roles_and_grants.sql",
+     "lines": "664-667",
+     "quote": "GRANT EXECUTE ON [focus].[usp_PurgeSnapshotProjections] TO [focus_retention];"
+    },
+    {
+     "agrees": "A",
+     "file": "sql/programmability/09_retention.sql",
+     "lines": "1",
+     "quote": "Executed only by focus_retention."
+    },
+    {
+     "agrees": "A",
+     "file": "prompts/31_ACCEPTANCE_RELEASE_OPERATIONS.md",
+     "lines": "396-399",
+     "quote": "grant tests for every role — positive and\nnegative; immutability trigger tests for every append-only table; head-version race tests for every versioned head; retention\nprocedure tests"
+    }
+   ],
+   "owner_kind": "",
+   "owner_question": "",
+   "owner_ruled": "",
+   "plain": "The cleanup account may remove old copies only through the approved process. That process looks for records using the account’s limited view and can report zero work in both preview and cleanup. In a test, three eligible records remained in place.",
+   "reason": "The generated grants leave the retention account with procedure execution only. There is no alternate execution context. For the same populated snapshot a controlled SQL Server 2022 test returned one snapshot but zero tables and zero eligible rows for the restricted account on both dry run and apply. The database owner saw 35 tables and three eligible rows. The observed failure is silent metadata filtering, not a reported DELETE permission error. If metadata alone were exposed, the dynamic statements would still lack table permissions.",
+   "recommend": "A",
+   "recomputed": "",
+   "related": [],
+   "ruled_as": "ST-02",
+   "ruled_kind": "final",
+   "rulings": [
+    "ST-02"
+   ],
+   "safer": "",
+   "settled_by": "D-21 and schema/roles.yaml:65–67",
+   "sides_of": "ST-02",
+   "stages": [
+    "04",
+    "20",
+    "31"
+   ],
+   "status": "CONFIRMED",
+   "title": "The cleanup account can report nothing to remove even when old records qualify",
+   "units": [
+    "ST"
+   ]
+  },
+  {
+   "a": {
+    "file": "prompts/05_SOURCE_CONTRACTS_AND_WIP_CENSUS.md",
+    "lines": "167-168",
+    "quote": "return f\"SELECT {cols} FROM {spec.source_object}{where};\""
+   },
+   "b": {
+    "file": "prompts/05_SOURCE_CONTRACTS_AND_WIP_CENSUS.md",
+    "lines": "287-291",
+    "quote": "Two captures of identical data produce\nidentical hashes from either reader (rule 17)."
+   },
+   "basis": "docs/reference/09_DATA_SOURCES.md:664 and docs/reference/07_CERTIFICATION_AND_ELIGIBILITY.md:125–143 give first appearance meaning for unkeyed requirements. B maintains that evidence order and the explicit parity rule in prompts/05_SOURCE_CONTRACTS_AND_WIP_CENSUS.md:119–120.",
+   "class": "BEHAVIOR",
+   "correction": "prompts/05_SOURCE_CONTRACTS_AND_WIP_CENSUS.md:167–168,198–200: FROM {spec.source_object}{where}; with arbitrary fetch order -> FROM {spec.source_object}{where} ORDER BY {order(spec)}; with one documented total order per ordinary SOURCE dataset, mirrored in the fixture reader before hashing and numbering. Respect source-defined order where supplied, otherwise use declared keys and break ties on exact projected values with explicit null ordering and byte-exact text. Retain duplicate rows and the original projection. At line 357 replay unkeyed certificate requirements with reversed physical input and assert matching ordered rows, evidence ordinals, content hashes and requirement groups.",
+   "default_in_force": "",
+   "depends": "For ordinary SOURCE tables, the sketch hashes rows as the server returns them. Without ORDER BY, SQL Server can return the same rows in either order. A retry may therefore report a changed dataset, change source evidence ordinals or change the ordered requirement groups of a single job without a data change. Sorting JSON object keys cannot fix a change of row order.",
+   "final": "STANDS",
+   "final_reason": "prompts/05_SOURCE_CONTRACTS_AND_WIP_CENSUS.md:167–168 omits the declared order for ordinary SOURCE queries. Lines 198–200 hash in fetch order, while 287–291 require identical hashes and assign ordinals by position. Separate WIP and landing queries do not order this branch. Swapping the two LF-terminated CERT_CODE lines A and B changes the SHA-256 prefix from 68327134 to b78722ff. A scan may match a fixture by chance. Sorting the fields inside each row cannot guarantee row order.",
+   "flags": [],
+   "id": "ST-03",
+   "impact": "Unchanged facts can receive different content hashes, evidence positions and ordered requirement group identities across independent captures.",
+   "kind": "CONTRADICTION",
+   "matter": "HISTORY",
+   "members": [
+    "ST-03"
+   ],
+   "needs_owner": false,
+   "others": [
+    {
+     "agrees": "A",
+     "file": "prompts/05_SOURCE_CONTRACTS_AND_WIP_CENSUS.md",
+     "lines": "198-200",
+     "quote": "for raw in batch: rows.append(hasher.add(canonical_row(spec, raw)))"
+    },
+    {
+     "agrees": "B",
+     "file": "prompts/05_SOURCE_CONTRACTS_AND_WIP_CENSUS.md",
+     "lines": "287",
+     "quote": "`content_sha` = SHA-256 over the canonical JSON Lines (one row per line, `\\n` after each, capture order);"
+    },
+    {
+     "agrees": "NEITHER",
+     "file": "docs/reference/09_DATA_SOURCES.md",
+     "lines": "664",
+     "quote": "No PK: every row is kept and counted; a requirement is the set of distinct codes per (line, SOI) in first-appearance order."
+    },
+    {
+     "agrees": "NEITHER",
+     "file": "docs/reference/07_CERTIFICATION_AND_ELIGIBILITY.md",
+     "lines": "131-132",
+     "quote": "as its own one-code group, in first-appearance order."
+    },
+    {
+     "agrees": "NEITHER",
+     "file": "docs/reference/07_CERTIFICATION_AND_ELIGIBILITY.md",
+     "lines": "143",
+     "quote": "The bundle id is `BND-<sha256(canonical ordered groups)>`"
+    },
+    {
+     "agrees": "NEITHER",
+     "file": "prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md",
+     "lines": "132",
+     "lines_corrected": true,
+     "quote": "a changed one rejects the run"
+    },
+    {
+     "agrees": "B",
+     "file": "prompts/05_SOURCE_CONTRACTS_AND_WIP_CENSUS.md",
+     "lines": "357",
+     "quote": "WHEN every dataset is captured by both readers THEN identical rows, column order and content hashes"
+    }
+   ],
+   "owner_kind": "",
+   "owner_question": "",
+   "owner_ruled": "",
+   "plain": "Repeated captures of the same records should match, including the order in which certificates first appear. The general reader accepts whatever order the source returns. Reversing two records can make an unchanged set of requirements look different and switch which evidence a reviewer finds at each position.",
+   "reason": "DatasetSpec.order_by exists, but the ordinary SOURCE query at prompt 05:167–168 never uses it. The WIP and landing queries have separate branches. Lines 198–200 hash rows as received, and sorting fields inside a row does not order the rows. SQL Server does not guarantee scan order without ORDER BY. The two certificate examples recompute to the distinct hashes quoted. Reference 07:125–143 uses the first appearance of positive codes in source row order. A lucky parity test or re-reading already stored bytes does not guarantee repeatable independent captures.",
+   "recommend": "B",
+   "recomputed": "A two-row illustration with one varying field. Hashing canonical lines {\"CERT_CODE\":\"A\"} then {\"CERT_CODE\":\"B\"}, each terminated by LF, gives SHA-256 68327134de4cb998bdeb1e96ed950f029136bcf984e679a8623892d893e3d071. Reversing them gives b78722ff609c16b48a275575676959df83ac5544f293cad4f6f952b5979aa633.",
+   "related": [],
+   "ruled_as": "ST-03",
+   "ruled_kind": "final",
+   "rulings": [
+    "ST-03"
+   ],
+   "safer": "",
+   "settled_by": "docs/reference/07_CERTIFICATION_AND_ELIGIBILITY.md:125–143 and prompts/05_SOURCE_CONTRACTS_AND_WIP_CENSUS.md:119–120",
+   "sides_of": "ST-03",
+   "stages": [
+    "05",
+    "06",
+    "08"
+   ],
+   "status": "CONFIRMED",
+   "title": "Two reads of unchanged source records can give different evidence numbers",
+   "units": [
+    "ST"
+   ]
+  },
+  {
+   "a": {
+    "file": "docs/reference/09_DATA_SOURCES.md",
+    "lines": "672",
+    "quote": "from this run's `clock_observations`, then read back and hashed like any dataset"
+   },
+   "b": {
+    "file": "sql/programmability/07_workforce_eligibility.sql",
+    "lines": "74-75",
+    "quote": "FROM focus_stage.ClockObservation AS c\n          WHERE c.ObservedAtUtc <= @cutoff) AS x"
+   },
+   "basis": "schema/tables/02_landing_supplemental_feeds.yaml:32,50–51,440–442 permits the coverage gap. docs/reference/09_DATA_SOURCES.md:672 requires use of this run’s observations. A preserves the authoritative SQL computation and satisfies the same-run promise by binding its inputs.",
+   "class": "BEHAVIOR",
+   "correction": "prompts/05_SOURCE_CONTRACTS_AND_WIP_CENSUS.md:188–203, prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md:188–193 and prompts/07_WORKFORCE_AND_POOLS.md:331–342: close the clock read transaction before later inference -> let the caller keep the same SNAPSHOT transaction and connection through clock receipt and row capture, storage for the established run, and SQL inference and readback. Do not accept a retry against a changed input version. At prompt 07:512 add a second connection publishing a pre-cut correction and advancing coverage between reads. Require the original clock rows and coverage for the accepted inference, matching the stored-capture calculation.",
+   "default_in_force": "",
+   "depends": "Suppose the cut is 10:00, the clock receipt is complete through 09:30, and the only admitted event for one person says team A. The run captures that row. Then the producer appends a revision it knew at 09:45 and advances coverage to 10:00. The SQL procedure now counts team B from the later load even though the run stored team A. Repeating the procedure across this change can return a different digest while the stored clock capture is unchanged. The result check compares returned rows with the procedure’s own digest. It does not compare the input with the stored clock evidence. This concerns nominal team evidence, not permission to assert executable attendance.",
+   "final": "STANDS",
+   "final_reason": "prompts/05_SOURCE_CONTRACTS_AND_WIP_CENSUS.md:188–203 ends the feed read before the later inference in prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md:188–193. sql/programmability/07_workforce_eligibility.sql:42–51 locks the run and inference scope, while lines 54–55 and 74–75 read the current receipt and observations filtered by observation time. At a 10:00 cut, a nonempty feed complete through 09:30 can yield A, then a revision observed at 09:45 but loaded after capture can yield B and advance coverage. The output check at prompts/07_WORKFORCE_AND_POOLS.md:338–339 can succeed for B. This is a gap in the prescribed transaction sequence, even though the SQL works when both reads share a version.",
+   "flags": [],
+   "id": "ST-04",
+   "impact": "Stored forecast labels and their evidence can disagree. This inference cannot establish actual attendance.",
+   "kind": "CONTRADICTION",
+   "matter": "HISTORY",
+   "members": [
+    "ST-04"
+   ],
+   "needs_owner": false,
+   "others": [
+    {
+     "agrees": "B",
+     "file": "sql/programmability/07_workforce_eligibility.sql",
+     "lines": "54",
+     "quote": "DECLARE @covered datetime2(6) = (SELECT CoveredThroughUtc FROM focus_stage.ProducerReceipt"
+    },
+    {
+     "agrees": "A",
+     "file": "prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md",
+     "lines": "102-103",
+     "quote": "from this run's `clock_observations`"
+    },
+    {
+     "agrees": "NEITHER",
+     "file": "prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md",
+     "lines": "188-192",
+     "quote": "Landing planning feeds (one SNAPSHOT-isolation transaction each)."
+    },
+    {
+     "agrees": "A",
+     "file": "prompts/07_WORKFORCE_AND_POOLS.md",
+     "lines": "85-87",
+     "quote": "`reference_inference` on the run's stored captures."
+    },
+    {
+     "agrees": "NEITHER",
+     "file": "schema/tables/02_landing_supplemental_feeds.yaml",
+     "lines": "36",
+     "quote": "EVENT: every event observed at or before this instant is present."
+    },
+    {
+     "agrees": "NEITHER",
+     "file": "schema/tables/02_landing_supplemental_feeds.yaml",
+     "lines": "51",
+     "quote": "Complete = 1 and rows visible → ROWS"
+    },
+    {
+     "agrees": "NEITHER",
+     "file": "schema/tables/02_landing_supplemental_feeds.yaml",
+     "lines": "440",
+     "quote": "When the producer first knew this revision (visibility cutoff; new in the rebuild)."
+    },
+    {
+     "agrees": "NEITHER",
+     "file": "schema/tables/02_landing_supplemental_feeds.yaml",
+     "lines": "442",
+     "quote": "Producer load time (audit; not projected)."
+    },
+    {
+     "agrees": "A",
+     "file": "docs/reference/13_ACCEPTANCE_CATALOG.md",
+     "lines": "322",
+     "quote": "recomputation returns the same `@ResultSha`"
+    }
+   ],
+   "owner_kind": "",
+   "owner_question": "",
+   "owner_ruled": "",
+   "plain": "The forecast must use the clock records saved for that run. The team calculation reads the clock records again, so a correction arriving in between can change a mechanic’s team from A to B. A reviewer could see team B in the forecast while the saved clock record still says team A.",
+   "reason": "A common cutoff and an atomic producer publish do not freeze a later read. Schema 02:32,50–51 permits ROWS for a nonempty feed with coverage behind the cut. Prompt 05:188–203 ends its feed transaction before returning. Prompt 06:188–193 calls inference later. The SQL procedure locks the run and serializes inference, but the producer is not subject to that lock. A newly loaded revision known before the cut can therefore enter the second read. The readback digest checks the returned rows only. A caller could hold a common transaction across both reads, but the prescribed adapter sequence supplies no such guarantee.",
+   "recommend": "A",
+   "recomputed": "",
+   "related": [
+    "Q07-04",
+    "Y02-11"
+   ],
+   "ruled_as": "ST-04",
+   "ruled_kind": "final",
+   "rulings": [
+    "ST-04"
+   ],
+   "safer": "",
+   "settled_by": "schema/tables/02_landing_supplemental_feeds.yaml:32,50–51 and docs/reference/09_DATA_SOURCES.md:672",
+   "sides_of": "ST-04",
+   "stages": [
+    "05",
+    "06",
+    "07"
+   ],
+   "status": "CONFIRMED",
+   "title": "An inferred team can reflect a clock correction missing from the same run’s saved evidence",
+   "units": [
+    "ST"
+   ]
+  },
+  {
+   "a": {
     "file": "docs/reference/09_DATA_SOURCES.md",
     "lines": "826-827",
     "quote": "verification database by `sql/seed/01_airline_economic_proxy.sql`, generated by `tools/economics_seed.py` (same rules;\nCI checks it is current)."
@@ -69356,11 +69999,11 @@
    },
    "basis": "Equal rank at the top: schema/tables/01_source_web_app.yaml:387 against schema/tables/06_focus_snapshot_workforce.yaml:749, and no dated decision. Below that everything states B: page 07 (owner of certs-to-people per 00_INDEX.md line 16) §4.1, §4.2 and §8.2, page 09 lines 666 and 678, prompt 08 R08.11. Because the tie is inside rank 2 and the answer changes who is qualified, the owner decides.",
    "class": "BEHAVIOR",
-   "correction": "If (a): schema/tables/01_source_web_app.yaml line 387: 'Latest status effective for the job interval wins.' -> 'Every row is its own holding; the certificate is held when any row is ACTIVE and covers the job interval (07 §4.2, §8.2).' (then regenerate docs/sql/01_source_web_app.md). If (b): docs/reference/07_CERTIFICATION_AND_ELIGIBILITY.md line 439-440: 'Any row `VALID` → held (`VALID`, with that row's `HoldingId`; several → the smallest id). Otherwise not held with the **code-point-smallest** reason across the person's rows for that cert.' -> 'The row with the latest `LAST_CERT_DATE` for that cert decides: if its status is not ACTIVE the cert is not held (`STATUS_<status>`), whatever older rows say; otherwise any row `VALID` → held (`VALID`, that row's `HoldingId`; several → the smallest id), else the code-point-smallest reason.'; schema/tables/06_focus_snapshot_workforce.yaml line 749: 'with several holding rows: VALID if any row covers, else the code-point-smallest reason.' -> 'with several holding rows: the latest row's non-active status wins; otherwise VALID if any row covers, else the code-point-smallest reason.'; prompts/08 line 218 (R08.11) restated the same way.",
+   "correction": "If (a): schema/tables/01_source_web_app.yaml line 387: 'Latest status effective for the job interval wins.' -> 'Every row is its own holding; the certificate is held when any row is ACTIVE and covers the job interval (07 §4.2, §8.2).' (then regenerate docs/sql/01_source_web_app.md). If (b): docs/reference/07_CERTIFICATION_AND_ELIGIBILITY.md line 439-440: 'Any row `VALID` → held (`VALID`, with that row's `HoldingId`; several → the smallest id). Otherwise not held with the **code-point-smallest** reason across the person's rows for that cert.' -> 'The row with the latest `LAST_CERT_DATE` for that cert decides: if its status is not ACTIVE the cert is not held (`STATUS_<status>`), whatever older rows say; otherwise any row `VALID` → held (`VALID`, that row's `HoldingId`; several → the smallest id), else the code-point-smallest reason.'; schema/tables/06_focus_snapshot_workforce.yaml line 749: 'with several holding rows: VALID if any row covers, else the code-point-smallest reason.' -> 'with several holding rows: the latest row's non-active status wins; otherwise VALID if any row covers, else the code-point-smallest reason.'; in prompts/08_CERTIFICATIONS_AND_ELIGIBILITY.md lines 218–219 replace “VALID if any row covers” with “if the latest LAST_CERT_DATE has a non-ACTIVE normalized status, return STATUS_<status> for the code, otherwise VALID if any row covers”. Regenerate docs/sql/06_focus_snapshot_workforce.md. Apply once for SS-01 and Y01-04. In docs/reference/07_CERTIFICATION_AND_ELIGIBILITY.md lines 452–456 replace union and touching-merge with “Apply §8.2's status rule separately to each person and code before constructing intervals. A blocked code contributes no pieces. For each remaining ACTIVE holding of known validity subtract its revocations and clip separately to the window. Collect the pieces of the approved options in each group. Starting with the window, take all nonempty pairwise intersections with each successive group's pieces. At each step retain distinct maximal pieces by containment in start then end order. Never join touching or partially overlapping pieces. A booking qualifies exactly when contained in one resulting piece. Resolve the first held option per group and smallest covering holding ID afresh for the actual booking under §§8.2–8.3.” In prompts/08_CERTIFICATIONS_AND_ELIGIBILITY.md lines 344–349 after NOT_HELD and before selecting valid rows insert `reason = blocking_status(rows)` and `if reason is not None: return False, reason, None`. At lines 366–368 start with `rows = index[(person, cert)]` and `if not rows or blocking_status(rows) is not None: return ()` before filtering ACTIVE rows of known validity. For Y01-04 choice (a) blocking_status always returns None. For (b), the interim default, it returns STATUS_<status> if the latest LAST_CERT_DATE for this person and code has a normalized status other than ACTIVE (including UNKNOWN), otherwise None. Both choices retain the separate revocation checks. At line 373 replace merge_touching with the containment filter above. Replace lines 376–377 with the same group collection and intersection algorithm, returning an ordered tuple, including (window,) for an affirmative empty bundle. At lines 521–522 test bookings before, across and after touching and overlapping periods of approved alternatives and of separate holdings of one code. Under each status choice test an older covering ACTIVE row followed by SUSPENDED or UNKNOWN, with and without a valid alternative. Compare projections, reuse of a whole-window yes, dispatch and independent validation with direct whole and partial booking decisions. Check evidence for each actual booking.",
    "default_in_force": "(b), the cautious reading, until the owner answers: a mechanic is not counted as holding a certificate when a record for the same certificate with a later certification date carries a non-active status (expired, revoked, suspended, inactive or unknown); where no such newer record exists, the any-active-record rule of the eligibility page applies unchanged. Engine, validator, dispatch and the stored reason use this one rule.",
    "depends": "A person with an older ACTIVE row and a newer EXPIRED row for the same cert: under A the newer status wins and the person is not qualified; under B the ACTIVE row covers the interval and the person is qualified, so pools, crews and eligibility differ.",
    "final": "STANDS",
-   "final_reason": "Same column and same moment: how several FOCUS_MECHANIC_CERTS rows of one person for one certificate combine when eligibility is asked for a job interval. schema/tables/01_source_web_app.yaml:387 says 'Latest status effective for the job interval wins.' Against it: 07_CERTIFICATION_AND_ELIGIBILITY.md:183-185 (every row becomes exactly one holding), :196-197 (only ACTIVE qualifies; a static REVOKED status fails at every instant - for that row), :439-440 (any row VALID -> held, else the code-point-smallest reason), schema/tables/06_focus_snapshot_workforce.yaml:749 (the stored Reason: 'with several holding rows: VALID if any row covers'), 09_DATA_SOURCES.md:666 ('No PK: every row is a candidate holding') and :678 (holding_events are 'the only revocation source (the cert table has no revocation date)'), prompts/08:218-220 (R08.11). No SQL procedure implements either rule and 04 has no decision or lesson on it; 14_SYNTHETIC_FIXTURES has no person with an older active and a newer inactive row, so no acceptance value arbitrates. A person with an older ACTIVE row whose dates cover the job and a newer EXPIRED/REVOKED/SUSPENDED row is qualified under one reading and not under the other. Both readings sit in the schema authority (01 yaml against 06 yaml, equal rank) and nothing higher chooses; the choice decides whether a mechanic is treated as certified for real work. The R07a second reader held that 06 yaml line 749 settles it without the owner; I do not follow that: it is one rank-2 line against another, and the question is one only the person who knows what the training feed's rows mean can answer. Recommendation B stays (the rule is specified completely and identically in five places; the 01 line is a single comment on a producer column).",
+   "final_reason": "Same column and same moment: how several FOCUS_MECHANIC_CERTS rows of one person for one certificate combine when eligibility is asked for a job interval. schema/tables/01_source_web_app.yaml:387 says 'Latest status effective for the job interval wins.' Against it: 07_CERTIFICATION_AND_ELIGIBILITY.md:183-185 (every row becomes exactly one holding), :196-197 (only ACTIVE qualifies; a static REVOKED status fails at every instant - for that row), :439-440 (any row VALID -> held, else the code-point-smallest reason), schema/tables/06_focus_snapshot_workforce.yaml:749 (the stored Reason: 'with several holding rows: VALID if any row covers'), 09_DATA_SOURCES.md:666 ('No PK: every row is a candidate holding') and :678 (holding_events are 'the only revocation source (the cert table has no revocation date)'), prompts/08:218-220 (R08.11). No SQL procedure implements either rule and 04 has no decision or lesson on it; 14_SYNTHETIC_FIXTURES has no person with an older active and a newer inactive row, so no acceptance value arbitrates. A person with an older ACTIVE row whose dates cover the job and a newer EXPIRED/REVOKED/SUSPENDED row is qualified under one reading and not under the other. Both readings sit in the schema authority (01 yaml against 06 yaml, equal rank) and nothing higher chooses; the choice decides whether a mechanic is treated as certified for real work. The R07a second reader held that 06 yaml line 749 settles it without the owner; I do not follow that: it is one rank-2 line against another, and the question is one only the person who knows what the training feed's rows mean can answer. The earlier preference for B rested on repetition in lower-ranked texts. Neither schema outranks the other, so the owner must choose. Keep the interim default (b). The earlier correction changed R08.11 but left both algorithms in prompt 08 unchanged. An older ACTIVE holding could still produce a reusable whole-window yes despite a later SUSPENDED status. Apply one conditional rule to both paths before SS-01's containment test. Clipping, reuse of a correct yes and provenance need no separate change.",
    "flags": [],
    "id": "Y01-04",
    "impact": "If 'any valid record counts' is built and the feed means 'latest wins', a mechanic whose certificate was withdrawn in a newer record is assigned to certified work and the independent validator agrees (same rule), so nothing catches it. If 'latest wins' is built and the feed keeps independent history rows, qualified mechanics are withheld, pools shrink and jobs go unplaced for capacity. If engine and validator follow different files, every plan with such a person is rejected at validation.",
@@ -69380,12 +70023,18 @@
     }
    ],
    "owner_kind": "BUSINESS",
-   "owner_question": "When the certification feed holds an older active record and a newer expired, revoked, suspended or inactive record for the same mechanic and certificate, is the mechanic qualified for a job that falls inside the older record's dates? (a) Yes - every record stands on its own and any active record whose dates cover the job counts (what the eligibility rules say; recommended if the feed keeps history rows that do not cancel each other); or (b) No - the most recent record decides, so a newer non-active record cancels the older active one.",
+   "owner_question": "When the certification feed holds an older active record and a newer expired, revoked, suspended or inactive record for the same mechanic and certificate, is the mechanic qualified for a job that falls inside the older record's dates? (a) Yes - every record stands on its own and any active record whose dates cover the job counts; or (b) No - the most recent record decides, so a newer non-active record cancels the older active one.",
    "owner_ruled": "",
    "plain": "The description of the company's certification feed says the most recent status decides. The eligibility rules say every record stands on its own and the mechanic holds the certificate if any one record is active and its dates cover the job. A mechanic with an older active record and a newer expired, revoked or suspended record for the same certificate is counted as qualified under the second reading and not under the first, which changes who can be put on a crew and whether a job can be staffed. Revocations reported through the separate revocation feed are honoured under both readings.",
    "reason": "Same column, same moment (holding evaluation for a job interval). YAML 01 line 387 'Latest status effective for the job interval wins' vs 07 sections 4.1 (line 183, every row its own holding) and 8.2 (line 439, any VALID row -> held). schema/tables/06_focus_snapshot_workforce.yaml SnapshotPersonHolding (one holding per source ordinal) supports B's holding model but does not say how several rows combine. No SQL file implements it. The source has no status-effective date, so A cannot be evaluated as written.",
-   "recommend": "B",
+   "recommend": "NEITHER",
    "recomputed": "",
+   "reconciled": [
+    "P08-11",
+    "P13-08",
+    "SS-01",
+    "Y06-02"
+   ],
    "related": [],
    "ruled_as": "Y01-04",
    "ruled_kind": "final",
@@ -69400,7 +70049,7 @@
     "08"
    ],
    "status": "CONFIRMED",
-   "title": "Several certification records for one mechanic and certificate: 'the latest status wins' in the source contract, 'any valid record counts' in the eligibility rules",
+   "title": "Does a newer inactive certificate record override an older active one for the same mechanic?",
    "units": [
     "R07a",
     "Y01"
@@ -70115,7 +70764,8 @@
    "recommend": "B",
    "recomputed": "",
    "related": [
-    "Q07-04"
+    "Q07-04",
+    "ST-04"
    ],
    "ruled_as": "Y02-11",
    "ruled_kind": "final",
@@ -75541,6 +76191,68 @@
    "swept": true,
    "title": "elapsed-time thresholds and permanent window reporting in the pre-shift pipeline",
    "unit": "SR",
+   "unjudged": 0,
+   "verify_parts": 1
+  },
+  "SS": {
+   "complete": true,
+   "confirmed": 2,
+   "coverage": "Scoped check of the equivalence of whole-booking certification and interval projections, and of bounded start enumeration against D-20 using the normal S3 midnight case and a supporting S1 transfer case. Reviewed rules, schema, policy, shift examples, revocation boundaries and test expectations.",
+   "files": [
+    "docs/reference/04_DECISIONS_AND_LESSONS.md",
+    "docs/reference/07_CERTIFICATION_AND_ELIGIBILITY.md",
+    "prompts/08_CERTIFICATIONS_AND_ELIGIBILITY.md",
+    "prompts/10_CALENDARS_SHIFTS_AND_CS_WINDOWS.md",
+    "prompts/13_DUTY_LEDGER_AND_CREW_SELECTION.md",
+    "prompts/15_WHOLE_FLEET_SCHEDULER.md",
+    "prompts/30_SIMULATION_SCALE_PERFORMANCE.md",
+    "schema/tables/06_focus_snapshot_workforce.yaml"
+   ],
+   "findings": 2,
+   "judged": 2,
+   "kind": "legacy",
+   "not_covered": "No application exists for an end-to-end test. These are specification counterexamples only.",
+   "notes": "Both corrections are proposed. The S1 example illustrates another omitted opening. The reader-only SQL projection never authorizes an assignment.",
+   "partly": 0,
+   "refuted": 0,
+   "swept": true,
+   "title": "continuous qualification and coverage of feasible starts",
+   "unit": "SS",
+   "unjudged": 0,
+   "verify_parts": 1
+  },
+  "ST": {
+   "complete": true,
+   "confirmed": 4,
+   "coverage": "Checked four specific issues in the snapshot data path and retention. Compared the purge with foreign keys, procedure grants and metadata access. Checked the SQL capture order against reader parity and first-appearance evidence. Compared captured clock facts with the inference procedure under a producer update during capture.",
+   "files": [
+    "docs/reference/07_CERTIFICATION_AND_ELIGIBILITY.md",
+    "docs/reference/09_DATA_SOURCES.md",
+    "docs/reference/10_PIPELINE_AND_OPERATIONS.md",
+    "docs/reference/13_ACCEPTANCE_CATALOG.md",
+    "prompts/05_SOURCE_CONTRACTS_AND_WIP_CENSUS.md",
+    "prompts/06_SOURCE_RUNS_AND_SNAPSHOTS.md",
+    "prompts/07_WORKFORCE_AND_POOLS.md",
+    "prompts/20_PRESHIFT_PIPELINE.md",
+    "prompts/31_ACCEPTANCE_RELEASE_OPERATIONS.md",
+    "schema/roles.yaml",
+    "schema/tables/02_landing_supplemental_feeds.yaml",
+    "schema/tables/05_focus_snapshot_work.yaml",
+    "sql/ddl/05_focus_snapshot_work.sql",
+    "sql/programmability/07_workforce_eligibility.sql",
+    "sql/programmability/09_retention.sql",
+    "sql/programmability/90_roles_and_grants.sql"
+   ],
+   "findings": 4,
+   "judged": 4,
+   "kind": "legacy",
+   "not_covered": "Static review and a two-row digest example only. SQL execution and timing are separate evidence.",
+   "notes": "ST-01 and ST-02 are independent failure modes of one purge. Apply the two proposals together using static child-first statements. ST-03 concerns row order, distinct from P05-09 field order. ST-04 depends on a complete but lagging producer watermark and an observed-before-cut revision loaded later, permitted for a nonempty event feed.",
+   "partly": 0,
+   "refuted": 0,
+   "swept": true,
+   "title": "source ordering, inference and snapshot retention under load",
+   "unit": "ST",
    "unjudged": 0,
    "verify_parts": 1
   },

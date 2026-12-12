@@ -30,13 +30,24 @@
         "docs/execution/OWNER_REVIEW.md",
         "docs/execution/OPTIMIZER_TIMING_REVIEW.md",
         "docs/execution/spec_conflicts/",
-        "evidence/00/check_timing.py"
+        "evidence/00/check_timing.py",
+        "docs/execution/END_TO_END_PERFORMANCE.md",
+        "docs/execution/CONSTRAINT_OPTIMIZATION.md",
+        "docs/execution/PERFORMANCE_GRADING.md",
+        "evidence/00/performance/",
+        "docs/execution/GITLAB_DATA_PIPELINE.md"
       ],
       "interfaces": [],
       "case_results": [
-        "A-07 review complete. 1472 reports with second readings, 1412 surviving reports with 2716 primary quote matches (24 within one line) and 108 recorded absences. After judgment 859 entries stand, 63 refuted, 83 gates or tests cannot pass as written.",
-        "All 44 final and 4 third readings in resumed work folders were saved under their original IDs. No disagreement remained in the final focused check.",
-        "SR-01 reproduced. At 901 s and 1201 s the displayed minutes hide the overrun. Step targets total 900 s through app validation and 1080 s through publication."
+        "A-07 and follow-up. 1478 second-read reports in 104 units. The 1418 surviving reports have 2728 primary quote matches (24 within one line) and 108 recorded absences. 865 entries stand, 63 refuted, 83 gates or tests cannot pass as written.",
+        "44 final and 4 third readings from the earlier resumption, then 8 more final rulings in the performance review, were stored under their original IDs. After SS-01 and Y01-04 were reconciled the last check reported no disagreement.",
+        "SR-01 reproduced. At 901 s and 1201 s the displayed minutes hide the overrun. Step targets total 900 s through app validation and 1080 s through publication.",
+        "SS-01 and SS-02 reproduced. No single holding covers the cross-midnight booking. One feasible midnight start missed. 146410 small prefix comparisons agreed with direct containment.",
+        "ST-01 and ST-02 reproduced on disposable SQL. Restricted cleanup saw 0 tables. Owner preview found 3 eligible rows and apply failed with error 547.",
+        "Grading examples verified against the demonstration settings. One pre-shift cycle ready at shift start confirmed. Intraday collection is proposed.",
+        "38 isolated SnapshotEdge trials. One large ordered 1258325-row sample per path, 138.96 s JSON and 166.37 s ODBC, same checked digest. Synthetic only.",
+        "ST-04 replicated. Split transaction inferred team B from a captured team A. A pinned transaction kept team A. Collecting from the latest observed timestamp missed a late event, and endpoint snapshots missed a temporary inspection hold.",
+        "Python-only transfer job verified 5000 JSON rows using pymssql without pyodbc. Restricted login, zero rows after rollback. teradatasql import succeeded."
       ],
       "commands": [
         "python tools/schema_tool.py check   (specification root; OK: 186 tables, 2304 columns)",
@@ -53,7 +64,12 @@
         "python3 docs/execution/spec_conflicts/tools/consolidate.py reliability",
         "python3 docs/execution/spec_conflicts/tools/meta.py",
         "python3 docs/execution/spec_conflicts/tools/consolidate.py render docs/execution",
-        "python3 -I evidence/00/check_timing.py   (policy arithmetic and SR-01 examples only)"
+        "python3 -I evidence/00/check_timing.py   (policy arithmetic and SR-01 examples only)",
+        "python3 -I evidence/00/performance/check_windows.py",
+        "python3 -I evidence/00/performance/check_grading.py",
+        "python3 -I evidence/00/performance/summarize.py",
+        "Disposable SQL probes and recorded conditions in evidence/00/performance/README.md",
+        "python3 -I evidence/00/performance/python_job_probe.py disposable-setup   (isolated Python environment and fresh local disposable SQL instance only)"
       ],
       "evidence": [
         "evidence/00/REPORT.md",
@@ -63,13 +79,20 @@
         "docs/execution/SPEC_CONFLICTS.md",
         "docs/execution/spec_conflicts/out/consistency/POST_SQ.md",
         "docs/execution/OPTIMIZER_TIMING_REVIEW.md",
-        "evidence/00/check_timing.py"
+        "evidence/00/check_timing.py",
+        "docs/execution/END_TO_END_PERFORMANCE.md",
+        "docs/execution/CONSTRAINT_OPTIMIZATION.md",
+        "docs/execution/PERFORMANCE_GRADING.md",
+        "evidence/00/performance/",
+        "docs/execution/GITLAB_DATA_PIPELINE.md"
       ],
       "remaining_gaps": [
         "A-07 review delivered. The owner decides whether to release stage 01 or authorize specific corrections first. See docs/execution/OWNER_REVIEW.md for the 10 register questions and defaults.",
         "52 questions for the owner from the brief of 2026-12-04 are open, each with a default in force (docs/execution/BRIEF_RECONCILIATION.md; the first twenty are in PROGRESS.md).",
         "Five open items for the owner from the economics addendum of 2026-12-04 (BA-1 to BA-5 in docs/execution/BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md section 8; repeated in PROGRESS.md), each with a default in force.",
-        "The 15-minute engineering goal is unmeasured. Requires the rebuilt loader, optimizer and independent validator on representative cuts. See A-09."
+        "The 15-minute engineering goal is unmeasured. Requires the rebuilt loader, optimizer and independent validator on representative cuts. See A-09.",
+        "The live bottleneck and impact of intraday collection remain unmeasured. Need producer change history, review identities and score approval before official use. See A-10 and A-11.",
+        "A-12 GitLab route, company SQL and Teradata access, enterprise TLS and authorization remain untested. Reconcile the stage 01 dependency list and stage 03 driver defaults."
       ]
     },
     "01": {

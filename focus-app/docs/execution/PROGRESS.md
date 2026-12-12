@@ -8,7 +8,15 @@ same day in [`BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md`](BRIEF_ADDENDUM_2026-12-04
 
 ## Current stage: 00 — READ FIRST (fixture_verified); stage 01 not started — build paused by the owner (A-07)
 
-## Last session (2026-12-12) — review complete, awaiting owner release
+## Last session (2026-12-12) — performance and grading review
+
+- The owner confirmed [one pre-shift production cycle ready at shift start](PERFORMANCE_GRADING.md). Keep [intraday changes](PERFORMANCE_GRADING.md#capture-the-changes-that-explain-a-miss) separate from scheduling, dispatch authorization and final grading. The existing design covers custom periods through 400 days. Live policy, roles and feed readiness remain open.
+- Reviewed [all 33 constraint groups](CONSTRAINT_OPTIMIZATION.md) and added [six findings](END_TO_END_PERFORMANCE.md). Checked 1,478 reports in 104 units. All have second readings. The 1,418 surviving reports have 2,728 matching primary quotes, 24 within one line, and 108 recorded absences. The [register](SPEC_CONFLICTS.md) has 865 standing entries (10 owner, 601 behavior, 254 editorial), 63 refuted and 83 impossible gates or tests. Rounds 6 and 7 reconciled SS-01 with Y01-04. All eight final rulings in this follow-up were saved correctly.
+- Ran all twelve SQL smoke tests and [synthetic experiments](../../evidence/00/performance/README.md). Writing and verifying 1,258,325 synthetic edges took 138.96 s with JSON and 166.37 s with ODBC. Reproduced two cleanup failures, a team-inference race, two intraday collection gaps and two qualification and search counterexamples. No live timings or application runs.
+- [GitLab and Python](GITLAB_DATA_PIPELINE.md) is the preferred transfer route. In a fresh job process with no `pyodbc`, a restricted login verified 5,000 JSON rows with `pymssql` and rolled back to zero. `teradatasql` imported. No company or GitLab access tested.
+- Next work after owner release is to instrument every handoff and compare component timings with full cut-to-ready runs under identical constraints. The [owner list](OWNER_REVIEW.md) covers the existing release decision. A-07 remains in force. No specification or application changes.
+
+## Earlier review (2026-12-12) — initial register delivered
 
 - Completed [the register](SPEC_CONFLICTS.md) and the [consolidated owner list](OWNER_REVIEW.md). Recovered the
   missing report inputs, confirmed SM-01/P15-18 was already settled, reconciled the six other cases, and added
