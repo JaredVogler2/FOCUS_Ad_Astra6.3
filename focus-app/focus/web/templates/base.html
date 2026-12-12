@@ -1,0 +1,50 @@
+{% set root = request.script_root %}
+{% macro icon(name) -%}
+<svg class="icon" aria-hidden="true" focusable="false" width="20" height="20">
+  <use href="{{ root }}/static/icons.svg?v=1#{{ name }}"></use>
+</svg>
+{%- endmacro %}
+<!doctype html>
+<html lang="en" data-layout="{{ layout }}" data-page="{{ page }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="focus-base" content="{{ root }}">
+  <meta name="focus-site-tz" content="{{ site_tz }}">
+  {% if csrf_token %}<meta name="focus-csrf" content="{{ csrf_token }}">{% endif %}
+  <title>{% block title %}FOCUS Manufacturing Scheduling{% endblock %}</title>
+  <link rel="icon" href="{{ root }}/static/mark.svg?v=1" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ root }}/static/css/focus.css?v=1">
+  {% block scripts %}{% endblock %}
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="frame masthead-row">
+      <a class="brand" href="{{ root }}/" aria-label="FOCUS home">
+        <img src="{{ root }}/static/mark.svg?v=1" alt="" width="36" height="36">
+        FOCUS
+      </a>
+      <span class="zone">{{ icon('clock') }}{{ site_tz | replace('_', ' ') }}</span>
+      <nav class="tools" aria-label="Account and help">
+        <a href="{{ root }}/api/docs">{{ icon('book') }}API reference</a>
+        {% if identity and identity.authenticated %}
+        <span class="identity">{{ icon('person') }}{{ identity.display_name or identity.persona or 'Signed in' }}</span>
+        {% if demo %}
+        <form method="post" action="{{ root }}/auth/logout">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button class="text-button" type="submit">{{ icon('exit') }}Sign out</button>
+        </form>
+        {% endif %}
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+  {% if demo %}
+  <div class="demo" role="note">
+    <div class="frame">{{ icon('info') }}<span>DEMONSTRATION: invented fixture data and demo personas, not real people or live feeds.</span></div>
+  </div>
+  {% endif %}
+  {% block main %}{% endblock %}
+</body>
+</html>

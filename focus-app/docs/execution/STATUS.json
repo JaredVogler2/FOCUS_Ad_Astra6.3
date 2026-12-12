@@ -366,15 +366,145 @@
     },
     "03": {
       "title": "Runtime host, configuration, identity and security baseline",
-      "status": "not_started",
-      "fixture_verified": false,
+      "status": "fixture_verified",
+      "fixture_verified": true,
       "live_verified": false,
-      "changed_paths": [],
-      "interfaces": [],
-      "case_results": [],
-      "commands": [],
-      "evidence": [],
-      "remaining_gaps": []
+      "changed_paths": [
+        "focus/cli.py",
+        "focus/commands.py",
+        "focus/calendar.py",
+        "focus/runtime.py",
+        "focus/preflight.py",
+        "focus/clock.py",
+        "focus/web/",
+        "focus/mcp/",
+        "app.py",
+        "README.md",
+        "pyproject.toml",
+        "tools/check_imports.py",
+        "tests/unit/",
+        "tests/integration/test_host.py",
+        "docs/execution/",
+        "evidence/03/"
+      ],
+      "interfaces": [
+        "focus.web.app.create_app and serve",
+        "focus.runtime.build_services, Services, FixtureRepositories",
+        "focus.preflight.preflight",
+        "focus.web.security, operations, envelope, openapi, routes and api",
+        "focus.mcp.catalog, server, stdio",
+        "CLI serve, mcp-catalog, mcp-stdio"
+      ],
+      "case_results": [
+        {
+          "case": "A01",
+          "expected": "Process live, no publication readiness",
+          "observed": "Live 200, ready 503 NO_SOURCE_RUN and NO_ACCEPTED_PLAN",
+          "pass": true,
+          "evidence": "evidence/03/ready.json"
+        },
+        {
+          "case": "A02",
+          "expected": "Pure import and safe factory",
+          "observed": "Module walk and app creation passed",
+          "pass": true,
+          "evidence": "evidence/03/imports.json"
+        },
+        {
+          "case": "A68 groundwork",
+          "expected": "Scope before read, server-owned grants, CSRF and replay",
+          "observed": "Injected enqueue and negative controls passed",
+          "pass": true,
+          "evidence": "evidence/03/gate.txt"
+        },
+        {
+          "case": "A163",
+          "expected": "Trust only configured identities",
+          "observed": "Simulated provider tests passed",
+          "pass": true,
+          "evidence": "evidence/03/gate.txt"
+        },
+        {
+          "case": "A164",
+          "expected": "One environment authority",
+          "observed": "Static and settings tests passed",
+          "pass": true,
+          "evidence": "evidence/03/gate.txt"
+        },
+        {
+          "case": "Browser",
+          "expected": "Role session and responsive pages",
+          "observed": "Four viewports without errors",
+          "pass": true,
+          "evidence": "evidence/03/browser.json"
+        }
+      ],
+      "commands": [
+        {
+          "cmd": "python -m pytest -q tests/unit/test_settings.py tests/unit/test_import_safety.py tests/unit/test_security.py tests/unit/test_registry.py tests/unit/test_envelope.py tests/integration/test_host.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m focus.cli preflight --role web",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/check_imports.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m focus.cli mcp-catalog",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m ruff check .",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m focus.cli serve --bind 127.0.0.1 --port 5055",
+          "exit": 0
+        },
+        {
+          "cmd": "curl -s http://127.0.0.1:5055/health/live",
+          "exit": 0
+        },
+        {
+          "cmd": "curl -s -o evidence/03/ready.json -w \"%{http_code}\" http://127.0.0.1:5055/health/ready",
+          "exit": 0
+        },
+        {
+          "cmd": "curl --fail -s http://127.0.0.1:5055/api/v1/openapi.json | python -m json.tool",
+          "exit": 0
+        },
+        {
+          "cmd": "python evidence/03/check_browser.py",
+          "exit": 0
+        }
+      ],
+      "evidence": [
+        "evidence/03/REPORT.md",
+        "evidence/03/browser.json",
+        "evidence/03/check_browser.py",
+        "evidence/03/gate.txt",
+        "evidence/03/imports.json",
+        "evidence/03/landing.png",
+        "evidence/03/lint.txt",
+        "evidence/03/live.json",
+        "evidence/03/mcp-catalog.json",
+        "evidence/03/openapi.json",
+        "evidence/03/phone.png",
+        "evidence/03/preflight.json",
+        "evidence/03/ready.json",
+        "evidence/03/tests.txt"
+      ],
+      "remaining_gaps": [
+        "In-memory fixture repository only. No approved company connections or deployed host.",
+        "Readiness screen only. Full planning, grading, retention and dispatch remain outstanding."
+      ]
     },
     "04": {
       "title": "SQL Server persistence: schema, migrations, roles, repositories",

@@ -12,6 +12,10 @@ The post-review instruction to incorporate the findings is recorded in [A-13 to 
 See the [build plan](BUILD_PLAN.md) and [application setup](../../README.md).
 Read earlier statements about the pause and absence of code as the history of stage 00.
 
+### Stage 03 fixture verified
+
+[Web host report](../../evidence/03/REPORT.md). A real local Waitress process returned live and correctly refused readiness with no source or plan. 509 tests and the browser flow at four widths passed. Settings, test personas, role checks and APIs use fixture inputs. The public registry has three operations and the 286 remaining rule consumers are tracked. The UI is a readiness view only.
+
 ### Stage 02 fixture verified
 
 [Domain report](../../evidence/02/REPORT.md). 149 domain tests passed, 380 total. A04 and A90 identity checks, the golden digest, DST examples and pure import passed. The 50-line identity test does not measure scheduling performance. Future stages own the remaining snapshot sections, service implementations and the actual plan and evaluation runs. The Python reference precedes any Rust wheel.

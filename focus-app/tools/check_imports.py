@@ -1,15 +1,18 @@
-"""Exercise the public imports in a fresh CPython process (A02 groundwork)."""
+"""Exercise all package imports and the Flask factory in a fresh CPython process."""
 
+import _signal
 import _thread
+import importlib
 import json
 import os
+import pkgutil
 import sys
 import sysconfig
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGETS = ("focus", "app", "focus.cli")
-LAZY = {"pyodbc", "pymssql", "teradatasql", "ortools", "playwright"}
+LAZY = {"pyodbc", "pymssql", "teradatasql", "ortools", "playwright", "httpx", "requests", "aiohttp"}
 # Flask, Werkzeug, Jinja and their runtime dependencies (including Windows).
 WEB = {"flask", "werkzeug", "jinja2", "blinker", "click", "itsdangerous", "markupsafe", "colorama"}
 WRITE_FLAGS = os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC | os.O_APPEND
@@ -84,6 +87,13 @@ def probe() -> None:
     original_path = sys.path
     entries = sys.path.copy()
     violations = {f"already_imported:{name}" for name in TARGETS if name in before}
+    read_roots = (
+        ROOT / "focus",
+        ROOT / "__pycache__",
+        ROOT / "fixtures" / "policies",
+        Path(sys.base_prefix, "DLLs").resolve(),
+        *(Path(paths[key]).resolve() for key in ("purelib", "platlib", "stdlib", "platstdlib")),
+    )
 
     def deny(reason: str) -> None:
         # Retain attempts even if imported code catches PermissionError/ImportError.
@@ -98,23 +108,42 @@ def probe() -> None:
                 raise ImportError(package)
 
     def audit(event, args):
-        if event == "open" and args[2] & WRITE_FLAGS:
-            deny("file_write")
+        if event == "open":
+            filename, _, flags = args
+            if flags & WRITE_FLAGS:
+                deny("file_write")
+            if not isinstance(filename, int):
+                source = Path(os.fsdecode(filename)).resolve()
+                if source != ROOT / "app.py" and not any(
+                    source.is_relative_to(root) for root in read_roots
+                ):
+                    deny("external_read")
         if event in BLOCKED_EVENTS or event.startswith("socket."):
             deny(event)
 
     def profile(frame, event, arg):
         if event == "c_call" and arg in (_thread.start_new_thread, _thread.start_new):
             deny("thread_start")
+        if event == "c_call" and arg is _signal.signal:
+            deny("signal_handler")
         if sys.path is not original_path or sys.path != entries:
             deny("sys.path")
 
     sys.meta_path.insert(0, LazyGuard())
     sys.addaudithook(audit)
     sys.setprofile(profile)
+    modules = []
+    factory_checked = False
     try:
         for name in TARGETS:
-            __import__(name)
+            importlib.import_module(name)
+        for info in pkgutil.walk_packages(sys.modules["focus"].__path__, "focus."):
+            name = info.name
+            importlib.import_module(name)
+            modules.append(name)
+        name = "focus.web.app.create_app"
+        importlib.import_module("focus.web.app").create_app()
+        factory_checked = True
     except (ImportError, OSError, RuntimeError, SyntaxError, SystemExit, ValueError) as exc:
         # Do not echo exception details, connection strings or application output.
         if not violations:
@@ -127,10 +156,14 @@ def probe() -> None:
             violations.add(f"unexpected_module:{name}")
     for name in LAZY & sys.modules.keys():
         violations.add(f"eager_import:{name}")
-    print(json.dumps(sorted(violations)))
+    print(
+        json.dumps(
+            {"violations": sorted(violations), "modules": modules, "factory_checked": factory_checked}
+        )
+    )
 
 
-def check() -> list[str]:
+def check() -> dict:
     import subprocess
 
     # -B suppresses the interpreter's own bytecode writes. -E/-s keep user
@@ -145,25 +178,29 @@ def check() -> list[str]:
             timeout=30,
             check=True,
         )
-        violations = json.loads(child.stdout)
-        if isinstance(violations, list) and all(isinstance(item, str) for item in violations):
-            return violations
-        return ["probe_failed"]
+        report = json.loads(child.stdout)
+        if (
+            isinstance(report, dict)
+            and isinstance(report.get("violations"), list)
+            and (report["violations"] or report.get("factory_checked") is True)
+        ):
+            return report
     except (OSError, subprocess.SubprocessError, ValueError):
-        return ["probe_failed"]
+        pass
+    return {"violations": ["probe_failed"]}
 
 
 def main() -> int:
-    violations = check() if len(sys.argv) == 1 else ["unexpected_arguments"]
+    report = check() if len(sys.argv) == 1 else {"violations": ["unexpected_arguments"]}
     result = {
         "schema_version": 1,
         "command": "check_imports",
-        "status": "error" if violations else "ok",
+        "status": "error" if report["violations"] else "ok",
         "targets": TARGETS,
-        "violations": violations,
+        **report,
     }
     print(json.dumps(result, sort_keys=True))
-    return int(bool(violations))
+    return int(bool(report["violations"]))
 
 
 if __name__ == "__main__":

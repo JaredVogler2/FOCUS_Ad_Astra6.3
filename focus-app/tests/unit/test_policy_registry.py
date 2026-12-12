@@ -123,6 +123,18 @@ def test_every_key_has_one_consumer_module_that_reads_it(record_property):
     for name, key, _, consumer in registry_rows():
         reader = "focus/gridiron/policy.py" if name == LEAGUE else consumer
         assert reads[key] <= {reader}, (key, reader, reads[key])
+        # A calendar zone and operation declarations are needed before the full
+        # calendar (10) and pagination/cache consumers (26). Track by feature.
+        later = {
+            "focus/calendar.py": "10",
+            "focus/web/operations.py": "26",
+            "focus/web/security.py": "21",
+        }
+        if consumer in later and not reads[key]:
+            register = json.loads((ROOT / "docs/execution/STATUS.json").read_text(encoding="utf-8"))
+            assert not register["stages"][later[consumer]]["fixture_verified"], key
+            pending.append(key)
+            continue
         if not consumer.endswith(".py") or not (ROOT / consumer).is_file():
             # The SQL procedures and UI tests need integration checks when those stages land.
             pending.append(key)

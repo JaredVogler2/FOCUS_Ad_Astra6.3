@@ -1,0 +1,37 @@
+{
+  "browser": "156.0.8078.79",
+  "results": [
+    {
+      "width": 1390,
+      "height": 940,
+      "layout_switch": true,
+      "scoped_login_logout": true,
+      "api_docs": true,
+      "errors": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "layout_switch": true,
+      "scoped_login_logout": true,
+      "api_docs": true,
+      "errors": []
+    },
+    {
+      "width": 768,
+      "height": 980,
+      "layout_switch": true,
+      "scoped_login_logout": true,
+      "api_docs": true,
+      "errors": []
+    },
+    {
+      "width": 320,
+      "height": 780,
+      "layout_switch": true,
+      "scoped_login_logout": true,
+      "api_docs": true,
+      "errors": []
+    }
+  ]
+}

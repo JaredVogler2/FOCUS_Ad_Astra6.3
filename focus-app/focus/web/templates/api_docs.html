@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}API reference · FOCUS Manufacturing Scheduling{% endblock %}
+{% block main %}
+<main class="frame" id="main" tabindex="-1" aria-busy="false">
+  <div class="workspace-heading">
+    <div>
+      <p class="eyebrow">FOCUS Manufacturing Scheduling</p>
+      <h1>API reference</h1>
+      <p>Open the schema to inspect parameters, responses and access requirements.</p>
+    </div>
+    <a class="button primary" href="{{ root }}/api/v1/openapi.json">OpenAPI 3.1 {{ icon('arrow') }}</a>
+  </div>
+  <div class="surface table-panel" tabindex="0" role="region" aria-label="API operations">
+    <table>
+      <caption class="sr-only">Registered API operations and required grants</caption>
+      <thead><tr>
+        <th scope="col">Operation</th><th scope="col">Method</th><th scope="col">Path</th>
+        <th scope="col">Access</th><th scope="col">Success</th>
+      </tr></thead>
+      <tbody>
+        {% for op in operations %}
+        <tr>
+          <th scope="row"><code>{{ op.name }}</code></th>
+          <td><span class="verb">{{ op.method }}</span></td>
+          <td><code>{{ root }}/api/v1{{ op.path }}</code></td>
+          <td>{% if op.grants is none %}Public{% elif op.grants %}{{ op.grants | sort | join(', ') }}{% else %}Authenticated{% endif %}</td>
+          <td>{{ op.success_status }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="footnote">Commands require a signed-in session, a JSON body and a valid <code>X-CSRF-Token</code> header.</p>
+</main>
+{% endblock %}

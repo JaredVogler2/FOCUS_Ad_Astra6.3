@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Request error · FOCUS{% endblock %}
+{% block main %}
+<main class="frame" id="main" tabindex="-1" aria-busy="false">
+  <section class="surface error-panel" role="alert">
+    <p class="eyebrow">{{ status_code }} · {{ error.code }}</p>
+    <h1>We couldn’t open this page</h1>
+    <p>{{ error.message }}</p>
+    {% if g.request_id %}<p>Request ID <code>{{ g.request_id }}</code></p>{% endif %}
+    <a class="button primary" href="{{ root }}/">{{ icon('home') }}Return to FOCUS</a>
+  </section>
+</main>
+{% endblock %}

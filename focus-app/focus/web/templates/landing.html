@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block scripts %}
+  <script type="module" src="{{ root }}/static/js/landing.js?v=1"></script>
+{% endblock %}
+{% block main %}
+<main class="frame" id="main" tabindex="-1" aria-busy="true">
+  {% block introduction %}
+  <section class="launch surface" aria-labelledby="welcome">
+    <div class="hero">
+      <img class="airframe" src="{{ root }}/static/airframe.svg?v=1" alt="">
+      <div class="hero-copy">
+        <div class="eyebrow">Aircraft final assembly</div>
+        <h1 id="welcome">FOCUS Manufacturing Scheduling</h1>
+        <p>Check the latest shift plan and delivery forecast across the aircraft in production.</p>
+        <a class="button primary" href="{{ root }}/dashboard">Open scheduling workspace {{ icon('arrow') }}</a>
+      </div>
+    </div>
+    {% if demo and personas and not identity.authenticated %}
+    <form class="signin" method="post" action="{{ root }}/auth/demo-login" aria-labelledby="signin-title">
+      <div class="signin-copy">
+        <span class="symbol">{{ icon('person') }}</span>
+        <div>
+          <h2 id="signin-title">Demo sign-in</h2>
+          <p>Choose a role to see its workspace.</p>
+        </div>
+      </div>
+      <input type="hidden" name="next" value="{{ next_path or root ~ '/dashboard' }}">
+      <label class="sr-only" for="persona">Demo persona</label>
+      <select id="persona" name="persona" required>
+        {% set names = {
+          'manager': 'Manager', 'lead-prod-a': 'Team lead · PROD-A', 'lead-prod-b': 'Team lead · PROD-B',
+          'mechanic-a05': 'Mechanic · PROD-A', 'ie': 'Industrial engineering', 'supply': 'Supply chain',
+          'quality': 'Quality assurance', 'excusal': 'Excusal reviewer', 'operator': 'Operator',
+          'gr-player': 'Gridiron player', 'gr-lead': 'Gridiron team lead'
+        } %}
+        {% for persona in personas %}
+        <option value="{{ persona }}">{{ names.get(persona, persona) }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="button primary">Sign in {{ icon('enter') }}</button>
+    </form>
+    {% endif %}
+  </section>
+  {% endblock %}
+  <section class="publication" aria-labelledby="readiness-heading">
+    <div class="section-heading">
+      <h2 id="readiness-heading">Publication status</h2>
+      <p id="context-time" aria-live="polite"></p>
+      <button type="button" class="text-button" id="refresh">{{ icon('refresh') }}Refresh</button>
+    </div>
+    <div class="readiness-grid" id="readiness" aria-busy="true" aria-live="polite">
+      {% for key, label, glyph in [
+        ('source', 'Source run', 'source'), ('EXECUTABLE', 'Accepted executable plan', 'plan'),
+        ('FORECAST', 'Accepted forecast plan', 'forecast'), ('policy', 'Policy', 'shield')
+      ] %}
+      <article class="surface metric" data-metric="{{ key }}">
+        <h3>{{ icon(glyph) }}{{ label }}</h3>
+        <p class="metric-value"></p>
+        <p class="metric-detail"></p>
+      </article>
+      {% endfor %}
+    </div>
+    <section id="context-state" data-state="loading" role="status">
+      <p>Checking publication status…</p>
+    </section>
+    <noscript><p>Enable JavaScript to check publication status.</p></noscript>
+  </section>
+</main>
+<nav class="layout-chooser" aria-label="Workspace layout">
+  <a href="{{ root }}/dashboard"{% if page != 'landing' and layout == 'ios' %} aria-current="page"{% endif %}>{{ icon('tiles') }}New iOS Design</a>
+  <a href="{{ root }}/dashboard/classic"{% if page != 'landing' and layout == 'classic' %} aria-current="page"{% endif %}>{{ icon('rows') }}Classic View</a>
+</nav>
+{% endblock %}

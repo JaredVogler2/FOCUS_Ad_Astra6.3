@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 660 260" fill="none">
+  <title>Twin-engine aircraft in front elevation</title>
+  <defs>
+    <linearGradient id="wing" x2="0" y2="1">
+      <stop stop-color="#bdeaff" stop-opacity=".74"/>
+      <stop offset=".55" stop-color="#75caff" stop-opacity=".42"/>
+      <stop offset="1" stop-color="#2772b7" stop-opacity=".44"/>
+    </linearGradient>
+    <linearGradient id="body" x2=".14" y2="1">
+      <stop stop-color="#e4f6ff"/>
+      <stop offset=".16" stop-color="#a5deff"/>
+      <stop offset=".56" stop-color="#5099d1"/>
+      <stop offset=".86" stop-color="#26659f"/>
+      <stop offset="1" stop-color="#154979"/>
+    </linearGradient>
+    <radialGradient id="intake">
+      <stop offset=".36" stop-color="#0e365c"/>
+      <stop offset=".72" stop-color="#21578b"/>
+      <stop offset=".94" stop-color="#0e3558"/>
+      <stop offset="1" stop-color="#a8dbf9"/>
+    </radialGradient>
+    <path id="blade" d="M-1.2-5Q-3-12-11-18.8L-7-20.6Q-.6-15 .8-5Z" fill="#77b4e1" fill-opacity=".72" stroke="#bfebff" stroke-width=".45"/>
+    <g id="fan">
+      <use xlink:href="#blade"/>
+      <use xlink:href="#blade" transform="rotate(18)"/>
+      <use xlink:href="#blade" transform="rotate(36)"/>
+      <use xlink:href="#blade" transform="rotate(54)"/>
+      <use xlink:href="#blade" transform="rotate(72)"/>
+    </g>
+    <g id="engine" stroke="#b6e7ff">
+      <circle r="27.5" fill="url(#body)" stroke-width="1.2"/>
+      <circle r="24.4" fill="#112e52" stroke-width=".8"/>
+      <circle r="22.1" fill="url(#intake)" stroke="#7bbcee" stroke-width=".6"/>
+      <use xlink:href="#fan"/>
+      <use xlink:href="#fan" transform="rotate(90)"/>
+      <use xlink:href="#fan" transform="rotate(180)"/>
+      <use xlink:href="#fan" transform="rotate(270)"/>
+      <circle r="5.4" fill="#174577" stroke-width=".8"/>
+      <path d="M-1 0a1.4 1.4 0 1 0 2.7 1Q2-3-2-4" stroke-width="1.4"/>
+    </g>
+    <g id="wheel" fill="#0e3153" stroke="#89c2ee" stroke-width=".85">
+      <rect width="8" height="21" rx="3.5"/>
+      <path d="M2 2v17m4 0V2" opacity=".46"/>
+    </g>
+    <g id="half" stroke-linejoin="round">
+      <!-- Horizontal stabilizer, wing and flap tracks -->
+      <path d="m313 111-112-21 4 4 106 31" fill="url(#wing)"/>
+      <path d="M298 113 224 97m4 0-4-3" stroke-width=".65"/>
+      <path d="m201 91-4-4" stroke="#d4f5ff" stroke-width="1.6"/>
+      <path d="M320 162Q212 142 91 110Q48 99 16 75q17 22 68 39 83 27 215 65l21-1Z" fill="url(#wing)" stroke-width="1.3"/>
+      <g stroke-width=".75">
+        <path d="M302 163Q115 120 48 96M300 173 172 137 71 109"/>
+        <path d="m92 111 3 6m20-1 3 7m25-1 4 10m16-4 5 11m35-1 5 13m28-7 4 16m30-11 4 21"/>
+        <path d="m113 117 4 13 2-11m23 5 6 16 1-14m72 18 5 21 3-19m20 6 6 21 2-18" fill="#3470a4"/>
+      </g>
+      <!-- Pylon and nacelle -->
+      <path d="M178 143q9-24 20-6l7 18" fill="url(#body)"/>
+      <use xlink:href="#engine" transform="translate(187 163)"/>
+      <!-- Gear struts and wheels -->
+      <g stroke-width="1" fill="#1f5f94">
+        <path d="m267 169 1 42h5l2-40m-1 11 18 1 4-6-22-4M291 182l-18 19v-5l12-14z"/>
+        <path d="M266 164h11v20h-11zM262 211h17v5h-17z"/>
+        <use xlink:href="#wheel" x="260" y="204"/>
+        <use xlink:href="#wheel" x="273" y="204"/>
+      </g>
+      <path d="M305 174q-5 12-15 10l-32-17" stroke-width=".8"/>
+    </g>
+    <g id="windows" fill="#143a64" stroke="#a7dcff" stroke-width=".9">
+      <path d="m327 118-13 1-3 7 17 3z"/>
+      <path d="m312 119-8 2-4 6 9-1z"/>
+      <path d="m303 121-6 4-2 5 4-3z"/>
+    </g>
+    <g id="register" stroke="#66c4ff" stroke-width="1.1">
+      <path d="M-6 0H6M0-6V6"/>
+    </g>
+  </defs>
+  <g stroke="#7bc9ff" stroke-width=".8" opacity=".47">
+    <path d="M18 63V37h624v26M18 75v122m624 0V75M330 6v243M36 144h588M187 85v122m286 0V85" stroke-dasharray="4 5"/>
+    <path d="M14 37h632M14 41l8-8m616 8 8-8M52 226h556M187 201v40m286 0v-40M187 238h286m-290 4 8-8m278 8 8-8"/>
+    <circle cx="330" cy="144" r="88" stroke-dasharray="2 5"/>
+    <circle cx="330" cy="144" r="102" opacity=".55"/>
+    <circle cx="187" cy="163" r="36" stroke-dasharray="6 5"/>
+    <circle cx="473" cy="163" r="36" stroke-dasharray="6 5"/>
+  </g>
+  <g stroke="#b0e4ff" stroke-width="1.15" stroke-linejoin="round">
+    <path d="M316 125 328 24h4l12 101Z" fill="url(#wing)"/>
+    <path d="M330 25v101m-3-80h6m-8 19h10m-12 21h14" stroke-width=".65"/>
+    <use xlink:href="#half"/>
+    <use xlink:href="#half" transform="translate(660) scale(-1 1)"/>
+    <path d="M327 179v39h6v-39m-12 22h18m-14 10h10" fill="#3779ae"/>
+    <use xlink:href="#wheel" transform="translate(322 210) scale(.8 .72)"/>
+    <use xlink:href="#wheel" transform="translate(331.6 210) scale(.8 .72)"/>
+    <!-- Nose shell and radome -->
+    <path d="M330 102q37 0 39 39 0 26-12 39-10 10-27 10t-27-10q-12-13-12-39 2-39 39-39Z" fill="url(#body)"/>
+    <g stroke-width=".7">
+      <path d="M296 132q34-9 68 0m-72 17q38 34 76 0M304 181q26 11 52 0"/>
+      <path d="M309 144q4-11 21-11t21 11q6 25-21 26t-21-26Z" fill="#9bd8ff" fill-opacity=".14"/>
+      <path d="m293 141-4 3m78-3 4 3m-70 15-10 1m68-1 10 1M330 98v-6"/>
+    </g>
+    <use xlink:href="#windows"/>
+    <use xlink:href="#windows" transform="translate(660) scale(-1 1)"/>
+  </g>
+  <g opacity=".74">
+    <use xlink:href="#register" x="18" y="75"/>
+    <use xlink:href="#register" x="642" y="75"/>
+    <use xlink:href="#register" x="53" y="226"/>
+    <use xlink:href="#register" x="607" y="226"/>
+    <use xlink:href="#register" x="330" y="238"/>
+  </g>
+</svg>

@@ -112,8 +112,14 @@ def test_interpreter_failure(monkeypatch, capsys):
     assert json.loads(capsys.readouterr().out)["code"] == "INTERPRETER_UNSUPPORTED"
 
 
-def test_unavailable_wsgi():
-    responses = []
-    result = app.app({}, lambda status, headers: responses.append(status))
-    assert responses == ["503 Service Unavailable"]
-    assert json.loads(b"".join(result))["status"] == "unavailable"
+def test_wsgi_host_shows_no_data():
+    client = app.app.test_client()
+    assert client.get("/health/live").json["status"] == "live"
+    assert client.get("/health/ready").status_code == 503
+
+
+def test_cli_host_options_and_catalog():
+    assert run("serve --port 0", 2)["code"] == "INVALID_ARGUMENTS"
+    assert run("serve --bind not-an-address", 2)["code"] == "INVALID_ARGUMENTS"
+    assert run("mcp-catalog --persona missing", 2)["code"] == "INVALID_ARGUMENTS"
+    assert {t["name"] for t in run("mcp-catalog")["tools"]} == {"get_context", "get_run"}

@@ -9,6 +9,9 @@ from focus.codec import canonical_bytes
 
 COMMANDS: dict[str, str] = {
     "status": "focus.commands:status",
+    "serve": "focus.commands:serve",
+    "mcp-stdio": "focus.commands:mcp_stdio",
+    "mcp-catalog": "focus.commands:mcp_catalog",
     "policy": "focus.commands:policy",
     "preflight": "focus.commands:preflight",
 }
@@ -48,6 +51,9 @@ def main(argv: list[str] | None = None) -> int:
     except Exception:  # noqa: BLE001 - isolate failures at the CLI boundary
         # A handler failure must never send settings or a traceback to the caller.
         result = {"status": "error", "code": "COMMAND_FAILED"}
+    if command == "mcp-stdio" and result is None:
+        # JSON-RPC owns stdout for the complete lifetime of this transport.
+        return 0
     try:
         code = _EXIT[result["status"]]
         payload = canonical_bytes({**result, **envelope})

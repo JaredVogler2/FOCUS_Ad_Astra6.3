@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import argparse
-import sys
+import ipaddress
 from collections import Counter
 from functools import wraps
 
@@ -125,41 +125,66 @@ def preflight(argv):
     parser.add_argument("--role", choices=ROLES, default="web")
     parser.add_argument("--probe-sql", action="store_true")
     args = parser.parse_args(argv)
-    settings, policies = _configured()
-    supported = sys.implementation.name == "cpython" and sys.version_info[:2] == (3, 12)
-    checks = [
-        {
-            "check": "interpreter",
-            "status": "PASS" if supported else "FAIL",
-            "version": sys.version.split()[0],
-        },
-        {"check": "settings", "status": "PASS"},
-        {
-            "check": "ignored",
-            "status": "WARN" if settings.ignored or settings.obsolete_keys else "PASS",
-            "ignored": settings.ignored,
-            "obsolete": settings.obsolete_keys,
-        },
-        {"check": "session_secret", "status": "WARN" if settings.session_secret_ephemeral else "PASS"},
-        {
-            "check": "policies",
-            "status": "PASS",
-            "live_decisions_pending": [g.code for g in policies.live_gaps()],
-        },
-    ]
-    result = {
-        "status": "ok",
-        "role": args.role,
-        "mode": settings.mode,
-        "checks": checks,
-        "scope": "configuration",
-        "sql_driver": settings.sql_driver,
-        "live_verified": False,
-    }
-    if not supported:
-        result.update(status="error", code="INTERPRETER_UNSUPPORTED")
-    elif args.probe_sql:
-        result.update(status="unavailable", code="SQL_PROBE_UNAVAILABLE")
-    elif settings.mode == "live":
-        result.update(status="blocked", code="LIVE_CHECKS_PENDING")
-    return result
+    from focus.preflight import preflight as inspect_role
+
+    return inspect_role(args.role, probe_sql=args.probe_sql).as_dict()
+
+
+@_guard
+def serve(argv):
+    from focus.web.app import create_app
+    from focus.web.app import serve as listen
+
+    parser = _Parser("serve")
+    parser.add_argument("--bind")
+    parser.add_argument("--port", type=int)
+    args = parser.parse_args(argv)
+    settings = load_settings()
+    bind = settings.bind if args.bind is None else args.bind
+    port = settings.port if args.port is None else args.port
+    try:
+        if bind != "localhost":
+            ipaddress.ip_address(bind)
+    except ValueError:
+        raise InvalidArguments() from None
+    if not 1 <= port <= 65535:
+        raise InvalidArguments()
+    app = create_app(settings)
+    try:
+        listen(app, bind=bind, port=port)
+    except OSError:
+        return {"status": "error", "code": "LISTENER_UNAVAILABLE"}
+    return {"status": "served"}
+
+
+def _mcp_options(command, argv):
+    from focus.runtime import build_services
+    from focus.web.security import DEMO_PERSONAS
+
+    parser = _Parser(command)
+    parser.add_argument("--persona", choices=list(DEMO_PERSONAS))
+    args = parser.parse_args(argv)
+    services = build_services()
+    if args.persona and (
+        services.settings.mode != "fixture" or services.settings.identity_provider != "fixture"
+    ):
+        raise InvalidArguments()
+    return services, args.persona
+
+
+@_guard
+def mcp_catalog(argv):
+    from focus.mcp.catalog import catalog
+    from focus.web.operations import REGISTRY
+
+    _mcp_options("mcp-catalog", argv)
+    return {"status": "ok", **catalog(REGISTRY)}
+
+
+@_guard
+def mcp_stdio(argv):
+    from focus.mcp.stdio import run
+
+    services, persona = _mcp_options("mcp-stdio", argv)
+    if run(services, persona) != 0:
+        raise InvalidArguments()

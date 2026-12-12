@@ -1,0 +1,17 @@
+{% extends "landing.html" %}
+{% block title %}Scheduling workspace · FOCUS{% endblock %}
+{% block introduction %}
+<div class="workspace-heading">
+  <div>
+    <p class="eyebrow">Aircraft final assembly</p>
+    <h1>Scheduling workspace</h1>
+    <p id="workspace-scope"></p>
+  </div>
+  <a class="button secondary" href="{{ root }}/">{{ icon('home') }}Home</a>
+</div>
+{% if not identity.authenticated %}
+<div class="state" role="status" data-state="blocked">
+  <a href="{{ root }}/">Sign in to see your scoped views.</a>
+</div>
+{% endif %}
+{% endblock %}
