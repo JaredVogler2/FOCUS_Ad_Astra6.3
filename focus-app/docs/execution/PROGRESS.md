@@ -8,6 +8,17 @@ same day in [`BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md`](BRIEF_ADDENDUM_2026-12-04
 
 ## Current stage: 00 — READ FIRST (fixture_verified); stage 01 not started — build paused by the owner (A-07)
 
+## Session 2026-12-12 — hand-off for the next agent
+
+- Done: wrote [`CONTINUATION_FULL_REVIEW.md`](CONTINUATION_FULL_REVIEW.md), the brief a new agent reads to finish the
+  full-scale review (state, open issues, remaining order of work, commands, conventions, pitfalls). No specification
+  file, ledger entry or ruling was changed.
+- Measured: the checks in section 12 of that brief (schema check, `sc.py status`/`recheck`, `checksaved.py`, a
+  render in a scratch copy, the reconciliation packet builder in a scratch copy).
+- Found: of the seven closing-check cases, six are still open and one (SM-01/P15-18) looks settled by the last stored
+  ruling; `spec_conflicts/report_facts.json`, which the render and `meta.py` need, is not in the repository.
+- Next: section 8, phase A of the brief.
+
 ## Last session (2026-12-11)
 
 - Done:
