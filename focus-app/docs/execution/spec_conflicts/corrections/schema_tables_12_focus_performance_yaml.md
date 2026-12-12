@@ -1,4 +1,4 @@
-# Corrections proposed for `schema/tables/12_focus_performance.yaml` (8)
+# Corrections involving or referring to `schema/tables/12_focus_performance.yaml` (8)
 
 In line order. Part of the register in [`../../SPEC_CONFLICTS.md`](../../SPEC_CONFLICTS.md); the file itself: [`schema/tables/12_focus_performance.yaml`](../../../../../schema/tables/12_focus_performance.yaml). Nothing has been applied.
 

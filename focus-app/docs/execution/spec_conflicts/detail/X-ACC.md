@@ -72,7 +72,7 @@ One of the three scoring proposals still waiting for your decision has an accept
 <a id="x-acc-09"></a>
 ## X-ACC-09 — Prompt 07 claims and tests case A37 (activation caps); the catalog and the release case register give A37 to stage 13 only
 
-*editorial — no effect on what is built; final judgment: stands*
+*editorial — other effects or no operational change; final judgment: stands*
 
 The workforce stage says it proves the acceptance case 'a team of 0, 1, 2 or 10 available people may activate exactly 0, 0, 1 or 8', and it has a check for exactly that; the master case list and the release checklist name only the duty-ledger stage, which enforces the limit when crews are booked. The master list stays as it is and the workforce stage's list says it covers the pool-side calculation. Nothing in the plant changes; both stages' checks still count toward the case.
 
@@ -93,7 +93,7 @@ The workforce stage says it proves the acceptance case 'a team of 0, 1, 2 or 10 
 <a id="x-acc-10"></a>
 ## X-ACC-10 — Stage 08 lists cases A34, A41, A64 and requirement C14 as its own; the catalog's stage tags give them to other stages
 
-*editorial — no effect on what is built; final judgment: stands*
+*editorial — other effects or no operational change; final judgment: stands*
 
 The certification step lists three acceptance cases and one requirement as its own, while the acceptance list assigns them to the crew-selection step and the stand-in support steps. The certification step only checks the certificate half of each. Nothing in the plant or in any plan changes; the only effect is which stage's progress report records the result.
 
@@ -113,7 +113,7 @@ The certification step lists three acceptance cases and one requirement as its o
 <a id="x-acc-11"></a>
 ## X-ACC-11 — Scheduler stage claims the exact-cost case and the large benchmark case outright; the catalog gives them to economics and benchmark stages
 
-*editorial — no effect on what is built; final judgment: stands*
+*editorial — other effects or no operational change; final judgment: stands*
 
 The scheduler stage lists as its own the test case proving that exact dollars beat a weighted shortcut, and the large 51/100/150/300-aircraft benchmark; the acceptance register gives the first to the economics stage and the second to the later benchmark stage. The scheduler only shows part of each. Nothing in the plant changes; marking them as partial keeps the scheduler checkpoint from waiting on a benchmark that is built later.
 
@@ -140,7 +140,7 @@ The scheduler stage lists as its own the test case proving that exact dollars be
 <a id="x-acc-12"></a>
 ## X-ACC-12 — Prompt 04 claims acceptance case A98 (app cannot accept a plan) outright; the catalog and prompt 31 assign it to stages 19 and 20
 
-*editorial — no effect on what is built; third reading: stands*
+*editorial — other effects or no operational change; third reading: stands*
 
 The storage step claims the check that the web application can never approve a plan, while the acceptance list gives that check to the two plan-approval steps. The storage step does set up the database permissions behind the check, so both are true once the storage step's claim is marked as its part only; nothing in operation changes.
 
@@ -160,7 +160,7 @@ The storage step claims the check that the web application can never approve a p
 <a id="x-acc-13"></a>
 ## X-ACC-13 — Prompt 27 lists acceptance case A59 (pooled 60, not the 75 average) as its own, but the catalog and stage 31 give it to stage 22 only
 
-*editorial — no effect on what is built; final judgment: stands*
+*editorial — other effects or no operational change; final judgment: stands*
 
 One acceptance check proves that a score over several team-shifts is pooled (60) and not averaged (75), and that every screen shows the same number. The master list of checks gives it to the scoring stage only; the dashboard stage lists it as its own. Nothing computed or shown changes; the dashboard stage should list it as a screen-side follow-on, as it already does for the other scoring checks.
 
@@ -179,7 +179,7 @@ One acceptance check proves that a score over several team-shifts is pooled (60)
 <a id="x-acc-14"></a>
 ## X-ACC-14 — The requirement register assigns about 22 requirements to stages whose prompt headers do not list them (e.g. C07 at 04, C28 at 20, C50/C51 at 22)
 
-*editorial — no effect on what is built; third reading: stands*
+*editorial — other effects or no operational change; third reading: stands*
 
 The acceptance list says which build stage delivers each requirement. The instructions for several stages leave some of those requirements out of their own summary line, for example the stage that builds the database does not mention the home-team inference it is listed for. The work itself is still described in the stages, so nothing in the plant changes; the traceability report may miss a label for a stage.
 
@@ -207,7 +207,7 @@ The acceptance list says which build stage delivers each requirement. The instru
 <a id="x-acc-15"></a>
 ## X-ACC-15 — Stage headers claim requirement numbers (e.g. C59 in stages 03, 05, 06, 09, 20, 26) that the register lists under other stages only
 
-*editorial — no effect on what is built; final judgment: stands*
+*editorial — other effects or no operational change; final judgment: stands*
 
 Each stage instruction opens with the list of requirement numbers it works on, and the requirement register has a column naming the stages for each requirement. About twenty-five of those pairings appear in a stage header but not in the register. Nothing that is built, tested or stored depends on the register's stage column, so this is a bookkeeping mismatch only; one sentence saying that the register names the responsible stages, and that other stages may contribute, settles all of them the same way.
 
@@ -251,7 +251,7 @@ The acceptance list says one check (dates without a time still become local plan
 <a id="x-acc-18"></a>
 ## X-ACC-18 — Scheduler stage lists the 'task under way keeps its unfinished predecessor' case outright; the catalog gives that case to three other stages
 
-*editorial — no effect on what is built; final judgment: stands*
+*editorial — other effects or no operational change; final judgment: stands*
 
 The test case where a task already under way must still wait for an unfinished earlier task is credited in the case list to the precedence, checking and shop-floor-record stages. The scheduler stage also lists it, because it proves that its search never places the task early. That is a partial observation: the case list stays as it is and the scheduler stage's list says 'scheduler side'. Nothing in the plant, the schedule or the scores changes.
 

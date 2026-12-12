@@ -1,4 +1,4 @@
-# Corrections proposed for `prompts/23_RECOGNITION_AND_PROGRESSION.md` (12)
+# Corrections involving or referring to `prompts/23_RECOGNITION_AND_PROGRESSION.md` (12)
 
 In line order. Part of the register in [`../../SPEC_CONFLICTS.md`](../../SPEC_CONFLICTS.md); the file itself: [`prompts/23_RECOGNITION_AND_PROGRESSION.md`](../../../../../prompts/23_RECOGNITION_AND_PROGRESSION.md). Nothing has been applied.
 

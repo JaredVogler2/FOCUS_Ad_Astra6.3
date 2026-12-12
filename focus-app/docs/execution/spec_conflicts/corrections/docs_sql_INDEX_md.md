@@ -1,4 +1,4 @@
-# Corrections proposed for `docs/sql/INDEX.md` (2)
+# Corrections involving or referring to `docs/sql/INDEX.md` (2)
 
 In line order. Part of the register in [`../../SPEC_CONFLICTS.md`](../../SPEC_CONFLICTS.md); the file itself: [`docs/sql/INDEX.md`](../../../../../docs/sql/INDEX.md). Nothing has been applied.
 

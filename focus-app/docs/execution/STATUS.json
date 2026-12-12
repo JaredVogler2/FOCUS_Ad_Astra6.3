@@ -25,28 +25,51 @@
         "evidence/00/economics_addendum/recheck.py",
         "evidence/00/economics_addendum/recheck.out",
         "evidence/00/economics_addendum/spread.py",
-        "evidence/00/economics_addendum/spread.out"
+        "evidence/00/economics_addendum/spread.out",
+        "docs/execution/CONTINUATION_FULL_REVIEW.md",
+        "docs/execution/OWNER_REVIEW.md",
+        "docs/execution/OPTIMIZER_TIMING_REVIEW.md",
+        "docs/execution/spec_conflicts/",
+        "evidence/00/check_timing.py"
       ],
       "interfaces": [],
-      "case_results": [],
+      "case_results": [
+        "A-07 review complete. 1472 reports with second readings, 1412 surviving reports with 2716 primary quote matches (24 within one line) and 108 recorded absences. After judgment 859 entries stand, 63 refuted, 83 gates or tests cannot pass as written.",
+        "All 44 final and 4 third readings in resumed work folders were saved under their original IDs. No disagreement remained in the final focused check.",
+        "SR-01 reproduced. At 901 s and 1201 s the displayed minutes hide the overrun. Step targets total 900 s through app validation and 1080 s through publication."
+      ],
       "commands": [
         "python tools/schema_tool.py check   (specification root; OK: 186 tables, 2304 columns)",
         "python tools/schema_tool.py generate --check --strict   (specification root; clean)",
         "python tools/economics_seed.py --check   (specification root; current)",
         "tools/verify_sql_server.sh   (specification root, disposable SQL Server 2022; exit 0, SQL tests 01-12 passed)",
         "python3 -I focus-app/evidence/00/economics_addendum/recheck.py   (any folder; exit 0; every figure of the economics addendum recomputed from fixtures/economics/)",
-        "python3 -I focus-app/evidence/00/economics_addendum/spread.py   (any folder; rate spreads 1.8275 over 26 priced pairs, 1.5750 over the 17 with open orders, 2.1628 table-wide)"
+        "python3 -I focus-app/evidence/00/economics_addendum/spread.py   (any folder; rate spreads 1.8275 over 26 priced pairs, 1.5750 over the 17 with open orders, 2.1628 table-wide)",
+        "python3 docs/execution/spec_conflicts/tools/sc.py status",
+        "python3 docs/execution/spec_conflicts/tools/sc.py recheck",
+        "python3 docs/execution/spec_conflicts/tools/checksaved.py   (resumed work folders only)",
+        "python3 docs/execution/spec_conflicts/tools/consist.py collect",
+        "python3 docs/execution/spec_conflicts/tools/consolidate.py reconcile-select --dry",
+        "python3 docs/execution/spec_conflicts/tools/consolidate.py reliability",
+        "python3 docs/execution/spec_conflicts/tools/meta.py",
+        "python3 docs/execution/spec_conflicts/tools/consolidate.py render docs/execution",
+        "python3 -I evidence/00/check_timing.py   (policy arithmetic and SR-01 examples only)"
       ],
       "evidence": [
         "evidence/00/REPORT.md",
         "evidence/00/baseline_verify_sql_server.log",
         "evidence/00/economics_addendum/recheck.out",
-        "evidence/00/economics_addendum/spread.out"
+        "evidence/00/economics_addendum/spread.out",
+        "docs/execution/SPEC_CONFLICTS.md",
+        "docs/execution/spec_conflicts/out/consistency/POST_SQ.md",
+        "docs/execution/OPTIMIZER_TIMING_REVIEW.md",
+        "evidence/00/check_timing.py"
       ],
       "remaining_gaps": [
-        "Owner ruling A-07 (2026-12-04): the build is paused; stage 01 does not start until the owner has the complete list of the specification's internal differences (docs/execution/SPEC_CONFLICTS.md, being completed) and releases the build.",
+        "A-07 review delivered. The owner decides whether to release stage 01 or authorize specific corrections first. See docs/execution/OWNER_REVIEW.md for the 10 register questions and defaults.",
         "52 questions for the owner from the brief of 2026-12-04 are open, each with a default in force (docs/execution/BRIEF_RECONCILIATION.md; the first twenty are in PROGRESS.md).",
-        "Five open items for the owner from the economics addendum of 2026-12-04 (BA-1 to BA-5 in docs/execution/BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md section 8; repeated in PROGRESS.md), each with a default in force."
+        "Five open items for the owner from the economics addendum of 2026-12-04 (BA-1 to BA-5 in docs/execution/BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md section 8; repeated in PROGRESS.md), each with a default in force.",
+        "The 15-minute engineering goal is unmeasured. Requires the rebuilt loader, optimizer and independent validator on representative cuts. See A-09."
       ]
     },
     "01": {

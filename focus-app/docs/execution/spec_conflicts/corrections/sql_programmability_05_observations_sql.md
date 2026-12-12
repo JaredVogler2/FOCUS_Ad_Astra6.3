@@ -1,4 +1,4 @@
-# Corrections proposed for `sql/programmability/05_observations.sql` (2)
+# Corrections involving or referring to `sql/programmability/05_observations.sql` (2)
 
 In line order. Part of the register in [`../../SPEC_CONFLICTS.md`](../../SPEC_CONFLICTS.md); the file itself: [`sql/programmability/05_observations.sql`](../../../../../sql/programmability/05_observations.sql). Nothing has been applied.
 

@@ -1,4 +1,4 @@
-# Corrections proposed for `sql/programmability/07_workforce_eligibility.sql` (2)
+# Corrections involving or referring to `sql/programmability/07_workforce_eligibility.sql` (2)
 
 In line order. Part of the register in [`../../SPEC_CONFLICTS.md`](../../SPEC_CONFLICTS.md); the file itself: [`sql/programmability/07_workforce_eligibility.sql`](../../../../../sql/programmability/07_workforce_eligibility.sql). Nothing has been applied.
 

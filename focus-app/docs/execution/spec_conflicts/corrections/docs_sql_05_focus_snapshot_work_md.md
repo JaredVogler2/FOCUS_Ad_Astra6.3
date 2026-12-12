@@ -1,4 +1,4 @@
-# Corrections proposed for `docs/sql/05_focus_snapshot_work.md` (2)
+# Corrections involving or referring to `docs/sql/05_focus_snapshot_work.md` (2)
 
 In line order. Part of the register in [`../../SPEC_CONFLICTS.md`](../../SPEC_CONFLICTS.md); the file itself: [`docs/sql/05_focus_snapshot_work.md`](../../../../../docs/sql/05_focus_snapshot_work.md). Nothing has been applied.
 

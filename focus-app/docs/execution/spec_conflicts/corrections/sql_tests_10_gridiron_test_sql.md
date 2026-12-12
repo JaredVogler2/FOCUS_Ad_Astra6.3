@@ -1,4 +1,4 @@
-# Corrections proposed for `sql/tests/10_gridiron_test.sql` (7)
+# Corrections involving or referring to `sql/tests/10_gridiron_test.sql` (7)
 
 In line order. Part of the register in [`../../SPEC_CONFLICTS.md`](../../SPEC_CONFLICTS.md); the file itself: [`sql/tests/10_gridiron_test.sql`](../../../../../sql/tests/10_gridiron_test.sql). Nothing has been applied.
 

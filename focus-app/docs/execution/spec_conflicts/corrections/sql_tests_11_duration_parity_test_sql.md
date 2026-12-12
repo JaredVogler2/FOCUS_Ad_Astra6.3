@@ -1,4 +1,4 @@
-# Corrections proposed for `sql/tests/11_duration_parity_test.sql` (2)
+# Corrections involving or referring to `sql/tests/11_duration_parity_test.sql` (2)
 
 In line order. Part of the register in [`../../SPEC_CONFLICTS.md`](../../SPEC_CONFLICTS.md); the file itself: [`sql/tests/11_duration_parity_test.sql`](../../../../../sql/tests/11_duration_parity_test.sql). Nothing has been applied.
 

@@ -48,7 +48,7 @@ A team lead who has not been assigned any team cannot see team screens either wa
 <a id="x-api-14"></a>
 ## X-API-14 — Prompt 26 lists Gridiron views when the setting alone is on; prompt 28 and page 12 require the setting and the policy switch
 
-*editorial — no effect on what is built; confirmed in part; final judgment: stands in part*
+*editorial — other effects or no operational change; confirmed in part; final judgment: stands in part*
 
 The instructions for the web shell say the Gridiron pages appear in the navigation whenever the Gridiron setting is on. The instructions for the Gridiron pages themselves, and the Gridiron reference page, say they appear only when both the setting and the policy switch are on. The later stage rewrites that part, so the finished product follows the stricter rule either way; the earlier sentence is simply out of date and should be made to match.
 
@@ -125,7 +125,7 @@ The architecture page says a team or person outside what the caller may see is r
 <a id="x-api-22"></a>
 ## X-API-22 — The index and prompt list say '17 views' for the UI page and stage 27, while page 11 and prompt 27 register 24 views (17 + 7 supplementary)
 
-*editorial — no effect on what is built; confirmed in part; third reading: stands in part; a printed count is out of date*
+*editorial — other effects or no operational change; confirmed in part; third reading: stands in part; a printed count is out of date*
 
 The table of contents says the screens chapter covers 17 views, and the stage list says the dashboards stage builds 17 views. The screens chapter itself and the stage's own instructions say 24: the 17 operational views plus 7 supplementary ones. Nothing in the application changes; only the summary counts are short.
 

@@ -1,4 +1,4 @@
-# Corrections proposed for `docs/reference/05_ECONOMIC_OBJECTIVE.md` (12)
+# Corrections involving or referring to `docs/reference/05_ECONOMIC_OBJECTIVE.md` (12)
 
 In line order. Part of the register in [`../../SPEC_CONFLICTS.md`](../../SPEC_CONFLICTS.md); the file itself: [`docs/reference/05_ECONOMIC_OBJECTIVE.md`](../../../../../docs/reference/05_ECONOMIC_OBJECTIVE.md). Nothing has been applied.
 

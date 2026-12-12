@@ -1,4 +1,4 @@
-# Corrections proposed for `fixtures/economics/customer_operator_map.csv` (1)
+# Corrections involving or referring to `fixtures/economics/customer_operator_map.csv` (1)
 
 In line order. Part of the register in [`../../SPEC_CONFLICTS.md`](../../SPEC_CONFLICTS.md); the file itself: [`fixtures/economics/customer_operator_map.csv`](../../../../../fixtures/economics/customer_operator_map.csv). Nothing has been applied.
 

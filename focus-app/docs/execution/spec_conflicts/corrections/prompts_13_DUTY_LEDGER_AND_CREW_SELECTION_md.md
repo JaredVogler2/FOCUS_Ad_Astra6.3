@@ -1,4 +1,4 @@
-# Corrections proposed for `prompts/13_DUTY_LEDGER_AND_CREW_SELECTION.md` (15)
+# Corrections involving or referring to `prompts/13_DUTY_LEDGER_AND_CREW_SELECTION.md` (15)
 
 In line order. Part of the register in [`../../SPEC_CONFLICTS.md`](../../SPEC_CONFLICTS.md); the file itself: [`prompts/13_DUTY_LEDGER_AND_CREW_SELECTION.md`](../../../../../prompts/13_DUTY_LEDGER_AND_CREW_SELECTION.md). Nothing has been applied.
 

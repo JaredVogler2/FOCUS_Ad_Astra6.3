@@ -1,4 +1,4 @@
-# Corrections proposed for `docs/reference/06_SCHEDULING_CONSTRAINTS.md` (26)
+# Corrections involving or referring to `docs/reference/06_SCHEDULING_CONSTRAINTS.md` (26)
 
 In line order. Part of the register in [`../../SPEC_CONFLICTS.md`](../../SPEC_CONFLICTS.md); the file itself: [`docs/reference/06_SCHEDULING_CONSTRAINTS.md`](../../../../../docs/reference/06_SCHEDULING_CONSTRAINTS.md). Nothing has been applied.
 

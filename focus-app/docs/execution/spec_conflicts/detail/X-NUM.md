@@ -9,7 +9,7 @@ Checked: read completely. Findings recorded: 5 (confirmed 4, confirmed in part 1
 <a id="x-num-04"></a>
 ## X-NUM-04 — Stage 04's deliverables row says the hand-written database scripts are numbered 02-09; the specification ships 02-12 plus a seed file
 
-*editorial — no effect on what is built; final judgment: stands; a printed count is out of date*
+*editorial — other effects or no operational change; final judgment: stands; a printed count is out of date*
 
 The database stage's list of deliverables says the hand-written database procedures are numbered 02 to 09. The specification actually ships 02 to 12 (the later three cover scenarios, duration statistics and the airline rate table) plus a seed file that loads the rate table for the checks. The whole folder is copied unchanged in the first stage, so the build receives every file; only the description is out of date.
 
@@ -29,7 +29,7 @@ The database stage's list of deliverables says the hand-written database procedu
 <a id="x-num-05"></a>
 ## X-NUM-05 — The source-domain summary says two HR reference tables; the schema defines three
 
-*editorial — no effect on what is built; third reading: stands; a printed count is out of date*
+*editorial — other effects or no operational change; third reading: stands; a printed count is out of date*
 
 The summary of the company source tables mentions two human-resources reference tables, but three are defined (a daily HR table and two staff-analyst employee lists). Nothing in operation changes; a reader of the data dictionary could overlook the daily HR table, which holds private fields the system must not extract.
 

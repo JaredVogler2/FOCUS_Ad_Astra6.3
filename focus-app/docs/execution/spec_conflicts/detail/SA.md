@@ -7,7 +7,7 @@ Checked: read completely. Findings recorded: 2 (confirmed 1, confirmed in part 1
 <a id="sa-02"></a>
 ## SA-02 — Page 11's Economics and Management widget lists name fewer per-aircraft columns than prompt 27 builds; the data already carries them
 
-*editorial — no effect on what is built; confirmed in part; third reading: stands in part*
+*editorial — other effects or no operational change; confirmed in part; third reading: stands in part*
 
 The screen description for the economics and management screens lists a few columns per aircraft; the build instructions list more (aircraft line, model and customer, open jobs, finish, daily rate, due, minutes late). All of those values are already delivered to the screen, and who may see costs is unchanged. Only the wording should be aligned so a reviewer does not strip the extra columns.
 

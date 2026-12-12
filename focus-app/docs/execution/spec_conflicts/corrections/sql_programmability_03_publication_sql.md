@@ -1,4 +1,4 @@
-# Corrections proposed for `sql/programmability/03_publication.sql` (7)
+# Corrections involving or referring to `sql/programmability/03_publication.sql` (7)
 
 In line order. Part of the register in [`../../SPEC_CONFLICTS.md`](../../SPEC_CONFLICTS.md); the file itself: [`sql/programmability/03_publication.sql`](../../../../../sql/programmability/03_publication.sql). Nothing has been applied.
 

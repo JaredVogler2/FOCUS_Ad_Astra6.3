@@ -1,4 +1,4 @@
-# Corrections proposed for `fixtures/economics/airline_economic_proxy.csv` (1)
+# Corrections involving or referring to `fixtures/economics/airline_economic_proxy.csv` (1)
 
 In line order. Part of the register in [`../../SPEC_CONFLICTS.md`](../../SPEC_CONFLICTS.md); the file itself: [`fixtures/economics/airline_economic_proxy.csv`](../../../../../fixtures/economics/airline_economic_proxy.csv). Nothing has been applied.
 

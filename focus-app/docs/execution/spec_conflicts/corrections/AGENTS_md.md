@@ -1,4 +1,4 @@
-# Corrections proposed for `AGENTS.md` (3)
+# Corrections involving or referring to `AGENTS.md` (3)
 
 In line order. Part of the register in [`../../SPEC_CONFLICTS.md`](../../SPEC_CONFLICTS.md); the file itself: [`AGENTS.md`](../../../../../AGENTS.md). Nothing has been applied.
 

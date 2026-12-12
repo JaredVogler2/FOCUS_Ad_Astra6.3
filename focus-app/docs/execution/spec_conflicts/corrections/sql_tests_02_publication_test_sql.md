@@ -1,4 +1,4 @@
-# Corrections proposed for `sql/tests/02_publication_test.sql` (1)
+# Corrections involving or referring to `sql/tests/02_publication_test.sql` (1)
 
 In line order. Part of the register in [`../../SPEC_CONFLICTS.md`](../../SPEC_CONFLICTS.md); the file itself: [`sql/tests/02_publication_test.sql`](../../../../../sql/tests/02_publication_test.sql). Nothing has been applied.
 

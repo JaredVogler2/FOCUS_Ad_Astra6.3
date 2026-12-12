@@ -150,6 +150,30 @@ def find_in(lines, lo, hi, pieces):
     return True
 
 
+def cited_span(side):
+    """Resolve a quote within the one-line tolerance accepted by check_side.
+
+    Preserve an exact citation, including disjoint ranges. For an off-by-one
+    citation return the tight matching range without changing the ledger.
+    """
+    if not (side.get('quote') or '').strip():
+        return None
+    spans = parse_lines(side['lines'])
+    lo, hi = min(a for a, _ in spans), max(b for _, b in spans)
+    lines = spec_lines(side['file'])
+    pieces = pieces_of(side['quote'])
+    if find_in(lines, lo, hi, pieces):
+        return side['lines']
+    lo, hi = max(1, lo - 1), min(len(lines), hi + 1)
+    if not find_in(lines, lo, hi, pieces):
+        return None
+    while lo < hi and find_in(lines, lo + 1, hi, pieces):
+        lo += 1
+    while lo < hi and find_in(lines, lo, hi - 1, pieces):
+        hi -= 1
+    return str(lo) if lo == hi else '%d-%d' % (lo, hi)
+
+
 def locate(lines, pieces):
     """Smallest line range (grown from each start line) that holds all pieces in order; None when absent."""
     n = len(lines)
@@ -203,7 +227,11 @@ def check_side(side, name, need_quote=True):
         lo, hi = min(a for a, _ in spans), max(b for _, b in spans)
         if hi > len(lines):
             spans = None
-        elif find_in(lines, lo - 1, hi + 1, pcs):
+        elif find_in(lines, lo, hi, pcs):
+            return []
+        elif (span := cited_span(side)) is not None:
+            side['lines'] = span
+            side['lines_corrected'] = True
             return []
     found = locate(lines, pcs)
     if found:
@@ -484,6 +512,7 @@ def cmd_recheck(verbose=False):
     """After the specification has been edited: which recorded quotes still stand at (or near) their cited lines?"""
     import copy
     tot = same = moved = gone = 0
+    exact = adjacent = absent = 0
     rows = []
     for u in sorted(os.listdir(UNITS)):
         d = os.path.join(UNITS, u)
@@ -498,7 +527,16 @@ def cmd_recheck(verbose=False):
             for nm in ('a', 'b'):
                 side = copy.deepcopy(o.get(nm) or {})
                 if not (side.get('quote') or '').strip():
+                    absent += 1
                     state.append('absent')
+                    continue
+                span = cited_span(side)
+                if span is not None:
+                    if span == side['lines']:
+                        exact += 1
+                    else:
+                        adjacent += 1
+                    state.append('same')
                     continue
                 side.pop('lines_corrected', None)
                 errs = check_side(side, nm)
@@ -512,8 +550,10 @@ def cmd_recheck(verbose=False):
                     rows.append((o['id'], state, o['title']))
             else:
                 same += 1
-    print('entries checked %d: both quotes still stand at the cited lines %d; still stand but moved %d; '
+    print('entries checked %d: no passage moved beyond one line %d; still stand but moved %d; '
           'a quoted passage is no longer in its file %d' % (tot, same, moved, gone))
+    print('primary sides: %d match the cited range, %d match within one line, %d recorded absences (no quote)' %
+          (exact, adjacent, absent))
     for i, st, t in rows:
         print('  %-10s A %-18s B %-18s %s' % (i, st[0], st[1], t[:110]))
     return 0

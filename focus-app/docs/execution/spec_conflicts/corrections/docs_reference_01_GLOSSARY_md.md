@@ -1,4 +1,4 @@
-# Corrections proposed for `docs/reference/01_GLOSSARY.md` (1)
+# Corrections involving or referring to `docs/reference/01_GLOSSARY.md` (1)
 
 In line order. Part of the register in [`../../SPEC_CONFLICTS.md`](../../SPEC_CONFLICTS.md); the file itself: [`docs/reference/01_GLOSSARY.md`](../../../../../docs/reference/01_GLOSSARY.md). Nothing has been applied.
 

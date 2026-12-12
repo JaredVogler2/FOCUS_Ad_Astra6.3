@@ -72,7 +72,7 @@ The acceptance list says seven checks on how claims, decisions, score evaluation
 
 The acceptance list keeps two check numbers for the same rule (two precedence rows that differ only in whether the link is hard become one hard link). The precedence stage proves the rule but labels its test only with the newer number. The final release check would then report the older number as never run and refuse to call the application complete, although the rule works.
 
-- **A** [`docs/reference/13_ACCEPTANCE_CATALOG.md:291`](../../../../../docs/reference/13_ACCEPTANCE_CATALOG.md#L291): `(same as A229, owned by stage 11)`
+- **A** [`docs/reference/13_ACCEPTANCE_CATALOG.md:290`](../../../../../docs/reference/13_ACCEPTANCE_CATALOG.md#L290): `(same as A229, owned by stage 11)`
 - **B** [`prompts/11_PRECEDENCE_REWORK_AND_PARTS.md:675`](../../../../../prompts/11_PRECEDENCE_REWORK_AND_PARTS.md#L675): `` | `test_hardness_duplicate_hard_wins_any_order` | identical rows Y and N in both orders → one HARD edge, INFO EDGE_HARDNESS_DUPLICATE, same snapshot hash | A229 | ``
   - also (A) [`prompts/31_ACCEPTANCE_RELEASE_OPERATIONS.md:335`](../../../../../prompts/31_ACCEPTANCE_RELEASE_OPERATIONS.md#L335): `| A209 | 11 | U | — |`
 - **What depends on it:** Whether the stage-11 test carries the A209 case id: as written the runner judges A209 NOT_RUN (no receipt), blocking the zero-NOT_RUN release criterion although the rule is tested.

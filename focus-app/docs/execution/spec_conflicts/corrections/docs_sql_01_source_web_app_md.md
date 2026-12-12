@@ -1,4 +1,4 @@
-# Corrections proposed for `docs/sql/01_source_web_app.md` (7)
+# Corrections involving or referring to `docs/sql/01_source_web_app.md` (7)
 
 In line order. Part of the register in [`../../SPEC_CONFLICTS.md`](../../SPEC_CONFLICTS.md); the file itself: [`docs/sql/01_source_web_app.md`](../../../../../docs/sql/01_source_web_app.md). Nothing has been applied.
 

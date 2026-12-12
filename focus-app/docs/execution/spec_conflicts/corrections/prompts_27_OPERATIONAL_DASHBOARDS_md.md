@@ -1,4 +1,4 @@
-# Corrections proposed for `prompts/27_OPERATIONAL_DASHBOARDS.md` (16)
+# Corrections involving or referring to `prompts/27_OPERATIONAL_DASHBOARDS.md` (16)
 
 In line order. Part of the register in [`../../SPEC_CONFLICTS.md`](../../SPEC_CONFLICTS.md); the file itself: [`prompts/27_OPERATIONAL_DASHBOARDS.md`](../../../../../prompts/27_OPERATIONAL_DASHBOARDS.md). Nothing has been applied.
 

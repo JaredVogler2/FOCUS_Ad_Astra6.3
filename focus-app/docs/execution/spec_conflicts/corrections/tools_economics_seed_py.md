@@ -1,4 +1,4 @@
-# Corrections proposed for `tools/economics_seed.py` (2)
+# Corrections involving or referring to `tools/economics_seed.py` (2)
 
 In line order. Part of the register in [`../../SPEC_CONFLICTS.md`](../../SPEC_CONFLICTS.md); the file itself: [`tools/economics_seed.py`](../../../../../tools/economics_seed.py). Nothing has been applied.
 

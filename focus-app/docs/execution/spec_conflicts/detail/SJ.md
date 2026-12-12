@@ -68,7 +68,7 @@ The page that defines the made-up demonstration data says every generated value,
 <a id="sj-04"></a>
 ## SJ-04 — Pipeline page attributes a '15–20 minutes before shift end' run window to D-26; D-26 only says the run is at shift end
 
-*editorial — no effect on what is built; confirmed in part; third reading: stands in part; a reference points at nothing*
+*editorial — other effects or no operational change; confirmed in part; third reading: stands in part; a reference points at nothing*
 
 The owner's decision on scoring each shift against its own plan says a new schedule runs at the end of each shift. The pipeline page adds 'in the last 15 to 20 minutes' and credits that to the same decision, while the timing decisions say the run starts no more than 20 minutes before the shift and as late as it safely can. The actual run times (20 minutes before each shift) do not change; only the credit and the '15' figure are off.
 

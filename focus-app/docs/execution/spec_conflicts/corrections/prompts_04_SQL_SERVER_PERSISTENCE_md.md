@@ -1,4 +1,4 @@
-# Corrections proposed for `prompts/04_SQL_SERVER_PERSISTENCE.md` (22)
+# Corrections involving or referring to `prompts/04_SQL_SERVER_PERSISTENCE.md` (22)
 
 In line order. Part of the register in [`../../SPEC_CONFLICTS.md`](../../SPEC_CONFLICTS.md); the file itself: [`prompts/04_SQL_SERVER_PERSISTENCE.md`](../../../../../prompts/04_SQL_SERVER_PERSISTENCE.md). Nothing has been applied.
 

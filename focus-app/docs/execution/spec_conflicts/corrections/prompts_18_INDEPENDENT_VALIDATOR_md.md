@@ -1,4 +1,4 @@
-# Corrections proposed for `prompts/18_INDEPENDENT_VALIDATOR.md` (15)
+# Corrections involving or referring to `prompts/18_INDEPENDENT_VALIDATOR.md` (15)
 
 In line order. Part of the register in [`../../SPEC_CONFLICTS.md`](../../SPEC_CONFLICTS.md); the file itself: [`prompts/18_INDEPENDENT_VALIDATOR.md`](../../../../../prompts/18_INDEPENDENT_VALIDATOR.md). Nothing has been applied.
 

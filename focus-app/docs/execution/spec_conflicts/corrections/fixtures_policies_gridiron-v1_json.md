@@ -1,4 +1,4 @@
-# Corrections proposed for `fixtures/policies/gridiron-v1.json` (1)
+# Corrections involving or referring to `fixtures/policies/gridiron-v1.json` (1)
 
 In line order. Part of the register in [`../../SPEC_CONFLICTS.md`](../../SPEC_CONFLICTS.md); the file itself: [`fixtures/policies/gridiron-v1.json`](../../../../../fixtures/policies/gridiron-v1.json). Nothing has been applied.
 

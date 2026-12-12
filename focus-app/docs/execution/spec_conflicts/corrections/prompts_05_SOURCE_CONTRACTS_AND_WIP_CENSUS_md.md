@@ -1,4 +1,4 @@
-# Corrections proposed for `prompts/05_SOURCE_CONTRACTS_AND_WIP_CENSUS.md` (24)
+# Corrections involving or referring to `prompts/05_SOURCE_CONTRACTS_AND_WIP_CENSUS.md` (24)
 
 In line order. Part of the register in [`../../SPEC_CONFLICTS.md`](../../SPEC_CONFLICTS.md); the file itself: [`prompts/05_SOURCE_CONTRACTS_AND_WIP_CENSUS.md`](../../../../../prompts/05_SOURCE_CONTRACTS_AND_WIP_CENSUS.md). Nothing has been applied.
 

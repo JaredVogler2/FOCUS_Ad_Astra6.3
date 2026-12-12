@@ -1,4 +1,4 @@
-# Corrections proposed for `prompts/14_ECONOMIC_OBJECTIVE.md` (29)
+# Corrections involving or referring to `prompts/14_ECONOMIC_OBJECTIVE.md` (29)
 
 In line order. Part of the register in [`../../SPEC_CONFLICTS.md`](../../SPEC_CONFLICTS.md); the file itself: [`prompts/14_ECONOMIC_OBJECTIVE.md`](../../../../../prompts/14_ECONOMIC_OBJECTIVE.md). Nothing has been applied.
 

@@ -437,7 +437,7 @@ def seen_map(refresh=False):
                             cur['thirds'].append(m.group(1))
                 packets[n] = blocks
             blk = packets[n].get(rid) or next((b for b in packets[n].values() if rid in b['reports']), None)
-            if blk and (kind, rid) not in out:
+            if blk and rid in blk['reports']:
                 out[(kind, rid)] = {'packet': ppre + n, 'reports': list(blk['reports']), 'thirds': list(blk['thirds'])}
     _SEEN = out
     return out
