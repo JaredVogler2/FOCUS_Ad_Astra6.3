@@ -1,0 +1,22 @@
+{
+  "active_inspection_holds": [
+    0,
+    1,
+    0
+  ],
+  "additional_on_duplicate_delivery": 0,
+  "frozen_standard_person_minutes": 200,
+  "landing_rows_after_rollback": 0,
+  "late_start_found_from_latest_timestamp": false,
+  "late_start_found_from_previous_coverage": true,
+  "new_event_revisions": [
+    1,
+    1,
+    1
+  ],
+  "official_grade": null,
+  "plan_and_goal_unchanged": true,
+  "schedule_runs": 0,
+  "scope": "single-transaction observation storage test only",
+  "synthetic": true
+}

@@ -1,0 +1,26 @@
+SQL storage experiment, 50 synthetic aircraft, SQL Server 2022, 4 GiB engine limit
+Original progress log excerpt, 12 December 2026 UTC
+Prepared 1/50 synthetic aircraft
+Prepared 5/50 synthetic aircraft
+Prepared 10/50 synthetic aircraft
+Prepared 15/50 synthetic aircraft
+Prepared 20/50 synthetic aircraft
+Prepared 25/50 synthetic aircraft
+Prepared 30/50 synthetic aircraft
+Prepared 35/50 synthetic aircraft
+Prepared 40/50 synthetic aircraft
+Prepared 45/50 synthetic aircraft
+Prepared 50/50 synthetic aircraft
+Verified 50 rows of focus.SnapshotAircraft
+Verified 375000 rows of focus.SnapshotJob
+Verified 672000 rows of focus.SnapshotPhase
+Verified 150000 rows of focus.SnapshotReworkLink
+Verified 54000 rows of focus.SnapshotReleaseMilestone
+Verified 54000 rows of focus.SnapshotPartShortage
+Verified 1496000 rows of focus.SnapshotEdge
+
+Client cleanup failed at conn.rollback() after 600 seconds with DB-Lib 20003/20047.
+SQL Server still reported ROLLBACK TRANSACTION after 609 seconds (95.93%).
+The 4 GiB run emitted no final JSON receipt. Do not mark it as successful.
+Separate connection after cleanup, checked every affected table and the temporary user:
+Clean from a fresh login. No rows, header or projection user remain.

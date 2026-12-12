@@ -51,3 +51,10 @@ producer_imports:
           raise SystemExit("Producer check requires an environment without pyodbc.")
       print("Python SQL Server and Teradata drivers imported without pyodbc.")
       PYTHON
+
+# Runs without Docker, a SQL service, network credentials or an ODBC installation.
+synthetic_projections:
+  stage: verify
+  script:
+    - python -m evidence.04.rehearse --aircraft 1 > synthetic-1.json
+    - python -m evidence.04.compare_rehearsals synthetic-1.json evidence/04/sql-1.json

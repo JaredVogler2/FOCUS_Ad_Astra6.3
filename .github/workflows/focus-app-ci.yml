@@ -1,4 +1,4 @@
-# Stage 01 verifies fixture code only. No live data or deployment credentials.
+# Synthetic verification only. No live data or deployment credentials.
 name: focus-app-ci
 "on":
   push:
@@ -71,30 +71,8 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install -e ".[verify]" -c requirements.lock
       - run: python tools/schema_tool.py generate --check --strict
-      - name: Verify installation and Python JSON transfer on disposable SQL Server 2022
-        shell: bash
-        env:
-          FOCUS_VERIFY_DB: FOCUS_VERIFY
-          FOCUS_VERIFY_PORT: "16393"
+      - name: Verify SQL Server roles, intraday evidence and synthetic work projections
         run: |
-          set -euo pipefail
-          FOCUS_VERIFY_PASSWORD="Ci9_$(openssl rand -hex 24)"
-          echo "::add-mask::$FOCUS_VERIFY_PASSWORD"
-          export FOCUS_VERIFY_PASSWORD
-          container=$(MSSQL_SA_PASSWORD="$FOCUS_VERIFY_PASSWORD" docker run --rm -d \
-            -e ACCEPT_EULA=Y -e MSSQL_PID=Developer -e MSSQL_SA_PASSWORD \
-            -p "127.0.0.1:$FOCUS_VERIFY_PORT:1433" mcr.microsoft.com/mssql/server:2022-latest)
-          trap 'docker stop "$container" >/dev/null || true' EXIT
-          export SQLCMD="docker exec -i $container /opt/mssql-tools18/bin/sqlcmd"
-          for attempt in {1..60}; do
-            if $SQLCMD -S localhost -U sa -P "$FOCUS_VERIFY_PASSWORD" -C -b -l 2 -Q "SELECT 1" >/dev/null 2>&1; then
-              break
-            fi
-            if [ "$attempt" = 60 ]; then
-              echo "Disposable SQL Server did not become ready." >&2
-              exit 1
-            fi
-            sleep 3
-          done
-          bash tools/verify_sql_server.sh
-          python -m evidence.04.check_bulk
+          bash tools/rehearse_sql.sh 1 > "$RUNNER_TEMP/sql-1.json"
+          python -m evidence.04.rehearse --aircraft 1 > "$RUNNER_TEMP/offline-1.json"
+          python -m evidence.04.compare_rehearsals "$RUNNER_TEMP/offline-1.json" "$RUNNER_TEMP/sql-1.json"
