@@ -508,15 +508,117 @@
     },
     "04": {
       "title": "SQL Server persistence: schema, migrations, roles, repositories",
-      "status": "not_started",
+      "status": "in_progress",
       "fixture_verified": false,
       "live_verified": false,
-      "changed_paths": [],
-      "interfaces": [],
-      "case_results": [],
-      "commands": [],
-      "evidence": [],
-      "remaining_gaps": []
+      "changed_paths": [
+        "focus/data/",
+        "tests/unit/test_connection.py",
+        "tests/unit/test_sql_*.py",
+        ".github/workflows/ci.yml",
+        "../.github/workflows/focus-app-ci.yml",
+        ".gitlab-ci.yml",
+        "docs/execution/",
+        "evidence/04/",
+        "README.md"
+      ],
+      "interfaces": [
+        "focus.data.sql.bulk_insert, SqlCatalog, SqlConnectionFactory, retry_sql",
+        "focus.data.payloads.encode_payload, decode_payload, verify_readback",
+        "evidence.04.check_bulk"
+      ],
+      "case_results": [
+        {
+          "case": "C59 smoke",
+          "expected": "All 12 engine test files pass",
+          "observed": "12 files, final inventory OK",
+          "pass": true,
+          "evidence": "evidence/04/sql-smoke.txt"
+        },
+        {
+          "case": "R-14 integrity",
+          "expected": "100000 rows verified, 0 after rollback",
+          "observed": "All three instrumented trials passed, same digest",
+          "pass": true,
+          "evidence": "evidence/04/batches.jsonl"
+        },
+        {
+          "case": "R-14 local write throughput",
+          "expected": "At least 50000 rows/s",
+          "observed": "Fastest trial 24242 rows/s on this host",
+          "pass": false,
+          "evidence": "evidence/04/batches.jsonl"
+        },
+        {
+          "case": "C60 transfer",
+          "expected": "SQL returns identical gzip and base64 bytes",
+          "observed": "Both checked with real SQL Server",
+          "pass": true,
+          "evidence": "evidence/04/batches.jsonl"
+        }
+      ],
+      "commands": [
+        {
+          "cmd": "python tools/schema_tool.py generate --check --strict",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/economics_seed.py --check",
+          "exit": 0
+        },
+        {
+          "cmd": "bash tools/verify_sql_server.sh (disposable SQL container only)",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/unit/test_sql_*.py tests/unit/test_connection.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/check_imports.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m ruff check .",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.04.check_bulk",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.04.check_bulk --batch-rows 1000",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.04.check_bulk --batch-rows 5000",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.04.check_bulk --batch-rows 10000",
+          "exit": 0
+        }
+      ],
+      "evidence": [
+        "evidence/04/REPORT.md",
+        "evidence/04/all-tests.txt",
+        "evidence/04/batches.jsonl",
+        "evidence/04/check_bulk.py",
+        "evidence/04/driver-tests.txt",
+        "evidence/04/imports.json",
+        "evidence/04/json-5000.json",
+        "evidence/04/sql-smoke.txt"
+      ],
+      "remaining_gaps": [
+        "Migration ledger, catalog drift, rollback and paired repository implementations pending.",
+        "Write target missed locally. Repeat on intended GitLab runner with realistic data.",
+        "Certificate and hostname verification for live pymssql pending. Live connections disabled.",
+        "No operational source, planning, validation, publication or evaluation path."
+      ]
     },
     "05": {
       "title": "Source contracts, discovery and the complete WIP census",

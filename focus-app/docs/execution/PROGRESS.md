@@ -12,6 +12,10 @@ The post-review instruction to incorporate the findings is recorded in [A-13 to 
 See the [build plan](BUILD_PLAN.md) and [application setup](../../README.md).
 Read earlier statements about the pause and absence of code as the history of stage 00.
 
+### Stage 04 in progress
+
+[SQL transfer report](../../evidence/04/REPORT.md). 624 Python tests and 12 SQL smoke scripts passed locally. Three JSON batch sizes on the actual disposition table preserved all 100,000 synthetic rows, including full text and timestamps. The fastest write was 24,242 rows/s, below the 50,000 target. Each test rolled back. Next implement migration planning and drift checks, role and repository parity, and retest bulk throughput under comparable loads. The platform team must verify CA trust, hostname checks and job isolation before a live trial. No production jobs have been enabled.
+
 ### Stage 03 fixture verified
 
 [Web host report](../../evidence/03/REPORT.md). A real local Waitress process returned live and correctly refused readiness with no source or plan. 509 tests and the browser flow at four widths passed. Settings, test personas, role checks and APIs use fixture inputs. The public registry has three operations and the 286 remaining rule consumers are tracked. The UI is a readiness view only.

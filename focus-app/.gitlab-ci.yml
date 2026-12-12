@@ -33,3 +33,21 @@ unit_integration:
   stage: verify
   script:
     - python -m pytest -q -p no:cacheprovider tests --ignore=tests/ui --ignore=tests/sql
+
+producer_imports:
+  stage: verify
+  before_script:
+    - if [ -f focus-app/pyproject.toml ]; then cd focus-app; fi
+    - python -m pip install -e ".[producer]" -c requirements.lock
+  script:
+    - |
+      python - <<'PYTHON'
+      from importlib.util import find_spec
+
+      import pymssql
+      import teradatasql
+
+      if find_spec("pyodbc") is not None:
+          raise SystemExit("Producer check requires an environment without pyodbc.")
+      print("Python SQL Server and Teradata drivers imported without pyodbc.")
+      PYTHON

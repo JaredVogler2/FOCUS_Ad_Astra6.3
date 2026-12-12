@@ -1,0 +1,237 @@
+"""Bounded, parameterized JSON inserts for SQL Server read models.
+
+Callers supply a cursor in their own transaction, verify the rows, then commit.
+Any error invalidates the batch and must roll back that entire transaction.
+No retry is performed inside a write.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from collections.abc import Iterable, Mapping
+from dataclasses import dataclass
+from datetime import UTC, date, datetime
+from decimal import Decimal
+from typing import Any
+from uuid import UUID
+
+from focus.data.catalog import Column, SqlCatalog
+from focus.data.connection import SqlConnectionFactory, SqlError, retry_sql, sql_error
+from focus.data.payloads import decode_payload, encode_payload, verify_readback
+
+__all__ = [
+    "BulkResult",
+    "SqlCatalog",
+    "SqlConnectionFactory",
+    "SqlError",
+    "bulk_insert",
+    "decode_payload",
+    "encode_payload",
+    "retry_sql",
+    "verify_readback",
+]
+
+_INT = {
+    "tinyint": (0, 255),
+    "smallint": (-32768, 32767),
+    "int": (-(2**31), 2**31 - 1),
+    "bigint": (-(2**63), 2**63 - 1),
+}
+
+
+@dataclass(frozen=True, slots=True)
+class BulkResult:
+    rows: int
+    batches: int
+    json_bytes: int
+
+
+def _decimal_text(value: Any, precision: int, scale: int) -> str:
+    if type(value) is str and re.fullmatch(r"-?[0-9]+(?:\.[0-9]+)?", value):
+        value = Decimal(value)
+    if type(value) is int:
+        value = Decimal(value)
+    if not isinstance(value, Decimal) or not value.is_finite():
+        raise SqlError("INVALID_DECIMAL")
+    if value.is_zero():
+        return "0"
+    if value.adjusted() >= precision - scale or value.as_tuple().exponent < -scale:
+        raise SqlError("DECIMAL_OUT_OF_RANGE")
+    return format(value, "f")
+
+
+def _converter(column: Column):
+    """Compile per-column checks once. Never rely on truncating OPENJSON casts."""
+    sql_type = column.sql_type.lower()
+    kind, _, args = sql_type.partition("(")
+    args = args.rstrip(")")
+    if kind in _INT:
+        low, high = _INT[kind]
+
+        def convert(v):
+            if type(v) is not int or not low <= v <= high:
+                raise SqlError("INVALID_INTEGER")
+            return v
+    elif kind == "bit":
+
+        def convert(v):
+            if type(v) is not bool:
+                raise SqlError("INVALID_BIT")
+            return v
+    elif kind in {"varchar", "char", "nvarchar", "nchar"}:
+        size = None if args == "max" else int(args)
+        unicode = kind.startswith("n")
+        fixed = kind in {"char", "nchar"}
+
+        def convert(v):
+            if type(v) is not str or "\0" in v:
+                raise SqlError("INVALID_TEXT")
+            length = len(v)
+            if not v.isascii():
+                if not unicode:
+                    # No target code page is assumed for varchar.
+                    raise SqlError("UNVERIFIED_CODEPAGE")
+                try:
+                    length = len(v.encode("utf-16-le")) // 2
+                except UnicodeError:
+                    raise SqlError("INVALID_TEXT") from None
+            if size is not None and (length > size or (fixed and length != size)):
+                raise SqlError("INVALID_LENGTH")
+            return v
+    elif kind == "decimal":
+        precision, scale = map(int, args.split(","))
+
+        def convert(v):
+            return _decimal_text(v, precision, scale)
+    elif kind in {"datetime2", "datetimeoffset"}:
+        unit = 10 ** max(0, 6 - int(args))
+
+        def convert(v):
+            if type(v) is not datetime or v.utcoffset() is None or v.microsecond % unit:
+                raise SqlError("INVALID_INSTANT")
+            stamp = v.astimezone(UTC)
+            if kind == "datetime2":
+                stamp = stamp.replace(tzinfo=None)
+            return stamp.isoformat()
+    elif kind == "date":
+
+        def convert(v):
+            if type(v) is not date:
+                raise SqlError("INVALID_DATE")
+            return v.isoformat()
+    elif kind in {"varbinary", "binary"}:
+        size = None if args == "max" else int(args)
+
+        def convert(v):
+            if type(v) is not bytes or (
+                size is not None and (len(v) > size or (kind == "binary" and len(v) != size))
+            ):
+                raise SqlError("INVALID_BINARY")
+            return v.hex()
+    elif kind == "uniqueidentifier":
+
+        def convert(v):
+            if not isinstance(v, UUID):
+                raise SqlError("INVALID_IDENTIFIER")
+            return str(v)
+    else:
+        raise SqlError("UNSUPPORTED_SQL_TYPE")
+    return convert
+
+
+def _insert_statement(target: str, columns: tuple[Column, ...]) -> str:
+    declarations = []
+    projection = []
+    for index, column in enumerate(columns):
+        binary = column.sql_type.startswith(("binary(", "varbinary("))
+        kind = "varchar(max)" if binary else column.sql_type
+        declarations.append(f"{column.quoted} {kind} 'strict $[{index}]'")
+        projection.append(f"CONVERT({column.sql_type},{column.quoted},2)" if binary else column.quoted)
+    names = ",".join(c.quoted for c in columns)
+    return (
+        f"INSERT INTO {target} ({names}) "
+        f"SELECT {','.join(projection)} FROM OPENJSON(%s) WITH ({','.join(declarations)}); "
+        "SELECT @@ROWCOUNT;"
+    )
+
+
+def _execute(cursor, sql, params=()):
+    try:
+        if params:
+            cursor.execute(sql, params)
+        else:
+            cursor.execute(sql)
+        return cursor.fetchone()
+    except Exception as exc:  # noqa: BLE001 - driver exception classes differ
+        error = sql_error(exc)
+    raise error
+
+
+def bulk_insert(
+    cursor,
+    catalog: SqlCatalog,
+    target: str,
+    rows: Iterable[Mapping[str, Any]],
+    *,
+    columns: Iterable[str] | None = None,
+    batch_rows: int = 5000,
+    max_json_bytes: int = 4 * 1024 * 1024,
+) -> BulkResult:
+    """Insert through pymssql using a JSON array of ordered rows.
+
+    The byte limit is on unescaped ASCII JSON before driver quoting. The database
+    enforces roles and key uniqueness. Preserve SQL NULL separately from empty text.
+    """
+    if type(batch_rows) is not int or not 1 <= batch_rows <= 10000:
+        raise SqlError("BATCH_ROW_LIMIT")
+    if type(max_json_bytes) is not int or not 2 <= max_json_bytes <= 16 * 1024 * 1024:
+        raise SqlError("BATCH_BYTE_LIMIT")
+    fields = catalog.bulk_columns(target, columns)
+    statement = _insert_statement(catalog.resolve(target), fields)
+    formatters = [(c.name, c.nullable, _converter(c)) for c in fields]
+    encode = json.JSONEncoder(ensure_ascii=True, allow_nan=False, separators=(",", ":")).encode
+    count = batches = total = 0
+    pending = []
+    used = 2
+
+    def write():
+        nonlocal count, batches, total, used
+        if not batches:
+            tx = _execute(cursor, "SELECT @@TRANCOUNT, XACT_STATE()")
+            if not tx or tx[0] < 1 or tx[1] != 1:
+                raise SqlError("TRANSACTION_REQUIRED")
+        result = _execute(cursor, statement, ("[" + ",".join(pending) + "]",))
+        if not result or result[0] != len(pending):
+            raise SqlError("INSERT_COUNT_MISMATCH")
+        count += len(pending)
+        batches += 1
+        total += used
+        pending.clear()
+        used = 2
+
+    for row in rows:
+        if not isinstance(row, Mapping) or len(row) != len(fields):
+            raise SqlError("ROW_SHAPE_MISMATCH")
+        values = []
+        for name, nullable, convert in formatters:
+            try:
+                value = row[name]
+            except KeyError:
+                raise SqlError("ROW_SHAPE_MISMATCH") from None
+            if value is None:
+                if not nullable:
+                    raise SqlError("REQUIRED_VALUE_MISSING")
+                values.append(None)
+            else:
+                values.append(convert(value))
+        text = encode(values)
+        if len(text) + 2 > max_json_bytes:
+            raise SqlError("ROW_TOO_LARGE")
+        if pending and (len(pending) >= batch_rows or used + 1 + len(text) > max_json_bytes):
+            write()
+        used += len(text) + bool(pending)
+        pending.append(text)
+    if pending:
+        write()
+    return BulkResult(count, batches, total)

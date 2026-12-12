@@ -2,7 +2,7 @@
 
 FOCUS is being built to plan all open aircraft work across shared resources before each shift and compare actual work with the accepted plan. [Progress](docs/execution/PROGRESS.md) and the [stage register](docs/execution/STATUS.json) distinguish tested features from planned ones.
 
-The local app shows publication readiness, with role-specific demo access and an API reference. It currently has no live source connection, scheduling engine, accepted flight-line plan or official grades. The timing check evaluates a supplied engineering trace.
+The local app shows publication readiness, with role-specific demo access and an API reference. It currently has no live source connection, scheduling engine, accepted shift plan or official grades. The timing check evaluates a supplied engineering trace.
 
 ![FOCUS demo landing page](evidence/03/landing.png)
 
@@ -24,7 +24,7 @@ py -3.12 -m venv .venv
 python -m pip install -e ".[verify,dev]" -c requirements.lock
 ```
 
-The default SQL Server driver is `pymssql`. Use `python -m pip install -e ".[producer]" -c requirements.lock` for `teradatasql` on a producer host. Neither installation needs ODBC. The optional ODBC and solver extras have separate prerequisites and remain unverified. Use [.env.example](.env.example) as a reference for process variables. No file is automatically sourced.
+The [SQL transfer check](evidence/04/REPORT.md) exercises a disposable database only. Live Python SQL connections through `pymssql` are disabled until the certificate and hostname verification profile is proven. The default SQL Server driver is `pymssql`. Use `python -m pip install -e ".[producer]" -c requirements.lock` for `teradatasql` on a producer host. Neither installation needs ODBC. The optional ODBC and solver extras have separate prerequisites and remain unverified. Use [.env.example](.env.example) as a reference for process variables. No file is automatically sourced.
 
 ## Open the demo
 
@@ -59,7 +59,7 @@ python tools/economics_seed.py --check
 python -m pytest -q tests/unit
 ```
 
-The [GitLab file](.gitlab-ci.yml) runs verification jobs only. Select `focus-app/.gitlab-ci.yml` as the CI configuration path in a parent checkout. The GitHub parent workflow runs the same checks from this directory. SQL installation tests require a separate disposable host and are outside these jobs. Never run the reset script against a shared database.
+The [GitLab file](.gitlab-ci.yml) runs verification jobs only. Select `focus-app/.gitlab-ci.yml` as the CI configuration path in a parent checkout. The GitHub parent workflow also runs the application SQL scripts and a JSON transfer probe in an isolated disposable container. The GitLab producer check imports both Python drivers without ODBC. Never run the reset script against a shared database.
 
 ## Design and evidence
 

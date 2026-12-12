@@ -8,7 +8,7 @@ The defaults below continue to apply to fixture development. Live decisions and 
 
 **Confirmed December 12.** Run one production planning cycle before each shift, with the executable plan ready at shift start. The current cut remains 20 minutes before start. BR-04 concerns only the exact lead. See [performance grading](PERFORMANCE_GRADING.md) for what the existing rules cover and how to collect changes during a shift without rerunning the scheduler. The proposed collector, its frequency and any change in evidence retention remain open.
 
-The [GitLab pipeline proposal](GITLAB_DATA_PIPELINE.md) uses Python and JSON without requiring ODBC on the transfer runner. The dependency and default settings in prompts 01 and 03 need to be reconciled before an ODBC-free application install. BR-09 remains about who operates the loader.
+The [application](../../README.md) now defaults to `pymssql` with no required ODBC driver. The [transfer trial](../../evidence/04/REPORT.md) covers a disposable SQL Server only. Company connectivity, server authentication and real GitLab execution are still open.
 
 ## Timing before each shift
 
