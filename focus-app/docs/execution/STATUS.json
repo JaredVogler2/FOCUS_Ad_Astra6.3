@@ -5483,8 +5483,8 @@
     },
     "24": {
       "title": "Gridiron I: league domain, canonical evidence and team ratings",
-      "status": "in_progress",
-      "fixture_verified": false,
+      "status": "fixture_verified",
+      "fixture_verified": true,
       "live_verified": false,
       "changed_paths": [
         "docs/execution/DECISIONS.md",
@@ -5526,6 +5526,7 @@
         "focus/cli.py",
         "focus/contracts/evaluation.py",
         "focus/data/gridiron_inputs.py",
+        "focus/data/gridiron_results.py",
         "focus/data/gridiron_setup.py",
         "focus/data/gridiron_store.py",
         "focus/data/retention_store.py",
@@ -5565,6 +5566,7 @@
         "sql/programmability/08_gridiron.sql",
         "sql/programmability/90_roles_and_grants.sql",
         "sql/tests/10_gridiron_test.sql",
+        "tests/integration/test_gridiron_evidence_sql.py",
         "tests/integration/test_gridiron_retention.py",
         "tests/integration/test_gridiron_retention_sql.py",
         "tests/integration/test_gridiron_setup_sql.py",
@@ -5573,6 +5575,7 @@
         "tests/sql/test_gridiron_role_boundary.py",
         "tests/unit/test_gridiron_boundary.py",
         "tests/unit/test_gridiron_cards.py",
+        "tests/unit/test_gridiron_contracts.py",
         "tests/unit/test_gridiron_evidence.py",
         "tests/unit/test_gridiron_generator.py",
         "tests/unit/test_gridiron_inputs.py",
@@ -5580,6 +5583,7 @@
         "tests/unit/test_gridiron_policy.py",
         "tests/unit/test_gridiron_prerequisites.py",
         "tests/unit/test_gridiron_ratings.py",
+        "tests/unit/test_gridiron_results.py",
         "tests/unit/test_gridiron_roster.py",
         "tests/unit/test_policy_registry.py",
         "tests/unit/test_projection_rehearsal.py",
@@ -5592,9 +5596,68 @@
         "P-01 to P-06 prerequisite tests",
         "Scoped gridiron retention commands and generated role matrix, migration 10",
         "gridiron-league --setup and gridiron-evidence --week --dry-run for isolated fixtures",
-        "Canonical team and opted-in synthetic player evidence, reconciliation and card readers"
+        "Canonical team and opted-in synthetic player evidence, reconciliation and card readers",
+        "SqlResults atomic weekly insert, verified rollback and retained franchise_result",
+        "Bounded team-only game archive with two revisions of week 8"
       ],
-      "case_results": [],
+      "case_results": [
+        {
+          "case": "A91",
+          "expected": "Isolate manufacturing from the optional league",
+          "observed": "Identical manufacturing evidence with the league present, disabled and removed. The test fixed clocks and signing input.",
+          "evidence": "evidence/24/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A92",
+          "expected": "Enforce access, enrollment and roster rules",
+          "observed": "The self and team lead gates rejected out-of-scope requests. SQL refused borrowed, overlapping and unenrolled entries.",
+          "evidence": "evidence/24/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A93",
+          "expected": "Distinguish neutral work from missing or inconsistent evidence",
+          "observed": "Torque retained 84.6 in week 4. Volt had no result in week 6 and the injected Steel mismatch withheld its week 7 rating.",
+          "evidence": "evidence/24/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A101",
+          "expected": "Enforce vocabulary and imports",
+          "observed": "The static and runtime checks rejected prohibited terms, component arithmetic and imports.",
+          "evidence": "evidence/24/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A102",
+          "expected": "Pool team work before rating it",
+          "observed": "Adherence was 3/5 on two shifts. The Riveters worked example yielded 91.1 overall, 87.8 offense and 97.0 defense.",
+          "evidence": "evidence/24/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A103",
+          "expected": "Filter consent before reading crew assignments",
+          "observed": "The live team spy observed no person reads. The fixture used 144 opted-in players before withdrawal and 143 after.",
+          "evidence": "evidence/24/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A109",
+          "expected": "Reproduce exact receipts across stores",
+          "observed": "All weekly rows and hashes matched for weeks 1 to 6. Only Steel differed in weeks 7 and 8, including revision 2, as specified by P24-12.",
+          "evidence": "evidence/24/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A110",
+          "expected": "Protect team evidence when erasing player history",
+          "observed": "SQL refused ad hoc deletion. Erasure removed 22 rows and the subsequent purge removed 3,006. All six team results and 30 receipts still verified.",
+          "evidence": "evidence/24/REPORT.md",
+          "pass": true
+        }
+      ],
       "commands": [
         {
           "cmd": "bash evidence/24/preflight/sql.sh",
@@ -5623,20 +5686,38 @@
         {
           "cmd": "python -m pytest -q tests/unit/test_gridiron_*.py tests/unit/test_policy_registry.py tests/unit/test_cli*.py --tb=short",
           "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.24.game --check",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/unit/test_gridiron_{results,contracts,league,ratings,evidence}.py --tb=short",
+          "exit": 0
+        },
+        {
+          "cmd": "bash evidence/24/seed.sh --empty -- python -m pytest -q -s tests/integration/test_gridiron_evidence_sql.py",
+          "exit": 0
         }
       ],
       "evidence": [
+        "evidence/24/REPORT.md",
+        "evidence/24/check_seed.py",
+        "evidence/24/game.json",
+        "evidence/24/game.py",
+        "evidence/24/parity.json",
+        "evidence/24/parity.py",
         "evidence/24/preflight/README.md",
         "evidence/24/preflight/migration.json",
         "evidence/24/preflight/sql-1.json",
         "evidence/24/preflight/sql.sh",
-        "evidence/24/REPORT.md",
-        "evidence/24/seed.sh",
         "evidence/24/seed.json",
-        "evidence/24/check_seed.py"
+        "evidence/24/seed.sh",
+        "evidence/24/store.json",
+        "evidence/24/store.py"
       ],
       "remaining_gaps": [
-        "Verify SQL rating transactions, retention and full week parity including the correction. Live enrollment and live use remain disabled."
+        "Weekly promotion, game simulation, calibration and correction lookback are stage 25 work. Live enrollment, live approvals and data remain unverified."
       ]
     },
     "25": {
