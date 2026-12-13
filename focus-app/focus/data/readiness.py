@@ -9,7 +9,7 @@ from types import MappingProxyType
 from focus.data.datasets import CaptureResult
 from focus.data.scope import Census
 from focus.data.source_store import ReadinessGap as Gap
-from focus.policy import PolicySet
+from focus.policy import Policy, PolicySet
 
 _SCOPE_ORDER = {
     name: i
@@ -248,17 +248,42 @@ def open_decision_gaps(policy_set: PolicySet, mode: str) -> list[Gap]:
     ]
 
 
-def dataset_status_gaps(captures: Mapping[str, CaptureResult]) -> list[Gap]:
+def dataset_effect(name: str, policy: Policy | None, default: str = "BLOCKS_EXECUTABLE") -> str:
+    """Only the attendance feed becomes advisory during roster-based pre-shift planning."""
+    if name == "attendance_shift" and policy is not None:
+        from focus.data.workforce import requires_attendance
+
+        if not requires_attendance(policy):
+            return "INFO"
+    return default
+
+
+def dataset_status_gaps(
+    captures: Mapping[str, CaptureResult], policy: Policy | None = None
+) -> list[Gap]:
     gaps = []
     for name, capture in captures.items():
-        if capture.status in ("ROWS", "CERTIFIED_EMPTY"):
+        if capture.status == "ROWS":
+            continue
+        if capture.status == "CERTIFIED_EMPTY":
+            # Legacy pools report empty days by team when presence is required.
+            if name == "attendance_shift" and dataset_effect(name, policy) == "INFO":
+                gaps.append(
+                    Gap(
+                        "ATTENDANCE_FEED_EMPTY",
+                        "DATASET",
+                        "INFO",
+                        "No attendance rows at the cut. Planning uses rostered assignments.",
+                        dataset=name,
+                    )
+                )
             continue
         code = "DATASET_" + capture.status
         gaps.append(
             Gap(
                 code,
                 "DATASET",
-                GAP_CATALOG[code].effect,
+                dataset_effect(name, policy, GAP_CATALOG[code].effect),
                 f"{name}: {capture.error_code or capture.status}",
                 dataset=name,
             )

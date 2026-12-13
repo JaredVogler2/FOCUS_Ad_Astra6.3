@@ -12,6 +12,12 @@ The post-review instruction to incorporate the findings is recorded in [A-13 to 
 See the [build plan](BUILD_PLAN.md) and [application setup](../../README.md).
 Read earlier statements about the pause and absence of code as the history of stage 00.
 
+### Stage 07 fixture verified on December 13
+
+[Real roster capacity](../../evidence/07/REPORT.md) follows the owner's December 13 clarification. Policy revision 2 admits effective real assignments without an attendance-day requirement. At 05:40, eight admitted mechanics permit six activations and zero confirmed presences. At the independent 06:00 cut, one absence reduced the cap to five. Both projections passed on SQL Server. The 1,194 offline tests and separate 147 repository and 42 integration tests passed. Team inference matched all 21 columns for 12 records. The two cutoff results are separate tests, never a second operating run.
+
+[Workforce scaling](../../evidence/07/POOL_SCALE.md) measured 1.5492 seconds median for 375,050 census rows, 990 people and 90 days on synthetic shifts. The full 900-second run is outstanding. The technical assignment source and roster still require owner-side live verification. The earlier storage measurements remain relevant. The next stage verifies individual qualifications, full crew coverage and qualification intervals. Calendar integration follows in stage 10.
+
 ### Stage 06 fixture verified on December 13
 
 [Input cut, admission and recovery](../../evidence/06/REPORT.md) passed 1,098 offline tests with 11 SQL-only tests skipped, 13 SQL scripts, 147 paired repository tests and 27 acquisition, snapshot, source and economics cases with the disposable SQL harness. A second acquisition kept the same snapshot and version. Seven unknown producer clocks and one unprobed team inference feed block an executable plan. All 35 operational projections await later providers. See [compression measurements](../../evidence/06/COMPRESSION.md) for bounded exact string reuse and SQL storage results. No enterprise sources, hosted jobs, or released schedules.

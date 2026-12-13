@@ -9,6 +9,7 @@ from decimal import Decimal
 from fractions import Fraction
 
 from focus.data.datasets import CaptureResult, DatasetSpec, planning_datasets
+from focus.data.readiness import dataset_effect
 from focus.data.source_store import ReadinessGap
 from focus.data.source_values import SourceValueError, canonical_value
 from focus.data.sourcetime import (
@@ -112,7 +113,7 @@ def dataset_freshness(
             gap = ReadinessGap(
                 "SOURCE_CLOCK_UNKNOWN",
                 "DATASET",
-                "BLOCKS_EXECUTABLE",
+                dataset_effect(spec.name, policy),
                 "No readable source clock or producer coverage watermark",
                 spec.name,
             )
@@ -124,7 +125,7 @@ def dataset_freshness(
         gap = ReadinessGap(
             "SOURCE_STALE",
             "DATASET",
-            "BLOCKS_EXECUTABLE",
+            dataset_effect(spec.name, policy),
             f"age_hours={hours} limit_hours={limits[spec.name]} newest={newest.isoformat()}",
             spec.name,
         )
@@ -149,22 +150,29 @@ def skew_gap(captures: Captures, policy: Policy) -> list[ReadinessGap]:
 
     span = _capture_span(captures)
     limit, _ = admission_limits(policy)
-    if span <= timedelta(minutes=limit):
+    maximum = timedelta(minutes=limit)
+    if span <= maximum:
         return []
-    return [
-        ReadinessGap(
-            "CAPTURE_SKEW",
-            "RUN",
-            "BLOCKS_EXECUTABLE",
-            f"skew_minutes={_hundredths(span, _MINUTE)} limit_minutes={limit}",
-        )
-    ]
+    # Keep the measured span for audit. Resolve the effect against the
+    # remaining feeds only if attendance is the sole possible outlier.
+    detail = f"skew_minutes={_hundredths(span, _MINUTE)} limit_minutes={limit}"
+    effect = "BLOCKS_EXECUTABLE"
+    if "attendance_shift" in captures and dataset_effect("attendance_shift", policy) == "INFO":
+        others = {key: item for key, item in captures.items() if key != "attendance_shift"}
+        if _capture_span(others) <= maximum:
+            effect = "INFO"
+            detail += " outlier=attendance_shift"
+    return [ReadinessGap("CAPTURE_SKEW", "RUN", effect, detail)]
 
 
 def _missing_zone(spec: DatasetSpec, capture: CaptureResult, tz: TimezonePolicy) -> str | None:
     if capture.status != "ROWS" or _clock_policy(capture, tz).zone_for(spec.name) is not None:
         return None
     for column, kind in spec.types.items():
+        # 09 §§4.8, 5.3. Workforce reads LOCAL_TIME_ZONE (NULL means site)
+        # for these two fields only. Leave ignores the wall times entirely.
+        if spec.name == "availability_exceptions" and column in ("START_LOCAL", "END_LOCAL"):
+            continue
         if utc_column(column) or not kind.startswith("datetime") or kind.startswith("datetimeoffset"):
             continue
         for row in capture.rows:
@@ -191,7 +199,9 @@ def freshness_gaps(
             continue
         column = _missing_zone(spec, capture, check)
         if column:
-            effect = "BLOCKS_ALL_PLANS" if spec.name in _ALL_PLANS else "BLOCKS_EXECUTABLE"
+            effect = (
+                "BLOCKS_ALL_PLANS" if spec.name in _ALL_PLANS else dataset_effect(spec.name, policy)
+            )
             gaps.append(
                 ReadinessGap(
                     "SOURCE_TIMEZONE_POLICY_MISSING",

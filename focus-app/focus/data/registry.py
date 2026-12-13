@@ -267,6 +267,8 @@ _EXCEPTIONS = {
     ("excusal_decisions", "APPROVED_WORK_REFS"): "ApprovedWorkRefsJson",
 }
 
+# Safe to consult at module import, before any schema files are opened.
+DERIVED_SOURCES = MappingProxyType({"focus.TeamInference": "team_inference"})
 _SOURCE_FILES = ("01_source_web_app", "02_landing_supplemental_feeds")
 _VIEWS = {
     "econ_rate_table": ("focus.vActiveEconomicRate", "focus.EconomicRate"),
@@ -357,6 +359,9 @@ def _spec(name, layer, source, columns, physical, pk):
     landing = layer in ("LANDING", "FEED")
     feed_kind = ("SNAPSHOT" if "BatchId" in pk else "EVENT") if landing else None
     skip = {"BatchId", "SourceRevision"} if landing else set()
+    if layer == "DERIVED":
+        # The procedure scopes rows by run. The dataset header carries its identity.
+        skip.add("SourceRunId")
     keys = tuple(inverse.get(k, k) for k in pk if k not in skip)
     _check(keys and all(k in by_name for k in pk))
     _check(all(key in physical or (name == "scope_receipt" and key == "RowOrdinal") for key in keys))
@@ -433,10 +438,38 @@ def load_registry(schema_dir: Path) -> Mapping[str, DatasetSpec]:
         elif source.startswith("focus_stage.") and source != "focus_stage.ProducerReceipt":
             columns = _columns(table)
             name, layer, physical = _landing(table)
-        elif source == "focus.TeamInference":
-            name, layer = "team_inference", "DERIVED"
+        elif source in DERIVED_SOURCES:
+            name, layer = DERIVED_SOURCES[source], "DERIVED"
             columns = _columns(table)
-            physical = {c.name: c.name for c in columns}
+            # The procedure grants EXECUTE. EvidencePayload and CreatedAtUtc stay on the server.
+            selection = [
+                "PersonKey",
+                "InferredTeam",
+                "Basis",
+                "EvidenceCount",
+                "TotalEvidenceCount",
+                "TeamlessEvidenceCount",
+                "EffortMinutes",
+                "TopShare",
+                "IsTie",
+                "RunnerUpTeam",
+                "RunnerUpCount",
+                "WindowStartUtc",
+                "WindowEndUtc",
+                "FirstEvidenceUtc",
+                "LastEvidenceUtc",
+                "AcctgDeptCd",
+                "EvidenceCoveredThroughUtc",
+                "LegacyTeam",
+                "LegacySource",
+                "AlgorithmVersion",
+                "EvidenceSha",
+            ]
+            physical = {k: k for k in selection}
+            _check(
+                {c.name for c in columns} - physical.keys()
+                == {"SourceRunId", "EvidencePayload", "CreatedAtUtc"}
+            )
         else:
             continue
         _check(name not in specs and isinstance(table.get("pk"), list))

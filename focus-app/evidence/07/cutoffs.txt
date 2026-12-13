@@ -1,0 +1,8 @@
+2026-10-26 09:40:00+00:00 attendance 0 SNP-cf728e9148ac5947ec382ff39547e1db249086760090ecafa36283b6149183ac
+focus.SnapshotOrgChartEntry 3 e5e78a0c7b990fcf1dbbc5f18188dcd43b69dba99a996c2a360c446256fbb8c6
+focus.SnapshotWorkforceNote 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PROD-A S1 ((8, 6), (8, 6)) basis ROSTER confirmed 0 pools 60
+2026-10-26 10:00:00+00:00 attendance 41 SNP-cbbbea8b69f1212463b4b4bafa5b1149b152b3d78c0d42080d2c71c9ade4e396
+focus.SnapshotOrgChartEntry 3 153d3f68d7b3cc4b03d1ce6b409105bcac45bcf0812ace9a41d48fdac4b6bef0
+focus.SnapshotWorkforceNote 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PROD-A S1 ((7, 5), (7, 5)) basis ROSTER+ATTENDANCE confirmed 7 pools 60

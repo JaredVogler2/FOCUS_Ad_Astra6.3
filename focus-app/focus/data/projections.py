@@ -8,7 +8,8 @@ owner losing a row or required value is an error, never a reason to hide a row.
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
-from contextlib import closing, nullcontext
+from contextlib import closing, contextmanager, nullcontext
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
 from decimal import Decimal
@@ -88,8 +89,34 @@ def _keys():
     return {name: keys[name] for name in order}
 
 
-@cache
+_active_writers = ContextVar("projection_writers", default=None)
+
+
 def _writers():
+    current = _active_writers.get()
+    return current if current is not None else _base_writers()
+
+
+@contextmanager
+def workforce_writers():
+    from focus.data.workforce_projection import register_workforce_projections
+
+    # Install the providers for this snapshot only. Concurrent legacy or
+    # scenario payloads must see their own set of complete tables.
+    registry = {
+        name: ProjectionWriter(w.table, w.key_columns, list(w.column_providers))
+        for name, w in _writers().items()
+    }
+    token = _active_writers.set(registry)
+    try:
+        register_workforce_projections()
+        yield registry
+    finally:
+        _active_writers.reset(token)
+
+
+@cache
+def _base_writers():
     keys = _keys()
     return {
         table: ProjectionWriter(table, keys[table], [provider])
@@ -120,6 +147,11 @@ def register_columns(table, provider):
     writer.column_providers.append(provider)
 
 
+def provider_registered(table):
+    writer = _writers().get(table)
+    return bool(writer and writer.column_providers)
+
+
 @cache
 def _fields(table):
     if table not in _keys():
@@ -134,6 +166,11 @@ def _compose(writer, snapshot):
     owned = set(writer.key_columns)
     providers = writer.column_providers
     if not providers:
+        return None
+    sections = getattr(snapshot, "sections", {})
+    if any(name not in sections for p in providers for name in getattr(p, "requires", ())):
+        # No section means the owning step has not run. An existing section
+        # with zero rows is a completed projection with an empty-table digest.
         return None
     declarations = [getattr(p, "columns", None) for p in providers]
     if all(d is not None for d in declarations) and not required <= owned.union(*declarations):
@@ -172,10 +209,12 @@ def projection_rows(snapshot):
     if snapshot.namespace == "SCENARIO":
         return {}
     result = {}
-    for table in _keys():
-        writer = _writers().get(table)
-        if writer is not None and (records := _compose(writer, snapshot)) is not None:
-            result[table] = records
+    scope = workforce_writers() if "workforce" in getattr(snapshot, "sections", {}) else nullcontext()
+    with scope:
+        for table in _keys():
+            writer = _writers().get(table)
+            if writer is not None and (records := _compose(writer, snapshot)) is not None:
+                result[table] = records
     return result
 
 

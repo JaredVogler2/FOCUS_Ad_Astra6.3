@@ -1,6 +1,7 @@
 """Admission uses the active policy set and retains all reasons in deterministic order."""
 
 from collections import Counter
+from dataclasses import replace
 
 import pytest
 
@@ -119,3 +120,93 @@ def test_dataset_failure_is_not_a_certified_empty_or_a_row_error():
     (bad,) = row_invalid_gaps(captures)
     assert (bad.code, bad.effect, bad.dataset) == ("SOURCE_ROW_INVALID", "INFO", "econ_term")
     assert "DailyRate" in bad.detail and "ordinal 0" in bad.detail and "12,5" not in bad.detail
+
+
+@pytest.mark.parametrize(
+    "status, expected_code",
+    [
+        ("FAILED", "DATASET_FAILED"),
+        ("NOT_PROBED", "DATASET_NOT_PROBED"),
+        ("EMPTY_UNCERTIFIED", "DATASET_EMPTY_UNCERTIFIED"),
+        ("CERTIFIED_EMPTY", "ATTENDANCE_FEED_EMPTY"),
+    ],
+)
+def test_optional_attendance_records_receipt_status_without_blocking(policies, status, expected_code):
+    policy = policies.planning
+    key = "workforce.assignment_attendance_feeds"
+    legacy = replace(
+        policy,
+        values={
+            **policy.values,
+            key: replace(policy.raw(key), value="PERSON_TEAM_MAP_AND_ATTENDANCE_SHIFT"),
+        },
+    )
+    name = "attendance_shift"
+    captures = {
+        name: CaptureResult(name, status, error_code="RECEIPT_MISSING" if status == "FAILED" else None)
+    }
+    (note,) = dataset_status_gaps(captures, policy)
+    assert (note.dataset, note.scope, note.code, note.effect) == (
+        name,
+        "DATASET",
+        expected_code,
+        "INFO",
+    )
+    if status == "FAILED":
+        assert "RECEIPT_MISSING" in note.detail
+    previous = dataset_status_gaps(captures, legacy)
+    if status == "CERTIFIED_EMPTY":
+        assert not previous
+    else:
+        assert previous == [replace(note, effect="BLOCKS_EXECUTABLE")]
+    assert previous == dataset_status_gaps(captures)
+    for required_for_capacity in ("shift_roster", "person_team_map", "availability_exceptions"):
+        capture = CaptureResult(required_for_capacity, "FAILED")
+        (gap,) = dataset_status_gaps({capture.dataset: capture}, policy)
+        assert (gap.code, gap.effect) == ("DATASET_FAILED", "BLOCKS_EXECUTABLE")
+
+
+@pytest.mark.parametrize(
+    "status,code",
+    [
+        ("FAILED", "DATASET_FAILED"),
+        ("CERTIFIED_EMPTY", "ATTENDANCE_FEED_EMPTY"),
+        ("ROWS", "SOURCE_STALE"),
+    ],
+)
+def test_pre_shift_snapshot_keeps_advisory_attendance_and_known_absence(status, code):
+    from focus.data.snapshot_builder import admit, build_snapshot
+    from focus.data.workforce import WorkforceStep
+    from tests.unit.test_workforce import CUT, DAY, _assignment, _context, _mark, _roster
+
+    key = "888"
+    job = {
+        "LINE_NUMBER": 101,
+        "SHOP_ORDER_IDENTIFIER": "INSTALL",
+        "SHOP_ORDER_STATUS": "PLANNED",
+        "TEAM": "ASSY",
+        "LOAD_TIMESTAMP": CUT.isoformat(),
+    }
+    absent = _mark(key, PRESENT=False, LOAD_TIMESTAMP="2026-10-25T06:00:00")
+    captures = {
+        "master_task_list": CaptureResult("master_task_list", "ROWS", (job,)),
+        "person_team_map": CaptureResult(
+            "person_team_map", "ROWS", (_assignment(key, LOAD_TIMESTAMP=CUT.isoformat()),)
+        ),
+        "shift_roster": CaptureResult(
+            "shift_roster", "ROWS", (_roster(key),), receipt={"covered_through_utc": CUT}
+        ),
+        "attendance_shift": CaptureResult(
+            "attendance_shift", status, (absent,) if status == "ROWS" else ()
+        ),
+    }
+    snapshot = build_snapshot(admit(_context(captures), steps=(WorkforceStep(),)))
+    (gap,) = snapshot.gaps
+    assert (gap.dataset, gap.code, gap.effect) == ("attendance_shift", code, "INFO")
+    facts = snapshot.sections["workforce"]
+    person = facts.by_native["fixture-demo", key]
+    assert facts.assignments[0].person == facts.roster[0].person == person
+    if status == "ROWS":
+        assert facts.attendance[DAY, 1, person].present is False
+    else:
+        assert not facts.attendance

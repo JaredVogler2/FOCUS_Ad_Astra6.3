@@ -19,7 +19,7 @@ from focus.timebase import local_to_utc, next_local_midnight, to_minute
 from tools.economics_seed import CUSTOMERS, MODELS, RATES, parse_customers, parse_rates
 
 from .assignment_checks import check
-from .projections import ROOT
+from .projections import EVIDENCE_ROOT
 
 # These starts leave room for the two mechanics and one inspector to transfer
 # before each subsequent duty without using protected time. See shift-fixture-v1.
@@ -42,7 +42,7 @@ def rate_table():
 def fixture(case):
     """Final-work stress test. Synthetic cases are separate from manufacturing_demo."""
     count = {"pair": 2, "fleet": 50, "disruption": 50}[case]
-    policy = load_policy(ROOT, "rebuild-v1")
+    policy = load_policy(EVIDENCE_ROOT, "rebuild-v1")
     start = to_minute(
         local_to_utc(
             date(2026, 10, 26), policy.map("shift.start_local")["1"], policy.str("shift.timezone")
@@ -236,7 +236,7 @@ def _render(source, jobs, terms, slots, costs, assigned, policy):
 
 
 def calculate(source, rates):
-    policy = load_policy(ROOT, "rebuild-v1")
+    policy = load_policy(EVIDENCE_ROOT, "rebuild-v1")
     if source["synthetic"] is not True or source["policy"] != policy.policy_id:
         raise ValueError("Disposable test vector required")
     jobs = sorted(source["jobs"], key=lambda j: j["line"])

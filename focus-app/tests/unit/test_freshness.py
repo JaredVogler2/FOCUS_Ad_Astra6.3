@@ -32,6 +32,18 @@ def policy():
     return load_policy(ROOT, "rebuild-v1")
 
 
+@pytest.fixture(scope="module")
+def legacy_policy(policy):
+    key = "workforce.assignment_attendance_feeds"
+    return replace(
+        policy,
+        values={
+            **policy.values,
+            key: replace(policy.raw(key), value="PERSON_TEAM_MAP_AND_ATTENDANCE_SHIFT"),
+        },
+    )
+
+
 @pytest.fixture
 def tz():
     return TimezonePolicy.from_settings(None, SITE, SITE)
@@ -135,6 +147,25 @@ def test_missing_zone_is_not_an_assumed_utc_source(policy):
     assert source_zone(master, override) == "UTC"
     assert row_clock(REGISTRY[master.dataset], master, override) == CUT - timedelta(hours=4)
     assert not freshness_gaps({master.dataset: master}, CUT, policy, zone)
+
+
+@pytest.mark.parametrize(
+    "kind, local_zone", [("CLASS", "America/Chicago"), ("CLASS", None), ("LEAVE", None)]
+)
+def test_exception_local_times_do_not_require_dataset_zone(policy, kind, local_zone):
+    tz = TimezonePolicy.from_settings(None, SITE)
+    row = {
+        "KIND": kind,
+        "START_LOCAL": "2026-10-26T08:00:00",
+        "END_LOCAL": "2026-10-26T09:00:00",
+        "LOCAL_TIME_ZONE": local_zone,
+        "OBSERVED_AT_UTC": CUT,
+    }
+    cap = _capture("availability_exceptions", row, receipt={"covered_through_utc": CUT})
+    assert not freshness_gaps({cap.dataset: cap}, CUT, policy, tz)
+    # The feed still requires its own producer watermark, regardless of local duty times.
+    (gap,) = freshness_gaps({cap.dataset: replace(cap, receipt={})}, CUT, policy, tz)
+    assert gap.code == "SOURCE_CLOCK_UNKNOWN" and gap.dataset == cap.dataset
 
 
 def test_freshness_recheck_does_not_duplicate_conversion_counts(policy, tz):
@@ -268,3 +299,65 @@ def test_dst_and_per_feed_receipt_overrides_are_independent(policy):
             "0.00"
         )
     assert tz.fixture_zone.key == "UTC"
+
+
+@pytest.mark.parametrize(
+    "stamp, zone, codes",
+    [
+        ("2026-10-25T03:00:00Z", None, {"SOURCE_STALE"}),
+        (None, None, {"SOURCE_CLOCK_UNKNOWN"}),
+        ("2026-10-26T06:00:00", None, {"SOURCE_CLOCK_UNKNOWN", "SOURCE_TIMEZONE_POLICY_MISSING"}),
+        ("2026-10-26T06:00:00", SITE, set()),
+    ],
+)
+def test_attendance_clock_is_advisory_only_with_roster_planning(
+    policy, legacy_policy, stamp, zone, codes
+):
+    tz = TimezonePolicy.from_settings(None, SITE, zone)
+    row = {"LOAD_TIMESTAMP": stamp, "PRESENT": False}
+    attendance = _capture("attendance_shift", row)
+    assignment = _capture("person_team_map", row)
+    captures = {c.dataset: c for c in (attendance, assignment)}
+    current = freshness_gaps(captures, CUT, policy, tz)
+    previous = freshness_gaps(captures, CUT, legacy_policy, tz)
+    assert {g.code for g in current if g.dataset == attendance.dataset} == codes
+    assert all(g.effect == "INFO" for g in current if g.dataset == attendance.dataset)
+    assert all(g.effect == "BLOCKS_EXECUTABLE" for g in previous)
+    assert [
+        replace(g, effect="BLOCKS_EXECUTABLE") if g.dataset == attendance.dataset else g
+        for g in current
+    ] == previous
+    # Freshness changes severity only. A supplied known absence must survive.
+    assert attendance.rows[0]["PRESENT"] is False
+    if "SOURCE_STALE" in codes:
+        fresh = dataset_freshness(REGISTRY[attendance.dataset], attendance, CUT, policy, tz)
+        assert fresh.hours == Decimal("31.00") and fresh.gap.effect == "INFO"
+
+
+def test_optional_attendance_capture_failures_keep_integrity_guards(captures, policy, tz):
+    name = "attendance_shift"
+    for status in ("FAILED", "EMPTY_UNCERTIFIED", "NOT_PROBED", "CERTIFIED_EMPTY"):
+        captures[name] = CaptureResult(name, status)
+        assert run_rejection(captures, CUT, policy, tz) is None
+    captures[name] = CaptureResult(name, "FAILED", error_code="DATASET_HASH_MISMATCH")
+    assert run_rejection(captures, CUT, policy, tz).code == "DATASET_HASH_MISMATCH"
+    del captures[name]
+    assert run_rejection(captures, CUT, policy, tz).code == "DATASET_READBACK_MISSING"
+
+
+@pytest.mark.parametrize("offset", [-35, 35])
+def test_only_attendance_capture_skew_is_advisory(policy, legacy_policy, offset):
+    captures = {
+        "master_task_list": _capture("master_task_list", at=CUT),
+        "person_team_map": _capture("person_team_map", at=CUT),
+        "attendance_shift": _capture("attendance_shift", at=CUT + timedelta(minutes=offset)),
+    }
+    (gap,) = skew_gap(captures, policy)
+    assert (gap.code, gap.scope, gap.effect) == ("CAPTURE_SKEW", "RUN", "INFO")
+    assert "35.00" in gap.detail and "attendance_shift" in gap.detail
+    assert capture_skew_minutes(captures) == Decimal("35.00")
+    (previous,) = skew_gap(captures, legacy_policy)
+    assert previous.effect == "BLOCKS_EXECUTABLE"
+    captures["person_team_map"] = _capture("person_team_map", at=CUT + timedelta(minutes=31))
+    assert skew_gap(captures, policy) == skew_gap(captures, legacy_policy)
+    assert skew_gap(captures, policy)[0].effect == "BLOCKS_EXECUTABLE"

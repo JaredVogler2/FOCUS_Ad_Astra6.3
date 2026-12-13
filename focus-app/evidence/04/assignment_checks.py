@@ -13,7 +13,7 @@ from focus.money import cents_from_decimal_string
 from focus.policy import load_policy
 from focus.timebase import local_to_utc, next_local_midnight, to_minute
 
-from .projections import ROOT
+from .projections import EVIDENCE_ROOT
 
 
 def _require(ok, reason):
@@ -30,7 +30,7 @@ def _index(rows, key, kind):
 
 
 def _check(source, rates, result):
-    policy = load_policy(ROOT, "rebuild-v1")
+    policy = load_policy(EVIDENCE_ROOT, "rebuild-v1")
     zone = policy.str("shift.timezone")
     cut = source["shift_start"]
     cutoff = cut - policy.int("pipeline.cut_lead_before_shift_minutes")

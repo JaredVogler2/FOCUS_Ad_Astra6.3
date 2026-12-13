@@ -13,6 +13,8 @@ from focus.ids import JobKey, PhaseKey, digest_id
 from focus.policy import load_policy
 
 ROOT = Path(__file__).resolve().parents[2]
+# Historical evidence is bound to its archived policy, even after the planner advances.
+EVIDENCE_ROOT = Path(__file__).resolve().parent
 # Synthetic foreign keys from SQL smoke test 01. They never refer to a real cut.
 RUN = "RUN-" + "1" * 64
 POLICY = "POL-" + "a" * 64
@@ -63,7 +65,7 @@ class Case:
     def __init__(self, aircraft):
         if type(aircraft) is not int or not 1 <= aircraft <= 50:
             raise ValueError("SQL rehearsal supports 1 to 50 lines")
-        self.policy = load_policy(ROOT, "rebuild-v1")
+        self.policy = load_policy(EVIDENCE_ROOT, "rebuild-v1")
         self.seed = self.policy.int("optimizer.seed")
         self.lines = range(1201, 1201 + aircraft)
         self.spec = {

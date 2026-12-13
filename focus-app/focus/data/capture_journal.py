@@ -172,3 +172,17 @@ def read_journal(run: SourceRun, repo: Sources) -> Journal:
         {spec.name: captures[spec.name] for spec in planning_datasets()},
         tuple(sorted(entries, key=lambda e: e["name"])),
     )
+
+
+def read_inputs(run: SourceRun, repo: Sources, names: set[str]):
+    """Read only registered producer dependencies before sealing the current run."""
+    selected = frozenset(names)
+    if not selected <= set(REGISTRY):
+        raise SqlError("DATASET_READBACK_INVALID")
+    found = {
+        item.dataset.name: _decode(item, run.id, repo.max_dataset_bytes)
+        for item in repo.read_datasets(run.id, names=selected)
+    }
+    if selected != found.keys():
+        raise SqlError("DATASET_READBACK_MISSING")
+    return found

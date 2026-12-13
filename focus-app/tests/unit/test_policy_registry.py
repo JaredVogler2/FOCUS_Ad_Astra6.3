@@ -121,12 +121,16 @@ def test_every_key_has_one_consumer_module_that_reads_it(record_property):
 
     pending = []
     for name, key, _, consumer in registry_rows():
+        # The stored procedure gets these settings from the Python worker that invokes it.
+        if key in {"workforce.inference_tie_break", "workforce.inference_window_days"}:
+            consumer = "focus/data/team_inference.py"
         reader = "focus/gridiron/policy.py" if name == LEAGUE else consumer
         assert reads[key] <= {reader}, (key, reader, reads[key])
         # A calendar zone and operation declarations are needed before the full
         # calendar (10) and pagination/cache consumers (26). Track by feature.
         later = {
             "focus/calendar.py": "10",
+            "focus/engine/ledger.py": "13",
             "focus/web/operations.py": "26",
             "focus/web/security.py": "21",
         }
@@ -215,8 +219,8 @@ def test_golden_hash_vectors():
     [
         (
             PLAN,
-            "e42ab345504e1261eb91a795a66f280fb357346f02d8f6c7972fc517276dc39a",
-            "634ab2085b8a6b9d0789d415608a3f44411ac2102d6d4aadcb9b70cb51dec39b",
+            "632cbba60565bea856d166b912e199bcb1ca6de807977a1fbded61ddfe60c7da",
+            "437ee4aab6459a985d31c929e8c87943efee90a2827ad8931b4e8e8d26ee79cb",
         ),
         (
             GRADE,

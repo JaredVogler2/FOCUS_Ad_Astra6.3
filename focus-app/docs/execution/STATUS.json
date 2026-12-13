@@ -1238,15 +1238,209 @@
     },
     "07": {
       "title": "Workforce: people, teams, org chart, pools, availability, team inference",
-      "status": "not_started",
-      "fixture_verified": false,
+      "status": "fixture_verified",
+      "fixture_verified": true,
       "live_verified": false,
-      "changed_paths": [],
-      "interfaces": [],
-      "case_results": [],
-      "commands": [],
-      "evidence": [],
-      "remaining_gaps": []
+      "changed_paths": [
+        "docs/execution/DECISIONS.md",
+        "docs/execution/OWNER_REQUIREMENTS.md",
+        "docs/execution/PROGRESS.md",
+        "docs/execution/SCHEDULING_DELIVERY.md",
+        "docs/execution/STATUS.json",
+        "docs/reference/03_POLICY_REGISTRY.md",
+        "evidence/04/assignment_checks.py",
+        "evidence/04/assignment_trial.py",
+        "evidence/04/fixtures/policies/rebuild-v1.json",
+        "evidence/04/fixtures/policies/shift-fixture-v1.json",
+        "evidence/04/projections.py",
+        "evidence/07/INFERENCE.md",
+        "evidence/07/POOL_SCALE.md",
+        "evidence/07/REPORT.md",
+        "evidence/07/cut.jsonl",
+        "evidence/07/cutoffs.txt",
+        "evidence/07/pool_scale.py",
+        "evidence/07/sql-checks.txt",
+        "evidence/07/workforce.py",
+        "fixtures/policies/rebuild-v1.json",
+        "focus/cli.py",
+        "focus/data/acquisition.py",
+        "focus/data/capture_journal.py",
+        "focus/data/eligibility_projection.py",
+        "focus/data/freshness.py",
+        "focus/data/inference_producer.py",
+        "focus/data/org.py",
+        "focus/data/pools.py",
+        "focus/data/projections.py",
+        "focus/data/readiness.py",
+        "focus/data/registry.py",
+        "focus/data/snapshot_builder.py",
+        "focus/data/source_sql.py",
+        "focus/data/source_store.py",
+        "focus/data/team_inference.py",
+        "focus/data/workforce.py",
+        "focus/data/workforce_cli.py",
+        "focus/data/workforce_projection.py",
+        "focus/data/workforce_wire.py",
+        "focus/engine/ledger.py",
+        "focus/simulation/pools.py",
+        "tests/integration/test_source_run_sql.py",
+        "tests/integration/test_team_inference_sql.py",
+        "tests/integration/test_workforce_projection_sql.py",
+        "tests/support/__init__.py",
+        "tests/support/shifts.py",
+        "tests/unit/test_acquisition.py",
+        "tests/unit/test_datasets.py",
+        "tests/unit/test_freshness.py",
+        "tests/unit/test_org.py",
+        "tests/unit/test_policy_registry.py",
+        "tests/unit/test_pools.py",
+        "tests/unit/test_readiness.py",
+        "tests/unit/test_team_inference.py",
+        "tests/unit/test_virtual_support.py",
+        "tests/unit/test_workforce.py",
+        "tests/unit/test_workforce_cli.py",
+        "tests/unit/test_workforce_projection.py",
+        "tools/verify_source_replica.sh"
+      ],
+      "interfaces": [
+        "WorkforceFacts, WorkforceStep, build_pools, PoolBook, PoolsStep",
+        "produce_team_inference, reference_inference, readback_sha",
+        "workforce person, workforce inference, workforce pools",
+        "workforce.assignment_attendance_feeds revision 2"
+      ],
+      "case_results": [
+        {
+          "case": "A08",
+          "expected": "Deterministic ties and fallback",
+          "observed": "Twelve records × 21 columns matched SQL, with three exclusions.",
+          "evidence": "evidence/07/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A09",
+          "expected": "Effective assignment by instant",
+          "observed": "Shift-start assignment controls, leave and absence excluded.",
+          "evidence": "evidence/07/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A10",
+          "expected": "Deduplicate or conflict",
+          "observed": "No duplicate headcount and no conflicting members admitted.",
+          "evidence": "evidence/07/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A37",
+          "expected": "Floor the activation fraction once",
+          "observed": "0/1/2/10 eligible gave caps 0/0/1/8.",
+          "evidence": "evidence/07/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A64",
+          "expected": "Virtual support forecast only",
+          "observed": "Ten per team and shift. Synthetic execution refused in Python and SQL.",
+          "evidence": "evidence/07/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A241",
+          "expected": "Same-cut team inference",
+          "observed": "Concurrent correction only changed the next run. Invalid proof rolled back.",
+          "evidence": "evidence/07/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A242",
+          "expected": "Strict HR fallback",
+          "observed": "Ambiguity and leading zeros never invented a match.",
+          "evidence": "evidence/07/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A247",
+          "expected": "All-day exclusion and in-scope check",
+          "observed": "Conflicts excluded and out-of-scope-only feed raised an assignment gap.",
+          "evidence": "evidence/07/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A250",
+          "expected": "Include only open or future shifts",
+          "observed": "Open S3 retained and ended shifts omitted.",
+          "evidence": "evidence/07/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "D-35",
+          "expected": "Roster-based pre-shift planning",
+          "observed": "8 eligible, cap 6 before attendance. No presence claimed. Later cut 7 eligible, cap 5.",
+          "evidence": "evidence/07/REPORT.md",
+          "pass": true
+        }
+      ],
+      "commands": [
+        {
+          "cmd": "python -m ruff check .",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/check_imports.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/write_source_queries.py --check",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/unit/test_{workforce,pools,team_inference,org,virtual_support}.py",
+          "exit": 0
+        },
+        {
+          "cmd": "bash tools/rehearse_sql.sh 1",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.07.workforce",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.07.pool_scale",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m focus.cli acquire --mode fixture --cutoff 2026-10-26T09:40:00Z --idempotency-key gate-07",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m focus.cli workforce pools --snapshot \"$snapshot_id\" --date 2026-10-26 --json",
+          "exit": 3
+        },
+        {
+          "cmd": "python -m focus.cli workforce inference --run \"$run_id\" --json",
+          "exit": 0
+        }
+      ],
+      "evidence": [
+        "evidence/07/INFERENCE.md",
+        "evidence/07/POOL_SCALE.md",
+        "evidence/07/REPORT.md",
+        "evidence/07/cut.jsonl",
+        "evidence/07/cutoffs.txt",
+        "evidence/07/pool_scale.py",
+        "evidence/07/sql-checks.txt",
+        "evidence/07/workforce.py"
+      ],
+      "remaining_gaps": [
+        "OD-10 real roster and effective assignments plus OD-04 OT evidence need live verification.",
+        "Pool publication depends on qualifications and calendars. The paired tests supplied shift parents.",
+        "Six missing source clocks at the demo cut. Full scheduling and latency unverified."
+      ]
     },
     "08": {
       "title": "Certifications and eligibility",

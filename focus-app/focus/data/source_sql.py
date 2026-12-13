@@ -291,6 +291,20 @@ def open_source_query(conn, spec, cutoff_utc, catalog=None, scope_key=None):
         yield _SourceCursor(cursor, tuple(metadata))
 
 
+@dataclass(slots=True)
+class _LandingSnapshot:
+    connection: object
+    discard: bool = False
+
+
+def require_landing_snapshot(conn):
+    """Never substitute another transaction for an already captured clock feed."""
+    snapshot = _SNAPSHOT.get()
+    if snapshot is None or snapshot.connection is not conn or snapshot.discard:
+        raise SqlError("SOURCE_SNAPSHOT_REQUIRED")
+    return snapshot
+
+
 @contextmanager
 def landing_snapshot_transaction(conn):
     """Own an explicit reader snapshot or join this helper's outer scope (ST-04).
@@ -300,7 +314,9 @@ def landing_snapshot_transaction(conn):
     """
     if conn is None:
         raise SqlError("SQL_NOT_CONFIGURED")
-    if _SNAPSHOT.get() is conn:
+    outer = _SNAPSHOT.get()
+    if outer is not None and outer.connection is conn:
+        require_landing_snapshot(conn)
         yield conn
         return
     if getattr(conn, "autocommit_state", False) is not True:
@@ -310,11 +326,17 @@ def landing_snapshot_transaction(conn):
         if cursor.fetchone() != (0, 0):
             raise SqlError("DEDICATED_READER_REQUIRED")
         cursor.execute("SET TRANSACTION ISOLATION LEVEL SNAPSHOT")
-        token = _SNAPSHOT.set(conn)
+        snapshot = _LandingSnapshot(conn)
+        token = _SNAPSHOT.set(snapshot)
         try:
             cursor.execute("BEGIN TRANSACTION")
             yield conn
-            cursor.execute("COMMIT TRANSACTION")
+            if snapshot.discard:
+                # A procedure error can already have aborted the transaction.
+                # A failed readback must also discard otherwise valid writes.
+                cursor.execute("IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION")
+            else:
+                cursor.execute("COMMIT TRANSACTION")
         except BaseException:
             cursor.execute("IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION")
             raise

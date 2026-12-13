@@ -104,7 +104,9 @@ class SourceRunRepository(Protocol):
     def head(self, scope: str) -> SourceHead | None: ...
     def read_run(self, run_id: str) -> SourceRun: ...
     def read_evidence(self, run_id: str) -> RunEvidence: ...
-    def read_datasets(self, run_id: str) -> list[StoredDataset]: ...
+    def read_datasets(
+        self, run_id: str, *, names: frozenset[str] | None = None
+    ) -> list[StoredDataset]: ...
     def read_gaps(self, run_id: str) -> list[ReadinessGap]: ...
 
 
@@ -682,12 +684,19 @@ class Sources:
             raise SqlError("MANIFEST_HASH_MISMATCH")
         return evidence
 
-    def read_datasets(self, run_id: str) -> list[StoredDataset]:
+    def read_datasets(self, run_id: str, *, names: frozenset[str] | None = None) -> list[StoredDataset]:
         require_id(run_id, "RUN")
         result = []
+        if names is not None:
+            if not names:
+                return []
+            for name in names:
+                _text(name, 64)
         if isinstance(self.store, FixtureStore):
             state = self.store.get("source:" + run_id)
-            for _, entry in sorted(state.get("datasets", {}).items()):
+            for name, entry in sorted(state.get("datasets", {}).items()):
+                if names is not None and name not in names:
+                    continue
                 ds = _read(entry["dataset"], SourceDataset)
                 rows_gz = None
                 if digest := entry["gzip_sha"]:
@@ -708,10 +717,14 @@ class Sources:
                 )
         else:
             with self.store.transaction() as cur:
+                selected = tuple(sorted(names or ()))
+                condition = (
+                    " AND DatasetName IN (" + ",".join("%s" for _ in selected) + ")" if selected else ""
+                )
                 cur.execute(
                     f"SELECT {_DS_FIELDS},PayloadGzip,CompleteReceipt,SourceMaxLoadUtc "
-                    f"FROM {self.store.resolve('focus.SourceDataset')} WHERE SourceRunId=%s ORDER BY DatasetName",
-                    (run_id,),
+                    f"FROM {self.store.resolve('focus.SourceDataset')} WHERE SourceRunId=%s{condition} ORDER BY DatasetName",
+                    (run_id, *selected),
                 )
                 for row in cur:
                     result.append(

@@ -99,6 +99,21 @@ def register_step(step: AdmissionStep) -> None:
     REGISTERED_STEPS[step.name] = step
 
 
+def _build_steps(ctx):
+    # Replay early inventories without retroactively adding facts to their snapshots.
+    steps = dict(REGISTERED_STEPS)
+    inference = ctx.captures.get("team_inference")
+    if inference is not None and (inference.error_code != "NO_PRODUCER" or inference.captured):
+        from focus.data.workforce import WorkforceStep
+
+        steps.setdefault("workforce", WorkforceStep())
+        if {"qualifications", "calendars_cs"} <= steps.keys():
+            from focus.data.pools import PoolsStep
+
+            steps.setdefault("pools", PoolsStep())
+    return tuple(steps.values())
+
+
 def _steps(ctx: AdmissionContext, steps: Sequence[AdmissionStep]):
     done = set()
     orders = set()
@@ -275,13 +290,13 @@ def admit(ctx: AdmissionContext, *, steps: Sequence[AdmissionStep] | None = None
         if g.code != "DATASET_NOT_PROBED"
         and not (g.code == "SOURCE_ROW_INVALID" and g.detail.startswith("Unusable scope receipt row "))
     )
-    ctx.gaps.extend(dataset_status_gaps(ctx.captures))
+    ctx.gaps.extend(dataset_status_gaps(ctx.captures, ctx.policy))
     ctx.gaps.extend(row_invalid_gaps(ctx.captures))
     ctx.gaps.extend(freshness_gaps(ctx.captures, ctx.cutoff, ctx.policy, ctx.tz))
     ctx.gaps.extend(skew_gap(ctx.captures, ctx.policy))
     ctx.gaps.extend(open_decision_gaps(ctx.policy_set, ctx.mode))
     ctx.job_facts = _master_facts(ctx)
-    _steps(ctx, tuple(REGISTERED_STEPS.values()) if steps is None else steps)
+    _steps(ctx, _build_steps(ctx) if steps is None else steps)
     ctx.book.seal()
     ctx.gaps.extend(ctx.book.job_gaps())
     gaps = tuple(sequence(ctx.gaps))
@@ -292,6 +307,15 @@ def admit(ctx: AdmissionContext, *, steps: Sequence[AdmissionStep] | None = None
         MappingProxyType(dict(Counter(g.code for g in gaps))),
         _freeze(ctx.sections),
     )
+
+
+def _section_documents(sections):
+    result = dict(sections)
+    if "workforce" in result:
+        from focus.data.workforce_wire import workforce_document
+
+        result["workforce"] = workforce_document(result["workforce"])
+    return result
 
 
 def build_snapshot(admission: Admission) -> Snapshot:
@@ -329,7 +353,7 @@ def build_snapshot(admission: Admission) -> Snapshot:
             "program": ctx.scope.program,
             "datasets": _lineage(ctx.run, ctx.captures),
             "census": {"lines": census.lines, "jobs": jobs},
-            "sections": admission.sections,
+            "sections": _section_documents(admission.sections),
             "gaps_summary": admission.gaps_summary,
         }
     )

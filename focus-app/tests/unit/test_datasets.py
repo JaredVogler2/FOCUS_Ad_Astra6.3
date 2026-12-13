@@ -125,7 +125,15 @@ def test_projection_aliases_from_landing_notes():
 
 def test_derived_and_active_views_use_schema_types_and_view_order():
     derived = REGISTRY["team_inference"]
-    assert derived.projection == tuple(c.name for c in derived.columns)
+    proc = (ROOT / "sql/programmability/07_workforce_eligibility.sql").read_text()
+    readback = (
+        proc.split("-- 8. Readback:", 1)[1]
+        .split("SELECT ", 1)[1]
+        .split("FROM focus.TeamInference", 1)[0]
+    )
+    assert derived.projection == tuple(v.strip().removeprefix("t.") for v in readback.split(","))
+    assert derived.key_columns == ("PersonKey",)
+    assert set(derived.not_projected) == {"SourceRunId", "EvidencePayload", "CreatedAtUtc"}
     assert derived.layer == "DERIVED"
     assert {x.name for x in REGISTRY.values() if x.filter_scope} == {
         "econ_rate_table",

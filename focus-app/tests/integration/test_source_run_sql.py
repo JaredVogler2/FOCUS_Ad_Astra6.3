@@ -68,7 +68,8 @@ def test_readback_and_resume_complete_sql(_disposable, monkeypatch):
     captures = readback(repo.read_run(result.run_id), repo)
     assert len(captures) == 46
     assert captures["cs_windows"].status == "ROWS"
-    assert captures["team_inference"].status == "NOT_PROBED"
+    assert captures["team_inference"].captured
+    assert captures["team_inference"].receipt["result_sha"]
     manifest = strict_loads(repo.read_evidence(result.run_id).manifest)
     assert manifest["census"]["rows"] == 19 and len(manifest["datasets"]) == 46
     assert manifest["snapshot"]["content_sha"] == snapshot.content_sha

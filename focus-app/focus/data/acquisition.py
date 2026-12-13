@@ -16,7 +16,7 @@ from focus.codec import canonical_bytes, content_sha256, strict_loads
 from focus.config import Settings
 from focus.contracts.runs import SourceRun
 from focus.data import freshness
-from focus.data.capture_journal import persist, read_journal
+from focus.data.capture_journal import persist, read_inputs, read_journal
 from focus.data.datasets import (
     REGISTRY,
     CaptureResult,
@@ -30,6 +30,7 @@ from focus.data.datasets import (
 )
 from focus.data.fixture_store import FixtureStore
 from focus.data.projections import projection_manifest, projection_rows
+from focus.data.registry import DERIVED_SOURCES
 from focus.data.scope import CensusError
 from focus.data.snapshot_builder import AdmissionContext, AdmissionError, admit, build_snapshot
 from focus.data.source_store import Sources
@@ -37,6 +38,7 @@ from focus.data.source_values import canonical_row
 from focus.data.sourcetime import SourceTimeError, TimezonePolicy, parse_datetime
 from focus.data.sql import SqlError, landing_snapshot_transaction
 from focus.data.sql_store import SqlStore
+from focus.data.team_inference import produce_team_inference
 from focus.ids import digest_id
 from focus.policy import PolicySet
 from focus.timebase import as_utc
@@ -110,6 +112,15 @@ class RunHandle:
     def mode(self):
         return self.run.mode
 
+    _input_cache: dict[str, CaptureResult] = field(default_factory=dict, repr=False)
+
+    def read_capture(self, name):
+        if name not in self.statuses:
+            raise SqlError("DATASET_READBACK_MISSING")
+        if name not in self._input_cache:
+            self._input_cache.update(read_inputs(self.run, self.deps.repo, {name}))
+        return self._input_cache[name]
+
     def capture_status(self, dataset):
         return self.statuses.get(dataset, "NOT_PROBED")
 
@@ -139,9 +150,12 @@ _DERIVED = {}
 
 
 def register_derived_dataset(name, producer):
-    if REGISTRY[name].layer != "DERIVED" or not callable(producer) or name in _DERIVED:
+    if name not in DERIVED_SOURCES.values() or not callable(producer) or name in _DERIVED:
         raise ValueError("INVALID_DERIVED_DATASET")
     _DERIVED[name] = producer
+
+
+register_derived_dataset("team_inference", produce_team_inference)
 
 
 def read_stage_receipt(path) -> StageReceipt | None:
@@ -206,7 +220,7 @@ def _derived(spec, handle):
             result.status,
             columns=spec.projection,
             captured_at_utc=at,
-            error_code=result.detail,
+            error_code=result.detail.split(":", 1)[0] if result.detail else result.status,
             error_detail=result.detail,
         )
     return _from_rows(
@@ -286,6 +300,12 @@ def capture_all(handle, readers, registry, stage, tz, *, retain_rows=True):
             try:
                 if spec.layer == "DERIVED":
                     result = _derived(spec, handle)
+                    # The procedure takes a SourceRun update lock. Release it before the
+                    # separate persistence connection checks the same parent row.
+                    if conn is not None:
+                        stack.close()
+                        handle.connection = None
+                    handle._input_cache.clear()
                 elif spec.name in active:
                     result = active[spec.name]
                 elif conn is not None:

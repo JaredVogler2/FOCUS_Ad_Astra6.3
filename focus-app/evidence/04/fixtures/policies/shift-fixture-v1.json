@@ -1,0 +1,198 @@
+{
+  "schema_version": 2,
+  "type": "PolicyFile",
+  "policy_key": "rebuild-v1",
+  "part": "shift-fixture-v1",
+  "revision": 1,
+  "scope": "DEMO",
+  "mode": "fixture",
+  "purpose": "ALL",
+  "effective_from_utc": "2026-01-01T00:00:00Z",
+  "effective_to_utc": null,
+  "includes": [],
+  "note": "Part of rebuild-v1 (merged before hashing). Shift geometry is part of the planning semantics.",
+  "values": {
+    "shift.timezone": {
+      "value": "America/New_York",
+      "unit": "IANA zone",
+      "authority": "user_requirement",
+      "ref": "S09"
+    },
+    "shift.date_label": {
+      "value": "start_date",
+      "unit": "enum",
+      "authority": "user_requirement",
+      "ref": "S09"
+    },
+    "shift.numbers": {
+      "value": [
+        1,
+        2,
+        3
+      ],
+      "unit": "list",
+      "authority": "user_requirement",
+      "ref": "S01"
+    },
+    "shift.start_local": {
+      "value": {
+        "1": "06:00",
+        "2": "14:30",
+        "3": "23:00"
+      },
+      "unit": "local time",
+      "authority": "user_requirement",
+      "ref": "S09"
+    },
+    "shift.wall_minutes": {
+      "value": {
+        "1": 510,
+        "2": 510,
+        "3": 420
+      },
+      "unit": "minutes",
+      "authority": "manual_specified",
+      "ref": "S09"
+    },
+    "shift.regular_minutes": {
+      "value": {
+        "1": 430,
+        "2": 430,
+        "3": 340
+      },
+      "unit": "minutes",
+      "authority": "user_requirement",
+      "ref": "S09"
+    },
+    "shift.maximum_ot_minutes": {
+      "value": 60,
+      "unit": "minutes",
+      "authority": "user_requirement",
+      "ref": "S01, S09"
+    },
+    "shift.no_start_buffer_minutes": {
+      "value": 30,
+      "unit": "minutes",
+      "authority": "user_requirement",
+      "ref": "S01, S09"
+    },
+    "shift.s3_nonworking_requires_next_working": {
+      "value": true,
+      "unit": "flag",
+      "authority": "user_requirement",
+      "ref": "S01, S09"
+    },
+    "shift.protected_windows": {
+      "value": {
+        "1": [
+          {
+            "kind": "PRE",
+            "offset": 0,
+            "minutes": 15
+          },
+          {
+            "kind": "BREAK",
+            "offset": 180,
+            "minutes": 20
+          },
+          {
+            "kind": "LUNCH",
+            "offset": 300,
+            "minutes": 30
+          },
+          {
+            "kind": "POST",
+            "offset": 495,
+            "minutes": 15
+          }
+        ],
+        "2": [
+          {
+            "kind": "PRE",
+            "offset": 0,
+            "minutes": 15
+          },
+          {
+            "kind": "BREAK",
+            "offset": 180,
+            "minutes": 20
+          },
+          {
+            "kind": "LUNCH",
+            "offset": 300,
+            "minutes": 30
+          },
+          {
+            "kind": "POST",
+            "offset": 495,
+            "minutes": 15
+          }
+        ],
+        "3": [
+          {
+            "kind": "PRE",
+            "offset": 0,
+            "minutes": 15
+          },
+          {
+            "kind": "BREAK",
+            "offset": 180,
+            "minutes": 20
+          },
+          {
+            "kind": "LUNCH",
+            "offset": 240,
+            "minutes": 30
+          },
+          {
+            "kind": "POST",
+            "offset": 405,
+            "minutes": 15
+          }
+        ]
+      },
+      "unit": "wall minutes from shift start",
+      "authority": "fixture_default",
+      "ref": "S09; OD-04"
+    },
+    "shift.ot_window": {
+      "value": {
+        "anchor": "WALL_END",
+        "minutes": 60
+      },
+      "unit": "map",
+      "authority": "fixture_default",
+      "ref": "S09; OD-04"
+    },
+    "shift.ot_authorization_source": {
+      "value": "OT_AUTHORIZATIONS_FEED",
+      "unit": "enum",
+      "authority": "open_decision",
+      "ref": "OD-04"
+    },
+    "shift.dst_regular_cap": {
+      "value": "MIN_NOMINAL_AND_OPEN_PHYSICAL",
+      "unit": "enum",
+      "authority": "fixture_default",
+      "ref": "S09"
+    },
+    "shift.nonexistent_local_time": {
+      "value": "SHIFT_FORWARD",
+      "unit": "enum",
+      "authority": "fixture_default",
+      "ref": "S09"
+    },
+    "shift.ambiguous_local_time": {
+      "value": "FIRST_OCCURRENCE",
+      "unit": "enum",
+      "authority": "fixture_default",
+      "ref": "S09"
+    },
+    "shift.continuation_across_shifts": {
+      "value": "SEGMENTED_PHASES",
+      "unit": "enum",
+      "authority": "fixture_default",
+      "ref": "S08, S09"
+    }
+  }
+}

@@ -145,8 +145,8 @@ def test_foreign_run_evidence_stops_admission(pair, monkeypatch):
     req, deps = pair
     original = deps.repo.read_datasets
 
-    def altered(run_id):
-        rows = original(run_id)
+    def altered(run_id, **filters):
+        rows = original(run_id, **filters)
         for i, item in enumerate(rows):
             if item.dataset.name == "cs_windows":
                 receipt = strict_loads(item.receipt)
