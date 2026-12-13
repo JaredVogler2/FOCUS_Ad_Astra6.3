@@ -6384,15 +6384,180 @@
     },
     "28": {
       "title": "Gridiron III: cards, gamecenter and standings UI",
-      "status": "not_started",
-      "fixture_verified": false,
+      "status": "fixture_verified",
+      "fixture_verified": true,
       "live_verified": false,
-      "changed_paths": [],
-      "interfaces": [],
-      "case_results": [],
-      "commands": [],
-      "evidence": [],
-      "remaining_gaps": []
+      "changed_paths": [
+        "../.github/workflows/focus-app-ci.yml",
+        "../README.md",
+        "README.md",
+        "docs/execution/DECISIONS.md",
+        "docs/execution/GOALS.md",
+        "docs/execution/PROGRESS.md",
+        "docs/execution/ROLE_DASHBOARDS.md",
+        "docs/execution/STATUS.json",
+        "docs/reports/README.md",
+        "evidence/28/",
+        "focus/data/gridiron_card_reads.py",
+        "focus/data/gridiron_game_reads.py",
+        "focus/data/gridiron_reads.py",
+        "focus/data/read_models.py",
+        "focus/gridiron/cards.py",
+        "focus/performance/score.py",
+        "focus/web/api.py",
+        "focus/web/api_gridiron.py",
+        "focus/web/app.py",
+        "focus/web/gridiron_cards.py",
+        "focus/web/gridiron_games.py",
+        "focus/web/routes.py",
+        "focus/web/serializers.py",
+        "focus/web/serializers_gridiron.py",
+        "focus/web/static/css/gridiron-cards.css",
+        "focus/web/static/css/gridiron-field.css",
+        "focus/web/static/css/gridiron.css",
+        "focus/web/static/js/views/gridiron-about.js",
+        "focus/web/static/js/views/gridiron-card-widgets.js",
+        "focus/web/static/js/views/gridiron-common.js",
+        "focus/web/static/js/views/gridiron-field.js",
+        "focus/web/static/js/views/gridiron-game.js",
+        "focus/web/static/js/views/gridiron-leaders.js",
+        "focus/web/static/js/views/gridiron-league.js",
+        "focus/web/static/js/views/gridiron-player.js",
+        "focus/web/static/js/views/gridiron-schedule.js",
+        "focus/web/static/js/views/gridiron-standings.js",
+        "focus/web/static/js/views/gridiron-team.js",
+        "focus/web/static/js/views/registry.js",
+        "focus/web/templates/workspace.html",
+        "focus/web/views.py",
+        "tests/conftest.py",
+        "tests/gridiron_demo.py",
+        "tests/integration/test_api_gridiron.py",
+        "tests/integration/test_gridiron_games_api.py",
+        "tests/integration/test_gridiron_reads.py",
+        "tests/ui/check_workflows.py",
+        "tests/ui/conftest.py",
+        "tests/ui/gridiron_league_cases.py",
+        "tests/ui/gridiron_matrix.py",
+        "tests/ui/test_contrast.py",
+        "tests/ui/test_gridiron_card_views.py",
+        "tests/ui/test_gridiron_contrast.py",
+        "tests/ui/test_gridiron_field.py",
+        "tests/ui/test_gridiron_views.py",
+        "tests/unit/test_gridiron_serializers.py",
+        "tests/unit/test_registry.py"
+      ],
+      "interfaces": [
+        "11 optional GET operations at /api/v1/gridiron",
+        "GridironReadModels",
+        "8 dashboard destinations under #gridiron-",
+        "gridiron-week, serve, tests/ui/check_workflows.py --views gridiron"
+      ],
+      "case_results": [
+        {
+          "case": "A91",
+          "expected": "Optional read-only league",
+          "observed": "Eleven registered GETs, no extra MCP tools, identical operational evidence without the league.",
+          "evidence": "evidence/28/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A92",
+          "expected": "Restrict personal and team-level details",
+          "observed": "Own player and scoped lead, indistinguishable 404 outside scope, opt-out denial and blocked individual rankings.",
+          "evidence": "evidence/28/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A93",
+          "expected": "Withhold games where evidence is unknown",
+          "observed": "Volt and Torque distinguished. 31 games played of 33.",
+          "evidence": "evidence/28/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A95",
+          "expected": "Accessible colors and no external assets",
+          "observed": "43 static pairs and six jerseys passed. 25,600 rendered text samples. Zero external requests.",
+          "evidence": "evidence/28/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A101",
+          "expected": "Mark game-only results",
+          "observed": "Markers on ready, blocked and unknown envelopes.",
+          "evidence": "evidence/28/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A107",
+          "expected": "Keep game revisions",
+          "observed": "Earlier Week 8 results and matching receipts reachable.",
+          "evidence": "evidence/28/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A108",
+          "expected": "Keyboard replay, dialog and reduced motion",
+          "observed": "Replay and text alternatives tested in Chromium.",
+          "evidence": "evidence/28/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A109",
+          "expected": "Trace issued team results",
+          "observed": "78 team and revision combinations checked against receipts.",
+          "evidence": "evidence/28/REPORT.md",
+          "pass": true
+        }
+      ],
+      "commands": [
+        {
+          "cmd": "python -m pytest -q tests/unit/test_gridiron_serializers.py tests/integration/test_api_gridiron.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/ui/test_contrast.py tests/ui/test_views.py tests/ui/test_gridiron_views.py tests/ui/test_gridiron_contrast.py tests/ui/test_gridiron_field.py tests/ui/test_gridiron_card_views.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python tests/ui/check_workflows.py --views gridiron --layouts ios,classic --widths 375,390,820,1280 --out evidence/28/",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/unit/test_score_properties.py tests/integration/test_performance_rollup.py",
+          "exit": 0
+        },
+        {
+          "cmd": "bash evidence/28/verify_sql.sh",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m ruff check .",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m ruff format --check .",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/check_imports.py",
+          "exit": 0
+        }
+      ],
+      "evidence": [
+        "evidence/28/REPORT.md",
+        "evidence/28/check_workflows.json",
+        "evidence/28/contrast_static.json",
+        "evidence/28/contrast_rendered.json",
+        "evidence/28/network.json",
+        "evidence/28/screenshots/"
+      ],
+      "remaining_gaps": [
+        "Live league and identity decisions OD-20 and OD-19 remain open.",
+        "Accessibility review on physical devices and accepted infrastructure.",
+        "Full season rehearsed in files, SQL role parity exercised on one week.",
+        "Separate full-density scheduling acceptance remains open."
+      ]
     },
     "29": {
       "title": "Digital twin, scenarios and grounded explanations",

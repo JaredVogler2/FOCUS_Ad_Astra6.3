@@ -49,7 +49,7 @@ def app_for_demo(path=None):
         {
             "FOCUS_ROLE": "web",
             "FOCUS_MODE": "fixture",
-            "FOCUS_GRIDIRON_ENABLED": "false",
+            "FOCUS_GRIDIRON_ENABLED": "true",
             **({"FOCUS_RUNTIME_DIR": str(path)} if path else {}),
         }
     )
@@ -88,7 +88,8 @@ def audit(browser, address, widths, layouts, out=None, *, include_lead=True):
             lambda m, errors=errors: errors.append(m.text[:120]) if m.type == "error" else None,
         )
         ctx = login(page, address, persona)
-        catalog = [v["id"] for v in ctx["views"]]
+        assert sum(v["group"] == "Gridiron" for v in ctx["views"]) == 8
+        catalog = [v["id"] for v in ctx["views"] if v["group"] != "Gridiron"]
         assert set(VIEWS_27) == set(catalog)
         if persona == "lead-prod-a":
             catalog = LEAD
@@ -152,14 +153,28 @@ def audit(browser, address, widths, layouts, out=None, *, include_lead=True):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--views", choices=["focus", "gridiron"], default="focus")
     parser.add_argument("--widths", default="375,390,820,1280")
     parser.add_argument("--layouts", default="ios,classic")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     logging.getLogger("werkzeug").setLevel(logging.ERROR)
-    app = app_for_demo(os.environ.get("FOCUS_RUNTIME_DIR"))
-    with contextmanager(_serve)(app) as address, contextmanager(browser.__wrapped__)() as instance:
-        result = audit(
+    if args.views == "gridiron":
+        from tests.gridiron_demo import demo_app
+        from tests.ui.gridiron_matrix import league_matrix
+
+        application = demo_app(
+            os.environ.get("FOCUS_TEST_LEAGUE_DIR") or os.environ["FOCUS_RUNTIME_DIR"]
+        )
+        matrix = league_matrix
+    else:
+        application = app_for_demo(os.environ.get("FOCUS_RUNTIME_DIR"))
+        matrix = audit
+    with (
+        contextmanager(_serve)(application) as address,
+        contextmanager(browser.__wrapped__)() as instance,
+    ):
+        result = matrix(
             instance,
             address,
             tuple(map(int, args.widths.split(","))),

@@ -46,6 +46,10 @@ def create_app(
         app.wsgi_app = ProxyFix(
             app.wsgi_app, x_for=hops, x_host=hops, x_proto=hops, x_port=hops, x_prefix=hops
         )
+    if registry is REGISTRY and cfg.gridiron_enabled:
+        from focus.web.api_gridiron import with_league
+
+        registry = with_league(services, registry)
     app.extensions["focus"] = services
     app.extensions["focus_registry"] = registry
     register(app, services, registry)

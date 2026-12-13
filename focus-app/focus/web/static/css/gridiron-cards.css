@@ -1,0 +1,136 @@
+.gridiron .gr-card-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 48%);
+  align-items: center;
+  gap: 20px;
+  padding: clamp(14px, 2.2vw, 32px);
+  border-top: 3px solid var(--gr-accent);
+}
+.gridiron .gr-card-hero > *, .gridiron .gr-card-pickers .filter { min-width: 0; max-width: 100%; }
+.gridiron .gr-card-intro { display: grid; gap: 8px; }
+.gridiron .gr-card-intro h2, .gridiron .gr-card-hero .gr-team { font-size: clamp(21px, 2vw, 29px); }
+.gridiron .gr-card-intro .gr-swatch { padding: 6px 8px; }
+.gridiron .gr-card-intro .gr-muted { max-width: 46ch; }
+.gridiron .gr-card-hero .gr-ratings { border: none; padding: 0; }
+.gridiron .gr-card-hero .gr-ratings dl { margin: 0; }
+.gridiron .gr-card-hero .gr-ratings > .gr-chip { margin: 0 0 12px; }
+.gridiron .gr-player-rating {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  border-left: 1px solid var(--gr-line);
+}
+.gridiron .gr-player-rating .gr-number { font: 740 46px/1.15 var(--font); letter-spacing: -.035em; }
+.gridiron .gr-card-pickers .filter { display: flex; align-items: center; gap: 10px; }
+.gridiron .gr-card-pickers select { min-width: 0; max-width: 100%; }
+.gridiron .gr-attribute-grid, .gridiron .gr-policy-copy, .gridiron .gr-legend-list {
+  display: grid;
+  padding: 0 var(--card-pad) var(--card-pad);
+  gap: 14px;
+}
+.gridiron .gr-attribute-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+}
+.gridiron .gr-policy-copy { color: var(--gr-steel); }
+.gridiron .gr-policy-copy .gr-link { justify-self: start; }
+.gridiron .gr-legend-list {
+  margin: 0;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  font-size: 13px;
+}
+.gridiron .gr-legend-list dd { margin: 0; color: var(--gr-steel); }
+.gridiron .gr-card-block > .gr-note { padding: 0 var(--card-pad) var(--card-pad); }
+.gridiron .gr-card-heading { padding: var(--card-pad); }
+.gridiron .gr-card-details { padding: 8px var(--card-pad); }
+.gridiron .gr-card-details .gr-revision { border-top: 1px solid var(--gr-line); }
+.gridiron .gr-revision [aria-current="page"] { color: var(--gr-ink); text-decoration: none; }
+.gridiron .gr-checks {
+  list-style: none;
+  padding: 0;
+  margin: 6px 0 12px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  gap: 10px;
+}
+.gridiron .gr-checks li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 8px;
+  background: var(--gr-raised);
+}
+.gridiron .gr-measure { display: grid; justify-items: start; gap: 6px; }
+.gridiron .gr-measure code, .gridiron .gr-digest { color: var(--gr-steel); }
+.gridiron .gr-pair { white-space: normal; }
+.gridiron .gr-history { padding: 0; overflow: hidden; }
+.gridiron .gr-history > .gr-note { padding: var(--card-pad); }
+.gridiron .gr-history .chart-values th { background: var(--gr-raised); color: var(--gr-steel); }
+.gridiron .gr-history .chart-values summary { color: var(--gr-accent); }
+.gridiron .gr-history .chart-values tr:hover { background: var(--gr-raised); }
+.gridiron .gr-history .chart-scroll:focus-visible { outline-offset: -3px; }
+.gridiron .gr-card-block td[data-field="formula"] { min-width: 28ch; max-width: 55ch; white-space: normal; }
+@media (max-width: 860px) {
+  .gridiron .gr-card-hero { grid-template-columns: minmax(0, 1fr); gap: 15px; }
+  .gridiron .gr-player-rating { border: 0; justify-items: start; }
+  .gridiron .gr-card-hero .gr-ratings dl { gap: 6px; }
+}
+@media (max-width: 480px) {
+  .gridiron .gr-legend-list { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .gridiron .gr-legend-list dd:not(:last-child) { margin-bottom: 9px; }
+  .gridiron .gr-card-hero .gr-ratings dd { font-size: 22px; }
+  .gridiron .gr-card-pickers .filter { justify-content: space-between; flex: 1 1 100%; }
+}
+
+.gridiron .gr-card-block .work-table .table-panel { max-height: min(60vh, 520px); }
+.gridiron .gr-card-block:has([data-testid="gr-measures"]) .table-panel { max-height: min(68vh, 680px); }
+.gridiron .gr-card-block .gr-chip, .gridiron .gr-card-block .gr-digest { white-space: nowrap; }
+.gridiron .gr-card-block .work-table th, .gridiron .gr-card-block .work-table td {
+  overflow-wrap: normal;
+}
+.gridiron .gr-card-block tr [data-field="source"] {
+  min-width: 24ch;
+  max-width: 32ch;
+  overflow-wrap: anywhere;
+}
+.gridiron .gr-card-block tr :is([data-field="sample"], [data-field="raw"]) { white-space: nowrap; }
+.gridiron .gr-card-block tr :is([data-field="num"], [data-field="den"]) { min-width: 14ch; }
+.gridiron .gr-card-block:focus-visible, .gridiron .gr-history:focus-visible { outline-offset: -3px; }
+.gridiron .gr-jumps { gap: 8px; }
+.gridiron .gr-jumps .gr-jump {
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 13px;
+  font-weight: 620;
+  color: var(--gr-accent);
+  border: 1px solid var(--gr-line-strong);
+  padding-inline: 10px;
+  text-underline-offset: 3px;
+}
+.gridiron .gr-jumps .gr-jump:hover { color: var(--gr-ink); }
+.gridiron .gr-personnel { grid-template-columns: minmax(0, 1.75fr) minmax(280px, 1fr); }
+@media (max-width: 1150px) {
+  .gridiron .gr-personnel { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .gridiron .gr-card-block tr td[data-field="formula"],
+  .gridiron .gr-card-block tr td[data-field="source"] {
+    grid-column: 1 / -1;
+    min-width: 0;
+    max-width: none;
+  }
+  .gridiron .gr-card-block [data-testid="gr-roster-table"] tbody tr {
+    grid-template-columns: 1.15fr .8fr 1fr;
+    gap: 8px;
+    align-items: start;
+  }
+  .gridiron .gr-card-block [data-testid="gr-lineup-table"] tbody tr {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .gridiron .gr-card-block tr td[data-field="alias"], .gridiron .gr-card-block tr td[data-field="name"] {
+    font-weight: 650;
+  }
+}

@@ -28,3 +28,8 @@ def dashboard_demo(tmp_path_factory):
         yield from _serve(app_for_demo(directory))
     finally:
         log.setLevel(level)
+
+
+@pytest.fixture(scope="session")
+def gridiron_site(gridiron_app):
+    yield from _serve(gridiron_app)

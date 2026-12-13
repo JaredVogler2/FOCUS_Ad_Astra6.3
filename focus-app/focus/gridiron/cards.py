@@ -358,10 +358,11 @@ def _player_history(repo, player_id, target, selected, own):
     return rows
 
 
-def player_card(repo: CardReader, player_id: str, week: int, caller: CardCaller) -> dict:
+def player_visibility(repo: CardReader, player_id: str, week: int, caller: CardCaller):
+    """Check visibility before requesting any enrollment or private evidence."""
     _scope(repo, caller, "PLAYER_NOT_FOUND")
-    if reason := player_card_gate(repo.context):
-        return _response(repo, "blocked", [reason])
+    if player_card_gate(repo.context):
+        return None
     target = _week(repo, week)
     player = next(
         (
@@ -386,8 +387,26 @@ def player_card(repo: CardReader, player_id: str, week: int, caller: CardCaller)
     # P28-03. Neither enrollment nor missing evidence is revealed to another team.
     if not own and (not team or team.focus_team not in caller.lead_teams):
         raise LookupError("PLAYER_NOT_FOUND")
-    if not team or not _opted_in(repo, player_id, target):
+    return player, team, own
+
+
+def player_access(repo: CardReader, player_id: str, week: int, caller: CardCaller):
+    """Limit enrollment checks to the caller's visible player and week."""
+    visible = player_visibility(repo, player_id, week, caller)
+    if not visible or not visible[1] or not _opted_in(repo, player_id, _week(repo, week)):
+        return None
+    return visible
+
+
+def player_card(repo: CardReader, player_id: str, week: int, caller: CardCaller) -> dict:
+    _scope(repo, caller, "PLAYER_NOT_FOUND")
+    if reason := player_card_gate(repo.context):
+        return _response(repo, "blocked", [reason])
+    target = _week(repo, week)
+    access = player_access(repo, player_id, week, caller)
+    if not access:
         return _response(repo, "blocked", ["NOT_ENROLLED"], week=target)
+    player, team, own = access
     versions = _lineage(repo, target)
     if not versions:
         return _response(repo, "unknown", ["WEEK_NOT_FROZEN"], week=target)

@@ -4,6 +4,8 @@
 
 The [connected synthetic workspace](../../evidence/27/REPORT.md) has 24 operational views. The shift dashboard includes frozen goals, score components and independent claim decisions. The IE, Supply Chain and QA screens use scoped data, with team, superintendent and business unit rollups for performance. Position and building attribution, manager hierarchy assignments, liaison and LSCC incident ownership, and longer history checks remain open.
 
+The [optional team league](../../evidence/28/REPORT.md) adds eight views. Only the synthetic player and that team's lead can see a private card. Corrections link back to earlier weeks and evidence receipts. A missing input can withhold the game entirely. No game awards feed staffing, production priorities or official evaluation.
+
 The [owner's dashboard request](OWNER_REQUIREMENTS.md) calls for one place to answer three questions. **What can I do now? What is holding up the line? How did the work compare with the plan crews received?** Open the relevant answer first for each role. Keep the same job, aircraft, shift and evidence links across views.
 
 This is a forward design. It extends the [workspace specification](../../../docs/reference/11_UI_AND_API.md), [operational views](../../../prompts/27_OPERATIONAL_DASHBOARDS.md) and [reviewed corrections](SPEC_CONFLICTS.md). [Build status](STATUS.json) records what has actually passed. The examples below use invented data.

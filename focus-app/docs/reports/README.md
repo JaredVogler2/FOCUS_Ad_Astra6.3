@@ -4,6 +4,7 @@ These are dated snapshots of the synthetic development work. Use the linked evid
 
 | Report | What to look for | Supporting work |
 | --- | --- | --- |
+| [Optional team league](../../evidence/28/REPORT.md) | Team evidence, privacy checks, revision history and replay | [Browser matrix](../../evidence/28/check_workflows.json) |
 | [Operational dashboard verification](../../evidence/27/REPORT.md) | Closed-shift grading, ownership boundaries and workflow tests | [Browser matrix](../../evidence/27/check_workflows.json) |
 | [Published fleet and browser](../../evidence/26/fleet/README.md) | Cold and recovery timings, readback and aircraft pricing | [Screens and API checks](../../evidence/26/REPORT.md) |
 | [Scheduling plan · PDF](FOCUS-Scheduling-Plan.pdf) | Steps from source reads to a visible shift plan | [Delivery plan](../execution/SCHEDULING_DELIVERY.md) |

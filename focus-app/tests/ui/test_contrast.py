@@ -47,7 +47,8 @@ def test_contrast_tokens():
 
 
 def test_visible_text(page, dashboard_demo):
-    login(page, dashboard_demo, "manager")
+    ctx = login(page, dashboard_demo, "manager")
+    assert any(v["group"] == "Gridiron" for v in ctx["views"])
     for view in VIEWS_27:
         navigate(page, dashboard_demo, "ios", view)
         data = page.evaluate(AUDIT)

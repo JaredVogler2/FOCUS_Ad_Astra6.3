@@ -1,0 +1,366 @@
+{
+  "failures": [],
+  "jerseys": [
+    {
+      "background": "#0652FF",
+      "ink": "#FFFFFF",
+      "minimum": 4.5,
+      "ratio": 5.74,
+      "subject": "Flight"
+    },
+    {
+      "background": "#FF6900",
+      "ink": "#000000",
+      "minimum": 4.5,
+      "ratio": 7.273,
+      "subject": "Riveters"
+    },
+    {
+      "background": "#FF268E",
+      "ink": "#000000",
+      "minimum": 4.5,
+      "ratio": 5.92,
+      "subject": "Steel"
+    },
+    {
+      "background": "#FFE000",
+      "ink": "#000000",
+      "minimum": 4.5,
+      "ratio": 15.914,
+      "subject": "Torque"
+    },
+    {
+      "background": "#00D8FF",
+      "ink": "#000000",
+      "minimum": 4.5,
+      "ratio": 12.266,
+      "subject": "Volt"
+    },
+    {
+      "background": "#A547FF",
+      "ink": "#000000",
+      "minimum": 4.5,
+      "ratio": 4.945,
+      "subject": "Wing"
+    }
+  ],
+  "pairs": [
+    {
+      "background": "#061226",
+      "ink": "#F2F6FF",
+      "minimum": 4.5,
+      "ratio": 17.288,
+      "subject": "ink / bg"
+    },
+    {
+      "background": "#061226",
+      "ink": "#9AACC6",
+      "minimum": 4.5,
+      "ratio": 8.1,
+      "subject": "muted / bg"
+    },
+    {
+      "background": "#061226",
+      "ink": "#68C5FF",
+      "minimum": 4.5,
+      "ratio": 9.819,
+      "subject": "accent / bg"
+    },
+    {
+      "background": "#061226",
+      "ink": "#C7D2E4",
+      "minimum": 4.5,
+      "ratio": 12.268,
+      "subject": "steel / bg"
+    },
+    {
+      "background": "#061226",
+      "ink": "#F1C677",
+      "minimum": 4.5,
+      "ratio": 11.659,
+      "subject": "gold / bg"
+    },
+    {
+      "background": "#061226",
+      "ink": "#FF8E83",
+      "minimum": 4.5,
+      "ratio": 8.42,
+      "subject": "negative / bg"
+    },
+    {
+      "background": "#061226",
+      "ink": "#6A8AB5",
+      "minimum": 3.0,
+      "ratio": 5.271,
+      "subject": "Boundary / bg"
+    },
+    {
+      "background": "#061226",
+      "ink": "#F2F6FF",
+      "minimum": 3.0,
+      "ratio": 17.288,
+      "subject": "Swatch outline / bg"
+    },
+    {
+      "background": "#0F213E",
+      "ink": "#F2F6FF",
+      "minimum": 4.5,
+      "ratio": 14.84,
+      "subject": "ink / panel"
+    },
+    {
+      "background": "#0F213E",
+      "ink": "#9AACC6",
+      "minimum": 4.5,
+      "ratio": 6.953,
+      "subject": "muted / panel"
+    },
+    {
+      "background": "#0F213E",
+      "ink": "#68C5FF",
+      "minimum": 4.5,
+      "ratio": 8.428,
+      "subject": "accent / panel"
+    },
+    {
+      "background": "#0F213E",
+      "ink": "#C7D2E4",
+      "minimum": 4.5,
+      "ratio": 10.53,
+      "subject": "steel / panel"
+    },
+    {
+      "background": "#0F213E",
+      "ink": "#F1C677",
+      "minimum": 4.5,
+      "ratio": 10.008,
+      "subject": "gold / panel"
+    },
+    {
+      "background": "#0F213E",
+      "ink": "#FF8E83",
+      "minimum": 4.5,
+      "ratio": 7.227,
+      "subject": "negative / panel"
+    },
+    {
+      "background": "#0F213E",
+      "ink": "#6A8AB5",
+      "minimum": 3.0,
+      "ratio": 4.525,
+      "subject": "Boundary / panel"
+    },
+    {
+      "background": "#0F213E",
+      "ink": "#F2F6FF",
+      "minimum": 3.0,
+      "ratio": 14.84,
+      "subject": "Swatch outline / panel"
+    },
+    {
+      "background": "#152C4D",
+      "ink": "#F2F6FF",
+      "minimum": 4.5,
+      "ratio": 12.94,
+      "subject": "ink / raised"
+    },
+    {
+      "background": "#152C4D",
+      "ink": "#9AACC6",
+      "minimum": 4.5,
+      "ratio": 6.063,
+      "subject": "muted / raised"
+    },
+    {
+      "background": "#152C4D",
+      "ink": "#68C5FF",
+      "minimum": 4.5,
+      "ratio": 7.349,
+      "subject": "accent / raised"
+    },
+    {
+      "background": "#152C4D",
+      "ink": "#C7D2E4",
+      "minimum": 4.5,
+      "ratio": 9.182,
+      "subject": "steel / raised"
+    },
+    {
+      "background": "#152C4D",
+      "ink": "#F1C677",
+      "minimum": 4.5,
+      "ratio": 8.727,
+      "subject": "gold / raised"
+    },
+    {
+      "background": "#152C4D",
+      "ink": "#FF8E83",
+      "minimum": 4.5,
+      "ratio": 6.302,
+      "subject": "negative / raised"
+    },
+    {
+      "background": "#152C4D",
+      "ink": "#6A8AB5",
+      "minimum": 3.0,
+      "ratio": 3.945,
+      "subject": "Boundary / raised"
+    },
+    {
+      "background": "#152C4D",
+      "ink": "#F2F6FF",
+      "minimum": 3.0,
+      "ratio": 12.94,
+      "subject": "Swatch outline / raised"
+    },
+    {
+      "background": "#68C5FF",
+      "ink": "#0C274A",
+      "minimum": 4.5,
+      "ratio": 7.844,
+      "subject": "Accent button"
+    },
+    {
+      "background": "#005BBB",
+      "ink": "#F2F6FF",
+      "minimum": 4.5,
+      "ratio": 6.037,
+      "subject": "Aviation blue"
+    },
+    {
+      "background": "#071D43",
+      "ink": "#F2F6FF",
+      "minimum": 4.5,
+      "ratio": 15.327,
+      "subject": "ink / hero"
+    },
+    {
+      "background": "#071D43",
+      "ink": "#9AACC6",
+      "minimum": 4.5,
+      "ratio": 7.181,
+      "subject": "muted / hero"
+    },
+    {
+      "background": "#071D43",
+      "ink": "#C7D2E4",
+      "minimum": 4.5,
+      "ratio": 10.876,
+      "subject": "steel / hero"
+    },
+    {
+      "background": "#071D43",
+      "ink": "#68C5FF",
+      "minimum": 4.5,
+      "ratio": 8.705,
+      "subject": "accent / hero"
+    },
+    {
+      "background": "#215E41",
+      "ink": "#E4FFE2",
+      "minimum": 3.0,
+      "ratio": 7.185,
+      "subject": "Field outline"
+    },
+    {
+      "background": "#215E41",
+      "ink": "#D5E9DC",
+      "minimum": 4.5,
+      "ratio": 6.024,
+      "subject": "Yard numbers"
+    },
+    {
+      "background": "#215E41",
+      "ink": "#FFDF71",
+      "minimum": 3.0,
+      "ratio": 5.852,
+      "subject": "Scrimmage"
+    },
+    {
+      "background": "#215E41",
+      "ink": "#ECF7B7",
+      "minimum": 3.0,
+      "ratio": 6.767,
+      "subject": "First down"
+    },
+    {
+      "background": "#215E41",
+      "ink": "#E2A16C",
+      "minimum": 3.0,
+      "ratio": 3.482,
+      "subject": "Ball"
+    },
+    {
+      "background": "#215E41",
+      "ink": "#FFFFFF",
+      "minimum": 3.0,
+      "ratio": 7.658,
+      "subject": "Player outline"
+    },
+    {
+      "background": "#276747",
+      "ink": "#E4FFE2",
+      "minimum": 3.0,
+      "ratio": 6.32,
+      "subject": "Field outline"
+    },
+    {
+      "background": "#276747",
+      "ink": "#D5E9DC",
+      "minimum": 4.5,
+      "ratio": 5.299,
+      "subject": "Yard numbers"
+    },
+    {
+      "background": "#276747",
+      "ink": "#FFDF71",
+      "minimum": 3.0,
+      "ratio": 5.147,
+      "subject": "Scrimmage"
+    },
+    {
+      "background": "#276747",
+      "ink": "#ECF7B7",
+      "minimum": 3.0,
+      "ratio": 5.952,
+      "subject": "First down"
+    },
+    {
+      "background": "#276747",
+      "ink": "#E2A16C",
+      "minimum": 3.0,
+      "ratio": 3.063,
+      "subject": "Ball"
+    },
+    {
+      "background": "#276747",
+      "ink": "#FFFFFF",
+      "minimum": 3.0,
+      "ratio": 6.736,
+      "subject": "Player outline"
+    },
+    {
+      "background": "#09291F",
+      "ink": "#D9EEDC",
+      "minimum": 4.5,
+      "ratio": 12.764,
+      "subject": "Play caption"
+    }
+  ],
+  "tokens": {
+    "accent": "#68C5FF",
+    "accent-ink": "#0C274A",
+    "aviation-blue": "#005BBB",
+    "aviation-navy": "#071D43",
+    "bg": "#061226",
+    "gold": "#F1C677",
+    "ink": "#F2F6FF",
+    "line": "#2C496F",
+    "line-strong": "#6A8AB5",
+    "muted": "#9AACC6",
+    "negative": "#FF8E83",
+    "panel": "#0F213E",
+    "raised": "#152C4D",
+    "steel": "#C7D2E4"
+  }
+}

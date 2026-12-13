@@ -1,0 +1,92 @@
+.gridiron .gr-match { display: grid; gap: 12px; }
+.gridiron .gr-final {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
+  gap: 8px;
+}
+.gridiron .gr-opponent {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "side points" "team unit";
+  align-items: center;
+  background-color: var(--gr-raised);
+  padding: 10px 15px;
+  border-radius: 8px;
+  column-gap: 8px;
+}
+.gridiron .gr-opponent .gr-team { grid-area: team; justify-self: start; font-size: 16px; }
+.gridiron .gr-opponent strong { grid-area: points; font: 750 28px/1 var(--mono); text-align: end; }
+.gridiron .gr-opponent > :last-child { grid-area: unit; text-align: end; }
+.gridiron .gr-verdict { color: var(--gr-gold); }
+.gridiron .gr-replay {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+  padding: var(--card-pad);
+  background-color: var(--gr-panel);
+  border-radius: var(--panel-radius);
+}
+.gridiron .gr-pitch, .gridiron .gr-log { min-width: 0; }
+.gridiron .gr-pitch svg { width: 100%; display: block; border-radius: 8px 8px 0 0; }
+.gridiron .gr-pitch svg[hidden] { display: none; }
+.gridiron .gr-ribbon {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 5px;
+  color: #D9EEDC;
+  background-color: #09291F;
+  padding: 11px;
+  font: 13px/1.5 var(--mono);
+  border-radius: 0 0 8px 8px;
+}
+.gridiron .gr-description { margin: 12px 0; min-height: 3em; line-height: 1.5; }
+.gridiron .gr-transport { display: flex; gap: 8px; flex-wrap: wrap; }
+.gridiron .gr-transport button, .gridiron .gr-stat-tabs button {
+  flex: 1 0 auto;
+  padding: 7px 10px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.gridiron .gr-transport button.gr-play, .gridiron .gr-transport button[aria-pressed="true"],
+.gridiron .gr-stat-tabs button[aria-selected="true"] {
+  background-color: var(--gr-accent);
+  color: var(--gr-accent-ink);
+  border-color: var(--gr-accent);
+}
+.gridiron .gr-stat-tabs { max-width: 445px; margin-bottom: 14px; }
+.gridiron .gr-stat .gr-number { color: var(--gr-accent); font-weight: 700; }
+.gridiron .gr-keys { padding-top: 10px; }
+.gridiron .gr-log { display: flex; flex-direction: column; gap: 8px; }
+.gridiron .gr-plays {
+  list-style: none;
+  display: grid;
+  align-content: start;
+  margin: 0;
+  gap: 8px;
+  padding: 5px;
+  max-height: 23rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.gridiron .gr-plays button {
+  display: grid;
+  gap: 4px 8px;
+  background-color: var(--gr-raised);
+  text-align: left;
+  width: 100%;
+  padding: 11px;
+  font-size: 13px;
+}
+.gridiron .gr-plays button[aria-current] {
+  border-color: var(--gr-accent);
+  box-shadow: inset 4px 0 var(--gr-accent);
+}
+.gridiron .gr-plays button[aria-current] strong { color: var(--gr-accent); }
+.gridiron .gr-down, .gridiron .gr-after { color: var(--gr-steel); font-size: 12px; }
+.gridiron .gr-after { font-family: var(--mono); }
+.gridiron .gr-text-mode .gr-plays { max-height: none; }
+@media (min-width: 1120px) {
+  .gridiron .gr-replay:not(.gr-text-mode) { grid-template-columns: minmax(0, 2fr) minmax(245px, 1fr); }
+  .gridiron .gr-replay:not(.gr-text-mode) .gr-plays { flex: 1 1 0; min-height: 17rem; max-height: none; }
+}

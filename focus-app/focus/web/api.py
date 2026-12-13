@@ -456,3 +456,9 @@ def get_pipeline_run(ctx: RequestContext, op, params: dict, body: dict | None) -
             ],
         )
     return envelope(ctx, data, source_run_id=report.get("source_run_id"))
+
+
+def read_gridiron(ctx, op, params, body):
+    from focus.web.api_gridiron import dispatch
+
+    return dispatch(ctx, op, params)

@@ -305,10 +305,7 @@ def _scores(ctx, op, params):
     if op.name == "get_performance":
         policy = service.policies.grading
         if data["policy"]["policy_id"] == policy.policy_id:
-            data["policy"].update(
-                attainment_weight=score.attainment_weight(policy),
-                adherence_weight=score.adherence_weight(policy),
-            )
+            data["policy"].update(score.display_weights(policy))
         for group in data["goals"]:
             if group["units"]:
                 units = {u["unit_id"]: u for u in _frozen_units(ctx, group["goal_id"])}

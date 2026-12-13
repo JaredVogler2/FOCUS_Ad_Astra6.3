@@ -40,6 +40,8 @@ The [performance service](../../evidence/22/REPORT.md) supports team, superinten
 
 The [24-view dashboard check](../../evidence/27/REPORT.md) passed 220 browser visits with the closed six-aircraft fixture, including separate personal and team scopes. It covers job drill-down, reviewed disruptions and role workflows. It leaves the full-density timing and memory targets open.
 
+The separate [league interface](../../evidence/28/REPORT.md) reads frozen results through 11 authenticated operations. It preserves both revisions of a corrected week and shows why games were withheld. Its 64 browser cases were run on a separate synthetic season.
+
 ## Work still needed
 
 1. Extend the [repair trials](../../evidence/17/REPORT.md) to larger sets of open work. Address the handoff when production is finished and inspection remains open. Keep unsafe commitments visible and never invent progress or qualifications.

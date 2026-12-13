@@ -1,7 +1,5 @@
 // The server owns the catalog. Keep the module allowlist local so that a
 // response or fragment can never name executable code.
-import {present, TEXT} from "./common.js?v=1";
-
 function lazy(load) {
   return {async render(...args) { return (await load()).render(...args); }};
 }
@@ -30,24 +28,17 @@ const implemented = new Map([
   ["turnover", lazy(() => import("./turnover.js?v=1"))],
   ["history", lazy(() => import("./history.js?v=1"))],
   ["rollups", lazy(() => import("./rollups.js?v=1"))],
-  ["objective", lazy(() => import("./objective.js?v=1"))]
+  ["objective", lazy(() => import("./objective.js?v=1"))],
+  ["gridiron-league", lazy(() => import("./gridiron-league.js?v=1"))],
+  ["gridiron-schedule", lazy(() => import("./gridiron-schedule.js?v=1"))],
+  ["gridiron-standings", lazy(() => import("./gridiron-standings.js?v=1"))],
+  ["gridiron-team", lazy(() => import("./gridiron-team.js?v=1"))],
+  ["gridiron-game", lazy(() => import("./gridiron-game.js?v=1"))],
+  ["gridiron-player", lazy(() => import("./gridiron-player.js?v=1"))],
+  ["gridiron-leaders", lazy(() => import("./gridiron-leaders.js?v=1"))],
+  ["gridiron-about", lazy(() => import("./gridiron-about.js?v=1"))]
 ]);
 
-function placeholder(view) {
-  return {
-    async render(host, params, api) {
-      const reason = view.withheld ?
-        {code: "ECONOMICS_RESTRICTED", next_action: "Your account can still view fleet status."} :
-        {
-          code: "VIEW_PENDING",
-          message: view.group === "Gridiron" ? "Built in stage 28" : TEXT.building,
-          next_action: "Open Team Lead or Management to see published assignments and fleet delivery."
-        };
-      present(host, view.label, {...api.context, status: "blocked", reasons: [reason]});
-    }
-  };
-}
-
 export function registry(views) {
-  return new Map(views.map(view => [view.id, implemented.get(view.id) || placeholder(view)]));
+  return new Map(views.filter(view => implemented.has(view.id)).map(view => [view.id, implemented.get(view.id)]));
 }

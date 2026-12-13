@@ -8,6 +8,11 @@
   <link rel="stylesheet" href="{{ root }}/static/css/support.css?v=1">
   <link rel="stylesheet" href="{{ root }}/static/css/reports.css?v=1">
   <link rel="stylesheet" href="{{ root }}/static/css/charts.css?v=1">
+  {% if league_assets %}
+  <link rel="stylesheet" href="{{ root }}/static/css/gridiron.css?v=1">
+  <link rel="stylesheet" href="{{ root }}/static/css/gridiron-cards.css?v=1">
+  <link rel="stylesheet" href="{{ root }}/static/css/gridiron-field.css?v=1">
+  {% endif %}
   <script type="module" src="{{ root }}/static/js/workspace.js?v=1"></script>
 {% endblock %}
 {% block header %}{% include "header.html" %}{% endblock %}

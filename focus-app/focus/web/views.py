@@ -45,7 +45,7 @@ SUPPLEMENTARY = (
     View("rollups", "Performance Over Time", "Supplementary", "forecast"),
     View("objective", "Objective & Readiness", "Supplementary", "target"),
 )
-GRIDIRON = (
+GRIDIRON_VIEWS = (
     View("gridiron-league", "League", "Gridiron", "award"),
     View("gridiron-schedule", "Schedule", "Gridiron", "plan"),
     View("gridiron-standings", "Standings", "Gridiron", "bars"),
@@ -55,6 +55,7 @@ GRIDIRON = (
     View("gridiron-leaders", "Leaders", "Gridiron", "rows"),
     View("gridiron-about", "About Gridiron", "Gridiron", "info"),
 )
+GRIDIRON = GRIDIRON_VIEWS
 MOBILE_TABS = ("team-lead", "myday", "management", "performance", "more")
 _TAB_LABELS = ("Team Lead", "My Day", "Fleet", "Performance", "More")
 

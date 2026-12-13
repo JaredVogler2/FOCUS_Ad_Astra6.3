@@ -6,7 +6,7 @@ FOCUS is being built to plan all open aircraft work across shared resources befo
 
 Start with the [step-by-step scheduling plan](docs/execution/SCHEDULING_DELIVERY.md) and [synthetic crew assignment test](evidence/04/ASSIGNMENTS.md). For storage and handoff, see the [synthetic development guide](docs/execution/SYNTHETIC_DEVELOPMENT.md) and [measured SQL rehearsal](evidence/04/REHEARSAL.md).
 
-For the optional team game, use the [weekly worker guide](evidence/25/REPORT.md). It includes a 12-week run, correction, retained replay and the limits on synthetic participation. The [full-fleet pull](evidence/20/pull/README.md) and [schedule timings](evidence/20/dynamic/README.md) are separate benchmarks.
+For the optional team game, [open the league, inspect a correction and replay a game](evidence/28/REPORT.md#try-the-league). To reproduce the weekly results, use the [weekly worker guide](evidence/25/REPORT.md). It includes a 12-week run, correction, retained replay and the limits on synthetic participation. The [full-fleet pull](evidence/20/pull/README.md) and [schedule timings](evidence/20/dynamic/README.md) are separate benchmarks.
 
 ![FOCUS demo landing page](evidence/03/landing.png)
 
@@ -201,11 +201,11 @@ export FOCUS_GRIDIRON_ENABLED=false
 python -m focus.cli serve --closed-demo --bind 127.0.0.1 --port 5055
 ```
 
-The demo publishes an executable plan and forecast, then collects and evaluates the closed shift separately. The optional fixture-only flag `--closed-demo` sets the review clock to 20:00 UTC. Omit it for the original 10:00 UTC clock. The example hides the optional Gridiron navigation until its screens are built.
+The demo publishes an executable plan and forecast, then collects and evaluates the closed shift separately. The optional fixture-only flag `--closed-demo` sets the review clock to 20:00 UTC. Omit it for the original 10:00 UTC clock. The example keeps the six-aircraft review separate from the [optional 12-week league](evidence/28/REPORT.md#try-the-league).
 
 For command processing, use two additional terminals with the same fixture environment and runtime directory. Start `FOCUS_ROLE=app python -m focus.cli worker --role app --loop --closed-demo` and `FOCUS_ROLE=evaluator python -m focus.cli worker --role evaluator --loop --closed-demo`. They process different authorized commands. The scenario, explanation and twin workers are still pending.
 
-Visit [the local app](http://127.0.0.1:5055/) and sign in as the demo manager. Both [iOS](http://127.0.0.1:5055/dashboard) and [Classic](http://127.0.0.1:5055/dashboard/classic) use the same published data. The examples use **October 26, 2026, shift 1**. The demo host clock stays at the beginning of the shift. The two evaluator commands separately replay a later cut for comparison.
+Visit [the local app](http://127.0.0.1:5055/) and sign in as the demo manager. Both [iOS](http://127.0.0.1:5055/dashboard) and [Classic](http://127.0.0.1:5055/dashboard/classic) use the same published data. The examples use **October 26, 2026, shift 1**. The closed demo shows the later evidence against the same frozen shift goal.
 
 * In **Team Lead**, select PROD-A. Follow an assigned name to see duty and travel time. A planned assignment still needs a current worker dispatch decision. Queued commands require a worker. The six-aircraft fixture can hold work for uncertain source freshness.
 * In **Management**, inspect completion, priced exposure, and aircraft with an unknown finish. The pre-shift run uses two separate accepted plans. Only the executable plan can support dispatch.

@@ -25,7 +25,7 @@ RUN_ID = "WRK-" + "a" * 64
 
 
 def test_registry_generates_routes_openapi_mcp():
-    app = create_app(load_settings({}))
+    app = create_app(load_settings({"FOCUS_GRIDIRON_ENABLED": "false"}))
     client = app.test_client()
     expected = {(op.method, op.path, op.name) for op in REGISTRY}
     # Stage 03 essentials. The exact stage 26 set is pinned against the reference.

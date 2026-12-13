@@ -165,6 +165,7 @@ def register(app, services, registry=REGISTRY):
             site_tz=site_timezone(services.policies.planning),
             csrf_token=csrf_token(ctx) if ctx and ctx.identity.authenticated else None,
             demo=settings.mode == "fixture",
+            league_assets=any(op.name == "get_gridiron_context" for op in registry),
             personas=list(DEMO_PERSONAS) if fixture else [],
             identity=public_identity(ctx.identity) if ctx else {"authenticated": False},
             **values,

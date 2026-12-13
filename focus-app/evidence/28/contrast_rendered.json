@@ -1,0 +1,5730 @@
+{
+  "gridiron-about-classic-1280": {
+    "counts": {
+      "boundary": 0,
+      "focus": 6,
+      "outline": 0,
+      "text": 111
+    },
+    "failures": [],
+    "pairs": {
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "focus/#68c5ff/#0f213e/3": {
+        "nodes": 2,
+        "ratio": 8.428
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 3,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#0f213e/4.5": {
+        "nodes": 1,
+        "ratio": 8.428
+      },
+      "text/#68c5ff/#152c4d/4.5": {
+        "nodes": 2,
+        "ratio": 7.349
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 8.1
+      },
+      "text/#9aacc6/#0f213e/4.5": {
+        "nodes": 1,
+        "ratio": 6.953
+      },
+      "text/#c7d2e4/#0f213e/4.5": {
+        "nodes": 18,
+        "ratio": 10.53
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 27,
+        "ratio": 9.182
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#061226/4.5": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#0f213e/3": {
+        "nodes": 3,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#0f213e/4.5": {
+        "nodes": 48,
+        "ratio": 14.84
+      },
+      "text/#ff8e83/#152c4d/4.5": {
+        "nodes": 2,
+        "ratio": 6.302
+      }
+    }
+  },
+  "gridiron-about-classic-375": {
+    "counts": {
+      "boundary": 0,
+      "focus": 6,
+      "outline": 0,
+      "text": 160
+    },
+    "failures": [],
+    "pairs": {
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "focus/#68c5ff/#0f213e/3": {
+        "nodes": 2,
+        "ratio": 8.428
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 3,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#0f213e/4.5": {
+        "nodes": 1,
+        "ratio": 8.428
+      },
+      "text/#68c5ff/#152c4d/4.5": {
+        "nodes": 2,
+        "ratio": 7.349
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 8.1
+      },
+      "text/#9aacc6/#0f213e/4.5": {
+        "nodes": 57,
+        "ratio": 6.953
+      },
+      "text/#c7d2e4/#0f213e/4.5": {
+        "nodes": 18,
+        "ratio": 10.53
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 20,
+        "ratio": 9.182
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#061226/4.5": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#0f213e/4.5": {
+        "nodes": 51,
+        "ratio": 14.84
+      },
+      "text/#ff8e83/#152c4d/4.5": {
+        "nodes": 2,
+        "ratio": 6.302
+      }
+    }
+  },
+  "gridiron-about-classic-390": {
+    "counts": {
+      "boundary": 0,
+      "focus": 6,
+      "outline": 0,
+      "text": 160
+    },
+    "failures": [],
+    "pairs": {
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "focus/#68c5ff/#0f213e/3": {
+        "nodes": 2,
+        "ratio": 8.428
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 3,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#0f213e/4.5": {
+        "nodes": 1,
+        "ratio": 8.428
+      },
+      "text/#68c5ff/#152c4d/4.5": {
+        "nodes": 2,
+        "ratio": 7.349
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 8.1
+      },
+      "text/#9aacc6/#0f213e/4.5": {
+        "nodes": 57,
+        "ratio": 6.953
+      },
+      "text/#c7d2e4/#0f213e/4.5": {
+        "nodes": 18,
+        "ratio": 10.53
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 20,
+        "ratio": 9.182
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#061226/4.5": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#0f213e/4.5": {
+        "nodes": 51,
+        "ratio": 14.84
+      },
+      "text/#ff8e83/#152c4d/4.5": {
+        "nodes": 2,
+        "ratio": 6.302
+      }
+    }
+  },
+  "gridiron-about-classic-820": {
+    "counts": {
+      "boundary": 0,
+      "focus": 6,
+      "outline": 0,
+      "text": 111
+    },
+    "failures": [],
+    "pairs": {
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "focus/#68c5ff/#0f213e/3": {
+        "nodes": 2,
+        "ratio": 8.428
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 3,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#0f213e/4.5": {
+        "nodes": 1,
+        "ratio": 8.428
+      },
+      "text/#68c5ff/#152c4d/4.5": {
+        "nodes": 2,
+        "ratio": 7.349
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 8.1
+      },
+      "text/#9aacc6/#0f213e/4.5": {
+        "nodes": 1,
+        "ratio": 6.953
+      },
+      "text/#c7d2e4/#0f213e/4.5": {
+        "nodes": 18,
+        "ratio": 10.53
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 27,
+        "ratio": 9.182
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#061226/4.5": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#0f213e/3": {
+        "nodes": 3,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#0f213e/4.5": {
+        "nodes": 48,
+        "ratio": 14.84
+      },
+      "text/#ff8e83/#152c4d/4.5": {
+        "nodes": 2,
+        "ratio": 6.302
+      }
+    }
+  },
+  "gridiron-about-ios-1280": {
+    "counts": {
+      "boundary": 0,
+      "focus": 6,
+      "outline": 0,
+      "text": 111
+    },
+    "failures": [],
+    "pairs": {
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "focus/#68c5ff/#0f213e/3": {
+        "nodes": 2,
+        "ratio": 8.428
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 3,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#0f213e/4.5": {
+        "nodes": 1,
+        "ratio": 8.428
+      },
+      "text/#68c5ff/#152c4d/4.5": {
+        "nodes": 2,
+        "ratio": 7.349
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 8.1
+      },
+      "text/#9aacc6/#0f213e/4.5": {
+        "nodes": 1,
+        "ratio": 6.953
+      },
+      "text/#c7d2e4/#0f213e/4.5": {
+        "nodes": 18,
+        "ratio": 10.53
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 27,
+        "ratio": 9.182
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#061226/4.5": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#0f213e/3": {
+        "nodes": 3,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#0f213e/4.5": {
+        "nodes": 48,
+        "ratio": 14.84
+      },
+      "text/#ff8e83/#152c4d/4.5": {
+        "nodes": 2,
+        "ratio": 6.302
+      }
+    }
+  },
+  "gridiron-about-ios-375": {
+    "counts": {
+      "boundary": 0,
+      "focus": 6,
+      "outline": 0,
+      "text": 160
+    },
+    "failures": [],
+    "pairs": {
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "focus/#68c5ff/#0f213e/3": {
+        "nodes": 2,
+        "ratio": 8.428
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 3,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#0f213e/4.5": {
+        "nodes": 1,
+        "ratio": 8.428
+      },
+      "text/#68c5ff/#152c4d/4.5": {
+        "nodes": 2,
+        "ratio": 7.349
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 8.1
+      },
+      "text/#9aacc6/#0f213e/4.5": {
+        "nodes": 57,
+        "ratio": 6.953
+      },
+      "text/#c7d2e4/#0f213e/4.5": {
+        "nodes": 18,
+        "ratio": 10.53
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 20,
+        "ratio": 9.182
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#061226/4.5": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#0f213e/4.5": {
+        "nodes": 51,
+        "ratio": 14.84
+      },
+      "text/#ff8e83/#152c4d/4.5": {
+        "nodes": 2,
+        "ratio": 6.302
+      }
+    }
+  },
+  "gridiron-about-ios-390": {
+    "counts": {
+      "boundary": 0,
+      "focus": 6,
+      "outline": 0,
+      "text": 160
+    },
+    "failures": [],
+    "pairs": {
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "focus/#68c5ff/#0f213e/3": {
+        "nodes": 2,
+        "ratio": 8.428
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 3,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#0f213e/4.5": {
+        "nodes": 1,
+        "ratio": 8.428
+      },
+      "text/#68c5ff/#152c4d/4.5": {
+        "nodes": 2,
+        "ratio": 7.349
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 8.1
+      },
+      "text/#9aacc6/#0f213e/4.5": {
+        "nodes": 57,
+        "ratio": 6.953
+      },
+      "text/#c7d2e4/#0f213e/4.5": {
+        "nodes": 18,
+        "ratio": 10.53
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 20,
+        "ratio": 9.182
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#061226/4.5": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#0f213e/4.5": {
+        "nodes": 51,
+        "ratio": 14.84
+      },
+      "text/#ff8e83/#152c4d/4.5": {
+        "nodes": 2,
+        "ratio": 6.302
+      }
+    }
+  },
+  "gridiron-about-ios-820": {
+    "counts": {
+      "boundary": 0,
+      "focus": 6,
+      "outline": 0,
+      "text": 111
+    },
+    "failures": [],
+    "pairs": {
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "focus/#68c5ff/#0f213e/3": {
+        "nodes": 2,
+        "ratio": 8.428
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 3,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#0f213e/4.5": {
+        "nodes": 1,
+        "ratio": 8.428
+      },
+      "text/#68c5ff/#152c4d/4.5": {
+        "nodes": 2,
+        "ratio": 7.349
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 8.1
+      },
+      "text/#9aacc6/#0f213e/4.5": {
+        "nodes": 1,
+        "ratio": 6.953
+      },
+      "text/#c7d2e4/#0f213e/4.5": {
+        "nodes": 18,
+        "ratio": 10.53
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 27,
+        "ratio": 9.182
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#061226/4.5": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#0f213e/3": {
+        "nodes": 3,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#0f213e/4.5": {
+        "nodes": 48,
+        "ratio": 14.84
+      },
+      "text/#ff8e83/#152c4d/4.5": {
+        "nodes": 2,
+        "ratio": 6.302
+      }
+    }
+  },
+  "gridiron-game-classic-1280": {
+    "counts": {
+      "boundary": 169,
+      "focus": 179,
+      "outline": 2,
+      "text": 1093
+    },
+    "failures": [],
+    "pairs": {
+      "boundary/#68c5ff/#0f213e/3": {
+        "nodes": 3,
+        "ratio": 8.428
+      },
+      "boundary/#6a8ab5/#0f213e/3": {
+        "nodes": 166,
+        "ratio": 4.525
+      },
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "focus/#68c5ff/#0f213e/3": {
+        "nodes": 173,
+        "ratio": 8.428
+      },
+      "focus/#68c5ff/#152c4d/3": {
+        "nodes": 2,
+        "ratio": 7.349
+      },
+      "outline/#f2f6ff/#152c4d/3": {
+        "nodes": 2,
+        "ratio": 12.94
+      },
+      "text/#000000/#ffe000/3": {
+        "nodes": 1,
+        "ratio": 15.914
+      },
+      "text/#000000/#ffe000/4.5": {
+        "nodes": 12,
+        "ratio": 15.914
+      },
+      "text/#0c274a/#68c5ff/4.5": {
+        "nodes": 2,
+        "ratio": 7.844
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#0f213e/4.5": {
+        "nodes": 41,
+        "ratio": 8.428
+      },
+      "text/#68c5ff/#152c4d/4.5": {
+        "nodes": 1,
+        "ratio": 7.349
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 8.1
+      },
+      "text/#9aacc6/#0f213e/4.5": {
+        "nodes": 1,
+        "ratio": 6.953
+      },
+      "text/#9aacc6/#152c4d/4.5": {
+        "nodes": 4,
+        "ratio": 6.063
+      },
+      "text/#c7d2e4/#0f213e/4.5": {
+        "nodes": 7,
+        "ratio": 10.53
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 335,
+        "ratio": 9.182
+      },
+      "text/#d5e9dc/#215e41/4.5": {
+        "nodes": 8,
+        "ratio": 6.024
+      },
+      "text/#d5e9dc/#276747/4.5": {
+        "nodes": 10,
+        "ratio": 5.299
+      },
+      "text/#d9eedc/#09291f/4.5": {
+        "nodes": 2,
+        "ratio": 12.764
+      },
+      "text/#f1c677/#0f213e/4.5": {
+        "nodes": 2,
+        "ratio": 10.008
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#0f213e/3": {
+        "nodes": 2,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#0f213e/4.5": {
+        "nodes": 318,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#152c4d/3": {
+        "nodes": 2,
+        "ratio": 12.94
+      },
+      "text/#f2f6ff/#152c4d/4.5": {
+        "nodes": 323,
+        "ratio": 12.94
+      },
+      "text/#ffffff/#0652ff/3": {
+        "nodes": 1,
+        "ratio": 5.74
+      },
+      "text/#ffffff/#0652ff/4.5": {
+        "nodes": 12,
+        "ratio": 5.74
+      }
+    }
+  },
+  "gridiron-game-classic-375": {
+    "counts": {
+      "boundary": 169,
+      "focus": 179,
+      "outline": 2,
+      "text": 1356
+    },
+    "failures": [],
+    "pairs": {
+      "boundary/#68c5ff/#0f213e/3": {
+        "nodes": 3,
+        "ratio": 8.428
+      },
+      "boundary/#6a8ab5/#0f213e/3": {
+        "nodes": 166,
+        "ratio": 4.525
+      },
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "focus/#68c5ff/#0f213e/3": {
+        "nodes": 173,
+        "ratio": 8.428
+      },
+      "focus/#68c5ff/#152c4d/3": {
+        "nodes": 2,
+        "ratio": 7.349
+      },
+      "outline/#f2f6ff/#152c4d/3": {
+        "nodes": 2,
+        "ratio": 12.94
+      },
+      "text/#000000/#ffe000/3": {
+        "nodes": 1,
+        "ratio": 15.914
+      },
+      "text/#000000/#ffe000/4.5": {
+        "nodes": 12,
+        "ratio": 15.914
+      },
+      "text/#0c274a/#68c5ff/4.5": {
+        "nodes": 2,
+        "ratio": 7.844
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#0f213e/4.5": {
+        "nodes": 41,
+        "ratio": 8.428
+      },
+      "text/#68c5ff/#152c4d/4.5": {
+        "nodes": 1,
+        "ratio": 7.349
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 8.1
+      },
+      "text/#9aacc6/#0f213e/4.5": {
+        "nodes": 277,
+        "ratio": 6.953
+      },
+      "text/#9aacc6/#152c4d/4.5": {
+        "nodes": 4,
+        "ratio": 6.063
+      },
+      "text/#c7d2e4/#0f213e/4.5": {
+        "nodes": 7,
+        "ratio": 10.53
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 322,
+        "ratio": 9.182
+      },
+      "text/#d5e9dc/#215e41/4.5": {
+        "nodes": 8,
+        "ratio": 6.024
+      },
+      "text/#d5e9dc/#276747/4.5": {
+        "nodes": 10,
+        "ratio": 5.299
+      },
+      "text/#d9eedc/#09291f/4.5": {
+        "nodes": 2,
+        "ratio": 12.764
+      },
+      "text/#f1c677/#0f213e/4.5": {
+        "nodes": 2,
+        "ratio": 10.008
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#0f213e/3": {
+        "nodes": 2,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#0f213e/4.5": {
+        "nodes": 318,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#152c4d/3": {
+        "nodes": 2,
+        "ratio": 12.94
+      },
+      "text/#f2f6ff/#152c4d/4.5": {
+        "nodes": 323,
+        "ratio": 12.94
+      },
+      "text/#ffffff/#0652ff/3": {
+        "nodes": 1,
+        "ratio": 5.74
+      },
+      "text/#ffffff/#0652ff/4.5": {
+        "nodes": 12,
+        "ratio": 5.74
+      }
+    }
+  },
+  "gridiron-game-classic-390": {
+    "counts": {
+      "boundary": 169,
+      "focus": 179,
+      "outline": 2,
+      "text": 1356
+    },
+    "failures": [],
+    "pairs": {
+      "boundary/#68c5ff/#0f213e/3": {
+        "nodes": 3,
+        "ratio": 8.428
+      },
+      "boundary/#6a8ab5/#0f213e/3": {
+        "nodes": 166,
+        "ratio": 4.525
+      },
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "focus/#68c5ff/#0f213e/3": {
+        "nodes": 173,
+        "ratio": 8.428
+      },
+      "focus/#68c5ff/#152c4d/3": {
+        "nodes": 2,
+        "ratio": 7.349
+      },
+      "outline/#f2f6ff/#152c4d/3": {
+        "nodes": 2,
+        "ratio": 12.94
+      },
+      "text/#000000/#ffe000/3": {
+        "nodes": 1,
+        "ratio": 15.914
+      },
+      "text/#000000/#ffe000/4.5": {
+        "nodes": 12,
+        "ratio": 15.914
+      },
+      "text/#0c274a/#68c5ff/4.5": {
+        "nodes": 2,
+        "ratio": 7.844
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#0f213e/4.5": {
+        "nodes": 41,
+        "ratio": 8.428
+      },
+      "text/#68c5ff/#152c4d/4.5": {
+        "nodes": 1,
+        "ratio": 7.349
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 8.1
+      },
+      "text/#9aacc6/#0f213e/4.5": {
+        "nodes": 277,
+        "ratio": 6.953
+      },
+      "text/#9aacc6/#152c4d/4.5": {
+        "nodes": 4,
+        "ratio": 6.063
+      },
+      "text/#c7d2e4/#0f213e/4.5": {
+        "nodes": 7,
+        "ratio": 10.53
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 322,
+        "ratio": 9.182
+      },
+      "text/#d5e9dc/#215e41/4.5": {
+        "nodes": 8,
+        "ratio": 6.024
+      },
+      "text/#d5e9dc/#276747/4.5": {
+        "nodes": 10,
+        "ratio": 5.299
+      },
+      "text/#d9eedc/#09291f/4.5": {
+        "nodes": 2,
+        "ratio": 12.764
+      },
+      "text/#f1c677/#0f213e/4.5": {
+        "nodes": 2,
+        "ratio": 10.008
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#0f213e/3": {
+        "nodes": 2,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#0f213e/4.5": {
+        "nodes": 318,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#152c4d/3": {
+        "nodes": 2,
+        "ratio": 12.94
+      },
+      "text/#f2f6ff/#152c4d/4.5": {
+        "nodes": 323,
+        "ratio": 12.94
+      },
+      "text/#ffffff/#0652ff/3": {
+        "nodes": 1,
+        "ratio": 5.74
+      },
+      "text/#ffffff/#0652ff/4.5": {
+        "nodes": 12,
+        "ratio": 5.74
+      }
+    }
+  },
+  "gridiron-game-classic-820": {
+    "counts": {
+      "boundary": 169,
+      "focus": 179,
+      "outline": 2,
+      "text": 1093
+    },
+    "failures": [],
+    "pairs": {
+      "boundary/#68c5ff/#0f213e/3": {
+        "nodes": 3,
+        "ratio": 8.428
+      },
+      "boundary/#6a8ab5/#0f213e/3": {
+        "nodes": 166,
+        "ratio": 4.525
+      },
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "focus/#68c5ff/#0f213e/3": {
+        "nodes": 173,
+        "ratio": 8.428
+      },
+      "focus/#68c5ff/#152c4d/3": {
+        "nodes": 2,
+        "ratio": 7.349
+      },
+      "outline/#f2f6ff/#152c4d/3": {
+        "nodes": 2,
+        "ratio": 12.94
+      },
+      "text/#000000/#ffe000/3": {
+        "nodes": 1,
+        "ratio": 15.914
+      },
+      "text/#000000/#ffe000/4.5": {
+        "nodes": 12,
+        "ratio": 15.914
+      },
+      "text/#0c274a/#68c5ff/4.5": {
+        "nodes": 2,
+        "ratio": 7.844
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#0f213e/4.5": {
+        "nodes": 41,
+        "ratio": 8.428
+      },
+      "text/#68c5ff/#152c4d/4.5": {
+        "nodes": 1,
+        "ratio": 7.349
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 8.1
+      },
+      "text/#9aacc6/#0f213e/4.5": {
+        "nodes": 1,
+        "ratio": 6.953
+      },
+      "text/#9aacc6/#152c4d/4.5": {
+        "nodes": 4,
+        "ratio": 6.063
+      },
+      "text/#c7d2e4/#0f213e/4.5": {
+        "nodes": 7,
+        "ratio": 10.53
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 335,
+        "ratio": 9.182
+      },
+      "text/#d5e9dc/#215e41/4.5": {
+        "nodes": 8,
+        "ratio": 6.024
+      },
+      "text/#d5e9dc/#276747/4.5": {
+        "nodes": 10,
+        "ratio": 5.299
+      },
+      "text/#d9eedc/#09291f/4.5": {
+        "nodes": 2,
+        "ratio": 12.764
+      },
+      "text/#f1c677/#0f213e/4.5": {
+        "nodes": 2,
+        "ratio": 10.008
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#0f213e/3": {
+        "nodes": 2,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#0f213e/4.5": {
+        "nodes": 318,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#152c4d/3": {
+        "nodes": 2,
+        "ratio": 12.94
+      },
+      "text/#f2f6ff/#152c4d/4.5": {
+        "nodes": 323,
+        "ratio": 12.94
+      },
+      "text/#ffffff/#0652ff/3": {
+        "nodes": 1,
+        "ratio": 5.74
+      },
+      "text/#ffffff/#0652ff/4.5": {
+        "nodes": 12,
+        "ratio": 5.74
+      }
+    }
+  },
+  "gridiron-game-ios-1280": {
+    "counts": {
+      "boundary": 169,
+      "focus": 179,
+      "outline": 2,
+      "text": 1093
+    },
+    "failures": [],
+    "pairs": {
+      "boundary/#68c5ff/#0f213e/3": {
+        "nodes": 3,
+        "ratio": 8.428
+      },
+      "boundary/#6a8ab5/#0f213e/3": {
+        "nodes": 166,
+        "ratio": 4.525
+      },
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "focus/#68c5ff/#0f213e/3": {
+        "nodes": 173,
+        "ratio": 8.428
+      },
+      "focus/#68c5ff/#152c4d/3": {
+        "nodes": 2,
+        "ratio": 7.349
+      },
+      "outline/#f2f6ff/#152c4d/3": {
+        "nodes": 2,
+        "ratio": 12.94
+      },
+      "text/#000000/#ffe000/3": {
+        "nodes": 1,
+        "ratio": 15.914
+      },
+      "text/#000000/#ffe000/4.5": {
+        "nodes": 12,
+        "ratio": 15.914
+      },
+      "text/#0c274a/#68c5ff/4.5": {
+        "nodes": 2,
+        "ratio": 7.844
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#0f213e/4.5": {
+        "nodes": 41,
+        "ratio": 8.428
+      },
+      "text/#68c5ff/#152c4d/4.5": {
+        "nodes": 1,
+        "ratio": 7.349
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 8.1
+      },
+      "text/#9aacc6/#0f213e/4.5": {
+        "nodes": 1,
+        "ratio": 6.953
+      },
+      "text/#9aacc6/#152c4d/4.5": {
+        "nodes": 4,
+        "ratio": 6.063
+      },
+      "text/#c7d2e4/#0f213e/4.5": {
+        "nodes": 7,
+        "ratio": 10.53
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 335,
+        "ratio": 9.182
+      },
+      "text/#d5e9dc/#215e41/4.5": {
+        "nodes": 8,
+        "ratio": 6.024
+      },
+      "text/#d5e9dc/#276747/4.5": {
+        "nodes": 10,
+        "ratio": 5.299
+      },
+      "text/#d9eedc/#09291f/4.5": {
+        "nodes": 2,
+        "ratio": 12.764
+      },
+      "text/#f1c677/#0f213e/4.5": {
+        "nodes": 2,
+        "ratio": 10.008
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#0f213e/3": {
+        "nodes": 2,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#0f213e/4.5": {
+        "nodes": 318,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#152c4d/3": {
+        "nodes": 2,
+        "ratio": 12.94
+      },
+      "text/#f2f6ff/#152c4d/4.5": {
+        "nodes": 323,
+        "ratio": 12.94
+      },
+      "text/#ffffff/#0652ff/3": {
+        "nodes": 1,
+        "ratio": 5.74
+      },
+      "text/#ffffff/#0652ff/4.5": {
+        "nodes": 12,
+        "ratio": 5.74
+      }
+    }
+  },
+  "gridiron-game-ios-375": {
+    "counts": {
+      "boundary": 169,
+      "focus": 179,
+      "outline": 2,
+      "text": 1356
+    },
+    "failures": [],
+    "pairs": {
+      "boundary/#68c5ff/#0f213e/3": {
+        "nodes": 3,
+        "ratio": 8.428
+      },
+      "boundary/#6a8ab5/#0f213e/3": {
+        "nodes": 166,
+        "ratio": 4.525
+      },
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "focus/#68c5ff/#0f213e/3": {
+        "nodes": 173,
+        "ratio": 8.428
+      },
+      "focus/#68c5ff/#152c4d/3": {
+        "nodes": 2,
+        "ratio": 7.349
+      },
+      "outline/#f2f6ff/#152c4d/3": {
+        "nodes": 2,
+        "ratio": 12.94
+      },
+      "text/#000000/#ffe000/3": {
+        "nodes": 1,
+        "ratio": 15.914
+      },
+      "text/#000000/#ffe000/4.5": {
+        "nodes": 12,
+        "ratio": 15.914
+      },
+      "text/#0c274a/#68c5ff/4.5": {
+        "nodes": 2,
+        "ratio": 7.844
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#0f213e/4.5": {
+        "nodes": 41,
+        "ratio": 8.428
+      },
+      "text/#68c5ff/#152c4d/4.5": {
+        "nodes": 1,
+        "ratio": 7.349
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 8.1
+      },
+      "text/#9aacc6/#0f213e/4.5": {
+        "nodes": 277,
+        "ratio": 6.953
+      },
+      "text/#9aacc6/#152c4d/4.5": {
+        "nodes": 4,
+        "ratio": 6.063
+      },
+      "text/#c7d2e4/#0f213e/4.5": {
+        "nodes": 7,
+        "ratio": 10.53
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 322,
+        "ratio": 9.182
+      },
+      "text/#d5e9dc/#215e41/4.5": {
+        "nodes": 8,
+        "ratio": 6.024
+      },
+      "text/#d5e9dc/#276747/4.5": {
+        "nodes": 10,
+        "ratio": 5.299
+      },
+      "text/#d9eedc/#09291f/4.5": {
+        "nodes": 2,
+        "ratio": 12.764
+      },
+      "text/#f1c677/#0f213e/4.5": {
+        "nodes": 2,
+        "ratio": 10.008
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#0f213e/3": {
+        "nodes": 2,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#0f213e/4.5": {
+        "nodes": 318,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#152c4d/3": {
+        "nodes": 2,
+        "ratio": 12.94
+      },
+      "text/#f2f6ff/#152c4d/4.5": {
+        "nodes": 323,
+        "ratio": 12.94
+      },
+      "text/#ffffff/#0652ff/3": {
+        "nodes": 1,
+        "ratio": 5.74
+      },
+      "text/#ffffff/#0652ff/4.5": {
+        "nodes": 12,
+        "ratio": 5.74
+      }
+    }
+  },
+  "gridiron-game-ios-390": {
+    "counts": {
+      "boundary": 169,
+      "focus": 179,
+      "outline": 2,
+      "text": 1356
+    },
+    "failures": [],
+    "pairs": {
+      "boundary/#68c5ff/#0f213e/3": {
+        "nodes": 3,
+        "ratio": 8.428
+      },
+      "boundary/#6a8ab5/#0f213e/3": {
+        "nodes": 166,
+        "ratio": 4.525
+      },
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "focus/#68c5ff/#0f213e/3": {
+        "nodes": 173,
+        "ratio": 8.428
+      },
+      "focus/#68c5ff/#152c4d/3": {
+        "nodes": 2,
+        "ratio": 7.349
+      },
+      "outline/#f2f6ff/#152c4d/3": {
+        "nodes": 2,
+        "ratio": 12.94
+      },
+      "text/#000000/#ffe000/3": {
+        "nodes": 1,
+        "ratio": 15.914
+      },
+      "text/#000000/#ffe000/4.5": {
+        "nodes": 12,
+        "ratio": 15.914
+      },
+      "text/#0c274a/#68c5ff/4.5": {
+        "nodes": 2,
+        "ratio": 7.844
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#0f213e/4.5": {
+        "nodes": 41,
+        "ratio": 8.428
+      },
+      "text/#68c5ff/#152c4d/4.5": {
+        "nodes": 1,
+        "ratio": 7.349
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 8.1
+      },
+      "text/#9aacc6/#0f213e/4.5": {
+        "nodes": 277,
+        "ratio": 6.953
+      },
+      "text/#9aacc6/#152c4d/4.5": {
+        "nodes": 4,
+        "ratio": 6.063
+      },
+      "text/#c7d2e4/#0f213e/4.5": {
+        "nodes": 7,
+        "ratio": 10.53
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 322,
+        "ratio": 9.182
+      },
+      "text/#d5e9dc/#215e41/4.5": {
+        "nodes": 8,
+        "ratio": 6.024
+      },
+      "text/#d5e9dc/#276747/4.5": {
+        "nodes": 10,
+        "ratio": 5.299
+      },
+      "text/#d9eedc/#09291f/4.5": {
+        "nodes": 2,
+        "ratio": 12.764
+      },
+      "text/#f1c677/#0f213e/4.5": {
+        "nodes": 2,
+        "ratio": 10.008
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#0f213e/3": {
+        "nodes": 2,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#0f213e/4.5": {
+        "nodes": 318,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#152c4d/3": {
+        "nodes": 2,
+        "ratio": 12.94
+      },
+      "text/#f2f6ff/#152c4d/4.5": {
+        "nodes": 323,
+        "ratio": 12.94
+      },
+      "text/#ffffff/#0652ff/3": {
+        "nodes": 1,
+        "ratio": 5.74
+      },
+      "text/#ffffff/#0652ff/4.5": {
+        "nodes": 12,
+        "ratio": 5.74
+      }
+    }
+  },
+  "gridiron-game-ios-820": {
+    "counts": {
+      "boundary": 169,
+      "focus": 179,
+      "outline": 2,
+      "text": 1093
+    },
+    "failures": [],
+    "pairs": {
+      "boundary/#68c5ff/#0f213e/3": {
+        "nodes": 3,
+        "ratio": 8.428
+      },
+      "boundary/#6a8ab5/#0f213e/3": {
+        "nodes": 166,
+        "ratio": 4.525
+      },
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "focus/#68c5ff/#0f213e/3": {
+        "nodes": 173,
+        "ratio": 8.428
+      },
+      "focus/#68c5ff/#152c4d/3": {
+        "nodes": 2,
+        "ratio": 7.349
+      },
+      "outline/#f2f6ff/#152c4d/3": {
+        "nodes": 2,
+        "ratio": 12.94
+      },
+      "text/#000000/#ffe000/3": {
+        "nodes": 1,
+        "ratio": 15.914
+      },
+      "text/#000000/#ffe000/4.5": {
+        "nodes": 12,
+        "ratio": 15.914
+      },
+      "text/#0c274a/#68c5ff/4.5": {
+        "nodes": 2,
+        "ratio": 7.844
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#0f213e/4.5": {
+        "nodes": 41,
+        "ratio": 8.428
+      },
+      "text/#68c5ff/#152c4d/4.5": {
+        "nodes": 1,
+        "ratio": 7.349
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 8.1
+      },
+      "text/#9aacc6/#0f213e/4.5": {
+        "nodes": 1,
+        "ratio": 6.953
+      },
+      "text/#9aacc6/#152c4d/4.5": {
+        "nodes": 4,
+        "ratio": 6.063
+      },
+      "text/#c7d2e4/#0f213e/4.5": {
+        "nodes": 7,
+        "ratio": 10.53
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 335,
+        "ratio": 9.182
+      },
+      "text/#d5e9dc/#215e41/4.5": {
+        "nodes": 8,
+        "ratio": 6.024
+      },
+      "text/#d5e9dc/#276747/4.5": {
+        "nodes": 10,
+        "ratio": 5.299
+      },
+      "text/#d9eedc/#09291f/4.5": {
+        "nodes": 2,
+        "ratio": 12.764
+      },
+      "text/#f1c677/#0f213e/4.5": {
+        "nodes": 2,
+        "ratio": 10.008
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#0f213e/3": {
+        "nodes": 2,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#0f213e/4.5": {
+        "nodes": 318,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#152c4d/3": {
+        "nodes": 2,
+        "ratio": 12.94
+      },
+      "text/#f2f6ff/#152c4d/4.5": {
+        "nodes": 323,
+        "ratio": 12.94
+      },
+      "text/#ffffff/#0652ff/3": {
+        "nodes": 1,
+        "ratio": 5.74
+      },
+      "text/#ffffff/#0652ff/4.5": {
+        "nodes": 12,
+        "ratio": 5.74
+      }
+    }
+  },
+  "gridiron-leaders-classic-1280": {
+    "counts": {
+      "boundary": 0,
+      "focus": 4,
+      "outline": 0,
+      "text": 13
+    },
+    "failures": [],
+    "pairs": {
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 8.1
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 1,
+        "ratio": 9.182
+      },
+      "text/#f1c677/#152c4d/4.5": {
+        "nodes": 1,
+        "ratio": 8.727
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#152c4d/4.5": {
+        "nodes": 2,
+        "ratio": 12.94
+      }
+    }
+  },
+  "gridiron-leaders-classic-375": {
+    "counts": {
+      "boundary": 0,
+      "focus": 4,
+      "outline": 0,
+      "text": 13
+    },
+    "failures": [],
+    "pairs": {
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 8.1
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 1,
+        "ratio": 9.182
+      },
+      "text/#f1c677/#152c4d/4.5": {
+        "nodes": 1,
+        "ratio": 8.727
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#152c4d/4.5": {
+        "nodes": 2,
+        "ratio": 12.94
+      }
+    }
+  },
+  "gridiron-leaders-classic-390": {
+    "counts": {
+      "boundary": 0,
+      "focus": 4,
+      "outline": 0,
+      "text": 13
+    },
+    "failures": [],
+    "pairs": {
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 8.1
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 1,
+        "ratio": 9.182
+      },
+      "text/#f1c677/#152c4d/4.5": {
+        "nodes": 1,
+        "ratio": 8.727
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#152c4d/4.5": {
+        "nodes": 2,
+        "ratio": 12.94
+      }
+    }
+  },
+  "gridiron-leaders-classic-820": {
+    "counts": {
+      "boundary": 0,
+      "focus": 4,
+      "outline": 0,
+      "text": 13
+    },
+    "failures": [],
+    "pairs": {
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 8.1
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 1,
+        "ratio": 9.182
+      },
+      "text/#f1c677/#152c4d/4.5": {
+        "nodes": 1,
+        "ratio": 8.727
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#152c4d/4.5": {
+        "nodes": 2,
+        "ratio": 12.94
+      }
+    }
+  },
+  "gridiron-leaders-ios-1280": {
+    "counts": {
+      "boundary": 0,
+      "focus": 4,
+      "outline": 0,
+      "text": 13
+    },
+    "failures": [],
+    "pairs": {
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 8.1
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 1,
+        "ratio": 9.182
+      },
+      "text/#f1c677/#152c4d/4.5": {
+        "nodes": 1,
+        "ratio": 8.727
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#152c4d/4.5": {
+        "nodes": 2,
+        "ratio": 12.94
+      }
+    }
+  },
+  "gridiron-leaders-ios-375": {
+    "counts": {
+      "boundary": 0,
+      "focus": 4,
+      "outline": 0,
+      "text": 13
+    },
+    "failures": [],
+    "pairs": {
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 8.1
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 1,
+        "ratio": 9.182
+      },
+      "text/#f1c677/#152c4d/4.5": {
+        "nodes": 1,
+        "ratio": 8.727
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#152c4d/4.5": {
+        "nodes": 2,
+        "ratio": 12.94
+      }
+    }
+  },
+  "gridiron-leaders-ios-390": {
+    "counts": {
+      "boundary": 0,
+      "focus": 4,
+      "outline": 0,
+      "text": 13
+    },
+    "failures": [],
+    "pairs": {
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 8.1
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 1,
+        "ratio": 9.182
+      },
+      "text/#f1c677/#152c4d/4.5": {
+        "nodes": 1,
+        "ratio": 8.727
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#152c4d/4.5": {
+        "nodes": 2,
+        "ratio": 12.94
+      }
+    }
+  },
+  "gridiron-leaders-ios-820": {
+    "counts": {
+      "boundary": 0,
+      "focus": 4,
+      "outline": 0,
+      "text": 13
+    },
+    "failures": [],
+    "pairs": {
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 8.1
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 1,
+        "ratio": 9.182
+      },
+      "text/#f1c677/#152c4d/4.5": {
+        "nodes": 1,
+        "ratio": 8.727
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#152c4d/4.5": {
+        "nodes": 2,
+        "ratio": 12.94
+      }
+    }
+  },
+  "gridiron-league-classic-1280": {
+    "counts": {
+      "boundary": 1,
+      "focus": 37,
+      "outline": 22,
+      "text": 205
+    },
+    "failures": [],
+    "pairs": {
+      "boundary/#6a8ab5/#071d43/3": {
+        "nodes": 1,
+        "ratio": 4.673
+      },
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 5,
+        "ratio": 9.819
+      },
+      "focus/#68c5ff/#071d43/3": {
+        "nodes": 1,
+        "ratio": 8.705
+      },
+      "focus/#68c5ff/#0f213e/3": {
+        "nodes": 31,
+        "ratio": 8.428
+      },
+      "outline/#f2f6ff/#0f213e/3": {
+        "nodes": 22,
+        "ratio": 14.84
+      },
+      "text/#000000/#00d8ff/4.5": {
+        "nodes": 3,
+        "ratio": 12.266
+      },
+      "text/#000000/#a547ff/4.5": {
+        "nodes": 4,
+        "ratio": 4.945
+      },
+      "text/#000000/#ff268e/4.5": {
+        "nodes": 4,
+        "ratio": 5.92
+      },
+      "text/#000000/#ff6900/4.5": {
+        "nodes": 3,
+        "ratio": 7.273
+      },
+      "text/#000000/#ffe000/4.5": {
+        "nodes": 4,
+        "ratio": 15.914
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#071d43/4.5": {
+        "nodes": 1,
+        "ratio": 8.705
+      },
+      "text/#68c5ff/#0f213e/4.5": {
+        "nodes": 7,
+        "ratio": 8.428
+      },
+      "text/#68c5ff/#152c4d/4.5": {
+        "nodes": 12,
+        "ratio": 7.349
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 5,
+        "ratio": 8.1
+      },
+      "text/#9aacc6/#071d43/4.5": {
+        "nodes": 2,
+        "ratio": 7.181
+      },
+      "text/#9aacc6/#0f213e/4.5": {
+        "nodes": 9,
+        "ratio": 6.953
+      },
+      "text/#c7d2e4/#071d43/4.5": {
+        "nodes": 5,
+        "ratio": 10.876
+      },
+      "text/#c7d2e4/#0f213e/4.5": {
+        "nodes": 15,
+        "ratio": 10.53
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 20,
+        "ratio": 9.182
+      },
+      "text/#f1c677/#0f213e/3": {
+        "nodes": 3,
+        "ratio": 10.008
+      },
+      "text/#f1c677/#0f213e/4.5": {
+        "nodes": 7,
+        "ratio": 10.008
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 2,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#061226/4.5": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#071d43/3": {
+        "nodes": 6,
+        "ratio": 15.327
+      },
+      "text/#f2f6ff/#071d43/4.5": {
+        "nodes": 1,
+        "ratio": 15.327
+      },
+      "text/#f2f6ff/#0f213e/3": {
+        "nodes": 3,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#0f213e/4.5": {
+        "nodes": 80,
+        "ratio": 14.84
+      },
+      "text/#ffffff/#0652ff/4.5": {
+        "nodes": 4,
+        "ratio": 5.74
+      }
+    }
+  },
+  "gridiron-league-classic-375": {
+    "counts": {
+      "boundary": 1,
+      "focus": 37,
+      "outline": 22,
+      "text": 275
+    },
+    "failures": [],
+    "pairs": {
+      "boundary/#6a8ab5/#071d43/3": {
+        "nodes": 1,
+        "ratio": 4.673
+      },
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 5,
+        "ratio": 9.819
+      },
+      "focus/#68c5ff/#071d43/3": {
+        "nodes": 1,
+        "ratio": 8.705
+      },
+      "focus/#68c5ff/#0f213e/3": {
+        "nodes": 31,
+        "ratio": 8.428
+      },
+      "outline/#f2f6ff/#0f213e/3": {
+        "nodes": 22,
+        "ratio": 14.84
+      },
+      "text/#000000/#00d8ff/4.5": {
+        "nodes": 3,
+        "ratio": 12.266
+      },
+      "text/#000000/#a547ff/4.5": {
+        "nodes": 4,
+        "ratio": 4.945
+      },
+      "text/#000000/#ff268e/4.5": {
+        "nodes": 4,
+        "ratio": 5.92
+      },
+      "text/#000000/#ff6900/4.5": {
+        "nodes": 3,
+        "ratio": 7.273
+      },
+      "text/#000000/#ffe000/4.5": {
+        "nodes": 4,
+        "ratio": 15.914
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#071d43/4.5": {
+        "nodes": 1,
+        "ratio": 8.705
+      },
+      "text/#68c5ff/#0f213e/4.5": {
+        "nodes": 7,
+        "ratio": 8.428
+      },
+      "text/#68c5ff/#152c4d/4.5": {
+        "nodes": 12,
+        "ratio": 7.349
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 5,
+        "ratio": 8.1
+      },
+      "text/#9aacc6/#071d43/4.5": {
+        "nodes": 2,
+        "ratio": 7.181
+      },
+      "text/#9aacc6/#0f213e/4.5": {
+        "nodes": 93,
+        "ratio": 6.953
+      },
+      "text/#c7d2e4/#071d43/4.5": {
+        "nodes": 5,
+        "ratio": 10.876
+      },
+      "text/#c7d2e4/#0f213e/4.5": {
+        "nodes": 15,
+        "ratio": 10.53
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 6,
+        "ratio": 9.182
+      },
+      "text/#f1c677/#0f213e/3": {
+        "nodes": 3,
+        "ratio": 10.008
+      },
+      "text/#f1c677/#0f213e/4.5": {
+        "nodes": 13,
+        "ratio": 10.008
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 2,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#061226/4.5": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#071d43/3": {
+        "nodes": 6,
+        "ratio": 15.327
+      },
+      "text/#f2f6ff/#071d43/4.5": {
+        "nodes": 1,
+        "ratio": 15.327
+      },
+      "text/#f2f6ff/#0f213e/3": {
+        "nodes": 1,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#0f213e/4.5": {
+        "nodes": 76,
+        "ratio": 14.84
+      },
+      "text/#ffffff/#0652ff/4.5": {
+        "nodes": 4,
+        "ratio": 5.74
+      }
+    }
+  },
+  "gridiron-league-classic-390": {
+    "counts": {
+      "boundary": 1,
+      "focus": 37,
+      "outline": 22,
+      "text": 275
+    },
+    "failures": [],
+    "pairs": {
+      "boundary/#6a8ab5/#071d43/3": {
+        "nodes": 1,
+        "ratio": 4.673
+      },
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 5,
+        "ratio": 9.819
+      },
+      "focus/#68c5ff/#071d43/3": {
+        "nodes": 1,
+        "ratio": 8.705
+      },
+      "focus/#68c5ff/#0f213e/3": {
+        "nodes": 31,
+        "ratio": 8.428
+      },
+      "outline/#f2f6ff/#0f213e/3": {
+        "nodes": 22,
+        "ratio": 14.84
+      },
+      "text/#000000/#00d8ff/4.5": {
+        "nodes": 3,
+        "ratio": 12.266
+      },
+      "text/#000000/#a547ff/4.5": {
+        "nodes": 4,
+        "ratio": 4.945
+      },
+      "text/#000000/#ff268e/4.5": {
+        "nodes": 4,
+        "ratio": 5.92
+      },
+      "text/#000000/#ff6900/4.5": {
+        "nodes": 3,
+        "ratio": 7.273
+      },
+      "text/#000000/#ffe000/4.5": {
+        "nodes": 4,
+        "ratio": 15.914
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#071d43/4.5": {
+        "nodes": 1,
+        "ratio": 8.705
+      },
+      "text/#68c5ff/#0f213e/4.5": {
+        "nodes": 7,
+        "ratio": 8.428
+      },
+      "text/#68c5ff/#152c4d/4.5": {
+        "nodes": 12,
+        "ratio": 7.349
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 5,
+        "ratio": 8.1
+      },
+      "text/#9aacc6/#071d43/4.5": {
+        "nodes": 2,
+        "ratio": 7.181
+      },
+      "text/#9aacc6/#0f213e/4.5": {
+        "nodes": 93,
+        "ratio": 6.953
+      },
+      "text/#c7d2e4/#071d43/4.5": {
+        "nodes": 5,
+        "ratio": 10.876
+      },
+      "text/#c7d2e4/#0f213e/4.5": {
+        "nodes": 15,
+        "ratio": 10.53
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 6,
+        "ratio": 9.182
+      },
+      "text/#f1c677/#0f213e/3": {
+        "nodes": 3,
+        "ratio": 10.008
+      },
+      "text/#f1c677/#0f213e/4.5": {
+        "nodes": 13,
+        "ratio": 10.008
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 2,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#061226/4.5": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#071d43/3": {
+        "nodes": 6,
+        "ratio": 15.327
+      },
+      "text/#f2f6ff/#071d43/4.5": {
+        "nodes": 1,
+        "ratio": 15.327
+      },
+      "text/#f2f6ff/#0f213e/3": {
+        "nodes": 1,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#0f213e/4.5": {
+        "nodes": 76,
+        "ratio": 14.84
+      },
+      "text/#ffffff/#0652ff/4.5": {
+        "nodes": 4,
+        "ratio": 5.74
+      }
+    }
+  },
+  "gridiron-league-classic-820": {
+    "counts": {
+      "boundary": 1,
+      "focus": 37,
+      "outline": 22,
+      "text": 205
+    },
+    "failures": [],
+    "pairs": {
+      "boundary/#6a8ab5/#071d43/3": {
+        "nodes": 1,
+        "ratio": 4.673
+      },
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 5,
+        "ratio": 9.819
+      },
+      "focus/#68c5ff/#071d43/3": {
+        "nodes": 1,
+        "ratio": 8.705
+      },
+      "focus/#68c5ff/#0f213e/3": {
+        "nodes": 31,
+        "ratio": 8.428
+      },
+      "outline/#f2f6ff/#0f213e/3": {
+        "nodes": 22,
+        "ratio": 14.84
+      },
+      "text/#000000/#00d8ff/4.5": {
+        "nodes": 3,
+        "ratio": 12.266
+      },
+      "text/#000000/#a547ff/4.5": {
+        "nodes": 4,
+        "ratio": 4.945
+      },
+      "text/#000000/#ff268e/4.5": {
+        "nodes": 4,
+        "ratio": 5.92
+      },
+      "text/#000000/#ff6900/4.5": {
+        "nodes": 3,
+        "ratio": 7.273
+      },
+      "text/#000000/#ffe000/4.5": {
+        "nodes": 4,
+        "ratio": 15.914
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#071d43/4.5": {
+        "nodes": 1,
+        "ratio": 8.705
+      },
+      "text/#68c5ff/#0f213e/4.5": {
+        "nodes": 7,
+        "ratio": 8.428
+      },
+      "text/#68c5ff/#152c4d/4.5": {
+        "nodes": 12,
+        "ratio": 7.349
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 5,
+        "ratio": 8.1
+      },
+      "text/#9aacc6/#071d43/4.5": {
+        "nodes": 2,
+        "ratio": 7.181
+      },
+      "text/#9aacc6/#0f213e/4.5": {
+        "nodes": 9,
+        "ratio": 6.953
+      },
+      "text/#c7d2e4/#071d43/4.5": {
+        "nodes": 5,
+        "ratio": 10.876
+      },
+      "text/#c7d2e4/#0f213e/4.5": {
+        "nodes": 15,
+        "ratio": 10.53
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 20,
+        "ratio": 9.182
+      },
+      "text/#f1c677/#0f213e/3": {
+        "nodes": 3,
+        "ratio": 10.008
+      },
+      "text/#f1c677/#0f213e/4.5": {
+        "nodes": 7,
+        "ratio": 10.008
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 2,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#061226/4.5": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#071d43/3": {
+        "nodes": 6,
+        "ratio": 15.327
+      },
+      "text/#f2f6ff/#071d43/4.5": {
+        "nodes": 1,
+        "ratio": 15.327
+      },
+      "text/#f2f6ff/#0f213e/3": {
+        "nodes": 3,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#0f213e/4.5": {
+        "nodes": 80,
+        "ratio": 14.84
+      },
+      "text/#ffffff/#0652ff/4.5": {
+        "nodes": 4,
+        "ratio": 5.74
+      }
+    }
+  },
+  "gridiron-league-ios-1280": {
+    "counts": {
+      "boundary": 1,
+      "focus": 37,
+      "outline": 22,
+      "text": 205
+    },
+    "failures": [],
+    "pairs": {
+      "boundary/#6a8ab5/#071d43/3": {
+        "nodes": 1,
+        "ratio": 4.673
+      },
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 5,
+        "ratio": 9.819
+      },
+      "focus/#68c5ff/#071d43/3": {
+        "nodes": 1,
+        "ratio": 8.705
+      },
+      "focus/#68c5ff/#0f213e/3": {
+        "nodes": 31,
+        "ratio": 8.428
+      },
+      "outline/#f2f6ff/#0f213e/3": {
+        "nodes": 22,
+        "ratio": 14.84
+      },
+      "text/#000000/#00d8ff/4.5": {
+        "nodes": 3,
+        "ratio": 12.266
+      },
+      "text/#000000/#a547ff/4.5": {
+        "nodes": 4,
+        "ratio": 4.945
+      },
+      "text/#000000/#ff268e/4.5": {
+        "nodes": 4,
+        "ratio": 5.92
+      },
+      "text/#000000/#ff6900/4.5": {
+        "nodes": 3,
+        "ratio": 7.273
+      },
+      "text/#000000/#ffe000/4.5": {
+        "nodes": 4,
+        "ratio": 15.914
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#071d43/4.5": {
+        "nodes": 1,
+        "ratio": 8.705
+      },
+      "text/#68c5ff/#0f213e/4.5": {
+        "nodes": 7,
+        "ratio": 8.428
+      },
+      "text/#68c5ff/#152c4d/4.5": {
+        "nodes": 12,
+        "ratio": 7.349
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 5,
+        "ratio": 8.1
+      },
+      "text/#9aacc6/#071d43/4.5": {
+        "nodes": 2,
+        "ratio": 7.181
+      },
+      "text/#9aacc6/#0f213e/4.5": {
+        "nodes": 9,
+        "ratio": 6.953
+      },
+      "text/#c7d2e4/#071d43/4.5": {
+        "nodes": 5,
+        "ratio": 10.876
+      },
+      "text/#c7d2e4/#0f213e/4.5": {
+        "nodes": 15,
+        "ratio": 10.53
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 20,
+        "ratio": 9.182
+      },
+      "text/#f1c677/#0f213e/3": {
+        "nodes": 3,
+        "ratio": 10.008
+      },
+      "text/#f1c677/#0f213e/4.5": {
+        "nodes": 7,
+        "ratio": 10.008
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 2,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#061226/4.5": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#071d43/3": {
+        "nodes": 6,
+        "ratio": 15.327
+      },
+      "text/#f2f6ff/#071d43/4.5": {
+        "nodes": 1,
+        "ratio": 15.327
+      },
+      "text/#f2f6ff/#0f213e/3": {
+        "nodes": 3,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#0f213e/4.5": {
+        "nodes": 80,
+        "ratio": 14.84
+      },
+      "text/#ffffff/#0652ff/4.5": {
+        "nodes": 4,
+        "ratio": 5.74
+      }
+    }
+  },
+  "gridiron-league-ios-375": {
+    "counts": {
+      "boundary": 1,
+      "focus": 37,
+      "outline": 22,
+      "text": 275
+    },
+    "failures": [],
+    "pairs": {
+      "boundary/#6a8ab5/#071d43/3": {
+        "nodes": 1,
+        "ratio": 4.673
+      },
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 5,
+        "ratio": 9.819
+      },
+      "focus/#68c5ff/#071d43/3": {
+        "nodes": 1,
+        "ratio": 8.705
+      },
+      "focus/#68c5ff/#0f213e/3": {
+        "nodes": 31,
+        "ratio": 8.428
+      },
+      "outline/#f2f6ff/#0f213e/3": {
+        "nodes": 22,
+        "ratio": 14.84
+      },
+      "text/#000000/#00d8ff/4.5": {
+        "nodes": 3,
+        "ratio": 12.266
+      },
+      "text/#000000/#a547ff/4.5": {
+        "nodes": 4,
+        "ratio": 4.945
+      },
+      "text/#000000/#ff268e/4.5": {
+        "nodes": 4,
+        "ratio": 5.92
+      },
+      "text/#000000/#ff6900/4.5": {
+        "nodes": 3,
+        "ratio": 7.273
+      },
+      "text/#000000/#ffe000/4.5": {
+        "nodes": 4,
+        "ratio": 15.914
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#071d43/4.5": {
+        "nodes": 1,
+        "ratio": 8.705
+      },
+      "text/#68c5ff/#0f213e/4.5": {
+        "nodes": 7,
+        "ratio": 8.428
+      },
+      "text/#68c5ff/#152c4d/4.5": {
+        "nodes": 12,
+        "ratio": 7.349
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 5,
+        "ratio": 8.1
+      },
+      "text/#9aacc6/#071d43/4.5": {
+        "nodes": 2,
+        "ratio": 7.181
+      },
+      "text/#9aacc6/#0f213e/4.5": {
+        "nodes": 93,
+        "ratio": 6.953
+      },
+      "text/#c7d2e4/#071d43/4.5": {
+        "nodes": 5,
+        "ratio": 10.876
+      },
+      "text/#c7d2e4/#0f213e/4.5": {
+        "nodes": 15,
+        "ratio": 10.53
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 6,
+        "ratio": 9.182
+      },
+      "text/#f1c677/#0f213e/3": {
+        "nodes": 3,
+        "ratio": 10.008
+      },
+      "text/#f1c677/#0f213e/4.5": {
+        "nodes": 13,
+        "ratio": 10.008
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 2,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#061226/4.5": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#071d43/3": {
+        "nodes": 6,
+        "ratio": 15.327
+      },
+      "text/#f2f6ff/#071d43/4.5": {
+        "nodes": 1,
+        "ratio": 15.327
+      },
+      "text/#f2f6ff/#0f213e/3": {
+        "nodes": 1,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#0f213e/4.5": {
+        "nodes": 76,
+        "ratio": 14.84
+      },
+      "text/#ffffff/#0652ff/4.5": {
+        "nodes": 4,
+        "ratio": 5.74
+      }
+    }
+  },
+  "gridiron-league-ios-390": {
+    "counts": {
+      "boundary": 1,
+      "focus": 37,
+      "outline": 22,
+      "text": 275
+    },
+    "failures": [],
+    "pairs": {
+      "boundary/#6a8ab5/#071d43/3": {
+        "nodes": 1,
+        "ratio": 4.673
+      },
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 5,
+        "ratio": 9.819
+      },
+      "focus/#68c5ff/#071d43/3": {
+        "nodes": 1,
+        "ratio": 8.705
+      },
+      "focus/#68c5ff/#0f213e/3": {
+        "nodes": 31,
+        "ratio": 8.428
+      },
+      "outline/#f2f6ff/#0f213e/3": {
+        "nodes": 22,
+        "ratio": 14.84
+      },
+      "text/#000000/#00d8ff/4.5": {
+        "nodes": 3,
+        "ratio": 12.266
+      },
+      "text/#000000/#a547ff/4.5": {
+        "nodes": 4,
+        "ratio": 4.945
+      },
+      "text/#000000/#ff268e/4.5": {
+        "nodes": 4,
+        "ratio": 5.92
+      },
+      "text/#000000/#ff6900/4.5": {
+        "nodes": 3,
+        "ratio": 7.273
+      },
+      "text/#000000/#ffe000/4.5": {
+        "nodes": 4,
+        "ratio": 15.914
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#071d43/4.5": {
+        "nodes": 1,
+        "ratio": 8.705
+      },
+      "text/#68c5ff/#0f213e/4.5": {
+        "nodes": 7,
+        "ratio": 8.428
+      },
+      "text/#68c5ff/#152c4d/4.5": {
+        "nodes": 12,
+        "ratio": 7.349
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 5,
+        "ratio": 8.1
+      },
+      "text/#9aacc6/#071d43/4.5": {
+        "nodes": 2,
+        "ratio": 7.181
+      },
+      "text/#9aacc6/#0f213e/4.5": {
+        "nodes": 93,
+        "ratio": 6.953
+      },
+      "text/#c7d2e4/#071d43/4.5": {
+        "nodes": 5,
+        "ratio": 10.876
+      },
+      "text/#c7d2e4/#0f213e/4.5": {
+        "nodes": 15,
+        "ratio": 10.53
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 6,
+        "ratio": 9.182
+      },
+      "text/#f1c677/#0f213e/3": {
+        "nodes": 3,
+        "ratio": 10.008
+      },
+      "text/#f1c677/#0f213e/4.5": {
+        "nodes": 13,
+        "ratio": 10.008
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 2,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#061226/4.5": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#071d43/3": {
+        "nodes": 6,
+        "ratio": 15.327
+      },
+      "text/#f2f6ff/#071d43/4.5": {
+        "nodes": 1,
+        "ratio": 15.327
+      },
+      "text/#f2f6ff/#0f213e/3": {
+        "nodes": 1,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#0f213e/4.5": {
+        "nodes": 76,
+        "ratio": 14.84
+      },
+      "text/#ffffff/#0652ff/4.5": {
+        "nodes": 4,
+        "ratio": 5.74
+      }
+    }
+  },
+  "gridiron-league-ios-820": {
+    "counts": {
+      "boundary": 1,
+      "focus": 37,
+      "outline": 22,
+      "text": 205
+    },
+    "failures": [],
+    "pairs": {
+      "boundary/#6a8ab5/#071d43/3": {
+        "nodes": 1,
+        "ratio": 4.673
+      },
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 5,
+        "ratio": 9.819
+      },
+      "focus/#68c5ff/#071d43/3": {
+        "nodes": 1,
+        "ratio": 8.705
+      },
+      "focus/#68c5ff/#0f213e/3": {
+        "nodes": 31,
+        "ratio": 8.428
+      },
+      "outline/#f2f6ff/#0f213e/3": {
+        "nodes": 22,
+        "ratio": 14.84
+      },
+      "text/#000000/#00d8ff/4.5": {
+        "nodes": 3,
+        "ratio": 12.266
+      },
+      "text/#000000/#a547ff/4.5": {
+        "nodes": 4,
+        "ratio": 4.945
+      },
+      "text/#000000/#ff268e/4.5": {
+        "nodes": 4,
+        "ratio": 5.92
+      },
+      "text/#000000/#ff6900/4.5": {
+        "nodes": 3,
+        "ratio": 7.273
+      },
+      "text/#000000/#ffe000/4.5": {
+        "nodes": 4,
+        "ratio": 15.914
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#071d43/4.5": {
+        "nodes": 1,
+        "ratio": 8.705
+      },
+      "text/#68c5ff/#0f213e/4.5": {
+        "nodes": 7,
+        "ratio": 8.428
+      },
+      "text/#68c5ff/#152c4d/4.5": {
+        "nodes": 12,
+        "ratio": 7.349
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 5,
+        "ratio": 8.1
+      },
+      "text/#9aacc6/#071d43/4.5": {
+        "nodes": 2,
+        "ratio": 7.181
+      },
+      "text/#9aacc6/#0f213e/4.5": {
+        "nodes": 9,
+        "ratio": 6.953
+      },
+      "text/#c7d2e4/#071d43/4.5": {
+        "nodes": 5,
+        "ratio": 10.876
+      },
+      "text/#c7d2e4/#0f213e/4.5": {
+        "nodes": 15,
+        "ratio": 10.53
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 20,
+        "ratio": 9.182
+      },
+      "text/#f1c677/#0f213e/3": {
+        "nodes": 3,
+        "ratio": 10.008
+      },
+      "text/#f1c677/#0f213e/4.5": {
+        "nodes": 7,
+        "ratio": 10.008
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 2,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#061226/4.5": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#071d43/3": {
+        "nodes": 6,
+        "ratio": 15.327
+      },
+      "text/#f2f6ff/#071d43/4.5": {
+        "nodes": 1,
+        "ratio": 15.327
+      },
+      "text/#f2f6ff/#0f213e/3": {
+        "nodes": 3,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#0f213e/4.5": {
+        "nodes": 80,
+        "ratio": 14.84
+      },
+      "text/#ffffff/#0652ff/4.5": {
+        "nodes": 4,
+        "ratio": 5.74
+      }
+    }
+  },
+  "gridiron-player-classic-1280": {
+    "counts": {
+      "boundary": 1,
+      "focus": 10,
+      "outline": 1,
+      "text": 159
+    },
+    "failures": [],
+    "pairs": {
+      "boundary/#6a8ab5/#061226/3": {
+        "nodes": 1,
+        "ratio": 5.271
+      },
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 5,
+        "ratio": 9.819
+      },
+      "focus/#68c5ff/#0f213e/3": {
+        "nodes": 5,
+        "ratio": 8.428
+      },
+      "outline/#f2f6ff/#0f213e/3": {
+        "nodes": 1,
+        "ratio": 14.84
+      },
+      "text/#000000/#ff6900/4.5": {
+        "nodes": 1,
+        "ratio": 7.273
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#0f213e/4.5": {
+        "nodes": 3,
+        "ratio": 8.428
+      },
+      "text/#68c5ff/#152c4d/4.5": {
+        "nodes": 10,
+        "ratio": 7.349
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 5,
+        "ratio": 8.1
+      },
+      "text/#9aacc6/#0f213e/4.5": {
+        "nodes": 12,
+        "ratio": 6.953
+      },
+      "text/#9aacc6/#152c4d/4.5": {
+        "nodes": 31,
+        "ratio": 6.063
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 15,
+        "ratio": 9.182
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#0f213e/3": {
+        "nodes": 5,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#0f213e/4.5": {
+        "nodes": 49,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#152c4d/4.5": {
+        "nodes": 22,
+        "ratio": 12.94
+      },
+      "text/#ff8e83/#152c4d/4.5": {
+        "nodes": 1,
+        "ratio": 6.302
+      }
+    }
+  },
+  "gridiron-player-classic-375": {
+    "counts": {
+      "boundary": 1,
+      "focus": 10,
+      "outline": 1,
+      "text": 177
+    },
+    "failures": [],
+    "pairs": {
+      "boundary/#6a8ab5/#061226/3": {
+        "nodes": 1,
+        "ratio": 5.271
+      },
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 5,
+        "ratio": 9.819
+      },
+      "focus/#68c5ff/#0f213e/3": {
+        "nodes": 5,
+        "ratio": 8.428
+      },
+      "outline/#f2f6ff/#0f213e/3": {
+        "nodes": 1,
+        "ratio": 14.84
+      },
+      "text/#000000/#ff6900/4.5": {
+        "nodes": 1,
+        "ratio": 7.273
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#0f213e/4.5": {
+        "nodes": 3,
+        "ratio": 8.428
+      },
+      "text/#68c5ff/#152c4d/4.5": {
+        "nodes": 10,
+        "ratio": 7.349
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 5,
+        "ratio": 8.1
+      },
+      "text/#9aacc6/#0f213e/4.5": {
+        "nodes": 32,
+        "ratio": 6.953
+      },
+      "text/#9aacc6/#152c4d/4.5": {
+        "nodes": 31,
+        "ratio": 6.063
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 13,
+        "ratio": 9.182
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#0f213e/3": {
+        "nodes": 2,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#0f213e/4.5": {
+        "nodes": 52,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#152c4d/4.5": {
+        "nodes": 22,
+        "ratio": 12.94
+      },
+      "text/#ff8e83/#152c4d/4.5": {
+        "nodes": 1,
+        "ratio": 6.302
+      }
+    }
+  },
+  "gridiron-player-classic-390": {
+    "counts": {
+      "boundary": 1,
+      "focus": 10,
+      "outline": 1,
+      "text": 177
+    },
+    "failures": [],
+    "pairs": {
+      "boundary/#6a8ab5/#061226/3": {
+        "nodes": 1,
+        "ratio": 5.271
+      },
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 5,
+        "ratio": 9.819
+      },
+      "focus/#68c5ff/#0f213e/3": {
+        "nodes": 5,
+        "ratio": 8.428
+      },
+      "outline/#f2f6ff/#0f213e/3": {
+        "nodes": 1,
+        "ratio": 14.84
+      },
+      "text/#000000/#ff6900/4.5": {
+        "nodes": 1,
+        "ratio": 7.273
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#0f213e/4.5": {
+        "nodes": 3,
+        "ratio": 8.428
+      },
+      "text/#68c5ff/#152c4d/4.5": {
+        "nodes": 10,
+        "ratio": 7.349
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 5,
+        "ratio": 8.1
+      },
+      "text/#9aacc6/#0f213e/4.5": {
+        "nodes": 32,
+        "ratio": 6.953
+      },
+      "text/#9aacc6/#152c4d/4.5": {
+        "nodes": 31,
+        "ratio": 6.063
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 13,
+        "ratio": 9.182
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#0f213e/3": {
+        "nodes": 2,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#0f213e/4.5": {
+        "nodes": 52,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#152c4d/4.5": {
+        "nodes": 22,
+        "ratio": 12.94
+      },
+      "text/#ff8e83/#152c4d/4.5": {
+        "nodes": 1,
+        "ratio": 6.302
+      }
+    }
+  },
+  "gridiron-player-classic-820": {
+    "counts": {
+      "boundary": 1,
+      "focus": 10,
+      "outline": 1,
+      "text": 159
+    },
+    "failures": [],
+    "pairs": {
+      "boundary/#6a8ab5/#061226/3": {
+        "nodes": 1,
+        "ratio": 5.271
+      },
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 5,
+        "ratio": 9.819
+      },
+      "focus/#68c5ff/#0f213e/3": {
+        "nodes": 5,
+        "ratio": 8.428
+      },
+      "outline/#f2f6ff/#0f213e/3": {
+        "nodes": 1,
+        "ratio": 14.84
+      },
+      "text/#000000/#ff6900/4.5": {
+        "nodes": 1,
+        "ratio": 7.273
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#0f213e/4.5": {
+        "nodes": 3,
+        "ratio": 8.428
+      },
+      "text/#68c5ff/#152c4d/4.5": {
+        "nodes": 10,
+        "ratio": 7.349
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 5,
+        "ratio": 8.1
+      },
+      "text/#9aacc6/#0f213e/4.5": {
+        "nodes": 12,
+        "ratio": 6.953
+      },
+      "text/#9aacc6/#152c4d/4.5": {
+        "nodes": 31,
+        "ratio": 6.063
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 15,
+        "ratio": 9.182
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#0f213e/3": {
+        "nodes": 4,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#0f213e/4.5": {
+        "nodes": 50,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#152c4d/4.5": {
+        "nodes": 22,
+        "ratio": 12.94
+      },
+      "text/#ff8e83/#152c4d/4.5": {
+        "nodes": 1,
+        "ratio": 6.302
+      }
+    }
+  },
+  "gridiron-player-ios-1280": {
+    "counts": {
+      "boundary": 1,
+      "focus": 10,
+      "outline": 1,
+      "text": 159
+    },
+    "failures": [],
+    "pairs": {
+      "boundary/#6a8ab5/#061226/3": {
+        "nodes": 1,
+        "ratio": 5.271
+      },
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 5,
+        "ratio": 9.819
+      },
+      "focus/#68c5ff/#0f213e/3": {
+        "nodes": 5,
+        "ratio": 8.428
+      },
+      "outline/#f2f6ff/#0f213e/3": {
+        "nodes": 1,
+        "ratio": 14.84
+      },
+      "text/#000000/#ff6900/4.5": {
+        "nodes": 1,
+        "ratio": 7.273
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#0f213e/4.5": {
+        "nodes": 3,
+        "ratio": 8.428
+      },
+      "text/#68c5ff/#152c4d/4.5": {
+        "nodes": 10,
+        "ratio": 7.349
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 5,
+        "ratio": 8.1
+      },
+      "text/#9aacc6/#0f213e/4.5": {
+        "nodes": 12,
+        "ratio": 6.953
+      },
+      "text/#9aacc6/#152c4d/4.5": {
+        "nodes": 31,
+        "ratio": 6.063
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 15,
+        "ratio": 9.182
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#0f213e/3": {
+        "nodes": 5,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#0f213e/4.5": {
+        "nodes": 49,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#152c4d/4.5": {
+        "nodes": 22,
+        "ratio": 12.94
+      },
+      "text/#ff8e83/#152c4d/4.5": {
+        "nodes": 1,
+        "ratio": 6.302
+      }
+    }
+  },
+  "gridiron-player-ios-375": {
+    "counts": {
+      "boundary": 1,
+      "focus": 10,
+      "outline": 1,
+      "text": 177
+    },
+    "failures": [],
+    "pairs": {
+      "boundary/#6a8ab5/#061226/3": {
+        "nodes": 1,
+        "ratio": 5.271
+      },
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 5,
+        "ratio": 9.819
+      },
+      "focus/#68c5ff/#0f213e/3": {
+        "nodes": 5,
+        "ratio": 8.428
+      },
+      "outline/#f2f6ff/#0f213e/3": {
+        "nodes": 1,
+        "ratio": 14.84
+      },
+      "text/#000000/#ff6900/4.5": {
+        "nodes": 1,
+        "ratio": 7.273
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#0f213e/4.5": {
+        "nodes": 3,
+        "ratio": 8.428
+      },
+      "text/#68c5ff/#152c4d/4.5": {
+        "nodes": 10,
+        "ratio": 7.349
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 5,
+        "ratio": 8.1
+      },
+      "text/#9aacc6/#0f213e/4.5": {
+        "nodes": 32,
+        "ratio": 6.953
+      },
+      "text/#9aacc6/#152c4d/4.5": {
+        "nodes": 31,
+        "ratio": 6.063
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 13,
+        "ratio": 9.182
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#0f213e/3": {
+        "nodes": 2,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#0f213e/4.5": {
+        "nodes": 52,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#152c4d/4.5": {
+        "nodes": 22,
+        "ratio": 12.94
+      },
+      "text/#ff8e83/#152c4d/4.5": {
+        "nodes": 1,
+        "ratio": 6.302
+      }
+    }
+  },
+  "gridiron-player-ios-390": {
+    "counts": {
+      "boundary": 1,
+      "focus": 10,
+      "outline": 1,
+      "text": 177
+    },
+    "failures": [],
+    "pairs": {
+      "boundary/#6a8ab5/#061226/3": {
+        "nodes": 1,
+        "ratio": 5.271
+      },
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 5,
+        "ratio": 9.819
+      },
+      "focus/#68c5ff/#0f213e/3": {
+        "nodes": 5,
+        "ratio": 8.428
+      },
+      "outline/#f2f6ff/#0f213e/3": {
+        "nodes": 1,
+        "ratio": 14.84
+      },
+      "text/#000000/#ff6900/4.5": {
+        "nodes": 1,
+        "ratio": 7.273
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#0f213e/4.5": {
+        "nodes": 3,
+        "ratio": 8.428
+      },
+      "text/#68c5ff/#152c4d/4.5": {
+        "nodes": 10,
+        "ratio": 7.349
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 5,
+        "ratio": 8.1
+      },
+      "text/#9aacc6/#0f213e/4.5": {
+        "nodes": 32,
+        "ratio": 6.953
+      },
+      "text/#9aacc6/#152c4d/4.5": {
+        "nodes": 31,
+        "ratio": 6.063
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 13,
+        "ratio": 9.182
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#0f213e/3": {
+        "nodes": 2,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#0f213e/4.5": {
+        "nodes": 52,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#152c4d/4.5": {
+        "nodes": 22,
+        "ratio": 12.94
+      },
+      "text/#ff8e83/#152c4d/4.5": {
+        "nodes": 1,
+        "ratio": 6.302
+      }
+    }
+  },
+  "gridiron-player-ios-820": {
+    "counts": {
+      "boundary": 1,
+      "focus": 10,
+      "outline": 1,
+      "text": 159
+    },
+    "failures": [],
+    "pairs": {
+      "boundary/#6a8ab5/#061226/3": {
+        "nodes": 1,
+        "ratio": 5.271
+      },
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 5,
+        "ratio": 9.819
+      },
+      "focus/#68c5ff/#0f213e/3": {
+        "nodes": 5,
+        "ratio": 8.428
+      },
+      "outline/#f2f6ff/#0f213e/3": {
+        "nodes": 1,
+        "ratio": 14.84
+      },
+      "text/#000000/#ff6900/4.5": {
+        "nodes": 1,
+        "ratio": 7.273
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#0f213e/4.5": {
+        "nodes": 3,
+        "ratio": 8.428
+      },
+      "text/#68c5ff/#152c4d/4.5": {
+        "nodes": 10,
+        "ratio": 7.349
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 5,
+        "ratio": 8.1
+      },
+      "text/#9aacc6/#0f213e/4.5": {
+        "nodes": 12,
+        "ratio": 6.953
+      },
+      "text/#9aacc6/#152c4d/4.5": {
+        "nodes": 31,
+        "ratio": 6.063
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 15,
+        "ratio": 9.182
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#0f213e/3": {
+        "nodes": 4,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#0f213e/4.5": {
+        "nodes": 50,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#152c4d/4.5": {
+        "nodes": 22,
+        "ratio": 12.94
+      },
+      "text/#ff8e83/#152c4d/4.5": {
+        "nodes": 1,
+        "ratio": 6.302
+      }
+    }
+  },
+  "gridiron-schedule-classic-1280": {
+    "counts": {
+      "boundary": 0,
+      "focus": 118,
+      "outline": 66,
+      "text": 450
+    },
+    "failures": [],
+    "pairs": {
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 16,
+        "ratio": 9.819
+      },
+      "focus/#68c5ff/#0f213e/3": {
+        "nodes": 102,
+        "ratio": 8.428
+      },
+      "outline/#f2f6ff/#0f213e/3": {
+        "nodes": 66,
+        "ratio": 14.84
+      },
+      "text/#000000/#00d8ff/4.5": {
+        "nodes": 10,
+        "ratio": 12.266
+      },
+      "text/#000000/#a547ff/4.5": {
+        "nodes": 11,
+        "ratio": 4.945
+      },
+      "text/#000000/#ff268e/4.5": {
+        "nodes": 12,
+        "ratio": 5.92
+      },
+      "text/#000000/#ff6900/4.5": {
+        "nodes": 10,
+        "ratio": 7.273
+      },
+      "text/#000000/#ffe000/4.5": {
+        "nodes": 12,
+        "ratio": 15.914
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 15,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#0f213e/4.5": {
+        "nodes": 66,
+        "ratio": 8.428
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 16,
+        "ratio": 8.1
+      },
+      "text/#9aacc6/#0f213e/4.5": {
+        "nodes": 72,
+        "ratio": 6.953
+      },
+      "text/#c7d2e4/#0f213e/4.5": {
+        "nodes": 38,
+        "ratio": 10.53
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 24,
+        "ratio": 9.182
+      },
+      "text/#f1c677/#0f213e/3": {
+        "nodes": 30,
+        "ratio": 10.008
+      },
+      "text/#f1c677/#0f213e/4.5": {
+        "nodes": 3,
+        "ratio": 10.008
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 13,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#061226/4.5": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#0f213e/3": {
+        "nodes": 6,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#0f213e/4.5": {
+        "nodes": 98,
+        "ratio": 14.84
+      },
+      "text/#ff8e83/#0f213e/4.5": {
+        "nodes": 2,
+        "ratio": 7.227
+      },
+      "text/#ffffff/#0652ff/4.5": {
+        "nodes": 11,
+        "ratio": 5.74
+      }
+    }
+  },
+  "gridiron-schedule-classic-375": {
+    "counts": {
+      "boundary": 0,
+      "focus": 118,
+      "outline": 66,
+      "text": 450
+    },
+    "failures": [],
+    "pairs": {
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 16,
+        "ratio": 9.819
+      },
+      "focus/#68c5ff/#0f213e/3": {
+        "nodes": 102,
+        "ratio": 8.428
+      },
+      "outline/#f2f6ff/#0f213e/3": {
+        "nodes": 66,
+        "ratio": 14.84
+      },
+      "text/#000000/#00d8ff/4.5": {
+        "nodes": 10,
+        "ratio": 12.266
+      },
+      "text/#000000/#a547ff/4.5": {
+        "nodes": 11,
+        "ratio": 4.945
+      },
+      "text/#000000/#ff268e/4.5": {
+        "nodes": 12,
+        "ratio": 5.92
+      },
+      "text/#000000/#ff6900/4.5": {
+        "nodes": 10,
+        "ratio": 7.273
+      },
+      "text/#000000/#ffe000/4.5": {
+        "nodes": 12,
+        "ratio": 15.914
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 15,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#0f213e/4.5": {
+        "nodes": 66,
+        "ratio": 8.428
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 16,
+        "ratio": 8.1
+      },
+      "text/#9aacc6/#0f213e/4.5": {
+        "nodes": 72,
+        "ratio": 6.953
+      },
+      "text/#c7d2e4/#0f213e/4.5": {
+        "nodes": 38,
+        "ratio": 10.53
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 24,
+        "ratio": 9.182
+      },
+      "text/#f1c677/#0f213e/3": {
+        "nodes": 30,
+        "ratio": 10.008
+      },
+      "text/#f1c677/#0f213e/4.5": {
+        "nodes": 3,
+        "ratio": 10.008
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 13,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#061226/4.5": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#0f213e/3": {
+        "nodes": 6,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#0f213e/4.5": {
+        "nodes": 98,
+        "ratio": 14.84
+      },
+      "text/#ff8e83/#0f213e/4.5": {
+        "nodes": 2,
+        "ratio": 7.227
+      },
+      "text/#ffffff/#0652ff/4.5": {
+        "nodes": 11,
+        "ratio": 5.74
+      }
+    }
+  },
+  "gridiron-schedule-classic-390": {
+    "counts": {
+      "boundary": 0,
+      "focus": 118,
+      "outline": 66,
+      "text": 450
+    },
+    "failures": [],
+    "pairs": {
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 16,
+        "ratio": 9.819
+      },
+      "focus/#68c5ff/#0f213e/3": {
+        "nodes": 102,
+        "ratio": 8.428
+      },
+      "outline/#f2f6ff/#0f213e/3": {
+        "nodes": 66,
+        "ratio": 14.84
+      },
+      "text/#000000/#00d8ff/4.5": {
+        "nodes": 10,
+        "ratio": 12.266
+      },
+      "text/#000000/#a547ff/4.5": {
+        "nodes": 11,
+        "ratio": 4.945
+      },
+      "text/#000000/#ff268e/4.5": {
+        "nodes": 12,
+        "ratio": 5.92
+      },
+      "text/#000000/#ff6900/4.5": {
+        "nodes": 10,
+        "ratio": 7.273
+      },
+      "text/#000000/#ffe000/4.5": {
+        "nodes": 12,
+        "ratio": 15.914
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 15,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#0f213e/4.5": {
+        "nodes": 66,
+        "ratio": 8.428
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 16,
+        "ratio": 8.1
+      },
+      "text/#9aacc6/#0f213e/4.5": {
+        "nodes": 72,
+        "ratio": 6.953
+      },
+      "text/#c7d2e4/#0f213e/4.5": {
+        "nodes": 38,
+        "ratio": 10.53
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 24,
+        "ratio": 9.182
+      },
+      "text/#f1c677/#0f213e/3": {
+        "nodes": 30,
+        "ratio": 10.008
+      },
+      "text/#f1c677/#0f213e/4.5": {
+        "nodes": 3,
+        "ratio": 10.008
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 13,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#061226/4.5": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#0f213e/3": {
+        "nodes": 6,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#0f213e/4.5": {
+        "nodes": 98,
+        "ratio": 14.84
+      },
+      "text/#ff8e83/#0f213e/4.5": {
+        "nodes": 2,
+        "ratio": 7.227
+      },
+      "text/#ffffff/#0652ff/4.5": {
+        "nodes": 11,
+        "ratio": 5.74
+      }
+    }
+  },
+  "gridiron-schedule-classic-820": {
+    "counts": {
+      "boundary": 0,
+      "focus": 118,
+      "outline": 66,
+      "text": 450
+    },
+    "failures": [],
+    "pairs": {
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 16,
+        "ratio": 9.819
+      },
+      "focus/#68c5ff/#0f213e/3": {
+        "nodes": 102,
+        "ratio": 8.428
+      },
+      "outline/#f2f6ff/#0f213e/3": {
+        "nodes": 66,
+        "ratio": 14.84
+      },
+      "text/#000000/#00d8ff/4.5": {
+        "nodes": 10,
+        "ratio": 12.266
+      },
+      "text/#000000/#a547ff/4.5": {
+        "nodes": 11,
+        "ratio": 4.945
+      },
+      "text/#000000/#ff268e/4.5": {
+        "nodes": 12,
+        "ratio": 5.92
+      },
+      "text/#000000/#ff6900/4.5": {
+        "nodes": 10,
+        "ratio": 7.273
+      },
+      "text/#000000/#ffe000/4.5": {
+        "nodes": 12,
+        "ratio": 15.914
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 15,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#0f213e/4.5": {
+        "nodes": 66,
+        "ratio": 8.428
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 16,
+        "ratio": 8.1
+      },
+      "text/#9aacc6/#0f213e/4.5": {
+        "nodes": 72,
+        "ratio": 6.953
+      },
+      "text/#c7d2e4/#0f213e/4.5": {
+        "nodes": 38,
+        "ratio": 10.53
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 24,
+        "ratio": 9.182
+      },
+      "text/#f1c677/#0f213e/3": {
+        "nodes": 30,
+        "ratio": 10.008
+      },
+      "text/#f1c677/#0f213e/4.5": {
+        "nodes": 3,
+        "ratio": 10.008
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 13,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#061226/4.5": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#0f213e/3": {
+        "nodes": 6,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#0f213e/4.5": {
+        "nodes": 98,
+        "ratio": 14.84
+      },
+      "text/#ff8e83/#0f213e/4.5": {
+        "nodes": 2,
+        "ratio": 7.227
+      },
+      "text/#ffffff/#0652ff/4.5": {
+        "nodes": 11,
+        "ratio": 5.74
+      }
+    }
+  },
+  "gridiron-schedule-ios-1280": {
+    "counts": {
+      "boundary": 0,
+      "focus": 118,
+      "outline": 66,
+      "text": 450
+    },
+    "failures": [],
+    "pairs": {
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 16,
+        "ratio": 9.819
+      },
+      "focus/#68c5ff/#0f213e/3": {
+        "nodes": 102,
+        "ratio": 8.428
+      },
+      "outline/#f2f6ff/#0f213e/3": {
+        "nodes": 66,
+        "ratio": 14.84
+      },
+      "text/#000000/#00d8ff/4.5": {
+        "nodes": 10,
+        "ratio": 12.266
+      },
+      "text/#000000/#a547ff/4.5": {
+        "nodes": 11,
+        "ratio": 4.945
+      },
+      "text/#000000/#ff268e/4.5": {
+        "nodes": 12,
+        "ratio": 5.92
+      },
+      "text/#000000/#ff6900/4.5": {
+        "nodes": 10,
+        "ratio": 7.273
+      },
+      "text/#000000/#ffe000/4.5": {
+        "nodes": 12,
+        "ratio": 15.914
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 15,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#0f213e/4.5": {
+        "nodes": 66,
+        "ratio": 8.428
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 16,
+        "ratio": 8.1
+      },
+      "text/#9aacc6/#0f213e/4.5": {
+        "nodes": 72,
+        "ratio": 6.953
+      },
+      "text/#c7d2e4/#0f213e/4.5": {
+        "nodes": 38,
+        "ratio": 10.53
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 24,
+        "ratio": 9.182
+      },
+      "text/#f1c677/#0f213e/3": {
+        "nodes": 30,
+        "ratio": 10.008
+      },
+      "text/#f1c677/#0f213e/4.5": {
+        "nodes": 3,
+        "ratio": 10.008
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 13,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#061226/4.5": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#0f213e/3": {
+        "nodes": 6,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#0f213e/4.5": {
+        "nodes": 98,
+        "ratio": 14.84
+      },
+      "text/#ff8e83/#0f213e/4.5": {
+        "nodes": 2,
+        "ratio": 7.227
+      },
+      "text/#ffffff/#0652ff/4.5": {
+        "nodes": 11,
+        "ratio": 5.74
+      }
+    }
+  },
+  "gridiron-schedule-ios-375": {
+    "counts": {
+      "boundary": 0,
+      "focus": 118,
+      "outline": 66,
+      "text": 450
+    },
+    "failures": [],
+    "pairs": {
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 16,
+        "ratio": 9.819
+      },
+      "focus/#68c5ff/#0f213e/3": {
+        "nodes": 102,
+        "ratio": 8.428
+      },
+      "outline/#f2f6ff/#0f213e/3": {
+        "nodes": 66,
+        "ratio": 14.84
+      },
+      "text/#000000/#00d8ff/4.5": {
+        "nodes": 10,
+        "ratio": 12.266
+      },
+      "text/#000000/#a547ff/4.5": {
+        "nodes": 11,
+        "ratio": 4.945
+      },
+      "text/#000000/#ff268e/4.5": {
+        "nodes": 12,
+        "ratio": 5.92
+      },
+      "text/#000000/#ff6900/4.5": {
+        "nodes": 10,
+        "ratio": 7.273
+      },
+      "text/#000000/#ffe000/4.5": {
+        "nodes": 12,
+        "ratio": 15.914
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 15,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#0f213e/4.5": {
+        "nodes": 66,
+        "ratio": 8.428
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 16,
+        "ratio": 8.1
+      },
+      "text/#9aacc6/#0f213e/4.5": {
+        "nodes": 72,
+        "ratio": 6.953
+      },
+      "text/#c7d2e4/#0f213e/4.5": {
+        "nodes": 38,
+        "ratio": 10.53
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 24,
+        "ratio": 9.182
+      },
+      "text/#f1c677/#0f213e/3": {
+        "nodes": 30,
+        "ratio": 10.008
+      },
+      "text/#f1c677/#0f213e/4.5": {
+        "nodes": 3,
+        "ratio": 10.008
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 13,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#061226/4.5": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#0f213e/3": {
+        "nodes": 6,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#0f213e/4.5": {
+        "nodes": 98,
+        "ratio": 14.84
+      },
+      "text/#ff8e83/#0f213e/4.5": {
+        "nodes": 2,
+        "ratio": 7.227
+      },
+      "text/#ffffff/#0652ff/4.5": {
+        "nodes": 11,
+        "ratio": 5.74
+      }
+    }
+  },
+  "gridiron-schedule-ios-390": {
+    "counts": {
+      "boundary": 0,
+      "focus": 118,
+      "outline": 66,
+      "text": 450
+    },
+    "failures": [],
+    "pairs": {
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 16,
+        "ratio": 9.819
+      },
+      "focus/#68c5ff/#0f213e/3": {
+        "nodes": 102,
+        "ratio": 8.428
+      },
+      "outline/#f2f6ff/#0f213e/3": {
+        "nodes": 66,
+        "ratio": 14.84
+      },
+      "text/#000000/#00d8ff/4.5": {
+        "nodes": 10,
+        "ratio": 12.266
+      },
+      "text/#000000/#a547ff/4.5": {
+        "nodes": 11,
+        "ratio": 4.945
+      },
+      "text/#000000/#ff268e/4.5": {
+        "nodes": 12,
+        "ratio": 5.92
+      },
+      "text/#000000/#ff6900/4.5": {
+        "nodes": 10,
+        "ratio": 7.273
+      },
+      "text/#000000/#ffe000/4.5": {
+        "nodes": 12,
+        "ratio": 15.914
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 15,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#0f213e/4.5": {
+        "nodes": 66,
+        "ratio": 8.428
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 16,
+        "ratio": 8.1
+      },
+      "text/#9aacc6/#0f213e/4.5": {
+        "nodes": 72,
+        "ratio": 6.953
+      },
+      "text/#c7d2e4/#0f213e/4.5": {
+        "nodes": 38,
+        "ratio": 10.53
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 24,
+        "ratio": 9.182
+      },
+      "text/#f1c677/#0f213e/3": {
+        "nodes": 30,
+        "ratio": 10.008
+      },
+      "text/#f1c677/#0f213e/4.5": {
+        "nodes": 3,
+        "ratio": 10.008
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 13,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#061226/4.5": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#0f213e/3": {
+        "nodes": 6,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#0f213e/4.5": {
+        "nodes": 98,
+        "ratio": 14.84
+      },
+      "text/#ff8e83/#0f213e/4.5": {
+        "nodes": 2,
+        "ratio": 7.227
+      },
+      "text/#ffffff/#0652ff/4.5": {
+        "nodes": 11,
+        "ratio": 5.74
+      }
+    }
+  },
+  "gridiron-schedule-ios-820": {
+    "counts": {
+      "boundary": 0,
+      "focus": 118,
+      "outline": 66,
+      "text": 450
+    },
+    "failures": [],
+    "pairs": {
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 16,
+        "ratio": 9.819
+      },
+      "focus/#68c5ff/#0f213e/3": {
+        "nodes": 102,
+        "ratio": 8.428
+      },
+      "outline/#f2f6ff/#0f213e/3": {
+        "nodes": 66,
+        "ratio": 14.84
+      },
+      "text/#000000/#00d8ff/4.5": {
+        "nodes": 10,
+        "ratio": 12.266
+      },
+      "text/#000000/#a547ff/4.5": {
+        "nodes": 11,
+        "ratio": 4.945
+      },
+      "text/#000000/#ff268e/4.5": {
+        "nodes": 12,
+        "ratio": 5.92
+      },
+      "text/#000000/#ff6900/4.5": {
+        "nodes": 10,
+        "ratio": 7.273
+      },
+      "text/#000000/#ffe000/4.5": {
+        "nodes": 12,
+        "ratio": 15.914
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 15,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#0f213e/4.5": {
+        "nodes": 66,
+        "ratio": 8.428
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 16,
+        "ratio": 8.1
+      },
+      "text/#9aacc6/#0f213e/4.5": {
+        "nodes": 72,
+        "ratio": 6.953
+      },
+      "text/#c7d2e4/#0f213e/4.5": {
+        "nodes": 38,
+        "ratio": 10.53
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 24,
+        "ratio": 9.182
+      },
+      "text/#f1c677/#0f213e/3": {
+        "nodes": 30,
+        "ratio": 10.008
+      },
+      "text/#f1c677/#0f213e/4.5": {
+        "nodes": 3,
+        "ratio": 10.008
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 13,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#061226/4.5": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#0f213e/3": {
+        "nodes": 6,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#0f213e/4.5": {
+        "nodes": 98,
+        "ratio": 14.84
+      },
+      "text/#ff8e83/#0f213e/4.5": {
+        "nodes": 2,
+        "ratio": 7.227
+      },
+      "text/#ffffff/#0652ff/4.5": {
+        "nodes": 11,
+        "ratio": 5.74
+      }
+    }
+  },
+  "gridiron-standings-classic-1280": {
+    "counts": {
+      "boundary": 1,
+      "focus": 12,
+      "outline": 6,
+      "text": 113
+    },
+    "failures": [],
+    "pairs": {
+      "boundary/#6a8ab5/#061226/3": {
+        "nodes": 1,
+        "ratio": 5.271
+      },
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 5,
+        "ratio": 9.819
+      },
+      "focus/#68c5ff/#0f213e/3": {
+        "nodes": 7,
+        "ratio": 8.428
+      },
+      "outline/#f2f6ff/#0f213e/3": {
+        "nodes": 6,
+        "ratio": 14.84
+      },
+      "text/#000000/#00d8ff/4.5": {
+        "nodes": 1,
+        "ratio": 12.266
+      },
+      "text/#000000/#a547ff/4.5": {
+        "nodes": 1,
+        "ratio": 4.945
+      },
+      "text/#000000/#ff268e/4.5": {
+        "nodes": 1,
+        "ratio": 5.92
+      },
+      "text/#000000/#ff6900/4.5": {
+        "nodes": 1,
+        "ratio": 7.273
+      },
+      "text/#000000/#ffe000/4.5": {
+        "nodes": 1,
+        "ratio": 15.914
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 3,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#0f213e/4.5": {
+        "nodes": 4,
+        "ratio": 8.428
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 5,
+        "ratio": 8.1
+      },
+      "text/#9aacc6/#0f213e/4.5": {
+        "nodes": 3,
+        "ratio": 6.953
+      },
+      "text/#c7d2e4/#0f213e/4.5": {
+        "nodes": 8,
+        "ratio": 10.53
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 13,
+        "ratio": 9.182
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#061226/4.5": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#0f213e/3": {
+        "nodes": 1,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#0f213e/4.5": {
+        "nodes": 66,
+        "ratio": 14.84
+      },
+      "text/#ff8e83/#0f213e/4.5": {
+        "nodes": 2,
+        "ratio": 7.227
+      },
+      "text/#ffffff/#0652ff/4.5": {
+        "nodes": 1,
+        "ratio": 5.74
+      }
+    }
+  },
+  "gridiron-standings-classic-375": {
+    "counts": {
+      "boundary": 1,
+      "focus": 12,
+      "outline": 6,
+      "text": 178
+    },
+    "failures": [],
+    "pairs": {
+      "boundary/#6a8ab5/#061226/3": {
+        "nodes": 1,
+        "ratio": 5.271
+      },
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 5,
+        "ratio": 9.819
+      },
+      "focus/#68c5ff/#0f213e/3": {
+        "nodes": 7,
+        "ratio": 8.428
+      },
+      "outline/#f2f6ff/#0f213e/3": {
+        "nodes": 6,
+        "ratio": 14.84
+      },
+      "text/#000000/#00d8ff/4.5": {
+        "nodes": 1,
+        "ratio": 12.266
+      },
+      "text/#000000/#a547ff/4.5": {
+        "nodes": 1,
+        "ratio": 4.945
+      },
+      "text/#000000/#ff268e/4.5": {
+        "nodes": 1,
+        "ratio": 5.92
+      },
+      "text/#000000/#ff6900/4.5": {
+        "nodes": 1,
+        "ratio": 7.273
+      },
+      "text/#000000/#ffe000/4.5": {
+        "nodes": 1,
+        "ratio": 15.914
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 3,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#0f213e/4.5": {
+        "nodes": 4,
+        "ratio": 8.428
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 5,
+        "ratio": 8.1
+      },
+      "text/#9aacc6/#0f213e/4.5": {
+        "nodes": 81,
+        "ratio": 6.953
+      },
+      "text/#c7d2e4/#0f213e/4.5": {
+        "nodes": 8,
+        "ratio": 10.53
+      },
+      "text/#f1c677/#0f213e/4.5": {
+        "nodes": 6,
+        "ratio": 10.008
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#061226/4.5": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#0f213e/4.5": {
+        "nodes": 61,
+        "ratio": 14.84
+      },
+      "text/#ff8e83/#0f213e/4.5": {
+        "nodes": 2,
+        "ratio": 7.227
+      },
+      "text/#ffffff/#0652ff/4.5": {
+        "nodes": 1,
+        "ratio": 5.74
+      }
+    }
+  },
+  "gridiron-standings-classic-390": {
+    "counts": {
+      "boundary": 1,
+      "focus": 12,
+      "outline": 6,
+      "text": 178
+    },
+    "failures": [],
+    "pairs": {
+      "boundary/#6a8ab5/#061226/3": {
+        "nodes": 1,
+        "ratio": 5.271
+      },
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 5,
+        "ratio": 9.819
+      },
+      "focus/#68c5ff/#0f213e/3": {
+        "nodes": 7,
+        "ratio": 8.428
+      },
+      "outline/#f2f6ff/#0f213e/3": {
+        "nodes": 6,
+        "ratio": 14.84
+      },
+      "text/#000000/#00d8ff/4.5": {
+        "nodes": 1,
+        "ratio": 12.266
+      },
+      "text/#000000/#a547ff/4.5": {
+        "nodes": 1,
+        "ratio": 4.945
+      },
+      "text/#000000/#ff268e/4.5": {
+        "nodes": 1,
+        "ratio": 5.92
+      },
+      "text/#000000/#ff6900/4.5": {
+        "nodes": 1,
+        "ratio": 7.273
+      },
+      "text/#000000/#ffe000/4.5": {
+        "nodes": 1,
+        "ratio": 15.914
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 3,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#0f213e/4.5": {
+        "nodes": 4,
+        "ratio": 8.428
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 5,
+        "ratio": 8.1
+      },
+      "text/#9aacc6/#0f213e/4.5": {
+        "nodes": 81,
+        "ratio": 6.953
+      },
+      "text/#c7d2e4/#0f213e/4.5": {
+        "nodes": 8,
+        "ratio": 10.53
+      },
+      "text/#f1c677/#0f213e/4.5": {
+        "nodes": 6,
+        "ratio": 10.008
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#061226/4.5": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#0f213e/4.5": {
+        "nodes": 61,
+        "ratio": 14.84
+      },
+      "text/#ff8e83/#0f213e/4.5": {
+        "nodes": 2,
+        "ratio": 7.227
+      },
+      "text/#ffffff/#0652ff/4.5": {
+        "nodes": 1,
+        "ratio": 5.74
+      }
+    }
+  },
+  "gridiron-standings-classic-820": {
+    "counts": {
+      "boundary": 1,
+      "focus": 12,
+      "outline": 6,
+      "text": 113
+    },
+    "failures": [],
+    "pairs": {
+      "boundary/#6a8ab5/#061226/3": {
+        "nodes": 1,
+        "ratio": 5.271
+      },
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 5,
+        "ratio": 9.819
+      },
+      "focus/#68c5ff/#0f213e/3": {
+        "nodes": 7,
+        "ratio": 8.428
+      },
+      "outline/#f2f6ff/#0f213e/3": {
+        "nodes": 6,
+        "ratio": 14.84
+      },
+      "text/#000000/#00d8ff/4.5": {
+        "nodes": 1,
+        "ratio": 12.266
+      },
+      "text/#000000/#a547ff/4.5": {
+        "nodes": 1,
+        "ratio": 4.945
+      },
+      "text/#000000/#ff268e/4.5": {
+        "nodes": 1,
+        "ratio": 5.92
+      },
+      "text/#000000/#ff6900/4.5": {
+        "nodes": 1,
+        "ratio": 7.273
+      },
+      "text/#000000/#ffe000/4.5": {
+        "nodes": 1,
+        "ratio": 15.914
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 3,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#0f213e/4.5": {
+        "nodes": 4,
+        "ratio": 8.428
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 5,
+        "ratio": 8.1
+      },
+      "text/#9aacc6/#0f213e/4.5": {
+        "nodes": 3,
+        "ratio": 6.953
+      },
+      "text/#c7d2e4/#0f213e/4.5": {
+        "nodes": 8,
+        "ratio": 10.53
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 13,
+        "ratio": 9.182
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#061226/4.5": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#0f213e/3": {
+        "nodes": 1,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#0f213e/4.5": {
+        "nodes": 66,
+        "ratio": 14.84
+      },
+      "text/#ff8e83/#0f213e/4.5": {
+        "nodes": 2,
+        "ratio": 7.227
+      },
+      "text/#ffffff/#0652ff/4.5": {
+        "nodes": 1,
+        "ratio": 5.74
+      }
+    }
+  },
+  "gridiron-standings-ios-1280": {
+    "counts": {
+      "boundary": 1,
+      "focus": 12,
+      "outline": 6,
+      "text": 113
+    },
+    "failures": [],
+    "pairs": {
+      "boundary/#6a8ab5/#061226/3": {
+        "nodes": 1,
+        "ratio": 5.271
+      },
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 5,
+        "ratio": 9.819
+      },
+      "focus/#68c5ff/#0f213e/3": {
+        "nodes": 7,
+        "ratio": 8.428
+      },
+      "outline/#f2f6ff/#0f213e/3": {
+        "nodes": 6,
+        "ratio": 14.84
+      },
+      "text/#000000/#00d8ff/4.5": {
+        "nodes": 1,
+        "ratio": 12.266
+      },
+      "text/#000000/#a547ff/4.5": {
+        "nodes": 1,
+        "ratio": 4.945
+      },
+      "text/#000000/#ff268e/4.5": {
+        "nodes": 1,
+        "ratio": 5.92
+      },
+      "text/#000000/#ff6900/4.5": {
+        "nodes": 1,
+        "ratio": 7.273
+      },
+      "text/#000000/#ffe000/4.5": {
+        "nodes": 1,
+        "ratio": 15.914
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 3,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#0f213e/4.5": {
+        "nodes": 4,
+        "ratio": 8.428
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 5,
+        "ratio": 8.1
+      },
+      "text/#9aacc6/#0f213e/4.5": {
+        "nodes": 3,
+        "ratio": 6.953
+      },
+      "text/#c7d2e4/#0f213e/4.5": {
+        "nodes": 8,
+        "ratio": 10.53
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 13,
+        "ratio": 9.182
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#061226/4.5": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#0f213e/3": {
+        "nodes": 1,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#0f213e/4.5": {
+        "nodes": 66,
+        "ratio": 14.84
+      },
+      "text/#ff8e83/#0f213e/4.5": {
+        "nodes": 2,
+        "ratio": 7.227
+      },
+      "text/#ffffff/#0652ff/4.5": {
+        "nodes": 1,
+        "ratio": 5.74
+      }
+    }
+  },
+  "gridiron-standings-ios-375": {
+    "counts": {
+      "boundary": 1,
+      "focus": 12,
+      "outline": 6,
+      "text": 178
+    },
+    "failures": [],
+    "pairs": {
+      "boundary/#6a8ab5/#061226/3": {
+        "nodes": 1,
+        "ratio": 5.271
+      },
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 5,
+        "ratio": 9.819
+      },
+      "focus/#68c5ff/#0f213e/3": {
+        "nodes": 7,
+        "ratio": 8.428
+      },
+      "outline/#f2f6ff/#0f213e/3": {
+        "nodes": 6,
+        "ratio": 14.84
+      },
+      "text/#000000/#00d8ff/4.5": {
+        "nodes": 1,
+        "ratio": 12.266
+      },
+      "text/#000000/#a547ff/4.5": {
+        "nodes": 1,
+        "ratio": 4.945
+      },
+      "text/#000000/#ff268e/4.5": {
+        "nodes": 1,
+        "ratio": 5.92
+      },
+      "text/#000000/#ff6900/4.5": {
+        "nodes": 1,
+        "ratio": 7.273
+      },
+      "text/#000000/#ffe000/4.5": {
+        "nodes": 1,
+        "ratio": 15.914
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 3,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#0f213e/4.5": {
+        "nodes": 4,
+        "ratio": 8.428
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 5,
+        "ratio": 8.1
+      },
+      "text/#9aacc6/#0f213e/4.5": {
+        "nodes": 81,
+        "ratio": 6.953
+      },
+      "text/#c7d2e4/#0f213e/4.5": {
+        "nodes": 8,
+        "ratio": 10.53
+      },
+      "text/#f1c677/#0f213e/4.5": {
+        "nodes": 6,
+        "ratio": 10.008
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#061226/4.5": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#0f213e/4.5": {
+        "nodes": 61,
+        "ratio": 14.84
+      },
+      "text/#ff8e83/#0f213e/4.5": {
+        "nodes": 2,
+        "ratio": 7.227
+      },
+      "text/#ffffff/#0652ff/4.5": {
+        "nodes": 1,
+        "ratio": 5.74
+      }
+    }
+  },
+  "gridiron-standings-ios-390": {
+    "counts": {
+      "boundary": 1,
+      "focus": 12,
+      "outline": 6,
+      "text": 178
+    },
+    "failures": [],
+    "pairs": {
+      "boundary/#6a8ab5/#061226/3": {
+        "nodes": 1,
+        "ratio": 5.271
+      },
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 5,
+        "ratio": 9.819
+      },
+      "focus/#68c5ff/#0f213e/3": {
+        "nodes": 7,
+        "ratio": 8.428
+      },
+      "outline/#f2f6ff/#0f213e/3": {
+        "nodes": 6,
+        "ratio": 14.84
+      },
+      "text/#000000/#00d8ff/4.5": {
+        "nodes": 1,
+        "ratio": 12.266
+      },
+      "text/#000000/#a547ff/4.5": {
+        "nodes": 1,
+        "ratio": 4.945
+      },
+      "text/#000000/#ff268e/4.5": {
+        "nodes": 1,
+        "ratio": 5.92
+      },
+      "text/#000000/#ff6900/4.5": {
+        "nodes": 1,
+        "ratio": 7.273
+      },
+      "text/#000000/#ffe000/4.5": {
+        "nodes": 1,
+        "ratio": 15.914
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 3,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#0f213e/4.5": {
+        "nodes": 4,
+        "ratio": 8.428
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 5,
+        "ratio": 8.1
+      },
+      "text/#9aacc6/#0f213e/4.5": {
+        "nodes": 81,
+        "ratio": 6.953
+      },
+      "text/#c7d2e4/#0f213e/4.5": {
+        "nodes": 8,
+        "ratio": 10.53
+      },
+      "text/#f1c677/#0f213e/4.5": {
+        "nodes": 6,
+        "ratio": 10.008
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#061226/4.5": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#0f213e/4.5": {
+        "nodes": 61,
+        "ratio": 14.84
+      },
+      "text/#ff8e83/#0f213e/4.5": {
+        "nodes": 2,
+        "ratio": 7.227
+      },
+      "text/#ffffff/#0652ff/4.5": {
+        "nodes": 1,
+        "ratio": 5.74
+      }
+    }
+  },
+  "gridiron-standings-ios-820": {
+    "counts": {
+      "boundary": 1,
+      "focus": 12,
+      "outline": 6,
+      "text": 113
+    },
+    "failures": [],
+    "pairs": {
+      "boundary/#6a8ab5/#061226/3": {
+        "nodes": 1,
+        "ratio": 5.271
+      },
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 5,
+        "ratio": 9.819
+      },
+      "focus/#68c5ff/#0f213e/3": {
+        "nodes": 7,
+        "ratio": 8.428
+      },
+      "outline/#f2f6ff/#0f213e/3": {
+        "nodes": 6,
+        "ratio": 14.84
+      },
+      "text/#000000/#00d8ff/4.5": {
+        "nodes": 1,
+        "ratio": 12.266
+      },
+      "text/#000000/#a547ff/4.5": {
+        "nodes": 1,
+        "ratio": 4.945
+      },
+      "text/#000000/#ff268e/4.5": {
+        "nodes": 1,
+        "ratio": 5.92
+      },
+      "text/#000000/#ff6900/4.5": {
+        "nodes": 1,
+        "ratio": 7.273
+      },
+      "text/#000000/#ffe000/4.5": {
+        "nodes": 1,
+        "ratio": 15.914
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 3,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#0f213e/4.5": {
+        "nodes": 4,
+        "ratio": 8.428
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 5,
+        "ratio": 8.1
+      },
+      "text/#9aacc6/#0f213e/4.5": {
+        "nodes": 3,
+        "ratio": 6.953
+      },
+      "text/#c7d2e4/#0f213e/4.5": {
+        "nodes": 8,
+        "ratio": 10.53
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 13,
+        "ratio": 9.182
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#061226/4.5": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#0f213e/3": {
+        "nodes": 1,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#0f213e/4.5": {
+        "nodes": 66,
+        "ratio": 14.84
+      },
+      "text/#ff8e83/#0f213e/4.5": {
+        "nodes": 2,
+        "ratio": 7.227
+      },
+      "text/#ffffff/#0652ff/4.5": {
+        "nodes": 1,
+        "ratio": 5.74
+      }
+    }
+  },
+  "gridiron-team-classic-1280": {
+    "counts": {
+      "boundary": 5,
+      "focus": 23,
+      "outline": 1,
+      "text": 649
+    },
+    "failures": [],
+    "pairs": {
+      "boundary/#6a8ab5/#061226/3": {
+        "nodes": 2,
+        "ratio": 5.271
+      },
+      "boundary/#6a8ab5/#0f213e/3": {
+        "nodes": 3,
+        "ratio": 4.525
+      },
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 6,
+        "ratio": 9.819
+      },
+      "focus/#68c5ff/#0f213e/3": {
+        "nodes": 17,
+        "ratio": 8.428
+      },
+      "outline/#f2f6ff/#0f213e/3": {
+        "nodes": 1,
+        "ratio": 14.84
+      },
+      "text/#000000/#ff6900/4.5": {
+        "nodes": 1,
+        "ratio": 7.273
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#0f213e/4.5": {
+        "nodes": 9,
+        "ratio": 8.428
+      },
+      "text/#68c5ff/#152c4d/4.5": {
+        "nodes": 27,
+        "ratio": 7.349
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 6,
+        "ratio": 8.1
+      },
+      "text/#9aacc6/#0f213e/4.5": {
+        "nodes": 21,
+        "ratio": 6.953
+      },
+      "text/#9aacc6/#152c4d/4.5": {
+        "nodes": 25,
+        "ratio": 6.063
+      },
+      "text/#c7d2e4/#0f213e/4.5": {
+        "nodes": 23,
+        "ratio": 10.53
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 58,
+        "ratio": 9.182
+      },
+      "text/#f1c677/#0f213e/4.5": {
+        "nodes": 1,
+        "ratio": 10.008
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#0f213e/3": {
+        "nodes": 7,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#0f213e/4.5": {
+        "nodes": 433,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#152c4d/3": {
+        "nodes": 1,
+        "ratio": 12.94
+      },
+      "text/#f2f6ff/#152c4d/4.5": {
+        "nodes": 32,
+        "ratio": 12.94
+      }
+    }
+  },
+  "gridiron-team-classic-375": {
+    "counts": {
+      "boundary": 5,
+      "focus": 23,
+      "outline": 1,
+      "text": 998
+    },
+    "failures": [],
+    "pairs": {
+      "boundary/#6a8ab5/#061226/3": {
+        "nodes": 2,
+        "ratio": 5.271
+      },
+      "boundary/#6a8ab5/#0f213e/3": {
+        "nodes": 3,
+        "ratio": 4.525
+      },
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 6,
+        "ratio": 9.819
+      },
+      "focus/#68c5ff/#0f213e/3": {
+        "nodes": 17,
+        "ratio": 8.428
+      },
+      "outline/#f2f6ff/#0f213e/3": {
+        "nodes": 1,
+        "ratio": 14.84
+      },
+      "text/#000000/#ff6900/4.5": {
+        "nodes": 1,
+        "ratio": 7.273
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#0f213e/4.5": {
+        "nodes": 9,
+        "ratio": 8.428
+      },
+      "text/#68c5ff/#152c4d/4.5": {
+        "nodes": 27,
+        "ratio": 7.349
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 6,
+        "ratio": 8.1
+      },
+      "text/#9aacc6/#0f213e/4.5": {
+        "nodes": 395,
+        "ratio": 6.953
+      },
+      "text/#9aacc6/#152c4d/4.5": {
+        "nodes": 25,
+        "ratio": 6.063
+      },
+      "text/#c7d2e4/#0f213e/4.5": {
+        "nodes": 23,
+        "ratio": 10.53
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 33,
+        "ratio": 9.182
+      },
+      "text/#f1c677/#0f213e/4.5": {
+        "nodes": 1,
+        "ratio": 10.008
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#0f213e/3": {
+        "nodes": 2,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#0f213e/4.5": {
+        "nodes": 438,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#152c4d/3": {
+        "nodes": 1,
+        "ratio": 12.94
+      },
+      "text/#f2f6ff/#152c4d/4.5": {
+        "nodes": 32,
+        "ratio": 12.94
+      }
+    }
+  },
+  "gridiron-team-classic-390": {
+    "counts": {
+      "boundary": 5,
+      "focus": 23,
+      "outline": 1,
+      "text": 998
+    },
+    "failures": [],
+    "pairs": {
+      "boundary/#6a8ab5/#061226/3": {
+        "nodes": 2,
+        "ratio": 5.271
+      },
+      "boundary/#6a8ab5/#0f213e/3": {
+        "nodes": 3,
+        "ratio": 4.525
+      },
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 6,
+        "ratio": 9.819
+      },
+      "focus/#68c5ff/#0f213e/3": {
+        "nodes": 17,
+        "ratio": 8.428
+      },
+      "outline/#f2f6ff/#0f213e/3": {
+        "nodes": 1,
+        "ratio": 14.84
+      },
+      "text/#000000/#ff6900/4.5": {
+        "nodes": 1,
+        "ratio": 7.273
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#0f213e/4.5": {
+        "nodes": 9,
+        "ratio": 8.428
+      },
+      "text/#68c5ff/#152c4d/4.5": {
+        "nodes": 27,
+        "ratio": 7.349
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 6,
+        "ratio": 8.1
+      },
+      "text/#9aacc6/#0f213e/4.5": {
+        "nodes": 395,
+        "ratio": 6.953
+      },
+      "text/#9aacc6/#152c4d/4.5": {
+        "nodes": 25,
+        "ratio": 6.063
+      },
+      "text/#c7d2e4/#0f213e/4.5": {
+        "nodes": 23,
+        "ratio": 10.53
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 33,
+        "ratio": 9.182
+      },
+      "text/#f1c677/#0f213e/4.5": {
+        "nodes": 1,
+        "ratio": 10.008
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#0f213e/3": {
+        "nodes": 2,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#0f213e/4.5": {
+        "nodes": 438,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#152c4d/3": {
+        "nodes": 1,
+        "ratio": 12.94
+      },
+      "text/#f2f6ff/#152c4d/4.5": {
+        "nodes": 32,
+        "ratio": 12.94
+      }
+    }
+  },
+  "gridiron-team-classic-820": {
+    "counts": {
+      "boundary": 5,
+      "focus": 23,
+      "outline": 1,
+      "text": 649
+    },
+    "failures": [],
+    "pairs": {
+      "boundary/#6a8ab5/#061226/3": {
+        "nodes": 2,
+        "ratio": 5.271
+      },
+      "boundary/#6a8ab5/#0f213e/3": {
+        "nodes": 3,
+        "ratio": 4.525
+      },
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 6,
+        "ratio": 9.819
+      },
+      "focus/#68c5ff/#0f213e/3": {
+        "nodes": 17,
+        "ratio": 8.428
+      },
+      "outline/#f2f6ff/#0f213e/3": {
+        "nodes": 1,
+        "ratio": 14.84
+      },
+      "text/#000000/#ff6900/4.5": {
+        "nodes": 1,
+        "ratio": 7.273
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#0f213e/4.5": {
+        "nodes": 9,
+        "ratio": 8.428
+      },
+      "text/#68c5ff/#152c4d/4.5": {
+        "nodes": 27,
+        "ratio": 7.349
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 6,
+        "ratio": 8.1
+      },
+      "text/#9aacc6/#0f213e/4.5": {
+        "nodes": 21,
+        "ratio": 6.953
+      },
+      "text/#9aacc6/#152c4d/4.5": {
+        "nodes": 25,
+        "ratio": 6.063
+      },
+      "text/#c7d2e4/#0f213e/4.5": {
+        "nodes": 23,
+        "ratio": 10.53
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 58,
+        "ratio": 9.182
+      },
+      "text/#f1c677/#0f213e/4.5": {
+        "nodes": 1,
+        "ratio": 10.008
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#0f213e/3": {
+        "nodes": 6,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#0f213e/4.5": {
+        "nodes": 434,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#152c4d/3": {
+        "nodes": 1,
+        "ratio": 12.94
+      },
+      "text/#f2f6ff/#152c4d/4.5": {
+        "nodes": 32,
+        "ratio": 12.94
+      }
+    }
+  },
+  "gridiron-team-ios-1280": {
+    "counts": {
+      "boundary": 5,
+      "focus": 23,
+      "outline": 1,
+      "text": 649
+    },
+    "failures": [],
+    "pairs": {
+      "boundary/#6a8ab5/#061226/3": {
+        "nodes": 2,
+        "ratio": 5.271
+      },
+      "boundary/#6a8ab5/#0f213e/3": {
+        "nodes": 3,
+        "ratio": 4.525
+      },
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 6,
+        "ratio": 9.819
+      },
+      "focus/#68c5ff/#0f213e/3": {
+        "nodes": 17,
+        "ratio": 8.428
+      },
+      "outline/#f2f6ff/#0f213e/3": {
+        "nodes": 1,
+        "ratio": 14.84
+      },
+      "text/#000000/#ff6900/4.5": {
+        "nodes": 1,
+        "ratio": 7.273
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#0f213e/4.5": {
+        "nodes": 9,
+        "ratio": 8.428
+      },
+      "text/#68c5ff/#152c4d/4.5": {
+        "nodes": 27,
+        "ratio": 7.349
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 6,
+        "ratio": 8.1
+      },
+      "text/#9aacc6/#0f213e/4.5": {
+        "nodes": 21,
+        "ratio": 6.953
+      },
+      "text/#9aacc6/#152c4d/4.5": {
+        "nodes": 25,
+        "ratio": 6.063
+      },
+      "text/#c7d2e4/#0f213e/4.5": {
+        "nodes": 23,
+        "ratio": 10.53
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 58,
+        "ratio": 9.182
+      },
+      "text/#f1c677/#0f213e/4.5": {
+        "nodes": 1,
+        "ratio": 10.008
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#0f213e/3": {
+        "nodes": 7,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#0f213e/4.5": {
+        "nodes": 433,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#152c4d/3": {
+        "nodes": 1,
+        "ratio": 12.94
+      },
+      "text/#f2f6ff/#152c4d/4.5": {
+        "nodes": 32,
+        "ratio": 12.94
+      }
+    }
+  },
+  "gridiron-team-ios-375": {
+    "counts": {
+      "boundary": 5,
+      "focus": 23,
+      "outline": 1,
+      "text": 998
+    },
+    "failures": [],
+    "pairs": {
+      "boundary/#6a8ab5/#061226/3": {
+        "nodes": 2,
+        "ratio": 5.271
+      },
+      "boundary/#6a8ab5/#0f213e/3": {
+        "nodes": 3,
+        "ratio": 4.525
+      },
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 6,
+        "ratio": 9.819
+      },
+      "focus/#68c5ff/#0f213e/3": {
+        "nodes": 17,
+        "ratio": 8.428
+      },
+      "outline/#f2f6ff/#0f213e/3": {
+        "nodes": 1,
+        "ratio": 14.84
+      },
+      "text/#000000/#ff6900/4.5": {
+        "nodes": 1,
+        "ratio": 7.273
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#0f213e/4.5": {
+        "nodes": 9,
+        "ratio": 8.428
+      },
+      "text/#68c5ff/#152c4d/4.5": {
+        "nodes": 27,
+        "ratio": 7.349
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 6,
+        "ratio": 8.1
+      },
+      "text/#9aacc6/#0f213e/4.5": {
+        "nodes": 395,
+        "ratio": 6.953
+      },
+      "text/#9aacc6/#152c4d/4.5": {
+        "nodes": 25,
+        "ratio": 6.063
+      },
+      "text/#c7d2e4/#0f213e/4.5": {
+        "nodes": 23,
+        "ratio": 10.53
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 33,
+        "ratio": 9.182
+      },
+      "text/#f1c677/#0f213e/4.5": {
+        "nodes": 1,
+        "ratio": 10.008
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#0f213e/3": {
+        "nodes": 2,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#0f213e/4.5": {
+        "nodes": 438,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#152c4d/3": {
+        "nodes": 1,
+        "ratio": 12.94
+      },
+      "text/#f2f6ff/#152c4d/4.5": {
+        "nodes": 32,
+        "ratio": 12.94
+      }
+    }
+  },
+  "gridiron-team-ios-390": {
+    "counts": {
+      "boundary": 5,
+      "focus": 23,
+      "outline": 1,
+      "text": 998
+    },
+    "failures": [],
+    "pairs": {
+      "boundary/#6a8ab5/#061226/3": {
+        "nodes": 2,
+        "ratio": 5.271
+      },
+      "boundary/#6a8ab5/#0f213e/3": {
+        "nodes": 3,
+        "ratio": 4.525
+      },
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 6,
+        "ratio": 9.819
+      },
+      "focus/#68c5ff/#0f213e/3": {
+        "nodes": 17,
+        "ratio": 8.428
+      },
+      "outline/#f2f6ff/#0f213e/3": {
+        "nodes": 1,
+        "ratio": 14.84
+      },
+      "text/#000000/#ff6900/4.5": {
+        "nodes": 1,
+        "ratio": 7.273
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#0f213e/4.5": {
+        "nodes": 9,
+        "ratio": 8.428
+      },
+      "text/#68c5ff/#152c4d/4.5": {
+        "nodes": 27,
+        "ratio": 7.349
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 6,
+        "ratio": 8.1
+      },
+      "text/#9aacc6/#0f213e/4.5": {
+        "nodes": 395,
+        "ratio": 6.953
+      },
+      "text/#9aacc6/#152c4d/4.5": {
+        "nodes": 25,
+        "ratio": 6.063
+      },
+      "text/#c7d2e4/#0f213e/4.5": {
+        "nodes": 23,
+        "ratio": 10.53
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 33,
+        "ratio": 9.182
+      },
+      "text/#f1c677/#0f213e/4.5": {
+        "nodes": 1,
+        "ratio": 10.008
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#0f213e/3": {
+        "nodes": 2,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#0f213e/4.5": {
+        "nodes": 438,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#152c4d/3": {
+        "nodes": 1,
+        "ratio": 12.94
+      },
+      "text/#f2f6ff/#152c4d/4.5": {
+        "nodes": 32,
+        "ratio": 12.94
+      }
+    }
+  },
+  "gridiron-team-ios-820": {
+    "counts": {
+      "boundary": 5,
+      "focus": 23,
+      "outline": 1,
+      "text": 649
+    },
+    "failures": [],
+    "pairs": {
+      "boundary/#6a8ab5/#061226/3": {
+        "nodes": 2,
+        "ratio": 5.271
+      },
+      "boundary/#6a8ab5/#0f213e/3": {
+        "nodes": 3,
+        "ratio": 4.525
+      },
+      "focus/#68c5ff/#061226/3": {
+        "nodes": 6,
+        "ratio": 9.819
+      },
+      "focus/#68c5ff/#0f213e/3": {
+        "nodes": 17,
+        "ratio": 8.428
+      },
+      "outline/#f2f6ff/#0f213e/3": {
+        "nodes": 1,
+        "ratio": 14.84
+      },
+      "text/#000000/#ff6900/4.5": {
+        "nodes": 1,
+        "ratio": 7.273
+      },
+      "text/#68c5ff/#061226/4.5": {
+        "nodes": 4,
+        "ratio": 9.819
+      },
+      "text/#68c5ff/#0f213e/4.5": {
+        "nodes": 9,
+        "ratio": 8.428
+      },
+      "text/#68c5ff/#152c4d/4.5": {
+        "nodes": 27,
+        "ratio": 7.349
+      },
+      "text/#9aacc6/#061226/4.5": {
+        "nodes": 6,
+        "ratio": 8.1
+      },
+      "text/#9aacc6/#0f213e/4.5": {
+        "nodes": 21,
+        "ratio": 6.953
+      },
+      "text/#9aacc6/#152c4d/4.5": {
+        "nodes": 25,
+        "ratio": 6.063
+      },
+      "text/#c7d2e4/#0f213e/4.5": {
+        "nodes": 23,
+        "ratio": 10.53
+      },
+      "text/#c7d2e4/#152c4d/4.5": {
+        "nodes": 58,
+        "ratio": 9.182
+      },
+      "text/#f1c677/#0f213e/4.5": {
+        "nodes": 1,
+        "ratio": 10.008
+      },
+      "text/#f2f6ff/#061226/3": {
+        "nodes": 1,
+        "ratio": 17.288
+      },
+      "text/#f2f6ff/#0f213e/3": {
+        "nodes": 6,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#0f213e/4.5": {
+        "nodes": 434,
+        "ratio": 14.84
+      },
+      "text/#f2f6ff/#152c4d/3": {
+        "nodes": 1,
+        "ratio": 12.94
+      },
+      "text/#f2f6ff/#152c4d/4.5": {
+        "nodes": 32,
+        "ratio": 12.94
+      }
+    }
+  }
+}

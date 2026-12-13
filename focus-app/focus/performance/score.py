@@ -51,6 +51,14 @@ def adherence_weight(policy: Policy) -> Fraction:
     return Fraction(policy.decimal("score.adherence_weight"))
 
 
+def display_weights(policy: Policy) -> dict[str, Fraction]:
+    """Expose the two exact inputs used by the canonical formula to read-only clients."""
+    return {
+        "attainment_weight": attainment_weight(policy),
+        "adherence_weight": adherence_weight(policy),
+    }
+
+
 def oos_rate(policy: Policy) -> Fraction:
     return Fraction(policy.decimal("score.oos_rate"))
 

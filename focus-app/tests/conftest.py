@@ -37,3 +37,14 @@ def store(request, tmp_path):
     from focus.data.fixture_store import FixtureStore
 
     return FixtureStore(tmp_path / "contracts")
+
+
+@pytest.fixture(scope="session")
+def gridiron_app(tmp_path_factory):
+    """A single immutable season across all HTTP and UI checks."""
+    from tests.gridiron_demo import demo_app, prepare
+
+    path = os.environ.get("FOCUS_TEST_LEAGUE_DIR")
+    if not path:
+        path = prepare(tmp_path_factory.mktemp("gridiron-replay"))
+    return demo_app(path)

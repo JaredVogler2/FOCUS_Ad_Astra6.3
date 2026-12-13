@@ -1,0 +1,279 @@
+/* A self-contained night palette. The surrounding workspace keeps its light theme. */
+.gridiron {
+  --gr-bg: #061226;
+  --gr-panel: #0F213E;
+  --gr-raised: #152C4D;
+  --gr-ink: #F2F6FF;
+  --gr-muted: #9AACC6;
+  --gr-accent: #68C5FF;
+  --gr-accent-ink: #0C274A;
+  --gr-gold: #F1C677;
+  --gr-negative: #FF8E83;
+  --gr-steel: #C7D2E4;
+  --gr-line-strong: #6A8AB5;
+  --gr-line: #2C496F;
+  --gr-aviation-blue: #005BBB;
+  --gr-aviation-navy: #071D43;
+  --surface: var(--gr-panel);
+  --text: var(--gr-ink);
+  --muted: var(--gr-muted);
+  --primary: var(--gr-accent);
+  --primary-hover: var(--gr-ink);
+  --primary-ink: var(--gr-accent-ink);
+  --info-bg: var(--gr-raised);
+  --border: var(--gr-line);
+  --card-pad: clamp(13px, 1.6vw, 22px);
+  font: 14px/1.45 var(--font);
+  font-variant-numeric: tabular-nums;
+  color-scheme: dark;
+  color: var(--gr-ink);
+  background-color: var(--gr-bg);
+  padding: var(--card-pad);
+  border-radius: var(--panel-radius);
+  overflow-wrap: anywhere;
+  scrollbar-color: var(--gr-line-strong) var(--gr-panel);
+}
+.gridiron .gr-head, .gridiron .gr-row, .gridiron .gr-section-head {
+  display: flex;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.gridiron .gr-head, .gridiron .gr-section-head { justify-content: space-between; }
+.gridiron .gr-head h1 { font-weight: 700; font-size: 23px; }
+.gridiron .gr-body, .gridiron .gr-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  min-width: 0;
+}
+.gridiron .gr-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: 12px;
+}
+.gridiron .gr-panel, .gridiron .gr-attribute, .gridiron .gr-ratings, .gridiron .gr-provenance {
+  min-width: 0;
+  padding: var(--card-pad);
+  border-radius: var(--panel-radius);
+  background-color: var(--gr-panel);
+  border: 1px solid var(--gr-line);
+}
+.gridiron .gr-panel > h2 { margin-bottom: 12px; }
+.gridiron .surface { border-color: var(--gr-line); box-shadow: none; }
+.gridiron .gr-link, .gridiron .gr-revised, .gridiron a:not(.gr-link), .gridiron summary {
+  display: inline-flex;
+  gap: 8px;
+  min-height: 44px;
+  min-width: 44px;
+  align-items: center;
+  font-weight: 630;
+  color: var(--gr-accent);
+  cursor: pointer;
+}
+.gridiron summary { display: list-item; align-content: center; }
+.gridiron .gr-head nav { gap: 2px 16px; font-size: 13px; }
+.gridiron .gr-head .gr-link { text-decoration: none; }
+.gridiron .gr-head a[aria-current] { box-shadow: inset 0 -2px var(--gr-accent); color: var(--gr-ink); }
+.gridiron a:hover { text-decoration: underline; color: var(--gr-ink); }
+.gridiron .gr-link.gr-team { text-decoration: none; gap: 10px; color: var(--gr-ink); }
+.gridiron .gr-team:hover { text-decoration: underline; }
+.gridiron .gr-swatch {
+  flex: none;
+  padding: 3px 4px;
+  min-width: 33px;
+  margin: 2px;
+  outline: 2px solid var(--gr-ink);
+  border-radius: 5px;
+  font: 800 12px/1.35 var(--mono);
+  text-align: center;
+}
+.gridiron .gr-note, .gridiron .gr-muted, .gridiron .bindings, .gridiron .gr-governance {
+  color: var(--gr-muted);
+  font-size: 13px;
+}
+.gridiron .gr-governance { padding-top: 14px; border-top: 1px solid var(--gr-line); }
+.gridiron .gr-kicker {
+  color: var(--gr-accent);
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+.gridiron .gr-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  font-size: 12px;
+  font-weight: 620;
+  border: 1px solid var(--gr-line-strong);
+  border-radius: 24px;
+  color: var(--gr-steel);
+  background-color: var(--gr-raised);
+}
+.gridiron .gr-chip:is([data-status="UNKNOWN"], [data-status="BLOCKED"], [data-status="RATING_UNKNOWN"]),
+.gridiron .gr-negative { color: var(--gr-negative); }
+.gridiron .gr-chip:is([data-status="READY"], [data-status="FINAL"], [data-status="FROZEN"]),
+.gridiron .gr-positive { color: var(--gr-accent); }
+.gridiron .gr-number { font-variant-numeric: tabular-nums; }
+.gridiron .gr-number[aria-label="unknown"] { color: var(--gr-muted); }
+.gridiron a.gr-revised { color: var(--gr-gold); font-size: 13px; }
+.gridiron .view-state[data-state] {
+  color: var(--gr-ink);
+  background-color: var(--gr-raised);
+  border: 1px solid var(--gr-line-strong);
+}
+.gridiron .view-state code { color: var(--gr-steel); }
+.gridiron .view-state:is([data-state="blocked"],[data-state="stale"]) strong { color: var(--gr-gold); }
+.gridiron .view-state[data-state="error"] strong { color: var(--gr-negative); }
+.gridiron .filter select, .gridiron :is(button, select, input) {
+  background-color: var(--gr-panel);
+  color: var(--gr-ink);
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--gr-line-strong);
+  border-radius: 8px;
+}
+.gridiron .filter select:disabled { border-color: var(--gr-line-strong); }
+.gridiron .gr-picker { display: flex; align-items: center; gap: 10px; justify-self: start; }
+.gridiron .filter > span { flex: none; }
+.gridiron .filter select { width: auto; min-width: 0; }
+.gridiron .card-head select { min-height: 44px; }
+.gridiron :focus-visible { outline: 3px solid var(--gr-accent); outline-offset: 2px; }
+.gridiron h1[tabindex="-1"]:focus { outline: none; }
+.gridiron .table-panel:focus-visible { outline-offset: -3px; }
+.gridiron .work-table th[scope="col"] { background: var(--gr-raised); color: var(--gr-steel); }
+.gridiron .work-table tbody tr:hover { background-color: var(--gr-raised); }
+.gridiron .work-table td { vertical-align: middle; }
+.gridiron .work-table td:has(.gr-team) { padding-block: 4px; }
+.gridiron .work-table td[data-field="rank"] { color: var(--gr-steel); }
+
+.gridiron .gr-attribute { display: grid; gap: 10px; background-color: var(--gr-raised); }
+.gridiron .gr-attribute > div { justify-content: space-between; }
+.gridiron .gr-attribute p { font-size: 13px; gap: 4px; }
+.gridiron .gr-attribute .gr-number { font-weight: 650; }
+.gridiron .gr-attribute meter { width: 100%; height: 15px; border: none; background: transparent; }
+.gridiron .gr-attribute meter::-webkit-meter-bar { border: 0; background: var(--gr-bg); }
+.gridiron .gr-attribute meter::-webkit-meter-optimum-value { background: var(--gr-accent); }
+.gridiron .gr-attribute meter::-moz-meter-bar { background: var(--gr-accent); }
+.gridiron .gr-ratings dl, .gridiron .gr-provenance dl {
+  margin: 10px 0 0;
+  display: grid;
+  align-items: center;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(min(215px, 100%), 1fr));
+}
+.gridiron .gr-ratings dl { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.gridiron .gr-ratings dl > div { display: grid; gap: 5px; text-align: center; }
+.gridiron .gr-ratings dt, .gridiron .gr-provenance dt {
+  color: var(--gr-steel);
+  font-size: 13px;
+  font-weight: 600;
+}
+.gridiron .gr-ratings dt::first-letter { text-transform: uppercase; }
+.gridiron .gr-ratings dd { margin: 0; font-size: 26px; font-weight: 750; letter-spacing: -.025em; }
+.gridiron .gr-ratings dl > div:first-child dd {
+  width: min(104px, 100%);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  border: 4px solid var(--gr-accent);
+  border-radius: 50%;
+  background-color: var(--gr-raised);
+  font-size: clamp(20px, 3vw, 32px);
+}
+.gridiron .gr-ratings .gr-note { margin-top: 10px; }
+.gridiron .gr-provenance dd { margin: 4px 0 0; font: 13px/1.4 var(--mono); }
+
+.gridiron .gr-hero {
+  background-color: var(--gr-aviation-navy);
+  border-left: 5px solid var(--gr-aviation-blue);
+  display: grid;
+  gap: 13px;
+}
+.gridiron .gr-hero h2 { font-size: clamp(23px, 3vw, 34px); letter-spacing: -.04em; margin-top: 4px; }
+.gridiron .gr-counts {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 9px;
+  margin: 0;
+  padding-top: 13px;
+  border-top: 1px solid var(--gr-line);
+}
+.gridiron .gr-counts dt { font-size: 13px; color: var(--gr-steel); }
+.gridiron .gr-counts dd { font-size: 24px; font-weight: 720; margin: 0; }
+.gridiron .gr-week > header { margin-bottom: 7px; }
+.gridiron .gr-fixture {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  border: 1px solid var(--gr-line);
+  border-radius: var(--panel-radius);
+  background-color: var(--gr-panel);
+  padding: 14px 16px 3px;
+  min-width: 0;
+  gap: 3px;
+}
+.gridiron .gr-fixture > header { color: var(--gr-steel); font-size: 13px; margin-bottom: 4px; }
+.gridiron .gr-fixture > div:last-child { margin-top: auto; }
+.gridiron .gr-fixture > .gr-section-head:last-child { border-top: 1px solid var(--gr-line); font-size: 13px; gap: 0 10px; }
+.gridiron .gr-fixture .gr-side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(36px, auto);
+  align-items: center;
+  gap: 8px;
+}
+.gridiron .gr-fixture .gr-side .gr-number { text-align: right; font-size: 21px; font-weight: 640; }
+.gridiron .gr-fixture .gr-winner .gr-number { color: var(--gr-gold); font-weight: 820; }
+.gridiron .gr-withheld { color: var(--gr-negative); font-size: 13px; margin: 6px 0 12px; }
+.gridiron .gr-withheld p { margin-top: 5px; }
+.gridiron .gr-seeds { display: flex; flex-wrap: wrap; gap: 14px 24px; margin-bottom: 12px; }
+.gridiron .gr-seeds strong { color: var(--gr-gold); }
+.gridiron .gr-guide { display: grid; gap: 6px; padding: var(--card-pad); font-size: 13px; color: var(--gr-steel); }
+.gridiron .gr-guide h3 { margin-top: 8px; color: var(--gr-ink); }
+.gridiron .gr-rating-state .gr-note { max-width: 190px; margin-top: 4px; }
+.gridiron .work-table [data-testid="gr-standings"] :is(td,th) { overflow-wrap: normal; }
+.gridiron .work-table [data-testid="gr-standings"] .gr-team { white-space: nowrap; }
+
+@media (max-width: 860px) {
+  .gridiron .gr-head { gap: 6px; }
+  .gridiron .gr-body { gap: 13px; }
+  .gridiron .gr-week .gr-grid { grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); }
+  .gridiron .gr-fixture { padding-inline: 12px; }
+  .gridiron .gr-fixture .gr-side { gap: 5px; }
+}
+@media (max-width: 640px) {
+  .gridiron .gr-head { display: block; }
+  .gridiron .gr-head nav { justify-content: space-between; gap: 4px; }
+  .gridiron .gr-head h1 { font-size: 21px; }
+  .gridiron .gr-body { gap: 12px; }
+  .gridiron .gr-counts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .gridiron .gr-counts dt { font-size: 12px; }
+  .gridiron .gr-counts dd { font-size: 20px; }
+  .gridiron .gr-week > header { gap: 2px 8px; }
+  .gridiron .gr-hero .gr-row { gap: 6px; }
+  .gridiron .gr-hero h2 { font-size: 25px; }
+  .gridiron .gr-ratings dl { gap: 8px; }
+  .gridiron .gr-ratings dt { font-size: 12px; }
+  .gridiron .gr-ratings dd { font-size: 22px; }
+  .gridiron .gr-ratings dl > div:first-child dd { border-width: 3px; }
+  .gridiron .work-table [data-testid="gr-standings"] tbody tr,
+  .gridiron .work-table [data-testid="gr-team-ratings"] tbody tr {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: center;
+    gap: 9px;
+  }
+  .gridiron .work-table :is([data-testid="gr-standings"],[data-testid="gr-team-ratings"]) td[data-field="team"] {
+    grid-column: span 2;
+  }
+  .gridiron .work-table [data-testid="gr-team-ratings"] td[data-field="status"] { grid-column: 1 / -1; }
+  .gridiron .work-table [data-testid="gr-standings"] td[data-field="league_points"] { color: var(--gr-gold); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gridiron *, .gridiron *::before, .gridiron *::after {
+    animation: none;
+    transition: none;
+    scroll-behavior: auto;
+  }
+}
