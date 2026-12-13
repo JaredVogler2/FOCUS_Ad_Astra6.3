@@ -1,0 +1,62 @@
+{
+  "bounds": {
+    "chunk_bytes": 524288,
+    "containers": 1000000,
+    "depth": 96,
+    "dictionary": 250000,
+    "events": 5000000,
+    "frame_bytes": 33554432,
+    "prefix_bytes": 1048576,
+    "prefixes": 4096,
+    "raw_bytes": 167772160,
+    "scalar_bytes": 1048576
+  },
+  "canonical_codec_sha256": "beee2c1fca2cd513b2e893b1bfa0f065a08d9c17a29f2cecc332d4b5a2d80852",
+  "codec_sha256": "c2821223431fc0873af97e53deb04dc7c323dd8792a1bfa2efdee33ecc389bcf",
+  "edges": 25874,
+  "isolated_stream": {
+    "address_space_limit_bytes": 268435456,
+    "cpu_seconds": 8.344,
+    "peak_rss_after_frame_read_kib": 21620,
+    "peak_rss_kib": 78252,
+    "raw_sha256": "5ed8e75ca57067e0f5b1a5a31a97b217333d677ef6287ae693a4154d0f245738",
+    "verified_bytes": 114251902,
+    "wall_seconds": 8.4377
+  },
+  "jobs": 7500,
+  "line": 1301,
+  "peak_rss_before_codec_kib": 545876,
+  "phases": 15008,
+  "platform": "Linux",
+  "previous_experimental_wire_bytes": 6768460,
+  "python": "3.12.14",
+  "runs": [
+    {
+      "encode_cpu_seconds": 10.4018,
+      "encode_wall_seconds": 10.4147,
+      "largest_output_chunk": 524288,
+      "output_chunks": 218,
+      "peak_rss_kib": 545876,
+      "raw_sha256": "5ed8e75ca57067e0f5b1a5a31a97b217333d677ef6287ae693a4154d0f245738",
+      "verified_bytes": 114251902,
+      "verify_stream_and_compare_cpu_seconds": 7.6083,
+      "verify_stream_and_compare_wall_seconds": 7.8267,
+      "wire_bytes": 7155199,
+      "wire_sha256": "09ad7d6ff83eb63f5778be7603866cb271b0c8775753483d146ffde77d3153cc"
+    },
+    {
+      "encode_cpu_seconds": 14.3037,
+      "encode_wall_seconds": 17.5283,
+      "largest_output_chunk": 524288,
+      "output_chunks": 218,
+      "peak_rss_kib": 545876,
+      "raw_sha256": "5ed8e75ca57067e0f5b1a5a31a97b217333d677ef6287ae693a4154d0f245738",
+      "verified_bytes": 114251902,
+      "verify_stream_and_compare_cpu_seconds": 6.856,
+      "verify_stream_and_compare_wall_seconds": 7.031,
+      "wire_bytes": 7155199,
+      "wire_sha256": "09ad7d6ff83eb63f5778be7603866cb271b0c8775753483d146ffde77d3153cc"
+    }
+  ],
+  "v1_sha256": "5ed8e75ca57067e0f5b1a5a31a97b217333d677ef6287ae693a4154d0f245738"
+}

@@ -4455,6 +4455,7 @@
         "focus/data/projections.py",
         "focus/data/retention_store.py",
         "focus/data/runtime_store.py",
+        "focus/data/section_codec.py",
         "focus/data/snapshot_builder.py",
         "focus/data/snapshot_store.py",
         "focus/data/source_values.py",
@@ -4530,6 +4531,7 @@
         "tests/unit/test_policy_registry.py",
         "tests/unit/test_projection_rehearsal.py",
         "tests/unit/test_registry.py",
+        "tests/unit/test_section_codec.py",
         "tests/unit/test_snapshot_replay.py",
         "tests/unit/test_source_encoding.py",
         "tools/verify_source_replica.sh"
@@ -4780,6 +4782,9 @@
         "evidence/20/scale/prices.json",
         "evidence/20/scale/readback.json",
         "evidence/20/scale/result.json",
+        "evidence/20/sections/README.md",
+        "evidence/20/sections/measure.py",
+        "evidence/20/sections/result.json",
         "evidence/20/sql-1.json",
         "evidence/20/sql-checks.txt",
         "evidence/20/status.json"
