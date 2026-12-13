@@ -21,6 +21,8 @@ from focus.publication.goals import freeze_document
 from focus.validation.plan import VALIDATOR_VERSION
 from focus.validation.publication import (
     ArtifactBindings,
+    _plan_capability,
+    _receipt_blockers,
     publication_capability,
     validate_artifact,
     validate_final_artifact,
@@ -69,21 +71,37 @@ def _id(candidate, kind, sha, stage=None):
     return digest_id("VAL", values)
 
 
-def _receipt(plans, plan, binding, kind):
-    identity = _id(plan.id, kind, binding.content_sha, binding.stage_id)
-    failure = (
+def _receipt_failure(kind):
+    return (
         "NO_CLEAN_READBACK_VALIDATION_FOR_THESE_BYTES"
         if kind == "READBACK"
         else f"NO_VALID_{kind}_VALIDATION_FOR_THESE_BYTES"
     )
-    try:
-        receipt = plans.validation(binding.scope, identity)
-    except SqlError as exc:
-        if exc.code == "VALIDATION_NOT_FOUND":
-            raise SqlError(failure) from None
-        raise
-    _require(not publication_capability(plan, receipt, kind=kind, expected=binding), failure)
-    return receipt
+
+
+def _require_receipts(plans, plan, binding, *, stage):
+    """Verify adjacent proofs of one freshly decoded candidate in their original order.
+
+    read_document owns the closed, immutable tree (frozen records, tuples, frozensets,
+    copied mapping proxies and scalars). Only scoped identifiers reach the repository.
+    Neither plan nor digest crosses a readback, checkpoint or retry boundary here.
+    """
+    kinds = ("FINAL", "DETACHED") if stage is None else ("FINAL", "DETACHED", "READBACK")
+    candidate = None
+    for kind in kinds:
+        bound = replace(binding, stage_id=stage.id) if kind == "READBACK" else binding
+        identity = _id(plan.id, kind, bound.content_sha, bound.stage_id)
+        try:
+            receipt = plans.validation(bound.scope, identity)
+        except SqlError as exc:
+            if exc.code == "VALIDATION_NOT_FOUND":
+                raise SqlError(_receipt_failure(kind)) from None
+            raise
+        if candidate is None:
+            candidate = _plan_capability(plan)
+        reasons, full = candidate
+        blockers = _receipt_blockers(plan, receipt, kind, bound, full)
+        _require(not reasons and not blockers, _receipt_failure(kind))
 
 
 def _prior(services, snap, purpose):
@@ -290,8 +308,7 @@ def _stage(services, key, candidate, purpose, transfer, checkpoint):
             "ARTIFACT_BINDING_MISMATCH",
         )
     plan = doc["plan"]
-    for kind in ("FINAL", "DETACHED"):
-        _receipt(plans, plan, expected, kind)
+    _require_receipts(plans, plan, expected, stage=None)
     if stage:
         _require(stage.sha == expected.content_sha, "STAGE_IDEMPOTENCY_CONFLICT")
         if transfer is not None:
@@ -357,9 +374,7 @@ def _signed_input(services, stage):
     scope = services.settings.scope_key
     raw = records.signer_bytes(plans, scope, stage)
     doc, binding = _document(services, stage, raw)
-    for kind in ("FINAL", "DETACHED", "READBACK"):
-        bound = replace(binding, stage_id=stage.id) if kind == "READBACK" else binding
-        _receipt(plans, doc["plan"], bound, kind)
+    _require_receipts(plans, doc["plan"], binding, stage=stage)
     envelope = signing.plan_envelope(
         scope, stage.purpose, binding.source_sha, stage.policy_sha, stage.sha
     )

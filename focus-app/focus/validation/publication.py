@@ -347,6 +347,12 @@ def publication_capability(
     expected: ArtifactBindings | None = None,
 ) -> list[str]:
     """Return all blockers. Supply kind and trusted byte bindings at each publication boundary."""
+    reasons, full = _plan_capability(plan)
+    return reasons + _receipt_blockers(plan, receipt, kind, expected, full)
+
+
+def _plan_capability(plan):
+    """Always recompute from this candidate, including the full record and unsigned wire."""
     reasons = []
     if plan.purpose not in ("EXECUTABLE", "FORECAST"):
         reasons.append("PURPOSE_NOT_PUBLISHABLE")
@@ -360,10 +366,15 @@ def publication_capability(
     payload, full = _hashes(plan)
     if payload != plan.sha or plan.id != "CND-" + payload:
         reasons.append("PLAN_HASH_MISMATCH")
+    return reasons, full
+
+
+def _receipt_blockers(plan, receipt, kind, expected, full):
     if receipt is None:
-        return [*reasons, "MISSING_RECEIPT"]
+        return ["MISSING_RECEIPT"]
     if not isinstance(receipt, ValidationReceipt):
-        return [*reasons, "INVALID_RECEIPT"]
+        return ["INVALID_RECEIPT"]
+    reasons = []
     if receipt.kind not in ("FINAL", "DETACHED", "READBACK") or (
         kind is not None and receipt.kind != kind
     ):

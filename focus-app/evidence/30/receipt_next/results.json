@@ -1,0 +1,315 @@
+{
+  "base": "75c69905e493f8f57f6a60a62092d65e063b01d5",
+  "commit": null,
+  "control_sha256": {
+    "focus/publication/service.py": "d962aa2264a7bf3a83dfdf101af26cef27ed4ab3faea79a922bbacea23cee5f4",
+    "focus/validation/publication.py": "abec5c5ae29b3e8d8839b3bb4422106a9197472b0419168a6357586568600f72"
+  },
+  "current_sha256": {
+    "evidence/30/receipt_next/compare.py": "28321609f5b854459f58ae93d1347ceb6ecbd63329152a0fcca0efaa1908ce73",
+    "focus/publication/service.py": "d313c0c57b66586c7fc6d161cffd14fa12eeb70e5a651988ae668fc4941b2cd8",
+    "focus/validation/publication.py": "a58128d2b96b47094daeb679ad0d52b2b1930ca2c6ffb6e3614db65d0f459597",
+    "tests/unit/test_decoder.py": "3274dbfd38f0ffac12bea2c386566abbff72e33572a162f036dc483cc2b902f5"
+  },
+  "dirty": null,
+  "hardware": {
+    "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "packages": {
+      "Flask": "3.1.3",
+      "Jinja2": "3.1.6",
+      "MarkupSafe": "3.0.4",
+      "PyYAML": "6.0.4",
+      "Pygments": "2.21.0",
+      "Werkzeug": "3.1.9",
+      "blinker": "1.9.0",
+      "click": "8.5.1",
+      "greenlet": "3.5.6",
+      "hypothesis": "6.173.2",
+      "iniconfig": "2.3.1",
+      "itsdangerous": "2.2.0",
+      "ortools": null,
+      "packaging": "26.4",
+      "playwright": "1.66.0",
+      "pluggy": "1.7.0",
+      "pycryptodome": "4.7.0",
+      "pymssql": "2.4.7",
+      "pytest": "9.2.0",
+      "ruff": "0.17.7",
+      "sortedcontainers": "2.4.0",
+      "teradatasql": "20.0.0.76",
+      "tzdata": "2026.6",
+      "waitress": "3.0.2"
+    },
+    "packages_sha": "1a7fcbf8ea90d24dbe90bd4aaa1ce4d9aff8ecc7a57d066c1dcd0c117f9bf15d",
+    "python": "3.12.14",
+    "ram_bytes": 17179869184,
+    "ram_gb": 16,
+    "vcpu": 4
+  },
+  "peak_rss_kib": 184840,
+  "plans": [
+    {
+      "assignments": 693,
+      "content_sha": "125770cf60052593a5979a4289668558f59271262b8075baa6630e2196e1df29",
+      "dispositions": 860,
+      "duties": 1057,
+      "proofs_sha": "d065d366de4fb3bca3d8ca2e4f27594f1114bb0a2517159a79a926d77b1a2e30",
+      "publication_bytes": 343942,
+      "purpose": "EXECUTABLE",
+      "sign": {
+        "decision_and_hashes": [
+          "OK",
+          [
+            "ae98f313a37090c739c10b72d634335f0cb556b9c1e219ca2851bc4367f640aa",
+            "aaabe2a4578094ab281ebf5c8654fdf01f36dd586a7eebe434ed558280a8dda5"
+          ]
+        ],
+        "group": {
+          "cpu_us": [
+            81393,
+            60426,
+            58550,
+            59719,
+            60773,
+            59856
+          ],
+          "median_cpu_us": 60141.0,
+          "median_wall_us": 60629.5,
+          "passes": 1,
+          "wall_us": [
+            81493,
+            60631,
+            59233,
+            59780,
+            63594,
+            60628
+          ]
+        },
+        "previous": {
+          "cpu_us": [
+            458929,
+            189077,
+            182180,
+            201662,
+            236046,
+            174894
+          ],
+          "median_cpu_us": 195369.5,
+          "median_wall_us": 199803.5,
+          "passes": 3,
+          "wall_us": [
+            464213,
+            193210,
+            183353,
+            206397,
+            248588,
+            174981
+          ]
+        },
+        "receipt_ids_in_order": [
+          "VAL-da9f9e3b73cf47e7ffa9761cc0364348072028ebdc7949d54b80205d65c249ad",
+          "VAL-aa11bc5f2987ce48d5ccb00bbc1280025a2fccf377172c1ce2c93e87a88b231c",
+          "VAL-d7e52558861d192ffaddca5ef534fa7cbc0d9ee016c6aded0d23a512ddaa1a22"
+        ],
+        "rejections": {
+          "DETACHED": "NO_VALID_DETACHED_VALIDATION_FOR_THESE_BYTES",
+          "FINAL": "NO_VALID_FINAL_VALIDATION_FOR_THESE_BYTES",
+          "READBACK": "NO_CLEAN_READBACK_VALIDATION_FOR_THESE_BYTES"
+        }
+      },
+      "stage": {
+        "decision_and_hashes": [
+          "OK",
+          [
+            "ae98f313a37090c739c10b72d634335f0cb556b9c1e219ca2851bc4367f640aa",
+            "aaabe2a4578094ab281ebf5c8654fdf01f36dd586a7eebe434ed558280a8dda5"
+          ]
+        ],
+        "group": {
+          "cpu_us": [
+            103117,
+            132043,
+            119543,
+            150046,
+            172694,
+            96878
+          ],
+          "median_cpu_us": 125793.0,
+          "median_wall_us": 154865.0,
+          "passes": 1,
+          "wall_us": [
+            126090,
+            168583,
+            141147,
+            194696,
+            232873,
+            99949
+          ]
+        },
+        "previous": {
+          "cpu_us": [
+            237591,
+            280372,
+            303176,
+            239571,
+            273856,
+            269731
+          ],
+          "median_cpu_us": 271793.5,
+          "median_wall_us": 318727.0,
+          "passes": 2,
+          "wall_us": [
+            302889,
+            376028,
+            340673,
+            287759,
+            334565,
+            269721
+          ]
+        },
+        "receipt_ids_in_order": [
+          "VAL-da9f9e3b73cf47e7ffa9761cc0364348072028ebdc7949d54b80205d65c249ad",
+          "VAL-aa11bc5f2987ce48d5ccb00bbc1280025a2fccf377172c1ce2c93e87a88b231c"
+        ],
+        "rejections": {
+          "DETACHED": "NO_VALID_DETACHED_VALIDATION_FOR_THESE_BYTES",
+          "FINAL": "NO_VALID_FINAL_VALIDATION_FOR_THESE_BYTES"
+        }
+      }
+    },
+    {
+      "assignments": 1164,
+      "content_sha": "0ed3305ae4b2bc934cec95441ea2746819c41d210374ffc8b84fa16451cdd1b0",
+      "dispositions": 860,
+      "duties": 1734,
+      "proofs_sha": "81a7aeac0db15b269b2d26ca3c57d4b20f08c56f26e38f98f24d0d5e5264895d",
+      "publication_bytes": 437310,
+      "purpose": "FORECAST",
+      "sign": {
+        "decision_and_hashes": [
+          "OK",
+          [
+            "70cc126b0d0a67f63e4da77beb4cf4aff7a86c28df6c0b39b526c283b4947fc7",
+            "71c748c9121d48e542afda34a8dff7b6187ffc6064944080aa1b4a1143daf436"
+          ]
+        ],
+        "group": {
+          "cpu_us": [
+            196598,
+            196299,
+            148415,
+            90618,
+            89479,
+            102961
+          ],
+          "median_cpu_us": 125688.0,
+          "median_wall_us": 181500.5,
+          "passes": 1,
+          "wall_us": [
+            201440,
+            196503,
+            166498,
+            90931,
+            89549,
+            247985
+          ]
+        },
+        "previous": {
+          "cpu_us": [
+            578597,
+            586603,
+            523458,
+            320676,
+            267498,
+            419371
+          ],
+          "median_cpu_us": 471414.5,
+          "median_wall_us": 490675.0,
+          "passes": 3,
+          "wall_us": [
+            579857,
+            594928,
+            528775,
+            326198,
+            291615,
+            452575
+          ]
+        },
+        "receipt_ids_in_order": [
+          "VAL-17d7894c5b0b7688e950597aec003ffa4ac8c770ba2c27dfe5c9bef11bc37ff5",
+          "VAL-cfb42d7484a3b499951d854801861410ae5a8837c723a0b409dcac0929a2a29a",
+          "VAL-611547e38f510ab6fbd0f262a4965467a0e4adfae74a4dbc970da8c8925f0aa6"
+        ],
+        "rejections": {
+          "DETACHED": "NO_VALID_DETACHED_VALIDATION_FOR_THESE_BYTES",
+          "FINAL": "NO_VALID_FINAL_VALIDATION_FOR_THESE_BYTES",
+          "READBACK": "NO_CLEAN_READBACK_VALIDATION_FOR_THESE_BYTES"
+        }
+      },
+      "stage": {
+        "decision_and_hashes": [
+          "OK",
+          [
+            "70cc126b0d0a67f63e4da77beb4cf4aff7a86c28df6c0b39b526c283b4947fc7",
+            "71c748c9121d48e542afda34a8dff7b6187ffc6064944080aa1b4a1143daf436"
+          ]
+        ],
+        "group": {
+          "cpu_us": [
+            98916,
+            193010,
+            94240,
+            92579,
+            86327,
+            98530
+          ],
+          "median_cpu_us": 96385.0,
+          "median_wall_us": 96740.5,
+          "passes": 1,
+          "wall_us": [
+            98912,
+            195258,
+            94361,
+            94888,
+            86940,
+            98593
+          ]
+        },
+        "previous": {
+          "cpu_us": [
+            341707,
+            353930,
+            289722,
+            315232,
+            187950,
+            177227
+          ],
+          "median_cpu_us": 302477.0,
+          "median_wall_us": 310808.5,
+          "passes": 2,
+          "wall_us": [
+            341736,
+            354714,
+            302114,
+            319503,
+            193208,
+            177553
+          ]
+        },
+        "receipt_ids_in_order": [
+          "VAL-17d7894c5b0b7688e950597aec003ffa4ac8c770ba2c27dfe5c9bef11bc37ff5",
+          "VAL-cfb42d7484a3b499951d854801861410ae5a8837c723a0b409dcac0929a2a29a"
+        ],
+        "rejections": {
+          "DETACHED": "NO_VALID_DETACHED_VALIDATION_FOR_THESE_BYTES",
+          "FINAL": "NO_VALID_FINAL_VALIDATION_FOR_THESE_BYTES"
+        }
+      }
+    }
+  ],
+  "scope": "Synthetic, pre-decoded plans and in-memory validation receipts, no SQL or signing",
+  "seed": 2601027,
+  "snapshot_id": "SNP-6fdfbef8bf678721a6f3b1e3a13b87fdebb9fbdf66cc55e67b4766de3ee8e02f",
+  "source_sha": "1b92582d17b71c852c8b7fc464a30afbf1e3cf39216b4f101eff3b98ba535e00"
+}
