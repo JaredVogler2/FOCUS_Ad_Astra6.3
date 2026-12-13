@@ -49,6 +49,7 @@ def _measure(args, size, policy):
     request = {
         "size": size,
         "workload": args.workload,
+        "engine": args.engine,
         "progress": str(args.progress.path),
         "policy": policy,
         **{
@@ -167,6 +168,7 @@ def _headline(sample):
             )
         },
         "aircraft": sample["fleet_counts"]["aircraft"],
+        **({"acceleration": sample["acceleration"]} if "acceleration" in sample else {}),
         "purposes": {
             purpose: {
                 "validity": sample["validity"],
@@ -223,6 +225,10 @@ def run_pipeline(args, size):
         base["release_window"] = result["release_window"]
     samples = result["samples"]
     _sample_ids(samples)
+    if args.engine == "native" and any(
+        calls.get("rust") for calls in samples[0]["acceleration"]["sweeps"].values()
+    ):
+        base["engine"].update(used="native", available=True, reason=None)
     return {
         **base,
         "setup_ms": result["setup_ms"],

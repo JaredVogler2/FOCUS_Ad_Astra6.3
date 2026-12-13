@@ -125,18 +125,60 @@ def _engine(engine, config):
         )
 
 
+def frame_counts_valid(frames):
+    basic = {"encode", "restore", "python_encode", "python_restore"}
+    return (
+        type(frames) is dict
+        and frames.keys() in (basic, basic | {"json", "python_json"})
+        and all(_integer(n) and n < 2**63 for n in frames.values())
+    )
+
+
+def _dispatch_signature(trial):
+    """Match real native paths across cold, recovery and repeat measurements."""
+    frames, sweeps = (trial[k] for k in ("frames", "sweeps"))
+    _require(frame_counts_valid(frames) and sweeps.keys() == set(PURPOSES))
+    keys = {
+        "cached_empty",
+        "cap_gate",
+        "crew_gate",
+        "unsupported_role",
+        "unsupported_input",
+        "unavailable",
+        "invalid_result",
+        "kernel_error",
+        "non_fixture",
+        "rust",
+    }
+    for counts in sweeps.values():
+        _require(
+            type(counts) is dict and counts.keys() <= keys and all(_integer(n) for n in counts.values())
+        )
+    return (
+        tuple(bool(frames.get(k)) for k in ("encode", "restore", "json")),
+        tuple(bool(sweeps[k].get("rust")) for k in PURPOSES),
+    )
+
+
 def _acceleration(doc):
     """Require observed work before crediting a Rust scheduling component."""
     engine = doc["engine"]
     if "acceleration" not in doc:
         # Older reference-only receipts omit component counters.
         _require(engine["used"] == "python")
+        if doc["suite"] == "pipeline":
+            _require(all("acceleration" not in sample for sample in doc["samples"]))
         return
-    _require(doc["suite"] != "pipeline" and engine["requested"] == "native")
+    _require(engine["requested"] == "native")
+    signature = _dispatch_signature(doc["acceleration"])
+    if doc["suite"] == "pipeline":
+        _require(doc["samples"][0]["acceleration"] == doc["acceleration"])
+        _require(all(_dispatch_signature(s["acceleration"]) == signature for s in doc["samples"]))
+        _require((engine["used"] == "native") == any(signature[1]))
+        if engine["reason"] == "NATIVE_PROTOCOL_MISMATCH":
+            _require(not any(signature[0]))
+        return
     frames, sweeps = (doc["acceleration"][k] for k in ("frames", "sweeps"))
-    basic = {"encode", "restore", "python_encode", "python_restore"}
-    _require(frames.keys() in (basic, basic | {"json", "python_json"}))
-    _require(all(_integer(n) for n in frames.values()) and sweeps.keys() == set(PURPOSES))
     used = False
     for purpose, counts in sweeps.items():
         _require(type(counts) is dict and all(_integer(n) for n in counts.values()))
@@ -372,6 +414,8 @@ def _engine_signature(doc):
         for k in PURPOSES
         if "purposes" in doc and doc["suite"] != "pipeline"
     ]
+    if doc["suite"] == "pipeline" and "acceleration" in doc:
+        return ([(x["used"], x["protocol"]) for x in engines], _dispatch_signature(doc["acceleration"]))
     frames = doc.get("acceleration", {}).get("frames", {})
     return (
         [(x.get("used"), x.get("protocol")) for x in engines],

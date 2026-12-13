@@ -568,11 +568,11 @@ def _admit_and_publish(handle, stage, request):
         raise AdmissionError("CENSUS_NOT_RECONCILED")
     elapsed("admission")
     # Do not seal a cut the target snapshot repository cannot persist.
-    # Scope the optional encoder to initial fixture output only. Neither
-    # storage readback nor independent reconstruction can use a producer here.
+    # Only explicit synthetic trials install a kernel. Never use its JSON
+    # writer for sealed replay, the pre-insert check or stored readback.
     writer = (
         frame_kernel.initial_writer
-        if not sealed and run.mode == "FIXTURE" and isinstance(repo.store, FixtureStore)
+        if not sealed and run.mode == "FIXTURE" and deps.settings.mode == "fixture"
         else nullcontext
     )
     with writer():

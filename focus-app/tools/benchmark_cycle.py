@@ -17,6 +17,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import perf_counter_ns
 
+from focus import frame_kernel
 from focus.codec import canonical_bytes, content_sha256, strict_loads
 from focus.config import load_settings
 from focus.data import publication_store, snapshot_progress
@@ -25,6 +26,8 @@ from focus.data.registry import REGISTRY
 from focus.data.runtime_store import Pipelines, RuntimeRepositories
 from focus.data.sql import SqlConnectionFactory, observe_bulk_inserts
 from focus.data.sql_store import SqlStore
+from focus.engine.max.optimizer import sweep_trial
+from focus.native import _trial_kernel, resolve_engine
 from focus.orchestration import PLAN_STEPS, Pipeline
 from focus.pipeline_source import create_request
 from focus.pipeline_status import _engineering, index_receipts
@@ -33,7 +36,7 @@ from focus.runtime import Services
 from focus.simulation import snapshot_timing
 from focus.simulation.benchmark import _child
 from focus.simulation.benchmark_failures import error_code
-from focus.simulation.benchmark_receipts import PURPOSES, peak_rss_mb
+from focus.simulation.benchmark_receipts import PURPOSES, frame_counts_valid, peak_rss_mb
 from focus.simulation.scheduler_benchmark import ACQUISITION_STAGES
 from focus.validation.plan import ARTIFACT_CHECKS, REQUIRED_CHECKS, VALIDATOR_VERSION
 from tools.benchmark_replica import _ROLE_NAMES
@@ -326,7 +329,7 @@ def _audit(flow, counts):
     }
 
 
-def _source_timer(home: Path, measured: dict):
+def _source_timer(home: Path, measured: dict, frames=None):
     """Checkpoint only completed durations inside this worker’s private directory."""
     path = home / "acquisition.json"
 
@@ -335,6 +338,9 @@ def _source_timer(home: Path, measured: dict):
         temp = path.with_suffix(".writing")
         temp.write_bytes(canonical_bytes(measured))
         temp.replace(path)
+        if frames is not None:
+            temp.write_bytes(canonical_bytes(dict(frames)))
+            temp.replace(home / "frames.json")
 
     return save
 
@@ -357,14 +363,23 @@ def _interrupted_source(home: Path, elapsed_ms: int) -> dict:
         return {}
     if sum(data.values()) > elapsed_ms:
         return {}
+    trial = {}
+    try:
+        with (home / "frames.json").open("rb") as fp:
+            saved = fp.read(513)
+        if len(saved) <= 512 and frame_counts_valid(counts := strict_loads(saved)):
+            trial["source_frame_calls"] = counts
+    except (OSError, ValueError, RecursionError):
+        pass
     return {
+        **trial,
         "acquisition_stages_ms": data,
         "last_completed_acquisition_stage": prefix[-1],
         **snapshot_timing.read(home, data, elapsed_ms),
     }
 
 
-def _work(services, params):
+def _work(services, params, *, frames=None):
     cfg = services.settings
     step = params["step"]
     opts = params["options"]
@@ -410,7 +425,9 @@ def _work(services, params):
         request,
         checkpoint=_interrupt if params.get("interrupt") else None,
         acquisition_observer=(
-            _source_timer(cfg.runtime_dir, measured) if step == "acquire_admit" and not replay else None
+            _source_timer(cfg.runtime_dir, measured, frames)
+            if step == "acquire_admit" and not replay
+            else None
         ),
     )
     if step == "audit":
@@ -432,6 +449,26 @@ def _work(services, params):
             "acquisition_stages_ms": measured,
         }
     return {}
+
+
+def _dispatch(services, params):
+    """Use the kernel only for first acquisition and the two fixture scheduling steps."""
+    step = params["step"]
+    if (
+        params.get("replay")
+        or params["options"].get("engine") != "native"
+        or step not in ("acquire_admit", "schedule_executable", "schedule_forecast")
+    ):
+        return _work(services, params)
+    _require(services.settings.mode == "fixture", "DISPOSABLE_REPLICA_REQUIRED")
+    kernel = _trial_kernel()
+    if step == "acquire_admit":
+        with frame_kernel.enabled(kernel) as frames:
+            data = _work(services, params, frames=frames)
+        return dict(data, frame_calls=dict(frames))
+    with sweep_trial.enabled(kernel) as trial:
+        data = _work(services, params)
+    return dict(data, sweep_calls=dict(trial.calls))
 
 
 def _worker(params):
@@ -472,9 +509,9 @@ def _worker(params):
     with observe_bulk_inserts() as inserts:
         if params["step"] == "acquire_admit" and not params.get("replay"):
             with snapshot_progress.observe(snapshot_timing.StorageTimer(cfg.runtime_dir)):
-                data = _work(services, params)
+                data = _dispatch(services, params)
         else:
-            data = _work(services, params)
+            data = _dispatch(services, params)
     if params.get("interrupt") or params.get("replay"):
         _require(not inserts, "UNEXPECTED_RESUBMISSION_INSERT")
     return data, inserts
@@ -571,6 +608,10 @@ def execute(cfg, policies, stores, cutoff, certified_empty_names, *, runtime_lim
             "options": options,
         }
         inserts, peaks, timings = {}, {}, {}
+        native = options.get("engine") == "native"
+        acceleration = {"sweeps": {}}
+        if native:
+            engine = resolve_engine("native")
 
         def elapsed():
             return (perf_counter_ns() - started) // 1_000_000
@@ -638,11 +679,22 @@ def execute(cfg, policies, stores, cutoff, certified_empty_names, *, runtime_lim
                 interruption = call(spec.role, _SIGN, interrupt=True, label="interrupted_signer")
             if spec.name == "acquire_admit":
                 source = call(spec.role, spec.name, empty=certified_empty_names)
+                if native:
+                    acceleration["frames"] = source.pop("frame_calls")
+                    source["acceleration"] = acceleration
                 base.update(pipeline_id=source["pipeline_id"], request_sha=source["request_sha"])
                 if progress:
                     progress(stage=spec.name, fleet_counts=source["fleet_counts"])
             else:
-                call(spec.role, spec.name)
+                step_result = call(spec.role, spec.name)
+                if native and spec.name in ("schedule_executable", "schedule_forecast"):
+                    purpose = spec.name.removeprefix("schedule_").upper()
+                    counts = step_result["sweep_calls"]
+                    acceleration["sweeps"][purpose] = counts
+                    if counts.get("rust"):
+                        engine = dict(engine, used="native", reason=None, available=True)
+                    if progress:
+                        progress(engine=engine, acceleration=acceleration)
         audit = call("app", "audit", fleet_counts=source["fleet_counts"])
         report = audit["report"]
         receipts = audit["receipts"]
