@@ -120,6 +120,41 @@ The [executable checkpoint](50/executable.json) passed independent FINAL with co
 
 To reproduce the total from `stages_ms`, add `acquire_admit`, `schedule` and `final_validation`. The [timing code](../../../focus/simulation/benchmark.py) includes `rebuild_and_verify` in `schedule`. Subtract replay once to isolate the 646.098 s of planning. The record ends at the start of the forecast and contains no publication or authorized dashboard timing.
 
+### Both plans validated on 50 aircraft
+
+The [completed benchmark](50/native.md) and [full receipt](50/native.json) at `9c1b912` cover the same 214,697 released orders. Both passed independent FINAL with complete inventory, zero violations and zero required checks skipped. The executable decision digest matches the earlier checkpoint. The full worker took **4,550.856 seconds** (75 minutes 51 seconds) including fixture setup, and peaked at **6,030 MiB**. SQL publication and browser delivery remain unmeasured at this density.
+
+| Non-overlapping worker intervals | Seconds |
+| --- | ---: |
+| Generate fixture | 21.013 |
+| Acquire, admit and promote the input | 1,345.636 |
+| Reconstruct and verify the input once | 587.414 |
+| Executable planning after replay | 646.098 |
+| Independent executable validation | 30.843 |
+| Forecast planning after replay | 1,788.939 |
+| Independent forecast validation | 119.504 |
+| Other elapsed time outside these intervals | 11.409 |
+| **Total worker elapsed** | **4,550.856** |
+
+The worker timer spans fixture preparation through completion of both purposes. Its residual includes setup, teardown and reporting overhead inside that interval. The two purpose-specific `schedule` fields each include the same 587.414 s replay. Count it once for the overall timing. Peak worker RSS excludes any database or web tier. The Rust extension ran 215,268 executable and 628,765 forecast start sweeps. Python handled crew selection, bookings, cost calculations and independent checks. The optional solver and improvement moves were disabled. Both first passes exceeded their 30-second internal budgets. The plans demonstrate constraint coverage under these settings. Global cost optimality remains unproven.
+
+| Outcome | Executable | Forecast |
+| --- | ---: | ---: |
+| Scheduled with verified prerequisites | 70,143 | — |
+| Scheduled conditionally | — | 202,805 |
+| Part not received | 31,085 | 0 |
+| Part release unknown | 5 | 5 |
+| Predecessor cannot execute | 101,577 | 0 |
+| Predecessor cannot be scheduled | 11,887 | 11,887 |
+| **Orders accounted for** | **214,697** | **214,697** |
+| Named crew members | 2,646 | 2,854 |
+| Aircraft with a finish estimate | 10 | 45 conditional |
+| Aircraft with an unknown finish | 40 | 5 |
+
+Each blocked order has one recorded reason. The predecessor counts include downstream effects. They do not represent independent root causes. The forecast places 132,662 more jobs than the executable plan. Conditional placements alone cannot authorize dispatch.
+
+All 50 aircraft had rates, including ten same-model averages. Of the 45 conditional finishes, 29 were late by a combined 226,750 minutes. The [offline check](../check_performance.py) computes each cost as the daily rate times the positive delay in minutes divided by 1,440. The conditional subtotal was **$10,788,023.06** after summing exact fractions and rounding once. Five unknown finishes have unknown penalties. This subtotal is a synthetic scenario result for released jobs only. Future releases, rework and actual parts receipts can change it.
+
 ## Reproduce
 
 Use the project Python environment with the optional prebuilt [protocol 3 wheel](../../../docs/execution/NATIVE_DECISION.md#reproduction) installed for native calls. Each CLI benchmark starts a child with a restricted environment. With the wheel absent a native request records Python fallback. These commands run the scheduler without publishing a plan.

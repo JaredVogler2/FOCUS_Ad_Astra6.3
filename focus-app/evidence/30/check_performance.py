@@ -1,6 +1,8 @@
 """Recalculate key README figures from the archived synthetic evidence, without running a solve."""
 
 import json
+from decimal import Decimal
+from fractions import Fraction
 from pathlib import Path
 from statistics import median, quantiles
 
@@ -52,6 +54,7 @@ def check_replay():
     assert released["engine"]["used"] == "native"
     assert released["acceleration"]["sweeps"]["EXECUTABLE"]["rust"] > 0
     check_executable(released)
+    check_completed_fleet(released, replay)
 
     executable = load("30/production/50/executable")
     timeout = load("30/production/50/python.aa2143e.failure")
@@ -77,6 +80,62 @@ def check_executable(executable):
         f"{executable['fleet_counts']['all_jobs']:,} jobs through executable validation "
         f"{total / 1000:,.3f} s ({inputs / total:.1%} input, planning after replay {plan / 1000:,.3f} s, "
         f"validation {times['final_validation'] / 1000:.3f} s)"
+    )
+
+
+def check_completed_fleet(checkpoint, replay):
+    run = read_receipt(HERE / "staggered/50/native.json")
+    assert run["synthetic"] and run["passed"] and not run["dirty"]
+    assert run["commit"] == checkpoint["source_commit"]
+    assert run["acquisition_stages_ms"] == replay["stages_ms"]
+    assert run["release_window"] == replay["release_window"]
+    assert run["fleet_counts"] == replay["fleet_counts"]
+    assert run["decision_digest"] == checkpoint["purposes"]["EXECUTABLE"]["decision_digest"]
+    times = replay["stages_ms"]
+    measured = times["fixture_setup"] + times["acquire_admit"] + times["rebuild_and_verify"]
+    lines = {line["line"] for line in run["release_window"]["lines"]}
+    for purpose in ("EXECUTABLE", "FORECAST"):
+        plan = run["purposes"][purpose]
+        assert plan["inventory_complete"] and plan["valid"]
+        assert plan["required_skips"] == plan["violations"] == 0
+        counts = plan["disposition_counts"]
+        assert sum(counts.values()) == run["fleet_counts"]["all_jobs"]
+        assert sum(plan["objective"]["unplanned_open_jobs_by_reason"].values()) == counts["BLOCKED"]
+        measured += plan["elapsed_ms"]
+        parts = plan["stages_ms"]
+        assert (
+            plan["elapsed_ms"]
+            == parts["schedule"] - times["rebuild_and_verify"] + parts["final_validation"]
+        )
+        assert {row["line"] for row in plan["deliveries"]} == lines
+        total = Fraction()
+        late = minutes = known = 0
+        for row in plan["deliveries"]:
+            rate = row["daily_rate_cents"]
+            assert rate is not None
+            if row["finish_minute"] is None:
+                assert row["penalty_cents"] is None and row["delay_minutes"] is None
+                continue
+            known += 1
+            delay = max(row["finish_minute"] - row["due_minute"], 0)
+            assert delay == row["delay_minutes"]
+            late += delay > 0
+            minutes += delay
+            cost = Fraction(rate["num"], rate["den"]) * delay / 1440
+            saved = row["penalty_cents"]
+            assert cost == Fraction(saved["num"], saved["den"])
+            total += cost
+        assert known == plan["objective"]["cost_known"]
+        amount = Decimal(total.numerator) / Decimal(total.denominator) / 100
+        print(
+            f"{purpose} {plan['elapsed_ms'] / 1000:,.3f} s, {counts}, {plan['named_crew']:,} crew, "
+            f"{known} costs, {late} late by {minutes:,} min in total, subtotal ${amount:,.2f}"
+        )
+    assert run["elapsed_ms"] >= measured
+    print(
+        f"Both plans including setup {run['elapsed_ms'] / 1000:,.3f} s, "
+        f"{(run['elapsed_ms'] - measured) / 1000:.3f} s outside measured steps, "
+        f"peak {run['peak_rss_mb']['scheduler']:,} MiB"
     )
 
 

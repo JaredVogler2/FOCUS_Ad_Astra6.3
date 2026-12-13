@@ -6953,6 +6953,8 @@
         "evidence/30/staggered/50/acquisition.json",
         "evidence/30/staggered/50/admitted.json",
         "evidence/30/staggered/50/executable.json",
+        "evidence/30/staggered/50/native.json",
+        "evidence/30/staggered/50/native.md",
         "evidence/30/staggered/50/replay.json",
         "evidence/30/staggered/50/stored.json",
         "evidence/30/staggered/README.md",
@@ -7793,6 +7795,27 @@
           "observed": "Matched six SQLite scopes and passed all 12 lab checks. The building 400-day trial had a 156.623 ms warm median and 19,988 KiB peak RSS.",
           "evidence": "docs/execution/dashboard/ranges/results.json",
           "pass": true
+        },
+        {
+          "case": "Both validated plans on the 50-aircraft staggered cut",
+          "expected": "Complete visible inventory and zero violations or required skips in both plans.",
+          "observed": "214,697 jobs. 70,143 scheduled executable and 202,805 conditional forecast. Peak 6,030 MiB. Both passed FINAL.",
+          "evidence": "evidence/30/staggered/50/native.json",
+          "pass": true
+        },
+        {
+          "case": "Both plans within the engineering window",
+          "expected": "Verified plan available to an authorized user by 900 seconds.",
+          "observed": "4,550.856 s worker elapsed including 21.013 s fixture preparation. Both first passes exceeded their budgets. No SQL publication or display in this test.",
+          "evidence": "evidence/30/staggered/50/native.json",
+          "pass": false
+        },
+        {
+          "case": "Released cost reconciliation",
+          "expected": "Check prorated penalties on estimated finishes and retain unknown costs.",
+          "observed": "50 rates including ten same-model estimates, 45 conditional finishes, 29 late. Exact fractions yield $10,788,023.06 for the known subset. Five forecast costs unknown.",
+          "evidence": "evidence/30/check_performance.py",
+          "pass": true
         }
       ],
       "commands": [
@@ -8219,6 +8242,14 @@
         {
           "cmd": "python -m evidence.30.check_performance",
           "exit": 0
+        },
+        {
+          "cmd": "python -m focus.cli benchmark --suite staggered --sizes 50 --engine native --solver off --max-moves 0 --runtime-limit 12000 --out /tmp/staggered50o",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.30.check_performance",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -8280,6 +8311,8 @@
         "evidence/30/staggered/",
         "evidence/30/staggered/50/",
         "evidence/30/staggered/50/executable.json",
+        "evidence/30/staggered/50/native.json",
+        "evidence/30/staggered/50/native.md",
         "evidence/30/staggered/50/replay.json",
         "evidence/30/staggered/pipeline/1/",
         "evidence/30/staggered/selection.json",
@@ -8292,7 +8325,7 @@
         "evidence/30/template_reuse/"
       ],
       "remaining_gaps": [
-        "Complete full-density 50-aircraft admission, constrained scheduling, independent validation and authorized display on cold and repeat runs.",
+        "Repeat the released 50-aircraft workload with realistic progress and rosters through SQL Server, acceptance, authenticated display and recovery. Complete remaining lifetime stress and forecast studies.",
         "Verify the 900 second target from first pull and readiness at shift start.",
         "Complete dense trials, search and calibration studies, native kernel decisions and parity, full simulator and scoring experiments.",
         "Physical building and position ownership, remaining specialist work queues and historical scale need independent trials.",

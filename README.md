@@ -4,7 +4,7 @@ FOCUS plans aircraft final assembly across a shared workforce. It assigns qualif
 
 [Try the application](#try-it-on-synthetic-data) · [Explore the dashboard](#explore-the-dashboard) · [Technical optimization and performance](#technical-optimization-and-performance) · [Development status](focus-app/docs/execution/PROGRESS.md)
 
-**December 13, 2026 · Synthetic trials only.** The goal is one run starting 20 minutes before each shift, with a verified plan visible within **15 minutes**. The reduced test with 5,000 jobs on 50 aircraft reached a manager’s browser in 4 minutes 3 seconds. In a separate 50-aircraft trial with 214,697 released jobs, the executable plan passed independent validation in **43 minutes 30 seconds**, including 32 minutes 13 seconds to prepare and verify the inputs. The full-density test has yet to reach an authorized display within 15 minutes.
+**December 13, 2026 · Synthetic trials only.** The goal is one run starting 20 minutes before each shift, with a verified plan visible within **15 minutes**. The reduced test with 5,000 jobs on 50 aircraft reached a manager’s browser in 4 minutes 3 seconds. With 214,697 released jobs across 50 aircraft, both the executable plan and forecast passed independent validation. The executable passed validation in **43 minutes 30 seconds** from first pull. The complete file-backed benchmark took **75 minutes 51 seconds** including fixture setup. This already exceeds the 15-minute target. Publication and display still need testing at this density.
 
 ## How the fleet is planned
 
@@ -84,11 +84,24 @@ Both file-backed runs passed independent executable validation with zero violati
 
 **Preparing and verifying inputs took 74.1% of the released-work run through executable validation.** [Writing the snapshot and reporting tables](focus-app/evidence/30/staggered/README.md#full-50-aircraft-pre-shift-timing) took 515.499 s within promotion. This step and independent replay alone consumed 1,102.913 s, already more than the entire 900-second budget.
 
-- **Released work.** [Replay](focus-app/evidence/30/staggered/50/replay.json) recovered 956,932 dependency edges and 467,005 phases. This profile conservatively leaves every released job open. Peak worker memory reached 4,377 MiB through executable validation. Rust performed 215,268 candidate-start searches. Forecast validation was still pending at this checkpoint.
+- **Released work.** [Replay](focus-app/evidence/30/staggered/50/replay.json) recovered 956,932 dependency edges and 467,005 phases. This profile conservatively leaves every released job open. Peak worker memory reached 4,377 MiB through executable validation. Rust performed 215,268 candidate-start searches for the executable plan.
 - **Upper-volume stress test.** On 50 aircraft with 4,500 baseline and 3,000 rework jobs each, the [validated executable](focus-app/evidence/30/decoder/README.md#executable-final) assigned 90,456 jobs to 2,835 people, preserved 179,544 blocked and counted 105,000 complete. All required checks ran with zero violations. Forty finish dates and costs remained unknown. Peak scheduler memory reached 5,962 MiB. The [sealed run timed out](focus-app/evidence/30/production/50/python.aa2143e.failure.json) during forecast at 7,000 s.
 - **Intermediate check.** [Five aircraft with 37,500 jobs](focus-app/evidence/30/REPORT.md#five-aircraft-at-full-density) passed both independent validations in 860.984 s. Publication and display would still have to fit within the deadline.
 
-**Next measurement.** Time page preparation, writes, synchronization and verification separately on the same released cut. The [28-page trial](focus-app/evidence/30/page_speed/README.md) reduced median writer preparation CPU from 105.970 to 82.938 ms on a fleet sample. It excluded disk writes. Preserve every row, hash and independent check. Then repeat the 50-aircraft SQL test at released-work density through authenticated display, including recovery. A faster scheduler alone cannot bring the measured input path under 900 seconds.
+### What the validated fleet forecast covers
+
+The [completed released-work run](focus-app/evidence/30/staggered/README.md#both-plans-validated-on-50-aircraft) took **4,550.856 seconds** including 21.013 s for fixture setup. Peak worker memory reached 6,030 MiB. Both plans accounted for every released job with zero violations and zero required checks skipped.
+
+| Plan | Jobs placed | Jobs blocked | Named crew | Aircraft with estimated finishes |
+| --- | ---: | ---: | ---: | ---: |
+| Executable | 70,143 | 144,554 | 2,646 | 10 of 50 |
+| Forecast | 202,805 conditional | 11,892 | 2,854 | 45 of 50 conditional |
+
+Parts blocked 31,090 executable jobs directly. Predecessors held up 113,464 others. All 50 aircraft had a daily rate. Of 45 conditional finishes, 29 were late, with a combined **$10.79 million** in simulated penalties. Five aircraft still had unknown finishes and costs, so the fleet total remains unknown.
+
+The forecast added **1,908.443 seconds** including independent validation. It was the longest planning step. Rust performed another 628,765 start searches. Both plans exceeded the configured 30-second first-pass budget. These tests used zero improvement moves and establish no optimality guarantee.
+
+**Next measurement.** Time page preparation, writes, synchronization and verification separately on the same released cut. The [28-page trial](focus-app/evidence/30/page_speed/README.md) reduced median writer preparation CPU from 105.970 to 82.938 ms on a fleet sample. It excluded disk writes. Profile the two forecast passes separately as well. Preserve every row, hash and independent check. Then repeat the 50-aircraft SQL test at released-work density through authenticated display, including recovery. A faster scheduler alone cannot bring the measured input path under 900 seconds.
 
 ### Optimizations and measured effects
 
