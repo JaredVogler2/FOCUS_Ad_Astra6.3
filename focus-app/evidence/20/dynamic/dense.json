@@ -1,0 +1,615 @@
+{
+  "address_space_limit_bytes": 2800000000,
+  "options": {
+    "density": "dense",
+    "lines": 4,
+    "mechanics": 8,
+    "rotate": 0
+  },
+  "result": {
+    "candidate_id": "CND-4ed244e7284a2b86dd59ccf5913f8951575a43f6ca699668e7d2c1c4b43b974a",
+    "continuations": 4,
+    "coverage": {
+      "E_CAPABILITY": {
+        "reason": "",
+        "status": "CHECKED"
+      },
+      "E_COMMITMENT": {
+        "reason": "no accepted assignments to defend at this cut",
+        "status": "VACUOUS"
+      },
+      "E_CS": {
+        "reason": "",
+        "status": "CHECKED"
+      },
+      "E_ECONOMICS": {
+        "reason": "",
+        "status": "CHECKED"
+      },
+      "E_INVENTORY": {
+        "reason": "",
+        "status": "CHECKED"
+      },
+      "E_LINEAGE": {
+        "reason": "",
+        "status": "CHECKED"
+      },
+      "V1": {
+        "reason": "",
+        "status": "CHECKED"
+      },
+      "V2": {
+        "reason": "",
+        "status": "CHECKED"
+      },
+      "V3": {
+        "reason": "",
+        "status": "CHECKED"
+      },
+      "V4": {
+        "reason": "",
+        "status": "CHECKED"
+      },
+      "V5": {
+        "reason": "",
+        "status": "CHECKED"
+      },
+      "V6": {
+        "reason": "tool overlap VACUOUS (no tool source)",
+        "status": "CHECKED"
+      },
+      "V7": {
+        "reason": "",
+        "status": "CHECKED"
+      },
+      "V8": {
+        "reason": "",
+        "status": "CHECKED"
+      },
+      "V9": {
+        "reason": "",
+        "status": "CHECKED"
+      }
+    },
+    "decision_digest": "239794645ce2f6faa8b5230b47901865bc71933b9308a2a3eb5bde0b968c9498",
+    "dependencies": {
+      "completed_to_open": 1781,
+      "completed_to_started": 1370,
+      "cross_line_edges": 0,
+      "job_edges": 67581,
+      "lines_with_started_successor": [
+        1301,
+        1302,
+        1303,
+        1304
+      ],
+      "paired_examples": [
+        {
+          "line": 1304,
+          "other_line": 1301,
+          "other_pred_disposition": "DEFERRED",
+          "other_pred_release": null,
+          "pred_actual_finish": 29879465,
+          "pred_soi": "B-10-03655",
+          "succ_soi": "B-10-04179",
+          "successor_start": 29897239
+        }
+      ],
+      "phase_edges": 82580,
+      "started_before_other_release": 421,
+      "template_edges": 61592
+    },
+    "economics": {
+      "known_subtotal_cents": {
+        "den": 45,
+        "num": 1841390852
+      },
+      "lines": [
+        {
+          "cs744_unload": "2026-11-11",
+          "customer": "QR",
+          "daily_cents": {
+            "den": 11,
+            "num": 70874150
+          },
+          "delay_minutes": null,
+          "due_local": "2026-11-14T00:00:00-05:00",
+          "finish_minute": null,
+          "line": 1301,
+          "model": 10,
+          "operator": "Qatar Airways",
+          "penalty_cents": null,
+          "pricing": "model_estimate",
+          "reason": "COMPLETION_UNKNOWN",
+          "source": "D-36 MODEL_RATE_ESTIMATE 787-10 n=11 cents=70874150/11 sha256=1219fa1eeb7819253a9a0ed2392fccf9cb8f4c902311b33f2fb84b2ff8763e8f"
+        },
+        {
+          "cs744_unload": "2026-11-05",
+          "customer": "UA",
+          "daily_cents": {
+            "den": 1,
+            "num": 7596007
+          },
+          "delay_minutes": null,
+          "due_local": "2026-11-08T00:00:00-05:00",
+          "finish_minute": null,
+          "line": 1302,
+          "model": 9,
+          "operator": "United Airlines",
+          "penalty_cents": null,
+          "pricing": "exact_rate",
+          "reason": "COMPLETION_UNKNOWN",
+          "source": "airline_economic_proxy.csv sha256=1219fa1eeb7819253a9a0ed2392fccf9cb8f4c902311b33f2fb84b2ff8763e8f; operator=United Airlines"
+        },
+        {
+          "cs744_unload": "2026-10-31",
+          "customer": "TK",
+          "daily_cents": {
+            "den": 31,
+            "num": 155363442
+          },
+          "delay_minutes": null,
+          "due_local": "2026-11-03T00:00:00-05:00",
+          "finish_minute": null,
+          "line": 1303,
+          "model": 8,
+          "operator": "Turkish Airlines",
+          "penalty_cents": null,
+          "pricing": "model_estimate",
+          "reason": "COMPLETION_UNKNOWN",
+          "source": "D-36 MODEL_RATE_ESTIMATE 787-8 n=31 cents=155363442/31 sha256=1219fa1eeb7819253a9a0ed2392fccf9cb8f4c902311b33f2fb84b2ff8763e8f"
+        },
+        {
+          "cs744_unload": "2026-10-27",
+          "customer": "KE",
+          "daily_cents": {
+            "den": 1,
+            "num": 5402944
+          },
+          "delay_minutes": 10906,
+          "due_local": "2026-10-30T00:00:00-04:00",
+          "finish_minute": 29899786,
+          "line": 1304,
+          "model": 10,
+          "operator": "Korean Air",
+          "penalty_cents": {
+            "den": 45,
+            "num": 1841390852
+          },
+          "pricing": "exact_rate",
+          "reason": null,
+          "source": "airline_economic_proxy.csv sha256=1219fa1eeb7819253a9a0ed2392fccf9cb8f4c902311b33f2fb84b2ff8763e8f; operator=Korean Air"
+        }
+      ],
+      "model_estimates": 2,
+      "unknown_completions": 3
+    },
+    "final": "VAL-8e2fc773faca08872c1cd810f09c2880fb7355013a49ba8b3faf8f65ae0c35cf",
+    "gaps": {
+      "ASSUMED_PLANNING_TERM": 4,
+      "ATTENDANCE_FEED_EMPTY": 1,
+      "IP_HOLD_UNKNOWN_LOCATION": 3,
+      "MODEL_RATE_ESTIMATE": 2,
+      "PART_CONDITIONAL": 1,
+      "PART_NOT_RECEIVED": 1,
+      "STATUS_ON_HOLD": 1
+    },
+    "historical": {
+      "baseline": 9002,
+      "repair": 6011
+    },
+    "inventory": {
+      "aircraft_specific_repairs": 12000,
+      "assignment_examples": {
+        "700": {
+          "end": "2026-10-28T03:45:00Z",
+          "line": 1301,
+          "people": [
+            "FX-D3-001"
+          ],
+          "soi": "B-10-00616",
+          "start": "2026-10-28T03:15:00Z",
+          "team": "PROD-D"
+        }
+      },
+      "assignments": 9025,
+      "blocked_reasons": {
+        "PART_NOT_RECEIVED": 1,
+        "STATUS_ON_HOLD": 1
+      },
+      "by_phase": {
+        "FINAL_QA": 3,
+        "WORK": 9022
+      },
+      "by_team_and_shift": {
+        "PROD-A/1": 761,
+        "PROD-A/2": 793,
+        "PROD-A/3": 689,
+        "PROD-B/1": 776,
+        "PROD-B/2": 786,
+        "PROD-B/3": 720,
+        "PROD-C/1": 748,
+        "PROD-C/2": 779,
+        "PROD-C/3": 691,
+        "PROD-D/1": 786,
+        "PROD-D/2": 764,
+        "PROD-D/3": 729,
+        "QA/1": 1,
+        "QA/3": 2
+      },
+      "common_definitions_by_model_total": 13500,
+      "deferred_reasons": {
+        "NOT_PLACEABLE": 1,
+        "NO_ELIGIBLE_SHIFT": 2,
+        "NO_FEASIBLE_PLACEMENT": 2520,
+        "PREDECESSOR_UNPLACED": 12975
+      },
+      "dispositions": {
+        "BLOCKED": 2,
+        "DEFERRED": 7743,
+        "SCHEDULED": 7242,
+        "VERIFIED_COMPLETE": 15013
+      },
+      "edge_counts": {
+        "REWORK_INJECTED": 5989,
+        "SOURCE_PNET": 61592
+      },
+      "injected_rework_edges": 5989,
+      "inventory": {
+        "AdmittedJobs": 29999,
+        "BlockedJobs": 1,
+        "CensusAircraft": 4,
+        "CensusJobs": 30000,
+        "ExcludedJobs": 0,
+        "QuarantinedJobs": 0
+      },
+      "named_synthetic_workers": 90,
+      "station_counts": {
+        "700": {
+          "DEFERRED": 923,
+          "SCHEDULED": 24,
+          "VERIFIED_COMPLETE": 6553,
+          "assignments": 30,
+          "baseline": 4500,
+          "jobs_starting_segments_after_unload": 20,
+          "rework": 3000
+        },
+        "9901": {
+          "DEFERRED": 1569,
+          "SCHEDULED": 1232,
+          "VERIFIED_COMPLETE": 4699,
+          "assignments": 1535,
+          "baseline": 4500,
+          "jobs_starting_segments_after_unload": 1083,
+          "rework": 3000
+        },
+        "9902": {
+          "DEFERRED": 1519,
+          "SCHEDULED": 3167,
+          "VERIFIED_COMPLETE": 2814,
+          "assignments": 3965,
+          "baseline": 4500,
+          "jobs_starting_segments_after_unload": 1561,
+          "rework": 3000
+        },
+        "9903": {
+          "BLOCKED": 2,
+          "DEFERRED": 3732,
+          "SCHEDULED": 2819,
+          "VERIFIED_COMPLETE": 947,
+          "assignments": 3495,
+          "baseline": 4500,
+          "jobs_starting_segments_after_unload": 2798,
+          "rework": 3000
+        }
+      }
+    },
+    "lines": [
+      {
+        "age": 2,
+        "counts": {
+          "AVAILABLE": 6571,
+          "COMPLETE": 928,
+          "IN WORK": 1,
+          "baseline": 4500,
+          "rework": 3000
+        },
+        "line": 1301,
+        "position": "0"
+      },
+      {
+        "age": 6,
+        "counts": {
+          "AVAILABLE": 4675,
+          "COMPLETE": 2824,
+          "IN WORK": 1,
+          "baseline": 4500,
+          "rework": 3000
+        },
+        "line": 1302,
+        "position": "1"
+      },
+      {
+        "age": 10,
+        "counts": {
+          "AVAILABLE": 2809,
+          "COMPLETE": 4689,
+          "IN WORK": 1,
+          "ON HOLD": 1,
+          "baseline": 4500,
+          "rework": 3000
+        },
+        "line": 1303,
+        "position": "2"
+      },
+      {
+        "age": 14,
+        "counts": {
+          "AVAILABLE": 927,
+          "COMPLETE": 6572,
+          "IN WORK": 1,
+          "baseline": 4500,
+          "rework": 3000
+        },
+        "line": 1304,
+        "position": "3"
+      }
+    ],
+    "membership_sha": "d06aa100091cf80e8c8b35b633a7bce3f201cc40db3ec8825a5838f76d4d1f65",
+    "plan_sha": "4ed244e7284a2b86dd59ccf5913f8951575a43f6ca699668e7d2c1c4b43b974a",
+    "rechecked": true,
+    "remaining_minutes": 115,
+    "required_skips": 0,
+    "resources": {
+      "all_open_person_minutes": {
+        "PROD-A": 258735,
+        "PROD-B": 260123,
+        "PROD-C": 250372,
+        "PROD-D": 258916,
+        "QA": 315
+      },
+      "all_shifts_ceiling": {
+        "PROD-A": 157350,
+        "PROD-B": 157350,
+        "PROD-C": 157350,
+        "PROD-D": 157350,
+        "QA": 78675
+      },
+      "max_lines_per_worker": 4,
+      "per_shift_roster": {
+        "PROD-A": {
+          "activation_cap": 6,
+          "rostered": 8
+        },
+        "PROD-B": {
+          "activation_cap": 6,
+          "rostered": 8
+        },
+        "PROD-C": {
+          "activation_cap": 6,
+          "rostered": 8
+        },
+        "PROD-D": {
+          "activation_cap": 6,
+          "rostered": 8
+        },
+        "QA": {
+          "activation_cap": 3,
+          "rostered": 4
+        }
+      },
+      "workers_across_lines": 80
+    },
+    "retained": [
+      "CND-05910eba622e7d232e978b160445825aae3967ae8c9aeeb7bba8ee797008194e",
+      "CND-fd254fc736f77532538c00052dfd78948eb887a68674357d8ee3f6978db3c0b3"
+    ],
+    "search": {
+      "budget_seconds": 30,
+      "engine": {
+        "available": true,
+        "reason": null,
+        "requested": "python",
+        "used": "python"
+      },
+      "first_pass_ms": 100688,
+      "max_moves": 0,
+      "mode": "FULL_SOLVE",
+      "stop_reason": "MOVE_LIMIT",
+      "warnings": [
+        "FIRST_PASS_OVER_BUDGET"
+      ]
+    },
+    "validated": 2,
+    "violations": 0,
+    "windows": [
+      {
+        "lines": [
+          1304
+        ],
+        "workdays_by_position": [
+          [
+            "2026-10-07",
+            "2026-10-08",
+            "2026-10-09",
+            "2026-10-12"
+          ],
+          [
+            "2026-10-13",
+            "2026-10-14",
+            "2026-10-15",
+            "2026-10-16"
+          ],
+          [
+            "2026-10-19",
+            "2026-10-20",
+            "2026-10-21",
+            "2026-10-22"
+          ],
+          [
+            "2026-10-23",
+            "2026-10-24",
+            "2026-10-26",
+            "2026-10-27"
+          ]
+        ]
+      },
+      {
+        "lines": [
+          1303
+        ],
+        "workdays_by_position": [
+          [
+            "2026-10-13",
+            "2026-10-14",
+            "2026-10-15",
+            "2026-10-16"
+          ],
+          [
+            "2026-10-19",
+            "2026-10-20",
+            "2026-10-21",
+            "2026-10-22"
+          ],
+          [
+            "2026-10-23",
+            "2026-10-24",
+            "2026-10-26",
+            "2026-10-27"
+          ],
+          [
+            "2026-10-28",
+            "2026-10-29",
+            "2026-10-30",
+            "2026-10-31"
+          ]
+        ]
+      },
+      {
+        "lines": [
+          1302
+        ],
+        "workdays_by_position": [
+          [
+            "2026-10-19",
+            "2026-10-20",
+            "2026-10-21",
+            "2026-10-22"
+          ],
+          [
+            "2026-10-23",
+            "2026-10-24",
+            "2026-10-26",
+            "2026-10-27"
+          ],
+          [
+            "2026-10-28",
+            "2026-10-29",
+            "2026-10-30",
+            "2026-10-31"
+          ],
+          [
+            "2026-11-01",
+            "2026-11-03",
+            "2026-11-04",
+            "2026-11-05"
+          ]
+        ]
+      },
+      {
+        "lines": [
+          1301
+        ],
+        "workdays_by_position": [
+          [
+            "2026-10-23",
+            "2026-10-24",
+            "2026-10-26",
+            "2026-10-27"
+          ],
+          [
+            "2026-10-28",
+            "2026-10-29",
+            "2026-10-30",
+            "2026-10-31"
+          ],
+          [
+            "2026-11-01",
+            "2026-11-03",
+            "2026-11-04",
+            "2026-11-05"
+          ],
+          [
+            "2026-11-06",
+            "2026-11-09",
+            "2026-11-10",
+            "2026-11-11"
+          ]
+        ]
+      }
+    ]
+  },
+  "source": {
+    "cutoff": "2026-10-26T09:40:00Z",
+    "datasets": 46,
+    "policy_id": "POL-437ee4aab6459a985d31c929e8c87943efee90a2827ad8931b4e8e8d26ee79cb",
+    "snapshot_id": "SNP-dd16f7525b00f11e05767ce88661b59cc0ab6113101f62232076f3ccb1d3fd9e",
+    "source_fixture_bytes": 58063977,
+    "source_manifest_sha": "3afc7f98a3638d34ed9cbe0686cbcd089b30f72e5215df306847ea83c2611bad",
+    "source_run_id": "RUN-b31993ea7252d7d5e17f9999602ace4c4980f4dd6a5afceb1becc6a1633eac64",
+    "v1_bytes": 349565800
+  },
+  "synthetic": true,
+  "timing": {
+    "acquire_admit": {
+      "cpu_ms": 238130,
+      "peak_kib": 1966348,
+      "wall_ms": 306116
+    },
+    "audit": {
+      "cpu_ms": 1697,
+      "peak_kib": 1966348,
+      "wall_ms": 1736
+    },
+    "engine_and_solve": {
+      "cpu_ms": 110938,
+      "peak_kib": 1966348,
+      "wall_ms": 114234
+    },
+    "generate_and_write_fixture": {
+      "cpu_ms": 7443,
+      "peak_kib": 174204,
+      "wall_ms": 7614
+    },
+    "independent_recheck": {
+      "cpu_ms": 7806,
+      "peak_kib": 1966348,
+      "wall_ms": 11215
+    },
+    "scoped_replay": {
+      "cpu_ms": 57561,
+      "peak_kib": 1966348,
+      "wall_ms": 59763
+    }
+  },
+  "workload": {
+    "baseline_tasks": 4500,
+    "network": "interwoven",
+    "open_rework_percent": 100,
+    "position_weights": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "rework_tasks": 3000,
+    "seed": 2601027,
+    "station_hints": [
+      "700",
+      null,
+      null,
+      null
+    ],
+    "workdays_per_position": 4
+  }
+}

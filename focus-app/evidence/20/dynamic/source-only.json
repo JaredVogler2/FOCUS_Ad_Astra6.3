@@ -1,0 +1,709 @@
+{
+  "cutoff": "2026-10-26T09:40:00Z",
+  "files": {
+    "actual_labor": {
+      "bytes": 334,
+      "rows": 0,
+      "sha256": "f7b48e102a17ff105ee319add4744b4380edf15b076804de022de7404d3048bd"
+    },
+    "attendance_shift": {
+      "bytes": 16919,
+      "rows": 108,
+      "sha256": "02826fa8a3c3830f5caae82a68d87dd9159b6f3a67961fe36013367602666ea6"
+    },
+    "availability_exceptions": {
+      "bytes": 416,
+      "rows": 0,
+      "sha256": "326c14d787edfb782e9bb710fc05f856f299154c93e6359f42a7ea1b12f27b95"
+    },
+    "buyoff_plan": {
+      "bytes": 107604296,
+      "rows": 375000,
+      "sha256": "9a073ed1d1ed14d712921e4d3fb9e1c9b313681dc9069be633f9dbe2cf2ff619"
+    },
+    "carry_in": {
+      "bytes": 318,
+      "rows": 0,
+      "sha256": "23bf80abc9572bd9e4c1570909950bd78a8d5444a3b2ac3188833d39095d9815"
+    },
+    "cday_op_plan": {
+      "bytes": 531702,
+      "rows": 2700,
+      "sha256": "6c9803298082fe3f1b912a49f6eb16beded12d246ef9513f90785d3f04716a01"
+    },
+    "cert_course_map": {
+      "bytes": 281,
+      "rows": 0,
+      "sha256": "2db5a0312493bead647f30bfbbbec9cc0442d8352f4e6ae4ccc8e77a70c748b4"
+    },
+    "cert_eligibility_matrix": {
+      "bytes": 347,
+      "rows": 0,
+      "sha256": "18d8388cf767dd9f5dc793e386b1bcaf10e1e456970798f3a1904fc62dce8aea"
+    },
+    "clock_observations": {
+      "bytes": 401,
+      "rows": 0,
+      "sha256": "3d87b1c4066fa0190e26845590af60da0146d51cf8b4eb6497d5060c0c12f726"
+    },
+    "cs_windows": {
+      "bytes": 70617,
+      "rows": 250,
+      "sha256": "b28df5855f348234d6a355e31e7116148531fbc030da78ffabdea85ba1bcffb2"
+    },
+    "dept_team_skill_ref": {
+      "bytes": 285,
+      "rows": 0,
+      "sha256": "0c11037911f9b6c22861e48471ffc1c9038f222e777962ff164b06475e53b464"
+    },
+    "duration_episodes": {
+      "bytes": 128217,
+      "rows": 360,
+      "sha256": "2773d18ebca34e8fa75dbccebaaf9061b1045b2b7548bcbb5eab7045bd84c5cc"
+    },
+    "econ_aircraft_mapping": {
+      "bytes": 18089,
+      "rows": 50,
+      "sha256": "8d90c3fcdd5cd366b00dfd6b9980181e2c7caf63f5ed0bf2213a152406cff6a3"
+    },
+    "econ_contract_assignment": {
+      "bytes": 401,
+      "rows": 0,
+      "sha256": "4286bd73bc5d161ba926f339f844003ef68448c70567f1d0fbff7f92902044ae"
+    },
+    "econ_customer_operator": {
+      "bytes": 2596,
+      "rows": 12,
+      "sha256": "71f427520eefd204b54edb61896604852aacae79b575425e0ad7465b448edd2a"
+    },
+    "econ_liability_checkpoint": {
+      "bytes": 390,
+      "rows": 0,
+      "sha256": "2256235c5da84fbe57284fc8838711dc4864ad5be0e816a1f1c1b0e50078747f"
+    },
+    "econ_mapping_revision": {
+      "bytes": 1062,
+      "rows": 1,
+      "sha256": "318d082d32fdb075f0caced95dc10135d1260d8325089cf44ca5ed9b72b8ee61"
+    },
+    "econ_original_sale_basis": {
+      "bytes": 364,
+      "rows": 0,
+      "sha256": "4c89961b3441536e50b991a82ccdf84a1e7b41d30a5de284c241229fb2812ca6"
+    },
+    "econ_rate_table": {
+      "bytes": 41706,
+      "rows": 94,
+      "sha256": "30c12137fc5f39911bb4b9478a453b6dd168c5257d91fd07a5b9753e3ad43114"
+    },
+    "econ_scenario": {
+      "bytes": 817,
+      "rows": 1,
+      "sha256": "36704bfc742ba61984dbb99819fbbc61b8227b6c1068c544a2b6b08d28a686fd"
+    },
+    "econ_term": {
+      "bytes": 18949,
+      "rows": 26,
+      "sha256": "942ac915ba6bfc1f9655aa6c64ca818a53356c83a11832a652ac5797a69456e2"
+    },
+    "etracs_active": {
+      "bytes": 787,
+      "rows": 2,
+      "sha256": "09d3a171f7eb43ca805e32d959c8ddc999a5f9a1e35bfce8a714ed3be5ddcb4b"
+    },
+    "etracs_history": {
+      "bytes": 313,
+      "rows": 0,
+      "sha256": "2f80dfe6c974661e447b074fba81415b443c55179b1130c3c27efbcbeadaeda9"
+    },
+    "flow_budget": {
+      "bytes": 115716263,
+      "rows": 375000,
+      "sha256": "4c8da51754131a0d8f001f3e8308823195d64d677874991b7161eb23bd558ff0"
+    },
+    "holding_events": {
+      "bytes": 364,
+      "rows": 0,
+      "sha256": "1326ccb3c17c9a2327157c76ab8abd25c6dd686503dd88148c9e5da3cde235d9"
+    },
+    "inspection_counts": {
+      "bytes": 438,
+      "rows": 0,
+      "sha256": "b679c92596aed1d81ff4775f5d4d72cffddca36e8a3fda0cbabb34e03874772a"
+    },
+    "inspection_holds": {
+      "bytes": 13989,
+      "rows": 100,
+      "sha256": "7d3423aeab729fd9bd8e632b4689be05006a6fc6f4eb2ebf0db2ffa0d8b06746"
+    },
+    "inspection_standards": {
+      "bytes": 391,
+      "rows": 1,
+      "sha256": "ba576d494186fc3a727a49b04856569285704f6911685bca31057a51382c96ce"
+    },
+    "labor_shift": {
+      "bytes": 313,
+      "rows": 0,
+      "sha256": "e2b7fc1403ca1fba0c8c9d4a0538b41e3ef3b6462a2f3db4cfe0a32fdc5f04b9"
+    },
+    "master_task_list": {
+      "bytes": 174155781,
+      "rows": 375000,
+      "sha256": "5e9b3d4d781657327e4e397ce87f9031dc2e80f7eb89d17dbab20b8c868da1a1"
+    },
+    "mech_team_inferred": {
+      "bytes": 271,
+      "rows": 0,
+      "sha256": "7c18293824a6f63dd15f6ecbc29bdc3494c6fc984a9c463c2971576471aeef7f"
+    },
+    "mechanic_certs": {
+      "bytes": 28378,
+      "rows": 180,
+      "sha256": "a8462d87321bd42d842004d8938ebc1681146ab31124b9550f561c829e72f663"
+    },
+    "neo_graph_rework": {
+      "bytes": 20382256,
+      "rows": 150000,
+      "sha256": "ed232595b5436f3d4266ea0aa0f7098c1c66642fc3e1f94fdfe74808d7a89fe5"
+    },
+    "ot_authorizations": {
+      "bytes": 316,
+      "rows": 0,
+      "sha256": "048a809598085522e178e4a9e563c75957fcd136bb94f5aa84492f7f8f5f5696"
+    },
+    "part_events": {
+      "bytes": 575,
+      "rows": 1,
+      "sha256": "539cbb1a82b5f982126d10cba63d4ec08921c07840530e43e0803fb7ee0b5c5d"
+    },
+    "people_directory": {
+      "bytes": 271,
+      "rows": 0,
+      "sha256": "403dd77be4da19750e3590595b8c1af6ccbf7cc2e7d4e331fe27211faaad8577"
+    },
+    "person_team_map": {
+      "bytes": 28395,
+      "rows": 108,
+      "sha256": "5b2e7ce4b9295c92ff413af1db5c4e018daaf2d9cc2a47667f6d4dabf105901c"
+    },
+    "pnet_dag": {
+      "bytes": 12820491,
+      "rows": 46227,
+      "sha256": "a9276fabcf65a40b534d5537842642f0b740b0077fe40264faaa8a7c51282eb0"
+    },
+    "requirement_alternatives": {
+      "bytes": 303,
+      "rows": 0,
+      "sha256": "f46899d95aa99f61023f9418e6af054f3618bb17dfc28fff014077c419225a70"
+    },
+    "requirement_census": {
+      "bytes": 299,
+      "rows": 0,
+      "sha256": "8dfa9e27cae52caa9ffdc52cf64db2b6ee2057c014e1dae8729e37b2c9a2fc81"
+    },
+    "rework_classification": {
+      "bytes": 22701327,
+      "rows": 150000,
+      "sha256": "9e3191d0d9d54d0da45ee56a6fba9e8f9613116cbfe1d884ce8c5bcce2d8d6f5"
+    },
+    "scope_receipt": {
+      "bytes": 6757,
+      "rows": 51,
+      "sha256": "81c74467982a4979dcf789d13b19ad82923529672bef8ce69a9cf04ae6d14d2f"
+    },
+    "shift_roster": {
+      "bytes": 20170,
+      "rows": 108,
+      "sha256": "cbd139868e96978603709da6a9bccf67adf0c10a11dc0727c28dca89da92632f"
+    },
+    "soi_cert_requirements": {
+      "bytes": 119803299,
+      "rows": 750000,
+      "sha256": "4983a636b9cbdf055a00da72e4e432825b0782fa014c400626002c0697acd085"
+    },
+    "work_progress": {
+      "bytes": 7086,
+      "rows": 38,
+      "sha256": "7ff254b520bc6369fce0c0738c80fb29868aa0ffff242679ef7907a84e1ae2e2"
+    }
+  },
+  "fixture_bytes": 574127340,
+  "lines": [
+    {
+      "line": 1301,
+      "model": 10,
+      "status": {
+        "AVAILABLE": 6571,
+        "COMPLETE": 928,
+        "IN WORK": 1
+      }
+    },
+    {
+      "line": 1302,
+      "model": 9,
+      "status": {
+        "AVAILABLE": 4675,
+        "COMPLETE": 2824,
+        "IN WORK": 1
+      }
+    },
+    {
+      "line": 1303,
+      "model": 8,
+      "status": {
+        "AVAILABLE": 2809,
+        "COMPLETE": 4689,
+        "IN WORK": 1,
+        "ON HOLD": 1
+      }
+    },
+    {
+      "line": 1304,
+      "model": 10,
+      "status": {
+        "AVAILABLE": 927,
+        "COMPLETE": 6572,
+        "IN WORK": 1
+      }
+    },
+    {
+      "line": 1305,
+      "model": 9,
+      "status": {
+        "AVAILABLE": 7021,
+        "COMPLETE": 478,
+        "IN WORK": 1
+      }
+    },
+    {
+      "line": 1306,
+      "model": 8,
+      "status": {
+        "AVAILABLE": 5158,
+        "COMPLETE": 2341,
+        "IN WORK": 1
+      }
+    },
+    {
+      "line": 1307,
+      "model": 10,
+      "status": {
+        "AVAILABLE": 3294,
+        "COMPLETE": 4205,
+        "IN WORK": 1
+      }
+    },
+    {
+      "line": 1308,
+      "model": 9,
+      "status": {
+        "AVAILABLE": 1412,
+        "COMPLETE": 6087,
+        "IN WORK": 1
+      }
+    },
+    {
+      "line": 1309,
+      "model": 8,
+      "status": {
+        "AVAILABLE": 6098,
+        "COMPLETE": 1401,
+        "IN WORK": 1
+      }
+    },
+    {
+      "line": 1310,
+      "model": 10,
+      "status": {
+        "AVAILABLE": 4224,
+        "COMPLETE": 3275,
+        "IN WORK": 1
+      }
+    },
+    {
+      "line": 1311,
+      "model": 9,
+      "status": {
+        "AVAILABLE": 2367,
+        "COMPLETE": 5132,
+        "IN WORK": 1
+      }
+    },
+    {
+      "line": 1312,
+      "model": 8,
+      "status": {
+        "AVAILABLE": 467,
+        "COMPLETE": 7032,
+        "IN WORK": 1
+      }
+    },
+    {
+      "line": 1313,
+      "model": 10,
+      "status": {
+        "AVAILABLE": 7500
+      }
+    },
+    {
+      "line": 1314,
+      "model": 9,
+      "status": {
+        "AVAILABLE": 5625,
+        "COMPLETE": 1875
+      }
+    },
+    {
+      "line": 1315,
+      "model": 8,
+      "status": {
+        "AVAILABLE": 3750,
+        "COMPLETE": 3750
+      }
+    },
+    {
+      "line": 1316,
+      "model": 10,
+      "status": {
+        "AVAILABLE": 1875,
+        "COMPLETE": 5625
+      }
+    },
+    {
+      "line": 1317,
+      "model": 9,
+      "status": {
+        "AVAILABLE": 6577,
+        "COMPLETE": 922,
+        "IN WORK": 1
+      }
+    },
+    {
+      "line": 1318,
+      "model": 8,
+      "status": {
+        "AVAILABLE": 4680,
+        "COMPLETE": 2819,
+        "IN WORK": 1
+      }
+    },
+    {
+      "line": 1319,
+      "model": 10,
+      "status": {
+        "AVAILABLE": 2802,
+        "COMPLETE": 4697,
+        "IN WORK": 1
+      }
+    },
+    {
+      "line": 1320,
+      "model": 9,
+      "status": {
+        "AVAILABLE": 922,
+        "COMPLETE": 6577,
+        "IN WORK": 1
+      }
+    },
+    {
+      "line": 1321,
+      "model": 8,
+      "status": {
+        "AVAILABLE": 7040,
+        "COMPLETE": 459,
+        "IN WORK": 1
+      }
+    },
+    {
+      "line": 1322,
+      "model": 10,
+      "status": {
+        "AVAILABLE": 5164,
+        "COMPLETE": 2335,
+        "IN WORK": 1
+      }
+    },
+    {
+      "line": 1323,
+      "model": 9,
+      "status": {
+        "AVAILABLE": 3289,
+        "COMPLETE": 4210,
+        "IN WORK": 1
+      }
+    },
+    {
+      "line": 1324,
+      "model": 8,
+      "status": {
+        "AVAILABLE": 1424,
+        "COMPLETE": 6075,
+        "IN WORK": 1
+      }
+    },
+    {
+      "line": 1325,
+      "model": 10,
+      "status": {
+        "AVAILABLE": 6105,
+        "COMPLETE": 1394,
+        "IN WORK": 1
+      }
+    },
+    {
+      "line": 1326,
+      "model": 9,
+      "status": {
+        "AVAILABLE": 4210,
+        "COMPLETE": 3289,
+        "IN WORK": 1
+      }
+    },
+    {
+      "line": 1327,
+      "model": 8,
+      "status": {
+        "AVAILABLE": 2336,
+        "COMPLETE": 5163,
+        "IN WORK": 1
+      }
+    },
+    {
+      "line": 1328,
+      "model": 10,
+      "status": {
+        "AVAILABLE": 465,
+        "COMPLETE": 7034,
+        "IN WORK": 1
+      }
+    },
+    {
+      "line": 1329,
+      "model": 9,
+      "status": {
+        "AVAILABLE": 7500
+      }
+    },
+    {
+      "line": 1330,
+      "model": 8,
+      "status": {
+        "AVAILABLE": 5625,
+        "COMPLETE": 1875
+      }
+    },
+    {
+      "line": 1331,
+      "model": 10,
+      "status": {
+        "AVAILABLE": 3750,
+        "COMPLETE": 3750
+      }
+    },
+    {
+      "line": 1332,
+      "model": 9,
+      "status": {
+        "AVAILABLE": 1875,
+        "COMPLETE": 5625
+      }
+    },
+    {
+      "line": 1333,
+      "model": 8,
+      "status": {
+        "AVAILABLE": 6586,
+        "COMPLETE": 913,
+        "IN WORK": 1
+      }
+    },
+    {
+      "line": 1334,
+      "model": 10,
+      "status": {
+        "AVAILABLE": 4665,
+        "COMPLETE": 2834,
+        "IN WORK": 1
+      }
+    },
+    {
+      "line": 1335,
+      "model": 9,
+      "status": {
+        "AVAILABLE": 2798,
+        "COMPLETE": 4701,
+        "IN WORK": 1
+      }
+    },
+    {
+      "line": 1336,
+      "model": 8,
+      "status": {
+        "AVAILABLE": 929,
+        "COMPLETE": 6570,
+        "IN WORK": 1
+      }
+    },
+    {
+      "line": 1337,
+      "model": 10,
+      "status": {
+        "AVAILABLE": 7018,
+        "COMPLETE": 481,
+        "IN WORK": 1
+      }
+    },
+    {
+      "line": 1338,
+      "model": 9,
+      "status": {
+        "AVAILABLE": 5137,
+        "COMPLETE": 2362,
+        "IN WORK": 1
+      }
+    },
+    {
+      "line": 1339,
+      "model": 8,
+      "status": {
+        "AVAILABLE": 3267,
+        "COMPLETE": 4232,
+        "IN WORK": 1
+      }
+    },
+    {
+      "line": 1340,
+      "model": 10,
+      "status": {
+        "AVAILABLE": 1383,
+        "COMPLETE": 6116,
+        "IN WORK": 1
+      }
+    },
+    {
+      "line": 1341,
+      "model": 9,
+      "status": {
+        "AVAILABLE": 6077,
+        "COMPLETE": 1422,
+        "IN WORK": 1
+      }
+    },
+    {
+      "line": 1342,
+      "model": 8,
+      "status": {
+        "AVAILABLE": 4225,
+        "COMPLETE": 3274,
+        "IN WORK": 1
+      }
+    },
+    {
+      "line": 1343,
+      "model": 10,
+      "status": {
+        "AVAILABLE": 2343,
+        "COMPLETE": 5156,
+        "IN WORK": 1
+      }
+    },
+    {
+      "line": 1344,
+      "model": 9,
+      "status": {
+        "AVAILABLE": 476,
+        "COMPLETE": 7023,
+        "IN WORK": 1
+      }
+    },
+    {
+      "line": 1345,
+      "model": 8,
+      "status": {
+        "AVAILABLE": 7500
+      }
+    },
+    {
+      "line": 1346,
+      "model": 10,
+      "status": {
+        "AVAILABLE": 5625,
+        "COMPLETE": 1875
+      }
+    },
+    {
+      "line": 1347,
+      "model": 9,
+      "status": {
+        "AVAILABLE": 3750,
+        "COMPLETE": 3750
+      }
+    },
+    {
+      "line": 1348,
+      "model": 8,
+      "status": {
+        "AVAILABLE": 1875,
+        "COMPLETE": 5625
+      }
+    },
+    {
+      "line": 1349,
+      "model": 10,
+      "status": {
+        "AVAILABLE": 6567,
+        "COMPLETE": 932,
+        "IN WORK": 1
+      }
+    },
+    {
+      "line": 1350,
+      "model": 9,
+      "status": {
+        "AVAILABLE": 4674,
+        "COMPLETE": 2825,
+        "IN WORK": 1
+      }
+    }
+  ],
+  "measurement": {
+    "cpu_ms": 26378,
+    "peak_kib": 55676,
+    "wall_ms": 26982
+  },
+  "options": {
+    "compare": false,
+    "density": "dense",
+    "lines": 50,
+    "mechanics": 8,
+    "rotate": 0
+  },
+  "profile": {
+    "baseline_tasks": 4500,
+    "network": "interwoven",
+    "open_rework_percent": 100,
+    "position_weights": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "rework_tasks": 3000,
+    "seed": 2601027,
+    "station_hints": [
+      "700",
+      null,
+      null,
+      null
+    ],
+    "workdays_per_position": 4
+  },
+  "reference_exact": null,
+  "statuses": {
+    "AVAILABLE": 202432,
+    "COMPLETE": 172529,
+    "IN WORK": 38,
+    "ON HOLD": 1
+  },
+  "synthetic": true
+}

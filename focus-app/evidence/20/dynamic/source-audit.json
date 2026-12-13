@@ -1,0 +1,91 @@
+{
+  "continuations": {
+    "elapsed_performed": 570,
+    "elapsed_remaining": 1200
+  },
+  "counts": {
+    "baseline": 225000,
+    "closed_baseline": 103519,
+    "closed_repairs": 69010,
+    "open_baseline": 121481,
+    "open_repairs": 80990,
+    "rework": 150000
+  },
+  "cpu_ms": 21933,
+  "file_set_sha": "1b7eb3d4151cdad123f4cb6d544ea538fbfeb1ae7badb15305288a45f9342531",
+  "files_verified": 45,
+  "line_local_edges": {
+    "completed_to_open": 20779,
+    "open_to_open": 407808,
+    "started_with_completed_predecessor": 342003,
+    "template_links": 770451
+  },
+  "model_degrees": {
+    "10": {
+      "edges": 15365,
+      "incoming": {
+        "0": 65,
+        "2": 992,
+        "3": 1379,
+        "4": 1076,
+        "5": 988
+      },
+      "outgoing": {
+        "0": 64,
+        "2": 1136,
+        "3": 1167,
+        "4": 1073,
+        "5": 1060
+      }
+    },
+    "8": {
+      "edges": 15408,
+      "incoming": {
+        "0": 65,
+        "2": 953,
+        "3": 1396,
+        "4": 1116,
+        "5": 970
+      },
+      "outgoing": {
+        "0": 64,
+        "2": 1141,
+        "3": 1130,
+        "4": 1089,
+        "5": 1076
+      }
+    },
+    "9": {
+      "edges": 15454,
+      "incoming": {
+        "0": 65,
+        "2": 953,
+        "3": 1392,
+        "4": 1078,
+        "5": 1012
+      },
+      "outgoing": {
+        "0": 64,
+        "2": 1123,
+        "3": 1106,
+        "4": 1145,
+        "5": 1062
+      }
+    }
+  },
+  "peak_kib": 46460,
+  "positions": {
+    "0": 13,
+    "1": 13,
+    "2": 12,
+    "3": 12
+  },
+  "source_only": true,
+  "statuses": {
+    "AVAILABLE": 202432,
+    "COMPLETE": 172529,
+    "IN WORK": 38,
+    "ON HOLD": 1
+  },
+  "wall_ms": 22518
+}

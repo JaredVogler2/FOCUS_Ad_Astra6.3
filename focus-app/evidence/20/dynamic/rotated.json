@@ -1,0 +1,3014 @@
+{
+  "address_space_limit_bytes": 2800000000,
+  "options": {
+    "density": "reduced",
+    "lines": 50,
+    "mechanics": 8,
+    "rotate": 1
+  },
+  "result": {
+    "candidate_id": "CND-cd9af79bf4f61b98eab983625d40cca968ffae383a16aa6281cc27fe7308f05c",
+    "continuations": 38,
+    "coverage": {
+      "E_CAPABILITY": {
+        "reason": "",
+        "status": "CHECKED"
+      },
+      "E_COMMITMENT": {
+        "reason": "no accepted assignments to defend at this cut",
+        "status": "VACUOUS"
+      },
+      "E_CS": {
+        "reason": "",
+        "status": "CHECKED"
+      },
+      "E_ECONOMICS": {
+        "reason": "",
+        "status": "CHECKED"
+      },
+      "E_INVENTORY": {
+        "reason": "",
+        "status": "CHECKED"
+      },
+      "E_LINEAGE": {
+        "reason": "",
+        "status": "CHECKED"
+      },
+      "V1": {
+        "reason": "",
+        "status": "CHECKED"
+      },
+      "V2": {
+        "reason": "",
+        "status": "CHECKED"
+      },
+      "V3": {
+        "reason": "",
+        "status": "CHECKED"
+      },
+      "V4": {
+        "reason": "",
+        "status": "CHECKED"
+      },
+      "V5": {
+        "reason": "",
+        "status": "CHECKED"
+      },
+      "V6": {
+        "reason": "tool overlap VACUOUS (no tool source)",
+        "status": "CHECKED"
+      },
+      "V7": {
+        "reason": "",
+        "status": "CHECKED"
+      },
+      "V8": {
+        "reason": "",
+        "status": "CHECKED"
+      },
+      "V9": {
+        "reason": "",
+        "status": "CHECKED"
+      }
+    },
+    "decision_digest": "ad38fa2cdd3d067af140f18e5c6bd16f476b6f72b7eda814b26143663fb2861f",
+    "dependencies": {
+      "completed_to_open": 2122,
+      "completed_to_started": 2119,
+      "cross_line_edges": 0,
+      "job_edges": 8960,
+      "lines_with_started_successor": [
+        1302,
+        1303,
+        1304,
+        1305,
+        1306,
+        1307,
+        1308,
+        1309,
+        1310,
+        1311,
+        1312,
+        1314,
+        1315,
+        1316,
+        1317,
+        1318,
+        1319,
+        1320,
+        1321,
+        1322,
+        1323,
+        1324,
+        1325,
+        1326,
+        1327,
+        1328,
+        1330,
+        1331,
+        1332,
+        1333,
+        1334,
+        1335,
+        1336,
+        1337,
+        1338,
+        1339,
+        1340,
+        1341,
+        1342,
+        1343,
+        1344,
+        1346,
+        1347,
+        1348,
+        1349,
+        1350,
+        1351
+      ],
+      "paired_examples": [
+        {
+          "line": 1302,
+          "other_line": 1305,
+          "other_pred_disposition": "SCHEDULED",
+          "other_pred_release": 29888375,
+          "pred_actual_finish": 29876390,
+          "pred_soi": "B-9-00011",
+          "succ_soi": "B-9-00024",
+          "successor_start": 29884005
+        },
+        {
+          "line": 1303,
+          "other_line": 1309,
+          "other_pred_disposition": "SCHEDULED",
+          "other_pred_release": 29887260,
+          "pred_actual_finish": 29873505,
+          "pred_soi": "B-8-00017",
+          "succ_soi": "B-8-00057",
+          "successor_start": 29886119
+        },
+        {
+          "line": 1304,
+          "other_line": 1310,
+          "other_pred_disposition": "SCHEDULED",
+          "other_pred_release": 29885721,
+          "pred_actual_finish": 29873515,
+          "pred_soi": "B-10-00033",
+          "succ_soi": "B-10-00055",
+          "successor_start": 29883637
+        },
+        {
+          "line": 1305,
+          "other_line": 1329,
+          "other_pred_disposition": "SCHEDULED",
+          "other_pred_release": 29889360,
+          "pred_actual_finish": 29880710,
+          "pred_soi": "B-9-00004",
+          "succ_soi": "B-9-00018",
+          "successor_start": 29888099
+        },
+        {
+          "line": 1306,
+          "other_line": 1309,
+          "other_pred_disposition": "SCHEDULED",
+          "other_pred_release": 29889800,
+          "pred_actual_finish": 29879255,
+          "pred_soi": "B-8-00015",
+          "succ_soi": "B-8-00028",
+          "successor_start": 29884515
+        },
+        {
+          "line": 1307,
+          "other_line": 1313,
+          "other_pred_disposition": "SCHEDULED",
+          "other_pred_release": 29890197,
+          "pred_actual_finish": 29876400,
+          "pred_soi": "B-10-00020",
+          "succ_soi": "B-10-00040",
+          "successor_start": 29885216
+        },
+        {
+          "line": 1308,
+          "other_line": 1329,
+          "other_pred_disposition": "SCHEDULED",
+          "other_pred_release": 29889360,
+          "pred_actual_finish": 29857670,
+          "pred_soi": "B-9-00004",
+          "succ_soi": "B-9-00060",
+          "successor_start": 29883659
+        },
+        {
+          "line": 1309,
+          "other_line": 1321,
+          "other_pred_disposition": "SCHEDULED",
+          "other_pred_release": 29886935,
+          "pred_actual_finish": 29880710,
+          "pred_soi": "B-8-00011",
+          "succ_soi": "B-8-00014",
+          "successor_start": 29886824
+        },
+        {
+          "line": 1310,
+          "other_line": 1313,
+          "other_pred_disposition": "SCHEDULED",
+          "other_pred_release": 29889410,
+          "pred_actual_finish": 29879260,
+          "pred_soi": "B-10-00023",
+          "succ_soi": "B-10-00031",
+          "successor_start": 29888759
+        },
+        {
+          "line": 1311,
+          "other_line": 1302,
+          "other_pred_disposition": "SCHEDULED",
+          "other_pred_release": 29886734,
+          "pred_actual_finish": 29879260,
+          "pred_soi": "B-9-00037",
+          "succ_soi": "B-9-00054",
+          "successor_start": 29884715
+        },
+        {
+          "line": 1312,
+          "other_line": 1303,
+          "other_pred_disposition": "SCHEDULED",
+          "other_pred_release": 29885179,
+          "pred_actual_finish": 29876375,
+          "pred_soi": "B-8-00043",
+          "succ_soi": "B-8-00060",
+          "successor_start": 29884257
+        },
+        {
+          "line": 1314,
+          "other_line": 1305,
+          "other_pred_disposition": "SCHEDULED",
+          "other_pred_release": 29886415,
+          "pred_actual_finish": 29877835,
+          "pred_soi": "B-9-00005",
+          "succ_soi": "B-9-00022",
+          "successor_start": 29884367
+        },
+        {
+          "line": 1315,
+          "other_line": 1309,
+          "other_pred_disposition": "SCHEDULED",
+          "other_pred_release": 29887260,
+          "pred_actual_finish": 29876385,
+          "pred_soi": "B-8-00017",
+          "succ_soi": "B-8-00042",
+          "successor_start": 29887106
+        },
+        {
+          "line": 1316,
+          "other_line": 1307,
+          "other_pred_disposition": "SCHEDULED",
+          "other_pred_release": 29885699,
+          "pred_actual_finish": 29880700,
+          "pred_soi": "B-10-00044",
+          "succ_soi": "B-10-00056",
+          "successor_start": 29884005
+        },
+        {
+          "line": 1317,
+          "other_line": 1329,
+          "other_pred_disposition": "SCHEDULED",
+          "other_pred_release": 29889360,
+          "pred_actual_finish": 29879270,
+          "pred_soi": "B-9-00004",
+          "succ_soi": "B-9-00018",
+          "successor_start": 29887106
+        },
+        {
+          "line": 1318,
+          "other_line": 1321,
+          "other_pred_disposition": "SCHEDULED",
+          "other_pred_release": 29885294,
+          "pred_actual_finish": 29876385,
+          "pred_soi": "B-8-00010",
+          "succ_soi": "B-8-00030",
+          "successor_start": 29884436
+        },
+        {
+          "line": 1319,
+          "other_line": 1310,
+          "other_pred_disposition": "SCHEDULED",
+          "other_pred_release": 29888960,
+          "pred_actual_finish": 29879370,
+          "pred_soi": "B-10-00031",
+          "succ_soi": "B-10-00040",
+          "successor_start": 29885002
+        },
+        {
+          "line": 1320,
+          "other_line": 1305,
+          "other_pred_disposition": "SCHEDULED",
+          "other_pred_release": 29886415,
+          "pred_actual_finish": 29857675,
+          "pred_soi": "B-9-00005",
+          "succ_soi": "B-9-00058",
+          "successor_start": 29883562
+        },
+        {
+          "line": 1321,
+          "other_line": 1345,
+          "other_pred_disposition": "SCHEDULED",
+          "other_pred_release": 29885875,
+          "pred_actual_finish": 29880705,
+          "pred_soi": "B-8-00003",
+          "succ_soi": "B-8-00015",
+          "successor_start": 29885366
+        },
+        {
+          "line": 1322,
+          "other_line": 1313,
+          "other_pred_disposition": "SCHEDULED",
+          "other_pred_release": 29890192,
+          "pred_actual_finish": 29880705,
+          "pred_soi": "B-10-00017",
+          "succ_soi": "B-10-00027",
+          "successor_start": 29885445
+        },
+        {
+          "line": 1323,
+          "other_line": 1305,
+          "other_pred_disposition": "SCHEDULED",
+          "other_pred_release": 29888779,
+          "pred_actual_finish": 29873495,
+          "pred_soi": "B-9-00015",
+          "succ_soi": "B-9-00036",
+          "successor_start": 29885564
+        },
+        {
+          "line": 1324,
+          "other_line": 1306,
+          "other_pred_disposition": "SCHEDULED",
+          "other_pred_release": 29892112,
+          "pred_actual_finish": 29876415,
+          "pred_soi": "B-8-00037",
+          "succ_soi": "B-8-00059",
+          "successor_start": 29883889
+        },
+        {
+          "line": 1325,
+          "other_line": 1337,
+          "other_pred_disposition": "SCHEDULED",
+          "other_pred_release": 29885094,
+          "pred_actual_finish": 29880700,
+          "pred_soi": "B-10-00009",
+          "succ_soi": "B-10-00015",
+          "successor_start": 29884935
+        },
+        {
+          "line": 1326,
+          "other_line": 1305,
+          "other_pred_disposition": "SCHEDULED",
+          "other_pred_release": 29887897,
+          "pred_actual_finish": 29879250,
+          "pred_soi": "B-9-00021",
+          "succ_soi": "B-9-00030",
+          "successor_start": 29884436
+        },
+        {
+          "line": 1327,
+          "other_line": 1306,
+          "other_pred_disposition": "SCHEDULED",
+          "other_pred_release": 29895850,
+          "pred_actual_finish": 29877830,
+          "pred_soi": "B-8-00032",
+          "succ_soi": "B-8-00055",
+          "successor_start": 29885135
+        },
+        {
+          "line": 1328,
+          "other_line": 1313,
+          "other_pred_disposition": "SCHEDULED",
+          "other_pred_release": 29891745,
+          "pred_actual_finish": 29867730,
+          "pred_soi": "B-10-00028",
+          "succ_soi": "B-10-00058",
+          "successor_start": 29883759
+        },
+        {
+          "line": 1330,
+          "other_line": 1345,
+          "other_pred_disposition": "SCHEDULED",
+          "other_pred_release": 29886316,
+          "pred_actual_finish": 29876480,
+          "pred_soi": "B-8-00001",
+          "succ_soi": "B-8-00021",
+          "successor_start": 29884867
+        },
+        {
+          "line": 1331,
+          "other_line": 1310,
+          "other_pred_disposition": "SCHEDULED",
+          "other_pred_release": 29888692,
+          "pred_actual_finish": 29880700,
+          "pred_soi": "B-10-00030",
+          "succ_soi": "B-10-00041",
+          "successor_start": 29885344
+        },
+        {
+          "line": 1332,
+          "other_line": 1329,
+          "other_pred_disposition": "SCHEDULED",
+          "other_pred_release": 29887211,
+          "pred_actual_finish": 29863410,
+          "pred_soi": "B-9-00007",
+          "succ_soi": "B-9-00051",
+          "successor_start": 29885047
+        },
+        {
+          "line": 1333,
+          "other_line": 1345,
+          "other_pred_disposition": "SCHEDULED",
+          "other_pred_release": 29889920,
+          "pred_actual_finish": 29879270,
+          "pred_soi": "B-8-00004",
+          "succ_soi": "B-8-00019",
+          "successor_start": 29889832
+        },
+        {
+          "line": 1334,
+          "other_line": 1313,
+          "other_pred_disposition": "SCHEDULED",
+          "other_pred_release": 29890605,
+          "pred_actual_finish": 29879275,
+          "pred_soi": "B-10-00019",
+          "succ_soi": "B-10-00025",
+          "successor_start": 29888450
+        },
+        {
+          "line": 1335,
+          "other_line": 1305,
+          "other_pred_disposition": "SCHEDULED",
+          "other_pred_release": 29888375,
+          "pred_actual_finish": 29867750,
+          "pred_soi": "B-9-00011",
+          "succ_soi": "B-9-00058",
+          "successor_start": 29886569
+        },
+        {
+          "line": 1336,
+          "other_line": 1306,
+          "other_pred_disposition": "SCHEDULED",
+          "other_pred_release": 29893038,
+          "pred_actual_finish": 29876370,
+          "pred_soi": "B-8-00042",
+          "succ_soi": "B-8-00057",
+          "successor_start": 29884194
+        },
+        {
+          "line": 1337,
+          "other_line": 1313,
+          "other_pred_disposition": "SCHEDULED",
+          "other_pred_release": 29890147,
+          "pred_actual_finish": 29880710,
+          "pred_soi": "B-10-00004",
+          "succ_soi": "B-10-00018",
+          "successor_start": 29888459
+        },
+        {
+          "line": 1338,
+          "other_line": 1305,
+          "other_pred_disposition": "SCHEDULED",
+          "other_pred_release": 29890100,
+          "pred_actual_finish": 29880705,
+          "pred_soi": "B-9-00017",
+          "succ_soi": "B-9-00025",
+          "successor_start": 29888325
+        },
+        {
+          "line": 1339,
+          "other_line": 1306,
+          "other_pred_disposition": "SCHEDULED",
+          "other_pred_release": 29895850,
+          "pred_actual_finish": 29880710,
+          "pred_soi": "B-8-00032",
+          "succ_soi": "B-8-00055",
+          "successor_start": 29887910
+        },
+        {
+          "line": 1340,
+          "other_line": 1307,
+          "other_pred_disposition": "SCHEDULED",
+          "other_pred_release": 29885369,
+          "pred_actual_finish": 29876410,
+          "pred_soi": "B-10-00037",
+          "succ_soi": "B-10-00059",
+          "successor_start": 29883495
+        },
+        {
+          "line": 1341,
+          "other_line": 1305,
+          "other_pred_disposition": "SCHEDULED",
+          "other_pred_release": 29886415,
+          "pred_actual_finish": 29879275,
+          "pred_soi": "B-9-00005",
+          "succ_soi": "B-9-00015",
+          "successor_start": 29884935
+        },
+        {
+          "line": 1342,
+          "other_line": 1306,
+          "other_pred_disposition": "SCHEDULED",
+          "other_pred_release": 29887357,
+          "pred_actual_finish": 29879255,
+          "pred_soi": "B-8-00022",
+          "succ_soi": "B-8-00033",
+          "successor_start": 29886945
+        },
+        {
+          "line": 1343,
+          "other_line": 1313,
+          "other_pred_disposition": "SCHEDULED",
+          "other_pred_release": 29891745,
+          "pred_actual_finish": 29876370,
+          "pred_soi": "B-10-00028",
+          "succ_soi": "B-10-00058",
+          "successor_start": 29885032
+        },
+        {
+          "line": 1344,
+          "other_line": 1305,
+          "other_pred_disposition": "SCHEDULED",
+          "other_pred_release": 29886415,
+          "pred_actual_finish": 29856235,
+          "pred_soi": "B-9-00005",
+          "succ_soi": "B-9-00058",
+          "successor_start": 29883829
+        },
+        {
+          "line": 1346,
+          "other_line": 1313,
+          "other_pred_disposition": "SCHEDULED",
+          "other_pred_release": 29887136,
+          "pred_actual_finish": 29877810,
+          "pred_soi": "B-10-00007",
+          "succ_soi": "B-10-00023",
+          "successor_start": 29886809
+        },
+        {
+          "line": 1347,
+          "other_line": 1305,
+          "other_pred_disposition": "SCHEDULED",
+          "other_pred_release": 29890855,
+          "pred_actual_finish": 29879270,
+          "pred_soi": "B-9-00025",
+          "succ_soi": "B-9-00044",
+          "successor_start": 29885368
+        },
+        {
+          "line": 1348,
+          "other_line": 1306,
+          "other_pred_disposition": "SCHEDULED",
+          "other_pred_release": 29891060,
+          "pred_actual_finish": 29874935,
+          "pred_soi": "B-8-00029",
+          "succ_soi": "B-8-00056",
+          "successor_start": 29884398
+        },
+        {
+          "line": 1349,
+          "other_line": 1313,
+          "other_pred_disposition": "SCHEDULED",
+          "other_pred_release": 29890147,
+          "pred_actual_finish": 29879270,
+          "pred_soi": "B-10-00004",
+          "succ_soi": "B-10-00018",
+          "successor_start": 29888459
+        },
+        {
+          "line": 1350,
+          "other_line": 1305,
+          "other_pred_disposition": "SCHEDULED",
+          "other_pred_release": 29885399,
+          "pred_actual_finish": 29876395,
+          "pred_soi": "B-9-00012",
+          "succ_soi": "B-9-00024",
+          "successor_start": 29884369
+        },
+        {
+          "line": 1351,
+          "other_line": 1309,
+          "other_pred_disposition": "SCHEDULED",
+          "other_pred_release": 29889600,
+          "pred_actual_finish": 29873515,
+          "pred_soi": "B-8-00019",
+          "succ_soi": "B-8-00052",
+          "successor_start": 29886375
+        }
+      ],
+      "phase_edges": 11704,
+      "started_before_other_release": 1387,
+      "template_edges": 7935
+    },
+    "economics": {
+      "known_subtotal_cents": {
+        "den": 9,
+        "num": 14351570
+      },
+      "lines": [
+        {
+          "cs744_unload": "2026-11-05",
+          "customer": "UA",
+          "daily_cents": {
+            "den": 1,
+            "num": 7596007
+          },
+          "delay_minutes": null,
+          "due_local": "2026-11-08T00:00:00-05:00",
+          "finish_minute": null,
+          "line": 1302,
+          "model": 9,
+          "operator": "United Airlines",
+          "penalty_cents": null,
+          "pricing": "exact_rate",
+          "reason": "COMPLETION_UNKNOWN",
+          "source": "airline_economic_proxy.csv sha256=1219fa1eeb7819253a9a0ed2392fccf9cb8f4c902311b33f2fb84b2ff8763e8f; operator=United Airlines"
+        },
+        {
+          "cs744_unload": "2026-10-31",
+          "customer": "TK",
+          "daily_cents": {
+            "den": 31,
+            "num": 155363442
+          },
+          "delay_minutes": null,
+          "due_local": "2026-11-03T00:00:00-05:00",
+          "finish_minute": null,
+          "line": 1303,
+          "model": 8,
+          "operator": "Turkish Airlines",
+          "penalty_cents": null,
+          "pricing": "model_estimate",
+          "reason": "COMPLETION_UNKNOWN",
+          "source": "D-36 MODEL_RATE_ESTIMATE 787-8 n=31 cents=155363442/31 sha256=1219fa1eeb7819253a9a0ed2392fccf9cb8f4c902311b33f2fb84b2ff8763e8f"
+        },
+        {
+          "cs744_unload": "2026-10-27",
+          "customer": "KE",
+          "daily_cents": {
+            "den": 1,
+            "num": 5402944
+          },
+          "delay_minutes": 425,
+          "due_local": "2026-10-30T00:00:00-04:00",
+          "finish_minute": 29889305,
+          "line": 1304,
+          "model": 10,
+          "operator": "Korean Air",
+          "penalty_cents": {
+            "den": 9,
+            "num": 14351570
+          },
+          "pricing": "exact_rate",
+          "reason": null,
+          "source": "airline_economic_proxy.csv sha256=1219fa1eeb7819253a9a0ed2392fccf9cb8f4c902311b33f2fb84b2ff8763e8f; operator=Korean Air"
+        },
+        {
+          "cs744_unload": "2026-11-12",
+          "customer": "UA",
+          "daily_cents": {
+            "den": 1,
+            "num": 7596007
+          },
+          "delay_minutes": 0,
+          "due_local": "2026-11-15T00:00:00-05:00",
+          "finish_minute": 29903800,
+          "line": 1305,
+          "model": 9,
+          "operator": "United Airlines",
+          "penalty_cents": {
+            "den": 1,
+            "num": 0
+          },
+          "pricing": "exact_rate",
+          "reason": null,
+          "source": "airline_economic_proxy.csv sha256=1219fa1eeb7819253a9a0ed2392fccf9cb8f4c902311b33f2fb84b2ff8763e8f; operator=United Airlines"
+        },
+        {
+          "cs744_unload": "2026-11-06",
+          "customer": "EY",
+          "daily_cents": {
+            "den": 31,
+            "num": 155363442
+          },
+          "delay_minutes": 0,
+          "due_local": "2026-11-09T00:00:00-05:00",
+          "finish_minute": 29898381,
+          "line": 1306,
+          "model": 8,
+          "operator": "Etihad Airways",
+          "penalty_cents": {
+            "den": 1,
+            "num": 0
+          },
+          "pricing": "model_estimate",
+          "reason": null,
+          "source": "D-36 MODEL_RATE_ESTIMATE 787-8 n=31 cents=155363442/31 sha256=1219fa1eeb7819253a9a0ed2392fccf9cb8f4c902311b33f2fb84b2ff8763e8f"
+        },
+        {
+          "cs744_unload": "2026-11-01",
+          "customer": "QR",
+          "daily_cents": {
+            "den": 11,
+            "num": 70874150
+          },
+          "delay_minutes": 0,
+          "due_local": "2026-11-04T00:00:00-05:00",
+          "finish_minute": 29887915,
+          "line": 1307,
+          "model": 10,
+          "operator": "Qatar Airways",
+          "penalty_cents": {
+            "den": 1,
+            "num": 0
+          },
+          "pricing": "model_estimate",
+          "reason": null,
+          "source": "D-36 MODEL_RATE_ESTIMATE 787-10 n=11 cents=70874150/11 sha256=1219fa1eeb7819253a9a0ed2392fccf9cb8f4c902311b33f2fb84b2ff8763e8f"
+        },
+        {
+          "cs744_unload": "2026-10-28",
+          "customer": "QR",
+          "daily_cents": {
+            "den": 1,
+            "num": 6690791
+          },
+          "delay_minutes": 0,
+          "due_local": "2026-10-31T00:00:00-04:00",
+          "finish_minute": 29884473,
+          "line": 1308,
+          "model": 9,
+          "operator": "Qatar Airways",
+          "penalty_cents": {
+            "den": 1,
+            "num": 0
+          },
+          "pricing": "exact_rate",
+          "reason": null,
+          "source": "airline_economic_proxy.csv sha256=1219fa1eeb7819253a9a0ed2392fccf9cb8f4c902311b33f2fb84b2ff8763e8f; operator=Qatar Airways"
+        },
+        {
+          "cs744_unload": "2026-11-10",
+          "customer": "QR",
+          "daily_cents": {
+            "den": 1,
+            "num": 5294036
+          },
+          "delay_minutes": 0,
+          "due_local": "2026-11-13T00:00:00-05:00",
+          "finish_minute": 29898540,
+          "line": 1309,
+          "model": 8,
+          "operator": "Qatar Airways",
+          "penalty_cents": {
+            "den": 1,
+            "num": 0
+          },
+          "pricing": "exact_rate",
+          "reason": null,
+          "source": "airline_economic_proxy.csv sha256=1219fa1eeb7819253a9a0ed2392fccf9cb8f4c902311b33f2fb84b2ff8763e8f; operator=Qatar Airways"
+        },
+        {
+          "cs744_unload": "2026-11-04",
+          "customer": "QR",
+          "daily_cents": {
+            "den": 11,
+            "num": 70874150
+          },
+          "delay_minutes": 0,
+          "due_local": "2026-11-07T00:00:00-05:00",
+          "finish_minute": 29897565,
+          "line": 1310,
+          "model": 10,
+          "operator": "Qatar Airways",
+          "penalty_cents": {
+            "den": 1,
+            "num": 0
+          },
+          "pricing": "model_estimate",
+          "reason": null,
+          "source": "D-36 MODEL_RATE_ESTIMATE 787-10 n=11 cents=70874150/11 sha256=1219fa1eeb7819253a9a0ed2392fccf9cb8f4c902311b33f2fb84b2ff8763e8f"
+        },
+        {
+          "cs744_unload": "2026-10-30",
+          "customer": "QR",
+          "daily_cents": {
+            "den": 1,
+            "num": 6690791
+          },
+          "delay_minutes": 0,
+          "due_local": "2026-11-02T00:00:00-05:00",
+          "finish_minute": 29885374,
+          "line": 1311,
+          "model": 9,
+          "operator": "Qatar Airways",
+          "penalty_cents": {
+            "den": 1,
+            "num": 0
+          },
+          "pricing": "exact_rate",
+          "reason": null,
+          "source": "airline_economic_proxy.csv sha256=1219fa1eeb7819253a9a0ed2392fccf9cb8f4c902311b33f2fb84b2ff8763e8f; operator=Qatar Airways"
+        },
+        {
+          "cs744_unload": "2026-10-26",
+          "customer": "TK",
+          "daily_cents": {
+            "den": 31,
+            "num": 155363442
+          },
+          "delay_minutes": 0,
+          "due_local": "2026-10-29T00:00:00-04:00",
+          "finish_minute": 29884337,
+          "line": 1312,
+          "model": 8,
+          "operator": "Turkish Airlines",
+          "penalty_cents": {
+            "den": 1,
+            "num": 0
+          },
+          "pricing": "model_estimate",
+          "reason": null,
+          "source": "D-36 MODEL_RATE_ESTIMATE 787-8 n=31 cents=155363442/31 sha256=1219fa1eeb7819253a9a0ed2392fccf9cb8f4c902311b33f2fb84b2ff8763e8f"
+        },
+        {
+          "cs744_unload": "2026-11-13",
+          "customer": "TK",
+          "daily_cents": {
+            "den": 11,
+            "num": 70874150
+          },
+          "delay_minutes": 0,
+          "due_local": "2026-11-16T00:00:00-05:00",
+          "finish_minute": 29905290,
+          "line": 1313,
+          "model": 10,
+          "operator": "Turkish Airlines",
+          "penalty_cents": {
+            "den": 1,
+            "num": 0
+          },
+          "pricing": "model_estimate",
+          "reason": null,
+          "source": "D-36 MODEL_RATE_ESTIMATE 787-10 n=11 cents=70874150/11 sha256=1219fa1eeb7819253a9a0ed2392fccf9cb8f4c902311b33f2fb84b2ff8763e8f"
+        },
+        {
+          "cs744_unload": "2026-11-09",
+          "customer": "KE",
+          "daily_cents": {
+            "den": 1,
+            "num": 5838307
+          },
+          "delay_minutes": 0,
+          "due_local": "2026-11-12T00:00:00-05:00",
+          "finish_minute": 29898495,
+          "line": 1314,
+          "model": 9,
+          "operator": "Korean Air",
+          "penalty_cents": {
+            "den": 1,
+            "num": 0
+          },
+          "pricing": "exact_rate",
+          "reason": null,
+          "source": "airline_economic_proxy.csv sha256=1219fa1eeb7819253a9a0ed2392fccf9cb8f4c902311b33f2fb84b2ff8763e8f; operator=Korean Air"
+        },
+        {
+          "cs744_unload": "2026-11-03",
+          "customer": "BA",
+          "daily_cents": {
+            "den": 1,
+            "num": 5686589
+          },
+          "delay_minutes": 0,
+          "due_local": "2026-11-06T00:00:00-05:00",
+          "finish_minute": 29897392,
+          "line": 1315,
+          "model": 8,
+          "operator": "British Airways",
+          "penalty_cents": {
+            "den": 1,
+            "num": 0
+          },
+          "pricing": "exact_rate",
+          "reason": null,
+          "source": "airline_economic_proxy.csv sha256=1219fa1eeb7819253a9a0ed2392fccf9cb8f4c902311b33f2fb84b2ff8763e8f; operator=British Airways"
+        },
+        {
+          "cs744_unload": "2026-10-29",
+          "customer": "AA",
+          "daily_cents": {
+            "den": 11,
+            "num": 70874150
+          },
+          "delay_minutes": 0,
+          "due_local": "2026-11-01T00:00:00-04:00",
+          "finish_minute": 29884565,
+          "line": 1316,
+          "model": 10,
+          "operator": "American Airlines",
+          "penalty_cents": {
+            "den": 1,
+            "num": 0
+          },
+          "pricing": "model_estimate",
+          "reason": null,
+          "source": "D-36 MODEL_RATE_ESTIMATE 787-10 n=11 cents=70874150/11 sha256=1219fa1eeb7819253a9a0ed2392fccf9cb8f4c902311b33f2fb84b2ff8763e8f"
+        },
+        {
+          "cs744_unload": "2026-11-11",
+          "customer": "KE",
+          "daily_cents": {
+            "den": 1,
+            "num": 5838307
+          },
+          "delay_minutes": 0,
+          "due_local": "2026-11-14T00:00:00-05:00",
+          "finish_minute": 29899594,
+          "line": 1317,
+          "model": 9,
+          "operator": "Korean Air",
+          "penalty_cents": {
+            "den": 1,
+            "num": 0
+          },
+          "pricing": "exact_rate",
+          "reason": null,
+          "source": "airline_economic_proxy.csv sha256=1219fa1eeb7819253a9a0ed2392fccf9cb8f4c902311b33f2fb84b2ff8763e8f; operator=Korean Air"
+        },
+        {
+          "cs744_unload": "2026-11-05",
+          "customer": "AC",
+          "daily_cents": {
+            "den": 1,
+            "num": 5526443
+          },
+          "delay_minutes": 0,
+          "due_local": "2026-11-08T00:00:00-05:00",
+          "finish_minute": 29898291,
+          "line": 1318,
+          "model": 8,
+          "operator": "Air Canada",
+          "penalty_cents": {
+            "den": 1,
+            "num": 0
+          },
+          "pricing": "exact_rate",
+          "reason": null,
+          "source": "airline_economic_proxy.csv sha256=1219fa1eeb7819253a9a0ed2392fccf9cb8f4c902311b33f2fb84b2ff8763e8f; operator=Air Canada"
+        },
+        {
+          "cs744_unload": "2026-10-31",
+          "customer": "AA",
+          "daily_cents": {
+            "den": 11,
+            "num": 70874150
+          },
+          "delay_minutes": 0,
+          "due_local": "2026-11-03T00:00:00-05:00",
+          "finish_minute": 29886629,
+          "line": 1319,
+          "model": 10,
+          "operator": "American Airlines",
+          "penalty_cents": {
+            "den": 1,
+            "num": 0
+          },
+          "pricing": "model_estimate",
+          "reason": null,
+          "source": "D-36 MODEL_RATE_ESTIMATE 787-10 n=11 cents=70874150/11 sha256=1219fa1eeb7819253a9a0ed2392fccf9cb8f4c902311b33f2fb84b2ff8763e8f"
+        },
+        {
+          "cs744_unload": "2026-10-27",
+          "customer": "QR",
+          "daily_cents": {
+            "den": 1,
+            "num": 6690791
+          },
+          "delay_minutes": 0,
+          "due_local": "2026-10-30T00:00:00-04:00",
+          "finish_minute": 29883746,
+          "line": 1320,
+          "model": 9,
+          "operator": "Qatar Airways",
+          "penalty_cents": {
+            "den": 1,
+            "num": 0
+          },
+          "pricing": "exact_rate",
+          "reason": null,
+          "source": "airline_economic_proxy.csv sha256=1219fa1eeb7819253a9a0ed2392fccf9cb8f4c902311b33f2fb84b2ff8763e8f; operator=Qatar Airways"
+        },
+        {
+          "cs744_unload": "2026-11-12",
+          "customer": "AC",
+          "daily_cents": {
+            "den": 1,
+            "num": 5526443
+          },
+          "delay_minutes": 0,
+          "due_local": "2026-11-15T00:00:00-05:00",
+          "finish_minute": 29903917,
+          "line": 1321,
+          "model": 8,
+          "operator": "Air Canada",
+          "penalty_cents": {
+            "den": 1,
+            "num": 0
+          },
+          "pricing": "exact_rate",
+          "reason": null,
+          "source": "airline_economic_proxy.csv sha256=1219fa1eeb7819253a9a0ed2392fccf9cb8f4c902311b33f2fb84b2ff8763e8f; operator=Air Canada"
+        },
+        {
+          "cs744_unload": "2026-11-06",
+          "customer": "TK",
+          "daily_cents": {
+            "den": 11,
+            "num": 70874150
+          },
+          "delay_minutes": 0,
+          "due_local": "2026-11-09T00:00:00-05:00",
+          "finish_minute": 29898381,
+          "line": 1322,
+          "model": 10,
+          "operator": "Turkish Airlines",
+          "penalty_cents": {
+            "den": 1,
+            "num": 0
+          },
+          "pricing": "model_estimate",
+          "reason": null,
+          "source": "D-36 MODEL_RATE_ESTIMATE 787-10 n=11 cents=70874150/11 sha256=1219fa1eeb7819253a9a0ed2392fccf9cb8f4c902311b33f2fb84b2ff8763e8f"
+        },
+        {
+          "cs744_unload": "2026-11-01",
+          "customer": "UA",
+          "daily_cents": {
+            "den": 1,
+            "num": 7596007
+          },
+          "delay_minutes": 0,
+          "due_local": "2026-11-04T00:00:00-05:00",
+          "finish_minute": 29887975,
+          "line": 1323,
+          "model": 9,
+          "operator": "United Airlines",
+          "penalty_cents": {
+            "den": 1,
+            "num": 0
+          },
+          "pricing": "exact_rate",
+          "reason": null,
+          "source": "airline_economic_proxy.csv sha256=1219fa1eeb7819253a9a0ed2392fccf9cb8f4c902311b33f2fb84b2ff8763e8f; operator=United Airlines"
+        },
+        {
+          "cs744_unload": "2026-10-28",
+          "customer": "UA",
+          "daily_cents": {
+            "den": 1,
+            "num": 5815487
+          },
+          "delay_minutes": 0,
+          "due_local": "2026-10-31T00:00:00-04:00",
+          "finish_minute": 29884454,
+          "line": 1324,
+          "model": 8,
+          "operator": "United Airlines",
+          "penalty_cents": {
+            "den": 1,
+            "num": 0
+          },
+          "pricing": "exact_rate",
+          "reason": null,
+          "source": "airline_economic_proxy.csv sha256=1219fa1eeb7819253a9a0ed2392fccf9cb8f4c902311b33f2fb84b2ff8763e8f; operator=United Airlines"
+        },
+        {
+          "cs744_unload": "2026-11-10",
+          "customer": "JL",
+          "daily_cents": {
+            "den": 11,
+            "num": 70874150
+          },
+          "delay_minutes": 0,
+          "due_local": "2026-11-13T00:00:00-05:00",
+          "finish_minute": 29898540,
+          "line": 1325,
+          "model": 10,
+          "operator": "Japan Airlines",
+          "penalty_cents": {
+            "den": 1,
+            "num": 0
+          },
+          "pricing": "model_estimate",
+          "reason": null,
+          "source": "D-36 MODEL_RATE_ESTIMATE 787-10 n=11 cents=70874150/11 sha256=1219fa1eeb7819253a9a0ed2392fccf9cb8f4c902311b33f2fb84b2ff8763e8f"
+        },
+        {
+          "cs744_unload": "2026-11-04",
+          "customer": "KE",
+          "daily_cents": {
+            "den": 1,
+            "num": 5838307
+          },
+          "delay_minutes": 0,
+          "due_local": "2026-11-07T00:00:00-05:00",
+          "finish_minute": 29898291,
+          "line": 1326,
+          "model": 9,
+          "operator": "Korean Air",
+          "penalty_cents": {
+            "den": 1,
+            "num": 0
+          },
+          "pricing": "exact_rate",
+          "reason": null,
+          "source": "airline_economic_proxy.csv sha256=1219fa1eeb7819253a9a0ed2392fccf9cb8f4c902311b33f2fb84b2ff8763e8f; operator=Korean Air"
+        },
+        {
+          "cs744_unload": "2026-10-30",
+          "customer": "UA",
+          "daily_cents": {
+            "den": 1,
+            "num": 5815487
+          },
+          "delay_minutes": 0,
+          "due_local": "2026-11-02T00:00:00-05:00",
+          "finish_minute": 29885394,
+          "line": 1327,
+          "model": 8,
+          "operator": "United Airlines",
+          "penalty_cents": {
+            "den": 1,
+            "num": 0
+          },
+          "pricing": "exact_rate",
+          "reason": null,
+          "source": "airline_economic_proxy.csv sha256=1219fa1eeb7819253a9a0ed2392fccf9cb8f4c902311b33f2fb84b2ff8763e8f; operator=United Airlines"
+        },
+        {
+          "cs744_unload": "2026-10-26",
+          "customer": "QR",
+          "daily_cents": {
+            "den": 11,
+            "num": 70874150
+          },
+          "delay_minutes": 0,
+          "due_local": "2026-10-29T00:00:00-04:00",
+          "finish_minute": 29883814,
+          "line": 1328,
+          "model": 10,
+          "operator": "Qatar Airways",
+          "penalty_cents": {
+            "den": 1,
+            "num": 0
+          },
+          "pricing": "model_estimate",
+          "reason": null,
+          "source": "D-36 MODEL_RATE_ESTIMATE 787-10 n=11 cents=70874150/11 sha256=1219fa1eeb7819253a9a0ed2392fccf9cb8f4c902311b33f2fb84b2ff8763e8f"
+        },
+        {
+          "cs744_unload": "2026-11-13",
+          "customer": "QR",
+          "daily_cents": {
+            "den": 1,
+            "num": 6690791
+          },
+          "delay_minutes": 0,
+          "due_local": "2026-11-16T00:00:00-05:00",
+          "finish_minute": 29905267,
+          "line": 1329,
+          "model": 9,
+          "operator": "Qatar Airways",
+          "penalty_cents": {
+            "den": 1,
+            "num": 0
+          },
+          "pricing": "exact_rate",
+          "reason": null,
+          "source": "airline_economic_proxy.csv sha256=1219fa1eeb7819253a9a0ed2392fccf9cb8f4c902311b33f2fb84b2ff8763e8f; operator=Qatar Airways"
+        },
+        {
+          "cs744_unload": "2026-11-09",
+          "customer": "QR",
+          "daily_cents": {
+            "den": 1,
+            "num": 5294036
+          },
+          "delay_minutes": 0,
+          "due_local": "2026-11-12T00:00:00-05:00",
+          "finish_minute": 29898495,
+          "line": 1330,
+          "model": 8,
+          "operator": "Qatar Airways",
+          "penalty_cents": {
+            "den": 1,
+            "num": 0
+          },
+          "pricing": "exact_rate",
+          "reason": null,
+          "source": "airline_economic_proxy.csv sha256=1219fa1eeb7819253a9a0ed2392fccf9cb8f4c902311b33f2fb84b2ff8763e8f; operator=Qatar Airways"
+        },
+        {
+          "cs744_unload": "2026-11-03",
+          "customer": "UA",
+          "daily_cents": {
+            "den": 1,
+            "num": 7947004
+          },
+          "delay_minutes": 0,
+          "due_local": "2026-11-06T00:00:00-05:00",
+          "finish_minute": 29889405,
+          "line": 1331,
+          "model": 10,
+          "operator": "United Airlines",
+          "penalty_cents": {
+            "den": 1,
+            "num": 0
+          },
+          "pricing": "exact_rate",
+          "reason": null,
+          "source": "airline_economic_proxy.csv sha256=1219fa1eeb7819253a9a0ed2392fccf9cb8f4c902311b33f2fb84b2ff8763e8f; operator=United Airlines"
+        },
+        {
+          "cs744_unload": "2026-10-29",
+          "customer": "UA",
+          "daily_cents": {
+            "den": 1,
+            "num": 7596007
+          },
+          "delay_minutes": 0,
+          "due_local": "2026-11-01T00:00:00-04:00",
+          "finish_minute": 29885087,
+          "line": 1332,
+          "model": 9,
+          "operator": "United Airlines",
+          "penalty_cents": {
+            "den": 1,
+            "num": 0
+          },
+          "pricing": "exact_rate",
+          "reason": null,
+          "source": "airline_economic_proxy.csv sha256=1219fa1eeb7819253a9a0ed2392fccf9cb8f4c902311b33f2fb84b2ff8763e8f; operator=United Airlines"
+        },
+        {
+          "cs744_unload": "2026-11-11",
+          "customer": "KE",
+          "daily_cents": {
+            "den": 31,
+            "num": 155363442
+          },
+          "delay_minutes": 0,
+          "due_local": "2026-11-14T00:00:00-05:00",
+          "finish_minute": 29899554,
+          "line": 1333,
+          "model": 8,
+          "operator": "Korean Air",
+          "penalty_cents": {
+            "den": 1,
+            "num": 0
+          },
+          "pricing": "model_estimate",
+          "reason": null,
+          "source": "D-36 MODEL_RATE_ESTIMATE 787-8 n=31 cents=155363442/31 sha256=1219fa1eeb7819253a9a0ed2392fccf9cb8f4c902311b33f2fb84b2ff8763e8f"
+        },
+        {
+          "cs744_unload": "2026-11-05",
+          "customer": "UA",
+          "daily_cents": {
+            "den": 1,
+            "num": 7947004
+          },
+          "delay_minutes": 0,
+          "due_local": "2026-11-08T00:00:00-05:00",
+          "finish_minute": 29898336,
+          "line": 1334,
+          "model": 10,
+          "operator": "United Airlines",
+          "penalty_cents": {
+            "den": 1,
+            "num": 0
+          },
+          "pricing": "exact_rate",
+          "reason": null,
+          "source": "airline_economic_proxy.csv sha256=1219fa1eeb7819253a9a0ed2392fccf9cb8f4c902311b33f2fb84b2ff8763e8f; operator=United Airlines"
+        },
+        {
+          "cs744_unload": "2026-10-31",
+          "customer": "QR",
+          "daily_cents": {
+            "den": 1,
+            "num": 6690791
+          },
+          "delay_minutes": 0,
+          "due_local": "2026-11-03T00:00:00-05:00",
+          "finish_minute": 29886629,
+          "line": 1335,
+          "model": 9,
+          "operator": "Qatar Airways",
+          "penalty_cents": {
+            "den": 1,
+            "num": 0
+          },
+          "pricing": "exact_rate",
+          "reason": null,
+          "source": "airline_economic_proxy.csv sha256=1219fa1eeb7819253a9a0ed2392fccf9cb8f4c902311b33f2fb84b2ff8763e8f; operator=Qatar Airways"
+        },
+        {
+          "cs744_unload": "2026-10-27",
+          "customer": "BA",
+          "daily_cents": {
+            "den": 1,
+            "num": 5686589
+          },
+          "delay_minutes": 0,
+          "due_local": "2026-10-30T00:00:00-04:00",
+          "finish_minute": 29884229,
+          "line": 1336,
+          "model": 8,
+          "operator": "British Airways",
+          "penalty_cents": {
+            "den": 1,
+            "num": 0
+          },
+          "pricing": "exact_rate",
+          "reason": null,
+          "source": "airline_economic_proxy.csv sha256=1219fa1eeb7819253a9a0ed2392fccf9cb8f4c902311b33f2fb84b2ff8763e8f; operator=British Airways"
+        },
+        {
+          "cs744_unload": "2026-11-12",
+          "customer": "QR",
+          "daily_cents": {
+            "den": 11,
+            "num": 70874150
+          },
+          "delay_minutes": 0,
+          "due_local": "2026-11-15T00:00:00-05:00",
+          "finish_minute": 29903902,
+          "line": 1337,
+          "model": 10,
+          "operator": "Qatar Airways",
+          "penalty_cents": {
+            "den": 1,
+            "num": 0
+          },
+          "pricing": "model_estimate",
+          "reason": null,
+          "source": "D-36 MODEL_RATE_ESTIMATE 787-10 n=11 cents=70874150/11 sha256=1219fa1eeb7819253a9a0ed2392fccf9cb8f4c902311b33f2fb84b2ff8763e8f"
+        },
+        {
+          "cs744_unload": "2026-11-06",
+          "customer": "UA",
+          "daily_cents": {
+            "den": 1,
+            "num": 7596007
+          },
+          "delay_minutes": 0,
+          "due_local": "2026-11-09T00:00:00-05:00",
+          "finish_minute": 29898426,
+          "line": 1338,
+          "model": 9,
+          "operator": "United Airlines",
+          "penalty_cents": {
+            "den": 1,
+            "num": 0
+          },
+          "pricing": "exact_rate",
+          "reason": null,
+          "source": "airline_economic_proxy.csv sha256=1219fa1eeb7819253a9a0ed2392fccf9cb8f4c902311b33f2fb84b2ff8763e8f; operator=United Airlines"
+        },
+        {
+          "cs744_unload": "2026-11-01",
+          "customer": "QR",
+          "daily_cents": {
+            "den": 1,
+            "num": 5294036
+          },
+          "delay_minutes": 0,
+          "due_local": "2026-11-04T00:00:00-05:00",
+          "finish_minute": 29887970,
+          "line": 1339,
+          "model": 8,
+          "operator": "Qatar Airways",
+          "penalty_cents": {
+            "den": 1,
+            "num": 0
+          },
+          "pricing": "exact_rate",
+          "reason": null,
+          "source": "airline_economic_proxy.csv sha256=1219fa1eeb7819253a9a0ed2392fccf9cb8f4c902311b33f2fb84b2ff8763e8f; operator=Qatar Airways"
+        },
+        {
+          "cs744_unload": "2026-10-28",
+          "customer": "UA",
+          "daily_cents": {
+            "den": 1,
+            "num": 7947004
+          },
+          "delay_minutes": 0,
+          "due_local": "2026-10-31T00:00:00-04:00",
+          "finish_minute": 29884259,
+          "line": 1340,
+          "model": 10,
+          "operator": "United Airlines",
+          "penalty_cents": {
+            "den": 1,
+            "num": 0
+          },
+          "pricing": "exact_rate",
+          "reason": null,
+          "source": "airline_economic_proxy.csv sha256=1219fa1eeb7819253a9a0ed2392fccf9cb8f4c902311b33f2fb84b2ff8763e8f; operator=United Airlines"
+        },
+        {
+          "cs744_unload": "2026-11-10",
+          "customer": "QR",
+          "daily_cents": {
+            "den": 1,
+            "num": 6690791
+          },
+          "delay_minutes": 0,
+          "due_local": "2026-11-13T00:00:00-05:00",
+          "finish_minute": 29898585,
+          "line": 1341,
+          "model": 9,
+          "operator": "Qatar Airways",
+          "penalty_cents": {
+            "den": 1,
+            "num": 0
+          },
+          "pricing": "exact_rate",
+          "reason": null,
+          "source": "airline_economic_proxy.csv sha256=1219fa1eeb7819253a9a0ed2392fccf9cb8f4c902311b33f2fb84b2ff8763e8f; operator=Qatar Airways"
+        },
+        {
+          "cs744_unload": "2026-11-04",
+          "customer": "QR",
+          "daily_cents": {
+            "den": 1,
+            "num": 5294036
+          },
+          "delay_minutes": 0,
+          "due_local": "2026-11-07T00:00:00-05:00",
+          "finish_minute": 29896936,
+          "line": 1342,
+          "model": 8,
+          "operator": "Qatar Airways",
+          "penalty_cents": {
+            "den": 1,
+            "num": 0
+          },
+          "pricing": "exact_rate",
+          "reason": null,
+          "source": "airline_economic_proxy.csv sha256=1219fa1eeb7819253a9a0ed2392fccf9cb8f4c902311b33f2fb84b2ff8763e8f; operator=Qatar Airways"
+        },
+        {
+          "cs744_unload": "2026-10-30",
+          "customer": "QR",
+          "daily_cents": {
+            "den": 11,
+            "num": 70874150
+          },
+          "delay_minutes": 0,
+          "due_local": "2026-11-02T00:00:00-05:00",
+          "finish_minute": 29885294,
+          "line": 1343,
+          "model": 10,
+          "operator": "Qatar Airways",
+          "penalty_cents": {
+            "den": 1,
+            "num": 0
+          },
+          "pricing": "model_estimate",
+          "reason": null,
+          "source": "D-36 MODEL_RATE_ESTIMATE 787-10 n=11 cents=70874150/11 sha256=1219fa1eeb7819253a9a0ed2392fccf9cb8f4c902311b33f2fb84b2ff8763e8f"
+        },
+        {
+          "cs744_unload": "2026-10-26",
+          "customer": "JL",
+          "daily_cents": {
+            "den": 1,
+            "num": 6428113
+          },
+          "delay_minutes": 0,
+          "due_local": "2026-10-29T00:00:00-04:00",
+          "finish_minute": 29883894,
+          "line": 1344,
+          "model": 9,
+          "operator": "Japan Airlines",
+          "penalty_cents": {
+            "den": 1,
+            "num": 0
+          },
+          "pricing": "exact_rate",
+          "reason": null,
+          "source": "airline_economic_proxy.csv sha256=1219fa1eeb7819253a9a0ed2392fccf9cb8f4c902311b33f2fb84b2ff8763e8f; operator=Japan Airlines"
+        },
+        {
+          "cs744_unload": "2026-11-13",
+          "customer": "UA",
+          "daily_cents": {
+            "den": 1,
+            "num": 5815487
+          },
+          "delay_minutes": 0,
+          "due_local": "2026-11-16T00:00:00-05:00",
+          "finish_minute": 29905230,
+          "line": 1345,
+          "model": 8,
+          "operator": "United Airlines",
+          "penalty_cents": {
+            "den": 1,
+            "num": 0
+          },
+          "pricing": "exact_rate",
+          "reason": null,
+          "source": "airline_economic_proxy.csv sha256=1219fa1eeb7819253a9a0ed2392fccf9cb8f4c902311b33f2fb84b2ff8763e8f; operator=United Airlines"
+        },
+        {
+          "cs744_unload": "2026-11-09",
+          "customer": "BA",
+          "daily_cents": {
+            "den": 1,
+            "num": 8437207
+          },
+          "delay_minutes": 0,
+          "due_local": "2026-11-12T00:00:00-05:00",
+          "finish_minute": 29898426,
+          "line": 1346,
+          "model": 10,
+          "operator": "British Airways",
+          "penalty_cents": {
+            "den": 1,
+            "num": 0
+          },
+          "pricing": "exact_rate",
+          "reason": null,
+          "source": "airline_economic_proxy.csv sha256=1219fa1eeb7819253a9a0ed2392fccf9cb8f4c902311b33f2fb84b2ff8763e8f; operator=British Airways"
+        },
+        {
+          "cs744_unload": "2026-11-03",
+          "customer": "TK",
+          "daily_cents": {
+            "den": 1,
+            "num": 6540410
+          },
+          "delay_minutes": 0,
+          "due_local": "2026-11-06T00:00:00-05:00",
+          "finish_minute": 29889415,
+          "line": 1347,
+          "model": 9,
+          "operator": "Turkish Airlines",
+          "penalty_cents": {
+            "den": 1,
+            "num": 0
+          },
+          "pricing": "exact_rate",
+          "reason": null,
+          "source": "airline_economic_proxy.csv sha256=1219fa1eeb7819253a9a0ed2392fccf9cb8f4c902311b33f2fb84b2ff8763e8f; operator=Turkish Airlines"
+        },
+        {
+          "cs744_unload": "2026-10-29",
+          "customer": "TK",
+          "daily_cents": {
+            "den": 31,
+            "num": 155363442
+          },
+          "delay_minutes": 0,
+          "due_local": "2026-11-01T00:00:00-04:00",
+          "finish_minute": 29885052,
+          "line": 1348,
+          "model": 8,
+          "operator": "Turkish Airlines",
+          "penalty_cents": {
+            "den": 1,
+            "num": 0
+          },
+          "pricing": "model_estimate",
+          "reason": null,
+          "source": "D-36 MODEL_RATE_ESTIMATE 787-8 n=31 cents=155363442/31 sha256=1219fa1eeb7819253a9a0ed2392fccf9cb8f4c902311b33f2fb84b2ff8763e8f"
+        },
+        {
+          "cs744_unload": "2026-11-11",
+          "customer": "BA",
+          "daily_cents": {
+            "den": 1,
+            "num": 8437207
+          },
+          "delay_minutes": 0,
+          "due_local": "2026-11-14T00:00:00-05:00",
+          "finish_minute": 29899537,
+          "line": 1349,
+          "model": 10,
+          "operator": "British Airways",
+          "penalty_cents": {
+            "den": 1,
+            "num": 0
+          },
+          "pricing": "exact_rate",
+          "reason": null,
+          "source": "airline_economic_proxy.csv sha256=1219fa1eeb7819253a9a0ed2392fccf9cb8f4c902311b33f2fb84b2ff8763e8f; operator=British Airways"
+        },
+        {
+          "cs744_unload": "2026-11-05",
+          "customer": "QR",
+          "daily_cents": {
+            "den": 1,
+            "num": 6690791
+          },
+          "delay_minutes": 0,
+          "due_local": "2026-11-08T00:00:00-05:00",
+          "finish_minute": 29898336,
+          "line": 1350,
+          "model": 9,
+          "operator": "Qatar Airways",
+          "penalty_cents": {
+            "den": 1,
+            "num": 0
+          },
+          "pricing": "exact_rate",
+          "reason": null,
+          "source": "airline_economic_proxy.csv sha256=1219fa1eeb7819253a9a0ed2392fccf9cb8f4c902311b33f2fb84b2ff8763e8f; operator=Qatar Airways"
+        },
+        {
+          "cs744_unload": "2026-10-31",
+          "customer": "EY",
+          "daily_cents": {
+            "den": 31,
+            "num": 155363442
+          },
+          "delay_minutes": 0,
+          "due_local": "2026-11-03T00:00:00-05:00",
+          "finish_minute": 29886719,
+          "line": 1351,
+          "model": 8,
+          "operator": "Etihad Airways",
+          "penalty_cents": {
+            "den": 1,
+            "num": 0
+          },
+          "pricing": "model_estimate",
+          "reason": null,
+          "source": "D-36 MODEL_RATE_ESTIMATE 787-8 n=31 cents=155363442/31 sha256=1219fa1eeb7819253a9a0ed2392fccf9cb8f4c902311b33f2fb84b2ff8763e8f"
+        }
+      ],
+      "model_estimates": 16,
+      "unknown_completions": 2
+    },
+    "final": "VAL-f4df25f3647979b173e873887f3da3984d4adea9581a4cf88f980f70e278489d",
+    "gaps": {
+      "ASSUMED_PLANNING_TERM": 50,
+      "ATTENDANCE_FEED_EMPTY": 1,
+      "IP_HOLD_UNKNOWN_LOCATION": 35,
+      "MODEL_RATE_ESTIMATE": 16,
+      "PART_CONDITIONAL": 1,
+      "PART_NOT_RECEIVED": 1,
+      "STATUS_ON_HOLD": 1
+    },
+    "historical": {
+      "baseline": 1429,
+      "repair": 975
+    },
+    "inventory": {
+      "aircraft_specific_repairs": 2000,
+      "assignment_examples": {},
+      "assignments": 3402,
+      "blocked_reasons": {
+        "PART_NOT_RECEIVED": 1,
+        "STATUS_ON_HOLD": 1
+      },
+      "by_phase": {
+        "FINAL_QA": 111,
+        "IP_QA": 31,
+        "WORK": 3260
+      },
+      "by_team_and_shift": {
+        "PROD-A/1": 268,
+        "PROD-A/2": 201,
+        "PROD-A/3": 260,
+        "PROD-B/1": 299,
+        "PROD-B/2": 234,
+        "PROD-B/3": 277,
+        "PROD-C/1": 322,
+        "PROD-C/2": 227,
+        "PROD-C/3": 276,
+        "PROD-D/1": 311,
+        "PROD-D/2": 273,
+        "PROD-D/3": 312,
+        "QA/1": 44,
+        "QA/2": 33,
+        "QA/3": 65
+      },
+      "common_definitions_by_model_total": 180,
+      "deferred_reasons": {
+        "NOT_PLACEABLE": 1,
+        "PREDECESSOR_UNPLACED": 3
+      },
+      "dispositions": {
+        "BLOCKED": 2,
+        "SCHEDULED": 2594,
+        "VERIFIED_COMPLETE": 2404
+      },
+      "edge_counts": {
+        "REWORK_INJECTED": 1025,
+        "SOURCE_PNET": 7935
+      },
+      "injected_rework_edges": 1025,
+      "inventory": {
+        "AdmittedJobs": 4999,
+        "BlockedJobs": 1,
+        "CensusAircraft": 50,
+        "CensusJobs": 5000,
+        "ExcludedJobs": 0,
+        "QuarantinedJobs": 0
+      },
+      "named_synthetic_workers": 98,
+      "station_counts": {
+        "700": {
+          "SCHEDULED": 171,
+          "VERIFIED_COMPLETE": 1079,
+          "assignments": 203,
+          "baseline": 750,
+          "jobs_starting_segments_after_unload": 47,
+          "rework": 500
+        },
+        "9901": {
+          "SCHEDULED": 487,
+          "VERIFIED_COMPLETE": 763,
+          "assignments": 684,
+          "baseline": 750,
+          "jobs_starting_segments_after_unload": 126,
+          "rework": 500
+        },
+        "9902": {
+          "SCHEDULED": 808,
+          "VERIFIED_COMPLETE": 442,
+          "assignments": 1048,
+          "baseline": 750,
+          "jobs_starting_segments_after_unload": 120,
+          "rework": 500
+        },
+        "9903": {
+          "BLOCKED": 2,
+          "SCHEDULED": 1128,
+          "VERIFIED_COMPLETE": 120,
+          "assignments": 1467,
+          "baseline": 750,
+          "jobs_starting_segments_after_unload": 7,
+          "rework": 500
+        }
+      }
+    },
+    "lines": [
+      {
+        "age": 6,
+        "counts": {
+          "AVAILABLE": 60,
+          "COMPLETE": 39,
+          "IN WORK": 1,
+          "baseline": 60,
+          "rework": 40
+        },
+        "line": 1302,
+        "position": "1"
+      },
+      {
+        "age": 10,
+        "counts": {
+          "AVAILABLE": 31,
+          "COMPLETE": 67,
+          "IN WORK": 1,
+          "ON HOLD": 1,
+          "baseline": 60,
+          "rework": 40
+        },
+        "line": 1303,
+        "position": "2"
+      },
+      {
+        "age": 14,
+        "counts": {
+          "AVAILABLE": 12,
+          "COMPLETE": 87,
+          "IN WORK": 1,
+          "baseline": 60,
+          "rework": 40
+        },
+        "line": 1304,
+        "position": "3"
+      },
+      {
+        "age": 1,
+        "counts": {
+          "AVAILABLE": 91,
+          "COMPLETE": 8,
+          "IN WORK": 1,
+          "baseline": 60,
+          "rework": 40
+        },
+        "line": 1305,
+        "position": "0"
+      },
+      {
+        "age": 5,
+        "counts": {
+          "AVAILABLE": 67,
+          "COMPLETE": 32,
+          "IN WORK": 1,
+          "baseline": 60,
+          "rework": 40
+        },
+        "line": 1306,
+        "position": "1"
+      },
+      {
+        "age": 9,
+        "counts": {
+          "AVAILABLE": 41,
+          "COMPLETE": 58,
+          "IN WORK": 1,
+          "baseline": 60,
+          "rework": 40
+        },
+        "line": 1307,
+        "position": "2"
+      },
+      {
+        "age": 13,
+        "counts": {
+          "AVAILABLE": 18,
+          "COMPLETE": 81,
+          "IN WORK": 1,
+          "baseline": 60,
+          "rework": 40
+        },
+        "line": 1308,
+        "position": "3"
+      },
+      {
+        "age": 3,
+        "counts": {
+          "AVAILABLE": 79,
+          "COMPLETE": 20,
+          "IN WORK": 1,
+          "baseline": 60,
+          "rework": 40
+        },
+        "line": 1309,
+        "position": "0"
+      },
+      {
+        "age": 7,
+        "counts": {
+          "AVAILABLE": 55,
+          "COMPLETE": 44,
+          "IN WORK": 1,
+          "baseline": 60,
+          "rework": 40
+        },
+        "line": 1310,
+        "position": "1"
+      },
+      {
+        "age": 11,
+        "counts": {
+          "AVAILABLE": 27,
+          "COMPLETE": 72,
+          "IN WORK": 1,
+          "baseline": 60,
+          "rework": 40
+        },
+        "line": 1311,
+        "position": "2"
+      },
+      {
+        "age": 15,
+        "counts": {
+          "AVAILABLE": 3,
+          "COMPLETE": 96,
+          "IN WORK": 1,
+          "baseline": 60,
+          "rework": 40
+        },
+        "line": 1312,
+        "position": "3"
+      },
+      {
+        "age": 0,
+        "counts": {
+          "AVAILABLE": 100,
+          "baseline": 60,
+          "rework": 40
+        },
+        "line": 1313,
+        "position": "0"
+      },
+      {
+        "age": 4,
+        "counts": {
+          "AVAILABLE": 75,
+          "COMPLETE": 25,
+          "baseline": 60,
+          "rework": 40
+        },
+        "line": 1314,
+        "position": "1"
+      },
+      {
+        "age": 8,
+        "counts": {
+          "AVAILABLE": 50,
+          "COMPLETE": 50,
+          "baseline": 60,
+          "rework": 40
+        },
+        "line": 1315,
+        "position": "2"
+      },
+      {
+        "age": 12,
+        "counts": {
+          "AVAILABLE": 25,
+          "COMPLETE": 75,
+          "baseline": 60,
+          "rework": 40
+        },
+        "line": 1316,
+        "position": "3"
+      },
+      {
+        "age": 2,
+        "counts": {
+          "AVAILABLE": 82,
+          "COMPLETE": 17,
+          "IN WORK": 1,
+          "baseline": 60,
+          "rework": 40
+        },
+        "line": 1317,
+        "position": "0"
+      },
+      {
+        "age": 6,
+        "counts": {
+          "AVAILABLE": 61,
+          "COMPLETE": 38,
+          "IN WORK": 1,
+          "baseline": 60,
+          "rework": 40
+        },
+        "line": 1318,
+        "position": "1"
+      },
+      {
+        "age": 10,
+        "counts": {
+          "AVAILABLE": 34,
+          "COMPLETE": 65,
+          "IN WORK": 1,
+          "baseline": 60,
+          "rework": 40
+        },
+        "line": 1319,
+        "position": "2"
+      },
+      {
+        "age": 14,
+        "counts": {
+          "AVAILABLE": 10,
+          "COMPLETE": 89,
+          "IN WORK": 1,
+          "baseline": 60,
+          "rework": 40
+        },
+        "line": 1320,
+        "position": "3"
+      },
+      {
+        "age": 1,
+        "counts": {
+          "AVAILABLE": 92,
+          "COMPLETE": 7,
+          "IN WORK": 1,
+          "baseline": 60,
+          "rework": 40
+        },
+        "line": 1321,
+        "position": "0"
+      },
+      {
+        "age": 5,
+        "counts": {
+          "AVAILABLE": 63,
+          "COMPLETE": 36,
+          "IN WORK": 1,
+          "baseline": 60,
+          "rework": 40
+        },
+        "line": 1322,
+        "position": "1"
+      },
+      {
+        "age": 9,
+        "counts": {
+          "AVAILABLE": 43,
+          "COMPLETE": 56,
+          "IN WORK": 1,
+          "baseline": 60,
+          "rework": 40
+        },
+        "line": 1323,
+        "position": "2"
+      },
+      {
+        "age": 13,
+        "counts": {
+          "AVAILABLE": 18,
+          "COMPLETE": 81,
+          "IN WORK": 1,
+          "baseline": 60,
+          "rework": 40
+        },
+        "line": 1324,
+        "position": "3"
+      },
+      {
+        "age": 3,
+        "counts": {
+          "AVAILABLE": 77,
+          "COMPLETE": 22,
+          "IN WORK": 1,
+          "baseline": 60,
+          "rework": 40
+        },
+        "line": 1325,
+        "position": "0"
+      },
+      {
+        "age": 7,
+        "counts": {
+          "AVAILABLE": 52,
+          "COMPLETE": 47,
+          "IN WORK": 1,
+          "baseline": 60,
+          "rework": 40
+        },
+        "line": 1326,
+        "position": "1"
+      },
+      {
+        "age": 11,
+        "counts": {
+          "AVAILABLE": 27,
+          "COMPLETE": 72,
+          "IN WORK": 1,
+          "baseline": 60,
+          "rework": 40
+        },
+        "line": 1327,
+        "position": "2"
+      },
+      {
+        "age": 15,
+        "counts": {
+          "AVAILABLE": 2,
+          "COMPLETE": 97,
+          "IN WORK": 1,
+          "baseline": 60,
+          "rework": 40
+        },
+        "line": 1328,
+        "position": "3"
+      },
+      {
+        "age": 0,
+        "counts": {
+          "AVAILABLE": 100,
+          "baseline": 60,
+          "rework": 40
+        },
+        "line": 1329,
+        "position": "0"
+      },
+      {
+        "age": 4,
+        "counts": {
+          "AVAILABLE": 75,
+          "COMPLETE": 25,
+          "baseline": 60,
+          "rework": 40
+        },
+        "line": 1330,
+        "position": "1"
+      },
+      {
+        "age": 8,
+        "counts": {
+          "AVAILABLE": 50,
+          "COMPLETE": 50,
+          "baseline": 60,
+          "rework": 40
+        },
+        "line": 1331,
+        "position": "2"
+      },
+      {
+        "age": 12,
+        "counts": {
+          "AVAILABLE": 25,
+          "COMPLETE": 75,
+          "baseline": 60,
+          "rework": 40
+        },
+        "line": 1332,
+        "position": "3"
+      },
+      {
+        "age": 2,
+        "counts": {
+          "AVAILABLE": 85,
+          "COMPLETE": 14,
+          "IN WORK": 1,
+          "baseline": 60,
+          "rework": 40
+        },
+        "line": 1333,
+        "position": "0"
+      },
+      {
+        "age": 6,
+        "counts": {
+          "AVAILABLE": 62,
+          "COMPLETE": 37,
+          "IN WORK": 1,
+          "baseline": 60,
+          "rework": 40
+        },
+        "line": 1334,
+        "position": "1"
+      },
+      {
+        "age": 10,
+        "counts": {
+          "AVAILABLE": 34,
+          "COMPLETE": 65,
+          "IN WORK": 1,
+          "baseline": 60,
+          "rework": 40
+        },
+        "line": 1335,
+        "position": "2"
+      },
+      {
+        "age": 14,
+        "counts": {
+          "AVAILABLE": 12,
+          "COMPLETE": 87,
+          "IN WORK": 1,
+          "baseline": 60,
+          "rework": 40
+        },
+        "line": 1336,
+        "position": "3"
+      },
+      {
+        "age": 1,
+        "counts": {
+          "AVAILABLE": 91,
+          "COMPLETE": 8,
+          "IN WORK": 1,
+          "baseline": 60,
+          "rework": 40
+        },
+        "line": 1337,
+        "position": "0"
+      },
+      {
+        "age": 5,
+        "counts": {
+          "AVAILABLE": 67,
+          "COMPLETE": 32,
+          "IN WORK": 1,
+          "baseline": 60,
+          "rework": 40
+        },
+        "line": 1338,
+        "position": "1"
+      },
+      {
+        "age": 9,
+        "counts": {
+          "AVAILABLE": 43,
+          "COMPLETE": 56,
+          "IN WORK": 1,
+          "baseline": 60,
+          "rework": 40
+        },
+        "line": 1339,
+        "position": "2"
+      },
+      {
+        "age": 13,
+        "counts": {
+          "AVAILABLE": 17,
+          "COMPLETE": 82,
+          "IN WORK": 1,
+          "baseline": 60,
+          "rework": 40
+        },
+        "line": 1340,
+        "position": "3"
+      },
+      {
+        "age": 3,
+        "counts": {
+          "AVAILABLE": 80,
+          "COMPLETE": 19,
+          "IN WORK": 1,
+          "baseline": 60,
+          "rework": 40
+        },
+        "line": 1341,
+        "position": "0"
+      },
+      {
+        "age": 7,
+        "counts": {
+          "AVAILABLE": 54,
+          "COMPLETE": 45,
+          "IN WORK": 1,
+          "baseline": 60,
+          "rework": 40
+        },
+        "line": 1342,
+        "position": "1"
+      },
+      {
+        "age": 11,
+        "counts": {
+          "AVAILABLE": 32,
+          "COMPLETE": 67,
+          "IN WORK": 1,
+          "baseline": 60,
+          "rework": 40
+        },
+        "line": 1343,
+        "position": "2"
+      },
+      {
+        "age": 15,
+        "counts": {
+          "AVAILABLE": 4,
+          "COMPLETE": 95,
+          "IN WORK": 1,
+          "baseline": 60,
+          "rework": 40
+        },
+        "line": 1344,
+        "position": "3"
+      },
+      {
+        "age": 0,
+        "counts": {
+          "AVAILABLE": 100,
+          "baseline": 60,
+          "rework": 40
+        },
+        "line": 1345,
+        "position": "0"
+      },
+      {
+        "age": 4,
+        "counts": {
+          "AVAILABLE": 75,
+          "COMPLETE": 25,
+          "baseline": 60,
+          "rework": 40
+        },
+        "line": 1346,
+        "position": "1"
+      },
+      {
+        "age": 8,
+        "counts": {
+          "AVAILABLE": 50,
+          "COMPLETE": 50,
+          "baseline": 60,
+          "rework": 40
+        },
+        "line": 1347,
+        "position": "2"
+      },
+      {
+        "age": 12,
+        "counts": {
+          "AVAILABLE": 25,
+          "COMPLETE": 75,
+          "baseline": 60,
+          "rework": 40
+        },
+        "line": 1348,
+        "position": "3"
+      },
+      {
+        "age": 2,
+        "counts": {
+          "AVAILABLE": 85,
+          "COMPLETE": 14,
+          "IN WORK": 1,
+          "baseline": 60,
+          "rework": 40
+        },
+        "line": 1349,
+        "position": "0"
+      },
+      {
+        "age": 6,
+        "counts": {
+          "AVAILABLE": 61,
+          "COMPLETE": 38,
+          "IN WORK": 1,
+          "baseline": 60,
+          "rework": 40
+        },
+        "line": 1350,
+        "position": "1"
+      },
+      {
+        "age": 10,
+        "counts": {
+          "AVAILABLE": 35,
+          "COMPLETE": 64,
+          "IN WORK": 1,
+          "baseline": 60,
+          "rework": 40
+        },
+        "line": 1351,
+        "position": "2"
+      }
+    ],
+    "membership_sha": "cc6d4c20eee140e73e06d8b679cc4c7babf6527011f0f0055689c502275251c1",
+    "plan_sha": "cd9af79bf4f61b98eab983625d40cca968ffae383a16aa6281cc27fe7308f05c",
+    "rechecked": true,
+    "remaining_minutes": 1130,
+    "required_skips": 0,
+    "resources": {
+      "all_open_person_minutes": {
+        "PROD-A": 38492,
+        "PROD-B": 46610,
+        "PROD-C": 47075,
+        "PROD-D": 50133,
+        "QA": 4590
+      },
+      "all_shifts_ceiling": {
+        "PROD-A": 157350,
+        "PROD-B": 157350,
+        "PROD-C": 157350,
+        "PROD-D": 157350,
+        "QA": 78675
+      },
+      "max_lines_per_worker": 38,
+      "per_shift_roster": {
+        "PROD-A": {
+          "activation_cap": 6,
+          "rostered": 8
+        },
+        "PROD-B": {
+          "activation_cap": 6,
+          "rostered": 8
+        },
+        "PROD-C": {
+          "activation_cap": 6,
+          "rostered": 8
+        },
+        "PROD-D": {
+          "activation_cap": 6,
+          "rostered": 8
+        },
+        "QA": {
+          "activation_cap": 3,
+          "rostered": 4
+        }
+      },
+      "workers_across_lines": 96
+    },
+    "retained": [
+      "CND-f5124b20301ea69a9ba9462c7262d6318b51457840ffd2f3ae3be068e4827478",
+      "CND-8c54fa0ac5408cad9c8e46e5a09ef67cb0d71c77b107e00148a7dceaaff4a152"
+    ],
+    "search": {
+      "budget_seconds": 30,
+      "engine": {
+        "available": true,
+        "reason": null,
+        "requested": "python",
+        "used": "python"
+      },
+      "first_pass_ms": 16817,
+      "max_moves": 0,
+      "mode": "FULL_SOLVE",
+      "stop_reason": "MOVE_LIMIT",
+      "warnings": [
+        "FIRST_PASS_OVER_BUDGET"
+      ]
+    },
+    "validated": 2,
+    "violations": 0,
+    "windows": [
+      {
+        "lines": [
+          1312,
+          1328,
+          1344
+        ],
+        "workdays_by_position": [
+          [
+            "2026-10-06",
+            "2026-10-07",
+            "2026-10-08",
+            "2026-10-09"
+          ],
+          [
+            "2026-10-12",
+            "2026-10-13",
+            "2026-10-14",
+            "2026-10-15"
+          ],
+          [
+            "2026-10-16",
+            "2026-10-19",
+            "2026-10-20",
+            "2026-10-21"
+          ],
+          [
+            "2026-10-22",
+            "2026-10-23",
+            "2026-10-24",
+            "2026-10-26"
+          ]
+        ]
+      },
+      {
+        "lines": [
+          1304,
+          1320,
+          1336
+        ],
+        "workdays_by_position": [
+          [
+            "2026-10-07",
+            "2026-10-08",
+            "2026-10-09",
+            "2026-10-12"
+          ],
+          [
+            "2026-10-13",
+            "2026-10-14",
+            "2026-10-15",
+            "2026-10-16"
+          ],
+          [
+            "2026-10-19",
+            "2026-10-20",
+            "2026-10-21",
+            "2026-10-22"
+          ],
+          [
+            "2026-10-23",
+            "2026-10-24",
+            "2026-10-26",
+            "2026-10-27"
+          ]
+        ]
+      },
+      {
+        "lines": [
+          1308,
+          1324,
+          1340
+        ],
+        "workdays_by_position": [
+          [
+            "2026-10-08",
+            "2026-10-09",
+            "2026-10-12",
+            "2026-10-13"
+          ],
+          [
+            "2026-10-14",
+            "2026-10-15",
+            "2026-10-16",
+            "2026-10-19"
+          ],
+          [
+            "2026-10-20",
+            "2026-10-21",
+            "2026-10-22",
+            "2026-10-23"
+          ],
+          [
+            "2026-10-24",
+            "2026-10-26",
+            "2026-10-27",
+            "2026-10-28"
+          ]
+        ]
+      },
+      {
+        "lines": [
+          1316,
+          1332,
+          1348
+        ],
+        "workdays_by_position": [
+          [
+            "2026-10-09",
+            "2026-10-12",
+            "2026-10-13",
+            "2026-10-14"
+          ],
+          [
+            "2026-10-15",
+            "2026-10-16",
+            "2026-10-19",
+            "2026-10-20"
+          ],
+          [
+            "2026-10-21",
+            "2026-10-22",
+            "2026-10-23",
+            "2026-10-24"
+          ],
+          [
+            "2026-10-26",
+            "2026-10-27",
+            "2026-10-28",
+            "2026-10-29"
+          ]
+        ]
+      },
+      {
+        "lines": [
+          1311,
+          1327,
+          1343
+        ],
+        "workdays_by_position": [
+          [
+            "2026-10-12",
+            "2026-10-13",
+            "2026-10-14",
+            "2026-10-15"
+          ],
+          [
+            "2026-10-16",
+            "2026-10-19",
+            "2026-10-20",
+            "2026-10-21"
+          ],
+          [
+            "2026-10-22",
+            "2026-10-23",
+            "2026-10-24",
+            "2026-10-26"
+          ],
+          [
+            "2026-10-27",
+            "2026-10-28",
+            "2026-10-29",
+            "2026-10-30"
+          ]
+        ]
+      },
+      {
+        "lines": [
+          1303,
+          1319,
+          1335,
+          1351
+        ],
+        "workdays_by_position": [
+          [
+            "2026-10-13",
+            "2026-10-14",
+            "2026-10-15",
+            "2026-10-16"
+          ],
+          [
+            "2026-10-19",
+            "2026-10-20",
+            "2026-10-21",
+            "2026-10-22"
+          ],
+          [
+            "2026-10-23",
+            "2026-10-24",
+            "2026-10-26",
+            "2026-10-27"
+          ],
+          [
+            "2026-10-28",
+            "2026-10-29",
+            "2026-10-30",
+            "2026-10-31"
+          ]
+        ]
+      },
+      {
+        "lines": [
+          1307,
+          1323,
+          1339
+        ],
+        "workdays_by_position": [
+          [
+            "2026-10-14",
+            "2026-10-15",
+            "2026-10-16",
+            "2026-10-19"
+          ],
+          [
+            "2026-10-20",
+            "2026-10-21",
+            "2026-10-22",
+            "2026-10-23"
+          ],
+          [
+            "2026-10-24",
+            "2026-10-26",
+            "2026-10-27",
+            "2026-10-28"
+          ],
+          [
+            "2026-10-29",
+            "2026-10-30",
+            "2026-10-31",
+            "2026-11-01"
+          ]
+        ]
+      },
+      {
+        "lines": [
+          1315,
+          1331,
+          1347
+        ],
+        "workdays_by_position": [
+          [
+            "2026-10-15",
+            "2026-10-16",
+            "2026-10-19",
+            "2026-10-20"
+          ],
+          [
+            "2026-10-21",
+            "2026-10-22",
+            "2026-10-23",
+            "2026-10-24"
+          ],
+          [
+            "2026-10-26",
+            "2026-10-27",
+            "2026-10-28",
+            "2026-10-29"
+          ],
+          [
+            "2026-10-30",
+            "2026-10-31",
+            "2026-11-01",
+            "2026-11-03"
+          ]
+        ]
+      },
+      {
+        "lines": [
+          1310,
+          1326,
+          1342
+        ],
+        "workdays_by_position": [
+          [
+            "2026-10-16",
+            "2026-10-19",
+            "2026-10-20",
+            "2026-10-21"
+          ],
+          [
+            "2026-10-22",
+            "2026-10-23",
+            "2026-10-24",
+            "2026-10-26"
+          ],
+          [
+            "2026-10-27",
+            "2026-10-28",
+            "2026-10-29",
+            "2026-10-30"
+          ],
+          [
+            "2026-10-31",
+            "2026-11-01",
+            "2026-11-03",
+            "2026-11-04"
+          ]
+        ]
+      },
+      {
+        "lines": [
+          1302,
+          1318,
+          1334,
+          1350
+        ],
+        "workdays_by_position": [
+          [
+            "2026-10-19",
+            "2026-10-20",
+            "2026-10-21",
+            "2026-10-22"
+          ],
+          [
+            "2026-10-23",
+            "2026-10-24",
+            "2026-10-26",
+            "2026-10-27"
+          ],
+          [
+            "2026-10-28",
+            "2026-10-29",
+            "2026-10-30",
+            "2026-10-31"
+          ],
+          [
+            "2026-11-01",
+            "2026-11-03",
+            "2026-11-04",
+            "2026-11-05"
+          ]
+        ]
+      },
+      {
+        "lines": [
+          1306,
+          1322,
+          1338
+        ],
+        "workdays_by_position": [
+          [
+            "2026-10-20",
+            "2026-10-21",
+            "2026-10-22",
+            "2026-10-23"
+          ],
+          [
+            "2026-10-24",
+            "2026-10-26",
+            "2026-10-27",
+            "2026-10-28"
+          ],
+          [
+            "2026-10-29",
+            "2026-10-30",
+            "2026-10-31",
+            "2026-11-01"
+          ],
+          [
+            "2026-11-03",
+            "2026-11-04",
+            "2026-11-05",
+            "2026-11-06"
+          ]
+        ]
+      },
+      {
+        "lines": [
+          1314,
+          1330,
+          1346
+        ],
+        "workdays_by_position": [
+          [
+            "2026-10-21",
+            "2026-10-22",
+            "2026-10-23",
+            "2026-10-24"
+          ],
+          [
+            "2026-10-26",
+            "2026-10-27",
+            "2026-10-28",
+            "2026-10-29"
+          ],
+          [
+            "2026-10-30",
+            "2026-10-31",
+            "2026-11-01",
+            "2026-11-03"
+          ],
+          [
+            "2026-11-04",
+            "2026-11-05",
+            "2026-11-06",
+            "2026-11-09"
+          ]
+        ]
+      },
+      {
+        "lines": [
+          1309,
+          1325,
+          1341
+        ],
+        "workdays_by_position": [
+          [
+            "2026-10-22",
+            "2026-10-23",
+            "2026-10-24",
+            "2026-10-26"
+          ],
+          [
+            "2026-10-27",
+            "2026-10-28",
+            "2026-10-29",
+            "2026-10-30"
+          ],
+          [
+            "2026-10-31",
+            "2026-11-01",
+            "2026-11-03",
+            "2026-11-04"
+          ],
+          [
+            "2026-11-05",
+            "2026-11-06",
+            "2026-11-09",
+            "2026-11-10"
+          ]
+        ]
+      },
+      {
+        "lines": [
+          1317,
+          1333,
+          1349
+        ],
+        "workdays_by_position": [
+          [
+            "2026-10-23",
+            "2026-10-24",
+            "2026-10-26",
+            "2026-10-27"
+          ],
+          [
+            "2026-10-28",
+            "2026-10-29",
+            "2026-10-30",
+            "2026-10-31"
+          ],
+          [
+            "2026-11-01",
+            "2026-11-03",
+            "2026-11-04",
+            "2026-11-05"
+          ],
+          [
+            "2026-11-06",
+            "2026-11-09",
+            "2026-11-10",
+            "2026-11-11"
+          ]
+        ]
+      },
+      {
+        "lines": [
+          1305,
+          1321,
+          1337
+        ],
+        "workdays_by_position": [
+          [
+            "2026-10-24",
+            "2026-10-26",
+            "2026-10-27",
+            "2026-10-28"
+          ],
+          [
+            "2026-10-29",
+            "2026-10-30",
+            "2026-10-31",
+            "2026-11-01"
+          ],
+          [
+            "2026-11-03",
+            "2026-11-04",
+            "2026-11-05",
+            "2026-11-06"
+          ],
+          [
+            "2026-11-09",
+            "2026-11-10",
+            "2026-11-11",
+            "2026-11-12"
+          ]
+        ]
+      },
+      {
+        "lines": [
+          1313,
+          1329,
+          1345
+        ],
+        "workdays_by_position": [
+          [
+            "2026-10-26",
+            "2026-10-27",
+            "2026-10-28",
+            "2026-10-29"
+          ],
+          [
+            "2026-10-30",
+            "2026-10-31",
+            "2026-11-01",
+            "2026-11-03"
+          ],
+          [
+            "2026-11-04",
+            "2026-11-05",
+            "2026-11-06",
+            "2026-11-09"
+          ],
+          [
+            "2026-11-10",
+            "2026-11-11",
+            "2026-11-12",
+            "2026-11-13"
+          ]
+        ]
+      }
+    ]
+  },
+  "source": {
+    "cutoff": "2026-10-26T09:40:00Z",
+    "datasets": 46,
+    "policy_id": "POL-437ee4aab6459a985d31c929e8c87943efee90a2827ad8931b4e8e8d26ee79cb",
+    "snapshot_id": "SNP-50458d3538544fe269b7bfea3d6631ae38ccf89f7d4a384a534d0092457bf5d8",
+    "source_fixture_bytes": 8552631,
+    "source_manifest_sha": "4bbec22c159359734345246efff290696be46af7c9c2825930c0120ce6d40e56",
+    "source_run_id": "RUN-49c93e1c2ffac3d1182b262224e31bfc75a2ee97a5b2b893e4bdba8177e3e6ca",
+    "v1_bytes": 57366601
+  },
+  "synthetic": true,
+  "timing": {
+    "acquire_admit": {
+      "cpu_ms": 34084,
+      "peak_kib": 384340,
+      "wall_ms": 44448
+    },
+    "audit": {
+      "cpu_ms": 312,
+      "peak_kib": 384340,
+      "wall_ms": 330
+    },
+    "engine_and_solve": {
+      "cpu_ms": 18971,
+      "peak_kib": 384340,
+      "wall_ms": 19711
+    },
+    "generate_and_write_fixture": {
+      "cpu_ms": 681,
+      "peak_kib": 46052,
+      "wall_ms": 907
+    },
+    "independent_recheck": {
+      "cpu_ms": 2268,
+      "peak_kib": 384340,
+      "wall_ms": 2393
+    },
+    "scoped_replay": {
+      "cpu_ms": 10732,
+      "peak_kib": 384340,
+      "wall_ms": 14425
+    }
+  },
+  "workload": {
+    "baseline_tasks": 60,
+    "network": "interwoven",
+    "open_rework_percent": 100,
+    "position_weights": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "rework_tasks": 40,
+    "seed": 2601027,
+    "station_hints": [
+      "700",
+      null,
+      null,
+      null
+    ],
+    "workdays_per_position": 4
+  }
+}
