@@ -18,7 +18,7 @@ from hashlib import sha256
 from pathlib import Path
 from uuid import UUID
 
-from focus.codec import canonical_bytes, content_sha256, require_hashes, strict_loads
+from focus.codec import _plain, canonical_bytes, content_sha256, encode_plain, require_hashes
 from focus.data.sql import SqlCatalog, SqlError, _converter, bulk_insert
 from focus.data.work_projection import (
     S05_INSERT_ORDER,
@@ -365,9 +365,14 @@ def _layout(table):
     return tuple(c.name for c in fields), tuple(_normalize(c) for c in fields)
 
 
+@cache
+def _column_names(table):
+    return frozenset(_layout(table)[0])
+
+
 def _typed(table, row, snapshot_id=None):
     names, convert = _layout(table)
-    if row.keys() - set(names):
+    if not row.keys() <= _column_names(table):
         raise SqlError("COLUMN_NOT_ALLOWLISTED")
     if snapshot_id is not None and row.get("SnapshotId") != snapshot_id:
         raise SqlError(_MISMATCH)
@@ -392,17 +397,42 @@ def _wall_columns(table):
     )
 
 
+@cache
+def _wire_columns(table):
+    # _normalize has already validated all scalars and formatted decimals.
+    # Convert only the remaining non-JSON SQL values. Unknown types must
+    # still pass the canonical codec instead of silently extending the format.
+    plain = {
+        "char",
+        "varchar",
+        "nchar",
+        "nvarchar",
+        "decimal",
+        "bit",
+        "bigint",
+        "int",
+        "smallint",
+        "tinyint",
+    }
+    return tuple(c.name for c in _fields(table) if c.sql_type.partition("(")[0] not in plain)
+
+
+def _plain_row(typed, columns):
+    """Take ownership of a fresh _typed result, never the caller's source row."""
+    for name in columns:
+        value = typed[name]
+        typed[name] = str(value) if isinstance(value, UUID) else _plain(value)
+    return typed
+
+
 def projection_fixture_rows(rows):
-    """Round-trip typed fixture values through the same canonical form used for SQL."""
+    """Project directly to the JSON values of the SQL wire, with fresh detached rows."""
     if rows.keys() - _keys().keys():
         raise SqlError("OBJECT_NOT_ALLOWLISTED")
     stored = {}
     for table, records in rows.items():
-        columns, _ = _layout(table)
-        stored[table] = [
-            dict(zip(columns, strict_loads(_wire(_typed(table, row).values())), strict=True))
-            for row in records
-        ]
+        columns = _wire_columns(table)
+        stored[table] = [_plain_row(_typed(table, row), columns) for row in records]
     return stored
 
 
@@ -442,6 +472,7 @@ def projection_manifest(rows):
         if records and snapshot_id is None:
             snapshot_id = require_id(records[0]["SnapshotId"], "SNP")
         ordered = sorted(records, key=lambda r: _key(table, r))
+        columns = _wire_columns(table)
         previous = None
         for row in ordered:
             typed = _typed(table, row, snapshot_id)
@@ -449,7 +480,10 @@ def projection_manifest(rows):
             if previous is not None and key <= previous:
                 raise SqlError("DUPLICATE_PROJECTION_KEY")
             previous = key
-            digest.update(_wire(typed.values()))
+            # Keep ordering and duplicate checks on SQL-typed keys. Only then
+            # emit the same JSON Lines array as the independent SQL reader.
+            digest.update(encode_plain(tuple(_plain_row(typed, columns).values())))
+            digest.update(b"\n")
         digests.append(TableDigest(table, len(records), digest.hexdigest()))
     return ProjectionManifest(tuple(digests), tuple(sorted(_keys().keys() - rows.keys())))
 

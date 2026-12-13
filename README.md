@@ -14,6 +14,8 @@ In the [offline dashboard](focus-app/docs/execution/dashboard/index.html), choos
 
 A [single synthetic pull](focus-app/evidence/20/pull/README.md) captured and checked 2,225,310 rows, including all 375,000 jobs, in 302.642 seconds. Two [5,000-job plans](focus-app/evidence/20/dynamic/README.md) tested a change in fleet membership. Each produced 48 delivery forecasts and two blocked aircraft. The full cut still exceeds the V1 snapshot limit before scheduling.
 
+Two [fixture benchmarks](focus-app/evidence/20/fixture_speed/README.md) reduced CPU time to prepare 23,714 projection rows by 71–82%. The stored bytes and verification hashes matched in both runs. SQL timing needs a separate test.
+
 [Fleet observation replay](focus-app/evidence/21/fleet/README.md) tracked all 14 units on 12 aircraft during the first shift. The final repeat admitted zero duplicate credits. [Snapshot replay](focus-app/evidence/20/replay_optimization/README.md) on one 7,500-job aircraft fell from 26.69 to 13.46 seconds and peak memory dropped by about 120 MiB. [Hashing 20,000 synthetic assignments](focus-app/evidence/20/candidate_hash/README.md) used 49,260 KiB at peak, down from 214,876 KiB. These isolated measurements exclude full-fleet scheduling and display.
 
 [Run the application](focus-app/README.md) · [Work completed and next steps](focus-app/docs/execution/PROGRESS.md) · [Planning assumptions](focus-app/docs/execution/GOALS.md) · [Role dashboards](focus-app/docs/execution/ROLE_DASHBOARDS.md) · [Reports and workbooks](focus-app/docs/reports/README.md)

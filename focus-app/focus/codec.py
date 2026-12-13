@@ -153,6 +153,16 @@ def _primitive_tuple(parts: tuple, nested: bool = False) -> bool:
     return True
 
 
+def encode_plain(value: Any) -> bytes:
+    """Encode an already validated plain JSON tree. For internal use after normalization only."""
+    try:
+        return _ENCODER.encode(value).encode("utf-8")
+    except UnicodeError:
+        raise CodecError("INVALID_UNICODE") from None
+    except RecursionError:
+        raise CodecError("INVALID_JSON") from None
+
+
 def canonical_bytes(obj: Any) -> bytes:
     try:
         plain = obj if type(obj) is tuple and _primitive_tuple(obj) else _plain(obj)

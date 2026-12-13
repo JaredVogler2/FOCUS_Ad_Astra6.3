@@ -20,7 +20,7 @@ from tempfile import NamedTemporaryFile, TemporaryDirectory
 from time import monotonic, sleep
 from typing import Any
 
-from focus.codec import canonical_bytes, require_hashes, strict_loads
+from focus.codec import canonical_bytes, encode_plain, require_hashes, strict_loads
 from focus.data.connection import SqlError
 
 type Document = dict[str, Any]
@@ -83,7 +83,9 @@ def _write(path: Path, raw: bytes, *, immutable: bool) -> None:
 
 
 def _revision(scope: str, version: int, prior: str | None, state: Document) -> bytes:
-    return canonical_bytes(
+    # State is already restricted to plain JSON by strict_loads (read) or
+    # _validate (write). Avoid copying every projection into another tree.
+    return encode_plain(
         {
             "schema": "FixtureRevision",
             "schema_version": 1,
@@ -447,17 +449,19 @@ class FixtureStore:
         try:
             try:
                 version, prior, state = _load(folder, scope)
-                before = canonical_bytes(state)
+                before = encode_plain(state) if version else None
             except OSError:
                 raise SqlError("REPOSITORY_UNAVAILABLE") from None
             yield state
             try:
                 _validate(state)
-                if canonical_bytes(state) == before:
-                    return
                 if version:
+                    # Python equality treats True as 1. Preserve byte equality
+                    # for updates, and avoid encoding a first insert twice.
+                    if encode_plain(state) == before:
+                        return
                     _save(folder, scope, version + 1, prior, state)
-                else:
+                elif state:
                     # Publish a complete first generation. A missing HEAD inside
                     # an existing scope can then only indicate damage.
                     with TemporaryDirectory(dir=self.path) as tmp:
