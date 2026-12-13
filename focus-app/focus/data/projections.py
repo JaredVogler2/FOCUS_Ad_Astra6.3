@@ -35,6 +35,26 @@ from focus.ids import require_id
 
 _ROOT = Path(__file__).resolve().parents[2]
 _MISMATCH = "PROJECTION_READBACK_MISMATCH"
+_stream_trial = ContextVar("stream_projection_trial", default=False)
+_STREAM_TABLES = frozenset(
+    {
+        "focus.SnapshotEdge",
+        "focus.SnapshotPhase",
+        "focus.SnapshotReworkLink",
+        "focus.SnapshotJobRequirement",
+        "focus.SnapshotRoleDemand",
+    }
+)
+
+
+@contextmanager
+def stream_projection_trial():
+    """Opt in to checking dense SQL rows during the caller's atomic write."""
+    token = _stream_trial.set(True)
+    try:
+        yield
+    finally:
+        _stream_trial.reset(token)
 
 
 @dataclass(frozen=True, slots=True)
@@ -790,24 +810,116 @@ def _insert_rows(table, records, snapshot_id, catalog=None):
     return _bound_rows(table, records, snapshot_id)
 
 
+@dataclass(slots=True)
+class _CheckedStream:
+    """One independent check over the exact immutable tuples supplied to SQL."""
+
+    source: _DenseRows
+    expected: TableDigest
+    verified: bool = field(default=False, init=False)
+
+    def rows(self):
+        table = self.expected.table
+        sid = self.source.sid
+        names, casts = _layout(table)
+        key = _manifest_layout(table)[2]
+        digest = sha256()
+        previous = None
+        count = 0
+        for row in self.source.iter_rows(ordered=True, sql_scope=sid):
+            if type(row) is not tuple or len(row) != len(names):
+                raise SqlError("ROW_SHAPE_MISMATCH")
+            if type(row[0]) is not str or row[0] != sid:
+                raise SqlError("BATCH_SCOPE_MISMATCH")
+            for convert, value in zip(casts, row, strict=True):
+                convert(value)
+            current = key(row)
+            if previous is not None and current <= previous:
+                raise SqlError("DUPLICATE_PROJECTION_KEY")
+            previous = current
+            # This is the independent Python check, even during native acquisition.
+            # Include SnapshotId and the LF, regardless of the SQL transport encoding.
+            digest.update(encode_plain(row))
+            digest.update(b"\n")
+            count += 1
+            yield row
+        if count != self.expected.rows or digest.hexdigest() != self.expected.sha256:
+            raise SqlError(_MISMATCH)
+        # Reached only when the consumer requests EOF, including for an empty table.
+        self.verified = True
+
+
+def _stream_checks(rows, manifest, sid, catalog):
+    """Prove the entire table inventory and all non-streamed digests before any batch."""
+    if rows.keys() - _keys().keys():
+        raise SqlError("OBJECT_NOT_ALLOWLISTED")
+    if (
+        type(manifest) is not ProjectionManifest
+        or type(manifest.tables) is not tuple
+        or any(type(entry) is not TableDigest for entry in manifest.tables)
+        or tuple(entry.table for entry in manifest.tables) != tuple(sorted(rows))
+        or manifest.deferred_tables != tuple(sorted(_keys().keys() - rows.keys()))
+    ):
+        raise SqlError(_MISMATCH)
+    checks = {}
+    upfront = {}
+    expected = []
+    for entry in manifest.tables:
+        table = entry.table
+        records = rows[table]
+        if (
+            table in _STREAM_TABLES
+            and type(records) is _DenseRows
+            and records.scalar_table == table
+            and not _binding_columns(table)
+            and catalog.bulk_columns(table) == _fields(table)
+        ):
+            if (
+                type(records.sid) is not str
+                or records.sid != sid
+                or type(records.size) is not int
+                or records.size != entry.rows
+            ):
+                raise SqlError(_MISMATCH)
+            checks[table] = _CheckedStream(records, entry)
+        else:
+            upfront[table] = records
+            expected.append(entry)
+    if projection_manifest(upfront).tables != tuple(expected):
+        raise SqlError(_MISMATCH)
+    return checks
+
+
 def write_projections(cursor, snapshot_id, rows, manifest, catalog=None):
     """Only the repository controls commit. Never resume partway through an insert."""
     catalog = catalog or _catalog()
     require_id(snapshot_id, "SNP")
-    if projection_manifest(rows) != manifest:
+    checks = {}
+    if _stream_trial.get() and type(rows) is dict:
+        rows = rows.copy()
+        checks = _stream_checks(rows, manifest, snapshot_id, catalog)
+    elif projection_manifest(rows) != manifest:
         raise SqlError(_MISMATCH)
     snapshot_progress.phase("projections")
     for table in _keys():
         if table in rows:
+            check = checks.get(table)
+            values = (
+                _ScalarRows(table, _fields(table), check.rows())
+                if check is not None
+                else _insert_rows(table, rows[table], snapshot_id, catalog)
+            )
             block = bulk_insert(
                 cursor,
                 catalog,
                 table,
-                _insert_rows(table, rows[table], snapshot_id, catalog),
+                values,
                 batch_rows=10000,
                 common_id=snapshot_id,
             )
-            if block.rows != len(rows[table]):
+            if block.rows != len(rows[table]) or (
+                check is not None and (type(block.rows) is not int or not check.verified)
+            ):
                 raise SqlError(_MISMATCH)
 
 
