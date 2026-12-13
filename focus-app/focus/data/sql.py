@@ -221,11 +221,80 @@ def _execute(cursor, sql, params=()):
     raise error
 
 
+@dataclass(frozen=True, slots=True)
+class _ScalarRows:
+    """Internal dense snapshot source bound to its complete DDL field order."""
+
+    target: str
+    fields: tuple[Column, ...]
+    records: Iterable[tuple]
+
+
+def _bulk_values(rows, fields, target, common_id, formatters):
+    shared = common_id is not None
+    if type(rows) is _ScalarRows:
+        # Never infer SQL field order from arbitrary tuples. Require the exact
+        # projection layout, including types and nullability, and no coercions.
+        scalar = {"char", "varchar", "nchar", "nvarchar", "bit", *_INT}
+        if (
+            not shared
+            or rows.target != target
+            or fields != rows.fields
+            or fields[0].name != "SnapshotId"
+            or any(c.sql_type.partition("(")[0] not in scalar for c in fields)
+        ):
+            raise SqlError("ROW_SHAPE_MISMATCH")
+        prior = None
+        for row in rows.records:
+            if type(row) is not tuple or len(row) != len(fields):
+                raise SqlError("ROW_SHAPE_MISMATCH")
+            if type(row[0]) is not str or row[0] != common_id:
+                raise SqlError("BATCH_SCOPE_MISMATCH")
+            values = row[1:]
+            # As for the scalar manifest, only previously validated immutable
+            # values of exactly the same type in the same column can repeat.
+            for i, (_, nullable, convert) in enumerate(formatters):
+                value = values[i]
+                if prior is not None:
+                    old = prior[i]
+                    if value is old or (type(value) is type(old) and value == old):
+                        continue
+                if value is None:
+                    if not nullable:
+                        raise SqlError("REQUIRED_VALUE_MISSING")
+                else:
+                    convert(value)
+            prior = values
+            yield values
+        return
+
+    for row in rows:
+        if not isinstance(row, Mapping) or len(row) != len(fields):
+            raise SqlError("ROW_SHAPE_MISMATCH")
+        if shared:
+            value = row.get(fields[0].name)
+            if type(value) is not str or value != common_id:
+                raise SqlError("BATCH_SCOPE_MISMATCH")
+        values = []
+        for name, nullable, convert in formatters:
+            try:
+                value = row[name]
+            except KeyError:
+                raise SqlError("ROW_SHAPE_MISMATCH") from None
+            if value is None:
+                if not nullable:
+                    raise SqlError("REQUIRED_VALUE_MISSING")
+                values.append(None)
+            else:
+                values.append(convert(value))
+        yield values
+
+
 def bulk_insert(
     cursor,
     catalog: SqlCatalog,
     target: str,
-    rows: Iterable[Mapping[str, Any]],
+    rows: Iterable[Mapping[str, Any]] | _ScalarRows,
     *,
     columns: Iterable[str] | None = None,
     batch_rows: int = 5000,
@@ -247,6 +316,8 @@ def bulk_insert(
     if type(max_json_bytes) is not int or not 2 <= max_json_bytes <= 16 * 1024 * 1024:
         raise SqlError("BATCH_BYTE_LIMIT")
     fields = catalog.bulk_columns(target, columns)
+    if type(rows) is _ScalarRows and columns is not None:
+        raise SqlError("ROW_SHAPE_MISMATCH")
     shared = common_id is not None
     if type(compressed) is not bool:
         raise SqlError("BATCH_COMPRESSION_INVALID")
@@ -285,25 +356,7 @@ def bulk_insert(
         pending.clear()
         used = 2
 
-    for row in rows:
-        if not isinstance(row, Mapping) or len(row) != len(fields):
-            raise SqlError("ROW_SHAPE_MISMATCH")
-        if shared:
-            value = row.get(fields[0].name)
-            if type(value) is not str or value != common_id:
-                raise SqlError("BATCH_SCOPE_MISMATCH")
-        values = []
-        for name, nullable, convert in formatters:
-            try:
-                value = row[name]
-            except KeyError:
-                raise SqlError("ROW_SHAPE_MISMATCH") from None
-            if value is None:
-                if not nullable:
-                    raise SqlError("REQUIRED_VALUE_MISSING")
-                values.append(None)
-            else:
-                values.append(convert(value))
+    for values in _bulk_values(rows, fields, target, common_id, formatters):
         text = encode(values)
         if len(text) + 2 > max_json_bytes:
             raise SqlError("ROW_TOO_LARGE")

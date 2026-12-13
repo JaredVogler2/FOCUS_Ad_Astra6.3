@@ -10,6 +10,10 @@ same day in [`BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md`](BRIEF_ADDENDUM_2026-12-04
 
 Continue in [FOCUS Ad Astra 6.3](https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3) on `main`. The [working goals](GOALS.md), [report index](../reports/README.md) and [repository guide](../../../README.md) summarize the checkpoint. The original specification and application retain their relative paths. This remains an active build.
 
+### Dense SQL binding · December 13
+
+[Eight synthetic pairs](../../evidence/30/bind_next/README.md) reproduced all ten JSON batches. Direct schema-ordered values on five tables reduced median preparation CPU by 16.4%. The 160 focused tests include schema and scope drift, malformed values, limits and write counts. The 50-aircraft SQL Server trials at earlier revisions excluded this change.
+
 ### SQL source interruption evidence · December 13
 
 Isolated source workers now checkpoint completed acquisition intervals in a private directory. A timed-out process can report the last known step without inferring admission or exposing raw worker output. The [archived SQL breakdown](../../evidence/30/dated/README.md#what-costs-time-in-acquisition) verifies 90,514 pool memberships, ten JSON batches and 26,479,962 bytes in every reduced 50-aircraft sample. Their insertion took 12.545–23.766 s. The 900 s dated SQL test already in progress uses the older benchmark runner.

@@ -1,0 +1,169 @@
+{
+  "scope": "dense SQL binding with capture cursor, 1 synthetic aircraft, 5 tables, complete eTRAC dates",
+  "source_sha256": {
+    "projections.py": "bfe54344ef5a6e508e80248318324ef8c964b894e03ebf349b54045ae6775e7f",
+    "sql.py": "c2134e5218c3fbb56e28bfeb32861fd89383ca09bc4ea41f9ed792297591dd1f",
+    "compare.py": "dab17540887e4242c114a6de7b7509d962af1739f794e3d79b726bc692ae2648"
+  },
+  "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "affinity": [
+    3
+  ],
+  "niceness": 15,
+  "address_limit_bytes": 793600000,
+  "peak_rss_kib": 420520,
+  "manifest_sha256": "7a53ad5bb7b9eb2f8ea0461ecdb7b24a8e4efa256f97a7f0e337cb5ec12a3026",
+  "batches": [
+    {
+      "rows": 8541,
+      "bytes": 4194153,
+      "json_sha256": "6ff38856289995c1cf99d01b14f4b258e0e832db940ab90e11c6e53737a706ae"
+    },
+    {
+      "rows": 1707,
+      "bytes": 843287,
+      "json_sha256": "4d95db523cf343e6f08e5b39214acf2105feed6bf250f549b10d109b4c0681eb"
+    },
+    {
+      "rows": 5040,
+      "bytes": 4193910,
+      "json_sha256": "4dd98b46b72d8556acf48efdcaafe0c2a6213ed5f46cfe88229abb9595b4eb0c"
+    },
+    {
+      "rows": 5034,
+      "bytes": 4193440,
+      "json_sha256": "d1bb2fa9eb7a6a7f900ee29b13b73d575003cca92dfd53ae8a10d451d5dc29e9"
+    },
+    {
+      "rows": 5029,
+      "bytes": 4193968,
+      "json_sha256": "90dd7dae53cbba026fddbd0d82dc62f12e83ec32121a27aa39574d67e2583836"
+    },
+    {
+      "rows": 5009,
+      "bytes": 4193987,
+      "json_sha256": "00162f679cc63225b74c05463c7546e6cb21f46627d508c2989cd1f586479bd1"
+    },
+    {
+      "rows": 1892,
+      "bytes": 1569623,
+      "json_sha256": "e6971e6138e93587928a484fea3705ee1649ca996160e819c0a35ebb46a27074"
+    },
+    {
+      "rows": 188,
+      "bytes": 49633,
+      "json_sha256": "bec79e886c0fc8e6bac162dde081c04896375fa45909e62ed131d3f9d4d5a35b"
+    },
+    {
+      "rows": 4688,
+      "bytes": 1216313,
+      "json_sha256": "bd5f741f402b2e441b192cdebbadc34c842527a1eff73396f4e3f7395172cd23"
+    },
+    {
+      "rows": 5560,
+      "bytes": 1674721,
+      "json_sha256": "71ce72d07567d9560dfe6fae7af0ea2308906915e3eeefd4c55a49e378afa80a"
+    }
+  ],
+  "rows": {
+    "focus.SnapshotPhase": 10248,
+    "focus.SnapshotEdge": 22004,
+    "focus.SnapshotReworkLink": 188,
+    "focus.SnapshotJobRequirement": 4688,
+    "focus.SnapshotRoleDemand": 5560
+  },
+  "median_ms": {
+    "mapping": {
+      "cpu": 1802.394,
+      "wall": 1808.126
+    },
+    "tuple": {
+      "cpu": 1506.582,
+      "wall": 1510.267
+    }
+  },
+  "pairs": [
+    {
+      "mapping": {
+        "cpu_ns": 1662846351,
+        "wall_ns": 1668849062
+      },
+      "tuple": {
+        "cpu_ns": 1360010525,
+        "wall_ns": 1366306467
+      }
+    },
+    {
+      "tuple": {
+        "cpu_ns": 1822583490,
+        "wall_ns": 1892953537
+      },
+      "mapping": {
+        "cpu_ns": 1675979928,
+        "wall_ns": 1684060216
+      }
+    },
+    {
+      "mapping": {
+        "cpu_ns": 1743659207,
+        "wall_ns": 1749764128
+      },
+      "tuple": {
+        "cpu_ns": 1551023614,
+        "wall_ns": 1568313302
+      }
+    },
+    {
+      "tuple": {
+        "cpu_ns": 1420389508,
+        "wall_ns": 1427880718
+      },
+      "mapping": {
+        "cpu_ns": 2247634590,
+        "wall_ns": 2264426437
+      }
+    },
+    {
+      "mapping": {
+        "cpu_ns": 1861129019,
+        "wall_ns": 1866488017
+      },
+      "tuple": {
+        "cpu_ns": 1541715677,
+        "wall_ns": 1545378504
+      }
+    },
+    {
+      "tuple": {
+        "cpu_ns": 1578270312,
+        "wall_ns": 1588332034
+      },
+      "mapping": {
+        "cpu_ns": 2066295925,
+        "wall_ns": 2082270550
+      }
+    },
+    {
+      "mapping": {
+        "cpu_ns": 1989850414,
+        "wall_ns": 2005167217
+      },
+      "tuple": {
+        "cpu_ns": 1416063284,
+        "wall_ns": 1437049494
+      }
+    },
+    {
+      "tuple": {
+        "cpu_ns": 1471447747,
+        "wall_ns": 1475156222
+      },
+      "mapping": {
+        "cpu_ns": 1736697309,
+        "wall_ns": 1736690051
+      }
+    }
+  ],
+  "fixture_files_bytes": 13694339
+}

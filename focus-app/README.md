@@ -290,6 +290,8 @@ The [second SQL trial](evidence/30/dated/README.md#repeat-after-optimization) us
 
 The [SQL timing breakdown](evidence/30/dated/README.md#what-costs-time-in-acquisition) covers all six samples. The benchmark now keeps completed source timings if a worker times out before returning its receipt. Only the completed, independently checked plan can count toward a successful run.
 
+The [dense SQL writer](evidence/30/bind_next/README.md) avoids copying each record into an extra dictionary when five snapshot tables have the exact expected column order. Eight paired trials on 42,688 rows reduced median preparation CPU by 16.4%. Database time was outside this test.
+
 ### Check the recorded results locally
 
 After [installing the project](#install-from-this-directory), use the activated CPython 3.12 environment in `focus-app/`. These checks read only synthetic evidence. They require no database, Rust build, browser or workplace credentials.

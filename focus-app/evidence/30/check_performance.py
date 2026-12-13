@@ -203,6 +203,20 @@ def check_new_components():
         times = {name: median(x["cpu_ns"] for x in v) / 1e6 for name, v in run["samples"].items()}
         print(f"Fixture input {file} {times['control']:.3f} to {times['trial']:.3f} ms")
 
+    binding = load("30/bind_next/paired")
+    batches = binding["batches"]
+    assert len(batches) == 10 and sum(b["bytes"] for b in batches) == 26323035
+    assert sum(binding["rows"].values()) == sum(b["rows"] for b in batches) == 42688
+    assert all(b["bytes"] <= 4 * 1024 * 1024 and b["rows"] <= 10000 for b in batches)
+    assert len(binding["pairs"]) == 8
+    for clock in ("cpu", "wall"):
+        values = []
+        for method in ("mapping", "tuple"):
+            ms = median(pair[method][clock + "_ns"] for pair in binding["pairs"]) / 1e6
+            assert round(ms, 3) == binding["median_ms"][method][clock]
+            values.append(ms)
+        print(f"Bind {clock} {values[0]:,.3f} to {values[1]:,.3f} ms")
+
     measured = load("30/manifest_next/paired")
     assert sum(measured["rows"].values()) == 42688
     for layout in ("materialized", "paged"):

@@ -6823,6 +6823,9 @@
         "evidence/30/artifact/forecast.json",
         "evidence/30/artifact/profile.py",
         "evidence/30/artifact/results.json",
+        "evidence/30/bind_next/README.md",
+        "evidence/30/bind_next/compare.py",
+        "evidence/30/bind_next/paired.json",
         "evidence/30/blocks/README.md",
         "evidence/30/blocks/after.jsonl",
         "evidence/30/blocks/before.jsonl",
@@ -7229,6 +7232,7 @@
         "tests/unit/test_dense_projection_stream.py",
         "tests/unit/test_dense_reader_speed.py",
         "tests/unit/test_dense_snapshot.py",
+        "tests/unit/test_dense_sql_binding.py",
         "tests/unit/test_engine_graph_memory.py",
         "tests/unit/test_exact_duty_insert.py",
         "tests/unit/test_exact_placement_reuse.py",
@@ -8008,6 +8012,13 @@
           "observed": "90,514 rows per sample. Insert took 12.545–23.766 seconds including binding. Shared machine.",
           "evidence": "evidence/30/dated/README.md#what-costs-time-in-acquisition",
           "pass": true
+        },
+        {
+          "case": "SQL binding parity",
+          "expected": "Preserve checked SQL and JSON in bounded batches across five dense tables.",
+          "observed": "Eight pairs. All 42,688 rows and 26,323,035 bytes matched. Median binding CPU fell 16.4%. 160 tests passed. SQL execution excluded.",
+          "evidence": "evidence/30/bind_next/paired.json",
+          "pass": true
         }
       ],
       "commands": [
@@ -8570,6 +8581,26 @@
         {
           "cmd": "ruff check tools/benchmark_cycle.py tests/bench focus/simulation",
           "exit": 0
+        },
+        {
+          "cmd": "python -B -m evidence.30.bind_next.compare",
+          "exit": 0
+        },
+        {
+          "cmd": "python -B -m pytest -q --tb=short tests/unit/test_{dense_sql_binding,sql_bulk,snapshot_projection_bulk,dense_projection_stream,projections,scalar_manifest,fixture_projection_fastpath,projection_manifest_speed,dense_fixture_pages,fixture_page_speed}.py",
+          "exit": 0
+        },
+        {
+          "cmd": "ruff check .",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.30.check_performance",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/check_imports.py",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -8579,6 +8610,8 @@
         "evidence/30/REPORT.md",
         "evidence/30/admission/",
         "evidence/30/artifact/",
+        "evidence/30/bind_next/README.md",
+        "evidence/30/bind_next/paired.json",
         "evidence/30/blocks/",
         "evidence/30/chunks/",
         "evidence/30/dated/50/acquisition.json",

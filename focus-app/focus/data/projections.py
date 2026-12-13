@@ -23,7 +23,7 @@ from uuid import UUID
 from focus import frame_kernel
 from focus.codec import _plain, canonical_bytes, content_sha256, encode_plain, require_hashes
 from focus.data.fixture_pages import SnapshotPages
-from focus.data.sql import SqlCatalog, SqlError, _converter, bulk_insert
+from focus.data.sql import SqlCatalog, SqlError, _converter, _ScalarRows, bulk_insert
 from focus.data.work_projection import (
     S05_INSERT_ORDER,
     census_aircraft,
@@ -252,6 +252,7 @@ class _DenseRows(Sequence):
     sid: str
     size: int
     read: Callable = field(repr=False)
+    scalar_table: str | None = None
 
     def __len__(self):
         return self.size
@@ -259,9 +260,14 @@ class _DenseRows(Sequence):
     def __iter__(self):
         return self.iter_rows(ordered=False)
 
-    def iter_rows(self, *, ordered):
+    def iter_rows(self, *, ordered, sql_scope=None):
         count = 0
-        for count, row in enumerate(self.read(ordered=ordered), 1):
+        stream = (
+            self.read(ordered=ordered)
+            if sql_scope is None
+            else self.read(ordered=ordered, sql_scope=sql_scope)
+        )
+        for count, row in enumerate(stream, 1):
             yield row
         if count != self.size:
             raise SqlError("PROJECTION_KEY_MISMATCH")
@@ -297,11 +303,26 @@ def _dense_count(table, sections):
     return None
 
 
-def _complete_rows(snapshot, keys, provider, provided, *, ordered=False):
+def _complete_rows(snapshot, keys, provider, provided, *, ordered=False, sql_scope=None):
     sid = snapshot.id
+    if sql_scope is not None and sid != sql_scope:
+        raise SqlError(_MISMATCH)
+    read = itemgetter(*provider.columns) if sql_scope is not None else None
     for key, record in provider.items(snapshot, ordered=ordered):
         if len(key) != len(keys) or key[0] != sid:
             raise SqlError("INVALID_PROJECTION_KEY")
+        if read is not None:
+            # In a full-width dict, reading every distinct expected field also
+            # checks the column set, including nullable fields. Other mappings
+            # may supply defaults, so keep their explicit key comparison.
+            if len(record) != len(provided) or (type(record) is not dict and record.keys() != provided):
+                raise SqlError("PROJECTION_COLUMN_MISMATCH")
+            try:
+                values = read(record)
+            except KeyError:
+                raise SqlError("PROJECTION_COLUMN_MISMATCH") from None
+            yield key + values
+            continue
         if record.keys() != provided:
             raise SqlError("PROJECTION_COLUMN_MISMATCH")
         row = dict(zip(keys, key, strict=True))
@@ -363,7 +384,14 @@ def _compose(writer, snapshot, *, dense=False):
             raise SqlError("PROJECTION_COLUMN_CONFLICT")
         read = partial(_complete_rows, snapshot, writer.key_columns, provider, provided)
         if dense and (count := _dense_count(writer.table, sections)) is not None:
-            return _DenseRows(sid, count, read)
+            # The provider must own all non-key columns in exact SQL order.
+            # Keep schema drift or non-identity conversions on the mapping path.
+            scalar = (
+                len(provider.columns) > 1
+                and writer.key_columns + provider.columns == tuple(c.name for c in columns)
+                and not _binding_columns(writer.table)
+            )
+            return _DenseRows(sid, count, read, writer.table if scalar else None)
         return list(read())
     if (
         dense
@@ -748,6 +776,19 @@ def projection_manifest(rows):
     return ProjectionManifest(tuple(digests), tuple(sorted(_keys().keys() - rows.keys())))
 
 
+def _insert_rows(table, records, snapshot_id, catalog=None):
+    """Bind scalar rows directly only with the same full ordered catalog."""
+    if (
+        type(records) is _DenseRows
+        and records.scalar_table == table
+        and (catalog or _catalog()).bulk_columns(table) == _fields(table)
+    ):
+        return _ScalarRows(
+            table, _fields(table), records.iter_rows(ordered=False, sql_scope=snapshot_id)
+        )
+    return _bound_rows(table, records, snapshot_id)
+
+
 def write_projections(cursor, snapshot_id, rows, manifest, catalog=None):
     """Only the repository controls commit. Never resume partway through an insert."""
     catalog = catalog or _catalog()
@@ -760,7 +801,7 @@ def write_projections(cursor, snapshot_id, rows, manifest, catalog=None):
                 cursor,
                 catalog,
                 table,
-                _bound_rows(table, rows[table], snapshot_id),
+                _insert_rows(table, rows[table], snapshot_id, catalog),
                 batch_rows=10000,
                 common_id=snapshot_id,
             )

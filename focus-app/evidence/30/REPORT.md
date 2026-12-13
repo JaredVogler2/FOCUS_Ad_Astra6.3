@@ -4,6 +4,10 @@
 
 The goal is 50 aircraft with all released work at each cut, from the earlier of first pull and cut to a verified, authorized display in 900 seconds. The scheduler starts once, 20 minutes before the shift. Preserve approved work, clock boundaries, unknown delivery outcomes, shared resources, qualifications and all independent checks.
 
+## Preparing dense SQL batches
+
+[Schema-ordered binding](bind_next/README.md) reduced median CPU by 16.4% across 42,688 records and yielded identical SQL, parameters, row counts and byte boundaries. This measurement uses a capture cursor. The SQL Server trials above this volume require separate execution.
+
 ## Matched SQL trials and shift changes
 
 The [next SQL run](dated/README.md#repeat-after-optimization) preserved all decisions and proofs for 3,040 jobs. Scheduling took less time in all three samples. Cold elapsed time to the authorized display increased 28.733 s, while the recovered and warm samples fell 80.652 and 42.819 s. Shared-host timing varies. A [separate three-shift case](dated/shift_changes.md) preserved frozen work and forecast reservations even after early kit receipt. The [full-density executable](dated/50/executable.json) passed validation in 2,752.662 s of measured intervals from first pull, excluding publication.
