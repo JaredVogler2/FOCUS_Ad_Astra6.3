@@ -112,6 +112,14 @@ The [promoted source receipt](50/admitted.json) recorded **1,345.636 seconds fro
 | Remaining acquisition time | 37.817 |
 | **Total** | **1,345.636** |
 
+The [independent replay](50/replay.json) took another **587.414 seconds** to reconstruct the sealed input and verify the stored data. It recovered 214,697 open jobs, 956,932 edges and 467,005 phases across all 50 aircraft. The two consecutive intervals total **1,933.050 seconds** (32 minutes 13 seconds) before the first scheduling pass. Peak worker RSS to that point was 4,265 MiB. This excludes fixture generation, scheduling, independent plan validation, SQL publication and display.
+
+The replay record captures a stage transition at `schedule_executable`. The frame counters show 66 native encodes and 33 restores. The engine summary in this revision updates after a scheduling pass. The checkpoint cannot establish Rust scheduling performance or a validated plan.
+
+The [executable checkpoint](50/executable.json) passed independent FINAL with complete inventory, zero violations and zero required skips. After replay, scheduling took 646.098 s and validation took 30.843 s. This puts the elapsed time from first pull through executable validation at **2,609.991 s** (43 minutes 30 seconds). The two input stages consumed 74.1% of this window. Peak worker RSS reached 4,377 MiB. The scheduler used Rust for 215,268 candidate-start sweeps and Python for crew selection and booking. No paired comparison of engines at this size is available.
+
+To reproduce the total from `stages_ms`, add `acquire_admit`, `schedule` and `final_validation`. The [timing code](../../../focus/simulation/benchmark.py) includes `rebuild_and_verify` in `schedule`. Subtract replay once to isolate the 646.098 s of planning. The record ends at the start of the forecast and contains no publication or authorized dashboard timing.
+
 ## Reproduce
 
 Use the project Python environment with the optional prebuilt [protocol 3 wheel](../../../docs/execution/NATIVE_DECISION.md#reproduction) installed for native calls. Each CLI benchmark starts a child with a restricted environment. With the wheel absent a native request records Python fallback. These commands run the scheduler without publishing a plan.

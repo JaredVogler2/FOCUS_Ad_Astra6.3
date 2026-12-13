@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1008" height="386" viewBox="0 0 1008 386" role="img" aria-labelledby="title description">
+  <title id="title">Time from first pull through independent executable validation on 50 aircraft</title>
+  <desc id="description">The released workload took 43 minutes 30 seconds and the lifetime stress case took 74 minutes 19 seconds. Input promotion alone exceeded 15 minutes on both. Neither run includes publication or display.</desc>
+  <rect width="1008" height="386" fill="#f5f8fc" rx="14"/>
+  <g font-family="Liberation Sans, Arial, sans-serif" fill="#122c44">
+    <text x="48" y="42" font-size="23" font-weight="bold">50 aircraft · Time through executable validation</text>
+    <text x="48" y="70" font-size="16" fill="#425971">Synthetic runs, elapsed minutes from first pull. Signing, publication and display excluded.</text>
+    <g stroke="#cbd7e1" stroke-width="1">
+      <path d="M48 115V282 M408 115V282 M588 115V282 M768 115V282 M948 115V282"/>
+    </g>
+    <g font-size="16" fill="#425971" text-anchor="middle">
+      <text x="48" y="106">0</text>
+      <text x="228" y="106" fill="#a83823" font-weight="bold">15 min target</text>
+      <text x="408" y="106">30</text><text x="588" y="106">45</text>
+      <text x="768" y="106">60</text><text x="948" y="106">75</text>
+    </g>
+    <g font-size="17" font-weight="bold">
+      <text x="48" y="143">214,697 released jobs</text>
+      <text x="570" y="143" text-anchor="end">43m 30s</text>
+      <text x="48" y="230">375,000 lifetime jobs</text>
+      <text x="940" y="230" text-anchor="end">74m 19s</text>
+    </g>
+    <!-- Same scale in both runs. Each horizontal unit represents five seconds. -->
+    <g fill="#20496f">
+      <rect x="48" y="155" width="269.127" height="36"/>
+      <rect x="48" y="242" width="400.465" height="36"/>
+      <rect x="48" y="313" width="16" height="16" rx="2"/>
+    </g>
+    <g fill="#197b86">
+      <rect x="317.127" y="155" width="117.483" height="36"/>
+      <rect x="448.465" y="242" width="194.427" height="36"/>
+      <rect x="270" y="313" width="16" height="16" rx="2"/>
+    </g>
+    <g fill="#7e87c6">
+      <rect x="434.610" y="155" width="129.220" height="36"/>
+      <rect x="642.892" y="242" width="275.626" height="36"/>
+      <rect x="490" y="313" width="16" height="16" rx="2"/>
+    </g>
+    <g fill="#eba93e">
+      <rect x="563.830" y="155" width="6.169" height="36"/>
+      <rect x="918.518" y="242" width="21.245" height="36"/>
+      <rect x="740" y="313" width="16" height="16" rx="2"/>
+    </g>
+    <path d="M228 114V287" stroke="#fff" stroke-width="4"/>
+    <path d="M228 114V287" stroke="#bb4326" stroke-width="2.5" stroke-dasharray="6,4"/>
+    <g font-size="16" font-weight="bold">
+      <text x="74" y="327">Input promotion</text>
+      <text x="296" y="327">Input replay</text>
+      <text x="516" y="327">Scheduling</text>
+      <text x="766" y="327">Plan validation</text>
+    </g>
+    <text x="48" y="362" font-size="16" fill="#425971">The first two steps took 32m 13s for released work and 49m 34s for the lifetime stress test.</text>
+  </g>
+</svg>

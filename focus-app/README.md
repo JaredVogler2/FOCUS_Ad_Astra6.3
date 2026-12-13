@@ -4,9 +4,7 @@ FOCUS is being built to plan all open aircraft work across shared resources befo
 
 [Staggered job release](evidence/30/staggered/README.md) models jobs appearing ahead of each aircraft’s station load. The source determines what exists at the cut. The [GitLab guide](docs/execution/GITLAB_DATA_PIPELINE.md#released-jobs-at-each-pre-shift-cut) describes how to handle early, late and new work. Aircraft Detail shows released jobs by station at the accepted plan cutoff. A future load limits the earliest start. The first 50-aircraft synthetic cut includes 214,697 jobs, with 141,750 awaiting station load. New work can change projected finish dates and delivery costs.
 
-[Six shifts across 50 aircraft](evidence/30/staggered/README.md#six-shifts-with-new-work) passed 12 independent validations and reconciled 536 frozen performance units at reduced volume. [At full per-aircraft density](evidence/30/staggered/50/admitted.json), the 214,697-job file-backed cut took 22 minutes 26 seconds through promotion alone. The 15-minute objective remains open.
-
-[Upper-volume progress](evidence/30/REPORT.md) covers the 375,000-job stress case. The [sealed executable](evidence/30/production/50/executable.json) passed validation after 74 minutes 19 seconds from first pull. Proving the full schedule, validation and display within 15 minutes remains open. [Optional Rust acceleration](docs/execution/NATIVE_DECISION.md#opt-in-benchmark) is available for synthetic trials. Python is the default.
+[Six shifts across 50 aircraft](evidence/30/staggered/README.md#six-shifts-with-new-work) passed 12 independent validations and reconciled 536 frozen work units at reduced volume. At full density the [released cut](evidence/30/staggered/50/replay.json) needed 32 minutes 13 seconds before scheduling and reached [executable validation](evidence/30/staggered/50/executable.json) after 43 minutes 30 seconds. The separate [375,000-job stress test](evidence/30/production/50/executable.json) reached executable validation after 74 minutes 19 seconds. The 15-minute objective remains open. [Check the optimization results](#technical-optimization-and-performance) or [review the full trial history](evidence/30/REPORT.md).
 
 [Job dependencies by minor model](docs/execution/GITLAB_DATA_PIPELINE.md#model-level-job-dependencies) covers the approved `FINISH <= START` convention, an optional Python producer, and [how to test pre-shift reuse](evidence/30/pnet_reuse/README.md). The graph is resolved separately on each aircraft. People and other shared resources are scheduled across the fleet.
 
@@ -271,6 +269,48 @@ python -m evidence.04.rehearse --aircraft 1
 For a fresh SQL Server 2022 Developer container, see the [Linux prerequisites](docs/execution/SYNTHETIC_DEVELOPMENT.md#what-works-today) before running `bash tools/rehearse_sql.sh 1`. For the larger test, use the memory and storage settings in the guide. Both runs use test data only.
 
 The [GitLab file](.gitlab-ci.yml) runs verification jobs only. An optional `sql_server` job runs the full [disposable rehearsal](evidence/04/PERSISTENCE.md) on a protected SQL test runner. Select `focus-app/.gitlab-ci.yml` as the CI configuration path in a parent checkout. The GitHub parent workflow also runs the application SQL scripts, JSON transfers, permission checks and intraday replay in an isolated disposable container. GitLab generates the single-aircraft workload offline, compares it with a checked-in SQL receipt and checks that both Python drivers import without ODBC. Never run the reset script against a shared database.
+
+## Technical optimization and performance
+
+See the [application-wide comparison](../README.md#technical-optimization-and-performance) for elapsed time, CPU, encoded size, peak memory and the checks that protected scheduling and grading decisions. The engineering target is **900 seconds** from the earlier of first pull or cutoff until an authorized user sees the accepted plan. One run starts 20 minutes before each shift. Counting only the scheduler would omit the largest measured costs on the released-work fixture.
+
+### Check the recorded results locally
+
+After [installing the project](#install-from-this-directory), use the activated CPython 3.12 environment in `focus-app/`. These checks read only synthetic evidence. They require no database, Rust build, browser or workplace credentials.
+
+```sh
+python -m evidence.30.check_performance
+python -m evidence.20.pull.verify
+python -m evidence.22.range.trial --check
+python -m evidence.26.fleet.compare evidence/26/fleet/results
+```
+
+The [performance check](evidence/30/check_performance.py) reconciles the released inventory by station, compares completed intervals across checkpoints and verifies that the stress timeout preserved the prior executable result. It also recalculates SQL-to-browser times, scheduler shares, snapshot sizes, crew-search timings, report memory and UI percentiles. Independent validation of a plan requires the sealed inputs and the [validator](#recheck-a-schedule-independently).
+
+| Question | How to read the evidence |
+| --- | --- |
+| How long until scheduling can begin? | On the [214,697-job cut](evidence/30/staggered/50/replay.json) add `acquire_admit` and `rebuild_and_verify`. Together they took 1,933.050 s. Storage is part of acquisition. Exclude `fixture_setup`. |
+| How long until an executable passes validation? | Add `acquire_admit`, `schedule` and `final_validation` once. The scheduling timer already includes replay. The [released cut](evidence/30/staggered/50/executable.json) took 2,609.991 s and the [stress cut](evidence/30/production/50/executable.json) took 4,458.811 s. Signing and display were unmeasured. |
+| How long until a user sees the plan? | Use each [SQL sample’s](evidence/30/staggered/pipeline/1/python.json) `engineering.elapsed_seconds`. For scheduler share, sum both scheduling workers’ `wall_ms` and divide by the display interval in milliseconds. A peak RSS value covers one process. |
+
+### Repeat a measurement
+
+Run these two independent trials on Linux with fresh output paths. The first command computes and independently checks executable and forecast plans for one aircraft with released jobs. It uses local fixtures and no optional solver or neighborhood moves. The second measures reporting in fresh worker processes.
+
+```sh
+python -m focus.cli benchmark --suite staggered --sizes 1 --engine python --solver off --max-moves 0 --out /tmp/focus-released-1
+python -m evidence.22.range.trial > /tmp/focus-range.json
+```
+
+The [one-aircraft repeat](evidence/30/readme/python.md) took **75.807 s** including fixture setup. All 4,688 jobs and both decision hashes matched the [earlier Python run](evidence/30/staggered/1/python.md). Both plans passed independent validation with zero violations and zero required skips. This timing ends before publication.
+
+The [reporting repeat](evidence/30/readme/range.json) matched the reference for all five cases. The 400-day report took 19.427 s including row generation and 3.191 s outside it. Peak process memory was 42,876 KiB. These repeats ran on the shared host during the fleet trial. Keep the earlier paired measurements for comparisons.
+
+- For the fleet and SQL studies, follow [the reproduction steps](evidence/30/staggered/README.md#reproduce). The file-backed benchmark ends before publication. The SQL suite uses a disposable local SQL Server 2022 instance and Chromium. Choose `--workload staggered` for released orders. Its default workload includes all lifetime jobs.
+- For [Rust comparisons](docs/execution/NATIVE_DECISION.md#reproduction), record which engine ran, its frame and sweep counts, and the decision hashes for both purposes. A native request can fall back to Python. The SQL pipeline uses Python.
+- For [performance over time](evidence/22/range/README.md), compare exact minutes, response hashes and process peaks for the same range and team scope. Separate synthetic row generation, SQL retrieval and browser rendering from aggregation.
+
+When the next fleet run finishes, retain the receipt, revision, hardware, release counts, search settings, skipped checks, failure reasons and clock boundaries. Update the [main comparison](../README.md#technical-optimization-and-performance) and [stage report](evidence/30/REPORT.md) together. Keep failed trials available for comparison.
 
 ## Design and evidence
 

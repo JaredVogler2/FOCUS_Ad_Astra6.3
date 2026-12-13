@@ -1,28 +1,44 @@
 # FOCUS Ad Astra 6.3
 
-FOCUS plans aircraft final assembly across a shared workforce. A planner should be able to select any aircraft and see which jobs can start, who can perform them, what is blocking the rest and how a delay changes the expected delivery cost. The performance service compares verified work with the frozen plan crews received.
+FOCUS plans aircraft final assembly across a shared workforce. It assigns qualified crews, shows which jobs are blocked and why, and estimates how delays affect delivery cost. After the shift, teams can compare verified work with the plan crews received.
 
-**Development checkpoint · December 13, 2026**
+[Try the application](#try-it-on-synthetic-data) · [Explore the dashboard](#explore-the-dashboard) · [Technical optimization and performance](#technical-optimization-and-performance) · [Development status](focus-app/docs/execution/PROGRESS.md)
 
-[Open the dashboard](focus-app/README.md#open-the-dashboard) · [Dashboard verification](focus-app/evidence/27/REPORT.md) · [50-aircraft timing and recovery](focus-app/evidence/26/fleet/README.md)
+**December 13, 2026 · Synthetic trials only.** The goal is one run starting 20 minutes before each shift, with a verified plan visible within **15 minutes**. The reduced test with 5,000 jobs on 50 aircraft reached a manager’s browser in 4 minutes 3 seconds. In a separate 50-aircraft trial with 214,697 released jobs, the executable plan passed independent validation in **43 minutes 30 seconds**, including 32 minutes 13 seconds to prepare and verify the inputs. The full-density test has yet to reach an authorized display within 15 minutes.
 
-The [24 operational views](focus-app/evidence/27/REPORT.md) passed 220 automated checks across iOS and Classic layouts. Explore [shift performance](focus-app/evidence/27/screenshots/manager-performance-ios-1280.png), [parts and flow impact](focus-app/evidence/27/screenshots/manager-supply-ios-1280.png), [shift handoff](focus-app/evidence/27/screenshots/manager-turnover-classic-1280.png) and [a mechanic’s day](focus-app/evidence/27/screenshots/mechanic-a05-mechanic-ios-390.png). These screens use the six-aircraft demo. Position and building attribution and specialist queue ownership remain open.
+## How the fleet is planned
 
-The optional [team league](focus-app/evidence/28/REPORT.md) lets a reviewer open a [revised week](focus-app/evidence/28/screenshots/gridiron-league-ios-1280.png), inspect a [team card](focus-app/evidence/28/screenshots/gridiron-team-ios-390.png) and replay a [specific game](focus-app/evidence/28/screenshots/gridiron-game-ios-1280.png). All 64 layout and width checks passed. Individual leaderboards are blocked. The game runs separately from scheduling and shift grading.
+- **Use the work the source has released.** The first [50-aircraft simulation](focus-app/evidence/30/staggered/README.md) contained 189,000 baseline orders and 25,697 written repairs. Of these, 141,750 awaited station load. Early visibility lets the scheduler reserve future capacity. Each job must wait for its own aircraft and station to load. The simulated 30-day lead estimates visibility only.
+- **Keep dependencies local and resources global.** Reuse [job pairs by minor model](focus-app/docs/execution/GITLAB_DATA_PIPELINE.md#model-level-job-dependencies) on each aircraft. A predecessor can finish at the exact minute its successor starts. Crew availability, certifications, travel, parts, tooling and inspection capacity still constrain the fleet.
+- **Separate commitments from forecasts.** The executable plan requires verified readiness. A forecast can assume future releases and receipts. Late cost accrues by minute after planned CS744 unload plus two calendar days. A missing airline rate uses the [same minor model’s average](focus-app/evidence/14/d36/REPORT.md) for models 8, 9 and 10. A known rate alone cannot price an unknown finish.
+- **Protect shift history.** [Six simulated shifts](focus-app/evidence/30/staggered/README.md#six-shifts-with-new-work) on 50 aircraft at reduced volume produced 12 independently checked plans. All decision hashes matched on replay. Of 536 frozen work units, 302 were earned, 165 missed and 69 completed before the shift.
 
-The [digital twin](focus-app/evidence/29/REPORT.md) reconciles earned minutes, planned work and forecasts separately. [Test a staffing change](focus-app/evidence/29/screenshots/Scenario-desktop.png) without moving a commitment, or [see why a job ranks first](focus-app/evidence/29/screenshots/Explanation-desktop.png). The closed six-aircraft trial preserved the accepted plan and evaluation history.
+[Run the application](focus-app/README.md) · [Planning assumptions](focus-app/docs/execution/GOALS.md) · [Role dashboards](focus-app/docs/execution/ROLE_DASHBOARDS.md) · [Reports and workbooks](focus-app/docs/reports/README.md)
 
-On **50 synthetic aircraft with 5,000 jobs**, the manager saw all 50 lines in Chromium **243.04 seconds** after the cut. A second full run recovered from an interrupted publication and took **203.61 seconds**. The team lead saw 24 dispatchable assignments and 12 held assignments with reasons. Independent planning checks found zero violations and zero required skips.
+## Explore the dashboard
 
-[One aircraft with 7,500 jobs](focus-app/evidence/30/REPORT.md) reached the authorized dashboard in **277–280 seconds** across cold, recovered and repeat SQL runs. The reference run used zero improvement moves. The report details search and clock warnings.
-
-[Five aircraft with 37,500 jobs](focus-app/evidence/30/REPORT.md#five-aircraft-at-full-density) passed independent executable and forecast validation with zero violations and zero required skips. The fixture took **860.984 seconds** before SQL publication and display. [Replay six shifts](focus-app/README.md#replay-six-synthetic-shifts) or inspect the [team scorecard](focus-app/evidence/30/simulation/team-performance.png) and [crew timeline](focus-app/evidence/30/simulation/timeline.png).
-
-**The 325,000–375,000-job target remains open.** At 375,000 jobs the measured 182.538 seconds covers input acquisition and readback only. The full scheduler, publication and authorized display still need a compact input format and an end-to-end trial at that density. All current evidence is synthetic.
+Download [the interactive preview](focus-app/docs/execution/dashboard/index.html) and open it locally in a browser. The [walk-through](focus-app/docs/execution/dashboard/README.md) covers the 14 roles, date controls, missed work, shared reports and QA handoffs. Start as building director, select a position and team, then compare two periods. For support queues try **Supply chain** and inspect Kit K4 alongside Tag T9. Use **Fleet delivery** to inspect the two SQL runs and select an aircraft for pricing evidence. Open **Shift evidence** to trace progress on an independent six-aircraft plan. All data is synthetic. Choosing a persona changes the demonstration only.
 
 [Manager view](focus-app/evidence/26/fleet/results/cold/management.png) · [Team Lead](focus-app/evidence/26/fleet/results/cold/team-lead.png) · [Performance over time](focus-app/evidence/26/screens/rollups.png) · [Mobile schedule](focus-app/evidence/26/screens/my-day-mobile.png)
 
+The [24 operational views](focus-app/evidence/27/REPORT.md) passed 220 automated checks across iOS and Classic layouts. Explore [shift performance](focus-app/evidence/27/screenshots/manager-performance-ios-1280.png), [parts and flow impact](focus-app/evidence/27/screenshots/manager-supply-ios-1280.png), [shift handoff](focus-app/evidence/27/screenshots/manager-turnover-classic-1280.png) and [a mechanic’s day](focus-app/evidence/27/screenshots/mechanic-a05-mechanic-ios-390.png). These screens use the six-aircraft demo. Position and building attribution and specialist queue ownership remain open.
+
+The [digital twin](focus-app/evidence/29/REPORT.md) reconciles earned minutes, planned work and forecasts separately. [Test a staffing change](focus-app/evidence/29/screenshots/Scenario-desktop.png) without moving a commitment, or [see why a job ranks first](focus-app/evidence/29/screenshots/Explanation-desktop.png). The closed six-aircraft trial preserved the accepted plan and evaluation history.
+
+[Replay six shifts](focus-app/README.md#replay-six-synthetic-shifts) or inspect the [team scorecard](focus-app/evidence/30/simulation/team-performance.png) and [crew timeline](focus-app/evidence/30/simulation/timeline.png).
+
+Select **Shift results** as the building director. The [first example](focus-app/evidence/22/receipt.json) tracks 242 credited minutes, 240 excused minutes and 766 minutes still missed. An unclassified sequence event holds back the combined score. The [50-aircraft example](focus-app/evidence/22/fleet.json) shows the single team with work scheduled that shift. All grades are demonstrations.
+
+[![FOCUS archived shift results](focus-app/docs/execution/dashboard/results.png)](focus-app/docs/execution/dashboard/README.md)
+
 A [two-shift trial](focus-app/evidence/19/REPORT.md) kept eight start times after a mechanic became unavailable. Eight [observation feeds](focus-app/evidence/21/REPORT.md) track actual work, reviewed exceptions and changes to a frozen goal. The [performance service](focus-app/evidence/22/REPORT.md) stores versioned results and computes comparisons from exact work quantities.
+
+Select **Recognition** to trace an event back to its aircraft, job and verified shift result. The [team recognition replay](focus-app/evidence/23/REPORT.md) tests how a late void changes one team's points while preserving its earlier evidence. The [50-aircraft example](focus-app/evidence/23/fleet.json) reversed 104 minutes and 20.8 points exactly once. Points have no influence on staffing, eligibility, pay or grades.
+
+The optional [team league](focus-app/evidence/28/REPORT.md) lets a reviewer open a [revised week](focus-app/evidence/28/screenshots/gridiron-league-ios-1280.png), inspect a [team card](focus-app/evidence/28/screenshots/gridiron-team-ios-390.png) and replay a [specific game](focus-app/evidence/28/screenshots/gridiron-game-ios-1280.png). All 64 layout and width checks passed. Individual leaderboards are blocked. The game runs separately from scheduling and shift grading.
+
+<details>
+<summary>Team game, corrections and replay history</summary>
 
 A [completed synthetic season](focus-app/evidence/25/REPORT.md) recorded 31 played games and two held for uncertain evidence. Corrected Week 8 results updated the standings through Week 10 and preserved the original revisions. [Seven SQL integration checks and the upgrade through version 11](focus-app/evidence/25/sql-checks.txt) passed. The separate [50,000-game calibration](focus-app/evidence/25/calibration.md) passed. Gridiron has no effect on manufacturing decisions or the scheduling clock.
 
@@ -32,39 +48,96 @@ In the [offline dashboard](focus-app/docs/execution/dashboard/index.html), choos
 
 [Weekly readback](focus-app/evidence/24/parity.json) matched every rating and receipt in weeks 1–6. Only Steel differed in weeks 7–8, as expected from the deliberate discrepancy in its file history. The [retention test](focus-app/evidence/24/store.json) removed 3,028 synthetic player records and preserved all six team ratings and their 30 measures.
 
-A [single synthetic pull](focus-app/evidence/20/pull/README.md) captured and checked 2,225,310 rows, including all 375,000 jobs, in 182.538 seconds after optimization and a JSON depth correction, down from 302.642 seconds. All 46 dataset receipts matched. Two [5,000-job plans](focus-app/evidence/20/dynamic/README.md) tested a change in fleet membership. Each produced 48 delivery forecasts and two blocked aircraft. The full cut still exceeds the V1 snapshot limit before scheduling.
+</details>
 
-Two [fixture benchmarks](focus-app/evidence/20/fixture_speed/README.md) reduced CPU time to prepare 23,714 projection rows by 71–82%. The stored bytes and verification hashes matched in both runs. SQL timing needs a separate test.
+## Technical optimization and performance
 
-A [standalone compression test](focus-app/evidence/20/sections/README.md) reconstructed a 114.25 MB aircraft section from 7.16 MB. The isolated reader peaked at 78,252 KiB. Serial processing of 50 similar sections could consume the entire 900-second allowance. This format remains experimental.
+**The deadline covers the whole application.** Start the clock at the earlier of the data cutoff and first pull. Stop when an authorized user can see the accepted plan. Include retrieval, admission, scheduling, independent validation, staging, readback, signing, publication, recovery when needed and browser rendering. The 900-second engineering target leaves five minutes before the shift.
 
-[Fleet observation replay](focus-app/evidence/21/fleet/README.md) tracked all 14 units on 12 aircraft during the first shift. The final repeat admitted zero duplicate credits. [Snapshot replay](focus-app/evidence/20/replay_optimization/README.md) on one 7,500-job aircraft fell from 26.69 to 13.46 seconds and peak memory dropped by about 120 MiB. [Hashing 20,000 synthetic assignments](focus-app/evidence/20/candidate_hash/README.md) used 49,260 KiB at peak, down from 214,876 KiB. These isolated measurements exclude full-fleet scheduling and display.
+### What reached the dashboard
 
-[Run the application](focus-app/README.md) · [Work completed and next steps](focus-app/docs/execution/PROGRESS.md) · [Planning assumptions](focus-app/docs/execution/GOALS.md) · [Role dashboards](focus-app/docs/execution/ROLE_DASHBOARDS.md) · [Reports and workbooks](focus-app/docs/reports/README.md)
+These trials used synthetic data, local SQL Server 2022, Python and authenticated Chromium sessions. Elapsed seconds include both executable and forecast work. The recovery sample repeats a run with an interrupted publication. Each column is a separate observation. Database setup and source seeding are outside the clock.
 
-## Explore the dashboard
+| Workload | Cold | Recovery | Warm repeat |
+| --- | ---: | ---: | ---: |
+| [50 aircraft, 5,000 jobs total](focus-app/evidence/26/fleet/README.md) | 243.041 s | 203.609 s | — |
+| [1 aircraft, 4,688 released jobs](focus-app/evidence/30/staggered/pipeline/1/python.md) | 289.679 s | 291.434 s | 367.088 s |
+| [1 aircraft, 7,500 lifetime jobs](focus-app/evidence/30/REPORT.md#one-aircraft-at-full-density) | 279.993 s | 276.926 s | 279.831 s |
 
-Download [the interactive preview](focus-app/docs/execution/dashboard/index.html) and open it locally in a browser. The [walk-through](focus-app/docs/execution/dashboard/README.md) covers the 14 roles, date controls, missed work, shared reports and QA handoffs. Start as building director, select a position and team, then compare two periods. For support queues try **Supply chain** and inspect Kit K4 alongside Tag T9. Use **Fleet delivery** to inspect the two SQL runs and select an aircraft for pricing evidence. Open **Shift evidence** to trace progress on an independent six-aircraft plan. All data is synthetic. Choosing a persona changes the demonstration only.
+The reduced fleet test put **100 jobs on each aircraft**. A manager saw all 50 lines. The lead saw 24 dispatchable assignments and 12 held with reasons. The one-aircraft released test placed 442 jobs, with 891 waiting for parts and 3,355 waiting for predecessors. Its forecast placed all 4,688 conditionally. Treating those as dispatchable would overstate capacity.
 
-Select **Shift results** as the building director. The [first example](focus-app/evidence/22/receipt.json) tracks 242 credited minutes, 240 excused minutes and 766 minutes still missed. An unclassified sequence event holds back the combined score. The [50-aircraft example](focus-app/evidence/22/fleet.json) shows the single team with work scheduled that shift. All grades are demonstrations.
+In the [released-work SQL runs](focus-app/evidence/30/staggered/README.md#how-much-elapsed-time-did-scheduling-use), the two scheduling workers used **16.8%–22.6%** of elapsed time. In the cold run, scheduling took 56.371 s, independent validation 61.498 s and staging with readback 62.803 s. The shares at 50-aircraft density remain unknown.
 
-[![FOCUS archived shift results](focus-app/docs/execution/dashboard/results.png)](focus-app/docs/execution/dashboard/README.md)
+### Where the full fleet spent time
 
-Select **Recognition** to trace an event back to its aircraft, job and verified shift result. The [team recognition replay](focus-app/evidence/23/REPORT.md) tests how a late void changes one team's points while preserving its earlier evidence. The [50-aircraft example](focus-app/evidence/23/fleet.json) reversed 104 minutes and 20.8 points exactly once. Points have no influence on staffing, eligibility, pay or grades.
+Both file-backed runs passed independent executable validation with zero violations and zero required checks skipped. The four intervals below are consecutive and exclude synthetic source generation. The last row is elapsed time from first pull. Neither run measured signing, publication or display.
 
-A [400-day synthetic read](focus-app/evidence/22/range/README.md) across 32 teams used 36,600 KiB of peak memory. The application computed results in 5.104 s, excluding generation and SQL retrieval. A [separate historical query trial](focus-app/docs/execution/dashboard/ranges/README.md) covers four years of synthetic data. It measures pooled counts, query time, scoped access and memory independently of scheduling and rendering.
+![Both 50-aircraft runs exceeded 15 minutes during input promotion. Released work reached executable validation in 43 minutes 30 seconds and the stress test in 74 minutes 19 seconds.](focus-app/evidence/30/readme/fleet-timing.svg)
 
-[Position ownership](focus-app/evidence/22/ownership/README.md) reconciled jobs split across stations and a mid-shift transfer using synthetic assignments. A [four-year worker](focus-app/evidence/22/long_range/README.md) covered 140,256 team-shifts in four windows with 40,032 KiB peak process memory. The [direct encoding experiment](focus-app/evidence/20/direct/README.md) recovered all 114,237,609 bytes from a 6,766,576-byte representation on one aircraft. All three remain isolated experiments.
+| Elapsed time | [Released orders](focus-app/evidence/30/staggered/50/executable.json) · 214,697 jobs | [Lifetime stress test](focus-app/evidence/30/production/50/executable.json) · 375,000 jobs |
+| --- | ---: | ---: |
+| First pull through input promotion | 1,345.636 s | 2,002.323 s |
+| Independent input replay | 587.414 s | 972.136 s |
+| Executable scheduling after replay | 646.098 s | 1,378.128 s |
+| Independent plan validation | 30.843 s | 106.224 s |
+| **Total through executable validation** | **2,609.991 s** | **4,458.811 s** |
 
-[The full-density storage trial](focus-app/evidence/20/scale/README.md) packed **375,000 jobs on 50 aircraft** in 322.89 MiB. Reconstructing each line verified every original byte. Of these jobs, 755 were blocked and stayed visible. All aircraft had a daily rate, including 16 clearly marked minor-model estimates. The two workers took 951.76 seconds including a 62.17-second stagger. They processed separate synthetic captures before any global solve. The 900-second target remains open.
+**Preparing and verifying inputs took 74.1% of the released-work run through executable validation.** [Writing the snapshot and reporting tables](focus-app/evidence/30/staggered/README.md#full-50-aircraft-pre-shift-timing) took 515.499 s within promotion. This step and independent replay alone consumed 1,102.913 s, already more than the entire 900-second budget.
 
-[Reusing qualification checks](focus-app/evidence/20/hotpath/README.md) cut the scheduler’s qualification table from 4.38 MB to 0.88 MB in a 7,500-job overload test. The repeat used 7% less solve CPU. The first timing pair had competing work. Both pairs returned identical schedules and all 15 required validation groups passed. The roster covered 2,146 jobs and left 5,354 deferred, so delivery remains unknown.
+- **Released work.** [Replay](focus-app/evidence/30/staggered/50/replay.json) recovered 956,932 dependency edges and 467,005 phases. This profile conservatively leaves every released job open. Peak worker memory reached 4,377 MiB through executable validation. Rust performed 215,268 candidate-start searches. Forecast validation was still pending at this checkpoint.
+- **Upper-volume stress test.** On 50 aircraft with 4,500 baseline and 3,000 rework jobs each, the [validated executable](focus-app/evidence/30/decoder/README.md#executable-final) assigned 90,456 jobs to 2,835 people, preserved 179,544 blocked and counted 105,000 complete. All required checks ran with zero violations. Forty finish dates and costs remained unknown. Peak scheduler memory reached 5,962 MiB. The [sealed run timed out](focus-app/evidence/30/production/50/python.aa2143e.failure.json) during forecast at 7,000 s.
+- **Intermediate check.** [Five aircraft with 37,500 jobs](focus-app/evidence/30/REPORT.md#five-aircraft-at-full-density) passed both independent validations in 860.984 s. Publication and display would still have to fit within the deadline.
 
-[The calendar and staffing trial](focus-app/evidence/20/horizon/README.md) found that the calendar ended before 49 deadlines. Adding five explicit synthetic work dates cleared those warnings without changing due dates. Three ordinary dense aircraft alone needed 1,544,340 mechanic minutes. The entire extended roster could supply at most 678,840. Keep this case for overload testing. A representative shift also needs a mix of completed, started and remaining work and a dated roster.
+**Next measurement.** Profile snapshot writes and replay together on the same released cut. Preserve every row, hash and independent check. Then repeat the 50-aircraft SQL test at released-work density through authenticated display, including recovery. A faster scheduler alone cannot bring the measured input path under 900 seconds.
+
+### Optimizations and measured effects
+
+The comparisons below use matching inputs within each row. Wall time measures elapsed work. CPU measures processor use. Byte counts describe the stored or transmitted representation. Peak RSS measures resident memory for one process. These experiments differ in scale and timing boundaries, so their savings cannot be added.
+
+| Change | Synthetic comparison | Before → after | Correctness check |
+| --- | --- | ---: | --- |
+| [Generate only released orders](focus-app/evidence/30/staggered/README.md#selecting-inputs-before-scheduling) | 214,697 orders, median fixture traversal CPU | 1,131.3 → 460.4 ms | Same tasks and lifetime order indices. This change followed the timed fleet cut. |
+| [Reuse typed conversions and release decoded rows](focus-app/evidence/20/pull/README.md#follow-up-with-the-depth-check-restored) | 2,225,310 rows, local capture and readback wall time | 302.642 → 182.538 s | Same 46 receipts after restoring JSON depth checks. |
+| [Reuse timestamps and time-zone rules](focus-app/evidence/30/admission/README.md) | 7,500 jobs, median admission CPU | 5.205 → 4.780 s | Same record and evidence checks. Sample ranges overlap. |
+| [Compile common job pairs by minor model](focus-app/evidence/30/template_reuse/README.md) | 18 aircraft with common job IDs, median graph expansion CPU | 4.271 → 2.110 s | All 277,362 edges and evidence matched. Endpoints stayed on the same aircraft. |
+| [Bind validated values directly and hash in schema order](focus-app/evidence/30/projection/README.md) | 9,338 rows, combined median CPU | 420.031 → 295.823 ms | Same manifest and readback hashes using a simulated database cursor. |
+| [Reuse digest dictionaries across snapshot blocks](focus-app/evidence/30/snapshot50/README.md) | 375,000 jobs, encoded bytes | 576,974,888 → 393,077,416 | All 47 blocks round-tripped below the 512 MiB limit, with the same logical SHA-256. |
+| [Specialize decoding of typed batches](focus-app/evidence/30/staging50/README.md#specialized-typed-reader) | Same 47 blocks, time to reconstruct objects | 1,054.691 → 670.634 s | Both hashes and all collection counts matched. Still above the 120 s staging allowance. |
+| [Skip closed shifts with binary search](focus-app/evidence/30/staggered/README.md#scheduling-checks) | 12,000 lookups on 120-day calendars, median CPU | 110.830 → 74.849 ms | Same search results with a test booking callback. |
+| [Reuse each worker’s free intervals](focus-app/evidence/30/free_geometry/README.md) | 1,000 placement requests on one shared shift, median CPU | 596.052 → 393.941 ms | Same crew selection and placement traces. |
+| [Skip workers whose remaining gaps are too short](focus-app/evidence/30/saturated/README.md#full-schedule-comparison) | 15,000 jobs, executable / forecast wall time including validation | 29.917 → 27.745 s / 54.742 → 50.932 s | Identical candidates and proofs. One pair per purpose, fixed decision clock. |
+| [Reference the sealed graph and frame the publication](focus-app/evidence/30/artifact/README.md#measured-forecast-and-representation-trials) | 7,500-job forecast, bytes before gzip | 41,641,544 → 2,720,779 | Exact reconstruction in a forced format trial. Signed publication timing excluded. |
+
+Local capture and readback took **39.7% less elapsed time**. The 375,000-job snapshot became **31.9% smaller** and fit under the existing size limit. The two-aircraft scheduling comparison saved **7.3% on executable planning** and **7.0% on forecasting**, including validation.
+
+The [storage design](focus-app/docs/execution/PERFORMANCE.md#graph-references-in-the-published-plan) preserves full values and rejects invalid lengths. It saves space by storing repeated values once and checking references against the immutable snapshot. Truncating job identifiers could make distinct orders indistinguishable.
+
+### Performance reporting and the dashboard
+
+[Streaming team-shift results](focus-app/evidence/22/range/README.md) lets the service pool exact minutes in one pass. It no longer needs to retain every input row. These are historical application measurements on generated rows with matching response hashes. They exclude SQL, network and browser time.
+
+| Report | Team-shifts | Peak process memory, before → after | Elapsed including row generation, before → after |
+| --- | ---: | ---: | ---: |
+| Quarter | 8,832 | 134,404 → 34,356 KiB | 15.048 → 9.020 s |
+| Custom 400 days | 38,400 | 474,640 → 36,600 KiB | 61.381 → 36.651 s |
+| Four-year summary | 140,256 | 220,908 → 39,544 KiB | 29.755 → 40.094 s |
+
+The 400-day report used **92.3% less peak memory** and spent 5.104 s outside row generation, including result verification. The four-year summary used less memory but took longer. A [later run](focus-app/evidence/30/readme/range.json) reproduced the 400-day results in 19.427 s with a 42,876 KiB peak. This separate observation includes row generation.
+
+In a [six-aircraft dashboard trial](focus-app/evidence/27/REPORT.md), all 220 Chromium navigations passed. Median time from navigation to a ready view was **117 ms**, with **306 ms at the 95th percentile**. This excludes login, browser launch and the planning run.
+
+### Test limits and reproduction
+
+- [Python remains the reference](focus-app/docs/execution/NATIVE_DECISION.md). Optional Rust handles single-role start searches and dictionary encoding and reconstruction in synthetic benchmarks. Python retains crew selection, booking and independent validation. On [one aircraft with released work](focus-app/evidence/30/staggered/README.md#scheduling-checks), both engines agreed on decisions. Python took 74.229 s and the native trial 139.568 s under different concurrent loads. A fleet speedup from Rust is unproven.
+- The recent trials used a shared Linux host with four virtual CPUs, 16 GiB RAM and CPython 3.12.14. The released-work SQL test used a monotonic clock because real SQL timestamps differed from the synthetic shift clock. It disabled optional solver search and improvement moves and recorded cost-steering and forecast-budget warnings. These trials establish neither optimal cost nor production latency.
+- [Check the saved results and repeat the tests](focus-app/README.md#technical-optimization-and-performance). See [full benchmark history](focus-app/evidence/30/REPORT.md), [detailed timing and memory limits](focus-app/docs/execution/PERFORMANCE.md) and the [GitLab data path](focus-app/docs/execution/GITLAB_DATA_PIPELINE.md) for the planned workplace trial.
 
 ## What has been measured
 
-Each row describes a separate synthetic workload. The timing clock and the amount of completed work differ between rows.
+The following earlier trials isolate individual steps or use smaller workloads. The [timing review](focus-app/docs/execution/END_TO_END_PERFORMANCE.md) and [profiling results](focus-app/evidence/16/profiling/README.md) describe the measurement boundaries.
+
+<details>
+<summary>Historical planning, storage and dashboard trials</summary>
 
 | Workload | Measurement | What it established |
 | --- | --- | --- |
@@ -84,7 +157,25 @@ Each row describes a separate synthetic workload. The timing clock and the amoun
 | [50 aircraft, 6,000 open jobs](focus-app/evidence/16/positions/README.md) | 65.926 and 70.955 s | Two runs through first-pass validation. Both placed 1,842 jobs, blocked 33 and deferred 4,125. All 50 delivery dates remained unknown. |
 | [50 aircraft, 700 template jobs](focus-app/evidence/15/REPORT.md) | 14.389 and 15.263 s | Scheduling worker, candidate storage and checks. The runs agreed on 600 scheduled and 100 blocked jobs. |
 
-The engineering target is **900 seconds from the earlier of the first pull or data cut to an accepted plan visible to an authorized user**. It includes readback, independent checks, signing, publication and recovery. Unfinished work and unknown costs must stay visible. The [timing review](focus-app/docs/execution/END_TO_END_PERFORMANCE.md) and [profiling results](focus-app/evidence/16/profiling/README.md) explain where more testing is needed.
+Two [5,000-job plans](focus-app/evidence/20/dynamic/README.md) tested a change in fleet membership. Each produced 48 delivery forecasts and two blocked aircraft.
+
+Two [fixture benchmarks](focus-app/evidence/20/fixture_speed/README.md) reduced CPU time to prepare 23,714 projection rows by 71–82%. The stored bytes and verification hashes matched in both runs. SQL timing needs a separate test.
+
+A [standalone compression test](focus-app/evidence/20/sections/README.md) reconstructed a 114.25 MB aircraft section from 7.16 MB. The isolated reader peaked at 78,252 KiB. Serial processing of 50 similar sections could consume the entire 900-second allowance. This format remains experimental.
+
+[Fleet observation replay](focus-app/evidence/21/fleet/README.md) tracked all 14 units on 12 aircraft during the first shift. The final repeat admitted zero duplicate credits. [Snapshot replay](focus-app/evidence/20/replay_optimization/README.md) on one 7,500-job aircraft fell from 26.69 to 13.46 seconds and peak memory dropped by about 120 MiB. [Hashing 20,000 synthetic assignments](focus-app/evidence/20/candidate_hash/README.md) used 49,260 KiB at peak, down from 214,876 KiB. These isolated measurements exclude full-fleet scheduling and display.
+
+A [separate historical query trial](focus-app/docs/execution/dashboard/ranges/README.md) covers four years of synthetic data. It measures pooled counts, query time, scoped access and memory independently of scheduling and rendering.
+
+[Position ownership](focus-app/evidence/22/ownership/README.md) reconciled jobs split across stations and a mid-shift transfer using synthetic assignments. A [four-year worker](focus-app/evidence/22/long_range/README.md) covered 140,256 team-shifts in four windows with 40,032 KiB peak process memory. The [direct encoding experiment](focus-app/evidence/20/direct/README.md) recovered all 114,237,609 bytes from a 6,766,576-byte representation on one aircraft. All three remain isolated experiments.
+
+[The full-density storage trial](focus-app/evidence/20/scale/README.md) packed **375,000 jobs on 50 aircraft** in 322.89 MiB. Reconstructing each line verified every original byte. Of these jobs, 755 were blocked and stayed visible. All aircraft had a daily rate, including 16 clearly marked minor-model estimates. The two workers took 951.76 seconds including a 62.17-second stagger. They processed separate synthetic captures before any global solve. The 900-second target remains open.
+
+[Reusing qualification checks](focus-app/evidence/20/hotpath/README.md) cut the scheduler’s qualification table from 4.38 MB to 0.88 MB in a 7,500-job overload test. The repeat used 7% less solve CPU. The first timing pair had competing work. Both pairs returned identical schedules and all 15 required validation groups passed. The roster covered 2,146 jobs and left 5,354 deferred, so delivery remains unknown.
+
+[The calendar and staffing trial](focus-app/evidence/20/horizon/README.md) found that the calendar ended before 49 deadlines. Adding five explicit synthetic work dates cleared those warnings without changing due dates. Three ordinary dense aircraft alone needed 1,544,340 mechanic minutes. The entire extended roster could supply at most 678,840. Keep this case for overload testing. A representative shift also needs a mix of completed, started and remaining work and a dated roster.
+
+</details>
 
 ## Try it on synthetic data
 

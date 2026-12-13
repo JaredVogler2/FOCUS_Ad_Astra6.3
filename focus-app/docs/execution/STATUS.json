@@ -6816,6 +6816,7 @@
         "evidence/30/blocks/before.jsonl",
         "evidence/30/blocks/checked.json",
         "evidence/30/blocks/measure.py",
+        "evidence/30/check_performance.py",
         "evidence/30/chunks/README.md",
         "evidence/30/chunks/compare.py",
         "evidence/30/chunks/results.json",
@@ -6904,6 +6905,10 @@
         "evidence/30/reader_speed/README.md",
         "evidence/30/reader_speed/compare.py",
         "evidence/30/reader_speed/results.json",
+        "evidence/30/readme/fleet-timing.svg",
+        "evidence/30/readme/python.json",
+        "evidence/30/readme/python.md",
+        "evidence/30/readme/range.json",
         "evidence/30/restore/README.md",
         "evidence/30/restore/compare.py",
         "evidence/30/restore/fleet.json",
@@ -6947,6 +6952,8 @@
         "evidence/30/staggered/1/python.md",
         "evidence/30/staggered/50/acquisition.json",
         "evidence/30/staggered/50/admitted.json",
+        "evidence/30/staggered/50/executable.json",
+        "evidence/30/staggered/50/replay.json",
         "evidence/30/staggered/50/stored.json",
         "evidence/30/staggered/README.md",
         "evidence/30/staggered/arrivals.json",
@@ -7744,6 +7751,41 @@
           "observed": "BENCHMARK_TIMEOUT after 7,000 seconds during forecast. Executable FINAL preserved and identical to previous checkpoint.",
           "evidence": "evidence/30/production/50/python.aa2143e.failure.json",
           "pass": false
+        },
+        {
+          "case": "Released 50-aircraft reconstruction",
+          "expected": "All released jobs and station counts agree with the cut.",
+          "observed": "214,697 jobs, 956,932 edges and 467,005 phases verified on 50 lines. Promotion and replay took 1,933.050 s.",
+          "evidence": "evidence/30/staggered/50/replay.json",
+          "pass": true
+        },
+        {
+          "case": "Released 50-aircraft executable FINAL",
+          "expected": "Independent validation of the complete released inventory.",
+          "observed": "Passed with zero violations and zero required skips. 215,268 native sweeps. Peak worker RSS 4,377 MiB.",
+          "evidence": "evidence/30/staggered/50/executable.json",
+          "pass": true
+        },
+        {
+          "case": "Released 50-aircraft deadline",
+          "expected": "At most 900 s from first pull or cutoff to authorized display.",
+          "observed": "Exceeded before scheduling. Executable FINAL took 2,609.991 s from first pull without publishing or displaying.",
+          "evidence": "evidence/30/staggered/50/executable.json",
+          "pass": false
+        },
+        {
+          "case": "Technical README CLI repeat",
+          "expected": "Recover both decisions and pass the independent gate.",
+          "observed": "4,688 jobs in 75.807 s. Both hashes match the earlier staggered experiment. No skipped required checks or violations.",
+          "evidence": "evidence/30/readme/python.json",
+          "pass": true
+        },
+        {
+          "case": "Technical README reporting repeat",
+          "expected": "Reconcile all five historical result sets with the reference.",
+          "observed": "All five matched. The 400-day study took 19.427 s including synthetic input generation, 42,876 KiB peak worker RSS.",
+          "evidence": "evidence/30/readme/range.json",
+          "pass": true
         }
       ],
       "commands": [
@@ -8130,6 +8172,38 @@
         {
           "cmd": "python -m focus.cli benchmark --suite production --sizes 50 --engine python --max-moves 0 --out /tmp/production30full50h --runtime-limit 7000",
           "exit": 2
+        },
+        {
+          "cmd": "python -m evidence.30.check_performance",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.20.pull.verify",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.22.range.trial --check",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.26.fleet.compare evidence/26/fleet/results",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m focus.cli benchmark --suite staggered --sizes 1 --engine python --solver off --max-moves 0 --out /tmp/focus-released-1",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.22.range.trial > /tmp/focus-range.json",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short tests/unit/test_execution.py tests/bench/test_staggered.py tests/integration/test_line_cs_release.py",
+          "exit": 0
+        },
+        {
+          "cmd": "ruff check evidence/30/check_performance.py",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -8174,6 +8248,7 @@
         "evidence/30/projections/",
         "evidence/30/quality/",
         "evidence/30/reader_speed/",
+        "evidence/30/readme/",
         "evidence/30/restore/",
         "evidence/30/restore/fleet.json",
         "evidence/30/reuse/",
@@ -8188,6 +8263,8 @@
         "evidence/30/sql-1.json",
         "evidence/30/staggered/",
         "evidence/30/staggered/50/",
+        "evidence/30/staggered/50/executable.json",
+        "evidence/30/staggered/50/replay.json",
         "evidence/30/staggered/pipeline/1/",
         "evidence/30/staggered/selection.json",
         "evidence/30/staggered/simulation/",
