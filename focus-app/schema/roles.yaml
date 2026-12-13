@@ -32,7 +32,7 @@ roles:
     purpose: Orchestration and app-role compute steps (scheduling, validation, scenarios, explanations, dispatch checks).
     select: ["focus.*", "focus_stage.ProducerReceipt"]
     insert: [focus.PipelineRun, focus.PipelineStep, focus.WorkerRun, focus.CandidatePlan, focus.Outbox, focus.Scenario,
-             focus.Explanation, focus.DispatchCheck, focus.RepairRequest, focus.AdditionProposal, focus.IEReview, focus.RetentionRun]
+             focus.Explanation, focus.DispatchCheck, focus.RepairRequest, focus.AdditionProposal, focus.IEReview]
     update: [focus.PipelineRun, focus.PipelineStep, focus.WorkerRun, focus.Scenario]
     execute: [focus.usp_EnsurePipelineRun, focus.usp_ClaimPipelineStep, focus.usp_CompletePipelineStep,
               focus.usp_FailPipelineStep, focus.usp_ClaimWorkerRun, focus.usp_FinishWorkerRun,
@@ -99,6 +99,7 @@ roles:
 
 # Tables written only through procedures (or the installer); they count as having a writer.
 procedure_writes:
+  focus.RetentionRun: [focus.usp_PurgePlanReadModel, focus.usp_PurgeSnapshotProjections, focus.usp_PurgeEvaluationEvidence, focus.usp_PurgeTwinCells]
   focus.SchemaVersion: [installer (migration runner)]
   focus.SourceRun: [focus.usp_BeginSourceRun, focus.usp_CompleteSourceRun, focus.usp_RejectSourceRun]
   focus.SourceHead: [focus.usp_PromoteSourceHead]

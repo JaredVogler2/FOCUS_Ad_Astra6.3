@@ -56,6 +56,10 @@ PLATFORM_KEYS = frozenset(
         "CONNECT_CONTENT_GUID",
         "CONNECT_SERVER",
         "CI_PIPELINE_ID",
+        "CI_COMMIT_SHA",
+        "CI_COMMIT_REF_PROTECTED",
+        "GITHUB_SHA",
+        "GITHUB_REF_PROTECTED",
     }
 )
 
@@ -167,6 +171,8 @@ class Settings:
     signing_secret: Secret | None
     ignored_keys: tuple[str, ...]
     obsolete_keys: tuple[str, ...]
+    ci_code_ref: str | None
+    ci_ref_protected: bool
 
     def __post_init__(self):
         # Fixture orchestrators derive per-worker settings with dataclasses.replace.
@@ -193,6 +199,8 @@ _DERIVED = {
     "signing_secret",
     "ignored_keys",
     "obsolete_keys",
+    "ci_code_ref",
+    "ci_ref_protected",
 }
 ALLOWED_SETTINGS = frozenset(
     f"FOCUS_{field.name.upper()}" for field in fields(Settings) if field.name not in _DERIVED
@@ -232,6 +240,30 @@ def detect_platform(environ: Mapping[str, str]) -> Platform:
     if environ.get("RSTUDIO_PRODUCT") == "CONNECT" or environ.get("CONNECT_CONTENT_GUID"):
         return "posit_connect"
     return "local"
+
+
+def _ci_provenance(environ: Mapping[str, str]) -> tuple[str | None, bool]:
+    """Trust only paired commit and protection facts from a single CI environment.
+
+    CI administrators must protect runner configuration and the provider variables.
+    A branch name, verification mode or caller-provided FOCUS setting is insufficient.
+    """
+    pairs = [
+        (environ.get(sha), environ.get(protected))
+        for sha, protected in (
+            ("CI_COMMIT_SHA", "CI_COMMIT_REF_PROTECTED"),
+            ("GITHUB_SHA", "GITHUB_REF_PROTECTED"),
+        )
+        if sha in environ or protected in environ
+    ]
+    if len(pairs) != 1:
+        return None, False
+    commit, flag = pairs[0]
+    if not isinstance(commit, str) or not re.fullmatch(r"[0-9a-f]{40}(?:[0-9a-f]{24})?", commit):
+        return None, False
+    if not commit.strip("0"):
+        return None, False
+    return commit, flag == "true"
 
 
 def _object(value: str, name: str) -> dict[str, Any]:
@@ -508,8 +540,11 @@ def load_settings(
         if name in raw and not raw[name].strip():
             raise SettingsError("BAD_CHOICE", f"FOCUS_{name}")
     pipeline_id = source.get("CI_PIPELINE_ID")
+    code_ref, protected = _ci_provenance(source)
     return Settings(
         platform=platform,
+        ci_code_ref=code_ref,
+        ci_ref_protected=protected,
         ignored_keys=tuple(sorted(names - ALLOWED_SETTINGS - OBSOLETE_SETTINGS)),
         obsolete_keys=tuple(sorted(names & OBSOLETE_SETTINGS)),
         mode=mode,

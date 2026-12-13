@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import re
 from collections.abc import Sequence
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
 from hashlib import sha256
+from pathlib import Path
 from typing import Protocol
 
 from focus.clock import Clock, SystemClock
@@ -31,6 +32,7 @@ from focus.timebase import as_utc
 
 type Store = FixtureStore | SqlStore
 
+PIPELINE_OPTIONAL_STEPS = frozenset({"retention", "gridiron_week"})
 _ROLES = {"app", "source", "stager", "signer", "evaluator", "retention", "gridiron"}
 # Preserve index seeks and compare all UTF-16 code units, including trailing spaces.
 _SCOPE = (
@@ -101,9 +103,14 @@ class Lease:
     until: datetime
     attempts: int
     step: str | None = None
+    completion_only: bool = False
 
 
 class WorkerRepository(WorkerRuns, Protocol):
+    def ready(
+        self, scope: str, role: str, kinds: Sequence[str], *, limit: int = 32
+    ) -> list[tuple[str, int]]: ...
+    def inspect(self, scope: str, role: str, run_id: str) -> tuple[WorkerRun, int] | None: ...
     def claim(
         self,
         scope: str,
@@ -115,7 +122,7 @@ class WorkerRepository(WorkerRuns, Protocol):
         lease_seconds: int,
     ) -> Lease: ...
     def finish(
-        self, lease: Lease, status: str, receipt: bytes, *, error_code: str | None = None
+        self, lease: Lease, status: str, receipt: bytes | None, *, error_code: str | None = None
     ) -> None: ...
 
 
@@ -148,7 +155,7 @@ def _check_claim(role, owner, expected, seconds):
     _require(type(seconds) is int and 1 <= seconds < 2**31)
 
 
-def _lease(scope, identifier, row, step=None):
+def _lease(scope, identifier, row, step=None, *, completion_only=False):
     return Lease(
         scope,
         identifier,
@@ -158,6 +165,7 @@ def _lease(scope, identifier, row, step=None):
         _utc(row["LeaseUntilUtc"]),
         row["Attempts"],
         step,
+        completion_only,
     )
 
 
@@ -317,6 +325,71 @@ class Workers:
             return None
         return row
 
+    def ready(
+        self, scope: str, role: str, kinds: Sequence[str], *, limit: int = 32
+    ) -> list[tuple[str, int]]:
+        """Return only bounded claim hints for this executor, in FIFO order."""
+        from heapq import nsmallest
+
+        _text(scope, 128, unicode=True)
+        _require(role in _ROLES, "ROLE_MISMATCH")
+        _require(type(limit) is int and 1 <= limit <= 1000)
+        for kind in kinds:
+            _text(kind, 32)
+        if isinstance(self.store, SqlStore):
+            with self.store.transaction() as cur:
+                _exec(
+                    self.store,
+                    cur,
+                    "ClaimWorkerRun",
+                    None,
+                    None,
+                    None,
+                    None,
+                    scope,
+                    role,
+                    1,
+                    canonical_bytes(kinds).decode(),
+                    limit,
+                )
+                return [(require_id(wid, "WRK"), version) for wid, version in cur.fetchall()]
+        now = as_utc(self.clock.now())
+        queue = (
+            (_utc(row["CreatedAtUtc"]), row["WorkerRunId"], row["Version"])
+            for row in self.store.worker_headers(scope, role)
+            if (
+                row["Status"] == "queued"
+                or row["Status"] == "running"
+                and _utc(row["LeaseUntilUtc"]) < now
+            )
+            and (
+                row["Status"] == "running"
+                and row["Attempts"] >= row["MaxAttempts"]
+                or (
+                    row["Attempts"] < row["MaxAttempts"]
+                    and (row["Kind"] in kinds or row.get("CancellationPending"))
+                    and not row["PipelineSchedule"]
+                )
+            )
+        )
+        return [(require_id(wid, "WRK"), version) for _, wid, version in nsmallest(limit, queue)]
+
+    def inspect(self, scope: str, role: str, run_id: str) -> tuple[WorkerRun, int] | None:
+        """Worker-side read guarded by the role-specific claim procedure on SQL."""
+        require_id(run_id, "WRK")
+        _text(scope, 128, unicode=True)
+        _require(role in _ROLES, "ROLE_MISMATCH")
+        if isinstance(self.store, SqlStore):
+            with self.store.transaction() as cur:
+                _exec(self.store, cur, "ClaimWorkerRun", run_id, None, None, None, scope, role, 1)
+                values = cur.fetchone()
+                row = dict(zip(_WORKER, values, strict=True)) if values else None
+        else:
+            row = self.store.get("worker:" + run_id)
+        if not row or row["ScopeKey"] != scope or row["Role"] != role or row["WorkerRunId"] != run_id:
+            return None
+        return _run(row), row["Version"]
+
     def insert(self, run: WorkerRun) -> tuple[WorkerRun, bool]:
         new = _worker_row(run)
         with _web_errors(), self._transaction(run.run_id) as tx:
@@ -403,30 +476,48 @@ class Workers:
                 )
                 version, until, attempts, stored_role = tx.fetchone()
                 _require(stored_role == role and version == expected_version + 1, "CONTENDED")
-                return Lease(scope, run_id, role, owner, version, _utc(until), attempts)
-            row = self._read(tx, scope, run_id)
-            _require(row, "CONTENDED")
-            _require(row["Role"] == role, "ROLE_MISMATCH")
-            _run(row)
-            _claim(
-                row,
-                as_utc(self.clock.now()),
-                expected_version,
-                owner,
-                lease_seconds,
-                row["MaxAttempts"],
-            )
-            return _lease(scope, run_id, row)
+                if until is not None:
+                    return Lease(scope, run_id, role, owner, version, _utc(until), attempts)
+            else:
+                row = self._read(tx, scope, run_id)
+                _require(row, "CONTENDED")
+                _require(row["Role"] == role, "ROLE_MISMATCH")
+                _run(row)
+                now = as_utc(self.clock.now())
+                if (
+                    row["Status"] == "running"
+                    and row["Attempts"] >= row["MaxAttempts"]
+                    and row["Version"] == expected_version
+                    and _utc(row["LeaseUntilUtc"]) < now
+                ):
+                    cancelled = row["CancelRequestedAtUtc"] is not None
+                    failure = canonical_bytes({"status": "error", "code": "EXHAUSTED"})
+                    row.update(
+                        Status="cancelled" if cancelled else "failed",
+                        ErrorCode=None if cancelled else "EXHAUSTED",
+                        ResultReceipt=None if cancelled else failure.hex(),
+                        ResultSha=None if cancelled else sha256(failure).hexdigest(),
+                        Version=expected_version + 1,
+                        LeaseOwner=None,
+                        LeaseUntilUtc=None,
+                        FinishedAtUtc=now.isoformat(),
+                    )
+                else:
+                    _claim(row, now, expected_version, owner, lease_seconds, row["MaxAttempts"])
+                    return _lease(scope, run_id, row)
+        # Raise after the terminal record is committed, including on SQL.
+        raise SqlError("EXHAUSTED")
 
     def finish(
-        self, lease: Lease, status: str, receipt: bytes, *, error_code: str | None = None
+        self, lease: Lease, status: str, receipt: bytes | None, *, error_code: str | None = None
     ) -> None:
         _require(lease.step is None and status in ("completed", "failed", "cancelled"))
         _require((status == "failed") == (error_code is not None))
         if error_code is not None:
             _text(error_code, 64)
         _text(lease.owner, 128)
-        digest = sha256(_payload(receipt)).hexdigest()
+        _require(receipt is not None or status == "cancelled")
+        digest = sha256(_payload(receipt)).hexdigest() if receipt is not None else None
         require_id(lease.identifier, "WRK")
         _text(lease.scope, 128, unicode=True)
         _require(lease.role in _ROLES, "ROLE_MISMATCH")
@@ -441,7 +532,7 @@ class Workers:
                     lease.owner,
                     status,
                     digest,
-                    bytearray(receipt),
+                    bytearray(receipt) if receipt is not None else None,
                     error_code,
                     lease.scope,
                     lease.role,
@@ -450,17 +541,20 @@ class Workers:
             row = self._read(tx, lease.scope, lease.identifier)
             _require(row, "CONTENDED")
             _require(row["Role"] == lease.role, "ROLE_MISMATCH")
+            encoded = receipt.hex() if receipt is not None else None
             if row["Status"] in ("completed", "failed", "cancelled"):
                 _require(
                     row["Status"] == status
                     and row["ResultSha"] == digest
-                    and row["ResultReceipt"] == receipt.hex()
+                    and row["ResultReceipt"] == encoded
                     and row["ErrorCode"] == error_code,
                     "IDEMPOTENCY_CONFLICT",
                 )
             else:
+                if status != "cancelled" and row["CancelRequestedAtUtc"] is not None:
+                    status, error_code, digest, encoded = "cancelled", None, None, None
                 _release(row, lease, as_utc(self.clock.now()), status, error_code)
-                row.update(ResultSha=digest, ResultReceipt=receipt.hex())
+                row.update(ResultSha=digest, ResultReceipt=encoded)
 
 
 class RuntimeRepositories:
@@ -513,6 +607,7 @@ class PipelineRequest:
     budget_minutes: int
     payload: bytes = field(repr=False)
     code_ref: str
+    stage_receipt_path: Path | None = field(default=None, repr=False, compare=False)
 
     @property
     def pipeline_id(self):
@@ -540,6 +635,9 @@ class PipelineStep:
     output_sha: str | None
     receipt: bytes | None = field(repr=False)
     error_code: str | None
+    started_at: datetime | None = None
+    finished_at: datetime | None = None
+    duration_ms: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -552,6 +650,14 @@ class OutboxEvent:
 
 
 class PipelineRepository(Protocol):
+    def request(self, scope: str, pipeline_id: str) -> PipelineRequest | None: ...
+    def latest(self, scope: str) -> PipelineRequest | None: ...
+    def active(self, scope: str) -> PipelineRequest | None: ...
+    def status(self, scope: str, pipeline_id: str) -> dict | None: ...
+    def save_status(self, scope: str, pipeline_id: str, report: dict) -> None: ...
+    def late_risk(self, scope: str, pipeline_id: str) -> bool: ...
+    def reconcile_outbox(self, scope: str, pipeline_id: str) -> int: ...
+    def outbox_for(self, scope: str, pipeline_id: str) -> tuple[OutboxEvent, ...]: ...
     def ensure(self, request: PipelineRequest, steps: Sequence[StepDefinition]) -> bool: ...
     def steps(self, scope: str, pipeline_id: str) -> tuple[PipelineStep, ...]: ...
     def claim(
@@ -644,6 +750,102 @@ def _cascade(rows, name, now):
             blocked.add(row["Step"])
 
 
+def _run_state(run, now):
+    rows = tuple(run["steps"].values())
+    if all(r["Status"] in ("completed", "failed", "blocked") for r in rows):
+        # Keep even an optional failure on the step. Only the aggregate is non-blocking.
+        required = [r["Status"] for r in rows if r["Step"] not in PIPELINE_OPTIONAL_STEPS]
+        run["status"] = (
+            "failed" if "failed" in required else "blocked" if "blocked" in required else "completed"
+        )
+        run["completed_at"] = now.isoformat()
+
+
+def _step_events(pid, name, output_sha, receipt):
+    key = f"pipeline:{pid}:"
+    yield key + name, "step.completed", {"output_sha": output_sha, "pipeline_id": pid, "step": name}
+    if name in ("sign_accept_executable", "sign_accept_forecast"):
+        plan_id = strict_loads(receipt).get("plan_id")
+        if plan_id:
+            purpose = name.removeprefix("sign_accept_").upper()
+            yield (
+                key + "plan:" + purpose,
+                "plan.accepted",
+                {"pipeline_id": pid, "plan_id": require_id(plan_id, "PLN"), "purpose": purpose},
+            )
+
+
+def _fixture_event(tx, key, topic, payload):
+    events = tx.setdefault("outbox", {})
+    raw = canonical_bytes(payload)
+    digest = sha256(raw).hexdigest()
+    if key in events:
+        event = events[key]
+        _require(
+            (event["topic"], event["payload"], event["sha"]) == (topic, raw.hex(), digest),
+            "IDEMPOTENCY_CONFLICT",
+        )
+        return False
+    tx["outbox_sequence"] = tx.get("outbox_sequence", len(events)) + 1
+    events[key] = {
+        "topic": topic,
+        "payload": raw.hex(),
+        "sha": digest,
+        "delivered_at": None,
+        "delivered_by": None,
+        "ordinal": tx["outbox_sequence"],
+    }
+    return True
+
+
+def _fixture_finalized(store, scope, pipeline_id, run, step):
+    purpose = step.removeprefix("sign_accept_").upper()
+    publication = store.get("publication:" + scope)
+    key = pipeline_id + ":" + purpose
+    stage_id = digest_id("STG", (scope, key))
+    stage = publication.get("stages", {}).get(stage_id)
+    if (
+        not stage
+        or stage["key"] != key
+        or stage["source"] != run.get("source_run_id")
+        or stage["purpose"] != purpose
+    ):
+        return False
+    return any(
+        publication["plans"][entry["plan_id"]]["stage_id"] == stage_id
+        for entry in publication.get("history", {}).get(purpose, ())
+    )
+
+
+def _fixture_request(scope, row):
+    return PipelineRequest(
+        scope,
+        row["key"],
+        date.fromisoformat(row["shift_date"]),
+        row["shift_number"],
+        datetime.fromisoformat(row["shift_start"]).replace(tzinfo=UTC),
+        datetime.fromisoformat(row["cutoff"]).replace(tzinfo=UTC),
+        row["mode"],
+        row["budget_minutes"],
+        _payload(row["payload"]),
+        row["code_ref"],
+    )
+
+
+def _summary_values(report):
+    window = report.get("window") or {}
+    objective = report.get("objective") or {}
+
+    def steering(purpose):
+        value = (objective.get(purpose) or {}).get("cost_steering")
+        _require(value in (None, "full", "partial", "none"))
+        return value
+
+    within, late = window.get("within_budget"), window.get("late")
+    _require(all(v is None or type(v) is bool for v in (within, late)))
+    return window.get("minutes_used"), within, late, steering("EXECUTABLE"), steering("FORECAST")
+
+
 class Pipelines:
     """One scope transaction publishes step state, receipt and outbox event together."""
 
@@ -656,6 +858,154 @@ class Pipelines:
         if isinstance(self.store, FixtureStore):
             return self.store.transaction("pipelines:" + scope)
         return self.store.transaction()
+
+    def _read(self, scope):
+        _text(scope, 128, unicode=True)
+        if isinstance(self.store, FixtureStore):
+            return nullcontext(self.store.get("pipelines:" + scope))
+        return self.store.transaction()
+
+    def _read_request(self, scope, pid=None, *, active=False, target=None):
+        with self._read(scope) as tx:
+            if isinstance(self.store, FixtureStore):
+                runs = tx.get("runs", {})
+                if pid is not None:
+                    row = runs.get(pid)
+                else:
+                    eligible = (
+                        r
+                        for r in runs.values()
+                        if (not active or r["status"] in ("pending", "running"))
+                        and (
+                            target is None
+                            or (
+                                "sign_accept_executable" in r["steps"]
+                                and target[0] <= r["shift_start"] <= target[1]
+                            )
+                        )
+                    )
+                    row = max(eligible, key=lambda r: r.get("sequence", 0), default=None)
+                return _fixture_request(scope, row) if row else None
+            table = self.store.resolve("focus.PipelineRun")
+            predicate = ""
+            params = (scope, scope)
+            if pid is not None:
+                predicate += " AND PipelineId=%s"
+                params += (pid,)
+            if active:
+                predicate += " AND Status IN ('pending','running')"
+            if target is not None:
+                steps = self.store.resolve("focus.PipelineStep")
+                predicate += (
+                    " AND TargetShiftStartUtc BETWEEN %s AND %s"
+                    f" AND EXISTS(SELECT 1 FROM {steps} s WHERE s.PipelineId=r.PipelineId "
+                    "AND s.Step='sign_accept_executable')"
+                )
+                params += target
+            tx.execute(
+                "SELECT TOP (1) IdempotencyKey,TargetShiftDate,TargetShiftNumber,TargetShiftStartUtc,"
+                "CutoffUtc,Mode,BudgetMinutes,RequestPayload,CodeRef,PipelineId "
+                f"FROM {table} r WHERE {_SCOPE}{predicate} ORDER BY CreatedAtUtc DESC, PipelineId DESC",
+                params,
+            )
+            row = tx.fetchone()
+            if row is None:
+                return None
+            result = PipelineRequest(
+                scope,
+                row[0],
+                row[1],
+                row[2],
+                _utc(row[3]),
+                _utc(row[4]),
+                row[5],
+                row[6],
+                _payload(row[7]),
+                row[8],
+            )
+            _require(result.pipeline_id == row[9], "PAYLOAD_SHA_MISMATCH")
+            return result
+
+    def request(self, scope: str, pipeline_id: str) -> PipelineRequest | None:
+        return self._read_request(scope, require_id(pipeline_id, "PIP"))
+
+    def latest(self, scope: str) -> PipelineRequest | None:
+        return self._read_request(scope)
+
+    def alert_target(self, scope: str, now: datetime, until: datetime) -> PipelineRequest | None:
+        """Include failed cuts, even when a newer evaluation owns the active lease."""
+        return self._read_request(scope, target=(_stamp(now), _stamp(until)))
+
+    def active(self, scope: str) -> PipelineRequest | None:
+        return self._read_request(scope, active=True)
+
+    def status(self, scope: str, pipeline_id: str) -> dict | None:
+        """Flag an older report without replaying steps or opening any step payload."""
+        require_id(pipeline_id, "PIP")
+        with self._read(scope) as tx:
+            if isinstance(self.store, FixtureStore):
+                row = tx.get("runs", {}).get(pipeline_id, {})
+                body, digest = row.get("report"), row.get("report_sha")
+                version = sum(s["Version"] for s in row.get("steps", {}).values())
+            else:
+                table = self.store.resolve("focus.PipelineRun")
+                steps = self.store.resolve("focus.PipelineStep")
+                # Read the scoped report first. Step versions only increase, so
+                # a commit racing these reads can only make this report older.
+                tx.execute(
+                    f"SELECT StatusReport,StatusReportSha FROM {table} WHERE {_SCOPE} AND PipelineId=%s",
+                    (scope, scope, pipeline_id),
+                )
+                body, digest = tx.fetchone() or (None, None)
+                if body is not None:
+                    tx.execute(f"SELECT SUM(Version) FROM {steps} WHERE PipelineId=%s", (pipeline_id,))
+                    version = tx.fetchone()[0]
+            if body is None and digest is None:
+                return None
+            _require(body is not None and digest is not None, "PAYLOAD_SHA_MISMATCH")
+            report = strict_loads(_payload(body, digest))
+            _require(
+                report.get("pipeline_id") == pipeline_id
+                and report.get("scope") == scope
+                and type(report.get("version")) is int
+                and version is not None
+                and 0 < report["version"] <= version,
+                "PAYLOAD_SHA_MISMATCH",
+            )
+            if report["version"] < version:
+                report["stale"] = True
+            return report
+
+    def save_status(self, scope: str, pipeline_id: str, report: dict) -> None:
+        """CAS against every step version. A stale reporter cannot overwrite newer results."""
+        require_id(pipeline_id, "PIP")
+        _require(report.get("pipeline_id") == pipeline_id and report.get("scope") == scope)
+        version = report.get("version")
+        _require(type(version) is int and version > 0)
+        body = canonical_bytes(report)
+        digest = sha256(body).hexdigest()
+        values = _summary_values(report)
+        with self._transaction(scope) as tx:
+            if isinstance(self.store, SqlStore):
+                proc = self.store.resolve("focus.usp_CompletePipelineStep")
+                tx.execute(
+                    f"EXEC {proc} %s,NULL,%s,NULL,NULL,NULL,NULL, @Action='STATUS', @ClientScope=%s,"
+                    "@StatusReport=%s,@StatusReportSha=%s,@WindowMinutesUsed=%s,@WithinBudget=%s,"
+                    "@AcceptedAfterShiftStart=%s,@CostSteeringExecutable=%s,@CostSteeringForecast=%s",
+                    (pipeline_id, version, scope, bytearray(body), digest, *values),
+                )
+                return
+            run = tx.get("runs", {}).get(pipeline_id)
+            _require(run and sum(r["Version"] for r in run["steps"].values()) == version, "CONTENDED")
+            run.update(
+                report=body.hex(),
+                report_sha=digest,
+                window_minutes_used=values[0],
+                within_budget=values[1],
+                late=values[2],
+                steering_executable=values[3],
+                steering_forecast=values[4],
+            )
 
     def ensure(self, request: PipelineRequest, steps: Sequence[StepDefinition]) -> bool:
         """True only for a replay of the original canonical request."""
@@ -671,8 +1021,14 @@ class Pipelines:
         _payload(r.payload)
         start, cut = _stamp(r.shift_start), _stamp(r.cutoff)
         specs = _registry(steps)
+        # Provider retries keep their key. A second trigger with a new key
+        # cannot replace an already finalized executable for this shift.
+        # A failed cut without publication is still recoverable with a new key.
+        planning = any(step.name == "sign_accept_executable" for step in steps)
         with self._transaction(r.scope) as tx:
             if isinstance(self.store, SqlStore):
+                # The procedure checks same-key replay before the finalized-shift
+                # guard, both under the same per-scope transaction lock.
                 _exec(
                     self.store,
                     tx,
@@ -693,8 +1049,43 @@ class Pipelines:
                 return bool(tx.fetchone()[0])
             runs = tx.setdefault("runs", {})
             if pid in runs:
-                _require(runs[pid]["payload"] == r.payload.hex(), "IDEMPOTENCY_CONFLICT")
+                _require(_fixture_request(r.scope, runs[pid]) == r, "IDEMPOTENCY_CONFLICT")
+                existing = runs[pid]["steps"]
+                _require(
+                    len(existing) == len(steps)
+                    and all(
+                        s.name in existing
+                        and (
+                            existing[s.name]["Ordinal"],
+                            existing[s.name]["Role"],
+                            tuple(strict_loads(existing[s.name]["NeedsJson"])),
+                        )
+                        == (s.ordinal, s.role, s.needs)
+                        for s in steps
+                    ),
+                    "IDEMPOTENCY_CONFLICT",
+                )
                 return True
+            _require(
+                not any(run["status"] in ("pending", "running") for run in runs.values()), "CONTENDED"
+            )
+            if planning:
+                publication = self.store.get("publication:" + r.scope)
+                shift = [r.shift_date.isoformat(), r.shift_number]
+                targets = publication.get("target_shifts", {})
+                _require(
+                    not any(
+                        targets.get(entry["plan_id"]) == shift
+                        for entry in publication.get("history", {}).get("EXECUTABLE", ())
+                    )
+                    and not any(
+                        run.get("executable_plan_id")
+                        and run["shift_date"] == r.shift_date.isoformat()
+                        and run["shift_number"] == r.shift_number
+                        for run in runs.values()
+                    ),
+                    "SHIFT_ALREADY_PLANNED",
+                )
             rows = {}
             for spec in specs:
                 row = dict.fromkeys(_STEP)
@@ -709,6 +1100,7 @@ class Pipelines:
                 )
                 rows[row["Step"]] = row
             runs[pid] = {
+                "sequence": len(runs) + 1,
                 "key": r.key,
                 "shift_date": r.shift_date.isoformat(),
                 "shift_number": r.shift_number,
@@ -737,7 +1129,7 @@ class Pipelines:
         return {v[0]: dict(zip(_STEP, v, strict=True)) for v in tx.fetchall()}
 
     def steps(self, scope: str, pipeline_id: str) -> tuple[PipelineStep, ...]:
-        with self._transaction(scope) as tx:
+        with self._read(scope) as tx:
             rows = self._rows(tx, scope, pipeline_id)
             return tuple(
                 PipelineStep(
@@ -751,6 +1143,9 @@ class Pipelines:
                     r["OutputSha"],
                     _payload(r["ReceiptPayload"]) if r["ReceiptPayload"] is not None else None,
                     r["ErrorCode"],
+                    _utc(r["StartedAtUtc"]),
+                    _utc(r["FinishedAtUtc"]),
+                    r["DurationMs"],
                 )
                 for r in sorted(rows.values(), key=lambda r: r["Ordinal"])
             )
@@ -775,6 +1170,7 @@ class Pipelines:
             _require(row, "CONTENDED")
             _require(row["Role"] == role, "ROLE_MISMATCH")
             digest = _inputs(rows, step)
+            final_expiry = row["Status"] == "running" and row["Attempts"] >= max_attempts
             if isinstance(self.store, SqlStore):
                 _exec(
                     self.store,
@@ -790,12 +1186,66 @@ class Pipelines:
                 )
                 row = self._rows(tx, scope, pipeline_id)[step.name]
             else:
-                _claim(
-                    row, as_utc(self.clock.now()), expected_version, owner, lease_seconds, max_attempts
+                now = as_utc(self.clock.now())
+                run = tx["runs"][pipeline_id]
+                if (
+                    final_expiry
+                    and row["Version"] == expected_version
+                    and _utc(row["LeaseUntilUtc"]) < now
+                ):
+                    if (
+                        role == "signer"
+                        and step.name in ("sign_accept_executable", "sign_accept_forecast")
+                        and _fixture_finalized(self.store, scope, pipeline_id, run, step.name)
+                    ):
+                        # Only renew receipt delivery. The plan already moved the head.
+                        row.update(
+                            LeaseOwner=owner,
+                            LeaseUntilUtc=(now + timedelta(seconds=lease_seconds)).isoformat(),
+                            Version=expected_version + 1,
+                            InputSha=digest,
+                        )
+                        return _lease(scope, pipeline_id, row, step.name, completion_only=True)
+                    row.update(
+                        Status="failed",
+                        ErrorCode="EXHAUSTED",
+                        Version=expected_version + 1,
+                        LeaseOwner=None,
+                        LeaseUntilUtc=None,
+                        FinishedAtUtc=now.isoformat(),
+                    )
+                    _cascade(rows, step.name, now)
+                    _run_state(run, now)
+                else:
+                    _claim(row, now, expected_version, owner, lease_seconds, max_attempts)
+                    row["InputSha"] = digest
+                    run["status"] = "running"
+            if row["Status"] == "running":
+                return _lease(scope, pipeline_id, row, step.name, completion_only=final_expiry)
+        # Persist exhaustion and its dependent cascade before reporting it.
+        raise SqlError("EXHAUSTED")
+
+    def check_lease(self, lease: Lease) -> None:
+        """Fence a paused signer at durable publication boundaries."""
+        with self._transaction(lease.scope) as tx:
+            if isinstance(self.store, SqlStore):
+                target = self.store.resolve("focus.PipelineStep")
+                tx.execute(
+                    f"SELECT 1 FROM {target} WHERE PipelineId=%s AND Step=%s "
+                    "AND Status='running' AND Version=%s AND Role=%s AND LeaseOwner=%s "
+                    "AND LeaseUntilUtc>=SYSUTCDATETIME()",
+                    (lease.identifier, lease.step, lease.version, lease.role, lease.owner),
                 )
-                row["InputSha"] = digest
-                tx["runs"][pipeline_id]["status"] = "running"
-            return _lease(scope, pipeline_id, row, step.name)
+                _require(tx.fetchone(), "LEASE_LOST")
+            else:
+                row = self._owned(tx, lease)[lease.step]
+                _require(
+                    row["Status"] == "running"
+                    and row["Version"] == lease.version
+                    and row["LeaseOwner"] == lease.owner
+                    and _utc(row["LeaseUntilUtc"]) >= as_utc(self.clock.now()),
+                    "LEASE_LOST",
+                )
 
     def _owned(self, tx, lease):
         _text(lease.owner, 128)
@@ -810,6 +1260,15 @@ class Pipelines:
         _require(type(duration_ms) is int and 0 <= duration_ms < 2**31)
         with self._transaction(lease.scope) as tx:
             row = self._owned(tx, lease)[lease.step]
+            body = strict_loads(receipt)
+            refs = (
+                body.get("source_run_id") if lease.step == "acquire_admit" else None,
+                body.get("plan_id") if lease.step == "sign_accept_executable" else None,
+                body.get("plan_id") if lease.step == "sign_accept_forecast" else None,
+            )
+            for ident, prefix in zip(refs, ("RUN", "PLN", "PLN"), strict=True):
+                if ident is not None:
+                    require_id(ident, prefix)
             if isinstance(self.store, SqlStore):
                 _exec(
                     self.store,
@@ -822,6 +1281,8 @@ class Pipelines:
                     output_sha,
                     bytearray(receipt),
                     duration_ms,
+                    None,
+                    *refs,
                 )
                 return
             if row["Status"] == "completed":
@@ -830,22 +1291,18 @@ class Pipelines:
                     "IDEMPOTENCY_CONFLICT",
                 )
                 return
-            _release(row, lease, as_utc(self.clock.now()), "completed")
+            now = as_utc(self.clock.now())
+            _release(row, lease, now, "completed")
             row.update(OutputSha=output_sha, ReceiptPayload=receipt.hex(), DurationMs=duration_ms)
-            events = tx.setdefault("outbox", {})
-            key = f"pipeline:{lease.identifier}:{lease.step}"
-            _require(key not in events, "IDEMPOTENCY_CONFLICT")
-            raw = canonical_bytes(
-                {"output_sha": output_sha, "pipeline_id": lease.identifier, "step": lease.step}
-            )
-            events[key] = {
-                "topic": "step.completed",
-                "payload": raw.hex(),
-                "sha": sha256(raw).hexdigest(),
-                "delivered_at": None,
-                "delivered_by": None,
-                "ordinal": len(events),
-            }
+            run = tx["runs"][lease.identifier]
+            _run_state(run, now)
+            for name, value in zip(
+                ("source_run_id", "executable_plan_id", "forecast_plan_id"), refs, strict=True
+            ):
+                if value is not None:
+                    run[name] = value
+            for event in _step_events(lease.identifier, lease.step, output_sha, receipt):
+                _fixture_event(tx, *event)
 
     def fail(self, lease: Lease, error_code: str, *, retryable: bool, max_attempts: int) -> None:
         _text(error_code, 64)
@@ -873,9 +1330,115 @@ class Pipelines:
             _release(row, lease, now, "pending" if retry else "failed", code)
             if not retry:
                 _cascade(rows, lease.step, now)
+                _run_state(tx["runs"][lease.identifier], now)
+
+    def reconcile_outbox(self, scope: str, pipeline_id: str) -> int:
+        require_id(pipeline_id, "PIP")
+        with self._transaction(scope) as tx:
+            if isinstance(self.store, SqlStore):
+                proc = self.store.resolve("focus.usp_CompletePipelineStep")
+                tx.execute(
+                    f"EXEC {proc} %s,NULL,NULL,NULL,NULL,NULL,NULL,@Action='RECONCILE',@ClientScope=%s",
+                    (pipeline_id, scope),
+                )
+                return tx.fetchone()[0]
+            rows = self._rows(tx, scope, pipeline_id)
+            _require(rows, "CONTENDED")
+            count = 0
+            for row in sorted(rows.values(), key=lambda r: r["Ordinal"]):
+                if row["Status"] == "completed":
+                    for event in _step_events(
+                        pipeline_id, row["Step"], row["OutputSha"], _payload(row["ReceiptPayload"])
+                    ):
+                        count += _fixture_event(tx, *event)
+            return count
+
+    def late_risk(self, scope: str, pipeline_id: str) -> bool:
+        """App calls inside its alert window. Recheck completion while locked."""
+        require_id(pipeline_id, "PIP")
+        _text(scope, 128, unicode=True)
+        stage = digest_id("STG", (scope, pipeline_id + ":EXECUTABLE"))
+        # Finalize commits before the signer's step receipt. Serialize against
+        # the exact stage in that gap. A later retry under a different key
+        # can also have finalized this same shift after the first run failed.
+        guard = (
+            self.store.transaction("publication:" + scope)
+            if isinstance(self.store, FixtureStore)
+            else nullcontext()
+        )
+        with guard as publication, self._transaction(scope) as tx:
+            steps = self._rows(tx, scope, pipeline_id)
+            sign = steps.get("sign_accept_executable")
+            if not sign or sign["Status"] == "completed":
+                return False
+            key = f"pipeline:{pipeline_id}:late_risk"
+            payload = {"pipeline_id": pipeline_id}
+            if isinstance(self.store, FixtureStore):
+                history = publication.get("history", {}).get("EXECUTABLE", ())
+                run = tx["runs"][pipeline_id]
+                shift = [run["shift_date"], run["shift_number"]]
+                targets = publication.get("target_shifts", {})
+                if any(
+                    publication["plans"][r["plan_id"]]["stage_id"] == stage
+                    or targets.get(r["plan_id"]) == shift
+                    for r in history
+                ):
+                    return False
+                return _fixture_event(tx, key, "pipeline.late_risk", payload)
+            runs = self.store.resolve("focus.PipelineRun")
+            plans = self.store.resolve("focus.PublishedPlan")
+            history = self.store.resolve("focus.PlanHeadHistory")
+            step_table = self.store.resolve("focus.PipelineStep")
+            outbox = self.store.resolve("focus.Outbox")
+            raw = canonical_bytes(payload)
+            tx.execute(
+                f"INSERT {outbox}(ScopeKey,DedupeKey,Topic,ContentSha,Payload) "
+                "SELECT %s,%s,'pipeline.late_risk',%s,%s "
+                f"WHERE EXISTS(SELECT 1 FROM {step_table} WITH (UPDLOCK,HOLDLOCK) "
+                "WHERE PipelineId=%s AND Step='sign_accept_executable' AND Status<>'completed') "
+                f"AND NOT EXISTS(SELECT 1 FROM {plans} p WITH (HOLDLOCK) "
+                f"JOIN {history} h WITH (HOLDLOCK) ON h.PlanId=p.PlanId "
+                f"JOIN {runs} r ON r.ScopeKey=h.ScopeKey AND r.PipelineId=%s "
+                "WHERE h.ScopeKey=%s AND h.Purpose='EXECUTABLE' AND p.Purpose='EXECUTABLE' "
+                "AND (p.StageId=%s OR (p.PlannedForShiftDate=r.TargetShiftDate "
+                "AND p.PlannedForShiftNumber=r.TargetShiftNumber))) "
+                f"AND NOT EXISTS(SELECT 1 FROM {outbox} WITH (UPDLOCK,HOLDLOCK) WHERE ScopeKey=%s AND DedupeKey=%s); SELECT @@ROWCOUNT",
+                (
+                    scope,
+                    key,
+                    sha256(raw).hexdigest(),
+                    bytearray(raw),
+                    pipeline_id,
+                    pipeline_id,
+                    scope,
+                    stage,
+                    scope,
+                    key,
+                ),
+            )
+            return bool(tx.fetchone()[0])
+
+    def outbox_for(self, scope: str, pipeline_id: str) -> tuple[OutboxEvent, ...]:
+        require_id(pipeline_id, "PIP")
+        if isinstance(self.store, FixtureStore):
+            return tuple(
+                event
+                for event in self.outbox(scope)
+                if event.key.startswith(f"pipeline:{pipeline_id}:")
+            )
+        with self._transaction(scope) as tx:
+            proc = self.store.resolve("focus.usp_CompletePipelineStep")
+            tx.execute(
+                f"EXEC {proc} %s,NULL,NULL,NULL,NULL,NULL,NULL,@Action='OUTBOX',@ClientScope=%s",
+                (pipeline_id, scope),
+            )
+            return tuple(
+                OutboxEvent(key, topic, _payload(raw, digest), _utc(at), actor)
+                for key, topic, raw, digest, at, actor in tx.fetchall()
+            )
 
     def outbox(self, scope: str, *, pending_only: bool = False) -> tuple[OutboxEvent, ...]:
-        with self._transaction(scope) as tx:
+        with self._read(scope) as tx:
             if isinstance(self.store, SqlStore):
                 query = (
                     f"SELECT DedupeKey,Topic,Payload,ContentSha,DeliveredAtUtc,DeliveredBy "

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime, timedelta
 from io import BytesIO
 from math import ceil
 from time import monotonic_ns
@@ -30,6 +31,7 @@ from focus.engine.model import EngineContext
 from focus.ids import digest_id, require_id
 from focus.money import display_cents
 from focus.runtime import WorkerRun, build_services
+from focus.timebase import as_utc
 from focus.validation.plan import GATE_CHECKS, REQUIRED_CHECKS, VALIDATOR_VERSION, _hashes
 from focus.web.api import command_budget_allowed
 
@@ -69,7 +71,9 @@ def _projection(plan, worker, status):
         "SolverStatus": stored_status(status["solver"]["status"]),
         "GlobalOptimalityProven": False,
         "Seed": status["seed"],
-        "BudgetSeconds": worker.budget_seconds,
+        "BudgetSeconds": status["budget_seconds"]
+        if type(status["budget_seconds"]) is int
+        else worker.budget_seconds,
         "ElapsedMs": (
             status["first_pass_ms"]
             + status["search_ms"]
@@ -165,6 +169,15 @@ def execute_worker(services, worker):
     if options.get("policy") not in (None, policy.policy_id):
         raise SchedulingError("POLICY_MISMATCH")
     budget = _command_budget(services, options, worker.budget_seconds)
+    # Pipeline forecasts reserve their policy budget in the immutable WorkerRun.
+    # Charge only the still-available seconds once the source has actually loaded.
+    deadline = None
+    if "forecast_deadline_utc" in options:
+        if options["purpose"] != "FORECAST":
+            raise SchedulingError("INVALID_PURPOSE")
+        deadline = as_utc(datetime.fromisoformat(options["forecast_deadline_utc"]))
+        if services.clock.now() >= deadline:
+            raise SchedulingError("FORECAST_WINDOW_EXPIRED")
     store = repos.plans.store
     if not in_scope(store, scope, source, snapshot=False):
         raise SchedulingError("SNAPSHOT_NOT_ADMITTED")
@@ -179,6 +192,8 @@ def execute_worker(services, worker):
     if (
         stored.payload.raw != snap.payload.raw
         or snap.scope != scope
+        or options.get("snapshot_id", snap.id) != snap.id
+        or ("cutoff" in options and as_utc(datetime.fromisoformat(options["cutoff"])) != snap.cutoff)
         or "economics" not in snap.sections
     ):
         raise SchedulingError("SNAPSHOT_NOT_ADMITTED")
@@ -194,6 +209,9 @@ def execute_worker(services, worker):
         nonlocal last, stopped
         if stopped:
             return True
+        if deadline is not None and services.clock.now() >= deadline:
+            stopped = True
+            return True
         now = monotonic_ns()
         if not force and now - last < 250_000_000:
             return False
@@ -202,6 +220,11 @@ def execute_worker(services, worker):
         stopped = row is None or row.cancel_requested_at is not None
         return stopped
 
+    if deadline is not None:
+        available = (deadline - services.clock.now()) // timedelta(seconds=1)
+        if available < 1:
+            raise SchedulingError("FORECAST_WINDOW_EXPIRED")
+        budget = min(budget, available)
     if cancelled(True):
         return {"status": "blocked", "code": "CANCELLED"}
     created = max(services.clock.now(), snap.cutoff) if cfg.mode == "fixture" else services.clock.now()

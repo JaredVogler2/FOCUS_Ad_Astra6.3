@@ -11,6 +11,7 @@ import errno
 import math
 import os
 import stat
+from collections import Counter
 from collections.abc import Iterator
 from contextlib import contextmanager
 from hashlib import file_digest, sha256
@@ -44,6 +45,15 @@ def _directory(path: Path, *, create: bool = False) -> bool:
 def _read(path: Path) -> bytes:
     _require(stat.S_ISREG(path.lstat().st_mode))
     return path.read_bytes()
+
+
+def _read_limited(path: Path, limit: int) -> bytes:
+    info = path.lstat()
+    _require(stat.S_ISREG(info.st_mode) and info.st_size <= limit)
+    with path.open("rb") as stream:
+        data = stream.read(info.st_size + 1)
+    _require(len(data) == info.st_size)
+    return data
 
 
 def _sync(path: Path) -> None:
@@ -103,20 +113,104 @@ def _web_summary(state: Document) -> Document:
     return summary
 
 
+# Bound operator reads independently of the number of jobs, events or gaps.
+_SOURCE_HEADER_LIMIT = 256 * 1024
+_LEGACY_SOURCE_LIMIT = 1024 * 1024
+SOURCE_HEADER_FIELDS = (
+    "name",
+    "source_object",
+    "mandatory",
+    "receipt_status",
+    "rows",
+    "freshness_hours",
+    "source_timezone",
+)
+
+
+def _source_report(slot: str, state: Document) -> bytes:
+    """Allowlist public dataset fields and aggregate codes. Exclude even the receipt text."""
+    try:
+        run = state["run"]
+        _require(slot == "source:" + run["id"] and type(run["scope"]) is str)
+        rows = []
+        for name, entry in sorted(state["datasets"].items()):
+            header = entry["dataset"]
+            _require(header["name"] == name and header["run_id"] == run["id"])
+            rows.append(
+                {k: header["rows_captured" if k == "rows" else k] for k in SOURCE_HEADER_FIELDS}
+            )
+        gaps = dict(Counter(gap["code"] for gap in state["gaps"]))
+        data = canonical_bytes(
+            {"id": run["id"], "scope": run["scope"], "datasets": rows, "gap_counts": gaps}
+        )
+        if len(data) <= _SOURCE_HEADER_LIMIT:
+            return data
+    except (KeyError, TypeError, ValueError, SqlError):
+        pass
+    # Invalid display metadata cannot prevent durable capture or leak details.
+    return b'{"invalid":true}'
+
+
+def _source_index(body: bytes) -> Document:
+    return {"sha": sha256(body).hexdigest(), "bytes": len(body)}
+
+
+def _summary(scope: str, state: Document) -> Document | None:
+    if scope.startswith("source:"):
+        return _source_index(_source_report(scope, state))
+    if scope.startswith("publication:"):
+        return _web_summary(state)
+    if scope.startswith("worker:"):
+        # A bounded queue hint, never a command, authority, result or signing key.
+        fields = (
+            "WorkerRunId",
+            "ScopeKey",
+            "Role",
+            "Kind",
+            "Status",
+            "Version",
+            "CreatedAtUtc",
+            "LeaseUntilUtc",
+            "Attempts",
+            "MaxAttempts",
+        )
+        return {
+            **{k: state[k] for k in fields},
+            "CancellationPending": state["CancelRequestedAtUtc"] is not None,
+            "PipelineSchedule": state["Kind"] == "schedule"
+            and state["RequestedBy"] == "pipeline"
+            and state["IdempotencyKey"].startswith("pipeline:PIP-"),
+        }
+    return None
+
+
+def _summary_key(scope):
+    if scope.startswith("source:"):
+        return "headers"
+    return "queue" if scope.startswith("worker:") else "display"
+
+
 def _pointer(scope, version, digest, summary=None):
     pointer = {"version": version, "sha": digest}
     if summary is not None:
         # Bind the non-authoritative metadata to the same atomic pointer as its data.
         # This detects damage or a scope mixup. A hash is not an attestation.
         binding = canonical_bytes([scope, version, digest, summary])
-        pointer.update(display=summary, display_sha=sha256(binding).hexdigest())
+        key = _summary_key(scope)
+        pointer.update({key: summary, key + "_sha": sha256(binding).hexdigest()})
     return canonical_bytes(pointer)
 
 
 def _save(folder: Path, scope: str, version: int, prior: str | None, state: Document) -> None:
     raw = _revision(scope, version, prior, state)
     digest = sha256(raw).hexdigest()
-    summary = _web_summary(state) if scope.startswith("publication:") else None
+    if scope.startswith("source:"):
+        headers = _source_report(scope, state)
+        summary = _source_index(headers)
+        # Like the full document, the immutable sidecar precedes the one atomic HEAD move.
+        _write(folder / (summary["sha"] + ".headers"), headers, immutable=True)
+    else:
+        summary = _summary(scope, state)
     head = _pointer(scope, version, digest, summary)
     _require(len(head) <= 4096)
     _write(folder / f"{digest}.json", raw, immutable=True)
@@ -134,9 +228,9 @@ def _read_pointer(folder, scope):
     version, digest = head["version"], head["sha"]
     _require(type(version) is int and version > 0)
     require_hashes(digest)
-    summary = head.get("display")
+    summary = head.get(_summary_key(scope))
     if summary is not None:
-        _require(scope.startswith("publication:") and type(summary) is dict)
+        _require(scope.startswith(("publication:", "worker:", "source:")) and type(summary) is dict)
     _require(_pointer(scope, version, digest, summary) == raw)
     return version, digest, summary
 
@@ -159,7 +253,7 @@ def _load(folder: Path, scope: str) -> tuple[int, str | None, Document]:
             require_hashes(previous)
         _require(raw == _revision(scope, version, previous, data["state"]))
         if summary is not None:
-            _require(summary == _web_summary(data["state"]))
+            _require(summary == _summary(scope, data["state"]))
         return version, digest, data["state"]
     except (KeyError, ValueError, FileNotFoundError):
         raise SqlError("FIXTURE_CORRUPT") from None
@@ -230,6 +324,74 @@ class FixtureStore:
             return self.path / sha256(scope.encode("utf-8")).hexdigest()
         except UnicodeError:
             raise SqlError("FIXTURE_INVALID_SCOPE") from None
+
+    def worker_headers(self, scope: str, role: str) -> Iterator[Document]:
+        """Stream bounded hints. No snapshot, publication, or command payload reads.
+
+        These pointers only suggest work. A separate exact read and optimistic
+        claim under the writer lock check the scope, authority, bytes and version.
+        """
+        try:
+            if not _directory(self.path):
+                return
+            with os.scandir(self.path) as entries:
+                for entry in entries:
+                    if len(entry.name) != 64 or any(c not in "0123456789abcdef" for c in entry.name):
+                        continue
+                    folder = Path(entry.path)
+                    if not _directory(folder) or not (folder / "HEAD").exists():
+                        continue
+                    path = folder / "HEAD"
+                    _require(stat.S_ISREG(path.lstat().st_mode))
+                    with path.open("rb") as stream:
+                        raw = stream.read(4097)
+                    _require(len(raw) <= 4096)
+                    head = strict_loads(raw)
+                    _require(type(head) is dict)
+                    item = head.get("queue")
+                    if not item or item["ScopeKey"] != scope or item["Role"] != role:
+                        continue
+                    slot = "worker:" + item["WorkerRunId"]
+                    _require(self._folder(slot) == folder)
+                    _require(_pointer(slot, head["version"], head["sha"], item) == raw)
+                    yield item
+        except (KeyError, ValueError, TypeError):
+            raise SqlError("FIXTURE_CORRUPT") from None
+        except OSError:
+            raise SqlError("REPOSITORY_UNAVAILABLE") from None
+
+    def source_headers(self, scope: str, run_id: str) -> Document | None:
+        """Read one bounded source summary. Never follow capture or snapshot references."""
+        slot = "source:" + run_id
+        pointer = self._pointer_for(slot)
+        if not pointer:
+            return None
+        version, digest, index = pointer
+        folder = self._folder(slot)
+        try:
+            if index is None:
+                # Older source revisions stored receipts and gap details inline,
+                # with gzipped captures already isolated in separate slots.
+                raw = _read_limited(folder / (digest + ".json"), _LEGACY_SOURCE_LIMIT)
+                _require(sha256(raw).hexdigest() == digest)
+                data = strict_loads(raw)["payload"]
+                _require(raw == _revision(slot, version, data["previous"], data["state"]))
+                body = _source_report(slot, data["state"])
+            else:
+                require_hashes(index["sha"])
+                _require(type(index["bytes"]) is int and 0 < index["bytes"] <= _SOURCE_HEADER_LIMIT)
+                body = _read_limited(folder / (index["sha"] + ".headers"), index["bytes"])
+                _require(index == _source_index(body))
+            report = strict_loads(body)
+            _require(set(report) == {"scope", "id", "datasets", "gap_counts"})
+            if (report["scope"], report["id"]) != (scope, run_id):
+                return None
+            _require(all(set(row) == set(SOURCE_HEADER_FIELDS) for row in report["datasets"]))
+            return {"datasets": report["datasets"], "gap_counts": report["gap_counts"]}
+        except (KeyError, TypeError, ValueError, FileNotFoundError, RecursionError):
+            raise SqlError("FIXTURE_CORRUPT") from None
+        except OSError:
+            raise SqlError("REPOSITORY_UNAVAILABLE") from None
 
     def publication_headers(self, scope: str) -> Document:
         """Read one bounded pointer per web request. Workers always use the full journal."""

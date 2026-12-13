@@ -253,6 +253,84 @@ _CONTEXT = object_schema(
     ("identity", "mode", "platform", "csrf_token"),
 )
 
+
+def _record(shape):
+    return object_schema(shape, shape)
+
+
+def _list_of(shape):
+    return {"type": "array", "items": _record(shape)}
+
+
+_TEXT = {"type": "string"}
+_INTEGER = {"type": "integer"}
+_MAYBE_TEXT = {"type": ["string", "null"]}
+_MAYBE_BOOL = {"type": ["boolean", "null"]}
+_COUNTS = {"type": "object", "additionalProperties": _INTEGER}
+_PIPELINE_DATA = _record(
+    {
+        "steps": _list_of(
+            {
+                "step": _TEXT,
+                "role": _TEXT,
+                "status": _TEXT,
+                "attempts": _INTEGER,
+                "duration_ms": {"type": ["integer", "null"]},
+                "error_code": _MAYBE_TEXT,
+            }
+        ),
+        "window": _record(
+            {
+                "budget_minutes": _INTEGER,
+                "data_cut_utc": _TEXT,
+                "plan_and_dashboard_ready_utc": _MAYBE_TEXT,
+                "minutes": _MAYBE_TEXT,
+                "within_budget": _MAYBE_BOOL,
+                "late": _MAYBE_BOOL,
+                "step_seconds": {
+                    "type": "object",
+                    "additionalProperties": {"type": ["string", "integer", "null"]},
+                },
+            }
+        ),
+        "status_report_summary": _record(
+            {
+                "state": _TEXT,
+                "version": _INTEGER,
+                "readiness_gaps": _COUNTS,
+                "projection_status": _record({"EXECUTABLE": _MAYBE_TEXT, "FORECAST": _MAYBE_TEXT}),
+                "engineering": _record(
+                    {
+                        "target_seconds": _INTEGER,
+                        "elapsed_seconds": {"type": ["string", "integer", "null"]},
+                        "within_target": _MAYBE_BOOL,
+                        "display_by_shift_start": _MAYBE_BOOL,
+                        "reason": _MAYBE_TEXT,
+                    }
+                ),
+                "cost_steering": _record({"EXECUTABLE": _MAYBE_TEXT, "FORECAST": _MAYBE_TEXT}),
+            }
+        ),
+    }
+)
+_SOURCE_DATA = _record(
+    {
+        "datasets": _list_of(
+            {
+                "name": _TEXT,
+                "source_object": _TEXT,
+                "mandatory": {"type": "boolean"},
+                "receipt_status": _TEXT,
+                "rows": _INTEGER,
+                "freshness_hours": _MAYBE_TEXT,
+                "source_timezone": _MAYBE_TEXT,
+            }
+        ),
+        "gap_counts": _COUNTS,
+    }
+)
+
+
 REGISTRY = Registry(
     (
         Operation(
@@ -298,6 +376,40 @@ REGISTRY = Registry(
             mcp_resource="focus://runs/{run_id}",
             success_status=200,
             handler="focus.web.api.get_run",
+        ),
+        Operation(
+            name="get_pipeline_run",
+            method="GET",
+            path="/pipeline-runs/{pipeline_id}",
+            grants=frozenset({"manager", "source_worker", "signer", "IE"}),
+            read_only=True,
+            path_schema=_record({"pipeline_id": {"type": "string", "pattern": "^PIP-[0-9a-f]{64}$"}}),
+            query_schema=object_schema(),
+            body_schema=None,
+            data_schema=_PIPELINE_DATA,
+            read_models=("PipelineRun", "PipelineStep"),
+            tags=("Runs",),
+            mcp_tool=True,
+            mcp_resource=None,
+            success_status=200,
+            handler="focus.web.api.get_pipeline_run",
+        ),
+        Operation(
+            name="get_source_run",
+            method="GET",
+            path="/source-runs/{source_run_id}",
+            grants=frozenset({"manager", "source_worker", "IE", "supply_chain", "QA"}),
+            read_only=True,
+            path_schema=_record({"source_run_id": {"type": "string", "pattern": "^RUN-[0-9a-f]{64}$"}}),
+            query_schema=object_schema(),
+            body_schema=None,
+            data_schema=_SOURCE_DATA,
+            read_models=("SourceRun", "SourceDataset", "ReadinessGap"),
+            tags=("Runs",),
+            mcp_tool=True,
+            mcp_resource=None,
+            success_status=200,
+            handler="focus.web.api.get_source_run",
         ),
         Operation(
             name="cancel_run",

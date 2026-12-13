@@ -219,6 +219,13 @@ class Snapshots(Plans):
                         rows=projections.projection_fixture_rows(rows),
                     )
                 _verify_fixture(state, sid, manifest)
+            # A small, scoped list permits fixture retention to find old projections
+            # without discovering or decoding other scopes' snapshots. A missed
+            # index write only retains extra data and is repaired on replay.
+            with store.transaction("snapshot-index:" + snapshot.scope) as index:
+                row = {"source": snapshot.source_run_id, "created": seal.run.capture_end.isoformat()}
+                if index.setdefault("snapshots", {}).setdefault(sid, row) != row:
+                    raise SqlError(_REBUILD)
         else:
             with store.transaction() as cur:
                 prior = self._sql_read(cur, sid, lock=True)

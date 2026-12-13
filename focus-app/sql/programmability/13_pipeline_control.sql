@@ -16,6 +16,12 @@ AS
 BEGIN
     SET NOCOUNT ON; SET XACT_ABORT ON;
     BEGIN TRANSACTION;
+    -- A71. The transaction lock serializes admissions. The run retains this
+    -- scope until all its steps are terminal, including the forecast branch.
+    DECLARE @resource nvarchar(255) = CONCAT(N'FOCUS_PIPELINE:', @ScopeKey), @lock int;
+    EXEC @lock = sys.sp_getapplock @Resource=@resource, @LockMode='Exclusive',
+        @LockOwner='Transaction', @LockTimeout=10000;
+    IF @lock < 0 THROW 51023, 'CONTENDED', 1;
     DECLARE @existing varchar(80), @original varbinary(max);
     SELECT @existing = PipelineId, @original = RequestPayload
       FROM focus.PipelineRun WITH (UPDLOCK,HOLDLOCK)
@@ -24,6 +30,21 @@ BEGIN
     BEGIN
         IF @existing <> @PipelineId OR @RequestPayload IS NULL OR @original <> @RequestPayload
             OR DATALENGTH(@original) <> DATALENGTH(@RequestPayload)
+            OR NOT EXISTS (SELECT 1 FROM focus.PipelineRun WHERE PipelineId=@existing
+                    AND CONVERT(varbinary(256),ScopeKey)=CONVERT(varbinary(256),@ScopeKey)
+                    AND CONVERT(varbinary(128),IdempotencyKey)=CONVERT(varbinary(128),@IdempotencyKey)
+                    AND TargetShiftDate=@TargetShiftDate AND TargetShiftNumber=@TargetShiftNumber
+                    AND TargetShiftStartUtc=@TargetShiftStartUtc AND CutoffUtc=@CutoffUtc
+                    AND Mode=@Mode AND BudgetMinutes=@BudgetMinutes
+                    AND CONVERT(varbinary(80),CodeRef)=CONVERT(varbinary(80),@CodeRef))
+            OR (SELECT COUNT(*) FROM focus.PipelineStep WHERE PipelineId=@existing)
+                <> (SELECT COUNT(*) FROM OPENJSON(@StepsJson))
+            OR EXISTS (
+                SELECT Step,Ordinal,Role,NeedsJson FROM focus.PipelineStep WHERE PipelineId=@existing
+                EXCEPT
+                SELECT Step,Ordinal,Role,NeedsJson FROM OPENJSON(@StepsJson)
+                WITH (Step varchar(32) '$.step', Ordinal int '$.ordinal',Role varchar(16) '$.role',
+                      NeedsJson nvarchar(max) '$.needs' AS JSON))
             THROW 51020, 'IDEMPOTENCY_CONFLICT', 1;
         COMMIT TRANSACTION;
         SELECT CAST(1 AS bit) AS Replayed;
@@ -31,6 +52,9 @@ BEGIN
     END;
     IF EXISTS (SELECT 1 FROM focus.PipelineRun WHERE PipelineId = @PipelineId)
         THROW 51020, 'IDEMPOTENCY_CONFLICT', 1;
+    IF EXISTS (SELECT 1 FROM focus.PipelineRun WITH (UPDLOCK,HOLDLOCK)
+                WHERE ScopeKey=@ScopeKey AND Status IN ('pending','running'))
+        THROW 51023, 'CONTENDED', 1;
     IF ISNULL(ISJSON(@StepsJson, ARRAY),0) <> 1 OR @RequestPayload IS NULL
        OR DATALENGTH(@PipelineId) <> 68 OR LEFT(@PipelineId,4) COLLATE Latin1_General_100_BIN2 <> 'PIP-'
        OR SUBSTRING(@PipelineId,5,64) COLLATE Latin1_General_100_BIN2 LIKE '%[^a-f0-9]%'
@@ -55,6 +79,18 @@ BEGIN
                LEFT JOIN @steps d ON d.Step = n.value AND d.Ordinal < s.Ordinal
                WHERE d.Step IS NULL OR n.type <> 1)
         THROW 51001, 'INVALID_PIPELINE_INPUT', 1;
+    -- Replay was resolved above. A new key cannot replace a finalized
+    -- executable even if its original signer died before saving its receipt.
+    IF EXISTS (SELECT 1 FROM @steps WHERE Step='sign_accept_executable') AND (
+        EXISTS (SELECT 1 FROM focus.PipelineRun
+            WHERE ScopeKey=@ScopeKey AND TargetShiftDate=@TargetShiftDate
+              AND TargetShiftNumber=@TargetShiftNumber AND ExecutablePlanId IS NOT NULL)
+        OR EXISTS (SELECT 1 FROM focus.PublishedPlan p
+            JOIN focus.PlanHeadHistory h ON h.PlanId=p.PlanId
+            WHERE h.ScopeKey=@ScopeKey AND h.Purpose='EXECUTABLE'
+              AND p.Purpose='EXECUTABLE' AND p.PlannedForShiftDate=@TargetShiftDate
+              AND p.PlannedForShiftNumber=@TargetShiftNumber))
+        THROW 51036, 'SHIFT_ALREADY_PLANNED', 1;
     INSERT focus.PipelineRun
         (PipelineId, ScopeKey, IdempotencyKey, TargetShiftDate, TargetShiftNumber, TargetShiftStartUtc,
          CutoffUtc, Mode, Status, BudgetMinutes, RequestPayload, CodeRef)
@@ -96,7 +132,30 @@ BEGIN
     IF @version <> @ExpectedVersion OR @ExpectedVersion IS NULL THROW 51023, 'CONTENDED', 1;
     IF ISNULL(@LeaseSeconds,0) <= 0 OR NULLIF(@LeaseOwner,'') IS NULL OR ISNULL(@MaxAttempts,0) NOT BETWEEN 1 AND 10
         THROW 51028, 'INVALID_PIPELINE_INPUT', 1;
-    IF @attempts >= @MaxAttempts THROW 51026, 'EXHAUSTED', 1;
+    -- An expired final attempt can already have moved the plan head.
+    -- Reclaim receipt delivery only, without spending another signing attempt.
+    DECLARE @completionOnly bit=0;
+    IF @attempts >= @MaxAttempts AND @status='running' AND @role='signer'
+        AND @Step IN ('sign_accept_executable','sign_accept_forecast')
+        AND EXISTS (
+            SELECT 1 FROM focus.PipelineRun r
+            JOIN focus.PlanStage s ON s.ScopeKey=r.ScopeKey AND s.SourceRunId=r.SourceRunId
+            JOIN focus.PublishedPlan p ON p.StageId=s.StageId AND p.Purpose=s.Purpose
+            JOIN focus.PlanHeadHistory h ON h.PlanId=p.PlanId AND h.Purpose=s.Purpose AND h.ScopeKey=r.ScopeKey
+            WHERE r.PipelineId=@PipelineId
+               AND s.Purpose=CASE @Step WHEN 'sign_accept_executable' THEN 'EXECUTABLE' ELSE 'FORECAST' END
+               AND s.IdempotencyKey=CONCAT(@PipelineId,':',s.Purpose))
+        SET @completionOnly=1;
+    IF @attempts >= @MaxAttempts AND @completionOnly=0
+    BEGIN
+        IF @status <> 'running' THROW 51026, 'EXHAUSTED', 1;
+        -- Preserve the final crash as a durable failure before the Python
+        -- caller reports EXHAUSTED outside the transaction.
+        EXEC focus.usp_FailPipelineStep @PipelineId,@Step,@ExpectedVersion,NULL,
+            'EXHAUSTED',1,@MaxAttempts,@Expired=1;
+        COMMIT TRANSACTION;
+        RETURN;
+    END;
 
     -- P20-06: concatenation of lowercase ASCII digests in needs order, including SHA256('') at roots.
     DECLARE @outputs varchar(max), @missing int;
@@ -109,7 +168,8 @@ BEGIN
         THROW 51029, 'PAYLOAD_SHA_MISMATCH', 1;
 
     UPDATE focus.PipelineStep SET Status = 'running', LeaseOwner = @LeaseOwner, LeaseUntilUtc = DATEADD(second,@LeaseSeconds,@now),
-           Attempts = Attempts+1, Version = Version+1, StartedAtUtc = ISNULL(StartedAtUtc,@now),
+           Attempts = Attempts + CASE WHEN @completionOnly=1 THEN 0 ELSE 1 END,
+           Version = Version+1, StartedAtUtc = ISNULL(StartedAtUtc,@now),
            UpdatedAtUtc = @now, InputSha = @InputSha, ErrorCode = NULL
      WHERE PipelineId = @PipelineId AND Step = @Step AND Version = @ExpectedVersion
        AND (Status = 'pending' OR (Status = 'running' AND LeaseUntilUtc < @now));
@@ -128,13 +188,84 @@ CREATE OR ALTER PROCEDURE focus.usp_CompletePipelineStep
     @ForecastPlanId varchar(80) = NULL, @WindowMinutesUsed decimal(9,2) = NULL, @WithinBudget bit = NULL,
     @AcceptedAfterShiftStart bit = NULL, @CostSteeringExecutable varchar(8) = NULL, @CostSteeringForecast varchar(8) = NULL,
     @StatusReportSha char(64) = NULL, @StatusReport varbinary(max) = NULL, @CompletedAtUtc datetime2(6) = NULL,
-    @DomainEventsJson nvarchar(max) = N'[]'
+    @DomainEventsJson nvarchar(max) = N'[]',
+    @Action varchar(16) = 'COMPLETE', @ClientScope nvarchar(128) = NULL
 AS
 BEGIN
     SET NOCOUNT ON; SET XACT_ABORT ON;
     BEGIN TRANSACTION;
     DECLARE @role varchar(16), @scope nvarchar(128), @status varchar(16), @original char(64), @receipt varbinary(max);
     SELECT @scope = ScopeKey FROM focus.PipelineRun WITH (UPDLOCK,HOLDLOCK) WHERE PipelineId = @PipelineId;
+    IF @Action IN ('STATUS','RECONCILE','OUTBOX')
+    BEGIN
+        IF @scope IS NULL OR @ClientScope IS NULL
+           OR CONVERT(varbinary(256),@scope)<>CONVERT(varbinary(256),@ClientScope)
+        BEGIN
+            IF @Action <> 'OUTBOX' THROW 51002, 'CONTENDED', 1;
+            SELECT TOP (0) DedupeKey,Topic,Payload,ContentSha,DeliveredAtUtc,DeliveredBy FROM focus.Outbox;
+            COMMIT TRANSACTION;
+            RETURN;
+        END;
+        -- The pipeline roles can inspect this run's event IDs and hashes.
+        -- No grant to read or acknowledge other outbox traffic is required.
+        IF @Action = 'OUTBOX'
+        BEGIN
+            SELECT DedupeKey,Topic,Payload,ContentSha,DeliveredAtUtc,DeliveredBy FROM focus.Outbox
+              WHERE ScopeKey=@scope AND DedupeKey LIKE CONCAT('pipeline:',@PipelineId,':%')
+                AND Topic IN ('step.completed','plan.accepted','pipeline.late_risk')
+              ORDER BY OutboxId;
+        END
+        ELSE IF @Action = 'STATUS'
+        BEGIN
+            IF @ExpectedVersion IS NULL OR @ExpectedVersion <>
+                (SELECT SUM(Version) FROM focus.PipelineStep WHERE PipelineId=@PipelineId)
+                THROW 51002, 'CONTENDED', 1;
+            IF @StatusReport IS NULL OR @StatusReportSha IS NULL
+                OR @StatusReportSha<>focus.ufn_Sha256Hex(@StatusReport)
+                THROW 51005, 'PAYLOAD_SHA_MISMATCH', 1;
+            -- Only reporting fields are writable. Leases, run state and the
+            -- source/plan references come exclusively from step transactions.
+            UPDATE focus.PipelineRun SET WindowMinutesUsed=@WindowMinutesUsed,
+                WithinBudget=@WithinBudget, AcceptedAfterShiftStart=@AcceptedAfterShiftStart,
+                CostSteeringExecutable=@CostSteeringExecutable,CostSteeringForecast=@CostSteeringForecast,
+                StatusReportSha=@StatusReportSha, StatusReport=@StatusReport
+                WHERE PipelineId=@PipelineId;
+        END
+        ELSE
+        BEGIN
+            -- Replay only events derived from durable completed steps.
+            DECLARE @missing TABLE (EventKey varchar(256) PRIMARY KEY, Topic varchar(64), Body varbinary(max));
+            INSERT @missing
+            SELECT CONCAT('pipeline:',@PipelineId,':',Step),'step.completed',
+                   CONVERT(varbinary(max),CONCAT('{"output_sha":"',OutputSha,
+                          '","pipeline_id":"',@PipelineId,'","step":"',Step,'"}'))
+              FROM focus.PipelineStep WHERE PipelineId=@PipelineId AND Status='completed';
+            INSERT @missing
+            SELECT CONCAT('pipeline:',@PipelineId,':plan:',x.Purpose),'plan.accepted',
+                   CONVERT(varbinary(max),CONCAT('{"pipeline_id":"',@PipelineId,
+                          '","plan_id":"',x.PlanId,'","purpose":"',x.Purpose,'"}'))
+              FROM focus.PipelineRun p CROSS APPLY (VALUES ('EXECUTABLE',p.ExecutablePlanId),
+                  ('FORECAST',p.ForecastPlanId)) x(Purpose,PlanId)
+              WHERE p.PipelineId=@PipelineId AND x.PlanId IS NOT NULL;
+            IF EXISTS (SELECT 1 FROM @missing m INNER JOIN focus.Outbox o WITH(UPDLOCK,HOLDLOCK)
+                      ON o.ScopeKey=@scope AND o.DedupeKey=m.EventKey
+                      WHERE o.Topic<>m.Topic OR o.ContentSha<>focus.ufn_Sha256Hex(m.Body)
+                       OR o.Payload<>m.Body OR DATALENGTH(o.Payload)<>DATALENGTH(m.Body))
+                THROW 51006, 'IDEMPOTENCY_CONFLICT', 1;
+            INSERT focus.Outbox (ScopeKey,DedupeKey,Topic,ContentSha,Payload)
+            SELECT @scope,m.EventKey,m.Topic,focus.ufn_Sha256Hex(m.Body),m.Body FROM @missing m
+             WHERE NOT EXISTS (SELECT 1 FROM focus.Outbox o WITH (UPDLOCK,HOLDLOCK)
+                              WHERE o.ScopeKey=@scope AND o.DedupeKey=m.EventKey);
+            SELECT @@ROWCOUNT;
+        END;
+        COMMIT TRANSACTION;
+        RETURN;
+    END;
+    IF @Action IS NULL OR @Action <> 'COMPLETE' OR @RunStatus IS NOT NULL OR @CompletedAtUtc IS NOT NULL
+       OR @WindowMinutesUsed IS NOT NULL OR @StatusReport IS NOT NULL OR @StatusReportSha IS NOT NULL
+       OR @WithinBudget IS NOT NULL OR @AcceptedAfterShiftStart IS NOT NULL
+       OR @CostSteeringExecutable IS NOT NULL OR @CostSteeringForecast IS NOT NULL
+        THROW 51004, 'INVALID_PIPELINE_INPUT', 1;
     SELECT @role = Role, @status = Status, @original = OutputSha, @receipt = ReceiptPayload
       FROM focus.PipelineStep WITH (UPDLOCK,HOLDLOCK) WHERE PipelineId = @PipelineId AND Step = @Step;
     IF @role IS NULL THROW 51002, 'CONTENDED', 1;
@@ -147,9 +278,18 @@ BEGIN
         THROW 51003, 'ROLE_MISMATCH', 1;
     IF @ReceiptPayload IS NULL OR @OutputSha IS NULL OR @OutputSha COLLATE Latin1_General_100_BIN2 LIKE '%[^a-f0-9]%'
        OR ISNULL(@DurationMs,-1) < 0 THROW 51004, 'INVALID_PIPELINE_INPUT', 1;
-    IF (@StatusReport IS NULL AND @StatusReportSha IS NOT NULL)
-       OR (@StatusReport IS NOT NULL AND (@StatusReportSha IS NULL OR @StatusReportSha <> focus.ufn_Sha256Hex(@StatusReport)))
-        THROW 51005, 'PAYLOAD_SHA_MISMATCH', 1;
+    DECLARE @plan varchar(80)=COALESCE(@ExecutablePlanId,@ForecastPlanId);
+    DECLARE @purpose varchar(16)=CASE WHEN @ExecutablePlanId IS NOT NULL THEN 'EXECUTABLE' ELSE 'FORECAST' END;
+    IF @SourceRunId IS NOT NULL AND (@Step<>'acquire_admit' OR @role<>'source' OR NOT EXISTS
+          (SELECT 1 FROM focus.SourceRun WHERE ScopeKey=@scope AND SourceRunId=@SourceRunId))
+        THROW 51004, 'INVALID_PIPELINE_INPUT', 1;
+    IF @plan IS NOT NULL AND (@role<>'signer'
+        OR (@ExecutablePlanId IS NOT NULL AND @Step<>'sign_accept_executable')
+        OR (@ForecastPlanId IS NOT NULL AND @Step<>'sign_accept_forecast')
+        OR NOT EXISTS (SELECT 1 FROM focus.PlanHeadHistory h JOIN focus.PublishedPlan p ON p.PlanId=h.PlanId
+                       JOIN focus.PipelineRun r ON r.SourceRunId=p.SourceRunId
+                       WHERE r.PipelineId=@PipelineId AND h.Purpose=@purpose AND h.ScopeKey=@scope AND h.PlanId=@plan))
+        THROW 51004, 'INVALID_PIPELINE_INPUT', 1;
 
     IF ISNULL(ISJSON(@DomainEventsJson,ARRAY),0) <> 1 THROW 51030, 'DOMAIN_EVENT_NOT_ALLOWED', 1;
     DECLARE @events TABLE (Topic nvarchar(4000), DedupeKey nvarchar(4000), PayloadB64 varchar(max));
@@ -176,20 +316,29 @@ BEGIN
        AND LeaseOwner COLLATE Latin1_General_100_BIN2 = @LeaseOwner
        AND DATALENGTH(LeaseOwner) = DATALENGTH(@LeaseOwner) AND LeaseUntilUtc >= @now;
     IF @@ROWCOUNT <> 1 THROW 51022, 'LEASE_LOST', 1;
-    UPDATE focus.PipelineRun SET Status = ISNULL(@RunStatus,Status),
-           SourceRunId = ISNULL(@SourceRunId,SourceRunId), ExecutablePlanId = ISNULL(@ExecutablePlanId,ExecutablePlanId),
-           ForecastPlanId = ISNULL(@ForecastPlanId,ForecastPlanId), WindowMinutesUsed = ISNULL(@WindowMinutesUsed,WindowMinutesUsed),
-           WithinBudget = ISNULL(@WithinBudget,WithinBudget), AcceptedAfterShiftStart = ISNULL(@AcceptedAfterShiftStart,AcceptedAfterShiftStart),
-           CostSteeringExecutable = ISNULL(@CostSteeringExecutable,CostSteeringExecutable),
-           CostSteeringForecast = ISNULL(@CostSteeringForecast,CostSteeringForecast),
-           StatusReportSha = ISNULL(@StatusReportSha,StatusReportSha), StatusReport = ISNULL(@StatusReport,StatusReport),
-           CompletedAtUtc = ISNULL(@CompletedAtUtc,CompletedAtUtc)
+    UPDATE focus.PipelineRun SET SourceRunId = ISNULL(@SourceRunId,SourceRunId),
+           ExecutablePlanId = ISNULL(@ExecutablePlanId,ExecutablePlanId),
+           ForecastPlanId = ISNULL(@ForecastPlanId,ForecastPlanId)
      WHERE PipelineId = @PipelineId;
-
+    IF NOT EXISTS (SELECT 1 FROM focus.PipelineStep WHERE PipelineId=@PipelineId AND Status IN ('pending','running'))
+        -- P20 section 4. Optional errors remain visible on their steps.
+        UPDATE focus.PipelineRun SET CompletedAtUtc=@now,Status=CASE
+          WHEN EXISTS(SELECT 1 FROM focus.PipelineStep WHERE PipelineId=@PipelineId
+              AND Step NOT IN ('gridiron_week','retention') AND Status='failed') THEN 'failed'
+          WHEN EXISTS(SELECT 1 FROM focus.PipelineStep WHERE PipelineId=@PipelineId
+              AND Step NOT IN ('gridiron_week','retention') AND Status='blocked') THEN 'blocked'
+          ELSE 'completed' END WHERE PipelineId=@PipelineId;
     DECLARE @event varbinary(max) = CONVERT(varbinary(max),CONCAT('{"output_sha":"',@OutputSha,
                             '","pipeline_id":"',@PipelineId,'","step":"',@Step,'"}'));
     INSERT focus.Outbox (ScopeKey,DedupeKey,Topic,ContentSha,Payload)
     VALUES (@scope,CONCAT('pipeline:',@PipelineId,':',@Step),'step.completed',focus.ufn_Sha256Hex(@event),@event);
+    IF @plan IS NOT NULL
+    BEGIN
+        SET @event=CONVERT(varbinary(max),CONCAT('{"pipeline_id":"',@PipelineId,
+               '","plan_id":"',@plan,'","purpose":"',@purpose,'"}'));
+        INSERT focus.Outbox (ScopeKey,DedupeKey,Topic,ContentSha,Payload)
+        VALUES (@scope,CONCAT('pipeline:',@PipelineId,':plan:',@purpose),'plan.accepted',focus.ufn_Sha256Hex(@event),@event);
+    END;
     ;WITH events AS (
         SELECT DedupeKey, PayloadB64, ROW_NUMBER() OVER (PARTITION BY DedupeKey ORDER BY PayloadB64) AS Seq
           FROM @events
@@ -205,7 +354,7 @@ GO
 
 CREATE OR ALTER PROCEDURE focus.usp_FailPipelineStep
     @PipelineId varchar(80), @Step varchar(32), @ExpectedVersion bigint, @LeaseOwner varchar(128),
-    @ErrorCode varchar(64), @Retryable bit, @MaxAttempts int
+    @ErrorCode varchar(64), @Retryable bit, @MaxAttempts int, @Expired bit=0
 AS
 BEGIN
     SET NOCOUNT ON; SET XACT_ABORT ON;
@@ -232,8 +381,9 @@ BEGIN
            FinishedAtUtc = CASE WHEN @terminal = 1 THEN @now END, UpdatedAtUtc = @now,
            LeaseOwner = NULL, LeaseUntilUtc = NULL, Version = Version+1
      WHERE PipelineId = @PipelineId AND Step = @Step AND Status = 'running' AND Version = @ExpectedVersion
-       AND LeaseOwner COLLATE Latin1_General_100_BIN2 = @LeaseOwner
-       AND DATALENGTH(LeaseOwner) = DATALENGTH(@LeaseOwner) AND LeaseUntilUtc >= @now;
+       AND ((@Expired=0 AND LeaseOwner COLLATE Latin1_General_100_BIN2 = @LeaseOwner
+             AND DATALENGTH(LeaseOwner) = DATALENGTH(@LeaseOwner) AND LeaseUntilUtc >= @now)
+         OR (@Expired=1 AND LeaseUntilUtc < @now AND @attempts>=@MaxAttempts AND @Retryable=1 AND @ErrorCode='EXHAUSTED'));
     IF @@ROWCOUNT <> 1 THROW 51011, 'LEASE_LOST', 1;
 
     -- Only a terminal failure blocks hard dependents. Each pass can update
@@ -253,16 +403,58 @@ BEGIN
             IF @@ROWCOUNT = 0 BREAK;
         END;
     END;
+    IF NOT EXISTS (SELECT 1 FROM focus.PipelineStep WHERE PipelineId=@PipelineId AND Status IN ('pending','running'))
+        -- P20 section 4. Optional errors remain visible on their steps.
+        UPDATE focus.PipelineRun SET CompletedAtUtc=@now,Status=CASE
+          WHEN EXISTS(SELECT 1 FROM focus.PipelineStep WHERE PipelineId=@PipelineId
+              AND Step NOT IN ('gridiron_week','retention') AND Status='failed') THEN 'failed'
+          WHEN EXISTS(SELECT 1 FROM focus.PipelineStep WHERE PipelineId=@PipelineId
+              AND Step NOT IN ('gridiron_week','retention') AND Status='blocked') THEN 'blocked'
+          ELSE 'completed' END WHERE PipelineId=@PipelineId;
     COMMIT TRANSACTION;
 END;
 GO
 
 CREATE OR ALTER PROCEDURE focus.usp_ClaimWorkerRun
     @WorkerRunId varchar(80), @ExpectedVersion bigint, @LeaseOwner varchar(128), @LeaseSeconds int,
-    @ScopeKey nvarchar(128) = NULL, @ExpectedRole varchar(16) = NULL
+    @ScopeKey nvarchar(128) = NULL, @ExpectedRole varchar(16) = NULL,
+    @Peek bit=0, @KindsJson nvarchar(max)=NULL, @Limit int=1
 AS
 BEGIN
     SET NOCOUNT ON; SET XACT_ABORT ON;
+    IF @Peek=1
+    BEGIN
+        DECLARE @principal sysname=CASE @ExpectedRole
+            WHEN 'source' THEN 'focus_source_worker' WHEN 'app' THEN 'focus_pipeline_worker'
+            WHEN 'stager' THEN 'focus_stager' WHEN 'signer' THEN 'focus_signer'
+            WHEN 'evaluator' THEN 'focus_evaluator' WHEN 'retention' THEN 'focus_retention'
+            WHEN 'gridiron' THEN 'focus_gridiron_worker' END;
+        IF @principal IS NULL OR @ScopeKey IS NULL OR
+           (ISNULL(IS_ROLEMEMBER(@principal),0)<>1 AND ISNULL(IS_MEMBER('db_owner'),0)<>1)
+            THROW 51013, 'ROLE_MISMATCH', 1;
+        IF @WorkerRunId IS NOT NULL
+        BEGIN
+            SELECT WorkerRunId,Kind,ScopeKey,IdempotencyKey,Role,Status,RequestedBy,RequestSha,RequestPayload,
+                   LeaseOwner,LeaseUntilUtc,Attempts,MaxAttempts,BudgetSeconds,CancelRequestedAtUtc,Version,
+                   ResultSha,ResultReceipt,ErrorCode,CreatedAtUtc,StartedAtUtc,FinishedAtUtc
+              FROM focus.WorkerRun WHERE WorkerRunId=@WorkerRunId AND Role=@ExpectedRole
+              AND CONVERT(varbinary(80),WorkerRunId)=CONVERT(varbinary(80),@WorkerRunId)
+              AND CONVERT(varbinary(256),ScopeKey)=CONVERT(varbinary(256),@ScopeKey);
+            RETURN;
+        END;
+        IF ISNULL(ISJSON(@KindsJson,ARRAY),0)<>1 OR ISNULL(@Limit,0) NOT BETWEEN 1 AND 1000
+            THROW 51016, 'INVALID_PIPELINE_INPUT', 1;
+        SELECT TOP (@Limit) WorkerRunId,Version FROM focus.WorkerRun
+          WHERE Role=@ExpectedRole AND ScopeKey=@ScopeKey AND CONVERT(varbinary(256),ScopeKey)=CONVERT(varbinary(256),@ScopeKey)
+            AND (Status='queued' OR (Status='running' AND LeaseUntilUtc<SYSUTCDATETIME()))
+            AND ((Status='running' AND Attempts>=MaxAttempts)
+                OR (Attempts<MaxAttempts AND (CancelRequestedAtUtc IS NOT NULL OR
+                    Kind COLLATE Latin1_General_100_BIN2 IN (SELECT value FROM OPENJSON(@KindsJson) WHERE type=1))
+                AND NOT (Kind COLLATE Latin1_General_100_BIN2='schedule' AND RequestedBy COLLATE Latin1_General_100_BIN2=N'pipeline'
+                     AND IdempotencyKey COLLATE Latin1_General_100_BIN2 LIKE 'pipeline:PIP-%')))
+          ORDER BY CreatedAtUtc,WorkerRunId;
+        RETURN;
+    END;
     BEGIN TRANSACTION;
     DECLARE @role varchar(16), @status varchar(16), @version bigint, @attempts int, @max int, @until datetime2(6);
     DECLARE @requestSha char(64), @request varbinary(max);
@@ -288,7 +480,27 @@ BEGIN
     IF @status = 'running' AND @until >= @now THROW 51015, 'LEASED', 1;
     IF @version <> @ExpectedVersion OR @ExpectedVersion IS NULL THROW 51012, 'CONTENDED', 1;
     IF ISNULL(@LeaseSeconds,0) <= 0 OR NULLIF(@LeaseOwner,'') IS NULL THROW 51016, 'INVALID_PIPELINE_INPUT', 1;
-    IF @attempts >= @max THROW 51017, 'EXHAUSTED', 1;
+    IF @attempts >= @max
+    BEGIN
+        IF @status<>'running' THROW 51017, 'EXHAUSTED', 1;
+        -- No fourth execution. The final owner expired. A cancellation
+        -- recorded under this same lock wins and carries no result bytes.
+        DECLARE @failure varbinary(max)=CONVERT(varbinary(max),'{"code":"EXHAUSTED","status":"error"}');
+        UPDATE focus.WorkerRun SET
+            Status=CASE WHEN CancelRequestedAtUtc IS NULL THEN 'failed' ELSE 'cancelled' END,
+            ErrorCode=CASE WHEN CancelRequestedAtUtc IS NULL THEN 'EXHAUSTED' END,
+            ResultReceipt=CASE WHEN CancelRequestedAtUtc IS NULL THEN @failure END,
+            ResultSha=CASE WHEN CancelRequestedAtUtc IS NULL THEN focus.ufn_Sha256Hex(@failure) END,
+            FinishedAtUtc=@now, LeaseOwner=NULL, LeaseUntilUtc=NULL, Version=Version+1
+          WHERE WorkerRunId=@WorkerRunId AND Version=@ExpectedVersion
+            AND Status='running' AND LeaseUntilUtc<@now;
+        IF @@ROWCOUNT<>1 THROW 51012, 'CONTENDED', 1;
+        COMMIT TRANSACTION;
+        -- A null lease tells the client to surface exhaustion after it commits.
+        SELECT @version+1 AS Version, CAST(NULL AS datetime2(6)) AS LeaseUntilUtc,
+               @attempts AS Attempts, @role AS Role;
+        RETURN;
+    END;
     UPDATE focus.WorkerRun SET Status = 'running', LeaseOwner = @LeaseOwner, LeaseUntilUtc = DATEADD(second,@LeaseSeconds,@now),
            Attempts = Attempts+1, Version = Version+1, StartedAtUtc = ISNULL(StartedAtUtc,@now)
      WHERE WorkerRunId = @WorkerRunId AND Version = @ExpectedVersion
@@ -309,7 +521,8 @@ BEGIN
     SET NOCOUNT ON; SET XACT_ABORT ON;
     BEGIN TRANSACTION;
     DECLARE @role varchar(16), @previous varchar(16), @original char(64), @receipt varbinary(max), @error varchar(64);
-    SELECT @role = Role, @previous = Status, @original = ResultSha, @receipt = ResultReceipt, @error = ErrorCode
+    DECLARE @cancel datetime2(6);
+    SELECT @role = Role, @cancel=CancelRequestedAtUtc,@previous = Status, @original = ResultSha, @receipt = ResultReceipt, @error = ErrorCode
       FROM focus.WorkerRun WITH (UPDLOCK,HOLDLOCK)
      WHERE WorkerRunId = @WorkerRunId AND CONVERT(varbinary(80),WorkerRunId) = CONVERT(varbinary(80),@WorkerRunId)
        AND (@ScopeKey IS NULL OR CONVERT(varbinary(256),ScopeKey) = CONVERT(varbinary(256),@ScopeKey));
@@ -326,16 +539,20 @@ BEGIN
        OR (@Status = 'failed' AND NULLIF(@ErrorCode,'') IS NULL)
        OR (@Status <> 'failed' AND @ErrorCode IS NOT NULL)
         THROW 51031, 'INVALID_PIPELINE_INPUT', 1;
-    IF @ResultReceipt IS NULL OR @ResultSha IS NULL OR @ResultSha COLLATE Latin1_General_100_BIN2 <> focus.ufn_Sha256Hex(@ResultReceipt)
+    IF (@ResultReceipt IS NULL AND (@ResultSha IS NOT NULL OR @Status<>'cancelled'))
+       OR (@ResultReceipt IS NOT NULL AND (@ResultSha IS NULL
+           OR @ResultSha COLLATE Latin1_General_100_BIN2 <> focus.ufn_Sha256Hex(@ResultReceipt)))
         THROW 51032, 'PAYLOAD_SHA_MISMATCH', 1;
     IF @previous IN ('completed','failed','cancelled')
     BEGIN
-        IF @original IS NULL OR @original <> @ResultSha OR @receipt <> @ResultReceipt OR @previous <> @Status
+        IF @original IS DISTINCT FROM @ResultSha OR @receipt IS DISTINCT FROM @ResultReceipt OR @previous <> @Status
            OR @error IS DISTINCT FROM @ErrorCode THROW 51033, 'IDEMPOTENCY_CONFLICT', 1;
         COMMIT TRANSACTION;
         RETURN;
     END;
     DECLARE @now datetime2(6) = SYSUTCDATETIME();
+    IF @cancel IS NOT NULL AND @Status<>'cancelled'
+        SELECT @Status='cancelled',@ResultSha=NULL,@ResultReceipt=NULL,@ErrorCode=NULL;
     UPDATE focus.WorkerRun SET Status = @Status, ResultSha = @ResultSha, ResultReceipt = @ResultReceipt,
            ErrorCode = @ErrorCode, FinishedAtUtc = @now, LeaseOwner = NULL, LeaseUntilUtc = NULL, Version = Version+1
      WHERE WorkerRunId = @WorkerRunId AND Status = 'running' AND Version = @ExpectedVersion

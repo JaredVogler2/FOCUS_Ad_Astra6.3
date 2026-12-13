@@ -10,6 +10,30 @@ Start with the [step-by-step scheduling plan](docs/execution/SCHEDULING_DELIVERY
 
 See [independent validation](evidence/18/REPORT.md) and the [50-aircraft staffing scenarios](evidence/18/fleet/README.md) for the checks before publication. The [plan repair trials](evidence/17/REPORT.md) describe the solver budget. The [6,000-job trial](evidence/16/positions/README.md) and [profiling experiments](evidence/16/profiling/README.md) document what the current synthetic workload can establish.
 
+## Run a complete synthetic pre-shift cycle
+
+After [installation](#install-from-this-directory), run these commands from `focus-app`. The first exercise uses an isolated temporary runtime, separate role processes, a deliberately early signing attempt and an idempotent retry. It checks the executable and forecast publications, frozen evidence, reports and missing observation data.
+
+```sh
+python -m evidence.20.replay --out /tmp/focus-cycle
+python -m evidence.20.fleet.trial > /tmp/focus-fleet.json
+python -m evidence.20.fleet.audit
+```
+
+The second command builds a separate 50-aircraft case with 16 jobs per aircraft. The audit checks the [archived fleet results](evidence/20/fleet/README.md). To keep a local plan available for inspection, use a new fixture directory and one key for the whole shift.
+
+```sh
+export FOCUS_RUNTIME_DIR="$(mktemp -d)"
+python -m focus.cli demo-bootstrap --scenario manufacturing_demo
+python -m focus.cli pipeline --key first-shift --role all --max-moves 0 --solver off
+python -m focus.cli pipeline --key first-shift --status
+python -m focus.cli status
+```
+
+The `all` driver is local to synthetic file storage. It runs children with a restricted set of settings and no SQL or signing credentials. The short example disables neighborhood search. Omit the two tuning flags for the demonstration policy. Reported costs are forecasts. Verify the actual job again immediately before dispatch.
+
+See the [pipeline report](evidence/20/REPORT.md) for the clocks and failure cases and [operations guide](ops/schedules.md) for GitLab, individual roles and recovery. Live schedules are disabled. The fixture clock is fixed in the CLI. Use the recorded process measurements to assess run time.
+
 ## Inspect the synthetic fleet
 
 After installation, run the following command from this directory. It reads the master task list and scope receipt without making a schedule or writing any records.

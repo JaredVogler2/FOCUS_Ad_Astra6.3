@@ -46,7 +46,12 @@ def test_read_only_catalog():
     assert init["serverInfo"]["name"] == "focus-scheduling"
     assert init["instructions"].startswith("Read-only")
     tools = _call("tools/list")["result"]["tools"]
-    assert {tool["name"] for tool in tools} == {"get_context", "get_run"}
+    assert {tool["name"] for tool in tools} == {
+        "get_context",
+        "get_run",
+        "get_pipeline_run",
+        "get_source_run",
+    }
     for tool in tools:
         assert tool["annotations"] == {
             "readOnlyHint": True,

@@ -1,0 +1,285 @@
+# Disabled until the owner provisions the isolated environments and runners.
+# No cron triggers. Internal scheduler may dispatch by America/New_York time.
+# Local to UTC (EDT / EST), +1 means the next UTC date.
+# Plan 05:40 -> 09:40 / 10:40, 14:10 -> 18:10 / 19:10, 22:40 -> 02:40+1 / 03:40+1.
+# Evaluate 15:35 -> 19:35 / 20:35, 00:05 -> 04:05 / 05:05, 07:05 -> 11:05 / 12:05.
+name: FOCUS protected nonproduction rehearsal
+"on":
+  workflow_dispatch:
+    inputs:
+      part:
+        type: choice
+        options: [plan, evaluate]
+        required: true
+        description: Isolated rehearsal part
+permissions:
+  contents: read
+concurrency:
+  group: focus-${{ vars.FOCUS_SCOPE_KEY }}
+  cancel-in-progress: false
+env:
+  DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+  ASTRA_NONPRODUCTION: ${{ vars.ASTRA_NONPRODUCTION }}
+  FOCUS_PIPELINE_PART: ${{ inputs.part }}
+  FOCUS_SCOPE_KEY: ${{ vars.FOCUS_SCOPE_KEY }}
+jobs:
+  stage_sql:
+    if: >-
+      github.ref_protected && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && vars.ASTRA_NONPRODUCTION == 'owner-enabled' && vars.FOCUS_SCOPE_KEY != ''
+    runs-on: [self-hosted, linux, focus-staging]
+    environment: focus-staging
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: run
+        shell: bash
+        run: |
+          if [[ -f focus-app/pyproject.toml ]]; then cd focus-app; fi
+          bash ops/pipeline_role.sh stage_sql
+
+  source:
+    if: >-
+      github.ref_protected && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && vars.ASTRA_NONPRODUCTION == 'owner-enabled' && vars.FOCUS_SCOPE_KEY != '' && inputs.part == 'plan'
+    needs: [stage_sql]
+    runs-on: [self-hosted, linux, focus-source]
+    environment: focus-source
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: run
+        shell: bash
+        run: |
+          if [[ -f focus-app/pyproject.toml ]]; then cd focus-app; fi
+          bash ops/pipeline_role.sh acquire_admit
+
+  late_risk:
+    if: >-
+      github.ref_protected && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && vars.ASTRA_NONPRODUCTION == 'owner-enabled' && vars.FOCUS_SCOPE_KEY != '' && inputs.part == 'plan'
+    runs-on: [self-hosted, linux, focus-scheduler]
+    environment: focus-app
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: run
+        shell: bash
+        run: |
+          if [[ -f focus-app/pyproject.toml ]]; then cd focus-app; fi
+          bash ops/pipeline_role.sh late_risk
+
+  schedule:
+    if: >-
+      github.ref_protected && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && vars.ASTRA_NONPRODUCTION == 'owner-enabled' && vars.FOCUS_SCOPE_KEY != '' && inputs.part == 'plan'
+    needs: [source]
+    runs-on: [self-hosted, linux, focus-scheduler]
+    environment: focus-app
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: run
+        shell: bash
+        run: |
+          if [[ -f focus-app/pyproject.toml ]]; then cd focus-app; fi
+          bash ops/pipeline_role.sh schedule_executable
+          bash ops/pipeline_role.sh validate_executable
+
+  stage:
+    if: >-
+      github.ref_protected && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && vars.ASTRA_NONPRODUCTION == 'owner-enabled' && vars.FOCUS_SCOPE_KEY != '' && inputs.part == 'plan'
+    needs: [schedule]
+    runs-on: [self-hosted, linux, focus-stager]
+    environment: focus-stager
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: run
+        shell: bash
+        run: |
+          if [[ -f focus-app/pyproject.toml ]]; then cd focus-app; fi
+          bash ops/pipeline_role.sh stage_readback_executable
+
+  sign:
+    if: >-
+      github.ref_protected && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && vars.ASTRA_NONPRODUCTION == 'owner-enabled' && vars.FOCUS_SCOPE_KEY != '' && inputs.part == 'plan'
+    needs: [stage]
+    runs-on: [self-hosted, linux, focus-signer]
+    environment: focus-signer
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: run
+        shell: bash
+        run: |
+          if [[ -f focus-app/pyproject.toml ]]; then cd focus-app; fi
+          bash ops/pipeline_role.sh sign_accept_executable
+
+  project:
+    if: >-
+      github.ref_protected && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && vars.ASTRA_NONPRODUCTION == 'owner-enabled' && vars.FOCUS_SCOPE_KEY != '' && inputs.part == 'plan'
+    needs: [sign]
+    runs-on: [self-hosted, linux, focus-scheduler]
+    environment: focus-app
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: run
+        shell: bash
+        run: |
+          if [[ -f focus-app/pyproject.toml ]]; then cd focus-app; fi
+          bash ops/pipeline_role.sh project_executable
+
+  forecast:
+    if: >-
+      always() && !cancelled() && needs.source.result == 'success' && github.ref_protected && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && vars.ASTRA_NONPRODUCTION == 'owner-enabled' && vars.FOCUS_SCOPE_KEY != '' && inputs.part == 'plan'
+    needs: [source, sign, project]
+    runs-on: [self-hosted, linux, focus-scheduler]
+    environment: focus-app
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: run
+        shell: bash
+        run: |
+          if [[ -f focus-app/pyproject.toml ]]; then cd focus-app; fi
+          bash ops/pipeline_role.sh schedule_forecast
+          bash ops/pipeline_role.sh validate_forecast
+
+  forecast_stage:
+    if: >-
+      always() && !cancelled() && needs.forecast.result == 'success' && github.ref_protected && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && vars.ASTRA_NONPRODUCTION == 'owner-enabled' && vars.FOCUS_SCOPE_KEY != '' && inputs.part == 'plan'
+    needs: [forecast]
+    runs-on: [self-hosted, linux, focus-stager]
+    environment: focus-stager
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: run
+        shell: bash
+        run: |
+          if [[ -f focus-app/pyproject.toml ]]; then cd focus-app; fi
+          bash ops/pipeline_role.sh stage_readback_forecast
+
+  forecast_sign:
+    if: >-
+      always() && !cancelled() && needs.forecast_stage.result == 'success' && github.ref_protected && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && vars.ASTRA_NONPRODUCTION == 'owner-enabled' && vars.FOCUS_SCOPE_KEY != '' && inputs.part == 'plan'
+    needs: [forecast_stage]
+    runs-on: [self-hosted, linux, focus-signer]
+    environment: focus-signer
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: run
+        shell: bash
+        run: |
+          if [[ -f focus-app/pyproject.toml ]]; then cd focus-app; fi
+          bash ops/pipeline_role.sh sign_accept_forecast
+
+  forecast_project:
+    if: >-
+      always() && !cancelled() && needs.forecast_sign.result == 'success' && github.ref_protected && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && vars.ASTRA_NONPRODUCTION == 'owner-enabled' && vars.FOCUS_SCOPE_KEY != '' && inputs.part == 'plan'
+    needs: [forecast_sign]
+    runs-on: [self-hosted, linux, focus-scheduler]
+    environment: focus-app
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: run
+        shell: bash
+        run: |
+          if [[ -f focus-app/pyproject.toml ]]; then cd focus-app; fi
+          bash ops/pipeline_role.sh project_forecast
+
+  retain:
+    if: >-
+      always() && !cancelled() && github.ref_protected && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && vars.ASTRA_NONPRODUCTION == 'owner-enabled' && vars.FOCUS_SCOPE_KEY != '' && inputs.part == 'plan'
+    needs: [forecast_project]
+    runs-on: [self-hosted, linux, focus-retention]
+    environment: focus-retention
+    timeout-minutes: 25
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: run
+        shell: bash
+        run: |
+          if [[ -f focus-app/pyproject.toml ]]; then cd focus-app; fi
+          bash ops/pipeline_role.sh retention
+
+  observe:
+    if: >-
+      github.ref_protected && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && vars.ASTRA_NONPRODUCTION == 'owner-enabled' && vars.FOCUS_SCOPE_KEY != '' && inputs.part == 'evaluate'
+    needs: [stage_sql]
+    runs-on: [self-hosted, linux, focus-evaluator]
+    environment: focus-evaluator
+    timeout-minutes: 25
+    outputs:
+      unavailable: ${{ steps.run.outputs.unavailable }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: run
+        shell: bash
+        run: |
+          if [[ -f focus-app/pyproject.toml ]]; then cd focus-app; fi
+          bash ops/pipeline_role.sh collect_observations
+
+  evaluate:
+    if: >-
+      github.ref_protected && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && vars.ASTRA_NONPRODUCTION == 'owner-enabled' && vars.FOCUS_SCOPE_KEY != '' && inputs.part == 'evaluate' && needs.observe.outputs.unavailable != 'true'
+    needs: [observe]
+    runs-on: [self-hosted, linux, focus-evaluator]
+    environment: focus-evaluator
+    timeout-minutes: 25
+    outputs:
+      unavailable: ${{ steps.run.outputs.unavailable }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: run
+        shell: bash
+        run: |
+          if [[ -f focus-app/pyproject.toml ]]; then cd focus-app; fi
+          bash ops/pipeline_role.sh evaluate
+
+  gridiron:
+    if: >-
+      github.ref_protected && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && vars.ASTRA_NONPRODUCTION == 'owner-enabled' && vars.FOCUS_SCOPE_KEY != '' && inputs.part == 'evaluate' && needs.evaluate.outputs.unavailable != 'true'
+    needs: [evaluate]
+    runs-on: [self-hosted, linux, focus-gridiron]
+    environment: focus-gridiron
+    timeout-minutes: 25
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: run
+        shell: bash
+        run: |
+          if [[ -f focus-app/pyproject.toml ]]; then cd focus-app; fi
+          bash ops/pipeline_role.sh gridiron_week

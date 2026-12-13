@@ -83,14 +83,18 @@ Gridiron prefixes are registered in `docs/reference/12_GRIDIRON.md` and must not
 | `focus_pipeline_worker` | Orchestration and app compute steps | INSERT/UPDATE `focus.PipelineRun`, `PipelineStep`, `WorkerRun`, `Scenario`; INSERT `CandidatePlan`, `Outbox`, `DispatchCheck`, `RepairRequest`, `AdditionProposal`, `Explanation`; EXECUTE `usp_RecordValidation` (non-READBACK) and `usp_InsertScenarioSnapshot` (SCENARIO namespace only) | stage, sign, accept, create LIVE snapshots |
 | `focus_stager` | Private stage and readback | EXECUTE `usp_StagePlan`, `usp_ReadPlanStage`, `usp_RecordValidation` and SELECT `focus.vIncumbentAtHead` for the READBACK commitment check | sign or accept, select `focus.PlanHead` or `focus.PublishedPlan` directly |
 | `focus_signer` | Signed acceptance and the plan read model | EXECUTE `usp_AcceptPlan`, `usp_FinalizePlanAcceptance`, `usp_RecordDeliveryObservation`, `usp_RecordDeliveryReceipt`; INSERT the plan read model, manifest, commitment results, twin cells | acquire sources, stage, evaluate |
-| `focus_evaluator` | Observations and scoring | EXECUTE evaluation/observation procedures; INSERT observation, performance and recognition tables | stage, sign, accept |
+| `focus_evaluator` | Observations and scoring | EXECUTE observation and evaluation procedures to record observations and performance. INSERT job names, recognition events, badges, twin builds and cells, outbox events and the twin build command on `focus.WorkerRun` | stage, sign, accept |
 | `focus_observation_producer` | Company producers | INSERT into `focus_stage` landing tables and receipts | read FOCUS tables |
 | `focus_outbox_dispatcher` | Event delivery | SELECT `focus.Outbox`; UPDATE (`DeliveredAtUtc`, `DeliveredBy`) only | anything else |
-| `focus_retention` | Retention jobs | EXECUTE purge procedures and own pipeline steps | ad-hoc DELETE |
-| `focus_gridiron_worker` | Weekly Gridiron worker | SELECT canonical read views; INSERT/UPDATE `gridiron` tables | write any `focus` table |
+| `focus_retention` | Retention jobs | EXECUTE purge procedures and the control procedures for its own step | ad-hoc DELETE |
+| `focus_gridiron_worker` | Weekly Gridiron worker | SELECT canonical read views and INSERT/UPDATE `gridiron` tables | hold a write grant on any `focus` table |
 | `focus_rate_loader` | Owner rate-table loads (operator action under an owner decision) | EXECUTE `usp_LoadEconomicRateTable`, `usp_ActivateEconomicRateTable`; SELECT the rate-table tables and views | anything else (no direct INSERT/UPDATE) |
 
-The source, app compute, staging, signing, evaluation, retention and Gridiron workers use the control procedures for their respective steps. A claim or completion requires the matching SQL role. Failing a required predecessor can also block dependent steps. The signer can read persisted projection rows to reconcile retries. Only the staging role executes the private stage readback. See `schema/roles.yaml` for exact object and column permissions.
+The source, app compute, staging, signing, evaluation, retention and Gridiron workers have EXECUTE on the six
+pipeline-control procedures for their own steps and commands. Claiming, completing or failing a step or command
+requires the matching SQL role. A terminal step failure also blocks pending steps with a direct or indirect hard
+dependency, even across roles. The signer can read persisted projection rows to reconcile retries. Only the staging
+role executes the private stage readback. See `schema/roles.yaml` for exact object and column permissions.
 
 The installer is a DBA principal; no script grants DDL. The app login is never a member of any role except
 `focus_app_reader` and `focus_app_command`. Grants are generated from one matrix and tested positively and negatively
@@ -135,8 +139,16 @@ on the engine (A89, A98).
 | `10_analytics.sql` | `usp_InsertScenarioSnapshot` (the only way the compute role creates a snapshot, SCENARIO namespace only) |
 | `11_durations.sql` | `vDurationStatisticSql` and `usp_CheckDurationParity` — SQL Server recomputes the duration statistics from admitted episodes (PERCENTILE_CONT) and reports drift (A221) |
 | `12_economics.sql` | The owner's airline rate table in SQL Server: `usp_LoadEconomicRateTable` (exact file bytes hashed, rows validated, immutable revision), `usp_ActivateEconomicRateTable` (forward-only head + history), views `vActiveEconomicRate`, `vActiveCustomerOperator`, `vActiveCustomerModelRate` (A211, A212) |
-| `13_pipeline_control.sql` | Worker and pipeline claims, leases, terminal failure propagation and transactional outbox |
+| `13_pipeline_control.sql` | `usp_EnsurePipelineRun`, `usp_ClaimPipelineStep`, `usp_CompletePipelineStep`, `usp_FailPipelineStep`, `usp_ClaimWorkerRun` and `usp_FinishWorkerRun` |
 | `90_roles_and_grants.sql` | Generated from `schema/roles.yaml` (column-level SELECT for the app reader excludes payload columns; coverage-checked) |
+
+The pipeline procedures serialize runs within one scope. A running pipeline keeps its scope while any step
+is pending or running, including forecast work after an executable failure. Each completed step emits a deduplicated
+outbox event in the same transaction as its receipt. A finalized plan adds a separate `plan.accepted` event.
+`usp_CompletePipelineStep` also supports a scoped event read, reconciliation from committed receipts and a status
+update conditional on the sum of step versions. Status updates cannot change leases, step results or plan references.
+A failure of `retention` or `gridiron_week` remains visible in that step's receipt and permits the pipeline to
+complete if all required steps succeed. Only the retention procedures write `focus.RetentionRun` receipts.
 
 `sql/tests/*.sql` run after installation and print one `PASS` line per proved rule; any failure stops the verification.
 Each file runs against a **fresh restore of the installed database** (the runner backs the database up once after
@@ -157,6 +169,7 @@ header line `-- requires: <file> …` and the runner replays exactly those files
 | `10_gridiron_test.sql` | Gridiron schema, procedures and lifecycle triggers |
 | `11_duration_parity_test.sql` | The SQL recomputation of duration statistics matches stored statistics; a wrong percentile and a missing group are reported (A221) |
 | `12_economics_rate_table_test.sql` | The seeded owner rate table (94 rates, 63 operators) is stored byte for byte with exact rates per airline and minor model; load/activation guards; immutability; only the rate loader writes (A211) |
+| `13_retention_test.sql` | Role checks, preview, replay, replacement grace, current heads, recent plans, deletion order and twin counts |
 
 ## 9. Installing
 

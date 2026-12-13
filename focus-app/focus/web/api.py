@@ -17,7 +17,7 @@ from focus.runtime import (
     Services,
     WorkerRun,
 )
-from focus.web.envelope import ApiError, envelope, reason
+from focus.web.envelope import STALE, ApiError, envelope, reason
 from focus.web.operations import WORKER_KINDS
 
 if TYPE_CHECKING:
@@ -294,3 +294,109 @@ def enqueue(ctx: RequestContext, op, params: dict, body: dict | None) -> dict:
     return envelope(
         ctx, _view(run, replayed=replayed), reasons=(queued,) if run.status == "queued" else ()
     )
+
+
+def _status_store(ctx, op):
+    from focus.web.security import require_grants
+
+    require_grants(ctx.identity, op.grants)
+    if not ctx.identity.scope.all_teams:
+        raise ApiError("FORBIDDEN", "This run covers the full site and program.", 403)
+    plans = getattr(ctx.services.repositories, "plans", None)
+    if plans is None:
+        raise _unavailable()
+    return plans.store
+
+
+def get_source_run(ctx: RequestContext, op, params: dict, body: dict | None) -> dict:
+    from focus.data.pipeline_headers import source_headers
+    from focus.data.sql import SqlError
+
+    run_id = params["source_run_id"]
+    try:
+        result = source_headers(_status_store(ctx, op), ctx.scope_key, run_id)
+    except SqlError:
+        raise _unavailable() from None
+    if result is None:
+        raise ApiError("NOT_FOUND", "Run not found.", 404)
+    return envelope(ctx, result, source_run_id=run_id)
+
+
+def get_pipeline_run(ctx: RequestContext, op, params: dict, body: dict | None) -> dict:
+    """Read a persisted operator summary. Never enqueue, claim, run or repair a step."""
+    from focus.data.runtime_store import Pipelines
+    from focus.data.sql import SqlError
+    from focus.pipeline_status import WINDOW_STEPS
+
+    pid = params["pipeline_id"]
+    try:
+        report = Pipelines(_status_store(ctx, op)).status(ctx.scope_key, pid)
+    except SqlError:
+        raise _unavailable() from None
+    if not report or report.get("scope") != ctx.scope_key or report.get("pipeline_id") != pid:
+        raise ApiError("NOT_FOUND", "Run not found.", 404)
+    window = report["window"]
+    purposes = ("EXECUTABLE", "FORECAST")
+    durations = window["step_seconds"]
+    data = {
+        "steps": [
+            {
+                "step": s["name"],
+                "role": s["role"],
+                "status": s["status"],
+                "attempts": s["attempts"],
+                "duration_ms": s["duration_ms"],
+                "error_code": s["error"],
+            }
+            for s in report["steps"]
+        ],
+        "window": {
+            key: window[key]
+            for key in (
+                "budget_minutes",
+                "data_cut_utc",
+                "plan_and_dashboard_ready_utc",
+                "minutes",
+                "within_budget",
+                "late",
+            )
+        },
+        "status_report_summary": {
+            "state": report["state"],
+            "version": report["version"],
+            "readiness_gaps": report["readiness_gaps"],
+            "projection_status": {p: report["projection_status"][p] for p in purposes},
+            "engineering": {
+                k: report["engineering"][k]
+                for k in (
+                    "target_seconds",
+                    "elapsed_seconds",
+                    "within_target",
+                    "display_by_shift_start",
+                    "reason",
+                )
+            },
+            "cost_steering": {
+                purpose: (report["objective"].get(purpose) or {}).get("cost_steering")
+                for purpose in purposes
+            },
+        },
+    }
+    data["window"]["step_seconds"] = {
+        name: durations[name] for name in ("stage_sources", *WINDOW_STEPS)
+    }
+    if report.get("stale"):
+        return envelope(
+            ctx,
+            data,
+            status=STALE,
+            source_run_id=report.get("source_run_id"),
+            reasons=[
+                reason(
+                    "PIPELINE_STATUS_STALE",
+                    "The pipeline changed after this report was saved.",
+                    "Refresh after the worker saves an updated report.",
+                )
+            ],
+        )
+    return envelope(ctx, data, source_run_id=report.get("source_run_id"))

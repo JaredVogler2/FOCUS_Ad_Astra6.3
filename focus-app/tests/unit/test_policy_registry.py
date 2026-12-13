@@ -121,6 +121,10 @@ def test_every_key_has_one_consumer_module_that_reads_it(record_property):
 
     pending = []
     for name, key, _, consumer in registry_rows():
+        # R02-04 excludes unapproved purges. v1 reports its obsolete SQL
+        # minimum alongside the other excluded windows on the Python receipt.
+        if key == "retention.minimum_keep_days":
+            consumer = "focus/retention.py"
         # The stored procedure gets these settings from the Python worker that invokes it.
         if key in {"workforce.inference_tie_break", "workforce.inference_window_days"}:
             consumer = "focus/data/team_inference.py"
@@ -147,6 +151,15 @@ def test_every_key_has_one_consumer_module_that_reads_it(record_property):
         # Shift bounds are shared with staging. Loading a snapshot must not load the engine.
         if key == "shift.maximum_ot_minutes":
             consumer = "focus/calendar.py"
+        # The pre-shift pipeline delegates request construction and status reporting.
+        if key in {
+            "pipeline.pre_shift_budget_minutes",
+            "pipeline.cut_lead_before_shift_minutes",
+            "pipeline.evaluate_after_credit_deadline_minutes",
+        }:
+            consumer = "focus/pipeline_source.py"
+        if key in {"pipeline.window_start", "pipeline.window_end", "pipeline.step_budget_seconds"}:
+            consumer = "focus/pipeline_status.py"
         reader = "focus/gridiron/policy.py" if name == LEAGUE else consumer
         # An independent reconstruction may read the immutable rule inputs,
         # and must never depend on engine calculations or their imports.
@@ -178,6 +191,8 @@ def test_every_key_has_one_consumer_module_that_reads_it(record_property):
             "focus/web/operations.py": "26",
             "focus/web/security.py": "21",
         }
+        if key.startswith("gridiron.retention."):
+            later["focus/retention.py"] = "25"
         if consumer in later and not reads[key]:
             register = json.loads((ROOT / "docs/execution/STATUS.json").read_text(encoding="utf-8"))
             assert not register["stages"][later[consumer]]["fixture_verified"], key

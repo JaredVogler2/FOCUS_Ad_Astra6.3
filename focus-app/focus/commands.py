@@ -1,4 +1,4 @@
-"""Configuration, execution register and policy inspection. No database access."""
+"""Configuration, execution register, scoped runtime summaries and policy inspection."""
 
 from __future__ import annotations
 
@@ -68,6 +68,111 @@ def _configured():
     return settings, policies
 
 
+def _runtime_status(settings):
+    """Report the latest committed public facts without repairing or advancing a run."""
+    from focus.codec import strict_loads
+    from focus.data.fixture_access import fixture_store
+    from focus.data.runtime_store import Pipelines, RuntimeRepositories
+    from focus.data.sql import SqlError
+    from focus.runtime import RepositoryUnavailable
+
+    try:
+        store = fixture_store(settings)
+        if store is None:
+            raise RepositoryUnavailable
+        scope = settings.scope_key
+        # SQL logins with only step permissions must not acquire extra grants
+        # to display the public service heads.
+        heads = None
+        if not settings.sql_configured or settings.role in {"web", "app", "evaluator", "installer"}:
+            current = RuntimeRepositories(store).heads(scope)
+
+            def plan(row):
+                if row is None:
+                    return None
+                return {
+                    "plan_id": row.plan_id,
+                    "version": row.version,
+                    "accepted_at_utc": row.accepted_at,
+                }
+
+            heads = {
+                "source": None
+                if current.source is None
+                else {
+                    "source_run_id": current.source.run_id,
+                    "version": current.source.version,
+                    "cutoff_utc": current.source.cutoff_utc,
+                },
+                "executable": plan(current.executable),
+                "forecast": plan(current.forecast),
+            }
+        repo = Pipelines(store)
+        latest = (
+            None
+            if settings.sql_configured and settings.role in {"dispatcher", "rates"}
+            else repo.latest(scope)
+        )
+        summary = None
+        if latest is not None:
+            pid = latest.pipeline_id
+            part = strict_loads(latest.payload).get("part")
+            summary = {
+                "pipeline_id": pid,
+                "part": part if part in ("plan", "evaluate") else None,
+                "state": None,
+                "version": None,
+                "window": None,
+                "engineering": None,
+                "readiness_gaps": None,
+            }
+            report = repo.status(scope, pid)
+            if report is not None:
+                if report["scope"] != scope or report["pipeline_id"] != pid:
+                    raise RepositoryUnavailable
+                summary.update(state=report["state"], version=report["version"])
+                if report.get("stale"):
+                    summary["stale"] = True
+                if part == "plan":
+                    summary["window"] = {
+                        k: report["window"].get(k)
+                        for k in (
+                            "budget_minutes",
+                            "data_cut_utc",
+                            "plan_and_dashboard_ready_utc",
+                            "target_shift_start_utc",
+                            "minutes",
+                            "within_budget",
+                            "late",
+                            "warn",
+                            "page",
+                        )
+                    }
+                    summary["engineering"] = {
+                        k: report["engineering"].get(k)
+                        for k in (
+                            "target_seconds",
+                            "first_pull_utc",
+                            "authorized_display_utc",
+                            "elapsed_seconds",
+                            "within_target",
+                            "display_by_shift_start",
+                            "reason",
+                        )
+                    }
+                    if report.get("source_run_id"):
+                        summary["readiness_gaps"] = report["readiness_gaps"]
+        return {"heads": heads, "latest_pipeline": summary}
+    except (KeyError, TypeError, ValueError, AttributeError, OSError, RepositoryUnavailable, SqlError):
+        # The execution register is still useful. Never print raw store exceptions.
+        return {
+            "heads": None,
+            "latest_pipeline": None,
+            "status": "unavailable",
+            "code": "STORE_UNAVAILABLE",
+        }
+
+
 @_guard
 def status(argv):
     parser = _Parser("status")
@@ -84,7 +189,7 @@ def status(argv):
         "status": "ok",
         **register,
         "settings": public_view(settings),
-        "heads": None,
+        **_runtime_status(settings),
         "policies": {
             key: _summary(getattr(policies, key)) for key in ("planning", "grading", "gridiron")
         },

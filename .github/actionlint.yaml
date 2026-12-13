@@ -1,0 +1,10 @@
+self-hosted-runner:
+  labels:
+    - focus-staging
+    - focus-source
+    - focus-scheduler
+    - focus-stager
+    - focus-signer
+    - focus-evaluator
+    - focus-gridiron
+    - focus-retention

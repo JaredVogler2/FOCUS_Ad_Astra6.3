@@ -4344,19 +4344,336 @@
     },
     "20": {
       "title": "Pre-shift pipeline, workers and the 20-minute window",
-      "status": "in_progress",
-      "fixture_verified": false,
+      "status": "fixture_verified",
+      "fixture_verified": true,
       "live_verified": false,
-      "changed_paths": [],
-      "interfaces": [],
-      "case_results": [],
-      "commands": [],
-      "evidence": [],
-      "remaining_gaps": []
+      "changed_paths": [
+        "../.github/actionlint.yaml",
+        "../.github/workflows/focus-app-ci.yml",
+        "../.github/workflows/live-pipeline.yml",
+        "../README.md",
+        ".github/actionlint.yaml",
+        ".github/workflows/ci.yml",
+        ".github/workflows/live-pipeline.yml",
+        ".gitlab-ci.yml",
+        "README.md",
+        "docs/execution/DECISIONS.md",
+        "docs/execution/END_TO_END_PERFORMANCE.md",
+        "docs/execution/GOALS.md",
+        "docs/execution/PROGRESS.md",
+        "docs/execution/STATUS.json",
+        "docs/execution/SYNTHETIC_DEVELOPMENT.md",
+        "docs/execution/dashboard/README.md",
+        "docs/execution/dashboard/check.py",
+        "docs/execution/dashboard/fleet.png",
+        "docs/execution/dashboard/fleet_data.py",
+        "docs/execution/dashboard/index.html",
+        "docs/sql/00_SCHEMA_GUIDE.md",
+        "docs/sql/01_source_web_app.md",
+        "docs/sql/02_landing_supplemental_feeds.md",
+        "docs/sql/03_focus_control.md",
+        "docs/sql/04_focus_source_runs.md",
+        "docs/sql/05_focus_snapshot_work.md",
+        "docs/sql/06_focus_snapshot_workforce.md",
+        "docs/sql/07_focus_snapshot_economics.md",
+        "docs/sql/08_focus_planning.md",
+        "docs/sql/09_focus_publication.md",
+        "docs/sql/10_focus_commitments.md",
+        "docs/sql/11_focus_observations.md",
+        "docs/sql/12_focus_performance.md",
+        "docs/sql/13_focus_analytics.md",
+        "docs/sql/14_gridiron.md",
+        "docs/sql/INDEX.md",
+        "evidence/04/migration_replay.py",
+        "evidence/20/REPORT.md",
+        "evidence/20/evaluate.json",
+        "evidence/20/fleet/README.md",
+        "evidence/20/fleet/audit.py",
+        "evidence/20/fleet/fixture.json",
+        "evidence/20/fleet/repeat.json",
+        "evidence/20/fleet/sql.json",
+        "evidence/20/fleet/sql.sh",
+        "evidence/20/fleet/trial.py",
+        "evidence/20/packing/README.md",
+        "evidence/20/packing/fleet.json",
+        "evidence/20/packing/fleet.py",
+        "evidence/20/packing/pack.py",
+        "evidence/20/packing/result.json",
+        "evidence/20/packing/source.json",
+        "evidence/20/packing/source.py",
+        "evidence/20/parity.json",
+        "evidence/20/replay.py",
+        "evidence/20/roles.json",
+        "evidence/20/sql-1.json",
+        "evidence/20/sql-checks.txt",
+        "evidence/20/status.json",
+        "focus/cli.py",
+        "focus/commands.py",
+        "focus/config.py",
+        "focus/data/acquisition.py",
+        "focus/data/connection.py",
+        "focus/data/fixture_store.py",
+        "focus/data/pipeline_headers.py",
+        "focus/data/retention_store.py",
+        "focus/data/runtime_store.py",
+        "focus/data/snapshot_store.py",
+        "focus/demo_bootstrap.py",
+        "focus/duration_migration.py",
+        "focus/engine/schedule_cli.py",
+        "focus/migrations.py",
+        "focus/orchestration.py",
+        "focus/pipeline_cli.py",
+        "focus/pipeline_evaluate.py",
+        "focus/pipeline_publication.py",
+        "focus/pipeline_schedule.py",
+        "focus/pipeline_source.py",
+        "focus/pipeline_status.py",
+        "focus/preflight.py",
+        "focus/publication/service.py",
+        "focus/retention.py",
+        "focus/web/api.py",
+        "focus/web/operations.py",
+        "focus/workers.py",
+        "ops/pipeline_role.sh",
+        "ops/schedules.md",
+        "schema/migration_inputs/0001/09_retention.sql",
+        "schema/migration_inputs/0001/13_pipeline_control.sql",
+        "schema/object_allowlist.json",
+        "schema/roles.yaml",
+        "schema/tables/03_focus_control.yaml",
+        "sql/ddl/01_source_web_app.sql",
+        "sql/ddl/02_landing_supplemental_feeds.sql",
+        "sql/ddl/03_focus_control.sql",
+        "sql/ddl/04_focus_source_runs.sql",
+        "sql/ddl/05_focus_snapshot_work.sql",
+        "sql/ddl/06_focus_snapshot_workforce.sql",
+        "sql/ddl/07_focus_snapshot_economics.sql",
+        "sql/ddl/08_focus_planning.sql",
+        "sql/ddl/09_focus_publication.sql",
+        "sql/ddl/10_focus_commitments.sql",
+        "sql/ddl/11_focus_observations.sql",
+        "sql/ddl/12_focus_performance.sql",
+        "sql/ddl/13_focus_analytics.sql",
+        "sql/ddl/14_gridiron.sql",
+        "sql/ddl/99_deferred_foreign_keys.sql",
+        "sql/migrations/0008_pipeline.sql",
+        "sql/programmability/01_append_only_triggers.sql",
+        "sql/programmability/09_retention.sql",
+        "sql/programmability/13_pipeline_control.sql",
+        "sql/programmability/90_roles_and_grants.sql",
+        "sql/tests/13_retention_test.sql",
+        "tests/integration/test_host.py",
+        "tests/integration/test_migration_plan.py",
+        "tests/integration/test_pipeline_alert.py",
+        "tests/integration/test_pipeline_bootstrap.py",
+        "tests/integration/test_pipeline_ci.py",
+        "tests/integration/test_pipeline_evaluate.py",
+        "tests/integration/test_pipeline_flow.py",
+        "tests/integration/test_pipeline_host.py",
+        "tests/integration/test_pipeline_retention.py",
+        "tests/integration/test_pipeline_schedule.py",
+        "tests/integration/test_pipeline_source.py",
+        "tests/integration/test_pipeline_sql.py",
+        "tests/integration/test_pipeline_status.py",
+        "tests/integration/test_publication_web.py",
+        "tests/integration/test_terminal_leases.py",
+        "tests/integration/test_workers.py",
+        "tests/sql/test_pipeline_grants.py",
+        "tests/unit/test_cli_contract.py",
+        "tests/unit/test_mcp.py",
+        "tests/unit/test_policy_registry.py",
+        "tests/unit/test_projection_rehearsal.py",
+        "tests/unit/test_registry.py",
+        "tools/verify_source_replica.sh"
+      ],
+      "interfaces": [
+        "focus.cli pipeline, worker, retention, demo-bootstrap and status",
+        "Pipeline, Pipelines, Workers, RuntimeRepositories and source summaries",
+        "GET /api/v1/pipeline-runs/{id} and GET /api/v1/source-runs/{id}",
+        "SQL Server migration 8, pipeline roles, outbox, replay, retention and worker leases",
+        "Synthetic GitLab and GitHub verification with disabled protected operational templates",
+        "Archived fleet delivery dashboard, timing and line-level cost comparison"
+      ],
+      "case_results": [
+        {
+          "case": "A71",
+          "expected": "Serialize runs, reject premature signing and preserve retries.",
+          "observed": "An early signer exited 1 and waited for executable readback. Concurrent requests serialized by scope. Replaying the same key kept receipts. A new trigger could not replace the shift's finalized plan.",
+          "evidence": "evidence/20/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A79",
+          "expected": "Protect the executable when the forecast fails.",
+          "observed": "The executable head and frozen goals survived a rejected forecast. The window ends at executable finalization.",
+          "evidence": "evidence/20/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A80",
+          "expected": "Preserve repair safeguards in the pipeline.",
+          "observed": "Tests exercised missing incumbent, invalid repair and fallback to full solve. Prior-plan change accounting is covered in [stage 19](../19/fleet/README.md).",
+          "evidence": "evidence/20/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A81",
+          "expected": "Use the cut and the committed head move for shift readiness.",
+          "observed": "A simulated cut at 05:40, acceptance at 05:57:58 and finalize at 05:58:12 returned 18.2 minutes even when projection verification ran at 06:01. Finalizing at 06:00 is on time. Later publication is flagged.",
+          "evidence": "evidence/20/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A82",
+          "expected": "Ignore unfinished acceptance.",
+          "observed": "Accepted but unfinalized plans could not become current. Choosing the earlier covering plan for grading belongs to stage 21.",
+          "evidence": "evidence/20/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A98",
+          "expected": "Restrict publication to the signing principal.",
+          "observed": "SQL denied app acceptance and finalization. Separate database users exercised the real synthetic role calls, including a separate read connection for the source.",
+          "evidence": "evidence/20/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A99",
+          "expected": "Keep missing observation evidence explicit.",
+          "observed": "The [evaluation receipt](evaluate.json) lists eight unprobed feeds and five unknown required feeds. No grades were issued. The full observation matrix belongs to stage 21.",
+          "evidence": "evidence/20/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A141",
+          "expected": "Reject a substituted cutoff and preserve the first pull.",
+          "observed": "A mismatched loader cutoff failed before publication. The end-to-end metric requires the first pull, verified projection and authorized display. A missing upstream start stays unknown.",
+          "evidence": "evidence/20/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A142",
+          "expected": "Permit a same-cut forecast after executable failure.",
+          "observed": "A forced FINAL violation stopped executable staging with EXECUTABLE_INVALID. Independent forecast validation, signing and projection still succeeded.",
+          "evidence": "evidence/20/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A143",
+          "expected": "Keep the signer separate from input and solve duties.",
+          "observed": "The signer used signed plan content to publish and freeze goals. Snapshot payload reads were denied.",
+          "evidence": "evidence/20/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A147",
+          "expected": "Issue one warning in the final five minutes if still unpublished.",
+          "observed": "Repeated checks deduplicated the event, including a failed intake alongside an evaluation. A replacement plan for that same shift suppressed the stale warning. Delivery outside the outbox was not tested.",
+          "evidence": "evidence/20/REPORT.md",
+          "pass": true
+        }
+      ],
+      "commands": [
+        {
+          "cmd": "python -m evidence.20.replay --out /tmp/s20-final-fixture",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.20.fleet.trial",
+          "exit": 0
+        },
+        {
+          "cmd": "bash evidence/20/fleet/sql.sh",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.20.fleet.audit",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/integration/test_pipeline_*.py tests/integration/test_workers.py tests/integration/test_terminal_leases.py tests/integration/test_host.py tests/unit/test_policy_registry.py tests/unit/test_projection_rehearsal.py --tb=short",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/integration/test_pipeline_ci.py tests/unit/test_projection_rehearsal.py docs/execution/dashboard/ranges/test_lab.py --tb=short",
+          "exit": 0
+        },
+        {
+          "cmd": "bash tools/verify_sql_server.sh",
+          "exit": 0
+        },
+        {
+          "cmd": "bash tools/replay_migration.sh",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short tests/integration/test_pipeline_sql.py tests/integration/test_pipeline_source.py::test_disposable_sql_source_retrieval_pipeline tests/integration/test_pipeline_status.py::test_sql_source_run_status tests/integration/test_pipeline_status.py::test_sr01_stored_flags_agree tests/integration/test_workers.py::test_scoped_worker_selection_and_null_cancellation tests/integration/test_pipeline_evaluate.py::test_collection_survives_head_advance_and_never_creates_a_grade tests/sql",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.04.compare_rehearsals /tmp/offline-20.json evidence/20/sql-1.json",
+          "exit": 0
+        },
+        {
+          "cmd": "python docs/execution/dashboard/fleet_data.py --check",
+          "exit": 0
+        },
+        {
+          "cmd": "python docs/execution/dashboard/check.py --screenshots /tmp/focus-dash-20",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/schema_tool.py generate --check --strict",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/check_imports.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m ruff check .",
+          "exit": 0
+        },
+        {
+          "cmd": "actionlint .github/workflows/*.yml ../.github/workflows/*.yml",
+          "exit": 0
+        }
+      ],
+      "evidence": [
+        "evidence/20/REPORT.md",
+        "evidence/20/evaluate.json",
+        "evidence/20/fleet/README.md",
+        "evidence/20/fleet/audit.py",
+        "evidence/20/fleet/fixture.json",
+        "evidence/20/fleet/repeat.json",
+        "evidence/20/fleet/sql.json",
+        "evidence/20/fleet/sql.sh",
+        "evidence/20/fleet/trial.py",
+        "evidence/20/packing/README.md",
+        "evidence/20/packing/fleet.json",
+        "evidence/20/packing/fleet.py",
+        "evidence/20/packing/pack.py",
+        "evidence/20/packing/result.json",
+        "evidence/20/packing/source.json",
+        "evidence/20/packing/source.py",
+        "evidence/20/parity.json",
+        "evidence/20/replay.py",
+        "evidence/20/roles.json",
+        "evidence/20/sql-1.json",
+        "evidence/20/sql-checks.txt",
+        "evidence/20/status.json"
+      ],
+      "remaining_gaps": [
+        "LG-02, LG-05, LG-13 blocked_live pending database and staging owners, publication security owner and CI administrators respectively.",
+        "800 scheduled jobs on 50 aircraft. The mixed-model 375,000-job experiment only verifies compact job, phase and dependency records.",
+        "The earlier-pull-or-cut to authorized display target of 900 s remains unobserved. The early report contains an overhead clock mismatch, flagged and withheld on repeat.",
+        "Stage 21 resolves evidence, coverage and plan of record. Stage 22 computes grades. Gridiron is not installed until stage 25.",
+        "Dashboard is an offline synthetic preview. A deployed browser, authorization, live clock and full history query load remain open."
+      ]
     },
     "21": {
       "title": "Observations: actuals, plan of record, disruptions and excusals",
-      "status": "not_started",
+      "status": "in_progress",
       "fixture_verified": false,
       "live_verified": false,
       "changed_paths": [],

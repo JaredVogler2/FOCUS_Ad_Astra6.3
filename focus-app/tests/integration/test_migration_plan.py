@@ -233,7 +233,7 @@ def test_commitment_upgrade_preserves_v1_and_adds_only_scoped_incumbent_access(a
     manifest = json.loads(fifth.manifest_bytes)
     assert manifest["prior_manifest"] == fourth.manifest_sha
     assert (
-        manifest["roles_sha256"] == hashlib.sha256((app / "schema/roles.yaml").read_bytes()).hexdigest()
+        manifest["roles_sha256"] == "5a57ad0fab58adefdcd6dc3e5f81a4cb285f2e218eddab5cd89a279905137edd"
     )
     assert fifth.manifest_sha == "442f4d7122f4814baf92eeda6b4b73fb368fc4e7a89eda38c9fa6c99fd14f8fa"
     assert update_chain(app, first, 6)[-1][1] == after
@@ -300,7 +300,7 @@ def test_validation_upgrade_only_changes_descriptions_and_preserves_prior_checks
 
 
 def test_publication_upgrade_preserves_recognition_and_every_prior_manifest(app):
-    from focus.duration_migration import current_catalog, update_chain
+    from focus.duration_migration import update_chain
 
     shutil.copytree(ROOT / "sql/migrations", app / "sql/migrations")
     baseline = migrations.build_baseline(app)
@@ -310,7 +310,6 @@ def test_publication_upgrade_preserves_recognition_and_every_prior_manifest(app)
     assert prior.manifest_sha == "d955fc9a6f483d950308cc1948c9f285329030986293ee741d1e20b97a5afc82"
     assert latest.manifest_sha == "7c56e56bcb7d0cc2c26b90e9845afffe92e1e656d2848e8aca5415750d96eb01"
     assert json.loads(latest.manifest_bytes)["prior_manifest"] == prior.manifest_sha
-    assert current_catalog(app, baseline) == after
     assert {k for k in before if after[k] != before[k]} == {"columns", "modules"}
     columns = {"focus.GoalUnit.GateBasis", "gridiron.vCanonicalGoalUnit.GateBasis"}
     assert {k for k, v in before["columns"].items() if after["columns"][k] != v} == columns
@@ -336,3 +335,41 @@ def test_publication_upgrade_preserves_recognition_and_every_prior_manifest(app)
     target = app / "sql/migrations/0007_publication.sql"
     target.write_bytes(target.read_bytes() + b"-- drift\n")
     assert migrations.migrate(["--plan", "--version", "7"])["code"] == "MIGRATION_CHECKSUM_MISMATCH"
+
+
+@pytest.mark.parametrize(
+    "file",
+    [
+        "sql/programmability/13_pipeline_control.sql",
+        "sql/programmability/09_retention.sql",
+        "sql/migrations/0008_pipeline.sql",
+    ],
+)
+def test_pipeline_upgrade_preserves_v1_to_v7_and_prevents_unreviewed_grants(app, file):
+    from focus.duration_migration import current_catalog, update_chain
+
+    shutil.copytree(ROOT / "sql/migrations", app / "sql/migrations")
+    baseline = migrations.build_baseline(app)
+    assert baseline.script == (app / "sql/migrations/0001_baseline.sql").read_bytes()
+    (prior, before), (latest, after) = update_chain(app, baseline, 8)[-2:]
+    meta = json.loads(latest.manifest_bytes)
+    assert prior.manifest_sha == "7c56e56bcb7d0cc2c26b90e9845afffe92e1e656d2848e8aca5415750d96eb01"
+    assert latest.manifest_sha == "b11d3b5da7bf09f31c4c7c3139fdaeee64c4904c6e22b1ac965cc2f0b4b4792f"
+    assert meta["prior_manifest"] == prior.manifest_sha
+    assert meta["roles_sha256"] == hashlib.sha256((app / "schema/roles.yaml").read_bytes()).hexdigest()
+    assert current_catalog(app, baseline) == after
+    assert {k for k in before if after[k] != before[k]} == {"modules", "permissions"}
+    permissions = dict(before["permissions"])
+    del permissions["focus_pipeline_worker.OBJECT_OR_COLUMN.focus.RetentionRun..INSERT"]
+    assert after["permissions"] == permissions
+    modules = {k for k, v in before["modules"].items() if after["modules"][k] != v}
+    assert len(modules) == 10 and modules == {k for k, v in meta["objects"].items() if v == "PROCEDURE"}
+    descriptions = migrations.split_on_go(latest.script)[-1].splitlines()
+    assert len(descriptions) == 2
+    ddl = (app / "sql/ddl/03_focus_control.sql").read_bytes()
+    for line in descriptions:
+        assert line.replace(b"sp_updateextendedproperty", b"sp_addextendedproperty") in ddl
+    assert migrations.migrate(["--plan", "--version", "8"])["manifest_sha256"] == latest.manifest_sha
+    changed = app / file
+    changed.write_bytes(changed.read_bytes() + b"-- drift\nGO\n")
+    assert migrations.migrate(["--plan", "--version", "8"])["code"] == "MIGRATION_CHECKSUM_MISMATCH"

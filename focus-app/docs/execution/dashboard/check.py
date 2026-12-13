@@ -282,6 +282,43 @@ def check_workflows(page):
     expect(page.locator(".event")).to_have_count(8)
 
 
+def check_fleet(page, screenshots):
+    page.locator("#chooser").select_option("director")
+    page.locator("#mobile-nav").select_option("fleet", force=True)
+    for width in (1440, 1200, 1060, 820, 790, 390, 320):
+        page.set_viewport_size({"width": width, "height": 950})
+        expect(page.locator("h1")).to_have_text("Fleet delivery")
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+        expect(page.locator("[data-act=fleet-line]")).to_have_count(50)
+        if screenshots and width in (1440, 390):
+            page.screenshot(path=screenshots / f"fleet-{width}.png")
+    page.locator("#fleet-filter").select_option("est")
+    expect(page.locator("[data-act=fleet-line]")).to_have_count(10)
+    page.locator("#fleet-filter").select_option("exact")
+    expect(page.locator("[data-act=fleet-line]")).to_have_count(40)
+    page.locator("#fleet-filter").select_option("late")
+    expect(page.locator("[data-act=fleet-line]")).to_have_count(1)
+    page.locator("#fleet-model").select_option("9")
+    expect(page.locator("[data-act=fleet-line]")).to_have_count(0)
+    page.locator("#fleet-model").select_option("10")
+    page.locator("[data-act=fleet-line]").click()
+    dialog = page.locator("dialog")
+    for text in ("1301", "Qatar Airways", "520", "$23,266.77", "787-10 average", "Nov 13"):
+        expect(dialog).to_contain_text(text)
+    assert dialog.evaluate("el=>el.scrollWidth<=el.clientWidth")
+    page.keyboard.press("Escape")
+    page.locator("[data-act=fleet-runs]").click()
+    for text in ("44.269 s", "112.025 s", "Retention"):
+        expect(dialog).to_contain_text(text)
+    page.keyboard.press("Escape")
+    for role in ("mechanic", "quality", "lscc", "manager"):
+        page.locator("#chooser").select_option(role)
+        expect(page.locator("#mobile-nav option[value=fleet]")).to_have_count(0)
+    page.locator("#chooser").select_option("planner")
+    page.locator("#mobile-nav").select_option("fleet")
+    expect(page.locator("[data-act=fleet-line]")).to_have_count(50)
+
+
 def run(*, screenshots=None):
     if screenshots:
         screenshots.mkdir(parents=True, exist_ok=True)
@@ -300,6 +337,7 @@ def run(*, screenshots=None):
         timings = check_history(page)
         check_priority(page)
         check_workflows(page)
+        check_fleet(page, screenshots)
         assert not errors, errors
         assert not remote, remote
         print(

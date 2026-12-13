@@ -22,13 +22,19 @@ _BASELINE = "0001_baseline.sql"
 _BASELINE_SCHEMA = "281d3f8f382113a202b88a1409f2de34842c2c32789ef589c9b4ed7e4c448bf1"
 _BASELINE_ROLES = "e7ed2e78b9d7caa36566463f3d882ff09be815d984d093b401ed3dc1541c5075"
 _COMMITMENT_ROLES = "5a57ad0fab58adefdcd6dc3e5f81a4cb285f2e218eddab5cd89a279905137edd"
-_UPGRADES = ("2", "3", "4", "5", "6", "7")
+_PIPELINE_ROLES = "8e0c7f80288d43c1ac23994b4f8f4810a9e8967da75db080851a1932df0e592e"
+_UPGRADES = ("2", "3", "4", "5", "6", "7", "8")
 _ORIGIN_NOTE = b" NULL when the previous duty''s location is unknown (travel.unknown_origin_minutes)."
 _ORIGIN_REQUIRED = b"(FromLine IS NOT NULL AND ToLine IS NOT NULL AND FromLine <> ToLine)"
 _ORIGIN_OPTIONAL = b"(ToLine IS NOT NULL AND (FromLine IS NULL OR FromLine <> ToLine))"
-# Reverse only reviewed v4 through v7 differences for the signed v1 script.
+# Reverse only reviewed v4 through v8 differences for the signed v1 script.
 _BASELINE_REVERSE = {
     "03_focus_control": (
+        (b" Round the original interval half up to two decimal places for reporting only.", b""),
+        (
+            b"Elapsed time from CutoffUtc to executable finalize is at most BudgetMinutes, compared before rounding.",
+            b"WindowMinutesUsed <= BudgetMinutes.",
+        ),
         (
             b"a finalize after it makes the plan a proposal for that shift, or the stand-in plan of record when no earlier finalized plan covers the day (D-26, R-15).",
             b"acceptance after it makes the plan a proposal for that shift (D-26).",
@@ -123,6 +129,13 @@ _BASELINE_REVERSE = {
     ),
     "90_roles_and_grants": (
         (
+            b"GRANT INSERT ON [focus].[RepairRequest] TO [focus_pipeline_worker];\n",
+            (
+                b"GRANT INSERT ON [focus].[RepairRequest] TO [focus_pipeline_worker];\n"
+                b"GRANT INSERT ON [focus].[RetentionRun] TO [focus_pipeline_worker];\n"
+            ),
+        ),
+        (
             b"GRANT SELECT ON [focus].[PlanHead] ([ScopeKey], [Purpose], [PlanId]) TO [focus_source_worker];\n",
             b"",
         ),
@@ -199,7 +212,7 @@ def build_baseline(root: Path) -> Migration:
     """Assemble v1 in memory. Source replicas, tests and rate data are never migrated."""
     root = root.resolve()
     catalog = SqlCatalog(root)
-    if sha256((root / "schema/roles.yaml").read_bytes()).hexdigest() != _COMMITMENT_ROLES:
+    if sha256((root / "schema/roles.yaml").read_bytes()).hexdigest() != _PIPELINE_ROLES:
         raise SqlError("SCHEMA_DRIFT")
     # The DDL and table-domain files share stems. Domain 01 is disposable only (P04-08).
     domains = sorted(p.stem for p in (root / "schema/tables").glob("*.yaml"))
@@ -239,10 +252,10 @@ def build_baseline(root: Path) -> Migration:
                 if raw.count(_ORIGIN_OPTIONAL) != 1 or raw.count(_ORIGIN_NOTE) != 1:
                     raise SqlError("SCHEMA_DRIFT")
                 raw = raw.replace(_ORIGIN_OPTIONAL, _ORIGIN_REQUIRED).replace(_ORIGIN_NOTE, b"")
-            if stem == "11_durations":
-                # The signed v1 install predates exact duration-group identity.
+            if stem in ("09_retention", "11_durations", "13_pipeline_control"):
+                # The signed v1 install predates revisions to these procedures.
                 # Retain its original input name and bytes in the v1 manifest.
-                archived = root / "schema/migration_inputs/0001/11_durations.sql"
+                archived = root / "schema/migration_inputs/0001" / path.name
                 if not archived.is_file() or archived.resolve() != archived:
                     raise SqlError("MIGRATION_OBJECTS_MISSING")
                 raw = archived.read_bytes()

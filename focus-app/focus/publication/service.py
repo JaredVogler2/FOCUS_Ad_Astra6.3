@@ -128,8 +128,46 @@ def _check_worker(services, plan):
     )
 
 
-def _order(services, purpose, snapshot_id):
+def _forecast_after_failure(services, pipeline_id, snapshot_id, candidate_id, *, stage=None):
+    """Allow only this failed pipeline's own independently scheduled forecast."""
+    from focus.data.runtime_store import Pipelines
+
+    scope = services.settings.scope_key
+    if stage is not None and stage.key != pipeline_id + ":FORECAST":
+        return False
+    repo = Pipelines(services.repositories.plans.store)
+    request = repo.request(scope, pipeline_id)
+    if request is None or strict_loads(request.payload)["part"] != "plan":
+        return False
+    rows = {step.name: step for step in repo.steps(scope, pipeline_id)}
+
+    def output(name):
+        row = rows.get(name)
+        if (
+            row
+            and row.status == "completed"
+            and row.receipt
+            and sha256(row.receipt).hexdigest() == row.output_sha
+        ):
+            return strict_loads(row.receipt)
+        return {}
+
+    signer = rows.get("sign_accept_executable")
+    return (
+        signer is not None
+        and signer.status in ("blocked", "failed")
+        and output("acquire_admit").get("snapshot_id") == snapshot_id
+        and output("schedule_forecast").get("candidate_id") == candidate_id
+        and (stage is None or output("stage_readback_forecast").get("stage_id") == stage.id)
+    )
+
+
+def _order(services, purpose, snapshot_id, candidate_id, pipeline_id, *, stage=None):
     if purpose == "FORECAST":
+        if pipeline_id and _forecast_after_failure(
+            services, pipeline_id, snapshot_id, candidate_id, stage=stage
+        ):
+            return
         plans = services.repositories.plans
         scope = services.settings.scope_key
         head = plans.head(scope, "EXECUTABLE")
@@ -151,7 +189,7 @@ def _order(services, purpose, snapshot_id):
         )
 
 
-def prepare_publication(services, candidate_id, purpose):
+def prepare_publication(services, candidate_id, purpose, *, pipeline_id=None):
     """Application worker. Never stages, signs or moves any head."""
     _require(services.settings.role == "app", "APP_ROLE_REQUIRED")
     scope = services.settings.scope_key
@@ -159,7 +197,7 @@ def prepare_publication(services, candidate_id, purpose):
     sid, policy_sha, actual = repos.plans.candidate_binding(scope, candidate_id)
     _require(purpose in ("EXECUTABLE", "FORECAST") and purpose == actual, "PURPOSE_NOT_PUBLISHABLE")
     _require(policy_sha == services.policies.planning.semantic_sha, "POLICY_MISMATCH")
-    _order(services, purpose, sid)
+    _order(services, purpose, sid, candidate_id, pipeline_id)
     cut = load_cut(services, sid, purpose)
     snap = cut.snapshot
     head = repos.sources.head(scope)
@@ -400,13 +438,21 @@ class Publisher:
     """One configured principal per instance. The CLI cannot elevate app or web identities."""
 
     def __init__(
-        self, services, *, prepared=None, accepted_by=None, checkpoint=None, key_provider=None
+        self,
+        services,
+        *,
+        prepared=None,
+        accepted_by=None,
+        checkpoint=None,
+        key_provider=None,
+        pipeline_id=None,
     ):
         self.services = services
         self.prepared = prepared
         self.accepted_by = accepted_by
         self.checkpoint = checkpoint or (lambda _step: None)
         self.key_provider = key_provider
+        self.pipeline_id = pipeline_id
 
     def publish(self, candidate_id, purpose, idempotency_key, *, until):
         require_id(candidate_id, "CND")
@@ -474,7 +520,14 @@ class Publisher:
             _require(
                 (previous.plan_id if previous else None) == doc["prior_plan_id"], "PLAN_HEAD_MOVED"
             )
-            _order(services, stage.purpose, doc["plan"].snapshot_id)
+            _order(
+                services,
+                stage.purpose,
+                doc["plan"].snapshot_id,
+                stage.candidate,
+                self.pipeline_id,
+                stage=stage,
+            )
         subject = existing.accepted_by if existing else self._authority()
         key = (self.key_provider or signing.KeyProvider(cfg, policy)).get()
         if key.key_id.startswith("TEST-") and stage.purpose == "EXECUTABLE":

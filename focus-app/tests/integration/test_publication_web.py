@@ -128,6 +128,9 @@ def _exercise(app, requests, persona, snap, done, worker):
         rule = next(rule for rule in app.url_map.iter_rules() if rule.endpoint == endpoint)
         (method,) = rule.methods - {"OPTIONS", "HEAD"}
         path = rule.rule.replace("<run_id>", worker).replace("<path:filename>", "mark.svg")
+        path = path.replace("<pipeline_id>", "PIP-" + "a" * 64).replace(
+            "<source_run_id>", snap.source_run_id
+        )
         if method == "POST" and token:
             options["headers"] = {"X-CSRF-Token": token}
         with client.open(path, method=method, **options) as response:
@@ -164,6 +167,10 @@ def _exercise(app, requests, persona, snap, done, worker):
         assert not data["identity"]["authenticated"] and "plans" not in data
     operator = persona in {"manager", "operator", "excusal"}
     code = 200 if operator else 404 if persona else 401
+    pipeline_reader = operator or persona == "ie"
+    source_reader = pipeline_reader or persona in {"quality", "supply"}
+    call("get_pipeline_run", 404 if pipeline_reader else 403 if persona else 401)
+    call("get_source_run", 200 if source_reader else 403 if persona else 401)
     history = call("get_run", code)
     if operator:
         assert history["data"]["run_id"] == worker

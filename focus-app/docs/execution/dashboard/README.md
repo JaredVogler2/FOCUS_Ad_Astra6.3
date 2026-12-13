@@ -4,6 +4,14 @@ Open [index.html](index.html) in a browser that permits local HTML and JavaScrip
 
 ![Building director's view showing the scope controls, work trend, primary causes and position breakdown](overview.png)
 
+## Inspect the pre-shift SQL results
+
+As **Building director** or **Planning & data**, open **Fleet delivery**. The [two SQL trials](../../../evidence/20/fleet/README.md) used 50 aircraft, 800 jobs and 105 named workers. The view reads their saved timings and verification results. The 50 projected finishes and prices come from the reference plan with the same executable decision digest. Use **All steps** to compare processing times or **Late only** and line **1301** to trace $23,266.77 to 520 late minutes and a model-average daily rate. Table filters leave fleet totals unchanged. Other screens, including the digital twin and support queues, use separate illustrative scenarios.
+
+![Synthetic SQL runs and aircraft cost drill-down](fleet.png)
+
+The [data generator](fleet_data.py) checks both SQL receipts, agreement with the fixture, and the independent calculation for each line. From the application folder run `python docs/execution/dashboard/fleet_data.py --check` to detect a stale preview. Omit `--check` to refresh the embedded 14.4 KB JSON from the archived evidence. This local file contains synthetic rates visible to anyone who downloads it. Role switching only changes the interface. The application still requires server-side authorization, publication checks and a measured display before operational use.
+
 ## Try three decisions
 
 1. **What did crews finish?** The initial week covers 19–25 October 2026 in Building A. Crews verified 85,575 of 99,540 planned standard person-minutes. Select **How to read this** to see 98,235 frozen minutes and 1,305 approved additions. Select **Late parts & kits** for the missed work behind the largest cause. Select **Position 2**, then **Interiors**, then **Shift** to see 585 verified and 45 unfinished minutes. **Compare periods** holds scope and shift filters constant across equal numbers of days. The chart's expandable table gives exact values.
@@ -51,4 +59,6 @@ The script reads the local file into a blank headless browser page. The test env
 
 On 13 December 2026, Chromium 156.0.8078.79 passed all 98 combinations of 14 personas and widths of 320, 375, 390, 820, 1060, 1280 and 1440 pixels, with no page overflow or network requests. Additional checks exercised scope changes, date validation, period comparisons, chart values, keyboard dismissal, full-history reconciliation, rejection of cross-aircraft references, duplicate reports, queue routing, independent acknowledgments, QA filters and reset. Specialist checks exercised priority and time sorting, urgency and position filters, co-blockers, hidden rates, spillover arithmetic and withholding a what-if after a new report.
 
-The same run measured a **43.3 ms median and 265.2 ms p95** across 30 warm in-page aggregations of 15,912 synthetic team-shifts after two warm-ups on a shared machine. The preceding run measured 57.1 ms median and 162.1 ms p95, illustrating variability. The test measures JavaScript summation only. Retrieval, grading, rendering, concurrency and peak memory were outside this measurement. These figures provide no evidence for a fleet run, SQL latency, an accessibility audit or production readiness.
+An earlier run measured a **43.3 ms median and 265.2 ms p95** across 30 warm in-page aggregations of 15,912 synthetic team-shifts after two warm-ups on a shared machine. The preceding run measured 57.1 ms median and 162.1 ms p95, illustrating variability. The test measures JavaScript summation only. Retrieval, grading, rendering, concurrency and peak memory were outside this measurement. These figures provide no evidence for a fleet run, SQL latency, an accessibility audit or production readiness.
+
+The stage 20 run exercised the fleet view at seven additional widths, checked late-only, model and price filters, inspected line 1301 and both timing receipts, and checked navigation by role. Chromium made zero network requests. The same 30 warm history trials had an 18.7 ms median and a 34.9 ms p95 on that run. These browser timings exclude operational queries, network time and scheduling.

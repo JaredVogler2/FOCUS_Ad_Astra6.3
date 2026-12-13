@@ -8,6 +8,7 @@ from focus.data.sql import SqlError
 from focus.migrations import (
     _COMMITMENT_ROLES,
     _ORIGIN_OPTIONAL,
+    _PIPELINE_ROLES,
     _UPGRADES,
     Migration,
     _check_sources,
@@ -233,6 +234,54 @@ def _publication_update(root, prior, previous_catalog):
     return Migration(7, script, canonical_bytes(manifest)), expected
 
 
+def _pipeline_update(root, prior, previous_catalog):
+    """Role-scoped pipeline control, protected retention and exact elapsed-time metadata."""
+    name = "0008_pipeline.sql"
+    path = root / "sql/migrations" / name
+    programs = tuple(
+        root / "sql/programmability" / file for file in ("09_retention.sql", "13_pipeline_control.sql")
+    )
+    for item in (path, *programs):
+        if item.resolve() != item or not item.is_file():
+            raise SqlError("MIGRATION_OBJECTS_MISSING")
+    script = path.read_bytes()
+    digest = sha256(script).hexdigest()
+    if (
+        digest != "7c012d80e5aeab18c1c33242670a359c54afedaf1994dc8d94e25f890485f74e"
+        or not script.startswith(b"".join(p.read_bytes() for p in programs))
+    ):
+        raise SqlError("MIGRATION_CHECKSUM_MISMATCH")
+    expected = deepcopy(previous_catalog)
+    batches = split_on_go(script)
+    objects = {}
+    for batch in batches:
+        normalized = batch.decode().replace("CREATE OR ALTER", "CREATE  ", 1)
+        if "CREATE   PROCEDURE " in normalized:
+            proc = normalized.partition("CREATE   PROCEDURE ")[2].split()[0]
+            expected["modules"][proc][-1] = sha256(normalized.encode("utf-16-le")).hexdigest().upper()
+            objects[proc] = "PROCEDURE"
+    permission = "focus_pipeline_worker.OBJECT_OR_COLUMN.focus.RetentionRun..INSERT"
+    if len(objects) != 10 or permission not in expected["permissions"]:
+        raise SqlError("SCHEMA_DRIFT")
+    del expected["permissions"][permission]
+    manifest = {
+        "version": 8,
+        "name": name,
+        "prior_manifest": prior.manifest_sha,
+        "roles_sha256": _PIPELINE_ROLES,
+        "catalog_sha256": content_sha256(expected),
+        "objects": {
+            **objects,
+            permission: "REVOKE",
+            "focus.PipelineRun.WindowMinutesUsed": "DESCRIPTION",
+            "focus.PipelineRun.WithinBudget": "DESCRIPTION",
+        },
+        "script_sha256": digest,
+        "batches": len(batches),
+    }
+    return Migration(8, script, canonical_bytes(manifest)), expected
+
+
 def update_chain(root, baseline, version):
     if str(version) not in _UPGRADES or type(version) is not int:
         raise SqlError("MIGRATION_CHECKSUM_MISMATCH")
@@ -247,6 +296,8 @@ def update_chain(root, baseline, version):
         chain.append(_validation_update(root, *chain[-1]))
     if version >= 7:
         chain.append(_publication_update(root, *chain[-1]))
+    if version >= 8:
+        chain.append(_pipeline_update(root, *chain[-1]))
     return chain
 
 

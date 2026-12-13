@@ -122,4 +122,9 @@ def test_cli_host_options_and_catalog():
     assert run("serve --port 0", 2)["code"] == "INVALID_ARGUMENTS"
     assert run("serve --bind not-an-address", 2)["code"] == "INVALID_ARGUMENTS"
     assert run("mcp-catalog --persona missing", 2)["code"] == "INVALID_ARGUMENTS"
-    assert {t["name"] for t in run("mcp-catalog")["tools"]} == {"get_context", "get_run"}
+    assert {t["name"] for t in run("mcp-catalog")["tools"]} == {
+        "get_context",
+        "get_run",
+        "get_pipeline_run",
+        "get_source_run",
+    }

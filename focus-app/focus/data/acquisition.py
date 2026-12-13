@@ -61,6 +61,8 @@ class AcquireRequest:
     stage_receipt_path: Path | None = None
     scenario: str = "manufacturing_demo"
     code_ref: str = "fixture-v1"
+    expected_stage_receipt_sha: str | None = None
+    require_bound_replay: bool = False
 
 
 @dataclass(frozen=True)
@@ -463,7 +465,7 @@ def _promote(handle, snapshot, summary, timings):
     raise SqlError("SOURCE_HEAD_VERSION_CONFLICT")
 
 
-def _admit_and_publish(handle, stage):
+def _admit_and_publish(handle, stage, request):
     deps = handle.deps
     repo = deps.repo
     run = handle.run
@@ -478,7 +480,15 @@ def _admit_and_publish(handle, stage):
         mark = now
 
     if sealed:
-        manifest = strict_loads(repo.read_evidence(run.id).manifest)
+        evidence = repo.read_evidence(run.id)
+        manifest = strict_loads(evidence.manifest)
+        if request.require_bound_replay:
+            # A standalone acquire can share this key. Refuse an unrelated seal
+            # before it can be recovered, promoted or returned as a completed step.
+            if manifest["stage_receipt_sha"] != request.expected_stage_receipt_sha:
+                raise SqlError("STAGE_RECEIPT_MISMATCH")
+            if evidence.code_ref != request.code_ref or manifest["code_ref"] != request.code_ref:
+                raise SqlError("IDEMPOTENCY_CONFLICT")
         head = repo.head(run.scope)
         if head and head.run_id == run.id:
             return AcquireResult(
@@ -570,6 +580,13 @@ def acquire_admit(request: AcquireRequest, deps: Dependencies) -> AcquireResult:
     if not re.fullmatch("[A-Za-z0-9_-]+", request.scenario):
         raise SqlError("INVALID_SCENARIO")
     stage = read_stage_receipt(request.stage_receipt_path)
+    # Compare the exact object used for capture before opening a run. A file can
+    # change between pipeline registration and the worker reading its inputs.
+    if request.expected_stage_receipt_sha is not None:
+        if stage is None:
+            raise SqlError("STAGE_RECEIPT_MISSING")
+        if content_sha256(stage) != request.expected_stage_receipt_sha:
+            raise SqlError("STAGE_RECEIPT_MISMATCH")
     instant = request.cutoff_utc or (deps.repo.clock.now() if live else FIXTURE_CLOCK.now())
     if live and stage:
         try:
@@ -595,7 +612,7 @@ def acquire_admit(request: AcquireRequest, deps: Dependencies) -> AcquireResult:
             )
             if request.cutoff_utc and handle.cutoff_utc != as_utc(request.cutoff_utc):
                 return _reject(handle, "CUTOFF_MISMATCH", "requested cutoff differs from extraction")
-        return _admit_and_publish(handle, stage)
+        return _admit_and_publish(handle, stage, request)
     except (AdmissionError, CensusError, SourceTimeError, SqlError) as exc:
         # A seal may have succeeded just before a later failure. Never undo it.
         if deps.repo.read_run(handle.run_id).status == "CAPTURING":

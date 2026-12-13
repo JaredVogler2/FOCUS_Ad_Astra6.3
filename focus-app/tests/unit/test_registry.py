@@ -31,6 +31,8 @@ def test_registry_generates_routes_openapi_mcp():
     assert expected == {
         ("GET", "/context", "get_context"),
         ("GET", "/runs/{run_id}", "get_run"),
+        ("GET", "/pipeline-runs/{pipeline_id}", "get_pipeline_run"),
+        ("GET", "/source-runs/{source_run_id}", "get_source_run"),
         ("POST", "/runs/{run_id}/cancel", "cancel_run"),
     }
     routes = {

@@ -29,6 +29,14 @@ python -m evidence.04.rehearse --aircraft 50 > generated-50.json
 python -m evidence.04.compare_rehearsals generated-50.json receipt-50.json
 ```
 
+## Limits of the local fixture store
+
+The operator's source-run view reads a 4 KiB maximum `HEAD` pointer and a SHA-256 checked summary of at most 256 KiB. The summary contains dataset headers and gap counts. Acquisition writes it before publishing the pointer. Captured rows live separately. The read never opens them or the snapshot. For an older fixture without a summary, the view can reconstruct it from a verified source metadata revision up to 1 MiB. A larger legacy revision or a damaged summary makes this view unavailable. The original data remains readable to workers. Use a fresh synthetic run to publish a new summary.
+
+The local pipeline journal keeps all runs and events for one business scope in each immutable revision. Even a single status lookup decodes that scope's latest revision. Memory per operation grows with the accumulated history, and repeated full writes can grow total disk use quadratically. A small demonstration cannot validate quarter-long dashboard performance. Use the disposable SQL replica for history trials. Its pipeline status lookup selects one scoped report by pipeline ID. Test date-range grading against indexed aggregates and record peak memory before claiming a supported history size.
+
+A future local storage change should isolate each run with its receipts and events, retain a small active and latest index, and page pending deliveries. Preserve atomic run admission, completion with outbox and crash recovery when testing that change.
+
 ## Next storage experiment
 
 The 50-aircraft test spent 259.8 seconds writing rows before readback. The 240-second acquisition and admission allocation also has to cover acquiring and checking source data. Start with the dependency and phase tables, which accounted for 78% of the observed write time. Use the same generated records, constraints, indexes and transaction boundary for each comparison.

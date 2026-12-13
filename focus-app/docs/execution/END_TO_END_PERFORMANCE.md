@@ -1,5 +1,13 @@
 # Where the pre-shift run can save time
 
+## What the pre-shift pipeline measured
+
+The [stage 20 SQL trials](../../evidence/20/fleet/README.md) used a synthetic replica with 50 aircraft and 800 jobs. The two runs scheduled in 9.701 and 12.705 seconds, or 21.9% and 18.8% of elapsed time through executable verification. Admission took 13.852 and 15.898 seconds. Validation took 9.040 and 17.322 seconds. First-pass runs with no improvement moves do not establish the bottleneck at full density. See the [dashboard comparison](dashboard/README.md) and [compact data study](../../evidence/20/packing/README.md).
+
+**Current target** · Time from the earlier of first pull or cut through verified, authorized display must be within 900 seconds and the plan must be ready at shift start. The separate cut-to-finalize policy budget remains 20 minutes. Earlier proposals below are retained as engineering history.
+
+## Initial study
+
 > Stage 00 review. For implementation and current evidence see [progress](PROGRESS.md) and [application setup](../../README.md).
 
 **Measure data movement first, alongside a full solve on exactly the same cut.** One synthetic SQL table took about 139 seconds to write and verify using JSON. The entire acquisition and admission step has 240 seconds. Loading the first build's snapshot more efficiently once saved 103 seconds. These are strong reasons to examine what happens before and after search. The live bottleneck remains unknown. The company loader and rebuilt scheduler have no comparable end-to-end timing yet.

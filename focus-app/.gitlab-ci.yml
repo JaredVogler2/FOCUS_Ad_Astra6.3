@@ -1,11 +1,19 @@
 # Use focus-app/.gitlab-ci.yml in the parent project or .gitlab-ci.yml after splitting.
-# Verification only. No production schedules, credentials or deployment jobs.
+# Verification by default. No schedules are installed. See ops/schedules.md.
 workflow:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $CI_COMMIT_REF_PROTECTED == "true" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $ASTRA_NONPRODUCTION == "owner-enabled" && $ASTRA_SCOPE_LOCK && $FOCUS_PIPELINE_PART =~ /^(plan|evaluate)$/'
 
-stages: [verify]
+stages:
+  [verify, stage_sql, source, schedule, stage, sign, project, forecast, forecast_stage,
+   forecast_sign, forecast_project, retain, observe, evaluate, gridiron]
+
+.verification:
+  stage: verify
+  rules:
+    - if: '$CI_PIPELINE_SOURCE != "schedule"'
 
 default:
   image: python:3.12-slim
@@ -14,7 +22,7 @@ default:
     - python -m pip install -e ".[verify,dev]" -c requirements.lock
 
 lint_imports:
-  stage: verify
+  extends: .verification
   script:
     - python -m ruff check .
     - python tools/check_imports.py
@@ -25,7 +33,7 @@ lint_imports:
     - python -m focus.cli preflight --role web
 
 schema:
-  stage: verify
+  extends: .verification
   script:
     - python tools/schema_tool.py generate --check --strict
     - python tools/economics_seed.py --check
@@ -33,13 +41,14 @@ schema:
     - python tools/generate_census_fixture.py --check
 
 unit_integration:
-  stage: verify
+  extends: .verification
   script:
     - python -m pytest -q -p no:cacheprovider tests --ignore=tests/ui --ignore=tests/sql
     - python -m pytest -q -p no:cacheprovider docs/execution/dashboard/ranges/test_lab.py
+    - python docs/execution/dashboard/fleet_data.py --check
 
 producer_imports:
-  stage: verify
+  extends: .verification
   before_script:
     - if [ -f focus-app/pyproject.toml ]; then cd focus-app; fi
     - python -m pip install -e ".[producer]" -c requirements.lock
@@ -58,10 +67,10 @@ producer_imports:
 
 # Runs without Docker, a SQL service, network credentials or an ODBC installation.
 synthetic_projections:
-  stage: verify
+  extends: .verification
   script:
     - python -m evidence.04.rehearse --aircraft 1 > synthetic-1.json
-    - python -m evidence.04.compare_rehearsals synthetic-1.json evidence/16/sql-1.json
+    - python -m evidence.04.compare_rehearsals synthetic-1.json evidence/20/sql-1.json
     - python -m evidence.04.assignment_trial --case pair
     - python -m evidence.04.assignment_trial --case fleet
     - python -m evidence.04.assignment_trial --case disruption
@@ -72,7 +81,7 @@ sql_server:
   stage: verify
   tags: [focus-synthetic-sql]
   rules:
-    - if: '$CI_COMMIT_REF_PROTECTED == "true" && $FOCUS_SQL_VERIFY_RUNNER == "enabled"'
+    - if: '$CI_PIPELINE_SOURCE != "schedule" && $CI_COMMIT_REF_PROTECTED == "true" && $FOCUS_SQL_VERIFY_RUNNER == "enabled"'
   before_script:
     - if [ -f focus-app/pyproject.toml ]; then cd focus-app; fi
     - python3.12 -m venv .venv
@@ -83,3 +92,232 @@ sql_server:
     - bash tools/rehearse_sql.sh 1 > synthetic-sql-1.json
     - python -m evidence.04.rehearse --aircraft 1 > synthetic-offline-1.json
     - python -m evidence.04.compare_rehearsals synthetic-offline-1.json synthetic-sql-1.json
+
+fixture_pipeline:
+  extends: .verification
+  script:
+    - |
+      FOCUS_RUNTIME_DIR="$(mktemp -d)"
+      export FOCUS_RUNTIME_DIR
+      export FOCUS_MODE=fixture
+      python -m focus.cli demo-bootstrap --scenario manufacturing_demo --reset
+      FOCUS_ROLE=app python -m focus.cli pipeline --key ci --role all --budget-seconds 30 --max-moves 0 --solver off
+      FOCUS_ROLE=app python -m focus.cli pipeline --key ci --status
+      FOCUS_ROLE=retention python -m focus.cli retention --kind ALL --apply
+
+actionlint:
+  extends: .verification
+  image: golang:1.24-bookworm
+  before_script: []
+  script:
+    - go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.7
+    - '"$(go env GOPATH)/bin/actionlint" .github/workflows/*.yml'
+    - if [ -f focus-app/pyproject.toml ]; then "$(go env GOPATH)/bin/actionlint" focus-app/.github/workflows/*.yml; fi
+
+ui:
+  stage: verify
+  image: mcr.microsoft.com/playwright/python:v1.66.0-noble
+  rules:
+    - if: '$CI_PIPELINE_SOURCE != "schedule"'
+      exists: ["tests/ui/**/*.py", "focus-app/tests/ui/**/*.py"]
+  script:
+    - python -m pytest -q tests/ui
+
+native_parity:
+  stage: verify
+  tags: [focus-synthetic-native]
+  rules:
+    - if: '$CI_PIPELINE_SOURCE != "schedule" && $CI_COMMIT_REF_PROTECTED == "true"'
+      exists: ["tests/native/**/*.py", "focus-app/tests/native/**/*.py"]
+      changes: ["native/**/*", "focus-app/native/**/*"]
+  before_script:
+    - if [ -f focus-app/pyproject.toml ]; then cd focus-app; fi
+  script:
+    - python -m pytest -q tests/native
+
+# Isolated, protected, prebuilt environments only. Never rerun the loader under
+# a different key for the same cut. Job retries preserve CI_PIPELINE_ID.
+.nonproduction:
+  resource_group: "focus-$ASTRA_SCOPE_LOCK"
+  interruptible: false
+  timeout: 25m
+  before_script:
+    - if [ -f focus-app/pyproject.toml ]; then cd focus-app; fi
+
+stage_sql:
+  extends: .nonproduction
+  stage: stage_sql
+  tags: [focus-staging]
+  environment: {name: focus-staging, action: prepare}
+  needs: []
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $CI_COMMIT_REF_PROTECTED == "true" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $ASTRA_NONPRODUCTION == "owner-enabled" && $ASTRA_SCOPE_LOCK'
+  script:
+    - bash ops/pipeline_role.sh stage_sql
+
+source:
+  extends: .nonproduction
+  stage: source
+  tags: [focus-source]
+  environment: {name: focus-source, action: prepare}
+  needs: [stage_sql]
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $CI_COMMIT_REF_PROTECTED == "true" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $ASTRA_NONPRODUCTION == "owner-enabled" && $ASTRA_SCOPE_LOCK && $FOCUS_PIPELINE_PART == "plan"'
+  script:
+    - bash ops/pipeline_role.sh acquire_admit
+
+late_risk:
+  extends: .nonproduction
+  stage: schedule
+  tags: [focus-scheduler]
+  environment: {name: focus-app, action: prepare}
+  needs: []
+  resource_group: "focus-risk-$ASTRA_SCOPE_LOCK"
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $CI_COMMIT_REF_PROTECTED == "true" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $ASTRA_NONPRODUCTION == "owner-enabled" && $ASTRA_SCOPE_LOCK && $FOCUS_PIPELINE_PART == "plan"'
+  script:
+    - bash ops/pipeline_role.sh late_risk
+
+schedule:
+  extends: .nonproduction
+  stage: schedule
+  tags: [focus-scheduler]
+  environment: {name: focus-app, action: prepare}
+  needs: [source]
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $CI_COMMIT_REF_PROTECTED == "true" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $ASTRA_NONPRODUCTION == "owner-enabled" && $ASTRA_SCOPE_LOCK && $FOCUS_PIPELINE_PART == "plan"'
+  script:
+    - bash ops/pipeline_role.sh schedule_executable
+    - bash ops/pipeline_role.sh validate_executable
+
+stage:
+  extends: .nonproduction
+  stage: stage
+  tags: [focus-stager]
+  environment: {name: focus-stager, action: prepare}
+  needs: [schedule]
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $CI_COMMIT_REF_PROTECTED == "true" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $ASTRA_NONPRODUCTION == "owner-enabled" && $ASTRA_SCOPE_LOCK && $FOCUS_PIPELINE_PART == "plan"'
+  script:
+    - bash ops/pipeline_role.sh stage_readback_executable
+
+sign:
+  extends: .nonproduction
+  stage: sign
+  tags: [focus-signer]
+  environment: {name: focus-signer, action: prepare}
+  needs: [stage]
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $CI_COMMIT_REF_PROTECTED == "true" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $ASTRA_NONPRODUCTION == "owner-enabled" && $ASTRA_SCOPE_LOCK && $FOCUS_PIPELINE_PART == "plan"'
+      when: manual
+      allow_failure: false
+  script:
+    - bash ops/pipeline_role.sh sign_accept_executable
+
+project:
+  extends: .nonproduction
+  stage: project
+  tags: [focus-scheduler]
+  environment: {name: focus-app, action: prepare}
+  needs: [sign]
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $CI_COMMIT_REF_PROTECTED == "true" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $ASTRA_NONPRODUCTION == "owner-enabled" && $ASTRA_SCOPE_LOCK && $FOCUS_PIPELINE_PART == "plan"'
+  script:
+    - bash ops/pipeline_role.sh project_executable
+
+forecast:
+  extends: .nonproduction
+  stage: forecast
+  tags: [focus-scheduler]
+  environment: {name: focus-app, action: prepare}
+  needs: [source, sign, project]
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $CI_COMMIT_REF_PROTECTED == "true" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $ASTRA_NONPRODUCTION == "owner-enabled" && $ASTRA_SCOPE_LOCK && $FOCUS_PIPELINE_PART == "plan"'
+      when: always
+  script:
+    - bash ops/pipeline_role.sh schedule_forecast
+    - bash ops/pipeline_role.sh validate_forecast
+
+forecast_stage:
+  extends: .nonproduction
+  stage: forecast_stage
+  tags: [focus-stager]
+  environment: {name: focus-stager, action: prepare}
+  needs: [forecast]
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $CI_COMMIT_REF_PROTECTED == "true" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $ASTRA_NONPRODUCTION == "owner-enabled" && $ASTRA_SCOPE_LOCK && $FOCUS_PIPELINE_PART == "plan"'
+  script:
+    - bash ops/pipeline_role.sh stage_readback_forecast
+
+forecast_sign:
+  extends: .nonproduction
+  stage: forecast_sign
+  tags: [focus-signer]
+  environment: {name: focus-signer, action: prepare}
+  needs: [forecast_stage]
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $CI_COMMIT_REF_PROTECTED == "true" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $ASTRA_NONPRODUCTION == "owner-enabled" && $ASTRA_SCOPE_LOCK && $FOCUS_PIPELINE_PART == "plan"'
+      when: manual
+      allow_failure: false
+  script:
+    - bash ops/pipeline_role.sh sign_accept_forecast
+
+forecast_project:
+  extends: .nonproduction
+  stage: forecast_project
+  tags: [focus-scheduler]
+  environment: {name: focus-app, action: prepare}
+  needs: [forecast_sign]
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $CI_COMMIT_REF_PROTECTED == "true" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $ASTRA_NONPRODUCTION == "owner-enabled" && $ASTRA_SCOPE_LOCK && $FOCUS_PIPELINE_PART == "plan"'
+  script:
+    - bash ops/pipeline_role.sh project_forecast
+
+retain:
+  extends: .nonproduction
+  stage: retain
+  tags: [focus-retention]
+  environment: {name: focus-retention, action: prepare}
+  needs: [forecast_project]
+  allow_failure: true
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $CI_COMMIT_REF_PROTECTED == "true" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $ASTRA_NONPRODUCTION == "owner-enabled" && $ASTRA_SCOPE_LOCK && $FOCUS_PIPELINE_PART == "plan"'
+      when: always
+  script:
+    - bash ops/pipeline_role.sh retention
+
+observe:
+  extends: .nonproduction
+  stage: observe
+  tags: [focus-evaluator]
+  environment: {name: focus-evaluator, action: prepare}
+  needs: [stage_sql]
+  allow_failure: {exit_codes: [3]}
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $CI_COMMIT_REF_PROTECTED == "true" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $ASTRA_NONPRODUCTION == "owner-enabled" && $ASTRA_SCOPE_LOCK && $FOCUS_PIPELINE_PART == "evaluate"'
+  script:
+    - bash ops/pipeline_role.sh collect_observations
+
+evaluate:
+  extends: .nonproduction
+  stage: evaluate
+  tags: [focus-evaluator]
+  environment: {name: focus-evaluator, action: prepare}
+  needs: [observe]
+  allow_failure: {exit_codes: [3]}
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $CI_COMMIT_REF_PROTECTED == "true" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $ASTRA_NONPRODUCTION == "owner-enabled" && $ASTRA_SCOPE_LOCK && $FOCUS_PIPELINE_PART == "evaluate"'
+  script:
+    - bash ops/pipeline_role.sh evaluate
+
+gridiron:
+  extends: .nonproduction
+  stage: gridiron
+  tags: [focus-gridiron]
+  environment: {name: focus-gridiron, action: prepare}
+  needs: [evaluate]
+  allow_failure: true
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $CI_COMMIT_REF_PROTECTED == "true" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $ASTRA_NONPRODUCTION == "owner-enabled" && $ASTRA_SCOPE_LOCK && $FOCUS_PIPELINE_PART == "evaluate"'
+  script:
+    - bash ops/pipeline_role.sh gridiron_week

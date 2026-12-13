@@ -145,8 +145,8 @@ tables:
       - SourceRunId varchar(80) NULL | Source run acquired at the cut.
       - ExecutablePlanId varchar(80) NULL | Accepted executable plan (published first).
       - ForecastPlanId varchar(80) NULL | Accepted forecast plan (follows; outside the window).
-      - WindowMinutesUsed decimal(9,2) NULL | Minutes from CutoffUtc to the executable plan's finalize commit (usp_FinalizePlanAcceptance: read model verified, head moved), C49.
-      - WithinBudget bit NULL | WindowMinutesUsed <= BudgetMinutes.
+      - WindowMinutesUsed decimal(9,2) NULL | Minutes from CutoffUtc to the executable plan's finalize commit (usp_FinalizePlanAcceptance: read model verified, head moved), C49. Round the original interval half up to two decimal places for reporting only.
+      - WithinBudget bit NULL | Elapsed time from CutoffUtc to executable finalize is at most BudgetMinutes, compared before rounding.
       - AcceptedAfterShiftStart bit NULL | 1 when the executable plan's finalize commit (usp_FinalizePlanAcceptance, head moved) happened after TargetShiftStartUtc (late; D-26/R-15 score the shift against an earlier finalized plan covering the day, else this plan stands in). The column name is kept.
       - CostSteeringExecutable varchar(8) NULL | full, partial or none for the executable plan (D-30).
       - CostSteeringForecast varchar(8) NULL | full, partial or none for the forecast plan; must be full for fleet totals to be fleet totals.

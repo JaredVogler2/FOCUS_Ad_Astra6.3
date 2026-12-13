@@ -1,0 +1,45 @@
+{
+  "counts": {
+    "AdmittedJobs": 7500,
+    "BlockedJobs": 0,
+    "CensusAircraft": 1,
+    "CensusJobs": 7500,
+    "ExcludedJobs": 0,
+    "QuarantinedJobs": 0
+  },
+  "cpu_ns": 87238292582,
+  "edge_count": 25874,
+  "peak_rss_kib": 728960,
+  "phase_count": 15008,
+  "profile": {
+    "baseline_tasks": 4500,
+    "network": "interwoven",
+    "open_rework_percent": 100,
+    "position_weights": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "rework_tasks": 3000,
+    "seed": 2601027,
+    "station_hints": [
+      "700",
+      null,
+      null,
+      null
+    ],
+    "workdays_per_position": 4
+  },
+  "raw_bytes": 114237609,
+  "raw_sha256": "616d009ca2f866407384214be4b2efcc6130a6ae00367d1a1eaac4859141c835",
+  "snapshot_id": "SNP-616d009ca2f866407384214be4b2efcc6130a6ae00367d1a1eaac4859141c835",
+  "source_run_id": "RUN-14cb9abab43e6e84a04a0b699ab7dc4da940933a6ab11d357d8c9415e3f55675",
+  "synthetic": true,
+  "timing_ms": {
+    "acquire_admit": 61825,
+    "fixture_setup": 602,
+    "rebuild_and_verify": 37862
+  },
+  "wall_ns": 100473509552
+}

@@ -16,9 +16,13 @@ The post-review instruction to incorporate the findings is recorded in [A-13 to 
 See the [build plan](BUILD_PLAN.md) and [application setup](../../README.md).
 Read earlier statements about the pause and absence of code as the history of stage 00.
 
-### Stage 20 in progress on December 13
+### Stage 21 next on December 13
 
-Next build the [durable pre-shift pipeline](../../../prompts/20_PRESHIFT_PIPELINE.md). Use the [reviewed corrections](spec_conflicts/detail/P20.md) and the existing stage 04 leases and grants. Preserve one run per shift, derive readiness from the executable finalize instant, report the stricter cut-to-visible deadline separately and keep forecasting safe after an executable failure. No live credentials or production scheduler are configured.
+Build [observations and excusals](../../../prompts/21_OBSERVATIONS_AND_EXCUSALS.md) with [reviewed corrections](spec_conflicts/corrections/prompts_21_OBSERVATIONS_AND_EXCUSALS_md.md). Separate intraday evidence from the frozen pre-shift schedule. Retain unknowns, same-aircraft predecessor references and each claim's reviewer history.
+
+### Stage 20 fixture verified on December 13
+
+[Two fresh synthetic SQL databases](../../evidence/20/fleet/README.md) returned matching decisions for 50 aircraft, 800 jobs and 105 named workers. Verified executable projections took 44.269 and 67.410 seconds, and both projections took 76.007 and 112.025 seconds. The [pipeline report](../../evidence/20/REPORT.md) separates the cut-to-finalize window from the 900-second target through an authorized display. Full-density scheduling, display and production integration remain open. The [lossless packing trial](../../evidence/20/packing/README.md) restored a 114.24 MB snapshot from 6.77 MB. A second offline test preserved all 2,421,251 IDs in a 375,000-job projection. The [dashboard](dashboard/README.md) includes the two SQL receipts and each line’s projected cost. Verification covered the third-attempt crash, alerts after intake failures and seven-table parity. [CI templates](../../ops/schedules.md) are disabled.
 
 ### Stage 19 fixture verified on December 13
 

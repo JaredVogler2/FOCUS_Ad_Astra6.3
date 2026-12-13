@@ -1,0 +1,209 @@
+"""Check both CI entry points without provisioning a runner, SQL or a schedule."""
+
+import re
+import subprocess
+from pathlib import Path
+
+import pytest
+import yaml
+
+from focus.orchestration import EVALUATE_STEPS, PLAN_STEPS
+
+ROOT = Path(__file__).resolve().parents[2]
+WRAPPER = ROOT / "ops/pipeline_role.sh"
+LIVE = ROOT / ".github/workflows/live-pipeline.yml"
+GITLAB = yaml.safe_load((ROOT / ".gitlab-ci.yml").read_text())
+GITHUB = yaml.safe_load(LIVE.read_text())
+
+
+def test_verification_uses_only_synthetic_data():
+    github = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text())
+    jobs = {
+        "lint_imports",
+        "schema",
+        "sql_server",
+        "actionlint",
+        "fixture_pipeline",
+        "unit_integration",
+    }
+    assert jobs <= github["jobs"].keys() and jobs <= GITLAB.keys()
+    assert set(github["on"]) == {"push", "pull_request"}
+    assert GITLAB[".verification"]["rules"] == [{"if": '$CI_PIPELINE_SOURCE != "schedule"'}]
+    assert GITLAB["fixture_pipeline"]["extends"] == ".verification"
+    script = GITLAB["fixture_pipeline"]["script"][0]
+    assert script.strip() == github["jobs"]["fixture_pipeline"]["steps"][-1]["run"].strip()
+    assert 'FOCUS_RUNTIME_DIR="$(mktemp -d)"' in script
+    assert "demo-bootstrap --scenario manufacturing_demo --reset" in script
+    assert "pipeline --key ci --role all" in script and "pipeline --key ci --status" in script
+    assert "FOCUS_ROLE=retention python -m focus.cli retention --kind ALL --apply" in script
+    version = re.search(r"playwright==([\d.]+)", (ROOT / "requirements.lock").read_text())[1]
+    assert f":v{version}-" in GITLAB["ui"]["image"] == github["jobs"]["ui"]["container"]
+    for job in github["jobs"].values():
+        assert "environment" not in job and "self-hosted" not in job["runs-on"]
+    parent = ROOT.parent / ".github/workflows/live-pipeline.yml"
+    if (ROOT.parent / ".github/workflows/focus-app-ci.yml").exists():
+        assert parent.read_bytes() == LIVE.read_bytes()
+
+
+def test_nonproduction_requires_explicit_opt_in_and_role_boundaries():
+    assert set(GITHUB["on"]) == {"workflow_dispatch"}
+    assert GITHUB["permissions"] == {"contents": "read"}
+    assert GITHUB["concurrency"] == {
+        "group": "focus-${{ vars.FOCUS_SCOPE_KEY }}",
+        "cancel-in-progress": False,
+    }
+    assert GITLAB[".nonproduction"]["resource_group"] == "focus-$ASTRA_SCOPE_LOCK"
+    assert "FOCUS_SIGN_KEY_REF" not in LIVE.read_text()
+    assert "FOCUS_SIGN_KEY_REF" not in (ROOT / ".gitlab-ci.yml").read_text()
+    roles = {spec.name: spec.role for spec in PLAN_STEPS + EVALUATE_STEPS}
+    roles.update(stage_sql="staging", late_risk="app")
+    seen = set()
+    for name, gh in GITHUB["jobs"].items():
+        gl = GITLAB[name]
+        rule = gl["rules"][0]
+        assert gl["extends"] == ".nonproduction" and "when" not in gl
+        for token in ("schedule", "CI_COMMIT_REF_PROTECTED", "CI_DEFAULT_BRANCH", "owner-enabled"):
+            assert token in rule["if"]
+        for token in ("github.ref_protected", "default_branch", "owner-enabled", "FOCUS_SCOPE_KEY"):
+            assert token in gh["if"]
+        assert gh.get("needs", []) == gl["needs"]
+        assert all(
+            GITLAB["stages"].index(GITLAB[before]["stage"]) < GITLAB["stages"].index(gl["stage"])
+            for before in gl["needs"]
+        )
+        assert "self-hosted" in gh["runs-on"] and gl["tags"][0] in gh["runs-on"]
+        for invocation in gl["script"]:
+            assert invocation in gh["steps"][-1]["run"]
+            step = invocation.removeprefix("bash ops/pipeline_role.sh ")
+            assert step not in seen
+            seen.add(step)
+            role = roles[step]
+            assert gh["environment"] == gl["environment"]["name"] == "focus-" + role
+            if role == "signer":
+                assert rule["when"] == "manual" and rule["allow_failure"] is False
+            if role == "evaluator":
+                assert gl["allow_failure"] == {"exit_codes": [3]}
+            if role == "app":
+                assert gl["tags"] == ["focus-scheduler"]
+    assert seen == roles.keys()
+    assert GITLAB["forecast"]["rules"][0]["when"] == "always"
+    assert "needs.source.result == 'success'" in GITHUB["jobs"]["forecast"]["if"]
+    assert GITLAB["late_risk"]["needs"] == []
+    assert GITLAB["late_risk"]["resource_group"] != GITLAB[".nonproduction"]["resource_group"]
+
+
+def _run(env, step="schedule_executable"):
+    return subprocess.run(
+        ["/bin/bash", str(WRAPPER), step],
+        check=False,
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=5,
+    )
+
+
+@pytest.fixture
+def runner(tmp_path):
+    # An empty environment and a stub Python executable preclude live requests.
+    stub = tmp_path / "python"
+    stub.write_text('#!/bin/bash\nprintf "%s %s\\n" "$FOCUS_ROLE" "$*" >> "$CAPTURE"\n')
+    stub.chmod(0o700)
+    return {
+        "PATH": str(tmp_path),
+        "CAPTURE": str(tmp_path / "invocations"),
+        "ASTRA_NONPRODUCTION": "owner-enabled",
+        "ASTRA_ISOLATED_RUNNER": "nonproduction",
+        "ASTRA_INSTALLED_REVISION": "c" * 40,
+        "ASTRA_RUNNER_ROLE": "app",
+        "GITLAB_CI": "true",
+        "CI_COMMIT_REF_PROTECTED": "true",
+        "CI_COMMIT_SHA": "c" * 40,
+        "CI_COMMIT_BRANCH": "main",
+        "CI_DEFAULT_BRANCH": "main",
+        "CI_PIPELINE_SOURCE": "schedule",
+        "CI_PIPELINE_ID": "145",
+        "FOCUS_MODE": "live",
+        "FOCUS_SQL_DATABASE": "FOCUS_VERIFY",
+        "FOCUS_SCOPE_KEY": "SITE=DEMO;PROGRAM=787",
+        "FOCUS_PIPELINE_PART": "plan",
+    }
+
+
+@pytest.mark.parametrize(
+    "overrides,code",
+    [
+        ({"ASTRA_NONPRODUCTION": ""}, "NONPRODUCTION_AUTHORIZATION_REQUIRED"),
+        ({"CI_COMMIT_REF_PROTECTED": "false"}, "UNPROTECTED_CODE_REF"),
+        ({"CI_PIPELINE_SOURCE": "push"}, "UNPROTECTED_CODE_REF"),
+        ({"ASTRA_INSTALLED_REVISION": "a" * 40}, "RUNNER_REVISION_MISMATCH"),
+        ({"FOCUS_SQL_DATABASE": "SHARED"}, "ISOLATED_TARGET_REQUIRED"),
+        ({"FOCUS_AUTO_ACCEPT": "true"}, "ISOLATED_TARGET_REQUIRED"),
+        ({"FOCUS_SIGN_KEY_REF": "misplaced"}, "ROLE_MISMATCH"),
+        ({"ASTRA_RUNNER_ROLE": "signer"}, "ROLE_MISMATCH"),
+        ({"FOCUS_PIPELINE_PART": "evaluate"}, "STEP_PART_MISMATCH"),
+    ],
+)
+def test_wrapper_fails_before_starting_process(runner, overrides, code):
+    result = _run(runner | overrides)
+    assert result.returncode == 1 and result.stderr.strip() == code
+    assert not Path(runner["CAPTURE"]).exists()
+
+
+def test_wrapper_invokes_only_assigned_step_and_preserves_key_across_retries(runner):
+    for _ in range(2):
+        result = _run(runner)
+        assert result.returncode == 0, result.stderr
+    lines = Path(runner["CAPTURE"]).read_text().splitlines()
+    assert len(lines) == 6 and lines[:3] == lines[3:]
+    assert lines[1].endswith("preflight --role app")
+    assert lines[2] == (
+        "app -I -m focus.cli pipeline --key gitlab-145 --part plan --role app "
+        "--step schedule_executable"
+    )
+
+
+def test_wrapper_github_evaluation_allows_only_unavailable(runner):
+    runner = {k: v for k, v in runner.items() if not k.startswith(("CI_", "GITLAB_"))}
+    runner.update(
+        GITHUB_ACTIONS="true",
+        GITHUB_EVENT_NAME="workflow_dispatch",
+        GITHUB_REF_PROTECTED="true",
+        GITHUB_REF="refs/heads/main",
+        DEFAULT_BRANCH="main",
+        GITHUB_RUN_ID="476",
+        GITHUB_SHA="c" * 40,
+        GITHUB_OUTPUT=runner["CAPTURE"],
+        ASTRA_RUNNER_ROLE="evaluator",
+        FOCUS_PIPELINE_PART="evaluate",
+    )
+    stub = Path(runner["PATH"]) / "python"
+    stub.write_text('#!/bin/bash\nif [[ $* == *" pipeline "* ]]; then exit "$RESULT"; fi\n')
+    assert _run(runner | {"RESULT": "1"}, "evaluate").returncode == 1
+    assert _run(runner | {"RESULT": "2"}, "evaluate").returncode == 2
+    ok = _run(runner | {"RESULT": "3"}, "evaluate")
+    assert ok.returncode == 0 and "::warning::" in ok.stdout
+    assert Path(runner["CAPTURE"]).read_text() == "unavailable=true\n"
+
+
+@pytest.mark.parametrize("intake", [0, 1, 2, 3])
+def test_gitlab_evaluate_resumes_collection_and_preserves_exit(runner, intake):
+    runner.update(ASTRA_RUNNER_ROLE="evaluator", FOCUS_PIPELINE_PART="evaluate", INTAKE=str(intake))
+    stub = Path(runner["PATH"]) / "python"
+    stub.write_text(
+        "#!/bin/bash\n"
+        'if [[ $* == *" pipeline "* ]]; then\n'
+        '  printf "%s\\n" "$*" >> "$CAPTURE"\n'
+        '  if [[ $* == *" collect_observations "* ]]; then exit "$INTAKE"; fi\n'
+        "fi\n"
+    )
+    result = _run(runner, "evaluate")
+    assert result.returncode == intake
+    args = "-I -m focus.cli pipeline --key gitlab-145 --part evaluate --role evaluator --step "
+    expected = [
+        args + "collect_observations --stage-receipt /var/opt/focus/receipts/gitlab-145-evaluate.json"
+    ]
+    if not intake:
+        expected.append(args + "evaluate")
+    assert Path(runner["CAPTURE"]).read_text().splitlines() == expected
+    assert GITLAB["evaluate"]["allow_failure"] == {"exit_codes": [3]}

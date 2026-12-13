@@ -1,0 +1,11 @@
+PASS outbox dispatcher marks delivered only
+PASS every role can execute exactly its procedures; the signer cannot read snapshot payload bytes
+PASS signer completes its step, cannot claim another role or directly update pipeline steps
+PASS failed step blocks its direct and indirect hard dependents only
+PASS registered Gridiron event and step receipt commit once, stager cannot emit a domain event
+PASS source claims and finishes its own command with no direct queue access
+PASS role-bound retention, preview and replay, replacement grace, heads, recent plans, FK order, twin counts
+{"case": "v8 install", "changed": true, "drift": [], "ms": 2194, "result": "ok", "state": "APPLIED"}
+{"case": "v8 verify", "changed": false, "drift": [], "ms": 1615, "result": "ok", "state": "APPLIED"}
+{"case": "v8 retry", "changed": false, "drift": [], "ms": 1141, "result": "ok", "state": "APPLIED"}
+188 passed in 81.07s (0:01:21)
