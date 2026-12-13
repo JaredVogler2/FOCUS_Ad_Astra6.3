@@ -22,6 +22,8 @@ Read earlier statements about the pause and absence of code as the history of st
 
 [The full-density storage trial](../../evidence/20/scale/README.md) packed **375,000 jobs on 50 aircraft** in 322.89 MiB. Reconstructing each line verified every original byte. Of these jobs, 755 were blocked and stayed visible. All aircraft had a daily rate, including 16 clearly marked minor-model estimates. The two workers took 951.76 seconds including a 62.17-second stagger. They processed separate synthetic captures before any global solve. The 900-second target remains open.
 
+[Reusing qualification checks](../../evidence/20/hotpath/README.md) cut the scheduler’s qualification table from 4.38 MB to 0.88 MB in a 7,500-job overload test. The repeat used 7% less solve CPU. The first timing pair had competing work. Both pairs returned identical schedules and all 15 required validation groups passed. The roster covered 2,146 jobs and left 5,354 deferred, so delivery remains unknown.
+
 [The calendar and staffing trial](../../evidence/20/horizon/README.md) found that the calendar ended before 49 deadlines. Adding five explicit synthetic work dates cleared those warnings without changing due dates. Three ordinary dense aircraft alone needed 1,544,340 mechanic minutes. The entire extended roster could supply at most 678,840. Keep this case for overload testing. A representative shift also needs a mix of completed, started and remaining work and a dated roster.
 
 ### Stage 24 producer checks on December 13

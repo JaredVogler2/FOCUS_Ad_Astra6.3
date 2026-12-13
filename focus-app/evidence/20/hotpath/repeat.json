@@ -1,0 +1,136 @@
+{
+  "snapshot": "SNP-29b397009b38cc899e1508c76559502c26a43655950e335495366a6301a4049a",
+  "source_sha": "b9cec2d438db2da54983868399926baabc5994ce0e6980af4fc985d45a99d249",
+  "variants": [
+    {
+      "method": "reference",
+      "solve_cpu_ms": 27430,
+      "solve_wall_ms": 28100,
+      "peak_kib": 458896,
+      "decode": [
+        {
+          "cpu_ms": 8252,
+          "proofs": 31676,
+          "proof_container_bytes": 4378040,
+          "decision_cache_misses": 67425,
+          "decision_cache_hits": 1656,
+          "placed": 5026,
+          "deferred": 9982,
+          "attempts": 13123
+        },
+        {
+          "cpu_ms": 7478,
+          "proofs": 23250,
+          "proof_container_bytes": 3771368,
+          "decision_cache_misses": 124483,
+          "decision_cache_hits": 3304,
+          "placed": 4293,
+          "deferred": 10715,
+          "attempts": 7064
+        }
+      ],
+      "candidate": "CND-2020bbdd98af494ef7921e877590d85616b401484594dffb5c52dc7ad62e19ec",
+      "decision": "7041f524e0445c75cf8f52431d2b34b6a90b0fbd580eee0e5ed42d61b70a81d1",
+      "retained": [
+        "CND-07b9677f40f679e46dae82432a1715c4bcd7f06e57ccf3ad3db2531de07f2bd4",
+        "CND-c6e4e90c692ece196512524cda2694bcc94189b06d28f26a205d9a7b5f524c6c"
+      ],
+      "final": "VAL-5a3828ef6848e17b9b69fc94fff3e669b79a38fc00a3f238f64121172ee42caf",
+      "assignments": 2687,
+      "duties": 4017,
+      "inventory": {
+        "SCHEDULED": 2146,
+        "DEFERRED": 5354
+      },
+      "fresh_validation_equal": true,
+      "people": 84,
+      "validated": 2,
+      "rejections": 0,
+      "checks": 15,
+      "violations": 0,
+      "required_skips": 0,
+      "coverage": {
+        "E_CAPABILITY": "CHECKED",
+        "E_COMMITMENT": "VACUOUS",
+        "E_CS": "CHECKED",
+        "E_ECONOMICS": "CHECKED",
+        "E_INVENTORY": "CHECKED",
+        "E_LINEAGE": "CHECKED",
+        "V1": "CHECKED",
+        "V2": "CHECKED",
+        "V3": "CHECKED",
+        "V4": "CHECKED",
+        "V5": "CHECKED",
+        "V6": "CHECKED",
+        "V7": "CHECKED",
+        "V8": "CHECKED",
+        "V9": "CHECKED"
+      }
+    },
+    {
+      "method": "filtered",
+      "solve_cpu_ms": 25479,
+      "solve_wall_ms": 25816,
+      "peak_kib": 458896,
+      "decode": [
+        {
+          "cpu_ms": 4242,
+          "proofs": 6084,
+          "proof_container_bytes": 879056,
+          "decision_cache_misses": 9696,
+          "decision_cache_hits": 9,
+          "placed": 5026,
+          "deferred": 9982,
+          "attempts": 13123
+        },
+        {
+          "cpu_ms": 8819,
+          "proofs": 6228,
+          "proof_container_bytes": 892880,
+          "decision_cache_misses": 13376,
+          "decision_cache_hits": 9,
+          "placed": 4293,
+          "deferred": 10715,
+          "attempts": 7064
+        }
+      ],
+      "candidate": "CND-2020bbdd98af494ef7921e877590d85616b401484594dffb5c52dc7ad62e19ec",
+      "decision": "7041f524e0445c75cf8f52431d2b34b6a90b0fbd580eee0e5ed42d61b70a81d1",
+      "retained": [
+        "CND-07b9677f40f679e46dae82432a1715c4bcd7f06e57ccf3ad3db2531de07f2bd4",
+        "CND-c6e4e90c692ece196512524cda2694bcc94189b06d28f26a205d9a7b5f524c6c"
+      ],
+      "final": "VAL-5a3828ef6848e17b9b69fc94fff3e669b79a38fc00a3f238f64121172ee42caf",
+      "assignments": 2687,
+      "duties": 4017,
+      "inventory": {
+        "SCHEDULED": 2146,
+        "DEFERRED": 5354
+      },
+      "fresh_validation_equal": true,
+      "people": 84,
+      "validated": 2,
+      "rejections": 0,
+      "checks": 15,
+      "violations": 0,
+      "required_skips": 0,
+      "coverage": {
+        "E_CAPABILITY": "CHECKED",
+        "E_COMMITMENT": "VACUOUS",
+        "E_CS": "CHECKED",
+        "E_ECONOMICS": "CHECKED",
+        "E_INVENTORY": "CHECKED",
+        "E_LINEAGE": "CHECKED",
+        "V1": "CHECKED",
+        "V2": "CHECKED",
+        "V3": "CHECKED",
+        "V4": "CHECKED",
+        "V5": "CHECKED",
+        "V6": "CHECKED",
+        "V7": "CHECKED",
+        "V8": "CHECKED",
+        "V9": "CHECKED"
+      }
+    }
+  ]
+}

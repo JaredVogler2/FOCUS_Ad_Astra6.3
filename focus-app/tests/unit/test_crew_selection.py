@@ -43,7 +43,7 @@ class _Context:
         self.members = frozenset(members)
         self.phases = {}
         self.eligibility = authority(*holdings, demand={_TEAM: frozenset("ABC")})
-        self._qualified = set()
+        self._qualified = {}
         self._reserve = {}
 
     def pool_members(self, pool_id):
