@@ -11,11 +11,13 @@ import gzip
 import json
 import re
 from collections.abc import Iterable, Mapping
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from decimal import Decimal
+from threading import Event
 from time import perf_counter_ns
 from typing import Any
 from uuid import UUID
@@ -56,6 +58,7 @@ __all__ = [
     "reference_query",
     "retry_sql",
     "revision_sort_key",
+    "snapshot_insert_trial",
     "source_sort_key",
     "verify_readback",
 ]
@@ -76,6 +79,23 @@ class BulkResult:
 
 
 _bulk_observer = ContextVar("bulk_insert_observer", default=None)
+_snapshot_trial = ContextVar("snapshot_insert_trial", default=(False, False))
+
+
+@contextmanager
+def snapshot_insert_trial(*, lookahead: bool = False, adaptive_gzip: bool = False):
+    """Opt in to either experiment for dense scalar snapshot inserts in this context.
+
+    Mapping inputs and explicitly compressed calls keep their original behavior.
+    The caller still owns the transaction and must roll it back on any error.
+    """
+    if type(lookahead) is not bool or type(adaptive_gzip) is not bool:
+        raise ValueError("INVALID_SNAPSHOT_INSERT_TRIAL")
+    token = _snapshot_trial.set((lookahead, adaptive_gzip))
+    try:
+        yield
+    finally:
+        _snapshot_trial.reset(token)
 
 
 @contextmanager
@@ -291,6 +311,70 @@ def _bulk_values(rows, fields, target, common_id, formatters):
         yield values
 
 
+def _adaptive_payload(text, overhead):
+    """Use gzip only for a strictly shorter statement with pymssql's literal quoting."""
+    packed = gzip.compress(text.encode("ascii"), compresslevel=1, mtime=0)
+    # N'...' doubles each apostrophe. The zero timestamp in the gzip header
+    # guarantees binary quoting as 0x followed by two hex digits per byte.
+    if overhead + 2 + 2 * len(packed) < 3 + len(text) + text.count("'"):
+        return packed
+    return text
+
+
+def _json_batches(values, batch_rows, max_json_bytes, overhead, stop):
+    """Produce immutable parameters without access to the transaction or cursor."""
+    encode = json.JSONEncoder(ensure_ascii=True, allow_nan=False, separators=(",", ":")).encode
+    pending = []
+    used = 2
+
+    def finish():
+        count = len(pending)
+        text = "[" + ",".join(pending) + "]"
+        pending.clear()
+        payload = text if overhead is None else _adaptive_payload(text, overhead)
+        return count, len(text), payload
+
+    for row in values:
+        if stop is not None and stop.is_set():
+            return
+        text = encode(row)
+        if len(text) + 2 > max_json_bytes:
+            raise SqlError("ROW_TOO_LARGE")
+        if pending and (len(pending) >= batch_rows or used + 1 + len(text) > max_json_bytes):
+            yield finish()
+            used = 2
+        used += len(text) + bool(pending)
+        pending.append(text)
+    if pending:
+        yield finish()
+
+
+@contextmanager
+def _prepared_batches(values, batch_rows, max_json_bytes, overhead, lookahead):
+    if not lookahead:
+        yield _json_batches(values, batch_rows, max_json_bytes, overhead, None)
+        return
+
+    stop = Event()
+    source = _json_batches(values, batch_rows, max_json_bytes, overhead, stop)
+    pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="snapshot-json")
+
+    def ahead():
+        # Only one next() may run while the owner submits the current batch.
+        # Reading through EOF also propagates late provider/count failures.
+        pending = pool.submit(next, source, None)
+        while (batch := pending.result()) is not None:
+            pending = pool.submit(next, source, None)
+            yield batch
+
+    try:
+        yield ahead()
+    finally:
+        stop.set()
+        pool.shutdown(wait=True, cancel_futures=True)
+        source.close()
+
+
 def bulk_insert(
     cursor,
     catalog: SqlCatalog,
@@ -331,46 +415,39 @@ def bulk_insert(
         ):
             raise SqlError("BATCH_SCOPE_INVALID")
         _converter(fields[0])(common_id)
-    statement = _insert_statement(catalog.resolve(target), fields, shared=shared, compressed=compressed)
+    resolved = catalog.resolve(target)
+    statement = _insert_statement(resolved, fields, shared=shared, compressed=compressed)
+    lookahead = adaptive = False
+    if type(rows) is _ScalarRows and shared and not compressed:
+        lookahead, adaptive = _snapshot_trial.get()
+    packed_statement = statement
+    overhead = None
+    if adaptive:
+        packed_statement = _insert_statement(resolved, fields, shared=True, compressed=True)
+        overhead = len(packed_statement) - len(statement)
     formatters = [(c.name, c.nullable, _converter(c)) for c in (fields[1:] if shared else fields)]
-    encode = json.JSONEncoder(ensure_ascii=True, allow_nan=False, separators=(",", ":")).encode
     report = snapshot_progress.table_observer(target)
     count = batches = total = 0
-    pending = []
-    used = 2
-
-    def write():
-        nonlocal count, batches, total, used
-        if not batches:
-            tx = _execute(cursor, "SELECT @@TRANCOUNT, XACT_STATE()")
-            if not tx or tx[0] < 1 or tx[1] != 1:
-                raise SqlError("TRANSACTION_REQUIRED")
-        payload = "[" + ",".join(pending) + "]"
-        if compressed:
-            payload = gzip.compress(payload.encode("ascii"), compresslevel=1, mtime=0)
-        params = (common_id, payload) if shared else (payload,)
-        start = perf_counter_ns() if report else None
-        result = _execute(cursor, statement, params)
-        if not result or result[0] != len(pending):
-            raise SqlError("INSERT_COUNT_MISMATCH")
-        count += len(pending)
-        batches += 1
-        total += used
-        if report:
-            report(count, batches, total, perf_counter_ns() - start)
-        pending.clear()
-        used = 2
-
-    for values in _bulk_values(rows, fields, target, common_id, formatters):
-        text = encode(values)
-        if len(text) + 2 > max_json_bytes:
-            raise SqlError("ROW_TOO_LARGE")
-        if pending and (len(pending) >= batch_rows or used + 1 + len(text) > max_json_bytes):
-            write()
-        used += len(text) + bool(pending)
-        pending.append(text)
-    if pending:
-        write()
+    values = _bulk_values(rows, fields, target, common_id, formatters)
+    with _prepared_batches(values, batch_rows, max_json_bytes, overhead, lookahead) as prepared:
+        for size, used, payload in prepared:
+            if not batches:
+                tx = _execute(cursor, "SELECT @@TRANCOUNT, XACT_STATE()")
+                if not tx or tx[0] < 1 or tx[1] != 1:
+                    raise SqlError("TRANSACTION_REQUIRED")
+            if compressed:
+                payload = gzip.compress(payload.encode("ascii"), compresslevel=1, mtime=0)
+            command = packed_statement if type(payload) is bytes else statement
+            params = (common_id, payload) if shared else (payload,)
+            start = perf_counter_ns() if report else None
+            result = _execute(cursor, command, params)
+            if not result or result[0] != size:
+                raise SqlError("INSERT_COUNT_MISMATCH")
+            count += size
+            batches += 1
+            total += used
+            if report:
+                report(count, batches, total, perf_counter_ns() - start)
     if observer is not None:
         elapsed = perf_counter_ns() - started
         observer.append(
