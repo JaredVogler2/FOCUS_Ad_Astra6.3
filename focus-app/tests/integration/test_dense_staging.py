@@ -33,6 +33,7 @@ def test_dense_stager_preserves_v1_facts_in_small_batches(trial, monkeypatch):
     services, snap = trial
     logical = strict_loads(b"".join(dense_snapshot.blocks(snap.payload.raw)))
     reference = staging_snapshot._sections(logical["sections"], snap.policy)
+    census = staging_snapshot._census(logical)
     original = staging_snapshot._StagerBatches.__call__
     consumed = Counter()
 
@@ -50,6 +51,8 @@ def test_dense_stager_preserves_v1_facts_in_small_batches(trial, monkeypatch):
     cut = load_staging_snapshot(services, snap.id)
     assert cut.sections == reference
     assert set(consumed) == staging_snapshot._StagerBatches.paths
+    assert consumed["census", "jobs"] == len(census.by_id) > 7
+    assert cut.census == census
     assert consumed["sections", "graph", "edges"] == len(snap.sections["graph"].edges) > 7
     assert (
         consumed["sections", "pools", "book", "member_rows"]
@@ -98,7 +101,21 @@ def test_dense_cut_produces_the_same_final_and_readback_proofs(trial, purpose):
 
 
 @pytest.mark.parametrize(
-    "problem", ["omitted", "empty_wrong_type", "corrupt_edge", "wrong_tag", "extra_pool_field"]
+    "problem",
+    [
+        "omitted",
+        "empty_wrong_type",
+        "corrupt_edge",
+        "wrong_tag",
+        "extra_pool_field",
+        "duplicate_job",
+        "wrong_line",
+        "wrong_identity",
+        "wrong_count",
+        "invalid_timestamp",
+        "wrong_job_container",
+        "invalid_reason",
+    ],
 )
 def test_dense_stager_fails_closed_before_exposing_a_partial_cut(trial, monkeypatch, problem):
     services, snap = trial
@@ -112,15 +129,30 @@ def test_dense_stager_fails_closed_before_exposing_a_partial_cut(trial, monkeypa
     else:
         logical = strict_loads(b"".join(dense_snapshot.blocks(raw)))
         data = logical["sections"]
+        jobs = logical["census"]["jobs"]
         if problem == "omitted":
             data["durations"].pop("progress")
         elif problem == "empty_wrong_type":
             data["durations"]["progress"] = {}
         elif problem == "extra_pool_field":
             data["pools"]["book"]["unknown"] = True
+        elif problem == "duplicate_job":
+            jobs[-1]["job_id"] = jobs[0]["job_id"]
+        elif problem == "wrong_line":
+            logical["census"]["lines"].append(99999)
+        elif problem == "wrong_identity":
+            jobs[-1]["soi"] += " "
+        elif problem == "wrong_count":
+            jobs.pop()
+        elif problem == "invalid_timestamp":
+            jobs[-1]["actual_start"] = "2026-10-26T05:00:00"
+        elif problem == "wrong_job_container":
+            logical["census"]["jobs"] = {}
+        elif problem == "invalid_reason":
+            jobs[-1]["conditional"] = [False]
         else:
             data["graph"]["edges"][-1]["lag_minutes"] = True
-        raw = dense_snapshot.encode(logical)
+        raw = dense_snapshot.encode(logical, shared=raw.startswith(dense_snapshot.SHARED_START))
     digest = sha256(raw).hexdigest()
     manifest["snapshot"]["content_sha"] = digest
     encoded = canonical_bytes(manifest)

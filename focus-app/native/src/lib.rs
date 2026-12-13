@@ -2,6 +2,7 @@
 use pyo3::prelude::*;
 use pyo3::types::{PyBool, PyBytes, PyDict, PyInt, PyList, PyString, PyTuple};
 use sha2::{Digest, Sha256};
+mod sweep;
 mod tokens;
 
 const MAX_BYTES: usize = 8 << 20;
@@ -96,6 +97,7 @@ fn content_sha256(obj: &Bound<'_, PyAny>) -> Option<String> {
 #[pymodule]
 fn focus_native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add("PROTOCOL", 3)?;
+    m.add_function(wrap_pyfunction!(sweep::candidate_starts, m)?)?;
     m.add_function(wrap_pyfunction!(tokens::digest_tokens, m)?)?;
     m.add_function(wrap_pyfunction!(canonical_bytes, m)?)?;
     m.add_function(wrap_pyfunction!(content_sha256, m)?)?;

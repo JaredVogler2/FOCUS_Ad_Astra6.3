@@ -6800,6 +6800,15 @@
         "docs/reports/README.md",
         "evidence/30/",
         "evidence/30/REPORT.md",
+        "evidence/30/blocks/README.md",
+        "evidence/30/blocks/after.jsonl",
+        "evidence/30/blocks/before.jsonl",
+        "evidence/30/blocks/checked.json",
+        "evidence/30/blocks/measure.py",
+        "evidence/30/decoder/README.md",
+        "evidence/30/decoder/decoder50.py",
+        "evidence/30/decoder/one.jsonl",
+        "evidence/30/decoder/start50.jsonl",
         "evidence/30/exact/README.md",
         "evidence/30/exact/compare.py",
         "evidence/30/exact2/README.md",
@@ -6809,8 +6818,11 @@
         "evidence/30/gzip/README.md",
         "evidence/30/gzip/compare.py",
         "evidence/30/gzip/results.json",
+        "evidence/30/native/SWEEP.md",
         "evidence/30/native/compare.py",
         "evidence/30/native/results.json",
+        "evidence/30/native/sweep.json",
+        "evidence/30/native/sweep.py",
         "evidence/30/production/50/python.failure.json",
         "evidence/30/production/50/python.failure.md",
         "evidence/30/projections/compare.py",
@@ -6842,6 +6854,10 @@
         "evidence/30/snapshot50/independent.py",
         "evidence/30/snapshot50/measure.py",
         "evidence/30/snapshot50/progress.jsonl",
+        "evidence/30/staging50/README.md",
+        "evidence/30/staging50/before.jsonl",
+        "evidence/30/staging50/ownerV350.py",
+        "evidence/30/staging50/typed50.py",
         "evidence/30/template/100/python-solver.json",
         "evidence/30/template/100/python-solver.md",
         "evidence/30/template/100/python.json",
@@ -6932,6 +6948,7 @@
         "native/Cargo.toml",
         "native/pyproject.toml",
         "native/src/lib.rs",
+        "native/src/sweep.rs",
         "native/src/tokens.rs",
         "tests/bench/conftest.py",
         "tests/bench/test_benchmark_cycle.py",
@@ -6959,6 +6976,7 @@
         "tests/native/test_fallback.py",
         "tests/native/test_frames.py",
         "tests/native/test_ledger.py",
+        "tests/native/test_sweep.py",
         "tests/scoring_lab/full_tiny.py",
         "tests/scoring_lab/test_experiment_admission.py",
         "tests/scoring_lab/test_safety_evidence.py",
@@ -6967,6 +6985,7 @@
         "tests/simulation_fixtures.py",
         "tests/ui/test_simulation.py",
         "tests/unit/test_admission_readback.py",
+        "tests/unit/test_block_integrity.py",
         "tests/unit/test_budget_study.py",
         "tests/unit/test_cli_contract.py",
         "tests/unit/test_compact_capture.py",
@@ -6989,6 +7008,7 @@
         "tests/unit/test_slot_empty_sweep.py",
         "tests/unit/test_snapshot_projection_bulk.py",
         "tests/unit/test_snapshot_sql_insert.py",
+        "tests/unit/test_stager_batches.py",
         "tools/benchmark.py",
         "tools/benchmark_cycle.py",
         "tools/benchmark_display.py",
@@ -7149,6 +7169,34 @@
           "observed": "1800 operations matched, 2 faults detected",
           "evidence": "tests/native/test_ledger.py",
           "pass": true
+        },
+        {
+          "case": "Full Python snapshot",
+          "expected": "375000 jobs through input with V3 identity",
+          "observed": "375000 jobs, 0 exclusions or quarantines, SHA matched",
+          "evidence": "evidence/30/decoder/start50.jsonl",
+          "pass": true
+        },
+        {
+          "case": "Staging 50 baseline",
+          "expected": "Typed read within 4 GiB",
+          "observed": "MemoryError on frame 32",
+          "evidence": "evidence/30/staging50/before.jsonl",
+          "pass": false
+        },
+        {
+          "case": "Bounded block checks",
+          "expected": "All bytes and checksums preserved",
+          "observed": "47 frames, 688 MiB peak RSS",
+          "evidence": "evidence/30/blocks/checked.json",
+          "pass": true
+        },
+        {
+          "case": "A146 Rust sweep",
+          "expected": "No ledger differences",
+          "observed": "1800 operations, 270 Rust sweeps, 0 fallbacks",
+          "evidence": "evidence/30/native/sweep.json",
+          "pass": true
         }
       ],
       "commands": [
@@ -7287,14 +7335,37 @@
         {
           "cmd": "python tools/check_imports.py",
           "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short tests/unit/{test_stager_batches,test_block_integrity,test_dense_snapshot,test_shared_digests}.py tests/integration/test_dense_staging.py",
+          "exit": 0
+        },
+        {
+          "cmd": "PYTHONPATH=. python -B evidence/30/snapshot50/check_frames.py /tmp/measure30/50 evidence/30/snapshot50/progress.jsonl",
+          "exit": 0
+        },
+        {
+          "cmd": "PYTHONPATH=. python -B /tmp/typed50.py (1968100, 4 GiB)",
+          "exit": 1
+        },
+        {
+          "cmd": "PYTHONPATH=/tmp/focus-nativesweep:. python -m pytest -q tests/native",
+          "exit": 0
+        },
+        {
+          "cmd": "PYTHONPATH=. python -B /tmp/decoder50.py 1 (1968100)",
+          "exit": 0
         }
       ],
       "evidence": [
         "evidence/30/REPORT.md",
+        "evidence/30/blocks/",
+        "evidence/30/decoder/",
         "evidence/30/exact/",
         "evidence/30/exact3/",
         "evidence/30/gzip/",
         "evidence/30/native/",
+        "evidence/30/native/SWEEP.md",
         "evidence/30/pipeline-1/1/python.json",
         "evidence/30/production/1/",
         "evidence/30/production/5/",
@@ -7310,6 +7381,7 @@
         "evidence/30/snapshot/result.json",
         "evidence/30/snapshot50/",
         "evidence/30/sql-1.json",
+        "evidence/30/staging50/",
         "evidence/30/template/",
         "evidence/30/template/51/"
       ],

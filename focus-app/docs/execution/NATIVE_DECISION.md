@@ -24,6 +24,10 @@ The [Rust crate](../../native/) builds an optional ABI3 extension for CPython 3.
 
 The [codec tests](../../tests/native/test_codec.py) compare 10,000 random documents directly, independent of the adapter fallback. [Frame tests](../../tests/native/test_frames.py) cover block boundaries, exact ordinals over 65,535 and invalid shapes. The wider native gate still needs paired ledger operations across four seeds, the 20-move demo, the 12-aircraft template and the production-shaped single-aircraft case. `resolve_engine` continues to report Python even with the trial wheel installed.
 
+## Single-role start times
+
+An isolated [Rust start-time sweep](../../evidence/30/native/SWEEP.md) now combines free ranges, qualification windows and activation headroom. The test adapter used Rust 270 times across 469 search operations with all Python crew and booking checks intact. Four seeded sequences totaling 1,800 operations matched exhaustive Python. This is one part of the ledger parity gate. The wheel requires the trial export in addition to protocol 3. Older wheels without that export cannot participate. Full plan equivalence, fleet timing and production dispatch remain open.
+
 ## Reproduction
 
 From the application directory, in a disposable Python environment with the project dependencies, use a Rust toolchain with rustfmt and Clippy. Cache packages in a build environment. Run the Python fallback checks before installing the optional wheel.

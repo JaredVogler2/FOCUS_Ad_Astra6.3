@@ -13,6 +13,7 @@ import json
 import re
 import zlib
 from base64 import b64decode, b64encode
+from binascii import hexlify, unhexlify
 from hashlib import sha256
 from io import BytesIO
 
@@ -69,20 +70,27 @@ def _limit(condition):
 
 
 def _digest_tokens(raw: bytes) -> tuple[bytes, bytes]:
+    # A single block can contain over a million unique IDs. Write the
+    # replacement bytes directly instead of collecting re.sub fragments,
+    # then joining the entire ASCII dictionary and decoding it again.
     ids = {}
-
-    def reference(match):
-        key = match[2]
-        value = ids.get(key)
-        if value is None:
-            _limit(len(ids) < _MAX_IDS)
-            value = b"\xff" + len(ids).to_bytes(3, "little")
-            ids[key] = value
-        return match[1] + value
-
-    tokens = _HASH.sub(reference, raw)
-    dictionary = bytes.fromhex(b"".join(ids).decode("ascii"))
-    return dictionary, tokens
+    start = 0
+    with BytesIO() as out, BytesIO() as dictionary:
+        for match in _HASH.finditer(raw):
+            key = match[2]
+            token = ids.get(key)
+            if token is None:
+                _limit(len(ids) < _MAX_IDS)
+                token = b"\xff" + len(ids).to_bytes(3, "little")
+                ids[key] = token
+                dictionary.write(unhexlify(key))
+            out.write(raw[start : match.start() + 1])
+            out.write(token)
+            start = match.end()
+        if not start:
+            return b"", raw
+        out.write(raw[start:])
+        return dictionary.getvalue(), out.getvalue()
 
 
 def _pack(raw: bytes, offset: int, *, tokenizer=None, window=None) -> bytes:
@@ -188,40 +196,42 @@ def _unpack(frame, *, window=None):
     if window is not None:
         dictionary = window.unpack(dictionary, capacity)
     _require(len(dictionary) % 32 == 0 and len(dictionary) // 32 <= capacity)
-    # Establish the exact size before expanding a single reference.
-    _require(len(stream) + 60 * _count_refs(stream, expected) == expected)
+    # Each reference expands by exactly 60 bytes. Charge the expansion
+    # before writing it and require every permitted reference to be present.
+    remaining, residue = divmod(expected - len(stream), 60)
+    _require(not residue and len(dictionary) // 32 <= remaining)
     with BytesIO() as out:
-        index = 0
-        seen = []
+        index = seen = 0
+        unique = set()
         while (hit := stream.find(b"\xff", index)) != -1:
-            out.write(stream[index:hit])
+            # The prefix must be a literal, never the last byte of an index.
+            _require(remaining > 0 and hit > index and stream[hit - 1] in (34, 45))
+            _require(hit + 4 <= len(stream))
+            remaining -= 1
             ordinal = int.from_bytes(stream[hit + 1 : hit + 4], "little")
-            if ordinal == len(seen):
-                _require((ordinal + 1) * 32 <= len(dictionary))
-                seen.append(dictionary[ordinal * 32 : ordinal * 32 + 32].hex().encode())
-            _require(ordinal < len(seen))
-            out.write(seen[ordinal])
+            _require(ordinal <= seen and (ordinal + 1) * 32 <= len(dictionary))
+            key = dictionary[ordinal * 32 : ordinal * 32 + 32]
+            if ordinal == seen:
+                unique.add(key)
+                seen += 1
+                _require(len(unique) == seen)
+            out.write(stream[index:hit])
+            out.write(hexlify(key))
             index = hit + 4
+        _require(remaining == 0 and seen * 32 == len(dictionary))
+        del unique
         out.write(stream[index:])
-        _require(len(seen) * 32 == len(dictionary) and len(set(seen)) == len(seen))
         raw = out.getvalue()
     _require(len(raw) == expected and sha256(raw).hexdigest().encode() == frame[5])
-    # Recreate the local first-use order and check the compressed spelling.
-    # V3 literal vs reference canonicality is enforced during window.unpack.
-    checked_dictionary, checked_stream = _digest_tokens(raw)
-    _require(checked_dictionary == dictionary and checked_stream == stream)
-    _require(zlib.compress(checked_stream, 1) == packed)
+    # Every expanded reference is a match, in first-use order, with unique
+    # dictionary entries. No prefix can occur inside its 64 lowercase hex
+    # digits. An extra match therefore proves a digest was illegally left
+    # literal. Counting matches proves exact retokenization without building
+    # another block-sized dictionary and stream while the first pair is live.
+    count = sum(1 for _ in _HASH.finditer(raw))
+    _require(len(stream) + 60 * count == expected)
+    _require(zlib.compress(stream, 1) == packed)
     return raw
-
-
-def _count_refs(stream, expected):
-    count = start = 0
-    while (hit := stream.find(b"\xff", start)) != -1:
-        _require(hit > 0 and stream[hit - 1] in (34, 45) and hit + 4 <= len(stream))
-        count += 1
-        _require(count * 60 <= expected)
-        start = hit + 4
-    return count
 
 
 def blocks(wire):
@@ -383,9 +393,16 @@ class _Reader:
                 _require(token == ",")
                 self.i += 1
         self.i += 1
-        if stream and (container or not count):
-            self.batch(path, container)
-            return {} if mapping else []
+        if stream:
+            if container or not count:
+                self.batch(path, container)
+                container = {} if mapping else []
+            # A consumer can retain compact typed rows when a later header
+            # check still needs the collection. Otherwise keep the same
+            # empty placeholder for a streamed object or array.
+            finish = getattr(self.batch, "finish_collection", None)
+            if finish is not None:
+                return finish(path, container)
         return container
 
 

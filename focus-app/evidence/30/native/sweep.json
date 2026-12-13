@@ -1,0 +1,360 @@
+{
+  "commit": "567eb50c459f9336a71efe071cd69c9abf5e8b3d",
+  "dirty": true,
+  "files": {
+    "evidence/30/native/sweep.py": "54a4758405b468aae3b2e893f533699a20c10e2af0ba16cd21190f8b107bca01",
+    "focus/engine/crew_selection.py": "1589fb219449d22d360a3af8335927612885263d2efb6d38a2dc55594ec6da6a",
+    "focus/engine/ledger.py": "a982f2c49db41e4b53e2909dd80ece61fcb35282ddbfb41414191cbeeb20de91",
+    "focus/engine/max/optimizer/slots.py": "0d08b4b4d66f635177297e33f6bf9ea967b42aa0be2448276132aa7a923cf547",
+    "native/Cargo.lock": "ee2f053f5b12207effd2124b27614d9034ac3b9595338e42bc425ac2421b1c34",
+    "native/Cargo.toml": "e27c7686cd883ffbb598cb0553f120637b005ba46f0f3f7acb643015d6461291",
+    "native/src/lib.rs": "7aa9bf54e81be9ba2e5de02fe0b75b0332c31f2f863e17295868806c5277832d",
+    "native/src/sweep.rs": "8bdf1479cb8de9b4b7efaf7a25087a3da46306c26045ca5a7a6a6ecdbd49f911",
+    "native/src/tokens.rs": "599d4d47115b8100491cd0b0e0c36f83222d73396958fc2000e5f4b3546c07e8",
+    "tests/native/test_ledger.py": "f66b50f523ecf32e38f037d2c0ecebf5b409f67a98b7c6476dda7c230e86d58b",
+    "tests/native/test_sweep.py": "cc183efe885d1bc9222f3c1c244da638d1f544f52c9a19dd11979db3115a2f37"
+  },
+  "hardware": {
+    "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "packages": {
+      "Flask": "3.1.3",
+      "Jinja2": "3.1.6",
+      "MarkupSafe": "3.0.4",
+      "PyYAML": "6.0.4",
+      "Pygments": "2.21.0",
+      "Werkzeug": "3.1.9",
+      "blinker": "1.9.0",
+      "click": "8.5.1",
+      "greenlet": "3.5.6",
+      "hypothesis": "6.173.2",
+      "iniconfig": "2.3.1",
+      "itsdangerous": "2.2.0",
+      "ortools": null,
+      "packaging": "26.4",
+      "playwright": "1.66.0",
+      "pluggy": "1.7.0",
+      "pycryptodome": "4.7.0",
+      "pymssql": "2.4.7",
+      "pytest": "9.2.0",
+      "ruff": "0.17.7",
+      "sortedcontainers": "2.4.0",
+      "teradatasql": "20.0.0.76",
+      "tzdata": "2026.6",
+      "waitress": "3.0.2"
+    },
+    "packages_sha": "1a7fcbf8ea90d24dbe90bd4aaa1ce4d9aff8ecc7a57d066c1dcd0c117f9bf15d",
+    "python": "3.12.14",
+    "ram_bytes": 17179869184,
+    "ram_gb": 16,
+    "vcpu": 4
+  },
+  "ledger": [
+    {
+      "fallbacks": 0,
+      "operations": 450,
+      "results": {
+        "insert_ok": 47,
+        "insert_rejected": 114,
+        "remove_ok": 63,
+        "remove_rejected": 9,
+        "search_ok": 42,
+        "search_rejected": 91,
+        "swap_ok": 30,
+        "swap_rejected": 54
+      },
+      "seed": 2601027,
+      "sweep_calls": {
+        "cap_gate": 12,
+        "rust": 71
+      }
+    },
+    {
+      "fallbacks": 0,
+      "operations": 450,
+      "results": {
+        "insert_ok": 44,
+        "insert_rejected": 99,
+        "remove_ok": 66,
+        "remove_rejected": 17,
+        "search_ok": 34,
+        "search_rejected": 78,
+        "swap_ok": 38,
+        "swap_rejected": 74
+      },
+      "seed": 130019,
+      "sweep_calls": {
+        "cap_gate": 15,
+        "rust": 62
+      }
+    },
+    {
+      "fallbacks": 0,
+      "operations": 450,
+      "results": {
+        "insert_ok": 46,
+        "insert_rejected": 135,
+        "remove_ok": 64,
+        "remove_rejected": 9,
+        "search_ok": 36,
+        "search_rejected": 68,
+        "swap_ok": 28,
+        "swap_rejected": 64
+      },
+      "seed": 300146,
+      "sweep_calls": {
+        "cap_gate": 13,
+        "rust": 68
+      }
+    },
+    {
+      "fallbacks": 0,
+      "operations": 450,
+      "results": {
+        "insert_ok": 56,
+        "insert_rejected": 84,
+        "remove_ok": 95,
+        "remove_rejected": 8,
+        "search_ok": 45,
+        "search_rejected": 75,
+        "swap_ok": 43,
+        "swap_rejected": 44
+      },
+      "seed": 1460450,
+      "sweep_calls": {
+        "cap_gate": 13,
+        "rust": 69
+      }
+    }
+  ],
+  "module_sha256": "03095421b06fa5c6f22585c6d36e7c175d0a9b7885ade58f35b2b34fb3fe8673",
+  "policy_sha": "632cbba60565bea856d166b912e199bcb1ca6de807977a1fbded61ddfe60c7da",
+  "process_peak_mb": 70,
+  "protocol": 3,
+  "python": "3.12.14",
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "scope": "Synthetic isolated _possible with precomputed eligibility and free intervals. Python ledger, crew and scheduler.",
+  "snapshot": "SNP-fa98ebf66d4c8ba97addf41926bd37b376f1973f248f0f665d1ac3ae78791c39",
+  "source_sha": "4a6939e45fec88a4085105db158946905bfaa4369b3b2c274ed41e3b5ef73ed5",
+  "timing": {
+    "fragmented_all": {
+      "input_cases": 256,
+      "output_sha256": "720327077fb82608466abfc4e3088f3e63b31a83a14299a097370480b5a016dd",
+      "samples": {
+        "python": {
+          "cpu_us": [
+            54953,
+            54105,
+            51163,
+            65267,
+            71750,
+            47944,
+            59059
+          ],
+          "elapsed_us": [
+            54954,
+            54105,
+            51164,
+            65267,
+            71750,
+            47959,
+            59069
+          ],
+          "median_cpu_us": 54953,
+          "median_elapsed_us": 54954
+        },
+        "trial": {
+          "calls_per_sample": {
+            "cap_gate": 13,
+            "rust": 243
+          },
+          "cpu_us": [
+            11178,
+            16313,
+            11778,
+            12155,
+            12201,
+            11613,
+            11978
+          ],
+          "elapsed_us": [
+            11179,
+            16313,
+            11780,
+            12214,
+            12223,
+            11615,
+            11979
+          ],
+          "median_cpu_us": 11978,
+          "median_elapsed_us": 11979
+        }
+      }
+    },
+    "fragmented_first": {
+      "input_cases": 256,
+      "output_sha256": "3f6bef123fe894436eeda1417312cdc02f2e7942b9442b8e2d7d8af6f8f5f1e3",
+      "samples": {
+        "python": {
+          "cpu_us": [
+            30745,
+            39983,
+            29503,
+            37511,
+            29833,
+            32426,
+            28280
+          ],
+          "elapsed_us": [
+            30784,
+            40507,
+            29504,
+            37514,
+            29834,
+            32433,
+            28281
+          ],
+          "median_cpu_us": 30745,
+          "median_elapsed_us": 30784
+        },
+        "trial": {
+          "calls_per_sample": {
+            "cap_gate": 13,
+            "rust": 243
+          },
+          "cpu_us": [
+            7134,
+            8513,
+            8195,
+            7783,
+            6756,
+            7164,
+            6048
+          ],
+          "elapsed_us": [
+            7175,
+            8558,
+            8297,
+            7785,
+            6758,
+            7167,
+            6051
+          ],
+          "median_cpu_us": 7164,
+          "median_elapsed_us": 7175
+        }
+      }
+    },
+    "minutes": 451,
+    "open_all": {
+      "input_cases": 256,
+      "output_sha256": "24e0b95f71ee81970c66f72fdc3a104aa7967aa39f8f6c8a413dcf6f85bb7e8d",
+      "samples": {
+        "python": {
+          "cpu_us": [
+            40830,
+            35126,
+            21073,
+            17503,
+            14579,
+            12326,
+            12821
+          ],
+          "elapsed_us": [
+            40969,
+            35394,
+            21073,
+            17559,
+            14611,
+            12327,
+            12822
+          ],
+          "median_cpu_us": 17503,
+          "median_elapsed_us": 17559
+        },
+        "trial": {
+          "calls_per_sample": {
+            "cap_gate": 7,
+            "rust": 249
+          },
+          "cpu_us": [
+            11568,
+            14202,
+            9931,
+            7169,
+            7077,
+            7751,
+            7878
+          ],
+          "elapsed_us": [
+            11568,
+            24845,
+            9933,
+            7170,
+            7078,
+            7752,
+            7879
+          ],
+          "median_cpu_us": 7878,
+          "median_elapsed_us": 7879
+        }
+      }
+    },
+    "open_first": {
+      "input_cases": 256,
+      "output_sha256": "0faa8aa89a5ca1c9aa5d7835c3327892c6eea751fb85fb6e68ce649db41c2ebc",
+      "samples": {
+        "python": {
+          "cpu_us": [
+            8966,
+            11063,
+            8186,
+            8147,
+            8364,
+            14746,
+            11716
+          ],
+          "elapsed_us": [
+            8970,
+            11064,
+            8187,
+            8148,
+            8366,
+            14748,
+            11717
+          ],
+          "median_cpu_us": 8966,
+          "median_elapsed_us": 8970
+        },
+        "trial": {
+          "calls_per_sample": {
+            "cap_gate": 7,
+            "rust": 249
+          },
+          "cpu_us": [
+            5513,
+            16619,
+            5349,
+            4587,
+            4704,
+            6166,
+            7130
+          ],
+          "elapsed_us": [
+            5515,
+            16620,
+            5350,
+            4589,
+            4707,
+            6169,
+            7132
+          ],
+          "median_cpu_us": 5513,
+          "median_elapsed_us": 5515
+        }
+      }
+    },
+    "people": 24,
+    "seed": 2601027
+  }
+}

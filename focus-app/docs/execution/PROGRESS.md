@@ -12,6 +12,8 @@ Continue in [FOCUS Ad Astra 6.3](https://github.com/JaredVogler2/FOCUS_Ad_Astra6
 
 ### Stage 30 in progress on December 13
 
+The [complete synthetic source](../../evidence/30/decoder/README.md) reached the scheduler on 50 aircraft at 867.554 seconds from the first pull. The 900 second target was missed before the first placement. Full-density FINAL, sealed replay and publication remain open. The [staging test](../../evidence/30/staging50/README.md) reached its original 4 GiB limit at block 32. Census streaming and [bounded verification](../../evidence/30/blocks/README.md) lower peak memory. The [Rust start sweep](../../evidence/30/native/SWEEP.md) passes differential operations in isolation.
+
 Six large V3 projection tables now stream rows. The [one-aircraft control](../../evidence/30/REPORT.md#fixture-memory-and-schedule-controls) retained the same 93,541-row proof with 64.1% fewer peak traced bytes during composition and hashing. Fixture snapshots at least 8 MiB use a checked gzip file. All eight disposable SQL Server tests passed, along with 93 focused tests. Randomized ledger controls agree across 1,800 Python operations. Native ledger parity and full-fleet memory and timing remain open.
 
 The [full 50-aircraft snapshot](../../evidence/30/snapshot50/README.md) now fits the 512 MiB cap at 374.87 MiB. Two encoders agree and all 47 blocks reconstruct. The earlier representation exceeded the limit at block 44. SQL recovery, frozen-plan coverage for missing evaluations, scoped performance reporting, crew parity and the reduced scoring study passed their focused tests. Stage 30 remains in progress pending the full pre-shift path.

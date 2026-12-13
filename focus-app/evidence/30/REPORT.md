@@ -37,6 +37,14 @@ The [47-frame experiment](snapshot50/README.md) measured the entire 375,000-job 
 
 The [new quality checks](quality/README.md) matched the original admission facts and reduced function calls on a single dense aircraft. [Crew and slot search trials](exact3/results.json) matched decisions across alternating pairs on the same 7,500-job input. Median elapsed first decoder time moved from 0.865 to 0.570 seconds executable and from 3.861 to 3.068 seconds forecast. These are isolated decoder passes without economic redispatch, validation or publication.
 
+### Whole-fleet solver input
+
+The clean [in-memory scheduling diagnostic](decoder/README.md) built the whole 375,000-job snapshot in 815.931 seconds from first pull. It accounted for all jobs and matched the V3 digest. The executable engine received 691,165 phases and 1,194,604 edges after fixture cleanup. The first decode began outside the 900 second window. The test bypasses source sealing, storage and publication. It cannot establish end-to-end performance.
+
+A separate [4 GiB staging trial](staging50/README.md) failed at the original dictionary verifier on block 32. The [revised block verifier](blocks/README.md) independently passed all 47 frames at 688 MiB peak RSS. The full typed staging read needs additional memory to retain job and constraint facts. Its census now builds immutable typed rows in batches.
+
+The [Rust interval sweep](native/SWEEP.md) agreed with exhaustive Python across 1,800 ledger operations. Python still performs qualification, booking and final validation. The trial is restricted to differential and timing tests.
+
 ### Fixture memory and schedule controls
 
 [Three alternating pairs and a separate allocation pair](projections/results.json) used one synthetic 7,500-job cut forced into the shared format. Both paths hashed 93,541 rows in 35 tables identically. V3 now streams jobs, edges, phases, role demands, requirements and rework links. Other providers still retain rows. Peak additional traced Python allocations for composing and hashing fell from 77,445,853 to 27,799,036 bytes. Median elapsed times were 2.669 and 2.737 seconds. Insertion, replay, full process RSS and SQL timing are outside this comparison. Run `PYTHONHASHSEED=42 .venv/bin/python -B evidence/30/projections/compare.py` in a checkout containing commit `1968100`.

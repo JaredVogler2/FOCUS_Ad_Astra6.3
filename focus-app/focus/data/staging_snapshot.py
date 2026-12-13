@@ -75,6 +75,30 @@ class _Job:
 
 
 @dataclass(frozen=True, slots=True)
+class _CensusRow:
+    """Compact wire facts before the later site and program fields bind the job key."""
+
+    line: int
+    soi: str
+    job_id: str
+    disposition: str
+    reasons: tuple[str, ...]
+    executable_only: tuple[str, ...]
+    conditional: tuple[str, ...]
+    team: str | None
+    station: str | None
+    earliest: datetime | None
+    actual_start: datetime | None
+    actual_complete: datetime | None
+
+    def __getitem__(self, name):
+        # Keep the shared snapshot header and manifest census checks intact.
+        if name in ("line", "job_id", "disposition"):
+            return getattr(self, name)
+        raise KeyError(name)
+
+
+@dataclass(frozen=True, slots=True)
 class _Census:
     lines: tuple[int, ...]
     by_id: Mapping[str, _Job]
@@ -313,25 +337,27 @@ def _census(body, batches=None):
     jobs, index, completed = {}, {}, set()
     for index_in_cut, item in enumerate(data["jobs"]):
         if batches is not None:
-            # Drop the raw row as soon as its typed equivalent is assembled.
+            if type(item) is not _CensusRow:
+                raise SqlError(_REBUILD)
             data["jobs"][index_in_cut] = None
-            batches.share(item)
-        line, soi = item.pop("line"), item.pop("soi")
+        else:
+            item = _convert(item, _CensusRow, True)
+        line, soi = item.line, item.soi
         key = JobKey(body["site"], body["program"], line, soi, None, None, None, None)
-        if key.id != item["job_id"] or (line, soi) in index:
+        if key.id != item.job_id or (line, soi) in index:
             raise SqlError(_REBUILD)
         row = _Job(
             key,
-            item["job_id"],
-            item["disposition"],
-            _convert(item["reasons"], tuple[str, ...], True),
-            _convert(item["executable_only"], tuple[str, ...], True),
-            _convert(item["conditional"], tuple[str, ...], True),
-            _convert(item["team"], str | None, True),
-            _convert(item["station"], str | None, True),
-            _convert(item["earliest"], datetime | None, True),
-            _convert(item["actual_start"], datetime | None, True),
-            _convert(item["actual_complete"], datetime | None, True),
+            item.job_id,
+            item.disposition,
+            item.reasons,
+            item.executable_only,
+            item.conditional,
+            item.team,
+            item.station,
+            item.earliest,
+            item.actual_start,
+            item.actual_complete,
         )
         jobs[row.job_id] = row
         index[line, soi] = row.job_id
@@ -411,6 +437,7 @@ def _sections(data, policy):
 # Additional admission-only indexes and diagnostics are still verified by the
 # decoder, but do not participate in READBACK and need not be kept resident.
 _BATCH_SCHEMA = {
+    ("census", "jobs"): tuple[_CensusRow, ...],
     ("sections", "graph", "edges"): tuple[Edge, ...],
     ("sections", "graph", "release_milestones"): tuple[ReleaseMilestone, ...],
     ("sections", "graph", "rework_links"): tuple[ReworkLink, ...],
@@ -453,27 +480,41 @@ class _StagerBatches:
         self.values = {}
         self.identities = {}
         self.labels = {}
+        self.evidence = {}
+        self.resources = {}
+        self.windows = {}
+        self.counts = {}
 
     def _string(self, value):
         # Preserve identifiers byte for byte. Reuse endpoints across the edge
         # graph, phases, inspections, durations, rework, and census. Never
         # index the unique edge ids. Bound the other string cache.
+        if type(value) is not str:
+            return value
         if len(value) == 68 and value.startswith(("JOB-", "PHS-", "REL-")):
             return self.identities.setdefault(value, value)
-        if len(value) <= 80 and not value.startswith("EDG-"):
-            if len(self.labels) < 16384:
-                return self.labels.setdefault(value, value)
-            return self.labels.get(value, value)
-        return value
+        if len(value) > 80 or value.startswith("EDG-"):
+            return value
+        # Repeated dataset digests and roster IDs occur across collections.
+        # A full pool of descriptive labels must not prevent their reuse.
+        if len(value) == 64 or value.startswith(("RUN-", "DS-")):
+            pool = self.evidence
+        elif value.startswith(("PER-", "POOL-")):
+            pool = self.resources
+        else:
+            pool = self.labels
+        if len(pool) < 16384:
+            return pool.setdefault(value, value)
+        return pool.get(value, value)
 
     def share(self, value):
         if type(value) is str:
             return self._string(value)
         if type(value) is dict:
             for k, v in value.items():
-                # Every duration source hash is job-specific. Caching these
-                # would displace evidence digests shared by whole datasets.
-                if k != "source_hash":
+                # High-cardinality values must not exhaust label pools
+                # before the later crew, roster and quality collections.
+                if k not in {"source_hash", "availability_id", "soi", "native_id", "label"}:
                     value[k] = self.share(v)
         elif type(value) is list:
             for i, v in enumerate(value):
@@ -481,16 +522,58 @@ class _StagerBatches:
         return value
 
     def __call__(self, path, batch):
+        # Always validate the complete batch, even on repeated values. The
+        # declared wire types reject bool-as-int and freeze nested containers
+        # before either structured key is compared.
         typed = _convert(self.share(batch), _BATCH_SCHEMA[path], True)
         name = path[-1]
         if isinstance(typed, tuple):
+            if name == "member_rows":
+                typed = (self._member(row) for row in typed)
             self.values.setdefault(name, []).extend(typed)
         else:
             values = self.values.setdefault(name, {})
             for ident, row in typed.items():
                 if ident in values:
                     raise SqlError(_REBUILD)
+                if name == "triggers":
+                    row = self._trigger(row)
                 values[self._string(ident)] = row
+
+    def _member(self, row):
+        windows = row.regular_windows
+        if len(windows) > 32:
+            return row
+        # The full tuple, not just the shift or team, includes every break
+        # and exception for this individual.
+        if len(self.windows) < 4096:
+            shared = self.windows.setdefault(windows, windows)
+        else:
+            shared = self.windows.get(windows, windows)
+        return row if shared is windows else replace(row, regular_windows=shared)
+
+    def _trigger(self, row):
+        counts = row.raw_counts
+        if len(counts) > 32 or any(len(key) > 128 for key in counts):
+            return row
+        # Include every named column in order, preserving zero, missing and
+        # explicit null as distinct facts. Never pool the per-job evidence.
+        key = tuple(counts.items())
+        if len(self.counts) < 4096:
+            shared = self.counts.setdefault(key, counts)
+        else:
+            shared = self.counts.get(key, counts)
+        return row if shared is counts else replace(row, raw_counts=shared)
+
+    def finish_collection(self, path, empty):
+        self.labels.clear()
+        self.windows.clear()
+        self.counts.clear()
+        if path == ("census", "jobs"):
+            # _validate checks the ordered lines, identity uniqueness and
+            # dispositions over these rows before _census consumes them.
+            return self.values.pop("jobs")
+        return empty
 
     def _take(self, name):
         value = self.values.pop(name)
@@ -498,7 +581,8 @@ class _StagerBatches:
 
     def sections(self, data, policy):
         # Require even an empty collection to have passed its type check.
-        if len(self.values) != len(self.paths) or data["pools"]["book"].keys() != {
+        expected = {path[-1] for path in self.paths if path[0] == "sections"}
+        if self.values.keys() != expected or data["pools"]["book"].keys() != {
             "pool_rows",
             "member_rows",
         }:
