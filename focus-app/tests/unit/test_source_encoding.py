@@ -95,3 +95,10 @@ def test_conversion_cache_respects_timestamp_semantics_width_nulls_and_types():
     ):
         with pytest.raises(SourceValueError):
             convert(sql_type, value, False, column="K")
+
+
+@pytest.mark.parametrize("opening,closing", [(b"[", b"]"), (b'{"k":', b"}")])
+def test_deep_nesting_stays_a_decode_failure(opening, closing):
+    with pytest.raises(CodecError, match="INVALID_JSON"):
+        strict_loads(opening * 4096 + b"0" + closing * 4096)
+    assert strict_loads(b'{"key":"valid"}') == {"key": "valid"}

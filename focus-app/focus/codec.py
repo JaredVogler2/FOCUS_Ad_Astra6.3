@@ -112,7 +112,9 @@ def strict_loads(data: str | bytes) -> Any:
             )
         value = decoder.decode(data)
         # A valid UTF-8 input can introduce lone surrogates only via JSON escapes.
-        if "\\u" in data:
+        # Nested documents also need the original recursive depth check.
+        # CPython's C decoder can accept deeper inputs than the typed readers.
+        if "\\u" in data or data.find("[", 1) >= 0 or data.find("{", 1) >= 0:
             _check_strings(value)
         return value
     except CodecError:
