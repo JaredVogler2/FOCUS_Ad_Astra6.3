@@ -32,6 +32,9 @@ from focus.validation.decode import CandidateDecodeError
 from focus.validation.publication import _MAX_BYTES, _decode, _findings
 from focus.valuation.priority import unit_tiers
 
+# Only new publications change format. Replay selects the stored version.
+_GRAPH_REFERENCE_JOBS = 20_000
+
 
 def obligation_dates(snapshot) -> tuple[date, ...]:
     """Use shift start dates, including overnight duty, at the site's local cutoff."""
@@ -90,9 +93,10 @@ def _plan_document(candidate, snapshot, tiers, incumbent):
     grading = snapshot.grading_policy if executable else None
     prior = snapshot.sections["incumbent"][candidate.purpose]
     drafts = goal_drafts(candidate, snapshot, tiers)
+    version = 2 if len(candidate.dispositions) >= _GRAPH_REFERENCE_JOBS else 1
     return {
-        **lineage(snapshot, snapshot.policy, candidate.purpose),
-        "publication_version": 1,
+        **lineage(snapshot, snapshot.policy, candidate.purpose, version=version),
+        "publication_version": version,
         "plan": candidate,
         "worker_run_id": worker,
         "prior_plan_id": prior,

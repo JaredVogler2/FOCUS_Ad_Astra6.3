@@ -6801,6 +6801,10 @@
         "docs/reports/README.md",
         "evidence/30/",
         "evidence/30/REPORT.md",
+        "evidence/30/artifact/README.md",
+        "evidence/30/artifact/forecast.json",
+        "evidence/30/artifact/profile.py",
+        "evidence/30/artifact/results.json",
         "evidence/30/blocks/README.md",
         "evidence/30/blocks/after.jsonl",
         "evidence/30/blocks/before.jsonl",
@@ -6873,6 +6877,7 @@
         "evidence/30/staging50/before.jsonl",
         "evidence/30/staging50/ownerV350.py",
         "evidence/30/staging50/typed50.py",
+        "evidence/30/staging50/verified.jsonl",
         "evidence/30/template/100/python-solver.json",
         "evidence/30/template/100/python-solver.md",
         "evidence/30/template/100/python.json",
@@ -6933,6 +6938,7 @@
         "focus/pipeline_cli.py",
         "focus/pipeline_schedule.py",
         "focus/pipeline_source.py",
+        "focus/publication/serializer.py",
         "focus/sim/db.py",
         "focus/sim/engine.py",
         "focus/sim/execute.py",
@@ -6948,8 +6954,10 @@
         "focus/simulation/budget_study.py",
         "focus/simulation/scheduler_benchmark.py",
         "focus/timebase.py",
+        "focus/validation/bindings.py",
         "focus/validation/dispatch.py",
         "focus/validation/input.py",
+        "focus/validation/publication.py",
         "focus/web/api.py",
         "focus/web/operations.py",
         "focus/web/performance_api.py",
@@ -6980,9 +6988,11 @@
         "tests/integration/test_api_registry.py",
         "tests/integration/test_dense_staging.py",
         "tests/integration/test_fleet_simulation.py",
+        "tests/integration/test_graph_publication.py",
         "tests/integration/test_no_artifact_decode.py",
         "tests/integration/test_performance_obligations.py",
         "tests/integration/test_pipeline_ci.py",
+        "tests/integration/test_publication_sql.py",
         "tests/integration/test_search_budget.py",
         "tests/integration/test_search_split.py",
         "tests/integration/test_sim_api.py",
@@ -7253,6 +7263,34 @@
           "observed": "All six matched",
           "evidence": "evidence/30/chunks/results.json",
           "pass": true
+        },
+        {
+          "case": "Complete typed V3 rehearsal under 4 GiB",
+          "expected": "All frame hashes, 375000 jobs and full typed counts within 4 GiB",
+          "observed": "47 blocks verified, 3407828 KiB peak RSS",
+          "evidence": "evidence/30/staging50/verified.jsonl",
+          "pass": true
+        },
+        {
+          "case": "Complete typed V3 rehearsal timing",
+          "expected": "Staging within 120 seconds",
+          "observed": "Hydration alone 1054.691 seconds, no publication or seal",
+          "evidence": "evidence/30/staging50/README.md",
+          "pass": false
+        },
+        {
+          "case": "Graph reference integrity and replay",
+          "expected": "All publication checks on V1 and V2, including missing rows and changed evidence",
+          "observed": "120 passed, 8 separate SQL checks passed",
+          "evidence": "tests/integration/test_graph_publication.py",
+          "pass": true
+        },
+        {
+          "case": "Dense artifact diagnosis",
+          "expected": "Independent typed round-trip for single neutral synthetic proposal per purpose",
+          "observed": "PATH and FINAL valid. Framed forecast candidate and publication retained exact logical bytes in isolated trial",
+          "evidence": "evidence/30/artifact/README.md",
+          "pass": true
         }
       ],
       "commands": [
@@ -7435,10 +7473,31 @@
         {
           "cmd": "ruff check .",
           "exit": 0
+        },
+        {
+          "cmd": "ulimit -v 4194304 && PYTHONPATH=. python -B evidence/30/staging50/typed50.py /tmp/ownerV350.wire (d77b36b)",
+          "exit": 0
+        },
+        {
+          "cmd": "python evidence/30/artifact/profile.py <d77b36b>/focus-app [EXECUTABLE or FORECAST]",
+          "exit": 0
+        },
+        {
+          "cmd": "pytest -q tests/integration/test_{graph_publication,publication_serializer,publication_snapshot,publication_service,publication_projections,validation_artifact}.py",
+          "exit": 0
+        },
+        {
+          "cmd": "pytest -q -m sqlserver tests/integration/test_{snapshot_sql_chunks,snapshot_projection_sql,publication_sql}.py (disposable SQL Server)",
+          "exit": 0
+        },
+        {
+          "cmd": "ruff check . && ruff format --check focus tools tests && python tools/check_imports.py",
+          "exit": 0
         }
       ],
       "evidence": [
         "evidence/30/REPORT.md",
+        "evidence/30/artifact/",
         "evidence/30/blocks/",
         "evidence/30/chunks/",
         "evidence/30/decoder/",
@@ -7467,6 +7526,7 @@
         "evidence/30/snapshot50/typed30paths.json",
         "evidence/30/sql-1.json",
         "evidence/30/staging50/",
+        "evidence/30/staging50/verified.jsonl",
         "evidence/30/template/",
         "evidence/30/template/51/"
       ],

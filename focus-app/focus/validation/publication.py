@@ -5,12 +5,13 @@ from __future__ import annotations
 from dataclasses import fields
 from hashlib import sha256
 
-from focus.codec import _convert, canonical_chunks, strict_loads
+from focus.codec import _convert, canonical_chunks, require_hashes, strict_loads
 from focus.contracts.planning import CandidatePlan, FrozenGoal, ValidationReceipt, ValidationViolation
 from focus.contracts.runs import EvidenceRef
 from focus.data.incumbent_lookup import IncumbentPlan
 from focus.ids import digest_id
 from focus.validation.bindings import (
+    GRAPH_FIELDS,
     ArtifactBindings,
     artifact_bytes,
     draft_matches,
@@ -91,11 +92,28 @@ def _decode(raw, expected):
         if (
             doc.keys() != _PUBLICATION_FIELDS
             or type(doc["publication_version"]) is not int
-            or doc["publication_version"] != 1
+            or doc["publication_version"] not in (1, 2)
             or type(doc["goal_drafts"]) is not list
             or type(doc["labels"]) is not dict
         ):
             raise CandidateDecodeError("ARTIFACT_UNDECODABLE")
+        for field in GRAPH_FIELDS:
+            item = doc[field]
+            if doc["publication_version"] == 1:
+                if type(item) is not list:
+                    raise CandidateDecodeError("ARTIFACT_UNDECODABLE")
+            elif (
+                type(item) is not dict
+                or item.keys() != {"count", "sha256"}
+                or type(item["count"]) is not int
+                or not 0 <= item["count"] < 2**63
+            ):
+                raise CandidateDecodeError("ARTIFACT_UNDECODABLE")
+            else:
+                try:
+                    require_hashes(item["sha256"])
+                except ValueError:
+                    raise CandidateDecodeError("ARTIFACT_UNDECODABLE") from None
     else:
         required = _REQUIRED_FIELDS | {"goals"}
         if (
@@ -147,7 +165,10 @@ def _findings(doc, malformed, received_sha, expected, snapshot, policy, incumben
         violation("PURPOSE_NOT_PUBLISHABLE", "purpose")
     if "path" in doc["plan"].receipt:
         violation("PATH_NOT_PUBLISHABLE", "plan.receipt.path")
-    facts = lineage(snapshot, policy, expected.purpose)
+    # The trusted snapshot is the only graph authority. This runs independently
+    # on the application cut and on the stager's typed readback, even for an
+    # artifact with a new, internally consistent outer hash.
+    facts = lineage(snapshot, policy, expected.purpose, version=doc.get("publication_version", 1))
     for field, code in _LINEAGE_CODES.items():
         source = facts[field]
         # Wire equality avoids treating true, 1 and a numeric string as aliases.

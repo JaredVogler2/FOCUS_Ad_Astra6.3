@@ -6,6 +6,12 @@ The [initial read](before.jsonl) exhausted its 4 GiB process address space in th
 
 The revised reader converts census jobs to immutable typed rows in bounded batches. It binds aircraft and job identity after the site and program arrive, checks the census against the manifest in the sealed path and releases individual temporary rows during indexing. It shares exact strings by value and reuses only validated equal regular windows and inspection counts. Distinct individual authorization and evidence remain separate. See [batch tests](../../../tests/unit/test_stager_batches.py) and [proof comparison](../../../tests/integration/test_dense_staging.py). The [block verifier](../blocks/README.md) also reduces temporary allocations.
 
+## First successful full read
+
+At `d77b36b`, the [typed replay](verified.jsonl) verified all 47 blocks within the same 4 GiB address space. Peak RSS was 3,407,828 KiB (3.25 GiB). Counts include 375,000 jobs, 270,000 open jobs, 1,194,604 edges, 150,000 rework links, 691,165 phases and 2,886 people. The reconstructed wire and logical hashes match the independent block experiment.
+
+Hydration took 1,054.691 seconds. The script took 1,058.807 seconds including startup and final checks, with 1,005.770 seconds of CPU. Block unpacking took 202.121 seconds and typed batches took 618.657 seconds. The remaining time includes parsing and indexing. This single read exceeds both the 120 second staging allocation and the entire 900 second cycle. The memory result applies only to this reader. The stager must also validate a publication against the sealed cut.
+
 ## Reproduce
 
 Run in a disposable Linux environment. Use [snapshot generation](../snapshot50/README.md#reproduce) with a fresh `folder=/tmp/measure30` to generate the 47 frames. Ensure the destination `/tmp/ownerV350.wire` does not exist. The script refuses to overwrite an existing destination. Use the application directory as the working directory.

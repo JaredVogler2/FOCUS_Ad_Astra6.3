@@ -1,0 +1,671 @@
+{
+  "address_space_limit_bytes": 1073741824,
+  "aircraft": 1,
+  "base": "d77b36bbfd6d2e6f8ece6a2d2bfb76e4ecf9b6b1",
+  "compact": [
+    {
+      "VmHWM_KiB": 13524,
+      "VmPeak_KiB": 39940,
+      "VmRSS_KiB": 13524,
+      "VmSize_KiB": 39940,
+      "cpu_s": 0.001,
+      "elapsed_s": 0.001,
+      "stage": "start"
+    },
+    {
+      "VmHWM_KiB": 372232,
+      "VmPeak_KiB": 408220,
+      "VmRSS_KiB": 237220,
+      "VmSize_KiB": 273048,
+      "cpu_s": 13.794,
+      "elapsed_s": 17.241,
+      "encode_cpu_s": 1.552,
+      "exact_roundtrip": true,
+      "expand_cpu_s": 0.722,
+      "framed_bytes": 2166307,
+      "framed_gzip_bytes": 1662924,
+      "framed_sha": "599e86a19a4fdf5f5ce192534327bda8e451199b5e79da773c0abb9564979c91",
+      "frames": 1,
+      "gzip_bytes": 2742441,
+      "logical_bytes": 13925192,
+      "logical_sha": "532e18ab0e4f23bbc07adac87c955e6fceb3a5e69be48e39a2543057d8bf2b7c",
+      "stage": "unsigned_candidate"
+    },
+    {
+      "VmHWM_KiB": 372232,
+      "VmPeak_KiB": 408220,
+      "VmRSS_KiB": 193516,
+      "VmSize_KiB": 219460,
+      "cpu_s": 22.999,
+      "elapsed_s": 28.834,
+      "graph_declarations": {
+        "hard_edges": {
+          "count": 23846,
+          "sha256": "570f150e2859716148f12ada39568a177cd0ea23d1f6f1b495bc47571da9fadb"
+        },
+        "rework_links": {
+          "count": 3000,
+          "sha256": "dc1191ab3729b3162cd12be47812c9ed4ebdb22bb5811edafba0d2fe6744399f"
+        }
+      },
+      "raw_bytes": 41641544,
+      "sha": "ace4c0bfa239e768617ca1a401fb1d6f5bfd3a5a03f15d33a687a7118dbed647",
+      "stage": "v1_graph"
+    },
+    {
+      "VmHWM_KiB": 372232,
+      "VmPeak_KiB": 408220,
+      "VmRSS_KiB": 163216,
+      "VmSize_KiB": 193600,
+      "cpu_s": 27.39,
+      "elapsed_s": 34.118,
+      "encode_cpu_s": 2.062,
+      "exact_roundtrip": true,
+      "expand_cpu_s": 0.809,
+      "framed_bytes": 2720779,
+      "framed_gzip_bytes": 2088079,
+      "framed_sha": "d88a6763eddd3939103d544130bf3484207077b354230acf3fb6ced2b7bc9f61",
+      "frames": 1,
+      "gzip_bytes": 3806326,
+      "logical_bytes": 17901444,
+      "logical_sha": "c2d980dfb2c307e1aab87450fb40f0686cfb1fdbe848d0ee0e6eb0691e1467a4",
+      "stage": "graph_bound_document"
+    }
+  ],
+  "machine": "x86_64",
+  "published": false,
+  "purpose": "FORECAST",
+  "python": "3.12.14",
+  "reader": [
+    {
+      "VmHWM_KiB": 13524,
+      "VmPeak_KiB": 39940,
+      "VmRSS_KiB": 13524,
+      "VmSize_KiB": 39940,
+      "cpu_s": 0.003,
+      "elapsed_s": 0.003,
+      "stage": "start"
+    },
+    {
+      "VmHWM_KiB": 65296,
+      "VmPeak_KiB": 91328,
+      "VmRSS_KiB": 65296,
+      "VmSize_KiB": 91328,
+      "cpu_s": 1.175,
+      "elapsed_s": 1.443,
+      "raw_bytes": 41641544,
+      "sha": "ace4c0bfa239e768617ca1a401fb1d6f5bfd3a5a03f15d33a687a7118dbed647",
+      "stage": "raw"
+    },
+    {
+      "VmHWM_KiB": 65296,
+      "VmPeak_KiB": 91328,
+      "VmRSS_KiB": 65296,
+      "VmSize_KiB": 91328,
+      "cpu_s": 1.175,
+      "elapsed_s": 1.462,
+      "stage": "strict_loads_enter"
+    },
+    {
+      "VmHWM_KiB": 214396,
+      "VmPeak_KiB": 241148,
+      "VmRSS_KiB": 173484,
+      "VmSize_KiB": 200072,
+      "cpu_s": 2.774,
+      "elapsed_s": 3.136,
+      "stage": "strict_loads_exit"
+    },
+    {
+      "VmHWM_KiB": 214396,
+      "VmPeak_KiB": 241148,
+      "VmRSS_KiB": 173484,
+      "VmSize_KiB": 200072,
+      "cpu_s": 2.778,
+      "elapsed_s": 3.14,
+      "stage": "decode_candidate_object_enter"
+    },
+    {
+      "VmHWM_KiB": 214396,
+      "VmPeak_KiB": 241148,
+      "VmRSS_KiB": 183712,
+      "VmSize_KiB": 210456,
+      "cpu_s": 5.051,
+      "elapsed_s": 5.54,
+      "stage": "CandidatePlan_enter"
+    },
+    {
+      "VmHWM_KiB": 214396,
+      "VmPeak_KiB": 241148,
+      "VmRSS_KiB": 186928,
+      "VmSize_KiB": 213160,
+      "cpu_s": 5.889,
+      "elapsed_s": 6.589,
+      "stage": "CandidatePlan_exit"
+    },
+    {
+      "VmHWM_KiB": 214396,
+      "VmPeak_KiB": 241148,
+      "VmRSS_KiB": 186928,
+      "VmSize_KiB": 213160,
+      "cpu_s": 5.892,
+      "elapsed_s": 6.591,
+      "stage": "decode_candidate_object_exit"
+    },
+    {
+      "VmHWM_KiB": 214396,
+      "VmPeak_KiB": 241148,
+      "VmRSS_KiB": 186964,
+      "VmSize_KiB": 213160,
+      "cpu_s": 6.231,
+      "elapsed_s": 7.007,
+      "stage": "_canonical_enter"
+    },
+    {
+      "VmHWM_KiB": 214396,
+      "VmPeak_KiB": 241148,
+      "VmRSS_KiB": 187056,
+      "VmSize_KiB": 213340,
+      "cpu_s": 7.911,
+      "elapsed_s": 8.981,
+      "stage": "_canonical_exit"
+    },
+    {
+      "VmHWM_KiB": 214396,
+      "VmPeak_KiB": 241148,
+      "VmRSS_KiB": 187060,
+      "VmSize_KiB": 213340,
+      "cpu_s": 7.973,
+      "elapsed_s": 9.063,
+      "stage": "document"
+    },
+    {
+      "VmHWM_KiB": 214396,
+      "VmPeak_KiB": 241148,
+      "VmRSS_KiB": 146392,
+      "VmSize_KiB": 172672,
+      "cpu_s": 8.077,
+      "elapsed_s": 9.185,
+      "stage": "decoded_only"
+    },
+    {
+      "VmHWM_KiB": 214396,
+      "VmPeak_KiB": 241148,
+      "VmRSS_KiB": 151128,
+      "VmSize_KiB": 177380,
+      "counts": {
+        "CommitmentResult": 0,
+        "PlanAircraftOutcome": 1,
+        "PlanAssignment": 7232,
+        "PlanCrewMember": 10166,
+        "PlanDuty": 10166,
+        "PlanJobDisposition": 7500
+      },
+      "cpu_s": 8.528,
+      "elapsed_s": 9.732,
+      "stage": "read_model"
+    },
+    {
+      "VmHWM_KiB": 214396,
+      "VmPeak_KiB": 241148,
+      "VmRSS_KiB": 164832,
+      "VmSize_KiB": 191012,
+      "cpu_s": 10.126,
+      "elapsed_s": 11.733,
+      "projection_digest": "4db0751af1f690b37e340d1e21026c6adf9aa1824fc4dab85ec90cc8d57f53bc",
+      "stage": "prepared_rows"
+    },
+    {
+      "VmHWM_KiB": 214396,
+      "VmPeak_KiB": 241148,
+      "VmRSS_KiB": 165036,
+      "VmSize_KiB": 191216,
+      "cpu_s": 12.103,
+      "drafted_goals": 0,
+      "elapsed_s": 14.293,
+      "fields_bytes": {
+        "artifact_type": 15,
+        "capability": 42,
+        "cs_facts": 3039,
+        "goal_drafts": 2,
+        "goal_hashes": 2,
+        "grading_policy_id": 4,
+        "grading_policy_sha": 4,
+        "hard_edges": 19435700,
+        "incumbent": 1894704,
+        "labels": 2077283,
+        "manifest_sha": 66,
+        "obligation_dates": 2,
+        "plan": 13925341,
+        "policy_id": 70,
+        "policy_sha": 66,
+        "prior_plan_id": 4,
+        "publication_version": 1,
+        "purpose": 10,
+        "rework_links": 4304581,
+        "scope": 23,
+        "source_run_id": 70,
+        "source_sha": 66,
+        "timezone": 18,
+        "worker_run_id": 70
+      },
+      "hard_edges": 23846,
+      "incumbent_bytes": {
+        "assignments": 1873231,
+        "id": 2,
+        "namespace": 14,
+        "origin": 9,
+        "policy_id": 70,
+        "policy_sha": 66,
+        "positions": 21133,
+        "previous_cutoff": 22,
+        "purpose": 10,
+        "scope": 23
+      },
+      "labels_bytes": {
+        "cutoff": 22,
+        "economics": 1227,
+        "jobs": 1039126,
+        "phases": 1030445,
+        "prior_lines": 2,
+        "synthetic": 6391
+      },
+      "rework_links": 3000,
+      "stage": "wire_breakdown"
+    },
+    {
+      "VmHWM_KiB": 263652,
+      "VmPeak_KiB": 290344,
+      "VmRSS_KiB": 209596,
+      "VmSize_KiB": 236068,
+      "candidate_bytes": {
+        "aircraft_outcomes": 1162,
+        "assignments": 18072096,
+        "commitment_results": 0,
+        "dispositions": 3491465,
+        "duties": 6192450,
+        "global_optimality_proven": 0,
+        "id": 109,
+        "mode": 51,
+        "objective_key": 1333,
+        "purpose": 49,
+        "receipt": 23542,
+        "sha": 105,
+        "snapshot_id": 109
+      },
+      "cpu_s": 19.82,
+      "document_bytes": {
+        "artifact_type": 54,
+        "capability": 361,
+        "cs_facts": 10539,
+        "goal_drafts": 56,
+        "goal_hashes": 56,
+        "grading_policy_id": 0,
+        "grading_policy_sha": 0,
+        "hard_edges": 42645302,
+        "incumbent": 4272517,
+        "labels": 6417608,
+        "manifest_sha": 105,
+        "obligation_dates": 56,
+        "plan": 27781079,
+        "policy_id": 109,
+        "policy_sha": 105,
+        "prior_plan_id": 0,
+        "publication_version": 0,
+        "purpose": 49,
+        "rework_links": 9263025,
+        "scope": 62,
+        "source_run_id": 109,
+        "source_sha": 105,
+        "timezone": 57,
+        "worker_run_id": 109
+      },
+      "elapsed_s": 23.881,
+      "incremental_bytes": {
+        "doc": 90393444,
+        "model": 18528214,
+        "prepared": 17329095
+      },
+      "stage": "estimate"
+    },
+    {
+      "VmHWM_KiB": 263652,
+      "VmPeak_KiB": 290344,
+      "VmRSS_KiB": 209612,
+      "VmSize_KiB": 236068,
+      "assignment_pool_distinct": 189,
+      "assignment_pool_objects": 7232,
+      "assignment_row_bytes": 128,
+      "cpu_s": 20.203,
+      "deferred_rows": 0,
+      "disposition_prototype_sha": "b08be588d9056df8b1a6651cf2111f6109f05a012b1949624ef88a1396abe558",
+      "disposition_row_bytes": 224,
+      "duty_person_distinct": 100,
+      "duty_person_objects": 10166,
+      "duty_row_bytes": 112,
+      "duty_timestamp_distinct": 2336,
+      "elapsed_s": 24.341,
+      "frozen_mapping_bytes": 2351521,
+      "frozen_mapping_row_bytes": 72,
+      "original_bytes": 3491521,
+      "stage": "representation"
+    }
+  ],
+  "search": "PROFILE_SINGLE_NEUTRAL",
+  "seed": 2601027,
+  "staged": false,
+  "synthetic": true,
+  "writer": [
+    {
+      "VmHWM_KiB": 13520,
+      "VmPeak_KiB": 39940,
+      "VmRSS_KiB": 13520,
+      "VmSize_KiB": 39940,
+      "cpu_s": 0.001,
+      "elapsed_s": 0.001,
+      "stage": "start"
+    },
+    {
+      "VmHWM_KiB": 29368,
+      "VmPeak_KiB": 55120,
+      "VmRSS_KiB": 29368,
+      "VmSize_KiB": 55120,
+      "cpu_s": 0.891,
+      "elapsed_s": 0.892,
+      "stage": "imports"
+    },
+    {
+      "VmHWM_KiB": 707240,
+      "VmPeak_KiB": 738708,
+      "VmRSS_KiB": 325120,
+      "VmSize_KiB": 351240,
+      "cpu_s": 76.854,
+      "elapsed_s": 81.962,
+      "jobs": 7500,
+      "snapshot": "SNP-3c6cf10c7e65579e774651eab4071a9a4378f909b764764e438ec8869eb6d49e",
+      "stage": "verified_replay",
+      "timings_ms": {
+        "acquire_admit": 55513,
+        "admission": 6792,
+        "capture": 4321,
+        "complete": 3564,
+        "fixture_setup": 861,
+        "projection_rows": 3735,
+        "readback": 1382,
+        "rebuild_and_verify": 24374,
+        "snapshot": 5612,
+        "store_snapshot": 24398,
+        "verify": 5060
+      }
+    },
+    {
+      "VmHWM_KiB": 707240,
+      "VmPeak_KiB": 738708,
+      "VmRSS_KiB": 325136,
+      "VmSize_KiB": 351240,
+      "cpu_s": 77.44,
+      "elapsed_s": 82.596,
+      "stage": "context"
+    },
+    {
+      "VmHWM_KiB": 707240,
+      "VmPeak_KiB": 738708,
+      "VmRSS_KiB": 325140,
+      "VmSize_KiB": 351240,
+      "cpu_s": 77.501,
+      "elapsed_s": 82.675,
+      "stage": "optimizer"
+    },
+    {
+      "VmHWM_KiB": 707240,
+      "VmPeak_KiB": 738708,
+      "VmRSS_KiB": 330976,
+      "VmSize_KiB": 357384,
+      "cpu_s": 80.381,
+      "deferred": 0,
+      "duties": 10166,
+      "elapsed_s": 85.807,
+      "placements": 11727,
+      "stage": "neutral"
+    },
+    {
+      "VmHWM_KiB": 707240,
+      "VmPeak_KiB": 738708,
+      "VmRSS_KiB": 331560,
+      "VmSize_KiB": 358408,
+      "breakdown": {
+        "CONDITIONAL": 5400,
+        "VERIFIED_COMPLETE": 2100
+      },
+      "cpu_s": 80.491,
+      "elapsed_s": 85.92,
+      "stage": "evaluation"
+    },
+    {
+      "VmHWM_KiB": 707240,
+      "VmPeak_KiB": 738708,
+      "VmRSS_KiB": 331564,
+      "VmSize_KiB": 358408,
+      "cpu_s": 80.492,
+      "elapsed_s": 85.921,
+      "stage": "_activities_enter"
+    },
+    {
+      "VmHWM_KiB": 707240,
+      "VmPeak_KiB": 738708,
+      "VmRSS_KiB": 337136,
+      "VmSize_KiB": 363528,
+      "cpu_s": 81.174,
+      "elapsed_s": 86.612,
+      "stage": "_activities_exit"
+    },
+    {
+      "VmHWM_KiB": 707240,
+      "VmPeak_KiB": 738708,
+      "VmRSS_KiB": 338080,
+      "VmSize_KiB": 364552,
+      "cpu_s": 81.195,
+      "elapsed_s": 86.633,
+      "stage": "_digest_enter"
+    },
+    {
+      "VmHWM_KiB": 707240,
+      "VmPeak_KiB": 738708,
+      "VmRSS_KiB": 338624,
+      "VmSize_KiB": 365576,
+      "cpu_s": 81.584,
+      "elapsed_s": 87.023,
+      "stage": "_digest_exit"
+    },
+    {
+      "VmHWM_KiB": 707240,
+      "VmPeak_KiB": 738708,
+      "VmRSS_KiB": 338624,
+      "VmSize_KiB": 365576,
+      "cpu_s": 81.585,
+      "elapsed_s": 87.024,
+      "stage": "content_sha256_enter"
+    },
+    {
+      "VmHWM_KiB": 707240,
+      "VmPeak_KiB": 738708,
+      "VmRSS_KiB": 338852,
+      "VmSize_KiB": 365576,
+      "cpu_s": 82.042,
+      "elapsed_s": 87.499,
+      "stage": "content_sha256_exit"
+    },
+    {
+      "VmHWM_KiB": 707240,
+      "VmPeak_KiB": 738708,
+      "VmRSS_KiB": 338852,
+      "VmSize_KiB": 365576,
+      "cpu_s": 82.044,
+      "elapsed_s": 87.501,
+      "stage": "CandidatePlan_enter"
+    },
+    {
+      "VmHWM_KiB": 707240,
+      "VmPeak_KiB": 738708,
+      "VmRSS_KiB": 339928,
+      "VmSize_KiB": 366600,
+      "cpu_s": 82.983,
+      "elapsed_s": 88.467,
+      "stage": "CandidatePlan_exit"
+    },
+    {
+      "VmHWM_KiB": 707240,
+      "VmPeak_KiB": 738708,
+      "VmRSS_KiB": 352236,
+      "VmSize_KiB": 378888,
+      "checks": 14,
+      "cpu_s": 84.382,
+      "elapsed_s": 89.878,
+      "required_skips": 0,
+      "stage": "path_validation",
+      "violations": 0
+    },
+    {
+      "VmHWM_KiB": 707240,
+      "VmPeak_KiB": 738708,
+      "VmRSS_KiB": 352240,
+      "VmSize_KiB": 378888,
+      "cpu_s": 84.385,
+      "elapsed_s": 89.881,
+      "stage": "_activities_enter"
+    },
+    {
+      "VmHWM_KiB": 707240,
+      "VmPeak_KiB": 738708,
+      "VmRSS_KiB": 352252,
+      "VmSize_KiB": 378888,
+      "cpu_s": 84.99,
+      "elapsed_s": 90.497,
+      "stage": "_activities_exit"
+    },
+    {
+      "VmHWM_KiB": 707240,
+      "VmPeak_KiB": 738708,
+      "VmRSS_KiB": 352252,
+      "VmSize_KiB": 378888,
+      "cpu_s": 85.009,
+      "elapsed_s": 90.516,
+      "stage": "_digest_enter"
+    },
+    {
+      "VmHWM_KiB": 707240,
+      "VmPeak_KiB": 738708,
+      "VmRSS_KiB": 352252,
+      "VmSize_KiB": 378888,
+      "cpu_s": 85.342,
+      "elapsed_s": 90.857,
+      "stage": "_digest_exit"
+    },
+    {
+      "VmHWM_KiB": 707240,
+      "VmPeak_KiB": 738708,
+      "VmRSS_KiB": 352252,
+      "VmSize_KiB": 378888,
+      "cpu_s": 85.342,
+      "elapsed_s": 90.857,
+      "stage": "content_sha256_enter"
+    },
+    {
+      "VmHWM_KiB": 707240,
+      "VmPeak_KiB": 738708,
+      "VmRSS_KiB": 352252,
+      "VmSize_KiB": 378888,
+      "cpu_s": 85.801,
+      "elapsed_s": 91.339,
+      "stage": "content_sha256_exit"
+    },
+    {
+      "VmHWM_KiB": 707240,
+      "VmPeak_KiB": 738708,
+      "VmRSS_KiB": 352252,
+      "VmSize_KiB": 378888,
+      "cpu_s": 85.802,
+      "elapsed_s": 91.34,
+      "stage": "CandidatePlan_enter"
+    },
+    {
+      "VmHWM_KiB": 707240,
+      "VmPeak_KiB": 738708,
+      "VmRSS_KiB": 352256,
+      "VmSize_KiB": 378888,
+      "cpu_s": 86.313,
+      "elapsed_s": 91.868,
+      "stage": "CandidatePlan_exit"
+    },
+    {
+      "VmHWM_KiB": 707240,
+      "VmPeak_KiB": 738708,
+      "VmRSS_KiB": 357892,
+      "VmSize_KiB": 385032,
+      "assignments": 7232,
+      "checks": 15,
+      "cpu_s": 88.155,
+      "crew": 10166,
+      "decision_digest": "fe9b718b14f87ad9bd01f0cacb44424cfb1c3ebc16dbdd5ccbe66263bb4cbee6",
+      "dispositions": 7500,
+      "duties": 10166,
+      "elapsed_s": 93.742,
+      "equal_rows_but_distinct_instances": {
+        "assignments": 7232,
+        "dispositions": 7500,
+        "duties": 10166
+      },
+      "required_skips": 0,
+      "stage": "final_validation",
+      "violations": 0
+    },
+    {
+      "VmHWM_KiB": 707240,
+      "VmPeak_KiB": 738708,
+      "VmRSS_KiB": 371504,
+      "VmSize_KiB": 398632,
+      "cpu_s": 89.292,
+      "elapsed_s": 94.904,
+      "fields_bytes": {
+        "aircraft_outcomes": 476,
+        "assignments": 9296751,
+        "commitment_results": 2,
+        "dispositions": 1308979,
+        "duties": 3313342,
+        "global_optimality_proven": 5,
+        "id": 70,
+        "mode": 12,
+        "objective_key": 327,
+        "purpose": 10,
+        "receipt": 5043,
+        "sha": 66,
+        "snapshot_id": 70
+      },
+      "full_sha": "ff80704a4d0bb9175c35fc5472c8251734c5c4ed1578333b55178c7593894fe4",
+      "gzip_bytes": 2742441,
+      "stage": "candidate_bytes",
+      "unsigned_bytes": 13925192,
+      "unsigned_sha": "532e18ab0e4f23bbc07adac87c955e6fceb3a5e69be48e39a2543057d8bf2b7c"
+    },
+    {
+      "VmHWM_KiB": 707240,
+      "VmPeak_KiB": 738708,
+      "VmRSS_KiB": 356896,
+      "VmSize_KiB": 384008,
+      "cpu_s": 89.637,
+      "elapsed_s": 95.251,
+      "stage": "release_search"
+    },
+    {
+      "VmHWM_KiB": 707240,
+      "VmPeak_KiB": 738708,
+      "VmRSS_KiB": 413232,
+      "VmSize_KiB": 440752,
+      "cpu_s": 92.077,
+      "elapsed_s": 97.793,
+      "gzip_bytes": 7821288,
+      "raw_bytes": 41641544,
+      "sha": "ace4c0bfa239e768617ca1a401fb1d6f5bfd3a5a03f15d33a687a7118dbed647",
+      "stage": "publication_bytes"
+    }
+  ]
+}

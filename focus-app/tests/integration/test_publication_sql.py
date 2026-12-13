@@ -17,7 +17,7 @@ from focus.data.sql import SqlError
 from focus.data.sql_store import SqlStore
 from focus.economics.rate_table_store import RateTableStore
 from focus.engine.schedule_cli import _launch
-from focus.publication import service
+from focus.publication import serializer, service
 from focus.publication.dispatch import dispatch_check
 from focus.publication.projections import verify
 from focus.runtime import build_services
@@ -80,7 +80,7 @@ def _denied(services, sql):
 @pytest.mark.skipif(
     os.environ.get("FOCUS_CONTRACT_SQL") != "1", reason="disposable SQL replica required"
 )
-def test_a98_a143_real_role_publications(_disposable, tmp_path, capsys):
+def test_a98_a143_real_role_publications(_disposable, tmp_path, capsys, monkeypatch):
     cfg = load_settings({"FOCUS_RUNTIME_DIR": str(tmp_path)})
     scope = cfg.scope_key + ":" + uuid4().hex
     cfg = replace(cfg, scope_key=scope)
@@ -96,6 +96,10 @@ def test_a98_a143_real_role_publications(_disposable, tmp_path, capsys):
             for proc in ("usp_AcceptPlan", "usp_StagePlan", "usp_FinalizePlanAcceptance"):
                 _denied(principal, f"EXEC focus.{proc}")
         for step in (1, 2):
+            # Retain the first cut in V1, then bind its commitments into the
+            # V2 plan without granting the signer access to a source snapshot.
+            if step == 2:
+                monkeypatch.setattr(serializer, "_GRAPH_REFERENCE_JOBS", 1)
             snap, _, _ = _capture(_disposable, sql=True, cfg=cfg)
             for purpose in ("EXECUTABLE", "FORECAST"):
                 result = _launch(
@@ -111,6 +115,7 @@ def test_a98_a143_real_role_publications(_disposable, tmp_path, capsys):
                 assert result["status"] == "ok", result.get("code")
                 args = (result["candidate_id"], purpose, "cut-" + str(step) + "-" + purpose)
                 ready = service.prepare_publication(app, *args[:2])
+                assert strict_loads(ready.raw)["publication_version"] == step
                 staged = service.Publisher(stager, prepared=ready).publish(*args, until="readback")
                 if step == 2:
                     failures = check_prior_tampering(app, stager, ready, staged.stage_id)

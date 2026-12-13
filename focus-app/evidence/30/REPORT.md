@@ -47,6 +47,14 @@ The [Rust interval sweep](native/SWEEP.md) agreed with exhaustive Python across 
 
 [Component measurements](../../docs/execution/PERFORMANCE.md#component-measurements) include the six complete [sweep comparisons](native/PLANS.md), bounded graph and typed row work, and canonical serialization. On the [dense scheduling trial](decoder/neutral50.jsonl) the neutral executable decode took 541.915 seconds on its own. It placed 194,585 phases and deferred 391,580. These are intermediate counts for one alternative before the economic and independent acceptance gates.
 
+### Publication and independent readback
+
+The [complete typed replay](staging50/verified.jsonl) at `d77b36b` survived the original 4 GiB limit. Loading still took 1,054.691 seconds. This exceeds the full shift target before checking a published plan.
+
+The [single-aircraft diagnostic](artifact/README.md) identified 23,740,281 duplicate graph bytes in a 31,978,889-byte executable publication. Operational V2 replaces those two arrays with counts and canonical SHA-256 digests. Independent readers derive both values again from the scoped snapshot. [Adversarial tests](../../tests/integration/test_graph_publication.py) include altered evidence, removed rows with new hashes, wrong types and a restarted stage. The SQL role test exercised publication and commitment checks across a V1 to V2 change for both purposes. All 120 publication and validation tests and eight SQL tests passed. This was a small fixture.
+
+The same one-aircraft forecast still used 17,901,444 bytes with graph references. Multiplying that by 50 would exceed the 512 MiB document limit. The separate frame experiment restored all logical bytes. It did not prove a full-fleet stored plan.
+
 ### Fixture memory and schedule controls
 
 [Three alternating pairs and a separate allocation pair](projections/results.json) used one synthetic 7,500-job cut forced into the shared format. Both paths hashed 93,541 rows in 35 tables identically. V3 now streams jobs, edges, phases, role demands, requirements and rework links. Other providers still retain rows. Peak additional traced Python allocations for composing and hashing fell from 77,445,853 to 27,799,036 bytes. Median elapsed times were 2.669 and 2.737 seconds. Insertion, replay, full process RSS and SQL timing are outside this comparison. Run `PYTHONHASHSEED=42 .venv/bin/python -B evidence/30/projections/compare.py` in a checkout containing commit `1968100`.

@@ -161,9 +161,30 @@ def goals_match(snapshot, plan, dates, goals: tuple[FrozenGoal, ...]) -> bool:
     return not shifts and not any(unclaimed.values())
 
 
-def lineage(snapshot, policy, purpose):
+GRAPH_FIELDS = ("hard_edges", "rework_links")
+
+
+def graph_reference(rows):
+    """Bind every field in source order, including identifiers and source evidence.
+
+    A V2 publication contains a commitment to each full graph collection.
+    Rows remain on the sealed snapshot. No scheduler or signer supplies a
+    digest to the independent validator.
+    """
+    return {"count": len(rows), "sha256": wire_sha(rows)}
+
+
+def lineage(snapshot, policy, purpose, *, version=1):
     """Derive independent declarations, including blocked work and unplaced roots."""
+    if type(version) is not int or version not in (1, 2):
+        raise ValueError("INVALID_PUBLICATION_VERSION")
     graph = snapshot.sections["graph"]
+    declarations = {
+        "hard_edges": tuple(edge for edge in graph.edges if edge.hard),
+        "rework_links": graph.rework_links,
+    }
+    if version == 2:
+        declarations = {field: graph_reference(rows) for field, rows in declarations.items()}
     stations = snapshot.sections["cs_facts"].cs_facts
     zone = site_timezone(policy)
     first = snapshot.cutoff.astimezone(ZoneInfo(zone)).date()
@@ -179,8 +200,7 @@ def lineage(snapshot, policy, purpose):
         "policy_id": policy.policy_id,
         "policy_sha": policy.semantic_sha,
         "timezone": zone,
-        "hard_edges": tuple(edge for edge in graph.edges if edge.hard),
-        "rework_links": graph.rework_links,
+        **declarations,
         "cs_facts": tuple(stations[key] for key in sorted(stations)),
         "obligation_dates": tuple(first + timedelta(days=i) for i in range(days)),
     }

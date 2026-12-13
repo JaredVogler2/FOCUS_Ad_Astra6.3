@@ -20,6 +20,12 @@ Remaining risks include Python object overhead, SQL transfer time, large project
 
 V3 uses a [fixed 132 MiB window](../../focus/data/digest_window.py) across the ordered blocks. It applies to new revision 10 snapshots from 100,000 jobs. Each historical manifest selects its original decoder. The [full-size measurement](../../evidence/30/snapshot50/README.md) includes all 375,000 jobs. The stored limit and maximum logical expansion are unchanged. Peak memory for the entire SQL workflow is still unverified.
 
+## Graph references in the published plan
+
+At 20,000 job dispositions or more, new operational publications use version 2. The snapshot retains every original hard edge and rework link. Each signed graph field contains the number of rows and the SHA-256 of the canonical ordered array, including its evidence. FINAL, DETACHED and READBACK independently compare the counts and hashes to the relevant snapshot. A graph change invalidates the publication even if a caller supplies a matching new outer digest. Existing V1 publications keep the full arrays. Replay uses the stored version, independent of the writer threshold. The signer still receives all projection labels, crew decisions, incumbent declarations and frozen goals without access to the source.
+
+[Single-aircraft measurements](../../evidence/30/artifact/README.md) and [full typed staging](../../evidence/30/staging50/README.md) show the remaining size, memory and time risks. No timing or payload limit changed.
+
 ## Component measurements
 
 * [Graph indexes](../../evidence/30/graph/results.json) kept twelve ordered results identical across 20,000 synthetic jobs. Peak traced Python allocations for building the graph fell from 26,653,064 to 11,537,512 bytes. Run `PYTHONHASHSEED=42 .venv/bin/python -B evidence/30/graph/compare.py`.
