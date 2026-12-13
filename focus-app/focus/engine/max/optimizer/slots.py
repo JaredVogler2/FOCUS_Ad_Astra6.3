@@ -318,6 +318,69 @@ class _SlotReuse:
         return result
 
 
+def _seat_mask(cache, members, people, phase, shift, first, last, window):
+    """Cover candidate starts at least once, twice or three times per minute.
+
+    A person contributes at most one bit to a minute, even when there are
+    alternative qualifications. Update higher thresholds first so one person
+    cannot fill two seats. A partial qualification uses the full event sweep.
+    """
+    role = phase.role_demands[0]
+    whole = cache.qualified(members, role.bundle, window)
+    if whole is None:
+        return None
+    if len(whole) < len(members):
+        people = whole if people is members else set(whole).intersection(people)
+    if len(people) < role.count:
+        return 0
+    one = two = three = 0
+    stop = min(last + 1, window[1] - phase.elapsed_minutes + 1)
+    if first >= stop:
+        return 0
+    full = (1 << (stop - first)) - 1
+    n = role.count
+    for person in people:
+        ranges = cache.free(person, shift, phase, first, stop)
+        if not ranges:
+            continue
+        mask = 0
+        for left, right in ranges:
+            mask |= (1 << (right - first)) - (1 << (left - first))
+        if n == 3:
+            three |= mask & two
+            if three == full:
+                return full
+        if n >= 2:
+            two |= mask & one
+            if n == 2 and two == full:
+                return full
+        one |= mask
+        if n == 1 and one == full:
+            return full
+    return (one, two, three)[n - 1]
+
+
+def _masked_minutes(shift, first, bits):
+    """Intersect a nonempty availability mask with regular start minutes."""
+    for a, b in shift.regular_windows:
+        if b <= first:
+            continue
+        lower = max(a, first)
+        available = bits >> (lower - first)
+        if not available:
+            break
+        while available:
+            t = lower + (available & -available).bit_length() - 1
+            if t >= b:
+                break
+            # Emit an entire run of consecutive one bits at once.
+            available >>= t - lower
+            run = (available ^ (available + 1)).bit_length() - 1
+            yield from range(t, min(t + run, b))
+            lower = t + run
+            available >>= run
+
+
 def _possible(ctx, ledger, phase, shift, pool, first, last, cache=None):
     """Sweep start intervals, counting each person once even with alternative certs.
 
@@ -332,7 +395,7 @@ def _possible(ctx, ledger, phase, shift, pool, first, last, cache=None):
             trial.calls["unsupported_role"] += 1
         yield from _minutes(shift, first, last)
         return
-    people = ctx.pool_members(pool)
+    members = people = ctx.pool_members(pool)
     if cache:
         # No assignment identity, preference or cross-shift duty affects the
         # necessary-condition sweep. A failed sweep remains empty only while
@@ -393,6 +456,24 @@ def _possible(ctx, ledger, phase, shift, pool, first, last, cache=None):
                 cache._remember(cache._empty, key, (shift, revision))
             for left, right in spans:
                 yield from range(left, right)
+            return
+    # Count only free seats if every crew can activate or all candidates
+    # are already active. Mixed crews still require the second event count.
+    # Bound transient masks independently of the requested calendar horizon.
+    if (
+        isinstance(cache, _SlotReuse)
+        and cache.ledger is ledger
+        and 1 <= role.count <= 3
+        and (room == 0 or room >= role.count)
+        and window[0] <= first <= last
+        and last - first < 4096
+    ):
+        mask = _seat_mask(cache, members, people, phase, shift, first, last, window)
+        if mask is not None:
+            if mask:
+                yield from _masked_minutes(shift, first, mask)
+            else:
+                cache._remember(cache._empty, key, (shift, revision))
             return
     events, reusable = Counter(), Counter()
     for person in people:
