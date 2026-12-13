@@ -1,6 +1,6 @@
 # Through delivery with eTRAC dates
 
-Use the [interactive forecast](https://focus-ad-astra.vercel.app/#forecast) to trace a kit, filter late aircraft and inspect costs. All runs in this directory are synthetic.
+Open [the complete released fleet](https://focus-ad-astra.vercel.app/#fleet) to inspect the 50 aircraft, station dates, pricing and processing time. Use [the reduced example](https://focus-ad-astra.vercel.app/#forecast) to trace a kit to a successor and compare six SQL cycles. All runs in this directory are synthetic.
 
 ## What the schedule assumes
 
@@ -97,11 +97,65 @@ On the cold run the two scheduling workers used 45.124 s combined (19.9% of elap
 
 ## Full density
 
+[The validated full-volume run](50/native.md) placed **214,697 of 214,697 released jobs** conditionally. The [receipt](50/native.json) includes the decision hashes, per-aircraft outcomes, validation counts and stage timings. All 34,394 synthetic shortages have eTRAC dates. A shortage can affect several jobs or share an affected job with another shortage. Hold counts below use one disposition per job.
+
+| Evidence | Executable | Through-delivery forecast |
+| --- | ---: | ---: |
+| Jobs with slots | 70,143 | 214,697 conditional |
+| Held for parts | 35,427 | 0 |
+| Held for predecessors | 109,127 | 0 |
+| Assignment segments | 93,969 | 283,990 |
+| Work / in-process inspection / final QA phases assigned | 72,137 / 1,994 / 7,005 | 222,761 / 8,064 / 21,483 |
+| Distinct named people | 2,646 | 2,852 |
+| Virtual people assigned | 0 | 0 |
+| Aircraft with supported finishes and costs | 10 | 50 conditional |
+| Line and station pairs checked | 92 | 168 |
+| Pool checks | 12,274 | 12,274 |
+| Violations / required skips | 0 / 0 | 0 / 0 |
+
+The forecast has 17 on-time lines and 33 late lines. The independent [price audit](audit.py) checked each customer, operator, minor model, CS744 date and local midnight. Forty lines used matched rates and ten used the flagged mean for the same minor model. Prorating exact daily rates over **264,590 late minutes** yields **$12,533,252.70** after rounding the total once. Forty executable finishes remain unknown. The forecast assumes timely material availability, predecessor completion and the modeled roster. It grants no release authority.
+
+Both plans were independently validated against the immutable cut, including 956,932 dependency edges and a complete job census. The validators had no previous assignments to defend on this first cut. The duty check ran, but a missing tool feed left overlap on individual tools untested. The [three-shift study](shift_changes.md) separately checks prior plans. The forecast says nothing about a future job that has yet to be written. The worker used zero improvement moves and no optional solver. Both first passes exceeded their search shares. No minimum-cost proof is claimed.
+
+### Elapsed time in the file benchmark
+
+| Consecutive interval | Seconds |
+| --- | ---: |
+| First pull through promotion | 1,256.334 |
+| Rebuild and independently check inputs | 624.913 |
+| Executable including independent validation | 871.415 |
+| Additional forecast including independent validation | 2,404.488 |
+| **Sum from first pull** | **5,157.150** |
+| Fixture setup and other worker overhead | 19.814 + 22.597 |
+| **Whole worker** | **5,199.561** |
+
+Peak worker RSS was 6,154 MiB. The forecast first pass used 1,025.443 s on neutral order and 1,057.404 s on economic reordering. These times sit inside the forecast interval. Rust enumerated 658,541 forecast start searches. The later admission, SQL and JSON changes are outside this measurement. The shared host and different inputs limit comparisons with the earlier missing-date study. No SQL signing, publication or browser step ran on this clock.
+
+### Source and executable checkpoints
+
 At [971.902 seconds from worker start](50/acquisition.json), including 19.814 s of synthetic generation, the worker at `9e36c37` was still persisting its first snapshot. More than 900 seconds had elapsed since the pull before either scheduler could start. The interim progress file includes timings only for completed stages. Native start search counts become available when scheduling runs.
 
 [Admission finished](50/admitted.json) in 1,256.334 s, including 394.197 s storing the snapshot. The [verified reconstruction](50/replay.json) added 624.913 s. Together they took 1,881.247 s from first pull before scheduling. The reconstructed input contained 214,697 open jobs on 50 aircraft, 467,005 phases and 956,932 edges. This file-based diagnostic runs alongside other trials. The timing predates the new encoding, sealed-source, scalar validation and publication changes.
 
 The [executable checkpoint](50/executable.json) reached independent validation with every released job represented, zero violations and zero required skips. Measured intervals from first pull sum to **2,752.662 s**. Preparation used 1,881.247 s (68.3%), executable planning after replay 831.684 s and independent validation 39.731 s. Rust enumerated candidate starts 215,268 times. The schedule counter includes replay, so count that interval once. This checkpoint excludes forecast, SQL publication and display.
+
+### SQL deadline at full density
+
+The [cold SQL run](pipeline-full/50/python.failure.json) at `1c9384e` used `--workload dated --sizes 50` with a **900 s** per-sample timeout. Preparing the synthetic upstream replica took 53.030 s outside the cut clock. The first worker timed out in `acquire_admit`. It never returned a verified snapshot or launched a scheduling worker. No plan was accepted or displayed. The 956.177 s outer runtime includes setup and shutdown. The progress timestamp of 767.478 s was the last memory observation. The largest observed source RSS was 3,654 MiB. That build had no partial source timings, so the exact substep is unknown.
+
+The [second cold attempt](pipeline-full-repeat/50/python.failure.json) at `6f60f4d` loaded a fresh database with 214,697 released jobs. The updated worker recorded a 900.512 s elapsed checkpoint during acquisition. No worker launched to schedule, validate or publish a plan. The outer error was `SQL_UNAVAILABLE`. The evidence does not establish whether that code came from the interrupted operation or from SQL cleanup. The runner now records the original sample error before cleanup can replace it. Setup took 57.044 s and the observed source peak was 3,645 MiB.
+
+| Completed source step in second attempt | Seconds |
+| --- | ---: |
+| Capture | 56.975 |
+| Independent readback | 20.847 |
+| Admission | 183.676 |
+| Build snapshot | 200.299 |
+| Prepare reporting rows and manifest | 75.428 |
+| Persist gaps and complete source record | 78.274 |
+| **Measured steps** | **615.499** |
+
+The next step was snapshot storage. The remaining time includes uninstrumented startup and incomplete work. It cannot all be attributed to writing the snapshot. No snapshot verification, promotion or published display was established. Both runs were cold starts on separate disposable instances. Neither reached a recovery or repeat sample. Use `python -m evidence.30.dated.deadline` to recheck the two failures. A population verified while seeding the replica is separate from admission of the cut.
 
 ## Reproduce
 
@@ -132,4 +186,4 @@ Use the [disposable SQL prerequisites](../../../docs/execution/SYNTHETIC_DEVELOP
 )
 ```
 
-For the one-aircraft SQL control use `--workload dated --sizes 1`. For full-density SQL use `--workload dated --sizes 50` with a sufficiently large diagnostic timeout. A longer diagnostic timeout never changes the 900-second acceptance target.
+For the one-aircraft SQL control use `--workload dated --sizes 1`. To reproduce the full-volume deadline test, substitute `--workload dated --sizes 50` and `--runtime-limit 900` and choose a fresh output directory. A longer diagnostic timeout never changes the 900-second acceptance target.

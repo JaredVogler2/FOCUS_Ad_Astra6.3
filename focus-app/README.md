@@ -2,9 +2,13 @@
 
 FOCUS is being built to plan all open aircraft work across shared resources before each shift and compare actual work with the accepted plan. [Progress](docs/execution/PROGRESS.md) and the [stage register](docs/execution/STATUS.json) distinguish tested features from planned ones.
 
+[Open the 50-aircraft forecast](https://focus-ad-astra.vercel.app/#fleet) · [Review technical results](#technical-optimization-and-performance) · [View the full evidence](evidence/30/dated/README.md#full-density)
+
+**All 214,697 released jobs received a conditional placement** when each shortage had a synthetic eTRAC date. The executable plan kept 144,554 holds. Both independent final checks passed. The full-volume file trial took 86 minutes 40 seconds including setup. Two separate SQL trials missed the 15-minute target in input preparation. The dashboard uses synthetic summaries, with no live workplace data.
+
 [Staggered job release](evidence/30/staggered/README.md) models jobs appearing ahead of each aircraft’s station load. The source determines what exists at the cut. The [GitLab guide](docs/execution/GITLAB_DATA_PIPELINE.md#released-jobs-at-each-pre-shift-cut) describes how to handle early, late and new work. Aircraft Detail shows released jobs by station at the accepted plan cutoff. A future load limits the earliest start. The first 50-aircraft synthetic cut includes 214,697 jobs, with 141,750 awaiting station load. New work can change projected finish dates and delivery costs.
 
-[Six shifts across 50 aircraft](evidence/30/staggered/README.md#six-shifts-with-new-work) passed 12 independent validations and reconciled 536 frozen work units at reduced volume. At full density the [released cut](evidence/30/staggered/50/replay.json) needed 32 minutes 13 seconds before scheduling and reached [executable validation](evidence/30/staggered/50/executable.json) after 43 minutes 30 seconds. The [complete released-work trial](evidence/30/staggered/README.md#both-plans-validated-on-50-aircraft) validated both plans in 75 minutes 51 seconds including fixture setup. The separate [375,000-job stress test](evidence/30/production/50/executable.json) reached executable validation after 74 minutes 19 seconds. The 15-minute objective remains open. [Check the optimization results](#technical-optimization-and-performance) or [review the full trial history](evidence/30/REPORT.md).
+[Six shifts across 50 aircraft](evidence/30/staggered/README.md#six-shifts-with-new-work) passed 12 independent validations and reconciled 536 frozen work units at reduced volume. In the earlier five-missing-date study the [released cut](evidence/30/staggered/50/replay.json) needed 32 minutes 13 seconds before scheduling and reached [executable validation](evidence/30/staggered/50/executable.json) after 43 minutes 30 seconds. The [complete released-work trial](evidence/30/staggered/README.md#both-plans-validated-on-50-aircraft) validated both plans in 75 minutes 51 seconds including fixture setup. The separate [375,000-job stress test](evidence/30/production/50/executable.json) reached executable validation after 74 minutes 19 seconds. The 15-minute objective remains open. [Check the optimization results](#technical-optimization-and-performance) or [review the full trial history](evidence/30/REPORT.md).
 
 [Job dependencies by minor model](docs/execution/GITLAB_DATA_PIPELINE.md#model-level-job-dependencies) covers the approved `FINISH <= START` convention, an optional Python producer, and [how to test pre-shift reuse](evidence/30/pnet_reuse/README.md). The graph is resolved separately on each aircraft. People and other shared resources are scheduled across the fleet.
 
@@ -278,13 +282,28 @@ The [GitLab file](.gitlab-ci.yml) runs verification jobs only. An optional `sql_
 
 See the [application-wide comparison](../README.md#technical-optimization-and-performance) for elapsed time, CPU, encoded size, peak memory and the checks that protected scheduling and grading decisions. The engineering target is **900 seconds** from the earlier of first pull or cutoff until an authorized user sees the accepted plan. One run starts 20 minutes before each shift. Counting only the scheduler would omit the largest measured costs on the released-work fixture.
 
+### Full-volume results
+
+The [complete-date study](evidence/30/dated/README.md#full-density) combined 189,000 baseline jobs and 25,697 written repairs. The 50 aircraft share crew capacity. Each dependency stays on its aircraft. All 214,697 released jobs received a conditional slot with 2,852 named crew and no virtual assignments. Of 50 priced finishes, 33 were late. Minute-level exposure reached $12,533,252.70. The executable kept 35,427 direct part holds and 109,127 predecessor holds.
+
+| Measured interval in file worker | Seconds |
+| --- | ---: |
+| Acquisition and verified replay | 1,881.247 |
+| Executable including final validation | 871.415 |
+| Additional forecast including final validation | 2,404.488 |
+| Worker including setup and overhead | 5,199.561 |
+
+The process peaked at 6,154 MiB. Python coordinates the plan and validation. Rust ran 873,809 start searches combined. The archived result covers a first cut with no prior commitments or individual tool feed. No improvement moves were enabled. Both first passes exceeded their budgets.
+
+[Both full-volume SQL trials](evidence/30/dated/README.md#sql-deadline-at-full-density) missed 900 s in acquisition. The updated runner recorded 615.499 s of completed source steps through source completion. No verified snapshot, acceptance or authenticated display followed. The 15-minute end-to-end requirement remains open.
+
 ### Delivery dates and throughput
 
 The [dated benchmark](evidence/30/dated/README.md) requires a conditional placement for every released job. A forecast requires all expected releases and a known price on every aircraft. Unknown or missing obligations remain visible. A date-only eTRAC estimate allows the forecast to start at the next local midnight. Only a verified receipt clears the dispatch hold. A [two-aircraft regression](tests/integration/test_etrac_through_delivery.py) checks minute precision, local finish-to-start dependencies and the penalty clock.
 
 The [published one-aircraft trial](evidence/30/dated/README.md#published-one-aircraft-control) reached the authorized browser in 227.320, 330.579 and 273.210 seconds. Scheduling accounted for 19.9% of the first run. The [private snapshot trial](evidence/30/storage_next/README.md) reduced local page persistence time 40–45%. The [crew search comparison](evidence/30/solve_next/README.md) improved forecast time with a slower executable sample. Neither comparison measures a full-fleet SQL speedup.
 
-For the [3,040-job end-to-end test](evidence/30/dated/README.md#published-50-aircraft-study), open [the forecast](https://focus-ad-astra.vercel.app/#forecast) and select **SQL timing & recovery**. It shows three verified displays in 288.217, 343.077 and 307.940 seconds. The manager saw all 50 aircraft. The forecast covered 3,040 jobs and the executable plan kept 741 holds. Full density took [1,881.247 s to prepare inputs alone](evidence/30/dated/50/replay.json).
+For the [3,040-job end-to-end test](evidence/30/dated/README.md#published-50-aircraft-study), open [the forecast](https://focus-ad-astra.vercel.app/#forecast) and select **SQL timing & recovery**. Select **First trial** to see three verified displays in 288.217, 343.077 and 307.940 seconds. The manager saw all 50 aircraft. The forecast covered 3,040 jobs and the executable plan kept 741 holds. Full density took [1,881.247 s to prepare inputs alone](evidence/30/dated/50/replay.json).
 
 The [second SQL trial](evidence/30/dated/README.md#repeat-after-optimization) used a fresh database and the same inventory after changes to crew search, projection and signing. Cold, recovered and repeat displays took **316.949, 262.425 and 265.120 seconds**. Scheduling used 16.7%–20.7% of elapsed time. Both trials matched the file study across all 12 decisions. Use the comparison below to check timings and frozen counts. The [three-shift integration case](evidence/30/dated/shift_changes.md) also demonstrates how the same on-time work can retain an older, late forecast after repair.
 
@@ -298,6 +317,8 @@ After [installing the project](#install-from-this-directory), use the activated 
 
 ```sh
 python -m evidence.30.check_performance
+python -m evidence.30.dated.audit --expect-engine native
+python -m evidence.30.dated.deadline
 python -m evidence.30.dated.sql_audit evidence/30/dated/pipeline/50/python.json evidence/30/dated/pipeline-repeat/50/python.json
 python -m evidence.20.pull.verify
 python -m evidence.22.range.trial --check

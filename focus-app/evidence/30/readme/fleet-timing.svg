@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1008" height="386" viewBox="0 0 1008 386" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" width="1008" height="473" viewBox="0 0 1008 473" role="img" aria-labelledby="title description">
   <title id="title">Time from first pull through independent executable validation on 50 aircraft</title>
-  <desc id="description">The released workload took 43 minutes 30 seconds and the lifetime stress case took 74 minutes 19 seconds. Input promotion alone exceeded 15 minutes on both. Neither run includes publication or display.</desc>
-  <rect width="1008" height="386" fill="#f5f8fc" rx="14"/>
+  <desc id="description">The complete-date workload took 45 minutes 53 seconds, the missing-date study took 43 minutes 30 seconds and the lifetime stress case took 74 minutes 19 seconds. All exceeded 15 minutes before planning. No publication or display is included.</desc>
+  <rect width="1008" height="473" fill="#f5f8fc" rx="14"/>
   <g font-family="Liberation Sans, Arial, sans-serif" fill="#122c44">
     <text x="48" y="42" font-size="23" font-weight="bold">50 aircraft · Time through executable validation</text>
-    <text x="48" y="70" font-size="16" fill="#425971">Synthetic runs, elapsed minutes from first pull. Signing, publication and display excluded.</text>
+    <text x="48" y="70" font-size="16" fill="#425971">Synthetic file runs from first pull. Forecast, signing, publication and display excluded.</text>
     <g stroke="#cbd7e1" stroke-width="1">
-      <path d="M48 115V282 M408 115V282 M588 115V282 M768 115V282 M948 115V282"/>
+      <path d="M48 115V369 M408 115V369 M588 115V369 M768 115V369 M948 115V369"/>
     </g>
     <g font-size="16" fill="#425971" text-anchor="middle">
       <text x="48" y="106">0</text>
@@ -15,40 +15,46 @@
       <text x="768" y="106">60</text><text x="948" y="106">75</text>
     </g>
     <g font-size="17" font-weight="bold">
-      <text x="48" y="143">214,697 released jobs</text>
-      <text x="570" y="143" text-anchor="end">43m 30s</text>
-      <text x="48" y="230">375,000 lifetime jobs</text>
-      <text x="940" y="230" text-anchor="end">74m 19s</text>
+      <text x="48" y="230">214,697 jobs · Five dates missing</text>
+      <text x="48" y="143">214,697 jobs · All eTRAC dates</text>
+      <text x="598.53" y="143" text-anchor="end">45m 53s</text>
+      <text x="570" y="230" text-anchor="end">43m 30s</text>
+      <text x="48" y="317">375,000 lifetime jobs</text>
+      <text x="940" y="317" text-anchor="end">74m 19s</text>
     </g>
-    <!-- Same scale in both runs. Each horizontal unit represents five seconds. -->
+    <!-- Same scale across runs. Each horizontal unit represents five seconds. -->
     <g fill="#20496f">
-      <rect x="48" y="155" width="269.127" height="36"/>
-      <rect x="48" y="242" width="400.465" height="36"/>
-      <rect x="48" y="313" width="16" height="16" rx="2"/>
+      <rect x="48.000" y="155" width="251.267" height="36"/>
+      <rect x="48" y="242" width="269.127" height="36"/>
+      <rect x="48" y="329" width="400.465" height="36"/>
+      <rect x="48" y="400" width="16" height="16" rx="2"/>
     </g>
     <g fill="#197b86">
-      <rect x="317.127" y="155" width="117.483" height="36"/>
-      <rect x="448.465" y="242" width="194.427" height="36"/>
-      <rect x="270" y="313" width="16" height="16" rx="2"/>
+      <rect x="299.267" y="155" width="124.983" height="36"/>
+      <rect x="317.127" y="242" width="117.483" height="36"/>
+      <rect x="448.465" y="329" width="194.427" height="36"/>
+      <rect x="270" y="400" width="16" height="16" rx="2"/>
     </g>
     <g fill="#7e87c6">
-      <rect x="434.610" y="155" width="129.220" height="36"/>
-      <rect x="642.892" y="242" width="275.626" height="36"/>
-      <rect x="490" y="313" width="16" height="16" rx="2"/>
+      <rect x="424.249" y="155" width="166.337" height="36"/>
+      <rect x="434.610" y="242" width="129.220" height="36"/>
+      <rect x="642.892" y="329" width="275.626" height="36"/>
+      <rect x="490" y="400" width="16" height="16" rx="2"/>
     </g>
     <g fill="#eba93e">
-      <rect x="563.830" y="155" width="6.169" height="36"/>
-      <rect x="918.518" y="242" width="21.245" height="36"/>
-      <rect x="740" y="313" width="16" height="16" rx="2"/>
+      <rect x="590.586" y="155" width="7.946" height="36"/>
+      <rect x="563.830" y="242" width="6.169" height="36"/>
+      <rect x="918.518" y="329" width="21.245" height="36"/>
+      <rect x="740" y="400" width="16" height="16" rx="2"/>
     </g>
-    <path d="M228 114V287" stroke="#fff" stroke-width="4"/>
-    <path d="M228 114V287" stroke="#bb4326" stroke-width="2.5" stroke-dasharray="6,4"/>
+    <path d="M228 114V124 M228 150V200 M228 237V287 M228 324V374" stroke="#fff" stroke-width="4"/>
+    <path d="M228 114V124 M228 150V200 M228 237V287 M228 324V374" stroke="#bb4326" stroke-width="2.5" stroke-dasharray="6,4"/>
     <g font-size="16" font-weight="bold">
-      <text x="74" y="327">Input promotion</text>
-      <text x="296" y="327">Input replay</text>
-      <text x="516" y="327">Scheduling</text>
-      <text x="766" y="327">Plan validation</text>
+      <text x="74" y="414">Input promotion</text>
+      <text x="296" y="414">Input replay</text>
+      <text x="516" y="414">Scheduling</text>
+      <text x="766" y="414">Plan validation</text>
     </g>
-    <text x="48" y="362" font-size="16" fill="#425971">The first two steps took 32m 13s for released work and 49m 34s for the lifetime stress test.</text>
+    <text x="48" y="449" font-size="16" fill="#425971">Input preparation alone took 31m 21s with all expected part dates supplied.</text>
   </g>
 </svg>

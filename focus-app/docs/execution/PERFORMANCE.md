@@ -2,6 +2,12 @@
 
 The [current report](../../evidence/30/REPORT.md) links measured results, source fingerprints, configurations, hardware and replay instructions. The target is 900 seconds from first pull or cut, whichever comes first, to an authorized view before the shift. Fixture timing includes a different storage path from SQL Server.
 
+## Latest full-volume trials with all material dates
+
+On [214,697 released jobs](../../evidence/30/dated/README.md#full-density), the file worker took 1,881.247 s for input, 871.415 s for the executable and 2,404.488 s for forecast including independent checks. It used 6,154 MiB peak RSS. All 214,697 jobs had forecasts. Separate [SQL deadline tests](../../evidence/30/dated/README.md#sql-deadline-at-full-density) reached 900 s without finishing acquisition. The second recorded 615.499 s through source completion. Snapshot storage was next. The six smaller [database cycles](../../evidence/30/dated/README.md#repeat-after-optimization) recorded both successful and interrupted publication at 3,040 jobs.
+
+Measure the remaining snapshot work by table, including time preparing batches, time in the database and stored-row verification. A capture cursor measured [16.4% less CPU](../../evidence/30/bind_next/README.md) for five providers. The cold runs do not establish the effect of this change on SQL elapsed time. See the [technical guide](../../../README.md#technical-optimization-and-performance) for comparisons and timing boundaries.
+
 ## Actual releases and lifetime volume
 
 Run the [released-work experiment](../../evidence/30/staggered/README.md) separately from the upper-volume test. The fixture CLI uses `--suite staggered`. For the isolated SQL Server and browser cycle select `--suite pipeline --workload staggered`. The pipeline benchmark still defaults to the 7,500-job-per-aircraft stress workload. The two sources have distinct identities, censuses and receipts. The synthetic lead is an assumption for baseline jobs only. No time filter changes the live source query.

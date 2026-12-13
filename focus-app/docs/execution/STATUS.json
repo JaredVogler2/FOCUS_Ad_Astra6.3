@@ -6805,6 +6805,7 @@
         "docs/execution/dashboard/check.py",
         "docs/execution/dashboard/dated.png",
         "docs/execution/dashboard/dated_data.py",
+        "docs/execution/dashboard/full.png",
         "docs/execution/dashboard/full_data.py",
         "docs/execution/dashboard/hosted-browser.json",
         "docs/execution/dashboard/hosted.py",
@@ -6840,9 +6841,16 @@
         "evidence/30/dated/50/acquisition.json",
         "evidence/30/dated/50/admitted.json",
         "evidence/30/dated/50/executable.json",
+        "evidence/30/dated/50/native.json",
+        "evidence/30/dated/50/native.md",
         "evidence/30/dated/50/replay.json",
         "evidence/30/dated/README.md",
         "evidence/30/dated/audit.py",
+        "evidence/30/dated/deadline.py",
+        "evidence/30/dated/pipeline-full-repeat/50/python.failure.json",
+        "evidence/30/dated/pipeline-full-repeat/50/python.failure.md",
+        "evidence/30/dated/pipeline-full/50/python.failure.json",
+        "evidence/30/dated/pipeline-full/50/python.failure.md",
         "evidence/30/dated/pipeline-repeat/50/python.json",
         "evidence/30/dated/pipeline-repeat/50/python.md",
         "evidence/30/dated/pipeline/1/python.json",
@@ -6854,6 +6862,7 @@
         "evidence/30/dated/shift_changes.md",
         "evidence/30/dated/sql_audit.py",
         "evidence/30/dated/test_audit.py",
+        "evidence/30/dated/test_deadline.py",
         "evidence/30/dated/test_sql_audit.py",
         "evidence/30/decoder/README.md",
         "evidence/30/decoder/decoder50.py",
@@ -8019,6 +8028,48 @@
           "observed": "Eight pairs. All 42,688 rows and 26,323,035 bytes matched. Median binding CPU fell 16.4%. 160 tests passed. SQL execution excluded.",
           "evidence": "evidence/30/bind_next/paired.json",
           "pass": true
+        },
+        {
+          "case": "Complete dated synthetic forecast",
+          "expected": "Conditional slot on each of 214,697 jobs, priced finish for each aircraft, independent FINAL on both plans.",
+          "observed": "70,143 executable slots. 214,697 conditional placements with 2,852 named people. 33 late lines and $12,533,252.70. Both plans passed with zero violations or required skips. No incoming commitments or tool source.",
+          "evidence": "evidence/30/dated/50/native.json",
+          "pass": true
+        },
+        {
+          "case": "Complete dated synthetic time",
+          "expected": "900 s from first pull through authorized display.",
+          "observed": "5,199.561 s in the file worker including 19.814 s generation. No SQL publication or display in this worker.",
+          "evidence": "evidence/30/dated/50/native.md",
+          "pass": false
+        },
+        {
+          "case": "SQL 50 full volume cold",
+          "expected": "Cold query to display by 900 seconds.",
+          "observed": "BENCHMARK_TIMEOUT in acquisition at 1c9384e. No published plan.",
+          "evidence": "evidence/30/dated/pipeline-full/50/python.failure.json",
+          "pass": false
+        },
+        {
+          "case": "SQL 50 full volume fresh cold",
+          "expected": "Repeat on new database at 900 seconds.",
+          "observed": "6f60f4d, acquisition progress 900.512 s, SQL_UNAVAILABLE. 615.499 s completed source work through source completion, snapshot storage not confirmed.",
+          "evidence": "evidence/30/dated/pipeline-full-repeat/50/python.failure.json",
+          "pass": false
+        },
+        {
+          "case": "Vercel full-fleet synthetic forecast",
+          "expected": "Only audited rollups and anonymous carrier labels. Check two live links.",
+          "observed": "HTTP 200. Exact HTML match with SHA-256 5db60c0742c68ca007d73d3399fbdbc66302a0cd484eec75ba9ece9195203618. Live forecast and eTRAC links passed. Identical local copy passed 98 layout checks, 7 full-fleet widths, no further requests.",
+          "evidence": "docs/execution/dashboard/hosted-browser.json",
+          "pass": true
+        },
+        {
+          "case": "Combined deadline and evidence tests",
+          "expected": "Retain original failure before teardown and verify exported metrics.",
+          "observed": "357 passed, no skips. Ruff, import rules, Markdown relative references and receipt audits passed.",
+          "evidence": "evidence/30/dated/README.md",
+          "pass": true
         }
       ],
       "commands": [
@@ -8601,9 +8652,70 @@
         {
           "cmd": "python tools/check_imports.py",
           "exit": 0
+        },
+        {
+          "cmd": "python -m focus.cli benchmark --suite dated --sizes 50 --engine native --solver off --max-moves 0 --runtime-limit 12000 --out /tmp/focus-dated-50",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m focus.cli benchmark --suite pipeline --workload dated --sizes 50 --engine python --solver off --max-moves 0 --runtime-limit 900 --out /tmp/volume31sql",
+          "exit": 2
+        },
+        {
+          "cmd": "python -m focus.cli benchmark --suite pipeline --workload dated --sizes 50 --engine python --solver off --max-moves 0 --runtime-limit 900 --out /tmp/volume31bsql",
+          "exit": 2
+        },
+        {
+          "cmd": "python -m evidence.30.dated.audit --expect-engine native",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.30.dated.deadline",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.30.check_performance",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.30.dated.sql_audit evidence/30/dated/pipeline/50/python.json evidence/30/dated/pipeline-repeat/50/python.json",
+          "exit": 0
+        },
+        {
+          "cmd": "python docs/execution/dashboard/trial_data.py --embed",
+          "exit": 0
+        },
+        {
+          "cmd": "python docs/execution/dashboard/hosted.py /tmp/complete31-site",
+          "exit": 0
+        },
+        {
+          "cmd": "python docs/execution/dashboard/check.py --hosted /tmp/complete31-site/index.html --screenshots /tmp/complete31-screens",
+          "exit": 0
+        },
+        {
+          "cmd": "cmp /tmp/vercel-checked31c.html /tmp/complete31-site/index.html",
+          "exit": 0
+        },
+        {
+          "cmd": "Chromium live #fleet and #forecast via https://focus-ad-astra.vercel.app/ and check_full/check_dated",
+          "exit": 0
+        },
+        {
+          "cmd": "ruff check .",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/check_imports.py",
+          "exit": 0
+        },
+        {
+          "cmd": "FOCUS_SQL_BENCHMARK_RECEIPT=evidence/30/dated/pipeline-repeat/50/python.json python -m pytest -q --tb=short tests/bench/{test_pipeline_suite,test_benchmark_cycle,test_dated_pipeline,test_dated,test_receipt_schema}.py tests/integration/test_etrac_{shift_changes,through_delivery}.py tests/unit/test_{dense_sql_binding,sql_bulk,snapshot_projection_bulk,dense_projection_stream,projections,scalar_manifest,fixture_projection_fastpath,projection_manifest_speed,dense_fixture_pages,fixture_page_speed}.py docs/execution/dashboard evidence/30/dated",
+          "exit": 0
         }
       ],
       "evidence": [
+        "docs/execution/dashboard/full.png",
         "docs/execution/dashboard/hosted-browser.json",
         "docs/execution/dashboard/ranges/results.json",
         "docs/execution/dashboard/timing.png",
@@ -8616,8 +8728,12 @@
         "evidence/30/chunks/",
         "evidence/30/dated/50/acquisition.json",
         "evidence/30/dated/50/executable.json",
+        "evidence/30/dated/50/native.json",
+        "evidence/30/dated/50/native.md",
         "evidence/30/dated/50/replay.json",
         "evidence/30/dated/README.md",
+        "evidence/30/dated/pipeline-full-repeat/50/python.failure.json",
+        "evidence/30/dated/pipeline-full/50/python.failure.json",
         "evidence/30/dated/pipeline-repeat/50/python.json",
         "evidence/30/dated/pipeline-repeat/50/python.md",
         "evidence/30/dated/pipeline/1/python.json",
@@ -8696,8 +8812,8 @@
         "evidence/30/template_reuse/"
       ],
       "remaining_gaps": [
-        "Repeat the released 50-aircraft workload with realistic progress and rosters through SQL Server, acceptance, authenticated display and recovery. Complete remaining lifetime stress and forecast studies.",
-        "Verify the 900 second target from first pull and readiness at shift start.",
+        "Two cold 214,697-job SQL acquisitions missed 900 seconds. Investigate storage and interrupted transaction cleanup. Keep admission, identity and readback checks. Demonstrate full-density executable, forecast, signing, acceptance, authenticated display and recovery within 900 seconds and before shift.",
+        "Exercise incoming commitments, tool availability, roster contingencies and mixed progress at full volume across multiple shifts. Verify separate lifetime stress, recovery and performance history.",
         "Complete dense trials, search and calibration studies, native kernel decisions and parity, full simulator and scoring experiments.",
         "Physical building and position ownership, remaining specialist work queues and historical scale need independent trials.",
         "Production systems and owner approvals remain outside synthetic verification."

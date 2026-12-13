@@ -448,14 +448,17 @@ def check_full(page, screenshots):
     assert float(data["elapsed"]) > float(data["input"]) > 900
     for width in widths:
         page.set_viewport_size({"width": width, "height": 950})
-        page.evaluate("window.scrollTo(0, 0)")
+        page.mouse.move(1, 1)
+        page.evaluate("document.activeElement.blur();window.scrollTo(0, 0)")
         assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), width
         if screenshots and width in (1440, 390):
             page.screenshot(path=screenshots / f"full-{width}.png")
         click(page, "trial-time")
         expect(dialog).to_contain_text("Past 15 minutes")
+        expect(dialog).to_contain_text("2 cold runs reached the 15-minute limit")
         expect(dialog.locator("td:last-child")).to_have_text(
-            [data["input"] + " s", data["elapsed"] + " s", f"{data['peak']:,} MiB"]
+            [data[key] + " s" for key in ("input", "executableTime", "forecastTime", "elapsed")]
+            + [f"{data['peak']:,} MiB"]
         )
         expect(dialog).to_contain_text("SQL publication and authenticated display are outside")
         assert dialog.evaluate("el=>el.scrollWidth<=el.clientWidth"), width
@@ -498,6 +501,8 @@ def check_full(page, screenshots):
 def check_fleet(page, screenshots, *, hosted=False):
     page.locator("#chooser").select_option("director")
     page.locator("#mobile-nav").select_option("fleet", force=True)
+    expect(page.locator(".heading")).to_contain_text("Full job volume")
+    click(page, "fleet-trial", "sql")
     for width in (1440, 1200, 1060, 820, 790, 390, 320):
         page.set_viewport_size({"width": width, "height": 950})
         expect(page.locator("h1")).to_have_text("Fleet delivery")
@@ -538,7 +543,8 @@ def check_fleet(page, screenshots, *, hosted=False):
         expect(page.locator("#mobile-nav option[value=fleet]")).to_have_count(0)
     page.locator("#chooser").select_option("planner")
     page.locator("#mobile-nav").select_option("fleet")
-    expect(page.locator("[data-act=fleet-line]")).to_have_count(50)
+    expect(page.locator("[data-act=dated-line]")).to_have_count(50)
+    expect(page.locator(".heading")).to_contain_text("Full job volume")
     return full
 
 

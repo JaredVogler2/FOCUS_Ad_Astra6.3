@@ -70,25 +70,25 @@ def render(source):
     try:
         audit = import_module("evidence.30.dated.sql_audit")
         audit.audit(original, updated)
+        attempts = import_module("evidence.30.dated.deadline").trials()
     finally:
         sys.path.pop(0)
     result = {"sql": sql_summary(original, local), "repeat": sql_summary(updated, local)}
-    # A fleet trial enters the public export only once its full receipt passes audit.
+    # The verified full-fleet receipt is now required for this release.
     full = STUDY / "50/native.json"
-    if full.exists():
-        result["full"] = full_data.payload(full)
-        fleet = result["full"]
-        baseline = sum(t[2] for row in fleet["rows"] for t in row["stations"])
-        rework = sum(t[3] for row in fleet["rows"] for t in row["stations"])
-        waiting = sum(
-            t[2] + t[3] for row in fleet["rows"] for t in row["stations"] if t[1] > "2026-10-26"
-        )
-        if (
-            baseline + rework != fleet["jobs"]
-            or sum(fleet["reasons"].values()) != fleet["jobs"] - fleet["scheduled"]
-        ):
-            raise ValueError("INVENTORY_MISMATCH")
-        fleet.update(baseline=baseline, rework=rework, waiting=waiting)
+    result["full"] = full_data.payload(full)
+    fleet = result["full"]
+    baseline = sum(t[2] for row in fleet["rows"] for t in row["stations"])
+    rework = sum(t[3] for row in fleet["rows"] for t in row["stations"])
+    waiting = sum(
+        t[2] + t[3] for row in fleet["rows"] for t in row["stations"] if t[1] > "2026-10-26"
+    )
+    if (
+        baseline + rework != fleet["jobs"]
+        or sum(fleet["reasons"].values()) != fleet["jobs"] - fleet["scheduled"]
+    ):
+        raise ValueError("INVENTORY_MISMATCH")
+    fleet.update(baseline=baseline, rework=rework, waiting=waiting, sqlAttempts=len(attempts))
     payload = json.dumps(result, separators=(",", ":"), sort_keys=True)
     if "<" in payload:
         raise ValueError("UNSAFE_EXPORT")

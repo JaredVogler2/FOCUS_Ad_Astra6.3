@@ -66,6 +66,8 @@ def _payload(path, *, aircraft):
         "late": result["late_aircraft"],
         "links": doc["fleet_counts"]["edges"],
         "elapsed": _seconds(timing["worker_ms"]),
+        "executableTime": _seconds(timing["through_executable_ms"]),
+        "forecastTime": _seconds(timing["forecast_ms"]),
         "peak": result["peak_mib"],
         "input": _seconds(timing["input_ms"]),
         "rows": [_row(r, stations[r["line"]]) for r in sorted(deliveries, key=lambda x: x["line"])],

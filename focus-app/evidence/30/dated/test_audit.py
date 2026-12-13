@@ -139,3 +139,26 @@ def test_coverage_counts_must_agree_with_the_cut(tmp_path, purpose, check, items
     plan = doc["purposes"][purpose]
     plan["checks"][check] = plan["coverage"][check]["items"] = items
     reject(tmp_path, doc, message)
+
+
+def test_all_released_jobs_priced_against_full_native_archive():
+    result = audit.audit(HERE / "50/native.json", expect_engine="native")
+    assert result["forecast"] == {"CONDITIONAL": 214697}
+    assert result["executable"] == {"SCHEDULED": 70143, "BLOCKED": 144554}
+    assert result["blocked_by"] == {
+        "PART_NOT_RECEIVED": 35427,
+        "PREDECESSOR_NOT_EXECUTABLE": 109127,
+    }
+    assert result["forecast_named_crew"] == 2852 and not result["forecast_virtual_crew"]
+    assert result["late_aircraft"] == 33 and result["late_minutes"] == 264590
+    assert result["estimated_rates"] == 10
+    assert result["penalty_cents"] == Fraction(3970534455469, 3168)
+    assert result["timing"] == {
+        "fixture_ms": 19814,
+        "input_ms": 1881247,
+        "through_executable_ms": 2752662,
+        "forecast_ms": 2404488,
+        "through_both_ms": 5157150,
+        "other_ms": 22597,
+        "worker_ms": 5199561,
+    }

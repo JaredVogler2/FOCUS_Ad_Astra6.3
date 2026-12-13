@@ -58,16 +58,22 @@ def measure(options):
             )
             current = sample_config(cfg, sample)
             params = {k: options[k] for k in ("size", "solver", "max_moves", "budget_seconds")}
-            output = execute(
-                current,
-                policies,
-                stores,
-                cut,
-                empty,
-                runtime_limit=options["runtime_limit"],
-                progress=progress,
-                options=dict(params, sample=sample),
-            )
+            try:
+                output = execute(
+                    current,
+                    policies,
+                    stores,
+                    cut,
+                    empty,
+                    runtime_limit=options["runtime_limit"],
+                    progress=progress,
+                    options=dict(params, sample=sample),
+                )
+            except Exception as exc:
+                # An interrupted transaction can also prevent SQL login cleanup.
+                # Preserve the original bounded code before leaving the replica.
+                progress(sample_failure=error_code(exc))
+                raise
             samples.append(output)
             completed.append(
                 {

@@ -25,6 +25,8 @@ def test_projection_uses_only_public_scalars_and_local_times():
         "late": 1,
         "links": 22004,
         "elapsed": "68.828",
+        "executableTime": "54.260",
+        "forecastTime": "13.732",
         "peak": 564,
         "input": "50.856",
         "rows": [

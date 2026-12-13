@@ -4,9 +4,19 @@ Open [index.html](index.html) in a browser that permits local HTML and JavaScrip
 
 ![Building director's view showing the scope controls, work trend, primary causes and position breakdown](overview.png)
 
+## Review the 50-aircraft forecast
+
+[Open Full fleet](https://focus-ad-astra.vercel.app/#fleet) as the building director. **Fleet delivery** opens this view by default. The [underlying synthetic study](../../../evidence/30/dated/README.md#full-density) places every released job when all part dates are known. The preview sends 50 aircraft summaries to the browser and keeps the 214,697 job records off the public site.
+
+1. Compare 70,143 executable placements with 144,554 holds. The forecast can reserve future work after material and predecessors are expected. The mechanic must still check readiness before starting.
+2. Filter to 33 late aircraft and sort by cost. Open 1232 for the highest cost. Sort by minutes to see 1222 first instead. The daily rates differ. Each detail shows four station loads, released baseline and written rework, CS744 unload, the grace period and the price basis.
+3. Choose **Processing time** to see 1,881.247 s to prepare the inputs, 2,752.662 s through executable validation including inputs, and another 2,404.488 s for the forecast. Both SQL cut-to-display attempts at this volume missed 900 s. The full-volume file forecast is an independent study.
+
+[![Conditional forecast for all 214,697 released jobs across 50 aircraft](full.png)](https://focus-ad-astra.vercel.app/#fleet)
+
 ## Trace an eTRAC shortage to delivery
 
-[Open the hosted dashboard](https://focus-ad-astra.vercel.app/) or [start at Fleet delivery](https://focus-ad-astra.vercel.app/#forecast). On a phone use the page selector. On a desktop select **Fleet delivery** as **Building director** or **Planning & data**. Choose **eTRAC forecast**.
+[Open the hosted dashboard](https://focus-ad-astra.vercel.app/) or [start at the reduced eTRAC example](https://focus-ad-astra.vercel.app/#forecast). On a phone use the page selector. On a desktop select **Fleet delivery** as **Building director** or **Planning & data**. Choose **eTRAC forecast**.
 
 1. Select **Late only** to see the 23 late lines. Sort by cost or minutes. Open a line to see the rate, penalty clock and conditional finish.
 2. Choose **Trace a part to its next job**. The example follows kit KIT-0-3-01 to two jobs on line 1201. A date-only estimate of October 29 lets the forecast place work at midnight on October 30. The mechanic still needs confirmation of receipt.
@@ -31,7 +41,7 @@ python docs/execution/dashboard/check.py --hosted /tmp/focus-hosted.html
 python -m pytest -q docs/execution/dashboard
 ```
 
-On December 13, 2026 the public URL returned HTTP 200 and matched the generated HTML byte for byte. Chromium also opened the forecast link directly and checked 50 lines, filters, details and the material trace at widths from 320 to 1,440 pixels. [The downloaded copy](hosted-browser.json) passed 98 role and layout combinations with no additional network requests. These tests do not time the production pipeline.
+On December 13, 2026 the public URL returned HTTP 200 and matched the generated HTML byte for byte. The hosted HTML was 227,101 bytes with SHA-256 `5db60c0742c68ca007d73d3399fbdbc66302a0cd484eec75ba9ece9195203618`. Chromium opened both fleet links, checked line details, rate types, filters, the material trace and time panels, and tested widths from 320 to 1,440 pixels. [The identical local export](hosted-browser.json) passed 98 role and layout combinations with no additional network requests. These tests do not time the production pipeline.
 
 ## Read a historical shift result
 

@@ -4,6 +4,10 @@
 
 The goal is 50 aircraft with all released work at each cut, from the earlier of first pull and cut to a verified, authorized display in 900 seconds. The scheduler starts once, 20 minutes before the shift. Preserve approved work, clock boundaries, unknown delivery outcomes, shared resources, qualifications and all independent checks.
 
+## Complete-date through-delivery forecast and SQL deadline tests
+
+The [complete-date forecast](dated/README.md#full-density) placed 214,697 released jobs with named people, independently validated every line and produced 50 prices. Thirty-three projected late finishes cost $12,533,252.70. The file worker took 5,199.561 s. [Both cold SQL attempts](dated/README.md#sql-deadline-at-full-density) stopped in acquisition at the 900 s limit. One timed out, the other reported SQL unavailable. The [public preview](https://focus-ad-astra.vercel.app/#fleet) displays a separate audited forecast. Full-volume acceptance remains open.
+
 ## Preparing dense SQL batches
 
 [Schema-ordered binding](bind_next/README.md) reduced median CPU by 16.4% across 42,688 records and yielded identical SQL, parameters, row counts and byte boundaries. This measurement uses a capture cursor. The SQL Server trials above this volume require separate execution.

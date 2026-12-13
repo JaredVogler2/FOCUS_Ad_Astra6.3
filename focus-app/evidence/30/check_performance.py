@@ -67,6 +67,7 @@ def check_replay():
     assert dated["release_window"] == prior["release_window"]
     assert dated["acceleration"]["sweeps"]["EXECUTABLE"]["rust"] > 0
     check_executable(dated)
+    check_completed_fleet(dated, prior, "dated")
 
     executable = load("30/production/50/executable")
     timeout = load("30/production/50/python.aa2143e.failure")
@@ -95,8 +96,9 @@ def check_executable(executable):
     )
 
 
-def check_completed_fleet(checkpoint, replay):
-    run = read_receipt(HERE / "staggered/50/native.json")
+def check_completed_fleet(checkpoint, replay, profile="staggered"):
+    run = read_receipt(HERE / profile / "50/native.json")
+    assert run["suite"] == profile
     assert run["synthetic"] and run["passed"] and not run["dirty"]
     assert run["commit"] == checkpoint["source_commit"]
     assert run["acquisition_stages_ms"] == replay["stages_ms"]
@@ -112,7 +114,7 @@ def check_completed_fleet(checkpoint, replay):
         assert plan["required_skips"] == plan["violations"] == 0
         counts = plan["disposition_counts"]
         assert sum(counts.values()) == run["fleet_counts"]["all_jobs"]
-        assert sum(plan["objective"]["unplanned_open_jobs_by_reason"].values()) == counts["BLOCKED"]
+        assert sum(plan["objective"]["unplanned_open_jobs_by_reason"].values()) == counts.get("BLOCKED", 0)
         measured += plan["elapsed_ms"]
         parts = plan["stages_ms"]
         assert (

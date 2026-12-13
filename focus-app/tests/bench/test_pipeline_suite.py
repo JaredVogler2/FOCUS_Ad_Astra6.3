@@ -48,7 +48,10 @@ def test_non_disposable_rejected_without_a_passing_receipt(tmp_path, monkeypatch
         validate_receipt(detail)
 
 
-def test_setup_once_fresh_scope_each_sample_and_progress_on_failure(tmp_path, monkeypatch):
+@pytest.mark.parametrize("cleanup_error", [False, True])
+def test_setup_once_fresh_scope_each_sample_and_progress_on_failure(
+    tmp_path, monkeypatch, cleanup_error
+):
     cfg = load_settings({"FOCUS_SCOPE_KEY": "SITE=DEMO;PROGRAM=787:trial:0"})
     policies = load_policy_set(cfg)
     starts = []
@@ -63,6 +66,8 @@ def test_setup_once_fresh_scope_each_sample_and_progress_on_failure(tmp_path, mo
             yield cfg, policies, {}, "2026-10-26T09:40:00Z", ()
         finally:
             cleanup.append(True)
+            if cleanup_error:
+                raise ValueError("SQL_UNAVAILABLE")
 
     def cycle(current, rules, stores, cut, empty, *, runtime_limit, progress, options):
         assert rules is policies and runtime_limit == 60
@@ -94,13 +99,14 @@ def test_setup_once_fresh_scope_each_sample_and_progress_on_failure(tmp_path, mo
         "policy": {p.policy_key: p.semantic_sha for p in (policies.planning, policies.grading)},
         "progress": str(path),
     }
-    with pytest.raises(ValueError, match="BENCHMARK_TIMEOUT"):
+    with pytest.raises(ValueError, match="SQL_UNAVAILABLE" if cleanup_error else "BENCHMARK_TIMEOUT"):
         benchmark_sql.measure(options)
     assert len(starts) == 1 and not starts[0].exists() and cleanup == [True]
     assert scopes == [f"SITE=DEMO;PROGRAM=787:trial:{i}" for i in range(3)]
     last = strict_loads(path.read_bytes())
     assert last["sample"] == 2 and last["stage"] == "schedule_executable"
     assert last["peak_rss_mb"]["scheduler"] == 3
+    assert last["sample_failure"] == "BENCHMARK_TIMEOUT"
     assert [entry["sample"] for entry in last["completed_samples"]] == [0, 1]
     assert all(len(e["sample_sha"]) == 64 for e in last["completed_samples"])
 

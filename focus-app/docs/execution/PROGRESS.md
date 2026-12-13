@@ -10,6 +10,12 @@ same day in [`BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md`](BRIEF_ADDENDUM_2026-12-04
 
 Continue in [FOCUS Ad Astra 6.3](https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3) on `main`. The [working goals](GOALS.md), [report index](../reports/README.md) and [repository guide](../../../README.md) summarize the checkpoint. The original specification and application retain their relative paths. This remains an active build.
 
+### All released jobs forecast at 50 aircraft · December 13
+
+[Full synthetic forecast](../../evidence/30/dated/README.md#full-density) at `9e36c37` covered all 214,697 released orders. Both final validators reconciled all jobs with zero violations and zero required skips. Forecast used 2,852 named crew and priced 33 late aircraft at $12,533,252.70. Tool overlap and incoming commitments had no cases in this first cut. File worker 5,199.561 s including setup, peak RSS 6,154 MiB. [Two full-density cold SQL starts](../../evidence/30/dated/README.md#sql-deadline-at-full-density) missed 900 s before scheduling. The second retained 615.499 s through source completion with no completed storage checkpoint. The runner now records a sample failure before cleanup can override it.
+
+[Full fleet](https://focus-ad-astra.vercel.app/#fleet) on Vercel matches the audited HTML byte for byte. Chromium verified the two live fleet links. The [local copy](dashboard/hosted-browser.json) passed seven full-fleet widths and 98 persona and viewport checks. All 357 focused tests passed, including SQL receipt replay, interrupted cleanup, price recomputation, eTRAC changes, input checks and dashboard exports. First improve SQL admission, storage and repeated processing of unchanged data. The full-volume recovery, display, real-world constraints and production environment remain unverified.
+
 ### Dense SQL binding · December 13
 
 [Eight synthetic pairs](../../evidence/30/bind_next/README.md) reproduced all ten JSON batches. Direct schema-ordered values on five tables reduced median preparation CPU by 16.4%. The 160 focused tests include schema and scope drift, malformed values, limits and write counts. The 50-aircraft SQL Server trials at earlier revisions excluded this change.
