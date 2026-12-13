@@ -1,0 +1,323 @@
+{
+  "scope_key": "SITE=DEMO;PROGRAM=787",
+  "league_code": "DEMO-LEAGUE",
+  "title": "FOCUS Flight League",
+  "mode": "FIXTURE",
+  "site_timezone": "America/New_York",
+  "season_code": "2026",
+  "start_iso_week": "2026-W33",
+  "regular_weeks": 10,
+  "playoff_franchises": 4,
+  "franchises": [
+    {
+      "code": "RIV",
+      "focus_team": "DEMO-RIV",
+      "display_name": "Riveters",
+      "short_name": "RIV",
+      "color_hex": "#FF6900",
+      "ink_hex": "#000000"
+    },
+    {
+      "code": "FLT",
+      "focus_team": "DEMO-FLT",
+      "display_name": "Flight",
+      "short_name": "FLT",
+      "color_hex": "#0652FF",
+      "ink_hex": "#FFFFFF"
+    },
+    {
+      "code": "STL",
+      "focus_team": "DEMO-STL",
+      "display_name": "Steel",
+      "short_name": "STL",
+      "color_hex": "#FF268E",
+      "ink_hex": "#000000"
+    },
+    {
+      "code": "TRQ",
+      "focus_team": "DEMO-TRQ",
+      "display_name": "Torque",
+      "short_name": "TRQ",
+      "color_hex": "#FFE000",
+      "ink_hex": "#000000"
+    },
+    {
+      "code": "VLT",
+      "focus_team": "DEMO-VLT",
+      "display_name": "Volt",
+      "short_name": "VLT",
+      "color_hex": "#00D8FF",
+      "ink_hex": "#000000"
+    },
+    {
+      "code": "WNG",
+      "focus_team": "DEMO-WNG",
+      "display_name": "Wing",
+      "short_name": "WNG",
+      "color_hex": "#A547FF",
+      "ink_hex": "#000000"
+    }
+  ],
+  "people": [
+    {"code": "RIV-01", "franchise": "RIV", "person_id": "PER-b56b7a1c79a18afad1346a4044240d421b1c37f9419c9a2c0997560fac98bd16", "number": 1, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "RIV-02", "franchise": "RIV", "person_id": "PER-015967cd5a19b7ad6fe337678cfc15ab605a1de9d9d90a1fc2a2dbfbbd783afb", "number": 2, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "RIV-03", "franchise": "RIV", "person_id": "PER-fdcdc122c37f61ea38242daf3e115b9d44cdc519818dd8224814818f06c9f624", "number": 3, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "RIV-04", "franchise": "RIV", "person_id": "PER-8d16bcf9e4ca5fad8b14225930ca4ae83aa75e84d9e68fcd55ccf8c9d24f03d1", "number": 4, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "RIV-05", "franchise": "RIV", "person_id": "PER-6c797d81788e90b59fab936fae5ef1672146373c317222c6d38d9e5bfee87317", "number": 5, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "RIV-06", "franchise": "RIV", "person_id": "PER-bf6af0b5c0f1b0ef75b760931cfa36c5e9e16473924aff551ac08efdfb35962e", "number": 6, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "RIV-07", "franchise": "RIV", "person_id": "PER-9f626bb3e8c5dec3511723f3f9a27a4652cf10caa5295dfc662ebc0e5edf120d", "number": 7, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "RIV-08", "franchise": "RIV", "person_id": "PER-9ddf4f8270028f85944eee2cd84889b3c2d252dcb9af6c5808137481cc968ae4", "number": 8, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "RIV-09", "franchise": "RIV", "person_id": "PER-e04b52a5646d75aace99eedb9df486bf068eb0ce64f2323de518fd280d60ef79", "number": 9, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "RIV-10", "franchise": "RIV", "person_id": "PER-ac9ee385eb91ca2a417d3da8ec1b0b35b8d3dd44ce121965ff93fd9b65370909", "number": 10, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "RIV-11", "franchise": "RIV", "person_id": "PER-dbcab11df5c8538217d392fbb99fcbfc36528cf9510b4ba6b8d52405031e45a7", "number": 11, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "RIV-12", "franchise": "RIV", "person_id": "PER-49cca7bb24e364c8e6e24102706bcfaf3c3dfe22fe8b0d6fcd744f48df53e87f", "number": 12, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "RIV-13", "franchise": "RIV", "person_id": "PER-1d13b39a47907da8dd4e14588c701464227804725ca8092a49ae41cdb3fd45e4", "number": 13, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "RIV-14", "franchise": "RIV", "person_id": "PER-22c9fcf449e3d592de44c6c31c2131ecd6aa9ddee1007496be23669171591d75", "number": 14, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "RIV-15", "franchise": "RIV", "person_id": "PER-75af08ef4897b5655c4ce267af9285bb62c28c238e412a4351c442f74ce4ae98", "number": 15, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "RIV-16", "franchise": "RIV", "person_id": "PER-c03b4c6c88a4e6e77aba9d6a44ebe93de98b12d535c4e48b9ba7d2ad3895122c", "number": 16, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "RIV-17", "franchise": "RIV", "person_id": "PER-55da95a0be9f60b35b778a4bffb27abee21a521ce9f948b4653957667f7c13aa", "number": 17, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "RIV-18", "franchise": "RIV", "person_id": "PER-ec9c525ebdda2cd9a5e132a82ca5553a65eb2a3ed453311e1298e0eaf892a4e2", "number": 18, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "RIV-19", "franchise": "RIV", "person_id": "PER-0380ac68285c048d512ee3733fdb08a1a14a4bd425d09ad040cbc9a300f96e70", "number": 19, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "RIV-20", "franchise": "RIV", "person_id": "PER-e345d1be2063742320f577807c6ef07ff95f9782e841e9c872fe5c1539ee3be3", "number": 20, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "RIV-21", "franchise": "RIV", "person_id": "PER-697592dd5938a0bcb656b1341584c36b7920f91253fd0996bf0f1ce1d1ae7ab4", "number": 21, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "RIV-22", "franchise": "RIV", "person_id": "PER-a1e592be8da82a4072c8ecf6dfef3eca5e6a9f3c90f4d5c4b1d4fd13a3fbf9cd", "number": 22, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "RIV-23", "franchise": "RIV", "person_id": "PER-0023a7d95f4211ca38781b3ec19247bdd3eee7090629e061322efcc247e010fc", "number": 23, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "RIV-24", "franchise": "RIV", "person_id": "PER-33e4a1859bc87f1a3e610d09f54e9a24ceac1297e83de760d68c618293e202b0", "number": 24, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "RIV-25", "franchise": "RIV", "person_id": "PER-121b1291f691500e53f74c84a3baaaf4b0e0e8b2ec3b1eb0378eea61962dee36", "number": 25, "decisions": [], "transfer": null},
+    {"code": "RIV-26", "franchise": "RIV", "person_id": "PER-ad98fd6c4bb409133a6af5264651d4ba3d99a3a2ec7ec0f61fb9d967a84da659", "number": 26, "decisions": [], "transfer": null},
+    {"code": "FLT-01", "franchise": "FLT", "person_id": "PER-5b1523737e8c802a64bf8a08b77b5a87ae076bcdeada55d3757447bea4a180de", "number": 1, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "FLT-02", "franchise": "FLT", "person_id": "PER-50ecc7aaf816e1a2855715d512c0a2496079e56bbbb7f89e9c9e6b0e94c34e87", "number": 2, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "FLT-03", "franchise": "FLT", "person_id": "PER-66da96d393d7559f78aeaec72432a30948693ef99557f39042875fa78e723cf1", "number": 3, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "FLT-04", "franchise": "FLT", "person_id": "PER-67fed95db840c7086f36d0988b28530196ecaa50c34dc06d0f5d471f0dbafbfa", "number": 4, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "FLT-05", "franchise": "FLT", "person_id": "PER-fc0260bf4a7d569be5b549916e89ad2957ec524543f7c1f2f5430151f13f3c26", "number": 5, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "FLT-06", "franchise": "FLT", "person_id": "PER-5252a9dd5ccceff3f47deea8c6ee7df2e2f87a64813bae41c140172afc95e97e", "number": 6, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "FLT-07", "franchise": "FLT", "person_id": "PER-99821b2fcafbcb9bd58cb6a98226e8033618df35207d302befdc7414de8d34cc", "number": 7, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "FLT-08", "franchise": "FLT", "person_id": "PER-98b2e39b6c6651446418dfd1407cf8e9b390bacdd2632622bd4a9975a67c1a71", "number": 8, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "FLT-09", "franchise": "FLT", "person_id": "PER-b3c11d0e9701609cf40dbd4beb27c34453835fa15a2b4426329874aef9439e8e", "number": 9, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "FLT-10", "franchise": "FLT", "person_id": "PER-d1068e688a3f9cc451b59c34c94854198a827d07c9593b88ac7d2115f3b19cf1", "number": 10, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "FLT-11", "franchise": "FLT", "person_id": "PER-beb6249b0ed005b20a4164728cd1cf0b1c50504ce9967a583eae05c27d49ef92", "number": 11, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "FLT-12", "franchise": "FLT", "person_id": "PER-84d4973fbdc9c8d4b217629540b72600cfde2f16c7df9ba725c9e09f6e37053c", "number": 12, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "FLT-13", "franchise": "FLT", "person_id": "PER-7b0f7bfd281af16dbec2868241bcc35e45f08987e66d659b74da78b8af40750a", "number": 13, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "FLT-14", "franchise": "FLT", "person_id": "PER-4cb9a6118051b6beff48de657996a93b1436d6bde233d7d18d470600c89b60ab", "number": 14, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "FLT-15", "franchise": "FLT", "person_id": "PER-860324dd7d3f97f65a6ab17f1017667949cd1566e1c2074e9a4597bb9d10b716", "number": 15, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "FLT-16", "franchise": "FLT", "person_id": "PER-4a6e20750942891c956ae57a14a8fe16e47740c088c5ab6855ac14ea608aa4a8", "number": 16, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "FLT-17", "franchise": "FLT", "person_id": "PER-df8c38eec1e9d2a2d6155a743a0fa1b4c9c665087c05e6f0ebabbb5ef0d2c83f", "number": 17, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "FLT-18", "franchise": "FLT", "person_id": "PER-d69339eeba74207bd4f013cf54a859f68f9aa5df316145d7e641f29b915fc0fd", "number": 18, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "FLT-19", "franchise": "FLT", "person_id": "PER-451d06ffea6c61fd47c0155b79607fb50a737444ae8856e04b503d26ca26bb2a", "number": 19, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "FLT-20", "franchise": "FLT", "person_id": "PER-205a892508a77105b93a64d82532692c445c6a72ea4feee395ace68c221e40e5", "number": 20, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "FLT-21", "franchise": "FLT", "person_id": "PER-fcb163ca643b688f9202360fde46836e87fc9165557fda5042855c0998f3cc9b", "number": 21, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "FLT-22", "franchise": "FLT", "person_id": "PER-ac1a0e5edecd3347f80d7af28e4d62c124ae4d6acd405f46d421016f9b066fd2", "number": 22, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "FLT-23", "franchise": "FLT", "person_id": "PER-5867b43ae82fa926fdd63e2c748f9fc0f94b8846dd9558c234e175c8bcb9e6ee", "number": 23, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "FLT-24", "franchise": "FLT", "person_id": "PER-84956e8da3e7a71aaa8cb6c42baf31507a21f0554d651ee70d78911de9b5af16", "number": 24, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": {"week": 5, "franchise": "WNG"}},
+    {"code": "FLT-25", "franchise": "FLT", "person_id": "PER-8a99c7840921e6a23305fc8a5c17a361d4df7bb9b2953cf18e32aadea5c88653", "number": 25, "decisions": [], "transfer": null},
+    {"code": "FLT-26", "franchise": "FLT", "person_id": "PER-f6e7a56d13c5eeef9113b6b09105c66d0f919b80f353be7482663698bba7e165", "number": 26, "decisions": [], "transfer": null},
+    {"code": "STL-01", "franchise": "STL", "person_id": "PER-62093f1e5f16779af4c0b1ad40138c7ca2a1b87a4c269069ef696b7623b4347f", "number": 1, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "STL-02", "franchise": "STL", "person_id": "PER-c9461ba514622606fb31219ce3a9641d1aa667018e37d89a62244ecbe470af76", "number": 2, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "STL-03", "franchise": "STL", "person_id": "PER-1bc88401f386fd2be7128295c260b29d6c8fec390756f7f3e96b23fa67612069", "number": 3, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "STL-04", "franchise": "STL", "person_id": "PER-6c60de1ab4f7594630eacf4399f0e675e9ed8ce16dbb560e4b2e3e1cf11b9414", "number": 4, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "STL-05", "franchise": "STL", "person_id": "PER-27976adf5208e66f4d443bfa29fd38f104761775710d57d64e7579281c6985d3", "number": 5, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "STL-06", "franchise": "STL", "person_id": "PER-5766d529e0486620a693192f1edbbef978d9d6eb5bcd4d40a5b763bb225f98db", "number": 6, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "STL-07", "franchise": "STL", "person_id": "PER-632760068998338f6cdcb96beb1b85116f6ebebbd5141ec80cf7d8e7c20ca422", "number": 7, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "STL-08", "franchise": "STL", "person_id": "PER-562b58403cfac77635b199f3132c31d7663a309b6a8c082cc0d2fbe071a55834", "number": 8, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "STL-09", "franchise": "STL", "person_id": "PER-f97f028ee968da905501e529a765ea487920779402eb598652c475b71c6dbebb", "number": 9, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "STL-10", "franchise": "STL", "person_id": "PER-63d58914e36dfb95199b8bcf982e574f19c0bf030e4fd5947869b46006a167ba", "number": 10, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "STL-11", "franchise": "STL", "person_id": "PER-7b509bfe768f18310f7ec0ce1426795060a1dc7d1b87f9b06339973d2ef9e23f", "number": 11, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "STL-12", "franchise": "STL", "person_id": "PER-deafce7fc2fe15583d164928a96288746698b1941efecb7ce728a3003166f5b0", "number": 12, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "STL-13", "franchise": "STL", "person_id": "PER-ab026a460cdd922d0cbc5f57cfba44786c80ebe2f7d7570df20d5c802722371f", "number": 13, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "STL-14", "franchise": "STL", "person_id": "PER-8f6d73249ca3eb4f5246851597d05e9fdea4a0d9257bd8fbdbd078725312168a", "number": 14, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "STL-15", "franchise": "STL", "person_id": "PER-a3843b9cb861b7fec879d1c8166a125bc4bf75873877ba84c7a45ec9ff071cfa", "number": 15, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "STL-16", "franchise": "STL", "person_id": "PER-66c13942c3fa622301fa5715defec17bed0ea407b05f179338aa915fa3bb8de2", "number": 16, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "STL-17", "franchise": "STL", "person_id": "PER-62b7035516d4aba21fd70f43212cfa02923434d10a9f448626dd33c657ae9d54", "number": 17, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "STL-18", "franchise": "STL", "person_id": "PER-37d6f829d9941b6b1f3439274f73e9ad2972d387c86b6fedf6203ddf71a93219", "number": 18, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "STL-19", "franchise": "STL", "person_id": "PER-d60436daee02c41c8520cbde8fd842b0d1401017c708cedbc94ff4e2132ad480", "number": 19, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "STL-20", "franchise": "STL", "person_id": "PER-5a3e00ce08deddacc94c0d357fa2ffa66275127a14d8a1bdc3e2a62936448615", "number": 20, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "STL-21", "franchise": "STL", "person_id": "PER-636ae3038d02301c56acc1b96cb40818e482d25a8f1e62f62f5a4c9836f34c7a", "number": 21, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "STL-22", "franchise": "STL", "person_id": "PER-896e47bd4f03f1293bfa530afd2e4217687bf5b6f19c0a55e3e6274367c41bf2", "number": 22, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "STL-23", "franchise": "STL", "person_id": "PER-7dc42d39633d754ac34e26d908147d46c5272438c95dc4ccd0df24e0ca0401a6", "number": 23, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "STL-24", "franchise": "STL", "person_id": "PER-7033ec1123176ddf20514f59e131bb55aef425630b32ceb8dc8ca3935787f56c", "number": 24, "decisions": [{"week": 1, "decision": "OPT_IN"}, {"week": 6, "decision": "OPT_OUT"}], "transfer": null},
+    {"code": "STL-25", "franchise": "STL", "person_id": "PER-ad927ae3b3be02a69a1b462808583bdd7619499f0ed8ca5ee10e2907bbdbbf83", "number": 25, "decisions": [], "transfer": null},
+    {"code": "STL-26", "franchise": "STL", "person_id": "PER-3b221b8114890deffc52f9bae98f8103b0c78da9de86f46d3f573ce457ae45c3", "number": 26, "decisions": [], "transfer": null},
+    {"code": "TRQ-01", "franchise": "TRQ", "person_id": "PER-9d96d8ba9dffa68208e957ca242da04c5f20a016193f49d85c8817cad0bd7457", "number": 1, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "TRQ-02", "franchise": "TRQ", "person_id": "PER-cc1f626697a7f04f9a7ef39db049b406404b0a0f4b063da016681e10ae6a0173", "number": 2, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "TRQ-03", "franchise": "TRQ", "person_id": "PER-89621d42036b18804e29d4a2628a53877b2f838b88b97bd689ee2f397b112cfc", "number": 3, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "TRQ-04", "franchise": "TRQ", "person_id": "PER-208cf677040ca2aa6037e68cb43fafc3f912286829a8055f9356db30076c882a", "number": 4, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "TRQ-05", "franchise": "TRQ", "person_id": "PER-4a032e11e39d82df4385660a87f489ebfb288219347b2486cf7dd1b07fa1d85c", "number": 5, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "TRQ-06", "franchise": "TRQ", "person_id": "PER-0f28b55ee3ee5f114b68810673376b7fcaf2d30d555f745c6af1ddff5e9746af", "number": 6, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "TRQ-07", "franchise": "TRQ", "person_id": "PER-de8fa66b622b10019be61e11b6a6ae49c7df04617bcaf701b0f72564c4ce7ec4", "number": 7, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "TRQ-08", "franchise": "TRQ", "person_id": "PER-19135979a0b6bb45e463adeb84af96a68929df667d9c7f347cfac57efa750580", "number": 8, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "TRQ-09", "franchise": "TRQ", "person_id": "PER-9a23759fcf6db66f30a1fa618655607ced45755045af693c41ab6afd89539caf", "number": 9, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "TRQ-10", "franchise": "TRQ", "person_id": "PER-c0e4b177f91bc31eed15778338fdb8b716261bce36f20cc0defa9d0955852201", "number": 10, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "TRQ-11", "franchise": "TRQ", "person_id": "PER-9c9a5d5277ec35103f30541941c5a83a9cb610c05c1168452eef84af501e998d", "number": 11, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "TRQ-12", "franchise": "TRQ", "person_id": "PER-ccfc33bc194c6301711efdaf4eb4c43ae0200707c75328cb78b41cfce477161d", "number": 12, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "TRQ-13", "franchise": "TRQ", "person_id": "PER-9e41df86e9494d169a4b76269570b970fba8c24aca82082369dd14cb5be3b10c", "number": 13, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "TRQ-14", "franchise": "TRQ", "person_id": "PER-19101b744715e777a3c58454b34e9aab5348d55b0caa7042d3c370dfc020a42d", "number": 14, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "TRQ-15", "franchise": "TRQ", "person_id": "PER-d472d32cd25b8c64b8a00db1e3cc54697da1c8bc39b49a59b6ca25cd31cd0bfd", "number": 15, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "TRQ-16", "franchise": "TRQ", "person_id": "PER-10673994212b0736ebc76eabc8abbcb932cdb06c083af92f58ca4e5f7cea8f3f", "number": 16, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "TRQ-17", "franchise": "TRQ", "person_id": "PER-f6f757b2782caa48649ecdbf149aea324f2f39298c8cc22e721875a44ded9e40", "number": 17, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "TRQ-18", "franchise": "TRQ", "person_id": "PER-4bd7fd1caf413ee034485067902f98b019c54925ec55a69d6c37916c90acc24c", "number": 18, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "TRQ-19", "franchise": "TRQ", "person_id": "PER-f10dcafcd184c17ca24671f92a53f689904d7628adab34897db482203fd843af", "number": 19, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "TRQ-20", "franchise": "TRQ", "person_id": "PER-f26269ae452f9b1ae199673e7ca0fb7776f50fe0b769e65e30f032c457a9288d", "number": 20, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "TRQ-21", "franchise": "TRQ", "person_id": "PER-4102ed028daf5d20cb48bae3d4abd0e5d226f819d26db861e83fc9f94c7d71de", "number": 21, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "TRQ-22", "franchise": "TRQ", "person_id": "PER-189fab084ea4bd865f9c020c345174c6dd5f39ddcd1455f62424a71535927d88", "number": 22, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "TRQ-23", "franchise": "TRQ", "person_id": "PER-b14ae9635b63e123fa0d6aef1b8c69b2e0fabcd32652a21c274921c797d03b31", "number": 23, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "TRQ-24", "franchise": "TRQ", "person_id": "PER-b1dde8c8764cbfb4e97238df668f5fd6609bd4f5265296152785d322430f0c5a", "number": 24, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "TRQ-25", "franchise": "TRQ", "person_id": "PER-fc47354d689425e2a16915791701ecb24352483c06cc0cfbd9937e5b61d774c1", "number": 25, "decisions": [], "transfer": null},
+    {"code": "TRQ-26", "franchise": "TRQ", "person_id": "PER-1b693ed110a938dde4b87449eb801f3c8c1f1f763f02e8a3d1f61adfebfd0982", "number": 26, "decisions": [], "transfer": null},
+    {"code": "VLT-01", "franchise": "VLT", "person_id": "PER-db0d71d2e4926db2dc58bf9eaa4804c092fb20c252fd7c74af01d0ccdfdce45c", "number": 1, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "VLT-02", "franchise": "VLT", "person_id": "PER-45f83dbb8f04b2c27a9e0321a93d723c9bfb26b788c261dedbc41f6bcbaa6a2f", "number": 2, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "VLT-03", "franchise": "VLT", "person_id": "PER-9f294338ae9d280b203fa9638516b13cd0053ce19bfbe96a0061254bc7a30872", "number": 3, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "VLT-04", "franchise": "VLT", "person_id": "PER-aa3ea422064eb5744d4e885ecd6c36b07d7e8e8ee93c94cc9af0936215b65a99", "number": 4, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "VLT-05", "franchise": "VLT", "person_id": "PER-5699866976297a7e25223ef63bf33ec3af68194e69648fb2d1ddedaa3dce5c24", "number": 5, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "VLT-06", "franchise": "VLT", "person_id": "PER-0a772eebbb40929283c304934d6d1a6a09bfd92f371fbe05e7e7ddadce325f89", "number": 6, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "VLT-07", "franchise": "VLT", "person_id": "PER-bb8c6b0af2846e43e6cdbe93df4f7a63394f170befea6adf157b8d534c4ca2d0", "number": 7, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "VLT-08", "franchise": "VLT", "person_id": "PER-850f28ecd60a18b8f425dfbefa41a17f841845ced5c3d09f2f461f39639cf4e1", "number": 8, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "VLT-09", "franchise": "VLT", "person_id": "PER-b0a44e4f9d940cebdd05520ed16d8b5bbd47ffb414948363fe6a1e0704b9291e", "number": 9, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "VLT-10", "franchise": "VLT", "person_id": "PER-f5bf0a4e048e17a335a25f6a9b5a96e42a40f6fbe200087ee121a1af2e3d12db", "number": 10, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "VLT-11", "franchise": "VLT", "person_id": "PER-3a85c5679a343e51684949569b26f8e6d1c476e3ff8666fad15d4d6a4fcf5e4b", "number": 11, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "VLT-12", "franchise": "VLT", "person_id": "PER-1d4f5e4740fa6b7cb23e78cd2e151d2f16d65bc7a2f9e6f0d9437e931039ebbe", "number": 12, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "VLT-13", "franchise": "VLT", "person_id": "PER-4d02d022cf419afb4a5666a0854bdc71375c1514811bc3a6d2b7bbdd66829cc4", "number": 13, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "VLT-14", "franchise": "VLT", "person_id": "PER-00320c07a488aad6667a9df11781dba6ae8bdf558640c8a978c082bed8573c91", "number": 14, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "VLT-15", "franchise": "VLT", "person_id": "PER-3fe2b1b461f6a027f34daf201dbf4fd5e921bd3845c38bbf71260e581485146f", "number": 15, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "VLT-16", "franchise": "VLT", "person_id": "PER-130c2c43f954fb27ae0145ee6cb3d5b9dd67b902219393c0accabdfb5d0276b2", "number": 16, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "VLT-17", "franchise": "VLT", "person_id": "PER-a0995f84dbcde6f6e69be5faf9940666f9fcf15d651f3f9e8125e5167dac1b95", "number": 17, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "VLT-18", "franchise": "VLT", "person_id": "PER-8494d8e4ccddd74c0310d21235a07700f11ebe07623942690e98c5d03df33ece", "number": 18, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "VLT-19", "franchise": "VLT", "person_id": "PER-01f8622f26e3d0ed379206f0df8623c480cfc21c654643c1174a47bb98786176", "number": 19, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "VLT-20", "franchise": "VLT", "person_id": "PER-e3bdc7cfb060b3a5d3d328d548c8345a1dc3736fbdddfb3af462211aa57b4458", "number": 20, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "VLT-21", "franchise": "VLT", "person_id": "PER-d957c1105813278e387b2659bbcae162b814fe4c3ad3ea5a81caa9980c4cc9bb", "number": 21, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "VLT-22", "franchise": "VLT", "person_id": "PER-c97dd23a3f651935481d51ed11e9d2ddccffbe24c1cd4fa480b9abfa30278a7e", "number": 22, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "VLT-23", "franchise": "VLT", "person_id": "PER-cb33185997d715eb85fd67fbaf29a81d214455a2974a9e06711e18dd1a80fdce", "number": 23, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "VLT-24", "franchise": "VLT", "person_id": "PER-ae49d7b63d9b7192619c96abde3ca2d6c24df234ce89c9593a8d7a9b9e9a5aec", "number": 24, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "VLT-25", "franchise": "VLT", "person_id": "PER-63dda10f33a97b3ead42feaf5cbca567e4b9db090be18a895e25a05e6b40f04d", "number": 25, "decisions": [], "transfer": null},
+    {"code": "VLT-26", "franchise": "VLT", "person_id": "PER-0a78fa911f5cd39e3cad5574e99ed36283e4330b43c2ea86b15cb8b1661a2922", "number": 26, "decisions": [], "transfer": null},
+    {"code": "WNG-01", "franchise": "WNG", "person_id": "PER-699412e504261594d6b30b00c7df17f65164ddb692e29521d410c13e27a541ae", "number": 1, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "WNG-02", "franchise": "WNG", "person_id": "PER-a5bb24cebdbb166e71cfb4708d836c5ecc978b0a0ad122e29453a01eaf63136a", "number": 2, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "WNG-03", "franchise": "WNG", "person_id": "PER-d4f567da0339f40d9777d655bca491fb5a5a9b16b7aec25f0feec83c4b86c5b1", "number": 3, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "WNG-04", "franchise": "WNG", "person_id": "PER-76b37af14e08a448bc141ca5371b8e7368018a602d1a0f38805f10ed5460cac9", "number": 4, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "WNG-05", "franchise": "WNG", "person_id": "PER-66b1ff627ace1f1e1b44cc9772deef79e03f715c9fc96deb0d6ad6c09cb8d55b", "number": 5, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "WNG-06", "franchise": "WNG", "person_id": "PER-0deca0354c51703b8bbc50c91b9373b924b3e5cba7124549cfb9c355536d47e4", "number": 6, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "WNG-07", "franchise": "WNG", "person_id": "PER-bb443e3523367ecc0cbb1c5b7dd4b9a881bbe11891f25d4e14a49d07b24bc2d2", "number": 7, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "WNG-08", "franchise": "WNG", "person_id": "PER-1dfc27b28a1b0278d12b257162343c129bad603003eb19d0a25f70d80714205f", "number": 8, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "WNG-09", "franchise": "WNG", "person_id": "PER-1ec9e38cedb5d87ab6bfcbe0bd9d9b2c5f65250e2493d9bb55b1bcfa1794cedd", "number": 9, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "WNG-10", "franchise": "WNG", "person_id": "PER-4be4c6ce2f462dfe6bdf90eb734eb5b2ff2eb1bb69bfe4c104f2127ab54f556b", "number": 10, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "WNG-11", "franchise": "WNG", "person_id": "PER-7b54876ec97d48fa7c8a4f8e3f55db80c14327faed458ff43865d9b06820b093", "number": 11, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "WNG-12", "franchise": "WNG", "person_id": "PER-c8e2effe61ccb8e1a50e3cd91259f5b15a9ea01d065b0eee203fe20bafc7245f", "number": 12, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "WNG-13", "franchise": "WNG", "person_id": "PER-229525d6f15a23755318856224b7fa24e99ae29285f61360c401cc52578c276d", "number": 13, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "WNG-14", "franchise": "WNG", "person_id": "PER-c5d3b3fd45ef1fbfbae5abce2e435150db75b9d265c9ddd60f8cf974ebdc35c1", "number": 14, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "WNG-15", "franchise": "WNG", "person_id": "PER-fb53a09454c9bb4841008e389dd1a6c350065850ba047aa62ec9081d23846387", "number": 15, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "WNG-16", "franchise": "WNG", "person_id": "PER-cc963e7e62d9f012714cc99bf3665f331ec350e41aaf42b3393b66a50d69435f", "number": 16, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "WNG-17", "franchise": "WNG", "person_id": "PER-0d6cbe30e1ce89db55ba01c1be4e219b355d5ba8a83f421b019653720e8b3b10", "number": 17, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "WNG-18", "franchise": "WNG", "person_id": "PER-758f11bbf8a140aa479d81394ea444fb764d5ef9f121486524903d084e6300d8", "number": 18, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "WNG-19", "franchise": "WNG", "person_id": "PER-b9beea1b7e88c63f8e49f504335f326a5abe184bf88c7dab156320cc83c19272", "number": 19, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "WNG-20", "franchise": "WNG", "person_id": "PER-4f82cfc54aca912313f5a13cbfd82008d49f7d7c2a04d971cdab6d005a2a8c1d", "number": 20, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "WNG-21", "franchise": "WNG", "person_id": "PER-211df748da91b669ca597b416746687eb167b89145f6afbd9fec4bbddfd5ccf8", "number": 21, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "WNG-22", "franchise": "WNG", "person_id": "PER-f1a4587fa96e6f51e8b79c7d35db8172244a225ac6eced00c5a1297db584d0d8", "number": 22, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "WNG-23", "franchise": "WNG", "person_id": "PER-0f1fada0180878def14e2eec3e9ffd2ebda4514af50ab151d6e233256a425972", "number": 23, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "WNG-24", "franchise": "WNG", "person_id": "PER-955542863d11774056935b3033e059bf9b070fc6ebaf4fca78f13cd3b7857849", "number": 24, "decisions": [{"week": 1, "decision": "OPT_IN"}], "transfer": null},
+    {"code": "WNG-25", "franchise": "WNG", "person_id": "PER-75fb12ffb0af101511102b5debab03ec5994b92d08d473d536a612ead99fc0a7", "number": 25, "decisions": [], "transfer": null},
+    {"code": "WNG-26", "franchise": "WNG", "person_id": "PER-e62037fb7fe527833b7b6818b4297c5e3e33b4526456f31b3e0ca00e00d67931", "number": 26, "decisions": [], "transfer": null}
+  ],
+  "personas": {
+    "gr-player": {
+      "role": "player",
+      "code": "RIV-01"
+    },
+    "gr-lead": {
+      "role": "team_lead",
+      "team": "DEMO-RIV"
+    }
+  },
+  "generator": {
+    "seed": 2601027,
+    "site": "DEMO",
+    "program": "787",
+    "first_line": 1301,
+    "working_days": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "shifts": [
+      1,
+      2
+    ],
+    "extra_shifts": {
+      "RIV": [
+        3
+      ]
+    },
+    "p_done_ppm": [
+      800000,
+      950000
+    ],
+    "p_excused_ppm": 30000,
+    "p_oos_ppm": 20000,
+    "p_defect_ppm": [
+      10000,
+      40000
+    ],
+    "units": [
+      6,
+      12
+    ],
+    "crew": [
+      1,
+      3
+    ],
+    "minutes": [
+      30,
+      240,
+      30
+    ],
+    "p_behind_ppm": 250000,
+    "days_behind": [
+      1,
+      5
+    ],
+    "offplan_count": [
+      0,
+      2
+    ],
+    "offplan_minutes": [
+      30,
+      120,
+      30
+    ],
+    "p_offplan_oos_ppm": 100000,
+    "defect_lag_days": [
+      1,
+      3
+    ],
+    "limited_crew": {
+      "franchise": "TRQ",
+      "week": 1,
+      "people": 10
+    },
+    "no_plan": {
+      "franchise": "TRQ",
+      "week": 4
+    },
+    "unscored": {
+      "franchise": "VLT",
+      "week": 6,
+      "day": 1,
+      "shift": 1
+    },
+    "fixture_mismatch": {
+      "franchise": "STL",
+      "week": 7,
+      "day": 1,
+      "shift": 1,
+      "seq": 0,
+      "extra_minutes": 1
+    },
+    "late_correction": {
+      "franchise": "RIV",
+      "week": 8,
+      "day": 1,
+      "shift": 1,
+      "lag_hours_after_cutoff": 1
+    }
+  }
+}

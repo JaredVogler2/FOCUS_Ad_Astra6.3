@@ -1,0 +1,103 @@
+{
+  "command": "bash evidence/24/seed.sh --week-1 evidence.24.check_seed --week-5 evidence.24.check_seed --before-correction evidence.24.check_seed -- python -m evidence.24.check_seed",
+  "scope_key": "SITE=DEMO;PROGRAM=787",
+  "seed": 2601027,
+  "date_utc": "2026-12-13",
+  "purpose": "Compare canonical synthetic history with scoped SQL reads as the plan head advances and a late evaluation supersedes its original.",
+  "limits": [
+    "No live data, crew authentication, solver validation or production publication.",
+    "Steel fixture-only discrepancy disabled to compare canonical source rows before the negative control.",
+    "Week 1 and week 5 load partial history. Defects and the evaluation watermark arrive with week 12.",
+    "Each stage compares current jobs only. One corrected evaluation and its original both remain stored after the final stage."
+  ],
+  "evaluation_role": "focus_evaluator",
+  "results": [
+    {
+      "current_revisions": {
+        "1": 65
+      },
+      "equal_rows": {
+        "coverage": 0,
+        "crew": 1190,
+        "goals": 65,
+        "jobs": 653,
+        "team_authority": 156,
+        "team_shifts": 65,
+        "units": 592,
+        "watermark": 0
+      },
+      "manifest_sha256": "31a65e02dab313dee142b23a454a99a2488ff8c01287ce0c8a67d735bdcb8e10",
+      "reader_role": "focus_gridiron_worker",
+      "source": "disposable SQL Server 2022 and synthetic demo history",
+      "stage": "1",
+      "steel_negative_control": false,
+      "through_week": 1
+    },
+    {
+      "current_revisions": {
+        "1": 325
+      },
+      "equal_rows": {
+        "coverage": 0,
+        "crew": 5586,
+        "goals": 315,
+        "jobs": 3088,
+        "team_authority": 156,
+        "team_shifts": 325,
+        "units": 2772,
+        "watermark": 0
+      },
+      "manifest_sha256": "31a65e02dab313dee142b23a454a99a2488ff8c01287ce0c8a67d735bdcb8e10",
+      "reader_role": "focus_gridiron_worker",
+      "source": "disposable SQL Server 2022 and synthetic demo history",
+      "stage": "5",
+      "steel_negative_control": false,
+      "through_week": 5
+    },
+    {
+      "current_revisions": {
+        "1": 780
+      },
+      "equal_rows": {
+        "coverage": 1,
+        "crew": 13820,
+        "defects": 211,
+        "goals": 770,
+        "jobs": 7654,
+        "team_authority": 156,
+        "team_shifts": 780,
+        "units": 6896,
+        "watermark": 1
+      },
+      "manifest_sha256": "31a65e02dab313dee142b23a454a99a2488ff8c01287ce0c8a67d735bdcb8e10",
+      "reader_role": "focus_gridiron_worker",
+      "source": "disposable SQL Server 2022 and synthetic demo history",
+      "stage": "original",
+      "steel_negative_control": false,
+      "through_week": 12
+    },
+    {
+      "current_revisions": {
+        "1": 779,
+        "2": 1
+      },
+      "equal_rows": {
+        "coverage": 1,
+        "crew": 13820,
+        "defects": 211,
+        "goals": 770,
+        "jobs": 7654,
+        "team_authority": 156,
+        "team_shifts": 780,
+        "units": 6896,
+        "watermark": 1
+      },
+      "manifest_sha256": "31a65e02dab313dee142b23a454a99a2488ff8c01287ce0c8a67d735bdcb8e10",
+      "reader_role": "focus_gridiron_worker",
+      "source": "disposable SQL Server 2022 and synthetic demo history",
+      "stage": "corrected",
+      "steel_negative_control": false,
+      "through_week": 12
+    }
+  ]
+}

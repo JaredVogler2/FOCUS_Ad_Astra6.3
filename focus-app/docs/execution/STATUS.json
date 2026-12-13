@@ -5511,11 +5511,34 @@
         "evidence/24/preflight/migration.json",
         "evidence/24/preflight/sql-1.json",
         "evidence/24/preflight/sql.sh",
+        "fixtures/gridiron/demo_history/DefectEvidence.jsonl.gz",
+        "fixtures/gridiron/demo_history/EvaluateWatermark.jsonl.gz",
+        "fixtures/gridiron/demo_history/FrozenGoal.jsonl.gz",
+        "fixtures/gridiron/demo_history/GoalUnit.jsonl.gz",
+        "fixtures/gridiron/demo_history/JobOutcome.jsonl.gz",
+        "fixtures/gridiron/demo_history/ObservationFeedReceipt.jsonl.gz",
+        "fixtures/gridiron/demo_history/PlanAssignment.jsonl.gz",
+        "fixtures/gridiron/demo_history/PlanCrewMember.jsonl.gz",
+        "fixtures/gridiron/demo_history/SnapshotTeamAuthority.jsonl.gz",
+        "fixtures/gridiron/demo_history/TeamShiftPerformance.jsonl.gz",
+        "fixtures/gridiron/demo_history/manifest.json",
+        "fixtures/gridiron/demo_league.json",
         "focus/cli.py",
+        "focus/contracts/evaluation.py",
+        "focus/data/gridiron_inputs.py",
+        "focus/data/gridiron_setup.py",
         "focus/data/gridiron_store.py",
         "focus/data/retention_store.py",
         "focus/duration_migration.py",
+        "focus/gridiron/cards.py",
+        "focus/gridiron/contracts.py",
+        "focus/gridiron/evidence.py",
+        "focus/gridiron/identity.py",
+        "focus/gridiron/league.py",
         "focus/gridiron/policy.py",
+        "focus/gridiron/ratings.py",
+        "focus/gridiron/roster.py",
+        "focus/gridiron/serializers.py",
         "focus/migrations.py",
         "focus/retention.py",
         "schema/migration_inputs/0009/08_gridiron.sql",
@@ -5544,17 +5567,32 @@
         "sql/tests/10_gridiron_test.sql",
         "tests/integration/test_gridiron_retention.py",
         "tests/integration/test_gridiron_retention_sql.py",
+        "tests/integration/test_gridiron_setup_sql.py",
         "tests/integration/test_migration_plan.py",
         "tests/integration/test_pipeline_retention.py",
         "tests/sql/test_gridiron_role_boundary.py",
+        "tests/unit/test_gridiron_boundary.py",
+        "tests/unit/test_gridiron_cards.py",
+        "tests/unit/test_gridiron_evidence.py",
+        "tests/unit/test_gridiron_generator.py",
+        "tests/unit/test_gridiron_inputs.py",
+        "tests/unit/test_gridiron_league.py",
+        "tests/unit/test_gridiron_policy.py",
         "tests/unit/test_gridiron_prerequisites.py",
+        "tests/unit/test_gridiron_ratings.py",
+        "tests/unit/test_gridiron_roster.py",
         "tests/unit/test_policy_registry.py",
         "tests/unit/test_projection_rehearsal.py",
+        "tools/build_gridiron_demo.py",
+        "tools/check_imports.py",
+        "tools/gridiron_seed.py",
         "tools/verify_source_replica.sh"
       ],
       "interfaces": [
         "P-01 to P-06 prerequisite tests",
-        "Scoped gridiron retention commands and generated role matrix, migration 10"
+        "Scoped gridiron retention commands and generated role matrix, migration 10",
+        "gridiron-league --setup and gridiron-evidence --week --dry-run for isolated fixtures",
+        "Canonical team and opted-in synthetic player evidence, reconciliation and card readers"
       ],
       "case_results": [],
       "commands": [
@@ -5577,16 +5615,28 @@
         {
           "cmd": "python -m pytest -q tests/unit/test_gridiron_prerequisites.py tests/integration/test_gridiron_retention.py tests/integration/test_pipeline_retention.py tests/unit/test_policy_registry.py tests/sql/test_sql_migration.py tests/sql/test_gridiron_store.py --tb=short tests/integration/test_migration_plan.py tests/unit/test_projection_rehearsal.py tests/integration/test_pipeline_evaluate.py",
           "exit": 0
+        },
+        {
+          "cmd": "bash evidence/24/seed.sh --week-1 evidence.24.check_seed --week-5 evidence.24.check_seed --before-correction evidence.24.check_seed -- python -m evidence.24.check_seed",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/unit/test_gridiron_*.py tests/unit/test_policy_registry.py tests/unit/test_cli*.py --tb=short",
+          "exit": 0
         }
       ],
       "evidence": [
         "evidence/24/preflight/README.md",
         "evidence/24/preflight/migration.json",
         "evidence/24/preflight/sql-1.json",
-        "evidence/24/preflight/sql.sh"
+        "evidence/24/preflight/sql.sh",
+        "evidence/24/REPORT.md",
+        "evidence/24/seed.sh",
+        "evidence/24/seed.json",
+        "evidence/24/check_seed.py"
       ],
       "remaining_gaps": [
-        "Complete league, canonical weekly evidence, ratings, idempotent setup and fixture-to-SQL parity. Live enrollment and use remain disabled."
+        "Verify SQL rating transactions, retention and full week parity including the correction. Live enrollment and live use remain disabled."
       ]
     },
     "25": {

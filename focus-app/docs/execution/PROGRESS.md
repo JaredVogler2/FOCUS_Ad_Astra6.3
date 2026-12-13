@@ -16,6 +16,8 @@ The post-review instruction to incorporate the findings is recorded in [A-13 to 
 See the [build plan](BUILD_PLAN.md) and [application setup](../../README.md).
 Read earlier statements about the pause and absence of code as the history of stage 00.
 
+[Weekly team game](../../evidence/24/REPORT.md) compares six synthetic teams over a separate 12-week history. It carries forward ratings for a week with no planned work and withholds them if an input is missing or minutes fail reconciliation. The restricted SQL reader matched all nine input views before and after a correction. League results never drive manufacturing decisions.
+
 [Fleet observation replay](../../evidence/21/fleet/README.md) tracked all 14 units on 12 aircraft during the first shift. The final repeat admitted zero duplicate credits. [Snapshot replay](../../evidence/20/replay_optimization/README.md) on one 7,500-job aircraft fell from 26.69 to 13.46 seconds and peak memory dropped by about 120 MiB. [Hashing 20,000 synthetic assignments](../../evidence/20/candidate_hash/README.md) used 49,260 KiB at peak, down from 214,876 KiB. These isolated measurements exclude full-fleet scheduling and display.
 
 [Position ownership](../../evidence/22/ownership/README.md) reconciled jobs split across stations and a mid-shift transfer using synthetic assignments. A [four-year worker](../../evidence/22/long_range/README.md) covered 140,256 team-shifts in four windows with 40,032 KiB peak process memory. The [direct encoding experiment](../../evidence/20/direct/README.md) recovered all 114,237,609 bytes from a 6,766,576-byte representation on one aircraft. All three remain isolated experiments.

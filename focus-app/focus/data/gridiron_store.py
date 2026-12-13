@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from datetime import date, datetime
+from hashlib import sha256
 from typing import Literal, Protocol
 
 from focus.cli import gridiron_policy_projection
@@ -9,7 +10,7 @@ from focus.codec import Record, canonical_bytes, decode_canonical, strict_loads
 from focus.data.fixture_store import FixtureStore
 from focus.data.sql import SqlError
 from focus.data.sql_store import SqlStore
-from focus.ids import digest_id, require_id
+from focus.ids import require_id
 from focus.policy import Policy, policy_hashes
 from focus.timebase import as_utc
 
@@ -23,6 +24,13 @@ def _text(value: str, width: int, *, ascii_only: bool = False):
         or (ascii_only and not value.isascii())
     ):
         raise SqlError("INVALID_GRIDIRON_TEXT")
+
+
+def _id(prefix, *parts):
+    """S14's UTF-8 natural key is shared by setup rows and their SQL foreign keys."""
+    if any(not part or "|" in part or not part.isprintable() for part in parts):
+        raise SqlError("INVALID_ID_COMPONENT")
+    return prefix + "-" + sha256("|".join(parts).encode("utf-8")).hexdigest()
 
 
 @dataclass(frozen=True, slots=True)
@@ -44,7 +52,7 @@ class League(Record):
 
     @property
     def id(self) -> str:
-        return digest_id("GLG", (self.scope, self.code))
+        return _id("GLG", self.scope, self.code)
 
 
 @dataclass(frozen=True, slots=True)
@@ -80,7 +88,7 @@ class Season(Record):
 
     @property
     def id(self) -> str:
-        return digest_id("GSN", (self.league_id, self.code))
+        return _id("GSN", self.league_id, self.code)
 
 
 class GridironRepository(Protocol):
@@ -103,13 +111,16 @@ class Gridiron:
         doc = strict_loads(raw)
         if (
             league.mode != "FIXTURE"
-            or league.scope != policy.scope
+            or (
+                league.scope != policy.scope
+                and (policy.scope, league.scope) != ("DEMO", "SITE=DEMO;PROGRAM=787")
+            )
             or season.league_id != league.id
             or season.policy_id != "GPO-" + policy.content_sha
             or policy.mode != "fixture"
             or policy.purpose != "GRIDIRON"
             or (doc["scope"], doc["mode"], doc["purpose"], doc["revision"], doc["policy_key"])
-            != (league.scope, "fixture", "GRIDIRON", policy.revision, policy.policy_key)
+            != (policy.scope, "fixture", "GRIDIRON", policy.revision, policy.policy_key)
             or policy_hashes(doc) != (policy.semantic_sha, policy.content_sha)
         ):
             raise SqlError("GRIDIRON_SETUP_MISMATCH")

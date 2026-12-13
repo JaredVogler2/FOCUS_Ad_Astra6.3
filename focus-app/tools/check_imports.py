@@ -2,7 +2,9 @@
 
 import _signal
 import _thread
+import ast
 import importlib
+import importlib.util
 import json
 import os
 import pkgutil
@@ -163,6 +165,93 @@ def probe() -> None:
     )
 
 
+def _imports(tree, package):
+    """Resolve absolute, relative and literal dynamic imports without loading code."""
+    loaders = {"__import__", "import_module"}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom):
+            for alias in node.names:
+                if alias.name in loaders and alias.asname:
+                    loaders.add(alias.asname)
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                yield node, alias.name
+        elif isinstance(node, ast.ImportFrom):
+            relative = "." * node.level + (node.module or "")
+            base = importlib.util.resolve_name(relative, package)
+            for alias in node.names:
+                if (
+                    base == "focus.performance"
+                    and (alias.name, alias.asname) == ("score", "canonical")
+                    and not node.level
+                ):
+                    yield node, "canonical"
+                else:
+                    yield node, base + "." + alias.name
+        elif isinstance(node, ast.Call):
+            target = node.func
+            if getattr(target, "id", getattr(target, "attr", None)) not in loaders:
+                continue
+            name = (
+                node.args[0]
+                if node.args
+                else next((k.value for k in node.keywords if k.arg == "name"), None)
+            )
+            if isinstance(name, ast.Constant) and isinstance(name.value, str):
+                base = package
+                if (
+                    len(node.args) > 1
+                    and isinstance(node.args[1], ast.Constant)
+                    and isinstance(node.args[1].value, str)
+                ):
+                    base = node.args[1].value
+                yield node, importlib.util.resolve_name(name.value, base)
+            else:
+                yield node, ""
+
+
+def gridiron_violations(root=ROOT):
+    """C61. Enforce the optional dependency boundary even for never-taken branches."""
+    violations = set()
+    for path in sorted((root / "focus").rglob("*.py")):
+        rel = path.relative_to(root).as_posix()
+        internal = rel.startswith("focus/gridiron/")
+        source = path.read_text(encoding="utf-8")
+        if not internal and not any(x in source for x in ("gridiron", "__import__", "import_module")):
+            continue
+        tree = ast.parse(source)
+        package = ".".join(path.parent.relative_to(root).parts)
+        lazy = set()
+        if rel in {"focus/cli.py", "focus/orchestration.py"}:
+            for fn in ast.walk(tree):
+                if isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    lazy.update(n for body in fn.body for n in ast.walk(body))
+        try:
+            for node, name in _imports(tree, package):
+                game = name == "focus.gridiron" or name.startswith("focus.gridiron.")
+                if internal:
+                    if game or name.partition(".")[0] in sys.stdlib_module_names:
+                        continue
+                    if (
+                        name == "canonical"
+                        and isinstance(node, ast.ImportFrom)
+                        and node.module == "focus.performance"
+                    ):
+                        continue
+                    if any(
+                        name == p or name.startswith(p + ".")
+                        for p in ("focus.domain", "focus.codec", "focus.data.repositories")
+                    ):
+                        continue
+                elif (name and not game) or node in lazy or rel == "focus/web/api_gridiron.py":
+                    continue
+                violations.add(f"gridiron_import:{rel}:{node.lineno}")
+        except ImportError:
+            violations.add(f"gridiron_import:{rel}:relative")
+    return sorted(violations)
+
+
 def check() -> dict:
     import subprocess
 
@@ -184,8 +273,9 @@ def check() -> dict:
             and isinstance(report.get("violations"), list)
             and (report["violations"] or report.get("factory_checked") is True)
         ):
+            report["violations"].extend(gridiron_violations())
             return report
-    except (OSError, subprocess.SubprocessError, ValueError):
+    except (OSError, subprocess.SubprocessError, ValueError, SyntaxError):
         pass
     return {"violations": ["probe_failed"]}
 

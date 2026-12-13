@@ -193,8 +193,25 @@ def test_every_key_has_one_consumer_module_that_reads_it(record_property):
             "focus/web/operations.py": "26",
             "focus/web/security.py": "21",
         }
-        if key.startswith("gridiron.retention."):
-            later["focus/retention.py"] = "25"
+        if name == LEAGUE:
+            # X-POL-V01. All 60 typed reads must exist, even before a
+            # consumer is built. X-POL-05 also applies the enable flag to
+            # the §3.4 player-card gate, always through the shared accessor.
+            assert reads[key] == {reader}, key
+            accessor = key.removeprefix("gridiron.").replace(".", "_")
+            owners = accessors[accessor] - {reader}
+            if key == "gridiron.enabled":
+                owners.discard("focus/gridiron/cards.py")
+            assert owners <= {consumer}, (key, consumer, owners)
+            if not owners and key in {
+                "gridiron.awards.mvp_points_weights",
+                "gridiron.individual_leaderboard.enabled",
+            }:
+                # The Stage 24 league module adds awards only at Stage 25.
+                register = json.loads((ROOT / "docs/execution/STATUS.json").read_text(encoding="utf-8"))
+                assert not register["stages"]["25"]["fixture_verified"], key
+                pending.append(key)
+                continue
         if consumer in later and not reads[key]:
             register = json.loads((ROOT / "docs/execution/STATUS.json").read_text(encoding="utf-8"))
             assert not register["stages"][later[consumer]]["fixture_verified"], key
@@ -206,8 +223,7 @@ def test_every_key_has_one_consumer_module_that_reads_it(record_property):
             continue
         assert reads[key] == {reader}, key
         if name == LEAGUE:
-            accessor = key.removeprefix("gridiron.").replace(".", "_")
-            assert accessors[accessor] - {reader} == {consumer}, key
+            assert owners == {consumer}, key
     record_property("pending_policy_consumers", pending)
     print(f"{len(pending)} policy consumers pending")
     status = json.loads((ROOT / "docs/execution/STATUS.json").read_text(encoding="utf-8"))

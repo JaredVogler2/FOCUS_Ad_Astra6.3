@@ -30,6 +30,11 @@ class Components(Record):
     oos_affected: Fraction | None
     reasons: tuple[str, ...]
 
+    @property
+    def credited_minutes(self) -> Fraction | None:
+        """Uncapped numerator for auditing the published attainment ratio."""
+        return None if self.Uc is None else self.Cp + self.Uc
+
     def __post_init__(self):
         Record.__post_init__(self)
         measures = (
