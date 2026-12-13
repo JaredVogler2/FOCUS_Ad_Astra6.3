@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
+from functools import lru_cache
 from typing import Literal
 from zoneinfo import ZoneInfo
 
@@ -23,6 +24,8 @@ class TimebaseError(ValueError):
 
 def as_utc(dt: datetime) -> datetime:
     """Normalize an instant without attaching a zone to a naive clock reading."""
+    if type(dt) is datetime and dt.tzinfo is UTC:
+        return dt
     if not isinstance(dt, datetime):
         raise TypeError("expected datetime")
     if dt.utcoffset() is None:
@@ -30,20 +33,37 @@ def as_utc(dt: datetime) -> datetime:
     return dt.astimezone(UTC)
 
 
+@lru_cache(maxsize=8192)
+def _utc_minute(instant: datetime) -> int:
+    # Two local fold readings can compare equal. Only key by normalized UTC.
+    return (instant - EPOCH) // _MINUTE
+
+
 def to_minute(dt: datetime) -> int:
     """Floor an instant to the containing Unix minute, including before the epoch."""
-    return (as_utc(dt) - EPOCH) // _MINUTE
+    instant = as_utc(dt)
+    if type(instant) is datetime and instant.tzinfo is UTC:
+        return _utc_minute(instant)
+    return (instant - EPOCH) // _MINUTE
 
 
 def ceil_minute(dt: datetime) -> int:
     """First engine minute at or after a source instant, preserving exact boundaries."""
-    whole, remainder = divmod(as_utc(dt) - EPOCH, _MINUTE)
+    instant = as_utc(dt)
+    if type(instant) is datetime and instant.tzinfo is UTC:
+        return _utc_minute(instant) + (1 if instant.second or instant.microsecond else 0)
+    whole, remainder = divmod(instant - EPOCH, _MINUTE)
     return whole + (1 if remainder else 0)
 
 
 def from_minute(m: int) -> datetime:
     if type(m) is not int:
         raise TypeError("expected integer UTC minute")
+    return _minute_start(m)
+
+
+@lru_cache(maxsize=8192)
+def _minute_start(m: int) -> datetime:
     return EPOCH + m * _MINUTE
 
 
@@ -84,6 +104,12 @@ def resolve_local(wall: datetime, tz: str | ZoneInfo) -> tuple[datetime, Resolut
     zone = ZoneInfo(tz) if isinstance(tz, str) else tz
     if not isinstance(zone, ZoneInfo):
         raise TypeError("expected an IANA time zone")
+    if type(wall) is datetime and type(zone) is ZoneInfo:
+        return _cached_local(wall, zone)
+    return _resolve_clock(wall, zone)
+
+
+def _resolve_clock(wall: datetime, zone: ZoneInfo) -> tuple[datetime, Resolution | None]:
     first = wall.replace(tzinfo=zone, fold=0)
     instant = first.astimezone(UTC)
     if first.utcoffset() == first.replace(fold=1).utcoffset():
@@ -107,6 +133,11 @@ def resolve_local(wall: datetime, tz: str | ZoneInfo) -> tuple[datetime, Resolut
         else:
             low = middle
     return high.replace(tzinfo=zone, fold=0).astimezone(UTC), "SHIFT_FORWARD"
+
+
+# Keep the actual ZoneInfo identity in the key, so a timezone database reload
+# cannot accidentally reuse rules from an old zone with the same name.
+_cached_local = lru_cache(maxsize=4096)(_resolve_clock)
 
 
 def local_to_utc(d: date, hh_mm: str, tz: str | ZoneInfo) -> datetime:

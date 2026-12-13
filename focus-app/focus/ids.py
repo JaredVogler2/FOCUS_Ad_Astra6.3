@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 from datetime import date
+from functools import lru_cache
 from types import MappingProxyType
 from typing import ClassVar, Literal, get_args
 
@@ -122,10 +123,21 @@ def require_id(value: str, prefix: str) -> str:
     return value
 
 
+@lru_cache(maxsize=8192)
+def _transport_id(prefix: str, parts: tuple, digest: Callable[[object], str]) -> str:
+    # Retain only bounded primitive tuples. Include the hash implementation so
+    # replacing the digest function cannot hide collisions in a rebuilt TransportIndex.
+    return f"{prefix}-{digest(parts)}"
+
+
 def digest_id(prefix: str, identity: object) -> str:
     """Hash one identity tuple or payload. Pipe symbols in S03–S13 separate tuple fields."""
     _require_prefix(prefix)
     if isinstance(identity, _Key):
+        # Only these checked keys guarantee immutable, strictly typed tuple fields.
+        # Generic payloads can be mutable and must always be hashed afresh.
+        if type(identity) in (JobKey, PhaseKey, PersonKey, PoolKey):
+            return _transport_id(prefix, identity.identity_tuple(), content_sha256)
         identity = identity.identity_tuple()
     elif isinstance(identity, tuple):
         # (job, kind, ordinal) and PhaseKey(job, kind, ordinal) must agree.

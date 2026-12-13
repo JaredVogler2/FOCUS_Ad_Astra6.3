@@ -6796,14 +6796,34 @@
         "docs/execution/STATUS.json",
         "docs/reports/README.md",
         "evidence/30/",
+        "evidence/30/REPORT.md",
+        "evidence/30/reuse/README.md",
+        "evidence/30/reuse/compare.py",
+        "evidence/30/reuse/results.json",
+        "evidence/30/template/100/python-solver.json",
+        "evidence/30/template/100/python-solver.md",
+        "evidence/30/template/100/python.json",
+        "evidence/30/template/100/python.md",
+        "evidence/30/template/150/python-solver.json",
+        "evidence/30/template/150/python-solver.md",
+        "evidence/30/template/150/python.json",
+        "evidence/30/template/150/python.md",
+        "evidence/30/template/300/python-solver.json",
+        "evidence/30/template/300/python-solver.md",
+        "evidence/30/template/300/python.json",
+        "evidence/30/template/300/python.md",
         "focus/cli.py",
         "focus/config.py",
         "focus/data/acquisition.py",
         "focus/data/dense_snapshot.py",
         "focus/data/duration_cli.py",
         "focus/data/eligibility_cli.py",
+        "focus/data/fixture_display.py",
+        "focus/data/fixture_pages.py",
+        "focus/data/fixture_store.py",
         "focus/data/fullscale_fixture.py",
         "focus/data/graph_cli.py",
+        "focus/data/payloads.py",
         "focus/data/phase_projection.py",
         "focus/data/projections.py",
         "focus/data/snapshot_builder.py",
@@ -6818,6 +6838,7 @@
         "focus/engine/max/optimizer/slots.py",
         "focus/engine/max/optimizer/solver.py",
         "focus/engine/model.py",
+        "focus/ids.py",
         "focus/native.py",
         "focus/orchestration.py",
         "focus/pipeline_cli.py",
@@ -6837,6 +6858,9 @@
         "focus/simulation/benchmark_receipts.py",
         "focus/simulation/budget_study.py",
         "focus/simulation/scheduler_benchmark.py",
+        "focus/timebase.py",
+        "focus/validation/dispatch.py",
+        "focus/validation/input.py",
         "focus/web/api.py",
         "focus/web/operations.py",
         "focus/web/routes.py",
@@ -6871,11 +6895,14 @@
         "tests/ui/test_simulation.py",
         "tests/unit/test_budget_study.py",
         "tests/unit/test_cli_contract.py",
+        "tests/unit/test_dense_fixture_pages.py",
         "tests/unit/test_dense_snapshot.py",
         "tests/unit/test_exact_duty_insert.py",
         "tests/unit/test_exact_shortcuts.py",
         "tests/unit/test_floor_experiment.py",
         "tests/unit/test_fullscale_fixture.py",
+        "tests/unit/test_identity_time_memo.py",
+        "tests/unit/test_large_payloads.py",
         "tests/unit/test_projection_memory.py",
         "tests/unit/test_projection_rehearsal.py",
         "tests/unit/test_snapshot_projection_bulk.py",
@@ -6948,6 +6975,20 @@
           "observed": "114,251,902 original bytes matched in order and selected typed views agreed",
           "evidence": "evidence/30/snapshot/result.json",
           "pass": true
+        },
+        {
+          "case": "A70-template",
+          "expected": "Complete, independently valid inventories for 100, 150 and 300 aircraft",
+          "observed": "12 plans, zero violations or required skips. Python fallback decisions matched. 14 jobs per aircraft.",
+          "evidence": "evidence/30/template/",
+          "pass": true
+        },
+        {
+          "case": "Memory and identity",
+          "expected": "Page integrity and identical checks for clocks, identities and immutable payloads",
+          "observed": "107 storage, 98 payload and validation, 162 identity and time tests passed in separate runs. Six microbenchmark output digests matched.",
+          "evidence": "evidence/30/reuse/",
+          "pass": true
         }
       ],
       "commands": [
@@ -7018,20 +7059,38 @@
         {
           "cmd": "FOCUS_SQL_BENCHMARK_RECEIPT=evidence/30/pipeline-1/1/python.json python -m pytest -q tests/unit/test_settings.py tests/unit/test_projection_rehearsal.py tests/bench/test_pipeline_suite.py tests/bench/test_receipt_schema.py tests/unit/test_dense_snapshot.py tests/unit/test_snapshot*.py tests/integration/test_dense_staging.py",
           "exit": 0
+        },
+        {
+          "cmd": "python -m focus.cli benchmark --suite template --sizes 100,150,300 --engine python --solver both --max-moves 0 --out /tmp/bigt30 --runtime-limit 1800",
+          "exit": 0
+        },
+        {
+          "cmd": "PYTHONPATH=. python -B evidence/30/reuse/compare.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/unit/test_{dense_fixture_pages,dense_snapshot,projection_manifest_speed,fixture_projection_fastpath,snapshot_store}.py tests/integration/test_{fixture_store,dense_staging,pipeline_retention}.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/unit/test_large_payloads.py tests/unit/test_sql_payloads.py tests/unit/test_engine_context.py tests/unit/test_validation_core.py tests/unit/test_validation_coverage.py tests/integration/test_validator_mutations.py",
+          "exit": 0
         }
       ],
       "evidence": [
         "evidence/30/REPORT.md",
         "evidence/30/exact/",
-        "evidence/30/projection/",
         "evidence/30/pipeline-1/1/python.json",
-        "evidence/30/template/51/",
         "evidence/30/production/1/",
         "evidence/30/production/5/",
+        "evidence/30/projection/",
+        "evidence/30/reuse/",
         "evidence/30/scoring_lab/README.md",
-        "evidence/30/snapshot/result.json",
         "evidence/30/simulation/trial.json",
-        "evidence/30/sql-1.json"
+        "evidence/30/snapshot/result.json",
+        "evidence/30/sql-1.json",
+        "evidence/30/template/",
+        "evidence/30/template/51/"
       ],
       "remaining_gaps": [
         "Complete full-density 50-aircraft admission, constrained scheduling, independent validation and authorized display on cold and repeat runs.",

@@ -184,6 +184,7 @@ def save_display(folder, slot, state, digest):
         index = _publication(folder, state)
         scope = key
     elif slot.startswith(("artifact:SNP-", "artifact:CND-")):
+        from focus.data.fixture_pages import SnapshotTable
         from focus.data.plan_store import _CANDIDATE, _OPTIONAL, _SNAPSHOT
 
         scope = state.get("scope")
@@ -194,7 +195,9 @@ def save_display(folder, slot, state, digest):
         header = {k: v for k, v in fields.items() if k in allowed}
         header["SnapshotId" if snapshot else "CandidateId"] = key
         tables = {
-            k.removeprefix("focus."): list(_pages(folder, rows))
+            k.removeprefix("focus."): (
+                rows.refs if isinstance(rows, SnapshotTable) else list(_pages(folder, rows))
+            )
             for k, rows in state.get("rows", {}).items()
             if snapshot and k.startswith("focus.Snapshot") and k != "focus.Snapshot"
         }

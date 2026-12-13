@@ -5,13 +5,13 @@ from __future__ import annotations
 from collections import defaultdict, deque
 from collections.abc import Mapping
 from dataclasses import dataclass
-from hashlib import sha256
 from itertools import chain
 from types import MappingProxyType as frozen
 
 from focus.calendar import build_shift
 from focus.contracts.planning import Purpose
 from focus.data.holdings import synthetic_holdings
+from focus.data.payloads import payload_digest
 from focus.data.qualifications import bundle_id, inspector_groups
 from focus.policy import Policy
 from focus.timebase import ceil_minute
@@ -132,7 +132,7 @@ class ValidationInput:
     def build(cls, snapshot, policy: Policy, purpose: Purpose) -> ValidationInput:
         from focus.validation.capability import index_cs
 
-        digest = sha256(snapshot.payload.raw).hexdigest()
+        digest = payload_digest(snapshot.payload)
         if digest != snapshot.content_sha:
             raise ValueError("SNAPSHOT_HASH_MISMATCH")
         sections = snapshot.sections

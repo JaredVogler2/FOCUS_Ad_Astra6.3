@@ -12,6 +12,8 @@ Continue in [FOCUS Ad Astra 6.3](https://github.com/JaredVogler2/FOCUS_Ad_Astra6
 
 ### Stage 30 in progress on December 13
 
+The [larger template fleets](../../evidence/30/REPORT.md#larger-template-fleets) passed all twelve plan checks through 300 aircraft at 14 jobs each. Dense fixture storage now pages projections. Hash and clock caches have bounded scope. The full-density 50-aircraft run is a separate measurement.
+
 The [five-aircraft trial](../../evidence/30/REPORT.md#five-aircraft-at-full-density) accounted for all 37,500 jobs, with zero violations or required skips across both plans. At 860.984 seconds before SQL publication or browser display, the Python fixture missed the speed needed to scale. The storage and SQL recovery checks cover V1 and V2. The [simulation](../../evidence/30/simulation/trial.json) repeated six shifts identically, and the [scoring lab](../../evidence/30/scoring_lab/README.md) retained the approved rule. The 50-aircraft performance gate, native decision and full studies remain open.
 
 The [scale report](../../evidence/30/REPORT.md) includes a full-density SQL pull through publication and authorized Chromium display for one synthetic aircraft with 7,500 jobs. Cold, interrupted and repeat runs took 279.993, 276.926 and 279.831 seconds. Both plan fingerprints repeated and the independent checks recorded zero violations and zero required skips. The receipt retains search budget and acquisition clock warnings. The [50-aircraft result](../../evidence/26/fleet/README.md) still covers only 5,000 jobs. The [scale gate](../../../prompts/30_SIMULATION_SCALE_PERFORMANCE.md) remains open for 325,000–375,000 jobs.

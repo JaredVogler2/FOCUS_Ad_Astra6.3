@@ -36,10 +36,15 @@ class Payload:
 
     raw: bytes = field(repr=False)
     content_sha: str = field(init=False)
+    # Keep the exact immutable object bound to its digest. No extra copy, no
+    # global cache, and no cross-request trust of an externally supplied SHA.
+    _binding: tuple[bytes, str] = field(init=False, repr=False, compare=False)
 
     def __post_init__(self) -> None:
         _require_bytes(self.raw)
-        object.__setattr__(self, "content_sha", sha256(self.raw).hexdigest())
+        digest = sha256(self.raw).hexdigest()
+        object.__setattr__(self, "content_sha", digest)
+        object.__setattr__(self, "_binding", (self.raw, digest))
 
     @property
     def payload_b64(self) -> str:
@@ -50,6 +55,18 @@ class Payload:
         if len(self.raw) >= _LARGE_PAYLOAD_BYTES:
             return gzip.compress(self.raw, compresslevel=3, mtime=0)
         return gzip.compress(self.raw, mtime=0)
+
+
+def payload_digest(payload: Payload) -> str:
+    """Reuse only the digest computed here from this very bytes object.
+
+    Readback, decoding and source/plan comparisons remain independent. Unknown
+    wrapper types or a changed byte reference must take the full hashing path.
+    """
+    raw = payload.raw
+    if type(payload) is Payload and payload._binding[0] is raw:
+        return payload._binding[1]
+    return sha256(raw).hexdigest()
 
 
 def encode_payload(value: object) -> Payload:

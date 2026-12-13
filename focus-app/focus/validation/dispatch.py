@@ -3,11 +3,11 @@
 from collections import defaultdict
 from dataclasses import replace
 from datetime import datetime, timedelta
-from hashlib import sha256
 from time import perf_counter_ns
 from types import SimpleNamespace
 
 from focus.contracts.planning import ValidationReceipt
+from focus.data.payloads import payload_digest
 from focus.ids import digest_id, require_id
 from focus.timebase import as_utc, ceil_minute, from_minute, to_minute
 from focus.validation.assignments import _calendar, _evidence
@@ -43,7 +43,7 @@ class _Batch:
 
     def __init__(self, snapshot, plan, ids, inp):
         self.hashes = _hashes(plan)
-        self.snapshot_sha = sha256(snapshot.payload.raw).hexdigest()
+        self.snapshot_sha = payload_digest(snapshot.payload)
         self.actions = defaultdict(list)
         for row in plan.assignments:
             if row.id in ids:
@@ -547,9 +547,7 @@ def _validate_dispatch(
     started = perf_counter_ns()
     plan_hash, digest = batch.hashes if batch else _hashes(plan)
     _lineage(snapshot, policy, "EXECUTABLE", plan, run, plan_hash)
-    if (
-        batch.snapshot_sha if batch else sha256(snapshot.payload.raw).hexdigest()
-    ) != snapshot.content_sha:
+    if (batch.snapshot_sha if batch else payload_digest(snapshot.payload)) != snapshot.content_sha:
         run.report("E_LINEAGE", "SNAPSHOT_HASH_MISMATCH", "PLAN", plan.id)
     if any(
         getattr(current, k) != getattr(snapshot, k) for k in ("scope", "site", "program", "namespace")

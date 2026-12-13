@@ -9,7 +9,7 @@ The goal is 50 aircraft with 325,000–375,000 jobs, from the earlier of first p
 | Workload | What it checks |
 | --- | --- |
 | [Earlier 50-aircraft publication](../26/fleet/README.md) | 5,000 jobs across 50 aircraft. Shared resources, role separation, validation, pricing, publication, recovery and browser reads. |
-| Template | 51 aircraft with 14 jobs each. Used for repeatability, timeout and coverage tests. |
+| Template | 51, 100, 150 and 300 aircraft with 14 jobs each. Used for repeatability, timeout and coverage tests. |
 | [Full-density source](../../focus/data/fullscale_fixture.py) | 4,500 baseline jobs and 3,000 line-specific rework jobs per aircraft, 30% of rework open. The 50-aircraft source has 375,000 jobs, of which 270,000 are open. |
 | Production-shaped SQL | The same dense profile with fresh SQL queries, a separate process and principal for each role, both plan purposes, independent checks and a restricted browser. Each size uses a new disposable SQL Server. |
 
@@ -53,6 +53,14 @@ The [five-aircraft receipt](production/5/python.json) covers **37,500 jobs, 119,
 The executable has one known finish and four unknowns. The forecast has four conditional finishes and one unknown. A missing finish stays unknown in pricing. A conditional assignment cannot authorize dispatch.
 
 The overall elapsed time was **860.984 seconds** with 2,286 MiB peak RSS. Acquisition and admission took 228.800 seconds, including 89.557 seconds to store the snapshot and projections. The verified rebuild took another 126.480 seconds and is included in each plan's reported load. Add neither load twice. The forecast alone spent 142.100 seconds on the neutral seed and 200.390 seconds on economic redispatch. The five-aircraft result leaves inadequate room for a 50-aircraft, 900-second cycle. It establishes no full-scale timing pass.
+
+## Larger template fleets
+
+The [100](template/100/python.md), [150](template/150/python.md) and [300](template/300/python.md) aircraft cases on clean commit `c4c8b75` covered 1,400, 2,100 and 4,200 jobs. All twelve plans across six runs passed independent checks with complete inventories, zero violations and zero required skips. The executable and forecast decisions matched in pairs when the optional solver was requested. That solver was unavailable, so these pairs demonstrate the Python fallback. They do not measure solver performance. The runs used a 3 GiB address-space limit, a 1,800 second guard, and no neighborhood moves. Each receipt includes the hardware and configuration. Other work shared this machine.
+
+## Memory controls
+
+Dense fixture projections use immutable, hash-checked pages shared between display and revision storage. Each page holds at most 256 rows or 8 MiB. The [paging tests](../../tests/unit/test_dense_fixture_pages.py) cover torn writes, older readers, corrupted pages, ordering and retention. Building the typed projections and sorting references still consume memory proportional to row count. [Identity and time reuse](reuse/README.md) reduced repeated work in isolated checks and slowed some cold lookups. Payload hashing reuses the digest only for the same verified immutable bytes. Replacement bytes, changed externally supplied digests and foreign wrappers remain checked.
 
 ## Additional evidence
 

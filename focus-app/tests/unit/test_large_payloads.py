@@ -56,3 +56,33 @@ def test_large_gzip_rejects_corruption_trailing_members_and_different_readback()
             decode_gzip(bad, payload.content_sha, max_bytes=len(payload.raw))
     with pytest.raises(PayloadError, match="READBACK_BYTES_DIFFER"):
         verify_readback(blob, payload.raw[:-1] + b"G")
+
+
+def test_digest_reuse_is_local_to_the_exact_immutable_bytes(monkeypatch):
+    from dataclasses import replace
+    from types import SimpleNamespace
+
+    from focus.data import payloads
+
+    seen = []
+
+    def measured(raw):
+        seen.append(id(raw))
+        return sha256(raw)
+
+    monkeypatch.setattr(payloads, "sha256", measured)
+    payload = Payload(b"immutable" * 1000)
+    original = payload.content_sha
+    assert payload._binding[0] is payload.raw
+    for _ in range(10):
+        assert payloads.payload_digest(payload) == original
+    assert seen == [id(payload.raw)]
+    new = replace(payload, raw=payload.raw + b" ")
+    object.__setattr__(new, "content_sha", original)
+    assert payloads.payload_digest(new) != new.content_sha
+    assert len(seen) == 2
+    object.__setattr__(payload, "raw", new.raw)
+    assert payloads.payload_digest(payload) != payload.content_sha
+    forged = SimpleNamespace(raw=new.raw, _binding=(new.raw, original), content_sha=original)
+    assert payloads.payload_digest(forged) != original
+    assert seen[2:] == [id(new.raw)] * 2

@@ -21,6 +21,7 @@ from time import monotonic, sleep
 from typing import Any
 
 from focus.codec import canonical_bytes, encode_plain, require_hashes, strict_loads
+from focus.data import fixture_pages
 from focus.data.connection import SqlError
 from focus.data.fixture_display import FixtureDisplay, save_display
 
@@ -205,7 +206,7 @@ def _pointer(scope, version, digest, summary=None):
 
 
 def _save(folder: Path, scope: str, version: int, prior: str | None, state: Document) -> None:
-    raw = _revision(scope, version, prior, state)
+    raw = _revision(scope, version, prior, fixture_pages.stored(folder, scope, state))
     digest = sha256(raw).hexdigest()
     if scope.startswith("source:"):
         headers = _source_report(scope, state)
@@ -451,17 +452,17 @@ class FixtureStore(FixtureDisplay):
             raise SqlError("REPOSITORY_UNAVAILABLE") from None
 
     def get(self, scope: str) -> Document:
-        """Read the last committed revision into a detached, mutable copy."""
+        """Detached metadata. Dense snapshot tables stream detached rows on each pass."""
         folder = self._folder(scope)
         try:
             if not _directory(self.path):
                 return {}
-            return _load(folder, scope)[2]
+            return fixture_pages.opened(folder, scope, _load(folder, scope)[2])
         except OSError:
             raise SqlError("REPOSITORY_UNAVAILABLE") from None
 
     @contextmanager
-    def transaction(self, scope: str) -> Iterator[Document]:
+    def transaction(self, scope: str, *, snapshot_pages=None) -> Iterator[Document]:
         """Serialize writers across processes. A body exception discards the working copy."""
         folder = self._folder(scope)
         try:
@@ -473,21 +474,32 @@ class FixtureStore(FixtureDisplay):
             try:
                 version, prior, state = _load(folder, scope)
                 before = encode_plain(state) if version else None
+                state = fixture_pages.opened(folder, scope, state)
+                previous = (
+                    state.get("rows")
+                    if isinstance(state.get("rows"), fixture_pages.SnapshotPages)
+                    else None
+                )
             except OSError:
                 raise SqlError("REPOSITORY_UNAVAILABLE") from None
             yield state
             try:
-                _validate(state)
+                record = fixture_pages.stored(folder, scope, state)
+                _validate(record)
                 if version:
                     # Python equality treats True as 1. Preserve byte equality
                     # for updates, and avoid encoding a first insert twice.
-                    if encode_plain(state) == before:
+                    if encode_plain(record) == before:
                         return
+                    if previous is not None:
+                        previous.check_bytes()
                     _save(folder, scope, version + 1, prior, state)
                 elif state:
                     # Publish a complete first generation. A missing HEAD inside
                     # an existing scope can then only indicate damage.
                     with TemporaryDirectory(dir=self.path) as tmp:
+                        if snapshot_pages is not None:
+                            state = fixture_pages.stage(Path(tmp), scope, state, *snapshot_pages)
                         _save(Path(tmp), scope, 1, None, state)
                         os.rename(tmp, folder)
                     _sync(self.path)

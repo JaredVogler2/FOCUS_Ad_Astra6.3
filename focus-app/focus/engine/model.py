@@ -5,7 +5,6 @@ from __future__ import annotations
 from collections import defaultdict, deque
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
-from hashlib import sha256
 from itertools import chain
 from types import MappingProxyType
 from typing import TYPE_CHECKING, get_args
@@ -16,6 +15,7 @@ from focus.data.cs_windows import required_for_scheduling
 from focus.data.graph import anchor_minute
 from focus.data.holdings import synthetic_holdings
 from focus.data.parts import release_floor
+from focus.data.payloads import payload_digest
 from focus.data.readiness import DispositionBook
 from focus.data.scope import reconcile
 from focus.eligibility import Eligibility, HoldingIndex
@@ -236,7 +236,7 @@ class EngineContext:
             <= snapshot.sections.keys()
         ):
             raise ValueError("SNAPSHOT_INCOMPLETE")
-        if sha256(snapshot.payload.raw).hexdigest() != snapshot.content_sha:
+        if payload_digest(snapshot.payload) != snapshot.content_sha:
             raise ValueError("SNAPSHOT_HASH_MISMATCH")
         if (
             not isinstance(snapshot.dispositions, DispositionBook)

@@ -247,7 +247,14 @@ class Snapshots(Plans):
         sid = snapshot.id
         store = self.store
         if isinstance(store, FixtureStore):
-            with store.transaction("artifact:" + sid) as state:
+            slot = "artifact:" + sid
+            dense = seal.encoding == dense_snapshot.NAME
+            transaction = (
+                store.transaction(slot, snapshot_pages=(rows, manifest))
+                if dense
+                else store.transaction(slot)
+            )
+            with transaction as state:
                 if state:
                     if (
                         state["scope"] != snapshot.scope
@@ -256,14 +263,17 @@ class Snapshots(Plans):
                     ):
                         raise SqlError(_REBUILD)
                     projections.verify_projections(rows, sid, manifest)
+                    _verify_fixture(state, sid, manifest)
                 else:
                     state.update(
                         scope=snapshot.scope,
                         fields=fields,
                         gzip=b64encode(snapshot.payload.payload_gzip).decode("ascii"),
-                        rows=projections.projection_fixture_rows(rows),
                     )
-                _verify_fixture(state, sid, manifest)
+                    # Paged fixtures verify the actual temporary files before HEAD.
+                    if not dense:
+                        state["rows"] = projections.projection_fixture_rows(rows)
+                        _verify_fixture(state, sid, manifest)
             # A small, scoped list permits fixture retention to find old projections
             # without discovering or decoding other scopes' snapshots. A missed
             # index write only retains extra data and is repaired on replay.

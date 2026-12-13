@@ -20,6 +20,7 @@ from pathlib import Path
 from uuid import UUID
 
 from focus.codec import _plain, canonical_bytes, content_sha256, encode_plain, require_hashes
+from focus.data.fixture_pages import SnapshotPages
 from focus.data.sql import SqlCatalog, SqlError, _converter, bulk_insert
 from focus.data.work_projection import (
     S05_INSERT_ORDER,
@@ -519,7 +520,8 @@ def _manifest_layout(table):
 def projection_manifest(rows):
     if rows.keys() - _keys().keys():
         raise SqlError("OBJECT_NOT_ALLOWLISTED")
-    snapshot_id = None
+    paged = isinstance(rows, SnapshotPages)
+    snapshot_id = rows.sid if paged else None
     digests = []
     for table in sorted(rows):
         records = rows[table]
@@ -529,7 +531,10 @@ def projection_manifest(rows):
         columns, order_key, typed_key, wire = _manifest_layout(table)
         allowed = _column_names(table)
         previous = None
-        for row in sorted(records, key=order_key):
+        # Page order is itself part of the stored proof. Check it instead of
+        # sorting and retaining the entire decoded table to calculate its hash.
+        ordered = records if paged else sorted(records, key=order_key)
+        for row in ordered:
             if not row.keys() <= allowed:
                 raise SqlError("COLUMN_NOT_ALLOWLISTED")
             if row.get("SnapshotId") != snapshot_id:
@@ -660,7 +665,10 @@ def verify_projections(conn, snapshot_id, manifest, catalog=None):
             raise SqlError(_MISMATCH)
         _check_durations(conn, snapshot_id, expected)
         try:
-            if any(row["SnapshotId"] != snapshot_id for table in conn.values() for row in table):
+            if isinstance(conn, SnapshotPages):
+                if conn.sid != snapshot_id:
+                    raise SqlError(_MISMATCH)
+            elif any(row["SnapshotId"] != snapshot_id for table in conn.values() for row in table):
                 raise SqlError(_MISMATCH)
             if projection_manifest(conn) != manifest:
                 raise SqlError(_MISMATCH)
