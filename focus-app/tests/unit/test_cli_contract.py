@@ -126,5 +126,5 @@ def test_cli_host_options_and_catalog():
         (Path(__file__).parents[1] / "fixtures/api_operations.json").read_text(encoding="utf-8")
     )
     tools = run("mcp-catalog")["tools"]
-    assert len(tools) == 42
+    assert len(tools) == 53
     assert {t["name"] for t in tools} == {r["name"] for r in reference if r["method"] == "GET"}

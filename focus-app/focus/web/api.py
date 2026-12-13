@@ -465,3 +465,9 @@ def read_gridiron(ctx, op, params, body):
     from focus.web.api_gridiron import dispatch
 
     return dispatch(ctx, op, params)
+
+
+def get_simulation(ctx, op, params: dict, body: dict | None) -> dict:
+    from focus.web.sim_api import read
+
+    return read(ctx, op, params)

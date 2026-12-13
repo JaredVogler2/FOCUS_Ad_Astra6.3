@@ -87,6 +87,14 @@ def test_stream_owner_inventory_and_shared_rosters():
             assert 3 <= eligible < sizes[team, shift]
 
 
+def test_lab_team_counts_do_not_change_the_default_source_shape():
+    for aircraft, teams in ((3, 6), (10, 12), (25, 15)):
+        spec = FleetSpec(aircraft=aircraft, team_count=teams)
+        assert len(spec.teams) == teams
+    with pytest.raises(ValueError):
+        FleetSpec(team_count=True)
+
+
 def test_control_is_the_same_workload_with_constrained_shared_mechanics():
     sources = build_production_fixture(5)
     control = build_fleet(replace(sources.spec, staffing="control"))

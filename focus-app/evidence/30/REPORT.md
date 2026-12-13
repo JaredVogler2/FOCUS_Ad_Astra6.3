@@ -34,6 +34,35 @@ Limitations matter for interpreting these measurements.
 - This development run records parent `7cc17b4` with local changes. The [original report](pipeline-1/1/python.md) and raw receipt are preserved. The fingerprint of the measured Python application is `d93989c24b4813cbc93fc24d7022a96e01889209ff8b7034bf7d714a059476b3`.
 - This establishes a one-aircraft reference. It cannot establish scaling across 50 aircraft or readiness for production.
 
+## Five aircraft at full density
+
+The [five-aircraft receipt](production/5/python.json) covers **37,500 jobs, 119,495 edges, 69,126 phases, 297 people and 90 forecast-only virtual people**. This Python measurement includes fixture acquisition, admission, persistence, independent replay, scheduling and FINAL validation of both purposes. It excludes SQL publication, role-separated readback and display. It ran on 4 vCPU and 16 GiB with zero improvement moves. The executable and forecast first passes both exceeded the research budget share. Other development tests shared the host. The source fingerprint records a development tree based on `59d0a95`.
+
+| Result | Executable | Forecast |
+| --- | ---: | ---: |
+| Already complete | 10,500 | 10,500 |
+| Scheduled or conditional jobs | 9,055 | 23,945 |
+| Blocked jobs | 17,945 | 3,055 |
+| Assignments | 12,433 | 32,095 |
+| Work duties | 19,325 | 45,575 |
+| Travel duties | 415 | 7,048 |
+| First pass | 82.141 s | 342.718 s |
+| FINAL validation | 11.982 s | 12.145 s |
+| Violations / required skips | 0 / 0 | 0 / 0 |
+
+The executable has one known finish and four unknowns. The forecast has four conditional finishes and one unknown. A missing finish stays unknown in pricing. A conditional assignment cannot authorize dispatch.
+
+The overall elapsed time was **860.984 seconds** with 2,286 MiB peak RSS. Acquisition and admission took 228.800 seconds, including 89.557 seconds to store the snapshot and projections. The verified rebuild took another 126.480 seconds and is included in each plan's reported load. Add neither load twice. The forecast alone spent 142.100 seconds on the neutral seed and 200.390 seconds on economic redispatch. The five-aircraft result leaves inadequate room for a 50-aircraft, 900-second cycle. It establishes no full-scale timing pass.
+
+## Additional evidence
+
+- The [clean one-aircraft fixture](production/1/python.md) at `59d0a95` matched both SQL decision digests. The [51-aircraft template](template/51/python.md) and [solver request](template/51/python-solver.md) both covered 714 jobs with zero violations and required skips. The latter recorded the optional solver as unavailable.
+- The [compression experiment](snapshot/result.json) reduced 114,251,902 bytes to 6,850,611 including the envelope. Every canonical byte and the typed views agreed on the earlier synthetic 7,500-job, 25,874-edge line. This workload differs from the SQL profile above. [Format and limits](../../docs/execution/PERFORMANCE.md).
+- The [storage rehearsal](sql-1.json) independently compared 56,021 rows in seven tables against the current schema. Separate SQL Server tests forced chunked writes, interrupted the transaction after writing projections, verified zero surviving rows and replayed both V1 and V2 successfully.
+- [Crew ledger probes](exact2/README.md) checked eligibility and booking decisions against full replay. A same-aircraft shortcut applies only under the tested travel and availability conditions.
+- The [simulation](simulation/trial.json) covered three aircraft, 24 initial jobs per aircraft and six consecutive shifts. Twelve independently validated plans had zero violations and required skips. Two runs produced identical research databases across 68 tables. The study used zero moves and zero repairs. It preserved 92 frozen goal units and 42 team-shift results, including 24 neutral evaluations. The [scoring lab](scoring_lab/README.md) has no approved policy change.
+- View [team performance](simulation/team-performance.png), the [mobile view](simulation/team-performance-mobile.png), [crew timeline](simulation/timeline.png) and [local setup](../../README.md#replay-six-synthetic-shifts).
+
 ## What to measure
 
 - [Exact scheduling optimizations](exact/README.md) compare the same job set before and after the change, including the decision fingerprint.
@@ -48,7 +77,10 @@ Use the [local verification environment](../../README.md#install-from-this-direc
 
 ```sh
 python -m focus.cli benchmark --suite template --sizes 51 --engine python --solver both --max-moves 1 --out /tmp/template-51
-python -m focus.cli benchmark --suite production --sizes 1 --engine python --max-moves 0 --out /tmp/dense-one
+python -m focus.cli benchmark --suite production --sizes 1 --engine python --max-moves 0 --out /tmp/dense-one --runtime-limit 350
+(ulimit -v 8388608 && python -m focus.cli benchmark --suite production --sizes 5 --engine python --max-moves 0 --out /tmp/dense-five --runtime-limit 1200)
+python -B -m evidence.30.snapshot.compare
+python -m pytest tests/integration/test_fleet_simulation.py tests/scoring_lab -q
 (
     source tools/disposable_sql.sh
     bash tools/verify_sql_server.sh

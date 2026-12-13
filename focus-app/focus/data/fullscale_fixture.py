@@ -73,6 +73,7 @@ class FleetSpec:
     open_rework_percent: int = 30
     late_part_percent: int = 20
     utilization: Fraction = Fraction(9, 10)
+    team_count: int | None = None
 
     def __post_init__(self):
         if (
@@ -88,6 +89,10 @@ class FleetSpec:
                     self.open_rework_percent,
                     self.late_part_percent,
                 )
+            )
+            or (
+                self.team_count is not None
+                and (type(self.team_count) is not int or not 1 <= self.team_count <= 30)
             )
             or self.aircraft < 1
             or self.first_line < 1
@@ -134,7 +139,7 @@ class FleetSpec:
     def teams(self):
         # Resource sharing remains fleet-wide even in a one-aircraft scale trial.
         n = 30 if self.mode == "reference" else min(30, max(3, ceil(Fraction(3 * self.aircraft, 5))))
-        return tuple(f"PROD-{i:02}" for i in range(1, n + 1))
+        return tuple(f"PROD-{i:02}" for i in range(1, (self.team_count or n) + 1))
 
 
 def _population(spec, base):

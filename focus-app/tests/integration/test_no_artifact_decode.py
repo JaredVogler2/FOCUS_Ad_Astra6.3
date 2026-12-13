@@ -83,7 +83,12 @@ def test_no_request_decodes_an_artifact(published_web, monkeypatch):
             for op in reads:
                 reply = get(client, op, name, ids)
                 codes = {200}
-                if op.grants and op.grants.isdisjoint(person.grants):
+                if (
+                    op.grants
+                    and op.grants.isdisjoint(person.grants)
+                    or op.path.startswith("/sim/")
+                    and not person.scope.all_teams
+                ):
                     codes = {403}
                 elif op.name in {"get_scenario", "get_explanation", "get_run", "get_performance"}:
                     codes = {404}

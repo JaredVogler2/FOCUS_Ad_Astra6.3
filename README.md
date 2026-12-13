@@ -16,6 +16,8 @@ On **50 synthetic aircraft with 5,000 jobs**, the manager saw all 50 lines in Ch
 
 [One aircraft with 7,500 jobs](focus-app/evidence/30/REPORT.md) reached the authorized dashboard in **277–280 seconds** across cold, recovered and repeat SQL runs. The reference run used zero improvement moves. The report details search and clock warnings.
 
+[Five aircraft with 37,500 jobs](focus-app/evidence/30/REPORT.md#five-aircraft-at-full-density) passed independent executable and forecast validation with zero violations and zero required skips. The fixture took **860.984 seconds** before SQL publication and display. [Replay six shifts](focus-app/README.md#replay-six-synthetic-shifts) or inspect the [team scorecard](focus-app/evidence/30/simulation/team-performance.png) and [crew timeline](focus-app/evidence/30/simulation/timeline.png).
+
 **The 325,000–375,000-job target remains open.** At 375,000 jobs the measured 182.538 seconds covers input acquisition and readback only. The full scheduler, publication and authorized display still need a compact input format and an end-to-end trial at that density. All current evidence is synthetic.
 
 [Manager view](focus-app/evidence/26/fleet/results/cold/management.png) · [Team Lead](focus-app/evidence/26/fleet/results/cold/team-lead.png) · [Performance over time](focus-app/evidence/26/screens/rollups.png) · [Mobile schedule](focus-app/evidence/26/screens/my-day-mobile.png)

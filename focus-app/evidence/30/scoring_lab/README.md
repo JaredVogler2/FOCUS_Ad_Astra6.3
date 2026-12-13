@@ -1,0 +1,52 @@
+# Synthetic scoring checks
+
+The lab is read-only with respect to performance records, publication and policy. A score comparison starts with the stored grading policy and reconstructs the canonical result. It stops on a score, status or component discrepancy. Team-weeks use summed components, with each shift's own line criticality preserved. Unavailable inputs stay unknown.
+
+## Measured
+
+- [Axiom checks](axioms/AXIOMS.md) cover 20 registered variations from SC0 through SC9 and 11 properties. All controls behaved as expected. Passing an axiom screen alone cannot justify changing the grading policy.
+- [Stored demonstration](calibration/calibration.json) covers three synthetic team-shifts on October 26, 2026. Two had demonstration scores and one was unknown. The combined shift score stayed unknown.
+- [Simulation calibration](calibration-sim/calibration.json) reflects two days of reduced synthetic work on three aircraft. Six production teams and QA yielded 42 team-shift records. Eighteen had demonstration scores, 24 were neutral, and none was graded against a late plan. The sample spans only one week. There are no consecutive weeks for estimating stability.
+- [Reduced experiment](reduced/paired-check.json) records two separate executions with six behavior presets, a 20-minute cut lead, 16 baseline and 8 rework tasks per aircraft, and no search moves or repairs. There were eight deliberate skips. Neither discretionary out-of-sequence starts nor escaped defects occurred. This is insufficient for the archetype acceptance checks. The two runs shared the same facts digest and decision measurements. The [first](reduced/receipt-2.json) and [second](reduced/receipt-1.json) Python source fingerprints differed during ongoing development, so both receipts are retained. This is a cross-revision comparison. It does not demonstrate a repeat on one clean commit.
+- [Re-scoring diagnostic](reduced/grid-summary.json) exercised 20 methods in 12 environments using only the second reduced run. Four pooled, non-neutral production team-weeks contributed to each comparison. No full experiment or paired best-response estimate came from this run.
+
+## Open evidence
+
+The [decision review](DECISION_REPORT.md) records SG1 only. SG2–SG6 have no qualifying measurements. The full-density tiny and smoke runs, EX1, EX2, EX4–EX6, their dependent EX3 and EX7 analyses, hold-out confirmation and a blinded company pilot remain outstanding. Neither the reduced workloads nor their observed scores can establish crew performance, grade thresholds, accuracy of an incentive model or a delivery-time target. The safety stop, recovered capacity and tiered substitution proposals remain isolated in the lab.
+
+The retained experiment receipts are version 1. New version 2 receipts add a hash of the entire simulation database so forecast amounts and validation records are protected alongside the graded facts. The lab rejects unvalidated plans and uses only version 2 caches for new comparisons. Rebuild the trial in a fresh directory if using a different simulator revision. The implementation includes a Holm correction helper but the exploratory tables do not perform confirmatory multiple-testing analysis.
+
+## Reproduction
+
+From the application root, activate the pinned verification environment. Use a fresh directory for the following reduced checks. Full-density runs omit the diagnostic switch and require a separate compute budget.
+
+```bash
+python -m pytest -q tests/scoring_lab tests/unit/test_scoring_candidates.py tests/integration/test_scoring_tools.py
+python -m tools.scoring_lab axioms --candidates all --out runtime/lab-check/axioms
+python -m focus.sim.runner --aircraft 3 --team-count 6 --days 2 --db runtime/lab-check/floor.db --seed 3 --baseline-tasks 16 --rework-tasks 8 --horizon-days 38 --max-moves 0 --max-repairs 0
+python tools/calibrate_scores.py sim runtime/lab-check/floor.db --lead 20 --out runtime/lab-check/calibration-sim
+python -m tools.scoring_lab simulate --spec tools/scoring_lab/specs/tiny.yaml --workers 1 --reduced-diagnostic --out runtime/lab-check/studies
+python -m tools.scoring_lab simulate --spec tools/scoring_lab/specs/tiny.yaml --workers 1 --reduced-diagnostic --out runtime/lab-check/studies --rerun
+python -m tools.scoring_lab metrics --facts runtime/lab-check/studies --out runtime/lab-check/metrics
+python -m tools.scoring_lab decide --prereg tools/scoring_lab/preregistration.yaml --metrics runtime/lab-check/metrics --out runtime/lab-check/DECISION_REPORT.md
+```
+
+For the stored calibration, point the fixture reader at a completed manufacturing demo with its October 26 evaluation loaded.
+
+```bash
+FOCUS_ROLE=web python tools/calibrate_scores.py store --from 2026-10-26 --to 2026-10-26 --lead 20 --out runtime/lab-check/calibration
+```
+
+For a separately budgeted study, run each of the five main specifications without the diagnostic switch, using the same simulator revision and a fresh output directory. The best-response command writes additional EX3b YAML files for sufficiently supported strategies, grouped by identical behavior across team sizes. The listed cases are proposed runs. Producing a YAML file does not measure the equilibrium.
+
+```bash
+for spec in ex1_rescore_grid ex2_twins ex4_reliability ex5_fairness ex6_safety
+do
+  python -m tools.scoring_lab simulate --spec "tools/scoring_lab/specs/$spec.yaml" --workers 1 --out runtime/lab-study/studies || exit 1
+done
+python -m tools.scoring_lab metrics --facts runtime/lab-study/studies --out runtime/lab-study/metrics
+python -m tools.scoring_lab best-response --twins runtime/lab-study/studies/ex2 --out runtime/lab-study/responses
+python -m tools.scoring_lab decide --prereg tools/scoring_lab/preregistration.yaml --metrics runtime/lab-study/metrics --out runtime/lab-study/DECISION_REPORT.md
+```
+
+Synthetic evidence only. The private retrospective and pilot entry points require company-only sources. They refuse output paths in the repository and return data unavailable until those sources are connected.

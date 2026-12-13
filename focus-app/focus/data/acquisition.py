@@ -15,7 +15,7 @@ from focus.clock import FIXTURE_CLOCK
 from focus.codec import canonical_bytes, content_sha256, strict_loads
 from focus.config import Settings
 from focus.contracts.runs import SourceRun
-from focus.data import freshness
+from focus.data import dense_snapshot, freshness
 from focus.data.capture_journal import persist, read_inputs, read_journal
 from focus.data.datasets import (
     REGISTRY,
@@ -375,8 +375,9 @@ def _reader(handle):
     )
 
 
-def _manifest(handle, stage, journal, admission, snapshot, projections, skew, timings):
-    evidence = handle.deps.repo.read_evidence(handle.run_id)
+def _manifest_header(handle, stage, journal, admission, snapshot):
+    """Extract the remaining journal facts before building projection dictionaries."""
+    skew = freshness.capture_skew_minutes(journal.captures)
     conversions = {}
 
     def merge(stats):
@@ -389,29 +390,41 @@ def _manifest(handle, stage, journal, admission, snapshot, projections, skew, ti
         merge(capture.conversions)
     merge(handle.tz.counter.snapshot())
     merge(admission.ctx.tz.counter.snapshot())
+    return skew, {
+        "schema_version": 1,
+        "admission_revision": admission.ctx.admission_revision,
+        "incumbent": snapshot.sections["incumbent"],
+        "run_id": handle.run_id,
+        "scope_key": handle.scope_key,
+        "mode": handle.mode,
+        "cutoff_utc": handle.cutoff_utc,
+        "stage_receipt_sha": content_sha256(stage) if stage else None,
+        "datasets": journal.entries,
+        "conversions": conversions,
+        "census": {
+            "lines": len(admission.census.lines),
+            "rows": admission.census.rows,
+            "duplicate_rows": admission.reconciliation.duplicate_rows,
+            "dispositions": admission.reconciliation.counts,
+        },
+        "gaps": admission.gaps_summary,
+        "max_capture_skew_minutes": str(skew),
+    }
+
+
+def _manifest(handle, header, snapshot, projections, timings):
+    evidence = handle.deps.repo.read_evidence(handle.run_id)
     return canonical_bytes(
         {
-            "schema_version": 1,
-            "admission_revision": admission.ctx.admission_revision,
-            "incumbent": snapshot.sections["incumbent"],
-            "run_id": handle.run_id,
-            "scope_key": handle.scope_key,
-            "mode": handle.mode,
-            "cutoff_utc": handle.cutoff_utc,
+            **header,
             "policy_id": evidence.policy_id,
             "code_ref": evidence.code_ref,
-            "stage_receipt_sha": content_sha256(stage) if stage else None,
-            "datasets": journal.entries,
-            "conversions": conversions,
-            "census": {
-                "lines": len(admission.census.lines),
-                "rows": admission.census.rows,
-                "duplicate_rows": admission.reconciliation.duplicate_rows,
-                "dispositions": admission.reconciliation.counts,
-            },
-            "gaps": admission.gaps_summary,
-            "max_capture_skew_minutes": str(skew),
             "snapshot": {
+                **(
+                    {"encoding": dense_snapshot.NAME}
+                    if snapshot.payload.raw.startswith(dense_snapshot.START)
+                    else {}
+                ),
                 "content_sha": snapshot.content_sha,
                 "projection_manifest_sha": projections.sha256,
             },
@@ -547,6 +560,11 @@ def _admit_and_publish(handle, stage, request):
     # Do not seal a cut the target snapshot repository cannot persist.
     snapshot = build_snapshot(admission, max_bytes=deps.snapshots.limit)
     elapsed("snapshot")
+    if not sealed:
+        skew, header = _manifest_header(handle, stage, journal, admission, snapshot)
+    # The typed snapshot now carries all evidence needed outside the manifest.
+    # Do not hold per-row capture dictionaries alongside all projected rows.
+    del journal, captures, ctx, admission
     rows = projection_rows(snapshot)
     projections = projection_manifest(rows)
     elapsed("projection_rows")
@@ -554,18 +572,14 @@ def _admit_and_publish(handle, stage, request):
         if (
             manifest["snapshot"]["content_sha"] != snapshot.content_sha
             or manifest["snapshot"]["projection_manifest_sha"] != projections.sha256
-            or tuple(repo.read_gaps(run.id)) != tuple(admission.gaps)
+            or tuple(repo.read_gaps(run.id)) != tuple(snapshot.gaps)
         ):
             raise SqlError("SNAPSHOT_REBUILD_MISMATCH")
     else:
-        skew = freshness.capture_skew_minutes(captures)
-        repo.put_gaps(run.id, admission.gaps)
-        raw = _manifest(handle, stage, journal, admission, snapshot, projections, skew, timings)
+        repo.put_gaps(run.id, snapshot.gaps)
+        raw = _manifest(handle, header, snapshot, projections, timings)
         repo.complete(run.id, raw, skew)
         elapsed("complete")
-    # Sealed evidence and the snapshot now carry all the facts needed below.
-    # Free transient journal rows before independently reading stored projections.
-    del journal, captures, ctx, admission
     if not sealed or deps.snapshots.for_run(run.id) is None:
         deps.snapshots.insert_with_projections(snapshot, rows, projections)
     del rows

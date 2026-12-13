@@ -8,6 +8,7 @@ from focus.codec import canonical_bytes, decode_canonical, strict_loads
 from focus.commands import InvalidArguments, _guard, _Parser
 from focus.config import load_settings
 from focus.data.capture_journal import read_inputs
+from focus.data.dense_snapshot import document as snapshot_document
 from focus.data.duration_gauge import DurationStatistic, display_minutes, episode_metrics
 from focus.data.duration_projection import EPISODES, STATISTICS
 from focus.data.fixture_access import fixture_store, in_scope
@@ -55,7 +56,10 @@ def _groups(store, run, evidence):
     if not {EPISODES, STATISTICS} <= {entry.table for entry in projection.tables}:
         return {"status": "unavailable", "code": "DURATION_PROJECTION_DEFERRED"}
     snapshots.verify(snapshot.id, projection)
-    raw = strict_loads(snapshot.payload.raw)["sections"]["durations"]
+    raw = snapshot_document(
+        snapshot.payload.raw,
+        keep={("sections", "durations", "estimates"), ("sections", "durations", "statistics")},
+    )["sections"]["durations"]
     groups = decode_canonical(canonical_bytes(raw["statistics"]), tuple[DurationStatistic, ...])
     blocked = sorted(
         job

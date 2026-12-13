@@ -208,7 +208,7 @@ def test_generation_only_never_opens_sql(monkeypatch, capsys):
     assert sum(t["rows"] for t in report["tables"].values()) == 56021
     assert report["scope"] == "synthetic generation only"
     assert all("verified_rows" not in t for t in report["tables"].values())
-    reference = json.loads((ROOT / "evidence/24/preflight/sql-1.json").read_bytes())
+    reference = json.loads((ROOT / "evidence/30/sql-1.json").read_bytes())
     counts = import_module("evidence.04.compare_rehearsals").compare(report, reference)
     assert counts == {"matching_tables": 7, "matching_projection_rows": 56021}
 

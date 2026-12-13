@@ -12,12 +12,13 @@ from collections import Counter
 from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import datetime
+from hashlib import sha256
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Any, Protocol
 
 from focus.codec import canonical_bytes, canonical_chunks, require_hashes, strict_loads
 from focus.contracts.runs import SourceRun
-from focus.data import projections
+from focus.data import dense_snapshot, projections
 from focus.data.fixture_store import FixtureStore
 from focus.data.payloads import Payload, decode_gzip
 from focus.data.plan_store import Plans, Projection
@@ -35,6 +36,7 @@ if TYPE_CHECKING:
 _REBUILD = "SNAPSHOT_REBUILD_MISMATCH"
 _READBACK = "PROJECTION_READBACK_MISMATCH"
 _STREAM_BYTES = 1 << 20
+_SQL_CHUNK_BYTES = 1 << 20
 _COUNTS = (
     "CensusAircraft",
     "CensusJobs",
@@ -80,6 +82,7 @@ class _Seal:
     policy_id: str
     content_sha: str
     projection_sha: str
+    encoding: str | None = None
 
 
 def _seal(sources: Sources, run: SourceRun) -> _Seal:
@@ -90,9 +93,10 @@ def _seal(sources: Sources, run: SourceRun) -> _Seal:
         record = strict_loads(evidence.manifest)["snapshot"]
         content, projection = record["content_sha"], record["projection_manifest_sha"]
         require_hashes(content, projection)
+        encoding = dense_snapshot.encoding(record)
     except (KeyError, TypeError, ValueError):
         raise SqlError(_REBUILD) from None
-    return _Seal(run, evidence.policy_id, content, projection)
+    return _Seal(run, evidence.policy_id, content, projection, encoding)
 
 
 def _canonical_matches(body, raw: bytes) -> bool:
@@ -116,6 +120,10 @@ def _validate_header(snapshot: Snapshot | StoredSnapshot, seal: _Seal, projectio
         or snapshot.payload.content_sha != seal.content_sha
         or snapshot.source_run_id != run.id
         or snapshot.policy_id != seal.policy_id
+        or (
+            snapshot.payload.raw.startswith(dense_snapshot.START)
+            != (seal.encoding == dense_snapshot.NAME)
+        )
         or snapshot.namespace != run.mode
         or snapshot.scope != run.scope
         or snapshot.cutoff != run.cutoff
@@ -125,7 +133,9 @@ def _validate_header(snapshot: Snapshot | StoredSnapshot, seal: _Seal, projectio
         raise SqlError(_READBACK)
 
 
-def _validate(snapshot: Snapshot | StoredSnapshot, seal: _Seal, projection_sha: str) -> dict:
+def _validate(
+    snapshot: Snapshot | StoredSnapshot, seal: _Seal, projection_sha: str, *, dense_batch=None
+) -> dict:
     """Strictly decode untrusted bytes. The stager reuses this independent tree."""
     _validate_header(snapshot, seal, projection_sha)
     run = seal.run
@@ -142,9 +152,11 @@ def _validate(snapshot: Snapshot | StoredSnapshot, seal: _Seal, projection_sha: 
     }
     try:
         raw = snapshot.payload.raw
-        body = strict_loads(raw)
+        body = dense_snapshot.document(
+            raw, keep=dense_batch.keep if dense_batch else set(), batch=dense_batch
+        )
         if (
-            not _canonical_matches(body, raw)
+            (seal.encoding is None and not _canonical_matches(body, raw))
             or type(body["schema_version"]) is not int
             or any(body[key] != val for key, val in expected.items())
         ):
@@ -183,7 +195,7 @@ def _validate_counts(snapshot, lines, jobs, statuses):
 
 
 def _validate_replay(stored: StoredSnapshot, seal: _Seal, rebuilt: Snapshot) -> None:
-    """Called only after fresh source reconstruction and exact canonical V1 comparison.
+    """Called only after fresh source reconstruction and exact canonical comparison.
 
     _lineage verifies each capture against the same sealed SourceRun. Independently
     re-count the typed census used to construct the byte-identical job rows.
@@ -268,20 +280,47 @@ class Snapshots(Plans):
                     projections.verify_projections(rows, sid, manifest)
                     projections.verify_projections(cur, sid, manifest, store.catalog)
                 else:
-                    target = store.resolve("focus.Snapshot")
-                    values = (
-                        sid,
-                        *(fields[k] for k in _FIELDS),
-                        seal.content_sha,
-                        bytearray(snapshot.payload.payload_gzip),
-                    )
-                    cur.execute(
-                        f"INSERT INTO {target} (SnapshotId,{','.join(_FIELDS)},ContentSha,PayloadGzip) "
-                        f"VALUES ({','.join(['%s'] * len(values))})",
-                        values,
-                    )
+                    self._sql_insert(cur, sid, fields, seal.content_sha, snapshot.payload.payload_gzip)
                     projections.write_projections(cur, sid, rows, manifest, store.catalog)
         return sid
+
+    def _sql_insert(
+        self, cur: Any, sid: str, fields: Mapping[str, Any], content_sha: str, compressed: bytes
+    ) -> None:
+        """Write one immutable row on the caller's locked projection transaction."""
+        if len(compressed) > 2**31 - 1:  # SQL Server varbinary(max)
+            raise SqlError("PAYLOAD_TOO_LARGE")
+        target = self.store.resolve("focus.Snapshot")
+        insert = f"INSERT INTO {target} (SnapshotId,{','.join(_FIELDS)},ContentSha,PayloadGzip)"
+        values = (sid, *(fields[k] for k in _FIELDS), content_sha)
+        params = ",".join(["%s"] * len(values))
+        if len(compressed) <= _SQL_CHUNK_BYTES:
+            cur.execute(f"{insert} VALUES ({params},%s)", (*values, bytearray(compressed)))
+            return
+
+        # pymssql quotes each bytearray as 0x + two hex digits per byte. Bound
+        # each SQL batch, including when a slice happens to contain only ASCII.
+        # The temp row is private to SqlStore's fresh connection. On any error
+        # the caller rolls back and closes that connection without publishing.
+        cur.execute("CREATE TABLE #SnapshotGzip (PayloadGzip varbinary(max) NOT NULL)")
+        cur.execute("INSERT INTO #SnapshotGzip (PayloadGzip) VALUES (0x)")
+        with memoryview(compressed) as view:
+            for start in range(0, len(view), _SQL_CHUNK_BYTES):
+                cur.execute(
+                    "UPDATE #SnapshotGzip SET PayloadGzip.WRITE(%s,NULL,0)",
+                    (bytearray(view[start : start + _SQL_CHUNK_BYTES]),),
+                )
+        # Verify the transport separately from the sealed, uncompressed ContentSha.
+        cur.execute(
+            "SELECT DATALENGTH(PayloadGzip),HASHBYTES('SHA2_256',PayloadGzip) FROM #SnapshotGzip"
+        )
+        if (
+            cur.fetchone() != (len(compressed), sha256(compressed).digest())
+            or cur.fetchone() is not None
+        ):
+            raise SqlError(_REBUILD)
+        cur.execute(f"{insert} SELECT {params},PayloadGzip FROM #SnapshotGzip", values)
+        cur.execute("DROP TABLE #SnapshotGzip")
 
     def _sql_read(
         self, cur: Any, sid: str, *, lock: bool = False, scope_key: str | None = None

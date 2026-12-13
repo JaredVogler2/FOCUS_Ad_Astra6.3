@@ -3,10 +3,10 @@
 from collections import Counter
 from datetime import date
 
-from focus.codec import strict_loads
 from focus.commands import InvalidArguments, _guard, _Parser
 from focus.config import load_settings
 from focus.data.capture_journal import read_inputs
+from focus.data.dense_snapshot import document as snapshot_document
 from focus.data.fixture_access import fixture_store, in_scope
 from focus.data.snapshot_store import Snapshots
 from focus.data.source_store import Sources
@@ -199,7 +199,9 @@ def workforce(argv):
         value = Snapshots(store).get(identity)
         if not value or value.scope != cfg.scope_key:
             return _missing()
-        sections = strict_loads(value.payload.raw)["sections"]
+        sections = snapshot_document(
+            value.payload.raw, keep={("sections", "workforce"), ("sections", "pools")}
+        )["sections"]
         if "workforce" not in sections:
             return _missing()
         if command == "person":

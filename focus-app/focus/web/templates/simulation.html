@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Floor simulation · FOCUS{% endblock %}
+{% block scripts %}
+  <link rel="stylesheet" href="{{ root }}/static/css/workspace.css?v=1">
+  <link rel="stylesheet" href="{{ root }}/static/css/charts.css?v=1">
+  <link rel="stylesheet" href="{{ root }}/static/css/simulation.css?v=1">
+  <script type="module" src="{{ root }}/static/js/simulation.js?v=1"></script>
+{% endblock %}
+{% block main %}
+<main id="main" class="simulation" tabindex="-1">
+  <div class="view-head">
+    <div>
+      <p class="eyebrow">DEMONSTRATION · Synthetic research data</p>
+      <h1>Floor simulation</h1>
+      <p>Explore the recorded experiment. These results have no operational or grading authority.</p>
+    </div>
+    <div class="pickers">
+      <a class="text-button" href="{{ root }}/dashboard">{{ icon('plan') }}Workspace</a>
+      <a id="sim-layout" class="button secondary" href="{{ root }}/simulation{% if layout == 'classic' %}/ios{% endif %}">
+        {{ icon('tiles' if layout == 'classic' else 'rows') }}{{ 'iOS' if layout == 'classic' else 'Classic' }} layout
+      </a>
+    </div>
+  </div>
+  <nav id="sim-sections" aria-label="Simulation results"></nav>
+  <section id="sim-view" aria-live="polite" aria-busy="true"></section>
+  <noscript>Enable JavaScript to explore this study or read the <a href="{{ root }}/api/v1/sim/overview">simulation API</a>.</noscript>
+</main>
+{% endblock %}

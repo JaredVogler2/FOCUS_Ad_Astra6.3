@@ -1,0 +1,163 @@
+{
+  "after_sha256": "dc7da3e2a1ba2c9c874d6b38e0c94f62e1db70ef5c880e577c45e48ac631eb78",
+  "base": "59d0a9587201f4c22031ee17c4a0efd5423d2157",
+  "before_sha256": "9f93222a6c95afa57c0878b9533cf0adbf2e65329d5fa651e8228738e3ea4d2a",
+  "cases": [
+    {
+      "after": {
+        "cpu_s": [
+          0.210048876,
+          0.216182728,
+          0.160810852,
+          0.144152687
+        ],
+        "ledger_calls": {
+          "_budget": 7500,
+          "_insert": 7500,
+          "_overlap": 15000,
+          "plan": 6960
+        },
+        "median_cpu_s": 0.185429864,
+        "median_wall_s": 0.188495906,
+        "profile_calls": 591186,
+        "wall_s": [
+          0.222050959,
+          0.216175865,
+          0.160815947,
+          0.144149035
+        ]
+      },
+      "before": {
+        "cpu_s": [
+          0.259278734,
+          0.244813568,
+          0.174803392,
+          0.190144871
+        ],
+        "ledger_calls": {
+          "_budget": 7500,
+          "_derive": 7500,
+          "_overlap": 15000,
+          "plan": 6960
+        },
+        "median_cpu_s": 0.2174792195,
+        "median_wall_s": 0.217543376,
+        "profile_calls": 620286,
+        "wall_s": [
+          0.260484568,
+          0.244940933,
+          0.174970377,
+          0.190145819
+        ]
+      },
+      "choices_sha256": "ed18c15dd0279e68784fc2443f84f9671f9f1f46765c986e6e058390ced98beb",
+      "prior_bookings_per_active_person": 0
+    },
+    {
+      "after": {
+        "cpu_s": [
+          0.264929142,
+          0.267713526,
+          0.275409351,
+          0.29326012
+        ],
+        "ledger_calls": {
+          "_budget": 7508,
+          "_insert": 7500,
+          "_overlap": 15144,
+          "plan": 6960
+        },
+        "median_cpu_s": 0.27156143850000003,
+        "median_wall_s": 0.276091586,
+        "profile_calls": 647354,
+        "wall_s": [
+          0.266144806,
+          0.270270096,
+          0.281913076,
+          0.29331408
+        ]
+      },
+      "before": {
+        "cpu_s": [
+          0.359421828,
+          0.417467847,
+          0.431052261,
+          0.456780966
+        ],
+        "ledger_calls": {
+          "_budget": 13200,
+          "_derive": 7500,
+          "_overlap": 236400,
+          "plan": 6960
+        },
+        "median_cpu_s": 0.424260054,
+        "median_wall_s": 0.4250109425,
+        "profile_calls": 1343286,
+        "wall_s": [
+          0.360713711,
+          0.417870319,
+          0.432151566,
+          0.458566556
+        ]
+      },
+      "choices_sha256": "a74dbbd747057896c76bd63fd5a96683764f33b9f201b65aa2aa1f855777d6aa",
+      "prior_bookings_per_active_person": 9
+    },
+    {
+      "after": {
+        "cpu_s": [
+          0.276758584,
+          0.253137847,
+          0.229125551,
+          0.247707102
+        ],
+        "ledger_calls": {
+          "_budget": 7508,
+          "_insert": 7500,
+          "_overlap": 15288,
+          "plan": 6960
+        },
+        "median_cpu_s": 0.2504224745,
+        "median_wall_s": 0.2532167495,
+        "profile_calls": 647714,
+        "wall_s": [
+          0.279090031,
+          0.258724207,
+          0.229519173,
+          0.247709292
+        ]
+      },
+      "before": {
+        "cpu_s": [
+          0.609599162,
+          0.498160892,
+          0.5446593,
+          0.472161244
+        ],
+        "ledger_calls": {
+          "_budget": 13200,
+          "_derive": 7500,
+          "_overlap": 457800,
+          "plan": 6960
+        },
+        "median_cpu_s": 0.521410096,
+        "median_wall_s": 0.521565115,
+        "profile_calls": 2023686,
+        "wall_s": [
+          0.617973402,
+          0.498334502,
+          0.544795728,
+          0.472151179
+        ]
+      },
+      "choices_sha256": "c3dc5a5e36b3a617208d9db6f12ccb8697fb00eddc8ef1c7064d9e7199b2505e",
+      "prior_bookings_per_active_person": 18
+    }
+  ],
+  "crew_requests_per_trial": 900,
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "policy_sha": "632cbba60565bea856d166b912e199bcb1ca6de807977a1fbded61ddfe60c7da",
+  "python": "3.12.14",
+  "scope": "SYNTHETIC_DUTY_PROBES",
+  "source": "focus/engine/ledger.py"
+}

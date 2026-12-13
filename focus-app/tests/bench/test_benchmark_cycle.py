@@ -1,7 +1,7 @@
 """Exercise the cycle proof and worker boundary without a privileged database."""
 
 from dataclasses import replace
-from datetime import datetime
+from datetime import datetime, timedelta
 from types import SimpleNamespace
 from unittest.mock import Mock
 
@@ -58,6 +58,27 @@ def test_isolated_role_receives_only_its_credentials(tmp_path, monkeypatch):
     run.assert_called_once()
 
 
+def test_sql_acquisition_bounds_use_only_the_cut_clock():
+    cut = FIXTURE_CLOCK.now()
+    server = cut + timedelta(days=48)
+    flow = SimpleNamespace(
+        request=SimpleNamespace(cutoff=cut),
+        store=SimpleNamespace(store=Mock(spec=cycle.SqlStore)),
+        before_claim=cut + timedelta(microseconds=120_001),
+        after_claim=cut + timedelta(microseconds=132_001),
+    )
+    step = SimpleNamespace(started_at=server, attempts=1)
+    basis = cycle._clock_basis(flow, step)
+    assert basis["step_timestamps"] == "SQL_SERVER_UTC"
+    assert basis["recorded_start_utc"] == server
+    assert basis["cut_to_claim_lower_us"] == 120_001
+    assert basis["cut_to_claim_upper_us"] == 132_001
+    assert step.started_at == server
+    flow.after_claim = cut
+    with pytest.raises(ValueError, match="INVALID_ACQUISITION_CLOCK"):
+        cycle._clock_basis(flow, step)
+
+
 def test_cycle_recovery_proof_and_observed_time(tmp_path, monkeypatch):
     cfg = load_settings({"FOCUS_ROLE": "source", "FOCUS_RUNTIME_DIR": str(tmp_path)})
     cfg = replace(cfg, scope_key=cfg.scope_key + ":1")
@@ -98,7 +119,17 @@ def test_cycle_recovery_proof_and_observed_time(tmp_path, monkeypatch):
     )
     assert result["recovered"] and result["same_key_replay"]["unchanged"]
     assert result["interruption"]["plan_id"] == result["report"]["executable_plan_id"]
+    assert len(result["frozen"]["goals_sha"]) == 64
+    assert {"store_snapshot", "capture", "verify"} <= result["acquisition_stages_ms"].keys()
+    assert result["frozen"]["units"] >= result["frozen"]["goals"] > 0
     assert result["window"] == result["report"]["window"]
+    basis = result["clock_basis"]
+    before, stamp, after = (
+        datetime.fromisoformat(basis[k])
+        for k in ("before_claim_utc", "recorded_start_utc", "after_claim_utc")
+    )
+    assert before <= stamp <= after
+    assert basis["recorded_start_utc"] == result["report"]["steps"][0]["started_utc"]
     assert result["engineering"]["within_target"]
     assert result["report"]["engineering"]["within_target"] is None
     assert datetime.fromisoformat(result["plan_and_dashboard_ready_utc"]) <= datetime.fromisoformat(
@@ -106,6 +137,11 @@ def test_cycle_recovery_proof_and_observed_time(tmp_path, monkeypatch):
     )
     assert result["fleet_counts"]["aircraft"] == 6
     assert result["fleet_counts"]["all_jobs"] == 19
+    signed = result["receipts"][cycle._SIGN]
+    altered = {**result["receipts"], cycle._SIGN: {**signed, "units": signed["units"] + 1}}
+    flow = SimpleNamespace(services=svc, policy=svc.policies.planning, scope=cfg.scope_key)
+    with pytest.raises(ValueError, match="FROZEN_GOALS_MISMATCH"):
+        cycle._frozen(flow, altered)
     for purpose in cycle.PURPOSES:
         checks = result["validation"][purpose]
         assert set(checks) == {"candidate", "serialized", "detached", "readback"}

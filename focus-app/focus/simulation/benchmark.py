@@ -295,7 +295,10 @@ def _child(request, tmpdir, runtime_limit, observe, *, module="focus.simulation.
         stdin=subprocess.PIPE,
         stdout=subprocess.PIPE,
         stderr=subprocess.DEVNULL,
-        env={**(os.environ if env is None else env), "TMPDIR": str(tmpdir)},
+        env={
+            **({"PATH": os.defpath, "HOME": str(tmpdir), "LANG": "C.UTF-8"} if env is None else env),
+            "TMPDIR": str(tmpdir),
+        },
     ) as process:
         status = Path("/proc") / str(process.pid) / "status"
         try:

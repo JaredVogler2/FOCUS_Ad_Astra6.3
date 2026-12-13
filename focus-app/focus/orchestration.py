@@ -87,6 +87,7 @@ class Pipeline:
         request: PipelineRequest,
         *,
         checkpoint=None,
+        acquisition_observer=None,
         lease_seconds=None,
         accepted_by=None,
     ):
@@ -98,6 +99,7 @@ class Pipeline:
         self.policy = services.policies.planning
         self.owner = uuid4().hex
         self.checkpoint = checkpoint
+        self.acquisition_observer = acquisition_observer
         self.accepted_by = accepted_by
         self.limit = max_attempts(self.policy)
         self.seconds = lease_seconds if lease_seconds is not None else _default_lease(self.policy)
@@ -185,6 +187,8 @@ class Pipeline:
         if name == "acquire_admit":
             from focus.pipeline_source import acquire_step
 
+            if self.acquisition_observer is not None:
+                return acquire_step(svc, request, timing_callback=self.acquisition_observer)
             return acquire_step(svc, request)
         if name.startswith("schedule_"):
             from focus.pipeline_schedule import schedule_step

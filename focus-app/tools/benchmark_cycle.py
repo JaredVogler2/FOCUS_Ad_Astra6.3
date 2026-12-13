@@ -20,6 +20,7 @@ from time import perf_counter_ns
 from focus.codec import canonical_bytes, content_sha256, strict_loads
 from focus.config import load_settings
 from focus.data import publication_store
+from focus.data.goal_history import finalized_goals
 from focus.data.registry import REGISTRY
 from focus.data.runtime_store import Pipelines, RuntimeRepositories
 from focus.data.sql import SqlConnectionFactory, observe_bulk_inserts
@@ -52,6 +53,38 @@ class _Clock:
 
     def now(self):
         return self.cut + timedelta(microseconds=(perf_counter_ns() - self.start) // 1_000)
+
+
+class _TimedSource(Pipeline):
+    """Bracket the real claim on the cut clock. Leave SQL lease timestamps untouched."""
+
+    def claim_step(self, spec, row):
+        self.before_claim = self.services.clock.now()
+        lease = super().claim_step(spec, row)
+        self.after_claim = self.services.clock.now()
+        return lease
+
+
+def _clock_basis(flow, acquired):
+    # StartedAtUtc uses the server date, often months apart from the fixture.
+    # The claim occurred inside this interval. Only subtract cut-clock times.
+    cut = flow.request.cutoff
+    before, after = flow.before_claim, flow.after_claim
+    _require(
+        acquired.started_at is not None and acquired.attempts == 1 and cut <= before <= after,
+        "INVALID_ACQUISITION_CLOCK",
+    )
+    return {
+        "timeline": "SYNTHETIC_CUT_PLUS_MONOTONIC_ELAPSED",
+        "step_timestamps": "SQL_SERVER_UTC"
+        if isinstance(flow.store.store, SqlStore)
+        else "FIXTURE_UTC",
+        "recorded_start_utc": acquired.started_at,
+        "before_claim_utc": before,
+        "after_claim_utc": after,
+        "cut_to_claim_lower_us": (before - cut) // timedelta(microseconds=1),
+        "cut_to_claim_upper_us": (after - cut) // timedelta(microseconds=1),
+    }
 
 
 def _stage(services, empty):
@@ -116,7 +149,6 @@ def _source(services, admission, size):
             "people": people,
             "virtual_people": tables["focus.SnapshotPerson"] - people,
         },
-        "acquisition_stages_ms": manifest["timings_ms"],
     }
 
 
@@ -234,6 +266,34 @@ def _proof(flow, purpose, receipts, counts):
     return proofs, sha256(canonical_bytes(plan)).hexdigest()
 
 
+def _frozen(flow, receipts):
+    # Re-read the signed goal history, including exact membership, as of the
+    # finalize stamp. Never infer the frozen target from later assignments.
+    signed = receipts[_SIGN]
+    stamp = datetime.fromisoformat(signed["finalized_at_utc"])
+    store = flow.services.repositories.plans.store
+    frozen = tuple(finalized_goals(store, flow.scope, stamp))
+    _require(len(frozen) == 1, "FROZEN_GOALS_MISSING")
+    record, goals = frozen[0]
+    _require(
+        record.plan_id == signed["plan_id"]
+        and record.source == receipts["acquire_admit"]["source_run_id"]
+        and record.snapshot == receipts["acquire_admit"]["snapshot_id"]
+        and record.finalized == stamp
+        and record.version == signed["head_version"]
+        and record.planning_policy_id == flow.policy.policy_id
+        and record.manifest == signed["manifest_sha"]
+        and len(goals) == signed["goals"]
+        and sum(len(goal.units) for goal in goals) == signed["units"],
+        "FROZEN_GOALS_MISMATCH",
+    )
+    return {
+        "goals_sha": record.receipt["goals_sha"],
+        "goals": signed["goals"],
+        "units": signed["units"],
+    }
+
+
 def _audit(flow, counts):
     report = flow.store.status(flow.scope, flow.pid)
     steps = flow.steps()
@@ -258,6 +318,7 @@ def _audit(flow, counts):
         "report": report,
         "receipts": receipts,
         "acceptance": acceptance,
+        "frozen": _frozen(flow, receipts),
         "validation": proofs,
         "outbox_sha": content_sha256(sorted((e.key, e.topic, strict_loads(e.payload)) for e in events)),
     }
@@ -302,7 +363,14 @@ def _work(services, params):
             and request.cutoff == services.clock.cut,
             "REQUEST_CHANGED",
         )
-    flow = Pipeline(services, request, checkpoint=_interrupt if params.get("interrupt") else None)
+    measured = {}
+    runner = _TimedSource if step == "acquire_admit" else Pipeline
+    flow = runner(
+        services,
+        request,
+        checkpoint=_interrupt if params.get("interrupt") else None,
+        acquisition_observer=measured.__setitem__ if step == "acquire_admit" else None,
+    )
     if step == "audit":
         return _audit(flow, params["fleet_counts"])
     result = flow.run_role(step=step)
@@ -313,11 +381,13 @@ def _work(services, params):
     if replay:
         return {}
     if step == "acquire_admit":
-        _, receipts = index_receipts(services, request, flow.steps())
+        stored, receipts = index_receipts(services, request, flow.steps())
         return {
+            "clock_basis": _clock_basis(flow, stored[step]),
             "pipeline_id": request.pipeline_id,
             "request_sha": content_sha256(strict_loads(request.payload)),
             **_source(services, receipts[step], opts["size"]),
+            "acquisition_stages_ms": measured,
         }
     return {}
 

@@ -29,6 +29,7 @@ from focus.contracts.runs import (
     SourceRun,
     Unavailable,
 )
+from focus.data import dense_snapshot
 from focus.data.cs_windows import CSFact
 from focus.data.durations import WorkProgress
 from focus.data.fixture_store import FixtureStore
@@ -36,7 +37,7 @@ from focus.data.holdings import Holding
 from focus.data.inspections import InspectionTrigger
 from focus.data.parts import Shortage
 from focus.data.payloads import Payload
-from focus.data.pools import PoolBook
+from focus.data.pools import Pool, PoolBook, PoolMember
 from focus.data.qualifications import JobRequirement
 from focus.data.registry import REGISTRY, planning_datasets
 from focus.data.snapshot_builder import _checked_heads
@@ -280,6 +281,7 @@ def _verified(services, sid):
         policy_id,
         manifest["snapshot"]["content_sha"],
         manifest["snapshot"]["projection_manifest_sha"],
+        dense_snapshot.encoding(manifest["snapshot"]),
     )
     snapshot = StoredSnapshot(
         sid,
@@ -292,7 +294,8 @@ def _verified(services, sid):
         frozen({name: header[name] for name in _COUNTS}),
         header["ProjectionManifestSha"],
     )
-    body = _validate(snapshot, seal, snapshot.projection_manifest_sha)
+    batches = _StagerBatches() if raw.startswith(dense_snapshot.START) else None
+    body = _validate(snapshot, seal, snapshot.projection_manifest_sha, dense_batch=batches)
     if (
         body["sections"]["incumbent"] != manifest["incumbent"]
         or body["gaps_summary"] != manifest["gaps"]
@@ -301,14 +304,18 @@ def _verified(services, sid):
         != manifest["census"]["dispositions"]
     ):
         raise SqlError(_REBUILD)
-    return snapshot, body, run.manifest_sha
+    return snapshot, body, run.manifest_sha, batches
 
 
-def _census(body):
+def _census(body, batches=None):
     data = body.pop("census")
     lines = _convert(data["lines"], tuple[int, ...], True)
     jobs, index, completed = {}, {}, set()
-    for item in data["jobs"]:
+    for index_in_cut, item in enumerate(data["jobs"]):
+        if batches is not None:
+            # Drop the raw row as soon as its typed equivalent is assembled.
+            data["jobs"][index_in_cut] = None
+            batches.share(item)
         line, soi = item.pop("line"), item.pop("soi")
         key = JobKey(body["site"], body["program"], line, soi, None, None, None, None)
         if key.id != item["job_id"] or (line, soi) in index:
@@ -400,6 +407,137 @@ def _sections(data, policy):
     )
 
 
+# Convert a collection at a time using exactly the wire types accepted by V1.
+# Additional admission-only indexes and diagnostics are still verified by the
+# decoder, but do not participate in READBACK and need not be kept resident.
+_BATCH_SCHEMA = {
+    ("sections", "graph", "edges"): tuple[Edge, ...],
+    ("sections", "graph", "release_milestones"): tuple[ReleaseMilestone, ...],
+    ("sections", "graph", "rework_links"): tuple[ReworkLink, ...],
+    ("sections", "quality", "phases"): tuple[Phase, ...],
+    ("sections", "quality", "inspections", "triggers"): Mapping[str, InspectionTrigger],
+    ("sections", "durations", "estimates"): Mapping[str, DurationEstimate | Unavailable],
+    ("sections", "durations", "progress"): tuple[tuple[int, str, WorkProgress], ...],
+    ("sections", "qualifications", "requirements"): Mapping[str, JobRequirement],
+    ("sections", "qualifications", "holdings"): tuple[Holding, ...],
+    ("sections", "parts", "shortages"): tuple[Shortage, ...],
+    ("sections", "workforce", "people"): Mapping[str, Person],
+    ("sections", "workforce", "locked_duty"): tuple[LockedDuty, ...],
+    ("sections", "pools", "book", "pool_rows"): tuple[Pool, ...],
+    ("sections", "pools", "book", "member_rows"): tuple[PoolMember, ...],
+}
+
+
+class _StagerBatches:
+    """Own all temporary indexes for one staged cut. Never cache facts across snapshots."""
+
+    paths = frozenset(_BATCH_SCHEMA)
+    keep = frozenset(
+        {
+            ("sections", "calendars", "calendars"),
+            ("sections", "calendars", "timezone"),
+            ("sections", "calendars", "shifts"),
+            ("sections", "cs_facts", "cs_facts"),
+            ("sections", "cs_facts", "raw_cs_rows"),
+            ("sections", "economics"),
+            ("sections", "incumbent"),
+            ("sections", "pools", "support"),
+            ("sections", "pools", "book"),
+            ("sections", "qualifications", "inspector"),
+            ("sections", "qualifications", "date_timezone"),
+            ("sections", "quality", "inspections", "buyoff_minutes"),
+        }
+    )
+
+    def __init__(self):
+        self.values = {}
+        self.identities = {}
+        self.labels = {}
+
+    def _string(self, value):
+        # Preserve identifiers byte for byte. Reuse endpoints across the edge
+        # graph, phases, inspections, durations, rework, and census. Never
+        # index the unique edge ids. Bound the other string cache.
+        if len(value) == 68 and value.startswith(("JOB-", "PHS-", "REL-")):
+            return self.identities.setdefault(value, value)
+        if len(value) <= 80 and not value.startswith("EDG-"):
+            if len(self.labels) < 16384:
+                return self.labels.setdefault(value, value)
+            return self.labels.get(value, value)
+        return value
+
+    def share(self, value):
+        if type(value) is str:
+            return self._string(value)
+        if type(value) is dict:
+            for k, v in value.items():
+                # Every duration source hash is job-specific. Caching these
+                # would displace evidence digests shared by whole datasets.
+                if k != "source_hash":
+                    value[k] = self.share(v)
+        elif type(value) is list:
+            for i, v in enumerate(value):
+                value[i] = self.share(v)
+        return value
+
+    def __call__(self, path, batch):
+        typed = _convert(self.share(batch), _BATCH_SCHEMA[path], True)
+        name = path[-1]
+        if isinstance(typed, tuple):
+            self.values.setdefault(name, []).extend(typed)
+        else:
+            values = self.values.setdefault(name, {})
+            for ident, row in typed.items():
+                if ident in values:
+                    raise SqlError(_REBUILD)
+                values[self._string(ident)] = row
+
+    def _take(self, name):
+        value = self.values.pop(name)
+        return tuple(value) if type(value) is list else frozen(value)
+
+    def sections(self, data, policy):
+        # Require even an empty collection to have passed its type check.
+        if len(self.values) != len(self.paths) or data["pools"]["book"].keys() != {
+            "pool_rows",
+            "member_rows",
+        }:
+            raise SqlError(_REBUILD)
+        take = self._take
+        facts = data["qualifications"]
+        inspections = data["quality"]["inspections"]
+        economics = _convert(data["economics"], tuple[AircraftEconomics, ...], True)
+        return frozen(
+            {
+                "graph": _Graph(take("edges"), take("release_milestones"), take("rework_links")),
+                "phases": take("phases"),
+                "inspections": _Inspections(
+                    take("triggers"), _convert(inspections["buyoff_minutes"], Mapping[str, int], True)
+                ),
+                "durations": _Durations(
+                    take("estimates"),
+                    _indexed(((line, soi), row) for line, soi, row in take("progress")),
+                ),
+                "qualifications": _Qualifications(
+                    take("requirements"),
+                    take("holdings"),
+                    _convert(facts["inspector"], RequirementBundle, True),
+                    _convert(facts["date_timezone"], str, True),
+                ),
+                "parts": _Parts(take("shortages")),
+                "workforce": _Workforce(take("people"), take("locked_duty")),
+                "pools": _Pools(
+                    PoolBook(take("pool_rows"), take("member_rows")),
+                    _convert(data["pools"]["support"], VirtualSupport, True),
+                ),
+                "calendars": _calendars(data["calendars"], policy),
+                "cs_facts": _stations(data["cs_facts"]),
+                "economics": _indexed((item.line, item) for item in economics),
+                "incumbent": _checked_heads(data["incumbent"]),
+            }
+        )
+
+
 def load_staging_snapshot(services: Services, snapshot_id: str) -> StagingSnapshot:
     """Load an independently verified cut under the stager login, without source replay."""
     if services.settings.role != "stager":
@@ -408,9 +546,10 @@ def load_staging_snapshot(services: Services, snapshot_id: str) -> StagingSnapsh
         raise SqlError("SNAPSHOT_NOT_FOUND")
     require_id(snapshot_id, "SNP")
     try:
-        stored, body, manifest_sha = _verified(services, snapshot_id)
-        census = _census(body)
-        sections = _sections(body["sections"], services.policies.planning)
+        stored, body, manifest_sha, batches = _verified(services, snapshot_id)
+        census = _census(body, batches)
+        hydrate = batches.sections if batches is not None else _sections
+        sections = hydrate(body["sections"], services.policies.planning)
         if set(census.lines) != sections["economics"].keys() or any(
             p.job not in census.by_id for p in sections["phases"]
         ):

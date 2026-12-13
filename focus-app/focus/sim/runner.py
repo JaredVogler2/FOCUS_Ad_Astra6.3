@@ -1,0 +1,307 @@
+"""Run an isolated synthetic floor study. No writes to operational source, plan or score stores."""
+
+import argparse
+import json
+from contextlib import closing
+from dataclasses import asdict, replace
+from datetime import timedelta
+from fractions import Fraction
+from hashlib import sha256
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from focus.calendar import ShiftPolicy, shifts_between, site_timezone
+from focus.clock import FixedClock
+from focus.config import load_settings
+from focus.data.fixture_store import FixtureStore
+from focus.data.fullscale_fixture import FleetSpec, build_fleet
+from focus.data.runtime_store import RuntimeRepositories
+from focus.performance.disruption import NOMINALLY_EXCUSABLE
+from focus.pipeline_source import create_request, next_cut_utc
+from focus.runtime import build_services
+from focus.sim.db import SCHEMA_VERSION, open_db
+from focus.sim.engine import exact, schedule, utc
+from focus.sim.execute import Floor, Progress, capacity
+from focus.sim.feedback import attendance, supply
+from focus.sim.recognition import goals, grade
+from focus.sim.state import Replica, snapshot_at, stamp
+from focus.sim.traits import FloorSpec, TeamTraits
+from focus.timebase import from_minute
+
+
+def teams(fleet: FleetSpec) -> dict[str, int]:
+    fixture = build_fleet(fleet)
+    return {t: fixture.members_per_shift[t] for t in fleet.teams}
+
+
+def _json(val):
+    return json.dumps(
+        val,
+        sort_keys=True,
+        separators=(",", ":"),
+        allow_nan=False,
+        default=lambda x: exact(x) if isinstance(x, Fraction) else str(x),
+    )
+
+
+def _identity(obj):
+    return sha256(_json(obj).encode("utf-8")).hexdigest()
+
+
+_NOMINAL = FloorSpec()
+
+
+def simulate(
+    db: Path,
+    *,
+    days: int,
+    fleet: FleetSpec,
+    seed: int,
+    floor: FloorSpec = _NOMINAL,
+    traits: dict[str, TeamTraits] | None = None,
+    twin_pair_id: str | None = None,
+    planning="auto",
+    purposes=("EXECUTABLE", "FORECAST"),
+    max_moves=None,
+    max_repairs=None,
+    disruptions: dict[str, str] | None = None,
+):
+    """One deterministic synthetic population, one private SQLite output."""
+    traits = traits or {}
+    disruptions = disruptions or {}
+    if (
+        type(days) is not int
+        or not 1 <= days <= fleet.horizon_days
+        or type(seed) is not int
+        or not -(2**63) <= seed < 2**63
+        or planning not in {"auto", "repair", "full"}
+        or not purposes
+        or not set(purposes) <= {"EXECUTABLE", "FORECAST"}
+        or len(set(purposes)) != len(purposes)
+        or not (set(traits) | set(disruptions)) <= set(fleet.teams) | {"QA"}
+        or not set(disruptions.values()) <= NOMINALLY_EXCUSABLE
+        or any(type(x) is not TeamTraits for x in traits.values())
+        or any(x is not None and (type(x) is not int or x < 0) for x in (max_moves, max_repairs))
+    ):
+        raise ValueError("INVALID_SIMULATION_DESIGN")
+    options = {"max_moves": max_moves, "max_repairs": max_repairs}
+    profile = dict(fleet=asdict(fleet), floor=asdict(floor), traits_enabled=bool(traits), **options)
+    fixture = build_fleet(fleet)
+    assignments = {team: asdict(t) for team, t in traits.items()}
+    with TemporaryDirectory() as tmp, closing(open_db(Path(db))) as con:
+        root = Path(tmp)
+        cfg = load_settings({"FOCUS_RUNTIME_DIR": str(root), "FOCUS_ROLE": "app"})
+        services = build_services(
+            cfg,
+            repositories=RuntimeRepositories(FixtureStore(root / cfg.scenario_id)),
+            clock=FixedClock(fixture.cutoff),
+        )
+        policy = services.policies.planning
+        grading = services.policies.grading
+        zone = site_timezone(policy)
+        identity = _identity(
+            (
+                seed,
+                days,
+                profile,
+                twin_pair_id,
+                planning,
+                purposes,
+                assignments,
+                disruptions,
+                policy.semantic_sha,
+                grading.semantic_sha,
+            )
+        )
+        con.execute(
+            "INSERT INTO sim_run VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (
+                identity,
+                SCHEMA_VERSION,
+                seed,
+                fleet.seed,
+                twin_pair_id,
+                planning,
+                ",".join(purposes),
+                policy.policy_id,
+                grading.semantic_sha,
+                _json(profile),
+                fleet.aircraft,
+                days,
+                "RUNNING",
+                1,
+                "DEMONSTRATION",
+                cfg.scope_key,
+                zone,
+            ),
+        )
+        con.executemany(
+            "INSERT INTO method_trait VALUES (?,?,?,?)",
+            (
+                (
+                    team,
+                    traits[team].name if team in traits else None,
+                    _json(assignments.get(team)),
+                    disruptions.get(team),
+                )
+                for team in fixture.members_per_shift
+            ),
+        )
+        replica = Replica(con, fixture, zone)
+        con.commit()
+        cut = fixture.cutoff
+        history = []
+        progress = Progress()
+        forecast = {}
+        start = cut.astimezone(replica.zone).date()
+        shifts = shifts_between(
+            start, start + timedelta(days=days - 1), ShiftPolicy.from_policy(policy), cfg.site
+        )
+        for shift in shifts:
+            services = replace(services, clock=FixedClock(cut))
+            req = create_request(services, "sim-" + shift.id, cutoff=cut)
+            if req.shift_start != from_minute(shift.start):
+                raise ValueError("SIMULATION_CUT_MISMATCH")
+            upserts, removals = replica.pull(shift, cut, seed, floor)
+            # Source and plan identities never depend on the twin's strategy label.
+            snapshot = snapshot_at(replica, services, cut, _identity((fleet.seed, seed, shift.id)))
+            execution = None
+            for purpose in purposes:
+                output = schedule(con, services, snapshot, fixture, shift, purpose, planning, options)
+                if purpose == "EXECUTABLE" and output:
+                    execution = output
+                    history.append(execution.history)
+                elif purpose == "FORECAST" and output is not None:
+                    forecast = output
+            status = (
+                "ACCEPTED" if execution else "INVALID" if "EXECUTABLE" in purposes else "FORECAST_ONLY"
+            )
+            con.execute(
+                "INSERT INTO sim_shift VALUES (?,?,?,?,?,?,?,?,?)",
+                (
+                    shift.id,
+                    shift.start_date.isoformat(),
+                    shift.number,
+                    stamp(cut),
+                    utc(shift.start),
+                    utc(shift.end),
+                    status,
+                    upserts,
+                    removals,
+                ),
+            )
+            history = [h for h in history if max(h.production_days) >= shift.start_date]
+            by_team = goals(shift, history, grading, fixture.members_per_shift)
+            short = supply(replica, shift, seed, floor)
+            late, absent = attendance(replica, shift, seed, floor)
+            capacity(con, shift, replica, absent, by_team)
+            records = []
+            if execution:
+                records = Floor(
+                    replica,
+                    seed,
+                    floor,
+                    traits,
+                    progress,
+                    shift,
+                    by_team,
+                    execution,
+                    short,
+                    late,
+                    disruptions,
+                ).run()
+            grade(
+                con,
+                shift,
+                grading,
+                fixture.members_per_shift,
+                by_team,
+                traits,
+                floor.typical(),
+                forecast,
+                execution,
+                records,
+            )
+            con.commit()
+            cut = next_cut_utc(req, policy)
+            del execution, output, snapshot, records
+        last = con.execute("""SELECT controllable_late_cost_cents FROM plan_run
+            WHERE purpose='FORECAST' AND valid=1 ORDER BY rowid DESC LIMIT 1""").fetchone()
+        repeatable = not con.execute(
+            "SELECT 1 FROM plan_validation WHERE repeatable=0 LIMIT 1"
+        ).fetchone()
+        receipt = {
+            "run_id": identity,
+            "synthetic": True,
+            "status_label": "DEMONSTRATION",
+            "status": "COMPLETE" if repeatable else "NONREPEATABLE",
+            "repeatable": repeatable,
+            "planning": planning,
+            "purposes": list(purposes),
+            "optimizer_clock": "MONOTONIC",
+            "shift_times": "SIMULATED",
+            "seed": seed,
+            "fleet_seed": fleet.seed,
+            "twin_pair_id": twin_pair_id,
+            "days": days,
+            "shifts": len(shifts),
+            "aircraft": fleet.aircraft,
+            "profile": json.loads(_json(profile)),
+            "traits": assignments,
+            "disruptions": disruptions,
+            "policy_sha": grading.semantic_sha,
+            "planning_policy_sha": policy.semantic_sha,
+            "controllable_late_cost_cents": last[0] if last else None,
+            "invalid_plans": con.execute("SELECT COUNT(*) FROM plan_run WHERE valid=0").fetchone()[0],
+            "decision_digests": [
+                r[0] for r in con.execute("SELECT decision_digest FROM plan_run ORDER BY rowid")
+            ],
+        }
+        con.execute("UPDATE sim_run SET status=?", (receipt["status"],))
+        con.commit()
+        return receipt
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--db", required=True, type=Path)
+    parser.add_argument("--aircraft", type=int, default=50)
+    parser.add_argument("--days", type=int, default=14)
+    parser.add_argument("--seed", type=int, default=2601027)
+    parser.add_argument("--fleet-seed", type=int)
+    parser.add_argument("--planning", choices=("auto", "full", "repair"), default="auto")
+    parser.add_argument("--purposes", default="EXECUTABLE,FORECAST")
+    parser.add_argument("--max-moves", type=int)
+    parser.add_argument("--max-repairs", type=int)
+    parser.add_argument("--baseline-tasks", type=int, default=4500)
+    parser.add_argument("--rework-tasks", type=int, default=3000)
+    parser.add_argument("--horizon-days", type=int, default=120)
+    parser.add_argument("--team-count", type=int)
+    parser.add_argument("--mode", choices=("owner", "reference"), default="owner")
+    args = parser.parse_args(argv)
+    fleet = FleetSpec(
+        aircraft=args.aircraft,
+        seed=args.seed if args.fleet_seed is None else args.fleet_seed,
+        mode=args.mode,
+        baseline_tasks=args.baseline_tasks,
+        rework_tasks=args.rework_tasks,
+        horizon_days=args.horizon_days,
+        team_count=args.team_count,
+    )
+    receipt = simulate(
+        args.db,
+        days=args.days,
+        fleet=fleet,
+        seed=args.seed,
+        planning=args.planning,
+        purposes=tuple(args.purposes.split(",")),
+        max_moves=args.max_moves,
+        max_repairs=args.max_repairs,
+    )
+    print(_json(receipt))
+    if not receipt["repeatable"]:
+        raise SystemExit(2)
+
+
+if __name__ == "__main__":
+    main()

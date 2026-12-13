@@ -617,6 +617,215 @@
   },
   {
     "method": "GET",
+    "path": "/sim/aircraft",
+    "name": "get_sim_aircraft",
+    "grants": [
+      "IE",
+      "QA",
+      "excusal_decider",
+      "manager",
+      "mechanic",
+      "reader",
+      "scenario_planner",
+      "signer",
+      "source_worker",
+      "supply_chain",
+      "team_lead"
+    ],
+    "success_status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/sim/capacity",
+    "name": "get_sim_capacity",
+    "grants": [
+      "IE",
+      "QA",
+      "excusal_decider",
+      "manager",
+      "mechanic",
+      "reader",
+      "scenario_planner",
+      "signer",
+      "source_worker",
+      "supply_chain",
+      "team_lead"
+    ],
+    "success_status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/sim/dispatch",
+    "name": "get_sim_dispatch",
+    "grants": [
+      "IE",
+      "QA",
+      "excusal_decider",
+      "manager",
+      "mechanic",
+      "reader",
+      "scenario_planner",
+      "signer",
+      "source_worker",
+      "supply_chain",
+      "team_lead"
+    ],
+    "success_status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/sim/excusals",
+    "name": "get_sim_excusals",
+    "grants": [
+      "IE",
+      "QA",
+      "excusal_decider",
+      "manager",
+      "mechanic",
+      "reader",
+      "scenario_planner",
+      "signer",
+      "source_worker",
+      "supply_chain",
+      "team_lead"
+    ],
+    "success_status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/sim/gantt",
+    "name": "get_sim_gantt",
+    "grants": [
+      "IE",
+      "QA",
+      "excusal_decider",
+      "manager",
+      "mechanic",
+      "reader",
+      "scenario_planner",
+      "signer",
+      "source_worker",
+      "supply_chain",
+      "team_lead"
+    ],
+    "success_status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/sim/methods",
+    "name": "get_sim_methods",
+    "grants": [
+      "IE",
+      "QA",
+      "excusal_decider",
+      "manager",
+      "mechanic",
+      "reader",
+      "scenario_planner",
+      "signer",
+      "source_worker",
+      "supply_chain",
+      "team_lead"
+    ],
+    "success_status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/sim/overview",
+    "name": "get_sim_overview",
+    "grants": [
+      "IE",
+      "QA",
+      "excusal_decider",
+      "manager",
+      "mechanic",
+      "reader",
+      "scenario_planner",
+      "signer",
+      "source_worker",
+      "supply_chain",
+      "team_lead"
+    ],
+    "success_status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/sim/performance",
+    "name": "get_sim_performance",
+    "grants": [
+      "IE",
+      "QA",
+      "excusal_decider",
+      "manager",
+      "mechanic",
+      "reader",
+      "scenario_planner",
+      "signer",
+      "source_worker",
+      "supply_chain",
+      "team_lead"
+    ],
+    "success_status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/sim/profile",
+    "name": "get_sim_profile",
+    "grants": [
+      "IE",
+      "QA",
+      "excusal_decider",
+      "manager",
+      "mechanic",
+      "reader",
+      "scenario_planner",
+      "signer",
+      "source_worker",
+      "supply_chain",
+      "team_lead"
+    ],
+    "success_status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/sim/recognition",
+    "name": "get_sim_recognition",
+    "grants": [
+      "IE",
+      "QA",
+      "excusal_decider",
+      "manager",
+      "mechanic",
+      "reader",
+      "scenario_planner",
+      "signer",
+      "source_worker",
+      "supply_chain",
+      "team_lead"
+    ],
+    "success_status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/sim/supply",
+    "name": "get_sim_supply",
+    "grants": [
+      "IE",
+      "QA",
+      "excusal_decider",
+      "manager",
+      "mechanic",
+      "reader",
+      "scenario_planner",
+      "signer",
+      "source_worker",
+      "supply_chain",
+      "team_lead"
+    ],
+    "success_status": 200
+  },
+  {
+    "method": "GET",
     "path": "/source-runs/{source_run_id}",
     "name": "get_source_run",
     "grants": [

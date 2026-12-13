@@ -245,7 +245,7 @@ def verify_input(services: Services, request: PipelineRequest, *, part: str) -> 
     return body
 
 
-def acquire_step(services: Services, request: PipelineRequest) -> dict:
+def acquire_step(services: Services, request: PipelineRequest, *, timing_callback=None) -> dict:
     """Run source capture and admission. A replay emits identical, path-free evidence."""
     body = verify_input(services, request, part="plan")
     settings = services.settings
@@ -259,6 +259,7 @@ def acquire_step(services: Services, request: PipelineRequest) -> dict:
         services.policies,
         repo,
         Snapshots(store),
+        timing_callback=timing_callback,
         protected_ref=lambda ref: settings.ci_ref_protected and ref == settings.ci_code_ref,
     )
     result = acquire_admit(

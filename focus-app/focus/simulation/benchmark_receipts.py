@@ -439,11 +439,13 @@ def _report(doc):
                 f"- Search ended with {p['search']['stop_reason']}. Flags {', '.join(p['search']['flags']) or 'none'}.",
             ]
         )
-    if doc["suite"] != "pipeline":
-        variant = doc["experiment"]
-        lines.append(
-            f"Scheduling settings {variant['mode']} with revision `{variant['revision_sha']}`."
-        )
+    variant = doc["experiment"]
+    lines.append(f"Scheduling settings {variant['mode']} with revision `{variant['revision_sha']}`.")
+    if doc["suite"] == "pipeline":
+        from focus.simulation.benchmark_pipeline import pipeline_report
+
+        lines.extend(pipeline_report(doc))
+    else:
         lines.extend(
             [
                 "",

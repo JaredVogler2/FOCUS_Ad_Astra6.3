@@ -13,12 +13,13 @@ from types import SimpleNamespace
 
 import pytest
 
-from focus.codec import strict_loads
+from focus.codec import content_sha256, strict_loads
 from focus.config import load_settings
 from focus.orchestration import PLAN_STEPS
+from focus.pipeline_status import step_budgets
 from focus.policy import load_policy_set
 from focus.simulation import benchmark, benchmark_pipeline
-from focus.simulation.benchmark_receipts import read_receipt, validate_receipt
+from focus.simulation.benchmark_receipts import read_receipt, validate_receipt, write_receipt
 from tools import benchmark_sql
 
 
@@ -72,7 +73,13 @@ def test_setup_once_fresh_scope_each_sample_and_progress_on_failure(tmp_path, mo
         progress(stage="schedule_executable", peak_rss_mb={"scheduler": len(scopes)})
         if len(scopes) == 3:
             raise ValueError("BENCHMARK_TIMEOUT")
-        return {}
+        return {
+            "total_ms": 1234,
+            "peak_rss_mb": {"scheduler": 12},
+            "window": {"within_budget": True},
+            "engineering": {"within_target": True},
+            "decision_digest": "a" * 64,
+        }
 
     monkeypatch.setattr(benchmark_sql, "replica", setup)
     monkeypatch.setattr(benchmark_sql, "execute", cycle)
@@ -94,6 +101,8 @@ def test_setup_once_fresh_scope_each_sample_and_progress_on_failure(tmp_path, mo
     last = strict_loads(path.read_bytes())
     assert last["sample"] == 2 and last["stage"] == "schedule_executable"
     assert last["peak_rss_mb"]["scheduler"] == 3
+    assert [entry["sample"] for entry in last["completed_samples"]] == [0, 1]
+    assert all(len(e["sample_sha"]) == 64 for e in last["completed_samples"])
 
 
 def test_setup_uses_dedicated_installer_environment(tmp_path, monkeypatch):
@@ -165,6 +174,13 @@ def test_window_measured_to_finalize(tmp_path):
         path = response["reports"][0]["file"]
     doc = read_receipt(Path(path))
     assert doc["suite"] == "pipeline" and doc["synthetic"]
+    target = tmp_path / "verified.json"
+    write_receipt(doc, target)
+    assert target.read_bytes() == Path(path).read_bytes()
+    markdown = target.with_suffix(".md").read_text()
+    for heading in ("End-to-end timing", "Peak process memory", "Pipeline steps", "Bulk paths"):
+        assert heading in markdown
+    assert str(doc["samples"][0]["engineering"]["elapsed_seconds"]) in markdown
     samples = doc["samples"]
     assert [s["recovered"] for s in samples] == [False, True, False]
     assert samples[1]["same_key_replay"]["unchanged"]
@@ -197,6 +213,8 @@ def test_window_measured_to_finalize(tmp_path):
         ("samples.0.validation.FORECAST.detached.required_skips", 1),
         ("samples.0.receipts.schedule_executable.jobs", 1),
         ("samples.2.display.rows", 0),
+        ("samples.2.timings.display.cumulative_ms", 0),
+        ("samples.2.validation.EXECUTABLE.readback.checks.E_INVENTORY", 1),
         ("samples.2.table_inserts.sign_accept_executable", []),
     ):
         bad = deepcopy(doc)
@@ -207,3 +225,118 @@ def test_window_measured_to_finalize(tmp_path):
         item[field] = value
         with pytest.raises(ValueError, match="BENCHMARK_INVALID"):
             validate_receipt(bad)
+
+
+@pytest.mark.parametrize("early", [False, True])
+def test_window_can_pass_while_actual_display_misses_target(early):
+    # For the same 15-minute gap from cut to display, an earlier producer pull
+    # counts against the 900-second target. The finalized SQL window is separate.
+    cut = "2026-10-26T09:40:00Z"
+    first = "2026-10-26T09:39:59Z" if early else "2026-10-26T09:40:01Z"
+    final = "2026-10-26T09:49:00Z"
+    observed = "2026-10-26T09:55:00Z"
+    window = {
+        "data_cut_utc": cut,
+        "budget_minutes": 20,
+        "target_shift_start_utc": "2026-10-26T10:00:00Z",
+        "plan_and_dashboard_ready_utc": final,
+        "step_seconds": {"stage_sources": "0.123"},
+        "minutes_used": "9.00",
+        "within_budget": True,
+        "late": False,
+    }
+    sample = {
+        "receipts": {
+            "acquire_admit": {"first_pull_utc": first, "cutoff": cut, "stage_sources_seconds": "0.123"},
+            "sign_accept_executable": {
+                "finalized_at_utc": final,
+                "manifest_sha": "a" * 64,
+                "plan_id": "x",
+            },
+            "sign_accept_forecast": {"finalized_at_utc": "2026-10-26T09:52:01Z"},
+        },
+        "window": window,
+        "report": {"window": window, "engineering": {"within_target": None}},
+        "fleet_counts": {"aircraft": 50},
+        "plan_and_dashboard_ready_utc": final,
+        "display": {
+            "observed_utc": observed,
+            "synthetic": True,
+            "plan_id": "x",
+            "rows": 50,
+            "manifest_sha": "a" * 64,
+        },
+        "engineering": {
+            "first_pull_utc": first,
+            "earlier_pull_or_cut_utc": min(first, cut),
+            "target_seconds": 900,
+            "elapsed_seconds": 901 if early else 900,
+            "authorized_display_utc": observed,
+            "within_target": not early,
+            "display_by_shift_start": True,
+            "reason": None,
+        },
+    }
+    benchmark_pipeline._check_timing(sample)
+    sample["engineering"]["within_target"] = early
+    with pytest.raises(ValueError, match="BENCHMARK_INVALID"):
+        benchmark_pipeline._check_timing(sample)
+
+
+def test_archived_pipeline_and_revision_two_evidence_checks():
+    archive = Path(__file__).resolve().parents[2] / "evidence/30/pipeline-1/1/python.json"
+    doc = read_receipt(archive)
+    assert doc.get("pipeline_revision", 1) == 1
+    plan = doc["samples"][0]["receipts"]["schedule_executable"]
+    assert plan["objective"]["aircraft_without_finish"] == [1201]
+    for change in (
+        {"rate_known": 0, "aircraft_without_rate": [1201]},
+        {"cost_known": 1, "cost_unknown_by_reason": {}},
+        {"unplanned_open_jobs_by_reason": {}},
+    ):
+        with pytest.raises(ValueError, match="BENCHMARK_INVALID"):
+            benchmark_pipeline._check_objective(
+                dict(plan, objective=plan["objective"] | change), doc["fleet_counts"], "EXECUTABLE"
+            )
+    # Extend the archived shape with test doubles for the new fields, in memory
+    # only. The original run never observed these facts.
+    doc["pipeline_revision"] = 2
+    planning = load_policy_set(load_settings({})).planning
+    doc["config"].update(optimizer_seed=1, step_budget_seconds=dict(step_budgets(planning)))
+    for sample in doc["samples"]:
+        signed = sample["receipts"]["sign_accept_executable"]
+        sample["frozen"] = {
+            "goals_sha": content_sha256("unit-test-frozen-goals"),
+            "goals": signed["goals"],
+            "units": signed["units"],
+        }
+        sample["clock_basis"] = {
+            "timeline": "SYNTHETIC_CUT_PLUS_MONOTONIC_ELAPSED",
+            "step_timestamps": "SQL_SERVER_UTC",
+            "recorded_start_utc": sample["report"]["steps"][0]["started_utc"],
+            "before_claim_utc": "2026-10-26T09:40:01Z",
+            "after_claim_utc": "2026-10-26T09:40:02Z",
+            "cut_to_claim_lower_us": 1_000_000,
+            "cut_to_claim_upper_us": 2_000_000,
+        }
+        sample["acquisition_stages_ms"].update(complete=1, store_snapshot=1, verify=1)
+        if sample["recovered"]:
+            keys = ("report", "receipts", "acceptance", "validation", "outbox_sha", "frozen")
+            sample["same_key_replay"]["evidence_sha"] = content_sha256({k: sample[k] for k in keys})
+    validate_receipt(doc)
+    markdown = "\n".join(benchmark_pipeline.pipeline_report(doc))
+    assert "Work and pricing" in markdown and "Source acquisition" in markdown
+    assert "1000000 | 2000000" in markdown
+    sample = doc["samples"][1]
+    for section, key, value in (
+        (sample["frozen"], "goals_sha", "a" * 64),
+        (sample["frozen"], "units", 0),
+        (sample["clock_basis"], "cut_to_claim_upper_us", 1),
+        (sample["clock_basis"], "recorded_start_utc", "2026-10-26T09:40:02Z"),
+        (sample["acquisition_stages_ms"], "verify", None),
+        (doc["config"]["step_budget_seconds"], "acquire_admit", 1),
+    ):
+        old, section[key] = section[key], value
+        with pytest.raises(ValueError, match="BENCHMARK_INVALID"):
+            validate_receipt(doc)
+        section[key] = old

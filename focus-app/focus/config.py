@@ -399,6 +399,18 @@ def _ephemeral_secret() -> Secret:
     return Secret(secrets.token_hex(32))
 
 
+def disposable_benchmark_environment() -> dict[str, str]:
+    """Forward only harness settings to the isolated installer, never live settings."""
+    names = (
+        "SQLCMD",
+        "FOCUS_CONTRACT_SQL",
+        "FOCUS_VERIFY_PASSWORD",
+        "FOCUS_VERIFY_DB",
+        "FOCUS_VERIFY_PORT",
+    )
+    return {name: os.environ[name] for name in names if name in os.environ}
+
+
 def load_settings(
     environ: Mapping[str, str] | None = None, *, defer_zone_check: bool = False
 ) -> Settings:

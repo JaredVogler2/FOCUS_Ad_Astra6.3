@@ -6788,30 +6788,63 @@
       "live_verified": false,
       "changed_paths": [
         "../README.md",
+        ".gitlab-ci.yml",
+        "README.md",
+        "docs/execution/DECISIONS.md",
+        "docs/execution/PERFORMANCE.md",
         "docs/execution/PROGRESS.md",
         "docs/execution/STATUS.json",
         "docs/reports/README.md",
         "evidence/30/",
         "focus/cli.py",
+        "focus/config.py",
         "focus/data/acquisition.py",
+        "focus/data/dense_snapshot.py",
+        "focus/data/duration_cli.py",
+        "focus/data/eligibility_cli.py",
         "focus/data/fullscale_fixture.py",
+        "focus/data/graph_cli.py",
+        "focus/data/phase_projection.py",
         "focus/data/projections.py",
+        "focus/data/snapshot_builder.py",
+        "focus/data/snapshot_store.py",
         "focus/data/sql.py",
+        "focus/data/staging_snapshot.py",
+        "focus/data/workforce_cli.py",
         "focus/engine/benchmark.py",
         "focus/engine/crew_selection.py",
+        "focus/engine/ledger.py",
         "focus/engine/max/optimizer/orchestrator.py",
         "focus/engine/max/optimizer/slots.py",
         "focus/engine/max/optimizer/solver.py",
         "focus/engine/model.py",
         "focus/native.py",
+        "focus/orchestration.py",
         "focus/pipeline_cli.py",
         "focus/pipeline_schedule.py",
+        "focus/pipeline_source.py",
+        "focus/sim/db.py",
+        "focus/sim/engine.py",
+        "focus/sim/execute.py",
+        "focus/sim/feedback.py",
+        "focus/sim/recognition.py",
+        "focus/sim/runner.py",
+        "focus/sim/state.py",
+        "focus/sim/traits.py",
         "focus/simulation/benchmark.py",
         "focus/simulation/benchmark_failures.py",
         "focus/simulation/benchmark_pipeline.py",
         "focus/simulation/benchmark_receipts.py",
         "focus/simulation/budget_study.py",
         "focus/simulation/scheduler_benchmark.py",
+        "focus/web/api.py",
+        "focus/web/operations.py",
+        "focus/web/routes.py",
+        "focus/web/sim_api.py",
+        "focus/web/static/css/simulation.css",
+        "focus/web/static/js/simulation.js",
+        "focus/web/templates/landing.html",
+        "focus/web/templates/simulation.html",
         "tests/bench/conftest.py",
         "tests/bench/test_benchmark_cycle.py",
         "tests/bench/test_benchmark_display.py",
@@ -6822,20 +6855,63 @@
         "tests/bench/test_solver_fallback.py",
         "tests/bench/test_template_suite.py",
         "tests/conftest.py",
+        "tests/fixtures/api_operations.json",
+        "tests/integration/test_api_registry.py",
+        "tests/integration/test_dense_staging.py",
+        "tests/integration/test_fleet_simulation.py",
+        "tests/integration/test_no_artifact_decode.py",
         "tests/integration/test_search_budget.py",
         "tests/integration/test_search_split.py",
+        "tests/integration/test_sim_api.py",
+        "tests/integration/test_snapshot_sql_chunks.py",
         "tests/native/test_fallback.py",
+        "tests/scoring_lab/test_scoring_methods.py",
+        "tests/scoring_lab/test_studies.py",
+        "tests/simulation_fixtures.py",
+        "tests/ui/test_simulation.py",
         "tests/unit/test_budget_study.py",
+        "tests/unit/test_cli_contract.py",
+        "tests/unit/test_dense_snapshot.py",
+        "tests/unit/test_exact_duty_insert.py",
         "tests/unit/test_exact_shortcuts.py",
+        "tests/unit/test_floor_experiment.py",
         "tests/unit/test_fullscale_fixture.py",
+        "tests/unit/test_projection_memory.py",
+        "tests/unit/test_projection_rehearsal.py",
         "tests/unit/test_snapshot_projection_bulk.py",
+        "tests/unit/test_snapshot_sql_insert.py",
         "tools/benchmark.py",
         "tools/benchmark_cycle.py",
         "tools/benchmark_display.py",
         "tools/benchmark_replica.py",
         "tools/benchmark_sql.py",
+        "tools/calibrate_scores.py",
         "tools/load_source_replica.py",
-        "tools/search_budget_study.py"
+        "tools/scoring_lab/__main__.py",
+        "tools/scoring_lab/archetypes.py",
+        "tools/scoring_lab/axioms.py",
+        "tools/scoring_lab/best_response.py",
+        "tools/scoring_lab/calibration.py",
+        "tools/scoring_lab/components.py",
+        "tools/scoring_lab/decision.py",
+        "tools/scoring_lab/environment.py",
+        "tools/scoring_lab/experiments.py",
+        "tools/scoring_lab/facts.py",
+        "tools/scoring_lab/harm.py",
+        "tools/scoring_lab/metrics.py",
+        "tools/scoring_lab/preregistration.yaml",
+        "tools/scoring_lab/recognition.py",
+        "tools/scoring_lab/report.py",
+        "tools/scoring_lab/specs/ex1_rescore_grid.yaml",
+        "tools/scoring_lab/specs/ex2_twins.yaml",
+        "tools/scoring_lab/specs/ex4_reliability.yaml",
+        "tools/scoring_lab/specs/ex5_fairness.yaml",
+        "tools/scoring_lab/specs/ex6_safety.yaml",
+        "tools/scoring_lab/specs/smoke.yaml",
+        "tools/scoring_lab/specs/tiny.yaml",
+        "tools/scoring_lab/stats.py",
+        "tools/search_budget_study.py",
+        "tools/verify_source_replica.sh"
       ],
       "interfaces": [
         "python -m focus.cli benchmark --suite template|production|pipeline",
@@ -6843,9 +6919,37 @@
         "tools/search_budget_study.py",
         "focus.data.fullscale_fixture.FleetSpec",
         "tools.benchmark_cycle.execute",
-        "focus.data.sql.observe_bulk_inserts"
+        "focus.data.sql.observe_bulk_inserts",
+        "focus.data.dense_snapshot",
+        "python -m focus.sim.runner",
+        "python -m tools.scoring_lab",
+        "/simulation",
+        "/simulation/ios",
+        "/api/v1/sim/*"
       ],
-      "case_results": [],
+      "case_results": [
+        {
+          "case": "DENSE-5",
+          "expected": "Complete two-plan inventory and no violations or required skips",
+          "observed": "37,500 jobs across five aircraft, zero violations or skips. No SQL publication in this trial.",
+          "evidence": "evidence/30/production/5/python.json",
+          "pass": true
+        },
+        {
+          "case": "SIMULATION-REDUCED",
+          "expected": "Repeatable six-shift table contents and canonical scores",
+          "observed": "68 tables matched with 42 team-shift evaluations and 12 validated plans",
+          "evidence": "evidence/30/simulation/trial.json",
+          "pass": true
+        },
+        {
+          "case": "SNAPSHOT-V2",
+          "expected": "Restore canonical bytes and validation facts",
+          "observed": "114,251,902 original bytes matched in order and selected typed views agreed",
+          "evidence": "evidence/30/snapshot/result.json",
+          "pass": true
+        }
+      ],
       "commands": [
         {
           "cmd": "python -m pytest tests/unit/test_fullscale_fixture.py tests/unit/test_policy_registry.py::test_every_key_has_one_consumer_module_that_reads_it -q",
@@ -6878,18 +6982,61 @@
         {
           "cmd": "python -m focus.cli benchmark --suite pipeline --sizes 1 --max-moves 0 --out /tmp/pipeline30a",
           "exit": 0
+        },
+        {
+          "cmd": "python -m focus.cli benchmark --suite template --sizes 51 --engine python --solver both --max-moves 1 --out /tmp/template30clean",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m focus.cli benchmark --suite production --sizes 1 --engine python --max-moves 0 --out /tmp/production30clean --runtime-limit 350",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m focus.cli benchmark --suite production --sizes 5 --engine python --max-moves 0 --out /tmp/production30dense --runtime-limit 1200",
+          "exit": 0
+        },
+        {
+          "cmd": "bash tools/rehearse_sql.sh 1",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q -m sqlserver tests/integration/test_snapshot_sql_chunks.py tests/integration/test_snapshot_projection_sql.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -B -m evidence.30.snapshot.compare",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/integration/test_fleet_simulation.py tests/scoring_lab tests/integration/test_sim_api.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/ui/test_simulation.py",
+          "exit": 0
+        },
+        {
+          "cmd": "FOCUS_SQL_BENCHMARK_RECEIPT=evidence/30/pipeline-1/1/python.json python -m pytest -q tests/unit/test_settings.py tests/unit/test_projection_rehearsal.py tests/bench/test_pipeline_suite.py tests/bench/test_receipt_schema.py tests/unit/test_dense_snapshot.py tests/unit/test_snapshot*.py tests/integration/test_dense_staging.py",
+          "exit": 0
         }
       ],
       "evidence": [
         "evidence/30/REPORT.md",
         "evidence/30/exact/",
         "evidence/30/projection/",
-        "evidence/30/pipeline-1/1/python.json"
+        "evidence/30/pipeline-1/1/python.json",
+        "evidence/30/template/51/",
+        "evidence/30/production/1/",
+        "evidence/30/production/5/",
+        "evidence/30/scoring_lab/README.md",
+        "evidence/30/snapshot/result.json",
+        "evidence/30/simulation/trial.json",
+        "evidence/30/sql-1.json"
       ],
       "remaining_gaps": [
         "Complete full-density 50-aircraft admission, constrained scheduling, independent validation and authorized display on cold and repeat runs.",
         "Verify the 900 second target from first pull and readiness at shift start.",
-        "Complete production-shaped and larger template suites, decision studies, simulator, calibration, scoring lab and eligible native parity.",
+        "Complete larger templates and dense trials, policy experiments, native performance and parity decisions, full simulator and scoring studies.",
         "Production systems and owner approvals remain outside synthetic verification."
       ]
     },

@@ -3,9 +3,9 @@
 import re
 from collections import Counter, defaultdict
 
-from focus.codec import strict_loads
 from focus.commands import InvalidArguments, _guard, _Parser
 from focus.config import load_settings
+from focus.data.dense_snapshot import document as snapshot_document
 from focus.data.fixture_access import fixture_store, in_scope
 from focus.data.graph_encoding import iter_job_edges
 from focus.data.snapshot_store import Snapshots
@@ -213,7 +213,20 @@ def snapshot_graph(argv):
         value = Snapshots(store).get(identity)
         if not value or value.scope != cfg.scope_key:
             return missing
-        result = selected_graph(strict_loads(value.payload.raw), line, soi, phases=args.phases)
+        result = selected_graph(
+            snapshot_document(
+                value.payload.raw,
+                keep={
+                    ("sections", "parts"),
+                    ("sections", "quality", "inspections"),
+                    ("sections", "quality", "phases"),
+                    ("sections", "graph"),
+                },
+            ),
+            line,
+            soi,
+            phases=args.phases,
+        )
         return {"snapshot_id": identity, **result}
     except SqlError as exc:
         return {"status": "error", "code": exc.code}

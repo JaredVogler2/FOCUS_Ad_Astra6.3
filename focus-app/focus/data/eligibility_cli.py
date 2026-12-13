@@ -7,6 +7,7 @@ from focus.codec import canonical_bytes, decode_canonical, strict_loads
 from focus.commands import InvalidArguments, _guard, _Parser
 from focus.config import load_settings
 from focus.contracts.runs import RequirementBundle
+from focus.data.dense_snapshot import document as snapshot_document
 from focus.data.fixture_access import fixture_store, in_scope
 from focus.data.projections import ProjectionManifest
 from focus.data.qualifications import (
@@ -147,7 +148,14 @@ def _explain(args, snapshot, person, job, holdings, sections):
 
 
 def _inspect(command, args, store, snapshot):
-    sections = strict_loads(snapshot.payload.raw)["sections"]
+    sections = snapshot_document(
+        snapshot.payload.raw,
+        keep={
+            ("sections", "workforce"),
+            ("sections", "qualifications"),
+            ("sections", "pools", "support"),
+        },
+    )["sections"]
     if "qualifications" not in sections or "workforce" not in sections:
         return {"status": "unavailable", "code": "QUALIFICATIONS_DEFERRED"}
     facts = sections["qualifications"]

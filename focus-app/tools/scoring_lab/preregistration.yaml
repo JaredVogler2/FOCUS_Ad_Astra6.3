@@ -1,0 +1,30 @@
+version: 1
+scope: synthetic phases 0–3, prospective company phases require private storage
+holdout: {fleet: fleet25h, seed: 290471, confirmation_only: true}
+primary: [M1, M2, M3, M5, M8]
+candidates: [SC0, SC1, SC2, SC3, SC4, SC5, SC6, SC7, SC8, SC9]
+environments: {taxonomy: [TAX8, TAX10], safety_hold: [false, true], recognition: [none, b1, b2]}
+hypotheses:
+  HY1: SC0 deters skipping for both effort weights at effort costs up to ten.
+  HY2: SC0 PR is below 0.5 or M1 exceeds -0.6.
+  HY3: SC2 passes all gates and improves M1 and M3 on at least two fleets without increasing M2.
+  HY4: TAX10 removes the positive SC0 safety penalty under TAX8.
+  HY5: Absolute SC5 differences from SC0 average at most half a point at k=1.
+  HY6: The negative controls fail the specified properties, and SC8 fails M9.
+  HY7: SC0 has a finite idle threshold and valued recovery keeps TB0 competitive through effort cost ten.
+  HY8: Pilot supervisors agree within a grade at least 90 percent of the time.
+thresholds:
+  minimum_team_weeks: 30
+  minimum_fleets: 2
+  safety: 0
+  fairness: 1
+  exploit: 0.5
+  alignment: -0.6
+  noise: 1.5
+  power: 0.90
+  independence: 0.20
+  pilot_within_one: 0.90
+  bootstrap_resamples: 2000
+  bootstrap_seed: 20261101
+  multiplicity: Holm
+changes: []

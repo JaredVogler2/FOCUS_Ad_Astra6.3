@@ -72,8 +72,10 @@ def _overlap(start: int, end: int, windows) -> int:
     return total
 
 
-def _budget(window: PersonWindow, rows: _Rows, *, check: bool) -> tuple[int, int]:
-    regular = overtime = 0
+def _budget(
+    window: PersonWindow, rows: _Rows, *, check: bool, prior: tuple[int, int] = (0, 0)
+) -> tuple[int, int]:
+    regular, overtime = prior
     for duty in rows:
         ot = _overlap(duty.start, duty.end, window.ot)
         if duty.locked:
@@ -133,6 +135,9 @@ class DutyLedger:
         self.tools = tools if tools is not None else ToolCalendar({})
         self.problems: list[str] = []
         self._shifts: dict[tuple[str, str], _Rows] = {}
+        # One summary per committed person-shift, invalidated on replacement
+        # and rollback. Probes never cache proposed bookings.
+        self._single_line: dict[tuple[str, str], tuple[PersonWindow, int, tuple[int, int]]] = {}
         self._timeline: dict[str, list[DutyItem]] = {}
         self._active: dict[str, dict[str, int]] = {}
         self._bookings: dict[str, Booking] = {}
@@ -160,9 +165,15 @@ class DutyLedger:
         return frozenset(self._active.get(pool_id, ()))
 
     def duty_minutes(self, person: str, shift_id: str) -> tuple[int, int]:
-        rows = self.shift_items(person, shift_id)
-        window = self.windows.get((person, shift_id))
-        return _budget(window, rows, check=False) if window and rows else (0, 0)
+        key = person, shift_id
+        rows = self._shifts.get(key)
+        window = self.windows.get(key)
+        if not rows or not window:
+            return 0, 0
+        saved = self._single_line.get(key)
+        if saved is not None and saved[0] is window:
+            return saved[2]
+        return _budget(window, rows, check=False)
 
     def last_located(self, person: str, shift_id: str, before: int) -> DutyItem | None:
         for row in reversed(self.shift_items(person, shift_id)):
@@ -269,6 +280,49 @@ class DutyLedger:
         _budget(window, rows, check=True)
         return rows
 
+    def _unchanged_minutes(self, key, window, prior, line):
+        saved = self._single_line.get(key)
+        if saved is not None and saved[0] is window:
+            return saved[2] if saved[1] == line else None
+        for row in prior:
+            if row.line != line or row.locked or row.kind == "TRAVEL" or not row.location_known:
+                return None
+        try:
+            amounts = _budget(window, prior, check=True)
+        except LedgerError:
+            # On a changed window, replay in chronological order so that
+            # the first failing row (possibly a new segment) is preserved.
+            return None
+        self._single_line[key] = window, line, amounts
+        return amounts
+
+    def _insert(self, key, additions: _Rows) -> _Rows:
+        """Insert only after checking physical overlap against every shift.
+
+        With zero travel on one aircraft, inserting at either end or in a
+        gap cannot change any other person's or segment's duty. Every new
+        segment still needs its own window and cumulative budget checks.
+        Replay all fixed work whenever the walk sequence might change.
+        """
+        window = self.windows[key]
+        prior = self._shifts.get(key, ())
+        line = additions[0].line
+        if line is not None and not self.travel.same_aircraft_minutes:
+            if not prior:
+                _budget(window, additions, check=True)
+                return additions
+            amounts = self._unchanged_minutes(key, window, prior, line)
+            if amounts is not None:
+                _budget(window, additions, check=True, prior=amounts)
+                if prior[-1].end <= additions[0].start:
+                    return prior + additions
+                if additions[-1].end <= prior[0].start:
+                    return additions + prior
+                return tuple(sorted(prior + additions, key=_ORDER))
+        fixed = [item for item in prior if _fixed(item)]
+        fixed.extend(additions)
+        return self._derive(window, fixed)
+
     def _check_activation(self, pool_id, proposed, kind):
         if kind in self.counted_kinds:
             problem = self.cap_problem(pool_id, proposed, kind)
@@ -307,10 +361,10 @@ class DutyLedger:
         for p in crew:
             if conflict := self.person_conflict(p, shift_id, pool_id, spans):
                 raise conflict
-            fixed = [i for i in self.shift_items(p, shift_id) if _fixed(i)]
+            additions = []
             for seq, (start, end, _) in enumerate(spans):
                 ident = f"D:{len(assignment_id)}:{assignment_id}:{p}:{seq}"
-                fixed.append(
+                additions.append(
                     DutyItem(
                         ident,
                         p,
@@ -325,7 +379,7 @@ class DutyLedger:
                         assignment_id,
                     )
                 )
-            proposed[p] = self._derive(self.windows[p, shift_id], fixed)
+            proposed[p] = self._insert((p, shift_id), tuple(additions))
         self._check_activation(pool_id, proposed, kind)
         return Booking(assignment_id, kind, line, shift_id, pool_id, crew, spans, tools, proposed)
 
@@ -333,13 +387,19 @@ class DutyLedger:
         """Replace one immutable shift and its physical and active-head index entries."""
         person, _ = key
         old = self._shifts.get(key, ())
+        self._single_line.pop(key, None)
         timeline = self._timeline.setdefault(person, [])
-        for item in old:
+        # Unchanged fixed duty often spans the entire existing shift. Avoid
+        # removing it from a long cross-shift timeline only to reinsert it.
+        common, limit = 0, min(len(old), len(rows))
+        while common < limit and old[common] is rows[common]:
+            common += 1
+        for item in old[common:]:
             pos = bisect_left(timeline, item.end, key=_END)
             while timeline[pos] is not item:
                 pos += 1
             timeline.pop(pos)
-        for item in rows:
+        for item in rows[common:]:
             insort_right(timeline, item, key=_END)
         if not timeline:
             del self._timeline[person]

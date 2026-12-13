@@ -12,9 +12,10 @@ from types import MappingProxyType
 from typing import Protocol
 
 from focus.calendar import site_timezone
-from focus.codec import canonical_chunks, require_hashes, strict_loads
+from focus.codec import CodecError, canonical_chunks, require_hashes, strict_loads
 from focus.config import Settings, load_settings
 from focus.contracts.runs import SourceRun
+from focus.data import dense_snapshot
 from focus.data.datasets import CaptureResult
 from focus.data.freshness import freshness_gaps, skew_gap
 from focus.data.payloads import Payload, encode_payload
@@ -71,6 +72,7 @@ class AdmissionContext:
     incumbent_references: Mapping[str, str | None] = field(
         default_factory=lambda: {"EXECUTABLE": None, "FORECAST": None}
     )
+    dense: bool | None = None
     scope: ScopeConfig = field(init=False)
     census: Census = field(init=False, repr=False)
     book: DispositionBook = field(init=False, repr=False)
@@ -121,6 +123,10 @@ def _checked_heads(heads: object) -> Mapping[str, str | None]:
 def restore_admission_inputs(ctx: AdmissionContext, manifest: Mapping) -> None:
     """Recover facts at the original cut, independently of today's accepted heads."""
     ctx.admission_revision = manifest.get("admission_revision", 1)
+    try:
+        ctx.dense = dense_snapshot.encoding(manifest.get("snapshot", {})) is not None
+    except (CodecError, TypeError):
+        raise AdmissionError("SNAPSHOT_REBUILD_MISMATCH") from None
     if ctx.admission_revision in (9, 10):
         ctx.incumbent_references = _checked_heads(manifest.get("incumbent"))
 
@@ -419,12 +425,18 @@ def _section_documents(sections):
 
 
 _STREAM_JOBS = 4_000
+_DENSE_JOBS = 20_000
 
 
 def _snapshot_payload(
-    document, *, max_bytes: int | None = None, expected_raw: bytes | None = None
+    document, *, max_bytes: int | None = None, expected_raw: bytes | None = None, dense: bool = False
 ) -> Payload:
     """Write large snapshots in batches so normalized phase and edge rows can be released."""
+    if dense:
+        try:
+            return Payload(dense_snapshot.encode(document, limit=max_bytes, expected=expected_raw))
+        except CodecError as exc:
+            raise AdmissionError(exc.code) from None
     if expected_raw is not None:
         # Check the independently rebuilt *entire* V1 stream including EOF. Reuse
         # the immutable bytes only on exact equality, never on a hash match.
@@ -504,6 +516,9 @@ def build_snapshot(
         },
         max_bytes=max_bytes,
         expected_raw=expected_raw,
+        dense=ctx.dense
+        if ctx.dense is not None
+        else (ctx.admission_revision == 10 and len(census.jobs) >= _DENSE_JOBS),
     )
     d = admission.reconciliation.counts
     counts = {

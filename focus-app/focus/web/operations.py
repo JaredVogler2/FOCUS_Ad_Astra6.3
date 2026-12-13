@@ -757,3 +757,60 @@ _read(
     "Explanation PlanHead PublishedPlan PlanProjectionManifest PlanAssignment DispatchCheck",
     resource=True,
 )
+
+# Reference 11 §7.7. These reads use an isolated synthetic database and require
+# all-team visibility as well as a reader grant, including when called via MCP.
+_SIMULATION = {
+    "overview": ("purpose", "plan_run"),
+    "aircraft": ("purpose shift_id line", "plan_run plan_aircraft"),
+    "performance": ("shift_id team", "perf_team_shift"),
+    "excusals": ("shift_id team line", "perf_claim perf_unit"),
+    "recognition": ("shift_id team line", "perf_recognition"),
+    "dispatch": ("shift_id team line", "plan_run plan_assignment exec_work"),
+    "gantt": ("shift_id team line", "plan_run plan_assignment exec_work"),
+    "capacity": ("shift_id team", "plan_capacity"),
+    "supply": ("shift_id line", "exec_supply"),
+    "methods": ("shift_id", "method_source"),
+    "profile": ("team", "method_trait"),
+}
+_SIMULATION_DATA = object_schema(
+    {
+        "synthetic": {"type": "boolean", "const": True},
+        "status_label": {"type": "string", "const": "DEMONSTRATION"},
+        "run": {"type": "object"},
+        "shift": {"type": ["object", "null"]},
+        "shifts": {"type": "array", "items": {"type": "object"}},
+        "teams": {"type": "array", "items": _TEXT},
+        "rows": {"type": "array", "items": {"type": "object"}},
+        "profile": {"type": "object"},
+        "summary": {"type": "object"},
+        "build_command": _TEXT,
+        "earlier_shifts": {"type": "boolean"},
+    },
+    ["synthetic", "status_label"],
+)
+for view, (filters, tables) in _SIMULATION.items():
+    REGISTRY.register(
+        Operation(
+            name=f"get_sim_{view}",
+            method="GET",
+            path=f"/sim/{view}",
+            grants=ALL_READERS,
+            read_only=True,
+            path_schema=object_schema(),
+            query_schema=query_schema(filters + " limit cursor"),
+            body_schema=None,
+            data_schema=_SIMULATION_DATA,
+            read_models=(
+                "sim_run",
+                "sim_shift",
+                "method_trait",
+                *tuple(t for t in tables.split() if t != "method_trait"),
+            ),
+            tags=("Simulation",),
+            mcp_tool=True,
+            mcp_resource=None,
+            success_status=200,
+            handler="focus.web.api.get_simulation",
+        )
+    )

@@ -78,6 +78,19 @@ def _parse_reference():
                 "success_status": 202 if method == "POST" and "cancel" not in name else 200,
             }
         )
+    # §7.7 lists the eleven stage 30 synthetic reads in prose.
+    simulation = text.split("11 read operations: ", 1)[1].split(") belong", 1)[0]
+    for name in simulation.split(","):
+        view = name.strip()
+        operations.append(
+            {
+                "method": "GET",
+                "path": f"/sim/{view}",
+                "name": f"get_sim_{view}",
+                "grants": _READERS,
+                "success_status": 200,
+            }
+        )
     return sorted(operations, key=lambda op: op["name"])
 
 
@@ -90,7 +103,7 @@ def test_registry_matches_reference():
     expected = json.loads(_FIXTURE.read_text(encoding="utf-8"))
     if _REFERENCE.exists():  # The application is also tested as a standalone root.
         assert _parse_reference() == expected
-    assert len(expected) == len(REGISTRY) == 52
+    assert len(expected) == len(REGISTRY) == 63
     assert expected == [
         {
             "method": op.method,
@@ -114,7 +127,7 @@ def test_registry_matches_reference():
 def test_mcp_catalog_complete():
     listing = catalog(REGISTRY)
     tools = {v["name"]: v for v in listing["tools"]}
-    assert len(tools) == 42
+    assert len(tools) == 53
     assert tools.keys() == {op.name for op in REGISTRY if op.read_only}
     assert {r["uri"] for r in listing["resources"]} == {
         "focus://context",
@@ -152,6 +165,7 @@ def test_pagination_matches_documented_queries():
         "get_shortages",
         "get_budget",
         "get_history",
+        *{op.name for op in REGISTRY if op.path.startswith("/sim/")},
     }
     for op in REGISTRY:
         if "cursor" in op.query_schema["properties"]:

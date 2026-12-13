@@ -11,7 +11,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import perf_counter_ns
 
-from focus.codec import canonical_bytes, strict_loads
+from focus.codec import canonical_bytes, content_sha256, strict_loads
 from focus.simulation.benchmark_failures import Progress, error_code
 from tools.benchmark_cycle import execute
 from tools.benchmark_replica import replica, sample_config
@@ -23,6 +23,7 @@ def measure(options):
     progress = Progress(path)
     progress(stage="prepare_replica")
     samples = []
+    completed = []
     with (
         TemporaryDirectory(dir=path.parent) as root,
         replica(Path(root), options["size"], options["seed"]) as (cfg, policies, stores, cut, empty),
@@ -33,7 +34,12 @@ def measure(options):
             raise ValueError("POLICY_MISMATCH")
         for sample in range(3):
             progress = Progress(path)
-            progress(stage="prepare_cycle", sample=sample, setup_ms=setup_ms)
+            progress(
+                stage="prepare_cycle",
+                sample=sample,
+                setup_ms=setup_ms,
+                completed_samples=completed,
+            )
             current = sample_config(cfg, sample)
             params = {k: options[k] for k in ("size", "solver", "max_moves", "budget_seconds")}
             output = execute(
@@ -47,7 +53,18 @@ def measure(options):
                 options=dict(params, sample=sample),
             )
             samples.append(output)
-            progress(stage="sample_complete", sample=sample)
+            completed.append(
+                {
+                    "sample": sample,
+                    "total_ms": output["total_ms"],
+                    "peak_rss_mb": output["peak_rss_mb"],
+                    "window": output["window"],
+                    "engineering": output["engineering"],
+                    "decision_digest": output["decision_digest"],
+                    "sample_sha": content_sha256(output),
+                }
+            )
+            progress(stage="sample_complete", sample=sample, completed_samples=completed)
     progress(stage="receipt")
     return {
         "setup_ms": setup_ms,

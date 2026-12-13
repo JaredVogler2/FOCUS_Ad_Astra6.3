@@ -13,6 +13,9 @@
         <h1 id="welcome">FOCUS Manufacturing Scheduling</h1>
         <p>Check the latest shift plan and delivery forecast across the aircraft in production.</p>
         <a class="button primary" href="{{ root }}/dashboard">Open scheduling workspace {{ icon('arrow') }}</a>
+        {% if can_simulate %}
+        <a class="text-button" href="{{ root }}/simulation/ios">Explore the synthetic floor simulation {{ icon('arrow') }}</a>
+        {% endif %}
       </div>
     </div>
     {% if demo and personas and not identity.authenticated %}

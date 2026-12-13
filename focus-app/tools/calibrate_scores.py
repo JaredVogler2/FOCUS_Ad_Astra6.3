@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import hmac
+import sqlite3
 import sys
 from collections import Counter, defaultdict
 from datetime import timedelta
@@ -208,34 +209,72 @@ def report(records, policy, *, ratings=None, key=None):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument("source", choices=("store",))
-    dates(parser)
-    mode = parser.add_mutually_exclusive_group()
+    root = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    modes = root.add_subparsers(dest="source", required=True)
+    store = modes.add_parser("store", allow_abbrev=False)
+    dates(store)
+    sim = modes.add_parser("sim", allow_abbrev=False)
+    sim.add_argument("db", type=Path)
+    for sub in (sim, store):
+        sub.add_argument("--out", type=Path)
+        sub.add_argument("--lead", type=int, default=20)
+    sim.add_argument("--blind-sample", action="store_true")
+    sim.add_argument("--blind-key-file", type=Path)
+    mode = store.add_mutually_exclusive_group()
     mode.add_argument(
         "--blind-sample", action="store_true", help="Output only blinded team-week tokens"
     )
     mode.add_argument(
         "--ratings", type=Path, help="Private JSON object mapping sample token to supervisor grade"
     )
-    parser.add_argument("--blind-key-file", type=Path, help="Private sampling key of at least 16 bytes")
-    args = parser.parse_args(argv)
+    store.add_argument("--blind-key-file", type=Path, help="Private sampling key of at least 16 bytes")
+    args = root.parse_args(argv)
     try:
         key = args.blind_key_file.read_bytes() if args.blind_key_file else None
-        if (args.ratings or args.blind_sample) and not key:
-            parser.error("PRIVATE_KEY_REQUIRED")
-        rows, policy = read_store(args.start, args.end)
-        if args.blind_sample:
-            data = blinded_sample(weekly(rows, policy), key, policy)
+        if (getattr(args, "ratings", None) or args.blind_sample) and not key:
+            root.error("PRIVATE_KEY_REQUIRED")
+        if args.lead != 20:
+            root.error("CUT_LEAD_MISMATCH")
+        if args.source == "sim":
+            from tools.scoring_lab.calibration import simulation_report
+
+            data = simulation_report(args.db, key=key, lead=args.lead, blind=args.blind_sample)
         else:
+            rows, policy = read_store(args.start, args.end)
+        if args.source == "store" and args.blind_sample:
+            data = blinded_sample(weekly(rows, policy), key, policy)
+        elif args.source == "store":
             ratings = strict_loads(args.ratings.read_bytes()) if args.ratings else None
             if args.ratings and not isinstance(ratings, dict):
-                parser.error("INVALID_RATINGS")
-            data = report(rows, policy, ratings=ratings, key=key)
-    except OSError:
-        parser.error("PRIVATE_INPUT_UNREADABLE")
+                root.error("INVALID_RATINGS")
+            data = {
+                **report(rows, policy, ratings=ratings, key=key),
+                "synthetic": True,
+                "cut_lead_minutes": args.lead,
+            }
+        if args.out:
+            from tools.scoring_lab.report import write
+
+            if not args.blind_sample:
+                from focus.simulation.benchmark_receipts import provenance
+                from tools.scoring_lab.facts import grading
+
+                source_policy = grading() if args.source == "sim" else policy
+                data.update(
+                    source=args.source,
+                    grading_policy_sha=source_policy.semantic_sha,
+                    grading_policy_id=source_policy.policy_id,
+                    **provenance(),
+                )
+                if args.source == "store":
+                    data.update(from_day=args.start, to_day=args.end)
+            write(
+                args.out / ("supervisor_sample.json" if args.blind_sample else "calibration.json"), data
+            )
+    except (OSError, sqlite3.Error):
+        root.error("PRIVATE_INPUT_UNREADABLE")
     except ValueError as exc:
-        parser.error(str(exc))
+        root.error(str(exc))
     print(canonical_bytes(data).decode())
     return 0
 

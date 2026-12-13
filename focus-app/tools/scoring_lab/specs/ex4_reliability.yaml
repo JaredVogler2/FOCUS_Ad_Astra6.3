@@ -1,0 +1,34 @@
+id: ex4_reliability
+fleets:
+- fleet10a
+days: 14
+seeds:
+- 20261101
+- 20261102
+- 20261103
+- 20261104
+- 20261105
+- 20261106
+- 20261107
+- 20261108
+- 20261109
+- 20261110
+floor:
+- nominal
+floor_overrides: {}
+archetypes:
+- TB0
+assignment: shortfall
+candidates: all
+environments:
+  taxonomy:
+  - TAX8
+  - TAX10
+  safety_hold:
+  - false
+  - true
+  recognition:
+  - none
+  - b1
+  - b2
+workers: 8

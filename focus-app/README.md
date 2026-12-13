@@ -36,6 +36,20 @@ The `all` driver is local to synthetic file storage. It runs children with a res
 
 See the [pipeline report](evidence/20/REPORT.md) for the clocks and failure cases and [operations guide](ops/schedules.md) for GitLab, individual roles and recovery. Live schedules are disabled. The fixture clock is fixed in the CLI. Use the recorded process measurements to assess run time.
 
+## Replay six synthetic shifts
+
+From the application directory with the verification environment activated, create a fresh study. The reduced example keeps the experiment separate from the operational journal. Its [six-shift receipt](evidence/30/simulation/trial.json) covers twelve plans and 42 team evaluations.
+
+```sh
+export FOCUS_MODE=fixture
+export FOCUS_RUNTIME_DIR="$(mktemp -d)"
+export FOCUS_SIM_DB="$FOCUS_RUNTIME_DIR/reduced.db"
+python -m focus.sim.runner --aircraft 3 --team-count 6 --days 2 --db "$FOCUS_SIM_DB" --seed 3 --baseline-tasks 16 --rework-tasks 8 --horizon-days 38 --max-moves 0 --max-repairs 0
+python -m focus.cli serve --bind 127.0.0.1 --port 5055
+```
+
+Sign in as the demo manager and open [Floor simulation](http://127.0.0.1:5055/simulation#performance). Choose a shift, then select a team to inspect planned work and actual results, or open its excusals. The [desktop](evidence/30/simulation/team-performance.png) and [mobile](evidence/30/simulation/team-performance-mobile.png) views distinguish a zero score from a neutral evaluation. All eleven simulation operations require building-wide team access. The application reads the SQLite study in read-only mode. To repeat, use a new directory. The [scoring lab](evidence/30/scoring_lab/README.md) explains the calibration checks.
+
 ## Compare a shift with the plan crews received
 
 Run `python -m evidence.22.replay --out /tmp/focus-evaluations.json` for a [signed shift, late observations and scoped performance comparisons](evidence/22/REPORT.md). The [fleet check](evidence/22/fleet.json) is reproducible with `python -m evidence.22.fleet --out /tmp/focus-fleet-results.json`.

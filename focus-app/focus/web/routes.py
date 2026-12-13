@@ -153,7 +153,12 @@ def register(app, services, registry=REGISTRY):
         return apply_headers(response, settings, g.request_id)
 
     def dashboard_path(target):
-        allowed = (url_for("dashboard"), url_for("classic"))
+        allowed = (
+            url_for("dashboard"),
+            url_for("classic"),
+            url_for("simulation"),
+            url_for("simulation_ios"),
+        )
         return target if target in allowed else allowed[0]
 
     def page(template, *, page, layout="ios", **values):
@@ -165,6 +170,7 @@ def register(app, services, registry=REGISTRY):
             site_tz=site_timezone(services.policies.planning),
             csrf_token=csrf_token(ctx) if ctx and ctx.identity.authenticated else None,
             demo=settings.mode == "fixture",
+            can_simulate=bool(ctx and ctx.identity.scope.all_teams),
             league_assets=any(op.name == "get_gridiron_context" for op in registry),
             personas=list(DEMO_PERSONAS) if fixture else [],
             identity=public_identity(ctx.identity) if ctx else {"authenticated": False},
@@ -220,6 +226,21 @@ def register(app, services, registry=REGISTRY):
             "dashboard.html",
             page="dashboard",
             layout="classic" if request.endpoint == "classic" else "ios",
+        )
+
+    @app.get("/simulation/ios", endpoint="simulation_ios")
+    @app.get("/simulation")
+    def simulation():
+        from focus.web.sim_api import require_all_teams
+
+        ctx = _context(services)
+        if not ctx.identity.authenticated and fixture:
+            return redirect(url_for("landing", next=url_for(request.endpoint)))
+        require_all_teams(ctx)
+        return page(
+            "simulation.html",
+            page="simulation",
+            layout="ios" if request.endpoint == "simulation_ios" else "classic",
         )
 
     @app.get("/api/docs")

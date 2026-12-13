@@ -114,12 +114,31 @@ def _phases(snapshot):
         )
 
 
+def _evidence_text(edge, cache):
+    # Template admission shares an immutable tuple for each source ordinal.
+    # Restrict sharing to that identical tuple. Do not conflate equal-looking
+    # source rows or keep evidence strings beyond this snapshot projection.
+    refs = edge.evidence
+    if type(refs) is tuple and not refs:
+        return "[]"
+    if edge.rule != "SOURCE_PNET":
+        return canonical_bytes(refs).decode()
+    key = id(refs)
+    if key not in cache:
+        text = canonical_bytes(refs).decode()
+        if len(cache) >= 65536:
+            return text
+        cache[key] = refs, text
+    return cache[key][1]
+
+
 def _edges(snapshot):
     """Only a part milestone may originate an edge without a predecessor job."""
     graph = snapshot.sections["graph"]
     nodes = projections.shared(snapshot, _phase_map)
     index = snapshot.sections["phase_index"]
     parts = {r.id: r for r in graph.release_milestones}
+    evidence = {}
     for edge in graph.edges:
         target = nodes.get(edge.succ)
         if target is None or any(e.source_run_id != snapshot.source_run_id for e in edge.evidence):
@@ -156,7 +175,7 @@ def _edges(snapshot):
                 "RawIsHard": edge.raw_hard,
                 "ConcurrencyMode": edge.concurrency_mode,
                 "BridgedTaskCount": edge.bridged_task_count,
-                "EvidenceRefsJson": canonical_bytes(edge.evidence).decode(),
+                "EvidenceRefsJson": _evidence_text(edge, evidence),
             },
         )
 

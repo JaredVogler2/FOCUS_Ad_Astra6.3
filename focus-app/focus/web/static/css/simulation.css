@@ -1,0 +1,63 @@
+.simulation .view-head { margin-block: 10px 22px; }
+.simulation .view-head h1 { margin: 4px 0; }
+.simulation .eyebrow { color: var(--primary-hover); }
+#sim-sections {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 12px;
+}
+#sim-sections a {
+  border-radius: 8px;
+  color: #3f516c;
+  font-weight: 600;
+  padding: 10px 6px;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  text-decoration: none;
+}
+#sim-sections a:hover { background: var(--info-bg); color: var(--primary-hover); }
+#sim-sections a[aria-current] { background: var(--nav-bg); color: var(--nav-ink); }
+#sim-view { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 16px; }
+#sim-view .sim-command { display: block; white-space: pre-wrap; overflow-wrap: anywhere; margin-block: 8px; }
+#sim-view .sim-controls { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: end; }
+#sim-view .sim-plot { padding: 0 var(--card-pad) var(--card-pad); }
+#sim-view .focus-chart { padding: 0; }
+#sim-view .sim-scores { list-style: none; margin: 0; padding: 0; }
+.sim-scores li {
+  display: grid;
+  grid-template-columns: minmax(76px, 1fr) minmax(0, 7fr) 80px 104px;
+  align-items: center;
+  gap: 16px;
+  padding: 0 4px;
+  min-height: 44px;
+  border-bottom: 1px solid var(--border);
+}
+.sim-scores strong { text-align: right; }
+.sim-scores a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 600; }
+.sim-scores meter { width: 100%; height: 20px; background: none; border: 0; }
+.sim-scores meter::-webkit-meter-bar { border: 0; background: #e8eff9; }
+.sim-scores meter::-webkit-meter-optimum-value { background: #1664d9; }
+.sim-scores meter::-moz-meter-bar { background: #1664d9; }
+#sim-view .next-action { white-space: normal; }
+#sim-view .sim-params { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+#sim-view dl.sim-details { margin: 0; padding: 0 var(--card-pad) var(--card-pad); }
+#sim-view .sim-details div { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; border-top: 1px solid var(--border); padding: 7px 0; }
+#sim-view .sim-details dd { margin: 0; font-weight: 650; overflow-wrap: anywhere; }
+#sim-view .sim-code { overflow-wrap: anywhere; font-family: var(--mono); font-size: 12px; }
+@media (max-width: 760px) {
+  #sim-view .sim-controls .pickers { display: grid; width: 100%; grid-template-columns: minmax(0, 1fr); }
+  #sim-view .sim-controls select { max-width: 100%; width: 100%; }
+  .simulation .view-head { margin-bottom: 10px; }
+  #sim-sections { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; }
+  #sim-sections a { flex: none; }
+  .sim-scores li { grid-template-columns: 75px minmax(0, 1fr) 60px; gap: 0 8px; }
+  .sim-scores a:last-child { grid-column: 1/-1; font-size: 13px; }
+  .sim-scores strong { font-size: 13px; }
+  #sim-sections a { padding: 6px; font-size: 13px; }
+  #sim-view .sim-controls .button { width: 100%; justify-content: center; }
+}

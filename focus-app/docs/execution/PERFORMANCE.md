@@ -1,0 +1,19 @@
+# Full-density performance and storage
+
+The [current report](../../evidence/30/REPORT.md) links measured results, source fingerprints, configurations, hardware and replay instructions. The target is 900 seconds from first pull or cut, whichever comes first, to an authorized view before the shift. Fixture timing includes a different storage path from SQL Server.
+
+## Where time went
+
+The [five-aircraft run](../../evidence/30/production/5/python.json) spent 228.800 seconds acquiring and admitting the synthetic fixture, 126.480 seconds reconstructing the cut, 82.141 seconds in the executable first pass and 342.718 seconds in the forecast first pass. Verification, crew work, projection writes and replay all need attention. The largest remaining test is a complete, shared-resource 50-aircraft SQL run through display. A full run must preserve every job, exact commitments, predicate checks, unavailable facts and cost evidence.
+
+## Snapshot format
+
+The [V2 codec](../../focus/data/dense_snapshot.py) keeps a single globally ordered document for the scope. Repeated identifiers and content digests are stored exactly. No string is truncated. The admission revision stays separate from the storage encoding. An absent encoding marker binds historical source manifests to V1. Older scenarios keep V1. Every new V2 replay checks the exact snapshot identity, ordered frame offsets, counts, dataset receipts, canonical spellings, dictionary, expanded bytes, and content hashes. The SQL path assembles bounded chunks in a connection-local temporary row, verifies the compressed length and digest, and inserts one immutable artifact inside the existing projection transaction.
+
+The maximum stored document is 512 MiB before SQL gzip. The maximum logical expansion is 8 GiB with 96 MiB per frame. The pull reader rejects oversized records and dispatches selected collection rows in groups of at most 256. It still holds the job census and the typed facts required by the independent validator. The [one-line check](../../evidence/30/snapshot/result.json) includes both representations in memory and measures exact readback. The test also checks phases, edges, economic inputs, commitments, qualifications and estimates. It uses the earlier workload with all rework open.
+
+Remaining risks include Python object overhead, SQL transfer time, large projection tables, repeated digest computation and the need to reproduce compressed bytes exactly on a future zlib update. Recheck byte parity on the target runtime before upgrading. A mismatch rejects the cut. The same file size or a matching row count cannot substitute for a byte-level check. These experiments give no assurance of 50-aircraft memory compliance.
+
+## Decisions still open
+
+The reference engine is Python. Protocol 3 probes native availability and reports fallbacks. No Rust kernel has been qualified. The [search budget study](../../tools/search_budget_study.py) retains DEC-34 as an owner decision. Zero-move trials measure feasibility with economic redispatch and do not establish optimality. The [scoring lab](../../evidence/30/scoring_lab/README.md) keeps experimental rules separate from operational grades.

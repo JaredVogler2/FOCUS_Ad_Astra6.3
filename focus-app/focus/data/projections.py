@@ -281,9 +281,16 @@ def _compose(writer, snapshot):
             if record.keys() != provided:
                 raise SqlError("PROJECTION_COLUMN_MISMATCH")
             rows[key].update(record)
+        # Release each provider's temporary mappings before building the next.
+        del values
     if not required <= owned:
         return None
-    return [{c.name: row.get(c.name) for c in columns} for row in rows.values()]
+    # Preserve schema order and explicitly fill unowned optional columns.
+    # Replace each row in place so wide job rows never have two full copies.
+    order = tuple(c.name for c in columns)
+    for key, row in rows.items():
+        rows[key] = {name: row.get(name) for name in order}
+    return list(rows.values())
 
 
 def projection_rows(snapshot, *, work_only=False):
