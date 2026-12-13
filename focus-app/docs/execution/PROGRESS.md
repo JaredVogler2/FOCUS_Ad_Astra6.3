@@ -10,6 +10,12 @@ same day in [`BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md`](BRIEF_ADDENDUM_2026-12-04
 
 Continue in [FOCUS Ad Astra 6.3](https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3) on `main`. The [working goals](GOALS.md), [report index](../reports/README.md) and [repository guide](../../../README.md) summarize the checkpoint. The original specification and application retain their relative paths. This remains an active build.
 
+### SQL acquisition and independent validation · December 13
+
+The [third full SQL attempt](../../evidence/30/dated/README.md#where-the-third-full-sql-run-stopped) on `00ac3a6` timed out before completing the input transaction. The new observer retained 444.324 s in source steps, 196.655 s through the storage manifest check and 257.932 s in reporting rows. SQL acknowledged 1,057,445 rows. No promotion or display followed. The 15-minute target remains open. The next SQL work is to measure bounded batch preparation and transfer against the reference.
+
+The [technical README](../../../README.md#optimizations-and-measured-effects) covers the measured CPU changes to admission, dense reads and candidate assembly. [Opt-in Rust dispatch](NATIVE_DECISION.md#disposable-sql-benchmark) is available for disposable SQL studies. Paired scheduling and validation share one authenticated reconstruction only within a single app invocation. They retain independent leases, committed candidate readback and separate checks. 315 targeted checks passed with the optional SQL receipt case skipped, 38 new reuse tests passed and 15 deadline checks passed. Real SQL recovery and display for paired steps still need verification. Production access and qualification remain external.
+
 ### All released jobs forecast at 50 aircraft · December 13
 
 [Full synthetic forecast](../../evidence/30/dated/README.md#full-density) at `9e36c37` covered all 214,697 released orders. Both final validators reconciled all jobs with zero violations and zero required skips. Forecast used 2,852 named crew and priced 33 late aircraft at $12,533,252.70. Tool overlap and incoming commitments had no cases in this first cut. File worker 5,199.561 s including setup, peak RSS 6,154 MiB. [Two full-density cold SQL starts](../../evidence/30/dated/README.md#sql-deadline-at-full-density) missed 900 s before scheduling. The second retained 615.499 s through source completion with no completed storage checkpoint. The runner now records a sample failure before cleanup can override it.

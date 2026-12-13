@@ -4,7 +4,7 @@ FOCUS is being built to plan all open aircraft work across shared resources befo
 
 [Open the 50-aircraft forecast](https://focus-ad-astra.vercel.app/#fleet) · [Review technical results](#technical-optimization-and-performance) · [View the full evidence](evidence/30/dated/README.md#full-density)
 
-**All 214,697 released jobs received a conditional placement** when each shortage had a synthetic eTRAC date. The executable plan kept 144,554 holds. Both independent final checks passed. The full-volume file trial took 86 minutes 40 seconds including setup. Two separate SQL trials missed the 15-minute target in input preparation. The dashboard uses synthetic summaries, with no live workplace data.
+**All 214,697 released jobs received a conditional placement** when each shortage had a synthetic eTRAC date. The executable plan kept 144,554 holds. Both independent final checks passed. The full-volume file trial took 86 minutes 40 seconds including setup. Three separate SQL trials missed the 15-minute target in input preparation. The dashboard uses synthetic summaries, with no live workplace data.
 
 [Staggered job release](evidence/30/staggered/README.md) models jobs appearing ahead of each aircraft’s station load. The source determines what exists at the cut. The [GitLab guide](docs/execution/GITLAB_DATA_PIPELINE.md#released-jobs-at-each-pre-shift-cut) describes how to handle early, late and new work. Aircraft Detail shows released jobs by station at the accepted plan cutoff. A future load limits the earliest start. The first 50-aircraft synthetic cut includes 214,697 jobs, with 141,750 awaiting station load. New work can change projected finish dates and delivery costs.
 
@@ -295,7 +295,7 @@ The [complete-date study](evidence/30/dated/README.md#full-density) combined 189
 
 The process peaked at 6,154 MiB. Python coordinates the plan and validation. Rust ran 873,809 start searches combined. The archived result covers a first cut with no prior commitments or individual tool feed. No improvement moves were enabled. Both first passes exceeded their budgets.
 
-[Both full-volume SQL trials](evidence/30/dated/README.md#sql-deadline-at-full-density) missed 900 s in acquisition. The updated runner recorded 615.499 s of completed source steps through source completion. No verified snapshot, acceptance or authenticated display followed. The 15-minute end-to-end requirement remains open.
+[All three full-volume SQL trials](evidence/30/dated/README.md#sql-deadline-at-full-density) missed 900 s in acquisition. The [third run](evidence/30/dated/README.md#where-the-third-full-sql-run-stopped) spent 444.324 s before storage, 196.655 s preparing and uploading the snapshot, then 257.932 s writing reporting rows through the last acknowledged batch. Only 375,602 of 956,932 edges had reached that point. No verified snapshot, acceptance or authenticated display followed. The 15-minute end-to-end requirement remains open.
 
 ### Delivery dates and throughput
 

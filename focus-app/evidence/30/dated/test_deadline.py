@@ -35,3 +35,32 @@ def test_no_credit_for_an_interrupted_run(tmp_path, change):
     path.write_text(json.dumps(doc))
     with pytest.raises(ValueError):
         deadline.inspect(path, detailed=True)
+
+
+@pytest.mark.parametrize(
+    "change", ["partial_job", "stage", "storage", "engine", "counter", "timing", "moves", "failure"]
+)
+def test_native_stops_before_any_schedule(tmp_path, change):
+    doc = deadline.native_trial()
+    progress = doc["progress"]
+    storage = progress["snapshot_storage"]
+    if change == "partial_job":
+        storage["acknowledged"]["focus.SnapshotJob"]["rows"] -= 1
+    if change == "stage":
+        storage["phase"] = "stored"
+    if change == "storage":
+        storage["completed_ms"]["upload"] = 900_000
+    if change == "engine":
+        doc["engine"]["used"] = "native"
+    if change == "counter":
+        progress["source_frame_calls"]["encode"] = True
+    if change == "timing":
+        storage["acknowledged"]["focus.SnapshotJob"]["driver_ms"] = 900_000
+    if change == "failure":
+        progress["sample_failure"] = "SQL_UNAVAILABLE"
+    if change == "moves":
+        doc["config"]["max_moves"] = 1
+    path = tmp_path / "altered.failure.json"
+    path.write_text(json.dumps(doc))
+    with pytest.raises(ValueError):
+        deadline.native_trial(path)

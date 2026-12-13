@@ -6789,6 +6789,7 @@
       "changed_paths": [
         "../README.md",
         ".github/workflows/ci.yml",
+        ".github/workflows/live-pipeline.yml",
         ".gitignore",
         ".gitlab-ci.yml",
         "README.md",
@@ -6820,6 +6821,9 @@
         "evidence/30/admission/README.md",
         "evidence/30/admission/compare.py",
         "evidence/30/admission/results.json",
+        "evidence/30/admission_next/README.md",
+        "evidence/30/admission_next/compare.py",
+        "evidence/30/admission_next/results.json",
         "evidence/30/artifact/README.md",
         "evidence/30/artifact/forecast.json",
         "evidence/30/artifact/profile.py",
@@ -6832,6 +6836,9 @@
         "evidence/30/blocks/before.jsonl",
         "evidence/30/blocks/checked.json",
         "evidence/30/blocks/measure.py",
+        "evidence/30/candidate_next/README.md",
+        "evidence/30/candidate_next/compare.py",
+        "evidence/30/candidate_next/paired.json",
         "evidence/30/check_performance.py",
         "evidence/30/chunks/README.md",
         "evidence/30/chunks/compare.py",
@@ -6847,6 +6854,8 @@
         "evidence/30/dated/README.md",
         "evidence/30/dated/audit.py",
         "evidence/30/dated/deadline.py",
+        "evidence/30/dated/pipeline-full-native/50/native.failure.json",
+        "evidence/30/dated/pipeline-full-native/50/native.failure.md",
         "evidence/30/dated/pipeline-full-repeat/50/python.failure.json",
         "evidence/30/dated/pipeline-full-repeat/50/python.failure.md",
         "evidence/30/dated/pipeline-full/50/python.failure.json",
@@ -6872,6 +6881,9 @@
         "evidence/30/decoder/neutral50.jsonl",
         "evidence/30/decoder/one.jsonl",
         "evidence/30/decoder/start50.jsonl",
+        "evidence/30/dense_next/README.md",
+        "evidence/30/dense_next/compare.py",
+        "evidence/30/dense_next/paired.json",
         "evidence/30/encode_next/README.md",
         "evidence/30/encode_next/compare.py",
         "evidence/30/encode_next/paired.json",
@@ -7092,6 +7104,7 @@
         "focus/data/qualifications.py",
         "focus/data/readiness.py",
         "focus/data/snapshot_builder.py",
+        "focus/data/snapshot_progress.py",
         "focus/data/snapshot_store.py",
         "focus/data/source_store.py",
         "focus/data/source_values.py",
@@ -7141,6 +7154,7 @@
         "focus/simulation/production_workload.py",
         "focus/simulation/release_window.py",
         "focus/simulation/scheduler_benchmark.py",
+        "focus/simulation/snapshot_timing.py",
         "focus/timebase.py",
         "focus/validation/bindings.py",
         "focus/validation/decode.py",
@@ -7171,6 +7185,7 @@
         "native/src/lib.rs",
         "native/src/sweep.rs",
         "native/src/tokens.rs",
+        "ops/pipeline_role.sh",
         "ops/schedules.md",
         "tests/bench/conftest.py",
         "tests/bench/test_benchmark_cycle.py",
@@ -7178,9 +7193,11 @@
         "tests/bench/test_benchmark_replica.py",
         "tests/bench/test_dated.py",
         "tests/bench/test_dated_pipeline.py",
+        "tests/bench/test_native_sql.py",
         "tests/bench/test_pipeline_suite.py",
         "tests/bench/test_receipt_schema.py",
         "tests/bench/test_regression_guard.py",
+        "tests/bench/test_snapshot_timing.py",
         "tests/bench/test_solver_fallback.py",
         "tests/bench/test_staggered.py",
         "tests/bench/test_template_suite.py",
@@ -7197,6 +7214,7 @@
         "tests/integration/test_line_cs_release.py",
         "tests/integration/test_line_precedence_decoder.py",
         "tests/integration/test_no_artifact_decode.py",
+        "tests/integration/test_paired_replay.py",
         "tests/integration/test_performance_obligations.py",
         "tests/integration/test_pipeline_ci.py",
         "tests/integration/test_plan_views.py",
@@ -7204,6 +7222,7 @@
         "tests/integration/test_publication_serializer.py",
         "tests/integration/test_publication_sql.py",
         "tests/integration/test_schedule_budget.py",
+        "tests/integration/test_scoped_sql_payload.py",
         "tests/integration/test_search_budget.py",
         "tests/integration/test_search_split.py",
         "tests/integration/test_sim_api.py",
@@ -7234,10 +7253,12 @@
         "tests/unit/test_admission_reuse.py",
         "tests/unit/test_block_integrity.py",
         "tests/unit/test_budget_study.py",
+        "tests/unit/test_candidate_seal.py",
         "tests/unit/test_cli_contract.py",
         "tests/unit/test_compact_capture.py",
         "tests/unit/test_crew_probe_reuse.py",
         "tests/unit/test_dense_fixture_pages.py",
+        "tests/unit/test_dense_group_validation.py",
         "tests/unit/test_dense_projection_stream.py",
         "tests/unit/test_dense_reader_speed.py",
         "tests/unit/test_dense_snapshot.py",
@@ -7255,6 +7276,7 @@
         "tests/unit/test_fixture_seal.py",
         "tests/unit/test_floor_experiment.py",
         "tests/unit/test_floor_releases.py",
+        "tests/unit/test_forward_admission.py",
         "tests/unit/test_free_geometry.py",
         "tests/unit/test_fullscale_fixture.py",
         "tests/unit/test_hydration_pooling.py",
@@ -8070,6 +8092,27 @@
           "observed": "357 passed, no skips. Ruff, import rules, Markdown relative references and receipt audits passed.",
           "evidence": "evidence/30/dated/README.md",
           "pass": true
+        },
+        {
+          "case": "Full dated SQL acquisition using the optional wheel",
+          "expected": "50 aircraft and 214,697 jobs from cut to display in 900 seconds",
+          "observed": "Timeout in input storage. 375,602 of 956,932 dependency rows acknowledged. No scheduling or publication.",
+          "evidence": "evidence/30/dated/pipeline-full-native/50/native.failure.json",
+          "pass": false
+        },
+        {
+          "case": "One verified replay for adjacent leases",
+          "expected": "Keep independent candidate checks, scope, source integrity and cold retry",
+          "observed": "10 pipeline and 28 SQL cursor cases passed. Standalone and concurrent retries reconstruct the cut again.",
+          "evidence": "tests/integration/test_paired_replay.py",
+          "pass": true
+        },
+        {
+          "case": "CPU and serialization controls",
+          "expected": "Preserve independent validation and exact content",
+          "observed": "Median CPU reduced 6.3% in admission and 19.1% in dense verification. Complete solve CPU reduced 7.6–20.8% on one line.",
+          "evidence": "evidence/30/candidate_next/README.md",
+          "pass": true
         }
       ],
       "commands": [
@@ -8712,6 +8755,34 @@
         {
           "cmd": "FOCUS_SQL_BENCHMARK_RECEIPT=evidence/30/dated/pipeline-repeat/50/python.json python -m pytest -q --tb=short tests/bench/{test_pipeline_suite,test_benchmark_cycle,test_dated_pipeline,test_dated,test_receipt_schema}.py tests/integration/test_etrac_{shift_changes,through_delivery}.py tests/unit/test_{dense_sql_binding,sql_bulk,snapshot_projection_bulk,dense_projection_stream,projections,scalar_manifest,fixture_projection_fastpath,projection_manifest_speed,dense_fixture_pages,fixture_page_speed}.py docs/execution/dashboard evidence/30/dated",
           "exit": 0
+        },
+        {
+          "cmd": "python -m focus.cli benchmark --suite pipeline --workload dated --sizes 50 --engine native --solver off --max-moves 0 --runtime-limit 900 --out /tmp/volume32sql",
+          "exit": 2
+        },
+        {
+          "cmd": "python -m pytest -q tests/bench/test_native_sql.py tests/native/test_{benchmark_dispatch,initial_encoding,token_restore,frames}.py tests/unit/test_acquisition.py tests/bench/test_{snapshot_timing,benchmark_cycle,benchmark_replica,dated_pipeline,pipeline_suite,receipt_schema}.py tests/unit/test_{snapshot_sql_insert,snapshot_projection_bulk,sql_bulk,dense_sql_binding}.py evidence/30/dated/test_{audit,sql_audit}.py tests/integration/test_pipeline_{flow,ci}.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/integration/test_paired_replay.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/integration/test_scoped_sql_payload.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.30.dated.deadline",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q evidence/30/dated/test_deadline.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.30.check_performance",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -8721,10 +8792,12 @@
         "docs/execution/dashboard/timing.png",
         "evidence/30/REPORT.md",
         "evidence/30/admission/",
+        "evidence/30/admission_next/README.md",
         "evidence/30/artifact/",
         "evidence/30/bind_next/README.md",
         "evidence/30/bind_next/paired.json",
         "evidence/30/blocks/",
+        "evidence/30/candidate_next/README.md",
         "evidence/30/chunks/",
         "evidence/30/dated/50/acquisition.json",
         "evidence/30/dated/50/executable.json",
@@ -8732,6 +8805,7 @@
         "evidence/30/dated/50/native.md",
         "evidence/30/dated/50/replay.json",
         "evidence/30/dated/README.md",
+        "evidence/30/dated/pipeline-full-native/50/native.failure.json",
         "evidence/30/dated/pipeline-full-repeat/50/python.failure.json",
         "evidence/30/dated/pipeline-full/50/python.failure.json",
         "evidence/30/dated/pipeline-repeat/50/python.json",
@@ -8745,6 +8819,7 @@
         "evidence/30/decoder/forecast-economic50.jsonl",
         "evidence/30/decoder/forecast-neutral50.jsonl",
         "evidence/30/decoder/neutral50.jsonl",
+        "evidence/30/dense_next/README.md",
         "evidence/30/encode_next/README.md",
         "evidence/30/exact/",
         "evidence/30/exact3/",
@@ -8812,7 +8887,7 @@
         "evidence/30/template_reuse/"
       ],
       "remaining_gaps": [
-        "Two cold 214,697-job SQL acquisitions missed 900 seconds. Investigate storage and interrupted transaction cleanup. Keep admission, identity and readback checks. Demonstrate full-density executable, forecast, signing, acceptance, authenticated display and recovery within 900 seconds and before shift.",
+        "Three cold 214,697-job SQL acquisitions missed 900 seconds. The last timed out during edge insertion. Preserve all checks while reducing SQL batch overhead and repeated reconstruction. Demonstrate the full-volume forecast, signing, acceptance, authorized display and recovery in 900 seconds and by shift.",
         "Exercise incoming commitments, tool availability, roster contingencies and mixed progress at full volume across multiple shifts. Verify separate lifetime stress, recovery and performance history.",
         "Complete dense trials, search and calibration studies, native kernel decisions and parity, full simulator and scoring experiments.",
         "Physical building and position ownership, remaining specialist work queues and historical scale need independent trials.",

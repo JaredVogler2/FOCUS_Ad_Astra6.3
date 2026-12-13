@@ -2,7 +2,7 @@
 
 ## Scope and evidence
 
-Python remains the scheduling reference and default. The synthetic template, production-shaped and staggered CLI measurements now support explicit `--engine native` or paired `--engine both`. Protocol 3 accelerates single-role candidate start enumeration and dictionary packing and reconstruction when available. Python still owns crew choice, booking, transfer and overtime checks, objectives, compression, independent validation and all live dispatch. The SQL pipeline has no native dispatch.
+Python remains the scheduling reference and default. The synthetic template, production-shaped and staggered CLI measurements now support explicit `--engine native` or paired `--engine both`. Protocol 3 accelerates single-role candidate start enumeration and dictionary packing and reconstruction when available. Python still owns crew choice, booking, transfer and overtime checks, objectives, compression, independent validation and all live dispatch. The disposable SQL benchmark can also request Rust explicitly. The operational pipeline continues to run in Python.
 
 The [five-aircraft benchmark](../../evidence/30/production/5/python.json) completed both plans, but acquisition, trusted reconstruction and the forecast first pass account for much of the 860.984 seconds. The [50-aircraft benchmark](../../evidence/30/production/50/python.failure.json) did not reach the solver. It spent 859.462 seconds from the fixture pull through rejection during snapshot construction. The 240 second acquisition and admission target is missed. A subsequent [unsealed full-density trial](../../evidence/30/decoder/README.md#executable-final) recorded 1,614.448 engine seconds and validated the executable, exceeding 420 seconds before sealed loading. These are synthetic runs with zero neighborhood moves. The receipts contain each revision, policy, host and configuration.
 
@@ -48,7 +48,13 @@ The [benchmark integration tests](../../tests/native/test_benchmark_dispatch.py)
 
 ## Initial JSON encoding
 
-The [first-write trial](../../evidence/30/encode_next/README.md) uses the existing protocol-3 encoder inside an explicit native fixture benchmark. It is scoped to initial dense snapshot batches and scalar projection rows. The default and SQL workers use the reference. Unsupported values fall back to Python. Rebuilding the same source and checking the stored JSON use the reference encoder. New counters distinguish Rust JSON dispatch from Python fallback. Native encoding never by itself qualifies as native scheduling. The first full-density dated run predates this change.
+The [first-write trial](../../evidence/30/encode_next/README.md) uses the existing protocol-3 encoder inside an explicit native fixture benchmark. It is scoped to initial dense snapshot batches and scalar projection rows. The default workers use the reference. Unsupported values fall back to Python. Rebuilding the same source and checking the stored JSON use the reference encoder. New counters distinguish Rust JSON dispatch from Python fallback. Native encoding never by itself qualifies as native scheduling. The first full-density dated run predates this change.
+
+## Disposable SQL benchmark
+
+For a synthetic `--suite pipeline --engine native` run, the [worker](../../tools/benchmark_cycle.py) activates the optional wheel on the first acquisition and the two scheduling steps. It records source encoding and reconstruction separately from start-time searches. Python fallback counts are explicit. A worker that only encoded the source cannot claim a Rust scheduling result. Sampling stops before the independent validation step. Staging, readback, signing, publication and retry verification use the reference path.
+
+[Worker tests](../../tests/bench/test_native_sql.py) cover unsupported calls, missing wheels, partial writes and invalid measurements. The [receipt verifier](../../focus/simulation/benchmark_receipts.py) reconciles engine use across all three samples. The [SQL study](../../evidence/30/dated/README.md) reports time from the earlier of the cut and first pull through the authorized browser view.
 
 ## Reproduction
 

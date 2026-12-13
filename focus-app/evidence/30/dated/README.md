@@ -155,7 +155,36 @@ The [second cold attempt](pipeline-full-repeat/50/python.failure.json) at `6f60f
 | Persist gaps and complete source record | 78.274 |
 | **Measured steps** | **615.499** |
 
-The next step was snapshot storage. The remaining time includes uninstrumented startup and incomplete work. It cannot all be attributed to writing the snapshot. No snapshot verification, promotion or published display was established. Both runs were cold starts on separate disposable instances. Neither reached a recovery or repeat sample. Use `python -m evidence.30.dated.deadline` to recheck the two failures. A population verified while seeding the replica is separate from admission of the cut.
+The next step was snapshot storage. The remaining time includes uninstrumented startup and incomplete work. It cannot all be attributed to writing the snapshot. No snapshot verification, promotion or published display was established. Both runs were cold starts on separate disposable instances. Neither reached a recovery or repeat sample. Use `python -m evidence.30.dated.deadline` to recheck all three failures. A population verified while seeding the replica is separate from admission of the cut.
+
+### Where the third full SQL run stopped
+
+The [third cold run](pipeline-full-native/50/native.failure.json) used a clean checkout of `00ac3a6` and the optional protocol-3 wheel. The worker timed out during snapshot insertion at 900.209 s. The parent reported `SQL_UNAVAILABLE` afterward. This time the checkpoint preserved the original `BENCHMARK_TIMEOUT`. Setup took 44.028 s outside the clock. Peak observed source memory was 3,601 MiB.
+
+| Work completed before interruption | Elapsed seconds |
+| --- | ---: |
+| Capture and independent readback | 51.123 + 22.207 |
+| Admission and snapshot construction | 133.274 + 100.549 |
+| Prepare reporting rows and finish the source record | 68.344 + 68.827 |
+| **Source steps before storage** | **444.324** |
+| Check seal and validate snapshot | 0.046 + 82.847 |
+| Locked lookup, gzip and upload 202,468,971 bytes | 0.057 + 13.099 + 27.217 |
+| Recompute reporting table manifest | 73.389 |
+| **Storage before reporting rows** | **196.655** |
+| **Reporting rows through last acknowledged batches** | **257.932** |
+
+These nonoverlapping intervals account for 898.911 s. The rest includes startup, gaps between timers and incomplete work. The source worker recorded 2,000,912 Rust JSON encodings, 1,061 Python fallbacks and 33 packed blocks. The scheduler did not start. The fallback engine field cannot be used to infer which source operations ran. The host workload and the code differed across attempts.
+
+| Table | Rows acknowledged | Batches | Elapsed seconds | Within that time, driver seconds |
+| --- | ---: | ---: | ---: | ---: |
+| Aircraft | 50 | 1 | 0.053 | 0.042 |
+| Duration statistics | 91 | 1 | 0.041 | 0.032 |
+| Jobs | 214,697 | 47 | 89.900 | 69.823 |
+| Phases | 467,005 | 48 | 93.627 | 79.408 |
+| Dependency edges | 375,602 of 956,932 | 75 | 74.311 | 61.332 |
+| **Total so far** | **1,057,445** | **172** | **257.932** | **210.637** |
+
+Driver calls include parameter handling, transport and SQL execution. They used 81.7% of reporting row time through that point. The [observer](../../../focus/simulation/snapshot_timing.py) records progress only after SQL returns the expected row count. These writes belong to one unfinished transaction. There is no evidence of a committed snapshot, promoted input, schedule, recovery or display. Keep those outcomes separate from the full file forecast and the smaller SQL studies.
 
 ## Reproduce
 
@@ -186,4 +215,4 @@ Use the [disposable SQL prerequisites](../../../docs/execution/SYNTHETIC_DEVELOP
 )
 ```
 
-For the one-aircraft SQL control use `--workload dated --sizes 1`. To reproduce the full-volume deadline test, substitute `--workload dated --sizes 50` and `--runtime-limit 900` and choose a fresh output directory. A longer diagnostic timeout never changes the 900-second acceptance target.
+For the one-aircraft SQL control use `--workload dated --sizes 1`. To reproduce the full-volume deadline test, substitute `--workload dated --sizes 50` and `--runtime-limit 900` and choose a fresh output directory. For the third attempt select `--engine native` with the wheel installed. A longer diagnostic timeout never changes the 900-second acceptance target.

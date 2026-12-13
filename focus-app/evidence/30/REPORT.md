@@ -6,7 +6,7 @@ The goal is 50 aircraft with all released work at each cut, from the earlier of 
 
 ## Complete-date through-delivery forecast and SQL deadline tests
 
-The [complete-date forecast](dated/README.md#full-density) placed 214,697 released jobs with named people, independently validated every line and produced 50 prices. Thirty-three projected late finishes cost $12,533,252.70. The file worker took 5,199.561 s. [Both cold SQL attempts](dated/README.md#sql-deadline-at-full-density) stopped in acquisition at the 900 s limit. One timed out, the other reported SQL unavailable. The [public preview](https://focus-ad-astra.vercel.app/#fleet) displays a separate audited forecast. Full-volume acceptance remains open.
+The [complete-date forecast](dated/README.md#full-density) placed 214,697 released jobs with named people, independently validated every line and produced 50 prices. Thirty-three projected late finishes cost $12,533,252.70. The file worker took 5,199.561 s. [All three cold SQL attempts](dated/README.md#sql-deadline-at-full-density) stopped in acquisition at the 900 s limit. In the [third run](dated/README.md#where-the-third-full-sql-run-stopped) the input worker timed out with 1,057,445 SQL rows acknowledged inside an unfinished transaction. SQL driver calls took 210.637 of the 257.932 measured seconds writing reporting rows. The [public preview](https://focus-ad-astra.vercel.app/#fleet) displays a separate audited forecast. Full-volume acceptance remains open.
 
 ## Preparing dense SQL batches
 
