@@ -66,7 +66,7 @@ class AdmissionContext:
     tz: TimezonePolicy
     cutoff: datetime
     mode: str
-    admission_revision: int = 4
+    admission_revision: int = 5
     scope: ScopeConfig = field(init=False)
     census: Census = field(init=False, repr=False)
     book: DispositionBook = field(init=False, repr=False)
@@ -102,7 +102,7 @@ def register_step(step: AdmissionStep) -> None:
 
 def _build_steps(ctx):
     # Replay early inventories without retroactively adding facts to their snapshots.
-    if type(ctx.admission_revision) is not int or ctx.admission_revision not in (1, 2, 3, 4):
+    if type(ctx.admission_revision) is not int or ctx.admission_revision not in (1, 2, 3, 4, 5):
         raise AdmissionError("SNAPSHOT_REBUILD_MISMATCH")
     steps = dict(REGISTERED_STEPS)
     inference = ctx.captures.get("team_inference")
@@ -130,6 +130,11 @@ def _build_steps(ctx):
             from focus.data.pools import PoolsStep
 
             steps.setdefault("pools", PoolsStep())
+        if ctx.admission_revision >= 5 and "pools" in steps:
+            from focus.data.graph_admission import INPUTS, GraphPartsStep
+
+            if set(INPUTS) <= ctx.captures.keys():
+                steps.setdefault("graph_parts", GraphPartsStep())
     return tuple(steps.values())
 
 
@@ -346,7 +351,11 @@ def _section_documents(sections):
         for name in ("flow", "flow_conflicts", "progress"):
             doc[name] = [(line, soi, value) for (line, soi), value in sorted(doc[name].items())]
         result["durations"] = doc
-    for key in ("calendars", "cs_facts"):
+    if "parts" in result and hasattr(result["parts"], "line_unresolved"):
+        from focus.data.graph_admission import parts_document
+
+        result["parts"] = parts_document(result["parts"])
+    for key in ("calendars", "cs_facts", "graph"):
         if hasattr(result.get(key), "document"):
             result[key] = result[key].document()
     return result

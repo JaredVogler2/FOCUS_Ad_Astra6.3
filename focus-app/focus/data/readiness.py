@@ -130,6 +130,17 @@ def _catalog() -> Mapping[str, GapSpec]:
 GAP_CATALOG = _catalog()
 
 
+def gap_detail(text: str) -> str:
+    """Fit display text in ReadinessGap.Detail nvarchar(400). Keep evidence and keys intact."""
+    if len(text) <= 200:  # Even supplementary characters use at most two UTF-16 units.
+        return text
+    encoded = text[:401].encode("utf-16-le")
+    if len(encoded) <= 800:
+        return text
+    # Reserve one unit for the ellipsis. Only a split surrogate pair can be incomplete.
+    return encoded[:798].decode("utf-16-le", errors="ignore") + "…"
+
+
 class DispositionBook(Mapping[str, str]):
     """One current disposition per transport ID, with sparse insertion-ordered sets of reasons."""
 
@@ -234,7 +245,14 @@ class DispositionBook(Mapping[str, str]):
                         effect = "BLOCKS_EXECUTABLE"
                     else:
                         effect = "BLOCKS_ALL_PLANS"
-                    yield Gap(code, "JOB", effect, detail.strip() or code, line=line, entity_key=ident)
+                    yield Gap(
+                        code,
+                        "JOB",
+                        effect,
+                        gap_detail(detail.strip() or code),
+                        line=line,
+                        entity_key=ident,
+                    )
 
 
 def open_decision_gaps(policy_set: PolicySet, mode: str) -> list[Gap]:

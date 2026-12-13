@@ -302,6 +302,12 @@ def projection_rows(snapshot):
             if "calendars" not in sections:
                 raise SqlError("PROJECTION_KEY_MISMATCH")
             register_calendar_projections()
+        if "graph" in sections or "parts" in sections:
+            from focus.data.graph_projection import register_graph_projections
+
+            if not {"graph", "parts"} <= sections.keys():
+                raise SqlError("PROJECTION_KEY_MISMATCH")
+            register_graph_projections()
         if "qualifications" in sections:
             from focus.data.eligibility_projection import register_eligibility_projections
 
@@ -313,6 +319,10 @@ def projection_rows(snapshot):
         token = _projection_cache.set((snapshot, {}))
         try:
             for table in _keys():
+                # The rework FK requires a complete SnapshotJob parent. Stage 12
+                # supplies QA flags, with explicit test parents for the 11 gate.
+                if table == "focus.SnapshotReworkLink" and "focus.SnapshotJob" not in result:
+                    continue
                 writer = _writers().get(table)
                 if writer is not None and (records := _compose(writer, snapshot)) is not None:
                     result[table] = records

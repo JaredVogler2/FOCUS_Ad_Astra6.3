@@ -17,6 +17,7 @@ COMMANDS: dict[str, str] = {
     "source-discover": "focus.data.source_cli:source_discover",
     "workforce": "focus.data.workforce_cli:workforce",
     "duration-stats": "focus.data.duration_cli:duration_stats",
+    "snapshot-graph": "focus.data.graph_cli:snapshot_graph",
     "eligibility": "focus.data.eligibility_cli:eligibility",
     "acquire": "focus.data.acquire_cli:acquire",
     "rates": "focus.economics.rates_cli:rates",

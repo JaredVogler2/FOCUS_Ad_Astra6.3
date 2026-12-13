@@ -12,6 +12,7 @@ from focus.data.readiness import (
     DispositionBook,
     Gap,
     dataset_status_gaps,
+    gap_detail,
     open_decision_gaps,
     row_invalid_gaps,
     sequence,
@@ -99,6 +100,64 @@ def test_gap_sequence_preserves_distinct_occurrences_and_breaks_ties():
     )
     assert sequence(reversed(gaps)) == gaps
     assert len(sequence(gaps + gaps)) == 2 * len(gaps)
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("A" * 400, "A" * 400),
+        ("A" * 401, "A" * 399 + "…"),
+        ("𐀀" * 200, "𐀀" * 200),
+        ("A" * 398 + "𐀀", "A" * 398 + "𐀀"),
+        ("A" * 398 + "𐀀B", "A" * 398 + "…"),
+        ("A" * 397 + "𐀀BC", "A" * 397 + "𐀀…"),
+    ],
+)
+def test_gap_detail_obeys_utf16_limit_without_splitting_characters(text, expected):
+    assert Gap("TEST", "JOB", "INFO", gap_detail(text)).detail == expected
+
+
+def test_long_gap_details_preserve_every_reason_and_key_in_snapshot():
+    from focus.codec import strict_loads
+    from focus.data.snapshot_builder import StepResult, admit, build_snapshot
+    from tests.unit.test_snapshot_builder import capture, row
+    from tests.unit.test_workforce import _context
+
+    soi = "A "
+    master = capture("master_task_list", [row(soi)])
+    detail = "𐀀" * 220
+    reasons = [f"CYCLE: {detail}{suffix}" for suffix in ("A", "B")]
+    executable = f"PREDECESSOR_NOT_EXECUTABLE: {detail}"
+    conditional = f"PREDECESSOR_CONDITIONAL: {detail}"
+
+    class LongReasons:
+        name = "long_reasons"
+        order = 1
+        requires = ()
+
+        def apply(self, ctx):
+            job = ctx.census.job_index[1, soi]
+            for reason in reasons:
+                ctx.book.add(job, "QUARANTINED", reason)
+            ctx.book.flag_executable_only(job, executable)
+            ctx.book.flag_conditional(job, conditional)
+            return StepResult({})
+
+    snapshot = build_snapshot(admit(_context({master.dataset: master}), steps=(LongReasons(),)))
+    (job,) = strict_loads(snapshot.payload.raw)["census"]["jobs"]
+    assert job["soi"] == soi
+    assert job["reasons"] == reasons
+    assert job["executable_only"] == [executable]
+    assert job["conditional"] == [conditional]
+    assert job["disposition"] == "QUARANTINED"
+    assert Counter(gap.effect for gap in snapshot.gaps) == {
+        "BLOCKS_ALL_PLANS": 2,
+        "BLOCKS_EXECUTABLE": 1,
+        "CONDITIONAL": 1,
+    }
+    for gap in snapshot.gaps:
+        assert gap.detail == "𐀀" * 199 + "…"
+        assert gap.entity_key == job["job_id"]
 
 
 def test_dataset_failure_is_not_a_certified_empty_or_a_row_error():

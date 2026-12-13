@@ -197,6 +197,7 @@ def _work(add):
             CHILD_SOI=child,
             REWORK_CLASS=kind,
             ROOT_SOI=root,
+            DEFECT_ORIGIN_TEAM="PROD-A" if kind == "NC" else "SUPPLIER-DEMO",
             EVIDENCE_REF=child,
         )
     for seq, work, inspection in ((1, 40, 20), (2, 80, 25)):

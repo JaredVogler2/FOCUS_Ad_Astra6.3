@@ -1,0 +1,25 @@
+-- Distinct signatures preserve nulls, case and trailing spaces across active loads.
+WITH StationRows AS (
+    SELECT s.[LINE_NUMBER], s.[CONTROL_STATION], s.[LOAD_ID], s.[LOAD_OFFSET], s.[UNLOAD_OFFSET],
+           s.[CS_OP_LOAD], s.[CS_OP_UNLOAD], s.[LOAD_TS],
+           ROW_NUMBER() OVER (
+               PARTITION BY s.[LINE_NUMBER], s.[CONTROL_STATION], s.[CS_OP_LOAD], s.[CS_OP_UNLOAD],
+                            s.[LOAD_OFFSET], s.[UNLOAD_OFFSET], CONVERT(varbinary(10), s.[LOAD_REF_POS]),
+                            CONVERT(varbinary(10), s.[UNLOAD_REF_POS]), CONVERT(varbinary(30), s.[MBU])
+               ORDER BY s.[LOAD_ID], s.[LOAD_TS]
+           ) AS [SignatureRow]
+    FROM [WEB_APP].[FOCUS_CS_WINDOWS] AS s
+    WHERE s.[LINE_NUMBER] = @Line AND s.[IS_ACTIVE] = 1
+)
+SELECT r.[LINE_NUMBER], r.[CONTROL_STATION], COUNT(DISTINCT r.[LOAD_ID]) AS [ACTIVE_LOADS],
+       COUNT_BIG(1) AS [ACTIVE_ROWS],
+       COUNT_BIG(CASE WHEN r.[SignatureRow] = 1 THEN 1 END) AS [DISTINCT_SIGNATURES],
+       MIN(r.[LOAD_OFFSET]) AS [MIN_LOAD_OFFSET], MAX(r.[LOAD_OFFSET]) AS [MAX_LOAD_OFFSET],
+       MIN(r.[UNLOAD_OFFSET]) AS [MIN_UNLOAD_OFFSET], MAX(r.[UNLOAD_OFFSET]) AS [MAX_UNLOAD_OFFSET],
+       COUNT_BIG(CASE WHEN r.[CS_OP_LOAD] IS NULL THEN 1 END) AS [NULL_LOAD_DATES],
+       COUNT_BIG(CASE WHEN r.[CS_OP_UNLOAD] IS NULL THEN 1 END) AS [NULL_UNLOAD_DATES],
+       MAX(r.[LOAD_TS]) AS [LATEST_LOAD]
+FROM StationRows AS r
+GROUP BY r.[LINE_NUMBER], r.[CONTROL_STATION]
+ORDER BY r.[CONTROL_STATION]
+OFFSET @Skip ROWS FETCH NEXT @Take ROWS ONLY;

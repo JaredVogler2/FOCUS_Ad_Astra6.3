@@ -154,3 +154,38 @@ aircraft_disposition_counts.columns = (
     "ExecutableOnlyJobs",
     "ConditionalJobs",
 )
+
+
+def job_dispositions(snapshot):
+    """Keep flags separate from the winning disposition and retain every lower-priority reason."""
+    from focus.data.sql import SqlError
+
+    book = snapshot.dispositions
+    if book.keys() != snapshot.census.by_id.keys():
+        raise SqlError("PROJECTION_KEY_MISMATCH")
+    result = {}
+    for ident, state in book.items():
+        winning = book.reasons(ident, state)
+        if not winning and state not in {"VERIFIED_COMPLETE", "ADMITTED"}:
+            raise SqlError("PROJECTION_REASON_MISSING")
+        executable_only = book.reasons(ident, "executable_only")
+        result[snapshot.id, ident] = {
+            "Disposition": state,
+            "FirstReasonCode": winning[0].partition(":")[0] if winning else None,
+            "ReasonsJson": canonical_bytes(book.reasons(ident)).decode(),
+            "ExecutableEligible": state == "ADMITTED" and not executable_only,
+            "ExecutableOnlyReasonsJson": canonical_bytes(executable_only).decode(),
+            "ConditionalReasonsJson": canonical_bytes(book.reasons(ident, "conditional")).decode(),
+        }
+    return result
+
+
+job_dispositions.columns = (
+    "Disposition",
+    "FirstReasonCode",
+    "ReasonsJson",
+    "ExecutableEligible",
+    "ExecutableOnlyReasonsJson",
+    "ConditionalReasonsJson",
+)
+job_dispositions.requires = ("graph", "parts")

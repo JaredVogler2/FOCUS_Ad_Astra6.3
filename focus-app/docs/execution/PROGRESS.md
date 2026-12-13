@@ -12,6 +12,12 @@ The post-review instruction to incorporate the findings is recorded in [A-13 to 
 See the [build plan](BUILD_PLAN.md) and [application setup](../../README.md).
 Read earlier statements about the pause and absence of code as the history of stage 00.
 
+### Stage 11 fixture verified on December 13
+
+[Dependencies, repairs and part releases](../../evidence/11/REPORT.md) carry conditional work and receipt evidence through downstream jobs. The 50-line repeat processed 375,050 jobs and 1,499,450 dependencies in 21.25 seconds before encoding. Repeated dependency data fell from 1,248,486,351 to 44,998,644 bytes with every link checked. The 100- and 150-line trials isolated the same single affected aircraft. 1,676 offline tests passed with 24 skips. All 13 SQL scripts, 147 repository tests and 66 further integration tests passed on disposable SQL Server 2022.
+
+Next, derive inspection work and phase endpoints for each job. Replace the SQL test's temporary parent flags and verify every node and dependency. Real concurrency, repair classification and receipt evidence require workplace verification. The fleet timing excludes placement, validation, publication and display.
+
 ### Stage 10 fixture verified on December 13
 
 [Calendars, station dates and roster capacity](../../evidence/10/REPORT.md) now enter the same snapshot. The six-aircraft pre-shift test included 69 shifts, 384 pools and 2,790 membership rows. A later observation test had two fewer memberships. Both SQL projection variants matched the file store. 1,476 offline tests passed with 22 skipped. The disposable SQL Server 2022 trial passed all 13 scripts, 147 repository tests and 60 further integration tests. [The 50-aircraft calendar trial](../../evidence/10/SCALE.md) measured a year of per-line dates. The 900-second complete workflow remains unverified.

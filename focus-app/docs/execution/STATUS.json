@@ -2069,15 +2069,237 @@
     },
     "11": {
       "title": "Precedence, rework and parts graph",
-      "status": "not_started",
-      "fixture_verified": false,
+      "status": "fixture_verified",
+      "fixture_verified": true,
       "live_verified": false,
-      "changed_paths": [],
-      "interfaces": [],
-      "case_results": [],
-      "commands": [],
-      "evidence": [],
-      "remaining_gaps": []
+      "changed_paths": [
+        "docs/execution/DECISIONS.md",
+        "docs/execution/PROGRESS.md",
+        "docs/execution/STATUS.json",
+        "evidence/11/REPORT.md",
+        "evidence/11/SHA256SUMS",
+        "evidence/11/counts.json",
+        "evidence/11/cut.jsonl",
+        "evidence/11/line-1303.json",
+        "evidence/11/line-1304.json",
+        "evidence/11/line-1305.json",
+        "evidence/11/line-1306.json",
+        "evidence/11/next5.json",
+        "evidence/11/projections.jsonl",
+        "evidence/11/scale-1.json",
+        "evidence/11/scale-10.json",
+        "evidence/11/scale-100.json",
+        "evidence/11/scale-150.json",
+        "evidence/11/scale-50-repeat.json",
+        "evidence/11/scale-50.json",
+        "evidence/11/scale.py",
+        "fixtures/inputs/manufacturing_demo/rework_classification.json",
+        "focus/cli.py",
+        "focus/data/graph.py",
+        "focus/data/graph_admission.py",
+        "focus/data/graph_cli.py",
+        "focus/data/graph_encoding.py",
+        "focus/data/graph_projection.py",
+        "focus/data/graph_rework.py",
+        "focus/data/graph_rules.py",
+        "focus/data/graph_template.py",
+        "focus/data/graph_types.py",
+        "focus/data/parts.py",
+        "focus/data/projections.py",
+        "focus/data/readiness.py",
+        "focus/data/snapshot_builder.py",
+        "focus/data/source_diagnostics.py",
+        "focus/data/work_projection.py",
+        "queries/README.md",
+        "queries/calendars/calendar_generations.sql",
+        "queries/calendars/cs_window_grain.sql",
+        "queries/graph/rework_linkage.sql",
+        "queries/graph/template_edge_profile.sql",
+        "queries/parts/shortage_profile.sql",
+        "tests/integration/conftest.py",
+        "tests/integration/test_graph_diagnostics.py",
+        "tests/integration/test_work_projections.py",
+        "tests/unit/test_bridging.py",
+        "tests/unit/test_graph_cli.py",
+        "tests/unit/test_graph_projection.py",
+        "tests/unit/test_graph_rules.py",
+        "tests/unit/test_graph_topology.py",
+        "tests/unit/test_parts.py",
+        "tests/unit/test_policy_registry.py",
+        "tests/unit/test_propagation.py",
+        "tests/unit/test_readiness.py",
+        "tests/unit/test_rework.py",
+        "tests/unit/test_source_diagnostics.py",
+        "tests/unit/test_template.py",
+        "tools/generate_census_fixture.py",
+        "tools/verify_source_replica.sh"
+      ],
+      "interfaces": [
+        "GraphPartsStep, GraphFacts, build_topology, propagate, materialize, edge_holds, concurrency_holds",
+        "build_parts, release_floor, attach_part_releases, iter_job_edges",
+        "snapshot-graph --snapshot SNP-... --line 1305 --json or --job 1305/DEMO-1305-NEXT5"
+      ],
+      "case_results": [
+        {
+          "case": "A25",
+          "expected": "Respect side, lag, predecessor, line and completion evidence",
+          "observed": "All four signed equations passed. Missing predecessor raised PREDECESSOR_UNRESOLVED. Open cycles quarantined with edges intact. A completed anchor broke the active cycle. Live concurrency without approved semantics quarantined both ends.",
+          "evidence": "evidence/11/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A26",
+          "expected": "Continue unfinished work with its dependencies",
+          "observed": "ROOT4 retained 60 minutes, the PRE4 edge and both continuation and sequence diagnostics. FF constrained closure.",
+          "evidence": "evidence/11/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A27",
+          "expected": "Retain each distinct repair",
+          "observed": "Both repairs held ROOT3. Duplicate NEO evidence added no third dependency. Started-root continuation and closure cases resolved to FS and FF.",
+          "evidence": "evidence/11/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A28",
+          "expected": "Resolve repair ancestry without guessing",
+          "observed": "Conflicting roots, cycles and incompatible chains quarantined. Reopening a completed root gated its hard successors.",
+          "evidence": "evidence/11/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A29",
+          "expected": "Apply shortages to the correct chain",
+          "observed": "Record 50501 limited CHILD5 and ROOT5. The latest of multiple floors controlled. Missing dates blocked both purposes. An unresolved link stayed on its own aircraft.",
+          "evidence": "evidence/11/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A30",
+          "expected": "Keep forecasts distinct from receipt evidence",
+          "observed": "All 13 part vectors below passed with the expected precision, reason, forecast and readiness values.",
+          "evidence": "evidence/11/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A209",
+          "expected": "Never weaken a mandatory dependency",
+          "observed": "Mixed Y and N rows produced one hard edge with both source references.",
+          "evidence": "evidence/11/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A229",
+          "expected": "Preserve duplicate decisions in any order",
+          "observed": "Both permutations recorded EDGE_HARDNESS_DUPLICATE. Recaptures with the duplicate produced identical payloads.",
+          "evidence": "evidence/11/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A230",
+          "expected": "Bridge only eligible missing tasks",
+          "observed": "The examples retained hard lag 15 and binding lag 30. An advisory path stayed advisory and a non-composable type produced a diagnostic.",
+          "evidence": "evidence/11/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A231",
+          "expected": "Revoke earlier receipts on reopening",
+          "observed": "Reopened work lost executable status. Forecast waited for the later of its date and the reopen time.",
+          "evidence": "evidence/11/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A232",
+          "expected": "Propagate hard prerequisites and partners deterministically",
+          "observed": "Twenty seeded input shuffles matched byte for byte. A blocked concurrency partner blocked its dependent. Twenty-five random cyclic networks matched a separate repeated-scan calculation.",
+          "evidence": "evidence/11/REPORT.md",
+          "pass": true
+        }
+      ],
+      "commands": [
+        {
+          "cmd": "python -m pytest -q tests/unit/test_graph_topology.py tests/unit/test_bridging.py tests/unit/test_rework.py tests/unit/test_parts.py tests/unit/test_propagation.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short",
+          "exit": 0
+        },
+        {
+          "cmd": "bash tools/rehearse_sql.sh 1",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m focus.cli acquire --mode fixture --scenario manufacturing_demo --cutoff 2026-10-26T09:40:00Z --idempotency-key gate-11 > /tmp/focus-cut.json",
+          "exit": 0
+        },
+        {
+          "cmd": "for n in 1303 1304 1305 1306; do python -m focus.cli snapshot-graph --snapshot \"$sid\" --line \"$n\" --json; done",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m focus.cli snapshot-graph --snapshot \"$sid\" --job 1305/DEMO-1305-NEXT5 --json",
+          "exit": 0
+        },
+        {
+          "cmd": "for n in 1 10 50 100 150; do PYTHONHASHSEED=0 python -m evidence.11.scale \"$n\"; done",
+          "exit": 0
+        },
+        {
+          "cmd": "PYTHONHASHSEED=0 python -m evidence.11.scale 50 --verify",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/check_imports.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/generate_census_fixture.py --check",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/write_source_queries.py --check",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m ruff check .",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m ruff format --check focus tests evidence/11",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m focus.cli status",
+          "exit": 0
+        }
+      ],
+      "evidence": [
+        "evidence/11/REPORT.md",
+        "evidence/11/SHA256SUMS",
+        "evidence/11/counts.json",
+        "evidence/11/cut.jsonl",
+        "evidence/11/line-1303.json",
+        "evidence/11/line-1304.json",
+        "evidence/11/line-1305.json",
+        "evidence/11/line-1306.json",
+        "evidence/11/next5.json",
+        "evidence/11/projections.jsonl",
+        "evidence/11/scale-1.json",
+        "evidence/11/scale-10.json",
+        "evidence/11/scale-100.json",
+        "evidence/11/scale-150.json",
+        "evidence/11/scale-50-repeat.json",
+        "evidence/11/scale-50.json",
+        "evidence/11/scale.py"
+      ],
+      "remaining_gaps": [
+        "OD-07 live concurrency and OD-08 rework classification require confirmation.",
+        "Part producers must validate actual receipt and revision semantics.",
+        "Stage 12 must supply real phase endpoints and inspection flags. Placement and the 900-second cycle remain open."
+      ]
     },
     "12": {
       "title": "Quality inspections, buyoffs and the phase model",

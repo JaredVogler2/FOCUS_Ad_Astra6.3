@@ -127,6 +127,10 @@ def test_every_key_has_one_consumer_module_that_reads_it(record_property):
         # WB-06 assigns both due settings to the only due instant calculator.
         if key in {"due.proxy_station", "due.instant"}:
             consumer = "focus/data/cs_windows.py"
+        if consumer == "focus/data/graph.py" and key.startswith("edges."):
+            consumer = "focus/data/graph_template.py"
+        if consumer == "focus/data/graph.py" and key.startswith("rework."):
+            consumer = "focus/data/graph_rework.py"
         reader = "focus/gridiron/policy.py" if name == LEAGUE else consumer
         assert reads[key] <= {reader}, (key, reader, reads[key])
         # A calendar zone and operation declarations are needed before the full

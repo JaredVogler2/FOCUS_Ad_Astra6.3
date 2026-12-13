@@ -1,4 +1,4 @@
-"""A226. Rebuild a sealed cut and verify calendar, station, shift and pool projections."""
+"""Rebuild sealed cuts and verify calendar, station, shift, pool, job and material projections."""
 
 from collections import Counter
 from dataclasses import replace
@@ -15,9 +15,11 @@ from focus.data import projections
 from focus.data.acquisition import AcquireRequest, Dependencies, acquire_admit
 from focus.data.datasets import FixtureDatasetReader, SqlDatasetReader
 from focus.data.fixture_store import FixtureStore
+from focus.data.graph_projection import MILESTONE, REWORK, SHORTAGE
 from focus.data.snapshot_builder import rebuild_from_run
 from focus.data.snapshot_store import Snapshots
 from focus.data.source_store import Sources
+from focus.data.sql import SqlError
 from focus.data.sql_store import SqlStore
 from focus.ids import digest_id
 from focus.policy import load_policy_set
@@ -75,13 +77,13 @@ def _variant(monkeypatch, store):
     monkeypatch.setattr(reader, "capture", capture)
 
 
-def _stored_rows(store, sid):
+def _stored_rows(store, sid, tables):
     if isinstance(store, FixtureStore):
         stored = store.get("artifact:" + sid)["rows"]
-        return {name: stored[name] for name in TABLES}
+        return {name: stored[name] for name in tables}
     result = {}
     with store.transaction() as cur:
-        for name in TABLES:
+        for name in tables:
             columns = store.catalog.bulk_columns(name)
             fields = ",".join(c.quoted for c in columns)
             cur.execute(f"SELECT {fields} FROM {store.resolve(name)} WHERE SnapshotId=%s", (sid,))
@@ -99,7 +101,7 @@ def _stored_rows(store, sid):
     return strict_loads(canonical_bytes(result))
 
 
-def _store_and_verify(store, request, cfg):
+def _store_and_verify(store, request, cfg, tables=TABLES):
     policies = load_policy_set(cfg)
     repo = Sources(store, clock=FIXTURE_CLOCK)
     snapshots = Snapshots(store)
@@ -116,9 +118,9 @@ def _store_and_verify(store, request, cfg):
     assert manifest.sha256 == seal["snapshot"]["projection_manifest_sha"]
     assert canonical_bytes(manifest) == canonical_bytes(seal["projection_manifest"])
     snapshots.verify(snapshot.id, manifest)
-    expected = projections.projection_fixture_rows({name: rows[name] for name in TABLES})
-    actual = _stored_rows(store, snapshot.id)
-    for table in TABLES:
+    expected = projections.projection_fixture_rows({name: rows[name] for name in tables})
+    actual = _stored_rows(store, snapshot.id, tables)
+    for table in tables:
         assert sorted(actual[table], key=canonical_bytes) == sorted(
             expected[table], key=canonical_bytes
         ), table
@@ -254,3 +256,118 @@ def test_snapshot_projection_matches_payload(store, monkeypatch, variant, capsys
         }
         with capsys.disabled():
             print("A226 " + canonical_bytes(report).decode(), flush=True)
+
+
+def _blank_used_on(monkeypatch, store):
+    reader = SqlDatasetReader if isinstance(store, SqlStore) else FixtureDatasetReader
+    original = reader.capture
+
+    def capture(self, spec, *args, **kwargs):
+        result = original(self, spec, *args, **kwargs)
+        if spec.name != "etracs_active":
+            return result
+        unresolved = dict(
+            result.rows[0], LINE_NUMBER=1306, USED_ON="  ", ETRAC_ECD=None, RECORD_ID=50502
+        )
+        rows = (*result.rows, unresolved)
+        data = b"".join(canonical_bytes(r) + b"\n" for r in rows)
+        return replace(result, rows=rows, content_sha=sha256(data).hexdigest())
+
+    monkeypatch.setattr(reader, "capture", capture)
+
+
+JOB = "focus.SnapshotJob"
+
+
+@pytest.mark.parametrize("variant", [False, True], ids=["demo", "unresolved_used_on_1306"])
+def test_projection_rows_match_payload(store, insert_s05_parents, monkeypatch, variant, capsys):
+    scope = "SITE=DEMO;PROGRAM=" + uuid4().hex
+    cfg = replace(load_settings({}), scope_key=scope)
+    request = AcquireRequest("fixture", scope, FIXTURE_CLOCK.now(), "graph")
+    if variant:
+        _blank_used_on(monkeypatch, store)
+    rows, payload = _store_and_verify(store, request, cfg, (JOB, REWORK, MILESTONE, SHORTAGE))
+    graph = payload["sections"]["graph"]
+    jobs = {row["Soi"]: row for row in rows[JOB]}
+    assert len(jobs) == len(payload["census"]["jobs"]) == 19
+    for record in payload["census"]["jobs"]:
+        job = jobs[record["soi"]]
+        assert (job["JobId"], job["Disposition"]) == (record["job_id"], record["disposition"])
+        assert strict_loads(job["ReasonsJson"]) == record["reasons"]
+        assert strict_loads(job["ExecutableOnlyReasonsJson"]) == record["executable_only"]
+        assert strict_loads(job["ConditionalReasonsJson"]) == record["conditional"]
+        assert bool(job["ExecutableEligible"]) == (
+            record["disposition"] == "ADMITTED" and not record["executable_only"]
+        )
+    links = {r["ChildJobId"]: r for r in rows[REWORK]}
+    assert len(links) == len(graph["rework_links"]) == 2
+    for link in graph["rework_links"]:
+        child = link["child_job"]
+        row = links[child]
+        job = jobs[link["child_soi"]]
+        assert row["LineNumber"] == link["line"] == 1303
+        assert row["RootJobId"] == link["root_job"] == jobs["DEMO-1303-ROOT3"]["JobId"]
+        assert row["ReworkClass"] == job["ReworkClass"] == link["rework_class"]
+        assert row["DefectOriginTeam"] == job["DefectOriginTeam"] == link["defect_origin_team"]
+        assert row["EvidenceRef"] == graph["classification_refs"][child] == link["child_soi"]
+        assert row["LinkStatus"] == link["link_status"] == "LINKED"
+        assert row["InjectionBasis"] == link["injection_basis"] == "REWORK_INJECTED"
+        assert strict_loads(row["ReasonsJson"]) == link["reasons"]
+    (milestone,) = rows[MILESTONE]
+    (release,) = graph["release_milestones"]
+    assert milestone["MilestoneId"] == release["id"]
+    assert milestone["ReleaseStatus"] == release["status"] == "CONDITIONAL"
+    assert milestone["FloorPrecision"] == release["precision"] == "DATE"
+    assert milestone["ForecastFloorUtc"] == release["forecast_at"] == "2026-10-28T04:00:00Z"
+    assert milestone["ReadyAtUtc"] is None
+    assert strict_loads(milestone["ReasonCodesJson"]) == release["reasons"]
+    assert strict_loads(milestone["EvidenceRefsJson"]) == release["evidence"]
+    child = jobs["DEMO-1305-CHILD5"]
+    root = jobs["DEMO-1305-ROOT5"]
+    assert child["RootSoi"] == root["Soi"]
+    assert (
+        strict_loads(milestone["ScopeJobIdsJson"])
+        == release["scope_keys"]
+        == [child["JobId"], root["JobId"]]
+    )
+    shortages = {row["RecordId"]: row for row in rows[SHORTAGE]}
+    source = payload["sections"]["parts"]["shortages"]
+    assert len(shortages) == len(source) == (2 if variant else 1)
+    for ordinal, row in enumerate(source):
+        part = shortages[row["record_id"]]
+        assert part["ShortageStatus"] == row["status"]
+        assert part["ReleaseMilestoneId"] == row["release_id"]
+        assert part["RootJobId"] == row["root_job"]
+        assert part["UsedOnJobId"] == row["used_on_job"]
+        assert part["ScopeJobCount"] == len(row["scope_keys"])
+        assert part["SourceEvidenceRef"] == row["evidence"]["dataset_id"] + f"#{ordinal}"
+        assert strict_loads(part["ReasonCodesJson"]) == row["reasons"]
+    assert shortages[50501]["ReleaseMilestoneId"] == release["id"]
+    assert shortages[50501]["RootJobId"] == root["JobId"]
+    assert shortages[50501]["UsedOnJobId"] == child["JobId"]
+    for job in (child, root, jobs["DEMO-1305-NEXT5"]):
+        assert not job["ExecutableEligible"]
+        assert strict_loads(job["ConditionalReasonsJson"])
+    if variant:
+        assert shortages[50502]["ShortageStatus"] == "UNRESOLVED_USED_ON"
+        assert shortages[50502]["ReleaseMilestoneId"] is None
+    for job in jobs.values():
+        if job["LineNumber"] == 1306:
+            assert ("MATERIAL_SCOPE_UNRESOLVED" in job["ExecutableOnlyReasonsJson"]) == variant
+    if isinstance(store, SqlStore):
+        with pytest.raises(SqlError) as caught, store.transaction() as cur:
+            cur.execute(
+                f"UPDATE {store.resolve(MILESTONE)} SET ReleaseStatus='CONFIRMED', "
+                "FloorPrecision='TIMESTAMP' WHERE SnapshotId=%s AND MilestoneId=%s",
+                (milestone["SnapshotId"], release["id"]),
+            )
+            pytest.fail("SQL allowed a confirmed release without receipt time")
+        assert caught.value.number == 547
+        report = {
+            "variant": "unresolved_used_on_1306" if variant else "demo",
+            "rows": {name: len(records) for name, records in rows.items()},
+            "missing_receipt_check": caught.value.number,
+            "manifest_verified": True,
+        }
+        with capsys.disabled():
+            print("A229-A232 " + canonical_bytes(report).decode(), flush=True)
