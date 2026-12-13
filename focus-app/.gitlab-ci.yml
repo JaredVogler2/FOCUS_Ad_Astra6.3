@@ -213,8 +213,7 @@ schedule:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "schedule" && $CI_COMMIT_REF_PROTECTED == "true" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $ASTRA_NONPRODUCTION == "owner-enabled" && $ASTRA_SCOPE_LOCK && $FOCUS_PIPELINE_PART == "plan"'
   script:
-    - bash ops/pipeline_role.sh schedule_executable
-    - bash ops/pipeline_role.sh validate_executable
+    - bash ops/pipeline_role.sh schedule_executable --through-validation
 
 stage:
   extends: .nonproduction
@@ -261,8 +260,7 @@ forecast:
     - if: '$CI_PIPELINE_SOURCE == "schedule" && $CI_COMMIT_REF_PROTECTED == "true" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $ASTRA_NONPRODUCTION == "owner-enabled" && $ASTRA_SCOPE_LOCK && $FOCUS_PIPELINE_PART == "plan"'
       when: always
   script:
-    - bash ops/pipeline_role.sh schedule_forecast
-    - bash ops/pipeline_role.sh validate_forecast
+    - bash ops/pipeline_role.sh schedule_forecast --through-validation
 
 forecast_stage:
   extends: .nonproduction

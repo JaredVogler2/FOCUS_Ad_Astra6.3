@@ -203,7 +203,7 @@ def run_pipeline(args, size):
     base = {
         **provenance(),
         "schema_version": 1,
-        "pipeline_revision": 2,
+        "pipeline_revision": 3,
         "synthetic": True,
         "suite": "pipeline",
         "fleet": f"{args.workload}_{size}",
@@ -574,6 +574,26 @@ def _check_steps(sample):
         and sample["receipts"]["retention"]["applied"] is True
         and sample["receipts"]["retention"]["kind"] == "ALL"
     )
+    paired = sample.get("paired_input_reuse", False)
+    _require(type(paired) is bool)
+    for purpose in PURPOSES:
+        name = "schedule_" + purpose.lower()
+        first = sample["timings"][name]
+        second = sample["timings"]["validate_" + purpose.lower()]
+        if paired:
+            _require(
+                first.get("process") == second.get("process") == name
+                and all(
+                    _integer(timing[k], 0)
+                    for timing in (first, second)
+                    for k in ("wall_ms", "cumulative_ms", "peak_rss_mb")
+                )
+                and first["wall_ms"] <= first["cumulative_ms"] <= second["cumulative_ms"]
+                and 0 < first["peak_rss_mb"] <= second["peak_rss_mb"]
+                and abs(second["cumulative_ms"] - first["cumulative_ms"] - second["wall_ms"]) <= 2
+            )
+        else:
+            _require("process" not in first and "process" not in second)
     for timing in sample["timings"].values():
         key = {"app": "scheduler", "reader": "web"}.get(timing["role"], timing["role"])
         _require(sample["peak_rss_mb"][key] >= timing["peak_rss_mb"] > 0)
@@ -618,7 +638,9 @@ def validate_pipeline(doc):
     samples = doc["samples"]
     _sample_ids(samples)
     revision = doc.get("pipeline_revision", 1)
-    _require(_integer(revision, 1) and revision <= 2)
+    _require(_integer(revision, 1) and revision <= 3)
+    for sample in samples:
+        _require(sample.get("paired_input_reuse", False) is (revision >= 3))
     _require(
         doc["config"]["planning"] == "full"
         and doc["algorithm_version"]

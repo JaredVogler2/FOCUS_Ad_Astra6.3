@@ -33,6 +33,10 @@ esac
 
 part=${FOCUS_PIPELINE_PART:?}
 step=${1:?}
+if (( $# > 1 )); then
+    [[ $# == 2 && $2 == --through-validation &&
+        ( $step == schedule_executable || $step == schedule_forecast ) ]] || deny INVALID_ARGUMENTS
+fi
 case "$part:$step" in
     plan:stage_sql|evaluate:stage_sql) role=staging ;;
     plan:acquire_admit) role=source ;;
@@ -86,6 +90,9 @@ if [[ $step == evaluate && ${GITLAB_CI:-} == true ]]; then
 fi
 
 args=(--part "$part" --role "$role" --step "$step")
+if (( $# == 2 )); then
+    args+=(--through-validation)
+fi
 if [[ $step == acquire_admit || $step == collect_observations ]]; then
     [[ -s $receipt && ! -L $receipt ]] || deny STAGE_RECEIPT_MISSING
     args+=(--stage-receipt "$receipt")

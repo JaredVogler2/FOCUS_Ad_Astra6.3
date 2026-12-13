@@ -87,8 +87,7 @@ jobs:
         shell: bash
         run: |
           if [[ -f focus-app/pyproject.toml ]]; then cd focus-app; fi
-          bash ops/pipeline_role.sh schedule_executable
-          bash ops/pipeline_role.sh validate_executable
+          bash ops/pipeline_role.sh schedule_executable --through-validation
 
   stage:
     if: >-
@@ -156,8 +155,7 @@ jobs:
         shell: bash
         run: |
           if [[ -f focus-app/pyproject.toml ]]; then cd focus-app; fi
-          bash ops/pipeline_role.sh schedule_forecast
-          bash ops/pipeline_role.sh validate_forecast
+          bash ops/pipeline_role.sh schedule_forecast --through-validation
 
   forecast_stage:
     if: >-

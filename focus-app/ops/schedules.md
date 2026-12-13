@@ -132,6 +132,23 @@ remain gated by the later native and acceptance stages.
    executable failure only when admission succeeded and the executable signing
    step has reached a terminal state. Failed attempts do not move the head.
 
+## Schedule and validate each plan
+
+The protected `schedule` and `forecast` jobs each use one app worker to
+schedule a single plan and run its independent validation. The runner invokes
+`bash ops/pipeline_role.sh schedule_executable --through-validation` or
+`bash ops/pipeline_role.sh schedule_forecast --through-validation`.
+Each pair stops before staging. The validation step keeps its own status,
+attempts and receipt. The separate stager and signer jobs still require
+their own identities and approvals.
+
+For a retry, use the original provider run ID and revision. If scheduling
+completed before the worker stopped, retry the same pair to resume validation.
+For single-step recovery, omit `--through-validation` and supply the exact
+step, such as `bash ops/pipeline_role.sh validate_forecast`. The equivalent
+app CLI accepts `python -m focus.cli pipeline --key K --role app --part plan
+--step schedule_forecast --through-validation` using the original key `K`.
+
 ## Timing, failures and evidence
 
 The target is 15 minutes from the earlier of the first pull and the cut to

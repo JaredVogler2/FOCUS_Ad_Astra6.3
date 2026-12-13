@@ -11,6 +11,7 @@ from focus.clock import FIXTURE_CLOCK
 from focus.codec import canonical_bytes, strict_loads
 from focus.config import Secret, load_settings
 from focus.runtime import build_services
+from focus.simulation.benchmark_pipeline import _check_steps
 from tools import benchmark_cycle as cycle
 
 
@@ -98,7 +99,9 @@ def test_cycle_recovery_proof_and_observed_time(tmp_path, monkeypatch):
                 "data": {"observed_utc": clock.now().isoformat()},
             }
         data = cycle._work(replace(svc, settings=settings, clock=clock), payload)
-        return strict_loads(canonical_bytes({"peak_rss_mb": 1, "inserts": [], "data": data}))
+        return strict_loads(
+            canonical_bytes({"peak_rss_mb": cycle.peak_rss_mb(), "inserts": [], "data": data})
+        )
 
     monkeypatch.setattr(cycle, "_call", emulate)
     result = cycle.execute(
@@ -137,12 +140,31 @@ def test_cycle_recovery_proof_and_observed_time(tmp_path, monkeypatch):
     )
     assert result["fleet_counts"]["aircraft"] == 6
     assert result["fleet_counts"]["all_jobs"] == 19
+    _check_steps(result)
+    for stage, field, replacement in (
+        ("schedule_forecast", "process", "schedule_executable"),
+        ("validate_forecast", "peak_rss_mb", 1),
+        ("validate_executable", "cumulative_ms", 0),
+        ("validate_executable", "wall_ms", True),
+    ):
+        timing = result["timings"][stage]
+        original = timing[field]
+        timing[field] = replacement
+        with pytest.raises(ValueError, match="BENCHMARK_INVALID"):
+            _check_steps(result)
+        timing[field] = original
     signed = result["receipts"][cycle._SIGN]
     altered = {**result["receipts"], cycle._SIGN: {**signed, "units": signed["units"] + 1}}
     flow = SimpleNamespace(services=svc, policy=svc.policies.planning, scope=cfg.scope_key)
     with pytest.raises(ValueError, match="FROZEN_GOALS_MISMATCH"):
         cycle._frozen(flow, altered)
     for purpose in cycle.PURPOSES:
+        assert result["paired_input_reuse"] is True
+        name = "schedule_" + purpose.lower()
+        schedule = result["timings"][name]
+        validation = result["timings"]["validate_" + purpose.lower()]
+        assert schedule["process"] == validation["process"] == name
+        assert abs(validation["cumulative_ms"] - schedule["cumulative_ms"] - validation["wall_ms"]) <= 2
         checks = result["validation"][purpose]
         assert set(checks) == {"candidate", "serialized", "detached", "readback"}
         assert checks["readback"]["checks"]["E_ARTIFACT"] == 1

@@ -275,8 +275,25 @@ class Pipeline:
             failed = next(s for s in self.steps() if s.name == spec.name)
             return failed.error_code or code
 
-    def run_role(self, *, step=None):
+    def run_role(self, *, step=None, through_validation=False):
+        if through_validation:
+            from focus.data.snapshot_store import paired_replay
+
+            if self.role != "app" or step not in ("schedule_executable", "schedule_forecast"):
+                raise SqlError("ROLE_MISMATCH")
+            names = (step, step.replace("schedule_", "validate_"))
+            selected = [s for s in self.specs if s.name in names and s.role == "app"]
+            if tuple(s.name for s in selected) != names:
+                raise SqlError("ROLE_MISMATCH")
+            # Each step still acquires a fresh lease and reads its committed inputs.
+            # This context ends on success, contention, exception or early exit.
+            with paired_replay(self.services) as pair:
+                result = self._run_selected(selected, paired=pair)
+                return dict(result, verified_input_reused=pair.reused)
         selected = [s for s in self.specs if s.role == self.role and (step is None or step == s.name)]
+        return self._run_selected(selected)
+
+    def _run_selected(self, selected, *, paired=None):
         if not selected:
             raise SqlError("ROLE_MISMATCH")
         replay = self.ensure_pipeline()
@@ -304,7 +321,14 @@ class Pipeline:
                 wait_code = "BLOCKED"
                 break
             try:
-                error = self.run_step(spec, row)
+                if paired is None:
+                    error = self.run_step(spec, row)
+                else:
+                    paired.validating = spec.name.startswith("validate_")
+                    try:
+                        error = self.run_step(spec, row)
+                    finally:
+                        paired.validating = False
             except SqlError as exc:
                 if exc.code in {"BLOCKED", "LEASED", "CONTENDED"}:
                     wait_code = exc.code
@@ -330,11 +354,11 @@ class Pipeline:
             "state": current["state"],
             "replayed": replay and not completed,
         }
-        if not completed:
+        if not completed or paired:
             failure = failure or replay_failure
         if failure:
             return {**result, "status": "error", "code": failure}
-        if wait_code and not completed:
+        if wait_code and (not completed or paired):
             return {**result, "status": "blocked", "code": wait_code, "waiting_for": waiting}
         return {**result, "status": "ok"}
 

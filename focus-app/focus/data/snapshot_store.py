@@ -10,6 +10,8 @@ from __future__ import annotations
 from base64 import b64encode
 from collections import Counter
 from collections.abc import Mapping
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 from datetime import datetime
 from hashlib import sha256
@@ -234,6 +236,46 @@ def _verify_fixture(state: dict, snapshot_id: str, manifest: ProjectionManifest)
     projections.verify_projections(state["rows"], snapshot_id, manifest)
 
 
+_paired = ContextVar("paired_app_steps", default=None)
+
+
+@dataclass(slots=True)
+class _AppReplay:
+    """One role invocation. No decisions or validation indexes are retained."""
+
+    services: Any
+    seal: _Seal | None = None
+    snapshot: Snapshot | None = None
+    compressed_sha: bytes | None = None
+    validating: bool = False
+    reused: bool = False
+
+    def matches(self, repo, sources, settings, policies):
+        svc = self.services
+        return (
+            settings is svc.settings
+            and policies is svc.policies
+            and settings.role == "app"
+            and sources is svc.repositories.sources
+            and repo.store is sources.store is svc.repositories.plans.store
+            and repo.limit == svc.repositories.plans.limit
+        )
+
+
+@contextmanager
+def paired_replay(services):
+    """Confine a verified immutable cut to one schedule and its adjacent validation."""
+    if services.settings.role != "app":
+        raise SqlError("ROLE_MISMATCH")
+    state = _AppReplay(services)
+    token = _paired.set(state)
+    try:
+        yield state
+    finally:
+        state.snapshot = state.seal = state.compressed_sha = None
+        _paired.reset(token)
+
+
 class Snapshots(Plans):
     """Keep the stage-04 artifact API while adding checked, atomic admission."""
 
@@ -354,7 +396,7 @@ class Snapshots(Plans):
         cur.execute("DROP TABLE #SnapshotGzip")
 
     def _sql_read(
-        self, cur: Any, sid: str, *, lock: bool = False, scope_key: str | None = None
+        self, cur: Any, sid: str, *, lock: bool = False, scope_key: str | None = None, pair=None
     ) -> tuple[dict, bytes] | None:
         target = self.store.resolve("focus.Snapshot")
         if scope_key is not None:
@@ -370,8 +412,12 @@ class Snapshots(Plans):
             if header is None or header[0] != scope_key:
                 raise SqlError("SNAPSHOT_NOT_FOUND")
         hint = "WITH (UPDLOCK,HOLDLOCK)" if lock else ""
+        # SQL verifies the same compressed bytes before the adjacent app step
+        # can use its already authenticated uncompressed document.
+        reuse = pair is not None and pair.snapshot is not None and pair.compressed_sha is not None
+        payload = "HASHBYTES('SHA2_256',PayloadGzip)" if reuse else "PayloadGzip"
         cur.execute(
-            f"SELECT {','.join(_FIELDS)},ContentSha,PayloadGzip FROM {target} {hint} WHERE SnapshotId=%s",
+            f"SELECT {','.join(_FIELDS)},ContentSha,{payload} FROM {target} {hint} WHERE SnapshotId=%s",
             (sid,),
         )
         row = cur.fetchone()
@@ -379,8 +425,14 @@ class Snapshots(Plans):
             return None
         if row[-2] != sid[4:]:
             raise SqlError(_REBUILD)
+        if reuse:
+            if pair.snapshot.id != sid or row[-1] != pair.compressed_sha:
+                raise SqlError(_REBUILD)
+            return dict(zip(_FIELDS, row[:-2], strict=True)), pair.snapshot.payload.raw
         try:
             raw = decode_gzip(row[-1], row[-2], max_bytes=self.limit)
+            if pair is not None:
+                pair.compressed_sha = sha256(row[-1]).digest()
         except (TypeError, ValueError):
             raise SqlError(_REBUILD) from None
         return dict(zip(_FIELDS, row[:-2], strict=True)), raw
@@ -398,6 +450,7 @@ class Snapshots(Plans):
         manifest: ProjectionManifest | None = None,
         *,
         scope_key: str | None = None,
+        pair: _AppReplay | None = None,
     ) -> tuple[StoredSnapshot, _Seal] | None:
         """Authorize and authenticate storage. Callers must still prove canonical content."""
         require_id(sid, "SNP")
@@ -415,7 +468,7 @@ class Snapshots(Plans):
             del state
         else:
             with store.transaction() as cur:
-                prior = self._sql_read(cur, sid, scope_key=scope_key)
+                prior = self._sql_read(cur, sid, scope_key=scope_key, pair=pair)
                 if prior is not None and manifest is not None:
                     projections.verify_projections(cur, sid, manifest, store.catalog)
             if prior is None:
@@ -479,10 +532,42 @@ class Snapshots(Plans):
         """Authorize before retrieval. Only return an independently reconstructed cut."""
         if not scope or scope != settings.scope_key:
             raise SqlError("SNAPSHOT_NOT_FOUND")
-        bound = self._read_bound(snapshot_id, scope_key=scope)
+        pair = _paired.get()
+        if pair is not None and (
+            not pair.validating
+            or not pair.matches(self, sources, settings, policies)
+            or pair.snapshot is None
+            or pair.snapshot.id != snapshot_id
+            or pair.reused
+        ):
+            pair = None
+        bound = self._read_bound(snapshot_id, scope_key=scope, pair=pair)
         if bound is None:
             raise SqlError("SNAPSHOT_NOT_FOUND")
-        return self._replay(bound, sources, settings, policies)
+        if pair is None:
+            return self._replay(bound, sources, settings, policies)
+        from focus.data.capture_journal import read_journal
+
+        stored, seal = bound
+        snapshot = pair.snapshot
+        _validate_header(stored, seal, stored.projection_manifest_sha)
+        if seal != pair.seal or snapshot.source_manifest_sha != seal.run.manifest_sha:
+            raise SqlError(_REBUILD)
+        _validate_replay(stored, seal, snapshot)
+        # Detect source corruption even between steps. Recheck every dataset
+        # and receipt, then discard the rows instead of repeating admission.
+        evidence = sources.read_evidence(seal.run.id)
+        manifest = strict_loads(evidence.manifest)
+        if (
+            evidence.policy_id != seal.policy_id
+            or sha256(evidence.manifest).hexdigest() != seal.run.manifest_sha
+            or manifest["code_ref"] != evidence.code_ref
+            or canonical_bytes(read_journal(seal.run, sources).entries)
+            != canonical_bytes(manifest["datasets"])
+        ):
+            raise SqlError(_REBUILD)
+        pair.reused = True
+        return snapshot
 
     def replay_run(
         self, scope: str, run_id: str, sources: Sources, *, settings: Settings, policies: PolicySet
@@ -493,8 +578,20 @@ class Snapshots(Plans):
         seal = _seal(Sources(self.store), run_id, optional=True, scope=scope)
         if seal is None:
             return None
-        bound = self._read_bound("SNP-" + seal.content_sha, seal, scope_key=scope)
-        return self._replay(bound, sources, settings, policies) if bound else None
+        pair = _paired.get()
+        if pair is not None and (
+            pair.validating
+            or pair.snapshot is not None
+            or not pair.matches(self, sources, settings, policies)
+        ):
+            pair = None
+        bound = self._read_bound("SNP-" + seal.content_sha, seal, scope_key=scope, pair=pair)
+        if bound is None:
+            return None
+        result = self._replay(bound, sources, settings, policies)
+        if pair is not None:
+            pair.snapshot, pair.seal = result, seal
+        return result
 
     def replay_verified(
         self, run_id: str, sources: Sources, code_ref: str, *, settings: Settings, policies: PolicySet

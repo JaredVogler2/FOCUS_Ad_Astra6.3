@@ -1,4 +1,4 @@
-"""One synthetic, SQL-backed shift cycle using a fresh restricted process per step.
+"""One synthetic, SQL-backed shift cycle with isolated processes for restricted roles.
 
 All roles use one monotonic timeline anchored to the fixture cut. Only the
 installer owns the disposable admin login. Each child gets its own short-lived
@@ -68,6 +68,26 @@ class _TimedSource(Pipeline):
         lease = super().claim_step(spec, row)
         self.after_claim = self.services.clock.now()
         return lease
+
+
+class _TimedPair(Pipeline):
+    """Split one scheduler process at the second step's lease attempt."""
+
+    def claim_step(self, spec, row):
+        if spec.name.startswith("validate_"):
+            self.validation_start = perf_counter_ns()
+            self.schedule_peak = peak_rss_mb()
+            (self.services.settings.runtime_dir / ("starting_" + spec.name)).touch()
+        return super().claim_step(spec, row)
+
+    def run_step(self, spec, row):
+        if not spec.name.startswith("validate_"):
+            return super().run_step(spec, row)
+        token = sweep_trial.current.set(None)
+        try:
+            return super().run_step(spec, row)
+        finally:
+            sweep_trial.current.reset(token)
 
 
 def _clock_basis(flow, acquired):
@@ -419,7 +439,8 @@ def _work(services, params, *, frames=None):
             "REQUEST_CHANGED",
         )
     measured = {}
-    runner = _TimedSource if step == "acquire_admit" else Pipeline
+    paired = params.get("through_validation", False)
+    runner = _TimedSource if step == "acquire_admit" else _TimedPair if paired else Pipeline
     flow = runner(
         services,
         request,
@@ -432,10 +453,18 @@ def _work(services, params, *, frames=None):
     )
     if step == "audit":
         return _audit(flow, params["fleet_counts"])
-    result = flow.run_role(step=step)
+    result = flow.run_role(step=step, through_validation=paired)
     if params.get("interrupt"):
         return _interrupted(flow, result)
     _require(result["status"] == "ok", result.get("code", "BENCHMARK_STEP_FAILED"))
+    if paired:
+        _require(
+            not replay
+            and result["completed"] == [step, step.replace("schedule_", "validate_")]
+            and result["verified_input_reused"] is True,
+            "PAIRED_REPLAY_MISMATCH",
+        )
+        return {"validation_start": flow.validation_start, "schedule_peak": flow.schedule_peak}
     _require(result["completed"] == ([] if replay else [step]), "STEP_REPLAY_MISMATCH")
     if replay:
         return {}
@@ -631,11 +660,17 @@ def execute(cfg, policies, stores, cutoff, certified_empty_names, *, runtime_lim
             payload = dict(base, step=step, runtime_dir=str(runtime), **extra)
             name = _ROLES.get(role, role)
 
+            def active_step():
+                second = label.replace("schedule_", "validate_")
+                if extra.get("through_validation") and (runtime / ("starting_" + second)).exists():
+                    return second
+                return label
+
             def observe(mb):
                 if mb > peaks.get(name, 0):
                     peaks[name] = mb
                     if progress:
-                        progress(stage=label, elapsed_ms=elapsed(), peak_rss_mb=peaks)
+                        progress(stage=active_step(), elapsed_ms=elapsed(), peak_rss_mb=peaks)
 
             timeout = None if runtime_limit is None else runtime_limit - (start - started) / 1e9
             try:
@@ -644,22 +679,40 @@ def execute(cfg, policies, stores, cutoff, certified_empty_names, *, runtime_lim
                 if progress:
                     now = elapsed()
                     detail = _interrupted_source(home, now) if label == "acquire_admit" else {}
-                    progress(stage=label, elapsed_ms=now, **detail)
+                    progress(stage=active_step(), elapsed_ms=now, **detail)
                 raise
+            end = perf_counter_ns()
             rss = out["peak_rss_mb"]
             peaks[name] = max(peaks.get(name, 0), rss)
             timings[label] = {
                 "role": role,
-                "wall_ms": (perf_counter_ns() - start) // 1_000_000,
-                "cumulative_ms": elapsed(),
+                "wall_ms": (end - start) // 1_000_000,
+                "cumulative_ms": (end - started) // 1_000_000,
                 "peak_rss_mb": rss,
             }
+            measured = {label: timings[label]["wall_ms"]}
+            if extra.get("through_validation") and "error" not in out:
+                boundary = out["data"].pop("validation_start")
+                before = out["data"].pop("schedule_peak")
+                _require(start <= boundary <= end and 0 < before <= rss)
+                second = label.replace("schedule_", "validate_")
+                first_ms = (boundary - start) // 1_000_000
+                second_ms = measured[label] - first_ms
+                _require(second_ms >= 0)
+                timings[second] = dict(timings[label], wall_ms=second_ms, process=label)
+                timings[label].update(
+                    wall_ms=first_ms,
+                    cumulative_ms=(boundary - started) // 1_000_000,
+                    peak_rss_mb=before,
+                    process=label,
+                )
+                measured = {label: first_ms, second: second_ms}
             if progress:
                 progress(
-                    stage=label,
+                    stage=active_step(),
                     elapsed_ms=elapsed(),
                     peak_rss_mb=peaks,
-                    stages_ms={label: timings[label]["wall_ms"]},
+                    stages_ms=measured,
                 )
             if label == "acquire_admit":
                 now = elapsed()
@@ -685,9 +738,10 @@ def execute(cfg, policies, stores, cutoff, certified_empty_names, *, runtime_lim
                 base.update(pipeline_id=source["pipeline_id"], request_sha=source["request_sha"])
                 if progress:
                     progress(stage=spec.name, fleet_counts=source["fleet_counts"])
-            else:
-                step_result = call(spec.role, spec.name)
-                if native and spec.name in ("schedule_executable", "schedule_forecast"):
+            elif not spec.name.startswith("validate_"):
+                paired = spec.name.startswith("schedule_")
+                step_result = call(spec.role, spec.name, through_validation=paired)
+                if native and paired:
                     purpose = spec.name.removeprefix("schedule_").upper()
                     counts = step_result["sweep_calls"]
                     acceleration["sweeps"][purpose] = counts
@@ -737,6 +791,7 @@ def execute(cfg, policies, stores, cutoff, certified_empty_names, *, runtime_lim
             **audit,
             "sample": sample,
             "synthetic": True,
+            "paired_input_reuse": True,
             "recovered": bool(interruption),
             "interruption": interruption,
             "same_key_replay": replay,

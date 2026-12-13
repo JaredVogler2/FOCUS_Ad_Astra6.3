@@ -7,6 +7,8 @@ from pathlib import Path
 import pytest
 import yaml
 
+from focus import pipeline_cli
+from focus.config import load_settings
 from focus.orchestration import EVALUATE_STEPS, PLAN_STEPS
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -14,6 +16,7 @@ WRAPPER = ROOT / "ops/pipeline_role.sh"
 LIVE = ROOT / ".github/workflows/live-pipeline.yml"
 GITLAB = yaml.safe_load((ROOT / ".gitlab-ci.yml").read_text())
 GITHUB = yaml.safe_load(LIVE.read_text())
+PAIRS = {"schedule": "executable", "forecast": "forecast"}
 
 
 def test_verification_uses_only_synthetic_data():
@@ -105,9 +108,17 @@ def test_nonproduction_requires_explicit_opt_in_and_role_boundaries():
             for before in gl["needs"]
         )
         assert "self-hosted" in gh["runs-on"] and gl["tags"][0] in gh["runs-on"]
-        for invocation in gl["script"]:
-            assert invocation in gh["steps"][-1]["run"]
-            step = invocation.removeprefix("bash ops/pipeline_role.sh ")
+        prefix = "bash ops/pipeline_role.sh "
+        assert gl["script"] == [
+            cmd for cmd in gh["steps"][-1]["run"].splitlines() if cmd.startswith(prefix)
+        ]
+        if name in PAIRS:
+            purpose = PAIRS[name]
+            assert gl["script"] == [f"{prefix}schedule_{purpose} --through-validation"]
+            steps = (f"schedule_{purpose}", f"validate_{purpose}")
+        else:
+            steps = [cmd.removeprefix(prefix) for cmd in gl["script"]]
+        for step in steps:
             assert step not in seen
             seen.add(step)
             role = roles[step]
@@ -125,9 +136,9 @@ def test_nonproduction_requires_explicit_opt_in_and_role_boundaries():
     assert GITLAB["late_risk"]["resource_group"] != GITLAB[".nonproduction"]["resource_group"]
 
 
-def _run(env, step="schedule_executable"):
+def _run(env, step="schedule_executable", *options):
     return subprocess.run(
-        ["/bin/bash", str(WRAPPER), step],
+        ["/bin/bash", str(WRAPPER), step, *options],
         check=False,
         env=env,
         capture_output=True,
@@ -177,8 +188,9 @@ def runner(tmp_path):
         ({"FOCUS_PIPELINE_PART": "evaluate"}, "STEP_PART_MISMATCH"),
     ],
 )
-def test_wrapper_fails_before_starting_process(runner, overrides, code):
-    result = _run(runner | overrides)
+@pytest.mark.parametrize("options", [(), ("--through-validation",)])
+def test_wrapper_fails_before_starting_process(runner, overrides, code, options):
+    result = _run(runner | overrides, "schedule_executable", *options)
     assert result.returncode == 1 and result.stderr.strip() == code
     assert not Path(runner["CAPTURE"]).exists()
 
@@ -196,7 +208,85 @@ def test_wrapper_invokes_only_assigned_step_and_preserves_key_across_retries(run
     )
 
 
-def test_wrapper_github_evaluation_allows_only_unavailable(runner):
+@pytest.mark.parametrize("purpose", PAIRS.values())
+def test_pair_uses_one_app_worker_and_preserves_single_step_recovery(runner, purpose):
+    for _ in range(2):
+        assert _run(runner, f"schedule_{purpose}", "--through-validation").returncode == 0
+    assert _run(runner, f"validate_{purpose}").returncode == 0
+    lines = Path(runner["CAPTURE"]).read_text().splitlines()
+    assert len(lines) == 9 and lines[:3] == lines[3:6]
+    assert lines[1] == lines[7] == "app -I -m focus.cli preflight --role app"
+    prefix = "app -I -m focus.cli pipeline --key gitlab-145 --part plan --role app --step "
+    assert lines[2] == prefix + f"schedule_{purpose} --through-validation"
+    assert lines[8] == prefix + f"validate_{purpose}"
+
+
+@pytest.mark.parametrize(
+    "args",
+    [
+        ("schedule_executable", "--step", "project_executable"),
+        ("schedule_forecast", "--through-validation", "--through-validation"),
+        ("schedule_executable", "--unknown"),
+        ("schedule_other", "--through-validation"),
+        ("validate_forecast", "--through-validation"),
+        ("late_risk", "--through-validation"),
+        ("stage_sql", "--through-validation"),
+        ("sign_accept_executable", "--through-validation"),
+    ],
+)
+def test_wrapper_refuses_any_other_pair_or_forwarded_option(runner, args):
+    result = _run(runner, *args)
+    assert result.returncode == 1 and result.stderr.strip() == "INVALID_ARGUMENTS"
+    assert not Path(runner["CAPTURE"]).exists()
+
+
+def test_cli_runs_the_requested_pair_then_replays_without_repeating_steps(tmp_path, monkeypatch):
+    def run(role, step, *options):
+        cfg = load_settings({"FOCUS_ROLE": role, "FOCUS_RUNTIME_DIR": str(tmp_path)})
+        monkeypatch.setattr(pipeline_cli, "load_settings", lambda: cfg)
+        result = pipeline_cli.command(
+            ["--key", "gate", "--part", "plan", "--role", role, "--step", step, *options]
+        )
+        assert result["status"] == "ok", result
+        return result
+
+    run("source", "acquire_admit", "--solver", "off", "--max-moves", "0")
+    for purpose in ("executable", "forecast"):
+        schedule, validate = f"schedule_{purpose}", f"validate_{purpose}"
+        pair = run("app", schedule, "--through-validation")
+        assert pair["completed"] == [schedule, validate]
+        assert run("app", schedule, "--through-validation")["replayed"]
+        assert run("app", validate)["replayed"]
+        if purpose == "executable":
+            run("stager", "stage_readback_executable")
+            run("signer", "sign_accept_executable")
+            assert run("app", "project_executable")["completed"] == ["project_executable"]
+
+
+def test_cli_rejects_out_of_scope_pairs_before_opening_the_store(monkeypatch):
+    cfg = load_settings({"FOCUS_ROLE": "app"})
+    monkeypatch.setattr(pipeline_cli, "load_settings", lambda: cfg)
+    monkeypatch.setattr(pipeline_cli, "fixture_store", lambda _: pytest.fail("store opened"))
+    args = ["--key", "gate", "--through-validation"]
+    invalid = {"status": "invalid", "code": "INVALID_ARGUMENTS"}
+    assert pipeline_cli.command(args) == invalid
+    for spec in PLAN_STEPS + EVALUATE_STEPS:
+        if spec.name not in ("schedule_executable", "schedule_forecast"):
+            assert pipeline_cli.command([*args, "--step", spec.name]) == invalid
+    start = [*args, "--step", "schedule_executable"]
+    for options in (
+        ["--part", "evaluate"],
+        ["--role", "all"],
+        ["--status"],
+        ["--late-risk-check"],
+        ["--reconcile-outbox"],
+    ):
+        assert pipeline_cli.command([*start, *options]) == invalid
+    monkeypatch.setattr(pipeline_cli, "load_settings", lambda: load_settings({"FOCUS_ROLE": "source"}))
+    assert pipeline_cli.command(start)["code"] == "ROLE_MISMATCH"
+
+
+def _github_runner(runner):
     runner = {k: v for k, v in runner.items() if not k.startswith(("CI_", "GITLAB_"))}
     runner.update(
         GITHUB_ACTIONS="true",
@@ -207,9 +297,31 @@ def test_wrapper_github_evaluation_allows_only_unavailable(runner):
         GITHUB_RUN_ID="476",
         GITHUB_SHA="c" * 40,
         GITHUB_OUTPUT=runner["CAPTURE"],
-        ASTRA_RUNNER_ROLE="evaluator",
-        FOCUS_PIPELINE_PART="evaluate",
     )
+    return runner
+
+
+@pytest.mark.parametrize("provider", ["github", "gitlab"])
+def test_validation_failure_stops_pair_and_preserves_provider_key(runner, provider):
+    if provider == "github":
+        runner = _github_runner(runner)
+    key = "github-476" if provider == "github" else "gitlab-145"
+    stub = Path(runner["PATH"]) / "python"
+    stub.write_text(
+        "#!/bin/bash\n"
+        'if [[ $* == *" pipeline "* ]]; then printf "%s\\n" "$*" >> "$CAPTURE"; exit 3; fi\n'
+    )
+    result = _run(runner, "schedule_forecast", "--through-validation")
+    assert result.returncode == 3 and not result.stdout
+    prefix = f"-I -m focus.cli pipeline --key {key} --part plan --role app --step "
+    assert Path(runner["CAPTURE"]).read_text().splitlines() == [
+        prefix + "schedule_forecast --through-validation"
+    ]
+
+
+def test_wrapper_github_evaluation_allows_only_unavailable(runner):
+    runner = _github_runner(runner)
+    runner.update(ASTRA_RUNNER_ROLE="evaluator", FOCUS_PIPELINE_PART="evaluate")
     stub = Path(runner["PATH"]) / "python"
     stub.write_text('#!/bin/bash\nif [[ $* == *" pipeline "* ]]; then exit "$RESULT"; fi\n')
     assert _run(runner | {"RESULT": "1"}, "evaluate").returncode == 1

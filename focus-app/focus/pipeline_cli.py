@@ -25,6 +25,7 @@ def _parse(argv):
         "--role", choices=sorted({"all"} | {s.role for s in PLAN_STEPS + EVALUATE_STEPS})
     )
     parser.add_argument("--step", choices=[s.name for s in PLAN_STEPS + EVALUATE_STEPS])
+    parser.add_argument("--through-validation", action="store_true")
     parser.add_argument("--planning", choices=("auto", "full", "repair"))
     parser.add_argument("--cutoff")
     parser.add_argument("--stage-receipt")
@@ -44,6 +45,8 @@ def _parse(argv):
         and not (args.status or args.late_risk_check)
         or args.step
         and (args.status or args.late_risk_check or args.reconcile_outbox or args.role == "all")
+        or args.through_validation
+        and (args.step not in ("schedule_executable", "schedule_forecast") or args.part == "evaluate")
         or args.accepted_by
         and args.role != "signer"
     ):
@@ -166,6 +169,8 @@ def _execute(cfg, args):
         raise SqlError("ROLE_MISMATCH")
     if cfg.mode == "live" and not args.status and not (cfg.ci_ref_protected and cfg.ci_code_ref):
         raise SqlError("UNPROTECTED_CODE_REF")
+    if args.through_validation and cfg.role != "app":
+        raise SqlError("ROLE_MISMATCH")
     store = fixture_store(cfg)
     if store is None:
         raise RepositoryUnavailable
@@ -202,6 +207,8 @@ def _execute(cfg, args):
         return {"status": "ok", "inserted": flow.late_risk_check()}
     if args.reconcile_outbox:
         return {"status": "ok", "inserted": flow.reconcile_outbox()}
+    if args.through_validation:
+        return flow.run_role(step=args.step, through_validation=True)
     return flow.run_role(step=args.step)
 
 
