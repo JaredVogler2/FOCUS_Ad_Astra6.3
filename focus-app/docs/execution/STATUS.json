@@ -5490,6 +5490,15 @@
         "docs/execution/DECISIONS.md",
         "docs/execution/PROGRESS.md",
         "docs/execution/STATUS.json",
+        "docs/execution/dashboard/README.md",
+        "docs/execution/dashboard/check.py",
+        "docs/execution/dashboard/game-browser.json",
+        "docs/execution/dashboard/game-mobile.png",
+        "docs/execution/dashboard/game.png",
+        "docs/execution/dashboard/game_data.py",
+        "docs/execution/dashboard/index.html",
+        "docs/execution/dashboard/recognition.png",
+        "docs/execution/dashboard/test_game_data.py",
         "docs/sql/00_SCHEMA_GUIDE.md",
         "docs/sql/01_source_web_app.md",
         "docs/sql/02_landing_supplemental_feeds.md",
@@ -5697,6 +5706,10 @@
         },
         {
           "cmd": "bash evidence/24/seed.sh --empty -- python -m pytest -q -s tests/integration/test_gridiron_evidence_sql.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python docs/execution/dashboard/check.py --screenshots <temporary directory>",
           "exit": 0
         }
       ],

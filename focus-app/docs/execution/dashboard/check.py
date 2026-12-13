@@ -632,6 +632,122 @@ def check_recognition(page, screenshots):
     }
 
 
+def check_game(page, screenshots):
+    if __package__:
+        from .game_data import archive
+    else:
+        from game_data import archive
+
+    data = archive()
+    assert json.loads(page.locator("#game-data").text_content()) == data
+    view = page.locator("#view")
+    side = view.locator(".game-right")
+    dialog = page.locator("dialog")
+    roles = page.locator("#chooser option").evaluate_all("items=>items.map(x=>x.value)")
+    for role in roles:
+        page.locator("#chooser").select_option(role)
+        allowed = role in ("director", "planner")
+        expect(view.locator(".game-shell")).to_have_count(0)
+        expect(page.locator("#mobile-nav option[value=game]")).to_have_count(0)
+        if allowed:
+            page.locator("#mobile-nav").select_option("recognition", force=True)
+            expect(view.locator("h1")).to_have_text("Team recognition")
+            click(page, "game-open")
+            expect(view.locator("h1")).to_have_text("Team game")
+            click(page, "game-close")
+        else:
+            page.evaluate("()=>{gameAction('game-open','');gameEvidence();gameGuide()}")
+            expect(dialog).not_to_be_visible()
+        assert page.evaluate("game===null")
+
+    page.locator("#chooser").select_option("director")
+    page.locator("#mobile-nav").select_option("recognition", force=True)
+    page.locator("#xp-team").select_option("PROD-B")
+    click(page, "game-open")
+    expect(view).to_contain_text("Game only")
+    expect(view).to_contain_text("No effect on production")
+    expect(view.locator(".game-weeks button")).to_have_count(8)
+    widths = (1440, 1200, 1060, 820, 790, 390, 320)
+    visits = 0
+    for width in widths:
+        page.set_viewport_size({"width": width, "height": 950})
+        for record in data["weeks"]:
+            week = record["week"]
+            click(page, "game-week", week)
+            if week == 8:
+                click(page, "game-revision", record["revision"])
+            expect(side).to_contain_text(record["iso_week"])
+            expect(side).to_contain_text("Revision " + str(record["revision"]))
+            expect(view.locator("button.game-row strong")).to_have_text(
+                [r["overall"] or "—" for r in record["teams"].values()]
+            )
+            assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), (
+                week,
+                width,
+            )
+            if week == 4:
+                expect(side).to_contain_text("No planned work")
+                expect(side).to_contain_text("84.6")
+            if week == 6:
+                expect(side).to_contain_text("One of ten team shifts")
+            if week == 7:
+                expect(side).to_contain_text("R1 failed")
+            if week in (4, 6, 7):
+                expect(side.locator(".game-fill")).to_have_count(0)
+            if week == 8:
+                expect(side).to_contain_text("29,790 → 29,850")
+                expect(side).to_contain_text("98.2 → 98.3")
+                expect(side).to_contain_text(
+                    "4 / 139 jobs" if record["revision"] == 1 else "4 / 140 jobs"
+                )
+            if screenshots and week == 8 and record["revision"] == 2 and width in (1440, 390):
+                page.evaluate("window.scrollTo(0,0)")
+                page.mouse.move(2, 500)
+                page.screenshot(path=screenshots / f"game-{width}.png", full_page=True)
+            if week in (4, 6, 7, 8):
+                click(page, "game-evidence")
+                expect(dialog).to_contain_text("Input checks")
+                expect(dialog.locator("code")).to_have_count(5)
+                expect(dialog).to_contain_text("Goal units")
+                assert dialog.evaluate("el=>el.scrollWidth<=el.clientWidth")
+                if week == 7:
+                    expect(dialog).to_contain_text("Failed")
+                if week == 6:
+                    expect(dialog).to_contain_text("Input unknown")
+                if week == 8:
+                    expect(dialog).to_contain_text("30,720")
+                    expect(dialog.locator(".updated")).to_contain_text("Credited to plan")
+                    m = record["teams"]["RIV"]["measures"]["PLAN_ADHERENCE"]
+                    dialog.locator(".game-receipt summary").first.click()
+                    expect(dialog.locator("code").first).to_have_text(m["digest"])
+                    assert dialog.evaluate("el=>el.scrollWidth<=el.clientWidth")
+                page.keyboard.press("Escape")
+            visits += 1
+        for code, row in data["weeks"][-1]["teams"].items():
+            click(page, "game-team", code)
+            expect(side.locator("h2")).to_have_text(row["name"] + " · Week 8")
+            if width <= 870:
+                expect(side).to_be_focused()
+                click(page, "game-top")
+                expect(view.locator(".game-row[aria-pressed=true]")).to_be_focused()
+    click(page, "game-help")
+    expect(dialog).to_contain_text("separate league")
+    page.keyboard.press("Escape")
+    click(page, "game-close")
+    expect(view.locator("#xp-team")).to_have_value("PROD-B")
+    expect(view.locator("tbody tr")).to_have_count(1)
+    click(page, "game-open")
+    page.locator("#chooser").select_option("mechanic")
+    assert page.evaluate("game===null")
+    return {
+        "roles": len(roles),
+        "teams": 6,
+        "weeks": 8,
+        "revisions": 9,
+        "revision_width_checks": visits,
+    }
+
+
 def run(*, screenshots=None):
     if screenshots:
         screenshots.mkdir(parents=True, exist_ok=True)
@@ -654,6 +770,7 @@ def run(*, screenshots=None):
         observation_teams = check_observation(page, screenshots)
         results = check_results(page, screenshots)
         recognition = check_recognition(page, screenshots)
+        game = check_game(page, screenshots)
         assert not errors, errors
         assert not remote, remote
         print(
@@ -664,6 +781,7 @@ def run(*, screenshots=None):
                     "observation_teams": observation_teams,
                     "shift_results": results,
                     "recognition": recognition,
+                    "game": game,
                     "history": timings,
                     "requests": len(remote),
                 }

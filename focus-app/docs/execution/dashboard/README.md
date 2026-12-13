@@ -1,6 +1,6 @@
 # FOCUS dashboard preview
 
-Open [index.html](index.html) in a browser that permits local HTML and JavaScript. The entire interactive design is in that one file. **Shift results**, **Recognition**, **Shift evidence** and **Fleet delivery** display archived outputs from synthetic runs. The other screens use separate illustrations. Viewing the file requires no sign-in, server, scheduler, external assets or database. Changes live in the current tab until reload or **Reset preview**. Keep real data out of the preview.
+Open [index.html](index.html) in a browser that permits local HTML and JavaScript. The entire interactive design is in that one file. **Shift results**, **Recognition**, **Team game**, **Shift evidence** and **Fleet delivery** display archived outputs from synthetic runs. The other screens use separate illustrations. Viewing the file requires no sign-in, server, scheduler, external assets or database. Changes live in the current tab until reload or **Reset preview**. Keep real data out of the preview.
 
 ![Building director's view showing the scope controls, work trend, primary causes and position breakdown](overview.png)
 
@@ -47,6 +47,30 @@ The [exporter](recognition_data.py) reads the scoped recognition report and chec
 .venv/bin/python docs/execution/dashboard/recognition_data.py --check
 .venv/bin/python -m pytest -q docs/execution/dashboard/test_recognition_data.py
 ```
+
+## Compare six fictional teams
+
+As **Building director** or **Planning & data**, open **Recognition → Team game**. This is a separate eight-week synthetic Flight League. The viewer reads the team archive only when you open it. Returning to recognition keeps your selected fleet and filters. The league cannot change production plans, shift results, XP, pay or work assignments. There are no individual players, leaderboards or live connections in this view.
+
+![The week 8 Riveters correction next to all six weekly team ratings](game.png)
+
+On [mobile](game-mobile.png), selecting a team jumps to its evidence. **Back to teams** returns to your selection. The eight weeks cover ISO weeks 33–40 of 2026. In the desktop history, gaps indicate missing ratings and hollow markers indicate a carryover.
+
+* **Week 4** shows Torque with no planned work. Its 84.6 rating carries forward from week 3. The archive has no new sample.
+* **Week 6** shows Volt with one unresolved team shift out of ten. The team rating stays unknown even though the recorded inputs pass six consistency checks.
+* **Week 7** shows Steel with a deliberate discrepancy between job minutes and team totals in the synthetic fixture. Check R1 fails and the viewer withholds the rating. Weeks with withheld ratings never serve as prior values.
+* **Week 8** opens on the revised Riveters result. Toggle **Original** and **Revised** to see an additional verified completion restore 60 minutes of credit. Expected minutes remain 30,720. The overall rating moves from 98.2 to 98.3.
+
+**Source receipts** shows nine fields in standard person-minutes, the six checks, four source row counts and five source digests. Quality and sequence use shares free from the recorded issue. **How ratings work** explains the relationship between the five measures and the game ratings. The reader displays stored ratings and formats the archived ratios without computing production results.
+
+The [team archive](../../../evidence/24/game.json) is generated from the Stage 24 fixture. The [offline exporter](game_data.py) accepts only the six synthetic teams, expected weekly states, and a fixed set of fields for this demonstration. Anyone with the HTML can inspect its embedded team data. The role switcher demonstrates visibility only. For a saved archive, run the following checks from the application folder. To refresh the demonstration, omit `--check` from both commands, then run the browser checks below.
+
+```sh
+.venv/bin/python -m evidence.24.game --check
+.venv/bin/python docs/execution/dashboard/game_data.py --check
+.venv/bin/python -m pytest -q docs/execution/dashboard/test_game_data.py
+```
+
 
 ## Compare work with a frozen shift
 
@@ -120,3 +144,5 @@ The [stage 21 check](../../../evidence/21/browser.json) exercised the archived o
 The [stage 22 check](../../../evidence/22/dashboard-browser.json) checked both result samples at seven widths from 320 to 1440 pixels, all 14 role menus, the four team records and the scoring explanation. The browser issued zero network requests. The history timings in this receipt apply only to the separate illustrative history loop.
 
 The [stage 23 check](../../../evidence/23/dashboard-browser.json) exercised both recognition samples across seven widths, all role menus, the 30 stored event values, team and event filters, keyboard dismissal and links to the matching shift results. Chromium issued no network requests.
+
+The [Stage 24 check](game-browser.json) exercised eight weeks with both revisions of week 8, six teams and all 14 role menus. It compared each team's overall rating with the saved archive across 63 revision and width combinations. It checked withholding, carryovers, correction details, source digests, mobile focus, return to recognition and role changes. Chromium issued zero network requests.
