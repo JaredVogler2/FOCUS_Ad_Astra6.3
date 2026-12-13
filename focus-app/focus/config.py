@@ -6,7 +6,7 @@ import os
 import re
 import secrets
 from collections.abc import Mapping
-from dataclasses import InitVar, dataclass, fields
+from dataclasses import InitVar, dataclass, field, fields
 from functools import cache
 from pathlib import Path
 from types import MappingProxyType
@@ -173,6 +173,7 @@ class Settings:
     obsolete_keys: tuple[str, ...]
     ci_code_ref: str | None
     ci_ref_protected: bool
+    role_configured: bool = field(default=True, compare=False)
 
     def __post_init__(self):
         # Fixture orchestrators derive per-worker settings with dataclasses.replace.
@@ -201,6 +202,7 @@ _DERIVED = {
     "obsolete_keys",
     "ci_code_ref",
     "ci_ref_protected",
+    "role_configured",
 }
 ALLOWED_SETTINGS = frozenset(
     f"FOCUS_{field.name.upper()}" for field in fields(Settings) if field.name not in _DERIVED
@@ -550,6 +552,7 @@ def load_settings(
         mode=mode,
         env=choice("ENV", "", ("test", "ci")) if "ENV" in raw else None,
         role=role,
+        role_configured="ROLE" in raw,
         app_root=root,
         bind=raw.get("BIND", "0.0.0.0" if platform == "tanzu" else "127.0.0.1"),
         port=integer("PORT", 5055, 1, 65535),

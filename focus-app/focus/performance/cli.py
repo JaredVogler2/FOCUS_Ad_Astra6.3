@@ -1,6 +1,5 @@
 """Synthetic observation commands. Service roles and scope come from settings."""
 
-import os
 from dataclasses import replace
 
 from focus.clock import FixedClock
@@ -35,7 +34,7 @@ def _execute(argv, command):
         raise InvalidArguments
     # Support the documented standalone fixture demo. An explicitly bound
     # principal, SQL connection or live invocation never gains an evaluator role.
-    if cfg.mode == "fixture" and not cfg.sql_configured and "FOCUS_ROLE" not in os.environ:
+    if cfg.mode == "fixture" and not cfg.sql_configured and not cfg.role_configured:
         cfg = replace(cfg, role="evaluator")
     if cfg.role != "evaluator":
         return {"status": "error", "code": "ROLE_MISMATCH"}
