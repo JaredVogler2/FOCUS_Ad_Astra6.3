@@ -6856,6 +6856,10 @@
         "evidence/30/outgoing/README.md",
         "evidence/30/outgoing/compare.py",
         "evidence/30/outgoing/results.json",
+        "evidence/30/page_speed/README.md",
+        "evidence/30/page_speed/compare.py",
+        "evidence/30/page_speed/generated.json",
+        "evidence/30/page_speed/snapshot.json",
         "evidence/30/placement/README.md",
         "evidence/30/placement/compare.py",
         "evidence/30/placement/results.json",
@@ -6872,13 +6876,19 @@
         "evidence/30/production/50/admitted.json",
         "evidence/30/production/50/python.failure.json",
         "evidence/30/production/50/python.failure.md",
+        "evidence/30/production/50/replay.json",
         "evidence/30/projections/compare.py",
         "evidence/30/projections/results.json",
         "evidence/30/quality/README.md",
         "evidence/30/quality/compare.py",
         "evidence/30/quality/pair.json",
+        "evidence/30/reader_speed/README.md",
+        "evidence/30/reader_speed/compare.py",
+        "evidence/30/reader_speed/results.json",
         "evidence/30/restore/README.md",
         "evidence/30/restore/compare.py",
+        "evidence/30/restore/fleet.json",
+        "evidence/30/restore/fleet.py",
         "evidence/30/restore/results.json",
         "evidence/30/reuse/README.md",
         "evidence/30/reuse/compare.py",
@@ -6889,6 +6899,11 @@
         "evidence/30/rows/duplicates-before.json",
         "evidence/30/rows/unique-after.json",
         "evidence/30/rows/unique-before.json",
+        "evidence/30/saturated/README.md",
+        "evidence/30/saturated/compare.py",
+        "evidence/30/saturated/plans.json",
+        "evidence/30/saturated/plans.py",
+        "evidence/30/saturated/results.json",
         "evidence/30/scoring_lab/DECISION_REPORT.md",
         "evidence/30/scoring_lab/README.md",
         "evidence/30/scoring_lab/axioms/AXIOMS.md",
@@ -7044,6 +7059,7 @@
         "tests/integration/test_dense_staging.py",
         "tests/integration/test_fleet_simulation.py",
         "tests/integration/test_graph_publication.py",
+        "tests/integration/test_line_precedence_decoder.py",
         "tests/integration/test_no_artifact_decode.py",
         "tests/integration/test_performance_obligations.py",
         "tests/integration/test_pipeline_ci.py",
@@ -7081,12 +7097,14 @@
         "tests/unit/test_crew_probe_reuse.py",
         "tests/unit/test_dense_fixture_pages.py",
         "tests/unit/test_dense_projection_stream.py",
+        "tests/unit/test_dense_reader_speed.py",
         "tests/unit/test_dense_snapshot.py",
         "tests/unit/test_engine_graph_memory.py",
         "tests/unit/test_exact_duty_insert.py",
         "tests/unit/test_exact_placement_reuse.py",
         "tests/unit/test_exact_shortcuts.py",
         "tests/unit/test_fixture_gzip.py",
+        "tests/unit/test_fixture_page_speed.py",
         "tests/unit/test_floor_experiment.py",
         "tests/unit/test_fullscale_fixture.py",
         "tests/unit/test_hydration_pooling.py",
@@ -7102,6 +7120,7 @@
         "tests/unit/test_projection_memory.py",
         "tests/unit/test_projection_rehearsal.py",
         "tests/unit/test_quality_exact.py",
+        "tests/unit/test_saturated_slots.py",
         "tests/unit/test_shared_digests.py",
         "tests/unit/test_slot_empty_sweep.py",
         "tests/unit/test_snapshot_projection_bulk.py",
@@ -7482,6 +7501,55 @@
           "observed": "12 specific checks and 242 combined including optional wheel passed after correcting import and bounded test double.",
           "evidence": "evidence/30/REPORT.md",
           "pass": true
+        },
+        {
+          "case": "Verified 375k source replay",
+          "expected": "recover the complete inventory, graph and stored projection digest",
+          "observed": "Full sealed synthetic source passed, all 375,000 jobs and 1,194,604 edges. 2,974.459 seconds before scheduling exceeds 900 seconds.",
+          "evidence": "evidence/30/production/50/replay.json",
+          "pass": true
+        },
+        {
+          "case": "Model 9 exact FS boundary",
+          "expected": "allow equality and reject a one-minute overlap",
+          "observed": "Executable and forecast with models 9 and 10 passed at 00:15 and failed at 00:14 as expected. One line held independently.",
+          "evidence": "tests/integration/test_line_precedence_decoder.py",
+          "pass": true
+        },
+        {
+          "case": "GitLab synthetic producer",
+          "expected": "no ODBC or database needed",
+          "observed": "Both job scripts passed locally with pinned synthetic exchange and independently supplied synthetic confirmation.",
+          "evidence": "evidence/30/pnet_reuse/README.md",
+          "pass": true
+        },
+        {
+          "case": "Projected page and canonical checks",
+          "expected": "preserve exact rows, hashes and rejection behavior",
+          "observed": "Fleet sample median CPU -21.5%, generated verification -5.47%. Generated read-only timing +14.3%.",
+          "evidence": "evidence/30/page_speed/README.md",
+          "pass": true
+        },
+        {
+          "case": "Dense reader",
+          "expected": "preserve canonical and malformed checks",
+          "observed": "11.89% lower median CPU and valid UTF-8 across frame boundaries.",
+          "evidence": "evidence/30/reader_speed/README.md",
+          "pass": true
+        },
+        {
+          "case": "Activation cap",
+          "expected": "preserve possible starts and full plans",
+          "observed": "2,000 candidate vectors and two 15,000-job plan/proof results matched. No violations or skipped checks.",
+          "evidence": "evidence/30/saturated/plans.json",
+          "pass": true
+        },
+        {
+          "case": "Rust dictionary operations",
+          "expected": "exact fleet frame round trip",
+          "observed": "47/47 exact V2 bytes after V3 restore. All three SHA-256 values matched, 127.938 s total elapsed.",
+          "evidence": "evidence/30/restore/fleet.json",
+          "pass": true
         }
       ],
       "commands": [
@@ -7756,6 +7824,26 @@
         {
           "cmd": "pytest -q tests/unit/test_mixed_duty_insert.py",
           "exit": 0
+        },
+        {
+          "cmd": "PYTHONPATH=/tmp/focus-nativerestore:. python -m pytest -q --tb=short tests/integration/test_{pipeline_ci,line_precedence_decoder,plan_wire,dense_staging,schedule_budget}.py tests/unit/test_{line_precedence,pnet_export,pnet_generation,fixture_page_speed,dense_reader_speed,dense_fixture_pages,dense_snapshot,shared_digests,domain_purity,projections,saturated_slots,exact_placement_reuse,outgoing_transfer,slot_reuse,ledger_properties,crew_selection,mixed_duty_insert}.py tests/native",
+          "exit": 0
+        },
+        {
+          "cmd": "pytest -q tests/integration/test_line_precedence_decoder.py tests/integration/test_pipeline_ci.py tests/unit/test_line_precedence.py",
+          "exit": 0
+        },
+        {
+          "cmd": "PYTHONHASHSEED=42 python -B -m evidence.30.saturated.plans",
+          "exit": 0
+        },
+        {
+          "cmd": "python -B -m evidence.30.restore.fleet /tmp/measure30/50",
+          "exit": 0
+        },
+        {
+          "cmd": "ruff check . && python tools/check_imports.py",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -7778,6 +7866,7 @@
         "evidence/30/native/PLANS.md",
         "evidence/30/native/SWEEP.md",
         "evidence/30/outgoing/",
+        "evidence/30/page_speed/",
         "evidence/30/pipeline-1/1/python.json",
         "evidence/30/placement/",
         "evidence/30/pnet_export/",
@@ -7786,12 +7875,16 @@
         "evidence/30/production/5/",
         "evidence/30/production/50/",
         "evidence/30/production/50/admitted.json",
+        "evidence/30/production/50/replay.json",
         "evidence/30/projection/",
         "evidence/30/projections/",
         "evidence/30/quality/",
+        "evidence/30/reader_speed/",
         "evidence/30/restore/",
+        "evidence/30/restore/fleet.json",
         "evidence/30/reuse/",
         "evidence/30/rows/",
+        "evidence/30/saturated/",
         "evidence/30/scoring_lab/README.md",
         "evidence/30/scoring_lab/reduced-smoke/",
         "evidence/30/simulation/trial.json",

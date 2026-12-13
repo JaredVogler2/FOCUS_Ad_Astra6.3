@@ -36,6 +36,8 @@ An isolated [Rust start-time sweep](../../evidence/30/native/SWEEP.md) now combi
 
 The [protocol 3 restore trial](../../evidence/30/restore/README.md) verifies the packed stream, all dictionary ordinals, unique keys and complete expansion under the same limits as the Python reference. On two V3 frames together, including the Python outer checks, process CPU fell from 4.571 to 2.666 seconds. CI requires the additional export. The kernel is still isolated. These sampled blocks do not qualify native dispatch.
 
+The [fleet-scale transport comparison](../../evidence/30/restore/README.md#all-47-fleet-frames) passed all 47 frames. Both dictionary operations required the installed Rust extension. The test compared complete V2 bytes and the V2, V3 and logical hashes. Its 127.938 s includes conversion and repacking. It does not test scheduler dispatch or production access.
+
 ## Reproduction
 
 From the application directory, in a disposable Python environment with the project dependencies, use a Rust toolchain with rustfmt and Clippy. Cache packages in a build environment. Run the Python fallback checks before installing the optional wheel.

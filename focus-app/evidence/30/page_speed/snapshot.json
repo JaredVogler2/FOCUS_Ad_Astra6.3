@@ -1,0 +1,232 @@
+{
+  "address_limit": 501760000,
+  "canonical_bytes_verified": true,
+  "control": {
+    "fixture_pages": "22c3bb9fd8abffccddeedb4bc1d04316cc83f6871701a3254f4515005479bf33",
+    "projections": "19000f9f391b85583a7d492cf8293bf2f899f9e7b70b74690bd64e673e36854d"
+  },
+  "first_variant_in_timed_pairs": "control",
+  "origin": {
+    "jobs": 375000,
+    "kind": "synthetic_snapshot",
+    "page_bytes": 3391884349,
+    "pages": 14381,
+    "revision": "ecaad2727745c2b8bfb99aa8cd18e9b1af8318bc6c4db6d65e9424aa9f4e28ad"
+  },
+  "page_read_and_manifest": {
+    "candidate_cpu_wins": 10,
+    "cpu_ns": {
+      "candidate": [
+        322901601,
+        305803649,
+        325275978,
+        266584557,
+        270184375,
+        318999168,
+        262496867,
+        307003938,
+        269146039,
+        269169847
+      ],
+      "control": [
+        435048877,
+        369234493,
+        354764145,
+        360387412,
+        388697642,
+        356121975,
+        364467855,
+        373588099,
+        338611522,
+        428385333
+      ]
+    },
+    "median_cpu_ns": {
+      "candidate": 287994012.0,
+      "control": 366851174.0
+    },
+    "median_wall_ns": {
+      "candidate": 348704111.0,
+      "control": 489190164.5
+    },
+    "wall_ns": {
+      "candidate": [
+        355959851,
+        376940922,
+        370204181,
+        341448371,
+        325731935,
+        505279892,
+        320228150,
+        412185326,
+        325481955,
+        322973546
+      ],
+      "control": [
+        500887817,
+        570943310,
+        475556434,
+        423015483,
+        497590531,
+        484808490,
+        488821901,
+        489558428,
+        442900356,
+        523550374
+      ]
+    }
+  },
+  "page_read_only": {
+    "candidate_cpu_wins": 9,
+    "cpu_ns": {
+      "candidate": [
+        153801764,
+        165358692,
+        197081257,
+        223274843,
+        192186697,
+        323193261,
+        149829648,
+        129154522,
+        136366933,
+        131019792
+      ],
+      "control": [
+        221527101,
+        253789951,
+        255053291,
+        345159587,
+        293297824,
+        195489639,
+        474489878,
+        210833741,
+        229578693,
+        211297529
+      ]
+    },
+    "median_cpu_ns": {
+      "candidate": 159580228.0,
+      "control": 241684322.0
+    },
+    "median_wall_ns": {
+      "candidate": 221210942.5,
+      "control": 326381495.0
+    },
+    "wall_ns": {
+      "candidate": [
+        216764989,
+        234595211,
+        255191108,
+        261380925,
+        225656896,
+        408104342,
+        191169302,
+        147181881,
+        151152104,
+        168340579
+      ],
+      "control": [
+        392419620,
+        333721404,
+        319041586,
+        386285301,
+        376032125,
+        247719567,
+        593653475,
+        270841675,
+        295260851,
+        276021028
+      ]
+    }
+  },
+  "pairs": 10,
+  "peak_rss_kib": 46384,
+  "prepare_sql_rows_for_writer_only": {
+    "candidate_cpu_wins": 9,
+    "cpu_ns": {
+      "candidate": [
+        85079833,
+        81436190,
+        79492175,
+        80400129,
+        84439471,
+        78515665,
+        78570760,
+        136548974,
+        89839644,
+        86516475
+      ],
+      "control": [
+        97040463,
+        105958173,
+        104901558,
+        105982822,
+        103131608,
+        107107916,
+        105368277,
+        114586239,
+        195196589,
+        114002243
+      ]
+    },
+    "median_cpu_ns": {
+      "candidate": 82937830.5,
+      "control": 105970497.5
+    },
+    "median_wall_ns": {
+      "candidate": 104906523.0,
+      "control": 129535645.5
+    },
+    "wall_ns": {
+      "candidate": [
+        103814927,
+        175179249,
+        148875611,
+        99093933,
+        103090293,
+        97197884,
+        115317498,
+        251239266,
+        104517708,
+        105295338
+      ],
+      "control": [
+        119713009,
+        187801712,
+        131106060,
+        124691363,
+        121820463,
+        146054798,
+        127965231,
+        137247766,
+        256530187,
+        124723228
+      ]
+    }
+  },
+  "python": "3.12.14",
+  "sample_bytes": 6049991,
+  "sample_index_sha256": "15b8f4d85a37069810bed6aaa5ce2701203d2695ef89f4f26dd6da881f1f87f3",
+  "sample_manifest_sha256": "fbdd2e3b49e2c79aa7b6911534e447460b4bc2ad7f2635706e2ebc56dc103222",
+  "sample_page_count": 28,
+  "sample_rows": 7168,
+  "sources": {
+    "evidence/30/page_speed/compare.py": "20871b4fd2e3eb74210cae6a31a22f7b33b2bd2fcd5ab34bd5b2f8161f828d9a",
+    "focus/codec.py": "fbfd0b01a01a9dbe541b83f65d15b1a3fc3f66d3d2130d0d12016c3ab122f263",
+    "focus/data/fixture_display.py": "6d8f2de2c7e1ade3770d9916900747d8732a2c36c85e90bd6fc789c45d59671a",
+    "focus/data/fixture_pages.py": "c7cdcde22f97e7fd3bcbcee71875672ba1b4165d96ad867ef95b44143e3687ff",
+    "focus/data/fixture_store.py": "d98544ef86bcfae9e1a7ccc84b54747e043bf4ff89560ebab341d8f4908a2b11",
+    "focus/data/projections.py": "0980f4878ede6a00960863cae44a5d729ba5e92db1d1256f49339bbc11960cc7",
+    "focus/data/sql.py": "37de7d95e36faa52fec21acf409be29b2ecc9998cd49c9b54b788900a025e3d4"
+  },
+  "synthetic": true,
+  "table_names": [
+    "focus.SnapshotEdge",
+    "focus.SnapshotJob",
+    "focus.SnapshotJobRequirement",
+    "focus.SnapshotPhase",
+    "focus.SnapshotPoolMember",
+    "focus.SnapshotReworkLink",
+    "focus.SnapshotRoleDemand"
+  ]
+}

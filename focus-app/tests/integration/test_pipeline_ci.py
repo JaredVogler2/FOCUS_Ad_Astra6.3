@@ -48,6 +48,36 @@ def test_verification_uses_only_synthetic_data():
         assert parent.read_bytes() == LIVE.read_bytes()
 
 
+def test_dependency_producer_smoke_uses_fixed_local_inputs(tmp_path):
+    import json
+    import os
+    import sys
+
+    job = GITLAB["producer_imports"]
+    assert job["extends"] == ".verification"
+    script = job["script"][-1]
+    assert "--query" not in script and "--input-jsonl evidence/30/pnet_export/pairs.jsonl" in script
+    assert "--confirmation evidence/30/pnet_reuse/confirmation.json" in script
+    result = subprocess.run(
+        ["sh", "-ec", script],
+        cwd=ROOT,
+        capture_output=True,
+        check=True,
+        timeout=30,
+        env={
+            "PATH": str(Path(sys.executable).parent) + os.pathsep + os.environ["PATH"],
+            "TMPDIR": str(tmp_path),
+        },
+    )
+    exported, prepared, checked = map(json.loads, result.stdout.splitlines())
+    assert exported["rows"] == 4 and prepared["binding_sha"] in script
+    assert prepared["approved_stage_receipt"] is checked["approved_stage_receipt"] is False
+    marker = checked["pnet_generation"]
+    assert marker["content_sha"] == exported["content_sha"]
+    assert marker["manifest_sha"] == exported["manifest_sha"]
+    assert marker["confirmed_at_utc"] == "2026-10-26T17:40:00Z"
+
+
 def test_nonproduction_requires_explicit_opt_in_and_role_boundaries():
     assert set(GITHUB["on"]) == {"workflow_dispatch"}
     assert GITHUB["permissions"] == {"contents": "read"}

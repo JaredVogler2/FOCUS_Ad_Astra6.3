@@ -228,7 +228,12 @@ def _pieces(source):
     decoder = codecs.getincrementaldecoder("utf-8")()
     for raw in source:
         for start in range(0, len(raw), _READ):
-            yield decoder.decode(raw[start : start + _READ])
+            # A frame can end with only the leading bytes of a code point.
+            # The decoder buffers them until the next piece. An empty result
+            # here is not the end of the text stream.
+            if text := decoder.decode(raw[start : start + _READ]):
+                yield text
+                del text
         del raw
     yield decoder.decode(b"", final=True)
 
@@ -244,7 +249,8 @@ class _Reader:
     item_limit = None
 
     def __init__(self, wire, keep, batch, *, source=None):
-        self.decoder = json.JSONDecoder(
+        self.decoder = json.JSONDecoder(parse_float=_reject_float, parse_constant=_reject_constant)
+        self.strict = json.JSONDecoder(
             object_pairs_hook=_unique, parse_float=_reject_float, parse_constant=_reject_constant
         )
         self.chunks = iter(_pieces(blocks(wire) if source is None else source))
@@ -267,10 +273,27 @@ class _Reader:
         return self.data[self.i]
 
     def _value(self):
-        # raw_decode can succeed on a partial number at EOF. Require a delimiter.
+        # A repeated key, including one spelled with an escape, cannot survive
+        # byte-for-byte canonical re-encoding. Avoid building pairs and a second
+        # dict for each nested object on the common, complete canonical path.
+        try:
+            item, end = self.decoder.raw_decode(self.data, self.i)
+            if (
+                end < len(self.data)
+                and end - self.i <= _MAX_ROW
+                and encode_plain(item) == self.data[self.i : end].encode()
+            ):
+                self.i = end
+                return item
+        except (ValueError, RecursionError, OverflowError):
+            pass
+        # Replay the original strict parse before requesting more input. A
+        # duplicate can precede a float, size limit or corrupt following block.
+        # Release the speculative tree before constructing another.
+        item = None
         while True:
             try:
-                item, end = self.decoder.raw_decode(self.data, self.i)
+                item, end = self.strict.raw_decode(self.data, self.i)
             except json.JSONDecodeError:
                 end = None
             if end is not None and end < len(self.data):

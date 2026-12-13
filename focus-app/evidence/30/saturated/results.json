@@ -1,0 +1,256 @@
+{
+  "address_space_limit": 524288000,
+  "base": "b402d180621e0eb8a5f47f1d29d48d8e3817bcb9",
+  "baseline_slots_sha256": "80f0d1d6d557131b483edd18bc3c4e9d21a7fb5ef3760c1872afc9ececa4e359",
+  "cap": 8,
+  "cases": [
+    {
+      "active": 0,
+      "after": {
+        "cpu_us": [
+          71395,
+          40620,
+          40126,
+          42729,
+          42234
+        ],
+        "free_lookups": 5000,
+        "median_cpu_us": 42234,
+        "median_wall_us": 42266,
+        "wall_us": [
+          71485,
+          40619,
+          40123,
+          43572,
+          42266
+        ]
+      },
+      "before": {
+        "cpu_us": [
+          57086,
+          81210,
+          119026,
+          38521,
+          37517
+        ],
+        "free_lookups": 5000,
+        "median_cpu_us": 57086,
+        "median_wall_us": 57064,
+        "wall_us": [
+          57064,
+          81663,
+          119029,
+          38520,
+          37517
+        ]
+      },
+      "matched_sha256": "86835f9d502aaa7a09ea99535ffbc6cd07fef46dc0c6bf4faea3474c233b9398",
+      "nonempty": 500,
+      "packed": 0,
+      "start_vectors": 500,
+      "starts": 184535
+    },
+    {
+      "active": 8,
+      "after": {
+        "cpu_us": [
+          49358,
+          83706,
+          109011,
+          40833,
+          39075
+        ],
+        "free_lookups": 4000,
+        "median_cpu_us": 49358,
+        "median_wall_us": 49356,
+        "wall_us": [
+          49356,
+          84443,
+          112676,
+          40833,
+          39074
+        ]
+      },
+      "before": {
+        "cpu_us": [
+          39557,
+          117262,
+          191468,
+          40907,
+          36104
+        ],
+        "free_lookups": 4000,
+        "median_cpu_us": 40907,
+        "median_wall_us": 40906,
+        "wall_us": [
+          39556,
+          118910,
+          191886,
+          40906,
+          36103
+        ]
+      },
+      "matched_sha256": "647373a91a7976089cd5483b0b309a751ebe1253423e2c1cb00d5647cffc7c0d",
+      "nonempty": 500,
+      "packed": 0,
+      "start_vectors": 500,
+      "starts": 162350
+    },
+    {
+      "active": 8,
+      "after": {
+        "cpu_us": [
+          34940,
+          33214,
+          39615,
+          44497,
+          28349
+        ],
+        "free_lookups": 1900,
+        "median_cpu_us": 34940,
+        "median_wall_us": 34940,
+        "wall_us": [
+          34940,
+          33221,
+          39617,
+          44813,
+          28349
+        ]
+      },
+      "before": {
+        "cpu_us": [
+          56001,
+          52541,
+          60617,
+          77648,
+          52983
+        ],
+        "free_lookups": 4000,
+        "median_cpu_us": 56001,
+        "median_wall_us": 55998,
+        "wall_us": [
+          55998,
+          52539,
+          60624,
+          77645,
+          53063
+        ]
+      },
+      "matched_sha256": "c8011d1bb8575334bb0898b91b1715998f1e9293355898dd6592873fdfc24aa7",
+      "nonempty": 500,
+      "packed": 6,
+      "start_vectors": 500,
+      "starts": 161900
+    },
+    {
+      "active": 8,
+      "after": {
+        "cpu_us": [
+          14432,
+          14433,
+          13845,
+          14225,
+          15416
+        ],
+        "free_lookups": 1200,
+        "median_cpu_us": 14432,
+        "median_wall_us": 14433,
+        "wall_us": [
+          14433,
+          14434,
+          13868,
+          14226,
+          15417
+        ]
+      },
+      "before": {
+        "cpu_us": [
+          36778,
+          95484,
+          36770,
+          40310,
+          38660
+        ],
+        "free_lookups": 4000,
+        "median_cpu_us": 38660,
+        "median_wall_us": 38659,
+        "wall_us": [
+          36779,
+          95933,
+          37583,
+          40311,
+          38659
+        ]
+      },
+      "matched_sha256": "f4cacddcc93997b93e61334bd2116e62b4386982c212b141c82fc7aee939804b",
+      "nonempty": 62,
+      "packed": 8,
+      "start_vectors": 500,
+      "starts": 278
+    }
+  ],
+  "commit": "b402d180621e0eb8a5f47f1d29d48d8e3817bcb9",
+  "dirty": true,
+  "durations": [
+    10,
+    20,
+    30,
+    35,
+    40,
+    45,
+    50,
+    55,
+    60,
+    100
+  ],
+  "hardware": {
+    "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "packages": {
+      "Flask": "3.1.3",
+      "Jinja2": "3.1.6",
+      "MarkupSafe": "3.0.4",
+      "PyYAML": "6.0.4",
+      "Pygments": "2.21.0",
+      "Werkzeug": "3.1.9",
+      "blinker": "1.9.0",
+      "click": "8.5.1",
+      "greenlet": "3.5.6",
+      "hypothesis": "6.173.2",
+      "iniconfig": "2.3.1",
+      "itsdangerous": "2.2.0",
+      "ortools": null,
+      "packaging": "26.4",
+      "playwright": "1.66.0",
+      "pluggy": "1.7.0",
+      "pycryptodome": "4.7.0",
+      "pymssql": "2.4.7",
+      "pytest": "9.2.0",
+      "ruff": "0.17.7",
+      "sortedcontainers": "2.4.0",
+      "teradatasql": "20.0.0.76",
+      "tzdata": "2026.6",
+      "waitress": "3.0.2"
+    },
+    "packages_sha": "1a7fcbf8ea90d24dbe90bd4aaa1ce4d9aff8ecc7a57d066c1dcd0c117f9bf15d",
+    "python": "3.12.14",
+    "ram_bytes": 17179869184,
+    "ram_gb": 16,
+    "vcpu": 4
+  },
+  "lines": 50,
+  "peak_rss_kib": 65300,
+  "people": 10,
+  "policy_sha": "632cbba60565bea856d166b912e199bcb1ca6de807977a1fbded61ddfe60c7da",
+  "scope": "Synthetic _possible only. No crew probes, schedule, validation or publication.",
+  "source_sha": "621d941af090a36baa98eee44929f297aff85ee8164c775945b3e4e3fbe129d4",
+  "source_sha256": {
+    "evidence/30/saturated/compare.py": "b349cbc3ec3e92d11e5fb3e82752938bd39ee672ad562a9ee4a9d91add5d5d36",
+    "focus/calendar.py": "58500e934762c70e5bdd6b36dcb06639751059f6dceb262b44bc7b675880387d",
+    "focus/engine/ledger.py": "301985aa73e6d18dcbcb36f710f686a121289eb2efc9dbaba21f57d7fbda62e3",
+    "focus/engine/max/optimizer/slots.py": "01fbcf4ee8ca6b58711cd6b225f963f300bf087298fb872cdfc092964c03b523",
+    "focus/engine/travel.py": "f0005ac559717d906a7e1f60b8274f5dbe5c0b348958761b483115cf0ef41b2b",
+    "tests/unit/test_outgoing_transfer.py": "4c974841f976185038b1baf41ba869f322171e01e8cd1d610fd8527d78e4de7d",
+    "tests/unit/test_saturated_slots.py": "95138ef8c6f04260a2810e0d6c8ce2c1c29c8edc2f3d8f69a8521365040c50f3"
+  }
+}

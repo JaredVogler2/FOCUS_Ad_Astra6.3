@@ -459,6 +459,19 @@ def _normalize(column):
     """Convert typed input and fixture JSON to one lossless SQL value."""
     validate = _converter(column)
     kind = column.sql_type.partition("(")[0]
+    if kind in {"char", "varchar", "nchar", "nvarchar", "bit", "tinyint", "smallint", "int", "bigint"}:
+        # These SQL validators check type, length or range and return the
+        # original scalar. No temporal, decimal or identifier conversion.
+        nullable = column.nullable
+
+        def scalar(value, from_sql=False):
+            if value is None:
+                if not nullable:
+                    raise SqlError("REQUIRED_VALUE_MISSING")
+                return None
+            return validate(value)
+
+        return scalar
     scale = int(column.sql_type.split(",")[1][:-1]) if kind == "decimal" else None
     wall = kind == "datetime2" and column.name.endswith("Local")
 
@@ -502,12 +515,12 @@ def _column_names(table):
 
 
 def _typed(table, row, snapshot_id=None):
-    names, convert = _layout(table)
+    columns = _manifest_layout(table)[0]
     if not row.keys() <= _column_names(table):
         raise SqlError("COLUMN_NOT_ALLOWLISTED")
     if snapshot_id is not None and row.get("SnapshotId") != snapshot_id:
         raise SqlError(_MISMATCH)
-    return {name: cast(row.get(name)) for name, cast in zip(names, convert, strict=True)}
+    return {name: cast(row.get(name)) for name, cast in columns}
 
 
 @cache

@@ -7,17 +7,20 @@ typed order across page boundaries without sorting a second tree of dictionaries
 
 from __future__ import annotations
 
+import json
 from collections.abc import Mapping
 from hashlib import sha256
+from threading import local
 from types import MappingProxyType
 from typing import NamedTuple
 
-from focus.codec import encode_plain, require_hashes, strict_loads
+from focus.codec import _reject_constant, _reject_float, encode_plain, require_hashes, strict_loads
 from focus.data.connection import SqlError
 from focus.data.fixture_display import _PAGE_LIMIT, _pages
 from focus.ids import require_id
 
 _TAG = "projection_pages"
+_decoders = local()
 
 
 def _require(ok):
@@ -29,6 +32,28 @@ class _Page(NamedTuple):
     sha: str
     bytes: int
     count: int
+
+
+def _checked_batch(raw, count, sid):
+    # Most SQL projections are flat ASCII dictionaries. Re-encoding the
+    # complete decoded page before exposing a row detects duplicate keys
+    # (a dict cannot reproduce them), whitespace, order and escaped aliases.
+    # Use the general decoder for Unicode and nested fields, preserving its
+    # recursive checks. In a canonical object a container value necessarily
+    # starts with one of these two sequences after its field name.
+    if raw.isascii() and b'":[' not in raw and b'":{' not in raw:
+        decoder = getattr(_decoders, "decoder", None)
+        if decoder is None:
+            decoder = _decoders.decoder = json.JSONDecoder(
+                parse_float=_reject_float, parse_constant=_reject_constant
+            )
+        batch = decoder.decode(raw.decode("ascii"))
+    else:
+        batch = strict_loads(raw)
+    _require(type(batch) is list and len(batch) == count)
+    _require(encode_plain(batch) == raw)
+    _require(all(type(row) is dict and row.get("SnapshotId") == sid for row in batch))
+    return batch
 
 
 class SnapshotTable:
@@ -71,12 +96,8 @@ class SnapshotTable:
         for ref in self._pages:
             raw = self._read(ref)
             try:
-                batch = strict_loads(raw)
-                _require(type(batch) is list and len(batch) == ref.count)
-                _require(encode_plain(batch) == raw)
-                for row in batch:
-                    _require(type(row) is dict and row.get("SnapshotId") == self.sid)
-                    yield row
+                batch = _checked_batch(raw, ref.count, self.sid)
+                yield from batch
             except (ValueError, TypeError, KeyError, RecursionError):
                 raise SqlError("FIXTURE_CORRUPT") from None
             del batch, raw

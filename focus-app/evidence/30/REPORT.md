@@ -10,6 +10,8 @@ The [executable FINAL receipt](decoder/README.md#executable-final) covers 375,00
 
 The [independent fixture CLI](production/50/admitted.json) at `aa2143e` **promoted a 50-aircraft, 375,000-job source snapshot** after 2,002.323 s from the start of acquisition. Its temporary journal used paged projections and the shared snapshot format. Peak RSS at the checkpoint was 5,704 MiB. Snapshot storage took 702.781 s and projection verification took another 187.004 s. The 65.296 s fixture generation was separate. This checkpoint precedes independent replay and scheduling. The earlier payload failure below belongs to a different revision.
 
+The [next CLI record](production/50/replay.json) confirms independent reconstruction of the sealed cut and comparison with stored projections in 972.136 s. It retained 375,000 jobs, 270,000 open, 1,194,604 edges and 691,165 phases at 5,846 MiB peak RSS. The two consecutive intervals total **2,974.459 s before scheduling**. See the [timing breakdown](../../docs/execution/PERFORMANCE.md#where-time-went). The subsequent [page measurements](page_speed/README.md) and [dense reader trial](reader_speed/README.md) cover individual components only.
+
 In the separate unsealed diagnostic, [neutral forecast decoding](decoder/README.md#intermediate-forecast) took 2,436.988 s. No final forecast or publication is claimed from that intermediate record. These two runs overlap in time on the same four-vCPU host. Do not combine their durations to estimate end-to-end latency.
 
 An [experiment with mixed-aircraft duties](mixed_shift/README.md) preserved all 26,750 crew probes across both purposes but increased the median CPU for both on the two-aircraft sample. The change stays outside the scheduler. The frame encoder is now a pure module usable by the domain without importing any data access code. The schedule test double supplies the same 512 MiB bound as the repository. Both earlier failures reproduced locally and passed on the corrected version. A combined 242-test run with the optional wheel also passed.
@@ -19,6 +21,12 @@ An [experiment with mixed-aircraft duties](mixed_shift/README.md) preserved all 
 The [upstream producer](pnet_export/README.md) and [confirmation tests](pnet_reuse/README.md) preserve the owner's `FINISH <= START` convention. Two synthetic local volumes, 46,227 and 294,941 pairs, took 11.369 and 104.606 seconds to export. Later local checks took a median 49.55 and 229.51 milliseconds with simulated source confirmation. Independent readback remains mandatory. The 284-test combined suite and nine selected SQL Server tests passed, including a changed offset at the same row count.
 
 [Within-run template reuse](template_reuse/README.md) preserved 277,362 ordered edges across 18 aircraft per case. Median CPU fell 50.6% with common job IDs and 14.3% with model-specific IDs. Rework and exception paths retain per-aircraft resolution. [Onward travel](outgoing/README.md) reduced probes from 23 to six in one crowded different-aircraft case. The unchanged probe counts on two controls came with slightly higher CPU. The placement suite passed 154 tests. Neither experiment establishes the overall fleet deadline.
+
+The [exact boundary check](pnet_reuse/README.md#finish-to-start-at-the-exact-minute) exercised the model 9 pair format in executable and forecast plans. A model 10 control used the complete projection. Line 1301 stayed blocked. On 1302, A finished and B began at 00:15. Changing B to 00:14 failed independent validation. The GitLab producer job passed locally without ODBC.
+
+For [fully activated shifts](saturated/README.md), repeated searches skipped workers whose longest possible gap was shorter than the requested duration. The packed synthetic case reduced lookups from 4,000 to 1,200. The lightly loaded case had higher median CPU. All 2,000 measured start sequences matched. The combined regression run passed 469 checks, including the optional Rust differential tests.
+
+[Two complete 15,000-job plans](saturated/README.md#full-schedule-comparison) matched the pre-filter control including PATH and FINAL receipts with no violations or required skips. The [Rust transport check](restore/README.md#all-47-fleet-frames) matched all 47 synthetic fleet frames and all three document hashes in 127.938 seconds. The Python scheduler remains the reference.
 
 ## Workloads
 

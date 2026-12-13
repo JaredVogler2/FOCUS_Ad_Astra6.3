@@ -1,0 +1,25 @@
+{
+  "cpu_ms": 126024.731614,
+  "frames": 47,
+  "logical_bytes": 4699515131,
+  "logical_sha256": "53126676ee5516afd6a2499118b0d0d765da83430422eab09b341e378c91678c",
+  "max_rss_kib": 697164,
+  "native_binary_sha": "0e891ce1efadf5ea12bfdbbe761ea65e6af4726d78d8b70a08f77aa22383089f",
+  "scope": "Synthetic V3 restore and V2 repack only, protocol 3, no publication or dispatch",
+  "sources": {
+    "evidence/30/restore/fleet.py": "cebbde09a81f0ea9bf5b4f793739f327e490637e4d64fc755fbef0cc6b73acf2",
+    "evidence/30/snapshot50/checked.json": "f0b3aae78c1bd5fe82f1f918af449631614e50d8885386afee174bf07c552a14",
+    "focus/data/dense_snapshot.py": "c29955cc333c0ed3cba1d863aa4a12c45c45f0903b425b94e27fb1cf2bde4324",
+    "focus/data/digest_window.py": "4dcd11d13a66f49af99f7c1db88dfe5901b0d0339b742f8574881609ff5316df",
+    "focus/framing.py": "d712c4cd4d83cc6809c1c49f01b33fa67e39f0c8c7b77f56885422a541106a5d",
+    "native/src/tokens.rs": "9ff0af6e2669fac99ecf0d86b16a4b5a05b1959cb74dd41f6ca2b1d4e898443b",
+    "tests/native/test_token_restore.py": "74a0db4afb47d52c86aa9a36a416825e1bd2659985b5b8b0c7df91a0f8d8c973"
+  },
+  "v2_pack_cpu_ms": 42298.966408,
+  "v2_sha256": "86f5e85966f736c6ff8b5d829e99a4cd52e60367f6755a737c33063426e78456",
+  "v3_bytes": 393077416,
+  "v3_sha256": "6627c6c24eb973db10dfe0536e82b6d9e3b7503eda66c17e3fa3dd01d025a4ab",
+  "v3_unpack_cpu_ms": 54672.131631,
+  "verified": true,
+  "wall_ms": 127938.49457
+}

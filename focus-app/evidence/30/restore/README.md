@@ -17,6 +17,18 @@ Unsupported ABI types return `None`. Invalid data raises a typed error and the t
 
 The targeted suite passed 57 tests, including exact and excessive frame sizes, malformed and duplicate keys, skipped ordinals, leftover literals, 500 randomized valid streams, prior-window V3 references and existing dense replay tests.
 
+## All 47 fleet frames
+
+The [full trial](fleet.json) read the existing 47 synthetic 50-aircraft V2 frames in order. It converted each dictionary to V3, used Rust to validate and expand the references, and called Rust to rebuild the original V2 token stream. Each complete V2 frame matched byte for byte. The logical, V2 and V3 document SHA-256 values matched the [earlier independent check](../snapshot50/checked.json), covering 4,699,515,131 logical bytes and a 393,077,416-byte V3 envelope.
+
+The [driver](fleet.py) invokes the actual extension for every block. It rejects unsupported input during this test. Python owns the limits, shared dictionary, zlib, ordering and outer checks. The combined trial took 127.938 s elapsed at 697,164 KiB peak RSS. Of 126.025 CPU seconds, V3 restoration including outer frame checks took 54.672 s and V2 repacking took 42.299 s. Generation of the original input, object parsing, scheduling, SQL and publication are separate. The original frame measurement did different work, so elapsed times are not a matched speed comparison.
+
+After preparing the trial wheel and [the sizing frames](../snapshot50/README.md#reproduce), run the following command with the project environment active.
+
+```sh
+(ulimit -v 1310720 && python -B -m evidence.30.restore.fleet /tmp/measure30/50)
+```
+
 ## Reproduce
 
 Run in `focus-app` with the Python verification dependencies, Rust, maturin, locked dependencies and a synthetic frame directory from the [snapshot generator](../snapshot50/README.md#reproduce). Set `FRAMES` to its `50` directory. No real manufacturing records are required.

@@ -1,0 +1,97 @@
+{
+  "after_sha": "01fbcf4ee8ca6b58711cd6b225f963f300bf087298fb872cdfc092964c03b523",
+  "base": "b402d180621e0eb8a5f47f1d29d48d8e3817bcb9",
+  "before_sha": "80f0d1d6d557131b483edd18bc3c4e9d21a7fb5ef3760c1872afc9ececa4e359",
+  "max_moves": 0,
+  "peak_rss_kib": 511048,
+  "plans": [
+    {
+      "equal": true,
+      "purpose": "EXECUTABLE",
+      "record": {
+        "assignments": 8298,
+        "checks": {
+          "E_CAPABILITY": 8298,
+          "E_COMMITMENT": 0,
+          "E_CS": 7,
+          "E_ECONOMICS": 2,
+          "E_INVENTORY": 15000,
+          "E_LINEAGE": 1,
+          "V1": 8298,
+          "V2": 47692,
+          "V3": 7089,
+          "V4": 8298,
+          "V5": 8298,
+          "V6": 12106,
+          "V7": 1088,
+          "V8": 1800,
+          "V9": 2160
+        },
+        "decision_sha": "67aabfacec5fd79bdeed590eb5651c3723e8c139f92cdd3ceef44d0ecc28fed3",
+        "dispositions": 15000,
+        "record_sha": "38f8cf4fad050195640b0da29990280430b21944ea53147d46fbc8a3e284bec8",
+        "required_skips": 0,
+        "validated": 2,
+        "violations": 0
+      },
+      "samples": [
+        {
+          "cpu_ms": 29829.370904,
+          "elapsed_ms": 29916.70399,
+          "sweep": "previous"
+        },
+        {
+          "cpu_ms": 27711.136134,
+          "elapsed_ms": 27744.516459,
+          "sweep": "current"
+        }
+      ]
+    },
+    {
+      "equal": true,
+      "purpose": "FORECAST",
+      "record": {
+        "assignments": 14574,
+        "checks": {
+          "E_CAPABILITY": 14574,
+          "E_COMMITMENT": 0,
+          "E_CS": 8,
+          "E_ECONOMICS": 2,
+          "E_INVENTORY": 15000,
+          "E_LINEAGE": 1,
+          "V1": 14574,
+          "V2": 47692,
+          "V3": 12642,
+          "V4": 14574,
+          "V5": 14574,
+          "V6": 20995,
+          "V7": 1857,
+          "V8": 1800,
+          "V9": 7713
+        },
+        "decision_sha": "dae81237805575e35af8b8a6ec53b504b42e29a91988be1a730067dd0b1c3b24",
+        "dispositions": 15000,
+        "record_sha": "4721eaf04d1172abee29d49dea8e6258ebfd82521beac23608f3e6f96fcc9a13",
+        "required_skips": 0,
+        "validated": 2,
+        "violations": 0
+      },
+      "samples": [
+        {
+          "cpu_ms": 50460.015302,
+          "elapsed_ms": 50932.136227,
+          "sweep": "current"
+        },
+        {
+          "cpu_ms": 53809.537688,
+          "elapsed_ms": 54741.616344,
+          "sweep": "previous"
+        }
+      ]
+    }
+  ],
+  "scope": "Two 7500-job synthetic lines, shared team, Python full solve and FINAL only",
+  "seed": 2601027,
+  "snapshot": "SNP-16c519f7e039973e38918d23b1a2feeb274379e30a1382391135e6a7ec415ca3",
+  "solver": false
+}

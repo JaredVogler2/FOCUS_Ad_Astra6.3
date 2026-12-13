@@ -6,6 +6,22 @@ The [current report](../../evidence/30/REPORT.md) links measured results, source
 
 The [five-aircraft run](../../evidence/30/production/5/python.json) spent 228.800 seconds acquiring and admitting the synthetic fixture, 126.480 seconds reconstructing the cut, 82.141 seconds in the executable first pass and 342.718 seconds in the forecast first pass. Verification, crew work, projection writes and replay all need attention. The largest remaining test is a complete, shared-resource 50-aircraft SQL run through display. A full run must preserve every job, exact commitments, predicate checks, unavailable facts and cost evidence.
 
+The [later 50-aircraft CLI replay](../../evidence/30/production/50/replay.json) recovered all 375,000 jobs and 1,194,604 edges. The CLI took **2,974.459 seconds before scheduling** on the shared host. Full fixture generation took another 65.296 seconds outside that interval.
+
+| Interval | Elapsed seconds |
+| --- | ---: |
+| Capture and readback | 148.382 |
+| Admission | 316.656 |
+| Build snapshot | 279.788 |
+| Prepare projections | 185.660 |
+| Complete the source run | 142.286 |
+| Store snapshot and projections | 702.781 |
+| Verify projections | 187.004 |
+| Promotion and remaining acquisition overhead | 39.766 |
+| Independent rebuild and verification | 972.136 |
+
+Local checks on [28 projection pages](../../evidence/30/page_speed/README.md) and [seven collections of JSON rows](../../evidence/30/reader_speed/README.md) measured faster readers after this full run began. The results do not establish new end-to-end times. The full replay was a local synthetic fixture run. Production SQL transfers, GitLab scheduling and the authorized display are outside its measured interval.
+
 The [50-aircraft failure receipt](../../evidence/30/production/50/python.failure.json) puts the source pull, readback and admission at 500.540 seconds before snapshot work. A later [source adapter trial](../../evidence/30/rows/README.md) measures smaller row containers and exact replay. The [optional Rust trial](NATIVE_DECISION.md) measures serialization separately from the Python scheduling engine.
 
 The [50-aircraft executable](../../evidence/30/decoder/README.md#executable-final) passed independent FINAL at 6,041 MiB peak RSS but missed the first-pass, scheduling, FINAL and end-to-end budgets. The [specialized typed read](../../evidence/30/staging50/README.md#specialized-typed-reader) is 36.4% faster by wall time on the same input. It still exceeds the entire staging allowance.

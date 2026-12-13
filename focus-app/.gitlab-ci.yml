@@ -64,6 +64,21 @@ producer_imports:
           raise SystemExit("Producer check requires an environment without pyodbc.")
       print("Python SQL Server and Teradata drivers imported without pyodbc.")
       PYTHON
+    # A pinned synthetic revision exercises both producer commands without any database access.
+    - |
+      set -eu
+      umask 077
+      out="$(mktemp -d)/local"
+      python -m tools.pnet_export export --input-jsonl evidence/30/pnet_export/pairs.jsonl \
+        --output "$out" --source-timezone America/New_York \
+        --captured-at-utc 2026-10-26T09:40:00Z --expected-rows 4
+      python -m tools.pnet_preload prepare "$out" \
+        --scope 'SITE=DEMO;PROGRAM=787' --upstream-revision synthetic-1 \
+        --manifest-sha e351ecd78056c520e00196de5ac7a78e27865536e5c468db80f284ecca04bc88
+      python -m tools.pnet_preload check "$out" \
+        --scope 'SITE=DEMO;PROGRAM=787' --cutoff-utc 2026-10-26T17:40:00Z \
+        --binding-sha 3e3befbb66535904fed17892cf8efac66976e201576863c3c8b779decb3a88ee \
+        --confirmation evidence/30/pnet_reuse/confirmation.json
 
 # Runs without Docker, a SQL service, network credentials or an ODBC installation.
 synthetic_projections:

@@ -1,17 +1,22 @@
 """One model template, two aircraft, and a hold scoped to one job on one aircraft."""
 
-from datetime import datetime
+from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 import pytest
 
+from focus.codec import strict_loads
 from focus.engine.max.optimizer.orchestrator import solve
 from focus.engine.model import EngineContext
+from focus.validation.plan import validate
+from tests.integration.validator_cases import _move
 from tests.unit.test_decoder import _admit, _small_source
+from tools.pnet_export import export_rows
 
 
-@pytest.fixture(scope="module")
-def shared_cut(tmp_path_factory):
+@pytest.fixture(scope="module", params=["10", "9"], ids=["native-projection", "producer-pair"])
+def shared_cut(tmp_path_factory, request):
+    model = request.param
     native = {f"FX-{line}-J0{i}": name for line in (1301, 1302) for i, name in enumerate("AB", 1)}
     fixture, rows = _small_source(native)
     for dataset, field in (
@@ -25,35 +30,55 @@ def shared_cut(tmp_path_factory):
             if dataset in ("master_task_list", "buyoff_plan"):
                 held = row["LINE_NUMBER"] == 1301 and row[field] == "A"
                 row["SHOP_ORDER_STATUS"] = "ON HOLD" if held else "AVAILABLE"
+            if dataset == "master_task_list":
+                row["MINOR_MODEL_IDENT"] = model
             if dataset == "master_task_list" and row[field] == "A":
                 row["FIRST_AVAILABLE"] = "2026-10-26T23:15:00"
             if dataset == "flow_budget":
                 row.update(TOTAL_MECHANICS=1, TOTAL_LABOR_MINUTES=60, CRITICAL_FLOW_MINUTES=60)
 
     # Exactly one model-level dependency. Neither native task name encodes a line.
-    rows["pnet_dag"].append(
-        {
-            "PREDECESSOR_SOI": "A",
-            "SUCCESSOR_SOI": "B",
-            "RELATIONSHIP_TYPE": "FINISH <= START",
-            "IS_HARD": "Y",
-            "PRED_MINOR_MODEL": "10",
-            "SUC_MINOR_MODEL": "10",
-            "ORIGINAL_PRED_JOBNUMBER": None,
-            "ORIGINAL_SUC_JOBNUMBER": None,
-            "OFFSET_MINUTES": 0,
-            "LOAD_TIMESTAMP": "2026-10-26T05:35:00",
-        }
-    )
-    return _admit(tmp_path_factory.mktemp("shared-baseline"), fixture).snapshot
+    root = tmp_path_factory.mktemp("shared-baseline")
+    source = {
+        "PREDECESSOR_SOI": "A",
+        "SUCCESSOR_SOI": "B",
+        "RELATIONSHIP_TYPE": "FINISH <= START",
+        "IS_HARD": "Y",
+        "OFFSET_MINUTES": 0,
+        "LOAD_TIMESTAMP": "2026-10-26T05:35:00",
+    }
+    if model == "9":
+        out = root / "pairs"
+        receipt = fixture.datasets["pnet_dag"]["receipt"]
+        export_rows(
+            [source | {"MINOR_MODEL": model}],
+            out,
+            source_timezone=receipt["source_timezone"],
+            captured_at_utc=receipt["captured_at_utc"],
+            expected_rows=1,
+        )
+        projected = strict_loads((out / "pnet_dag.json").read_bytes())
+        rows["pnet_dag"].extend(projected["rows"])
+    else:
+        rows["pnet_dag"].append(
+            source
+            | {
+                "PRED_MINOR_MODEL": model,
+                "SUC_MINOR_MODEL": model,
+                "ORIGINAL_PRED_JOBNUMBER": None,
+                "ORIGINAL_SUC_JOBNUMBER": None,
+            }
+        )
+    return _admit(root, fixture).snapshot, model
 
 
 @pytest.mark.parametrize("purpose", ["EXECUTABLE", "FORECAST"])
 def test_one_model_dependency_is_enforced_separately_on_each_aircraft(shared_cut, purpose):
-    ctx = EngineContext.from_snapshot(shared_cut, purpose)
+    snapshot, model = shared_cut
+    ctx = EngineContext.from_snapshot(snapshot, purpose)
     ids = {(job.key.line, job.key.native_id): key for key, job in ctx.jobs.items()}
     assert set(ids) == {(line, soi) for line in (1301, 1302) for soi in "AB"}
-    assert len(set(ids.values())) == 4 and {job.model for job in ctx.jobs.values()} == {"10"}
+    assert len(set(ids.values())) == 4 and {job.model for job in ctx.jobs.values()} == {model}
     for line in (1301, 1302):
         release = ctx.job_phases[ids[line, "A"]][-1]
         successor = ctx.job_phases[ids[line, "B"]][0]
@@ -92,3 +117,10 @@ def test_one_model_dependency_is_enforced_separately_on_each_aircraft(shared_cut
     assert a.end == b.start == datetime(2026, 10, 27, 0, 15, tzinfo=local)
     assert b.end == datetime(2026, 10, 27, 1, 15, tzinfo=local)
     assert a.shift_id == b.shift_id == "DEMO:2026-10-26:S3"
+
+    # Hash the altered plan afresh so a digest mismatch cannot mask the
+    # independent rule check. The equality above must pass, one minute early must fail.
+    early = _move(plan, b, b.start - timedelta(minutes=1))
+    rejection = validate(snapshot, snapshot.policy, early, purpose=purpose, kind="FINAL")
+    assert not rejection.valid
+    assert ("V2", "PRECEDENCE_VIOLATION") in {(v.check, v.code) for v in rejection.violations}

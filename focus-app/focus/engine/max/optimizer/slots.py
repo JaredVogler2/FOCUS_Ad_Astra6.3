@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from bisect import bisect_right
+from bisect import bisect_left, bisect_right
 from collections import Counter
 from dataclasses import dataclass
 from operator import attrgetter
@@ -113,6 +113,37 @@ def _free(ledger, person, shift, phase, first, stop):
         yield left, right
 
 
+def _gap_limit(ledger, person, shift):
+    """Upper bound on elapsed time for any regular start from _free, at full cap."""
+    span = ledger.windows[person, shift.id].span
+    if not span:
+        return 0
+    left, end = span
+    longest, previous = 0, None
+    for row in ledger.shift_items(person, shift.id):
+        if not _fixed(row):
+            continue  # A derived walk can be moved.
+        if row.locked or row.line is None or not row.location_known:
+            # A lock may lie inside a break or overlap another lock. Retain
+            # only _free's outer end bound, even for a lock before the shift.
+            return end - shift.start
+        gap = row.start - left
+        if gap > longest:
+            # If the two neighbors differ, either the incoming or the
+            # outgoing walk must change aircraft. Count this at most once.
+            if previous is not None and previous != row.line and shift.in_regular_window(row.start):
+                gap -= ledger.travel.changed_aircraft_minutes
+            # Elapsed can include protected time in this optimistic bound,
+            # but no start returned by _minutes can lie in a break. Take
+            # the tighter independent bound without charging a walk twice.
+            opened = shift.next_open(left)
+            if opened is not None:
+                longest = max(longest, min(gap, row.start - opened))
+        previous, left = row.line, row.end
+    opened = shift.next_open(left)
+    return max(longest, end - opened) if opened is not None else longest
+
+
 class _SlotReuse:
     """Memoize necessary conditions for one immutable cut, purpose and duty ledger.
 
@@ -130,6 +161,8 @@ class _SlotReuse:
         self._empty = {}
         self._qualified = {}
         self._applicable = {}
+        self._saturated = {}
+        self._indexed_seats = 0
 
     @staticmethod
     def _remember(table, key, value):
@@ -202,6 +235,31 @@ class _SlotReuse:
         self._remember(self._ranges, key, (rows, shift, ranges))
         return ranges
 
+    def active_with_room(self, pool, shift, members, active, revision, duration, count):
+        """Screen fully activated pools on a repeated visit to unchanged duty."""
+        key = pool, shift.id, members
+        entry = self._saturated.get(key)
+        if entry is None or entry[0] is not shift or entry[1] != revision:
+            # Avoid building an index on each successive successful booking.
+            self._remember(self._saturated, key, (shift, revision, None))
+            return members.intersection(active)
+        limits = entry[2]
+        if limits is None:
+            people = members.intersection(active)
+            if len(people) > _REUSE_LIMIT:
+                return people
+            limits = sorted((_gap_limit(self.ledger, p, shift), p) for p in people)
+            # Bound the number of seats built between clears as well as the
+            # number of pools. Replacing an old revision still counts.
+            if self._indexed_seats + len(limits) > _REUSE_LIMIT:
+                self._saturated.clear()
+                self._indexed_seats = 0
+            self._saturated[key] = shift, revision, limits
+            self._indexed_seats += len(limits)
+        if len(limits) < count or limits[-count][0] < duration:
+            return ()
+        return [p for _, p in limits[bisect_left(limits, (duration,)) :]]
+
     def last_fit(self, shift, first, last, phase, bounds):
         # first and last already include release, concurrency and hint caps.
         # Every fit ends after first, so an earlier finish floor is redundant.
@@ -256,7 +314,17 @@ def _possible(ctx, ledger, phase, shift, pool, first, last, cache=None):
         active = ledger.active(pool)
         room = cap - len(active)
         if room <= 0:
-            people = people.intersection(active)
+            if (
+                role.count
+                and isinstance(cache, _SlotReuse)
+                and cache.ledger is ledger
+                and shift.regular_cap == shift.open_minutes
+            ):
+                people = cache.active_with_room(
+                    pool, shift, people, active, revision, phase.elapsed_minutes, role.count
+                )
+            else:
+                people = people.intersection(active)
     if len(people) < role.count:
         return
     window = (shift.start, shift.ot_windows[-1][1] if shift.ot_windows else shift.end)

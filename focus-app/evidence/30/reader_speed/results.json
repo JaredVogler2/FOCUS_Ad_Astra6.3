@@ -1,0 +1,158 @@
+{
+  "address_space_limit": 445440000,
+  "baseline": "c81bb154b2cf80e926c3a3d5842c39cc840ef723",
+  "baseline_module_sha256": "7f573b9083f32bd49fc22a7fab1a1f21062efec934530c46aba124642bc8fbaf",
+  "candidate_faster_pairs": 19,
+  "first_variant_in_timed_pairs": "baseline",
+  "median_total_cpu_ns": {
+    "baseline": 28826634.5,
+    "candidate": 25398358.5
+  },
+  "pair_totals_cpu_ns": {
+    "baseline": [
+      53017801,
+      28555689,
+      28710901,
+      28570054,
+      27161793,
+      37441195,
+      45105735,
+      28098185,
+      30421928,
+      29321917,
+      27559311,
+      29077721,
+      27976908,
+      29240535,
+      31981242,
+      36941968,
+      28068331,
+      28710569,
+      27786274,
+      28942368,
+      31146121,
+      27958815,
+      27824234,
+      29884243
+    ],
+    "candidate": [
+      42932151,
+      25137894,
+      24599943,
+      26382769,
+      24293397,
+      26354763,
+      27670036,
+      44907223,
+      24490090,
+      23927899,
+      24764240,
+      25444438,
+      24993116,
+      24219085,
+      40239112,
+      45534484,
+      24601350,
+      24438271,
+      25644232,
+      26758758,
+      25352279,
+      28915636,
+      24532325,
+      49583152
+    ]
+  },
+  "pairs": 24,
+  "peak_rss_kib": 79532,
+  "python": "3.12.14",
+  "rows_per_sample": 256,
+  "samples": [
+    {
+      "collection": "jobs",
+      "median_cpu_ns": {
+        "baseline": 1938593.5,
+        "candidate": 1635424.0
+      },
+      "original_canonical_sha256": "089c9c977aa04cdbe4ca15ea2bc21ce335ec18e1761d9d28a7c09a53a64c9b47",
+      "wrapped_bytes": 83931
+    },
+    {
+      "collection": "estimates",
+      "median_cpu_ns": {
+        "baseline": 4501335.0,
+        "candidate": 3943997.0
+      },
+      "original_canonical_sha256": "e9eb6bb8c5f1b8252de41486ddd5d11be1b28040c65e7f26b1fc29e9cabdf04b",
+      "wrapped_bytes": 282180
+    },
+    {
+      "collection": "edges",
+      "median_cpu_ns": {
+        "baseline": 3133262.0,
+        "candidate": 2782555.5
+      },
+      "original_canonical_sha256": "dfab479a3465fc2f471a2d11660361631eba4c746586ec456b8216f892a60a20",
+      "wrapped_bytes": 209762
+    },
+    {
+      "collection": "member_rows",
+      "median_cpu_ns": {
+        "baseline": 2697229.0,
+        "candidate": 2312007.0
+      },
+      "original_canonical_sha256": "d77db86105daf8e628239b91fe6ce56a2eb4862ba65887a9ad6820bc069a5881",
+      "wrapped_bytes": 138294
+    },
+    {
+      "collection": "requirements",
+      "median_cpu_ns": {
+        "baseline": 6368808.0,
+        "candidate": 5713937.5
+      },
+      "original_canonical_sha256": "7225a7c3e3acf39ed66f8b62c3bb7f5d94f7519206560e5d8267c2382f922325",
+      "wrapped_bytes": 387928
+    },
+    {
+      "collection": "triggers",
+      "median_cpu_ns": {
+        "baseline": 3986440.0,
+        "candidate": 3418135.0
+      },
+      "original_canonical_sha256": "dae411ae36f7e34aadae17770095f6744a831fcbea1a960593343d76223f6dc7",
+      "wrapped_bytes": 256659
+    },
+    {
+      "collection": "phases",
+      "median_cpu_ns": {
+        "baseline": 5314032.5,
+        "candidate": 4853957.0
+      },
+      "original_canonical_sha256": "4e365e5712d4e6cdab1541bf6a2e977172bd3d7969a3b6eeaa47d2e451398442",
+      "wrapped_bytes": 288377
+    }
+  ],
+  "scope": "Synthetic bounded parser and canonical byte checks only, no frame unpacking or typed conversion",
+  "separate_profile_calls": {
+    "baseline": {
+      "_unique": 4995,
+      "_value": 2567,
+      "encode_plain": 2567,
+      "raw_decode": 2570,
+      "total": 46648
+    },
+    "candidate": {
+      "_unique": 22,
+      "_value": 2567,
+      "encode_plain": 2567,
+      "raw_decode": 2573,
+      "total": 36566
+    }
+  },
+  "sources": {
+    "evidence/30/reader_speed/compare.py": "662f098b4a351d3649c4ab320d527508ecad17434efadb6f3c9577e358e2b704",
+    "evidence/30/snapshot50/typed30paths.py": "ca9178218206dfd05a64f19567904d3c0fcc38c18ef86a15360924476053a266",
+    "focus/codec.py": "fbfd0b01a01a9dbe541b83f65d15b1a3fc3f66d3d2130d0d12016c3ab122f263",
+    "focus/data/dense_snapshot.py": "c29955cc333c0ed3cba1d863aa4a12c45c45f0903b425b94e27fb1cf2bde4324"
+  },
+  "synthetic": true
+}

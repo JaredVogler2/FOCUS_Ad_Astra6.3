@@ -1,0 +1,35 @@
+{
+  "address_limit_kib": 7045120,
+  "aircraft": 50,
+  "command": "python -m focus.cli benchmark --suite production --sizes 50 --engine python --max-moves 0 --runtime-limit 7000 --out /tmp/production30full50h",
+  "fleet_counts": {
+    "aircraft": 50,
+    "all_jobs": 375000,
+    "edges": 1194604,
+    "open_jobs": 270000,
+    "people": 2886,
+    "phases": 691165,
+    "virtual_people": 90
+  },
+  "jobs": 375000,
+  "peak_rss_mb": {
+    "scheduler": 5846
+  },
+  "scope": "CLI progress after replay of the sealed source, matching the stored snapshot and all projection records. Executable scheduling requested.",
+  "source_commit": "aa2143e2b3a2918c83627514a8733504c9e66d4c",
+  "stage": "schedule_executable",
+  "stages_ms": {
+    "acquire_admit": 2002323,
+    "admission": 316656,
+    "capture": 110112,
+    "complete": 142286,
+    "fixture_setup": 65296,
+    "projection_rows": 185660,
+    "readback": 38270,
+    "rebuild_and_verify": 972136,
+    "snapshot": 279788,
+    "store_snapshot": 702781,
+    "verify": 187004
+  },
+  "synthetic": true
+}

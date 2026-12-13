@@ -2,7 +2,7 @@
 
 FOCUS is being built to plan all open aircraft work across shared resources before each shift and compare actual work with the accepted plan. [Progress](docs/execution/PROGRESS.md) and the [stage register](docs/execution/STATUS.json) distinguish tested features from planned ones.
 
-[Full-density progress](evidence/30/REPORT.md) covers the 375,000-job synthetic inventory. Its [new storage format](evidence/30/snapshot50/README.md) fits the 512 MiB limit. Proving the full schedule, validation and display within 15 minutes remains open. The [Rust codec](docs/execution/NATIVE_DECISION.md) is experimental. Scheduling uses Python.
+[Full-density progress](evidence/30/REPORT.md) covers the 375,000-job synthetic inventory. Its [new storage format](evidence/30/snapshot50/README.md) fits the 512 MiB limit. The [sealed cut](evidence/30/production/50/replay.json) passed independent replay in a local fixture trial that took 49 minutes 34 seconds through reconstruction. Proving the full schedule, validation and display within 15 minutes remains open. The [Rust codec](docs/execution/NATIVE_DECISION.md) is experimental. Scheduling uses Python.
 
 [Job dependencies by minor model](docs/execution/GITLAB_DATA_PIPELINE.md#model-level-job-dependencies) covers the approved `FINISH <= START` convention, an optional Python producer, and [how to test pre-shift reuse](evidence/30/pnet_reuse/README.md). The graph is resolved separately on each aircraft. People and other shared resources are scheduled across the fleet.
 

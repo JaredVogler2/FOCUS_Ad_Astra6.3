@@ -25,6 +25,12 @@ Run the [sample export](../pnet_export/README.md#try-the-four-row-synthetic-samp
 
 A nightly full extract and a change check for each cut are proposed. The actual feed cadence and revision guarantees have yet to be confirmed. Use one pre-shift scheduling run. Observe changes during the shift without rewriting the accepted plan. A producer that takes a long time to obtain a complete upstream snapshot may start earlier if operationally approved. Include all shift-specific pulls and checks when measuring end-to-end latency.
 
+## Finish-to-start at the exact minute
+
+The [integration test](../../../tests/integration/test_line_precedence_decoder.py) exports one hard model 9 pair, admits it on two synthetic aircraft and checks both executable and forecast results. An equivalent full model 10 row is a control. Line 1301 has A on hold, so B remains blocked. On 1302, A runs from 23:15 to 00:15 local and B starts at 00:15, after the predecessor release. Moving B to 00:14 and rehashing the plan triggers the independent `V2 / PRECEDENCE_VIOLATION` check.
+
+The GitLab `producer_imports` verification job now runs the example from the local checkout without a database or credentials. Both job scripts passed locally with Python 3.12, `pymssql` and `teradatasql` installed, and `pyodbc` absent. The job uses only the four synthetic rows. It installs no schedule and performs no stage writes.
+
 ## Local measurements
 
 The [50-line template workload](results.json) contains 46,227 job pairs. The [separate export](../pnet_export/results.json) took 11.369 s. A second, independent full audit during preparation took 9.079 s. The median of 11 subsequent checks was 49.55 ms. They read and hashed the warm local files with a simulated source confirmation eight hours after the original extract. Peak process RSS through the entire second experiment was 33,628 KiB.
