@@ -48,6 +48,10 @@ The 122,899 assignment segments used 2,835 named people and no virtual people. T
 
 Nested durations overlap. Peak RSS reached 6,041 MiB. The scheduler exceeded 420 seconds before loading a sealed snapshot. FINAL exceeded 60 seconds. The entire elapsed time exceeded 900 seconds without storage, independent stage readback or display. No accepted plan or new frozen goal was created by this measurement.
 
+## Intermediate forecast
+
+The [next 58 trace records](forecast-neutral50.jsonl) continue immediately after the executable receipt in the same isolated process. The neutral forecast decode took 2,436.988 seconds. It placed 546,352 phases and deferred 39,813. These include release phases. They are neither a count of jobs nor a verified economic forecast. Attempt counters are cumulative over both executable decodes and the forecast. They do not indicate how many distinct jobs were scheduled.
+
 ## Reproduce
 
 Copy the driver outside the tree before switching to the recorded commit. Run with the project dependencies in a disposable Linux checkout, one size at a time.

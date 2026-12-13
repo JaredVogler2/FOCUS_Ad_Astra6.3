@@ -133,7 +133,7 @@ def test_reject_foreign_validation_before_saving_any_path(solved, field):
         field, "0" * 64
     )
     wrong = replace(check, **{field: value})
-    plans = Mock()
+    plans = Mock(limit=512 << 20)
     with pytest.raises(SchedulingError, match="VALIDATION_LINEAGE_MISMATCH"):
         cli.persist(plans, worker, run, plan, wrong, snap.cutoff, snapshot=snap, purpose=plan.purpose)
     plans.put_candidate.assert_not_called()
@@ -148,7 +148,7 @@ def test_reject_false_content_hash_even_with_matching_validation_id(solved):
         id=digest_id("VAL", (candidate.id, "PATH", "0" * 64, path.validator_version)),
     )
     poisoned = replace(run, retained=[(candidate, bad), *run.retained[1:]])
-    plans = Mock()
+    plans = Mock(limit=512 << 20)
     with pytest.raises(SchedulingError, match="CANDIDATE_HASH_MISMATCH"):
         cli.persist(
             plans, worker, poisoned, plan, check, snap.cutoff, snapshot=snap, purpose=plan.purpose

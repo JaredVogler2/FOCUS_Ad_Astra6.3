@@ -1,0 +1,121 @@
+diff --git a/focus/engine/ledger.py b/focus/engine/ledger.py
+index 8c77ec2..b3c7c56 100644
+--- a/focus/engine/ledger.py
++++ b/focus/engine/ledger.py
+@@ -32,6 +32,7 @@ def activation_fraction(policy: Policy) -> tuple[int, int]:
+ _KINDS = frozenset(("WORK", "TOOL", "WAIT", "OTHER", "TRAVEL"))
+ _ORDER = attrgetter("start", "end", "id")
+ _END = attrgetter("end")
++_START = attrgetter("start")
+ type _Rows = tuple[DutyItem, ...]
+
+
+@@ -138,6 +139,9 @@ class DutyLedger:
+         # One summary per committed person-shift, invalidated on replacement
+         # and rollback. Probes never cache proposed bookings.
+         self._single_line: dict[tuple[str, str], tuple[PersonWindow, int, tuple[int, int]]] = {}
++        # Only fresh, committed walks are eligible for local insertion. A
++        # restored, removed or locked shift has no such proof until replanned.
++        self._walks: dict[tuple[str, str], tuple[PersonWindow, TravelPolicy]] = {}
+         self._timeline: dict[str, list[DutyItem]] = {}
+         self._active: dict[str, dict[str, int]] = {}
+         # One revision per pool. A revision is only an invalidation token:
+@@ -260,9 +264,15 @@ class DutyLedger:
+         return None
+
+     def _derive(self, window: PersonWindow, fixed: list[DutyItem]) -> _Rows:
++        rows = self._walk(window, sorted(fixed, key=_ORDER))
++        _budget(window, rows, check=True)
++        return rows
++
++    def _walk(self, window, ordered):
++        """Derive transfers from consecutive fixed duties in chronological order."""
+         out = []
+         prev = None
+-        for item in sorted(fixed, key=_ORDER):
++        for item in ordered:
+             if prev and item.start < prev.end:
+                 raise LedgerError("PERSON_OVERLAP", item.shift_id)
+             if prev and not item.locked and item.line is not None:
+@@ -293,9 +303,7 @@ class DutyLedger:
+                     )
+             out.append(item)
+             prev = item
+-        rows = tuple(out)
+-        _budget(window, rows, check=True)
+-        return rows
++        return tuple(out)
+
+     def _unchanged_minutes(self, key, window, prior, line):
+         saved = self._single_line.get(key)
+@@ -351,7 +359,7 @@ class DutyLedger:
+         With zero travel on one aircraft, inserting at either end or in a
+         gap cannot change any other person's or segment's duty. Every new
+         segment still needs its own window and cumulative budget checks.
+-        Replay all fixed work whenever the walk sequence might change.
++        A mixed shift can reuse the part outside a single changed gap.
+         """
+         window = self.windows[key]
+         prior = self._shifts.get(key, ())
+@@ -368,10 +376,40 @@ class DutyLedger:
+                 if additions[-1].end <= prior[0].start:
+                     return additions + prior
+                 return tuple(sorted(prior + additions, key=_ORDER))
++        if len(prior) >= 3 and key[0] not in self._overlapping_history:
++            proof = self._walks.get(key)
++            if proof and proof[0] is window and proof[1] is self.travel:
++                result = self._in_gap(window, prior, additions)
++                if result is not None:
++                    return result
+         fixed = [item for item in prior if _fixed(item)]
+         fixed.extend(additions)
+         return self._derive(window, fixed)
+
++    def _in_gap(self, window, prior, additions):
++        """Splice into one fixed-duty gap. Redo both incident transfers.
++
++        _walk puts a single derived transfer immediately before its target.
++        A new job may displace this transfer even if the old walk has begun.
++        No prior transfer into the left neighbor or out of the right neighbor
++        changes. A split job straddling any intervening duty needs full replay.
++        """
++        start = additions[0].start
++        left = bisect_left(prior, start, key=_START)
++        if left and not _fixed(prior[left - 1]):
++            left -= 1
++        right = left
++        if right < len(prior) and not _fixed(prior[right]):
++            right += 1
++        if right < len(prior) and additions[-1].end > prior[right].start:
++            return None
++        first = left - 1 if left else 0
++        stop = min(len(prior), right + 1)
++        changed = self._walk(window, prior[first:left] + additions + prior[right:stop])
++        rows = prior[:first] + changed + prior[stop:]
++        _budget(window, rows, check=True)
++        return rows
++
+     def _check_activation(self, pool_id, proposed, kind):
+         if kind in self.counted_kinds:
+             problem = self.cap_problem(pool_id, proposed, kind)
+@@ -437,6 +475,7 @@ class DutyLedger:
+         person, _ = key
+         old = self._shifts.get(key, ())
+         self._single_line.pop(key, None)
++        self._walks.pop(key, None)
+         timeline = self._timeline.setdefault(person, [])
+         # Unchanged fixed duty often spans the entire existing shift. Avoid
+         # removing it from a long cross-shift timeline only to reinsert it.
+@@ -539,6 +578,12 @@ class DutyLedger:
+                 booking.assignment_id, booking.tools, booking.segments[0][0], booking.segments[-1][1]
+             )
+         self._apply(booking.new_shift_items, booking.shift_id, booking.assignment_id, booking)
++        # Both public commit paths re-plan immediately before this point.
++        # Other shifts are checked against the complete physical timeline.
++        # A conflicting locked insertion disables reuse for the entire person.
++        for person in booking.crew:
++            key = person, booking.shift_id
++            self._walks[key] = self.windows[key], self.travel
+
+     def commit(self, booking: Booking) -> None:
+         # A saved probe can predate another booking, a removal or rollback. Derive

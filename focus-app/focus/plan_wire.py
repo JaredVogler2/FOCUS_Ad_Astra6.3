@@ -10,7 +10,7 @@ from __future__ import annotations
 from hashlib import sha256
 
 from focus.codec import CodecError, canonical_chunks
-from focus.data.dense_snapshot import _Reader, framed_blocks, framed_parts
+from focus.framing import framed_parts
 
 CANDIDATE = "focus-candidate-2"
 CANDIDATE_START = b'{"codec":"focus-candidate-2","frames":['
@@ -65,27 +65,20 @@ def publication_chunks(doc, limit):
     return bounded(chunks, limit)
 
 
-class _PlanReader(_Reader):
-    """Consume the whole stream, even for a lookup of only incumbent facts."""
-
-    def __init__(self, wire, start, batch, incumbent_only):
-        super().__init__(wire, set(), batch, source=framed_blocks(wire, start, _FRAME_BYTES))
-        self.incumbent_only = incumbent_only
-        self.item_limit = _MAX_ITEMS
-        # Descend through these mappings to bound each individual row.
-        self.branches = {(), ("receipt",)}
-        if start == PUBLICATION_START:
-            self.branches = {(), ("plan",), ("plan", "receipt"), ("labels",), ("incumbent",)}
-        self.branches.update(p[:i] for p in self.paths for i in range(len(p)))
-
-    def _retain(self, path):
-        return not self.incumbent_only or not path or path[0] == "incumbent"
-
-
 def read_framed(wire, *, publication=False, batch=None, incumbent_only=False):
+    from focus.data.plan_reader import _PlanReader
+
     start = PUBLICATION_START if publication else CANDIDATE_START
     try:
-        reader = _PlanReader(wire, start, batch, incumbent_only)
+        reader = _PlanReader(
+            wire,
+            start,
+            batch,
+            incumbent_only,
+            publication=publication,
+            frame_bytes=_FRAME_BYTES,
+            max_items=_MAX_ITEMS,
+        )
         result = reader.read()
         if reader.i != len(reader.data) or any(reader.chunks):
             raise CodecError("NON_CANONICAL_PLAN")

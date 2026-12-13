@@ -13,10 +13,11 @@ import json
 import re
 import zlib
 from base64 import b64decode, b64encode
-from binascii import hexlify, unhexlify
+from binascii import hexlify
 from hashlib import sha256
 from io import BytesIO
 
+from focus import framing
 from focus.codec import (
     CodecError,
     _reject_constant,
@@ -27,6 +28,17 @@ from focus.codec import (
     strict_loads,
 )
 from focus.data.digest_window import DigestWindow
+from focus.framing import (
+    _BLOCK,
+    _HASH,
+    _LIMIT,
+    _MAX_IDS,
+    _MAX_LOGICAL,
+    _limit,
+)
+
+_digest_tokens = framing._digest_tokens
+_pack = framing._pack
 
 NAME = "focus-digest-2"
 SHARED = "focus-digest-3"
@@ -42,13 +54,6 @@ def wire_encoding(raw):
     return None
 
 
-_BLOCK = 96 << 20
-_LIMIT = 512 << 20
-_MAX_LOGICAL = 8 << 30
-# Every reference consumes at least a prefix and 64 bytes. Even a densely
-# packed list of unique edge IDs fits without truncating the last ordinal.
-_MAX_IDS = _BLOCK // 65
-_HASH = re.compile(rb'(["-])([0-9a-f]{64})')
 _FRAME = re.compile(
     rb'\{"dictionary":"([a-zA-Z0-9+/]*+={0,2})","offset":(0|[1-9][0-9]{0,9}),'
     rb'"packed":"([a-zA-Z0-9+/]++={0,2})","raw_bytes":([1-9][0-9]{0,8}),'
@@ -64,57 +69,6 @@ def _require(condition):
         raise CodecError("SNAPSHOT_REBUILD_MISMATCH")
 
 
-def _limit(condition):
-    if not condition:
-        raise CodecError("PAYLOAD_TOO_LARGE")
-
-
-def _digest_tokens(raw: bytes) -> tuple[bytes, bytes]:
-    # A single block can contain over a million unique IDs. Write the
-    # replacement bytes directly instead of collecting re.sub fragments,
-    # then joining the entire ASCII dictionary and decoding it again.
-    ids = {}
-    start = 0
-    with BytesIO() as out, BytesIO() as dictionary:
-        for match in _HASH.finditer(raw):
-            key = match[2]
-            token = ids.get(key)
-            if token is None:
-                _limit(len(ids) < _MAX_IDS)
-                token = b"\xff" + len(ids).to_bytes(3, "little")
-                ids[key] = token
-                dictionary.write(unhexlify(key))
-            out.write(raw[start : match.start() + 1])
-            out.write(token)
-            start = match.end()
-        if not start:
-            return b"", raw
-        out.write(raw[start:])
-        return dictionary.getvalue(), out.getvalue()
-
-
-def _pack(raw: bytes, offset: int, *, tokenizer=None, window=None) -> bytes:
-    pair = tokenizer(raw) if tokenizer is not None else None
-    dictionary, tokens = _digest_tokens(raw) if pair is None else pair
-    if window is not None:
-        dictionary = window.pack(dictionary)
-    return b"".join(
-        (
-            b'{"dictionary":"',
-            b64encode(dictionary),
-            b'","offset":',
-            str(offset).encode(),
-            b',"packed":"',
-            b64encode(zlib.compress(tokens, 1)),
-            b'","raw_bytes":',
-            str(len(raw)).encode(),
-            b',"raw_sha256":"',
-            sha256(raw).hexdigest().encode(),
-            b'"}',
-        )
-    )
-
-
 def _parts(value, *, shared=False):
     yield from framed_parts(
         canonical_chunks(value), SHARED_START if shared else START, _BLOCK, shared=shared
@@ -122,37 +76,9 @@ def _parts(value, *, shared=False):
 
 
 def framed_parts(chunks, start, block_size, *, shared=False):
-    """Encode canonical chunks under a caller-owned, fixed document discriminator."""
-    _limit(0 < block_size <= _BLOCK)
     window = DigestWindow() if shared else None
-    offset = 0
-    digest = sha256()
-    yield start
-    with BytesIO() as buffer:
-        for part in chunks:
-            digest.update(part)
-            while part:
-                count = min(len(part), block_size - buffer.tell())
-                buffer.write(part[:count])
-                part = part[count:]
-                if buffer.tell() == block_size:
-                    _limit(offset + block_size <= _MAX_LOGICAL)
-                    if offset:
-                        yield b","
-                    yield _pack(buffer.getvalue(), offset, window=window)
-                    offset += block_size
-                    buffer.seek(0)
-                    buffer.truncate()
-        if buffer.tell():
-            _limit(offset + buffer.tell() <= _MAX_LOGICAL)
-            if offset:
-                yield b","
-            yield _pack(buffer.getvalue(), offset, window=window)
-            offset += buffer.tell()
-    yield b'],"raw_bytes":%d,"raw_sha256":"%s","schema_version":%d}' % (
-        offset,
-        digest.hexdigest().encode(),
-        3 if shared else 2,
+    yield from framing.framed_parts(
+        chunks, start, block_size, window=window, logical_limit=_MAX_LOGICAL
     )
 
 

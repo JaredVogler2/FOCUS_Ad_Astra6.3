@@ -6821,6 +6821,7 @@
         "evidence/30/decoder/README.md",
         "evidence/30/decoder/decoder50.py",
         "evidence/30/decoder/executable50.jsonl",
+        "evidence/30/decoder/forecast-neutral50.jsonl",
         "evidence/30/decoder/neutral50.jsonl",
         "evidence/30/decoder/one.jsonl",
         "evidence/30/decoder/start50.jsonl",
@@ -6838,6 +6839,10 @@
         "evidence/30/hydration/README.md",
         "evidence/30/hydration/compare.py",
         "evidence/30/hydration/results.json",
+        "evidence/30/mixed_shift/README.md",
+        "evidence/30/mixed_shift/compare.py",
+        "evidence/30/mixed_shift/results.json",
+        "evidence/30/mixed_shift/trial.diff",
         "evidence/30/native/PLANS.md",
         "evidence/30/native/SWEEP.md",
         "evidence/30/native/compare.py",
@@ -6864,6 +6869,7 @@
         "evidence/30/pnet_reuse/results.json",
         "evidence/30/pnet_reuse/volume.json",
         "evidence/30/pnet_reuse/volume.py",
+        "evidence/30/production/50/admitted.json",
         "evidence/30/production/50/python.failure.json",
         "evidence/30/production/50/python.failure.md",
         "evidence/30/projections/compare.py",
@@ -6949,6 +6955,7 @@
         "focus/data/payloads.py",
         "focus/data/performance_obligations.py",
         "focus/data/phase_projection.py",
+        "focus/data/plan_reader.py",
         "focus/data/plan_store.py",
         "focus/data/pnet_generation.py",
         "focus/data/projections.py",
@@ -6973,6 +6980,7 @@
         "focus/engine/model.py",
         "focus/engine/projections.py",
         "focus/engine/schedule_cli.py",
+        "focus/framing.py",
         "focus/ids.py",
         "focus/native.py",
         "focus/orchestration.py",
@@ -7042,6 +7050,7 @@
         "tests/integration/test_plan_wire.py",
         "tests/integration/test_publication_serializer.py",
         "tests/integration/test_publication_sql.py",
+        "tests/integration/test_schedule_budget.py",
         "tests/integration/test_search_budget.py",
         "tests/integration/test_search_split.py",
         "tests/integration/test_sim_api.py",
@@ -7084,6 +7093,7 @@
         "tests/unit/test_identity_time_memo.py",
         "tests/unit/test_inventory_chunks.py",
         "tests/unit/test_large_payloads.py",
+        "tests/unit/test_mixed_duty_insert.py",
         "tests/unit/test_outgoing_transfer.py",
         "tests/unit/test_plan_batches.py",
         "tests/unit/test_pnet_export.py",
@@ -7444,6 +7454,34 @@
           "observed": "154 tests passed. 23 to 6 crew probes on crowded cross-aircraft control.",
           "evidence": "evidence/30/outgoing/results.json",
           "pass": true
+        },
+        {
+          "case": "Dense cut persistence",
+          "expected": "promote 375,000 synthetic jobs",
+          "observed": "CLI promoted in 2,002.323 s, independent replay follows. Target missed at admission.",
+          "evidence": "evidence/30/production/50/admitted.json",
+          "pass": true
+        },
+        {
+          "case": "Forecast neutral decode only",
+          "expected": "exercise all open phases",
+          "observed": "546,352 placed, 39,813 deferred in 2,436.988 s. No FINAL result in this record.",
+          "evidence": "evidence/30/decoder/forecast-neutral50.jsonl",
+          "pass": true
+        },
+        {
+          "case": "Mixed duty experiment",
+          "expected": "keep choices exactly equal",
+          "observed": "26,750 choices and all outcomes equal. Slower CPU, retained as experiment only.",
+          "evidence": "evidence/30/mixed_shift/README.md",
+          "pass": true
+        },
+        {
+          "case": "Plan encoder independence",
+          "expected": "pure import and reject forged hash",
+          "observed": "12 specific checks and 242 combined including optional wheel passed after correcting import and bounded test double.",
+          "evidence": "evidence/30/REPORT.md",
+          "pass": true
         }
       ],
       "commands": [
@@ -7698,6 +7736,26 @@
         {
           "cmd": "ruff check . && python tools/check_imports.py",
           "exit": 0
+        },
+        {
+          "cmd": "pytest tests/unit/test_domain_purity.py tests/integration/test_schedule_budget.py before correction",
+          "exit": 1
+        },
+        {
+          "cmd": "pytest tests/unit/test_domain_purity.py tests/integration/test_schedule_budget.py",
+          "exit": 0
+        },
+        {
+          "cmd": "PYTHONPATH=/tmp/focus-nativerestore:. python -m pytest -q --tb=short tests/unit/test_{domain_purity,dense_snapshot,dense_fixture_pages,shared_digests,snapshot_streaming,plan_batches,stager_batches}.py tests/integration/test_{schedule_budget,plan_wire,publication_serializer,dense_staging}.py tests/native",
+          "exit": 0
+        },
+        {
+          "cmd": "PYTHONHASHSEED=42 python -B evidence/30/mixed_shift/compare.py (trial)",
+          "exit": 0
+        },
+        {
+          "cmd": "pytest -q tests/unit/test_mixed_duty_insert.py",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -7708,12 +7766,14 @@
         "evidence/30/chunks/",
         "evidence/30/decoder/",
         "evidence/30/decoder/executable50.jsonl",
+        "evidence/30/decoder/forecast-neutral50.jsonl",
         "evidence/30/decoder/neutral50.jsonl",
         "evidence/30/exact/",
         "evidence/30/exact3/",
         "evidence/30/graph/",
         "evidence/30/gzip/",
         "evidence/30/hydration/",
+        "evidence/30/mixed_shift/",
         "evidence/30/native/",
         "evidence/30/native/PLANS.md",
         "evidence/30/native/SWEEP.md",
@@ -7725,6 +7785,7 @@
         "evidence/30/production/1/",
         "evidence/30/production/5/",
         "evidence/30/production/50/",
+        "evidence/30/production/50/admitted.json",
         "evidence/30/projection/",
         "evidence/30/projections/",
         "evidence/30/quality/",

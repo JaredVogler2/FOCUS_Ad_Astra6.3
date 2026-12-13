@@ -1,0 +1,25 @@
+{
+  "address_limit_kib": 7045120,
+  "aircraft": 50,
+  "command": "python -m focus.cli benchmark --suite production --sizes 50 --engine python --max-moves 0 --runtime-limit 7000 --out /tmp/production30full50h",
+  "jobs": 375000,
+  "peak_rss_mb": {
+    "scheduler": 5704
+  },
+  "scope": "Interim production-shaped fixture CLI progress after successful promotion, before completion of replay",
+  "source_commit": "aa2143e2b3a2918c83627514a8733504c9e66d4c",
+  "stage": "replay",
+  "stages_ms": {
+    "acquire_admit": 2002323,
+    "admission": 316656,
+    "capture": 110112,
+    "complete": 142286,
+    "fixture_setup": 65296,
+    "projection_rows": 185660,
+    "readback": 38270,
+    "snapshot": 279788,
+    "store_snapshot": 702781,
+    "verify": 187004
+  },
+  "synthetic": true
+}
