@@ -1,0 +1,103 @@
+{
+  "commit": "6a47faa3d49b04776d63131cc068c27b60b1c2f8",
+  "dirty": true,
+  "hardware": {
+    "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "packages": {
+      "Flask": "3.1.3",
+      "Jinja2": "3.1.6",
+      "MarkupSafe": "3.0.4",
+      "PyYAML": "6.0.4",
+      "Pygments": "2.21.0",
+      "Werkzeug": "3.1.9",
+      "blinker": "1.9.0",
+      "click": "8.5.1",
+      "greenlet": "3.5.6",
+      "hypothesis": "6.173.2",
+      "iniconfig": "2.3.1",
+      "itsdangerous": "2.2.0",
+      "ortools": null,
+      "packaging": "26.4",
+      "playwright": "1.66.0",
+      "pluggy": "1.7.0",
+      "pycryptodome": "4.7.0",
+      "pymssql": "2.4.7",
+      "pytest": "9.2.0",
+      "ruff": "0.17.7",
+      "sortedcontainers": "2.4.0",
+      "teradatasql": "20.0.0.76",
+      "tzdata": "2026.6",
+      "waitress": "3.0.2"
+    },
+    "packages_sha": "1a7fcbf8ea90d24dbe90bd4aaa1ce4d9aff8ecc7a57d066c1dcd0c117f9bf15d",
+    "python": "3.12.14",
+    "ram_bytes": 17179869184,
+    "ram_gb": 16,
+    "vcpu": 4
+  },
+  "profiles": [
+    {
+      "cpu_ns": {
+        "previous": [
+          1119980796,
+          709113896,
+          710958309,
+          1142548179,
+          1184554013,
+          1166535567
+        ],
+        "selected": [
+          428187346,
+          318298600,
+          477580447,
+          529373774,
+          443251202,
+          501851035
+        ]
+      },
+      "identity_sha256": "f789a01af2a2c4da49c82c1793c4d7ad53fe39ed48dbb60c9f65cfa9aad8a609",
+      "median_cpu_ns": {
+        "previous": 1131264487.5,
+        "selected": 460415824.5
+      },
+      "repairs_only": false,
+      "rows": {
+        "baseline": 189000,
+        "repairs": 25697
+      }
+    },
+    {
+      "cpu_ns": {
+        "previous": [
+          1225340110,
+          603129631,
+          702319456,
+          690319953,
+          726309636,
+          621178940
+        ],
+        "selected": [
+          129967752,
+          68293316,
+          79556945,
+          77991096,
+          76368696,
+          58499913
+        ]
+      },
+      "identity_sha256": "0741063393462e969b8928a176595d25ec195f5e3e61a3206ac732ecabadfd06",
+      "median_cpu_ns": {
+        "previous": 696319704.5,
+        "selected": 77179896.0
+      },
+      "repairs_only": true,
+      "rows": {
+        "repairs": 25697
+      }
+    }
+  ],
+  "scope": "Iterate synthetic task objects only. Excludes roster, materials, source serialization, acquisition, scheduling and display.",
+  "source_sha": "e8d6fed479b1fd0d8c11c4b037cc2648e201a96f7835c5a27eb7ae1502909a67",
+  "synthetic": true
+}

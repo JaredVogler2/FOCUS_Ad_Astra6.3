@@ -18,6 +18,12 @@ The same 50 lines retain their identities, calendars, roster and model rules acr
 
 These are population checks. The first cut contains 189,000 baseline jobs and 25,697 written repairs. Another 36,000 baseline jobs and 124,303 possible future repairs are outside that cut. Reaching load alone cannot prove eligibility. The rest of the job-specific source records follow the same visibility rule. The full reusable minor-model PNET stays available. The separate [stress fixture](../production/50/executable.json) retains its full 375,000 jobs. Receipt validation independently reconciles the staggered census and prevents substitution for that fixture.
 
+## Selecting inputs before scheduling
+
+A [paired comparison](selection.json) measured job generation on all 50 synthetic lines. The previous traversal created all 375,000 potential jobs and checked visibility before emitting rows. The [revised generator](../../../focus/simulation/production_workload.py) uses the line’s visible positions and written repair cohorts while constructing task objects for job-level feeds. It retains the original lifetime ordinal of every order and draws repair parents in their original sequence. Full-population kit membership and roster assumptions are still prepared separately. Rework-only feeds bypass baseline objects. The earlier schedule and SQL measurements predate this change.
+
+The [comparison](selection.py) checked equality of every ordered task and index, then measured six alternating pairs on the same host. Median CPU to traverse the 214,697-job selected inventory fell from 1,131.3 to 460.4 ms. Traversing the 25,697 written repairs alone took 77.2 ms versus 696.3 ms. The control uses the current whole-population iterator with the original visibility filter. This measurement excludes row serialization, SQL Server, admission, scheduling and display. It does not close the end-to-end performance gap.
+
 ## Scheduling checks
 
 The [reduced 50-aircraft run](reduced50.json) used 64 baseline tasks and 40 possible repairs per aircraft. It captured 3,040 released jobs and 10,895 edges. It took 74.227 seconds through fixture preparation, admission and reconstruction, 10.311 seconds for executable and 12.213 seconds for forecast. Total elapsed was 96.818 seconds, peak RSS 796,124 KiB. The executable placed 2,299 jobs with 571 named people and recorded 741 blocked. The forecast placed 2,941 conditionally and recorded 99 blocked. Each covered all released jobs with zero violations and zero required skips. This diagnostic used the optional Rust start sweep, Python crew allocation and independent FINAL. It excluded publication and display.
@@ -73,6 +79,20 @@ The executable placed 442 jobs and explicitly blocked 4,246. Parts had not arriv
 
 All runs used a shared development host with concurrent fleet trials. The isolated study disabled the optional solver and neighborhood moves, and flagged missing cost steering on the executable and a forecast first pass over its internal budget. The SQL Server lease clock uses real UTC, producing a recorded acquisition clock mismatch against the synthetic cut. Display timing uses one monotonic timeline from the earlier of cut or first pull. Upstream connection, pre-seeding and company network timing remain open. The source revision was a development checkout with changes in progress. The executable and forecast decisions matched the independent [fixture CLI](1/python.json). These results cannot establish the 50-aircraft deadline.
 
+### How much elapsed time did scheduling use?
+
+In the SQL study, the two scheduling workers accounted for **16.8% to 22.6%** of cut-to-browser time. This measures each worker from launch through exit, including opening the accepted inputs. The separate validation and staging workers together took at least twice as long as both scheduling workers in two samples, and almost twice as long in the third. These measurements support prioritizing data movement and repeated reconstruction alongside solver improvements. They do not establish the same proportions for 50 aircraft.
+
+| Elapsed seconds from worker timings | Cold | Recovery | Warm |
+|---|---:|---:|---:|
+| Acquisition | 58.321 | 82.230 | 84.600 |
+| Both scheduling workers | 56.371 | 49.036 | 82.874 |
+| Independent validation workers | 61.498 | 47.216 | 78.587 |
+| Staging and readback | 62.803 | 61.573 | 81.497 |
+| Scheduling share of cut to display | 19.5% | 16.8% | 22.6% |
+
+These rows do not add to the complete window. Other elapsed time includes signing, publication, audit and browser work. For each [sample](pipeline/1/python.json) sum the executable and forecast `timings` entries’ `wall_ms` per step. Divide the scheduling sum in seconds by `engineering.elapsed_seconds`. Keep the actual shift clock separate from the SQL lease timestamps.
+
 ## Full 50-aircraft pre-shift timing
 
 The [worker observation](50/acquisition.json) and [completed storage interval](50/stored.json) are from a clean checkout of `9c1b912`, the synthetic 214,697-job profile, opt-in native benchmark and an 8,100,000 KiB address limit. The first seven completed acquisition intervals alone totaled **1,218.701 seconds**, excluding 21.013 seconds of fixture generation. Snapshot storage and projection writes took 515.499 seconds. The 900-second goal was already missed before independent verification, scheduling and display. This is a local file-backed journal, distinct from the one-aircraft SQL experiment. Do not project these times onto a company database. This version refreshed Rust counts only after replay. A subsequent change refreshes counters and elapsed time at each processing step.
@@ -98,6 +118,7 @@ Use the project Python environment with the optional prebuilt [protocol 3 wheel]
 
 ```bash
 PYTHONPATH=. python -B evidence/30/staggered/inventory.py
+PYTHONPATH=. python -B evidence/30/staggered/selection.py
 PYTHONPATH=. python -B evidence/30/staggered/seek.py
 PYTHONPATH=. python -B evidence/30/staggered/solve.py
 python -m focus.cli benchmark --suite staggered --sizes 1 --engine both --solver off --max-moves 0 --out /tmp/staggered-1

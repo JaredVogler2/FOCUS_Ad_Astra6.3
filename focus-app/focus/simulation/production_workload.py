@@ -321,7 +321,7 @@ class Workload:
     def _lines(self, line):
         return self.models.items() if line is None else ((line, self.models[line]),)
 
-    def _repairs(self, line, model):
+    def _repairs(self, line, model, *, cohorts=None) -> Iterator[tuple[int, Task]]:
         # Independent per-line streams protect existing aircraft when a line enters or leaves.
         rng = Random(f"repair:{self.profile.seed}:{model}:{line}")
         n = self.profile.rework_tasks
@@ -332,10 +332,20 @@ class Workload:
         opened = (n * self.profile.open_rework_percent + 50) // 100
         first = index = 0
         counts = self.profile.split(self.profile.baseline_tasks)
-        for size, repairs in zip(counts, self.profile.split(n), strict=True):
-            for _ in range(repairs):
+        for position, (size, repairs) in enumerate(zip(counts, self.profile.split(n), strict=True)):
+            if cohorts is not None and not any(cohorts[position:]):
+                break
+            for local in range(repairs):
                 template = self.templates[model][rng.randrange(first, first + size)]
-                yield Task(
+                # Draw each preceding parent in the original order. No object
+                # or synthetic SOI is needed for a repair outside the cut.
+                if (
+                    cohorts is not None
+                    and local % self.profile.workdays_per_position >= cohorts[position]
+                ):
+                    index += 1
+                    continue
+                job = Task(
                     line,
                     template,
                     f"R-{line}-{index + 1:05d}",
@@ -344,6 +354,7 @@ class Workload:
                     self.site,
                     self.program,
                 )
+                yield self.profile.baseline_tasks + index, job
                 index += 1
             first += size
 
@@ -352,7 +363,22 @@ class Workload:
         for aircraft, model in self._lines(line):
             for template in self.templates[model]:
                 yield Task(aircraft, template, template.native_id, False, True, self.site, self.program)
-            yield from self._repairs(aircraft, model)
+            for _, job in self._repairs(aircraft, model):
+                yield job
+
+    def iter_released_jobs(self, line, windows, *, repairs_only=False) -> Iterator[tuple[int, Task]]:
+        """Yield lifetime indices and released jobs for the synthetic station windows."""
+        model = self.models[line]
+        if not repairs_only:
+            for i, template in enumerate(self.templates[model]):
+                if windows[template.position][0]:
+                    yield (
+                        i,
+                        Task(line, template, template.native_id, False, True, self.site, self.program),
+                    )
+        cohorts = tuple(days for _, days in windows)
+        if any(cohorts):
+            yield from self._repairs(line, model, cohorts=cohorts)
 
     def iter_network(self, model: int) -> Iterator[TemplateEdge]:
         jobs = self.templates[model]
@@ -393,7 +419,7 @@ class Workload:
         self, line: int | None = None, *, load_timestamp: str = SYNTHETIC_LOAD
     ) -> Iterator[dict]:
         for aircraft, model in self._lines(line):
-            for job in self._repairs(aircraft, model):
+            for _, job in self._repairs(aircraft, model):
                 yield {
                     "LINE_NUMBER": aircraft,
                     "PARENT_SOI": job.parent_soi,

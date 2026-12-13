@@ -204,3 +204,35 @@ def test_reference_mode_and_stress_cut_are_fixed():
         build_fleet(FleetSpec(), cutoff=CUTOFF + timedelta(days=1))
     with pytest.raises(ValueError, match="INSUFFICIENT"):
         build_staggered_fixture(2, cutoff=CUTOFF + timedelta(days=120))
+
+
+@pytest.mark.parametrize("n", [0, 1, 3, 31, 55])
+def test_generated_jobs_match_reference_without_building_hidden_orders(monkeypatch, n):
+    from focus.simulation import production_workload
+
+    spec = FleetSpec(aircraft=5, baseline_tasks=53, rework_tasks=n, release_lead_days=22)
+    fleet = build_fleet(spec)
+    task = production_workload.Task
+    built = []
+
+    def observe(*args):
+        built.append(args[2])
+        return task(*args)
+
+    monkeypatch.setattr(production_workload, "Task", observe)
+    for line in fleet.aircraft:
+        all_jobs = list(enumerate(fleet.workload.iter_jobs(line)))
+        for days in (0, 1, 2, 3, 4, 7, 30, 70):
+            gates = fleet._release_windows(fleet.cut_date + timedelta(days=days))
+            for only_repairs in (True, False):
+                built.clear()
+                observed = list(
+                    fleet.workload.iter_released_jobs(line, gates[line], repairs_only=only_repairs)
+                )
+                expected = [
+                    (i, job)
+                    for i, job in all_jobs
+                    if (not only_repairs or job.rework) and fleet._visible(i, job, gates)
+                ]
+                assert observed == expected
+                assert built == [t.native_id for _, t in expected]

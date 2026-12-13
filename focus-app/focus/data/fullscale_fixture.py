@@ -697,9 +697,15 @@ class FleetSources(FixtureSources):
             yield from self._parts()
         else:
             for line, (code, _) in self.aircraft.items():
-                for i, task in enumerate(self.workload.iter_jobs(line)):
-                    if self._release and not self._visible(i, task, self._release):
-                        continue
+                if self._release:
+                    jobs = self.workload.iter_released_jobs(
+                        line,
+                        self._release[line],
+                        repairs_only=name in ("neo_graph_rework", "rework_classification"),
+                    )
+                else:
+                    jobs = enumerate(self.workload.iter_jobs(line))
+                for i, task in jobs:
                     yield from self._job_rows(name, i, task, code)
 
     def _job_rows(self, name: str, i: int, task: Task, code: str):

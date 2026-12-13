@@ -6887,6 +6887,8 @@
         "evidence/30/pnet_reuse/volume.py",
         "evidence/30/production/50/admitted.json",
         "evidence/30/production/50/executable.json",
+        "evidence/30/production/50/python.aa2143e.failure.json",
+        "evidence/30/production/50/python.aa2143e.failure.md",
         "evidence/30/production/50/python.failure.json",
         "evidence/30/production/50/python.failure.md",
         "evidence/30/production/50/replay.json",
@@ -6954,6 +6956,8 @@
         "evidence/30/staggered/reduced50.json",
         "evidence/30/staggered/seek.log",
         "evidence/30/staggered/seek.py",
+        "evidence/30/staggered/selection.json",
+        "evidence/30/staggered/selection.py",
         "evidence/30/staggered/simulation/fleet50.json",
         "evidence/30/staggered/simulation/observations.json",
         "evidence/30/staggered/simulation/replay.py",
@@ -7059,6 +7063,7 @@
         "focus/simulation/benchmark_pipeline.py",
         "focus/simulation/benchmark_receipts.py",
         "focus/simulation/budget_study.py",
+        "focus/simulation/production_workload.py",
         "focus/simulation/release_window.py",
         "focus/simulation/scheduler_benchmark.py",
         "focus/timebase.py",
@@ -7725,6 +7730,20 @@
           "observed": "145 seal and 141 decode checks in separate runs. Median CPU per seal 661.884 to 282.876 ms. Separate read trial 451.400 to 390.179 ms.",
           "evidence": "evidence/30/fixture_seal/README.md",
           "pass": true
+        },
+        {
+          "case": "D-39 released-order fixture generation",
+          "expected": "Retain each job, parent, station, status and lifetime index for released orders.",
+          "observed": "All 214,697 ordered tasks and 25,697 rework-only tasks matched the full traversal. Six paired trials, generator only.",
+          "evidence": "evidence/30/staggered/selection.json",
+          "pass": true
+        },
+        {
+          "case": "Sealed 375,000-job completion",
+          "expected": "Complete both plans within benchmark limit.",
+          "observed": "BENCHMARK_TIMEOUT after 7,000 seconds during forecast. Executable FINAL preserved and identical to previous checkpoint.",
+          "evidence": "evidence/30/production/50/python.aa2143e.failure.json",
+          "pass": false
         }
       ],
       "commands": [
@@ -8099,6 +8118,18 @@
         {
           "cmd": "ruff check .",
           "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short tests/unit/test_{staggered_fleet,production_workload,fullscale_fixture,floor_releases}.py tests/integration/test_staggered_simulation.py tests/bench/test_staggered.py",
+          "exit": 0
+        },
+        {
+          "cmd": "PYTHONPATH=. python -B evidence/30/staggered/selection.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m focus.cli benchmark --suite production --sizes 50 --engine python --max-moves 0 --out /tmp/production30full50h --runtime-limit 7000",
+          "exit": 2
         }
       ],
       "evidence": [
@@ -8136,6 +8167,7 @@
         "evidence/30/production/50/",
         "evidence/30/production/50/admitted.json",
         "evidence/30/production/50/executable.json",
+        "evidence/30/production/50/python.aa2143e.failure.json",
         "evidence/30/production/50/replay.json",
         "evidence/30/projection/",
         "evidence/30/projection_reasons/",
@@ -8157,6 +8189,7 @@
         "evidence/30/staggered/",
         "evidence/30/staggered/50/",
         "evidence/30/staggered/pipeline/1/",
+        "evidence/30/staggered/selection.json",
         "evidence/30/staggered/simulation/",
         "evidence/30/staging50/",
         "evidence/30/staging50/specialized.jsonl",

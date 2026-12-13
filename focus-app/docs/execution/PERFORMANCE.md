@@ -36,6 +36,8 @@ The [50-aircraft failure receipt](../../evidence/30/production/50/python.failure
 
 The [50-aircraft executable](../../evidence/30/decoder/README.md#executable-final) passed independent FINAL at 6,041 MiB peak RSS but missed the first-pass, scheduling, FINAL and end-to-end budgets. The [specialized typed read](../../evidence/30/staging50/README.md#specialized-typed-reader) is 36.4% faster by wall time on the same input. It still exceeds the entire staging allowance.
 
+The [7,000-second limit](../../evidence/30/production/50/python.aa2143e.failure.json) stopped the sealed 375,000-job measurement during forecast scheduling. This preserves the previously completed executable check but gives no forecast finish time. The 900-second display goal was missed.
+
 ## Snapshot format
 
 The [V2 codec](../../focus/data/dense_snapshot.py) keeps a single globally ordered document for the scope. Repeated identifiers and content digests are stored exactly. No string is truncated. The admission revision stays separate from the storage encoding. An absent encoding marker binds historical source manifests to V1. Older scenarios keep V1. Every new V2 replay checks the exact snapshot identity, ordered frame offsets, counts, dataset receipts, canonical spellings, dictionary, expanded bytes, and content hashes. The SQL path assembles bounded chunks in a connection-local temporary row, verifies the compressed length and digest, and inserts one immutable artifact inside the existing projection transaction.
