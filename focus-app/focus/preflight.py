@@ -73,7 +73,7 @@ def _check_routes(services: Services) -> tuple[bool, str]:
     from focus.web.operations import REGISTRY
 
     app = create_app(services=services, registry=REGISTRY)
-    expected = sorted((op.method, "/api/v1" + op.path) for op in REGISTRY)
+    expected = sorted((op.method, "/api/v1" + op.path) for op in app.extensions["focus_registry"])
     actual = sorted(
         (method, rule.rule.replace("<", "{").replace(">", "}"))
         for rule in app.url_map.iter_rules()
