@@ -122,9 +122,13 @@ def _text(value: str, length: int, *, unicode: bool = False) -> None:
     # Stored procedure parameters can otherwise truncate a key before checking it.
     if type(value) is not str or not value.strip() or "\0" in value:
         raise SqlError("INVALID_TEXT")
-    if not unicode and not value.isascii():
+    if value.isascii():
+        units = len(value)
+    elif not unicode:
         raise SqlError("UNVERIFIED_CODEPAGE")
-    if len(value.encode("utf-16-le")) > length * 2:
+    else:
+        units = len(value.encode("utf-16-le")) // 2
+    if units > length:
         raise SqlError("INVALID_LENGTH")
 
 

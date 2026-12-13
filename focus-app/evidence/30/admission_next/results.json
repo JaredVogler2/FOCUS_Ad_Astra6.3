@@ -1,0 +1,188 @@
+{
+  "address_limit_bytes": 750780416,
+  "aircraft": 1,
+  "base": "84a5d02d5dd55c746c53d215289e108e6f050456",
+  "facts": {
+    "conversions": {},
+    "cycles": 0,
+    "edges": 22004,
+    "gap_counts": {
+      "ASSUMED_PLANNING_TERM": 1,
+      "ATTENDANCE_FEED_EMPTY": 1,
+      "MODEL_RATE_ESTIMATE": 1,
+      "PART_CONDITIONAL": 891,
+      "PART_NOT_RECEIVED": 891,
+      "PREDECESSOR_CONDITIONAL": 14474,
+      "PREDECESSOR_NOT_EXECUTABLE": 14474
+    },
+    "gaps": 30733,
+    "jobs": 4688,
+    "partners": 0,
+    "phases": 10248,
+    "reasons_and_gaps_sha": "bf5928e9bc9cf2f6c23bed58ec6b16bbc605f9286ae229307d7cf780df275b79",
+    "reconciliation": {
+      "ADMITTED": 4688
+    }
+  },
+  "host": {
+    "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "packages": {
+      "Flask": "3.1.3",
+      "Jinja2": "3.1.6",
+      "MarkupSafe": "3.0.4",
+      "PyYAML": "6.0.4",
+      "Pygments": "2.21.0",
+      "Werkzeug": "3.1.9",
+      "blinker": "1.9.0",
+      "click": "8.5.1",
+      "greenlet": "3.5.6",
+      "hypothesis": "6.173.2",
+      "iniconfig": "2.3.1",
+      "itsdangerous": "2.2.0",
+      "ortools": null,
+      "packaging": "26.4",
+      "playwright": "1.66.0",
+      "pluggy": "1.7.0",
+      "pycryptodome": "4.7.0",
+      "pymssql": "2.4.7",
+      "pytest": "9.2.0",
+      "ruff": "0.17.7",
+      "sortedcontainers": "2.4.0",
+      "teradatasql": "20.0.0.76",
+      "tzdata": "2026.6",
+      "waitress": "3.0.2"
+    },
+    "packages_sha": "1a7fcbf8ea90d24dbe90bd4aaa1ce4d9aff8ecc7a57d066c1dcd0c117f9bf15d",
+    "python": "3.12.14",
+    "ram_bytes": 17179869184,
+    "vcpu": 4
+  },
+  "medians": {
+    "control": {
+      "cpu_ns": 2822361567.0,
+      "elapsed_ns": 2826212234.0,
+      "job_gaps_ns": 172432563.0,
+      "propagate_and_job_gaps_ns": 374026104.5,
+      "propagate_ns": 193706944.5
+    },
+    "trial": {
+      "cpu_ns": 2644388291.5,
+      "elapsed_ns": 2655345755.5,
+      "job_gaps_ns": 128987873.5,
+      "propagate_and_job_gaps_ns": 182730725.5,
+      "propagate_ns": 53742852.0
+    }
+  },
+  "pairs": 6,
+  "peak_rss_kib_including_setup": 427848,
+  "pythonhashseed": 42,
+  "samples": {
+    "control": [
+      {
+        "cpu_ns": 5254091473,
+        "elapsed_ns": 5255875308,
+        "job_gaps_ns": 316898714,
+        "propagate_and_job_gaps_ns": 615528302,
+        "propagate_ns": 298629588
+      },
+      {
+        "cpu_ns": 3564406616,
+        "elapsed_ns": 3565131751,
+        "job_gaps_ns": 153938334,
+        "propagate_and_job_gaps_ns": 344317407,
+        "propagate_ns": 190379073
+      },
+      {
+        "cpu_ns": 2580600973,
+        "elapsed_ns": 2609074455,
+        "job_gaps_ns": 204142690,
+        "propagate_and_job_gaps_ns": 380898070,
+        "propagate_ns": 176755380
+      },
+      {
+        "cpu_ns": 2853689205,
+        "elapsed_ns": 2860316536,
+        "job_gaps_ns": 178815263,
+        "propagate_and_job_gaps_ns": 375850079,
+        "propagate_ns": 197034816
+      },
+      {
+        "cpu_ns": 2603826875,
+        "elapsed_ns": 2611982582,
+        "job_gaps_ns": 163731469,
+        "propagate_and_job_gaps_ns": 334577820,
+        "propagate_ns": 170846351
+      },
+      {
+        "cpu_ns": 2791033929,
+        "elapsed_ns": 2792107932,
+        "job_gaps_ns": 166049863,
+        "propagate_and_job_gaps_ns": 372202130,
+        "propagate_ns": 206152267
+      }
+    ],
+    "trial": [
+      {
+        "cpu_ns": 4314325403,
+        "elapsed_ns": 4314893673,
+        "job_gaps_ns": 215341884,
+        "propagate_and_job_gaps_ns": 284240867,
+        "propagate_ns": 68898983
+      },
+      {
+        "cpu_ns": 4407995875,
+        "elapsed_ns": 4408464114,
+        "job_gaps_ns": 231140045,
+        "propagate_and_job_gaps_ns": 305518136,
+        "propagate_ns": 74378091
+      },
+      {
+        "cpu_ns": 2711762098,
+        "elapsed_ns": 2718700571,
+        "job_gaps_ns": 120014945,
+        "propagate_and_job_gaps_ns": 172512017,
+        "propagate_ns": 52497072
+      },
+      {
+        "cpu_ns": 2577014485,
+        "elapsed_ns": 2591990940,
+        "job_gaps_ns": 137960802,
+        "propagate_and_job_gaps_ns": 192949434,
+        "propagate_ns": 54988632
+      },
+      {
+        "cpu_ns": 2439445653,
+        "elapsed_ns": 2457316179,
+        "job_gaps_ns": 106995421,
+        "propagate_and_job_gaps_ns": 144301869,
+        "propagate_ns": 37306448
+      },
+      {
+        "cpu_ns": 2349321254,
+        "elapsed_ns": 2359529054,
+        "job_gaps_ns": 119913615,
+        "propagate_and_job_gaps_ns": 158605216,
+        "propagate_ns": 38691601
+      }
+    ]
+  },
+  "scope": "One synthetic dated line, full _admit_readback on already verified in-memory inputs",
+  "seed": 2601027,
+  "snapshot": {
+    "bytes": 6153487,
+    "sha": "12902a9cc1415b3a20133feb40736dd3fc320387c4e3284ab6455f19aa8e7639"
+  },
+  "synthetic": true,
+  "trial_sources": {
+    "graph_rules": "bdfbcc5d54c1c3ad876a5f88f18bc1735abef852cc9907249331ab40221aec1a",
+    "source_store": "0723944696d9d5f73fc5713d9869446783b5848a8ea8ba9280e6f1db684595a4"
+  },
+  "trial_wins": {
+    "cpu_ns": 4,
+    "elapsed_ns": 4,
+    "job_gaps_ns": 5,
+    "propagate_and_job_gaps_ns": 6,
+    "propagate_ns": 6
+  }
+}

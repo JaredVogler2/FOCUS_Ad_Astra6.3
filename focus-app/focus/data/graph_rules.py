@@ -147,6 +147,35 @@ def materialize(
     return tuple(sorted(out.values(), key=lambda e: e.id))
 
 
+def _forward(order, predecessors, anchors):
+    """Prove the supplied order before changing any disposition."""
+    seen = set(anchors)
+    for job in order:
+        if job in anchors:
+            continue
+        parents = predecessors.get(job)
+        if job in seen or (parents and not parents.issubset(seen)):
+            return False
+        seen.add(job)
+    return True
+
+
+def _inherit(reasons, job, active, labels):
+    if len(active) > 1:
+        active = sorted(active, key=labels)
+    for pred in active:
+        blocked, limited, conditional = reasons.dependency_state(pred)
+        label = labels(pred)
+        if blocked:
+            reasons.add(job, "BLOCKED", f"PREDECESSOR_NOT_SCHEDULABLE: {label}")
+        elif limited:
+            reasons.flag_executable_only(job, f"PREDECESSOR_NOT_EXECUTABLE: {label}")
+        if conditional:
+            reasons.flag_conditional(
+                job, f"PREDECESSOR_CONDITIONAL: predecessor {label} is conditional"
+            )
+
+
 def propagate(
     topology: Topology,
     reasons: DispositionBook,
@@ -162,6 +191,18 @@ def propagate(
     order = topology.order
     affected = {job for job in order if job not in anchors and any(reasons.dependency_state(job))}
     if not affected:
+        return reasons
+    if not topology.partners and _forward(order, topology.hard_preds, anchors):
+        # Every parent is final when visited. Any affected parent sets at
+        # least one flag, so its child becomes affected in the same pass.
+        for job in order:
+            if (
+                job not in anchors
+                and (parents := topology.hard_preds.get(job))
+                and (active := parents & affected)
+            ):
+                _inherit(reasons, job, active, labels)
+                affected.add(job)
         return reasons
     successors = defaultdict(list)
     pending = {}
@@ -183,19 +224,7 @@ def propagate(
         job = order[rank]
         before = reasons.dependency_state(job)
         active = pending.pop((step, rank))
-        if len(active) > 1:
-            active = sorted(active, key=labels)
-        for pred in active:
-            blocked, limited, conditional = reasons.dependency_state(pred)
-            label = labels(pred)
-            if blocked:
-                reasons.add(job, "BLOCKED", f"PREDECESSOR_NOT_SCHEDULABLE: {label}")
-            elif limited:
-                reasons.flag_executable_only(job, f"PREDECESSOR_NOT_EXECUTABLE: {label}")
-            if conditional:
-                reasons.flag_conditional(
-                    job, f"PREDECESSOR_CONDITIONAL: predecessor {label} is conditional"
-                )
+        _inherit(reasons, job, active, labels)
         if before == reasons.dependency_state(job):
             continue
         for target in successors.get(job, ()):
