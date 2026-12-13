@@ -14,13 +14,21 @@ from focus.config import load_settings
 from focus.data import projections
 from focus.data.acquisition import AcquireRequest, Dependencies, acquire_admit
 from focus.data.datasets import FixtureDatasetReader, SqlDatasetReader
+from focus.data.duration_projection import EPISODES, STATISTICS
 from focus.data.fixture_store import FixtureStore
 from focus.data.graph_projection import MILESTONE, REWORK, SHORTAGE
+from focus.data.phase_projection import EDGE, PHASE
 from focus.data.snapshot_builder import rebuild_from_run
 from focus.data.snapshot_store import Snapshots
 from focus.data.source_store import Sources
 from focus.data.sql import SqlError
 from focus.data.sql_store import SqlStore
+from focus.data.work_projection import (
+    COLUMNS,
+    S05_INSERT_ORDER,
+    project_work,
+)
+from focus.data.work_projection import manifest as work_manifest
 from focus.ids import digest_id
 from focus.policy import load_policy_set
 
@@ -124,6 +132,12 @@ def _store_and_verify(store, request, cfg, tables=TABLES):
         assert sorted(actual[table], key=canonical_bytes) == sorted(
             expected[table], key=canonical_bytes
         ), table
+    if tables == S05_INSERT_ORDER:
+        stored = projections.projection_manifest(actual)
+        assert stored.tables == tuple(d for d in manifest.tables if d.table in COLUMNS)
+        assert work_manifest(project_work(snapshot)) == {
+            d.table: (d.rows, d.sha256) for d in stored.tables
+        }
     return actual, strict_loads(snapshot.payload.raw)
 
 
@@ -280,7 +294,7 @@ JOB = "focus.SnapshotJob"
 
 
 @pytest.mark.parametrize("variant", [False, True], ids=["demo", "unresolved_used_on_1306"])
-def test_projection_rows_match_payload(store, insert_s05_parents, monkeypatch, variant, capsys):
+def test_projection_rows_match_payload(store, monkeypatch, variant, capsys):
     scope = "SITE=DEMO;PROGRAM=" + uuid4().hex
     cfg = replace(load_settings({}), scope_key=scope)
     request = AcquireRequest("fixture", scope, FIXTURE_CLOCK.now(), "graph")
@@ -371,3 +385,129 @@ def test_projection_rows_match_payload(store, insert_s05_parents, monkeypatch, v
         }
         with capsys.disabled():
             print("A229-A232 " + canonical_bytes(report).decode(), flush=True)
+
+
+def _full_work(store):
+    scope = "SITE=DEMO;PROGRAM=" + uuid4().hex
+    cfg = replace(load_settings({}), scope_key=scope)
+    request = AcquireRequest("fixture", scope, FIXTURE_CLOCK.now(), "quality")
+    return _store_and_verify(store, request, cfg, S05_INSERT_ORDER)
+
+
+def test_work_projection_round_trip(store, capsys):
+    rows, payload = _full_work(store)
+    sections = payload["sections"]
+    graph = sections["graph"]
+    quality = sections["quality"]
+    calendar = sections["calendars"]
+    assert {name: len(records) for name, records in rows.items()} == {
+        AIRCRAFT: len(payload["census"]["lines"]),
+        STATISTICS: len(sections["durations"]["statistics"]),
+        JOB: len(payload["census"]["jobs"]),
+        PHASE: len(quality["phases"]),
+        EDGE: len(graph["edges"]),
+        REWORK: len(graph["rework_links"]),
+        MILESTONE: len(graph["release_milestones"]),
+        SHORTAGE: len(sections["parts"]["shortages"]),
+        EPISODES: len(sections["durations"]["episodes"]),
+        DATES: sum(
+            len(c["days"]) + len(c["holes"])
+            for c in calendar["calendars"].values()
+            if c["status"] == "ADMITTED"
+        ),
+        SHIFTS: len(calendar["shifts"]),
+        STATIONS: len(sections["cs_facts"]["cs_facts"]),
+    }
+    jobs = {r["JobId"]: r for r in rows[JOB]}
+    phases = {r["PhaseId"]: r for r in rows[PHASE]}
+    edges = {r["EdgeId"]: r for r in rows[EDGE]}
+    for aircraft in rows[AIRCRAFT]:
+        group = [job for job in jobs.values() if job["LineNumber"] == aircraft["LineNumber"]]
+        assert (
+            len(group)
+            == aircraft["CensusJobs"]
+            == (
+                aircraft["AdmittedOpenJobs"]
+                + aircraft["VerifiedCompleteJobs"]
+                + aircraft["BlockedJobs"]
+                + aircraft["QuarantinedJobs"]
+                + aircraft["ExcludedJobs"]
+            )
+        )
+        assert aircraft["SourceRows"] == len(group) + aircraft["DuplicateSourceRows"]
+    for ident, job in jobs.items():
+        qa = quality["inspections"]["triggers"][ident]
+        assert job["FinalQaRequired"] == qa["final_required"]
+        assert job["InProcessQaRequired"] == qa["ip_required"]
+        assert job["IpHoldStatus"] == qa["ip_hold_status"]
+        assert strict_loads(job["OtherBuyoffsJson"]) == qa["other_buyoffs"]
+        start, finish = phases[job["StartPhaseId"]], phases[job["FinishPhaseId"]]
+        assert start["JobId"] == ident == finish["JobId"]
+        assert finish["PhaseKind"] == "RELEASE" and finish["RoleCode"] == "NONE"
+        if job["Disposition"] == "VERIFIED_COMPLETE":
+            assert start is finish and finish["Status"] == "COMPLETE"
+        else:
+            assert (start["PhaseKind"], start["SequenceInJob"]) == ("WORK", 0)
+    for p in quality["phases"]:
+        row = phases[p["id"]]
+        job = jobs[p["job"]]
+        assert row["JobId"] == p["job"] and row["PhaseKind"] == p["kind"]
+        assert row["BlockedReasonsJson"] == job["ReasonsJson"]
+        assert row["ConditionalReasonsJson"] == job["ConditionalReasonsJson"]
+        assert row["HoldEvidenceRef"] == p["hold_evidence"]
+        assert row["HoldAfterWorkMinutes"] == p["hold_after_work_minutes"]
+        demands = quality["role_demands"][p["id"]]
+        expected = (0, "NONE", None)
+        if demands:
+            (demand,) = demands
+            expected = demand["count"], demand["role"], demand["team"]
+        assert (row["CrewDemand"], row["RoleCode"], row["DemandTeam"]) == expected
+    for e in graph["edges"]:
+        row = edges[e["id"]]
+        assert (row["Basis"], row["EdgeType"], row["LagMinutes"]) == (
+            e["rule"],
+            e["type"],
+            e["lag_minutes"],
+        )
+        assert (row["FromNodeId"], row["ToNodeId"], row["IsHard"]) == (e["pred"], e["succ"], e["hard"])
+        assert row["ToJobId"] == phases[e["succ"]]["JobId"]
+        if e["rule"] == "PART_RELEASE":
+            assert row["FromJobId"] is None and e["pred"] == rows[MILESTONE][0]["MilestoneId"]
+        else:
+            assert row["FromJobId"] == phases[e["pred"]]["JobId"]
+        assert row["RawIsHard"] == e["raw_hard"] and row["RawRelationshipType"] == e["raw_type"]
+        assert strict_loads(row["EvidenceRefsJson"]) == e["evidence"]
+    if isinstance(store, SqlStore):
+        with capsys.disabled():
+            print(
+                "A237 "
+                + canonical_bytes(
+                    {
+                        "snapshot_id": rows[AIRCRAFT][0]["SnapshotId"],
+                        "source_run_id": payload["source_run_id"],
+                        "manifest": projections.projection_manifest(rows).tables,
+                    }
+                ).decode(),
+                flush=True,
+            )
+
+
+def test_phase_projection_checks(store, capsys):
+    rows, _ = _full_work(store)
+    phase_by_kind = {p["PhaseKind"]: p for p in rows[PHASE]}
+    cases = [("IP_QA", "CrewDemand", 2), ("RELEASE", "CrewDemand", 1), ("WORK", "Status", "COMPLETE")]
+    for kind, column, bad in cases:
+        row = phase_by_kind[kind]
+        assert row[column] != bad
+        if isinstance(store, SqlStore):
+            # New identities rule out accidental rejection by the PK or (job, kind, ordinal).
+            forged = dict(
+                row, PhaseId=digest_id("PHS", (kind, "invalid")), Ordinal=1000, **{column: bad}
+            )
+            with pytest.raises(SqlError) as caught, store.transaction() as cur:
+                projections.bulk_insert(cur, store.catalog, PHASE, [forged])
+                pytest.fail(f"SQL accepted an invalid {kind} phase")
+            assert caught.value.number == 547
+    if isinstance(store, SqlStore):
+        with capsys.disabled():
+            print("A236 " + canonical_bytes({kind: 547 for kind, _, _ in cases}).decode(), flush=True)

@@ -74,14 +74,19 @@ def test_unknown_is_not_an_exemption(call):
     assert cleared["code"] == "AFFIRMATIVELY_NONE" and cleared["check"] == "CERTIFICATES_ONLY"
 
 
-def test_person_and_deferred_shift_data(call):
+def test_person_and_admitted_shift_data(call):
     detail = call("person", "--person", "DEMO-A1-08")
-    assert detail["slots"] is None and detail["slots_deferred"]
+    assert detail["slots"] and not detail["slots_deferred"]
     assert (
         next(h for h in detail["holdings"] if h["cert"] == "C")["revoked_at"] == "2026-10-25T04:00:00Z"
     )
     assert call("person", "--person", "unknown", exit_code=2)["code"] == "PERSON_NOT_FOUND"
-    assert call("job", "--job", ROOT5, exit_code=3)["code"] == "ELIGIBILITY_DEFERRED"
+    args = ["--job", ROOT5, "--date", "2026-10-26", "--shift", "1"]
+    # The actual cut has a shortage at ROOT5. Qualification never waives receipt.
+    executable = call("job", *args)
+    assert len(executable["shifts"]) == 1 and not executable["shifts"][0]["people"]
+    forecast = call("job", *args, "--purpose", "FORECAST")
+    assert len(forecast["shifts"][0]["people"]) == 3
     for overrides in ({"role": "web"}, {"scope_key": "other"}):
         assert (
             call("person", "--person", "DEMO-A1-08", exit_code=3, **overrides)["code"]
@@ -125,3 +130,27 @@ def test_filtered_projected_jobs_and_person_slots(call):
     assert call("job", *args, "--compare-sql", exit_code=3, projected=True)["status"] == "unavailable"
     detail = call("person", "--person", "DEMO-A1-05", projected=True)
     assert any(slot["job_id"] == result["job_id"] for slot in detail["slots"])
+
+
+def test_inspector_slots_use_the_phase_bundle_on_the_admitted_cut(call):
+    root = "1303/DEMO-1303-ROOT3"
+    args = ["--job", root, "--date", "2026-10-26", "--shift"]
+    shifts = []
+    for shift in ("1", "2"):
+        result = call("job", *args, shift)
+        qa = [slot for slot in result["shifts"] if slot["role"] == "INSPECTOR"]
+        assert len(qa) == 4  # two IP holds, final and parallel ODA buyoff
+        assert all(slot["team"] == "QA" and slot["crew_count"] == 1 for slot in qa)
+        assert all(len(slot["people"]) == 2 for slot in qa)
+        shifts.append({p["person"] for slot in qa for p in slot["people"]})
+    assert shifts[0].isdisjoint(shifts[1])
+    interval = ["--job", root, "--phase", "IP_QA:0", *WHEN]
+    assert call("explain", "--person", "DEMO-Q1-01", *interval)["decision"] == "allowed"
+    assert call("explain", "--person", "DEMO-A1-05", *interval, exit_code=1)["decision"] == "denied"
+
+
+def test_historical_cut_does_not_recompute_missing_slots(call, monkeypatch):
+    monkeypatch.setattr(eligibility_cli, "_projection_ready", lambda *args: False)
+    assert call("job", "--job", ROOT5, exit_code=3)["code"] == "ELIGIBILITY_DEFERRED"
+    result = call("person", "--person", "DEMO-A1-05")
+    assert result["slots_deferred"] and result["slots"] is None

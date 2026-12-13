@@ -57,11 +57,12 @@ def graph_job_columns(snapshot):
     links = projections.shared(snapshot, _rework_index)
     census = snapshot.census
     roots = root_index(census.parent_of)
+    sid = snapshot.id
     result = {}
     for ident, job in census.by_id.items():
         root = roots[ident]
         link = links.get(ident)
-        result[snapshot.id, ident] = {
+        result[sid, ident] = {
             "RootSoi": census.by_id[root].key.native_id
             if root is not None and job.ordinal is not None
             else None,

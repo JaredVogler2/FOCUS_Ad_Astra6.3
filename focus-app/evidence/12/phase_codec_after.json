@@ -1,0 +1,81 @@
+{
+  "scope": "synthetic construction only, ordered canonical hash outside timed runs",
+  "python": "3.12.14",
+  "source_sha256": {
+    "focus.codec": "b909331f5eb8a87c6511035dac34576eefa06517d2069d0440916acefc3085f2",
+    "focus.ids": "75fd211c3f1a91ab695da54f4e74efaafee621acf4a03ac2ec5ffa3ca8b9cbf7"
+  },
+  "count_per_trial": 10000,
+  "repeats": 7,
+  "measurements": {
+    "identities": {
+      "ordered_canonical_sha256": "029bcde8568a20cff8c4043c4a4bc7536f5dc55cc9b396da1bd21b0358a7fc52",
+      "wall_ns": [
+        85105526,
+        80268860,
+        80308319,
+        88039400,
+        81277216,
+        82357452,
+        80612607
+      ],
+      "cpu_ns": [
+        85077185,
+        79933623,
+        80304624,
+        88035811,
+        81119835,
+        82353548,
+        80608716
+      ],
+      "median_wall_ns": 81277216,
+      "median_cpu_ns": 81119835
+    },
+    "phase": {
+      "ordered_canonical_sha256": "074779422d1bbbe4411da958b94198c3a39dbe3cce30123ecfa57c79bfabd21b",
+      "wall_ns": [
+        153749426,
+        154460656,
+        158405225,
+        163606054,
+        177905908,
+        163499645,
+        202685488
+      ],
+      "cpu_ns": [
+        153739342,
+        154421494,
+        158358881,
+        163600152,
+        177865276,
+        163357340,
+        188429487
+      ],
+      "median_wall_ns": 163499645,
+      "median_cpu_ns": 163357340
+    },
+    "edge": {
+      "ordered_canonical_sha256": "62ec341dfa538359ff48890a1745916ae06c137c7b39bf33f590bf395fae2d40",
+      "wall_ns": [
+        109244120,
+        106397258,
+        114526458,
+        105983185,
+        107195198,
+        130516014,
+        108415274
+      ],
+      "cpu_ns": [
+        109235498,
+        106392945,
+        114521533,
+        105968425,
+        107190170,
+        130491680,
+        108387780
+      ],
+      "median_wall_ns": 108415274,
+      "median_cpu_ns": 108387780
+    }
+  }
+}

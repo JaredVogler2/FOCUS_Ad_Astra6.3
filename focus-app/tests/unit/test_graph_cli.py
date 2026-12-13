@@ -101,7 +101,7 @@ def test_access_is_checked_before_snapshot_read(call, monkeypatch):
 
     monkeypatch.setattr(Snapshots, "get", forbidden)
     for overrides in ({"role": "web"}, {"mode": "live"}, {"scope_key": "other"}):
-        denied = call("--job", NEXT5, exit_code=3, **overrides)
+        denied = call("--job", NEXT5, "--phases", exit_code=3, **overrides)
         assert denied["code"] == "SNAPSHOT_UNAVAILABLE" and "labels" not in denied
 
 
@@ -115,6 +115,7 @@ def test_bad_input_and_exact_native_key(call):
         ("--job", "1305/   "),
         ("--job", "1.0/SOI"),
         ("--job", NEXT5, "--unknown"),
+        ("--job", NEXT5, "--phases=true"),
     ):
         assert call(*args, exit_code=2)["code"] == "INVALID_ARGUMENTS"
     assert call("--line", "1305", snapshot="bad", exit_code=2)["code"] == "INVALID_ARGUMENTS"
@@ -177,3 +178,103 @@ def test_upstream_release_walk_respects_completion_advisories_direction_and_cycl
         "downstream",
     }
     assert not graph_cli.selected_graph(payload, 1, "anchor")["release_milestones"]
+    assert graph_cli.selected_graph(payload, 1, "target", phases=True) == {
+        "status": "unavailable",
+        "code": "PHASES_NOT_AVAILABLE",
+    }
+
+
+def test_phase_drilldown_shows_root3_gates_and_parallel_effort(call):
+    args = ("--job", "1303/DEMO-1303-ROOT3")
+    plain = call(*args)
+    assert "phases" not in plain and "totals" not in plain
+    result = call(*args, "--phases", role="app")
+    assert all(result[k] == v for k, v in plain.items())
+    (selected,) = result["dispositions"]
+    assert set(result["inspections"]) == {selected["job_id"]}
+    trigger = result["inspections"][selected["job_id"]]
+    assert trigger["ip_hold_status"] == "SOURCED" and trigger["final_required"]
+    assert trigger["raw_counts"]["IN_PROCESS_QUALITY_INSP"] == 2
+    assert trigger["other_buyoffs"] == ["ODAUNITMEMBER"]
+    phases = result["phases"]
+    assert all(p["job"] == selected["job_id"] and p["line"] == 1303 for p in phases)
+    assert [p["sequence_in_job"] for p in phases] == list(range(8))
+    assert [
+        (p["kind"], p["ordinal"], p["elapsed_minutes"], p["standard_person_minutes"]) for p in phases
+    ] == [
+        ("WORK", 0, 40, 80),
+        ("IP_QA", 0, 20, 20),
+        ("WORK", 1, 40, 80),
+        ("IP_QA", 1, 25, 25),
+        ("WORK", 2, 20, 40),
+        ("FINAL_QA", 0, 45, 45),
+        ("OTHER_BUYOFF", 0, 20, 20),
+        ("RELEASE", 0, 0, 0),
+    ]
+    assert [
+        (p["hold_after_work_minutes"], p["hold_evidence"]) for p in phases if p["kind"] == "IP_QA"
+    ] == [(40, "FIXTURE-OP-0040"), (80, "FIXTURE-OP-0080")]
+    assert phases[6]["is_parallel_branch"] and phases[6]["buyoff_kind"] == "ODAUNITMEMBER"
+    assert phases[7]["role_demands"] == []
+    for p in phases[:-1]:
+        (role,) = p["role_demands"]
+        if p["kind"] == "WORK":
+            assert (role["role"], role["team"], role["count"]) == ("MECHANIC", "PROD-B", 2)
+        else:
+            assert (role["role"], role["team"], role["count"]) == ("INSPECTOR", "QA", 1)
+    assert result["totals"] == {
+        "counts": {
+            "jobs": 1,
+            "phases": 8,
+            "chain_edges": 8,
+            "phase_dependencies": 2,
+            "work_placeholders": 0,
+            "by_kind": {"WORK": 3, "IP_QA": 2, "FINAL_QA": 1, "OTHER_BUYOFF": 1, "RELEASE": 1},
+        },
+        "work_minutes": 100,
+        "work_standard_person_minutes": 200,
+        "ip_qa_minutes": 45,
+        "final_qa_minutes": 45,
+        "qa_minutes": 90,
+        "other_buyoff_minutes": 20,
+        "summed_phase_minutes": 210,
+        "standard_person_minutes": 310,
+    }
+    seq = {p["id"]: i for i, p in enumerate(phases)}
+    assert {(seq[e["pred"]], seq[e["succ"]], e["rule"]) for e in result["chain_edges"]} == {
+        *((i, i + 1, "PHASE_CHAIN") for i in range(5)),
+        (4, 6, "QA_PARALLEL_BRANCH"),
+        (5, 7, "AND_RELEASE"),
+        (6, 7, "AND_RELEASE"),
+    }
+    assert all(e["hard"] and e["type"] == "FS" and e["lag_minutes"] == 0 for e in result["chain_edges"])
+    gates = result["phase_dependencies"]
+    assert all(e["rule"] == "REWORK_INJECTED" and seq[e["succ"]] == 0 for e in gates)
+    peers = result["phase_neighbors"]
+    assert set(peers) == {e["pred"] for e in gates}
+    assert {(result["labels"][p["job"]], p["kind"]) for p in peers.values()} == {
+        ("DEMO-1303-NC3", "RELEASE"),
+        ("DEMO-1303-PU3", "RELEASE"),
+    }
+
+
+def test_line_phase_totals_only_cover_selected_jobs_and_release_gates(call):
+    line = call("--line", "1305", "--phases")
+    assert line["totals"]["counts"]["jobs"] == 3
+    assert set(line["labels"]) == {p["job"] for p in line["phases"]}
+    assert line["phase_neighbors"] == {}
+    (release,) = line["release_milestones"]
+    ids = {p["id"]: p["job"] for p in line["phases"]}
+    gated = [e for e in line["phase_dependencies"] if e["rule"] == "PART_RELEASE"]
+    assert {e["pred"] for e in gated} == {release["id"]}
+    assert {ids[e["succ"]] for e in gated} == set(release["scope_keys"])
+    root = call("--job", "1304/DEMO-1304-ROOT4", "--phases")
+    assert root["totals"]["work_minutes"] == 60
+    assert root["phase_dependencies"][0]["succ"] == root["phases"][0]["id"]
+    anchor = call("--job", "1301/DEMO-1301-DONE1", "--phases")
+    (complete,) = anchor["phases"]
+    assert complete["kind"] == "RELEASE" and complete["status"] == "COMPLETE"
+    assert anchor["totals"]["work_minutes"] == anchor["totals"]["standard_person_minutes"] == 0
+    missing = call("--job", "1306/DEMO-1306-TST6B", "--phases")["totals"]
+    assert missing["counts"]["work_placeholders"] == 1
+    assert missing["work_minutes"] is missing["standard_person_minutes"] is None

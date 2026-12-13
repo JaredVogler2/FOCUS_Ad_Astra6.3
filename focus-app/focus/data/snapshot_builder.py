@@ -66,7 +66,7 @@ class AdmissionContext:
     tz: TimezonePolicy
     cutoff: datetime
     mode: str
-    admission_revision: int = 5
+    admission_revision: int = 6
     scope: ScopeConfig = field(init=False)
     census: Census = field(init=False, repr=False)
     book: DispositionBook = field(init=False, repr=False)
@@ -102,7 +102,7 @@ def register_step(step: AdmissionStep) -> None:
 
 def _build_steps(ctx):
     # Replay early inventories without retroactively adding facts to their snapshots.
-    if type(ctx.admission_revision) is not int or ctx.admission_revision not in (1, 2, 3, 4, 5):
+    if type(ctx.admission_revision) is not int or ctx.admission_revision not in (1, 2, 3, 4, 5, 6):
         raise AdmissionError("SNAPSHOT_REBUILD_MISMATCH")
     steps = dict(REGISTERED_STEPS)
     inference = ctx.captures.get("team_inference")
@@ -135,6 +135,10 @@ def _build_steps(ctx):
 
             if set(INPUTS) <= ctx.captures.keys():
                 steps.setdefault("graph_parts", GraphPartsStep())
+                if ctx.admission_revision >= 6:
+                    from focus.data.quality import QualityStep
+
+                    steps.setdefault("quality", QualityStep())
     return tuple(steps.values())
 
 
@@ -335,6 +339,10 @@ def admit(ctx: AdmissionContext, *, steps: Sequence[AdmissionStep] | None = None
 
 def _section_documents(sections):
     result = dict(sections)
+    # The index is a pure view of the frozen start and release nodes.
+    result.pop("phase_index", None)
+    if "inspections" in result:
+        result["quality"] = {key: result.pop(key) for key in ("phases", "inspections", "role_demands")}
     if "workforce" in result:
         from focus.data.workforce_wire import workforce_document
 

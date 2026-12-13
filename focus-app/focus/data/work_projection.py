@@ -1,8 +1,11 @@
-"""S05 census and disposition mappers. Inspection and job-endpoint facts arrive later."""
+"""S05 column ownership, census rows and the work-table view of a sealed projection."""
 
 from collections import Counter
+from collections.abc import Mapping
+from contextlib import closing, nullcontext
 
 from focus.codec import canonical_bytes
+from focus.data.sql import SqlError
 
 S05_INSERT_ORDER = (
     "focus.SnapshotAircraft",
@@ -23,13 +26,14 @@ S05_INSERT_ORDER = (
 def census_aircraft(snapshot):
     census = snapshot.census
     jobs = Counter(key.line for key in census.jobs)
+    sid = snapshot.id
     result = {}
     for line in census.lines:
         counts = census.status_counts[line]
         if None in counts:
             raise ValueError("INVALID_CENSUS_STATUS")
         source_rows = sum(counts.values())
-        result[(snapshot.id, line)] = {
+        result[(sid, line)] = {
             "Site": snapshot.site,
             "Program": snapshot.program,
             "CustomerCode": snapshot.customer_by_line.get(line),
@@ -45,13 +49,15 @@ def census_aircraft(snapshot):
 
 
 def census_jobs(snapshot):
+    sid = snapshot.id
+    dataset = snapshot.master_dataset_id
     result = {}
     for key, job in snapshot.census.jobs.items():
         facts = snapshot.job_facts[job.job_id]
         if len(facts.ordinals) != job.row_count:
             raise ValueError("CENSUS_NOT_RECONCILED")
         unique = job.row_count == 1
-        result[(snapshot.id, job.job_id)] = {
+        result[(sid, job.job_id)] = {
             "Site": key.site,
             "Program": key.program,
             "LineNumber": key.line,
@@ -72,7 +78,7 @@ def census_jobs(snapshot):
             "FirstAvailableUtc": facts.earliest if unique else None,
             "ActualStartUtc": facts.actual_start if unique else None,
             "ActualCompleteUtc": facts.actual_complete if unique else None,
-            "SourceEvidenceRef": snapshot.master_dataset_id + "#" + ",".join(map(str, facts.ordinals)),
+            "SourceEvidenceRef": dataset + "#" + ",".join(map(str, facts.ordinals)),
         }
     return result
 
@@ -118,8 +124,6 @@ census_jobs.columns = (
 
 def aircraft_disposition_counts(snapshot):
     """Count the sealed disposition of each census job once, including anchors."""
-    from focus.data.sql import SqlError
-
     book = snapshot.dispositions
     counts = {line: Counter() for line in snapshot.census.lines}
     if book.keys() != snapshot.census.by_id.keys():
@@ -131,8 +135,9 @@ def aircraft_disposition_counts(snapshot):
         if state == "ADMITTED":
             row["executable_only"] += book.executable_only_any(job.job_id)
             row["conditional"] += book.conditional_any(job.job_id)
+    sid = snapshot.id
     return {
-        (snapshot.id, line): {
+        (sid, line): {
             "AdmittedOpenJobs": row["ADMITTED"],
             "VerifiedCompleteJobs": row["VERIFIED_COMPLETE"],
             "BlockedJobs": row["BLOCKED"],
@@ -158,18 +163,17 @@ aircraft_disposition_counts.columns = (
 
 def job_dispositions(snapshot):
     """Keep flags separate from the winning disposition and retain every lower-priority reason."""
-    from focus.data.sql import SqlError
-
     book = snapshot.dispositions
     if book.keys() != snapshot.census.by_id.keys():
         raise SqlError("PROJECTION_KEY_MISMATCH")
+    sid = snapshot.id
     result = {}
     for ident, state in book.items():
         winning = book.reasons(ident, state)
         if not winning and state not in {"VERIFIED_COMPLETE", "ADMITTED"}:
             raise SqlError("PROJECTION_REASON_MISSING")
         executable_only = book.reasons(ident, "executable_only")
-        result[snapshot.id, ident] = {
+        result[sid, ident] = {
             "Disposition": state,
             "FirstReasonCode": winning[0].partition(":")[0] if winning else None,
             "ReasonsJson": canonical_bytes(book.reasons(ident)).decode(),
@@ -189,3 +193,108 @@ job_dispositions.columns = (
     "ConditionalReasonsJson",
 )
 job_dispositions.requires = ("graph", "parts")
+
+
+class _SchemaColumns(Mapping):
+    """Use the same validated DDL order as bulk inserts, loading the catalog on first access."""
+
+    def __iter__(self):
+        return iter(S05_INSERT_ORDER)
+
+    def __len__(self):
+        return len(S05_INSERT_ORDER)
+
+    def __getitem__(self, table):
+        from focus.data import projections
+
+        if table not in S05_INSERT_ORDER:
+            raise KeyError(table)
+        return projections._layout(table)[0]
+
+
+COLUMNS: Mapping[str, tuple[str, ...]] = _SchemaColumns()
+type WorkProjection = Mapping[str, tuple[tuple[object, ...], ...]]
+
+
+def register_work_projections(sections):
+    """Install only the writers present at this admission revision in the caller's scoped registry."""
+    from focus.data import projections
+
+    if "durations" in sections:
+        from focus.data.duration_projection import register_duration_projections
+
+        register_duration_projections()
+    if "cs_facts" in sections:
+        from focus.data.calendar_projection import register_calendar_projections
+
+        if "calendars" not in sections:
+            raise SqlError("PROJECTION_KEY_MISMATCH")
+        register_calendar_projections()
+    if "graph" in sections or "parts" in sections:
+        from focus.data.graph_projection import register_graph_projections
+
+        if not {"graph", "parts"} <= sections.keys():
+            raise SqlError("PROJECTION_KEY_MISMATCH")
+        register_graph_projections()
+    if not (
+        "inspections" in sections or "phase_index" in sections or {"phases", "graph"} <= sections.keys()
+    ):
+        return False
+
+    from focus.data.phase_projection import inspection_job_columns, register_phase_projections
+
+    required = {"durations", "cs_facts", *inspection_job_columns.requires}
+    if not required <= sections.keys():
+        raise SqlError("PROJECTION_KEY_MISMATCH")
+    register_phase_projections()
+    # A new column, nullable or required, must never be silently set to NULL.
+    for table in S05_INSERT_ORDER:
+        writer = projections._writers()[table]
+        owners = Counter(writer.key_columns)
+        for provider in writer.column_providers:
+            owners.update(provider.columns)
+        if owners != Counter(COLUMNS[table]):
+            raise SqlError("PROJECTION_COLUMN_MISMATCH")
+    return True
+
+
+def project_work(snapshot) -> WorkProjection:
+    """Return just S05, without projecting qualification decisions or economics."""
+    from focus.data import projections
+
+    rows = projections.projection_rows(snapshot, work_only=True)
+    if rows.keys() != COLUMNS.keys():
+        raise SqlError("PROJECTION_INCOMPLETE")
+    return {table: tuple(tuple(row.values()) for row in rows[table]) for table in S05_INSERT_ORDER}
+
+
+def _records(work):
+    if work.keys() != COLUMNS.keys():
+        raise SqlError("PROJECTION_INCOMPLETE")
+    result = {}
+    for table, columns in COLUMNS.items():
+        if any(len(row) != len(columns) for row in work[table]):
+            raise SqlError("PROJECTION_COLUMN_MISMATCH")
+        result[table] = [dict(zip(columns, row, strict=True)) for row in work[table]]
+    return result
+
+
+def manifest(work: WorkProjection) -> dict[str, tuple[int, str]]:
+    """Use the same typed digest framing and primary key order as the source run seal."""
+    from focus.data import projections
+
+    sealed = projections.projection_manifest(_records(work))
+    return {t.table: (t.rows, t.sha256) for t in sealed.tables}
+
+
+def write_work_projection(conn, work: WorkProjection, *, catalog=None) -> None:
+    """Insert S05 alone using the common writer. The caller owns the transaction."""
+    from focus.data import projections
+
+    rows = _records(work)
+    if not rows["focus.SnapshotAircraft"]:
+        raise SqlError("PROJECTION_INCOMPLETE")
+    sid = rows["focus.SnapshotAircraft"][0]["SnapshotId"]
+    sealed = projections.projection_manifest(rows)
+    with closing(conn.cursor()) if hasattr(conn, "cursor") else nullcontext(conn) as cursor:
+        projections.write_projections(cursor, sid, rows, sealed, catalog or projections._catalog())

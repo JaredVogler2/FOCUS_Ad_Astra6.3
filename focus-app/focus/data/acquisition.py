@@ -583,7 +583,12 @@ def acquire_admit(request: AcquireRequest, deps: Dependencies) -> AcquireResult:
     except (AdmissionError, CensusError, SourceTimeError, SqlError) as exc:
         # A seal may have succeeded just before a later failure. Never undo it.
         if deps.repo.read_run(handle.run_id).status == "CAPTURING":
-            failure = _reject(handle, exc.code, getattr(exc, "entry", exc.code))
+            detail = (
+                exc.detail
+                if isinstance(exc, AdmissionError) and exc.code == "SNAPSHOT_INVARIANT_FAILED"
+                else getattr(exc, "entry", exc.code)
+            )
+            failure = _reject(handle, exc.code, detail)
             if exc.code not in {"SQL_UNAVAILABLE", "REPOSITORY_UNAVAILABLE"}:
                 return failure
         raise

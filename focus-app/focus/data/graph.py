@@ -7,7 +7,7 @@ from collections.abc import Iterable, Mapping
 from heapq import heapify, heappop, heappush, merge
 from types import MappingProxyType
 
-from focus.contracts.runs import ReworkLink
+from focus.contracts.runs import Phase, ReworkLink, RoleDemand
 from focus.data.graph_rework import in_progress_holds, resolve_rework
 from focus.data.graph_rules import (
     PhaseIndex,
@@ -21,6 +21,8 @@ from focus.data.graph_rules import (
 from focus.data.graph_template import Frontier, bridge_frontier, instantiate_template
 from focus.data.graph_types import SIDES, Diagnostic, EdgeType, JobEdge, Side, Topology
 from focus.data.parts import attach_part_releases
+from focus.data.phase_checks import check_phase_model
+from focus.data.phases import JobPhaseIndex, chain_edges, expand_phases
 from focus.policy import Policy, PolicyError
 
 __all__ = [
@@ -29,17 +31,23 @@ __all__ = [
     "EdgeType",
     "Frontier",
     "JobEdge",
+    "JobPhaseIndex",
+    "Phase",
     "PhaseIndex",
     "ReworkLink",
+    "RoleDemand",
     "Side",
     "Topology",
     "anchor_minute",
     "attach_part_releases",
     "bridge_frontier",
     "build_topology",
+    "chain_edges",
+    "check_phase_model",
     "concurrency_holds",
     "edge_floors",
     "edge_holds",
+    "expand_phases",
     "in_progress_holds",
     "instantiate_template",
     "materialize",

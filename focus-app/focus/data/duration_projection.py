@@ -113,6 +113,7 @@ def duration_job_columns(snapshot):
     for phase in snapshot.sections.get("phases", ()):
         if phase.kind == "WORK":
             work[phase.job] += phase.standard_person_minutes
+    sid = snapshot.id
     result = {}
     for job, item in census.by_id.items():
         key = item.key.line, item.key.native_id
@@ -135,7 +136,7 @@ def duration_job_columns(snapshot):
             raise SqlError(_KEY_ERROR)
         if available and available.policy_id != snapshot.policy_id:
             raise SqlError(_KEY_ERROR)
-        result[snapshot.id, job] = {
+        result[sid, job] = {
             "PerformedElapsedMinutes": performed if performed is not None and performed >= 0 else None,
             "RemainingElapsedMinutes": remaining if remaining is not None and remaining > 0 else None,
             "CriticalFlowMinutes": flow.critical_flow_minutes if flow else None,

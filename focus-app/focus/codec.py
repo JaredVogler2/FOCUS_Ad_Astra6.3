@@ -140,11 +140,23 @@ def _plain(value: Any) -> Any:
     raise CodecError("UNSUPPORTED_TYPE")
 
 
+_ENCODER = json.JSONEncoder(ensure_ascii=False, allow_nan=False, sort_keys=True, separators=(",", ":"))
+
+
+def _primitive_tuple(parts: tuple, nested: bool = False) -> bool:
+    """Only plain identity tuples, including a phase's nested job identity."""
+    for part in parts:
+        if part is None or type(part) is str or type(part) is int or type(part) is bool:
+            continue
+        if nested or type(part) is not tuple or not _primitive_tuple(part, nested=True):
+            return False
+    return True
+
+
 def canonical_bytes(obj: Any) -> bytes:
     try:
-        return json.dumps(
-            _plain(obj), ensure_ascii=False, allow_nan=False, sort_keys=True, separators=(",", ":")
-        ).encode("utf-8")
+        plain = obj if type(obj) is tuple and _primitive_tuple(obj) else _plain(obj)
+        return _ENCODER.encode(plain).encode("utf-8")
     except UnicodeError:
         raise CodecError("INVALID_UNICODE") from None
     except RecursionError:
@@ -325,14 +337,40 @@ def _convert(value: Any, schema: Any, wire: bool) -> Any:
     raise UnsupportedSchema()
 
 
+@cache
+def _record_fields(schema: type) -> tuple:
+    """Precompute exact, already-normalized field types on fixed record annotations."""
+    checks = []
+    for name, hint in _hints(schema).items():
+        origin, args = get_origin(hint), get_args(hint)
+        nullable = origin in (Union, UnionType) and type(None) in args
+        base = hint
+        if nullable and len(args) == 2:
+            base = args[0] if args[1] is type(None) else args[1]
+        if isinstance(base, NewType):
+            base = base.__supertype__
+        exact = base if base is str or base is int or base is bool else None
+        literals = ()
+        if get_origin(base) is Literal and all(type(v) is str for v in get_args(base)):
+            literals = get_args(base)
+        checks.append((name, hint, nullable, exact, literals))
+    return tuple(checks)
+
+
 class Record:
     """Check annotated fields once at construction. Nested records have already validated."""
 
     __slots__ = ()
 
     def __post_init__(self) -> None:
-        for name, hint in _hints(type(self)).items():
+        for name, hint, nullable, exact, literals in _record_fields(type(self)):
             raw = getattr(self, name)
+            # Only skip conversions that return the original field unchanged.
+            # Mismatches still go through _convert for the same error codes.
+            if type(raw) is exact or (nullable and raw is None):
+                continue
+            if literals and type(raw) is str and raw in literals:
+                continue
             checked = _convert(raw, hint, False)
             if checked is not raw:
                 object.__setattr__(self, name, checked)

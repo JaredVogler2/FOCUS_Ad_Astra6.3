@@ -20,7 +20,12 @@ from uuid import UUID
 
 from focus.codec import canonical_bytes, content_sha256, require_hashes, strict_loads
 from focus.data.sql import SqlCatalog, SqlError, _converter, bulk_insert
-from focus.data.work_projection import S05_INSERT_ORDER, census_aircraft, census_jobs
+from focus.data.work_projection import (
+    S05_INSERT_ORDER,
+    census_aircraft,
+    census_jobs,
+    register_work_projections,
+)
 from focus.ids import require_id
 
 _ROOT = Path(__file__).resolve().parents[2]
@@ -172,8 +177,9 @@ class _CompleteProvider:
 
     def items(self, snapshot):
         seen = set()
+        sid = snapshot.id
         for suffix, values in self.records(snapshot):
-            key = (snapshot.id, *suffix)
+            key = (sid, *suffix)
             if key in seen:
                 raise SqlError("DUPLICATE_PROJECTION_KEY")
             seen.add(key)
@@ -236,6 +242,7 @@ def _compose(writer, snapshot):
     declarations = [getattr(p, "columns", None) for p in providers]
     if all(d is not None for d in declarations) and not required <= owned.union(*declarations):
         return None
+    sid = snapshot.id
     if len(providers) == 1 and isinstance(provider := providers[0], _CompleteProvider):
         # S06 owns complete rows. Stream once, keeping only a duplicate-key set
         # alongside the output rather than two additional copies of each row.
@@ -244,7 +251,7 @@ def _compose(writer, snapshot):
         if provided != names - owned:
             raise SqlError("PROJECTION_COLUMN_CONFLICT")
         for key, record in provider.items(snapshot):
-            if len(key) != len(writer.key_columns) or key[0] != snapshot.id:
+            if len(key) != len(writer.key_columns) or key[0] != sid:
                 raise SqlError("INVALID_PROJECTION_KEY")
             if record.keys() != provided:
                 raise SqlError("PROJECTION_COLUMN_MISMATCH")
@@ -264,11 +271,7 @@ def _compose(writer, snapshot):
         if rows is None:
             rows = {}
             for key in values:
-                if (
-                    not isinstance(key, tuple)
-                    or len(key) != len(writer.key_columns)
-                    or key[0] != snapshot.id
-                ):
+                if not isinstance(key, tuple) or len(key) != len(writer.key_columns) or key[0] != sid:
                     raise SqlError("INVALID_PROJECTION_KEY")
                 rows[key] = dict(zip(writer.key_columns, key, strict=True))
         if rows.keys() != values.keys():
@@ -282,33 +285,18 @@ def _compose(writer, snapshot):
     return [{c.name: row.get(c.name) for c in columns} for row in rows.values()]
 
 
-def projection_rows(snapshot):
+def projection_rows(snapshot, *, work_only=False):
     if snapshot.namespace == "SCENARIO":
         return {}
     result = {}
     sections = getattr(snapshot, "sections", {})
     with _scoped_writers():
-        if "workforce" in sections:
+        complete_work = register_work_projections(sections)
+        if not work_only and "workforce" in sections:
             from focus.data.workforce_projection import register_workforce_projections
 
             register_workforce_projections()
-        if "durations" in sections:
-            from focus.data.duration_projection import register_duration_projections
-
-            register_duration_projections()
-        if "cs_facts" in sections:
-            from focus.data.calendar_projection import register_calendar_projections
-
-            if "calendars" not in sections:
-                raise SqlError("PROJECTION_KEY_MISMATCH")
-            register_calendar_projections()
-        if "graph" in sections or "parts" in sections:
-            from focus.data.graph_projection import register_graph_projections
-
-            if not {"graph", "parts"} <= sections.keys():
-                raise SqlError("PROJECTION_KEY_MISMATCH")
-            register_graph_projections()
-        if "qualifications" in sections:
+        if not work_only and "qualifications" in sections:
             from focus.data.eligibility_projection import register_eligibility_projections
 
             if "workforce" not in sections:
@@ -318,14 +306,15 @@ def projection_rows(snapshot):
             )
         token = _projection_cache.set((snapshot, {}))
         try:
-            for table in _keys():
-                # The rework FK requires a complete SnapshotJob parent. Stage 12
-                # supplies QA flags, with explicit test parents for the 11 gate.
+            for table in S05_INSERT_ORDER if work_only else _keys():
+                # Historical cuts before inspection admission lack the FK parent.
                 if table == "focus.SnapshotReworkLink" and "focus.SnapshotJob" not in result:
                     continue
                 writer = _writers().get(table)
                 if writer is not None and (records := _compose(writer, snapshot)) is not None:
                     result[table] = records
+            if complete_work and not set(S05_INSERT_ORDER) <= result.keys():
+                raise SqlError("PROJECTION_COLUMN_MISMATCH")
         finally:
             _projection_cache.reset(token)
     return result

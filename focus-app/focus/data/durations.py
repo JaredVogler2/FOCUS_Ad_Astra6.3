@@ -32,6 +32,10 @@ from focus.ids import digest_id
 from focus.policy import Policy, PolicyError
 
 
+def standard_effort_basis(policy: Policy) -> str:
+    return policy.str("duration.standard_effort_basis")
+
+
 def default_statistic(policy: Policy) -> str:
     return policy.str("duration.default_statistic")
 
@@ -322,7 +326,7 @@ def resolve(job: CensusJob, policy: Policy, snapshot: SnapshotInputs) -> Duratio
         basis = "FLOW_CRITICAL_MINUTES"
         elapsed = critical
 
-    effort_basis = policy.str("duration.standard_effort_basis")
+    effort_basis = standard_effort_basis(policy)
     if effort_basis != "ELAPSED_TIMES_CREW" and (
         effort_basis != "TOTAL_LABOR_MINUTES"
         or flow is None

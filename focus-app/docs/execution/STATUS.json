@@ -2303,15 +2303,228 @@
     },
     "12": {
       "title": "Quality inspections, buyoffs and the phase model",
-      "status": "not_started",
-      "fixture_verified": false,
+      "status": "fixture_verified",
+      "fixture_verified": true,
       "live_verified": false,
-      "changed_paths": [],
-      "interfaces": [],
-      "case_results": [],
-      "commands": [],
-      "evidence": [],
-      "remaining_gaps": []
+      "changed_paths": [
+        "docs/execution/DECISIONS.md",
+        "docs/execution/PROGRESS.md",
+        "docs/execution/STATUS.json",
+        "evidence/12/REPORT.md",
+        "evidence/12/SHA256SUMS",
+        "evidence/12/cut.jsonl",
+        "evidence/12/inspection-scale.json",
+        "evidence/12/inspection_scale.py",
+        "evidence/12/manifest.json",
+        "evidence/12/phase_codec.py",
+        "evidence/12/phase_codec_after.json",
+        "evidence/12/phase_codec_before.json",
+        "evidence/12/projection_identity.py",
+        "evidence/12/projection_identity_after.json",
+        "evidence/12/projection_identity_before.json",
+        "evidence/12/root3-shift-1.json",
+        "evidence/12/root3-shift-2.json",
+        "evidence/12/root3.json",
+        "evidence/12/root4.json",
+        "evidence/12/root5-EXECUTABLE.json",
+        "evidence/12/root5-FORECAST.json",
+        "evidence/12/sql-constraints.json",
+        "evidence/12/sql-s05.jsonl",
+        "fixtures/inputs/manufacturing_demo/buyoff_plan.json",
+        "fixtures/inputs/manufacturing_demo/inspection_holds.json",
+        "focus/codec.py",
+        "focus/data/acquisition.py",
+        "focus/data/duration_projection.py",
+        "focus/data/durations.py",
+        "focus/data/eligibility_cli.py",
+        "focus/data/graph.py",
+        "focus/data/graph_admission.py",
+        "focus/data/graph_cli.py",
+        "focus/data/graph_projection.py",
+        "focus/data/inspections.py",
+        "focus/data/phase_checks.py",
+        "focus/data/phase_plan.py",
+        "focus/data/phase_projection.py",
+        "focus/data/phases.py",
+        "focus/data/projections.py",
+        "focus/data/quality.py",
+        "focus/data/readiness.py",
+        "focus/data/snapshot_builder.py",
+        "focus/data/source_diagnostics.py",
+        "focus/data/work_projection.py",
+        "queries/README.md",
+        "queries/quality/inspection_profile.sql",
+        "tests/integration/conftest.py",
+        "tests/integration/test_graph_diagnostics.py",
+        "tests/integration/test_quality_admission.py",
+        "tests/integration/test_work_projections.py",
+        "tests/unit/test_eligibility_cli.py",
+        "tests/unit/test_graph_cli.py",
+        "tests/unit/test_inspections.py",
+        "tests/unit/test_phase_codec.py",
+        "tests/unit/test_phase_invariants.py",
+        "tests/unit/test_phase_model.py",
+        "tests/unit/test_phase_plan.py",
+        "tests/unit/test_source_diagnostics.py",
+        "tests/unit/test_work_projection.py",
+        "tools/generate_census_fixture.py"
+      ],
+      "interfaces": [
+        "QualityStep, read_buyoffs, read_standards, read_holds, build_triggers, phase_plan, allocate_effort",
+        "JobPhaseIndex, expand_phases, chain_edges, check_phase_model, project_work, manifest, write_work_projection",
+        "snapshot-graph --snapshot SNP-... --job 1303/DEMO-1303-ROOT3 --phases --json"
+      ],
+      "case_results": [
+        {
+          "case": "A31",
+          "expected": "Conserve work across two located inspections, total 45 minutes",
+          "observed": "ROOT3 passed the eight rows above. Unknown locations prevented IP placement and blocked downstream work.",
+          "evidence": "evidence/12/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A32",
+          "expected": "Separate final inspection, parallel buyoff and mandatory release",
+          "observed": "Five serial edges, one parallel edge and two release inputs. A second test gated two successors and allowed a later start after release.",
+          "evidence": "evidence/12/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A33 (demand only)",
+          "expected": "Require finite, qualified inspectors and retain the previous crew under WAIT",
+          "observed": "Partial. The demand and retention links passed. Booking one shared inspector without overlap and atomic WAIT duty remain for the ledger and scheduler.",
+          "evidence": "evidence/12/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A233",
+          "expected": "Positive balanced segments, exact effort",
+          "observed": "500 minutes split into 167, 167 and 166. With three mechanics that is 501, 501 and 498 person-minutes. Apportioning 101 by 40, 40 and 20 produced 41, 40 and 20.",
+          "evidence": "evidence/12/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A234",
+          "expected": "Source buyoffs from the plan, restrict invalid facts and flag defaults",
+          "observed": "A missing PARTNER_QT standard used a flagged 20-minute default. Negative counts and invalid standards blocked work. Final count two meant one inspection. Count disagreements only produced diagnostics.",
+          "evidence": "evidence/12/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A235",
+          "expected": "Carve embedded inspection effort once",
+          "observed": "An embedded 190-minute flow standard left 100 production minutes. A standard of 80 was blocked. Remaining and statistical durations stayed unchanged.",
+          "evidence": "evidence/12/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A236",
+          "expected": "Reject model violations before promotion",
+          "observed": "Changing 40 to 39 minutes rejected the cut with SNAPSHOT_INVARIANT_FAILED. No snapshot or head was created. SQL rejected three impossible phase shapes.",
+          "evidence": "evidence/12/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A237",
+          "expected": "One writer per work column, match payload and manifest",
+          "observed": "All twelve S05 work tables matched counts and sealed hashes. The ordinary writer supplied inspection fields and endpoints. The temporary test writer was removed.",
+          "evidence": "evidence/12/REPORT.md",
+          "pass": true
+        }
+      ],
+      "commands": [
+        {
+          "cmd": "python -m pytest -q tests/unit/test_inspections.py tests/unit/test_phase_plan.py tests/unit/test_phase_model.py tests/unit/test_phase_invariants.py tests/unit/test_work_projection.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short",
+          "exit": 0
+        },
+        {
+          "cmd": "bash tools/rehearse_sql.sh 1",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m focus.cli acquire --mode fixture --scenario manufacturing_demo --cutoff 2026-10-26T09:40:00Z --idempotency-key gate-12 >/tmp/focus-cut.json",
+          "exit": 0
+        },
+        {
+          "cmd": "for n in 3 4; do python -m focus.cli snapshot-graph --snapshot \"$sid\" --job \"130$n/DEMO-130$n-ROOT$n\" --phases --json; done",
+          "exit": 0
+        },
+        {
+          "cmd": "for n in 1 2; do python -m focus.cli eligibility job --snapshot \"$sid\" --job 1303/DEMO-1303-ROOT3 --date 2026-10-26 --shift \"$n\" --json; done",
+          "exit": 0
+        },
+        {
+          "cmd": "for purpose in EXECUTABLE FORECAST; do python -m focus.cli eligibility job --snapshot \"$sid\" --job 1305/DEMO-1305-ROOT5 --date 2026-10-26 --shift 1 --purpose \"$purpose\" --json; done",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.12.inspection_scale",
+          "exit": 0
+        },
+        {
+          "cmd": "PYTHONPATH=. python evidence/12/phase_codec.py",
+          "exit": 0
+        },
+        {
+          "cmd": "PYTHONPATH=. python evidence/12/projection_identity.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/check_imports.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/generate_census_fixture.py --check",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/write_source_queries.py --check",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m ruff check .",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m ruff format --check focus tests evidence/12",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m focus.cli status",
+          "exit": 0
+        }
+      ],
+      "evidence": [
+        "evidence/12/REPORT.md",
+        "evidence/12/SHA256SUMS",
+        "evidence/12/cut.jsonl",
+        "evidence/12/inspection-scale.json",
+        "evidence/12/inspection_scale.py",
+        "evidence/12/manifest.json",
+        "evidence/12/phase_codec.py",
+        "evidence/12/phase_codec_after.json",
+        "evidence/12/phase_codec_before.json",
+        "evidence/12/projection_identity.py",
+        "evidence/12/projection_identity_after.json",
+        "evidence/12/projection_identity_before.json",
+        "evidence/12/root3-shift-1.json",
+        "evidence/12/root3-shift-2.json",
+        "evidence/12/root3.json",
+        "evidence/12/root4.json",
+        "evidence/12/root5-EXECUTABLE.json",
+        "evidence/12/root5-FORECAST.json",
+        "evidence/12/sql-constraints.json",
+        "evidence/12/sql-s05.jsonl"
+      ],
+      "remaining_gaps": [
+        "OD-03 hold locations and inspector ownership require workplace confirmation.",
+        "BUYOFF_ROW_MISSING is provisional pending owner confirmation.",
+        "A33 booking remains for 13 and 15. Live data and 900-second end-to-end cycle remain unverified."
+      ]
     },
     "13": {
       "title": "Duty ledger, travel, capacity, activation and crew selection",

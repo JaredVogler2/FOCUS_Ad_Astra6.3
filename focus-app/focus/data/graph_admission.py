@@ -56,7 +56,7 @@ def evidence_reader(ctx, ids):
             source_zone(ctx.captures[name], ctx.tz),
             REGISTRY[name].row_clock_column,
         )
-        for name in INPUTS
+        for name in ids
     }
     cache = {}
 

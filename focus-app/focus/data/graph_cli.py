@@ -1,7 +1,7 @@
 """Scoped, read-only display of captured job dependencies and release evidence."""
 
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 
 from focus.codec import strict_loads
 from focus.commands import InvalidArguments, _guard, _Parser
@@ -55,7 +55,80 @@ def _dependencies(graph, line, jobs, ids, whole_line):
     return direct, scope
 
 
-def selected_graph(payload, line, soi):
+def _phase_detail(sections, line, ids, labels):
+    """Report only selected phases. Keep incident gates distinct from internal chains."""
+    phases = []
+    peers = {}
+    quality = sections.get("quality", {})
+    for p in quality.get("phases", ()):
+        if p["line"] != line:
+            continue
+        if p["job"] in ids:
+            phases.append(p)
+        elif p["job"] in labels:
+            peers[p["id"]] = p
+    if {p["job"] for p in phases} != ids:
+        return {"status": "unavailable", "code": "PHASES_NOT_AVAILABLE"}
+    inspection = quality["inspections"]
+    triggers = inspection["triggers"]
+    phases.sort(key=lambda p: (labels[p["job"]], p["sequence_in_job"]))
+    nodes = {p["id"] for p in phases}
+    chain, dependencies, neighbors = [], [], {}
+    for edge in sections["graph"]["edges"]:
+        pred, succ = edge["pred"], edge["succ"]
+        if pred not in nodes and succ not in nodes:
+            continue
+        if edge["rule"] in ("PHASE_CHAIN", "QA_PARALLEL_BRANCH", "AND_RELEASE"):
+            chain.append(edge)
+        else:
+            dependencies.append(edge)
+            for node in (pred, succ):
+                if node in peers:
+                    neighbors[node] = {k: peers[node][k] for k in ("job", "kind", "ordinal")}
+
+    minutes, effort, counts = Counter(), Counter(), Counter()
+    placeholders = 0
+    for phase in phases:
+        kind = phase["kind"]
+        counts[kind] += 1
+        minutes[kind] += phase["elapsed_minutes"]
+        effort[kind] += phase["standard_person_minutes"]
+        if kind == "WORK" and phase["elapsed_minutes"] == 0:
+            placeholders += 1
+    return {
+        "phases": phases,
+        "inspections": {job: triggers[job] for job in ids if job in triggers},
+        "inspection_diagnostics": [
+            d
+            for d in inspection["diagnostics"]
+            if d["line"] == line and (d["scope"] != "JOB" or d["entity_key"] in ids)
+        ],
+        "chain_edges": chain,
+        "phase_dependencies": dependencies,
+        "phase_neighbors": neighbors,
+        "totals": {
+            "counts": {
+                "jobs": len(ids),
+                "phases": len(phases),
+                "by_kind": dict(counts),
+                "work_placeholders": placeholders,
+                "chain_edges": len(chain),
+                "phase_dependencies": len(dependencies),
+            },
+            "work_minutes": None if placeholders else minutes["WORK"],
+            "work_standard_person_minutes": None if placeholders else effort["WORK"],
+            "ip_qa_minutes": minutes["IP_QA"],
+            "final_qa_minutes": minutes["FINAL_QA"],
+            "qa_minutes": minutes["IP_QA"] + minutes["FINAL_QA"],
+            "other_buyoff_minutes": minutes["OTHER_BUYOFF"],
+            # Parallel buyoffs contribute to workload. This sum is not a delivery forecast.
+            "summed_phase_minutes": None if placeholders else minutes.total(),
+            "standard_person_minutes": None if placeholders else effort.total(),
+        },
+    }
+
+
+def selected_graph(payload, line, soi, *, phases=False):
     graph = payload["sections"].get("graph")
     parts = payload["sections"].get("parts")
     if graph is None or parts is None:
@@ -91,6 +164,10 @@ def selected_graph(payload, line, soi):
             neighbors.update((link["child_job"], link["root_job"]))
         for release in releases:
             neighbors.update(release["scope_keys"])
+    labels = {j["job_id"]: j["soi"] for j in jobs if j["job_id"] in neighbors}
+    detail = _phase_detail(payload["sections"], line, ids, labels) if phases else {}
+    if "code" in detail:
+        return detail
     return {
         "status": "ok",
         "line": line,
@@ -98,7 +175,8 @@ def selected_graph(payload, line, soi):
         "cutoff": payload["cutoff_utc"],
         "policy_id": payload["policy_id"],
         "dispositions": selected,
-        "labels": {j["job_id"]: j["soi"] for j in jobs if j["job_id"] in neighbors},
+        "labels": labels,
+        **detail,
         "edges": edges,
         "rework_links": links,
         "release_milestones": releases,
@@ -120,8 +198,10 @@ def snapshot_graph(argv):
     selection = parser.add_mutually_exclusive_group(required=True)
     selection.add_argument("--line")
     selection.add_argument("--job")
+    parser.add_argument("--phases", action="store_true")
     parser.add_argument("--json", action="store_true")
-    identity, line, soi = _selection(parser.parse_args(argv))
+    args = parser.parse_args(argv)
+    identity, line, soi = _selection(args)
     cfg = load_settings()
     missing = {"status": "unavailable", "code": "SNAPSHOT_UNAVAILABLE"}
     if cfg.role not in ("source", "app") or cfg.mode != "fixture":
@@ -133,6 +213,7 @@ def snapshot_graph(argv):
         value = Snapshots(store).get(identity)
         if not value or value.scope != cfg.scope_key:
             return missing
-        return {"snapshot_id": identity, **selected_graph(strict_loads(value.payload.raw), line, soi)}
+        result = selected_graph(strict_loads(value.payload.raw), line, soi, phases=args.phases)
+        return {"snapshot_id": identity, **result}
     except SqlError as exc:
         return {"status": "error", "code": exc.code}

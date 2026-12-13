@@ -1,0 +1,25 @@
+{
+  "scope": "synthetic key creation and census projection only, excludes SQL and serialization",
+  "python": "3.12.14",
+  "jobs": 30000,
+  "lines": 50,
+  "trials": 7,
+  "source_sha256": {
+    "census_jobs": "610ee5bb29d46061375f9c9b11873ddd92cdbbcfe458a044010a8aa13780b971",
+    "_CompleteProvider.items": "81fefc8ee2df7f7484ff7b35458d3ce3147a65c56bea995170b257306b35ef89"
+  },
+  "census_jobs": {
+    "canonical_rows_sha256": "085a87900db41b3114c849fa135e50b3b8f52be0156403bfa9bb37bc9ab45a18",
+    "retained_snapshot_id_objects": 1,
+    "retained_snapshot_id_bytes": 109,
+    "median_cpu_ns": 59689626,
+    "median_wall_ns": 61668104
+  },
+  "complete_table_keys": {
+    "canonical_rows_sha256": "e45b1938fa6b38af5760e18f8b5ada63646550a4b3bde92f95990bab1cc67ec4",
+    "retained_snapshot_id_objects": 1,
+    "retained_snapshot_id_bytes": 109,
+    "median_cpu_ns": 7632540,
+    "median_wall_ns": 7639881
+  }
+}

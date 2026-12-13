@@ -135,7 +135,7 @@ def _work(add):
                 LINE_NUMBER=line,
                 SHOP_ORDER_STATUS=status,
                 ODAUNITMEMBER_INSP=int(code == "ROOT3"),
-                FINAL_QUALITY_INSP=int(code == "ROOT3"),
+                FINAL_QUALITY_INSP=int(code in ("ROOT3", "ROOT4")),
                 IN_PROCESS_QUALITY_INSP=2 if code == "ROOT3" else 0,
                 LOAD_TIMESTAMP=WALL,
             )
@@ -208,7 +208,7 @@ def _work(add):
             SEQUENCE=seq,
             AFTER_WORK_MINUTES=work,
             INSPECTOR_MINUTES=inspection,
-            EVIDENCE_REF=root,
+            EVIDENCE_REF=f"FIXTURE-OP-{work:04d}",
         )
     add(
         "inspection_standards",

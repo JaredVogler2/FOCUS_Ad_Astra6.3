@@ -45,6 +45,11 @@ _PROFILES = MappingProxyType(
             ("cs_windows",),
             "0b6660574ee4cac762469e0f92b397893f32bea5d27f41cc22861336f86c6a9f",
         ),
+        "inspection_profile": (
+            "quality",
+            ("buyoff_plan", "inspection_counts"),
+            "bddcbff8b9d2a6d47fc99df2475b1beec95b7b9eb735db91f55c50268a26ce0c",
+        ),
     }
 )
 _PARAM = re.compile(r"@(Skip|Take|Line|SiteDate)\b")

@@ -103,7 +103,7 @@ def _explain(args, snapshot, person, job, holdings, sections):
     if args.phase:
         matches = [
             p
-            for p in sections.get("phases", ())
+            for p in sections.get("quality", sections).get("phases", ())
             if p["job"] == job and f"{p['kind']}:{p['ordinal']}" == args.phase
         ]
         if len(matches) != 1:

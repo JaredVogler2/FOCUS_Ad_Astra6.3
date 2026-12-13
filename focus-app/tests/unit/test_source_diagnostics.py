@@ -26,6 +26,7 @@ def catalog(request):
         ("shortage_profile", {"line": 1305, "site_date": DAY}, (1305, "2026-10-26")),
         ("calendar_generations", {"line": 1301}, (1301,)),
         ("cs_window_grain", {"line": 1302}, (1302,)),
+        ("inspection_profile", {"line": 1303}, (1303, 1303)),
     ],
 )
 def test_reviewed_statement_binds_line_date_and_page(catalog, name, options, expected):
@@ -45,6 +46,7 @@ def test_reviewed_statement_binds_line_date_and_page(catalog, name, options, exp
         ("template_edge_profile", {"line": 1301}, "INVALID_LINE"),
         ("cs_window_grain", {"line": "1301"}, "INVALID_LINE"),
         ("calendar_generations", {"line": True}, "INVALID_LINE"),
+        ("inspection_profile", {}, "INVALID_LINE"),
         ("rework_linkage", {}, "INVALID_LINE"),
         ("rework_linkage", {"line": 2**31}, "INVALID_LINE"),
         ("shortage_profile", {"line": 1305}, "INVALID_SITE_DATE"),

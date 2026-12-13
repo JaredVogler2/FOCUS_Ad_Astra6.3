@@ -11,6 +11,7 @@ For an authorized source reader, use `focus.data.source_diagnostics.diagnostic_p
 | [shortage_profile](parts/shortage_profile.sql) | One line and a site-local date | Blank references are counted separately. Nonblank misses compare the exact key and then a diagnostic trimmed key on the same line. Only exact matches count for scheduling. Dates before the supplied local day are past due and provide no receipt evidence. |
 | [calendar_generations](calendars/calendar_generations.sql) | One line | Profiles active loads using the source vocabulary WORKING, WEEKEND and NONWORKING. Counts holes from distinct dates and flags conflicting statuses. |
 | [cs_window_grain](calendars/cs_window_grain.sql) | One line | Counts distinct active loads separately from the date, signed offset, reference position and MBU signatures. |
+| [inspection_profile](quality/inspection_profile.sql) | One line | Shows one result per buyoff. Differing duplicates in any of the seven inspection counts take precedence over disagreement with the plan. Only final and in-process counts are compared with the plan, treating null planned counts as zero. A positive planned in-process count requires sourced hold locations. The count feed cannot establish those locations. |
 
 For example, the following call inspects one synthetic line on the local day of the cut. It assumes an existing, authorized read connection and catalog.
 
@@ -25,4 +26,4 @@ with landing_snapshot_transaction(conn):
     )
 ```
 
-Use `python -m pytest -q tests/unit/test_source_diagnostics.py` for offline checks. The disposable rehearsal in `tools/verify_source_replica.sh` exercises the five reads on synthetic SQL Server tables and rolls back its anomaly probes.
+Use `python -m pytest -q tests/unit/test_source_diagnostics.py` for offline checks. The disposable rehearsal in `tools/verify_source_replica.sh` exercises all six reads on synthetic SQL Server tables and rolls back its anomaly probes.

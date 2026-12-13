@@ -161,3 +161,67 @@ def test_diagnostics_reveal_exact_key_and_generation_defects(_disposable):
             )
         finally:
             conn.rollback()
+
+
+def test_inspection_profile_compares_counts_without_creating_holds(_disposable):
+    catalog = _disposable.catalog
+    profile = "inspection_profile"
+    with closing(_disposable.factory.connect_reader()) as conn, landing_snapshot_transaction(conn):
+        base = diagnostic_page(conn, catalog, profile, line=1303)
+        assert [r["SHOP_ORDER_IDENTIFIER"] for r in base] == [
+            "DEMO-1303-NC3",
+            "DEMO-1303-PU3",
+            "DEMO-1303-ROOT3",
+        ]
+        assert all(r["COUNT_CHECK"] == "NO_COUNTS" and r["COUNT_ROWS"] == 0 for r in base)
+        assert base[-1:] == diagnostic_page(conn, catalog, profile, line=1303, skip=2, take=1)
+        assert base[-1]["IP_HOLD_REQUIREMENT"] == "HOLD_LOCATIONS_REQUIRED"
+        assert base[-1]["IN_PROCESS_QUALITY_INSP"] == 2 and base[-1]["FINAL_QUALITY_INSP"] == 1
+
+    with closing(_disposable.factory.connect()) as conn:
+        try:
+            with closing(conn.cursor()) as cur:
+                counts = catalog.resolve("WEB_APP.FOCUS_INSPECTION_COUNTS")
+                plan = catalog.resolve("WEB_APP.FOCUS_BUYOFF_PLAN")
+                cur.execute(
+                    f"INSERT {plan} (SHOP_ORDER_IDENTIFIER, LINE_NUMBER, LOAD_TIMESTAMP) "
+                    "VALUES ('NULL-COUNTS', 1303, %s), ('OTHER-CONFLICT', 1303, %s)",
+                    (STAMP, STAMP),
+                )
+                for soi, line, final, ip, cc in (
+                    ("DEMO-1303-ROOT3", 1303, 1, 2, 0),
+                    ("DEMO-1303-ROOT3", 1303, 1, 2, 0),
+                    ("DEMO-1303-ROOT3 ", 1303, 1, 9, 0),
+                    ("demo-1303-root3", 1303, 1, 9, 0),
+                    ("DEMO-1303-ROOT3", 1304, 1, 9, 0),
+                    ("DEMO-1303-NC3", 1303, 0, 1, 0),
+                    ("DEMO-1303-PU3", 1303, 1, 0, 0),
+                    ("DEMO-1303-PU3", 1303, 2, 0, 0),
+                    ("NULL-COUNTS", 1303, 0, 0, 3),
+                    ("OTHER-CONFLICT", 1303, 0, 0, 0),
+                    ("OTHER-CONFLICT", 1303, 0, 0, 2),
+                ):
+                    cur.execute(
+                        f"INSERT {counts} (SHOP_ORDER_IDENTIFIER, LINE_NUMBER, "
+                        "MANUFACTURING_INSPECTIONS, QUALITY_INSPECTIONS, FINAL_QUALITY_INSPECTIONS, "
+                        "IN_PROCESS_QUALITY_INSPECTIONS, CC_INSPECTIONS, ODAUNITMEMBER_INSPECTIONS, "
+                        "PARTNER_QT_INSPECTIONS, LOAD_TIMESTAMP) VALUES (%s,%s,0,0,%s,%s,%s,0,0,%s)",
+                        (soi, line, final, ip, cc, STAMP),
+                    )
+            rows = diagnostic_page(conn, catalog, profile, line=1303)
+            assert len(rows) == 5
+            by_key = {r["SHOP_ORDER_IDENTIFIER"]: r for r in rows}
+            assert {key: r["COUNT_CHECK"] for key, r in by_key.items()} == {
+                "DEMO-1303-NC3": "COUNTS_DISAGREE",
+                "DEMO-1303-PU3": "COUNT_ROWS_CONFLICT",
+                "DEMO-1303-ROOT3": "CONSISTENT",
+                "NULL-COUNTS": "CONSISTENT",
+                "OTHER-CONFLICT": "COUNT_ROWS_CONFLICT",
+            }
+            assert by_key["DEMO-1303-NC3"]["IP_HOLD_REQUIREMENT"] == "NONE"
+            assert by_key["DEMO-1303-ROOT3"]["COUNT_ROWS"] == 2
+            assert by_key["DEMO-1303-ROOT3"]["MIN_IP"] == by_key["DEMO-1303-ROOT3"]["MAX_IP"] == 2
+            assert by_key["DEMO-1303-PU3"]["MIN_FINAL"] == 1
+            assert by_key["DEMO-1303-PU3"]["MAX_FINAL"] == 2
+        finally:
+            conn.rollback()
