@@ -146,11 +146,13 @@ def _certified_empty(fixture, counts):
 
 
 @contextmanager
-def replica(root: Path, size: int, seed: int, *, release=None, dated=False):
+def replica(root: Path, size: int, seed: int, *, release=None, dated=False, demo=False):
     """Keep fixture seeding outside the clock. The producer confirms empties on each timed pull."""
     target = _target()
     from focus.data.fullscale_fixture import build_production_fixture
 
+    if demo and (not dated or size != 50):
+        raise ValueError("BENCHMARK_INVALID")
     if release is None:
         if dated:
             raise ValueError("BENCHMARK_INVALID")
@@ -160,15 +162,33 @@ def replica(root: Path, size: int, seed: int, *, release=None, dated=False):
         from focus.data.fullscale_fixture import build_staggered_fixture
         from focus.simulation.release_window import verify_source
 
-        fixture = build_staggered_fixture(size, seed=seed, etrac_dates="complete" if dated else None)
-        release.update(verify_source(fixture, dated=dated))
+        if demo:
+            from focus.data.fullscale_fixture import FleetSpec, build_fleet
+
+            fixture = build_fleet(
+                FleetSpec(
+                    aircraft=size,
+                    seed=seed,
+                    baseline_tasks=64,
+                    rework_tasks=40,
+                    release_lead_days=30,
+                    horizon_days=90,
+                    etrac_dates="complete",
+                )
+            )
+        else:
+            fixture = build_staggered_fixture(
+                size, seed=seed, etrac_dates="complete" if dated else None
+            )
+        release.update(verify_source(fixture, dated=dated, demo=demo))
         expected_rows = release["visible_jobs"]
     cfg = load_settings(
         {"FOCUS_MODE": "fixture", "FOCUS_ROLE": "app", "FOCUS_RUNTIME_DIR": str(root / "runtime")}
     )
     # One-line staggered and dated fixtures can have identical row counts and dates.
     # Bind this opt-in profile to the pipeline identity throughout all three samples.
-    marker = f":dated-{size}-{seed}" if dated else ""
+    profile = "dated-demo" if demo else "dated"
+    marker = f":{profile}-{size}-{seed}" if dated else ""
     cfg = replace(cfg, scope_key=f"{cfg.scope_key}{marker}:{uuid4().hex}:0")
     policies = load_policy_set(cfg)
     # The fixture signer creates and verifies the private test key using its

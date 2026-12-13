@@ -296,7 +296,8 @@ def validate_receipt(receipt: dict) -> None:
         )
         staggered = receipt["suite"] in {"staggered", "dated"} or (
             receipt["suite"] == "pipeline"
-            and receipt["fleet"] in {f"staggered_{counts['aircraft']}", f"dated_{counts['aircraft']}"}
+            and receipt["fleet"]
+            in {f"staggered_{counts['aircraft']}", f"dated_{counts['aircraft']}", "dated-demo_50"}
         )
         if receipt["suite"] == "pipeline" and not staggered:
             _require(receipt["fleet"] == f"production_{counts['aircraft']}")
@@ -502,6 +503,11 @@ def _report(doc):
                 "Costs and completion times cover released work only. Future work can change delivery.",
             ]
         )
+        if w.get("volume") == "REDUCED_DEMO":
+            lines.append(
+                "Reduced-density SQL demonstration with 64 baseline and 40 possible rework jobs "
+                "per aircraft. This timing does not establish the full-density fleet deadline."
+            )
     if "acceleration" in doc:
         trial = doc["acceleration"]
         lines.extend(["", "## Optional Rust operations", ""])

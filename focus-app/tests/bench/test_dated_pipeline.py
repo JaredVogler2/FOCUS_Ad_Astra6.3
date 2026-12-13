@@ -6,11 +6,13 @@ from pathlib import Path
 
 import pytest
 
+from focus.commands import InvalidArguments
 from focus.config import load_settings
 from focus.data.fullscale_fixture import build_staggered_fixture
 from focus.data.registry import REGISTRY
+from focus.data.scale_fixture import CUTOFF, SEED
 from focus.policy import load_policy_set
-from focus.simulation import benchmark_pipeline, release_window
+from focus.simulation import benchmark, benchmark_pipeline, release_window
 from focus.simulation.benchmark_receipts import read_receipt, validate_receipt
 from tools import benchmark_replica, benchmark_sql, load_source_replica
 
@@ -22,18 +24,26 @@ def archive():
     return read_receipt(_ARCHIVE)
 
 
-def test_dated_replica_selected_once_for_all_three_isolated_samples(tmp_path, monkeypatch):
+@pytest.mark.parametrize(
+    ("workload", "size", "jobs", "seed"), [("dated", 1, 4688, 101), ("dated-demo", 50, 3040, SEED)]
+)
+def test_dated_replica_selected_once_for_all_three_isolated_samples(
+    tmp_path, monkeypatch, workload, size, jobs, seed
+):
     scopes, calls = [], []
     policies = load_policy_set(load_settings({}))
     replica = benchmark_replica
 
     def load(target, scenario, *, fixture):
-        assert fixture.spec.etrac_dates == "complete" and fixture.spec.seed == 101
+        assert fixture.spec.etrac_dates == "complete" and fixture.spec.seed == seed
         _, rows = load_source_replica._source(fixture, None, REGISTRY["etracs_active"])
         dates = [row["ETRAC_ECD"] for row in rows]
         assert dates and all(dates)
+        if workload == "dated-demo":
+            assert len(dates) == 485 and fixture.spec.horizon_days == 90
+            assert fixture.spec.baseline_tasks == 64 and fixture.spec.rework_tasks == 40
         calls.append(fixture.size)
-        return {"master_task_list": 4688, "econ_aircraft_mapping": 1, "etracs_active": len(dates)}
+        return {"master_task_list": jobs, "econ_aircraft_mapping": size, "etracs_active": len(dates)}
 
     def cycle(current, rules, stores, cut, empty, *, runtime_limit, progress, options):
         scopes.append(current.scope_key)
@@ -54,9 +64,9 @@ def test_dated_replica_selected_once_for_all_three_isolated_samples(tmp_path, mo
     monkeypatch.setattr(benchmark_sql, "execute", cycle)
     result = benchmark_sql.measure(
         {
-            "workload": "dated",
-            "size": 1,
-            "seed": 101,
+            "workload": workload,
+            "size": size,
+            "seed": seed,
             "solver": "off",
             "max_moves": 0,
             "budget_seconds": None,
@@ -65,10 +75,12 @@ def test_dated_replica_selected_once_for_all_three_isolated_samples(tmp_path, mo
             "progress": str(tmp_path / "progress.json"),
         }
     )
-    assert calls == [1]
-    assert result["release_window"] == release_window.expected(1, dated=True)
+    assert calls == [size]
+    assert result["release_window"] == release_window.expected(
+        size, dated=True, demo=workload == "dated-demo"
+    )
     prefix = scopes[0].rsplit(":", 1)[0]
-    assert ":dated-1-101:" in prefix
+    assert f":{workload}-{size}-{seed}:" in prefix
     assert scopes == [f"{prefix}:{i}" for i in range(3)]
 
 
@@ -137,3 +149,66 @@ def test_every_dated_sample_requires_full_forecast_and_separate_execution(archiv
         receipts["schedule_forecast"]["objective"]["finish_unknown"] = 1
     with pytest.raises(ValueError, match="BENCHMARK_INVALID"):
         benchmark_pipeline._check_dated(doc, _shortages(archive))
+
+
+def test_demo_uses_the_released_cut_and_cannot_replace_a_dense_trial():
+    window = release_window.expected(50, dated=True, demo=True)
+    assert window["volume"] == "REDUCED_DEMO"
+    assert window["visible_baseline"] == 2688 and window["visible_rework"] == 352
+    assert window["station_loaded"] == 1024 and window["awaiting_station_load"] == 2016
+    assert window["lifetime_stress_jobs"] == 5200
+    assert window["lines"][0]["stations"][-1] == [9903, "2026-10-26", 16, 3]
+    assert window["lines"][-1]["stations"][0] == [700, "2026-11-25", 16, 0]
+    doc = {
+        "suite": "pipeline",
+        "fleet": "dated-demo_50",
+        "seed": SEED,
+        "fleet_counts": {"aircraft": 50, "all_jobs": 3040, "open_jobs": 3040},
+        "release_window": window,
+        "samples": [{"window": {"data_cut_utc": CUTOFF}} for _ in range(3)],
+    }
+    release_window.validate_window(doc)
+    full = release_window.expected(50, dated=True)
+    assert full["visible_jobs"] == 214697 and full["lifetime_stress_jobs"] == 375000
+    for changes in (
+        {"fleet": "dated_50"},
+        {"fleet": "staggered_50"},
+        {"suite": "dated"},
+        {"seed": SEED + 1},
+        {"release_window": full},
+        {"release_window": window | {"volume": "FULL"}},
+        {"fleet_counts": doc["fleet_counts"] | {"all_jobs": 3039}},
+    ):
+        with pytest.raises(ValueError, match="BENCHMARK_INVALID"):
+            release_window.validate_window(doc | changes)
+
+
+def test_demo_profile_is_sql_only_and_requires_the_fixed_50_aircraft_cut(tmp_path):
+    def args(suite, size="50", *other):
+        return benchmark._args(
+            [
+                "--suite",
+                suite,
+                "--workload",
+                "dated-demo",
+                "--sizes",
+                size,
+                "--out",
+                str(tmp_path),
+                *other,
+            ]
+        )
+
+    assert args("pipeline").sizes == [50]
+    for bad in (
+        ("template",),
+        ("dated",),
+        ("staggered",),
+        ("production",),
+        ("pipeline", "5"),
+        ("pipeline", "5,50"),
+        ("pipeline", "50", "--seed", "101"),
+    ):
+        with pytest.raises(InvalidArguments):
+            args(*bad)
+    assert not list(tmp_path.iterdir())

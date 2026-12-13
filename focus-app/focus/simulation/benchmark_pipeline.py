@@ -217,7 +217,7 @@ def run_pipeline(args, size):
         "runtime_limit_seconds_per_sample": args.runtime_limit,
     }
     result = _measure(args, size, policy)
-    if args.workload in ("staggered", "dated"):
+    if args.workload in ("staggered", "dated", "dated-demo"):
         base["release_window"] = result["release_window"]
     samples = result["samples"]
     _sample_ids(samples)
@@ -641,7 +641,9 @@ def validate_pipeline(doc):
     # Pipeline identifiers include the scope. A caller cannot turn a historical
     # staggered run into a dated trial just by replacing the release window.
     size = doc["fleet_counts"]["aircraft"]
-    dated = doc["fleet"] == f"dated_{size}"
+    demo = doc["fleet"] == "dated-demo_50"
+    profile = "dated-demo" if demo else "dated"
+    dated = doc["fleet"] == f"{profile}_{size}"
     decisions = {}
     for sample in samples:
         scope = sample["report"]["scope"]
@@ -649,7 +651,7 @@ def validate_pipeline(doc):
         if dated:
             _require(
                 revision >= 2
-                and scope.rsplit(":", 2)[0].endswith(f":dated-{size}-{doc['seed']}")
+                and scope.rsplit(":", 2)[0].endswith(f":{profile}-{size}-{doc['seed']}")
                 and scope == samples[0]["report"]["scope"].rsplit(":", 1)[0] + f":{sample['sample']}"
             )
         # Revision 1 measured goal and unit counts. Revision 2 additionally
@@ -694,6 +696,8 @@ def validate_pipeline(doc):
             if plan["search"]["repeatable"]:
                 digest = plan["decision_digest"]
                 _require(decisions.setdefault(purpose, digest) == digest)
+        if demo:
+            _require(source["datasets"]["etracs_active"]["rows"] == 485)
         if dated:
             _check_dated(sample, samples[0]["receipts"]["acquire_admit"]["datasets"]["etracs_active"])
     for name, expected in (_headline(samples[0]) | _aggregate(samples)).items():

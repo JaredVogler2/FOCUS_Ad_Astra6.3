@@ -8,7 +8,7 @@ from collections import Counter
 from datetime import date, timedelta
 
 from focus.codec import canonical_bytes
-from focus.data.scale_fixture import CUTOFF
+from focus.data.scale_fixture import CUTOFF, SEED
 
 _LEAD_DAYS = 30
 _STATIONS = (700, 9901, 9902, 9903)
@@ -20,10 +20,18 @@ def _day(index):
     return _DAY + timedelta(days=7 * weeks + remainder)
 
 
-def expected(aircraft, *, dated=False):
+def expected(aircraft, *, dated=False, demo=False):
     """Independent oracle for the default size and cut. O(aircraft), no job objects."""
     if type(aircraft) is not int or not 1 <= aircraft <= 999:
         raise ValueError("BENCHMARK_INVALID")
+    if demo and (not dated or aircraft != 50):
+        raise ValueError("BENCHMARK_INVALID")
+    # The SQL demonstration deliberately uses 16 baseline and 10 possible repairs
+    # at each station. The full-density source keeps 1,125 and 750 respectively.
+    orders = 16 if demo else 1125
+    cohorts = (3, 3, 2, 2) if demo else (188, 188, 187, 187)
+    lifetime_baseline = orders * len(_STATIONS) * aircraft
+    lifetime_rework = sum(cohorts) * len(_STATIONS) * aircraft
     lines = []
     future = baseline = rework = 0
     for i in range(aircraft):
@@ -32,10 +40,8 @@ def expected(aircraft, *, dated=False):
         for position, station in enumerate(_STATIONS):
             index = first + 4 * position
             day = _day(index)
-            # 4,500 baseline tasks evenly split. Synthetic defects are written
-            # over the four working dates of each position, 750 per position.
-            visible = 1125 if (day - _DAY).days <= _LEAD_DAYS else 0
-            defects = sum(n for j, n in enumerate((188, 188, 187, 187)) if index + j <= 0)
+            visible = orders if (day - _DAY).days <= _LEAD_DAYS else 0
+            defects = sum(n for j, n in enumerate(cohorts) if index + j <= 0)
             future += visible if day > _DAY else 0
             baseline += visible
             rework += defects
@@ -46,14 +52,15 @@ def expected(aircraft, *, dated=False):
         **({"etrac_dates": "complete"} if dated else {}),
         "local_cut_date": _DAY.isoformat(),
         "assumed_baseline_lead_calendar_days": _LEAD_DAYS,
-        "lifetime_stress_jobs": 7500 * aircraft,
+        **({"volume": "REDUCED_DEMO", "horizon_days": 90} if demo else {}),
+        "lifetime_stress_jobs": lifetime_baseline + lifetime_rework,
         "visible_baseline": baseline,
         "visible_rework": rework,
         "visible_jobs": baseline + rework,
         "station_loaded": baseline + rework - future,
         "awaiting_station_load": future,
-        "unreleased_baseline": 4500 * aircraft - baseline,
-        "unwritten_rework": 3000 * aircraft - rework,
+        "unreleased_baseline": lifetime_baseline - baseline,
+        "unwritten_rework": lifetime_rework - rework,
         "lines": lines,
     }
 
@@ -88,11 +95,13 @@ def reconcile(snapshot, window):
         raise ValueError("RELEASE_CENSUS_MISMATCH")
 
 
-def verify_source(fixture, *, dated=False):
+def verify_source(fixture, *, dated=False, demo=False):
     """Verify the generator against the independent calendar before loading the replica."""
     if (fixture.spec.etrac_dates == "complete") != dated:
         raise ValueError("RELEASE_ETRAC_MISMATCH")
-    window = expected(fixture.size, dated=dated)
+    if demo and (fixture.spec.seed != SEED or fixture.spec.horizon_days != 90):
+        raise ValueError("RELEASE_CENSUS_MISMATCH")
+    window = expected(fixture.size, dated=dated, demo=demo)
     inventory = fixture.inventory_summary()
     for actual, want in zip(inventory["lines"], window["lines"], strict=True):
         groups = [
@@ -113,9 +122,16 @@ def verify_source(fixture, *, dated=False):
 def validate_window(doc):
     counts = doc["fleet_counts"]
     suite = doc.get("suite")
-    dated = suite == "dated" or (suite == "pipeline" and doc["fleet"] == f"dated_{counts['aircraft']}")
-    profile = "dated" if dated else "staggered"
-    window = expected(counts["aircraft"], dated=dated)
+    demo = suite == "pipeline" and doc["fleet"] == "dated-demo_50"
+    if demo and doc.get("seed") != SEED:
+        raise ValueError("BENCHMARK_INVALID")
+    dated = (
+        demo
+        or suite == "dated"
+        or (suite == "pipeline" and doc["fleet"] == f"dated_{counts['aircraft']}")
+    )
+    profile = "dated-demo" if demo else "dated" if dated else "staggered"
+    window = expected(counts["aircraft"], dated=dated, demo=demo)
     if (
         canonical_bytes(window) != canonical_bytes(doc["release_window"])
         or counts["all_jobs"] != window["visible_jobs"]

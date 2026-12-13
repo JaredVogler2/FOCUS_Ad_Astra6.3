@@ -445,7 +445,7 @@ def _args(argv):
     parser.add_argument(
         "--suite", choices=["template", "production", "staggered", "dated", "pipeline"], required=True
     )
-    parser.add_argument("--workload", choices=["production", "staggered", "dated"])
+    parser.add_argument("--workload", choices=["production", "staggered", "dated", "dated-demo"])
     parser.add_argument("--sizes", required=True)
     parser.add_argument("--engine", choices=["python", "native", "both"])
     parser.add_argument("--solver", choices=["on", "off", "both"])
@@ -464,6 +464,7 @@ def _args(argv):
     args.sizes = [int(size) for size in args.sizes.split(",")]
     if (
         len(set(args.sizes)) != len(args.sizes)
+        or (args.workload == "dated-demo" and (args.sizes != [50] or args.seed != SEED))
         or (args.suite == "template" and min(args.sizes) < 5)
         or any(
             v is not None and not 0 <= v < 2**31
