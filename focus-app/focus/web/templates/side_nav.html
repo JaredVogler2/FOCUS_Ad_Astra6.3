@@ -1,0 +1,12 @@
+<aside class="rail">
+  <nav id="side-nav" aria-label="Workspaces">
+    <div class="side-list"></div>
+    <footer>
+      <span>{{ icon("clock") }}{{ site_tz | replace('_', ' ') }}</span>
+      <a href="{{ root }}/api/docs">{{ icon("book") }}API reference</a>
+    </footer>
+  </nav>
+</aside>
+<dialog id="nav-drawer" aria-label="Workspace navigation">
+  <button type="button" class="close-drawer">{{ icon("close") }}Close</button>
+</dialog>

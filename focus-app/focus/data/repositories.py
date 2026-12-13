@@ -17,9 +17,9 @@ from focus.data.plan_store import (
     PlanRepository,
     Plans,
     PublicationRepository,
-    ReadModelRepository,
     ValidationRepository,
 )
+from focus.data.plan_store import ReadModelRepository as ProjectionRepository
 from focus.data.runtime_store import PipelineRepository, Pipelines, WorkerRepository, Workers
 from focus.data.snapshot_store import SnapshotRepository, Snapshots
 from focus.data.source_store import PolicyRepository, SourceRunRepository, Sources
@@ -37,6 +37,7 @@ __all__ = [
     "PipelineRepository",
     "PlanRepository",
     "PolicyRepository",
+    "ProjectionRepository",
     "PublicationRepository",
     "ReadModelRepository",
     "Repositories",
@@ -45,6 +46,16 @@ __all__ = [
     "ValidationRepository",
     "WorkerRepository",
 ]
+
+
+class ReadModelRepository(Protocol):
+    """Request-scoped headers. Projection writes remain exclusively on ProjectionRepository."""
+
+    def heads(self, scope_key: str): ...
+    def revision_stamp(self, scope_key: str) -> tuple: ...
+    def current_head(self, purpose: str): ...
+    def plan_binding(self, plan_id: str): ...
+    def context(self, scope_key: str, heads, scope, now) -> dict: ...
 
 
 class GridironWeekRepository(Protocol):
@@ -106,7 +117,7 @@ class Repositories:
     plans: PlanRepository
     validations: ValidationRepository
     publication: PublicationRepository
-    read_model: ReadModelRepository
+    read_model: ProjectionRepository
     commitments: CommitmentRepository
     observations: ObservationRepository
     evaluations: EvaluationRepository

@@ -22,6 +22,7 @@ from typing import Any
 
 from focus.codec import canonical_bytes, encode_plain, require_hashes, strict_loads
 from focus.data.connection import SqlError
+from focus.data.fixture_display import FixtureDisplay, save_display
 
 type Document = dict[str, Any]
 
@@ -213,6 +214,9 @@ def _save(folder: Path, scope: str, version: int, prior: str | None, state: Docu
         _write(folder / (summary["sha"] + ".headers"), headers, immutable=True)
     else:
         summary = _summary(scope, state)
+    projection = save_display(folder, scope, state, digest)
+    if projection is not None:
+        summary = dict(summary or {}, projection=projection)
     head = _pointer(scope, version, digest, summary)
     _require(len(head) <= 4096)
     _write(folder / f"{digest}.json", raw, immutable=True)
@@ -232,7 +236,25 @@ def _read_pointer(folder, scope):
     require_hashes(digest)
     summary = head.get(_summary_key(scope))
     if summary is not None:
-        _require(scope.startswith(("publication:", "worker:", "source:")) and type(summary) is dict)
+        _require(
+            type(summary) is dict
+            and (
+                scope.startswith(("publication:", "worker:", "source:"))
+                or (
+                    scope.startswith(
+                        (
+                            "artifact:",
+                            "history:",
+                            "observations:",
+                            "pipelines:",
+                            "dispatch:",
+                            "additions:",
+                        )
+                    )
+                    and set(summary) == {"projection"}
+                )
+            )
+        )
     _require(_pointer(scope, version, digest, summary) == raw)
     return version, digest, summary
 
@@ -255,7 +277,8 @@ def _load(folder: Path, scope: str) -> tuple[int, str | None, Document]:
             require_hashes(previous)
         _require(raw == _revision(scope, version, previous, data["state"]))
         if summary is not None:
-            _require(summary == _summary(scope, data["state"]))
+            original = {k: v for k, v in summary.items() if k != "projection"}
+            _require(original == (_summary(scope, data["state"]) or {}))
         return version, digest, data["state"]
     except (KeyError, ValueError, FileNotFoundError):
         raise SqlError("FIXTURE_CORRUPT") from None
@@ -310,7 +333,7 @@ def _acquire(directory: Path, timeout: float) -> int:
         raise
 
 
-class FixtureStore:
+class FixtureStore(FixtureDisplay):
     """The caller supplies a trusted local scenario root. Scope names are never paths."""
 
     def __init__(self, path: Path, *, lock_timeout: float = 30):
@@ -383,7 +406,7 @@ class FixtureStore:
                 require_hashes(index["sha"])
                 _require(type(index["bytes"]) is int and 0 < index["bytes"] <= _SOURCE_HEADER_LIMIT)
                 body = _read_limited(folder / (index["sha"] + ".headers"), index["bytes"])
-                _require(index == _source_index(body))
+                _require({k: index[k] for k in ("sha", "bytes")} == _source_index(body))
             report = strict_loads(body)
             _require(set(report) == {"scope", "id", "datasets", "gap_counts"})
             if (report["scope"], report["id"]) != (scope, run_id):
@@ -399,7 +422,7 @@ class FixtureStore:
         """Read one bounded pointer per web request. Workers always use the full journal."""
         pointer = self._pointer_for("publication:" + scope)
         # Older fixtures without this projection cannot establish display readiness.
-        return (pointer[2] or {}) if pointer else {}
+        return {k: v for k, v in (pointer[2] or {}).items() if k != "projection"} if pointer else {}
 
     def revision_id(self, scope: str) -> tuple[int, str] | None:
         """Identity of the committed generation. Validate its contents before caching."""

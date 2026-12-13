@@ -8,7 +8,12 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Literal
 
+from focus.config import GRANTS
+
 from .envelope import ApiError
+from .input_contract import COMMAND_BODIES, IDEMPOTENCY_KEY, path_schema, query_schema
+from .output_contract import DATA
+from .schema import check_inputs, object_schema, validate
 
 
 @dataclass(frozen=True, slots=True)
@@ -31,8 +36,7 @@ class Operation:
 
 
 # The worker mapping is deliberately separate from HTTP metadata (P26-13).
-# Registration of the remaining commands belongs to stage 26. Cancellation
-# updates the existing request and never creates a worker run.
+# Cancellation updates the existing request and never creates a worker run.
 WORKER_KINDS = MappingProxyType(
     {
         "create_schedule_run": ("schedule", "app"),
@@ -48,46 +52,16 @@ WORKER_KINDS = MappingProxyType(
     }
 )
 
-_SERVER_FIELDS = {"grants", "scope", "scope_key", "subject", "role", "_server"}
+ALL_READERS = GRANTS - {"installer"}
 _VARIABLE = re.compile(r"\{([a-z][a-z0-9_]*)\}")
 
 
-def object_schema(properties: dict | None = None, required: Iterable[str] = ()) -> dict:
-    """Build a closed JSON Schema object, rejecting any undeclared properties."""
-    return {
-        "type": "object",
-        "properties": dict(properties or {}),
-        "required": list(required),
-        "additionalProperties": False,
-    }
+def page_limits(policy) -> tuple[int, int]:
+    return policy.int("api.page_default"), policy.int("api.page_max")
 
 
-def _check_inputs(schema: dict, *, body: bool = False) -> None:
-    """Fail at registration if an input uses an unsupported validation keyword."""
-    if not isinstance(schema, dict) or schema.get("type") != "object":
-        raise ValueError("Expected an object schema")
-    if schema.keys() - {"type", "properties", "additionalProperties", "required", "description"}:
-        raise ValueError("Unsupported object schema keyword")
-    if schema.get("additionalProperties", body) is not False:
-        raise ValueError("Unexpected properties must be forbidden")
-    properties = schema.get("properties", {})
-    if not isinstance(properties, dict) or not set(schema.get("required", ())) <= properties.keys():
-        raise ValueError("Required fields must be declared")
-    if properties.keys() & _SERVER_FIELDS:
-        raise ValueError("Server-owned fields cannot be submitted")
-    for spec in properties.values():
-        kind = spec.get("type")
-        allowed = {"type", "enum", "description"}
-        if kind == "string":
-            allowed |= {"minLength", "maxLength", "pattern"}
-            if "pattern" in spec:
-                re.compile(spec["pattern"])
-        elif kind == "integer":
-            allowed |= {"minimum", "maximum"}
-        elif kind != "boolean":
-            raise ValueError("Expected a scalar parameter schema")
-        if spec.keys() - allowed:
-            raise ValueError("Unsupported scalar schema keyword")
+def cache_entries(policy) -> int:
+    return policy.int("api.cache_entries")
 
 
 class Registry:
@@ -96,6 +70,7 @@ class Registry:
     def __init__(self, iterable: Iterable[Operation] = ()):
         self._operations: dict[str, Operation] = {}
         self._routes: set[tuple[str, str]] = set()
+        self._resources: set[str] = set()
         for operation in iterable:
             self.register(operation)
 
@@ -116,13 +91,17 @@ class Registry:
             raise ValueError("GET must be read-only and POST must be a command")
         if op.grants is None and op.name != "get_context":
             raise ValueError("Only context may be public")
+        if op.grants and not op.grants <= GRANTS:
+            raise ValueError("Operation requires an unrecognized grant")
         if not op.read_models or not all(op.read_models):
             raise ValueError("Read models are required")
         if not op.path.startswith("/") or re.search(r"[{}<>?#]", _VARIABLE.sub("", op.path)):
             raise ValueError("Invalid operation path")
         variables = _VARIABLE.findall(op.path)
-        _check_inputs(op.path_schema)
-        _check_inputs(op.query_schema)
+        check_inputs(op.path_schema)
+        # In this operation only, "scope" filters the gap category and never
+        # selects the caller's access scope.
+        check_inputs(op.query_schema, allow_scope=op.name == "list_readiness_gaps")
         if (
             len(variables) != len(set(variables))
             or set(variables) != op.path_schema.get("properties", {}).keys()
@@ -136,10 +115,24 @@ class Registry:
                 raise ValueError("Reads return 200 and accept no request body")
             if op.mcp_tool is not (not op.path.startswith("/gridiron/")):
                 raise ValueError("Only FOCUS reads are MCP tools")
+            if op.mcp_resource is not None:
+                # A template must supply every path parameter exactly once.
+                # Reject ambiguous templates before the RPC resolver sees them.
+                resource = _VARIABLE.sub("{}", op.mcp_resource)
+                if (
+                    not op.mcp_tool
+                    or not re.fullmatch(
+                        r"focus://[A-Za-z0-9._~-]+(?:/(?:[A-Za-z0-9._~-]+|\{\}))*", resource
+                    )
+                    or sorted(_VARIABLE.findall(op.mcp_resource)) != sorted(variables)
+                    or resource in self._resources
+                ):
+                    raise ValueError("Invalid or duplicate MCP resource")
+                self._resources.add(resource)
         else:
             if op.mcp_tool or op.mcp_resource is not None:
                 raise ValueError("Commands cannot be exposed over MCP")
-            _check_inputs(op.body_schema, body=True)
+            check_inputs(op.body_schema, body=True)
             if op.name == "cancel_run":
                 if op.success_status != 200 or "idempotency_key" in op.body_schema.get(
                     "properties", {}
@@ -154,44 +147,11 @@ class Registry:
         self._routes.add(route)
 
 
-def _scalar(value: object, schema: dict, *, parameter: bool) -> object:
-    """Only path/query strings are eligible for typed conversion."""
-    kind = schema["type"]
-    if parameter and isinstance(value, str):
-        if kind == "integer" and re.fullmatch(r"-?(?:0|[1-9][0-9]*)", value):
-            value = int(value)
-        elif kind == "boolean" and value in ("true", "false"):
-            value = value == "true"
-
-    if type(value) is not {"string": str, "integer": int, "boolean": bool}[kind]:
-        raise ValueError
-    if "enum" in schema and value not in schema["enum"]:
-        raise ValueError
-    if kind == "string":
-        if len(value) < schema.get("minLength", 0) or len(value) > schema.get("maxLength", len(value)):
-            raise ValueError
-        if "pattern" in schema and not re.fullmatch(schema["pattern"], value):
-            raise ValueError
-    if kind == "integer" and not schema.get("minimum", value) <= value <= schema.get("maximum", value):
-        raise ValueError
-    return value
-
-
-def _validate(schema: dict, values: Mapping, *, parameter: bool) -> dict:
-    fields = schema.get("properties", {})
-    if (
-        not isinstance(values, Mapping)
-        or not set(schema.get("required", ())) <= values.keys() <= fields.keys()
-    ):
-        raise ValueError
-    return {key: _scalar(value, fields[key], parameter=parameter) for key, value in values.items()}
-
-
 def validate_parameters(op: Operation, path: Mapping, query: Mapping) -> dict:
     if hasattr(query, "getlist") and any(len(query.getlist(name)) > 1 for name in query):
         raise ApiError("REPEATED_PARAMETER", "Query parameters cannot repeat.", 400)
     try:
-        return _validate(op.path_schema, path, parameter=True) | _validate(
+        return validate(op.path_schema, path, parameter=True) | validate(
             op.query_schema, query, parameter=True
         )
     except ValueError:
@@ -206,9 +166,18 @@ def validate_body(op: Operation, body: object) -> dict:
             op.path_schema.get("properties", {}).keys() | op.query_schema.get("properties", {}).keys()
         ):
             raise ValueError
-        result = _validate(op.body_schema, body, parameter=False)
+        if op.name == "create_explanation":
+            candidates = body.get("candidate_ids")
+            if type(candidates) is list and len(candidates) > 20:
+                raise ApiError("TOO_MANY_CANDIDATES", "Select at most 20 candidates.", 422)
+        if op.name == "create_scenario":
+            try:
+                validate(op.body_schema["properties"]["changes"], body.get("changes"))
+            except ValueError:
+                raise ApiError("UNSUPPORTED_CHANGE", "Invalid scenario change.", 422) from None
+        result = validate(op.body_schema, body)
         if "idempotency_key" in result:
-            _scalar(result["idempotency_key"], IDEMPOTENCY_KEY, parameter=False)
+            validate(IDEMPOTENCY_KEY, result["idempotency_key"])
         return result
     except ValueError:
         raise ApiError(
@@ -216,7 +185,6 @@ def validate_body(op: Operation, body: object) -> dict:
         ) from None
 
 
-IDEMPOTENCY_KEY = {"type": "string", "pattern": "^[A-Za-z0-9._:-]{8,128}$"}
 _RUN_ID = {"type": "string", "pattern": "^WRK-[a-f0-9]{64}$"}
 _RUN_FIELDS = {
     "run_id": _RUN_ID,
@@ -430,3 +398,345 @@ REGISTRY = Registry(
         ),
     )
 )
+
+
+def _command(name: str, path: str, grants: str | frozenset, models: str):
+    REGISTRY.register(
+        Operation(
+            name=name,
+            method="POST",
+            path=path,
+            grants=frozenset(grants.split()) if isinstance(grants, str) else grants,
+            read_only=False,
+            path_schema=object_schema(),
+            query_schema=object_schema(),
+            body_schema=COMMAND_BODIES[name],
+            data_schema=RUN_VIEW,
+            read_models=("WorkerRun", *models.split()),
+            tags=("Commands",),
+            mcp_tool=False,
+            mcp_resource=None,
+            success_status=202,
+            handler="focus.web.api.submit_command",
+        )
+    )
+
+
+_command(
+    "create_schedule_run",
+    "/schedule-runs",
+    "manager source_worker scenario_planner",
+    "SourceRun Policy",
+)
+_command("create_scenario", "/scenarios", "scenario_planner manager", "SourceRun")
+_command(
+    "create_amendment",
+    "/amendments",
+    "team_lead manager",
+    "PlanHead PlanHeadHistory PublishedPlan SourceRun FrozenGoal GoalAmendment SnapshotPhase SnapshotJob",
+)
+_command(
+    "create_disruption_claim",
+    "/disruption-claims",
+    "team_lead manager",
+    "FrozenGoal GoalUnit GoalAmendment DisruptionClaim ClaimUnit SnapshotJob",
+)
+_command(
+    "create_excusal_decision",
+    "/excusal-decisions",
+    "excusal_decider",
+    "FrozenGoal DisruptionClaim ClaimUnit ExcusalDecision DecisionUnit DecisionClaim",
+)
+_command("create_ie_review", "/ie-reviews", "IE", "PlanHead SnapshotJob")
+_command(
+    "create_reported_observation",
+    "/reported-observations",
+    "mechanic team_lead",
+    "SourceHead PlanHead SnapshotJob SnapshotPhase PlanAssignment PlanCrewMember",
+)
+_command("create_explanation", "/explanations", ALL_READERS, "PlanHead PlanAssignment")
+_command("create_dispatch_check", "/dispatch-checks", "team_lead manager", "PlanHead PlanAssignment")
+
+
+def _read(
+    name: str,
+    path: str,
+    group: str,
+    filters: str,
+    models: str,
+    *,
+    grants=ALL_READERS,
+    resource=False,
+):
+    REGISTRY.register(
+        Operation(
+            name=name,
+            method="GET",
+            path=path,
+            grants=grants,
+            read_only=True,
+            path_schema=path_schema(_VARIABLE.findall(path)),
+            query_schema=query_schema(filters),
+            body_schema=None,
+            data_schema=DATA[name],
+            read_models=tuple(models.split()),
+            tags=(group,),
+            mcp_tool=True,
+            mcp_resource="focus:/" + path if resource else None,
+            success_status=200,
+            handler="focus.web.api.read_view",
+        )
+    )
+
+
+# Reference 11 §7.1–7.2. Run detail handlers above are also used for pipeline recovery.
+_read(
+    "get_plan",
+    "/plans/{plan_id}",
+    "Plans",
+    "",
+    "PublishedPlan PlanHead PlanHeadHistory FrozenGoal PlanProjectionManifest ValidationReceipt CandidatePlan",
+    resource=True,
+)
+_read(
+    "list_pipeline_runs",
+    "/pipeline-runs",
+    "Runs",
+    "limit cursor",
+    "PipelineRun",
+    grants=REGISTRY["get_pipeline_run"].grants,
+)
+_read(
+    "list_source_runs",
+    "/source-runs",
+    "Runs",
+    "limit cursor",
+    "SourceRun SourceDataset",
+    grants=REGISTRY["get_source_run"].grants,
+)
+_read(
+    "get_objective",
+    "/objective",
+    "Plans",
+    "",
+    "CandidatePlan PlanAircraftOutcome PlanJobDisposition PipelineRun PipelineStep",
+    resource=True,
+)
+_read("get_criticality", "/criticality", "Plans", "purpose", "PlanAircraftOutcome")
+_read(
+    "list_readiness_gaps",
+    "/readiness-gaps",
+    "Plans",
+    "source_run_id code scope limit cursor",
+    "ReadinessGap",
+)
+
+# §7.3. A shared path with a command is intentionally represented by two operations.
+_read(
+    "get_fleet",
+    "/fleet",
+    "Fleet",
+    "",
+    "PlanAircraftOutcome PlanJobDisposition ReadinessGap SnapshotAircraft SourceRun SourceDataset",
+    resource=True,
+)
+_read(
+    "get_aircraft",
+    "/aircraft/{line}",
+    "Fleet",
+    "",
+    "PlanAircraftOutcome PublishedPlan PlanAssignment PlanJobDisposition SnapshotAircraft SnapshotJob "
+    "SnapshotControlStationFact SnapshotCalendarDay SnapshotPartShortage SnapshotAircraftEconomics "
+    "PlanHeadHistory SnapshotShift SnapshotReleaseMilestone",
+    resource=True,
+)
+_read(
+    "list_jobs",
+    "/jobs",
+    "Fleet",
+    "line team disposition limit cursor",
+    "SnapshotJob PlanJobDisposition",
+)
+_read(
+    "get_job",
+    "/jobs/{job_id}",
+    "Fleet",
+    "",
+    "SnapshotJob SnapshotPhase SnapshotEdge SnapshotReworkLink SnapshotReleaseMilestone "
+    "SnapshotDurationStatistic SnapshotPartShortage SnapshotJobRequirement SnapshotRequirementBundle "
+    "SnapshotRequirementGroup SnapshotRequirementOption SnapshotCertification PlanAssignment PlanJobDisposition",
+    resource=True,
+)
+_read(
+    "get_standards",
+    "/standards",
+    "Fleet",
+    "line limit cursor",
+    "SnapshotJob SnapshotDurationStatistic SnapshotJobRequirement SnapshotRequirementGroup TeamInference IEReview ReadinessGap",
+)
+_read(
+    "list_ie_reviews",
+    "/ie-reviews",
+    "Fleet",
+    "",
+    "IEReview",
+    grants=frozenset({"IE", "manager", "team_lead"}),
+)
+
+# §7.4. Operate.
+_read(
+    "get_team_lead",
+    "/team-lead",
+    "Operate",
+    "team date shift",
+    "PlanAssignment PlanCrewMember DispatchCheck CommitmentResult FrozenGoal GoalUnit GoalAmendment "
+    "AdditionProposal PlanHeadHistory PublishedPlan SourceRun SnapshotJob SnapshotPerson SnapshotTeamAuthority PlanAircraftOutcome",
+)
+_read(
+    "get_shiftbook",
+    "/shiftbook",
+    "Operate",
+    "team date shift",
+    "PlanAssignment PlanCrewMember FrozenGoal GoalUnit GoalAmendment vCurrentEvaluation PlanHeadHistory "
+    "PublishedPlan SourceRun SnapshotJob SnapshotPerson SnapshotTeamAuthority",
+)
+_read(
+    "get_myday",
+    "/myday",
+    "Operate",
+    "person date",
+    "PlanDuty PlanAssignment PlanCrewMember DispatchCheck SnapshotPersonHolding "
+    "SnapshotPerson SnapshotTeamAuthority SnapshotCertification SnapshotJob SnapshotShift",
+)
+_read(
+    "get_gantt",
+    "/gantt",
+    "Operate",
+    "date team purpose",
+    "PlanDuty PlanAssignment SnapshotShift SnapshotTeamAuthority SnapshotPerson PlanCrewMember",
+)
+_read(
+    "get_turnover",
+    "/turnover",
+    "Operate",
+    "team date shift",
+    "GoalUnit vCurrentEvaluation DisruptionClaim PlanAssignment PlanDuty",
+)
+
+# §7.5. Plan.
+_POOLS = "SnapshotPool SnapshotPoolMember"
+_SKILLS = (
+    f"{_POOLS} PlanAssignment SnapshotRoleDemand SnapshotRequirementOption SnapshotCertification "
+    "SnapshotQualificationReason"
+)
+_read(
+    "get_workforce",
+    "/workforce",
+    "Plan",
+    "date shift",
+    f"{_SKILLS} SnapshotPoolExclusion PlanDuty",
+)
+_read("get_capacity", "/capacity", "Plan", "date purpose", f"{_POOLS} PlanDuty PlanJobDisposition")
+_read(
+    "get_budget",
+    "/budget",
+    "Plan",
+    "date purpose line limit cursor",
+    f"{_POOLS} PlanAssignment PlanDuty SnapshotJob",
+)
+_read(
+    "get_shortages",
+    "/shortages",
+    "Plan",
+    "line limit cursor",
+    "SnapshotPartShortage SnapshotReleaseMilestone PlanJobDisposition SnapshotEdge PlanAircraftOutcome",
+)
+_read(
+    "get_quality",
+    "/quality",
+    "Plan",
+    "",
+    f"{_POOLS} SnapshotPhase PlanAssignment SnapshotJob SnapshotRoleDemand SnapshotQualification "
+    "DispatchCheck PlanAircraftOutcome PlanJobDisposition",
+)
+_read(
+    "get_commitments",
+    "/commitments",
+    "Plan",
+    "",
+    "vDeliveryCommitmentState DeliveryCommitmentObservation CommitmentResult",
+)
+_read(
+    "get_economics",
+    "/economics",
+    "Plan",
+    "",
+    "PlanAircraftOutcome CandidatePlan SnapshotAircraftEconomics SnapshotEconomicsSummary",
+    grants=frozenset({"manager", "scenario_planner"}),
+)
+_read("list_scenarios", "/scenarios", "Plan", "", "Scenario")
+_read(
+    "get_scenario",
+    "/scenarios/{scenario_id}",
+    "Plan",
+    "",
+    "Scenario CandidatePlan ValidationReceipt",
+    resource=True,
+)
+
+# §7.6. Official evaluation results, attribution and supporting history.
+_read(
+    "get_performance",
+    "/performance",
+    "Perform",
+    "shift_id team",
+    "vCurrentEvaluation EvaluationEvidence TeamShiftPerformance FrozenGoal",
+    resource=True,
+)
+_read(
+    "get_performance_history",
+    "/performance/history",
+    "Perform",
+    "team",
+    "TeamShiftPerformance Evaluation",
+)
+_read(
+    "get_performance_rollup",
+    "/performance/rollup",
+    "Perform",
+    "level node period date shift by target from to",
+    "TeamShiftPerformance JobOutcome",
+)
+_read(
+    "get_performance_jobs",
+    "/performance/jobs",
+    "Perform",
+    "level node period date shift group outcome limit from to",
+    "JobOutcome JobName",
+)
+_read(
+    "list_disruption_claims",
+    "/disruption-claims",
+    "Perform",
+    "shift_id team",
+    "DisruptionClaim ClaimUnit ExcusalDecision DecisionUnit DecisionClaim FrozenGoal",
+)
+_read("get_recognition", "/recognition", "Perform", "team", "RecognitionEvent")
+_read("get_progression", "/progression", "Perform", "team", "vTeamXp BadgeAward RecognitionEvent")
+_read("get_arena", "/arena", "Perform", "period", "TeamShiftPerformance RecognitionEvent BadgeAward")
+_read(
+    "get_development",
+    "/development",
+    "Perform",
+    "",
+    f"IEReview {_SKILLS} SnapshotPersonHolding vTeamXp",
+)
+_read(
+    "get_history",
+    "/history",
+    "Perform",
+    "limit cursor",
+    "PublishedPlan PlanHeadHistory Evaluation DeliveryCommitmentObservation",
+)
+_read("get_twin", "/twin", "Perform", "team date shift line", "TwinCell TwinBuild", resource=True)
+_read("get_explanation", "/explanations/{explanation_id}", "Perform", "", "Explanation", resource=True)

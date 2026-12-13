@@ -1,0 +1,384 @@
+"""Assemble authorized dashboard reads. Never read a scheduling artifact here."""
+
+from __future__ import annotations
+
+from collections import OrderedDict, defaultdict
+from hashlib import sha256
+from threading import Lock
+
+from focus.calendar import ShiftPolicy, local_date_of, shift_containing
+from focus.codec import canonical_bytes, strict_loads
+from focus.performance import history, rollup, score
+from focus.timebase import to_minute
+from focus.web import performance_api, recognition_api
+from focus.web.envelope import ApiError, envelope, reason
+from focus.web.operations import cache_entries, page_limits
+from focus.web.pagination import cache_key, decode_cursor, encode_cursor
+from focus.web.security import check_scope
+
+
+class ProjectionCache:
+    """App-local LRU. Bound both rowsets and retained bytes, never share mutable results."""
+
+    def __init__(self, capacity: int, *, byte_budget=16 * 1024 * 1024):
+        self.capacity = capacity
+        self.byte_budget = byte_budget
+        self.retained = self.hits = self.misses = 0
+        self._rows = OrderedDict()
+        self._lock = Lock()
+
+    def get(self, key):
+        with self._lock:
+            data = self._rows.get(key)
+            if data is None:
+                self.misses += 1
+                return None
+            self._rows.move_to_end(key)
+            self.hits += 1
+        return strict_loads(data)
+
+    def put(self, key, result):
+        raw = canonical_bytes(result)
+        if not self.capacity or len(raw) + len(key) > self.byte_budget:
+            return
+        with self._lock:
+            old = self._rows.pop(key, None)
+            if old is not None:
+                self.retained -= len(old) + len(key)
+            self._rows[key] = raw
+            self.retained += len(raw) + len(key)
+            while self.retained > self.byte_budget or len(self._rows) > self.capacity:
+                k, v = self._rows.popitem(last=False)
+                self.retained -= len(k) + len(v)
+
+
+def revision_stamp(ctx):
+    from focus.web.read_model_guard import read_models_for
+
+    return read_models_for(ctx).revision_stamp(ctx.scope_key)
+
+
+def _cache(ctx):
+    from flask import current_app, has_app_context
+
+    if not has_app_context() or current_app.extensions.get("focus") is not ctx.services:
+        return None
+    return current_app.extensions.setdefault(
+        "focus_projections", ProjectionCache(cache_entries(ctx.services.policies.planning))
+    )
+
+
+_PLAN = {
+    "get_team_lead",
+    "get_shiftbook",
+    "get_myday",
+    "get_gantt",
+    "get_fleet",
+    "get_aircraft",
+    "list_jobs",
+    "get_job",
+    "get_objective",
+    "get_criticality",
+    "get_economics",
+}
+_BOTH = {
+    "get_shortages",
+    "get_fleet",
+    "get_aircraft",
+    "get_economics",
+    "get_objective",
+    "get_team_lead",
+}
+_OTHER_PLAN = {
+    "get_plan",
+    "get_workforce",
+    "get_capacity",
+    "get_budget",
+    "get_quality",
+    "get_turnover",
+    "get_standards",
+    "get_shortages",
+    "get_commitments",
+    "get_development",
+    "get_twin",
+}
+_PERFORMANCE = {
+    "get_performance",
+    "get_performance_history",
+    "get_performance_jobs",
+    "get_performance_rollup",
+    "get_arena",
+    "get_recognition",
+    "get_progression",
+    "list_disruption_claims",
+}
+_NEED_SCOPE = _PERFORMANCE | {
+    "get_team_lead",
+    "get_shiftbook",
+    "get_myday",
+    "get_gantt",
+    "get_turnover",
+    "get_twin",
+    "get_budget",
+    "get_workforce",
+    "get_capacity",
+    "get_development",
+    "get_job",
+    "list_jobs",
+    "get_quality",
+    "get_standards",
+    "list_ie_reviews",
+}
+# Never cache dispatch, mutable operational lists, claim decisions or time-relative queries.
+_CACHEABLE = {
+    "get_fleet",
+    "get_aircraft",
+    "get_criticality",
+    "list_jobs",
+    "get_job",
+    "get_workforce",
+    "get_budget",
+    "get_capacity",
+    "get_shortages",
+    "get_performance_rollup",
+    "get_performance_jobs",
+    "get_performance_history",
+}
+
+
+def _active(ctx):
+    policy = ShiftPolicy.from_policy(ctx.services.policies.planning)
+    now = to_minute(ctx.services.clock.now())
+    return shift_containing(now, policy, ctx.settings.site), local_date_of(now, policy)
+
+
+def _team(ctx, params):
+    teams = ctx.identity.scope.teams
+    if "team" in params:
+        return params["team"]
+    if len(teams) == 1 and not ctx.identity.scope.all_teams:
+        return next(iter(teams))
+    raise ApiError("TEAM_REQUIRED", "Choose one team.", 400)
+
+
+def _bindings(ctx, op, params):
+    from focus.web.read_model_guard import bind_plan
+
+    purpose = params.get("purpose", "FORECAST" if op.name == "get_criticality" else "EXECUTABLE")
+    plan_id = params.get("plan_id")
+    bound = bind_plan(ctx, purpose, plan_id=plan_id)
+    if plan_id and not bound.plan_id:
+        raise ApiError("NOT_FOUND", "Resource not found.", 404)
+    bindings = {purpose: bound}
+    if op.name in _BOTH | {"get_twin", "get_commitments"} and bound.status == "ready":
+        other = bind_plan(ctx, "FORECAST")
+        if other.plan_id:
+            bindings["FORECAST"] = other
+    for item in bindings.values():
+        if item.status != "ready":
+            code = item.reason or "NO_ACCEPTED_PLAN"
+            message, action = {
+                "READ_MODEL_PURGED": (
+                    "The historical display was retired.",
+                    f"Ask the signer to run python -m focus.cli project --plan {item.plan_id} --rebuild.",
+                ),
+                "NO_ACCEPTED_PLAN": (
+                    "No accepted plan for this purpose.",
+                    "Check the pre-shift pipeline or wait for publication.",
+                ),
+            }.get(code, ("The accepted display could not be verified.", "Check publication readback."))
+            return None, envelope(
+                ctx,
+                {},
+                plan_id=item.plan_id,
+                status=item.status,
+                reasons=[reason(code, message, action)],
+            )
+    return bindings, {
+        "purpose": getattr(bound, "purpose", None) or purpose,
+        "source_run_id": bound.source_run_id,
+        "policy_id": bound.policy_id,
+        "plan_id": bound.plan_id,
+        "manifest": {"plan_projection_manifest_sha": bound.manifest_sha, "verified": True},
+    }
+
+
+def _arena(ctx, params):
+    services = ctx.services
+    active, day = _active(ctx)
+    day = active.start_date if active else day
+    left, right = rollup.period_bounds(
+        params.get("period", "week"), day.isoformat(), policy=services.policies.grading
+    )
+    scope = ctx.identity.scope
+    pools = defaultdict(
+        lambda: score.RollupAccumulator(services.policies.grading, scope_key=ctx.scope_key)
+    )
+    filters = {} if scope.all_teams else {"teams": tuple(sorted(scope.teams))}
+    for r in history.iter_rows(services, left, right, **filters):
+        pools[r.team].add(r)
+    standings = []
+    for team, pool in pools.items():
+        result = pool.finish()
+        summary = rollup.result_data(result.official)
+        standings.append(
+            {
+                "team": team,
+                "score": summary["score"],
+                "status": summary["status"],
+                "team_shifts": result.count,
+            }
+        )
+    standings.sort(key=lambda r: (r["score"] is None, -(r["score"] or 0), r["team"]))
+    week = day.isocalendar()
+    events = recognition_api.arena_recognition(services, scope, week=f"{week.year}-W{week.week:02d}")
+    return {"standings": standings, **events}
+
+
+def _score_reason(code):
+    if code.startswith("SHIFTS_NOT_SCORED: "):
+        message = f"{code.split(': ', 1)[1]} team shifts lack a score."
+    else:
+        message = {
+            "NO_MEMBERS": "No evaluated shifts match these filters.",
+            "MIXED_POLICY": "The shifts used different grading policies.",
+            "COMPONENT_UNKNOWN": "One or more required scoring inputs are missing.",
+            "OOS_CLASSIFICATION_UNKNOWN": "Some work could not be checked against its predecessors.",
+            "OFFPLAN_OOS_CLASSIFICATION_UNKNOWN": "Sequence evidence is missing for additional work.",
+            "COVERAGE_ACTUAL_INTERVALS_BEHIND": "Recorded labor does not yet cover this shift.",
+        }.get(code, "The full result is unavailable.")
+    return reason(code, message, "Review the contributing shifts.")
+
+
+def _scores(ctx, op, params):
+    service, scope = ctx.services, ctx.identity.scope
+    if op.name in ("list_disruption_claims", "get_performance") and "shift_id" not in params:
+        active, _ = _active(ctx)
+        if not active:
+            return {
+                "data": {},
+                "status": "unknown",
+                "reasons": [reason("NO_CURRENT_SHIFT", "No shift is active.", "Choose a shift.")],
+            }
+        params = dict(params, shift_id=active.id)
+    if op.name == "list_disruption_claims":
+        from focus.data.command_reads import CommandReads
+
+        teams = None if scope.all_teams else scope.teams
+        now = service.clock.now()
+        data = CommandReads(service.repositories.plans.store, ctx.scope_key, teams).claim_summaries(
+            params["shift_id"], params.get("team"), now
+        )
+        return {"data": {"goals": data, "known_at": now}}
+    if op.name == "get_arena":
+        data = _arena(ctx, params)
+    elif op.name in ("get_recognition", "get_progression"):
+        data = getattr(recognition_api, op.name)(service, scope, **params)
+    else:
+        if op.name == "get_performance_history" or (
+            op.name == "get_performance" and not scope.all_teams
+        ):
+            params = dict(params, team=_team(ctx, params))
+        data = getattr(performance_api, op.name)(service, scope, **params)
+    summary = data.get("official") or data.get("pooled")
+    reasons = []
+    if summary and summary["status"] == "unknown":
+        reasons.extend(_score_reason(code) for code in summary["reasons"])
+    if any(g.get("details") == "DETAILS_EXPIRED" for g in data.get("goals", ())):
+        reasons.append(reason("DETAILS_EXPIRED", "Detailed evidence expired.", "Use the job history."))
+    return {
+        "data": data,
+        "status": "unknown" if reasons and reasons[0]["code"] != "DETAILS_EXPIRED" else "ready",
+        "reasons": reasons,
+    }
+
+
+def _serialize(ctx, op, params, bindings, after, limit):
+    if op.name in _PLAN:
+        from focus.web.plan_views import plan_view
+
+        return plan_view(
+            ctx,
+            op,
+            params,
+            bindings=bindings,
+            after=after,
+            limit=limit,
+            plan_id=next(iter(bindings.values())).plan_id,
+        )
+    if op.name in _PERFORMANCE:
+        return _scores(ctx, op, params)
+    from focus.web.support_views import support_view
+
+    return support_view(ctx, op.name, params, bindings, after, limit)
+
+
+def read_view(ctx, op, params):
+    check_scope(ctx.identity, params)
+    scope = ctx.identity.scope
+    if params.get("level") == "team" and "node" in params:
+        check_scope(ctx.identity, {"team": params["node"]})
+    if op.name in _NEED_SCOPE and not (scope.all_teams or scope.teams):
+        code = "NO_TEAM_SCOPE" if scope.person else "AGGREGATES_ONLY"
+        return envelope(
+            ctx,
+            {},
+            status="blocked",
+            reasons=[
+                reason(code, "Team access is unavailable.", "Ask a manager to check your team scope.")
+            ],
+        )
+    fields = {}
+    bindings = {}
+    paired = op.name in {"get_performance_rollup", "get_performance_jobs"}
+    paged = "cursor" in op.query_schema["properties"]
+    # Bracket binding, retrieval and pagination with the same revision. Otherwise a
+    # publication during the join can label yesterday's rows with today's cursor.
+    stamped = paged or paired or op.name in _CACHEABLE or op.name in _BOTH
+    stamp = revision_stamp(ctx) if stamped else None
+    if op.name in _PLAN | _OTHER_PLAN:
+        bindings, fields = _bindings(ctx, op, params)
+        if not bindings:
+            return fields
+    elif op.name in _PERFORMANCE:
+        fields["policy_id"] = ctx.services.policies.grading.policy_id
+    params = dict(params)
+    token = params.pop("cursor", None)
+    default, maximum = page_limits(ctx.services.policies.planning)
+    limit = params.pop("limit", default) if paged else default
+    if not 1 <= limit <= maximum:
+        raise ApiError("INVALID_PARAMETER", "Choose a valid page size.", 400)
+    cache = _cache(ctx) if op.name in _CACHEABLE else None
+    if op.name in ("get_performance_rollup", "get_performance_jobs") and not {
+        "date",
+        "from",
+        "to",
+    }.intersection(params):
+        cache = None
+    after = decode_cursor(ctx, op, params, token, revision=stamp) if token else None
+    if cache is not None:
+        proof = [(k, b.plan_id, b.manifest_sha) for k, b in bindings.items()]
+        key = cache_key(ctx, op, (params, after, limit, proof, fields.get("policy_id")), stamp)
+        hit = cache.get(key)
+        if hit is not None:
+            return hit
+    result = _serialize(ctx, op, params, bindings, after, limit)
+    if stamped and stamp != revision_stamp(ctx):
+        raise ApiError("CURSOR_STALE", "The data changed. Refresh from the first page.", 409)
+    if paired:
+        result["data"]["revision_stamp"] = sha256(
+            canonical_bytes((stamp, fields["policy_id"]))
+        ).hexdigest()[:24]
+    marker = result.pop("next_key", None)
+    if marker is not None:
+        if not paged:
+            raise ValueError("MISSING_PAGE_SCHEMA")
+        fields["next_cursor"] = encode_cursor(ctx, op, params, stamp, marker)
+    if op.name == "get_plan":
+        fields["purpose"] = result["data"]["purpose"]
+    fields["as_of_utc"] = ctx.services.clock.now()
+    fields.update(result)
+    response = envelope(ctx, **fields)
+    if cache is not None:
+        cache.put(key, response)
+    return response

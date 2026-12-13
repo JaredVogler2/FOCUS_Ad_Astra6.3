@@ -34,6 +34,8 @@ def evaluation_id(scope, series_key, revision, evidence_sha):
 
 
 def current(services, series_key):
+    if services.settings.role == "web":
+        return reads.current(_store(services), services.settings.scope_key, series_key)
     return History(_store(services)).current_evaluation(services.settings.scope_key, series_key)
 
 

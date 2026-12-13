@@ -1,4 +1,4 @@
-"""Check the shared HTTP, OpenAPI, documentation and MCP surface (stage 03)."""
+"""Check the shared HTTP, OpenAPI, documentation and MCP surface (stages 03 and 26)."""
 
 from dataclasses import replace
 
@@ -28,7 +28,8 @@ def test_registry_generates_routes_openapi_mcp():
     app = create_app(load_settings({}))
     client = app.test_client()
     expected = {(op.method, op.path, op.name) for op in REGISTRY}
-    assert expected == {
+    # Stage 03 essentials. The exact stage 26 set is pinned against the reference.
+    assert expected >= {
         ("GET", "/context", "get_context"),
         ("GET", "/runs/{run_id}", "get_run"),
         ("GET", "/pipeline-runs/{pipeline_id}", "get_pipeline_run"),
@@ -81,8 +82,12 @@ def test_registry_generates_routes_openapi_mcp():
 
     mcp = catalog(REGISTRY)
     assert {tool["name"] for tool in mcp["tools"]} == {op.name for op in REGISTRY if op.mcp_tool}
-    assert {item["uri"] for item in mcp["resources"]} == {"focus://context"}
-    assert {item["uriTemplate"] for item in mcp["resourceTemplates"]} == {"focus://runs/{run_id}"}
+    assert {item["uri"] for item in mcp["resources"]} == {
+        op.mcp_resource for op in REGISTRY if op.mcp_resource and "{" not in op.mcp_resource
+    }
+    assert {item["uriTemplate"] for item in mcp["resourceTemplates"]} == {
+        op.mcp_resource for op in REGISTRY if op.mcp_resource and "{" in op.mcp_resource
+    }
     assert not {op.name for op in REGISTRY if op.mcp_tool and not op.read_only}
 
 
@@ -130,6 +135,10 @@ def test_test_commands_can_only_be_injected_into_a_separate_registry():
     [
         ("get_run", {"read_only": False}),
         ("get_run", {"grants": None}),
+        ("get_run", {"grants": frozenset({"typo"})}),
+        ("get_run", {"mcp_resource": "focus://runs/{job_id}"}),
+        ("get_run", {"mcp_resource": "focus://runs/{run_id}/{run_id}"}),
+        ("get_run", {"mcp_resource": "focus://runs?run_id={run_id}"}),
         ("get_run", {"read_models": ()}),
         ("get_run", {"path_schema": object_schema()}),
         ("get_run", {"query_schema": object_schema({"role": {"type": "string"}})}),
@@ -149,7 +158,11 @@ def test_invalid_operations_fail_on_registration(name, changes):
 
 def test_duplicate_operations_cannot_shadow_a_route_or_name():
     registry = Registry(REGISTRY)
-    for edit in ({"name": "get_another_run"}, {"path": "/other/{run_id}"}):
+    for edit in (
+        {"name": "get_another_run"},
+        {"path": "/other/{run_id}"},
+        {"name": "get_another_run", "path": "/other/{run_id}"},  # same resource URI
+    ):
         with pytest.raises(ValueError):
             registry.register(replace(REGISTRY["get_run"], **edit))
 

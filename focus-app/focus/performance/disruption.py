@@ -263,6 +263,15 @@ def _replay(fact, history):
     return None
 
 
+def check_claim_support(cause, notes, evidence, policy):
+    """Minimum support for a submission, shared by the web and final evaluator."""
+    if cause in _NOTES:
+        if len((notes or "").strip()) < policy.int("disruption.notes_min_chars"):
+            raise ValueError("NOTES_REQUIRED")
+    elif not evidence or not all(e.strip() for e in evidence):
+        raise ValueError("EVIDENCE_REQUIRED")
+
+
 def admit_claim(
     claim: DisruptionClaim,
     goal: FrozenGoal,
@@ -316,11 +325,7 @@ def admit_claim(
             or claim.origin_team in (goal.team, "?")
         ):
             raise ValueError("ORIGIN_TEAM_UNEVIDENCED")
-        if claim.cause in _NOTES:
-            if len((claim.notes or "").strip()) < policy.int("disruption.notes_min_chars"):
-                raise ValueError("NOTES_REQUIRED")
-        elif not claim.evidence or not all(e.strip() for e in claim.evidence):
-            raise ValueError("EVIDENCE_REQUIRED")
+        check_claim_support(claim.cause, claim.notes, claim.evidence, policy)
         _verify_origin(claim, defects, snapshot)
     return claim
 

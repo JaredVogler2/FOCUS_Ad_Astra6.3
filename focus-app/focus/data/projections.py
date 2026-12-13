@@ -15,6 +15,7 @@ from datetime import UTC, date, datetime
 from decimal import Decimal
 from functools import cache
 from hashlib import sha256
+from operator import itemgetter
 from pathlib import Path
 from uuid import UUID
 
@@ -461,6 +462,35 @@ def _key_fields(table):
     return _catalog().bulk_columns(table, _keys()[table])
 
 
+def _manifest_key(columns, indexes):
+    """Compile a key reader for a source mapping or a DDL-ordered value list."""
+    wide = tuple(c.sql_type.startswith(("nvarchar", "nchar")) for c in columns)
+    if not any(wide):
+        # The SQL converters require ASCII for char and varchar. On valid rows
+        # Python string order is identical to binary ASCII order, spaces included.
+        return itemgetter(*indexes)
+
+    parts = tuple(zip(indexes, wide, strict=True))
+
+    def binary_key(row):
+        return tuple(row[k].encode("utf-16-le") if utf16 else row[k] for k, utf16 in parts)
+
+    return binary_key
+
+
+@cache
+def _manifest_layout(table):
+    names, conversions = _layout(table)
+    # SnapshotId is checked on every row. Avoid sorting by that constant prefix.
+    keys = _key_fields(table)
+    if len(keys) > 1:
+        keys = keys[1:]
+    source = _manifest_key(keys, tuple(c.name for c in keys))
+    typed = _manifest_key(keys, tuple(names.index(c.name) for c in keys))
+    wire = tuple(names.index(name) for name in _wire_columns(table))
+    return tuple(zip(names, conversions, strict=True)), source, typed, wire
+
+
 def projection_manifest(rows):
     if rows.keys() - _keys().keys():
         raise SqlError("OBJECT_NOT_ALLOWLISTED")
@@ -471,18 +501,25 @@ def projection_manifest(rows):
         digest = sha256()
         if records and snapshot_id is None:
             snapshot_id = require_id(records[0]["SnapshotId"], "SNP")
-        ordered = sorted(records, key=lambda r: _key(table, r))
-        columns = _wire_columns(table)
+        columns, order_key, typed_key, wire = _manifest_layout(table)
+        allowed = _column_names(table)
         previous = None
-        for row in ordered:
-            typed = _typed(table, row, snapshot_id)
-            key = _key(table, typed)
+        for row in sorted(records, key=order_key):
+            if not row.keys() <= allowed:
+                raise SqlError("COLUMN_NOT_ALLOWLISTED")
+            if row.get("SnapshotId") != snapshot_id:
+                raise SqlError(_MISMATCH)
+            values = [convert(row.get(name)) for name, convert in columns]
+            # Distinct ISO strings may represent the same instant. Check the
+            # SQL-typed keys before formatting the final JSON Lines values.
+            key = typed_key(values)
             if previous is not None and key <= previous:
                 raise SqlError("DUPLICATE_PROJECTION_KEY")
             previous = key
-            # Keep ordering and duplicate checks on SQL-typed keys. Only then
-            # emit the same JSON Lines array as the independent SQL reader.
-            digest.update(encode_plain(tuple(_plain_row(typed, columns).values())))
+            for i in wire:
+                value = values[i]
+                values[i] = str(value) if isinstance(value, UUID) else _plain(value)
+            digest.update(encode_plain(values))
             digest.update(b"\n")
         digests.append(TableDigest(table, len(records), digest.hexdigest()))
     return ProjectionManifest(tuple(digests), tuple(sorted(_keys().keys() - rows.keys())))

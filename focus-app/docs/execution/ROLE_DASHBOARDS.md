@@ -1,6 +1,8 @@
 # Running a shift with FOCUS
 
-**Design brief · December 13, 2026 · Proposed for synthetic verification**
+**Design brief · December 13, 2026**
+
+The [connected synthetic workspace](../../evidence/26/REPORT.md) now supports a signed-in team lead, personal duties, fleet management and performance comparisons by team, superintendent and business unit. The operational QA call board, shortage impact, IE proposals and reviewed relief have API checks. Remaining role workflows, position and building attribution, and longer histories are still development goals.
 
 The [owner's dashboard request](OWNER_REQUIREMENTS.md) calls for one place to answer three questions. **What can I do now? What is holding up the line? How did the work compare with the plan crews received?** Open the relevant answer first for each role. Keep the same job, aircraft, shift and evidence links across views.
 

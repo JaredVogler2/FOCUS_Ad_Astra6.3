@@ -77,7 +77,13 @@ def _unique(values):
 def _handler(ctx, op, params, body):
     check_scope(ctx.identity, {**params, **(body or {})})
     name = op.handler.removeprefix("focus.web.api.")
-    return getattr(api, name)(ctx, op, params, body)
+    from focus.data.sql import SqlError
+    from focus.runtime import RepositoryUnavailable
+
+    try:
+        return getattr(api, name)(ctx, op, params, body)
+    except (RepositoryUnavailable, SqlError):
+        raise ApiError("REPOSITORY_UNAVAILABLE", "The read store is unavailable.", 503) from None
 
 
 def invoke_read(ctx, op, params: dict):

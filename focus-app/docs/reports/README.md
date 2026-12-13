@@ -4,6 +4,7 @@ These are dated snapshots of the synthetic development work. Use the linked evid
 
 | Report | What to look for | Supporting work |
 | --- | --- | --- |
+| [Published fleet and browser](../../evidence/26/fleet/README.md) | Cold and recovery timings, readback and aircraft pricing | [Screens and API checks](../../evidence/26/REPORT.md) |
 | [Scheduling plan · PDF](FOCUS-Scheduling-Plan.pdf) | Steps from source reads to a visible shift plan | [Delivery plan](../execution/SCHEDULING_DELIVERY.md) |
 | [Synthetic development · PDF](FOCUS-Synthetic-Development.pdf) | How to test before connecting company systems | [Rehearsal guide](../execution/SYNTHETIC_DEVELOPMENT.md) |
 | [Production workload · PDF](FOCUS-Production-Workload.pdf) | Four positions, shared job definitions and aircraft-local links | [Network trials](../../evidence/15/volume/REPORT.md) |

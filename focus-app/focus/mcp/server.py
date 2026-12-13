@@ -6,6 +6,7 @@ from focus import __version__
 from focus.codec import canonical_bytes
 from focus.mcp.catalog import catalog, eligible, input_schema
 from focus.web.envelope import ApiError, error_body
+from focus.web.schema import validate
 
 PROTOCOL_VERSION = "2025-06-18"
 _LISTS = {
@@ -46,14 +47,12 @@ def _resource(registry, uri):
 def _read(ctx, op, arguments):
     from focus.web.routes import invoke_read
 
-    schema = input_schema(op)
-    if (
-        not isinstance(arguments, dict)
-        or arguments.keys() - schema["properties"].keys()
-        or set(schema["required"]) - arguments.keys()
-        or any(type(value) not in {str, int, bool} for value in arguments.values())
-    ):
-        raise _InvalidParams
+    # A tool call carries actual JSON scalars. Do not silently accept a string
+    # in place of the integer or boolean promised by the published tool schema.
+    try:
+        arguments = validate(input_schema(op), arguments)
+    except ValueError:
+        raise _InvalidParams from None
     envelope = invoke_read(ctx, op, arguments)
     if op.name == "get_context":
         # The browser's write token never enters model context or tool text.

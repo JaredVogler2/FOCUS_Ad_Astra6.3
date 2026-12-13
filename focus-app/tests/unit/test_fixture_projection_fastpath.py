@@ -122,8 +122,21 @@ def test_first_insert_requires_nonempty_valid_state_and_uses_one_encoding(tmp_pa
     with store.transaction(SCOPE) as state:
         state["values"] = [True, 0, None, 2**63, "A\nB  ", "\U0001f6eb"]
     assert len(calls) == 1 and calls[0]["schema"] == "FixtureRevision"
-    head = strict_loads((store._folder(SCOPE) / "HEAD").read_bytes())
-    assert head == {"version": 1, "sha": sha256(canonical_bytes(calls[0])).hexdigest()}
+    folder = store._folder(SCOPE)
+    head = strict_loads((folder / "HEAD").read_bytes())
+    digest = sha256(canonical_bytes(calls[0])).hexdigest()
+    raw = (folder / (head["display"]["projection"]["sha"] + ".display")).read_bytes()
+    index = strict_loads(raw)
+    assert index["revision"] == digest and index["slot"] == SCOPE
+    assert index["headers"]["Snapshot"]["SnapshotId"] == SID
+    assert "values" not in index
+    display = {"projection": {"sha": sha256(raw).hexdigest(), "bytes": len(raw)}}
+    assert head == {
+        "version": 1,
+        "sha": digest,
+        "display": display,
+        "display_sha": sha256(canonical_bytes([SCOPE, 1, digest, display])).hexdigest(),
+    }
     with store.transaction(SCOPE) as state:
         state["values"][0] = 1
     assert store.revision_id(SCOPE)[0] == 2

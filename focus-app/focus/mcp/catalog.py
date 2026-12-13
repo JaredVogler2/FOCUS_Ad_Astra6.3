@@ -2,6 +2,8 @@
 
 from copy import deepcopy
 
+from focus.web.schema import object_schema
+
 
 def eligible(op) -> bool:
     return (
@@ -18,12 +20,7 @@ def input_schema(op) -> dict:
     for schema in (op.path_schema, op.query_schema):
         properties.update(schema.get("properties", {}))
         required.extend(schema.get("required", ()))
-    return {
-        "type": "object",
-        "properties": deepcopy(properties),
-        "required": required,
-        "additionalProperties": False,
-    }
+    return object_schema(deepcopy(properties), required)
 
 
 def catalog(registry) -> dict:

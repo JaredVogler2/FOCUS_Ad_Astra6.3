@@ -1,0 +1,42 @@
+FOCUS 26 · 2026-12-13 · local synthetic checks
+Registry diff against reference 11 (method, path, operation, grants, success code)
+52 reference operations, 52 registered. Missing [], extra [], changed [].
+
+Combined application, file and Chromium tests (command in REPORT.md)
+.................SCOPE_BEFORE_READ 13 team filters + person, repository calls 0
+..............WEB_ARTIFACT_GUARD 42 11 {200: 375, 404: 48, 403: 39} forbidden calls 0
+......................................................................................................
+133 passed in 146.29s (0:02:26)
+
+SQL Server 2022 Developer, selected evidence from bash evidence/26/verify_sql.sh
+WEB_APP: 28 tables, 0 views, 0 procedures, 0 triggers
+OK
+WEB_READER_DENIED Snapshot 230
+WEB_READER_DENIED CandidatePlan 230
+WEB_READER_DENIED PlanStage 229
+WEB_READER_DENIED SourceDataset 230
+19 passed, 16 deselected in 12.62s
+WEB_REPLICA 42 []
+WEB_REPLICA_DISPATCH 8 published, checked and displayed
+1 passed in 42.72s
+
+CLI fixture exercise in a new directory, replayed shift, observation cut and evaluator
+demo-run and repeat ok ok
+context ready None 6873
+team-lead?team=PROD-A&date=2026-10-26&shift=1 unknown None 6797
+performance/rollup?date=2026-10-26&period=week unknown None 6012
+performance/rollup?date=2026-10-26&period=week&level=team&node=PROD-A ready 49.0 2503
+performance/jobs?date=2026-10-26 ready None 3531
+quality unknown None 5871
+shortages ready None 2251
+history?limit=1 ready None 1196
+
+Cross-checks for CLI, published data, history, policy and runtime (selection in STATUS.json)
+255 passed, 3 deselected in 59.06s
+
+Archived fleet comparison and negative controls
+cold cut to team lead 240.941515 seconds, cut to manager 243.040929 seconds
+repeat cut to team lead 201.710692 seconds, cut to manager 203.609069 seconds
+Both synthetic 50-aircraft, 5000-job rehearsals reconciled.
+...............                                                          [100%]
+15 passed in 1.13s

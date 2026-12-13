@@ -1,0 +1,102 @@
+{
+  "sample": "Stage 04 Case(1), line 1201, every sixth row in seven synthetic S05 tables",
+  "python": "3.12.14",
+  "platform": "Linux",
+  "nice": 15,
+  "rows": {
+    "focus.SnapshotAircraft": 1,
+    "focus.SnapshotEdge": 4987,
+    "focus.SnapshotJob": 1250,
+    "focus.SnapshotPartShortage": 180,
+    "focus.SnapshotPhase": 2240,
+    "focus.SnapshotReleaseMilestone": 180,
+    "focus.SnapshotReworkLink": 500
+  },
+  "rows_total": 9338,
+  "projection_manifest_sha256": "f482862e83748351f538e029a523a5f934267331abbaf64d63c955322ac29005",
+  "measurements": [
+    {
+      "variant": "original",
+      "cpu_us": 175341,
+      "wall_us": 175463
+    },
+    {
+      "variant": "current",
+      "cpu_us": 101587,
+      "wall_us": 101599
+    },
+    {
+      "variant": "current",
+      "cpu_us": 100001,
+      "wall_us": 100004
+    },
+    {
+      "variant": "original",
+      "cpu_us": 140930,
+      "wall_us": 140931
+    },
+    {
+      "variant": "original",
+      "cpu_us": 154122,
+      "wall_us": 154152
+    },
+    {
+      "variant": "current",
+      "cpu_us": 113421,
+      "wall_us": 113489
+    },
+    {
+      "variant": "current",
+      "cpu_us": 100360,
+      "wall_us": 100362
+    },
+    {
+      "variant": "original",
+      "cpu_us": 148375,
+      "wall_us": 148374
+    },
+    {
+      "variant": "original",
+      "cpu_us": 139373,
+      "wall_us": 139412
+    },
+    {
+      "variant": "current",
+      "cpu_us": 109683,
+      "wall_us": 109693
+    },
+    {
+      "variant": "current",
+      "cpu_us": 108374,
+      "wall_us": 108470
+    },
+    {
+      "variant": "original",
+      "cpu_us": 154274,
+      "wall_us": 154420
+    }
+  ],
+  "median_cpu_us": {
+    "original": 151248.5,
+    "current": 104980.5
+  },
+  "cpu_reduction_percent": 30.59,
+  "separate_profile": {
+    "original": {
+      "_typed": {
+        "calls": 9338,
+        "total_cpu_ms": 396.0
+      },
+      "_key": {
+        "calls": 18676,
+        "total_cpu_ms": 124.99
+      },
+      "_plain_row": {
+        "calls": 9338,
+        "total_cpu_ms": 20.23
+      }
+    },
+    "current": {}
+  },
+  "process_peak_rss_kib_linux": 53840
+}

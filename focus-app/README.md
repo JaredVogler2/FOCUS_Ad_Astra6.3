@@ -2,7 +2,7 @@
 
 FOCUS is being built to plan all open aircraft work across shared resources before each shift and compare actual work with the accepted plan. [Progress](docs/execution/PROGRESS.md) and the [stage register](docs/execution/STATUS.json) distinguish tested features from planned ones.
 
-The local app shows publication status for the selected synthetic scenario under `FOCUS_RUNTIME_DIR`. The [publication workers](evidence/19/REPORT.md) sign, accept and finalize fixture plans. Each assignment requires a new readiness check. The web shell still withholds executable display while a trusted verification result is unavailable. Explore the [offline dashboard prototype](docs/execution/dashboard/README.md) and [range measurements](docs/execution/dashboard/ranges/README.md) separately. Live inputs, official grades and the full 15-minute cut-to-display demonstration are pending.
+[Open the dashboard](#open-the-dashboard) for a published synthetic plan and its shift results. The [50-aircraft SQL test](evidence/26/fleet/README.md) checks the elapsed time to real, authorized browser views. The [offline dashboard prototype](docs/execution/dashboard/README.md) shows proposed workflows for additional roles.
 
 Start with the [step-by-step scheduling plan](docs/execution/SCHEDULING_DELIVERY.md) and [synthetic crew assignment test](evidence/04/ASSIGNMENTS.md). For storage and handoff, see the [synthetic development guide](docs/execution/SYNTHETIC_DEVELOPMENT.md) and [measured SQL rehearsal](evidence/04/REHEARSAL.md).
 
@@ -189,13 +189,27 @@ python -m focus.cli migrate --dry-run --catalog fixture
 
 The last command previews the installation manifest against an empty test ledger without contacting SQL Server. Use the [test instructions](evidence/04/ASSIGNMENTS.md#reproduce) to compare the assignment cases with disposable SQL Server.
 
-## Open the demo
+## Open the dashboard
+
+Use a new directory for the demo. This keeps any earlier journal intact and builds the latest display indexes. From this directory, with the [environment installed](#install-from-this-directory), run the following commands.
 
 ```sh
+export FOCUS_MODE=fixture
+export FOCUS_RUNTIME_DIR="$(mktemp -d)"
+python -m focus.cli demo-run
+FOCUS_ROLE=evaluator python -m focus.cli collect-observations --as-of 2026-10-26T20:00:00Z
+FOCUS_ROLE=evaluator python -m focus.cli evaluate --closed --as-of 2026-10-26T20:00:00Z
 python -m focus.cli serve --bind 127.0.0.1 --port 5055
 ```
 
-Visit [the local app](http://127.0.0.1:5055/). Choose a demo role and sign in. The two workspace layouts show the same publication status. Without source data and a plan the expected readiness response is HTTP 503. A fresh process resets the in-memory demo repository. The [browser results](evidence/03/REPORT.md) cover the fixture host.
+Visit [the local app](http://127.0.0.1:5055/) and sign in as the demo manager. Both [iOS](http://127.0.0.1:5055/dashboard) and [Classic](http://127.0.0.1:5055/dashboard/classic) use the same published data. The examples use **October 26, 2026, shift 1**. The demo host clock stays at the beginning of the shift. The two evaluator commands separately replay a later cut for comparison.
+
+* In **Team Lead**, select PROD-A. Follow an assigned name to see duty and travel time. A planned assignment still needs a current worker dispatch decision. Queued commands require a worker. The six-aircraft fixture can hold work for uncertain source freshness.
+* In **Management**, inspect completion, priced exposure, and aircraft with an unknown finish. The pre-shift run uses two separate accepted plans. Only the executable plan can support dispatch.
+* In **Shift Performance**, select PROD-A to see the frozen goal, amendments, verified minutes, relief, misses and a demonstration score of 49.0. In **Performance Over Time**, choose the business unit and the week of October 26. The official result is withheld because one team has incomplete evidence. The two scored teams have a pooled partial score of 40.0.
+* Repeat with a team lead for a narrower scope. Managers can view both costs and their calculation basis. Scoped leads can see priority and assigned work. Menu entries marked pending still need their operational screens.
+
+The six-aircraft demo is separate from the [50-aircraft SQL rehearsal](evidence/26/fleet/README.md). Repeating `demo-run` in the same marked runtime reuses the shift key. The web process never signs a plan or reruns scheduling. See [verification and screenshots](evidence/26/REPORT.md) and the [long-range prototype](docs/execution/dashboard/README.md).
 
 ## Try the fixture checks
 

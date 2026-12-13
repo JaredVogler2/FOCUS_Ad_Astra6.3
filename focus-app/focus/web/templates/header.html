@@ -1,0 +1,23 @@
+<header class="workspace-header">
+  <a class="workspace-brand" href="{{ root }}/" aria-label="FOCUS home">
+    <img src="{{ root }}/static/mark.svg?v=1" alt="" width="34" height="34">
+    <span>FOCUS<small>AD ASTRA</small></span>
+  </a>
+  <div class="workspace-tools">
+    <button id="menu-toggle" aria-expanded="false" aria-controls="side-nav" type="button"
+            aria-label="Toggle navigation">{{ icon("menu") }}</button>
+    <div id="header-meta" aria-live="polite" aria-busy="true"></div>
+    {% if demo %}<span class="demo-tag" role="note">Synthetic data</span>{% endif %}
+    <nav class="switch-layout" aria-label="Workspace layout">
+      <a href="{{ root }}/dashboard"{% if layout == 'ios' %} aria-current="page"{% endif %}>iOS</a>
+      <a href="{{ root }}/dashboard/classic"{% if layout == 'classic' %} aria-current="page"{% endif %}>Classic</a>
+    </nav>
+    <span class="user-chip">{{ icon('person') }}{{ identity.display_name or identity.persona or 'Signed in' }}</span>
+    {% if demo and identity.authenticated %}
+    <form method="post" action="{{ root }}/auth/logout">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button type="submit" title="Sign out" aria-label="Sign out">{{ icon('exit') }}</button>
+    </form>
+    {% endif %}
+  </div>
+</header>

@@ -46,12 +46,7 @@ def test_read_only_catalog():
     assert init["serverInfo"]["name"] == "focus-scheduling"
     assert init["instructions"].startswith("Read-only")
     tools = _call("tools/list")["result"]["tools"]
-    assert {tool["name"] for tool in tools} == {
-        "get_context",
-        "get_run",
-        "get_pipeline_run",
-        "get_source_run",
-    }
+    assert {tool["name"] for tool in tools} == {op.name for op in REGISTRY if op.mcp_tool}
     for tool in tools:
         assert tool["annotations"] == {
             "readOnlyHint": True,
@@ -62,8 +57,21 @@ def test_read_only_catalog():
         assert not tool["inputSchema"]["additionalProperties"]
     resources = _call("resources/list")["result"]["resources"]
     templates = _call("resources/templates/list")["result"]["resourceTemplates"]
-    assert [r["uri"] for r in resources] == ["focus://context"]
-    assert [r["uriTemplate"] for r in templates] == ["focus://runs/{run_id}"]
+    assert {r["uri"] for r in resources} == {
+        "focus://context",
+        "focus://fleet",
+        "focus://performance",
+        "focus://twin",
+        "focus://objective",
+    }
+    assert {r["uriTemplate"] for r in templates} == {
+        "focus://aircraft/{line}",
+        "focus://jobs/{job_id}",
+        "focus://plans/{plan_id}",
+        "focus://runs/{run_id}",
+        "focus://scenarios/{scenario_id}",
+        "focus://explanations/{explanation_id}",
+    }
     op = REGISTRY["get_context"]
     assert catalog([replace(op, path="/gridiron/cards"), replace(op, mcp_tool=False)]) == {
         "tools": [],

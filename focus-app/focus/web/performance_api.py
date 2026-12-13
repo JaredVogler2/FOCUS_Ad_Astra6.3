@@ -102,7 +102,8 @@ def _details(services, row):
 
 @_read
 def get_performance(services, scope, *, shift_id, team=None):
-    team = rollup.require_team(services, scope, team)
+    if team is not None or not scope.all_teams:
+        team = rollup.require_team(services, scope, team)
     if not isinstance(shift_id, str) or not re.fullmatch(
         r"[A-Za-z0-9._-]{1,32}:[0-9]{4}-[0-9]{2}-[0-9]{2}:S[1-3]", shift_id
     ):
@@ -113,27 +114,34 @@ def get_performance(services, scope, *, shift_id, team=None):
         raise ApiError("INVALID_PARAMETER", "Invalid shift.", 400) from None
     if site != services.settings.site:
         raise ApiError("NOT_FOUND", "Resource not found.", 404)
-    rows = history.rows(services, day, day, teams=(team,), shift_id=shift_id)
+    rows = history.rows(services, day, day, shift_id=shift_id, **({"teams": (team,)} if team else {}))
     if not rows:
         raise ApiError("NOT_FOUND", "Resource not found.", 404)
-    (row,) = rows
-    e = row.evaluation
-    result = rollup.result_data(e)
-    goal = {
-        "goal_id": e.goal_id,
-        "team": team,
-        **result,
-        "attainment_a": result["components"]["attainment_a"],
-        "adherence_h": result["components"]["adherence_h"],
-        **_details(services, row),
-    }
+    goals = []
+    policies = set()
+    for row in rows:
+        e = row.evaluation
+        result = rollup.result_data(e)
+        policies.add((e.policy_id, e.policy_status))
+        goals.append(
+            {
+                "goal_id": e.goal_id,
+                "team": e.team,
+                **result,
+                "attainment_a": result["components"]["attainment_a"],
+                "adherence_h": result["components"]["adherence_h"],
+                **_details(services, row),
+            }
+        )
+    policy, status = next(iter(policies)) if len(policies) == 1 else (None, "MIXED_POLICY")
+    pooled = result if team else rollup.summarize(rows, services.policies.grading)["official"]
     return {
         "shift_id": shift_id,
         "team": team,
-        "goals": [goal],
-        "pooled": result,
+        "goals": goals,
+        "pooled": pooled,
         "diagnostics": _diagnostics(pooled_diagnostics(rows), scope),
-        "policy": {"policy_id": e.policy_id, "status": e.policy_status},
+        "policy": {"policy_id": policy, "status": status},
     }
 
 

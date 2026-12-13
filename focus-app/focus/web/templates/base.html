@@ -19,6 +19,7 @@
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
+  {% block header %}
   <header class="masthead">
     <div class="frame masthead-row">
       <a class="brand" href="{{ root }}/" aria-label="FOCUS home">
@@ -45,6 +46,7 @@
     <div class="frame">{{ icon('info') }}<span>DEMONSTRATION: invented fixture data and demo personas, not real people or live feeds.</span></div>
   </div>
   {% endif %}
+  {% endblock %}
   {% block main %}{% endblock %}
 </body>
 </html>

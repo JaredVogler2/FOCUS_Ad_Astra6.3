@@ -4,7 +4,15 @@ FOCUS plans aircraft final assembly across a shared workforce. A planner should 
 
 **Development checkpoint · December 13, 2026**
 
-Stages 00–25 have passed synthetic checks. On two fresh SQL Server databases the [pre-shift pipeline](focus-app/evidence/20/REPORT.md) retrieved and scheduled 800 jobs on 50 aircraft. It verified the executable projections in 44.269 and 67.410 seconds. Every required check ran and found zero violations. A [two-shift trial](focus-app/evidence/19/REPORT.md) also kept eight start times after a mechanic became unavailable. Eight [observation feeds](focus-app/evidence/21/REPORT.md) now track actual work, reviewed exceptions and changes to a frozen goal. The [performance service](focus-app/evidence/22/REPORT.md) now stores versioned results and computes scoped comparisons from exact work quantities. The 375,000-job schedule, authorized display and 15-minute end-to-end target remain unverified.
+[Open the dashboard](focus-app/README.md#open-the-dashboard) · [Verification report](focus-app/evidence/26/REPORT.md) · [50-aircraft timing and recovery](focus-app/evidence/26/fleet/README.md)
+
+On **50 synthetic aircraft with 5,000 jobs**, the manager saw all 50 lines in Chromium **243.04 seconds** after the cut. A second full run recovered from an interrupted publication and took **203.61 seconds**. The team lead saw 24 dispatchable assignments and 12 held assignments with reasons. Independent planning checks found zero violations and zero required skips.
+
+**The 325,000–375,000-job target remains open.** At 375,000 jobs the measured 182.538 seconds covers input acquisition and readback only. The full scheduler, publication and authorized display still need a compact input format and an end-to-end trial at that density. All current evidence is synthetic.
+
+[Manager view](focus-app/evidence/26/fleet/results/cold/management.png) · [Team Lead](focus-app/evidence/26/fleet/results/cold/team-lead.png) · [Performance over time](focus-app/evidence/26/screens/rollups.png) · [Mobile schedule](focus-app/evidence/26/screens/my-day-mobile.png)
+
+A [two-shift trial](focus-app/evidence/19/REPORT.md) kept eight start times after a mechanic became unavailable. Eight [observation feeds](focus-app/evidence/21/REPORT.md) track actual work, reviewed exceptions and changes to a frozen goal. The [performance service](focus-app/evidence/22/REPORT.md) stores versioned results and computes comparisons from exact work quantities.
 
 A [completed synthetic season](focus-app/evidence/25/REPORT.md) recorded 31 played games and two held for uncertain evidence. Corrected Week 8 results updated the standings through Week 10 and preserved the original revisions. [Seven SQL integration checks and the upgrade through version 11](focus-app/evidence/25/sql-checks.txt) passed. The separate [50,000-game calibration](focus-app/evidence/25/calibration.md) passed. Gridiron has no effect on manufacturing decisions or the scheduling clock.
 
@@ -50,6 +58,7 @@ Each row describes a separate synthetic workload. The timing clock and the amoun
 
 | Workload | Measurement | What it established |
 | --- | --- | --- |
+| [50 aircraft, 5,000 jobs, authorized browser](focus-app/evidence/26/fleet/README.md) | 243.04 s cold and 203.61 s with recovery | 2,354 complete, 2,644 scheduled and 2 held. First shift, no incumbent, improvement moves disabled. |
 | [One aircraft, 2,400 open jobs, CPU profile](focus-app/evidence/20/profile/README.md) | Two samples through candidate validation | Reading the snapshot and rebuilding the cut took 31–39% of scheduling samples. Assignment decoding took 22%. |
 | [50 aircraft, 800 jobs, two SQL runs](focus-app/evidence/20/fleet/README.md) | 76.007 s and 112.025 s including forecast verification | Matching assignments and costs. Replays using the same key reused the plans. Upstream source preparation and authorized display are outside these timings. |
 | [50 aircraft, 375,000 jobs, compact projection](focus-app/evidence/20/packing/README.md) | 130.57 MB for jobs, phases and dependency links | 750,400 phases and 1,295,851 dependencies. Two methods produced identical hashes. Other inputs and scheduling remain outside this trial. |
@@ -82,9 +91,10 @@ python -m evidence.21.replay --out /tmp/focus-observations
 python -m evidence.22.replay --out /tmp/focus-evaluations.json
 python -m evidence.22.range.trial --check
 python -m evidence.20.fleet.audit
+python -m evidence.26.fleet.compare evidence/26/fleet/results
 ```
 
-See the [application guide](focus-app/README.md) for Windows instructions, the demo web app, tests and database prerequisites. The web app currently shows demo publication status. Candidate generation does not authorize dispatch to crews.
+See the [application guide](focus-app/README.md) for Windows instructions, the demo web app, tests and database prerequisites. Use the [local workspace](focus-app/README.md#open-the-dashboard) to inspect planned and completed work. Each assignment requires a fresh dispatch decision.
 
 ## Continue development
 

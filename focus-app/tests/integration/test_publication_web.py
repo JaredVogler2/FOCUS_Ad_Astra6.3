@@ -1,4 +1,4 @@
-"""A87 at Stage 19. Measure all current Flask endpoints after a real fixture publication."""
+"""A87. Exercise the Stage 19 host routes with the Stage 26 display binding checks."""
 
 from __future__ import annotations
 
@@ -22,6 +22,7 @@ from focus.data import (
 )
 from focus.data.fixture_store import FixtureStore
 from focus.data.plan_store import Plans
+from focus.data.read_models import FixtureReadModels
 from focus.data.snapshot_store import Snapshots
 from focus.data.source_store import Sources
 from focus.publication import projections, serializer, signing
@@ -58,7 +59,7 @@ _FORBIDDEN = (
     signing.sign,
     signing.verify,
 )
-_HEADERS = (FixtureStore.publication_headers, Sources.head)
+_HEADERS = (FixtureReadModels._heads, FixtureReadModels.plan_binding)
 
 
 @contextmanager
@@ -148,19 +149,19 @@ def _exercise(app, requests, persona, snap, done, worker):
         if persona:
             assert f'data-layout="{layout}"'.encode() in page
 
-    # The web has no signer key. Until a trusted verification record is available
-    # its head is visible, while actual plan display remains disabled.
-    readiness = call("ready", 503)
-    assert [row["code"] for row in readiness["reasons"]] == ["READ_MODEL_MISSING"]
+    # The signer verified the signature before this request. The web verifies
+    # the bound manifest, counts and validation header without that key.
+    readiness = call("ready")
+    assert readiness["status"] == "ready" and readiness["reasons"] == []
     context = call("get_context")
-    assert context["status"] == "unknown"
+    assert context["status"] == "ready"
     data = context["data"]
     if persona:
         assert data["scope"] == public_scope(DEMO_PERSONAS[persona])
         assert data["source"]["run_id"] == snap.source_run_id
         head = data["plans"]["EXECUTABLE"]
         assert head["plan_id"] == done.plan_id and head["head_version"] == done.head_version
-        assert not head["manifest_ok"] and not data["capabilities"]["executable_plan"]
+        assert head["manifest_ok"] and data["capabilities"]["executable_plan"]
         token = data["csrf_token"]
         assert token
     else:
@@ -213,11 +214,32 @@ def audit(root):
     assert cfg.sign_key_ref is None and cfg.signing_secret is None
     with _monitor(worker_hashes) as calls:
         app = create_app(cfg, clock=services.clock)
-        requests = {rule.rule: Counter() for rule in app.url_map.iter_rules()}
+        # The expanded API matrix is exercised in test_no_artifact_decode.py.
+        original = {
+            "landing",
+            "live",
+            "docs",
+            "openapi",
+            "static",
+            "dashboard",
+            "classic",
+            "ready",
+            "get_context",
+            "get_run",
+            "get_source_run",
+            "get_pipeline_run",
+            "mcp",
+            "cancel_run",
+            "login",
+            "logout",
+        }
+        requests = {
+            rule.rule: Counter() for rule in app.url_map.iter_rules() if rule.endpoint in original
+        }
         for persona in (None, *DEMO_PERSONAS):
             _exercise(app, requests, persona, snap, done, worker)
     assert all(requests.values())
-    assert calls["FixtureStore.publication_headers"] == calls["Sources.head"] > 0
+    assert calls["FixtureReadModels._heads"] == calls["FixtureReadModels.plan_binding"] > 0
     assert (
         calls["worker_request"]
         == calls["worker_receipt"]
@@ -227,14 +249,15 @@ def audit(root):
     assert all(calls[fn.__qualname__] == 0 for fn in _FORBIDDEN), calls
     return {
         "case": "A87",
-        "scope": "Stage 19 fixture",
+        "scope": "Stage 19 publication with Stage 26 display binding",
         "manifest": manifest,
         "counted_calls": calls,
         "responses_by_route_and_status": requests,
         "requests": sum(sum(row.values()) for row in requests.values()),
         "personas": list(DEMO_PERSONAS),
         "anonymous": True,
-        "web_reports_verified": False,
+        "web_reports_binding_verified": True,
+        "web_reports_signature_verified": False,
     }
 
 

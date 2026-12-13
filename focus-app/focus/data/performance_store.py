@@ -12,8 +12,9 @@ from typing import NamedTuple
 
 from focus.codec import canonical_bytes, strict_loads
 from focus.contracts.evaluation import Evaluation, decode_loss
+from focus.data.history_reads import evidence_for
 from focus.data.history_store import JobOutcome, TeamShift, _stamp, _text
-from focus.data.payloads import decode_base64, decode_gzip, decode_payload
+from focus.data.payloads import decode_gzip, decode_payload
 from focus.data.sql import SqlError
 from focus.data.sql_store import SqlStore
 
@@ -129,9 +130,24 @@ def _checked(scope, ident, raw, sha):
     return e
 
 
-def _fixture_evaluation(doc, scope, ident):
-    record = doc["evaluations"][ident]
+def _fixture_evaluation(record, scope, ident):
     return _checked(scope, ident, canonical_bytes(record["value"]), record["sha"])
+
+
+def current(store, scope, series_key):
+    """Use the projected current row for a web fixture read, including zero-work goals."""
+    from focus.data.history_store import History
+
+    if isinstance(store, SqlStore):
+        return History(store).current_evaluation(scope, series_key)
+    _text(series_key, 160, ascii_only=True)
+    for ident, record in store.display_history(scope, "evaluations", reverse=True):
+        if record["current"] and record["value"]["series_key"] == series_key:
+            evaluation = _fixture_evaluation(record, scope, ident)
+            if record["version"] != evaluation.revision:
+                raise SqlError("ROW_EVALUATION_MISMATCH", 51810)
+            return record["version"], evaluation
+    return None
 
 
 def evidence(store, scope, evaluation, limit):
@@ -153,15 +169,9 @@ def evidence(store, scope, evaluation, limit):
             return None
         raw = decode_gzip(row[0], sha, max_bytes=limit)
     else:
-        doc = store.get("history:" + scope)
-        body = doc.get("evidence", {}).get(sha)
-        if (
-            not body
-            or key not in doc.get("evaluations", {})
-            or _fixture_evaluation(doc, scope, key) != evaluation
-        ):
+        raw = evidence_for(store, scope, evaluation, limit)
+        if raw is None:
             return None
-        raw = decode_base64(body["payload"], sha, max_bytes=limit)
     data = strict_loads(raw)
     if type(data) is not dict or canonical_bytes(data) != raw:
         raise SqlError("INVALID_EVIDENCE")
@@ -197,9 +207,8 @@ def revisions(store, scope, team, shift_id, limit, *, ascending=False):
             for ident, raw, sha, current, expired in cur:
                 yield StoredEvaluation(_checked(scope, ident, raw, sha), bool(current), bool(expired))
         return
-    doc = store.get("history:" + scope)
-    selected = []
-    for ident, record in doc.get("evaluations", {}).items():
+    remaining = limit
+    for ident, record in store.display_history(scope, "evaluations", reverse=not ascending):
         e = record["value"]
         if (
             e["kind"] != "GOAL"
@@ -207,11 +216,13 @@ def revisions(store, scope, team, shift_id, limit, *, ascending=False):
             or (shift_id is not None and e["shift_id"] != shift_id)
         ):
             continue
-        selected.append((e["knowledge_time_utc"], e["revision"], ident))
-    for _, _, ident in sorted(selected, reverse=not ascending)[:limit]:
-        e = _fixture_evaluation(doc, scope, ident)
-        current = doc["evaluation_heads"][e.series_key][1] == ident
-        yield StoredEvaluation(e, current, e.evidence_sha not in doc.get("evidence", {}))
+        if remaining == 0:
+            break
+        if remaining is not None:
+            remaining -= 1
+        yield StoredEvaluation(
+            _fixture_evaluation(record, scope, ident), record["current"], record["expired"]
+        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -293,7 +304,7 @@ def membership(store, scope, start, end, **filters):
     return tuple(
         {
             (r["team"], r["superintendent"], r["business_unit"])
-            for r in store.get("history:" + scope).get("shifts", {}).values()
+            for _, r in store.display_history(scope, "membership", start=start, end=end)
             if f.accepts(r)
         }
     )
@@ -307,10 +318,11 @@ def _instant(stamp):
     return datetime.fromisoformat(stamp).replace(tzinfo=UTC)
 
 
-def _fixture_rows(doc, f):
-    selected = (r for r in doc.get("shifts", {}).values() if f.accepts(r))
-    for r in sorted(selected, key=lambda r: (r["production_day"], r["shift_number"], r["team"])):
-        e = _fixture_evaluation(doc, f.scope, r["evaluation_id"])
+def _fixture_rows(store, f):
+    for ident, r in store.display_history(f.scope, "results", start=f.start, end=f.end):
+        if not f.accepts(r):
+            continue
+        e = _fixture_evaluation(r["result"], f.scope, ident)
         loss = r["loss_by_cause_b64"]
         shift = TeamShift(
             date.fromisoformat(r["production_day"]),
@@ -334,7 +346,7 @@ def _fixture_rows(doc, f):
             b64decode(r["components_b64"], validate=True),
         ):
             raise SqlError("ROW_EVALUATION_MISMATCH", 51810)
-        yield StoredShift(e, shift, e.evidence_sha not in doc.get("evidence", {}))
+        yield StoredShift(e, shift, r["result"]["expired"])
 
 
 def iter_rows(store, scope, start, end, **filters):
@@ -343,28 +355,18 @@ def iter_rows(store, scope, start, end, **filters):
     if isinstance(store, SqlStore):
         yield from _sql_rows(store, f)
     else:
-        yield from _fixture_rows(store.get("history:" + scope), f)
+        yield from _fixture_rows(store, f)
 
 
 def rows(store, scope, start, end, **filters):
     return tuple(iter_rows(store, scope, start, end, **filters))
 
 
-def _fixture_jobs(doc, f, outcome):
-    entries = []
-    for row in doc.get("shifts", {}).values():
-        if f.accepts(row):
-            for j in doc.get("jobs", {}).get(row["evaluation_id"], {}).values():
-                if outcome is None or j["outcome"] == outcome:
-                    key = (
-                        j["soi"] or j["job_id"],
-                        j["line_number"] if j["line_number"] is not None else -1,
-                        row["team"],
-                        row["shift_id"],
-                        j["seq"],
-                    )
-                    entries.append((key, row, j))
-    for _, row, j in sorted(entries, key=lambda x: x[0]):
+def _fixture_jobs(store, f, outcome):
+    for _, row in store.display_history(f.scope, "jobs", start=f.start, end=f.end):
+        j = row["job"]
+        if not f.accepts(row) or outcome is not None and j["outcome"] != outcome:
+            continue
         job = JobOutcome(
             **{k: v if k != "minutes" else _minutes(v) for k, v in j.items() if k != "seq"}
         )
@@ -375,7 +377,7 @@ def _fixture_jobs(doc, f, outcome):
             date.fromisoformat(row["production_day"]),
             row["superintendent"],
             job,
-            doc.get("job_names", {}).get(job.soi),
+            row["name"],
         )
 
 
@@ -384,7 +386,7 @@ def jobs(store, scope, start, end, *, outcome=None, **filters):
     if isinstance(store, SqlStore):
         yield from _sql_jobs(store, f, outcome)
     else:
-        yield from _fixture_jobs(store.get("history:" + scope), f, outcome)
+        yield from _fixture_jobs(store, f, outcome)
 
 
 def _sql_rows(store, f):
@@ -492,7 +494,9 @@ def shift_count(store, scope, start, end, **filters):
         with store.transaction() as cur:
             cur.execute(f"SELECT COUNT_BIG(*) FROM {table} s WHERE {where}", args)
             return cur.fetchone()[0]
-    return sum(f.accepts(row) for row in store.get("history:" + scope).get("shifts", {}).values())
+    return sum(
+        f.accepts(row) for _, row in store.display_history(scope, "membership", start=start, end=end)
+    )
 
 
 def current_keys(store, scope, as_of):
@@ -506,10 +510,11 @@ def current_keys(store, scope, as_of):
         with store.transaction() as cur:
             cur.execute(f"SELECT Team,ShiftId FROM {table} WHERE {where} AND Kind='GOAL'", args)
             return tuple(sorted(cur))
-    doc = store.get("history:" + scope)
     keys = []
-    for _, eid in doc.get("evaluation_heads", {}).values():
-        row = doc["evaluations"][eid]["value"]
+    for _, record in store.display_history(scope, "evaluations"):
+        if not record["current"]:
+            continue
+        row = record["value"]
         if row["kind"] == "GOAL" and (
             as_of is None or datetime.fromisoformat(row["cutoff_utc"]) <= as_of
         ):

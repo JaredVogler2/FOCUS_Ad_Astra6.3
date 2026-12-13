@@ -49,7 +49,9 @@ def _health(services: Services) -> tuple[Heads, dict]:
     available = True
     issues = []
     try:
-        heads = repos.heads(settings.scope_key)
+        from focus.web.read_model_guard import read_models_for_services
+
+        heads = read_models_for_services(services).heads(settings.scope_key)
     except RepositoryUnavailable:
         heads = Heads()
         available = False
@@ -138,9 +140,19 @@ def get_context(ctx: RequestContext, op, params: dict, body: dict | None) -> dic
     if not ctx.subject:
         return envelope(ctx, data, status=status, reasons=health["reasons"])
 
+    from focus.web.api_gridiron import capabilities
+    from focus.web.read_model_guard import read_models_for
+    from focus.web.views import view_registry
+
     source = heads.source
     policies = ctx.services.policies
     now = _stamp(ctx.services.clock.now())
+    game = capabilities(settings, policies.gridiron)
+    views = [v for v in view_registry(settings) if game["enabled"] or v["group"] != "Gridiron"]
+    economics = bool(ctx.identity.grants & {"manager", "scenario_planner"})
+    for item in views:
+        if item["id"] == "economics" and not economics:
+            item["withheld"] = True
     data.update(
         scope=public_scope(ctx.identity),
         scope_key=ctx.scope_key,
@@ -163,28 +175,34 @@ def get_context(ctx: RequestContext, op, params: dict, body: dict | None) -> dic
         },
         shift={"now": now, "current_shift_id": None, "next_shift_start_utc": None},
         evidence={"observation_run_id": None, "as_of": None, "feeds": []},
-        views=[],
+        views=views,
         capabilities={
             "executable_plan": bool(heads.executable and heads.executable.manifest_ok),
             "forecast": bool(heads.forecast and heads.forecast.manifest_ok),
             "dispatch": False,
             "explanations": {"deterministic": False, "provider": settings.llm_provider},
-            "solver": False,
+            "solver": settings.solver_enabled,
             "mcp": settings.mcp_enabled,
             "observations": False,
-            "economics": bool(ctx.identity.grants & {"manager", "scenario_planner"}),
-            "gridiron": {
-                "enabled": False,
-                "player_cards": False,
-            },
+            "economics": economics,
+            "gridiron": game,
         },
     )
+    if health["checks"]["repository"]["available"]:
+        details = read_models_for(ctx).context(
+            ctx.scope_key, heads, ctx.identity.scope, ctx.services.clock.now()
+        )
+        for name in ("choices", "shift", "evidence"):
+            if name in details:
+                data[name].update(details[name])
+        data["capabilities"]["observations"] = bool(data["evidence"]["observation_run_id"])
+        data["capabilities"]["dispatch"] = bool(heads.executable and heads.executable.manifest_ok)
     return envelope(
         ctx,
         data,
         status=status,
         reasons=health["reasons"],
-        as_of_utc=now,
+        as_of_utc=data["shift"]["now"],
         source_run_id=source.run_id if source else None,
         policy_id=policies.planning.policy_id,
     )
@@ -258,21 +276,19 @@ def command_authority(identity, kind):
         "grants": sorted(identity.grants),
     }
     if not identity.demo and kind in {
+        "ie_review",
         "disruption_claim",
         "excusal_decision",
         "amendment",
         "reported_observation",
     }:
         server["groups"] = sorted(set(identity.groups))
+    if kind == "excusal_decision":
+        server["authority_role"] = "excusal_decider"
     return server
 
 
-def enqueue(ctx: RequestContext, op, params: dict, body: dict | None) -> dict:
-    """Submit a schema-checked command. Server-derived facts participate in replay checks."""
-    if not ctx.subject:
-        raise ApiError("UNAUTHENTICATED", "Sign in to continue.", 401)
-    if body is None or op.read_only or op.name not in WORKER_KINDS:
-        raise ApiError("INVALID_BODY", "A worker command is required.", 422)
+def validate_command_budget(ctx, body):
     budget = body.get("budget_seconds")
     policy = ctx.services.policies.planning
     if not command_budget_allowed(budget, policy):
@@ -280,9 +296,35 @@ def enqueue(ctx: RequestContext, op, params: dict, body: dict | None) -> dict:
             raise ApiError("INVALID_BODY", "Use a positive whole number of seconds.", 422)
         limit = policy.int("api.command_budget_max_seconds")
         raise ApiError("BUDGET_TOO_LARGE", f"The maximum budget is {limit} seconds.", 422)
+    return budget
+
+
+def submit_command(ctx, op, params, body):
+    from focus.web.command_api import submit_command as submit
+
+    return submit(ctx, op, params, body)
+
+
+def read_view(ctx, op, params, body):
+    from focus.web.serializers import read_view as read
+
+    return read(ctx, op, params)
+
+
+def enqueue(ctx: RequestContext, op, params: dict, body: dict | None, *, server_facts=None) -> dict:
+    """Submit a schema-checked command. Server-derived facts participate in replay checks."""
+    if not ctx.subject:
+        raise ApiError("UNAUTHENTICATED", "Sign in to continue.", 401)
+    if body is None or op.read_only or op.name not in WORKER_KINDS:
+        raise ApiError("INVALID_BODY", "A worker command is required.", 422)
+    budget = validate_command_budget(ctx, body)
     kind, role = WORKER_KINDS[op.name]
     key = body["idempotency_key"]
     server = command_authority(ctx.identity, kind)
+    if server_facts:
+        if server.keys() & server_facts.keys():
+            raise ValueError("RESERVED_AUTHORITY_FIELD")
+        server.update(server_facts)
     row = WorkerRun(
         run_id=digest_id("WRK", (kind, ctx.scope_key, key)),
         kind=kind,

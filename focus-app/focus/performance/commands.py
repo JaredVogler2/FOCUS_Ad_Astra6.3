@@ -152,7 +152,7 @@ def _body(kind, body):
                     _text(body["item_ref"], 160)
 
 
-def _authorize(services, kind, server, subject):
+def authorize_command(services, kind, server, subject, *, grants=None):
     """Re-derive the original command's authority against current server grants."""
     cfg = services.settings
     _require(
@@ -177,11 +177,13 @@ def _authorize(services, kind, server, subject):
         _require(
             reviewer_authorized(persona, cfg, services.policies.grading), "AUTHORITY_NOT_REVIEWER", 403
         )
+    required = _GRANTS[kind] if grants is None else grants
     _require(
-        command_authority(persona, kind) == server and _GRANTS[kind].intersection(persona.grants),
+        command_authority(persona, kind) == server and required.intersection(persona.grants),
         "FORBIDDEN",
         403,
     )
+    return persona
 
 
 def _in_scope(server, team):
@@ -194,7 +196,7 @@ def _queue(services: Services, identity: Identity, op: str, body: dict):
     _require(cfg.role in ("web", "app"), "ROLE_MISMATCH", 403)
     kind, role = WORKER_KINDS[op]
     server = command_authority(identity, kind)
-    _authorize(services, kind, server, identity.subject)
+    authorize_command(services, kind, server, identity.subject)
     _body(kind, body)
     if kind == "amendment":
         _require(_in_scope(server, body["change"]["team"]), "OUT_OF_SCOPE", 403)
@@ -497,7 +499,7 @@ def _apply(services, run):
     _fields(request, {"op", "body", "_server"})
     body, server = request["body"], request["_server"]
     _require(WORKER_KINDS.get(request["op"]) == (kind, run.role) and run.budget_seconds is None)
-    _authorize(services, kind, server, run.requested_by)
+    authorize_command(services, kind, server, run.requested_by)
     _body(kind, body)
     _require(body["idempotency_key"] == run.idempotency_key)
     if kind == "amendment":

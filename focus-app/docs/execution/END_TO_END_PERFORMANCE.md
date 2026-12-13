@@ -4,6 +4,12 @@
 
 [The calendar and staffing trial](../../evidence/20/horizon/README.md) found that the calendar ended before 49 deadlines. Adding five explicit synthetic work dates cleared those warnings without changing due dates. Three ordinary dense aircraft alone needed 1,544,340 mechanic minutes. The entire extended roster could supply at most 678,840. Keep this case for overload testing. A representative shift also needs a mix of completed, started and remaining work and a dated roster.
 
+## Cut through authorized display
+
+[Two 50-aircraft SQL and browser measurements](../../evidence/26/fleet/README.md) used 100 jobs per aircraft. Elapsed time to management display was 243.041 seconds cold and 203.609 seconds with signer recovery. The executable solve step, including its preparation, took 22.9 and 21.9 seconds based on the cumulative checkpoints. This leaves most of the end-to-end elapsed time in other steps. These two results do not predict the split at 7,500 jobs per aircraft.
+
+The [manifest benchmark](../../evidence/26/projection/README.md) reduced median process CPU by 30.59% for one encoding step with equal digests. The next scaling test needs to preserve independent readback while bounding memory for typed projections, replay, the combined candidate, and publication. The browser must still show personal assignments, current readiness reasons and every aircraft, with costs restricted by grant.
+
 ## What the pre-shift pipeline measured
 
 The [stage 20 SQL trials](../../evidence/20/fleet/README.md) used a synthetic replica with 50 aircraft and 800 jobs. The two runs scheduled in 9.701 and 12.705 seconds, or 21.9% and 18.8% of elapsed time through executable verification. Admission took 13.852 and 15.898 seconds. Validation took 9.040 and 17.322 seconds. First-pass runs with no improvement moves do not establish the bottleneck at full density. See the [dashboard comparison](dashboard/README.md) and [compact data study](../../evidence/20/packing/README.md).

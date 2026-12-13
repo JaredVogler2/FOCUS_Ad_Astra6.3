@@ -26,6 +26,7 @@ COMMANDS: dict[str, str] = {
     "pipeline": "focus.orchestration:cli_pipeline",
     "worker": "focus.workers:cli_worker",
     "retention": "focus.retention:cli_retention",
+    "demo-run": "focus.demo_bootstrap:cli_run",
     "demo-bootstrap": "focus.demo_bootstrap:cli_bootstrap",
     "serve": "focus.commands:serve",
     "mcp-stdio": "focus.commands:mcp_stdio",

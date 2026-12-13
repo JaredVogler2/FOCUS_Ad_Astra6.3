@@ -29,6 +29,11 @@ _EXEC = "EXECUTABLE"
 _CONFLICT = "VALIDATION_ID_REUSED_WITH_DIFFERENT_CONTENT"
 
 
+def dispatch_max_age(policy) -> timedelta:
+    """The worker and the read-only display use the same freshness limit."""
+    return timedelta(hours=policy.int("dispatch.max_source_age_hours"))
+
+
 def _decision(code, evidence=()):
     reason = REASONS[code]
     return RuleDecision(code, reason.status, reason.description, evidence)
@@ -64,7 +69,7 @@ class CurrentFacts:
         self.snapshot = snapshot
         self.current = current
         self.at = as_utc(at)
-        self.max_age = timedelta(hours=current.policy.int("dispatch.max_source_age_hours"))
+        self.max_age = dispatch_max_age(current.policy)
         self.blockers = frozenset(
             g.code
             for g in current.gaps

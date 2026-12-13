@@ -34,7 +34,9 @@ def _owned(folder: Path) -> bool:
             or not re.fullmatch(r"[0-9a-f]{64}(?:\.lock)?", entry.name)
         ):
             return False
-        pattern = "writer" if entry.suffix == ".lock" else r"HEAD|[0-9a-f]{64}\.json"
+        pattern = (
+            "writer" if entry.suffix == ".lock" else r"HEAD|[0-9a-f]{64}\.(?:json|headers|display|rows)"
+        )
         if any(
             not _local(p) or not p.is_file() or not re.fullmatch(pattern, p.name)
             for p in entry.iterdir()
@@ -101,3 +103,28 @@ def cli_bootstrap(argv):
         # prior plans from the journal's accepted heads, never from raw files.
         "imported_incumbents": 0,
     }
+
+
+@_guard
+def cli_run(argv):
+    """Prepare and publish a local synthetic shift without rotating prior evidence."""
+    from focus.pipeline_cli import command
+
+    _Parser("demo-run").parse_args(argv)
+    prepared = cli_bootstrap([])
+    if prepared["status"] != "ok":
+        return prepared
+    return command(
+        [
+            "--key",
+            "manufacturing-demo-plan",
+            "--role",
+            "all",
+            "--max-moves",
+            "0",
+            "--solver",
+            "off",
+            "--budget-seconds",
+            "60",
+        ]
+    )

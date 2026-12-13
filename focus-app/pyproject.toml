@@ -30,7 +30,7 @@ include = ["focus", "focus.*"]
 namespaces = false
 
 [tool.setuptools.package-data]
-"focus.web" = ["templates/*.html", "static/css/*.css", "static/js/*.js", "static/*.svg", "static/img/*.svg"]
+"focus.web" = ["templates/*.html", "static/css/*.css", "static/js/*.js", "static/js/views/*.js", "static/*.svg", "static/img/*.svg"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

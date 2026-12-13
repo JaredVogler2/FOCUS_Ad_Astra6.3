@@ -1,0 +1,838 @@
+[
+  {
+    "method": "POST",
+    "path": "/runs/{run_id}/cancel",
+    "name": "cancel_run",
+    "grants": [],
+    "success_status": 200
+  },
+  {
+    "method": "POST",
+    "path": "/amendments",
+    "name": "create_amendment",
+    "grants": [
+      "manager",
+      "team_lead"
+    ],
+    "success_status": 202
+  },
+  {
+    "method": "POST",
+    "path": "/dispatch-checks",
+    "name": "create_dispatch_check",
+    "grants": [
+      "manager",
+      "team_lead"
+    ],
+    "success_status": 202
+  },
+  {
+    "method": "POST",
+    "path": "/disruption-claims",
+    "name": "create_disruption_claim",
+    "grants": [
+      "manager",
+      "team_lead"
+    ],
+    "success_status": 202
+  },
+  {
+    "method": "POST",
+    "path": "/excusal-decisions",
+    "name": "create_excusal_decision",
+    "grants": [
+      "excusal_decider"
+    ],
+    "success_status": 202
+  },
+  {
+    "method": "POST",
+    "path": "/explanations",
+    "name": "create_explanation",
+    "grants": [
+      "IE",
+      "QA",
+      "excusal_decider",
+      "manager",
+      "mechanic",
+      "reader",
+      "scenario_planner",
+      "signer",
+      "source_worker",
+      "supply_chain",
+      "team_lead"
+    ],
+    "success_status": 202
+  },
+  {
+    "method": "POST",
+    "path": "/ie-reviews",
+    "name": "create_ie_review",
+    "grants": [
+      "IE"
+    ],
+    "success_status": 202
+  },
+  {
+    "method": "POST",
+    "path": "/reported-observations",
+    "name": "create_reported_observation",
+    "grants": [
+      "mechanic",
+      "team_lead"
+    ],
+    "success_status": 202
+  },
+  {
+    "method": "POST",
+    "path": "/scenarios",
+    "name": "create_scenario",
+    "grants": [
+      "manager",
+      "scenario_planner"
+    ],
+    "success_status": 202
+  },
+  {
+    "method": "POST",
+    "path": "/schedule-runs",
+    "name": "create_schedule_run",
+    "grants": [
+      "manager",
+      "scenario_planner",
+      "source_worker"
+    ],
+    "success_status": 202
+  },
+  {
+    "method": "GET",
+    "path": "/aircraft/{line}",
+    "name": "get_aircraft",
+    "grants": [
+      "IE",
+      "QA",
+      "excusal_decider",
+      "manager",
+      "mechanic",
+      "reader",
+      "scenario_planner",
+      "signer",
+      "source_worker",
+      "supply_chain",
+      "team_lead"
+    ],
+    "success_status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/arena",
+    "name": "get_arena",
+    "grants": [
+      "IE",
+      "QA",
+      "excusal_decider",
+      "manager",
+      "mechanic",
+      "reader",
+      "scenario_planner",
+      "signer",
+      "source_worker",
+      "supply_chain",
+      "team_lead"
+    ],
+    "success_status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/budget",
+    "name": "get_budget",
+    "grants": [
+      "IE",
+      "QA",
+      "excusal_decider",
+      "manager",
+      "mechanic",
+      "reader",
+      "scenario_planner",
+      "signer",
+      "source_worker",
+      "supply_chain",
+      "team_lead"
+    ],
+    "success_status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/capacity",
+    "name": "get_capacity",
+    "grants": [
+      "IE",
+      "QA",
+      "excusal_decider",
+      "manager",
+      "mechanic",
+      "reader",
+      "scenario_planner",
+      "signer",
+      "source_worker",
+      "supply_chain",
+      "team_lead"
+    ],
+    "success_status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/commitments",
+    "name": "get_commitments",
+    "grants": [
+      "IE",
+      "QA",
+      "excusal_decider",
+      "manager",
+      "mechanic",
+      "reader",
+      "scenario_planner",
+      "signer",
+      "source_worker",
+      "supply_chain",
+      "team_lead"
+    ],
+    "success_status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/context",
+    "name": "get_context",
+    "grants": null,
+    "success_status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/criticality",
+    "name": "get_criticality",
+    "grants": [
+      "IE",
+      "QA",
+      "excusal_decider",
+      "manager",
+      "mechanic",
+      "reader",
+      "scenario_planner",
+      "signer",
+      "source_worker",
+      "supply_chain",
+      "team_lead"
+    ],
+    "success_status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/development",
+    "name": "get_development",
+    "grants": [
+      "IE",
+      "QA",
+      "excusal_decider",
+      "manager",
+      "mechanic",
+      "reader",
+      "scenario_planner",
+      "signer",
+      "source_worker",
+      "supply_chain",
+      "team_lead"
+    ],
+    "success_status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/economics",
+    "name": "get_economics",
+    "grants": [
+      "manager",
+      "scenario_planner"
+    ],
+    "success_status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/explanations/{explanation_id}",
+    "name": "get_explanation",
+    "grants": [
+      "IE",
+      "QA",
+      "excusal_decider",
+      "manager",
+      "mechanic",
+      "reader",
+      "scenario_planner",
+      "signer",
+      "source_worker",
+      "supply_chain",
+      "team_lead"
+    ],
+    "success_status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/fleet",
+    "name": "get_fleet",
+    "grants": [
+      "IE",
+      "QA",
+      "excusal_decider",
+      "manager",
+      "mechanic",
+      "reader",
+      "scenario_planner",
+      "signer",
+      "source_worker",
+      "supply_chain",
+      "team_lead"
+    ],
+    "success_status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/gantt",
+    "name": "get_gantt",
+    "grants": [
+      "IE",
+      "QA",
+      "excusal_decider",
+      "manager",
+      "mechanic",
+      "reader",
+      "scenario_planner",
+      "signer",
+      "source_worker",
+      "supply_chain",
+      "team_lead"
+    ],
+    "success_status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/history",
+    "name": "get_history",
+    "grants": [
+      "IE",
+      "QA",
+      "excusal_decider",
+      "manager",
+      "mechanic",
+      "reader",
+      "scenario_planner",
+      "signer",
+      "source_worker",
+      "supply_chain",
+      "team_lead"
+    ],
+    "success_status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/jobs/{job_id}",
+    "name": "get_job",
+    "grants": [
+      "IE",
+      "QA",
+      "excusal_decider",
+      "manager",
+      "mechanic",
+      "reader",
+      "scenario_planner",
+      "signer",
+      "source_worker",
+      "supply_chain",
+      "team_lead"
+    ],
+    "success_status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/myday",
+    "name": "get_myday",
+    "grants": [
+      "IE",
+      "QA",
+      "excusal_decider",
+      "manager",
+      "mechanic",
+      "reader",
+      "scenario_planner",
+      "signer",
+      "source_worker",
+      "supply_chain",
+      "team_lead"
+    ],
+    "success_status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/objective",
+    "name": "get_objective",
+    "grants": [
+      "IE",
+      "QA",
+      "excusal_decider",
+      "manager",
+      "mechanic",
+      "reader",
+      "scenario_planner",
+      "signer",
+      "source_worker",
+      "supply_chain",
+      "team_lead"
+    ],
+    "success_status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/performance",
+    "name": "get_performance",
+    "grants": [
+      "IE",
+      "QA",
+      "excusal_decider",
+      "manager",
+      "mechanic",
+      "reader",
+      "scenario_planner",
+      "signer",
+      "source_worker",
+      "supply_chain",
+      "team_lead"
+    ],
+    "success_status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/performance/history",
+    "name": "get_performance_history",
+    "grants": [
+      "IE",
+      "QA",
+      "excusal_decider",
+      "manager",
+      "mechanic",
+      "reader",
+      "scenario_planner",
+      "signer",
+      "source_worker",
+      "supply_chain",
+      "team_lead"
+    ],
+    "success_status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/performance/jobs",
+    "name": "get_performance_jobs",
+    "grants": [
+      "IE",
+      "QA",
+      "excusal_decider",
+      "manager",
+      "mechanic",
+      "reader",
+      "scenario_planner",
+      "signer",
+      "source_worker",
+      "supply_chain",
+      "team_lead"
+    ],
+    "success_status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/performance/rollup",
+    "name": "get_performance_rollup",
+    "grants": [
+      "IE",
+      "QA",
+      "excusal_decider",
+      "manager",
+      "mechanic",
+      "reader",
+      "scenario_planner",
+      "signer",
+      "source_worker",
+      "supply_chain",
+      "team_lead"
+    ],
+    "success_status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/pipeline-runs/{pipeline_id}",
+    "name": "get_pipeline_run",
+    "grants": [
+      "IE",
+      "manager",
+      "signer",
+      "source_worker"
+    ],
+    "success_status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/plans/{plan_id}",
+    "name": "get_plan",
+    "grants": [
+      "IE",
+      "QA",
+      "excusal_decider",
+      "manager",
+      "mechanic",
+      "reader",
+      "scenario_planner",
+      "signer",
+      "source_worker",
+      "supply_chain",
+      "team_lead"
+    ],
+    "success_status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/progression",
+    "name": "get_progression",
+    "grants": [
+      "IE",
+      "QA",
+      "excusal_decider",
+      "manager",
+      "mechanic",
+      "reader",
+      "scenario_planner",
+      "signer",
+      "source_worker",
+      "supply_chain",
+      "team_lead"
+    ],
+    "success_status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/quality",
+    "name": "get_quality",
+    "grants": [
+      "IE",
+      "QA",
+      "excusal_decider",
+      "manager",
+      "mechanic",
+      "reader",
+      "scenario_planner",
+      "signer",
+      "source_worker",
+      "supply_chain",
+      "team_lead"
+    ],
+    "success_status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/recognition",
+    "name": "get_recognition",
+    "grants": [
+      "IE",
+      "QA",
+      "excusal_decider",
+      "manager",
+      "mechanic",
+      "reader",
+      "scenario_planner",
+      "signer",
+      "source_worker",
+      "supply_chain",
+      "team_lead"
+    ],
+    "success_status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/runs/{run_id}",
+    "name": "get_run",
+    "grants": [],
+    "success_status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/scenarios/{scenario_id}",
+    "name": "get_scenario",
+    "grants": [
+      "IE",
+      "QA",
+      "excusal_decider",
+      "manager",
+      "mechanic",
+      "reader",
+      "scenario_planner",
+      "signer",
+      "source_worker",
+      "supply_chain",
+      "team_lead"
+    ],
+    "success_status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/shiftbook",
+    "name": "get_shiftbook",
+    "grants": [
+      "IE",
+      "QA",
+      "excusal_decider",
+      "manager",
+      "mechanic",
+      "reader",
+      "scenario_planner",
+      "signer",
+      "source_worker",
+      "supply_chain",
+      "team_lead"
+    ],
+    "success_status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/shortages",
+    "name": "get_shortages",
+    "grants": [
+      "IE",
+      "QA",
+      "excusal_decider",
+      "manager",
+      "mechanic",
+      "reader",
+      "scenario_planner",
+      "signer",
+      "source_worker",
+      "supply_chain",
+      "team_lead"
+    ],
+    "success_status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/source-runs/{source_run_id}",
+    "name": "get_source_run",
+    "grants": [
+      "IE",
+      "QA",
+      "manager",
+      "source_worker",
+      "supply_chain"
+    ],
+    "success_status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/standards",
+    "name": "get_standards",
+    "grants": [
+      "IE",
+      "QA",
+      "excusal_decider",
+      "manager",
+      "mechanic",
+      "reader",
+      "scenario_planner",
+      "signer",
+      "source_worker",
+      "supply_chain",
+      "team_lead"
+    ],
+    "success_status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/team-lead",
+    "name": "get_team_lead",
+    "grants": [
+      "IE",
+      "QA",
+      "excusal_decider",
+      "manager",
+      "mechanic",
+      "reader",
+      "scenario_planner",
+      "signer",
+      "source_worker",
+      "supply_chain",
+      "team_lead"
+    ],
+    "success_status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/turnover",
+    "name": "get_turnover",
+    "grants": [
+      "IE",
+      "QA",
+      "excusal_decider",
+      "manager",
+      "mechanic",
+      "reader",
+      "scenario_planner",
+      "signer",
+      "source_worker",
+      "supply_chain",
+      "team_lead"
+    ],
+    "success_status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/twin",
+    "name": "get_twin",
+    "grants": [
+      "IE",
+      "QA",
+      "excusal_decider",
+      "manager",
+      "mechanic",
+      "reader",
+      "scenario_planner",
+      "signer",
+      "source_worker",
+      "supply_chain",
+      "team_lead"
+    ],
+    "success_status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/workforce",
+    "name": "get_workforce",
+    "grants": [
+      "IE",
+      "QA",
+      "excusal_decider",
+      "manager",
+      "mechanic",
+      "reader",
+      "scenario_planner",
+      "signer",
+      "source_worker",
+      "supply_chain",
+      "team_lead"
+    ],
+    "success_status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/disruption-claims",
+    "name": "list_disruption_claims",
+    "grants": [
+      "IE",
+      "QA",
+      "excusal_decider",
+      "manager",
+      "mechanic",
+      "reader",
+      "scenario_planner",
+      "signer",
+      "source_worker",
+      "supply_chain",
+      "team_lead"
+    ],
+    "success_status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/ie-reviews",
+    "name": "list_ie_reviews",
+    "grants": [
+      "IE",
+      "manager",
+      "team_lead"
+    ],
+    "success_status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/jobs",
+    "name": "list_jobs",
+    "grants": [
+      "IE",
+      "QA",
+      "excusal_decider",
+      "manager",
+      "mechanic",
+      "reader",
+      "scenario_planner",
+      "signer",
+      "source_worker",
+      "supply_chain",
+      "team_lead"
+    ],
+    "success_status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/pipeline-runs",
+    "name": "list_pipeline_runs",
+    "grants": [
+      "IE",
+      "manager",
+      "signer",
+      "source_worker"
+    ],
+    "success_status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/readiness-gaps",
+    "name": "list_readiness_gaps",
+    "grants": [
+      "IE",
+      "QA",
+      "excusal_decider",
+      "manager",
+      "mechanic",
+      "reader",
+      "scenario_planner",
+      "signer",
+      "source_worker",
+      "supply_chain",
+      "team_lead"
+    ],
+    "success_status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/scenarios",
+    "name": "list_scenarios",
+    "grants": [
+      "IE",
+      "QA",
+      "excusal_decider",
+      "manager",
+      "mechanic",
+      "reader",
+      "scenario_planner",
+      "signer",
+      "source_worker",
+      "supply_chain",
+      "team_lead"
+    ],
+    "success_status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/source-runs",
+    "name": "list_source_runs",
+    "grants": [
+      "IE",
+      "QA",
+      "manager",
+      "source_worker",
+      "supply_chain"
+    ],
+    "success_status": 200
+  }
+]

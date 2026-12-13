@@ -210,10 +210,9 @@ def test_get_never_writes(tmp_path):
     _login(client)
     for op in REGISTRY:
         if op.read_only:
-            path = op.path.format(
-                run_id=MISSING, source_run_id="RUN-" + "f" * 64, pipeline_id="PIP-" + "f" * 64
-            )
-            response = client.get("/api/v1" + path)
+            from tests.integration.test_no_artifact_decode import get
+
+            response = get(client, op)
             assert response.status_code in (200, 404)
             assert "Set-Cookie" not in response.headers
     assert not (tmp_path / "read-only").exists()
