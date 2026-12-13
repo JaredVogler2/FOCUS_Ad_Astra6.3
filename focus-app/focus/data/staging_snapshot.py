@@ -51,6 +51,7 @@ from focus.data.snapshot_store import (
 )
 from focus.data.source_store import _instant
 from focus.data.sql import SqlError
+from focus.data.typed_batches import batch_readers
 from focus.data.workforce import LockedDuty, Person
 from focus.economics.types import AircraftEconomics
 from focus.ids import JobKey, require_id
@@ -477,6 +478,7 @@ class _StagerBatches:
     )
 
     def __init__(self):
+        self.readers = batch_readers(_BATCH_SCHEMA)
         self.values = {}
         self.identities = {}
         self.labels = {}
@@ -525,7 +527,7 @@ class _StagerBatches:
         # Always validate the complete batch, even on repeated values. The
         # declared wire types reject bool-as-int and freeze nested containers
         # before either structured key is compared.
-        typed = _convert(self.share(batch), _BATCH_SCHEMA[path], True)
+        typed = self.readers[path](self.share(batch))
         name = path[-1]
         if isinstance(typed, tuple):
             if name == "member_rows":

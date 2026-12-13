@@ -130,11 +130,21 @@ native_parity:
   rules:
     - if: '$CI_PIPELINE_SOURCE != "schedule" && $CI_COMMIT_REF_PROTECTED == "true"'
       exists: ["tests/native/**/*.py", "focus-app/tests/native/**/*.py"]
-      changes: ["native/**/*", "focus-app/native/**/*"]
+      changes:
+        - "native/**/*"
+        - "focus/**/*"
+        - "tests/native/**/*"
+        - "tools/verify_native.sh"
+        - "evidence/30/native/paired30.py"
+        - "focus-app/native/**/*"
+        - "focus-app/focus/**/*"
+        - "focus-app/tests/native/**/*"
+        - "focus-app/tools/verify_native.sh"
+        - "focus-app/evidence/30/native/paired30.py"
   before_script:
     - if [ -f focus-app/pyproject.toml ]; then cd focus-app; fi
   script:
-    - python -m pytest -q tests/native
+    - bash tools/verify_native.sh
 
 # Isolated, protected, prebuilt environments only. Never rerun the loader under
 # a different key for the same cut. Job retries preserve CI_PIPELINE_ID.

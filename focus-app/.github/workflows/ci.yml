@@ -40,6 +40,27 @@ jobs:
           python tools/schema_tool.py generate --check --strict
           python tools/economics_seed.py --check
 
+  native_parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build the synthetic test wheel from the locked crate
+        run: |
+          python -m pip install -e ".[verify]" -c requirements.lock
+          python -m pip install maturin==1.9.6
+          cargo fmt --manifest-path native/Cargo.toml --check
+          cargo fetch --locked --manifest-path native/Cargo.toml
+          maturin build --locked --offline --release --manifest-path native/Cargo.toml -i python -o "$RUNNER_TEMP/wheels"
+          python -m pip install --no-index --no-deps "$RUNNER_TEMP"/wheels/focus_native-*.whl
+      - name: Compare the Rust sweep with complete Python decisions
+        run: bash tools/verify_native.sh
+
   unit_integration:
     runs-on: ubuntu-latest
     timeout-minutes: 15

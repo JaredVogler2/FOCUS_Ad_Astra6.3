@@ -210,3 +210,22 @@ def test_gitlab_evaluate_resumes_collection_and_preserves_exit(runner, intake):
         expected.append(args + "evaluate")
     assert Path(runner["CAPTURE"]).read_text().splitlines() == expected
     assert GITLAB["evaluate"]["allow_failure"] == {"exit_codes": [3]}
+
+
+def test_native_gate_requires_a_wheel_and_checks_synthetic_plans():
+    app = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text())
+    job = app["jobs"]["native_parity"]
+    parent = ROOT.parent / ".github/workflows/focus-app-ci.yml"
+    if parent.exists():
+        assert yaml.safe_load(parent.read_text())["jobs"]["native_parity"] == job
+    assert job["steps"][-1]["run"] == "bash tools/verify_native.sh"
+    assert "maturin build --locked --offline" in job["steps"][-2]["run"]
+    protected = GITLAB["native_parity"]
+    assert protected["tags"] == ["focus-synthetic-native"]
+    assert protected["script"] == ["bash tools/verify_native.sh"]
+    assert 'CI_PIPELINE_SOURCE != "schedule"' in protected["rules"][0]["if"]
+    gate = (ROOT / "tools/verify_native.sh").read_text()
+    assert gate.index("from focus_native import") < gate.index("pytest")
+    assert "candidate_starts" in gate and "paired30.py" in gate
+    assert "maturin" not in gate and "cargo" not in gate
+    assert "native_parity" not in GITHUB["jobs"]

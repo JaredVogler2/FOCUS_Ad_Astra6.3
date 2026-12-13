@@ -1,0 +1,92 @@
+{
+  "base": "567eb50c459f9336a71efe071cd69c9abf5e8b3d",
+  "config": {
+    "fixture_seed": 2601027,
+    "purpose": "EXECUTABLE",
+    "pythonhashseed": 42,
+    "separate_traced_pairs": 1,
+    "timed_pairs": 4
+  },
+  "host": {
+    "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "packages": {
+      "Flask": "3.1.3",
+      "Jinja2": "3.1.6",
+      "MarkupSafe": "3.0.4",
+      "PyYAML": "6.0.4",
+      "Pygments": "2.21.0",
+      "Werkzeug": "3.1.9",
+      "blinker": "1.9.0",
+      "click": "8.5.1",
+      "greenlet": "3.5.6",
+      "hypothesis": "6.173.2",
+      "iniconfig": "2.3.1",
+      "itsdangerous": "2.2.0",
+      "ortools": null,
+      "packaging": "26.4",
+      "playwright": "1.66.0",
+      "pluggy": "1.7.0",
+      "pycryptodome": "4.7.0",
+      "pymssql": "2.4.7",
+      "pytest": "9.2.0",
+      "ruff": "0.17.7",
+      "sortedcontainers": "2.4.0",
+      "teradatasql": "20.0.0.76",
+      "tzdata": "2026.6",
+      "waitress": "3.0.2"
+    },
+    "packages_sha": "1a7fcbf8ea90d24dbe90bd4aaa1ce4d9aff8ecc7a57d066c1dcd0c117f9bf15d",
+    "python": "3.12.14",
+    "ram_bytes": 17179869184,
+    "vcpu": 4
+  },
+  "inventory": {
+    "edges": 64823,
+    "jobs": 20000,
+    "part_releases": 466,
+    "phases": 37241
+  },
+  "process_peak_rss_kib_including_setup_and_all_runs": 121924,
+  "scope": "SYNTHETIC_ENGINE_CONTEXT_INIT_GRAPH_ONLY",
+  "variants": {
+    "after": {
+      "cpu_median_s": 0.5941301880000001,
+      "cpu_s": [
+        0.654573694,
+        0.616077924,
+        0.572182452,
+        0.552461143
+      ],
+      "live_bytes": 10574816,
+      "model_sha256": "663aac8d739520b32eb67993c97b6b56981dcad4a3a9669b96a1bd829ee0bf72",
+      "peak_bytes": 11537512
+    },
+    "before": {
+      "cpu_median_s": 0.7857673715,
+      "cpu_s": [
+        1.188489978,
+        0.783477648,
+        0.753875591,
+        0.788057095
+      ],
+      "live_bytes": 14180016,
+      "model_sha256": "126543230b2a6ea1d8b026678980e251f83b7b68c764313559fcbdb5630b1016",
+      "peak_bytes": 26653064
+    }
+  },
+  "verified_equal_in_order": [
+    "job_phases",
+    "job_chain",
+    "preds",
+    "succs",
+    "partners",
+    "tails",
+    "_anchors",
+    "_release_floors",
+    "releases",
+    "_placeability",
+    "open_phases",
+    "advisory_edges"
+  ]
+}

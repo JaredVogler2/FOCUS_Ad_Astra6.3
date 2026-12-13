@@ -20,6 +20,13 @@ Remaining risks include Python object overhead, SQL transfer time, large project
 
 V3 uses a [fixed 132 MiB window](../../focus/data/digest_window.py) across the ordered blocks. It applies to new revision 10 snapshots from 100,000 jobs. Each historical manifest selects its original decoder. The [full-size measurement](../../evidence/30/snapshot50/README.md) includes all 375,000 jobs. The stored limit and maximum logical expansion are unchanged. Peak memory for the entire SQL workflow is still unverified.
 
+## Component measurements
+
+* [Graph indexes](../../evidence/30/graph/results.json) kept twelve ordered results identical across 20,000 synthetic jobs. Peak traced Python allocations for building the graph fell from 26,653,064 to 11,537,512 bytes. Run `PYTHONHASHSEED=42 .venv/bin/python -B evidence/30/graph/compare.py`.
+* [Six canonical sections](../../evidence/30/chunks/README.md) matched all bytes and chunk boundaries. Median CPU reductions were between 12.7% and 30.1% over eight alternating pairs.
+* [Typed batches](../../evidence/30/snapshot50/typed30paths.json) used a 256-row sample from each of seven dense collections. Twelve conversions per reader took 2.559 seconds of process CPU for the reference and 1.006 for precomputed schemas. Each typed hash also matched the [separate control](../../evidence/30/snapshot50/typed30paths.d77b36b.json). Run `PYTHONPATH=. python evidence/30/snapshot50/typed30paths.py /tmp/measure30/50` after generating the [frames](../../evidence/30/snapshot50/README.md). This measurement used the codec at `d77b36b`, before the concurrent changes to canonical output batching. It excludes frame handling, JSON parsing, identifier sharing and publication.
+* [Paired Rust and Python plans](../../evidence/30/native/PLANS.md) matched across six cases. The interval sweep showed mixed timings. The first dense fleet benchmark to enter the engine had a 541.915 second neutral decode alone, exceeding the entire 420 second executable scheduling allowance before economic redispatch.
+
 ## Decisions still open
 
 The reference engine is Python. Protocol 3 probes native availability and reports fallbacks. No Rust kernel has been qualified. The [search budget study](../../tools/search_budget_study.py) retains DEC-34 as an owner decision. Zero-move trials measure feasibility with economic redispatch and do not establish optimality. The [scoring lab](../../evidence/30/scoring_lab/README.md) keeps experimental rules separate from operational grades.

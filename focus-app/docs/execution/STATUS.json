@@ -6788,6 +6788,7 @@
       "live_verified": false,
       "changed_paths": [
         "../README.md",
+        ".github/workflows/ci.yml",
         ".gitignore",
         ".gitlab-ci.yml",
         "README.md",
@@ -6805,8 +6806,12 @@
         "evidence/30/blocks/before.jsonl",
         "evidence/30/blocks/checked.json",
         "evidence/30/blocks/measure.py",
+        "evidence/30/chunks/README.md",
+        "evidence/30/chunks/compare.py",
+        "evidence/30/chunks/results.json",
         "evidence/30/decoder/README.md",
         "evidence/30/decoder/decoder50.py",
+        "evidence/30/decoder/neutral50.jsonl",
         "evidence/30/decoder/one.jsonl",
         "evidence/30/decoder/start50.jsonl",
         "evidence/30/exact/README.md",
@@ -6815,11 +6820,18 @@
         "evidence/30/exact2/compare.py",
         "evidence/30/exact3/compare.py",
         "evidence/30/exact3/results.json",
+        "evidence/30/graph/compare.py",
+        "evidence/30/graph/results.json",
         "evidence/30/gzip/README.md",
         "evidence/30/gzip/compare.py",
         "evidence/30/gzip/results.json",
+        "evidence/30/native/PLANS.md",
         "evidence/30/native/SWEEP.md",
         "evidence/30/native/compare.py",
+        "evidence/30/native/decoder.json",
+        "evidence/30/native/paired30.py",
+        "evidence/30/native/paired_speeds.py",
+        "evidence/30/native/plans.jsonl",
         "evidence/30/native/results.json",
         "evidence/30/native/sweep.json",
         "evidence/30/native/sweep.py",
@@ -6854,6 +6866,9 @@
         "evidence/30/snapshot50/independent.py",
         "evidence/30/snapshot50/measure.py",
         "evidence/30/snapshot50/progress.jsonl",
+        "evidence/30/snapshot50/typed30paths.d77b36b.json",
+        "evidence/30/snapshot50/typed30paths.json",
+        "evidence/30/snapshot50/typed30paths.py",
         "evidence/30/staging50/README.md",
         "evidence/30/staging50/before.jsonl",
         "evidence/30/staging50/ownerV350.py",
@@ -6899,6 +6914,7 @@
         "focus/data/source_values.py",
         "focus/data/sql.py",
         "focus/data/staging_snapshot.py",
+        "focus/data/typed_batches.py",
         "focus/data/work_projection.py",
         "focus/data/workforce_cli.py",
         "focus/demo_bootstrap.py",
@@ -6966,6 +6982,7 @@
         "tests/integration/test_fleet_simulation.py",
         "tests/integration/test_no_artifact_decode.py",
         "tests/integration/test_performance_obligations.py",
+        "tests/integration/test_pipeline_ci.py",
         "tests/integration/test_search_budget.py",
         "tests/integration/test_search_split.py",
         "tests/integration/test_sim_api.py",
@@ -6993,12 +7010,14 @@
         "tests/unit/test_dense_fixture_pages.py",
         "tests/unit/test_dense_projection_stream.py",
         "tests/unit/test_dense_snapshot.py",
+        "tests/unit/test_engine_graph_memory.py",
         "tests/unit/test_exact_duty_insert.py",
         "tests/unit/test_exact_shortcuts.py",
         "tests/unit/test_fixture_gzip.py",
         "tests/unit/test_floor_experiment.py",
         "tests/unit/test_fullscale_fixture.py",
         "tests/unit/test_identity_time_memo.py",
+        "tests/unit/test_inventory_chunks.py",
         "tests/unit/test_large_payloads.py",
         "tests/unit/test_preflight.py",
         "tests/unit/test_projection_memory.py",
@@ -7009,6 +7028,7 @@
         "tests/unit/test_snapshot_projection_bulk.py",
         "tests/unit/test_snapshot_sql_insert.py",
         "tests/unit/test_stager_batches.py",
+        "tests/unit/test_typed_batches.py",
         "tools/benchmark.py",
         "tools/benchmark_cycle.py",
         "tools/benchmark_display.py",
@@ -7041,6 +7061,7 @@
         "tools/scoring_lab/specs/tiny.yaml",
         "tools/scoring_lab/stats.py",
         "tools/search_budget_study.py",
+        "tools/verify_native.sh",
         "tools/verify_source_replica.sh"
       ],
       "interfaces": [
@@ -7196,6 +7217,41 @@
           "expected": "No ledger differences",
           "observed": "1800 operations, 270 Rust sweeps, 0 fallbacks",
           "evidence": "evidence/30/native/sweep.json",
+          "pass": true
+        },
+        {
+          "case": "A146 whole plan controls",
+          "expected": "Exact retained candidates and independent receipts",
+          "observed": "Six pairs byte equal, 17805 Rust calls, no unsupported fallbacks",
+          "evidence": "evidence/30/native/plans.jsonl",
+          "pass": true
+        },
+        {
+          "case": "Dense neutral executable decoder",
+          "expected": "Within 420s entire executable budget",
+          "observed": "Neutral pass alone 541.915s",
+          "evidence": "evidence/30/decoder/neutral50.jsonl",
+          "pass": false
+        },
+        {
+          "case": "Compact graph",
+          "expected": "Twelve identical outputs",
+          "observed": "56.7% lower traced peak",
+          "evidence": "evidence/30/graph/results.json",
+          "pass": true
+        },
+        {
+          "case": "Staging schema samples",
+          "expected": "Identical hashes",
+          "observed": "All seven paths matched d77b36b",
+          "evidence": "evidence/30/snapshot50/typed30paths.json",
+          "pass": true
+        },
+        {
+          "case": "Canonical sections",
+          "expected": "Exact bytes and boundaries",
+          "observed": "All six matched",
+          "evidence": "evidence/30/chunks/results.json",
           "pass": true
         }
       ],
@@ -7355,16 +7411,44 @@
         {
           "cmd": "PYTHONPATH=. python -B /tmp/decoder50.py 1 (1968100)",
           "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short tests/integration/test_pipeline_ci.py tests/unit/test_typed_batches.py tests/unit/test_stager_batches.py tests/unit/test_engine_graph_memory.py tests/unit/test_engine_context.py tests/integration/test_dense_staging.py",
+          "exit": 0
+        },
+        {
+          "cmd": "PYTHONPATH=/tmp/focus-nativesweep:. python -B /tmp/paired30.py (d77b36b)",
+          "exit": 0
+        },
+        {
+          "cmd": "PYTHONPATH=/tmp/focus-nativesweep:. python -B /tmp/paired_speeds.py (d77b36b)",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/integration/test_pipeline_ci.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/check_imports.py",
+          "exit": 0
+        },
+        {
+          "cmd": "ruff check .",
+          "exit": 0
         }
       ],
       "evidence": [
         "evidence/30/REPORT.md",
         "evidence/30/blocks/",
+        "evidence/30/chunks/",
         "evidence/30/decoder/",
+        "evidence/30/decoder/neutral50.jsonl",
         "evidence/30/exact/",
         "evidence/30/exact3/",
+        "evidence/30/graph/",
         "evidence/30/gzip/",
         "evidence/30/native/",
+        "evidence/30/native/PLANS.md",
         "evidence/30/native/SWEEP.md",
         "evidence/30/pipeline-1/1/python.json",
         "evidence/30/production/1/",
@@ -7380,6 +7464,7 @@
         "evidence/30/simulation/trial.json",
         "evidence/30/snapshot/result.json",
         "evidence/30/snapshot50/",
+        "evidence/30/snapshot50/typed30paths.json",
         "evidence/30/sql-1.json",
         "evidence/30/staging50/",
         "evidence/30/template/",

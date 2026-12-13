@@ -217,53 +217,84 @@ def canonical_chunks(obj: Any, batch: int = 256) -> Iterator[bytes]:
     schemas = {}
 
     def names(v):
-        cls = type(v)
-        if cls not in schemas:
-            if len(schemas) >= 128:
-                schemas.clear()
-            schemas[cls] = tuple(f.name for f in fields(v) if f.init)
-        return schemas[cls]
+        return tuple(f.name for f in fields(v) if f.init)
 
     def prepare(v):
         """Normalize only small subtrees. Charge children before copying their values."""
         nonlocal remaining
+        if v is None:
+            return None
         if isinstance(v, str):
             if len(v) > 64:
                 remaining -= len(v) // 64
                 if remaining < 0:
                     raise _SplitBatch
             return v
-        if v is None or isinstance(v, int):
+        if isinstance(v, int):
             return v
-        if isinstance(v, (float, Decimal, Fraction, date)):
-            return _plain(v)
-        if isinstance(v, (tuple, list)):
-            size = len(v)
-            if size > batch or size > remaining:
-                raise _SplitBatch
-            remaining -= size
-            return [prepare(item) for item in v]
-        if isinstance(v, Mapping):
-            size = len(v)
-            if size > batch or size > remaining:
-                raise _SplitBatch
-            remaining -= size
-            if not all(isinstance(k, str) for k in v):
-                raise CodecError("NON_STRING_KEY")
-            return {prepare(k): prepare(item) for k, item in v.items()}
-        if is_dataclass(v) and not isinstance(v, type):
+
+        cls = type(v)
+        # Only cache layouts after the full dispatch. A dataclass may also be
+        # a scalar, a sequence or a mapping. Never cache a row's values.
+        schema = schemas.get(cls) if type(cls) is type else None
+        if schema is None:
+            if isinstance(v, (float, Decimal, Fraction, date)):
+                return _plain(v)
+            if isinstance(v, (tuple, list)):
+                size = len(v)
+                if size > batch or size > remaining:
+                    raise _SplitBatch
+                remaining -= size
+                # Empty tuples and immutable minute windows need no conversion.
+                if cls is tuple and (
+                    not size or (size == 2 and type(v[0]) is int and type(v[1]) is int)
+                ):
+                    return v
+                return [prepare(item) for item in v]
+            if cls is dict or cls is MappingProxyType or isinstance(v, Mapping):
+                size = len(v)
+                if size > batch or size > remaining:
+                    raise _SplitBatch
+                remaining -= size
+                for key in v:
+                    if not isinstance(key, str):
+                        raise CodecError("NON_STRING_KEY")
+                return {
+                    k if type(k) is str and len(k) <= 64 else prepare(k): prepare(item)
+                    for k, item in v.items()
+                }
+            if not is_dataclass(v) or isinstance(v, type):
+                if isinstance(v, frozenset):
+                    if len(v) > batch or len(v) > remaining:
+                        raise _SplitBatch
+                    return prepare(sorted(v, key=canonical_bytes))
+                if isinstance(v, _Rows):
+                    raise _SplitBatch
+                return _plain(v)
             schema = names(v)
-            if len(schema) > remaining:
-                raise _SplitBatch
-            remaining -= len(schema)
-            return {k: prepare(getattr(v, k)) for k in schema}
-        if isinstance(v, frozenset):
-            if len(v) > batch or len(v) > remaining:
-                raise _SplitBatch
-            return prepare(sorted(v, key=canonical_bytes))
-        if isinstance(v, _Rows):
+            if type(cls) is type:
+                if len(schemas) >= 128:
+                    schemas.clear()
+                schemas[cls] = schema
+
+        if len(schema) > remaining:
             raise _SplitBatch
-        return _plain(v)
+        remaining -= len(schema)
+        # Inline the common scalars to avoid a recursive call for every field.
+        row = {}
+        for k in schema:
+            item = getattr(v, k)
+            if item is not None:
+                kind = type(item)
+                if kind is str:
+                    if len(item) > 64:
+                        remaining -= len(item) // 64
+                        if remaining < 0:
+                            raise _SplitBatch
+                elif kind is not int and kind is not bool:
+                    item = prepare(item)
+            row[k] = item
+        return row
 
     def stream(v):
         nonlocal remaining

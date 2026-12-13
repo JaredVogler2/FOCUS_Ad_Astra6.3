@@ -45,6 +45,8 @@ A separate [4 GiB staging trial](staging50/README.md) failed at the original dic
 
 The [Rust interval sweep](native/SWEEP.md) agreed with exhaustive Python across 1,800 ledger operations. Python still performs qualification, booking and final validation. The trial is restricted to differential and timing tests.
 
+[Component measurements](../../docs/execution/PERFORMANCE.md#component-measurements) include the six complete [sweep comparisons](native/PLANS.md), bounded graph and typed row work, and canonical serialization. On the [dense scheduling trial](decoder/neutral50.jsonl) the neutral executable decode took 541.915 seconds on its own. It placed 194,585 phases and deferred 391,580. These are intermediate counts for one alternative before the economic and independent acceptance gates.
+
 ### Fixture memory and schedule controls
 
 [Three alternating pairs and a separate allocation pair](projections/results.json) used one synthetic 7,500-job cut forced into the shared format. Both paths hashed 93,541 rows in 35 tables identically. V3 now streams jobs, edges, phases, role demands, requirements and rework links. Other providers still retain rows. Peak additional traced Python allocations for composing and hashing fell from 77,445,853 to 27,799,036 bytes. Median elapsed times were 2.669 and 2.737 seconds. Insertion, replay, full process RSS and SQL timing are outside this comparison. Run `PYTHONHASHSEED=42 .venv/bin/python -B evidence/30/projections/compare.py` in a checkout containing commit `1968100`.

@@ -1,0 +1,271 @@
+{
+  "binary_sha": "03095421b06fa5c6f22585c6d36e7c175d0a9b7885ade58f35b2b34fb3fe8673",
+  "commit": "d77b36bbfd6d2e6f8ece6a2d2bfb76e4ecf9b6b1",
+  "dirty": false,
+  "hardware": {
+    "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "packages": {
+      "Flask": "3.1.3",
+      "Jinja2": "3.1.6",
+      "MarkupSafe": "3.0.4",
+      "PyYAML": "6.0.4",
+      "Pygments": "2.21.0",
+      "Werkzeug": "3.1.9",
+      "blinker": "1.9.0",
+      "click": "8.5.1",
+      "greenlet": "3.5.6",
+      "hypothesis": "6.173.2",
+      "iniconfig": "2.3.1",
+      "itsdangerous": "2.2.0",
+      "ortools": null,
+      "packaging": "26.4",
+      "playwright": "1.66.0",
+      "pluggy": "1.7.0",
+      "pycryptodome": "4.7.0",
+      "pymssql": "2.4.7",
+      "pytest": "9.2.0",
+      "ruff": "0.17.7",
+      "sortedcontainers": "2.4.0",
+      "teradatasql": "20.0.0.76",
+      "tzdata": "2026.6",
+      "waitress": "3.0.2"
+    },
+    "packages_sha": "1a7fcbf8ea90d24dbe90bd4aaa1ce4d9aff8ecc7a57d066c1dcd0c117f9bf15d",
+    "python": "3.12.14",
+    "ram_bytes": 17179869184,
+    "ram_gb": 16,
+    "vcpu": 4
+  },
+  "policy": "POL-437ee4aab6459a985d31c929e8c87943efee90a2827ad8931b4e8e8d26ee79cb",
+  "purposes": [
+    {
+      "identity": "54c8e8ca5fdd229f46c012e3ac5020503b25a3e2af9fb721cdf21cd348185188",
+      "median_ms": {
+        "python": {
+          "cpu": 751,
+          "elapsed": 752,
+          "generator_cpu": 115
+        },
+        "trial": {
+          "cpu": 806,
+          "elapsed": 917,
+          "generator_cpu": 125
+        }
+      },
+      "purpose": "EXECUTABLE",
+      "rows": [
+        {
+          "calls": {
+            "generator_cpu_ns": 91495828,
+            "invoked": 1892,
+            "starts": 1524
+          },
+          "cpu_ms": 662,
+          "deferred": 9662,
+          "elapsed_ms": 664,
+          "pair": 0,
+          "placed": 2065,
+          "rust": false,
+          "trial": {}
+        },
+        {
+          "calls": {
+            "generator_cpu_ns": 125373680,
+            "invoked": 1892,
+            "starts": 1524
+          },
+          "cpu_ms": 999,
+          "deferred": 9662,
+          "elapsed_ms": 1028,
+          "pair": 0,
+          "placed": 2065,
+          "rust": true,
+          "trial": {
+            "cached_empty": 657,
+            "rust": 1235
+          }
+        },
+        {
+          "calls": {
+            "generator_cpu_ns": 125337908,
+            "invoked": 1892,
+            "starts": 1524
+          },
+          "cpu_ms": 806,
+          "deferred": 9662,
+          "elapsed_ms": 807,
+          "pair": 1,
+          "placed": 2065,
+          "rust": true,
+          "trial": {
+            "cached_empty": 657,
+            "rust": 1235
+          }
+        },
+        {
+          "calls": {
+            "generator_cpu_ns": 115667280,
+            "invoked": 1892,
+            "starts": 1524
+          },
+          "cpu_ms": 751,
+          "deferred": 9662,
+          "elapsed_ms": 752,
+          "pair": 1,
+          "placed": 2065,
+          "rust": false,
+          "trial": {}
+        },
+        {
+          "calls": {
+            "generator_cpu_ns": 130727605,
+            "invoked": 1892,
+            "starts": 1524
+          },
+          "cpu_ms": 824,
+          "deferred": 9662,
+          "elapsed_ms": 826,
+          "pair": 2,
+          "placed": 2065,
+          "rust": false,
+          "trial": {}
+        },
+        {
+          "calls": {
+            "generator_cpu_ns": 104454181,
+            "invoked": 1892,
+            "starts": 1524
+          },
+          "cpu_ms": 765,
+          "deferred": 9662,
+          "elapsed_ms": 917,
+          "pair": 2,
+          "placed": 2065,
+          "rust": true,
+          "trial": {
+            "cached_empty": 657,
+            "rust": 1235
+          }
+        }
+      ]
+    },
+    {
+      "identity": "71b0a948ac17a69718980036f1f069a64884be6aef4e128d463e64c1fff7656a",
+      "median_ms": {
+        "python": {
+          "cpu": 4215,
+          "elapsed": 4223,
+          "generator_cpu": 967
+        },
+        "trial": {
+          "cpu": 2886,
+          "elapsed": 2888,
+          "generator_cpu": 553
+        }
+      },
+      "purpose": "FORECAST",
+      "rows": [
+        {
+          "calls": {
+            "generator_cpu_ns": 970581749,
+            "invoked": 7691,
+            "starts": 8973
+          },
+          "cpu_ms": 4440,
+          "deferred": 0,
+          "elapsed_ms": 5614,
+          "pair": 0,
+          "placed": 11727,
+          "rust": false,
+          "trial": {}
+        },
+        {
+          "calls": {
+            "generator_cpu_ns": 808127121,
+            "invoked": 7691,
+            "starts": 8973
+          },
+          "cpu_ms": 4102,
+          "deferred": 0,
+          "elapsed_ms": 5048,
+          "pair": 0,
+          "placed": 11727,
+          "rust": true,
+          "trial": {
+            "cached_empty": 801,
+            "rust": 6890
+          }
+        },
+        {
+          "calls": {
+            "generator_cpu_ns": 504407768,
+            "invoked": 7691,
+            "starts": 8973
+          },
+          "cpu_ms": 2582,
+          "deferred": 0,
+          "elapsed_ms": 2584,
+          "pair": 1,
+          "placed": 11727,
+          "rust": true,
+          "trial": {
+            "cached_empty": 801,
+            "rust": 6890
+          }
+        },
+        {
+          "calls": {
+            "generator_cpu_ns": 967672086,
+            "invoked": 7691,
+            "starts": 8973
+          },
+          "cpu_ms": 4215,
+          "deferred": 0,
+          "elapsed_ms": 4223,
+          "pair": 1,
+          "placed": 11727,
+          "rust": false,
+          "trial": {}
+        },
+        {
+          "calls": {
+            "generator_cpu_ns": 770949413,
+            "invoked": 7691,
+            "starts": 8973
+          },
+          "cpu_ms": 3389,
+          "deferred": 0,
+          "elapsed_ms": 3391,
+          "pair": 2,
+          "placed": 11727,
+          "rust": false,
+          "trial": {}
+        },
+        {
+          "calls": {
+            "generator_cpu_ns": 553539214,
+            "invoked": 7691,
+            "starts": 8973
+          },
+          "cpu_ms": 2886,
+          "deferred": 0,
+          "elapsed_ms": 2888,
+          "pair": 2,
+          "placed": 11727,
+          "rust": true,
+          "trial": {
+            "cached_empty": 801,
+            "rust": 6890
+          }
+        }
+      ]
+    }
+  ],
+  "scope": "Six neutral decoder pairs, single aircraft, no redispatch, gates or publication",
+  "script_sha": "48bd46a5fbdddb81d73fb9c956fab88b34a4f72a3ec0bb4478da73fd10afac81",
+  "seed": 2601027,
+  "snapshot": "SNP-3c6cf10c7e65579e774651eab4071a9a4378f909b764764e438ec8869eb6d49e",
+  "source_sha": "4a6939e45fec88a4085105db158946905bfaa4369b3b2c274ed41e3b5ef73ed5",
+  "synthetic": true
+}

@@ -1,0 +1,73 @@
+{
+  "peak_rss_kib": 78576,
+  "python": "3.12.14",
+  "reader_setup_cpu_ns": 8780786,
+  "repetitions_per_reader": 12,
+  "rows_per_sample": 256,
+  "samples": [
+    {
+      "canonical_sha256": "089c9c977aa04cdbe4ca15ea2bc21ce335ec18e1761d9d28a7c09a53a64c9b47",
+      "collection": "census.jobs",
+      "reference_cpu_ns": 126203536,
+      "specialized_cpu_ns": 34269208,
+      "typed_equal": true,
+      "zero_based_frame": 0
+    },
+    {
+      "canonical_sha256": "e9eb6bb8c5f1b8252de41486ddd5d11be1b28040c65e7f26b1fc29e9cabdf04b",
+      "collection": "sections.durations.estimates",
+      "reference_cpu_ns": 350169413,
+      "specialized_cpu_ns": 173267207,
+      "typed_equal": true,
+      "zero_based_frame": 2
+    },
+    {
+      "canonical_sha256": "dfab479a3465fc2f471a2d11660361631eba4c746586ec456b8216f892a60a20",
+      "collection": "sections.graph.edges",
+      "reference_cpu_ns": 384264732,
+      "specialized_cpu_ns": 149140830,
+      "typed_equal": true,
+      "zero_based_frame": 11
+    },
+    {
+      "canonical_sha256": "d77db86105daf8e628239b91fe6ce56a2eb4862ba65887a9ad6820bc069a5881",
+      "collection": "sections.pools.book.member_rows",
+      "reference_cpu_ns": 172669518,
+      "specialized_cpu_ns": 40190023,
+      "typed_equal": true,
+      "zero_based_frame": 25
+    },
+    {
+      "canonical_sha256": "7225a7c3e3acf39ed66f8b62c3bb7f5d94f7519206560e5d8267c2382f922325",
+      "collection": "sections.qualifications.requirements",
+      "reference_cpu_ns": 643888470,
+      "specialized_cpu_ns": 257287128,
+      "typed_equal": true,
+      "zero_based_frame": 28
+    },
+    {
+      "canonical_sha256": "dae411ae36f7e34aadae17770095f6744a831fcbea1a960593343d76223f6dc7",
+      "collection": "sections.quality.inspections.triggers",
+      "reference_cpu_ns": 342805653,
+      "specialized_cpu_ns": 120086456,
+      "typed_equal": true,
+      "zero_based_frame": 34
+    },
+    {
+      "canonical_sha256": "4e365e5712d4e6cdab1541bf6a2e977172bd3d7969a3b6eeaa47d2e451398442",
+      "collection": "sections.quality.phases",
+      "reference_cpu_ns": 538491574,
+      "specialized_cpu_ns": 232026915,
+      "typed_equal": true,
+      "zero_based_frame": 39
+    }
+  ],
+  "scope": "Warm typed record conversion only. Excludes transport, JSON decoding, sharing and staging checks.",
+  "sources": {
+    "evidence/30/snapshot50/typed30paths.py": "ca9178218206dfd05a64f19567904d3c0fcc38c18ef86a15360924476053a266",
+    "focus/codec.py": "5dbba10b5d0ffc2cb59f85e84c4a5e52213049ff4040729fd6eec82f77f1eb42",
+    "focus/data/staging_snapshot.py": "0f2c962b9e3fa9fd62c19e35e8879fbf4be23445efca4754025ec538abff41ff",
+    "focus/data/typed_batches.py": "fbdb8963c584bcebc4baa16b94f9d106fab006a447b234e99bafc4cc54c4235c"
+  },
+  "synthetic": true
+}

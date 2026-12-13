@@ -6,6 +6,7 @@ from collections import defaultdict, deque
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from itertools import chain
+from operator import attrgetter
 from types import MappingProxyType
 from typing import TYPE_CHECKING, get_args
 
@@ -43,10 +44,14 @@ class Placeability:
     reasons: tuple[str, ...]
 
 
+_COMPLETE = Placeability(True, False, False, ())
+_UNCONDITIONAL = Placeability(False, True, False, ())
+
+
 def _capability(book, job, purpose):
     status = book[job]
     if status == "VERIFIED_COMPLETE":
-        return Placeability(True, False, False, ())
+        return _COMPLETE
     limited = book.reasons(job, "executable_only")
     if status != "ADMITTED" or (purpose == "EXECUTABLE" and limited):
         reasons = book.reasons(job)
@@ -56,16 +61,78 @@ def _capability(book, job, purpose):
     # A forecast-only status or unresolved CS semantics may carry only the
     # executable restriction. Retain that evidence even without a separate note.
     notes = book.reasons(job, "conditional") or limited
-    return Placeability(False, True, bool(notes), notes)
+    return Placeability(False, True, True, notes) if notes else _UNCONDITIONAL
+
+
+@dataclass(frozen=True, slots=True, eq=False, repr=False)
+class _IndexView(Mapping):
+    """Reuse an immutable index for exactly the same keys and iteration order."""
+
+    _domain: Mapping
+
+    def __len__(self):
+        return len(self._domain)
+
+    def __iter__(self):
+        return iter(self._domain)
+
+    def __reversed__(self):
+        return reversed(self._domain)
+
+    def __contains__(self, key):
+        return key in self._domain
+
+    def copy(self):
+        return dict(self)
+
+
+@dataclass(frozen=True, slots=True, eq=False, repr=False)
+class _Partners(_IndexView):
+    _pairs: Mapping
+
+    def __getitem__(self, node):
+        if node not in self._domain:
+            raise KeyError(node)
+        return self._pairs.get(node, ())
+
+
+class _JobChain(_IndexView):
+    __slots__ = ()
+
+    def __getitem__(self, job):
+        return tuple(phase.id for phase in self._domain[job])
+
+
+def _append_group(index, key, value):
+    # Most nodes have at most one edge in a direction. Only branching nodes
+    # need a mutable bucket. No per-node allocation for an empty group.
+    group = index.get(key)
+    if not group:
+        index[key] = (value,)
+    elif type(group) is list:
+        group.append(value)
+    else:
+        index[key] = [group[0], value]
+
+
+def _freeze_groups(index, order):
+    # Sorting each bucket is the same stable order as sorting the entire input
+    # then grouping it, without a second fleet-sized list or dictionary.
+    for key, group in index.items():
+        if type(group) is list:
+            group.sort(key=order)
+            index[key] = tuple(group)
+    return MappingProxyType(index)
 
 
 def _index_edges(phases, releases, edges):
-    nodes = (*phases, *releases)
-    preds = {node: [] for node in nodes}
-    succs = {node: [] for node in nodes}
-    partners = {node: [] for node in nodes}
+    preds = dict.fromkeys(phases, ())
+    for release in releases:
+        preds[release] = ()
+    succs = preds.copy()
+    partners = {}
     advisory = []
-    for edge in sorted(edges, key=lambda edge: edge.id):
+    for edge in edges:
         if edge.succ not in phases or edge.pred not in preds:
             raise ValueError("EDGE_ENDPOINT_MISSING")
         if not edge.hard:
@@ -73,16 +140,18 @@ def _index_edges(phases, releases, edges):
         elif edge.type in ("CONCURRENT", "NONCONCURRENT"):
             # Both endpoints can discover a partner. The original direction
             # still governs which endpoint must resolve first (P11-07).
-            partners[edge.succ].append(edge)
-            partners[edge.pred].append(edge)
+            _append_group(partners, edge.succ, edge)
+            _append_group(partners, edge.pred, edge)
         else:
-            preds[edge.succ].append(edge)
-            succs[edge.pred].append(edge)
+            _append_group(preds, edge.succ, edge)
+            _append_group(succs, edge.pred, edge)
 
-    def frozen(index):
-        return MappingProxyType({node: tuple(edges) for node, edges in index.items()})
-
-    return frozen(preds), frozen(succs), frozen(partners), tuple(advisory)
+    order = attrgetter("id")
+    advisory.sort(key=order)
+    incoming = _freeze_groups(preds, order)
+    outgoing = _freeze_groups(succs, order)
+    pairs = _Partners(incoming, _freeze_groups(partners, order))
+    return incoming, outgoing, MappingProxyType(pairs), tuple(advisory)
 
 
 def _tails(phases, preds, succs):
@@ -283,16 +352,17 @@ class EngineContext:
         snapshot = self.snapshot
         graph = snapshot.sections["graph"]
         index = snapshot.sections["phase_index"]
-        grouped = defaultdict(list)
+        grouped = dict.fromkeys(sorted(self.jobs), ())
         for phase in self.phases.values():
-            grouped[phase.job].append(phase)
-        if grouped.keys() != self.jobs.keys():
+            if phase.job not in grouped:
+                raise ValueError("PHASE_INVENTORY_MISMATCH")
+            _append_group(grouped, phase.job, phase)
+        if not all(grouped.values()):
             raise ValueError("PHASE_INVENTORY_MISMATCH")
-        jobs = {}
+        jobs = _freeze_groups(grouped, attrgetter("sequence_in_job"))
         capabilities = {}
         anchors = {}
-        for job in sorted(grouped):
-            nodes = tuple(sorted(grouped[job], key=lambda phase: phase.sequence_in_job))
+        for job, nodes in jobs.items():
             first, last = nodes[0], nodes[-1]
             info = _capability(self.dispositions, job, self.purpose)
             if (
@@ -307,14 +377,11 @@ class EngineContext:
                 raise ValueError("PHASE_INVENTORY_MISMATCH")
             if info.satisfied:
                 anchors[job] = anchor_minute(snapshot.job_facts[job], self.cutoff_minute)
-            jobs[job] = nodes
             capabilities[job] = info
         self._anchors = anchors
         self._placeability = capabilities
-        self.job_phases = MappingProxyType(jobs)
-        self.job_chain = MappingProxyType(
-            {job: tuple(p.id for p in nodes) for job, nodes in jobs.items()}
-        )
+        self.job_phases = jobs
+        self.job_chain = MappingProxyType(_JobChain(jobs))
         self.open_phases = tuple(p for nodes in jobs.values() for p in nodes if p.status == "OPEN")
         self.releases = MappingProxyType({m.id: m for m in graph.release_milestones})
         if len(self.releases) != len(graph.release_milestones):

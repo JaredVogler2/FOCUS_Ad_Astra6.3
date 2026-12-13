@@ -28,6 +28,10 @@ The [codec tests](../../tests/native/test_codec.py) compare 10,000 random docume
 
 An isolated [Rust start-time sweep](../../evidence/30/native/SWEEP.md) now combines free ranges, qualification windows and activation headroom. The test adapter used Rust 270 times across 469 search operations with all Python crew and booking checks intact. Four seeded sequences totaling 1,800 operations matched exhaustive Python. This is one part of the ledger parity gate. The wheel requires the trial export in addition to protocol 3. Older wheels without that export cannot participate. Full plan equivalence, fleet timing and production dispatch remain open.
 
+## Complete decisions
+
+[Full plan parity](../../evidence/30/native/PLANS.md) passed the 20-move demo, 12-aircraft template and one dense aircraft with both purposes. Retained proofs and candidate bytes matched. The CI verification job requires a compatible binary and actual Rust calls. CPU gains varied by purpose. Keep dispatch disabled while testing later stages and larger fleets.
+
 ## Reproduction
 
 From the application directory, in a disposable Python environment with the project dependencies, use a Rust toolchain with rustfmt and Clippy. Cache packages in a build environment. Run the Python fallback checks before installing the optional wheel.
