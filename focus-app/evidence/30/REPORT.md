@@ -12,6 +12,8 @@ The [released-work measurement](staggered/README.md#full-50-aircraft-pre-shift-t
 
 The [reproduction guide](../../README.md#technical-optimization-and-performance) includes an [offline check](check_performance.py) and two fresh trials at `35ea4a6` with local documentation changes. The [4,688-job fixture](readme/python.json) repeated both earlier decision hashes in 75.807 s. The [reporting trial](readme/range.json) matched all five reference cases, with 42,876 KiB peak RSS for 400 days. Both ran while the fleet benchmark was active.
 
+The [dashboard query comparison](../../docs/execution/dashboard/ranges/README.md#recorded-query-performance) records 20 warm reads per scope. The [technical section](../../../README.md#performance-reporting-and-the-dashboard) keeps these SQLite prototype results separate from application aggregation, role access and browser timing. The prototype's 12 tests passed again.
+
 ## Latest full-density result
 
 The [sealed 375,000-job trial](production/50/python.aa2143e.failure.json) ended during forecast scheduling at the 7,000-second process limit. Peak scheduler RSS was 5,962 MiB. The failure receipt preserved the previous executable result exactly. No completed forecast, acceptance or display is claimed from this stress trial. The [staggered generator comparison](staggered/README.md#selecting-inputs-before-scheduling) measures a separate input preparation change.

@@ -7786,6 +7786,13 @@
           "observed": "All five matched. The 400-day study took 19.427 s including synthetic input generation, 42,876 KiB peak worker RSS.",
           "evidence": "evidence/30/readme/range.json",
           "pass": true
+        },
+        {
+          "case": "Technical README time-range results",
+          "expected": "Retain team, position and building query measurements separately from signed grades and web navigation.",
+          "observed": "Matched six SQLite scopes and passed all 12 lab checks. The building 400-day trial had a 156.623 ms warm median and 19,988 KiB peak RSS.",
+          "evidence": "docs/execution/dashboard/ranges/results.json",
+          "pass": true
         }
       ],
       "commands": [
@@ -8204,9 +8211,18 @@
         {
           "cmd": "ruff check evidence/30/check_performance.py",
           "exit": 0
+        },
+        {
+          "cmd": "cd docs/execution/dashboard/ranges && python -m unittest -v test_lab",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.30.check_performance",
+          "exit": 0
         }
       ],
       "evidence": [
+        "docs/execution/dashboard/ranges/results.json",
         "evidence/30/REPORT.md",
         "evidence/30/admission/",
         "evidence/30/artifact/",

@@ -12,6 +12,8 @@ Continue in [FOCUS Ad Astra 6.3](https://github.com/JaredVogler2/FOCUS_Ad_Astra6
 
 ### Stage 30 in progress on December 13
 
+The [date-range measurements](../../../README.md#performance-reporting-and-the-dashboard) cover a team shift, building day and week, position and building quarters and 400 custom days. All 12 checks passed on the [SQLite prototype](dashboard/ranges/README.md). Warm medians ranged from 0.126 to 156.623 ms over these scopes. Application grading and browser timing remain separate.
+
 [Technical README](../../../README.md#technical-optimization-and-performance) compares the SQL and browser runs, file-backed planning, storage, scheduling and historical reporting. The [application guide](../../README.md#technical-optimization-and-performance) includes a [receipt check](../../evidence/30/check_performance.py). A fresh 4,688-job repeat matched both plan hashes and all five reporting cases matched the reference. All 67 selected tests passed.
 
 [Released-work replay](../../evidence/30/staggered/50/replay.json) verified 214,697 jobs across 50 aircraft. The [executable plan](../../evidence/30/staggered/50/executable.json) passed FINAL with complete inventory and zero violations or required skips. Input promotion and replay consumed 1,933.050 of 2,609.991 seconds through executable validation. Rust performed 215,268 start sweeps. The 900-second target was missed before scheduling. Forecast validation, SQL publication and display at this density remain open.

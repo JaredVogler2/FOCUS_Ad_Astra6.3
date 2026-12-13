@@ -163,6 +163,17 @@ def check_comparisons():
                 f"400-day repeat {case['wall_ns'] / 1e9:.3f} s, {other:.3f} s outside generation, "
                 f"peak {case['peak_kib']:,} KiB"
             )
+    lab = EVIDENCE.parent / "docs/execution/dashboard/ranges/results.json"
+    recorded = json.loads(lab.read_text(encoding="utf-8"))
+    assert recorded["synthetic"]
+    for name in ("shift", "day", "week", "position", "quarter", "custom_400"):
+        query = recorded["queries"][name]
+        warm = query["warm"]
+        assert warm["n"] == 20 and query["reference_rows_checked"] > 0
+        print(
+            f"SQLite {name} median {warm['median_us'] / 1000:.3f} ms, "
+            f"p95 {warm['p95_us'] / 1000:.3f} ms, peak {query['peak_process_kib']:,} KiB"
+        )
     ui = load("27/check_workflows")
     assert ui["failed"] == 0
     times = [c["elapsed_ms"] for c in ui["checks"]]

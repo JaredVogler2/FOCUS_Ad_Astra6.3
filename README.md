@@ -88,7 +88,7 @@ Both file-backed runs passed independent executable validation with zero violati
 - **Upper-volume stress test.** On 50 aircraft with 4,500 baseline and 3,000 rework jobs each, the [validated executable](focus-app/evidence/30/decoder/README.md#executable-final) assigned 90,456 jobs to 2,835 people, preserved 179,544 blocked and counted 105,000 complete. All required checks ran with zero violations. Forty finish dates and costs remained unknown. Peak scheduler memory reached 5,962 MiB. The [sealed run timed out](focus-app/evidence/30/production/50/python.aa2143e.failure.json) during forecast at 7,000 s.
 - **Intermediate check.** [Five aircraft with 37,500 jobs](focus-app/evidence/30/REPORT.md#five-aircraft-at-full-density) passed both independent validations in 860.984 s. Publication and display would still have to fit within the deadline.
 
-**Next measurement.** Profile snapshot writes and replay together on the same released cut. Preserve every row, hash and independent check. Then repeat the 50-aircraft SQL test at released-work density through authenticated display, including recovery. A faster scheduler alone cannot bring the measured input path under 900 seconds.
+**Next measurement.** Time page preparation, writes, synchronization and verification separately on the same released cut. The [28-page trial](focus-app/evidence/30/page_speed/README.md) reduced median writer preparation CPU from 105.970 to 82.938 ms on a fleet sample. It excluded disk writes. Preserve every row, hash and independent check. Then repeat the 50-aircraft SQL test at released-work density through authenticated display, including recovery. A faster scheduler alone cannot bring the measured input path under 900 seconds.
 
 ### Optimizations and measured effects
 
@@ -124,7 +124,20 @@ The [storage design](focus-app/docs/execution/PERFORMANCE.md#graph-references-in
 
 The 400-day report used **92.3% less peak memory** and spent 5.104 s outside row generation, including result verification. The four-year summary used less memory but took longer. A [later run](focus-app/evidence/30/readme/range.json) reproduced the 400-day results in 19.427 s with a 42,876 KiB peak. This separate observation includes row generation.
 
-In a [six-aircraft dashboard trial](focus-app/evidence/27/REPORT.md), all 220 Chromium navigations passed. Median time from navigation to a ready view was **117 ms**, with **306 ms at the 95th percentile**. This excludes login, browser launch and the planning run.
+**Interactive date ranges.** A [separate SQLite prototype](focus-app/docs/execution/dashboard/ranges/README.md#recorded-query-performance) read indexed summaries by building, position or team and production date. It kept a consistent revision across windows of up to 400 days. Summary requests avoided loading job details. These measurements include simulated access checks, SQL, pooling and serialization. They exclude grading, network traffic and rendering.
+
+| Scope and range | Median of 20 warm reads | 95th percentile | Peak process memory |
+| --- | ---: | ---: | ---: |
+| Team shift | 0.126 ms | 0.429 ms | 15,104 KiB |
+| Building day | 0.528 ms | 0.828 ms | 15,104 KiB |
+| Building week | 2.478 ms | 3.324 ms | 15,104 KiB |
+| Position 2 quarter | 9.833 ms | 12.574 ms | 15,488 KiB |
+| Building quarter | 33.421 ms | 44.844 ms | 15,792 KiB |
+| Building custom 400 days | 156.623 ms | 391.590 ms | 19,988 KiB |
+
+A separate sequence of [1,000 mixed queries](focus-app/docs/execution/dashboard/ranges/results.json) peaked at 23,808 KiB. Production still needs scoped queries against the application database and verified team-to-position and building assignments.
+
+**Browser rendering.** In a [six-aircraft dashboard trial](focus-app/evidence/27/REPORT.md), all 220 Chromium navigations passed. Median time from navigation to a ready view was **117 ms**, with **306 ms at the 95th percentile**. This excludes login, browser launch and the planning run.
 
 ### Test limits and reproduction
 
@@ -164,8 +177,6 @@ Two [fixture benchmarks](focus-app/evidence/20/fixture_speed/README.md) reduced 
 A [standalone compression test](focus-app/evidence/20/sections/README.md) reconstructed a 114.25 MB aircraft section from 7.16 MB. The isolated reader peaked at 78,252 KiB. Serial processing of 50 similar sections could consume the entire 900-second allowance. This format remains experimental.
 
 [Fleet observation replay](focus-app/evidence/21/fleet/README.md) tracked all 14 units on 12 aircraft during the first shift. The final repeat admitted zero duplicate credits. [Snapshot replay](focus-app/evidence/20/replay_optimization/README.md) on one 7,500-job aircraft fell from 26.69 to 13.46 seconds and peak memory dropped by about 120 MiB. [Hashing 20,000 synthetic assignments](focus-app/evidence/20/candidate_hash/README.md) used 49,260 KiB at peak, down from 214,876 KiB. These isolated measurements exclude full-fleet scheduling and display.
-
-A [separate historical query trial](focus-app/docs/execution/dashboard/ranges/README.md) covers four years of synthetic data. It measures pooled counts, query time, scoped access and memory independently of scheduling and rendering.
 
 [Position ownership](focus-app/evidence/22/ownership/README.md) reconciled jobs split across stations and a mid-shift transfer using synthetic assignments. A [four-year worker](focus-app/evidence/22/long_range/README.md) covered 140,256 team-shifts in four windows with 40,032 KiB peak process memory. The [direct encoding experiment](focus-app/evidence/20/direct/README.md) recovered all 114,237,609 bytes from a 6,766,576-byte representation on one aircraft. All three remain isolated experiments.
 

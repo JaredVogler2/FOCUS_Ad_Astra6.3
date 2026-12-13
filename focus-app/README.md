@@ -285,7 +285,7 @@ python -m evidence.22.range.trial --check
 python -m evidence.26.fleet.compare evidence/26/fleet/results
 ```
 
-The [performance check](evidence/30/check_performance.py) reconciles the released inventory by station, compares completed intervals across checkpoints and verifies that the stress timeout preserved the prior executable result. It also recalculates SQL-to-browser times, scheduler shares, snapshot sizes, crew-search timings, report memory and UI percentiles. Independent validation of a plan requires the sealed inputs and the [validator](#recheck-a-schedule-independently).
+The [performance check](evidence/30/check_performance.py) reconciles the released inventory by station, compares completed intervals across checkpoints and verifies that the stress timeout preserved the prior executable result. It also recalculates SQL-to-browser times, scheduler shares, snapshot sizes, crew-search timings, report memory, date-range query timings and UI percentiles. Independent validation of a plan requires the sealed inputs and the [validator](#recheck-a-schedule-independently).
 
 | Question | How to read the evidence |
 | --- | --- |
@@ -308,6 +308,7 @@ The [reporting repeat](evidence/30/readme/range.json) matched the reference for 
 
 - For the fleet and SQL studies, follow [the reproduction steps](evidence/30/staggered/README.md#reproduce). The file-backed benchmark ends before publication. The SQL suite uses a disposable local SQL Server 2022 instance and Chromium. Choose `--workload staggered` for released orders. Its default workload includes all lifetime jobs.
 - For [Rust comparisons](docs/execution/NATIVE_DECISION.md#reproduction), record which engine ran, its frame and sweep counts, and the decision hashes for both purposes. A native request can fall back to Python. The SQL pipeline uses Python.
+- For the [SQLite range prototype](docs/execution/dashboard/ranges/README.md#reproduce), compare the same scope, revision and dates. Save new measurements separately to keep the original result available.
 - For [performance over time](evidence/22/range/README.md), compare exact minutes, response hashes and process peaks for the same range and team scope. Separate synthetic row generation, SQL retrieval and browser rendering from aggregation.
 
 When the next fleet run finishes, retain the receipt, revision, hardware, release counts, search settings, skipped checks, failure reasons and clock boundaries. Update the [main comparison](../README.md#technical-optimization-and-performance) and [stage report](evidence/30/REPORT.md) together. Keep failed trials available for comparison.
