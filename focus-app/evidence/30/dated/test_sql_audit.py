@@ -12,6 +12,8 @@ from focus.codec import content_sha256
 audit = import_module("evidence.30.dated.sql_audit")
 HERE = Path(__file__).resolve().parent
 BASELINE = HERE / "pipeline/50/python.json"
+REPEAT = HERE / "pipeline-repeat/50/python.json"
+NATIVE = HERE / "pipeline-native/50/native.json"
 
 
 def test_size_and_suite_are_explicit():
@@ -46,7 +48,7 @@ def test_three_distinct_display_cycles():
 
 
 def test_compare_after_changes():
-    before, after = audit.audit(BASELINE, HERE / "pipeline-repeat/50/python.json")["runs"]
+    before, after = audit.audit(BASELINE, REPEAT)["runs"]
     assert before["commit"] != after["commit"]
     assert not before["dirty"] and not after["dirty"]
     assert after["on_time"]
@@ -59,6 +61,51 @@ def test_compare_after_changes():
     for s in after["samples"]:
         assert s["rows"] == 50 and not s["flags"]
         assert s["window_flags"] == ["ACQUISITION_CLOCK_MISMATCH"]
+
+
+def test_native_sql_matches_python_and_file_decisions():
+    comparison = audit.audit(REPEAT, NATIVE)
+    previous, native = comparison["runs"]
+    assert native["commit"].startswith("3602dcf") and native["commit"] != previous["commit"]
+    assert native["on_time"] and not native["dirty"]
+    assert (comparison["goals"], comparison["units"]) == (92, 1074)
+    assert [s["recovered"] for s in native["samples"]] == [False, True, False]
+    assert [s["display_seconds"] for s in native["samples"]] == [
+        Decimal("196.005886"),
+        Decimal("201.172510"),
+        Decimal("239.011332"),
+    ]
+    doc = json.loads(NATIVE.read_bytes())
+    assert doc["engine"]["used"] == doc["engine"]["requested"] == "native"
+    assert doc["engine"]["protocol"] == 3
+    assert doc["pipeline_revision"] == 3
+    assert doc["runtime_limit_seconds_per_sample"] == 900
+    for summary, sample in zip(native["samples"], doc["samples"], strict=True):
+        assert summary["rows"] == 50 and summary["within_target"] and summary["by_shift"]
+        assert not summary["flags"] and summary["window_flags"] == ["ACQUISITION_CLOCK_MISMATCH"]
+        assert sample["paired_input_reuse"] is True
+        for purpose, calls in (("EXECUTABLE", 5939), ("FORECAST", 7879)):
+            assert sample["acceleration"]["sweeps"][purpose]["rust"] == calls
+            assert len(sample["validation"][purpose]) == 4
+        frames = sample["acceleration"]["frames"]
+        assert frames["json"] == 38495 and frames["python_json"] == 0
+        assert frames["encode"] == frames["restore"] == 0
+
+
+@pytest.mark.parametrize("change", ["sweeps", "paired", "dispatch"])
+def test_native_archive_requires_consistent_execution_evidence(tmp_path, change):
+    doc = json.loads(NATIVE.read_bytes())
+    sample = doc["samples"][1]
+    if change == "sweeps":
+        sample["acceleration"]["sweeps"]["FORECAST"]["rust"] = 0
+    elif change == "paired":
+        sample["paired_input_reuse"] = False
+    else:
+        sample["acceleration"]["frames"]["json"] = 0
+    path = tmp_path / "native.json"
+    path.write_text(json.dumps(doc))
+    with pytest.raises(ValueError, match="BENCHMARK_INVALID"):
+        audit.audit(path)
 
 
 def test_copies_are_not_independent_trials():

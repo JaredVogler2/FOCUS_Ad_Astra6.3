@@ -1,0 +1,30 @@
+# Team-shift score calibration
+
+**Keep D-27 in demonstration use with the current weights and bands.** All evidence is synthetic. No grading policy changed. The samples have too little variation to select new thresholds or judge crews.
+
+## What the receipts show
+
+The [scoring rule](../../focus/performance/score.py) compares verified work with the frozen executable goal, accounting for approved additions and relief. Attainment carries 80% and plan adherence 20%. The rule deducts the out-of-sequence charge once. Periods pool standard person-minutes before scoring and rounding. Neutral and unknown shifts receive no numeric grade.
+
+| Measure | [Stored demonstration](../../evidence/30/scoring_lab/calibration/calibration.json) | [Two-day simulation](../../evidence/30/scoring_lab/calibration-sim/calibration.json) |
+|---|---|---|
+| Team-shifts | 3 total, 2 scored, 1 unknown | 42 total, 18 scored, 24 neutral |
+| Scores and saturation | 0.0–49.0, neither at 100 | 0.0–100.0, 12 of 18 at 100 (66.7%) |
+| Pooled shift scores | Shift 1 unknown due to incomplete coverage | Shifts 1, 2 and 3 scored 81.7, 77.3 and 88.1 respectively, each across 14 records |
+| Plans finalized after shift start | 0 of 3 | 0 of 42 |
+| Obligated minutes already done before shift | 0% | 90/451 (19.96%) |
+| Team-weeks with scores | 2 of 3 | 5 of 7 |
+
+**Extra work.** Six attainment weights from 0.50 through 1.00 in steps of 0.10 produced the same score range and count at 100 within each sample. Both recorded zero possible substitution of credited extra work for unexplained misses, including MUST work. The share of credited extra minutes was undefined because that denominator was zero. These runs cannot distinguish the weights.
+
+**Bands.** The [demo thresholds](../../fixtures/policies/grading-demo-v1.json) of 90/80/70/60 yielded two As, one C, one D and one F across the five scored simulated team-weeks. Testing 98/95/90/80 yielded two As and three Fs. Both stored scores were Fs under either set. Neither sample contained consecutive team-weeks or paired supervisor ratings. Stability and agreement remain unknown.
+
+## Evidence needed for a decision
+
+The [axiom checks](../../evidence/30/scoring_lab/axioms/axioms.json) tested 11 properties on 42 inputs per variant. SC0 and ten others passed. The [reduced ten-aircraft run](../../evidence/30/scoring_lab/reduced-smoke/first.json) and [replay](../../evidence/30/scoring_lab/reduced-smoke/replay.json) produced identical database hashes and nine matching plan decisions. Each covered 117 team-shifts and 156 frozen units. Three behavior checks fell short. [Only SG1 has results](../../evidence/30/scoring_lab/DECISION_REPORT.md). The [50-aircraft, 14-day calibration](../../../prompts/30_SIMULATION_SCALE_PERFORMANCE.md#L335), controlled comparisons and confirmation on a reserved fleet remain open.
+
+For [DEC-23](../../../docs/reference/15_SCORING_POLICY_DECISION.md#L533), test both band sets in a [blinded pilot](../../../docs/reference/16_SCORING_LAB_TESTING_GUIDE.md#L405) over at least four weeks. Collect at least 150 team-week ratings, at least 20 per grade, with scores hidden. Seek at most 5% week-to-week grade changes and at least 90% agreement within one grade before proposing a change.
+
+## Measurement context
+
+Both calibrations used a 20-minute lead and `grading-demo-v1` at `59d0a958` with local changes and different source fingerprints. The stored cut was October 26, 2026. The simulation used three aircraft, six production teams plus QA and seed 3. The axiom and replay receipts used `38c7ef23` with local changes. The three-day replay used fleet seed 101 and run seed 20261101. Both simulations used 16 baseline and 8 rework tasks per aircraft with zero search moves or repairs. All receipts report Linux, Python 3.12.14, Xeon Platinum 8573C, 4 vCPUs and 16 GiB RAM. [Reproduction commands](../../evidence/30/scoring_lab/README.md#reproduction) cover these reduced checks.

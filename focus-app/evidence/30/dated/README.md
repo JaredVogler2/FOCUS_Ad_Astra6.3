@@ -1,6 +1,6 @@
 # Through delivery with eTRAC dates
 
-Open [the complete released fleet](https://focus-ad-astra.vercel.app/#fleet) to inspect the 50 aircraft, station dates, pricing and processing time. Use [the reduced example](https://focus-ad-astra.vercel.app/#forecast) to trace a kit to a successor and compare six SQL cycles. All runs in this directory are synthetic.
+Open [the complete released fleet](https://focus-ad-astra.vercel.app/#fleet) to inspect the 50 aircraft, station dates, pricing and processing time. Use [the reduced example](https://focus-ad-astra.vercel.app/#forecast) to trace a kit to a successor and compare SQL cycles. All runs in this directory are synthetic.
 
 ## What the schedule assumes
 
@@ -80,6 +80,32 @@ python -m evidence.30.dated.sql_audit evidence/30/dated/pipeline/50/python.json 
 In the second trial, snapshot storage used **59.373, 39.003 and 38.126 seconds** inside acquisition. Its largest individual insert was the roster pool table in each sample. The writer assembled and submitted 90,514 rows in ten bounded JSON batches (26,479,962 bytes before driver quoting), taking **21.526, 13.143 and 12.545 seconds**. These figures include encoding, type checks and database calls. They are already part of storage time. [Recalculate](../check_performance.py) from the archived receipts. Job count alone is a poor estimate of roster size.
 
 If the disposable SQL source process is interrupted, the [benchmark runner](../../../tools/benchmark_cycle.py) now keeps its last completed acquisition step and measured intervals under `progress`. A private file is replaced after each step and removed with the worker directory. The parent accepts only nonnegative integer durations for consecutive known steps within observed elapsed time. `replica_released_jobs` describes the verified upstream test population. It cannot certify admission. An interrupted measurement has no valid plan, cost, release authorization or timing credit. This diagnostic is available on subsequent runs.
+
+### SQL trial with Rust and verified input reuse
+
+The [third reduced trial](pipeline-native/50/native.md) at `3602dcf` reached the authorized manager display in **196.006 to 239.011 seconds**. All three cycles met the 900-second target before shift start. This measures **3,040 released jobs** across 50 aircraft. The [full-density SQL trials](#sql-deadline-at-full-density) have a much larger inventory.
+
+| Seconds | Cold | Recovered | Warm |
+| --- | ---: | ---: | ---: |
+| Earlier of first pull or cut to authorized display | **196.006** | **201.173** | **239.011** |
+| Change from second trial | −120.943 | −61.252 | −26.109 |
+| Query and admit | 58.460 | 61.219 | 79.731 |
+| Schedule both plans | 37.777 | 36.256 | 45.076 |
+| Validate both plans | 25.301 | 24.569 | 27.813 |
+| Stage and check stored plans | 44.334 | 47.477 | 54.248 |
+| Scheduling share of elapsed time | 19.3% | 18.0% | 18.9% |
+
+The [receipt](pipeline-native/50/native.json) records 5,939 Rust start searches for the executable plan and 7,879 for the forecast in each cycle. The source worker used Rust for 38,495 JSON encodings with zero fallbacks on that path. It packed no dictionaries. Python selected crews, booked work and checked the plans independently. The [paired worker](../../../focus/orchestration.py) ran scheduling and validation in the same process for each plan. Each step took a separate lease. Before reuse, [SQL checked the compressed snapshot hash](../../../focus/data/snapshot_store.py). The table separates their time at the start of validation.
+
+Query and admission took longer than both scheduling steps combined in every sample. Snapshot storage accounted for 34.279, 35.592 and 50.516 seconds within acquisition. Process peaks reached 764 MiB for source, 415 MiB for scheduling and 645 MiB for staging. The display clock includes work omitted from the selected rows, including the 4.384-second interrupted signer during recovery. The SQL clock warning persisted in all three cycles. Changes to the code, process layout and shared host load prevent attributing the elapsed time differences to Rust alone.
+
+The offline audit matched all six plan decisions to the file study and reconciled 24 validation receipts with zero violations and zero required skips. Each executable plan froze 1,074 units across 92 goals. Each manager display verified 50 rows. The interrupted run resumed after durable acceptance. A subsequent replay with the same key preserved the evidence. Each cycle used a fresh scope at the same cut, so prior assignments were absent. The trial used full planning, zero improvement moves and the optional solver disabled. It does not establish a minimum cost or measure a live deployment.
+
+```sh
+python -m evidence.30.dated.sql_audit evidence/30/dated/pipeline-repeat/50/python.json evidence/30/dated/pipeline-native/50/native.json
+python -m evidence.30.check_performance
+python -m pytest -q evidence/30/dated/test_sql_audit.py
+```
 
 ## Published one-aircraft control
 
@@ -214,5 +240,7 @@ Use the [disposable SQL prerequisites](../../../docs/execution/SYNTHETIC_DEVELOP
     --engine python --solver off --max-moves 0 --runtime-limit 2400 --out /tmp/dated-demo-sql
 )
 ```
+
+To repeat the reduced native study, keep `--workload dated-demo --sizes 50`, install the protocol-3 wheel, and use `--engine native --runtime-limit 900 --out /tmp/dated-demo-native`. Check the archived operation counters to confirm native execution.
 
 For the one-aircraft SQL control use `--workload dated --sizes 1`. To reproduce the full-volume deadline test, substitute `--workload dated --sizes 50` and `--runtime-limit 900` and choose a fresh output directory. For the third attempt select `--engine native` with the wheel installed. A longer diagnostic timeout never changes the 900-second acceptance target.

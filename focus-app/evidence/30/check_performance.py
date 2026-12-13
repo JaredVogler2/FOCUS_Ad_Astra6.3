@@ -114,7 +114,9 @@ def check_completed_fleet(checkpoint, replay, profile="staggered"):
         assert plan["required_skips"] == plan["violations"] == 0
         counts = plan["disposition_counts"]
         assert sum(counts.values()) == run["fleet_counts"]["all_jobs"]
-        assert sum(plan["objective"]["unplanned_open_jobs_by_reason"].values()) == counts.get("BLOCKED", 0)
+        assert sum(plan["objective"]["unplanned_open_jobs_by_reason"].values()) == counts.get(
+            "BLOCKED", 0
+        )
         measured += plan["elapsed_ms"]
         parts = plan["stages_ms"]
         assert (
@@ -159,16 +161,39 @@ def check_display():
         assert run["synthetic"] and run["recovered"] == (name == "repeat")
         elapsed = float(run["timed"]["manager"]["elapsed_seconds"])
         print(f"Reduced 50-aircraft manager display ({name}) {elapsed:.3f} s")
-    for name in (
-        "staggered/pipeline/1",
-        "pipeline-1/1",
-        "dated/pipeline/1",
-        "dated/pipeline/50",
-        "dated/pipeline-repeat/50",
+    for name, engine in (
+        ("staggered/pipeline/1", "python"),
+        ("pipeline-1/1", "python"),
+        ("dated/pipeline/1", "python"),
+        ("dated/pipeline/50", "python"),
+        ("dated/pipeline-repeat/50", "python"),
+        ("dated/pipeline-native/50", "native"),
     ):
-        report = read_receipt(HERE / name / "python.json")
-        assert report["synthetic"]
+        report = read_receipt(HERE / name / f"{engine}.json")
+        assert report["synthetic"] and report["engine"]["used"] == engine
         assert len({s["decision_digest"] for s in report["samples"]}) == 1
+        if report["fleet"] == "dated-demo_50":
+            reference = load("30/dated/reduced")
+            for sample in report["samples"]:
+                for purpose in ("executable", "forecast"):
+                    plan = sample["receipts"][f"schedule_{purpose}"]
+                    assert plan["decision_digest"] == reference[purpose]["decision_digest"]
+                    assert plan["dispositions"] == reference[purpose]["dispositions"]
+        if engine == "native":
+            assert report["pipeline_revision"] == 3 and report["all_displays_on_time"]
+            assert not report["dirty"] and report["runtime_limit_seconds_per_sample"] == 900
+            calls = report["acceleration"]
+            assert all(
+                s["acceleration"] == calls and s["paired_input_reuse"] for s in report["samples"]
+            )
+            frames, sweeps = calls["frames"], calls["sweeps"]
+            assert frames["json"] == 38495 and frames["python_json"] == 0
+            assert frames["encode"] == frames["restore"] == 0
+            assert sweeps["EXECUTABLE"]["rust"] == 5939 and sweeps["FORECAST"]["rust"] == 7879
+            print(
+                f"Each native sample used {frames['json']:,} Rust encodings and "
+                f"{sweeps['EXECUTABLE']['rust']:,} executable / {sweeps['FORECAST']['rust']:,} forecast sweeps"
+            )
         for label, sample in zip(report["sample_order"], report["samples"], strict=True):
             elapsed = float(sample["engineering"]["elapsed_seconds"])
             schedule_ms = sum(
@@ -196,9 +221,47 @@ def check_display():
                 f"{elapsed:.3f} s to display, scheduling {schedule_ms / 1000:.3f} s "
                 f"({schedule_ms / 1000 / elapsed:.1%})"
             )
+            if engine == "native":
+                wall = {k: t["wall_ms"] / 1000 for k, t in sample["timings"].items()}
+                validation = wall["validate_executable"] + wall["validate_forecast"]
+                staging = wall["stage_readback_executable"] + wall["stage_readback_forecast"]
+                print(
+                    f"Query and admit {wall['acquire_admit']:.3f} s, "
+                    f"validation {validation:.3f} s, staging and readback {staging:.3f} s, "
+                    f"interrupted signer {wall.get('interrupted_signer', 0):.3f} s"
+                )
 
 
 def check_new_components():
+    admission = load("30/admission_next/results")
+    assert admission["facts"]["jobs"] == 4688 and admission["facts"]["gaps"] == 30733
+    dense = load("30/dense_next/paired")
+    assert (dense["wire_bytes"], dense["logical_bytes"]) == (6153487, 93428577)
+    for mode, other in (("control", "control"), ("trial", "candidate")):
+        samples = admission["samples"][mode]
+        assert len(samples) == len(dense["pairs"]) == 6
+        cpu = median(row["cpu_ns"] for row in samples)
+        assert cpu == admission["medians"][mode]["cpu_ns"]
+        read_cpu = median(pair[other]["cpu_ns"] for pair in dense["pairs"]) / 1e6
+        assert round(read_cpu, 3) == dense["median_ms"][other]["cpu"]
+        print(f"{mode} admission {cpu / 1e6:,.3f} ms, dense verification {read_cpu:,.3f} ms")
+
+    candidate = load("30/candidate_next/paired")
+    assert candidate["max_moves"] == 0 and candidate["solver"] is False
+    assert candidate["fleet"]["all_jobs"] == 4688
+    assert {test["purpose"] for test in candidate["measurements"]} == {"EXECUTABLE", "FORECAST"}
+    for test in candidate["measurements"]:
+        record = test["record"]
+        assert record["checks"]["E_INVENTORY"] == candidate["fleet"]["all_jobs"]
+        assert record["violations"] == record["required_skips"] == 0
+        assert len(test["pairs"]) == 2
+        savings = []
+        for pair in test["pairs"]:
+            trial, original = sorted(pair, key=lambda t: t["control"])
+            assert trial["control"] is False and original["control"] is True
+            savings.append(1 - trial["cpu_ms"] / original["cpu_ms"])
+        print(f"{test['purpose']} solve CPU saving {min(savings):.1%} to {max(savings):.1%}")
+
     for file in ("results", "gaps"):
         run = load(f"30/ingest_next/{file}")
         assert run["synthetic"] and run["jobs"] == 4688
