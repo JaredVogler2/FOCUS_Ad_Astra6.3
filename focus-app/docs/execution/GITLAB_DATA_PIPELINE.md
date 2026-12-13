@@ -6,6 +6,14 @@
 
 The owner expressed a preference for GitLab and Python packages on December 12. We interpreted “mymssql” as `pymssql`, the SQL Server package already supported by [stage 04](../../../prompts/04_SQL_SERVER_PERSISTENCE.md#L69). This is a proposed deployment profile. No workplace connection, CI job or change to application dependencies has been made.
 
+## Released jobs at each pre-shift cut
+
+The owner reports that jobs usually first appear roughly one month before their own station loads. That lead varies. Use the complete [released master inventory](../../queries/source_inputs/master_task_list.sql) for the cut, with its completed anchors on open lines. Derive the fleet from work in progress. Preserve earlier unfinished work and future station rows even if actual lead time differs from 30 days. The [synthetic release experiment](../../evidence/30/staggered/README.md) uses a configurable lead for generation only.
+
+Keep actual source arrival, the resolved load of the aircraft’s station, and job availability separate. In particular, a refreshed LOAD_TIMESTAMP documents a pull. It cannot replace CS_OP_LOAD or establish the first release of an order. Use the producer history for first observation. Resolve every dependency against this cut on the same aircraft. A PNET row is a model rule and cannot add a job. Include rework and linked facts when written. Retain the accepted shift baseline when later work appears.
+
+During the shift, process additions, corrections, deletions and reopenings as observations. Reconcile the next full cut, including the active station calendar generation, against the producer’s coverage. Record any gap. Confirm whether the live load field is a working date or an exact time before production use. The current date-only test applies site-local midnight.
+
 ## Model-level job dependencies
 
 The upstream producer can [export and audit a full PNET query](../../evidence/30/pnet_export/README.md) with Python and `teradatasql` or ingest JSON Lines. Map approved source columns explicitly. The simplified input takes model strings `8`, `9` and `10` and expands the model to both endpoints. The full projection keeps separate endpoint effectivity. For example, a hard `FINISH <= START` pair with zero lag permits B to start exactly when A finishes. A signed offset applies to that boundary. Supply lag and enforcement from the source or from an explicit, reviewed profile when the fields are absent. Never infer that every row is mandatory.

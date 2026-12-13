@@ -294,8 +294,13 @@ def validate_receipt(receipt: dict) -> None:
             and _integer(counts["open_jobs"])
             and counts["open_jobs"] <= counts["all_jobs"]
         )
-        _require(("release_window" in receipt) == (receipt["suite"] == "staggered"))
-        if receipt["suite"] == "staggered":
+        staggered = receipt["suite"] == "staggered" or (
+            receipt["suite"] == "pipeline" and receipt["fleet"] == f"staggered_{counts['aircraft']}"
+        )
+        if receipt["suite"] == "pipeline" and not staggered:
+            _require(receipt["fleet"] == f"production_{counts['aircraft']}")
+        _require(("release_window" in receipt) == staggered)
+        if staggered:
             from focus.simulation.release_window import validate_window
 
             validate_window(receipt)
@@ -359,7 +364,11 @@ def _metrics(before, after, prefix, diffs):
 
 
 def _engine_signature(doc):
-    engines = [doc["engine"]] + [doc["purposes"][k]["engine"] for k in PURPOSES if "purposes" in doc]
+    engines = [doc["engine"]] + [
+        doc["purposes"][k]["engine"]
+        for k in PURPOSES
+        if "purposes" in doc and doc["suite"] != "pipeline"
+    ]
     frames = doc.get("acceleration", {}).get("frames", {})
     return (
         [(x.get("used"), x.get("protocol")) for x in engines],
@@ -477,7 +486,7 @@ def _report(doc):
     for name, value in doc["stages_ms"].items():
         values = [str(v) if v is not None else "Unmeasured" for v in (value, second.get(name))]
         lines.append(f"| {name} | {' | '.join(values)} |")
-    if doc["suite"] == "staggered":
+    if "release_window" in doc:
         w = doc["release_window"]
         lines.extend(
             [

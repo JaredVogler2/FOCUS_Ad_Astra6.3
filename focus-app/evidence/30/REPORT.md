@@ -8,6 +8,8 @@ The goal is 50 aircraft with all released work at each cut, from the earlier of 
 
 The [staggered source and scheduler experiment](staggered/README.md) follows D-39. Only source-visible jobs enter the plan. A future control-station load limits when a job can start. Unfinished work carries forward. The 325,000–375,000 lifetime volume remains an upper-volume stress case.
 
+The [released-work measurement](staggered/README.md#full-50-aircraft-pre-shift-timing) already exceeds 900 seconds before scheduling on the 214,697-job file-backed source. A [single-aircraft SQL and Chromium test](staggered/pipeline/1/python.md) reached display in 289.679–367.088 seconds for 4,688 jobs, including a recovery case. The profiles, coverage and limitations are recorded separately. [Fixture seal](fixture_seal/README.md) and [source decoding](fixture_decode/README.md) trials target repeated verification costs in the synthetic journal.
+
 ## Latest full-density result
 
 The [sealed executable checkpoint](production/50/executable.json) passed on all 375,000 jobs with zero violations and zero required skips. The decision digest agreed with the separate diagnostic. The measured 4,458.811 seconds to FINAL exceeds the 900-second target before publication. The independent [forecast diagnostic](decoder/README.md#economic-forecast-pass) reached the end of both placement passes and stopped at its two-hour limit before FINAL.
@@ -183,7 +185,7 @@ python -m pytest tests/integration/test_fleet_simulation.py tests/scoring_lab -q
 )
 ```
 
-These limited search settings isolate the cost of computing a feasible plan, verifying it and publishing it. They leave economic optimization quality and the final production budget open. The Python engine is the reference. The optional native engine has no installed implementation here. The CLI records fallback explicitly. The optional order proposer requires OR-Tools. A missing solver is recorded and cannot alter the baseline.
+These limited search settings isolate the cost of computing a feasible plan, verifying it and publishing it. They leave economic optimization quality and the final production budget open. The Python engine is the reference. The [optional Rust wheel](../../docs/execution/NATIVE_DECISION.md) accelerates selected operations in explicitly requested synthetic scheduler benchmarks. The SQL pipeline uses Python. The CLI records fallback explicitly. The optional order proposer requires OR-Tools. A missing solver is recorded and cannot alter the baseline.
 
 ## Remaining
 

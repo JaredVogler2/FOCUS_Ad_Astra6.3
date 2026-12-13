@@ -47,6 +47,8 @@ The [closed-shift twin](../../evidence/29/REPORT.md) reconciles across 18 checks
 
 The [full-density admission diagnostic](../../evidence/30/snapshot50/README.md) fits 375,000 jobs into 374.87 MiB with lossless recovery of all 47 blocks. The [scale report](../../evidence/30/REPORT.md) distinguishes this storage result from the earlier 5,000-job pre-shift demonstration.
 
+The [six-shift regression](../../evidence/30/staggered/README.md#six-shifts-with-new-work) used 50 aircraft with reduced order volumes, operational feedback and the 30-calendar-day synthetic lead. It linked 536 performance units and 186 team-shift results to their frozen obligations. The [larger cut](../../evidence/30/staggered/README.md#full-50-aircraft-pre-shift-timing) missed the window before scheduling. Production-scale latency remains the main open performance question.
+
 ## Work still needed
 
 1. Extend the [repair trials](../../evidence/17/REPORT.md) to larger sets of open work. Address the handoff when production is finished and inspection remains open. Keep unsafe commitments visible and never invent progress or qualifications.

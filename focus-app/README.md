@@ -2,7 +2,9 @@
 
 FOCUS is being built to plan all open aircraft work across shared resources before each shift and compare actual work with the accepted plan. [Progress](docs/execution/PROGRESS.md) and the [stage register](docs/execution/STATUS.json) distinguish tested features from planned ones.
 
-[Staggered job release](evidence/30/staggered/README.md) models jobs appearing ahead of each aircraft’s station load. The source determines what exists at the cut. A future load limits the earliest start. The first 50-aircraft synthetic cut includes 214,697 jobs, with 141,750 awaiting station load. New work can change projected finish dates and delivery costs.
+[Staggered job release](evidence/30/staggered/README.md) models jobs appearing ahead of each aircraft’s station load. The source determines what exists at the cut. The [GitLab guide](docs/execution/GITLAB_DATA_PIPELINE.md#released-jobs-at-each-pre-shift-cut) describes how to handle early, late and new work. Aircraft Detail shows released jobs by station at the accepted plan cutoff. A future load limits the earliest start. The first 50-aircraft synthetic cut includes 214,697 jobs, with 141,750 awaiting station load. New work can change projected finish dates and delivery costs.
+
+[Six shifts across 50 aircraft](evidence/30/staggered/README.md#six-shifts-with-new-work) passed 12 independent validations and reconciled 536 frozen performance units at reduced volume. [At full per-aircraft density](evidence/30/staggered/50/admitted.json), the 214,697-job file-backed cut took 22 minutes 26 seconds through promotion alone. The 15-minute objective remains open.
 
 [Upper-volume progress](evidence/30/REPORT.md) covers the 375,000-job stress case. The [sealed executable](evidence/30/production/50/executable.json) passed validation after 74 minutes 19 seconds from first pull. Proving the full schedule, validation and display within 15 minutes remains open. [Optional Rust acceleration](docs/execution/NATIVE_DECISION.md#opt-in-benchmark) is available for synthetic trials. Python is the default.
 

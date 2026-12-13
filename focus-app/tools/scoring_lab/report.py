@@ -32,7 +32,11 @@ def private_path(out):
 
 def plain(data):
     if is_dataclass(data):
-        return {f.name: plain(getattr(data, f.name)) for f in fields(data)}
+        return {
+            f.name: plain(getattr(data, f.name))
+            for f in fields(data)
+            if not f.metadata.get("omit_if_none") or getattr(data, f.name) is not None
+        }
     if isinstance(data, Mapping):
         return {str(k): plain(v) for k, v in data.items()}
     if isinstance(data, (tuple, list)):

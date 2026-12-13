@@ -18,7 +18,7 @@ from __future__ import annotations
 
 from collections import Counter
 from collections.abc import Iterator, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from fractions import Fraction
 from itertools import accumulate
@@ -83,7 +83,8 @@ class FleetSpec:
     late_part_percent: int = 20
     utilization: Fraction = Fraction(9, 10)
     team_count: int | None = None
-    release_lead_days: int | None = None
+    # Historical floor experiments serialize only the original fields by default.
+    release_lead_days: int | None = field(default=None, metadata={"omit_if_none": True})
 
     def __post_init__(self):
         if (
@@ -451,7 +452,7 @@ class FleetSources(FixtureSources):
             self._repair_offsets = tuple(
                 accumulate(spec.profile.split(spec.rework_tasks), initial=spec.baseline_tasks)
             )
-            self._release = self._release_windows()
+            self._release = self._release_windows(self.cut_date)
         self.members_per_shift = _roster(spec, rows, base, self.workload, self.operations, planning)
         if self._refresh:
             # Attendance is unknown at a pre-shift cut. Do not carry the old
@@ -501,7 +502,7 @@ class FleetSources(FixtureSources):
             doc["receipt"]["certified_empty"] = empty
         super().__init__(spec.aircraft, spec.seed, cutoff, _Documents(base_documents, generators))
 
-    def _release_windows(self):
+    def _release_windows(self, day):
         """Release baseline by local date and repairs in four daily cohorts."""
         lead = self.spec.release_lead_days
         result = {}
@@ -510,18 +511,49 @@ class FleetSources(FixtureSources):
             for load in loads:
                 # Every load is a weekday and the four production days fit in one week.
                 elapsed = sum(
-                    (load.weekday() + offset) % 7 < 5
-                    for offset in range(min(7, (self.cut_date - load).days + 1))
+                    (load.weekday() + offset) % 7 < 5 for offset in range(min(7, (day - load).days + 1))
                 )
-                stations.append(((load - self.cut_date).days <= lead, min(4, elapsed)))
+                stations.append(((load - day).days <= lead, min(4, elapsed)))
             result[line] = tuple(stations)
         return result
 
-    def _visible(self, i, task):
-        baseline, days = self._release[task.line][task.position]
+    def _visible(self, i, task, windows):
+        baseline, days = windows[task.line][task.position]
         if not task.rework:
             return baseline
         return (i - self._repair_offsets[task.position]) % 4 < days
+
+    def iter_arrivals(self, after: date, through: date) -> Iterator[tuple[str, dict]]:
+        """Stream new orders and linked rows for a local date interval (after, through].
+
+        The floor replica stamps its own pull clocks. It must never replay an older
+        kit or job when another order on that aircraft becomes visible.
+        """
+        if not self._release or after < self.cut_date or through < after:
+            raise ValueError("INVALID_RELEASE_WINDOW")
+        if through >= _FIRST_DAY + timedelta(days=self.spec.horizon_days):
+            raise ValueError("INSUFFICIENT_SYNTHETIC_HORIZON")
+        if through == after:
+            return
+        prior = self._release_windows(after)
+        current = self._release_windows(through)
+        changed = {line for line in self.aircraft if prior[line] != current[line]}
+        if not changed:
+            return
+
+        def arrived(index, task):
+            return self._visible(index, task, current) and not self._visible(index, task, prior)
+
+        linked = sorted(_GENERATED - {"pnet_dag", "etracs_active"})
+        for line, (code, _) in self.aircraft.items():
+            if line in changed:
+                for i, task in enumerate(self.workload.iter_jobs(line)):
+                    if arrived(i, task):
+                        for name in linked:
+                            for row in self._job_rows(name, i, task, code):
+                                yield name, row
+        for row in self._parts(changed, arrived):
+            yield "etracs_active", row
 
     def inventory_summary(self) -> dict:
         """Count actual source rows at the cut, retaining empty stations and lines."""
@@ -582,7 +614,7 @@ class FleetSources(FixtureSources):
         per_line, extra = divmod(target, len(lines))
         return {line: per_line + (i < extra) for i, line in enumerate(lines) if per_line or i < extra}
 
-    def _parts(self):
+    def _parts(self, lines=None, arrived=None):
         """Group direct shortages by kit. A kit can block many users across lines.
 
         Most exposure is late in the build. A smaller, independent set at other
@@ -591,6 +623,8 @@ class FleetSources(FixtureSources):
         spec = self.spec
         kits = {}
         for line, count in self._shortages.items():
+            if lines is not None and line not in lines:
+                continue
             batch = (line - spec.first_line) // 5
             candidates = [
                 (i, task)
@@ -629,7 +663,10 @@ class FleetSources(FixtureSources):
                     # Same SKU, same delivery day for every affected carrier.
                     day = self.starts[spec.first_line + 5 * batch][task.position]
                 # Consume the original draws even when a job is still hidden.
-                if self._release and not self._visible(i, task):
+                if arrived is not None:
+                    if not arrived(i, task):
+                        continue
+                elif self._release and not self._visible(i, task, self._release):
                     continue
                 # Leave one independent unresolved date per five-line batch.
                 undated = spec.aircraft >= 5 and index == 0 and (line - spec.first_line) % 5 == 0
@@ -661,7 +698,7 @@ class FleetSources(FixtureSources):
         else:
             for line, (code, _) in self.aircraft.items():
                 for i, task in enumerate(self.workload.iter_jobs(line)):
-                    if self._release and not self._visible(i, task):
+                    if self._release and not self._visible(i, task, self._release):
                         continue
                     yield from self._job_rows(name, i, task, code)
 

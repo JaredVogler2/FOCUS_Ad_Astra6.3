@@ -26,16 +26,95 @@ At full per-aircraft density the [Python](1/python.md) and [opt-in Rust](1/nativ
 
 A [separate shift lookup trial](seek.log) compared 12,000 release bounds across 50 lines on 120-day calendars. Median CPU fell from 110.830 to 74.849 ms, using a prefix maximum and binary search to skip shifts already closed. It matched the same shifts, work segments and failures as the linear reference. The probe used a trivial booking callback. [Shared crew search](../free_geometry/README.md) was measured independently.
 
+## New arrivals between shifts
+
+[Two successive pre-shift cuts](../../../tests/integration/test_arriving_successor.py) exercised the same model-9 A → B rule on two lines. Three jobs existed on the first cut. The second B entered on the next cut. On one line A finished after B’s station loaded. On the other line the station load occurred later than A’s finish. Both plans placed each B at the later of these two bounds. A one-minute advance failed the relevant independent check on both lines. Revalidating the first plan against its original source still passed.
+
+On Aircraft Detail, the Station loads table uses only jobs in the viewer’s scope and the accepted cutoff. It counts all released jobs in scope, including completed anchors. Load reached is a time comparison. It does not certify readiness or actual station entry.
+
+## Six shifts with new work
+
+A [reduced 50-aircraft study](simulation/fleet50.json) used 16 baseline orders and eight possible repairs per line, plus defects arising on the simulated floor. Each of six pre-shift cuts ran both plans. The 12 independent FINAL results passed with zero violations and zero required skips. Each purpose used a full solve at the first shift of each day and repair on the other four shifts. All 12 decision digests matched on a second run. This exercise used SQLite for research records, simulated shift clocks and no optional neighborhood or repair moves. It does not measure the publication deadline.
+
+| Shift | Released orders including completions | New baseline | New repair cohort | New floor defects visible | Open | Completed |
+|---|---:|---:|---:|---:|---:|---:|
+| Oct 26 S1 | 750 | 672 | 78 | 0 | 750 | 0 |
+| Oct 26 S2 | 751 | 0 | 0 | 1 | 668 | 83 |
+| Oct 26 S3 | 752 | 0 | 0 | 1 | 658 | 94 |
+| Oct 27 S1 | 785 | 20 | 12 | 1 | 651 | 134 |
+| Oct 27 S2 | 785 | 0 | 0 | 0 | 631 | 154 |
+| Oct 27 S3 | 785 | 0 | 0 | 0 | 606 | 179 |
+
+The [audit](simulation/verify_fleet.py) checked every carried job and completion in both purposes. No completed job reopened. The first cut scheduled 499 jobs and marked 251 blocked. The last cut scheduled 322, marked 203 blocked, deferred 81 and retained 179 verified completions. A known price cannot establish a cost without a finish. The last forecast’s coverage is in the receipt. All projections concern only jobs known at that cut.
+
+The same audit matched all 186 team-shift records against their executable plan and goal identity, including 98 empty obligations. Each of 536 frozen performance units matched the actual results by identifier, phase, aircraft, tier and standard minutes. These were 302 earned, 165 missed and 69 done before their shift. Counts are credit units, which can span segments of a job. These synthetic outcomes cannot establish workforce performance.
+
+[A separate zero-lead study](simulation/observations.json) deliberately exhausted all open work in the first shift. The simulator kept two completed orders, ran two shifts with no active line and resumed on the next written repair. The [release tests](../../../tests/unit/test_floor_releases.py) also cover a received kit, a delayed kit and a change recorded after cutoff. The shared-kit rule belongs to the synthetic generator.
+
+Use a fresh local output path for each run. The static stress profile remains available by omitting `--release-lead-days`. The release count columns distinguish first appearances drawn from the fixture (`released_baseline`, `released_rework`) and defects written during simulated execution (`new_floor_rework`).
+
+```bash
+python -m focus.sim.runner --db /tmp/rolling50q.db --aircraft 50 --days 2 --baseline-tasks 16 --rework-tasks 8 --release-lead-days 30 --horizon-days 70 --max-moves 0 --max-repairs 0 --seed 2601027 > /tmp/rolling50q.json
+PYTHONPATH=. python -B evidence/30/staggered/simulation/verify_fleet.py /tmp/rolling50q.db /tmp/rolling50q.json
+PYTHONPATH=. python -B evidence/30/staggered/simulation/replay.py
+```
+
+## Timed SQL Server and browser runs
+
+The [one-aircraft SQL report](pipeline/1/python.md) and [receipt](pipeline/1/python.json) cover the first 4,688 released jobs at full per-line density. The 1,313 that had reached station load included 188 repairs. The other 3,375 awaited load. A disposable SQL Server 2022 hosted the source and target tables. Each run used new application scope and separate credentials for the roles. A restricted manager loaded the published fleet in Chromium after executable and forecast processing. All three complete runs matched both decision digests and independent validation passed with zero violations and zero required skips. The second run interrupted the signer after durable acceptance and verified an unchanged replay.
+
+| Run | Executable finalized, minutes from cut | Cut to authorized display, seconds |
+|---|---:|---:|
+| Cold | 2.18 | 289.679 |
+| Warm with signer recovery | 2.64 | 291.434 |
+| Warm | 3.43 | 367.088 |
+
+The executable placed 442 jobs and explicitly blocked 4,246. Parts had not arrived for 891 and an unexecutable predecessor held up 3,355. Its finish and delay cost remained unknown. The forecast placed 4,688 conditionally. The cut had a price and a CS744 date. The SQL window records 555 frozen units across 12 goals. Process peaks ranged from 48 MiB for retention to 571 MiB for source. The web worker reached 64 MiB. These are individual Python worker high-water marks and exclude the database server and Chromium children.
+
+All runs used a shared development host with concurrent fleet trials. The isolated study disabled the optional solver and neighborhood moves, and flagged missing cost steering on the executable and a forecast first pass over its internal budget. The SQL Server lease clock uses real UTC, producing a recorded acquisition clock mismatch against the synthetic cut. Display timing uses one monotonic timeline from the earlier of cut or first pull. Upstream connection, pre-seeding and company network timing remain open. The source revision was a development checkout with changes in progress. The executable and forecast decisions matched the independent [fixture CLI](1/python.json). These results cannot establish the 50-aircraft deadline.
+
+## Full 50-aircraft pre-shift timing
+
+The [worker observation](50/acquisition.json) and [completed storage interval](50/stored.json) are from a clean checkout of `9c1b912`, the synthetic 214,697-job profile, opt-in native benchmark and an 8,100,000 KiB address limit. The first seven completed acquisition intervals alone totaled **1,218.701 seconds**, excluding 21.013 seconds of fixture generation. Snapshot storage and projection writes took 515.499 seconds. The 900-second goal was already missed before independent verification, scheduling and display. This is a local file-backed journal, distinct from the one-aircraft SQL experiment. Do not project these times onto a company database. This version refreshed Rust counts only after replay. A subsequent change refreshes counters and elapsed time at each processing step.
+
+The [promoted source receipt](50/admitted.json) recorded **1,345.636 seconds from first pull through promotion**, or 22 minutes 26 seconds. Independent reconstruction, planning, acceptance and display are outside this interval. The high-water mark observed at the checkpoint was 4,252 MiB. The following table includes the remaining acquisition time attributable to promotion and measurement overhead. This shared host also ran a full stress trial, a one-aircraft SQL benchmark and local tests during part of the interval.
+
+| Completed step | Elapsed seconds |
+|---|---:|
+| Capture | 63.140 |
+| Readback | 22.557 |
+| Admission | 212.908 |
+| Snapshot construction | 168.257 |
+| Projection preparation | 148.071 |
+| Source sealing | 88.269 |
+| Snapshot and projection storage | 515.499 |
+| Projection verification | 89.118 |
+| Remaining acquisition time | 37.817 |
+| **Total** | **1,345.636** |
+
 ## Reproduce
 
-Use the project Python environment with the optional prebuilt [protocol 3 wheel](../../../docs/execution/NATIVE_DECISION.md#reproduction) installed for native calls. Each CLI benchmark starts a child with a restricted environment. With the wheel absent a native request records Python fallback. No command below publishes a plan.
+Use the project Python environment with the optional prebuilt [protocol 3 wheel](../../../docs/execution/NATIVE_DECISION.md#reproduction) installed for native calls. Each CLI benchmark starts a child with a restricted environment. With the wheel absent a native request records Python fallback. These commands run the scheduler without publishing a plan.
 
 ```bash
 PYTHONPATH=. python -B evidence/30/staggered/inventory.py
 PYTHONPATH=. python -B evidence/30/staggered/seek.py
 PYTHONPATH=. python -B evidence/30/staggered/solve.py
 python -m focus.cli benchmark --suite staggered --sizes 1 --engine both --solver off --max-moves 0 --out /tmp/staggered-1
-python -m focus.cli benchmark --suite staggered --sizes 50 --engine python --solver off --max-moves 0 --out /tmp/staggered-50
+(ulimit -v 8100000 && python -m focus.cli benchmark --suite staggered --sizes 50 --engine native --solver off --max-moves 0 --runtime-limit 12000 --out /tmp/staggered-50)
+```
+
+For the separate SQL and browser experiment, use a disposable loopback SQL Server 2022 and the project environment with Chromium installed. Only the disposable replica is written. Omitting `--workload staggered` retains the full stress workload.
+
+```bash
+(
+    set -euo pipefail
+    source tools/disposable_sql.sh
+    bash tools/verify_sql_server.sh
+    export FOCUS_CONTRACT_SQL=1
+    python -m focus.cli benchmark --suite pipeline --workload staggered --sizes 1 --engine python --solver off --max-moves 0 --runtime-limit 1200 --out /tmp/releasedsql30
+    FOCUS_SQL_BENCHMARK_RECEIPT=/tmp/releasedsql30/1/python.json python -m pytest -q tests/bench/test_pipeline_suite.py::test_window_measured_to_finalize
+)
 ```
 
 The full staggered 50-aircraft cut still needs end-to-end timing through authorized display. The planning clock and scoring rules are unchanged. No calendar lookahead filter is applied to production rows.

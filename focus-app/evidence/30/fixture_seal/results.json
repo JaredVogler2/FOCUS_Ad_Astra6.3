@@ -1,0 +1,177 @@
+{
+  "address_limit_bytes": 713031680,
+  "aircraft": 1,
+  "base": "9c1b9120c22502853137de0436040b167c4de594",
+  "content_sha": "aa41d16e7f3a9622977eba01054a2fd492ba3c93bea2ae660b294ae758a3ce53",
+  "encoding": "focus-digest-3",
+  "fixture": {
+    "datasets": 46,
+    "gap_bytes": 7975489,
+    "gaps": 31837,
+    "state_bytes": 8101187
+  },
+  "host": {
+    "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "packages": {
+      "Flask": "3.1.3",
+      "Jinja2": "3.1.6",
+      "MarkupSafe": "3.0.4",
+      "PyYAML": "6.0.4",
+      "Pygments": "2.21.0",
+      "Werkzeug": "3.1.9",
+      "blinker": "1.9.0",
+      "click": "8.5.1",
+      "greenlet": "3.5.6",
+      "hypothesis": "6.173.2",
+      "iniconfig": "2.3.1",
+      "itsdangerous": "2.2.0",
+      "ortools": null,
+      "packaging": "26.4",
+      "playwright": "1.66.0",
+      "pluggy": "1.7.0",
+      "pycryptodome": "4.7.0",
+      "pymssql": "2.4.7",
+      "pytest": "9.2.0",
+      "ruff": "0.17.7",
+      "sortedcontainers": "2.4.0",
+      "teradatasql": "20.0.0.76",
+      "tzdata": "2026.6",
+      "waitress": "3.0.2"
+    },
+    "packages_sha": "1a7fcbf8ea90d24dbe90bd4aaa1ce4d9aff8ecc7a57d066c1dcd0c117f9bf15d",
+    "python": "3.12.14",
+    "ram_bytes": 17179869184,
+    "vcpu": 4
+  },
+  "jobs": 7500,
+  "medians": {
+    "control": {
+      "cpu_ns": 661883578.0,
+      "elapsed_ns": 695785728.0
+    },
+    "trial": {
+      "cpu_ns": 282876248.0,
+      "elapsed_ns": 315145950.0
+    }
+  },
+  "pairs": 10,
+  "peak_rss_kib_including_setup": 443360,
+  "projection_sha": "8907ff87fa88190c8414cf8cec370ac7933bbbec9acbc675298cfab944c0eed3",
+  "pythonhashseed": 42,
+  "samples": {
+    "control": [
+      {
+        "cpu_ns": 674481761,
+        "elapsed_ns": 692402461,
+        "reads": 2
+      },
+      {
+        "cpu_ns": 612402010,
+        "elapsed_ns": 678077746,
+        "reads": 2
+      },
+      {
+        "cpu_ns": 867937615,
+        "elapsed_ns": 979639318,
+        "reads": 2
+      },
+      {
+        "cpu_ns": 857947500,
+        "elapsed_ns": 962265222,
+        "reads": 2
+      },
+      {
+        "cpu_ns": 873655341,
+        "elapsed_ns": 924493030,
+        "reads": 2
+      },
+      {
+        "cpu_ns": 649285395,
+        "elapsed_ns": 699168995,
+        "reads": 2
+      },
+      {
+        "cpu_ns": 857416571,
+        "elapsed_ns": 924252747,
+        "reads": 2
+      },
+      {
+        "cpu_ns": 607541298,
+        "elapsed_ns": 668290411,
+        "reads": 2
+      },
+      {
+        "cpu_ns": 590556785,
+        "elapsed_ns": 655842940,
+        "reads": 2
+      },
+      {
+        "cpu_ns": 476546028,
+        "elapsed_ns": 492110265,
+        "reads": 2
+      }
+    ],
+    "trial": [
+      {
+        "cpu_ns": 238563698,
+        "elapsed_ns": 272801113,
+        "reads": 1
+      },
+      {
+        "cpu_ns": 278621504,
+        "elapsed_ns": 413644841,
+        "reads": 1
+      },
+      {
+        "cpu_ns": 303614723,
+        "elapsed_ns": 357927305,
+        "reads": 1
+      },
+      {
+        "cpu_ns": 434009703,
+        "elapsed_ns": 481059326,
+        "reads": 1
+      },
+      {
+        "cpu_ns": 289774715,
+        "elapsed_ns": 317041227,
+        "reads": 1
+      },
+      {
+        "cpu_ns": 247433602,
+        "elapsed_ns": 255870365,
+        "reads": 1
+      },
+      {
+        "cpu_ns": 287130992,
+        "elapsed_ns": 313250673,
+        "reads": 1
+      },
+      {
+        "cpu_ns": 239641447,
+        "elapsed_ns": 259012527,
+        "reads": 1
+      },
+      {
+        "cpu_ns": 365449170,
+        "elapsed_ns": 403521537,
+        "reads": 1
+      },
+      {
+        "cpu_ns": 243269084,
+        "elapsed_ns": 270504954,
+        "reads": 1
+      }
+    ]
+  },
+  "scope": "Fresh run and evidence reads and snapshot seal validation only",
+  "seal_sha": "67346425ee24fbc88d8b13462fa1bb12c739229e5974cc663d886a0af6154bb0",
+  "seed": 2601027,
+  "synthetic": true,
+  "trial_cpu_wins": 10,
+  "trial_sources": {
+    "snapshot_store": "00daf43bb288817af38307dc944bf3541ca7b021bbbb5fba64ee2abc8f686be1",
+    "source_store": "763464078bf07e4e1cbc493034379fd08add9c81554dc0c5d73e3fb176275de3"
+  }
+}

@@ -79,18 +79,44 @@ def reconcile(snapshot, window):
         raise ValueError("RELEASE_CENSUS_MISMATCH")
 
 
+def verify_source(fixture):
+    """Verify the generator against the independent calendar before loading the replica."""
+    window = expected(fixture.size)
+    inventory = fixture.inventory_summary()
+    for actual, want in zip(inventory["lines"], window["lines"], strict=True):
+        groups = [
+            [g["station"], g["load_date"], g["baseline_jobs"], g["rework_jobs"]]
+            for g in actual["stations"]
+        ]
+        if actual["line"] != want["line"] or groups != want["stations"]:
+            raise ValueError("RELEASE_CENSUS_MISMATCH")
+    if (
+        fixture.cutoff != CUTOFF
+        or inventory["all_jobs"] != window["visible_jobs"]
+        or inventory["open_jobs"] != window["visible_jobs"]
+    ):
+        raise ValueError("RELEASE_CENSUS_MISMATCH")
+    return window
+
+
 def validate_window(doc):
     counts = doc["fleet_counts"]
     window = expected(counts["aircraft"])
     if (
         canonical_bytes(window) != canonical_bytes(doc["release_window"])
-        or canonical_bytes(doc["cutoff"]) != canonical_bytes(CUTOFF)
         or counts["all_jobs"] != window["visible_jobs"]
         or counts["open_jobs"] != window["visible_jobs"]
         or doc["fleet"] != f"staggered_{counts['aircraft']}"
-        or any(
-            {item["line"] for item in p["deliveries"]} != {row["line"] for row in window["lines"]}
-            for p in doc["purposes"].values()
-        )
+    ):
+        raise ValueError("BENCHMARK_INVALID")
+    if doc.get("suite") == "pipeline":
+        if any(
+            canonical_bytes(sample["window"]["data_cut_utc"]) != canonical_bytes(CUTOFF)
+            for sample in doc["samples"]
+        ):
+            raise ValueError("BENCHMARK_INVALID")
+    elif canonical_bytes(doc["cutoff"]) != canonical_bytes(CUTOFF) or any(
+        {item["line"] for item in p["deliveries"]} != {row["line"] for row in window["lines"]}
+        for p in doc["purposes"].values()
     ):
         raise ValueError("BENCHMARK_INVALID")

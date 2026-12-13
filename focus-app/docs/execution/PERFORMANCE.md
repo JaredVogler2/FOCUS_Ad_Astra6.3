@@ -2,6 +2,12 @@
 
 The [current report](../../evidence/30/REPORT.md) links measured results, source fingerprints, configurations, hardware and replay instructions. The target is 900 seconds from first pull or cut, whichever comes first, to an authorized view before the shift. Fixture timing includes a different storage path from SQL Server.
 
+## Actual releases and lifetime volume
+
+Run the [released-work experiment](../../evidence/30/staggered/README.md) separately from the upper-volume test. The fixture CLI uses `--suite staggered`. For the isolated SQL Server and browser cycle select `--suite pipeline --workload staggered`. The pipeline benchmark still defaults to the 7,500-job-per-aircraft stress workload. The two sources have distinct identities, censuses and receipts. The synthetic lead is an assumption for baseline jobs only. No time filter changes the live source query.
+
+On the [50-aircraft staggered cut](../../evidence/30/staggered/README.md#full-50-aircraft-pre-shift-timing), the measured steps through local fixture storage alone took 1,218.701 seconds. This misses the 900-second target before optimization. On a [separate SQL Server run](../../evidence/30/staggered/pipeline/1/python.md), 4,688 jobs on one aircraft took 289.679–367.088 seconds to a restricted browser display, with the time-source caveat and limited search described in the report. Future trials should measure source readback, serialization, projection insert and independent verification separately on the same hardware. Preserve every released order and all safety checks.
+
 ## Where time went
 
 The [five-aircraft run](../../evidence/30/production/5/python.json) spent 228.800 seconds acquiring and admitting the synthetic fixture, 126.480 seconds reconstructing the cut, 82.141 seconds in the executable first pass and 342.718 seconds in the forecast first pass. Verification, crew work, projection writes and replay all need attention. The largest remaining test is a complete, shared-resource 50-aircraft SQL run through display. A full run must preserve every job, exact commitments, predicate checks, unavailable facts and cost evidence.
@@ -55,6 +61,12 @@ At 100,000 job dispositions the writer selects `focus-candidate-2` before hashin
 The [reader](../../focus/plan_wire.py) bounds documents to 512 MiB, logical expansion to 8 GiB and each collection to four million members. It uses [typed batches](../../focus/validation/decode.py) of up to 256 for candidate activities, dispositions and commitments. It requires complete frame order, UTF-8, exact JSON and dictionary spelling, and source-independent proof of each candidate and envelope digest. A read of a prior head consumes and checks every frame while retaining only the incumbent section. This implementation still holds the typed plan, many projection rows and an 8 MiB individual row limit. Version-sensitive zlib byte parity remains a deployment check.
 
 [Fault tests](../../tests/integration/test_plan_wire.py) exercise both purposes with small forced frames, changed crew, bad hashes, wrong envelope types, truncated bytes, replay across threshold changes and prior head defense. [SQL Server tests](../../tests/integration/test_publication_sql.py) exercised both old-to-new format transitions through role-specific publication, projection verification, dispatch, commitment tampering and retry. These are synthetic contract tests. The single-aircraft size experiment above uses a different frame configuration. No full-density publication size or sign-off is inferred.
+
+## Fixture journal
+
+[Paired reads](../../evidence/30/fixture_seal/README.md) measured one authenticated revision for the run and its manifest during a fixture seal lookup. Median CPU fell from 661.884 to 282.876 ms on 31,837 readiness gaps. A subsequent lookup rereads the head. Independent reconstruction and all SQL read paths remain in place.
+
+A [second trial](../../evidence/30/fixture_decode/README.md) measured a separate change to decoding one source revision. Median CPU fell from 451.400 to 390.179 ms across 16 alternating pairs. The full canonical comparison still runs before a revision is consumed. These isolated CPU results do not combine into a measured fleet speedup.
 
 ## Component measurements
 

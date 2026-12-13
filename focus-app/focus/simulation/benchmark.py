@@ -202,25 +202,31 @@ def _run_size(
     sweeps = {}
     overall = backend
 
-    def checkpoint():
-        if frames is None:
-            return {}
-        return {"engine": overall, "acceleration": {"frames": dict(frames), "sweeps": dict(sweeps)}}
-
     start = perf_counter_ns()
+
+    def observe(**updates):
+        # Intermediate frame counters belong to the step that just finished.
+        # The scheduler engine can only be credited after placement attempts.
+        if frames is not None:
+            updates["engine"] = overall
+            updates["acceleration"] = {"frames": dict(frames), "sweeps": dict(sweeps)}
+        progress(worker_elapsed_ms=_ms(start), **updates)
+
     timings = {}
     with TemporaryDirectory() as root:
         if progress:
-            progress(stage="fixture_setup", **checkpoint())
+            observe(stage="fixture_setup")
         if suite == "template":
-            snapshot = load_cut(Path(root), size, seed, timings=timings, progress=progress)
+            snapshot = load_cut(
+                Path(root), size, seed, timings=timings, progress=observe if progress else None
+            )
         else:
             snapshot = load_production_cut(
                 Path(root),
                 size,
                 seed,
                 timings=timings,
-                progress=progress,
+                progress=observe if progress else None,
                 staggered=suite == "staggered",
             )
     acquire_ms = _ms(start)
@@ -232,16 +238,15 @@ def _run_size(
     if max_repairs is None:
         max_repairs = repair.max_repairs(policy)
     if progress:
-        progress(
+        observe(
             stage="replay_verified",
             fleet_counts=fleet_counts(snapshot),
             stages_ms=timings,
             **({"release_window": release_window.expected(size)} if suite == "staggered" else {}),
-            **checkpoint(),
         )
     for purpose in PURPOSES:
         if progress:
-            progress(stage="schedule_" + purpose.lower())
+            observe(stage="schedule_" + purpose.lower())
         with sweep_trial.enabled(kernel) if frames is not None else nullcontext() as trial:
             actual = backend
             try:
@@ -261,13 +266,12 @@ def _run_size(
                     if trial.calls["rust"]:
                         actual = overall = dict(backend, available=True, used="native", reason=None)
                     if progress:
-                        progress(stage="schedule_" + purpose.lower(), **checkpoint())
+                        observe(stage="schedule_" + purpose.lower())
         _details(p, actual, timings)
         plans[purpose] = p
         if progress:
-            progress(
+            observe(
                 stage="validation_" + purpose.lower(),
-                **checkpoint(),
                 purposes={
                     purpose: {
                         "stages_ms": p["stages_ms"],
@@ -433,6 +437,7 @@ def _args(argv):
     parser.add_argument(
         "--suite", choices=["template", "production", "staggered", "pipeline"], required=True
     )
+    parser.add_argument("--workload", choices=["production", "staggered"])
     parser.add_argument("--sizes", required=True)
     parser.add_argument("--engine", choices=["python", "native", "both"])
     parser.add_argument("--solver", choices=["on", "off", "both"])
@@ -443,6 +448,9 @@ def _args(argv):
     parser.add_argument("--budget-seconds", type=int)
     parser.add_argument("--runtime-limit", type=int)
     args = parser.parse_args(argv)
+    if args.workload is not None and args.suite != "pipeline":
+        raise InvalidArguments()
+    args.workload = args.workload or "production"
     if not re.fullmatch("[1-9][0-9]{0,2}(,[1-9][0-9]{0,2})*", args.sizes):
         raise InvalidArguments()
     args.sizes = [int(size) for size in args.sizes.split(",")]
@@ -506,6 +514,7 @@ def _measure(args, size):
         or doc["suite"] != args.suite
         or doc["engine"]["requested"] != args.engine
         or doc["config"]["solver"] != args.solver
+        or (args.suite == "pipeline" and doc["fleet"] != f"{args.workload}_{size}")
     ):
         raise ValueError("BENCHMARK_INVALID")
     return doc

@@ -1,11 +1,12 @@
 """Stage 26. Read back real accepted plans with scope and current dispatch evidence."""
 
 from dataclasses import replace
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from focus.clock import FixedClock
 from focus.publication.dispatch import _dispatch, dispatch_max_age
 from focus.web.app import create_app
+from focus.web.plan_views import _station_loads
 from tests.integration.test_no_artifact_decode import published_web  # noqa: F401
 
 
@@ -111,6 +112,29 @@ def test_shift_lead_recheck_preserves_plan_and_expires(published_web):  # noqa: 
     assert day["data"]["duties"][0]["readiness"]["dispatchable"] is None
 
 
+def test_station_loads_use_exact_scoped_job_keys_and_an_inclusive_cutoff():
+    cutoff = datetime.fromisoformat("2026-11-01T05:30:00Z")
+    facts = [
+        {"StationText": "0744", "FactStatus": "ADMITTED", "EarliestUtc": cutoff.isoformat()},
+        {"StationText": "744", "FactStatus": "ADMITTED", "EarliestUtc": "2026-11-01T06:30:00Z"},
+        {"StationText": "0741", "FactStatus": "GAP", "EarliestUtc": None},
+        {"StationText": "0743", "FactStatus": "ADMITTED", "EarliestUtc": "2026-11-01T04:00:00Z"},
+    ]
+    scoped = {"a": "0744", "b": "0744", "c": "744", "d": "0741", "e": "0740", "f": None}
+    loads = _station_loads(facts, scoped, cutoff)
+    # Both 01:30 instants have the same local clock reading as DST ends.
+    assert [(r["station"], r["released_jobs"], r["state"]) for r in loads] == [
+        ("0740", 1, "LOAD_UNKNOWN"),
+        ("0741", 1, "LOAD_UNKNOWN"),
+        ("0744", 2, "LOAD_REACHED"),
+        ("744", 1, "AWAITING_LOAD"),
+        (None, 1, "LOAD_UNKNOWN"),
+    ]
+    assert all(r["earliest_utc"] is None for r in loads if r["state"] == "LOAD_UNKNOWN")
+    assert all(r["state"] == "LOAD_UNKNOWN" for r in _station_loads(facts, scoped, None))
+    assert _station_loads(facts, {}, cutoff) == []
+
+
 def test_fleet_reconciles_outcomes_and_withholds_values(published_web):  # noqa: F811
     web, _ = published_web
     manager = _client(web, "manager")
@@ -127,6 +151,15 @@ def test_fleet_reconciles_outcomes_and_withholds_values(published_web):  # noqa:
     assert sum(d["finishing"] for d in fleet["burndown"]) == 17
     assert fleet["burndown"][-1]["remaining"] == 1
     aircraft = _get(manager, "aircraft/1301")["data"]
+    assert aircraft["cutoff"] == fleet["cutoff"]
+    assert aircraft["station_loads"] == [
+        {
+            "station": "0744",
+            "released_jobs": 4,
+            "earliest_utc": "2026-10-26T04:00:00Z",
+            "state": "LOAD_REACHED",
+        }
+    ]
     assert aircraft["cs"]["station"] == 744
     assert aircraft["cs"]["gate"] == "2026-10-28"
     assert aircraft["cost"]["due_utc"] == "2026-10-31T04:00:00Z"
@@ -154,6 +187,7 @@ def test_fleet_reconciles_outcomes_and_withholds_values(published_web):  # noqa:
     assert not fleet["data"]["economics_visible"]
     assert all(r["controllable_cost_cents"] is None for r in fleet["data"]["aircraft"])
     detail = _get(lead, "aircraft/1303")["data"]
+    assert detail["station_loads"] == []
     assert detail["cost"] is None and all(v is None for v in detail["economics"].values())
     assert detail["census"]["restricted"] == 3 and detail["jobs"] == detail["timeline"] == []
     critical = _get(lead, "criticality")["data"]

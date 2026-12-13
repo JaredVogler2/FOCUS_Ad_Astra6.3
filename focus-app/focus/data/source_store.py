@@ -242,6 +242,40 @@ def _policy_key(doc: dict) -> tuple:
     return (doc["policy_key"], doc["scope"], doc["purpose"], doc["revision"])
 
 
+def _fixture_run(state: dict, run_id: str) -> SourceRun:
+    if not state:
+        raise SqlError("SOURCE_RUN_NOT_FOUND")
+    datasets = tuple(
+        _read(entry["dataset"], SourceDataset) for _, entry in sorted(state["datasets"].items())
+    )
+    run = replace(_read(state["run"], SourceRun), datasets=datasets)
+    if run.id != run_id:
+        raise SqlError("SOURCE_RUN_NOT_FOUND")
+    return run
+
+
+def _fixture_evidence(state: dict) -> RunEvidence:
+    if not state:
+        raise SqlError("SOURCE_RUN_NOT_FOUND")
+    evidence = RunEvidence(
+        state["policy_id"],
+        state["code_ref"],
+        state["actor"],
+        Decimal(state["skew_minutes"]) if state["skew_minutes"] is not None else None,
+        canonical_bytes(state["manifest"]) if state["manifest"] is not None else None,
+        state["reject_code"],
+        canonical_bytes(state["reject_detail"]) if state["reject_detail"] is not None else None,
+    )
+    digest = state["run"]["manifest_sha"]
+    return _checked_evidence(evidence, digest)
+
+
+def _checked_evidence(evidence: RunEvidence, digest: str | None) -> RunEvidence:
+    if evidence.manifest is not None and sha256(evidence.manifest).hexdigest() != digest:
+        raise SqlError("MANIFEST_HASH_MISMATCH")
+    return evidence
+
+
 class Sources:
     """Repository bound to a single store. There is no SQL-to-file fallback."""
 
@@ -631,12 +665,7 @@ class Sources:
         require_id(run_id, "RUN")
         if isinstance(self.store, FixtureStore):
             state = self.store.get("source:" + run_id)
-            if not state:
-                raise SqlError("SOURCE_RUN_NOT_FOUND")
-            datasets = tuple(
-                _read(entry["dataset"], SourceDataset) for _, entry in sorted(state["datasets"].items())
-            )
-            return replace(_read(state["run"], SourceRun), datasets=datasets)
+            return _fixture_run(state, run_id)
         with self.store.transaction() as cur:
             cur.execute(
                 f"SELECT SourceRunId,ScopeKey,IdempotencyKey,Mode,Status,CutoffUtc,CaptureStartUtc,"
@@ -664,33 +693,35 @@ class Sources:
         require_id(run_id, "RUN")
         if isinstance(self.store, FixtureStore):
             state = self.store.get("source:" + run_id)
-            if not state:
-                raise SqlError("SOURCE_RUN_NOT_FOUND")
-            evidence = RunEvidence(
-                state["policy_id"],
-                state["code_ref"],
-                state["actor"],
-                Decimal(state["skew_minutes"]) if state["skew_minutes"] is not None else None,
-                canonical_bytes(state["manifest"]) if state["manifest"] is not None else None,
-                state["reject_code"],
-                canonical_bytes(state["reject_detail"]) if state["reject_detail"] is not None else None,
+            return _fixture_evidence(state)
+        with self.store.transaction() as cur:
+            cur.execute(
+                "SELECT PolicyId,CodeRef,CreatedBy,MaxCaptureSkewMinutes,ManifestPayload,RejectReasonCode,"
+                f"RejectPayload,ManifestSha FROM {self.store.resolve('focus.SourceRun')} WHERE SourceRunId=%s",
+                (run_id,),
             )
-            digest = state["run"]["manifest_sha"]
+            row = cur.fetchone()
+            if not row:
+                raise SqlError("SOURCE_RUN_NOT_FOUND")
+            evidence = RunEvidence(*row[:-1])
+            digest = row[-1]
+        return _checked_evidence(evidence, digest)
+
+    def read_for_seal(
+        self, run_id: str, *, complete_only: bool = False, scope: str | None = None
+    ) -> tuple[SourceRun, RunEvidence] | None:
+        """Read one fresh fixture revision for both headers. Always re-read on replay."""
+        if isinstance(self.store, FixtureStore):
+            require_id(run_id, "RUN")
+            state = self.store.get("source:" + run_id)
+            run = _fixture_run(state, run_id)
         else:
-            with self.store.transaction() as cur:
-                cur.execute(
-                    "SELECT PolicyId,CodeRef,CreatedBy,MaxCaptureSkewMinutes,ManifestPayload,RejectReasonCode,"
-                    f"RejectPayload,ManifestSha FROM {self.store.resolve('focus.SourceRun')} WHERE SourceRunId=%s",
-                    (run_id,),
-                )
-                row = cur.fetchone()
-                if not row:
-                    raise SqlError("SOURCE_RUN_NOT_FOUND")
-                evidence = RunEvidence(*row[:-1])
-                digest = row[-1]
-        if evidence.manifest is not None and sha256(evidence.manifest).hexdigest() != digest:
-            raise SqlError("MANIFEST_HASH_MISMATCH")
-        return evidence
+            state = None
+            run = self.read_run(run_id)
+        if (complete_only and run.status != "COMPLETE") or (scope is not None and run.scope != scope):
+            return None
+        evidence = _fixture_evidence(state) if state is not None else self.read_evidence(run.id)
+        return run, evidence
 
     def read_datasets(
         self,

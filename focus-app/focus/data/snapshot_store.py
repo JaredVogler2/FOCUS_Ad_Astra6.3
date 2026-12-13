@@ -85,8 +85,19 @@ class _Seal:
     encoding: str | None = None
 
 
-def _seal(sources: Sources, run: SourceRun) -> _Seal:
-    evidence = sources.read_evidence(run.id)
+def _seal(
+    sources: Sources, run: str | SourceRun, *, optional: bool = False, scope: str | None = None
+) -> _Seal | None:
+    """Bind the run and manifest together without trusting a previous artifact read."""
+    run_id = run.id if isinstance(run, SourceRun) else run
+    pair = sources.read_for_seal(run_id, complete_only=optional, scope=scope)
+    if pair is None:
+        if optional:
+            return None
+        raise SqlError("SNAPSHOT_NOT_FOUND")
+    if isinstance(run, SourceRun) and pair[0] != run:
+        raise SqlError(_REBUILD)
+    run, evidence = pair
     if run.status != "COMPLETE" or evidence.manifest is None:
         raise SqlError(_REBUILD)
     try:
@@ -232,7 +243,7 @@ class Snapshots(Plans):
         if len(snapshot.payload.raw) > self.limit:
             raise SqlError("PAYLOAD_TOO_LARGE")
         sources = Sources(self.store)
-        seal = _seal(sources, sources.read_run(snapshot.source_run_id))
+        seal = _seal(sources, snapshot.source_run_id)
         _validate(snapshot, seal, manifest.sha256)
         fields = {
             "SourceRunId": snapshot.source_run_id,
@@ -399,7 +410,7 @@ class Snapshots(Plans):
             fields, raw = prior
         if seal is None:
             sources = Sources(store)
-            seal = _seal(sources, sources.read_run(fields["SourceRunId"]))
+            seal = _seal(sources, fields["SourceRunId"])
         if scope_key is not None and seal.run.scope != scope_key:
             raise SqlError("SNAPSHOT_NOT_FOUND")
         snapshot = StoredSnapshot(
@@ -466,11 +477,9 @@ class Snapshots(Plans):
         """Worker equivalent of for_run plus rebuild. Scope also guards the artifact read."""
         if not scope or scope != settings.scope_key:
             return None
-        repository = Sources(self.store)
-        run = repository.read_run(run_id)
-        if run.status != "COMPLETE" or run.scope != scope:
+        seal = _seal(Sources(self.store), run_id, optional=True, scope=scope)
+        if seal is None:
             return None
-        seal = _seal(repository, run)
         bound = self._read_bound("SNP-" + seal.content_sha, seal, scope_key=scope)
         return self._replay(bound, sources, settings, policies) if bound else None
 
@@ -525,11 +534,9 @@ class Snapshots(Plans):
         return snapshot
 
     def for_run(self, run_id: str) -> StoredSnapshot | None:
-        sources = Sources(self.store)
-        run = sources.read_run(run_id)
-        if run.status != "COMPLETE":
+        seal = _seal(Sources(self.store), run_id, optional=True)
+        if seal is None:
             return None
-        seal = _seal(sources, run)
         return self._get("SNP-" + seal.content_sha, seal)
 
     def projection_counts(self, snapshot_id: str) -> dict[str, int]:

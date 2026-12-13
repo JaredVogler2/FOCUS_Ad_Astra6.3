@@ -48,6 +48,14 @@ def _identity(obj):
     return sha256(_json(obj).encode("utf-8")).hexdigest()
 
 
+def _fleet_profile(fleet):
+    """Keep historical static fingerprints and distinguish every explicit release lead."""
+    values = asdict(fleet)
+    if fleet.release_lead_days is None:
+        del values["release_lead_days"]
+    return values
+
+
 _NOMINAL = FloorSpec()
 
 
@@ -85,7 +93,9 @@ def simulate(
     ):
         raise ValueError("INVALID_SIMULATION_DESIGN")
     options = {"max_moves": max_moves, "max_repairs": max_repairs}
-    profile = dict(fleet=asdict(fleet), floor=asdict(floor), traits_enabled=bool(traits), **options)
+    profile = dict(
+        fleet=_fleet_profile(fleet), floor=asdict(floor), traits_enabled=bool(traits), **options
+    )
     fixture = build_fleet(fleet)
     assignments = {team: asdict(t) for team, t in traits.items()}
     with TemporaryDirectory() as tmp, closing(open_db(Path(db))) as con:
@@ -151,6 +161,7 @@ def simulate(
         con.commit()
         cut = fixture.cutoff
         history = []
+        release_window = []
         progress = Progress()
         forecast = {}
         start = cut.astimezone(replica.zone).date()
@@ -165,6 +176,33 @@ def simulate(
             upserts, removals = replica.pull(shift, cut, seed, floor)
             # Source and plan identities never depend on the twin's strategy label.
             snapshot = snapshot_at(replica, services, cut, _identity((fleet.seed, seed, shift.id)))
+            if fleet.release_lead_days is not None:
+                # The scheduled cohorts and separately discovered defects can
+                # arrive at the same cut. Reconcile them against the source,
+                # including completed jobs that have left the active census.
+                previous = release_window[-1] if release_window else {}
+                totals = replica.release_counts
+                floor_repairs = (
+                    totals["source_rework"]
+                    - previous.get("source_rework", 0)
+                    - totals["released_rework"]
+                )
+                if (
+                    floor_repairs < 0
+                    or totals["source_baseline"] - previous.get("source_baseline", 0)
+                    != totals["released_baseline"]
+                ):
+                    raise ValueError("RELEASE_CENSUS_MISMATCH")
+                release_window.append(
+                    dict(
+                        shift_id=shift.id,
+                        local_cut_date=replica.release_day.isoformat(),
+                        active_aircraft=len(snapshot.census.lines),
+                        census_jobs=len(snapshot.census.jobs),
+                        new_floor_rework=floor_repairs,
+                        **totals,
+                    )
+                )
             execution = None
             for purpose in purposes:
                 output = schedule(con, services, snapshot, fixture, shift, purpose, planning, options)
@@ -257,6 +295,8 @@ def simulate(
                 r[0] for r in con.execute("SELECT decision_digest FROM plan_run ORDER BY rowid")
             ],
         }
+        if release_window:
+            receipt["release_window"] = release_window
         con.execute("UPDATE sim_run SET status=?", (receipt["status"],))
         con.commit()
         return receipt
@@ -277,6 +317,12 @@ def main(argv=None):
     parser.add_argument("--rework-tasks", type=int, default=3000)
     parser.add_argument("--horizon-days", type=int, default=120)
     parser.add_argument("--team-count", type=int)
+    parser.add_argument(
+        "--release-lead-days",
+        type=int,
+        help="Stagger owner baseline releases this many local calendar days before CS load. "
+        "Written repairs arrive during the four working dates at the station.",
+    )
     parser.add_argument("--mode", choices=("owner", "reference"), default="owner")
     args = parser.parse_args(argv)
     fleet = FleetSpec(
@@ -287,6 +333,7 @@ def main(argv=None):
         rework_tasks=args.rework_tasks,
         horizon_days=args.horizon_days,
         team_count=args.team_count,
+        release_lead_days=args.release_lead_days,
     )
     receipt = simulate(
         args.db,

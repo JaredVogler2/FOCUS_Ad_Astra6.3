@@ -31,6 +31,19 @@ function timeline(data) {
   return card;
 }
 
+function stationLoads(card, data) {
+  if (!data.station_loads?.length) return;
+  const note = el("p", "subtle", "Plan cutoff ");
+  note.append(time(data.cutoff, false, true), ". Only visible jobs are counted. Dispatch checks still apply.");
+  card.append(el("h3", "fleet-subhead", "Station loads"), note,
+    table("station-loads", "Released jobs by control station at the plan cutoff", [
+      ["station", "Station"], ["jobs", "Released jobs"], ["load", "Scheduled load"], ["state", "At cutoff"]
+    ], data.station_loads, row => ({
+      station: row.station || TEXT.unknown, jobs: fmtNumber(row.released_jobs),
+      load: time(row.earliest_utc, false, true), state: badge(row.state)
+    })));
+}
+
 function history(records) {
   const {card} = panel("Completion history", "Finish projected at each accepted plan.");
   if (!records?.length) {
@@ -120,6 +133,7 @@ export async function render(host, params, api) {
   } else if (selected) {
     card.append(empty("The linked job is unavailable for this line and scope."));
   }
+  stationLoads(card, d);
   const pageParams = cursor ? {cursor} : browse ? {browse: 1} : {};
   if (rows) jobs.card.append(rows.length ? table("project-jobs", "Jobs on line " + d.line, [
     ["job", "Job"], ["team", "Team"], ["status", "Disposition"], ["reason", "Reason"], ["release", "Release"]

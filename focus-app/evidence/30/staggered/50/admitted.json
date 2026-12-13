@@ -1,0 +1,43 @@
+{
+  "acceleration": {
+    "frames": {
+      "encode": 0,
+      "python_encode": 0,
+      "python_restore": 0,
+      "restore": 0
+    },
+    "sweeps": {}
+  },
+  "address_limit_kib": 8100000,
+  "aircraft": 50,
+  "clock": "Linux boottime from process start until checkpoint observation, including fixture generation, tick precision. Use stages_ms for completed intervals.",
+  "command": "python -m focus.cli benchmark --suite staggered --sizes 50 --engine native --solver off --max-moves 0 --runtime-limit 12000 --out /tmp/staggered50o",
+  "engine": {
+    "available": false,
+    "protocol": 3,
+    "reason": "NATIVE_UNAVAILABLE",
+    "requested": "native",
+    "used": "python"
+  },
+  "expected_released_jobs": 214697,
+  "peak_rss_mb": {
+    "scheduler": 4252
+  },
+  "scope": "Source promoted. Waiting for reconstruction of the admitted cut. No schedule or display yet.",
+  "source_commit": "9c1b9120c22502853137de0436040b167c4de594",
+  "stage": "replay",
+  "stages_ms": {
+    "acquire_admit": 1345636,
+    "admission": 212908,
+    "capture": 63140,
+    "complete": 88269,
+    "fixture_setup": 21013,
+    "projection_rows": 148071,
+    "readback": 22557,
+    "snapshot": 168257,
+    "store_snapshot": 515499,
+    "verify": 89118
+  },
+  "synthetic": true,
+  "worker_elapsed_ms_approx": 1369658
+}

@@ -24,9 +24,20 @@ def measure(options):
     progress(stage="prepare_replica")
     samples = []
     completed = []
+    workload = options.get("workload", "production")
+    if workload not in ("production", "staggered"):
+        raise ValueError("BENCHMARK_INVALID")
+    release = {}
+    kwargs = {"release": release} if workload == "staggered" else {}
     with (
         TemporaryDirectory(dir=path.parent) as root,
-        replica(Path(root), options["size"], options["seed"]) as (cfg, policies, stores, cut, empty),
+        replica(Path(root), options["size"], options["seed"], **kwargs) as (
+            cfg,
+            policies,
+            stores,
+            cut,
+            empty,
+        ),
     ):
         setup_ms = (perf_counter_ns() - started) // 1_000_000
         policy = {p.policy_key: p.semantic_sha for p in (policies.planning, policies.grading)}
@@ -70,6 +81,7 @@ def measure(options):
         "setup_ms": setup_ms,
         "elapsed_ms": (perf_counter_ns() - started) // 1_000_000,
         "samples": samples,
+        **({"release_window": release} if kwargs else {}),
     }
 
 

@@ -46,6 +46,7 @@ def _measure(args, size, policy):
     args.progress(stage="prepare_replica")
     request = {
         "size": size,
+        "workload": args.workload,
         "progress": str(args.progress.path),
         "policy": policy,
         **{
@@ -201,7 +202,7 @@ def run_pipeline(args, size):
         "pipeline_revision": 2,
         "synthetic": True,
         "suite": "pipeline",
-        "fleet": f"production_{size}",
+        "fleet": f"{args.workload}_{size}",
         "seed": args.seed,
         "policy": policy,
         "policy_id": planning.policy_id,
@@ -216,6 +217,8 @@ def run_pipeline(args, size):
         "runtime_limit_seconds_per_sample": args.runtime_limit,
     }
     result = _measure(args, size, policy)
+    if args.workload == "staggered":
+        base["release_window"] = result["release_window"]
     samples = result["samples"]
     _sample_ids(samples)
     return {

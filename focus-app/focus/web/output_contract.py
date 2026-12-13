@@ -215,6 +215,8 @@ DATA = {
         line=LINE,
         census=RECORD,
         jobs=VALUES,
+        cutoff=STR,
+        station_loads=_rows(station=STR, released_jobs=INTEGER, earliest_utc=STR, state=TEXT),
         cs=RECORD,
         calendar=RECORD,
         forecast_completion=RECORD,

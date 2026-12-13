@@ -218,6 +218,56 @@ def test_project_view(page, evaluated):
     expect(project.get_by_test_id("completion-history")).to_be_visible()
 
 
+def test_station_loads_at_the_accepted_cutoff(page, evaluated):
+    _login(page, evaluated, "lead-prod-a")
+    detail = _api(page, evaluated, "aircraft/1301")
+    cutoff = detail["cutoff"]
+    assert cutoff == _api(page, evaluated, "fleet")["cutoff"]
+    page.set_viewport_size({"width": 375, "height": 900})
+    for layout in LAYOUTS:
+        project = _open(page, evaluated, layout, "project", "?line=1301")
+        grid = project.get_by_test_id("station-loads")
+        expect(grid.locator("td[data-field=station]")).to_have_text("0744")
+        expect(grid.locator("td[data-field=jobs]")).to_have_text(str(detail["visible_jobs"]))
+        expect(grid.locator("td[data-field=state]")).to_have_text("Load reached")
+        expect(grid.locator("td[data-field=load] time")).to_have_attribute(
+            "datetime", detail["station_loads"][0]["earliest_utc"]
+        )
+        expect(project.locator(f'time[datetime="{cutoff}"]').first).to_be_visible()
+        expect(project).to_contain_text("Dispatch checks still apply.")
+
+
+def test_project_distinguishes_future_and_missing_loads(page, evaluated):
+    _login(page, evaluated)
+    path = "aircraft/1301"
+    reply = page.request.get(evaluated + "/api/v1/" + path).json()
+    # Both release counts come from the accepted cut, even with a later API clock.
+    reply["as_of_utc"] = "2026-11-26T10:00:00Z"
+    reply["data"]["station_loads"] = [
+        {
+            "station": "0740",
+            "released_jobs": 1,
+            "earliest_utc": None,
+            "state": "LOAD_UNKNOWN",
+        },
+        {
+            "station": "0741",
+            "released_jobs": 3,
+            "earliest_utc": "2026-10-27T04:00:00Z",
+            "state": "AWAITING_LOAD",
+        },
+    ]
+    page.route("**/api/v1/" + path, lambda route: route.fulfill(json=reply))
+    project = _open(page, evaluated, LAYOUTS[0], "project", "?line=1301")
+    grid = project.get_by_test_id("station-loads")
+    expect(grid.locator("td[data-field=jobs]")).to_have_text(["1", "3"])
+    expect(grid.locator("td[data-field=state]")).to_have_text(["Load unknown", "Awaiting load"])
+    expect(grid.locator("td[data-field=load]").first).to_have_text("unknown")
+    expect(grid.locator("td[data-field=load] time")).to_have_attribute(
+        "datetime", "2026-10-27T04:00:00Z"
+    )
+
+
 def test_commitments_view(page, evaluated):
     _login(page, evaluated)
     data = page.request.get(evaluated + "/api/v1/commitments").json()

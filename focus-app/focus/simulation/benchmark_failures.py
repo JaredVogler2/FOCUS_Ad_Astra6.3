@@ -103,6 +103,8 @@ def write_failure(args, size, exc, target, started, policies):
         "progress": state,
         **provenance(),
     }
+    if args.suite == "pipeline":
+        info["workload"] = args.workload
     if args.engine == "native":
         info["engine_basis"] = (
             "last observed worker checkpoint" if "engine" in state else "no worker dispatch confirmed"

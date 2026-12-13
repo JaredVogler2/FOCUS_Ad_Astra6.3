@@ -78,7 +78,16 @@ def test_wrong_protocol_and_default_never_call_wheel(monkeypatch):
     )
     monkeypatch.setitem(sys.modules, "focus_native", wrong)
     monkeypatch.setattr(snapshot_builder, "_DENSE_JOBS", 1)
-    trial = benchmark.run_size(5, engine="native", max_moves=0)
+    observations = []
+    trial = benchmark.run_size(
+        5, engine="native", max_moves=0, progress=lambda **d: observations.append(d)
+    )
+    steps = {row["stage"]: row for row in observations}
+    elapsed = [row["worker_elapsed_ms"] for row in observations]
+    assert elapsed == sorted(elapsed)
+    assert not steps["capture"]["acceleration"]["frames"]["python_encode"]
+    assert steps["projection_rows"]["acceleration"]["frames"]["python_encode"]
+    assert steps["replay"]["acceleration"]["frames"]["python_restore"]
     assert trial["engine"]["reason"] == "NATIVE_PROTOCOL_MISMATCH"
     assert trial["acceleration"]["frames"]["python_encode"]
     assert trial["acceleration"]["frames"]["python_restore"]
@@ -113,7 +122,14 @@ def test_both_real_paths_and_evidence(monkeypatch):
     monkeypatch.setattr("focus.data.digest_window._SLOTS", 256)
     monkeypatch.setattr("focus.data.digest_window._slot", lambda key: key[0])
     ref = benchmark.run_size(5, max_moves=0)
-    trial = benchmark.run_size(5, engine="native", max_moves=0)
+    steps = {}
+    trial = benchmark.run_size(
+        5, engine="native", max_moves=0, progress=lambda **d: steps.update({d["stage"]: d})
+    )
+    assert steps["projection_rows"]["acceleration"]["frames"]["encode"] > 0
+    assert steps["verify"]["acceleration"]["frames"]["restore"] > 0
+    assert not steps["verify"]["acceleration"]["sweeps"]
+    assert steps["validation_executable"]["engine"]["used"] == "native"
     _parity(ref, trial)
     assert trial["engine"]["used"] == "native"
     stats = trial["acceleration"]

@@ -47,6 +47,10 @@ class Replica:
         self.fixture = fixture
         self.zone = ZoneInfo(zone)
         self.started = False
+        self.release_day = fixture.cut_date if fixture.spec.release_lead_days is not None else None
+        self.release_counts = {}
+        self.kit_dates = {}
+        self.arrived_kits = set()
         self.pending = []
         self.removals = []
         self.tally = {}
@@ -73,7 +77,16 @@ class Replica:
         self.pending.append((effective_at, name, row))
 
     def remove(self, effective_at, name, row):
-        self.removals.append((effective_at, name, _key(REGISTRY[name], row)))
+        self.removals.append((effective_at, name, _key(REGISTRY[name], row), self._kit(name, row)))
+
+    def _kit(self, name, row):
+        if (
+            self.release_day is not None
+            and name == "etracs_active"
+            and row.get("REASON_CODE") == "LATE_KIT"
+        ):
+            return row["ITEM_NUMBER"]
+        return None
 
     def get(self, name, **fields):
         item = self.con.execute(
@@ -119,38 +132,91 @@ class Replica:
                     ],
                 )
 
+    def _release(self, day):
+        """Insert only first appearances. Timed floor updates retain priority over the feed."""
+        for name, row in self.fixture.iter_arrivals(self.release_day, day):
+            # One shared SKU, one observed disposition, even for a user of the
+            # kit whose job did not exist when the slip or receipt was recorded.
+            if kit := self._kit(name, row):
+                if kit in self.arrived_kits:
+                    continue
+                if kit in self.kit_dates:
+                    row["ETRAC_ECD"] = self.kit_dates[kit]
+            spec = REGISTRY[name]
+            added = self.con.execute(
+                f"INSERT INTO src_{name}(key,payload) VALUES (?,?) ON CONFLICT(key) DO NOTHING",
+                (_key(spec, row), canonical_bytes(row)),
+            ).rowcount
+            self.tally[name][0] += added
+            if name == "master_task_list" and added:
+                self.release_counts["released_rework" if row["IS_REWORK"] else "released_baseline"] += 1
+        self.release_day = day
+
     def pull(self, shift, cut, seed, floor):
         self.tally = {name: [0, 0] for name in self.fixture.datasets}
+        if self.release_day is not None:
+            day = cut.astimezone(self.zone).date()
+            if day < self.release_day:
+                raise ValueError("INVALID_RELEASE_WINDOW")
+            self.release_counts = {"released_baseline": 0, "released_rework": 0}
         if not self.started:
             for name in self.fixture.datasets:
                 if name != "attendance_shift":
                     self._put(name, self.fixture.iter_rows(name))
             self.started = True
+            if self.release_day is not None:
+                # Each initial repair has exactly one matching graph row.
+                repairs = self.tally["neo_graph_rework"][0]
+                self.release_counts["released_rework"] = repairs
+                self.release_counts["released_baseline"] = self.tally["master_task_list"][0] - repairs
         if shift.number == 1:
             self._attendance(shift, cut, seed, floor)
         for instant, name, row in sorted(self.pending, key=lambda e: e[0]):
             if instant <= cut:
                 self._put(name, [row])
+                if kit := self._kit(name, row):
+                    self.kit_dates[kit] = row["ETRAC_ECD"]
         self.pending = [e for e in self.pending if e[0] > cut]
-        for instant, name, key in self.removals:
+        for instant, name, key, kit in self.removals:
             if instant <= cut:
+                if kit:
+                    self.arrived_kits.add(kit)
                 self.tally[name][1] += self.con.execute(
                     f"DELETE FROM src_{name} WHERE key=?", (key,)
                 ).rowcount
         self.removals = [e for e in self.removals if e[0] > cut]
+        if self.release_day is not None and day != self.release_day:
+            self._release(day)
         self.con.executemany(
             "INSERT INTO method_source VALUES (?,?,?,?)",
             ((shift.id, k, *v) for k, v in self.tally.items()),
         )
         return tuple(map(sum, zip(*self.tally.values())))
 
-    def _fresh_rows(self, name, cut):
+    def _fresh_rows(self, name, cut, *, empty_wip=False):
         spec = REGISTRY[name]
         refresh = self.local(cut - timedelta(minutes=5))
+        # Count the actual source once while streaming. Completed lines remain
+        # in source totals even when excluded from the active WIP census.
+        census = self.release_day is not None and name == "master_task_list"
+        count = repairs = opened = 0
         for row in self.rows(name):
+            if census:
+                count += 1
+                repairs += row["IS_REWORK"]
+                opened += row["SHOP_ORDER_STATUS"] != "COMPLETE"
+                if empty_wip:
+                    continue
             if spec.layer == "SOURCE" and spec.row_clock_column and not spec.cutoff_column:
                 row[spec.row_clock_column] = refresh
             yield row
+        if census:
+            self.release_counts.update(
+                source_jobs=count,
+                source_baseline=count - repairs,
+                source_rework=repairs,
+                source_open=opened,
+            )
 
     def write(self, directory, cut):
         directory.mkdir(parents=True)
@@ -162,10 +228,16 @@ class Replica:
             receipt["certified_empty"] = not self.con.execute(
                 f"SELECT 1 FROM src_{name} LIMIT 1"
             ).fetchone()
+            if self.release_day is not None and name == "master_task_list":
+                # The master query selects whole lines with at least one open
+                # order. All completed is a valid gap between two releases.
+                receipt["certified_empty"] = not any(
+                    row["SHOP_ORDER_STATUS"] != "COMPLETE" for row in self.rows(name)
+                )
             document = {
                 "columns": self.fixture.columns(name),
                 "receipt": receipt,
-                "rows": _Rows(self._fresh_rows(name, cut)),
+                "rows": _Rows(self._fresh_rows(name, cut, empty_wip=receipt["certified_empty"])),
             }
             with (directory / f"{name}.json").open("wb") as out:
                 out.writelines(canonical_chunks(document))

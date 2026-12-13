@@ -8,6 +8,7 @@ are never interpreted as a commit. Use a local filesystem with atomic rename.
 from __future__ import annotations
 
 import errno
+import json
 import math
 import os
 import stat
@@ -20,7 +21,15 @@ from tempfile import NamedTemporaryFile, TemporaryDirectory
 from time import monotonic, sleep
 from typing import Any
 
-from focus.codec import canonical_bytes, encode_plain, require_hashes, strict_loads
+from focus.codec import (
+    _check_strings,
+    _reject_constant,
+    _reject_float,
+    canonical_bytes,
+    encode_plain,
+    require_hashes,
+    strict_loads,
+)
 from focus.data import fixture_gzip, fixture_pages
 from focus.data.connection import SqlError
 from focus.data.fixture_display import FixtureDisplay, save_display
@@ -260,6 +269,22 @@ def _read_pointer(folder, scope):
     return version, digest, summary
 
 
+def _source_revision(raw: bytes) -> Document:
+    """Tentative tree only. _load must reproduce every byte before using it.
+
+    A dictionary cannot reproduce duplicate keys, even when an escape spells
+    one differently. Avoid Python pairs hooks for each readiness gap while
+    retaining the strict reader's Unicode, number and recursion checks.
+    """
+    decoder = json.JSONDecoder(parse_float=_reject_float, parse_constant=_reject_constant)
+    try:
+        revision = decoder.decode(raw.decode("utf-8"))
+        _check_strings(revision)
+    except RecursionError:
+        raise SqlError("FIXTURE_CORRUPT") from None
+    return revision
+
+
 def _load(folder: Path, scope: str) -> tuple[int, str | None, Document]:
     if not _directory(folder):
         return 0, None, {}
@@ -267,7 +292,7 @@ def _load(folder: Path, scope: str) -> tuple[int, str | None, Document]:
         version, digest, summary = _read_pointer(folder, scope)
         raw = _read(folder / f"{digest}.json")
         _require(sha256(raw).hexdigest() == digest)
-        revision = strict_loads(raw)
+        revision = _source_revision(raw) if scope.startswith("source:") else strict_loads(raw)
         _require(type(revision) is dict and type(revision["payload"]) is dict)
         data = revision["payload"]
         _require(type(data["state"]) is dict)
@@ -276,6 +301,7 @@ def _load(folder: Path, scope: str) -> tuple[int, str | None, Document]:
             _require(previous is None)
         else:
             require_hashes(previous)
+        # This exact comparison also rejects duplicate and aliased source keys.
         _require(raw == _revision(scope, version, previous, data["state"]))
         if summary is not None:
             original = {k: v for k, v in summary.items() if k != "projection"}

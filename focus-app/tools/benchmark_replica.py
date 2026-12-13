@@ -146,12 +146,21 @@ def _certified_empty(fixture, counts):
 
 
 @contextmanager
-def replica(root: Path, size: int, seed: int):
+def replica(root: Path, size: int, seed: int, *, release=None):
     """Keep fixture seeding outside the clock. The producer confirms empties on each timed pull."""
     target = _target()
     from focus.data.fullscale_fixture import build_production_fixture
 
-    fixture = build_production_fixture(size, seed=seed)
+    if release is None:
+        fixture = build_production_fixture(size, seed=seed)
+        expected_rows = size * fixture.spec.jobs_per_line
+    else:
+        from focus.data.fullscale_fixture import build_staggered_fixture
+        from focus.simulation.release_window import verify_source
+
+        fixture = build_staggered_fixture(size, seed=seed)
+        release.update(verify_source(fixture))
+        expected_rows = release["visible_jobs"]
     cfg = load_settings(
         {"FOCUS_MODE": "fixture", "FOCUS_ROLE": "app", "FOCUS_RUNTIME_DIR": str(root / "runtime")}
     )
@@ -161,10 +170,7 @@ def replica(root: Path, size: int, seed: int):
     # normal safe path. No key bytes go into a worker config or receipt.
     KeyProvider(replace(cfg, role="signer"), policies.planning).get()
     counts = load(target, cfg.scenario_id, fixture=fixture)
-    if (
-        counts["master_task_list"] != size * fixture.spec.jobs_per_line
-        or counts["econ_aircraft_mapping"] != size
-    ):
+    if counts["master_task_list"] != expected_rows or counts["econ_aircraft_mapping"] != size:
         raise ValueError("BENCHMARK_INVENTORY_MISMATCH")
     empty = _certified_empty(fixture, counts)
     cutoff = fixture.cutoff

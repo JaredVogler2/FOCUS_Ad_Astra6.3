@@ -1,0 +1,202 @@
+{
+  "address_limit_bytes": 713031680,
+  "aircraft": 1,
+  "base": "9c1b9120c22502853137de0436040b167c4de594",
+  "content_sha": "aa41d16e7f3a9622977eba01054a2fd492ba3c93bea2ae660b294ae758a3ce53",
+  "control_source_sha": "d98544ef86bcfae9e1a7ccc84b54747e043bf4ff89560ebab341d8f4908a2b11",
+  "fixture": {
+    "datasets": 46,
+    "gap_bytes": 7975489,
+    "gaps": 31837,
+    "state_bytes": 8101187
+  },
+  "host": {
+    "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "packages": {
+      "Flask": "3.1.3",
+      "Jinja2": "3.1.6",
+      "MarkupSafe": "3.0.4",
+      "PyYAML": "6.0.4",
+      "Pygments": "2.21.0",
+      "Werkzeug": "3.1.9",
+      "blinker": "1.9.0",
+      "click": "8.5.1",
+      "greenlet": "3.5.6",
+      "hypothesis": "6.173.2",
+      "iniconfig": "2.3.1",
+      "itsdangerous": "2.2.0",
+      "ortools": null,
+      "packaging": "26.4",
+      "playwright": "1.66.0",
+      "pluggy": "1.7.0",
+      "pycryptodome": "4.7.0",
+      "pymssql": "2.4.7",
+      "pytest": "9.2.0",
+      "ruff": "0.17.7",
+      "sortedcontainers": "2.4.0",
+      "teradatasql": "20.0.0.76",
+      "tzdata": "2026.6",
+      "waitress": "3.0.2"
+    },
+    "packages_sha": "1a7fcbf8ea90d24dbe90bd4aaa1ce4d9aff8ecc7a57d066c1dcd0c117f9bf15d",
+    "python": "3.12.14",
+    "ram_bytes": 17179869184,
+    "vcpu": 4
+  },
+  "jobs": 7500,
+  "medians": {
+    "control": {
+      "cpu_ns": 451400462.5,
+      "elapsed_ns": 590262566.0
+    },
+    "trial": {
+      "cpu_ns": 390178832.5,
+      "elapsed_ns": 521419860.0
+    }
+  },
+  "pairs": 16,
+  "peak_rss_kib_including_setup": 438016,
+  "projection_sha": "8907ff87fa88190c8414cf8cec370ac7933bbbec9acbc675298cfab944c0eed3",
+  "pythonhashseed": 42,
+  "revision_sha": "e9103791b260deb070d35a70eae96919a2c944f1bea426687df9eac79fe12dd3",
+  "samples": {
+    "control": [
+      {
+        "cpu_ns": 477380445,
+        "elapsed_ns": 870556278
+      },
+      {
+        "cpu_ns": 502664942,
+        "elapsed_ns": 592771542
+      },
+      {
+        "cpu_ns": 786359973,
+        "elapsed_ns": 1026504524
+      },
+      {
+        "cpu_ns": 446323451,
+        "elapsed_ns": 529440540
+      },
+      {
+        "cpu_ns": 480340931,
+        "elapsed_ns": 587753590
+      },
+      {
+        "cpu_ns": 500527269,
+        "elapsed_ns": 701723943
+      },
+      {
+        "cpu_ns": 389740695,
+        "elapsed_ns": 490503251
+      },
+      {
+        "cpu_ns": 442234262,
+        "elapsed_ns": 543545317
+      },
+      {
+        "cpu_ns": 408743049,
+        "elapsed_ns": 510184722
+      },
+      {
+        "cpu_ns": 406426246,
+        "elapsed_ns": 511807624
+      },
+      {
+        "cpu_ns": 515938017,
+        "elapsed_ns": 663603458
+      },
+      {
+        "cpu_ns": 391006721,
+        "elapsed_ns": 476721372
+      },
+      {
+        "cpu_ns": 500910562,
+        "elapsed_ns": 619106820
+      },
+      {
+        "cpu_ns": 401482364,
+        "elapsed_ns": 524958863
+      },
+      {
+        "cpu_ns": 456477474,
+        "elapsed_ns": 3431486619
+      },
+      {
+        "cpu_ns": 415606655,
+        "elapsed_ns": 833756693
+      }
+    ],
+    "trial": [
+      {
+        "cpu_ns": 412287769,
+        "elapsed_ns": 607612693
+      },
+      {
+        "cpu_ns": 366361767,
+        "elapsed_ns": 436385593
+      },
+      {
+        "cpu_ns": 569070582,
+        "elapsed_ns": 907882535
+      },
+      {
+        "cpu_ns": 573628377,
+        "elapsed_ns": 849182909
+      },
+      {
+        "cpu_ns": 332638238,
+        "elapsed_ns": 418163796
+      },
+      {
+        "cpu_ns": 634589129,
+        "elapsed_ns": 798190005
+      },
+      {
+        "cpu_ns": 442578404,
+        "elapsed_ns": 601445507
+      },
+      {
+        "cpu_ns": 347410982,
+        "elapsed_ns": 427585788
+      },
+      {
+        "cpu_ns": 450939463,
+        "elapsed_ns": 552375262
+      },
+      {
+        "cpu_ns": 352587603,
+        "elapsed_ns": 467927872
+      },
+      {
+        "cpu_ns": 366123343,
+        "elapsed_ns": 444407894
+      },
+      {
+        "cpu_ns": 383087647,
+        "elapsed_ns": 490464458
+      },
+      {
+        "cpu_ns": 392658153,
+        "elapsed_ns": 472525996
+      },
+      {
+        "cpu_ns": 387699512,
+        "elapsed_ns": 461166661
+      },
+      {
+        "cpu_ns": 416242609,
+        "elapsed_ns": 1539872486
+      },
+      {
+        "cpu_ns": 387184514,
+        "elapsed_ns": 914243006
+      }
+    ]
+  },
+  "scope": "One verified source revision read including file I/O, hashes and canonical comparison",
+  "seed": 2601027,
+  "synthetic": true,
+  "trial_cpu_wins": 12,
+  "trial_source_sha": "eec356bdcf7e9983f0d86dfb420582b46d59c70d270a91360f9ef5c38303553b"
+}

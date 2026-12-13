@@ -1,0 +1,172 @@
+{
+  "profile": {
+    "fleet": {
+      "aircraft": 1,
+      "baseline_tasks": 4,
+      "first_line": 1201,
+      "horizon_days": 30,
+      "late_part_percent": 0,
+      "mode": "owner",
+      "open_rework_percent": 30,
+      "release_lead_days": 0,
+      "rework_tasks": 8,
+      "seed": 3,
+      "staffing": "demand",
+      "team_count": null,
+      "utilization": "9/10"
+    },
+    "floor": {
+      "dating": 0.4,
+      "defect_found": 0.0,
+      "deviation": 0,
+      "duration_sigma": 0,
+      "idle_threshold_minutes": 120,
+      "kit_shortage": 0,
+      "late_absence": 0,
+      "new_undated": 0,
+      "oos_discretionary_share": 0.6,
+      "oos_work": 0,
+      "part_slip": 0,
+      "planned_absence": 0,
+      "pull_ahead": 0,
+      "pull_horizon_minutes": 600,
+      "qa_reject": 0,
+      "unannounced_slip": 0.5,
+      "upstream_defect": 0.35
+    },
+    "max_moves": 0,
+    "max_repairs": 0,
+    "traits_enabled": false
+  },
+  "release_window": [
+    {
+      "active_aircraft": 1,
+      "assignments": {
+        "EXECUTABLE": 8,
+        "FORECAST": 8
+      },
+      "census_jobs": 2,
+      "cutoff_utc": "2026-10-26T09:40:00Z",
+      "earned_segments": 8,
+      "local_cut_date": "2026-10-26",
+      "new_floor_rework": 0,
+      "released_baseline": 1,
+      "released_rework": 1,
+      "required_skips": 0,
+      "shift_id": "DEMO:2026-10-26:S1",
+      "source_baseline": 1,
+      "source_jobs": 2,
+      "source_open": 2,
+      "source_rework": 1,
+      "violations": 0
+    },
+    {
+      "active_aircraft": 0,
+      "assignments": {
+        "EXECUTABLE": 0,
+        "FORECAST": 0
+      },
+      "census_jobs": 0,
+      "cutoff_utc": "2026-10-26T18:10:00Z",
+      "earned_segments": 0,
+      "local_cut_date": "2026-10-26",
+      "new_floor_rework": 0,
+      "released_baseline": 0,
+      "released_rework": 0,
+      "required_skips": 0,
+      "shift_id": "DEMO:2026-10-26:S2",
+      "source_baseline": 1,
+      "source_jobs": 2,
+      "source_open": 0,
+      "source_rework": 1,
+      "violations": 0
+    },
+    {
+      "active_aircraft": 0,
+      "assignments": {
+        "EXECUTABLE": 0,
+        "FORECAST": 0
+      },
+      "census_jobs": 0,
+      "cutoff_utc": "2026-10-27T02:40:00Z",
+      "earned_segments": 0,
+      "local_cut_date": "2026-10-26",
+      "new_floor_rework": 0,
+      "released_baseline": 0,
+      "released_rework": 0,
+      "required_skips": 0,
+      "shift_id": "DEMO:2026-10-26:S3",
+      "source_baseline": 1,
+      "source_jobs": 2,
+      "source_open": 0,
+      "source_rework": 1,
+      "violations": 0
+    },
+    {
+      "active_aircraft": 1,
+      "assignments": {
+        "EXECUTABLE": 1,
+        "FORECAST": 1
+      },
+      "census_jobs": 3,
+      "cutoff_utc": "2026-10-27T09:40:00Z",
+      "earned_segments": 1,
+      "local_cut_date": "2026-10-27",
+      "new_floor_rework": 0,
+      "released_baseline": 0,
+      "released_rework": 1,
+      "required_skips": 0,
+      "shift_id": "DEMO:2026-10-27:S1",
+      "source_baseline": 1,
+      "source_jobs": 3,
+      "source_open": 1,
+      "source_rework": 2,
+      "violations": 0
+    },
+    {
+      "active_aircraft": 0,
+      "assignments": {
+        "EXECUTABLE": 0,
+        "FORECAST": 0
+      },
+      "census_jobs": 0,
+      "cutoff_utc": "2026-10-27T18:10:00Z",
+      "earned_segments": 0,
+      "local_cut_date": "2026-10-27",
+      "new_floor_rework": 0,
+      "released_baseline": 0,
+      "released_rework": 0,
+      "required_skips": 0,
+      "shift_id": "DEMO:2026-10-27:S2",
+      "source_baseline": 1,
+      "source_jobs": 3,
+      "source_open": 0,
+      "source_rework": 2,
+      "violations": 0
+    },
+    {
+      "active_aircraft": 0,
+      "assignments": {
+        "EXECUTABLE": 0,
+        "FORECAST": 0
+      },
+      "census_jobs": 0,
+      "cutoff_utc": "2026-10-28T02:40:00Z",
+      "earned_segments": 0,
+      "local_cut_date": "2026-10-27",
+      "new_floor_rework": 0,
+      "released_baseline": 0,
+      "released_rework": 0,
+      "required_skips": 0,
+      "shift_id": "DEMO:2026-10-27:S3",
+      "source_baseline": 1,
+      "source_jobs": 3,
+      "source_open": 0,
+      "source_rework": 2,
+      "violations": 0
+    }
+  ],
+  "run_id": "6a07b79efa0c766a0e5c6de59e840e887b43d131a53a0cc3939f2745e0c935a9",
+  "status_label": "DEMONSTRATION",
+  "synthetic": true
+}

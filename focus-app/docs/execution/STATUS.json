@@ -6799,6 +6799,7 @@
         "docs/execution/OWNER_REQUIREMENTS.md",
         "docs/execution/PERFORMANCE.md",
         "docs/execution/PROGRESS.md",
+        "docs/execution/ROLE_DASHBOARDS.md",
         "docs/execution/STATUS.json",
         "docs/reports/README.md",
         "evidence/30/",
@@ -6832,6 +6833,12 @@
         "evidence/30/exact2/compare.py",
         "evidence/30/exact3/compare.py",
         "evidence/30/exact3/results.json",
+        "evidence/30/fixture_decode/README.md",
+        "evidence/30/fixture_decode/compare.py",
+        "evidence/30/fixture_decode/results.json",
+        "evidence/30/fixture_seal/README.md",
+        "evidence/30/fixture_seal/compare.py",
+        "evidence/30/fixture_seal/results.json",
         "evidence/30/free_geometry/README.md",
         "evidence/30/free_geometry/compare.py",
         "evidence/30/free_geometry/results.json",
@@ -6936,12 +6943,21 @@
         "evidence/30/staggered/1/native.md",
         "evidence/30/staggered/1/python.json",
         "evidence/30/staggered/1/python.md",
+        "evidence/30/staggered/50/acquisition.json",
+        "evidence/30/staggered/50/admitted.json",
+        "evidence/30/staggered/50/stored.json",
         "evidence/30/staggered/README.md",
         "evidence/30/staggered/arrivals.json",
         "evidence/30/staggered/inventory.py",
+        "evidence/30/staggered/pipeline/1/python.json",
+        "evidence/30/staggered/pipeline/1/python.md",
         "evidence/30/staggered/reduced50.json",
         "evidence/30/staggered/seek.log",
         "evidence/30/staggered/seek.py",
+        "evidence/30/staggered/simulation/fleet50.json",
+        "evidence/30/staggered/simulation/observations.json",
+        "evidence/30/staggered/simulation/replay.py",
+        "evidence/30/staggered/simulation/verify_fleet.py",
         "evidence/30/staggered/solve.py",
         "evidence/30/staging50/README.md",
         "evidence/30/staging50/before.jsonl",
@@ -6999,6 +7015,7 @@
         "focus/data/readiness.py",
         "focus/data/snapshot_builder.py",
         "focus/data/snapshot_store.py",
+        "focus/data/source_store.py",
         "focus/data/source_values.py",
         "focus/data/sourcetime.py",
         "focus/data/sql.py",
@@ -7053,7 +7070,9 @@
         "focus/validation/publication.py",
         "focus/web/api.py",
         "focus/web/operations.py",
+        "focus/web/output_contract.py",
         "focus/web/performance_api.py",
+        "focus/web/plan_views.py",
         "focus/web/routes.py",
         "focus/web/serializers.py",
         "focus/web/sim_api.py",
@@ -7086,6 +7105,7 @@
         "tests/conftest.py",
         "tests/fixtures/api_operations.json",
         "tests/integration/test_api_registry.py",
+        "tests/integration/test_arriving_successor.py",
         "tests/integration/test_dense_staging.py",
         "tests/integration/test_fleet_simulation.py",
         "tests/integration/test_graph_publication.py",
@@ -7094,6 +7114,7 @@
         "tests/integration/test_no_artifact_decode.py",
         "tests/integration/test_performance_obligations.py",
         "tests/integration/test_pipeline_ci.py",
+        "tests/integration/test_plan_views.py",
         "tests/integration/test_plan_wire.py",
         "tests/integration/test_publication_serializer.py",
         "tests/integration/test_publication_sql.py",
@@ -7104,6 +7125,7 @@
         "tests/integration/test_slot_optimizer_parity.py",
         "tests/integration/test_snapshot_sql_chunks.py",
         "tests/integration/test_source_run_sql.py",
+        "tests/integration/test_staggered_simulation.py",
         "tests/integration/validator_cases.py",
         "tests/native/__init__.py",
         "tests/native/test_benchmark_dispatch.py",
@@ -7137,9 +7159,12 @@
         "tests/unit/test_exact_duty_insert.py",
         "tests/unit/test_exact_placement_reuse.py",
         "tests/unit/test_exact_shortcuts.py",
+        "tests/unit/test_fixture_decode.py",
         "tests/unit/test_fixture_gzip.py",
         "tests/unit/test_fixture_page_speed.py",
+        "tests/unit/test_fixture_seal.py",
         "tests/unit/test_floor_experiment.py",
+        "tests/unit/test_floor_releases.py",
         "tests/unit/test_free_geometry.py",
         "tests/unit/test_fullscale_fixture.py",
         "tests/unit/test_hydration_pooling.py",
@@ -7658,6 +7683,48 @@
           "observed": "93541 rows matched. Whole-table timings mixed.",
           "evidence": "evidence/30/projection_reasons/README.md",
           "pass": true
+        },
+        {
+          "case": "D-39 pre-shift inventory, release and dependency gates",
+          "expected": "Only known jobs enter. Station load and local predecessor release both constrain starts.",
+          "observed": "Two model-9 aircraft from three to four released jobs. Both purposes obeyed both bounds and rejected a minute early. Prior plan still validated.",
+          "evidence": "tests/integration/test_arriving_successor.py",
+          "pass": true
+        },
+        {
+          "case": "D-39 aircraft station loads at the accepted cutoff",
+          "expected": "Show only in-scope released work. Preserve unknown loads and temporal boundaries.",
+          "observed": "All 10 manager-view Chromium checks and four benchmark display checks passed. Scope and station counts use accepted plan binding.",
+          "evidence": "tests/ui/test_management_views.py",
+          "pass": true
+        },
+        {
+          "case": "D-39 six reduced shifts across 50 aircraft",
+          "expected": "All jobs accounted for, every team-shift result bound to the executable plan, no dropped frozen units.",
+          "observed": "750 to 785 visible jobs. 12 valid plans, zero violations or skips, 186 team-shifts and 536 reconciled units. Both runs agreed on all 12 decision hashes.",
+          "evidence": "evidence/30/staggered/simulation/fleet50.json",
+          "pass": true
+        },
+        {
+          "case": "D-39 one-line released workload through SQL and restricted Chromium",
+          "expected": "Three matching accepted decisions and display under 900 seconds, including interrupted signer.",
+          "observed": "4,688 jobs. 289.679, 291.434 and 367.088 seconds. Independent proofs and recovery passed. Simulated cut and SQL server UTC differ. No executable cost steering, forecast exceeded its first-pass budget.",
+          "evidence": "evidence/30/staggered/pipeline/1/python.json",
+          "pass": true
+        },
+        {
+          "case": "D-39 staggered fleet promotion through the synthetic journal",
+          "expected": "First pull to authorized display in 900 seconds for 50 aircraft.",
+          "observed": "1,345.636 seconds to source promotion before replay on the 214,697-job profile. Missed the display deadline before scheduling.",
+          "evidence": "evidence/30/staggered/50/admitted.json",
+          "pass": false
+        },
+        {
+          "case": "Synthetic source seal and decoder",
+          "expected": "Authenticate each fresh revision, preserve rejection and seal bytes.",
+          "observed": "145 seal and 141 decode checks in separate runs. Median CPU per seal 661.884 to 282.876 ms. Separate read trial 451.400 to 390.179 ms.",
+          "evidence": "evidence/30/fixture_seal/README.md",
+          "pass": true
         }
       ],
       "commands": [
@@ -7988,6 +8055,50 @@
         {
           "cmd": "ulimit -v 8388608 && PYTHONPATH=. timeout 7200 python -B /tmp/decoder50.py 50",
           "exit": 124
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short tests/bench tests/integration/test_{arriving_successor,line_cs_release,line_precedence_decoder,plan_views}.py tests/unit/test_{fixture_seal,staggered_fleet,fullscale_fixture,production_workload,template_reuse,source_sql}.py",
+          "exit": 1
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short --show-capture=no tests/bench/test_benchmark_display.py tests/ui/test_management_views.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short tests/unit/test_{floor_releases,fixture_decode,fixture_seal,policy_registry}.py tests/integration/test_{staggered_simulation,fleet_simulation}.py tests/scoring_lab/test_scoring_methods.py",
+          "exit": 0
+        },
+        {
+          "cmd": "/tmp/focus-wheel30/bin/python -m pytest -q --tb=short tests/native/test_benchmark_dispatch.py tests/bench/test_{receipt_schema,staggered}.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m focus.cli benchmark --suite pipeline --workload staggered --sizes 1 --engine python --solver off --max-moves 0 --runtime-limit 1200 --out /tmp/releasedsql30",
+          "exit": 0
+        },
+        {
+          "cmd": "FOCUS_CONTRACT_SQL=1 FOCUS_SQL_BENCHMARK_RECEIPT=/tmp/releasedsql30/1/python.json python -m pytest -q tests/bench/test_pipeline_suite.py::test_window_measured_to_finalize",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/bench/test_staggered.py::test_published_staggered_pipeline_identifies_its_workload_and_both_plans",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m focus.sim.runner --db /tmp/rolling50q.db --aircraft 50 --days 2 --baseline-tasks 16 --rework-tasks 8 --release-lead-days 30 --horizon-days 70 --max-moves 0 --max-repairs 0 --seed 2601027 >/tmp/rolling50q.json",
+          "exit": 0
+        },
+        {
+          "cmd": "PYTHONPATH=. python -B evidence/30/staggered/simulation/verify_fleet.py /tmp/rolling50q.db /tmp/rolling50q.json",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/check_imports.py",
+          "exit": 0
+        },
+        {
+          "cmd": "ruff check .",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -8003,6 +8114,8 @@
         "evidence/30/decoder/neutral50.jsonl",
         "evidence/30/exact/",
         "evidence/30/exact3/",
+        "evidence/30/fixture_decode/",
+        "evidence/30/fixture_seal/",
         "evidence/30/free_geometry/",
         "evidence/30/graph/",
         "evidence/30/gzip/",
@@ -8042,6 +8155,9 @@
         "evidence/30/snapshot50/typed30paths.json",
         "evidence/30/sql-1.json",
         "evidence/30/staggered/",
+        "evidence/30/staggered/50/",
+        "evidence/30/staggered/pipeline/1/",
+        "evidence/30/staggered/simulation/",
         "evidence/30/staging50/",
         "evidence/30/staging50/specialized.jsonl",
         "evidence/30/staging50/verified.jsonl",

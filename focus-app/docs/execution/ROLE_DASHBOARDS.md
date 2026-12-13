@@ -14,6 +14,10 @@ This is a forward design. It extends the [workspace specification](../../../docs
 
 The [interactive preview and test guide](dashboard/README.md) demonstrate role defaults, drill-down, same-line reporting, joint blockers and QA readiness. The [range experiment](dashboard/ranges/README.md) tests indexed retrieval with missing and revised data across four years. Both are isolated synthetic examples. Neither grants operational access.
 
+## Checking a station load
+
+The [aircraft detail view](../../focus/web/static/js/views/project.js) groups the released orders a viewer may see by exact station identifier. It shows each scheduled load alongside the accepted plan cutoff. Load reached means the clock has passed that scheduled threshold. Awaiting load marks a future threshold. Missing or unresolved station facts stay unknown. The counts include completed orders that remain in scope. They do not measure remaining work or prove that the crew can start. For authorization, use the executable assignment and current restrictions. [Browser tests](../../tests/ui/test_management_views.py) cover the display.
+
 ## A supervisor's first screen
 
 Use a short heading, persistent scope and date controls, one line of results, then the work requiring attention. Selecting a row opens its evidence beside the list on desktop or on a separate page on mobile. Back restores filters, focus and scroll position.

@@ -740,6 +740,29 @@ def _materials(reader, line, visible, job_id=None):
     }
 
 
+def _station_loads(stations, station_by_job, cutoff):
+    """Compare scheduled loads to this accepted cut, never to the current source head."""
+    # The due proxy may have its own row ("744") alongside a job's exact
+    # station key ("0744"). Only stations represented in scoped jobs belong here.
+    facts = {s["StationText"]: s["EarliestUtc"] for s in stations if s["FactStatus"] == "ADMITTED"}
+    counts = Counter(station_by_job.values())
+    loads = []
+    for station in sorted(counts, key=lambda key: (key is None, key)):
+        earliest = facts.get(station) if station else None
+        state = "LOAD_UNKNOWN"
+        if earliest and cutoff is not None:
+            state = "LOAD_REACHED" if datetime.fromisoformat(earliest) <= cutoff else "AWAITING_LOAD"
+        loads.append(
+            {
+                "station": station,
+                "released_jobs": counts[station],
+                "earliest_utc": earliest,
+                "state": state,
+            }
+        )
+    return loads
+
+
 def _aircraft(reader, forecast, line):
     current = reader.outcomes(line).get(line)
     if not current:
@@ -757,7 +780,7 @@ def _aircraft(reader, forecast, line):
     days = reader.rows("SnapshotCalendarDay", "DayStatus", LineNumber=line)
     stations = reader.rows(
         "SnapshotControlStationFact",
-        "ControlStation EarliestUtc GateDate DueUtc IsDueStation",
+        "ControlStation StationText FactStatus EarliestUtc GateDate DueUtc IsDueStation",
         LineNumber=line,
     )
     cs = next((s for s in stations if s["IsDueStation"]), None)
@@ -797,6 +820,8 @@ def _aircraft(reader, forecast, line):
         },
         "jobs": page["data"]["jobs"],
         "visible_jobs": page["data"]["total"],
+        "cutoff": reader.binding.cutoff_utc,
+        "station_loads": _station_loads(stations, station_by_job, reader.binding.cutoff_utc),
         "jobs_truncated": page["next_key"] is not None,
         "jobs_url": f"/api/v1/jobs?line={line}",
         "cs": None

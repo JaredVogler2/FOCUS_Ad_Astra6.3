@@ -1,0 +1,397 @@
+{
+  "planning_policy_sha": "632cbba60565bea856d166b912e199bcb1ca6de807977a1fbded61ddfe60c7da",
+  "policy_sha": "1b2ce888928370c11f77ff38d0bd8b8dec687a4612db2be098ab265707b85789",
+  "profile": {
+    "fleet": {
+      "aircraft": 50,
+      "baseline_tasks": 16,
+      "first_line": 1201,
+      "horizon_days": 70,
+      "late_part_percent": 20,
+      "mode": "owner",
+      "open_rework_percent": 30,
+      "release_lead_days": 30,
+      "rework_tasks": 8,
+      "seed": 2601027,
+      "staffing": "demand",
+      "team_count": null,
+      "utilization": "9/10"
+    },
+    "floor": {
+      "dating": 0.4,
+      "defect_found": 0.0,
+      "deviation": 0.05,
+      "duration_sigma": 0.15,
+      "idle_threshold_minutes": 120,
+      "kit_shortage": 0.003,
+      "late_absence": 0.01,
+      "new_undated": 0.02,
+      "oos_discretionary_share": 0.6,
+      "oos_work": 0.15,
+      "part_slip": 0.15,
+      "planned_absence": 0.03,
+      "pull_ahead": 0.35,
+      "pull_horizon_minutes": 600,
+      "qa_reject": 0.04,
+      "unannounced_slip": 0.5,
+      "upstream_defect": 0.35
+    },
+    "max_moves": 0,
+    "max_repairs": 0,
+    "traits_enabled": false
+  },
+  "run_id": "d4d60e908be11c97a56e10506298730aa52a2b83c0e11c056e2a5cb0ae69ac0c",
+  "scope": "Reduced synthetic floor study. Simulated shifts, no timed SQL Server publication or display.",
+  "seed": 2601027,
+  "shifts": [
+    {
+      "active_aircraft": 50,
+      "bound_goals": 31,
+      "census_jobs": 750,
+      "cutoff": "2026-10-26T09:40:00Z",
+      "derived_empty_goals": 13,
+      "local_cut_date": "2026-10-26",
+      "membership_sha": "e66833a4078c29f60946d7dedcd9ea72dc62a7812744402b020c2ff7d8e0f5a5",
+      "new_floor_rework": 0,
+      "plans": {
+        "EXECUTABLE": {
+          "assignments": 860,
+          "decision_digest": "8232c45b22f6f6bc7dd4c74ccb3ba3bc11b21cb6aab06919d14f0ba9128430ea",
+          "dispositions": {
+            "BLOCKED": 251,
+            "SCHEDULED": 499
+          },
+          "known_finish": 15,
+          "known_late_cost": 15,
+          "mode": "FULL_SOLVE",
+          "required_skips": 0,
+          "violations": 0
+        },
+        "FORECAST": {
+          "assignments": 1099,
+          "decision_digest": "d9843b10d4c5854d709592e1ed584215d47d040a79c438cc2e1fccdb90e34d7e",
+          "dispositions": {
+            "BLOCKED": 33,
+            "CONDITIONAL": 717
+          },
+          "known_finish": 46,
+          "known_late_cost": 46,
+          "mode": "FULL_SOLVE",
+          "required_skips": 0,
+          "violations": 0
+        }
+      },
+      "released_baseline": 672,
+      "released_rework": 78,
+      "shift_id": "DEMO:2026-10-26:S1",
+      "shift_results": {
+        "demonstration": 16,
+        "neutral": 15
+      },
+      "source_baseline": 672,
+      "source_jobs": 750,
+      "source_open": 750,
+      "source_rework": 78,
+      "team_shifts": 31,
+      "unit_results": {
+        "EARNED": 123,
+        "MISSED": 81
+      }
+    },
+    {
+      "active_aircraft": 50,
+      "bound_goals": 31,
+      "census_jobs": 751,
+      "cutoff": "2026-10-26T18:10:00Z",
+      "derived_empty_goals": 24,
+      "local_cut_date": "2026-10-26",
+      "membership_sha": "c3ef781c6689401230908bfe1bee045e916ba57ce3c04ee7c7cdf1e3379cf5ab",
+      "new_floor_rework": 1,
+      "plans": {
+        "EXECUTABLE": {
+          "assignments": 531,
+          "decision_digest": "49ec47f8a379bc93272bd65a311881315087406717bccf0d3c637e96bc6e7e37",
+          "dispositions": {
+            "BLOCKED": 208,
+            "DEFERRED": 167,
+            "SCHEDULED": 293,
+            "VERIFIED_COMPLETE": 83
+          },
+          "known_finish": 12,
+          "known_late_cost": 12,
+          "mode": "REPAIR",
+          "required_skips": 0,
+          "violations": 0
+        },
+        "FORECAST": {
+          "assignments": 618,
+          "decision_digest": "465828d18d42a969b4f7cfbc64e510bc3c2fd6630c32c9d99700044ba4c301c6",
+          "dispositions": {
+            "BLOCKED": 40,
+            "CONDITIONAL": 379,
+            "DEFERRED": 249,
+            "VERIFIED_COMPLETE": 83
+          },
+          "known_finish": 30,
+          "known_late_cost": 30,
+          "mode": "REPAIR",
+          "required_skips": 0,
+          "violations": 0
+        }
+      },
+      "released_baseline": 0,
+      "released_rework": 0,
+      "shift_id": "DEMO:2026-10-26:S2",
+      "shift_results": {
+        "demonstration": 7,
+        "neutral": 24
+      },
+      "source_baseline": 672,
+      "source_jobs": 751,
+      "source_open": 668,
+      "source_rework": 79,
+      "team_shifts": 31,
+      "unit_results": {
+        "EARNED": 26,
+        "MISSED": 4
+      }
+    },
+    {
+      "active_aircraft": 50,
+      "bound_goals": 31,
+      "census_jobs": 752,
+      "cutoff": "2026-10-27T02:40:00Z",
+      "derived_empty_goals": 12,
+      "local_cut_date": "2026-10-26",
+      "membership_sha": "7a889029e13120f8b1ccd61df648b1e856710635b206de217a29721df91173d6",
+      "new_floor_rework": 1,
+      "plans": {
+        "EXECUTABLE": {
+          "assignments": 733,
+          "decision_digest": "1301d00b403c98fdace8a1e3a3a6c0b72ec7651a949ee81e7ade9713e6223a30",
+          "dispositions": {
+            "BLOCKED": 208,
+            "DEFERRED": 38,
+            "SCHEDULED": 412,
+            "VERIFIED_COMPLETE": 94
+          },
+          "known_finish": 12,
+          "known_late_cost": 12,
+          "mode": "REPAIR",
+          "required_skips": 0,
+          "violations": 0
+        },
+        "FORECAST": {
+          "assignments": 947,
+          "decision_digest": "5ca0aee60979e90cfb3fbc5ad5766ac00a4f386306efc7cae91d37d3d469aa1c",
+          "dispositions": {
+            "BLOCKED": 27,
+            "CONDITIONAL": 591,
+            "DEFERRED": 40,
+            "VERIFIED_COMPLETE": 94
+          },
+          "known_finish": 43,
+          "known_late_cost": 43,
+          "mode": "REPAIR",
+          "required_skips": 0,
+          "violations": 0
+        }
+      },
+      "released_baseline": 0,
+      "released_rework": 0,
+      "shift_id": "DEMO:2026-10-26:S3",
+      "shift_results": {
+        "demonstration": 14,
+        "neutral": 17
+      },
+      "source_baseline": 672,
+      "source_jobs": 752,
+      "source_open": 658,
+      "source_rework": 80,
+      "team_shifts": 31,
+      "unit_results": {
+        "DONE_BEFORE_SHIFT": 13,
+        "EARNED": 56,
+        "MISSED": 33
+      }
+    },
+    {
+      "active_aircraft": 50,
+      "bound_goals": 31,
+      "census_jobs": 785,
+      "cutoff": "2026-10-27T09:40:00Z",
+      "derived_empty_goals": 16,
+      "local_cut_date": "2026-10-27",
+      "membership_sha": "7f982f7b3d856a999bba9b51640d591a0e096b6bd912ebedc307dcb3206cf3dd",
+      "new_floor_rework": 1,
+      "plans": {
+        "EXECUTABLE": {
+          "assignments": 570,
+          "decision_digest": "3b8dcc4219a32af6ace64849b9ea56c3b2b203146e85cdbd4f92d69028abaef1",
+          "dispositions": {
+            "BLOCKED": 225,
+            "DEFERRED": 108,
+            "SCHEDULED": 318,
+            "VERIFIED_COMPLETE": 134
+          },
+          "known_finish": 10,
+          "known_late_cost": 10,
+          "mode": "FULL_SOLVE",
+          "required_skips": 0,
+          "violations": 0
+        },
+        "FORECAST": {
+          "assignments": 701,
+          "decision_digest": "597ed16fcbfb051dccd343315b493f9a49bac836ebb06911363c4efc0e094c09",
+          "dispositions": {
+            "BLOCKED": 27,
+            "CONDITIONAL": 435,
+            "DEFERRED": 189,
+            "VERIFIED_COMPLETE": 134
+          },
+          "known_finish": 31,
+          "known_late_cost": 31,
+          "mode": "FULL_SOLVE",
+          "required_skips": 0,
+          "violations": 0
+        }
+      },
+      "released_baseline": 20,
+      "released_rework": 12,
+      "shift_id": "DEMO:2026-10-27:S1",
+      "shift_results": {
+        "demonstration": 14,
+        "neutral": 17
+      },
+      "source_baseline": 692,
+      "source_jobs": 785,
+      "source_open": 651,
+      "source_rework": 93,
+      "team_shifts": 31,
+      "unit_results": {
+        "DONE_BEFORE_SHIFT": 28,
+        "EARNED": 24,
+        "MISSED": 2
+      }
+    },
+    {
+      "active_aircraft": 50,
+      "bound_goals": 31,
+      "census_jobs": 785,
+      "cutoff": "2026-10-27T18:10:00Z",
+      "derived_empty_goals": 14,
+      "local_cut_date": "2026-10-27",
+      "membership_sha": "124dbdbb4318afd53d223d9edd87c7db67e58d1a98cbd6e32e5b0d860269600d",
+      "new_floor_rework": 0,
+      "plans": {
+        "EXECUTABLE": {
+          "assignments": 658,
+          "decision_digest": "c312fd2e96b57ffa20f84e8883a610fe21b31e1dfd7dbbffc35dc50f21dd0d60",
+          "dispositions": {
+            "BLOCKED": 203,
+            "DEFERRED": 51,
+            "SCHEDULED": 377,
+            "VERIFIED_COMPLETE": 154
+          },
+          "known_finish": 11,
+          "known_late_cost": 11,
+          "mode": "REPAIR",
+          "required_skips": 0,
+          "violations": 0
+        },
+        "FORECAST": {
+          "assignments": 774,
+          "decision_digest": "0c968f33f2ed6b6f2f8a93e541bc6f67be7d832a2a68db74731303ae6530bc74",
+          "dispositions": {
+            "BLOCKED": 23,
+            "CONDITIONAL": 492,
+            "DEFERRED": 116,
+            "VERIFIED_COMPLETE": 154
+          },
+          "known_finish": 37,
+          "known_late_cost": 37,
+          "mode": "REPAIR",
+          "required_skips": 0,
+          "violations": 0
+        }
+      },
+      "released_baseline": 0,
+      "released_rework": 0,
+      "shift_id": "DEMO:2026-10-27:S2",
+      "shift_results": {
+        "demonstration": 17,
+        "neutral": 14
+      },
+      "source_baseline": 692,
+      "source_jobs": 785,
+      "source_open": 631,
+      "source_rework": 93,
+      "team_shifts": 31,
+      "unit_results": {
+        "DONE_BEFORE_SHIFT": 18,
+        "EARNED": 43,
+        "MISSED": 25
+      }
+    },
+    {
+      "active_aircraft": 50,
+      "bound_goals": 31,
+      "census_jobs": 785,
+      "cutoff": "2026-10-28T02:40:00Z",
+      "derived_empty_goals": 19,
+      "local_cut_date": "2026-10-27",
+      "membership_sha": "52760537a4ec02fc758ef4ca262d003cc99fb08641c80c755cfc0694f06240d9",
+      "new_floor_rework": 0,
+      "plans": {
+        "EXECUTABLE": {
+          "assignments": 566,
+          "decision_digest": "da64f7f921175b12a902f53f2845596690e5d2b254dd7a10390b79567df5a87d",
+          "dispositions": {
+            "BLOCKED": 203,
+            "DEFERRED": 81,
+            "SCHEDULED": 322,
+            "VERIFIED_COMPLETE": 179
+          },
+          "known_finish": 10,
+          "known_late_cost": 10,
+          "mode": "REPAIR",
+          "required_skips": 0,
+          "violations": 0
+        },
+        "FORECAST": {
+          "assignments": 748,
+          "decision_digest": "7d8f8723db315e6e5e2c727ab91551f0df98498a9adbb8222094a71a179cf2c3",
+          "dispositions": {
+            "BLOCKED": 23,
+            "CONDITIONAL": 482,
+            "DEFERRED": 101,
+            "VERIFIED_COMPLETE": 179
+          },
+          "known_finish": 39,
+          "known_late_cost": 39,
+          "mode": "REPAIR",
+          "required_skips": 0,
+          "violations": 0
+        }
+      },
+      "released_baseline": 0,
+      "released_rework": 0,
+      "shift_id": "DEMO:2026-10-27:S3",
+      "shift_results": {
+        "demonstration": 12,
+        "neutral": 19
+      },
+      "source_baseline": 692,
+      "source_jobs": 785,
+      "source_open": 606,
+      "source_rework": 93,
+      "team_shifts": 31,
+      "unit_results": {
+        "DONE_BEFORE_SHIFT": 10,
+        "EARNED": 30,
+        "MISSED": 20
+      }
+    }
+  ],
+  "synthetic": true
+}

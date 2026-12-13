@@ -76,8 +76,12 @@ def _record(con, shift, ctx, fixture, plan_id, run, candidate, check, decision, 
     # The production VAL id hashes timing-bearing candidate bytes. This research key
     # binds the actual FINAL evidence to the decisions and their immutable inputs instead.
     coverage = canonical_bytes(check.coverage).decode()
+    # An empty daily WIP interval can produce identical decisions for both
+    # purposes. New release studies bind the purpose even for idle plans.
+    purpose = (ctx.purpose,) if fixture.spec.release_lead_days is not None else ()
     validation = "SIM-FINAL-" + content_sha256(
         (
+            *purpose,
             check.kind,
             check.snapshot_sha,
             check.policy_sha,
