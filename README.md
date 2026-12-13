@@ -20,6 +20,8 @@ Select **Shift results** as the building director. The [first example](focus-app
 
 A [400-day synthetic read](focus-app/evidence/22/range/README.md) across 32 teams used 36,600 KiB of peak memory. The application computed results in 5.104 s, excluding generation and SQL retrieval. A [separate historical query trial](focus-app/docs/execution/dashboard/ranges/README.md) covers four years of synthetic data. It measures pooled counts, query time, scoped access and memory independently of scheduling and rendering.
 
+[Position ownership](focus-app/evidence/22/ownership/README.md) reconciled jobs split across stations and a mid-shift transfer using synthetic assignments. A [four-year worker](focus-app/evidence/22/long_range/README.md) covered 140,256 team-shifts in four windows with 40,032 KiB peak process memory. The [direct encoding experiment](focus-app/evidence/20/direct/README.md) recovered all 114,237,609 bytes from a 6,766,576-byte representation on one aircraft. All three remain isolated experiments.
+
 ## What has been measured
 
 Each row describes a separate synthetic workload. The timing clock and the amount of completed work differ between rows.

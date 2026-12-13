@@ -4498,7 +4498,12 @@
         "focus/simulation/position_trial.py",
         "focus/validation/stored.py",
         "tests/unit/test_plan_projection.py",
-        "tests/unit/test_snapshot_replay.py"
+        "tests/unit/test_snapshot_replay.py",
+        "evidence/20/direct/README.md",
+        "evidence/20/direct/check.py",
+        "evidence/20/direct/codec_trial.py",
+        "evidence/20/direct/result.json",
+        "evidence/20/direct/trial.py"
       ],
       "interfaces": [
         "focus.cli pipeline, worker, retention, demo-bootstrap and status",
@@ -4651,6 +4656,10 @@
         {
           "cmd": "actionlint .github/workflows/*.yml ../.github/workflows/*.yml",
           "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.20.direct.check",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -4681,7 +4690,12 @@
         "evidence/20/candidate_hash/trial.py",
         "evidence/20/replay_optimization/README.md",
         "evidence/20/replay_optimization/measure.py",
-        "evidence/20/replay_optimization/results.json"
+        "evidence/20/replay_optimization/results.json",
+        "evidence/20/direct/README.md",
+        "evidence/20/direct/check.py",
+        "evidence/20/direct/codec_trial.py",
+        "evidence/20/direct/result.json",
+        "evidence/20/direct/trial.py"
       ],
       "remaining_gaps": [
         "LG-02, LG-05, LG-13 blocked_live pending database and staging owners, publication security owner and CI administrators respectively.",
@@ -5043,7 +5057,18 @@
         "tools/right_work_score.py",
         "tools/scoring_lab/candidates.py",
         "tools/scoring_lab/stored.py",
-        "tools/verify_source_replica.sh"
+        "tools/verify_source_replica.sh",
+        "evidence/22/long_range/README.md",
+        "evidence/22/long_range/__init__.py",
+        "evidence/22/long_range/proof.py",
+        "evidence/22/long_range/results.json",
+        "evidence/22/long_range/test_worker.py",
+        "evidence/22/long_range/worker.py",
+        "evidence/22/ownership/README.md",
+        "evidence/22/ownership/assignments.json",
+        "evidence/22/ownership/receipt.json",
+        "evidence/22/ownership/replay.py",
+        "evidence/22/ownership/test_ownership.py"
       ],
       "interfaces": [
         "focus.cli evaluate, performance-ledger and performance-details with scoped synthetic services",
@@ -5196,6 +5221,14 @@
         {
           "cmd": "python -m ruff check .",
           "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q evidence/22/long_range/test_worker.py evidence/22/ownership/test_ownership.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.22.long_range.proof",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -5212,7 +5245,18 @@
         "evidence/22/receipt.json",
         "evidence/22/replay.py",
         "evidence/22/sql.json",
-        "evidence/22/sql.sh"
+        "evidence/22/sql.sh",
+        "evidence/22/long_range/README.md",
+        "evidence/22/long_range/__init__.py",
+        "evidence/22/long_range/proof.py",
+        "evidence/22/long_range/results.json",
+        "evidence/22/long_range/test_worker.py",
+        "evidence/22/long_range/worker.py",
+        "evidence/22/ownership/README.md",
+        "evidence/22/ownership/assignments.json",
+        "evidence/22/ownership/receipt.json",
+        "evidence/22/ownership/replay.py",
+        "evidence/22/ownership/test_ownership.py"
       ],
       "remaining_gaps": [
         "Official grading remains blocked on OD-16. Candidate formulas remain read-only under OD-21.",

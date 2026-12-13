@@ -1,0 +1,57 @@
+{
+  "synthetic": true,
+  "shift": "DEMO:2026-10-26:S1",
+  "start": "2026-10-26T10:00:00Z",
+  "move": "2026-10-26T12:00:00Z",
+  "intervals": {
+    "whole": ["2026-10-01T00:00:00Z", "2026-11-01T00:00:00Z"],
+    "early": ["2026-10-01T00:00:00Z", "2026-10-26T12:00:00Z"],
+    "late": ["2026-10-26T12:00:00Z", "2026-11-01T00:00:00Z"]
+  },
+  "owners": [
+    ["PROD-A", "whole", "Building A", "Assembly"],
+    ["PROD-B", "early", "Building A", "Assembly"],
+    ["PROD-B", "late", "Building B", "Completion"],
+    ["QA", "whole", "Building A", "Inspection"]
+  ],
+  "samples": {
+    "6": {
+      "teams": ["PROD-A", "PROD-B", "QA"],
+      "phases": [
+        [1301, "DEMO-1301-A1", "WORK", 0, "whole", "P0"],
+        [1301, "DEMO-1301-FGI", "WORK", 0, "whole", "P1"],
+        [1302, "DEMO-1302-B1", "WORK", 0, "whole", "P0"],
+        [1302, "DEMO-1302-B2", "WORK", 0, "whole", "P1"],
+        [1302, "DEMO-1302-FGI", "WORK", 0, "whole", "P1"],
+        [1303, "DEMO-1303-PU3", "WORK", 0, "whole", "P2"],
+        [1303, "DEMO-1303-NC3", "WORK", 0, "whole", "P3"],
+        [1303, "DEMO-1303-ROOT3", "WORK", 0, "whole", "P2"],
+        [1303, "DEMO-1303-ROOT3", "WORK", 1, "early", "P3"],
+        [1303, "DEMO-1303-ROOT3", "WORK", 1, "late", "P1"],
+        [1303, "DEMO-1303-ROOT3", "WORK", 2, "whole", "P3"],
+        [1303, "DEMO-1303-ROOT3", "IP_QA", 0, "whole", "P2"],
+        [1303, "DEMO-1303-ROOT3", "IP_QA", 1, "whole", "P3"],
+        [1303, "DEMO-1303-ROOT3", "FINAL_QA", 0, "whole", "P3"],
+        [1303, "DEMO-1303-ROOT3", "OTHER_BUYOFF", 0, "whole", "P2"]
+      ]
+    },
+    "50": {
+      "teams": ["PROD-B"],
+      "phases": [
+        [1315, "R-1315-00001", "WORK", 0, "whole", "P0"],
+        [1316, "R-1316-00001", "WORK", 0, "early", "P0"],
+        [1316, "R-1316-00001", "WORK", 0, "late", "P3"],
+        [1319, "R-1319-00001", "WORK", 0, "whole", "P0"],
+        [1320, "R-1320-00001", "WORK", 0, "whole", "P1"],
+        [1323, "R-1323-00001", "WORK", 0, "whole", "P1"],
+        [1327, "R-1327-00001", "WORK", 0, "whole", "P1"],
+        [1329, "R-1329-00001", "WORK", 0, "whole", "P2"],
+        [1334, "R-1334-00001", "WORK", 0, "whole", "P2"],
+        [1337, "R-1337-00001", "WORK", 0, "whole", "P2"],
+        [1339, "R-1339-00001", "WORK", 0, "whole", "P3"],
+        [1345, "R-1345-00001", "WORK", 0, "whole", "P3"],
+        [1348, "R-1348-00001", "WORK", 0, "whole", "P3"]
+      ]
+    }
+  }
+}

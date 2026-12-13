@@ -1,0 +1,120 @@
+{
+  "before_kib": 33376,
+  "cpu_ns": 82615899389,
+  "peak_kib": 40032,
+  "progress": [
+    {
+      "attempt": 1,
+      "days": 400,
+      "event": "window",
+      "through": "2024-02-04",
+      "total_days": 1461
+    },
+    {
+      "attempt": 1,
+      "days": 800,
+      "event": "window",
+      "through": "2025-03-10",
+      "total_days": 1461
+    },
+    {
+      "attempt": 1,
+      "days": 1200,
+      "event": "window",
+      "through": "2026-04-14",
+      "total_days": 1461
+    },
+    {
+      "attempt": 1,
+      "days": 1461,
+      "event": "window",
+      "through": "2026-12-31",
+      "total_days": 1461
+    }
+  ],
+  "report": {
+    "attempts": 1,
+    "covered_only": null,
+    "expected": 140256,
+    "first": "2023-01-01",
+    "last": "2026-12-31",
+    "level": "business_unit",
+    "missing": 0,
+    "node": "SITE=DEMO;PROGRAM=787",
+    "policy_id": "POL-0b93e7fa23f05a12534e5b3842e8d21719620c9652b2857dad4fbefb5a556aa1",
+    "revision": [
+      1,
+      "c68a008174bd94ddc5ef8e902339ca678c26d1628510618a61198114c850ce35"
+    ],
+    "status": "complete",
+    "summary": {
+      "official": {
+        "components": {
+          "adherence_h": {
+            "den": 138,
+            "num": 121
+          },
+          "attainment_a": {
+            "den": 828,
+            "num": 769
+          },
+          "b": {
+            "den": 1,
+            "num": 589075200
+          },
+          "b0": {
+            "den": 1,
+            "num": 589075200
+          },
+          "base": {
+            "den": 207,
+            "num": 19010
+          },
+          "cp": {
+            "den": 1,
+            "num": 509129280
+          },
+          "d": {
+            "den": 1,
+            "num": 580659840
+          },
+          "e": {
+            "den": 1,
+            "num": 8415360
+          },
+          "final": {
+            "den": 207,
+            "num": 19010
+          },
+          "o": {
+            "den": 1,
+            "num": 0
+          },
+          "oos_affected": {
+            "den": 1,
+            "num": 0
+          },
+          "u": {
+            "den": 1,
+            "num": 30155040
+          },
+          "uc": {
+            "den": 1,
+            "num": 30155040
+          }
+        },
+        "grade": "A",
+        "reasons": [],
+        "score": "91.8",
+        "status": "demonstration"
+      },
+      "partial": null,
+      "team_shifts": 140256,
+      "unscored": 0
+    }
+  },
+  "storage": "generated light projections",
+  "summary_sha256": "8b4180da19613857138b7f9e0ccd70f4fd17a59617ad74fc804d09644475347a",
+  "synthetic": true,
+  "wall_ns": 83930637413
+}

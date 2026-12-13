@@ -1,0 +1,447 @@
+{
+  "synthetic": true,
+  "policy": "DEMONSTRATION",
+  "shift": "DEMO:2026-10-26:S1",
+  "assignments_sha": "cbe6d2474c1120f083cb026805d160c9ad1d3ce68a8527f649ef36e1d1711bcd",
+  "one_team_building_request": "OUT_OF_SCOPE",
+  "samples": [
+    {
+      "aircraft_in_source": 6,
+      "lines_with_work": 3,
+      "offplan_records": 0,
+      "sequence_entries": 2,
+      "revisions": {
+        "PROD-A": 1,
+        "PROD-B": 1,
+        "QA": 1
+      },
+      "knowledge_utc": [
+        "2026-10-26T20:00:00+00:00"
+      ],
+      "scope": "Building A",
+      "move_probe": {
+        "team": "PROD-B",
+        "at_shift_start": [
+          "Building A",
+          "Assembly"
+        ],
+        "at_move": [
+          "Building B",
+          "Completion"
+        ],
+        "phase": [
+          1303,
+          "DEMO-1303-ROOT3",
+          "WORK",
+          1
+        ],
+        "position_at_start": "P3",
+        "position_at_move": "P1"
+      },
+      "teams": {
+        "PROD-A": {
+          "records": 5,
+          "B0": 550,
+          "B": 730,
+          "E": 240,
+          "D": 490,
+          "Cp": 240,
+          "U": 0,
+          "Uc": 0,
+          "O": 0,
+          "oos_affected": 0,
+          "status": "demonstration",
+          "demo_score": "49.0",
+          "owner": "Assembly",
+          "positions": {
+            "P0": 2,
+            "P1": 3
+          }
+        },
+        "PROD-B": {
+          "records": 6,
+          "B0": 408,
+          "B": 408,
+          "E": 0,
+          "D": 408,
+          "Cp": 2,
+          "U": 0,
+          "Uc": 0,
+          "O": null,
+          "oos_affected": null,
+          "status": "unknown",
+          "demo_score": null,
+          "owner": "Assembly",
+          "positions": {
+            "P2": 2,
+            "P3": 4
+          }
+        },
+        "QA": {
+          "records": 6,
+          "B0": 110,
+          "B": 110,
+          "E": 0,
+          "D": 110,
+          "Cp": 0,
+          "U": 0,
+          "Uc": 0,
+          "O": 0,
+          "oos_affected": 0,
+          "status": "demonstration",
+          "demo_score": "0.0",
+          "owner": "Inspection",
+          "positions": {
+            "P2": 3,
+            "P3": 3
+          }
+        }
+      },
+      "owners": {
+        "Assembly": {
+          "records": 11,
+          "B0": 958,
+          "B": 1138,
+          "E": 240,
+          "D": 898,
+          "Cp": 242,
+          "U": 0,
+          "Uc": 0,
+          "O": null,
+          "oos_affected": null,
+          "status": "unknown",
+          "demo_score": null,
+          "reasons": [
+            "OOS_CLASSIFICATION_UNKNOWN",
+            "SHIFTS_NOT_SCORED: 1 of 2",
+            "COMPONENT_UNKNOWN"
+          ]
+        },
+        "Inspection": {
+          "records": 6,
+          "B0": 110,
+          "B": 110,
+          "E": 0,
+          "D": 110,
+          "Cp": 0,
+          "U": 0,
+          "Uc": 0,
+          "O": 0,
+          "oos_affected": 0,
+          "status": "demonstration",
+          "demo_score": "0.0",
+          "reasons": []
+        }
+      },
+      "building": {
+        "records": 17,
+        "B0": 1068,
+        "B": 1248,
+        "E": 240,
+        "D": 1008,
+        "Cp": 242,
+        "U": 0,
+        "Uc": 0,
+        "O": null,
+        "oos_affected": null,
+        "status": "unknown",
+        "demo_score": null,
+        "reasons": [
+          "OOS_CLASSIFICATION_UNKNOWN",
+          "SHIFTS_NOT_SCORED: 1 of 3",
+          "COMPONENT_UNKNOWN"
+        ]
+      },
+      "position_blocks": [],
+      "positions": {
+        "P0": {
+          "records": 2,
+          "B0": 480,
+          "B": 480,
+          "E": 240,
+          "D": 240,
+          "Cp": 240,
+          "U": 0,
+          "Uc": 0,
+          "O": 0,
+          "oos_affected": 0,
+          "status": "demonstration",
+          "demo_score": "100.0",
+          "reasons": []
+        },
+        "P1": {
+          "records": 3,
+          "B0": 70,
+          "B": 250,
+          "E": 0,
+          "D": 250,
+          "Cp": 0,
+          "U": 0,
+          "Uc": 0,
+          "O": 0,
+          "oos_affected": 0,
+          "status": "demonstration",
+          "demo_score": "0.0",
+          "reasons": []
+        },
+        "P2": {
+          "records": 5,
+          "B0": 224,
+          "B": 224,
+          "E": 0,
+          "D": 224,
+          "Cp": 0,
+          "U": 0,
+          "Uc": 0,
+          "O": 0,
+          "oos_affected": 0,
+          "status": "unknown",
+          "demo_score": null,
+          "reasons": [
+            "SHIFTS_NOT_SCORED: 1 of 2",
+            "COMPONENT_UNKNOWN"
+          ]
+        },
+        "P3": {
+          "records": 7,
+          "B0": 294,
+          "B": 294,
+          "E": 0,
+          "D": 294,
+          "Cp": 2,
+          "U": 0,
+          "Uc": 0,
+          "O": null,
+          "oos_affected": null,
+          "status": "unknown",
+          "demo_score": null,
+          "reasons": [
+            "OOS_CLASSIFICATION_UNKNOWN",
+            "SHIFTS_NOT_SCORED: 1 of 2",
+            "COMPONENT_UNKNOWN"
+          ]
+        }
+      },
+      "split_jobs": [
+        {
+          "line": 1303,
+          "job": "DEMO-1303-ROOT3",
+          "positions": {
+            "P2": {
+              "records": 4,
+              "issued": 120,
+              "sequence_entries": 0
+            },
+            "P3": {
+              "records": 6,
+              "issued": 190,
+              "sequence_entries": 2
+            }
+          }
+        }
+      ],
+      "unmapped_probe": {
+        "blocks": [
+          "UNMAPPED_POSITION"
+        ],
+        "retained": {
+          "records": 2,
+          "B0": 80,
+          "B": 80,
+          "E": 0,
+          "D": 80,
+          "Cp": 2,
+          "U": 0,
+          "Uc": 0,
+          "O": null,
+          "oos_affected": null,
+          "status": "unknown",
+          "demo_score": null,
+          "reasons": [
+            "OOS_CLASSIFICATION_UNKNOWN",
+            "SHIFTS_NOT_SCORED: 1 of 1",
+            "COMPONENT_UNKNOWN",
+            "UNMAPPED_POSITION"
+          ]
+        },
+        "building_unchanged": true,
+        "position_scores_withheld": true
+      }
+    },
+    {
+      "aircraft_in_source": 50,
+      "lines_with_work": 12,
+      "offplan_records": 0,
+      "sequence_entries": 0,
+      "revisions": {
+        "PROD-B": 1
+      },
+      "knowledge_utc": [
+        "2026-10-26T20:00:00+00:00"
+      ],
+      "scope": "Building A",
+      "move_probe": {
+        "team": "PROD-B",
+        "at_shift_start": [
+          "Building A",
+          "Assembly"
+        ],
+        "at_move": [
+          "Building B",
+          "Completion"
+        ],
+        "phase": [
+          1316,
+          "R-1316-00001",
+          "WORK",
+          0
+        ],
+        "position_at_start": "P0",
+        "position_at_move": "P3"
+      },
+      "teams": {
+        "PROD-B": {
+          "records": 14,
+          "B0": 1248,
+          "B": 1248,
+          "E": 0,
+          "D": 1248,
+          "Cp": 1248,
+          "U": 0,
+          "Uc": 0,
+          "O": 0,
+          "oos_affected": 0,
+          "status": "demonstration",
+          "demo_score": "100.0",
+          "owner": "Assembly",
+          "positions": {
+            "P0": 4,
+            "P1": 3,
+            "P2": 3,
+            "P3": 4
+          }
+        }
+      },
+      "owners": {
+        "Assembly": {
+          "records": 14,
+          "B0": 1248,
+          "B": 1248,
+          "E": 0,
+          "D": 1248,
+          "Cp": 1248,
+          "U": 0,
+          "Uc": 0,
+          "O": 0,
+          "oos_affected": 0,
+          "status": "demonstration",
+          "demo_score": "100.0",
+          "reasons": []
+        }
+      },
+      "building": {
+        "records": 14,
+        "B0": 1248,
+        "B": 1248,
+        "E": 0,
+        "D": 1248,
+        "Cp": 1248,
+        "U": 0,
+        "Uc": 0,
+        "O": 0,
+        "oos_affected": 0,
+        "status": "demonstration",
+        "demo_score": "100.0",
+        "reasons": []
+      },
+      "position_blocks": [],
+      "positions": {
+        "P0": {
+          "records": 4,
+          "B0": 312,
+          "B": 312,
+          "E": 0,
+          "D": 312,
+          "Cp": 312,
+          "U": 0,
+          "Uc": 0,
+          "O": 0,
+          "oos_affected": 0,
+          "status": "demonstration",
+          "demo_score": "100.0",
+          "reasons": []
+        },
+        "P1": {
+          "records": 3,
+          "B0": 312,
+          "B": 312,
+          "E": 0,
+          "D": 312,
+          "Cp": 312,
+          "U": 0,
+          "Uc": 0,
+          "O": 0,
+          "oos_affected": 0,
+          "status": "demonstration",
+          "demo_score": "100.0",
+          "reasons": []
+        },
+        "P2": {
+          "records": 3,
+          "B0": 312,
+          "B": 312,
+          "E": 0,
+          "D": 312,
+          "Cp": 312,
+          "U": 0,
+          "Uc": 0,
+          "O": 0,
+          "oos_affected": 0,
+          "status": "demonstration",
+          "demo_score": "100.0",
+          "reasons": []
+        },
+        "P3": {
+          "records": 4,
+          "B0": 312,
+          "B": 312,
+          "E": 0,
+          "D": 312,
+          "Cp": 312,
+          "U": 0,
+          "Uc": 0,
+          "O": 0,
+          "oos_affected": 0,
+          "status": "demonstration",
+          "demo_score": "100.0",
+          "reasons": []
+        }
+      },
+      "split_jobs": [],
+      "unmapped_probe": {
+        "blocks": [
+          "UNMAPPED_POSITION"
+        ],
+        "retained": {
+          "records": 2,
+          "B0": 104,
+          "B": 104,
+          "E": 0,
+          "D": 104,
+          "Cp": 104,
+          "U": 0,
+          "Uc": 0,
+          "O": 0,
+          "oos_affected": 0,
+          "status": "unknown",
+          "demo_score": null,
+          "reasons": [
+            "UNMAPPED_POSITION"
+          ]
+        },
+        "building_unchanged": true,
+        "position_scores_withheld": true
+      }
+    }
+  ]
+}

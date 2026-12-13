@@ -1,0 +1,219 @@
+{
+  "address_space_limit": 1950000000,
+  "control_scanner_sha256": "784d96173b75538e5a465860abe4b1c6a6bba67377aaef93750a9501fd5384ef",
+  "counts": {
+    "AdmittedJobs": 7500,
+    "BlockedJobs": 0,
+    "CensusAircraft": 1,
+    "CensusJobs": 7500,
+    "ExcludedJobs": 0,
+    "QuarantinedJobs": 0
+  },
+  "cpu": "x86_64",
+  "datasets": 46,
+  "edges": 25874,
+  "encoded": {
+    "binary_bytes": 5057004,
+    "counts": {
+      "calendars": {
+        "events": 2427,
+        "new_scalars": 739
+      },
+      "census": {
+        "events": 67501,
+        "new_scalars": 15012
+      },
+      "cs_facts": {
+        "events": 193,
+        "new_scalars": 17
+      },
+      "cutoff_utc": {
+        "events": 1,
+        "new_scalars": 1
+      },
+      "datasets": {
+        "events": 138,
+        "new_scalars": 73
+      },
+      "durations": {
+        "events": 358308,
+        "new_scalars": 15143
+      },
+      "economics": {
+        "events": 34,
+        "new_scalars": 19
+      },
+      "gaps_summary": {
+        "events": 3,
+        "new_scalars": 1
+      },
+      "graph": {
+        "events": 1023518,
+        "new_scalars": 51783
+      },
+      "incumbent": {
+        "events": 2,
+        "new_scalars": 0
+      },
+      "namespace": {
+        "events": 1,
+        "new_scalars": 1
+      },
+      "parts": {
+        "events": 25,
+        "new_scalars": 1
+      },
+      "policy_id": {
+        "events": 1,
+        "new_scalars": 1
+      },
+      "pools": {
+        "events": 106363,
+        "new_scalars": 5150
+      },
+      "program": {
+        "events": 1,
+        "new_scalars": 1
+      },
+      "qualifications": {
+        "events": 365081,
+        "new_scalars": 208
+      },
+      "quality": {
+        "events": 990451,
+        "new_scalars": 15019
+      },
+      "schema_version": {
+        "events": 1,
+        "new_scalars": 0
+      },
+      "site": {
+        "events": 1,
+        "new_scalars": 0
+      },
+      "source_run_id": {
+        "events": 1,
+        "new_scalars": 0
+      },
+      "workforce": {
+        "events": 3718,
+        "new_scalars": 6
+      }
+    },
+    "dictionary_bytes": 2743887,
+    "dictionary_values": 103175,
+    "event_count": 2917769,
+    "patterns": 483,
+    "typed_digest_counts": {
+      "": 7554,
+      "AVL-": 4224,
+      "CRT-": 4,
+      "DS-": 46,
+      "DUR-": 4,
+      "EDG-": 25874,
+      "HLD-": 180,
+      "JOB-": 7500,
+      "PER-": 198,
+      "PHS-": 15008,
+      "POL-": 1,
+      "POOL-": 512,
+      "REL-": 1,
+      "RTB-": 1,
+      "RUN-": 1
+    }
+  },
+  "limit": 536870912,
+  "nice": 18,
+  "one_core": 4,
+  "original_scanner_wire_sha256": "784d96173b75538e5a465860abe4b1c6a6bba67377aaef93750a9501fd5384ef",
+  "phases": 15008,
+  "profile": {
+    "baseline_tasks": 4500,
+    "network": "interwoven",
+    "open_rework_percent": 100,
+    "position_weights": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "rework_tasks": 3000,
+    "seed": 2601027,
+    "station_hints": [
+      "700",
+      null,
+      null,
+      null
+    ],
+    "workdays_per_position": 4
+  },
+  "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "reader_rejections": {
+    "altered_suffix": "different bytes",
+    "duplicate_field": "header",
+    "excess_items": "count",
+    "forged_scalar_count": "count",
+    "out_of_bounds_index": "index",
+    "trailing": "trailing",
+    "truncated": "truncated",
+    "unchecked_tamper": "payload",
+    "unknown_field": "header",
+    "unknown_id_type": "namespace",
+    "wrong_snapshot": "source",
+    "wrong_version": "version"
+  },
+  "repeat_wire_sha256": "784d96173b75538e5a465860abe4b1c6a6bba67377aaef93750a9501fd5384ef",
+  "restored_bytes": 114237609,
+  "restored_sha256": "616d009ca2f866407384214be4b2efcc6130a6ae00367d1a1eaac4859141c835",
+  "same_as_scanner": true,
+  "sensitivity_50x": 338328800,
+  "snapshot_id": "SNP-616d009ca2f866407384214be4b2efcc6130a6ae00367d1a1eaac4859141c835",
+  "source_bytes": 114237609,
+  "source_run_id": "RUN-14cb9abab43e6e84a04a0b699ab7dc4da940933a6ab11d357d8c9415e3f55675",
+  "source_setup": {
+    "cpu_ns": 53465607497,
+    "peak_rss_kib_so_far": 664080,
+    "wall_ns": 55019490205
+  },
+  "source_sha256": "616d009ca2f866407384214be4b2efcc6130a6ae00367d1a1eaac4859141c835",
+  "source_stages_ms": {
+    "acquire_admit": 36943,
+    "fixture_setup": 750,
+    "rebuild_and_verify": 16907
+  },
+  "synthetic": true,
+  "timings": {
+    "pack_and_hash": {
+      "cpu_ns": 5545533206,
+      "peak_rss_kib_so_far": 664080,
+      "wall_ns": 5546005925
+    },
+    "repeat_pack_supplied_digest": {
+      "cpu_ns": 4712160484,
+      "peak_rss_kib_so_far": 664080,
+      "wall_ns": 4712476586
+    },
+    "repeat_restore_and_compare": {
+      "cpu_ns": 1271982645,
+      "peak_rss_kib_so_far": 664080,
+      "wall_ns": 1271937059
+    },
+    "restore_and_compare": {
+      "cpu_ns": 1237946010,
+      "peak_rss_kib_so_far": 664080,
+      "wall_ns": 1237891358
+    },
+    "scanner_with_hash": {
+      "cpu_ns": 5276646344,
+      "peak_rss_kib_so_far": 664080,
+      "wall_ns": 5291929166
+    },
+    "sections": {
+      "cpu_ns": 47998601,
+      "peak_rss_kib_so_far": 664080,
+      "wall_ns": 48353769
+    }
+  },
+  "wire_bytes": 6766576,
+  "wire_sha256": "784d96173b75538e5a465860abe4b1c6a6bba67377aaef93750a9501fd5384ef"
+}
