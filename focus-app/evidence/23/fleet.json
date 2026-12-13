@@ -1,0 +1,85 @@
+{
+  "synthetic": true,
+  "fixture_source": "pristine copy",
+  "boundaries": [
+    "Synthetic fixture only. No live data, SQL, production grading or new schedule during recognition.",
+    "The first shift covers one team and 12 lines in an 800-job fleet. The 375,000-job scheduling target remains untested here.",
+    "Verified completions and a late void are generated test evidence. Timestamps are simulated.",
+    "Reconcile and replay timings include plan and evidence reads. They exclude prior scheduling, observation collection, scoring and independent authentication."
+  ],
+  "aircraft": 50,
+  "jobs": 800,
+  "first_shift_aircraft": 12,
+  "team": "PROD-B",
+  "shift": "DEMO:2026-10-26:S1",
+  "frozen_units": 14,
+  "frozen_standard_minutes": 1248,
+  "plan_id": "PLN-1727bbcbc1c935d2173e089ea0447c13a565a59031ca371856c47fbced3fb0bc",
+  "content_sha256": "ed9a9db31abc43ad19e728cb556388a68da91972346a45b558aab9d2509f38f8",
+  "goals_sha256": "3542cacf4bd11f3e2b4a692b3fc1442c24f29aa5d66674e6e1a907cd04b7ee63",
+  "signature_and_manifest_verified_before_and_after": true,
+  "unchanged_publication_and_frozen_goals": true,
+  "retained_original_grade_and_events": true,
+  "late_void_standard_minutes": 104,
+  "reversed_xp_exact": "104/5",
+  "corrected_event_types": {
+    "completion_credited": 1,
+    "dependency_unlocked": 1
+  },
+  "stale_cut_blocked": true,
+  "initial": {
+    "as_of": "2026-10-26T20:05:00Z",
+    "revision": 1,
+    "demo_score": "100.0",
+    "verified_standard_minutes": 1248,
+    "unit_counts": {
+      "EARNED": 14
+    },
+    "team_xp_exact": "1248/5",
+    "events_by_type_cumulative": {
+      "completion_credited": 14,
+      "dependency_unlocked": 12
+    },
+    "badges_by_type_cumulative": {},
+    "events_appended": 26,
+    "badges_appended": 0,
+    "reasons": [
+      "MONTH_NOT_CLOSED"
+    ],
+    "reconcile_ms": 16536,
+    "replay_ms": 14539,
+    "replay_events_appended": 0,
+    "replay_badges_appended": 0,
+    "evaluation_id": "EVL-36e357d0ca508f437cd03336a7ef0c0873d58ff63d279c41b1bc79ac0bb911ff",
+    "stream_sha256": "473421a0ebea3ec63b800224d28320403e7ebfdfd2ebf05fd0f1dc6ab56dac2c"
+  },
+  "after_void": {
+    "as_of": "2026-10-26T20:10:00Z",
+    "revision": 2,
+    "demo_score": "91.7",
+    "verified_standard_minutes": 1144,
+    "unit_counts": {
+      "EARNED": 13,
+      "MISSED": 1
+    },
+    "team_xp_exact": "1144/5",
+    "events_by_type_cumulative": {
+      "completion_credited": 14,
+      "correction_applied": 2,
+      "dependency_unlocked": 12
+    },
+    "badges_by_type_cumulative": {},
+    "events_appended": 2,
+    "badges_appended": 0,
+    "reasons": [
+      "MONTH_NOT_CLOSED"
+    ],
+    "reconcile_ms": 18497,
+    "replay_ms": 16601,
+    "replay_events_appended": 0,
+    "replay_badges_appended": 0,
+    "evaluation_id": "EVL-9da988e9abb46405d1aa8bd2b60994b9e1274e0c24ec3a95267151c6b179869f",
+    "stream_sha256": "87c79393fe999f2d6df90b0ba1974fc8d6e5e3547ea4a8649e9c87358b1f4d56"
+  },
+  "process_peak_kib": 205984
+}

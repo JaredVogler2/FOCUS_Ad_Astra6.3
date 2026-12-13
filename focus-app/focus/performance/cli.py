@@ -117,6 +117,7 @@ def _execute(argv, command):
         if head:
             at = max(at, head[1].as_of)
     if command == "evaluate":
+        from focus.analytics.recognition_worker import after_evaluation
         from focus.performance.evaluation import evaluate_cut
 
         if (args.team is not None and not args.team.strip()) or (
@@ -133,6 +134,7 @@ def _execute(argv, command):
             "unchanged": sum(not s.appended for s in saved),
             "unassigned_completions": unassigned,
             "evaluations": [s.evaluation for s in saved],
+            "recognition": after_evaluation(services, at),
         }
     if command == "review-queue":
         from focus.performance.commands import review_queue

@@ -522,6 +522,33 @@ def test_eight_landing_feeds_match_fixture_collection(_disposable, principals, t
     assert file_scores == scores(other, replicated)
     sql_scores = scores(roles["evaluator"], actual)
     assert sql_scores == file_scores
+
+    # Recognition is a separate atomic write after the verified grade. Compare
+    # actual SQL and file results without conflating environment-specific ids.
+    from focus.analytics.recognition_worker import reconcile
+    from focus.data.recognition_store import RecognitionStore
+
+    def recognition(service, receipt):
+        svc = replace(service, clock=FixedClock(receipt.as_of))
+        first = reconcile(svc, receipt.as_of)
+        assert first["events_appended"] > 0
+        store = RecognitionStore(svc.repositories.plans.store, role=svc.settings.role)
+        result = store.snapshot(receipt.scope)
+        repeated = reconcile(svc, receipt.as_of)
+        assert repeated["events_appended"] == repeated["badges_appended"] == 0
+        assert result == store.snapshot(receipt.scope)
+        return {
+            "events": sorted(
+                (x.team, x.event_type, x.value, len(x.earning_unit_ids)) for x in result.events
+            ),
+            "xp": result.xp,
+            "badges": sorted((b.team, b.badge, b.period) for b in result.badges),
+        }
+
+    recorded = recognition(base, expected)
+    assert recognition(other, replicated) == recorded
+    assert recognition(roles["evaluator"], actual) == recorded
+    print("S23SQL", canonical_bytes(recorded).decode(), flush=True)
     print(
         "S22SQL",
         canonical_bytes(

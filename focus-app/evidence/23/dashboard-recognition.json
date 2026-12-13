@@ -1,0 +1,431 @@
+{
+  "synthetic": true,
+  "policy": "DEMONSTRATION",
+  "week": "2026-W44",
+  "as_of": "2026-10-26T20:00:00Z",
+  "shift": "DEMO:2026-10-26:S1",
+  "samples": [
+    {
+      "aircraft": 6,
+      "teams": [
+        {
+          "team": "PROD-A",
+          "xp": "48",
+          "level": 1,
+          "into": "48",
+          "threshold": 1000,
+          "badges": 0,
+          "awards": 2,
+          "alert_above": 40
+        },
+        {
+          "team": "PROD-B",
+          "xp": "0.4",
+          "level": 1,
+          "into": "0.4",
+          "threshold": 1000,
+          "badges": 0,
+          "awards": 1,
+          "alert_above": 40
+        }
+      ],
+      "events": [
+        {
+          "team": "PROD-A",
+          "type": "completion_credited",
+          "line": 1301,
+          "job": "DEMO-1301-A1",
+          "minutes": 240,
+          "xp": "48",
+          "detail": {
+            "gate": "2026-10-28",
+            "valuation": "2026-10-26",
+            "basis": "actual_cs_gate",
+            "factor": "0"
+          }
+        },
+        {
+          "team": "PROD-A",
+          "type": "dependency_unlocked",
+          "line": 1301,
+          "job": "DEMO-1301-A1",
+          "minutes": 240,
+          "xp": "0",
+          "detail": {
+            "released": 1
+          }
+        },
+        {
+          "team": "PROD-A",
+          "type": "excusal_decided",
+          "line": 1302,
+          "job": "DEMO-1302-B1",
+          "minutes": 240,
+          "xp": "0",
+          "detail": {
+            "decision": "APPROVED"
+          }
+        },
+        {
+          "team": "PROD-B",
+          "type": "completion_credited",
+          "line": 1303,
+          "job": "DEMO-1303-ROOT3",
+          "minutes": 2,
+          "xp": "0.4",
+          "detail": {
+            "gate": "2026-10-29",
+            "valuation": "2026-10-26",
+            "basis": "actual_cs_gate",
+            "factor": "0"
+          }
+        }
+      ]
+    },
+    {
+      "aircraft": 50,
+      "teams": [
+        {
+          "team": "PROD-B",
+          "xp": "249.6",
+          "level": 1,
+          "into": "249.6",
+          "threshold": 1000,
+          "badges": 0,
+          "awards": 26,
+          "alert_above": 40
+        }
+      ],
+      "events": [
+        {
+          "team": "PROD-B",
+          "type": "completion_credited",
+          "line": 1315,
+          "job": "R-1315-00001",
+          "minutes": 104,
+          "xp": "20.8",
+          "detail": {
+            "gate": "2026-10-29",
+            "valuation": "2026-10-26",
+            "basis": "actual_cs_gate",
+            "factor": "0"
+          }
+        },
+        {
+          "team": "PROD-B",
+          "type": "dependency_unlocked",
+          "line": 1315,
+          "job": "R-1315-00001",
+          "minutes": 104,
+          "xp": "0",
+          "detail": {
+            "released": 1
+          }
+        },
+        {
+          "team": "PROD-B",
+          "type": "completion_credited",
+          "line": 1316,
+          "job": "R-1316-00001",
+          "minutes": 62,
+          "xp": "12.4",
+          "detail": {
+            "gate": "2026-10-29",
+            "valuation": "2026-10-26",
+            "basis": "actual_cs_gate",
+            "factor": "0"
+          }
+        },
+        {
+          "team": "PROD-B",
+          "type": "completion_credited",
+          "line": 1316,
+          "job": "R-1316-00001",
+          "minutes": 42,
+          "xp": "8.4",
+          "detail": {
+            "gate": "2026-10-29",
+            "valuation": "2026-10-26",
+            "basis": "actual_cs_gate",
+            "factor": "0"
+          }
+        },
+        {
+          "team": "PROD-B",
+          "type": "dependency_unlocked",
+          "line": 1316,
+          "job": "R-1316-00001",
+          "minutes": 42,
+          "xp": "0",
+          "detail": {
+            "released": 1
+          }
+        },
+        {
+          "team": "PROD-B",
+          "type": "completion_credited",
+          "line": 1319,
+          "job": "R-1319-00001",
+          "minutes": 104,
+          "xp": "20.8",
+          "detail": {
+            "gate": "2026-10-29",
+            "valuation": "2026-10-26",
+            "basis": "actual_cs_gate",
+            "factor": "0"
+          }
+        },
+        {
+          "team": "PROD-B",
+          "type": "dependency_unlocked",
+          "line": 1319,
+          "job": "R-1319-00001",
+          "minutes": 104,
+          "xp": "0",
+          "detail": {
+            "released": 1
+          }
+        },
+        {
+          "team": "PROD-B",
+          "type": "completion_credited",
+          "line": 1320,
+          "job": "R-1320-00001",
+          "minutes": 104,
+          "xp": "20.8",
+          "detail": {
+            "gate": "2026-10-29",
+            "valuation": "2026-10-26",
+            "basis": "actual_cs_gate",
+            "factor": "0"
+          }
+        },
+        {
+          "team": "PROD-B",
+          "type": "dependency_unlocked",
+          "line": 1320,
+          "job": "R-1320-00001",
+          "minutes": 104,
+          "xp": "0",
+          "detail": {
+            "released": 1
+          }
+        },
+        {
+          "team": "PROD-B",
+          "type": "completion_credited",
+          "line": 1323,
+          "job": "R-1323-00001",
+          "minutes": 104,
+          "xp": "20.8",
+          "detail": {
+            "gate": "2026-10-29",
+            "valuation": "2026-10-26",
+            "basis": "actual_cs_gate",
+            "factor": "0"
+          }
+        },
+        {
+          "team": "PROD-B",
+          "type": "dependency_unlocked",
+          "line": 1323,
+          "job": "R-1323-00001",
+          "minutes": 104,
+          "xp": "0",
+          "detail": {
+            "released": 1
+          }
+        },
+        {
+          "team": "PROD-B",
+          "type": "completion_credited",
+          "line": 1327,
+          "job": "R-1327-00001",
+          "minutes": 104,
+          "xp": "20.8",
+          "detail": {
+            "gate": "2026-10-29",
+            "valuation": "2026-10-26",
+            "basis": "actual_cs_gate",
+            "factor": "0"
+          }
+        },
+        {
+          "team": "PROD-B",
+          "type": "dependency_unlocked",
+          "line": 1327,
+          "job": "R-1327-00001",
+          "minutes": 104,
+          "xp": "0",
+          "detail": {
+            "released": 1
+          }
+        },
+        {
+          "team": "PROD-B",
+          "type": "completion_credited",
+          "line": 1329,
+          "job": "R-1329-00001",
+          "minutes": 104,
+          "xp": "20.8",
+          "detail": {
+            "gate": "2026-10-29",
+            "valuation": "2026-10-26",
+            "basis": "actual_cs_gate",
+            "factor": "0"
+          }
+        },
+        {
+          "team": "PROD-B",
+          "type": "dependency_unlocked",
+          "line": 1329,
+          "job": "R-1329-00001",
+          "minutes": 104,
+          "xp": "0",
+          "detail": {
+            "released": 1
+          }
+        },
+        {
+          "team": "PROD-B",
+          "type": "completion_credited",
+          "line": 1334,
+          "job": "R-1334-00001",
+          "minutes": 104,
+          "xp": "20.8",
+          "detail": {
+            "gate": "2026-10-29",
+            "valuation": "2026-10-26",
+            "basis": "actual_cs_gate",
+            "factor": "0"
+          }
+        },
+        {
+          "team": "PROD-B",
+          "type": "dependency_unlocked",
+          "line": 1334,
+          "job": "R-1334-00001",
+          "minutes": 104,
+          "xp": "0",
+          "detail": {
+            "released": 1
+          }
+        },
+        {
+          "team": "PROD-B",
+          "type": "completion_credited",
+          "line": 1337,
+          "job": "R-1337-00001",
+          "minutes": 104,
+          "xp": "20.8",
+          "detail": {
+            "gate": "2026-10-29",
+            "valuation": "2026-10-26",
+            "basis": "actual_cs_gate",
+            "factor": "0"
+          }
+        },
+        {
+          "team": "PROD-B",
+          "type": "dependency_unlocked",
+          "line": 1337,
+          "job": "R-1337-00001",
+          "minutes": 104,
+          "xp": "0",
+          "detail": {
+            "released": 1
+          }
+        },
+        {
+          "team": "PROD-B",
+          "type": "completion_credited",
+          "line": 1339,
+          "job": "R-1339-00001",
+          "minutes": 104,
+          "xp": "20.8",
+          "detail": {
+            "gate": "2026-10-29",
+            "valuation": "2026-10-26",
+            "basis": "actual_cs_gate",
+            "factor": "0"
+          }
+        },
+        {
+          "team": "PROD-B",
+          "type": "dependency_unlocked",
+          "line": 1339,
+          "job": "R-1339-00001",
+          "minutes": 104,
+          "xp": "0",
+          "detail": {
+            "released": 1
+          }
+        },
+        {
+          "team": "PROD-B",
+          "type": "completion_credited",
+          "line": 1345,
+          "job": "R-1345-00001",
+          "minutes": 104,
+          "xp": "20.8",
+          "detail": {
+            "gate": "2026-10-29",
+            "valuation": "2026-10-26",
+            "basis": "actual_cs_gate",
+            "factor": "0"
+          }
+        },
+        {
+          "team": "PROD-B",
+          "type": "dependency_unlocked",
+          "line": 1345,
+          "job": "R-1345-00001",
+          "minutes": 104,
+          "xp": "0",
+          "detail": {
+            "released": 1
+          }
+        },
+        {
+          "team": "PROD-B",
+          "type": "completion_credited",
+          "line": 1348,
+          "job": "R-1348-00001",
+          "minutes": 62,
+          "xp": "12.4",
+          "detail": {
+            "gate": "2026-10-29",
+            "valuation": "2026-10-26",
+            "basis": "actual_cs_gate",
+            "factor": "0"
+          }
+        },
+        {
+          "team": "PROD-B",
+          "type": "completion_credited",
+          "line": 1348,
+          "job": "R-1348-00001",
+          "minutes": 42,
+          "xp": "8.4",
+          "detail": {
+            "gate": "2026-10-29",
+            "valuation": "2026-10-26",
+            "basis": "actual_cs_gate",
+            "factor": "0"
+          }
+        },
+        {
+          "team": "PROD-B",
+          "type": "dependency_unlocked",
+          "line": 1348,
+          "job": "R-1348-00001",
+          "minutes": 42,
+          "xp": "0",
+          "detail": {
+            "released": 1
+          }
+        }
+      ]
+    }
+  ]
+}

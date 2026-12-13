@@ -1,0 +1,168 @@
+{
+  "after": {
+    "cli_report_sha256": "aabe414336e3013cc2a531cc7741c144d9a208ecc9268123edaee0a9451697dc",
+    "events_sha256": "0c456c75302266c12e9bc9c680fef4607ba669fbd133769d647f240e21a532de",
+    "inflation": {
+      "awards_per_team_week": [
+        {
+          "awards": 2,
+          "code": null,
+          "team": "PROD-A",
+          "threshold": 40,
+          "week": "2026-W44"
+        },
+        {
+          "awards": 1,
+          "code": null,
+          "team": "PROD-B",
+          "threshold": 40,
+          "week": "2026-W44"
+        }
+      ]
+    },
+    "records": 6,
+    "teams": [
+      {
+        "badges": [],
+        "level": 1,
+        "next_threshold": 1000,
+        "team": "PROD-A",
+        "xp": {
+          "den": 1,
+          "num": 0
+        }
+      },
+      {
+        "badges": [],
+        "level": 1,
+        "next_threshold": 1000,
+        "team": "PROD-B",
+        "xp": {
+          "den": 5,
+          "num": 2
+        }
+      }
+    ],
+    "types": {
+      "completion_credited": 2,
+      "correction_applied": 2,
+      "dependency_unlocked": 1,
+      "excusal_decided": 1
+    },
+    "verified_xp": {
+      "PROD-A": {
+        "den": 1,
+        "num": 0
+      },
+      "PROD-B": {
+        "den": 5,
+        "num": 2
+      }
+    }
+  },
+  "aircraft": 6,
+  "before": {
+    "cli_report_sha256": "7c0563912e9e07a1db3d0b67ae339bc9f5294d124b68488b38e51a25113ad269",
+    "events_sha256": "e34cbd9ab147d4756661dce685dcf0b5a541b9bb7de33cc257899fa553a82045",
+    "inflation": {
+      "awards_per_team_week": [
+        {
+          "awards": 2,
+          "code": null,
+          "team": "PROD-A",
+          "threshold": 40,
+          "week": "2026-W44"
+        },
+        {
+          "awards": 1,
+          "code": null,
+          "team": "PROD-B",
+          "threshold": 40,
+          "week": "2026-W44"
+        }
+      ]
+    },
+    "records": 4,
+    "teams": [
+      {
+        "badges": [],
+        "level": 1,
+        "next_threshold": 1000,
+        "team": "PROD-A",
+        "xp": {
+          "den": 1,
+          "num": 48
+        }
+      },
+      {
+        "badges": [],
+        "level": 1,
+        "next_threshold": 1000,
+        "team": "PROD-B",
+        "xp": {
+          "den": 5,
+          "num": 2
+        }
+      }
+    ],
+    "types": {
+      "completion_credited": 2,
+      "dependency_unlocked": 1,
+      "excusal_decided": 1
+    },
+    "verified_xp": {
+      "PROD-A": {
+        "den": 1,
+        "num": 48
+      },
+      "PROD-B": {
+        "den": 5,
+        "num": 2
+      }
+    }
+  },
+  "cross_team_read": "OUT_OF_SCOPE",
+  "late_void": {
+    "badges_appended": 0,
+    "events_appended": 2,
+    "policy_status": "DEMONSTRATION",
+    "reasons": [
+      "MONTH_NOT_CLOSED",
+      "STREAK_DEFERRED_UNKNOWN"
+    ],
+    "status": "COMPLETED"
+  },
+  "matched_reads": [
+    "web service",
+    "Arena activity",
+    "CLI as web, app and evaluator"
+  ],
+  "next_month": {
+    "badges_appended": 0,
+    "events_appended": 0,
+    "policy_status": "DEMONSTRATION",
+    "reasons": [
+      "MONTH_NOT_CLOSED",
+      "STREAK_DEFERRED_UNKNOWN"
+    ],
+    "status": "COMPLETED"
+  },
+  "pipeline": {
+    "badges_appended": 0,
+    "events_appended": 4,
+    "policy_status": "DEMONSTRATION",
+    "reasons": [
+      "MONTH_NOT_CLOSED",
+      "STREAK_DEFERRED_UNKNOWN"
+    ],
+    "status": "COMPLETED"
+  },
+  "plan_id": "PLN-8fb678b82473f731a6a77aad0f0aef7fc5c2ec967e7c00f45612484f153dabaf",
+  "repeat_events_appended": 0,
+  "scope": "SITE=DEMO;PROGRAM=787",
+  "shift": "DEMO:2026-10-26:S1",
+  "synthetic": true,
+  "unchanged_goals_sha256": "cef214dddb735e7779cff3cd01ef2b8c9596b23a95dfc5b9c095ad14eda0a91c",
+  "unchanged_plan": true,
+  "week": "2026-W44"
+}

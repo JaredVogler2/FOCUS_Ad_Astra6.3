@@ -210,6 +210,26 @@ button,select{min-height:43px}
 @media(max-width:1180px){.result-keys{grid-template-columns:repeat(3,1fr)}.results-panel .value{font-size:25px}}
 @media(max-width:550px){.results-controls .segment{display:flex}.results-detail{grid-template-columns:1fr}.results-panel .value{font-size:22px}
 .results-panel .metric:last-child .value{font-size:clamp(18px,5vw,22px)}.result-keys{gap:10px 5px}.result-key span{gap:4px}}
+.xp-panel{gap:16px}
+.xp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));gap:16px}
+.xp-team{padding:18px 20px;display:grid;align-content:start;gap:12px}
+.xp-team h2{display:flex;align-items:center;gap:10px}
+.xp-team h2 svg{color:#2762bb}
+.xp-team .caption{margin:0}
+.xp-team .value{color:#176151}
+.xp-team .track{height:9px}
+.xp-team .track i{background:linear-gradient(90deg,#1b66ca,#16957d)}
+.xp-progress{display:grid;gap:8px}
+.xp-progress strong{font-size:16px}
+.xp-note{display:flex;justify-content:space-between;align-items:center;gap:13px;background:#e8f0fc;color:#234168;padding:13px 18px;border-radius:9px;font-size:13px}
+.xp-note button{flex-shrink:0}
+.xp-panel .table-wrap{max-height:450px}
+.xp-panel .table-wrap .link{justify-content:flex-start}
+.xp-panel .table-wrap .badge{min-width:58px;justify-content:center}
+.xp-panel select{min-height:34px}
+.xp-footer{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+@media(max-width:790px){.xp-team{padding:15px}.xp-note{display:grid;gap:6px;padding:12px}.xp-note button{justify-self:start}.xp-panel .table-head{gap:10px}}
+@media(max-width:550px){.xp-panel .table-wrap .link{justify-content:flex-end;text-align:right}.xp-fleets .segment{display:flex}.xp-team h2{font-size:16px}.xp-panel .filters select{font-size:12px}.xp-panel .table-head{padding:13px 15px}.xp-panel .table-wrap{max-height:64vh}}
 </style>
 </head>
 <body>
@@ -246,6 +266,7 @@ button,select{min-height:43px}
 <!-- fleet-data -->
 <script type="application/json" id="fleet-data">{"aircraft":50,"jobs":800,"priced":50,"estimated":10,"late":1,"delay":520,"cost":"$23,266.77","zone":"America/New_York","lines":[{"line":1301,"customer":"QR","operator":"Qatar Airways","model":10,"unload":"2026-11-10","due":"2026-11-13T00:00:00-05:00","finish":"2026-11-13T08:40:00-05:00","estimated":true,"rate":"$64,431.05","delay":520,"cost":"$23,266.77"},{"line":1302,"customer":"UA","operator":"United Airlines","model":10,"unload":"2026-11-13","due":"2026-11-16T00:00:00-05:00","finish":"2026-11-11T20:43:00-05:00","estimated":false,"rate":"$79,470.04","delay":0,"cost":"$0.00"},{"line":1303,"customer":"TK","operator":"Turkish Airlines","model":9,"unload":"2026-11-13","due":"2026-11-16T00:00:00-05:00","finish":"2026-11-11T16:32:00-05:00","estimated":false,"rate":"$65,404.10","delay":0,"cost":"$0.00"},{"line":1304,"customer":"KE","operator":"Korean Air","model":9,"unload":"2026-11-13","due":"2026-11-16T00:00:00-05:00","finish":"2026-11-12T13:27:00-05:00","estimated":false,"rate":"$58,383.07","delay":0,"cost":"$0.00"},{"line":1305,"customer":"UA","operator":"United Airlines","model":9,"unload":"2026-11-13","due":"2026-11-16T00:00:00-05:00","finish":"2026-11-12T09:24:00-05:00","estimated":false,"rate":"$75,960.07","delay":0,"cost":"$0.00"},{"line":1306,"customer":"EY","operator":"Etihad Airways","model":10,"unload":"2026-11-13","due":"2026-11-16T00:00:00-05:00","finish":"2026-11-11T00:55:00-05:00","estimated":false,"rate":"$53,569.98","delay":0,"cost":"$0.00"},{"line":1307,"customer":"QR","operator":"Qatar Airways","model":10,"unload":"2026-11-13","due":"2026-11-16T00:00:00-05:00","finish":"2026-11-11T05:30:00-05:00","estimated":true,"rate":"$64,431.05","delay":0,"cost":"$0.00"},{"line":1308,"customer":"QR","operator":"Qatar Airways","model":10,"unload":"2026-11-13","due":"2026-11-16T00:00:00-05:00","finish":"2026-11-12T01:02:00-05:00","estimated":true,"rate":"$64,431.05","delay":0,"cost":"$0.00"},{"line":1309,"customer":"QR","operator":"Qatar Airways","model":9,"unload":"2026-11-13","due":"2026-11-16T00:00:00-05:00","finish":"2026-11-11T13:52:00-05:00","estimated":false,"rate":"$66,907.91","delay":0,"cost":"$0.00"},{"line":1310,"customer":"QR","operator":"Qatar Airways","model":9,"unload":"2026-11-13","due":"2026-11-16T00:00:00-05:00","finish":"2026-11-12T17:52:00-05:00","estimated":false,"rate":"$66,907.91","delay":0,"cost":"$0.00"},{"line":1311,"customer":"QR","operator":"Qatar Airways","model":9,"unload":"2026-11-13","due":"2026-11-16T00:00:00-05:00","finish":"2026-11-11T13:52:00-05:00","estimated":false,"rate":"$66,907.91","delay":0,"cost":"$0.00"},{"line":1312,"customer":"TK","operator":"Turkish Airlines","model":9,"unload":"2026-11-13","due":"2026-11-16T00:00:00-05:00","finish":"2026-11-12T12:04:00-05:00","estimated":false,"rate":"$65,404.10","delay":0,"cost":"$0.00"},{"line":1313,"customer":"TK","operator":"Turkish Airlines","model":9,"unload":"2026-11-13","due":"2026-11-16T00:00:00-05:00","finish":"2026-11-11T22:02:00-05:00","estimated":false,"rate":"$65,404.10","delay":0,"cost":"$0.00"},{"line":1314,"customer":"KE","operator":"Korean Air","model":9,"unload":"2026-11-13","due":"2026-11-16T00:00:00-05:00","finish":"2026-11-11T16:32:00-05:00","estimated":false,"rate":"$58,383.07","delay":0,"cost":"$0.00"},{"line":1315,"customer":"BA","operator":"British Airways","model":10,"unload":"2026-11-13","due":"2026-11-16T00:00:00-05:00","finish":"2026-11-11T03:00:00-05:00","estimated":false,"rate":"$84,372.07","delay":0,"cost":"$0.00"},{"line":1316,"customer":"AA","operator":"American Airlines","model":9,"unload":"2026-11-13","due":"2026-11-16T00:00:00-05:00","finish":"2026-11-12T10:31:00-05:00","estimated":false,"rate":"$70,379.37","delay":0,"cost":"$0.00"},{"line":1317,"customer":"KE","operator":"Korean Air","model":10,"unload":"2026-11-13","due":"2026-11-16T00:00:00-05:00","finish":"2026-11-11T15:40:00-05:00","estimated":false,"rate":"$54,029.44","delay":0,"cost":"$0.00"},{"line":1318,"customer":"AC","operator":"Air Canada","model":10,"unload":"2026-11-13","due":"2026-11-16T00:00:00-05:00","finish":"2026-11-12T13:27:00-05:00","estimated":false,"rate":"$81,276.56","delay":0,"cost":"$0.00"},{"line":1319,"customer":"AA","operator":"American Airlines","model":9,"unload":"2026-11-13","due":"2026-11-16T00:00:00-05:00","finish":"2026-11-11T19:06:00-05:00","estimated":false,"rate":"$70,379.37","delay":0,"cost":"$0.00"},{"line":1320,"customer":"QR","operator":"Qatar Airways","model":10,"unload":"2026-11-13","due":"2026-11-16T00:00:00-05:00","finish":"2026-11-12T18:57:00-05:00","estimated":true,"rate":"$64,431.05","delay":0,"cost":"$0.00"},{"line":1321,"customer":"AC","operator":"Air Canada","model":10,"unload":"2026-11-13","due":"2026-11-16T00:00:00-05:00","finish":"2026-11-12T12:08:00-05:00","estimated":false,"rate":"$81,276.56","delay":0,"cost":"$0.00"},{"line":1322,"customer":"TK","operator":"Turkish Airlines","model":9,"unload":"2026-11-13","due":"2026-11-16T00:00:00-05:00","finish":"2026-11-12T04:06:00-05:00","estimated":false,"rate":"$65,404.10","delay":0,"cost":"$0.00"},{"line":1323,"customer":"UA","operator":"United Airlines","model":9,"unload":"2026-11-13","due":"2026-11-16T00:00:00-05:00","finish":"2026-11-12T10:29:00-05:00","estimated":false,"rate":"$75,960.07","delay":0,"cost":"$0.00"},{"line":1324,"customer":"UA","operator":"United Airlines","model":9,"unload":"2026-11-13","due":"2026-11-16T00:00:00-05:00","finish":"2026-11-12T04:01:00-05:00","estimated":false,"rate":"$75,960.07","delay":0,"cost":"$0.00"},{"line":1325,"customer":"JL","operator":"Japan Airlines","model":9,"unload":"2026-11-13","due":"2026-11-16T00:00:00-05:00","finish":"2026-11-11T22:02:00-05:00","estimated":false,"rate":"$64,281.13","delay":0,"cost":"$0.00"},{"line":1326,"customer":"KE","operator":"Korean Air","model":10,"unload":"2026-11-13","due":"2026-11-16T00:00:00-05:00","finish":"2026-11-12T07:05:00-05:00","estimated":false,"rate":"$54,029.44","delay":0,"cost":"$0.00"},{"line":1327,"customer":"UA","operator":"United Airlines","model":10,"unload":"2026-11-13","due":"2026-11-16T00:00:00-05:00","finish":"2026-11-12T17:52:00-05:00","estimated":false,"rate":"$79,470.04","delay":0,"cost":"$0.00"},{"line":1328,"customer":"QR","operator":"Qatar Airways","model":10,"unload":"2026-11-13","due":"2026-11-16T00:00:00-05:00","finish":"2026-11-12T05:08:00-05:00","estimated":true,"rate":"$64,431.05","delay":0,"cost":"$0.00"},{"line":1329,"customer":"QR","operator":"Qatar Airways","model":10,"unload":"2026-11-13","due":"2026-11-16T00:00:00-05:00","finish":"2026-11-11T17:59:00-05:00","estimated":true,"rate":"$64,431.05","delay":0,"cost":"$0.00"},{"line":1330,"customer":"QR","operator":"Qatar Airways","model":9,"unload":"2026-11-13","due":"2026-11-16T00:00:00-05:00","finish":"2026-11-10T11:00:00-05:00","estimated":false,"rate":"$66,907.91","delay":0,"cost":"$0.00"},{"line":1331,"customer":"UA","operator":"United Airlines","model":10,"unload":"2026-11-13","due":"2026-11-16T00:00:00-05:00","finish":"2026-11-12T08:10:00-05:00","estimated":false,"rate":"$79,470.04","delay":0,"cost":"$0.00"},{"line":1332,"customer":"UA","operator":"United Airlines","model":9,"unload":"2026-11-13","due":"2026-11-16T00:00:00-05:00","finish":"2026-11-12T16:27:00-05:00","estimated":false,"rate":"$75,960.07","delay":0,"cost":"$0.00"},{"line":1333,"customer":"KE","operator":"Korean Air","model":10,"unload":"2026-11-13","due":"2026-11-16T00:00:00-05:00","finish":"2026-11-11T12:35:00-05:00","estimated":false,"rate":"$54,029.44","delay":0,"cost":"$0.00"},{"line":1334,"customer":"UA","operator":"United Airlines","model":9,"unload":"2026-11-13","due":"2026-11-16T00:00:00-05:00","finish":"2026-11-12T01:02:00-05:00","estimated":false,"rate":"$75,960.07","delay":0,"cost":"$0.00"},{"line":1335,"customer":"QR","operator":"Qatar Airways","model":9,"unload":"2026-11-13","due":"2026-11-16T00:00:00-05:00","finish":"2026-11-10T22:00:00-05:00","estimated":false,"rate":"$66,907.91","delay":0,"cost":"$0.00"},{"line":1336,"customer":"BA","operator":"British Airways","model":10,"unload":"2026-11-13","due":"2026-11-16T00:00:00-05:00","finish":"2026-11-11T17:59:00-05:00","estimated":false,"rate":"$84,372.07","delay":0,"cost":"$0.00"},{"line":1337,"customer":"QR","operator":"Qatar Airways","model":9,"unload":"2026-11-13","due":"2026-11-16T00:00:00-05:00","finish":"2026-11-11T07:10:00-05:00","estimated":false,"rate":"$66,907.91","delay":0,"cost":"$0.00"},{"line":1338,"customer":"UA","operator":"United Airlines","model":10,"unload":"2026-11-13","due":"2026-11-16T00:00:00-05:00","finish":"2026-11-11T20:43:00-05:00","estimated":false,"rate":"$79,470.04","delay":0,"cost":"$0.00"},{"line":1339,"customer":"QR","operator":"Qatar Airways","model":10,"unload":"2026-11-13","due":"2026-11-16T00:00:00-05:00","finish":"2026-11-11T15:40:00-05:00","estimated":true,"rate":"$64,431.05","delay":0,"cost":"$0.00"},{"line":1340,"customer":"UA","operator":"United Airlines","model":10,"unload":"2026-11-13","due":"2026-11-16T00:00:00-05:00","finish":"2026-11-12T07:05:00-05:00","estimated":false,"rate":"$79,470.04","delay":0,"cost":"$0.00"},{"line":1341,"customer":"QR","operator":"Qatar Airways","model":10,"unload":"2026-11-13","due":"2026-11-16T00:00:00-05:00","finish":"2026-11-11T19:06:00-05:00","estimated":true,"rate":"$64,431.05","delay":0,"cost":"$0.00"},{"line":1342,"customer":"QR","operator":"Qatar Airways","model":9,"unload":"2026-11-13","due":"2026-11-16T00:00:00-05:00","finish":"2026-11-12T18:57:00-05:00","estimated":false,"rate":"$66,907.91","delay":0,"cost":"$0.00"},{"line":1343,"customer":"QR","operator":"Qatar Airways","model":10,"unload":"2026-11-13","due":"2026-11-16T00:00:00-05:00","finish":"2026-11-12T16:27:00-05:00","estimated":true,"rate":"$64,431.05","delay":0,"cost":"$0.00"},{"line":1344,"customer":"JL","operator":"Japan Airlines","model":9,"unload":"2026-11-13","due":"2026-11-16T00:00:00-05:00","finish":"2026-11-12T02:29:00-05:00","estimated":false,"rate":"$64,281.13","delay":0,"cost":"$0.00"},{"line":1345,"customer":"UA","operator":"United Airlines","model":9,"unload":"2026-11-13","due":"2026-11-16T00:00:00-05:00","finish":"2026-11-11T07:10:00-05:00","estimated":false,"rate":"$75,960.07","delay":0,"cost":"$0.00"},{"line":1346,"customer":"BA","operator":"British Airways","model":10,"unload":"2026-11-13","due":"2026-11-16T00:00:00-05:00","finish":"2026-11-12T02:29:00-05:00","estimated":false,"rate":"$84,372.07","delay":0,"cost":"$0.00"},{"line":1347,"customer":"TK","operator":"Turkish Airlines","model":9,"unload":"2026-11-13","due":"2026-11-16T00:00:00-05:00","finish":"2026-11-12T00:10:00-05:00","estimated":false,"rate":"$65,404.10","delay":0,"cost":"$0.00"},{"line":1348,"customer":"TK","operator":"Turkish Airlines","model":10,"unload":"2026-11-13","due":"2026-11-16T00:00:00-05:00","finish":"2026-11-12T00:10:00-05:00","estimated":true,"rate":"$64,431.05","delay":0,"cost":"$0.00"},{"line":1349,"customer":"BA","operator":"British Airways","model":10,"unload":"2026-11-13","due":"2026-11-16T00:00:00-05:00","finish":"2026-11-11T04:30:00-05:00","estimated":false,"rate":"$84,372.07","delay":0,"cost":"$0.00"},{"line":1350,"customer":"QR","operator":"Qatar Airways","model":9,"unload":"2026-11-13","due":"2026-11-16T00:00:00-05:00","finish":"2026-11-12T05:08:00-05:00","estimated":false,"rate":"$66,907.91","delay":0,"cost":"$0.00"}],"coverage":{"EXECUTABLE":{"jobs":800,"assignments":1416,"crew":1987,"duties":3303,"finishes":50,"goals":7,"units":121,"groups":15,"artifactGroups":16,"violations":0,"skips":0,"checks":[{"name":"E_CAPABILITY","items":1416},{"name":"E_COMMITMENT","items":0},{"name":"E_CS","items":200},{"name":"E_ECONOMICS","items":50},{"name":"E_INVENTORY","items":800},{"name":"E_LINEAGE","items":1},{"name":"V1","items":1416},{"name":"V2","items":2677},{"name":"V3","items":1200},{"name":"V4","items":1416},{"name":"V5","items":1416},{"name":"V6","items":3303},{"name":"V7","items":371},{"name":"V8","items":512},{"name":"V9","items":40}]},"FORECAST":{"jobs":800,"assignments":1416,"crew":1987,"duties":3303,"finishes":50,"goals":0,"units":0,"groups":15,"artifactGroups":16,"violations":0,"skips":0,"checks":[{"name":"E_CAPABILITY","items":1416},{"name":"E_COMMITMENT","items":0},{"name":"E_CS","items":200},{"name":"E_ECONOMICS","items":50},{"name":"E_INVENTORY","items":800},{"name":"E_LINEAGE","items":1},{"name":"V1","items":1416},{"name":"V2","items":2677},{"name":"V3","items":1200},{"name":"V4","items":1416},{"name":"V5","items":1416},{"name":"V6","items":3303},{"name":"V7","items":371},{"name":"V8","items":512},{"name":"V9","items":40}]}},"runs":[{"name":"SQL","executable":44.269,"forecast":76.007,"total":76.675,"replay":1.976,"peakMiB":168.2,"steps":[{"step":"acquire_admit","seconds":13.852,"cumulative":13.853},{"step":"schedule_executable","seconds":9.701,"cumulative":23.555},{"step":"validate_executable","seconds":9.04,"cumulative":32.595},{"step":"stage_readback_executable","seconds":6.046,"cumulative":38.642},{"step":"sign_accept_executable","seconds":4.65,"cumulative":43.293},{"step":"project_executable","seconds":0.976,"cumulative":44.269},{"step":"schedule_forecast","seconds":11.252,"cumulative":55.521},{"step":"validate_forecast","seconds":7.565,"cumulative":63.087},{"step":"stage_readback_forecast","seconds":5.862,"cumulative":68.949},{"step":"sign_accept_forecast","seconds":6.418,"cumulative":75.368},{"step":"project_forecast","seconds":0.639,"cumulative":76.007},{"step":"retention","seconds":0.667,"cumulative":76.675}]},{"name":"Repeat","executable":67.41,"forecast":112.025,"total":112.543,"replay":1.911,"peakMiB":184.0,"steps":[{"step":"acquire_admit","seconds":15.898,"cumulative":15.899},{"step":"schedule_executable","seconds":12.705,"cumulative":28.604},{"step":"validate_executable","seconds":17.322,"cumulative":45.927},{"step":"stage_readback_executable","seconds":12.407,"cumulative":58.335},{"step":"sign_accept_executable","seconds":8.122,"cumulative":66.459},{"step":"project_executable","seconds":0.95,"cumulative":67.41},{"step":"schedule_forecast","seconds":18.28,"cumulative":85.691},{"step":"validate_forecast","seconds":14.816,"cumulative":100.508},{"step":"stage_readback_forecast","seconds":5.687,"cumulative":106.195},{"step":"sign_accept_forecast","seconds":5.206,"cumulative":111.401},{"step":"project_forecast","seconds":0.623,"cumulative":112.025},{"step":"retention","seconds":0.517,"cumulative":112.543}]}],"display":"UNOBSERVED"}</script>
 <!-- /fleet-data -->
+<script type="application/json" id="recognition-data">{"synthetic":true,"policy":"DEMONSTRATION","week":"2026-W44","as_of":"2026-10-26T20:00:00Z","shift":"DEMO:2026-10-26:S1","samples":[{"aircraft":6,"teams":[{"team":"PROD-A","xp":"48","level":1,"into":"48","threshold":1000,"badges":0,"awards":2,"alert_above":40},{"team":"PROD-B","xp":"0.4","level":1,"into":"0.4","threshold":1000,"badges":0,"awards":1,"alert_above":40}],"events":[{"team":"PROD-A","type":"completion_credited","line":1301,"job":"DEMO-1301-A1","minutes":240,"xp":"48","detail":{"gate":"2026-10-28","valuation":"2026-10-26","basis":"actual_cs_gate","factor":"0"}},{"team":"PROD-A","type":"dependency_unlocked","line":1301,"job":"DEMO-1301-A1","minutes":240,"xp":"0","detail":{"released":1}},{"team":"PROD-A","type":"excusal_decided","line":1302,"job":"DEMO-1302-B1","minutes":240,"xp":"0","detail":{"decision":"APPROVED"}},{"team":"PROD-B","type":"completion_credited","line":1303,"job":"DEMO-1303-ROOT3","minutes":2,"xp":"0.4","detail":{"gate":"2026-10-29","valuation":"2026-10-26","basis":"actual_cs_gate","factor":"0"}}]},{"aircraft":50,"teams":[{"team":"PROD-B","xp":"249.6","level":1,"into":"249.6","threshold":1000,"badges":0,"awards":26,"alert_above":40}],"events":[{"team":"PROD-B","type":"completion_credited","line":1315,"job":"R-1315-00001","minutes":104,"xp":"20.8","detail":{"gate":"2026-10-29","valuation":"2026-10-26","basis":"actual_cs_gate","factor":"0"}},{"team":"PROD-B","type":"dependency_unlocked","line":1315,"job":"R-1315-00001","minutes":104,"xp":"0","detail":{"released":1}},{"team":"PROD-B","type":"completion_credited","line":1316,"job":"R-1316-00001","minutes":62,"xp":"12.4","detail":{"gate":"2026-10-29","valuation":"2026-10-26","basis":"actual_cs_gate","factor":"0"}},{"team":"PROD-B","type":"completion_credited","line":1316,"job":"R-1316-00001","minutes":42,"xp":"8.4","detail":{"gate":"2026-10-29","valuation":"2026-10-26","basis":"actual_cs_gate","factor":"0"}},{"team":"PROD-B","type":"dependency_unlocked","line":1316,"job":"R-1316-00001","minutes":42,"xp":"0","detail":{"released":1}},{"team":"PROD-B","type":"completion_credited","line":1319,"job":"R-1319-00001","minutes":104,"xp":"20.8","detail":{"gate":"2026-10-29","valuation":"2026-10-26","basis":"actual_cs_gate","factor":"0"}},{"team":"PROD-B","type":"dependency_unlocked","line":1319,"job":"R-1319-00001","minutes":104,"xp":"0","detail":{"released":1}},{"team":"PROD-B","type":"completion_credited","line":1320,"job":"R-1320-00001","minutes":104,"xp":"20.8","detail":{"gate":"2026-10-29","valuation":"2026-10-26","basis":"actual_cs_gate","factor":"0"}},{"team":"PROD-B","type":"dependency_unlocked","line":1320,"job":"R-1320-00001","minutes":104,"xp":"0","detail":{"released":1}},{"team":"PROD-B","type":"completion_credited","line":1323,"job":"R-1323-00001","minutes":104,"xp":"20.8","detail":{"gate":"2026-10-29","valuation":"2026-10-26","basis":"actual_cs_gate","factor":"0"}},{"team":"PROD-B","type":"dependency_unlocked","line":1323,"job":"R-1323-00001","minutes":104,"xp":"0","detail":{"released":1}},{"team":"PROD-B","type":"completion_credited","line":1327,"job":"R-1327-00001","minutes":104,"xp":"20.8","detail":{"gate":"2026-10-29","valuation":"2026-10-26","basis":"actual_cs_gate","factor":"0"}},{"team":"PROD-B","type":"dependency_unlocked","line":1327,"job":"R-1327-00001","minutes":104,"xp":"0","detail":{"released":1}},{"team":"PROD-B","type":"completion_credited","line":1329,"job":"R-1329-00001","minutes":104,"xp":"20.8","detail":{"gate":"2026-10-29","valuation":"2026-10-26","basis":"actual_cs_gate","factor":"0"}},{"team":"PROD-B","type":"dependency_unlocked","line":1329,"job":"R-1329-00001","minutes":104,"xp":"0","detail":{"released":1}},{"team":"PROD-B","type":"completion_credited","line":1334,"job":"R-1334-00001","minutes":104,"xp":"20.8","detail":{"gate":"2026-10-29","valuation":"2026-10-26","basis":"actual_cs_gate","factor":"0"}},{"team":"PROD-B","type":"dependency_unlocked","line":1334,"job":"R-1334-00001","minutes":104,"xp":"0","detail":{"released":1}},{"team":"PROD-B","type":"completion_credited","line":1337,"job":"R-1337-00001","minutes":104,"xp":"20.8","detail":{"gate":"2026-10-29","valuation":"2026-10-26","basis":"actual_cs_gate","factor":"0"}},{"team":"PROD-B","type":"dependency_unlocked","line":1337,"job":"R-1337-00001","minutes":104,"xp":"0","detail":{"released":1}},{"team":"PROD-B","type":"completion_credited","line":1339,"job":"R-1339-00001","minutes":104,"xp":"20.8","detail":{"gate":"2026-10-29","valuation":"2026-10-26","basis":"actual_cs_gate","factor":"0"}},{"team":"PROD-B","type":"dependency_unlocked","line":1339,"job":"R-1339-00001","minutes":104,"xp":"0","detail":{"released":1}},{"team":"PROD-B","type":"completion_credited","line":1345,"job":"R-1345-00001","minutes":104,"xp":"20.8","detail":{"gate":"2026-10-29","valuation":"2026-10-26","basis":"actual_cs_gate","factor":"0"}},{"team":"PROD-B","type":"dependency_unlocked","line":1345,"job":"R-1345-00001","minutes":104,"xp":"0","detail":{"released":1}},{"team":"PROD-B","type":"completion_credited","line":1348,"job":"R-1348-00001","minutes":62,"xp":"12.4","detail":{"gate":"2026-10-29","valuation":"2026-10-26","basis":"actual_cs_gate","factor":"0"}},{"team":"PROD-B","type":"completion_credited","line":1348,"job":"R-1348-00001","minutes":42,"xp":"8.4","detail":{"gate":"2026-10-29","valuation":"2026-10-26","basis":"actual_cs_gate","factor":"0"}},{"team":"PROD-B","type":"dependency_unlocked","line":1348,"job":"R-1348-00001","minutes":42,"xp":"0","detail":{"released":1}}]}]}</script>
 <script type="application/json" id="results-data">[{"synthetic":true,"aircraft":6,"policy":"DEMONSTRATION","attainment_percent":80,"adherence_percent":20,"sequence_percent":10,"cohorts":[{"day":"2026-10-26","shift":1,"teams":[{"team":"PROD-A","revision":1,"stand_in":false,"as_of":"2026-10-26T20:00:00Z","status":"demonstration","score":"49.0","reasons":["NO_REASON_ON_RECORD"],"b0":550,"b":730,"e":240,"d":490,"cp":240,"u":0,"uc":0,"o":0,"units":5,"credited_units":1,"pending_claims":1,"causes":{"LATE_PART":1,"SKILL_SHORTAGE":1},"added":180,"missed":250,"pending":0,"unknown":0,"unexplained":250},{"team":"PROD-B","revision":1,"stand_in":false,"as_of":"2026-10-26T20:00:00Z","status":"unknown","score":null,"reasons":["NO_REASON_ON_RECORD","OOS_CLASSIFICATION_UNKNOWN"],"b0":408,"b":408,"e":0,"d":408,"cp":2,"u":0,"uc":0,"o":null,"units":6,"credited_units":1,"pending_claims":2,"causes":{"CROSS_TEAM_PREDECESSOR":2,"SAME_TEAM_PREDECESSOR":2},"added":0,"missed":406,"pending":0,"unknown":0,"unexplained":208},{"team":"QA","revision":1,"stand_in":false,"as_of":"2026-10-26T20:00:00Z","status":"demonstration","score":"0.0","reasons":[],"b0":110,"b":110,"e":0,"d":110,"cp":0,"u":0,"uc":0,"o":0,"units":6,"credited_units":0,"pending_claims":3,"causes":{"CROSS_TEAM_PREDECESSOR":3},"added":0,"missed":110,"pending":0,"unknown":0,"unexplained":0}],"unscored":1,"result":{"status":"unknown","score":null,"reasons":["COMPONENT_UNKNOWN","OOS_CLASSIFICATION_UNKNOWN","SHIFTS_NOT_SCORED"],"b0":1068,"b":1248,"e":240,"d":1008,"cp":242,"u":0,"uc":0,"o":null,"added":180,"missed":766,"pending":0,"unknown":0,"unexplained":458,"pending_claims":6,"units":17,"credited_units":2}}]},{"synthetic":true,"aircraft":50,"policy":"DEMONSTRATION","attainment_percent":80,"adherence_percent":20,"sequence_percent":10,"cohorts":[{"day":"2026-10-26","shift":1,"teams":[{"team":"PROD-B","revision":1,"stand_in":false,"as_of":"2026-10-26T20:00:00Z","status":"demonstration","score":"100.0","reasons":[],"b0":1248,"b":1248,"e":0,"d":1248,"cp":1248,"u":0,"uc":0,"o":0,"units":14,"credited_units":14,"pending_claims":0,"causes":{},"added":0,"missed":0,"pending":0,"unknown":0,"unexplained":0}],"unscored":0,"result":{"status":"demonstration","score":"100.0","reasons":[],"b0":1248,"b":1248,"e":0,"d":1248,"cp":1248,"u":0,"uc":0,"o":0,"added":0,"missed":0,"pending":0,"unknown":0,"unexplained":0,"pending_claims":0,"units":14,"credited_units":14}}]}]</script>
 <script type="application/json" id="observation-data">{"as_of":"2026-10-26T20:00:00Z","shift":"DEMO:2026-10-26:S1","teams":[{"team":"PROD-A","original_units":4,"original_minutes":550,"added_units":1,"added_minutes":180,"earned_units":1,"earned_minutes":240,"excused_units":1,"excused_minutes":240,"missed_units":4,"pending_units":0,"submitted_claims":2,"proposed_claims":0},{"team":"PROD-B","original_units":6,"original_minutes":408,"added_units":0,"added_minutes":0,"earned_units":1,"earned_minutes":2,"excused_units":0,"excused_minutes":0,"missed_units":5,"pending_units":0,"submitted_claims":2,"proposed_claims":2},{"team":"QA","original_units":6,"original_minutes":110,"added_units":0,"added_minutes":0,"earned_units":0,"earned_minutes":0,"excused_units":0,"excused_minutes":0,"missed_units":6,"pending_units":0,"submitted_claims":3,"proposed_claims":0}],"feeds":8,"rows":15,"admitted":14,"new_rows":5,"duplicates":9,"quarantined":1,"violations":1,"decisions":1,"review":[{"team":"PROD-A","cause":"SKILL_SHORTAGE","route":"manager","claims":1},{"team":"PROD-B","cause":"CROSS_TEAM_PREDECESSOR","route":"IE","claims":2},{"team":"QA","cause":"CROSS_TEAM_PREDECESSOR","route":"IE","claims":3}]}</script>
 <script>
@@ -254,6 +275,7 @@ button,select{min-height:43px}
 const $ = id => document.getElementById(id);
 const svgNS = "http://www.w3.org/2000/svg";
 const icons = {
+ award:"M19 9a7 7 0 1 1-14 0 7 7 0 0 1 14 0z M8 15l-2 7 6-3 6 3-2-7 M9 9l2 2 4-4",
  home:"M3 9l9-6 9 6v12H3V9z M7 21v-9h10v9 M7 16h10",
  chart:"M3 3v18h18 M7 16l5-6 4 3 5-8",
  box:"M3 7l9-5 9 5v10l-9 5-9-5zm0 0 9 5 9-5m-9 5v10M8 4.5l9 5",
@@ -310,7 +332,7 @@ const userRoles=[
  ["staff","Staffing & training","staff"],["planner","Planning & data","twin"]
 ];
 const workspace=[
- ["performance","Performance","chart"],["results","Shift results","target"],["observation","Shift evidence","calendar"],["fleet","Fleet delivery","plane"],["work","Shift board","list"],["queue","Blockers","warn"],
+ ["performance","Performance","chart"],["results","Shift results","target"],["recognition","Recognition","award"],["observation","Shift evidence","calendar"],["fleet","Fleet delivery","plane"],["work","Shift board","list"],["queue","Blockers","warn"],
  ["quality","QA call board","check"],["staff","Capacity","people"],["review","Claim review","target"],["twin","Digital twin","box"]
 ];
 const roleViews={
@@ -347,7 +369,7 @@ function scopeOptions(){
 }
 const selectedTeams=()=>allowedTeams().filter(t=>scope==="all"||scope==="p"+Math.floor(t/2)||scope==="t"+t);
 function initialState(){
- resultsSample=0;resultsCut=0;closeModal();
+ resultsSample=0;resultsCut=0;xpTeam="all";xpKind="all";closeModal();
  fleetFilter="all";fleetModel="all";observationMeasure="minutes";
  role=$("chooser").value;
  view=userRoles.find(r=>r[0]===role)[2];
@@ -356,15 +378,16 @@ function initialState(){
  render();
 }
 function nav(){
- $("sidebar-scope").textContent=view==="results"?"Demo site":"Building A";
- $("sidebar-program").textContent=view==="results"?"787 · Synthetic fixture":"Final assembly · Eastern";
- $("sidebar-time").textContent=view==="results"?"Archived shift results":view==="observation"?"Archived observation":"26 Oct 2026 · 09:20";
+ const archived=view==="results"||view==="recognition";
+ $("sidebar-scope").textContent=archived?"Demo site":"Building A";
+ $("sidebar-program").textContent=archived?"787 · Synthetic fixture":"Final assembly · Eastern";
+ $("sidebar-time").textContent=view==="recognition"?"Archived recognition":archived?"Archived shift results":view==="observation"?"Archived observation":"26 Oct 2026 · 09:20";
  const persona=userRoles.find(r=>r[0]===role)[1];
  $("avatar").textContent=persona.split(/[- &]+/).map(v=>v[0]).join("").slice(0,2).toUpperCase();
  const views=workspace.filter(([id])=>!roleViews[role]||roleViews[role].includes(id))
  .map(([id,label,ico])=>[id,id==="work"&&role==="mechanic"?"My Day":label,ico]);
  const here=views.find(v=>v[0]===view);
- $("crumb").replaceChildren(icon("home",17),h("span",{class:"site"},view==="results"?"Evaluation archive":"Building A"),icon("next",14),h("span",{class:"muted"},here[1]));
+ $("crumb").replaceChildren(icon("home",17),h("span",{class:"site"},archived?"Evaluation archive":"Building A"),icon("next",14),h("span",{class:"muted"},here[1]));
  $("nav").replaceChildren(...views.map(([id,label,ico])=>h("button",{"data-act":"view","data-val":id,"aria-current":id===view?"page":null},icon(ico),label,id==="queue"?h("span",{},String(visibleCases().length)):null)));
  $("mobile-nav").replaceChildren(...views.map(v=>option(v,view)));
  $("mobile-nav").style.display=views.length===1?"none":"";
@@ -1035,7 +1058,80 @@ function resultsView(){
  table(["Team","Frozen","Added","Excused","Expected","Credited","Missed","Pending claims","Demo score"],tableRows,"Archived team-shift results",[1,2,3,4,5,6,7,8]),
  badge("Demonstration","orange")),
  info(policy+" "+(flagged.length?flagged[0].team+" · "+resultNote(flagged[0]):"The aircraft count identifies the source fleet. Each score covers the displayed work only.")),
- caption("Source · Stage 22 evaluation archive. The two samples use separate synthetic plans. The Performance tab uses an illustrative history."))];
+ div("between wrap",caption("Source · Stage 22 evaluation archive. The two samples use separate synthetic plans. The Performance tab uses an illustrative history."),btn("View recognition","view","recognition","link",icon("next",15))))];
+}
+
+
+// Stored Stage 23 values only. The selected sample shares its shift and cutoff with Shift results.
+const recognitionData=JSON.parse($("recognition-data").textContent);
+const activityNames={completion_credited:"Verified completion",dependency_unlocked:"Dependency cleared",excusal_decided:"Excusal approved"};
+let xpTeam="all",xpKind="all";
+const recognitionSample=()=>recognitionData.samples[resultsSample];
+function xpHelp(){
+ if(!canReadResults())return;
+ modal("About team recognition",badge("Demonstration only","orange"),
+ h("p",{},"Team experience points (XP) recognize verified work from the plan. They have no effect on assignments, pay, qualifications or grades."),
+ h("h3",{},"How is the work valued?"),
+ h("p",{},"A completion earns its frozen base value. Work already behind its station gate when the plan is accepted may earn a recovery bonus. A later completion cannot increase the frozen value."),
+ h("h3",{},"Why do some events earn zero?"),
+ h("p",{},"Clearing the last required dependency helps the next job. It earns no additional XP. An excusal can reduce the expected workload but earns no completion credit."),
+ h("h3",{},"How is the week counted?"),
+ h("p",{},"The activity check counts completions and dependency releases in these samples. Excusal decisions are shown for context and excluded from this count. A high count triggers review and leaves XP unchanged."),
+ info("Level progress and badges are cumulative. The event list uses the production week. Each archive contains one shift of synthetic evidence."));
+}
+function xpDetails(index){
+ if(!canReadResults())return;
+ const event=recognitionSample().events[index];
+ if(!event)return;
+ const d=event.detail, earned=event.type==="completion_credited";
+ const summary=earned?"This verified unit earned its frozen base value. Its control-station gate fell after the valuation date, so the plan included no recovery bonus."
+ :event.type==="dependency_unlocked"?"This completion cleared the last mandatory predecessor for one downstream job. Other readiness checks can still apply. The completion earns XP once."
+ :"The reviewer approved relief for this planned unit. Relief reduces expected work and grants no completion credit.";
+ const rows=[["Team",event.team],["Aircraft line",event.line],["Job",event.job],["Standard effort",num(event.minutes)+" min"]];
+ if(earned)rows.push(["Valued at acceptance",dateLabel(epoch(d.valuation),true)],["Station gate",dateLabel(epoch(d.gate),true)],["Behind factor",d.factor]);
+ else if(d.released)rows.push(["Downstream jobs",d.released]);
+ else rows.push(["Decision","Approved"]);
+ modal(activityNames[event.type],div("between wrap",badge(event.xp+" XP",earned?"green":""),caption(resultsLabel(selectedCut())+" · "+recognitionData.week)),
+ h("p",{},summary),div("vgroup tight",rows.map(([title,value])=>obsRow(title,String(value)))),
+ caption("The minutes describe the linked unit. Multiple events may refer to that same work."),
+ btn("View "+event.team+" shift result","xp-result",event.team,"link fit",icon("next",15)));
+}
+function xpCard(t){
+ const name="Level "+t.level;
+ const percent=100*Number(t.into)/t.threshold;
+ return div("card xp-team",
+ div("between",h("h2",{},icon("award",22),t.team),badge(name)),
+ div("xp-progress",div("between wrap",div("value",t.xp,h("small",{}," XP")),caption("Next level at "+num(t.threshold)+" XP")),
+ h("div",{class:"track",role:"progressbar","aria-label":t.team+" XP","aria-valuemin":0,"aria-valuemax":t.threshold,"aria-valuenow":t.into},h("i",{style:"width:"+percent+"%"}))),
+ div("between wrap",h("span",{class:"small muted"},t.awards+(t.awards===1?" award this week":" awards this week")),badge(t.badges+" badges")),
+ div("line between wrap",caption("No weekly alert"),btn("View shift result","xp-result",t.team,"link",icon("next",15))));
+}
+function recognitionView(){
+ const sample=recognitionSample(),events=sample.events;
+ const teamChoices=sample.teams.map(t=>[t.team,t.team]);
+ const typeChoices=Object.keys(activityNames).filter(k=>events.some(e=>e.type===k)).map(k=>[k,activityNames[k]]);
+ const filtered=events.map((e,index)=>({e,index})).filter(({e})=>(xpTeam==="all"||e.team===xpTeam)&&(xpKind==="all"||e.type===xpKind));
+ const completions=events.filter(e=>e.type==="completion_credited");
+ const releases=events.filter(e=>e.type==="dependency_unlocked");
+ const featured=sample.teams.find(t=>t.team==="PROD-B");
+ const note=sample.aircraft===6?featured.team+" earned "+featured.xp+" XP for a verified unit. Its shift score is withheld while a sequence event awaits classification."
+ :featured.team+" is the only team in this sample. Its "+completions.length+" verified units span "+new Set(completions.map(e=>e.line)).size+" aircraft. The "+releases.length+" dependency releases earn no extra XP.";
+ const total=sample.aircraft===6?"Two teams have recognition events. QA has no entries in this archive.":"One team has recognition events in this archive.";
+ const rows=filtered.map(({e,index})=>[
+ btn(activityNames[e.type],"xp-detail",index,"link",icon("next",14)),e.team,e.line,e.job,
+ badge(e.xp+" XP",e.xp==="0"?"":"green")]);
+ const tools=div("filters",teamChoices.length>1?select([["all","All teams"],...teamChoices],xpTeam,"Activity team","xp-team"):null,
+ select([["all","All event types"],...typeChoices],xpKind,"Activity type","xp-kind"));
+ return [heading("Team recognition","Archived synthetic activity · "+recognitionData.week+" through 26 Oct, 20:00 UTC",btn(icon("info",16),"xp-help","","","How XP works")),
+ div("toolbar between wrap xp-fleets",segment(recognitionData.samples.map((item,i)=>[String(i),item.aircraft+" aircraft"]),String(resultsSample),"xp-fleet","Synthetic fleet"),
+ badge("Demonstration only","orange")),
+ div("dashboard xp-panel",
+ div("xp-grid",sample.teams.map(xpCard)),
+ div("xp-note",h("span",{},note),btn("Compare shift results","view","results","link",icon("next",15))),
+ tableCard("Weekly activity",filtered.length+" of "+events.length+" events · Select an event to inspect the evidence.",
+ rows.length?table(["Event","Team","Aircraft line","Job","Recognition"],rows,"Recognition activity by team",[2,4]):div("note","No events match these filters."),tools),
+ div("xp-footer",h("span",{},total),h("span",{},"Alert above "+sample.teams[0].alert_above+" awards per team per week.")),
+ info("XP is never certification. This provisional recognition has no effect on grades, pay or work assignments. The grading policy has no owner approval."))];
 }
 
 
@@ -1053,11 +1149,11 @@ function twinView(){
  div("card vgroup",h("h2",{},"Reconciliation"),h("p",{},"Production and inspection have distinct release evidence. A missing handoff leaves the affected completion and cost unknown. Live reconciliation and scenario runs are outside this preview.")))];
 }
 function render(message="",scroll=false){
- if(view==="results"&&!canReadResults())view=userRoles.find(r=>r[0]===role)[2];
+ if((view==="results"||view==="recognition")&&!canReadResults())view=userRoles.find(r=>r[0]===role)[2];
  if(observer){observer.disconnect();observer=null}
  nav();
  $("status").textContent=message;
- const pages={performance:performanceView,results:resultsView,observation:observationView,fleet:fleetView,work:workView,queue:queueView,quality:qualityView,staff:staffView,review:reviewView,twin:twinView};
+ const pages={performance:performanceView,results:resultsView,recognition:recognitionView,observation:observationView,fleet:fleetView,work:workView,queue:queueView,quality:qualityView,staff:staffView,review:reviewView,twin:twinView};
  $("view").replaceChildren(...pages[view]());
  if(scroll)window.scrollTo(0,0);
 }
@@ -1069,7 +1165,9 @@ $("chooser").replaceChildren(...userRoles.map(r=>option(r,"director")));
 $("chooser").onchange=()=>{initialState();window.scrollTo(0,0)};
 $("mobile-nav").onchange=e=>{view=e.target.value;render("",true)};
 $("view").addEventListener("change",e=>{
- if(e.target.id==="results-cut"&&canReadResults())resultsCut=+e.target.value;
+ if(e.target.id==="xp-team"&&canReadResults())xpTeam=e.target.value;
+ else if(e.target.id==="xp-kind"&&canReadResults())xpKind=e.target.value;
+ else if(e.target.id==="results-cut"&&canReadResults())resultsCut=+e.target.value;
  else if(e.target.id==="fleet-filter")fleetFilter=e.target.value;
  else if(e.target.id==="fleet-model")fleetModel=e.target.value;
  else if(e.target.id==="scope")scope=e.target.value;
@@ -1084,9 +1182,12 @@ $("view").addEventListener("change",e=>{
 document.addEventListener("click",e=>{
  const b=e.target.closest("[data-act]");if(!b)return;
  const action=b.dataset.act,v=b.dataset.val;
+ if(action==="xp-help")return xpHelp();
+ if(action==="xp-detail")return xpDetails(+v);
+ if(action==="xp-result"&&canReadResults())return resultsTeam(v);
  if(action==="result-team")return resultsTeam(v);
  if(action==="result-help")return resultsHelp();
- if(action==="result-sample"&&canReadResults()){resultsSample=+v;resultsCut=0}
+ if((action==="result-sample"||action==="xp-fleet")&&canReadResults()){resultsSample=+v;resultsCut=0;xpTeam="all";xpKind="all"}
  if(action==="fleet-line")return fleetDetails(v);
  if(action==="fleet-runs")return fleetRunDetails();
  if(action==="observation-team")return observationDetails(v);

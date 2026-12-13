@@ -9,8 +9,8 @@ from decimal import Decimal
 from fractions import Fraction
 from typing import Literal
 
-from focus.codec import CodecError, Record, decode_canonical, require_hashes
-from focus.ids import require_id
+from focus.codec import CodecError, Record, content_sha256, decode_canonical, require_hashes
+from focus.ids import digest_id, require_id
 
 Grade = Literal["A", "B", "C", "D", "F"]
 
@@ -220,7 +220,70 @@ class RecognitionEvent(Record):
             require_id(self.supersedes, "REC")
         for unit in self.earning_unit_ids:
             require_id(unit, "UNIT")
-        if self.revision < 1 or self.dedupe_key != f"{self.base_key}#r{self.revision}":
+        if self.event_type == "correction_applied":
+            # P23-07. The reversed event already supplies its own #rN suffix.
+            if (
+                self.revision != 1
+                or not self.supersedes
+                or self.dedupe_key != self.base_key
+                or not self.base_key.startswith("correction:")
+                or self.supersedes
+                != digest_id("REC", (self.scope_key, self.base_key.removeprefix("correction:")))
+                or self.value > 0
+            ):
+                raise ValueError("INVALID_RECOGNITION_REVERSAL")
+        elif (
+            self.revision < 1
+            or self.dedupe_key != f"{self.base_key}#r{self.revision}"
+            or self.supersedes is not None
+        ):
             raise ValueError("REVISION_CONFLICT")
-        if self.value < 0 and self.event_type != "correction_applied":
+        elif self.value < 0:
             raise ValueError("INVALID_RECOGNITION_REVERSAL")
+        if self.recognition_event_id != digest_id("REC", (self.scope_key, self.dedupe_key)):
+            raise ValueError("REVISION_CONTENT_CONFLICT")
+
+
+def badge_base_key(badge: str, team: str, period: str) -> str:
+    """Reserve space for 'correction:' and '#r2147483647' in BaseKey varchar(240)."""
+    key = f"badge:{badge}:{team}:{period}"
+    if key.isascii() and len(key) <= 217:
+        return key
+    return f"badge:{badge}:sha256:{content_sha256((team, period))}"
+
+
+@dataclass(frozen=True, slots=True)
+class BadgeAward(Record):
+    badge_award_id: str
+    scope_key: str
+    dedupe_key: str
+    badge: Literal[
+        "Recovery", "Firebreak", "CommitmentKeeper", "SteadyShift", "SkillSteward", "MonthlyChampion"
+    ]
+    team: str
+    period: str
+    revision: int
+    revoked: bool
+    supersedes: str | None
+    awarded_at_utc: datetime
+    earning_evaluation_ids: tuple[str, ...]
+    earning_event_ids: tuple[str, ...]
+
+    def __post_init__(self):
+        Record.__post_init__(self)
+        require_id(self.badge_award_id, "BDG")
+        if self.supersedes is not None:
+            require_id(self.supersedes, "BDG")
+        for evaluation in self.earning_evaluation_ids:
+            require_id(evaluation, "EVL")
+        for event in self.earning_event_ids:
+            require_id(event, "REC")
+        key = f"{badge_base_key(self.badge, self.team, self.period)}#r{self.revision}"
+        if (
+            self.revision < 1
+            or (self.revision == 1) != (self.supersedes is None)
+            or (self.revoked and self.revision == 1)
+            or self.dedupe_key != key
+            or self.badge_award_id != digest_id("BDG", (self.scope_key, key))
+        ):
+            raise ValueError("REVISION_CONFLICT")

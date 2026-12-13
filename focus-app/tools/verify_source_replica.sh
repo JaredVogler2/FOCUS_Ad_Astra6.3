@@ -21,6 +21,7 @@ python -m tools.load_observation_replica
 python -m pytest -q -m sqlserver --tb=short \
     tests/integration/test_observation_replica.py \
     tests/integration/test_evaluation_sql.py \
+    tests/integration/test_recognition_sql.py \
     tests/integration/test_addition_proposals.py
 # Emit the S21SQL receipt counts and parity result only for this comparison.
 python -m pytest -q -s -m sqlserver --tb=short tests/integration/test_observations_sql.py

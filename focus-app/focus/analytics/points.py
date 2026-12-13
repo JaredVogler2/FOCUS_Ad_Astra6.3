@@ -8,7 +8,7 @@ from fractions import Fraction
 from typing import Literal
 from zoneinfo import ZoneInfo
 
-from focus.policy import Policy
+from focus.policy import Policy, PolicyError
 from focus.timebase import as_utc
 
 GateBasis = Literal["actual_cs_gate", "baseline_proxy", "already_grace_adjusted_proxy"]
@@ -89,10 +89,19 @@ def freeze_recognition(
 
 def validate_recognition_policy(policy: Policy) -> None:
     """Recognition supplements verified planned completions only (D-33)."""
-    if (
-        policy.purpose != "GRADING"
-        or policy.bool("xp.offplan_earns")
-        or set(policy.seq("xp.zero_value_events"))
-        != {"dependency_unlocked", "commitment_kept", "excusal_decided", "badge_earned"}
-    ):
+    try:
+        gate_basis(policy)
+        valid = (
+            policy.purpose == "GRADING"
+            and policy.int("gate.cap_days") > 0
+            and policy.int("gate.proxy_grace_days") >= 0
+            and policy.int("gate.weight") >= 0
+            and policy.int("recognition.base_divisor") > 0
+            and not policy.bool("xp.offplan_earns")
+            and set(policy.seq("xp.zero_value_events"))
+            == {"dependency_unlocked", "commitment_kept", "excusal_decided", "badge_earned"}
+        )
+    except (PolicyError, ValueError, TypeError) as exc:
+        raise ValueError("RECOGNITION_POLICY_INVALID") from exc
+    if not valid:
         raise ValueError("RECOGNITION_POLICY_INVALID")

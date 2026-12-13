@@ -5278,6 +5278,152 @@
     },
     "23": {
       "title": "Recognition, XP, badges and progression",
+      "status": "fixture_verified",
+      "fixture_verified": true,
+      "live_verified": false,
+      "changed_paths": [
+        "../README.md",
+        "docs/execution/DECISIONS.md",
+        "docs/execution/PROGRESS.md",
+        "docs/execution/STATUS.json",
+        "docs/execution/dashboard/README.md",
+        "docs/execution/dashboard/check.py",
+        "docs/execution/dashboard/index.html",
+        "docs/execution/dashboard/recognition.png",
+        "docs/execution/dashboard/recognition_data.py",
+        "docs/execution/dashboard/test_recognition_data.py",
+        "evidence/23/REPORT.md",
+        "evidence/23/dashboard-browser.json",
+        "evidence/23/dashboard-recognition.json",
+        "evidence/23/fleet.json",
+        "evidence/23/fleet.py",
+        "evidence/23/receipt.json",
+        "evidence/23/replay.py",
+        "evidence/23/sql-notes.md",
+        "evidence/23/sql.json",
+        "evidence/23/sql.sh",
+        "focus/analytics/badges.py",
+        "focus/analytics/points.py",
+        "focus/analytics/progression.py",
+        "focus/analytics/recognition_cli.py",
+        "focus/analytics/recognition_inputs.py",
+        "focus/analytics/recognition_worker.py",
+        "focus/cli.py",
+        "focus/contracts/evaluation.py",
+        "focus/data/recognition_store.py",
+        "focus/performance/cli.py",
+        "focus/pipeline_evaluate.py",
+        "focus/web/recognition_api.py",
+        "tests/integration/test_observations_sql.py",
+        "tests/integration/test_recognition.py",
+        "tests/integration/test_recognition_inputs.py",
+        "tests/integration/test_recognition_sql.py",
+        "tests/unit/test_badges.py",
+        "tests/unit/test_domain_plans.py",
+        "tests/unit/test_points.py",
+        "tests/unit/test_progression.py",
+        "tests/unit/test_recognition_month.py",
+        "tests/unit/test_recognition_reads.py",
+        "tools/verify_source_replica.sh"
+      ],
+      "interfaces": [
+        "Evaluator-only recognition after committed grading with correction and retry",
+        "Frozen gate bases, release, qualification and commitment checks, badge revisions, team XP, thresholds and alerts",
+        "Scoped get_recognition, get_progression, arena_recognition and focus.cli recognition",
+        "Offline dashboard recognition archives for six and 50 aircraft"
+      ],
+      "case_results": [
+        {
+          "case": "A61",
+          "expected": "Gate age at acceptance fixes the bonus. Missing dates remain unavailable.",
+          "observed": "The factors for 0, 2, 3, 5 and 7 days were 0, 0.4, 0.6, 1 and 1. A future date gave zero. A missing gate gave no factor. A proxy dated October 20 moved to October 22 once. Previously adjusted dates stayed fixed.",
+          "evidence": "evidence/23/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A62",
+          "expected": "An earned unit stops aging. A void appends an exact reversal.",
+          "observed": "The 300-minute example earned 60 base plus 8.4 recovery XP even when completed two days later. A void and subsequent completion restored the exact balance. The six-aircraft replay removed 48 XP and a zero-value release from PROD-A. PROD-B retained 0.4 XP.",
+          "evidence": "evidence/23/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A63",
+          "expected": "Use one stored stream for team reads. Protect reviewed obligations and require complete evidence across month boundaries.",
+          "observed": "Role-scoped service and CLI reads matched the stored stream. Replays appended nothing. A synthetic tie selected one team, a later correction revoked that badge and issued its replacement. A missing ancestor, outstanding added work or the final overnight window deferred the decision. No scheduling code reads XP. Visual layout parity remains in stage 27 under P23-02.",
+          "evidence": "evidence/23/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A127",
+          "expected": "Dedupe awards, keep immutable history, allow one reversal, and tie badge revocations to the original award.",
+          "observed": "SQL Server 2022 rejected edits, deletes, repeat reversals, stale new batches and invalid evidence. The controlled full reversal left exactly zero XP. File and SQL event types, earning counts and values agreed on the common producer cut.",
+          "evidence": "evidence/23/REPORT.md",
+          "pass": true
+        }
+      ],
+      "commands": [
+        {
+          "cmd": "python -m evidence.23.replay --out evidence/23/receipt.json",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.23.fleet --copy-plan <pristine synthetic stage 20 fixture> --out evidence/23/fleet.json",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short tests/unit/test_points.py tests/unit/test_progression.py tests/integration/test_recognition.py tests/integration/test_recognition_inputs.py tests/integration/test_recognition_sql.py tests/unit/test_domain_plans.py tests/unit/test_badges.py tests/unit/test_recognition_reads.py tests/unit/test_recognition_month.py tests/unit/test_policy_registry.py tests/unit/test_projection_rehearsal.py tests/integration/test_pipeline_evaluate.py docs/execution/dashboard/test_recognition_data.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/unit/test_badges.py tests/unit/test_progression.py tests/unit/test_recognition_month.py tests/unit/test_recognition_reads.py tests/integration/test_recognition.py tests/integration/test_recognition_inputs.py",
+          "exit": 0
+        },
+        {
+          "cmd": "bash evidence/23/sql.sh",
+          "exit": 0
+        },
+        {
+          "cmd": "python docs/execution/dashboard/check.py --screenshots <temporary directory>",
+          "exit": 0
+        },
+        {
+          "cmd": "python docs/execution/dashboard/recognition_data.py --check",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/schema_tool.py generate --check --strict",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/check_imports.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m ruff check .",
+          "exit": 0
+        }
+      ],
+      "evidence": [
+        "evidence/23/REPORT.md",
+        "evidence/23/dashboard-browser.json",
+        "evidence/23/dashboard-recognition.json",
+        "evidence/23/fleet.json",
+        "evidence/23/fleet.py",
+        "evidence/23/receipt.json",
+        "evidence/23/replay.py",
+        "evidence/23/sql-notes.md",
+        "evidence/23/sql.json",
+        "evidence/23/sql.sh"
+      ],
+      "remaining_gaps": [
+        "Demonstration policy only. Personal awards are off. Long-history memory and throughput still require measurement.",
+        "Authenticated HTTP delivery, layout parity A63 and live feeds remain unverified.",
+        "Full-density 50-aircraft through-delivery scheduling and the 900-second demonstration remain open."
+      ]
+    },
+    "24": {
+      "title": "Gridiron I: league domain, canonical evidence and team ratings",
       "status": "in_progress",
       "fixture_verified": false,
       "live_verified": false,
@@ -5286,19 +5432,9 @@
       "case_results": [],
       "commands": [],
       "evidence": [],
-      "remaining_gaps": []
-    },
-    "24": {
-      "title": "Gridiron I: league domain, canonical evidence and team ratings",
-      "status": "not_started",
-      "fixture_verified": false,
-      "live_verified": false,
-      "changed_paths": [],
-      "interfaces": [],
-      "case_results": [],
-      "commands": [],
-      "evidence": [],
-      "remaining_gaps": []
+      "remaining_gaps": [
+        "Preflight P-03 and P-05 require restricted Gridiron grants and dry-run retention support before league implementation."
+      ]
     },
     "25": {
       "title": "Gridiron II: game simulation, weekly worker and persistence",

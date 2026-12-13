@@ -335,14 +335,15 @@ def test_only_recognition_corrections_can_be_negative():
     check_roundtrip(event)
     with pytest.raises(ValueError, match="INVALID_RECOGNITION_REVERSAL"):
         replace(event, value=-event.value)
-    check_roundtrip(
-        replace(
-            event,
-            recognition_event_id=digest_id("REC", ("DEMO", "credit#r2")),
-            revision=2,
-            dedupe_key="credit#r2",
-            supersedes=event.recognition_event_id,
-            value=-event.value,
-            event_type="correction_applied",
-        )
+    correction = replace(
+        event,
+        recognition_event_id=digest_id("REC", ("DEMO", "correction:credit#r1")),
+        base_key="correction:credit#r1",
+        dedupe_key="correction:credit#r1",
+        supersedes=event.recognition_event_id,
+        value=-event.value,
+        event_type="correction_applied",
     )
+    check_roundtrip(correction)
+    with pytest.raises(ValueError, match="INVALID_RECOGNITION_REVERSAL"):
+        replace(correction, base_key="credit", dedupe_key="credit#r2", revision=2)

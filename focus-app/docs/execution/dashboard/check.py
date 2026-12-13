@@ -541,6 +541,97 @@ def check_results(page, screenshots):
     }
 
 
+def check_recognition(page, screenshots):
+    if __package__:
+        from .recognition_data import archive
+    else:
+        from recognition_data import archive
+
+    data = archive()
+    assert json.loads(page.locator("#recognition-data").text_content()) == data
+    roles = page.locator("#chooser option").evaluate_all("items=>items.map(x=>x.value)")
+    for role in roles:
+        page.locator("#chooser").select_option(role)
+        allowed = role in ("director", "planner")
+        expect(page.locator("#mobile-nav option[value=recognition]")).to_have_count(int(allowed))
+        if not allowed:
+            page.evaluate("() => {view='recognition';render();xpDetails(0);xpHelp()}")
+            expect(page.locator("dialog")).not_to_be_visible()
+            expect(page.locator("h1")).not_to_have_text("Team recognition")
+    page.locator("#chooser").select_option("director")
+    page.locator("#mobile-nav").select_option("recognition", force=True)
+    view = page.locator("#view")
+    dialog = page.locator("dialog")
+    expect(view.locator("h1")).to_have_text("Team recognition")
+    expect(view).to_contain_text(data["week"])
+    expect(view).to_contain_text("XP is never certification")
+    expect(view).to_contain_text("no owner approval")
+    expect(view).to_contain_text("shift score is withheld")
+    checks = 0
+    for width in (1440, 1200, 1060, 820, 790, 390, 320):
+        page.set_viewport_size({"width": width, "height": 950})
+        for i, sample in enumerate(data["samples"]):
+            click(page, "xp-fleet", str(i))
+            page.evaluate("window.scrollTo(0,0)")
+            assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+            expect(view.locator(".value")).to_have_text([r["xp"] + " XP" for r in sample["teams"]])
+            expect(view.locator(".xp-team .track")).to_have_count(len(sample["teams"]))
+            expect(view.locator("tbody tr")).to_have_count(len(sample["events"]))
+            expect(view.locator("tbody tr td:nth-child(5)")).to_have_text(
+                [e["xp"] + " XP" for e in sample["events"]]
+            )
+            if screenshots and width in (1440, 390):
+                page.screenshot(
+                    path=screenshots / f"recognition-{sample['aircraft']}-{width}.png", full_page=True
+                )
+            click(page, "xp-detail", 0)
+            expect(dialog).to_contain_text("Station gate")
+            expect(dialog).to_contain_text("26 Oct 2026")
+            expect(dialog).to_contain_text("no recovery bonus")
+            expect(dialog).to_contain_text("29 Oct 2026" if i else "28 Oct 2026")
+            assert dialog.evaluate("el=>el.scrollWidth<=el.clientWidth")
+            click(page, "xp-result", sample["events"][0]["team"])
+            expect(dialog).to_contain_text("100.0" if i else "49.0")
+            page.keyboard.press("Escape")
+            page.locator("#xp-kind").select_option("dependency_unlocked")
+            expect(view.locator("tbody tr")).to_have_count(12 if i else 1)
+            if not i:
+                click(page, "xp-detail", 1)
+                expect(dialog).to_contain_text("last mandatory predecessor")
+                expect(dialog).to_contain_text("0 XP")
+                page.keyboard.press("Escape")
+                page.locator("#xp-team").select_option("PROD-B")
+                expect(view).to_contain_text("No events match")
+                page.locator("#xp-kind").select_option("all")
+                expect(view.locator("tbody tr")).to_have_count(1)
+                click(page, "xp-detail", 3)
+                expect(dialog).to_contain_text("0.4 XP")
+                click(page, "xp-result", "PROD-B")
+                expect(dialog).to_contain_text("Withheld")
+                page.keyboard.press("Escape")
+                page.locator("#xp-team").select_option("all")
+                click(page, "xp-detail", 2)
+                expect(dialog).to_contain_text("relief")
+                page.keyboard.press("Escape")
+            checks += 1
+    click(page, "xp-help")
+    expect(dialog).to_contain_text("no effect on assignments")
+    expect(dialog).to_contain_text("leaves XP unchanged")
+    page.keyboard.press("Escape")
+    click(page, "view", "results")
+    expect(view).to_contain_text("Only PROD-B has an evaluation here")
+    click(page, "view", "recognition")
+    expect(view).to_contain_text("249.6 XP")
+    page.locator("#chooser").select_option("planner")
+    page.locator("#mobile-nav").select_option("recognition")
+    expect(view.locator("tbody tr")).to_have_count(4)
+    return {
+        "sample_width_checks": checks,
+        "roles": len(roles),
+        "events": sum(len(s["events"]) for s in data["samples"]),
+    }
+
+
 def run(*, screenshots=None):
     if screenshots:
         screenshots.mkdir(parents=True, exist_ok=True)
@@ -562,6 +653,7 @@ def run(*, screenshots=None):
         check_fleet(page, screenshots)
         observation_teams = check_observation(page, screenshots)
         results = check_results(page, screenshots)
+        recognition = check_recognition(page, screenshots)
         assert not errors, errors
         assert not remote, remote
         print(
@@ -571,6 +663,7 @@ def run(*, screenshots=None):
                     "layout_checks": checked,
                     "observation_teams": observation_teams,
                     "shift_results": results,
+                    "recognition": recognition,
                     "history": timings,
                     "requests": len(remote),
                 }

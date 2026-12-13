@@ -89,6 +89,7 @@ def evaluate_step(services: Services, request: PipelineRequest, collection: dict
     if saved:
         from datetime import timedelta
 
+        from focus.analytics.recognition_worker import after_evaluation
         from focus.calendar import parse_shift_id
         from focus.performance import diagnostics, history
 
@@ -112,6 +113,7 @@ def evaluate_step(services: Services, request: PipelineRequest, collection: dict
             "observation_run_id": run.id,
             "status": "UNKNOWN" if unknown or unassigned else "COMPLETED",
             "scoring": "TEAM_SHIFT",
+            "recognition": after_evaluation(services, request.cutoff),
             "plan_quality_alarm": pair.plan_quality_alarm if pair else None,
             "evaluated": len(saved),
             "appended": sum(s.appended for s in saved),

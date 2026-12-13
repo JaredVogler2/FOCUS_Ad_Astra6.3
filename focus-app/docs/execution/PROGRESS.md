@@ -20,13 +20,19 @@ Read earlier statements about the pause and absence of code as the history of st
 
 [Position ownership](../../evidence/22/ownership/README.md) reconciled jobs split across stations and a mid-shift transfer using synthetic assignments. A [four-year worker](../../evidence/22/long_range/README.md) covered 140,256 team-shifts in four windows with 40,032 KiB peak process memory. The [direct encoding experiment](../../evidence/20/direct/README.md) recovered all 114,237,609 bytes from a 6,766,576-byte representation on one aircraft. All three remain isolated experiments.
 
+### Stage 23 fixture verified on December 13
+
+[Team recognition](../../evidence/23/REPORT.md) now follows a committed evaluation. A failed writer left the grade and plan intact. Replaying after recovery appended only missing events. The signed 800-job plan credited 14 units on 12 aircraft in its first shift. A late void reduced 249.6 points to 228.8. The frozen plan and original evidence remained readable. [SQL and file results](../../evidence/23/sql.json) matched for the same 09:40 cut. All seven disposable SQL tests passed, along with 172 targeted checks outside the SQL server and the supplemental missing-lineage tests. The [preview](dashboard/README.md) links team awards to the shift results. Personal ratings remain off. The demonstration policy and offline UI confer no production authority.
+
+The [stage 24](../../../prompts/24_GRIDIRON_DOMAIN_AND_RATINGS.md) dependency check found two gaps. The application matrix in schema/roles.yaml lines 89–90 still grants table-wide writes in breach of [RSG-03](spec_conflicts/detail/RSG.md#rsg-03). GRIDIRON_PLAYER_EVIDENCE exists at schema/tables/03_focus_control.yaml line 281, but focus/retention.py line 18 omits it and the installed procedure lacks preview and a durable receipt. Apply the [P25-11](spec_conflicts/detail/P25.md#p25-11) and [R12b-01](spec_conflicts/detail/R12b.md#r12b-01) producer corrections before league reads. The full-density fleet timing and authorized web delivery remain open.
+
 ### Stage 22 fixture verified on December 13
 
 [Team performance and job outcomes](../../evidence/22/REPORT.md) now use one exact formula and an append-only ledger. The six-aircraft plan credited 242 of 1,008 expected minutes. An unresolved sequence event withheld one team result and the combined score. [A 09:40 pre-shift SQL cut](../../evidence/22/sql.json) matched the file baseline at the same time. The separate [800-job fleet check](../../evidence/22/fleet.json) matched all 14 scheduled tier and outcome records on 12 aircraft, with no grade written during the shift and no duplicate after closing. [Shift results](dashboard/README.md) lets a reviewer inspect both dated examples.
 
 [Streaming reads](../../evidence/22/range/README.md) reduced peak process RSS for 38,400 synthetic team-shifts to 36,600 KiB. Aggregation took 5.104 seconds, excluding generation and SQL. A first rehearsal properly detected the superseded retention procedure. A fresh disposable installation passed migration 9, source discovery and 19 targeted integration cases. The broader suite passed 3,220 tests and skipped 45. Its sole failure detected a projection receipt from the previous schema. A fresh SQL Server 2022 [projection receipt](../../evidence/22/sql-1.json) matches all 56,021 rows across seven tables after migration 9, with zero residual rows after rollback. All 22 projection tests passed on rerun. OD-16, production team and position mapping, live timings, authorized display and dense fleet admission remain open.
 
-Continue in order with [recognition and progression](../../../prompts/23_RECOGNITION_AND_PROGRESSION.md) under the [stage 23 corrections](spec_conflicts/corrections/prompts_23_RECOGNITION_AND_PROGRESSION_md.md). Keep recognition separate from canonical grades and scheduling. The 900-second 375,000-job objective still requires a compact, replayable source format.
+The 900-second 375,000-job objective still requires a compact, replayable source format.
 
 ### Stage 21 fixture verified on December 13
 

@@ -1,0 +1,57 @@
+{
+  "synthetic": true,
+  "scope": "09:40 UTC pre-shift SQL Server 2022 and fixture replay",
+  "schema_version": 9,
+  "matched_evaluator_results": {
+    "badges": [],
+    "events": [
+      [
+        "PROD-A",
+        "completion_credited",
+        {
+          "den": 1,
+          "num": 48
+        },
+        1
+      ],
+      [
+        "PROD-A",
+        "dependency_unlocked",
+        {
+          "den": 1,
+          "num": 0
+        },
+        1
+      ],
+      [
+        "PROD-A",
+        "excusal_decided",
+        {
+          "den": 1,
+          "num": 0
+        },
+        1
+      ],
+      [
+        "PROD-B",
+        "completion_credited",
+        {
+          "den": 5,
+          "num": 2
+        },
+        1
+      ]
+    ],
+    "xp": {
+      "PROD-A": {
+        "den": 1,
+        "num": 48
+      },
+      "PROD-B": {
+        "den": 5,
+        "num": 2
+      }
+    }
+  },
+  "duplicate_events_on_retry": 0
+}

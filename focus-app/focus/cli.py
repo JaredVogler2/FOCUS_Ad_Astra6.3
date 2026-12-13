@@ -12,6 +12,7 @@ COMMANDS: dict[str, str] = {
     "collect-observations": "focus.performance.cli:collect",
     "review-queue": "focus.performance.cli:review",
     "evaluate": "focus.performance.cli:evaluate",
+    "recognition": "focus.analytics.recognition_cli:recognition",
     "performance-ledger": "focus.performance.cli:ledger",
     "performance-details": "focus.performance.cli:details",
     "plan-of-record": "focus.performance.cli:plan",

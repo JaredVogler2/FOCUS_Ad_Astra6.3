@@ -1,6 +1,6 @@
 # FOCUS dashboard preview
 
-Open [index.html](index.html) in a browser that permits local HTML and JavaScript. The entire interactive design is in that one file. **Shift results**, **Shift evidence** and **Fleet delivery** display archived outputs from synthetic runs. The other screens use separate illustrations. Viewing the file requires no sign-in, server, scheduler, external assets or database. Changes live in the current tab until reload or **Reset preview**. Keep real data out of the preview.
+Open [index.html](index.html) in a browser that permits local HTML and JavaScript. The entire interactive design is in that one file. **Shift results**, **Recognition**, **Shift evidence** and **Fleet delivery** display archived outputs from synthetic runs. The other screens use separate illustrations. Viewing the file requires no sign-in, server, scheduler, external assets or database. Changes live in the current tab until reload or **Reset preview**. Keep real data out of the preview.
 
 ![Building director's view showing the scope controls, work trend, primary causes and position breakdown](overview.png)
 
@@ -29,6 +29,24 @@ To refresh both data files, set `SIX_RUNTIME` and `FLEET_RUNTIME` to the complet
 ```
 
 The final two checks work from the saved files alone. Run the browser checks below after a refresh.
+
+## Trace team recognition to the work
+
+In **Building director** or **Planning & data**, open **Recognition**. The [activity archive](../../../evidence/23/dashboard-recognition.json) covers ISO week 2026-W44 through 26 October at 20:00 UTC. Each sample contains one shift. Team experience points (XP), levels and badges are provisional. They carry no weight in scoring, compensation, qualification or scheduling.
+
+![Two teams with level progress and four recorded events linked to their shift results](recognition.png)
+
+* Select **Dependency cleared** on line 1301. The verified completion earned PROD-A 48 XP. Clearing the last mandatory predecessor for another job is recognized separately with zero additional XP. An approved excusal also earned zero. These three events count as two awards in the weekly review because excusal decisions are excluded.
+* Filter by **PROD-B**. The two-minute verified unit earned 0.4 XP. Select **View PROD-B shift result** inside the event to see why an unresolved sequence classification withholds the demonstration score. QA has no recognition records in this sample.
+* Select **50 aircraft**. Its only team with recorded events has 249.6 XP. Use **All event types** to isolate the 14 verified completions and 12 dependency releases. Neither sample produced a badge or weekly alert. The activity filters leave cumulative team totals unchanged.
+
+The [exporter](recognition_data.py) reads the scoped recognition report and checks it against individual team reads and retained shift evidence. It includes only synthetic job labels, line numbers and selected event details. No person, internal unit identifier or raw evidence appears in this panel. Any reader can switch roles in this standalone file. Set `SIX_RUNTIME` and `FLEET_RUNTIME` to the completed Stage 23 fixture roots for regeneration. The last two commands use only saved files.
+
+```sh
+.venv/bin/python docs/execution/dashboard/recognition_data.py --six "$SIX_RUNTIME" --fleet "$FLEET_RUNTIME"
+.venv/bin/python docs/execution/dashboard/recognition_data.py --check
+.venv/bin/python -m pytest -q docs/execution/dashboard/test_recognition_data.py
+```
 
 ## Compare work with a frozen shift
 
@@ -100,3 +118,5 @@ The stage 20 run exercised the fleet view at seven additional widths, checked la
 The [stage 21 check](../../../evidence/21/browser.json) exercised the archived observation view across seven widths. The six open reviews link three teams to two causes. Five require Industrial engineering and one needs a manager. The preview embeds grouped counts only. In this run the illustrative history loop took 22.3 ms at the median and 34.7 ms at p95.
 
 The [stage 22 check](../../../evidence/22/dashboard-browser.json) checked both result samples at seven widths from 320 to 1440 pixels, all 14 role menus, the four team records and the scoring explanation. The browser issued zero network requests. The history timings in this receipt apply only to the separate illustrative history loop.
+
+The [stage 23 check](../../../evidence/23/dashboard-browser.json) exercised both recognition samples across seven widths, all role menus, the 30 stored event values, team and event filters, keyboard dismissal and links to the matching shift results. Chromium issued no network requests.
