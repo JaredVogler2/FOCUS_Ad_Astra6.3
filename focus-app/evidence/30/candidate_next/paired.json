@@ -1,0 +1,197 @@
+{
+  "encoding": "focus-candidate-2",
+  "fleet": {
+    "aircraft": 1,
+    "all_jobs": 4688,
+    "edges": 22004,
+    "open_jobs": 4688,
+    "people": 102,
+    "phases": 10248,
+    "virtual_people": 90
+  },
+  "hardware": {
+    "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "packages": {
+      "Flask": "3.1.3",
+      "Jinja2": "3.1.6",
+      "MarkupSafe": "3.0.4",
+      "PyYAML": "6.0.4",
+      "Pygments": "2.21.0",
+      "Werkzeug": "3.1.9",
+      "blinker": "1.9.0",
+      "click": "8.5.1",
+      "greenlet": "3.5.6",
+      "hypothesis": "6.173.2",
+      "iniconfig": "2.3.1",
+      "itsdangerous": "2.2.0",
+      "ortools": null,
+      "packaging": "26.4",
+      "playwright": "1.66.0",
+      "pluggy": "1.7.0",
+      "pycryptodome": "4.7.0",
+      "pymssql": "2.4.7",
+      "pytest": "9.2.0",
+      "ruff": "0.17.7",
+      "sortedcontainers": "2.4.0",
+      "teradatasql": "20.0.0.76",
+      "tzdata": "2026.6",
+      "waitress": "3.0.2"
+    },
+    "packages_sha": "1a7fcbf8ea90d24dbe90bd4aaa1ce4d9aff8ecc7a57d066c1dcd0c117f9bf15d",
+    "python": "3.12.14",
+    "ram_bytes": 17179869184,
+    "vcpu": 4
+  },
+  "max_moves": 0,
+  "measurements": [
+    {
+      "pairs": [
+        [
+          {
+            "assembly_ms": 3385,
+            "control": true,
+            "cpu_ms": 21740,
+            "elapsed_ms": 21748,
+            "final_validation_ms": 2601
+          },
+          {
+            "assembly_ms": 1030,
+            "control": false,
+            "cpu_ms": 20096,
+            "elapsed_ms": 20132,
+            "final_validation_ms": 1679
+          }
+        ],
+        [
+          {
+            "assembly_ms": 465,
+            "control": false,
+            "cpu_ms": 11387,
+            "elapsed_ms": 11440,
+            "final_validation_ms": 1191
+          },
+          {
+            "assembly_ms": 1569,
+            "control": true,
+            "cpu_ms": 13186,
+            "elapsed_ms": 13209,
+            "final_validation_ms": 1268
+          }
+        ]
+      ],
+      "purpose": "FORECAST",
+      "record": {
+        "assignments": 6283,
+        "candidate_sha": "7681cc75f0a8380a194efe854d7957c487ae7864a166d608ee0fb1139fd99d69",
+        "checks": {
+          "E_CAPABILITY": 6283,
+          "E_COMMITMENT": 0,
+          "E_CS": 4,
+          "E_ECONOMICS": 1,
+          "E_INVENTORY": 4688,
+          "E_LINEAGE": 1,
+          "V1": 6283,
+          "V2": 22004,
+          "V3": 5560,
+          "V4": 6283,
+          "V5": 6283,
+          "V6": 8306,
+          "V7": 944,
+          "V8": 2527,
+          "V9": 5934
+        },
+        "decision": "b59c7551b3737e6acf4b7e94e8105d26e60208e564e89af59119423960bd5f9a",
+        "dispositions": 4688,
+        "duties": 8306,
+        "record_sha": "950f9375cad8fd975ee8b7de8afcdd97cbf25b398a7ae745305515d8b1668e58",
+        "required_skips": 0,
+        "retained": 1,
+        "validated_paths": 2,
+        "violations": 0
+      }
+    },
+    {
+      "pairs": [
+        [
+          {
+            "assembly_ms": 633,
+            "control": true,
+            "cpu_ms": 3484,
+            "elapsed_ms": 3485,
+            "final_validation_ms": 287
+          },
+          {
+            "assembly_ms": 190,
+            "control": false,
+            "cpu_ms": 2760,
+            "elapsed_ms": 2761,
+            "final_validation_ms": 344
+          }
+        ],
+        [
+          {
+            "assembly_ms": 187,
+            "control": false,
+            "cpu_ms": 2712,
+            "elapsed_ms": 2713,
+            "final_validation_ms": 269
+          },
+          {
+            "assembly_ms": 709,
+            "control": true,
+            "cpu_ms": 3357,
+            "elapsed_ms": 3359,
+            "final_validation_ms": 268
+          }
+        ]
+      ],
+      "purpose": "EXECUTABLE",
+      "record": {
+        "assignments": 608,
+        "candidate_sha": "e1ed09984e8bdd7716ed72e4b5c4fc67735c9d6b72420a81c8e6fd734e4458bf",
+        "checks": {
+          "E_CAPABILITY": 608,
+          "E_COMMITMENT": 0,
+          "E_CS": 1,
+          "E_ECONOMICS": 1,
+          "E_INVENTORY": 4688,
+          "E_LINEAGE": 1,
+          "V1": 608,
+          "V2": 22004,
+          "V3": 515,
+          "V4": 608,
+          "V5": 608,
+          "V6": 944,
+          "V7": 107,
+          "V8": 2527,
+          "V9": 889
+        },
+        "decision": "cbf08527b0eaaa89f2a846e3a5e9cda25a892d49ca7dc4155b0414f028354e61",
+        "dispositions": 4688,
+        "duties": 944,
+        "record_sha": "63dd750a58a82841ddb3a17f536ba7fc834eedcabd0f699030619256d5e39e6a",
+        "required_skips": 0,
+        "retained": 1,
+        "validated_paths": 2,
+        "violations": 0
+      }
+    }
+  ],
+  "peak_rss_kib": 315996,
+  "policy_sha": "632cbba60565bea856d166b912e199bcb1ca6de807977a1fbded61ddfe60c7da",
+  "seed": 2601027,
+  "snapshot": "SNP-3564bbd4c5a693aeb19e5f44d5e82260cd30e989f1d271514547b56b82c9d0c5",
+  "solver": false,
+  "source_sha256": {
+    "evidence/30/candidate_next/compare.py": "19aa88a0e3d1d7bcb79b99f02a01aaee39df02eefd2d8a4e644b35ad95d84679",
+    "focus/contracts/planning.py": "977b0b645e3092eb958827abef05a3c903ccb55fe5192d5b66fcc77c114443f3",
+    "focus/engine/max/optimizer/greedy.py": "63b534239de4581098b3c1701da94bdea82ec7abb9194e7a5729a08ec96ad145",
+    "focus/engine/max/optimizer/orchestrator.py": "6bba0da94084ef0debe1b24106cbd249af312a2515d4c1f60d8c16a656cd490c",
+    "focus/engine/max/optimizer/slots.py": "d1a7a217f8ea5758df2320d464bb968033c73f5111ceec880a9f23f79f52f552",
+    "focus/engine/projections.py": "77a7db1c642f9ff541b02ffa292f99ca7cf91e925fb604f7aa66d157c5b9ffad",
+    "focus/plan_wire.py": "7d33ef1a423740c87af1dd507d301f32fd24348c73d79ac324b353dfc63397ec",
+    "focus/validation/plan.py": "9511190c661854b0ac7460c4921d854c2106529b9c608ea0b60914e68b6f2103"
+  },
+  "synthetic": true
+}

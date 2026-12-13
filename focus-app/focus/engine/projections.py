@@ -301,19 +301,40 @@ def decision_digest(candidate: CandidatePlan) -> str:
 
 
 def project_candidate(
-    ctx: EngineContext, evaluation: Evaluation, *, receipt: Mapping, mode: str = "FULL_SOLVE"
+    ctx: EngineContext,
+    evaluation: Evaluation,
+    *,
+    receipt: Mapping,
+    mode: str = "FULL_SOLVE",
+    _winner: CandidatePlan | None = None,
 ) -> CandidatePlan:
     """The same full projection is used for independent path and final validation."""
-    decode = evaluation.decode
-    assignments, duties, commitments = _activities(ctx, decode)
-    dispositions = tuple(_dispositions(ctx, evaluation))
-    if not evaluation.completions.keys() == evaluation.costs.keys() == set(ctx.snapshot.census.lines):
-        raise ValueError("INCOMPLETE_AIRCRAFT_INVENTORY")
-    outcomes = tuple(
-        {"line": line, "completion": evaluation.completions[line], "cost": evaluation.costs[line]}
-        for line in sorted(evaluation.completions)
-    )
-    results = tuple(sorted(decode.commitment_results, key=lambda item: item.incumbent_assignment_id))
+    if _winner is None:
+        decode = evaluation.decode
+        assignments, duties, commitments = _activities(ctx, decode)
+        dispositions = tuple(_dispositions(ctx, evaluation))
+        if (
+            not evaluation.completions.keys()
+            == evaluation.costs.keys()
+            == set(ctx.snapshot.census.lines)
+        ):
+            raise ValueError("INCOMPLETE_AIRCRAFT_INVENTORY")
+        outcomes = tuple(
+            {"line": line, "completion": evaluation.completions[line], "cost": evaluation.costs[line]}
+            for line in sorted(evaluation.completions)
+        )
+        results = tuple(
+            sorted(decode.commitment_results, key=lambda item: item.incumbent_assignment_id)
+        )
+        digest = _digest(assignments, duties, dispositions, outcomes, results, commitments)
+    else:
+        # Only the optimizer can supply the exact winning PATH projection.
+        # Never copy its path-specific metadata, identifiers or proof.
+        assignments, duties = _winner.assignments, _winner.duties
+        dispositions, outcomes = _winner.dispositions, _winner.aircraft_outcomes
+        results = _winner.commitment_results
+        commitments = _winner.receipt["assignment_commitments"]
+        digest = _winner.receipt["decision_digest"]
     metadata = {
         **receipt,
         "snapshot_id": ctx.snapshot.id,
@@ -324,7 +345,7 @@ def project_candidate(
         "purpose": ctx.purpose,
         "mode": mode,
         "assignment_commitments": commitments,
-        "decision_digest": _digest(assignments, duties, dispositions, outcomes, results, commitments),
+        "decision_digest": digest,
     }
     payload = {
         "snapshot_id": ctx.snapshot.id,
@@ -341,13 +362,17 @@ def project_candidate(
     }
     if len(dispositions) >= plan_wire.MIN_JOBS:
         metadata["candidate_encoding"] = plan_wire.CANDIDATE
-    sha = plan_wire.payload_hash(payload)
-    return CandidatePlan(id="CND-" + sha, sha=sha, **payload)
+    return CandidatePlan._seal(**payload)
 
 
 def build_candidate(
-    ctx: EngineContext, run: MaxRun, created_at: datetime, incumbent_id: str | None = None
+    ctx: EngineContext,
+    run: MaxRun,
+    created_at: datetime,
+    incumbent_id: str | None = None,
+    *,
+    _winner: CandidatePlan | None = None,
 ) -> CandidatePlan:
     """Seal the winner with its own evidence rather than the last search probe."""
     receipt = {**run.algorithm_status, "created_at": created_at, "incumbent_id": incumbent_id}
-    return project_candidate(ctx, run.best, receipt=receipt, mode=run.mode)
+    return project_candidate(ctx, run.best, receipt=receipt, mode=run.mode, _winner=_winner)

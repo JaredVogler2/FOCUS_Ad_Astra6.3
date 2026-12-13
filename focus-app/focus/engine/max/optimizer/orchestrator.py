@@ -664,7 +664,27 @@ def _finalize(optimizer, run, created_at, incumbent_id=None):
         if defense.head_moved:
             run.algorithm_status["warnings"] += ("HEAD_MOVED_SINCE_ADMISSION",)
     started = monotonic_ns()
-    candidate = build_candidate(ctx, run, created_at or ctx.snapshot.cutoff, incumbent_id)
+    # _admit updates best and retained together. Solver rollback restores both.
+    # Reuse only the exact winning projection, after its complete PATH gate.
+    winner, proof = run.retained[-1]
+    if (
+        winner.snapshot_id != ctx.snapshot.id
+        or winner.purpose != ctx.purpose
+        or winner.mode != run.mode
+        or winner.objective_key != run.best.key.fields
+        or not _accepted(
+            winner,
+            proof,
+            GATE_CHECKS,
+            kind="PATH",
+            snapshot_sha=ctx.snapshot.content_sha,
+            policy_sha=ctx.policy.semantic_sha,
+        )
+    ):
+        raise SchedulingError("VALIDATION_COVERAGE_MISMATCH")
+    candidate = build_candidate(
+        ctx, run, created_at or ctx.snapshot.cutoff, incumbent_id, _winner=winner
+    )
     run.assembly_ms = (monotonic_ns() - started) // _MS
     started = monotonic_ns()
     check = validate(

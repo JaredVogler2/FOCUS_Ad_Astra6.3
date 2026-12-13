@@ -102,6 +102,10 @@ class CommitmentResult:
     new_assignment_id: str | None
 
 
+# An in-process request to derive both identifiers. No wire value can carry this identity.
+_DERIVE_CANDIDATE = object()
+
+
 @dataclass(frozen=True, slots=True)
 class CandidatePlan(Record):
     """CND is the digest of the canonical candidate payload before id and sha are attached."""
@@ -123,11 +127,30 @@ class CandidatePlan(Record):
     global_optimality_proven: bool
     sha: str
 
+    @classmethod
+    def _seal(cls, **unsigned):
+        """Create a new candidate without hashing its pre-normalization inputs."""
+        return cls(id=_DERIVE_CANDIDATE, sha=_DERIVE_CANDIDATE, **unsigned)
+
     def __post_init__(self):
+        derive = self.id is self.sha is _DERIVE_CANDIDATE
+        if derive:
+            # These two strings are excluded from the payload. All other fields,
+            # including opaque nested records, follow the normal conversion path.
+            object.__setattr__(self, "id", "")
+            object.__setattr__(self, "sha", "")
         Record.__post_init__(self)
-        require_id(self.id, "CND")
+        if not derive:
+            require_id(self.id, "CND")
         require_id(self.snapshot_id, "SNP")
-        if self.id != "CND-" + self.sha or self.sha != content_sha256(self, stream=True):
+        if not derive and self.id != "CND-" + self.sha:
+            raise ValueError("CANDIDATE_HASH_MISMATCH")
+        digest = content_sha256(self, stream=True)
+        if derive:
+            object.__setattr__(self, "sha", digest)
+            object.__setattr__(self, "id", "CND-" + digest)
+            require_id(self.id, "CND")
+        if self.sha != digest:
             raise ValueError("CANDIDATE_HASH_MISMATCH")
 
 
