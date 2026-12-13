@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import math
 import re
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass, fields, is_dataclass
 from datetime import UTC, date, datetime
 from decimal import Decimal, InvalidOperation
@@ -157,6 +157,137 @@ def canonical_bytes(obj: Any) -> bytes:
     try:
         plain = obj if type(obj) is tuple and _primitive_tuple(obj) else _plain(obj)
         return _ENCODER.encode(plain).encode("utf-8")
+    except UnicodeError:
+        raise CodecError("INVALID_UNICODE") from None
+    except RecursionError:
+        raise CodecError("INVALID_JSON") from None
+
+
+class _SplitBatch(Exception):
+    """A nested container needs its own streaming pass."""
+
+
+def canonical_chunks(obj: Any, batch: int = 256) -> Iterator[bytes]:
+    """Yield the same UTF-8 bytes as canonical_bytes in bounded groups of records.
+
+    A group has at most ``batch`` rows and a second limit on nested fields.
+    Temporary storage scales with the group, the largest scalar and the keys
+    needed to order unsorted mappings or frozen sets. Consume to exhaustion
+    before accepting the result. An invalid later row can still raise CodecError.
+    """
+    if type(batch) is not int or batch < 1:
+        raise ValueError("INVALID_CANONICAL_BATCH")
+
+    # Weight strings as well as field counts so a repeated long description
+    # cannot silently turn one group into a document-sized allocation.
+    limit = 128 * batch
+    remaining = limit
+    schemas = {}
+
+    def names(v):
+        cls = type(v)
+        if cls not in schemas:
+            if len(schemas) >= 128:
+                schemas.clear()
+            schemas[cls] = tuple(f.name for f in fields(v) if f.init)
+        return schemas[cls]
+
+    def prepare(v):
+        """Normalize only small subtrees. Charge children before copying their values."""
+        nonlocal remaining
+        if isinstance(v, str):
+            if len(v) > 64:
+                remaining -= len(v) // 64
+                if remaining < 0:
+                    raise _SplitBatch
+            return v
+        if v is None or isinstance(v, int):
+            return v
+        if isinstance(v, (float, Decimal, Fraction, date)):
+            return _plain(v)
+        if isinstance(v, (tuple, list)):
+            size = len(v)
+            if size > batch or size > remaining:
+                raise _SplitBatch
+            remaining -= size
+            return [prepare(item) for item in v]
+        if isinstance(v, Mapping):
+            size = len(v)
+            if size > batch or size > remaining:
+                raise _SplitBatch
+            remaining -= size
+            if not all(isinstance(k, str) for k in v):
+                raise CodecError("NON_STRING_KEY")
+            return {prepare(k): prepare(item) for k, item in v.items()}
+        if is_dataclass(v) and not isinstance(v, type):
+            schema = names(v)
+            if len(schema) > remaining:
+                raise _SplitBatch
+            remaining -= len(schema)
+            return {k: prepare(getattr(v, k)) for k in schema}
+        if isinstance(v, frozenset):
+            if len(v) > batch or len(v) > remaining:
+                raise _SplitBatch
+            return prepare(sorted(v, key=canonical_bytes))
+        return _plain(v)
+
+    def stream(v):
+        nonlocal remaining
+        if isinstance(v, frozenset):
+            v = sorted(v, key=canonical_bytes)
+        elif is_dataclass(v) and not isinstance(v, type) and not isinstance(v, Mapping):
+            v = {k: getattr(v, k) for k in names(v)}
+        mapping = isinstance(v, Mapping)
+        if mapping:
+            if not all(isinstance(k, str) for k in v):
+                raise CodecError("NON_STRING_KEY")
+            items = ((key, v[key]) for key in sorted(v))
+        elif isinstance(v, (tuple, list)):
+            items = enumerate(v)
+        else:
+            yield canonical_bytes(v)
+            return
+        yield b"{" if mapping else b"["
+        first = True
+        group = {} if mapping else []
+        remaining = limit
+        for key, item in items:
+            try:
+                if mapping and len(key) > 64:
+                    prepare(key)
+                value = prepare(item)
+            except _SplitBatch:
+                split = True
+            else:
+                split = False
+                if mapping:
+                    group[key] = value
+                else:
+                    group.append(value)
+                del value
+            if len(group) == batch or split and group:
+                if not first:
+                    yield b","
+                yield _ENCODER.encode(group)[1:-1].encode("utf-8")
+                first = False
+                group.clear()
+                remaining = limit
+            if split:
+                if not first:
+                    yield b","
+                if mapping:
+                    yield canonical_bytes(key) + b":"
+                yield from stream(item)
+                first = False
+                remaining = limit
+        if group:
+            if not first:
+                yield b","
+            yield _ENCODER.encode(group)[1:-1].encode("utf-8")
+        yield b"}" if mapping else b"]"
+
+    try:
+        yield from stream(obj)
     except UnicodeError:
         raise CodecError("INVALID_UNICODE") from None
     except RecursionError:

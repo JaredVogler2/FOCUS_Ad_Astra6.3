@@ -10,6 +10,10 @@ from typing import Any
 
 from focus.codec import canonical_bytes, decode_canonical, require_hashes
 
+# Large snapshots and plans spend less CPU at level 3 (evidence/15/storage).
+# This threshold selects the transport only. All limits and hashes use raw bytes.
+_LARGE_PAYLOAD_BYTES = 1 << 20
+
 
 class PayloadError(ValueError):
     def __init__(self, code: str):
@@ -43,6 +47,8 @@ class Payload:
 
     @property
     def payload_gzip(self) -> bytes:
+        if len(self.raw) >= _LARGE_PAYLOAD_BYTES:
+            return gzip.compress(self.raw, compresslevel=3, mtime=0)
         return gzip.compress(self.raw, mtime=0)
 
 

@@ -2,7 +2,7 @@
 
 FOCUS is being built to plan all open aircraft work across shared resources before each shift and compare actual work with the accepted plan. [Progress](docs/execution/PROGRESS.md) and the [stage register](docs/execution/STATUS.json) distinguish tested features from planned ones.
 
-The local app stores synthetic commands and reads publication heads from the selected scenario under `FOCUS_RUNTIME_DIR`. It shows publication readiness, with role-specific demo access and an API reference. It currently has no live source connection, scheduling engine, accepted shift plan or official grades. The timing check evaluates a supplied engineering trace.
+The local app stores synthetic commands and reads publication heads from the selected scenario under `FOCUS_RUNTIME_DIR`. It shows publication readiness, with role-specific demo access and an API reference. The Python scheduler builds independently checked candidates from sealed synthetic input. The web app does not yet publish these candidates. Live input, accepted shift plans, official grades and the 15-minute cut-to-display measurement are pending. The timing check evaluates a supplied engineering trace.
 
 Start with the [step-by-step scheduling plan](docs/execution/SCHEDULING_DELIVERY.md) and [synthetic crew assignment test](evidence/04/ASSIGNMENTS.md). For storage and handoff, see the [synthetic development guide](docs/execution/SYNTHETIC_DEVELOPMENT.md) and [measured SQL rehearsal](evidence/04/REHEARSAL.md).
 
@@ -27,6 +27,40 @@ FOCUS_ROLE=source python -m focus.cli acquire --mode fixture --scenario manufact
 ```
 
 [Input recovery and rate verification](evidence/06/REPORT.md) lists the current readiness gaps. [Memory and compression measurements](evidence/06/COMPRESSION.md) compare exact string sharing, SQL Server ROW compression and PAGE compression.
+
+## Price every supported aircraft model
+
+[The pricing rule](evidence/14/d36/REPORT.md) uses an approved override, contract or exact airline rate first. For an absent pair, it uses the arithmetic mean of all distinct operator rates in that same 787 minor model. Each operator counts once. The scheduler keeps the exact fraction through the minute-by-minute cost calculation and identifies each estimate in `model_rate_estimates`. A missing finish keeps the actual penalty unknown.
+
+To build the three-model table and review source hashes, see `build_receipt.json` under the output directory. Add `--exact-only` to audit original source coverage.
+
+```sh
+python tools/build_economics_rows.py --rates fixtures/economics/airline_economic_proxy.csv --customers fixtures/economics/customer_operator_map.csv --aircraft tests/data/aircraft_with_unpriced.csv --out /tmp/FOCUS-D36 --scenario-key AIRLINE-PROXY-2026-11 --effective-from 2026-11-11T00:00:00Z --owner synthetic
+```
+
+## Run the scheduler on synthetic work
+
+The [production-volume trials](evidence/15/volume/REPORT.md) use 4,500 baseline tasks per aircraft and 3,000 line-specific repairs. Baseline definitions are shared within a minor model. Progress, blockers and releases stay with the aircraft. Each of four positions has four working dates. The 50-aircraft network trial checks 375,000 tasks. The single-aircraft test also schedules the work. The [four-position trial](evidence/15/positions/README.md) assigns crews across 50 aircraft using a smaller sample. All fixtures use synthetic station, roster and task details.
+
+```sh
+python -m evidence.15.network_trial --aircraft 50 --open-percent 100
+python -m evidence.15.volume_trial
+python -m focus.simulation.position_trial
+```
+
+The [fleet trial](evidence/15/REPORT.md) creates a fresh cut 20 minutes before shift start. The 50-aircraft template has 700 jobs, including deliberate shortages. Each run uses a disposable fixture store. The first command schedules and verifies the executable candidate. The second measures the separate executable and forecast calculations.
+
+```sh
+python -m evidence.15.worker_trial
+FOCUS_ROLE=app python -m focus.cli benchmark --suite template --sizes 50 --solver off --out /tmp/focus-template
+```
+
+For the six-aircraft demo, use the run_id returned by acquisition in the same fixture directory.
+
+```sh
+FOCUS_ROLE=app python -m focus.cli schedule --source-run "$run_id" --purpose EXECUTABLE --budget-seconds 30
+FOCUS_ROLE=app python -m focus.cli schedule --source-run "$run_id" --purpose FORECAST --budget-seconds 30
+```
 
 ## Check roster capacity and qualifications
 

@@ -9,15 +9,18 @@ import pytest
 
 from focus.clock import FIXTURE_CLOCK
 from focus.config import load_settings
+from focus.contracts.runs import Edge
 from focus.data.acquisition import AcquireRequest, Dependencies, acquire_admit
 from focus.data.fixture_store import FixtureStore
+from focus.data.readiness import DispositionBook
 from focus.data.snapshot_builder import rebuild_from_run
 from focus.data.snapshot_store import Snapshots
 from focus.data.source_store import Sources
 from focus.data.workforce import LockedDuty
 from focus.engine.model import EngineContext
+from focus.ids import digest_id
 from focus.policy import load_policy_set
-from focus.timebase import from_minute
+from focus.timebase import ceil_minute, from_minute
 
 S1 = "DEMO:2026-10-26:S1"
 SEED = 130017
@@ -226,3 +229,161 @@ def test_a36_current_shift_carry_in_counts_against_its_own_pool(snapshot):
     assert item.kind == "WAIT" and item.locked and item.pool_id == pool.id
     assert ledger.active(pool.id) == {person}
     assert ledger.duty_minutes(person, S1) == (10, 0)
+
+
+def test_context_requires_hash_and_admission(snapshot):
+    corrupt = replace(snapshot.payload)
+    object.__setattr__(corrupt, "raw", corrupt.raw + b" ")
+    with pytest.raises(ValueError, match="SNAPSHOT_HASH_MISMATCH"):
+        EngineContext.build(replace(snapshot, payload=corrupt), snapshot.policy)
+    for changed in ({}, DispositionBook.from_census(snapshot.census)):
+        with pytest.raises(ValueError, match="SNAPSHOT_NOT_ADMITTED"):
+            EngineContext.build(replace(snapshot, dispositions=changed), snapshot.policy)
+    with pytest.raises(ValueError, match="POLICY_MISMATCH"):
+        EngineContext.build(snapshot, replace(snapshot.policy, revision=0))
+    with pytest.raises(ValueError, match="PHASE_INVENTORY_MISMATCH"):
+        EngineContext.build(
+            _variant(snapshot, phases=snapshot.sections["phases"][:-1]), snapshot.policy
+        )
+
+
+def test_purpose_restrictions_release_evidence_and_anchor(snapshot):
+    actual = EngineContext.build(snapshot, snapshot.policy)
+    forecast = EngineContext.build(snapshot, snapshot.policy, "FORECAST")
+    scenario = EngineContext.build(snapshot, snapshot.policy, "SCENARIO")
+    assert len(actual.phases) == len(actual.open_phases) + 1
+    assert actual.job_phases.keys() == actual.dispositions.keys() == actual.jobs.keys()
+    assert all(chain[-1].kind == "RELEASE" for chain in actual.job_phases.values())
+    done = _phase(actual, 1301, "DONE1")
+    assert actual.placeability(done.job).satisfied and not actual.placeability(done.job).placeable
+    assert actual.anchor_minute(done.job) == min(actual.cutoff_minute, ceil_minute(done.actual_end))
+    child = _phase(actual, 1305, "CHILD5")
+    downstream = _phase(actual, 1305, "NEXT5")
+    unavailable = _phase(actual, 1306, "TST6B")
+    virtual = _phase(actual, 1306, "TST6A")
+    (part,) = actual.releases.values()
+    assert any(e.pred == part.id and e.hard for e in actual.preds[child.id])
+    assert actual.release_floor(part.id)[0] is None
+    assert actual.placeability(child.job).reasons[0].startswith("PART_NOT_RECEIVED:")
+    assert not actual.placeability(downstream.job).placeable
+    assert not actual.placeability(virtual.job).placeable
+    for ctx in (forecast, scenario):
+        assert ctx.release_floor(part.id) == (
+            ceil_minute(part.forecast_at),
+            True,
+            "DATE_ONLY_ECD_FLOOR",
+        )
+        for node in (child, downstream, virtual):
+            info = ctx.placeability(node.job)
+            assert info.conditional and info.placeable and info.reasons
+        assert not ctx.placeability(unavailable.job).placeable
+        pool = ctx.pool_for("TST", S1)
+        assert ctx.member_notes(pool.id, min(ctx.pool_members(pool.id))) == ("VIRTUAL_SUPPORT_POOL",)
+    for row in snapshot.sections["pools"].book.member_rows:
+        if row.executable:
+            assert actual.member_notes(row.pool_id, row.person) == ()
+            notes = forecast.member_notes(row.pool_id, row.person)
+            assert notes == (() if row.basis == "ATTENDANCE_CONFIRMED" else ("SCHEDULED_ROSTER",))
+
+
+def test_floor_keeps_same_run_station_and_first_available(snapshot):
+    original = EngineContext.build(snapshot, snapshot.policy)
+    job = _phase(original, 1304, "PRE4").job
+    first = ceil_minute(snapshot.job_facts[job].earliest)
+    assert original.job_floor(job)[0] == first > original.cutoff_minute
+    assert original.job_latest(job) is None
+    stations = snapshot.sections["cs_facts"]
+    key = (1304, original.jobs[job].station)
+
+    def update(**fields):
+        row = replace(stations.cs_facts[key], **fields)
+        new = replace(stations, cs_facts={**stations.cs_facts, key: row})
+        return EngineContext.build(_variant(snapshot, cs_facts=new), snapshot.policy)
+
+    later = update(
+        earliest_at=from_minute(first + 8) + timedelta(seconds=1),
+        hard_latest_at=from_minute(first + 40),
+    )
+    assert later.job_floor(job)[0] == first + 9
+    assert later.job_latest(job) == first + 40
+    with pytest.raises(ValueError, match="CS_FACT_FOREIGN_RUN"):
+        update(source_dataset_id="DS-" + "0" * 64)
+
+
+def _edge(pred, succ, kind, lag=0, hard=True, mode=None):
+    identity = digest_id("EDG", (pred.id, succ.id, kind, lag, "SOURCE_PNET"))
+    return Edge(
+        identity,
+        pred.id,
+        succ.id,
+        kind,
+        lag,
+        hard,
+        "TEMPLATE",
+        "SOURCE_PNET",
+        kind,
+        "Y" if hard else "N",
+        mode,
+        None,
+        (),
+    )
+
+
+def test_typed_tails_keep_advisory_separate_and_cycles_intact(snapshot):
+    original = EngineContext.build(snapshot, snapshot.policy)
+    graph = snapshot.sections["graph"]
+    a, b = (_phase(original, 1301, name) for name in ("A1", "A2"))
+    c = _phase(original, 1301, "FGI")
+    d, e = (_phase(original, 1302, name) for name in ("B1", "B2"))
+    assert original.tails[_phase(original, 1303, "ROOT3").id] == 190  # parallel buyoff is shorter
+    advisory = _edge(c, a, "FS", 9999, hard=False)
+    partner = _edge(e, a, "CONCURRENT", 100, mode="REQUIRED_OVERLAP")
+    edges = (
+        _edge(a, b, "FS", 5),
+        _edge(b, c, "SS", -9),
+        _edge(c, d, "FF", 7),
+        _edge(d, e, "SF", 10),
+        advisory,
+        partner,
+    )
+
+    def with_edges(rows):
+        ctx = _variant(snapshot, graph=replace(graph, edges=rows))
+        return EngineContext.build(ctx, snapshot.policy)
+
+    modified = with_edges(edges)
+    assert modified.advisory_edges == (advisory,)
+    assert modified.partners[a.id] == modified.partners[e.id] == (partner,)
+    assert not modified.preds[a.id] and not modified.succs[e.id]
+    assert modified.preds[c.id][0].lag_minutes == -9
+    assert modified.tails[a.id] == sum(p.elapsed_minutes for p in (a, b, c, d, e)) + 22
+    assert with_edges(tuple(reversed(edges))).tails == modified.tails
+    loop = _edge(e, a, "FS")
+    cycle = with_edges((*edges, loop))
+    assert cycle.preds[a.id] == cycle.succs[e.id] == (loop,)
+    with pytest.raises(ValueError, match="EDGE_ENDPOINT_MISSING"):
+        orphan = replace(
+            edges[0],
+            pred="PHS-" + "0" * 64,
+            id=digest_id("EDG", ("PHS-" + "0" * 64, b.id, "FS", 5, "SOURCE_PNET")),
+        )
+        with_edges((orphan,))
+
+
+def test_incremental_ready_updates_count_distinct_rare_bundles(snapshot):
+    ctx = EngineContext.build(snapshot, snapshot.policy)
+    qa = [p.id for p in ctx.open_phases if p.kind in ("IP_QA", "FINAL_QA")]
+    person = _person(snapshot, "Q1-01")
+    ctx.reset_ready()
+    ctx.update_ready(qa, ())
+    with patch.object(ctx.eligibility, "rare_holders", wraps=ctx.eligibility.rare_holders) as calls:
+        assert ctx.crew_reserve().get((person, S1)) == 1
+        ctx.update_ready((), qa[1:])
+        assert ctx.crew_reserve().get((person, S1)) == 1
+        ctx.update_ready((), qa[:1])
+        assert ctx.crew_reserve().get((person, S1)) is None
+        ctx.update_ready(qa, ())
+        assert ctx.crew_reserve().get((person, S1)) == 1
+        assert calls.call_count == 1
+    ctx.reset_ready()
+    assert not ctx.crew_reserve()

@@ -4,6 +4,8 @@ import os
 from dataclasses import replace
 from datetime import timedelta
 from fractions import Fraction
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from uuid import uuid4
 
 import pytest
@@ -16,6 +18,7 @@ from focus.data import projections
 from focus.data.acquisition import AcquireRequest, Dependencies, acquire_admit, readback
 from focus.data.datasets import FixtureDatasetReader
 from focus.data.fixture_store import FixtureStore
+from focus.data.registry import REGISTRY
 from focus.data.snapshot_builder import AdmissionContext, admit, build_snapshot, rebuild_from_run
 from focus.data.snapshot_store import Snapshots
 from focus.data.source_store import Sources
@@ -38,14 +41,37 @@ CUSTOMERS = {
 }
 
 
-def _capture(store, reader=None, *, sql=False):
-    cfg = load_settings({})
+def _replica_empty_receipt(store, cfg, path):
+    """Certify only intentionally empty replica relations verified against the input file."""
+    entries = []
+    for name in ("econ_contract_assignment", "econ_original_sale_basis", "econ_liability_checkpoint"):
+        fixture = cfg.app_root / "fixtures/inputs/manufacturing_demo" / (name + ".json")
+        doc = strict_loads(fixture.read_bytes())
+        assert doc["receipt"]["certified_empty"] and not doc["rows"]
+        with store.transaction() as cursor:
+            table = store.resolve(REGISTRY[name].source_object)
+            cursor.execute(f"SELECT COUNT_BIG(*) FROM {table}")
+            assert cursor.fetchone() == (0,)
+        entries.append(
+            {"dataset": name, "extraction_instant_utc": CUT, "status": "PUBLISHED", "rows": 0}
+        )
+    path.write_bytes(canonical_bytes({"extraction_instant_utc": CUT, "datasets": entries}))
+    return path
+
+
+def _capture(store, reader=None, *, sql=False, cfg=None, certify=True):
+    cfg = cfg or load_settings({})
     req = AcquireRequest(
         "fixture", cfg.scope_key, CUT, "economic-" + uuid4().hex if sql else "economics-14"
     )
     repo = Sources(store, clock=FIXTURE_CLOCK)
     deps = Dependencies(cfg, load_policy_set(cfg), repo, Snapshots(store), reader=reader)
-    result = acquire_admit(req, deps)
+    with TemporaryDirectory() as tmp:
+        if sql and certify:
+            req = replace(
+                req, stage_receipt_path=_replica_empty_receipt(store, cfg, Path(tmp) / "stage.json")
+            )
+        result = acquire_admit(req, deps)
     assert result.status == "COMPLETE" and result.outcome in ("PROMOTED", "SUPERSEDED"), result
     snapshot = rebuild_from_run(
         result.run_id, repo, deps.policy, req.code_ref, settings=cfg, policy_set=deps.policy_set
@@ -289,3 +315,14 @@ def test_d36_missing_line_mapping_prices_each_model_without_inventing_customer(t
     assert prior.id != snap.id
     assert prior.sections["economics"][1301].reasons == ("AIRCRAFT_NOT_MAPPED",)
     assert prior.sections["economics"][1301].daily_rate_cents is None
+
+
+@pytest.mark.sqlserver
+@pytest.mark.skipif(
+    os.environ.get("FOCUS_CONTRACT_SQL") != "1", reason="disposable source replica required"
+)
+def test_sql_uncertified_empty_contracts_do_not_trigger_prices(_disposable):
+    snap, _, rows = _capture(_disposable, sql=True, certify=False)
+    assert snap.gaps_summary["ECON_SELECTOR_UNAVAILABLE"] == 6
+    assert rows[SUMMARY][0]["RateKnown"] == 0
+    assert all(t.daily_rate_cents is None for t in snap.sections["economics"].values())

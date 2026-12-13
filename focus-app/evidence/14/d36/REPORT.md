@@ -18,3 +18,7 @@ The scheduler uses the exact mean in rational cents. S07 and CSV show four decim
 python tools/build_economics_rows.py --rates fixtures/economics/airline_economic_proxy.csv --customers fixtures/economics/customer_operator_map.csv --aircraft tests/data/aircraft_with_unpriced.csv --out /tmp/FOCUS-D36 --scenario-key AIRLINE-PROXY-2026-11 --effective-from 2026-11-11T00:00:00Z --owner synthetic
 python -m pytest -q tests/unit/test_economics*.py tests/unit/test_rate_file.py tests/integration/test_rate_table_sql.py tests/integration/test_economics_admission.py
 ```
+
+## Integrity checks added with the scheduler
+
+An active version must match its complete table hash. Imported estimates are checked against that version, selector scope and model. A missing operator pair can use a model mean when the higher-priority feeds are present or certified empty. An uncertified empty selector source raises ECON_SELECTOR_UNAVAILABLE. SQL Server tests covered both cases. Imported estimates retain an applicable booked liability and cannot change its currency. Querying a new customer returns a separate assumption for each of models 8, 9 and 10. The [scheduler evidence](../../15/REPORT.md) includes scarce-crew steering with those estimates.

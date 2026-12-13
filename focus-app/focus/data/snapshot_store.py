@@ -15,7 +15,7 @@ from datetime import datetime
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Any, Protocol
 
-from focus.codec import canonical_bytes, require_hashes, strict_loads
+from focus.codec import canonical_bytes, canonical_chunks, require_hashes, strict_loads
 from focus.contracts.runs import SourceRun
 from focus.data import projections
 from focus.data.fixture_store import FixtureStore
@@ -32,6 +32,7 @@ if TYPE_CHECKING:
 
 _REBUILD = "SNAPSHOT_REBUILD_MISMATCH"
 _READBACK = "PROJECTION_READBACK_MISMATCH"
+_STREAM_BYTES = 1 << 20
 _COUNTS = (
     "CensusAircraft",
     "CensusJobs",
@@ -91,6 +92,20 @@ def _seal(sources: Sources, run: SourceRun) -> _Seal:
     return _Seal(run, evidence.policy_id, content, projection)
 
 
+def _canonical_matches(body, raw: bytes) -> bool:
+    """Require equality through both ends of the byte streams, including the last byte."""
+    if len(raw) < _STREAM_BYTES:
+        return canonical_bytes(body) == raw
+    offset = 0
+    with memoryview(raw) as view:
+        for chunk in canonical_chunks(body):
+            end = offset + len(chunk)
+            if end > len(view) or view[offset:end] != chunk:
+                return False
+            offset = end
+    return offset == len(raw)
+
+
 def _validate(snapshot: Snapshot | StoredSnapshot, seal: _Seal, projection_sha: str) -> None:
     """Bind the SQL header to the canonical payload and sealed capture metadata."""
     run = seal.run
@@ -121,7 +136,7 @@ def _validate(snapshot: Snapshot | StoredSnapshot, seal: _Seal, projection_sha: 
         raw = snapshot.payload.raw
         body = strict_loads(raw)
         if (
-            canonical_bytes(body) != raw
+            not _canonical_matches(body, raw)
             or type(body["schema_version"]) is not int
             or any(body[key] != val for key, val in expected.items())
         ):
@@ -250,17 +265,25 @@ class Snapshots(Plans):
         except (KeyError, TypeError, ValueError):
             raise SqlError(_REBUILD) from None
 
-    def _get(self, sid: str, seal: _Seal | None = None) -> StoredSnapshot | None:
+    def _get(
+        self, sid: str, seal: _Seal | None = None, manifest: ProjectionManifest | None = None
+    ) -> StoredSnapshot | None:
         require_id(sid, "SNP")
         store = self.store
         if isinstance(store, FixtureStore):
             state = store.get("artifact:" + sid)
             if not state:
                 return None
+            if manifest is not None:
+                _verify_fixture(state, sid, manifest)
             fields, raw = state["fields"], self._fixture_raw(state, sid[4:])
+            scope = state["scope"]
+            del state
         else:
             with store.transaction() as cur:
                 prior = self._sql_read(cur, sid)
+                if prior is not None and manifest is not None:
+                    projections.verify_projections(cur, sid, manifest, store.catalog)
             if prior is None:
                 return None
             fields, raw = prior
@@ -272,7 +295,7 @@ class Snapshots(Plans):
             fields["SourceRunId"],
             fields["PolicyId"],
             fields["Namespace"],
-            state["scope"] if isinstance(store, FixtureStore) else seal.run.scope,
+            scope if isinstance(store, FixtureStore) else seal.run.scope,
             seal.run.cutoff,
             Payload(raw),
             MappingProxyType({key: fields[key] for key in _COUNTS}),
@@ -283,6 +306,13 @@ class Snapshots(Plans):
 
     def get(self, snapshot_id: str) -> StoredSnapshot | None:
         return self._get(snapshot_id)
+
+    def get_verified(self, snapshot_id: str, manifest: ProjectionManifest) -> StoredSnapshot | None:
+        """Verify rebuilt rows and sealed payload from the same artifact revision."""
+        snapshot = self._get(snapshot_id, manifest=manifest)
+        if snapshot is not None and snapshot.projection_manifest_sha != manifest.sha256:
+            raise SqlError(_READBACK)
+        return snapshot
 
     def for_run(self, run_id: str) -> StoredSnapshot | None:
         sources = Sources(self.store)

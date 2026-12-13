@@ -90,3 +90,31 @@ def test_corrupt_or_oversize_snapshot_is_never_returned(sealed):
         repo.for_run(snapshot.source_run_id)
     with pytest.raises(SqlError, match="SNAPSHOT_REBUILD_MISMATCH"):
         repo.insert_with_projections(snapshot, rows, manifest)
+
+
+def test_verified_read_uses_one_artifact_revision_and_checks_rows(sealed, monkeypatch):
+    store, (snapshot, rows, manifest) = sealed
+    repo = Snapshots(store)
+    assert repo.get_verified(snapshot.id, manifest) is None
+    repo.insert_with_projections(snapshot, rows, manifest)
+    key = "artifact:" + snapshot.id
+    reads = []
+    original = store.get
+
+    def tracked(scope):
+        reads.append(scope)
+        return original(scope)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(store, "get", tracked)
+        checked = repo.get_verified(snapshot.id, manifest)
+    assert reads.count(key) == 1
+    assert checked.payload.raw == snapshot.payload.raw
+    assert checked.projection_manifest_sha == manifest.sha256
+    empty = projection_manifest({"focus.SnapshotJob": []})
+    with pytest.raises(SqlError, match="PROJECTION_READBACK_MISMATCH"):
+        repo.get_verified(snapshot.id, empty)
+    with store.transaction(key) as state:
+        state["rows"]["focus.SnapshotJob"].pop()
+    with pytest.raises(SqlError, match="PROJECTION_READBACK_MISMATCH"):
+        repo.get_verified(snapshot.id, manifest)

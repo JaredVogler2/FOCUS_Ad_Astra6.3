@@ -59,6 +59,15 @@ def _fixed(item: DutyItem) -> bool:
     return item.locked or item.kind != "TRAVEL"
 
 
+def transfer_interval(window: PersonWindow, prior_end: int, minutes: int) -> tuple[int, int] | None:
+    """First legal contiguous open interval after the prior duty, if one exists."""
+    for left, right in window.open_windows():
+        start = max(left, prior_end)
+        if start + minutes <= right:
+            return start, start + minutes
+    return None
+
+
 def _overlap(start: int, end: int, windows) -> int:
     total = 0
     for left, right in windows:
@@ -188,12 +197,8 @@ class DutyLedger:
                     if row.location_known
                     else self.travel.unknown_origin_minutes
                 )
-                if delay:
-                    for a, b in window.open_windows():
-                        arrival = max(a, row.end) + delay
-                        if arrival <= b:
-                            points.add(arrival)
-                            break
+                if delay and (span := transfer_interval(window, row.end, delay)):
+                    points.add(span[1])
         return sorted(points)
 
     def _overlaps(self, person, shift_id, start, end, *, other_only=False) -> bool:
@@ -243,13 +248,10 @@ class DutyLedger:
                 if minutes is None:
                     raise LedgerError("TRAVEL_ORIGIN_UNKNOWN", item.id)
                 if minutes:
-                    for left, right in window.open_windows():
-                        start = max(left, prev.end)
-                        end = start + minutes
-                        if end <= min(right, item.start):
-                            break
-                    else:
+                    span = transfer_interval(window, prev.end, minutes)
+                    if span is None or span[1] > item.start:
                         raise LedgerError("TRAVEL_INFEASIBLE", item.id)
+                    start, end = span
                     if self._overlaps(item.person, item.shift_id, start, end, other_only=True):
                         raise LedgerError("PERSON_OVERLAP", f"transfer to {item.id}")
                     out.append(

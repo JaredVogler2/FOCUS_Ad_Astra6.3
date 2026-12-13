@@ -12,9 +12,17 @@ The post-review instruction to incorporate the findings is recorded in [A-13 to 
 See the [build plan](BUILD_PLAN.md) and [application setup](../../README.md).
 Read earlier statements about the pause and absence of code as the history of stage 00.
 
+### Stage 15 fixture verified on December 13
+
+[Whole-fleet scheduling](../../evidence/15/REPORT.md) runs separate executable and forecast plans. The 50 × 14 worker exercised economic redispatch, candidate storage and validation, twice with identical decisions. Synthetic exposure on the 40 known finishes fell from $842,017.45 to $204,160.71, with ten unknowns unchanged. The size sweep reached 300 template aircraft. Core checks cover V1–V9 plus inventory and lineage. No tool-demand source. No production or publication claim.
+
+[D-37 and D-38](../../evidence/15/volume/REPORT.md) use four working dates per position and 4,500 baseline tasks plus 3,000 distinct repairs per line. All 375,000 tasks and 920,494 hard links passed real census and topology with every repair open. All interior baseline jobs have two to five predecessors and two to five successors. A hold on one line blocked only its own downstream job in the two-aircraft scheduler test. The prior stress fixture separately checked 1,250,000 links. One 7,500-open-task aircraft took 63.069 seconds through candidate validation on the new network. The [four-position sample](../../evidence/15/positions/README.md) dispatched 786 jobs on 50 aircraft twice. These separate experiments do not yet prove the 900-second target.
+
+Next implement the accepted incumbent path and delivery commitments. The 512 MiB raw snapshot bound and the cost of replay require more scaling work before the full volume can be processed. Independent release checks, production inputs, controlled publication, recovery, authorized display and grading remain open.
+
 ### D-36 operator pricing revision on December 13
 
-[Model estimates](../../evidence/14/d36/REPORT.md) now fill absent airline and minor-model pairs, including QR and TK 787-10. All 36 combinations have rates. The exact operator rows and admission revision 7 remain reproducible. Revision 8 stores estimates separately as assumptions. A fresh disposable SQL Server query and readback preserved the full rational amount. The mixed 50-aircraft synthetic register uses 40 exact pairs and ten estimates. Stage 15 work is in progress.
+[Model estimates](../../evidence/14/d36/REPORT.md) now fill absent airline and minor-model pairs, including QR and TK 787-10. All 36 combinations have rates. The exact operator rows and admission revision 7 remain reproducible. Revision 8 stores estimates separately as assumptions. A fresh disposable SQL Server query and readback preserved the full rational amount. The mixed 50-aircraft synthetic register uses 40 exact pairs and ten estimates.
 
 ### Stage 14 fixture verified on December 13
 

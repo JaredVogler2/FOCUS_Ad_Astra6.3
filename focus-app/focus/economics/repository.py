@@ -17,7 +17,7 @@ from focus.data.sourcetime import parse_datetime
 from focus.economics.model_rates import ESTIMATE, METHODOLOGY, ModelRates
 from focus.economics.projection import economics_projection
 from focus.economics.rate_file import _rate as _valid_owner_rate
-from focus.economics.rate_file import policy_rate_column
+from focus.economics.rate_file import policy_rate_column, revision_matches
 from focus.economics.registry import cap_policy, penalty_curve
 from focus.economics.types import AircraftEconomics
 from focus.money import cents_from_decimal_string
@@ -147,10 +147,23 @@ def stored_revision(captures: Mapping[str, CaptureResult]) -> tuple[str | None, 
 
 
 class _OwnerRates:
-    def __init__(self, captures):
+    def __init__(self, captures, *, scope=None, allow_estimates=True):
         rates = list(_rows(captures, "econ_rate_table"))
         operators = list(_rows(captures, "econ_customer_operator"))
         self.id, self.sha = _revision(rates, operators)
+        # Absent observations are meaningful only if both queries succeeded
+        # and the complete pair of relations reproduces the active revision.
+        self.intact = (
+            allow_estimates
+            and "econ_customer_operator" in captures
+            and captures["econ_customer_operator"].captured
+            and not any(item.invalid for item in (*rates, *operators))
+            and revision_matches([r.data for r in rates], [r.data for r in operators], scope=scope)
+        )
+        if self.intact and not operators:
+            # A deliberately empty map can support anonymous model estimates
+            # only when that exact empty map is bound into the revision hash.
+            self.id, self.sha = rates[0].data["RateTableId"], rates[0].data["FileSha"]
         self.operators = _Index(operators, "CustomerCode")
         self.rates = _Index(rates, "OperatorName", "MinorModel")
         self.invalid_models = set()
@@ -192,6 +205,8 @@ class _OwnerRates:
         """Synthesize a rate only on verified absence. Never mask conflict or damage."""
         if not self.id:
             raise _Unknown("RATE_TABLE_UNAVAILABLE")
+        if not self.intact:
+            raise _Unknown("RATE_TABLE_MISMATCH")
         model = fields["minor_model"]
         matches = (
             self.operators.matches(fields["customer_code"])
@@ -384,9 +399,20 @@ class _Scenario:
         return tuple(notes)
 
     def _derived(self, fields, owner, term=None):
+        from dataclasses import replace
+
         if "USD" not in self.currencies or self.scenario["Currency"] != "USD":
             raise _Unknown("UNSUPPORTED_CURRENCY")
-        return owner.fallback(fields, term)
+        if term is None:
+            return owner.fallback(fields)
+        # An imported mean remains a planning assumption, but a booked amount
+        # against its TermId still sets the floor. Keep partial evidence local
+        # until both the estimate and its sale basis have passed validation.
+        estimate = owner.fallback(fields.copy(), term)
+        basis = {"line": fields["line"]}
+        notes = self._authority_and_floor(term, basis)
+        reasons = tuple(dict.fromkeys((*estimate.reasons, *notes)))
+        return replace(estimate, reasons=reasons, **basis)
 
     def price(self, fields, owner, allow_estimates, census_model=None):
         fields["scenario_revision_id"] = self.scenario["ScenarioRevisionId"]
@@ -436,11 +462,12 @@ def resolve_economics(
     *,
     allow_estimates: bool = True,
     census_models: Mapping[int, int] | None = None,
+    scope: str | None = None,
 ) -> dict[int, AircraftEconomics]:
     """Admission only. Every line retains its own due evidence even if no rate resolves."""
     policy_rate_column(policy)
     cutoff = as_utc(cutoff)
-    owner = _OwnerRates(captures)
+    owner = _OwnerRates(captures, scope=scope, allow_estimates=allow_estimates)
     curve = penalty_curve(policy)
     basis = policy.str("due.basis")
     common = {
@@ -474,6 +501,11 @@ def resolve_economics(
             "MULTIPLE_CURRENT_MAPPING_REVISIONS",
         )
         common["mapping_revision_id"] = revision["MappingRevisionId"]
+        if allow_estimates and any(
+            name not in captures or not captures[name].captured
+            for name in ("econ_term", "econ_contract_assignment", "econ_aircraft_mapping")
+        ):
+            raise _Unknown("ECON_SELECTOR_UNAVAILABLE")
         scenario = _Scenario(captures, cutoff, policy)
     except _Unknown as exc:
         problem = str(exc)

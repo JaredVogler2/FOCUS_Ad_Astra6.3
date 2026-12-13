@@ -226,6 +226,49 @@ def canonical_sha(scope_key: str, rate_table: RateTable, customer_map: CustomerO
     return sha256(raw).hexdigest()
 
 
+def revision_matches(rates, customers, *, scope=None) -> bool:
+    """Bind every observation used in a mean to the active business-key digest.
+
+    A constant FileSha column alone cannot detect an incomplete query result.
+    Reconstruct the original parsed revision, including the customer map.
+    """
+    if not rates:
+        return False
+    head = rates[0]
+    selected = head["ScopeKey"]
+    if scope is not None and selected != scope:
+        return False
+    if any(
+        r["ScopeKey"] != selected or r["RateTableId"] != head["RateTableId"]
+        for r in (*rates, *customers)
+    ):
+        return False
+    if any(
+        r["FileSha"] != head["FileSha"]
+        or MODELS.get(r["MinorModelText"]) != r["MinorModel"]
+        or not _rate(r["DailyRateText"])
+        or Decimal(r["DailyRateText"]) != Decimal(r["DailyRate"])
+        for r in rates
+    ):
+        return False
+    observations = tuple(
+        {
+            "operator": r["OperatorName"],
+            "minor_model": r["MinorModelText"],
+            "daily_rate": r["DailyRateText"],
+        }
+        for r in sorted(rates, key=lambda r: (r["OperatorName"].encode(), r["MinorModel"]))
+    )
+    codes = tuple(
+        {"customer_code": r["CustomerCode"], "operator": r["OperatorName"]}
+        for r in sorted(customers, key=lambda r: r["CustomerCode"].encode())
+    )
+    digest = canonical_sha(
+        selected, RateTable(observations, head["FileSha"]), CustomerOperatorMap(codes, "")
+    )
+    return head["RateTableId"] == "RTB-" + digest
+
+
 def _id(*parts) -> str:
     return str(uuid5(_NAMESPACE, canonical_bytes(parts).decode()))
 

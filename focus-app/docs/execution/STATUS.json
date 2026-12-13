@@ -3003,15 +3003,324 @@
     },
     "15": {
       "title": "Whole-fleet scheduler (rich MAX)",
-      "status": "in_progress",
-      "fixture_verified": false,
+      "status": "fixture_verified",
+      "fixture_verified": true,
       "live_verified": false,
-      "changed_paths": [],
-      "interfaces": [],
-      "case_results": [],
-      "commands": [],
-      "evidence": [],
-      "remaining_gaps": []
+      "changed_paths": [
+        "README.md",
+        "docs/execution/DECISIONS.md",
+        "docs/execution/OWNER_REQUIREMENTS.md",
+        "docs/execution/PROGRESS.md",
+        "docs/execution/SCHEDULING_DELIVERY.md",
+        "docs/execution/STATUS.json",
+        "evidence/14/d36/REPORT.md",
+        "evidence/15/REPORT.md",
+        "evidence/15/benchmark/REPORT.md",
+        "evidence/15/benchmark/benchmark_100.json",
+        "evidence/15/benchmark/benchmark_150.json",
+        "evidence/15/benchmark/benchmark_300.json",
+        "evidence/15/benchmark/benchmark_50.json",
+        "evidence/15/benchmark/benchmark_51.json",
+        "evidence/15/executable.json",
+        "evidence/15/forecast.json",
+        "evidence/15/network_trial.py",
+        "evidence/15/positions/README.md",
+        "evidence/15/positions/repeat.json",
+        "evidence/15/positions/trial.json",
+        "evidence/15/repeat/benchmark_50.json",
+        "evidence/15/repeat/worker-50.json",
+        "evidence/15/sql-worker.json",
+        "evidence/15/storage/REPORT.md",
+        "evidence/15/volume/REPORT.md",
+        "evidence/15/volume/aircraft-1-open.json",
+        "evidence/15/volume/aircraft-1-stream.json",
+        "evidence/15/volume/aircraft-1.json",
+        "evidence/15/volume/line-aircraft-1-open.json",
+        "evidence/15/volume/line-network-50-open.json",
+        "evidence/15/volume/line-network-50.json",
+        "evidence/15/volume/network-50-open.json",
+        "evidence/15/volume/network-50.json",
+        "evidence/15/volume_trial.py",
+        "evidence/15/worker-50.json",
+        "evidence/15/worker_trial.py",
+        "focus/calendar.py",
+        "focus/cli.py",
+        "focus/codec.py",
+        "focus/data/acquisition.py",
+        "focus/data/payloads.py",
+        "focus/data/readiness.py",
+        "focus/data/scale_fixture.py",
+        "focus/data/snapshot_builder.py",
+        "focus/data/snapshot_store.py",
+        "focus/economics/admission.py",
+        "focus/economics/rate_file.py",
+        "focus/economics/rate_table_store.py",
+        "focus/economics/repository.py",
+        "focus/engine/benchmark.py",
+        "focus/engine/frontier.py",
+        "focus/engine/ledger.py",
+        "focus/engine/max/optimizer/continuity.py",
+        "focus/engine/max/optimizer/greedy.py",
+        "focus/engine/max/optimizer/neighborhoods.py",
+        "focus/engine/max/optimizer/orchestrator.py",
+        "focus/engine/max/optimizer/repair.py",
+        "focus/engine/max/optimizer/slots.py",
+        "focus/engine/max/optimizer/solver.py",
+        "focus/engine/model.py",
+        "focus/engine/projections.py",
+        "focus/engine/schedule_cli.py",
+        "focus/simulation/position_trial.py",
+        "focus/simulation/production_workload.py",
+        "focus/simulation/scheduler_benchmark.py",
+        "focus/validation/assignments.py",
+        "focus/validation/dependencies.py",
+        "focus/validation/duty.py",
+        "focus/validation/input.py",
+        "focus/validation/plan.py",
+        "pyproject.toml",
+        "tests/engine/test_qa_inspector_competition.py",
+        "tests/integration/test_economic_steering.py",
+        "tests/integration/test_economics_admission.py",
+        "tests/integration/test_line_precedence_decoder.py",
+        "tests/integration/test_max_pipeline.py",
+        "tests/integration/test_optimizer_limits.py",
+        "tests/integration/test_path_rejection.py",
+        "tests/integration/test_position_trial.py",
+        "tests/integration/test_rate_table_sql.py",
+        "tests/integration/test_scale.py",
+        "tests/integration/test_schedule_sql.py",
+        "tests/integration/test_snapshot_projection_sql.py",
+        "tests/unit/test_acceptance_key.py",
+        "tests/unit/test_canonical_chunks.py",
+        "tests/unit/test_decoder.py",
+        "tests/unit/test_economics_rate_inputs.py",
+        "tests/unit/test_economics_resolution.py",
+        "tests/unit/test_engine_context.py",
+        "tests/unit/test_large_payloads.py",
+        "tests/unit/test_line_precedence.py",
+        "tests/unit/test_neighborhoods.py",
+        "tests/unit/test_plan_projection.py",
+        "tests/unit/test_policy_registry.py",
+        "tests/unit/test_production_workload.py",
+        "tests/unit/test_ready_reserve_scale.py",
+        "tests/unit/test_snapshot_store.py",
+        "tests/unit/test_snapshot_streaming.py",
+        "tests/unit/test_validation_core.py",
+        "tools/verify_source_replica.sh"
+      ],
+      "interfaces": [
+        "focus.cli schedule, benchmark --suite template",
+        "EngineContext.build, Decoder, solve, validate_plan",
+        "WorkloadProfile, build_workload, position_targets, load_position_cut",
+        "canonical_chunks, Snapshots.get_verified"
+      ],
+      "case_results": [
+        {
+          "case": "A26",
+          "expected": "In-progress work retains incomplete predecessors",
+          "observed": "Unsafe early continuation rejected. Decoder parity covered 50 randomized ledgers.",
+          "evidence": "evidence/15/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A33",
+          "expected": "Two aircraft compete for one qualified inspector",
+          "observed": "Inspections did not overlap. Retained wait was charged and infeasible retention rolled back.",
+          "evidence": "evidence/15/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A38",
+          "expected": "The ninth person cannot activate in a pool of ten",
+          "observed": "Every tested mutation path rejected the excess. V8 caught the rehashed forgery.",
+          "evidence": "evidence/15/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A44",
+          "expected": "Economic redispatch improves exact fleet dollars when one crew is scarce",
+          "observed": "Known controllable cents fell from 24875/18 to 20875/36. The CLI reports the registry weights and complete outcomes.",
+          "evidence": "evidence/15/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A45",
+          "expected": "Exact dollars outrank urgency and an unknown cannot count as zero",
+          "observed": "Exact comparator and cost tests preserved the known set and compared the priced subtotal.",
+          "evidence": "evidence/15/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A47",
+          "expected": "Check every candidate path for the current independent invariants",
+          "observed": "V1–V9, inventory and lineage were positive. Forged paths failed and two invalid seeds returned NO_VALID_BASELINE. The full release matrix remains with stage 18.",
+          "evidence": "evidence/15/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A64",
+          "expected": "Forecast support stays out of executable work",
+          "observed": "Executable recorded support blockers. Forecast used four synthetic TST people on the 50-aircraft template.",
+          "evidence": "evidence/15/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A70",
+          "expected": "Cover every job on 51, 100, 150 and 300 aircraft",
+          "observed": "Every template run passed all 11 current required checks, zero violations and zero required skips. Missing solver retained a valid baseline.",
+          "evidence": "evidence/15/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A75",
+          "expected": "A change cannot make an already known aircraft unknown to reduce cost",
+          "observed": "Protected comparisons rejected a swap of unknown sets and held commitment levels.",
+          "evidence": "evidence/15/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A79",
+          "expected": "A forecast failure must leave the executable intact",
+          "observed": "Injected failure left the stored executable unchanged. Publication order is still a separate gate.",
+          "evidence": "evidence/15/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A96",
+          "expected": "Report first pass and remaining search honestly",
+          "observed": "The 51-aircraft run was under its share. The 300-aircraft runs raised FIRST_PASS_OVER_BUDGET. Deadline runs marked themselves nonrepeatable.",
+          "evidence": "evidence/15/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "D-36",
+          "expected": "Fill missing operator rates from the same model only",
+          "observed": "All three models steered scarce crew with estimated rates. A missing authoritative feed failed closed.",
+          "evidence": "evidence/15/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "D-37",
+          "expected": "Keep per-line work and 4 × 4 working dates",
+          "observed": "225,000 baseline instances and 150,000 repairs at the high end. No cross-line dependency or cycle. Four-position trials checked calendar floors and carryover.",
+          "evidence": "evidence/15/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "D-38",
+          "expected": "Only line-local work can satisfy A before B",
+          "observed": "Holding A on 1301 kept its B blocked. On 1302 B began at A’s 00:15 release. 218,550 interior baseline jobs each had 2–5 predecessors and successors.",
+          "evidence": "evidence/15/REPORT.md",
+          "pass": true
+        }
+      ],
+      "commands": [
+        {
+          "cmd": "python -m pytest -q tests/unit/test_acceptance_key.py tests/unit/test_decoder.py tests/unit/test_urgency.py tests/unit/test_neighborhoods.py tests/unit/test_comparator.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/engine/test_qa_inspector_competition.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/integration/test_max_pipeline.py tests/integration/test_economic_steering.py tests/integration/test_optimizer_limits.py tests/integration/test_path_rejection.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m focus.cli schedule --source-run \"$source_run\" --policy \"$policy\" --purpose EXECUTABLE --budget-seconds 30",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m focus.cli schedule --source-run \"$source_run\" --policy \"$policy\" --purpose FORECAST --budget-seconds 30",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m focus.cli benchmark --suite template --sizes 51,100,150,300 --solver off --out evidence/15/benchmark",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.15.worker_trial",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m focus.simulation.position_trial",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.15.network_trial --aircraft 50",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.15.network_trial --aircraft 50 --open-percent 100",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.15.volume_trial --open-percent 100",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q",
+          "exit": 0
+        },
+        {
+          "cmd": "bash tools/rehearse_sql.sh 1",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/unit/test_production_workload.py tests/unit/test_line_precedence.py tests/integration/test_line_precedence_decoder.py tests/integration/test_position_trial.py",
+          "exit": 0
+        },
+        {
+          "cmd": "ruff check focus tests evidence/15",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/check_imports.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m tools.schema_tool generate --check --strict",
+          "exit": 0
+        }
+      ],
+      "evidence": [
+        "evidence/15/REPORT.md",
+        "evidence/15/benchmark/REPORT.md",
+        "evidence/15/benchmark/benchmark_100.json",
+        "evidence/15/benchmark/benchmark_150.json",
+        "evidence/15/benchmark/benchmark_300.json",
+        "evidence/15/benchmark/benchmark_50.json",
+        "evidence/15/benchmark/benchmark_51.json",
+        "evidence/15/executable.json",
+        "evidence/15/forecast.json",
+        "evidence/15/network_trial.py",
+        "evidence/15/positions/README.md",
+        "evidence/15/positions/repeat.json",
+        "evidence/15/positions/trial.json",
+        "evidence/15/repeat/benchmark_50.json",
+        "evidence/15/repeat/worker-50.json",
+        "evidence/15/sql-worker.json",
+        "evidence/15/storage/REPORT.md",
+        "evidence/15/volume/REPORT.md",
+        "evidence/15/volume/aircraft-1-open.json",
+        "evidence/15/volume/aircraft-1-stream.json",
+        "evidence/15/volume/aircraft-1.json",
+        "evidence/15/volume/line-aircraft-1-open.json",
+        "evidence/15/volume/line-network-50-open.json",
+        "evidence/15/volume/line-network-50.json",
+        "evidence/15/volume/network-50-open.json",
+        "evidence/15/volume/network-50.json",
+        "evidence/15/volume_trial.py",
+        "evidence/15/worker-50.json",
+        "evidence/15/worker_trial.py"
+      ],
+      "remaining_gaps": [
+        "Accepted incumbent defense and delivery tracking follow in stage 16.",
+        "Tool overlap lacks a source. Stage 18 owns the complete release validation gate.",
+        "The large inventory has reached network checks on 50 aircraft and executable validation on one. Raw payload limit and memory need further work.",
+        "No live access, controlled publication or authorized 900-second display measurement."
+      ]
     },
     "16": {
       "title": "Incumbent defense and delivery commitments",

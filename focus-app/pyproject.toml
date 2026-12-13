@@ -36,7 +36,7 @@ namespaces = false
 testpaths = ["tests"]
 pythonpath = ["."]
 addopts = "--strict-markers"
-markers = ["sqlserver: requires the disposable SQL Server 2022 test harness"]
+markers = ["benchmark: synthetic scheduler scale checks", "sqlserver: requires the disposable SQL Server 2022 test harness"]
 
 [tool.ruff]
 target-version = "py312"

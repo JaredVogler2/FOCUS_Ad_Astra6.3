@@ -163,6 +163,7 @@ def test_snapshot_deterministic_and_immutable(store):
     assert repo.insert_with_projections(snapshot, rows, manifest) == snapshot.id
     assert repo.insert_with_projections(duplicate, rows, manifest) == snapshot.id
     stored = repo.get(snapshot.id)
+    assert repo.get_verified(snapshot.id, manifest) == stored
     assert stored == repo.for_run(ctx.run.id)
     assert stored.payload == snapshot.payload and stored.counts == snapshot.counts
     assert stored.projection_manifest_sha == manifest.sha256

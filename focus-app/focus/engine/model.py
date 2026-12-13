@@ -2,17 +2,26 @@
 
 from __future__ import annotations
 
-from collections import Counter, defaultdict
+from collections import defaultdict, deque
 from collections.abc import Iterable, Mapping
+from dataclasses import dataclass
+from hashlib import sha256
 from itertools import chain
 from types import MappingProxyType
 from typing import TYPE_CHECKING, get_args
 
 from focus.calendar import CalendarService, shift_containing
 from focus.contracts.planning import Purpose
+from focus.data.cs_windows import required_for_scheduling
+from focus.data.graph import anchor_minute
 from focus.data.holdings import synthetic_holdings
+from focus.data.parts import release_floor
+from focus.data.readiness import DispositionBook
+from focus.data.scope import reconcile
 from focus.eligibility import Eligibility, HoldingIndex
 from focus.engine.duty_types import PersonWindow
+from focus.engine.frontier import ReadyReserve
+from focus.ids import digest_id
 from focus.simulation.pools import is_synthetic_person
 from focus.timebase import ceil_minute, to_minute
 
@@ -21,8 +30,89 @@ if TYPE_CHECKING:
     from focus.data.pools import Pool
     from focus.data.snapshot_builder import Snapshot
     from focus.engine.ledger import DutyLedger
+    from focus.policy import Policy
 
 type Window = tuple[int, int]
+
+
+@dataclass(frozen=True, slots=True)
+class Placeability:
+    satisfied: bool
+    placeable: bool
+    conditional: bool
+    reasons: tuple[str, ...]
+
+
+def _capability(book, job, purpose):
+    status = book[job]
+    if status == "VERIFIED_COMPLETE":
+        return Placeability(True, False, False, ())
+    limited = book.reasons(job, "executable_only")
+    if status != "ADMITTED" or (purpose == "EXECUTABLE" and limited):
+        reasons = book.reasons(job)
+        if purpose == "EXECUTABLE":
+            reasons += limited
+        return Placeability(False, False, False, reasons)
+    # A forecast-only status or unresolved CS semantics may carry only the
+    # executable restriction. Retain that evidence even without a separate note.
+    notes = book.reasons(job, "conditional") or limited
+    return Placeability(False, True, bool(notes), notes)
+
+
+def _index_edges(phases, releases, edges):
+    nodes = (*phases, *releases)
+    preds = {node: [] for node in nodes}
+    succs = {node: [] for node in nodes}
+    partners = {node: [] for node in nodes}
+    advisory = []
+    for edge in sorted(edges, key=lambda edge: edge.id):
+        if edge.succ not in phases or edge.pred not in preds:
+            raise ValueError("EDGE_ENDPOINT_MISSING")
+        if not edge.hard:
+            advisory.append(edge)
+        elif edge.type in ("CONCURRENT", "NONCONCURRENT"):
+            # Both endpoints can discover a partner. The original direction
+            # still governs which endpoint must resolve first (P11-07).
+            partners[edge.succ].append(edge)
+            partners[edge.pred].append(edge)
+        else:
+            preds[edge.succ].append(edge)
+            succs[edge.pred].append(edge)
+
+    def frozen(index):
+        return MappingProxyType({node: tuple(edges) for node, edges in index.items()})
+
+    return frozen(preds), frozen(succs), frozen(partners), tuple(advisory)
+
+
+def _tails(phases, preds, succs):
+    """Reverse Kahn traversal over the four typed constraints. No recursion.
+
+    Completed work is a fixed observation. An unresolved hard cycle has no
+    finite critical path. Keep its nodes and edges intact for decoder deferral,
+    retaining only the work already known for its ordering hint.
+    """
+    tails = {pid: phase.elapsed_minutes for pid, phase in phases.items()}
+    remaining = {
+        pid: sum(phases[e.succ].status == "OPEN" for e in succs[pid])
+        for pid, phase in phases.items()
+        if phase.status == "OPEN"
+    }
+    ready = deque(pid for pid, count in remaining.items() if not count)
+    while ready:
+        pid = ready.popleft()
+        for edge in preds[pid]:
+            pred = edge.pred
+            if pred not in remaining:
+                continue
+            tails[pred] = max(
+                tails[pred],
+                phases[pred].elapsed_minutes + max(0, edge.lag_minutes) + tails[pid],
+            )
+            remaining[pred] -= 1
+            if not remaining[pred]:
+                ready.append(pred)
+    return MappingProxyType(tails)
 
 
 def _authority(snapshot, phases):
@@ -94,6 +184,20 @@ class EngineContext:
     """Only the ready frontier and lookup caches change. Each decoder owns a fresh ledger."""
 
     @classmethod
+    def build(
+        cls,
+        snapshot: Snapshot,
+        policy: Policy,
+        purpose: Purpose = "EXECUTABLE",
+        services=None,
+        *,
+        tool_capacity: Mapping[str, int] | None = None,
+    ) -> EngineContext:
+        if policy is None or snapshot.policy != policy:
+            raise ValueError("POLICY_MISMATCH")
+        return cls(snapshot, purpose, tool_capacity)
+
+    @classmethod
     def from_snapshot(
         cls,
         snapshot: Snapshot,
@@ -113,10 +217,30 @@ class EngineContext:
         if snapshot.policy is None or snapshot.policy_id != snapshot.policy.policy_id:
             raise ValueError("POLICY_MISMATCH")
         if (
-            not {"calendars", "qualifications", "workforce", "pools", "phases"}
+            not {
+                "calendars",
+                "qualifications",
+                "workforce",
+                "pools",
+                "phases",
+                "graph",
+                "cs_facts",
+                "phase_index",
+            }
             <= snapshot.sections.keys()
         ):
             raise ValueError("SNAPSHOT_INCOMPLETE")
+        if sha256(snapshot.payload.raw).hexdigest() != snapshot.content_sha:
+            raise ValueError("SNAPSHOT_HASH_MISMATCH")
+        if (
+            not isinstance(snapshot.dispositions, DispositionBook)
+            or not snapshot.dispositions.sealed
+            or snapshot.dispositions.census is not snapshot.census
+            or not reconcile(snapshot.census, snapshot.dispositions).ok
+            or snapshot.counts["CensusJobs"] != len(snapshot.census.by_id)
+            or snapshot.counts["CensusAircraft"] != len(snapshot.census.lines)
+        ):
+            raise ValueError("SNAPSHOT_NOT_ADMITTED")
         self.snapshot = snapshot
         self.policy = snapshot.policy
         self.purpose = purpose
@@ -140,11 +264,116 @@ class EngineContext:
         self.tool_policy = tool_reservation_policy(self.policy)
         self.tool_capacity = MappingProxyType(dict(tool_capacity or {}))
         self.eligibility = _authority(snapshot, phases)
+        self._init_graph()
+        self._init_floors()
         self._rare_max = rare_holders_max(self.policy)
+        self._ready = ReadyReserve(self)
         self._qualified = set()
         self._frontiers: dict[str, frozenset[str]] = {}
-        self._reserve: dict[tuple[str, str], int] = {}
+        self._reserve: Mapping[tuple[str, str], int] = {}
         self._locked = tuple(self._locked_items())
+
+    def _init_graph(self):
+        snapshot = self.snapshot
+        graph = snapshot.sections["graph"]
+        index = snapshot.sections["phase_index"]
+        grouped = defaultdict(list)
+        for phase in self.phases.values():
+            grouped[phase.job].append(phase)
+        if grouped.keys() != self.jobs.keys():
+            raise ValueError("PHASE_INVENTORY_MISMATCH")
+        jobs = {}
+        capabilities = {}
+        anchors = {}
+        for job in sorted(grouped):
+            nodes = tuple(sorted(grouped[job], key=lambda phase: phase.sequence_in_job))
+            first, last = nodes[0], nodes[-1]
+            info = _capability(self.dispositions, job, self.purpose)
+            if (
+                last.kind != "RELEASE"
+                or first.id != index.start_node(job)
+                or last.id != index.finish_node(job)
+                or any(p.line != self.jobs[job].key.line for p in nodes)
+                or any((p.status == "COMPLETE") != info.satisfied for p in nodes)
+                or info.satisfied != (job in snapshot.census.verified_complete)
+                or (info.satisfied and len(nodes) != 1)
+            ):
+                raise ValueError("PHASE_INVENTORY_MISMATCH")
+            if info.satisfied:
+                anchors[job] = anchor_minute(snapshot.job_facts[job], self.cutoff_minute)
+            jobs[job] = nodes
+            capabilities[job] = info
+        self._anchors = anchors
+        self._placeability = capabilities
+        self.job_phases = MappingProxyType(jobs)
+        self.job_chain = MappingProxyType(
+            {job: tuple(p.id for p in nodes) for job, nodes in jobs.items()}
+        )
+        self.open_phases = tuple(p for nodes in jobs.values() for p in nodes if p.status == "OPEN")
+        self.releases = MappingProxyType({m.id: m for m in graph.release_milestones})
+        if len(self.releases) != len(graph.release_milestones):
+            raise ValueError("DUPLICATE_ENGINE_KEY")
+        self._release_floors = {m.id: release_floor(m, self.purpose) for m in self.releases.values()}
+        self.preds, self.succs, self.partners, self.advisory_edges = _index_edges(
+            self.phases, self.releases, graph.edges
+        )
+        self.tails = _tails(self.phases, self.preds, self.succs)
+
+    def _init_floors(self):
+        stations = self.snapshot.sections["cs_facts"].cs_facts
+        source_id = digest_id("DS", (self.snapshot.source_run_id, "cs_windows"))
+        for pair, fact in stations.items():
+            if fact.source_dataset_id != source_id or (fact.line, fact.station_text) != pair:
+                raise ValueError("CS_FACT_FOREIGN_RUN")
+        required = required_for_scheduling(self.policy)
+        self._floors, self._latest = {}, {}
+        for ident, job in self.jobs.items():
+            station = stations.get((job.key.line, job.station or ""))
+            if ident not in self._anchors and station is None:
+                raise ValueError("CS_FACT_MISSING")
+            floors = {"CUTOFF": self.cutoff_minute}
+            earliest = self.snapshot.job_facts[ident].earliest
+            if earliest is not None:
+                floors["FIRST_AVAILABLE"] = ceil_minute(earliest)
+            latest = None
+            if station is not None:
+                if (
+                    required
+                    and self._placeability[ident].placeable
+                    and (station.status != "ADMITTED" or station.earliest_at is None)
+                ):
+                    raise ValueError("CS_FACT_NOT_ADMITTED")
+                if station.earliest_at is not None:
+                    floors["CS_EARLIEST"] = ceil_minute(station.earliest_at)
+                if station.hard_latest_at is not None:
+                    latest = to_minute(station.hard_latest_at)
+            self._floors[ident] = max(floors.values()), tuple(f"{k}: {v}" for k, v in floors.items())
+            self._latest[ident] = latest
+
+    def placeability(self, job_id: str) -> Placeability:
+        return self._placeability[job_id]
+
+    def anchor_minute(self, job_id: str) -> int:
+        return self._anchors[job_id]
+
+    def job_floor(self, job_id: str) -> tuple[int, tuple[str, ...]]:
+        return self._floors[job_id]
+
+    def job_latest(self, job_id: str) -> int | None:
+        return self._latest[job_id]
+
+    def release_floor(self, milestone_id: str) -> tuple[int | None, bool, str]:
+        return self._release_floors[milestone_id]
+
+    def member_notes(self, pool_id: str, person: str) -> tuple[str, ...]:
+        if person not in self.pool_members(pool_id):
+            raise ValueError("POOL_MEMBER_MISMATCH")
+        row = self._book.member(pool_id, person)
+        if self.purpose == "EXECUTABLE" or row.basis == "ATTENDANCE_CONFIRMED":
+            return ()
+        if self.pools[pool_id].synthetic:
+            return ("VIRTUAL_SUPPORT_POOL",)
+        return (row.basis,)
 
     def pool_members(self, pool_id: str) -> frozenset[str]:
         pool = self.pools.get(pool_id)
@@ -184,47 +413,28 @@ class EngineContext:
         return self.eligibility.usable_applicable(person, team, start, end)
 
     def set_ready(self, shift_id: str, phase_ids: Iterable[str]) -> None:
-        """Replace this shift's ready work. Cache contents belong only to this cut and policy."""
+        """Replace one explicit, prefiltered shift frontier for direct crew selection."""
         shift = self.shifts[shift_id]
         frontier = frozenset(phase_ids)
         if self._frontiers.get(shift_id) == frontier:
             return
-        window = shift.start, max([shift.end, *(b for _, b in shift.ot_windows)])
-        counts = Counter()
-        seen = set()
-        for ident in frontier:
-            phase = self.phases[ident]
-            requirement = self.eligibility.requirements[phase.job]
-            if requirement.state == "unknown":
-                continue
-            for role in phase.role_demands:
-                bundle = role.bundle
-                if role.count <= 0 or not bundle or bundle.census == "unknown":
-                    continue
-                pool = self.pool_for(role.team, shift)
-                if pool is None:
-                    continue
-                # A distinct approved group is a separate bundle, even with the same codes.
-                key = (
-                    pool.id,
-                    role.role,
-                    bundle.census,
-                    bundle.groups,
-                    requirement.groups if role.role == "MECHANIC" else (),
-                )
-                if key in seen:
-                    continue
-                seen.add(key)
-                holders = self.eligibility.rare_holders(
-                    self.pool_members(pool.id), bundle, window, self._rare_max
-                )
-                if holders:
-                    counts.update(holders)
+        counts = dict(self._ready.for_shift(shift, frontier))
         self._frontiers[shift_id] = frontier
-        self._reserve = {k: v for k, v in self._reserve.items() if k[1] != shift_id}
-        self._reserve.update({(person, shift_id): n for person, n in counts.items()})
+        prior = {} if self._reserve is self._ready else self._reserve
+        self._reserve = {k: v for k, v in prior.items() if k[1] != shift_id} | counts
 
-    def crew_reserve(self) -> dict[tuple[str, str], int]:
+    def reset_ready(self) -> None:
+        """Start a decoder pass without inheriting ready phases from a previous plan."""
+        self._frontiers.clear()
+        self._ready.reset()
+        self._reserve = self._ready
+
+    def update_ready(self, added: Iterable[str], removed: Iterable[str]) -> None:
+        if self._reserve is not self._ready:
+            self.reset_ready()
+        self._ready.update_ready(added, removed)
+
+    def crew_reserve(self) -> Mapping[tuple[str, str], int]:
         return self._reserve
 
     def _locked_items(self):

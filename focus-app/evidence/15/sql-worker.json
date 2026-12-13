@@ -1,0 +1,37 @@
+{
+  "aircraft": 6,
+  "assignments": 24,
+  "candidate": "CND-b49f8f60f6ff9aa7bf44924f3315b51bb154da1f99522bf5c0eb090f9ca28f2c",
+  "checks": {
+    "E_INVENTORY": 19,
+    "E_LINEAGE": 1,
+    "V1": 24,
+    "V2": 34,
+    "V3": 18,
+    "V4": 24,
+    "V5": 24,
+    "V6": 41,
+    "V7": 13,
+    "V8": 384,
+    "V9": 1
+  },
+  "decision_digest": "75d95737482b2026491c3491dac6bc8ea0567b2492b8289ab020fdd1f92c7aa7",
+  "detached": "VAL-cf8d37dc4d12eff2cbbe18d9709163f54a0d3535ba92f2c95c730ded4d6c9078",
+  "duties": 41,
+  "final": "VAL-a81bb7e8b1f44967a85480178ae36406aafb76e8a35cf6110b18045faaf4dfe2",
+  "jobs": 19,
+  "path_validations": 1,
+  "rate_table": "RTB-5c9ad496a8892672c9781e4c054dc106f2d7794917af10cc6a9fee9a063d1078",
+  "required_skips": 0,
+  "snapshot": "SNP-01fb68ea6faf3503522e4245d81f67506a0198d8419f7d5d525c4425615ec9fd",
+  "source_run": "RUN-356eee5768c009319b302cdcffd97165643719866808a1b7675b559cbbd65a69",
+  "timings_ms": {
+    "assembly": 5,
+    "final_validation": 3,
+    "load": 322,
+    "store_and_verify": 130,
+    "total": 543
+  },
+  "violations": 0,
+  "worker": "WRK-aeda9a23dbcf2dcc04916b892a2adfcc9d664c0cc231d06bfb1bd1f8c38eb269"
+}

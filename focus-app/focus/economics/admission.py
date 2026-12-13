@@ -37,6 +37,7 @@ class EconomicsStep:
             ctx.policy,
             allow_estimates=ctx.admission_revision >= 8,
             census_models=models,
+            scope=ctx.run.scope,
         )
         if set(ctx.census.lines) != resolved.keys() or any(
             line != e.line for line, e in resolved.items()

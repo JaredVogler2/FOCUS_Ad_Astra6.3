@@ -180,6 +180,11 @@ def test_rates_cli_parity_with_generated_seed(store, monkeypatch, capsys):
     assert main(show) == 0
     (unknown,) = strict_loads(capsys.readouterr().out)["rows"]
     assert unknown == qr | {"CustomerCode": "NEW", "OperatorName": None}
+    assert main(show[:4]) == 0
+    rates = strict_loads(capsys.readouterr().out)["rows"]
+    assert [r["MinorModel"] for r in rates] == [8, 9, 10]
+    assert [r["ObservationCount"] for r in rates] == [31, 52, 11]
+    assert all(r["PriceStatus"] == "MODEL_RATE_ESTIMATE" and r["OperatorName"] is None for r in rates)
     assert main([*show, "--exact-only"]) == 0
     assert strict_loads(capsys.readouterr().out)["rows"] == []
     assert main(["rates", "verify", "--rate-table", "RTB-" + "0" * 64]) == 2
@@ -273,5 +278,9 @@ def test_coverage_uses_one_revision_and_does_not_mix_models(store, monkeypatch):
     assert (estimate["DailyRateCentsNumerator"], estimate["DailyRateCentsDenominator"]) == (50001, 200)
     (missing,) = repo.coverage(scope, customer="NEW", model="787-9")
     assert missing["DailyRate"] is None and missing["PriceStatus"] == "CUSTOMER_CODE_NOT_MAPPED"
-    assert repo.coverage(scope, customer="NEW") == ()
+    new = {r["MinorModel"]: r for r in repo.coverage(scope, customer="NEW")}
+    assert set(new) == {8, 9, 10} and new[9] == missing
+    assert new[8]["DailyRate"] == "2.5001" and new[10]["DailyRate"] == "7000.0000"
+    assert all(r["OperatorName"] is None for r in new.values())
+    assert repo.coverage(scope, customer="NEW", include_estimates=False) == ()
     assert repo.verify(original.rate_table_id) and repo.verify(successor.rate_table_id)

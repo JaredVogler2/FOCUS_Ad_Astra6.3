@@ -563,3 +563,60 @@ def test_admission_cannot_switch_to_revenue(inputs, policy, key, code):
 
     with pytest.raises(RateFileError, match=code):
         _resolve(inputs, _policy(policy, **{key: "GROSS_REVENUE"}))
+
+
+@pytest.mark.parametrize("name", [MAPPINGS, ASSIGNMENTS, TERMS])
+@pytest.mark.parametrize("state", ["FAILED", "EMPTY_UNCERTIFIED", "NOT_PROBED", None])
+def test_estimate_requires_positive_evidence_of_absence(inputs, policy, name, state):
+    data = dict(inputs)
+    if state:
+        data[name] = replace(data[name], status=state, rows=())
+    else:
+        del data[name]
+    fact = resolve_economics(
+        (LINE,), data, _facts(inputs, policy), CUTOFF, policy, census_models={LINE: 10}
+    )[LINE]
+    assert fact.status == "UNKNOWN" and fact.daily_rate_cents is None
+    assert fact.reasons == ("ECON_SELECTOR_UNAVAILABLE",)
+    assert fact.due_minute is not None
+
+
+def test_estimate_requires_the_complete_active_revision_in_scope(inputs, policy):
+    # D-36 must be able to distinguish a real missing pair from a partial read.
+    data = _with(inputs, MAPPINGS, dict(inputs[MAPPINGS].rows[0], CustomerCode="NEW"))
+    reference = _resolve(data, policy)
+    assert reference.daily_rate_cents == Fraction(70874150, 11)
+    samples = list(data[RATES].rows)
+    wrong_model = dict(samples[0], MinorModelText="787-9")
+    for invalid in (
+        _with(data, RATES, *samples[1:]),
+        _with(data, RATES, wrong_model, *samples[1:]),
+        _with(data, RATES, dict(samples[0], DailyRate="1.0000", DailyRateText="1.00"), *samples[1:]),
+        _with(data, CUSTOMERS, *data[CUSTOMERS].rows[1:]),
+    ):
+        term = _resolve(invalid, policy)
+        assert term.reasons == ("RATE_TABLE_MISMATCH",)
+        assert term.daily_rate_cents is None
+    wrong_scope = resolve_economics(
+        (LINE,), data, _facts(inputs, policy), CUTOFF, policy, scope="other"
+    )[LINE]
+    assert wrong_scope.reasons == ("RATE_TABLE_MISMATCH",)
+    assert _resolve(_with(data, RATES, *reversed(samples)), policy) == reference
+
+
+def test_explicitly_empty_operator_map_is_bound_to_the_rate_revision(inputs, policy):
+    from focus.economics.rate_file import CustomerOperatorMap, canonical_sha, load_rate_table
+
+    cfg = load_settings({})
+    table = load_rate_table(cfg.app_root / "fixtures/economics/airline_economic_proxy.csv")
+    digest = canonical_sha(cfg.scope_key, table, CustomerOperatorMap((), ""))
+    data = _with(
+        _with(_with(inputs, CUSTOMERS), TERMS),
+        RATES,
+        *(dict(r, RateTableId="RTB-" + digest) for r in inputs[RATES].rows),
+    )
+    term = _resolve(data, policy)
+    assert term.operator_name is None and term.reasons[0] == "MODEL_RATE_ESTIMATE"
+    assert term.daily_rate_cents == Fraction(70874150, 11)
+    failed = replace(data[CUSTOMERS], status="FAILED")
+    assert _resolve({**data, CUSTOMERS: failed}, policy).reasons == ("RATE_TABLE_UNAVAILABLE",)

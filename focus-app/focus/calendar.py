@@ -16,7 +16,6 @@ from zoneinfo import ZoneInfo
 from focus.codec import content_sha256
 from focus.contracts.runs import Shift
 from focus.data.source_values import SourceValueError, canonical_value
-from focus.engine.ledger import maximum_ot_minutes
 from focus.policy import Policy, PolicyError
 from focus.timebase import from_minute, local_to_utc, to_minute
 
@@ -90,6 +89,8 @@ class ShiftPolicy:
 
     @classmethod
     def from_policy(cls, policy: Policy) -> ShiftPolicy:
+        from focus.engine.ledger import maximum_ot_minutes
+
         if (
             policy.seq("shift.numbers") != _NUMBERS
             or policy.str("shift.date_label") != "start_date"

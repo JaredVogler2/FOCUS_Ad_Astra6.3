@@ -537,12 +537,16 @@ def _admit_and_publish(handle, stage):
         raw = _manifest(handle, stage, journal, admission, snapshot, projections, skew, timings)
         repo.complete(run.id, raw, skew)
         elapsed("complete")
+    # Sealed evidence and the snapshot now carry all the facts needed below.
+    # Free transient journal rows before independently reading stored projections.
+    del journal, captures, ctx, admission
     if not sealed or deps.snapshots.for_run(run.id) is None:
         deps.snapshots.insert_with_projections(snapshot, rows, projections)
+    del rows
     elapsed("store_snapshot")
     deps.snapshots.verify(snapshot.id, projections)
     elapsed("verify")
-    return _promote(handle, snapshot, admission.gaps_summary, timings)
+    return _promote(handle, snapshot, snapshot.gaps_summary, timings)
 
 
 def acquire_admit(request: AcquireRequest, deps: Dependencies) -> AcquireResult:

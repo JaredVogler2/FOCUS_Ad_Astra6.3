@@ -116,8 +116,10 @@ def _checked_parse(
 
 def _coverage_rows(rates, customers, *, customer=None, model=None, estimates=False):
     """Derive one planning projection from one active revision, without rewriting the source."""
-    if not rates or not customers:
+    if not rates or (not customers and not estimates):
         return ()
+    if estimates and not rate_file.revision_matches(rates, customers):
+        raise SqlError("RATE_TABLE_MISMATCH")
     head = rates[0]
     digest = head["FileSha"]
     if any(
@@ -133,7 +135,7 @@ def _coverage_rows(rates, customers, *, customer=None, model=None, estimates=Fal
         else None
     )
     if customer is not None:
-        if customer not in operators and (not estimates or model is None):
+        if customer not in operators and not estimates:
             return ()
         operators = {customer: operators.get(customer)}
     result = []

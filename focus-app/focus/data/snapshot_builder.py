@@ -7,11 +7,12 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, is_dataclass, replace
 from datetime import datetime
 from hashlib import sha256
+from io import BytesIO
 from types import MappingProxyType
 from typing import Protocol
 
 from focus.calendar import site_timezone
-from focus.codec import require_hashes, strict_loads
+from focus.codec import canonical_chunks, require_hashes, strict_loads
 from focus.config import Settings, load_settings
 from focus.contracts.runs import SourceRun
 from focus.data.datasets import CaptureResult
@@ -377,6 +378,19 @@ def _section_documents(sections):
     return result
 
 
+_STREAM_JOBS = 4_000
+
+
+def _snapshot_payload(document) -> Payload:
+    """Write large snapshots in batches so normalized phase and edge rows can be released."""
+    if len(document["census"]["jobs"]) < _STREAM_JOBS:
+        return encode_payload(document)
+    with BytesIO() as buffer:
+        for chunk in canonical_chunks(document):
+            buffer.write(chunk)
+        return Payload(buffer.getvalue())
+
+
 def build_snapshot(admission: Admission) -> Snapshot:
     if not admission.reconciliation.ok:
         raise AdmissionError("CENSUS_NOT_RECONCILED", admission.reconciliation.detail)
@@ -401,7 +415,7 @@ def build_snapshot(admission: Admission) -> Snapshot:
                 "conditional": book.reasons(ident, "conditional"),
             }
         )
-    payload = encode_payload(
+    payload = _snapshot_payload(
         {
             "schema_version": 1,
             "namespace": ctx.mode,

@@ -135,6 +135,19 @@ def test_every_key_has_one_consumer_module_that_reads_it(record_property):
         if consumer == "focus/data/graph.py" and key.startswith("rework."):
             consumer = "focus/data/graph_rework.py"
         reader = "focus/gridiron/policy.py" if name == LEAGUE else consumer
+        # An independent reconstruction may read the immutable rule inputs,
+        # and must never depend on engine calculations or their imports.
+        if key.startswith(("activation.", "travel.")) or key in {
+            "duration.max_segment_minutes",
+            "duration.standard_effort_basis",
+            "qa.standard_includes_inspection_minutes",
+            "qa.total_ip_minutes",
+            "qa.final_minutes",
+            "qa.inspector_team",
+            "qa.crew_during_ip",
+            "shift.maximum_ot_minutes",
+        }:
+            reads[key].discard("focus/validation/input.py")
         assert reads[key] <= {reader}, (key, reader, reads[key])
         # A calendar zone and operation declarations are needed before the full
         # calendar (10) and pagination/cache consumers (26). Track by feature.

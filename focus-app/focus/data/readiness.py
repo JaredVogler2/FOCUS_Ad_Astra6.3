@@ -111,7 +111,7 @@ def _catalog() -> Mapping[str, GapSpec]:
         "INFO",
         "AIRCRAFT_NOT_MAPPED NO_CURRENT_MAPPING_REVISION MULTIPLE_CURRENT_MAPPING_REVISIONS "
         "NO_SINGLE_ACTIVE_SCENARIO MULTIPLE_ACTIVE_SCENARIOS CONTRACT_ASSIGNMENT_CONFLICT TERM_VERSION_CONFLICT "
-        "NO_EFFECTIVE_TERM ECON_ROW_INVALID DUE_UNKNOWN UNSUPPORTED_CURRENCY DAILY_RATE_INVALID UNSUPPORTED_CURVE "
+        "NO_EFFECTIVE_TERM ECON_SELECTOR_UNAVAILABLE ECON_ROW_INVALID DUE_UNKNOWN UNSUPPORTED_CURRENCY DAILY_RATE_INVALID UNSUPPORTED_CURVE "
         "RATE_TABLE_UNAVAILABLE RATE_TABLE_MISMATCH DUE_POLICY_UNSUPPORTED",
     )
     group(
@@ -172,6 +172,10 @@ class DispositionBook(Mapping[str, str]):
 
     def __iter__(self) -> Iterator[str]:
         return iter(self._final)
+
+    @property
+    def sealed(self) -> bool:
+        return self._sealed
 
     def seal(self):
         self._sealed = True
