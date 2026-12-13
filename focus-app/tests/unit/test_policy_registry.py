@@ -144,6 +144,9 @@ def test_every_key_has_one_consumer_module_that_reads_it(record_property):
                 if key == "forecast.delivery_commitment_purpose"
                 else "focus/engine/hysteresis.py"
             )
+        # Shift bounds are shared with staging. Loading a snapshot must not load the engine.
+        if key == "shift.maximum_ot_minutes":
+            consumer = "focus/calendar.py"
         reader = "focus/gridiron/policy.py" if name == LEAGUE else consumer
         # An independent reconstruction may read the immutable rule inputs,
         # and must never depend on engine calculations or their imports.
@@ -162,6 +165,8 @@ def test_every_key_has_one_consumer_module_that_reads_it(record_property):
             "shift.maximum_ot_minutes",
         }:
             reads[key].discard("focus/validation/input.py")
+        if key == "planning.cutoff_lead_minutes":
+            reads[key].discard("focus/validation/bindings.py")
         if key == "objective.order":
             reads[key].discard("focus/validation/economics.py")
         assert reads[key] <= {reader}, (key, reader, reads[key])

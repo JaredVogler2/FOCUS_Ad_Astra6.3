@@ -356,7 +356,7 @@ def test_plan_reference_replay_never_rereads_an_advanced_head(pair, monkeypatch)
     )
     assert snapshot.id == resumed.snapshot_id
     manifest = strict_loads(deps.repo.read_evidence(resumed.run_id).manifest)
-    assert manifest["admission_revision"] == 9
+    assert manifest["admission_revision"] == 10
     assert snapshot.sections["incumbent"] == manifest["incumbent"] == heads
 
 

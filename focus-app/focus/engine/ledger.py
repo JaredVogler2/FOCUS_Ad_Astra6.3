@@ -8,6 +8,7 @@ from contextlib import contextmanager
 from operator import attrgetter
 from types import MappingProxyType
 
+from focus.calendar import maximum_ot_minutes as maximum_ot_minutes  # noqa: PLC0414 (public API)
 from focus.contracts.planning import DutyKind
 from focus.contracts.services import Segments
 from focus.engine.duty_types import Booking, BookingRequest, DutyItem, LedgerError, PersonWindow
@@ -26,13 +27,6 @@ def activation_fraction(policy: Policy) -> tuple[int, int]:
     ):
         raise PolicyError("POLICY_VALUE_FORBIDDEN", "activation")
     return numerator, denominator
-
-
-def maximum_ot_minutes(policy: Policy) -> int:
-    minutes = policy.int("shift.maximum_ot_minutes")
-    if not 0 <= minutes <= 60:  # S06 CK_SnapshotPoolMember_Ot
-        raise PolicyError("POLICY_VALUE_FORBIDDEN", "shift.maximum_ot_minutes")
-    return minutes
 
 
 _KINDS = frozenset(("WORK", "TOOL", "WAIT", "OTHER", "TRAVEL"))

@@ -21,6 +21,7 @@ from focus.ids import digest_id, require_id
 from focus.runtime import (
     Heads,
     IdempotencyConflict,
+    PlanHead,
     RepositoryUnavailable,
     RunNotCancellable,
     WorkerRun,
@@ -473,6 +474,26 @@ class RuntimeRepositories:
 
     def heads(self, scope_key: str) -> Heads:
         with _web_errors():
+            if isinstance(self.plans.store, FixtureStore):
+                latest = self.plans.store.publication_headers(scope_key)
+
+                def header(purpose):
+                    if purpose not in latest:
+                        return None
+                    try:
+                        row = latest[purpose]
+                        identity = require_id(row["plan_id"], "PLN")
+                        _require(type(row["version"]) is int and row["version"] > 0, "FIXTURE_CORRUPT")
+                        return PlanHead(
+                            identity,
+                            row["version"],
+                            as_utc(datetime.fromisoformat(row["accepted_at"])),
+                            False,
+                        )
+                    except (ValueError, KeyError, TypeError):
+                        raise SqlError("FIXTURE_CORRUPT") from None
+
+                return Heads(self.sources.head(scope_key), header("EXECUTABLE"), header("FORECAST"))
             return Heads(
                 self.sources.head(scope_key),
                 self.plans.head(scope_key, "EXECUTABLE"),

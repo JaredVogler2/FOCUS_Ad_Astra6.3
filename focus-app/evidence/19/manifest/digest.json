@@ -1,0 +1,90 @@
+{
+  "by_aircraft_count": {
+    "1": {
+      "timed": {
+        "counts": {
+          "CommitmentResult": 0,
+          "PlanAircraftOutcome": 1,
+          "PlanAssignment": 0,
+          "PlanCrewMember": 0,
+          "PlanDuty": 0,
+          "PlanJobDisposition": 7500
+        },
+        "cpu_ns": 44682771,
+        "manifest_sha": "71ef15bfdf408b19091555965b524493710c5a81fb22eb8243e6aabb25e11bd9",
+        "process_high_water_after_kib": 19828,
+        "process_high_water_before_kib": 19828,
+        "process_rss_after_kib": 16452,
+        "process_rss_before_kib": 15996,
+        "traced_python_current_bytes": null,
+        "traced_python_peak_bytes": null,
+        "wall_ns": 47472199
+      },
+      "traced": {
+        "counts": {
+          "CommitmentResult": 0,
+          "PlanAircraftOutcome": 1,
+          "PlanAssignment": 0,
+          "PlanCrewMember": 0,
+          "PlanDuty": 0,
+          "PlanJobDisposition": 7500
+        },
+        "cpu_ns": 354056255,
+        "manifest_sha": "71ef15bfdf408b19091555965b524493710c5a81fb22eb8243e6aabb25e11bd9",
+        "process_high_water_after_kib": 19828,
+        "process_high_water_before_kib": 19828,
+        "process_rss_after_kib": 16876,
+        "process_rss_before_kib": 16000,
+        "traced_python_current_bytes": 11617,
+        "traced_python_peak_bytes": 603812,
+        "wall_ns": 361788653
+      }
+    },
+    "50": {
+      "timed": {
+        "counts": {
+          "CommitmentResult": 0,
+          "PlanAircraftOutcome": 50,
+          "PlanAssignment": 0,
+          "PlanCrewMember": 0,
+          "PlanDuty": 0,
+          "PlanJobDisposition": 375000
+        },
+        "cpu_ns": 2745362536,
+        "manifest_sha": "07c69603e14204b1c91c004ba7395c4f0b9998740b4f6cb178b56d0099e8faee",
+        "process_high_water_after_kib": 19828,
+        "process_high_water_before_kib": 19828,
+        "process_rss_after_kib": 16440,
+        "process_rss_before_kib": 15992,
+        "traced_python_current_bytes": null,
+        "traced_python_peak_bytes": null,
+        "wall_ns": 2767586030
+      },
+      "traced": {
+        "counts": {
+          "CommitmentResult": 0,
+          "PlanAircraftOutcome": 50,
+          "PlanAssignment": 0,
+          "PlanCrewMember": 0,
+          "PlanDuty": 0,
+          "PlanJobDisposition": 375000
+        },
+        "cpu_ns": 23342072329,
+        "manifest_sha": "07c69603e14204b1c91c004ba7395c4f0b9998740b4f6cb178b56d0099e8faee",
+        "process_high_water_after_kib": 19828,
+        "process_high_water_before_kib": 19828,
+        "process_rss_after_kib": 16956,
+        "process_rss_before_kib": 16000,
+        "traced_python_current_bytes": 11573,
+        "traced_python_peak_bytes": 605044,
+        "wall_ns": 24759633330
+      }
+    }
+  },
+  "jobs_per_line": 7500,
+  "platform": "Linux",
+  "python": "3.12.14",
+  "reference_514_jobs_sha": "adb87a8d9d480b46816bc97149528d77b0b3bdad15cf941426b373674f26ee9c",
+  "scope": "Lazy row generation and canonical digest only. No SQL, source, planning, projection build, signed data or publication.",
+  "synthetic": true
+}

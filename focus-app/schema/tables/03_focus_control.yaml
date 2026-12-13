@@ -137,7 +137,7 @@ tables:
       - IdempotencyKey varchar(128) NOT NULL | Usually <ShiftDate>:S<ShiftNumber>:<attempt>.
       - TargetShiftDate date NOT NULL | Start date label of the shift this pipeline plans for (shift 3 is labeled by its 23:00 start date).
       - TargetShiftNumber tinyint NOT NULL | 1, 2 or 3.
-      - TargetShiftStartUtc datetime2(6) NOT NULL | Instant the target shift starts; acceptance after it makes the plan a proposal for that shift (D-26).
+      - TargetShiftStartUtc datetime2(6) NOT NULL | Instant the target shift starts; a finalize after it makes the plan a proposal for that shift, or the stand-in plan of record when no earlier finalized plan covers the day (D-26, R-15).
       - CutoffUtc datetime2(6) NOT NULL | The data cut; the 20-minute window is measured from here.
       - Mode varchar(16) NOT NULL | AUTO, FULL_SOLVE or REPAIR (D-22). AUTO repairs the accepted plan between daily full solves.
       - Status varchar(16) NOT NULL | pending, running, completed, failed, blocked.
@@ -147,7 +147,7 @@ tables:
       - ForecastPlanId varchar(80) NULL | Accepted forecast plan (follows; outside the window).
       - WindowMinutesUsed decimal(9,2) NULL | Minutes from CutoffUtc to the executable plan's finalize commit (usp_FinalizePlanAcceptance: read model verified, head moved), C49.
       - WithinBudget bit NULL | WindowMinutesUsed <= BudgetMinutes.
-      - AcceptedAfterShiftStart bit NULL | 1 when executable acceptance happened after TargetShiftStartUtc (late; D-26 scores the shift against the previous plan).
+      - AcceptedAfterShiftStart bit NULL | 1 when the executable plan's finalize commit (usp_FinalizePlanAcceptance, head moved) happened after TargetShiftStartUtc (late; D-26/R-15 score the shift against an earlier finalized plan covering the day, else this plan stands in). The column name is kept.
       - CostSteeringExecutable varchar(8) NULL | full, partial or none for the executable plan (D-30).
       - CostSteeringForecast varchar(8) NULL | full, partial or none for the forecast plan; must be full for fleet totals to be fleet totals.
       - StatusReportSha char(64) NULL | SHA-256 of the status report.

@@ -187,6 +187,52 @@ def _validation_update(root, prior, previous_catalog):
     return Migration(6, script, canonical_bytes(manifest)), previous_catalog
 
 
+def _publication_update(root, prior, previous_catalog):
+    """Retain the full grading basis through OPENJSON, storage and the read-only view."""
+    name = "0007_publication.sql"
+    path = root / "sql/migrations" / name
+    if path.resolve() != path or not path.is_file():
+        raise SqlError("MIGRATION_OBJECTS_MISSING")
+    script = path.read_bytes()
+    digest = sha256(script).hexdigest()
+    if digest != "2cf87ec5ad63ed719693509a6d8e9e8701eab2b9c5427cffbe3d5463a9b392b7":
+        raise SqlError("MIGRATION_CHECKSUM_MISMATCH")
+    batches = split_on_go(script)
+    expected = deepcopy(previous_catalog)
+    columns = ("focus.GoalUnit.GateBasis", "gridiron.vCanonicalGoalUnit.GateBasis")
+    for key in columns:
+        column = expected["columns"][key]
+        if column[2:4] != ["varchar", 24]:
+            raise SqlError("SCHEMA_DRIFT")
+        column[3] = 32
+    procedure = "focus.usp_AcceptPlan"
+    normalized = batches[4].decode().replace("CREATE OR ALTER", "CREATE  ", 1)
+    expected["modules"][procedure][-1] = sha256(normalized.encode("utf-16-le")).hexdigest().upper()
+    manifest = {
+        "version": 7,
+        "name": name,
+        "prior_manifest": prior.manifest_sha,
+        "catalog_sha256": content_sha256(expected),
+        "objects": {
+            **dict.fromkeys(columns, "COLUMN"),
+            procedure: "PROCEDURE",
+            "focus.PipelineRun.TargetShiftStartUtc": "DESCRIPTION",
+            "focus.PipelineRun.AcceptedAfterShiftStart": "DESCRIPTION",
+            "focus.PublishedPlan.AcceptedAtUtc": "DESCRIPTION",
+            "focus.PlanHead.Version": "DESCRIPTION",
+            "focus.FrozenGoal": "DESCRIPTION",
+            "focus.FrozenGoal.Payload": "DESCRIPTION",
+            "focus.FrozenGoal.CreatedAtUtc": "DESCRIPTION",
+            "focus.PlanProjectionManifest": "DESCRIPTION",
+            "focus.PlanProjectionManifest.RowCountsJson": "DESCRIPTION",
+            "focus.PlanAssignment.CommitmentOutcome": "DESCRIPTION",
+        },
+        "script_sha256": digest,
+        "batches": len(batches),
+    }
+    return Migration(7, script, canonical_bytes(manifest)), expected
+
+
 def update_chain(root, baseline, version):
     if str(version) not in _UPGRADES or type(version) is not int:
         raise SqlError("MIGRATION_CHECKSUM_MISMATCH")
@@ -199,6 +245,8 @@ def update_chain(root, baseline, version):
         chain.append(_commitment_update(root, *chain[-1]))
     if version >= 6:
         chain.append(_validation_update(root, *chain[-1]))
+    if version >= 7:
+        chain.append(_publication_update(root, *chain[-1]))
     return chain
 
 

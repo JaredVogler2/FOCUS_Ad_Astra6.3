@@ -16,7 +16,10 @@ from focus.validation.bindings import (
     draft_matches,
     goals_match,
     lineage,
+    projection_labels,
+    references_match,
     wire_sha,
+    worker_matches,
 )
 from focus.validation.decode import CandidateDecodeError, decode_candidate_object
 from focus.validation.plan import (
@@ -54,7 +57,17 @@ _LINEAGE_CODES = {
     "cs_facts": "CS_LINEAGE_MISMATCH",
     "obligation_dates": "OBLIGATION_DATES_MISMATCH",
 }
-_REQUIRED_FIELDS = _LINEAGE_CODES.keys() | {"plan", "goals", "goal_hashes"}
+_REQUIRED_FIELDS = _LINEAGE_CODES.keys() | {"plan", "goal_hashes"}
+_PUBLICATION_FIELDS = _REQUIRED_FIELDS | {
+    "publication_version",
+    "labels",
+    "goal_drafts",
+    "incumbent",
+    "prior_plan_id",
+    "worker_run_id",
+    "grading_policy_id",
+    "grading_policy_sha",
+}
 
 
 def _canonical(doc, raw):
@@ -68,21 +81,37 @@ def _canonical(doc, raw):
 
 
 def _decode(raw, expected):
-    if len(raw) > _MAX_BYTES:
+    if type(raw) is not bytes or len(raw) > _MAX_BYTES:
         raise CandidateDecodeError("ARTIFACT_UNDECODABLE")
     doc = strict_loads(raw)
     if type(doc) is not dict:
         raise CandidateDecodeError("ARTIFACT_TYPE")
-    if not _REQUIRED_FIELDS <= doc.keys() or doc.keys() - _REQUIRED_FIELDS - {"incumbent"}:
-        raise CandidateDecodeError("ARTIFACT_UNDECODABLE")
-    if type(doc["goals"]) is not list or type(doc["goal_hashes"]) is not list:
+    operational = expected is None or expected.worker_run_id is not None
+    if operational:
+        if (
+            doc.keys() != _PUBLICATION_FIELDS
+            or type(doc["publication_version"]) is not int
+            or doc["publication_version"] != 1
+            or type(doc["goal_drafts"]) is not list
+            or type(doc["labels"]) is not dict
+        ):
+            raise CandidateDecodeError("ARTIFACT_UNDECODABLE")
+    else:
+        required = _REQUIRED_FIELDS | {"goals"}
+        if (
+            not required <= doc.keys()
+            or doc.keys() - required - {"incumbent"}
+            or type(doc["goals"]) is not list
+        ):
+            raise CandidateDecodeError("ARTIFACT_UNDECODABLE")
+    if type(doc["goal_hashes"]) is not list:
         raise CandidateDecodeError("ARTIFACT_UNDECODABLE")
     candidate = doc.pop("plan")
     try:
         doc["plan"] = decode_candidate_object(candidate)
     except CandidateDecodeError as exc:
         # A changed crew with a stale CND digest is also a precise A48 failure.
-        if exc.code == "PLAN_HASH_MISMATCH" and type(candidate) is dict:
+        if expected is not None and exc.code == "PLAN_HASH_MISMATCH" and type(candidate) is dict:
             crew = tuple(a["crew"] for a in candidate["assignments"])
             if wire_sha(crew) != expected.crew_sha:
                 raise CandidateDecodeError("CREW_MISMATCH") from None
@@ -103,7 +132,7 @@ def _decode(raw, expected):
     return doc, malformed
 
 
-def _findings(doc, malformed, received_sha, expected, snapshot, policy):
+def _findings(doc, malformed, received_sha, expected, snapshot, policy, incumbent=None):
     """Compare bindings to both the artifact and the independent same-run facts."""
     errors = []
 
@@ -128,13 +157,17 @@ def _findings(doc, malformed, received_sha, expected, snapshot, policy):
                 violation("ARTIFACT_UNDECODABLE", field)
     if wire_sha(tuple(a.crew for a in doc["plan"].assignments)) != expected.crew_sha:
         violation("CREW_MISMATCH", "assignments.crew")
-    hashes = tuple(wire_sha(goal) for goal in doc["goals"])
-    if (
-        "goals" in malformed
-        or hashes != expected.goal_hashes
-        or not goals_match(snapshot, doc["plan"], facts["obligation_dates"], doc["goals"])
-    ):
-        violation("GOALS_MISMATCH", "goals")
+    if expected.worker_run_id is not None:
+        hashes = tuple(wire_sha(goal) for goal in doc["goal_drafts"])
+        _publication_checks(doc, expected, snapshot, policy, incumbent, violation)
+    else:
+        hashes = tuple(wire_sha(goal) for goal in doc["goals"])
+        if (
+            "goals" in malformed
+            or hashes != expected.goal_hashes
+            or not goals_match(snapshot, doc["plan"], facts["obligation_dates"], doc["goals"])
+        ):
+            violation("GOALS_MISMATCH", "goals")
     if tuple(doc["goal_hashes"]) != hashes or hashes != expected.goal_hashes:
         violation("GOAL_HASH_MISMATCH", "goal_hashes")
     if (
@@ -144,6 +177,46 @@ def _findings(doc, malformed, received_sha, expected, snapshot, policy):
     ):
         violation("INCUMBENT_MISMATCH", "incumbent")
     return tuple(errors)
+
+
+def _publication_checks(doc, expected, snapshot, policy, incumbent, violation):
+    """Reconstruct stage 19 projection facts while the current role still has a snapshot."""
+    from focus.publication.goals import goal_drafts, tier_facts
+    from focus.valuation.priority import validate_tiers
+
+    plan = doc["plan"]
+    if doc["worker_run_id"] != expected.worker_run_id or not worker_matches(
+        plan, snapshot, policy, expected
+    ):
+        violation("WORKER_RECEIPT_MISMATCH", "worker_run_id")
+    if doc["prior_plan_id"] != snapshot.sections["incumbent"][expected.purpose]:
+        violation("INCUMBENT_MISMATCH", "prior_plan_id")
+    if not references_match(plan, snapshot, incumbent):
+        violation("UNKNOWN_REFERENCE", "plan")
+    grading = snapshot.grading_policy if expected.purpose == "EXECUTABLE" else None
+    if doc["grading_policy_id"] != (grading.policy_id if grading else None) or doc[
+        "grading_policy_sha"
+    ] != (grading.semantic_sha if grading else None):
+        violation("GRADING_POLICY_MISMATCH", "grading_policy_id")
+    try:
+        valid_labels = (
+            wire_sha(doc["labels"]) == expected.labels_sha
+            and wire_sha(projection_labels(plan, snapshot, incumbent)) == expected.labels_sha
+        )
+    except (ValueError, KeyError, AttributeError, TypeError):
+        # The full checks still run on a decodable plan whose projections are impossible.
+        valid_labels = False
+    if not valid_labels:
+        violation("LABELS_MISMATCH", "labels")
+    try:
+        drafts = doc["goal_drafts"]
+        tiers = tier_facts(drafts)
+        if not validate_tiers(plan, snapshot, tiers) or tuple(drafts) != goal_drafts(
+            plan, snapshot, tiers
+        ):
+            violation("GOALS_MISMATCH", "goal_drafts")
+    except (ValueError, TypeError, KeyError, AttributeError):
+        violation("GOALS_MISMATCH", "goal_drafts")
 
 
 def _unknown_lineage_keys(field, source, actual):
@@ -173,7 +246,7 @@ def _artifact(raw, kind, expected, snapshot, policy, incumbent, inp):
     digest = sha256(raw).hexdigest()
     try:
         doc, malformed = _decode(raw, expected)
-        findings = _findings(doc, malformed, digest, expected, snapshot, policy)
+        findings = _findings(doc, malformed, digest, expected, snapshot, policy, incumbent)
         plan = doc.pop("plan")
         del doc
     except Exception as exc:  # noqa: BLE001 - no decoder failure may become an approval
@@ -295,7 +368,11 @@ def publication_capability(
         if expected.content_sha != receipt.content_sha:
             reasons.append("ARTIFACT_HASH_MISMATCH")
         if (
-            expected.candidate_id != plan.id
+            (
+                expected.worker_run_id is not None
+                and expected.worker_run_id != plan.receipt.get("worker_run_id")
+            )
+            or expected.candidate_id != plan.id
             or expected.purpose != plan.purpose
             or expected.source_sha != receipt.snapshot_sha
             or expected.policy_sha != receipt.policy_sha

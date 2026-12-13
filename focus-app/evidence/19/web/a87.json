@@ -1,0 +1,116 @@
+{
+  "anonymous": true,
+  "case": "A87",
+  "counted_calls": {
+    "FixtureStore.publication_headers": 36,
+    "KeyProvider.get": 0,
+    "Plans._inflate": 0,
+    "Plans.head": 0,
+    "Plans.read_candidate": 0,
+    "Plans.read_snapshot": 0,
+    "Plans.read_stage": 0,
+    "Snapshots._get": 0,
+    "Snapshots._sql_read": 0,
+    "Sources.head": 36,
+    "Sources.read_datasets": 0,
+    "Sources.read_run": 0,
+    "_inflate": 0,
+    "accepted_artifact": 0,
+    "build_snapshot": 0,
+    "decode_base64": 0,
+    "decode_candidate": 0,
+    "decode_candidate_object": 0,
+    "decode_gzip": 0,
+    "decode_payload_other": 0,
+    "decode_plan": 0,
+    "load_cut": 0,
+    "load_staging_snapshot": 0,
+    "read_document": 0,
+    "rebuild_from_run": 0,
+    "sign": 0,
+    "signer_bytes": 0,
+    "verify": 0,
+    "worker_receipt": 6,
+    "worker_request": 6
+  },
+  "manifest": {
+    "changed_hash_refused": true,
+    "counts": {
+      "CommitmentResult": 0,
+      "PlanAircraftOutcome": 6,
+      "PlanAssignment": 25,
+      "PlanCrewMember": 38,
+      "PlanDuty": 42,
+      "PlanJobDisposition": 19
+    },
+    "plan_id": "PLN-10a0d26782c899aba4c144ae9587ae7374a958c1bd698066f97b8294f61890a3",
+    "signature_verified_by_signer": true,
+    "signed_manifest_sha": "b9607990f88ac749ab4c3e3fddd73128719159777763798a87d65bd1fcdad61f",
+    "stored_rows_sha": "b9607990f88ac749ab4c3e3fddd73128719159777763798a87d65bd1fcdad61f"
+  },
+  "personas": [
+    "manager",
+    "lead-prod-a",
+    "lead-prod-b",
+    "mechanic-a05",
+    "ie",
+    "supply",
+    "quality",
+    "excusal",
+    "operator",
+    "gr-player",
+    "gr-lead"
+  ],
+  "requests": 177,
+  "responses_by_route_and_status": {
+    "/": {
+      "200": 12
+    },
+    "/api/docs": {
+      "200": 12
+    },
+    "/api/v1/context": {
+      "200": 12
+    },
+    "/api/v1/openapi.json": {
+      "200": 12
+    },
+    "/api/v1/runs/<run_id>": {
+      "200": 3,
+      "401": 1,
+      "404": 8
+    },
+    "/api/v1/runs/<run_id>/cancel": {
+      "404": 8,
+      "409": 3
+    },
+    "/auth/demo-login": {
+      "303": 11
+    },
+    "/auth/logout": {
+      "303": 11
+    },
+    "/dashboard": {
+      "200": 11,
+      "302": 1
+    },
+    "/dashboard/classic": {
+      "200": 11,
+      "302": 1
+    },
+    "/health/live": {
+      "200": 12
+    },
+    "/health/ready": {
+      "503": 12
+    },
+    "/mcp": {
+      "200": 24
+    },
+    "/static/<path:filename>": {
+      "200": 12
+    }
+  },
+  "scope": "Stage 19 fixture",
+  "web_reports_verified": false
+}

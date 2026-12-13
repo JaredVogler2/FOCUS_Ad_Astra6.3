@@ -62,7 +62,7 @@ tables:
       - Signature varbinary(512) NOT NULL | Signature over the canonical envelope (domain, scope, purpose, source sha, policy sha, payload sha).
       - ProjectionManifestSha char(64) NOT NULL | Hash manifest of this plan's read-model rows (focus.PlanProjectionManifest).
       - AcceptedBy nvarchar(128) NOT NULL | Signer subject (a person or an approved automatic acceptor; DEC-11).
-      - AcceptedAtUtc datetime2(6) NOT NULL | Acceptance instant; compared with shift starts for the plan of record (D-26).
+      - AcceptedAtUtc datetime2(6) NOT NULL | Acceptance instant (usp_AcceptPlan); not used to choose the plan of record - that is PlanHeadHistory.FinalizedAtUtc (R-15).
       - AcceptanceReceipt varbinary(max) NOT NULL | Canonical receipt binding every hash, receipt id and lock version.
     pk: [PlanId]
     unique:
@@ -97,7 +97,7 @@ tables:
       - ScopeKey nvarchar(128) NOT NULL | Business scope.
       - Purpose varchar(16) NOT NULL | EXECUTABLE or FORECAST.
       - PlanId varchar(80) NOT NULL | Current accepted plan.
-      - Version bigint NOT NULL | +1 per acceptance.
+      - Version bigint NOT NULL | +1 per head move (each successful usp_FinalizePlanAcceptance).
       - AcceptedAtUtc datetime2(6) NOT NULL | Acceptance time of PlanId.
       - UpdatedAtUtc datetime2(6) NOT NULL | When the head moved.
     pk: [ScopeKey, Purpose]
@@ -146,7 +146,7 @@ tables:
     kind: publication
     purpose: >-
       The frozen obligation of one team on one shift under one accepted EXECUTABLE plan: the planned earning units and
-      their standard person-minutes (B0). Written in the acceptance transaction; never updated. Which plan is a shift's
+      their standard person-minutes (B0). Written in the acceptance transaction (or, for a team-shift with B0 = 0, by usp_RecordAmendment at the first amendment); never updated. Which plan is a shift's
       plan of record is decided at evaluation time from focus.PlanHeadHistory (D-26: the last EXECUTABLE plan finalized at
       or before the shift start; otherwise the first finalized plan covering the day).
     grain: one row per (PlanId, Team, ShiftId)
@@ -168,8 +168,8 @@ tables:
       - OriginalPersonMinutesDisplay decimal(19,6) NOT NULL | B0 display (exact rational in Payload); never shrinks.
       - UnitCount int NOT NULL | Number of frozen earning units.
       - MembershipSha char(64) NOT NULL | Hash of the exact unit membership.
-      - Payload varbinary(max) NOT NULL | Canonical goal: units, standard effort, due ownership, frozen recognition basis.
-      - CreatedAtUtc datetime2(6) NOT NULL | Acceptance time.
+      - Payload varbinary(max) NOT NULL | Canonical goal: units, standard effort, due ownership, frozen recognition basis, and `grading_policy_id` (the grading revision whose keys froze the recognition values; the planning revision is PublishedPlan.PolicyId).
+      - CreatedAtUtc datetime2(6) NOT NULL | Acceptance time; for a zero-minute goal created by usp_RecordAmendment, the amendment's ingestion time.
     pk: [GoalId]
     unique:
       UX_FrozenGoal_PlanTeamShift: [PlanId, Team, ShiftId]
@@ -205,7 +205,7 @@ tables:
       - LineNumber int NOT NULL | Aircraft line.
       - Soi varchar(40) NOT NULL | Shop order instance id as admitted (native text).
       - StandardPersonMinutesDisplay decimal(19,6) NOT NULL | Frozen standard person-minutes (exact in goal payload).
-      - GateBasis varchar(24) NULL | actual_cs_gate, baseline_proxy or already_grace_adjusted_proxy (recognition basis).
+      - GateBasis varchar(32) NULL | actual_cs_gate, baseline_proxy or already_grace_adjusted_proxy (recognition basis).
       - EffectiveGateDate date NULL | Gate date after the declared grace basis.
       - BehindFactorDisplay decimal(9,6) NULL | Frozen behind-station factor min(max(valuation − gate, 0)/5, 1).
       - RecognitionValueDisplay decimal(19,6) NULL | Frozen recognition value (demo: effort/5 × (1 + 0.35 × factor)); earned once on verified completion.
@@ -226,7 +226,7 @@ tables:
     kind: publication
     purpose: >-
       Hash manifest of an accepted plan's read model (PlanAssignment, PlanCrewMember, PlanDuty, PlanJobDisposition,
-      PlanAircraftOutcome). The signer computes it from the signed payload, signs it under its own domain
+      PlanAircraftOutcome) and its CommitmentResult rows. The signer computes it from the signed payload, signs it under its own domain
       (FOCUS_DISPLAY_V1) and writes it before the plan head moves, so the dashboard provably shows the signed plan.
     grain: one row per accepted plan
     writer: signer (projection step inside the acceptance unit of work)
@@ -237,7 +237,7 @@ tables:
     columns:
       - PlanId varchar(80) NOT NULL | Accepted plan.
       - ProjectionVersion int NOT NULL | Read-model format version.
-      - RowCountsJson nvarchar(1000) NOT NULL | JSON object of row counts per projection table.
+      - RowCountsJson nvarchar(1000) NOT NULL | JSON object of row counts per projection table; keys PlanAssignment, PlanCrewMember, PlanDuty, PlanJobDisposition, PlanAircraftOutcome and CommitmentResult are all required (usp_FinalizePlanAcceptance, 51617).
       - ManifestSha char(64) NOT NULL | SHA-256 over the canonical projection rows in deterministic order.
       - SignatureDomain varchar(32) NOT NULL | FOCUS_DISPLAY_V1.
       - KeyId varchar(64) NOT NULL | Signing key id.
@@ -282,7 +282,7 @@ tables:
       - CrewSize tinyint NOT NULL | Distinct people assigned (equals the job's simultaneous crew demand).
       - Conditional bit NOT NULL | 1 when the assignment rests on forecast-only facts (part ETA, nominal or virtual crew).
       - ConditionalReasons nvarchar(400) NULL | Codes, e.g. PART_ETA_CONDITIONAL, VIRTUAL_SUPPORT_POOL.
-      - CommitmentOutcome varchar(16) NULL | KEPT, CREW_CHANGED, MOVED, DEFERRED, UNSAFE, OUT_OF_HORIZON or NULL when not defended.
+      - CommitmentOutcome varchar(16) NULL | Outcome of the focus.CommitmentResult row whose NewAssignmentId is this assignment: KEPT, CREW_CHANGED or MOVED for a defended commitment, OUT_OF_HORIZON for a re-planned incumbent task outside the window; NULL when no incumbent task maps to this assignment (DEFERRED, UNSAFE, COMPLETED and PERFORMED have no assignment; a MERGED piece is shown by the outcome of the earlier piece).
       - CostOfDelayRankDisplay int NULL | Dispatch rank by cost of delay (search aid; display only).
       - CriticalityDisplay decimal(9,6) NULL | Aircraft criticality 0–1 from the forecast (D-29; reported only).
     pk: [PlanId, AssignmentId]

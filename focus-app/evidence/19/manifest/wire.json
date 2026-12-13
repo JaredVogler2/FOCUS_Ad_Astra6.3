@@ -1,0 +1,141 @@
+{
+  "platform": "Linux",
+  "python": "3.12.14",
+  "read": {
+    "content_sha": "b44d4f7f0f78be3753128739e35de84b1650b07763b95ab4855025d2c7a359db",
+    "manifest_sha": "6653f0a0a7a3ac25e8111da9a4a2ef35fd5d70a66f489b2bba384a6ae00318ac",
+    "row_counts": {
+      "CommitmentResult": 0,
+      "PlanAircraftOutcome": 1,
+      "PlanAssignment": 2687,
+      "PlanCrewMember": 4017,
+      "PlanDuty": 4017,
+      "PlanJobDisposition": 7500
+    },
+    "synthetic_plan_id": "PLN-6a0ef35b6845ea097b3156a470d58de31ebb66876550c4e27ac5602f589e97d3",
+    "timings": {
+      "manifest": {
+        "cpu_ns": 416750511,
+        "process_peak_rss_kib": 180916,
+        "wall_ns": 417019551
+      },
+      "projection": {
+        "cpu_ns": 108252876,
+        "process_peak_rss_kib": 180916,
+        "wall_ns": 108251041
+      },
+      "read_document": {
+        "cpu_ns": 3691748765,
+        "process_peak_rss_kib": 180916,
+        "wall_ns": 3719468213
+      }
+    }
+  },
+  "scope": "One-aircraft FORECAST wire sizing only, with synthetic worker and plan IDs. No staging or publication.",
+  "sensitivity": "50 times raw bytes is arithmetic only. No fleet extrapolation of timing, feasibility or compression.",
+  "synthetic": true,
+  "write": {
+    "aircraft": 1,
+    "candidate_id": "CND-54afa02cd7aec8ebd84f312ac0b162ea05008e71aa62b3cb4db0038d0baab518",
+    "candidate_wire_sections_bytes": {
+      "aircraft_outcomes": 565,
+      "assignments": 3247022,
+      "commitment_results": 2,
+      "dispositions": 3899137,
+      "duties": 1304894,
+      "global_optimality_proven": 5,
+      "id": 70,
+      "mode": 12,
+      "objective_key": 316,
+      "purpose": 10,
+      "receipt": 6026,
+      "sha": 66,
+      "snapshot_id": 70
+    },
+    "content_sha": "b44d4f7f0f78be3753128739e35de84b1650b07763b95ab4855025d2c7a359db",
+    "dispositions": {
+      "CONDITIONAL": 2146,
+      "DEFERRED": 5354
+    },
+    "edges": 25874,
+    "jobs": 7500,
+    "profile": {
+      "baseline_tasks": 4500,
+      "network": "interwoven",
+      "open_rework_percent": 100,
+      "position_weights": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "rework_tasks": 3000,
+      "seed": 2601027,
+      "station_hints": [
+        "700",
+        null,
+        null,
+        null
+      ],
+      "workdays_per_position": 4
+    },
+    "publication_gzip_level6_bytes": 5892510,
+    "publication_uncompressed_bytes": 36631919,
+    "publication_uncompressed_limit": 536870912,
+    "publication_wire_sections_bytes": {
+      "artifact_type": 15,
+      "capability": 42,
+      "cs_facts": 3039,
+      "goal_drafts": 2,
+      "goal_hashes": 2,
+      "grading_policy_id": 4,
+      "grading_policy_sha": 4,
+      "hard_edges": 21751460,
+      "incumbent": 704148,
+      "labels": 1387212,
+      "manifest_sha": 66,
+      "obligation_dates": 2,
+      "plan": 8458383,
+      "policy_id": 70,
+      "policy_sha": 66,
+      "prior_plan_id": 4,
+      "publication_version": 1,
+      "purpose": 10,
+      "rework_links": 4326781,
+      "scope": 23,
+      "source_run_id": 70,
+      "source_sha": 66,
+      "timezone": 18,
+      "worker_run_id": 70
+    },
+    "purpose": "FORECAST",
+    "receipt_id": "VAL-e9f66ec363f0f1f9e74e69b6d3a7232b4b6ac8b808ad7f8dddb5e176cb70d7f8",
+    "required_skips": 0,
+    "sensitivity_50_times_raw_bytes": 1831595950,
+    "snapshot_bytes": 114237609,
+    "snapshot_id": "SNP-616d009ca2f866407384214be4b2efcc6130a6ae00367d1a1eaac4859141c835",
+    "timings": {
+      "context": {
+        "cpu_ns": 458312711,
+        "process_peak_rss_kib": 730708,
+        "wall_ns": 458445986
+      },
+      "cut": {
+        "cpu_ns": 82571766252,
+        "process_peak_rss_kib": 730708,
+        "wall_ns": 84807653264
+      },
+      "prepare_wire": {
+        "cpu_ns": 1365036968,
+        "process_peak_rss_kib": 730708,
+        "wall_ns": 1366397932
+      },
+      "solve_and_final": {
+        "cpu_ns": 20099198562,
+        "process_peak_rss_kib": 730708,
+        "wall_ns": 20122952016
+      }
+    },
+    "violations": 0
+  }
+}

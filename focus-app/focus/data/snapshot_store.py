@@ -107,8 +107,8 @@ def _canonical_matches(body, raw: bytes) -> bool:
     return offset == len(raw)
 
 
-def _validate(snapshot: Snapshot | StoredSnapshot, seal: _Seal, projection_sha: str) -> None:
-    """Bind the SQL header to the canonical payload and sealed capture metadata."""
+def _validate(snapshot: Snapshot | StoredSnapshot, seal: _Seal, projection_sha: str) -> dict:
+    """Check header, canonical payload and sealed capture. Reuse the decoded tree on readback."""
     run = seal.run
     if (
         snapshot.id != "SNP-" + seal.content_sha
@@ -168,6 +168,7 @@ def _validate(snapshot: Snapshot | StoredSnapshot, seal: _Seal, projection_sha: 
         or snapshot.counts != dict(zip(_COUNTS, counts, strict=True))
     ):
         raise SqlError(_REBUILD)
+    return body
 
 
 def _verify_fixture(state: dict, snapshot_id: str, manifest: ProjectionManifest) -> None:

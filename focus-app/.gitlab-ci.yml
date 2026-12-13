@@ -36,6 +36,7 @@ unit_integration:
   stage: verify
   script:
     - python -m pytest -q -p no:cacheprovider tests --ignore=tests/ui --ignore=tests/sql
+    - python -m pytest -q -p no:cacheprovider docs/execution/dashboard/ranges/test_lab.py
 
 producer_imports:
   stage: verify

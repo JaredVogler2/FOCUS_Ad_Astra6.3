@@ -24,7 +24,6 @@ from focus.data.workforce import (
     inference_stale_after_days,
     requires_attendance,
 )
-from focus.engine.ledger import activation_fraction, maximum_ot_minutes
 from focus.ids import PoolKey, digest_id
 from focus.policy import Policy
 from focus.timebase import as_utc, from_minute, to_minute
@@ -185,6 +184,8 @@ def make_pool(
     policy: Policy,
 ) -> Pool:
     """Use the same distinct-person denominator before and after adding virtual support."""
+    from focus.engine.ledger import activation_fraction
+
     executable = frozenset(m.person for m in members if m.executable)
     forecast = frozenset(m.person for m in members if m.forecast)
     if not executable <= forecast or any(
@@ -440,6 +441,7 @@ def build_pools(
     site: str,
 ) -> PoolsResult:
     """Seal conflicts across the horizon before admitting anyone to an individual shift."""
+    from focus.engine.ledger import activation_fraction, maximum_ot_minutes
     from focus.simulation.pools import (
         VirtualSupport,
         build_virtual_support,

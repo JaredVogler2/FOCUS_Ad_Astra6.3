@@ -86,6 +86,79 @@ REASONS = MappingProxyType(
         "CALENDAR_CONFLICT": Reason(
             "calendar", "The line has conflicting calendar evidence.", "unknown"
         ),
+        "NOT_EXECUTABLE_CAPABILITY": Reason(
+            "dispatch",
+            "The action is outside the accepted executable plan or no longer admitted.",
+            "denied",
+        ),
+        "SYNTHETIC_RESOURCE": Reason(
+            "dispatch", "A forecast-only worker cannot be dispatched.", "denied"
+        ),
+        "SOURCE_STALE": Reason(
+            "dispatch", "The current source cut is too old to authorize work.", "denied"
+        ),
+        "SOURCE_CLOCK_UNKNOWN": Reason(
+            "dispatch",
+            "A required feed lacks a readable source timestamp or coverage watermark.",
+            "unknown",
+        ),
+        "CAPTURE_SKEW": Reason(
+            "dispatch", "Required source captures were too far apart to authorize work.", "denied"
+        ),
+        "SOURCE_CLOCK_MISMATCH": Reason(
+            "dispatch", "The source cut lies outside the accepted planning and check times.", "denied"
+        ),
+        "ATTENDANCE_WITHDRAWN": Reason(
+            "dispatch", "A scheduled crew member is absent or no longer on the active roster.", "denied"
+        ),
+        "CREW_INCOMPLETE": Reason(
+            "dispatch", "The named crew no longer satisfies all required roles.", "denied"
+        ),
+        "CREW_SIZE_CHANGED": Reason(
+            "dispatch", "The required crew size changed after publication.", "denied"
+        ),
+        "CERT_REVOKED": Reason("dispatch", "A required certification has been revoked.", "denied"),
+        "CERT_EXPIRES_DURING_WORK": Reason(
+            "dispatch", "A required certification expires during the remaining work.", "denied"
+        ),
+        "CERT_NOT_HELD": Reason(
+            "dispatch", "A required certification is unavailable for the remaining work.", "denied"
+        ),
+        "PREDECESSOR_INCOMPLETE": Reason(
+            "dispatch", "An observed predecessor release is missing or too late.", "denied"
+        ),
+        "QA_HOLD_OPEN": Reason(
+            "dispatch", "A required inspection or quality release is outstanding.", "denied"
+        ),
+        "SHORTAGE_REOPENED": Reason("dispatch", "A previous part receipt has been reopened.", "denied"),
+        "PART_NOT_RECEIVED": Reason(
+            "dispatch", "A physical receipt for a required part is missing.", "denied"
+        ),
+        "CALENDAR_NOT_WORKING": Reason(
+            "dispatch", "The aircraft calendar does not permit this shift.", "denied"
+        ),
+        "SHIFT_WINDOW_CLOSED": Reason(
+            "dispatch", "The remaining work does not fit its authorized shift.", "denied"
+        ),
+        "CS_WINDOW_CLOSED": Reason(
+            "dispatch", "The station window no longer permits this work.", "denied"
+        ),
+        "PERSON_OVERLAP": Reason("dispatch", "A named worker has another overlapping duty.", "denied"),
+        "ASSIGNMENT_ELAPSED": Reason("dispatch", "The scheduled assignment has ended.", "denied"),
+        "INSUFFICIENT_REMAINING_TIME": Reason(
+            "dispatch", "The observed remaining minutes no longer fit the planned work.", "denied"
+        ),
+        "ACTIVATION_CAP": Reason(
+            "dispatch", "The current roster cannot support this many active people.", "denied"
+        ),
+        "INDEPENDENT_RECHECK_FAILED": Reason(
+            "dispatch", "Independent validation could not confirm this action.", "denied"
+        ),
+        "TRANSFER_MISSING": Reason(
+            "dispatch", "A crew member has insufficient time to reach the aircraft.", "denied"
+        ),
+        "REGULAR_CAP": Reason("dispatch", "A crew member exceeds the regular shift budget.", "denied"),
+        "OT_CAP": Reason("dispatch", "A crew member exceeds authorized overtime.", "denied"),
         "DISPATCH_OK": Reason("dispatch", "All current dispatch checks allow the action.", "allowed"),
     }
 )

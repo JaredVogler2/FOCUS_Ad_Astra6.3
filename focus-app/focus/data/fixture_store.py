@@ -13,7 +13,7 @@ import os
 import stat
 from collections.abc import Iterator
 from contextlib import contextmanager
-from hashlib import sha256
+from hashlib import file_digest, sha256
 from pathlib import Path
 from tempfile import NamedTemporaryFile, TemporaryDirectory
 from time import monotonic, sleep
@@ -82,25 +82,70 @@ def _revision(scope: str, version: int, prior: str | None, state: Document) -> b
     )
 
 
+def _web_summary(state: Document) -> Document:
+    """Project only two unverified display headers. Never include rows or staged bytes."""
+    summary = {}
+    for purpose in ("EXECUTABLE", "FORECAST"):
+        head = state.get("heads", {}).get(purpose)
+        if not head:
+            continue
+        identity = head["plan_id"]
+        plan = state.get("plans", {}).get(identity)
+        manifest = state.get("models", {}).get(identity, {}).get("manifest")
+        if (
+            plan
+            and manifest
+            and not manifest.get("purged_at")
+            and manifest.get("sha")
+            and manifest["sha"] == plan.get("projection_manifest_sha")
+        ):
+            summary[purpose] = {k: head[k] for k in ("plan_id", "version", "accepted_at")}
+    return summary
+
+
+def _pointer(scope, version, digest, summary=None):
+    pointer = {"version": version, "sha": digest}
+    if summary is not None:
+        # Bind the non-authoritative metadata to the same atomic pointer as its data.
+        # This detects damage or a scope mixup. A hash is not an attestation.
+        binding = canonical_bytes([scope, version, digest, summary])
+        pointer.update(display=summary, display_sha=sha256(binding).hexdigest())
+    return canonical_bytes(pointer)
+
+
 def _save(folder: Path, scope: str, version: int, prior: str | None, state: Document) -> None:
     raw = _revision(scope, version, prior, state)
     digest = sha256(raw).hexdigest()
-    head = canonical_bytes({"version": version, "sha": digest})
+    summary = _web_summary(state) if scope.startswith("publication:") else None
+    head = _pointer(scope, version, digest, summary)
+    _require(len(head) <= 4096)
     _write(folder / f"{digest}.json", raw, immutable=True)
     _write(folder / "HEAD", head, immutable=False)
+
+
+def _read_pointer(folder, scope):
+    path = folder / "HEAD"
+    _require(stat.S_ISREG(path.lstat().st_mode))
+    with path.open("rb") as stream:
+        raw = stream.read(4097)
+    _require(len(raw) <= 4096)
+    head = strict_loads(raw)
+    _require(type(head) is dict)
+    version, digest = head["version"], head["sha"]
+    _require(type(version) is int and version > 0)
+    require_hashes(digest)
+    summary = head.get("display")
+    if summary is not None:
+        _require(scope.startswith("publication:") and type(summary) is dict)
+    _require(_pointer(scope, version, digest, summary) == raw)
+    return version, digest, summary
 
 
 def _load(folder: Path, scope: str) -> tuple[int, str | None, Document]:
     if not _directory(folder):
         return 0, None, {}
     try:
-        head_bytes = _read(folder / "HEAD")
-        head = strict_loads(head_bytes)
-        _require(type(head) is dict and head.keys() == {"version", "sha"})
-        _require(canonical_bytes(head) == head_bytes)
-        version, digest = head["version"], head["sha"]
-        _require(type(version) is int and version > 0)
-        require_hashes(digest)
+        version, digest, summary = _read_pointer(folder, scope)
         raw = _read(folder / f"{digest}.json")
         _require(sha256(raw).hexdigest() == digest)
         revision = strict_loads(raw)
@@ -113,6 +158,8 @@ def _load(folder: Path, scope: str) -> tuple[int, str | None, Document]:
         else:
             require_hashes(previous)
         _require(raw == _revision(scope, version, previous, data["state"]))
+        if summary is not None:
+            _require(summary == _web_summary(data["state"]))
         return version, digest, data["state"]
     except (KeyError, ValueError, FileNotFoundError):
         raise SqlError("FIXTURE_CORRUPT") from None
@@ -183,6 +230,38 @@ class FixtureStore:
             return self.path / sha256(scope.encode("utf-8")).hexdigest()
         except UnicodeError:
             raise SqlError("FIXTURE_INVALID_SCOPE") from None
+
+    def publication_headers(self, scope: str) -> Document:
+        """Read one bounded pointer per web request. Workers always use the full journal."""
+        pointer = self._pointer_for("publication:" + scope)
+        # Older fixtures without this projection cannot establish display readiness.
+        return (pointer[2] or {}) if pointer else {}
+
+    def revision_id(self, scope: str) -> tuple[int, str] | None:
+        """Identity of the committed generation. Validate its contents before caching."""
+        pointer = self._pointer_for(scope)
+        if not pointer:
+            return None
+        version, digest, summary = pointer
+        try:
+            with (self._folder(scope) / f"{digest}.json").open("rb") as stream:
+                _require(file_digest(stream, "sha256").hexdigest() == digest)
+        except OSError:
+            raise SqlError("REPOSITORY_UNAVAILABLE") from None
+        return version, sha256(_pointer(scope, version, digest, summary)).hexdigest()
+
+    def _pointer_for(self, slot):
+        folder = self._folder(slot)
+        try:
+            if not _directory(self.path) or not _directory(folder):
+                return None
+            version, digest, summary = _read_pointer(folder, slot)
+            _require(stat.S_ISREG((folder / f"{digest}.json").lstat().st_mode))
+            return version, digest, summary
+        except (KeyError, ValueError, FileNotFoundError, RecursionError):
+            raise SqlError("FIXTURE_CORRUPT") from None
+        except OSError:
+            raise SqlError("REPOSITORY_UNAVAILABLE") from None
 
     def get(self, scope: str) -> Document:
         """Read the last committed revision into a detached, mutable copy."""

@@ -164,8 +164,15 @@ class Settings:
     platform: Platform
     session_secret_ephemeral: bool
     trusted_proxy_secret: Secret | None
+    signing_secret: Secret | None
     ignored_keys: tuple[str, ...]
     obsolete_keys: tuple[str, ...]
+
+    def __post_init__(self):
+        # Fixture orchestrators derive per-worker settings with dataclasses.replace.
+        # Never carry signer material into a worker that did not request it.
+        if self.role != "signer" and self.signing_secret is not None:
+            object.__setattr__(self, "signing_secret", None)
 
     @property
     def ignored(self) -> tuple[str, ...]:
@@ -183,6 +190,7 @@ _DERIVED = {
     "platform",
     "session_secret_ephemeral",
     "trusted_proxy_secret",
+    "signing_secret",
     "ignored_keys",
     "obsolete_keys",
 }
@@ -333,7 +341,7 @@ def _apply_tanzu(raw: dict[str, str], services: dict[str, dict[str, Any]], port:
         raw[key] = value
 
 
-def _proxy_secret(
+def _referenced_secret(
     ref: Secret | None, environ: Mapping[str, str], services: dict[str, dict[str, Any]]
 ) -> Secret | None:
     if ref is None:
@@ -345,9 +353,7 @@ def _proxy_secret(
     else:
         service, field = path.split("/")
         value = services.get(service, {}).get(field)
-    if not isinstance(value, str) or not value.strip():
-        raise SettingsError("BAD_REFERENCE", "FOCUS_TRUSTED_PROXY_SECRET_REF")
-    return Secret(value)
+    return Secret(value) if isinstance(value, str) and value.strip() else None
 
 
 @cache
@@ -455,7 +461,11 @@ def load_settings(
         if header is not None and not re.fullmatch("[A-Za-z0-9-]+", header):
             raise SettingsError("TRUSTED_HEADER_MISSING", f"FOCUS_{name}")
     proxy_ref = reference("TRUSTED_PROXY_SECRET_REF")
-    proxy_secret = _proxy_secret(proxy_ref, source, services) if provider == "trusted_header" else None
+    proxy_secret = None
+    if provider == "trusted_header" and proxy_ref is not None:
+        proxy_secret = _referenced_secret(proxy_ref, source, services)
+        if proxy_secret is None:
+            raise SettingsError("BAD_REFERENCE", "FOCUS_TRUSTED_PROXY_SECRET_REF")
     llm = choice("LLM_PROVIDER", "none", ("none", "mock", "recorded", "bcai"))
     if not fixture and llm in ("mock", "recorded"):
         raise SettingsError("BAD_CHOICE", "FOCUS_LLM_PROVIDER")
@@ -484,6 +494,10 @@ def load_settings(
     if trust_cert and not fixture:
         raise SettingsError("BAD_CHOICE", "FOCUS_SQL_TRUST_SERVER_CERTIFICATE")
     role = choice("ROLE", "web", ROLES)
+    signing_ref = reference("SIGN_KEY_REF")
+    # Only a signer may resolve this reference. Missing material fails at key
+    # use, leaving the configuration-only preflight independent of custody.
+    signing_secret = _referenced_secret(signing_ref, source, services) if role == "signer" else None
     auto_accept = flag("AUTO_ACCEPT")
     auto_plan_churn = flag("AUTO_PLAN_CHURN")
     if auto_accept and role != "signer":
@@ -543,7 +557,8 @@ def load_settings(
         session_secret=Secret(session) if session is not None else _ephemeral_secret(),
         session_secret_ephemeral=session is None,
         sign_key_id=raw.get("SIGN_KEY_ID"),
-        sign_key_ref=reference("SIGN_KEY_REF"),
+        sign_key_ref=signing_ref,
+        signing_secret=signing_secret,
         gridiron_identity_key_ref=reference("GRIDIRON_IDENTITY_KEY_REF"),
         identity_provider=provider,
         trusted_user_header=user_header,

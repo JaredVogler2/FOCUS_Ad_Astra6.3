@@ -310,9 +310,47 @@ def _params(args: tuple) -> str:
     return ",".join(["%s"] * len(args))
 
 
+@dataclass(frozen=True, slots=True)
+class _DeliveryIndex:
+    """One verified fixture generation. Keep only plan IDs and finalization order."""
+
+    scope: str
+    revision: tuple[int, str] | None
+    accepted: frozenset[str]
+    history: dict[str, tuple[dict, ...]]
+
+
 class History:
     def __init__(self, store: FixtureStore | SqlStore):
         self.store = store
+        self._delivery_index: _DeliveryIndex | None = None
+
+    def _fixture_publications(self, scope, *, full=False):
+        # Each observation still verifies the committed bytes, but does not have
+        # to parse every assignment, crew, stage and projection in the journal.
+        slot = "publication:" + scope
+        revision = self.store.revision_id(slot)
+        cached = self._delivery_index
+        if (
+            not full
+            and revision is not None
+            and cached is not None
+            and cached.scope == scope
+            and cached.revision == revision
+        ):
+            return cached, None
+        pub = self.store.get(slot)
+        index = _DeliveryIndex(
+            scope,
+            revision,
+            frozenset(pub.get("plans", {})),
+            {purpose: tuple(rows) for purpose, rows in pub.get("history", {}).items()},
+        )
+        # A concurrent finalize can replace HEAD between reads. Only memoize
+        # the data when it belongs to the same verified revision on both sides.
+        if revision is not None and self.store.revision_id(slot) == revision:
+            self._delivery_index = index
+        return index, pub if full else None
 
     def delivery_outcomes(
         self, scope: str, purpose: str, plan_id: str, policy_sha: str
@@ -350,7 +388,7 @@ class History:
                     for line, status, end in cur
                 ]
         else:
-            pub = store.get("publication:" + scope)
+            _, pub = self._fixture_publications(scope, full=True)
             history = pub.get("history", {}).get(purpose, ())
             plan = pub.get("plans", {}).get(plan_id)
             model = pub.get("models", {}).get(plan_id)
@@ -405,7 +443,8 @@ class History:
                 )
                 raw = [r[0] for r in cur]
         else:
-            heads = store.get("publication:" + scope).get("history", {}).get(purpose, ())
+            index, _ = self._fixture_publications(scope)
+            heads = index.history.get(purpose, ())
             observations = store.get("history:" + scope).get("observations", {})
             raw = [
                 canonical_bytes(row)
@@ -458,7 +497,8 @@ class History:
                         current[num] = (0, strict_loads(payload)["state"])
             return current
         doc = store.get("history:" + scope)
-        heads = store.get("publication:" + scope).get("history", {}).get(purpose, ())
+        index, _ = self._fixture_publications(scope)
+        heads = index.history.get(purpose, ())
         finalized = {h["plan_id"] for h in heads}
         current = {
             int(num): (entry["version"], entry["state"])
@@ -491,11 +531,15 @@ class History:
                 if row[1] is not None and row[1] != scope:
                     raise SqlError("SCOPE_MISMATCH")
                 return row[1] is not None
-        elif plan_id in self.store.get("publication:" + scope).get("plans", {}):
-            return False
         raise SqlError("COMMITMENT_OBSERVATION_REQUIRES_AN_ACCEPTED_PLAN", 51401)
 
-    def _delivery_order(self, scope, purpose, plan_id, *, cur=None, doc=None) -> None:
+    def _fixture_delivery_heads(self, scope, purpose, plan_id):
+        index, _ = self._fixture_publications(scope)
+        if plan_id not in index.accepted:
+            raise SqlError("COMMITMENT_OBSERVATION_REQUIRES_AN_ACCEPTED_PLAN", 51401)
+        return index.history.get(purpose, ())
+
+    def _delivery_order(self, scope, purpose, plan_id, *, cur=None, doc=None, heads=None) -> None:
         """Do not let an unfinished old plan overwrite observations from a later publication."""
         if purpose is None:
             # The low-level stage 04 protocol also supports isolated procedure tests.
@@ -521,7 +565,6 @@ class History:
             )
             later = bool(cur.fetchone())
         else:
-            heads = store.get("publication:" + scope).get("history", {}).get(purpose, ())
             version = next((r["version"] for r in heads if r["plan_id"] == plan_id), None)
             if version is None:
                 raise SqlError("DELIVERY_REQUIRES_FINALIZED_PLAN")
@@ -583,9 +626,9 @@ class History:
                 proc = store.resolve("focus.usp_RecordDeliveryObservation")
                 cur.execute(f"DECLARE @r bit; EXEC {proc} {_params(args)},@r OUTPUT; SELECT @r", args)
                 return bool(cur.fetchone()[0])
-        self._lock_delivery(o.scope, o.plan_id)
         with store.transaction("history:" + o.scope) as doc:
-            self._delivery_order(o.scope, purpose, o.plan_id, doc=doc)
+            heads = self._fixture_delivery_heads(o.scope, purpose, o.plan_id)
+            self._delivery_order(o.scope, purpose, o.plan_id, doc=doc, heads=heads)
             state = doc.setdefault("deliveries", {})
             by_line = doc.setdefault("observations", {}).setdefault(o.plan_id, {})
             line = str(o.line)
@@ -655,14 +698,14 @@ class History:
                     (scope, plan_id, count, payload.content_sha, bytearray(payload.raw), stamp),
                 )
             return
-        self._lock_delivery(scope, plan_id)
         with store.transaction("history:" + scope) as doc:
+            heads = self._fixture_delivery_heads(scope, purpose, plan_id)
             receipts = doc.setdefault("receipts", {})
             if plan_id in receipts:
                 if receipts[plan_id]["sha"] != payload.content_sha:
                     raise SqlError("DELIVERY_RECEIPT_REPLAYED_WITH_DIFFERENT_CONTENT", 51404)
                 return
-            self._delivery_order(scope, purpose, plan_id, doc=doc)
+            self._delivery_order(scope, purpose, plan_id, doc=doc, heads=heads)
             if count != len(doc.get("observations", {}).get(plan_id, {})):
                 raise SqlError("DELIVERY_RECEIPT_COUNT_MISMATCH", 51405)
             receipts[plan_id] = {
@@ -689,7 +732,8 @@ class History:
         else:
             rc = self.store.get("history:" + scope).get("receipts", {}).get(plan_id)
             if rc and purpose is not None:
-                heads = self.store.get("publication:" + scope).get("history", {}).get(purpose, ())
+                index, _ = self._fixture_publications(scope)
+                heads = index.history.get(purpose, ())
                 if not any(h["plan_id"] == plan_id for h in heads):
                     return None
             row = (canonical_bytes(rc["value"]), rc["sha"]) if rc else None

@@ -12,6 +12,7 @@ from focus.config import load_settings
 from focus.contracts.planning import CandidatePlan
 from focus.data.acquisition import AcquireRequest, Dependencies, acquire_admit
 from focus.data.fixture_store import FixtureStore
+from focus.data.registry import REGISTRY
 from focus.data.runtime_store import RuntimeRepositories
 from focus.data.snapshot_builder import rebuild_from_run
 from focus.data.snapshot_store import Snapshots
@@ -80,15 +81,13 @@ def _input_variant(dataset, rows):
         job.update(FINAL_QUALITY_INSP=1, ODAUNITMEMBER_INSP=1)
 
 
-def prepare(root: Path):
+def prepare(root: Path, *, key="validator", fresh=False):
     """Adapt the source before acquisition so CLI replay observes the same immutable cut."""
     cfg = load_settings({"FOCUS_RUNTIME_DIR": str(root.resolve()), "FOCUS_ROLE": "app"})
     store = FixtureStore(root / cfg.scenario_id)
     sources = Sources(store, clock=FIXTURE_CLOCK)
     policies = load_policy_set(cfg)
-    req = AcquireRequest(
-        "fixture", cfg.scope_key, FIXTURE_CLOCK.now() - timedelta(minutes=20), "validator"
-    )
+    req = AcquireRequest("fixture", cfg.scope_key, FIXTURE_CLOCK.now() - timedelta(minutes=20), key)
     with TemporaryDirectory() as tmp:
         relative = Path("fixtures/inputs") / req.scenario
         target = Path(tmp) / relative
@@ -96,6 +95,12 @@ def prepare(root: Path):
         for file in sorted((cfg.app_root / relative).glob("*.json")):
             doc = strict_loads(file.read_bytes())
             _input_variant(file.stem, doc["rows"])
+            if fresh and REGISTRY[file.stem].feed_kind in ("EVENT", "SNAPSHOT"):
+                # For the dedicated CLI trial the synthetic producers certify coverage.
+                # The default case deliberately lacks some source watermarks.
+                doc["receipt"]["covered_through_utc"] = req.cutoff_utc.isoformat().replace(
+                    "+00:00", "Z"
+                )
             if doc["rows"]:
                 doc["receipt"]["certified_empty"] = False
             (target / file.name).write_bytes(canonical_bytes(doc))

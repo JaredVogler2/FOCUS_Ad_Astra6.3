@@ -57,7 +57,13 @@ class PublicationRepository(Protocol):
         now: datetime,
     ) -> str: ...
     def read_stage(self, scope: str, stage_id: str) -> bytes: ...
-    def accept(self, plan: PublishedPlan, goals: tuple[FrozenGoal, ...] = ()) -> None: ...
+    def accept(
+        self,
+        plan: PublishedPlan,
+        goals: tuple[FrozenGoal, ...] = (),
+        *,
+        target_shift: tuple[date, int] | None = None,
+    ) -> None: ...
     def goal(self, scope: str, goal_id: str) -> FrozenGoal: ...
     def finalize(self, scope: str, plan_id: str, expected_version: int, now: datetime) -> int: ...
     def head(self, scope: str, purpose: str) -> PlanHead | None: ...
@@ -208,7 +214,9 @@ def _without_nulls(rows: Projection) -> Projection:
 
 
 def _manifest(rows: Projection) -> str:
-    return content_sha256(_without_nulls(rows))
+    from focus.data.publication_projections import hash_rows
+
+    return hash_rows(rows)
 
 
 def projection_sha(plan_id: str, model: Projection) -> str:
@@ -219,7 +227,7 @@ def projection_sha(plan_id: str, model: Projection) -> str:
 def _goal_rows(plan: PublishedPlan, goals: tuple[FrozenGoal, ...]):
     _require(not goals or plan.purpose == "EXECUTABLE", "GOALS_ARE_FROZEN_ONLY_FROM_EXECUTABLE_PLANS")
     _require(len({g.id for g in goals}) == len(goals), "DUPLICATE_GOAL")
-    _require(len({g.shift_id for g in goals}) <= 1, "GOAL_SHIFT_MISMATCH")
+
     goal_rows, unit_rows = [], []
     day = number = None
     for goal in goals:
@@ -267,6 +275,9 @@ def _goal_rows(plan: PublishedPlan, goals: tuple[FrozenGoal, ...]):
                     else None,
                 }
             )
+    # For legacy ad hoc callers, a multi-shift horizon has no implied target.
+    if len({g.shift_id for g in goals}) > 1:
+        day = number = None
     return day, number, canonical_bytes(goal_rows).decode(), canonical_bytes(unit_rows).decode()
 
 
@@ -558,7 +569,9 @@ class Plans:
         if isinstance(store, SqlStore):
             with store.transaction() as cur:
                 cur.execute(
-                    f"""SELECT v.ReceiptPayload,r.ScopeKey FROM {store.resolve("focus.ValidationReceipt")} v
+                    f"""SELECT v.ReceiptPayload,r.ScopeKey,v.ValidationId,v.CandidateId,v.StageId,v.Kind,
+                    v.SnapshotSha,v.PolicySha,v.ContentSha,v.ValidatorVersion,v.RequiredSkips,v.Violations,v.Valid,
+                    v.ChecksRun,v.ChecksVacuous FROM {store.resolve("focus.ValidationReceipt")} v
                     JOIN {store.resolve("focus.CandidatePlan")} c ON c.CandidateId=v.CandidateId
                     JOIN {store.resolve("focus.Snapshot")} s ON s.SnapshotId=c.SnapshotId
                     JOIN {store.resolve("focus.SourceRun")} r ON r.SourceRunId=s.SourceRunId
@@ -567,10 +580,33 @@ class Plans:
                 )
                 row = cur.fetchone()
                 _require(row is not None and row[1] == scope, "VALIDATION_NOT_FOUND")
-                return decode_canonical(row[0], ValidationReceipt)
+                proof = decode_canonical(row[0], ValidationReceipt)
+                _require(
+                    proof.id == validation_id
+                    and row[2:]
+                    == (
+                        proof.id,
+                        proof.candidate_id,
+                        proof.stage_id,
+                        proof.kind,
+                        proof.snapshot_sha,
+                        proof.policy_sha,
+                        proof.content_sha,
+                        proof.validator_version,
+                        proof.required_skips,
+                        len(proof.violations),
+                        proof.valid,
+                        sum(item.status == "CHECKED" for item in proof.coverage.values()),
+                        sum(item.status == "VACUOUS" for item in proof.coverage.values()),
+                    ),
+                    "VALIDATION_LINEAGE_MISMATCH",
+                )
+                return proof
         row = store.get("publication:" + scope).get("receipts", {}).get(validation_id)
         _require(row is not None, "VALIDATION_NOT_FOUND")
-        return decode_canonical(canonical_bytes(row), ValidationReceipt)
+        proof = decode_canonical(canonical_bytes(row), ValidationReceipt)
+        _require(proof.id == validation_id, "VALIDATION_LINEAGE_MISMATCH")
+        return proof
 
     def stage(
         self,
@@ -582,7 +618,7 @@ class Plans:
         raw: bytes,
         now: datetime,
     ) -> str:
-        _, policy, candidate_purpose = self.candidate_binding(scope, candidate_id)
+        snapshot_id, policy, candidate_purpose = self.candidate_binding(scope, candidate_id)
         _require(policy == policy_sha, "STAGE_POLICY_MISMATCH")
         _require(
             purpose == candidate_purpose and purpose in ("EXECUTABLE", "FORECAST"),
@@ -638,7 +674,11 @@ class Plans:
             }
             for kind in ("FINAL", "DETACHED"):
                 _require(kind in passed, f"NO_VALID_{kind}_VALIDATION_FOR_THESE_BYTES")
+            snapshot = store.get("artifact:" + snapshot_id)
+            _require(snapshot.get("scope") == scope, "SNAPSHOT_NOT_FOUND")
             stages[stage_id] = {
+                "namespace": snapshot["fields"]["Namespace"],
+                "source": snapshot["fields"]["SourceRunId"],
                 "candidate": candidate_id,
                 "purpose": purpose,
                 "policy": policy_sha,
@@ -654,6 +694,11 @@ class Plans:
         store = self.store
         if isinstance(store, SqlStore):
             with store.transaction() as cur:
+                cur.execute(
+                    f"SELECT ScopeKey FROM {store.resolve('focus.PlanStage')} WHERE StageId=%s AND ScopeKey=%s",
+                    (stage_id, scope),
+                )
+                _require(cur.fetchone() == (scope,), "STAGE_NOT_FOUND")
                 _sql_call(cur, store, "usp_ReadPlanStage", (stage_id,))
                 row = cur.fetchone()
                 _require(row is not None and row[3] == scope, "STAGE_NOT_FOUND")
@@ -662,13 +707,27 @@ class Plans:
         _require(stage is not None, "STAGE_NOT_FOUND")
         return self._inflate(stage, stage["sha"])
 
-    def accept(self, plan: PublishedPlan, goals: tuple[FrozenGoal, ...] = ()) -> None:
+    def accept(
+        self,
+        plan: PublishedPlan,
+        goals: tuple[FrozenGoal, ...] = (),
+        *,
+        target_shift: tuple[date, int] | None = None,
+    ) -> None:
         _require(
             plan.id == digest_id("PLN", (plan.stage_id, plan.content_sha, plan.key_id)),
             "PLAN_ID_MISMATCH",
         )
         day, number, goal_json, unit_json = _goal_rows(plan, goals)
+        if target_shift is not None:
+            target, number = target_shift
+            _require(
+                type(target) is date and type(number) is int and number in (1, 2, 3), "INVALID_SHIFT"
+            )
+            day = target.isoformat()
         receipt = {"plan": plan, "goals_sha": content_sha256(goals)}
+        if target_shift is not None:
+            receipt["target_shift"] = target_shift
         signature = b64decode(plan.signature, validate=True)
         _require(len(signature) <= 512 and 0 < len(plan.key_id) <= 64, "INVALID_SIGNATURE")
         conflict = "PLAN_ID_REUSED_WITH_DIFFERENT_CONTENT"
@@ -717,7 +776,10 @@ class Plans:
             digests = state.setdefault("goals_sha", {})
             if plan.id in plans:
                 _require(
-                    plans[plan.id] == _plain(plan) and digests[plan.id] == receipt["goals_sha"],
+                    plans[plan.id] == _plain(plan)
+                    and state.get("acceptance_receipts", {}).get(plan.id) == _plain(receipt)
+                    and digests[plan.id] == receipt["goals_sha"]
+                    and state.get("target_shifts", {}).get(plan.id) == _plain(target_shift),
                     conflict,
                 )
                 return
@@ -736,13 +798,16 @@ class Plans:
                 "NO_CLEAN_READBACK_VALIDATION_FOR_THESE_BYTES",
             )
             if plan.key_id.startswith("TEST-") and plan.purpose == "EXECUTABLE":
-                candidate = store.get("artifact:" + plan.candidate_id)["fields"]
-                snapshot = store.get("artifact:" + candidate["SnapshotId"])["fields"]
-                _require(snapshot["Namespace"] != "LIVE", "TEST_KEY_CANNOT_ACCEPT_LIVE_EXECUTABLE_PLAN")
+                _require(
+                    stage.get("namespace") == "FIXTURE", "TEST_KEY_CANNOT_ACCEPT_LIVE_EXECUTABLE_PLAN"
+                )
             _require(
                 all(p["stage_id"] != plan.stage_id for p in plans.values()), "STAGE_ALREADY_ACCEPTED"
             )
             plans[plan.id] = _plain(plan)
+            state.setdefault("acceptance_receipts", {})[plan.id] = _plain(receipt)
+            if target_shift is not None:
+                state.setdefault("target_shifts", {})[plan.id] = _plain(target_shift)
             digests[plan.id] = receipt["goals_sha"]
             state.setdefault("goals", {}).update({g.id: _plain(g) for g in goals})
 
@@ -837,7 +902,7 @@ class Plans:
                 cur.execute(
                     f"""SELECT p.ProjectionManifestSha,p.ScopeKey FROM {store.resolve("focus.PublishedPlan")} p
                     JOIN {store.resolve("focus.PlanProjectionManifest")} m ON m.PlanId=p.PlanId AND m.ManifestSha=p.ProjectionManifestSha
-                    WHERE p.ScopeKey=%s AND p.PlanId=%s AND m.PurgedAtUtc IS NULL""",
+                    WHERE p.ScopeKey=%s AND p.PlanId=%s""",
                     (scope, plan_id),
                 )
                 plan = cur.fetchone()
@@ -932,6 +997,7 @@ class Plans:
             head = {
                 "plan_id": plan_id,
                 "version": expected_version + 1,
+                "previous_plan_id": prior.get("plan_id"),
                 "accepted_at": plan["accepted_at"],
                 "finalized_at": _plain(now),
             }

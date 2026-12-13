@@ -32,6 +32,13 @@ def site_timezone(policy: Policy) -> str:
     return policy.str("shift.timezone")
 
 
+def maximum_ot_minutes(policy: Policy) -> int:
+    minutes = policy.int("shift.maximum_ot_minutes")
+    if not 0 <= minutes <= 60:  # S06 CK_SnapshotPoolMember_Ot
+        raise PolicyError("POLICY_VALUE_FORBIDDEN", "shift.maximum_ot_minutes")
+    return minutes
+
+
 def calendar_policy(policy: Policy) -> tuple[str, tuple[str, ...], tuple[str, ...]]:
     if policy.bool("calendar.extend_horizon"):
         raise PolicyError("POLICY_VALUE_FORBIDDEN", "calendar.extend_horizon")
@@ -89,8 +96,6 @@ class ShiftPolicy:
 
     @classmethod
     def from_policy(cls, policy: Policy) -> ShiftPolicy:
-        from focus.engine.ledger import maximum_ot_minutes
-
         if (
             policy.seq("shift.numbers") != _NUMBERS
             or policy.str("shift.date_label") != "start_date"

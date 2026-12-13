@@ -1,0 +1,299 @@
+{
+  "grading_sha": "1b2ce888928370c11f77ff38d0bd8b8dec687a4612db2be098ab265707b85789",
+  "planning_sha": "632cbba60565bea856d166b912e199bcb1ca6de807977a1fbded61ddfe60c7da",
+  "results": {
+    "EXECUTABLE": {
+      "accepted": {
+        "accepted_at": "2026-10-26T10:00:00Z",
+        "candidate_id": "CND-f7fed3690243da70d9db9f8fecab6bf9012b86cf44f1499b7b9c2a7506463b5d",
+        "command": "publish",
+        "content_sha": "fa27a2f88828cfe5a19c0e1377a55b87aa45f85c0918c8c3e2539628d48cd12c",
+        "counts": {
+          "CommitmentResult": 0,
+          "PlanAircraftOutcome": 6,
+          "PlanAssignment": 25,
+          "PlanCrewMember": 38,
+          "PlanDuty": 42,
+          "PlanJobDisposition": 19
+        },
+        "current": true,
+        "delivery": null,
+        "detached_validation_id": "VAL-c0de750c7e39b31037b7724beaa476003cd76e99a9c22208feb2fd6b1090b516",
+        "finalized_at": "2026-10-26T10:00:00Z",
+        "goals": 3,
+        "head_version": 1,
+        "manifest_sha": "8259516ac82d22439d424180fdb78a6d7bb49ec0f08daea2d9c59307871847c3",
+        "mode": "fixture",
+        "phase": "fixture_accepted",
+        "plan_id": "PLN-da1e378d8b5e3c07333467dc42a13d779b2dd6559541fe86d2b0a94f7378b369",
+        "purpose": "EXECUTABLE",
+        "readback_validation_id": "VAL-00062621aa5a2515b1f659b46d9df9d056bf99ee485ac40d9b1cece81f4a7ffa",
+        "schema_version": 1,
+        "stage_id": "STG-0bc300075a751942151c9337b31e7b01ed0ec21376b742296bddd5dfc359e0e8",
+        "status": "ok",
+        "units": 21,
+        "validation_id": "VAL-abad88763121d6962f8187d2bafcf71edce9b55670d17904c5f2e384e14a02de"
+      },
+      "all_three_receipts_clean": true,
+      "bytes": 126115,
+      "dispatch": {
+        "allowed": true,
+        "assignment_id": "ASG-229d784859795d499af2d2dbf79ec5099893f5169ac07f741f40cd8fea6f2972",
+        "checked_at": "2026-10-26T10:00:00Z",
+        "command": "dispatch-check",
+        "id": "DCK-f3fe9adc9ad8780636434784f5c1f613d636c85db8f4c639404ca70ce0fd8e6b",
+        "mode": "fixture",
+        "plan_id": "PLN-da1e378d8b5e3c07333467dc42a13d779b2dd6559541fe86d2b0a94f7378b369",
+        "rank": 1,
+        "reasons": [],
+        "repair_request_id": null,
+        "schema_version": 1,
+        "shift_id": "DEMO:2026-10-26:S1",
+        "source_run_id": "RUN-c3aeb7dacd485cc5809b06342f8564db877e02493c558289b9f715e557965e18",
+        "status": "ok",
+        "team": "PROD-A",
+        "validation_id": "VAL-f207e577976c0ff597acd199eac11c4820962f720ab31eae71806f79e08cf0a0",
+        "validation_persisted": true
+      },
+      "projection": {
+        "command": "project",
+        "manifest_sha": "8259516ac82d22439d424180fdb78a6d7bb49ec0f08daea2d9c59307871847c3",
+        "plan_id": "PLN-da1e378d8b5e3c07333467dc42a13d779b2dd6559541fe86d2b0a94f7378b369",
+        "rehashed_sha": "8259516ac82d22439d424180fdb78a6d7bb49ec0f08daea2d9c59307871847c3",
+        "schema_version": 1,
+        "status": "ok",
+        "verified": true
+      },
+      "proofs": {
+        "DETACHED": {
+          "coverage": {
+            "E_ARTIFACT": "CHECKED",
+            "E_CAPABILITY": "CHECKED",
+            "E_COMMITMENT": "VACUOUS",
+            "E_CS": "CHECKED",
+            "E_ECONOMICS": "CHECKED",
+            "E_INVENTORY": "CHECKED",
+            "E_LINEAGE": "CHECKED",
+            "V1": "CHECKED",
+            "V2": "CHECKED",
+            "V3": "CHECKED",
+            "V4": "CHECKED",
+            "V5": "CHECKED",
+            "V6": "CHECKED",
+            "V7": "CHECKED",
+            "V8": "CHECKED",
+            "V9": "CHECKED"
+          },
+          "required_skips": 0,
+          "version": "focus-validator-2.0",
+          "violations": 0
+        },
+        "FINAL": {
+          "coverage": {
+            "E_ARTIFACT": "CHECKED",
+            "E_CAPABILITY": "CHECKED",
+            "E_COMMITMENT": "VACUOUS",
+            "E_CS": "CHECKED",
+            "E_ECONOMICS": "CHECKED",
+            "E_INVENTORY": "CHECKED",
+            "E_LINEAGE": "CHECKED",
+            "V1": "CHECKED",
+            "V2": "CHECKED",
+            "V3": "CHECKED",
+            "V4": "CHECKED",
+            "V5": "CHECKED",
+            "V6": "CHECKED",
+            "V7": "CHECKED",
+            "V8": "CHECKED",
+            "V9": "CHECKED"
+          },
+          "required_skips": 0,
+          "version": "focus-validator-2.0",
+          "violations": 0
+        },
+        "READBACK": {
+          "coverage": {
+            "E_ARTIFACT": "CHECKED",
+            "E_CAPABILITY": "CHECKED",
+            "E_COMMITMENT": "VACUOUS",
+            "E_CS": "CHECKED",
+            "E_ECONOMICS": "CHECKED",
+            "E_INVENTORY": "CHECKED",
+            "E_LINEAGE": "CHECKED",
+            "V1": "CHECKED",
+            "V2": "CHECKED",
+            "V3": "CHECKED",
+            "V4": "CHECKED",
+            "V5": "CHECKED",
+            "V6": "CHECKED",
+            "V7": "CHECKED",
+            "V8": "CHECKED",
+            "V9": "CHECKED"
+          },
+          "required_skips": 0,
+          "version": "focus-validator-2.0",
+          "violations": 0
+        }
+      },
+      "rebuilt_matches": true,
+      "retry_same_plan": true
+    },
+    "FORECAST": {
+      "accepted": {
+        "accepted_at": "2026-10-26T10:00:00Z",
+        "candidate_id": "CND-c330fa9e9384f37cc7250d00fa454966cb782f1ccb309a846b6ba3f81e41e117",
+        "command": "publish",
+        "content_sha": "e8e43a54d6587f48695bd925fd4a92af324c079f658b2e027209424772f11bd3",
+        "counts": {
+          "CommitmentResult": 0,
+          "PlanAircraftOutcome": 6,
+          "PlanAssignment": 32,
+          "PlanCrewMember": 48,
+          "PlanDuty": 53,
+          "PlanJobDisposition": 19
+        },
+        "current": true,
+        "delivery": {
+          "aircraft_observed": 6,
+          "decisions": [
+            [
+              1301,
+              "ESTABLISHED",
+              0
+            ],
+            [
+              1302,
+              "ESTABLISHED",
+              0
+            ],
+            [
+              1303,
+              "ESTABLISHED",
+              0
+            ],
+            [
+              1304,
+              "ESTABLISHED",
+              0
+            ],
+            [
+              1305,
+              "ESTABLISHED",
+              0
+            ],
+            [
+              1306,
+              "UNKNOWN",
+              0
+            ]
+          ],
+          "plan_id": "PLN-9c53dab90ac6864cc37272533f9711d1f53e42627c879ff48681e435694492ec",
+          "status": "RECORDED"
+        },
+        "detached_validation_id": "VAL-803006d3d3b731f79cff46884590a5f74f03b210c0d4e8ef456a9b7caf7c92c5",
+        "finalized_at": "2026-10-26T10:00:00Z",
+        "goals": 0,
+        "head_version": 1,
+        "manifest_sha": "1b1ff5e09a32575a367755124bdb748e294845feffc8fab35890e130e1e75c21",
+        "mode": "fixture",
+        "phase": "fixture_accepted",
+        "plan_id": "PLN-9c53dab90ac6864cc37272533f9711d1f53e42627c879ff48681e435694492ec",
+        "purpose": "FORECAST",
+        "readback_validation_id": "VAL-6eef053c8b3f65e7b6245bc014bd0c72d904b0e15c6c348c3d8214e5f12670f7",
+        "schema_version": 1,
+        "stage_id": "STG-ba1394b5e5ca7a7ad4b94afbe823a1404c3247d9176205b12c7455eef4ba9f65",
+        "status": "ok",
+        "units": 0,
+        "validation_id": "VAL-d9be82dc626919f55e9eb74b70aa6b7d3e0e9b7e2d15fda31e6771b4ae0102e8"
+      },
+      "all_three_receipts_clean": true,
+      "bytes": 127911,
+      "projection": {
+        "command": "project",
+        "manifest_sha": "1b1ff5e09a32575a367755124bdb748e294845feffc8fab35890e130e1e75c21",
+        "plan_id": "PLN-9c53dab90ac6864cc37272533f9711d1f53e42627c879ff48681e435694492ec",
+        "rehashed_sha": "1b1ff5e09a32575a367755124bdb748e294845feffc8fab35890e130e1e75c21",
+        "schema_version": 1,
+        "status": "ok",
+        "verified": true
+      },
+      "proofs": {
+        "DETACHED": {
+          "coverage": {
+            "E_ARTIFACT": "CHECKED",
+            "E_CAPABILITY": "CHECKED",
+            "E_COMMITMENT": "VACUOUS",
+            "E_CS": "CHECKED",
+            "E_ECONOMICS": "CHECKED",
+            "E_INVENTORY": "CHECKED",
+            "E_LINEAGE": "CHECKED",
+            "V1": "CHECKED",
+            "V2": "CHECKED",
+            "V3": "CHECKED",
+            "V4": "CHECKED",
+            "V5": "CHECKED",
+            "V6": "CHECKED",
+            "V7": "CHECKED",
+            "V8": "CHECKED",
+            "V9": "CHECKED"
+          },
+          "required_skips": 0,
+          "version": "focus-validator-2.0",
+          "violations": 0
+        },
+        "FINAL": {
+          "coverage": {
+            "E_ARTIFACT": "CHECKED",
+            "E_CAPABILITY": "CHECKED",
+            "E_COMMITMENT": "VACUOUS",
+            "E_CS": "CHECKED",
+            "E_ECONOMICS": "CHECKED",
+            "E_INVENTORY": "CHECKED",
+            "E_LINEAGE": "CHECKED",
+            "V1": "CHECKED",
+            "V2": "CHECKED",
+            "V3": "CHECKED",
+            "V4": "CHECKED",
+            "V5": "CHECKED",
+            "V6": "CHECKED",
+            "V7": "CHECKED",
+            "V8": "CHECKED",
+            "V9": "CHECKED"
+          },
+          "required_skips": 0,
+          "version": "focus-validator-2.0",
+          "violations": 0
+        },
+        "READBACK": {
+          "coverage": {
+            "E_ARTIFACT": "CHECKED",
+            "E_CAPABILITY": "CHECKED",
+            "E_COMMITMENT": "VACUOUS",
+            "E_CS": "CHECKED",
+            "E_ECONOMICS": "CHECKED",
+            "E_INVENTORY": "CHECKED",
+            "E_LINEAGE": "CHECKED",
+            "V1": "CHECKED",
+            "V2": "CHECKED",
+            "V3": "CHECKED",
+            "V4": "CHECKED",
+            "V5": "CHECKED",
+            "V6": "CHECKED",
+            "V7": "CHECKED",
+            "V8": "CHECKED",
+            "V9": "CHECKED"
+          },
+          "required_skips": 0,
+          "version": "focus-validator-2.0",
+          "violations": 0
+        }
+      },
+      "rebuilt_matches": true,
+      "retry_same_plan": true
+    }
+  },
+  "snapshot": "SNP-aa7d4d3e1cafa29afa474228753cac1c9b871ac807a54496d3b1ab9702ad62e2",
+  "source": "RUN-c3aeb7dacd485cc5809b06342f8564db877e02493c558289b9f715e557965e18",
+  "source_manifest_sha": "054f34f022cc962fe1f8690397d067f906cb5b9d0892e0849b7e873ab92fb1f9",
+  "synthetic": true
+}

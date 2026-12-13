@@ -1,0 +1,74 @@
+{
+  "baseline_per_line": 4500,
+  "days": 16,
+  "hard_edges": 1831208,
+  "lines": 50,
+  "lookahead_minutes": 1440,
+  "obligation_day": "2026-10-05",
+  "phases": 750000,
+  "placements": 375000,
+  "policy_id": "POL-437ee4aab6459a985d31c929e8c87943efee90a2827ad8931b4e8e8d26ee79cb",
+  "python": "3.12.14",
+  "rework_per_line": 3000,
+  "same_tiers": true,
+  "scope": "Synthetic tier indexing only, no schedule or publication",
+  "tier_rule": "tiers-1",
+  "trials": [
+    {
+      "counts": {
+        "FILL": 7504,
+        "MUST": 7973,
+        "PLAN": 7973
+      },
+      "cpu_us": 15623339,
+      "elapsed_us": 20681528,
+      "incremental_peak_rss_kib": 251260,
+      "index": "all_windows",
+      "initial_peak_rss_kib": 421780,
+      "peak_rss_kib": 673040,
+      "tier_sha256": "3863837c1f87a218549e63ead9c863398c89c2cc7610038da713b83a0debdc3a"
+    },
+    {
+      "counts": {
+        "FILL": 7504,
+        "MUST": 7973,
+        "PLAN": 7973
+      },
+      "cpu_us": 4495330,
+      "elapsed_us": 5003703,
+      "incremental_peak_rss_kib": 129232,
+      "index": "unit_tiers",
+      "initial_peak_rss_kib": 421780,
+      "peak_rss_kib": 551012,
+      "tier_sha256": "3863837c1f87a218549e63ead9c863398c89c2cc7610038da713b83a0debdc3a"
+    },
+    {
+      "counts": {
+        "FILL": 7504,
+        "MUST": 7973,
+        "PLAN": 7973
+      },
+      "cpu_us": 6973579,
+      "elapsed_us": 7764832,
+      "incremental_peak_rss_kib": 129348,
+      "index": "unit_tiers",
+      "initial_peak_rss_kib": 421780,
+      "peak_rss_kib": 551128,
+      "tier_sha256": "3863837c1f87a218549e63ead9c863398c89c2cc7610038da713b83a0debdc3a"
+    },
+    {
+      "counts": {
+        "FILL": 7504,
+        "MUST": 7973,
+        "PLAN": 7973
+      },
+      "cpu_us": 16407864,
+      "elapsed_us": 25842001,
+      "incremental_peak_rss_kib": 251180,
+      "index": "all_windows",
+      "initial_peak_rss_kib": 421780,
+      "peak_rss_kib": 672960,
+      "tier_sha256": "3863837c1f87a218549e63ead9c863398c89c2cc7610038da713b83a0debdc3a"
+    }
+  ]
+}

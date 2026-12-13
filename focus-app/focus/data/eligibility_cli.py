@@ -219,8 +219,8 @@ def eligibility(argv):
     missing = {"status": "unavailable", "code": "ELIGIBILITY_UNAVAILABLE"}
     if cfg.role not in {"source", "evaluator"}:
         return missing
-    store = fixture_store(cfg)
     try:
+        store = fixture_store(cfg)
         if store is None or not in_scope(store, cfg.scope_key, args.snapshot, snapshot=True):
             return missing
         snapshot = Snapshots(store).get(args.snapshot)

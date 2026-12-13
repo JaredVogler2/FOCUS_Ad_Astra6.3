@@ -2,13 +2,13 @@
 
 FOCUS is being built to plan all open aircraft work across shared resources before each shift and compare actual work with the accepted plan. [Progress](docs/execution/PROGRESS.md) and the [stage register](docs/execution/STATUS.json) distinguish tested features from planned ones.
 
-The local app stores synthetic commands and reads publication heads from the selected scenario under `FOCUS_RUNTIME_DIR`. It shows publication readiness, with role-specific demo access and an API reference. The Python scheduler builds independently checked candidates from sealed synthetic input. The web app does not yet publish these candidates. Live input, accepted shift plans, official grades and the 15-minute cut-to-display measurement are pending. The timing check evaluates a supplied engineering trace.
+The local app shows publication status for the selected synthetic scenario under `FOCUS_RUNTIME_DIR`. The [publication workers](evidence/19/REPORT.md) sign, accept and finalize fixture plans. Each assignment requires a new readiness check. The web shell still withholds executable display while a trusted verification result is unavailable. Explore the [offline dashboard prototype](docs/execution/dashboard/README.md) and [range measurements](docs/execution/dashboard/ranges/README.md) separately. Live inputs, official grades and the full 15-minute cut-to-display demonstration are pending.
 
 Start with the [step-by-step scheduling plan](docs/execution/SCHEDULING_DELIVERY.md) and [synthetic crew assignment test](evidence/04/ASSIGNMENTS.md). For storage and handoff, see the [synthetic development guide](docs/execution/SYNTHETIC_DEVELOPMENT.md) and [measured SQL rehearsal](evidence/04/REHEARSAL.md).
 
 ![FOCUS demo landing page](evidence/03/landing.png)
 
-See [independent validation](evidence/18/REPORT.md) and the [50-aircraft staffing scenarios](evidence/18/fleet/README.md) for the latest verified stage. The [plan repair trials](evidence/17/REPORT.md) describe the solver budget. The [6,000-job trial](evidence/16/positions/README.md) and [profiling experiments](evidence/16/profiling/README.md) document what the current synthetic workload can establish.
+See [independent validation](evidence/18/REPORT.md) and the [50-aircraft staffing scenarios](evidence/18/fleet/README.md) for the checks before publication. The [plan repair trials](evidence/17/REPORT.md) describe the solver budget. The [6,000-job trial](evidence/16/positions/README.md) and [profiling experiments](evidence/16/profiling/README.md) document what the current synthetic workload can establish.
 
 ## Inspect the synthetic fleet
 
@@ -39,6 +39,18 @@ To build the three-model table and review source hashes, see `build_receipt.json
 ```sh
 python tools/build_economics_rows.py --rates fixtures/economics/airline_economic_proxy.csv --customers fixtures/economics/customer_operator_map.csv --aircraft tests/data/aircraft_with_unpriced.csv --out /tmp/FOCUS-D36 --scenario-key AIRLINE-PROXY-2026-11 --effective-from 2026-11-11T00:00:00Z --owner synthetic
 ```
+
+## Publish and recover on synthetic data
+
+Run these commands from `focus-app` on Linux after installing dependencies. Each replay uses a new temporary fixture directory. The first command invokes separate application, stager and signer processes, verifies both display projections, exercises a dispatch check and replays the original requests. The second interrupts publication at eight different points. The third checks archived fleet evidence and pricing.
+
+```sh
+python -m evidence.19.replay cli
+python -m evidence.19.replay recovery
+python -m evidence.19.fleet.verify
+```
+
+See the [fleet trial](evidence/19/fleet/README.md) to generate new 50-aircraft cuts. The [permission and recovery tests](evidence/19/REPORT.md) explain synthetic signing, frozen goals, protection of earlier published plans and current source checks.
 
 ## Recheck a schedule independently
 

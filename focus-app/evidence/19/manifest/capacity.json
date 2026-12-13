@@ -1,0 +1,82 @@
+{
+  "candidate_id": "CND-d59fb05bb121c8e28ff3d84f68288ecb15c4a013760536850556d095fd3f3936",
+  "content_sha": "54bc36830392adbb31fd2a8eb7d482a9b95ed0f0ca4ec2d7664cb63d6ab13502",
+  "dispositions": {
+    "CONDITIONAL": 2146,
+    "DEFERRED": 5354
+  },
+  "jobs": 7500,
+  "measurements": {
+    "candidate_unsigned": {
+      "pack_ns": 636347396,
+      "packed_bytes": 3842905,
+      "packed_gzip_level6_bytes": 1512316,
+      "packed_sha": "9465dd739090fa7f17b256ea0e94457e173d1b5dfa6de271cba0539eae9f6fbc",
+      "raw_bytes": 8458238,
+      "raw_sha": "d59fb05bb121c8e28ff3d84f68288ecb15c4a013760536850556d095fd3f3936",
+      "round_trip_and_repack_exact": true,
+      "sensitivity_50_times_packed_bytes": 192145250,
+      "unpack_ns": 227077674
+    },
+    "lineage": {
+      "pack_ns": 818641918,
+      "packed_bytes": 3996774,
+      "packed_gzip_level6_bytes": 1048738,
+      "packed_sha": "41a1567e88fc80a3db7ce5052a94a4f720fa7e6093771db60e54693cf027a723",
+      "raw_bytes": 26078272,
+      "raw_sha": "253c06b29aab3fe941f3fc4ec2e363a2c149e83f8fb4b5697a2a98bf14c66237",
+      "round_trip_and_repack_exact": true,
+      "sensitivity_50_times_packed_bytes": 199838700,
+      "unpack_ns": 796146683
+    },
+    "publication": {
+      "pack_ns": 1791422100,
+      "packed_bytes": 7719935,
+      "packed_gzip_level6_bytes": 2014907,
+      "packed_sha": "51fe0f3cf58e6516f5570a9df0bc04cbc1466150836550c00072940e8d0e85d6",
+      "raw_bytes": 36631923,
+      "raw_sha": "54bc36830392adbb31fd2a8eb7d482a9b95ed0f0ca4ec2d7664cb63d6ab13502",
+      "round_trip_and_repack_exact": true,
+      "sensitivity_50_times_packed_bytes": 385996750,
+      "unpack_ns": 1132077368
+    },
+    "publication_packing_only_lineage_bytes": 14550425,
+    "selective_publication": {
+      "pack_ns": 2366038384,
+      "packed_bytes": 9110784,
+      "packed_gzip_level6_bytes": 2501452,
+      "packed_sha": "0d2c16d59b4fb1e350edabb9bbd97031dc0634ab5de20047935a79a858cf975d",
+      "restored_manifest_sha": "260af87c42e2353b87be7f990651ce2530a30eaabc7bd4be3269d2f4b9429899",
+      "restored_rows": {
+        "CommitmentResult": 0,
+        "PlanAircraftOutcome": 1,
+        "PlanAssignment": 2687,
+        "PlanCrewMember": 4017,
+        "PlanDuty": 4017,
+        "PlanJobDisposition": 7500
+      },
+      "sensitivity_50_times_packed_bytes": 455539200,
+      "synthetic_plan_id": "PLN-6b9738e6856906551905b05e423cd055249cb6ca6084c7e01eb90332e5e5ac9f",
+      "unpack_and_reconstruct_ns": 3158760925,
+      "v1_exact_restoration": true
+    },
+    "snapshot": {
+      "pack_ns": 8472370555,
+      "packed_bytes": 23991331,
+      "packed_gzip_level6_bytes": 3828101,
+      "packed_sha": "a3afab9bcfa6040cbabb1c6fa7634ae08e500f3c626b9619dcbf01f95bebedb5",
+      "raw_bytes": 114237609,
+      "raw_sha": "616d009ca2f866407384214be4b2efcc6130a6ae00367d1a1eaac4859141c835",
+      "round_trip_and_repack_exact": true,
+      "sensitivity_50_times_packed_bytes": 1199566550,
+      "unpack_ns": 7905700998
+    }
+  },
+  "platform": "Linux",
+  "process_peak_kib_including_checks": 1250044,
+  "python": "3.12.14",
+  "raw_limit_bytes": 536870912,
+  "scope": "Experimental encoding sizes for one synthetic forecast. No production decoder, publication or database benchmark.",
+  "snapshot_id": "SNP-616d009ca2f866407384214be4b2efcc6130a6ae00367d1a1eaac4859141c835",
+  "synthetic": true
+}

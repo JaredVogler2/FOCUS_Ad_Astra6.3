@@ -223,7 +223,7 @@ def test_precise_economics_reason_widens_only_one_column_and_rejects_edits(app):
 
 
 def test_commitment_upgrade_preserves_v1_and_adds_only_scoped_incumbent_access(app):
-    from focus.duration_migration import current_catalog, update_chain
+    from focus.duration_migration import update_chain
 
     shutil.copytree(ROOT / "sql/migrations", app / "sql/migrations")
     first = migrations.build_baseline(app)
@@ -236,7 +236,7 @@ def test_commitment_upgrade_preserves_v1_and_adds_only_scoped_incumbent_access(a
         manifest["roles_sha256"] == hashlib.sha256((app / "schema/roles.yaml").read_bytes()).hexdigest()
     )
     assert fifth.manifest_sha == "442f4d7122f4814baf92eeda6b4b73fb368fc4e7a89eda38c9fa6c99fd14f8fa"
-    assert current_catalog(app, first) == after
+    assert update_chain(app, first, 6)[-1][1] == after
     assert {key for key in before if before[key] != after[key]} == {"permissions", "modules"}
     assert {key for key, row in before["modules"].items() if after["modules"][key] != row} == {
         "focus.vIncumbentAtHead"
@@ -297,3 +297,42 @@ def test_validation_upgrade_only_changes_descriptions_and_preserves_prior_checks
     target = app / "sql/migrations/0006_validation_descriptions.sql"
     target.write_bytes(target.read_bytes() + b"-- drift\n")
     assert migrations.migrate(["--plan", "--version", "6"])["code"] == "MIGRATION_CHECKSUM_MISMATCH"
+
+
+def test_publication_upgrade_preserves_recognition_and_every_prior_manifest(app):
+    from focus.duration_migration import current_catalog, update_chain
+
+    shutil.copytree(ROOT / "sql/migrations", app / "sql/migrations")
+    baseline = migrations.build_baseline(app)
+    assert baseline.script == (app / "sql/migrations/0001_baseline.sql").read_bytes()
+    chain = update_chain(app, baseline, 7)
+    (prior, before), (latest, after) = chain[-2:]
+    assert prior.manifest_sha == "d955fc9a6f483d950308cc1948c9f285329030986293ee741d1e20b97a5afc82"
+    assert latest.manifest_sha == "7c56e56bcb7d0cc2c26b90e9845afffe92e1e656d2848e8aca5415750d96eb01"
+    assert json.loads(latest.manifest_bytes)["prior_manifest"] == prior.manifest_sha
+    assert current_catalog(app, baseline) == after
+    assert {k for k in before if after[k] != before[k]} == {"columns", "modules"}
+    columns = {"focus.GoalUnit.GateBasis", "gridiron.vCanonicalGoalUnit.GateBasis"}
+    assert {k for k, v in before["columns"].items() if after["columns"][k] != v} == columns
+    for key in columns:
+        assert before["columns"][key][2:4] == ["varchar", 24]
+        assert after["columns"][key][2:4] == ["varchar", 32]
+    assert {k for k, v in before["modules"].items() if after["modules"][k] != v} == {
+        "focus.usp_AcceptPlan"
+    }
+    _, alter, check, refresh, procedure, descriptions = migrations.split_on_go(latest.script)
+    ddl = (app / "sql/ddl/03_focus_control.sql").read_bytes()
+    ddl += (app / "sql/ddl/09_focus_publication.sql").read_bytes()
+    assert b"[GateBasis] varchar(32) NULL" in alter and b"[GateBasis] varchar(32) NULL" in ddl
+    assert b"already_grace_adjusted_proxy" in check and b"WITH CHECK" in check
+    assert b"sp_refreshview N'gridiron.vCanonicalGoalUnit'" in refresh
+    source = (app / "sql/programmability/03_publication.sql").read_bytes()
+    assert procedure in migrations.split_on_go(source)
+    assert b"GateBasis varchar(32)" in procedure
+    assert len(descriptions.splitlines()) == 10
+    for line in descriptions.splitlines():
+        assert line.replace(b"sp_updateextendedproperty", b"sp_addextendedproperty") in ddl
+    assert migrations.migrate(["--plan", "--version", "7"])["manifest_sha256"] == latest.manifest_sha
+    target = app / "sql/migrations/0007_publication.sql"
+    target.write_bytes(target.read_bytes() + b"-- drift\n")
+    assert migrations.migrate(["--plan", "--version", "7"])["code"] == "MIGRATION_CHECKSUM_MISMATCH"

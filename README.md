@@ -4,7 +4,7 @@ FOCUS plans aircraft final assembly across a shared workforce. A planner should 
 
 **Development checkpoint · December 13, 2026**
 
-The Python scheduler produces and checks synthetic candidates. Stages 00–18 have passed their fixture gates. The [independent validator](focus-app/evidence/18/REPORT.md) rejected all 49 deliberately altered cases. The next stage covers [publication, frozen goals and dispatch](prompts/19_PUBLICATION_AND_DISPATCH.md). The full 50-aircraft, 15-minute production cycle remains unverified.
+Stages 00–19 have passed synthetic checks. The Python scheduler [published two executable shift plans and a forecast](focus-app/evidence/19/REPORT.md) for 50 aircraft and 800 jobs. The second plan kept eight start times after a mechanic became unavailable. All three publications passed independent checks with zero violations and no required skips. Operational work continues with the [pre-shift pipeline](prompts/20_PRESHIFT_PIPELINE.md). The 375,000-job case, authorized display and 15-minute target remain unverified.
 
 [Run the application](focus-app/README.md) · [Work completed and next steps](focus-app/docs/execution/PROGRESS.md) · [Planning assumptions](focus-app/docs/execution/GOALS.md) · [Role dashboards](focus-app/docs/execution/ROLE_DASHBOARDS.md) · [Reports and workbooks](focus-app/docs/reports/README.md)
 
@@ -22,6 +22,8 @@ Each row describes a separate synthetic workload. The timing clock and the amoun
 
 | Workload | Measurement | What it established |
 | --- | --- | --- |
+| [50 aircraft, 800 jobs, publication and repair](focus-app/evidence/19/fleet/README.md) | 93.702 s and 79.702 s through verified executable publication | 105 named workers. The second cut took 167.047 s including the forecast. All 50 delivery projections priced, ten at same-model averages. Fixture sources, no web display. |
+| [One aircraft, 7,500 jobs, format experiment](focus-app/evidence/19/manifest/CAPACITY.md) | Snapshot 114.24 → 23.99 MB, forecast 36.63 → 7.72 MB | Lossless experimental packing. Even the smaller snapshot would exceed the current limit at 50 times this density. |
 | [50 aircraft, 800 jobs, three staffing scenarios](focus-app/evidence/18/fleet/README.md) | 12.140–30.371 s per cut through final validation | Twelve checks over two shifts and repeats, all 15 groups covered. Input work took 69% of total time. Eight finishes depended on a qualified substitute when a mechanic was absent. |
 | [One aircraft, 7,500 jobs, 25,874 links](focus-app/evidence/18/volume/README.md) | 107.922 s including a 1.730 s independent recheck | Rebuilding from sealed inputs took 39.752 s. Crews were assigned to 2,146 jobs, with 5,354 deferred. Completion and cost remained unknown. |
 | [50 aircraft, 800 jobs, two shifts](focus-app/evidence/17/fleet/README.md) | 15.612 and 17.046 s for shift 1, 15.915 and 14.521 s for shift 2 | Local inputs through candidate validation. Both inspector-absence runs kept all 50 delivery estimates. A mechanic absence left 42 known. [One additional qualified alternate](focus-app/evidence/17/fleet/Contingency.md) restored all 50. |
@@ -35,7 +37,7 @@ The engineering target is **900 seconds from the earlier of the first pull or da
 
 ## Try it on synthetic data
 
-Use CPython 3.12 from the repository root. The census checks the demo inputs. The worker trial builds a fresh schedule in temporary storage and writes its result to standard output.
+Use CPython 3.12 from the repository root. The census checks the demo inputs. The CLI trial builds, publishes and verifies two small plans in temporary storage. The last command checks the archived 50-aircraft evidence.
 
 ```sh
 cd focus-app
@@ -43,7 +45,8 @@ python3.12 -m venv .venv
 . .venv/bin/activate
 python -m pip install -e ".[verify,dev]" -c requirements.lock
 python -m focus.cli census --dry-run --mode fixture --scenario manufacturing_demo --cutoff 2026-10-26T10:00:00Z
-python -m evidence.15.worker_trial
+python -m evidence.19.replay cli
+python -m evidence.19.fleet.verify
 ```
 
 See the [application guide](focus-app/README.md) for Windows instructions, the demo web app, tests and database prerequisites. The web app currently shows demo publication status. Candidate generation does not authorize dispatch to crews.

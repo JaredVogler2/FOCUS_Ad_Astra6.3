@@ -104,7 +104,7 @@ DECLARE @goals nvarchar(max) = CONCAT(N'[{"GoalId":"GOAL-', @h1, N'","Team":"PRO
     N'"OriginalPersonMinutesDisplay":200,"UnitCount":1,"MembershipSha":"', @h7, N'","PayloadB64":"', @b64, N'"}]');
 DECLARE @units nvarchar(max) = CONCAT(N'[{"GoalId":"GOAL-', @h1, N'","UnitSeq":1,"UnitId":"UNIT-', @h1,
     N'","JobId":"JOB-', @h1, N'","PhaseId":"PHS-', @h1, N'","PhaseKind":"WORK","SegmentOrdinal":null,"LineNumber":1301,',
-    N'"Soi":"DEMO-ORDER01","StandardPersonMinutesDisplay":200,"GateBasis":null,"EffectiveGateDate":null,"BehindFactorDisplay":null,"RecognitionValueDisplay":null}]');
+    N'"Soi":"DEMO-ORDER01","StandardPersonMinutesDisplay":200,"GateBasis":"already_grace_adjusted_proxy","EffectiveGateDate":null,"BehindFactorDisplay":null,"RecognitionValueDisplay":null}]');
 BEGIN TRY
     EXEC focus.usp_AcceptPlan @pln, @stg, @val3, @scope, 'EXECUTABLE', @sha, 'FOCUS_PLAN_V1', 'TEST-fixture-1', 0x01,
          @h8, N'signer', 0x7B7D, '2026-10-26', 1, @goals, @units, '2026-10-26T09:50:00';
@@ -121,6 +121,8 @@ EXEC focus.usp_AcceptPlan @pln, @stg, @val3, @scope, 'EXECUTABLE', @sha, 'FOCUS_
      @h8, N'signer', 0x7B7D, '2026-10-26', 1, @goals, @units, '2026-10-26T09:50:00';            -- recovery replay
 IF (SELECT focus.ufn_Sha256Hex(Payload) FROM focus.FrozenGoal WHERE GoalId = @goal1) <> focus.ufn_Sha256Hex(@goalPayload)
     THROW 59111, 'TEST FAILED: goal payload bytes changed in transit (base64 path)', 1;
+IF NOT EXISTS (SELECT 1 FROM focus.GoalUnit WHERE GoalId = @goal1 AND GateBasis = 'already_grace_adjusted_proxy')
+    THROW 59124, 'TEST FAILED: recognition basis did not survive acceptance', 1;
 IF EXISTS (SELECT 1 FROM focus.PlanHead WHERE ScopeKey = @scope) THROW 59112, 'TEST FAILED: head moved before finalize', 1;
 PRINT 'PASS accept requires clean READBACK; exact bytes; replay; head not moved';
 

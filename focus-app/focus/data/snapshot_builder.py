@@ -67,7 +67,7 @@ class AdmissionContext:
     tz: TimezonePolicy
     cutoff: datetime
     mode: str
-    admission_revision: int = 9
+    admission_revision: int = 10
     incumbent_references: Mapping[str, str | None] = field(
         default_factory=lambda: {"EXECUTABLE": None, "FORECAST": None}
     )
@@ -121,7 +121,7 @@ def _checked_heads(heads: object) -> Mapping[str, str | None]:
 def restore_admission_inputs(ctx: AdmissionContext, manifest: Mapping) -> None:
     """Recover facts at the original cut, independently of today's accepted heads."""
     ctx.admission_revision = manifest.get("admission_revision", 1)
-    if ctx.admission_revision == 9:
+    if ctx.admission_revision in (9, 10):
         ctx.incumbent_references = _checked_heads(manifest.get("incumbent"))
 
 
@@ -136,7 +136,7 @@ class IncumbentStep:
 
 def _build_steps(ctx):
     # Replay early inventories without retroactively adding facts to their snapshots.
-    if type(ctx.admission_revision) is not int or not 1 <= ctx.admission_revision <= 9:
+    if type(ctx.admission_revision) is not int or not 1 <= ctx.admission_revision <= 10:
         raise AdmissionError("SNAPSHOT_REBUILD_MISMATCH")
     steps = dict(REGISTERED_STEPS)
     inference = ctx.captures.get("team_inference")
@@ -243,6 +243,8 @@ class Snapshot:
     # The sealed manifest contains this snapshot's SHA. Bind it only on verified
     # readback, outside the bytes it authenticates, to avoid a circular digest.
     source_manifest_sha: str | None = field(default=None, repr=False, compare=False)
+    # Publication binds this runtime grading revision separately from the planning cut.
+    grading_policy: Policy | None = field(default=None, repr=False, compare=False)
 
     @property
     def id(self) -> str:
@@ -447,17 +449,27 @@ def build_snapshot(admission: Admission, *, max_bytes: int | None = None) -> Sna
     jobs = []
     for job in sorted(census.jobs.values(), key=lambda job: job.key_bytes):
         ident = job.job_id
-        jobs.append(
-            {
-                "job_id": ident,
-                "line": job.key.line,
-                "soi": job.key.native_id,
-                "disposition": book.final(ident),
-                "reasons": book.reasons(ident),
-                "executable_only": book.reasons(ident, "executable_only"),
-                "conditional": book.reasons(ident, "conditional"),
-            }
-        )
+        row = {
+            "job_id": ident,
+            "line": job.key.line,
+            "soi": job.key.native_id,
+            "disposition": book.final(ident),
+            "reasons": book.reasons(ident),
+            "executable_only": book.reasons(ident, "executable_only"),
+            "conditional": book.reasons(ident, "conditional"),
+        }
+        if ctx.admission_revision >= 10:
+            # R02-06. Bind the master facts needed for independent stage readback.
+            # The stager has no access to the source datasets or their projections.
+            facts = ctx.job_facts[ident]
+            row.update(
+                team=job.team,
+                station=job.station,
+                earliest=facts.earliest,
+                actual_start=facts.actual_start,
+                actual_complete=facts.actual_complete,
+            )
+        jobs.append(row)
     payload = _snapshot_payload(
         {
             "schema_version": 1,
@@ -501,6 +513,7 @@ def build_snapshot(admission: Admission, *, max_bytes: int | None = None) -> Sna
         admission.gaps_summary,
         MappingProxyType(counts),
         ctx.policy,
+        grading_policy=ctx.policy_set.grading,
     )
 
 

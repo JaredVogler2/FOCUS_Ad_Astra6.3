@@ -1,0 +1,87 @@
+{
+  "cases": {
+    "fleet": {
+      "candidate_id": "CND-564970ee1071ddeb83f70fa76f039d25489d7c000addd720f3f77072f95698f4",
+      "edges": 18627,
+      "jobs": 6000,
+      "lines": 50,
+      "processes": [
+        {
+          "candidate": {
+            "cpu_ms": 2353,
+            "process_peak_kib": 426012,
+            "wall_ms": 2376
+          },
+          "index": {
+            "cpu_ms": 446,
+            "process_peak_kib": 426012,
+            "wall_ms": 446
+          },
+          "load": {
+            "cpu_ms": 18695,
+            "process_peak_kib": 426012,
+            "wall_ms": 18894
+          },
+          "validate": {
+            "cpu_ms": 1705,
+            "process_peak_kib": 426012,
+            "wall_ms": 1709
+          }
+        },
+        {
+          "candidate": {
+            "cpu_ms": 1607,
+            "process_peak_kib": 425776,
+            "wall_ms": 1627
+          },
+          "index": {
+            "cpu_ms": 287,
+            "process_peak_kib": 425776,
+            "wall_ms": 288
+          },
+          "load": {
+            "cpu_ms": 18817,
+            "process_peak_kib": 425776,
+            "wall_ms": 18988
+          },
+          "validate": {
+            "cpu_ms": 961,
+            "process_peak_kib": 425776,
+            "wall_ms": 976
+          }
+        }
+      ],
+      "profile": {
+        "baseline_tasks": 80,
+        "network": "interwoven",
+        "open_rework_percent": 100,
+        "position_weights": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "rework_tasks": 40,
+        "seed": 2601027,
+        "station_hints": [
+          "700",
+          null,
+          null,
+          null
+        ],
+        "workdays_per_position": 4
+      },
+      "raw_bytes": 82466905,
+      "reference_final_id": "VAL-b7873b8bed3360bd1a82873d20fe9f150f75f5019b10633ce0cd798d57a4664d",
+      "required_groups": 15,
+      "required_skips": 0,
+      "snapshot_id": "SNP-feece9dad2fb860669069027ac11f40a23bf8d538882c8b9c09c55cc5f9f54a2",
+      "violations": 0
+    }
+  },
+  "fixture_only": true,
+  "kind": "FINAL",
+  "platform": "Linux",
+  "purpose": "EXECUTABLE",
+  "python": "3.12.14"
+}

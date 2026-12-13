@@ -1,0 +1,32 @@
+{
+  "synthetic": true,
+  "aircraft": 9,
+  "metric": "Independent DISPATCH validation only, after construction of validation inputs",
+  "unit": "seconds",
+  "reference": "One validation call per assignment",
+  "batch": "One indexed invocation for the same assignments",
+  "equal_canonical_receipts": true,
+  "results": [
+    {
+      "actions": 1,
+      "allowed": 1,
+      "batch_seconds": "0.0162",
+      "required_skips": 0,
+      "seconds": "0.0155"
+    },
+    {
+      "actions": 7,
+      "allowed": 4,
+      "batch_seconds": "0.0182",
+      "required_skips": 0,
+      "seconds": "0.1071"
+    },
+    {
+      "actions": 50,
+      "allowed": 4,
+      "batch_seconds": "0.0877",
+      "required_skips": 0,
+      "seconds": "1.0429"
+    }
+  ]
+}

@@ -16,9 +16,17 @@ The post-review instruction to incorporate the findings is recorded in [A-13 to 
 See the [build plan](BUILD_PLAN.md) and [application setup](../../README.md).
 Read earlier statements about the pause and absence of code as the history of stage 00.
 
-### Stage 19 in progress on December 13
+### Stage 20 in progress on December 13
 
-The [role dashboard brief](ROLE_DASHBOARDS.md) adds the owner's requirements for scoped production and support queues, explanations and fast historical comparisons to the build. The [interactive preview](dashboard/README.md) passed 98 layout checks across 14 roles. The [historical query trial](dashboard/ranges/README.md) tests 375,000 synthetic jobs over four years. They are independent of the running application. Publication, recovery and dispatch checks are in progress. The operational dashboard gates still depend on observation, grading and authorization.
+Next build the [durable pre-shift pipeline](../../../prompts/20_PRESHIFT_PIPELINE.md). Use the [reviewed corrections](spec_conflicts/detail/P20.md) and the existing stage 04 leases and grants. Preserve one run per shift, derive readiness from the executable finalize instant, report the stricter cut-to-visible deadline separately and keep forecasting safe after an executable failure. No live credentials or production scheduler are configured.
+
+### Stage 19 fixture verified on December 13
+
+[Three publications](../../evidence/19/fleet/README.md) cover 50 aircraft, 800 jobs, 105 named workers and two shifts with one absence and a qualified substitute. Initial and repaired executable publications took 93.702 and 79.702 seconds including verification. All 1,416 prior segments were accounted for. Four separate dispatch checks passed. See [publication and dispatch](../../evidence/19/REPORT.md) for SQL role boundaries, recovery after eight interruptions, current source denials, signature checks and preserved goals. Two cuts on the SQL replica resolved the pending prior-plan checks from stage 18. The seventh migration verified and retried cleanly.
+
+[Capacity measurements](../../evidence/19/manifest/CAPACITY.md) show that the upper workload still exceeds the snapshot format's limit. Operational verification needs the actual production distribution of open work, tooling evidence, authorized display, source transport and cold and repeat timing.
+
+The [role dashboard brief](ROLE_DASHBOARDS.md) adds the owner's requirements for scoped production and support queues, explanations and fast historical comparisons to the build. The [interactive preview](dashboard/README.md) passed 98 layout checks across 14 roles. The [historical query trial](dashboard/ranges/README.md) tests 375,000 synthetic jobs over four years. They are independent of the running application. The web shell still fails closed pending a trusted display verification result. The operational dashboard gates still depend on observation, grading and authorization.
 
 ### Stage 18 fixture verified on December 13
 

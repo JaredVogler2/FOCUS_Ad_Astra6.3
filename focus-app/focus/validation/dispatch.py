@@ -1,5 +1,6 @@
-"""Independent proof for one accepted assignment against a newer immutable source cut."""
+"""Independent assignment proofs against an immutable source cut. No optimizer state."""
 
+from collections import defaultdict
 from dataclasses import replace
 from datetime import datetime, timedelta
 from hashlib import sha256
@@ -32,7 +33,51 @@ DISPATCH_CHECKS = (
 )
 
 
-def _authority(snapshot, inp, action, group, at, run):
+class _Batch:
+    """Bound to one call. Never accept external digests or cache a verdict.
+
+    Share scans of the exact candidate, original cut and admitted current
+    facts. Keep the requested subset of old phases and gates. Each action
+    still gets a fresh _Run, counters, independent checks and receipt.
+    """
+
+    def __init__(self, snapshot, plan, ids, inp):
+        self.hashes = _hashes(plan)
+        self.snapshot_sha = sha256(snapshot.payload.raw).hexdigest()
+        self.actions = defaultdict(list)
+        for row in plan.assignments:
+            if row.id in ids:
+                self.actions[row.id].append(row)
+        targets = {a.phase for rows in self.actions.values() for a in rows}
+        self.groups = defaultdict(list)
+        for row in plan.assignments:
+            if row.phase in targets:
+                self.groups[row.phase].append(row)
+        for group in self.groups.values():
+            group.sort(key=lambda a: a.segment)
+        wanted = {key.transport_id for key in targets}
+        self.incoming = defaultdict(list)
+        for edge in snapshot.sections["graph"].edges:
+            if edge.hard and edge.succ in wanted:
+                self.incoming[edge.succ].append(edge)
+        self.original = {}
+        self.jobs = {}
+        missing = {
+            e.pred for key in wanted for e in inp.incoming.get(key, ()) if e.pred not in inp.phases
+        }
+        missing.update(
+            e.pred for rows in self.incoming.values() for e in rows if e.pred not in inp.phases
+        )
+        for phase in snapshot.sections["phases"]:
+            if phase.key in targets:
+                self.original.setdefault(phase.key, phase)
+            if phase.id in missing:
+                self.jobs[phase.id] = phase.job
+        self.ordered = wanted.intersection(inp.order)
+        self.duties = {}
+
+
+def _authority(snapshot, inp, action, group, at, run, batch):
     current = inp.snapshot
     book = current.dispositions
     key = run.ident(action.phase)
@@ -56,7 +101,11 @@ def _authority(snapshot, inp, action, group, at, run):
     ):
         run.report("E_CAPABILITY", "NOT_EXECUTABLE_CAPABILITY", "ASSIGNMENT", action.id)
     run.counts["V1"] += len(group)
-    original = next((x for x in snapshot.sections["phases"] if x.key == action.phase), None)
+    original = (
+        batch.original.get(action.phase)
+        if batch
+        else next((x for x in snapshot.sections["phases"] if x.key == action.phase), None)
+    )
     if original is None or any(
         a.id != digest_id("ASG", (snapshot.id, key, i))
         or a.segment != i
@@ -137,7 +186,7 @@ def _failure(h, start, end):
     return "VALID"
 
 
-def _crew(snapshot, inp, action, group, at, run):
+def _crew(snapshot, inp, action, group, at, run, batch):
     current = inp.snapshot
     job = action.phase.job.id
     p = inp.phases.get(run.ident(action.phase))
@@ -258,7 +307,7 @@ def _released(inp, edge, pred, start, end):
     )
 
 
-def _dependencies(snapshot, inp, action, group, at, run):
+def _dependencies(snapshot, inp, action, group, at, run, batch):
     key = run.ident(action.phase)
     start = max(action.start, at)
     jobs, releases, seen = {action.phase.job.id}, set(), set()
@@ -266,12 +315,13 @@ def _dependencies(snapshot, inp, action, group, at, run):
     # accepted gate, including its lag, if the current graph silently drops or
     # weakens it. A new gate is checked in addition to the accepted gates.
     gates = {(e.id, e.concurrency_mode): e for e in inp.incoming.get(key, ())}
-    for edge in snapshot.sections["graph"].edges:
+    previous = batch.incoming.get(key, ()) if batch else snapshot.sections["graph"].edges
+    for edge in previous:
         if edge.hard and edge.succ == key:
             gates.setdefault((edge.id, edge.concurrency_mode), edge)
-    accepted_jobs = {}
+    accepted_jobs = batch.jobs if batch else {}
     missing = {e.pred for e in gates.values() if e.rule != "PART_RELEASE" and e.pred not in inp.phases}
-    if missing:
+    if missing and not batch:
         accepted_jobs = {p.id: p.job for p in snapshot.sections["phases"] if p.id in missing}
     pending = [key]
     while pending:
@@ -305,7 +355,7 @@ def _dependencies(snapshot, inp, action, group, at, run):
                     run.report("V2", "QA_HOLD_OPEN", "PHASE", pred.id)
             if pred.status != "COMPLETE":
                 pending.append(edge.pred)
-    if key in inp.phases and key not in inp.order:
+    if key in inp.phases and key not in (batch.ordered if batch else inp.order):
         run.report("V2", "PRECEDENCE_CYCLE", "PHASE", key)
     sections = inp.snapshot.sections
     trigger = sections["inspections"].triggers.get(action.phase.job.id)
@@ -368,16 +418,27 @@ def _reservations(inp, group, run):
         yield a
 
 
-def _duties(snapshot, inp, action, group, at, run):
-    scoped = SimpleNamespace(assignments=tuple(_reservations(inp, group, run)))
-    scratch = _Run(scoped, "DISPATCH")
-    duty = _rebuild(inp, scoped, scratch)
+def _duties(snapshot, inp, action, group, at, run, batch):
+    # Only a completed target changes the reservation exemption by action.
+    # All open targets on the same shift see the identical occupancy,
+    # including neighboring shifts and current carry-in.
+    cache = (
+        batch.duties
+        if batch and group[0].phase.job.id not in inp.snapshot.census.verified_complete
+        else {}
+    )
+    shift_id = group[0].shift_id
+    if shift_id not in cache:
+        scoped = SimpleNamespace(assignments=tuple(_reservations(inp, group, run)))
+        scratch = _Run(scoped, "DISPATCH")
+        cache[shift_id] = (_rebuild(inp, scoped, scratch), tuple(scratch.violations))
+    duty, errors = cache[shift_id]
     people = {run.person(s.person) for s in action.crew}
     selected = {a.id for a in group}
     for (person, _), row in duty.items():
         if any(item[5] in selected for item in row.items):
             people.add(person)  # including retained mechanics during inspection
-    for error in scratch.violations:
+    for error in errors:
         if (
             error.entity_id in people
             and error.detail == action.shift_id
@@ -447,6 +508,33 @@ def validate_dispatch(
     diagnostics=None,
 ) -> ValidationReceipt:
     """Check a single accepted action. The caller resolves the accepted plan and current head."""
+    return _validate_dispatch(
+        snapshot, policy, plan, assignment_id, current_snapshot, at, inp, required, diagnostics, None
+    )
+
+
+def validate_dispatch_batch(
+    snapshot, policy, plan, *, assignment_ids, current_snapshot, at: datetime, inp: ValidationInput
+):
+    """Yield proofs in request order, including refusals and unresolved targets.
+
+    The worker may assess the remainder of a team shift to rank a small
+    request. Yield receipts individually so it need retain only those asked
+    for. All shared work is recomputed from this invocation's immutable inputs.
+    """
+    keys = tuple(assignment_ids)
+    for ident in keys:
+        require_id(ident, "ASG")
+    batch = _Batch(snapshot, plan, set(keys), inp)
+    for key in keys:
+        yield _validate_dispatch(
+            snapshot, policy, plan, key, current_snapshot, at, inp, (), None, batch
+        )
+
+
+def _validate_dispatch(
+    snapshot, policy, plan, assignment_id, current_snapshot, at, inp, required, diagnostics, batch
+):
     require_id(assignment_id, "ASG")
     current = current_snapshot
     require_id(current.source_run_id, "RUN")
@@ -457,9 +545,11 @@ def validate_dispatch(
         if check not in DISPATCH_CHECKS:
             run.skipped[check] = "not implemented for dispatch"
     started = perf_counter_ns()
-    plan_hash, digest = _hashes(plan)
+    plan_hash, digest = batch.hashes if batch else _hashes(plan)
     _lineage(snapshot, policy, "EXECUTABLE", plan, run, plan_hash)
-    if sha256(snapshot.payload.raw).hexdigest() != snapshot.content_sha:
+    if (
+        batch.snapshot_sha if batch else sha256(snapshot.payload.raw).hexdigest()
+    ) != snapshot.content_sha:
         run.report("E_LINEAGE", "SNAPSHOT_HASH_MISMATCH", "PLAN", plan.id)
     if any(
         getattr(current, k) != getattr(snapshot, k) for k in ("scope", "site", "program", "namespace")
@@ -472,7 +562,11 @@ def validate_dispatch(
     if current.source_run_id == snapshot.source_run_id and current.content_sha != snapshot.content_sha:
         run.report("E_LINEAGE", "SOURCE_RUN_MISMATCH", "ASSIGNMENT", assignment_id)
 
-    actions = [a for a in plan.assignments if a.id == assignment_id]
+    actions = (
+        batch.actions.get(assignment_id, ())
+        if batch
+        else [a for a in plan.assignments if a.id == assignment_id]
+    )
     if len(actions) != 1:
         run.report(
             "E_LINEAGE",
@@ -507,8 +601,12 @@ def validate_dispatch(
         run.skipped.update({k: "current action unresolved" for k in mandatory if k != "E_LINEAGE"})
     else:
         action = actions[0]
-        group = sorted(
-            (a for a in plan.assignments if a.phase == action.phase), key=lambda a: a.segment
+        group = (
+            batch.groups[action.phase]
+            if batch
+            else sorted(
+                (a for a in plan.assignments if a.phase == action.phase), key=lambda a: a.segment
+            )
         )
         for checks, check in (
             (("V1", "V3", "V4", "E_CAPABILITY", "E_CS"), _authority),
@@ -518,7 +616,7 @@ def validate_dispatch(
         ):
             started = perf_counter_ns()
             try:
-                check(snapshot, inp, action, group, at, run)
+                check(snapshot, inp, action, group, at, run, batch)
             except Exception as exc:  # noqa: BLE001 - preserve the other independent findings
                 run.skipped.update(dict.fromkeys(checks, type(exc).__name__))
             if diagnostics is not None:

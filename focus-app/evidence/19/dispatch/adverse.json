@@ -1,0 +1,68 @@
+{
+    "after": {
+        "allowed": false,
+        "assignment_id": "ASG-c093697d2a0e43806e011633df56e114c61e4bcd180afaeead910bf418a189a1",
+        "checked_at": "2026-10-26T10:02:00Z",
+        "conflicting_receipt": null,
+        "id": "DCK-1616cd2d08c4b7f7840710f06e3becef2117c00c02b5124b0a184b741063e446",
+        "plan_id": "PLN-206e23d8b6170b8b4d818fec6585f4c301645438c13e4ac37d9017b77289625f",
+        "rank": 1,
+        "reasons": [
+            "CERT_REVOKED",
+            "CREW_INCOMPLETE"
+        ],
+        "repair_request_id": "RPR-b8740faa5dc86b343f53a62cae15bf496e0bec644a277fefc82d89246a967e3d",
+        "shift_id": "DEMO:2026-10-26:S1",
+        "source_run_id": "RUN-198d14b34d451d578b6425d565d2790edc08b200d27d5fd3bbc4691479da0e45",
+        "team": "PROD-A",
+        "validation_id": "VAL-f86b23a3dc48789f505937bf8a516a14439931dc9ab1c886618adcb8f1e33303"
+    },
+    "before": {
+        "allowed": true,
+        "assignment_id": "ASG-c093697d2a0e43806e011633df56e114c61e4bcd180afaeead910bf418a189a1",
+        "checked_at": "2026-10-26T10:00:00Z",
+        "conflicting_receipt": null,
+        "id": "DCK-74d52072c5ba44c4bcfdd94e90e54e2275a4295a71e8e7d1158686bcaecbdc30",
+        "plan_id": "PLN-206e23d8b6170b8b4d818fec6585f4c301645438c13e4ac37d9017b77289625f",
+        "rank": 1,
+        "reasons": [],
+        "repair_request_id": null,
+        "shift_id": "DEMO:2026-10-26:S1",
+        "source_run_id": "RUN-a2c7aba94d3b5aa698fd74f63a8f2cde4ff6f117d4f7565c6a303a3bfe467129",
+        "team": "PROD-A",
+        "validation_id": "VAL-4f7b9c9d7e53d2c4c85a63cce10be8ff8846262a22e69022b3d52e94e2ad2039"
+    },
+    "dependent": {
+        "allowed": false,
+        "assignment_id": "ASG-569a7a2fd705cc56f9e1b60776ec19981f54129c1a22f70d5b27c026a1463f9f",
+        "checked_at": "2026-10-26T10:05:00Z",
+        "conflicting_receipt": null,
+        "id": "DCK-c74c7eb1305b1b9c232e960c1db94129c8409fdce54d6ac09f6eb27912065df1",
+        "plan_id": "PLN-206e23d8b6170b8b4d818fec6585f4c301645438c13e4ac37d9017b77289625f",
+        "rank": 3,
+        "reasons": [
+            "ATTENDANCE_WITHDRAWN",
+            "NOT_EXECUTABLE_CAPABILITY",
+            "CS_WINDOW_CLOSED",
+            "PREDECESSOR_INCOMPLETE",
+            "CALENDAR_NOT_WORKING",
+            "NONWORKING_DAY",
+            "BEFORE_CS_EARLIEST",
+            "CERT_REVOKED",
+            "CREW_INCOMPLETE",
+            "PERSON_OVERLAP",
+            "NO_ADMITTED_WINDOW",
+            "TRANSFER_MISSING",
+            "PART_NOT_RECEIVED",
+            "SHORTAGE_REOPENED"
+        ],
+        "repair_request_id": "RPR-6138be21bdc8ef993558796d217554f272633bfa6a250b19212a276bde4925a6",
+        "shift_id": "DEMO:2026-10-26:S1",
+        "source_run_id": "RUN-cbc6156e7fd84971579f66a069a6091f60e3d88de13b97a90a887d451fa2cf3e",
+        "team": "PROD-A",
+        "validation_id": "VAL-e35665aa7f99b5ad5c7690c937026b030992eebd727582f2a72f43f01d798069"
+    },
+    "publication_after_sha256": "de609a150d6d89a1a8291a0c26a629c4a2c687698aeced9b561ed2eb583e9fe6",
+    "publication_before_sha256": "de609a150d6d89a1a8291a0c26a629c4a2c687698aeced9b561ed2eb583e9fe6",
+    "synthetic": true
+}

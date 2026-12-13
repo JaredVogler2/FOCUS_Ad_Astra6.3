@@ -14,6 +14,7 @@ from focus.data.acquisition import AcquireRequest, Dependencies, acquire_admit
 from focus.data.fixture_store import FixtureStore
 from focus.data.snapshot_store import Snapshots
 from focus.data.source_store import Sources
+from focus.data.sql import SqlConnectionFactory
 from focus.policy import load_policy_set
 from tests.support.eligibility import build_projection
 
@@ -154,3 +155,23 @@ def test_historical_cut_does_not_recompute_missing_slots(call, monkeypatch):
     assert call("job", "--job", ROOT5, exit_code=3)["code"] == "ELIGIBILITY_DEFERRED"
     result = call("person", "--person", "DEMO-A1-05")
     assert result["slots_deferred"] and result["slots"] is None
+
+
+def test_unverified_catalog_stops_sql_comparison_before_connect(monkeypatch, tmp_path, capsys):
+    cfg = load_settings(
+        {
+            "FOCUS_ROLE": "source",
+            "FOCUS_SQL_HOST": "127.0.0.1",
+            "FOCUS_SQL_PORT": "16393",
+            "FOCUS_SQL_DATABASE": "FOCUS_VERIFY",
+            "FOCUS_SQL_USER": "fixture",
+            "FOCUS_SQL_PASSWORD": "unused",
+        }
+    )
+    # An incomplete schema deployment cannot be resolved by the local catalog.
+    monkeypatch.setattr(eligibility_cli, "load_settings", lambda: replace(cfg, app_root=tmp_path))
+    monkeypatch.setattr(SqlConnectionFactory, "connect", lambda _: pytest.fail("unexpected SQL access"))
+    argv = ["eligibility", "job", "--snapshot", "SNP-" + "0" * 64, "--job", ROOT5, "--compare-sql"]
+    assert main(argv) == 3
+    result = strict_loads(capsys.readouterr().out)
+    assert result["status"] == "unavailable" and result["code"] == "SCHEMA_DRIFT"

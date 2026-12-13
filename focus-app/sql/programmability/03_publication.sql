@@ -176,7 +176,7 @@ BEGIN
            u.GateBasis, u.EffectiveGateDate, u.BehindFactorDisplay, u.RecognitionValueDisplay
     FROM OPENJSON(ISNULL(@UnitsJson, N'[]'))
          WITH (GoalId varchar(80), UnitSeq int, UnitId varchar(80), JobId varchar(80), PhaseId varchar(80), PhaseKind varchar(16),
-               SegmentOrdinal int, LineNumber int, Soi varchar(40), StandardPersonMinutesDisplay decimal(19,6), GateBasis varchar(24),
+               SegmentOrdinal int, LineNumber int, Soi varchar(40), StandardPersonMinutesDisplay decimal(19,6), GateBasis varchar(32),
                EffectiveGateDate date, BehindFactorDisplay decimal(9,6), RecognitionValueDisplay decimal(19,6)) AS u;
     IF EXISTS (SELECT 1 FROM focus.FrozenGoal AS g WHERE g.PlanId = @PlanId
                AND g.UnitCount <> (SELECT COUNT(*) FROM focus.GoalUnit AS u WHERE u.GoalId = g.GoalId))

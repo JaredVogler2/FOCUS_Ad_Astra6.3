@@ -22,12 +22,22 @@ _BASELINE = "0001_baseline.sql"
 _BASELINE_SCHEMA = "281d3f8f382113a202b88a1409f2de34842c2c32789ef589c9b4ed7e4c448bf1"
 _BASELINE_ROLES = "e7ed2e78b9d7caa36566463f3d882ff09be815d984d093b401ed3dc1541c5075"
 _COMMITMENT_ROLES = "5a57ad0fab58adefdcd6dc3e5f81a4cb285f2e218eddab5cd89a279905137edd"
-_UPGRADES = ("2", "3", "4", "5", "6")
+_UPGRADES = ("2", "3", "4", "5", "6", "7")
 _ORIGIN_NOTE = b" NULL when the previous duty''s location is unknown (travel.unknown_origin_minutes)."
 _ORIGIN_REQUIRED = b"(FromLine IS NOT NULL AND ToLine IS NOT NULL AND FromLine <> ToLine)"
 _ORIGIN_OPTIONAL = b"(ToLine IS NOT NULL AND (FromLine IS NULL OR FromLine <> ToLine))"
-# Reverse only reviewed v4 through v6 differences for the signed v1 script.
+# Reverse only reviewed v4 through v7 differences for the signed v1 script.
 _BASELINE_REVERSE = {
+    "03_focus_control": (
+        (
+            b"a finalize after it makes the plan a proposal for that shift, or the stand-in plan of record when no earlier finalized plan covers the day (D-26, R-15).",
+            b"acceptance after it makes the plan a proposal for that shift (D-26).",
+        ),
+        (
+            b"1 when the executable plan''s finalize commit (usp_FinalizePlanAcceptance, head moved) happened after TargetShiftStartUtc (late; D-26/R-15 score the shift against an earlier finalized plan covering the day, else this plan stands in). The column name is kept.",
+            b"1 when executable acceptance happened after TargetShiftStartUtc (late; D-26 scores the shift against the previous plan).",
+        ),
+    ),
     "07_focus_snapshot_economics": (
         (
             b'Term SourceReference (e.g. "airline_economic_proxy.csv sha256=<hex>; operator=<name>").',
@@ -49,6 +59,46 @@ _BASELINE_REVERSE = {
         ),
     ),
     "09_focus_publication": (
+        (
+            b"Acceptance instant (usp_AcceptPlan); not used to choose the plan of record - that is PlanHeadHistory.FinalizedAtUtc (R-15).",
+            b"Acceptance instant; compared with shift starts for the plan of record (D-26).",
+        ),
+        (
+            b"+1 per head move (each successful usp_FinalizePlanAcceptance).",
+            b"+1 per acceptance.",
+        ),
+        (
+            b"Canonical goal: units, standard effort, due ownership, frozen recognition basis, and `grading_policy_id` (the grading revision whose keys froze the recognition values; the planning revision is PublishedPlan.PolicyId).",
+            b"Canonical goal: units, standard effort, due ownership, frozen recognition basis.",
+        ),
+        (
+            b"Written in the acceptance transaction (or, for a team-shift with B0 = 0, by usp_RecordAmendment at the first amendment); never updated.",
+            b"Written in the acceptance transaction; never updated.",
+        ),
+        (
+            b"Acceptance time; for a zero-minute goal created by usp_RecordAmendment, the amendment''s ingestion time.",
+            b"Acceptance time.",
+        ),
+        (
+            b"PlanAircraftOutcome) and its CommitmentResult rows. The signer computes",
+            b"PlanAircraftOutcome). The signer computes",
+        ),
+        (
+            b"PlanAircraftOutcome) and its CommitmentResult rows. The signer compute\xe2\x80\xa6",
+            b"PlanAircraftOutcome). The signer computes it from the signed payload, \xe2\x80\xa6",
+        ),
+        (
+            b"JSON object of row counts per projection table; keys PlanAssignment, PlanCrewMember, PlanDuty, PlanJobDisposition, PlanAircraftOutcome and CommitmentResult are all required (usp_FinalizePlanAcceptance, 51617).",
+            b"JSON object of row counts per projection table.",
+        ),
+        (
+            b"Outcome of the focus.CommitmentResult row whose NewAssignmentId is this assignment: KEPT, CREW_CHANGED or MOVED for a defended commitment, OUT_OF_HORIZON for a re-planned incumbent task outside the window; NULL when no incumbent task maps to this assignment (DEFERRED, UNSAFE, COMPLETED and PERFORMED have no assignment; a MERGED piece is shown by the outcome of the earlier piece).",
+            b"KEPT, CREW_CHANGED, MOVED, DEFERRED, UNSAFE, OUT_OF_HORIZON or NULL when not defended.",
+        ),
+        (
+            b"[GateBasis] varchar(32) NULL",
+            b"[GateBasis] varchar(24) NULL",
+        ),
         (b"[CostUnknownReason] varchar(48) NULL,", b"[CostUnknownReason] varchar(32) NULL,"),
         (
             b"First cause: the line''s S07 FirstUnknownReason code (focus.SnapshotAircraftEconomics) when its economics are UNKNOWN or UNSUPPORTED, otherwise COMPLETION_UNKNOWN when only the finish is unknown.",
@@ -62,6 +112,10 @@ _BASELINE_REVERSE = {
         ),
     ),
     "03_publication": (
+        (
+            b"GateBasis varchar(32),",
+            b"GateBasis varchar(24),",
+        ),
         (
             b"-- What the scheduler reads to defend commitments and the validator reads for E_COMMITMENT: the accepted incumbent with its exact signed bytes (worker roles per schema/roles.yaml; never the web reader).",
             b"-- What the scheduler reads to defend commitments: the accepted incumbent with its exact signed bytes (pipeline role only).",

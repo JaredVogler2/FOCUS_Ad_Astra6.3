@@ -3,17 +3,20 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import timedelta
 from fractions import Fraction
 from hashlib import sha256
 from zoneinfo import ZoneInfo
 
-from focus.calendar import build_shift, site_timezone
+from focus.calendar import build_shift, shift_containing, site_timezone
 from focus.codec import canonical_chunks, content_sha256, require_hashes
 from focus.contracts.planning import FrozenGoal
+from focus.contracts.runs import DurationEstimate
 from focus.data.incumbent_lookup import IncumbentPlan
-from focus.ids import require_id
+from focus.ids import JobKey, digest_id, require_id
+from focus.simulation.pools import is_synthetic_person
 from focus.timebase import from_minute, to_minute
 from focus.validation.input import Rules
 
@@ -217,6 +220,10 @@ class ArtifactBindings:
     goal_hashes: tuple[str, ...]
     incumbent_sha: str | None = None
     stage_id: str | None = None
+    # Stage 18 artifacts are validation probes only. Publication always binds the
+    # worker and the complete set of labels and proposed goal memberships.
+    worker_run_id: str | None = None
+    labels_sha: str | None = None
 
     def __post_init__(self):
         require_id(self.candidate_id, "CND")
@@ -224,6 +231,9 @@ class ArtifactBindings:
         require_id(self.policy_id, "POL")
         if self.stage_id is not None:
             require_id(self.stage_id, "STG")
+        if self.worker_run_id is not None or self.labels_sha is not None:
+            require_id(self.worker_run_id, "WRK")
+            require_hashes(self.labels_sha, self.incumbent_sha)
         if self.incumbent_sha is not None:
             require_hashes(self.incumbent_sha)
         require_hashes(
@@ -275,3 +285,169 @@ class ArtifactBindings:
             None if incumbent is None else wire_sha(incumbent),
             stage_id,
         )
+
+
+def _basis(phase, estimates):
+    if phase.kind != "WORK":
+        return {
+            "IP_QA": "QA_POLICY_IP",
+            "FINAL_QA": "QA_POLICY_FINAL",
+            "OTHER_BUYOFF": "BUYOFF_POLICY",
+        }[phase.kind]
+    estimate = estimates[phase.job]
+    if estimate.basis == "ELAPSED_ACTIVE_EPISODES":
+        if estimate.statistic not in {"P50", "P55", "MEAN", "P75", "P90"}:
+            raise ValueError("INVALID_DURATION_STATISTIC")
+        return "REWORK_" + estimate.statistic
+    return {
+        "FLOW_CRITICAL_MINUTES": "FLOW_STANDARD",
+        "REMAINING_ELAPSED": "REMAINING_ACTUAL",
+    }[estimate.basis]
+
+
+def _prior_lines(plan, snapshot, incumbent):
+    """A discontinued job's only surviving line identity is on the accepted prior plan."""
+    missing = set()
+    for item in plan.commitment_results:
+        job = item["job"] if isinstance(item, Mapping) else item.job
+        if job not in snapshot.census.by_id:
+            missing.add(job)
+    if not missing:
+        return {}
+    prior = getattr(incumbent, "plan", incumbent)
+    if prior is None or prior.id != plan.receipt.get("incumbent_id"):
+        raise ValueError("INCUMBENT_MISMATCH")
+    result = {}
+    for row in prior.assignments:
+        if (row.line, row.soi) in snapshot.census.job_index:
+            continue
+        key = JobKey(snapshot.site, snapshot.program, row.line, row.soi, None, None, None, None)
+        job = key.id
+        if job in missing:
+            result[job] = row.line
+    if result.keys() != missing:
+        raise ValueError("INCUMBENT_LINE_MISSING")
+    return result
+
+
+def projection_labels(plan, snapshot, incumbent=None):
+    """Derive display-only fields from the admitted facts for this cut."""
+    sections = snapshot.sections
+    people = sections["workforce"].people.values()
+    support = sections["pools"].support.people
+    synthetic = {p.id for rows in (people, support) for p in rows if is_synthetic_person(p)}
+    estimates = sections["durations"].estimates
+    assigned = {a.phase for a in plan.assignments}
+    phases = {
+        p.id: {
+            "basis": _basis(p, estimates),
+            "standard_person_minutes": Fraction(p.standard_person_minutes),
+            "elapsed_minutes": p.elapsed_minutes,
+        }
+        for p in sections["phases"]
+        if p.key in assigned
+    }
+    return {
+        "jobs": {
+            ident: {
+                "line": job.key.line,
+                "soi": job.key.native_id,
+                "team": job.team,
+                "station": job.station,
+            }
+            for ident, job in snapshot.census.by_id.items()
+        },
+        "phases": phases,
+        "prior_lines": _prior_lines(plan, snapshot, incumbent),
+        "synthetic": sorted(synthetic),
+        "economics": tuple(sections["economics"][line] for line in sorted(sections["economics"])),
+        "cutoff": snapshot.cutoff,
+    }
+
+
+def worker_matches(plan, snapshot, policy, expected):
+    """Independently derive the worker's target from the physical source cutoff."""
+    receipt = plan.receipt
+    target = shift_containing(
+        to_minute(snapshot.cutoff) + policy.int("planning.cutoff_lead_minutes"),
+        snapshot.sections["calendars"].shift_policy,
+        snapshot.site,
+    )
+    return (
+        target is not None
+        and expected.worker_run_id == receipt.get("worker_run_id")
+        and receipt.get("algorithm") == "FOCUS-rich-MAX"
+        and receipt.get("version") == "1.1"
+        and receipt.get("proof") == "HEURISTIC_NO_PROOF"
+        and receipt.get("stop_reason") != "CANCELLED"
+        and receipt["planning"].get("target_shift")
+        == {"date": target.start_date, "number": target.number, "start_utc": from_minute(target.start)}
+    )
+
+
+def references_match(plan, snapshot, incumbent=None):
+    """Rebind transport IDs and composite keys to the independent source index."""
+    sections = snapshot.sections
+    phases = {p.id: p for p in sections["phases"]}
+    people = {p.key: pid for pid, p in sections["workforce"].people.items()}
+    people.update((p.key, p.id) for p in sections["pools"].support.people)
+    book = sections["pools"].book
+    pools = {p.key: p for p in book.pool_rows}
+    shifts = {shift.id for shift in sections["calendars"].shifts}
+    releases = {m.id for m in sections["graph"].release_milestones}
+    ids = set()
+    for a in plan.assignments:
+        p = phases.get(a.phase.id)
+        pool = pools.get(a.pool)
+        if (
+            p is None
+            or p.key != a.phase
+            or pool is None
+            or pool.shift_id != a.shift_id
+            or a.shift_id not in shifts
+            or a.id in ids
+            or a.id != digest_id("ASG", (snapshot.id, p.id, a.segment))
+            or any(ref not in phases and ref not in releases for ref in a.release_ids)
+        ):
+            return False
+        for seat in a.crew:
+            person = people.get(seat.person)
+            member = book.member(pool.id, person) if person else None
+            if not member or member.availability_id != seat.availability_id:
+                return False
+        statistic = None
+        if p.kind == "WORK":
+            estimate = sections["durations"].estimates.get(p.job)
+            if not isinstance(estimate, DurationEstimate):
+                return False
+            statistic = estimate.statistic_id
+        if a.duration_estimate_id != statistic:
+            return False
+        ids.add(a.id)
+    for row in plan.duties:
+        if row.person not in people or (row.assignment_id is not None and row.assignment_id not in ids):
+            return False
+        if row.shift_id not in shifts:
+            # Locked work may begin on the preceding date outside this cut's calendar.
+            shift = shift_containing(
+                to_minute(row.start), sections["calendars"].shift_policy, snapshot.site
+            )
+            if row.kind != "CARRY_IN" or row.shift_id != (shift.id if shift else "UNASSIGNED"):
+                return False
+    if not plan.receipt["assignment_commitments"].keys() <= ids:
+        return False
+    if any(
+        row.new_assignment_id is not None and row.new_assignment_id not in ids
+        for row in plan.commitment_results
+    ):
+        return False
+    prior = getattr(incumbent, "plan", incumbent)
+    if prior is not None and plan.commitment_results:
+        prior_ids = {row.assignment_id for row in prior.assignments}
+        if any(row.incumbent_assignment_id not in prior_ids for row in plan.commitment_results):
+            return False
+    return all(
+        row["job"] in snapshot.census.by_id
+        and all(pid in phases and phases[pid].job == row["job"] for pid, _ in row["deferred"])
+        for row in plan.dispositions
+    ) and all(row["line"] in sections["economics"] for row in plan.aircraft_outcomes)

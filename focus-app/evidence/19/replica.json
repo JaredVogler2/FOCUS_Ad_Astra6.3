@@ -1,0 +1,279 @@
+{
+  "accepted": [
+    {
+      "accepted_at": "2026-10-26T10:00:00Z",
+      "candidate_id": "CND-6c674e465ee2ac7f0bddd01a7191e86cc23e1c47b6c3b4f54289d2090aecac2e",
+      "content_sha": "979ee56c5669983f6d0d1e6674ce021dac844bf53fac6091a131cf6b2ff5ea5f",
+      "counts": {
+        "CommitmentResult": 0,
+        "PlanAircraftOutcome": 6,
+        "PlanAssignment": 24,
+        "PlanCrewMember": 38,
+        "PlanDuty": 41,
+        "PlanJobDisposition": 19
+      },
+      "current": true,
+      "delivery": null,
+      "detached_validation_id": "VAL-5a6145308d033cfcbe4a79ad337c6cbd967e277a9c12f5076060938380bcf775",
+      "finalized_at": "2026-10-26T10:00:00Z",
+      "goals": 3,
+      "head_version": 1,
+      "manifest_sha": "8b673126ff34661bbf673aa38aae2cdc60332012a10ea53853e73c1f8db27b44",
+      "plan_id": "PLN-870079496bd0434150ff706a26f2d91c1e393d40977a7d45f15a67abb7e127cf",
+      "purpose": "EXECUTABLE",
+      "readback_validation_id": "VAL-1468791e85b74bda6dbda189401a1bf8effc0d5c19eca5d9b573c91622829bf1",
+      "stage_id": "STG-ae97d5c2e30fa0520b6d1a876dce32d4fa049118b6729f80b0dd4d13ce3fff57",
+      "units": 20,
+      "validation_id": "VAL-c0b41bbf8dd065cf79b4cdd38a60ca94cc6c642e7a5c1f65012161c1c206274e"
+    },
+    {
+      "accepted_at": "2026-10-26T10:00:00Z",
+      "candidate_id": "CND-886fc3658a94db4709342258042aa00ebc43d2aa05d5e034f96f1fea53086c13",
+      "content_sha": "e7e8891303203f40ab6d242a943844ef52969527a7d8dd492e713be9c6039735",
+      "counts": {
+        "CommitmentResult": 0,
+        "PlanAircraftOutcome": 6,
+        "PlanAssignment": 31,
+        "PlanCrewMember": 48,
+        "PlanDuty": 52,
+        "PlanJobDisposition": 19
+      },
+      "current": true,
+      "delivery": {
+        "aircraft_observed": 6,
+        "decisions": [
+          [
+            1301,
+            "ESTABLISHED",
+            0
+          ],
+          [
+            1302,
+            "ESTABLISHED",
+            0
+          ],
+          [
+            1303,
+            "ESTABLISHED",
+            0
+          ],
+          [
+            1304,
+            "ESTABLISHED",
+            0
+          ],
+          [
+            1305,
+            "ESTABLISHED",
+            0
+          ],
+          [
+            1306,
+            "UNKNOWN",
+            0
+          ]
+        ],
+        "plan_id": "PLN-28d733b821d7ae28298722499728389e2bc4983cd957c64866b71ec480d72741",
+        "status": "RECORDED"
+      },
+      "detached_validation_id": "VAL-2f6f7531757f4e0600a5aefd63eccd4c2b129bd1e10bdc4c72855094fc5877f5",
+      "finalized_at": "2026-10-26T10:00:00Z",
+      "goals": 0,
+      "head_version": 1,
+      "manifest_sha": "f38df1c5a15c63054381883a4b109a44b55e58859b9f96d4584ca0fb48f83fd2",
+      "plan_id": "PLN-28d733b821d7ae28298722499728389e2bc4983cd957c64866b71ec480d72741",
+      "purpose": "FORECAST",
+      "readback_validation_id": "VAL-7f38cc6b44d742f38cab0717c051b914d07e634be844dbb64d5bc8f730718a23",
+      "stage_id": "STG-0f0099fbfd92073e9c8f52d13b1a8da477f8b816d0cfe9d2f81d4616f8597242",
+      "units": 0,
+      "validation_id": "VAL-c9f88bf665c8c4170f9f2651318491a293df2f259a730716535f7cc723ae3bda"
+    },
+    {
+      "accepted_at": "2026-10-26T10:00:00Z",
+      "candidate_id": "CND-267ed148f40cee4b02734d51a0d9acabdfb5d9efe12c9182e23fde11834942fd",
+      "content_sha": "1e62f550cefe03157ac2792c03f02d31740a1b7b6f1083dbe05b8b11cf52f64a",
+      "counts": {
+        "CommitmentResult": 24,
+        "PlanAircraftOutcome": 6,
+        "PlanAssignment": 24,
+        "PlanCrewMember": 38,
+        "PlanDuty": 41,
+        "PlanJobDisposition": 19
+      },
+      "current": true,
+      "delivery": null,
+      "detached_validation_id": "VAL-d59a2d2f93bc58b89319375029177ad6c763829820434cf27a00871fbb77c210",
+      "finalized_at": "2026-10-26T10:00:00Z",
+      "goals": 3,
+      "head_version": 2,
+      "manifest_sha": "015032af17b8321c64d79461cc476e8cf42d2324128d86cbc401867fc7ee2f1f",
+      "plan_id": "PLN-d6118219de1ec097c9e510ee4a3d02f577877c94f96f1318dff477c8fa52294d",
+      "purpose": "EXECUTABLE",
+      "readback_validation_id": "VAL-e88e52c755410d9a3f0123c412e82a11d224a5d9ed9fdbc85f1e9019649bf58c",
+      "stage_id": "STG-6ad468e4c1cd58f3534a53a6391612035a068163b77213d45a4f5eba689655d8",
+      "units": 20,
+      "validation_id": "VAL-db8182c9eab0e9bb7d011ac9087f6b404c038260f1230de3309a7aec84a4a4f6"
+    },
+    {
+      "accepted_at": "2026-10-26T10:00:00Z",
+      "candidate_id": "CND-dcb0a56bdc688725ce8f12955379d5860c7dd549d06fe539e25b6e3b5fbb9d2e",
+      "content_sha": "1485b6ed3fabb1468257e228493ae8d6d8227683e1cb170cf5f72e4140c2878d",
+      "counts": {
+        "CommitmentResult": 31,
+        "PlanAircraftOutcome": 6,
+        "PlanAssignment": 31,
+        "PlanCrewMember": 48,
+        "PlanDuty": 52,
+        "PlanJobDisposition": 19
+      },
+      "current": true,
+      "delivery": {
+        "aircraft_observed": 6,
+        "decisions": [
+          [
+            1301,
+            "HOLD",
+            1
+          ],
+          [
+            1302,
+            "HOLD",
+            1
+          ],
+          [
+            1303,
+            "HOLD",
+            1
+          ],
+          [
+            1304,
+            "HOLD",
+            1
+          ],
+          [
+            1305,
+            "HOLD",
+            1
+          ],
+          [
+            1306,
+            "UNKNOWN",
+            0
+          ]
+        ],
+        "plan_id": "PLN-714772eb2cc91878cc7facb21e8cccfe17a1805f5bab31aa2c55c3668042fa0e",
+        "status": "RECORDED"
+      },
+      "detached_validation_id": "VAL-750d5fc6ae570c0463cecd473d05fc7d4ed1755a22a2de4b61549e40308f9edf",
+      "finalized_at": "2026-10-26T10:00:00Z",
+      "goals": 0,
+      "head_version": 2,
+      "manifest_sha": "7d15f293312f7ce112cf39c6860a9f2df21da44d61ce1384a765ef7f4f02f04b",
+      "plan_id": "PLN-714772eb2cc91878cc7facb21e8cccfe17a1805f5bab31aa2c55c3668042fa0e",
+      "purpose": "FORECAST",
+      "readback_validation_id": "VAL-a4b317c499896c9178644c980cf7db6a8dd0fe1202ce84d16c0bec17d78dcd28",
+      "stage_id": "STG-9491b5abcd33d8aa0099af712a7e7f60c8e8cd97aabef048dd930ec3cc0c35ef",
+      "units": 0,
+      "validation_id": "VAL-8eb3bdc039a27b77eb9188288683d45c7ccc695386f2a4e8480d0c583b2260d0"
+    }
+  ],
+  "invalid_copies_rejected": [
+    {
+      "changed": "foreign_prior",
+      "code": "INCUMBENT_MISMATCH",
+      "kind": "DETACHED",
+      "purpose": "EXECUTABLE"
+    },
+    {
+      "changed": "missing_commitment",
+      "code": "COMMITMENT_RESULT_MISSING",
+      "kind": "DETACHED",
+      "purpose": "EXECUTABLE"
+    },
+    {
+      "changed": "offset",
+      "code": "COMMITMENT_OFFSET_MISMATCH",
+      "kind": "DETACHED",
+      "purpose": "EXECUTABLE"
+    },
+    {
+      "changed": "misreported_commitment",
+      "code": "COMMITMENT_MISREPORTED",
+      "kind": "DETACHED",
+      "purpose": "EXECUTABLE"
+    },
+    {
+      "changed": "foreign_prior",
+      "code": "INCUMBENT_MISMATCH",
+      "kind": "READBACK",
+      "purpose": "EXECUTABLE"
+    },
+    {
+      "changed": "missing_commitment",
+      "code": "COMMITMENT_RESULT_MISSING",
+      "kind": "READBACK",
+      "purpose": "EXECUTABLE"
+    },
+    {
+      "changed": "offset",
+      "code": "COMMITMENT_OFFSET_MISMATCH",
+      "kind": "READBACK",
+      "purpose": "EXECUTABLE"
+    },
+    {
+      "changed": "misreported_commitment",
+      "code": "COMMITMENT_MISREPORTED",
+      "kind": "READBACK",
+      "purpose": "EXECUTABLE"
+    },
+    {
+      "changed": "foreign_prior",
+      "code": "INCUMBENT_MISMATCH",
+      "kind": "DETACHED",
+      "purpose": "FORECAST"
+    },
+    {
+      "changed": "missing_commitment",
+      "code": "COMMITMENT_RESULT_MISSING",
+      "kind": "DETACHED",
+      "purpose": "FORECAST"
+    },
+    {
+      "changed": "offset",
+      "code": "COMMITMENT_OFFSET_MISMATCH",
+      "kind": "DETACHED",
+      "purpose": "FORECAST"
+    },
+    {
+      "changed": "misreported_commitment",
+      "code": "COMMITMENT_MISREPORTED",
+      "kind": "DETACHED",
+      "purpose": "FORECAST"
+    },
+    {
+      "changed": "foreign_prior",
+      "code": "INCUMBENT_MISMATCH",
+      "kind": "READBACK",
+      "purpose": "FORECAST"
+    },
+    {
+      "changed": "missing_commitment",
+      "code": "COMMITMENT_RESULT_MISSING",
+      "kind": "READBACK",
+      "purpose": "FORECAST"
+    },
+    {
+      "changed": "offset",
+      "code": "COMMITMENT_OFFSET_MISMATCH",
+      "kind": "READBACK",
+      "purpose": "FORECAST"
+    },
+    {
+      "changed": "misreported_commitment",
+      "code": "COMMITMENT_MISREPORTED",
+      "kind": "READBACK",
+      "purpose": "FORECAST"
+    }
+  ],
+  "synthetic": true
+}
