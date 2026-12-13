@@ -3,7 +3,7 @@
 from focus.codec import canonical_bytes
 from focus.data import projections
 from focus.data.sql import SqlError
-from focus.data.work_projection import job_dispositions
+from focus.data.work_projection import _reason_json, job_dispositions
 from focus.ids import digest_id
 
 REWORK = "focus.SnapshotReworkLink"
@@ -103,7 +103,7 @@ def _links(snapshot, *, ordered=False):
                 "LinkStatus": link.link_status,
                 "InjectionBasis": link.injection_basis,
                 "DefectOriginTeam": link.defect_origin_team,
-                "ReasonsJson": canonical_bytes(link.reasons).decode(),
+                "ReasonsJson": _reason_json(link.reasons),
                 "EvidenceRef": refs.get(child),
             },
         )

@@ -1,0 +1,73 @@
+{
+  "address_limit_kib": 7045120,
+  "aircraft": 50,
+  "command": "python -m focus.cli benchmark --suite production --sizes 50 --engine python --max-moves 0 --runtime-limit 7000 --out /tmp/production30full50h",
+  "fleet_counts": {
+    "aircraft": 50,
+    "all_jobs": 375000,
+    "edges": 1194604,
+    "open_jobs": 270000,
+    "people": 2886,
+    "phases": 691165,
+    "virtual_people": 90
+  },
+  "jobs": 375000,
+  "peak_rss_mb": {
+    "scheduler": 5962
+  },
+  "purposes": {
+    "EXECUTABLE": {
+      "decision_digest": "692fff30a07e3b250870821283c316936a2a7c116bfd8fa08d239550bb5f550a",
+      "inventory_complete": true,
+      "required_skips": 0,
+      "stages_ms": {
+        "acquire_admit": 2002323,
+        "assembly": 80026,
+        "delay_repair": 1399,
+        "economic_redispatch": 617962,
+        "final_validation": 106224,
+        "first_pass": 1175234,
+        "load": 1050886,
+        "neighborhoods": 0,
+        "neutral_seed": 555553,
+        "schedule": 2350264,
+        "search": 1400,
+        "sign_accept_finalize": null,
+        "solver": 0,
+        "stage_readback": null
+      },
+      "valid": true,
+      "violations": 0
+    }
+  },
+  "scope": "CLI checkpoint after executable FINAL from replayed sealed input. No forecast FINAL, publication or display claim.",
+  "source_commit": "aa2143e2b3a2918c83627514a8733504c9e66d4c",
+  "stage": "schedule_forecast",
+  "stages_ms": {
+    "acquire_admit": 2002323,
+    "admission": 316656,
+    "assembly": 80026,
+    "capture": 110112,
+    "complete": 142286,
+    "delay_repair": 1399,
+    "economic_redispatch": 617962,
+    "final_validation": 106224,
+    "first_pass": 1175234,
+    "fixture_setup": 65296,
+    "load": 1050886,
+    "neighborhoods": 0,
+    "neutral_seed": 555553,
+    "projection_rows": 185660,
+    "readback": 38270,
+    "rebuild_and_verify": 972136,
+    "schedule": 2350264,
+    "search": 1400,
+    "sign_accept_finalize": null,
+    "snapshot": 279788,
+    "solver": 0,
+    "stage_readback": null,
+    "store_snapshot": 702781,
+    "verify": 187004
+  },
+  "synthetic": true
+}

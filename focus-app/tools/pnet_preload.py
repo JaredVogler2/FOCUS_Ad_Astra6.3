@@ -12,6 +12,7 @@ from hashlib import sha256
 from pathlib import Path
 
 from focus.codec import canonical_bytes, content_sha256, strict_loads
+from focus.data.freshness import pnet_max_age_hours
 from focus.data.pnet_generation import digest, identity, instant, matches
 from focus.policy import load_policy
 from tools.pnet_export import ExportError, _check, _digest, _small, validate_export
@@ -95,7 +96,7 @@ def check(exchange: Path, *, binding_sha: str, scope: str, cutoff_utc: str, conf
             content_sha=doc["content_sha"],
             latest=instant(doc["latest_load_utc"]),
             cutoff=cutoff,
-            max_hours=policy.map("admission.max_source_age_hours")["pnet_dag"],
+            max_hours=pnet_max_age_hours(policy),
         ),
         "INVALID_SOURCE_CLOCK",
     )

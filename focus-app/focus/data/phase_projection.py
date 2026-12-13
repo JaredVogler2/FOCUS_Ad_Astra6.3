@@ -3,6 +3,7 @@
 from focus.codec import canonical_bytes
 from focus.data import projections
 from focus.data.sql import SqlError
+from focus.data.work_projection import _reason_json
 
 PHASE = "focus.SnapshotPhase"
 EDGE = "focus.SnapshotEdge"
@@ -96,8 +97,8 @@ def _phases(snapshot, *, ordered=False):
         phase = nodes[ident]
         if phase.job != previous:
             previous = phase.job
-            blocked = canonical_bytes(book.reasons(phase.job)).decode()
-            conditional = canonical_bytes(book.reasons(phase.job, "conditional")).decode()
+            blocked = _reason_json(book.reasons(phase.job))
+            conditional = _reason_json(book.reasons(phase.job, "conditional"))
         demand = phase.role_demands[0] if phase.role_demands else None
         yield (
             (phase.id,),

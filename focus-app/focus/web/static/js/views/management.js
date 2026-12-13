@@ -4,7 +4,8 @@ import {
 } from "./common.js?v=1";
 import {metrics, panel, table} from "./widgets.js?v=1";
 import {
-  aircraftLink, comparePlan, empty, factList, gapsPanel, issues, link, optional, sectionState, supplement, yesNo
+  aircraftLink, comparePlan, empty, factList, gapsPanel, issues, link, optional, projectionScope,
+  sectionState, supplement, yesNo
 } from "./fleet-widgets.js?v=1";
 
 function aircraftRow(aircraft, tr, economicsVisible) {
@@ -123,6 +124,7 @@ export async function render(host, params, api) {
     purpose && label(purpose) + " outcomes", cutoff && "Data cut " + fmtUtcAsSite(cutoff)
   ].filter(Boolean).join(" · "));
   top.append(visible ? link("Economics · USD", "economics") : el("span", "subtle", "Economics withheld"));
+  if (aircraft.length) card.append(projectionScope(visible));
   card.append(aircraft.length ? table("fleet", "Delivery forecast by aircraft line", [
     ["line", "Line"], ["model", "Model / Customer"], ["jobs", "Open jobs"], ["forecast", "Finish"],
     ["due", "Due"], ["late", "Late min"], ["state", "Cost state"], ["amount", "Controllable cost"],

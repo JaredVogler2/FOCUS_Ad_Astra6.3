@@ -6821,6 +6821,7 @@
         "evidence/30/decoder/README.md",
         "evidence/30/decoder/decoder50.py",
         "evidence/30/decoder/executable50.jsonl",
+        "evidence/30/decoder/forecast-economic50.jsonl",
         "evidence/30/decoder/forecast-neutral50.jsonl",
         "evidence/30/decoder/neutral50.jsonl",
         "evidence/30/decoder/one.jsonl",
@@ -6831,6 +6832,9 @@
         "evidence/30/exact2/compare.py",
         "evidence/30/exact3/compare.py",
         "evidence/30/exact3/results.json",
+        "evidence/30/free_geometry/README.md",
+        "evidence/30/free_geometry/compare.py",
+        "evidence/30/free_geometry/results.json",
         "evidence/30/graph/compare.py",
         "evidence/30/graph/results.json",
         "evidence/30/gzip/README.md",
@@ -6847,6 +6851,7 @@
         "evidence/30/native/SWEEP.md",
         "evidence/30/native/compare.py",
         "evidence/30/native/decoder.json",
+        "evidence/30/native/dispatch.jsonl",
         "evidence/30/native/paired30.py",
         "evidence/30/native/paired_speeds.py",
         "evidence/30/native/plans.jsonl",
@@ -6874,9 +6879,14 @@
         "evidence/30/pnet_reuse/volume.json",
         "evidence/30/pnet_reuse/volume.py",
         "evidence/30/production/50/admitted.json",
+        "evidence/30/production/50/executable.json",
         "evidence/30/production/50/python.failure.json",
         "evidence/30/production/50/python.failure.md",
         "evidence/30/production/50/replay.json",
+        "evidence/30/projection_reasons/README.md",
+        "evidence/30/projection_reasons/compare.py",
+        "evidence/30/projection_reasons/providers.json",
+        "evidence/30/projection_reasons/reasons.json",
         "evidence/30/projections/compare.py",
         "evidence/30/projections/results.json",
         "evidence/30/quality/README.md",
@@ -6922,6 +6932,17 @@
         "evidence/30/snapshot50/typed30paths.d77b36b.json",
         "evidence/30/snapshot50/typed30paths.json",
         "evidence/30/snapshot50/typed30paths.py",
+        "evidence/30/staggered/1/native.json",
+        "evidence/30/staggered/1/native.md",
+        "evidence/30/staggered/1/python.json",
+        "evidence/30/staggered/1/python.md",
+        "evidence/30/staggered/README.md",
+        "evidence/30/staggered/arrivals.json",
+        "evidence/30/staggered/inventory.py",
+        "evidence/30/staggered/reduced50.json",
+        "evidence/30/staggered/seek.log",
+        "evidence/30/staggered/seek.py",
+        "evidence/30/staggered/solve.py",
         "evidence/30/staging50/README.md",
         "evidence/30/staging50/before.jsonl",
         "evidence/30/staging50/ownerV350.py",
@@ -6992,9 +7013,11 @@
         "focus/engine/max/optimizer/orchestrator.py",
         "focus/engine/max/optimizer/slots.py",
         "focus/engine/max/optimizer/solver.py",
+        "focus/engine/max/optimizer/sweep_trial.py",
         "focus/engine/model.py",
         "focus/engine/projections.py",
         "focus/engine/schedule_cli.py",
+        "focus/frame_kernel.py",
         "focus/framing.py",
         "focus/ids.py",
         "focus/native.py",
@@ -7019,6 +7042,7 @@
         "focus/simulation/benchmark_pipeline.py",
         "focus/simulation/benchmark_receipts.py",
         "focus/simulation/budget_study.py",
+        "focus/simulation/release_window.py",
         "focus/simulation/scheduler_benchmark.py",
         "focus/timebase.py",
         "focus/validation/bindings.py",
@@ -7035,6 +7059,11 @@
         "focus/web/sim_api.py",
         "focus/web/static/css/simulation.css",
         "focus/web/static/js/simulation.js",
+        "focus/web/static/js/views/economics.js",
+        "focus/web/static/js/views/fleet-widgets.js",
+        "focus/web/static/js/views/management.js",
+        "focus/web/static/js/views/objective.js",
+        "focus/web/static/js/views/project.js",
         "focus/web/templates/landing.html",
         "focus/web/templates/simulation.html",
         "native/Cargo.lock",
@@ -7052,6 +7081,7 @@
         "tests/bench/test_receipt_schema.py",
         "tests/bench/test_regression_guard.py",
         "tests/bench/test_solver_fallback.py",
+        "tests/bench/test_staggered.py",
         "tests/bench/test_template_suite.py",
         "tests/conftest.py",
         "tests/fixtures/api_operations.json",
@@ -7059,6 +7089,7 @@
         "tests/integration/test_dense_staging.py",
         "tests/integration/test_fleet_simulation.py",
         "tests/integration/test_graph_publication.py",
+        "tests/integration/test_line_cs_release.py",
         "tests/integration/test_line_precedence_decoder.py",
         "tests/integration/test_no_artifact_decode.py",
         "tests/integration/test_performance_obligations.py",
@@ -7075,11 +7106,13 @@
         "tests/integration/test_source_run_sql.py",
         "tests/integration/validator_cases.py",
         "tests/native/__init__.py",
+        "tests/native/test_benchmark_dispatch.py",
         "tests/native/test_codec.py",
         "tests/native/test_fallback.py",
         "tests/native/test_frames.py",
         "tests/native/test_ledger.py",
         "tests/native/test_sweep.py",
+        "tests/native/test_sweep_trial.py",
         "tests/native/test_token_restore.py",
         "tests/scoring_lab/full_tiny.py",
         "tests/scoring_lab/test_experiment_admission.py",
@@ -7087,6 +7120,7 @@
         "tests/scoring_lab/test_scoring_methods.py",
         "tests/scoring_lab/test_studies.py",
         "tests/simulation_fixtures.py",
+        "tests/ui/test_management_views.py",
         "tests/ui/test_simulation.py",
         "tests/unit/test_admission_readback.py",
         "tests/unit/test_admission_reuse.py",
@@ -7106,6 +7140,7 @@
         "tests/unit/test_fixture_gzip.py",
         "tests/unit/test_fixture_page_speed.py",
         "tests/unit/test_floor_experiment.py",
+        "tests/unit/test_free_geometry.py",
         "tests/unit/test_fullscale_fixture.py",
         "tests/unit/test_hydration_pooling.py",
         "tests/unit/test_identity_time_memo.py",
@@ -7118,14 +7153,17 @@
         "tests/unit/test_pnet_generation.py",
         "tests/unit/test_preflight.py",
         "tests/unit/test_projection_memory.py",
+        "tests/unit/test_projection_reasons.py",
         "tests/unit/test_projection_rehearsal.py",
         "tests/unit/test_quality_exact.py",
         "tests/unit/test_saturated_slots.py",
         "tests/unit/test_shared_digests.py",
+        "tests/unit/test_shift_floor_seek.py",
         "tests/unit/test_slot_empty_sweep.py",
         "tests/unit/test_snapshot_projection_bulk.py",
         "tests/unit/test_snapshot_sql_insert.py",
         "tests/unit/test_stager_batches.py",
+        "tests/unit/test_staggered_fleet.py",
         "tests/unit/test_template_reuse.py",
         "tests/unit/test_typed_batches.py",
         "tools/benchmark.py",
@@ -7550,6 +7588,76 @@
           "observed": "47/47 exact V2 bytes after V3 restore. All three SHA-256 values matched, 127.938 s total elapsed.",
           "evidence": "evidence/30/restore/fleet.json",
           "pass": true
+        },
+        {
+          "case": "D-39 progress across three cuts",
+          "expected": "Known jobs only with their own CS load bounds and prior identities",
+          "observed": "214697 visible jobs on 50 lines, 141750 await load. Two later releases added 43689 and 86812 jobs.",
+          "evidence": "evidence/30/staggered/arrivals.json",
+          "pass": true
+        },
+        {
+          "case": "D-39 released work scheduling",
+          "expected": "Two independent validated plans with exact inventory and no required skips",
+          "observed": "50-line reduced 3040 jobs, both passed. One full-shaped line had 4688 jobs and two matching engine decisions.",
+          "evidence": "evidence/30/staggered/README.md",
+          "pass": true
+        },
+        {
+          "case": "D-39 boundaries and views",
+          "expected": "Reject an early start and preserve role-specific scope",
+          "observed": "28 CS boundary tests plus 4 FS tests and eight management browser checks passed.",
+          "evidence": "tests/integration/test_line_cs_release.py",
+          "pass": true
+        },
+        {
+          "case": "A146 opt-in integration",
+          "expected": "Reference parity for fixed-clock candidates and checks across both purposes",
+          "observed": "Six matching pairs, 17503 native sweeps, scoped to explicit synthetic trials.",
+          "evidence": "evidence/30/native/dispatch.jsonl",
+          "pass": true
+        },
+        {
+          "case": "Sealed executable at 375000 jobs",
+          "expected": "Inventory complete, valid and digest matches independent diagnostic",
+          "observed": "Zero violations or required skips, digest matches at 5962 MiB peak RSS.",
+          "evidence": "evidence/30/production/50/executable.json",
+          "pass": true
+        },
+        {
+          "case": "Full-scale executable budget",
+          "expected": "900 seconds through authorized display",
+          "observed": "4458.811 seconds through FINAL alone. No publication measured.",
+          "evidence": "evidence/30/production/50/executable.json",
+          "pass": false
+        },
+        {
+          "case": "Standalone dense forecast",
+          "expected": "Complete independent FINAL",
+          "observed": "Both placement passes completed, timeout at 7200 seconds before forecast FINAL.",
+          "evidence": "evidence/30/decoder/forecast-economic50.jsonl",
+          "pass": false
+        },
+        {
+          "case": "PNET source age",
+          "expected": "One policy owner for exchange and readback",
+          "observed": "197 tests passed including policy registry, preload and staged generation.",
+          "evidence": "focus/data/freshness.py",
+          "pass": true
+        },
+        {
+          "case": "Shared-shift availability",
+          "expected": "Equal results on 2000 vectors and 1000 shared-shift requests",
+          "observed": "All matched with lower median CPU on the 1000 request probe.",
+          "evidence": "evidence/30/free_geometry/README.md",
+          "pass": true
+        },
+        {
+          "case": "Empty projection reasons",
+          "expected": "Unchanged 35-table manifest",
+          "observed": "93541 rows matched. Whole-table timings mixed.",
+          "evidence": "evidence/30/projection_reasons/README.md",
+          "pass": true
         }
       ],
       "commands": [
@@ -7844,6 +7952,42 @@
         {
           "cmd": "ruff check . && python tools/check_imports.py",
           "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/native tests/bench --ignore=tests/bench/test_benchmark_display.py tests/unit/test_fullscale_fixture.py tests/integration/test_line_{precedence_decoder,cs_release}.py tests/unit/test_{dense_snapshot,dense_reader_speed,shift_floor_seek,free_geometry,projection_reasons,decoder,slot_reuse,saturated_slots,slot_empty_sweep,outgoing_transfer,import_safety,domain_purity}.py --tb=short",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/bench/test_benchmark_display.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/ui/test_management_views.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/unit/test_{policy_registry,pnet_export,pnet_generation,datasets,staggered_fleet,import_safety}.py tests/bench/test_staggered.py",
+          "exit": 0
+        },
+        {
+          "cmd": "PYTHONPATH=. python -B evidence/30/staggered/inventory.py",
+          "exit": 0
+        },
+        {
+          "cmd": "PYTHONPATH=. python -B evidence/30/staggered/solve.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m focus.cli benchmark --suite staggered --sizes 1 --engine both --solver off --max-moves 0 --out /tmp/staggered30-gate --runtime-limit 650",
+          "exit": 0
+        },
+        {
+          "cmd": "PYTHONPATH=. python -B evidence/30/native/paired30.py",
+          "exit": 0
+        },
+        {
+          "cmd": "ulimit -v 8388608 && PYTHONPATH=. timeout 7200 python -B /tmp/decoder50.py 50",
+          "exit": 124
         }
       ],
       "evidence": [
@@ -7854,10 +7998,12 @@
         "evidence/30/chunks/",
         "evidence/30/decoder/",
         "evidence/30/decoder/executable50.jsonl",
+        "evidence/30/decoder/forecast-economic50.jsonl",
         "evidence/30/decoder/forecast-neutral50.jsonl",
         "evidence/30/decoder/neutral50.jsonl",
         "evidence/30/exact/",
         "evidence/30/exact3/",
+        "evidence/30/free_geometry/",
         "evidence/30/graph/",
         "evidence/30/gzip/",
         "evidence/30/hydration/",
@@ -7865,6 +8011,7 @@
         "evidence/30/native/",
         "evidence/30/native/PLANS.md",
         "evidence/30/native/SWEEP.md",
+        "evidence/30/native/dispatch.jsonl",
         "evidence/30/outgoing/",
         "evidence/30/page_speed/",
         "evidence/30/pipeline-1/1/python.json",
@@ -7875,8 +8022,10 @@
         "evidence/30/production/5/",
         "evidence/30/production/50/",
         "evidence/30/production/50/admitted.json",
+        "evidence/30/production/50/executable.json",
         "evidence/30/production/50/replay.json",
         "evidence/30/projection/",
+        "evidence/30/projection_reasons/",
         "evidence/30/projections/",
         "evidence/30/quality/",
         "evidence/30/reader_speed/",
@@ -7892,6 +8041,7 @@
         "evidence/30/snapshot50/",
         "evidence/30/snapshot50/typed30paths.json",
         "evidence/30/sql-1.json",
+        "evidence/30/staggered/",
         "evidence/30/staging50/",
         "evidence/30/staging50/specialized.jsonl",
         "evidence/30/staging50/verified.jsonl",

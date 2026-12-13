@@ -20,6 +20,10 @@ The [later 50-aircraft CLI replay](../../evidence/30/production/50/replay.json) 
 | Promotion and remaining acquisition overhead | 39.766 |
 | Independent rebuild and verification | 972.136 |
 
+[Executable FINAL on the sealed cut](../../evidence/30/production/50/executable.json) reached **4,458.811 seconds** from first pull with a peak scheduler RSS of 5,962 MiB. This adds 1,378.128 s of scheduling after replay and 106.224 s of independent FINAL. The reported schedule interval of 2,350.264 s already includes 972.136 s of replay. The executable decision hash is identical to the [separate diagnostic](../../evidence/30/decoder/executable50.jsonl). No SQL publication or browser display is included.
+
+[Staggered arrivals](../../evidence/30/staggered/README.md) measure a different population at each cut. [Seeking past closed shifts](../../evidence/30/staggered/seek.log) and [reusing crew availability](../../evidence/30/free_geometry/README.md) reduce particular searches. [Empty projection reasons](../../evidence/30/projection_reasons/README.md) preserve the complete 35-table manifest, with mixed total timing. These changes were made after the sealed 50-aircraft test began.
+
 Local checks on [28 projection pages](../../evidence/30/page_speed/README.md) and [seven collections of JSON rows](../../evidence/30/reader_speed/README.md) measured faster readers after this full run began. The results do not establish new end-to-end times. The full replay was a local synthetic fixture run. Production SQL transfers, GitLab scheduling and the authorized display are outside its measured interval.
 
 The [50-aircraft failure receipt](../../evidence/30/production/50/python.failure.json) puts the source pull, readback and admission at 500.540 seconds before snapshot work. A later [source adapter trial](../../evidence/30/rows/README.md) measures smaller row containers and exact replay. The [optional Rust trial](NATIVE_DECISION.md) measures serialization separately from the Python scheduling engine.
@@ -61,4 +65,4 @@ The [reader](../../focus/plan_wire.py) bounds documents to 512 MiB, logical expa
 
 ## Decisions still open
 
-The reference engine is Python. Protocol 3 probes native availability and reports fallbacks. No Rust kernel has been qualified. The [search budget study](../../tools/search_budget_study.py) retains DEC-34 as an owner decision. Zero-move trials measure feasibility with economic redispatch and do not establish optimality. The [scoring lab](../../evidence/30/scoring_lab/README.md) keeps experimental rules separate from operational grades.
+The reference engine is Python. The [optional Rust kernels](NATIVE_DECISION.md#opt-in-benchmark) run only in explicitly requested synthetic benchmarks. Production qualification is outstanding. The [search budget study](../../tools/search_budget_study.py) retains DEC-34 as an owner decision. Zero-move trials measure feasibility with economic redispatch and do not establish optimality. The [scoring lab](../../evidence/30/scoring_lab/README.md) keeps experimental rules separate from operational grades.

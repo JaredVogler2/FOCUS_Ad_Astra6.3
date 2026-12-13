@@ -87,7 +87,7 @@ def write_failure(args, size, exc, target, started, policies):
         "aircraft": size,
         "seed": args.seed,
         "config": config(args, policies.planning),
-        "engine": resolve_engine(args.engine),
+        "engine": state.get("engine") or resolve_engine(args.engine),
         "policy": {p.policy_key: p.semantic_sha for p in (policies.planning, policies.grading)},
         "policy_ids": {p.policy_key: p.policy_id for p in (policies.planning, policies.grading)},
         "runtime_limit_seconds": args.runtime_limit,
@@ -103,6 +103,10 @@ def write_failure(args, size, exc, target, started, policies):
         "progress": state,
         **provenance(),
     }
+    if args.engine == "native":
+        info["engine_basis"] = (
+            "last observed worker checkpoint" if "engine" in state else "no worker dispatch confirmed"
+        )
     info["experiment"] = experiment(policies.planning, info["config"])
     target = target.with_suffix(".failure.json")
     target.parent.mkdir(parents=True, exist_ok=True)

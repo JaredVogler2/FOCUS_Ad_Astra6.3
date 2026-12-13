@@ -17,7 +17,7 @@ from binascii import hexlify
 from hashlib import sha256
 from io import BytesIO
 
-from focus import framing
+from focus import frame_kernel, framing
 from focus.codec import (
     CodecError,
     _reject_constant,
@@ -130,6 +130,15 @@ def _unpack(frame, *, window=None):
     if window is not None:
         dictionary = window.unpack(dictionary, capacity)
     _require(len(dictionary) % 32 == 0 and len(dictionary) // 32 <= capacity)
+    raw = frame_kernel.restore(dictionary, stream, expected)
+    if raw is None:
+        raw = _restore(dictionary, stream, expected)
+    _require(len(raw) == expected and sha256(raw).hexdigest().encode() == frame[5])
+    _require(zlib.compress(stream, 1) == packed)
+    return raw
+
+
+def _restore(dictionary, stream, expected):
     # Each reference expands by exactly 60 bytes. Charge the expansion
     # before writing it and require every permitted reference to be present.
     remaining, residue = divmod(expected - len(stream), 60)
@@ -156,7 +165,6 @@ def _unpack(frame, *, window=None):
         del unique
         out.write(stream[index:])
         raw = out.getvalue()
-    _require(len(raw) == expected and sha256(raw).hexdigest().encode() == frame[5])
     # Every expanded reference is a match, in first-use order, with unique
     # dictionary entries. No prefix can occur inside its 64 lowercase hex
     # digits. An extra match therefore proves a digest was illegally left
@@ -164,7 +172,6 @@ def _unpack(frame, *, window=None):
     # another block-sized dictionary and stream while the first pair is live.
     count = sum(1 for _ in _HASH.finditer(raw))
     _require(len(stream) + 60 * count == expected)
-    _require(zlib.compress(stream, 1) == packed)
     return raw
 
 

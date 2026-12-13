@@ -6,11 +6,13 @@ import os
 import re
 import subprocess
 import sys
+from contextlib import nullcontext
 from dataclasses import replace
 from pathlib import Path
 from tempfile import TemporaryDirectory, gettempdir
 from time import perf_counter_ns
 
+from focus import frame_kernel
 from focus.clock import FixedClock
 from focus.codec import canonical_bytes, strict_loads
 from focus.commands import InvalidArguments, _guard, _Parser
@@ -22,9 +24,10 @@ from focus.data.snapshot_store import Snapshots
 from focus.data.source_store import Sources
 from focus.data.sql import SqlError
 from focus.engine import benchmark as reference
-from focus.engine.max.optimizer import neighborhoods, repair
-from focus.native import resolve_engine
+from focus.engine.max.optimizer import neighborhoods, repair, sweep_trial
+from focus.native import _trial_kernel, resolve_engine
 from focus.policy import load_policy_set
+from focus.simulation import release_window
 from focus.simulation.benchmark_failures import Progress, error_code, write_failure
 from focus.simulation.benchmark_receipts import (
     PURPOSES,
@@ -46,12 +49,24 @@ def _ms(start):
     return (perf_counter_ns() - start) // 1_000_000
 
 
-def load_production_cut(root: Path, aircraft: int, seed: int, *, timings: dict, progress=None):
+def load_production_cut(
+    root: Path, aircraft: int, seed: int, *, timings: dict, progress=None, staggered=False
+):
     """Admit through normal fixture capture, then independently replay the sealed inputs."""
     from focus.data.fullscale_fixture import build_production_fixture
 
     started = perf_counter_ns()
-    fixture = build_production_fixture(aircraft, seed)
+    if staggered:
+        from focus.data.fullscale_fixture import build_staggered_fixture
+
+        fixture = build_staggered_fixture(aircraft, seed)
+        window = release_window.expected(aircraft)
+        expected = window["visible_jobs"]
+        profile = "staggered"
+    else:
+        fixture = build_production_fixture(aircraft, seed)
+        expected = aircraft * (fixture.spec.baseline_tasks + fixture.spec.rework_tasks)
+        profile = "production"
     cfg = load_settings({})
     policies = load_policy_set(cfg)
     store = FixtureStore(root / "journal")
@@ -61,10 +76,9 @@ def load_production_cut(root: Path, aircraft: int, seed: int, *, timings: dict, 
         "fixture",
         cfg.scope_key,
         fixture.cutoff,
-        f"production-{aircraft}-{seed}",
-        scenario=f"production_{aircraft}",
+        f"{profile}-{aircraft}-{seed}",
+        scenario=f"{profile}_{aircraft}",
     )
-    expected = aircraft * (fixture.spec.baseline_tasks + fixture.spec.rework_tasks)
     with TemporaryDirectory(dir=root) as folder:
         fixture.write(Path(folder) / "fixtures" / "inputs" / request.scenario)
         del fixture
@@ -100,6 +114,8 @@ def load_production_cut(root: Path, aircraft: int, seed: int, *, timings: dict, 
         or "SOURCE_ROW_INVALID" in snap.gaps_summary
     ):
         raise ValueError("PRODUCTION_REPLAY_MISMATCH")
+    if staggered:
+        release_window.reconcile(snap, window)
     timings["rebuild_and_verify"] = _ms(replay)
     return snap
 
@@ -148,19 +164,65 @@ def run_size(
     progress=None,
 ) -> dict:
     """Run in a new interpreter for an uncontaminated scheduler RSS high-water mark."""
-    if suite not in ("production", "template") or solver not in ("on", "off"):
+    if suite not in ("production", "template", "staggered") or solver not in ("on", "off"):
         raise ValueError("BENCHMARK_INVALID")
-    origin = provenance()
     backend = resolve_engine(engine)
+    kernel = _trial_kernel() if engine == "native" else None
+    with frame_kernel.enabled(kernel) if engine == "native" else nullcontext() as frames:
+        return _run_size(
+            size,
+            suite,
+            seed,
+            backend,
+            kernel,
+            frames,
+            solver,
+            max_moves,
+            max_repairs,
+            budget_seconds,
+            progress,
+        )
+
+
+def _run_size(
+    size,
+    suite,
+    seed,
+    backend,
+    kernel,
+    frames,
+    solver,
+    max_moves,
+    max_repairs,
+    budget_seconds,
+    progress,
+):
+    origin = provenance()
+    engine = backend["requested"]
+    sweeps = {}
+    overall = backend
+
+    def checkpoint():
+        if frames is None:
+            return {}
+        return {"engine": overall, "acceleration": {"frames": dict(frames), "sweeps": dict(sweeps)}}
+
     start = perf_counter_ns()
     timings = {}
     with TemporaryDirectory() as root:
         if progress:
-            progress(stage="fixture_setup")
+            progress(stage="fixture_setup", **checkpoint())
         if suite == "template":
             snapshot = load_cut(Path(root), size, seed, timings=timings, progress=progress)
         else:
-            snapshot = load_production_cut(Path(root), size, seed, timings=timings, progress=progress)
+            snapshot = load_production_cut(
+                Path(root),
+                size,
+                seed,
+                timings=timings,
+                progress=progress,
+                staggered=suite == "staggered",
+            )
     acquire_ms = _ms(start)
     plans = {}
     policy = snapshot.policy
@@ -170,25 +232,42 @@ def run_size(
     if max_repairs is None:
         max_repairs = repair.max_repairs(policy)
     if progress:
-        progress(stage="replay_verified", fleet_counts=fleet_counts(snapshot), stages_ms=timings)
+        progress(
+            stage="replay_verified",
+            fleet_counts=fleet_counts(snapshot),
+            stages_ms=timings,
+            **({"release_window": release_window.expected(size)} if suite == "staggered" else {}),
+            **checkpoint(),
+        )
     for purpose in PURPOSES:
         if progress:
             progress(stage="schedule_" + purpose.lower())
-        p = reference._schedule(
-            snapshot,
-            purpose,
-            solver == "on",
-            max_moves,
-            seed,
-            template=suite == "template",
-            budget_seconds=budget_seconds,
-            max_repairs=max_repairs,
-        )
-        _details(p, backend, timings)
+        with sweep_trial.enabled(kernel) if frames is not None else nullcontext() as trial:
+            actual = backend
+            try:
+                p = reference._schedule(
+                    snapshot,
+                    purpose,
+                    solver == "on",
+                    max_moves,
+                    seed,
+                    template=suite == "template",
+                    budget_seconds=budget_seconds,
+                    max_repairs=max_repairs,
+                )
+            finally:
+                if trial is not None:
+                    sweeps[purpose] = dict(trial.calls)
+                    if trial.calls["rust"]:
+                        actual = overall = dict(backend, available=True, used="native", reason=None)
+                    if progress:
+                        progress(stage="schedule_" + purpose.lower(), **checkpoint())
+        _details(p, actual, timings)
         plans[purpose] = p
         if progress:
             progress(
                 stage="validation_" + purpose.lower(),
+                **checkpoint(),
                 purposes={
                     purpose: {
                         "stages_ms": p["stages_ms"],
@@ -217,9 +296,9 @@ def run_size(
         "synthetic": True,
         "suite": suite,
         "seed": seed,
-        "fleet": ("scale_" if suite == "template" else "production_") + str(size),
+        "fleet": ("scale_" if suite == "template" else suite + "_") + str(size),
         **origin,
-        "engine": backend,
+        "engine": overall,
         "config": {
             "purposes": PURPOSES,
             "planning": "full",
@@ -264,6 +343,10 @@ def run_size(
         and not validity["violations"]
         and not validity["required_skips"],
     }
+    if suite == "staggered":
+        doc["release_window"] = release_window.expected(size)
+    if frames is not None:
+        doc["acceleration"] = {"frames": dict(frames), "sweeps": sweeps}
     doc["experiment"] = experiment(policy, doc["config"])
     normalized = strict_loads(canonical_bytes(doc))
     validate_receipt(normalized)
@@ -347,7 +430,9 @@ def _isolated(args, size):
 
 def _args(argv):
     parser = _Parser("benchmark")
-    parser.add_argument("--suite", choices=["template", "production", "pipeline"], required=True)
+    parser.add_argument(
+        "--suite", choices=["template", "production", "staggered", "pipeline"], required=True
+    )
     parser.add_argument("--sizes", required=True)
     parser.add_argument("--engine", choices=["python", "native", "both"])
     parser.add_argument("--solver", choices=["on", "off", "both"])

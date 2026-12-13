@@ -1,0 +1,5415 @@
+{
+  "commit": "19e73a29c6b5f83c04fddebdebc1fb4f72c824e6",
+  "cut": "2026-10-26T09:40:00Z",
+  "dirty": true,
+  "fleet": {
+    "aircraft": 50,
+    "all_jobs": 3040,
+    "edges": 10895,
+    "open_jobs": 3040,
+    "people": 912,
+    "phases": 6736,
+    "virtual_people": 90
+  },
+  "hardware": {
+    "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "packages": {
+      "Flask": "3.1.3",
+      "Jinja2": "3.1.6",
+      "MarkupSafe": "3.0.4",
+      "PyYAML": "6.0.4",
+      "Pygments": "2.21.0",
+      "Werkzeug": "3.1.9",
+      "blinker": "1.9.0",
+      "click": "8.5.1",
+      "greenlet": "3.5.6",
+      "hypothesis": "6.173.2",
+      "iniconfig": "2.3.1",
+      "itsdangerous": "2.2.0",
+      "ortools": null,
+      "packaging": "26.4",
+      "playwright": "1.66.0",
+      "pluggy": "1.7.0",
+      "pycryptodome": "4.7.0",
+      "pymssql": "2.4.7",
+      "pytest": "9.2.0",
+      "ruff": "0.17.7",
+      "sortedcontainers": "2.4.0",
+      "teradatasql": "20.0.0.76",
+      "tzdata": "2026.6",
+      "waitress": "3.0.2"
+    },
+    "packages_sha": "1a7fcbf8ea90d24dbe90bd4aaa1ce4d9aff8ecc7a57d066c1dcd0c117f9bf15d",
+    "python": "3.12.14",
+    "ram_bytes": 17179869184,
+    "ram_gb": 16,
+    "vcpu": 4
+  },
+  "inventory": {
+    "all_jobs": 3040,
+    "baseline_jobs": 2688,
+    "lines": [
+      {
+        "all_jobs": 97,
+        "baseline_jobs": 64,
+        "line": 1201,
+        "open_jobs": 97,
+        "rework_jobs": 33,
+        "stations": [
+          {
+            "all_jobs": 26,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-08",
+            "open_jobs": 26,
+            "rework_jobs": 10,
+            "station": 700
+          },
+          {
+            "all_jobs": 26,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-14",
+            "open_jobs": 26,
+            "rework_jobs": 10,
+            "station": 9901
+          },
+          {
+            "all_jobs": 26,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-20",
+            "open_jobs": 26,
+            "rework_jobs": 10,
+            "station": 9902
+          },
+          {
+            "all_jobs": 19,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-26",
+            "open_jobs": 19,
+            "rework_jobs": 3,
+            "station": 9903
+          }
+        ]
+      },
+      {
+        "all_jobs": 97,
+        "baseline_jobs": 64,
+        "line": 1202,
+        "open_jobs": 97,
+        "rework_jobs": 33,
+        "stations": [
+          {
+            "all_jobs": 26,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-08",
+            "open_jobs": 26,
+            "rework_jobs": 10,
+            "station": 700
+          },
+          {
+            "all_jobs": 26,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-14",
+            "open_jobs": 26,
+            "rework_jobs": 10,
+            "station": 9901
+          },
+          {
+            "all_jobs": 26,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-20",
+            "open_jobs": 26,
+            "rework_jobs": 10,
+            "station": 9902
+          },
+          {
+            "all_jobs": 19,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-26",
+            "open_jobs": 19,
+            "rework_jobs": 3,
+            "station": 9903
+          }
+        ]
+      },
+      {
+        "all_jobs": 94,
+        "baseline_jobs": 64,
+        "line": 1203,
+        "open_jobs": 94,
+        "rework_jobs": 30,
+        "stations": [
+          {
+            "all_jobs": 26,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-09",
+            "open_jobs": 26,
+            "rework_jobs": 10,
+            "station": 700
+          },
+          {
+            "all_jobs": 26,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-15",
+            "open_jobs": 26,
+            "rework_jobs": 10,
+            "station": 9901
+          },
+          {
+            "all_jobs": 26,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-21",
+            "open_jobs": 26,
+            "rework_jobs": 10,
+            "station": 9902
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-27",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9903
+          }
+        ]
+      },
+      {
+        "all_jobs": 92,
+        "baseline_jobs": 64,
+        "line": 1204,
+        "open_jobs": 92,
+        "rework_jobs": 28,
+        "stations": [
+          {
+            "all_jobs": 26,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-12",
+            "open_jobs": 26,
+            "rework_jobs": 10,
+            "station": 700
+          },
+          {
+            "all_jobs": 26,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-16",
+            "open_jobs": 26,
+            "rework_jobs": 10,
+            "station": 9901
+          },
+          {
+            "all_jobs": 24,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-22",
+            "open_jobs": 24,
+            "rework_jobs": 8,
+            "station": 9902
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-28",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9903
+          }
+        ]
+      },
+      {
+        "all_jobs": 92,
+        "baseline_jobs": 64,
+        "line": 1205,
+        "open_jobs": 92,
+        "rework_jobs": 28,
+        "stations": [
+          {
+            "all_jobs": 26,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-12",
+            "open_jobs": 26,
+            "rework_jobs": 10,
+            "station": 700
+          },
+          {
+            "all_jobs": 26,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-16",
+            "open_jobs": 26,
+            "rework_jobs": 10,
+            "station": 9901
+          },
+          {
+            "all_jobs": 24,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-22",
+            "open_jobs": 24,
+            "rework_jobs": 8,
+            "station": 9902
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-28",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9903
+          }
+        ]
+      },
+      {
+        "all_jobs": 90,
+        "baseline_jobs": 64,
+        "line": 1206,
+        "open_jobs": 90,
+        "rework_jobs": 26,
+        "stations": [
+          {
+            "all_jobs": 26,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-13",
+            "open_jobs": 26,
+            "rework_jobs": 10,
+            "station": 700
+          },
+          {
+            "all_jobs": 26,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-19",
+            "open_jobs": 26,
+            "rework_jobs": 10,
+            "station": 9901
+          },
+          {
+            "all_jobs": 22,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-23",
+            "open_jobs": 22,
+            "rework_jobs": 6,
+            "station": 9902
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-29",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9903
+          }
+        ]
+      },
+      {
+        "all_jobs": 87,
+        "baseline_jobs": 64,
+        "line": 1207,
+        "open_jobs": 87,
+        "rework_jobs": 23,
+        "stations": [
+          {
+            "all_jobs": 26,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-14",
+            "open_jobs": 26,
+            "rework_jobs": 10,
+            "station": 700
+          },
+          {
+            "all_jobs": 26,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-20",
+            "open_jobs": 26,
+            "rework_jobs": 10,
+            "station": 9901
+          },
+          {
+            "all_jobs": 19,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-26",
+            "open_jobs": 19,
+            "rework_jobs": 3,
+            "station": 9902
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-30",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9903
+          }
+        ]
+      },
+      {
+        "all_jobs": 87,
+        "baseline_jobs": 64,
+        "line": 1208,
+        "open_jobs": 87,
+        "rework_jobs": 23,
+        "stations": [
+          {
+            "all_jobs": 26,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-14",
+            "open_jobs": 26,
+            "rework_jobs": 10,
+            "station": 700
+          },
+          {
+            "all_jobs": 26,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-20",
+            "open_jobs": 26,
+            "rework_jobs": 10,
+            "station": 9901
+          },
+          {
+            "all_jobs": 19,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-26",
+            "open_jobs": 19,
+            "rework_jobs": 3,
+            "station": 9902
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-30",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9903
+          }
+        ]
+      },
+      {
+        "all_jobs": 84,
+        "baseline_jobs": 64,
+        "line": 1209,
+        "open_jobs": 84,
+        "rework_jobs": 20,
+        "stations": [
+          {
+            "all_jobs": 26,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-15",
+            "open_jobs": 26,
+            "rework_jobs": 10,
+            "station": 700
+          },
+          {
+            "all_jobs": 26,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-21",
+            "open_jobs": 26,
+            "rework_jobs": 10,
+            "station": 9901
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-27",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9902
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-02",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9903
+          }
+        ]
+      },
+      {
+        "all_jobs": 82,
+        "baseline_jobs": 64,
+        "line": 1210,
+        "open_jobs": 82,
+        "rework_jobs": 18,
+        "stations": [
+          {
+            "all_jobs": 26,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-16",
+            "open_jobs": 26,
+            "rework_jobs": 10,
+            "station": 700
+          },
+          {
+            "all_jobs": 24,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-22",
+            "open_jobs": 24,
+            "rework_jobs": 8,
+            "station": 9901
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-28",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9902
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-03",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9903
+          }
+        ]
+      },
+      {
+        "all_jobs": 82,
+        "baseline_jobs": 64,
+        "line": 1211,
+        "open_jobs": 82,
+        "rework_jobs": 18,
+        "stations": [
+          {
+            "all_jobs": 26,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-16",
+            "open_jobs": 26,
+            "rework_jobs": 10,
+            "station": 700
+          },
+          {
+            "all_jobs": 24,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-22",
+            "open_jobs": 24,
+            "rework_jobs": 8,
+            "station": 9901
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-28",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9902
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-03",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9903
+          }
+        ]
+      },
+      {
+        "all_jobs": 80,
+        "baseline_jobs": 64,
+        "line": 1212,
+        "open_jobs": 80,
+        "rework_jobs": 16,
+        "stations": [
+          {
+            "all_jobs": 26,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-19",
+            "open_jobs": 26,
+            "rework_jobs": 10,
+            "station": 700
+          },
+          {
+            "all_jobs": 22,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-23",
+            "open_jobs": 22,
+            "rework_jobs": 6,
+            "station": 9901
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-29",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9902
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-04",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9903
+          }
+        ]
+      },
+      {
+        "all_jobs": 77,
+        "baseline_jobs": 64,
+        "line": 1213,
+        "open_jobs": 77,
+        "rework_jobs": 13,
+        "stations": [
+          {
+            "all_jobs": 26,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-20",
+            "open_jobs": 26,
+            "rework_jobs": 10,
+            "station": 700
+          },
+          {
+            "all_jobs": 19,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-26",
+            "open_jobs": 19,
+            "rework_jobs": 3,
+            "station": 9901
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-30",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9902
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-05",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9903
+          }
+        ]
+      },
+      {
+        "all_jobs": 74,
+        "baseline_jobs": 64,
+        "line": 1214,
+        "open_jobs": 74,
+        "rework_jobs": 10,
+        "stations": [
+          {
+            "all_jobs": 26,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-21",
+            "open_jobs": 26,
+            "rework_jobs": 10,
+            "station": 700
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-27",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9901
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-02",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9902
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-06",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9903
+          }
+        ]
+      },
+      {
+        "all_jobs": 74,
+        "baseline_jobs": 64,
+        "line": 1215,
+        "open_jobs": 74,
+        "rework_jobs": 10,
+        "stations": [
+          {
+            "all_jobs": 26,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-21",
+            "open_jobs": 26,
+            "rework_jobs": 10,
+            "station": 700
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-27",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9901
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-02",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9902
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-06",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9903
+          }
+        ]
+      },
+      {
+        "all_jobs": 72,
+        "baseline_jobs": 64,
+        "line": 1216,
+        "open_jobs": 72,
+        "rework_jobs": 8,
+        "stations": [
+          {
+            "all_jobs": 24,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-22",
+            "open_jobs": 24,
+            "rework_jobs": 8,
+            "station": 700
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-28",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9901
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-03",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9902
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-09",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9903
+          }
+        ]
+      },
+      {
+        "all_jobs": 70,
+        "baseline_jobs": 64,
+        "line": 1217,
+        "open_jobs": 70,
+        "rework_jobs": 6,
+        "stations": [
+          {
+            "all_jobs": 22,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-23",
+            "open_jobs": 22,
+            "rework_jobs": 6,
+            "station": 700
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-29",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9901
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-04",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9902
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-10",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9903
+          }
+        ]
+      },
+      {
+        "all_jobs": 70,
+        "baseline_jobs": 64,
+        "line": 1218,
+        "open_jobs": 70,
+        "rework_jobs": 6,
+        "stations": [
+          {
+            "all_jobs": 22,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-23",
+            "open_jobs": 22,
+            "rework_jobs": 6,
+            "station": 700
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-29",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9901
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-04",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9902
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-10",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9903
+          }
+        ]
+      },
+      {
+        "all_jobs": 67,
+        "baseline_jobs": 64,
+        "line": 1219,
+        "open_jobs": 67,
+        "rework_jobs": 3,
+        "stations": [
+          {
+            "all_jobs": 19,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-26",
+            "open_jobs": 19,
+            "rework_jobs": 3,
+            "station": 700
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-30",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9901
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-05",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9902
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-11",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9903
+          }
+        ]
+      },
+      {
+        "all_jobs": 64,
+        "baseline_jobs": 64,
+        "line": 1220,
+        "open_jobs": 64,
+        "rework_jobs": 0,
+        "stations": [
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-27",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 700
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-02",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9901
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-06",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9902
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-12",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9903
+          }
+        ]
+      },
+      {
+        "all_jobs": 64,
+        "baseline_jobs": 64,
+        "line": 1221,
+        "open_jobs": 64,
+        "rework_jobs": 0,
+        "stations": [
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-27",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 700
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-02",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9901
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-06",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9902
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-12",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9903
+          }
+        ]
+      },
+      {
+        "all_jobs": 64,
+        "baseline_jobs": 64,
+        "line": 1222,
+        "open_jobs": 64,
+        "rework_jobs": 0,
+        "stations": [
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-28",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 700
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-03",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9901
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-09",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9902
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-13",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9903
+          }
+        ]
+      },
+      {
+        "all_jobs": 64,
+        "baseline_jobs": 64,
+        "line": 1223,
+        "open_jobs": 64,
+        "rework_jobs": 0,
+        "stations": [
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-29",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 700
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-04",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9901
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-10",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9902
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-16",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9903
+          }
+        ]
+      },
+      {
+        "all_jobs": 64,
+        "baseline_jobs": 64,
+        "line": 1224,
+        "open_jobs": 64,
+        "rework_jobs": 0,
+        "stations": [
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-29",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 700
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-04",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9901
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-10",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9902
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-16",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9903
+          }
+        ]
+      },
+      {
+        "all_jobs": 64,
+        "baseline_jobs": 64,
+        "line": 1225,
+        "open_jobs": 64,
+        "rework_jobs": 0,
+        "stations": [
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-10-30",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 700
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-05",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9901
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-11",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9902
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-17",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9903
+          }
+        ]
+      },
+      {
+        "all_jobs": 64,
+        "baseline_jobs": 64,
+        "line": 1226,
+        "open_jobs": 64,
+        "rework_jobs": 0,
+        "stations": [
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-02",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 700
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-06",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9901
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-12",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9902
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-18",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9903
+          }
+        ]
+      },
+      {
+        "all_jobs": 64,
+        "baseline_jobs": 64,
+        "line": 1227,
+        "open_jobs": 64,
+        "rework_jobs": 0,
+        "stations": [
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-03",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 700
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-09",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9901
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-13",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9902
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-19",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9903
+          }
+        ]
+      },
+      {
+        "all_jobs": 64,
+        "baseline_jobs": 64,
+        "line": 1228,
+        "open_jobs": 64,
+        "rework_jobs": 0,
+        "stations": [
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-03",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 700
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-09",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9901
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-13",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9902
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-19",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9903
+          }
+        ]
+      },
+      {
+        "all_jobs": 64,
+        "baseline_jobs": 64,
+        "line": 1229,
+        "open_jobs": 64,
+        "rework_jobs": 0,
+        "stations": [
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-04",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 700
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-10",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9901
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-16",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9902
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-20",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9903
+          }
+        ]
+      },
+      {
+        "all_jobs": 64,
+        "baseline_jobs": 64,
+        "line": 1230,
+        "open_jobs": 64,
+        "rework_jobs": 0,
+        "stations": [
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-05",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 700
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-11",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9901
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-17",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9902
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-23",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9903
+          }
+        ]
+      },
+      {
+        "all_jobs": 64,
+        "baseline_jobs": 64,
+        "line": 1231,
+        "open_jobs": 64,
+        "rework_jobs": 0,
+        "stations": [
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-05",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 700
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-11",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9901
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-17",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9902
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-23",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9903
+          }
+        ]
+      },
+      {
+        "all_jobs": 64,
+        "baseline_jobs": 64,
+        "line": 1232,
+        "open_jobs": 64,
+        "rework_jobs": 0,
+        "stations": [
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-06",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 700
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-12",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9901
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-18",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9902
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-24",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9903
+          }
+        ]
+      },
+      {
+        "all_jobs": 64,
+        "baseline_jobs": 64,
+        "line": 1233,
+        "open_jobs": 64,
+        "rework_jobs": 0,
+        "stations": [
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-09",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 700
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-13",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9901
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-19",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9902
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-25",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9903
+          }
+        ]
+      },
+      {
+        "all_jobs": 64,
+        "baseline_jobs": 64,
+        "line": 1234,
+        "open_jobs": 64,
+        "rework_jobs": 0,
+        "stations": [
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-09",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 700
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-13",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9901
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-19",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9902
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-25",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9903
+          }
+        ]
+      },
+      {
+        "all_jobs": 48,
+        "baseline_jobs": 48,
+        "line": 1235,
+        "open_jobs": 48,
+        "rework_jobs": 0,
+        "stations": [
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-10",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 700
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-16",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9901
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-20",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9902
+          },
+          {
+            "all_jobs": 0,
+            "baseline_jobs": 0,
+            "load_date": "2026-11-26",
+            "open_jobs": 0,
+            "rework_jobs": 0,
+            "station": 9903
+          }
+        ]
+      },
+      {
+        "all_jobs": 48,
+        "baseline_jobs": 48,
+        "line": 1236,
+        "open_jobs": 48,
+        "rework_jobs": 0,
+        "stations": [
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-11",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 700
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-17",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9901
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-23",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9902
+          },
+          {
+            "all_jobs": 0,
+            "baseline_jobs": 0,
+            "load_date": "2026-11-27",
+            "open_jobs": 0,
+            "rework_jobs": 0,
+            "station": 9903
+          }
+        ]
+      },
+      {
+        "all_jobs": 48,
+        "baseline_jobs": 48,
+        "line": 1237,
+        "open_jobs": 48,
+        "rework_jobs": 0,
+        "stations": [
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-11",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 700
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-17",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9901
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-23",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9902
+          },
+          {
+            "all_jobs": 0,
+            "baseline_jobs": 0,
+            "load_date": "2026-11-27",
+            "open_jobs": 0,
+            "rework_jobs": 0,
+            "station": 9903
+          }
+        ]
+      },
+      {
+        "all_jobs": 48,
+        "baseline_jobs": 48,
+        "line": 1238,
+        "open_jobs": 48,
+        "rework_jobs": 0,
+        "stations": [
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-12",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 700
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-18",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9901
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-24",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9902
+          },
+          {
+            "all_jobs": 0,
+            "baseline_jobs": 0,
+            "load_date": "2026-11-30",
+            "open_jobs": 0,
+            "rework_jobs": 0,
+            "station": 9903
+          }
+        ]
+      },
+      {
+        "all_jobs": 48,
+        "baseline_jobs": 48,
+        "line": 1239,
+        "open_jobs": 48,
+        "rework_jobs": 0,
+        "stations": [
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-13",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 700
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-19",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9901
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-25",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9902
+          },
+          {
+            "all_jobs": 0,
+            "baseline_jobs": 0,
+            "load_date": "2026-12-01",
+            "open_jobs": 0,
+            "rework_jobs": 0,
+            "station": 9903
+          }
+        ]
+      },
+      {
+        "all_jobs": 32,
+        "baseline_jobs": 32,
+        "line": 1240,
+        "open_jobs": 32,
+        "rework_jobs": 0,
+        "stations": [
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-16",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 700
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-20",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9901
+          },
+          {
+            "all_jobs": 0,
+            "baseline_jobs": 0,
+            "load_date": "2026-11-26",
+            "open_jobs": 0,
+            "rework_jobs": 0,
+            "station": 9902
+          },
+          {
+            "all_jobs": 0,
+            "baseline_jobs": 0,
+            "load_date": "2026-12-02",
+            "open_jobs": 0,
+            "rework_jobs": 0,
+            "station": 9903
+          }
+        ]
+      },
+      {
+        "all_jobs": 32,
+        "baseline_jobs": 32,
+        "line": 1241,
+        "open_jobs": 32,
+        "rework_jobs": 0,
+        "stations": [
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-16",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 700
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-20",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9901
+          },
+          {
+            "all_jobs": 0,
+            "baseline_jobs": 0,
+            "load_date": "2026-11-26",
+            "open_jobs": 0,
+            "rework_jobs": 0,
+            "station": 9902
+          },
+          {
+            "all_jobs": 0,
+            "baseline_jobs": 0,
+            "load_date": "2026-12-02",
+            "open_jobs": 0,
+            "rework_jobs": 0,
+            "station": 9903
+          }
+        ]
+      },
+      {
+        "all_jobs": 32,
+        "baseline_jobs": 32,
+        "line": 1242,
+        "open_jobs": 32,
+        "rework_jobs": 0,
+        "stations": [
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-17",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 700
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-23",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9901
+          },
+          {
+            "all_jobs": 0,
+            "baseline_jobs": 0,
+            "load_date": "2026-11-27",
+            "open_jobs": 0,
+            "rework_jobs": 0,
+            "station": 9902
+          },
+          {
+            "all_jobs": 0,
+            "baseline_jobs": 0,
+            "load_date": "2026-12-03",
+            "open_jobs": 0,
+            "rework_jobs": 0,
+            "station": 9903
+          }
+        ]
+      },
+      {
+        "all_jobs": 32,
+        "baseline_jobs": 32,
+        "line": 1243,
+        "open_jobs": 32,
+        "rework_jobs": 0,
+        "stations": [
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-18",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 700
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-24",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9901
+          },
+          {
+            "all_jobs": 0,
+            "baseline_jobs": 0,
+            "load_date": "2026-11-30",
+            "open_jobs": 0,
+            "rework_jobs": 0,
+            "station": 9902
+          },
+          {
+            "all_jobs": 0,
+            "baseline_jobs": 0,
+            "load_date": "2026-12-04",
+            "open_jobs": 0,
+            "rework_jobs": 0,
+            "station": 9903
+          }
+        ]
+      },
+      {
+        "all_jobs": 32,
+        "baseline_jobs": 32,
+        "line": 1244,
+        "open_jobs": 32,
+        "rework_jobs": 0,
+        "stations": [
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-18",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 700
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-24",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9901
+          },
+          {
+            "all_jobs": 0,
+            "baseline_jobs": 0,
+            "load_date": "2026-11-30",
+            "open_jobs": 0,
+            "rework_jobs": 0,
+            "station": 9902
+          },
+          {
+            "all_jobs": 0,
+            "baseline_jobs": 0,
+            "load_date": "2026-12-04",
+            "open_jobs": 0,
+            "rework_jobs": 0,
+            "station": 9903
+          }
+        ]
+      },
+      {
+        "all_jobs": 32,
+        "baseline_jobs": 32,
+        "line": 1245,
+        "open_jobs": 32,
+        "rework_jobs": 0,
+        "stations": [
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-19",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 700
+          },
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-25",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 9901
+          },
+          {
+            "all_jobs": 0,
+            "baseline_jobs": 0,
+            "load_date": "2026-12-01",
+            "open_jobs": 0,
+            "rework_jobs": 0,
+            "station": 9902
+          },
+          {
+            "all_jobs": 0,
+            "baseline_jobs": 0,
+            "load_date": "2026-12-07",
+            "open_jobs": 0,
+            "rework_jobs": 0,
+            "station": 9903
+          }
+        ]
+      },
+      {
+        "all_jobs": 16,
+        "baseline_jobs": 16,
+        "line": 1246,
+        "open_jobs": 16,
+        "rework_jobs": 0,
+        "stations": [
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-20",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 700
+          },
+          {
+            "all_jobs": 0,
+            "baseline_jobs": 0,
+            "load_date": "2026-11-26",
+            "open_jobs": 0,
+            "rework_jobs": 0,
+            "station": 9901
+          },
+          {
+            "all_jobs": 0,
+            "baseline_jobs": 0,
+            "load_date": "2026-12-02",
+            "open_jobs": 0,
+            "rework_jobs": 0,
+            "station": 9902
+          },
+          {
+            "all_jobs": 0,
+            "baseline_jobs": 0,
+            "load_date": "2026-12-08",
+            "open_jobs": 0,
+            "rework_jobs": 0,
+            "station": 9903
+          }
+        ]
+      },
+      {
+        "all_jobs": 16,
+        "baseline_jobs": 16,
+        "line": 1247,
+        "open_jobs": 16,
+        "rework_jobs": 0,
+        "stations": [
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-20",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 700
+          },
+          {
+            "all_jobs": 0,
+            "baseline_jobs": 0,
+            "load_date": "2026-11-26",
+            "open_jobs": 0,
+            "rework_jobs": 0,
+            "station": 9901
+          },
+          {
+            "all_jobs": 0,
+            "baseline_jobs": 0,
+            "load_date": "2026-12-02",
+            "open_jobs": 0,
+            "rework_jobs": 0,
+            "station": 9902
+          },
+          {
+            "all_jobs": 0,
+            "baseline_jobs": 0,
+            "load_date": "2026-12-08",
+            "open_jobs": 0,
+            "rework_jobs": 0,
+            "station": 9903
+          }
+        ]
+      },
+      {
+        "all_jobs": 16,
+        "baseline_jobs": 16,
+        "line": 1248,
+        "open_jobs": 16,
+        "rework_jobs": 0,
+        "stations": [
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-23",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 700
+          },
+          {
+            "all_jobs": 0,
+            "baseline_jobs": 0,
+            "load_date": "2026-11-27",
+            "open_jobs": 0,
+            "rework_jobs": 0,
+            "station": 9901
+          },
+          {
+            "all_jobs": 0,
+            "baseline_jobs": 0,
+            "load_date": "2026-12-03",
+            "open_jobs": 0,
+            "rework_jobs": 0,
+            "station": 9902
+          },
+          {
+            "all_jobs": 0,
+            "baseline_jobs": 0,
+            "load_date": "2026-12-09",
+            "open_jobs": 0,
+            "rework_jobs": 0,
+            "station": 9903
+          }
+        ]
+      },
+      {
+        "all_jobs": 16,
+        "baseline_jobs": 16,
+        "line": 1249,
+        "open_jobs": 16,
+        "rework_jobs": 0,
+        "stations": [
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-24",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 700
+          },
+          {
+            "all_jobs": 0,
+            "baseline_jobs": 0,
+            "load_date": "2026-11-30",
+            "open_jobs": 0,
+            "rework_jobs": 0,
+            "station": 9901
+          },
+          {
+            "all_jobs": 0,
+            "baseline_jobs": 0,
+            "load_date": "2026-12-04",
+            "open_jobs": 0,
+            "rework_jobs": 0,
+            "station": 9902
+          },
+          {
+            "all_jobs": 0,
+            "baseline_jobs": 0,
+            "load_date": "2026-12-10",
+            "open_jobs": 0,
+            "rework_jobs": 0,
+            "station": 9903
+          }
+        ]
+      },
+      {
+        "all_jobs": 16,
+        "baseline_jobs": 16,
+        "line": 1250,
+        "open_jobs": 16,
+        "rework_jobs": 0,
+        "stations": [
+          {
+            "all_jobs": 16,
+            "baseline_jobs": 16,
+            "load_date": "2026-11-25",
+            "open_jobs": 16,
+            "rework_jobs": 0,
+            "station": 700
+          },
+          {
+            "all_jobs": 0,
+            "baseline_jobs": 0,
+            "load_date": "2026-12-01",
+            "open_jobs": 0,
+            "rework_jobs": 0,
+            "station": 9901
+          },
+          {
+            "all_jobs": 0,
+            "baseline_jobs": 0,
+            "load_date": "2026-12-07",
+            "open_jobs": 0,
+            "rework_jobs": 0,
+            "station": 9902
+          },
+          {
+            "all_jobs": 0,
+            "baseline_jobs": 0,
+            "load_date": "2026-12-11",
+            "open_jobs": 0,
+            "rework_jobs": 0,
+            "station": 9903
+          }
+        ]
+      }
+    ],
+    "open_jobs": 3040,
+    "rework_jobs": 352,
+    "visible_aircraft": 50
+  },
+  "peak_rss_kib": 796124,
+  "plans": {
+    "EXECUTABLE": {
+      "reference_plan_receipt": {
+        "accepted_moves": 0,
+        "algorithm": "FOCUS-rich-MAX",
+        "assembly_ms": 774,
+        "assignments": 3087,
+        "baseline_comparison": {
+          "baseline_costs": {
+            "conditional_lines": [],
+            "controllable_known_cents": {
+              "den": 1,
+              "num": 0
+            },
+            "known_lines": [
+              1205,
+              1210,
+              1215,
+              1220,
+              1225,
+              1230,
+              1235,
+              1240,
+              1241,
+              1242,
+              1243,
+              1244,
+              1245,
+              1247,
+              1249,
+              1250
+            ],
+            "unavoidable_known_cents": {
+              "den": 1,
+              "num": 0
+            },
+            "unknown_by_reason": {
+              "COMPLETION_UNKNOWN": 34
+            },
+            "unknown_lines": [
+              1201,
+              1202,
+              1203,
+              1204,
+              1206,
+              1207,
+              1208,
+              1209,
+              1211,
+              1212,
+              1213,
+              1214,
+              1216,
+              1217,
+              1218,
+              1219,
+              1221,
+              1222,
+              1223,
+              1224,
+              1226,
+              1227,
+              1228,
+              1229,
+              1231,
+              1232,
+              1233,
+              1234,
+              1236,
+              1237,
+              1238,
+              1239,
+              1246,
+              1248
+            ]
+          },
+          "baseline_key": [
+            [
+              "commitments_defended",
+              0
+            ],
+            [
+              "commitments_exact",
+              0
+            ],
+            [
+              "unknown_completion_aircraft",
+              34
+            ],
+            [
+              "controllable_known_cents",
+              {
+                "den": 1,
+                "num": 0
+              }
+            ],
+            [
+              "travel_plus_wait_minutes",
+              17910
+            ],
+            [
+              "ot_minutes",
+              0
+            ],
+            [
+              "continuity_breaks",
+              55
+            ],
+            [
+              "deferred_phases",
+              1614
+            ],
+            [
+              "signature",
+              "SIG-c63043456205e3f3f4a4f3298fe1aaf802769a538580b4118971b248f14b116a"
+            ]
+          ],
+          "final_costs": {
+            "conditional_lines": [],
+            "controllable_known_cents": {
+              "den": 1,
+              "num": 0
+            },
+            "known_lines": [
+              1205,
+              1210,
+              1215,
+              1220,
+              1225,
+              1230,
+              1235,
+              1240,
+              1241,
+              1242,
+              1243,
+              1244,
+              1245,
+              1247,
+              1249,
+              1250
+            ],
+            "unavoidable_known_cents": {
+              "den": 1,
+              "num": 0
+            },
+            "unknown_by_reason": {
+              "COMPLETION_UNKNOWN": 34
+            },
+            "unknown_lines": [
+              1201,
+              1202,
+              1203,
+              1204,
+              1206,
+              1207,
+              1208,
+              1209,
+              1211,
+              1212,
+              1213,
+              1214,
+              1216,
+              1217,
+              1218,
+              1219,
+              1221,
+              1222,
+              1223,
+              1224,
+              1226,
+              1227,
+              1228,
+              1229,
+              1231,
+              1232,
+              1233,
+              1234,
+              1236,
+              1237,
+              1238,
+              1239,
+              1246,
+              1248
+            ]
+          },
+          "final_key": [
+            [
+              "commitments_defended",
+              0
+            ],
+            [
+              "commitments_exact",
+              0
+            ],
+            [
+              "unknown_completion_aircraft",
+              34
+            ],
+            [
+              "controllable_known_cents",
+              {
+                "den": 1,
+                "num": 0
+              }
+            ],
+            [
+              "travel_plus_wait_minutes",
+              16260
+            ],
+            [
+              "ot_minutes",
+              0
+            ],
+            [
+              "continuity_breaks",
+              43
+            ],
+            [
+              "deferred_phases",
+              1614
+            ],
+            [
+              "signature",
+              "SIG-01ec01d691e6c31be5ce0bc875b56bdca3a78602355452e9ca3c9a99c0da5336"
+            ]
+          ],
+          "improved_level": "travel_plus_wait_minutes",
+          "planning": {
+            "deferred": 0,
+            "deferred_phases": 1614,
+            "hints": 0,
+            "kept": 0,
+            "mode": "FULL_SOLVE",
+            "ran": "FULL_SOLVE",
+            "reason": "REQUESTED_FULL",
+            "rehomed": 0,
+            "requested": "full"
+          }
+        },
+        "budget_seconds": 30,
+        "candidate_id": "CND-6472f1fbca7303f1a02e074c8978460b6546c97c79c87df59e26640ea64e4fa6",
+        "checks": {
+          "E_CAPABILITY": 3087,
+          "E_COMMITMENT": 0,
+          "E_CS": 157,
+          "E_ECONOMICS": 50,
+          "E_INVENTORY": 3040,
+          "E_LINEAGE": 1,
+          "V1": 3087,
+          "V2": 10895,
+          "V3": 2823,
+          "V4": 3087,
+          "V5": 3087,
+          "V6": 5376,
+          "V7": 2436,
+          "V8": 9214,
+          "V9": 485
+        },
+        "completion_states": {
+          "KNOWN": 16,
+          "UNKNOWN": 34
+        },
+        "context_ms": 1649,
+        "coverage": {
+          "E_CAPABILITY": {
+            "items": 3087,
+            "reason": "",
+            "required": true,
+            "status": "CHECKED"
+          },
+          "E_COMMITMENT": {
+            "items": 0,
+            "reason": "no accepted assignments to defend at this cut",
+            "required": true,
+            "status": "VACUOUS"
+          },
+          "E_CS": {
+            "items": 157,
+            "reason": "",
+            "required": true,
+            "status": "CHECKED"
+          },
+          "E_ECONOMICS": {
+            "items": 50,
+            "reason": "",
+            "required": true,
+            "status": "CHECKED"
+          },
+          "E_INVENTORY": {
+            "items": 3040,
+            "reason": "",
+            "required": true,
+            "status": "CHECKED"
+          },
+          "E_LINEAGE": {
+            "items": 1,
+            "reason": "",
+            "required": true,
+            "status": "CHECKED"
+          },
+          "V1": {
+            "items": 3087,
+            "reason": "",
+            "required": true,
+            "status": "CHECKED"
+          },
+          "V2": {
+            "items": 10895,
+            "reason": "",
+            "required": true,
+            "status": "CHECKED"
+          },
+          "V3": {
+            "items": 2823,
+            "reason": "",
+            "required": true,
+            "status": "CHECKED"
+          },
+          "V4": {
+            "items": 3087,
+            "reason": "",
+            "required": true,
+            "status": "CHECKED"
+          },
+          "V5": {
+            "items": 3087,
+            "reason": "",
+            "required": true,
+            "status": "CHECKED"
+          },
+          "V6": {
+            "items": 5376,
+            "reason": "tool overlap VACUOUS (no tool source)",
+            "required": true,
+            "status": "CHECKED"
+          },
+          "V7": {
+            "items": 2436,
+            "reason": "",
+            "required": true,
+            "status": "CHECKED"
+          },
+          "V8": {
+            "items": 9214,
+            "reason": "",
+            "required": true,
+            "status": "CHECKED"
+          },
+          "V9": {
+            "items": 485,
+            "reason": "",
+            "required": true,
+            "status": "CHECKED"
+          }
+        },
+        "coverage_nonzero": true,
+        "decision_digest": "99b89b87f7c9731a96ad29e604e4e43fefd8244268f87b11d8ffe6a29896ba51",
+        "deferred_by_reason": {
+          "PREDECESSOR_UNPLACED": 1614
+        },
+        "deliveries": [
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-10-29",
+            "customer": "QR",
+            "daily_rate_cents": {
+              "den": 11,
+              "num": 70874150
+            },
+            "delay_minutes": null,
+            "due_minute": 29891760,
+            "finish_minute": null,
+            "first_unplaced": [
+              "JOB-0c62e7626ad0d4e4d5b4f4e0c22f5d2ba35676af0f638dab784873e16a6126bb",
+              "PART_NOT_RECEIVED: Part SINGLE-1201-76 for 1201/R-1201-00013 (forecast floor 2026-10-16T04:00:00+00:00)"
+            ],
+            "line": 1201,
+            "minor_model": 10,
+            "model_estimate": true,
+            "operator": "Qatar Airways",
+            "penalty_cents": null,
+            "reason": "COMPLETION_UNKNOWN",
+            "state": "UNKNOWN"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-10-29",
+            "customer": "UA",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 7947004
+            },
+            "delay_minutes": null,
+            "due_minute": 29891760,
+            "finish_minute": null,
+            "first_unplaced": [
+              "JOB-0964a41c826657347452c5288acd2458f41a33863610fe10d0e974d173a54466",
+              "PART_NOT_RECEIVED: Part KIT-0-2-02 for 1202/B-10-00047 (forecast floor 2026-10-24T04:00:00+00:00)"
+            ],
+            "line": 1202,
+            "minor_model": 10,
+            "model_estimate": false,
+            "operator": "United Airlines",
+            "penalty_cents": null,
+            "reason": "COMPLETION_UNKNOWN",
+            "state": "UNKNOWN"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-10-30",
+            "customer": "TK",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 6540410
+            },
+            "delay_minutes": null,
+            "due_minute": 29893260,
+            "finish_minute": null,
+            "first_unplaced": [
+              "JOB-09a5f68662a12473c51b82522b78de27f55331b20d12cc46c643f5e40c26102a",
+              "PART_NOT_RECEIVED: Part SINGLE-1203-43 for 1203/B-9-00044 (forecast floor 2026-10-26T04:00:00+00:00)"
+            ],
+            "line": 1203,
+            "minor_model": 9,
+            "model_estimate": false,
+            "operator": "Turkish Airlines",
+            "penalty_cents": null,
+            "reason": "COMPLETION_UNKNOWN",
+            "state": "UNKNOWN"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-02",
+            "customer": "KE",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 5838307
+            },
+            "delay_minutes": null,
+            "due_minute": 29897580,
+            "finish_minute": null,
+            "first_unplaced": [
+              "JOB-0c4a31c6c6f545dcc99254a74abf3fd4547b808af7053a0c8df28a2bac8902a5",
+              "PREDECESSOR_NOT_EXECUTABLE: 1204/B-9-00034"
+            ],
+            "line": 1204,
+            "minor_model": 9,
+            "model_estimate": false,
+            "operator": "Korean Air",
+            "penalty_cents": null,
+            "reason": "COMPLETION_UNKNOWN",
+            "state": "UNKNOWN"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-02",
+            "customer": "UA",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 7596007
+            },
+            "delay_minutes": 0,
+            "due_minute": 29897580,
+            "finish_minute": 29887085,
+            "first_unplaced": null,
+            "line": 1205,
+            "minor_model": 9,
+            "model_estimate": false,
+            "operator": "United Airlines",
+            "penalty_cents": {
+              "den": 1,
+              "num": 0
+            },
+            "reason": null,
+            "state": "KNOWN"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-03",
+            "customer": "EY",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 5356998
+            },
+            "delay_minutes": null,
+            "due_minute": 29899020,
+            "finish_minute": null,
+            "first_unplaced": [
+              "JOB-1553ef93fd4324f71cf70447d89f82ddfce072de935d09f4d23150de1515bea9",
+              "PART_NOT_RECEIVED: Part KIT-1-3-16 for 1206/B-10-00059 (forecast floor 2026-11-06T05:00:00+00:00)"
+            ],
+            "line": 1206,
+            "minor_model": 10,
+            "model_estimate": false,
+            "operator": "Etihad Airways",
+            "penalty_cents": null,
+            "reason": "COMPLETION_UNKNOWN",
+            "state": "UNKNOWN"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-04",
+            "customer": "QR",
+            "daily_rate_cents": {
+              "den": 11,
+              "num": 70874150
+            },
+            "delay_minutes": null,
+            "due_minute": 29900460,
+            "finish_minute": null,
+            "first_unplaced": [
+              "JOB-022cfab6228fc8b33eeaa0eb484afe589446dccaec4b194110e5ff959db6431b",
+              "PART_NOT_RECEIVED: Part KIT-1-3-03 for 1207/B-10-00055 (forecast floor 2026-11-01T04:00:00+00:00)"
+            ],
+            "line": 1207,
+            "minor_model": 10,
+            "model_estimate": true,
+            "operator": "Qatar Airways",
+            "penalty_cents": null,
+            "reason": "COMPLETION_UNKNOWN",
+            "state": "UNKNOWN"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-04",
+            "customer": "QR",
+            "daily_rate_cents": {
+              "den": 11,
+              "num": 70874150
+            },
+            "delay_minutes": null,
+            "due_minute": 29900460,
+            "finish_minute": null,
+            "first_unplaced": [
+              "JOB-025817fce06607dc424c4a7cb61246a068d6616d6e170998144c4ef9c4f47179",
+              "PART_NOT_RECEIVED: Part KIT-1-3-00 for 1208/B-10-00060 (forecast floor 2026-11-01T04:00:00+00:00)"
+            ],
+            "line": 1208,
+            "minor_model": 10,
+            "model_estimate": true,
+            "operator": "Qatar Airways",
+            "penalty_cents": null,
+            "reason": "COMPLETION_UNKNOWN",
+            "state": "UNKNOWN"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-05",
+            "customer": "QR",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 6690791
+            },
+            "delay_minutes": null,
+            "due_minute": 29901900,
+            "finish_minute": null,
+            "first_unplaced": [
+              "JOB-08106c05c923874aac5c8d5736a567ede8829cd1bb792969f2fb3f5c933fcec0",
+              "PREDECESSOR_NOT_EXECUTABLE: 1209/B-9-00027"
+            ],
+            "line": 1209,
+            "minor_model": 9,
+            "model_estimate": false,
+            "operator": "Qatar Airways",
+            "penalty_cents": null,
+            "reason": "COMPLETION_UNKNOWN",
+            "state": "UNKNOWN"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-06",
+            "customer": "QR",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 6690791
+            },
+            "delay_minutes": 0,
+            "due_minute": 29903340,
+            "finish_minute": 29895000,
+            "first_unplaced": null,
+            "line": 1210,
+            "minor_model": 9,
+            "model_estimate": false,
+            "operator": "Qatar Airways",
+            "penalty_cents": {
+              "den": 1,
+              "num": 0
+            },
+            "reason": null,
+            "state": "KNOWN"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-06",
+            "customer": "QR",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 6690791
+            },
+            "delay_minutes": null,
+            "due_minute": 29903340,
+            "finish_minute": null,
+            "first_unplaced": [
+              "JOB-041288aabdc55b0656cbe98d61165e9433b66dcafec62d9cb3d23fee641fe213",
+              "PREDECESSOR_NOT_SCHEDULABLE: 1211/B-9-00039"
+            ],
+            "line": 1211,
+            "minor_model": 9,
+            "model_estimate": false,
+            "operator": "Qatar Airways",
+            "penalty_cents": null,
+            "reason": "COMPLETION_UNKNOWN",
+            "state": "UNKNOWN"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-09",
+            "customer": "TK",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 6540410
+            },
+            "delay_minutes": null,
+            "due_minute": 29907660,
+            "finish_minute": null,
+            "first_unplaced": [
+              "JOB-11f4c0abdc169ec3fdbae7557910820bacff209dc9d895014b263c8c2ad2864a",
+              "PART_NOT_RECEIVED: Part KIT-2-3-01 for 1212/B-9-00058 (forecast floor 2026-11-06T05:00:00+00:00)"
+            ],
+            "line": 1212,
+            "minor_model": 9,
+            "model_estimate": false,
+            "operator": "Turkish Airlines",
+            "penalty_cents": null,
+            "reason": "COMPLETION_UNKNOWN",
+            "state": "UNKNOWN"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-10",
+            "customer": "TK",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 6540410
+            },
+            "delay_minutes": null,
+            "due_minute": 29909100,
+            "finish_minute": null,
+            "first_unplaced": [
+              "JOB-083e7fb87629d27b20598f38227f34d98bb180ad032148ab100fe82db0fd37c2",
+              "PART_NOT_RECEIVED: Part KIT-2-3-16 for 1213/B-9-00059 (forecast floor 2026-11-10T05:00:00+00:00)"
+            ],
+            "line": 1213,
+            "minor_model": 9,
+            "model_estimate": false,
+            "operator": "Turkish Airlines",
+            "penalty_cents": null,
+            "reason": "COMPLETION_UNKNOWN",
+            "state": "UNKNOWN"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-11",
+            "customer": "KE",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 5838307
+            },
+            "delay_minutes": null,
+            "due_minute": 29910540,
+            "finish_minute": null,
+            "first_unplaced": [
+              "JOB-2a4889b9ce5a93c4f551062a0326af19b7112efc4c92e629cb959be97bde7f21",
+              "PART_NOT_RECEIVED: Part KIT-2-3-14 for 1214/B-9-00054 (forecast floor 2026-11-08T05:00:00+00:00)"
+            ],
+            "line": 1214,
+            "minor_model": 9,
+            "model_estimate": false,
+            "operator": "Korean Air",
+            "penalty_cents": null,
+            "reason": "COMPLETION_UNKNOWN",
+            "state": "UNKNOWN"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-11",
+            "customer": "BA",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 8437207
+            },
+            "delay_minutes": 0,
+            "due_minute": 29910540,
+            "finish_minute": 29899320,
+            "first_unplaced": null,
+            "line": 1215,
+            "minor_model": 10,
+            "model_estimate": false,
+            "operator": "British Airways",
+            "penalty_cents": {
+              "den": 1,
+              "num": 0
+            },
+            "reason": null,
+            "state": "KNOWN"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-12",
+            "customer": "AA",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 7037937
+            },
+            "delay_minutes": null,
+            "due_minute": 29911980,
+            "finish_minute": null,
+            "first_unplaced": [
+              "JOB-17226cea62a29daa92d54dcea9e5ac602b7c0c982f64138eb2f6ff0d32d0bd6d",
+              "PREDECESSOR_NOT_SCHEDULABLE: 1216/B-9-00042"
+            ],
+            "line": 1216,
+            "minor_model": 9,
+            "model_estimate": false,
+            "operator": "American Airlines",
+            "penalty_cents": null,
+            "reason": "COMPLETION_UNKNOWN",
+            "state": "UNKNOWN"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-13",
+            "customer": "KE",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 5402944
+            },
+            "delay_minutes": null,
+            "due_minute": 29913420,
+            "finish_minute": null,
+            "first_unplaced": [
+              "JOB-06c3596b59302117d492ca7cdd069ba62a31cd6e93a770394e9935275dd66f72",
+              "PREDECESSOR_NOT_EXECUTABLE: 1217/B-10-00049"
+            ],
+            "line": 1217,
+            "minor_model": 10,
+            "model_estimate": false,
+            "operator": "Korean Air",
+            "penalty_cents": null,
+            "reason": "COMPLETION_UNKNOWN",
+            "state": "UNKNOWN"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-13",
+            "customer": "AC",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 8127656
+            },
+            "delay_minutes": null,
+            "due_minute": 29913420,
+            "finish_minute": null,
+            "first_unplaced": [
+              "JOB-1df58e4b07d8d47b950458602dd0d6e14eb51e06206274979a29bb4453770d07",
+              "PART_NOT_RECEIVED: Part KIT-3-3-05 for 1218/B-10-00055 (forecast floor 2026-11-11T05:00:00+00:00)"
+            ],
+            "line": 1218,
+            "minor_model": 10,
+            "model_estimate": false,
+            "operator": "Air Canada",
+            "penalty_cents": null,
+            "reason": "COMPLETION_UNKNOWN",
+            "state": "UNKNOWN"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-16",
+            "customer": "AA",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 7037937
+            },
+            "delay_minutes": null,
+            "due_minute": 29917740,
+            "finish_minute": null,
+            "first_unplaced": [
+              "JOB-076345fc534d0ad510b90ab87ce6a9fdc178100023549e4b74254dfc99f11e8d",
+              "PREDECESSOR_NOT_EXECUTABLE: 1219/B-9-00033"
+            ],
+            "line": 1219,
+            "minor_model": 9,
+            "model_estimate": false,
+            "operator": "American Airlines",
+            "penalty_cents": null,
+            "reason": "COMPLETION_UNKNOWN",
+            "state": "UNKNOWN"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-17",
+            "customer": "QR",
+            "daily_rate_cents": {
+              "den": 11,
+              "num": 70874150
+            },
+            "delay_minutes": 0,
+            "due_minute": 29919180,
+            "finish_minute": 29907820,
+            "first_unplaced": null,
+            "line": 1220,
+            "minor_model": 10,
+            "model_estimate": true,
+            "operator": "Qatar Airways",
+            "penalty_cents": {
+              "den": 1,
+              "num": 0
+            },
+            "reason": null,
+            "state": "KNOWN"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-17",
+            "customer": "AC",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 8127656
+            },
+            "delay_minutes": null,
+            "due_minute": 29919180,
+            "finish_minute": null,
+            "first_unplaced": [
+              "JOB-11b845e5c3cfb1bd2d6905566e8ba1ac85928fc362321dcdcf654ee13676e13b",
+              "PART_NOT_RECEIVED: Part KIT-4-2-02 for 1221/B-10-00042 (forecast floor 2026-11-09T05:00:00+00:00)"
+            ],
+            "line": 1221,
+            "minor_model": 10,
+            "model_estimate": false,
+            "operator": "Air Canada",
+            "penalty_cents": null,
+            "reason": "COMPLETION_UNKNOWN",
+            "state": "UNKNOWN"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-18",
+            "customer": "TK",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 6540410
+            },
+            "delay_minutes": null,
+            "due_minute": 29920620,
+            "finish_minute": null,
+            "first_unplaced": [
+              "JOB-07a3be7dc2e54d101996c2cc645f25f3786fa7219569dc0c8ebf9873eac8c260",
+              "PREDECESSOR_NOT_EXECUTABLE: 1222/B-9-00016"
+            ],
+            "line": 1222,
+            "minor_model": 9,
+            "model_estimate": false,
+            "operator": "Turkish Airlines",
+            "penalty_cents": null,
+            "reason": "COMPLETION_UNKNOWN",
+            "state": "UNKNOWN"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-19",
+            "customer": "UA",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 7596007
+            },
+            "delay_minutes": null,
+            "due_minute": 29922060,
+            "finish_minute": null,
+            "first_unplaced": [
+              "JOB-06fda2f046bb4a66e473999f1788de3e2bd2daa5b130c243a2e18e33db41486b",
+              "PREDECESSOR_NOT_EXECUTABLE: 1223/B-9-00042"
+            ],
+            "line": 1223,
+            "minor_model": 9,
+            "model_estimate": false,
+            "operator": "United Airlines",
+            "penalty_cents": null,
+            "reason": "COMPLETION_UNKNOWN",
+            "state": "UNKNOWN"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-19",
+            "customer": "UA",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 7596007
+            },
+            "delay_minutes": null,
+            "due_minute": 29922060,
+            "finish_minute": null,
+            "first_unplaced": [
+              "JOB-0db158dc1dc293512e134d5f7c8ac6c36c2db753afc8a1edf819a679ea8ee218",
+              "PREDECESSOR_NOT_EXECUTABLE: 1224/B-9-00050"
+            ],
+            "line": 1224,
+            "minor_model": 9,
+            "model_estimate": false,
+            "operator": "United Airlines",
+            "penalty_cents": null,
+            "reason": "COMPLETION_UNKNOWN",
+            "state": "UNKNOWN"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-20",
+            "customer": "JL",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 6428113
+            },
+            "delay_minutes": 0,
+            "due_minute": 29923500,
+            "finish_minute": 29915170,
+            "first_unplaced": null,
+            "line": 1225,
+            "minor_model": 9,
+            "model_estimate": false,
+            "operator": "Japan Airlines",
+            "penalty_cents": {
+              "den": 1,
+              "num": 0
+            },
+            "reason": null,
+            "state": "KNOWN"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-23",
+            "customer": "KE",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 5402944
+            },
+            "delay_minutes": null,
+            "due_minute": 29927820,
+            "finish_minute": null,
+            "first_unplaced": [
+              "JOB-05b8f346e52bfcd8a3598b66f4aef1f307dda553fa0da1be7266361a10a10d3d",
+              "PART_NOT_RECEIVED: Part KIT-5-3-09 for 1226/B-10-00056 (forecast floor 2026-11-20T05:00:00+00:00)"
+            ],
+            "line": 1226,
+            "minor_model": 10,
+            "model_estimate": false,
+            "operator": "Korean Air",
+            "penalty_cents": null,
+            "reason": "COMPLETION_UNKNOWN",
+            "state": "UNKNOWN"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-24",
+            "customer": "UA",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 7947004
+            },
+            "delay_minutes": null,
+            "due_minute": 29929260,
+            "finish_minute": null,
+            "first_unplaced": [
+              "JOB-0e7f01ed8df504e3526275d22c31b3289c57b5bf73dcae6845da9cd26fd5c689",
+              "PART_NOT_RECEIVED: Part KIT-5-3-08 for 1227/B-10-00060 (forecast floor 2026-11-20T05:00:00+00:00)"
+            ],
+            "line": 1227,
+            "minor_model": 10,
+            "model_estimate": false,
+            "operator": "United Airlines",
+            "penalty_cents": null,
+            "reason": "COMPLETION_UNKNOWN",
+            "state": "UNKNOWN"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-24",
+            "customer": "QR",
+            "daily_rate_cents": {
+              "den": 11,
+              "num": 70874150
+            },
+            "delay_minutes": null,
+            "due_minute": 29929260,
+            "finish_minute": null,
+            "first_unplaced": [
+              "JOB-00f9b91dde26275c88ca67c29aad51376b4941fb24efb7306251a0a58ab55377",
+              "PREDECESSOR_NOT_EXECUTABLE: 1228/B-10-00019"
+            ],
+            "line": 1228,
+            "minor_model": 10,
+            "model_estimate": true,
+            "operator": "Qatar Airways",
+            "penalty_cents": null,
+            "reason": "COMPLETION_UNKNOWN",
+            "state": "UNKNOWN"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-25",
+            "customer": "QR",
+            "daily_rate_cents": {
+              "den": 11,
+              "num": 70874150
+            },
+            "delay_minutes": null,
+            "due_minute": 29930700,
+            "finish_minute": null,
+            "first_unplaced": [
+              "JOB-093548068d40a852c8c9f23b9f0152ace160f1874ee0ec4ad138c4d52e97eeba",
+              "PREDECESSOR_NOT_EXECUTABLE: 1229/B-10-00039"
+            ],
+            "line": 1229,
+            "minor_model": 10,
+            "model_estimate": true,
+            "operator": "Qatar Airways",
+            "penalty_cents": null,
+            "reason": "COMPLETION_UNKNOWN",
+            "state": "UNKNOWN"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-26",
+            "customer": "QR",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 6690791
+            },
+            "delay_minutes": 0,
+            "due_minute": 29932140,
+            "finish_minute": 29923740,
+            "first_unplaced": null,
+            "line": 1230,
+            "minor_model": 9,
+            "model_estimate": false,
+            "operator": "Qatar Airways",
+            "penalty_cents": {
+              "den": 1,
+              "num": 0
+            },
+            "reason": null,
+            "state": "KNOWN"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-26",
+            "customer": "UA",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 7947004
+            },
+            "delay_minutes": null,
+            "due_minute": 29932140,
+            "finish_minute": null,
+            "first_unplaced": [
+              "JOB-0cfe20131f620dc8eab97b4bec37bd9debea441f3561d405448d416e2555c11d",
+              "PREDECESSOR_NOT_SCHEDULABLE: 1231/B-10-00040"
+            ],
+            "line": 1231,
+            "minor_model": 10,
+            "model_estimate": false,
+            "operator": "United Airlines",
+            "penalty_cents": null,
+            "reason": "COMPLETION_UNKNOWN",
+            "state": "UNKNOWN"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-27",
+            "customer": "UA",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 7596007
+            },
+            "delay_minutes": null,
+            "due_minute": 29933580,
+            "finish_minute": null,
+            "first_unplaced": [
+              "JOB-0aa898709561cd6d3e81985cf603f64286b2019394eb964a4741f274ffa16cec",
+              "PART_NOT_RECEIVED: Part KIT-6-3-04 for 1232/B-9-00050 (forecast floor 2026-11-27T05:00:00+00:00)"
+            ],
+            "line": 1232,
+            "minor_model": 9,
+            "model_estimate": false,
+            "operator": "United Airlines",
+            "penalty_cents": null,
+            "reason": "COMPLETION_UNKNOWN",
+            "state": "UNKNOWN"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-30",
+            "customer": "KE",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 5402944
+            },
+            "delay_minutes": null,
+            "due_minute": 29937900,
+            "finish_minute": null,
+            "first_unplaced": [
+              "JOB-12a96688fbe03ef3101c9cdbf7cc93313af784933be9cf5987d1b56e3f7bd54e",
+              "PART_NOT_RECEIVED: Part KIT-6-3-00 for 1233/B-10-00058 (forecast floor 2026-11-26T05:00:00+00:00)"
+            ],
+            "line": 1233,
+            "minor_model": 10,
+            "model_estimate": false,
+            "operator": "Korean Air",
+            "penalty_cents": null,
+            "reason": "COMPLETION_UNKNOWN",
+            "state": "UNKNOWN"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-30",
+            "customer": "UA",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 7596007
+            },
+            "delay_minutes": null,
+            "due_minute": 29937900,
+            "finish_minute": null,
+            "first_unplaced": [
+              "JOB-098a3f97f6c460f59b963561f49a287c519744b82b07038cc040a61a3662fece",
+              "PREDECESSOR_NOT_EXECUTABLE: 1234/B-9-00032"
+            ],
+            "line": 1234,
+            "minor_model": 9,
+            "model_estimate": false,
+            "operator": "United Airlines",
+            "penalty_cents": null,
+            "reason": "COMPLETION_UNKNOWN",
+            "state": "UNKNOWN"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-12-01",
+            "customer": "QR",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 6690791
+            },
+            "delay_minutes": 0,
+            "due_minute": 29939340,
+            "finish_minute": 29919480,
+            "first_unplaced": null,
+            "line": 1235,
+            "minor_model": 9,
+            "model_estimate": false,
+            "operator": "Qatar Airways",
+            "penalty_cents": {
+              "den": 1,
+              "num": 0
+            },
+            "reason": null,
+            "state": "KNOWN"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-12-02",
+            "customer": "BA",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 8437207
+            },
+            "delay_minutes": null,
+            "due_minute": 29940780,
+            "finish_minute": null,
+            "first_unplaced": [
+              "JOB-0b435a344120b733c0a69f091bd07402375eb49b45affa0e9fb5e1265f551c62",
+              "PREDECESSOR_NOT_EXECUTABLE: 1236/B-10-00038"
+            ],
+            "line": 1236,
+            "minor_model": 10,
+            "model_estimate": false,
+            "operator": "British Airways",
+            "penalty_cents": null,
+            "reason": "COMPLETION_UNKNOWN",
+            "state": "UNKNOWN"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-12-02",
+            "customer": "QR",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 6690791
+            },
+            "delay_minutes": null,
+            "due_minute": 29940780,
+            "finish_minute": null,
+            "first_unplaced": [
+              "JOB-05c9c7d7db80b4886e87ed29db356500728945ee068bbd24007893927a8a96b6",
+              "PREDECESSOR_NOT_EXECUTABLE: 1237/B-9-00022"
+            ],
+            "line": 1237,
+            "minor_model": 9,
+            "model_estimate": false,
+            "operator": "Qatar Airways",
+            "penalty_cents": null,
+            "reason": "COMPLETION_UNKNOWN",
+            "state": "UNKNOWN"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-12-03",
+            "customer": "UA",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 7947004
+            },
+            "delay_minutes": null,
+            "due_minute": 29942220,
+            "finish_minute": null,
+            "first_unplaced": [
+              "JOB-00f911d31adf0101754d84b28ba38855bd186d807ba2d5737e2fcd2197281907",
+              "PREDECESSOR_NOT_EXECUTABLE: 1238/B-10-00026"
+            ],
+            "line": 1238,
+            "minor_model": 10,
+            "model_estimate": false,
+            "operator": "United Airlines",
+            "penalty_cents": null,
+            "reason": "COMPLETION_UNKNOWN",
+            "state": "UNKNOWN"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-12-04",
+            "customer": "QR",
+            "daily_rate_cents": {
+              "den": 11,
+              "num": 70874150
+            },
+            "delay_minutes": null,
+            "due_minute": 29943660,
+            "finish_minute": null,
+            "first_unplaced": [
+              "JOB-08c1649ef28239d8f9052b3afb6f9131dacc8bf2621a83326a07969b1ff57a3e",
+              "PREDECESSOR_NOT_EXECUTABLE: 1239/B-10-00035"
+            ],
+            "line": 1239,
+            "minor_model": 10,
+            "model_estimate": true,
+            "operator": "Qatar Airways",
+            "penalty_cents": null,
+            "reason": "COMPLETION_UNKNOWN",
+            "state": "UNKNOWN"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-12-07",
+            "customer": "UA",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 7947004
+            },
+            "delay_minutes": 0,
+            "due_minute": 29947980,
+            "finish_minute": 29919480,
+            "first_unplaced": null,
+            "line": 1240,
+            "minor_model": 10,
+            "model_estimate": false,
+            "operator": "United Airlines",
+            "penalty_cents": {
+              "den": 1,
+              "num": 0
+            },
+            "reason": null,
+            "state": "KNOWN"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-12-07",
+            "customer": "QR",
+            "daily_rate_cents": {
+              "den": 11,
+              "num": 70874150
+            },
+            "delay_minutes": 0,
+            "due_minute": 29947980,
+            "finish_minute": 29919510,
+            "first_unplaced": null,
+            "line": 1241,
+            "minor_model": 10,
+            "model_estimate": true,
+            "operator": "Qatar Airways",
+            "penalty_cents": {
+              "den": 1,
+              "num": 0
+            },
+            "reason": null,
+            "state": "KNOWN"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-12-08",
+            "customer": "QR",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 6690791
+            },
+            "delay_minutes": 0,
+            "due_minute": 29949420,
+            "finish_minute": 29923600,
+            "first_unplaced": null,
+            "line": 1242,
+            "minor_model": 9,
+            "model_estimate": false,
+            "operator": "Qatar Airways",
+            "penalty_cents": {
+              "den": 1,
+              "num": 0
+            },
+            "reason": null,
+            "state": "KNOWN"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-12-09",
+            "customer": "QR",
+            "daily_rate_cents": {
+              "den": 11,
+              "num": 70874150
+            },
+            "delay_minutes": 0,
+            "due_minute": 29950860,
+            "finish_minute": 29925360,
+            "first_unplaced": null,
+            "line": 1243,
+            "minor_model": 10,
+            "model_estimate": true,
+            "operator": "Qatar Airways",
+            "penalty_cents": {
+              "den": 1,
+              "num": 0
+            },
+            "reason": null,
+            "state": "KNOWN"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-12-09",
+            "customer": "JL",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 6428113
+            },
+            "delay_minutes": 0,
+            "due_minute": 29950860,
+            "finish_minute": 29925280,
+            "first_unplaced": null,
+            "line": 1244,
+            "minor_model": 9,
+            "model_estimate": false,
+            "operator": "Japan Airlines",
+            "penalty_cents": {
+              "den": 1,
+              "num": 0
+            },
+            "reason": null,
+            "state": "KNOWN"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-12-10",
+            "customer": "UA",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 7596007
+            },
+            "delay_minutes": 0,
+            "due_minute": 29952300,
+            "finish_minute": 29926560,
+            "first_unplaced": null,
+            "line": 1245,
+            "minor_model": 9,
+            "model_estimate": false,
+            "operator": "United Airlines",
+            "penalty_cents": {
+              "den": 1,
+              "num": 0
+            },
+            "reason": null,
+            "state": "KNOWN"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-12-11",
+            "customer": "BA",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 8437207
+            },
+            "delay_minutes": null,
+            "due_minute": 29953740,
+            "finish_minute": null,
+            "first_unplaced": [
+              "JOB-1deb0c85208d01702a76f78dd5ff913e7ec3c9656aaf403edee43b1efe7ea9d9",
+              "PART_RELEASE_UNKNOWN: Part SINGLE-1246-4 for 1246/B-10-00005 has no ECD, no ETA and no current receipt"
+            ],
+            "line": 1246,
+            "minor_model": 10,
+            "model_estimate": false,
+            "operator": "British Airways",
+            "penalty_cents": null,
+            "reason": "COMPLETION_UNKNOWN",
+            "state": "UNKNOWN"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-12-11",
+            "customer": "TK",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 6540410
+            },
+            "delay_minutes": 0,
+            "due_minute": 29953740,
+            "finish_minute": 29919475,
+            "first_unplaced": null,
+            "line": 1247,
+            "minor_model": 9,
+            "model_estimate": false,
+            "operator": "Turkish Airlines",
+            "penalty_cents": {
+              "den": 1,
+              "num": 0
+            },
+            "reason": null,
+            "state": "KNOWN"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-12-14",
+            "customer": "TK",
+            "daily_rate_cents": {
+              "den": 11,
+              "num": 70874150
+            },
+            "delay_minutes": null,
+            "due_minute": 29958060,
+            "finish_minute": null,
+            "first_unplaced": [
+              "JOB-8619e615bd3ae218cf7292ca2041a97e801c877fd70a69a447d5ec6fda467694",
+              "PART_NOT_RECEIVED: Part SINGLE-1248-8 for 1248/B-10-00009 (forecast floor 2026-11-30T05:00:00+00:00)"
+            ],
+            "line": 1248,
+            "minor_model": 10,
+            "model_estimate": true,
+            "operator": "Turkish Airlines",
+            "penalty_cents": null,
+            "reason": "COMPLETION_UNKNOWN",
+            "state": "UNKNOWN"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-12-15",
+            "customer": "BA",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 8437207
+            },
+            "delay_minutes": 0,
+            "due_minute": 29959500,
+            "finish_minute": 29925280,
+            "first_unplaced": null,
+            "line": 1249,
+            "minor_model": 10,
+            "model_estimate": false,
+            "operator": "British Airways",
+            "penalty_cents": {
+              "den": 1,
+              "num": 0
+            },
+            "reason": null,
+            "state": "KNOWN"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-12-16",
+            "customer": "QR",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 6690791
+            },
+            "delay_minutes": 0,
+            "due_minute": 29960940,
+            "finish_minute": 29926645,
+            "first_unplaced": null,
+            "line": 1250,
+            "minor_model": 9,
+            "model_estimate": false,
+            "operator": "Qatar Airways",
+            "penalty_cents": {
+              "den": 1,
+              "num": 0
+            },
+            "reason": null,
+            "state": "KNOWN"
+          }
+        ],
+        "disposition_counts": {
+          "BLOCKED": 741,
+          "SCHEDULED": 2299
+        },
+        "dispositions": 3040,
+        "duties": {
+          "TRAVEL": 1084,
+          "WORK": 4292
+        },
+        "elapsed_ms": 10311,
+        "engine": {
+          "available": true,
+          "reason": null,
+          "requested": "python",
+          "used": "python"
+        },
+        "final_validation_ms": 553,
+        "first_pass_budget_share": "0.5",
+        "first_pass_ms": 6603,
+        "global_optimality_proven": false,
+        "inventory_complete": true,
+        "moves": 0,
+        "named_crew": 571,
+        "objective": {
+          "aircraft": 50,
+          "aircraft_without_due_date": [],
+          "aircraft_without_finish": [
+            1201,
+            1202,
+            1203,
+            1204,
+            1206,
+            1207,
+            1208,
+            1209,
+            1211,
+            1212,
+            1213,
+            1214,
+            1216,
+            1217,
+            1218,
+            1219,
+            1221,
+            1222,
+            1223,
+            1224,
+            1226,
+            1227,
+            1228,
+            1229,
+            1231,
+            1232,
+            1233,
+            1234,
+            1236,
+            1237,
+            1238,
+            1239,
+            1246,
+            1248
+          ],
+          "aircraft_without_rate": [],
+          "cost_known": 16,
+          "cost_steering": "partial",
+          "cost_unknown_by_reason": {
+            "COMPLETION_UNKNOWN": 34
+          },
+          "due_date_known": 50,
+          "finish_conditional": 0,
+          "finish_known": 16,
+          "finish_unknown": 34,
+          "message": "Plans are compared on late-delivery cost for 16 of 50 aircraft.",
+          "past_due_when_planned": [],
+          "plan": "EXECUTABLE",
+          "rate_known": 50,
+          "unplanned_open_jobs": 741,
+          "unplanned_open_jobs_by_reason": {
+            "PART_NOT_RECEIVED": 435,
+            "PART_RELEASE_UNKNOWN": 8,
+            "PREDECESSOR_NOT_EXECUTABLE": 207,
+            "PREDECESSOR_NOT_SCHEDULABLE": 91
+          }
+        },
+        "phases_assigned": {
+          "FINAL_QA": 236,
+          "IP_QA": 144,
+          "WORK": 2443
+        },
+        "proof": "HEURISTIC_NO_PROOF",
+        "repeatable": true,
+        "required_skips": 0,
+        "search_ms": 0,
+        "search_share": "0.000000",
+        "solver": {
+          "proof_scope": "POOLED_RELAXATION_ORDER_ONLY",
+          "reason": "solver.enabled is false",
+          "status": "DISABLED"
+        },
+        "stages": [
+          {
+            "accepted": 1,
+            "candidates": 1,
+            "ms": 3305,
+            "name": "neutral_seed",
+            "note": ""
+          },
+          {
+            "accepted": 1,
+            "candidates": 1,
+            "ms": 3298,
+            "name": "economic_redispatch",
+            "note": ""
+          },
+          {
+            "accepted": 0,
+            "candidates": 0,
+            "ms": 0,
+            "name": "delay_repair",
+            "note": ""
+          },
+          {
+            "accepted": 0,
+            "candidates": 0,
+            "ms": 0,
+            "name": "neighborhoods",
+            "note": ""
+          },
+          {
+            "accepted": 0,
+            "candidates": 0,
+            "ms": 0,
+            "name": "solver",
+            "note": "DISABLED"
+          }
+        ],
+        "stop_reason": "MOVE_LIMIT",
+        "valid": true,
+        "validated": 2,
+        "validation_id": "VAL-d76a86425d8259db128d1cab6d808ee93a87fc0113b7f3db66070b638d2d2f74",
+        "validator_rejections": 0,
+        "validator_version": "focus-validator-2.0",
+        "version": "1.1",
+        "violation_codes": {},
+        "violations": 0,
+        "virtual_crew": 0,
+        "warnings": []
+      },
+      "rust_start_sweeps": 5939
+    },
+    "FORECAST": {
+      "reference_plan_receipt": {
+        "accepted_moves": 0,
+        "algorithm": "FOCUS-rich-MAX",
+        "assembly_ms": 1098,
+        "assignments": 3870,
+        "baseline_comparison": {
+          "baseline_costs": {
+            "conditional_lines": [
+              1202,
+              1203,
+              1204,
+              1205,
+              1207,
+              1208,
+              1209,
+              1210,
+              1212,
+              1213,
+              1214,
+              1215,
+              1217,
+              1218,
+              1219,
+              1220,
+              1222,
+              1223,
+              1224,
+              1225,
+              1226,
+              1227,
+              1228,
+              1229,
+              1230,
+              1232,
+              1233,
+              1234,
+              1235,
+              1236,
+              1237,
+              1238,
+              1239,
+              1240,
+              1241,
+              1242,
+              1243,
+              1244,
+              1245,
+              1247,
+              1248,
+              1249,
+              1250
+            ],
+            "controllable_known_cents": {
+              "den": 3168,
+              "num": 1113243581839
+            },
+            "known_lines": [],
+            "unavoidable_known_cents": {
+              "den": 1,
+              "num": 0
+            },
+            "unknown_by_reason": {
+              "COMPLETION_UNKNOWN": 7
+            },
+            "unknown_lines": [
+              1201,
+              1206,
+              1211,
+              1216,
+              1221,
+              1231,
+              1246
+            ]
+          },
+          "baseline_key": [
+            [
+              "commitments_defended",
+              0
+            ],
+            [
+              "commitments_exact",
+              0
+            ],
+            [
+              "unknown_completion_aircraft",
+              7
+            ],
+            [
+              "controllable_known_cents",
+              {
+                "den": 3168,
+                "num": 1113243581839
+              }
+            ],
+            [
+              "travel_plus_wait_minutes",
+              21270
+            ],
+            [
+              "ot_minutes",
+              0
+            ],
+            [
+              "continuity_breaks",
+              72
+            ],
+            [
+              "deferred_phases",
+              221
+            ],
+            [
+              "signature",
+              "SIG-c32016eb55403570259390b2b7c758330b4432c16376550280c17f6e37bf3de6"
+            ]
+          ],
+          "final_costs": {
+            "conditional_lines": [
+              1202,
+              1203,
+              1204,
+              1205,
+              1207,
+              1208,
+              1209,
+              1210,
+              1212,
+              1213,
+              1214,
+              1215,
+              1217,
+              1218,
+              1219,
+              1220,
+              1222,
+              1223,
+              1224,
+              1225,
+              1226,
+              1227,
+              1228,
+              1229,
+              1230,
+              1232,
+              1233,
+              1234,
+              1235,
+              1236,
+              1237,
+              1238,
+              1239,
+              1240,
+              1241,
+              1242,
+              1243,
+              1244,
+              1245,
+              1247,
+              1248,
+              1249,
+              1250
+            ],
+            "controllable_known_cents": {
+              "den": 3168,
+              "num": 1107193272035
+            },
+            "known_lines": [],
+            "unavoidable_known_cents": {
+              "den": 1,
+              "num": 0
+            },
+            "unknown_by_reason": {
+              "COMPLETION_UNKNOWN": 7
+            },
+            "unknown_lines": [
+              1201,
+              1206,
+              1211,
+              1216,
+              1221,
+              1231,
+              1246
+            ]
+          },
+          "final_key": [
+            [
+              "commitments_defended",
+              0
+            ],
+            [
+              "commitments_exact",
+              0
+            ],
+            [
+              "unknown_completion_aircraft",
+              7
+            ],
+            [
+              "controllable_known_cents",
+              {
+                "den": 3168,
+                "num": 1107193272035
+              }
+            ],
+            [
+              "travel_plus_wait_minutes",
+              19470
+            ],
+            [
+              "ot_minutes",
+              0
+            ],
+            [
+              "continuity_breaks",
+              49
+            ],
+            [
+              "deferred_phases",
+              221
+            ],
+            [
+              "signature",
+              "SIG-5570df0af0296b2f50c4e64745be30c7275e2b8579f027f0e0508e015698b565"
+            ]
+          ],
+          "improved_level": "controllable_known_cents",
+          "planning": {
+            "deferred": 0,
+            "deferred_phases": 221,
+            "hints": 0,
+            "kept": 0,
+            "mode": "FULL_SOLVE",
+            "ran": "FULL_SOLVE",
+            "reason": "REQUESTED_FULL",
+            "rehomed": 0,
+            "requested": "full"
+          }
+        },
+        "budget_seconds": 30,
+        "candidate_id": "CND-9a351bb9004531764bb8197101420843113c774c8f8b0264a4870cf378945b60",
+        "checks": {
+          "E_CAPABILITY": 3870,
+          "E_COMMITMENT": 0,
+          "E_CS": 168,
+          "E_ECONOMICS": 50,
+          "E_INVENTORY": 3040,
+          "E_LINEAGE": 1,
+          "V1": 3870,
+          "V2": 10895,
+          "V3": 3574,
+          "V4": 3870,
+          "V5": 3870,
+          "V6": 6922,
+          "V7": 3474,
+          "V8": 9214,
+          "V9": 1236
+        },
+        "completion_states": {
+          "CONDITIONAL": 43,
+          "UNKNOWN": 7
+        },
+        "context_ms": 1107,
+        "coverage": {
+          "E_CAPABILITY": {
+            "items": 3870,
+            "reason": "",
+            "required": true,
+            "status": "CHECKED"
+          },
+          "E_COMMITMENT": {
+            "items": 0,
+            "reason": "no accepted assignments to defend at this cut",
+            "required": true,
+            "status": "VACUOUS"
+          },
+          "E_CS": {
+            "items": 168,
+            "reason": "",
+            "required": true,
+            "status": "CHECKED"
+          },
+          "E_ECONOMICS": {
+            "items": 50,
+            "reason": "",
+            "required": true,
+            "status": "CHECKED"
+          },
+          "E_INVENTORY": {
+            "items": 3040,
+            "reason": "",
+            "required": true,
+            "status": "CHECKED"
+          },
+          "E_LINEAGE": {
+            "items": 1,
+            "reason": "",
+            "required": true,
+            "status": "CHECKED"
+          },
+          "V1": {
+            "items": 3870,
+            "reason": "",
+            "required": true,
+            "status": "CHECKED"
+          },
+          "V2": {
+            "items": 10895,
+            "reason": "",
+            "required": true,
+            "status": "CHECKED"
+          },
+          "V3": {
+            "items": 3574,
+            "reason": "",
+            "required": true,
+            "status": "CHECKED"
+          },
+          "V4": {
+            "items": 3870,
+            "reason": "",
+            "required": true,
+            "status": "CHECKED"
+          },
+          "V5": {
+            "items": 3870,
+            "reason": "",
+            "required": true,
+            "status": "CHECKED"
+          },
+          "V6": {
+            "items": 6922,
+            "reason": "tool overlap VACUOUS (no tool source)",
+            "required": true,
+            "status": "CHECKED"
+          },
+          "V7": {
+            "items": 3474,
+            "reason": "",
+            "required": true,
+            "status": "CHECKED"
+          },
+          "V8": {
+            "items": 9214,
+            "reason": "",
+            "required": true,
+            "status": "CHECKED"
+          },
+          "V9": {
+            "items": 1236,
+            "reason": "",
+            "required": true,
+            "status": "CHECKED"
+          }
+        },
+        "coverage_nonzero": true,
+        "decision_digest": "3a07a8f349e5d96057e517ec09b2c2d521b6b3197ffce05da6ec363e88ec2e32",
+        "deferred_by_reason": {
+          "PREDECESSOR_UNPLACED": 221
+        },
+        "deliveries": [
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-10-29",
+            "customer": "QR",
+            "daily_rate_cents": {
+              "den": 11,
+              "num": 70874150
+            },
+            "delay_minutes": null,
+            "due_minute": 29891760,
+            "finish_minute": null,
+            "first_unplaced": [
+              "JOB-1538a58ff21489d72cbd28ea07ee00eeaeedc2a8e2cc5e7376a5415e1118bcf9",
+              "PREDECESSOR_NOT_SCHEDULABLE: 1201/B-10-00043"
+            ],
+            "line": 1201,
+            "minor_model": 10,
+            "model_estimate": true,
+            "operator": "Qatar Airways",
+            "penalty_cents": null,
+            "reason": "COMPLETION_UNKNOWN",
+            "state": "UNKNOWN"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-10-29",
+            "customer": "UA",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 7947004
+            },
+            "delay_minutes": 5920,
+            "due_minute": 29891760,
+            "finish_minute": 29897680,
+            "first_unplaced": null,
+            "line": 1202,
+            "minor_model": 10,
+            "model_estimate": false,
+            "operator": "United Airlines",
+            "penalty_cents": {
+              "den": 9,
+              "num": 294039148
+            },
+            "reason": null,
+            "state": "CONDITIONAL"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-10-30",
+            "customer": "TK",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 6540410
+            },
+            "delay_minutes": 4330,
+            "due_minute": 29893260,
+            "finish_minute": 29897590,
+            "first_unplaced": null,
+            "line": 1203,
+            "minor_model": 9,
+            "model_estimate": false,
+            "operator": "Turkish Airlines",
+            "penalty_cents": {
+              "den": 72,
+              "num": 1415998765
+            },
+            "reason": null,
+            "state": "CONDITIONAL"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-02",
+            "customer": "KE",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 5838307
+            },
+            "delay_minutes": 35,
+            "due_minute": 29897580,
+            "finish_minute": 29897615,
+            "first_unplaced": null,
+            "line": 1204,
+            "minor_model": 9,
+            "model_estimate": false,
+            "operator": "Korean Air",
+            "penalty_cents": {
+              "den": 288,
+              "num": 40868149
+            },
+            "reason": null,
+            "state": "CONDITIONAL"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-02",
+            "customer": "UA",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 7596007
+            },
+            "delay_minutes": 0,
+            "due_minute": 29897580,
+            "finish_minute": 29887440,
+            "first_unplaced": null,
+            "line": 1205,
+            "minor_model": 9,
+            "model_estimate": false,
+            "operator": "United Airlines",
+            "penalty_cents": {
+              "den": 1,
+              "num": 0
+            },
+            "reason": null,
+            "state": "CONDITIONAL"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-03",
+            "customer": "EY",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 5356998
+            },
+            "delay_minutes": null,
+            "due_minute": 29899020,
+            "finish_minute": null,
+            "first_unplaced": [
+              "JOB-307061bf5d4f89c15a80e68f298eb8643cdfeffdcac9b73511f2f6bbfd20a76a",
+              "PREDECESSOR_NOT_SCHEDULABLE: 1206/B-10-00016"
+            ],
+            "line": 1206,
+            "minor_model": 10,
+            "model_estimate": false,
+            "operator": "Etihad Airways",
+            "penalty_cents": null,
+            "reason": "COMPLETION_UNKNOWN",
+            "state": "UNKNOWN"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-04",
+            "customer": "QR",
+            "daily_rate_cents": {
+              "den": 11,
+              "num": 70874150
+            },
+            "delay_minutes": 2905,
+            "due_minute": 29900460,
+            "finish_minute": 29903365,
+            "first_unplaced": null,
+            "line": 1207,
+            "minor_model": 10,
+            "model_estimate": true,
+            "operator": "Qatar Airways",
+            "penalty_cents": {
+              "den": 1584,
+              "num": 20588940575
+            },
+            "reason": null,
+            "state": "CONDITIONAL"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-04",
+            "customer": "QR",
+            "daily_rate_cents": {
+              "den": 11,
+              "num": 70874150
+            },
+            "delay_minutes": 0,
+            "due_minute": 29900460,
+            "finish_minute": 29896175,
+            "first_unplaced": null,
+            "line": 1208,
+            "minor_model": 10,
+            "model_estimate": true,
+            "operator": "Qatar Airways",
+            "penalty_cents": {
+              "den": 1,
+              "num": 0
+            },
+            "reason": null,
+            "state": "CONDITIONAL"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-05",
+            "customer": "QR",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 6690791
+            },
+            "delay_minutes": 0,
+            "due_minute": 29901900,
+            "finish_minute": 29899050,
+            "first_unplaced": null,
+            "line": 1209,
+            "minor_model": 9,
+            "model_estimate": false,
+            "operator": "Qatar Airways",
+            "penalty_cents": {
+              "den": 1,
+              "num": 0
+            },
+            "reason": null,
+            "state": "CONDITIONAL"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-06",
+            "customer": "QR",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 6690791
+            },
+            "delay_minutes": 0,
+            "due_minute": 29903340,
+            "finish_minute": 29895120,
+            "first_unplaced": null,
+            "line": 1210,
+            "minor_model": 9,
+            "model_estimate": false,
+            "operator": "Qatar Airways",
+            "penalty_cents": {
+              "den": 1,
+              "num": 0
+            },
+            "reason": null,
+            "state": "CONDITIONAL"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-06",
+            "customer": "QR",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 6690791
+            },
+            "delay_minutes": null,
+            "due_minute": 29903340,
+            "finish_minute": null,
+            "first_unplaced": [
+              "JOB-041288aabdc55b0656cbe98d61165e9433b66dcafec62d9cb3d23fee641fe213",
+              "PREDECESSOR_NOT_SCHEDULABLE: 1211/B-9-00039"
+            ],
+            "line": 1211,
+            "minor_model": 9,
+            "model_estimate": false,
+            "operator": "Qatar Airways",
+            "penalty_cents": null,
+            "reason": "COMPLETION_UNKNOWN",
+            "state": "UNKNOWN"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-09",
+            "customer": "TK",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 6540410
+            },
+            "delay_minutes": 0,
+            "due_minute": 29907660,
+            "finish_minute": 29904790,
+            "first_unplaced": null,
+            "line": 1212,
+            "minor_model": 9,
+            "model_estimate": false,
+            "operator": "Turkish Airlines",
+            "penalty_cents": {
+              "den": 1,
+              "num": 0
+            },
+            "reason": null,
+            "state": "CONDITIONAL"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-10",
+            "customer": "TK",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 6540410
+            },
+            "delay_minutes": 4350,
+            "due_minute": 29909100,
+            "finish_minute": 29913450,
+            "first_unplaced": null,
+            "line": 1213,
+            "minor_model": 9,
+            "model_estimate": false,
+            "operator": "Turkish Airlines",
+            "penalty_cents": {
+              "den": 24,
+              "num": 474179725
+            },
+            "reason": null,
+            "state": "CONDITIONAL"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-11",
+            "customer": "KE",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 5838307
+            },
+            "delay_minutes": 3300,
+            "due_minute": 29910540,
+            "finish_minute": 29913840,
+            "first_unplaced": null,
+            "line": 1214,
+            "minor_model": 9,
+            "model_estimate": false,
+            "operator": "Korean Air",
+            "penalty_cents": {
+              "den": 24,
+              "num": 321106885
+            },
+            "reason": null,
+            "state": "CONDITIONAL"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-11",
+            "customer": "BA",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 8437207
+            },
+            "delay_minutes": 0,
+            "due_minute": 29910540,
+            "finish_minute": 29899320,
+            "first_unplaced": null,
+            "line": 1215,
+            "minor_model": 10,
+            "model_estimate": false,
+            "operator": "British Airways",
+            "penalty_cents": {
+              "den": 1,
+              "num": 0
+            },
+            "reason": null,
+            "state": "CONDITIONAL"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-12",
+            "customer": "AA",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 7037937
+            },
+            "delay_minutes": null,
+            "due_minute": 29911980,
+            "finish_minute": null,
+            "first_unplaced": [
+              "JOB-17226cea62a29daa92d54dcea9e5ac602b7c0c982f64138eb2f6ff0d32d0bd6d",
+              "PREDECESSOR_NOT_SCHEDULABLE: 1216/B-9-00042"
+            ],
+            "line": 1216,
+            "minor_model": 9,
+            "model_estimate": false,
+            "operator": "American Airlines",
+            "penalty_cents": null,
+            "reason": "COMPLETION_UNKNOWN",
+            "state": "UNKNOWN"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-13",
+            "customer": "KE",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 5402944
+            },
+            "delay_minutes": 11670,
+            "due_minute": 29913420,
+            "finish_minute": 29925090,
+            "first_unplaced": null,
+            "line": 1217,
+            "minor_model": 10,
+            "model_estimate": false,
+            "operator": "Korean Air",
+            "penalty_cents": {
+              "den": 3,
+              "num": 131359076
+            },
+            "reason": null,
+            "state": "CONDITIONAL"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-13",
+            "customer": "AC",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 8127656
+            },
+            "delay_minutes": 10065,
+            "due_minute": 29913420,
+            "finish_minute": 29923485,
+            "first_unplaced": null,
+            "line": 1218,
+            "minor_model": 10,
+            "model_estimate": false,
+            "operator": "Air Canada",
+            "penalty_cents": {
+              "den": 12,
+              "num": 681707147
+            },
+            "reason": null,
+            "state": "CONDITIONAL"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-16",
+            "customer": "AA",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 7037937
+            },
+            "delay_minutes": 5735,
+            "due_minute": 29917740,
+            "finish_minute": 29923475,
+            "first_unplaced": null,
+            "line": 1219,
+            "minor_model": 9,
+            "model_estimate": false,
+            "operator": "American Airlines",
+            "penalty_cents": {
+              "den": 32,
+              "num": 896945971
+            },
+            "reason": null,
+            "state": "CONDITIONAL"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-17",
+            "customer": "QR",
+            "daily_rate_cents": {
+              "den": 11,
+              "num": 70874150
+            },
+            "delay_minutes": 0,
+            "due_minute": 29919180,
+            "finish_minute": 29907820,
+            "first_unplaced": null,
+            "line": 1220,
+            "minor_model": 10,
+            "model_estimate": true,
+            "operator": "Qatar Airways",
+            "penalty_cents": {
+              "den": 1,
+              "num": 0
+            },
+            "reason": null,
+            "state": "CONDITIONAL"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-17",
+            "customer": "AC",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 8127656
+            },
+            "delay_minutes": null,
+            "due_minute": 29919180,
+            "finish_minute": null,
+            "first_unplaced": [
+              "JOB-1d2e4259a8609f0dfeab84a229bc3705bc62ae241f1c8f186cbf1d1aef95fed5",
+              "PREDECESSOR_NOT_SCHEDULABLE: 1221/B-10-00047"
+            ],
+            "line": 1221,
+            "minor_model": 10,
+            "model_estimate": false,
+            "operator": "Air Canada",
+            "penalty_cents": null,
+            "reason": "COMPLETION_UNKNOWN",
+            "state": "UNKNOWN"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-18",
+            "customer": "TK",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 6540410
+            },
+            "delay_minutes": 0,
+            "due_minute": 29920620,
+            "finish_minute": 29919195,
+            "first_unplaced": null,
+            "line": 1222,
+            "minor_model": 9,
+            "model_estimate": false,
+            "operator": "Turkish Airlines",
+            "penalty_cents": {
+              "den": 1,
+              "num": 0
+            },
+            "reason": null,
+            "state": "CONDITIONAL"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-19",
+            "customer": "UA",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 7596007
+            },
+            "delay_minutes": 2915,
+            "due_minute": 29922060,
+            "finish_minute": 29924975,
+            "first_unplaced": null,
+            "line": 1223,
+            "minor_model": 9,
+            "model_estimate": false,
+            "operator": "United Airlines",
+            "penalty_cents": {
+              "den": 288,
+              "num": 4428472081
+            },
+            "reason": null,
+            "state": "CONDITIONAL"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-19",
+            "customer": "UA",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 7596007
+            },
+            "delay_minutes": 2900,
+            "due_minute": 29922060,
+            "finish_minute": 29924960,
+            "first_unplaced": null,
+            "line": 1224,
+            "minor_model": 9,
+            "model_estimate": false,
+            "operator": "United Airlines",
+            "penalty_cents": {
+              "den": 72,
+              "num": 1101421015
+            },
+            "reason": null,
+            "state": "CONDITIONAL"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-20",
+            "customer": "JL",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 6428113
+            },
+            "delay_minutes": 0,
+            "due_minute": 29923500,
+            "finish_minute": 29915205,
+            "first_unplaced": null,
+            "line": 1225,
+            "minor_model": 9,
+            "model_estimate": false,
+            "operator": "Japan Airlines",
+            "penalty_cents": {
+              "den": 1,
+              "num": 0
+            },
+            "reason": null,
+            "state": "CONDITIONAL"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-23",
+            "customer": "KE",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 5402944
+            },
+            "delay_minutes": 5790,
+            "due_minute": 29927820,
+            "finish_minute": 29933610,
+            "first_unplaced": null,
+            "line": 1226,
+            "minor_model": 10,
+            "model_estimate": false,
+            "operator": "Korean Air",
+            "penalty_cents": {
+              "den": 3,
+              "num": 65173012
+            },
+            "reason": null,
+            "state": "CONDITIONAL"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-24",
+            "customer": "UA",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 7947004
+            },
+            "delay_minutes": 4330,
+            "due_minute": 29929260,
+            "finish_minute": 29933590,
+            "first_unplaced": null,
+            "line": 1227,
+            "minor_model": 10,
+            "model_estimate": false,
+            "operator": "United Airlines",
+            "penalty_cents": {
+              "den": 36,
+              "num": 860263183
+            },
+            "reason": null,
+            "state": "CONDITIONAL"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-24",
+            "customer": "QR",
+            "daily_rate_cents": {
+              "den": 11,
+              "num": 70874150
+            },
+            "delay_minutes": 4350,
+            "due_minute": 29929260,
+            "finish_minute": 29933610,
+            "first_unplaced": null,
+            "line": 1228,
+            "minor_model": 10,
+            "model_estimate": true,
+            "operator": "Qatar Airways",
+            "penalty_cents": {
+              "den": 264,
+              "num": 5138375875
+            },
+            "reason": null,
+            "state": "CONDITIONAL"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-25",
+            "customer": "QR",
+            "daily_rate_cents": {
+              "den": 11,
+              "num": 70874150
+            },
+            "delay_minutes": 2960,
+            "due_minute": 29930700,
+            "finish_minute": 29933660,
+            "first_unplaced": null,
+            "line": 1229,
+            "minor_model": 10,
+            "model_estimate": true,
+            "operator": "Qatar Airways",
+            "penalty_cents": {
+              "den": 99,
+              "num": 1311171775
+            },
+            "reason": null,
+            "state": "CONDITIONAL"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-26",
+            "customer": "QR",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 6690791
+            },
+            "delay_minutes": 0,
+            "due_minute": 29932140,
+            "finish_minute": 29923820,
+            "first_unplaced": null,
+            "line": 1230,
+            "minor_model": 9,
+            "model_estimate": false,
+            "operator": "Qatar Airways",
+            "penalty_cents": {
+              "den": 1,
+              "num": 0
+            },
+            "reason": null,
+            "state": "CONDITIONAL"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-26",
+            "customer": "UA",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 7947004
+            },
+            "delay_minutes": null,
+            "due_minute": 29932140,
+            "finish_minute": null,
+            "first_unplaced": [
+              "JOB-0cfe20131f620dc8eab97b4bec37bd9debea441f3561d405448d416e2555c11d",
+              "PREDECESSOR_NOT_SCHEDULABLE: 1231/B-10-00040"
+            ],
+            "line": 1231,
+            "minor_model": 10,
+            "model_estimate": false,
+            "operator": "United Airlines",
+            "penalty_cents": null,
+            "reason": "COMPLETION_UNKNOWN",
+            "state": "UNKNOWN"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-27",
+            "customer": "UA",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 7596007
+            },
+            "delay_minutes": 0,
+            "due_minute": 29933580,
+            "finish_minute": 29933550,
+            "first_unplaced": null,
+            "line": 1232,
+            "minor_model": 9,
+            "model_estimate": false,
+            "operator": "United Airlines",
+            "penalty_cents": {
+              "den": 1,
+              "num": 0
+            },
+            "reason": null,
+            "state": "CONDITIONAL"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-30",
+            "customer": "KE",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 5402944
+            },
+            "delay_minutes": 1465,
+            "due_minute": 29937900,
+            "finish_minute": 29939365,
+            "first_unplaced": null,
+            "line": 1233,
+            "minor_model": 10,
+            "model_estimate": false,
+            "operator": "Korean Air",
+            "penalty_cents": {
+              "den": 9,
+              "num": 49470706
+            },
+            "reason": null,
+            "state": "CONDITIONAL"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-11-30",
+            "customer": "UA",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 7596007
+            },
+            "delay_minutes": 1470,
+            "due_minute": 29937900,
+            "finish_minute": 29939370,
+            "first_unplaced": null,
+            "line": 1234,
+            "minor_model": 9,
+            "model_estimate": false,
+            "operator": "United Airlines",
+            "penalty_cents": {
+              "den": 48,
+              "num": 372204343
+            },
+            "reason": null,
+            "state": "CONDITIONAL"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-12-01",
+            "customer": "QR",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 6690791
+            },
+            "delay_minutes": 0,
+            "due_minute": 29939340,
+            "finish_minute": 29919510,
+            "first_unplaced": null,
+            "line": 1235,
+            "minor_model": 9,
+            "model_estimate": false,
+            "operator": "Qatar Airways",
+            "penalty_cents": {
+              "den": 1,
+              "num": 0
+            },
+            "reason": null,
+            "state": "CONDITIONAL"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-12-02",
+            "customer": "BA",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 8437207
+            },
+            "delay_minutes": 0,
+            "due_minute": 29940780,
+            "finish_minute": 29927860,
+            "first_unplaced": null,
+            "line": 1236,
+            "minor_model": 10,
+            "model_estimate": false,
+            "operator": "British Airways",
+            "penalty_cents": {
+              "den": 1,
+              "num": 0
+            },
+            "reason": null,
+            "state": "CONDITIONAL"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-12-02",
+            "customer": "QR",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 6690791
+            },
+            "delay_minutes": 0,
+            "due_minute": 29940780,
+            "finish_minute": 29926645,
+            "first_unplaced": null,
+            "line": 1237,
+            "minor_model": 9,
+            "model_estimate": false,
+            "operator": "Qatar Airways",
+            "penalty_cents": {
+              "den": 1,
+              "num": 0
+            },
+            "reason": null,
+            "state": "CONDITIONAL"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-12-03",
+            "customer": "UA",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 7947004
+            },
+            "delay_minutes": 0,
+            "due_minute": 29942220,
+            "finish_minute": 29927900,
+            "first_unplaced": null,
+            "line": 1238,
+            "minor_model": 10,
+            "model_estimate": false,
+            "operator": "United Airlines",
+            "penalty_cents": {
+              "den": 1,
+              "num": 0
+            },
+            "reason": null,
+            "state": "CONDITIONAL"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-12-04",
+            "customer": "QR",
+            "daily_rate_cents": {
+              "den": 11,
+              "num": 70874150
+            },
+            "delay_minutes": 0,
+            "due_minute": 29943660,
+            "finish_minute": 29929320,
+            "first_unplaced": null,
+            "line": 1239,
+            "minor_model": 10,
+            "model_estimate": true,
+            "operator": "Qatar Airways",
+            "penalty_cents": {
+              "den": 1,
+              "num": 0
+            },
+            "reason": null,
+            "state": "CONDITIONAL"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-12-07",
+            "customer": "UA",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 7947004
+            },
+            "delay_minutes": 0,
+            "due_minute": 29947980,
+            "finish_minute": 29919600,
+            "first_unplaced": null,
+            "line": 1240,
+            "minor_model": 10,
+            "model_estimate": false,
+            "operator": "United Airlines",
+            "penalty_cents": {
+              "den": 1,
+              "num": 0
+            },
+            "reason": null,
+            "state": "CONDITIONAL"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-12-07",
+            "customer": "QR",
+            "daily_rate_cents": {
+              "den": 11,
+              "num": 70874150
+            },
+            "delay_minutes": 0,
+            "due_minute": 29947980,
+            "finish_minute": 29919600,
+            "first_unplaced": null,
+            "line": 1241,
+            "minor_model": 10,
+            "model_estimate": true,
+            "operator": "Qatar Airways",
+            "penalty_cents": {
+              "den": 1,
+              "num": 0
+            },
+            "reason": null,
+            "state": "CONDITIONAL"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-12-08",
+            "customer": "QR",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 6690791
+            },
+            "delay_minutes": 0,
+            "due_minute": 29949420,
+            "finish_minute": 29923600,
+            "first_unplaced": null,
+            "line": 1242,
+            "minor_model": 9,
+            "model_estimate": false,
+            "operator": "Qatar Airways",
+            "penalty_cents": {
+              "den": 1,
+              "num": 0
+            },
+            "reason": null,
+            "state": "CONDITIONAL"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-12-09",
+            "customer": "QR",
+            "daily_rate_cents": {
+              "den": 11,
+              "num": 70874150
+            },
+            "delay_minutes": 0,
+            "due_minute": 29950860,
+            "finish_minute": 29925360,
+            "first_unplaced": null,
+            "line": 1243,
+            "minor_model": 10,
+            "model_estimate": true,
+            "operator": "Qatar Airways",
+            "penalty_cents": {
+              "den": 1,
+              "num": 0
+            },
+            "reason": null,
+            "state": "CONDITIONAL"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-12-09",
+            "customer": "JL",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 6428113
+            },
+            "delay_minutes": 0,
+            "due_minute": 29950860,
+            "finish_minute": 29925345,
+            "first_unplaced": null,
+            "line": 1244,
+            "minor_model": 9,
+            "model_estimate": false,
+            "operator": "Japan Airlines",
+            "penalty_cents": {
+              "den": 1,
+              "num": 0
+            },
+            "reason": null,
+            "state": "CONDITIONAL"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-12-10",
+            "customer": "UA",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 7596007
+            },
+            "delay_minutes": 0,
+            "due_minute": 29952300,
+            "finish_minute": 29926650,
+            "first_unplaced": null,
+            "line": 1245,
+            "minor_model": 9,
+            "model_estimate": false,
+            "operator": "United Airlines",
+            "penalty_cents": {
+              "den": 1,
+              "num": 0
+            },
+            "reason": null,
+            "state": "CONDITIONAL"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-12-11",
+            "customer": "BA",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 8437207
+            },
+            "delay_minutes": null,
+            "due_minute": 29953740,
+            "finish_minute": null,
+            "first_unplaced": [
+              "JOB-1deb0c85208d01702a76f78dd5ff913e7ec3c9656aaf403edee43b1efe7ea9d9",
+              "PART_RELEASE_UNKNOWN: Part SINGLE-1246-4 for 1246/B-10-00005 has no ECD, no ETA and no current receipt"
+            ],
+            "line": 1246,
+            "minor_model": 10,
+            "model_estimate": false,
+            "operator": "British Airways",
+            "penalty_cents": null,
+            "reason": "COMPLETION_UNKNOWN",
+            "state": "UNKNOWN"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-12-11",
+            "customer": "TK",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 6540410
+            },
+            "delay_minutes": 0,
+            "due_minute": 29953740,
+            "finish_minute": 29919580,
+            "first_unplaced": null,
+            "line": 1247,
+            "minor_model": 9,
+            "model_estimate": false,
+            "operator": "Turkish Airlines",
+            "penalty_cents": {
+              "den": 1,
+              "num": 0
+            },
+            "reason": null,
+            "state": "CONDITIONAL"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-12-14",
+            "customer": "TK",
+            "daily_rate_cents": {
+              "den": 11,
+              "num": 70874150
+            },
+            "delay_minutes": 0,
+            "due_minute": 29958060,
+            "finish_minute": 29933605,
+            "first_unplaced": null,
+            "line": 1248,
+            "minor_model": 10,
+            "model_estimate": true,
+            "operator": "Turkish Airlines",
+            "penalty_cents": {
+              "den": 1,
+              "num": 0
+            },
+            "reason": null,
+            "state": "CONDITIONAL"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-12-15",
+            "customer": "BA",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 8437207
+            },
+            "delay_minutes": 0,
+            "due_minute": 29959500,
+            "finish_minute": 29925280,
+            "first_unplaced": null,
+            "line": 1249,
+            "minor_model": 10,
+            "model_estimate": false,
+            "operator": "British Airways",
+            "penalty_cents": {
+              "den": 1,
+              "num": 0
+            },
+            "reason": null,
+            "state": "CONDITIONAL"
+          },
+          {
+            "authority": "ASSUMED",
+            "cs744_unload": "2026-12-16",
+            "customer": "QR",
+            "daily_rate_cents": {
+              "den": 1,
+              "num": 6690791
+            },
+            "delay_minutes": 0,
+            "due_minute": 29960940,
+            "finish_minute": 29926705,
+            "first_unplaced": null,
+            "line": 1250,
+            "minor_model": 9,
+            "model_estimate": false,
+            "operator": "Qatar Airways",
+            "penalty_cents": {
+              "den": 1,
+              "num": 0
+            },
+            "reason": null,
+            "state": "CONDITIONAL"
+          }
+        ],
+        "disposition_counts": {
+          "BLOCKED": 99,
+          "CONDITIONAL": 2941
+        },
+        "dispositions": 3040,
+        "duties": {
+          "TRAVEL": 1298,
+          "WORK": 5624
+        },
+        "elapsed_ms": 12213,
+        "engine": {
+          "available": true,
+          "reason": null,
+          "requested": "python",
+          "used": "python"
+        },
+        "final_validation_ms": 807,
+        "first_pass_budget_share": "0.5",
+        "first_pass_ms": 8813,
+        "global_optimality_proven": false,
+        "inventory_complete": true,
+        "moves": 0,
+        "named_crew": 666,
+        "objective": {
+          "aircraft": 50,
+          "aircraft_without_due_date": [],
+          "aircraft_without_finish": [
+            1201,
+            1206,
+            1211,
+            1216,
+            1221,
+            1231,
+            1246
+          ],
+          "aircraft_without_rate": [],
+          "cost_known": 43,
+          "cost_steering": "partial",
+          "cost_unknown_by_reason": {
+            "COMPLETION_UNKNOWN": 7
+          },
+          "due_date_known": 50,
+          "finish_conditional": 43,
+          "finish_known": 0,
+          "finish_unknown": 7,
+          "message": "Plans are compared on late-delivery cost for 43 of 50 aircraft.",
+          "past_due_when_planned": [],
+          "plan": "FORECAST",
+          "rate_known": 50,
+          "unplanned_open_jobs": 99,
+          "unplanned_open_jobs_by_reason": {
+            "PART_RELEASE_UNKNOWN": 8,
+            "PREDECESSOR_NOT_SCHEDULABLE": 91
+          }
+        },
+        "phases_assigned": {
+          "FINAL_QA": 289,
+          "IP_QA": 172,
+          "WORK": 3113
+        },
+        "proof": "HEURISTIC_NO_PROOF",
+        "repeatable": true,
+        "required_skips": 0,
+        "search_ms": 0,
+        "search_share": "0.000000",
+        "solver": {
+          "proof_scope": "POOLED_RELAXATION_ORDER_ONLY",
+          "reason": "solver.enabled is false",
+          "status": "DISABLED"
+        },
+        "stages": [
+          {
+            "accepted": 1,
+            "candidates": 1,
+            "ms": 4328,
+            "name": "neutral_seed",
+            "note": ""
+          },
+          {
+            "accepted": 1,
+            "candidates": 1,
+            "ms": 4485,
+            "name": "economic_redispatch",
+            "note": ""
+          },
+          {
+            "accepted": 0,
+            "candidates": 0,
+            "ms": 0,
+            "name": "delay_repair",
+            "note": ""
+          },
+          {
+            "accepted": 0,
+            "candidates": 0,
+            "ms": 0,
+            "name": "neighborhoods",
+            "note": ""
+          },
+          {
+            "accepted": 0,
+            "candidates": 0,
+            "ms": 0,
+            "name": "solver",
+            "note": "DISABLED"
+          }
+        ],
+        "stop_reason": "MOVE_LIMIT",
+        "valid": true,
+        "validated": 2,
+        "validation_id": "VAL-9a9ee0c5a075fa5b549e8fb57844b7f974cf59a486f19565aa52de096e9edfe6",
+        "validator_rejections": 0,
+        "validator_version": "focus-validator-2.0",
+        "version": "1.1",
+        "violation_codes": {},
+        "violations": 0,
+        "virtual_crew": 0,
+        "warnings": []
+      },
+      "rust_start_sweeps": 7540
+    }
+  },
+  "scope": "Reduced released work only, 64 baseline and 40 rework per line. No SQL or publication.",
+  "seed": 2601027,
+  "snapshot_id": "SNP-fcc328473f5ad47c5a172c62549f39c988fc13ab9d82c6608e504f6f9d2ac55e",
+  "source_sha": "aaee7ba4a9b5ee3c46ff399a459035b1970d58ce71cdc847fe4169b60d5c9eda",
+  "synthetic": true,
+  "timings_ms": {
+    "EXECUTABLE": 10311,
+    "FORECAST": 12213,
+    "fixture_admit_rebuild": 74227,
+    "through_forecast": 96818
+  }
+}

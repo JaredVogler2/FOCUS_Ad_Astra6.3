@@ -3,17 +3,17 @@
 from __future__ import annotations
 
 import gc
+from contextlib import nullcontext
 from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import perf_counter_ns
 from types import SimpleNamespace
-from unittest.mock import patch
 
 import focus_native
 
 from focus.codec import canonical_bytes, content_sha256
-from focus.engine.max.optimizer import slots
+from focus.engine.max.optimizer import sweep_trial
 from focus.engine.max.optimizer.orchestrator import solve
 from focus.engine.model import EngineContext
 from focus.native import PROTOCOL
@@ -21,7 +21,6 @@ from focus.simulation.benchmark import load_production_cut
 from focus.simulation.benchmark_receipts import provenance
 from focus.simulation.scheduler_benchmark import load_cut
 from focus.validation.plan import REQUIRED_CHECKS
-from tests.native.test_sweep import SweepTrial
 from tests.unit.test_engine_context import snapshot as demo
 
 SEED = 2601027
@@ -36,10 +35,9 @@ def compare(name, snapshot, purpose, moves):
     # move in this isolated differential test. Independent timings stay outside it.
     expected = None
     elapsed = []
-    trial = SweepTrial(focus_native)
     for use in (False, True):
         start = perf_counter_ns()
-        with patch.object(slots, "_possible", trial.possible if use else slots._possible):
+        with sweep_trial.enabled(focus_native) if use else nullcontext() as trial:
             ctx = EngineContext.build(snapshot, snapshot.policy, purpose)
             run, plan, proof = solve(
                 ctx, clock=lambda: 0, seed=SEED, max_moves=moves, solver_enabled=False
@@ -103,7 +101,7 @@ def main():
         with TemporaryDirectory() as temp:
             path = Path(temp)
             if name == "demo":
-                snapshot = demo.__wrapped__(SimpleNamespace(mktemp=lambda base: path / base))
+                snapshot = demo.__wrapped__(SimpleNamespace(mktemp=lambda base, root=path: root / base))
             elif name == "template12":
                 snapshot = load_cut(path, 12, SEED)
             else:

@@ -8,8 +8,8 @@ PROTOCOL = 3
 def resolve_engine(requested: str = "python") -> dict:
     """Record the engine actually dispatched. A compatible wheel alone is insufficient.
 
-    Until a kernel path has passed the parity gate, the Python implementation
-    remains the only dispatcher. Probe only on an explicit native request.
+    The ordinary scheduler uses Python. A synthetic benchmark can separately
+    credit native work once a compatible kernel has actually returned results.
     """
     if requested not in {"python", "native"}:
         raise ValueError("INVALID_ENGINE")
@@ -36,7 +36,7 @@ def resolve_engine(requested: str = "python") -> dict:
 
 
 def _trial_kernel():
-    """Isolated differential measurements only. No scheduler dispatch or compilation."""
+    """Explicit synthetic measurements only. Never compile code in a worker."""
     try:
         package = import_module("focus_native")
     except (ImportError, OSError):

@@ -2,7 +2,7 @@
 
 ## Scope and evidence
 
-Keep Python as the scheduling reference. Build and test the optional Rust codec in isolation. Keep dispatch disabled until the applicable parity checks and full workflow are exercised.
+Python remains the scheduling reference and default. The synthetic template, production-shaped and staggered CLI measurements now support explicit `--engine native` or paired `--engine both`. Protocol 3 accelerates single-role candidate start enumeration and dictionary packing and reconstruction when available. Python still owns crew choice, booking, transfer and overtime checks, objectives, compression, independent validation and all live dispatch. The SQL pipeline has no native dispatch.
 
 The [five-aircraft benchmark](../../evidence/30/production/5/python.json) completed both plans, but acquisition, trusted reconstruction and the forecast first pass account for much of the 860.984 seconds. The [50-aircraft benchmark](../../evidence/30/production/50/python.failure.json) did not reach the solver. It spent 859.462 seconds from the fixture pull through rejection during snapshot construction. The 240 second acquisition and admission target is missed. A subsequent [unsealed full-density trial](../../evidence/30/decoder/README.md#executable-final) recorded 1,614.448 engine seconds and validated the executable, exceeding 420 seconds before sealed loading. These are synthetic runs with zero neighborhood moves. The receipts contain each revision, policy, host and configuration.
 
@@ -26,17 +26,25 @@ The [codec tests](../../tests/native/test_codec.py) compare 10,000 random docume
 
 ## Single-role start times
 
-An isolated [Rust start-time sweep](../../evidence/30/native/SWEEP.md) now combines free ranges, qualification windows and activation headroom. The test adapter used Rust 270 times across 469 search operations with all Python crew and booking checks intact. Four seeded sequences totaling 1,800 operations matched exhaustive Python. This is one part of the ledger parity gate. The wheel requires the trial export in addition to protocol 3. Older wheels without that export cannot participate. Full plan equivalence, fleet timing and production dispatch remain open.
+An isolated [Rust start-time sweep](../../evidence/30/native/SWEEP.md) now combines free ranges, qualification windows and activation headroom. The test adapter used Rust 270 times across 469 search operations with all Python crew and booking checks intact. Four seeded sequences totaling 1,800 operations matched exhaustive Python. This is one part of the ledger parity gate. The wheel requires the trial export in addition to protocol 3. Older wheels without that export cannot participate. See the subsequent complete-plan comparisons below. Fleet timing and production dispatch remain open.
 
 ## Complete decisions
 
-[Full plan parity](../../evidence/30/native/PLANS.md) passed the 20-move demo, 12-aircraft template and one dense aircraft with both purposes. Retained proofs and candidate bytes matched. The CI verification job requires a compatible binary and actual Rust calls. CPU gains varied by purpose. Keep dispatch disabled while testing later stages and larger fleets.
+[Full plan parity](../../evidence/30/native/PLANS.md) passed the 20-move demo, 12-aircraft template and one dense aircraft with both purposes. Retained proofs and candidate bytes matched. The CI verification job requires a compatible binary and actual Rust calls. CPU gains varied by purpose. Keep operational dispatch disabled pending wider performance evidence.
 
 ## Dictionary expansion
 
-The [protocol 3 restore trial](../../evidence/30/restore/README.md) verifies the packed stream, all dictionary ordinals, unique keys and complete expansion under the same limits as the Python reference. On two V3 frames together, including the Python outer checks, process CPU fell from 4.571 to 2.666 seconds. CI requires the additional export. The kernel is still isolated. These sampled blocks do not qualify native dispatch.
+The [protocol 3 restore trial](../../evidence/30/restore/README.md) verifies the packed stream, all dictionary ordinals, unique keys and complete expansion under the same limits as the Python reference. On two V3 frames together, including the Python outer checks, process CPU fell from 4.571 to 2.666 seconds. CI requires the additional export. The sampled blocks alone cannot establish a fleet speedup.
 
 The [fleet-scale transport comparison](../../evidence/30/restore/README.md#all-47-fleet-frames) passed all 47 frames. Both dictionary operations required the installed Rust extension. The test compared complete V2 bytes and the V2, V3 and logical hashes. Its 127.938 s includes conversion and repacking. It does not test scheduler dispatch or production access.
+
+## Opt-in benchmark
+
+The [direct dispatch comparison](../../evidence/30/native/dispatch.jsonl) used the actual fixture-only scheduler integration. The fixed-clock demo, template and dense cases produced identical candidate bytes, retained paths, accepted moves and FINAL proofs for both purposes. Across six pairs, 17,503 Rust sweeps returned validated results. Cached empty results and Python cap and crew gates are counted separately.
+
+A [separate CLI measurement](../../evidence/30/staggered/README.md) on the new released-work profile used one 4,688-job aircraft. The two engines agreed on decisions and validation coverage. Elapsed time increased on the shared runner with the opt-in path. This is a parity result. No end-to-end speedup has been established.
+
+The [benchmark integration tests](../../tests/native/test_benchmark_dispatch.py) force small inputs through both frame formats and reject unsupported protocol claims, inconsistent counts and corruption. A kernel returning `None` declines work. The Python reference handles that input. Frame corruption is fatal. Missing or incompatible wheels are reported by the worker. Frame calls alone never credit Rust with scheduling. For interrupted runs only completed progress checkpoints can be credited. The CLI worker drops the parent environment, so install the wheel into the interpreter used by the CLI. Keep live pipelines and web workers on their existing path.
 
 ## Reproduction
 

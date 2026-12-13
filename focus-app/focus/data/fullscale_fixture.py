@@ -5,6 +5,11 @@ position codes, four working dates each, and a separate CS744 delivery reference
 Reference mode preserves the §8a stress network, exact-price-only order population,
 and seven calendar days per station at 740–744. Neither mode supplies a schedule.
 
+Opt in with release_lead_days to stagger CS700 from 12 prior working dates
+through 30 calendar days ahead. Baseline is visible by lead, rework by write
+day. The steady-state open fraction still sizes the roster. Without execution
+evidence, this experiment keeps each released job open.
+
 Use iter_rows(name) or write(path) for full fleets. Looking up datasets[name] is
 the explicit, list-backed compatibility interface for small, mutable experiments.
 """
@@ -14,17 +19,20 @@ from __future__ import annotations
 from collections import Counter
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from fractions import Fraction
+from itertools import accumulate
 from math import ceil
 from pathlib import Path
 from random import Random
 from types import MappingProxyType
 from typing import Literal
+from zoneinfo import ZoneInfo
 
-from focus.calendar import ShiftPolicy
+from focus.calendar import ShiftPolicy, site_timezone
 from focus.codec import _Rows, canonical_chunks
 from focus.config import load_settings
+from focus.data.registry import REGISTRY
 from focus.data.scale_fixture import (
     CUTOFF,
     SEED,
@@ -42,6 +50,7 @@ from focus.economics.rate_file import (
 )
 from focus.policy import load_policy_set
 from focus.simulation.production_workload import Task, WorkloadProfile, build_workload
+from focus.timebase import as_utc
 
 _FIRST_DAY = date(2026, 10, 26)
 _PRICES = Path(__file__).resolve().parents[2] / "fixtures/economics"
@@ -74,6 +83,7 @@ class FleetSpec:
     late_part_percent: int = 20
     utilization: Fraction = Fraction(9, 10)
     team_count: int | None = None
+    release_lead_days: int | None = None
 
     def __post_init__(self):
         if (
@@ -93,6 +103,14 @@ class FleetSpec:
             or (
                 self.team_count is not None
                 and (type(self.team_count) is not int or not 1 <= self.team_count <= 30)
+            )
+            or (
+                self.release_lead_days is not None
+                and (
+                    type(self.release_lead_days) is not int
+                    or self.release_lead_days < 0
+                    or self.mode != "owner"
+                )
             )
             or self.aircraft < 1
             or self.first_line < 1
@@ -175,12 +193,21 @@ def _population(spec, base):
 
 
 def _geometry(spec, rows, base, aircraft):
-    """Stagger starts by a working day within each group of five aircraft."""
-    days = tuple(_FIRST_DAY + timedelta(days=i) for i in range(spec.horizon_days))
+    """Keep timing independent of release lead, inventory and observation date."""
+    staggered = spec.release_lead_days is not None
+    # Include the 12 prior working dates through Friday Oct 23 (Oct 8 onward).
+    # The stress fixture and the last date of the horizon do not move.
+    first = -18 if staggered else 0
+    days = tuple(_FIRST_DAY + timedelta(days=i) for i in range(first, spec.horizon_days))
     working = tuple(day for day in days if day.weekday() < 5)
     starts = {}
     for i, line in enumerate(aircraft):
-        offset = i % 5
+        if staggered:
+            # From -12 through +22 working dates (Nov 25, +30 calendar days).
+            # The first line loads at position 3 today. A solo line loads at 700 today.
+            offset = 34 * i // (spec.aircraft - 1) if spec.aircraft > 1 else 12
+        else:
+            offset = i % 5
         if spec.mode == "owner":
             if len(working) < offset + 16:
                 raise ValueError("INSUFFICIENT_SYNTHETIC_HORIZON")
@@ -251,12 +278,11 @@ def _mix(teams, ordinal, rework):
     return _Operation(team, crew, minutes, codes, ip, (group * 3 + member) % 10 == 0)
 
 
-def _roster(spec, rows, base, workload, operations):
+def _roster(spec, rows, base, workload, operations, planning):
     """Size from person-minutes over four positions, honoring utilization and activation separately."""
     from focus.data.inspections import final_minutes, ip_minutes
     from focus.engine.ledger import activation_fraction
 
-    planning = load_policy_set(load_settings({})).planning
     ip, final = ip_minutes(planning), final_minutes(planning)
     demand = Counter()
     for line in workload.models:
@@ -381,7 +407,32 @@ class _Documents(Mapping):
 class FleetSources(FixtureSources):
     """The normal stage-05 fixture contract, with replayable row streams."""
 
-    def __init__(self, spec, base_documents):
+    def __init__(self, spec, base_documents, *, cutoff=CUTOFF):
+        cutoff = as_utc(cutoff)
+        planning = load_policy_set(load_settings({})).planning
+        local = cutoff.astimezone(ZoneInfo(site_timezone(planning)))
+        self.cut_date = local.date()
+        if cutoff != CUTOFF and spec.release_lead_days is None:
+            raise ValueError("CUTOFF_REQUIRES_STAGGERED_FLEET")
+        if spec.release_lead_days is not None and self.cut_date >= _FIRST_DAY + timedelta(
+            days=spec.horizon_days
+        ):
+            raise ValueError("INSUFFICIENT_SYNTHETIC_HORIZON")
+        self._refresh = None
+        if cutoff != CUTOFF:
+            # A fresh synthetic pull updates receipt and source clocks only.
+            # Keep the station calendar, crew population and evidence dates fixed.
+            self._refresh = local.replace(tzinfo=None, microsecond=0).isoformat()
+            stamp = cutoff.isoformat().replace("+00:00", "Z")
+            for name, document in base_documents.items():
+                receipt = document["receipt"]
+                receipt["captured_at_utc"] = stamp
+                if "covered_through_utc" in receipt:
+                    receipt["covered_through_utc"] = stamp
+                dataset = REGISTRY[name]
+                if dataset.layer == "SOURCE" and dataset.row_clock_column and not dataset.cutoff_column:
+                    for row in document["rows"]:
+                        row[dataset.row_clock_column] = self._refresh
         base = {k: v["rows"] for k, v in base_documents.items()}
         rows = {k: [] for k in base}
         self.spec = spec
@@ -395,8 +446,21 @@ class FleetSources(FixtureSources):
         )
         self.base = base
         self.starts = _geometry(spec, rows, base, self.aircraft)
-        self.members_per_shift = _roster(spec, rows, base, self.workload, self.operations)
-        self.affected = self._affected()
+        self._release = {}
+        if spec.release_lead_days is not None:
+            self._repair_offsets = tuple(
+                accumulate(spec.profile.split(spec.rework_tasks), initial=spec.baseline_tasks)
+            )
+            self._release = self._release_windows()
+        self.members_per_shift = _roster(spec, rows, base, self.workload, self.operations, planning)
+        if self._refresh:
+            # Attendance is unknown at a pre-shift cut. Do not carry the old
+            # fixture's shift-start attendance row into a later observation.
+            rows["attendance_shift"].clear()
+        self._shortages = self._affected()
+        self.affected = (
+            Counter(row["LINE_NUMBER"] for row in self._parts()) if self._release else self._shortages
+        )
         for key in (
             "econ_term",
             "econ_scenario",
@@ -435,7 +499,57 @@ class FleetSources(FixtureSources):
             else:
                 empty = not rows[name]
             doc["receipt"]["certified_empty"] = empty
-        super().__init__(spec.aircraft, spec.seed, CUTOFF, _Documents(base_documents, generators))
+        super().__init__(spec.aircraft, spec.seed, cutoff, _Documents(base_documents, generators))
+
+    def _release_windows(self):
+        """Release baseline by local date and repairs in four daily cohorts."""
+        lead = self.spec.release_lead_days
+        result = {}
+        for line, loads in self.starts.items():
+            stations = []
+            for load in loads:
+                # Every load is a weekday and the four production days fit in one week.
+                elapsed = sum(
+                    (load.weekday() + offset) % 7 < 5
+                    for offset in range(min(7, (self.cut_date - load).days + 1))
+                )
+                stations.append(((load - self.cut_date).days <= lead, min(4, elapsed)))
+            result[line] = tuple(stations)
+        return result
+
+    def _visible(self, i, task):
+        baseline, days = self._release[task.line][task.position]
+        if not task.rework:
+            return baseline
+        return (i - self._repair_offsets[task.position]) % 4 < days
+
+    def inventory_summary(self) -> dict:
+        """Count actual source rows at the cut, retaining empty stations and lines."""
+        counts = ("all_jobs", "open_jobs", "baseline_jobs", "rework_jobs")
+        lines, index = {}, {}
+        total = dict.fromkeys(counts, 0)
+        for line, starts in self.starts.items():
+            stations = []
+            lines[line] = {"line": line, "stations": stations, **total}
+            for station, day in zip(self.spec.stations, starts, strict=True):
+                group = {"station": station, "load_date": day.isoformat(), **total}
+                stations.append(group)
+                index[line, str(station)] = group
+        for row in self.iter_rows("master_task_list"):
+            line = row["LINE_NUMBER"]
+            group = index[line, row["CURRENT_CONTROL_STATION"]]
+            group["all_jobs"] += 1
+            group["open_jobs"] += row["SHOP_ORDER_STATUS"] != "COMPLETE"
+            group["rework_jobs" if row["IS_REWORK"] else "baseline_jobs"] += 1
+        for item in lines.values():
+            for key in counts:
+                item[key] = sum(group[key] for group in item["stations"])
+                total[key] += item[key]
+        return {
+            **total,
+            "visible_aircraft": sum(item["open_jobs"] > 0 for item in lines.values()),
+            "lines": list(lines.values()),
+        }
 
     def iter_rows(self, dataset: str) -> Iterator[dict]:
         return self.datasets.iter_rows(dataset)
@@ -456,11 +570,14 @@ class FleetSources(FixtureSources):
     def _affected(self):
         """A common kit disruption hits four of five lines. Keep unaffected comparators."""
         spec = self.spec
-        target = (spec.aircraft * spec.open_per_line * spec.late_part_percent + 50) // 100
+        # Assign kit membership once across potential jobs, then mask it by
+        # visibility. Changing the cut cannot reshuffle previously visible kits.
+        seats = spec.jobs_per_line if self._release else spec.open_per_line
+        target = (spec.aircraft * seats * spec.late_part_percent + 50) // 100
         lines = [line for index, line in enumerate(self.aircraft) if index % 5 != 4]
         if 1 < spec.aircraft < 5:
             lines.pop()
-        if target > len(lines) * spec.open_per_line:
+        if target > len(lines) * seats:
             lines = list(self.aircraft)
         per_line, extra = divmod(target, len(lines))
         return {line: per_line + (i < extra) for i, line in enumerate(lines) if per_line or i < extra}
@@ -473,10 +590,12 @@ class FleetSources(FixtureSources):
         """
         spec = self.spec
         kits = {}
-        for line, count in self.affected.items():
+        for line, count in self._shortages.items():
             batch = (line - spec.first_line) // 5
             candidates = [
-                (i, task) for i, task in enumerate(self.workload.iter_jobs(line)) if task.open
+                (i, task)
+                for i, task in enumerate(self.workload.iter_jobs(line))
+                if task.open or self._release
             ]
             rng = Random(f"parts:{spec.seed}:{line}")
             rng.shuffle(candidates)
@@ -509,6 +628,9 @@ class FleetSources(FixtureSources):
                     delay = kits[item]
                     # Same SKU, same delivery day for every affected carrier.
                     day = self.starts[spec.first_line + 5 * batch][task.position]
+                # Consume the original draws even when a job is still hidden.
+                if self._release and not self._visible(i, task):
+                    continue
                 # Leave one independent unresolved date per five-line batch.
                 undated = spec.aircraft >= 5 and index == 0 and (line - spec.first_line) % 5 == 0
                 yield dict(
@@ -528,21 +650,29 @@ class FleetSources(FixtureSources):
 
     def _generate(self, name):
         if name == "pnet_dag":
-            yield from self.workload.iter_pnet_rows()
-        elif name == "neo_graph_rework":
+            if self._refresh:
+                yield from self.workload.iter_pnet_rows(load_timestamp=self._refresh)
+            else:
+                yield from self.workload.iter_pnet_rows()
+        elif name == "neo_graph_rework" and not self._release:
             yield from self.workload.iter_rework_rows()
         elif name == "etracs_active":
             yield from self._parts()
         else:
             for line, (code, _) in self.aircraft.items():
                 for i, task in enumerate(self.workload.iter_jobs(line)):
+                    if self._release and not self._visible(i, task):
+                        continue
                     yield from self._job_rows(name, i, task, code)
 
     def _job_rows(self, name: str, i: int, task: Task, code: str):
         line, soi = task.line, task.native_id
         op = self.operations[i]
         source = self.base[name][0]
-        status = "AVAILABLE" if task.open else "COMPLETE"
+        # The stress inventory has historical completions. Released jobs
+        # remain open until execution evidence arrives in this scenario.
+        opened = task.open or bool(self._release)
+        status = "AVAILABLE" if opened else "COMPLETE"
         if name == "master_task_list":
             yield dict(
                 source,
@@ -558,8 +688,8 @@ class FleetSources(FixtureSources):
                 IS_REWORK=task.rework,
                 PARENT_SOI=task.parent_soi,
                 FIRST_AVAILABLE=None,
-                ACT_START=None if task.open else "2026-10-23T06:15:00",
-                ACT_COMP=None if task.open else "2026-10-23T07:07:00",
+                ACT_START=None if opened else "2026-10-23T06:15:00",
+                ACT_COMP=None if opened else "2026-10-23T07:07:00",
             )
         elif name == "flow_budget":
             yield dict(
@@ -574,6 +704,15 @@ class FleetSources(FixtureSources):
         elif name == "soi_cert_requirements":
             for cert in op.codes:
                 yield dict(source, LINE_NUMBER=line, SOI_ID=soi, CERT_CODE=cert)
+        elif name == "neo_graph_rework":
+            if task.rework:
+                yield dict(
+                    source,
+                    LINE_NUMBER=line,
+                    CHILD_SOI=soi,
+                    PARENT_SOI=task.parent_soi,
+                    CHILD_STATUS=status,
+                )
         elif name == "rework_classification":
             if task.rework:
                 yield dict(
@@ -607,10 +746,21 @@ class FleetSources(FixtureSources):
             raise KeyError(name)
 
 
-def build_fleet(spec: FleetSpec) -> FleetSources:
+def build_fleet(spec: FleetSpec, *, cutoff: datetime = CUTOFF) -> FleetSources:
     """Use the existing template's stage-05 schemas, timestamps and economics receipts."""
-    return FleetSources(spec, build_scale_fixture(5, spec.seed).datasets)
+    return FleetSources(spec, build_scale_fixture(5, spec.seed).datasets, cutoff=cutoff)
 
 
 def build_production_fixture(n_aircraft: int, seed: int = SEED) -> FixtureSources:
     return build_fleet(FleetSpec(aircraft=n_aircraft, seed=seed))
+
+
+def build_staggered_fixture(
+    n_aircraft: int, seed: int = SEED, *, lead_days: int = 30, cutoff: datetime = CUTOFF
+) -> FleetSources:
+    """An as-of synthetic feed with staggered CS loads and no future work orders."""
+    if lead_days is None:
+        raise ValueError("INVALID_RELEASE_LEAD")
+    return build_fleet(
+        FleetSpec(aircraft=n_aircraft, seed=seed, release_lead_days=lead_days), cutoff=cutoff
+    )

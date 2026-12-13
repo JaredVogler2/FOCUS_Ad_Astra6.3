@@ -5,6 +5,7 @@ from __future__ import annotations
 from bisect import bisect_left, bisect_right
 from collections import Counter
 from dataclasses import dataclass
+from itertools import accumulate
 from operator import attrgetter
 from typing import TYPE_CHECKING
 
@@ -13,6 +14,8 @@ from focus.contracts.services import Segments
 from focus.engine.crew_selection import choose_crew
 from focus.engine.inspection_duty import commit_inspection
 from focus.engine.ledger import LedgerError, _fixed, transfer_interval
+from focus.engine.max.optimizer import sweep_trial
+from focus.engine.travel import TravelPolicy
 
 if TYPE_CHECKING:
     from focus.engine.max.optimizer.greedy import DecodeResult, DefendedTask
@@ -144,6 +147,31 @@ def _gap_limit(ledger, person, shift):
     return max(longest, end - opened) if opened is not None else longest
 
 
+@dataclass(slots=True)
+class _StartRanges:
+    geometry: tuple
+    ranges: tuple[tuple[int, int], ...]
+    last_clip: tuple[int, int, tuple[tuple[int, int], ...]] | None = None
+
+    def clip(self, first, stop):
+        # An earlier fixed row sets arrival independently of the requested
+        # release. A deadline can only truncate a gap from the right.
+        ranges = self.ranges
+        if not ranges or (first <= ranges[0][0] and ranges[-1][1] <= stop):
+            return ranges
+        if first >= ranges[-1][1] or stop <= ranges[0][0]:
+            return ()
+        clip = self.last_clip
+        if clip is not None and clip[0] == first and clip[1] == stop:
+            return clip[2]
+        if len(ranges) == 1:
+            result = ((max(first, ranges[0][0]), min(stop, ranges[0][1])),)
+        else:
+            result = tuple((max(first, a), min(stop, b)) for a, b in ranges if b > first and a < stop)
+        self.last_clip = first, stop, result
+        return result
+
+
 class _SlotReuse:
     """Memoize necessary conditions for one immutable cut, purpose and duty ledger.
 
@@ -156,6 +184,7 @@ class _SlotReuse:
         # Only qualification pieces may outlive this decoder. They depend on
         # the cut's holding index, never on proposed or committed duty.
         self._intervals = coverage if coverage is not None else {}
+        self._geometry = {}
         self._ranges = {}
         self._fits = {}
         self._empty = {}
@@ -215,25 +244,42 @@ class _SlotReuse:
         return count
 
     def free(self, person, shift, phase, first, stop):
-        # Windows, travel policy and physical shift geometry are fixed for
-        # this decode. The ledger replaces immutable shift tuples on change
-        # and restores the previous tuple on rollback. Keep a direct reference
-        # and compare by identity to avoid hashing or recycling a sequence ID.
-        rows = self.ledger.shift_items(person, shift.id)
-        key = (
-            person,
-            shift.id,
-            phase.line,
-            phase.elapsed_minutes,
-            first,
-            stop,
-        )
+        """Clip a person's full shift gaps to this request's half-open start range."""
+        ledger = self.ledger
+        travel = ledger.travel
+        if (
+            type(travel) is not TravelPolicy
+            or type(phase.line) is not int
+            or type(phase.elapsed_minutes) is not int
+            or phase.elapsed_minutes <= 0
+            or not shift.start <= first < stop <= shift.cutoff_instant + 1
+        ):
+            return tuple(_free(ledger, person, shift, phase, first, stop))
+        token = person, shift.id
+        window = ledger.windows[token]
+        rows = ledger.shift_items(person, shift.id)
+        geometry = self._geometry.get(token)
+        if (
+            geometry is None
+            or geometry[0] is not rows
+            or geometry[1] is not shift
+            or geometry[2] is not window
+            or geometry[3] is not travel
+        ):
+            # Hold immutable objects directly. Replacing, removing or rolling
+            # back duty changes tuple identity, even on the same shift label.
+            geometry = rows, shift, window, travel, frozenset(r.line for r in rows if _fixed(r))
+            self._remember(self._geometry, token, geometry)
+        # TravelPolicy tests line equality only. An absent target line has
+        # identical incoming and outgoing walks to every other absent line.
+        line = phase.line if phase.line in geometry[4] else None
+        key = person, shift.id, line, phase.elapsed_minutes
         entry = self._ranges.get(key)
-        if entry is not None and entry[0] is rows and entry[1] is shift:
-            return entry[2]
-        ranges = tuple(_free(self.ledger, person, shift, phase, first, stop))
-        self._remember(self._ranges, key, (rows, shift, ranges))
-        return ranges
+        if entry is None or entry.geometry is not geometry:
+            ranges = tuple(_free(ledger, person, shift, phase, shift.start, shift.cutoff_instant + 1))
+            entry = _StartRanges(geometry, ranges)
+            self._remember(self._ranges, key, entry)
+        return entry.clip(first, stop)
 
     def active_with_room(self, pool, shift, members, active, revision, duration, count):
         """Screen fully activated pools on a repeated visit to unchanged duty."""
@@ -279,8 +325,11 @@ def _possible(ctx, ledger, phase, shift, pool, first, last, cache=None):
     deliberately ignore breaks in that lower bound and leave every possible
     minute to the ordinary fit, role matching and full booking checks.
     """
+    trial = sweep_trial.current.get()
     role = phase.role_demands[0]
     if len(phase.role_demands) != 1 or not role.bundle or role.bundle.census == "unknown":
+        if trial is not None:
+            trial.calls["unsupported_role"] += 1
         yield from _minutes(shift, first, last)
         return
     people = ctx.pool_members(pool)
@@ -305,11 +354,15 @@ def _possible(ctx, ledger, phase, shift, pool, first, last, cache=None):
         revision = ledger.pool_revision(pool)
         empty = cache._empty.get(key)
         if empty is not None and empty[0] is shift and empty[1] == revision:
+            if trial is not None:
+                trial.calls["cached_empty"] += 1
             return
     active, room = frozenset(), role.count
     if "WORK" in ledger.counted_kinds:
         cap = ledger.pool_caps[pool]
         if cap < role.count:
+            if trial is not None:
+                trial.calls["cap_gate"] += 1
             return
         active = ledger.active(pool)
         room = cap - len(active)
@@ -326,8 +379,21 @@ def _possible(ctx, ledger, phase, shift, pool, first, last, cache=None):
             else:
                 people = people.intersection(active)
     if len(people) < role.count:
+        if trial is not None:
+            trial.calls["crew_gate"] += 1
         return
     window = (shift.start, shift.ot_windows[-1][1] if shift.ot_windows else shift.end)
+    if trial is not None:
+        result = trial.attempt(
+            ctx, ledger, phase, shift, people, active, room, first, last, window, cache, _free
+        )
+        if result is not None:
+            possible, spans = result
+            if cache and not possible:
+                cache._remember(cache._empty, key, (shift, revision))
+            for left, right in spans:
+                yield from range(left, right)
+            return
     events, reusable = Counter(), Counter()
     for person in people:
         qualifications = (
@@ -400,12 +466,28 @@ class SlotSearch:
             else None
         )
         self._shifts = {}
+        self._cutoffs = {}
 
     def shifts(self, line):
         if line not in self._shifts:
-            self._shifts[line] = self.ctx.line_shifts(line)
+            self._shifts[line] = tuple(self.ctx.line_shifts(line))
             self.result.paths_used.add("calendar")
         return self._shifts[line]
+
+    def _first_shift(self, line, shifts, start):
+        """Skip only the prefix whose every legal start precedes the job floor."""
+        if self.exhaustive or not shifts or shifts[0].cutoff_instant >= start:
+            return 0
+        entry = self._cutoffs.get(line)
+        if entry is None or entry[0] is not shifts:
+            # Physical shifts can overlap and cutoffs need not be ordered.
+            # Keep calendar order and bind the index to this immutable cut.
+            limits = tuple(accumulate((s.cutoff_instant for s in shifts), max))
+            self._cutoffs[line] = shifts, limits
+        else:
+            limits = entry[1]
+        # A start exactly at cutoff remains admissible.
+        return bisect_left(limits, start)
 
     def checked_slot(self, p: Phase, bounds: Bounds, task: DefendedTask):
         if task.safety_reason:
@@ -482,7 +564,10 @@ class SlotSearch:
         retained = self.result.placements.get(p.retained_crew_from)
         if p.retained_crew_from and not retained:
             return None, "NO_FEASIBLE_PLACEMENT: WAIT_DUTY_INFEASIBLE"
-        for shift in self.shifts(p.line):
+        shifts = self.shifts(p.line)
+        first_shift = self._first_shift(p.line, shifts, bounds.start)
+        for index in range(first_shift, len(shifts)):
+            shift = shifts[index]
             if shift.cutoff_instant < bounds.start:
                 continue
             if retained and retained.shift_id != shift.id:

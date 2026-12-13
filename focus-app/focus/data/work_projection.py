@@ -174,6 +174,16 @@ aircraft_disposition_counts.columns = (
 )
 
 
+_EMPTY_REASONS = canonical_bytes(()).decode()
+
+
+def _reason_json(reasons):
+    """An empty immutable reason tuple has a single wire value across all rows."""
+    if type(reasons) is tuple and not reasons:
+        return _EMPTY_REASONS
+    return canonical_bytes(reasons).decode()
+
+
 def _job_dispositions_rows(snapshot, ids=None):
     """Keep flags separate from the winning disposition and retain every lower-priority reason."""
     book = snapshot.dispositions
@@ -191,10 +201,10 @@ def _job_dispositions_rows(snapshot, ids=None):
             {
                 "Disposition": state,
                 "FirstReasonCode": winning[0].partition(":")[0] if winning else None,
-                "ReasonsJson": canonical_bytes(book.reasons(ident)).decode(),
+                "ReasonsJson": _reason_json(book.reasons(ident)),
                 "ExecutableEligible": state == "ADMITTED" and not executable_only,
-                "ExecutableOnlyReasonsJson": canonical_bytes(executable_only).decode(),
-                "ConditionalReasonsJson": canonical_bytes(book.reasons(ident, "conditional")).decode(),
+                "ExecutableOnlyReasonsJson": _reason_json(executable_only),
+                "ConditionalReasonsJson": _reason_json(book.reasons(ident, "conditional")),
             },
         )
 

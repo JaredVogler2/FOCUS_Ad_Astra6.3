@@ -100,6 +100,11 @@ def row_clock(spec: DatasetSpec, capture: CaptureResult, tz: TimezonePolicy) -> 
     return latest
 
 
+def pnet_max_age_hours(policy: Policy):
+    """Apply the same source-age rule to the exchange and its staged readback."""
+    return policy.map("admission.max_source_age_hours").get("pnet_dag")
+
+
 def dataset_freshness(
     spec: DatasetSpec, capture: CaptureResult, cutoff: datetime, policy: Policy, tz: TimezonePolicy
 ) -> Freshness:
@@ -328,7 +333,7 @@ def _pnet_rejection(captures, stage, scope, cutoff, policy, tz) -> Rejection | N
         content_sha=captured.content_sha,
         latest=latest,
         cutoff=as_utc(cutoff),
-        max_hours=policy.map("admission.max_source_age_hours").get("pnet_dag"),
+        max_hours=pnet_max_age_hours(policy),
     ):
         return invalid
     return None

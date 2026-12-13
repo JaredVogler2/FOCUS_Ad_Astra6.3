@@ -13,6 +13,14 @@ export function aircraftLink(line) {
   return line == null ? TEXT.unknown : link(line, "project", {line});
 }
 
+export function projectionScope(economicsVisible) {
+  const effects = economicsVisible ? "finish dates and late delivery costs" : "finish dates";
+  const note = el("p", "subtle", "Projections cover only work released by the plan cutoff. " +
+    "Later releases or rework can change " + effects + ".");
+  note.dataset.testid = "projection-scope";
+  return note;
+}
+
 export function lines(list) {
   if (!Array.isArray(list)) return TEXT.unknown;
   const wrap = el("span", "fleet-links", list.length ? null : "None");

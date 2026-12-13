@@ -52,6 +52,10 @@ Nested durations overlap. Peak RSS reached 6,041 MiB. The scheduler exceeded 420
 
 The [next 58 trace records](forecast-neutral50.jsonl) continue immediately after the executable receipt in the same isolated process. The neutral forecast decode took 2,436.988 seconds. It placed 546,352 phases and deferred 39,813. These include release phases. They are neither a count of jobs nor a verified economic forecast. Attempt counters are cumulative over both executable decodes and the forecast. They do not indicate how many distinct jobs were scheduled.
 
+## Economic forecast pass
+
+The [remaining 57 records](forecast-economic50.jsonl) append directly to the two earlier files. The economic pass took 1,306.420 seconds and recorded 546,352 placed phases and 39,813 deferred. The final emitted checkpoint was at 6,929.439 seconds from process start and 6,846 MiB peak RSS. GNU timeout stopped the run at 7,200 seconds with exit 124 before a forecast FINAL receipt was emitted. Matching placement counts alone do not prove forecast validity.
+
 ## Reproduce
 
 Copy the driver outside the tree before switching to the recorded commit. Run with the project dependencies in a disposable Linux checkout, one size at a time.

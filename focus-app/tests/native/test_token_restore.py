@@ -4,10 +4,10 @@ import zlib
 from base64 import b64encode
 from hashlib import sha256
 from random import Random
-from unittest.mock import patch
 
 import pytest
 
+from focus import frame_kernel
 from focus.codec import CodecError, canonical_bytes
 from focus.data import dense_snapshot as dense
 from focus.data.digest_window import DigestWindow
@@ -24,35 +24,10 @@ def kernel():
 
 
 def trial_unpack(module, frame, *, window=None):
-    """Mirror _unpack's outer checks and require the native dictionary verifier."""
-    expected = int(frame[4])
-    width = 33 if window is not None else 32
-    capacity = min(expected // 65, dense._MAX_IDS)
-    dense._limit(
-        expected <= dense._BLOCK
-        and (frame.end(1) - frame.start(1)) <= 4 * ((capacity * width + 2) // 3)
-    )
-    dense._limit((frame.end(3) - frame.start(3)) <= 4 * ((expected + (expected >> 10) + 64) // 3))
-    packed = dense._binary(frame[3])
-    reader = zlib.decompressobj()
-    try:
-        stream = reader.decompress(packed, expected + 1)
-    except zlib.error:
-        raise CodecError("SNAPSHOT_REBUILD_MISMATCH") from None
-    dense._require(
-        len(stream) <= expected and reader.eof and not reader.unused_data and not reader.unconsumed_tail
-    )
-    dictionary = dense._binary(frame[1])
-    if window is not None:
-        dictionary = window.unpack(dictionary, capacity)
-    dense._require(len(dictionary) % 32 == 0 and len(dictionary) // 32 <= capacity)
-    try:
-        raw = module.restore_digest_tokens(dictionary, stream, expected)
-    except ValueError as exc:
-        raise CodecError(str(exc)) from None
-    assert type(raw) is bytes, "native verification required for this trial"
-    dense._require(len(raw) == expected and sha256(raw).hexdigest().encode() == frame[5])
-    dense._require(zlib.compress(stream, 1) == packed)
+    """Require the opt-in benchmark implementation, including every outer check."""
+    with frame_kernel.enabled(module) as counts:
+        raw = dense._unpack(frame, window=window)
+    assert counts["restore"] == 1 and counts["python_restore"] == 0
     return raw
 
 
@@ -211,10 +186,9 @@ def test_v3_prior_window_shared_keys_and_resealed_corruption(kernel, monkeypatch
 def test_outer_offsets_sha_and_json_canonicality_remain_python_checks(kernel):
     raw = canonical_bytes({"a": _KEY.decode(), "b": _NEXT.decode()})
     expected = dense.encode({"a": _KEY.decode(), "b": _NEXT.decode()})
-    with patch.object(
-        dense, "_unpack", lambda frame, window: trial_unpack(kernel, frame, window=window)
-    ):
+    with frame_kernel.enabled(kernel) as counts:
         assert b"".join(dense.blocks(expected)) == raw
+        assert counts["restore"] == 1
         with pytest.raises(CodecError):
             tuple(dense.blocks(expected.replace(b'"offset":0', b'"offset":1')))
         bad = b'{"key": 1}'

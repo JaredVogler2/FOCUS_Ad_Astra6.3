@@ -2,9 +2,15 @@
 
 **In progress · Synthetic data only · December 13, 2026**
 
-The goal is 50 aircraft with 325,000–375,000 jobs, from the earlier of first pull and cut to a verified, authorized display in 900 seconds. The scheduler starts once, 20 minutes before the shift. Preserve approved work, clock boundaries, unknown delivery outcomes, shared resources, qualifications and all independent checks.
+The goal is 50 aircraft with all released work at each cut, from the earlier of first pull and cut to a verified, authorized display in 900 seconds. The scheduler starts once, 20 minutes before the shift. Preserve approved work, clock boundaries, unknown delivery outcomes, shared resources, qualifications and all independent checks.
+
+## Job arrival and scheduling
+
+The [staggered source and scheduler experiment](staggered/README.md) follows D-39. Only source-visible jobs enter the plan. A future control-station load limits when a job can start. Unfinished work carries forward. The 325,000–375,000 lifetime volume remains an upper-volume stress case.
 
 ## Latest full-density result
+
+The [sealed executable checkpoint](production/50/executable.json) passed on all 375,000 jobs with zero violations and zero required skips. The decision digest agreed with the separate diagnostic. The measured 4,458.811 seconds to FINAL exceeds the 900-second target before publication. The independent [forecast diagnostic](decoder/README.md#economic-forecast-pass) reached the end of both placement passes and stopped at its two-hour limit before FINAL.
 
 The [executable FINAL receipt](decoder/README.md#executable-final) covers 375,000 jobs on 50 synthetic aircraft. The independent gate passed with zero violations and zero required skips. The plan schedules 90,456 jobs with 2,835 named people. It preserves 179,544 blocked jobs and 105,000 already completed jobs. All 50 aircraft have a rate. Forty finishes and their penalties remain unknown. The first pull through FINAL took **2,485.968 seconds** before publication or display. The isolated [readback rehearsal](staging50/README.md#specialized-typed-reader) took another 670.634 seconds to hydrate the same snapshot in a different process. These are separate experiments. The 900 second goal remains open.
 

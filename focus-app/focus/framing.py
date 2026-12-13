@@ -7,6 +7,7 @@ from binascii import unhexlify
 from hashlib import sha256
 from io import BytesIO
 
+from focus import frame_kernel
 from focus.codec import CodecError
 
 _BLOCK = 96 << 20
@@ -86,7 +87,9 @@ def framed_parts(chunks, start, block_size, *, window=None, logical_limit=_MAX_L
                     _limit(offset + block_size <= logical_limit)
                     if offset:
                         yield b","
-                    yield _pack(buffer.getvalue(), offset, window=window)
+                    yield _pack(
+                        buffer.getvalue(), offset, tokenizer=frame_kernel.tokenizer(), window=window
+                    )
                     offset += block_size
                     buffer.seek(0)
                     buffer.truncate()
@@ -94,7 +97,7 @@ def framed_parts(chunks, start, block_size, *, window=None, logical_limit=_MAX_L
             _limit(offset + buffer.tell() <= logical_limit)
             if offset:
                 yield b","
-            yield _pack(buffer.getvalue(), offset, window=window)
+            yield _pack(buffer.getvalue(), offset, tokenizer=frame_kernel.tokenizer(), window=window)
             offset += buffer.tell()
     yield b'],"raw_bytes":%d,"raw_sha256":"%s","schema_version":%d}' % (
         offset,

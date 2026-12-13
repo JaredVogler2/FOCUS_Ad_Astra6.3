@@ -1,7 +1,8 @@
 import {badge, el, fmtNumber, label, present, stateCard, time} from "./common.js?v=1";
 import {panel, table} from "./widgets.js?v=1";
 import {
-  comparePlan, criticalityPanel, empty, factList, gapsPanel, issues, link, optional, sectionState, supplement, yesNo
+  comparePlan, criticalityPanel, empty, factList, gapsPanel, issues, link, optional, projectionScope,
+  sectionState, supplement, yesNo
 } from "./fleet-widgets.js?v=1";
 
 function breakdown(card, values, title, prefix) {
@@ -80,6 +81,7 @@ export async function render(host, params, api) {
   const readiness = supplement(gaps, r => gapsPanel(r, {code}));
   if (code) host.append(readiness);
   if (show && plans) {
+    if (plans.EXECUTABLE || plans.FORECAST) host.append(projectionScope(ctx.capabilities?.economics));
     const group = el("div", "fleet-pair");
     group.append(planCard(plans.EXECUTABLE, "EXECUTABLE"), planCard(plans.FORECAST, "FORECAST"));
     host.append(group);

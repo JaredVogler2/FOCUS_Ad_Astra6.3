@@ -1,7 +1,7 @@
 import {badge, el, fmtMoneyOrUnknown, fmtNumber, label, present, time} from "./common.js?v=1";
 import {panel, table} from "./widgets.js?v=1";
 import {
-  aircraftLink, comparePlan, criticalityPanel, empty, factList, lines, link, optional, supplement
+  aircraftLink, comparePlan, criticalityPanel, empty, factList, lines, link, optional, projectionScope, supplement
 } from "./fleet-widgets.js?v=1";
 
 function totals(plan, purpose) {
@@ -37,7 +37,7 @@ export async function render(host, params, api) {
   for (const purpose of ["EXECUTABLE", "FORECAST"]) {
     if (data.plans[purpose]) group.append(totals(data.plans[purpose], purpose));
   }
-  if (group.childElementCount) host.append(group);
+  if (group.childElementCount) host.append(projectionScope(api.context.data.capabilities.economics), group);
   const {card} = panel("Terms", "The owner’s airline economic proxy per customer airline and minor model. Assumed rates are planning estimates.");
   if (data.terms_note) card.append(empty(data.terms_note));
   card.append(el("h3", "fleet-subhead", label(data.purpose) + " by line · USD"));

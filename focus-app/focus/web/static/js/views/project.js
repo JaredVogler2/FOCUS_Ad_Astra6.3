@@ -1,7 +1,7 @@
 import {gantt, lineChart} from "../charts.js?v=1";
 import {badge, el, fmtMoneyOrUnknown, fmtNumber, fmtUtcAsSite, label, present, stateCard, TEXT, time} from "./common.js?v=1";
 import {panel, selection, table} from "./widgets.js?v=1";
-import {comparePlan, counts, empty, factList, identifier, link, optional, supplement} from "./fleet-widgets.js?v=1";
+import {comparePlan, counts, empty, factList, identifier, link, optional, projectionScope, supplement} from "./fleet-widgets.js?v=1";
 
 function timeline(data) {
   const {card} = panel("Timeline", label(data.timeline_purpose) + " jobs by control station. Hatched bars are conditional.");
@@ -79,6 +79,7 @@ export async function render(host, params, api) {
   const d = result.data;
   if (!d.line) return;
   const {card} = panel("Line " + d.line, "Model " + (d.model ?? TEXT.unknown) + " · " + (d.customer ?? TEXT.unknown));
+  if (d.forecast_completion) card.append(projectionScope(ctx.capabilities?.economics));
   card.append(factList([
     ["station", "Control station", d.cs?.station], ["gate", "Gate date", d.cs?.gate], [null, "Due", time(d.cs?.due)],
     [null, "Forecast completion", badge(d.forecast_completion?.finish_state)], [null, "Projected finish", time(d.forecast_completion?.finish_utc)],

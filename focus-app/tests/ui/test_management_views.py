@@ -38,6 +38,16 @@ def _metric_values(view):
     )
 
 
+def _expect_projection_scope(view, *, economics=True):
+    note = view.get_by_test_id("projection-scope")
+    expect(note).to_be_visible()
+    effects = "finish dates and late delivery costs" if economics else "finish dates"
+    expect(note).to_have_text(
+        "Projections cover only work released by the plan cutoff. "
+        f"Later releases or rework can change {effects}."
+    )
+
+
 def test_management_view(page, evaluated):
     _login(page, evaluated)
     fleet = _api(page, evaluated, "fleet")
@@ -46,6 +56,7 @@ def test_management_view(page, evaluated):
     page.set_viewport_size({"width": 375, "height": 900})
     for layout in LAYOUTS:
         view = _open(page, evaluated, layout, "management")
+        _expect_projection_scope(view)
         values = _metric_values(view)
         assert values["completion_unknown"] == str(fleet["totals"]["completion_unknown"])
         for key in ("adherence_pooled", "unexcused_shortfall_share", "excused_share"):
@@ -113,6 +124,7 @@ def test_objective_panel_matches_api(page, evaluated):
         expected["window." + field] = str(objective["window"][field])
     for layout in LAYOUTS:
         view = _open(page, evaluated, layout, "objective")
+        _expect_projection_scope(view)
         assert _metric_values(view) == expected
         for purpose, plan in objective["plans"].items():
             section = view.locator(f'[data-purpose="{purpose}"]')
@@ -161,6 +173,7 @@ def test_unpriced_forecast_notice(page, evaluated, unpriced_forecast):
 def test_economics_view(page, evaluated):
     _login(page, evaluated)
     view = _open(page, evaluated, LAYOUTS[0], "economics")
+    _expect_projection_scope(view)
     expect(view.locator('[data-purpose="FORECAST"]')).to_contain_text("Incomplete fleet")
     unknown = view.get_by_test_id("economics").locator('tr[data-line="1306"]')
     expect(unknown).to_contain_text("COMPLETION_UNKNOWN")
@@ -171,10 +184,17 @@ def test_economics_view(page, evaluated):
     page.on("request", lambda r: requests.append(r.url))
     denied = _open(page, evaluated, LAYOUTS[1], "economics")
     expect(denied).to_contain_text("Economics are withheld for your grants")
+    expect(denied.get_by_test_id("projection-scope")).to_have_count(0)
     assert not any(url.endswith("/api/v1/economics") for url in requests)
     fleet = _open(page, evaluated, LAYOUTS[1], "management")
+    _expect_projection_scope(fleet, economics=False)
     expect(fleet.get_by_test_id("fleet")).to_contain_text("Withheld")
     expect(fleet).not_to_contain_text("$0")
+    objective = _open(page, evaluated, LAYOUTS[1], "objective")
+    _expect_projection_scope(objective, economics=False)
+    project = _open(page, evaluated, LAYOUTS[1], "project", "?line=1301")
+    _expect_projection_scope(project, economics=False)
+    expect(project.locator("[data-metric=cost]")).to_have_text("Withheld")
 
 
 def test_project_view(page, evaluated):
@@ -190,6 +210,7 @@ def test_project_view(page, evaluated):
     page.route("**/api/v1/" + path, lambda route: route.fulfill(json=data))
     job = data["data"]["jobs"][0]
     project = _open(page, evaluated, LAYOUTS[0], "project", f"?line={line}&job={job['job_id']}")
+    _expect_projection_scope(project)
     expect(project.locator("tr[aria-current=true]")).to_contain_text(job["soi"])
     expect(project).to_contain_text("Conditional")
     expect(project).to_contain_text("CALENDAR_ENDS_BEFORE_DUE")

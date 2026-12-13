@@ -125,6 +125,34 @@ def _engine(engine, config):
         )
 
 
+def _acceleration(doc):
+    """Require observed work before crediting a Rust scheduling component."""
+    engine = doc["engine"]
+    if "acceleration" not in doc:
+        # Older reference-only receipts omit component counters.
+        _require(engine["used"] == "python")
+        return
+    _require(doc["suite"] != "pipeline" and engine["requested"] == "native")
+    frames, sweeps = (doc["acceleration"][k] for k in ("frames", "sweeps"))
+    _require(frames.keys() == {"encode", "restore", "python_encode", "python_restore"})
+    _require(all(_integer(n) for n in frames.values()) and sweeps.keys() == set(PURPOSES))
+    used = False
+    for purpose, counts in sweeps.items():
+        _require(type(counts) is dict and all(_integer(n) for n in counts.values()))
+        observed = counts.get("rust", 0) > 0
+        actual = doc["purposes"][purpose]["engine"]
+        _engine(actual, doc["config"])
+        _require((actual["used"] == "native") == observed and actual["protocol"] == engine["protocol"])
+        _require(
+            (engine["reason"] == "NATIVE_PROTOCOL_MISMATCH")
+            == (actual["reason"] == "NATIVE_PROTOCOL_MISMATCH")
+        )
+        used |= observed
+    _require((engine["used"] == "native") == used)
+    if engine["reason"] == "NATIVE_PROTOCOL_MISMATCH":
+        _require(not (frames["encode"] or frames["restore"]))
+
+
 def _run_details(doc):
     """Reconcile the two independent purpose receipts to the headline data."""
     plans = doc["purposes"]
@@ -215,7 +243,8 @@ def _run_details(doc):
             p["budget_seconds"]
         )
         _require(("FIRST_PASS_OVER_BUDGET" in p["search"]["flags"]) == over)
-        _require(p["engine"] == doc["engine"])
+        if "acceleration" not in doc:
+            _require(p["engine"] == doc["engine"])
     primary = plans["EXECUTABLE"]
     _require(doc["search"] == primary["search"] and doc["stages_ms"] == primary["stages_ms"])
     _require(doc["decision_digest"] == primary["decision_digest"])
@@ -230,7 +259,10 @@ def validate_receipt(receipt: dict) -> None:
             and receipt["schema_version"] == 1
         )
         _require(receipt["synthetic"] is True and receipt["global_optimality_proven"] is False)
-        _require(receipt["suite"] in {"template", "production", "pipeline"} and _text(receipt["fleet"]))
+        _require(
+            receipt["suite"] in {"template", "production", "staggered", "pipeline"}
+            and _text(receipt["fleet"])
+        )
         _require(_integer(receipt["seed"]) and type(receipt["dirty"]) is bool)
         _require(re.fullmatch(r"[0-9a-f]{40}(?:[0-9a-f]{24})?", receipt["commit"]))
         policies = receipt["policy"]
@@ -254,6 +286,7 @@ def validate_receipt(receipt: dict) -> None:
         _require(receipt["policy_ids"].keys() == policies.keys())
         _require(all(re.fullmatch(r"POL-[0-9a-f]{64}", x) for x in receipt["policy_ids"].values()))
         _engine(receipt["engine"], c)
+        _acceleration(receipt)
         counts = receipt["fleet_counts"]
         _require(all(_integer(counts[k], 1) for k in ("aircraft", "all_jobs", "phases", "people")))
         _require(
@@ -261,7 +294,12 @@ def validate_receipt(receipt: dict) -> None:
             and _integer(counts["open_jobs"])
             and counts["open_jobs"] <= counts["all_jobs"]
         )
-        if receipt["suite"] == "template":
+        _require(("release_window" in receipt) == (receipt["suite"] == "staggered"))
+        if receipt["suite"] == "staggered":
+            from focus.simulation.release_window import validate_window
+
+            validate_window(receipt)
+        elif receipt["suite"] == "template":
             _require(counts["all_jobs"] == counts["open_jobs"] == 14 * counts["aircraft"])
         else:
             # A diagnostic cut with fewer jobs or a smaller open backlog is
@@ -320,6 +358,15 @@ def _metrics(before, after, prefix, diffs):
                 )
 
 
+def _engine_signature(doc):
+    engines = [doc["engine"]] + [doc["purposes"][k]["engine"] for k in PURPOSES if "purposes" in doc]
+    frames = doc.get("acceleration", {}).get("frames", {})
+    return (
+        [(x.get("used"), x.get("protocol")) for x in engines],
+        tuple(bool(frames.get(k)) for k in ("encode", "restore")),
+    )
+
+
 def compare(baseline: dict, run: dict) -> dict:
     """Do not silently approve a timing run on a different class of host."""
     validate_receipt(baseline)
@@ -327,7 +374,7 @@ def compare(baseline: dict, run: dict) -> dict:
     result = {"status": "ok", "synthetic": True, "differences": []}
     if any(baseline[k] != run[k] for k in ("suite", "fleet", "seed", "config", "fleet_counts")):
         return {**result, "status": "invalid", "code": "CONFIG_MISMATCH"}
-    if baseline["engine"]["used"] != run["engine"]["used"]:
+    if _engine_signature(baseline) != _engine_signature(run):
         return {**result, "status": "invalid", "code": "ENGINE_MISMATCH"}
     same_host = all(
         baseline["hardware"][k] == run["hardware"][k] for k in ("cpu_model", "vcpu", "ram_gb")
@@ -430,6 +477,31 @@ def _report(doc):
     for name, value in doc["stages_ms"].items():
         values = [str(v) if v is not None else "Unmeasured" for v in (value, second.get(name))]
         lines.append(f"| {name} | {' | '.join(values)} |")
+    if doc["suite"] == "staggered":
+        w = doc["release_window"]
+        lines.extend(
+            [
+                "",
+                "## Released work",
+                "",
+                (
+                    f"{w['visible_jobs']:,} jobs were known at the cut. Of these, "
+                    f"{w['station_loaded']:,} had reached their station load date and "
+                    f"{w['awaiting_station_load']:,} awaited load. Other constraints still apply."
+                ),
+                "Costs and completion times cover released work only. Future work can change delivery.",
+            ]
+        )
+    if "acceleration" in doc:
+        trial = doc["acceleration"]
+        lines.extend(["", "## Optional Rust operations", ""])
+        for purpose, counts in trial["sweeps"].items():
+            lines.append(f"- {purpose} used {counts.get('rust', 0)} Rust start-time sweeps.")
+        frames = trial["frames"]
+        lines.append(
+            f"- Rust packed {frames['encode']} dictionaries and restored {frames['restore']}. "
+            "Python handled crew selection, booking and independent validation."
+        )
     lines.extend(["", "## Verification", ""])
     for purpose, p in doc.get("purposes", {"EXECUTABLE": doc}).items():
         status = p.get("validity", p)
