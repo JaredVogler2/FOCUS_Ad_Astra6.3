@@ -30,6 +30,7 @@ def test_new_profile_option_preserves_static_run_and_lab_identities():
     )
     prior = asdict(static)
     del prior["release_lead_days"]
+    del prior["etrac_dates"]
     assert _fleet_profile(static) == prior
     assert plain(static) == plain(prior)
     assert _cache_key({"fleet": static}) == _cache_key({"fleet": prior})
@@ -42,6 +43,10 @@ def test_new_profile_option_preserves_static_run_and_lab_identities():
     assert len(keys) == 3 and _cache_key({"fleet": prior}) not in keys
     assert _identity(_fleet_profile(static)) == _identity(prior)
     assert _json(prior) == _json(plain(static))
+    complete = replace(static, release_lead_days=30, etrac_dates="complete")
+    assert _fleet_profile(complete) == dict(prior, release_lead_days=30, etrac_dates="complete")
+    assert plain(complete) == plain(_fleet_profile(complete))
+    assert _cache_key({"fleet": complete}) not in keys
 
 
 def _fact(name, row):

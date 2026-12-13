@@ -50,19 +50,20 @@ def _ms(start):
 
 
 def load_production_cut(
-    root: Path, aircraft: int, seed: int, *, timings: dict, progress=None, staggered=False
+    root: Path, aircraft: int, seed: int, *, timings: dict, progress=None, staggered=False, dated=False
 ):
     """Admit through normal fixture capture, then independently replay the sealed inputs."""
     from focus.data.fullscale_fixture import build_production_fixture
 
     started = perf_counter_ns()
-    if staggered:
+    if dated or staggered:
         from focus.data.fullscale_fixture import build_staggered_fixture
 
-        fixture = build_staggered_fixture(aircraft, seed)
-        window = release_window.expected(aircraft)
+        options = {"etrac_dates": "complete"} if dated else {}
+        fixture = build_staggered_fixture(aircraft, seed, **options)
+        window = release_window.expected(aircraft, dated=dated)
         expected = window["visible_jobs"]
-        profile = "staggered"
+        profile = "dated" if dated else "staggered"
     else:
         fixture = build_production_fixture(aircraft, seed)
         expected = aircraft * (fixture.spec.baseline_tasks + fixture.spec.rework_tasks)
@@ -114,7 +115,7 @@ def load_production_cut(
         or "SOURCE_ROW_INVALID" in snap.gaps_summary
     ):
         raise ValueError("PRODUCTION_REPLAY_MISMATCH")
-    if staggered:
+    if dated or staggered:
         release_window.reconcile(snap, window)
     timings["rebuild_and_verify"] = _ms(replay)
     return snap
@@ -164,7 +165,7 @@ def run_size(
     progress=None,
 ) -> dict:
     """Run in a new interpreter for an uncontaminated scheduler RSS high-water mark."""
-    if suite not in ("production", "template", "staggered") or solver not in ("on", "off"):
+    if suite not in ("production", "template", "staggered", "dated") or solver not in ("on", "off"):
         raise ValueError("BENCHMARK_INVALID")
     backend = resolve_engine(engine)
     kernel = _trial_kernel() if engine == "native" else None
@@ -228,6 +229,7 @@ def _run_size(
                 timings=timings,
                 progress=observe if progress else None,
                 staggered=suite == "staggered",
+                dated=suite == "dated",
             )
     acquire_ms = _ms(start)
     plans = {}
@@ -242,7 +244,11 @@ def _run_size(
             stage="replay_verified",
             fleet_counts=fleet_counts(snapshot),
             stages_ms=timings,
-            **({"release_window": release_window.expected(size)} if suite == "staggered" else {}),
+            **(
+                {"release_window": release_window.expected(size, dated=suite == "dated")}
+                if suite in ("staggered", "dated")
+                else {}
+            ),
         )
     for purpose in PURPOSES:
         if progress:
@@ -347,8 +353,10 @@ def _run_size(
         and not validity["violations"]
         and not validity["required_skips"],
     }
-    if suite == "staggered":
-        doc["release_window"] = release_window.expected(size)
+    if suite in ("staggered", "dated"):
+        doc["release_window"] = release_window.expected(size, dated=suite == "dated")
+    if suite == "dated":
+        release_window.verify_dated_plans(plans, counts)
     if frames is not None:
         doc["acceleration"] = {"frames": dict(frames), "sweeps": sweeps}
     doc["experiment"] = experiment(policy, doc["config"])
@@ -435,9 +443,9 @@ def _isolated(args, size):
 def _args(argv):
     parser = _Parser("benchmark")
     parser.add_argument(
-        "--suite", choices=["template", "production", "staggered", "pipeline"], required=True
+        "--suite", choices=["template", "production", "staggered", "dated", "pipeline"], required=True
     )
-    parser.add_argument("--workload", choices=["production", "staggered"])
+    parser.add_argument("--workload", choices=["production", "staggered", "dated"])
     parser.add_argument("--sizes", required=True)
     parser.add_argument("--engine", choices=["python", "native", "both"])
     parser.add_argument("--solver", choices=["on", "off", "both"])

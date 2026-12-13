@@ -10,6 +10,10 @@ through 30 calendar days ahead. Baseline is visible by lead, rework by write
 day. The steady-state open fraction still sizes the roster. Without execution
 evidence, this experiment keeps each released job open.
 
+Set etrac_dates="complete" to retain every generated eTRAC delivery date
+in the owner experiment. This changes only synthetic shortage evidence.
+It never creates receipts or supplies missing dates during admission.
+
 Use iter_rows(name) or write(path) for full fleets. Looking up datasets[name] is
 the explicit, list-backed compatibility interface for small, mutable experiments.
 """
@@ -85,6 +89,7 @@ class FleetSpec:
     team_count: int | None = None
     # Historical floor experiments serialize only the original fields by default.
     release_lead_days: int | None = field(default=None, metadata={"omit_if_none": True})
+    etrac_dates: Literal["complete"] | None = field(default=None, metadata={"omit_if_none": True})
 
     def __post_init__(self):
         if (
@@ -112,6 +117,10 @@ class FleetSpec:
                     or self.release_lead_days < 0
                     or self.mode != "owner"
                 )
+            )
+            or (
+                self.etrac_dates is not None
+                and (self.etrac_dates != "complete" or self.mode != "owner")
             )
             or self.aircraft < 1
             or self.first_line < 1
@@ -668,8 +677,14 @@ class FleetSources(FixtureSources):
                         continue
                 elif self._release and not self._visible(i, task, self._release):
                     continue
-                # Leave one independent unresolved date per five-line batch.
-                undated = spec.aircraft >= 5 and index == 0 and (line - spec.first_line) % 5 == 0
+                # Historical stress cases deliberately hide one independent date
+                # per five-line batch. Keep the same random draws in both cases.
+                undated = (
+                    spec.etrac_dates is None
+                    and spec.aircraft >= 5
+                    and index == 0
+                    and (line - spec.first_line) % 5 == 0
+                )
                 yield dict(
                     self.base["etracs_active"][0],
                     LINE_NUMBER=line,
@@ -794,16 +809,24 @@ def build_fleet(spec: FleetSpec, *, cutoff: datetime = CUTOFF) -> FleetSources:
     return FleetSources(spec, build_scale_fixture(5, spec.seed).datasets, cutoff=cutoff)
 
 
-def build_production_fixture(n_aircraft: int, seed: int = SEED) -> FixtureSources:
-    return build_fleet(FleetSpec(aircraft=n_aircraft, seed=seed))
+def build_production_fixture(
+    n_aircraft: int, seed: int = SEED, *, etrac_dates: Literal["complete"] | None = None
+) -> FixtureSources:
+    return build_fleet(FleetSpec(aircraft=n_aircraft, seed=seed, etrac_dates=etrac_dates))
 
 
 def build_staggered_fixture(
-    n_aircraft: int, seed: int = SEED, *, lead_days: int = 30, cutoff: datetime = CUTOFF
+    n_aircraft: int,
+    seed: int = SEED,
+    *,
+    lead_days: int = 30,
+    cutoff: datetime = CUTOFF,
+    etrac_dates: Literal["complete"] | None = None,
 ) -> FleetSources:
     """An as-of synthetic feed with staggered CS loads and no future work orders."""
     if lead_days is None:
         raise ValueError("INVALID_RELEASE_LEAD")
     return build_fleet(
-        FleetSpec(aircraft=n_aircraft, seed=seed, release_lead_days=lead_days), cutoff=cutoff
+        FleetSpec(aircraft=n_aircraft, seed=seed, release_lead_days=lead_days, etrac_dates=etrac_dates),
+        cutoff=cutoff,
     )

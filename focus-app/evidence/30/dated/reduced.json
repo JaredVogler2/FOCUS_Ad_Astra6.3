@@ -1,0 +1,1174 @@
+{
+  "commit": "05194160fffac3a9854f9ae52ca9246ef2d732a4",
+  "cut": "2026-10-26T09:40:00Z",
+  "deliveries": [
+    {
+      "daily_rate_cents": {
+        "den": 11,
+        "num": 70874150
+      },
+      "delay_minutes": 5875,
+      "due": "2026-11-01T04:00:00Z",
+      "finish": "2026-11-05T05:55:00Z",
+      "line": 1201,
+      "penalty_cents": {
+        "den": 1584,
+        "num": 41638563125
+      }
+    },
+    {
+      "daily_rate_cents": {
+        "den": 1,
+        "num": 7947004
+      },
+      "delay_minutes": 5920,
+      "due": "2026-11-01T04:00:00Z",
+      "finish": "2026-11-05T06:40:00Z",
+      "line": 1202,
+      "penalty_cents": {
+        "den": 9,
+        "num": 294039148
+      }
+    },
+    {
+      "daily_rate_cents": {
+        "den": 1,
+        "num": 6540410
+      },
+      "delay_minutes": 4330,
+      "due": "2026-11-02T05:00:00Z",
+      "finish": "2026-11-05T05:10:00Z",
+      "line": 1203,
+      "penalty_cents": {
+        "den": 72,
+        "num": 1415998765
+      }
+    },
+    {
+      "daily_rate_cents": {
+        "den": 1,
+        "num": 5838307
+      },
+      "delay_minutes": 35,
+      "due": "2026-11-05T05:00:00Z",
+      "finish": "2026-11-05T05:35:00Z",
+      "line": 1204,
+      "penalty_cents": {
+        "den": 288,
+        "num": 40868149
+      }
+    },
+    {
+      "daily_rate_cents": {
+        "den": 1,
+        "num": 7596007
+      },
+      "delay_minutes": 0,
+      "due": "2026-11-05T05:00:00Z",
+      "finish": "2026-10-29T13:00:00Z",
+      "line": 1205,
+      "penalty_cents": {
+        "den": 1,
+        "num": 0
+      }
+    },
+    {
+      "daily_rate_cents": {
+        "den": 1,
+        "num": 5356998
+      },
+      "delay_minutes": 4345,
+      "due": "2026-11-06T05:00:00Z",
+      "finish": "2026-11-09T05:25:00Z",
+      "line": 1206,
+      "penalty_cents": {
+        "den": 16,
+        "num": 258623959
+      }
+    },
+    {
+      "daily_rate_cents": {
+        "den": 11,
+        "num": 70874150
+      },
+      "delay_minutes": 2905,
+      "due": "2026-11-07T05:00:00Z",
+      "finish": "2026-11-09T05:25:00Z",
+      "line": 1207,
+      "penalty_cents": {
+        "den": 1584,
+        "num": 20588940575
+      }
+    },
+    {
+      "daily_rate_cents": {
+        "den": 11,
+        "num": 70874150
+      },
+      "delay_minutes": 0,
+      "due": "2026-11-07T05:00:00Z",
+      "finish": "2026-11-04T05:35:00Z",
+      "line": 1208,
+      "penalty_cents": {
+        "den": 1,
+        "num": 0
+      }
+    },
+    {
+      "daily_rate_cents": {
+        "den": 1,
+        "num": 6690791
+      },
+      "delay_minutes": 0,
+      "due": "2026-11-08T05:00:00Z",
+      "finish": "2026-11-06T05:30:00Z",
+      "line": 1209,
+      "penalty_cents": {
+        "den": 1,
+        "num": 0
+      }
+    },
+    {
+      "daily_rate_cents": {
+        "den": 1,
+        "num": 6690791
+      },
+      "delay_minutes": 0,
+      "due": "2026-11-09T05:00:00Z",
+      "finish": "2026-11-03T12:00:00Z",
+      "line": 1210,
+      "penalty_cents": {
+        "den": 1,
+        "num": 0
+      }
+    },
+    {
+      "daily_rate_cents": {
+        "den": 1,
+        "num": 6690791
+      },
+      "delay_minutes": 2940,
+      "due": "2026-11-09T05:00:00Z",
+      "finish": "2026-11-11T06:00:00Z",
+      "line": 1211,
+      "penalty_cents": {
+        "den": 24,
+        "num": 327848759
+      }
+    },
+    {
+      "daily_rate_cents": {
+        "den": 1,
+        "num": 6540410
+      },
+      "delay_minutes": 0,
+      "due": "2026-11-12T05:00:00Z",
+      "finish": "2026-11-10T05:10:00Z",
+      "line": 1212,
+      "penalty_cents": {
+        "den": 1,
+        "num": 0
+      }
+    },
+    {
+      "daily_rate_cents": {
+        "den": 1,
+        "num": 6540410
+      },
+      "delay_minutes": 4350,
+      "due": "2026-11-13T05:00:00Z",
+      "finish": "2026-11-16T05:30:00Z",
+      "line": 1213,
+      "penalty_cents": {
+        "den": 24,
+        "num": 474179725
+      }
+    },
+    {
+      "daily_rate_cents": {
+        "den": 1,
+        "num": 5838307
+      },
+      "delay_minutes": 3300,
+      "due": "2026-11-14T05:00:00Z",
+      "finish": "2026-11-16T12:00:00Z",
+      "line": 1214,
+      "penalty_cents": {
+        "den": 24,
+        "num": 321106885
+      }
+    },
+    {
+      "daily_rate_cents": {
+        "den": 1,
+        "num": 8437207
+      },
+      "delay_minutes": 0,
+      "due": "2026-11-14T05:00:00Z",
+      "finish": "2026-11-06T12:00:00Z",
+      "line": 1215,
+      "penalty_cents": {
+        "den": 1,
+        "num": 0
+      }
+    },
+    {
+      "daily_rate_cents": {
+        "den": 1,
+        "num": 7037937
+      },
+      "delay_minutes": 3190,
+      "due": "2026-11-15T05:00:00Z",
+      "finish": "2026-11-17T10:10:00Z",
+      "line": 1216,
+      "penalty_cents": {
+        "den": 16,
+        "num": 249455767
+      }
+    },
+    {
+      "daily_rate_cents": {
+        "den": 1,
+        "num": 5402944
+      },
+      "delay_minutes": 11670,
+      "due": "2026-11-16T05:00:00Z",
+      "finish": "2026-11-24T07:30:00Z",
+      "line": 1217,
+      "penalty_cents": {
+        "den": 3,
+        "num": 131359076
+      }
+    },
+    {
+      "daily_rate_cents": {
+        "den": 1,
+        "num": 8127656
+      },
+      "delay_minutes": 10065,
+      "due": "2026-11-16T05:00:00Z",
+      "finish": "2026-11-23T04:45:00Z",
+      "line": 1218,
+      "penalty_cents": {
+        "den": 12,
+        "num": 681707147
+      }
+    },
+    {
+      "daily_rate_cents": {
+        "den": 1,
+        "num": 7037937
+      },
+      "delay_minutes": 5735,
+      "due": "2026-11-19T05:00:00Z",
+      "finish": "2026-11-23T04:35:00Z",
+      "line": 1219,
+      "penalty_cents": {
+        "den": 32,
+        "num": 896945971
+      }
+    },
+    {
+      "daily_rate_cents": {
+        "den": 11,
+        "num": 70874150
+      },
+      "delay_minutes": 0,
+      "due": "2026-11-20T05:00:00Z",
+      "finish": "2026-11-12T07:40:00Z",
+      "line": 1220,
+      "penalty_cents": {
+        "den": 1,
+        "num": 0
+      }
+    },
+    {
+      "daily_rate_cents": {
+        "den": 1,
+        "num": 8127656
+      },
+      "delay_minutes": 20,
+      "due": "2026-11-20T05:00:00Z",
+      "finish": "2026-11-20T05:20:00Z",
+      "line": 1221,
+      "penalty_cents": {
+        "den": 9,
+        "num": 1015957
+      }
+    },
+    {
+      "daily_rate_cents": {
+        "den": 1,
+        "num": 6540410
+      },
+      "delay_minutes": 0,
+      "due": "2026-11-21T05:00:00Z",
+      "finish": "2026-11-20T05:45:00Z",
+      "line": 1222,
+      "penalty_cents": {
+        "den": 1,
+        "num": 0
+      }
+    },
+    {
+      "daily_rate_cents": {
+        "den": 1,
+        "num": 7596007
+      },
+      "delay_minutes": 2915,
+      "due": "2026-11-22T05:00:00Z",
+      "finish": "2026-11-24T05:35:00Z",
+      "line": 1223,
+      "penalty_cents": {
+        "den": 288,
+        "num": 4428472081
+      }
+    },
+    {
+      "daily_rate_cents": {
+        "den": 1,
+        "num": 7596007
+      },
+      "delay_minutes": 2900,
+      "due": "2026-11-22T05:00:00Z",
+      "finish": "2026-11-24T05:20:00Z",
+      "line": 1224,
+      "penalty_cents": {
+        "den": 72,
+        "num": 1101421015
+      }
+    },
+    {
+      "daily_rate_cents": {
+        "den": 1,
+        "num": 6428113
+      },
+      "delay_minutes": 0,
+      "due": "2026-11-23T05:00:00Z",
+      "finish": "2026-11-17T12:00:00Z",
+      "line": 1225,
+      "penalty_cents": {
+        "den": 1,
+        "num": 0
+      }
+    },
+    {
+      "daily_rate_cents": {
+        "den": 1,
+        "num": 5402944
+      },
+      "delay_minutes": 5790,
+      "due": "2026-11-26T05:00:00Z",
+      "finish": "2026-11-30T05:30:00Z",
+      "line": 1226,
+      "penalty_cents": {
+        "den": 3,
+        "num": 65173012
+      }
+    },
+    {
+      "daily_rate_cents": {
+        "den": 1,
+        "num": 7947004
+      },
+      "delay_minutes": 4330,
+      "due": "2026-11-27T05:00:00Z",
+      "finish": "2026-11-30T05:10:00Z",
+      "line": 1227,
+      "penalty_cents": {
+        "den": 36,
+        "num": 860263183
+      }
+    },
+    {
+      "daily_rate_cents": {
+        "den": 11,
+        "num": 70874150
+      },
+      "delay_minutes": 4350,
+      "due": "2026-11-27T05:00:00Z",
+      "finish": "2026-11-30T05:30:00Z",
+      "line": 1228,
+      "penalty_cents": {
+        "den": 264,
+        "num": 5138375875
+      }
+    },
+    {
+      "daily_rate_cents": {
+        "den": 11,
+        "num": 70874150
+      },
+      "delay_minutes": 2960,
+      "due": "2026-11-28T05:00:00Z",
+      "finish": "2026-11-30T06:20:00Z",
+      "line": 1229,
+      "penalty_cents": {
+        "den": 99,
+        "num": 1311171775
+      }
+    },
+    {
+      "daily_rate_cents": {
+        "den": 1,
+        "num": 6690791
+      },
+      "delay_minutes": 0,
+      "due": "2026-11-29T05:00:00Z",
+      "finish": "2026-11-23T10:20:00Z",
+      "line": 1230,
+      "penalty_cents": {
+        "den": 1,
+        "num": 0
+      }
+    },
+    {
+      "daily_rate_cents": {
+        "den": 1,
+        "num": 7947004
+      },
+      "delay_minutes": 7280,
+      "due": "2026-11-29T05:00:00Z",
+      "finish": "2026-12-04T06:20:00Z",
+      "line": 1231,
+      "penalty_cents": {
+        "den": 9,
+        "num": 361588682
+      }
+    },
+    {
+      "daily_rate_cents": {
+        "den": 1,
+        "num": 7596007
+      },
+      "delay_minutes": 0,
+      "due": "2026-11-30T05:00:00Z",
+      "finish": "2026-11-30T04:30:00Z",
+      "line": 1232,
+      "penalty_cents": {
+        "den": 1,
+        "num": 0
+      }
+    },
+    {
+      "daily_rate_cents": {
+        "den": 1,
+        "num": 5402944
+      },
+      "delay_minutes": 1465,
+      "due": "2026-12-03T05:00:00Z",
+      "finish": "2026-12-04T05:25:00Z",
+      "line": 1233,
+      "penalty_cents": {
+        "den": 9,
+        "num": 49470706
+      }
+    },
+    {
+      "daily_rate_cents": {
+        "den": 1,
+        "num": 7596007
+      },
+      "delay_minutes": 1470,
+      "due": "2026-12-03T05:00:00Z",
+      "finish": "2026-12-04T05:30:00Z",
+      "line": 1234,
+      "penalty_cents": {
+        "den": 48,
+        "num": 372204343
+      }
+    },
+    {
+      "daily_rate_cents": {
+        "den": 1,
+        "num": 6690791
+      },
+      "delay_minutes": 0,
+      "due": "2026-12-04T05:00:00Z",
+      "finish": "2026-11-20T10:30:00Z",
+      "line": 1235,
+      "penalty_cents": {
+        "den": 1,
+        "num": 0
+      }
+    },
+    {
+      "daily_rate_cents": {
+        "den": 1,
+        "num": 8437207
+      },
+      "delay_minutes": 0,
+      "due": "2026-12-05T05:00:00Z",
+      "finish": "2026-11-26T05:40:00Z",
+      "line": 1236,
+      "penalty_cents": {
+        "den": 1,
+        "num": 0
+      }
+    },
+    {
+      "daily_rate_cents": {
+        "den": 1,
+        "num": 6690791
+      },
+      "delay_minutes": 0,
+      "due": "2026-12-05T05:00:00Z",
+      "finish": "2026-11-25T09:25:00Z",
+      "line": 1237,
+      "penalty_cents": {
+        "den": 1,
+        "num": 0
+      }
+    },
+    {
+      "daily_rate_cents": {
+        "den": 1,
+        "num": 7947004
+      },
+      "delay_minutes": 0,
+      "due": "2026-12-06T05:00:00Z",
+      "finish": "2026-11-26T06:20:00Z",
+      "line": 1238,
+      "penalty_cents": {
+        "den": 1,
+        "num": 0
+      }
+    },
+    {
+      "daily_rate_cents": {
+        "den": 11,
+        "num": 70874150
+      },
+      "delay_minutes": 0,
+      "due": "2026-12-07T05:00:00Z",
+      "finish": "2026-11-27T06:00:00Z",
+      "line": 1239,
+      "penalty_cents": {
+        "den": 1,
+        "num": 0
+      }
+    },
+    {
+      "daily_rate_cents": {
+        "den": 1,
+        "num": 7947004
+      },
+      "delay_minutes": 0,
+      "due": "2026-12-10T05:00:00Z",
+      "finish": "2026-11-20T12:00:00Z",
+      "line": 1240,
+      "penalty_cents": {
+        "den": 1,
+        "num": 0
+      }
+    },
+    {
+      "daily_rate_cents": {
+        "den": 11,
+        "num": 70874150
+      },
+      "delay_minutes": 0,
+      "due": "2026-12-10T05:00:00Z",
+      "finish": "2026-11-20T12:00:00Z",
+      "line": 1241,
+      "penalty_cents": {
+        "den": 1,
+        "num": 0
+      }
+    },
+    {
+      "daily_rate_cents": {
+        "den": 1,
+        "num": 6690791
+      },
+      "delay_minutes": 0,
+      "due": "2026-12-11T05:00:00Z",
+      "finish": "2026-11-23T06:40:00Z",
+      "line": 1242,
+      "penalty_cents": {
+        "den": 1,
+        "num": 0
+      }
+    },
+    {
+      "daily_rate_cents": {
+        "den": 11,
+        "num": 70874150
+      },
+      "delay_minutes": 0,
+      "due": "2026-12-12T05:00:00Z",
+      "finish": "2026-11-24T12:00:00Z",
+      "line": 1243,
+      "penalty_cents": {
+        "den": 1,
+        "num": 0
+      }
+    },
+    {
+      "daily_rate_cents": {
+        "den": 1,
+        "num": 6428113
+      },
+      "delay_minutes": 0,
+      "due": "2026-12-12T05:00:00Z",
+      "finish": "2026-11-24T11:45:00Z",
+      "line": 1244,
+      "penalty_cents": {
+        "den": 1,
+        "num": 0
+      }
+    },
+    {
+      "daily_rate_cents": {
+        "den": 1,
+        "num": 7596007
+      },
+      "delay_minutes": 0,
+      "due": "2026-12-13T05:00:00Z",
+      "finish": "2026-11-25T09:30:00Z",
+      "line": 1245,
+      "penalty_cents": {
+        "den": 1,
+        "num": 0
+      }
+    },
+    {
+      "daily_rate_cents": {
+        "den": 1,
+        "num": 8437207
+      },
+      "delay_minutes": 0,
+      "due": "2026-12-14T05:00:00Z",
+      "finish": "2026-11-24T06:00:00Z",
+      "line": 1246,
+      "penalty_cents": {
+        "den": 1,
+        "num": 0
+      }
+    },
+    {
+      "daily_rate_cents": {
+        "den": 1,
+        "num": 6540410
+      },
+      "delay_minutes": 0,
+      "due": "2026-12-14T05:00:00Z",
+      "finish": "2026-11-20T11:40:00Z",
+      "line": 1247,
+      "penalty_cents": {
+        "den": 1,
+        "num": 0
+      }
+    },
+    {
+      "daily_rate_cents": {
+        "den": 11,
+        "num": 70874150
+      },
+      "delay_minutes": 0,
+      "due": "2026-12-17T05:00:00Z",
+      "finish": "2026-11-30T05:25:00Z",
+      "line": 1248,
+      "penalty_cents": {
+        "den": 1,
+        "num": 0
+      }
+    },
+    {
+      "daily_rate_cents": {
+        "den": 1,
+        "num": 8437207
+      },
+      "delay_minutes": 0,
+      "due": "2026-12-18T05:00:00Z",
+      "finish": "2026-11-24T10:40:00Z",
+      "line": 1249,
+      "penalty_cents": {
+        "den": 1,
+        "num": 0
+      }
+    },
+    {
+      "daily_rate_cents": {
+        "den": 1,
+        "num": 6690791
+      },
+      "delay_minutes": 0,
+      "due": "2026-12-19T05:00:00Z",
+      "finish": "2026-11-25T10:25:00Z",
+      "line": 1250,
+      "penalty_cents": {
+        "den": 1,
+        "num": 0
+      }
+    }
+  ],
+  "dirty": true,
+  "executable": {
+    "algorithm": "FOCUS-rich-MAX",
+    "assignments": 3087,
+    "budget_seconds": 30,
+    "crew_working_multiple_lines": 462,
+    "decision_digest": "198c6a5adde0f13d448eb31e9a9d8a743ba040b452109b80748202041a038cc0",
+    "dispositions": {
+      "BLOCKED": 741,
+      "SCHEDULED": 2299
+    },
+    "final_validation": {
+      "candidate_id": "CND-b2cd3752db21c3c4a62310378f97eb248ba376dacce258464f14d1101ab554b9",
+      "check_counts": {
+        "E_CAPABILITY": 3087,
+        "E_COMMITMENT": 0,
+        "E_CS": 157,
+        "E_ECONOMICS": 50,
+        "E_INVENTORY": 3040,
+        "E_LINEAGE": 1,
+        "V1": 3087,
+        "V2": 10895,
+        "V3": 2823,
+        "V4": 3087,
+        "V5": 3087,
+        "V6": 5376,
+        "V7": 2436,
+        "V8": 9214,
+        "V9": 485
+      },
+      "content_sha": "5a667277f25a09ec7ceaf03a1900934463f4d504b2703b9879d6c67a1ea86040",
+      "coverage": {
+        "E_CAPABILITY": {
+          "items": 3087,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "E_COMMITMENT": {
+          "items": 0,
+          "reason": "no accepted assignments to defend at this cut",
+          "required": true,
+          "status": "VACUOUS"
+        },
+        "E_CS": {
+          "items": 157,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "E_ECONOMICS": {
+          "items": 50,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "E_INVENTORY": {
+          "items": 3040,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "E_LINEAGE": {
+          "items": 1,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V1": {
+          "items": 3087,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V2": {
+          "items": 10895,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V3": {
+          "items": 2823,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V4": {
+          "items": 3087,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V5": {
+          "items": 3087,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V6": {
+          "items": 5376,
+          "reason": "tool overlap VACUOUS (no tool source)",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V7": {
+          "items": 2436,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V8": {
+          "items": 9214,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V9": {
+          "items": 485,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        }
+      },
+      "id": "VAL-7f3bd48e0e66c4b2fe36783426c99ebcae82e846fa61b29127b0c6c622bba042",
+      "kind": "FINAL",
+      "plan_sha": "b2cd3752db21c3c4a62310378f97eb248ba376dacce258464f14d1101ab554b9",
+      "policy_sha": "632cbba60565bea856d166b912e199bcb1ca6de807977a1fbded61ddfe60c7da",
+      "required_skips": 0,
+      "snapshot_sha": "71e4e75e2b2b920f66a0c682885e848c73c1326af9499f22a3c605f4e659f811",
+      "stage_id": null,
+      "valid": true,
+      "validator_version": "focus-validator-2.0",
+      "violations": []
+    },
+    "named_crew": 571,
+    "objective": {
+      "aircraft": 50,
+      "aircraft_without_due_date": [],
+      "aircraft_without_finish": [
+        1201,
+        1202,
+        1203,
+        1204,
+        1206,
+        1207,
+        1208,
+        1209,
+        1211,
+        1212,
+        1213,
+        1214,
+        1216,
+        1217,
+        1218,
+        1219,
+        1221,
+        1222,
+        1223,
+        1224,
+        1226,
+        1227,
+        1228,
+        1229,
+        1231,
+        1232,
+        1233,
+        1234,
+        1236,
+        1237,
+        1238,
+        1239,
+        1246,
+        1248
+      ],
+      "aircraft_without_rate": [],
+      "cost_known": 16,
+      "cost_steering": "partial",
+      "cost_unknown_by_reason": {
+        "COMPLETION_UNKNOWN": 34
+      },
+      "due_date_known": 50,
+      "finish_conditional": 0,
+      "finish_known": 16,
+      "finish_unknown": 34,
+      "message": "Plans are compared on late-delivery cost for 16 of 50 aircraft.",
+      "past_due_when_planned": [],
+      "plan": "EXECUTABLE",
+      "rate_known": 50,
+      "unplanned_open_jobs": 741,
+      "unplanned_open_jobs_by_reason": {
+        "PART_NOT_RECEIVED": 492,
+        "PREDECESSOR_NOT_EXECUTABLE": 249
+      }
+    },
+    "plan_id": "CND-b2cd3752db21c3c4a62310378f97eb248ba376dacce258464f14d1101ab554b9",
+    "start_searches": {
+      "cached_empty": 48,
+      "crew_gate": 250,
+      "rust": 5939
+    },
+    "stop": "MOVE_LIMIT",
+    "timed_ms": 10190,
+    "validation_ms": 603,
+    "warnings": []
+  },
+  "fixture_admission_and_replay_ms": 58445,
+  "fleet": {
+    "aircraft": 50,
+    "all_jobs": 3040,
+    "edges": 10895,
+    "open_jobs": 3040,
+    "people": 912,
+    "phases": 6736,
+    "virtual_people": 90
+  },
+  "forecast": {
+    "algorithm": "FOCUS-rich-MAX",
+    "assignments": 3991,
+    "budget_seconds": 30,
+    "crew_working_multiple_lines": 553,
+    "decision_digest": "0d638a2415d40e24239cf5529625aabe08774b26b9947fd7c895825ae77a1078",
+    "dispositions": {
+      "CONDITIONAL": 3040
+    },
+    "final_validation": {
+      "candidate_id": "CND-915f3c02746c7354d94ed13ae5e02cbe17bcdfc210c3c1238415c796dcaebc87",
+      "check_counts": {
+        "E_CAPABILITY": 3991,
+        "E_COMMITMENT": 0,
+        "E_CS": 168,
+        "E_ECONOMICS": 50,
+        "E_INVENTORY": 3040,
+        "E_LINEAGE": 1,
+        "V1": 3991,
+        "V2": 10895,
+        "V3": 3696,
+        "V4": 3991,
+        "V5": 3991,
+        "V6": 7164,
+        "V7": 3608,
+        "V8": 9214,
+        "V9": 1358
+      },
+      "content_sha": "94d333fde3c4eecda532c1cb1ecf1865accee6c541857f60843278b2bfee65d6",
+      "coverage": {
+        "E_CAPABILITY": {
+          "items": 3991,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "E_COMMITMENT": {
+          "items": 0,
+          "reason": "no accepted assignments to defend at this cut",
+          "required": true,
+          "status": "VACUOUS"
+        },
+        "E_CS": {
+          "items": 168,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "E_ECONOMICS": {
+          "items": 50,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "E_INVENTORY": {
+          "items": 3040,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "E_LINEAGE": {
+          "items": 1,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V1": {
+          "items": 3991,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V2": {
+          "items": 10895,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V3": {
+          "items": 3696,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V4": {
+          "items": 3991,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V5": {
+          "items": 3991,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V6": {
+          "items": 7164,
+          "reason": "tool overlap VACUOUS (no tool source)",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V7": {
+          "items": 3608,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V8": {
+          "items": 9214,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V9": {
+          "items": 1358,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        }
+      },
+      "id": "VAL-58cf3a5fd40fe49f78e51706f09f3e7a4fcd66c67270e2db3f5295650e541f82",
+      "kind": "FINAL",
+      "plan_sha": "915f3c02746c7354d94ed13ae5e02cbe17bcdfc210c3c1238415c796dcaebc87",
+      "policy_sha": "632cbba60565bea856d166b912e199bcb1ca6de807977a1fbded61ddfe60c7da",
+      "required_skips": 0,
+      "snapshot_sha": "71e4e75e2b2b920f66a0c682885e848c73c1326af9499f22a3c605f4e659f811",
+      "stage_id": null,
+      "valid": true,
+      "validator_version": "focus-validator-2.0",
+      "violations": []
+    },
+    "named_crew": 660,
+    "objective": {
+      "aircraft": 50,
+      "aircraft_without_due_date": [],
+      "aircraft_without_finish": [],
+      "aircraft_without_rate": [],
+      "cost_known": 50,
+      "cost_steering": "full",
+      "cost_unknown_by_reason": {},
+      "due_date_known": 50,
+      "finish_conditional": 50,
+      "finish_known": 0,
+      "finish_unknown": 0,
+      "message": "Plans are compared on late-delivery cost for all 50 aircraft.",
+      "past_due_when_planned": [],
+      "plan": "FORECAST",
+      "rate_known": 50,
+      "unplanned_open_jobs": 0,
+      "unplanned_open_jobs_by_reason": {}
+    },
+    "plan_id": "CND-915f3c02746c7354d94ed13ae5e02cbe17bcdfc210c3c1238415c796dcaebc87",
+    "start_searches": {
+      "cached_empty": 95,
+      "crew_gate": 219,
+      "rust": 7879
+    },
+    "stop": "MOVE_LIMIT",
+    "timed_ms": 14197,
+    "validation_ms": 847,
+    "warnings": []
+  },
+  "global_optimality_proven": false,
+  "hardware": {
+    "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "packages": {
+      "Flask": "3.1.3",
+      "Jinja2": "3.1.6",
+      "MarkupSafe": "3.0.4",
+      "PyYAML": "6.0.4",
+      "Pygments": "2.21.0",
+      "Werkzeug": "3.1.9",
+      "blinker": "1.9.0",
+      "click": "8.5.1",
+      "greenlet": "3.5.6",
+      "hypothesis": "6.173.2",
+      "iniconfig": "2.3.1",
+      "itsdangerous": "2.2.0",
+      "ortools": null,
+      "packaging": "26.4",
+      "playwright": "1.66.0",
+      "pluggy": "1.7.0",
+      "pycryptodome": "4.7.0",
+      "pymssql": "2.4.7",
+      "pytest": "9.2.0",
+      "ruff": "0.17.7",
+      "sortedcontainers": "2.4.0",
+      "teradatasql": "20.0.0.76",
+      "tzdata": "2026.6",
+      "waitress": "3.0.2"
+    },
+    "packages_sha": "1a7fcbf8ea90d24dbe90bd4aaa1ce4d9aff8ecc7a57d066c1dcd0c117f9bf15d",
+    "python": "3.12.14",
+    "ram_bytes": 17179869184,
+    "ram_gb": 16,
+    "vcpu": 4
+  },
+  "late_aircraft": 23,
+  "material_and_precedence": {
+    "dated_shortages": 485,
+    "direct_scope_jobs": 492,
+    "example": {
+      "ecd": "2026-10-29",
+      "item": "KIT-0-3-01",
+      "lag_minutes": 0,
+      "line": 1201,
+      "predecessor": "B-10-00051",
+      "release": "2026-10-30T04:30:00Z",
+      "release_floor": "2026-10-30T04:00:00Z",
+      "start": "2026-10-30T04:00:00Z",
+      "successor": "B-10-00062",
+      "successor_start": "2026-11-05T05:25:00Z"
+    },
+    "hard_fs": 6703,
+    "hard_fs_from_dated_job": 625
+  },
+  "max_moves": 0,
+  "peak_rss_kib": 796960,
+  "policy_id": "POL-437ee4aab6459a985d31c929e8c87943efee90a2827ad8931b4e8e8d26ee79cb",
+  "policy_sha": "632cbba60565bea856d166b912e199bcb1ca6de807977a1fbded61ddfe60c7da",
+  "scope": "Reduced density, local fixture admission and replay, two plans and audit. No SQL, publication or display.",
+  "snapshot_id": "SNP-71e4e75e2b2b920f66a0c682885e848c73c1326af9499f22a3c605f4e659f811",
+  "solver": false,
+  "source_sha": "2f3558894fbb804737524808331e9abde8bf9f92cfebb77122758307cdbfd407",
+  "spec": {
+    "aircraft": 50,
+    "baseline_tasks": 64,
+    "etrac_dates": "complete",
+    "first_line": 1201,
+    "horizon_days": 90,
+    "late_part_percent": 20,
+    "mode": "owner",
+    "open_rework_percent": 30,
+    "release_lead_days": 30,
+    "rework_tasks": 40,
+    "seed": 2601027,
+    "staffing": "demand",
+    "team_count": null,
+    "utilization": {
+      "den": 10,
+      "num": 9
+    }
+  },
+  "synthetic": true,
+  "through_audit_ms": 82946,
+  "total_conditional_penalty_cents": {
+    "den": 352,
+    "num": 162442561461
+  },
+  "visible_baseline": 2688,
+  "visible_rework": 352
+}

@@ -260,7 +260,7 @@ def validate_receipt(receipt: dict) -> None:
         )
         _require(receipt["synthetic"] is True and receipt["global_optimality_proven"] is False)
         _require(
-            receipt["suite"] in {"template", "production", "staggered", "pipeline"}
+            receipt["suite"] in {"template", "production", "staggered", "dated", "pipeline"}
             and _text(receipt["fleet"])
         )
         _require(_integer(receipt["seed"]) and type(receipt["dirty"]) is bool)
@@ -294,8 +294,9 @@ def validate_receipt(receipt: dict) -> None:
             and _integer(counts["open_jobs"])
             and counts["open_jobs"] <= counts["all_jobs"]
         )
-        staggered = receipt["suite"] == "staggered" or (
-            receipt["suite"] == "pipeline" and receipt["fleet"] == f"staggered_{counts['aircraft']}"
+        staggered = receipt["suite"] in {"staggered", "dated"} or (
+            receipt["suite"] == "pipeline"
+            and receipt["fleet"] in {f"staggered_{counts['aircraft']}", f"dated_{counts['aircraft']}"}
         )
         if receipt["suite"] == "pipeline" and not staggered:
             _require(receipt["fleet"] == f"production_{counts['aircraft']}")

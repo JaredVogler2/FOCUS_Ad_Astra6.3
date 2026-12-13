@@ -20,7 +20,7 @@ def _day(index):
     return _DAY + timedelta(days=7 * weeks + remainder)
 
 
-def expected(aircraft):
+def expected(aircraft, *, dated=False):
     """Independent oracle for the default size and cut. O(aircraft), no job objects."""
     if type(aircraft) is not int or not 1 <= aircraft <= 999:
         raise ValueError("BENCHMARK_INVALID")
@@ -43,6 +43,7 @@ def expected(aircraft):
         lines.append({"line": 1201 + i, "stations": stations})
     return {
         "scope": "RELEASED_JOBS_ONLY",
+        **({"etrac_dates": "complete"} if dated else {}),
         "local_cut_date": _DAY.isoformat(),
         "assumed_baseline_lead_calendar_days": _LEAD_DAYS,
         "lifetime_stress_jobs": 7500 * aircraft,
@@ -59,6 +60,14 @@ def expected(aircraft):
 
 def reconcile(snapshot, window):
     """Check every line/position in the sealed source against the release experiment."""
+    if window.get("etrac_dates") == "complete":
+        parts = snapshot.sections["parts"]
+        if (
+            parts.line_unresolved
+            or not parts.shortages
+            or any(item.ecd is None or item.used_on_job is None for item in parts.shortages)
+        ):
+            raise ValueError("RELEASE_ETRAC_MISMATCH")
     jobs = Counter()
     for job in snapshot.census.by_id.values():
         if type(job.is_rework) is not bool or job.status != "AVAILABLE":
@@ -79,9 +88,11 @@ def reconcile(snapshot, window):
         raise ValueError("RELEASE_CENSUS_MISMATCH")
 
 
-def verify_source(fixture):
+def verify_source(fixture, *, dated=False):
     """Verify the generator against the independent calendar before loading the replica."""
-    window = expected(fixture.size)
+    if (fixture.spec.etrac_dates == "complete") != dated:
+        raise ValueError("RELEASE_ETRAC_MISMATCH")
+    window = expected(fixture.size, dated=dated)
     inventory = fixture.inventory_summary()
     for actual, want in zip(inventory["lines"], window["lines"], strict=True):
         groups = [
@@ -101,12 +112,15 @@ def verify_source(fixture):
 
 def validate_window(doc):
     counts = doc["fleet_counts"]
-    window = expected(counts["aircraft"])
+    suite = doc.get("suite")
+    dated = suite == "dated" or (suite == "pipeline" and doc["fleet"] == f"dated_{counts['aircraft']}")
+    profile = "dated" if dated else "staggered"
+    window = expected(counts["aircraft"], dated=dated)
     if (
         canonical_bytes(window) != canonical_bytes(doc["release_window"])
         or counts["all_jobs"] != window["visible_jobs"]
         or counts["open_jobs"] != window["visible_jobs"]
-        or doc["fleet"] != f"staggered_{counts['aircraft']}"
+        or doc["fleet"] != f"{profile}_{counts['aircraft']}"
     ):
         raise ValueError("BENCHMARK_INVALID")
     if doc.get("suite") == "pipeline":
@@ -120,3 +134,30 @@ def validate_window(doc):
         for p in doc["purposes"].values()
     ):
         raise ValueError("BENCHMARK_INVALID")
+
+    if dated and suite != "pipeline":
+        verify_dated_plans(doc["purposes"], counts)
+
+
+def verify_dated_plans(plans, counts):
+    """A valid plan can leave work blocked. This specific trial must place every order."""
+    forecast = plans["FORECAST"]
+    objective = forecast["objective"]
+    actual = plans["EXECUTABLE"]["objective"]["unplanned_open_jobs_by_reason"]
+    if (
+        actual.get("PART_RELEASE_UNKNOWN", 0)
+        or forecast["disposition_counts"] != {"CONDITIONAL": counts["all_jobs"]}
+        or objective["unplanned_open_jobs"] != 0
+        or objective["unplanned_open_jobs_by_reason"]
+        or objective["cost_known"] != counts["aircraft"]
+        or forecast["completion_states"] != {"CONDITIONAL": counts["aircraft"]}
+        or any(
+            row["state"] != "CONDITIONAL"
+            or row["finish_minute"] is None
+            or row["penalty_cents"] is None
+            or row["daily_rate_cents"] is None
+            or row["first_unplaced"] is not None
+            for row in forecast["deliveries"]
+        )
+    ):
+        raise ValueError("DATED_FORECAST_INCOMPLETE")

@@ -3,7 +3,7 @@
 import argparse
 import json
 from contextlib import closing
-from dataclasses import asdict, replace
+from dataclasses import asdict, fields, replace
 from datetime import timedelta
 from fractions import Fraction
 from hashlib import sha256
@@ -49,10 +49,11 @@ def _identity(obj):
 
 
 def _fleet_profile(fleet):
-    """Keep historical static fingerprints and distinguish every explicit release lead."""
+    """Preserve historical fingerprints when optional source experiments are disabled."""
     values = asdict(fleet)
-    if fleet.release_lead_days is None:
-        del values["release_lead_days"]
+    for field in fields(fleet):
+        if field.metadata.get("omit_if_none") and values[field.name] is None:
+            del values[field.name]
     return values
 
 

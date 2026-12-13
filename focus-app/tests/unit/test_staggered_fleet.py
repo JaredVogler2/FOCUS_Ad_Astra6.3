@@ -77,6 +77,47 @@ def test_solo_and_configurable_lead_keep_calendar_roster_and_master_templates():
             assert a == b == c
 
 
+def test_complete_etrac_source_preserves_every_kit_and_only_reveals_withheld_dates():
+    spec = FleetSpec(aircraft=10, baseline_tasks=32, rework_tasks=16, release_lead_days=30)
+    original = build_fleet(spec)
+    complete = build_fleet(replace(spec, etrac_dates="complete"))
+    assert original.affected == complete.affected
+    assert original.inventory_summary() == complete.inventory_summary()
+    changed = []
+    for before, after in zip(
+        original.iter_rows("etracs_active"), complete.iter_rows("etracs_active"), strict=True
+    ):
+        assert date.fromisoformat(after["ETRAC_ECD"])
+        if before["ETRAC_ECD"] is None:
+            assert after["REASON_CODE"] == "LATE_PART"
+            assert before == dict(after, ETRAC_ECD=None)
+            changed.append(after["ITEM_NUMBER"])
+        else:
+            assert before == after
+    assert "SINGLE-1201-2" in changed
+    assert not list(complete.iter_rows("part_events"))
+    # Later source arrivals keep the same dates and never fabricate receipts.
+    later = build_fleet(complete.spec, cutoff=CUTOFF + timedelta(days=52))
+    visible = {r["RECORD_ID"]: r["ETRAC_ECD"] for r in complete.iter_rows("etracs_active")}
+    for name, row in complete.iter_arrivals(complete.cut_date, later.cut_date):
+        if name == "etracs_active":
+            assert row["RECORD_ID"] not in visible
+            visible[row["RECORD_ID"]] = row["ETRAC_ECD"]
+    assert visible and all(visible.values())
+    assert visible == {r["RECORD_ID"]: r["ETRAC_ECD"] for r in later.iter_rows("etracs_active")}
+
+
+@pytest.mark.parametrize("bad", (True, False, "fallback", "COMPLETE", 1))
+def test_complete_etrac_is_an_explicit_owner_experiment_only(bad):
+    with pytest.raises(ValueError, match="INVALID_FLEET_SPEC"):
+        build_staggered_fixture(5, etrac_dates=bad)
+
+
+def test_reference_experiment_keeps_undated_controls():
+    with pytest.raises(ValueError, match="INVALID_FLEET_SPEC"):
+        FleetSpec(mode="reference", etrac_dates="complete")
+
+
 def test_calendar_days_and_midnight_at_site_after_fall_back():
     # Last CS700 load Nov 25, released 23 calendar days earlier at Nov 2 midnight EST.
     spec = FleetSpec(aircraft=2, baseline_tasks=19, rework_tasks=11, release_lead_days=23)
