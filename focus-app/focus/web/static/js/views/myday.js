@@ -1,6 +1,7 @@
 import {
   TEXT, badge, dispatchEvidence, el, fmtMinutes, fmtUtcAsSite, label, present, siteZone, time
 } from "./common.js?v=1";
+import {renderReports} from "./reports.js?v=1";
 import {metrics, panel, table} from "./widgets.js?v=1";
 
 function crewNames(members) {
@@ -97,14 +98,21 @@ export async function render(host, params, api) {
   ]));
   if (data.duties) duties(host, "Duties in order", "duties", data, data.duties);
   if (data.carry_in?.length) duties(host, "Carry-in duty", "carry-in", data, data.carry_in);
+  if (ownDay && data.person === api.context.data.scope.person &&
+      api.context.data.identity.grants.some(role => ["mechanic", "team_lead"].includes(role))) {
+    renderReports(host, api, result);
+  }
   if (data.certifications) {
-    const {card} = panel("Certificates held", "Recorded status and validity at the data cut.");
+    const {card} = panel("Certificates held", ownDay ?
+      "Readiness for upcoming duties · Expiring means within 30 days." :
+      "Recorded status and validity at the data cut.");
     if (data.certifications.length) {
       card.append(table("certificates", "Recorded certificates", [
-        ["code", "Certificate"], ["start", "Valid from"], ["end", "Valid to"], ["status", "Status"]
+        ["code", "Certificate"], ["start", "Valid from"], ["end", "Valid to"], ["status", "Status"],
+        ...(ownDay ? [["readiness", "Readiness"]] : [])
       ], data.certifications, item => ({
         code: item.cert_code, start: time(item.valid_from, false, true),
-        end: time(item.valid_to, false, true), status: badge(item.status)
+        end: time(item.valid_to, false, true), status: badge(item.status), readiness: badge(item.readiness)
       })));
     } else card.append(el("p", "no-data", "No certificates listed."));
     host.append(card);

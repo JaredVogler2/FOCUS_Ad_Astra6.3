@@ -1,10 +1,13 @@
 """Validate the packaged demo inputs and rotate only a marked synthetic journal."""
 
 import re
+import subprocess
+import sys
 from pathlib import Path
 from tempfile import mkdtemp
 
-from focus.clock import FIXTURE_CLOCK
+from focus.clock import CLOSED_DEMO_CLOCK, FIXTURE_CLOCK
+from focus.codec import strict_loads
 from focus.commands import _guard, _Parser
 from focus.config import load_settings
 from focus.data.datasets import FixtureDatasetReader
@@ -13,6 +16,7 @@ from focus.data.registry import planning_datasets
 _DEMO = "manufacturing_demo"
 _MARKER = ".focus-demo-v1"
 _TAG = b"FOCUS synthetic journal v1\nmanufacturing_demo\nSITE=DEMO;PROGRAM=787\n"
+_CLOSED_CUT = CLOSED_DEMO_CLOCK.now().isoformat().replace("+00:00", "Z")
 
 
 def _local(path: Path) -> bool:
@@ -105,16 +109,65 @@ def cli_bootstrap(argv):
     }
 
 
+def _performance(cfg):
+    """Run observation intake and grading separately from the timed planning cycle."""
+    # Pass only the same local fixture configuration used by the pipeline.
+    # No credentials, inherited worker identities or authorization overrides.
+    env = {
+        "FOCUS_" + name.upper(): str(getattr(cfg, name))
+        for name in (
+            "mode",
+            "app_root",
+            "runtime_dir",
+            "scenario_id",
+            "scope_key",
+            "site",
+            "program",
+            "policy_id",
+            "grading_policy_id",
+            "gridiron_policy_id",
+        )
+    }
+    env["FOCUS_GRIDIRON_ENABLED"] = str(cfg.gridiron_enabled).lower()
+    env["FOCUS_ROLE"] = "evaluator"
+    report = {"as_of": _CLOSED_CUT}
+    for stage, flags, fields in (
+        ("collect-observations", [], ("observation_run_id", "quarantine_count")),
+        ("evaluate", ["--closed"], ("evaluated", "appended", "unchanged")),
+    ):
+        try:
+            child = subprocess.run(
+                [sys.executable, "-m", "focus.cli", stage, *flags, "--as-of", _CLOSED_CUT],
+                env=env,
+                capture_output=True,
+                check=False,
+            )
+            result = strict_loads(child.stdout)
+            if not isinstance(result, dict) or result.get("command") != stage:
+                raise ValueError
+            if child.returncode or result.get("status") != "ok":
+                return {
+                    **report,
+                    "status": "error",
+                    "stage": stage,
+                    "code": result.get("code", "ROLE_PROCESS_FAILED"),
+                }
+            report.update({name: result[name] for name in fields})
+        except (OSError, KeyError, ValueError):
+            return {**report, "status": "error", "stage": stage, "code": "ROLE_PROCESS_FAILED"}
+    return {**report, "status": "ok"}
+
+
 @_guard
 def cli_run(argv):
-    """Prepare and publish a local synthetic shift without rotating prior evidence."""
+    """Publish the synthetic shift, then collect and evaluate its closed-shift evidence."""
     from focus.pipeline_cli import command
 
     _Parser("demo-run").parse_args(argv)
     prepared = cli_bootstrap([])
     if prepared["status"] != "ok":
         return prepared
-    return command(
+    plan = command(
         [
             "--key",
             "manufacturing-demo-plan",
@@ -128,3 +181,10 @@ def cli_run(argv):
             "60",
         ]
     )
+    if plan["status"] != "ok":
+        return plan
+    performance = _performance(load_settings())
+    result = {**plan, "performance": performance}
+    if performance["status"] != "ok":
+        result.update(status="error", code=performance["code"])
+    return result

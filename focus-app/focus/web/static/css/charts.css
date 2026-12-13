@@ -1,0 +1,90 @@
+.focus-chart {
+  margin: 0;
+  background: var(--surface);
+  padding: var(--card-pad);
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.focus-chart figcaption, .gantt-heading, .chart-pages, .chart-key, .chart-key li {
+  display: flex;
+  align-items: center;
+  gap: 8px 14px;
+  flex-wrap: wrap;
+}
+.focus-chart figcaption, .gantt-heading { justify-content: space-between; }
+.focus-chart figcaption { font-size: 16px; }
+.chart-content, .gantt-graphic { min-width: 0; max-width: 100%; }
+.chart-description, .gantt-heading { margin: 8px 0; }
+.gantt-heading .button { font-size: 13px; padding: 7px 13px; }
+.chart-key { list-style: none; padding: 0; margin: 14px 0; font-size: 12px; color: var(--text); }
+.chart-key li { gap: 5px; }
+.chart-scroll {
+  overflow: auto;
+  max-width: 100%;
+  max-height: min(62vh, 720px);
+  scrollbar-width: thin;
+  scroll-padding-top: 44px;
+}
+.chart-scroll:focus-visible { outline-offset: -3px; }
+.chart-scroll > svg { display: block; min-width: 100%; max-width: none; }
+.focus-chart text { fill: var(--muted); font: 12px var(--font); }
+.focus-chart .chart-axis, .focus-chart .chart-cell, .focus-chart [data-person] {
+  fill: var(--text);
+  font-weight: 600;
+}
+.focus-chart .duty-symbol { font-size: 10px; fill: var(--text); font-weight: 750; }
+.chart-grid { stroke: var(--border); }
+.chart-baseline { stroke: var(--muted); }
+.gantt-protected { fill: #e2e9f2; }
+.gantt-shift { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.chart-values { margin: 12px 0 0; font-size: 13px; }
+.chart-values summary {
+  color: var(--primary-hover);
+  font-weight: 650;
+  cursor: pointer;
+  min-height: 32px;
+  padding: 5px 0;
+  scroll-margin-top: 76px;
+}
+.chart-values .chart-scroll { margin-top: 6px; }
+.chart-values td, .chart-values th { padding: 10px; white-space: nowrap; }
+.chart-values th { position: sticky; top: 0; background: #f4f7fc; }
+@media (max-width: 760px) {
+  .chart-key { gap: 8px 10px; }
+  .gantt-heading { align-items: flex-start; }
+  .chart-scroll { max-height: 56vh; }
+}
+
+/* Desktop keeps the sort control in the sticky heading. The narrow card
+   layout uses a visible native selector in place of a clipped button. */
+.work-table thead th[scope="col"] { position: sticky; top: 0; z-index: 1; }
+.column-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 24px;
+  min-height: 26px;
+  text-align: left;
+  font: inherit;
+}
+.column-sort:hover, th[aria-sort] .column-sort { color: var(--primary-hover); }
+.column-sort span::before { content: "↕"; font-size: 13px; }
+th[aria-sort=ascending] .column-sort span::before { content: "↑"; }
+th[aria-sort=descending] .column-sort span::before { content: "↓"; }
+.mobile-table-sort, .mobile-column-heading { display: none; }
+@media (max-width: 760px) {
+  .column-sort { display: none; }
+  .mobile-column-heading { display: inline; }
+  .mobile-table-sort {
+    display: block;
+    max-width: calc(100% - var(--card-pad) * 2);
+    min-height: 36px;
+    margin: 0 var(--card-pad) 12px;
+    padding: 6px 10px;
+    border: 1px solid var(--muted);
+    border-radius: 6px;
+    background: var(--surface);
+  }
+}

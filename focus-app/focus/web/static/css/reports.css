@@ -1,0 +1,54 @@
+.report-form {
+  display: grid;
+  gap: 14px;
+  padding: 0 var(--card-pad) var(--card-pad);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.report-form > *, .report-field { min-width: 0; }
+.report-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  align-items: start;
+  gap: 14px;
+}
+.report-field {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.report-field :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 9px 11px;
+  border: 1px solid var(--muted);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: 400 14px/1.4 var(--font);
+}
+.report-field:has(textarea), .report-guide { grid-column: 1 / -1; }
+.report-field textarea {
+  resize: vertical;
+  min-height: 76px;
+}
+.report-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.report-feedback { color: var(--primary-hover); }
+.report-feedback:empty { display: none; }
+.report-guide { margin-top: -8px; font-size: 13px; }
+.review-area:not(:empty) {
+  padding-top: 18px;
+  border-block: 1px solid var(--border);
+  background: var(--info-bg);
+}
+.review-area ul { margin: 0; padding-inline-start: 1.5em; }
+@media (max-width: 760px) {
+  .report-field :is(input, select, textarea) { font-size: 16px; }
+  .report-actions .button { flex: 1 1 auto; }
+}

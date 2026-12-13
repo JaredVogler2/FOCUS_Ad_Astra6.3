@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections import Counter, defaultdict
 from contextlib import ExitStack
-from datetime import datetime
+from datetime import datetime, timedelta
 from decimal import Decimal
 from fractions import Fraction
 from typing import get_args
@@ -274,7 +274,42 @@ def _shifts(reader, day):
     ]
 
 
-def _certifications(reader, person_id):
+def _certifications(reader, person_id, now, duties):
+    """Summarize validity for upcoming duty windows without claiming job eligibility."""
+    intervals = [
+        (max(now, datetime.fromisoformat(r["start"])), datetime.fromisoformat(r["end"]))
+        for r in duties
+        if datetime.fromisoformat(r["end"]) > now
+    ] or [(now, now + timedelta(microseconds=1))]
+    revoked = defaultdict(list)
+    for row in reader.rows(
+        "SnapshotHoldingRevocation", "CertId RevokedAtUtc ReinstatedAtUtc", PersonId=person_id
+    ):
+        revoked[row["CertId"]].append(
+            (
+                datetime.fromisoformat(row["RevokedAtUtc"]),
+                datetime.fromisoformat(row["ReinstatedAtUtc"]) if row["ReinstatedAtUtc"] else None,
+            )
+        )
+
+    def readiness(h):
+        if h["Status"] != "ACTIVE":
+            return h["Status"]
+        for start, end in intervals:
+            if any(a < end and (b is None or b > start) for a, b in revoked[h["CertId"]]):
+                return "REVOKED"
+        if h["Validity"] == "UNKNOWN" or not h["ValidFromUtc"]:
+            return "UNKNOWN"
+        if datetime.fromisoformat(h["ValidFromUtc"]) > intervals[0][0]:
+            return "NOT_YET_VALID"
+        if h["ValidToUtc"]:
+            expiry = datetime.fromisoformat(h["ValidToUtc"])
+            if expiry < intervals[-1][1]:
+                return "EXPIRED"
+            if expiry <= intervals[-1][1] + timedelta(days=30):
+                return "EXPIRING"
+        return "VALID"
+
     holdings = reader.rows(
         "SnapshotPersonHolding",
         "HoldingId CertId ValidFromUtc ValidToUtc Status Validity RevokedAtUtc",
@@ -289,6 +324,8 @@ def _certifications(reader, person_id):
     return [
         {
             "cert_code": codes[h["CertId"]],
+            "readiness": readiness(h),
+            "assessed_at": intervals[0][0],
             "valid_from": h["ValidFromUtc"],
             "valid_to": h["ValidToUtc"],
             "status": h["Status"],
@@ -317,6 +354,22 @@ def _myday(ctx, reader, params):
     assignments = reader.assignments(ids={d["AssignmentId"] for d in duties if d["AssignmentId"]})
     actions, meta = _actions(ctx, reader, assignments)
     by_id = {a["assignment_id"]: a for a in actions}
+    upstream = defaultdict(set)
+    for edge in reader.rows(
+        "SnapshotEdge",
+        "FromJobId ToJobId LineNumber",
+        ToJobId={a["job"] for a in actions},
+        IsHard=True,
+        EdgeType=("FS", "SS", "FF", "SF"),
+    ):
+        if edge["FromJobId"] and edge["FromJobId"] != edge["ToJobId"]:
+            upstream[edge["ToJobId"], edge["LineNumber"]].add(edge["FromJobId"])
+    visible_jobs = {
+        j["JobId"]: {"job_id": j["JobId"], "line": j["LineNumber"], "soi": j["Soi"]}
+        for j in reader.rows(
+            "SnapshotJob", "JobId LineNumber Soi", JobId=set().union(*upstream.values())
+        )
+    }
     now = ctx.services.clock.now()
     rows = []
     totals = dict.fromkeys(("work", "travel", "wait", "tool", "other", "carry_in", "ot"), 0)
@@ -346,6 +399,14 @@ def _myday(ctx, reader, params):
                 "soi": action["soi"] if action else None,
                 "description": action["description"] if action else None,
                 "phase_kind": action["phase_kind"] if action else None,
+                "phase_id": action["phase_id"] if action else None,
+                "predecessors": [
+                    visible_jobs[job]
+                    for job in sorted(upstream[action["job"], action["line"]])
+                    if job in visible_jobs and visible_jobs[job]["line"] == action["line"]
+                ]
+                if action
+                else [],
                 "crewmates": [m for m in action["crew"] if m["person_id"] != pid] if action else None,
                 "regular_minutes": d["RegularMinutes"],
                 "ot_minutes": d["OvertimeMinutes"],
@@ -369,7 +430,7 @@ def _myday(ctx, reader, params):
             "current_duty_id": current,
             "first_arrival": rows[0]["start"] if rows else None,
             "last_release": rows[-1]["end"] if rows else None,
-            "certifications": _certifications(reader, pid),
+            "certifications": _certifications(reader, pid, now, rows),
         },
         **meta,
     }
@@ -395,6 +456,8 @@ def _gantt(ctx, reader, params):
                 "end": d["EndUtc"],
                 "line": a["LineNumber"] if a else d["ToLine"],
                 "phase_kind": a["PhaseKind"] if a else None,
+                "soi": a["Soi"] if a else None,
+                "conditional": a["Conditional"] if a else None,
                 "ot": d["OvertimeMinutes"],
                 "assignment_id": d["AssignmentId"],
             }
@@ -729,11 +792,13 @@ def _aircraft(reader, forecast, line):
         else None
     )
     page = _job_page(reader, {"line": line}, None, 100)
-    visible = (
-        {r["JobId"] for r in reader.rows("SnapshotJob", "JobId", LineNumber=line)}
-        if reader.teams is not None
-        else set()
-    )
+    # The due station and each job's own station are independent. Bind by
+    # the scoped job identity so shared SOIs never cross aircraft.
+    station_by_job = {
+        r["JobId"]: r["ControlStation"]
+        for r in reader.rows("SnapshotJob", "JobId ControlStation", LineNumber=line)
+    }
+    visible = station_by_job.keys()
     data = {
         "line": line,
         "customer": chosen["CustomerCode"],
@@ -767,6 +832,7 @@ def _aircraft(reader, forecast, line):
             "min": census["CalendarMinDate"],
             "max": census["CalendarMaxDate"],
             "status": census["CalendarStatus"],
+            "gaps": reader.calendar_gaps(line),
             "statuses": dict(Counter(d["DayStatus"] for d in days)),
         },
         "forecast_completion": _completion(projected),
@@ -781,7 +847,11 @@ def _aircraft(reader, forecast, line):
             "reason": terms["ReasonCodes"] if terms else None,
         },
         "shortages": _materials(reader, line, visible)["shortages"],
-        "timeline": [_summary(a) for a in reader.assignments(line=line)],
+        "timeline": [
+            {**_summary(a), "station": station_by_job.get(a["JobId"])}
+            for a in (forecast or reader).assignments(line=line)
+        ],
+        "timeline_purpose": (forecast or reader).binding.purpose,
         "completion_history": reader.completion_history(line),
     }
     return _visible(data, reader)

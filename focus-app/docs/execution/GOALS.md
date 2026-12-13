@@ -38,6 +38,8 @@ The [performance service](../../evidence/22/REPORT.md) supports team, superinten
 
 [Restricted SQL and browser rehearsal](../../evidence/26/fleet/README.md) reached an authorized management display in 243.041 and 203.609 seconds on 50 aircraft with 5,000 jobs. The second run recovered after the signer was interrupted. Both schedules, projected crews, independent checks, economic bases, user access and screen contents reconciled. The clock started before receipt queries. These timings exclude creation of the source database and synthetic data.
 
+The [24-view dashboard check](../../evidence/27/REPORT.md) passed 220 browser visits with the closed six-aircraft fixture, including separate personal and team scopes. It covers job drill-down, reviewed disruptions and role workflows. It leaves the full-density timing and memory targets open.
+
 ## Work still needed
 
 1. Extend the [repair trials](../../evidence/17/REPORT.md) to larger sets of open work. Address the handoff when production is finished and inspection remains open. Keep unsafe commitments visible and never invent progress or qualifications.

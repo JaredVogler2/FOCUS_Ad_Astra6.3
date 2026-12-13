@@ -343,8 +343,11 @@ a.crew-person { min-height: 24px; padding-block: 3px; }
   font-weight: 650;
   font-size: 12px;
   border-radius: 6px;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+  max-width: 100%;
 }
+.reference summary { cursor: pointer; min-height: 26px; color: var(--primary-hover); }
+.reference code, .ref-value { display: block; overflow-wrap: anywhere; max-width: 28ch; }
 .status-badge.good { background: var(--success-bg); color: var(--success); }
 .status-badge.caution { background: var(--warning-bg); color: var(--warning-ink); }
 .show-more { margin: 0 auto; padding: 12px; }

@@ -212,6 +212,20 @@ def _suite(web, evaluator, app=None, *, guard=None):
     record = next(g for g in summary.json["data"]["goals"] if g["goal_id"] == c.goal)
     assert record["decision_version"] == 1 and record["decisions"][0]["decision_id"] == confirmed
     assert record["claims"][0]["claim_id"] == claim and "reported_by" not in record["claims"][0]
+    assert record["claims"][0]["own_claim"] is True
+    assert "units" not in record and "notes" not in record["claims"][0]
+    enriched = lead[0].get(
+        "/api/v1/disruption-claims",
+        query_string={"team": _A, "shift_id": _SHIFT, "include_units": "true"},
+    )
+    visible = [g for g in enriched.json["data"]["goals"] if g["of_record"]]
+    assert [g["goal_id"] for g in visible] == [c.goal]
+    assert c.unit in {u["unit_id"] for u in visible[0]["units"]}
+    independent = reviewer[0].get(
+        "/api/v1/disruption-claims", query_string={"team": _A, "shift_id": _SHIFT}
+    )
+    group = next(g for g in independent.json["data"]["goals"] if g["goal_id"] == c.goal)
+    assert group["claims"][0]["own_claim"] is False
     assert record["decisions"][0]["unit_ids"] == [c.unit]
     submit(lead, "reported-observations", _report(web, c, "report-work"), {"notes": "Changed."})
     submit(lead, "amendments", _amendment(c, "urgent-add"), {"reason": "Other emergency."})

@@ -15,6 +15,10 @@ const datedClock = new Intl.DateTimeFormat("en-US", {
 
 export const TEXT = {
   unknown: "unknown",
+  empty: "None — the source certified an empty result.",
+  demo: "DEMONSTRATION: invented fixture data and demo personas, not real people or live feeds.",
+  noScript: "The scheduling workspace needs JavaScript; the JSON API at /api/v1 stays available.",
+  proposal: "This plan was accepted after the shift started; it is a proposal for this shift. The shift is judged against the previous plan.",
   signin: "Sign in to see your scoped views.",
   building: "Built in stage 27",
   pending: "Queued — not a result yet",
@@ -23,14 +27,14 @@ export const TEXT = {
 export const REASON_TEXT = {
   DISPATCH_NOT_CHECKED: "Some assignments have not been checked yet.",
   NO_ADDITION_ASSESSMENT: "Emergency additions have not been assessed.",
-  NO_ACCEPTED_PLAN: "No accepted plan covers this shift yet.",
+  NO_ACCEPTED_PLAN: "No accepted plan covers this shift yet. The pre-shift run publishes the next plan before the shift starts.",
   READ_MODEL_NOT_VERIFIED: "The display data could not be matched to the accepted plan.",
   DISPATCH_CHECK_STALE: "Recheck before dispatch.",
   ECONOMICS_RESTRICTED: "Withheld for your grants.",
   DETAILS_EXPIRED: "Job-level evidence is kept for 90 days.",
   TWIN_NOT_BUILT: "The twin has not been built for this shift.",
   AGGREGATES_ONLY: "Your account shows group results only.",
-  NO_TEAM_SCOPE: "No team is assigned to your account.",
+  NO_TEAM_SCOPE: "Your access covers aggregates only. Ask an administrator for a team scope.",
   SHIFT_NOT_STARTED: "The shift has not started yet.",
   SHIFT_ENDED: "The shift has ended.",
   PREDECESSOR_INCOMPLETE: "Waiting for predecessor",

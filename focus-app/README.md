@@ -197,17 +197,20 @@ Use a new directory for the demo. This keeps any earlier journal intact and buil
 export FOCUS_MODE=fixture
 export FOCUS_RUNTIME_DIR="$(mktemp -d)"
 python -m focus.cli demo-run
-FOCUS_ROLE=evaluator python -m focus.cli collect-observations --as-of 2026-10-26T20:00:00Z
-FOCUS_ROLE=evaluator python -m focus.cli evaluate --closed --as-of 2026-10-26T20:00:00Z
-python -m focus.cli serve --bind 127.0.0.1 --port 5055
+export FOCUS_GRIDIRON_ENABLED=false
+python -m focus.cli serve --closed-demo --bind 127.0.0.1 --port 5055
 ```
+
+The demo publishes an executable plan and forecast, then collects and evaluates the closed shift separately. The optional fixture-only flag `--closed-demo` sets the review clock to 20:00 UTC. Omit it for the original 10:00 UTC clock. The example hides the optional Gridiron navigation until its screens are built.
+
+For command processing, use two additional terminals with the same fixture environment and runtime directory. Start `FOCUS_ROLE=app python -m focus.cli worker --role app --loop --closed-demo` and `FOCUS_ROLE=evaluator python -m focus.cli worker --role evaluator --loop --closed-demo`. They process different authorized commands. The scenario, explanation and twin workers are still pending.
 
 Visit [the local app](http://127.0.0.1:5055/) and sign in as the demo manager. Both [iOS](http://127.0.0.1:5055/dashboard) and [Classic](http://127.0.0.1:5055/dashboard/classic) use the same published data. The examples use **October 26, 2026, shift 1**. The demo host clock stays at the beginning of the shift. The two evaluator commands separately replay a later cut for comparison.
 
 * In **Team Lead**, select PROD-A. Follow an assigned name to see duty and travel time. A planned assignment still needs a current worker dispatch decision. Queued commands require a worker. The six-aircraft fixture can hold work for uncertain source freshness.
 * In **Management**, inspect completion, priced exposure, and aircraft with an unknown finish. The pre-shift run uses two separate accepted plans. Only the executable plan can support dispatch.
 * In **Shift Performance**, select PROD-A to see the frozen goal, amendments, verified minutes, relief, misses and a demonstration score of 49.0. In **Performance Over Time**, choose the business unit and the week of October 26. The official result is withheld because one team has incomplete evidence. The two scored teams have a pooled partial score of 40.0.
-* Repeat with a team lead for a narrower scope. Managers can view both costs and their calculation basis. Scoped leads can see priority and assigned work. Menu entries marked pending still need their operational screens.
+* Repeat with a team lead for a narrower scope. Managers can view both costs and their calculation basis. Scoped leads can see priority and assigned work. Sign in as a mechanic for your own assignments, or use IE to propose a standards review. See the [24-view browser report](evidence/27/REPORT.md) for details and remaining gaps.
 
 The six-aircraft demo is separate from the [50-aircraft SQL rehearsal](evidence/26/fleet/README.md). Repeating `demo-run` in the same marked runtime reuses the shift key. The web process never signs a plan or reruns scheduling. See [verification and screenshots](evidence/26/REPORT.md) and the [long-range prototype](docs/execution/dashboard/README.md).
 

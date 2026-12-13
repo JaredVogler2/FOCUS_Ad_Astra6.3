@@ -205,6 +205,7 @@ _CONTEXT = object_schema(
         "choices": {"type": "object"},
         "identity": {"type": "object"},
         "scope": {"type": "object"},
+        "site": {"type": "string"},
         "csrf_token": {"type": ["string", "null"]},
         "mode": {"type": "string", "enum": ["fixture", "live"]},
         "platform": {"type": "string"},
@@ -547,7 +548,7 @@ _read(
     "",
     "PlanAircraftOutcome PublishedPlan PlanAssignment PlanJobDisposition SnapshotAircraft SnapshotJob "
     "SnapshotControlStationFact SnapshotCalendarDay SnapshotPartShortage SnapshotAircraftEconomics "
-    "PlanHeadHistory SnapshotShift SnapshotReleaseMilestone",
+    "PlanHeadHistory SnapshotShift SnapshotReleaseMilestone ReadinessGap",
     resource=True,
 )
 _read(
@@ -571,7 +572,8 @@ _read(
     "get_standards",
     "/standards",
     "Fleet",
-    "line limit cursor",
+    "line soi limit cursor",
+    "SnapshotRequirementOption SnapshotCertification SnapshotTeamAuthority "
     "SnapshotJob SnapshotDurationStatistic SnapshotJobRequirement SnapshotRequirementGroup TeamInference IEReview ReadinessGap",
 )
 _read(
@@ -605,7 +607,7 @@ _read(
     "/myday",
     "Operate",
     "person date",
-    "PlanDuty PlanAssignment PlanCrewMember DispatchCheck SnapshotPersonHolding "
+    "PlanDuty PlanAssignment PlanCrewMember DispatchCheck SnapshotPersonHolding SnapshotHoldingRevocation SnapshotEdge "
     "SnapshotPerson SnapshotTeamAuthority SnapshotCertification SnapshotJob SnapshotShift",
 )
 _read(
@@ -620,7 +622,8 @@ _read(
     "/turnover",
     "Operate",
     "team date shift",
-    "GoalUnit vCurrentEvaluation DisruptionClaim PlanAssignment PlanDuty",
+    "GoalUnit FrozenGoal GoalAmendment vCurrentEvaluation EvaluationEvidence DisruptionClaim "
+    "ExcusalDecision PlanAssignment PlanDuty SnapshotPool SnapshotPoolMember SnapshotShift",
 )
 
 # §7.5. Plan.
@@ -690,7 +693,7 @@ _read(
     "/performance",
     "Perform",
     "shift_id team",
-    "vCurrentEvaluation EvaluationEvidence TeamShiftPerformance FrozenGoal",
+    "vCurrentEvaluation EvaluationEvidence TeamShiftPerformance FrozenGoal GoalAmendment",
     resource=True,
 )
 _read(
@@ -704,8 +707,8 @@ _read(
     "get_performance_rollup",
     "/performance/rollup",
     "Perform",
-    "level node period date shift by target from to",
-    "TeamShiftPerformance JobOutcome",
+    "level node period date shift by target from to repeat_miss_page",
+    "TeamShiftPerformance JobOutcome JobName",
 )
 _read(
     "get_performance_jobs",
@@ -718,8 +721,8 @@ _read(
     "list_disruption_claims",
     "/disruption-claims",
     "Perform",
-    "shift_id team",
-    "DisruptionClaim ClaimUnit ExcusalDecision DecisionUnit DecisionClaim FrozenGoal",
+    "shift_id team include_units",
+    "DisruptionClaim ClaimUnit ExcusalDecision DecisionUnit DecisionClaim FrozenGoal GoalAmendment",
 )
 _read("get_recognition", "/recognition", "Perform", "team", "RecognitionEvent")
 _read("get_progression", "/progression", "Perform", "team", "vTeamXp BadgeAward RecognitionEvent")

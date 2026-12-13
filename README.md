@@ -4,7 +4,9 @@ FOCUS plans aircraft final assembly across a shared workforce. A planner should 
 
 **Development checkpoint · December 13, 2026**
 
-[Open the dashboard](focus-app/README.md#open-the-dashboard) · [Verification report](focus-app/evidence/26/REPORT.md) · [50-aircraft timing and recovery](focus-app/evidence/26/fleet/README.md)
+[Open the dashboard](focus-app/README.md#open-the-dashboard) · [Dashboard verification](focus-app/evidence/27/REPORT.md) · [50-aircraft timing and recovery](focus-app/evidence/26/fleet/README.md)
+
+The [24 operational views](focus-app/evidence/27/REPORT.md) passed 220 automated checks across iOS and Classic layouts. Explore [shift performance](focus-app/evidence/27/screenshots/manager-performance-ios-1280.png), [parts and flow impact](focus-app/evidence/27/screenshots/manager-supply-ios-1280.png), [shift handoff](focus-app/evidence/27/screenshots/manager-turnover-classic-1280.png) and [a mechanic’s day](focus-app/evidence/27/screenshots/mechanic-a05-mechanic-ios-390.png). These screens use the six-aircraft demo. Position and building attribution and specialist queue ownership remain open.
 
 On **50 synthetic aircraft with 5,000 jobs**, the manager saw all 50 lines in Chromium **243.04 seconds** after the cut. A second full run recovered from an interrupted publication and took **203.61 seconds**. The team lead saw 24 dispatchable assignments and 12 held assignments with reasons. Independent planning checks found zero violations and zero required skips.
 

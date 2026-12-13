@@ -269,7 +269,7 @@ class CommandReads:
             )
             return cur.fetchone()[0]
 
-    def claim_summaries(self, shift_id, team, as_of):
+    def claim_summaries(self, shift_id, team, as_of, *, requester=None):
         if not shift_id or team and not self._allowed(team):
             return []
         groups = {
@@ -287,6 +287,7 @@ class CommandReads:
             groups[c.goal_id]["claims"].append(
                 {
                     "claim_id": c.id,
+                    "own_claim": c.reported_by == requester if requester else None,
                     "cause": c.cause,
                     "status": c.status,
                     "unit_ids": list(c.units),

@@ -33,6 +33,7 @@ __all__ = (
     "period_bounds",
     "periods",
     "record",
+    "repeat_miss_page",
     "require_team",
     "result_data",
     "rollup",
@@ -544,6 +545,39 @@ def job_patterns(rows, *, group="job", outcome="all", limit=50):
                 item["line"] = line
             jobs.append(item)
     return {"jobs": jobs, "totals": {**totals, "groups": count}}
+
+
+def repeat_miss_page(services, scope, level, key, end, shift, page):
+    """Resolve membership for the full IE window, which can extend beyond the score period."""
+    from focus.performance.diagnostics import REPEAT_DAYS, repeat_miss_jobs
+
+    if type(page) is not int or not 1 <= page <= 1_000_000:
+        raise RollupError("INVALID_PAGE")
+    first = end - (REPEAT_DAYS - 1) * _DAY if end.toordinal() >= REPEAT_DAYS else Day.min
+    s = _select(services, scope, level, key, "custom", None, shift, first, end)
+    rows = history.jobs(services, first, end, **s.filters())
+    # Both stores stream complete SOI groups. The diagnostic retains at most
+    # the threshold number of distinct team-shifts for one SOI at a time.
+    size = 50
+    offset = (page - 1) * size
+    candidates = []
+    count = 0
+    evidence = False
+    for soi, group in groupby(rows, lambda r: r.job.soi or r.job.job_id):
+        evidence = True
+        if not repeat_miss_jobs(group, end):
+            continue
+        if offset <= count < offset + size:
+            candidates.append(soi)
+        count += 1
+    return {
+        "repeat_miss_jobs": candidates if evidence else None,
+        "repeat_miss_count": count if evidence else None,
+        "repeat_miss_pages": (count + size - 1) // size if evidence else None,
+        "repeat_miss_page": page,
+        "repeat_miss_start": first,
+        "repeat_miss_end": end,
+    }
 
 
 def performance_jobs(

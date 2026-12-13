@@ -110,3 +110,22 @@ def test_projection_cache_immutable_byte_and_entry_bounds():
     assert cache.get(b"a") is None and cache.get(b"c") is None
     cache.put(b"big", {"text": "z" * 150})
     assert cache.get(b"big") is None and cache.retained <= 120
+
+
+def test_scoped_revision_ledger_survives_paging(svc):  # noqa: F811
+    previous = _save(svc)
+    current = _save(svc, done=300)
+    _save(svc, "PROD-B", done=100)
+    client = _client(svc, "lead-prod-a")
+    first = _reply(client, "history", limit=1)
+    assert first["data"]["corrections"] == 1
+    (old,) = first["data"]["revisions"]
+    assert old["evaluation_id"] == previous.evaluation_id
+    assert not old["current"] and float(old["score"]) == 50.0
+    next_page = _reply(client, "history", cursor=first["next_cursor"], limit=1)
+    (new,) = next_page["data"]["revisions"]
+    assert new["evaluation_id"] == current.evaluation_id
+    assert new["current"] and float(new["score"]) == 75.0
+    assert new["supersedes"] == old["evaluation_id"]
+    assert not next_page.get("next_cursor")
+    assert "PROD-B" not in str((first, next_page))

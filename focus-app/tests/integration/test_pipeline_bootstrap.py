@@ -47,3 +47,50 @@ def test_bootstrap_malformed_input_cannot_rotate(monkeypatch, tmp_path):
     monkeypatch.setattr(FixtureDatasetReader, "capture", lambda *a: SimpleNamespace(captured=False))
     assert cli_bootstrap(["--reset"])["code"] == "DEMO_INPUT_INVALID"
     assert not list(tmp_path.glob(".demo-backup-*"))
+
+
+def test_demo_run_reuses_plan_and_closed_evidence(tmp_path, monkeypatch):
+    from focus.demo_bootstrap import cli_run
+
+    monkeypatch.setenv("FOCUS_RUNTIME_DIR", str(tmp_path))
+    first = cli_run([])
+    assert first["status"] == "ok", first.get("code")
+    evidence = first["performance"]
+    assert evidence["as_of"] == "2026-10-26T20:00:00Z"
+    assert evidence["evaluated"] == evidence["appended"] > 0
+    replay = cli_run([])
+    assert replay["status"] == "ok", replay.get("code")
+    for field in ("pipeline_id", "executable_plan_id", "forecast_plan_id"):
+        assert first[field] and replay[field] == first[field]
+    assert replay["performance"]["observation_run_id"] == evidence["observation_run_id"]
+    assert replay["performance"]["unchanged"] == evidence["evaluated"]
+    assert replay["performance"]["appended"] == 0
+
+
+def test_closed_demo_clock_is_opt_in_and_local_only(monkeypatch, tmp_path):
+    from dataclasses import replace
+
+    import pytest
+
+    from focus.clock import CLOSED_DEMO_CLOCK
+    from focus.commands import InvalidArguments, demo_clock, serve
+    from focus.config import load_settings
+
+    settings = load_settings({"FOCUS_RUNTIME_DIR": str(tmp_path)})
+    assert demo_clock(settings, False) is None
+    for cfg in (
+        replace(settings, mode="live"),
+        replace(settings, sql_host="localhost"),
+        replace(settings, scenario_id="other"),
+    ):
+        with pytest.raises(InvalidArguments):
+            demo_clock(cfg, True)
+    clocks = []
+
+    def inspect(app, **kwargs):
+        clocks.append(app.extensions["focus"].clock)
+
+    monkeypatch.setattr("focus.web.app.serve", inspect)
+    monkeypatch.setenv("FOCUS_RUNTIME_DIR", str(tmp_path))
+    assert serve(["--closed-demo"])["status"] == "served"
+    assert clocks == [CLOSED_DEMO_CLOCK]

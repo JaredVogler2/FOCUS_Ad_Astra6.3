@@ -57,6 +57,7 @@ def _save(
     done=200,
     unplanned=0,
     gap=False,
+    soi="COMMON",
 ):
     """Controlled projection vectors independent of the full-cycle test below."""
     shift = build_shift(day, number, ShiftPolicy.from_policy(svc.policies.planning), svc.settings.site)
@@ -65,7 +66,7 @@ def _save(
         if minutes:
             jobs.append(
                 JobOutcome(
-                    "COMMON",
+                    soi,
                     None,
                     outcome,
                     F(minutes),
@@ -83,7 +84,7 @@ def _save(
         "unit_facts": (),
         "oos": (),
         "offplan": (),
-        "job_names": {"COMMON": "Test job"},
+        "job_names": {soi: "Test job"},
     }
     e = score.build_evaluation(
         scope_key=svc.settings.scope_key,
@@ -438,3 +439,42 @@ def test_invalid_rollup_filters(svc, params):
     with pytest.raises(ApiError) as error:
         get_performance_rollup(svc, MANAGER, **params)
     assert error.value.http_status == 400
+
+
+def test_ie_repeat_misses_use_full_scoped_window_only_on_request(svc):
+    # Same SOI, two days for A and a third team-shift for B. The fourth
+    # observation is on the day just before this window.
+    _save(svc, day=DAY - timedelta(days=14))
+    _save(svc, day=DAY - timedelta(days=13))
+    _save(svc)
+    _save(svc, team="PROD-B")
+    reader = role(svc, "web")
+    args = {"date": DAY, "period": "day"}
+    original = get_performance_rollup(reader, MANAGER, **args)
+    assert original["diagnostics"]["executability"] is None
+    result = get_performance_rollup(reader, MANAGER, **args, repeat_miss_page=1)
+    assert result["official"] == original["official"]
+    diagnostic = result["diagnostics"]["executability"]
+    assert diagnostic["repeat_miss_jobs"] == ["COMMON"]
+    assert diagnostic["repeat_miss_count"] == diagnostic["repeat_miss_pages"] == 1
+    assert diagnostic["repeat_miss_start"] == DAY - timedelta(days=13)
+    assert diagnostic["repeat_miss_end"] == DAY
+    scoped = get_performance_rollup(reader, LEAD, **args, level="team", repeat_miss_page=1)
+    assert scoped["diagnostics"]["executability"]["repeat_miss_jobs"] == []
+    empty = get_performance_rollup(reader, MANAGER, date=DAY + timedelta(days=14), repeat_miss_page=1)
+    assert empty["diagnostics"]["executability"]["repeat_miss_jobs"] is None
+
+
+def test_ie_repeat_misses_have_bounded_pages(svc, monkeypatch):
+    def jobs(*args, **kwargs):
+        for i in range(103):
+            for n in range(3):
+                job = JobOutcome(f"SOI{i:03}", None, "missed", F(1), False, 1301)
+                yield StoredJob("test", "PROD-A", str(n), DAY, "SOUTH", job, None)
+
+    monkeypatch.setattr(history, "jobs", jobs)
+    diagnostic = get_performance_rollup(svc, MANAGER, date=DAY, repeat_miss_page=3)["diagnostics"]
+    page = diagnostic["executability"]
+    assert page["repeat_miss_jobs"] == ["SOI100", "SOI101", "SOI102"]
+    assert page["repeat_miss_count"] == 103
+    assert page["repeat_miss_pages"] == page["repeat_miss_page"] == 3

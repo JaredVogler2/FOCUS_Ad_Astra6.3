@@ -2,6 +2,12 @@
 {% block title %}Scheduling workspace · FOCUS{% endblock %}
 {% block scripts %}
   <link rel="stylesheet" href="{{ root }}/static/css/workspace.css?v=1">
+  <link rel="stylesheet" href="{{ root }}/static/css/performance.css?v=1">
+  <link rel="stylesheet" href="{{ root }}/static/css/management.css?v=1">
+  <link rel="stylesheet" href="{{ root }}/static/css/planning.css?v=1">
+  <link rel="stylesheet" href="{{ root }}/static/css/support.css?v=1">
+  <link rel="stylesheet" href="{{ root }}/static/css/reports.css?v=1">
+  <link rel="stylesheet" href="{{ root }}/static/css/charts.css?v=1">
   <script type="module" src="{{ root }}/static/js/workspace.js?v=1"></script>
 {% endblock %}
 {% block header %}{% include "header.html" %}{% endblock %}
@@ -11,7 +17,7 @@
   <main id="main" tabindex="-1" aria-busy="true">
     {% include "view_selector.html" %}
     {% include "view_host.html" %}
-    <noscript>Enable JavaScript to load your authorized views.</noscript>
+    <noscript>The scheduling workspace needs JavaScript; the JSON API at /api/v1 stays available.</noscript>
   </main>
 </div>
 {% include "bottom_nav.html" %}

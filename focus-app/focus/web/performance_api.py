@@ -89,6 +89,13 @@ def _details(services, row):
             "unit_id": j["unit_id"],
             "job": j["job_id"] or j["soi"],
             "origin": j["origin"],
+            "tier": j.get("priority_tier"),
+            "tier_reason": None,
+            "soi": j.get("soi"),
+            "phase_kind": j.get("phase_kind"),
+            "line": j.get("line_number"),
+            "silent_miss": j["outcome"] == "missed"
+            and "NO_REASON_ON_RECORD" in (j["causes"] or "").split(","),
             "minutes": j["minutes"],
             "outcome": j["outcome"],
             "causes": j["causes"].split(",") if j["causes"] else [],
@@ -175,6 +182,7 @@ def get_performance_rollup(
     shift=None,
     by="none",
     target=None,
+    repeat_miss_page=None,
     **params,
 ):
     first, last = _params(params)
@@ -192,6 +200,16 @@ def get_performance_rollup(
         target=target,
     )
     result["diagnostics"] = _diagnostics(result["diagnostics"], scope)
+    if repeat_miss_page is not None:
+        page = rollup.repeat_miss_page(
+            services, scope, level, result["node"], result["period"]["end"], shift, repeat_miss_page
+        )
+        # Job outcomes survive detail expiry and can predate pooled diagnostics.
+        # Never invent pooled minute totals when only job-level evidence is available.
+        result["diagnostics"]["executability"] = {
+            **(result["diagnostics"]["executability"] or {}),
+            **page,
+        }
     return result
 
 

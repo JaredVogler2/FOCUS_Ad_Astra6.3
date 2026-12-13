@@ -284,9 +284,17 @@ export async function render(host, params, api) {
     present(host, title, summary.status === "blocked" ? summary : report);
     return;
   }
+  const missing = [summary, report].find(read => read.status === "empty" ||
+    (read.status !== "ready" && !read.data.revision_stamp));
+  if (missing) {
+    present(host, title, missing);
+    host.insertBefore(form({}), host.children[1] || null);
+    return;
+  }
   const data = summary.data;
   if (!data.revision_stamp || data.revision_stamp !== report.data.revision_stamp ||
       data.team_shifts !== report.data.team_shifts || report.policy_id !== summary.policy_id) {
+    host.dataset.state = "stale";
     host.append(el("h1", null, title), form({}), stateCard("stale", [{
       code: "CURSOR_STALE", message: "The performance records changed while this view was loading.",
       next_action: "Refresh to read the same revision for the result and the job list."
@@ -297,6 +305,9 @@ export async function render(host, params, api) {
   const visible = present(host, title, summary, badge(data.level));
   host.insertBefore(form(data), host.children[1] || null);
   if (!visible || !data.official) return;
+  if (report.status !== "ready" || report.reasons?.length) {
+    host.append(stateCard(report.status, report.reasons));
+  }
   if (data.team_shifts === 0) {
     host.append(stateCard("empty", [{message: "No evaluated team-shifts for " + days(data.period) + "."}]));
     return;

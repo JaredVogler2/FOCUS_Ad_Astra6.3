@@ -100,6 +100,7 @@ def _flow(read, records, impacted, limit):
                 "affected_count": len(seen),
                 "descendant_count": len(seen - seeds),
                 "blocked_count": len(blocked),
+                "blocked_descendants": len(blocked - seeds),
                 "details_truncated": len(seen) > limit,
                 "affected": [
                     {
@@ -116,7 +117,16 @@ def _flow(read, records, impacted, limit):
     return result
 
 
-def _parts(read, params, after, limit, outcome_reader):
+def _parts(read, params, after, limit, outcome_reader, ctx):
+    from zoneinfo import ZoneInfo
+
+    from focus.calendar import site_timezone
+
+    today = (
+        ctx.services.clock.now()
+        .astimezone(ZoneInfo(site_timezone(ctx.services.policies.planning)))
+        .date()
+    )
     line = _line(params)
     cols = (
         "RecordId LineNumber ItemNumber UsedOnJobId RootJobId ShortageStatus EcdDate EtaUtc "
@@ -145,10 +155,10 @@ def _parts(read, params, after, limit, outcome_reader):
     }
     impacted = {key: set(strict_loads(m["ScopeJobIdsJson"])) for key, m in milestones.items()}
     visible = {
-        (r["LineNumber"], r["JobId"])
+        (r["LineNumber"], r["JobId"]): r["Soi"]
         for r in read.stream(
             "PlanJobDisposition",
-            "JobId LineNumber",
+            "JobId LineNumber Soi",
             JobId={p[k] for p in page for k in ("UsedOnJobId", "RootJobId") if p[k]},
         )
     }
@@ -182,6 +192,7 @@ def _parts(read, params, after, limit, outcome_reader):
                 "affected_count": None if unknown else 0,
                 "descendant_count": None if unknown else 0,
                 "blocked_count": None if unknown else 0,
+                "blocked_descendants": None if unknown else 0,
                 "details_truncated": None if unknown else False,
             }
         rows.append(
@@ -191,7 +202,12 @@ def _parts(read, params, after, limit, outcome_reader):
                 "item": p["ItemNumber"],
                 "used_on": p["UsedOnJobId"] if (number, p["UsedOnJobId"]) in visible else None,
                 "root_job": p["RootJobId"] if (number, p["RootJobId"]) in visible else None,
+                "used_on_soi": visible.get((number, p["UsedOnJobId"])),
+                "root_soi": visible.get((number, p["RootJobId"])),
                 "ecd": p["EcdDate"],
+                "ecd_passed": date.fromisoformat(p["EcdDate"]) < today and receipt != "RECEIVED"
+                if p["EcdDate"]
+                else None,
                 "eta_utc": p["EtaUtc"],
                 "receipt_status": receipt,
                 "shortage_status": status,
@@ -231,11 +247,12 @@ def _standards(read, params, after, limit):
     rows, marker = read.page(
         "SnapshotJob",
         "JobId LineNumber Soi DurationBasis ScheduledElapsedMinutes "
-        "DurationStatisticId CrewDemand FirstReasonCode Team",
+        "DurationStatisticId CrewDemand FirstReasonCode Team Revision SourceEvidenceRef Disposition",
         "JobId",
         after,
         limit,
         LineNumber=_line(params),
+        Soi=params.get("soi"),
     )
     demands = {
         r["JobId"]: r
@@ -245,10 +262,33 @@ def _standards(read, params, after, limit):
             JobId={r["JobId"] for r in rows},
         )
     }
+    stats = {
+        r["StatisticId"]: r
+        for r in read.stream(
+            "SnapshotDurationStatistic",
+            "StatisticId SelectedStatistic AdmittedCount SampleStartUtc SampleEndUtc Sufficient Stale",
+            StatisticId={r["DurationStatisticId"] for r in rows if r["DurationStatisticId"]},
+        )
+    }
+    options = read.rows(
+        "SnapshotRequirementOption",
+        "BundleId GroupOrdinal OptionOrdinal CertId",
+        BundleId={d["BundleId"] for d in demands.values() if d["BundleId"]},
+    )
+    codes = {
+        r["CertId"]: r["CertCode"]
+        for r in read.stream(
+            "SnapshotCertification", "CertId CertCode", CertId={o["CertId"] for o in options}
+        )
+    }
+    bundles = defaultdict(lambda: defaultdict(list))
+    for opt in sorted(options, key=lambda r: (r["GroupOrdinal"], r["OptionOrdinal"])):
+        bundles[opt["BundleId"]][opt["GroupOrdinal"]].append(codes[opt["CertId"]])
     durations, requirements, queue = [], [], []
     for r in rows:
         job = r["JobId"]
         req = demands.get(job, {})
+        stat = stats.get(r["DurationStatisticId"], {})
         durations.append(
             {
                 "job": job,
@@ -257,31 +297,86 @@ def _standards(read, params, after, limit):
                 "team": r["Team"],
                 "basis": r["DurationBasis"],
                 "elapsed": r["ScheduledElapsedMinutes"],
-                "statistic": r["DurationStatisticId"],
+                "statistic_id": r["DurationStatisticId"],
+                "statistic": stat.get("SelectedStatistic"),
+                "n": stat.get("AdmittedCount"),
+                "sample_start_utc": stat.get("SampleStartUtc"),
+                "sample_end_utc": stat.get("SampleEndUtc"),
+                "revision": r["Revision"],
                 "crew_demand": r["CrewDemand"],
             }
         )
         requirements.append(
-            {"job": job, "census_state": req.get("CensusState"), "bundle_id": req.get("BundleId")}
+            {
+                "job": job,
+                "census_state": req.get("CensusState"),
+                "bundle_id": req.get("BundleId"),
+                "groups": [
+                    {"ordinal": k, "options": values} for k, values in bundles[req["BundleId"]].items()
+                ]
+                if req.get("BundleId")
+                else None,
+            }
         )
         causes = []
         if r["ScheduledElapsedMinutes"] is None:
             causes.append("DURATION_UNKNOWN")
+        if stat.get("Sufficient") is False:
+            causes.append("INSUFFICIENT_SAMPLE")
+        if stat.get("Stale"):
+            causes.append("STALE_DURATION")
         if not req or "UNKNOWN" in req["CensusState"] or req["PositiveRowsDropped"]:
             causes.append("REQUIREMENT_UNRESOLVED")
         if r["FirstReasonCode"]:
             causes.append(r["FirstReasonCode"])
-        if causes:
-            queue.append({"job": job, "line": r["LineNumber"], "soi": r["Soi"], "reasons": causes})
+        if causes and r["Disposition"] != "VERIFIED_COMPLETE":
+            queue.append(
+                {
+                    "job": job,
+                    "line": r["LineNumber"],
+                    "soi": r["Soi"],
+                    "reasons": causes,
+                    "provenance": r["SourceEvidenceRef"],
+                }
+            )
     inference = Counter()
     for a in read.stream(
-        "SnapshotTeamAuthority", "EffectiveTeam InferenceBasis InferenceIsTie ReviewReason"
+        "SnapshotTeamAuthority",
+        "EffectiveTeam InferenceBasis InferenceIsTie ReviewReason EffectiveBasis",
     ):
-        inference[a["EffectiveTeam"], a["InferenceBasis"], a["InferenceIsTie"], a["ReviewReason"]] += 1
-    groups = [
-        {"team": k[0], "basis": k[1], "tie": k[2], "review": k[3], "count": n}
-        for k, n in sorted(inference.items(), key=lambda p: str(p[0]))
-    ]
+        key = (
+            a["EffectiveTeam"],
+            a["InferenceBasis"],
+            a["InferenceIsTie"],
+            a["ReviewReason"],
+            a["EffectiveBasis"],
+        )
+        inference[key] += 1
+    groups = []
+    for (team, basis, tie, review, source), count in sorted(inference.items(), key=lambda p: str(p[0])):
+        groups.append(
+            {
+                "team": team,
+                "basis": basis,
+                "tie": tie,
+                "review": review,
+                "count": count,
+                "effective_basis": source,
+            }
+        )
+        if tie or review:
+            # A roster inference is not a job. Keep this separate from
+            # job-bound standard proposals and omit personal identifiers.
+            queue.append(
+                {
+                    "kind": "TEAM_AUTHORITY",
+                    "team": team,
+                    "count": count,
+                    "basis": basis,
+                    "reasons": [review or "TIE"],
+                    "provenance": "SnapshotTeamAuthority · " + read.snapshot_id,
+                }
+            )
     return {
         "data": {
             "durations": durations,
@@ -322,6 +417,7 @@ def _turnover(ctx, read, params):
             unresolved = [
                 j["unit_id"] for j in details["shift"]["jobs"] if j["outcome"] in ("missed", "open")
             ]
+    open_ids = set(unresolved or ())
     pool_ids = {p["PoolId"] for p in read.rows("SnapshotPool", "PoolId", Team=team, ShiftId=next_shift)}
     people = {r["PersonId"] for r in read.rows("SnapshotPoolMember", "PersonId", PoolId=pool_ids)}
     carry = read.rows(
@@ -335,13 +431,15 @@ def _turnover(ctx, read, params):
             "goal_id": goal["goal_id"] if goal else None,
             "evaluation": rollup.result_data(evaluation) if evaluation else None,
             "open_units": unresolved,
+            "open_work": [u for u in units if u["unit_id"] in open_ids]
+            if units is not None and unresolved is not None
+            else None,
             "pending_claims": pending,
             "next_shift_actions": [_summary(a) for a in actions],
             "open_quality_holds": [
                 u
                 for u in units
-                if u["phase_kind"] in ("FINAL_QA", "IP_QA", "OTHER_BUYOFF")
-                and u["unit_id"] in unresolved
+                if u["phase_kind"] in ("FINAL_QA", "IP_QA", "OTHER_BUYOFF") and u["unit_id"] in open_ids
             ]
             if units is not None and unresolved is not None
             else None,
@@ -505,8 +603,8 @@ def support_view(ctx, name, params, bindings, after, limit):
                 with SupportReads(
                     reader.store, ctx.scope_key, forecast, teams, economics=money
                 ) as outlook:
-                    return _parts(read, params, after, limit, outlook)
-            return _parts(read, params, after, limit, read)
+                    return _parts(read, params, after, limit, outlook, ctx)
+            return _parts(read, params, after, limit, read, ctx)
         if name == "get_quality":
             return _quality(ctx, read)
         if name == "get_turnover":

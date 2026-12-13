@@ -102,6 +102,9 @@ _POOL = {
     "unknown_attendance": INTEGER,
     "planned_duty_minutes": INTEGER,
     "nva_minutes": INTEGER,
+    "regular_non_nva_minutes": INTEGER,
+    "regular_nva_minutes": INTEGER,
+    "max_person_ot_minutes": INTEGER,
     "ot_minutes": INTEGER,
     "available_minutes": INTEGER,
     "capacity_minutes": INTEGER,
@@ -220,6 +223,7 @@ DATA = {
         economics=_maybe(_object(rate_authority=STR, rate_cents=AMOUNT, due_basis=STR)),
         shortages=VALUES,
         timeline=VALUES,
+        timeline_purpose=STR,
         completion_history=VALUES,
     ),
     "list_jobs": _object(
@@ -309,6 +313,10 @@ DATA = {
             from_line=NUM,
             to_line=NUM,
             assignment=STR,
+            job=STR,
+            phase_id=STR,
+            phase_kind=STR,
+            predecessors=_rows(job_id=TEXT, line=NUM, soi=STR),
             crewmates=VALUES,
             regular_minutes=AMOUNT,
             ot_minutes=AMOUNT,
@@ -319,7 +327,11 @@ DATA = {
         current_duty_id=STR,
         first_arrival=STR,
         last_release=STR,
-        certifications=_maybe(_rows(cert_code=TEXT, valid_from=STR, valid_to=STR, status=STR)),
+        certifications=_maybe(
+            _rows(
+                cert_code=TEXT, valid_from=STR, valid_to=STR, status=STR, readiness=STR, assessed_at=STR
+            )
+        ),
     ),
     "get_gantt": _object(
         date=TEXT, team=STR, purpose=TEXT, shifts=VALUES, people=_rows(person_id=STR, rows=LIST)
@@ -331,6 +343,7 @@ DATA = {
         goal_id=STR,
         evaluation=RECORD,
         open_units=VALUES,
+        open_work=VALUES,
         pending_claims=VALUES,
         next_shift_actions=VALUES,
         open_quality_holds=VALUES,
@@ -339,6 +352,15 @@ DATA = {
     "get_workforce": _object(
         date=TEXT,
         skill_basis=TEXT,
+        totals=_object(
+            activated=INTEGER,
+            n_executable=INTEGER,
+            cap_executable=INTEGER,
+            n_forecast=INTEGER,
+            cap_forecast=INTEGER,
+            virtual_count=INTEGER,
+            unknown_attendance=INTEGER,
+        ),
         pools=_rows(
             **_POOL,
             n_executable=INTEGER,
@@ -501,7 +523,35 @@ DATA = {
         totals=RECORD,
     ),
     "list_disruption_claims": _object(
-        goals=_rows(goal_id=TEXT, claims=LIST, decisions=LIST, decision_version=INTEGER), known_at=STR
+        goals=_rows(
+            goal_id=TEXT,
+            team=TEXT,
+            shift_id=TEXT,
+            of_record=BOOL,
+            units=VALUES,
+            claims=_rows(
+                claim_id=TEXT,
+                own_claim=FLAG,
+                cause=TEXT,
+                status=TEXT,
+                unit_ids=LIST,
+                reported_at=STR,
+                attribution=TEXT,
+                supersedes=STR,
+                evidence_count=INTEGER,
+            ),
+            decisions=_rows(
+                decision_id=TEXT,
+                decision=TEXT,
+                review_track=TEXT,
+                claim_ids=LIST,
+                unit_ids=LIST,
+                decided_at=STR,
+                supersedes=STR,
+            ),
+            decision_version=INTEGER,
+        ),
+        known_at=STR,
     ),
     "get_recognition": _object(
         events=_rows(type=TEXT, team=TEXT, value=AMOUNT, units=VALUES, created_at=STR, revision=INTEGER)
@@ -523,7 +573,7 @@ DATA = {
         progression=RECORD,
     ),
     "get_history": _object(
-        plans=LIST, evaluation_series=VALUES, corrections=NUM, delivery_changes=VALUES
+        plans=LIST, evaluation_series=VALUES, revisions=VALUES, corrections=NUM, delivery_changes=VALUES
     ),
     "get_twin": _object(
         twin_key=STR,

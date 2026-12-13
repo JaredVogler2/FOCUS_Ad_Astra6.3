@@ -2,7 +2,7 @@
 
 **Design brief · December 13, 2026**
 
-The [connected synthetic workspace](../../evidence/26/REPORT.md) now supports a signed-in team lead, personal duties, fleet management and performance comparisons by team, superintendent and business unit. The operational QA call board, shortage impact, IE proposals and reviewed relief have API checks. Remaining role workflows, position and building attribution, and longer histories are still development goals.
+The [connected synthetic workspace](../../evidence/27/REPORT.md) has 24 operational views. The shift dashboard includes frozen goals, score components and independent claim decisions. The IE, Supply Chain and QA screens use scoped data, with team, superintendent and business unit rollups for performance. Position and building attribution, manager hierarchy assignments, liaison and LSCC incident ownership, and longer history checks remain open.
 
 The [owner's dashboard request](OWNER_REQUIREMENTS.md) calls for one place to answer three questions. **What can I do now? What is holding up the line? How did the work compare with the plan crews received?** Open the relevant answer first for each role. Keep the same job, aircraft, shift and evidence links across views.
 
@@ -72,7 +72,7 @@ A job title selects a starting view. Server grants and effective scope authorize
 | Inspection requested or blocked | QA | Verified readiness, required buyoffs and hold status |
 | Standard, duration or crew mismatch | IE and lead | Reviewed evidence and disposition of the proposed correction |
 
-These routing labels extend the current completion-only mechanic report. Preserve the [eight grading causes](../../../docs/reference/08_SCORING_AND_PERFORMANCE.md) separately. A missing tool can trigger assistance even when no grading category is established. A lead or authorized manager can submit a supported claim. A separate reviewer decides relief for eligible missed units. Keep the original cause, pending review, decision and any superseding decision visible. An acknowledgment, a claim or a resolved ticket alone grants no credit or relief.
+The mechanic report now stores the blocker and routing destinations. Separate queue acknowledgment, ownership and closure still need implementation. Preserve the [eight grading causes](../../../docs/reference/08_SCORING_AND_PERFORMANCE.md) separately. A missing tool can trigger assistance even when no grading category is established. A lead or authorized manager can submit a supported claim. A separate reviewer decides relief for eligible missed units. Keep the original cause, pending review, decision and any superseding decision visible. An acknowledgment, a claim or a resolved ticket alone grants no credit or relief.
 
 ## Explain why an item is urgent
 

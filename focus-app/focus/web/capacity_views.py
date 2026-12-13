@@ -63,12 +63,16 @@ def _capacities(ctx, reader, pools, members):
             "unknown_attendance": p["UnknownAvailabilityCount"],
             "planned_duty_minutes": 0,
             "nva_minutes": 0,
+            "regular_nva_minutes": 0,
+            "regular_non_nva_minutes": 0,
+            "max_person_ot_minutes": 0,
             "ot_minutes": 0,
             "available_minutes": sum(minutes),
             "capacity_minutes": sum(nlargest(cap, minutes)),
         }
     activated = defaultdict(set)
     for shift, people in owners.items():
+        overtime = Counter()
         # Never request another shift's duties for the same person.
         for duty in reader.stream(
             "PlanDuty",
@@ -82,8 +86,13 @@ def _capacities(ctx, reader, pools, members):
             minutes = duty["RegularMinutes"] + duty["OvertimeMinutes"]
             row["planned_duty_minutes"] += minutes
             row["ot_minutes"] += duty["OvertimeMinutes"]
+            overtime[person] += duty["OvertimeMinutes"]
+            row["max_person_ot_minutes"] = max(row["max_person_ot_minutes"], overtime[person])
             if duty["Kind"] in ("TRAVEL", "WAIT"):
                 row["nva_minutes"] += minutes
+                row["regular_nva_minutes"] += duty["RegularMinutes"]
+            else:
+                row["regular_non_nva_minutes"] += duty["RegularMinutes"]
             if duty["Kind"] in counted:
                 activated[pid].add(person)
     for pid, row in rows.items():
@@ -226,7 +235,21 @@ def _workforce(reader, pools, members, rows):
                 "qualified": len(qualified) if qualified is not None else None,
             }
         )
-    return {"pools": list(rows.values()), "skill_basis": "EXECUTABLE_WHOLE_SHIFT"}
+    # Totals count memberships across selected shifts, not distinct people across days.
+    measures = (
+        "activated",
+        "n_executable",
+        "cap_executable",
+        "n_forecast",
+        "cap_forecast",
+        "virtual_count",
+        "unknown_attendance",
+    )
+    return {
+        "pools": list(rows.values()),
+        "skill_basis": "EXECUTABLE_WHOLE_SHIFT",
+        "totals": {name: sum(row[name] for row in rows.values()) for name in measures},
+    }
 
 
 def _budget(reader, day, rows, params, after, limit):

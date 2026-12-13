@@ -279,7 +279,7 @@ def executability(rows) -> Executability | None:
 
 def repeat_miss_jobs(job_rows, as_of: date) -> tuple[str, ...]:
     """SOIs needing review in the last 14 production dates, including as_of."""
-    first = as_of - timedelta(days=REPEAT_DAYS - 1)
+    first = as_of - timedelta(days=min(as_of.toordinal() - 1, REPEAT_DAYS - 1))
     shifts = defaultdict(set)
     for row in job_rows:
         if not first <= row.production_day <= as_of:

@@ -27,8 +27,32 @@ export function panel(title, description) {
   return {card, top};
 }
 
-// Keep DOM cost bounded on first paint. Preserve the server's row order.
-export function table(id, caption, columns, rows, populate) {
+// Published priorities and operational ranking must retain their server order.
+const fixedOrder = new Set(["ranked-actions", "shortages", "inspection-holds", "criticality", "explanation-items"]);
+const naturalOrder = new Intl.Collator("en-US", {numeric: true, sensitivity: "base"});
+
+function sortKey(value) {
+  if (value instanceof Node) {
+    const stamp = value.matches?.("time") ? value : value.querySelector?.("time");
+    if (stamp?.dateTime) return Date.parse(stamp.dateTime);
+    value = value.textContent;
+  }
+  if (value == null) return null;
+  const raw = String(value).trim();
+  if (["", TEXT.unknown, "—", "Withheld"].includes(raw)) return null;
+  const amount = raw.replaceAll(",", "").replace("$", "").replace(/( min|%)$/, "");
+  return /^-?\d+(\.\d+)?$/.test(amount) ? Number(amount) : raw;
+}
+
+function compareKeys(a, b, direction) {
+  if (a == null || b == null) return Number(a == null) - Number(b == null);
+  if (typeof a === "number" && typeof b === "number") return direction * (a - b);
+  return direction * naturalOrder.compare(String(a), String(b));
+}
+
+// Materialize at most 50 additional rows per page. Only a user-requested sort
+// derives comparison keys for the remaining records on this API page.
+export function table(id, caption, columns, rows, populate, onSort) {
   const wrap = el("div", "work-table");
   const scroll = el("div", "table-panel");
   scroll.tabIndex = 0;
@@ -40,21 +64,77 @@ export function table(id, caption, columns, rows, populate) {
   grid.caption.className = "sr-only";
   const tr = grid.createTHead().insertRow();
   const tbody = grid.createTBody();
+  const mobile = el("select", "mobile-table-sort");
+  mobile.setAttribute("aria-label", "Sort rows in " + caption);
+  mobile.add(new Option("Original order", ""));
+  const announcement = el("span", "sr-only");
+  announcement.setAttribute("role", "status");
+  const sortable = !fixedOrder.has(id) && rows.length > 1;
+  let active = null, direction = 0, displayed = 0;
+  let ordered = rows;
+
+  function sort(key, order) {
+    active = order ? key : null;
+    direction = order;
+    if (!order) ordered = rows;
+    else {
+      // Keep the source array immutable. Stable ties retain their supplied order.
+      const values = rows.map(row => ({row, value: sortKey(populate(row, el("tr"))[key])}));
+      values.sort((a, b) => compareKeys(a.value, b.value, order));
+      ordered = values.map(item => item.row);
+    }
+    const count = displayed;
+    tbody.replaceChildren();
+    displayed = 0;
+    appendRows(count);
+    scroll.scrollTop = 0;
+    for (const th of tr.cells) {
+      if (th.dataset.field === active) th.setAttribute("aria-sort", order === 1 ? "ascending" : "descending");
+      else th.removeAttribute("aria-sort");
+    }
+    mobile.value = order ? key + ":" + order : "";
+    announcement.textContent = mobile.selectedOptions[0].textContent;
+    onSort?.(ordered);
+  }
+
   for (const [key, name] of columns) {
-    const th = el("th", null, name);
+    const th = el("th");
     th.scope = "col";
     th.dataset.field = key;
+    if (!sortable || key === "criticality" || /criticality|^actions?$/i.test(name)) {
+      th.textContent = name;
+    } else {
+      mobile.add(new Option(name + " · ascending", key + ":1"));
+      mobile.add(new Option(name + " · descending", key + ":-1"));
+      const control = button(name, null, () => sort(key, active === key ? (direction === 1 ? -1 : 0) : 1), "column-sort");
+      const arrow = el("span");
+      arrow.setAttribute("aria-hidden", "true");
+      control.append(arrow);
+      control.title = "Sort by " + name + ". Activate again for descending, then original order.";
+      control.addEventListener("keydown", event => {
+        if (!["ArrowUp", "ArrowDown", "Escape"].includes(event.key)) return;
+        event.preventDefault();
+        sort(key, event.key === "Escape" ? 0 : event.key === "ArrowUp" ? 1 : -1);
+      });
+      th.append(control, el("span", "mobile-column-heading", name));
+    }
     tr.append(th);
   }
-  let displayed = 0;
+  if (mobile.length > 1) {
+    mobile.addEventListener("change", () => {
+      const [field, order] = mobile.value.split(":");
+      sort(field, Number(order) || 0);
+    });
+    wrap.append(mobile, announcement);
+  }
   const more = button("", null, () => {
     const start = displayed;
-    appendRows();
+    appendRows(50);
     tbody.rows[start].tabIndex = -1;
     tbody.rows[start].focus();
   }, "text-button show-more");
-  function appendRows() {
-    for (const row of rows.slice(displayed, displayed + 50)) {
+  function appendRows(count) {
+    for (const row of ordered.slice(displayed, displayed + count)) {
       const tr = tbody.insertRow();
       const values = populate(row, tr);
       for (const [key, name] of columns) {
@@ -71,7 +151,7 @@ export function table(id, caption, columns, rows, populate) {
     more.hidden = displayed >= rows.length;
     more.textContent = "Show " + Math.min(50, rows.length - displayed) + " more";
   }
-  appendRows();
+  appendRows(50);
   scroll.append(grid);
   wrap.append(scroll, more);
   return wrap;

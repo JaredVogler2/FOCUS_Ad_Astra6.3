@@ -185,6 +185,7 @@ def _quality(ctx, read):
                 "inspector_pool": team,
                 "calls": calls,
                 "criticality": outcomes.get(p["LineNumber"], {}).get("CriticalityState"),
+                "weight": outcomes.get(p["LineNumber"], {}).get("CriticalityDisplay"),
                 "blocked_reasons": strict_loads(p["BlockedReasonsJson"])
                 if p["BlockedReasonsJson"]
                 else [],
@@ -212,6 +213,7 @@ def _quality(ctx, read):
                     "inspector_pool": None,
                     "calls": [],
                     "criticality": outcomes.get(row["LineNumber"], {}).get("CriticalityState"),
+                    "weight": outcomes.get(row["LineNumber"], {}).get("CriticalityDisplay"),
                     "blocked_reasons": ["IP_HOLD_" + row["IpHoldStatus"]],
                 }
             )

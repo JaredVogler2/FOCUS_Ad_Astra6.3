@@ -14,7 +14,7 @@ from types import MappingProxyType
 from uuid import uuid4
 
 from focus.codec import canonical_bytes, strict_loads
-from focus.commands import InvalidArguments, _guard, _Parser
+from focus.commands import InvalidArguments, _guard, _Parser, demo_clock
 from focus.config import load_settings
 from focus.data.fixture_access import fixture_store
 from focus.data.runtime_store import Lease, RuntimeRepositories
@@ -397,6 +397,7 @@ def run_loop(
 def cli_worker(argv):
     parser = _Parser("worker")
     parser.add_argument("--role", required=True, choices=ROLES)
+    parser.add_argument("--closed-demo", action="store_true")
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--once", action="store_true")
     group.add_argument("--loop", action="store_true")
@@ -413,7 +414,9 @@ def cli_worker(argv):
         if store is None:
             return {"status": "unavailable", "code": "DISPOSABLE_REPLICA_REQUIRED"}
         return run_loop(
-            build_services(cfg, repositories=RuntimeRepositories(store)),
+            build_services(
+                cfg, repositories=RuntimeRepositories(store), clock=demo_clock(cfg, args.closed_demo)
+            ),
             args.role,
             interval_seconds=args.interval_seconds,
             max_runs=1 if args.once else args.max_runs,

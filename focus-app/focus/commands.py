@@ -235,6 +235,21 @@ def preflight(argv):
     return inspect_role(args.role, probe_sql=args.probe_sql).as_dict()
 
 
+def demo_clock(settings, closed):
+    if not closed:
+        return None
+    if (
+        settings.mode != "fixture"
+        or settings.sql_host
+        or settings.scenario_id != "manufacturing_demo"
+        or settings.scope_key != "SITE=DEMO;PROGRAM=787"
+    ):
+        raise InvalidArguments()
+    from focus.clock import CLOSED_DEMO_CLOCK
+
+    return CLOSED_DEMO_CLOCK
+
+
 @_guard
 def serve(argv):
     from focus.web.app import create_app
@@ -243,6 +258,7 @@ def serve(argv):
     parser = _Parser("serve")
     parser.add_argument("--bind")
     parser.add_argument("--port", type=int)
+    parser.add_argument("--closed-demo", action="store_true")
     args = parser.parse_args(argv)
     settings = load_settings()
     bind = settings.bind if args.bind is None else args.bind
@@ -254,7 +270,7 @@ def serve(argv):
         raise InvalidArguments() from None
     if not 1 <= port <= 65535:
         raise InvalidArguments()
-    app = create_app(settings)
+    app = create_app(settings, clock=demo_clock(settings, args.closed_demo))
     try:
         listen(app, bind=bind, port=port)
     except OSError:

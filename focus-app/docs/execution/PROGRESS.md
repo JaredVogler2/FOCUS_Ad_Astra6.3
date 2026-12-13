@@ -10,13 +10,19 @@ same day in [`BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md`](BRIEF_ADDENDUM_2026-12-04
 
 Continue in [FOCUS Ad Astra 6.3](https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3) on `main`. The [working goals](GOALS.md), [report index](../reports/README.md) and [repository guide](../../../README.md) summarize the checkpoint. The original specification and application retain their relative paths. This remains an active build.
 
+### Stage 27 fixture verified on December 13
+
+[Operational views](../../evidence/27/REPORT.md) passed the 25-test gate, 220 authenticated browser visits, the 24-view seven-state test and separate workflow checks. The 122 captures and computed contrast results use the six-aircraft demo. A fresh demo now grades the closed shift in separate evaluator processes. Replaying it did not append duplicate evaluations. Use `serve --closed-demo` to align the fixture clock with that evidence.
+
+Next is [stage 28](../../../prompts/28_GRIDIRON_UI.md) for the isolated team game. Stage 29 supplies completed scenario, explanation and twin builds. Continue the [full-density investigation](GOALS.md) with bounded storage, typed replay and a capacity-feasible synthetic roster. Keep the overload control. Position and building scope, named specialist queues and live verification remain open.
+
 ### Stage 26 fixture verified on December 13
 
 The [authenticated dashboard and API](../../evidence/26/REPORT.md) passed 133 focused checks including 14 Chromium cases and an additional 20 SQL role and publication tests on a disposable SQL Server 2022 instance. All 42 reads across 11 personas returned expected results without a forbidden planning-artifact read. The separate replica reconciled eight stored team assignments, verified a later evaluation, expired old dispatch decisions and tested commands. Changes to the CLI catalog and fixture pointer tests reflect the expanded operation set and the new display indexes.
 
 [Two full synthetic pre-shift runs](../../evidence/26/fleet/README.md) started at the earlier of cut or pull. Chromium showed all 50 aircraft to the manager at 243.040929 seconds cold and 203.609069 seconds with interrupted publication and recovery. The team lead saw 36 checked assignments with named crews and reasons at 240.941515 and 201.710692 seconds. The comparisons matched decisions and independently verified published costs, goals and signatures. This is a **5,000-job** result, with 2,354 historical completions, 2,644 scheduled jobs and two held. Both executions used synthetic rosters, no incumbent, and zero improvement moves. The [manifest optimization](../../evidence/26/projection/README.md) saved 30.59% median CPU in a separate encoding test.
 
-Next is [stage 27](../../../prompts/27_OPERATIONAL_DASHBOARDS.md) for the rest of the role screens and full browser checks. The production-density target still needs compact bounded input, candidate and publication storage, coordinated replay, a suitable staffing horizon and two measured full-density runs. The [specification review](SPEC_CONFLICTS.md) and [stage 26 decisions](DECISIONS.md) describe current boundaries. No company environment has been tested.
+The production-density target still needs compact bounded input, candidate and publication storage, coordinated replay, a suitable staffing horizon and two measured full-density runs. The [specification review](SPEC_CONFLICTS.md) and [stage 26 decisions](DECISIONS.md) describe current boundaries. No company environment has been tested.
 
 ## Build resumed on 2026-12-12
 

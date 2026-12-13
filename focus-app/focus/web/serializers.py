@@ -139,7 +139,6 @@ _CACHEABLE = {
     "get_workforce",
     "get_budget",
     "get_capacity",
-    "get_shortages",
     "get_performance_rollup",
     "get_performance_jobs",
     "get_performance_history",
@@ -250,6 +249,21 @@ def _score_reason(code):
     return reason(code, message, "Review the contributing shifts.")
 
 
+def _frozen_units(ctx, goal_id):
+    from focus.web.command_api import _repo, _unit
+
+    if not goal_id:
+        return []
+    reader = _repo(ctx)
+    now = ctx.services.clock.now()
+    goal = reader.goal(goal_id, now)
+    if not goal:
+        return []
+    units = [_unit(u, "ORIGINAL") for u in goal.units]
+    units.extend(_unit(a.unit, "AMENDMENT") for a in reader.amendments(goal_id, now))
+    return units
+
+
 def _scores(ctx, op, params):
     service, scope = ctx.services, ctx.identity.scope
     if op.name in ("list_disruption_claims", "get_performance") and "shift_id" not in params:
@@ -267,8 +281,16 @@ def _scores(ctx, op, params):
         teams = None if scope.all_teams else scope.teams
         now = service.clock.now()
         data = CommandReads(service.repositories.plans.store, ctx.scope_key, teams).claim_summaries(
-            params["shift_id"], params.get("team"), now
+            params["shift_id"], params.get("team"), now, requester=ctx.subject
         )
+        if params.get("team") and params.get("include_units") == "true":
+            from focus.web.command_api import goal_of_record
+
+            goal = goal_of_record(ctx, params["team"], params["shift_id"])
+            for group in data:
+                group["of_record"] = bool(goal and group["goal_id"] == goal["goal_id"])
+                if group["of_record"]:
+                    group["units"] = goal["units"]
         return {"data": {"goals": data, "known_at": now}}
     if op.name == "get_arena":
         data = _arena(ctx, params)
@@ -280,6 +302,19 @@ def _scores(ctx, op, params):
         ):
             params = dict(params, team=_team(ctx, params))
         data = getattr(performance_api, op.name)(service, scope, **params)
+    if op.name == "get_performance":
+        policy = service.policies.grading
+        if data["policy"]["policy_id"] == policy.policy_id:
+            data["policy"].update(
+                attainment_weight=score.attainment_weight(policy),
+                adherence_weight=score.adherence_weight(policy),
+            )
+        for group in data["goals"]:
+            if group["units"]:
+                units = {u["unit_id"]: u for u in _frozen_units(ctx, group["goal_id"])}
+                for unit in group["units"]:
+                    if frozen := units.get(unit["unit_id"]):
+                        unit.update(tier=frozen["tier"], tier_reason=frozen["tier_reason"])
     summary = data.get("official") or data.get("pooled")
     reasons = []
     if summary and summary["status"] == "unknown":

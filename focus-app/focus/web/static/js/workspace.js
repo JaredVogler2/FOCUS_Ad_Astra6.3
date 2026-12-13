@@ -219,8 +219,14 @@ async function route() {
   } catch (error) {
     const title = context.data.views.find(v => v.id === view)?.label || more.label;
     container.replaceChildren(el("h1", null, title), failure(error));
+    container.dataset.state = "error";
   }
   if (mine !== token || location.hash !== "#" + address) return;
+  // Some views retain pickers when a read fails. Reflect the top-level alert
+  // on the view without changing the status for unrelated secondary cards.
+  if (!container.dataset.state && container.querySelector(":scope > [role=alert]")) {
+    container.dataset.state = "error";
+  }
   setCurrent(view, address);
   swap(container);
 }

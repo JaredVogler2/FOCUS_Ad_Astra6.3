@@ -3,6 +3,7 @@ import {
   pollRun, present, siteZone, stateCard, time
 } from "./common.js?v=1";
 import {detail, metrics, panel, selection, table} from "./widgets.js?v=1";
+import {amendment, explain} from "./team-commands.js?v=1";
 
 function pickers(data, filter, choices) {
   const controls = el("div", "pickers");
@@ -131,10 +132,15 @@ export async function render(host, params, api) {
   const status = el("div", "command-state");
   status.setAttribute("role", "status");
   card.append(status);
+  const canChange = result.plan_id && identity.grants.some(role => ["team_lead", "manager"].includes(role));
   if (actions.length) {
-    if (result.plan_id && identity.grants.some(role => ["team_lead", "manager"].includes(role))) {
-      top.append(recheck(api, result.plan_id, actions, status));
+    if (result.plan_id) {
+      const explanation = el("div", "shift-explanation");
+      explanation.setAttribute("role", "status");
+      card.append(explanation);
+      top.append(explain(api, result, explanation, params.get("run_id")));
     }
+    if (canChange) top.append(recheck(api, result.plan_id, actions, status));
     card.append(table("ranked-actions", "Ranked actions for this shift", [
       ["rank", "Rank"], ["line", "Line"], ["job", "Job & phase"], ["time", "Start / End"],
       ["crew", "Crew"], ["dispatch", "Dispatch"], ["context", "Criticality"]
@@ -146,9 +152,13 @@ export async function render(host, params, api) {
   if (data.proposal_reasons?.length || data.proposals?.length) {
     const proposals = panel("Emergency additions", "Proposals are separate from the frozen goal.");
     if (data.proposal_reasons?.length) proposals.card.append(stateCard("blocked", data.proposal_reasons));
-    if (data.proposals?.length) {
+    if (data.proposals?.length && !data.proposal_reasons?.length) {
+      const allowed = canChange && Number.isInteger(goal?.versions?.amendments) &&
+        (!goal.plan_id || goal.plan_id === result.plan_id) && data.shift_id;
+      const offer = allowed && data.proposals.some(item => item.feasible === true);
       proposals.card.append(table("proposals", "Assessed emergency additions", [
-        ["job", "Job / Phase"], ["state", "Assessment"], ["at", "Checked"], ["reasons", "Reason"]
+        ["job", "Job / Phase"], ["state", "Assessment"], ["at", "Checked"], ["reasons", "Reason"],
+        ...(offer ? [["action", "Action"]] : [])
       ], data.proposals, item => {
         const job = detail(item.soi || item.job.slice(0, 14) + "…", [
           el("code", null, item.job), el("code", null, item.phase)
@@ -158,6 +168,7 @@ export async function render(host, params, api) {
           job, state: badge(item.feasible === true ? "FEASIBLE" :
             item.feasible === false ? "BLOCKED" : null),
           at: time(item.assessed_at),
+          action: offer && item.feasible === true ? amendment(api, result, item) : "—",
           reasons: item.reasons?.map(code => Object.hasOwn(REASON_TEXT, code) ?
             REASON_TEXT[code] : code).join(" · ") || "—"
         };

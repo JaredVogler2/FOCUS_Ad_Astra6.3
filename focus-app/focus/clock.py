@@ -30,3 +30,5 @@ class FixedClock:
 
 # Prompt 03 §4.1 fixes the synthetic host clock independently of wall time.
 FIXTURE_CLOCK = FixedClock(datetime(2026, 10, 26, 10, tzinfo=UTC))
+# Explicitly selected only for reviewing the closed synthetic shift.
+CLOSED_DEMO_CLOCK = FixedClock(datetime(2026, 10, 26, 20, tzinfo=UTC))

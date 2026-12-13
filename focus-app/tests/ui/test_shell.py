@@ -224,7 +224,7 @@ def test_shell_routing(page, address, layout):
     expect(page.locator("#main")).to_have_attribute("aria-busy", "true")
     expect(page.locator(".skeleton")).to_be_visible()
     page.evaluate("location.hash = 'history'")
-    expect(_loaded(page, "history")).to_contain_text("Built in stage 27")
+    expect(_loaded(page, "history").locator("h1")).to_have_text("History")
     delayed[0].fulfill(json=_fleet())
     expect(page.locator("#side-nav [aria-current]")).to_have_attribute("href", "#history")
     expect(page.locator(".view-chip[aria-selected=true]")).to_have_attribute("id", "tab-history")

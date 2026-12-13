@@ -82,6 +82,7 @@ def _unit(unit, origin):
         "origin": origin,
         "phase_kind": unit.phase.kind,
         "tier": unit.tier,
+        "tier_reason": unit.tier_reason,
     }
 
 

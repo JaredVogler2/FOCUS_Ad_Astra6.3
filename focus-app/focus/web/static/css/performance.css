@@ -1,0 +1,99 @@
+/* Shift-level evaluation evidence. The surrounding shell owns layout tokens. */
+[data-view="performance"] .shift-score,
+[data-view="performance"] .shift-flags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+[data-view="performance"] .shift-flags {
+  margin: 0 var(--card-pad) 12px;
+  font-size: 13px;
+}
+[data-view="performance"] .shift-claims {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+[data-view="performance"] .shift-claims:empty { display: none; }
+[data-view="performance"] .work-card > .totals {
+  margin: 0;
+  border-top: 1px solid var(--border);
+  padding-block: 14px;
+}
+.shift-diagnostics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.shift-diagnostics .card-head h2 { font-size: 17px; }
+.diagnostic-values { margin: 0 var(--card-pad) 14px; }
+.diagnostic-values div, .shift-formula div {
+  display: flex;
+  gap: 8px 18px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-block: 5px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+}
+.diagnostic-values dd { margin: 0; font-weight: 650; }
+.shift-formula { margin: 0 var(--card-pad) 12px; }
+.shift-formula code { color: var(--text); overflow-wrap: anywhere; }
+.shift-formula p { font-size: 13px; padding-block: 8px; }
+.shift-disclosure {
+  border-top: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.shift-disclosure > summary {
+  color: var(--primary-hover);
+  cursor: pointer;
+  padding: 13px var(--card-pad);
+  min-height: 44px;
+  font-weight: 600;
+  font-size: 13px;
+}
+.shift-disclosure > summary:hover { background: var(--info-bg); }
+.shift-disclosure > summary:focus-visible { outline-offset: -4px; }
+.shift-disclosure > h3 { margin: 9px var(--card-pad); font-size: 15px; }
+[data-view="performance"] .job { width: clamp(120px, 13vw, 216px); }
+[data-view="performance"] .table-panel td { overflow-wrap: anywhere; }
+[data-testid="goal-units"] td:is([data-field="origin"], [data-field="minutes"]) { white-space: nowrap; }
+[data-testid="goal-units"] .outcome { max-width: 175px; }
+[data-testid="goal-units"] summary { color: var(--primary-hover); min-height: 24px; cursor: pointer; }
+[data-testid="goal-units"] details code { display: block; font-size: 12px; overflow-wrap: anywhere; }
+[data-view="performance"] [data-field="outcome"] .status-badge { white-space: nowrap; }
+@media (max-width: 960px) {
+  .shift-diagnostics { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+}
+@media (max-width: 760px) {
+  [data-view="performance"] .job { width: auto; }
+  [data-view="performance"] .pickers .filter:nth-child(1) { flex: 1 1 120px; }
+  [data-view="performance"] .pickers .filter:nth-child(2) { flex: 1 1 125px; }
+  [data-view="performance"] .pickers .filter:last-child { flex: 1 1 72px; }
+  [data-view="performance"] .pickers select { text-overflow: ellipsis; }
+  [data-view="performance"] .shift-score { font-size: 15px; }
+  [data-view="performance"] .card-head > div { flex-basis: 175px; }
+  [data-view="performance"] .card-head .button { min-height: 44px; }
+  [data-view="performance"] [data-testid="score-components"] [data-field="unit"] { grid-column: 1 / -1; }
+  .shift-formula div { display: grid; }
+}
+
+/* Team Lead commands affecting the shift goal. */
+.shift-amendment { display: grid; gap: 8px; margin-block: 8px; min-width: 0; }
+.shift-amendment textarea { max-width: 100%; width: 100%; font: inherit; resize: vertical; }
+.shift-amendment .button { white-space: normal; padding-inline: 9px; }
+.shift-proposal > summary, .shift-explanation summary {
+  color: var(--primary-hover);
+  cursor: pointer;
+  min-height: 24px;
+}
+.shift-explanation:not(:empty) { padding: 0 var(--card-pad) 16px; }
+.shift-explanation, .amendment-status { font-size: 13px; overflow-wrap: anywhere; }
+.shift-explanation code { display: block; overflow-wrap: anywhere; }
+.shift-explanation > .work-table, .shift-explanation > details { margin-top: 10px; }
+.shift-explanation > :is(.work-table, details) { color: var(--text); }

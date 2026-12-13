@@ -6190,15 +6190,197 @@
     },
     "27": {
       "title": "Operational dashboards (17 views)",
-      "status": "not_started",
-      "fixture_verified": false,
+      "status": "fixture_verified",
+      "fixture_verified": true,
       "live_verified": false,
-      "changed_paths": [],
-      "interfaces": [],
-      "case_results": [],
-      "commands": [],
-      "evidence": [],
-      "remaining_gaps": []
+      "changed_paths": [
+        "../README.md",
+        "README.md",
+        "docs/execution/DECISIONS.md",
+        "docs/execution/GOALS.md",
+        "docs/execution/PROGRESS.md",
+        "docs/execution/ROLE_DASHBOARDS.md",
+        "docs/execution/STATUS.json",
+        "docs/reports/README.md",
+        "evidence/27/",
+        "focus/clock.py",
+        "focus/commands.py",
+        "focus/data/command_reads.py",
+        "focus/data/dashboard_reads.py",
+        "focus/data/plan_reads.py",
+        "focus/demo_bootstrap.py",
+        "focus/performance/diagnostics.py",
+        "focus/performance/rollup.py",
+        "focus/web/api.py",
+        "focus/web/capacity_views.py",
+        "focus/web/command_api.py",
+        "focus/web/input_contract.py",
+        "focus/web/operations.py",
+        "focus/web/output_contract.py",
+        "focus/web/performance_api.py",
+        "focus/web/plan_views.py",
+        "focus/web/quality_view.py",
+        "focus/web/serializers.py",
+        "focus/web/static/css/charts.css",
+        "focus/web/static/css/management.css",
+        "focus/web/static/css/performance.css",
+        "focus/web/static/css/planning.css",
+        "focus/web/static/css/reports.css",
+        "focus/web/static/css/support.css",
+        "focus/web/static/css/workspace.css",
+        "focus/web/static/js/charts.js",
+        "focus/web/static/js/views/arena.js",
+        "focus/web/static/js/views/budget.js",
+        "focus/web/static/js/views/capacity.js",
+        "focus/web/static/js/views/claims.js",
+        "focus/web/static/js/views/commitments.js",
+        "focus/web/static/js/views/common.js",
+        "focus/web/static/js/views/development.js",
+        "focus/web/static/js/views/economics.js",
+        "focus/web/static/js/views/fleet-widgets.js",
+        "focus/web/static/js/views/gantt.js",
+        "focus/web/static/js/views/history.js",
+        "focus/web/static/js/views/ie.js",
+        "focus/web/static/js/views/management.js",
+        "focus/web/static/js/views/mechanic.js",
+        "focus/web/static/js/views/myday.js",
+        "focus/web/static/js/views/objective.js",
+        "focus/web/static/js/views/performance.js",
+        "focus/web/static/js/views/planning.js",
+        "focus/web/static/js/views/project.js",
+        "focus/web/static/js/views/quality.js",
+        "focus/web/static/js/views/records.js",
+        "focus/web/static/js/views/registry.js",
+        "focus/web/static/js/views/reports.js",
+        "focus/web/static/js/views/rollups.js",
+        "focus/web/static/js/views/scenario.js",
+        "focus/web/static/js/views/shiftbook.js",
+        "focus/web/static/js/views/staffing.js",
+        "focus/web/static/js/views/supply.js",
+        "focus/web/static/js/views/support.js",
+        "focus/web/static/js/views/team-commands.js",
+        "focus/web/static/js/views/team-lead.js",
+        "focus/web/static/js/views/turnover.js",
+        "focus/web/static/js/views/twin.js",
+        "focus/web/static/js/views/widgets.js",
+        "focus/web/static/js/workspace.js",
+        "focus/web/support_views.py",
+        "focus/web/templates/workspace.html",
+        "focus/workers.py",
+        "tests/integration/test_api_commands.py",
+        "tests/integration/test_api_pagination.py",
+        "tests/integration/test_performance_rollup.py",
+        "tests/integration/test_pipeline_bootstrap.py",
+        "tests/ui/audit.js",
+        "tests/ui/check_workflows.py",
+        "tests/ui/conftest.py",
+        "tests/ui/test_contrast.py",
+        "tests/ui/test_layout_parity.py",
+        "tests/ui/test_management_views.py",
+        "tests/ui/test_planning_views.py",
+        "tests/ui/test_pooled.py",
+        "tests/ui/test_reports_claims.py",
+        "tests/ui/test_shell.py",
+        "tests/ui/test_shift_performance.py",
+        "tests/ui/test_shiftbook_gantt.py",
+        "tests/ui/test_states.py",
+        "tests/ui/test_support_views.py",
+        "tests/ui/test_views.py",
+        "tests/ui/test_workflows.py",
+        "tests/unit/test_view_formatters.py"
+      ],
+      "interfaces": [
+        "focus.cli demo-run",
+        "serve --closed-demo",
+        "worker --closed-demo",
+        "/dashboard and /dashboard/classic",
+        "/api/v1 performance, history, duties, standards, commitments, staffing and review reads"
+      ],
+      "case_results": [
+        {
+          "case": "A59",
+          "expected": "Use pooled score components across teams",
+          "observed": "Two teams with 300 of 500 minutes scored 60.0 in both server responses and both layouts.",
+          "evidence": "evidence/27/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A63",
+          "expected": "Keep facts identical across layouts",
+          "observed": "The paired browser metrics and table cell hashes match for all selections.",
+          "evidence": "evidence/27/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A69",
+          "expected": "Responsive navigation with seven states",
+          "observed": "220 browser visits and 168 primary state checks passed.",
+          "evidence": "evidence/27/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A95",
+          "expected": "Readable contrast in both modes",
+          "observed": "41,843 text samples across 36 combinations and chart color checks passed.",
+          "evidence": "evidence/27/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A165",
+          "expected": "Correct muted text, warning and chart tokens",
+          "observed": "Minimum regular text contrast 4.766 to 1.",
+          "evidence": "evidence/27/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A166",
+          "expected": "Explain both plan objectives and missing rates, deadlines and finishes",
+          "observed": "Scoped objective responses match the screen, including a separate no-steering fixture.",
+          "evidence": "evidence/27/REPORT.md",
+          "pass": true
+        }
+      ],
+      "commands": [
+        {
+          "cmd": "python -m focus.cli demo-run",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/ui/test_views.py tests/ui/test_layout_parity.py tests/ui/test_contrast.py tests/ui/test_workflows.py tests/unit/test_view_formatters.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python tests/ui/check_workflows.py --widths 375,390,820,1280 --layouts ios,classic --out evidence/27",
+          "exit": 0
+        },
+        {
+          "cmd": "bash evidence/26/verify_sql.sh",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m ruff check .",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m ruff format --check .",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/check_imports.py",
+          "exit": 0
+        }
+      ],
+      "evidence": [
+        "evidence/27/REPORT.md",
+        "evidence/27/check_workflows.json",
+        "evidence/27/contrast.json",
+        "evidence/27/screenshots/"
+      ],
+      "remaining_gaps": [
+        "Stage 28 league views and stage 29 completed comparison, explanation and twin workers.",
+        "Specialist queue ownership, reviewed production mappings, position and building attribution.",
+        "Full-density timing, memory and live data unverified."
+      ]
     },
     "28": {
       "title": "Gridiron III: cards, gamecenter and standings UI",

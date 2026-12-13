@@ -1,0 +1,49 @@
+/* Shared fleet and economics panels, in both workspace layouts. */
+.fleet-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(395px, 100%), 1fr));
+  gap: 16px;
+  min-width: 0;
+}
+.fleet-facts, .fleet-breakdown {
+  margin: 0;
+  display: grid;
+  padding: 0 var(--card-pad) 16px;
+  gap: 12px 18px;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.fleet-facts { grid-template-columns: repeat(auto-fit, minmax(min(135px, 100%), 1fr)); }
+.fleet-facts + .fleet-facts { padding-top: 14px; border-top: 1px solid var(--border); }
+.fleet-facts dt, .fleet-breakdown dt { color: var(--muted); font-size: 13px; }
+.fleet-facts dd, .fleet-breakdown dd { margin: 3px 0 0; font-weight: 650; font-size: 16px; }
+.fleet-breakdown { gap: 8px; }
+.fleet-breakdown > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: baseline;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--border);
+}
+.fleet-breakdown > div:last-child { border-bottom: 0; }
+.fleet-subhead { padding: 10px var(--card-pad); font-size: 14px; margin: 0; }
+.fleet-links { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.fleet-link {
+  color: var(--primary-hover);
+  font-size: 14px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+.fleet-id { display: inline-block; max-width: 18ch; overflow-wrap: anywhere; font-size: 12px; }
+.fleet-chart { padding: 0 var(--card-pad) 15px; }
+.fleet-ledger summary { cursor: pointer; min-height: 28px; color: var(--primary-hover); }
+.fleet-ledger .work-table { min-width: 270px; }
+@media (max-width: 480px) {
+  .fleet-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fleet-facts dd { font-size: 15px; }
+}

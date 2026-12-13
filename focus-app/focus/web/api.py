@@ -155,6 +155,7 @@ def get_context(ctx: RequestContext, op, params: dict, body: dict | None) -> dic
             item["withheld"] = True
     data.update(
         scope=public_scope(ctx.identity),
+        site=ctx.settings.site,
         scope_key=ctx.scope_key,
         csrf_token=csrf_token(ctx) if has_request_context() else None,
         choices={"teams": [], "lines": [], "obligation_dates": [], "default_date": None},

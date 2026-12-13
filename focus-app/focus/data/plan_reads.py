@@ -513,6 +513,25 @@ class PlanReads:
             {"code": k, "count": n} for k, n in sorted(counts.items(), key=lambda p: (-p[1], p[0]))[:10]
         ]
 
+    def calendar_gaps(self, line):
+        """Only post-admission coverage checks of this line at the bound data cut."""
+        source = self.binding.source_run_id
+        codes = ("CALENDAR_ENDS_BEFORE_DUE", "CALENDAR_NO_DAYS_LEFT")
+        if self.fixture:
+            return [
+                {"code": row["code"], "effect": row["effect"]}
+                for row in self.store.display_rows(self.scope, source, "ReadinessGap")
+                if row["line"] == line and row["code"] in codes
+            ]
+        return list(
+            self._select(
+                ["code", "effect"],
+                f"SELECT GapCode,Effect FROM {self._target('ReadinessGap')} "
+                "WHERE SourceRunId=%s AND LineNumber=%s AND GapCode IN (%s,%s) ORDER BY GapSeq",
+                (source, line, *codes),
+            )
+        )
+
     def completion_history(self, line):
         """Only finalized outcomes. A history lookup never opens assignment detail."""
         if self.fixture:

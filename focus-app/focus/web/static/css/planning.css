@@ -1,0 +1,66 @@
+.plan-virtual {
+  display: inline-block;
+  align-self: center;
+  width: fit-content;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  color: var(--warning-ink);
+  background: var(--warning-bg);
+}
+.planning-actions, .plan-fields, .plan-parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+}
+.planning-actions {
+  padding: 0 var(--card-pad) var(--card-pad);
+}
+.planning-actions:empty { display: none; }
+.plan-entries {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.plan-entries:not(:empty) { padding: 0 var(--card-pad) 16px; }
+.plan-fields {
+  margin: 0;
+  padding: 12px 14px 16px;
+  border: 1px solid var(--border);
+  background-color: var(--bg);
+  border-radius: 10px;
+  min-width: 0;
+}
+.plan-fields legend { font-weight: 700; padding-inline: 5px; font-size: 13px; }
+.plan-fields > .filter { flex: 1 1 178px; }
+.plan-parts { flex: 4 1 440px; min-width: 0; }
+.plan-parts .filter { flex: 1 1 120px; }
+.plan-form .filter select, .plan-form .filter input { width: 100%; max-width: 100%; }
+.plan-form .button { padding-block: 8px; min-height: 38px; font-size: 13px; }
+.plan-form .text-button { min-height: 38px; }
+.plan-form button:disabled { cursor: default; }
+.plan-summary {
+  display: grid;
+  grid-template-columns: minmax(90px, 150px) minmax(0, 1fr);
+  padding-inline: var(--card-pad);
+  margin: 0 0 15px;
+  gap: 10px 14px;
+  font-size: 13px;
+}
+.plan-summary dt { color: var(--muted); font-weight: 600; }
+.plan-summary dd { margin: 0; overflow-wrap: anywhere; }
+.scenario-link { overflow-wrap: anywhere; display: inline-block; min-height: 24px; font-size: 13px; }
+[data-view="scenario"] .card-head { flex-wrap: wrap; }
+[data-view="scenario"] .card-head .scenario-link { max-width: 60ch; }
+[data-view="development"] td[data-field="job"],
+[data-view="scenario"] td[data-field="job"] { overflow-wrap: anywhere; max-width: 32ch; }
+@media (max-width: 620px) {
+  .plan-fields, .plan-parts, .planning-actions { gap: 10px; }
+  .plan-fields > .filter, .planning-actions .filter, .plan-form .button { flex: 1 1 100%; }
+  .plan-form .button, .plan-form .text-button { min-height: 44px; }
+  .plan-summary { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .plan-summary dd { margin-bottom: 8px; }
+}

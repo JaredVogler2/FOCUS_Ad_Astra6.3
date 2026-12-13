@@ -323,6 +323,55 @@ class DashboardReads:
         return _page(rows, limit, "plan_id")
 
     def delivery(self):
+        # Limit initial ledger size even for long-running lines. Complete
+        # confirmed changes are also available through the paged history read.
+        limit = 100
+        if self.fixture:
+            from collections import defaultdict
+            from heapq import heappush, heappushpop
+
+            recent = defaultdict(list)
+            for plan_id, observations in self.store.display_history(self.scope, "observations"):
+                for obs in observations.values():
+                    row = {
+                        k: obs[k]
+                        for k in (
+                            "line",
+                            "plan_id",
+                            "decision",
+                            "observed_at",
+                            "raw_projection",
+                            "delta_days",
+                        )
+                    }
+                    row["from_version"] = obs["expected_version"]
+                    heap = recent[row["line"]]
+                    entry = row["observed_at"], plan_id, row
+                    (heappushpop if len(heap) > limit else heappush)(heap, entry)
+            changes = {
+                line: [entry[-1] for entry in sorted(heap, reverse=True)]
+                for line, heap in recent.items()
+            }
+        else:
+            changes = {}
+            for row in self._query(
+                "line plan_id decision observed_at raw_projection delta_days from_version",
+                "SELECT LineNumber,AcceptedPlanId,Decision,ObservedAtUtc,RawProjectionDate,"
+                "DeltaDays,FromVersion FROM (SELECT LineNumber,AcceptedPlanId,Decision,"
+                "ObservedAtUtc,RawProjectionDate,DeltaDays,FromVersion,ROW_NUMBER() OVER "
+                "(PARTITION BY LineNumber ORDER BY ObservedAtUtc DESC, AcceptedPlanId DESC) rn "
+                f"FROM {self._table('DeliveryCommitmentObservation')} WHERE ScopeKey=%s "
+                "AND CONVERT(varbinary(256),ScopeKey)=%s) o WHERE rn<=%s ORDER BY LineNumber,rn",
+                (self.scope, _exact(self.scope), limit + 1),
+            ):
+                changes.setdefault(row["line"], []).append(row)
+        result = self._delivery_states()
+        for state in result:
+            ledger = changes.get(state["line"], [])
+            state.update(changes=ledger[:limit], changes_truncated=len(ledger) > limit)
+        return result
+
+    def _delivery_states(self):
         if self.fixture:
             deliveries = dict(self.store.display_history(self.scope, "deliveries"))
             current = {r["plan_id"] for r in deliveries.values()}
@@ -475,10 +524,63 @@ class DashboardReads:
             "cells": cells,
         }
 
+    def _revision_page(self, key, limit):
+        if key is False:
+            return []
+        series, revision = key or ("", 0)
+        if self.fixture:
+
+            def rows():
+                for _, record in self.store.display_history(self.scope, "evaluations"):
+                    r = record["value"]
+                    if (
+                        r["kind"] != "GOAL"
+                        or self.teams is not None
+                        and r["team"] not in self.teams
+                        or (r["series_key"], r["revision"]) <= (series, revision)
+                    ):
+                        continue
+                    yield {
+                        k: r.get(k)
+                        for k in (
+                            "series_key",
+                            "revision",
+                            "team",
+                            "shift_id",
+                            "status",
+                            "score",
+                            "grade",
+                            "knowledge_time_utc",
+                            "evaluation_id",
+                            "supersedes",
+                            "status_reasons",
+                        )
+                    } | {"current": record["current"]}
+
+            return nsmallest(limit + 1, rows(), key=lambda r: (r["series_key"], r["revision"]))
+        clause, teams = self._team_filter("Team")
+        rows = self._query(
+            "series_key revision team shift_id status score grade knowledge_time_utc "
+            "evaluation_id supersedes status_reasons current",
+            "SELECT TOP (%s) SeriesKey,Revision,Team,ShiftId,Status,Score,Grade,KnowledgeTimeUtc,"
+            "EvaluationId,SupersedesEvaluationId,StatusReasons,CAST(CASE WHEN Revision="
+            "MAX(Revision) OVER (PARTITION BY SeriesKey) THEN 1 ELSE 0 END AS bit) "
+            f"FROM {self._table('Evaluation')} WHERE ScopeKey=%s "
+            "AND CONVERT(varbinary(256),ScopeKey)=%s AND Kind='GOAL'"
+            + clause
+            + " AND (SeriesKey>%s OR (SeriesKey=%s AND Revision>%s)) ORDER BY SeriesKey,Revision",
+            (limit + 1, self.scope, _exact(self.scope), *teams, series, series, revision),
+        )
+        for row in rows:
+            row["status_reasons"] = (
+                (row["status_reasons"] or "").split(",") if row["status_reasons"] else []
+            )
+        return rows
+
     def history_summary(self, after, limit):
-        # Page three independent keysets together. A completed stream sits out the
+        # Page four independent keysets together. A completed stream sits out the
         # remaining pages. Correction totals refer to the whole authorized scope.
-        p_key, series_key, change_key = after if after else (None, None, None)
+        p_key, series_key, change_key, rev_key = after if after else (None, None, None, None)
         plans, next_plan = (
             ([], None) if p_key is False else self.plan_history([p_key] if p_key else None, limit)
         )
@@ -554,22 +656,27 @@ class DashboardReads:
                 )
             )
         series, next_series = _page(rows, limit, "series")
+        revisions = self._revision_page(rev_key, limit)
         marker = [
             next_plan[0] if next_plan else False,
             next_series[0] if next_series else False,
             [changes[limit - 1]["plan_id"], changes[limit - 1]["line"]]
             if len(changes) > limit
             else False,
+            [revisions[limit - 1]["series_key"], revisions[limit - 1]["revision"]]
+            if len(revisions) > limit
+            else False,
         ]
         return {
             "data": {
                 "plans": plans,
                 "evaluation_series": series,
+                "revisions": revisions[:limit],
                 "corrections": corrections,
                 "delivery_changes": changes[:limit],
             },
             "next_key": marker if any(marker) else None,
-            "status": "ready" if plans or series or changes else "empty",
+            "status": "ready" if plans or series or changes or revisions else "empty",
         }
 
 
