@@ -143,3 +143,73 @@ def test_capture_includes_active_rate_table(_disposable):
     )
     assert len(rates) == 94 and len(customers) == 12
     assert {r["RateTableId"] for r in (*rates, *customers)} == {active.rate_table_id}
+
+
+def test_pnet_preload_matches_fresh_sql_readback(_disposable, tmp_path):
+    """Reconcile a separately prepared export without writing any source rows."""
+    from hashlib import sha256
+
+    from focus.codec import canonical_bytes, content_sha256
+    from focus.data.datasets import FixtureDatasetReader
+    from tools.pnet_export import SPEC, export_rows
+    from tools.pnet_preload import check, prepare
+
+    req, deps = setup(_disposable)
+    source = FixtureDatasetReader().capture(
+        SPEC, deps.settings.app_root / "fixtures/inputs/manufacturing_demo", req.cutoff_utc
+    )
+    cut = source.receipt["captured_at_utc"]
+    path = tmp_path / "stage.json"
+
+    def claimed(rows, revision):
+        out = tmp_path / revision
+        exported = export_rows(
+            rows, out, source_timezone=source.receipt["source_timezone"], captured_at_utc=cut
+        )
+        pin = prepare(
+            out,
+            manifest_sha=sha256((out / "manifest.json").read_bytes()).hexdigest(),
+            scope=req.scope,
+            upstream_revision=revision,
+        )
+        proof = {
+            "scope": req.scope,
+            "upstream_revision": revision,
+            "confirmed_at_utc": cut,
+            "content_sha": exported["content_sha"],
+            "rows": exported["rows"],
+        }
+        marker = check(out, binding_sha=pin, scope=req.scope, cutoff_utc=cut, confirmation=proof)
+        stage = {
+            "extraction_instant_utc": cut,
+            "datasets": [
+                {
+                    "dataset": SPEC.name,
+                    "extraction_instant_utc": cut,
+                    "status": "PUBLISHED",
+                    "rows": len(rows),
+                    "pnet_generation": marker,
+                }
+            ],
+        }
+        path.write_bytes(canonical_bytes(stage))
+        return replace(
+            req,
+            stage_receipt_path=path,
+            idempotency_key=revision,
+            expected_stage_receipt_sha=content_sha256(stage),
+        )
+
+    rows = [dict(row) for row in source.rows]
+    first = claimed(rows, "aligned")
+    accepted = acquire_admit(first, deps)
+    assert accepted.status == "COMPLETE" and accepted.outcome == "PROMOTED", accepted
+    captured = readback(deps.repo.read_run(accepted.run_id), deps.repo)[SPEC.name]
+    assert captured.content_sha == source.content_sha
+    assert captured.receipt["pnet_generation"]["upstream_revision"] == "aligned"
+    assert acquire_admit(first, deps).replayed
+    rows[0]["OFFSET_MINUTES"] += 10
+    rejected = acquire_admit(claimed(rows, "different"), deps)
+    assert rejected.reject_code == "PNET_GENERATION_MISMATCH"
+    assert deps.repo.head(req.scope).run_id == accepted.run_id
+    assert deps.snapshots.for_run(rejected.run_id) is None

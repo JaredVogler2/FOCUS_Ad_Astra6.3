@@ -1,0 +1,60 @@
+{
+  "benchmark": "schema volume only, generated pairs and simulated confirmation",
+  "checks": [
+    {
+      "cpu_ms": 255.930007,
+      "wall_ms": 256.2076
+    },
+    {
+      "cpu_ms": 340.661457,
+      "wall_ms": 340.676806
+    },
+    {
+      "cpu_ms": 229.528997,
+      "wall_ms": 229.511268
+    },
+    {
+      "cpu_ms": 219.364731,
+      "wall_ms": 219.348407
+    },
+    {
+      "cpu_ms": 219.124741,
+      "wall_ms": 219.653132
+    }
+  ],
+  "export": {
+    "cpu_ms": 100140.613941,
+    "wall_ms": 104605.784418
+  },
+  "file_bytes": {
+    "audit.jsonl": 114126086,
+    "manifest.json": 1092,
+    "pnet_dag.json": 86906376
+  },
+  "marker": {
+    "captured_at_utc": "2026-10-26T09:40:00Z",
+    "confirmed_at_utc": "2026-10-26T17:40:00Z",
+    "content_sha": "08ac2a0b125c2a691e6edf4a30a86aae91f713dc86ff008822e91a46d83d0b35",
+    "latest_load_utc": "2026-10-26T09:35:00Z",
+    "manifest_sha": "7d8d7d22ce87c75e9f3a8a2e4bce827e1fef8364417eddf4e1b3a82aa68e0864",
+    "scope": "SITE=DEMO;PROGRAM=787",
+    "source_timezone": "America/New_York",
+    "upstream_revision": "synthetic-1",
+    "version": 1
+  },
+  "peak_rss_kib": 28456,
+  "prepare_after_export": {
+    "cpu_ms": 33020.454008,
+    "wall_ms": 33129.952
+  },
+  "relation_counts": {
+    "CONCURRENT": 581,
+    "FINISH <= FINISH": 1929,
+    "FINISH <= START": 290118,
+    "NON-CONCURRENT": 561,
+    "START <= FINISH": 5,
+    "START <= START": 1747
+  },
+  "rows": 294941,
+  "synthetic": true
+}

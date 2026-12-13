@@ -7,6 +7,10 @@ The data owner, CI administrator and security owner must supply and verify the e
 loader, role grants, policy decisions, approval service and protected environments before
 such a rehearsal. No live pull, deployment or alert delivery has been tested here.
 
+## Dependency refresh
+
+The [PNET producer example](../docs/execution/GITLAB_DATA_PIPELINE.md#model-level-job-dependencies) recommends a nightly full refresh, then a revision check covering every correction and deletion before each shift. If a complete as-of revision cannot be established, refresh the whole relation for that cut. Preserve the original load clock and reject unconfirmed reuse. This is upstream data preparation. It adds no scheduling runs and installs no timers.
+
 ## Plant clock
 
 Use `America/New_York` for both the scheduler and its holiday and shift calendar.

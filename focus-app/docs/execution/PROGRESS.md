@@ -12,6 +12,8 @@ Continue in [FOCUS Ad Astra 6.3](https://github.com/JaredVogler2/FOCUS_Ad_Astra6
 
 ### Stage 30 in progress on December 13
 
+[Minor-model dependency export](../../evidence/30/pnet_export/README.md), [pre-shift verification](../../evidence/30/pnet_reuse/README.md) and [within-run reuse](../../evidence/30/template_reuse/README.md) preserve `FINISH <= START` and same-line job identity. Local export of 294,941 synthetic rows took 104.606 seconds. Five simulated checks of an unchanged generation had a median 229.51 ms. A changed lag failed admission on a disposable SQL replica. The combined suite passed 284 tests and nine separate SQL tests. Another 154 placement checks cover [outgoing travel](../../evidence/30/outgoing/README.md). The authorized external loader, real change coverage and live times remain unverified.
+
 [Framed plans](PERFORMANCE.md#large-candidate-and-publication-records) passed a 221-test combined check and nine separate disposable SQL Server tests. Older plans remain readable. [Crew selection](../../evidence/30/placement/README.md) matched all 33,057 proposed choices or denials on two synthetic aircraft. The [typed loader trial](../../evidence/30/hydration/README.md) and [Rust dictionary restore trial](../../evidence/30/restore/README.md) match the reference on their samples. No full-density publication timing or Rust dispatch claim follows from these trials.
 
 [Admission measurements](../../evidence/30/admission/README.md) now cover bounded reuse of exact source timestamps, qualification clock policy and dependency state. All 158 focused tests passed and one dense aircraft matched the original admission and snapshot hashes. Median CPU fell 8.2% with overlapping ranges.

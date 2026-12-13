@@ -131,6 +131,8 @@ def _full_walk(ledger, shift, phase, first, stop):
         bound = row.start
         if not row.locked and shift.regular_cap == shift.open_minutes:
             bound -= phase.elapsed_minutes - 1
+            if row.line is not None and shift.in_regular_window(row.start):
+                bound -= ledger.travel.minutes(phase.line, True, row.line)
         if left < min(right, bound):
             yield left, min(right, bound)
         if row.start >= right:

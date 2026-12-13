@@ -8,6 +8,12 @@ The goal is 50 aircraft with 325,000–375,000 jobs, from the earlier of first p
 
 The [executable FINAL receipt](decoder/README.md#executable-final) covers 375,000 jobs on 50 synthetic aircraft. The independent gate passed with zero violations and zero required skips. The plan schedules 90,456 jobs with 2,835 named people. It preserves 179,544 blocked jobs and 105,000 already completed jobs. All 50 aircraft have a rate. Forty finishes and their penalties remain unknown. The first pull through FINAL took **2,485.968 seconds** before publication or display. The isolated [readback rehearsal](staging50/README.md#specialized-typed-reader) took another 670.634 seconds to hydrate the same snapshot in a different process. These are separate experiments. The 900 second goal remains open.
 
+## Dependency refresh and crew travel
+
+The [upstream producer](pnet_export/README.md) and [confirmation tests](pnet_reuse/README.md) preserve the owner's `FINISH <= START` convention. Two synthetic local volumes, 46,227 and 294,941 pairs, took 11.369 and 104.606 seconds to export. Later local checks took a median 49.55 and 229.51 milliseconds with simulated source confirmation. Independent readback remains mandatory. The 284-test combined suite and nine selected SQL Server tests passed, including a changed offset at the same row count.
+
+[Within-run template reuse](template_reuse/README.md) preserved 277,362 ordered edges across 18 aircraft per case. Median CPU fell 50.6% with common job IDs and 14.3% with model-specific IDs. Rework and exception paths retain per-aircraft resolution. [Onward travel](outgoing/README.md) reduced probes from 23 to six in one crowded different-aircraft case. The unchanged probe counts on two controls came with slightly higher CPU. The placement suite passed 154 tests. Neither experiment establishes the overall fleet deadline.
+
 ## Workloads
 
 | Workload | What it checks |

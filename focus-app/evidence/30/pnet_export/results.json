@@ -1,0 +1,70 @@
+{
+  "benchmark": "one local PNET export including replay, excluding generation of the initial network and subsequent fixture reader",
+  "export_seconds": {
+    "cpu": 11.220510051,
+    "wall": 11.369008847
+  },
+  "file_bytes": {
+    "audit.jsonl": 20051276,
+    "manifest.json": 1141,
+    "pnet_dag.json": 13005400
+  },
+  "fixture_reader_sha": "0e8eb39694b3fc360d22bf6e31e61db9d99f7391c2a5aaf422a5a76659c19691",
+  "manifest": {
+    "approved_stage_receipt": false,
+    "audit_sha": "15145add28810ff366f5fd39094f1cc23549c07f1a86aa4893e46043eb8cdb0a",
+    "content_sha": "0e8eb39694b3fc360d22bf6e31e61db9d99f7391c2a5aaf422a5a76659c19691",
+    "conversions": {},
+    "expected_rows": 46227,
+    "input_columns": [
+      "IS_HARD",
+      "LOAD_TIMESTAMP",
+      "MINOR_MODEL",
+      "OFFSET_MINUTES",
+      "ORIGINAL_PRED_JOBNUMBER",
+      "ORIGINAL_SUC_JOBNUMBER",
+      "PREDECESSOR_SOI",
+      "RELATIONSHIP_TYPE",
+      "SUCCESSOR_SOI"
+    ],
+    "input_format": "pairs-v1",
+    "latest_load_utc": "2026-10-26T09:35:00Z",
+    "model_counts": {
+      "10": 15365,
+      "8": 15408,
+      "9": 15454
+    },
+    "order_by": [
+      "PREDECESSOR_SOI",
+      "SUCCESSOR_SOI",
+      "RELATIONSHIP_TYPE",
+      "IS_HARD",
+      "PRED_MINOR_MODEL",
+      "SUC_MINOR_MODEL",
+      "ORIGINAL_PRED_JOBNUMBER",
+      "ORIGINAL_SUC_JOBNUMBER",
+      "OFFSET_MINUTES",
+      "LOAD_TIMESTAMP"
+    ],
+    "payload_sha": "c155004664ee683622e08dfbc08af4201ef4c8d0776872ad2460b49eaaa7eb77",
+    "profile": null,
+    "query_sha": null,
+    "raw_sha": "a1bfdbd4865c6aecc483ada8abbf827bad9815800ac054b38453ff092e43fc62",
+    "receipt": {
+      "captured_at_utc": "2026-10-26T09:40:00Z",
+      "certified_empty": false,
+      "dataset": "pnet_dag",
+      "row_clock_column": "LOAD_TIMESTAMP",
+      "source_timezone": "America/New_York"
+    },
+    "receipt_type": "PNET_PRODUCER_LOCAL_V1",
+    "rows": 46227
+  },
+  "peak_rss_through_export_kib": 33576,
+  "peak_rss_through_readback_kib": 64584,
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.14",
+  "source_sha": "29d5c87413c7333800f683f057c15f9804f80e501a3a1da17860b6b508d5cdc6",
+  "synthetic": true,
+  "workload_sha": "2417777602fb041614a96fdbc3f38c72083b7e7f49893348464a38497415cd7f"
+}

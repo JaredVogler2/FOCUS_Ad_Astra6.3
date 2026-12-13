@@ -1,0 +1,86 @@
+{
+  "check_median": {
+    "cpu_ms": 48.821672,
+    "wall_ms": 49.551477
+  },
+  "checks": [
+    {
+      "cpu_ms": 48.821672,
+      "wall_ms": 48.850638
+    },
+    {
+      "cpu_ms": 48.828307,
+      "wall_ms": 67.455004
+    },
+    {
+      "cpu_ms": 43.795418,
+      "wall_ms": 44.259495
+    },
+    {
+      "cpu_ms": 50.502589,
+      "wall_ms": 69.194273
+    },
+    {
+      "cpu_ms": 51.480478,
+      "wall_ms": 62.208664
+    },
+    {
+      "cpu_ms": 42.649192,
+      "wall_ms": 42.661316
+    },
+    {
+      "cpu_ms": 46.711285,
+      "wall_ms": 65.322181
+    },
+    {
+      "cpu_ms": 47.803928,
+      "wall_ms": 47.876581
+    },
+    {
+      "cpu_ms": 54.377043,
+      "wall_ms": 77.686583
+    },
+    {
+      "cpu_ms": 44.304038,
+      "wall_ms": 44.366998
+    },
+    {
+      "cpu_ms": 49.187034,
+      "wall_ms": 49.551477
+    }
+  ],
+  "file_bytes": {
+    "audit.jsonl": 20051276,
+    "manifest.json": 1141,
+    "pnet_dag.json": 13005400
+  },
+  "marker": {
+    "captured_at_utc": "2026-10-26T09:40:00Z",
+    "confirmed_at_utc": "2026-10-26T17:40:00Z",
+    "content_sha": "0e8eb39694b3fc360d22bf6e31e61db9d99f7391c2a5aaf422a5a76659c19691",
+    "latest_load_utc": "2026-10-26T09:35:00Z",
+    "manifest_sha": "786bca1a4875577f341ebfd3110a4bf0cb3f23ff7ba9c916f5885e579cd8fbff",
+    "scope": "SITE=DEMO;PROGRAM=787",
+    "source_timezone": "America/New_York",
+    "upstream_revision": "synthetic-1",
+    "version": 1
+  },
+  "model_counts": {
+    "10": 15365,
+    "8": 15408,
+    "9": 15454
+  },
+  "peak_rss_kib": 33628,
+  "prepare_once_after_export": {
+    "cpu_ms": 7779.158672,
+    "wall_ms": 9079.114461
+  },
+  "python": "3.12.14",
+  "rows": 46227,
+  "scope": "synthetic producer, local files, repeated warm checks, simulated confirmation",
+  "sources": {
+    "focus/data/pnet_generation.py": "572326c45b87af32e92327064f2b1518d0345c22f9b580f4ce02fc3510e34d42",
+    "tools/pnet_export.py": "29d5c87413c7333800f683f057c15f9804f80e501a3a1da17860b6b508d5cdc6",
+    "tools/pnet_preload.py": "2640b75c8b3d014439e54ca38a55099e1116a16404dad5e6dbb07356619d8d80"
+  }
+}

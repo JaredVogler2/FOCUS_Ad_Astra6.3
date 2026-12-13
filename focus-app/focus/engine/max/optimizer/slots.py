@@ -58,7 +58,8 @@ def _free(ledger, person, shift, phase, first, stop):
 
     Derived transfers are movable. Fixed duties constrain entry, and each
     change of aircraft needs an uninterrupted arrival after the prior duty.
-    Cross-label occupancy and outgoing travel are still checked in the ledger.
+    Reserve a lower bound for onward travel. The ledger still checks the
+    actual transfer interval, breaks, budgets and cross-label occupancy.
     """
     window = ledger.windows[person, shift.id]
     if not window.span:
@@ -84,11 +85,22 @@ def _free(ledger, person, shift, phase, first, stop):
             continue
         # A lock inside a protected break can fall between two active
         # segments. Do not use its start as a hard finish bound.
-        bound = row.start
-        if not row.locked and full_shift:
-            bound -= duration - 1
+        planned = not row.locked and full_shift
+        bound = row.start - duration + 1 if planned else row.start
         if left < bound and left < right:
-            yield left, min(right, bound)
+            # With the full regular budget a phase cannot straddle another
+            # duty's regular start. Its crew must finish and reach that duty
+            # in time. A lock, unlike a planned item, needs no incoming walk.
+            if (
+                planned
+                and row.line is not None
+                and (row.line != phase.line or ledger.travel.same_aircraft_minutes)
+            ):
+                walk = ledger.travel.minutes(phase.line, True, row.line)
+                if walk and bound - walk < right and shift.in_regular_window(row.start):
+                    bound -= walk
+            if left < bound:
+                yield left, min(right, bound)
         if row.start >= right:
             return
         delay = ledger.travel.minutes(row.line, row.location_known, phase.line)
@@ -178,17 +190,16 @@ class _SlotReuse:
         key = (
             person,
             shift.id,
-            shift.regular_cap == shift.open_minutes,
             phase.line,
             phase.elapsed_minutes,
             first,
             stop,
         )
         entry = self._ranges.get(key)
-        if entry is not None and entry[0] is rows:
-            return entry[1]
+        if entry is not None and entry[0] is rows and entry[1] is shift:
+            return entry[2]
         ranges = tuple(_free(self.ledger, person, shift, phase, first, stop))
-        self._remember(self._ranges, key, (rows, ranges))
+        self._remember(self._ranges, key, (rows, shift, ranges))
         return ranges
 
     def last_fit(self, shift, first, last, phase, bounds):

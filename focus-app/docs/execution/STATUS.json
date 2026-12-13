@@ -6793,8 +6793,10 @@
         ".gitlab-ci.yml",
         "README.md",
         "docs/execution/DECISIONS.md",
+        "docs/execution/GITLAB_DATA_PIPELINE.md",
         "docs/execution/GOALS.md",
         "docs/execution/NATIVE_DECISION.md",
+        "docs/execution/OWNER_REQUIREMENTS.md",
         "docs/execution/PERFORMANCE.md",
         "docs/execution/PROGRESS.md",
         "docs/execution/STATUS.json",
@@ -6846,9 +6848,22 @@
         "evidence/30/native/results.json",
         "evidence/30/native/sweep.json",
         "evidence/30/native/sweep.py",
+        "evidence/30/outgoing/README.md",
+        "evidence/30/outgoing/compare.py",
+        "evidence/30/outgoing/results.json",
         "evidence/30/placement/README.md",
         "evidence/30/placement/compare.py",
         "evidence/30/placement/results.json",
+        "evidence/30/pnet_export/README.md",
+        "evidence/30/pnet_export/pairs.jsonl",
+        "evidence/30/pnet_export/replay.py",
+        "evidence/30/pnet_export/results.json",
+        "evidence/30/pnet_reuse/README.md",
+        "evidence/30/pnet_reuse/compare.py",
+        "evidence/30/pnet_reuse/confirmation.json",
+        "evidence/30/pnet_reuse/results.json",
+        "evidence/30/pnet_reuse/volume.json",
+        "evidence/30/pnet_reuse/volume.py",
         "evidence/30/production/50/python.failure.json",
         "evidence/30/production/50/python.failure.md",
         "evidence/30/projections/compare.py",
@@ -6904,6 +6919,9 @@
         "evidence/30/template/300/python-solver.md",
         "evidence/30/template/300/python.json",
         "evidence/30/template/300/python.md",
+        "evidence/30/template_reuse/README.md",
+        "evidence/30/template_reuse/compare.py",
+        "evidence/30/template_reuse/results.json",
         "focus/cli.py",
         "focus/codec.py",
         "focus/config.py",
@@ -6921,15 +6939,18 @@
         "focus/data/fixture_gzip.py",
         "focus/data/fixture_pages.py",
         "focus/data/fixture_store.py",
+        "focus/data/freshness.py",
         "focus/data/fullscale_fixture.py",
         "focus/data/graph_cli.py",
         "focus/data/graph_projection.py",
         "focus/data/graph_rules.py",
+        "focus/data/graph_template.py",
         "focus/data/incumbent_lookup.py",
         "focus/data/payloads.py",
         "focus/data/performance_obligations.py",
         "focus/data/phase_projection.py",
         "focus/data/plan_store.py",
+        "focus/data/pnet_generation.py",
         "focus/data/projections.py",
         "focus/data/qualifications.py",
         "focus/data/readiness.py",
@@ -6999,6 +7020,7 @@
         "native/src/lib.rs",
         "native/src/sweep.rs",
         "native/src/tokens.rs",
+        "ops/schedules.md",
         "tests/bench/conftest.py",
         "tests/bench/test_benchmark_cycle.py",
         "tests/bench/test_benchmark_display.py",
@@ -7025,6 +7047,7 @@
         "tests/integration/test_sim_api.py",
         "tests/integration/test_slot_optimizer_parity.py",
         "tests/integration/test_snapshot_sql_chunks.py",
+        "tests/integration/test_source_run_sql.py",
         "tests/integration/validator_cases.py",
         "tests/native/__init__.py",
         "tests/native/test_codec.py",
@@ -7061,7 +7084,10 @@
         "tests/unit/test_identity_time_memo.py",
         "tests/unit/test_inventory_chunks.py",
         "tests/unit/test_large_payloads.py",
+        "tests/unit/test_outgoing_transfer.py",
         "tests/unit/test_plan_batches.py",
+        "tests/unit/test_pnet_export.py",
+        "tests/unit/test_pnet_generation.py",
         "tests/unit/test_preflight.py",
         "tests/unit/test_projection_memory.py",
         "tests/unit/test_projection_rehearsal.py",
@@ -7071,6 +7097,7 @@
         "tests/unit/test_snapshot_projection_bulk.py",
         "tests/unit/test_snapshot_sql_insert.py",
         "tests/unit/test_stager_batches.py",
+        "tests/unit/test_template_reuse.py",
         "tests/unit/test_typed_batches.py",
         "tools/benchmark.py",
         "tools/benchmark_cycle.py",
@@ -7079,6 +7106,8 @@
         "tools/benchmark_sql.py",
         "tools/calibrate_scores.py",
         "tools/load_source_replica.py",
+        "tools/pnet_export.py",
+        "tools/pnet_preload.py",
         "tools/scoring_lab/__main__.py",
         "tools/scoring_lab/archetypes.py",
         "tools/scoring_lab/audit.py",
@@ -7387,6 +7416,34 @@
           "observed": "7 matching sample frames, 57 targeted tests, no dispatch",
           "evidence": "evidence/30/restore/README.md",
           "pass": true
+        },
+        {
+          "case": "PNET producer",
+          "expected": "preserve model, source vocabulary, effects and audit",
+          "observed": "46,227 template pairs and 294,941 synthetic schema-volume rows. Local warm medians 49.55 and 229.51 ms after simulation of upstream confirmation.",
+          "evidence": "evidence/30/pnet_reuse/README.md",
+          "pass": true
+        },
+        {
+          "case": "PNET SQL reconciliation",
+          "expected": "fresh exact rows, no head advance on a mismatched generation",
+          "observed": "284 unit checks and 9 SQL checks passed. Changed lag rejected with unchanged count and load time.",
+          "evidence": "tests/integration/test_source_run_sql.py",
+          "pass": true
+        },
+        {
+          "case": "Line-local graph reuse",
+          "expected": "retain every applicable ordered edge and evidence",
+          "observed": "277,362 edges matched per case for 18 aircraft and two identifier schemes.",
+          "evidence": "evidence/30/template_reuse/results.json",
+          "pass": true
+        },
+        {
+          "case": "Travel before later assignment",
+          "expected": "retain all exhaustive placements and final failure reasons",
+          "observed": "154 tests passed. 23 to 6 crew probes on crowded cross-aircraft control.",
+          "evidence": "evidence/30/outgoing/results.json",
+          "pass": true
         }
       ],
       "commands": [
@@ -7617,6 +7674,30 @@
         {
           "cmd": "ruff check . && ruff format --check focus tools tests && python tools/check_imports.py",
           "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short tests/unit/test_{pnet_export,pnet_generation,acquisition,admission_reuse,admission_readback,freshness,template,template_reuse,graph_rules,graph_topology,graph_projection,graph_cli,sourcetime,source_sql}.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.30.pnet_reuse.compare",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.30.pnet_reuse.volume",
+          "exit": 0
+        },
+        {
+          "cmd": "disposable SQL Server 2022 with synthetic source replica, pytest -q -m sqlserver tests/integration/test_source_run_sql.py tests/integration/test_pipeline_source.py tests/integration/test_graph_diagnostics.py",
+          "exit": 0
+        },
+        {
+          "cmd": "pytest placement and optional native sweep parity as in evidence/30/outgoing/README.md",
+          "exit": 0
+        },
+        {
+          "cmd": "ruff check . && python tools/check_imports.py",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -7636,8 +7717,11 @@
         "evidence/30/native/",
         "evidence/30/native/PLANS.md",
         "evidence/30/native/SWEEP.md",
+        "evidence/30/outgoing/",
         "evidence/30/pipeline-1/1/python.json",
         "evidence/30/placement/",
+        "evidence/30/pnet_export/",
+        "evidence/30/pnet_reuse/",
         "evidence/30/production/1/",
         "evidence/30/production/5/",
         "evidence/30/production/50/",
@@ -7658,7 +7742,8 @@
         "evidence/30/staging50/specialized.jsonl",
         "evidence/30/staging50/verified.jsonl",
         "evidence/30/template/",
-        "evidence/30/template/51/"
+        "evidence/30/template/51/",
+        "evidence/30/template_reuse/"
       ],
       "remaining_gaps": [
         "Complete full-density 50-aircraft admission, constrained scheduling, independent validation and authorized display on cold and repeat runs.",

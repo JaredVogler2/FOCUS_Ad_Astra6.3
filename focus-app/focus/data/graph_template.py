@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections import defaultdict
 from collections.abc import Sequence
 from dataclasses import dataclass, field
+from operator import attrgetter
 from typing import NamedTuple
 
 from focus.data.graph_types import SIDES, Diagnostic, EdgeType, Evidence, JobEdge, Side
@@ -176,13 +177,106 @@ def _index(rows, policy):
     return index
 
 
+class _Direct(NamedTuple):
+    pred: str
+    relation: EdgeType
+    lag: int
+    hard: bool
+    raw_type: str
+    raw_hard: str
+    ordinal: int
+
+
+def _direct_template(soi, arcs, model, rows, mandatory):
+    """Compile only unambiguous direct precedence for one effective successor.
+
+    The template contains no line, transport ID or captured evidence. Duplicate
+    resolution, concurrency, mixed model effects and all invalid rows stay with
+    the full path. A model-specific successor mismatch is always inapplicable.
+    """
+    seen = set()
+    direct = []
+    for arc in arcs:
+        if not _effective(arc.succ_model, model):
+            continue
+        key = arc.pred, arc.relation, arc.lag
+        if (
+            type(arc.pred) is not str
+            or not _effective(arc.pred_model, model)
+            or arc.pred == soi
+            or arc.relation not in _PRECEDENCE
+            or arc.lag is None
+            or arc.hardness is None
+            or key in seen
+        ):
+            return None
+        seen.add(key)
+        raw = rows[arc.ordinal]
+        direct.append(
+            _Direct(
+                arc.pred,
+                EdgeType(arc.relation),
+                arc.lag,
+                mandatory or arc.hardness == "HARD",
+                raw["RELATIONSHIP_TYPE"],
+                raw["IS_HARD"],
+                arc.ordinal,
+            )
+        )
+    return direct
+
+
+def _instantiate_direct(target, template, jobs, ids, output, counts, singleton):
+    """Resolve every endpoint anew before emitting even one edge for this line."""
+    line, model = target.key.line, target.model
+    predecessors = []
+    for arc in template:
+        try:
+            pred = ids[line, arc.pred]
+        except KeyError:
+            return False
+        if pred == target.job_id:
+            return False
+        job = jobs[pred]
+        if job.model != model or job.row_count != 1 or job.is_rework or job.parent_soi is not None:
+            return False
+        predecessors.append(pred)
+    for pred, (_, relation, lag, hard, raw_type, raw_hard, ordinal) in zip(
+        predecessors, template, strict=True
+    ):
+        output.append(
+            JobEdge(
+                pred,
+                target.job_id,
+                line,
+                relation,
+                lag,
+                hard,
+                "SOURCE_PNET",
+                raw_type,
+                raw_hard,
+                None,
+                None,
+                singleton(ordinal),
+            )
+        )
+        if not hard:
+            counts["advisory_edges"] += 1
+    return True
+
+
 def instantiate_template(
     census: Census, policy: Policy, mode: str, pnet_rows, reasons: DispositionBook, evidence: Evidence
 ):
     """Instantiate only carried successors. Duplicate groups are local to one successor."""
     rows = pnet_rows if isinstance(pnet_rows, Sequence) else tuple(pnet_rows)
     incoming = _index(rows, policy)
-    carriers = census.carriers_by_soi()
+    # Only successors participate in this outer scan. Predecessors and
+    # optional paths always resolve against the complete line-specific index.
+    carriers = defaultdict(list)
+    for key, job in census.jobs.items():
+        if key.native_id in incoming:
+            carriers[key.native_id].append(job)
     mandatory = policy.bool("edges.advisory_mandatory")
     admitted_modes = {
         "CONCURRENT": policy.raw("edges.concurrent_mode"),
@@ -198,7 +292,7 @@ def instantiate_template(
         "advisory_edges": 0,
         "concurrency_edges": 0,
     }
-    output, notes = [], []
+    by_line, notes = defaultdict(list), []
     memo = {}
     # One pointer per source ordinal. A template row reused across lines shares
     # the *entire* immutable evidence tuple, including its EvidenceRef.
@@ -216,11 +310,31 @@ def instantiate_template(
         if soi not in carriers:
             counts["template_absent"] += len(arcs)
             continue
-        for line, succ in carriers[soi]:
+        lines = carriers[soi]
+        templates = {}
+        for target in lines:
+            line, succ = target.key.line, target.job_id
+            output = by_line[line]
+            model = census.model_by_line.get(line)
+            if (
+                len(lines) > 1
+                and type(model) is str
+                and model == target.model
+                and target.row_count == 1
+                and not target.is_rework
+                and target.parent_soi is None
+            ):
+                if model not in templates:
+                    templates[model] = _direct_template(soi, arcs, model, rows, mandatory)
+                template = templates[model]
+                if template is not None and _instantiate_direct(
+                    target, template, jobs, ids, output, counts, singleton
+                ):
+                    continue
+
             direct = {}
             bridges = {}
             errors = set()
-            model = census.model_by_line.get(line)
 
             def invalid(ordinal, line=line):
                 if (line, ordinal) not in unbridgeable:
@@ -384,6 +498,13 @@ def instantiate_template(
                     counts["advisory_edges"] += 1
             for reason in sorted(errors):
                 reasons.add(succ, "QUARANTINED", reason)
-    output.sort(key=lambda e: (e.line, e.pred_job, e.succ_job, e.type, e.lag_minutes, e.rule, e.hard))
+    # Preserve stable ordering of equal keys. Sort one line at a time to
+    # bound the temporary sort-key storage to one aircraft's dependencies.
+    output = []
+    order = attrgetter("pred_job", "succ_job", "type", "lag_minutes", "rule", "hard")
+    for line in sorted(by_line):
+        group = by_line.pop(line)
+        group.sort(key=order)
+        output.extend(group)
     notes.sort(key=lambda n: (n.line, n.entity_key or "", n.code, n.detail))
     return output, notes, counts

@@ -8,7 +8,8 @@ from datetime import datetime, timedelta
 from decimal import Decimal
 from fractions import Fraction
 
-from focus.data.datasets import CaptureResult, DatasetSpec, planning_datasets
+from focus.data import pnet_generation
+from focus.data.datasets import REGISTRY, CaptureResult, DatasetSpec, planning_datasets
 from focus.data.readiness import dataset_effect
 from focus.data.source_store import ReadinessGap
 from focus.data.source_values import SourceValueError, canonical_value
@@ -296,6 +297,43 @@ def _generation_rejection(captures: Captures, stage: Stage, mode: str) -> Reject
     return None
 
 
+def _pnet_rejection(captures, stage, scope, cutoff, policy, tz) -> Rejection | None:
+    entries = stage_entries(stage)
+    entry = entries.get("pnet_dag", {})
+    invalid = Rejection(
+        "PNET_GENERATION_MISMATCH", "pnet_dag: unconfirmed or inconsistent staged generation"
+    )
+    if "pnet_generation" in stage or any(
+        "pnet_generation" in e for name, e in entries.items() if name != "pnet_dag"
+    ):
+        return invalid
+    if "pnet_generation" not in entry:
+        return None
+    captured = captures["pnet_dag"]
+    if (
+        entry.get("status") != "PUBLISHED"
+        or type(entry.get("rows")) is not int
+        or entry["rows"] <= 0
+        or entry["rows"] != len(captured.rows)
+        or captured.errors
+        or captured.status != "ROWS"
+    ):
+        return invalid
+    # Independent clock check must not double-count DST resolutions.
+    latest = row_clock(REGISTRY["pnet_dag"], captured, replace(tz, counter=ConversionCounter()))
+    if not pnet_generation.matches(
+        entry["pnet_generation"],
+        scope=scope,
+        source_timezone=source_zone(captured, tz),
+        content_sha=captured.content_sha,
+        latest=latest,
+        cutoff=as_utc(cutoff),
+        max_hours=policy.map("admission.max_source_age_hours").get("pnet_dag"),
+    ):
+        return invalid
+    return None
+
+
 def run_rejection(
     captures: Captures,
     cutoff: datetime,
@@ -303,6 +341,8 @@ def run_rejection(
     tz: TimezonePolicy,
     stage: Stage | None = None,
     mode: str = "fixture",
+    *,
+    scope: str | None = None,
 ) -> Rejection | None:
     """First pre-admission failure, in §6.3 order. Reconciliation follows admission.
 
@@ -351,8 +391,11 @@ def run_rejection(
     for spec, capture in required:
         if invalid := _invalid_key(spec, capture):
             return invalid
-    if stage is not None and (invalid := _generation_rejection(captures, stage, mode)):
-        return invalid
+    if stage is not None:
+        if invalid := _generation_rejection(captures, stage, mode):
+            return invalid
+        if invalid := _pnet_rejection(captures, stage, scope, cutoff, policy, tz):
+            return invalid
     for spec, capture in required:
         if not capture.captured:
             return Rejection("MANDATORY_DATASET_NOT_CAPTURED", spec.name)

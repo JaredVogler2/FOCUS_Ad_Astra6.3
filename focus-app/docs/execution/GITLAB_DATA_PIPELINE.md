@@ -6,6 +6,16 @@
 
 The owner expressed a preference for GitLab and Python packages on December 12. We interpreted “mymssql” as `pymssql`, the SQL Server package already supported by [stage 04](../../../prompts/04_SQL_SERVER_PERSISTENCE.md#L69). This is a proposed deployment profile. No workplace connection, CI job or change to application dependencies has been made.
 
+## Model-level job dependencies
+
+The upstream producer can [export and audit a full PNET query](../../evidence/30/pnet_export/README.md) with Python and `teradatasql` or ingest JSON Lines. Map approved source columns explicitly. The simplified input takes model strings `8`, `9` and `10` and expands the model to both endpoints. The full projection keeps separate endpoint effectivity. For example, a hard `FINISH <= START` pair with zero lag permits B to start exactly when A finishes. A signed offset applies to that boundary. Supply lag and enforcement from the source or from an explicit, reviewed profile when the fields are absent. Never infer that every row is mandatory.
+
+Use a nightly full extraction plus [change coverage at each pre-shift cut](../../evidence/30/pnet_reuse/README.md) if the feed supports a trustworthy revision. Otherwise extract the full current set at the cut. The former refresh cadence is unknown. A weekly-only pull can exceed the 36-hour freshness allowance. Preserve new and removed rows, empty or mismatched models, unknown terms, and duplicates in the complete projection. Do not send raw production exchanges to GitHub or public CI artifacts.
+
+The company loader owns atomic publication to SQL Server and stage-receipt integrity. The FOCUS source worker uses `pymssql` for its [read-only query](../../queries/source_inputs/pnet_dag.sql) at each cut. If declared, the new generation check rejects even a one-lag mismatch in the same-size table. Each run still records a fresh dataset and evidence references. [Direct rules](../../evidence/30/template_reuse/README.md) may be compiled once per effective model within a run. Each line gets its own endpoints, rework and options. Hard cycles are identified and quarantined during graph admission. The scheduler needs no separately serialized NetworkX graph.
+
+Store local exchanges and source confirmations in protected, immutable producer storage. The JSON tools supply no stage writer or authorization. The [sample steps](../../evidence/30/pnet_reuse/README.md#example-using-the-four-synthetic-pairs) can run on an isolated GitLab runner with no ODBC installation. Only the local and disposable SQL paths have been tested.
+
 ## What is proven
 
 A [local test](../../evidence/00/performance/python-only.jsonl) ran a separate Python 3.12 job process with `pymssql` 2.3.13 (FreeTDS 1.4.27) and `teradatasql` 20.0.0.76. `pyodbc` was absent. A non-admin SQL login with only SELECT and INSERT on one synthetic table sent 5,000 rows, checked all values including nulls, decimals, Unicode and apostrophes and rolled back. The table returned to zero rows. The larger [JSON throughput experiment](END_TO_END_PERFORMANCE.md#new-sql-measurements) separately committed and checked up to 1,258,325 synthetic rows.

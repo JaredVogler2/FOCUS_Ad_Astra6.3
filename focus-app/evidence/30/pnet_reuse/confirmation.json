@@ -1,0 +1,7 @@
+{
+  "scope": "SITE=DEMO;PROGRAM=787",
+  "upstream_revision": "synthetic-1",
+  "confirmed_at_utc": "2026-10-26T17:40:00Z",
+  "content_sha": "05f11152e8b88ddfdd999cdbd776ad0a39f749e09f9976b3541039debc42d7ee",
+  "rows": 4
+}

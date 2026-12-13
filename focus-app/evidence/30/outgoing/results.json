@@ -1,0 +1,396 @@
+{
+  "address_space_limit": 576716800,
+  "base": "6458d1f46970b186f2ca5b47adf25a5596eae632",
+  "baseline_slots_sha256": "90018a9afff2991cecefc7b58501ef63f1dd99786fb7c5bf0e3ad0d541b52513",
+  "commit": "6458d1f46970b186f2ca5b47adf25a5596eae632",
+  "different_line": {
+    "after": {
+      "cpu_us": [
+        20086,
+        9540,
+        13101,
+        17927,
+        10212
+      ],
+      "crew_probes": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "elapsed_us": [
+        20092,
+        9517,
+        13104,
+        17928,
+        10213
+      ],
+      "median_cpu_us": 13101,
+      "median_elapsed_us": 13104
+    },
+    "before": {
+      "cpu_us": [
+        19010,
+        17091,
+        18244,
+        20187,
+        21424
+      ],
+      "crew_probes": [
+        1,
+        1,
+        1,
+        1,
+        12,
+        7
+      ],
+      "elapsed_us": [
+        19018,
+        17106,
+        18583,
+        20186,
+        21420
+      ],
+      "median_cpu_us": 19010,
+      "median_elapsed_us": 19018
+    },
+    "exhaustive_probes": [
+      1,
+      1,
+      1,
+      1,
+      401,
+      396
+    ],
+    "history": [
+      55,
+      108,
+      162,
+      238,
+      286,
+      367,
+      419,
+      470
+    ],
+    "line": 2,
+    "matched_sha256": "f20ba81d3c0637da4afde52fcfe7648cf17b6c5692806fb947791d368550a2e2",
+    "outcomes": [
+      [
+        [
+          29883495,
+          29883505,
+          false
+        ]
+      ],
+      [
+        [
+          29883495,
+          29883510,
+          false
+        ]
+      ],
+      [
+        [
+          29883495,
+          29883515,
+          false
+        ]
+      ],
+      [
+        [
+          29883495,
+          29883520,
+          false
+        ]
+      ],
+      "NO_FEASIBLE_PLACEMENT: CREW_UNAVAILABLE: 0 of 2 free",
+      "NO_FEASIBLE_PLACEMENT: CREW_UNAVAILABLE: 0 of 3 free"
+    ]
+  },
+  "dirty": true,
+  "durations": [
+    10,
+    15,
+    20,
+    25,
+    30,
+    35
+  ],
+  "empty": {
+    "after": {
+      "cpu_us": [
+        3057,
+        1923,
+        1822,
+        1958,
+        1861
+      ],
+      "crew_probes": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "elapsed_us": [
+        3060,
+        1925,
+        1823,
+        1958,
+        1860
+      ],
+      "median_cpu_us": 1923,
+      "median_elapsed_us": 1925
+    },
+    "before": {
+      "cpu_us": [
+        1912,
+        1557,
+        1721,
+        2788,
+        1893
+      ],
+      "crew_probes": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "elapsed_us": [
+        1911,
+        1556,
+        1723,
+        2790,
+        1894
+      ],
+      "median_cpu_us": 1893,
+      "median_elapsed_us": 1894
+    },
+    "exhaustive_probes": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "history": [],
+    "line": 2,
+    "matched_sha256": "cafdf9f911306d0d92c8eaaedf1f4f8e23de47a0962c2a354a9ceab2cf433c00",
+    "outcomes": [
+      [
+        [
+          29883495,
+          29883505,
+          false
+        ]
+      ],
+      [
+        [
+          29883495,
+          29883510,
+          false
+        ]
+      ],
+      [
+        [
+          29883495,
+          29883515,
+          false
+        ]
+      ],
+      [
+        [
+          29883495,
+          29883520,
+          false
+        ]
+      ],
+      [
+        [
+          29883495,
+          29883525,
+          false
+        ]
+      ],
+      [
+        [
+          29883495,
+          29883530,
+          false
+        ]
+      ]
+    ]
+  },
+  "hardware": {
+    "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "packages": {
+      "Flask": "3.1.3",
+      "Jinja2": "3.1.6",
+      "MarkupSafe": "3.0.4",
+      "PyYAML": "6.0.4",
+      "Pygments": "2.21.0",
+      "Werkzeug": "3.1.9",
+      "blinker": "1.9.0",
+      "click": "8.5.1",
+      "greenlet": "3.5.6",
+      "hypothesis": "6.173.2",
+      "iniconfig": "2.3.1",
+      "itsdangerous": "2.2.0",
+      "ortools": null,
+      "packaging": "26.4",
+      "playwright": "1.66.0",
+      "pluggy": "1.7.0",
+      "pycryptodome": "4.7.0",
+      "pymssql": "2.4.7",
+      "pytest": "9.2.0",
+      "ruff": "0.17.7",
+      "sortedcontainers": "2.4.0",
+      "teradatasql": "20.0.0.76",
+      "tzdata": "2026.6",
+      "waitress": "3.0.2"
+    },
+    "packages_sha": "1a7fcbf8ea90d24dbe90bd4aaa1ce4d9aff8ecc7a57d066c1dcd0c117f9bf15d",
+    "python": "3.12.14",
+    "ram_bytes": 17179869184,
+    "ram_gb": 16,
+    "vcpu": 4
+  },
+  "peak_rss_kib": 38388,
+  "people": 24,
+  "policy_sha": "632cbba60565bea856d166b912e199bcb1ca6de807977a1fbded61ddfe60c7da",
+  "same_line": {
+    "after": {
+      "cpu_us": [
+        8921,
+        9327,
+        8546,
+        10492,
+        9069
+      ],
+      "crew_probes": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "elapsed_us": [
+        9144,
+        9901,
+        8547,
+        10495,
+        9069
+      ],
+      "median_cpu_us": 9069,
+      "median_elapsed_us": 9144
+    },
+    "before": {
+      "cpu_us": [
+        8015,
+        8245,
+        7161,
+        10007,
+        7752
+      ],
+      "crew_probes": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "elapsed_us": [
+        8012,
+        8245,
+        7159,
+        10009,
+        7752
+      ],
+      "median_cpu_us": 8015,
+      "median_elapsed_us": 8012
+    },
+    "exhaustive_probes": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "history": [
+      55,
+      108,
+      162,
+      238,
+      286,
+      367,
+      419,
+      470
+    ],
+    "line": 1,
+    "matched_sha256": "0403309d609a15d96d56472e27641d1d87d89de91193b319cc7f762642566f46",
+    "outcomes": [
+      [
+        [
+          29883495,
+          29883505,
+          false
+        ]
+      ],
+      [
+        [
+          29883495,
+          29883510,
+          false
+        ]
+      ],
+      [
+        [
+          29883495,
+          29883515,
+          false
+        ]
+      ],
+      [
+        [
+          29883495,
+          29883520,
+          false
+        ]
+      ],
+      [
+        [
+          29883495,
+          29883525,
+          false
+        ]
+      ],
+      [
+        [
+          29883495,
+          29883530,
+          false
+        ]
+      ]
+    ]
+  },
+  "scope": "Synthetic single-shift SlotSearch.find including ledger and crew. No fleet, publication or display.",
+  "source_sha": "29173a56e6ad1327c5216876cff71d4f543a16b7cd590f507af7894c0fac328f",
+  "source_sha256": {
+    "evidence/30/outgoing/compare.py": "7a255c76c67f2faae46a0174e1d2535dcdcc9077f071e69bcbb65aed274d614e",
+    "focus/calendar.py": "58500e934762c70e5bdd6b36dcb06639751059f6dceb262b44bc7b675880387d",
+    "focus/engine/crew_selection.py": "5fb592ff026bdaa3ea99e3e07be1209ef83ad66819f24189bbf9a17227853cf2",
+    "focus/engine/ledger.py": "301985aa73e6d18dcbcb36f710f686a121289eb2efc9dbaba21f57d7fbda62e3",
+    "focus/engine/max/optimizer/slots.py": "80f0d1d6d557131b483edd18bc3c4e9d21a7fb5ef3760c1872afc9ececa4e359",
+    "tests/unit/test_outgoing_transfer.py": "4c974841f976185038b1baf41ba869f322171e01e8cd1d610fd8527d78e4de7d"
+  }
+}

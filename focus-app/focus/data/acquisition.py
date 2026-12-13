@@ -356,7 +356,13 @@ def readback(handle, repo):
 
 def run_rejection(handle, captures, stage):
     return freshness.run_rejection(
-        captures, handle.cutoff_utc, handle.deps.policy, handle.tz, stage, handle.mode
+        captures,
+        handle.cutoff_utc,
+        handle.deps.policy,
+        handle.tz,
+        stage,
+        handle.mode,
+        scope=handle.scope_key,
     )
 
 
