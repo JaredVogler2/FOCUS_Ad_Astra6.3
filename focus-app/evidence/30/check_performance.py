@@ -1,7 +1,7 @@
 """Recalculate key README figures from the archived synthetic evidence, without running a solve."""
 
 import json
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 from fractions import Fraction
 from pathlib import Path
 from statistics import median, quantiles
@@ -145,8 +145,8 @@ def check_display():
         assert run["synthetic"] and run["recovered"] == (name == "repeat")
         elapsed = float(run["timed"]["manager"]["elapsed_seconds"])
         print(f"Reduced 50-aircraft manager display ({name}) {elapsed:.3f} s")
-    for name in ("staggered/pipeline", "pipeline-1", "dated/pipeline"):
-        report = read_receipt(HERE / name / "1/python.json")
+    for name in ("staggered/pipeline/1", "pipeline-1/1", "dated/pipeline/1", "dated/pipeline/50"):
+        report = read_receipt(HERE / name / "python.json")
         assert report["synthetic"]
         assert len({s["decision_digest"] for s in report["samples"]}) == 1
         for label, sample in zip(report["sample_order"], report["samples"], strict=True):
@@ -160,6 +160,46 @@ def check_display():
                 f"{elapsed:.3f} s to display, scheduling {schedule_ms / 1000:.3f} s "
                 f"({schedule_ms / 1000 / elapsed:.1%})"
             )
+
+
+def check_new_components():
+    for file in ("results", "gaps"):
+        run = load(f"30/ingest_next/{file}")
+        assert run["synthetic"] and run["jobs"] == 4688
+        times = {name: median(x["cpu_ns"] for x in v) / 1e6 for name, v in run["samples"].items()}
+        print(f"Fixture input {file} {times['control']:.3f} to {times['trial']:.3f} ms")
+
+    measured = load("30/manifest_next/paired")
+    assert sum(measured["rows"].values()) == 42688
+    for layout in ("materialized", "paged"):
+        series = measured[layout]["pairs"]
+        for key in ("control", "candidate"):
+            cpu = median(item[key]["cpu_ns"] for item in series) / 1e6
+            assert round(cpu, 3) == measured[layout]["median_ms"][key]["cpu"]
+            print(f"{layout} {key} {cpu:.3f} ms")
+
+    encoded = load("30/encode_next/paired")
+    assert encoded["synthetic"] and sum(encoded["rows"].values()) == 42688
+    for label in ("inventory", "manifest"):
+        operation = encoded[label]
+        assert operation["calls"]["json"] > 0 and operation["calls"]["python_json"] == 0
+        for key in ("python", "rust"):
+            cpu = median(pair[key]["cpu_ns"] for pair in operation["samples"]) / 1e6
+            assert round(cpu, 3) == operation["median_cpu_ms"][key]
+            print(f"JSON {label} {key} {cpu:.3f} ms")
+
+    for plan in load("30/receipt_next/results")["plans"]:
+        for key, count in (("stage", 2), ("sign", 3)):
+            series = plan[key]
+            assert series["decision_and_hashes"][0] == "OK"
+            assert series["previous"]["passes"] == count and series["group"]["passes"] == 1
+            cpu = [
+                (Decimal(str(median(series[name]["cpu_us"]))) / 1000).quantize(
+                    Decimal("0.001"), rounding=ROUND_HALF_UP
+                )
+                for name in ("previous", "group")
+            ]
+            print(f"{plan['purpose']} {key} {cpu[0]:.3f} to {cpu[1]:.3f} ms")
 
 
 def check_comparisons():
@@ -265,4 +305,5 @@ if __name__ == "__main__":
         raise SystemExit("Run with Python assertions enabled")
     check_replay()
     check_display()
+    check_new_components()
     check_comparisons()

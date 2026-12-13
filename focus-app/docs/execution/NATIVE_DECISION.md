@@ -46,6 +46,10 @@ A [separate CLI measurement](../../evidence/30/staggered/README.md) on the new r
 
 The [benchmark integration tests](../../tests/native/test_benchmark_dispatch.py) force small inputs through both frame formats and reject unsupported protocol claims, inconsistent counts and corruption. A kernel returning `None` declines work. The Python reference handles that input. Frame corruption is fatal. Missing or incompatible wheels are reported by the worker. Frame calls alone never credit Rust with scheduling. For interrupted runs only completed progress checkpoints can be credited. The CLI worker drops the parent environment, so install the wheel into the interpreter used by the CLI. Keep live pipelines and web workers on their existing path.
 
+## Initial JSON encoding
+
+The [first-write trial](../../evidence/30/encode_next/README.md) uses the existing protocol-3 encoder inside an explicit native fixture benchmark. It is scoped to initial dense snapshot batches and scalar projection rows. The default and SQL workers use the reference. Unsupported values fall back to Python. Rebuilding the same source and checking the stored JSON use the reference encoder. New counters distinguish Rust JSON dispatch from Python fallback. Native encoding never by itself qualifies as native scheduling. The first full-density dated run predates this change.
+
 ## Reproduction
 
 From the application directory, in a disposable Python environment with the project dependencies, use a Rust toolchain with rustfmt and Clippy. Cache packages in a build environment. Run the Python fallback checks before installing the optional wheel.

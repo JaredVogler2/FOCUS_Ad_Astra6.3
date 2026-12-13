@@ -8,7 +8,7 @@ Only released jobs at the cut enter the inventory. The forecast can reserve work
 
 In this experiment the source provides every expected shortage date. The [staggered comparison](../staggered/README.md#both-plans-validated-on-50-aircraft) intentionally dropped five dates out of 34,394 at full density, leaving 11,892 jobs without a defensible forecast. The dated fixture keeps those five generated dates. It does not infer missing dates from later evidence. If a date is truly missing, preserve the unknown and fail the complete-forecast test.
 
-The [two-line test](../../../tests/integration/test_etrac_through_delivery.py) uses the same A → B → C template twice. Only one aircraft waits on the part. Both lines get named crews. Independent checks reject an early start. Exact customer/operator and minor model determine the daily economic proxy. When that pair lacks a price, use the flagged average of priced lines for the same minor model in the rate table. The price clock starts at local midnight following two full calendar days after planned CS744 unload. Multiply the exact daily rate by late minutes and divide by 1,440. Round only for display.
+The [two-line test](../../../tests/integration/test_etrac_through_delivery.py) uses the same A → B → C template twice. Only one aircraft waits on the part. Both lines get named crews. Independent checks reject an early start. Exact customer/operator and minor model determine the daily economic proxy. When that pair lacks a price, use the flagged average across priced operators for the same minor model in the rate table. The price clock starts at local midnight following two full calendar days after planned CS744 unload. Multiply the exact daily rate by late minutes and divide by 1,440. Round only for display.
 
 ## Reduced 50-aircraft study
 
@@ -22,6 +22,30 @@ The [file study](reduced.json) uses 64 baseline jobs and 40 possible repairs per
 The executable plan holds 492 jobs for parts and 249 for predecessors. The forecast projects 27 on-time and 23 late aircraft, 98,140 late minutes and **$4,614,845.50** of conditional cost. Both plans passed independent final validation with zero violations or required skips. There were no prior commitments on this first cut. This test covers released work, so it cannot anticipate a future defect.
 
 The [driver](reduced.py) took 82.946 s through local audit, including 58.445 s for generation, admission and replay. Peak RSS was 796,960 KiB. Rust handled 5,939 executable and 7,879 forecast start searches. The one-aircraft [Python control](1/python.md) placed all 4,688 released jobs conditionally. The [receipt audit](audit.py) recomputed 7,355 late minutes and $329,090.51. Both file controls were engineering runs with local edits. They stop before publication. The solver was off and improvement moves were disabled. Neither run establishes optimality.
+
+## Published 50-aircraft study
+
+The [SQL Server 2022 benchmark](pipeline/50/python.md) used the same reduced 3,040-job cut as the interactive forecast. The clean checkout at `fa4ae29` started from a populated synthetic upstream database. It exercised the actual query and retrieval path, separate worker identities, eligibility, assignment, validation, staging, signing, projection, retention, an authenticated reader and Chromium. The test first denied an anonymous read, then compared each of the 50 rendered rows to the accepted forecast. No Vercel site was involved in that measurement.
+
+| Seconds of elapsed time | Cold | Recovered | Warm |
+| --- | ---: | ---: | ---: |
+| From cutoff to authorized display | **288.217** | **343.077** | **307.940** |
+| Query and admit | 91.661 | 78.816 | 75.589 |
+| Both scheduling workers | 60.675 | 80.676 | 60.615 |
+| Both validation workers | 43.353 | 70.140 | 57.085 |
+| Stage and check stored plans | 56.785 | 64.298 | 76.446 |
+| Schedules as a fraction of elapsed time | 21.1% | 23.5% | 19.7% |
+
+Selected worker times exclude other steps. The first row includes them. The source worker peaked at 763 MiB, the scheduler at 417 MiB, the stager at 645 MiB and the browser service at 71 MiB. SQL Server and Chromium have their own processes. The upstream test fixture and disposable server were set up before the measured cut. The wall clock for SQL step logs and the synthetic shift date differ. The preserved `ACQUISITION_CLOCK_MISMATCH` flag means their absolute times cannot be subtracted. Cut, pull, acceptance and display share one monotonic timeline. On recovery the executable first pass took 19.085 s, over its 15 s budget share. No timing warning was discarded.
+
+The [audit](sql_audit.py) reconciles the [receipt](pipeline/50/python.json) against both decisions of the separate file study. Across three independently scoped cycles, all six decision hashes match their purpose, all 24 candidate, serialized, detached and readback proofs agree, and no violations or required skips were recorded. A total of 485 shortage rows created 496 job links affecting 492 distinct jobs. Both the 2,299 executable placements and the 3,040 conditional placements matched. Recovery resumed interrupted publication and same-key replay preserved evidence. Every executable plan froze 1,074 work units across 92 shift goals.
+
+The release window, process budgets and checks remain the same at higher density. These samples use **1.4%** of the jobs in the full-density cut. Scaling is nonlinear. These timings demonstrate publication, recovery and display at reduced volume only.
+
+```sh
+python -m evidence.30.dated.sql_audit evidence/30/dated/pipeline/50/python.json
+python -m pytest -q evidence/30/dated/test_sql_audit.py
+```
 
 ## Published one-aircraft control
 
@@ -40,6 +64,8 @@ On the cold run the two scheduling workers used 45.124 s combined (19.9% of elap
 ## Full density
 
 At [971.902 seconds from worker start](50/acquisition.json), including 19.814 s of synthetic generation, the worker at `9e36c37` was still persisting its first snapshot. More than 900 seconds had elapsed since the pull before either scheduler could start. The interim progress file includes timings only for completed stages. Native start search counts become available when scheduling runs.
+
+[Admission finished](50/admitted.json) in 1,256.334 s, including 394.197 s storing the snapshot. The [verified reconstruction](50/replay.json) added 624.913 s. Together they took 1,881.247 s from first pull before scheduling. The reconstructed input contained 214,697 open jobs on 50 aircraft, 467,005 phases and 956,932 edges. This file-based diagnostic runs alongside other trials. The timing predates the new encoding, sealed-source, scalar validation and publication changes.
 
 ## Reproduce
 

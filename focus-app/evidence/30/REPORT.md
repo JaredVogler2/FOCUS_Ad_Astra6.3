@@ -4,6 +4,12 @@
 
 The goal is 50 aircraft with all released work at each cut, from the earlier of first pull and cut to a verified, authorized display in 900 seconds. The scheduler starts once, 20 minutes before the shift. Preserve approved work, clock boundaries, unknown delivery outcomes, shared resources, qualifications and all independent checks.
 
+## Dated SQL fleet
+
+All three [reduced 50-aircraft cycles](dated/README.md#published-50-aircraft-study) delivered 50 verified manager rows within 900 seconds and before the simulated shift. All 3,040 jobs had priced conditional outcomes at aircraft level. The executable held 741 jobs. One first-pass warning and the separate SQL and simulated dates are recorded. The same timing target at full density remains unmet. The [full input](dated/50/replay.json) needed 1,256.334 s to promote and 624.913 s to reconstruct.
+
+The [initial JSON producer](encode_next/README.md), [single-source-revision read](ingest_next/README.md), [scalar manifest](manifest_next/README.md) and [publication proofs](receipt_next/README.md) have paired component trials and tests. Preserve all independent checks when measuring the combined path.
+
 ## Expected parts and release forecasts
 
 The [dated study](dated/README.md) requires all released jobs to receive a conditional placement, plus a finish and cost on each aircraft. It keeps actual receipt checks on the executable plan. The 50-aircraft reduced study forecast 3,040 jobs. The one-aircraft SQL trial passed cold, recovered and repeated manager display checks. The [public dashboard](https://focus-ad-astra.vercel.app/#forecast) is a separate synthetic export.

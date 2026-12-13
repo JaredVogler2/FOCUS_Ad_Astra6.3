@@ -10,6 +10,12 @@ same day in [`BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md`](BRIEF_ADDENDUM_2026-12-04
 
 Continue in [FOCUS Ad Astra 6.3](https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3) on `main`. The [working goals](GOALS.md), [report index](../reports/README.md) and [repository guide](../../../README.md) summarize the checkpoint. The original specification and application retain their relative paths. This remains an active build.
 
+### Published dated trial · December 13
+
+The [50-aircraft SQL study](../../evidence/30/dated/README.md#published-50-aircraft-study) matched the file study on all six decisions and 24 validation receipts. All 3,040 released jobs had forecasts and 741 executable holds remained. Manager displays took 288.217, 343.077 and 307.940 seconds. Recovery preserved 92 goals and 1,074 units. See [the timing panel](https://focus-ad-astra.vercel.app/#forecast) under **SQL timing & recovery**. The [full-volume cut](../../evidence/30/dated/50/replay.json) required 1,881.247 s just to promote and verify the source before scheduling.
+
+Separate trials cover [initial Rust writes](../../evidence/30/encode_next/README.md), [projection digests](../../evidence/30/manifest_next/README.md), [source metadata and readiness gaps](../../evidence/30/ingest_next/README.md) and [publication proof groups](../../evidence/30/receipt_next/README.md). Both original benchmarks started before these changes. Measure their effects on the same SQL workload before attributing any overall speed change.
+
 ### Dated forecasts and public design preview · December 13
 
 The [hosted synthetic dashboard](https://focus-ad-astra.vercel.app/#forecast) matched the sanitized export. Seven forecast widths and 98 role and layout combinations passed. [All 3,040 released jobs](../../evidence/30/dated/README.md) received conditional placements on 50 reduced-volume aircraft. The [SQL control](../../evidence/30/dated/pipeline/1/python.md) forecast all 4,688 jobs on one aircraft with cold, recovery and warm displays in 227.320, 330.579 and 273.210 s. It preserved the 555 frozen units and 12 goals. At full 50-aircraft density [input persistence alone had yet to finish](../../evidence/30/dated/50/acquisition.json) after the display deadline.

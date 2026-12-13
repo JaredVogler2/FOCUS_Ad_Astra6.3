@@ -6,16 +6,17 @@ import json
 from pathlib import Path
 
 if __package__:
-    from . import dated_data
+    from . import dated_data, trial_data
 else:
     import dated_data
+    import trial_data
 
 FLEET = '<script type="application/json" id="fleet-data">'
 
 
 def preview():
     source = dated_data.HTML.read_text(encoding="utf8")
-    if source != dated_data.render(source):
+    if source != dated_data.render(source) or source != trial_data.render(source):
         raise ValueError("STALE_FORECAST")
     prefix, rest = source.split(FLEET)
     raw, suffix = rest.split("</script>", 1)

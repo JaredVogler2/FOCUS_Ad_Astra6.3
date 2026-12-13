@@ -64,16 +64,19 @@ These trials used synthetic data, local SQL Server 2022, Python and authenticate
 
 | Workload | Cold | Recovery | Warm repeat |
 | --- | ---: | ---: | ---: |
+| [50 aircraft, 3,040 jobs with all eTRAC dates](focus-app/evidence/30/dated/README.md#published-50-aircraft-study) | 288.217 s | 343.077 s | 307.940 s |
 | [1 aircraft, 4,688 jobs with all eTRAC dates](focus-app/evidence/30/dated/README.md#published-one-aircraft-control) | 227.320 s | 330.579 s | 273.210 s |
 | [50 aircraft, 5,000 jobs total](focus-app/evidence/26/fleet/README.md) | 243.041 s | 203.609 s | — |
 | [1 aircraft, 4,688 released jobs](focus-app/evidence/30/staggered/pipeline/1/python.md) | 289.679 s | 291.434 s | 367.088 s |
 | [1 aircraft, 7,500 lifetime jobs](focus-app/evidence/30/REPORT.md#one-aircraft-at-full-density) | 279.993 s | 276.926 s | 279.831 s |
 
-The reduced fleet test put **100 jobs on each aircraft**. A manager saw all 50 lines. The lead saw 24 dispatchable assignments and 12 held with reasons. The one-aircraft released test placed 442 jobs, with 891 waiting for parts and 3,355 waiting for predecessors. Its forecast placed all 4,688 conditionally. Treating those as dispatchable would overstate capacity.
+The earlier 5,000-job test put **100 jobs on each aircraft**. A manager saw all 50 lines. The lead saw 24 dispatchable assignments and 12 held with reasons. The one-aircraft released test placed 442 jobs, with 891 waiting for parts and 3,355 waiting for predecessors. Its forecast placed all 4,688 conditionally. Treating those as dispatchable would overstate capacity.
 
 In the [released-work SQL runs](focus-app/evidence/30/staggered/README.md#how-much-elapsed-time-did-scheduling-use), the two scheduling workers used **16.8%–22.6%** of elapsed time. In the cold run, scheduling took 56.371 s, independent validation 61.498 s and staging with readback 62.803 s. The shares at 50-aircraft density remain unknown.
 
 **With all eTRAC dates supplied**, the one-aircraft control forecast all 4,688 released jobs. Each SQL sample froze 555 units against 12 shift goals. The first sample spent 45.124 s in the two scheduler processes, 46.302 s acquiring inputs, 47.098 s validating and 53.233 s staging and checking stored data. A warm forecast exceeded its first-pass budget share. The accepted executable retained 4,246 holds. All three authenticated views were ready by the simulated shift start.
+
+**The dated 50-aircraft SQL test** matched the [independently audited file decisions](focus-app/evidence/30/dated/README.md#published-50-aircraft-study) and all 24 validation records. It froze 1,074 work units in 92 shift goals each time. Managers saw all 50 lines before the simulated shift. Together, the two scheduling workers used 19.7%–23.5% of elapsed time. The executable first pass exceeded its budget share on recovery. SQL logged real dates while the simulation tracked elapsed time from the synthetic cutoff. These runs use only 1.4% of full released volume.
 
 ### Where the full fleet spent time
 
@@ -108,7 +111,7 @@ Parts blocked 31,090 executable jobs directly. Predecessors held up 113,464 othe
 
 The forecast added **1,908.443 seconds** including independent validation. It was the longest planning step. Rust performed another 628,765 start searches. Both plans exceeded the configured 30-second first-pass budget. These tests used zero improvement moves and establish no optimality guarantee.
 
-**Next measurement.** Time page preparation, writes, synchronization and verification separately on the same released cut. The [28-page trial](focus-app/evidence/30/page_speed/README.md) reduced median writer preparation CPU from 105.970 to 82.938 ms on a fleet sample. It excluded disk writes. Profile the two forecast passes separately as well. Preserve every row, hash and independent check. Then repeat the 50-aircraft SQL test at released-work density through authenticated display, including recovery. A faster scheduler alone cannot bring the measured input path under 900 seconds.
+**Follow-up measurements.** The [dated full-density input](focus-app/evidence/30/dated/README.md#full-density) took 1,881.247 s including independent reconstruction. This run predates the component changes below. The [28-page trial](focus-app/evidence/30/page_speed/README.md) reduced median writer preparation CPU from 105.970 to 82.938 ms on a fleet sample. It excluded disk writes. The earlier incomplete forecast spent 758.936 s on the neutral order and 839.693 s on economic reordering, including their checks. Preserve every row, hash and independent check. Then repeat the 50-aircraft SQL test at released-work density through authenticated display, including recovery. A faster scheduler alone cannot bring the measured input path under 900 seconds.
 
 ### Optimizations and measured effects
 
@@ -123,6 +126,11 @@ The comparisons below use matching inputs within each row. Wall time measures el
 | [Bind validated values directly and hash in schema order](focus-app/evidence/30/projection/README.md) | 9,338 rows, combined median CPU | 420.031 → 295.823 ms | Same manifest and readback hashes using a simulated database cursor. |
 | [Reuse digest dictionaries across snapshot blocks](focus-app/evidence/30/snapshot50/README.md) | 375,000 jobs, encoded bytes | 576,974,888 → 393,077,416 | All 47 blocks round-tripped below the 512 MiB limit, with the same logical SHA-256. |
 | [Specialize decoding of typed batches](focus-app/evidence/30/staging50/README.md#specialized-typed-reader) | Same 47 blocks, time to reconstruct objects | 1,054.691 → 670.634 s | Both hashes and all collection counts matched. Still above the 120 s staging allowance. |
+| [Read a sealed revision once per fixture rebuild](focus-app/evidence/30/ingest_next/README.md) | 46 datasets, median CPU through input readback | 2,014.389 → 1,254.952 ms | Same source, restored settings and rebuilt snapshot. |
+| [Detach scalar gap records directly](focus-app/evidence/30/ingest_next/README.md) | First write of 30,733 readiness gaps, median CPU | 608.668 → 361.878 ms | Same bytes in 266 files, including the current revision. |
+| [Reuse unchanged validated fields](focus-app/evidence/30/manifest_next/README.md) | 42,688 rows, median CPU for in-memory and stored-page manifests | 734.873 → 654.574 ms and 1,563.132 → 1,432.747 ms | All 40 manifests matched, including type and ordering checks. |
+| [Encode first-write JSON in Rust](focus-app/evidence/30/encode_next/README.md) | 64 batches and 42,688 scalar rows, median CPU | 271.915 → 209.938 ms and 622.072 → 477.079 ms | Identical inventory and manifests. Independent JSON readback stays in Python. |
+| [Reuse the same candidate hash across adjacent proofs](focus-app/evidence/30/receipt_next/README.md) | 860 jobs, combined stager and signer hash passes across both plans | 10 → 4 | Same receipt IDs, decisions and corrupt-input rejections. Each worker starts fresh. |
 | [Sync private page names together](focus-app/evidence/30/storage_next/README.md) | 56 pages, median persistence wall time in two trials | 139.006 → 83.169 ms and 147.115 → 81.325 ms | Identical files in all 16 pairs. Whole-transaction times were mixed. |
 | [Count available crew with minute masks](focus-app/evidence/30/solve_next/README.md) | 15,000 jobs, one elapsed observation per variant with validation | Executable 26.337 → 28.934 s, forecast 65.847 → 53.587 s | Both decisions and full proofs matched. Some overloaded bookings slowed down. |
 | [Skip closed shifts with binary search](focus-app/evidence/30/staggered/README.md#scheduling-checks) | 12,000 lookups on 120-day calendars, median CPU | 110.830 → 74.849 ms | Same search results with a test booking callback. |
@@ -163,7 +171,7 @@ A separate sequence of [1,000 mixed queries](focus-app/docs/execution/dashboard/
 
 ### Test limits and reproduction
 
-- [Python remains the reference](focus-app/docs/execution/NATIVE_DECISION.md). Optional Rust handles single-role start searches and dictionary encoding and reconstruction in synthetic benchmarks. Python retains crew selection, booking and independent validation. On [one aircraft with released work](focus-app/evidence/30/staggered/README.md#scheduling-checks), both engines agreed on decisions. Python took 74.229 s and the native trial 139.568 s under different concurrent loads. A fleet speedup from Rust is unproven.
+- [Python remains the reference](focus-app/docs/execution/NATIVE_DECISION.md). Optional Rust handles initial fixture JSON, single-role start searches and dictionary encoding and reconstruction in synthetic benchmarks. Python retains crew selection, booking and independent validation. On [one aircraft with released work](focus-app/evidence/30/staggered/README.md#scheduling-checks), both engines agreed on decisions. Python took 74.229 s and the native trial 139.568 s under different concurrent loads. A fleet speedup from Rust is unproven.
 - The recent trials used a shared Linux host with four virtual CPUs, 16 GiB RAM and CPython 3.12.14. The released-work SQL test used a monotonic clock because real SQL timestamps differed from the synthetic shift clock. It disabled optional solver search and improvement moves and recorded cost-steering and forecast-budget warnings. These trials establish neither optimal cost nor production latency.
 - [Check the saved results and repeat the tests](focus-app/README.md#technical-optimization-and-performance). See [full benchmark history](focus-app/evidence/30/REPORT.md), [detailed timing and memory limits](focus-app/docs/execution/PERFORMANCE.md) and the [GitLab data path](focus-app/docs/execution/GITLAB_DATA_PIPELINE.md) for the planned workplace trial.
 

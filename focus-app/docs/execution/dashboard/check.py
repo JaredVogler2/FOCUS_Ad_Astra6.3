@@ -351,6 +351,14 @@ def check_dated(page, screenshots):
             expect(page.locator("#view")).to_contain_text(text)
         if screenshots and width in (1440, 390):
             page.screenshot(path=screenshots / f"dated-{width}.png")
+        click(page, "trial-time")
+        clock = page.locator("dialog")
+        for text in ("288.217 s", "343.077 s", "307.940 s", "1,074", "92 shift goals"):
+            expect(clock).to_contain_text(text)
+        assert clock.evaluate("el=>el.scrollWidth<=el.clientWidth")
+        if screenshots and width in (1440, 390):
+            page.screenshot(path=screenshots / f"trial-{width}.png")
+        page.keyboard.press("Escape")
     page.locator("#dated-filter").select_option("late")
     expect(page.locator("[data-act=dated-line]")).to_have_count(23)
     page.locator("#dated-filter").select_option("ontime")

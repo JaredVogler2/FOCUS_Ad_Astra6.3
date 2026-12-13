@@ -284,12 +284,15 @@ The [dated benchmark](evidence/30/dated/README.md) requires a conditional placem
 
 The [published one-aircraft trial](evidence/30/dated/README.md#published-one-aircraft-control) reached the authorized browser in 227.320, 330.579 and 273.210 seconds. Scheduling accounted for 19.9% of the first run. The [private snapshot trial](evidence/30/storage_next/README.md) reduced local page persistence time 40–45%. The [crew search comparison](evidence/30/solve_next/README.md) improved forecast time with a slower executable sample. Neither comparison measures a full-fleet SQL speedup.
 
+For the [3,040-job end-to-end test](evidence/30/dated/README.md#published-50-aircraft-study), open [the forecast](https://focus-ad-astra.vercel.app/#forecast) and select **SQL timing & recovery**. It shows three verified displays in 288.217, 343.077 and 307.940 seconds. The manager saw all 50 aircraft. The forecast covered 3,040 jobs and the executable plan kept 741 holds. Full density took [1,881.247 s to prepare inputs alone](evidence/30/dated/50/replay.json).
+
 ### Check the recorded results locally
 
 After [installing the project](#install-from-this-directory), use the activated CPython 3.12 environment in `focus-app/`. These checks read only synthetic evidence. They require no database, Rust build, browser or workplace credentials.
 
 ```sh
 python -m evidence.30.check_performance
+python -m evidence.30.dated.sql_audit evidence/30/dated/pipeline/50/python.json
 python -m evidence.20.pull.verify
 python -m evidence.22.range.trial --check
 python -m evidence.26.fleet.compare evidence/26/fleet/results

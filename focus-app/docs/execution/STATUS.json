@@ -6805,10 +6805,14 @@
         "docs/execution/dashboard/check.py",
         "docs/execution/dashboard/dated.png",
         "docs/execution/dashboard/dated_data.py",
+        "docs/execution/dashboard/full_data.py",
         "docs/execution/dashboard/hosted-browser.json",
         "docs/execution/dashboard/hosted.py",
         "docs/execution/dashboard/index.html",
         "docs/execution/dashboard/test_dated_data.py",
+        "docs/execution/dashboard/test_full_data.py",
+        "docs/execution/dashboard/timing.png",
+        "docs/execution/dashboard/trial_data.py",
         "docs/reports/README.md",
         "evidence/30/",
         "evidence/30/REPORT.md",
@@ -6831,13 +6835,19 @@
         "evidence/30/dated/1/python.json",
         "evidence/30/dated/1/python.md",
         "evidence/30/dated/50/acquisition.json",
+        "evidence/30/dated/50/admitted.json",
+        "evidence/30/dated/50/replay.json",
         "evidence/30/dated/README.md",
         "evidence/30/dated/audit.py",
         "evidence/30/dated/pipeline/1/python.json",
         "evidence/30/dated/pipeline/1/python.md",
+        "evidence/30/dated/pipeline/50/python.json",
+        "evidence/30/dated/pipeline/50/python.md",
         "evidence/30/dated/reduced.json",
         "evidence/30/dated/reduced.py",
+        "evidence/30/dated/sql_audit.py",
         "evidence/30/dated/test_audit.py",
+        "evidence/30/dated/test_sql_audit.py",
         "evidence/30/decoder/README.md",
         "evidence/30/decoder/decoder50.py",
         "evidence/30/decoder/executable50.jsonl",
@@ -6846,6 +6856,9 @@
         "evidence/30/decoder/neutral50.jsonl",
         "evidence/30/decoder/one.jsonl",
         "evidence/30/decoder/start50.jsonl",
+        "evidence/30/encode_next/README.md",
+        "evidence/30/encode_next/compare.py",
+        "evidence/30/encode_next/paired.json",
         "evidence/30/exact/README.md",
         "evidence/30/exact/compare.py",
         "evidence/30/exact2/README.md",
@@ -6869,6 +6882,14 @@
         "evidence/30/hydration/README.md",
         "evidence/30/hydration/compare.py",
         "evidence/30/hydration/results.json",
+        "evidence/30/ingest_next/README.md",
+        "evidence/30/ingest_next/compare.py",
+        "evidence/30/ingest_next/compare_gaps.py",
+        "evidence/30/ingest_next/gaps.json",
+        "evidence/30/ingest_next/results.json",
+        "evidence/30/manifest_next/README.md",
+        "evidence/30/manifest_next/compare.py",
+        "evidence/30/manifest_next/paired.json",
         "evidence/30/mixed_shift/README.md",
         "evidence/30/mixed_shift/compare.py",
         "evidence/30/mixed_shift/results.json",
@@ -6927,6 +6948,9 @@
         "evidence/30/readme/python.json",
         "evidence/30/readme/python.md",
         "evidence/30/readme/range.json",
+        "evidence/30/receipt_next/README.md",
+        "evidence/30/receipt_next/compare.py",
+        "evidence/30/receipt_next/results.json",
         "evidence/30/restore/README.md",
         "evidence/30/restore/compare.py",
         "evidence/30/restore/fleet.json",
@@ -7084,6 +7108,7 @@
         "focus/pipeline_source.py",
         "focus/plan_wire.py",
         "focus/publication/serializer.py",
+        "focus/publication/service.py",
         "focus/sim/db.py",
         "focus/sim/engine.py",
         "focus/sim/execute.py",
@@ -7175,6 +7200,7 @@
         "tests/native/test_codec.py",
         "tests/native/test_fallback.py",
         "tests/native/test_frames.py",
+        "tests/native/test_initial_encoding.py",
         "tests/native/test_ledger.py",
         "tests/native/test_sweep.py",
         "tests/native/test_sweep_trial.py",
@@ -7203,9 +7229,11 @@
         "tests/unit/test_exact_placement_reuse.py",
         "tests/unit/test_exact_shortcuts.py",
         "tests/unit/test_fixture_decode.py",
+        "tests/unit/test_fixture_gap_wire.py",
         "tests/unit/test_fixture_gzip.py",
         "tests/unit/test_fixture_page_speed.py",
         "tests/unit/test_fixture_page_staging.py",
+        "tests/unit/test_fixture_rebuild.py",
         "tests/unit/test_fixture_seal.py",
         "tests/unit/test_floor_experiment.py",
         "tests/unit/test_floor_releases.py",
@@ -7224,8 +7252,10 @@
         "tests/unit/test_projection_memory.py",
         "tests/unit/test_projection_reasons.py",
         "tests/unit/test_projection_rehearsal.py",
+        "tests/unit/test_publication_receipt_group.py",
         "tests/unit/test_quality_exact.py",
         "tests/unit/test_saturated_slots.py",
+        "tests/unit/test_scalar_manifest.py",
         "tests/unit/test_shared_digests.py",
         "tests/unit/test_shift_floor_seek.py",
         "tests/unit/test_slot_empty_sweep.py",
@@ -7889,6 +7919,48 @@
           "observed": "15,000 dispositions per plan with identical decisions and proofs. Forecast faster, executable slower in a single pair.",
           "evidence": "evidence/30/solve_next/README.md",
           "pass": true
+        },
+        {
+          "case": "Reduced 50-aircraft dated pipeline",
+          "expected": "Three authorized manager displays, verified costs, all released jobs, replay unchanged.",
+          "observed": "288.217, 343.077 and 307.940 s. All 3,040 jobs forecast. Executable 2,299 with 741 held. 24 validation receipts, zero violations or required skips. SQL and fixture clocks differ, recovery exceeded first-pass share. All displays on time.",
+          "evidence": "evidence/30/dated/pipeline/50/python.json",
+          "pass": true
+        },
+        {
+          "case": "Released density timing",
+          "expected": "Rebuild 50 lines and deliver the authorized display in 900 s.",
+          "observed": "Input verified for 214,697 jobs, 467,005 phases and 956,932 edges. Input alone 1,881.247 s.",
+          "evidence": "evidence/30/dated/50/replay.json",
+          "pass": false
+        },
+        {
+          "case": "Scoped input read and gap storage",
+          "expected": "Match source metadata, bytes and replay with lower CPU.",
+          "observed": "132 tests. Median CPU down 37.7% on readback and 40.5% for gap write, one synthetic line.",
+          "evidence": "evidence/30/ingest_next/README.md",
+          "pass": true
+        },
+        {
+          "case": "Scalar manifests and initial encoder",
+          "expected": "Keep ordered values and normalized row hashes exact.",
+          "observed": "115 scalar checks. All 40 reference manifests matched. Native trial suite passed 254 checks, 22.8% and 23.3% lower median CPU on typed groups and initial scalar manifest.",
+          "evidence": "evidence/30/encode_next/README.md",
+          "pass": true
+        },
+        {
+          "case": "Publication evidence",
+          "expected": "Require each receipt independently, avoid recomputing immutable hashes within a worker.",
+          "observed": "10 to 4 hash passes in the measured groups. 123 publication and rejection checks passed.",
+          "evidence": "evidence/30/receipt_next/README.md",
+          "pass": true
+        },
+        {
+          "case": "Public SQL timing panel",
+          "expected": "Match the audited three-sample display clocks without a backend.",
+          "observed": "Public HTML SHA matched the export and Chromium opened the forecast, trial panel, filters and trace at 7 widths.",
+          "evidence": "docs/execution/dashboard/timing.png",
+          "pass": true
         }
       ],
       "commands": [
@@ -8363,25 +8435,61 @@
         {
           "cmd": "python -m evidence.30.check_performance",
           "exit": 0
+        },
+        {
+          "cmd": "python -m focus.cli benchmark --suite pipeline --workload dated-demo --sizes 50 --engine python --solver off --max-moves 0 --runtime-limit 2400 --out /tmp/demosql31",
+          "exit": 0
+        },
+        {
+          "cmd": "FOCUS_SQL_BENCHMARK_RECEIPT=/tmp/demosql31/50/python.json python -m pytest -q tests/bench/test_pipeline_suite.py::test_window_measured_to_finalize",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.30.dated.sql_audit evidence/30/dated/pipeline/50/python.json",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q docs/execution/dashboard evidence/30/dated",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.30.encode_next.compare",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.30.check_performance",
+          "exit": 0
+        },
+        {
+          "cmd": "python docs/execution/dashboard/trial_data.py --embed",
+          "exit": 0
+        },
+        {
+          "cmd": "python docs/execution/dashboard/check.py --hosted /tmp/demo31-site/index.html",
+          "exit": 0
         }
       ],
       "evidence": [
         "docs/execution/dashboard/hosted-browser.json",
         "docs/execution/dashboard/ranges/results.json",
+        "docs/execution/dashboard/timing.png",
         "evidence/30/REPORT.md",
         "evidence/30/admission/",
         "evidence/30/artifact/",
         "evidence/30/blocks/",
         "evidence/30/chunks/",
         "evidence/30/dated/50/acquisition.json",
+        "evidence/30/dated/50/replay.json",
         "evidence/30/dated/README.md",
         "evidence/30/dated/pipeline/1/python.json",
+        "evidence/30/dated/pipeline/50/python.json",
         "evidence/30/dated/reduced.json",
         "evidence/30/decoder/",
         "evidence/30/decoder/executable50.jsonl",
         "evidence/30/decoder/forecast-economic50.jsonl",
         "evidence/30/decoder/forecast-neutral50.jsonl",
         "evidence/30/decoder/neutral50.jsonl",
+        "evidence/30/encode_next/README.md",
         "evidence/30/exact/",
         "evidence/30/exact3/",
         "evidence/30/fixture_decode/",
@@ -8390,6 +8498,8 @@
         "evidence/30/graph/",
         "evidence/30/gzip/",
         "evidence/30/hydration/",
+        "evidence/30/ingest_next/README.md",
+        "evidence/30/manifest_next/README.md",
         "evidence/30/mixed_shift/",
         "evidence/30/native/",
         "evidence/30/native/PLANS.md",
@@ -8414,6 +8524,7 @@
         "evidence/30/quality/",
         "evidence/30/reader_speed/",
         "evidence/30/readme/",
+        "evidence/30/receipt_next/README.md",
         "evidence/30/restore/",
         "evidence/30/restore/fleet.json",
         "evidence/30/reuse/",
