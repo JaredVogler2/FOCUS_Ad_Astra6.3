@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable, Mapping
-from contextlib import ExitStack
+from contextlib import ExitStack, nullcontext
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 from pathlib import Path
 from time import perf_counter_ns
 
+from focus import frame_kernel
 from focus.calendar import site_timezone
 from focus.clock import FIXTURE_CLOCK
 from focus.codec import canonical_bytes, content_sha256, strict_loads
@@ -567,7 +568,15 @@ def _admit_and_publish(handle, stage, request):
         raise AdmissionError("CENSUS_NOT_RECONCILED")
     elapsed("admission")
     # Do not seal a cut the target snapshot repository cannot persist.
-    snapshot = build_snapshot(admission, max_bytes=deps.snapshots.limit)
+    # Scope the optional encoder to initial fixture output only. Neither
+    # storage readback nor independent reconstruction can use a producer here.
+    writer = (
+        frame_kernel.initial_writer
+        if not sealed and run.mode == "FIXTURE" and isinstance(repo.store, FixtureStore)
+        else nullcontext
+    )
+    with writer():
+        snapshot = build_snapshot(admission, max_bytes=deps.snapshots.limit)
     elapsed("snapshot")
     if not sealed:
         skew, header = _manifest_header(handle, stage, journal, admission, snapshot)
@@ -575,7 +584,8 @@ def _admit_and_publish(handle, stage, request):
     # Do not hold per-row capture dictionaries alongside all projected rows.
     del journal, captures, ctx, admission
     rows = projection_rows(snapshot)
-    projections = projection_manifest(rows)
+    with writer():
+        projections = projection_manifest(rows)
     elapsed("projection_rows")
     if sealed:
         if (

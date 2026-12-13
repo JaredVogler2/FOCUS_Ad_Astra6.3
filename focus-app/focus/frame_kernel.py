@@ -8,10 +8,54 @@ from collections import Counter
 from contextlib import contextmanager
 from contextvars import ContextVar
 
-from focus.codec import CodecError
+from focus.codec import CodecError, encode_plain
 
 _ACTIVE = ContextVar("frame_trial", default=None)
 _INVALID = "SNAPSHOT_REBUILD_MISMATCH"
+_WRITER = ContextVar("initial_fixture_encoder", default=None)
+
+
+@contextmanager
+def initial_writer():
+    """Only for the first write. Independent replay and stored reads use Python."""
+    trial = _ACTIVE.get()
+    fn = getattr(trial.kernel, "canonical_bytes", None) if trial is not None else None
+    if not callable(fn):
+        yield
+        return
+    calls = trial.calls
+    calls.setdefault("json", 0)
+    calls.setdefault("python_json", 0)
+
+    def encode(value):
+        # Receives only normalized, bounded lists, mappings and tuples. Fallback
+        # keeps the reference errors for unsupported integers and Unicode.
+        try:
+            raw = fn(value)
+        except (TypeError, RuntimeError, ValueError, OverflowError):
+            raise CodecError("NATIVE_FRAME_ERROR") from None
+        if raw is None:
+            calls["python_json"] += 1
+            return encode_plain(value)
+        if type(raw) is not bytes or not raw or len(raw) > 8 << 20:
+            raise CodecError(_INVALID)
+        if type(value) is dict:
+            if raw[0] != 123 or raw[-1] != 125:
+                raise CodecError(_INVALID)
+        elif raw[0] != 91 or raw[-1] != 93:
+            raise CodecError(_INVALID)
+        calls["json"] += 1
+        return raw
+
+    token = _WRITER.set(encode)
+    try:
+        yield
+    finally:
+        _WRITER.reset(token)
+
+
+def writer():
+    return _WRITER.get() or encode_plain
 
 
 class _Trial:

@@ -20,6 +20,7 @@ from operator import itemgetter
 from pathlib import Path
 from uuid import UUID
 
+from focus import frame_kernel
 from focus.codec import _plain, canonical_bytes, content_sha256, encode_plain, require_hashes
 from focus.data.fixture_pages import SnapshotPages
 from focus.data.sql import SqlCatalog, SqlError, _converter, bulk_insert
@@ -670,6 +671,7 @@ def _scalar_digest(table, records, snapshot_id, digest):
     width = len(names)
     read = itemgetter(*names)
     typed_key = _manifest_layout(table)[2]
+    encode = frame_kernel.writer()
     prior = previous_key = None
     for row in records:
         if type(row) is dict and len(row) == width:
@@ -697,7 +699,7 @@ def _scalar_digest(table, records, snapshot_id, digest):
         if previous_key is not None and key <= previous_key:
             raise SqlError("DUPLICATE_PROJECTION_KEY")
         previous_key = key
-        digest.update(encode_plain(values))
+        digest.update(encode(values))
         digest.update(b"\n")
 
 

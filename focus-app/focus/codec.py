@@ -199,7 +199,7 @@ class _Rows:
         self.items = items
 
 
-def canonical_chunks(obj: Any, batch: int = 256) -> Iterator[bytes]:
+def canonical_chunks(obj: Any, batch: int = 256, *, _encode_group=encode_plain) -> Iterator[bytes]:
     """Yield the same UTF-8 bytes as canonical_bytes in bounded groups of records.
 
     A group has at most ``batch`` rows and a second limit on nested fields.
@@ -335,7 +335,7 @@ def canonical_chunks(obj: Any, batch: int = 256) -> Iterator[bytes]:
             if len(group) == batch or split and group:
                 if not first:
                     yield b","
-                yield _ENCODER.encode(group)[1:-1].encode("utf-8")
+                yield _encode_group(group)[1:-1]
                 first = False
                 group.clear()
                 remaining = limit
@@ -350,7 +350,7 @@ def canonical_chunks(obj: Any, batch: int = 256) -> Iterator[bytes]:
         if group:
             if not first:
                 yield b","
-            yield _ENCODER.encode(group)[1:-1].encode("utf-8")
+            yield _encode_group(group)[1:-1]
         yield b"}" if mapping else b"]"
 
     try:

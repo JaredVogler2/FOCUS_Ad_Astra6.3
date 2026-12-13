@@ -71,7 +71,10 @@ def _require(condition):
 
 def _parts(value, *, shared=False):
     yield from framed_parts(
-        canonical_chunks(value), SHARED_START if shared else START, _BLOCK, shared=shared
+        canonical_chunks(value, _encode_group=frame_kernel.writer()),
+        SHARED_START if shared else START,
+        _BLOCK,
+        shared=shared,
     )
 
 

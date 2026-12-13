@@ -134,7 +134,8 @@ def _acceleration(doc):
         return
     _require(doc["suite"] != "pipeline" and engine["requested"] == "native")
     frames, sweeps = (doc["acceleration"][k] for k in ("frames", "sweeps"))
-    _require(frames.keys() == {"encode", "restore", "python_encode", "python_restore"})
+    basic = {"encode", "restore", "python_encode", "python_restore"}
+    _require(frames.keys() in (basic, basic | {"json", "python_json"}))
     _require(all(_integer(n) for n in frames.values()) and sweeps.keys() == set(PURPOSES))
     used = False
     for purpose, counts in sweeps.items():
@@ -150,7 +151,7 @@ def _acceleration(doc):
         used |= observed
     _require((engine["used"] == "native") == used)
     if engine["reason"] == "NATIVE_PROTOCOL_MISMATCH":
-        _require(not (frames["encode"] or frames["restore"]))
+        _require(not (frames["encode"] or frames["restore"] or frames.get("json")))
 
 
 def _run_details(doc):
@@ -374,7 +375,7 @@ def _engine_signature(doc):
     frames = doc.get("acceleration", {}).get("frames", {})
     return (
         [(x.get("used"), x.get("protocol")) for x in engines],
-        tuple(bool(frames.get(k)) for k in ("encode", "restore")),
+        tuple(bool(frames.get(k)) for k in ("encode", "restore", "json")),
     )
 
 
@@ -514,6 +515,12 @@ def _report(doc):
         for purpose, counts in trial["sweeps"].items():
             lines.append(f"- {purpose} used {counts.get('rust', 0)} Rust start-time sweeps.")
         frames = trial["frames"]
+        if "json" in frames:
+            lines.append(
+                f"- Initial snapshot batches and scalar projection rows used "
+                f"{frames['json']} Rust encodings and {frames['python_json']} Python fallbacks. "
+                "Independent JSON checks used Python."
+            )
         lines.append(
             f"- Rust packed {frames['encode']} dictionaries and restored {frames['restore']}. "
             "Python handled crew selection, booking and independent validation."
