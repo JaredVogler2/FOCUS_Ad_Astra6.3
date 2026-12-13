@@ -6801,6 +6801,9 @@
         "docs/reports/README.md",
         "evidence/30/",
         "evidence/30/REPORT.md",
+        "evidence/30/admission/README.md",
+        "evidence/30/admission/compare.py",
+        "evidence/30/admission/results.json",
         "evidence/30/artifact/README.md",
         "evidence/30/artifact/forecast.json",
         "evidence/30/artifact/profile.py",
@@ -6815,6 +6818,7 @@
         "evidence/30/chunks/results.json",
         "evidence/30/decoder/README.md",
         "evidence/30/decoder/decoder50.py",
+        "evidence/30/decoder/executable50.jsonl",
         "evidence/30/decoder/neutral50.jsonl",
         "evidence/30/decoder/one.jsonl",
         "evidence/30/decoder/start50.jsonl",
@@ -6876,6 +6880,7 @@
         "evidence/30/staging50/README.md",
         "evidence/30/staging50/before.jsonl",
         "evidence/30/staging50/ownerV350.py",
+        "evidence/30/staging50/specialized.jsonl",
         "evidence/30/staging50/typed50.py",
         "evidence/30/staging50/verified.jsonl",
         "evidence/30/template/100/python-solver.json",
@@ -6909,14 +6914,18 @@
         "focus/data/fullscale_fixture.py",
         "focus/data/graph_cli.py",
         "focus/data/graph_projection.py",
+        "focus/data/graph_rules.py",
         "focus/data/payloads.py",
         "focus/data/performance_obligations.py",
         "focus/data/phase_projection.py",
         "focus/data/plan_store.py",
         "focus/data/projections.py",
+        "focus/data/qualifications.py",
+        "focus/data/readiness.py",
         "focus/data/snapshot_builder.py",
         "focus/data/snapshot_store.py",
         "focus/data/source_values.py",
+        "focus/data/sourcetime.py",
         "focus/data/sql.py",
         "focus/data/staging_snapshot.py",
         "focus/data/typed_batches.py",
@@ -7012,6 +7021,7 @@
         "tests/simulation_fixtures.py",
         "tests/ui/test_simulation.py",
         "tests/unit/test_admission_readback.py",
+        "tests/unit/test_admission_reuse.py",
         "tests/unit/test_block_integrity.py",
         "tests/unit/test_budget_study.py",
         "tests/unit/test_cli_contract.py",
@@ -7291,6 +7301,41 @@
           "observed": "PATH and FINAL valid. Framed forecast candidate and publication retained exact logical bytes in isolated trial",
           "evidence": "evidence/30/artifact/README.md",
           "pass": true
+        },
+        {
+          "case": "Full-density executable through independent FINAL before sealing",
+          "expected": "Complete inventory, no violations or required skips",
+          "observed": "375000 dispositions, 122899 segments, 2835 named crew, 0 violations, 0 skips. No incumbent or tool source.",
+          "evidence": "evidence/30/decoder/executable50.jsonl",
+          "pass": true
+        },
+        {
+          "case": "Full-density executable timing",
+          "expected": "420 seconds including load, 60 seconds FINAL and 900 seconds to display",
+          "observed": "1614.448 engine seconds, 62.349 FINAL, 2485.968 from first pull to FINAL without sealed load, publication or display",
+          "evidence": "evidence/30/decoder/README.md",
+          "pass": false
+        },
+        {
+          "case": "Specialized typed staging read",
+          "expected": "All typed counts and hashes preserved under 4 GiB",
+          "observed": "Match d77b36b at 3251344 KiB peak RSS",
+          "evidence": "evidence/30/staging50/specialized.jsonl",
+          "pass": true
+        },
+        {
+          "case": "Specialized staging timing",
+          "expected": "120 seconds for staging and readback",
+          "observed": "670.634 seconds hydration alone",
+          "evidence": "evidence/30/staging50/README.md",
+          "pass": false
+        },
+        {
+          "case": "Time conversion and dependency propagation",
+          "expected": "Same synthetic admission, counts and snapshot",
+          "observed": "158 tests, unchanged on 7500 jobs, CPU median 5.205 to 4.780 seconds",
+          "evidence": "evidence/30/admission/README.md",
+          "pass": true
         }
       ],
       "commands": [
@@ -7493,14 +7538,28 @@
         {
           "cmd": "ruff check . && ruff format --check focus tools tests && python tools/check_imports.py",
           "exit": 0
+        },
+        {
+          "cmd": "ulimit -v 4194304 && PYTHONPATH=. python -B evidence/30/staging50/typed50.py /tmp/ownerV350.wire (aa2143e)",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/unit/test_admission_reuse.py tests/unit/test_{admission_readback,readiness,sourcetime,qualifications,graph_rules,graph_topology,propagation,freshness}.py tests/integration/test_quality_admission.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -B evidence/30/admission/compare.py compare",
+          "exit": 0
         }
       ],
       "evidence": [
         "evidence/30/REPORT.md",
+        "evidence/30/admission/",
         "evidence/30/artifact/",
         "evidence/30/blocks/",
         "evidence/30/chunks/",
         "evidence/30/decoder/",
+        "evidence/30/decoder/executable50.jsonl",
         "evidence/30/decoder/neutral50.jsonl",
         "evidence/30/exact/",
         "evidence/30/exact3/",
@@ -7526,6 +7585,7 @@
         "evidence/30/snapshot50/typed30paths.json",
         "evidence/30/sql-1.json",
         "evidence/30/staging50/",
+        "evidence/30/staging50/specialized.jsonl",
         "evidence/30/staging50/verified.jsonl",
         "evidence/30/template/",
         "evidence/30/template/51/"

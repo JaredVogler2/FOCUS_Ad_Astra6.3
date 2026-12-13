@@ -12,6 +12,10 @@ Continue in [FOCUS Ad Astra 6.3](https://github.com/JaredVogler2/FOCUS_Ad_Astra6
 
 ### Stage 30 in progress on December 13
 
+[Admission measurements](../../evidence/30/admission/README.md) now cover bounded reuse of exact source timestamps, qualification clock policy and dependency state. All 158 focused tests passed and one dense aircraft matched the original admission and snapshot hashes. Median CPU fell 8.2% with overlapping ranges.
+
+The [375,000-job executable](../../evidence/30/decoder/README.md#executable-final) completed independent FINAL on an unsealed synthetic cut. All jobs accounted for, zero violations and zero required skips, 2,835 named people, 90,456 scheduled jobs. At 2,485.968 seconds before publication it misses 900 seconds. Forty finishes are unknown. A [second full reader](../../evidence/30/staging50/README.md#specialized-typed-reader) reduced hydration to 670.634 seconds with identical hashes. Both experiments leave the end-to-end gate open.
+
 The first [complete standalone staging read](../../evidence/30/staging50/README.md) for 375,000 jobs finished at 3.25 GiB peak RSS. Hydration took 1,054.691 seconds. The shift window remains missed. [Publication V2](PERFORMANCE.md#graph-references-in-the-published-plan) binds the original graph by count and digest, verified through two SQL fixture cuts. The [forecast document study](../../evidence/30/artifact/README.md) identifies a separate size risk for both candidate and publication.
 
 The [optional Rust sweep](../../evidence/30/native/PLANS.md) now matches the full plan and retained proofs in six synthetic pairings. GitHub and GitLab have a dedicated synthetic test gate that requires the wheel. Runtime results are mixed. The production path remains Python. [Graph construction, typed reads and serialization](PERFORMANCE.md#component-measurements) now have bounded comparisons. The revised 4 GiB staging trial crossed the earlier failure on block 32. The 50-aircraft neutral executable pass placed 194,585 phases and deferred 391,580 in 541.915 seconds. These are intermediate decisions, pending economic redispatch and validation.

@@ -14,7 +14,7 @@ from focus.calendar import site_timezone
 from focus.codec import canonical_bytes, content_sha256
 from focus.contracts.runs import EvidenceRef, RequirementBundle
 from focus.data.datasets import CaptureResult
-from focus.data.freshness import source_zone
+from focus.data.freshness import _clock_policy
 from focus.data.holdings import (
     DateParse,
     Holding,
@@ -244,21 +244,25 @@ def evidence_ref(
     capture: CaptureResult, ordinal: int, run_id: str, tz: TimezonePolicy | None
 ) -> EvidenceRef:
     """Link to the uncollapsed captured ordinal even when other rows were unusable."""
-    dataset = capture.dataset
     row = capture.rows[ordinal]
+    return _reference(capture, row, ordinal, run_id, *_evidence_clock(capture, tz))
+
+
+def _evidence_clock(capture, tz):
+    if tz is None:
+        return None, capture.receipt.get("source_timezone")
+    reader = _clock_policy(capture, tz)
+    zone = reader.zone_for(capture.dataset)
+    return reader, zone.key if zone is not None else None
+
+
+def _reference(capture, row, ordinal, run_id, reader, zone):
+    dataset = capture.dataset
     clock = None
-    zone = source_zone(capture, tz) if tz else capture.receipt.get("source_timezone")
     if row.get("SNAPSHOT_TS") is not None:
         try:
-            if tz is None:
+            if reader is None:
                 reader = TimezonePolicy.from_settings(None, "UTC", zone)
-            elif zone is not None and (
-                tz.zone_for(dataset) is None or tz.zone_for(dataset).key != zone
-            ):
-                local = TimezonePolicy.from_settings(None, tz.site_zone.key, zone)
-                reader = replace(tz, fixture_zone=local.fixture_zone)
-            else:
-                reader = tz
             clock = reader.instant(dataset, "SNAPSHOT_TS", row["SNAPSHOT_TS"])
         except SourceTimeError:
             pass
@@ -319,11 +323,6 @@ def _combined_ref(refs: dict[str, None]) -> str:
     return text if len(text.encode("utf-16-le")) <= 512 else "SHA256-" + content_sha256(values)
 
 
-def _evidence(rows, ordinal, run_id, tz, refs):
-    if run_id is not None and isinstance(rows, CaptureResult):
-        refs.append(evidence_ref(rows, ordinal, run_id, tz))
-
-
 def build_requirements(
     census: Census,
     requirement_rows,
@@ -362,6 +361,19 @@ def build_requirements(
                 len(ordinals),
             )
         )
+    # Each of the three captures has one effective zone. Resolve it on the
+    # first retained ordinal only. Dropped and outside-census rows stay inert.
+    clocks = {}
+
+    def add_evidence(rows, ordinal, refs):
+        if run_id is not None and isinstance(rows, CaptureResult):
+            row = rows.rows[ordinal]
+            key = id(rows)
+            if key not in clocks:
+                clocks[key] = _evidence_clock(rows, tz)
+            reader, zone = clocks[key]
+            refs.append(_reference(rows, row, ordinal, run_id, reader, zone))
+
     for job, item in census.by_id.items():
         kept = dropped = unapproved = missing = 0
         refs = []
@@ -376,7 +388,7 @@ def build_requirements(
             if row.get("CERT_TYPE") is not None or row.get("CRITICAL_PROCESS_NAME") is not None:
                 annotations[code, row.get("CERT_TYPE"), row.get("CRITICAL_PROCESS_NAME")] = None
             kept += 1
-            _evidence(requirement_rows, ordinal, run_id, tz, refs)
+            add_evidence(requirement_rows, ordinal, refs)
         approved = {}
         for ordinal, row in alternatives.pop(job, ()):
             approval = row.get("APPROVAL_REF")
@@ -386,7 +398,7 @@ def build_requirements(
             codes, approvals = approved.setdefault(row["GROUP_ID"], ({}, {}))
             codes[row["CERT_CODE"]] = None
             approvals[approval] = None
-            _evidence(alternative_rows, ordinal, run_id, tz, refs)
+            add_evidence(alternative_rows, ordinal, refs)
         affirmative = None
         for ordinal, row in affirmative_rows.pop(job, ()):
             if row["STATUS"] != "AFFIRMATIVELY_NONE":
@@ -396,7 +408,7 @@ def build_requirements(
                 missing += 1
                 continue
             affirmative = affirmative or evidence
-            _evidence(census_rows, ordinal, run_id, tz, refs)
+            add_evidence(census_rows, ordinal, refs)
 
         for dataset, code, n in (
             ("soi_cert_requirements", "REQ_CERT_NOT_Y", dropped),

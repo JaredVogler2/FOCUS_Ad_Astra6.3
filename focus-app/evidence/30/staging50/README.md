@@ -12,6 +12,10 @@ At `d77b36b`, the [typed replay](verified.jsonl) verified all 47 blocks within t
 
 Hydration took 1,054.691 seconds. The script took 1,058.807 seconds including startup and final checks, with 1,005.770 seconds of CPU. Block unpacking took 202.121 seconds and typed batches took 618.657 seconds. The remaining time includes parsing and indexing. This single read exceeds both the 120 second staging allocation and the entire 900 second cycle. The memory result applies only to this reader. The stager must also validate a publication against the sealed cut.
 
+## Specialized typed reader
+
+The [repeat at aa2143e](specialized.jsonl) used exactly the same source bytes, command and address limit. All 47 frames, both hashes, every typed collection count and the complete, open and total job counts match the first success. Peak RSS fell to 3,251,344 KiB (3.10 GiB). Typed batch time fell from 618.657 to 256.099 seconds. Hydration fell 36.4% to 670.634 seconds. Total elapsed time was 676.666 seconds with 643.328 CPU seconds, including 185.314 seconds of unpacking. Both trials shared the machine with other work. These are individual measurements. The 120 second staging allocation is still missed.
+
 ## Reproduce
 
 Run in a disposable Linux environment. Use [snapshot generation](../snapshot50/README.md#reproduce) with a fresh `folder=/tmp/measure30` to generate the 47 frames. Ensure the destination `/tmp/ownerV350.wire` does not exist. The script refuses to overwrite an existing destination. Use the application directory as the working directory.

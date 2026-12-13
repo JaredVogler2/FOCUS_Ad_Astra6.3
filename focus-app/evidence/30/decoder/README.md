@@ -18,7 +18,35 @@ The [initial observations](start50.jsonl) record a clean checkout of `1968100`, 
 | Unsealed snapshot ready | 815.931 s |
 | Executable context requested after fixture cleanup and collection | 867.554 s |
 
-The fixture was prepared before the pull, separately recorded as 53.987 seconds. Times above subtract the capture start timestamp from each milestone. A scheduler-only diagnostic cannot establish the 900 second publication target. The 50-aircraft FINAL results are pending.
+The fixture was prepared before the pull, separately recorded as 53.987 seconds. Times above subtract the capture start timestamp from each milestone. A scheduler-only diagnostic cannot establish the 900 second publication target. The executable completed FINAL. The forecast is measured separately.
+
+## Executable FINAL
+
+The [unmodified Python scheduler's receipt](executable50.jsonl) ends at the first FINAL event. It passed both independent PATH checks and FINAL with **zero violations and zero required skips**. V1 through V9 and all applicable extended checks had positive counts. The first cut has no accepted commitments to defend. The synthetic source omits a tooling feed, so the tool-overlap subcheck was vacuous. The 12,240 pool checks and 272,385 duty checks include 83,056 travel rows. No constraint was waived to make the run fit.
+
+| Inventory | Jobs |
+| --- | ---: |
+| Verified complete | 105,000 |
+| Scheduled | 90,456 |
+| Part unreceived | 48,096 |
+| Part release unknown | 12 |
+| Predecessor outside executable plan | 113,226 |
+| Predecessor unschedulable | 18,210 |
+| **Total** | **375,000** |
+
+The 122,899 assignment segments used 2,835 named people and no virtual people. The 104,129 assigned work and inspection phases comprised 92,806 work, 2,350 in-process QA and 8,973 final QA. Phase attempts, segments, duties and jobs count different things. All 50 aircraft had a due date and rate, including 10 same-model rate estimates. Ten known finishes were on time. Forty had unknown finish and penalty due to unreleased work. Their null penalties remain unknown. There is no fleet cost total or proof of optimality. Economic redispatch passed validation but did not beat the neutral seed.
+
+| Measured section | Seconds |
+| --- | ---: |
+| Neutral decode alone | 541.915 |
+| Economic decode alone | 403.621 |
+| First pass including both gates and evaluation | 1,379.287 |
+| Final candidate assembly | 90.669 |
+| Independent FINAL validation | 62.349 |
+| Engine total | 1,614.448 |
+| First pull through recorded executable FINAL | 2,485.968 |
+
+Nested durations overlap. Peak RSS reached 6,041 MiB. The scheduler exceeded 420 seconds before loading a sealed snapshot. FINAL exceeded 60 seconds. The entire elapsed time exceeded 900 seconds without storage, independent stage readback or display. No accepted plan or new frozen goal was created by this measurement.
 
 ## Reproduce
 

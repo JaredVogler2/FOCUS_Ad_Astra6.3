@@ -10,6 +10,7 @@ import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, time, timedelta
+from functools import lru_cache
 from types import MappingProxyType
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -64,6 +65,25 @@ def parse_datetime(value: object) -> datetime:
 
 def utc_column(column: str) -> bool:
     return column.endswith(("_UTC", "Utc"))
+
+
+def _instant(dt: datetime, by_name: bool, zone: ZoneInfo | None) -> tuple[datetime, Resolution | None]:
+    if dt.utcoffset() is not None:
+        return dt.astimezone(UTC), None
+    if by_name:
+        return dt.replace(tzinfo=UTC), None
+    if zone is None:
+        raise TimebaseError("SOURCE_TIMEZONE_POLICY_MISSING")
+    return resolve_local(dt, zone)
+
+
+@lru_cache(maxsize=4096)
+def _text_instant(
+    text: str, by_name: bool, zone: ZoneInfo | None
+) -> tuple[datetime, Resolution | None]:
+    # Only immutable source text and the effective clock rules may be shared.
+    # Dataset-specific exceptions and resolution counts belong to each visit.
+    return _instant(parse_datetime(text), by_name, zone)
 
 
 class ConversionCounter:
@@ -132,18 +152,21 @@ class TimezonePolicy:
         return value
 
     def instant(self, dataset: str, column: str, value: object) -> datetime:
-        dt = parse_datetime(value)
-        if dt.utcoffset() is not None:
-            try:
-                return dt.astimezone(UTC)
-            except OverflowError:
-                raise SourceTimeError("BAD_SOURCE_DATETIME", dataset) from None
-        if utc_column(column):
-            return dt.replace(tzinfo=UTC)
-        zone = self.zone_for(dataset)
-        if zone is None:
-            raise SourceTimeError("SOURCE_TIMEZONE_POLICY_MISSING", dataset)
-        return self._local(dataset, dt, zone)
+        by_name = utc_column(column)
+        zone = None if by_name else self.zone_for(dataset)
+        try:
+            if type(value) is str and len(value) <= 32 and (zone is None or type(zone) is ZoneInfo):
+                instant, resolution = _text_instant(value, by_name, zone)
+            else:
+                # Driver timestamps may carry distinct folds which compare equal.
+                instant, resolution = _instant(parse_datetime(value), by_name, zone)
+        except TimebaseError as exc:
+            raise SourceTimeError(exc.code, dataset) from None
+        except OverflowError:
+            raise SourceTimeError("BAD_SOURCE_DATETIME", dataset) from None
+        if resolution is not None:
+            self.counter.record(dataset, resolution)
+        return instant
 
     def site_midnight(self, d: date, *, dataset: str = "calendar") -> datetime:
         if type(d) is not date:

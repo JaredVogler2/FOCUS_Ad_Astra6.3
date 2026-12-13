@@ -4,6 +4,10 @@
 
 The goal is 50 aircraft with 325,000–375,000 jobs, from the earlier of first pull and cut to a verified, authorized display in 900 seconds. The scheduler starts once, 20 minutes before the shift. Preserve approved work, clock boundaries, unknown delivery outcomes, shared resources, qualifications and all independent checks.
 
+## Latest full-density result
+
+The [executable FINAL receipt](decoder/README.md#executable-final) covers 375,000 jobs on 50 synthetic aircraft. The independent gate passed with zero violations and zero required skips. The plan schedules 90,456 jobs with 2,835 named people. It preserves 179,544 blocked jobs and 105,000 already completed jobs. All 50 aircraft have a rate. Forty finishes and their penalties remain unknown. The first pull through FINAL took **2,485.968 seconds** before publication or display. The isolated [readback rehearsal](staging50/README.md#specialized-typed-reader) took another 670.634 seconds to hydrate the same snapshot in a different process. These are separate experiments. The 900 second goal remains open.
+
 ## Workloads
 
 | Workload | What it checks |

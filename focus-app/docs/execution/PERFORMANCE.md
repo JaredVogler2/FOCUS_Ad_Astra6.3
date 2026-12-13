@@ -8,6 +8,8 @@ The [five-aircraft run](../../evidence/30/production/5/python.json) spent 228.80
 
 The [50-aircraft failure receipt](../../evidence/30/production/50/python.failure.json) puts the source pull, readback and admission at 500.540 seconds before snapshot work. A later [source adapter trial](../../evidence/30/rows/README.md) measures smaller row containers and exact replay. The [optional Rust trial](NATIVE_DECISION.md) measures serialization separately from the Python scheduling engine.
 
+The [50-aircraft executable](../../evidence/30/decoder/README.md#executable-final) passed independent FINAL at 6,041 MiB peak RSS but missed the first-pass, scheduling, FINAL and end-to-end budgets. The [specialized typed read](../../evidence/30/staging50/README.md#specialized-typed-reader) is 36.4% faster by wall time on the same input. It still exceeds the entire staging allowance.
+
 ## Snapshot format
 
 The [V2 codec](../../focus/data/dense_snapshot.py) keeps a single globally ordered document for the scope. Repeated identifiers and content digests are stored exactly. No string is truncated. The admission revision stays separate from the storage encoding. An absent encoding marker binds historical source manifests to V1. Older scenarios keep V1. Every new V2 replay checks the exact snapshot identity, ordered frame offsets, counts, dataset receipts, canonical spellings, dictionary, expanded bytes, and content hashes. The SQL path assembles bounded chunks in a connection-local temporary row, verifies the compressed length and digest, and inserts one immutable artifact inside the existing projection transaction.

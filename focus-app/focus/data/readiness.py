@@ -218,10 +218,17 @@ class DispositionBook(Mapping[str, str]):
             return tuple(grouped.get(kind, ()))
         return tuple(reason for group in _PRECEDENCE for reason in grouped.get(group, ()))
 
+    @staticmethod
+    def _blocked(groups) -> bool:
+        return "QUARANTINED" in groups or "EXCLUDED" in groups or "BLOCKED" in groups
+
     def unschedulable(self, job: str) -> bool:
-        return any(
-            group in self._reasons.get(job, {}) for group in ("QUARANTINED", "EXCLUDED", "BLOCKED")
-        )
+        return self._blocked(self._reasons.get(job, ()))
+
+    def dependency_state(self, job: str) -> tuple[bool, bool, bool]:
+        """Read current blocking, executable-only and conditional flags together."""
+        groups = self._reasons.get(job, ())
+        return self._blocked(groups), "executable_only" in groups, "conditional" in groups
 
     def executable_only_any(self, job: str) -> bool:
         return "executable_only" in self._reasons.get(job, {})

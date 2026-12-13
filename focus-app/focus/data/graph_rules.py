@@ -147,10 +147,6 @@ def materialize(
     return tuple(sorted(out.values(), key=lambda e: e.id))
 
 
-def _state(book: DispositionBook, job: str) -> tuple[bool, bool, bool]:
-    return book.unschedulable(job), book.executable_only_any(job), book.conditional_any(job)
-
-
 def propagate(
     topology: Topology,
     reasons: DispositionBook,
@@ -164,15 +160,16 @@ def propagate(
     No recursive walks or repeated scans of the entire fleet are needed.
     """
     order = topology.order
-    affected = {job for job in order if job not in anchors and any(_state(reasons, job))}
+    affected = {job for job in order if job not in anchors and any(reasons.dependency_state(job))}
     if not affected:
         return reasons
     successors = defaultdict(list)
     pending = {}
+    empty = frozenset()
     for rank, job in enumerate(order):
         if job in anchors:
             continue
-        preds = topology.hard_preds.get(job, frozenset()) | topology.partners.get(job, frozenset())
+        preds = topology.hard_preds.get(job, empty) | topology.partners.get(job, empty)
         for pred in preds:
             if pred in anchors:
                 continue
@@ -184,9 +181,12 @@ def propagate(
     while todo:
         step, rank = heappop(todo)
         job = order[rank]
-        before = _state(reasons, job)
-        for pred in sorted(pending.pop((step, rank)), key=labels):
-            blocked, limited, conditional = _state(reasons, pred)
+        before = reasons.dependency_state(job)
+        active = pending.pop((step, rank))
+        if len(active) > 1:
+            active = sorted(active, key=labels)
+        for pred in active:
+            blocked, limited, conditional = reasons.dependency_state(pred)
             label = labels(pred)
             if blocked:
                 reasons.add(job, "BLOCKED", f"PREDECESSOR_NOT_SCHEDULABLE: {label}")
@@ -196,7 +196,7 @@ def propagate(
                 reasons.flag_conditional(
                     job, f"PREDECESSOR_CONDITIONAL: predecessor {label} is conditional"
                 )
-        if before == _state(reasons, job):
+        if before == reasons.dependency_state(job):
             continue
         for target in successors.get(job, ()):
             key = (step + (target <= rank), target)

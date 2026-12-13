@@ -1,0 +1,306 @@
+{
+  "after": {
+    "base": "aa2143e2b3a2918c83627514a8733504c9e66d4c",
+    "calls": {
+      "EvidenceRef.__post_init__": 52472,
+      "codec.__post_init__": 149768,
+      "graph_rules.propagate": 1,
+      "phase_checks.check_phase_model": 1,
+      "qualifications._reference": 11835,
+      "qualifications.evidence_ref": 210,
+      "readiness.dependency_state": 28557,
+      "sourcetime._text_instant": 5,
+      "sourcetime.from_settings": 270,
+      "sourcetime.instant": 104594,
+      "sourcetime.parse_datetime": 7889,
+      "timebase.resolve_local": 1352,
+      "total": 14349261
+    },
+    "facts": {
+      "conversions": {},
+      "dispositions_reasons_gaps_sha256": "3fb8b36a3abbaf15e00f3ed78270fb260bb7d060f21e223b7053f18d80825566",
+      "edges": 23846,
+      "gap_counts": {
+        "ASSUMED_PLANNING_TERM": 1,
+        "ATTENDANCE_FEED_EMPTY": 1,
+        "MODEL_RATE_ESTIMATE": 1,
+        "PART_CONDITIONAL": 1254,
+        "PART_NOT_RECEIVED": 1254,
+        "PREDECESSOR_CONDITIONAL": 14663,
+        "PREDECESSOR_NOT_EXECUTABLE": 14663
+      },
+      "phases": 13827,
+      "reconciliation": {
+        "ADMITTED": 5400,
+        "VERIFIED_COMPLETE": 2100
+      },
+      "triggers": 7500
+    },
+    "host": {
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "cpu_max": "400000 100000",
+      "logical": 5,
+      "memory_max": "17179869184",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "python": "3.12.14",
+      "rlimit_as": 870400000
+    },
+    "median_cpu_s": 4.780009395,
+    "median_stage_cpu_s": {
+      "calendars_cs": 0.01714446,
+      "census": 0.111751126,
+      "durations": 0.643431635,
+      "economics": 0.013117807,
+      "freshness": 0.037266616,
+      "graph_parts": 0.878280444,
+      "incumbent": 2.1122e-05,
+      "master_facts": 0.014864816,
+      "pools": 0.298223923,
+      "qualifications": 0.469990393,
+      "quality": 1.975643062,
+      "reconcile": 0.495566318,
+      "workforce": 0.003280156
+    },
+    "peak_rss_kib": 466448,
+    "samples": [
+      {
+        "cpu_s": 6.433024654,
+        "stage_cpu_s": {
+          "calendars_cs": 0.053216168,
+          "census": 0.109698862,
+          "durations": 0.643431635,
+          "economics": 0.033261274,
+          "freshness": 0.038299551,
+          "graph_parts": 1.118886222,
+          "incumbent": 2.1122e-05,
+          "master_facts": 0.155388909,
+          "pools": 0.298223923,
+          "qualifications": 0.516443692,
+          "quality": 2.918251487,
+          "reconcile": 0.543198633,
+          "workforce": 0.004688326
+        },
+        "wall_s": 6.440400279
+      },
+      {
+        "cpu_s": 4.446291567,
+        "stage_cpu_s": {
+          "calendars_cs": 0.01714446,
+          "census": 0.111751126,
+          "durations": 0.730617414,
+          "economics": 0.007318522,
+          "freshness": 0.036032397,
+          "graph_parts": 0.878280444,
+          "incumbent": 2.0093e-05,
+          "master_facts": 0.011684016,
+          "pools": 0.464161492,
+          "qualifications": 0.299374306,
+          "quality": 1.655963946,
+          "reconcile": 0.231490656,
+          "workforce": 0.002434366
+        },
+        "wall_s": 4.491103756
+      },
+      {
+        "cpu_s": 4.780009395,
+        "stage_cpu_s": {
+          "calendars_cs": 0.006585588,
+          "census": 0.118355966,
+          "durations": 0.501775552,
+          "economics": 0.013117807,
+          "freshness": 0.037266616,
+          "graph_parts": 0.853987306,
+          "incumbent": 2.4885e-05,
+          "master_facts": 0.014864816,
+          "pools": 0.289524921,
+          "qualifications": 0.469990393,
+          "quality": 1.975643062,
+          "reconcile": 0.495566318,
+          "workforce": 0.003280156
+        },
+        "wall_s": 4.791785765
+      }
+    ],
+    "snapshot": {
+      "bytes": 7467435,
+      "sha256": "86391fd89df065d1c745441c496107954d8f93f019de9dd83fcfcadd72484e23"
+    },
+    "sources_sha256": {
+      "focus/data/graph_rules.py": "fc6b1ec1a1d28bdcb197672f8079f555b6d4eba88594fd2181c6f8c4ec1c2040",
+      "focus/data/qualifications.py": "665894609ddda5fa5224bc0debb679b0ac454acf43469daba20d68e8dbcee962",
+      "focus/data/readiness.py": "57a5b8488ea6d951b932bf13a8d972854727c752e4b8a88500be987da0009311",
+      "focus/data/sourcetime.py": "3e02f66cb07fa9b818b47fac6e5c41cb134dc07e433ba0b5bee0479cef159e15"
+    },
+    "synthetic": {
+      "cutoff": "2026-10-26T09:40:00+00:00",
+      "spec": {
+        "aircraft": 1,
+        "baseline_tasks": 4500,
+        "first_line": 1201,
+        "horizon_days": 120,
+        "late_part_percent": 20,
+        "mode": "owner",
+        "open_rework_percent": 30,
+        "rework_tasks": 3000,
+        "seed": 2601027,
+        "staffing": "demand",
+        "team_count": null,
+        "utilization": {
+          "den": 10,
+          "num": 9
+        }
+      }
+    }
+  },
+  "before": {
+    "base": "aa2143e2b3a2918c83627514a8733504c9e66d4c",
+    "calls": {
+      "EvidenceRef.__post_init__": 52472,
+      "codec.__post_init__": 149768,
+      "graph_rules.propagate": 1,
+      "phase_checks.check_phase_model": 1,
+      "qualifications.evidence_ref": 11835,
+      "readiness.unschedulable": 28557,
+      "sourcetime.from_settings": 11894,
+      "sourcetime.instant": 104594,
+      "sourcetime.parse_datetime": 112376,
+      "timebase.resolve_local": 105835,
+      "total": 15810157
+    },
+    "facts": {
+      "conversions": {},
+      "dispositions_reasons_gaps_sha256": "3fb8b36a3abbaf15e00f3ed78270fb260bb7d060f21e223b7053f18d80825566",
+      "edges": 23846,
+      "gap_counts": {
+        "ASSUMED_PLANNING_TERM": 1,
+        "ATTENDANCE_FEED_EMPTY": 1,
+        "MODEL_RATE_ESTIMATE": 1,
+        "PART_CONDITIONAL": 1254,
+        "PART_NOT_RECEIVED": 1254,
+        "PREDECESSOR_CONDITIONAL": 14663,
+        "PREDECESSOR_NOT_EXECUTABLE": 14663
+      },
+      "phases": 13827,
+      "reconciliation": {
+        "ADMITTED": 5400,
+        "VERIFIED_COMPLETE": 2100
+      },
+      "triggers": 7500
+    },
+    "host": {
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "cpu_max": "400000 100000",
+      "logical": 5,
+      "memory_max": "17179869184",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "python": "3.12.14",
+      "rlimit_as": 870400000
+    },
+    "median_cpu_s": 5.205162874,
+    "median_stage_cpu_s": {
+      "calendars_cs": 0.012694432,
+      "census": 0.113677843,
+      "durations": 0.515604727,
+      "economics": 0.010098503,
+      "freshness": 0.084672679,
+      "graph_parts": 1.425938812,
+      "incumbent": 2.5378e-05,
+      "master_facts": 0.041552208,
+      "pools": 0.438967772,
+      "qualifications": 0.473035595,
+      "quality": 1.813280012,
+      "reconcile": 0.269306473,
+      "workforce": 0.003206829
+    },
+    "peak_rss_kib": 464868,
+    "samples": [
+      {
+        "cpu_s": 5.205162874,
+        "stage_cpu_s": {
+          "calendars_cs": 0.050408334,
+          "census": 0.113234589,
+          "durations": 0.411366317,
+          "economics": 0.051342769,
+          "freshness": 0.084672679,
+          "graph_parts": 0.80140279,
+          "incumbent": 2.7105e-05,
+          "master_facts": 0.108211328,
+          "pools": 0.294738252,
+          "qualifications": 0.473035595,
+          "quality": 1.875723527,
+          "reconcile": 0.937770608,
+          "workforce": 0.003206829
+        },
+        "wall_s": 5.226986577
+      },
+      {
+        "cpu_s": 5.01366255,
+        "stage_cpu_s": {
+          "calendars_cs": 0.006960329,
+          "census": 0.113677843,
+          "durations": 0.515604727,
+          "economics": 0.009643117,
+          "freshness": 0.08188263,
+          "graph_parts": 1.425938812,
+          "incumbent": 2.5378e-05,
+          "master_facts": 0.024520093,
+          "pools": 0.510895067,
+          "qualifications": 0.413966,
+          "quality": 1.638029535,
+          "reconcile": 0.269306473,
+          "workforce": 0.003193241
+        },
+        "wall_s": 5.025628319
+      },
+      {
+        "cpu_s": 6.203829392,
+        "stage_cpu_s": {
+          "calendars_cs": 0.012694432,
+          "census": 0.158975744,
+          "durations": 0.898731881,
+          "economics": 0.010098503,
+          "freshness": 0.098263807,
+          "graph_parts": 1.733814724,
+          "incumbent": 1.8015e-05,
+          "master_facts": 0.041552208,
+          "pools": 0.438967772,
+          "qualifications": 0.77254885,
+          "quality": 1.813280012,
+          "reconcile": 0.21973459,
+          "workforce": 0.005135573
+        },
+        "wall_s": 6.22523291
+      }
+    ],
+    "snapshot": {
+      "bytes": 7467435,
+      "sha256": "86391fd89df065d1c745441c496107954d8f93f019de9dd83fcfcadd72484e23"
+    },
+    "sources_sha256": {
+      "focus/data/graph_rules.py": "e4798d46f98a09f854f2be07e7f5cdf0085eba69275afff5beb92f3062f4001b",
+      "focus/data/qualifications.py": "522c9213313bdddfa9f72cccf4ab391e058feaaa2fa7f77c0e6c577b5f2c0c77",
+      "focus/data/readiness.py": "3bff5a89b4bf70f77067b8169b671d3b91ba8263204bdc66357873a0313992a0",
+      "focus/data/sourcetime.py": "77c69482fa5afbf5434c8aa639007828d51c348914258ad484e2edaa61c930f6"
+    },
+    "synthetic": {
+      "cutoff": "2026-10-26T09:40:00+00:00",
+      "spec": {
+        "aircraft": 1,
+        "baseline_tasks": 4500,
+        "first_line": 1201,
+        "horizon_days": 120,
+        "late_part_percent": 20,
+        "mode": "owner",
+        "open_rework_percent": 30,
+        "rework_tasks": 3000,
+        "seed": 2601027,
+        "staffing": "demand",
+        "team_count": null,
+        "utilization": {
+          "den": 10,
+          "num": 9
+        }
+      }
+    }
+  }
+}
