@@ -168,13 +168,14 @@ def _restore(dictionary, stream, expected):
         del unique
         out.write(stream[index:])
         raw = out.getvalue()
-    # Every expanded reference is a match, in first-use order, with unique
-    # dictionary entries. No prefix can occur inside its 64 lowercase hex
-    # digits. An extra match therefore proves a digest was illegally left
-    # literal. Counting matches proves exact retokenization without building
-    # another block-sized dictionary and stream while the first pair is live.
-    count = sum(1 for _ in _HASH.finditer(raw))
-    _require(len(stream) + 60 * count == expected)
+    # A leftover literal match must occur contiguously in the smaller token
+    # stream. Every expanded reference starts after a literal quote or dash
+    # and contains only hex digits, so no other match can span it. A token
+    # ordinal can itself resemble a prefix. If the scan hits, count actual
+    # matches in raw to distinguish an extra digest from a false positive.
+    if _HASH.search(stream):
+        count = sum(1 for _ in _HASH.finditer(raw))
+        _require(len(stream) + 60 * count == expected)
     return raw
 
 
@@ -315,6 +316,58 @@ class _Reader:
             self._more()
             _require(len(self.data) > before)
 
+    def _group(self, mapping, previous, limit):
+        """Verify complete values within this piece using one canonical encoding.
+
+        Never request more input or advance the cursor speculatively. The
+        per-value reader must still handle splits, limits and diagnostic order.
+        """
+        data = self.data
+        decode = self.decoder.raw_decode
+        start = pos = self.i
+        close = "}" if mapping else "]"
+        group = {} if mapping else []
+        try:
+            for _ in range(limit):
+                if mapping:
+                    key, end = decode(data, pos)
+                    if (
+                        type(key) is not str
+                        or (previous is not None and previous >= key)
+                        or end - pos > _MAX_ROW
+                        or end >= len(data)
+                        or data[end] != ":"
+                    ):
+                        break
+                    pos = end + 1
+                item, end = decode(data, pos)
+                if end >= len(data) or end - pos > _MAX_ROW or data[end] not in (",", close):
+                    break
+                if mapping:
+                    group[key] = item
+                    previous = key
+                else:
+                    group.append(item)
+                stop = end
+                if data[end] == close:
+                    break
+                pos = end + 1
+        except (ValueError, RecursionError, OverflowError):
+            # A row may cross the current fragment. Leave that row for the
+            # strict path, while still verifying any complete prefix below.
+            pass
+        if not group:
+            return None
+        try:
+            # The enclosing braces or brackets are supplied by read(). The
+            # exact interior includes every key, separator and nested value.
+            if encode_plain(group)[1:-1] != data[start:stop].encode():
+                return None
+        except (ValueError, RecursionError, OverflowError):
+            return None
+        self.i = stop
+        return group
+
     def _retain(self, path):
         return (
             path[:1] != ("sections",)
@@ -337,9 +390,29 @@ class _Reader:
         container = {} if mapping else []
         previous = None
         count = 0
+        # Plan readers have independent item limits and retain their original
+        # traversal. Branch mappings must recurse into each named collection.
+        grouped = type(self) is _Reader and not (mapping and branch) and self.item_limit is None
         if self.peek() != close:
             while True:
-                if mapping:
+                group = None
+                if grouped and len(self.data) - self.i >= 4096:
+                    limit = _BATCH - len(container) if stream else _BATCH
+                    group = self._group(mapping, previous, limit)
+                    # On a mismatch replay once, not once per previous row.
+                    if group is None:
+                        grouped = False
+                if group is not None:
+                    count += len(group)
+                    if mapping:
+                        previous = next(reversed(group))
+                        if stream or keep:
+                            container.update(group)
+                    elif stream or keep:
+                        container.extend(group)
+                    del group
+                elif mapping:
+                    count += 1
                     key = self._value()
                     _require(type(key) is str and (previous is None or previous < key))
                     previous = key
@@ -355,10 +428,10 @@ class _Reader:
                         if stream or keep:
                             container[key] = item
                 else:
+                    count += 1
                     item = self._value()
                     if stream or keep:
                         container.append(item)
-                count += 1
                 if self.item_limit is not None:
                     _limit(count <= self.item_limit)
                 if stream and len(container) >= _BATCH:

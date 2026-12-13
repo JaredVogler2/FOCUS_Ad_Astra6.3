@@ -1,0 +1,104 @@
+{
+  "scope": "V3 document including frame and JSON verification, one synthetic line, complete eTRAC dates",
+  "control_commit": "84a5d02d5dd55c746c53d215289e108e6f050456",
+  "control_sha256": "229838bdfdffd3cd77004f61ef6997834fd2146cb7db07feef506f3dabdc4eb0",
+  "source_sha256": {
+    "focus/data/dense_snapshot.py": "68494ce3d36d19a3331da5b6e7aba1d6911726ba5f63c9215c4b989d1825379a",
+    "focus/codec.py": "8c64aeaceb52d8386fa9e34030f9001ead430cedad80ef6ad5cab0afaa0e1c5e",
+    "evidence/30/bind_next/compare.py": "dab17540887e4242c114a6de7b7509d962af1739f794e3d79b726bc692ae2648",
+    "evidence/30/dense_next/compare.py": "fbdaf19bbf1f2000f52631f87f7ce7400bf7af99c1bf3f20f3078d01814d43aa"
+  },
+  "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "affinity": [
+    2
+  ],
+  "niceness": 12,
+  "address_limit_bytes": 896000000,
+  "peak_rss_kib": 513908,
+  "counts": {
+    "CensusAircraft": 1,
+    "CensusJobs": 4688,
+    "AdmittedJobs": 4688,
+    "BlockedJobs": 0,
+    "QuarantinedJobs": 0,
+    "ExcludedJobs": 0
+  },
+  "wire_bytes": 6153487,
+  "wire_sha256": "fed75ce871f302436c27e575b45626a8899a0815f2697bb8b34207925672c208",
+  "logical_bytes": 93428577,
+  "logical_sha256": "3564bbd4c5a693aeb19e5f44d5e82260cd30e989f1d271514547b56b82c9d0c5",
+  "retained_sha256": "545c41478204f3b16d8a3ec4bb6618f16b619bffb133835e529924dca756aec4",
+  "median_ms": {
+    "control": {
+      "cpu": 6905.51,
+      "wall": 6957.33
+    },
+    "candidate": {
+      "cpu": 5588.66,
+      "wall": 5624.776
+    }
+  },
+  "pairs": [
+    {
+      "control": {
+        "cpu_ns": 6892361229,
+        "wall_ns": 6950666821
+      },
+      "candidate": {
+        "cpu_ns": 3813486652,
+        "wall_ns": 3847356915
+      }
+    },
+    {
+      "candidate": {
+        "cpu_ns": 6014522864,
+        "wall_ns": 6054010426
+      },
+      "control": {
+        "cpu_ns": 6966869429,
+        "wall_ns": 7030009354
+      }
+    },
+    {
+      "control": {
+        "cpu_ns": 6789890380,
+        "wall_ns": 6827411859
+      },
+      "candidate": {
+        "cpu_ns": 3863838191,
+        "wall_ns": 3894854274
+      }
+    },
+    {
+      "candidate": {
+        "cpu_ns": 5162796736,
+        "wall_ns": 5195542141
+      },
+      "control": {
+        "cpu_ns": 6775637899,
+        "wall_ns": 6831613918
+      }
+    },
+    {
+      "control": {
+        "cpu_ns": 7180917710,
+        "wall_ns": 7250911387
+      },
+      "candidate": {
+        "cpu_ns": 6080080160,
+        "wall_ns": 6142434140
+      }
+    },
+    {
+      "candidate": {
+        "cpu_ns": 6396101833,
+        "wall_ns": 6492678466
+      },
+      "control": {
+        "cpu_ns": 6918659693,
+        "wall_ns": 6963992617
+      }
+    }
+  ]
+}
