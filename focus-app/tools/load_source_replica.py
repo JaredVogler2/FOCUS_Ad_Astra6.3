@@ -46,6 +46,18 @@ _EXTRA = {
 }
 
 
+def _dated_shortages(rows, expected):
+    # Only this benchmark scenario promises a date on every active shortage.
+    # The existing typed binder checks each supplied date before SQL ingestion.
+    count = 0
+    for count, row in enumerate(rows, 1):
+        if row.get("ETRAC_ECD") is None:
+            raise ValueError("ETRAC_DATE_REQUIRED")
+        yield row
+    if count != expected:
+        raise ValueError("RELEASE_ETRAC_MISMATCH")
+
+
 def _source(fixture, directory, spec):
     if fixture is None:
         return read_fixture(directory, spec)
@@ -59,7 +71,13 @@ def _source(fixture, directory, spec):
         or receipt.get("row_clock_column", spec.row_clock_column) != spec.row_clock_column
     ):
         raise ValueError("DATASET_INVALID", spec.name)
-    return receipt, fixture.iter_rows(spec.name)
+    rows = fixture.iter_rows(spec.name)
+    if (
+        spec.name == "etracs_active"
+        and getattr(getattr(fixture, "spec", None), "etrac_dates", None) == "complete"
+    ):
+        rows = _dated_shortages(rows, sum(fixture.affected.values()))
+    return receipt, rows
 
 
 def _insert_rows(cur, table, spec, rows, batch_id):

@@ -217,7 +217,7 @@ def run_pipeline(args, size):
         "runtime_limit_seconds_per_sample": args.runtime_limit,
     }
     result = _measure(args, size, policy)
-    if args.workload == "staggered":
+    if args.workload in ("staggered", "dated"):
         base["release_window"] = result["release_window"]
     samples = result["samples"]
     _sample_ids(samples)
@@ -376,6 +376,29 @@ def _check_objective(solved, counts, purpose):
         and not objective["aircraft_without_due_date"]
         and len(set(objective["aircraft_without_finish"])) == missing
         and objective["cost_unknown_by_reason"] == ({"COMPLETION_UNKNOWN": missing} if missing else {})
+    )
+
+
+def _check_dated(sample, expected_shortages):
+    """All visible work must have a conditional forecast. Delivery dates never authorize dispatch."""
+    receipts = sample["receipts"]
+    source = receipts["acquire_admit"]
+    shortages = source["datasets"]["etracs_active"]
+    executable = receipts["schedule_executable"]
+    forecast = receipts["schedule_forecast"]
+    objective = forecast["objective"]
+    counts = sample["fleet_counts"]
+    _require(
+        shortages == expected_shortages
+        and shortages["status"] == "ROWS"
+        and _integer(shortages["rows"], 1)
+        and not source["readiness_gaps"].get("PART_RELEASE_UNKNOWN")
+        and not executable["objective"]["unplanned_open_jobs_by_reason"].get("PART_RELEASE_UNKNOWN")
+        and not executable["dispositions"].get("CONDITIONAL")
+        and forecast["dispositions"] == {"CONDITIONAL": counts["open_jobs"]}
+        and not objective["unplanned_open_jobs_by_reason"]
+        and objective["unplanned_open_jobs"] == objective["finish_unknown"] == 0
+        and objective["finish_conditional"] == objective["cost_known"] == counts["aircraft"]
     )
 
 
@@ -615,8 +638,20 @@ def validate_pipeline(doc):
     _require(variant["revision_sha"] == content_sha256((doc["policy"][key], overrides)))
     _require(all(doc["config"][k] == v for k, v in overrides.items()))
     _require(variant["mode"] == ("RESEARCH_OVERRIDE" if overrides else "POLICY_DEFAULTS"))
+    # Pipeline identifiers include the scope. A caller cannot turn a historical
+    # staggered run into a dated trial just by replacing the release window.
+    size = doc["fleet_counts"]["aircraft"]
+    dated = doc["fleet"] == f"dated_{size}"
     decisions = {}
     for sample in samples:
+        scope = sample["report"]["scope"]
+        _require((":dated-" in scope) == dated)
+        if dated:
+            _require(
+                revision >= 2
+                and scope.rsplit(":", 2)[0].endswith(f":dated-{size}-{doc['seed']}")
+                and scope == samples[0]["report"]["scope"].rsplit(":", 1)[0] + f":{sample['sample']}"
+            )
         # Revision 1 measured goal and unit counts. Revision 2 additionally
         # verifies the signed frozen membership and records the pacing policy.
         if revision >= 2:
@@ -659,6 +694,8 @@ def validate_pipeline(doc):
             if plan["search"]["repeatable"]:
                 digest = plan["decision_digest"]
                 _require(decisions.setdefault(purpose, digest) == digest)
+        if dated:
+            _check_dated(sample, samples[0]["receipts"]["acquire_admit"]["datasets"]["etracs_active"])
     for name, expected in (_headline(samples[0]) | _aggregate(samples)).items():
         _require(doc[name] == expected)
 

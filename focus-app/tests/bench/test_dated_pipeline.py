@@ -1,0 +1,139 @@
+"""Dated eTRAC SQL scenario, with the persistence boundary replaced for offline checks."""
+
+from contextlib import nullcontext
+from copy import deepcopy
+from pathlib import Path
+
+import pytest
+
+from focus.config import load_settings
+from focus.data.fullscale_fixture import build_staggered_fixture
+from focus.data.registry import REGISTRY
+from focus.policy import load_policy_set
+from focus.simulation import benchmark_pipeline, release_window
+from focus.simulation.benchmark_receipts import read_receipt, validate_receipt
+from tools import benchmark_replica, benchmark_sql, load_source_replica
+
+_ARCHIVE = Path(__file__).resolve().parents[2] / "evidence/30/staggered/pipeline/1/python.json"
+
+
+@pytest.fixture(scope="module")
+def archive():
+    return read_receipt(_ARCHIVE)
+
+
+def test_dated_replica_selected_once_for_all_three_isolated_samples(tmp_path, monkeypatch):
+    scopes, calls = [], []
+    policies = load_policy_set(load_settings({}))
+    replica = benchmark_replica
+
+    def load(target, scenario, *, fixture):
+        assert fixture.spec.etrac_dates == "complete" and fixture.spec.seed == 101
+        _, rows = load_source_replica._source(fixture, None, REGISTRY["etracs_active"])
+        dates = [row["ETRAC_ECD"] for row in rows]
+        assert dates and all(dates)
+        calls.append(fixture.size)
+        return {"master_task_list": 4688, "econ_aircraft_mapping": 1, "etracs_active": len(dates)}
+
+    def cycle(current, rules, stores, cut, empty, *, runtime_limit, progress, options):
+        scopes.append(current.scope_key)
+        return {
+            "total_ms": 10,
+            "peak_rss_mb": {},
+            "window": {},
+            "engineering": {},
+            "decision_digest": "a" * 64,
+        }
+
+    monkeypatch.setattr(replica, "_target", lambda: None)
+    monkeypatch.setattr(replica, "load", load)
+    monkeypatch.setattr(replica, "SqlConnectionFactory", lambda _: None)
+    monkeypatch.setattr(replica, "SqlStore", lambda _: None)
+    monkeypatch.setattr(replica, "_rates", lambda *_: None)
+    monkeypatch.setattr(replica, "_logins", lambda *_: nullcontext({}))
+    monkeypatch.setattr(benchmark_sql, "execute", cycle)
+    result = benchmark_sql.measure(
+        {
+            "workload": "dated",
+            "size": 1,
+            "seed": 101,
+            "solver": "off",
+            "max_moves": 0,
+            "budget_seconds": None,
+            "runtime_limit": 60,
+            "policy": {p.policy_key: p.semantic_sha for p in (policies.planning, policies.grading)},
+            "progress": str(tmp_path / "progress.json"),
+        }
+    )
+    assert calls == [1]
+    assert result["release_window"] == release_window.expected(1, dated=True)
+    prefix = scopes[0].rsplit(":", 1)[0]
+    assert ":dated-1-101:" in prefix
+    assert scopes == [f"{prefix}:{i}" for i in range(3)]
+
+
+@pytest.mark.parametrize(
+    ("value", "reason"),
+    [(None, "ETRAC_DATE_REQUIRED"), ("2026-02-30", "SOURCE_ROW_INVALID")],
+)
+def test_dated_loader_rejects_bad_dates_while_streaming(value, reason, monkeypatch):
+    fixture = build_staggered_fixture(1, etrac_dates="complete")
+    spec = REGISTRY["etracs_active"]
+    row = next(fixture.iter_rows(spec.name))
+
+    def rows(name):
+        assert name == spec.name
+        yield row
+        yield dict(row, ETRAC_ECD=value)
+        pytest.fail("Attempted to continue after invalid receipt date")
+
+    monkeypatch.setattr(fixture, "iter_rows", rows)
+    _, items = load_source_replica._source(fixture, None, spec)
+    with pytest.raises(ValueError, match=reason):
+        load_source_replica._insert_rows(None, "[test]", spec, items, None)
+
+
+def test_truncated_dated_source_fails_before_seeding():
+    rows = [{"ETRAC_ECD": "2026-11-11"}]
+    for expected in (0, 2):
+        with pytest.raises(ValueError, match="RELEASE_ETRAC_MISMATCH"):
+            list(load_source_replica._dated_shortages(rows, expected))
+    # Other synthetic fixtures may explicitly set the shortage rate to zero.
+    assert list(load_source_replica._dated_shortages([], 0)) == []
+
+
+def _shortages(archive):
+    return archive["samples"][0]["receipts"]["acquire_admit"]["datasets"]["etracs_active"]
+
+
+def test_dated_profile_cannot_be_obtained_by_renaming_archived_pipeline(archive):
+    # This single-line archive happens to have dates on every shortage already.
+    # It still cannot stand in for a separately timed run of the dated workload.
+    for sample in archive["samples"]:
+        benchmark_pipeline._check_dated(sample, _shortages(archive))
+    renamed = archive | {"fleet": "dated_1", "release_window": release_window.expected(1, dated=True)}
+    with pytest.raises(ValueError, match="BENCHMARK_INVALID"):
+        validate_receipt(renamed)
+
+
+@pytest.mark.parametrize("sample", [0, 1, 2])
+@pytest.mark.parametrize(
+    "failure", ["shortage", "different", "missing", "forecast", "dispatch", "finish"]
+)
+def test_every_dated_sample_requires_full_forecast_and_separate_execution(archive, sample, failure):
+    doc = deepcopy(archive["samples"][sample])
+    receipts = doc["receipts"]
+    if failure == "shortage":
+        receipts["acquire_admit"]["datasets"]["etracs_active"]["rows"] = 0
+    if failure == "different":
+        receipts["acquire_admit"]["datasets"]["etracs_active"]["rows"] -= 1
+    if failure == "missing":
+        receipts["acquire_admit"]["readiness_gaps"]["PART_RELEASE_UNKNOWN"] = 1
+    if failure == "forecast":
+        receipts["schedule_forecast"]["dispositions"] = {"CONDITIONAL": 4687, "BLOCKED": 1}
+    if failure == "dispatch":
+        receipts["schedule_executable"]["dispositions"]["CONDITIONAL"] = 1
+    if failure == "finish":
+        receipts["schedule_forecast"]["objective"]["finish_unknown"] = 1
+    with pytest.raises(ValueError, match="BENCHMARK_INVALID"):
+        benchmark_pipeline._check_dated(doc, _shortages(archive))

@@ -25,10 +25,10 @@ def measure(options):
     samples = []
     completed = []
     workload = options.get("workload", "production")
-    if workload not in ("production", "staggered"):
+    if workload not in ("production", "staggered", "dated"):
         raise ValueError("BENCHMARK_INVALID")
     release = {}
-    kwargs = {"release": release} if workload == "staggered" else {}
+    kwargs = {"release": release, "dated": workload == "dated"} if workload != "production" else {}
     with (
         TemporaryDirectory(dir=path.parent) as root,
         replica(Path(root), options["size"], options["seed"], **kwargs) as (

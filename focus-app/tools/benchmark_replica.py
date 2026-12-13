@@ -146,25 +146,30 @@ def _certified_empty(fixture, counts):
 
 
 @contextmanager
-def replica(root: Path, size: int, seed: int, *, release=None):
+def replica(root: Path, size: int, seed: int, *, release=None, dated=False):
     """Keep fixture seeding outside the clock. The producer confirms empties on each timed pull."""
     target = _target()
     from focus.data.fullscale_fixture import build_production_fixture
 
     if release is None:
+        if dated:
+            raise ValueError("BENCHMARK_INVALID")
         fixture = build_production_fixture(size, seed=seed)
         expected_rows = size * fixture.spec.jobs_per_line
     else:
         from focus.data.fullscale_fixture import build_staggered_fixture
         from focus.simulation.release_window import verify_source
 
-        fixture = build_staggered_fixture(size, seed=seed)
-        release.update(verify_source(fixture))
+        fixture = build_staggered_fixture(size, seed=seed, etrac_dates="complete" if dated else None)
+        release.update(verify_source(fixture, dated=dated))
         expected_rows = release["visible_jobs"]
     cfg = load_settings(
         {"FOCUS_MODE": "fixture", "FOCUS_ROLE": "app", "FOCUS_RUNTIME_DIR": str(root / "runtime")}
     )
-    cfg = replace(cfg, scope_key=f"{cfg.scope_key}:{uuid4().hex}:0")
+    # One-line staggered and dated fixtures can have identical row counts and dates.
+    # Bind this opt-in profile to the pipeline identity throughout all three samples.
+    marker = f":dated-{size}-{seed}" if dated else ""
+    cfg = replace(cfg, scope_key=f"{cfg.scope_key}{marker}:{uuid4().hex}:0")
     policies = load_policy_set(cfg)
     # The fixture signer creates and verifies the private test key using its
     # normal safe path. No key bytes go into a worker config or receipt.
