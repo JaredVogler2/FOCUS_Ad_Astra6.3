@@ -2,9 +2,11 @@
 
 import argparse
 import json
+import re
 import shutil
 import statistics
 from collections import Counter
+from datetime import datetime
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
@@ -353,11 +355,17 @@ def check_dated(page, screenshots):
             page.screenshot(path=screenshots / f"dated-{width}.png")
         click(page, "trial-time")
         clock = page.locator("dialog")
-        for text in ("288.217 s", "343.077 s", "307.940 s", "1,074", "92 shift goals"):
+        for text in ("316.949 s", "262.425 s", "265.120 s", "1,074", "92 shift goals"):
             expect(clock).to_contain_text(text)
         assert clock.evaluate("el=>el.scrollWidth<=el.clientWidth")
         if screenshots and width in (1440, 390):
             page.screenshot(path=screenshots / f"trial-{width}.png")
+        click(page, "trial-sample", "sql")
+        for text in ("288.217 s", "343.077 s", "307.940 s"):
+            expect(clock).to_contain_text(text)
+        assert clock.evaluate("el=>el.scrollWidth<=el.clientWidth")
+        click(page, "trial-sample", "repeat")
+        expect(clock).to_contain_text("265.120 s")
         page.keyboard.press("Escape")
     page.locator("#dated-filter").select_option("late")
     expect(page.locator("[data-act=dated-line]")).to_have_count(23)
@@ -381,6 +389,112 @@ def check_dated(page, screenshots):
     expect(page.locator("[data-act=fleet-line]")).to_have_count(50)
 
 
+def check_full(page, screenshots):
+    """Check the full-density study when available, leaving the SQL rehearsal selected."""
+    receipt = HERE.parents[2] / "evidence/30/dated/50/native.json"
+    tab = page.locator('[data-act="fleet-trial"][data-val="full"]')
+    if not receipt.exists() and not tab.is_visible():
+        return None
+    expect(tab).to_be_visible()
+    data = json.loads(page.locator("#trial-data").text_content())["full"]
+    if receipt.exists():
+        if __package__:
+            from . import full_data
+        else:
+            import full_data
+
+        expected = full_data.payload(receipt)
+        assert {k: data[k] for k in expected} == expected
+    rows = data["rows"]
+    assert sorted(r["line"] for r in rows) == list(range(1201, 1251))
+    assert all(len(r["stations"]) == 4 for r in rows)
+    stations = [station for r in rows for station in r["stations"]]
+    assert data["baseline"] == sum(b for _, _, b, _ in stations) == 189000
+    assert data["rework"] == sum(w for _, _, _, w in stations) == 25697
+    assert data["waiting"] == sum(b + w for _, day, b, w in stations if day > "2026-10-26")
+    assert data["jobs"] == data["baseline"] + data["rework"]
+    held = sum(data["reasons"].values())
+    assert data["scheduled"] + held == data["jobs"]
+    assert data["late"] == sum(r["delay"] > 0 for r in rows)
+    tab.click()
+    expect(tab).to_have_attribute("aria-pressed", "true")
+    expect(page.locator(".heading")).to_contain_text("Full job volume")
+    expect(page.locator("[data-act=dated-trace]")).to_have_count(0)
+    view = page.locator(".fleet-layout")
+    expect(view.locator(".value")).to_have_text(
+        [f"{data['jobs']:,}", f"{50 - data['late']} / 50", f"{data['crew']:,}", data["cost"]]
+    )
+    expect(view.locator(".metrics")).to_contain_text(f"{data['late']} projected late")
+    expect(view.locator(".pair")).to_contain_text(f"{held:,} held")
+    expect(view.locator(".pair b")).to_have_text(
+        [f"{data['scheduled']:,}"]
+        + [
+            f"{data['reasons'].get(k, 0):,}"
+            for k in ("PART_NOT_RECEIVED", "PREDECESSOR_NOT_EXECUTABLE")
+        ]
+    )
+    expect(view.locator(".pair strong")).to_have_text(
+        [f"{data[k]:,}" for k in ("baseline", "rework", "links", "waiting")]
+    )
+    lines = view.locator("[data-act=dated-line]")
+    by_cost = sorted(rows, key=lambda r: (-r["cents"], r["line"]))
+    expect(lines).to_have_text([str(r["line"]) for r in by_cost])
+    expect(view.locator("tbody td:last-child")).to_have_text([r["cost"] for r in by_cost])
+    expect(view.locator("tbody .badge")).to_have_text(
+        [f"{r['delay']:,} min late" if r["delay"] else "On time" for r in by_cost]
+    )
+    dialog = page.locator("dialog")
+    widths = (1440, 1200, 1060, 820, 790, 390, 320)
+    assert float(data["elapsed"]) > float(data["input"]) > 900
+    for width in widths:
+        page.set_viewport_size({"width": width, "height": 950})
+        page.evaluate("window.scrollTo(0, 0)")
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), width
+        if screenshots and width in (1440, 390):
+            page.screenshot(path=screenshots / f"full-{width}.png")
+        click(page, "trial-time")
+        expect(dialog).to_contain_text("Past 15 minutes")
+        expect(dialog.locator("td:last-child")).to_have_text(
+            [data["input"] + " s", data["elapsed"] + " s", f"{data['peak']:,} MiB"]
+        )
+        expect(dialog).to_contain_text("SQL publication and authenticated display are outside")
+        assert dialog.evaluate("el=>el.scrollWidth<=el.clientWidth"), width
+        page.keyboard.press("Escape")
+    page.locator("#dated-sort").select_option("delay")
+    by_delay = sorted(rows, key=lambda r: (-r["delay"], r["line"]))
+    for status in ("late", "ontime", "all"):
+        page.locator("#dated-filter").select_option(status)
+        subset = [r for r in by_delay if status == "all" or bool(r["delay"]) == (status == "late")]
+        expect(lines).to_have_text([str(r["line"]) for r in subset])
+    page.locator("#dated-sort").select_option("line")
+    expect(lines).to_have_text([str(i) for i in range(1201, 1251)])
+    for estimate in (True, False):
+        r = next(r for r in rows if r["estimated"] is estimate)
+        click(page, "dated-line", r["line"])
+        expect(dialog.locator("h2")).to_contain_text(str(r["line"]))
+        expect(dialog.locator("h3")).to_have_text(f"787-{r['model']} · CS744 unload {r['unload']}")
+        expect(dialog).to_contain_text("Model average" if estimate else "Matched rate")
+        expect(dialog.locator(".detail-grid strong")).to_have_text([r["rate"], r["cost"]])
+        for i, field in enumerate(("due", "finish")):
+            dt = datetime.fromisoformat(r[field])
+            stamp = re.compile(rf"{dt:%b} {dt.day}\D+{dt:%H:%M}")
+            expect(dialog.locator("table").first.locator("td:last-child").nth(i)).to_have_text(stamp)
+        expect(dialog.locator("table").last.locator("td")).to_have_text(
+            [v for code, day, b, w in r["stations"] for v in (str(code), day, f"{b:,}", f"{w:,}")]
+        )
+        expect(dialog).to_contain_text("cannot authorize a mechanic to start")
+        assert dialog.evaluate("el=>el.scrollWidth<=el.clientWidth")
+        page.keyboard.press("Escape")
+    click(page, "fleet-trial", "sql")
+    expect(page.locator("[data-act=fleet-line]")).to_have_count(50)
+    return {
+        "lines": len(rows),
+        "jobs": data["jobs"],
+        "widths": len(widths),
+        "receipt": receipt.exists(),
+    }
+
+
 def check_fleet(page, screenshots, *, hosted=False):
     page.locator("#chooser").select_option("director")
     page.locator("#mobile-nav").select_option("fleet", force=True)
@@ -392,6 +506,7 @@ def check_fleet(page, screenshots, *, hosted=False):
         if screenshots and width in (1440, 390):
             page.screenshot(path=screenshots / f"fleet-{width}.png")
     check_dated(page, screenshots)
+    full = check_full(page, screenshots)
     page.locator("#fleet-filter").select_option("est")
     expect(page.locator("[data-act=fleet-line]")).to_have_count(10)
     page.locator("#fleet-filter").select_option("exact")
@@ -424,6 +539,7 @@ def check_fleet(page, screenshots, *, hosted=False):
     page.locator("#chooser").select_option("planner")
     page.locator("#mobile-nav").select_option("fleet")
     expect(page.locator("[data-act=fleet-line]")).to_have_count(50)
+    return full
 
 
 def check_observation(page, screenshots):
@@ -815,7 +931,7 @@ def run(*, screenshots=None, hosted=None):
         timings = check_history(page)
         check_priority(page)
         check_workflows(page)
-        check_fleet(page, screenshots, hosted=hosted is not None)
+        full = check_fleet(page, screenshots, hosted=hosted is not None)
         observation_teams = check_observation(page, screenshots)
         results = check_results(page, screenshots)
         recognition = check_recognition(page, screenshots)
@@ -827,6 +943,7 @@ def run(*, screenshots=None, hosted=None):
                 {
                     "chromium": browser.version,
                     "layout_checks": checked,
+                    **({"full_fleet": full} if full else {}),
                     "observation_teams": observation_teams,
                     "shift_results": results,
                     "recognition": recognition,

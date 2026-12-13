@@ -10,7 +10,7 @@ Open [index.html](index.html) in a browser that permits local HTML and JavaScrip
 
 1. Select **Late only** to see the 23 late lines. Sort by cost or minutes. Open a line to see the rate, penalty clock and conditional finish.
 2. Choose **Trace a part to its next job**. The example follows kit KIT-0-3-01 to two jobs on line 1201. A date-only estimate of October 29 lets the forecast place work at midnight on October 30. The mechanic still needs confirmation of receipt.
-3. Choose **SQL timing & recovery** to [compare the cold, recovered and warm runs](timing.png) against the 900-second target. The [archived trial](../../../evidence/30/dated/README.md#published-50-aircraft-study) used a separate SQL application. The exported preview makes no database calls.
+3. Choose **SQL timing & recovery** to [compare the cold, recovered and warm runs](timing.png) against the 900-second target. Switch between **First trial** and **Second trial** to compare the same 3,040 jobs before and after optimization. The [archived trial](../../../evidence/30/dated/README.md#published-50-aircraft-study) used a separate SQL application. The exported preview makes no database calls.
 4. Compare 3,040 jobs forecast with 2,299 executable at the cut. The rest are waiting for parts or a predecessor. The [dated study](../../../evidence/30/dated/README.md) uses reduced volume across 50 aircraft. **SQL rehearsal** shows a separate 800-job run.
 
 [![Executable, held and conditional work and delivery cost by line](dated.png)](https://focus-ad-astra.vercel.app/#forecast)

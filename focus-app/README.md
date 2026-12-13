@@ -286,13 +286,15 @@ The [published one-aircraft trial](evidence/30/dated/README.md#published-one-air
 
 For the [3,040-job end-to-end test](evidence/30/dated/README.md#published-50-aircraft-study), open [the forecast](https://focus-ad-astra.vercel.app/#forecast) and select **SQL timing & recovery**. It shows three verified displays in 288.217, 343.077 and 307.940 seconds. The manager saw all 50 aircraft. The forecast covered 3,040 jobs and the executable plan kept 741 holds. Full density took [1,881.247 s to prepare inputs alone](evidence/30/dated/50/replay.json).
 
+The [second SQL trial](evidence/30/dated/README.md#repeat-after-optimization) used a fresh database and the same inventory after changes to crew search, projection and signing. Cold, recovered and repeat displays took **316.949, 262.425 and 265.120 seconds**. Scheduling used 16.7%–20.7% of elapsed time. Both trials matched the file study across all 12 decisions. Use the comparison below to check timings and frozen counts. The [three-shift integration case](evidence/30/dated/shift_changes.md) also demonstrates how the same on-time work can retain an older, late forecast after repair.
+
 ### Check the recorded results locally
 
 After [installing the project](#install-from-this-directory), use the activated CPython 3.12 environment in `focus-app/`. These checks read only synthetic evidence. They require no database, Rust build, browser or workplace credentials.
 
 ```sh
 python -m evidence.30.check_performance
-python -m evidence.30.dated.sql_audit evidence/30/dated/pipeline/50/python.json
+python -m evidence.30.dated.sql_audit evidence/30/dated/pipeline/50/python.json evidence/30/dated/pipeline-repeat/50/python.json
 python -m evidence.20.pull.verify
 python -m evidence.22.range.trial --check
 python -m evidence.26.fleet.compare evidence/26/fleet/results

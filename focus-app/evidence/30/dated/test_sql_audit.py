@@ -45,6 +45,22 @@ def test_three_distinct_display_cycles():
         assert "ACQUISITION_CLOCK_MISMATCH" in sample["window_flags"]
 
 
+def test_compare_after_changes():
+    before, after = audit.audit(BASELINE, HERE / "pipeline-repeat/50/python.json")["runs"]
+    assert before["commit"] != after["commit"]
+    assert not before["dirty"] and not after["dirty"]
+    assert after["on_time"]
+    assert [s["display_seconds"] for s in after["samples"]] == [
+        Decimal("316.949240"),
+        Decimal("262.424954"),
+        Decimal("265.120392"),
+    ]
+    assert [s["recovered"] for s in after["samples"]] == [False, True, False]
+    for s in after["samples"]:
+        assert s["rows"] == 50 and not s["flags"]
+        assert s["window_flags"] == ["ACQUISITION_CLOCK_MISMATCH"]
+
+
 def test_copies_are_not_independent_trials():
     with pytest.raises(ValueError, match="same trial"):
         audit.audit(BASELINE, BASELINE)

@@ -4,6 +4,10 @@
 
 The goal is 50 aircraft with all released work at each cut, from the earlier of first pull and cut to a verified, authorized display in 900 seconds. The scheduler starts once, 20 minutes before the shift. Preserve approved work, clock boundaries, unknown delivery outcomes, shared resources, qualifications and all independent checks.
 
+## Matched SQL trials and shift changes
+
+The [next SQL run](dated/README.md#repeat-after-optimization) preserved all decisions and proofs for 3,040 jobs. Scheduling took less time in all three samples. Cold elapsed time to the authorized display increased 28.733 s, while the recovered and warm samples fell 80.652 and 42.819 s. Shared-host timing varies. A [separate three-shift case](dated/shift_changes.md) preserved frozen work and forecast reservations even after early kit receipt. The [full-density executable](dated/50/executable.json) passed validation in 2,752.662 s of measured intervals from first pull, excluding publication.
+
 ## Dated SQL fleet
 
 All three [reduced 50-aircraft cycles](dated/README.md#published-50-aircraft-study) delivered 50 verified manager rows within 900 seconds and before the simulated shift. All 3,040 jobs had priced conditional outcomes at aircraft level. The executable held 741 jobs. One first-pass warning and the separate SQL and simulated dates are recorded. The same timing target at full density remains unmet. The [full input](dated/50/replay.json) needed 1,256.334 s to promote and 624.913 s to reconstruct.

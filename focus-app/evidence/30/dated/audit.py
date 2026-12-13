@@ -264,6 +264,20 @@ def audit(path, *, aircraft=50, expect_engine=None):
     cut_minute = (cutoff - datetime(1970, 1, 1, tzinfo=UTC)) // timedelta(minutes=1)
     plans = [doc["purposes"][key] for key in ("EXECUTABLE", "FORECAST")]
     executable, forecast = plans
+    # E_CS counts distinct placed line/station pairs. Only the complete forecast
+    # must cover every position with released work, since holds can exclude a station.
+    released_stations = sum(
+        baseline + repairs > 0
+        for positions in stations.values()
+        for _, _, baseline, repairs in positions
+    )
+    _require(
+        executable["checks"]["E_CS"] <= released_stations == forecast["checks"]["E_CS"],
+        "station validation counts",
+    )
+    # V8 checks every pool in the same sealed snapshot for both purposes.
+    # Eligible members and activation caps can differ even though the pool count cannot.
+    _require(executable["checks"]["V8"] == forecast["checks"]["V8"], "pool validation counts")
     for key in ("candidate_id", "validation_id", "decision_digest"):
         _require(executable[key] != forecast[key], "duplicate purpose identity")
     sweeps = doc.get("acceleration", {}).get("sweeps", {})

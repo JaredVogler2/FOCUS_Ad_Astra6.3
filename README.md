@@ -65,6 +65,7 @@ These trials used synthetic data, local SQL Server 2022, Python and authenticate
 | Workload | Cold | Recovery | Warm repeat |
 | --- | ---: | ---: | ---: |
 | [50 aircraft, 3,040 jobs with all eTRAC dates](focus-app/evidence/30/dated/README.md#published-50-aircraft-study) | 288.217 s | 343.077 s | 307.940 s |
+| [50 aircraft, same 3,040 jobs after changes](focus-app/evidence/30/dated/README.md#repeat-after-optimization) | 316.949 s | 262.425 s | 265.120 s |
 | [1 aircraft, 4,688 jobs with all eTRAC dates](focus-app/evidence/30/dated/README.md#published-one-aircraft-control) | 227.320 s | 330.579 s | 273.210 s |
 | [50 aircraft, 5,000 jobs total](focus-app/evidence/26/fleet/README.md) | 243.041 s | 203.609 s | — |
 | [1 aircraft, 4,688 released jobs](focus-app/evidence/30/staggered/pipeline/1/python.md) | 289.679 s | 291.434 s | 367.088 s |
@@ -77,6 +78,10 @@ In the [released-work SQL runs](focus-app/evidence/30/staggered/README.md#how-mu
 **With all eTRAC dates supplied**, the one-aircraft control forecast all 4,688 released jobs. Each SQL sample froze 555 units against 12 shift goals. The first sample spent 45.124 s in the two scheduler processes, 46.302 s acquiring inputs, 47.098 s validating and 53.233 s staging and checking stored data. A warm forecast exceeded its first-pass budget share. The accepted executable retained 4,246 holds. All three authenticated views were ready by the simulated shift start.
 
 **The dated 50-aircraft SQL test** matched the [independently audited file decisions](focus-app/evidence/30/dated/README.md#published-50-aircraft-study) and all 24 validation records. It froze 1,074 work units in 92 shift goals each time. Managers saw all 50 lines before the simulated shift. Together, the two scheduling workers used 19.7%–23.5% of elapsed time. The executable first pass exceeded its budget share on recovery. SQL logged real dates while the simulation tracked elapsed time from the synthetic cutoff. These runs use only 1.4% of full released volume.
+
+**What changed in the second trial?** All 12 decisions and 48 validation records across both builds agreed with the [reduced file study](focus-app/evidence/30/dated/README.md#repeat-after-optimization). Combined scheduling fell from 60.675 to 53.710 s on the cold run. Slower retrieval, validation and staging contributed to an overall **28.733 s increase**. Recovery was **80.652 s faster** and the warm repeat **42.819 s faster**. The host was shared and each condition has one observation per build. No individual optimization can claim the total difference.
+
+**When a part arrives early**, the executable can release work that was previously blocked. In the [three-shift test](focus-app/evidence/30/dated/shift_changes.md), repair preserved a feasible accepted forecast slot. Its projected $83,388.35 in penalties was avoidable. A separate full solve found an on-time finish. Frozen performance goals stayed intact.
 
 ### Where the full fleet spent time
 

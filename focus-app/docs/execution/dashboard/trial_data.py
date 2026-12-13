@@ -3,6 +3,7 @@
 import json
 import sys
 from decimal import Decimal
+from importlib import import_module
 
 if __package__:
     from . import dated_data, full_data
@@ -62,7 +63,16 @@ def sql_summary(path, local):
 
 def render(source):
     local = json.loads((STUDY / "reduced.json").read_bytes())
-    result = {"sql": sql_summary(STUDY / "pipeline/50/python.json", local)}
+    original = STUDY / "pipeline/50/python.json"
+    updated = STUDY / "pipeline-repeat/50/python.json"
+    # Both runs must have independently scoped evidence for the same cuts and decisions.
+    sys.path.insert(0, str(dated_data.ROOT))
+    try:
+        audit = import_module("evidence.30.dated.sql_audit")
+        audit.audit(original, updated)
+    finally:
+        sys.path.pop(0)
+    result = {"sql": sql_summary(original, local), "repeat": sql_summary(updated, local)}
     # A fleet trial enters the public export only once its full receipt passes audit.
     full = STUDY / "50/native.json"
     if full.exists():

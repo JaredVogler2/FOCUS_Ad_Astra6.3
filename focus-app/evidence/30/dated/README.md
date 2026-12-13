@@ -10,6 +10,10 @@ In this experiment the source provides every expected shortage date. The [stagge
 
 The [two-line test](../../../tests/integration/test_etrac_through_delivery.py) uses the same A → B → C template twice. Only one aircraft waits on the part. Both lines get named crews. Independent checks reject an early start. Exact customer/operator and minor model determine the daily economic proxy. When that pair lacks a price, use the flagged average across priced operators for the same minor model in the rate table. The price clock starts at local midnight following two full calendar days after planned CS744 unload. Multiply the exact daily rate by late minutes and divide by 1,440. Round only for display.
 
+### When a date changes
+
+The [three-shift experiment](shift_changes.md) postponed delivery by one day and then recorded early receipt. The executable correctly cleared the material hold and gained an on-time finish. Automatic repair retained the feasible accepted forecast slot under R17.4. Its $83,388.35 forecast penalty was avoidable in a separate full solve. All six accepted plans passed replay and independent checks. Forecasts created no grading obligations and the first shift’s goals stayed fixed.
+
 ## Reduced 50-aircraft study
 
 The [file study](reduced.json) uses 64 baseline jobs and 40 possible repairs per line over four stations. The October 26 cut includes 2,688 baseline jobs and 352 written repairs. All 3,040 were open. The study checks 485 dated shortages against 492 directly affected jobs and 6,703 hard finish-to-start links, including 625 from affected work. All 10,895 dependency edges stay on their own aircraft.
@@ -47,6 +51,30 @@ python -m evidence.30.dated.sql_audit evidence/30/dated/pipeline/50/python.json
 python -m pytest -q evidence/30/dated/test_sql_audit.py
 ```
 
+### Repeat after optimization
+
+The [second trial](pipeline-repeat/50/python.md) at `1c9384e` used the same synthetic cut on a fresh local SQL Server 2022. The [archived evidence](pipeline-repeat/50/python.json) includes a different source run, snapshot, plans and validation IDs in every sample. The two clean builds used the same policy, job inventory, roster, qualifications and zero improvement moves. All 12 plan decisions across six samples matched the separate file study by purpose. The 48 validation receipts agreed with the study. Each manager display matched the 50 accepted outcomes. Both interrupted publications recovered without changing the accepted evidence on replay.
+
+| Elapsed seconds | Cold | Recovered | Warm |
+| --- | ---: | ---: | ---: |
+| From cutoff to authorized display | **316.949** | **262.425** | **265.120** |
+| Change from first trial | +28.733 | −80.652 | −42.819 |
+| Query and admit | 99.686 | 67.113 | 65.021 |
+| Both scheduling workers | 53.710 | 54.447 | 44.263 |
+| Both validation workers | 55.208 | 51.323 | 54.859 |
+| Stage and check stored plans | 72.155 | 52.002 | 65.393 |
+| Sign and accept both plans | 22.704 | 18.362 | 23.130 |
+| Display worker | 7.549 | 7.022 | 6.885 |
+| Schedules as a fraction of elapsed time | 16.9% | 20.7% | 16.7% |
+
+From cutoff to executable finalization alone took 207.277, 162.820 and 138.337 s. The display timer includes all preceding work, including 5.772 s in the interrupted signing attempt on recovery. Selected worker rows exclude that attempt, projection, retention and coordination. Peaks were 763 MiB for source, 414 for scheduling, 645 for staging, 127 for signing and 70 for the web process. All three samples retained the SQL clock warning explained above. None exceeded its first-pass share.
+
+The second build included the [crew search](../solve_next/README.md), [projection manifest](../manifest_next/README.md) and [publication hash](../receipt_next/README.md) changes. File-only storage changes and opt-in Rust experiments do not explain SQL timing. Cold acquisition, validation and staging took longer on this shared host. Scheduling was faster in all three samples. With one pair per condition and other processes running, this comparison establishes matching decisions and shows where time went. It cannot isolate the effect of any one change.
+
+```sh
+python -m evidence.30.dated.sql_audit evidence/30/dated/pipeline/50/python.json evidence/30/dated/pipeline-repeat/50/python.json
+```
+
 ## Published one-aircraft control
 
 The [SQL Server 2022 run](pipeline/1/python.md) at `a377947` loaded a synthetic source replica, queried the visible inventory and completed three cycles from a clean checkout. Each used a separate scope. A restricted reader verified anonymous denial, manager access and the rendered line, due date, forecast finish and amount in Chromium. These clocks start at the earlier of first pull and cutoff and end when the authorized display is verified. Database installation and loading the upstream test replica happen before the cut. The clock maps elapsed time onto the simulated shift.
@@ -66,6 +94,8 @@ On the cold run the two scheduling workers used 45.124 s combined (19.9% of elap
 At [971.902 seconds from worker start](50/acquisition.json), including 19.814 s of synthetic generation, the worker at `9e36c37` was still persisting its first snapshot. More than 900 seconds had elapsed since the pull before either scheduler could start. The interim progress file includes timings only for completed stages. Native start search counts become available when scheduling runs.
 
 [Admission finished](50/admitted.json) in 1,256.334 s, including 394.197 s storing the snapshot. The [verified reconstruction](50/replay.json) added 624.913 s. Together they took 1,881.247 s from first pull before scheduling. The reconstructed input contained 214,697 open jobs on 50 aircraft, 467,005 phases and 956,932 edges. This file-based diagnostic runs alongside other trials. The timing predates the new encoding, sealed-source, scalar validation and publication changes.
+
+The [executable checkpoint](50/executable.json) reached independent validation with every released job represented, zero violations and zero required skips. Measured intervals from first pull sum to **2,752.662 s**. Preparation used 1,881.247 s (68.3%), executable planning after replay 831.684 s and independent validation 39.731 s. Rust enumerated candidate starts 215,268 times. The schedule counter includes replay, so count that interval once. This checkpoint excludes forecast, SQL publication and display.
 
 ## Reproduce
 

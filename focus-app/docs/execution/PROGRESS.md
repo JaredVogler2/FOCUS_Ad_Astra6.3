@@ -10,6 +10,10 @@ same day in [`BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md`](BRIEF_ADDENDUM_2026-12-04
 
 Continue in [FOCUS Ad Astra 6.3](https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3) on `main`. The [working goals](GOALS.md), [report index](../reports/README.md) and [repository guide](../../../README.md) summarize the checkpoint. The original specification and application retain their relative paths. This remains an active build.
 
+### Repeated SQL trial and changing eTRAC dates · December 13
+
+[Six separately scoped SQL cycles](../../evidence/30/dated/README.md#repeat-after-optimization) at reduced volume matched all 12 decisions and 48 proofs. The dashboard now compares the timings. The second cold run regressed by 28.733 seconds while recovery and warm runs improved. A [three-shift case](../../evidence/30/dated/shift_changes.md) tests revised delivery, actual receipt, constrained repair, six publications and immutable goals. The [full dated executable](../../evidence/30/dated/50/executable.json) passed independent checks with complete inventory after 2,752.662 seconds of measured intervals. End-to-end acceptance at 214,697 jobs remains open.
+
 ### Published dated trial · December 13
 
 The [50-aircraft SQL study](../../evidence/30/dated/README.md#published-50-aircraft-study) matched the file study on all six decisions and 24 validation receipts. All 3,040 released jobs had forecasts and 741 executable holds remained. Manager displays took 288.217, 343.077 and 307.940 seconds. Recovery preserved 92 goals and 1,074 units. See [the timing panel](https://focus-ad-astra.vercel.app/#forecast) under **SQL timing & recovery**. The [full-volume cut](../../evidence/30/dated/50/replay.json) required 1,881.247 s just to promote and verify the source before scheduling.

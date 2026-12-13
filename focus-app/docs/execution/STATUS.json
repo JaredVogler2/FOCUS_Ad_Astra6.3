@@ -6836,15 +6836,19 @@
         "evidence/30/dated/1/python.md",
         "evidence/30/dated/50/acquisition.json",
         "evidence/30/dated/50/admitted.json",
+        "evidence/30/dated/50/executable.json",
         "evidence/30/dated/50/replay.json",
         "evidence/30/dated/README.md",
         "evidence/30/dated/audit.py",
+        "evidence/30/dated/pipeline-repeat/50/python.json",
+        "evidence/30/dated/pipeline-repeat/50/python.md",
         "evidence/30/dated/pipeline/1/python.json",
         "evidence/30/dated/pipeline/1/python.md",
         "evidence/30/dated/pipeline/50/python.json",
         "evidence/30/dated/pipeline/50/python.md",
         "evidence/30/dated/reduced.json",
         "evidence/30/dated/reduced.py",
+        "evidence/30/dated/shift_changes.md",
         "evidence/30/dated/sql_audit.py",
         "evidence/30/dated/test_audit.py",
         "evidence/30/dated/test_sql_audit.py",
@@ -7174,6 +7178,7 @@
         "tests/integration/test_arriving_successor.py",
         "tests/integration/test_dated_fleet.py",
         "tests/integration/test_dense_staging.py",
+        "tests/integration/test_etrac_shift_changes.py",
         "tests/integration/test_etrac_through_delivery.py",
         "tests/integration/test_fleet_simulation.py",
         "tests/integration/test_graph_publication.py",
@@ -7961,6 +7966,34 @@
           "observed": "Public HTML SHA matched the export and Chromium opened the forecast, trial panel, filters and trace at 7 widths.",
           "evidence": "docs/execution/dashboard/timing.png",
           "pass": true
+        },
+        {
+          "case": "Repeated dated SQL cycles",
+          "expected": "Preserve both plans and validate after interrupted signing.",
+          "observed": "Three additional independent scopes. 316.949, 262.425 and 265.120 seconds to 50 manager rows on 3,040 jobs. All 48 proofs from both trials matched.",
+          "evidence": "evidence/30/dated/pipeline-repeat/50/python.json",
+          "pass": true
+        },
+        {
+          "case": "eTRAC reschedule and receipt",
+          "expected": "Preserve frozen goals across three shifts, honor release and prior plans.",
+          "observed": "Six publications. The executable cleared the kit, preserved predecessor dispatch checks and could finish on time. Repair retained feasible forecast slots.",
+          "evidence": "evidence/30/dated/shift_changes.md",
+          "pass": true
+        },
+        {
+          "case": "Dated executable pre-shift clock",
+          "expected": "Reach validated executable within 900 seconds at released density.",
+          "observed": "Zero violations, zero required skips. Measured steps totaled 2752.662 seconds before forecast and publication.",
+          "evidence": "evidence/30/dated/50/executable.json",
+          "pass": false
+        },
+        {
+          "case": "Trial comparison",
+          "expected": "Reconcile both SQL receipts and switch measurements at seven widths.",
+          "observed": "125 focused tests and 98 browser layout checks passed.",
+          "evidence": "docs/execution/dashboard/timing.png",
+          "pass": true
         }
       ],
       "commands": [
@@ -8467,6 +8500,38 @@
         {
           "cmd": "python docs/execution/dashboard/check.py --hosted /tmp/demo31-site/index.html",
           "exit": 0
+        },
+        {
+          "cmd": "python -m focus.cli benchmark --suite pipeline --workload dated-demo --sizes 50 --engine python --solver off --max-moves 0 --runtime-limit 2400 --out /tmp/demosql31b",
+          "exit": 0
+        },
+        {
+          "cmd": "FOCUS_SQL_BENCHMARK_RECEIPT=/tmp/demosql31b/50/python.json python -m pytest -q tests/bench/test_pipeline_suite.py::test_window_measured_to_finalize",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.30.dated.sql_audit evidence/30/dated/pipeline/50/python.json evidence/30/dated/pipeline-repeat/50/python.json",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short docs/execution/dashboard evidence/30/dated tests/integration/test_etrac_through_delivery.py tests/integration/test_etrac_shift_changes.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.30.check_performance",
+          "exit": 0
+        },
+        {
+          "cmd": "python docs/execution/dashboard/check.py --hosted /tmp/repeat31-site/index.html --screenshots /tmp/repeat31-screens",
+          "exit": 0
+        },
+        {
+          "cmd": "ruff check .",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/check_imports.py",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -8479,11 +8544,15 @@
         "evidence/30/blocks/",
         "evidence/30/chunks/",
         "evidence/30/dated/50/acquisition.json",
+        "evidence/30/dated/50/executable.json",
         "evidence/30/dated/50/replay.json",
         "evidence/30/dated/README.md",
+        "evidence/30/dated/pipeline-repeat/50/python.json",
+        "evidence/30/dated/pipeline-repeat/50/python.md",
         "evidence/30/dated/pipeline/1/python.json",
         "evidence/30/dated/pipeline/50/python.json",
         "evidence/30/dated/reduced.json",
+        "evidence/30/dated/shift_changes.md",
         "evidence/30/decoder/",
         "evidence/30/decoder/executable50.jsonl",
         "evidence/30/decoder/forecast-economic50.jsonl",

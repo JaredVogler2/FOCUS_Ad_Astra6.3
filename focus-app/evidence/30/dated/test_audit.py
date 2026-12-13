@@ -125,8 +125,17 @@ def test_receipt_reconciliation(tmp_path, alter, message):
     reject(tmp_path, doc, message)
 
 
-def test_matching_validation_counts_still_need_to_match_inventory(tmp_path):
+@pytest.mark.parametrize(
+    "purpose,check,items,message",
+    [
+        ("FORECAST", "E_INVENTORY", 4687, "inventory validation counts"),
+        ("FORECAST", "E_CS", 3, "station validation counts"),
+        ("EXECUTABLE", "E_CS", 5, "station validation counts"),
+        ("FORECAST", "V8", 2526, "pool validation counts"),
+    ],
+)
+def test_coverage_counts_must_agree_with_the_cut(tmp_path, purpose, check, items, message):
     doc = json.loads(CONTROL.read_bytes())
-    plan = doc["purposes"]["FORECAST"]
-    plan["checks"]["E_INVENTORY"] = plan["coverage"]["E_INVENTORY"]["items"] = 4687
-    reject(tmp_path, doc, "inventory validation counts")
+    plan = doc["purposes"][purpose]
+    plan["checks"][check] = plan["coverage"][check]["items"] = items
+    reject(tmp_path, doc, message)

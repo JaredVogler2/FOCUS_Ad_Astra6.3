@@ -20,7 +20,7 @@ DUE = datetime(2026, 10, 29, tzinfo=SITE)
 ECD = "2026-10-29"
 
 
-def _cut(root, ecd, event=None):
+def _source(ecd, event=None):
     # One model-10 template serves both lines. Only 1302/A has a shortage.
     names = {f"FX-{line}-J0{i}": soi for line in (1301, 1302) for i, soi in enumerate("ABC", 1)}
     fixture, rows = _small_source(names)
@@ -72,7 +72,11 @@ def _cut(root, ecd, event=None):
                 "IS_VOIDED": False,
             }
         )
-    return _admit(root, fixture).snapshot
+    return fixture
+
+
+def _cut(root, ecd, event=None):
+    return _admit(root, _source(ecd, event)).snapshot
 
 
 def _plan(snapshot, purpose):

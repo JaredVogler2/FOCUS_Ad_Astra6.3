@@ -56,6 +56,18 @@ def check_replay():
     check_executable(released)
     check_completed_fleet(released, replay)
 
+    print("Dated release cut")
+    dated = load("30/dated/50/executable")
+    for name in ("acquisition", "admitted", "replay"):
+        prior = load(f"30/dated/50/{name}")
+        assert prior["source_commit"] == dated["source_commit"]
+        assert prior["command"] == dated["command"]
+        assert prior["stages_ms"].items() <= dated["stages_ms"].items()
+    assert dated["fleet_counts"] == prior["fleet_counts"] == replay["fleet_counts"]
+    assert dated["release_window"] == prior["release_window"]
+    assert dated["acceleration"]["sweeps"]["EXECUTABLE"]["rust"] > 0
+    check_executable(dated)
+
     executable = load("30/production/50/executable")
     timeout = load("30/production/50/python.aa2143e.failure")
     assert timeout["reason"] == "BENCHMARK_TIMEOUT" and timeout["stage"] == "schedule_forecast"
@@ -145,7 +157,13 @@ def check_display():
         assert run["synthetic"] and run["recovered"] == (name == "repeat")
         elapsed = float(run["timed"]["manager"]["elapsed_seconds"])
         print(f"Reduced 50-aircraft manager display ({name}) {elapsed:.3f} s")
-    for name in ("staggered/pipeline/1", "pipeline-1/1", "dated/pipeline/1", "dated/pipeline/50"):
+    for name in (
+        "staggered/pipeline/1",
+        "pipeline-1/1",
+        "dated/pipeline/1",
+        "dated/pipeline/50",
+        "dated/pipeline-repeat/50",
+    ):
         report = read_receipt(HERE / name / "python.json")
         assert report["synthetic"]
         assert len({s["decision_digest"] for s in report["samples"]}) == 1
@@ -156,7 +174,8 @@ def check_display():
                 for purpose in ("executable", "forecast")
             )
             print(
-                f"{report['fleet']} {report['fleet_counts']['all_jobs']:,} jobs ({label}) "
+                f"{report['fleet']} at {report['commit'][:7]} "
+                f"{report['fleet_counts']['all_jobs']:,} jobs ({label}) "
                 f"{elapsed:.3f} s to display, scheduling {schedule_ms / 1000:.3f} s "
                 f"({schedule_ms / 1000 / elapsed:.1%})"
             )
