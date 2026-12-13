@@ -1,0 +1,207 @@
+{
+  "affinity": 0,
+  "bytes": 8173624,
+  "cpu_count": 5,
+  "cpu_max": "400000 100000",
+  "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "file_set_sha": "4d9ee79af4266bbdf2541a2b1823ec2f4019e980b92e169287b09f6639f4ac39",
+  "first_timed_variant": "control",
+  "identical_files": true,
+  "manifest_sha": "b409672fd9c98c0aa8e554d87bf4047b6a08bf972dcc11d833471ce2d1618787",
+  "pages": 56,
+  "pairs": 8,
+  "python": "3.12.14",
+  "rows": 14336,
+  "rss_kib": 57936,
+  "samples": {
+    "persist": {
+      "control": [
+        {
+          "cpu_ns": 52274108,
+          "wall_ns": 138806207
+        },
+        {
+          "cpu_ns": 52466679,
+          "wall_ns": 244063281
+        },
+        {
+          "cpu_ns": 45856596,
+          "wall_ns": 142674819
+        },
+        {
+          "cpu_ns": 35729801,
+          "wall_ns": 107699405
+        },
+        {
+          "cpu_ns": 39045677,
+          "wall_ns": 151555325
+        },
+        {
+          "cpu_ns": 37382189,
+          "wall_ns": 116430717
+        },
+        {
+          "cpu_ns": 44512389,
+          "wall_ns": 217670663
+        },
+        {
+          "cpu_ns": 45959179,
+          "wall_ns": 312236887
+        }
+      ],
+      "private": [
+        {
+          "cpu_ns": 26602184,
+          "wall_ns": 74091822
+        },
+        {
+          "cpu_ns": 48595875,
+          "wall_ns": 105722162
+        },
+        {
+          "cpu_ns": 24728655,
+          "wall_ns": 68056955
+        },
+        {
+          "cpu_ns": 29095652,
+          "wall_ns": 118604208
+        },
+        {
+          "cpu_ns": 26576751,
+          "wall_ns": 88558045
+        },
+        {
+          "cpu_ns": 21110128,
+          "wall_ns": 73977540
+        },
+        {
+          "cpu_ns": 26526391,
+          "wall_ns": 70733904
+        },
+        {
+          "cpu_ns": 37855379,
+          "wall_ns": 95319154
+        }
+      ]
+    },
+    "transaction": {
+      "control": [
+        {
+          "cpu_ns": 1549766292,
+          "wall_ns": 1657420114
+        },
+        {
+          "cpu_ns": 1287450820,
+          "wall_ns": 1388742406
+        },
+        {
+          "cpu_ns": 1382632213,
+          "wall_ns": 1508292908
+        },
+        {
+          "cpu_ns": 1484240540,
+          "wall_ns": 1586181397
+        },
+        {
+          "cpu_ns": 1213561980,
+          "wall_ns": 1304864144
+        },
+        {
+          "cpu_ns": 1187924299,
+          "wall_ns": 1286606496
+        },
+        {
+          "cpu_ns": 1302081598,
+          "wall_ns": 1389411003
+        },
+        {
+          "cpu_ns": 1978221244,
+          "wall_ns": 2140846268
+        }
+      ],
+      "private": [
+        {
+          "cpu_ns": 1358200779,
+          "wall_ns": 1438010175
+        },
+        {
+          "cpu_ns": 1225799187,
+          "wall_ns": 1299427196
+        },
+        {
+          "cpu_ns": 1370693982,
+          "wall_ns": 1435222802
+        },
+        {
+          "cpu_ns": 1283546194,
+          "wall_ns": 1350836440
+        },
+        {
+          "cpu_ns": 1159362801,
+          "wall_ns": 1220544543
+        },
+        {
+          "cpu_ns": 1294569948,
+          "wall_ns": 1350131534
+        },
+        {
+          "cpu_ns": 1312041754,
+          "wall_ns": 1389353560
+        },
+        {
+          "cpu_ns": 1053338877,
+          "wall_ns": 1181334623
+        }
+      ]
+    }
+  },
+  "scope": "Fresh local projection page persistence and snapshot table transaction. Excludes worker input, snapshot payload, SQL, scheduling, final publication and display.",
+  "sources": {
+    "evidence/30/storage_next/compare.py": "93f0f951aa9259fa36e897e45db5541e596771009bad7c9b3648b8ffba8b7d95",
+    "focus/codec.py": "fbfd0b01a01a9dbe541b83f65d15b1a3fc3f66d3d2130d0d12016c3ab122f263",
+    "focus/data/fixture_display.py": "6d8f2de2c7e1ade3770d9916900747d8732a2c36c85e90bd6fc789c45d59671a",
+    "focus/data/fixture_pages.py": "c7cdcde22f97e7fd3bcbcee71875672ba1b4165d96ad867ef95b44143e3687ff",
+    "focus/data/fixture_store.py": "d93a9f6a4f0cb95571b7b1402370cbf90e0409307714562aaad5bf1e1e337eec",
+    "focus/data/projections.py": "0980f4878ede6a00960863cae44a5d729ba5e92db1d1256f49339bbc11960cc7",
+    "focus/data/snapshot_store.py": "00daf43bb288817af38307dc944bf3541ca7b021bbbb5fba64ee2abc8f686be1",
+    "tests/unit/test_fixture_projection_fastpath.py": "7d1d7a0ddac4b0f9dcacc63e568e742c32c535ed2d42440a42e2d9baf57bdb4f"
+  },
+  "summary": {
+    "persist": {
+      "cpu_ns": {
+        "control": 45184492.5,
+        "private": 26589467.5,
+        "wins": 8
+      },
+      "wall_ns": {
+        "control": 147115072.0,
+        "private": 81324933.5,
+        "wins": 7
+      }
+    },
+    "transaction": {
+      "cpu_ns": {
+        "control": 1342356905.5,
+        "private": 1289058071.0,
+        "wins": 6
+      },
+      "wall_ns": {
+        "control": 1448851955.5,
+        "private": 1350483987.0,
+        "wins": 7
+      }
+    }
+  },
+  "synthetic": true,
+  "system": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "tables": [
+    "Edge",
+    "Phase",
+    "Job",
+    "RoleDemand",
+    "ReworkLink",
+    "JobRequirement",
+    "PoolMember"
+  ],
+  "unchanged_writer_base": "05194160fffac3a9854f9ae52ca9246ef2d732a4"
+}

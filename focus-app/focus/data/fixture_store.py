@@ -15,6 +15,7 @@ import stat
 from collections import Counter
 from collections.abc import Iterator
 from contextlib import contextmanager
+from contextvars import ContextVar
 from hashlib import file_digest, sha256
 from pathlib import Path
 from tempfile import NamedTemporaryFile, TemporaryDirectory
@@ -76,7 +77,37 @@ def _sync(path: Path) -> None:
             os.close(fd)
 
 
+_private_pages = ContextVar("private_fixture_pages", default=None)
+
+
+@contextmanager
+def _staging_pages(folder: Path):
+    """Only the unpublished first snapshot owns a private page directory."""
+    token = _private_pages.set(folder)
+    try:
+        yield
+        # All immutable page files have been flushed and checked. Persist the
+        # directory entries together before creating the revision and HEAD.
+        _sync(folder)
+    finally:
+        _private_pages.reset(token)
+
+
 def _write(path: Path, raw: bytes, *, immutable: bool) -> None:
+    if immutable and path.suffix == ".rows" and path.parent == _private_pages.get():
+        # No reader can reach this generation until the directory rename.
+        # A failed or short write aborts staging, leaving HEAD untouched.
+        try:
+            fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+        except FileExistsError:
+            _require(_read_limited(path, len(raw)) == raw)
+        else:
+            with os.fdopen(fd, "wb") as stream:
+                _require(stream.write(raw) == len(raw))
+                stream.flush()
+                os.fsync(fd)
+        return
+
     with NamedTemporaryFile(dir=path.parent, delete_on_close=False) as temp:
         temp.write(raw)
         temp.flush()
@@ -542,7 +573,8 @@ class FixtureStore(FixtureDisplay):
                         if snapshot_payload is not None:
                             state = fixture_gzip.stage(Path(tmp), scope, state, snapshot_payload)
                         if snapshot_pages is not None:
-                            state = fixture_pages.stage(Path(tmp), scope, state, *snapshot_pages)
+                            with _staging_pages(Path(tmp)):
+                                state = fixture_pages.stage(Path(tmp), scope, state, *snapshot_pages)
                         _save(Path(tmp), scope, 1, None, state)
                         os.rename(tmp, folder)
                     _sync(self.path)
