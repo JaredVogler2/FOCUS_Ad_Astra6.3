@@ -658,6 +658,49 @@ def _ordered_records(table, records):
     return sorted(records, key=_manifest_layout(table)[1])
 
 
+def _scalar_digest(table, records, snapshot_id, digest):
+    """Reuse a single validated row for SQL values whose conversion is the identity.
+
+    No values cross table, manifest or readback boundaries. Only exact, immutable
+    strings, integers, booleans and allowed nulls can pass these column validators.
+    Equal values of different types must still be checked (notably False and 0).
+    """
+    names, casts = _layout(table)
+    allowed = _column_names(table)
+    width = len(names)
+    read = itemgetter(*names)
+    typed_key = _manifest_layout(table)[2]
+    prior = previous_key = None
+    for row in records:
+        if type(row) is dict and len(row) == width:
+            # Looking up every distinct field in a full-width dict also checks
+            # the allowlist. Replacing even a nullable field is illegal here.
+            try:
+                values = read(row)
+            except KeyError:
+                raise SqlError("COLUMN_NOT_ALLOWLISTED") from None
+        else:
+            if not row.keys() <= allowed:
+                raise SqlError("COLUMN_NOT_ALLOWLISTED")
+            values = tuple(map(row.get, names))
+        if values[0] != snapshot_id:
+            raise SqlError(_MISMATCH)
+        if prior is None:
+            for convert, value in zip(casts, values, strict=True):
+                convert(value)
+        else:
+            for convert, value, old in zip(casts, values, prior, strict=True):
+                if value is not old and (type(value) is not type(old) or value != old):
+                    convert(value)
+        prior = values
+        key = typed_key(values)
+        if previous_key is not None and key <= previous_key:
+            raise SqlError("DUPLICATE_PROJECTION_KEY")
+        previous_key = key
+        digest.update(encode_plain(values))
+        digest.update(b"\n")
+
+
 def projection_manifest(rows):
     if rows.keys() - _keys().keys():
         raise SqlError("OBJECT_NOT_ALLOWLISTED")
@@ -676,6 +719,12 @@ def projection_manifest(rows):
         # Page order is itself part of the stored proof. Check it instead of
         # sorting and retaining the entire decoded table to calculate its hash.
         ordered = records if paged else _ordered_records(table, records)
+        # _binding_columns includes decimals even when the JSON wire has
+        # no date, instant or identifier fields. Keep all conversions there.
+        if not _binding_columns(table) and len(columns) > 1 and columns[0][0] == "SnapshotId":
+            _scalar_digest(table, ordered, snapshot_id, digest)
+            digests.append(TableDigest(table, len(records), digest.hexdigest()))
+            continue
         for row in ordered:
             if not row.keys() <= allowed:
                 raise SqlError("COLUMN_NOT_ALLOWLISTED")
