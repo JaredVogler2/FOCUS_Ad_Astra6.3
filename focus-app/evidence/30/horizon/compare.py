@@ -134,7 +134,7 @@ def measure(snapshot, purpose, days, kernel):
         "checks": proof.check_counts,
         "validation_id": proof.id,
         "violations": len(proof.violations),
-        "required_skips": len(proof.required_skips),
+        "required_skips": proof.required_skips,
         "decision_digest": plan.receipt["decision_digest"],
         "calls": dict(trial.calls),
         "assignment_sha": content_sha256(slots),
