@@ -30,6 +30,8 @@ Freeze the plan crews received before the shift. Collect changes throughout the 
 
 [Dashboard requirements and examples](ROLE_DASHBOARDS.md) trace the December 13 request to role-specific views, long-range comparisons, shared incident routing, bounded memory tests and access controls. Compare team, position and building performance using the original shift ownership. Keep projected QA calls separate from ready work. A reported predecessor must identify the actual job on the same aircraft. Route tools to LSCC and parts or kits to both LSCC and Supply Chain. Review relief separately. Keep scenario results and Gridiron separate from dispatch authority.
 
+Two [dashboard experiments](dashboard/README.md) now cover the interactive workflows and [historical queries](dashboard/ranges/README.md) separately. Neither changes operational data. Keep the work on authentication, reviewed claims, verification and scoring in the ordered build.
+
 ## Work still needed
 
 1. Extend the [repair trials](../../evidence/17/REPORT.md) to larger sets of open work. Address the handoff when production is finished and inspection remains open. Keep unsafe commitments visible and never invent progress or qualifications.

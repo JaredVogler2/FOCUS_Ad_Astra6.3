@@ -1,0 +1,54 @@
+# FOCUS dashboard preview
+
+Open [index.html](index.html) in a browser that permits local HTML and JavaScript. The entire interactive design is in that one file. It uses only invented examples. No sign-in, server, scheduler, external assets or database are involved. Changes live in the current tab until reload or **Reset preview**. Keep real data out of the preview.
+
+![Building director's view showing the scope controls, work trend, primary causes and position breakdown](overview.png)
+
+## Try three decisions
+
+1. **What did crews finish?** The initial week covers 19–25 October 2026 in Building A. Crews verified 85,575 of 99,540 planned standard person-minutes. Select **How to read this** to see 98,235 frozen minutes and 1,305 approved additions. Select **Late parts & kits** for the missed work behind the largest cause. Select **Position 2**, then **Interiors**, then **Shift** to see 585 verified and 45 unfinished minutes. **Compare periods** holds scope and shift filters constant across equal numbers of days. The chart's expandable table gives exact values.
+2. **Who can help?** Under **Preview as**, choose **Production mechanic**, open **Line 1301 · B42** and report unfinished predecessor **A19**. Switch to **Industrial engineering** and acknowledge the new report. The lead can see that acknowledgment. Report a kit on C11 to see one incident shared by **LSCC** and **Supply chain**. A missing tool goes to LSCC alone. The example rework tag goes to **Liaison engineering** and **Quality assurance**. Inspect existing reports I-101 and I-102 to see why clearing just the kit may leave C08 blocked.
+3. **Which calls are actionable?** Choose **Quality assurance**. Two ready calls have evidence, two projected calls depend on production and one call is on hold. Open **Blockers** from the workspace menu for routed support requests. In **Digital twin**, compare observed facts, the frozen plan and conditional projections. **Capacity** shows roster and qualification risks. **Claim review** shows two pending claims from the prior day.
+
+## Which intervention protects delivery?
+
+Choose **Supply chain**, **Liaison engineering** or **LSCC**. Their starting queues have three shortages, three tags and four material or tool requests respectively. Filter by position, lateness, missing evidence, shared blockers or acknowledgment. **How priority works** explains the example order. Default priority puts missed handoffs before predicted misses, unknown arrival times and other work. Within a group, it prefers a lower conditional change in fleet late cost, then more downstream jobs, earlier need time, older reports and ID. A different sort helps answer a different question. For example, **Need time** puts K8 first because its unconfirmed receipt threatens a 10:05 handoff.
+
+![Supply chain queue showing a late kit, a part competing for shared transport and an unknown arrival](shortages.png)
+
+Open **Kit K4**. The kit and tag T9 both block C08 on line 1301. Clearing either one alone could release nothing. The same **joint** illustration appears under both reports. The directory of eight original reports covers seven distinct jobs. Never add changes across reports. Additional reports against the same job withhold its comparison until the new conditions can be checked.
+
+| Independent synthetic what-if | Assumed change to late minutes | Conditional change to fleet cost |
+| --- | --- | --- |
+| Expedite K4 and resolve T9 together | Line 1301 improves by 40 minutes. The shared inspector leaves line 1309 waiting 15 minutes. | $1,500 lower |
+| Advance P17 on a shared cart | Line 1306 improves by 15 minutes. Line 1327 loses 20 minutes. | $500 higher |
+| Bring forward T14 review | Line 1308 improves by 30 minutes. Line 1320 loses 5 minutes. | $625 lower |
+| Confirm K8 or T18 | Timing and downstream scope are missing. | Unknown |
+
+The specialist view shows the fleet change only. Switch to **Building director → Blockers → I-101** for the invented line rates. Post-grace late minutes cost the daily rate times minutes divided by 1,440. The K4 and T9 illustration combines a $2,000 reduction on line 1301 ($72,000 × 40 ÷ 1,440) with a $500 increase on 1309 ($48,000 × 15 ÷ 1,440). Inputs are assumed minutes already beyond CS744 unload date plus two full local calendar days. Other finishes and commitments are assumed fixed. No optimization, feasibility check or validated savings estimate underlies these what-ifs.
+
+## How to interpret the numbers
+
+- History covers 663 local production dates from 1 January 2025 through 25 October 2026, eight fixed teams, four positions and three shifts. Choose a shift, day, week, month, quarter, year or custom inclusive dates. The presets use completed periods. Overnight shifts stay with their start date.
+- Each team-shift has one generated obligation and at most one primary cause. The completion percentage divides pooled verified on-plan minutes by pooled planned minutes. It describes physical progress only. There is no official grade, relief decision, performance ranking or assessment of an individual.
+- The history calculation generates one record at a time and keeps totals by scope, six reason groups and up to 14 time buckets. Detail views show up to 20 recent misses. The final bucket can be shorter. Read the exact dates in the table before comparing bucket totals.
+- The current shift is a separate scenario for 26 October 2026. Its reports never revise closed history. Acknowledgment does not clear a hold, release work or rerun the plan. Attributing savings to a specific intervention requires comparable, validated fleet scenarios.
+- The 14 personas demonstrate different starting views. Any reader can switch personas. There is no security boundary, operational authority, external message, persistent audit trail or real dispatch. The [dashboard brief](../ROLE_DASHBOARDS.md) describes required production controls, including server-side permissions, verified projections, complete scope, evaluation revisions, coverage, paged results and memory budgets.
+
+## Historical query experiment
+
+The [separate SQLite experiment](ranges/README.md) measures long date ranges over 375,000 synthetic jobs, bounded detail pages, revision handling and exact scope filters. The interactive prototype runs entirely in the browser. The two measurements cover separate parts of the proposed application.
+
+## Reproduce the checks
+
+From the application directory, use an environment with Playwright for Python and Chromium installed.
+
+```sh
+.venv/bin/python docs/execution/dashboard/check.py --screenshots /tmp/focus-role-preview
+```
+
+The script reads the local file into a blank headless browser page. The test environment blocks direct file-URL navigation. No HTTP server is required. The script fails on page errors, console errors or network requests.
+
+On 13 December 2026, Chromium 156.0.8078.79 passed all 98 combinations of 14 personas and widths of 320, 375, 390, 820, 1060, 1280 and 1440 pixels, with no page overflow or network requests. Additional checks exercised scope changes, date validation, period comparisons, chart values, keyboard dismissal, full-history reconciliation, rejection of cross-aircraft references, duplicate reports, queue routing, independent acknowledgments, QA filters and reset. Specialist checks exercised priority and time sorting, urgency and position filters, co-blockers, hidden rates, spillover arithmetic and withholding a what-if after a new report.
+
+The same run measured a **43.3 ms median and 265.2 ms p95** across 30 warm in-page aggregations of 15,912 synthetic team-shifts after two warm-ups on a shared machine. The preceding run measured 57.1 ms median and 162.1 ms p95, illustrating variability. The test measures JavaScript summation only. Retrieval, grading, rendering, concurrency and peak memory were outside this measurement. These figures provide no evidence for a fleet run, SQL latency, an accessibility audit or production readiness.

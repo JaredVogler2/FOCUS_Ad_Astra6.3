@@ -1,0 +1,804 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FOCUS · Synthetic preview</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'">
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f3f6fb;--nav:#112541;--ink:#17243b;--muted:#53657c;--blue:#1764df;--border:#dae3ee;--teal:#08775f;--amber:#915000;--red:#b42335;--soft:#eaf1fd;--side:214px;color-scheme:light}
+body{margin:0;color:var(--ink);background:linear-gradient(to right,var(--nav) var(--side),var(--bg) var(--side));font:14px/1.48 system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,2.1vw,33px);font-weight:680;letter-spacing:-.045em;line-height:1.17}h2{font-size:17px;letter-spacing:-.025em;line-height:1.25}h3{font-size:14px}small,.small{font-size:12px;line-height:1.55}
+button,select,input{font:inherit;color:inherit;border-radius:7px;padding:8px 11px;background:white;border:1px solid #92a1b5;min-height:38px;max-width:100%}
+button,select{cursor:pointer;font-weight:550;font-size:13px}button{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+button:hover,select:hover{color:#154fb7;background:var(--soft);border-color:#6895de}
+button:disabled{cursor:default;opacity:.6}
+:focus-visible{outline:3px solid #2875ee;outline-offset:3px}
+svg{display:block;flex-shrink:0}
+.muted{color:var(--muted)}.good{color:var(--teal)}.alert{color:var(--amber)}.bad{color:var(--red)}
+.row,.between,.vgroup,.filters{display:flex;align-items:center;gap:10px;min-width:0}
+.between{justify-content:space-between}.vgroup{flex-direction:column;align-items:stretch}.wrap,.filters{flex-wrap:wrap}
+.gap{gap:16px}.tight{gap:5px}.primary,.primary:hover{color:white;background:var(--blue);border-color:var(--blue)}.primary:hover{background:#124fae}
+.link,.icon-btn{border:none;color:#1559c7;padding:3px;background:none;min-width:30px;min-height:30px;text-align:left}
+.link:hover,.icon-btn:hover{background:#f0f5ff}.icon-btn{color:var(--muted)}
+.skip{position:fixed;top:-80px;left:14px;z-index:99;background:white;padding:12px}.skip:focus{top:12px}
+aside{background:var(--nav);color:#cedbed;width:var(--side);position:fixed;top:0;left:0;bottom:0;display:flex;flex-direction:column;padding:24px 14px 17px;overflow:auto;z-index:4}
+.brand{font-size:21px;letter-spacing:.095em;font-weight:730;color:white;margin:0 8px 32px;gap:11px}
+.brand small{display:block;font-size:9px;letter-spacing:.23em;color:#bed0ed;font-weight:550}
+.nav-label{font-size:10px;letter-spacing:.145em;color:#a3b6d2;font-weight:675;text-transform:uppercase;margin:0 12px 9px}
+nav{display:grid;gap:4px;margin-bottom:20px}
+nav button{justify-content:flex-start;gap:12px;color:#d5e2f5;background:transparent;border:none;min-height:42px;font-weight:470;text-align:left}
+nav button:hover{background:#213b5a;color:white}
+nav button[aria-current]{background:#215ec5;color:white;font-weight:640}
+nav button span{margin-left:auto;border-radius:5px;background:#30496b;color:white;padding:0 6px;font-size:11px}
+aside .foot{margin-top:auto;border-top:1px solid #38516e;padding:15px 10px 0}
+aside strong{color:white}.foot p{margin:2px 0;font-size:12px}.foot button{color:#d5e2f5;margin-top:10px}
+.rail{margin-left:var(--side)}
+header{border-bottom:1px solid var(--border);padding:12px clamp(18px,2.4vw,40px);background:white}
+header .crumb{font-size:13px;gap:12px}
+.site{font-weight:640}.avatar{display:grid;place-items:center;border-radius:50%;background:#e8effb;color:#164790;height:34px;width:34px;font-weight:720;font-size:12px}
+#chooser{border:none;max-width:212px;padding:1px 2px 2px 0;min-height:24px;font-weight:660}
+#mobile-nav,.mobile-brand{display:none}
+.event,dialog,#status{overflow-wrap:anywhere}
+.preview{font-size:11px;display:flex;align-items:center;gap:6px;background:#fff3db;color:#804900;border-radius:5px;padding:5px 9px;font-weight:640;white-space:nowrap}
+main{max-width:1540px;margin:0 auto;padding:25px clamp(18px,2.4vw,40px) 36px;outline:none}
+.heading{margin-bottom:18px}.heading p{margin-top:5px;font-size:13px}
+.toolbar{padding-bottom:16px;gap:10px}
+.filters select,.filters button,.filters input{min-height:36px;font-size:13px;padding:6px 10px}
+.segment{display:flex;align-items:center;background:#e7edf6;border-radius:8px;padding:3px;max-width:100%;gap:1px}
+.segment button{border:1px solid transparent;background:none;padding:5px 10px;min-height:31px;color:#495b73;font-weight:550}
+.segment button[aria-pressed=true]{color:#1557bf;background:white;border-color:#ccdaed;box-shadow:0 1px 3px #182d4a11}
+.segment button:hover{color:var(--blue)}
+.card{background:white;border:1px solid var(--border);box-shadow:0 2px 5px #25385603;border-radius:12px;padding:20px;min-width:0}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);padding:19px 0}
+.metric{min-width:0;padding:0 20px;display:grid;gap:7px;align-content:start}
+.metric+.metric{border-left:1px solid var(--border)}
+.metric .label{font-size:13px;color:#35485e;font-weight:590;display:flex;align-items:center;gap:7px}
+.value{font-size:clamp(24px,2.25vw,35px);font-weight:665;letter-spacing:-.05em;line-height:1.14}
+.value small{font-size:14px;letter-spacing:0;color:var(--muted);font-weight:500}
+.dashboard{display:grid;gap:16px}.pair{display:grid;grid-template-columns:minmax(0,1.82fr) minmax(290px,1fr);gap:16px}
+.chart{display:flex;flex-direction:column}.chart-body{position:relative;flex:1;min-height:206px;margin:8px 0 0}
+#trend{position:absolute;width:100%;height:100%;inset:0;overflow:visible}
+.chart-value{font-size:11px;fill:#54677f}
+.legend{font-size:12px;font-weight:520;gap:16px}.legend span{display:flex;align-items:center;gap:7px}
+.legend b{display:inline-block;width:19px;border-top:3px solid var(--blue)}.legend span:first-child b{border-top:2px dashed #526780}
+.tip{position:absolute;top:8px;pointer-events:none;color:white;background:#142844;box-shadow:0 3px 12px #11254122;border-radius:7px;padding:9px 13px;font-size:12px;max-width:95%}
+details{font-size:12px;color:var(--muted);margin-top:10px}summary{cursor:pointer;padding:3px 0}
+.reason{width:100%;gap:8px;display:grid;padding:7px 0;border:none;border-radius:3px;color:#22364f;font-weight:510;justify-content:stretch}
+.reason em{font-size:12px;color:var(--muted);font-weight:495;font-style:normal}.reason .between{gap:14px}
+.track{display:block;height:7px;background:#ecf1f7;border-radius:4px;overflow:hidden}.track i{display:block;background:#276adc;height:100%;border-radius:4px}
+.cause-list{display:grid;gap:3px;margin-top:13px}.cause-list .track{height:6px}
+.table-card{padding:0;overflow:hidden}.table-head{padding:16px 20px 14px;min-height:68px}
+.table-wrap{overflow:auto;max-height:63vh}
+table{border-collapse:collapse;width:100%;font-size:13px;text-align:left}
+td,th{padding:11px 15px;border-bottom:1px solid #e8edf4;vertical-align:middle}
+th{position:sticky;top:0;z-index:1;background:#f6f8fc;color:#485c76;font-size:12px;white-space:nowrap;font-weight:600}
+td:first-child,th:first-child{padding-left:20px}td:last-child,th:last-child{padding-right:20px}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#f8fafd}
+.num{text-align:right}
+.table-score{display:flex;gap:10px;align-items:center;font-weight:610;justify-content:flex-end}.table-score .track{width:82px}
+.badge{display:inline-flex;gap:6px;align-items:center;padding:3px 8px;border-radius:5px;font-size:12px;font-weight:600;color:#184f9a;background:#ebf2fc}
+.badge.orange{color:#874b00;background:#fff3dc}.badge.green{background:#e4f5ee;color:#076a50}.badge.red{background:#ffe9eb;color:#a61c35}
+.caption{font-size:12px;line-height:1.55;color:var(--muted);margin-top:4px}
+.note{display:flex;align-items:flex-start;gap:9px;padding:12px 15px;border-radius:9px;background:#e6eefb;color:#344e73;font-size:13px}
+a{color:var(--blue)}.fit{align-self:start}
+.line{border-top:1px solid var(--border);padding-top:12px}
+.detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:15px}
+.detail-grid strong{font-size:21px;letter-spacing:-.04em;display:block}
+.issue-title{font-size:16px;font-weight:645;line-height:1.3;letter-spacing:-.015em}
+.event-list{display:grid;gap:11px}.event{position:relative;padding:17px 19px}
+.event .caption,.event .small{max-width:80ch}.event h3{margin-top:7px}
+.queue-list{list-style:none;padding:0;margin:0}
+.priority{gap:14px;display:grid;grid-template-columns:32px minmax(0,1fr);align-items:start}
+.rank{display:grid;place-items:center;background:var(--soft);color:#234f8b;font-size:14px;font-weight:690;width:32px;height:32px;border-radius:8px}
+.priority .issue-title{font-size:17px;margin:0}
+.priority-main{display:grid;gap:9px}
+.priority-main p{max-width:83ch}
+.impact{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-radius:7px;background:#f4f7fb;padding:9px 12px;font-size:13px}
+.queue-tools{margin-bottom:15px}
+.queue-tools select{min-height:38px}
+.rank-note{font-size:13px;color:var(--muted)}
+.rank-note summary{font-weight:590;color:#1559c7}
+.rank-note[open]{padding-bottom:10px}
+.priority .line{margin-top:3px}
+.priority .caption{margin-top:2px}
+footer{padding:14px 0 0;color:var(--muted);font-size:12px}
+dialog{width:min(620px,95vw);max-height:90dvh;color:var(--ink);border:0;box-shadow:0 18px 60px #162b4b35;border-radius:15px;padding:20px}
+dialog::backdrop{background:#1025426b}
+dialog h2{font-size:21px}
+dialog header{padding:0 0 12px;margin-bottom:16px}
+dialog form{display:grid;gap:15px}dialog label{display:grid;gap:5px;font-weight:640}
+dialog input,dialog select{width:100%;font-weight:450}
+dialog button{min-height:40px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);border:0}
+#status{margin-top:0}
+#status:not(:empty){background:#e2f4ea;color:#12563d;padding:12px 15px;margin-bottom:14px;border-radius:9px}
+@media(max-width:1220px){
+:root{--side:190px}.metric{padding:0 15px}.pair{grid-template-columns:minmax(0,1.6fr) minmax(268px,1fr)}
+.segment button{padding:5px 8px}.crumb .muted,.crumb .divider{display:none}
+}
+@media(max-width:1050px){
+:root{--side:0px}aside{display:none}#mobile-nav{display:block;width:100%;font-size:14px;min-height:42px;border:1px solid #b4c2d4;margin:12px 0 0}
+.mobile-brand{display:block;font-size:15px;letter-spacing:.09em;color:var(--nav)}
+main{padding-top:18px}
+}
+@media(max-width:790px){
+.pair{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr);padding:0}
+.metric{padding:14px;gap:5px}.metric:nth-child(3){border-left:none}.metric:nth-child(n+3){border-top:1px solid var(--border)}
+header .crumb,.avatar{display:none}.heading{margin-bottom:14px}.toolbar{gap:9px}
+}
+@media(max-width:655px){
+.table-card .table-wrap{max-height:none}
+.table-wrap table,.table-wrap tbody,.table-wrap tr{display:block}
+.table-wrap thead{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%)}
+.table-wrap tr{padding:6px 0;border-top:1px solid var(--border)}
+.table-wrap tr td{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:4px 15px;border:none;text-align:right}
+.table-wrap td::before{content:attr(data-label);font-size:12px;color:var(--muted);text-align:left}
+.table-wrap td:first-child{font-weight:650}
+}
+@media(max-width:520px){
+.mobile-brand{font-size:13px}.rail>header>.between{flex-wrap:wrap}
+.priority{grid-template-columns:1fr;gap:7px}.rank{display:inline-flex;font-size:12px;padding:3px 8px;width:max-content;height:auto}
+.rank:before{content:"Priority ";white-space:pre}.priority-main{gap:8px}
+.queue-tools.filters{display:grid;grid-template-columns:1fr 1fr}
+.queue-tools.filters>:last-child:nth-child(odd){grid-column:span 2}
+main{padding:16px 12px 26px}.rail>header{padding:11px 13px}#chooser{max-width:180px;font-size:12px}.preview{font-size:10px;padding:5px 7px}
+.segment{width:100%;justify-content:space-between}.segment button{flex:1;font-size:12px;padding:4px 3px;min-height:35px}
+.card:not(.metrics,.table-card){padding:15px}.dashboard,.pair{gap:12px}.table-head{padding:14px}
+.filters{width:100%;gap:7px}.filters>*{min-width:0;max-width:100%;flex:1}.filters select{padding:7px 4px;font-size:12px}
+.metric .label{font-size:12px}.metric{padding:13px 11px}.metric small{font-size:11px}.metric svg{display:none}
+thead th,td{padding:9px 11px}.value{font-size:24px}header .between{gap:5px}
+dialog{padding:15px}.heading p{font-size:12px}
+button,select{min-height:43px}
+}
+@media(max-width:361px){
+.segment{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.segment button:nth-child(7){grid-column:span 2}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<a href="#main" class="skip">Skip to content</a>
+<aside>
+ <div class="brand row">
+  <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><path fill="#79b5ff" d="M1 30 13 6h7L8 30z"/><path fill="#fff" d="M11 30 23 6h11L18 18l-3 12z"/><path fill="#4c8df5" d="m20 23 12-9-7 16h-6z"/></svg>
+  <div>FOCUS<small>AD ASTRA</small></div>
+ </div>
+ <div class="nav-label">Workspace</div>
+ <nav id="nav" aria-label="Workspace views"></nav>
+ <div class="foot"><strong>Building A</strong><p>Final assembly · Eastern</p><p>26 Oct 2026 · 09:20</p><button class="link" data-act="reset">Reset preview</button></div>
+</aside>
+<div class="rail">
+ <header>
+  <div class="between">
+   <div class="row crumb" id="crumb"></div>
+   <strong class="mobile-brand">FOCUS</strong>
+   <span class="preview">Synthetic preview</span>
+   <div class="row">
+    <div class="avatar" id="avatar" aria-hidden="true">BD</div>
+    <div><label class="muted small" for="chooser">Preview as</label><br><select id="chooser"></select></div>
+   </div>
+  </div>
+  <select id="mobile-nav" aria-label="Workspace view"></select>
+ </header>
+ <main id="main" tabindex="-1">
+  <div id="status" role="status"></div>
+  <div id="view"></div>
+  <footer class="between wrap">Synthetic data · No operational authority · Changes stay in this tab <button class="link" data-act="reset">Reset preview</button></footer>
+ </main>
+</div>
+<dialog aria-labelledby="modal-title"><header class="between"><h2 id="modal-title"></h2><button class="icon-btn" type="button" data-act="close" aria-label="Close details">✕</button></header><div id="modal-content"></div></dialog>
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+const svgNS = "http://www.w3.org/2000/svg";
+const icons = {
+ home:"M3 9l9-6 9 6v12H3V9z M7 21v-9h10v9 M7 16h10",
+ chart:"M3 3v18h18 M7 16l5-6 4 3 5-8",
+ box:"M3 7l9-5 9 5v10l-9 5-9-5zm0 0 9 5 9-5m-9 5v10M8 4.5l9 5",
+ list:"M9 5h12M9 12h12M9 19h12M3 5h.5M3 12h.5M3 19h.5",
+ time:"M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0zM12 7v5l3 2",
+ calendar:"M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M7 3v4m10-4v4M3 10h18",
+ check:"M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0zM8 12l3 3 5-6",
+ warn:"M11 4q1-2 2 0l9 16H2L11 4M12 10v4m0 3h.01",
+ people:"M15 21v-2q0-5-6-5t-6 5v2M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M17 4a4 4 0 0 1 0 7m1 4q4 1 4 6",
+ target:"M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0zM17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0zM12 12h.1",
+ info:"M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0zM12 11v5m0-9h.01",
+ next:"m9 6 6 6-6 6", plane:"M2 13l8-4V4a2 2 0 0 1 4 0v5l8 4v3l-8-2v5l2 1v2l-4-1-4 1v-2l2-1v-5l-8 2z",
+ wrench:"M20 7l-4 4-3-3 4-4a6 6 0 0 0-8 7l-6 6 4 4 6-6a6 6 0 0 0 7-8z"
+};
+function h(tag,attrs={},...children){
+ const elem=document.createElement(tag);
+ for(const [k,v] of Object.entries(attrs)) if(v!==undefined && v!==false && v!==null) elem.setAttribute(k,v===true?"":String(v));
+ for(const child of children.flat()) if(child!==null&&child!==undefined&&child!==false) elem.append(child);
+ return elem;
+}
+function s(tag,attrs,...kids) {
+ const elem=document.createElementNS(svgNS,tag);
+ for(const [k,v] of Object.entries(attrs)) elem.setAttribute(k,v);
+ elem.append(...kids);return elem;
+}
+function icon(key,size=18) {
+ return s("svg",{"aria-hidden":"true",height:size,width:size,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor","stroke-width":1.8,"stroke-linecap":"round","stroke-linejoin":"round"},s("path",{d:icons[key]}))
+}
+const div=(cls,...content)=>h("div",{class:cls},...content);
+const caption=text=>h("p",{class:"caption"},text);
+const info=text=>div("note",icon("info"),text);
+const badge=(text,style="")=>h("span",{class:"badge "+style},text);
+const btn=(text,act,val="",cls="",...after)=>h("button",{type:"button","data-act":act,"data-val":val,class:cls},text,...after);
+const option=([v,t],picked)=>h("option",{value:v,selected:String(v)===String(picked)},t);
+const select=(items,picked,label,id)=>h("select",{"aria-label":label,id},items.map(i=>option(i,picked)));
+const metric=(label,value,unit,detail,art,color="")=>div("metric",div("label",icon(art,16),label),div("value "+color,value,unit?h("small",{}," "+unit):null),h("small",{class:"muted"},detail));
+const heading=(title,detail,tools=null)=>div("heading between wrap",div("",h("h1",{},title),h("p",{class:"muted"},detail)),tools);
+const num=x=>x.toLocaleString("en-US");
+const pct=(n,d)=>d?(100*n/d).toFixed(1)+"%":"Unknown";
+function table(headers,rows,captionText,numeric=[]){
+ const grid=h("table",{},h("caption",{class:"sr-only"},captionText),
+ h("thead",{},h("tr",{},headers.map((v,i)=>h("th",{scope:"col",class:numeric.includes(i)?"num":""},v)))),
+ h("tbody",{},rows.map(row=>h("tr",{},row.map((v,i)=>h("td",{class:numeric.includes(i)?"num":"","data-label":headers[i]},v))))));
+ return div("table-wrap",grid);
+}
+function tableCard(title,description,content,tools=null){
+ return div("card table-card",div("table-head between wrap",div("",h("h2",{},title),caption(description)),tools),content);
+}
+const userRoles=[
+ ["director","Building director","performance"],["super","Superintendent","performance"],["senior","Senior manager","performance"],
+ ["manager","First-line manager","performance"],["lead","Team lead","work"],["mechanic","Production mechanic","work"],
+ ["supply","Supply chain","queue"],["lscc","LSCC","queue"],["liaison","Liaison engineering","queue"],
+ ["quality","Quality assurance","quality"],["ie","Industrial engineering","queue"],["review","Independent reviewer","review"],
+ ["staff","Staffing & training","staff"],["planner","Planning & data","twin"]
+];
+const workspace=[
+ ["performance","Performance","chart"],["work","Shift board","list"],["queue","Blockers","warn"],
+ ["quality","QA call board","check"],["staff","Capacity","people"],["review","Claim review","target"],["twin","Digital twin","box"]
+];
+const roleViews={
+ supply:["queue"],liaison:["queue"],lscc:["queue"],ie:["queue","performance"],
+ quality:["quality","queue"],review:["review","performance"],staff:["staff"],
+ mechanic:["work","queue"],lead:["work","queue","performance","quality"],
+ senior:["performance","queue","staff"],manager:["performance","work","queue","quality","staff"],
+ super:["performance","queue","quality","staff"]
+};
+const teams=["Spar fit","Frames","Systems","Cabling","Interiors","Cabin systems","Finish","Handover"];
+const reasons=["Late parts & kits","Unfinished predecessor","Inspection pending","Missing tooling","Rework tag","Other / unknown"];
+const routes=[["lscc","supply"],["ie","lead"],["quality"],["lscc"],["liaison","quality"],["lead"]];
+const owners={lscc:"LSCC",supply:"Supply Chain",ie:"Industrial Engineering",lead:"Team lead",quality:"QA",liaison:"Liaison Engineering"};
+const moment="26 Oct 2026 · Shift 1 · 09:20 Eastern";
+let role="director", view="performance", scope="all", period="week", shift="all";
+const DAY=86400000;
+const epoch=date=>Date.parse(date+"T00:00:00Z")/DAY;
+const iso=n=>new Date(n*DAY).toISOString().slice(0,10);
+const dateLabel=(n,year=false)=>new Date(n*DAY).toLocaleDateString("en-GB",{timeZone:"UTC",day:"numeric",month:"short",year:year?"numeric":undefined});
+const first=epoch("2025-01-01"), last=epoch("2026-10-25");
+const ranges={shift:[last,last],day:[last,last],week:[last-6,last],month:[epoch("2026-09-01"),epoch("2026-09-30")],quarter:[epoch("2026-07-01"),epoch("2026-09-30")],year:[epoch("2025-01-01"),epoch("2025-12-31")]};
+let [start,end]=ranges.week;
+const allowedTeams=()=>{
+ if(["mechanic","lead","manager"].includes(role))return [4];
+ if(role==="senior")return [4,5,6];
+ if(role==="super")return [0,1,2,3];
+ return teams.map((_,i)=>i);
+};
+function scopeOptions(){
+ const allowed=allowedTeams();
+ const positions=[0,1,2,3].filter(p=>allowed.includes(p*2)&&allowed.includes(p*2+1));
+ return [...(allowed.length>1?[["all",allowed.length===teams.length?"Building A":"My teams"]]:[]),
+ ...positions.map(p=>["p"+p,"Position "+p]),...allowed.map(t=>["t"+t,teams[t]])];
+}
+const selectedTeams=()=>allowedTeams().filter(t=>scope==="all"||scope==="p"+Math.floor(t/2)||scope==="t"+t);
+function initialState(){
+ role=$("chooser").value;
+ view=userRoles.find(r=>r[0]===role)[2];
+ scope=scopeOptions()[0][0];
+ queueFilter="all";priorityFilter="all";positionFilter="all";sortMode="priority";
+ render();
+}
+function nav(){
+ const persona=userRoles.find(r=>r[0]===role)[1];
+ $("avatar").textContent=persona.split(/[- &]+/).map(v=>v[0]).join("").slice(0,2).toUpperCase();
+ const views=workspace.filter(([id])=>!roleViews[role]||roleViews[role].includes(id))
+ .map(([id,label,ico])=>[id,id==="work"&&role==="mechanic"?"My Day":label,ico]);
+ const here=views.find(v=>v[0]===view);
+ $("crumb").replaceChildren(icon("home",17),h("span",{class:"site"},"Building A"),icon("next",14),h("span",{class:"muted"},here[1]));
+ $("nav").replaceChildren(...views.map(([id,label,ico])=>h("button",{"data-act":"view","data-val":id,"aria-current":id===view?"page":null},icon(ico),label,id==="queue"?h("span",{},String(visibleCases().length)):null)));
+ $("mobile-nav").replaceChildren(...views.map(v=>option(v,view)));
+ $("mobile-nav").style.display=views.length===1?"none":"";
+}
+function modal(title,...nodes){
+ const dlg=document.querySelector("dialog");
+ $("modal-title").textContent=title;
+ $("modal-content").replaceChildren(div("vgroup gap",...nodes));
+ if(!dlg.open)dlg.showModal();
+ dlg.scrollTop=0;
+}
+const closeModal=()=>document.querySelector("dialog").close();
+function segment(entries,selected,action,label){
+ return h("div",{class:"segment",role:"group","aria-label":label},entries.map(([v,t])=>{
+   const b=btn(t,action,v);b.setAttribute("aria-pressed",String(v===selected));return b;
+ }));
+}
+function customDates(){
+ const input=(label,n,id)=>h("label",{},label,h("input",{id,type:"date",required:true,min:iso(first),max:iso(last),value:iso(n)}));
+ const form=h("form",{},caption("Choose any inclusive date range in the preview history, 1 Jan 2025 through 25 Oct 2026. Shift 3 stays with its start date."),
+ input("From",start,"date-from"),input("To",end,"date-to"),h("p",{role:"alert",class:"bad",id:"date-error"}),h("button",{class:"primary"},"Apply range"));
+ modal("Custom dates",form);
+ form.onsubmit=evt=>{
+  evt.preventDefault();
+  const f=epoch($("date-from").value),t=epoch($("date-to").value);
+  if(!Number.isFinite(f)||!Number.isFinite(t)||f>t||f<first||t>last){$("date-error").textContent="Choose a valid start and end date in order.";return}
+  start=f;end=t;period="custom";closeModal();render();
+ };
+}
+
+// Only physical minutes are summarized here. No grades, readiness decisions or optimization.
+const historyDays=[83,86,78,89,91,87,94];
+function exampleDay(day,team,sh){
+ const seed=day*37+team*13+sh*43, planned=480+15*((seed*17)%16);
+ const original=planned-(seed%6===0?45:0);
+ const target=historyDays[(day-first)%7] + [2,-4,6,-8,2,-2,4,-7][team] + (seed*23%11)-5;
+ const done=Math.min(planned,Math.round(planned*target/500)*5);
+ const cause=[0,0,0,0,1,1,1,2,2,3,3,4,5][(day*11+team*7+sh*3)%13];
+ const line=1301+seed%50;
+ return {day,team,sh,original,planned,done,cause,line,job:"B"+(10+seed%88),miss:planned-done};
+}
+const empty=()=>({planned:0,original:0,done:0,miss:0,count:0,loss:reasons.map(()=>0),n:0});
+function add(target,row){
+ for(const k of ["planned","original","done","miss"])target[k]+=row[k];
+ target.n++;
+ if(row.miss>0){target.loss[row.cause]+=row.miss;target.count++}
+}
+function summarize(from=start,to=end){
+ const total=empty(), groups={}, trend=[];
+ const visible=selectedTeams();
+ const bucket=Math.ceil((to-from+1)/14);
+ const groupBy=scope==="all"&&["director","super"].includes(role)?"position":"team";
+ for(let d=from;d<=to;d++){
+   const slot=Math.floor((d-from)/bucket);
+   trend[slot]??={...empty(),first:d};
+   trend[slot].last=d;
+   for(const team of visible)for(const sh of [1,2,3]){
+    if(shift!=="all"&&String(sh)!==shift)continue;
+    const row=exampleDay(d,team,sh);
+    const id=groupBy==="position"?"p"+Math.floor(team/2):"t"+team;
+    groups[id]??=empty();add(total,row);add(groups[id],row);add(trend[slot],row);
+   }
+ }
+ return {total,groups,groupBy,trend};
+}
+function lossRows(onlyCause){
+ const out=[];
+ for(let d=end;d>=start;d--) for(const team of selectedTeams()) for(const sh of [1,2,3]){
+   if(shift!=="all"&&String(sh)!==shift)continue;
+   const row=exampleDay(d,team,sh);
+   if(row.miss&&(onlyCause==="all"||onlyCause===String(row.cause)))out.push(row);
+   if(out.length>=20)return out;
+ }
+ return out;
+}
+function showLoss(cause){
+ const total=summarize().total;
+ const rows=lossRows(cause);
+ const minutes=cause==="all"?total.miss:total.loss[Number(cause)];
+ modal(cause==="all"?"Unfinished work":reasons[Number(cause)],
+ caption(num(minutes)+" standard person-minutes · "+dateLabel(start,true)+" – "+dateLabel(end,true)),
+ info("One primary reason per missed unit in this sample. Actual incidents can have several causes. No relief is implied."),
+ rows.length?table(["Shift","Line · Job","Team","Cause","Min"],rows.map(r=>[
+ dateLabel(r.day)+" S"+r.sh,r.line+" · "+r.job,teams[r.team],reasons[r.cause],num(r.miss)
+ ]),"Most recent missed work",[4]):caption("No unfinished work in this selection."),
+ caption("Most recent "+rows.length+" results shown. Open the Blockers view for current support requests."));
+}
+function compare(){
+ const days=end-start+1;
+ if(start-days<first)return modal("Compare periods",info("The preceding "+days+" days extend beyond this sample's history. Choose a shorter period or a later start."));
+ const prev=summarize(start-days,start-1).total,here=summarize().total;
+ const row=(a,b,r)=>[dateLabel(a,true)+" – "+dateLabel(b,true),num(r.planned),num(r.done),num(r.miss),pct(r.done,r.planned)];
+ modal("Equal-length comparison",caption("Same scope, shifts and effort basis in both windows."),
+ table(["Dates","Planned","Verified","Missed","Done"],[row(start-days,start-1,prev),row(start,end,here)],"Period comparison",[1,2,3,4]),info("The ratios describe verified work against the plan. Grades require the canonical evaluation."));
+}
+function details(total){
+ modal("What the minutes mean",div("detail-grid",...[["Frozen work",total.original],["Approved additions",total.planned-total.original],["Verified on plan",total.done],["Unfinished",total.miss]].map(([k,v])=>div("",caption(k),h("strong",{},num(v))))),
+ h("p",{},"Each shift uses its own frozen executable plan. The chart adds standard person-minutes across "+num(total.n)+" team-shifts. Verified means completed in the credit window. Reported finishes alone earn nothing."),
+ info("This preview shows physical progress. It does not issue grades, authorize work or approve relief. The example history has no missing shifts."),
+ btn("See unfinished units","loss","all","primary"));
+}
+
+let observer;
+function trendChart(items){
+ const bucketTitle=b=>dateLabel(b.first)+(b.first===b.last?"":" – "+dateLabel(b.last));
+ const title=items.length===1?"Work in scope":"Planned and verified work";
+ const graph=s("svg",{id:"trend",role:"img","aria-label":title+". Values in the table below."});
+ const tooltip=div("tip");tooltip.hidden=true;
+ const block=div("chart-body",graph,tooltip);
+ function update(){
+   const w=block.clientWidth, height=block.clientHeight;
+   if(w<50)return;
+   graph.replaceChildren();
+   const left=45,top=14,bottom=height-27,right=w-10;
+   const amount=Math.max(...items.map(b=>b.planned));
+   const precision=10**Math.floor(Math.log10(amount/4));
+   const step=Math.ceil(amount/(4*precision))*precision;
+   const max=step*4, x=i=>left+10+(right-left-20)*(items.length===1?.5:i/(items.length-1));
+   const y=n=>bottom-(bottom-top)*n/max;
+   function label(px,py,text,anchor){return s("text",{x:px,y:py,"text-anchor":anchor,class:"chart-value"},text)}
+   for(let i=0;i<=4;i++){
+    const n=i*step;
+    graph.append(s("line",{x1:left,y1:y(n),x2:right,y2:y(n),stroke:"#dbe4ef","stroke-dasharray":i?"3 3":"0"}),
+    label(left-7,y(n)+4,n>=10000?num(n/1000)+"k":num(n),"end"));
+   }
+   if(items.length===1){
+    const row=items[0], width=Math.min(84,(right-left)*.28);
+    ["planned","done"].forEach((key,i)=>{
+     const cx=left+(right-left)*(i+1)/3,level=y(row[key]);
+     graph.append(s("rect",{x:cx-width/2,y:level,width,height:bottom-level,rx:5,fill:i?"#1764df":"#526780"}),
+       label(cx,level-6,num(row[key]),"middle"),label(cx,bottom+20,i?"Verified":"Planned","middle"));
+    });
+    return;
+   }
+   const points=field=>items.map((r,i)=>x(i)+","+y(r[field])).join(" ");
+   const fill=s("linearGradient",{id:"area",x1:"0",x2:"0",y1:"0",y2:"1"},
+      s("stop",{offset:0,"stop-color":"#1764df","stop-opacity":.17}),
+      s("stop",{offset:1,"stop-color":"#1764df","stop-opacity":.01}));
+   graph.append(s("defs",{},fill));
+   graph.append(s("polygon",{points:x(0)+","+bottom+" "+points("done")+" "+x(items.length-1)+","+bottom,fill:"url(#area)"}));
+   for(const key of ["planned","done"]){
+    const color=key==="planned"?"#526780":"#1764df";
+    graph.append(s("polyline",{points:points(key),stroke:color,"stroke-width":key==="done"?3:2,"stroke-dasharray":key==="done"?"0":"6 5","stroke-linejoin":"round",fill:"none"}));
+    items.forEach((b,i)=>graph.append(s("circle",{cx:x(i),cy:y(b[key]),r:key==="done"?4:3,fill:"white",stroke:color,"stroke-width":2})));
+   }
+   const space=(right-left)/Math.max(items.length-1,1);
+   const skip=Math.ceil(55/space);
+   items.forEach((b,i)=>{
+    if(i%skip===0)graph.append(label(Math.min(x(i),w-20),bottom+21,dateLabel(b.first),"middle"));
+    const zone=s("rect",{x:Math.max(left,x(i)-space/2),y:0,width:space,height:bottom,fill:"transparent"});
+    zone.addEventListener("pointerenter",()=>{
+     tooltip.replaceChildren(h("strong",{},bucketTitle(b)),div("","Planned "+num(b.planned)),div("","Verified "+num(b.done)));
+     tooltip.hidden=false;tooltip.style.left=Math.max(0,Math.min(x(i)+5,w-tooltip.clientWidth))+"px";
+    });
+    zone.addEventListener("pointerleave",()=>tooltip.hidden=true);
+    graph.append(zone);
+   });
+ }
+ observer=new ResizeObserver(update);observer.observe(block);
+ return div("card chart",div("between wrap",h("h2",{},title),div("row legend",h("span",{},h("b"),"Planned"),h("span",{},h("b"),"Verified"))),
+ caption("Standard person-minutes · "+(items[0].last===items[0].first?"Daily totals":"Window totals by first day")),block,
+ h("details",{},h("summary",{},"View "+items.length+" values"),table(["Window","Planned","Verified","Unfinished"],items.map(i=>[bucketTitle(i),num(i.planned),num(i.done),num(i.miss)]),title,[1,2,3])));
+}
+function bar(width){
+ return h("span",{class:"track","aria-hidden":"true"},h("i",{style:"width:"+width+"%"}));
+}
+function performanceView(){
+ const {total,trend,groups,groupBy}=summarize();
+ const causes=total.loss.map((m,i)=>[m,i]).filter(([m])=>m>0).sort((a,b)=>b[0]-a[0]);
+ const rangeText= (start===end?"":dateLabel(start,new Date(start*DAY).getUTCFullYear()!==new Date(end*DAY).getUTCFullYear())+" – ")+dateLabel(end,true);
+ const scopeText=scopeOptions().find(i=>i[0]===scope)[1];
+ const region=scope==="all"?(role==="director"?"Building":role==="super"?"Area":"Team"):scopeText;
+ const title=region+" performance";
+ const toolbar=div("toolbar between wrap",div("filters",select(scopeOptions(),scope,"Scope","scope"),
+ select([["all","All shifts"],["1","Shift 1"],["2","Shift 2"],["3","Shift 3"]],shift,"Shift","shift")),
+ segment([["shift","Shift"],["day","Day"],["week","Week"],["month","Month"],["quarter","Quarter"],["year","Year"],["custom","Custom"]],period,"period","Date range"));
+ const top=div("metrics card",
+ metric("Plan completed",pct(total.done,total.planned),"","Verified share of planned effort","target","good"),
+ metric("Planned",num(total.planned),"min",num(total.planned-total.original)+" min added after freeze","calendar"),
+ metric("Verified on plan",num(total.done),"min",num(total.n)+" team-shifts in scope","check"),
+ metric("Unfinished",num(total.miss),"min",num(total.count)+" missed units","time","alert"));
+ const rank=div("card",div("between",h("h2",{},"Why work was missed"),btn("Details","loss","all","link")),
+ caption("Primary cause · Standard person-minutes"),
+ div("cause-list",...causes.map(([m,i])=>{
+    const row=btn(div("between",reasons[i],h("strong",{},num(m))),"loss",String(i),"reason",bar(100*m/causes[0][0]));
+    row.setAttribute("aria-label",reasons[i]+", "+num(m)+" minutes");return row;
+ }),!causes.length?caption("No misses for this selection."):null));
+ const rows=Object.entries(groups).map(([key,v])=>{
+  const label=scopeOptions().find(item=>item[0]===key)[1];
+  const action=(key===scope)?h("strong",{},label):btn(label,"scope",key,"link",icon("next",14));
+  const cause=v.loss.indexOf(Math.max(...v.loss));
+  return [action,num(v.planned),num(v.done),div("table-score",bar(v.done*100/v.planned),pct(v.done,v.planned)),num(v.miss),v.miss?reasons[cause]:"None"];
+ });
+ const who=groupBy==="team"?"Team":"Position";
+ const titles=[who,"Planned","Verified","Completion","Unfinished","Largest cause"];
+ return [heading(title,rangeText+"  ·  Closed shifts  ·  Standard person-minutes",btn(icon("chart",16),"compare","","","Compare periods")),toolbar,
+ div("dashboard",top,div("pair",trendChart(trend),rank),
+ tableCard(who+" breakdown",rows.length>1?"Select a row to narrow the scope. Each unit counts once.":"Each unit counts once. Use Scope to change the selection.",table(titles,rows,"Minutes by "+groupBy,[1,2,3,4]),btn(icon("info",16),"definition","","link","How to read this")))];
+}
+
+// Present-shift reports are held in memory separately from the historical examples.
+const tasks=[
+ {line:1301,job:"B42",name:"Install sidewall panels",when:"09:10 – 10:00",pred:["A17","A19"],status:"Waiting",why:"A17 requires a predecessor release",team:4},
+ {line:1301,job:"C08",name:"Fit service panel",when:"10:15 – 11:00",pred:["B42","B12"],status:"Waiting",why:"Kit K4 incomplete and tag T9 open",team:4},
+ {line:1301,job:"C11",name:"Verify panel alignment",when:"11:15 – 11:50",pred:["C08"],status:"Projected",why:"Depends on C08 and inspection signoff",team:4},
+ {line:1303,job:"B42",name:"Prepare cabin trim",when:"12:25 – 13:10",pred:["A17","A20"],status:"Projected",why:"Awaiting fresh readiness check",team:4},
+ {line:1306,job:"D18",name:"Fit cable tray",when:"10:50 – 11:25",team:3},
+ {line:1307,job:"H41",name:"Close access panel",when:"10:05 – 10:45",team:7},
+ {line:1308,job:"F27",name:"Install frame bracket",when:"11:20 – 12:00",team:1},
+ {line:1312,job:"M55",name:"Inspect duct alignment",when:"12:10 – 12:40",team:2}
+];
+function incident(code,task,cause,ref,when,downstream,why,eta=null){
+ return {code,task,cause,ref,when,downstream,why,eta,seen:new Set()};
+}
+function defaults(){
+ return [
+ incident("I-101",1,0,"Kit K4","08:10",7,"Two fasteners are missing. Expedite the kit to protect panel closeout. Confirm tag T9 with engineering.","10:35"),
+ incident("I-102",1,4,"Tag T9","08:25",7,"Panel fit defect. Release the disposition for review, then verify rework and QA signoff. Kit K4 is still late.","10:45"),
+ incident("I-103",0,1,"A17","08:40",9,"Predecessor release missing at the 09:10 handoff."),
+ incident("I-104",3,3,"Tool LT6","09:00",2,"Check tool availability and calibration before the cabin trim handoff."),
+ incident("I-105",4,0,"Part P17","08:35",4,"One tray support is late. Verify the shared delivery cart before moving this part ahead of the next stop.","11:05"),
+ incident("I-106",5,0,"Kit K8","09:05",null,"Seal set missing at final closeout. Confirm receipt and check the delivery gate before promising a finish."),
+ incident("I-107",6,4,"Tag T14","08:45",5,"Frame bracket mismatch. A reviewer is available at 11:30. Coordinate an earlier engineering review.","11:55"),
+ incident("I-108",7,4,"Tag T18","09:10",null,"Duct clearance query. Awaiting a measurement before engineering can estimate the disposition time.")
+ ];
+}
+let incidents=defaults(),queueFilter="all",priorityFilter="all",positionFilter="all",sortMode="priority";
+const specialists=["supply","lscc","liaison","ie","quality"];
+const canSeeRates=()=>["director","planner"].includes(role);
+const canCompare=()=>canSeeRates()||["supply","lscc","liaison"].includes(role);
+const positionOf=r=>Math.floor(tasks[r.task].team/2);
+const permittedCases=()=>incidents.filter(r=>specialists.includes(role)?routes[r.cause].includes(role):allowedTeams().includes(tasks[r.task].team));
+const visibleCases=()=>permittedCases().filter(i=>queueFilter==="all"||routes[i.cause].includes(queueFilter));
+const ownerText=i=>routes[i.cause].map(v=>owners[v]).join(" + ");
+function taskTitle(task){return "Line "+task.line+" · "+task.job}
+function reportButton(idx){
+ return ["mechanic","lead"].includes(role)?btn("Report a blocker","report",idx,"primary"):null;
+}
+function showTask(idx){
+ const t=tasks[idx];
+ const existing=incidents.filter(r=>r.task===idx);
+ modal(taskTitle(t),h("h3",{},t.name),caption(t.when+" · Position 2 · "+teams[t.team]),info(t.why),
+ h("p",{},"Same-line predecessors · "+t.pred.join(", ")),h("strong",{},"Open reports"),
+ existing.length?existing.map(r=>btn(r.code+"  "+r.ref,"incident",r.code,"link")):caption("No open report linked to this task."),
+ reportButton(idx));
+}
+function showReport(idx){
+ if(!["mechanic","lead"].includes(role))return;
+ const t=tasks[idx];
+ const cause=select([[1,"Unfinished predecessor"],[0,"Missing part or kit"],[3,"Missing tool"],[4,"Defect / rework"],[2,"Inspection request"]],"1","Blocker type","cause");
+ const selector=div("vgroup tight");
+ const routeText=div("note");
+ const form=h("form",{},h("div",{},h("h3",{},taskTitle(t)),caption(t.name+" · "+t.when)),
+ h("label",{}, "What is blocking you?",cause),selector,routeText,
+ h("p",{class:"bad",id:"report-error",role:"alert"}),h("button",{class:"primary"},"Send preview report"));
+ function change(){
+  const c=+cause.value;
+  const field=c===1?select([["","Select same-line task"],...t.pred.map(job=>[t.line+"/"+job,"Line "+t.line+" · "+job])],"","Predecessor on this aircraft","reference"):
+  h("input",{id:"reference",maxlength:50,required:true,placeholder:["Kit or part ID","","Inspection point","Tool ID","Tag or defect ID"][c]});
+  field.required=true;
+  selector.replaceChildren(h("label",{},c===1?"Predecessor on this aircraft":"Reference",field));
+  routeText.replaceChildren(icon("next"),"Routes to "+routes[c].map(k=>owners[k]).join(" and "));
+ }
+ cause.onchange=change;change();
+ form.onsubmit=event=>{
+   event.preventDefault();
+   const c=+cause.value,value=$("reference").value.trim();
+   const ref=c===1?t.pred.find(job=>t.line+"/"+job===value):value;
+   if(!ref||ref.length>50||!routes[c]){
+    $("report-error").textContent="Choose a valid reference for this aircraft.";return
+   }
+   const found=incidents.find(i=>i.task===idx&&i.cause===c&&i.ref.toUpperCase()===ref.toUpperCase());
+   const r=found||incident("I-"+(101+incidents.length),idx,c,ref,"09:20",null,"Reported by the "+(role==="lead"?"team lead":"assigned mechanic")+". Awaiting verification.");
+   if(!found)incidents.unshift(r);
+   closeModal();
+   render((found?"Already recorded · ":"Recorded · ")+r.code+" · "+r.ref+" → "+ownerText(r)+". No change to the frozen plan.");
+ };
+ modal("Report a blocker",form);
+}
+function workView(){
+ const own=role==="mechanic";
+ return [heading(own?"My Day":"Shift board",moment+" · Interiors · Position 2",btn("Open blockers","view","queue")),
+ div("dashboard",info("Illustrative duties only. This preview cannot authorize dispatch. A projected start depends on verified release and a current crew check."),
+ div("event-list",...tasks.filter(t=>t.status).map((t,i)=>div("card event",div("between wrap",div("row",badge(t.status,t.status==="Waiting"?"orange":""),h("strong",{},t.when)),h("span",{class:"muted small"},taskTitle(t))),
+ h("h3",{class:"issue-title"},t.name),div("between wrap",div("",caption(t.why),caption("Mechanic M05 · Partner M07 · "+incidents.filter(j=>j.task===i).length+" linked reports")),div("row wrap",btn("Details","task",i),reportButton(i)))))))];
+}
+// Each scenario is a separate, invented set of post-grace minutes. No solver output.
+const scenarios={
+ 1:{name:"Kit K4 and tag T9",action:"Deliver both fasteners, release tag T9 and clear inspection together. Assume B42 and all other prerequisites finish in time. Reassigning the shared inspector delays line 1309.",lines:[[1301,72000,120,80],[1309,48000,30,45]]},
+ 4:{name:"Part P17",action:"Move the tray support to the next cart. Line 1327 loses its delivery slot and waits 20 minutes.",lines:[[1306,48000,70,55],[1327,72000,5,25]]},
+ 6:{name:"Tag T14",action:"Move engineering review forward and assume the disposition is accepted. A shared review slot on line 1320 slips by five minutes.",lines:[[1308,36000,75,45],[1320,36000,10,15]]}
+};
+const linked=r=>incidents.filter(i=>r.task===i.task&&i!==r);
+const linkedLabels=r=>linked(r).map(i=>!specialists.includes(role)||routes[i.cause].includes(role)||["I-101","I-102"].includes(i.code)?i.ref:"Other reported hold").join(", ");
+function whatIf(r){
+ const scenario=scenarios[r.task];
+ if(!scenario||!["I-101","I-102","I-105","I-107"].includes(r.code))return null;
+ // New observations invalidate the initial example, even if still unverified.
+ if(linked(r).some(i=>!["I-101","I-102"].includes(i.code)))return null;
+ const difference=scenario.lines.reduce((sum,[,rate,prior,after])=>sum+rate*(after-prior),0)/1440;
+ return {...scenario,difference};
+}
+const dollars=cost=>"$"+num(Math.abs(cost));
+const effect=sim=>sim?dollars(sim.difference)+(sim.difference<0?" lower":sim.difference>0?" higher":" change"):"Unknown";
+const needOf=r=>tasks[r.task].when.slice(0,5);
+const minutes=clock=>Number(clock.slice(0,2))*60+Number(clock.slice(3,5));
+const waitFor=r=>minutes(needOf(r))-minutes("09:20");
+function priority(r){
+ const late=r.eta?minutes(r.eta)-minutes(needOf(r)):null;
+ if(waitFor(r)<0)return [0,"Past due","red","Handoff missed by "+(-waitFor(r))+" min"];
+ if(late>0)return [1,"At risk","red",late+" min late"];
+ if(r.eta===null)return [2,"Check now","orange","ETA unknown"];
+ return [3,"Monitor","","ETA "+r.eta];
+}
+function compareReports(a,b){
+ const order=priority(a)[0]-priority(b)[0];
+ const time=needOf(a).localeCompare(needOf(b));
+ const flow=(b.downstream??-1)-(a.downstream??-1);
+ const left=whatIf(a),right=whatIf(b);
+ const cost=canCompare()?(left&&right?left.difference-right.difference:Number(!!right)-Number(!!left)):0;
+ if(sortMode==="time"&&time)return time;
+ if(sortMode==="flow"&&flow)return flow;
+ if(sortMode==="cost"&&cost)return cost;
+ return order||cost||flow||time||a.when.localeCompare(b.when)||a.code.localeCompare(b.code);
+}
+function comparisonCard(r){
+ if(!canCompare())return null;
+ const sim=whatIf(r);
+ if(!sim)return info("Fleet effect unknown. Confirm timing, open conditions and affected work before comparing options.");
+ const reveal=canSeeRates();
+ const cols=["Line","Base late","If changed",...(reveal?["Daily rate","Change"]:[])];
+ return div("vgroup gap line",h("h3",{},"Synthetic what-if · "+sim.name),
+  h("p",{},sim.action),table(cols,sim.lines.map(([line,rate,from,to])=>[
+   String(line),from+" min",to+" min",...(reveal?[dollars(rate),(to<from?"−":"+")+dollars(rate*(to-from)/1440)]:[])
+  ]),"Conditional late minutes after grace",reveal?[1,2,3,4]:[1,2]),
+  div("impact","Conditional fleet late cost",h("strong",{},effect(sim))),
+  caption("Each aircraft contributes its daily rate × change in late minutes ÷ 1,440. Only minutes after CS744 unload date plus two full local calendar days count. Assume all other finishes and commitments stay fixed."),
+  info("Illustration only. No validated reschedule or savings claim. Never add overlapping reports or alternative cases."));
+}
+function showIncident(code){
+ const r=permittedCases().find(i=>i.code===code);
+ if(!r)return;
+ const t=tasks[r.task],others=linked(r);
+ const price=canSeeRates()?scenarios[r.task]?.lines.find(i=>i[0]===t.line)?.[1]:null;
+ modal(code+" · "+r.ref,h("h3",{},taskTitle(t)+" · "+t.name),
+ caption(reasons[r.cause]+" · Observed at "+r.when+" · "+t.when),h("p",{},r.why),
+ div("detail-grid",div("",caption("Downstream jobs"),h("strong",{},r.downstream===null?"Unknown":num(r.downstream))),
+ div("",caption("Aircraft exposure per day"),h("strong",{},canSeeRates()?(price?dollars(price):"Unknown"):"Withheld"))),
+ info(others.length?"Other open reports on "+t.job+" · "+linkedLabels(r)+". Clearing this report alone may release no work.":"Recheck current readiness when new evidence arrives."),
+ comparisonCard(r),
+ ...routes[r.cause].map(k=>div("between wrap line",owners[k],r.seen.has(k)?badge("Acknowledged","green"):role===k?btn("Acknowledge","ack",r.code+"|"+k,"primary"):badge("Awaiting acknowledgment","orange"))));
+}
+function caseRow(r,index){
+ const t=tasks[r.task],others=linked(r),sim=whatIf(r);
+ const [,state,tone,reason]=priority(r);
+ const facts="Need "+needOf(r)+(r.eta?" · ETA "+r.eta:"")+" · "+reason;
+ const impact=canCompare()?div("impact",icon("chart",16),h("span",{},"Fleet late cost"),h("strong",{},effect(sim)),
+  sim?badge(r.task===1?"Joint what-if":"What-if"):null):null;
+ return h("li",{class:"card event priority"},
+ div("rank",String(index+1).padStart(2,"0")),
+  div("priority-main",
+   div("between wrap",div("row wrap",h("h3",{class:"issue-title"},r.ref),badge(state,tone)),h("strong",{class:"small"},facts)),
+   div("small muted",taskTitle(t)+" · Position "+positionOf(r)+" · "+t.name),
+   h("p",{},r.why),
+   div("row wrap",badge(r.downstream===null?"Downstream unknown":r.downstream+" downstream jobs"),
+    others.length?badge("Also blocked by "+linkedLabels(r),"orange"):null),
+   impact,
+   div("between wrap line",div("",div("small",r.code+" · "+ownerText(r)),caption(r.seen.size+"/"+routes[r.cause].length+" acknowledged · Since "+r.when)),
+    btn("Open report","incident",r.code,index?"":"primary",icon("next",15)))));
+}
+function queueView(){
+ const title={lscc:"Tool and kit requests",supply:"Supply shortages",liaison:"Rework tags",ie:"Process review"}[role]||"Blockers";
+ const all=visibleCases();
+ const cases=all.filter(r=>(priorityFilter==="all"||priorityFilter==="urgent"&&priority(r)[0]<=1||
+  priorityFilter==="unknown"&&(!r.eta||r.downstream===null||canCompare()&&!whatIf(r))||
+  priorityFilter==="shared"&&linked(r).length>0||
+  priorityFilter==="pending"&&r.seen.size<routes[r.cause].length)
+  &&(positionFilter==="all"||String(positionOf(r))===positionFilter)).sort(compareReports);
+ const count=new Set(cases.map(i=>i.task)).size;
+ const sortOptions=[["priority","Priority"],["time","Need time"],["flow","Downstream jobs"]];
+ if(canCompare())sortOptions.push(["cost","Fleet cost change"]);
+ const positions=Array.from(new Set(permittedCases().map(positionOf))).sort();
+ const options=div("filters queue-tools",
+  select([["all","All reports"],["urgent","Late or at risk"],["unknown","Missing evidence"],["shared","Shared blockers"],["pending","Awaiting reply"]],priorityFilter,"Filter reports","priority-filter"),
+  select([["all","All positions"],...positions.map(k=>[k,"Position "+k])],positionFilter,"Position","position-filter"),
+  select(sortOptions.map(([value,label])=>[value,"Sort · "+label]),sortMode,"Sort reports","sort-mode"));
+ const ownerFilter=specialists.includes(role)?null:select([["all","All owners"],...Object.entries(owners)],queueFilter,"Assigned queue","queue-filter");
+ const summary=cases.length+" of "+all.length+" reports · "+count+" distinct jobs";
+ const policy=h("details",{class:"rank-note"},h("summary",{},"How priority works"),
+  h("p",{},"Default order puts missed handoffs first, followed by predicted delays, missing arrival evidence and other work. Within a group, "+
+  (canCompare()?"compare the lowest conditional cost change first, then ":"")+"use downstream job count, earliest handoff, oldest report and ID. Unknowns stay visible. New reports need verification. This list cannot dispatch work."));
+ return [heading(title,moment,ownerFilter),options,div("dashboard",
+ div("",div("between wrap",h("strong",{},summary),policy),
+ canCompare()?caption("Synthetic what-ifs only. Open a report for assumptions and spillover. Never add overlapping impacts."):null),
+ cases.length?h("ol",{class:"queue-list event-list"},cases.map(caseRow)):div("card","No reports match these filters."))];
+}
+
+const inspections=[
+ ["Ready","08:55","1307 · F31","Final inspection","Position 3 · Bay 7","Mechanic completion verified at 08:52. Release evidence present.","6 downstream jobs"],
+ ["Ready","09:15","1302 · G22","In-process hold","Position 0 · Bay 2","Inspection point reached at 09:12. Crew waiting.","2 downstream jobs"],
+ ["Projected","10:15","1301 · B42","Final inspection","Position 2 · Bay 1","Mechanic still waiting on A17. Updated arrival unknown.","9 downstream jobs"],
+ ["Projected","11:30","1303 · K93","Parallel buyoff","Position 2 · Bay 3","Production underway. Arrival conditional on completion.","4 downstream jobs"],
+ ["On hold","12:00","1312 · J01","In-process hold","Position 1 · Bay 2","Inspection location missing. Verify the hold point with IE.","Impact unknown"]
+];
+let qaFilter="All";
+function qualityView(){
+ return [heading("Inspection call board",moment),div("dashboard",info("Projected calls depend on mechanics reaching a verified handoff. Never release a successor from its projected inspection time."),
+ segment(["All","Ready","Projected","On hold"].map(v=>[v,v+" "+inspections.filter(r=>v==="All"||r[0]===v).length]),qaFilter,"qa","Inspection status"),
+ div("event-list",...inspections.filter(r=>qaFilter==="All"||r[0]===qaFilter).map(([state,tm,job,kind,where,why,impact])=>div("card event",
+ div("between wrap",div("row wrap",badge(state,{"Ready":"green","On hold":"red"}[state]),h("strong",{},tm+" · Line "+job)),h("span",{class:"muted small"},impact)),
+ h("h3",{class:"issue-title"},kind),caption(where),h("p",{style:"margin-top:8px"},why)))) )];
+}
+function reviewView(){
+ const missed=[4,5].map(team=>exampleDay(last,team,1));
+ return [heading("Claim review","25 Oct 2026 · Shift 1 · Closed example"),div("dashboard",
+ info("Reports require evidence. A separate authorized reviewer decides relief. No review action is available in this preview."),
+ tableCard("Missed obligations","Two Position 2 claims. No minutes have been excused.",table(["Unit","Team","Primary cause","Minutes","Status","Evidence"],
+ missed.map((r,i)=>[r.line+" · "+r.job,teams[r.team],reasons[r.cause],num(r.miss),badge("Pending","orange"),i?"Release record under review":"Report awaiting evidence"]),"Review requests",[3])),
+ div("card vgroup",h("h2",{},"What stays frozen"),h("p",{},"Each claim identifies a specific missed unit. A repeated claim or a second destination cannot double the applicable relief. A reviewer cannot decide their own claim.")))];
+}
+function staffView(){
+ return [heading("Capacity and qualifications",moment),div("dashboard",
+ info("Roster counts support planning while attendance is incomplete. Confirm absences and whole-interval credentials before dispatch."),
+ tableCard("Shared capacity","A person can be activated once per pool and shift. The cap is distinct from minutes worked.",
+ table(["Pool","Roster","Activation cap","Active","Skill risk"],[
+ ["Interiors",10,8,8,"Cabin finish · 1 alternate"],["Systems",16,13,11,"Electrical test · 2 alternates"],["Quality",8,6,6,"Final inspection · no spare coverage"],["Finish",12,10,9,"No reported gap"]
+ ],"Sample capacity by pool",[1,2,3])),
+ div("card vgroup",h("h2",{},"Next coverage risk"),h("p",{},"The projected 10:15 inspection depends on release of A17. Ask the lead to confirm the production handoff. Forecast support is excluded from executable staffing.")))];
+}
+function twinView(){
+ return [heading("Digital twin",moment+" · Line 1301 · Interiors"),div("dashboard",
+ info("This illustration compares three different kinds of evidence. Forecast assumptions cannot dispatch a crew."),
+ div("card metrics",metric("Observed","180","min","Verified to 09:15","check","good"),
+ metric("Plan","600","min","Frozen at 05:55","calendar"),
+ metric("Forecast","540","min","Conditional shift total","chart"),
+ metric("Unknown","2","jobs","Awaiting release","time","alert")),
+ tableCard("Line 1301 · Position 2","Current example at 09:20 Eastern. All times are local.",
+ table(["Job","Observed","Planned","Forecast","Constraint"],[
+ ["A17","Release pending","09:00","Unknown","QA evidence"],["B42","Waiting","09:10","Unknown","A17 unfinished"],["C08","Waiting","10:15","Conditional","Kit K4 and tag T9"]
+ ],"Twin layers"),btn("Open blockers","view","queue","link",icon("next",15))),
+ div("card vgroup",h("h2",{},"Reconciliation"),h("p",{},"Production and inspection have distinct release evidence. A missing handoff leaves the affected completion and cost unknown. Live reconciliation and scenario runs are outside this preview.")))];
+}
+function render(message="",scroll=false){
+ if(observer){observer.disconnect();observer=null}
+ nav();
+ $("status").textContent=message;
+ const pages={performance:performanceView,work:workView,queue:queueView,quality:qualityView,staff:staffView,review:reviewView,twin:twinView};
+ $("view").replaceChildren(...pages[view]());
+ if(scroll)window.scrollTo(0,0);
+}
+function reset(){
+ incidents=defaults();qaFilter="All";period="week";shift="all";[start,end]=ranges.week;$("chooser").value="director";initialState();
+ window.scrollTo(0,0);
+}
+$("chooser").replaceChildren(...userRoles.map(r=>option(r,"director")));
+$("chooser").onchange=()=>{initialState();window.scrollTo(0,0)};
+$("mobile-nav").onchange=e=>{view=e.target.value;render("",true)};
+$("view").addEventListener("change",e=>{
+ if(e.target.id==="scope")scope=e.target.value;
+ else if(e.target.id==="shift"){shift=e.target.value;if(period==="shift"&&shift==="all")period="day"}
+ else if(e.target.id==="queue-filter")queueFilter=e.target.value;
+ else if(e.target.id==="priority-filter")priorityFilter=e.target.value;
+ else if(e.target.id==="position-filter")positionFilter=e.target.value;
+ else if(e.target.id==="sort-mode")sortMode=e.target.value;
+ else return;
+ render();$(e.target.id).focus();
+});
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-act]");if(!b)return;
+ const action=b.dataset.act,v=b.dataset.val;
+ if(action==="close")return closeModal();
+ if(action==="reset")return reset();
+ if(action==="definition")return details(summarize().total);
+ if(action==="compare")return compare();
+ if(action==="loss")return showLoss(v);
+ if(action==="task")return showTask(+v);
+ if(action==="report")return showReport(+v);
+ if(action==="incident")return showIncident(v);
+ if(action==="ack"){
+  const [code,owner]=v.split("|");
+  const i=incidents.find(r=>r.code===code);
+  if(i&&owner===role&&routes[i.cause].includes(owner)){i.seen.add(owner);closeModal();render("Acknowledged "+code+" for "+owners[owner]+". The report stays open.",true)}
+  return;
+ }
+ if(action==="view"){view=v;render("",true);$("main").focus();return}
+ if(action==="scope"){scope=v;render("",true);$("scope").focus();return}
+ if(action==="period"){
+   if(v==="custom")return customDates();
+   period=v;[start,end]=ranges[v];if(v==="shift"&&shift==="all")shift="1";
+   if(v==="day")shift="all";
+ }
+ if(action==="qa")qaFilter=v;
+ render();
+ const next=document.querySelector('[data-act="'+action+'"][data-val="'+v+'"]');
+ if(next)next.focus({preventScroll:true});
+});
+render();
+</script>
+</body>
+</html>

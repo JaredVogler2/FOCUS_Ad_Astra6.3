@@ -1,0 +1,722 @@
+{
+  "build": {
+    "build_and_check_us": 8099313,
+    "builder_peak_process_kib": 34832,
+    "db_bytes": 49377280,
+    "rows": {
+      "absent_summaries": 320,
+      "inventory": 375000,
+      "obligations": 155840,
+      "outcomes": 377941,
+      "summary": 157060,
+      "team_shifts": 140256
+    }
+  },
+  "first_day": "2021-01-01",
+  "last_day": "2024-12-31",
+  "mixed": {
+    "latency": {
+      "max_us": 323770,
+      "median_us": 5253,
+      "n": 1000,
+      "p95_us": 61310
+    },
+    "peak_process_kib": 23808,
+    "rss_settled_kib": 23776,
+    "rss_warm_kib": 23656,
+    "sequence": [
+      "shift",
+      "day",
+      "week",
+      "position",
+      "team_history",
+      "quarter"
+    ]
+  },
+  "python": "3.12.14",
+  "queries": {
+    "custom_400": {
+      "fresh_connection_first_us": 160168,
+      "peak_process_kib": 19988,
+      "query_plan": [
+        "SEARCH o USING INDEX building_day (building=? AND day>? AND day<?)",
+        "BLOOM FILTER ON g (subject=? AND building=? AND team=?)",
+        "SEARCH g EXISTS USING PRIMARY KEY (subject=? AND building=? AND team=?)",
+        "SEARCH s USING PRIMARY KEY (id=? AND revision=?) LEFT-JOIN",
+        "CORRELATED SCALAR SUBQUERY 1",
+        "SEARCH r USING PRIMARY KEY (id=? AND revision<?)",
+        "USE TEMP B-TREE FOR GROUP BY",
+        "USE TEMP B-TREE FOR count(DISTINCT)"
+      ],
+      "reference_rows_checked": 74069,
+      "reference_us": 628216,
+      "response_bytes": 610,
+      "rss_after_repeats_kib": 20056,
+      "rss_before_open_kib": 14224,
+      "summary": {
+        "policies": [
+          {
+            "approved_added": 125290,
+            "complete_slices_only": {
+              "fraction": [
+                783198,
+                921763
+              ],
+              "planned": 4608815,
+              "verified": 3915990
+            },
+            "corrected_slices": 308,
+            "coverage": "INCOMPLETE",
+            "frozen": 4503945,
+            "missing_slices": 62,
+            "observed_miss_by_primary_cause": {
+              "inspection": 127545,
+              "no_reason": 104195,
+              "parts_or_kit": 109030,
+              "predecessor": 120845,
+              "rework_tag": 93450,
+              "tooling": 138795
+            },
+            "pending_units": 21,
+            "planned": 4629235,
+            "policy": "P2",
+            "shifts": 27702,
+            "slices": 30780,
+            "unknown_units": 44,
+            "unresolved": 13370,
+            "verified_fraction": null,
+            "verified_observed": 3922005
+          }
+        ],
+        "revision": 2,
+        "status": "INCOMPLETE",
+        "verified_fraction": null,
+        "windows": 1
+      },
+      "warm": {
+        "max_us": 400012,
+        "median_us": 156623,
+        "n": 20,
+        "p95_us": 391590
+      }
+    },
+    "custom_401": {
+      "fresh_connection_first_us": 141674,
+      "peak_process_kib": 19988,
+      "query_plan": [
+        "SEARCH o USING INDEX building_day (building=? AND day>? AND day<?)",
+        "BLOOM FILTER ON g (subject=? AND building=? AND team=?)",
+        "SEARCH g EXISTS USING PRIMARY KEY (subject=? AND building=? AND team=?)",
+        "SEARCH s USING PRIMARY KEY (id=? AND revision=?) LEFT-JOIN",
+        "CORRELATED SCALAR SUBQUERY 1",
+        "SEARCH r USING PRIMARY KEY (id=? AND revision<?)",
+        "USE TEMP B-TREE FOR GROUP BY",
+        "USE TEMP B-TREE FOR count(DISTINCT)"
+      ],
+      "reference_rows_checked": 74262,
+      "reference_us": 885497,
+      "response_bytes": 610,
+      "rss_after_repeats_kib": 20056,
+      "rss_before_open_kib": 14220,
+      "summary": {
+        "policies": [
+          {
+            "approved_added": 125440,
+            "complete_slices_only": {
+              "fraction": [
+                157058,
+                184837
+              ],
+              "planned": 4620925,
+              "verified": 3926450
+            },
+            "corrected_slices": 308,
+            "coverage": "INCOMPLETE",
+            "frozen": 4515905,
+            "missing_slices": 62,
+            "observed_miss_by_primary_cause": {
+              "inspection": 127850,
+              "no_reason": 104415,
+              "parts_or_kit": 109345,
+              "predecessor": 121155,
+              "rework_tag": 93650,
+              "tooling": 139095
+            },
+            "pending_units": 21,
+            "planned": 4641345,
+            "policy": "P2",
+            "shifts": 27774,
+            "slices": 30860,
+            "unknown_units": 44,
+            "unresolved": 13370,
+            "verified_fraction": null,
+            "verified_observed": 3932465
+          }
+        ],
+        "revision": 2,
+        "status": "INCOMPLETE",
+        "verified_fraction": null,
+        "windows": 2
+      },
+      "warm": {
+        "max_us": 371983,
+        "median_us": 166027,
+        "n": 20,
+        "p95_us": 347168
+      }
+    },
+    "day": {
+      "fresh_connection_first_us": 2160,
+      "peak_process_kib": 15104,
+      "query_plan": [
+        "SEARCH o USING INDEX building_day (building=? AND day>? AND day<?)",
+        "BLOOM FILTER ON g (subject=? AND building=? AND team=?)",
+        "SEARCH g EXISTS USING PRIMARY KEY (subject=? AND building=? AND team=?)",
+        "SEARCH s USING PRIMARY KEY (id=? AND revision=?) LEFT-JOIN",
+        "CORRELATED SCALAR SUBQUERY 1",
+        "SEARCH r USING PRIMARY KEY (id=? AND revision<?)",
+        "USE TEMP B-TREE FOR GROUP BY",
+        "USE TEMP B-TREE FOR count(DISTINCT)"
+      ],
+      "reference_rows_checked": 184,
+      "reference_us": 1892,
+      "response_bytes": 560,
+      "rss_after_repeats_kib": 15168,
+      "rss_before_open_kib": 14220,
+      "summary": {
+        "policies": [
+          {
+            "approved_added": 170,
+            "complete_slices_only": {
+              "fraction": [
+                1923,
+                2266
+              ],
+              "planned": 11330,
+              "verified": 9615
+            },
+            "corrected_slices": 0,
+            "coverage": "INCOMPLETE",
+            "frozen": 11250,
+            "missing_slices": 1,
+            "observed_miss_by_primary_cause": {
+              "inspection": 365,
+              "no_reason": 180,
+              "parts_or_kit": 240,
+              "predecessor": 370,
+              "rework_tag": 200,
+              "tooling": 360
+            },
+            "pending_units": 0,
+            "planned": 11420,
+            "policy": "P2",
+            "shifts": 69,
+            "slices": 77,
+            "unknown_units": 0,
+            "unresolved": 90,
+            "verified_fraction": null,
+            "verified_observed": 9615
+          }
+        ],
+        "revision": 2,
+        "status": "INCOMPLETE",
+        "verified_fraction": null,
+        "windows": 1
+      },
+      "warm": {
+        "max_us": 1358,
+        "median_us": 528,
+        "n": 20,
+        "p95_us": 828
+      }
+    },
+    "detail": {
+      "fresh_connection_first_us": 17395,
+      "page_digest": "bf8bc9d7f75f91d247d471c652cddd3a5efcc139322852e83955a407f8c2dc64",
+      "peak_process_kib": 17920,
+      "query_plan": [
+        "SEARCH o USING INDEX building_day (building=? AND day>? AND day<?)",
+        "SEARCH s USING PRIMARY KEY (id=? AND revision=?)",
+        "CORRELATED SCALAR SUBQUERY 2",
+        "SEARCH r USING PRIMARY KEY (id=? AND revision<?)",
+        "BLOOM FILTER ON g (subject=? AND building=? AND team=?)",
+        "SEARCH g EXISTS USING PRIMARY KEY (subject=? AND building=? AND team=?)",
+        "SEARCH j USING PRIMARY KEY (id=? AND revision=?)"
+      ],
+      "response_bytes": 3782,
+      "returned": 20,
+      "rss_after_repeats_kib": 18100,
+      "rss_before_open_kib": 14224,
+      "warm": {
+        "max_us": 177832,
+        "median_us": 12508,
+        "n": 20,
+        "p95_us": 105290
+      }
+    },
+    "four_years": {
+      "fresh_connection_first_us": 623014,
+      "peak_process_kib": 24800,
+      "query_plan": [
+        "SEARCH o USING INDEX building_day (building=? AND day>? AND day<?)",
+        "BLOOM FILTER ON g (subject=? AND building=? AND team=?)",
+        "SEARCH g EXISTS USING PRIMARY KEY (subject=? AND building=? AND team=?)",
+        "SEARCH s USING PRIMARY KEY (id=? AND revision=?) LEFT-JOIN",
+        "CORRELATED SCALAR SUBQUERY 1",
+        "SEARCH r USING PRIMARY KEY (id=? AND revision<?)",
+        "USE TEMP B-TREE FOR GROUP BY",
+        "USE TEMP B-TREE FOR count(DISTINCT)"
+      ],
+      "reference_rows_checked": 278314,
+      "reference_us": 1696086,
+      "response_bytes": 1143,
+      "rss_after_repeats_kib": 24960,
+      "rss_before_open_kib": 14220,
+      "summary": {
+        "policies": [
+          {
+            "approved_added": 237215,
+            "complete_slices_only": {
+              "fraction": [
+                1487793,
+                1750241
+              ],
+              "planned": 8751205,
+              "verified": 7438965
+            },
+            "corrected_slices": 579,
+            "coverage": "INCOMPLETE",
+            "frozen": 8545785,
+            "missing_slices": 119,
+            "observed_miss_by_primary_cause": {
+              "inspection": 243210,
+              "no_reason": 194170,
+              "parts_or_kit": 211500,
+              "predecessor": 227410,
+              "rework_tag": 177915,
+              "tooling": 259145
+            },
+            "pending_units": 0,
+            "planned": 8783000,
+            "policy": "P1",
+            "shifts": 52560,
+            "slices": 58400,
+            "unknown_units": 82,
+            "unresolved": 23190,
+            "verified_fraction": null,
+            "verified_observed": 7446460
+          },
+          {
+            "approved_added": 233015,
+            "complete_slices_only": {
+              "fraction": [
+                1458189,
+                1715509
+              ],
+              "planned": 8577545,
+              "verified": 7290945
+            },
+            "corrected_slices": 565,
+            "coverage": "INCOMPLETE",
+            "frozen": 8378820,
+            "missing_slices": 119,
+            "observed_miss_by_primary_cause": {
+              "inspection": 237965,
+              "no_reason": 191595,
+              "parts_or_kit": 204315,
+              "predecessor": 224220,
+              "rework_tag": 174510,
+              "tooling": 255645
+            },
+            "pending_units": 21,
+            "planned": 8611835,
+            "policy": "P2",
+            "shifts": 51534,
+            "slices": 57260,
+            "unknown_units": 80,
+            "unresolved": 23775,
+            "verified_fraction": null,
+            "verified_observed": 7299810
+          }
+        ],
+        "revision": 2,
+        "status": "MIXED_POLICY",
+        "verified_fraction": null,
+        "windows": 4
+      },
+      "warm": {
+        "max_us": 1056792,
+        "median_us": 679956,
+        "n": 20,
+        "p95_us": 856656
+      }
+    },
+    "position": {
+      "fresh_connection_first_us": 13793,
+      "peak_process_kib": 15488,
+      "query_plan": [
+        "SEARCH o USING INDEX position_day (building=? AND position=? AND day>? AND day<?)",
+        "BLOOM FILTER ON g (subject=? AND building=? AND team=?)",
+        "SEARCH g EXISTS USING PRIMARY KEY (subject=? AND building=? AND team=?)",
+        "SEARCH s USING PRIMARY KEY (id=? AND revision=?) LEFT-JOIN",
+        "CORRELATED SCALAR SUBQUERY 1",
+        "SEARCH r USING PRIMARY KEY (id=? AND revision<?)",
+        "USE TEMP B-TREE FOR GROUP BY",
+        "USE TEMP B-TREE FOR count(DISTINCT)"
+      ],
+      "reference_rows_checked": 4369,
+      "reference_us": 71320,
+      "response_bytes": 582,
+      "rss_after_repeats_kib": 15548,
+      "rss_before_open_kib": 14224,
+      "summary": {
+        "policies": [
+          {
+            "approved_added": 7535,
+            "complete_slices_only": {
+              "fraction": [
+                45639,
+                54416
+              ],
+              "planned": 272080,
+              "verified": 228195
+            },
+            "corrected_slices": 21,
+            "coverage": "INCOMPLETE",
+            "frozen": 265440,
+            "missing_slices": 3,
+            "observed_miss_by_primary_cause": {
+              "inspection": 8240,
+              "no_reason": 6575,
+              "parts_or_kit": 6970,
+              "predecessor": 7250,
+              "rework_tag": 6005,
+              "tooling": 8845
+            },
+            "pending_units": 0,
+            "planned": 272975,
+            "policy": "P2",
+            "shifts": 1815,
+            "slices": 1815,
+            "unknown_units": 3,
+            "unresolved": 570,
+            "verified_fraction": null,
+            "verified_observed": 228520
+          }
+        ],
+        "revision": 2,
+        "status": "INCOMPLETE",
+        "verified_fraction": null,
+        "windows": 1
+      },
+      "warm": {
+        "max_us": 14099,
+        "median_us": 9833,
+        "n": 20,
+        "p95_us": 12574
+      }
+    },
+    "quarter": {
+      "fresh_connection_first_us": 42051,
+      "peak_process_kib": 15792,
+      "query_plan": [
+        "SEARCH o USING INDEX building_day (building=? AND day>? AND day<?)",
+        "BLOOM FILTER ON g (subject=? AND building=? AND team=?)",
+        "SEARCH g EXISTS USING PRIMARY KEY (subject=? AND building=? AND team=?)",
+        "SEARCH s USING PRIMARY KEY (id=? AND revision=?) LEFT-JOIN",
+        "CORRELATED SCALAR SUBQUERY 1",
+        "SEARCH r USING PRIMARY KEY (id=? AND revision<?)",
+        "USE TEMP B-TREE FOR GROUP BY",
+        "USE TEMP B-TREE FOR count(DISTINCT)"
+      ],
+      "reference_rows_checked": 16790,
+      "reference_us": 136267,
+      "response_bytes": 595,
+      "rss_after_repeats_kib": 15956,
+      "rss_before_open_kib": 14220,
+      "summary": {
+        "policies": [
+          {
+            "approved_added": 28715,
+            "complete_slices_only": {
+              "fraction": [
+                10451,
+                12298
+              ],
+              "planned": 1045330,
+              "verified": 888335
+            },
+            "corrected_slices": 73,
+            "coverage": "INCOMPLETE",
+            "frozen": 1020635,
+            "missing_slices": 14,
+            "observed_miss_by_primary_cause": {
+              "inspection": 28600,
+              "no_reason": 23430,
+              "parts_or_kit": 24555,
+              "predecessor": 27370,
+              "rework_tag": 21435,
+              "tooling": 31715
+            },
+            "pending_units": 0,
+            "planned": 1049350,
+            "policy": "P2",
+            "shifts": 6279,
+            "slices": 6977,
+            "unknown_units": 10,
+            "unresolved": 2880,
+            "verified_fraction": null,
+            "verified_observed": 889365
+          }
+        ],
+        "revision": 2,
+        "status": "INCOMPLETE",
+        "verified_fraction": null,
+        "windows": 1
+      },
+      "warm": {
+        "max_us": 56476,
+        "median_us": 33421,
+        "n": 20,
+        "p95_us": 44844
+      }
+    },
+    "shift": {
+      "fresh_connection_first_us": 2876,
+      "peak_process_kib": 15104,
+      "query_plan": [
+        "SEARCH o USING INDEX team_day (building=? AND team=? AND day>? AND day<?)",
+        "BLOOM FILTER ON g (subject=? AND building=? AND team=?)",
+        "SEARCH g EXISTS USING PRIMARY KEY (subject=? AND building=? AND team=?)",
+        "SEARCH s USING PRIMARY KEY (id=? AND revision=?) LEFT-JOIN",
+        "CORRELATED SCALAR SUBQUERY 1",
+        "SEARCH r USING PRIMARY KEY (id=? AND revision<?)",
+        "USE TEMP B-TREE FOR GROUP BY",
+        "USE TEMP B-TREE FOR count(DISTINCT)"
+      ],
+      "reference_rows_checked": 3,
+      "reference_us": 372,
+      "response_bytes": 527,
+      "rss_after_repeats_kib": 15152,
+      "rss_before_open_kib": 14224,
+      "summary": {
+        "policies": [
+          {
+            "approved_added": 0,
+            "complete_slices_only": {
+              "fraction": [
+                1,
+                1
+              ],
+              "planned": 225,
+              "verified": 225
+            },
+            "corrected_slices": 0,
+            "coverage": "COMPLETE",
+            "frozen": 225,
+            "missing_slices": 0,
+            "observed_miss_by_primary_cause": {
+              "inspection": 0,
+              "no_reason": 0,
+              "parts_or_kit": 0,
+              "predecessor": 0,
+              "rework_tag": 0,
+              "tooling": 0
+            },
+            "pending_units": 0,
+            "planned": 225,
+            "policy": "P2",
+            "shifts": 1,
+            "slices": 1,
+            "unknown_units": 0,
+            "unresolved": 0,
+            "verified_fraction": [
+              1,
+              1
+            ],
+            "verified_observed": 225
+          }
+        ],
+        "revision": 2,
+        "status": "COMPLETE",
+        "verified_fraction": [
+          1,
+          1
+        ],
+        "windows": 1
+      },
+      "warm": {
+        "max_us": 632,
+        "median_us": 126,
+        "n": 20,
+        "p95_us": 429
+      }
+    },
+    "team_history": {
+      "fresh_connection_first_us": 35083,
+      "peak_process_kib": 23168,
+      "query_plan": [
+        "SEARCH o USING INDEX team_day (building=? AND team=? AND day>? AND day<?)",
+        "BLOOM FILTER ON g (subject=? AND building=? AND team=?)",
+        "SEARCH g EXISTS USING PRIMARY KEY (subject=? AND building=? AND team=?)",
+        "SEARCH s USING PRIMARY KEY (id=? AND revision=?) LEFT-JOIN",
+        "CORRELATED SCALAR SUBQUERY 1",
+        "SEARCH r USING PRIMARY KEY (id=? AND revision<?)",
+        "USE TEMP B-TREE FOR GROUP BY",
+        "USE TEMP B-TREE FOR count(DISTINCT)"
+      ],
+      "reference_rows_checked": 11718,
+      "reference_us": 62358,
+      "response_bytes": 1085,
+      "rss_after_repeats_kib": 23336,
+      "rss_before_open_kib": 14216,
+      "summary": {
+        "policies": [
+          {
+            "approved_added": 9725,
+            "complete_slices_only": {
+              "fraction": [
+                61721,
+                72801
+              ],
+              "planned": 364005,
+              "verified": 308605
+            },
+            "corrected_slices": 24,
+            "coverage": "INCOMPLETE",
+            "frozen": 356005,
+            "missing_slices": 5,
+            "observed_miss_by_primary_cause": {
+              "inspection": 10475,
+              "no_reason": 8130,
+              "parts_or_kit": 8850,
+              "predecessor": 9675,
+              "rework_tag": 7695,
+              "tooling": 10725
+            },
+            "pending_units": 0,
+            "planned": 365730,
+            "policy": "P1",
+            "shifts": 2190,
+            "slices": 2434,
+            "unknown_units": 7,
+            "unresolved": 1015,
+            "verified_fraction": null,
+            "verified_observed": 309165
+          },
+          {
+            "approved_added": 9935,
+            "complete_slices_only": {
+              "fraction": [
+                61931,
+                73149
+              ],
+              "planned": 365745,
+              "verified": 309655
+            },
+            "corrected_slices": 23,
+            "coverage": "INCOMPLETE",
+            "frozen": 356710,
+            "missing_slices": 5,
+            "observed_miss_by_primary_cause": {
+              "inspection": 10375,
+              "no_reason": 8620,
+              "parts_or_kit": 8625,
+              "predecessor": 9570,
+              "rework_tag": 7680,
+              "tooling": 11220
+            },
+            "pending_units": 1,
+            "planned": 366645,
+            "policy": "P2",
+            "shifts": 2193,
+            "slices": 2436,
+            "unknown_units": 0,
+            "unresolved": 815,
+            "verified_fraction": null,
+            "verified_observed": 309740
+          }
+        ],
+        "revision": 2,
+        "status": "MIXED_POLICY",
+        "verified_fraction": null,
+        "windows": 4
+      },
+      "warm": {
+        "max_us": 21187,
+        "median_us": 14887,
+        "n": 20,
+        "p95_us": 18152
+      }
+    },
+    "week": {
+      "fresh_connection_first_us": 4085,
+      "peak_process_kib": 15104,
+      "query_plan": [
+        "SEARCH o USING INDEX building_day (building=? AND day>? AND day<?)",
+        "BLOOM FILTER ON g (subject=? AND building=? AND team=?)",
+        "SEARCH g EXISTS USING PRIMARY KEY (subject=? AND building=? AND team=?)",
+        "SEARCH s USING PRIMARY KEY (id=? AND revision=?) LEFT-JOIN",
+        "CORRELATED SCALAR SUBQUERY 1",
+        "SEARCH r USING PRIMARY KEY (id=? AND revision<?)",
+        "USE TEMP B-TREE FOR GROUP BY",
+        "USE TEMP B-TREE FOR count(DISTINCT)"
+      ],
+      "reference_rows_checked": 1291,
+      "reference_us": 11610,
+      "response_bytes": 574,
+      "rss_after_repeats_kib": 15176,
+      "rss_before_open_kib": 14224,
+      "summary": {
+        "policies": [
+          {
+            "approved_added": 2070,
+            "complete_slices_only": {
+              "fraction": [
+                13712,
+                16089
+              ],
+              "planned": 80445,
+              "verified": 68560
+            },
+            "corrected_slices": 8,
+            "coverage": "INCOMPLETE",
+            "frozen": 78700,
+            "missing_slices": 1,
+            "observed_miss_by_primary_cause": {
+              "inspection": 1935,
+              "no_reason": 2170,
+              "parts_or_kit": 1925,
+              "predecessor": 2250,
+              "rework_tag": 1520,
+              "tooling": 2190
+            },
+            "pending_units": 0,
+            "planned": 80770,
+            "policy": "P2",
+            "shifts": 483,
+            "slices": 537,
+            "unknown_units": 1,
+            "unresolved": 180,
+            "verified_fraction": null,
+            "verified_observed": 68600
+          }
+        ],
+        "revision": 2,
+        "status": "INCOMPLETE",
+        "verified_fraction": null,
+        "windows": 1
+      },
+      "warm": {
+        "max_us": 21024,
+        "median_us": 2478,
+        "n": 20,
+        "p95_us": 3324
+      }
+    }
+  },
+  "scope": "Disposable SQLite read laboratory. No application, production grading, network or scheduling.",
+  "sqlite": "3.53.1",
+  "synthetic": true,
+  "teams": 32
+}

@@ -6,6 +6,8 @@ The [owner's dashboard request](OWNER_REQUIREMENTS.md) calls for one place to an
 
 This is a forward design. It extends the [workspace specification](../../../docs/reference/11_UI_AND_API.md), [operational views](../../../prompts/27_OPERATIONAL_DASHBOARDS.md) and [reviewed corrections](SPEC_CONFLICTS.md). [Build status](STATUS.json) records what has actually passed. The examples below use invented data.
 
+The [interactive preview and test guide](dashboard/README.md) demonstrate role defaults, drill-down, same-line reporting, joint blockers and QA readiness. The [range experiment](dashboard/ranges/README.md) tests indexed retrieval with missing and revised data across four years. Both are isolated synthetic examples. Neither grants operational access.
+
 ## A supervisor's first screen
 
 Use a short heading, persistent scope and date controls, one line of results, then the work requiring attention. Selecting a row opens its evidence beside the list on desktop or on a separate page on mobile. Back restores filters, focus and scroll position.

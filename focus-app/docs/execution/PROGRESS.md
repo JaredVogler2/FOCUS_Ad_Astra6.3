@@ -18,7 +18,7 @@ Read earlier statements about the pause and absence of code as the history of st
 
 ### Stage 19 in progress on December 13
 
-The [role dashboard brief](ROLE_DASHBOARDS.md) adds the owner's requirements for scoped production and support queues, explanations and fast historical comparisons to the build. These are design requirements. The publication step now in development will supply the frozen obligations and verified display data. The operational dashboard gates still depend on observation, grading and authorization.
+The [role dashboard brief](ROLE_DASHBOARDS.md) adds the owner's requirements for scoped production and support queues, explanations and fast historical comparisons to the build. The [interactive preview](dashboard/README.md) passed 98 layout checks across 14 roles. The [historical query trial](dashboard/ranges/README.md) tests 375,000 synthetic jobs over four years. They are independent of the running application. Publication, recovery and dispatch checks are in progress. The operational dashboard gates still depend on observation, grading and authorization.
 
 ### Stage 18 fixture verified on December 13
 

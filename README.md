@@ -8,6 +8,14 @@ The Python scheduler produces and checks synthetic candidates. Stages 00–18 ha
 
 [Run the application](focus-app/README.md) · [Work completed and next steps](focus-app/docs/execution/PROGRESS.md) · [Planning assumptions](focus-app/docs/execution/GOALS.md) · [Role dashboards](focus-app/docs/execution/ROLE_DASHBOARDS.md) · [Reports and workbooks](focus-app/docs/reports/README.md)
 
+## Explore the dashboard
+
+Download [the interactive preview](focus-app/docs/execution/dashboard/index.html) and open it locally in a browser. The [walk-through](focus-app/docs/execution/dashboard/README.md) covers the 14 roles, date controls, missed work, shared reports and QA handoffs. Start as building director, select a position and team, then compare two periods. For support queues try **Supply chain** and inspect Kit K4 alongside Tag T9. All data is synthetic. Choosing a persona changes the demonstration only.
+
+[![FOCUS building performance preview](focus-app/docs/execution/dashboard/overview.png)](focus-app/docs/execution/dashboard/README.md)
+
+A [separate historical query trial](focus-app/docs/execution/dashboard/ranges/README.md) covers four years of synthetic data. It measures pooled counts, query time, scoped access and memory independently of scheduling and rendering.
+
 ## What has been measured
 
 Each row describes a separate synthetic workload. The timing clock and the amount of completed work differ between rows.
