@@ -545,51 +545,84 @@ class MaxOptimizer:
         if not run.stop_reason:
             run.stop_reason = "CANCELLED" if self.cancelled() else "MOVE_LIMIT"
         when = self.clock()
-        proposed = solver.propose(
-            self.ctx,
-            enabled=self.solver_enabled,
-            remaining_seconds=max(0, deadline - when) / _SEC,
-            cancelled=self.cancelled,
-            seed=self.seed,
-            decode=run.best.decode,
-            weights=run.weights,
-        )
-        status, reason = proposed.status, proposed.reason
-        probes = ok = failures = 0
-        for order in proposed.orders:
-            if self.cancelled() or self.clock() >= deadline:
-                run.stop_reason = "CANCELLED" if self.cancelled() else "DEADLINE"
-                status, reason = (
-                    ("CANCELLED" if run.stop_reason == "CANCELLED" else "TIMEOUT"),
-                    "Probe bound reached",
-                )
-                break
-            probes += 1
-            if not order or len(set(order)) != len(order) or not set(order) <= self.ctx.jobs.keys():
-                failures += 1
-                continue
-            trial = self.evaluate(
-                self.decode(
-                    PriorityState({job: i for i, job in enumerate(order, start=-len(order))}),
-                    best_urgency,
-                )
-            )
-            rejected = len(run.validator_rejections)
-            if self._admit(run, trial, "solver_probe", {"kind": "solver", "probe": probes}):
-                ok += 1
-            elif len(run.validator_rejections) > rejected:
-                failures += 1
-        if ok:
-            status, reason = "IMPROVED", "A validated order improved the fleet objective"
-        elif failures and failures == probes:
-            status, reason = "INVALID_CANDIDATE", "All proposed orders failed the gate"
-        elif probes and status not in ("TIMEOUT", "CANCELLED"):
-            status, reason = "NOT_BETTER", "The validated incumbent was retained"
+        status, reason, probes, ok = self._solver_stage(run, best_urgency, when, deadline)
         if status == "CANCELLED":
             run.stop_reason = "CANCELLED"
         run.stages.append(StageMetric("solver", self._elapsed(when), probes, ok, status))
         run.search_ms = self._elapsed(searching)
         return self._finish(run, status, reason)
+
+    def _solver_stage(self, run, urgency, started, deadline):
+        """Keep the pre-solver winner if any optional order fails or overruns.
+
+        Retained plans and evaluations are immutable during decoding. Remember
+        their positions instead of copying the whole fleet. Keep validation
+        counts and rejection evidence even if a later probe rolls the stage back.
+        """
+        incumbent = run.best
+        kept, moves = len(run.retained), len(run.accepted_moves)
+        probes = 0
+
+        def rollback(status, reason):
+            run.best = incumbent
+            del run.retained[kept:]
+            del run.accepted_moves[moves:]
+            return status, reason, probes, 0
+
+        def bound():
+            if self.cancelled():
+                return rollback("CANCELLED", "cancelled")
+            if self.clock() >= deadline:
+                run.stop_reason = "DEADLINE"
+                return rollback("TIMEOUT", "Probe bound reached")
+            return None
+
+        try:
+            proposed = solver.propose(
+                self.ctx,
+                enabled=self.solver_enabled,
+                remaining_seconds=max(0, deadline - started) / _SEC,
+                cancelled=self.cancelled,
+                seed=self.seed,
+                decode=incumbent.decode,
+                weights=run.weights,
+            )
+            if not proposed.orders:
+                return proposed.status, proposed.reason, 0, 0
+            if (
+                proposed.status not in {"NOT_BETTER", "FEASIBLE"}
+                or proposed.proof_scope != solver.PROOF_SCOPE
+                or len(proposed.orders) > solver.max_probes(self.ctx.policy)
+            ):
+                return rollback("INVALID_CANDIDATE", "Invalid pooled order result")
+            for order in proposed.orders:
+                if stopped := bound():
+                    return stopped
+                probes += 1
+                if not order or len(set(order)) != len(order) or not set(order) <= self.ctx.jobs.keys():
+                    return rollback("INVALID_CANDIDATE", "Invalid job order")
+                trial = self.evaluate(
+                    self.decode(
+                        PriorityState({job: i for i, job in enumerate(order, start=-len(order))}),
+                        urgency,
+                    )
+                )
+                rejected = len(run.validator_rejections)
+                self._admit(run, trial, "solver_probe", {"kind": "solver", "probe": probes})
+                if len(run.validator_rejections) > rejected:
+                    return rollback("INVALID_CANDIDATE", "Proposed order failed the gate")
+                # The last named decode and validator can themselves cross the
+                # deadline. A pre-probe check alone would miss this overrun.
+                if stopped := bound():
+                    return stopped
+        except TimeoutError:
+            return rollback("TIMEOUT", "Solver probe timed out")
+        except Exception as exc:  # noqa: BLE001 - isolate optional orders from the validated incumbent
+            return rollback("ERROR", type(exc).__name__)
+        accepted = len(run.retained) - kept
+        if accepted:
+            return "IMPROVED", "A validated order improved the fleet objective", probes, accepted
+        return "NOT_BETTER", "The validated incumbent was retained", probes, 0
 
     def _finish(self, run, status, reason):
         run.algorithm_status = receipt(

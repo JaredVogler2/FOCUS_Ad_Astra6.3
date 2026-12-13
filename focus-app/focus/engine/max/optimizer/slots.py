@@ -37,10 +37,9 @@ class Slot:
 
 
 def _fit(shift, start, minutes):
-    fit = shift.advance(start, minutes, 0)
-    if fit is None and shift.maximum_ot_minutes:
-        fit = shift.advance(start, minutes, shift.maximum_ot_minutes)
-    return fit
+    # Shift.advance consumes regular windows first, and only reaches OT
+    # when a regular fit is impossible. One traversal gives both outcomes.
+    return shift.advance(start, minutes, shift.maximum_ot_minutes)
 
 
 def _minutes(shift, first, last):
@@ -93,9 +92,11 @@ class _SlotReuse:
     still probes the live ledger, including cross-shift occupancy and travel.
     """
 
-    def __init__(self, eligibility, ledger):
+    def __init__(self, eligibility, ledger, coverage=None):
         self.eligibility, self.ledger = eligibility, ledger
-        self._intervals = {}
+        # Only qualification pieces may outlive this decoder. They depend on
+        # the cut's holding index, never on proposed or committed duty.
+        self._intervals = coverage if coverage is not None else {}
         self._ranges = {}
         self._fits = {}
 
@@ -235,7 +236,9 @@ class SlotSearch:
         self.ctx, self.result, self.exhaustive = ctx, result, exhaustive
         self.ledger = result.ledger
         self._cache = (
-            _SlotReuse(ctx.eligibility, self.ledger) if _REUSE_LIMIT and not exhaustive else None
+            _SlotReuse(ctx.eligibility, self.ledger, ctx._qualified)
+            if _REUSE_LIMIT and not exhaustive
+            else None
         )
         self._shifts = {}
 

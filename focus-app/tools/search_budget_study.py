@@ -35,29 +35,39 @@ def main(argv=None):
     parser.add_argument("--repairs", type=_integers, default="0")
     parser.add_argument("--shape", choices=("template", "production"), default="template")
     parser.add_argument("--aircraft", type=_integers, help="Sizes for --fleets rotating_fleets")
-    parser.add_argument("--seeds", type=_integers, help="Cross every fleet with these seeds")
+    parser.add_argument(
+        "--seeds",
+        type=_integers,
+        help="Cross each size with these seeds (rotating default 2601027,2601028,2601029)",
+    )
     parser.add_argument("--rates", choices=("owner", "flat"), default="owner")
     parser.add_argument("--workers", type=int, default=1, help="Independent fleet/purpose processes")
     parser.add_argument("--out", type=Path, required=True, help="New report file")
     args = parser.parse_args(argv)
-    if args.shape == "production":
-        parser.error("SHAPE_NOT_AVAILABLE")
     if args.workers < 1 or 0 in args.budgets or not set(args.purposes) <= set(PURPOSES):
         parser.error("Invalid workers, budgets or purposes")
     if args.out.exists():
         parser.error("Output file exists")
     names = args.fleets
+    seeds = args.seeds
     if names == ("rotating_fleets",):
-        names = tuple(f"scale_{n}" for n in (args.aircraft or (10, 25, 50)))
+        prefix = "production" if args.shape == "production" else "scale"
+        names = tuple(f"{prefix}_{n}" for n in (args.aircraft or (50,)))
+        if not seeds:
+            seeds = (SEED, SEED + 1, SEED + 2)
     elif args.aircraft:
         parser.error("Use --fleets rotating_fleets with --aircraft")
-    if args.seeds:
-        fleets = tuple(Fleet(*spec) for spec in product(names, args.seeds))
+    if any(Fleet(name).shape != args.shape for name in names):
+        parser.error(
+            "FLEET_SHAPE_MISMATCH: use --fleets rotating_fleets or matching explicit fleet names"
+        )
+    if seeds:
+        fleets = tuple(Fleet(*spec) for spec in product(names, seeds))
     else:
         # Distinct template seeds avoid testing a size sweep of one prefix.
         templates = (name for name in names if name != "demo")
-        seeds = {name: SEED + i for i, name in enumerate(templates)}
-        fleets = tuple(Fleet(name, seeds.get(name, SEED)) for name in names)
+        by_name = {name: SEED + i for i, name in enumerate(templates)}
+        fleets = tuple(Fleet(name, by_name.get(name, SEED)) for name in names)
     try:
         report = study(
             fleets=fleets,
@@ -76,6 +86,7 @@ def main(argv=None):
     print(
         canonical_bytes(
             {
+                "synthetic": True,
                 "out": str(args.out),
                 "runs": len(report["runs"]),
                 "elapsed_ms": report["elapsed_ms"],

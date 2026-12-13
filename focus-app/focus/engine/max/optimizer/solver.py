@@ -35,6 +35,10 @@ _STORED = {
 }
 
 
+def max_probes(policy) -> int:
+    return policy.int("solver.max_probes")
+
+
 def stored_status(status: str) -> str:
     return _STORED[status]
 
@@ -193,7 +197,7 @@ def propose(
         if not enabled:
             return SolverResult("DISABLED", "solver.enabled is false")
         budget = ctx.policy.int("solver.budget_seconds")
-        probes = ctx.policy.int("solver.max_probes")
+        probes = max_probes(ctx.policy)
         memory = ctx.policy.int("solver.max_memory_mb")
         workers = ctx.policy.int("solver.num_workers")
         if probes < 0 or memory <= 0 or workers != 1:

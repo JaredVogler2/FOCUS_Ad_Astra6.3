@@ -1,0 +1,159 @@
+{
+  "synthetic": true,
+  "experiment": "snapshot-projection-cpu",
+  "engine": "python",
+  "commit": "7f919512ab45b23a0c523c0367e69665b8c90863",
+  "dirty": true,
+  "source_sha": "8d7968cf490483b9094c3c51045d34b2784aa5543bd0e6d46ad66994f84d9e4d",
+  "hardware": {
+    "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "vcpu": 4,
+    "ram_bytes": 17179869184,
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.14",
+    "packages_sha": "1a7fcbf8ea90d24dbe90bd4aaa1ce4d9aff8ecc7a57d066c1dcd0c117f9bf15d",
+    "packages": {
+      "blinker": "1.9.0",
+      "click": "8.5.1",
+      "Flask": "3.1.3",
+      "greenlet": "3.5.6",
+      "hypothesis": "6.173.2",
+      "iniconfig": "2.3.1",
+      "itsdangerous": "2.2.0",
+      "Jinja2": "3.1.6",
+      "MarkupSafe": "3.0.4",
+      "packaging": "26.4",
+      "playwright": "1.66.0",
+      "pluggy": "1.7.0",
+      "pycryptodome": "4.7.0",
+      "Pygments": "2.21.0",
+      "pymssql": "2.4.7",
+      "pytest": "9.2.0",
+      "PyYAML": "6.0.4",
+      "ruff": "0.17.7",
+      "sortedcontainers": "2.4.0",
+      "teradatasql": "20.0.0.76",
+      "tzdata": "2026.6",
+      "waitress": "3.0.2",
+      "Werkzeug": "3.1.9",
+      "ortools": null
+    }
+  },
+  "files": {
+    "projections.py": "f6c2ec91abbff50cea1fced8830c2f2f89dc1a7a62534883b812d8e9d69ebd46",
+    "sql.py": "37de7d95e36faa52fec21acf409be29b2ecc9998cd49c9b54b788900a025e3d4",
+    "measure.py": "0a4103b892f9103b341dec4d2028ded8180e78a70c5380e55696358a2a73072f"
+  },
+  "config": {
+    "source": {
+      "experiment": "stage04.projections.v1",
+      "aircraft": 1,
+      "synthetic": true,
+      "policy": "POL-634ab2085b8a6b9d0789d415608a3f44411ac2102d6d4aadcb9b70cb51dec39b",
+      "seed": 2601027,
+      "baseline_per_line": 4500,
+      "rework_per_line": 3000,
+      "open_rework_per_line": 900,
+      "part_holds_per_line": 1080,
+      "template_edges_per_line": 22000
+    },
+    "line": 1201,
+    "stride": 6,
+    "bound_rows": 10000,
+    "pairs": 3,
+    "nice": 15,
+    "driver": null,
+    "sql_server": null
+  },
+  "policy": {
+    "POL-634ab2085b8a6b9d0789d415608a3f44411ac2102d6d4aadcb9b70cb51dec39b": "e42ab345504e1261eb91a795a66f280fb357346f02d8f6c7972fc517276dc39a"
+  },
+  "measured_rows": {
+    "focus.SnapshotAircraft": 1,
+    "focus.SnapshotJob": 1250,
+    "focus.SnapshotPhase": 2240,
+    "focus.SnapshotEdge": 4987,
+    "focus.SnapshotReworkLink": 500,
+    "focus.SnapshotReleaseMilestone": 180,
+    "focus.SnapshotPartShortage": 180
+  },
+  "total_rows": 9338,
+  "manifest_sha256": "f482862e83748351f538e029a523a5f934267331abbaf64d63c955322ac29005",
+  "bound_bytes_identical": true,
+  "rehash_identical": true,
+  "decision_digest": null,
+  "schedule_produced": false,
+  "measurements": {
+    "control": [
+      {
+        "write_with_precheck_cpu_us": 469583,
+        "write_with_precheck_wall_us": 469597,
+        "rehash_cpu_us": 289741,
+        "rehash_wall_us": 289733,
+        "combined_cpu_us": 759324,
+        "combined_wall_us": 759330
+      },
+      {
+        "write_with_precheck_cpu_us": 233760,
+        "write_with_precheck_wall_us": 233817,
+        "rehash_cpu_us": 127165,
+        "rehash_wall_us": 127195,
+        "combined_cpu_us": 360925,
+        "combined_wall_us": 361012
+      },
+      {
+        "write_with_precheck_cpu_us": 254204,
+        "write_with_precheck_wall_us": 258942,
+        "rehash_cpu_us": 165827,
+        "rehash_wall_us": 165829,
+        "combined_cpu_us": 420031,
+        "combined_wall_us": 424771
+      }
+    ],
+    "current": [
+      {
+        "write_with_precheck_cpu_us": 484653,
+        "write_with_precheck_wall_us": 486169,
+        "rehash_cpu_us": 260331,
+        "rehash_wall_us": 260333,
+        "combined_cpu_us": 744984,
+        "combined_wall_us": 746502
+      },
+      {
+        "write_with_precheck_cpu_us": 192449,
+        "write_with_precheck_wall_us": 192441,
+        "rehash_cpu_us": 90134,
+        "rehash_wall_us": 90133,
+        "combined_cpu_us": 282583,
+        "combined_wall_us": 282574
+      },
+      {
+        "write_with_precheck_cpu_us": 206995,
+        "write_with_precheck_wall_us": 206986,
+        "rehash_cpu_us": 88828,
+        "rehash_wall_us": 88826,
+        "combined_cpu_us": 295823,
+        "combined_wall_us": 295812
+      }
+    ]
+  },
+  "medians": {
+    "control": {
+      "write_with_precheck_cpu_us": 254204,
+      "write_with_precheck_wall_us": 258942,
+      "rehash_cpu_us": 165827,
+      "rehash_wall_us": 165829,
+      "combined_cpu_us": 420031,
+      "combined_wall_us": 424771
+    },
+    "current": {
+      "write_with_precheck_cpu_us": 206995,
+      "write_with_precheck_wall_us": 206986,
+      "rehash_cpu_us": 90134,
+      "rehash_wall_us": 90133,
+      "combined_cpu_us": 295823,
+      "combined_wall_us": 295812
+    }
+  },
+  "peak_process_rss_kib": 76344
+}

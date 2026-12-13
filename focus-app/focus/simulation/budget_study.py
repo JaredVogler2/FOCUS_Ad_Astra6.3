@@ -4,12 +4,14 @@ from __future__ import annotations
 
 from collections import Counter, defaultdict
 from dataclasses import dataclass, replace
+from datetime import timedelta
 from decimal import Decimal
 from fractions import Fraction
 from itertools import product
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import perf_counter_ns
+from types import SimpleNamespace
 from uuid import NAMESPACE_URL, uuid5
 
 from focus.clock import FIXTURE_CLOCK, FixedClock
@@ -18,12 +20,16 @@ from focus.config import load_settings
 from focus.data.acquisition import AcquireRequest, Dependencies, acquire_admit
 from focus.data.fixture_store import FixtureStore
 from focus.data.scale_fixture import SEED, FixtureSources, build_scale_fixture
-from focus.data.snapshot_builder import rebuild_from_run
 from focus.data.snapshot_store import Snapshots
 from focus.data.source_store import Sources
 from focus.engine.max.optimizer.orchestrator import solve
+from focus.engine.max.optimizer.planning import target_shift
 from focus.engine.model import EngineContext
+from focus.pipeline_schedule import _FORECAST_RESERVE
+from focus.pipeline_source import next_cut_utc
+from focus.pipeline_status import step_budgets
 from focus.policy import load_policy_set
+from focus.simulation.benchmark_receipts import fleet_counts, peak_rss_mb, provenance
 from focus.validation.plan import REQUIRED_CHECKS
 
 PURPOSES = ("EXECUTABLE", "FORECAST")
@@ -40,12 +46,21 @@ class Fleet:
         if self.name == "demo":
             return 6
         prefix, _, number = self.name.partition("_")
-        if prefix != "scale" or not number.isdecimal() or int(number) < 5:
-            raise ValueError("INVALID_TEMPLATE_FLEET")
+        minimum = {"scale": 5, "production": 1}.get(prefix)
+        if minimum is None or not number.isdecimal() or int(number) < minimum:
+            raise ValueError("INVALID_STUDY_FLEET")
         return int(number)
+
+    @property
+    def shape(self):
+        return "production" if self.name.startswith("production_") else "template"
 
 
 def _sources(fleet: Fleet) -> FixtureSources:
+    if fleet.shape == "production":
+        from focus.data.fullscale_fixture import build_production_fixture
+
+        return build_production_fixture(fleet.aircraft, fleet.seed)
     if fleet.name != "demo":
         return build_scale_fixture(fleet.aircraft, fleet.seed)
     # The demo has a fixed mix. Different seeds affect search only.
@@ -76,7 +91,7 @@ def _flat_control(fixture: FixtureSources):
         )
 
 
-def _admit(root: Path, fleet: Fleet, fixture: FixtureSources, rates: str):
+def _admit(root: Path, fleet: Fleet, fixture: FixtureSources, rates: str, *, timings=None):
     """Replay independently from the sealed source cut, once per worker and fleet."""
     cfg = load_settings({})
     policies = load_policy_set(cfg)
@@ -92,38 +107,70 @@ def _admit(root: Path, fleet: Fleet, fixture: FixtureSources, rates: str):
     )
     fixture.write(root / "fixtures/inputs" / request.scenario)
     deps = Dependencies(replace(cfg, app_root=root), policies, sources, snapshots)
+    started = perf_counter_ns()
     result = acquire_admit(request, deps)
+    replay = perf_counter_ns()
     if result.outcome != "PROMOTED":
         raise ValueError("STUDY_ACQUISITION_FAILED", result.reject_code, result.reject_detail)
-    snapshot = rebuild_from_run(
-        result.run_id, sources, deps.policy, request.code_ref, settings=cfg, policy_set=policies
+    # Match the application worker's scoped, verified snapshot load. Charge
+    # the cost to each isolated solve, never the fixture generator or admission.
+    snapshot = snapshots.replay_run(
+        cfg.scope_key, result.run_id, sources, settings=cfg, policies=policies
     )
-    stored = snapshots.get(snapshot.id)
-    if (
-        stored is None
-        or result.snapshot_id != snapshot.id
-        or stored.payload.raw != snapshot.payload.raw
-    ):
+    if timings is not None:
+        timings.update(
+            acquire_admit_ms=(replay - started) // 1_000_000,
+            snapshot_load_ms=(perf_counter_ns() - replay + 999_999) // 1_000_000,
+        )
+    if snapshot is None or result.snapshot_id != snapshot.id:
         raise ValueError("STUDY_REPLAY_MISMATCH")
-    if len(snapshot.census.lines) != fleet.aircraft:
+    expected = (
+        fleet.aircraft * fixture.spec.jobs_per_line
+        if fleet.shape == "production"
+        else 14 * fleet.aircraft
+        if fleet.name != "demo"
+        else len(fixture.datasets["master_task_list"]["rows"])
+    )
+    if len(snapshot.census.lines) != fleet.aircraft or len(snapshot.census.jobs) != expected:
         raise ValueError("STUDY_INCOMPLETE_FLEET")
     return snapshot
 
 
-def study_cut(fleet: Fleet, rates: str):
+def study_cut(fleet: Fleet, rates: str, *, timings=None):
     if rates not in ("owner", "flat"):
         raise ValueError("INVALID_STUDY_RATES")
     fixture = _sources(fleet)
     if rates == "flat":
         _flat_control(fixture)
     with TemporaryDirectory() as root:
-        snapshot = _admit(Path(root), fleet, fixture, rates)
+        snapshot = _admit(Path(root), fleet, fixture, rates, timings=timings)
     if rates == "flat" and any(
         e.selector != "AIRCRAFT_OVERRIDE" or e.daily_rate_text != f"{FLAT_USD}.0000"
         for e in snapshot.sections["economics"].values()
     ):
         raise ValueError("FLAT_RATE_NOT_APPLIED")
     return snapshot
+
+
+def _window(snapshot):
+    """Budget ceilings for a full solve whose forecast can start at shift start.
+
+    The pre-shift cut and following cut use the same local calendar as the
+    pipeline, including changes of civil offset. Forecast start is a planning
+    assumption, not a measurement of publication or the end-to-end window.
+    """
+    policy = snapshot.policy
+    shift = target_shift(snapshot.cutoff, policy)
+    request = SimpleNamespace(shift_date=shift.date, shift_start=shift.start_utc)
+    following = next_cut_utc(request, policy)
+    available = following - _FORECAST_RESERVE - shift.start_utc
+    return {
+        "schedule_executable_ms": 1000 * step_budgets(policy)["schedule_executable"],
+        "assumed_forecast_start_utc": shift.start_utc,
+        "next_cut_utc": following,
+        "forecast_reserve_seconds": _FORECAST_RESERVE // timedelta(seconds=1),
+        "forecast_window_ms": max(0, available // timedelta(milliseconds=1)),
+    }
 
 
 def measure(snapshot, fleet: Fleet, purpose: str, budget, moves: int, repairs: int):
@@ -150,7 +197,7 @@ def measure(snapshot, fleet: Fleet, purpose: str, budget, moves: int, repairs: i
         or any(
             name not in check.coverage
             or not check.coverage[name].required
-            or check.coverage[name].status == "SKIPPED"
+            or check.coverage[name].status not in ("CHECKED", "VACUOUS")
             for name in REQUIRED_CHECKS
         )
     ):
@@ -160,11 +207,15 @@ def measure(snapshot, fleet: Fleet, purpose: str, budget, moves: int, repairs: i
         candidate.snapshot_id != snapshot.id
         or candidate.purpose != purpose
         or len(candidate.dispositions) != len(snapshot.census.jobs)
+        or {row["job"] for row in candidate.dispositions} != snapshot.census.by_id.keys()
         or best.costs.keys() != set(snapshot.census.lines)
+        or {row["line"] for row in candidate.aircraft_outcomes} != set(snapshot.census.lines)
         or len(candidate.aircraft_outcomes) != fleet.aircraft
     ):
         raise ValueError("STUDY_INCOMPLETE_INVENTORY")
     receipt = candidate.receipt
+    if receipt["global_optimality_proven"] is not False or receipt["mode"] != "FULL_SOLVE":
+        raise ValueError("STUDY_INVALID_SOLVE")
     objective = receipt["objective"]
     key = dict(best.key.fields)
     late = [cost.delay_minutes for cost in best.costs.values() if cost.delay_minutes is not None]
@@ -172,6 +223,9 @@ def measure(snapshot, fleet: Fleet, purpose: str, budget, moves: int, repairs: i
     days = Decimal(sum(late)) / 1440
     return {
         "fleet": fleet.name,
+        "shape": fleet.shape,
+        "inventory_complete": True,
+        "peak_rss_mb": peak_rss_mb(),
         "seed": fleet.seed,
         "aircraft": fleet.aircraft,
         "purpose": purpose,
@@ -180,9 +234,11 @@ def measure(snapshot, fleet: Fleet, purpose: str, budget, moves: int, repairs: i
         "validation_id": check.id,
         "jobs": len(candidate.dispositions),
         "assignments": len(candidate.assignments),
+        "engine": dict(receipt["engine"]),
         **{
             k: receipt[k]
             for k in (
+                "global_optimality_proven",
                 "budget_seconds",
                 "max_moves",
                 "first_pass_budget_share",
@@ -203,7 +259,7 @@ def measure(snapshot, fleet: Fleet, purpose: str, budget, moves: int, repairs: i
         "accepted_moves": len(run.accepted_moves),
         "stages": run.stages,
         "elapsed_ms": elapsed // 1_000_000,
-        "context_ms": (built - started) // 1_000_000,
+        "context_ms": (built - started + 999_999) // 1_000_000,
         "assembly_ms": run.assembly_ms,
         "final_validation_ms": run.final_ms,
         "controllable_known_cents": best.summary.controllable_known_cents,
@@ -233,7 +289,9 @@ def measure(snapshot, fleet: Fleet, purpose: str, budget, moves: int, repairs: i
 def _batch(spec):
     fleet, rates, purposes, budgets, moves, repairs = spec
     start = perf_counter_ns()
-    snapshot = study_cut(fleet, rates)
+    timings = {}
+    snapshot = study_cut(fleet, rates, timings=timings)
+    window = _window(snapshot)
     load_ms = (perf_counter_ns() - start) // 1_000_000
     economics = snapshot.sections["economics"]
     distribution = Counter((e.customer_code, e.minor_model) for e in economics.values())
@@ -246,6 +304,11 @@ def _batch(spec):
         "seed": fleet.seed,
         "aircraft": fleet.aircraft,
         "mix": mix,
+        "window": window,
+        "counts": fleet_counts(snapshot),
+        "cutoff_utc": snapshot.cutoff,
+        "source_run_id": snapshot.source_run_id,
+        "grading_policy_id": snapshot.grading_policy.policy_id,
         "mix_sha": content_sha256(mix),
         "snapshot_id": snapshot.id,
         "policy_hash": snapshot.policy.semantic_sha,
@@ -254,7 +317,9 @@ def _batch(spec):
             {
                 "line": line,
                 "customer": e.customer_code,
+                "operator": e.operator_name,
                 "model": e.minor_model,
+                "cs744_unload": e.cs744_unload,
                 "daily_rate_cents": e.daily_rate_cents,
                 "selector": e.selector,
                 "status": e.status,
@@ -265,6 +330,17 @@ def _batch(spec):
         ],
     }
     runs = [measure(snapshot, fleet, *trial) for trial in product(purposes, budgets, moves, repairs)]
+    for row in runs:
+        step = window[
+            "schedule_executable_ms" if row["purpose"] == "EXECUTABLE" else "forecast_window_ms"
+        ]
+        load = timings["snapshot_load_ms"] + row["context_ms"]
+        row.update(
+            **timings,
+            load_ms=load,
+            budget_ceiling_ms=max(0, step - load),
+            step_ms=load + row["first_pass_ms"] + row["search_ms"],
+        )
     return meta, load_ms, runs
 
 
@@ -281,33 +357,120 @@ def _saving(left, right):
     ):
         return None
     before, after = (_fraction(row["controllable_known_cents"]) for row in (left, right))
+    if min(before, after) < 0:
+        raise ValueError("NEGATIVE_CONTROLLABLE_COST")
     if not before:
         return Fraction(0) if not after else None
     return (before - after) / before
 
 
-def _fit(rows):
-    """Largest tested repeatable bound fitting at least 95% of trials."""
-    bound = Counter()
+def _bounds(rows):
+    """Keep the numerator and denominator for every candidate policy pair."""
+    counts = Counter()
     qualified = Counter()
+    overrun = Counter()
     for row in rows:
         key = row["max_moves"], row["max_repairs"]
-        bound[key] += 1
+        counts[key] += 1
+        duration = row["first_pass_ms"] + row["search_ms"]
+        if duration > row.get("budget_ceiling_ms", duration):
+            overrun[key] += 1
         if (
             row["stop_reason"] == "MOVE_LIMIT"
             and row["repeatable"]
-            and row["first_pass_ms"] + row["search_ms"] <= 1000 * row["budget_seconds"]
+            and duration <= 1000 * row["budget_seconds"]
         ):
             qualified[key] += 1
-    return max(
-        (key for key, count in bound.items() if 100 * qualified[key] >= 95 * count),
-        default=(None, None),
-    )
+    return [
+        {
+            "max_moves": key[0],
+            "max_repairs": key[1],
+            "runs": counts[key],
+            "on_time_move_limit": qualified[key],
+            "window_overruns": overrun[key],
+            "fits": not overrun[key] and 100 * qualified[key] >= 95 * counts[key],
+        }
+        for key in sorted(counts)
+    ]
+
+
+def _eligible_bounds(proposal):
+    return {(b["max_moves"], b["max_repairs"]) for b in proposal["bounds"] if b["fits"]}
+
+
+def _share_fits(row):
+    # Re-evaluate the warning from the recorded share, including its exact
+    # boundary. Earlier synthetic study vectors carry only the warning.
+    warning = "FIRST_PASS_OVER_BUDGET" in row["warnings"]
+    if "first_pass_budget_share" in row:
+        share = _fraction(row["first_pass_budget_share"])
+        over = row["first_pass_ms"] > 1000 * row["budget_seconds"] * share
+        if warning != over or not 0 < share <= 1:
+            raise ValueError("INCONSISTENT_FIRST_PASS_WARNING")
+    return not warning
+
+
+def _matrix(rows, mixes):
+    """Demand complete paired observations before treating a small saving as evidence."""
+    matrix = defaultdict(dict)
+    snapshots = {}
+    bounds = set()
+    for trial in rows:
+        if (
+            trial.get("valid", True) is not True
+            or trial.get("violations")
+            or trial.get("required_skips")
+            or trial.get("inventory_complete", True) is not True
+            or trial.get("global_optimality_proven", False) is not False
+        ):
+            raise ValueError("STUDY_INVALID_FINAL")
+        fleet = trial["fleet"], trial["seed"]
+        if snapshots.setdefault(fleet, trial["snapshot_id"]) != trial["snapshot_id"]:
+            raise ValueError("MISMATCHED_BUDGET_INPUTS")
+        bound = trial["max_moves"], trial["max_repairs"]
+        bounds.add(bound)
+        key = (*fleet, *bound)
+        group = matrix[trial["budget_seconds"]]
+        if key in group:
+            raise ValueError("DUPLICATE_STUDY_CELL")
+        group[key] = trial
+    expected = {(*fleet, *bound) for fleet in mixes for bound in bounds}
+    if any(group.keys() != expected for group in matrix.values()):
+        raise ValueError("UNPAIRED_BUDGET_TRIALS")
+    return matrix
+
+
+def _compare(budget, matrix, eligible):
+    before, after = matrix[budget], matrix[2 * budget]
+    savings = []
+    identical = 0
+    for key, left in before.items():
+        if key[:2] not in eligible:
+            continue
+        right = after[key]
+        saving = _saving(left, right)
+        same = left["decision_digest"] == right["decision_digest"]
+        identical += int(same)
+        if same and saving != 0:
+            raise ValueError("INCONSISTENT_DECISION_OUTCOME")
+        if left["repeatable"] and right["repeatable"] and not same:
+            raise ValueError("NONREPEATABLE_MOVE_BOUND")
+        savings.append(saving)
+    comparable = [s for s in savings if s is not None]
+    return {
+        "from_seconds": budget,
+        "to_seconds": 2 * budget,
+        "pairs": len(savings),
+        "identical_decisions": identical,
+        "incomparable_pairs": len(savings) - len(comparable),
+        "max_saving": max(comparable, default=None),
+    }
 
 
 def _proposal(rows, mixes):
-    # A zero-exposure trial cannot contribute a percentage saving. Retain it
-    # in the report (and the timing checks) without dividing by zero.
+    # Zero exposure is not a percentage. Every cohort still enters the timing
+    # and repeatability checks, even if its costs cannot inform the decision.
+    matrix = _matrix(rows, mixes)
     by_fleet = defaultdict(list)
     for row in rows:
         by_fleet[row["fleet"], row["seed"]].append(row)
@@ -323,97 +486,108 @@ def _proposal(rows, mixes):
             exclusions.append({"fleet": key[0], "seed": key[1], "reason": reason})
         else:
             eligible.add(key)
-    comparisons = []
+
+    # Reserve at least 150 seconds of improvement time on the production
+    # 50-aircraft executable path. Shorter controls are still measured.
+    reserve = (
+        150_000
+        if any(
+            r.get("shape") == "production" and r["aircraft"] >= 50 and r["purpose"] == "EXECUTABLE"
+            for r in rows
+        )
+        else 0
+    )
+    ceilings = [r["budget_ceiling_ms"] for r in rows if "budget_ceiling_ms" in r]
+    if ceilings and len(ceilings) != len(rows):
+        raise ValueError("MISSING_STUDY_WINDOW")
+    ceiling = min(ceilings, default=None)
+    timing = []
+    choices = []
+    for budget, trials in sorted(matrix.items()):
+        fits = [_share_fits(t) for t in trials.values()]
+        worst = max(r["first_pass_ms"] for r in trials.values())
+        room = 1000 * budget - worst
+        within = ceiling is None or 1000 * budget <= ceiling
+        timing.append(
+            {
+                "budget_seconds": budget,
+                "max_first_pass_ms": worst,
+                "first_pass_over_budget": fits.count(False),
+                "minimum_search_room_ms": room,
+                "within_ceiling": within,
+            }
+        )
+        if all(fits) and room >= reserve and within:
+            choices.append(budget)
+
     result = {
         "excluded": exclusions,
         "eligible_fleets": len(eligible),
-        "comparisons": comparisons,
+        "budget_ceiling_ms": ceiling,
+        "required_search_room_ms": reserve,
+        "timing": timing,
+        "comparisons": [],
         "budget_seconds": None,
         "max_moves": None,
         "max_repairs": None,
+        "bounds": [],
         "reason": "INSUFFICIENT_FLEET_VARIETY",
+        "plateau_measured": False,
     }
-    if (
-        min(
-            len({by_fleet[k][0]["aircraft"] for k in eligible}),
-            len({k[1] for k in eligible}),
-            len({mixes[k] for k in eligible}),
-        )
-        < 2
-    ):
+    # Three different 50-aircraft rotations are a legitimate cohort even
+    # though the aircraft count never changes.
+    if len({k[1] for k in eligible}) < 2 or len({mixes[k] for k in eligible}) < 2:
         return result
-    by_budget = defaultdict(dict)
-    for trial in rows:
-        key = (trial["fleet"], trial["seed"], trial["max_moves"], trial["max_repairs"])
-        group = by_budget[trial["budget_seconds"]]
-        if key in group:
-            raise ValueError("DUPLICATE_STUDY_CELL")
-        group[key] = trial
-    choices = sorted(
-        budget
-        for budget, trials in by_budget.items()
-        if all("FIRST_PASS_OVER_BUDGET" not in r["warnings"] for r in trials.values())
-    )
     if not choices:
-        result["reason"] = "FIRST_PASS_OVER_BUDGET"
+        in_window = [r for r in timing if r["within_ceiling"]]
+        if not in_window:
+            result["reason"] = "NO_BUDGET_WITHIN_CEILING"
+        elif all(r["first_pass_over_budget"] for r in in_window):
+            result["reason"] = "FIRST_PASS_OVER_BUDGET"
+        else:
+            result["reason"] = "INSUFFICIENT_SEARCH_ROOM"
         return result
     budget = choices[0]
     while True:
+        if ceiling is not None and 2000 * budget > ceiling:
+            result["reason"] = "WINDOW_LIMIT"
+            break
+        if 2 * budget not in matrix:
+            result["reason"] = "MEASUREMENT_LIMIT"
+            break
         if 2 * budget not in choices:
-            result["reason"] = "NO_FURTHER_DOUBLING_MEASURED"
+            result["reason"] = "DOUBLING_FAILED_TIMING"
             return result
-        before, after = by_budget[budget], by_budget[2 * budget]
-        if before.keys() != after.keys():
-            raise ValueError("UNPAIRED_BUDGET_TRIALS")
-        savings = []
-        identical = 0
-        for key, left in before.items():
-            if key[:2] not in eligible:
-                continue
-            right = after[key]
-            if left["snapshot_id"] != right["snapshot_id"]:
-                raise ValueError("MISMATCHED_BUDGET_INPUTS")
-            saving = _saving(left, right)
-            same = left["decision_digest"] == right["decision_digest"]
-            identical += int(same)
-            if same and saving != 0:
-                raise ValueError("INCONSISTENT_DECISION_OUTCOME")
-            if left["repeatable"] and right["repeatable"] and not same:
-                raise ValueError("NONREPEATABLE_MOVE_BOUND")
-            savings.append(saving)
-        comparable = [s for s in savings if s is not None]
-        maximum = max(comparable, default=None)
-        comparisons.append(
-            {
-                "from_seconds": budget,
-                "to_seconds": 2 * budget,
-                "pairs": len(savings),
-                "identical_decisions": identical,
-                "incomparable_pairs": len(savings) - len(comparable),
-                "max_saving": maximum,
-            }
-        )
-        if maximum is not None and maximum >= Fraction(1, 100):
-            budget *= 2
-            continue
-        if len(comparable) != len(savings):
+        trial = _compare(budget, matrix, eligible)
+        result["comparisons"].append(trial)
+        if trial["incomparable_pairs"]:
             result["reason"] = "INCOMPARABLE_COSTS"
             return result
-        moves, repairs = _fit(before.values())
-        if moves is None:
-            result["reason"] = "NO_REPEATABLE_BOUND_FITS"
-            return result
-        result.update(
-            budget_seconds=budget,
-            max_moves=moves,
-            max_repairs=repairs,
-            reason="IDENTICAL_DECISIONS" if identical == len(savings) else "SAVING_BELOW_ONE_PERCENT",
+        if trial["max_saving"] >= Fraction(1, 100):
+            budget *= 2
+            continue
+        result["plateau_measured"] = True
+        result["reason"] = (
+            "IDENTICAL_DECISIONS"
+            if trial["identical_decisions"] == trial["pairs"]
+            else "SAVING_BELOW_ONE_PERCENT"
         )
+        break
+
+    result["bounds"] = _bounds(matrix[budget].values())
+    valid = _eligible_bounds(result)
+    if not valid:
+        result["reason"] = "NO_REPEATABLE_BOUND_FITS"
         return result
+    result["budget_seconds"] = budget
+    result["max_moves"], result["max_repairs"] = max(valid)
+    return result
 
 
 def doubling_rule(rows, fleets, rates="owner"):
     """Compare only matched fleet, seed, purpose and search bounds, never rate regimes."""
+    if rates not in {"owner", "flat"} or any(r["purpose"] not in PURPOSES for r in rows):
+        raise ValueError("INVALID_STUDY_CONFIGURATION")
     mixes = {(f["fleet"], f["seed"]): f["mix_sha"] for f in fleets}
     decision = {
         "rule": "stop when doubling saves < 1% on every fleet; prefer a move bound",
@@ -425,7 +599,6 @@ def doubling_rule(rows, fleets, rates="owner"):
         "max_repairs": None,
         "by_purpose": {},
     }
-    bounds = []
     for purpose in PURPOSES:
         trials = [r for r in rows if r["purpose"] == purpose]
         if not trials:
@@ -436,10 +609,15 @@ def doubling_rule(rows, fleets, rates="owner"):
         proposal = _proposal(trials, mixes)
         decision["by_purpose"][purpose] = proposal
         decision[purpose.lower() + "_budget_seconds"] = proposal["budget_seconds"]
-        if proposal["max_moves"] is not None:
-            bounds.append((proposal["max_moves"], proposal["max_repairs"]))
-    if len(bounds) == len(decision["by_purpose"]) and bounds:
-        decision["max_moves"], decision["max_repairs"] = min(bounds)
+    # The policy has one move limit and one repair limit for both purposes.
+    # Taking the smaller of two winners does not establish that both tested it.
+    proposed = list(decision["by_purpose"].values())
+    if proposed and all(p.get("max_moves") is not None for p in proposed):
+        common = set.intersection(*(_eligible_bounds(p) for p in proposed))
+        if common:
+            decision["max_moves"], decision["max_repairs"] = max(common)
+        else:
+            decision["reason"] = "NO_COMMON_REPEATABLE_BOUND"
     return decision
 
 
@@ -450,6 +628,30 @@ def study(*, fleets, purposes, budgets, moves, repairs=(0,), rates="owner", work
     for dimension in (fleets, purposes, budgets, moves, repairs):
         if not dimension or len(set(dimension)) != len(dimension):
             raise ValueError("EMPTY_OR_DUPLICATE_STUDY_AXIS")
+    shapes = {f.shape for f in fleets}
+    if (
+        len(shapes) != 1
+        or any(
+            type(v) is not int or v < 0 or v >= 2**31
+            for v in (*budgets, *moves, *repairs, *(f.seed for f in fleets))
+        )
+        or 0 in budgets
+    ):
+        raise ValueError("INVALID_STUDY_CONFIGURATION")
+    config = {
+        "fleets": [{"fleet": f.name, "seed": f.seed} for f in fleets],
+        "purposes": purposes,
+        "budgets": budgets,
+        "moves": moves,
+        "repairs": repairs,
+        "rates": rates,
+        "planning": "full",
+        "solver": "off",
+        "engine_requested": "python",
+        "load": "Measured once per worker cut, charged to every solve",
+        "peak_rss": "Process high water including admission and earlier cells",
+    }
+    source = provenance()
     # Avoid duplicate cuts in serial mode. Independent processes never share a
     # mutable engine, clock, ledger or journal. Preserve a stable report order.
     tasks = [
@@ -479,11 +681,15 @@ def study(*, fleets, purposes, budgets, moves, repairs=(0,), rates="owner", work
     return {
         "schema_version": 1,
         "synthetic": True,
-        "shape": "template",
+        "shape": next(iter(shapes)),
+        **source,
+        "config": config,
+        "experiment_sha": content_sha256((policy_hash, config)),
         "policy_hash": policy_hash,
         "rates": "airline_economic_proxy (D-31)" if rates == "owner" else "flat",
         "flat_daily_usd": FLAT_USD if rates == "flat" else None,
         "solver": "DISABLED",
+        "peak_rss_mb": max(r["peak_rss_mb"] for r in rows),
         "workers": min(workers, len(tasks)),
         "elapsed_ms": (perf_counter_ns() - started) // 1_000_000,
         "fleets": list(meta.values()),

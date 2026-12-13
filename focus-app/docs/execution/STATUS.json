@@ -6783,15 +6783,115 @@
     },
     "30": {
       "title": "Floor simulation, calibration, scale and performance",
-      "status": "not_started",
+      "status": "in_progress",
       "fixture_verified": false,
       "live_verified": false,
-      "changed_paths": [],
-      "interfaces": [],
+      "changed_paths": [
+        "../README.md",
+        "docs/execution/PROGRESS.md",
+        "docs/execution/STATUS.json",
+        "docs/reports/README.md",
+        "evidence/30/",
+        "focus/cli.py",
+        "focus/data/acquisition.py",
+        "focus/data/fullscale_fixture.py",
+        "focus/data/projections.py",
+        "focus/data/sql.py",
+        "focus/engine/benchmark.py",
+        "focus/engine/crew_selection.py",
+        "focus/engine/max/optimizer/orchestrator.py",
+        "focus/engine/max/optimizer/slots.py",
+        "focus/engine/max/optimizer/solver.py",
+        "focus/engine/model.py",
+        "focus/native.py",
+        "focus/pipeline_cli.py",
+        "focus/pipeline_schedule.py",
+        "focus/simulation/benchmark.py",
+        "focus/simulation/benchmark_failures.py",
+        "focus/simulation/benchmark_pipeline.py",
+        "focus/simulation/benchmark_receipts.py",
+        "focus/simulation/budget_study.py",
+        "focus/simulation/scheduler_benchmark.py",
+        "tests/bench/conftest.py",
+        "tests/bench/test_benchmark_cycle.py",
+        "tests/bench/test_benchmark_display.py",
+        "tests/bench/test_benchmark_replica.py",
+        "tests/bench/test_pipeline_suite.py",
+        "tests/bench/test_receipt_schema.py",
+        "tests/bench/test_regression_guard.py",
+        "tests/bench/test_solver_fallback.py",
+        "tests/bench/test_template_suite.py",
+        "tests/conftest.py",
+        "tests/integration/test_search_budget.py",
+        "tests/integration/test_search_split.py",
+        "tests/native/test_fallback.py",
+        "tests/unit/test_budget_study.py",
+        "tests/unit/test_exact_shortcuts.py",
+        "tests/unit/test_fullscale_fixture.py",
+        "tests/unit/test_snapshot_projection_bulk.py",
+        "tools/benchmark.py",
+        "tools/benchmark_cycle.py",
+        "tools/benchmark_display.py",
+        "tools/benchmark_replica.py",
+        "tools/benchmark_sql.py",
+        "tools/load_source_replica.py",
+        "tools/search_budget_study.py"
+      ],
+      "interfaces": [
+        "python -m focus.cli benchmark --suite template|production|pipeline",
+        "tools/benchmark.py compare",
+        "tools/search_budget_study.py",
+        "focus.data.fullscale_fixture.FleetSpec",
+        "tools.benchmark_cycle.execute",
+        "focus.data.sql.observe_bulk_inserts"
+      ],
       "case_results": [],
-      "commands": [],
-      "evidence": [],
-      "remaining_gaps": []
+      "commands": [
+        {
+          "cmd": "python -m pytest tests/unit/test_fullscale_fixture.py tests/unit/test_policy_registry.py::test_every_key_has_one_consumer_module_that_reads_it -q",
+          "exit": 0
+        },
+        {
+          "cmd": "bash tools/verify_source_replica.sh",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m focus.cli benchmark --suite template --engine python --solver both --sizes 51 --max-moves 1 --out /tmp/bench30-51a",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/unit/test_budget_study.py tests/integration/test_search_budget.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m ruff check .",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m ruff format --check .",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/check_imports.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m focus.cli benchmark --suite pipeline --sizes 1 --max-moves 0 --out /tmp/pipeline30a",
+          "exit": 0
+        }
+      ],
+      "evidence": [
+        "evidence/30/REPORT.md",
+        "evidence/30/exact/",
+        "evidence/30/projection/",
+        "evidence/30/pipeline-1/1/python.json"
+      ],
+      "remaining_gaps": [
+        "Complete full-density 50-aircraft admission, constrained scheduling, independent validation and authorized display on cold and repeat runs.",
+        "Verify the 900 second target from first pull and readiness at shift start.",
+        "Complete production-shaped and larger template suites, decision studies, simulator, calibration, scoring lab and eligible native parity.",
+        "Production systems and owner approvals remain outside synthetic verification."
+      ]
     },
     "31": {
       "title": "Acceptance, release review, deployment and operations",

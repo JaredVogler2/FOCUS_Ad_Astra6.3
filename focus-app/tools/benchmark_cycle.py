@@ -1,0 +1,598 @@
+"""One synthetic, SQL-backed shift cycle using a fresh restricted process per step.
+
+All roles use one monotonic timeline anchored to the fixture cut. Only the
+installer owns the disposable admin login. Each child gets its own short-lived
+role's credentials through a pipe, with a clean environment and no shell.
+"""
+
+from __future__ import annotations
+
+import os
+import re
+import sys
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+from hashlib import sha256
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from time import perf_counter_ns
+
+from focus.codec import canonical_bytes, content_sha256, strict_loads
+from focus.config import load_settings
+from focus.data import publication_store
+from focus.data.registry import REGISTRY
+from focus.data.runtime_store import Pipelines, RuntimeRepositories
+from focus.data.sql import SqlConnectionFactory, observe_bulk_inserts
+from focus.data.sql_store import SqlStore
+from focus.orchestration import PLAN_STEPS, Pipeline
+from focus.pipeline_source import create_request
+from focus.pipeline_status import _engineering, index_receipts
+from focus.policy import load_policy_set
+from focus.runtime import Services
+from focus.simulation.benchmark import _child
+from focus.simulation.benchmark_failures import error_code
+from focus.simulation.benchmark_receipts import PURPOSES, peak_rss_mb
+from focus.validation.plan import ARTIFACT_CHECKS, REQUIRED_CHECKS, VALIDATOR_VERSION
+from tools.benchmark_replica import _ROLE_NAMES
+
+_SIGN = "sign_accept_executable"
+_ROLES = {"app": "scheduler", "reader": "web"}
+_TARGET = ("127.0.0.1", 16393, "FOCUS_VERIFY")
+
+
+def _require(ok, reason="BENCHMARK_INVALID"):
+    if not ok:
+        raise ValueError(reason)
+
+
+@dataclass(frozen=True)
+class _Clock:
+    cut: datetime
+    start: int
+
+    def now(self):
+        return self.cut + timedelta(microseconds=(perf_counter_ns() - self.start) // 1_000)
+
+
+def _stage(services, empty):
+    """Certify producer-declared empty relations on the same timed SQL source."""
+    clock = services.clock
+    store = services.repositories.sources.store
+    first = clock.now()
+    datasets = []
+    with store.transaction() as cursor:
+        for name in empty:
+            spec = REGISTRY[name]
+            _require(spec.layer == "SOURCE", "INVALID_EMPTY_CERTIFICATE")
+            cursor.execute(f"SELECT COUNT_BIG(*) FROM {store.resolve(spec.source_object)}")
+            _require(cursor.fetchone() == (0,), "EMPTY_CERTIFICATE_MISMATCH")
+            datasets.append(
+                {"dataset": name, "extraction_instant_utc": clock.cut, "status": "PUBLISHED", "rows": 0}
+            )
+    path = services.settings.runtime_dir / "stage.json"
+    path.write_bytes(
+        canonical_bytes(
+            {
+                "extraction_instant_utc": clock.cut,
+                "datasets": datasets,
+                "first_pull_utc": first,
+                "duration_seconds": f"{(clock.now() - first).total_seconds():.6f}",
+            }
+        )
+    )
+    return path
+
+
+def _source(services, admission, size):
+    """Use the sealed projection inventory, never the benchmark's expected counts."""
+    manifest = strict_loads(
+        services.repositories.sources.read_evidence(admission["source_run_id"]).manifest
+    )
+    census = admission["census"]
+    projection = manifest["projection_manifest"]
+    tables = {t["table"]: t["rows"] for t in projection["tables"]}
+    jobs = tables["focus.SnapshotJob"]
+    people = tables["focus.SnapshotTeamAuthority"]
+    _require(
+        manifest["scope_key"] == services.settings.scope_key
+        and manifest["snapshot"]["content_sha"] == admission["snapshot_sha"]
+        and manifest["snapshot"]["projection_manifest_sha"] == content_sha256(projection)
+        and census == manifest["census"]
+        and size == census["lines"] == tables["focus.SnapshotAircraft"]
+        and jobs == sum(census["dispositions"].values())
+        and jobs + census["duplicate_rows"]
+        == census["rows"]
+        == admission["datasets"]["master_task_list"]["rows"]
+        and tables["focus.SnapshotPerson"] >= people > 0,
+        "FLEET_INCOMPLETE",
+    )
+    return {
+        "fleet_counts": {
+            "aircraft": size,
+            "open_jobs": jobs - census["dispositions"].get("VERIFIED_COMPLETE", 0),
+            "all_jobs": jobs,
+            "phases": tables["focus.SnapshotPhase"],
+            "edges": tables["focus.SnapshotEdge"],
+            "people": people,
+            "virtual_people": tables["focus.SnapshotPerson"] - people,
+        },
+        "acquisition_stages_ms": manifest["timings_ms"],
+    }
+
+
+def _interrupt(point):
+    if point == "accept":
+        raise RuntimeError("Simulated interruption after durable acceptance")
+
+
+def _interrupted(flow, result):
+    """An accepted but unfinished plan must stay invisible to dispatch."""
+    _require(result.get("code") == "STEP_FAILED", "INTERRUPTION_MISSED")
+    plans = flow.services.repositories.plans
+    stage = publication_store.find_stage(plans, flow.scope, key=flow.pid + ":EXECUTABLE")
+    accepted = publication_store.accepted_for_stage(plans, flow.scope, stage.id)
+    _require(
+        accepted
+        and not plans.head(flow.scope, "EXECUTABLE")
+        and not publication_store.finalization(plans, flow.scope, "EXECUTABLE", accepted.id)
+        and not any(e.topic == "plan.accepted" for e in flow.events()),
+        "PARTIAL_PUBLICATION_VISIBLE",
+    )
+    return {"plan_id": accepted.id, "acceptance_sha": sha256(canonical_bytes(accepted)).hexdigest()}
+
+
+def _proof(flow, purpose, receipts, counts):
+    """Check the four distinct, durable validation receipts and signed lineage."""
+    plans = flow.services.repositories.plans
+    suffix = purpose.lower()
+    source = receipts["acquire_admit"]
+    solved = receipts["schedule_" + suffix]
+    prepared = receipts["validate_" + suffix]
+    stage = receipts["stage_readback_" + suffix]
+    signed = receipts["sign_accept_" + suffix]
+    projected = receipts["project_" + suffix]
+    rows = signed["row_counts"]
+    candidate = solved["candidate_id"]
+    plan = publication_store.accepted_for_stage(plans, flow.scope, stage["stage_id"])
+    finalized = publication_store.finalization(plans, flow.scope, purpose, signed["plan_id"])
+    _require(
+        solved["purpose"] == purpose == plan.purpose
+        and solved["snapshot_id"] == source["snapshot_id"]
+        and solved["source_run_id"] == source["source_run_id"]
+        and solved["global_optimality_proven"] is False
+        and solved["jobs"]
+        == sum(solved["dispositions"].values())
+        == rows["PlanJobDisposition"]
+        == counts["all_jobs"]
+        and solved["phases"] == counts["phases"]
+        and rows["PlanAircraftOutcome"] == counts["aircraft"]
+        and rows["PlanDuty"] == solved["duties"] > 0
+        and rows["PlanCrewMember"] >= rows["PlanAssignment"] == solved["assignments"] > 0
+        and candidate == prepared["candidate_id"] == stage["candidate_id"] == plan.candidate_id
+        and prepared["content_sha"] == stage["content_sha"] == signed["content_sha"] == plan.content_sha
+        and plan.id
+        == signed["plan_id"]
+        == projected["plan_id"]
+        == plans.head(flow.scope, purpose).plan_id
+        and plan.readback_validation_id == stage["readback_validation_id"]
+        and projected["verified"] is True
+        and signed["current"] is True
+        and plan.projection_manifest_sha == signed["manifest_sha"] == projected["rehashed_sha"]
+        and signed["head_version"] == 1
+        and finalized == (1, datetime.fromisoformat(signed["finalized_at_utc"])),
+        "BENCHMARK_PUBLICATION_MISMATCH",
+    )
+    if purpose == "EXECUTABLE":
+        _require(signed["goals"] and signed["units"], "FROZEN_GOALS_MISSING")
+    else:
+        _require(
+            not signed["goals"]
+            and not signed["units"]
+            and signed["delivery_observations"] == counts["aircraft"],
+            "DELIVERY_RECEIPT_MISSING",
+        )
+    proofs = {}
+    for name, kind, identity in (
+        ("candidate", "FINAL", solved["validation"]["id"]),
+        ("serialized", "FINAL", prepared["validation_id"]),
+        ("detached", "DETACHED", prepared["detached_validation_id"]),
+        ("readback", "READBACK", stage["readback_validation_id"]),
+    ):
+        proof = plans.validation(flow.scope, identity)
+        groups = REQUIRED_CHECKS if name == "candidate" else ARTIFACT_CHECKS
+        _require(
+            proof.id == identity
+            and proof.kind == kind
+            and proof.validator_version == VALIDATOR_VERSION
+            and proof.valid
+            and not proof.violations
+            and not proof.required_skips
+            and proof.policy_sha == flow.policy.semantic_sha
+            and proof.snapshot_sha == source["snapshot_sha"]
+            and proof.candidate_id == candidate == "CND-" + proof.plan_sha
+            and proof.stage_id == (stage["stage_id"] if name == "readback" else None)
+            and (name == "candidate" or proof.content_sha == stage["content_sha"])
+            and set(groups) == proof.coverage.keys()
+            and all(
+                c.required
+                and (
+                    (c.status == "CHECKED" and c.items > 0)
+                    or (k == "E_COMMITMENT" and c.status == "VACUOUS" and c.reason and c.items == 0)
+                )
+                for k, c in proof.coverage.items()
+            ),
+            "BENCHMARK_VALIDATION_MISMATCH",
+        )
+        proofs[name] = {
+            "id": identity,
+            "valid": proof.valid,
+            "violations": len(proof.violations),
+            "required_skips": proof.required_skips,
+            "checks": proof.check_counts,
+            "vacuous": {k: c.reason for k, c in proof.coverage.items() if c.status == "VACUOUS"},
+        }
+    return proofs, sha256(canonical_bytes(plan)).hexdigest()
+
+
+def _audit(flow, counts):
+    report = flow.store.status(flow.scope, flow.pid)
+    steps = flow.steps()
+    _, receipts = index_receipts(flow.services, flow.request, steps)
+    events = flow.events()
+    _require(
+        report == flow.status()
+        and report["state"] == "completed"
+        and len(steps) == len(report["outbox"]) == len(receipts) == len(PLAN_STEPS)
+        and sum(e.topic == "plan.accepted" for e in events) == 2
+        and report["engineering"]["within_target"] is None
+        and all(report["projection_status"][p] == "READ_MODEL_VERIFIED" for p in PURPOSES),
+        "PIPELINE_INCOMPLETE",
+    )
+    proofs = {}
+    acceptance = {}
+    for purpose in PURPOSES:
+        proofs[purpose], acceptance[purpose] = _proof(flow, purpose, receipts, counts)
+    # The emitted event payloads, acceptance signatures and all step versions
+    # must stay byte-for-byte stable after resubmitting the original key.
+    return {
+        "report": report,
+        "receipts": receipts,
+        "acceptance": acceptance,
+        "validation": proofs,
+        "outbox_sha": content_sha256(sorted((e.key, e.topic, strict_loads(e.payload)) for e in events)),
+    }
+
+
+def _work(services, params):
+    cfg = services.settings
+    step = params["step"]
+    opts = params["options"]
+    store = services.repositories.plans.store
+    repo = Pipelines(store)
+    replay = params.get("replay", False)
+    if step == "display":
+        from tools.benchmark_display import verify_display
+
+        report = repo.status(cfg.scope_key, params["pipeline_id"])
+        _require(report == params["report"], "REPORT_CHANGED")
+        return verify_display(
+            store,
+            cfg,
+            services.policies,
+            services.clock,
+            dict(report, manifest_sha=params["manifest_sha"]),
+            opts["size"],
+        )
+    if step == "acquire_admit" and not replay:
+        request = create_request(
+            services,
+            "stage30-shift",
+            cutoff=services.clock.cut,
+            stage_receipt=_stage(services, params["empty"]),
+            planning="full",
+            solver_enabled=opts["solver"] == "on",
+            budget_seconds=opts["budget_seconds"],
+            max_moves=opts["max_moves"],
+        )
+    else:
+        request = repo.request(cfg.scope_key, params["pipeline_id"])
+        _require(
+            request
+            and content_sha256(strict_loads(request.payload)) == params["request_sha"]
+            and request.cutoff == services.clock.cut,
+            "REQUEST_CHANGED",
+        )
+    flow = Pipeline(services, request, checkpoint=_interrupt if params.get("interrupt") else None)
+    if step == "audit":
+        return _audit(flow, params["fleet_counts"])
+    result = flow.run_role(step=step)
+    if params.get("interrupt"):
+        return _interrupted(flow, result)
+    _require(result["status"] == "ok", result.get("code", "BENCHMARK_STEP_FAILED"))
+    _require(result["completed"] == ([] if replay else [step]), "STEP_REPLAY_MISMATCH")
+    if replay:
+        return {}
+    if step == "acquire_admit":
+        _, receipts = index_receipts(services, request, flow.steps())
+        return {
+            "pipeline_id": request.pipeline_id,
+            "request_sha": content_sha256(strict_loads(request.payload)),
+            **_source(services, receipts[step], opts["size"]),
+        }
+    return {}
+
+
+def _worker(params):
+    role = params["role"]
+    svc_role = "web" if role == "reader" else role
+    _require(
+        svc_role == os.environ["FOCUS_ROLE"] and re.fullmatch("trial30_[0-9a-f]{32}", params["login"]),
+        "DISPOSABLE_REPLICA_REQUIRED",
+    )
+    cfg = load_settings(
+        {
+            "FOCUS_MODE": "fixture",
+            "FOCUS_ENV": "test",
+            "FOCUS_ROLE": svc_role,
+            "FOCUS_RUNTIME_DIR": params["runtime_dir"],
+            "FOCUS_SCOPE_KEY": params["scope"],
+            "FOCUS_SQL_HOST": _TARGET[0],
+            "FOCUS_SQL_PORT": str(_TARGET[1]),
+            "FOCUS_SQL_DATABASE": _TARGET[2],
+            "FOCUS_SQL_DRIVER": "pymssql",
+            "FOCUS_SQL_TRUST_SERVER_CERTIFICATE": "true",
+            "FOCUS_SQL_READ_TIMEOUT_SECONDS": "1800",
+            "FOCUS_SQL_USER": params["login"],
+            "FOCUS_SQL_PASSWORD": params.pop("password"),
+        }
+    )
+    policies = load_policy_set(cfg)
+    _require(policies.planning.semantic_sha == params["policy_sha"], "POLICY_MISMATCH")
+    store = SqlStore(SqlConnectionFactory(cfg))
+    with store.transaction() as cursor:
+        cursor.execute(
+            "SELECT USER_NAME(),IS_SRVROLEMEMBER('sysadmin'),IS_MEMBER('db_owner'),IS_ROLEMEMBER(%s)",
+            (_ROLE_NAMES[role],),
+        )
+        _require(cursor.fetchone() == (cfg.sql_user, 0, 0, 1), "BENCHMARK_ROLE_MISMATCH")
+    clock = _Clock(datetime.fromisoformat(params["cutoff"]), params["start"])
+    services = Services(cfg, clock, RuntimeRepositories(store), policies)
+    with observe_bulk_inserts() as inserts:
+        data = _work(services, params)
+    if params.get("interrupt") or params.get("replay"):
+        _require(not inserts, "UNEXPECTED_RESUBMISSION_INSERT")
+    return data, inserts
+
+
+def _call(store, role, payload, timeout, home, observe):
+    """Pass a single dedicated login, never a copy of the installer's environment."""
+    bound = store.factory.settings
+    _require(
+        bound.mode == "fixture"
+        and (bound.sql_host, bound.sql_port, bound.sql_database) == _TARGET
+        and bound.role == ("web" if role == "reader" else role)
+        and re.fullmatch("trial30_[0-9a-f]{32}", bound.sql_user or ""),
+        "DISPOSABLE_REPLICA_REQUIRED",
+    )
+    status, stdout = _child(
+        dict(payload, role=role, login=bound.sql_user, password=bound.sql_password.reveal()),
+        home,
+        timeout,
+        observe,
+        module="tools.benchmark_cycle",
+        env={"PATH": os.defpath, "HOME": str(home), "LANG": "C.UTF-8", "FOCUS_ROLE": bound.role},
+    )
+    _require(status == 0, f"BENCHMARK_SIGNAL_{-status}" if status < 0 else "BENCHMARK_PROCESS_FAILED")
+    return strict_loads(stdout)
+
+
+def _seconds(ms):
+    return ms // 1_000 if ms % 1_000 == 0 else f"{ms // 1_000}.{ms % 1_000:03}"
+
+
+def _stages(receipts, durations, suffix):
+    solved = receipts["schedule_" + suffix]
+    return {
+        **solved["timings_ms"],
+        "first_pass": solved["search"]["first_pass_ms"],
+        "search": solved["search"]["search_ms"],
+        "acquire_admit": durations["acquire_admit"],
+        "schedule": durations["schedule_" + suffix],
+        "validate": durations["validate_" + suffix],
+        "stage_readback": durations["stage_readback_" + suffix],
+        "sign_accept_finalize": durations["sign_accept_" + suffix],
+        "project": durations["project_" + suffix],
+    }
+
+
+def _observed(report, receipts, display):
+    """Join actual browser evidence without modifying any durable step or status."""
+    from types import SimpleNamespace
+
+    window = report["window"]
+    request = SimpleNamespace(
+        cutoff=datetime.fromisoformat(window["data_cut_utc"]),
+        shift_start=datetime.fromisoformat(window["target_shift_start_utc"]),
+    )
+    project = dict(receipts["project_executable"], authorized_display_utc=display["observed_utc"])
+    engineering = _engineering(
+        request, dict(receipts, project_executable=project), report["projection_status"]["EXECUTABLE"]
+    )
+    _require(
+        engineering["reason"] is None
+        and engineering["elapsed_seconds"] is not None
+        and window["plan_and_dashboard_ready_utc"] == receipts[_SIGN]["finalized_at_utc"]
+        and datetime.fromisoformat(display["observed_utc"])
+        >= datetime.fromisoformat(receipts["sign_accept_forecast"]["finalized_at_utc"]),
+        "DISPLAY_TIME_INVALID",
+    )
+    return engineering
+
+
+def execute(cfg, policies, stores, cutoff, certified_empty_names, *, runtime_limit, progress, options):
+    """Execute one fresh scope, including both purposes, first display and recovery checks."""
+    sample = options["sample"]
+    _require(
+        type(sample) is int
+        and sample in (0, 1, 2)
+        and cfg.mode == "fixture"
+        and cfg.scope_key.endswith(f":{sample}")
+        and set(stores) == _ROLE_NAMES.keys()
+        and len({s.factory.settings.sql_user for s in stores.values()}) == len(stores)
+        and options["solver"] in ("off", "on"),
+        "INVALID_BENCHMARK_SAMPLE",
+    )
+    with TemporaryDirectory(dir=cfg.runtime_dir.parent) as tmp:
+        root = Path(tmp)
+        shared = root / "publication"
+        shared.mkdir()
+        started = perf_counter_ns()
+        base = {
+            "scope": cfg.scope_key,
+            "policy_sha": policies.planning.semantic_sha,
+            "start": started,
+            "cutoff": cutoff,
+            "options": options,
+        }
+        inserts, peaks, timings = {}, {}, {}
+
+        def elapsed():
+            return (perf_counter_ns() - started) // 1_000_000
+
+        def call(role, step, *, label=None, **extra):
+            label = label or step
+            if progress:
+                progress(stage=label, elapsed_ms=elapsed(), sample=sample)
+            home = root / label
+            home.mkdir()
+            # The signer alone needs the private fixture key. Only app and
+            # stager exchange artifacts, via their own publication directory.
+            runtime = (
+                cfg.runtime_dir if role == "signer" else shared if role in ("app", "stager") else home
+            )
+            start = perf_counter_ns()
+            payload = dict(base, step=step, runtime_dir=str(runtime), **extra)
+            name = _ROLES.get(role, role)
+
+            def observe(mb):
+                if mb > peaks.get(name, 0):
+                    peaks[name] = mb
+                    if progress:
+                        progress(stage=label, elapsed_ms=elapsed(), peak_rss_mb=peaks)
+
+            timeout = None if runtime_limit is None else runtime_limit - (start - started) / 1e9
+            out = _call(stores[role], role, payload, timeout, home, observe)
+            rss = out["peak_rss_mb"]
+            peaks[name] = max(peaks.get(name, 0), rss)
+            timings[label] = {
+                "role": role,
+                "wall_ms": (perf_counter_ns() - start) // 1_000_000,
+                "cumulative_ms": elapsed(),
+                "peak_rss_mb": rss,
+            }
+            if progress:
+                progress(
+                    stage=label,
+                    elapsed_ms=elapsed(),
+                    peak_rss_mb=peaks,
+                    stages_ms={label: timings[label]["wall_ms"]},
+                )
+            _require("error" not in out, out.get("error"))
+            if out["inserts"]:
+                inserts[label] = out["inserts"]
+            return out["data"]
+
+        interruption = None
+        for spec in PLAN_STEPS:
+            if sample == 1 and spec.name == _SIGN:
+                interruption = call(spec.role, _SIGN, interrupt=True, label="interrupted_signer")
+            if spec.name == "acquire_admit":
+                source = call(spec.role, spec.name, empty=certified_empty_names)
+                base.update(pipeline_id=source["pipeline_id"], request_sha=source["request_sha"])
+                if progress:
+                    progress(stage=spec.name, fleet_counts=source["fleet_counts"])
+            else:
+                call(spec.role, spec.name)
+        audit = call("app", "audit", fleet_counts=source["fleet_counts"])
+        report = audit["report"]
+        receipts = audit["receipts"]
+        signed = receipts[_SIGN]
+        _require(
+            all(
+                s["status"] == "completed"
+                and s["attempts"] == 1 + int(interruption is not None and s["name"] == _SIGN)
+                for s in report["steps"]
+            )
+            and signed["recovered_from"] == ("READ_MODEL" if interruption else None)
+            and (
+                not interruption
+                or (
+                    interruption["plan_id"] == signed["plan_id"]
+                    and interruption["acceptance_sha"] == audit["acceptance"]["EXECUTABLE"]
+                )
+            ),
+            "RECOVERY_MISMATCH",
+        )
+        display = call("reader", "display", report=report, manifest_sha=signed["manifest_sha"])
+        through_browser = elapsed()
+        engineering = _observed(report, receipts, display)
+        replay = None
+        if interruption:
+            before = elapsed()
+            for spec in PLAN_STEPS:
+                call(spec.role, spec.name, label="replay_" + spec.name, replay=True)
+            repeated = call("app", "audit", label="replay_audit", fleet_counts=source["fleet_counts"])
+            _require(repeated == audit, "REPLAY_CHANGED_EVIDENCE")
+            replay = {
+                "unchanged": True,
+                "ms": elapsed() - before,
+                "evidence_sha": content_sha256(repeated),
+            }
+        durations = {step["name"]: step["duration_ms"] for step in report["steps"]}
+        window = report["window"]
+        return {
+            **source,
+            **audit,
+            "sample": sample,
+            "synthetic": True,
+            "recovered": bool(interruption),
+            "interruption": interruption,
+            "same_key_replay": replay,
+            "table_inserts": inserts,
+            "peak_rss_mb": peaks,
+            "window": window,
+            "plan_and_dashboard_ready_utc": window["plan_and_dashboard_ready_utc"],
+            "engineering": engineering,
+            "step_seconds": {
+                **{step: _seconds(ms) for step, ms in durations.items()},
+                **window["step_seconds"],
+            },
+            "stages_ms": _stages(receipts, durations, "executable"),
+            "forecast_stages_ms": _stages(receipts, durations, "forecast"),
+            "decision_digest": receipts["schedule_executable"]["decision_digest"],
+            "search": receipts["schedule_executable"]["search"],
+            "validity": {
+                "valid": True,
+                "violations": 0,
+                "required_skips": 0,
+                "inventory_complete": True,
+                "coverage_nonzero": True,
+            },
+            "display": display,
+            "timings": timings,
+            "wall_through_browser_shutdown_ms": through_browser,
+            "total_ms": elapsed(),
+        }
+
+
+def _main():
+    try:
+        data, inserts = _worker(strict_loads(sys.stdin.buffer.read()))
+        response = {"data": data, "inserts": inserts}
+    except Exception as exc:  # noqa: BLE001 - never print credentials from child errors
+        response = {"error": error_code(exc)}
+    sys.stdout.buffer.write(canonical_bytes(dict(response, peak_rss_mb=peak_rss_mb())))
+
+
+if __name__ == "__main__":
+    _main()

@@ -156,11 +156,12 @@ def _pipeline_worker(services: Services, run: WorkerRun) -> dict:
                 "assignments",
                 "duties",
                 "validation",
-                "timings_ms",
                 "decision_digest",
                 "global_optimality_proven",
             )
         },
+        "timings_ms": {**result["timings_ms"], **{s.name: s.ms for s in result["stages"]}},
+        "solver": result["solver"],
         "planning": planning,
         "mode_ran": planning["ran"],
         "mode_reason": planning["reason"],

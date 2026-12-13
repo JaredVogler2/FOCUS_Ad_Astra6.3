@@ -88,6 +88,7 @@ class Dependencies:
     snapshots: object
     reader: object | None = None
     protected_ref: Callable[[str], bool] | None = None
+    timing_callback: Callable[[str, int], None] | None = None
 
     @property
     def policy(self):
@@ -479,6 +480,8 @@ def _admit_and_publish(handle, stage, request):
         now = perf_counter_ns()
         timings[step] = (now - mark) // 1_000_000
         mark = now
+        if deps.timing_callback is not None:
+            deps.timing_callback(step, timings[step])
 
     if sealed:
         evidence = repo.read_evidence(run.id)

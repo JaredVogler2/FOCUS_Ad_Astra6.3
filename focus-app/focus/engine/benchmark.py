@@ -112,15 +112,34 @@ def _peak_rss_kib():
     return (rss + 1023) // 1024 if sys.platform == "darwin" else rss
 
 
-def _schedule(snapshot, purpose, solver, max_moves, seed):
+def _schedule(
+    snapshot, purpose, solver, max_moves, seed, *, template=True, budget_seconds=None, max_repairs=None
+):
     from focus.engine.max.optimizer.orchestrator import solve
 
     started = perf_counter_ns()
     ctx = EngineContext.build(snapshot, snapshot.policy, purpose)
     context_ms = _ms(started)
-    run, plan, check = solve(ctx, solver_enabled=solver, max_moves=max_moves, seed=seed)
+    run, plan, check = solve(
+        ctx,
+        solver_enabled=solver,
+        max_moves=max_moves,
+        seed=seed,
+        budget_seconds=budget_seconds,
+        max_repairs=max_repairs,
+    )
     elapsed = _ms(started)
-    assert_template_plan(snapshot, plan)
+    if template:
+        assert_template_plan(snapshot, plan)
+    elif (
+        plan.snapshot_id != snapshot.id
+        or plan.purpose != purpose
+        or len(plan.dispositions) != len(snapshot.census.by_id)
+        or {d["job"] for d in plan.dispositions} != snapshot.census.by_id.keys()
+        or len(plan.aircraft_outcomes) != len(snapshot.census.lines)
+        or {a["line"] for a in plan.aircraft_outcomes} != set(snapshot.census.lines)
+    ):
+        raise ValueError("BENCHMARK_INVENTORY_MISMATCH")
     covered = all(
         k in check.coverage
         and check.coverage[k].required
@@ -212,7 +231,7 @@ def _schedule(snapshot, purpose, solver, max_moves, seed):
         "phases_assigned": dict(Counter(p.kind for p in {a.phase for a in plan.assignments})),
         "completion_states": dict(Counter(o["completion"].state for o in plan.aircraft_outcomes)),
         "deliveries": per_line,
-        "inventory_complete": True,  # assert_template_plan reconciles all identities above
+        "inventory_complete": True,  # Reconciled by identity above for either fleet shape.
         "valid": check.valid,
         "violations": len(check.violations),
         "required_skips": check.required_skips,

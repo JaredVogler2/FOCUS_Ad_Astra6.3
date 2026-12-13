@@ -1,0 +1,125 @@
+{
+  "base": "24278e49767f00695f75a0ddf0f3335b1253c18f",
+  "decode": {
+    "attempts": 2780,
+    "cpu_s": [
+      1.350670727,
+      1.067974994,
+      1.469936381
+    ],
+    "deferred": 0,
+    "fingerprint": "d69080cdba14e83502a7729036a361bb2de67309c1a2c1bace70c596e5664b2d",
+    "median_cpu_s": 1.350670727,
+    "median_wall_s": 1.367125666,
+    "placements": 3608,
+    "profile": {
+      "hot_functions": {
+        "calendar._advance": {
+          "calls": 5979,
+          "cumulative_s": 0.04933
+        },
+        "crew_selection.choose_crew": {
+          "calls": 2780,
+          "cumulative_s": 1.22747
+        },
+        "crew_selection.plan": {
+          "calls": 7620,
+          "cumulative_s": 0.4713
+        },
+        "eligibility.bundle_intervals": {
+          "calls": 3712,
+          "cumulative_s": 0.12176
+        },
+        "greedy.run": {
+          "calls": 1,
+          "cumulative_s": 2.64637
+        },
+        "ledger.plan": {
+          "calls": 9428,
+          "cumulative_s": 0.59597
+        },
+        "model.qualifies_within": {
+          "calls": 22216,
+          "cumulative_s": 0.10376
+        },
+        "slots._fit": {
+          "calls": 5979,
+          "cumulative_s": 0.06245
+        },
+        "slots._possible": {
+          "calls": 8464,
+          "cumulative_s": 0.56724
+        }
+      },
+      "total_calls": 2397629
+    },
+    "wall_s": [
+      1.367125666,
+      1.07552204,
+      1.474056376
+    ]
+  },
+  "executable": {
+    "assignments": 2269,
+    "checks": {
+      "E_CAPABILITY": 2269,
+      "E_COMMITMENT": 0,
+      "E_CS": 4,
+      "E_ECONOMICS": 1,
+      "E_INVENTORY": 1800,
+      "E_LINEAGE": 1,
+      "V1": 2269,
+      "V2": 5959,
+      "V3": 1808,
+      "V4": 2269,
+      "V5": 2269,
+      "V6": 3184,
+      "V7": 764,
+      "V8": 512,
+      "V9": 696
+    },
+    "decision_digest": "79b41d28685d9d3cfd9738cf7ea5e80b9c8f56515f9b7c89958138706cf7997d",
+    "dispositions": 1800,
+    "duties": 3184,
+    "required_skips": 0,
+    "valid": true,
+    "violations": 0
+  },
+  "host": {
+    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "cpu_max": "400000 100000",
+    "logical": 5,
+    "memory_max": "17179869184",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.14"
+  },
+  "policy_sha": "632cbba60565bea856d166b912e199bcb1ca6de807977a1fbded61ddfe60c7da",
+  "process_high_water_kib": 202488,
+  "profile": {
+    "baseline_tasks": 1080,
+    "network": "interwoven",
+    "open_rework_percent": 100,
+    "position_weights": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "rework_tasks": 720,
+    "seed": 2601027,
+    "station_hints": [
+      "700",
+      null,
+      null,
+      null
+    ],
+    "workdays_per_position": 4
+  },
+  "scope": "SYNTHETIC_INTERWOVEN_SINGLE_AIRCRAFT_EXECUTABLE",
+  "sha256": {
+    "focus/engine/crew_selection.py": "1b86ef31220e767bfab3cccba031a168f5c20f5efbe62b21407d82b4531b1ebb",
+    "focus/engine/max/optimizer/slots.py": "b3a6cf40f40d4881b90ffa61c671463d27965b41e10adf88384a01fbd98597d3",
+    "focus/engine/model.py": "83931d8082e48390cbef45dd8f32a8d6273ccaf519a3ce0145952469fe9d4904"
+  },
+  "snapshot": "SNP-65ba00f913a54e59be8dbed67540cc3f00a80b5350fa291f9548796e753cbdb9"
+}

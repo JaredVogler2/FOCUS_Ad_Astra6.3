@@ -168,11 +168,14 @@ def choose_crew(
             f"CREW_UNQUALIFIED: {qualified_count} qualified of {count} demanded in {pool_id}",
         )
     free = []
+    singles = {}
     for person in qualified:
         if ledger.person_conflict(person, shift_id, pool_id, segments):
             continue
         try:
-            plan((person,))
+            probe = plan((person,))
+            if count == 1:
+                singles[person] = probe
         except LedgerError as exc:
             # Activation depends on the crew as a whole. A tool failure or
             # duplicate assignment applies to every crew for these segments.
@@ -208,6 +211,11 @@ def choose_crew(
         problem = ledger.cap_problem(pool_id, crew, kind, active)
         if problem is not None:
             return False
+        # A successful single-seat probe already checked this exact crew
+        # against the unchanged ledger. Multi-seat checks still run together.
+        if count == 1 and crew[0] in singles:
+            booking = singles[crew[0]]
+            return True
         try:
             booking = plan(crew)
         except LedgerError as exc:

@@ -274,7 +274,7 @@ class EngineContext:
         self._init_floors()
         self._rare_max = rare_holders_max(self.policy)
         self._ready = ReadyReserve(self)
-        self._qualified: dict[tuple, bool] = {}
+        self._qualified: dict[tuple, tuple[Window, ...]] = {}
         self._frontiers: dict[str, frozenset[str]] = {}
         self._reserve: Mapping[tuple[str, str], int] = {}
         self._locked = tuple(self._locked_items())
@@ -401,11 +401,11 @@ class EngineContext:
     def qualifies_within(
         self, person: str, bundle: RequirementBundle | None, window: Window, start: int, end: int
     ) -> bool:
-        """Reuse only a boolean coverage proof within this cut and holding index.
+        """Reuse maximal coverage pieces from the shift search on this cut.
 
-        The approved ordered groups and census decide coverage. Evidence varies
-        across jobs and stays on each original bundle for assignment and validation.
-        A denied full window can still contain a shorter eligible booking.
+        Each piece is the intersection of whole credentials across all AND
+        groups. Never stitch two partial credentials together or join across
+        a revocation. Evidence remains with the original job for validation.
         """
         a, b = window
         if type(start) is not int or type(end) is not int or not a <= start < end <= b:
@@ -414,18 +414,19 @@ class EngineContext:
             raise ValueError("INTERVAL_EMPTY_OR_REVERSED")
         if bundle is None or bundle.census == "unknown":
             return self.qualifies(person, bundle, start, end)
-        key = person, bundle.role, bundle.count, bundle.census, bundle.groups, a, b
-        covered = self._qualified.get(key)
-        if covered is not None:
-            return covered
-        covered = self.qualifies(person, bundle, a, b)
-        if not covered and self.eligibility.bundle_intervals(person, bundle, (a, b)):
-            # Partial coverage needs the exact interval, including every break.
-            return False if (start, end) == (a, b) else self.qualifies(person, bundle, start, end)
-        if len(self._qualified) >= 32768:
-            self._qualified.clear()
-        self._qualified[key] = covered
-        return covered
+        key = person, bundle.census, bundle.groups, (a, b)
+        pieces = self._qualified.get(key)
+        if pieces is None:
+            pieces = self.eligibility.bundle_intervals(person, bundle, (a, b))
+            if len(self._qualified) >= 32768:
+                self._qualified.clear()
+            self._qualified[key] = pieces
+        for left, right in pieces:
+            if left > start:
+                break
+            if end <= right:
+                return True
+        return False
 
     def usable_applicable(self, person: str, team: str, start: int, end: int) -> int:
         return self.eligibility.usable_applicable(person, team, start, end)

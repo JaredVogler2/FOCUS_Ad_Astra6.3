@@ -10,11 +10,14 @@ same day in [`BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md`](BRIEF_ADDENDUM_2026-12-04
 
 Continue in [FOCUS Ad Astra 6.3](https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3) on `main`. The [working goals](GOALS.md), [report index](../reports/README.md) and [repository guide](../../../README.md) summarize the checkpoint. The original specification and application retain their relative paths. This remains an active build.
 
+### Stage 30 in progress on December 13
+
+The [scale report](../../evidence/30/REPORT.md) includes a full-density SQL pull through publication and authorized Chromium display for one synthetic aircraft with 7,500 jobs. Cold, interrupted and repeat runs took 279.993, 276.926 and 279.831 seconds. Both plan fingerprints repeated and the independent checks recorded zero violations and zero required skips. The receipt retains search budget and acquisition clock warnings. The [50-aircraft result](../../evidence/26/fleet/README.md) still covers only 5,000 jobs. The [scale gate](../../../prompts/30_SIMULATION_SCALE_PERFORMANCE.md) remains open for 325,000–375,000 jobs.
+
 ### Stage 29 fixture verified on December 13
 
 The [digital twin, scenarios and explanations](../../evidence/29/REPORT.md) passed the synthetic trial with six aircraft. Eighteen checks reconciled the closed shift. Two scenario validations left the published plan, commitments and performance evidence intact. SQL Server roles separated the evaluator, app and display reads. No live provider was enabled.
 
-Next is [stage 30](../../../prompts/30_SIMULATION_SCALE_PERFORMANCE.md). The [50-aircraft result](../../evidence/26/fleet/README.md) covers 5,000 jobs. Full-density timing, recovery and resource limits remain open. Preserve the scope of 325,000–375,000 jobs, including existing completions and blocked work.
 
 ### Stage 28 fixture verified on December 13
 

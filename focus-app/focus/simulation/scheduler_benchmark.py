@@ -18,8 +18,29 @@ from focus.data.source_store import Sources
 from focus.policy import load_policy_set
 
 
+def acquisition_progress(progress):
+    """Report the active stage and only the elapsed times already measured."""
+    if progress is None:
+        return None
+    following = {
+        "capture": "readback",
+        "readback": "admission",
+        "admission": "snapshot",
+        "snapshot": "projection_rows",
+        "projection_rows": "complete",
+        "complete": "store_snapshot",
+        "store_snapshot": "verify",
+        "verify": "promote",
+    }
+
+    def observed(step, ms):
+        progress(stage=following.get(step, "acquire_admit"), stages_ms={step: ms})
+
+    return observed
+
+
 def load_cut(
-    root: Path, aircraft: int, seed: int = SEED, *, timings: dict[str, int] | None = None
+    root: Path, aircraft: int, seed: int = SEED, *, timings: dict[str, int] | None = None, progress=None
 ) -> Snapshot:
     """Make the cut with a fixed synthetic clock. Rebuild it after removing the source directory."""
     started = perf_counter_ns()
@@ -39,14 +60,24 @@ def load_cut(
     with TemporaryDirectory() as tmp:
         fixture.write(Path(tmp) / "fixtures" / "inputs" / request.scenario)
         del fixture
-        deps = Dependencies(replace(cfg, app_root=Path(tmp)), policies, sources, snapshots)
+        deps = Dependencies(
+            replace(cfg, app_root=Path(tmp)),
+            policies,
+            sources,
+            snapshots,
+            timing_callback=acquisition_progress(progress),
+        )
         pull = perf_counter_ns()
+        if progress:
+            progress(stage="capture", stages_ms={"fixture_setup": (pull - started) // 1_000_000})
         result = acquire_admit(request, deps)
         replay = perf_counter_ns()
     if result.outcome not in ("PROMOTED", "ALREADY_ADMITTED"):
         raise ValueError(
             "TEMPLATE_ACQUISITION_FAILED", result.outcome, result.reject_code, result.reject_detail
         )
+    if progress:
+        progress(stage="replay", stages_ms={"acquire_admit": (replay - pull) // 1_000_000})
     snapshot = rebuild_from_run(
         result.run_id, sources, deps.policy, request.code_ref, settings=cfg, policy_set=policies
     )

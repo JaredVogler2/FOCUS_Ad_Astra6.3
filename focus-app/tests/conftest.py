@@ -48,3 +48,11 @@ def gridiron_app(tmp_path_factory):
     if not path:
         path = prepare(tmp_path_factory.mktemp("gridiron-replay"))
     return demo_app(path)
+
+
+def pytest_addoption(parser):
+    parser.addoption(
+        "--benchmark-sizes",
+        default="",
+        help="Additional opt-in synthetic template fleet sizes, e.g. 100,150,300",
+    )

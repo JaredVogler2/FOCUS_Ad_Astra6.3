@@ -11,9 +11,12 @@ import gzip
 import json
 import re
 from collections.abc import Iterable, Mapping
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from decimal import Decimal
+from time import perf_counter_ns
 from typing import Any
 from uuid import UUID
 
@@ -47,6 +50,7 @@ __all__ = [
     "encode_payload",
     "fetch_batches",
     "landing_snapshot_transaction",
+    "observe_bulk_inserts",
     "open_source_query",
     "reference_query",
     "retry_sql",
@@ -68,6 +72,24 @@ class BulkResult:
     rows: int
     batches: int
     json_bytes: int
+
+
+_bulk_observer = ContextVar("bulk_insert_observer", default=None)
+
+
+@contextmanager
+def observe_bulk_inserts():
+    """Measure successful calls in this context, including encoding and driver time.
+
+    Records are per invocation and contain no values or connection details. The
+    caller must check the enclosing transaction before reporting committed rows.
+    """
+    measurements = []
+    token = _bulk_observer.set(measurements)
+    try:
+        yield measurements
+    finally:
+        _bulk_observer.reset(token)
 
 
 def _decimal_text(value: Any, precision: int, scale: int) -> str:
@@ -218,6 +240,8 @@ def bulk_insert(
     Optional common_id requires the initial PlanId or SnapshotId on *every* input
     to equal that value. Compression leaves the uncompressed JSON cap unchanged.
     """
+    observer = _bulk_observer.get()
+    started = perf_counter_ns() if observer is not None else None
     if type(batch_rows) is not int or not 1 <= batch_rows <= 10000:
         raise SqlError("BATCH_ROW_LIMIT")
     if type(max_json_bytes) is not int or not 2 <= max_json_bytes <= 16 * 1024 * 1024:
@@ -289,4 +313,18 @@ def bulk_insert(
         pending.append(text)
     if pending:
         write()
+    if observer is not None:
+        elapsed = perf_counter_ns() - started
+        observer.append(
+            {
+                "table": target,
+                "rows": count,
+                "batches": batches,
+                "json_bytes": total,
+                "elapsed_ns": elapsed,
+                "rows_per_second": f"{count * 1_000_000_000 / elapsed:.2f}"
+                if count and elapsed
+                else None,
+            }
+        )
     return BulkResult(count, batches, total)

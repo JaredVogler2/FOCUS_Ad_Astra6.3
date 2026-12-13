@@ -138,6 +138,12 @@ def test_search_budget_study_outputs_decision_block(tmp_path):
         "2",
     )
     assert report["rates"] == "airline_economic_proxy (D-31)" and report["synthetic"]
+    assert report["shape"] == "template"
+    assert report["hardware"]["python"] and report["config"]["purposes"] == ["EXECUTABLE"]
+    assert report["peak_rss_mb"] > 0
+    for fleet in report["fleets"]:
+        assert fleet["window"]["forecast_reserve_seconds"] == 600
+        assert fleet["counts"]["all_jobs"] >= fleet["counts"]["open_jobs"] > 0
     assert report["decision"]["authority"] == "open_decision"
     assert report["decision"]["decision_ref"] == "DEC-34"
     assert len(report["runs"]) == 16
@@ -148,6 +154,7 @@ def test_search_budget_study_outputs_decision_block(tmp_path):
         assert row["seed"] == SEED and row["valid"] and row["violations"] == row["required_skips"] == 0
         assert row["moves"] == row["max_moves"] and row["repair_attempts"] <= row["max_repairs"]
         assert set(row["controllable_known_cents"]) == {"num", "den"}
+        assert row["budget_ceiling_ms"] == 420_000 - row["snapshot_load_ms"] - row["context_ms"]
     assert report["decision"]["executable_budget_seconds"] is None
 
 
@@ -189,10 +196,46 @@ def test_templates_vary_actual_aircraft_mix_by_seed():
     assert mix(SEED) == mix(SEED) != mix(SEED + 1)
 
 
-def test_production_shape_is_explicitly_unavailable(tmp_path):
-    assert "SHAPE_NOT_AVAILABLE" in _cli(
+def test_production_shape_rejects_template_fleets(tmp_path):
+    assert "FLEET_SHAPE_MISMATCH" in _cli(
         tmp_path / "production.json", "--shape", "production", ok=False
     )
+
+
+def test_production_study_loads_and_prices_both_arms(monkeypatch):
+    """A reduced source-path integration probe. No production-scale timing assertions."""
+    from focus.data import fullscale_fixture as fixtures
+
+    def reduced(n, seed):
+        return fixtures.build_fleet(
+            fixtures.FleetSpec(
+                aircraft=n, seed=seed, baseline_tasks=16, rework_tasks=8, horizon_days=38
+            )
+        )
+
+    monkeypatch.setattr(fixtures, "build_production_fixture", reduced)
+    prices = {}
+    for rates in ("owner", "flat"):
+        report = study.study(
+            fleets=[Fleet("production_1")], purposes=PURPOSES, budgets=(30,), moves=(0,), rates=rates
+        )
+        assert report["shape"] == "production" and report["synthetic"]
+        fleet = report["fleets"][0]
+        assert fleet["counts"]["all_jobs"] == 24
+        prices[rates] = fleet["rates"][0]
+        assert {r["purpose"] for r in report["runs"]} == set(PURPOSES)
+        for row in report["runs"]:
+            assert row["valid"] and row["inventory_complete"]
+            assert row["required_skips"] == row["violations"] == 0
+            assert row["snapshot_id"] == fleet["snapshot_id"]
+    # A uniform aircraft override has no rate-table operator. The source
+    # customer, model and contractual reference date remain unchanged.
+    assert prices["owner"]["operator"] and prices["flat"]["operator"] is None
+    assert prices["flat"]["selector"] == "AIRCRAFT_OVERRIDE"
+    for key in ("customer", "model", "cs744_unload", "due_minute"):
+        assert prices["owner"][key] == prices["flat"][key] is not None
+    assert prices["flat"]["daily_rate_cents"] == 100 * study.FLAT_USD
+    assert prices["owner"]["daily_rate_cents"] != prices["flat"]["daily_rate_cents"]
 
 
 def _pairs(changes):

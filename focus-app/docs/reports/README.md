@@ -4,6 +4,7 @@ These are dated snapshots of the synthetic development work. Use the linked evid
 
 | Report | What to look for | Supporting work |
 | --- | --- | --- |
+| [Fleet scale and performance](../../evidence/30/REPORT.md) | Full-density one-aircraft timing and measurement limitations | [Three SQL runs](../../evidence/30/pipeline-1/1/python.json) |
 | [Twin, scenarios and explanations](../../evidence/29/REPORT.md) | Shift reconciliation, protected plan and rank evidence | [Trial receipt](../../evidence/29/rehearsal.json) |
 | [Optional team league](../../evidence/28/REPORT.md) | Team evidence, privacy checks, revision history and replay | [Browser matrix](../../evidence/28/check_workflows.json) |
 | [Operational dashboard verification](../../evidence/27/REPORT.md) | Closed-shift grading, ownership boundaries and workflow tests | [Browser matrix](../../evidence/27/check_workflows.json) |

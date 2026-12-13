@@ -14,6 +14,8 @@ The [digital twin](focus-app/evidence/29/REPORT.md) reconciles earned minutes, p
 
 On **50 synthetic aircraft with 5,000 jobs**, the manager saw all 50 lines in Chromium **243.04 seconds** after the cut. A second full run recovered from an interrupted publication and took **203.61 seconds**. The team lead saw 24 dispatchable assignments and 12 held assignments with reasons. Independent planning checks found zero violations and zero required skips.
 
+[One aircraft with 7,500 jobs](focus-app/evidence/30/REPORT.md) reached the authorized dashboard in **277–280 seconds** across cold, recovered and repeat SQL runs. The reference run used zero improvement moves. The report details search and clock warnings.
+
 **The 325,000–375,000-job target remains open.** At 375,000 jobs the measured 182.538 seconds covers input acquisition and readback only. The full scheduler, publication and authorized display still need a compact input format and an end-to-end trial at that density. All current evidence is synthetic.
 
 [Manager view](focus-app/evidence/26/fleet/results/cold/management.png) · [Team Lead](focus-app/evidence/26/fleet/results/cold/team-lead.png) · [Performance over time](focus-app/evidence/26/screens/rollups.png) · [Mobile schedule](focus-app/evidence/26/screens/my-day-mobile.png)

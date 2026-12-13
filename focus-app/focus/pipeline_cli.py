@@ -76,6 +76,7 @@ def _all(cfg, args):
             "gridiron_policy_id",
         )
     }
+    env["FOCUS_SOLVER_ENABLED"] = str(cfg.solver_enabled).lower()
     env["FOCUS_GRIDIRON_ENABLED"] = str(cfg.gridiron_enabled).lower()
     roles = (
         (("evaluator", "gridiron") if cfg.gridiron_enabled else ("evaluator",))
@@ -152,7 +153,9 @@ def _request(services, prior, args):
         stage_receipt=args.stage_receipt,
         budget_seconds=args.budget_seconds,
         max_moves=args.max_moves,
-        solver_enabled=None if args.solver is None else args.solver == "on",
+        solver_enabled=(services.settings.solver_enabled or None)
+        if args.solver is None
+        else args.solver == "on",
     )
 
 

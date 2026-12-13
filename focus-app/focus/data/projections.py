@@ -380,22 +380,40 @@ def _typed(table, row, snapshot_id=None):
     return {name: cast(row.get(name)) for name, cast in zip(names, convert, strict=True)}
 
 
-def _bind_row(table, row, snapshot_id):
-    typed = _typed(table, row, snapshot_id)
-    for column in _wall_columns(table):
-        value = typed[column]
-        if value is not None:
-            typed[column] = datetime.fromisoformat(value).replace(tzinfo=UTC)
-    return typed
-
-
 @cache
-def _wall_columns(table):
+def _binding_columns(table):
+    # Text, integers and booleans have identical manifest and bulk input
+    # types. bulk_insert checks all field lengths, ranges and nullability.
+    # The other values require the same coercions as the manifest first.
+    extra = set(_wire_columns(table))
     return tuple(
-        c.name
+        (c.name, _normalize(c), c.name.endswith("Local") and c.sql_type.startswith("datetime2("))
         for c in _fields(table)
-        if c.name.endswith("Local") and c.sql_type.startswith("datetime2(")
+        if c.name in extra or c.sql_type.startswith("decimal(")
     )
+
+
+def _bound_rows(table, records, snapshot_id):
+    """Prepare bulk input after the pre-insert check of the entire manifest."""
+    names, _ = _layout(table)
+    allowed = _column_names(table)
+    extra = _binding_columns(table)
+    for row in records:
+        if row.get("SnapshotId") != snapshot_id:
+            raise SqlError(_MISMATCH)
+        if not extra and type(row) is dict and tuple(row) == names:
+            # Complete DDL-ordered rows require no copy or field conversion.
+            yield row
+            continue
+        if not row.keys() <= allowed:
+            raise SqlError("COLUMN_NOT_ALLOWLISTED")
+        bound = {name: row.get(name) for name in names}
+        for name, convert, wall in extra:
+            value = convert(bound[name])
+            if wall and value is not None:
+                value = datetime.fromisoformat(value).replace(tzinfo=UTC)
+            bound[name] = value
+        yield bound
 
 
 @cache
@@ -537,7 +555,7 @@ def write_projections(cursor, snapshot_id, rows, manifest, catalog=None):
                 cursor,
                 catalog,
                 table,
-                (_bind_row(table, row, snapshot_id) for row in rows[table]),
+                _bound_rows(table, rows[table], snapshot_id),
                 batch_rows=10000,
                 common_id=snapshot_id,
             )
@@ -567,6 +585,26 @@ def _check_durations(conn, snapshot_id, tables, catalog=None):
         verify_duration_parity(conn, snapshot_id, catalog)
 
 
+def _digest_sql_rows(records, table):
+    """Reconstruct canonical JSON Lines independently from all stored fields."""
+    names, conversions = _layout(table)
+    wire = tuple(names.index(name) for name in _wire_columns(table))
+    digest = sha256()
+    seen = 0
+    for record in records:
+        try:
+            values = [convert(v, True) for convert, v in zip(conversions, record, strict=True)]
+            for i in wire:
+                v = values[i]
+                values[i] = str(v) if isinstance(v, UUID) else _plain(v)
+            digest.update(encode_plain(values))
+            digest.update(b"\n")
+        except (TypeError, ValueError, SqlError):
+            raise SqlError(_MISMATCH) from None
+        seen += 1
+    return seen, digest.hexdigest()
+
+
 def _verify_sql(cursor, catalog, snapshot_id, manifest):
     header = catalog.resolve("focus.Snapshot")
     cursor.execute(
@@ -594,16 +632,7 @@ def _verify_sql(cursor, catalog, snapshot_id, manifest):
         )
         suffix = f" ORDER BY {order}" if order else ""
         cursor.execute(f"SELECT {names} FROM {target} WHERE SnapshotId=%s{suffix}", (snapshot_id,))
-        digest = sha256()
-        _, conversions = _layout(item.table)
-        seen = 0
-        for record in cursor:
-            try:
-                digest.update(_wire(c(v, True) for c, v in zip(conversions, record, strict=True)))
-            except (TypeError, ValueError, SqlError):
-                raise SqlError(_MISMATCH) from None
-            seen += 1
-        if seen != item.rows or digest.hexdigest() != item.sha256:
+        if _digest_sql_rows(cursor, item.table) != (item.rows, item.sha256):
             raise SqlError(_MISMATCH)
 
 

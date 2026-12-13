@@ -49,7 +49,7 @@ COMMANDS: dict[str, str] = {
     "dispatch-check": "focus.publication.commands:dispatch",
     "schedule": "focus.engine.schedule_cli:schedule",
     "acquire": "focus.data.acquire_cli:acquire",
-    "benchmark": "focus.engine.benchmark:benchmark",
+    "benchmark": "focus.simulation.benchmark:benchmark",
     "rates": "focus.economics.rates_cli:rates",
     "census": "focus.data.source_cli:census",
     "preflight": "focus.commands:preflight",
