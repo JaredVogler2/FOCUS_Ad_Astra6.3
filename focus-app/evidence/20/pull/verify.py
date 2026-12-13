@@ -8,7 +8,7 @@ def verify():
     path = Path(__file__).parent
     baseline = None
     timings = []
-    for name in ("original", "revised", "repeat"):
+    for name in ("original", "revised", "repeat", "checked"):
         sample = json.loads((path / f"{name}.json").read_bytes())
         stages = sample.pop("timings")
         timing = {k: sample.pop(k) for k in ("wall_ns", "cpu_ns", "peak_kib")}
