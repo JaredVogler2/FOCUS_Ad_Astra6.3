@@ -221,11 +221,17 @@ def provider_for(settings, repos, *, policy=None):
         return NoneProvider()
     if settings.mode != "fixture":
         raise ProviderUnavailable()
+    # The fixture overrides only exercise the shipped deterministic policy.
+    # A policy with an approved external contract needs a separate adapter.
+    if policy is not None and policy.str("llm.provider") != "none":
+        raise ProviderUnavailable()
     if selected == "mock":
         return MockProvider()
     if selected == "recorded":
         return RecordedProvider(repos)
     if selected == "bcai" and settings.role == "app" and policy is not None:
+        if policy.raw("explanations.bcai_approval").value is not None:
+            raise ProviderUnavailable()
         # Local contract tests are the only permitted transport before OD-18.
         return BcaiProvider(
             settings.bcai_endpoint or "",

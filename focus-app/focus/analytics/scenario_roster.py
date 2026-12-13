@@ -8,7 +8,7 @@ from types import MappingProxyType
 from focus.codec import content_sha256
 from focus.data.pools import PoolBook, PoolMember, make_pool
 from focus.data.qualifications import CensusState
-from focus.data.workforce import Person, availability_bases
+from focus.data.workforce import Person, availability_bases, inspector_team
 from focus.ids import PersonKey, digest_id
 
 
@@ -22,7 +22,7 @@ def _unions(snapshot, teams):
         if team in codes and req.state is CensusState.REQUIRED:
             for group in req.bundle.groups:
                 codes[team].update(group)
-    inspector = snapshot.policy.str("qa.inspector_team")
+    inspector = inspector_team(snapshot.policy)
     if inspector in codes:
         for group in snapshot.sections["qualifications"].inspector.groups:
             codes[inspector].update(group)

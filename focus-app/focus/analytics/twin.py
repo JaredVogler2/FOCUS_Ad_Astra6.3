@@ -10,7 +10,13 @@ from fractions import Fraction
 from types import SimpleNamespace
 from zoneinfo import ZoneInfo
 
-from focus.analytics.points import effective_gate_date, gate_basis, recognition_value
+from focus.analytics.points import (
+    effective_gate_date,
+    gate_basis,
+    gate_cap_days,
+    gate_grace_days,
+    recognition_value,
+)
 from focus.calendar import parse_shift_id, site_timezone
 from focus.codec import canonical_bytes, content_sha256, decode_canonical, strict_loads
 from focus.contracts.events import OffplanFact, OosFact, UnitFact
@@ -156,7 +162,7 @@ def _recognition(services, plan, units, checks, now):
         for u in goal.units:
             if goal.plan_id == plan.plan_id:
                 expected[goal.team, goal.shift_id, u.phase.id] += u.standard_person_minutes
-            base = u.standard_person_minutes / policy.int("recognition.base_divisor")
+            base = recognition_value(u.standard_person_minutes, None, policy)
             valid &= u.recognition_value == recognition_value(
                 u.standard_person_minutes, u.behind_factor, policy
             )
@@ -182,8 +188,8 @@ def _recognition(services, plan, units, checks, now):
         if record and record.plan_id == plan.plan_id:
             eligible[key] = value
     checks["planned_equals_b0"] = expected == eligible and plan.plan_id in registry.plans
-    checks["recognition_base"] = valid and sum(r["base"] for r in frozen.values()) == b0 / policy.int(
-        "recognition.base_divisor"
+    checks["recognition_base"] = valid and sum(r["base"] for r in frozen.values()) == recognition_value(
+        b0, None, policy
     )
     return [dict(row, bases=sorted(row["bases"])) for _, row in sorted(frozen.items())]
 
@@ -336,7 +342,7 @@ def _gates(services, gates, jobs, phases, events):
     policy = services.policies.grading
     zone = ZoneInfo(site_timezone(services.policies.planning))
     basis = gate_basis(policy)
-    grace = policy.int("gate.proxy_grace_days") if basis == "baseline_proxy" else 0
+    grace = gate_grace_days(basis, policy)
     work = defaultdict(list)
     for e in lifecycle.effective_events(events):
         if e.work:
@@ -373,7 +379,7 @@ def _gates(services, gates, jobs, phases, events):
                 "gate_date": gate,
                 "grace_days": grace,
                 "effective_gate_date": effective_gate_date(basis, gate, policy),
-                "cap_days": policy.int("gate.cap_days"),
+                "cap_days": gate_cap_days(policy),
                 "stopped": max(times) if times and all(times) else None,
             }
         )

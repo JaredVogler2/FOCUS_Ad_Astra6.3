@@ -30,24 +30,34 @@ def gate_basis(policy: Policy) -> GateBasis:
     return basis
 
 
-def effective_gate_date(basis: GateBasis, source_gate_date: date | None, policy: Policy) -> date | None:
-    """Apply recognition grace once, independently of aircraft delivery economics."""
+def gate_grace_days(basis: GateBasis, policy: Policy) -> int:
     if basis in ("actual_cs_gate", "already_grace_adjusted_proxy"):
-        return source_gate_date
+        return 0
     if basis != "baseline_proxy":
         raise ValueError("UNSUPPORTED_GATE_BASIS")
     grace = policy.int("gate.proxy_grace_days")
     if grace < 0:
         raise ValueError("RECOGNITION_POLICY_INVALID")
+    return grace
+
+
+def gate_cap_days(policy: Policy) -> int:
+    cap = policy.int("gate.cap_days")
+    if cap <= 0:
+        raise ValueError("RECOGNITION_POLICY_INVALID")
+    return cap
+
+
+def effective_gate_date(basis: GateBasis, source_gate_date: date | None, policy: Policy) -> date | None:
+    """Apply recognition grace once, independently of aircraft delivery economics."""
+    grace = gate_grace_days(basis, policy)
     return None if source_gate_date is None else source_gate_date + timedelta(days=grace)
 
 
 def behind_factor(valuation_date: date, gate_date: date | None, policy: Policy) -> Fraction | None:
     if gate_date is None:
         return None
-    cap = policy.int("gate.cap_days")
-    if cap <= 0:
-        raise ValueError("RECOGNITION_POLICY_INVALID")
+    cap = gate_cap_days(policy)
     days = max((valuation_date - gate_date).days, 0)
     return Fraction(min(days, cap), cap)
 
