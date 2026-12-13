@@ -1,0 +1,9 @@
+........................................................................ [ 57%]
+......................................................                   [100%]
+============================= slowest 5 durations ==============================
+6.12s call     tests/unit/test_scope.py::test_census_375k_plus_rows_preserves_full_fleet
+0.38s call     tests/unit/test_datasets.py::test_unknown_or_missing_contract_fails_closed
+0.32s call     tests/unit/test_datasets.py::test_yaml_projection_key_and_type_changes_follow_authority
+0.21s setup    tests/unit/test_discovery.py::test_both_contracts_and_column_order_bind_fingerprint
+0.19s call     tests/unit/test_discovery.py::test_collision_check_detects_definition_changes
+126 passed in 8.55s

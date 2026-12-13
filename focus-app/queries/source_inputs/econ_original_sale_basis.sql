@@ -1,0 +1,23 @@
+SELECT s.[OriginalBasisId] AS [OriginalBasisId],
+       s.[LineNumber] AS [LineNumber],
+       s.[ContractKey] AS [ContractKey],
+       s.[ScenarioRevisionId] AS [ScenarioRevisionId],
+       s.[AssignmentId] AS [AssignmentId],
+       s.[OriginalSalePrice] AS [OriginalSalePrice],
+       s.[Currency] AS [Currency],
+       s.[Provenance] AS [Provenance],
+       s.[TermId] AS [TermId],
+       s.[SourceReference] AS [SourceReference],
+       s.[CreatedAtUtc] AS [CreatedAtUtc]
+FROM [WEB_APP].[FOCUS_SOL_TESTING2_OriginalSaleBasis] AS s
+ORDER BY CONVERT(char(36),s.[OriginalBasisId]) COLLATE Latin1_General_BIN2,
+         s.[LineNumber],
+         CONVERT(varbinary(max),CONVERT(nvarchar(max),s.[ContractKey])),
+         CONVERT(char(36),s.[ScenarioRevisionId]) COLLATE Latin1_General_BIN2,
+         CONVERT(char(36),s.[AssignmentId]) COLLATE Latin1_General_BIN2,
+         s.[OriginalSalePrice],
+         CONVERT(varbinary(max),CONVERT(nvarchar(max),s.[Currency])),
+         CONVERT(varbinary(max),CONVERT(nvarchar(max),s.[Provenance])),
+         CONVERT(char(36),s.[TermId]) COLLATE Latin1_General_BIN2,
+         CONVERT(varbinary(max),CONVERT(nvarchar(max),s.[SourceReference])),
+         s.[CreatedAtUtc];

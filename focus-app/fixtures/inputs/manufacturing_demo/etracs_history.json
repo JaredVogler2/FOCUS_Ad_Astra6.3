@@ -1,0 +1,1 @@
+{"columns":["RECORD_ID","LINE_NUMBER","USED_ON","PARENT_SOI","PRIMARY_JOB","ETRAC_ECD","ACTUAL_CLOSURE_DATE","LOAD_TIMESTAMP"],"receipt":{"captured_at_utc":"2026-10-26T10:00:00Z","certified_empty":true,"dataset":"etracs_history","row_clock_column":"LOAD_TIMESTAMP","source_timezone":"America/New_York"},"rows":[]}

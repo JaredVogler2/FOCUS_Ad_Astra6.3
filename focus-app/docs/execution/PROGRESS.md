@@ -12,6 +12,12 @@ The post-review instruction to incorporate the findings is recorded in [A-13 to 
 See the [build plan](BUILD_PLAN.md) and [application setup](../../README.md).
 Read earlier statements about the pause and absence of code as the history of stage 00.
 
+### Stage 05 fixture verified on December 13
+
+The [inventory report](../../evidence/05/REPORT.md) covers 45 planning inputs, 53 queries and 52 matched contracts, including deliberate drift, a concurrent batch replacement, exact text semantics and one disposition per job. All 985 offline, 147 repository and seven SQL source tests passed. The fixture reconciles six aircraft and 19 jobs. The scale test generated and reconciled 375,050 jobs in 6.12 seconds. It measured the in-memory census only. Live discovery and hosted CI remain untested.
+
+The next step in stage 06 is to admit one immutable, replayable run with a consistent source cut, per-input readiness, economics provenance, and verified projections before moving the current head. The full through-delivery scheduler, independent constraint validation and pre-shift publication still need to be built. The 900-second goal remains open.
+
 ### Stage 04 fixture verified on December 13
 
 [Storage and recovery](../../evidence/04/PERSISTENCE.md) covers the final disposable SQL Server build, durable fixture and SQL repositories, application role corrections, and per-scenario web storage. The clean run passed 12 SQL scripts, 147 repository and migration tests and 857 offline tests. The installer applied 305 managed objects with identical catalog metadata and guarded recovery. No live installation, hosted jobs, signed operational display or planner run.

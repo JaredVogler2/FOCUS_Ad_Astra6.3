@@ -1,0 +1,1 @@
+{"columns":["SHOP_ORDER_IDENTIFIER","LINE_NUMBER","SHOP_ORDER_STATUS","LABOR_RECORDS","ACTUAL_MINUTES_BURNED","ACTUAL_HOURS_BURNED","LOAD_TIMESTAMP"],"receipt":{"captured_at_utc":"2026-10-26T10:00:00Z","certified_empty":true,"dataset":"actual_labor","row_clock_column":"LOAD_TIMESTAMP","source_timezone":"America/New_York"},"rows":[]}

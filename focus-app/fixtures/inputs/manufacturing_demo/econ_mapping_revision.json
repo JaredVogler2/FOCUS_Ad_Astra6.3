@@ -1,0 +1,1 @@
+{"columns":["MappingRevisionId","SourceName","SourcePredicate","QuerySha256","ContentSha256","RowCount","ImportedAtUtc","CoverageJson","IsCurrent"],"receipt":{"captured_at_utc":"2026-10-26T10:00:00Z","certified_empty":true,"dataset":"econ_mapping_revision","row_clock_column":null,"source_timezone":"America/New_York"},"rows":[]}

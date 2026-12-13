@@ -290,7 +290,7 @@ def retry_sql[T](
         sleep(delay)
 
 
-def _pymssql(settings: Settings) -> Any:
+def _pymssql(settings: Settings, *, autocommit: bool) -> Any:
     # pymssql 2.4.7 exposes require, not strict. The FreeTDS trust profile
     # still needs independent CA and wrong-hostname tests on the target runner.
     # Until then only an explicitly trusted disposable server is permitted.
@@ -311,7 +311,7 @@ def _pymssql(settings: Settings) -> Any:
         encryption="require" if settings.sql_encrypt else "off",
         login_timeout=settings.sql_login_timeout_seconds,
         timeout=settings.sql_read_timeout_seconds,
-        autocommit=False,
+        autocommit=autocommit,
     )
 
 
@@ -360,6 +360,19 @@ class SqlConnectionFactory:
 
     def connect(self) -> Any:
         """Return a raw transactional DB-API connection. The caller owns close."""
+        return self._connect(source_reader=False)
+
+    def connect_reader(self) -> Any:
+        """New pymssql reader. The source reader starts its own explicit SNAPSHOT.
+
+        Never change autocommit on an existing session. Doing so can end
+        someone else's transaction. Keep the same TLS and timeout checks.
+        """
+        if self.settings.sql_driver != "pymssql":
+            raise SqlError("SQL_DRIVER_UNSUPPORTED")
+        return self._connect(source_reader=True)
+
+    def _connect(self, *, source_reader: bool) -> Any:
         settings = self.settings
         if (
             not settings.sql_configured
@@ -384,7 +397,7 @@ class SqlConnectionFactory:
 
         try:
             if settings.sql_driver == "pymssql":
-                return _pymssql(settings)
+                return _pymssql(settings, autocommit=source_reader)
             if settings.sql_driver == "pyodbc":
                 return _odbc(settings)
             raise SqlError("SQL_UNAVAILABLE")

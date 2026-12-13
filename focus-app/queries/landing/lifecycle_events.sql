@@ -1,0 +1,57 @@
+WITH Visible AS (
+    SELECT s.[SourceEventKey], s.[SourceSequence], s.[SourceRevision], s.[LineNumber], s.[Soi], s.[PhaseKind], s.[PhaseOrdinal], s.[SegmentsJson], s.[EventKind], s.[PersonKey], s.[EffectiveAtUtc], s.[RecordedAtUtc], s.[ObservedAtUtc], s.[Verified], s.[VerifiedBy], s.[DirectiveRef], s.[SupersedesEventKey], s.[EvidenceRef], s.[Detail],
+           ROW_NUMBER() OVER (PARTITION BY CONVERT(varbinary(max),s.[SourceEventKey])
+               ORDER BY TRY_CONVERT(bigint,s.[SourceRevision]) DESC,
+                        s.[SourceRevision] COLLATE Latin1_General_BIN2 DESC) AS rn
+    FROM [focus_stage].[LifecycleEvent] AS s
+    WHERE s.[ObservedAtUtc] <= @CutoffUtc
+)
+SELECT s.[SourceEventKey] AS [SOURCE_EVENT_KEY],
+       s.[SourceSequence] AS [SOURCE_SEQUENCE],
+       s.[SourceRevision] AS [SOURCE_REVISION],
+       s.[LineNumber] AS [LINE_NUMBER],
+       s.[Soi] AS [SOI],
+       s.[PhaseKind] AS [PHASE_KIND],
+       s.[PhaseOrdinal] AS [PHASE_ORDINAL],
+       s.[SegmentsJson] AS [SEGMENTS],
+       s.[EventKind] AS [KIND],
+       s.[PersonKey] AS [PERSON_KEY],
+       s.[EffectiveAtUtc] AS [EFFECTIVE_AT_UTC],
+       s.[RecordedAtUtc] AS [RECORDED_AT_UTC],
+       s.[ObservedAtUtc] AS [OBSERVED_AT_UTC],
+       s.[Verified] AS [VERIFIED],
+       s.[VerifiedBy] AS [VERIFIED_BY],
+       s.[DirectiveRef] AS [DIRECTIVE_REF],
+       s.[SupersedesEventKey] AS [SUPERSEDES_EVENT_KEY],
+       s.[EvidenceRef] AS [EVIDENCE_REF],
+       s.[Detail] AS [DETAIL]
+FROM Visible AS s
+WHERE s.rn = 1
+ORDER BY CONVERT(varbinary(max),CONVERT(nvarchar(max),s.[SourceEventKey])),
+         s.[SourceSequence],
+         CONVERT(varbinary(max),CONVERT(nvarchar(max),s.[SourceRevision])),
+         s.[LineNumber],
+         CONVERT(varbinary(max),CONVERT(nvarchar(max),s.[Soi])),
+         CASE WHEN s.[PhaseKind] IS NULL THEN 0 ELSE 1 END,
+         CONVERT(varbinary(max),CONVERT(nvarchar(max),s.[PhaseKind])),
+         CASE WHEN s.[PhaseOrdinal] IS NULL THEN 0 ELSE 1 END,
+         s.[PhaseOrdinal],
+         CASE WHEN s.[SegmentsJson] IS NULL THEN 0 ELSE 1 END,
+         CONVERT(varbinary(max),CONVERT(nvarchar(max),s.[SegmentsJson])),
+         CONVERT(varbinary(max),CONVERT(nvarchar(max),s.[EventKind])),
+         CASE WHEN s.[PersonKey] IS NULL THEN 0 ELSE 1 END,
+         CONVERT(varbinary(max),CONVERT(nvarchar(max),s.[PersonKey])),
+         s.[EffectiveAtUtc],
+         s.[RecordedAtUtc],
+         s.[ObservedAtUtc],
+         s.[Verified],
+         CASE WHEN s.[VerifiedBy] IS NULL THEN 0 ELSE 1 END,
+         CONVERT(varbinary(max),CONVERT(nvarchar(max),s.[VerifiedBy])),
+         CASE WHEN s.[DirectiveRef] IS NULL THEN 0 ELSE 1 END,
+         CONVERT(varbinary(max),CONVERT(nvarchar(max),s.[DirectiveRef])),
+         CASE WHEN s.[SupersedesEventKey] IS NULL THEN 0 ELSE 1 END,
+         CONVERT(varbinary(max),CONVERT(nvarchar(max),s.[SupersedesEventKey])),
+         CASE WHEN s.[EvidenceRef] IS NULL THEN 0 ELSE 1 END,
+         CONVERT(varbinary(max),CONVERT(nvarchar(max),s.[EvidenceRef])),
+         CASE WHEN s.[Detail] IS NULL THEN 0 ELSE 1 END,
+         CONVERT(varbinary(max),CONVERT(nvarchar(max),s.[Detail]));

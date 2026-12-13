@@ -1,0 +1,17 @@
+== test 01_source_runs_test.sql
+== test 02_publication_test.sql
+== test 03_commitments_outbox_test.sql
+== test 04_grants_test.sql
+== test 05_snapshot_work_test.sql
+== test 06_snapshot_work_milestones_test.sql
+== test 07_eligibility_test.sql
+== test 08_landing_economics_test.sql
+== test 09_observations_scoring_test.sql
+== test 10_gridiron_test.sql
+== test 11_duration_parity_test.sql
+== test 12_economics_rate_table_test.sql
+147 passed in 12.97s
+{"datasets": {"actual_labor": 0, "attendance_shift": 41, "availability_exceptions": 1, "buyoff_plan": 19, "carry_in": 0, "cday_op_plan": 138, "cert_course_map": 0, "cert_eligibility_matrix": 0, "clock_observations": 0, "cs_windows": 6, "dept_team_skill_ref": 0, "duration_episodes": 0, "econ_aircraft_mapping": 0, "econ_contract_assignment": 0, "econ_liability_checkpoint": 0, "econ_mapping_revision": 0, "econ_original_sale_basis": 0, "econ_scenario": 0, "econ_term": 0, "etracs_active": 1, "etracs_history": 0, "flow_budget": 14, "holding_events": 0, "inspection_counts": 0, "inspection_holds": 2, "inspection_standards": 1, "labor_shift": 0, "master_task_list": 19, "mech_team_inferred": 0, "mechanic_certs": 55, "neo_graph_rework": 2, "ot_authorizations": 0, "part_events": 0, "people_directory": 0, "person_team_map": 41, "pnet_dag": 4, "requirement_alternatives": 2, "requirement_census": 10, "rework_classification": 2, "scope_receipt": 7, "shift_roster": 41, "soi_cert_requirements": 10, "work_progress": 1}, "scenario": "manufacturing_demo", "status": "ok"}
+7 passed in 3.01s
+{"command":"source-discover","contracts_sha":"7b23706c22a052389dc26e6245e20d760d695530702e9a8d6a379b79fc69dc1e","discovery_run_id":"DSC-a84555ca36afd5127d8ec1a9a2ea7149b5ca1d49a69f029cafe0426bdad95f87","findings":[],"objects":52,"outcome":"MATCH","recorded":true,"schema_version":1,"status":"ok"}
+{"aircraft":6,"basis":"ALL_WIP","command":"census","cutoff":"2026-10-26T10:00:00Z","dispositions":{"ADMITTED":18,"VERIFIED_COMPLETE":1},"duplicate_rows":0,"gaps":{},"jobs":19,"lines":[{"line":1301,"statuses":{"AVAILABLE":3,"COMPLETE":1}},{"line":1302,"statuses":{"AVAILABLE":3}},{"line":1303,"statuses":{"AVAILABLE":3}},{"line":1304,"statuses":{"AVAILABLE":1,"IN WORK":1}},{"line":1305,"statuses":{"AVAILABLE":3}},{"line":1306,"statuses":{"AVAILABLE":4}}],"master_content_sha":"73a1f1f7f932b433c12282fa008949f1cbf9a59518487cf9bffe4303e53e49e6","reconciled":true,"rows":19,"scenario":"manufacturing_demo","schema_version":1,"scope_receipt":"ROWS","status":"ok"}

@@ -1,0 +1,1 @@
+{"columns":["MappingRevisionId","LineNumber","CustomerCode","MinorModel","SourceStart","SourceEnd","RevisionDate","ShopCompleteDate","AssemblyLocation","SourceContentSha256","ImportedAtUtc"],"receipt":{"captured_at_utc":"2026-10-26T10:00:00Z","certified_empty":true,"dataset":"econ_aircraft_mapping","row_clock_column":null,"source_timezone":"America/New_York"},"rows":[]}

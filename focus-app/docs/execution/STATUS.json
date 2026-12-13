@@ -889,15 +889,148 @@
     },
     "05": {
       "title": "Source contracts, discovery and the complete WIP census",
-      "status": "not_started",
-      "fixture_verified": false,
+      "status": "fixture_verified",
+      "fixture_verified": true,
       "live_verified": false,
-      "changed_paths": [],
-      "interfaces": [],
-      "case_results": [],
-      "commands": [],
-      "evidence": [],
-      "remaining_gaps": []
+      "changed_paths": [
+        ".gitlab-ci.yml",
+        "pyproject.toml",
+        "focus/cli.py",
+        "focus/data/",
+        "tests/conftest.py",
+        "tests/sql/conftest.py",
+        "tests/integration/",
+        "tests/unit/",
+        "fixtures/inputs/manufacturing_demo/",
+        "queries/",
+        "tools/",
+        "README.md",
+        "docs/execution/",
+        "evidence/05/"
+      ],
+      "interfaces": [
+        "REGISTRY, CaptureResult, FixtureDatasetReader, SqlDatasetReader",
+        "SqlConnectionFactory.connect_reader, landing_snapshot_transaction",
+        "discover, load_contracts, observe_catalog, compare, collision_check",
+        "TimezonePolicy, ConversionCounter",
+        "ScopeConfig, Census, build_census, reconcile",
+        "source-discover --read-only and census --dry-run (fixture)"
+      ],
+      "case_results": [
+        {
+          "case": "A03",
+          "expected": "Every open line, including blocked work, with one disposition per job",
+          "observed": "All 51 lines included. A missing or duplicated disposition failed reconciliation. Fixed caps rejected.",
+          "evidence": "evidence/05/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A04",
+          "expected": "Preserve same SOI on other lines, spaces, case and Unicode",
+          "observed": "Five distinct identities and exact parent lookup on the same line.",
+          "evidence": "evidence/05/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A78",
+          "expected": "After two closures and three arrivals the fleet grows from 50 to 51",
+          "observed": "Lines 1–50 became 3–53 with unchanged policy.",
+          "evidence": "evidence/05/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A203",
+          "expected": "A UTC dataset map leaves date-only local days intact",
+          "observed": "ECD October 27 ends October 28 at 04:00 UTC. CS load October 26 starts at 04:00 UTC.",
+          "evidence": "evidence/05/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A205",
+          "expected": "Only exact COMPLETE closes a line",
+          "observed": "SQL and Python retained lines 2001 and 2002, quarantined mixed case and trailing space, kept the anchor and omitted closed 2003.",
+          "evidence": "evidence/05/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A208",
+          "expected": "Duplicate job keys cannot supply planning values",
+          "observed": "One quarantined key, two rows, one extra row, no status, team or earliest date.",
+          "evidence": "evidence/05/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A210",
+          "expected": "Text cannot mean a true bit",
+          "observed": "Text 0 and false both gave BAD_BOOLEAN and SOURCE_ROW_INVALID.",
+          "evidence": "evidence/05/REPORT.md",
+          "pass": true
+        }
+      ],
+      "commands": [
+        {
+          "cmd": "python tools/write_source_queries.py --check",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/generate_census_fixture.py --check",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --durations=5 tests/unit/test_datasets.py tests/unit/test_sourcetime.py tests/unit/test_scope.py tests/unit/test_discovery.py tests/unit/test_capture.py tests/unit/test_source_sql.py tests/unit/test_census_cli.py tests/unit/test_census_fixture.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m focus.cli census --dry-run --mode fixture --scenario manufacturing_demo --cutoff 2026-10-26T10:00:00Z",
+          "exit": 0
+        },
+        {
+          "cmd": "FOCUS_DRIFT_OUT=\"$PWD/evidence/05/discovery-drift.json\" bash tools/rehearse_sql.sh 1",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/load_source_replica.py --scenario manufacturing_demo",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q -m sqlserver --tb=short tests/integration/test_discovery_sql.py tests/integration/test_source_readers.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m focus.cli source-discover --read-only --mode fixture",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m ruff check .",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/check_imports.py",
+          "exit": 0
+        }
+      ],
+      "evidence": [
+        "evidence/05/REPORT.md",
+        "evidence/05/census.json",
+        "evidence/05/discovery-drift.json",
+        "evidence/05/discovery-match.json",
+        "evidence/05/offline.txt",
+        "evidence/05/queries.sha256",
+        "evidence/05/sql.txt",
+        "evidence/05/targeted.txt"
+      ],
+      "remaining_gaps": [
+        "Live discovery not_run. Installer credentials only on the isolated test database. Hosted CI untested.",
+        "Census only. Admission, workforce, graph, cost, solve, validation, publication and grading still require later stages."
+      ],
+      "live_discovery": "not_run",
+      "prior_failures": [
+        "Initial SQL integration encountered error 3902. Corrected transaction ownership with dedicated readers and repeated all SQL checks."
+      ]
     },
     "06": {
       "title": "Source runs, supplemental feeds, admission and planning snapshots",

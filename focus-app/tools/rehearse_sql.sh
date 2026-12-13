@@ -21,4 +21,5 @@ python -m evidence.04.shift_replay >&2
 for trial in pair fleet disruption; do
     python -m evidence.04.assignment_trial --sql --case "$trial" >&2
 done
+bash tools/verify_source_replica.sh >&2
 python -m evidence.04.rehearse --sql --aircraft "$aircraft" --compact --profile

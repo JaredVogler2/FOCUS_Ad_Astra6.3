@@ -1,0 +1,1 @@
+{"columns":["PERSON_KEY","KIND","START_UTC","END_UTC","LINE_NUMBER","SOI","EVIDENCE_REF","CARRY_IN_KEY"],"receipt":{"captured_at_utc":"2026-10-26T10:00:00Z","certified_empty":true,"dataset":"carry_in","row_clock_column":null,"source_timezone":"America/New_York"},"rows":[]}

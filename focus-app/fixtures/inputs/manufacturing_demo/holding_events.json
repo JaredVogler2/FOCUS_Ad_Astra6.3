@@ -1,0 +1,1 @@
+{"columns":["BEMS_ID","CERT_CODE","EVENT","EFFECTIVE_AT_UTC","OBSERVED_AT_UTC","EVIDENCE_REF","HOLDING_EVENT_KEY","SOURCE_REVISION","IS_VOIDED"],"receipt":{"captured_at_utc":"2026-10-26T10:00:00Z","certified_empty":true,"covered_through_utc":"2026-10-26T10:00:00Z","dataset":"holding_events","row_clock_column":null,"source_timezone":"America/New_York"},"rows":[]}

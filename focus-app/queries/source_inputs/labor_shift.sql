@@ -1,0 +1,21 @@
+SELECT s.[PRODUCTION_DAY] AS [PRODUCTION_DAY],
+       s.[SHIFT_NUMBER] AS [SHIFT_NUMBER],
+       s.[LINE_NUMBER] AS [LINE_NUMBER],
+       s.[SOI] AS [SOI],
+       s.[BEMS_ID] AS [BEMS_ID],
+       s.[MINUTES] AS [MINUTES],
+       s.[FIRST_ON_ET] AS [FIRST_ON_ET],
+       s.[LAST_OFF_ET] AS [LAST_OFF_ET],
+       s.[LOAD_TIMESTAMP] AS [LOAD_TIMESTAMP]
+FROM [WEB_APP].[FOCUS_LABOR_SHIFT] AS s
+ORDER BY s.[PRODUCTION_DAY],
+         s.[SHIFT_NUMBER],
+         s.[LINE_NUMBER],
+         CONVERT(varbinary(max),CONVERT(nvarchar(max),s.[SOI])),
+         CONVERT(varbinary(max),CONVERT(nvarchar(max),s.[BEMS_ID])),
+         s.[MINUTES],
+         CASE WHEN s.[FIRST_ON_ET] IS NULL THEN 0 ELSE 1 END,
+         s.[FIRST_ON_ET],
+         CASE WHEN s.[LAST_OFF_ET] IS NULL THEN 0 ELSE 1 END,
+         s.[LAST_OFF_ET],
+         s.[LOAD_TIMESTAMP];

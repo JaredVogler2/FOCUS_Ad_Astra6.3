@@ -1,0 +1,27 @@
+SELECT s.[AmendmentKey] AS [AMENDMENT_KEY],
+       s.[Team] AS [TEAM],
+       s.[ShiftDate] AS [SHIFT_DATE],
+       s.[ShiftNumber] AS [SHIFT_NUMBER],
+       s.[WorkRefJson] AS [WORK_REF],
+       s.[StandardPersonMinutes] AS [STANDARD_PERSON_MINUTES],
+       s.[EffortBasis] AS [EFFORT_BASIS],
+       s.[FeasibilityRef] AS [FEASIBILITY_REF],
+       s.[Authority] AS [AUTHORITY],
+       s.[DecisionAtUtc] AS [DECISION_AT_UTC],
+       s.[Reason] AS [REASON],
+       s.[ObservedAtUtc] AS [OBSERVED_AT_UTC]
+FROM [focus_stage].[GoalAmendment] AS s
+WHERE s.[ObservedAtUtc] <= @CutoffUtc
+ORDER BY CONVERT(varbinary(max),CONVERT(nvarchar(max),s.[AmendmentKey])),
+         CONVERT(varbinary(max),CONVERT(nvarchar(max),s.[Team])),
+         s.[ShiftDate],
+         s.[ShiftNumber],
+         CONVERT(varbinary(max),CONVERT(nvarchar(max),s.[WorkRefJson])),
+         s.[StandardPersonMinutes],
+         CONVERT(varbinary(max),CONVERT(nvarchar(max),s.[EffortBasis])),
+         CASE WHEN s.[FeasibilityRef] IS NULL THEN 0 ELSE 1 END,
+         CONVERT(varbinary(max),CONVERT(nvarchar(max),s.[FeasibilityRef])),
+         CONVERT(varbinary(max),CONVERT(nvarchar(max),s.[Authority])),
+         s.[DecisionAtUtc],
+         CONVERT(varbinary(max),CONVERT(nvarchar(max),s.[Reason])),
+         s.[ObservedAtUtc];

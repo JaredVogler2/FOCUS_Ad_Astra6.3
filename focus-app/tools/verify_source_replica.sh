@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# The caller has already installed the replica and run the stage 04 tests.
+set -euo pipefail
+set +x
+[[ "${FOCUS_VERIFY_PORT:-}" == 16393 && "${FOCUS_VERIFY_DB:-}" == FOCUS_VERIFY ]]
+export FOCUS_ENV=ci FOCUS_MODE=fixture FOCUS_ROLE=source FOCUS_SQL_DRIVER=pymssql
+export FOCUS_SQL_HOST=127.0.0.1 FOCUS_SQL_PORT=16393 FOCUS_SQL_DATABASE=FOCUS_VERIFY
+export FOCUS_SQL_USER=sa FOCUS_SQL_PASSWORD="${FOCUS_VERIFY_PASSWORD:?}"
+export FOCUS_SQL_TRUST_SERVER_CERTIFICATE=true FOCUS_CONTRACT_SQL=1
+python tools/load_source_replica.py --scenario manufacturing_demo
+python -m pytest -q -m sqlserver --tb=short tests/integration/test_discovery_sql.py tests/integration/test_source_readers.py
+python -m focus.cli source-discover --read-only --mode fixture
+python -m focus.cli census --dry-run --mode fixture --scenario manufacturing_demo --cutoff 2026-10-26T10:00:00Z

@@ -1,0 +1,1 @@
+{"columns":["PRODUCTION_DAY","SHIFT_NUMBER","LINE_NUMBER","SOI","BEMS_ID","MINUTES","FIRST_ON_ET","LAST_OFF_ET","LOAD_TIMESTAMP"],"receipt":{"captured_at_utc":"2026-10-26T10:00:00Z","certified_empty":true,"dataset":"labor_shift","row_clock_column":"LOAD_TIMESTAMP","source_timezone":"America/New_York"},"rows":[]}

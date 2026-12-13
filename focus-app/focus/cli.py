@@ -14,6 +14,8 @@ COMMANDS: dict[str, str] = {
     "mcp-catalog": "focus.commands:mcp_catalog",
     "policy": "focus.commands:policy",
     "migrate": "focus.migrations:migrate",
+    "source-discover": "focus.data.source_cli:source_discover",
+    "census": "focus.data.source_cli:census",
     "preflight": "focus.commands:preflight",
 }
 _EXIT = {

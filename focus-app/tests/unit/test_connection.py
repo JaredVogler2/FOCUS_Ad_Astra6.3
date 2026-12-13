@@ -218,3 +218,27 @@ def test_only_explicitly_idempotent_transient_failures_can_retry(error, idempote
     assert caught.value is error
     assert operation.call_count == attempts
     assert sleep.call_count == attempts - 1
+
+
+def test_source_reader_opens_a_separate_connection_in_autocommit(disposable, drivers):
+    pymssql, pyodbc = drivers
+    factory = SqlConnectionFactory(disposable)
+    writer, reader = Mock(), Mock()
+    pymssql.side_effect = [writer, reader]
+    assert factory.connect() is writer
+    assert factory.connect_reader() is reader
+    writer_args, reader_args = (c.kwargs for c in pymssql.call_args_list)
+    assert writer_args["autocommit"] is False
+    assert reader_args == {**writer_args, "autocommit": True}
+    writer.autocommit.assert_not_called()
+    reader.autocommit.assert_not_called()
+    pyodbc.assert_not_called()
+
+
+def test_source_reader_cannot_weaken_driver_guards(live, disposable, drivers):
+    with pytest.raises(SqlError, match="SQL_UNAVAILABLE"):
+        SqlConnectionFactory(live).connect_reader()
+    with pytest.raises(SqlError, match="SQL_DRIVER_UNSUPPORTED"):
+        SqlConnectionFactory(replace(disposable, sql_driver="pyodbc")).connect_reader()
+    for connect in drivers:
+        connect.assert_not_called()

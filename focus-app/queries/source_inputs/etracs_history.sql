@@ -1,0 +1,22 @@
+SELECT s.[RECORD_ID] AS [RECORD_ID],
+       s.[LINE_NUMBER] AS [LINE_NUMBER],
+       s.[USED_ON] AS [USED_ON],
+       s.[PARENT_SOI] AS [PARENT_SOI],
+       s.[PRIMARY_JOB] AS [PRIMARY_JOB],
+       s.[ETRAC_ECD] AS [ETRAC_ECD],
+       s.[ACTUAL_CLOSURE_DATE] AS [ACTUAL_CLOSURE_DATE],
+       s.[LOAD_TIMESTAMP] AS [LOAD_TIMESTAMP]
+FROM [WEB_APP].[FOCUS_ETRACS_HISTORY] AS s
+ORDER BY s.[RECORD_ID],
+         s.[LINE_NUMBER],
+         CASE WHEN s.[USED_ON] IS NULL THEN 0 ELSE 1 END,
+         CONVERT(varbinary(max),CONVERT(nvarchar(max),s.[USED_ON])),
+         CASE WHEN s.[PARENT_SOI] IS NULL THEN 0 ELSE 1 END,
+         CONVERT(varbinary(max),CONVERT(nvarchar(max),s.[PARENT_SOI])),
+         CASE WHEN s.[PRIMARY_JOB] IS NULL THEN 0 ELSE 1 END,
+         CONVERT(varbinary(max),CONVERT(nvarchar(max),s.[PRIMARY_JOB])),
+         CASE WHEN s.[ETRAC_ECD] IS NULL THEN 0 ELSE 1 END,
+         s.[ETRAC_ECD],
+         CASE WHEN s.[ACTUAL_CLOSURE_DATE] IS NULL THEN 0 ELSE 1 END,
+         s.[ACTUAL_CLOSURE_DATE],
+         s.[LOAD_TIMESTAMP];

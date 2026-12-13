@@ -1,0 +1,1 @@
+{"columns":["CRITICAL_PROCESS_NAME","CERT_CODE","CERT_TYPE","BAC_SPEC","BAC_VERB","SNAPSHOT_TS"],"receipt":{"captured_at_utc":"2026-10-26T10:00:00Z","certified_empty":true,"dataset":"cert_course_map","row_clock_column":"SNAPSHOT_TS","source_timezone":"America/New_York"},"rows":[]}

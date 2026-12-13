@@ -1,0 +1,1 @@
+{"columns":["ACCTG_DEPT_CD","PRIMARY_TEAM","DOMINANT_SKILL","LABOR_RECORDS","LOAD_TIMESTAMP"],"receipt":{"captured_at_utc":"2026-10-26T10:00:00Z","certified_empty":true,"dataset":"dept_team_skill_ref","row_clock_column":"LOAD_TIMESTAMP","source_timezone":"America/New_York"},"rows":[]}

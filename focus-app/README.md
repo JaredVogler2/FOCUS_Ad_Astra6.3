@@ -8,6 +8,16 @@ Start with the [step-by-step scheduling plan](docs/execution/SCHEDULING_DELIVERY
 
 ![FOCUS demo landing page](evidence/03/landing.png)
 
+## Inspect the synthetic fleet
+
+After installation, run the following command from this directory. It reads the master task list and scope receipt without making a schedule or writing any records.
+
+```sh
+python -m focus.cli census --dry-run --mode fixture --scenario manufacturing_demo --cutoff 2026-10-26T10:00:00Z
+```
+
+Expect six aircraft, 19 jobs and one completed predecessor. [Source and census verification](evidence/05/REPORT.md) explains how to reproduce the SQL and JSON comparison.
+
 ## Install from this directory
 
 Use CPython 3.12. On Linux or macOS run

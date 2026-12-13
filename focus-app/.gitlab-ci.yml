@@ -29,6 +29,8 @@ schema:
   script:
     - python tools/schema_tool.py generate --check --strict
     - python tools/economics_seed.py --check
+    - python tools/write_source_queries.py --check
+    - python tools/generate_census_fixture.py --check
 
 unit_integration:
   stage: verify

@@ -20,16 +20,38 @@ from uuid import UUID
 from focus.data.catalog import Column, SqlCatalog
 from focus.data.connection import SqlConnectionFactory, SqlError, retry_sql, sql_error
 from focus.data.payloads import decode_payload, encode_payload, verify_readback
+from focus.data.source_sql import (
+    NotReadOnly,
+    SchemaDrift,
+    assert_read_only,
+    describe_result,
+    fetch_batches,
+    landing_snapshot_transaction,
+    open_source_query,
+    reference_query,
+    revision_sort_key,
+    source_sort_key,
+)
 
 __all__ = [
     "BulkResult",
+    "NotReadOnly",
+    "SchemaDrift",
     "SqlCatalog",
     "SqlConnectionFactory",
     "SqlError",
+    "assert_read_only",
     "bulk_insert",
     "decode_payload",
+    "describe_result",
     "encode_payload",
+    "fetch_batches",
+    "landing_snapshot_transaction",
+    "open_source_query",
+    "reference_query",
     "retry_sql",
+    "revision_sort_key",
+    "source_sort_key",
     "verify_readback",
 ]
 

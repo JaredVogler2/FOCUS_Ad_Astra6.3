@@ -1,0 +1,26 @@
+SELECT s.[ScopeKey] AS [ScopeKey],
+       s.[RateTableId] AS [RateTableId],
+       s.[HeadVersion] AS [HeadVersion],
+       s.[RateTableKey] AS [RateTableKey],
+       s.[FileSha] AS [FileSha],
+       s.[EffectiveFromUtc] AS [EffectiveFromUtc],
+       s.[OperatorName] AS [OperatorName],
+       s.[MinorModel] AS [MinorModel],
+       s.[MinorModelText] AS [MinorModelText],
+       s.[DailyRateText] AS [DailyRateText],
+       s.[DailyRate] AS [DailyRate],
+       s.[SourceRowOrdinal] AS [SourceRowOrdinal]
+FROM [focus].[vActiveEconomicRate] AS s
+WHERE s.[ScopeKey] = @ScopeKey AND CONVERT(varbinary(max),s.[ScopeKey]) = CONVERT(varbinary(max),CONVERT(nvarchar(max),@ScopeKey))
+ORDER BY CONVERT(varbinary(max),CONVERT(nvarchar(max),s.[OperatorName])),
+         s.[MinorModel],
+         CONVERT(varbinary(max),CONVERT(nvarchar(max),s.[ScopeKey])),
+         CONVERT(varbinary(max),CONVERT(nvarchar(max),s.[RateTableId])),
+         s.[HeadVersion],
+         CONVERT(varbinary(max),CONVERT(nvarchar(max),s.[RateTableKey])),
+         CONVERT(varbinary(max),CONVERT(nvarchar(max),s.[FileSha])),
+         s.[EffectiveFromUtc],
+         CONVERT(varbinary(max),CONVERT(nvarchar(max),s.[MinorModelText])),
+         CONVERT(varbinary(max),CONVERT(nvarchar(max),s.[DailyRateText])),
+         s.[DailyRate],
+         s.[SourceRowOrdinal];

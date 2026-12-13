@@ -26,8 +26,10 @@ def _check(condition: bool) -> None:
         raise SqlError("SCHEMA_DRIFT")
 
 
-def _valid_type(sql_type: str) -> bool:
-    """Permit only SQL Server types suitable for the application bulk paths."""
+def _valid_type(sql_type: str, *, source: bool = False) -> bool:
+    """The read-only catalog includes legacy timestamps excluded from bulk writes."""
+    if source and (sql_type == "datetime" or re.fullmatch(r"datetimeoffset\([0-7]\)", sql_type)):
+        return True
     if sql_type in {"bit", "tinyint", "smallint", "int", "bigint", "date", "uniqueidentifier"}:
         return True
     if re.fullmatch(r"datetime2\([0-7]\)", sql_type):
@@ -50,7 +52,10 @@ class Column:
 
     def __post_init__(self) -> None:
         _check(type(self.name) is str and bool(_NAME.fullmatch(self.name)))
-        _check(type(self.sql_type) is str and _valid_type(self.sql_type))
+        _check(
+            type(self.sql_type) is str
+            and _valid_type(self.sql_type, source=isinstance(self, SourceColumn))
+        )
         _check(type(self.nullable) is bool and type(self.has_default) is bool)
 
     @property
@@ -58,7 +63,22 @@ class Column:
         return f"[{self.name}]"
 
 
+class SourceColumn(Column):
+    """Physical input metadata, including legacy datetime and offset types."""
+
+    __slots__ = ()
+
+
+def source_columns(raw_columns: list) -> tuple[Column, ...]:
+    return tuple(_columns(raw_columns, source=True).values())
+
+
 def _bulk_targets(raw_columns: list) -> Mapping[str, Column]:
+    return _columns(raw_columns, source=False)
+
+
+def _columns(raw_columns: list, *, source: bool) -> Mapping[str, Column]:
+    column_type = SourceColumn if source else Column
     columns = {}
     seen = set()
     for raw in raw_columns:
@@ -71,10 +91,12 @@ def _bulk_targets(raw_columns: list) -> Mapping[str, Column]:
         match = _COLUMN.fullmatch(declaration)
         if not match:
             raise SqlError("SCHEMA_DRIFT")
-        column = Column(match["name"], match["type"], match["null"] == "NULL", bool(match["default"]))
+        column = column_type(
+            match["name"], match["type"], match["null"] == "NULL", bool(match["default"])
+        )
         _check(column.name.lower() not in seen)
         seen.add(column.name.lower())
-        if not match["identity"]:
+        if source or not match["identity"]:
             columns[column.name] = column
     _check(bool(columns))
     return MappingProxyType(columns)
