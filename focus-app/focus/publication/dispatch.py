@@ -576,7 +576,11 @@ def _dispatch(services, plan_id, assignments, teams):
         for r in ranked_actions(plan_id, team, shift, facts)
         if r.assignment_id in authorized
     }
-    return tuple(_record(services, store, head, source, facts, ranked[key]) for key in assignments)
+    checks = tuple(_record(services, store, head, source, facts, ranked[key]) for key in assignments)
+    from focus.performance.amendments import dispatch_proposals
+
+    dispatch_proposals(services, facts, head, source)
+    return checks
 
 
 def dispatch_check(services, plan_id: str, assignment_id: str) -> DispatchCheck:

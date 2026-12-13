@@ -1423,7 +1423,7 @@ class Pipelines:
         if isinstance(self.store, FixtureStore):
             return tuple(
                 event
-                for event in self.outbox(scope)
+                for event in self._outbox(scope, pending_only=False, include_observations=False)
                 if event.key.startswith(f"pipeline:{pipeline_id}:")
             )
         with self._transaction(scope) as tx:
@@ -1438,6 +1438,9 @@ class Pipelines:
             )
 
     def outbox(self, scope: str, *, pending_only: bool = False) -> tuple[OutboxEvent, ...]:
+        return self._outbox(scope, pending_only=pending_only, include_observations=True)
+
+    def _outbox(self, scope, *, pending_only, include_observations):
         with self._read(scope) as tx:
             if isinstance(self.store, SqlStore):
                 query = (
@@ -1450,6 +1453,10 @@ class Pipelines:
                 rows = tx.fetchall()
             else:
                 pairs = sorted(tx.get("outbox", {}).items(), key=lambda kv: kv[1]["ordinal"])
+                if include_observations:
+                    # Observation receipts and their events commit under one HEAD.
+                    events = self.store.get("observations:" + scope).get("outbox", {})
+                    pairs.extend(sorted(events.items(), key=lambda kv: kv[1]["ordinal"]))
                 rows = [
                     (k, v["topic"], v["payload"], v["sha"], v["delivered_at"], v["delivered_by"])
                     for k, v in pairs
@@ -1464,7 +1471,12 @@ class Pipelines:
         _text(key, 256)
         _text(dispatcher, 128)
         at = as_utc(at)
-        with self._transaction(scope) as tx:
+        if isinstance(self.store, FixtureStore) and key.startswith("observations:"):
+            _text(scope, 128, unicode=True)
+            transaction = self.store.transaction("observations:" + scope)
+        else:
+            transaction = self._transaction(scope)
+        with transaction as tx:
             if isinstance(self.store, SqlStore):
                 table = self.store.resolve("focus.Outbox")
                 # The append-only trigger treats an UPDATE affecting zero rows

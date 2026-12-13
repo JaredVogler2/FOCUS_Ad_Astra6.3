@@ -71,7 +71,11 @@ def check(directory):
     call("pipeline", "--key", second, "--part", "evaluate", "--role", "gridiron", role="gridiron")
     evaluation = call("pipeline", "--key", second, "--status")
     assert evaluation["state"] == "completed"
-    assert evaluation["evaluation"]["unknown"] == 5 and evaluation["evaluation"]["evaluated"] == 0
+    # Stage 21 installed all eight observation feeds. At 10:00 the
+    # manufacturing fixture contains no actual rows visible yet.
+    assert evaluation["evaluation"]["unknown"] == 0
+    assert evaluation["evaluation"]["evaluated"] == 0
+    assert evaluation["evaluation"]["status"] == "UNKNOWN"
     assert call("pipeline", "--key", key, "--status") == status
     return {
         "roles": {

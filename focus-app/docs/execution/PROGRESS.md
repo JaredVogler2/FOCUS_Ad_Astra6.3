@@ -16,9 +16,13 @@ The post-review instruction to incorporate the findings is recorded in [A-13 to 
 See the [build plan](BUILD_PLAN.md) and [application setup](../../README.md).
 Read earlier statements about the pause and absence of code as the history of stage 00.
 
-### Stage 21 next on December 13
+### Stage 22 next on December 13
 
-Build [observations and excusals](../../../prompts/21_OBSERVATIONS_AND_EXCUSALS.md) with [reviewed corrections](spec_conflicts/corrections/prompts_21_OBSERVATIONS_AND_EXCUSALS_md.md). Separate intraday evidence from the frozen pre-shift schedule. Retain unknowns, same-aircraft predecessor references and each claim's reviewer history.
+Build [team-shift scoring and rollups](../../../prompts/22_SCORING_AND_ROLLUPS.md) with [reviewed corrections](spec_conflicts/corrections/prompts_22_SCORING_AND_ROLLUPS_md.md). Reuse exact components for all periods and keep coverage, exclusions, unscored shifts and pending claims visible. Continue testing compact fleet admission and publication.
+
+### Stage 21 fixture verified on December 13
+
+[Three observation cuts](../../evidence/21/REPORT.md) reconciled 15 rows across eight feeds on one pre-shift plan. Nine rows were already known, five were new and one invalid report was quarantined. Two units earned 242 standard person-minutes. One independently reviewed miss was excused. Six submitted claims remain for review. [Shift evidence](dashboard/README.md) displays this archive by team. The SQL comparison holds planning time fixed at 09:40 UTC. Using 10:00 in the separate file demo changes whether one amendment is eligible. Coverage and clock rules remain independent of the pre-shift schedule. Live producers (OD-15), reviewer mapping (OD-17) and production load checks remain open.
 
 ### Stage 20 fixture verified on December 13
 

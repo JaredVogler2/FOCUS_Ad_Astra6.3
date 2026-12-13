@@ -185,6 +185,33 @@ def _header_identity(settings: Settings, user: str, groups: tuple[str, ...]) -> 
     return Identity(subject, groups, frozenset(grants), scope, False, provider)
 
 
+def reviewer_authorized(identity: Identity, settings: Settings, grading) -> bool:
+    """OD-17 requires a named mapping and an explicit reviewer grant in live mode."""
+    if not identity.authenticated or "excusal_decider" not in identity.grants:
+        return False
+    if identity.demo:
+        return (
+            settings.mode == grading.mode == "fixture"
+            and settings.identity_provider == "fixture"
+            and DEMO_PERSONAS.get(identity.persona) == identity
+        )
+    provider = settings.identity_provider
+    if provider not in ("posit_connect", "trusted_header") or identity.provider != provider:
+        return False
+    if settings.mode != grading.mode or (
+        settings.mode != "fixture" and not grading.raw("disruption.reviewer_identity_mapping").value
+    ):
+        return False
+    # An organization-wide default role is never reviewer authorization.
+    rules = settings.grants_json
+    user = identity.subject.partition(":")[2]
+    explicit = [
+        *(rules["groups"].get(group, ()) for group in identity.groups),
+        *(rules["subjects"].get(key, ()) for key in (identity.subject, user)),
+    ]
+    return any("excusal_decider" in grants for grants in explicit)
+
+
 def resolve_identity(request: Request, settings: Settings) -> Identity:
     """Resolve trusted credentials independently of request path, arguments and body."""
     provider = settings.identity_provider

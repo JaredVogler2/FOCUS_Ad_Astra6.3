@@ -97,6 +97,12 @@ def _dispatch(services, run):
     return worker_dispatch_check(services, run)
 
 
+def _observation(services, run):
+    from focus.performance.commands import execute
+
+    return execute(services, run)
+
+
 def _rebuild(services, run):
     from focus.publication.projections import worker_rebuild
 
@@ -114,10 +120,10 @@ KINDS = MappingProxyType(
         "rebuild_projection": WorkerKind("signer", _rebuild),
         "ie_review": WorkerKind("app"),
         "explanation": WorkerKind("app"),
-        "amendment": WorkerKind("evaluator"),
-        "disruption_claim": WorkerKind("evaluator"),
-        "excusal_decision": WorkerKind("evaluator"),
-        "reported_observation": WorkerKind("evaluator"),
+        "amendment": WorkerKind("evaluator", _observation),
+        "disruption_claim": WorkerKind("evaluator", _observation),
+        "excusal_decision": WorkerKind("evaluator", _observation),
+        "reported_observation": WorkerKind("evaluator", _observation),
         "gridiron_rebuild_week": WorkerKind("gridiron"),
     }
 )

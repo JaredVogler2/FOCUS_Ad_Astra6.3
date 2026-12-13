@@ -12,7 +12,7 @@ See [independent validation](evidence/18/REPORT.md) and the [50-aircraft staffin
 
 ## Run a complete synthetic pre-shift cycle
 
-After [installation](#install-from-this-directory), run these commands from `focus-app`. The first exercise uses an isolated temporary runtime, separate role processes, a deliberately early signing attempt and an idempotent retry. It checks the executable and forecast publications, frozen evidence, reports and missing observation data.
+After [installation](#install-from-this-directory), run these commands from `focus-app`. The first exercise uses an isolated temporary runtime, separate role processes, a deliberately early signing attempt and an idempotent retry. It checks the executable and forecast publications, frozen evidence, reports and eight observation feeds before any events arrive.
 
 ```sh
 python -m evidence.20.replay --out /tmp/focus-cycle
@@ -33,6 +33,21 @@ python -m focus.cli status
 The `all` driver is local to synthetic file storage. It runs children with a restricted set of settings and no SQL or signing credentials. The short example disables neighborhood search. Omit the two tuning flags for the demonstration policy. Reported costs are forecasts. Verify the actual job again immediately before dispatch.
 
 See the [pipeline report](evidence/20/REPORT.md) for the clocks and failure cases and [operations guide](ops/schedules.md) for GitLab, individual roles and recovery. Live schedules are disabled. The fixture clock is fixed in the CLI. Use the recorded process measurements to assess run time.
+
+## Compare a shift with the plan crews received
+
+Run `python -m evidence.21.replay --out /tmp/focus-observations` for the [complete example](evidence/21/REPORT.md). It creates a fresh file runtime and checks three successive observation cuts without running the scheduler again. In the temporary runtime from the pre-shift example above, inspect an individual team with these commands.
+
+```sh
+export FOCUS_ROLE=evaluator
+scope='SITE=DEMO;PROGRAM=787'
+python -m focus.cli collect-observations --scope "$scope" --mode fixture --as-of 2026-10-26T20:00:00Z
+python -m focus.cli plan-of-record --scope "$scope" --team PROD-A --shift-id DEMO:2026-10-26:S1
+python -m focus.cli review-queue --scope "$scope" --limit 20
+unset FOCUS_ROLE
+```
+
+The [dashboard preview](docs/execution/dashboard/README.md) includes a **Shift evidence** screen for the archived results. The first team started with 550 standard person-minutes. One approved addition raised the workload to 730. Verified work earned 240 and an independent decision excused a separate 240. The original plan stays unchanged.
 
 ## Inspect the synthetic fleet
 

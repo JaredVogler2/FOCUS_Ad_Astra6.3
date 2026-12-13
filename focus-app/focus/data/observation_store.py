@@ -7,29 +7,43 @@ interruption before the head moves and are safe to submit again on recovery.
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass, replace
-from datetime import UTC, datetime
-from typing import Literal, NamedTuple, Protocol
+from dataclasses import dataclass
+from datetime import datetime
+from typing import TYPE_CHECKING, NamedTuple, Protocol
 
-from focus.codec import Record, canonical_bytes, decode_canonical, require_hashes, strict_loads
-from focus.contracts.events import LifecycleEvent
+from focus.codec import canonical_bytes, strict_loads
+from focus.contracts.events import (
+    _FEEDS,
+    ActualIntervalFact,
+    AttendanceEvidenceFact,
+    DefectEvidenceFact,
+    DisruptionClaim,
+    ExcusalDecision,
+    FeedReceipt,
+    GoalAmendmentFact,
+    HoldingEvidenceFact,
+    LifecycleEvent,
+    ObservationRun,
+    QuarantineRow,
+)
 from focus.data.fixture_store import FixtureStore
-from focus.data.payloads import decode_base64
 from focus.data.sql import SqlError, decode_payload, encode_payload
 from focus.data.sql_store import SqlStore, require_exact_scope
 from focus.ids import digest_id, require_id
 from focus.timebase import as_utc
 
-_REQUIRED = frozenset(
-    (
-        "lifecycle_events",
-        "actual_intervals",
-        "goal_amendments",
-        "disruption_claims",
-        "excusal_decisions",
-    )
-)
-_FEEDS = _REQUIRED | {"defect_evidence", "attendance_evidence", "holding_evidence"}
+__all__ = [
+    "EventBatch",
+    "FeedReceipt",
+    "ObservationHistory",
+    "ObservationRepository",
+    "ObservationRun",
+    "Observations",
+    "QuarantineRow",
+]
+
+if TYPE_CHECKING:
+    from focus.contracts.sequence import SequenceViolation
 
 
 def _stamp(dt: datetime) -> str:
@@ -47,98 +61,44 @@ def _text(value: str, width: int, *, ascii_only: bool = False) -> None:
 
 
 @dataclass(frozen=True, slots=True)
-class FeedReceipt(Record):
-    feed: str
-    status: Literal["ROWS", "CERTIFIED_EMPTY", "EMPTY_UNCERTIFIED", "FAILED", "NOT_PROBED"]
-    complete: bool
-    rows_seen: int
-    admitted: int
-    duplicates: int
-    quarantined: int
-    covered_through_utc: datetime | None
-    content_sha: str
-    reason: str | None = None
-
-    @property
-    def required(self) -> bool:
-        return self.feed in _REQUIRED
-
-    def __post_init__(self):
-        Record.__post_init__(self)
-        require_hashes(self.content_sha)
-        if (
-            self.feed not in _FEEDS
-            or not 0 <= self.rows_seen < 2**31
-            or min(self.admitted, self.duplicates, self.quarantined) < 0
-            or self.admitted + self.duplicates + self.quarantined > self.rows_seen
-            or (self.status in ("ROWS", "CERTIFIED_EMPTY") and not self.complete)
-        ):
-            raise SqlError("INVALID_FEED_RECEIPT")
-        if self.reason is not None:
-            _text(self.reason, 400)
-
-
-@dataclass(frozen=True, slots=True)
-class QuarantineRow(Record):
-    feed: str
-    source_key: str
-    source_revision: str
-    code: str
-    detail: str
-
-    def __post_init__(self):
-        Record.__post_init__(self)
-        if self.feed not in _FEEDS:
-            raise SqlError("INVALID_OBSERVATION_FEED")
-        _text(self.source_key, 160)
-        _text(self.source_revision, 64)
-        _text(self.code, 48, ascii_only=True)
-        _text(self.detail, 400)
-
-
-@dataclass(frozen=True, slots=True)
-class ObservationRun(Record):
-    scope: str
-    as_of: datetime
-    mode: Literal["FIXTURE", "LIVE"]
-    receipts: tuple[FeedReceipt, ...]
-    quarantine: tuple[QuarantineRow, ...] = ()
-    graph_snapshot_id: str | None = None
-
-    @property
-    def id(self) -> str:
-        return digest_id("OBR", (self.scope, self.as_of, self.mode))
-
-    def __post_init__(self):
-        Record.__post_init__(self)
-        _text(self.scope, 128)
-        if self.graph_snapshot_id is not None:
-            require_id(self.graph_snapshot_id, "SNP")
-        if len({r.feed for r in self.receipts}) != len(self.receipts):
-            raise SqlError("RECEIPTS_INCOMPLETE", 51504)
-        if len({(q.feed, q.source_key, q.source_revision, q.code) for q in self.quarantine}) != len(
-            self.quarantine
-        ):
-            raise SqlError("DUPLICATE_QUARANTINE_KEY")
-        # The head's canonical payload and its coverage rows agree even when
-        # an upstream receipt claims a watermark later than this collection.
-        capped = tuple(
-            replace(r, covered_through_utc=self.as_of)
-            if r.covered_through_utc and r.covered_through_utc > self.as_of
-            else r
-            for r in self.receipts
-        )
-        object.__setattr__(self, "receipts", capped)
+class ObservationHistory:
+    events: tuple[LifecycleEvent, ...] = ()
+    intervals: tuple[ActualIntervalFact, ...] = ()
+    defects: tuple[DefectEvidenceFact, ...] = ()
+    attendance: tuple[AttendanceEvidenceFact, ...] = ()
+    holdings: tuple[HoldingEvidenceFact, ...] = ()
+    amendments: tuple[GoalAmendmentFact, ...] = ()
+    claims: tuple[DisruptionClaim, ...] = ()
+    decisions: tuple[ExcusalDecision, ...] = ()
+    violations: tuple[SequenceViolation, ...] = ()
 
 
 class EventBatch(NamedTuple):
     offered: int
     inserted: int
     duplicates: int
-    conflicts: tuple[tuple[str, str, str], ...]  # dedupe key, existing sha, offered sha
+    conflicts: tuple[
+        tuple[str, str, str], ...
+    ]  # dedupe key (legacy append_events) or fact ID, existing sha, offered sha
 
 
 class ObservationRepository(Protocol):
+    def history(
+        self, scope: str, as_of: datetime, *, after: datetime | None = None, areas=None
+    ) -> ObservationHistory: ...
+    def append(self, scope: str, facts, *, goal=None, expected_version=None) -> EventBatch: ...
+    def review_queue(
+        self, scope: str, as_of: datetime | None = None
+    ) -> tuple[DisruptionClaim, ...]: ...
+
+    def reports(self, scope: str, as_of: datetime) -> tuple[LifecycleEvent, ...]: ...
+    def coverage(self, scope: str) -> dict[str, bool]: ...
+    def review_page(
+        self, scope: str, as_of: datetime | None = None, *, limit: int = 100
+    ) -> tuple[tuple[DisruptionClaim, ...], int]: ...
+    def reports_page(
+        self, scope: str, as_of: datetime, *, limit: int = 100
+    ) -> tuple[tuple[LifecycleEvent, ...], int]: ...
     def record_observation_run(
         self, run: ObservationRun, expected_version: int, now: datetime
     ) -> tuple[bool, int]: ...
@@ -168,14 +128,15 @@ def _event_row(scope: str, key: str, event: LifecycleEvent) -> dict:
     del body["ingested_at"]
     payload = encode_payload(body)
     work = event.work
+    job = work.job if work else event.job
     return {
         "event_id": event.id,
         "dedupe_key": key,
         "feed": event.feed,
         "origin": event.origin,
         "event_type": event.kind,
-        "line_number": work.job.line if work else None,
-        "job_id": work.job.id if work else None,
+        "line_number": job.line if job else None,
+        "job_id": job.id if job else None,
         "phase_id": work.id if work else None,
         "person_id": event.person.id if event.person else None,
         "verified": event.verified,
@@ -225,6 +186,49 @@ class Observations:
     def __init__(self, store: FixtureStore | SqlStore):
         self.store = store
 
+    def history(
+        self, scope: str, as_of: datetime, *, after: datetime | None = None, areas=None
+    ) -> ObservationHistory:
+        from focus.data.sql_observations import history
+
+        return history(self.store, scope, as_of, after=after, select=areas)
+
+    def append(self, scope: str, facts, *, goal=None, expected_version=None) -> EventBatch:
+        """Append one fact type. Conflicts identify fact IDs, never row offsets."""
+        from focus.data.sql_observations import append
+
+        return append(self, scope, facts, goal, expected_version)
+
+    def review_queue(self, scope: str, as_of: datetime | None = None) -> tuple[DisruptionClaim, ...]:
+        from focus.data.sql_observations import review_queue
+
+        return review_queue(self.store, scope, as_of)
+
+    def reports(self, scope: str, as_of: datetime) -> tuple[LifecycleEvent, ...]:
+        """Only floor-reported blockers. These are not verified completion records."""
+        from focus.data.sql_observations import history
+
+        return history(self.store, scope, as_of, select=("events",), blockers=True).events
+
+    def review_page(
+        self, scope: str, as_of: datetime | None = None, *, limit: int = 100
+    ) -> tuple[tuple[DisruptionClaim, ...], int]:
+        from focus.data.sql_observations import queue_page
+
+        return queue_page(self, scope, as_of, limit, reports=False)
+
+    def reports_page(
+        self, scope: str, as_of: datetime, *, limit: int = 100
+    ) -> tuple[tuple[LifecycleEvent, ...], int]:
+        from focus.data.sql_observations import queue_page
+
+        return queue_page(self, scope, as_of, limit, reports=True)
+
+    def coverage(self, scope: str):
+        from focus.data.sql_observations import coverage
+
+        return coverage(self, scope)
+
     def record_observation_run(
         self, run: ObservationRun, expected_version: int, now: datetime
     ) -> tuple[bool, int]:
@@ -235,6 +239,9 @@ class Observations:
         payload = encode_payload(run)
         store = self.store
         snapshot = run.graph_snapshot_id
+        key = "observations:" + run.id
+        message = {"observation_run_id": run.id, "as_of": run.as_of, "content_sha": payload.content_sha}
+        topic = "observations.collected"
         if isinstance(store, SqlStore):
             proc = store.resolve("focus.usp_RecordObservationRun")
             receipts = strict_loads(canonical_bytes(run.receipts))
@@ -252,6 +259,16 @@ class Observations:
                     if cur.fetchone() != (run.scope,):
                         raise SqlError("ARTIFACT_LINEAGE_MISMATCH")
                 require_exact_scope(cur, store, "focus.ObservationHead", run.scope)
+                # Enqueue on the same outer transaction. A failed receipt or CAS
+                # rolls back this row as well. The head remains the last write.
+                event = encode_payload(message)
+                table = store.resolve("focus.Outbox")
+                cur.execute(
+                    f"INSERT {table}(ScopeKey,DedupeKey,Topic,ContentSha,Payload) "
+                    "SELECT %s,%s,%s,%s,%s WHERE NOT EXISTS "
+                    f"(SELECT 1 FROM {table} WITH (UPDLOCK,HOLDLOCK) WHERE ScopeKey=%s AND DedupeKey=%s)",
+                    (run.scope, key, topic, event.content_sha, bytearray(event.raw), run.scope, key),
+                )
                 cur.execute(
                     f"EXEC {proc} %s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s",
                     (
@@ -290,6 +307,9 @@ class Observations:
                 "as_of": _stamp(run.as_of),
                 "created": stamp,
             }
+            from focus.data.runtime_store import _fixture_event
+
+            _fixture_event(doc, key, topic, message)
             doc["head"] = [version + 1, run.id]
             return False, version + 1
 
@@ -338,13 +358,16 @@ class Observations:
     def append_events(self, scope: str, events: Mapping[str, LifecycleEvent]) -> EventBatch:
         _text(scope, 128)
         rows = [_event_row(scope, key, event) for key, event in events.items()]
+        return self._append_event_rows(scope, rows)
+
+    def _append_event_rows(self, scope, rows):
         store = self.store
         if isinstance(store, SqlStore):
             proc = store.resolve("focus.usp_AppendEvents")
             with store.transaction() as cur:
                 # The self-referencing FK alone does not enforce scope.
-                parents = {e.supersedes for e in events.values() if e.supersedes} - {
-                    e.id for e in events.values()
+                parents = {r["supersedes_event_id"] for r in rows if r["supersedes_event_id"]} - {
+                    r["event_id"] for r in rows
                 }
                 if parents:
                     table = store.resolve("focus.Event")
@@ -359,7 +382,9 @@ class Observations:
                     )
                     if cur.fetchone() != (len(parents),):
                         raise SqlError("SUPERSEDED_EVENT_NOT_FOUND", 51506)
-                require_exact_scope(cur, store, "focus.Event", scope, dedupe_keys=tuple(events))
+                require_exact_scope(
+                    cur, store, "focus.Event", scope, dedupe_keys=tuple(r["dedupe_key"] for r in rows)
+                )
                 cur.execute(f"EXEC {proc} %s,%s", (scope, canonical_bytes(rows).decode()))
                 offered, inserted, duplicates, count = cur.fetchone()
                 conflicts = []
@@ -375,31 +400,6 @@ class Observations:
         self, scope: str, as_of: datetime, *, after: datetime | None = None
     ) -> tuple[LifecycleEvent, ...]:
         """Read immutable facts known by as_of, optionally since an earlier collection."""
-        through = _stamp(as_of)
-        since = _stamp(after) if after is not None else None
-        store = self.store
-        if isinstance(store, SqlStore):
-            table = store.resolve("focus.Event")
-            with store.transaction() as cur:
-                clause = " AND IngestedAtUtc>%s" if since else ""
-                args = (scope, bytearray(scope.encode("utf-16le")), through)
-                cur.execute(
-                    f"SELECT Payload,ContentSha,CONVERT(varchar(27),IngestedAtUtc,126) FROM {table} "
-                    "WHERE ScopeKey=%s AND CONVERT(varbinary(256),ScopeKey)=%s "
-                    "AND IngestedAtUtc<=%s AND DedupeKey NOT LIKE 'commitment:%%'" + clause,
-                    (*args, since) if since else args,
-                )
-                rows = cur.fetchall()
-        else:
-            rows = []
-            for r in store.get("observations:" + scope).get("events", {}).values():
-                stamp = r["ingested_at_utc"]
-                if stamp <= through and (not since or stamp > since):
-                    raw = decode_base64(r["payload_b64"], r["content_sha"], max_bytes=2**31 - 1)
-                    rows.append((raw, r["content_sha"], stamp))
-        result = []
-        for raw, sha, stamp in rows:
-            body = dict(decode_payload(raw, sha))
-            body["ingested_at"] = datetime.fromisoformat(stamp).replace(tzinfo=UTC)
-            result.append(decode_canonical(canonical_bytes(body), LifecycleEvent))
-        return tuple(sorted(result, key=lambda e: (e.ingested_at, e.id)))
+        from focus.data.sql_observations import history
+
+        return history(self.store, scope, as_of, after=after, select=("events",)).events

@@ -1,0 +1,226 @@
+{
+  "address_space_bytes": 990000000,
+  "aircraft": 1,
+  "backend": "fixture",
+  "cut_utc": "2026-10-26T09:40:00Z",
+  "ledger": {
+    "decoder_passes": [
+      {
+        "bookings": 1208,
+        "largest_tuple": 11,
+        "live_duties": 2130,
+        "person_shifts": 512,
+        "tuple_bytes": 122560,
+        "tuple_references": 6850
+      },
+      {
+        "bookings": 1208,
+        "largest_tuple": 11,
+        "live_duties": 2086,
+        "person_shifts": 489,
+        "tuple_bytes": 122544,
+        "tuple_references": 6848
+      }
+    ],
+    "jobs": 1200,
+    "one_minute_bookings": [
+      {
+        "bookings": 50,
+        "largest_tuple": 50,
+        "live_duties": 50,
+        "person_shifts": 1,
+        "tuple_bytes": 12200,
+        "tuple_references": 1275
+      },
+      {
+        "bookings": 100,
+        "largest_tuple": 100,
+        "live_duties": 100,
+        "person_shifts": 1,
+        "tuple_bytes": 44400,
+        "tuple_references": 5050
+      },
+      {
+        "bookings": 200,
+        "largest_tuple": 200,
+        "live_duties": 200,
+        "person_shifts": 1,
+        "tuple_bytes": 168800,
+        "tuple_references": 20100
+      },
+      {
+        "bookings": 400,
+        "largest_tuple": 400,
+        "live_duties": 400,
+        "person_shifts": 1,
+        "tuple_bytes": 657600,
+        "tuple_references": 80200
+      }
+    ]
+  },
+  "max_moves": 0,
+  "measurements": [
+    {
+      "assignment_segments": 378,
+      "baseline": 180,
+      "dispositions": {
+        "SCHEDULED": 300
+      },
+      "jobs": 300,
+      "rework": 120,
+      "steps": {
+        "acquire_admit": {
+          "cpu_s": 4.2445,
+          "inclusive_samples": {
+            "admission": 77,
+            "candidate_projection": 0,
+            "codec": 578,
+            "crew_selection": 0,
+            "decoder": 0,
+            "fixture_store": 279,
+            "persist_candidates": 0,
+            "projection_manifest": 169,
+            "snapshot_read_and_rebuild": 0,
+            "snapshot_validation": 101
+          },
+          "peak_kib": 120460,
+          "samples": 983,
+          "wall_s": 4.5678
+        },
+        "schedule_executable": {
+          "cpu_s": 3.7639,
+          "inclusive_samples": {
+            "admission": 75,
+            "candidate_projection": 94,
+            "codec": 522,
+            "crew_selection": 55,
+            "decoder": 108,
+            "fixture_store": 260,
+            "persist_candidates": 235,
+            "projection_manifest": 0,
+            "snapshot_read_and_rebuild": 322,
+            "snapshot_validation": 92
+          },
+          "peak_kib": 130620,
+          "samples": 839,
+          "wall_s": 3.8845
+        }
+      },
+      "validation": {
+        "required_skips": 0,
+        "valid": true,
+        "violations": 0
+      }
+    },
+    {
+      "assignment_segments": 1518,
+      "baseline": 720,
+      "dispositions": {
+        "SCHEDULED": 1200
+      },
+      "jobs": 1200,
+      "rework": 480,
+      "steps": {
+        "acquire_admit": {
+          "cpu_s": 8.9305,
+          "inclusive_samples": {
+            "admission": 230,
+            "candidate_projection": 0,
+            "codec": 1162,
+            "crew_selection": 0,
+            "decoder": 0,
+            "fixture_store": 371,
+            "persist_candidates": 0,
+            "projection_manifest": 316,
+            "snapshot_read_and_rebuild": 0,
+            "snapshot_validation": 338
+          },
+          "peak_kib": 196096,
+          "samples": 1959,
+          "wall_s": 9.2938
+        },
+        "schedule_executable": {
+          "cpu_s": 11.1651,
+          "inclusive_samples": {
+            "admission": 209,
+            "candidate_projection": 397,
+            "codec": 1373,
+            "crew_selection": 260,
+            "decoder": 442,
+            "fixture_store": 481,
+            "persist_candidates": 430,
+            "projection_manifest": 0,
+            "snapshot_read_and_rebuild": 807,
+            "snapshot_validation": 234
+          },
+          "peak_kib": 219464,
+          "samples": 2385,
+          "wall_s": 11.3897
+        }
+      },
+      "validation": {
+        "required_skips": 0,
+        "valid": true,
+        "violations": 0
+      }
+    },
+    {
+      "assignment_segments": 2995,
+      "baseline": 1440,
+      "dispositions": {
+        "SCHEDULED": 2400
+      },
+      "jobs": 2400,
+      "rework": 960,
+      "steps": {
+        "acquire_admit": {
+          "cpu_s": 14.9636,
+          "inclusive_samples": {
+            "admission": 432,
+            "candidate_projection": 0,
+            "codec": 1925,
+            "crew_selection": 0,
+            "decoder": 0,
+            "fixture_store": 567,
+            "persist_candidates": 0,
+            "projection_manifest": 559,
+            "snapshot_read_and_rebuild": 0,
+            "snapshot_validation": 500
+          },
+          "peak_kib": 304712,
+          "samples": 3225,
+          "wall_s": 15.4646
+        },
+        "schedule_executable": {
+          "cpu_s": 27.5009,
+          "inclusive_samples": {
+            "admission": 429,
+            "candidate_projection": 1065,
+            "codec": 3043,
+            "crew_selection": 711,
+            "decoder": 1238,
+            "fixture_store": 837,
+            "persist_candidates": 688,
+            "projection_manifest": 0,
+            "snapshot_read_and_rebuild": 1743,
+            "snapshot_validation": 418
+          },
+          "peak_kib": 364460,
+          "samples": 5630,
+          "wall_s": 27.9742
+        }
+      },
+      "validation": {
+        "required_skips": 0,
+        "valid": true,
+        "violations": 0
+      }
+    }
+  ],
+  "network": "interwoven",
+  "nice_increment": 10,
+  "open_rework_percent": 100,
+  "requested_cpu_sample_interval_ms": 2,
+  "solver_enabled": false,
+  "synthetic": true
+}

@@ -4,13 +4,71 @@ import argparse
 import json
 import shutil
 import statistics
+from collections import Counter
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
 
 HERE = Path(__file__).resolve().parent
-SOURCE = (HERE / "index.html").read_text(encoding="utf-8")
+HTML = HERE / "index.html"
+OBSERVATION = HERE.parents[2] / "evidence/21/observation.json"
 WEEK = ["86.0%", "99,540 min", "85,575 min", "13,965 min"]
+
+
+def observation_archive():
+    """This archived example has no pending or unknown units at the cutoff."""
+    record = json.loads(OBSERVATION.read_text(encoding="utf-8"))
+    assert record["as_of"] == "2026-10-26T20:00:00Z"
+    assert record["shift"] == "DEMO:2026-10-26:S1"
+    assert record["feeds"] == 8
+    assert record["rows"] == record["admitted"] + record["quarantined"]
+    assert record["admitted"] == record["new_rows"] + record["duplicates"]
+    assert [r["team"] for r in record["teams"]] == ["PROD-A", "PROD-B", "QA"]
+    for row in record["teams"]:
+        assert row["pending_units"] == 0
+        assert row["original_units"] + row["added_units"] == row["earned_units"] + row["missed_units"]
+        assert row["excused_units"] <= row["missed_units"]
+        assert (
+            row["excused_minutes"] + row["earned_minutes"]
+            <= row["original_minutes"] + row["added_minutes"]
+        )
+    # Retain only aggregate routing. No subject, goal or claim identifiers.
+    review = json.loads(OBSERVATION.with_name("review.json").read_text(encoding="utf-8"))
+    assert review["status"] == "ok" and not review["truncated"]
+    assert review["scope"] == "SITE=DEMO;PROGRAM=787"
+    assert len(review["claims"]) == review["counts"]["claims"] == 6
+    counts = Counter()
+    for claim in review["claims"]:
+        assert claim["team"] in {"PROD-A", "PROD-B", "QA"}
+        route = {"CROSS_TEAM_PREDECESSOR": "IE", "SKILL_SHORTAGE": "manager"}[claim["cause"]]
+        assert claim["routes"] == [route]
+        counts[claim["team"], claim["cause"], route] += 1
+    return {
+        **record,
+        "review": [
+            {"team": team, "cause": cause, "route": route, "claims": n}
+            for (team, cause, route), n in sorted(counts.items())
+        ],
+    }
+
+
+def embed_observation():
+    """Refresh only the inert copy. Escape markup even inside the JSON script."""
+    if not __debug__:
+        raise ValueError("Evidence checks require assertions")
+    current = HTML.read_bytes()
+    marker = b'<script type="application/json" id="observation-data">'
+    assert current.count(marker) == 1
+    prefix, body = current.split(marker)
+    old, suffix = body.split(b"</script>", 1)
+    json.loads(old)
+    data = json.dumps(observation_archive(), ensure_ascii=True, allow_nan=False, separators=(",", ":"))
+    safe = data.replace("<", r"\u003c").replace(">", r"\u003e").replace("&", r"\u0026")
+    updated = prefix + marker + safe.encode("ascii") + b"</script>" + suffix
+    if updated != current:
+        if HTML.read_bytes() != current:
+            raise ValueError("Dashboard changed during generation. Retry on the latest file.")
+        HTML.write_bytes(updated)
 
 
 def check_layout(page, screenshots):
@@ -319,6 +377,84 @@ def check_fleet(page, screenshots):
     expect(page.locator("[data-act=fleet-line]")).to_have_count(50)
 
 
+def check_observation(page, screenshots):
+    data = observation_archive()
+    assert json.loads(page.locator("#observation-data").text_content()) == data
+    page.locator("#chooser").select_option("director")
+    page.locator("#mobile-nav").select_option("observation", force=True)
+    expect(page.locator("h1")).to_have_text("Shift evidence")
+    expect(page.locator(".heading")).to_contain_text(data["shift"])
+    expect(page.locator(".heading")).to_contain_text("20:00 UTC")
+    expect(page.locator(".heading")).to_contain_text("No final grades")
+    expect(page.locator(".value")).to_have_text(["1,068 min", "180 min", "242 min", "240 min"])
+    expect(page.locator(".obs-review strong")).to_have_text(["15", "1", "0", "7", "2", "1"])
+    expect(page.locator("[data-act=observation-causes]")).to_have_text("6 awaiting review")
+    expect(page.locator(".obs-collection strong")).to_have_text(["14", "9", "1", "1"])
+    expect(page.locator(".obs-collection")).to_contain_text("5 new")
+    expect(page.locator(".obs-chart")).to_contain_text("Standard person-minutes")
+    assert "%" not in page.locator("#view").inner_text()
+    for width in (1440, 1200, 1060, 820, 790, 390, 320):
+        page.set_viewport_size({"width": width, "height": 950})
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+        if screenshots and width in (1440, 390):
+            page.screenshot(path=screenshots / f"observation-{width}.png", full_page=True)
+    click(page, "observation-causes")
+    routes = {
+        "PROD-A": ["Skill shortage", "Manager", "1"],
+        "PROD-B": ["Cross-team predecessor", "Industrial Engineering", "2"],
+        "QA": ["Cross-team predecessor", "Industrial Engineering", "3"],
+    }
+    dialog = page.locator("dialog")
+    expect(dialog.locator("td")).to_have_text([s for team, row in routes.items() for s in (team, *row)])
+    assert dialog.evaluate("el=>el.scrollWidth<=el.clientWidth")
+    page.keyboard.press("Escape")
+    for basis in ("minutes", "units"):
+        click(page, "observation-measure", basis)
+        for idx, row in enumerate(data["teams"]):
+            item = page.locator(".obs-team").nth(idx)
+            expect(item.locator("button")).to_have_text(row["team"])
+            expected = [
+                row[f"original_{basis}"] + row[f"added_{basis}"],
+                row[f"earned_{basis}"],
+                row[f"excused_{basis}"],
+            ]
+            expect(item.locator("b")).to_have_text([f"{v:,}" for v in expected])
+            assert all(item.locator(".track").evaluate_all("el=>el.map(e=>e.clientWidth>0)"))
+    for row in data["teams"]:
+        click(page, "observation-team", row["team"])
+        dialog = page.locator("dialog")
+        expect(dialog.locator("h2")).to_contain_text(row["team"])
+        cause, owner, count = routes[row["team"]]
+        expect(dialog.locator(".obs-routing")).to_contain_text(cause)
+        expect(dialog.locator(".obs-routing")).to_contain_text(owner)
+        expect(dialog.locator(".obs-routing .badge")).to_have_text(count)
+        expect(dialog.locator(".between strong")).to_have_text(
+            [str(row[k]) for k in ("pending_units", "submitted_claims", "proposed_claims")]
+        )
+        for column, kind in ((2, "units"), (3, "minutes")):
+            plan = row[f"original_{kind}"] + row[f"added_{kind}"]
+            values = [
+                row[f"original_{kind}"],
+                row[f"added_{kind}"],
+                plan,
+                row[f"earned_{kind}"],
+                plan - row[f"earned_{kind}"],
+                row[f"excused_{kind}"],
+            ]
+            expect(dialog.locator(f"td:nth-child({column})")).to_have_text([f"{v:,}" for v in values])
+        assert dialog.evaluate("el=>el.scrollWidth<=el.clientWidth")
+        page.keyboard.press("Escape")
+    page.locator("#mobile-nav").select_option("performance")
+    expect(page.locator(".value")).to_have_text(WEEK)
+    for role in ("mechanic", "manager", "super", "supply", "quality"):
+        page.locator("#chooser").select_option(role)
+        expect(page.locator("#mobile-nav option[value=observation]")).to_have_count(0)
+    page.locator("#chooser").select_option("planner")
+    page.locator("#mobile-nav").select_option("observation")
+    expect(page.locator("[aria-pressed=true]")).to_have_text("Minutes")
+    return len(data["teams"])
+
+
 def run(*, screenshots=None):
     if screenshots:
         screenshots.mkdir(parents=True, exist_ok=True)
@@ -331,13 +467,14 @@ def run(*, screenshots=None):
         page.on("pageerror", lambda exc: errors.append(str(exc)))
         page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
         page.on("request", lambda req: remote.append(req.url))
-        page.set_content(SOURCE)
+        page.set_content(HTML.read_text(encoding="utf-8"))
         expect(page.get_by_role("heading", level=1)).to_have_text("Building performance")
         checked = check_layout(page, screenshots)
         timings = check_history(page)
         check_priority(page)
         check_workflows(page)
         check_fleet(page, screenshots)
+        observation_teams = check_observation(page, screenshots)
         assert not errors, errors
         assert not remote, remote
         print(
@@ -345,6 +482,7 @@ def run(*, screenshots=None):
                 {
                     "chromium": browser.version,
                     "layout_checks": checked,
+                    "observation_teams": observation_teams,
                     "history": timings,
                     "requests": len(remote),
                 }
@@ -356,4 +494,13 @@ def run(*, screenshots=None):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--screenshots", type=Path)
-    run(**vars(parser.parse_args()))
+    parser.add_argument(
+        "--embed-observation",
+        action="store_true",
+        help="Refresh the embedded observation archive and exit",
+    )
+    args = parser.parse_args()
+    if args.embed_observation:
+        embed_observation()
+    else:
+        run(screenshots=args.screenshots)

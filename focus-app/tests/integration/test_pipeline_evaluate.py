@@ -18,7 +18,12 @@ from focus.runtime import RepositoryUnavailable, UnavailableRepositories, build_
 
 
 @pytest.fixture
-def evaluator(tmp_path):
+def evaluator(tmp_path, monkeypatch):
+    # Model an explicitly disconnected observation provider. The installed
+    # producer path has its own full collection and SQL parity integration tests.
+    from focus.performance.actuals import NotProbedObservationReader
+
+    monkeypatch.setattr("focus.performance.collection._reader", lambda *_: NotProbedObservationReader())
     cfg = load_settings({"FOCUS_RUNTIME_DIR": str(tmp_path), "FOCUS_ROLE": "evaluator"})
     return build_services(cfg)
 

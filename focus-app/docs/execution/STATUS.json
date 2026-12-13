@@ -4673,19 +4673,235 @@
     },
     "21": {
       "title": "Observations: actuals, plan of record, disruptions and excusals",
-      "status": "in_progress",
-      "fixture_verified": false,
+      "status": "fixture_verified",
+      "fixture_verified": true,
       "live_verified": false,
-      "changed_paths": [],
-      "interfaces": [],
-      "case_results": [],
-      "commands": [],
-      "evidence": [],
-      "remaining_gaps": []
+      "changed_paths": [
+        "../README.md",
+        "README.md",
+        "docs/execution/DECISIONS.md",
+        "docs/execution/GOALS.md",
+        "docs/execution/PERFORMANCE_GRADING.md",
+        "docs/execution/PROGRESS.md",
+        "docs/execution/STATUS.json",
+        "docs/execution/dashboard/README.md",
+        "docs/execution/dashboard/check.py",
+        "docs/execution/dashboard/fleet.png",
+        "docs/execution/dashboard/index.html",
+        "docs/execution/dashboard/observation.png",
+        "docs/execution/dashboard/overview.png",
+        "evidence/20/profile/README.md",
+        "evidence/20/profile/repeat.json",
+        "evidence/20/profile/results.json",
+        "evidence/20/profile/sample.py",
+        "evidence/20/replay.py",
+        "evidence/21/REPORT.md",
+        "evidence/21/browser.json",
+        "evidence/21/observation.json",
+        "evidence/21/receipt.json",
+        "evidence/21/replay.py",
+        "evidence/21/review.json",
+        "evidence/21/sql-notes.md",
+        "evidence/21/sql.json",
+        "fixtures/inputs/manufacturing_demo/observations/actual_intervals.json",
+        "fixtures/inputs/manufacturing_demo/observations/attendance_evidence.json",
+        "fixtures/inputs/manufacturing_demo/observations/defect_evidence.json",
+        "fixtures/inputs/manufacturing_demo/observations/disruption_claims.json",
+        "fixtures/inputs/manufacturing_demo/observations/excusal_decisions.json",
+        "fixtures/inputs/manufacturing_demo/observations/goal_amendments.json",
+        "fixtures/inputs/manufacturing_demo/observations/holding_evidence.json",
+        "fixtures/inputs/manufacturing_demo/observations/lifecycle_events.json",
+        "focus/cli.py",
+        "focus/contracts/events.py",
+        "focus/contracts/sequence.py",
+        "focus/data/addition_store.py",
+        "focus/data/command_lookup.py",
+        "focus/data/goal_history.py",
+        "focus/data/observation_store.py",
+        "focus/data/runtime_store.py",
+        "focus/data/sql_observations.py",
+        "focus/performance/actuals.py",
+        "focus/performance/amendments.py",
+        "focus/performance/cli.py",
+        "focus/performance/collection.py",
+        "focus/performance/commands.py",
+        "focus/performance/context.py",
+        "focus/performance/disruption.py",
+        "focus/performance/lifecycle.py",
+        "focus/performance/registry.py",
+        "focus/performance/sequence.py",
+        "focus/pipeline_evaluate.py",
+        "focus/publication/dispatch.py",
+        "focus/web/api.py",
+        "focus/web/security.py",
+        "focus/workers.py",
+        "tests/integration/test_addition_proposals.py",
+        "tests/integration/test_goal_registry.py",
+        "tests/integration/test_lifecycle_excusals.py",
+        "tests/integration/test_observation_commands.py",
+        "tests/integration/test_observation_replica.py",
+        "tests/integration/test_observations.py",
+        "tests/integration/test_observations_sql.py",
+        "tests/integration/test_pipeline_evaluate.py",
+        "tests/integration/test_pipeline_status.py",
+        "tests/unit/test_actuals.py",
+        "tests/unit/test_amendments.py",
+        "tests/unit/test_disruption.py",
+        "tests/unit/test_lifecycle.py",
+        "tools/load_observation_replica.py",
+        "tools/verify_source_replica.sh"
+      ],
+      "interfaces": [
+        "focus.cli collect-observations, review-queue, plan-of-record and pipeline --part evaluate",
+        "Observation history, evidence coverage, plan of record, verified output, off-plan and sequence facts",
+        "Authorized amendments, mechanic reports, claims, reviews and support routing",
+        "SQL Server and fixture producer receipts, append-only history, scoped review pages and evaluator outbox",
+        "Offline dashboard with archived team evidence and open reviews"
+      ],
+      "case_results": [
+        {
+          "case": "A26",
+          "expected": "Check all relevant hard predecessors at the observed start or finish. Preserve unknowns and charge each planned unit at most once.",
+          "observed": "FS, SS, FF, lag and AND fixtures retained exact incomplete leaves. One unclassified trigger on line 1303. Two triggers on two units affected 15 minutes once. Voiding the interval removed the charge and kept history.",
+          "evidence": "evidence/21/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A54",
+          "expected": "Preserve eight causes, five normally eligible. Require independent approval.",
+          "observed": "Self-review, invalid roles, conflicting appeals and an altered taxonomy were refused. Two approvals on one unit counted once. Six open submissions in the example.",
+          "evidence": "evidence/21/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A55",
+          "expected": "Derive defect origin only from explicit evidence and never excuse overruns automatically.",
+          "observed": "Reversed dependency direction did not change origin. At 2.9 and 3.1 times standard the overrun was a proposal only.",
+          "evidence": "evidence/21/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A56",
+          "expected": "Require verified output. A missing task and a cancellation cannot silently earn work.",
+          "observed": "Invalid verified report quarantined. Reopened or voided work lost credit, cancellation kept original effort and disappearance stayed unknown.",
+          "evidence": "evidence/21/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A82",
+          "expected": "Freeze the latest finalized plan available at each shift start. Keep amendments separate.",
+          "observed": "At 05:55, 14:40 and 22:50 the selected plans were first, first and third. A late-only plan was flagged. Four PROD-A units stayed frozen after one addition.",
+          "evidence": "evidence/21/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A83",
+          "expected": "Use half-open regular windows ahead of overlapping overtime.",
+          "observed": "A regular shift received the overlapping completion once. An early completed phase was separated from an early partial segment.",
+          "evidence": "evidence/21/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A99",
+          "expected": "Read every feed at one cutoff, reject malformed clocks at the feed level, gate coverage, preserve the prior head on interruption.",
+          "observed": "Eight feeds checked. Missing observation times rejected across all eight. Replay, crash recovery, changed revision and stale watermark cases passed.",
+          "evidence": "evidence/21/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A121",
+          "expected": "Enforce independent authority, claim membership, separate plan-churn review and explicit exceptions in SQL.",
+          "observed": "Native procedures refused 51512, 51522, 51526, 51524 and 51527.",
+          "evidence": "evidence/21/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A122",
+          "expected": "Preserve canonical UTF-8 bytes and reject a different encoding under the original digest.",
+          "observed": "Event, claim, decision and amendment payloads rehashed exactly. UTF-16LE failed with 51505, 51514, 51519 and 51536.",
+          "evidence": "evidence/21/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A124",
+          "expected": "Require eight receipts, a forward-moving head and capped coverage.",
+          "observed": "Seven receipts failed with 51504, a backward move failed with 51503, replay kept the version and all eight watermarks were bounded.",
+          "evidence": "evidence/21/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A125",
+          "expected": "Store independent original decisions and allow only one superseding appeal per decision.",
+          "observed": "Two originals and one appeal persisted. SQL refused a second appeal with 51529.",
+          "evidence": "evidence/21/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A128",
+          "expected": "New work takes PLAN tier with reason AMENDMENT.",
+          "observed": "Amendment kept the original tiered units and added one whole phase. Crew delays breaking simultaneous starts were refused.",
+          "evidence": "evidence/21/REPORT.md",
+          "pass": true
+        }
+      ],
+      "commands": [
+        {
+          "cmd": "python -m evidence.20.replay --out /tmp/s21legacy",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.21.replay --out evidence/21",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/unit/test_lifecycle.py tests/unit/test_disruption.py tests/unit/test_amendments.py tests/integration/test_observations.py tests/integration/test_lifecycle_excusals.py tests/unit/test_actuals.py tests/integration/test_observation_commands.py tests/integration/test_goal_registry.py tests/integration/test_addition_proposals.py tests/integration/test_pipeline_evaluate.py tests/unit/test_policy_registry.py tests/integration/test_observations_sql.py --tb=short",
+          "exit": 0
+        },
+        {
+          "cmd": "bash tools/rehearse_sql.sh 1",
+          "exit": 0
+        },
+        {
+          "cmd": "python docs/execution/dashboard/fleet_data.py --check",
+          "exit": 0
+        },
+        {
+          "cmd": "python docs/execution/dashboard/check.py --screenshots /tmp/focus-dash-21",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/schema_tool.py generate --check --strict",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/check_imports.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m ruff check .",
+          "exit": 0
+        }
+      ],
+      "evidence": [
+        "evidence/21/REPORT.md",
+        "evidence/21/browser.json",
+        "evidence/21/observation.json",
+        "evidence/21/receipt.json",
+        "evidence/21/replay.py",
+        "evidence/21/review.json",
+        "evidence/21/sql-notes.md",
+        "evidence/21/sql.json"
+      ],
+      "remaining_gaps": [
+        "OD-15 and OD-17 blocked_live. Producer definitions and reviewer mapping require workplace evidence and authorization.",
+        "The collector reconstructs scoped history. Production sizing, change tracking, backdated corrections and cross-policy history remain to be verified.",
+        "Official grades and rollups belong to stage 22. The synthetic preview is not a deployed or authorized display.",
+        "Full-density 50-aircraft through-delivery scheduling and the 900-second end-to-end demonstration remain open."
+      ]
     },
     "22": {
       "title": "Canonical team-shift scoring, rollups and job outcomes",
-      "status": "not_started",
+      "status": "in_progress",
       "fixture_verified": false,
       "live_verified": false,
       "changed_paths": [],

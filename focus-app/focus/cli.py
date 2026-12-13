@@ -9,6 +9,9 @@ from focus.codec import canonical_bytes
 
 COMMANDS: dict[str, str] = {
     "status": "focus.commands:status",
+    "collect-observations": "focus.performance.cli:collect",
+    "review-queue": "focus.performance.cli:review",
+    "plan-of-record": "focus.performance.cli:plan",
     "pipeline": "focus.orchestration:cli_pipeline",
     "worker": "focus.workers:cli_worker",
     "retention": "focus.retention:cli_retention",

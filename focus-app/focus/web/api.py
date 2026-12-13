@@ -248,10 +248,27 @@ def cancel_run(ctx: RequestContext, op, params: dict, body: dict | None) -> dict
     return envelope(ctx, {**_view(run), "cancel_requested": run.cancel_requested_at is not None})
 
 
-def enqueue(ctx: RequestContext, op, params: dict, body: dict | None) -> dict:
-    """Submit a schema-checked command. Server-derived facts participate in replay checks."""
+def command_authority(identity, kind):
+    """Server-only provenance. Evaluator commands recheck the granted mapping on drain."""
     from focus.web.security import public_scope
 
+    server = {
+        "requested_by": identity.subject,
+        "scope": public_scope(identity),
+        "grants": sorted(identity.grants),
+    }
+    if not identity.demo and kind in {
+        "disruption_claim",
+        "excusal_decision",
+        "amendment",
+        "reported_observation",
+    }:
+        server["groups"] = sorted(set(identity.groups))
+    return server
+
+
+def enqueue(ctx: RequestContext, op, params: dict, body: dict | None) -> dict:
+    """Submit a schema-checked command. Server-derived facts participate in replay checks."""
     if not ctx.subject:
         raise ApiError("UNAUTHENTICATED", "Sign in to continue.", 401)
     if body is None or op.read_only or op.name not in WORKER_KINDS:
@@ -265,11 +282,7 @@ def enqueue(ctx: RequestContext, op, params: dict, body: dict | None) -> dict:
         raise ApiError("BUDGET_TOO_LARGE", f"The maximum budget is {limit} seconds.", 422)
     kind, role = WORKER_KINDS[op.name]
     key = body["idempotency_key"]
-    server = {
-        "requested_by": ctx.subject,
-        "scope": public_scope(ctx.identity),
-        "grants": sorted(ctx.identity.grants),
-    }
+    server = command_authority(ctx.identity, kind)
     row = WorkerRun(
         run_id=digest_id("WRK", (kind, ctx.scope_key, key)),
         kind=kind,

@@ -4,13 +4,13 @@ FOCUS plans aircraft final assembly across a shared workforce. A planner should 
 
 **Development checkpoint · December 13, 2026**
 
-Stages 00–20 have passed synthetic checks. On two fresh SQL Server databases the [pre-shift pipeline](focus-app/evidence/20/REPORT.md) retrieved and scheduled 800 jobs on 50 aircraft. It verified the executable projections in 44.269 and 67.410 seconds. Every required check ran and found zero violations. A [two-shift trial](focus-app/evidence/19/REPORT.md) also kept eight start times after a mechanic became unavailable. The next stage collects actual work and reasons for missed goals against the frozen plan. The 375,000-job schedule, authorized display and 15-minute end-to-end target remain unverified.
+Stages 00–21 have passed synthetic checks. On two fresh SQL Server databases the [pre-shift pipeline](focus-app/evidence/20/REPORT.md) retrieved and scheduled 800 jobs on 50 aircraft. It verified the executable projections in 44.269 and 67.410 seconds. Every required check ran and found zero violations. A [two-shift trial](focus-app/evidence/19/REPORT.md) also kept eight start times after a mechanic became unavailable. Eight [observation feeds](focus-app/evidence/21/REPORT.md) now track actual work, reviewed exceptions and changes to a frozen goal. The next stage computes team results and historical comparisons. The 375,000-job schedule, authorized display and 15-minute end-to-end target remain unverified.
 
 [Run the application](focus-app/README.md) · [Work completed and next steps](focus-app/docs/execution/PROGRESS.md) · [Planning assumptions](focus-app/docs/execution/GOALS.md) · [Role dashboards](focus-app/docs/execution/ROLE_DASHBOARDS.md) · [Reports and workbooks](focus-app/docs/reports/README.md)
 
 ## Explore the dashboard
 
-Download [the interactive preview](focus-app/docs/execution/dashboard/index.html) and open it locally in a browser. The [walk-through](focus-app/docs/execution/dashboard/README.md) covers the 14 roles, date controls, missed work, shared reports and QA handoffs. Start as building director, select a position and team, then compare two periods. For support queues try **Supply chain** and inspect Kit K4 alongside Tag T9. Use **Fleet delivery** to inspect the two SQL runs and select an aircraft for pricing evidence. All data is synthetic. Choosing a persona changes the demonstration only.
+Download [the interactive preview](focus-app/docs/execution/dashboard/index.html) and open it locally in a browser. The [walk-through](focus-app/docs/execution/dashboard/README.md) covers the 14 roles, date controls, missed work, shared reports and QA handoffs. Start as building director, select a position and team, then compare two periods. For support queues try **Supply chain** and inspect Kit K4 alongside Tag T9. Use **Fleet delivery** to inspect the two SQL runs and select an aircraft for pricing evidence. Open **Shift evidence** to trace progress on an independent six-aircraft plan. All data is synthetic. Choosing a persona changes the demonstration only.
 
 [![FOCUS building performance preview](focus-app/docs/execution/dashboard/overview.png)](focus-app/docs/execution/dashboard/README.md)
 
@@ -22,6 +22,7 @@ Each row describes a separate synthetic workload. The timing clock and the amoun
 
 | Workload | Measurement | What it established |
 | --- | --- | --- |
+| [One aircraft, 2,400 open jobs, CPU profile](focus-app/evidence/20/profile/README.md) | Two samples through candidate validation | Reading the snapshot and rebuilding the cut took 31–39% of scheduling samples. Assignment decoding took 22%. |
 | [50 aircraft, 800 jobs, two SQL runs](focus-app/evidence/20/fleet/README.md) | 76.007 s and 112.025 s including forecast verification | Matching assignments and costs. Replays using the same key reused the plans. Upstream source preparation and authorized display are outside these timings. |
 | [50 aircraft, 375,000 jobs, compact projection](focus-app/evidence/20/packing/README.md) | 130.57 MB for jobs, phases and dependency links | 750,400 phases and 1,295,851 dependencies. Two methods produced identical hashes. Other inputs and scheduling remain outside this trial. |
 | [One aircraft, 7,500 jobs, lossless storage](focus-app/evidence/20/packing/README.md) | 114.24 → 6.77 MB before gzip | Two byte-identical round trips. The approach would fit the current limit by multiplication. Fleet memory and performance remain open. |
@@ -49,6 +50,7 @@ python3.12 -m venv .venv
 python -m pip install -e ".[verify,dev]" -c requirements.lock
 python -m focus.cli census --dry-run --mode fixture --scenario manufacturing_demo --cutoff 2026-10-26T10:00:00Z
 python -m evidence.20.replay
+python -m evidence.21.replay --out /tmp/focus-observations
 python -m evidence.20.fleet.audit
 ```
 

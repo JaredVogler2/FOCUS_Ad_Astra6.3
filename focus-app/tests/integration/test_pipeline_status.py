@@ -743,8 +743,9 @@ def test_newer_steps_mark_report_stale_until_next_save(instance, store, monkeypa
     assert body["status"] == "stale" and body["reasons"][0]["code"] == "PIPELINE_STATUS_STALE"
     assert body["data"]["status_report_summary"]["version"] == prior["version"]
     if not isinstance(store, SqlStore):
-        monkeypatch.setenv("FOCUS_RUNTIME_DIR", str(services.settings.runtime_dir))
-        monkeypatch.setenv("FOCUS_SCOPE_KEY", scope)
+        # The SQL harness exports a loopback connection even while running
+        # its fixture variant. Keep the CLI on this variant's own store.
+        monkeypatch.setattr("focus.pipeline_cli.load_settings", lambda: services.settings)
         assert command(["--key", request.key, "--status"])["stale"]
         assert _runtime_status(services.settings)["latest_pipeline"]["stale"]
     with pytest.raises(SqlError, match="CONTENDED"):

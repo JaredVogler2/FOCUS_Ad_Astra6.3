@@ -1,0 +1,104 @@
+{
+  "blockers": [],
+  "claims": [
+    {
+      "attribution": "AUTO",
+      "cause": "CROSS_TEAM_PREDECESSOR",
+      "claim_id": "CLM-349a4dee3148f2517ec59775e20e48ef86ed940c98445a765742ba1cfe9331fa",
+      "evidence_count": 1,
+      "goal_id": "GOAL-cef0465a2de912b7a4a5a6d57689641c69b69effa46a071b59ec7f697bd1bea0",
+      "nominally_excusable": true,
+      "reported_at": "2026-10-26T20:00:00+00:00",
+      "review_track": "STANDARD",
+      "routes": [
+        "IE"
+      ],
+      "team": "QA",
+      "units": 1
+    },
+    {
+      "attribution": "AUTO",
+      "cause": "CROSS_TEAM_PREDECESSOR",
+      "claim_id": "CLM-5015154614dde5c236520547096631f3b51c4d16d4d7c6f02d09687c35e68460",
+      "evidence_count": 1,
+      "goal_id": "GOAL-cef0465a2de912b7a4a5a6d57689641c69b69effa46a071b59ec7f697bd1bea0",
+      "nominally_excusable": true,
+      "reported_at": "2026-10-26T20:00:00+00:00",
+      "review_track": "STANDARD",
+      "routes": [
+        "IE"
+      ],
+      "team": "QA",
+      "units": 1
+    },
+    {
+      "attribution": "AUTO",
+      "cause": "SKILL_SHORTAGE",
+      "claim_id": "CLM-7765442269ca7657cc8fc165c912e4e82ec109f4985f4624959571a02581e652",
+      "evidence_count": 1,
+      "goal_id": "GOAL-6ae11f7fb6cc85a1442a4668c37d00c03645b518cae30db001284513b3cf93e9",
+      "nominally_excusable": true,
+      "reported_at": "2026-10-26T20:00:00+00:00",
+      "review_track": "STANDARD",
+      "routes": [
+        "manager"
+      ],
+      "team": "PROD-A",
+      "units": 1
+    },
+    {
+      "attribution": "AUTO",
+      "cause": "CROSS_TEAM_PREDECESSOR",
+      "claim_id": "CLM-814c115e42ff6b18a19b7b824de4dd0091ced10bb87389cf5fa36b5407b9e13a",
+      "evidence_count": 1,
+      "goal_id": "GOAL-cef0465a2de912b7a4a5a6d57689641c69b69effa46a071b59ec7f697bd1bea0",
+      "nominally_excusable": true,
+      "reported_at": "2026-10-26T20:00:00+00:00",
+      "review_track": "STANDARD",
+      "routes": [
+        "IE"
+      ],
+      "team": "QA",
+      "units": 4
+    },
+    {
+      "attribution": "AUTO",
+      "cause": "CROSS_TEAM_PREDECESSOR",
+      "claim_id": "CLM-8f6f79f58c006fd700c9c30e9ac1e757cfb84f013181379435c59a5060774584",
+      "evidence_count": 1,
+      "goal_id": "GOAL-790d63d7628fe7d9a65f70447d150c7c274024a894baaac515f53932c8bba12d",
+      "nominally_excusable": true,
+      "reported_at": "2026-10-26T20:00:00+00:00",
+      "review_track": "STANDARD",
+      "routes": [
+        "IE"
+      ],
+      "team": "PROD-B",
+      "units": 1
+    },
+    {
+      "attribution": "AUTO",
+      "cause": "CROSS_TEAM_PREDECESSOR",
+      "claim_id": "CLM-98309339e1c7e6a018b6112d67b19d48adc5280893789133b1d24730e3439077",
+      "evidence_count": 1,
+      "goal_id": "GOAL-790d63d7628fe7d9a65f70447d150c7c274024a894baaac515f53932c8bba12d",
+      "nominally_excusable": true,
+      "reported_at": "2026-10-26T20:00:00+00:00",
+      "review_track": "STANDARD",
+      "routes": [
+        "IE"
+      ],
+      "team": "PROD-B",
+      "units": 1
+    }
+  ],
+  "command": "review-queue",
+  "counts": {
+    "blockers": 0,
+    "claims": 6
+  },
+  "schema_version": 1,
+  "scope": "SITE=DEMO;PROGRAM=787",
+  "status": "ok",
+  "truncated": false
+}

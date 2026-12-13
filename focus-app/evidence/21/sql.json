@@ -1,0 +1,156 @@
+{
+    "b2_in_published_s1": {
+        "fixture": true,
+        "sql": true
+    },
+    "fixture": {
+        "actual_intervals": [
+            "ROWS",
+            1,
+            1,
+            0,
+            0
+        ],
+        "attendance_evidence": [
+            "ROWS",
+            2,
+            2,
+            0,
+            0
+        ],
+        "defect_evidence": [
+            "ROWS",
+            1,
+            1,
+            0,
+            0
+        ],
+        "disruption_claims": [
+            "ROWS",
+            1,
+            1,
+            0,
+            0
+        ],
+        "excusal_decisions": [
+            "ROWS",
+            1,
+            1,
+            0,
+            0
+        ],
+        "goal_amendments": [
+            "ROWS",
+            1,
+            0,
+            0,
+            1
+        ],
+        "holding_evidence": [
+            "ROWS",
+            2,
+            2,
+            0,
+            0
+        ],
+        "lifecycle_events": [
+            "ROWS",
+            6,
+            5,
+            0,
+            1
+        ]
+    },
+    "fixture_history": {
+        "amendments": 0,
+        "attendance": 2,
+        "claims": 10,
+        "decisions": 1,
+        "defects": 1,
+        "events": 5,
+        "holdings": 2,
+        "intervals": 1,
+        "violations": 1
+    },
+    "fixture_quarantine": [
+        "ALREADY_IN_GOAL",
+        "REPORTED_NOT_VERIFIED"
+    ],
+    "observation_cut_utc": "2026-10-26T20:00:00Z",
+    "planning_cut_utc": "2026-10-26T09:40:00Z",
+    "same_plan_exact_match": true,
+    "sql": {
+        "actual_intervals": [
+            "ROWS",
+            1,
+            1,
+            0,
+            0
+        ],
+        "attendance_evidence": [
+            "ROWS",
+            2,
+            2,
+            0,
+            0
+        ],
+        "defect_evidence": [
+            "ROWS",
+            1,
+            1,
+            0,
+            0
+        ],
+        "disruption_claims": [
+            "ROWS",
+            1,
+            1,
+            0,
+            0
+        ],
+        "excusal_decisions": [
+            "ROWS",
+            1,
+            1,
+            0,
+            0
+        ],
+        "goal_amendments": [
+            "ROWS",
+            1,
+            0,
+            0,
+            1
+        ],
+        "holding_evidence": [
+            "ROWS",
+            2,
+            2,
+            0,
+            0
+        ],
+        "lifecycle_events": [
+            "ROWS",
+            6,
+            5,
+            0,
+            1
+        ]
+    },
+    "sql_history": {
+        "amendments": 0,
+        "attendance": 2,
+        "claims": 10,
+        "decisions": 1,
+        "defects": 1,
+        "events": 5,
+        "holdings": 2,
+        "intervals": 1,
+        "violations": 1
+    },
+    "sql_quarantine": [
+        "ALREADY_IN_GOAL",
+        "REPORTED_NOT_VERIFIED"
+    ],
+    "verified_reader": "focus_evaluator"
+}

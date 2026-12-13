@@ -1,0 +1,59 @@
+{
+  "as_of": "2026-10-26T20:00:00Z",
+  "shift": "DEMO:2026-10-26:S1",
+  "teams": [
+    {
+      "team": "PROD-A",
+      "original_units": 4,
+      "original_minutes": 550,
+      "added_units": 1,
+      "added_minutes": 180,
+      "earned_units": 1,
+      "earned_minutes": 240,
+      "excused_units": 1,
+      "excused_minutes": 240,
+      "missed_units": 4,
+      "pending_units": 0,
+      "submitted_claims": 2,
+      "proposed_claims": 0
+    },
+    {
+      "team": "PROD-B",
+      "original_units": 6,
+      "original_minutes": 408,
+      "added_units": 0,
+      "added_minutes": 0,
+      "earned_units": 1,
+      "earned_minutes": 2,
+      "excused_units": 0,
+      "excused_minutes": 0,
+      "missed_units": 5,
+      "pending_units": 0,
+      "submitted_claims": 2,
+      "proposed_claims": 2
+    },
+    {
+      "team": "QA",
+      "original_units": 6,
+      "original_minutes": 110,
+      "added_units": 0,
+      "added_minutes": 0,
+      "earned_units": 0,
+      "earned_minutes": 0,
+      "excused_units": 0,
+      "excused_minutes": 0,
+      "missed_units": 6,
+      "pending_units": 0,
+      "submitted_claims": 3,
+      "proposed_claims": 0
+    }
+  ],
+  "feeds": 8,
+  "rows": 15,
+  "admitted": 14,
+  "new_rows": 5,
+  "duplicates": 9,
+  "quarantined": 1,
+  "violations": 1,
+  "decisions": 1
+}

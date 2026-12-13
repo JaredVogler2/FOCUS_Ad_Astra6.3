@@ -4,6 +4,14 @@ Open [index.html](index.html) in a browser that permits local HTML and JavaScrip
 
 ![Building director's view showing the scope controls, work trend, primary causes and position breakdown](overview.png)
 
+## Compare work with a frozen shift
+
+As **Building director** or **Planning & data**, open **Shift evidence**. The [archived observation run](../../../evidence/21/REPORT.md) is a separate six-aircraft example. Toggle minutes and units, then open PROD-A. The team started with four units totaling 550 standard person-minutes. A new job added 180 minutes. One unit earned 240 minutes. A separate unit worth 240 minutes was excused by a reviewer. That unit still appears among the four unfinished units.
+
+![Shift evidence with three teams, issued work, approved additions, completions, claims and data quality](observation.png)
+
+The [archive](../../../evidence/21/observation.json) includes the earlier nine records among the 14 admitted. One invalid claim of verification was quarantined. Missing evidence and unclassified violations need resolution before official grading. To refresh the example run `python -m evidence.21.replay --out evidence/21` and `python docs/execution/dashboard/check.py --embed-observation` from the application directory, then run the browser checks below.
+
 ## Inspect the pre-shift SQL results
 
 As **Building director** or **Planning & data**, open **Fleet delivery**. The [two SQL trials](../../../evidence/20/fleet/README.md) used 50 aircraft, 800 jobs and 105 named workers. The view reads their saved timings and verification results. The 50 projected finishes and prices come from the reference plan with the same executable decision digest. Use **All steps** to compare processing times or **Late only** and line **1301** to trace $23,266.77 to 520 late minutes and a model-average daily rate. Table filters leave fleet totals unchanged. Other screens, including the digital twin and support queues, use separate illustrative scenarios.
@@ -62,3 +70,5 @@ On 13 December 2026, Chromium 156.0.8078.79 passed all 98 combinations of 14 per
 An earlier run measured a **43.3 ms median and 265.2 ms p95** across 30 warm in-page aggregations of 15,912 synthetic team-shifts after two warm-ups on a shared machine. The preceding run measured 57.1 ms median and 162.1 ms p95, illustrating variability. The test measures JavaScript summation only. Retrieval, grading, rendering, concurrency and peak memory were outside this measurement. These figures provide no evidence for a fleet run, SQL latency, an accessibility audit or production readiness.
 
 The stage 20 run exercised the fleet view at seven additional widths, checked late-only, model and price filters, inspected line 1301 and both timing receipts, and checked navigation by role. Chromium made zero network requests. The same 30 warm history trials had an 18.7 ms median and a 34.9 ms p95 on that run. These browser timings exclude operational queries, network time and scheduling.
+
+The [stage 21 check](../../../evidence/21/browser.json) exercised the archived observation view across seven widths. The six open reviews link three teams to two causes. Five require Industrial engineering and one needs a manager. The preview embeds grouped counts only. In this run the illustrative history loop took 22.3 ms at the median and 34.7 ms at p95.

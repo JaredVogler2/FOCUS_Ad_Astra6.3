@@ -1,16 +1,14 @@
-"""Persist explicit evidence gaps before observation normalization and scoring are installed.
+"""Collect dated evidence independently and bind evaluation to that exact run."""
 
-The stage-20 contract counts missing required feeds only. Team results, score revisions
-and recognition must be derived by the stage-21 and stage-22 services.
-"""
-
+from collections import Counter
 from contextlib import contextmanager
 
 from focus.codec import canonical_bytes, content_sha256, strict_loads
-from focus.data.observation_store import FeedReceipt, ObservationRun, Observations
-from focus.data.registry import observation_feeds
+from focus.data.observation_store import ObservationRun, Observations
 from focus.data.runtime_store import PipelineRequest
 from focus.data.sql import SqlError
+from focus.ids import digest_id
+from focus.performance import actuals
 from focus.pipeline_source import pipeline_store, verify_input
 from focus.runtime import RepositoryUnavailable, Services
 
@@ -25,26 +23,6 @@ def _repository(services: Services):
         raise
 
 
-def _uncertified(services: Services, request: PipelineRequest) -> ObservationRun:
-    rows_sha = content_sha256(())
-    receipts = tuple(
-        FeedReceipt(
-            spec.name,
-            "NOT_PROBED",
-            False,
-            0,
-            0,
-            0,
-            0,
-            None,
-            rows_sha,
-            "Observation collection is not installed.",
-        )
-        for spec in observation_feeds()
-    )
-    return ObservationRun(request.scope, request.cutoff, services.settings.mode.upper(), receipts)
-
-
 def _collection(run: ObservationRun) -> dict:
     return {
         "observation_run_id": run.id,
@@ -57,6 +35,10 @@ def _collection(run: ObservationRun) -> dict:
                 "complete": item.complete,
                 "covered_through_utc": item.covered_through_utc,
                 "rows_seen": item.rows_seen,
+                "admitted": item.admitted,
+                "duplicates": item.duplicates,
+                "quarantined": item.quarantined,
+                "reason": item.reason,
             }
             for item in run.receipts
         },
@@ -64,14 +46,10 @@ def _collection(run: ObservationRun) -> dict:
 
 
 def collect_step(services: Services, request: PipelineRequest) -> dict:
-    """Seal incomplete receipts without inventing a coverage watermark or any events."""
+    """A fresh collection never changes the frozen plan or reruns scheduling."""
     verify_input(services, request, part="evaluate")
-    run = _uncertified(services, request)
-    with _repository(services) as repo:
-        current = repo.head(run.scope)
-        repo.record_observation_run(run, current[0] if current else 0, services.clock.now())
-        if repo.read_run(run.scope, run.id) != run:
-            raise SqlError("OBSERVATION_RECEIPT_MISMATCH")
+    with _repository(services):
+        run = actuals.collect_observations(services.settings.mode, request.cutoff, services=services)
     return _collection(run)
 
 
@@ -93,12 +71,30 @@ def evaluate_step(services: Services, request: PipelineRequest, collection: dict
         or body.get("source_mode") != settings.mode
     ):
         raise SqlError("INVALID_PIPELINE_INPUT")
-    expected = _uncertified(services, request)
+    expected = digest_id("OBR", (request.scope, request.cutoff, settings.mode.upper()))
     with _repository(services) as repo:
-        run = repo.read_run(expected.scope, expected.id)
-    if run != expected or canonical_bytes(_collection(run)) != canonical_bytes(collection):
+        run = repo.read_run(request.scope, expected)
+    if (
+        not run
+        or run.id != expected
+        or canonical_bytes(_collection(run)) != canonical_bytes(collection)
+    ):
         raise SqlError("OBSERVATION_RECEIPT_MISMATCH")
-    missing = sum(item.required and not item.complete for item in run.receipts)
+    # This summary is the feed check only. Stage 22 evaluates a separate
+    # deadline per team and cannot use this count as team or grade evidence.
+    failures = Counter(
+        item.status
+        if not item.complete or item.status not in ("ROWS", "CERTIFIED_EMPTY")
+        else "NO_WATERMARK"
+        for item in run.receipts
+        if item.required
+        and (
+            not item.complete
+            or item.status not in ("ROWS", "CERTIFIED_EMPTY")
+            or item.covered_through_utc is None
+        )
+    )
+    missing = sum(failures.values())
     return {
         "observation_run_id": run.id,
         "status": "UNKNOWN",
@@ -108,5 +104,5 @@ def evaluate_step(services: Services, request: PipelineRequest, collection: dict
         "unchanged": 0,
         "unknown": missing,
         "unknown_unit": "required_feeds",
-        "reasons": {"NOT_PROBED": missing},
+        "reasons": dict(failures),
     }

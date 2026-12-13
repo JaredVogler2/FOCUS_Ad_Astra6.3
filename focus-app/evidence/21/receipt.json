@@ -1,0 +1,347 @@
+{
+  "original": {
+    "as_of": "2026-10-26T20:00:00Z",
+    "command": "plan-of-record",
+    "finalized_at_utc": "2026-10-26T10:00:00Z",
+    "frozen_units": 4,
+    "goal_id": "GOAL-6ae11f7fb6cc85a1442a4668c37d00c03645b518cae30db001284513b3cf93e9",
+    "original_spm": {
+      "den": 1,
+      "num": 550
+    },
+    "plan_id": "PLN-612bc5de892704a3c0596d041de7fd623926a223d370e48509292401fd3399ef",
+    "reason": null,
+    "schema_version": 1,
+    "scope": "SITE=DEMO;PROGRAM=787",
+    "shift_id": "DEMO:2026-10-26:S1",
+    "stand_in": false,
+    "status": "ok",
+    "team": "PROD-A"
+  },
+  "early": {
+    "as_of": "2026-10-26T13:00:00Z",
+    "command": "collect-observations",
+    "content_sha": "9340b3d09b9833f1c22997e6010218ed9eb53e7a21b0d3ffc27695274183dcc4",
+    "feeds": {
+      "actual_intervals": {
+        "admitted": 1,
+        "complete": true,
+        "covered_through_utc": "2026-10-26T13:00:00Z",
+        "duplicates": 0,
+        "quarantined": 0,
+        "reason": null,
+        "required": true,
+        "rows_seen": 1,
+        "status": "ROWS"
+      },
+      "attendance_evidence": {
+        "admitted": 2,
+        "complete": true,
+        "covered_through_utc": "2026-10-26T13:00:00Z",
+        "duplicates": 0,
+        "quarantined": 0,
+        "reason": null,
+        "required": false,
+        "rows_seen": 2,
+        "status": "ROWS"
+      },
+      "defect_evidence": {
+        "admitted": 1,
+        "complete": true,
+        "covered_through_utc": "2026-10-26T13:00:00Z",
+        "duplicates": 0,
+        "quarantined": 0,
+        "reason": null,
+        "required": false,
+        "rows_seen": 1,
+        "status": "ROWS"
+      },
+      "disruption_claims": {
+        "admitted": 0,
+        "complete": true,
+        "covered_through_utc": "2026-10-26T13:00:00Z",
+        "duplicates": 0,
+        "quarantined": 0,
+        "reason": null,
+        "required": true,
+        "rows_seen": 0,
+        "status": "CERTIFIED_EMPTY"
+      },
+      "excusal_decisions": {
+        "admitted": 0,
+        "complete": true,
+        "covered_through_utc": "2026-10-26T13:00:00Z",
+        "duplicates": 0,
+        "quarantined": 0,
+        "reason": null,
+        "required": true,
+        "rows_seen": 0,
+        "status": "CERTIFIED_EMPTY"
+      },
+      "goal_amendments": {
+        "admitted": 0,
+        "complete": true,
+        "covered_through_utc": "2026-10-26T13:00:00Z",
+        "duplicates": 0,
+        "quarantined": 0,
+        "reason": null,
+        "required": true,
+        "rows_seen": 0,
+        "status": "CERTIFIED_EMPTY"
+      },
+      "holding_evidence": {
+        "admitted": 2,
+        "complete": true,
+        "covered_through_utc": "2026-10-26T13:00:00Z",
+        "duplicates": 0,
+        "quarantined": 0,
+        "reason": null,
+        "required": false,
+        "rows_seen": 2,
+        "status": "ROWS"
+      },
+      "lifecycle_events": {
+        "admitted": 3,
+        "complete": true,
+        "covered_through_utc": "2026-10-26T13:00:00Z",
+        "duplicates": 0,
+        "quarantined": 0,
+        "reason": null,
+        "required": true,
+        "rows_seen": 3,
+        "status": "ROWS"
+      }
+    },
+    "graph_snapshot_id": "SNP-2f3899fd67fc63fe9adc64799d1a70fb3c0c5345c9545663d9eaecb3a6c154e9",
+    "observation_run_id": "OBR-35f3d82c6f421b3bf19adc5ce1fc1fc2b9bc7df6d07fc28c15444c8ea50f0596",
+    "quarantine": [],
+    "quarantine_count": 0,
+    "schema_version": 1,
+    "scope": "SITE=DEMO;PROGRAM=787",
+    "status": "ok",
+    "truncated": false
+  },
+  "after": {
+    "as_of": "2026-10-26T20:00:00Z",
+    "command": "collect-observations",
+    "content_sha": "36cb4d73f28fe1f20c87115898f5964e38c78cda0b9e1905b32a27b617eea419",
+    "feeds": {
+      "actual_intervals": {
+        "admitted": 0,
+        "complete": true,
+        "covered_through_utc": "2026-10-26T20:00:00Z",
+        "duplicates": 1,
+        "quarantined": 0,
+        "reason": null,
+        "required": true,
+        "rows_seen": 1,
+        "status": "ROWS"
+      },
+      "attendance_evidence": {
+        "admitted": 0,
+        "complete": true,
+        "covered_through_utc": "2026-10-26T20:00:00Z",
+        "duplicates": 2,
+        "quarantined": 0,
+        "reason": null,
+        "required": false,
+        "rows_seen": 2,
+        "status": "ROWS"
+      },
+      "defect_evidence": {
+        "admitted": 0,
+        "complete": true,
+        "covered_through_utc": "2026-10-26T20:00:00Z",
+        "duplicates": 1,
+        "quarantined": 0,
+        "reason": null,
+        "required": false,
+        "rows_seen": 1,
+        "status": "ROWS"
+      },
+      "disruption_claims": {
+        "admitted": 1,
+        "complete": true,
+        "covered_through_utc": "2026-10-26T20:00:00Z",
+        "duplicates": 0,
+        "quarantined": 0,
+        "reason": null,
+        "required": true,
+        "rows_seen": 1,
+        "status": "ROWS"
+      },
+      "excusal_decisions": {
+        "admitted": 1,
+        "complete": true,
+        "covered_through_utc": "2026-10-26T20:00:00Z",
+        "duplicates": 0,
+        "quarantined": 0,
+        "reason": null,
+        "required": true,
+        "rows_seen": 1,
+        "status": "ROWS"
+      },
+      "goal_amendments": {
+        "admitted": 1,
+        "complete": true,
+        "covered_through_utc": "2026-10-26T20:00:00Z",
+        "duplicates": 0,
+        "quarantined": 0,
+        "reason": null,
+        "required": true,
+        "rows_seen": 1,
+        "status": "ROWS"
+      },
+      "holding_evidence": {
+        "admitted": 0,
+        "complete": true,
+        "covered_through_utc": "2026-10-26T20:00:00Z",
+        "duplicates": 2,
+        "quarantined": 0,
+        "reason": null,
+        "required": false,
+        "rows_seen": 2,
+        "status": "ROWS"
+      },
+      "lifecycle_events": {
+        "admitted": 2,
+        "complete": true,
+        "covered_through_utc": "2026-10-26T20:00:00Z",
+        "duplicates": 3,
+        "quarantined": 1,
+        "reason": null,
+        "required": true,
+        "rows_seen": 6,
+        "status": "ROWS"
+      }
+    },
+    "graph_snapshot_id": "SNP-2f3899fd67fc63fe9adc64799d1a70fb3c0c5345c9545663d9eaecb3a6c154e9",
+    "observation_run_id": "OBR-1b38bbb24814b75bd50b6002fda1f79be123f1421bc9021b5cdc2b5a8298094f",
+    "quarantine": [
+      {
+        "code": "REPORTED_NOT_VERIFIED",
+        "detail": "REPORTED_NOT_VERIFIED",
+        "feed": "lifecycle_events",
+        "source_key": "INVALID-REPORT",
+        "source_revision": "1"
+      }
+    ],
+    "quarantine_count": 1,
+    "schema_version": 1,
+    "scope": "SITE=DEMO;PROGRAM=787",
+    "status": "ok",
+    "truncated": false
+  },
+  "repeat": {
+    "as_of": "2026-10-26T20:05:00Z",
+    "command": "collect-observations",
+    "content_sha": "05cb43bc33258c68434b965996a52f770b603f2a5cbe070bbda9ac9ef6d81c69",
+    "feeds": {
+      "actual_intervals": {
+        "admitted": 0,
+        "complete": true,
+        "covered_through_utc": "2026-10-26T20:00:00Z",
+        "duplicates": 1,
+        "quarantined": 0,
+        "reason": null,
+        "required": true,
+        "rows_seen": 1,
+        "status": "ROWS"
+      },
+      "attendance_evidence": {
+        "admitted": 0,
+        "complete": true,
+        "covered_through_utc": "2026-10-26T20:00:00Z",
+        "duplicates": 2,
+        "quarantined": 0,
+        "reason": null,
+        "required": false,
+        "rows_seen": 2,
+        "status": "ROWS"
+      },
+      "defect_evidence": {
+        "admitted": 0,
+        "complete": true,
+        "covered_through_utc": "2026-10-26T20:00:00Z",
+        "duplicates": 1,
+        "quarantined": 0,
+        "reason": null,
+        "required": false,
+        "rows_seen": 1,
+        "status": "ROWS"
+      },
+      "disruption_claims": {
+        "admitted": 0,
+        "complete": true,
+        "covered_through_utc": "2026-10-26T20:00:00Z",
+        "duplicates": 1,
+        "quarantined": 0,
+        "reason": null,
+        "required": true,
+        "rows_seen": 1,
+        "status": "ROWS"
+      },
+      "excusal_decisions": {
+        "admitted": 0,
+        "complete": true,
+        "covered_through_utc": "2026-10-26T20:00:00Z",
+        "duplicates": 1,
+        "quarantined": 0,
+        "reason": null,
+        "required": true,
+        "rows_seen": 1,
+        "status": "ROWS"
+      },
+      "goal_amendments": {
+        "admitted": 0,
+        "complete": true,
+        "covered_through_utc": "2026-10-26T20:00:00Z",
+        "duplicates": 1,
+        "quarantined": 0,
+        "reason": null,
+        "required": true,
+        "rows_seen": 1,
+        "status": "ROWS"
+      },
+      "holding_evidence": {
+        "admitted": 0,
+        "complete": true,
+        "covered_through_utc": "2026-10-26T20:00:00Z",
+        "duplicates": 2,
+        "quarantined": 0,
+        "reason": null,
+        "required": false,
+        "rows_seen": 2,
+        "status": "ROWS"
+      },
+      "lifecycle_events": {
+        "admitted": 0,
+        "complete": true,
+        "covered_through_utc": "2026-10-26T20:00:00Z",
+        "duplicates": 5,
+        "quarantined": 1,
+        "reason": null,
+        "required": true,
+        "rows_seen": 6,
+        "status": "ROWS"
+      }
+    },
+    "graph_snapshot_id": "SNP-2f3899fd67fc63fe9adc64799d1a70fb3c0c5345c9545663d9eaecb3a6c154e9",
+    "observation_run_id": "OBR-19da9617b2c727a296d6f3abdc819f38051b2f7e97f02e2e74da73af46341a3e",
+    "quarantine": [
+      {
+        "code": "REPORTED_NOT_VERIFIED",
+        "detail": "REPORTED_NOT_VERIFIED",
+        "feed": "lifecycle_events",
+        "source_key": "INVALID-REPORT",
+        "source_revision": "1"
+      }
+    ],
+    "quarantine_count": 1,
+    "schema_version": 1,
+    "scope": "SITE=DEMO;PROGRAM=787",
+    "status": "ok",
+    "truncated": false
+  },
+  "unchanged_frozen_plan": true
+}

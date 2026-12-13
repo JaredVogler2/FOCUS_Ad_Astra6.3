@@ -16,3 +16,10 @@ python -m pytest -q --tb=short \
     tests/integration/test_pipeline_evaluate.py::test_collection_survives_head_advance_and_never_creates_a_grade
 python -m focus.cli source-discover --read-only --mode fixture
 python -m focus.cli census --dry-run --mode fixture --scenario manufacturing_demo --cutoff 2026-10-26T10:00:00Z
+# Preserve the existing unseeded-feed checks before testing the installed producers.
+python -m tools.load_observation_replica
+python -m pytest -q -m sqlserver --tb=short \
+    tests/integration/test_observation_replica.py \
+    tests/integration/test_addition_proposals.py
+# Emit the S21SQL receipt counts and parity result only for this comparison.
+python -m pytest -q -s -m sqlserver --tb=short tests/integration/test_observations_sql.py
