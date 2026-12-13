@@ -6,7 +6,7 @@ FOCUS plans aircraft final assembly across a shared workforce. A planner should 
 
 The Python scheduler produces and checks synthetic candidates. Stages 00–18 have passed their fixture gates. The [independent validator](focus-app/evidence/18/REPORT.md) rejected all 49 deliberately altered cases. The next stage covers [publication, frozen goals and dispatch](prompts/19_PUBLICATION_AND_DISPATCH.md). The full 50-aircraft, 15-minute production cycle remains unverified.
 
-[Run the application](focus-app/README.md) · [Work completed and next steps](focus-app/docs/execution/PROGRESS.md) · [Planning assumptions](focus-app/docs/execution/GOALS.md) · [Reports and workbooks](focus-app/docs/reports/README.md)
+[Run the application](focus-app/README.md) · [Work completed and next steps](focus-app/docs/execution/PROGRESS.md) · [Planning assumptions](focus-app/docs/execution/GOALS.md) · [Role dashboards](focus-app/docs/execution/ROLE_DASHBOARDS.md) · [Reports and workbooks](focus-app/docs/reports/README.md)
 
 ## What has been measured
 

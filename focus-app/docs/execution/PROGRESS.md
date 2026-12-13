@@ -16,6 +16,10 @@ The post-review instruction to incorporate the findings is recorded in [A-13 to 
 See the [build plan](BUILD_PLAN.md) and [application setup](../../README.md).
 Read earlier statements about the pause and absence of code as the history of stage 00.
 
+### Stage 19 in progress on December 13
+
+The [role dashboard brief](ROLE_DASHBOARDS.md) adds the owner's requirements for scoped production and support queues, explanations and fast historical comparisons to the build. These are design requirements. The publication step now in development will supply the frozen obligations and verified display data. The operational dashboard gates still depend on observation, grading and authorization.
+
 ### Stage 18 fixture verified on December 13
 
 [Independent validation](../../evidence/18/REPORT.md) rejected all 49 altered cases. Both CLI clients checked a two-shift repair with all 15 required groups active and identical receipts. [Two-shift fleet trials](../../evidence/18/fleet/README.md) preserved the decisions across 12 cuts on 50 aircraft. The first shift placed 800 jobs. The second kept all 50 estimates with an inspector absent or with a verified substitute for the absent mechanic. Without the substitute 88 jobs were deferred.

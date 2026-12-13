@@ -26,6 +26,10 @@ For the 50-aircraft test, include the dynamic set of aircraft with open work. Ac
 
 Freeze the plan crews received before the shift. Collect changes throughout the day without launching another scheduling run. Retain completions, actual labor, added work, holds, shortages, changes in eligibility, reopenings and reviewed excusals with their timestamps and sources. Preserve the original baseline when late data arrives. Compare planned work, completed work, work added after the cut and reasons for misses across a shift, day, week, quarter or custom range. The [performance requirements](PERFORMANCE_GRADING.md) and [scoring policy](../../../docs/reference/15_SCORING_POLICY_DECISION.md) govern the later scoring and Gridiron views.
 
+## Role dashboards and support queues
+
+[Dashboard requirements and examples](ROLE_DASHBOARDS.md) trace the December 13 request to role-specific views, long-range comparisons, shared incident routing, bounded memory tests and access controls. Compare team, position and building performance using the original shift ownership. Keep projected QA calls separate from ready work. A reported predecessor must identify the actual job on the same aircraft. Route tools to LSCC and parts or kits to both LSCC and Supply Chain. Review relief separately. Keep scenario results and Gridiron separate from dispatch authority.
+
 ## Work still needed
 
 1. Extend the [repair trials](../../evidence/17/REPORT.md) to larger sets of open work. Address the handoff when production is finished and inspection remains open. Keep unsafe commitments visible and never invent progress or qualifications.
