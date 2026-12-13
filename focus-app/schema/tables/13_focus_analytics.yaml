@@ -21,6 +21,7 @@ tables:
       - Ok bit NOT NULL | 1 only when every reconciliation check passed.
       - ChecksPayload varbinary(max) NOT NULL | Canonical checks (cells sum to totals; states partition the census; planned effort = frozen B0 of the plan of record; observed = stored evaluations; duty = ledger).
       - BuiltAtUtc datetime2(6) NOT NULL | Build time.
+      - DisplayPayload varbinary(max) NOT NULL | Canonical display facts for GET /twin without full artifacts. Frozen recognition by team, shift and line including base, bonus and gate basis, inventory by line and layer, gate date, basis, grace days, effective date, date aging stopped and cap. Empty lists when no goal is available.
     pk: [TwinKey]
     fks:
       - {name: FK_TwinBuild_SourceRun, cols: [SourceRunId], ref: "focus.SourceRun(SourceRunId)"}
@@ -80,7 +81,7 @@ tables:
       FORECAST (accepted forecast, conditional) and UNKNOWN layers. Cells reconcile exactly to team, shift, line and
       grand totals; a failed reconciliation makes the twin unknown, never ready.
     grain: one row per (TwinKey, Team, ShiftId, LineNumber, Layer)
-    writer: evaluator (after evaluation) and signer projection step (planned/forecast layers)
+    writer: evaluator (twin worker only, after publication or evaluation)
     readers: [app reader (Twin view)]
     lifecycle: mutable_projection
     retention: 90 days (rebuildable)

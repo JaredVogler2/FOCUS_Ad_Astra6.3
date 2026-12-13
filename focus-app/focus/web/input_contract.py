@@ -50,6 +50,7 @@ _ID_FIELDS = {
     "explanation_id": _id("XPL"),
 }
 _FILTERS = {
+    "twin_key": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
     "date": _DATE,
     "from": _DATE,
     "to": _DATE,

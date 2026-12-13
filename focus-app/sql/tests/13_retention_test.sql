@@ -52,8 +52,8 @@ VALUES (@scope,'FORECAST',1,'p-retired',NULL,@old,@old),
 INSERT focus.PlanHead(ScopeKey,Purpose,PlanId,Version,AcceptedAtUtc,UpdatedAtUtc)
 VALUES (@scope,'FORECAST','p-current',3,@old,DATEADD(minute,-5,@now));
 
-INSERT focus.TwinBuild(TwinKey,SourceRunId,PolicyId,EvaluationSetSha,Ok,ChecksPayload,BuiltAtUtc)
-VALUES (REPLICATE('b',64),@head,@pol,REPLICATE('d',64),1,0x0102,@old);
+INSERT focus.TwinBuild(TwinKey,SourceRunId,PolicyId,EvaluationSetSha,Ok,ChecksPayload,BuiltAtUtc,DisplayPayload)
+VALUES (REPLICATE('b',64),@head,@pol,REPLICATE('d',64),1,0x0102,@old,0x7B7D);
 INSERT focus.TwinCell(TwinKey,Team,ShiftId,ShiftDate,ShiftNumber,LineNumber,Layer,PersonMinutesDisplay,DutyMinutes,Jobs,ReconciliationSha,BuiltAtUtc)
 VALUES (REPLICATE('b',64),'PROD-A','s','2026-10-26',1,1301,'PLANNED',30,30,1,REPLICATE('d',64),@old);
 

@@ -224,12 +224,26 @@ def _mapped(ctx, plan):
 
 
 def _task(ctx, namespace, row, phase_id, shift, start, offset, safety=None):
+    members = ()
     if ctx.purpose != "EXECUTABLE":
         phase = ctx.phases[phase_id]
         pool = ctx.pool_for(phase.role_demands[0].team, shift) if phase.role_demands else None
-        if pool is not None and pool.synthetic:
-            namespace = f"virtual:{pool.team}"
-    crew = tuple(PersonKey(person, namespace).id for person in row.crew)
+        if (
+            pool is not None
+            and pool.synthetic
+            and pool.team in ctx.snapshot.sections["pools"].support.union_codes
+        ):
+            members = ctx.pool_members(pool.id)
+            virtual_namespace = f"virtual:{pool.team}"
+    crew = []
+    for native in row.crew:
+        person = PersonKey(native, namespace).id
+        if members and person not in members:
+            alternative = PersonKey(native, virtual_namespace).id
+            if alternative in members:
+                person = alternative
+        crew.append(person)
+    crew = tuple(crew)
     return DefendedTask(phase_id, row.assignment_id, shift, start, crew, offset, safety)
 
 

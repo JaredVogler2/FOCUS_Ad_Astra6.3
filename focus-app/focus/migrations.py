@@ -24,11 +24,12 @@ _BASELINE_ROLES = "e7ed2e78b9d7caa36566463f3d882ff09be815d984d093b401ed3dc1541c5
 _COMMITMENT_ROLES = "5a57ad0fab58adefdcd6dc3e5f81a4cb285f2e218eddab5cd89a279905137edd"
 _PIPELINE_ROLES = "8e0c7f80288d43c1ac23994b4f8f4810a9e8967da75db080851a1932df0e592e"
 _GRIDIRON_ROLES = "1f24dce1534b8f8a1b2e59baf680aa2e183a59454f86dd2a28765206f8a3c5f1"
-_UPGRADES = ("2", "3", "4", "5", "6", "7", "8", "9", "10", "11")
+_TWIN_ROLES = "7f3a9123d29d454069cc54a0693b2f7643ac0753753db96c2dabc4f28d78840c"
+_UPGRADES = ("2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12")
 _ORIGIN_NOTE = b" NULL when the previous duty''s location is unknown (travel.unknown_origin_minutes)."
 _ORIGIN_REQUIRED = b"(FromLine IS NOT NULL AND ToLine IS NOT NULL AND FromLine <> ToLine)"
 _ORIGIN_OPTIONAL = b"(ToLine IS NOT NULL AND (FromLine IS NULL OR FromLine <> ToLine))"
-# Reverse only reviewed v4 through v10 differences for the signed v1 script.
+# Reverse only reviewed v4 through v12 differences for the signed v1 script.
 _BASELINE_REVERSE = {
     "03_focus_control": (
         (b" Round the original interval half up to two decimal places for reporting only.", b""),
@@ -170,7 +171,21 @@ _BASELINE_REVERSE = {
             b"N'Week, RatingRun, GameResult, Enrollment, RosterEntry, Franchise, Policy, Award, Retention.'",
         ),
     ),
+    "13_focus_analytics": (
+        (b"    [DisplayPayload] varbinary(max) NOT NULL,\n", b""),
+        (
+            b"EXEC sys.sp_addextendedproperty @name = N'MS_Description', @value = N'Canonical display facts for GET /twin without full artifacts. Frozen recognition by team, shift and line including base, bonus and gate basis, inventory by line and layer, gate date, basis, grace days, effective date, date aging stopped and cap. Empty lists when no goal is available.', @level0type = N'SCHEMA', @level0name = N'focus', @level1type = N'TABLE', @level1name = N'TwinBuild', @level2type = N'COLUMN', @level2name = N'DisplayPayload';\n",
+            b"",
+        ),
+    ),
     "90_roles_and_grants": (
+        (
+            b"GRANT INSERT ON [focus].[PlanProjectionManifest] TO [focus_signer];\n",
+            (
+                b"GRANT INSERT ON [focus].[PlanProjectionManifest] TO [focus_signer];\n"
+                b"GRANT INSERT ON [focus].[TwinCell] TO [focus_signer];\n"
+            ),
+        ),
         (
             b"GRANT INSERT ON [focus].[RepairRequest] TO [focus_pipeline_worker];\n",
             (
@@ -280,7 +295,7 @@ def build_baseline(root: Path) -> Migration:
     """Assemble v1 in memory. Source replicas, tests and rate data are never migrated."""
     root = root.resolve()
     catalog = SqlCatalog(root)
-    if sha256((root / "schema/roles.yaml").read_bytes()).hexdigest() != _GRIDIRON_ROLES:
+    if sha256((root / "schema/roles.yaml").read_bytes()).hexdigest() != _TWIN_ROLES:
         raise SqlError("SCHEMA_DRIFT")
     # The DDL and table-domain files share stems. Domain 01 is disposable only (P04-08).
     domains = sorted(p.stem for p in (root / "schema/tables").glob("*.yaml"))

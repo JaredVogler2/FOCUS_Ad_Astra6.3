@@ -115,8 +115,24 @@ def _rebuild(services, run):
     return worker_rebuild(services, run)
 
 
-# Later stages install their handlers. Their durable commands stay queued until
-# installed, rather than recording a fictitious completion.
+def _scenario(services, run):
+    from focus.analytics.scenarios import execute
+
+    return execute(services, run)
+
+
+def _explanation(services, run):
+    from focus.explanations.pipeline import execute
+
+    return execute(services, run)
+
+
+def _twin(services, run):
+    from focus.analytics.twin import execute
+
+    return execute(services, run)
+
+
 def _weekly(services, run):
     from focus.orchestration import queued_week
 
@@ -126,12 +142,12 @@ def _weekly(services, run):
 KINDS = MappingProxyType(
     {
         "schedule": WorkerKind("app", _schedule),
-        "scenario": WorkerKind("app"),
-        "twin_build": WorkerKind("evaluator"),
+        "scenario": WorkerKind("app", _scenario),
+        "twin_build": WorkerKind("evaluator", _twin),
         "dispatch_check": WorkerKind("app", _dispatch),
         "rebuild_projection": WorkerKind("signer", _rebuild),
         "ie_review": WorkerKind("app", _ie_review),
-        "explanation": WorkerKind("app"),
+        "explanation": WorkerKind("app", _explanation),
         "amendment": WorkerKind("evaluator", _observation),
         "disruption_claim": WorkerKind("evaluator", _observation),
         "excusal_decision": WorkerKind("evaluator", _observation),
@@ -322,6 +338,26 @@ def schedule_for_pipeline(
     elif run.status != "failed" or not run.error_code or run.error_code != receipt.get("code"):
         raise WorkerError("WORKER_RECEIPT_MISMATCH")
     return receipt
+
+
+def run_requested(services: Services, role: str, run_id: str, *, kind: str) -> WorkerRun:
+    """Run just one durable analytics command. Never drain another caller's queue."""
+    row, version = _current(services, role, require_id(run_id, "WRK"))
+    if kind not in {"twin_build", "scenario", "explanation"} or row.kind != kind:
+        raise WorkerError("ROLE_MISMATCH", 403)
+    if row.status not in {"queued", "running"}:
+        return row
+    handler = KINDS[kind].handler
+    if not handler:
+        raise WorkerError("HANDLER_UNAVAILABLE")
+    try:
+        lease = claim_run(services, role, run_id, owner=uuid4().hex, expected_version=version)
+    except (SqlError, WorkerError) as exc:
+        if exc.code not in {"CONTENDED", "ALREADY_COMPLETED", "LEASED", "EXHAUSTED"}:
+            raise
+        row, _ = _current(services, role, run_id)
+        return row
+    return _execute(services, lease, handler)
 
 
 def run_once(

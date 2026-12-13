@@ -198,6 +198,7 @@ def get_context(ctx: RequestContext, op, params: dict, body: dict | None) -> dic
                 data[name].update(details[name])
         data["capabilities"]["observations"] = bool(data["evidence"]["observation_run_id"])
         data["capabilities"]["dispatch"] = bool(heads.executable and heads.executable.manifest_ok)
+        data["capabilities"]["explanations"]["deterministic"] = data["capabilities"]["dispatch"]
     return envelope(
         ctx,
         data,
@@ -277,6 +278,8 @@ def command_authority(identity, kind):
         "grants": sorted(identity.grants),
     }
     if not identity.demo and kind in {
+        "explanation",
+        "scenario",
         "ie_review",
         "disruption_claim",
         "excusal_decision",

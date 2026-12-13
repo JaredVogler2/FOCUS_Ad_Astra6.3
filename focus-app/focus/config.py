@@ -169,6 +169,7 @@ class Settings:
     session_secret_ephemeral: bool
     trusted_proxy_secret: Secret | None
     signing_secret: Secret | None
+    bcai_credential: Secret | None
     ignored_keys: tuple[str, ...]
     obsolete_keys: tuple[str, ...]
     ci_code_ref: str | None
@@ -180,6 +181,8 @@ class Settings:
         # Never carry signer material into a worker that did not request it.
         if self.role != "signer" and self.signing_secret is not None:
             object.__setattr__(self, "signing_secret", None)
+        if self.role != "app" or self.mode != "fixture" or self.llm_provider != "bcai":
+            object.__setattr__(self, "bcai_credential", None)
 
     @property
     def ignored(self) -> tuple[str, ...]:
@@ -198,6 +201,7 @@ _DERIVED = {
     "session_secret_ephemeral",
     "trusted_proxy_secret",
     "signing_secret",
+    "bcai_credential",
     "ignored_keys",
     "obsolete_keys",
     "ci_code_ref",
@@ -512,7 +516,10 @@ def load_settings(
                 or not url.hostname
                 or url.username is not None
                 or url.port == 0
-                or any(c.isspace() for c in endpoint)
+                or url.fragment
+                or url.query
+                or "\\" in endpoint
+                or any(c.isspace() or ord(c) < 32 or ord(c) == 127 for c in endpoint)
             ):
                 raise ValueError
         except ValueError:
@@ -528,6 +535,13 @@ def load_settings(
     if trust_cert and not fixture:
         raise SettingsError("BAD_CHOICE", "FOCUS_SQL_TRUST_SERVER_CERTIFICATE")
     role = choice("ROLE", "web", ROLES)
+    bcai_ref = reference("BCAI_CREDENTIAL_REF")
+    # Only a fixture app worker can exercise the loopback TLS adapter under OD-18.
+    bcai_credential = (
+        _referenced_secret(bcai_ref, source, services)
+        if role == "app" and fixture and llm == "bcai"
+        else None
+    )
     signing_ref = reference("SIGN_KEY_REF")
     # Only a signer may resolve this reference. Missing material fails at key
     # use, leaving the configuration-only preflight independent of custody.
@@ -591,7 +605,8 @@ def load_settings(
         native_core=flag("NATIVE_CORE"),
         llm_provider=llm,
         bcai_endpoint=endpoint,
-        bcai_credential_ref=reference("BCAI_CREDENTIAL_REF"),
+        bcai_credential_ref=bcai_ref,
+        bcai_credential=bcai_credential,
         session_secret=Secret(session) if session is not None else _ephemeral_secret(),
         session_secret_ephemeral=session is None,
         sign_key_id=raw.get("SIGN_KEY_ID"),

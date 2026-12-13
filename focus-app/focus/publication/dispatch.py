@@ -408,12 +408,53 @@ def assess_action(assignment: Assignment, current: CurrentFacts) -> RuleDecision
     return _decision(facts.vetoes.get(a.id, "DISPATCH_OK"))
 
 
+def recorded_readiness(check, now, age):
+    """Preserve the recorded verdict without extending permission to start work."""
+    checked_at = check["checked_at"] if check else None
+    expired = False
+    if checked_at:
+        at = datetime.fromisoformat(checked_at)
+        expired = at > now or now - at > age
+    return {
+        "rank": check["rank"] if check else None,
+        "checked_at": checked_at,
+        "last_dispatchable": check["allowed"] if check else None,
+        "dispatchable": check["allowed"] if checked_at and not expired else None,
+        "reasons": (check["reasons"] + (["DISPATCH_CHECK_STALE"] if expired else []))
+        if check
+        else None,
+    }
+
+
+@dataclass(frozen=True, slots=True)
+class RecordedActions:
+    """Scoped projection rows annotated with recorded_readiness, never dispatch authority."""
+
+    plan_id: str
+    rows: list[dict]
+
+
 def ranked_actions(
-    plan_id: str, team: str, shift_id: str, current: CurrentFacts
-) -> tuple[RankedAction, ...]:
-    """Readiness first, then the accepted order by start with a stable ID tie break."""
+    plan_id: str, team: str, shift_id: str, current: CurrentFacts | RecordedActions
+) -> tuple[RankedAction, ...] | tuple[dict, ...]:
+    """Use the accepted order for a fresh check, and its persisted rank for readers."""
     if plan_id != current.plan_id:
         raise SqlError("NOT_EXECUTABLE_CAPABILITY")
+    if isinstance(current, RecordedActions):
+        if any((r["team"], r["shift_id"]) != (team, shift_id) for r in current.rows):
+            raise SqlError("NOT_EXECUTABLE_CAPABILITY")
+        return tuple(
+            sorted(
+                current.rows,
+                key=lambda r: (
+                    r["dispatchable"] is not True,
+                    r["rank"] is None,
+                    r["rank"],
+                    r["start"],
+                    r["assignment_id"],
+                ),
+            )
+        )
     rows = [(a, assess_action(a, current)) for a in current.teams.get((team, shift_id), ())]
     rows.sort(key=lambda r: (r[1].status != "allowed", r[0].start, r[0].id))
     return tuple(RankedAction(a.id, i, decision) for i, (a, decision) in enumerate(rows, 1))

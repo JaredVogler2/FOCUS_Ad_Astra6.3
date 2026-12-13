@@ -448,18 +448,7 @@ def _snapshot_payload(
         return Payload(buffer.getvalue())
 
 
-def build_snapshot(
-    admission: Admission, *, max_bytes: int | None = None, expected_raw: bytes | None = None
-) -> Snapshot:
-    if not admission.reconciliation.ok:
-        raise AdmissionError("CENSUS_NOT_RECONCILED", admission.reconciliation.detail)
-    ctx = admission.ctx
-    census = ctx.census
-    book = ctx.book
-    customers = {}
-    for key, job in census.jobs.items():
-        if job.customer is not None:
-            customers.setdefault(key.line, job.customer)
+def _census_document(census, book, job_facts, revision):
     jobs = []
     for job in sorted(census.jobs.values(), key=lambda job: job.key_bytes):
         ident = job.job_id
@@ -472,10 +461,10 @@ def build_snapshot(
             "executable_only": book.reasons(ident, "executable_only"),
             "conditional": book.reasons(ident, "conditional"),
         }
-        if ctx.admission_revision >= 10:
+        if revision >= 10:
             # R02-06. Bind the master facts needed for independent stage readback.
             # The stager has no access to the source datasets or their projections.
-            facts = ctx.job_facts[ident]
+            facts = job_facts[ident]
             row.update(
                 team=job.team,
                 station=job.station,
@@ -484,6 +473,21 @@ def build_snapshot(
                 actual_complete=facts.actual_complete,
             )
         jobs.append(row)
+    return {"lines": census.lines, "jobs": jobs}
+
+
+def build_snapshot(
+    admission: Admission, *, max_bytes: int | None = None, expected_raw: bytes | None = None
+) -> Snapshot:
+    if not admission.reconciliation.ok:
+        raise AdmissionError("CENSUS_NOT_RECONCILED", admission.reconciliation.detail)
+    ctx = admission.ctx
+    census = ctx.census
+    book = ctx.book
+    customers = {}
+    for key, job in census.jobs.items():
+        if job.customer is not None:
+            customers.setdefault(key.line, job.customer)
     payload = _snapshot_payload(
         {
             "schema_version": 1,
@@ -494,7 +498,7 @@ def build_snapshot(
             "site": ctx.scope.site,
             "program": ctx.scope.program,
             "datasets": _lineage(ctx.run, ctx.captures),
-            "census": {"lines": census.lines, "jobs": jobs},
+            "census": _census_document(census, book, ctx.job_facts, ctx.admission_revision),
             "sections": _section_documents(admission.sections),
             "gaps_summary": admission.gaps_summary,
         },

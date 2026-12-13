@@ -86,6 +86,7 @@ def evaluate_step(services: Services, request: PipelineRequest, collection: dict
 
     with _repository(services):
         saved, unassigned = evaluate_cut(services, request.cutoff, run=run)
+    queue_twin(services, saved)
     if saved:
         from datetime import timedelta
 
@@ -149,3 +150,20 @@ def evaluate_step(services: Services, request: PipelineRequest, collection: dict
         "unknown_unit": "required_feeds",
         "reasons": dict(failures),
     }
+
+
+def queue_twin(services: Services, saved) -> None:
+    """Replay the same command after a crash, but refresh even for same-cut revisions."""
+    if not saved:
+        return
+    from focus.workers import enqueue
+
+    digest = content_sha256(sorted(row.evaluation.evaluation_id for row in saved))
+    enqueue(
+        "twin_build",
+        services.settings.scope_key,
+        "twin:ev:" + digest,
+        {"revision_sha": digest},
+        "pipeline",
+        services=services,
+    )

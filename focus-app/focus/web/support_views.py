@@ -9,10 +9,12 @@ from focus.codec import strict_loads
 from focus.data.command_reads import CommandReads
 from focus.data.dashboard_reads import DashboardReads, SupportReads
 from focus.performance import history, rollup
+from focus.publication.dispatch import dispatch_max_age
 from focus.web import recognition_api
 from focus.web.command_api import goal_of_record
 from focus.web.envelope import ApiError, reason
 from focus.web.quality_view import _quality
+from focus.web.read_model_guard import bind_plan
 from focus.web.security import BROAD_GRANTS
 from focus.web.serializers import _team
 
@@ -477,6 +479,192 @@ def _commitments(repo, read):
     }
 
 
+def _published_support(ctx, owner, *, twin=None):
+    if not owner.plan_id or owner.purpose != "EXECUTABLE":
+        _missing()
+    if owner.status != "ready":
+        return {
+            "status": owner.status,
+            "data": {},
+            "reasons": [reason(owner.reason, "Plan unavailable.", "Verify the original publication.")],
+        }
+    if twin is not None:
+        if twin["source_run_id"] != owner.source_run_id or twin["policy_id"] != owner.policy_id:
+            _missing()
+        if forecast_id := twin.get("forecast_plan_id"):
+            forecast = bind_plan(ctx, "FORECAST", plan_id=forecast_id)
+            if forecast.status != "ready":
+                return {
+                    "status": forecast.status,
+                    "data": {},
+                    "reasons": [
+                        reason(
+                            forecast.reason, "Forecast unavailable.", "Verify the original forecast."
+                        )
+                    ],
+                }
+            if forecast.source_run_id != owner.source_run_id or forecast.purpose != "FORECAST":
+                _missing()
+        twin["cutoff_utc"] = owner.cutoff_utc
+    return {
+        "purpose": owner.purpose,
+        "source_run_id": owner.source_run_id,
+        "policy_id": owner.policy_id,
+        "plan_id": owner.plan_id,
+        "manifest": {"plan_projection_manifest_sha": owner.manifest_sha, "verified": True},
+    }
+
+
+def _twin(ctx, repo, binding, params):
+    from focus.web.serializers import _active
+
+    historical = "twin_key" in params
+    twin = repo.twin(binding, params, _active(ctx)[1])
+    if not twin:
+        if historical:
+            _missing()
+        return _unknown(
+            "TWIN_NOT_BUILT",
+            "No twin is available for this publication.",
+            "Wait for the next evaluation or run python -m focus.cli twin --build.",
+        )
+    provenance = {}
+    if historical:
+        if twin["twin_key"] != params["twin_key"]:
+            _missing()
+        provenance = _published_support(ctx, bind_plan(ctx, plan_id=twin["plan_id"]), twin=twin)
+        if "status" in provenance:
+            return provenance
+    elif binding.plan_id != twin["plan_id"]:
+        raise ApiError("CURSOR_STALE", "The plan changed. Refresh the twin.", 409)
+    else:
+        twin["cutoff_utc"] = binding.cutoff_utc
+    audit = twin["reconciliation"]
+    failed = [item["code"] for item in audit.get("checks") or () if item.get("ok") is not True]
+    if audit.get("ok") is not True or failed or not audit.get("checks"):
+        # Findings and identity are useful, unreconciled measurements are not.
+        return {
+            **provenance,
+            "status": "unknown",
+            "data": {key: twin[key] for key in ("twin_key", "built_at", "reconciliation")},
+            "reasons": [
+                reason(
+                    "TWIN_RECONCILIATION_FAILED",
+                    "Twin reconciliation failed for " + code + ".",
+                    "Review the named check and rebuild the twin.",
+                    {"check": code},
+                )
+                for code in failed or ["missing or inconsistent checks"]
+            ],
+        }
+    return {**provenance, "data": twin}
+
+
+def _scenario(ctx, repo, params):
+    from focus.web.input_contract import SCENARIO_FIELDS
+
+    identifier = params.get("scenario_id")
+    economics = bool(ctx.identity.grants & {"manager", "scenario_planner"})
+    # These comparisons cover the entire fleet. Team grants alone cannot expose them.
+    rows = repo.scenarios(ctx.subject, identifier, allow_all=True) if repo.teams is None else []
+    if not identifier:
+        summaries = [
+            {
+                key: row.get(key)
+                for key in ("scenario_id", "status", "created_at", "baseline_valid", "scenario_valid")
+            }
+            | {"changes_summary": row.get("changes_summary") if economics else None}
+            for row in rows
+        ]
+        return {
+            "data": {"scenarios": summaries, "inputs": SCENARIO_FIELDS if economics else {}},
+            "status": "ready" if summaries else "empty",
+        }
+    if not rows:
+        _missing()
+    row = rows[0]
+    result = row.get("result") or {}
+    changes = row.get("changes")
+    lines = result.get("completion")
+    if not economics:
+        # Free text and the assumptions themselves can also reveal customer rates.
+        changes = [item for item in changes or [] if item["type"] != "daily_cost"]
+        if lines is not None:
+            lines = [
+                {
+                    key: item.get(key)
+                    for key in ("line", "baseline_finish", "scenario_finish", "delta_minutes")
+                }
+                | {"baseline_cost": None, "scenario_cost": None}
+                for item in lines
+            ]
+    data = {
+        "status": row["status"],
+        "capability": "SCENARIO_ONLY",
+        "changes": changes,
+        "baseline_valid": result.get("baseline_valid"),
+        "scenario_valid": result.get("scenario_valid"),
+        "notes": result.get("notes") if economics else None,
+        "comparison": {
+            "lines": lines,
+            "travel": result.get("travel"),
+            "ot": result.get("overtime"),
+            "commitments": result.get("commitments"),
+            "check_receipts": result.get("checks"),
+        },
+    }
+    reasons = (
+        []
+        if economics
+        else [
+            reason(
+                "ECONOMICS_RESTRICTED",
+                "Costs, pricing assumptions and notes are withheld.",
+                "Ask a manager or scenario planner for pricing access.",
+            )
+        ]
+    )
+    return {"data": data, "reasons": reasons}
+
+
+def _explanation(ctx, repo, params):
+    owner = bind_plan(ctx)
+    item = repo.explanation(
+        params["explanation_id"],
+        requester=ctx.subject,
+        binding=owner,
+        now=ctx.services.clock.now(),
+        age=dispatch_max_age(ctx.services.policies.planning),
+        economics=bool(ctx.identity.grants & {"manager", "scenario_planner"}),
+    )
+    if not item:
+        _missing()
+    if owner.plan_id != item["plan_id"] or item.get("stale"):
+        changed = owner.plan_id != item["plan_id"]
+        return {
+            "status": "stale",
+            "data": {},
+            "reasons": [
+                reason(
+                    "PLAN_NOT_CURRENT" if changed else "DISPATCH_EVIDENCE_CHANGED",
+                    "This explanation covers a previous plan."
+                    if changed
+                    else "The dispatch evidence changed or expired.",
+                    "Refresh the board and request a new explanation.",
+                )
+            ],
+        }
+    provenance = _published_support(ctx, owner)
+    if "status" in provenance:
+        return provenance
+    return {
+        **provenance,
+        "data": {
+            key: item.get(key) for key in ("items", "provider", "outcome", "audit", "team", "shift_id")
+        },
+    }
+
+
 def support_view(ctx, name, params, bindings, after, limit):
     from focus.web.read_model_guard import read_models_for
 
@@ -514,80 +702,12 @@ def support_view(ctx, name, params, bindings, after, limit):
     if name == "get_history":
         return repo.history_summary(after, limit)
     if name == "get_twin":
-        twin = repo.twin(binding, params)
-        if not twin:
-            return _unknown(
-                "TWIN_NOT_BUILT", "No twin is available for this plan.", "Check the twin worker."
-            )
-        if not twin["reconciliation"]["ok"]:
-            return {
-                "status": "blocked",
-                "data": twin,
-                "reasons": [
-                    reason(
-                        "TWIN_NOT_RECONCILED",
-                        "Twin counts disagree.",
-                        "Review the reconciliation checks.",
-                    )
-                ],
-            }
-        return {"data": twin}
+        return _twin(ctx, repo, binding, params)
     if name in ("get_scenario", "list_scenarios"):
-        from focus.web.input_contract import SCENARIO_FIELDS
-
-        rows = repo.scenarios(
-            ctx.subject, params.get("scenario_id"), allow_all="manager" in ctx.identity.grants
-        )
-        if name == "get_scenario":
-            if not rows:
-                _missing()
-            return {
-                "data": {
-                    **rows[0],
-                    "capability": "SCENARIO_ONLY",
-                    "changes": None,
-                    "comparison": None,
-                    "baseline_valid": None,
-                    "scenario_valid": None,
-                    "notes": None,
-                }
-            }
-        return {
-            "data": {"scenarios": rows, "inputs": SCENARIO_FIELDS},
-            "status": "ready" if rows else "empty",
-        }
+        return _scenario(ctx, repo, params)
     if name == "get_explanation":
-        item = repo.explanation(params["explanation_id"])
-        if not item:
-            _missing()
-        from focus.web.read_model_guard import bind_plan
-
-        owner = bind_plan(ctx, plan_id=item["plan_id"])
-        if owner.status != "ready":
-            return {
-                "status": owner.status,
-                "data": {},
-                "reasons": [
-                    reason(owner.reason, "Plan unavailable.", "Verify the explanation's accepted plan.")
-                ],
-            }
-        return {
-            "data": {
-                "items": None,
-                "provider": item["provider"],
-                "audit": {k: item[k] for k in ("request_sha", "prompt_sha", "response_sha")},
-                "outcome": "FALLBACK"
-                if item["fallback_used"]
-                else "VALIDATED"
-                if item["validated"]
-                else None,
-            },
-            "plan_id": owner.plan_id,
-            "manifest": {"plan_projection_manifest_sha": owner.manifest_sha, "verified": True},
-        }
+        return _explanation(ctx, repo, params)
     if name == "list_ie_reviews":
-        from focus.web.read_model_guard import bind_plan
-
         review_plan = bind_plan(ctx) if teams is not None else None
         rows = repo.reviews(review_plan if review_plan and review_plan.status == "ready" else None)
         return {"data": {"reviews": rows}, "status": "ready" if rows else "empty"}

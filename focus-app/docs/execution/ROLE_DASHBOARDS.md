@@ -6,6 +6,8 @@ The [connected synthetic workspace](../../evidence/27/REPORT.md) has 24 operatio
 
 The [optional team league](../../evidence/28/REPORT.md) adds eight views. Only the synthetic player and that team's lead can see a private card. Corrections link back to earlier weeks and evidence receipts. A missing input can withhold the game entirely. No game awards feed staffing, production priorities or official evaluation.
 
+With the [digital twin](../../evidence/29/REPORT.md), a manager can pin a revision, filter by line, team and shift, and compare the impact of staffing or calendar changes in an isolated scenario. The team lead can inspect the evidence for an action's rank. Explanations expire with the dispatch evidence. Prices require separate access.
+
 The [owner's dashboard request](OWNER_REQUIREMENTS.md) calls for one place to answer three questions. **What can I do now? What is holding up the line? How did the work compare with the plan crews received?** Open the relevant answer first for each role. Keep the same job, aircraft, shift and evidence links across views.
 
 This is a forward design. It extends the [workspace specification](../../../docs/reference/11_UI_AND_API.md), [operational views](../../../prompts/27_OPERATIONAL_DASHBOARDS.md) and [reviewed corrections](SPEC_CONFLICTS.md). [Build status](STATUS.json) records what has actually passed. The examples below use invented data.

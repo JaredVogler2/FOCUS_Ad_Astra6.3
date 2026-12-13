@@ -10,6 +10,7 @@ from focus.migrations import (
     _GRIDIRON_ROLES,
     _ORIGIN_OPTIONAL,
     _PIPELINE_ROLES,
+    _TWIN_ROLES,
     _UPGRADES,
     Migration,
     _check_sources,
@@ -452,6 +453,37 @@ def _week_events_update(root, prior, previous_catalog):
     return Migration(11, script, canonical_bytes(manifest)), expected
 
 
+def _twin_update(root, prior, previous_catalog):
+    """P29-02 and P29-18. The evaluator owns the stored, reconciled display."""
+    name = "0012_twin_display.sql"
+    path = root / "sql/migrations" / name
+    if path.resolve() != path or not path.is_file():
+        raise SqlError("MIGRATION_OBJECTS_MISSING")
+    script = path.read_bytes()
+    digest = sha256(script).hexdigest()
+    if digest != "09e827e919866b3638d2f3e8b42f8079bf273d25c849dc069ba6a689c2587136":
+        raise SqlError("MIGRATION_CHECKSUM_MISMATCH")
+    expected = deepcopy(previous_catalog)
+    revoke = "focus_signer.OBJECT_OR_COLUMN.focus.TwinCell..INSERT"
+    column = "focus.TwinBuild.DisplayPayload"
+    if revoke not in expected["permissions"] or column in expected["columns"]:
+        raise SqlError("SCHEMA_DRIFT")
+    del expected["permissions"][revoke]
+    # Same definition as ChecksPayload, appended after the original nine columns.
+    expected["columns"][column] = [10, *expected["columns"]["focus.TwinBuild.ChecksPayload"][1:]]
+    manifest = {
+        "version": 12,
+        "name": name,
+        "prior_manifest": prior.manifest_sha,
+        "roles_sha256": _TWIN_ROLES,
+        "catalog_sha256": content_sha256(expected),
+        "objects": {column: "COLUMN", revoke: "REVOKE"},
+        "script_sha256": digest,
+        "batches": len(split_on_go(script)),
+    }
+    return Migration(12, script, canonical_bytes(manifest)), expected
+
+
 def update_chain(root, baseline, version):
     if str(version) not in _UPGRADES or type(version) is not int:
         raise SqlError("MIGRATION_CHECKSUM_MISMATCH")
@@ -474,6 +506,8 @@ def update_chain(root, baseline, version):
         chain.append(_gridiron_update(root, *chain[-1]))
     if version >= 11:
         chain.append(_week_events_update(root, *chain[-1]))
+    if version >= 12:
+        chain.append(_twin_update(root, *chain[-1]))
     return chain
 
 

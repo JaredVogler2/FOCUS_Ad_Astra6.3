@@ -15,7 +15,7 @@ from focus.codec import Record
 class AircraftEconomics(Record):
     line: int
     status: Literal["KNOWN", "ZERO", "UNKNOWN", "UNSUPPORTED"]
-    authority: Literal["ASSUMED", "ACTUAL", "UNKNOWN"]
+    authority: Literal["ASSUMED", "ACTUAL", "UNKNOWN", "SCENARIO_ASSUMED"]
     customer_code: str | None
     minor_model: int | None
     selector: Literal["AIRCRAFT_OVERRIDE", "CONTRACT", "CUSTOMER_MODEL"] | None

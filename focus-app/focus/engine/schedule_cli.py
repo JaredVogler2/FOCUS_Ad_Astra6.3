@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta
+from decimal import Decimal
 from io import BytesIO
 from math import ceil
 from time import monotonic_ns
@@ -59,6 +60,11 @@ def _projection(plan, worker, status):
     known = len(costs)
     if known != obj["cost_known"] or len(plan.aircraft_outcomes) != obj["aircraft"]:
         raise SchedulingError("COST_COUNT_MISMATCH")
+    budget = status["budget_seconds"]
+    if plan.purpose == "SCENARIO":
+        # Each solve receives part of a shared worker budget. The precise
+        # fractional seconds are carried separately in the candidate receipt.
+        budget = ceil(Decimal(budget))
     return {
         "SnapshotId": plan.snapshot_id,
         "PolicyId": plan.receipt["policy_id"],
@@ -71,9 +77,7 @@ def _projection(plan, worker, status):
         "SolverStatus": stored_status(status["solver"]["status"]),
         "GlobalOptimalityProven": False,
         "Seed": status["seed"],
-        "BudgetSeconds": status["budget_seconds"]
-        if type(status["budget_seconds"]) is int
-        else worker.budget_seconds,
+        "BudgetSeconds": budget if type(budget) is int else worker.budget_seconds,
         "ElapsedMs": (
             status["first_pass_ms"]
             + status["search_ms"]

@@ -34,6 +34,7 @@ UPGRADES = {
     9: PERFORMANCE,
     10: GRIDIRON,
     11: WEEK_EVENTS,
+    12: "f18da0d5d6d1fb46d9efb81edfc205d1ddd197444fb43b95ca22c545b0ff208a",
 }
 
 

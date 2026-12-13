@@ -50,6 +50,7 @@
   gap: 10px 14px;
   font-size: 13px;
 }
+.plan-summary summary { cursor: pointer; min-height: 28px; color: var(--primary-hover); }
 .plan-summary dt { color: var(--muted); font-weight: 600; }
 .plan-summary dd { margin: 0; overflow-wrap: anywhere; }
 .scenario-link { overflow-wrap: anywhere; display: inline-block; min-height: 24px; font-size: 13px; }
@@ -63,4 +64,22 @@
   .plan-form .button, .plan-form .text-button { min-height: 44px; }
   .plan-summary { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .plan-summary dd { margin-bottom: 8px; }
+}
+
+.scenario-caption { padding: 4px var(--card-pad) 14px; }
+.explanation-heading { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+@media (min-width: 761px) {
+  .shift-explanation th, .shift-explanation td[data-field="uncertainty"] { white-space: nowrap; }
+  .shift-explanation td[data-field="job"] { min-width: 14ch; }
+  .shift-explanation td[data-field="summary"] { width: 100%; min-width: 32ch; }
+  .shift-explanation td[data-field="claims"]:has([open]) { min-width: 22ch; }
+}
+.shift-explanation td[data-field="claims"] { max-width: 35ch; }
+.shift-explanation td[data-field="claims"] summary { white-space: nowrap; }
+.shift-explanation td[data-field="claims"] .outcome { margin-top: 8px; }
+@media (max-width: 760px) {
+  .shift-explanation tr td[data-field="job"] { grid-column: auto; }
+  .shift-explanation tr td[data-field="summary"],
+  .shift-explanation tr td[data-field="claims"] { grid-column: 1 / -1; min-width: 0; max-width: none; }
+  .plan-summary summary, .shift-explanation summary, .scenario-link { min-height: 44px; align-content: center; }
 }

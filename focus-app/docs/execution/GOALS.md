@@ -42,6 +42,8 @@ The [24-view dashboard check](../../evidence/27/REPORT.md) passed 220 browser vi
 
 The separate [league interface](../../evidence/28/REPORT.md) reads frozen results through 11 authenticated operations. It preserves both revisions of a corrected week and shows why games were withheld. Its 64 browser cases were run on a separate synthetic season.
 
+The [closed-shift twin](../../evidence/29/REPORT.md) reconciles across 18 checks. Six-aircraft scenario trials compare delivery changes and incremental cost where both outcomes are known. Job explanations draw only from authorized evidence and preserve the server's rank.
+
 ## Work still needed
 
 1. Extend the [repair trials](../../evidence/17/REPORT.md) to larger sets of open work. Address the handoff when production is finished and inspection remains open. Keep unsafe commitments visible and never invent progress or qualifications.

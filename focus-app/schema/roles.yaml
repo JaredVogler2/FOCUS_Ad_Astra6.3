@@ -53,7 +53,7 @@ roles:
              focus.CommitmentResult, focus.PlanProjectionManifest]  # verify own projections after interrupted publication
     exclude_columns: [focus.Snapshot.PayloadGzip]      # the signer projects from the signed plan payload only (A143)
     insert: [focus.PlanAssignment, focus.PlanCrewMember, focus.PlanDuty, focus.PlanJobDisposition, focus.PlanAircraftOutcome,
-             focus.PlanProjectionManifest, focus.CommitmentResult, focus.TwinCell]
+             focus.PlanProjectionManifest, focus.CommitmentResult]
     update_columns: {focus.RepairRequest: [ResolvedByPlanId]}
     execute: [focus.usp_EnsurePipelineRun, focus.usp_ClaimPipelineStep, focus.usp_CompletePipelineStep,
               focus.usp_FailPipelineStep, focus.usp_ClaimWorkerRun, focus.usp_FinishWorkerRun,

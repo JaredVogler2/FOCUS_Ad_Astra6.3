@@ -123,7 +123,10 @@ def incumbent_from_candidate(ctx: EngineContext, candidate: CandidatePlan) -> In
 
 def defended_tasks(services, ctx) -> Defense:
     """Resolve the current accepted head even when its reference moved since admission."""
-    if ctx.purpose not in {"EXECUTABLE", "FORECAST"}:
+    # What-if copies use forecast capacity and defend the same accepted work.
+    # There is deliberately no scenario head.
+    purpose = "FORECAST" if ctx.purpose == "SCENARIO" else ctx.purpose
+    if purpose not in {"EXECUTABLE", "FORECAST"}:
         return defense_for(ctx, None, status="DISABLED", detail="No operational head for this purpose.")
     policy = ctx.policy
     if not policy.bool("commitment.enabled"):
@@ -138,28 +141,29 @@ def defended_tasks(services, ctx) -> Defense:
     result = lookup_incumbent(
         services,
         snap.scope,
-        ctx.purpose,
+        purpose,
         policy_id=snap.policy_id,
         policy_sha=policy.semantic_sha,
         cutoff=snap.cutoff,
         namespaces={p.namespace for p in people if not p.synthetic},
     )
     pinned = snap.sections.get("incumbent")
-    moved = pinned is not None and pinned[ctx.purpose] != result.head_id
+    moved = pinned is not None and pinned[purpose] != result.head_id
     mapped = defense_for(ctx, result.plan, status=result.status, detail=result.detail)
     return replace(mapped, head_id=result.head_id, head_moved=moved)
 
 
 def commitment_report(ctx, defense, results):
     """Report both the immutable reference and the disposition of the current head."""
+    purpose = "FORECAST" if ctx.purpose == "SCENARIO" else ctx.purpose
     refs = ctx.snapshot.sections.get("incumbent")
     head = defense.head_id or defense.incumbent_id
     return {
         "status": defense.status,
         "detail": defense.detail,
-        "head_at_admission": None if refs is None else refs.get(ctx.purpose),
+        "head_at_admission": None if refs is None else refs.get(purpose),
         "head_at_schedule": head,
-        "head_moved": refs is not None and head != refs.get(ctx.purpose),
+        "head_moved": refs is not None and head != refs.get(purpose),
         "horizon_calendar_days": horizon_days(ctx.policy),
         "assignments_considered": len(results),
         "outcomes": dict(Counter(row.outcome for row in results)),

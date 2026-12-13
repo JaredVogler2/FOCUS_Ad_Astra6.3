@@ -366,9 +366,12 @@ def read_view(ctx, op, params):
     paged = "cursor" in op.query_schema["properties"]
     # Bracket binding, retrieval and pagination with the same revision. Otherwise a
     # publication during the join can label yesterday's rows with today's cursor.
-    stamped = paged or paired or op.name in _CACHEABLE or op.name in _BOTH
+    # A retained twin is bound to its own immutable publication after its key is resolved.
+    historical_twin = op.name == "get_twin" and "twin_key" in params
+    current_analysis = op.name in {"get_twin", "get_explanation"} and not historical_twin
+    stamped = paged or paired or op.name in _CACHEABLE or op.name in _BOTH or current_analysis
     stamp = revision_stamp(ctx) if stamped else None
-    if op.name in _PLAN | _OTHER_PLAN:
+    if op.name in _PLAN | _OTHER_PLAN and not historical_twin:
         bindings, fields = _bindings(ctx, op, params)
         if not bindings:
             return fields

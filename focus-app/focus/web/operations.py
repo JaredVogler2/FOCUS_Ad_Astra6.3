@@ -677,13 +677,13 @@ _read(
     "PlanAircraftOutcome CandidatePlan SnapshotAircraftEconomics SnapshotEconomicsSummary",
     grants=frozenset({"manager", "scenario_planner"}),
 )
-_read("list_scenarios", "/scenarios", "Plan", "", "Scenario")
+_read("list_scenarios", "/scenarios", "Plan", "", "Scenario WorkerRun")
 _read(
     "get_scenario",
     "/scenarios/{scenario_id}",
     "Plan",
     "",
-    "Scenario CandidatePlan ValidationReceipt",
+    "Scenario WorkerRun",
     resource=True,
 )
 
@@ -741,5 +741,19 @@ _read(
     "limit cursor",
     "PublishedPlan PlanHeadHistory Evaluation DeliveryCommitmentObservation",
 )
-_read("get_twin", "/twin", "Perform", "team date shift line", "TwinCell TwinBuild", resource=True)
-_read("get_explanation", "/explanations/{explanation_id}", "Perform", "", "Explanation", resource=True)
+_read(
+    "get_twin",
+    "/twin",
+    "Perform",
+    "team date shift line twin_key",
+    "TwinCell TwinBuild SourceHead PlanHead PublishedPlan PlanProjectionManifest vCurrentEvaluation",
+    resource=True,
+)
+_read(
+    "get_explanation",
+    "/explanations/{explanation_id}",
+    "Perform",
+    "",
+    "Explanation PlanHead PublishedPlan PlanProjectionManifest PlanAssignment DispatchCheck",
+    resource=True,
+)

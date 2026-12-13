@@ -214,6 +214,12 @@ class EngineContext:
 
         if purpose not in get_args(Purpose):
             raise ValueError("INVALID_PURPOSE")
+        if "scenario_priority" in snapshot.sections and (
+            purpose != "SCENARIO" or snapshot.namespace != "SCENARIO"
+        ):
+            raise ValueError("UNSUPPORTED_CHANGE")
+        if snapshot.namespace == "SCENARIO" and purpose != "SCENARIO":
+            raise ValueError("INVALID_PURPOSE")
         if snapshot.policy is None or snapshot.policy_id != snapshot.policy.policy_id:
             raise ValueError("POLICY_MISMATCH")
         if (
@@ -371,7 +377,7 @@ class EngineContext:
         row = self._book.member(pool_id, person)
         if self.purpose == "EXECUTABLE" or row.basis == "ATTENDANCE_CONFIRMED":
             return ()
-        if self.pools[pool_id].synthetic:
+        if row.basis == "SYNTHETIC":
             return ("VIRTUAL_SUPPORT_POOL",)
         return (row.basis,)
 

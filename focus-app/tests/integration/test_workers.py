@@ -57,7 +57,7 @@ def test_budget_above_max_refused(svc, seconds):
 
 
 def test_cancel_is_cooperative(svc):
-    # The scenario engine arrives later. This controlled handler uses real
+    # A controlled scenario handler uses real
     # worker checkpoints, concurrent requests and a durable repository.
     observed, release = Event(), Event()
     job, _ = submit(svc)
@@ -115,7 +115,11 @@ def test_scoped_worker_selection_and_null_cancellation(store):
         repo.finish(lease, "completed", b"{}")
 
 
-def test_uninstalled_handlers_and_other_roles_do_not_execute(svc):
+def test_uninstalled_handlers_and_other_roles_do_not_execute(svc, monkeypatch):
+    assert all(workers.KINDS[k].handler for k in ("twin_build", "scenario", "explanation"))
+    monkeypatch.setattr(
+        workers, "KINDS", dict(workers.KINDS, twin_build=workers.WorkerKind("evaluator"))
+    )
     for op, (kind, role) in WORKER_KINDS.items():
         if op != "test_enqueue":
             assert workers.KINDS[kind].role == role
@@ -285,7 +289,8 @@ def test_forged_web_schedule_rejected_before_load(svc):
     assert job.status == "failed" and job.error_code == "INVALID_SCHEDULE_REQUEST"
 
 
-def test_cancel_before_installation_does_not_wait_for_handler(svc):
+def test_cancel_before_installation_does_not_wait_for_handler(svc, monkeypatch):
+    monkeypatch.setattr(workers, "KINDS", dict(workers.KINDS, scenario=workers.WorkerKind("app")))
     run, _ = submit(svc)
     assert workers.run_once(svc, "app") is None
     workers.request_cancel(svc, run.run_id, requested_by=run.requested_by)

@@ -137,7 +137,7 @@ def _payloads():
         "quality": {"holds": [], "competition": [], "counts": {"total": 0}},
         "twin": {
             "built_at": AS_OF,
-            "reconciliation": {"ok": True, "checks": []},
+            "reconciliation": {"ok": True, "checks": [{"code": "planned_equals_b0", "ok": True}]},
             "cells": [],
             "totals": {},
         },
@@ -275,6 +275,10 @@ def test_every_view_every_state(page, address):
                     assert not message.locator("b").count()
                     assert NEXT in message.locator("..").inner_text(), (view, status)
                 if status in {"ready", "unknown", "stale"}:
+                    if view == "twin":
+                        expect(root.get_by_test_id("reconciliation")).to_contain_text("Passed")
+                        if status != "ready":
+                            expect(root).not_to_contain_text("Latest reconciled build")
                     assert root.locator(".work-card, [data-metric], figure, table").count() > 0, (
                         view,
                         status,

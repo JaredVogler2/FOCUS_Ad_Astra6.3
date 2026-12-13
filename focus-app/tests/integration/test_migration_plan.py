@@ -415,7 +415,7 @@ def test_gridiron_upgrade_preserves_v1_to_v9_and_scopes_grants(app):
     assert prior.manifest_sha == "26a216a229f8d90932ab3f538ff496fe89c0650b17cbad6f3b691005fe483fba"
     assert latest.manifest_sha == "c42feb2b47bdc49ed47316e3dab21aaeca8c996213e0af955e53020dca2f5af4"
     assert meta["prior_manifest"] == prior.manifest_sha
-    assert meta["roles_sha256"] == hashlib.sha256((app / "schema/roles.yaml").read_bytes()).hexdigest()
+    assert meta["roles_sha256"] == migrations._GRIDIRON_ROLES
     assert {key for key in before if before[key] != after[key]} == {"permissions", "modules"}
     assert {key for key in before["modules"] if before["modules"][key] != after["modules"][key]} == {
         "gridiron.vCanonicalTeamShift",
@@ -496,13 +496,12 @@ def test_gridiron_upgrade_rejects_restored_table_wide_grant(app):
 
 
 def test_week_event_upgrade_preserves_signed_history_and_changes_only_key_character_class(app):
-    from focus.duration_migration import current_catalog, update_chain
+    from focus.duration_migration import update_chain
 
     shutil.copytree(ROOT / "sql/migrations", app / "sql/migrations")
     baseline = migrations.build_baseline(app)
     assert baseline.script == (app / "sql/migrations/0001_baseline.sql").read_bytes()
     (prior, before), (latest, after) = update_chain(app, baseline, 11)[-2:]
-    assert current_catalog(app, baseline) == after
     assert prior.manifest_sha == "c42feb2b47bdc49ed47316e3dab21aaeca8c996213e0af955e53020dca2f5af4"
     assert latest.manifest_sha == "dacaedf531bd571f3f030b6f2000360008d1fddba3b71a8a263ceb9c9ed91fa7"
     meta = json.loads(latest.manifest_bytes)
@@ -531,3 +530,29 @@ def test_week_event_upgrade_rejects_changed_programs(app, file):
     changed = app / file
     changed.write_bytes(changed.read_bytes() + b"-- drift\nGO\n")
     assert migrations.migrate(["--plan", "--version", "11"])["code"] == "MIGRATION_CHECKSUM_MISMATCH"
+
+
+def test_twin_upgrade_preserves_prior_manifests_and_removes_second_writer(app):
+    from focus.duration_migration import current_catalog, update_chain
+
+    shutil.copytree(ROOT / "sql/migrations", app / "sql/migrations")
+    baseline = migrations.build_baseline(app)
+    (prior, before), (latest, after) = update_chain(app, baseline, 12)[-2:]
+    assert current_catalog(app, baseline) == after
+    assert prior.manifest_sha == "dacaedf531bd571f3f030b6f2000360008d1fddba3b71a8a263ceb9c9ed91fa7"
+    assert latest.manifest_sha == "f18da0d5d6d1fb46d9efb81edfc205d1ddd197444fb43b95ca22c545b0ff208a"
+    assert json.loads(latest.manifest_bytes)["prior_manifest"] == prior.manifest_sha
+    assert (
+        json.loads(latest.manifest_bytes)["roles_sha256"]
+        == hashlib.sha256((app / "schema/roles.yaml").read_bytes()).hexdigest()
+    )
+    assert {k for k in before if before[k] != after[k]} == {"columns", "permissions"}
+    assert after["columns"].keys() - before["columns"].keys() == {"focus.TwinBuild.DisplayPayload"}
+    assert before["permissions"].keys() - after["permissions"].keys() == {
+        "focus_signer.OBJECT_OR_COLUMN.focus.TwinCell..INSERT"
+    }
+    assert "focus_evaluator.OBJECT_OR_COLUMN.focus.TwinCell..INSERT" in after["permissions"]
+    assert migrations.migrate(["--plan", "--version", "12"])["manifest_sha256"] == latest.manifest_sha
+    script = app / "sql/migrations/0012_twin_display.sql"
+    script.write_bytes(script.read_bytes() + b"-- unexpected\n")
+    assert migrations.migrate(["--plan", "--version", "12"])["code"] == "MIGRATION_CHECKSUM_MISMATCH"

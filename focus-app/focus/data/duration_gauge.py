@@ -46,6 +46,7 @@ __all__ = (
     "compute_statistics",
     "continuous_quantile",
     "display_minutes",
+    "duration_method",
     "episode_metrics",
     "group_keys",
     "interval_union",
@@ -354,18 +355,10 @@ def _source_values(ep: Episode) -> tuple:
     )
 
 
-def compute_statistics(
-    episodes: Iterable[Episode],
-    excluded: Iterable[ExcludedEpisode],
-    policy: Policy,
-    cutoff: datetime,
-    policy_id: str,
-) -> list[DurationStatistic]:
+def duration_method(policy: Policy) -> tuple[str, int, int, Fraction, str]:
+    """Use one method identity for admitted estimates and scenario selections."""
     from focus.data.durations import default_statistic, duration_tick, group_fallback, stale_after_days
 
-    if policy_id != policy.policy_id:
-        raise AdmissionError("POLICY_MISMATCH")
-    cutoff = as_utc(cutoff)
     available = policy.seq("duration.available_statistics")
     minimum = policy.int("duration.minimum_fixture_sample")
     confidence = Fraction(policy.decimal("duration.confidence_level"))
@@ -377,6 +370,20 @@ def compute_statistics(
     method_sha = content_sha256(
         (_METHOD, available, selected, tick, minimum, age, confidence, group_fallback(policy))
     )
+    return selected, minimum, age, confidence, method_sha
+
+
+def compute_statistics(
+    episodes: Iterable[Episode],
+    excluded: Iterable[ExcludedEpisode],
+    policy: Policy,
+    cutoff: datetime,
+    policy_id: str,
+) -> list[DurationStatistic]:
+    if policy_id != policy.policy_id:
+        raise AdmissionError("POLICY_MISMATCH")
+    cutoff = as_utc(cutoff)
+    selected, minimum, age, confidence, method_sha = duration_method(policy)
     groups = defaultdict(list)
     reasons = defaultdict(Counter)
     seen = set()

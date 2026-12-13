@@ -10,11 +10,16 @@ same day in [`BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md`](BRIEF_ADDENDUM_2026-12-04
 
 Continue in [FOCUS Ad Astra 6.3](https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3) on `main`. The [working goals](GOALS.md), [report index](../reports/README.md) and [repository guide](../../../README.md) summarize the checkpoint. The original specification and application retain their relative paths. This remains an active build.
 
+### Stage 29 fixture verified on December 13
+
+The [digital twin, scenarios and explanations](../../evidence/29/REPORT.md) passed the synthetic trial with six aircraft. Eighteen checks reconciled the closed shift. Two scenario validations left the published plan, commitments and performance evidence intact. SQL Server roles separated the evaluator, app and display reads. No live provider was enabled.
+
+Next is [stage 30](../../../prompts/30_SIMULATION_SCALE_PERFORMANCE.md). The [50-aircraft result](../../evidence/26/fleet/README.md) covers 5,000 jobs. Full-density timing, recovery and resource limits remain open. Preserve the scope of 325,000–375,000 jobs, including existing completions and blocked work.
+
 ### Stage 28 fixture verified on December 13
 
 [Eight league views](../../evidence/28/REPORT.md) passed 64 authenticated browser visits, 15 serializer and API tests, 22 league browser tests and eight operational UI regressions. The restricted SQL reader matched all 11 file-backed operations for one synthetic week. A prior dashboard CI check mistook a serializer call for a second policy reader. The scoring module now returns the exact pair of policy weights. All 42 scoring and rollup tests passed, along with 97 registry, access, import and game regressions.
 
-Next is [stage 29](../../../prompts/29_TWIN_SCENARIOS_EXPLANATIONS.md) for the reconciled digital twin, isolated what-if schedules and evidence-based explanations. The [50-aircraft result](../../evidence/26/fleet/README.md) is still limited to 5,000 jobs through display. The full inventory, 15-minute target and independent acceptance remain open.
 
 ### Stage 27 fixture verified on December 13
 

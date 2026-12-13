@@ -446,83 +446,28 @@ class DashboardReads:
         )
 
     def scenarios(self, requester, identifier, *, allow_all):
-        if self.fixture:
-            return []
-        query = (
-            "SELECT s.ScenarioId,s.Status,s.CreatedAtUtc,s.BaselineCandidateId,s.ScenarioCandidateId "
-            f"FROM {self._table('Scenario')} s JOIN {self._table('Snapshot')} b ON b.SnapshotId=s.BaseSnapshotId "
-            f"JOIN {self._table('SourceRun')} r ON b.SourceRunId=r.SourceRunId "
-            "WHERE r.ScopeKey=%s AND CONVERT(varbinary(256),r.ScopeKey)=%s"
-        )
-        args = [self.scope, _exact(self.scope)]
-        if not allow_all:
-            query += " AND CONVERT(varbinary(256),s.RequestedBy)=%s"
-            args.append(_exact(requester))
-        if identifier:
-            query += " AND s.ScenarioId=%s"
-            args.append(identifier)
-        return self._query(
-            "scenario_id status created_at baseline_candidate_id scenario_candidate_id",
-            query + " ORDER BY s.CreatedAtUtc DESC,s.ScenarioId",
-            tuple(args),
+        from focus.data.scenario_store import read_scenarios
+
+        return read_scenarios(self.store, self.scope, requester, identifier, allow_all=allow_all)
+
+    def explanation(self, identifier, *, requester, economics, binding, now, age):
+        from focus.data.explanation_store import ExplanationStore
+
+        return ExplanationStore(self.store).read(
+            self.scope,
+            identifier,
+            requester=requester,
+            teams=self.teams,
+            economics=economics,
+            binding=binding,
+            now=now,
+            age=age,
         )
 
-    def explanation(self, identifier):
-        if self.fixture or self.teams is not None:
-            return None
-        rows = self._query(
-            "plan_id provider request_sha prompt_sha response_sha validated fallback_used",
-            "SELECT e.PlanId,e.Provider,e.RequestSha,e.PromptSha,e.ResponseSha,e.Validated,e.FallbackUsed "
-            f"FROM {self._table('Explanation')} e JOIN {self._table('PublishedPlan')} p ON p.PlanId=e.PlanId "
-            "WHERE e.ExplanationId=%s AND CONVERT(varbinary(256),p.ScopeKey)=%s",
-            (identifier, _exact(self.scope)),
-        )
-        return rows[0] if rows else None
+    def twin(self, binding, params, as_of):
+        from focus.data.twin_store import read_twin
 
-    def twin(self, binding, params):
-        if self.fixture:
-            return None
-        target = self._table("TwinBuild")
-        builds = self._query(
-            "twin_key ok built_at",
-            f"SELECT TOP (1) TwinKey,Ok,BuiltAtUtc FROM {target} WHERE SourceRunId=%s "
-            "AND ExecutablePlanId=%s ORDER BY BuiltAtUtc DESC,TwinKey",
-            (binding.source_run_id, binding.plan_id),
-        )
-        if not builds:
-            return None
-        build = builds[0]
-        if not build["ok"]:
-            return {
-                "twin_key": build["twin_key"],
-                "built_at": build["built_at"],
-                "reconciliation": {"ok": False, "checks": None},
-            }
-        clause, arr = self._team_filter("Team")
-        args = [build["twin_key"], *arr]
-        for name, col in (
-            ("line", "LineNumber"),
-            ("shift", "ShiftNumber"),
-            ("date", "ShiftDate"),
-            ("team", "Team"),
-        ):
-            if name in params:
-                clause += f" AND {col}=%s"
-                args.append(params[name])
-        cells = self._query(
-            "team shift_id line layer person_minutes duty_minutes jobs",
-            "SELECT Team,ShiftId,LineNumber,Layer,PersonMinutesDisplay,DutyMinutes,Jobs "
-            f"FROM {self._table('TwinCell')} WHERE TwinKey=%s"
-            + clause
-            + " ORDER BY ShiftDate,ShiftNumber,LineNumber,Team,Layer",
-            tuple(args),
-        )
-        return {
-            "twin_key": build["twin_key"],
-            "built_at": build["built_at"],
-            "reconciliation": {"ok": True, "checks": None},
-            "cells": cells,
-        }
+        return read_twin(self.store, self.scope, self.teams, binding, params, as_of)
 
     def _revision_page(self, key, limit):
         if key is False:

@@ -697,7 +697,10 @@ def run_plan(
     if (purpose is not None and purpose != ctx.purpose) or ctx.purpose not in {
         "EXECUTABLE",
         "FORECAST",
+        "SCENARIO",
     }:
+        raise SchedulingError("INVALID_PURPOSE")
+    if (ctx.purpose == "SCENARIO") != (ctx.snapshot.namespace == "SCENARIO"):
         raise SchedulingError("INVALID_PURPOSE")
     if services.settings.scope_key != ctx.snapshot.scope:
         raise SchedulingError("SCOPE_MISMATCH")

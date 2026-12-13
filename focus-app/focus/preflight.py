@@ -232,11 +232,15 @@ def preflight(
     missing = settings.llm_provider == "bcai" and not (
         settings.bcai_endpoint and settings.bcai_credential_ref
     )
-    add(
-        "explanations",
-        "FAIL" if missing else "PASS",
-        "BCAI needs a TLS endpoint and credential reference" if missing else settings.llm_provider,
-    )
+    # OD-18 is unresolved. Reject any explicit live selection, even before
+    # live policies or credentials are available. The default remains local.
+    unapproved = live and settings.llm_provider == "bcai"
+    if unapproved:
+        add("explanations", "FAIL", "BCAI_NOT_APPROVED", code="BCAI_NOT_APPROVED")
+    elif missing:
+        add("explanations", "FAIL", "BCAI needs a TLS endpoint and credential reference")
+    else:
+        add("explanations", "PASS", settings.llm_provider)
 
     try:
         services = build_services(settings)
@@ -302,7 +306,9 @@ def preflight(
         )
 
     status, code = "ok", None
-    if services is None:
+    if unapproved:
+        status, code = "error", "BCAI_NOT_APPROVED"
+    elif services is None:
         status, code = "invalid", "POLICY_MODE_MISMATCH"
     elif not supported:
         status, code = "error", "INTERPRETER_UNSUPPORTED"

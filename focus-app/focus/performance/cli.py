@@ -13,7 +13,7 @@ from focus.data.sql import SqlError
 from focus.performance.collection import collect_observations
 from focus.performance.registry import load_registry
 from focus.performance.rollup import RollupError
-from focus.pipeline_evaluate import _collection
+from focus.pipeline_evaluate import _collection, queue_twin
 from focus.pipeline_source import _instant
 from focus.runtime import RepositoryUnavailable, build_services
 
@@ -125,6 +125,7 @@ def _execute(argv, command):
         ):
             raise InvalidArguments
         saved, unassigned = evaluate_cut(services, at, team=args.team, shift_id=args.shift_id)
+        queue_twin(services, saved)
         return {
             "status": "ok",
             "scope": args.scope,

@@ -161,6 +161,14 @@ def _lineage(snapshot, policy, purpose, plan, run, plan_hash):
             plan.snapshot_id == snapshot.id and plan.receipt.get("snapshot_id") == snapshot.id,
         ),
         ("PURPOSE_MISMATCH", purpose == plan.purpose == plan.receipt.get("purpose")),
+        (
+            "SCENARIO_NAMESPACE_MISMATCH",
+            # Decoder PATH probes may exercise forecast-like capacity on an
+            # admitted cut. A final comparison always requires a separate copy.
+            (snapshot.namespace != "SCENARIO" or purpose == "SCENARIO")
+            and (purpose != "SCENARIO" or snapshot.namespace == "SCENARIO" or run.kind == "PATH")
+            and ("scenario_priority" not in snapshot.sections or snapshot.namespace == "SCENARIO"),
+        ),
         ("SOURCE_RUN_MISMATCH", plan.receipt.get("source_run_id") == snapshot.source_run_id),
         ("SCOPE_MISMATCH", plan.receipt.get("scope") == snapshot.scope),
         (

@@ -344,7 +344,7 @@
     "WEB_APP.NEO_GRAPH_REWORK",
     "WEB_APP.NEO_SOI_CERT_REQUIREMENTS"
   ],
-  "spec_sha256": "f8e50156b373d13dc11e76114774cddb92062e6278ae6138d8e646f9961deb7f",
+  "spec_sha256": "4794f51816b76dfd8d81a2c51325ee518004574b2f4fef257cce5b993e38a5c5",
   "tables": [
     "IE787.BERT_DAILY",
     "IE787.StaffAnalyst_Employees_FA_01",

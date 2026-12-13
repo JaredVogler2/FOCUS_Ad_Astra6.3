@@ -95,6 +95,8 @@ function editor(name, schema, choices) {
     }
     if (name === "team") input.value = choices.default_team || choices.teams?.[0] || "";
     if (name === "date") input.value = choices.default_date || "";
+    if (name === "shift") input.value = choices.default_shift || input.value;
+    if (name === "line") input.value = choices.lines?.[0] || input.value;
     if (name === "forecast_at") input.placeholder = "YYYY-MM-DDThh:mm:ssZ";
     // HTML compiles patterns with the unicodeSets flag and requires escaped hyphens.
     if (schema.pattern) input.pattern = schema.pattern.replaceAll("-]", "\\-]");
@@ -176,6 +178,32 @@ function valid(value) {
   return value == null ? TEXT.unknown : value ? "Yes" : "No";
 }
 
+function scenarioChange(change) {
+  const {type, ...values} = change;
+  const parts = Object.entries(values).map(([field, value]) => (fields[field] || label(field)) + " " + detailText(value));
+  return [types[type] || label(type), ...parts].join(" · ");
+}
+
+function validationReceipts(checks) {
+  const node = el("dd");
+  if (!checks || Array.isArray(checks)) {
+    node.textContent = detailText(checks);
+    return node;
+  }
+  for (const [name, check] of Object.entries(checks)) {
+    if (!check) {
+      node.append(el("p", null, label(name) + " · " + TEXT.unknown));
+      continue;
+    }
+    const receipt = el("details");
+    receipt.append(el("summary", null, [label(name), fmtNumber(check.violations) + " violations",
+      fmtNumber(check.required_skips) + " required skips"].join(" · ")),
+      el("code", "subtle", check.validation_id || TEXT.unknown));
+    node.append(receipt);
+  }
+  return node;
+}
+
 function comparison(host, result, money) {
   if (result.status !== "ready" || result.reasons?.length) host.append(stateCard(result.status, result.reasons));
   if (["empty", "blocked"].includes(result.status)) return;
@@ -183,25 +211,63 @@ function comparison(host, result, money) {
   const changes = data.changes;
   host.append(metrics([
     ["status", "Status", label(data.status), null, "branches"],
-    ["changes", "Changes", fmtNumber(changes?.length), null, "rows"],
+    ["changes", money ? "Changes" : "Visible changes", fmtNumber(changes?.length), null, "rows"],
     ["baseline_valid", "Baseline valid", valid(data.baseline_valid), null, "shield"],
     ["scenario_valid", "Scenario valid", valid(data.scenario_valid), null, "shield"]
   ]));
   const summary = panel("Scenario result", "SCENARIO ONLY — NOT A PLAN");
   const comparison = data.comparison;
   const details = el("dl", "plan-summary");
+  const list = el("dd");
+  if (changes?.length) {
+    const group = changes.length > 2 ? el("details") : list;
+    if (group !== list) {
+      group.append(el("summary", null, changes.map(change => types[change.type] || label(change.type)).join(" · ")));
+      list.append(group);
+    }
+    for (const change of changes) group.append(el("div", null, scenarioChange(change)));
+  } else {
+    list.textContent = money ? detailText(changes) : "No visible changes";
+  }
+  details.append(el("dt", null, money ? "Changes" : "Visible changes"), list);
+  const notes = data.notes?.filter(note => note !== "SCENARIO_ONLY");
+  if (notes?.length) details.append(el("dt", null, "Notes"), el("dd", null, detailText(notes)));
   for (const [key, value] of [
-    ["Changes", changes], ["Notes", data.notes], ["Travel (min)", comparison?.travel],
-    ["Overtime (min)", comparison?.ot], ["Commitments", comparison?.commitments],
-    ["Validation receipts", comparison?.check_receipts]
+    ["Travel (min)", comparison?.travel], ["Overtime (min)", comparison?.ot],
+    ["Commitments", comparison?.commitments]
   ]) details.append(el("dt", null, key), el("dd", null, detailText(value)));
-  const cost = value => money ? fmtMoneyOrUnknown(value) : "Withheld";
-  summary.card.append(details, grid("scenario-result", "Completion and cost by aircraft", [
+  details.append(el("dt", null, "Validation receipts"), validationReceipts(comparison?.check_receipts));
+  function cost(row, key) {
+    if (!money) return "Withheld";
+    const exact = key + "_cost_exact";
+    const value = exact in row ? row[exact] : row[key + "_cost"];
+    const amount = fmtMoneyOrUnknown(value);
+    const reasons = row[key + "_cost_reasons"];
+    if (value == null && reasons?.length) {
+      const cell = el("span", "outcome");
+      cell.append(el("span", null, amount), el("span", "subtle", reasons.map(label).join(" · ")));
+      return cell;
+    }
+    return amount;
+  }
+  if (changes?.some(change => change.type === "daily_cost")) {
+    details.append(el("dt", null, "Daily cost"), el("dd", null, "Scenario assumption only. Contract rates are unchanged."));
+  }
+  if (changes?.some(change => change.type === "virtual_staffing")) {
+    details.append(el("dt", null, "Virtual support"), el("dd", null, "Synthetic people used only for this comparison."));
+  }
+  if (data.status === "TIMED_OUT") {
+    details.append(el("dt", null, "Budget reached"), el("dd", null, "Comparison incomplete. No missing result was treated as zero."));
+  }
+  summary.card.append(details, el("h3", "scenario-caption", "Completion and cost by aircraft"),
+    grid("scenario-result", "Completion and cost by aircraft", [
     ["line", "Line"], ["baseline", "Baseline finish"], ["scenario", "Scenario finish"],
-    ["delta", "Change"], ["baseline_cost", "Baseline cost"], ["scenario_cost", "Scenario cost"]
+    ["delta", "Time change"], ["baseline_cost", "Baseline cost"], ["scenario_cost", "Scenario cost"],
+    ["delta_cost", "Cost change"]
   ], comparison?.lines, row => ({
     line: row.line, baseline: time(row.baseline_finish), scenario: time(row.scenario_finish),
-    delta: minutes(row.delta_minutes), baseline_cost: cost(row.baseline_cost), scenario_cost: cost(row.scenario_cost)
+    delta: minutes(row.delta_minutes), baseline_cost: cost(row, "baseline"), scenario_cost: cost(row, "scenario"),
+    delta_cost: cost(row, "delta")
   }), "No aircraft were reported."));
   host.append(summary.card);
 }

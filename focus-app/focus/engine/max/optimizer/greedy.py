@@ -203,6 +203,11 @@ class Decoder:
             return LEAD_HINT, self.hints[ident].start, ident
         else:
             lead = LEAD_OTHER
+        # Rank only eligible work, below the incumbent and prerequisite tiers.
+        if self.ctx.purpose == "SCENARIO" and "scenario_priority" in self.ctx.snapshot.sections:
+            priorities = self.ctx.snapshot.sections["scenario_priority"]
+            rank = priorities.get(self.ctx.phases[ident].job, 21)
+            return lead, (rank, self.priority(ident)), ident
         return lead, self.priority(ident), ident
 
     def run(self) -> DecodeResult:

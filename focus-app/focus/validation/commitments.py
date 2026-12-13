@@ -10,7 +10,7 @@ from functools import lru_cache
 from zoneinfo import ZoneInfo
 
 from focus.codec import canonical_bytes
-from focus.ids import JobKey, PhaseKey, require_id
+from focus.ids import JobKey, PersonKey, PhaseKey, require_id
 from focus.timebase import ceil_minute, from_minute, local_to_utc, to_minute
 
 _CHECK = "E_COMMITMENT"
@@ -45,12 +45,14 @@ def _resolve_prior(inp, plan, run, supplied):
     snap = inp.snapshot
     receipt = plan.receipt
     declared = receipt.get("incumbent_id")
-    pinned = snap.sections.get("incumbent", {}).get(inp.purpose)
+    purpose = "FORECAST" if inp.purpose == "SCENARIO" else inp.purpose
+    origin = snap.sections.get("scenario_origin") if inp.purpose == "SCENARIO" else snap.namespace
+    pinned = snap.sections.get("incumbent", {}).get(purpose)
     report = receipt.get("incumbent") or {}
     if not isinstance(report, Mapping):
         run.report(_CHECK, "INCUMBENT_MISMATCH", "PLAN", plan.id, "Invalid incumbent metadata")
         report = {}
-    enabled = inp.rules.commitment_enabled and inp.purpose in ("EXECUTABLE", "FORECAST")
+    enabled = inp.rules.commitment_enabled and purpose in ("EXECUTABLE", "FORECAST")
     prior = getattr(supplied, "plan", supplied)
     rejected = getattr(supplied, "status", None)
     head = getattr(supplied, "head_id", None)
@@ -103,8 +105,9 @@ def _resolve_prior(inp, plan, run, supplied):
         not valid_id
         or declared != prior.id
         or prior.scope != snap.scope
-        or prior.purpose != inp.purpose
-        or prior.origin != snap.namespace
+        or prior.purpose != purpose
+        or prior.origin != origin
+        or origin not in {"LIVE", "FIXTURE"}
         or prior.previous_cutoff > snap.cutoff
         or prior.policy_sha != inp.policy.semantic_sha
         or not any(
@@ -347,12 +350,24 @@ def check_commitments(inp, plan, run, incumbent):
                 first = group[0]
                 link = first.id
                 delta = to_minute(first.start) - start
-                namespace = prior.namespace
                 pool = pools.get((phase.role_demands[0].team, first.shift_id))
-                if inp.purpose != "EXECUTABLE" and pool and pool.synthetic:
-                    namespace = f"virtual:{pool.team}"
-                crew = {(s.person.namespace, s.person.native_id) for s in first.crew}
-                same = crew == {(namespace, n) for n in old.crew}
+                members = inp.members.get(pool.id, ()) if pool else ()
+                previous = set()
+                for native in old.crew:
+                    person = PersonKey(native, prior.namespace)
+                    if (
+                        inp.purpose != "EXECUTABLE"
+                        and pool
+                        and pool.synthetic
+                        and pool.team in inp.snapshot.sections["pools"].support.union_codes
+                        and person.id not in members
+                    ):
+                        virtual = PersonKey(native, f"virtual:{pool.team}")
+                        if virtual.id in members:
+                            person = virtual
+                    previous.add(person.id)
+                crew = {s.person.id for s in first.crew}
+                same = crew == previous
                 outcome = "MOVED" if delta else "KEPT" if same else "CREW_CHANGED"
                 consistent = (
                     pool is not None

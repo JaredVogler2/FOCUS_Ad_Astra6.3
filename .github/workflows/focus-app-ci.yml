@@ -63,7 +63,7 @@ jobs:
 
   sql_server:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
         with:
@@ -80,6 +80,7 @@ jobs:
           python -m evidence.04.compare_rehearsals "$RUNNER_TEMP/offline-1.json" "$RUNNER_TEMP/sql-1.json"
           bash evidence/25/verify_sql.sh
           bash evidence/28/verify_sql.sh
+          bash evidence/29/verify_sql.sh
 
   fixture_pipeline:
     runs-on: ubuntu-latest

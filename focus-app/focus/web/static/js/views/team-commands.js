@@ -52,6 +52,10 @@ export function amendment(api, result, proposal) {
 }
 
 function explanationDetails(target, response, result) {
+  if (response.status !== "ready") {
+    target.append(stateCard(response.status, response.reasons));
+    return;
+  }
   if (response.plan_id !== result.plan_id) {
     target.append(stateCard("stale", [{message: "The explanation belongs to a different plan."}]));
     return;
@@ -63,26 +67,34 @@ function explanationDetails(target, response, result) {
     return;
   }
   const records = new Map(result.data.actions.map(item => [item.assignment_id, item]));
-  if (items.some(item => !records.has(item.candidate_id))) {
+  if (response.data.team !== result.data.team || response.data.shift_id !== result.data.shift_id ||
+      items.some(item => !records.has(item.candidate_id))) {
     target.append(stateCard("stale", [{message: "Select the team and shift for this explanation."}]));
     return;
   }
-  target.append(badge(outcome), el("span", null, " Provider · " + (provider ?? TEXT.unknown)));
+  const banner = el("div", "explanation-heading");
+  banner.append(el("h3", null, "Why this order?"), badge(outcome),
+    el("span", "subtle", "Provider · " + (provider ?? TEXT.unknown)));
+  target.append(banner);
+  if (outcome === "FALLBACK") target.append(el("p", null, "The provider result was unavailable or could not be validated. Showing the original assignment facts."));
   target.append(table("explanation-items", "Why this order", [
-    ["job", "Work"], ["summary", "Explanation"], ["uncertainty", "Uncertainty"], ["claims", "Evidence"]
+    ["rank", "Rank"], ["job", "Work"], ["summary", "Explanation"], ["uncertainty", "Uncertainty"], ["claims", "Evidence"]
   ], items, item => {
     const record = records.get(item.candidate_id);
     const claims = el("div", "outcome");
     for (const claim of item.claims || []) {
-      const text = [label(claim.metric_key), claim.value, claim.unit].filter(value => value != null).join(" · ");
+      const text = [label(claim.metric_key), claim.value ?? TEXT.unknown, claim.unit].filter(value => value != null).join(" · ");
       claims.append(el("span", null, text), el("code", null, claim.evidence_id || TEXT.unknown));
     }
+    const summary = el("div", "outcome", item.summary);
+    if (item.reason_codes?.length) summary.append(el("span", "subtle", item.reason_codes.map(label).join(" · ")));
+    const rank = item.claims?.find(claim => claim.metric_key === "rank")?.value;
     return {
-      job: record.soi || record.job, summary: item.summary, uncertainty: label(item.uncertainty),
-      claims: claims.hasChildNodes() ? claims : "—"
+      rank, job: record.soi || record.job, summary, uncertainty: label(item.uncertainty),
+      claims: claims.hasChildNodes() ? detail("Evidence (" + item.claims.length + ")", [claims]) : TEXT.unknown
     };
   }));
-  const hashes = Object.entries(audit || {}).map(([name, value]) =>
+  const hashes = Object.entries(audit || {}).filter(([key]) => key.endsWith("_sha")).map(([name, value]) =>
     el("code", null, label(name) + " · " + (value || TEXT.unknown)));
   if (hashes.length) target.append(detail("Audit hashes", hashes));
 }
@@ -109,7 +121,10 @@ async function follow(api, result, run, target) {
       return;
     }
     const response = await api.get("explanations/" + encodeURIComponent(id));
-    if (!api.signal.aborted) explanationDetails(target, response, result);
+    if (!api.signal.aborted) {
+      status.remove();
+      explanationDetails(target, response, result);
+    }
   }}, run, status);
 }
 

@@ -1,0 +1,397 @@
+{
+  "explanations": {
+    "mock": {
+      "command": "explain",
+      "explanation_id": "XPL-7664e961d6bf33bb06dd8f7f928d98384a8b8a34c9bb2aabe00d0bfc1972e264",
+      "outcome": "VALIDATED",
+      "prompt_sha": "22aa6db92570acb2661b7b0a3fc5e7788300f171e3889d43da9e7d95dea70b79",
+      "provider": "mock",
+      "request_sha": "b26d7c27a51357affd1ffd6b2cf33d9304e03a0ddebfc36ee0813a76ffbb1f6e",
+      "response_sha": "1ca8581156d65f73319d42b7b5b7ad6a272cf4430e40f146fee1379106050e03",
+      "run_id": "WRK-53c5b74e3d60270f018c916b174495f3f8f69ae6c9beea0b82a865abfc762d42",
+      "schema_version": 1,
+      "status": "ok"
+    },
+    "none": {
+      "command": "explain",
+      "explanation_id": "XPL-d937f2ab873e301363cdb9e7cd057dd9df99c55a1bd03dd30016ebeb02ba9b4d",
+      "outcome": "DETERMINISTIC",
+      "prompt_sha": "22aa6db92570acb2661b7b0a3fc5e7788300f171e3889d43da9e7d95dea70b79",
+      "provider": "none",
+      "request_sha": "b26d7c27a51357affd1ffd6b2cf33d9304e03a0ddebfc36ee0813a76ffbb1f6e",
+      "response_sha": null,
+      "run_id": "WRK-14175e277bf927e4e0ee17f9a08bd550b03021eef60e730c0292d0ffc8d463db",
+      "schema_version": 1,
+      "status": "ok"
+    },
+    "recorded": {
+      "command": "explain",
+      "explanation_id": "XPL-229b2531a3b8b3934ec9c22233a3d82869b64b36403fbc92095a1d8d59d98b94",
+      "outcome": "VALIDATED",
+      "prompt_sha": "22aa6db92570acb2661b7b0a3fc5e7788300f171e3889d43da9e7d95dea70b79",
+      "provider": "recorded",
+      "request_sha": "b26d7c27a51357affd1ffd6b2cf33d9304e03a0ddebfc36ee0813a76ffbb1f6e",
+      "response_sha": "1ca8581156d65f73319d42b7b5b7ad6a272cf4430e40f146fee1379106050e03",
+      "run_id": "WRK-642273eaffd0dfc76fda1e121f59a33da31de1d27d820b07d3a1bd78c573c638",
+      "schema_version": 1,
+      "status": "ok"
+    }
+  },
+  "fixture": "manufacturing_demo",
+  "inputs": {
+    "candidate_ids": [
+      "ASG-001635670f0b1444563e8f175b9cf70ae3fc89d4aff5a59f5a8f18702267e6da",
+      "ASG-200a8ad4189b77bacc50a11fedd90e41bf256dd9afc6c12bf6e72b82fd30b369"
+    ],
+    "executable_plan_id": "PLN-90fbaff3dcf50b6a731408720ed540b2ad02ff24bdfd7dad016c914e8e329344",
+    "forecast_plan_id": "PLN-dc4acdb9bb9b31e8c662e6c35017118aee0a808b54e057dd089df6dee198c0d4",
+    "shift_id": "DEMO:2026-10-26:S1",
+    "source_run_id": "RUN-d1b05cf8ee5d8616f84c8b0f012107cbf860bc071ffe005933fc0a2db4f791ea",
+    "team": "PROD-A"
+  },
+  "protected_after": "daaf0ece591b3aaa927a7d370f80cae26b4a30f4d5785169f62fb6e21fbf70a9",
+  "protected_before": "daaf0ece591b3aaa927a7d370f80cae26b4a30f4d5785169f62fb6e21fbf70a9",
+  "recognition": {
+    "base": {
+      "den": 5,
+      "num": 1428
+    },
+    "bonus": {
+      "den": 1,
+      "num": 0
+    }
+  },
+  "scenario": {
+    "baseline_candidate_id": "CND-6e0353f8d783af0f4e713867a25ea48a54c3f362a6fd39ed46318176777a8cf4",
+    "baseline_valid": true,
+    "changes": [
+      {
+        "add": 1,
+        "date": "2026-10-26",
+        "shift": 1,
+        "team": "PROD-A",
+        "type": "virtual_staffing"
+      }
+    ],
+    "changes_sha": "d812b7f975d6306d8a75d43394d9e47dabfc5fd7582e18af29c7d4d6c6e55102",
+    "changes_summary": "virtual_staffing",
+    "created_at": "2026-10-26T20:00:00Z",
+    "requested_by": "demo:manager",
+    "result": {
+      "baseline_valid": true,
+      "capability": "SCENARIO_ONLY",
+      "checks": {
+        "baseline": {
+          "required_skips": 0,
+          "valid": true,
+          "validation_id": "VAL-ca8db347335a21178b7264a07e26fe35c78946d2297f35e07c46e5a98ce63198",
+          "violations": 0
+        },
+        "scenario": {
+          "required_skips": 0,
+          "valid": true,
+          "validation_id": "VAL-ee253e689f7ea16e31923b22793eaf2ae7a0d9ed22b8e59527ff2b65671a7e92",
+          "violations": 0
+        }
+      },
+      "commitments": {
+        "baseline": {
+          "KEPT": 24,
+          "MERGED": 6
+        },
+        "scenario": {
+          "KEPT": 24,
+          "MERGED": 6
+        }
+      },
+      "completion": [
+        {
+          "baseline_cost": 0,
+          "baseline_cost_exact": {
+            "den": 1,
+            "num": 0
+          },
+          "baseline_cost_reasons": [],
+          "baseline_finish": "2026-10-26T22:20:00Z",
+          "delta_cost_exact": {
+            "den": 1,
+            "num": 0
+          },
+          "delta_minutes": 0,
+          "line": 1301,
+          "scenario_cost": 0,
+          "scenario_cost_exact": {
+            "den": 1,
+            "num": 0
+          },
+          "scenario_cost_reasons": [],
+          "scenario_finish": "2026-10-26T22:20:00Z"
+        },
+        {
+          "baseline_cost": 0,
+          "baseline_cost_exact": {
+            "den": 1,
+            "num": 0
+          },
+          "baseline_cost_reasons": [],
+          "baseline_finish": "2026-10-26T20:15:00Z",
+          "delta_cost_exact": {
+            "den": 1,
+            "num": 0
+          },
+          "delta_minutes": 0,
+          "line": 1302,
+          "scenario_cost": 0,
+          "scenario_cost_exact": {
+            "den": 1,
+            "num": 0
+          },
+          "scenario_cost_reasons": [],
+          "scenario_finish": "2026-10-26T20:15:00Z"
+        },
+        {
+          "baseline_cost": 0,
+          "baseline_cost_exact": {
+            "den": 1,
+            "num": 0
+          },
+          "baseline_cost_reasons": [],
+          "baseline_finish": "2026-10-26T15:59:00Z",
+          "delta_cost_exact": {
+            "den": 1,
+            "num": 0
+          },
+          "delta_minutes": 0,
+          "line": 1303,
+          "scenario_cost": 0,
+          "scenario_cost_exact": {
+            "den": 1,
+            "num": 0
+          },
+          "scenario_cost_reasons": [],
+          "scenario_finish": "2026-10-26T15:59:00Z"
+        },
+        {
+          "baseline_cost": 0,
+          "baseline_cost_exact": {
+            "den": 1,
+            "num": 0
+          },
+          "baseline_cost_reasons": [],
+          "baseline_finish": "2026-10-28T07:35:00Z",
+          "delta_cost_exact": {
+            "den": 1,
+            "num": 0
+          },
+          "delta_minutes": 0,
+          "line": 1304,
+          "scenario_cost": 0,
+          "scenario_cost_exact": {
+            "den": 1,
+            "num": 0
+          },
+          "scenario_cost_reasons": [],
+          "scenario_finish": "2026-10-28T07:35:00Z"
+        },
+        {
+          "baseline_cost": 0,
+          "baseline_cost_exact": {
+            "den": 1,
+            "num": 0
+          },
+          "baseline_cost_reasons": [],
+          "baseline_finish": "2026-10-28T21:15:00Z",
+          "delta_cost_exact": {
+            "den": 1,
+            "num": 0
+          },
+          "delta_minutes": 0,
+          "line": 1305,
+          "scenario_cost": 0,
+          "scenario_cost_exact": {
+            "den": 1,
+            "num": 0
+          },
+          "scenario_cost_reasons": [],
+          "scenario_finish": "2026-10-28T21:15:00Z"
+        },
+        {
+          "baseline_cost": null,
+          "baseline_cost_exact": null,
+          "baseline_cost_reasons": [
+            "COMPLETION_UNKNOWN"
+          ],
+          "baseline_finish": null,
+          "delta_cost_exact": null,
+          "delta_minutes": null,
+          "line": 1306,
+          "scenario_cost": null,
+          "scenario_cost_exact": null,
+          "scenario_cost_reasons": [
+            "COMPLETION_UNKNOWN"
+          ],
+          "scenario_finish": null
+        }
+      ],
+      "notes": [
+        "SCENARIO_ONLY"
+      ],
+      "overtime": {
+        "baseline": 0,
+        "delta_minutes": 0,
+        "scenario": 0
+      },
+      "scenario_valid": true,
+      "status": "COMPLETED",
+      "travel": {
+        "baseline": 60,
+        "delta_minutes": 0,
+        "scenario": 60
+      }
+    },
+    "scenario_candidate_id": "CND-5e8b170d61a5222083a4595b84fe2a5c11244fed98b46affd1d41acda6fc8c54",
+    "scenario_id": "SCN-2159009587ef6bb1f228f5f254a7282e767699f81a0d7839dd37f5e0beab9916",
+    "scenario_valid": true,
+    "status": "COMPLETED"
+  },
+  "scenario_cli_seconds": 29.597,
+  "totals": {
+    "FORECAST": {
+      "b": null,
+      "cp": null,
+      "duty_minutes": 2298,
+      "jobs": 17,
+      "ot_minutes": 0,
+      "person_minutes": {
+        "den": 1,
+        "num": 2238
+      },
+      "virtual_duty_minutes": 90
+    },
+    "OBSERVED": {
+      "b": {
+        "den": 1,
+        "num": 1248
+      },
+      "cp": {
+        "den": 1,
+        "num": 242
+      },
+      "duty_minutes": 0,
+      "jobs": 2,
+      "ot_minutes": 0,
+      "person_minutes": {
+        "den": 1,
+        "num": 242
+      },
+      "virtual_duty_minutes": 0
+    },
+    "PLANNED": {
+      "b": null,
+      "cp": null,
+      "duty_minutes": 1758,
+      "jobs": 11,
+      "ot_minutes": 0,
+      "person_minutes": {
+        "den": 1,
+        "num": 1713
+      },
+      "virtual_duty_minutes": 0
+    },
+    "UNKNOWN": {
+      "b": null,
+      "cp": null,
+      "duty_minutes": 0,
+      "jobs": 1,
+      "ot_minutes": 0,
+      "person_minutes": {
+        "den": 1,
+        "num": 0
+      },
+      "virtual_duty_minutes": 0
+    }
+  },
+  "twin": {
+    "cells": 26,
+    "checks": [
+      {
+        "code": "accepted_projections",
+        "ok": true
+      },
+      {
+        "code": "planned_phase_effort",
+        "ok": true
+      },
+      {
+        "code": "planned_capability",
+        "ok": true
+      },
+      {
+        "code": "duty_equals_ledger",
+        "ok": true
+      },
+      {
+        "code": "planned_sums",
+        "ok": true
+      },
+      {
+        "code": "forecast_phase_effort",
+        "ok": true
+      },
+      {
+        "code": "forecast_capability",
+        "ok": true
+      },
+      {
+        "code": "forecast_duty_equals_ledger",
+        "ok": true
+      },
+      {
+        "code": "forecast_sums",
+        "ok": true
+      },
+      {
+        "code": "planned_equals_b0",
+        "ok": true
+      },
+      {
+        "code": "recognition_base",
+        "ok": true
+      },
+      {
+        "code": "observed_equals_evaluations",
+        "ok": true
+      },
+      {
+        "code": "observed_sums",
+        "ok": true
+      },
+      {
+        "code": "unknown_sums",
+        "ok": true
+      },
+      {
+        "code": "planned_partition",
+        "ok": true
+      },
+      {
+        "code": "observed_partition",
+        "ok": true
+      },
+      {
+        "code": "unknown_partition",
+        "ok": true
+      },
+      {
+        "code": "forecast_partition",
+        "ok": true
+      }
+    ],
+    "command": "twin",
+    "ok": true,
+    "run_id": "WRK-d550b98c19ccfccf2dd9724f6bfc11aef5402fb1dd6a34ab102434b85042565d",
+    "schema_version": 1,
+    "status": "ok",
+    "twin_key": "60a2fac40f9525a0a935c10afbf3be0e83ed6e06bb4232725f5215de249e9c7c"
+  }
+}

@@ -6561,15 +6561,225 @@
     },
     "29": {
       "title": "Digital twin, scenarios and grounded explanations",
-      "status": "not_started",
-      "fixture_verified": false,
+      "status": "fixture_verified",
+      "fixture_verified": true,
       "live_verified": false,
-      "changed_paths": [],
-      "interfaces": [],
-      "case_results": [],
-      "commands": [],
-      "evidence": [],
-      "remaining_gaps": []
+      "changed_paths": [
+        "../.github/workflows/focus-app-ci.yml",
+        "../README.md",
+        "README.md",
+        "docs/execution/DECISIONS.md",
+        "docs/execution/GOALS.md",
+        "docs/execution/PROGRESS.md",
+        "docs/execution/ROLE_DASHBOARDS.md",
+        "docs/execution/STATUS.json",
+        "docs/reports/README.md",
+        "docs/sql/01_source_web_app.md",
+        "docs/sql/02_landing_supplemental_feeds.md",
+        "docs/sql/03_focus_control.md",
+        "docs/sql/04_focus_source_runs.md",
+        "docs/sql/05_focus_snapshot_work.md",
+        "docs/sql/06_focus_snapshot_workforce.md",
+        "docs/sql/07_focus_snapshot_economics.md",
+        "docs/sql/08_focus_planning.md",
+        "docs/sql/09_focus_publication.md",
+        "docs/sql/10_focus_commitments.md",
+        "docs/sql/11_focus_observations.md",
+        "docs/sql/12_focus_performance.md",
+        "docs/sql/13_focus_analytics.md",
+        "docs/sql/14_gridiron.md",
+        "docs/sql/INDEX.md",
+        "evidence/04/migration_replay.py",
+        "evidence/29/",
+        "fixtures/explanations/recorded/01bccefbe2d5def44d75ca7ad3654371c9b5e88bfedfc283b89b167d9320c275.json",
+        "fixtures/explanations/recorded/b26d7c27a51357affd1ffd6b2cf33d9304e03a0ddebfc36ee0813a76ffbb1f6e.json",
+        "fixtures/explanations/recorded/e361e3bdbf38413ca7ed322249820a2130911e3683b3a354b8cf8992d36daff7.json",
+        "focus/analytics/commands.py",
+        "focus/analytics/scenario_changes.py",
+        "focus/analytics/scenario_durations.py",
+        "focus/analytics/scenario_roster.py",
+        "focus/analytics/scenarios.py",
+        "focus/analytics/twin.py",
+        "focus/cli.py",
+        "focus/config.py",
+        "focus/data/dashboard_reads.py",
+        "focus/data/duration_gauge.py",
+        "focus/data/explanation_store.py",
+        "focus/data/scenario_store.py",
+        "focus/data/snapshot_builder.py",
+        "focus/data/twin_inputs.py",
+        "focus/data/twin_store.py",
+        "focus/duration_migration.py",
+        "focus/economics/types.py",
+        "focus/engine/commitments.py",
+        "focus/engine/defense.py",
+        "focus/engine/max/optimizer/greedy.py",
+        "focus/engine/max/optimizer/orchestrator.py",
+        "focus/engine/model.py",
+        "focus/engine/schedule_cli.py",
+        "focus/explanations/pipeline.py",
+        "focus/explanations/provider.py",
+        "focus/explanations/validators.py",
+        "focus/migrations.py",
+        "focus/performance/cli.py",
+        "focus/pipeline_evaluate.py",
+        "focus/preflight.py",
+        "focus/publication/dispatch.py",
+        "focus/validation/commitments.py",
+        "focus/validation/plan.py",
+        "focus/web/api.py",
+        "focus/web/input_contract.py",
+        "focus/web/operations.py",
+        "focus/web/output_contract.py",
+        "focus/web/plan_views.py",
+        "focus/web/serializers.py",
+        "focus/web/static/css/planning.css",
+        "focus/web/static/css/support.css",
+        "focus/web/static/js/views/scenario.js",
+        "focus/web/static/js/views/team-commands.js",
+        "focus/web/static/js/views/twin.js",
+        "focus/web/support_views.py",
+        "focus/workers.py",
+        "schema/object_allowlist.json",
+        "schema/roles.yaml",
+        "schema/tables/13_focus_analytics.yaml",
+        "sql/ddl/01_source_web_app.sql",
+        "sql/ddl/02_landing_supplemental_feeds.sql",
+        "sql/ddl/03_focus_control.sql",
+        "sql/ddl/04_focus_source_runs.sql",
+        "sql/ddl/05_focus_snapshot_work.sql",
+        "sql/ddl/06_focus_snapshot_workforce.sql",
+        "sql/ddl/07_focus_snapshot_economics.sql",
+        "sql/ddl/08_focus_planning.sql",
+        "sql/ddl/09_focus_publication.sql",
+        "sql/ddl/10_focus_commitments.sql",
+        "sql/ddl/11_focus_observations.sql",
+        "sql/ddl/12_focus_performance.sql",
+        "sql/ddl/13_focus_analytics.sql",
+        "sql/ddl/14_gridiron.sql",
+        "sql/ddl/99_deferred_foreign_keys.sql",
+        "sql/migrations/0012_twin_display.sql",
+        "sql/programmability/01_append_only_triggers.sql",
+        "sql/programmability/90_roles_and_grants.sql",
+        "sql/tests/13_retention_test.sql",
+        "tests/analytics_demo.py",
+        "tests/integration/test_analytics_sql.py",
+        "tests/integration/test_analytics_views.py",
+        "tests/integration/test_explanation_worker.py",
+        "tests/integration/test_migration_plan.py",
+        "tests/integration/test_twin_scenarios.py",
+        "tests/integration/test_workers.py",
+        "tests/ui/test_analytics_ui.py",
+        "tests/ui/test_states.py",
+        "tests/unit/test_explanations.py",
+        "tests/unit/test_scenarios.py",
+        "tests/unit/test_twin_reconciliation.py",
+        "tools/verify_analytics_schema.sh"
+      ],
+      "interfaces": [
+        "focus.cli twin, scenario, explain, record-explanation",
+        "worker roles evaluator and app",
+        "twin, scenarios and explanations under /api/v1/",
+        "SQL migration 12 and scoped TwinCell display rows"
+      ],
+      "case_results": [
+        {
+          "case": "A64",
+          "expected": "Virtual people only where permitted",
+          "observed": "Forecast pools checked. V5 rejects forged executable use.",
+          "evidence": "evidence/29/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A65",
+          "expected": "Reconcile layers and preserve published state",
+          "observed": "18 checks passed. Protected bytes and revision identifiers match. Two independently validated scenario candidates.",
+          "evidence": "evidence/29/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A66",
+          "expected": "Ground the ranked jobs",
+          "observed": "Mock and recorded responses validated, forged outputs rejected.",
+          "evidence": "evidence/29/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A67",
+          "expected": "Provider isolation and fallback",
+          "observed": "Loopback TLS failure controls, untrusted content, secrets and live restrictions exercised.",
+          "evidence": "evidence/29/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A167",
+          "expected": "Command enqueue only",
+          "observed": "HTTP 202 before any provider calls or artifact reads.",
+          "evidence": "evidence/29/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A168",
+          "expected": "Scoped twin display without full payload",
+          "observed": "Missing, stale, invalid and reconciled builds tested with payload decoders disabled.",
+          "evidence": "evidence/29/REPORT.md",
+          "pass": true
+        }
+      ],
+      "commands": [
+        {
+          "cmd": "python -m evidence.29.replay",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/unit/test_explanations.py tests/unit/test_twin_reconciliation.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/unit/test_scenarios.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/integration/test_twin_scenarios.py tests/integration/test_explanation_worker.py tests/integration/test_analytics_views.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/ui/test_analytics_ui.py tests/ui/test_views.py::test_every_view_every_state tests/ui/test_views.py::test_twin_view",
+          "exit": 0
+        },
+        {
+          "cmd": "bash tools/verify_analytics_schema.sh",
+          "exit": 0
+        },
+        {
+          "cmd": "bash evidence/29/verify_sql.sh",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m ruff check .",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m ruff format --check .",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/check_imports.py",
+          "exit": 0
+        }
+      ],
+      "evidence": [
+        "evidence/29/REPORT.md",
+        "evidence/29/replay.py",
+        "evidence/29/rehearsal.json",
+        "evidence/29/verify_sql.sh",
+        "evidence/29/screenshots/"
+      ],
+      "remaining_gaps": [
+        "Live identities and OD-18 provider approval remain open.",
+        "The six-aircraft scenario is sensitive to CPU contention. It does not establish fleet timing.",
+        "Full-density cold and repeat pre-shift measurements remain open."
+      ]
     },
     "30": {
       "title": "Floor simulation, calibration, scale and performance",

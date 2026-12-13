@@ -16,7 +16,12 @@ from focus.data.plan_reads import PlanReads
 from focus.ids import IdentityError, PersonKey
 from focus.money import display_decimal
 from focus.performance import history, rollup
-from focus.publication.dispatch import dispatch_max_age
+from focus.publication.dispatch import (
+    RecordedActions,
+    dispatch_max_age,
+    ranked_actions,
+)
+from focus.publication.dispatch import recorded_readiness as _readiness
 from focus.valuation.criticality import State
 from focus.web.envelope import ApiError, reason
 from focus.web.serializers import _active, _team
@@ -78,24 +83,6 @@ def _summary(row):
         "conditional_reasons": row["ConditionalReasons"],
         "standard_minutes": row["StandardPersonMinutesDisplay"],
         "duration_basis": row["DurationBasis"],
-    }
-
-
-def _readiness(check, now, age):
-    """Preserve the recorded verdict without extending permission to start work."""
-    checked_at = check["checked_at"] if check else None
-    expired = False
-    if checked_at:
-        at = datetime.fromisoformat(checked_at)
-        expired = at > now or now - at > age
-    return {
-        "rank": check["rank"] if check else None,
-        "checked_at": checked_at,
-        "last_dispatchable": check["allowed"] if check else None,
-        "dispatchable": check["allowed"] if checked_at and not expired else None,
-        "reasons": (check["reasons"] + (["DISPATCH_CHECK_STALE"] if expired else []))
-        if check
-        else None,
     }
 
 
@@ -207,14 +194,8 @@ def _team_view(ctx, reader, forecast, params, *, lead):
         "plan_id": reader.plan_id,
     }
     if lead:
-        actions.sort(
-            key=lambda a: (
-                a["dispatchable"] is not True,
-                a["rank"] is None,
-                a["rank"],
-                a["start"],
-                a["assignment_id"],
-            )
+        actions = list(
+            ranked_actions(reader.plan_id, team, shift_id, RecordedActions(reader.plan_id, actions))
         )
         assessed = max(
             (a["checked_at"] for a in actions if a["checked_at"]),

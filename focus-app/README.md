@@ -197,13 +197,14 @@ Use a new directory for the demo. This keeps any earlier journal intact and buil
 export FOCUS_MODE=fixture
 export FOCUS_RUNTIME_DIR="$(mktemp -d)"
 python -m focus.cli demo-run
+FOCUS_ROLE=evaluator python -m focus.cli twin --build
 export FOCUS_GRIDIRON_ENABLED=false
 python -m focus.cli serve --closed-demo --bind 127.0.0.1 --port 5055
 ```
 
 The demo publishes an executable plan and forecast, then collects and evaluates the closed shift separately. The optional fixture-only flag `--closed-demo` sets the review clock to 20:00 UTC. Omit it for the original 10:00 UTC clock. The example keeps the six-aircraft review separate from the [optional 12-week league](evidence/28/REPORT.md#try-the-league).
 
-For command processing, use two additional terminals with the same fixture environment and runtime directory. Start `FOCUS_ROLE=app python -m focus.cli worker --role app --loop --closed-demo` and `FOCUS_ROLE=evaluator python -m focus.cli worker --role evaluator --loop --closed-demo`. They process different authorized commands. The scenario, explanation and twin workers are still pending.
+For command processing, use two additional terminals with the same fixture environment and runtime directory. Start `FOCUS_ROLE=app python -m focus.cli worker --role app --loop --closed-demo` and `FOCUS_ROLE=evaluator python -m focus.cli worker --role evaluator --loop --closed-demo`. They process different authorized commands. The evaluator refreshes the [digital twin](evidence/29/REPORT.md). The app handles [staffing scenarios](evidence/29/screenshots/Scenario-desktop.png) and [job explanations](evidence/29/screenshots/Explanation-desktop.png).
 
 Visit [the local app](http://127.0.0.1:5055/) and sign in as the demo manager. Both [iOS](http://127.0.0.1:5055/dashboard) and [Classic](http://127.0.0.1:5055/dashboard/classic) use the same published data. The examples use **October 26, 2026, shift 1**. The closed demo shows the later evidence against the same frozen shift goal.
 
