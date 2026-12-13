@@ -7,6 +7,7 @@ from focus.codec import canonical_bytes, content_sha256, strict_loads
 from focus.data.sql import SqlError
 from focus.migrations import (
     _COMMITMENT_ROLES,
+    _GRIDIRON_ROLES,
     _ORIGIN_OPTIONAL,
     _PIPELINE_ROLES,
     _UPGRADES,
@@ -335,6 +336,83 @@ def _evaluation_update(root, prior, previous_catalog):
     return Migration(9, script, canonical_bytes(manifest)), expected
 
 
+def _gridiron_update(root, prior, previous_catalog):
+    """P24-10, R12b-01 and RSG-03. Limit direct writes and preserve scoped evidence."""
+    name = "0010_gridiron.sql"
+    path = root / "sql/migrations" / name
+    source = root / "sql/programmability/08_gridiron.sql"
+    for item in (path, source):
+        if item.resolve() != item or not item.is_file():
+            raise SqlError("MIGRATION_OBJECTS_MISSING")
+    script = path.read_bytes()
+    digest = sha256(script).hexdigest()
+    program = source.read_bytes()
+    if (
+        digest != "181c371ae29bbe7062a8f5a851fbf9ee43ed81ad1396f1a45e41b06d245cddf1"
+        or sha256(program).hexdigest()
+        != "0c511244431860a42246cd4a98ed422cef6d0d1a75be9abf01db764457c2aa61"
+    ):
+        raise SqlError("MIGRATION_CHECKSUM_MISMATCH")
+    batches = split_on_go(script)
+    definitions = split_on_go(program)
+    expected = deepcopy(previous_catalog)
+    # Include comment-only changes. SQL Server stores the whole batch in sys.sql_modules.
+    modules = {
+        "gridiron.vCanonicalTeamShift": "VIEW",
+        "gridiron.usp_AddRosterEntry": "PROCEDURE",
+        "gridiron.usp_PurgePlayerEvidence": "PROCEDURE",
+        "gridiron.usp_PurgeGameReplays": "PROCEDURE",
+        "gridiron.usp_ErasePlayerEvidence": "PROCEDURE",
+    }
+    for (key, kind), batch in zip(modules.items(), batches[1:-2], strict=True):
+        if batch not in definitions or f"CREATE OR ALTER {kind} {key}".encode() not in batch:
+            raise SqlError("MIGRATION_CHECKSUM_MISMATCH")
+        definition = batch.decode().replace("CREATE OR ALTER", "CREATE  ", 1)
+        expected["modules"][key][-1] = sha256(definition.encode("utf-16-le")).hexdigest().upper()
+
+    prefix = "focus_gridiron_worker.OBJECT_OR_COLUMN.gridiron."
+    permissions = expected["permissions"]
+    revoked = {key for key in permissions if key.startswith(prefix) and key.endswith("..UPDATE")} - {
+        prefix + "StandingRow..UPDATE",
+        prefix + "WeekRun..UPDATE",
+    }
+    revoked.update({prefix + "Franchise..INSERT", prefix + "RosterEntry..INSERT"})
+    granted = (
+        prefix + "League.RetiredAtUtc.UPDATE",
+        prefix + "Season.ClosedAtUtc.UPDATE",
+        prefix + "Player.RetiredAtUtc.UPDATE",
+    )
+    if (
+        len(revoked) != 26
+        or not revoked <= permissions.keys()
+        or not permissions.keys().isdisjoint(granted)
+    ):
+        raise SqlError("SCHEMA_DRIFT")
+    for key in revoked:
+        del permissions[key]
+    for key in granted:
+        permissions[key] = ["G", sha256("dbo".encode("utf-16-le")).hexdigest().upper()]
+    manifest = {
+        "version": 10,
+        "name": name,
+        "prior_manifest": prior.manifest_sha,
+        "roles_sha256": _GRIDIRON_ROLES,
+        "catalog_sha256": content_sha256(expected),
+        "objects": {
+            **modules,
+            **dict.fromkeys(revoked, "REVOKE"),
+            **dict.fromkeys(granted, "GRANT"),
+            "gridiron.Enrollment": "DESCRIPTION",
+            "gridiron.Enrollment.PlayerId": "DESCRIPTION",
+            "gridiron.Audit.AuditId": "DESCRIPTION",
+            "gridiron.Audit.EntityKind": "DESCRIPTION",
+        },
+        "script_sha256": digest,
+        "batches": len(batches),
+    }
+    return Migration(10, script, canonical_bytes(manifest)), expected
+
+
 def update_chain(root, baseline, version):
     if str(version) not in _UPGRADES or type(version) is not int:
         raise SqlError("MIGRATION_CHECKSUM_MISMATCH")
@@ -353,6 +431,8 @@ def update_chain(root, baseline, version):
         chain.append(_pipeline_update(root, *chain[-1]))
     if version >= 9:
         chain.append(_evaluation_update(root, *chain[-1]))
+    if version >= 10:
+        chain.append(_gridiron_update(root, *chain[-1]))
     return chain
 
 

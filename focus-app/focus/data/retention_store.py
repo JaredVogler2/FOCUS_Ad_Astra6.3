@@ -1,10 +1,11 @@
-"""Scoped retention receipts and fixture equivalents of the four purge procedures."""
+"""Scoped retention receipts and fixture equivalents of the purge procedures."""
 
 from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
+from hashlib import sha256
 
 from focus.codec import Record, canonical_bytes, decode_canonical, strict_loads
 from focus.data.fixture_store import FixtureStore
@@ -12,6 +13,21 @@ from focus.data.sql import SqlError
 from focus.ids import digest_id, require_id
 
 _DETAIL = ("PlanCrewMember", "PlanAssignment", "PlanDuty", "PlanJobDisposition")
+_GRIDIRON = {
+    "PurgePlayerEvidence": (
+        "GRIDIRON_PLAYER_EVIDENCE",
+        30,
+        "EVIDENCE",
+        (
+            "PlayerPositionFit",
+            "PlayerAttribute",
+            "MeasureReceipt",
+            "PlayerRating",
+        ),
+    ),
+    "PurgeGameReplays": ("GRIDIRON_REPLAY", 90, "REPLAYS", ("Play",)),
+}
+_RETENTION_ACTOR = sha256(b"focus-retention").hexdigest()
 
 
 @dataclass(frozen=True, slots=True)
@@ -162,17 +178,99 @@ def _twins(doc, cutoff, apply):
     }
 
 
-def _fixture(store, scope, identifier, policy, kind, proc, days, grace, apply, now):
+def _gridiron(doc, scope, identifier, proc, days, policy_id, cutoff, now, apply):
+    """Match the SQL joins within one fixture transaction. No orphan row is a purge target."""
+    _, _, entity, tables = _GRIDIRON[proc]
+    leagues = {
+        key
+        for key, row in doc.get("League", {}).items()
+        if row["scope"] == scope and row["mode"] == "FIXTURE"
+    }
+    seasons = {
+        key
+        for key, row in doc.get("Season", {}).items()
+        if row["league_id"] in leagues
+        and (proc != "PurgeGameReplays" or row.get("closed_at_utc") is not None)
+    }
+    if proc == "PurgeGameReplays":
+        bridge, source, parent, target = "Fixture", "GameResult", "fixture_id", "game_result_id"
+    else:
+        bridge, source, parent, target = "Week", "RatingRun", "week_id", "rating_run_id"
+    parents = {key for key, row in doc.get(bridge, {}).items() if row["season_id"] in seasons}
+    expired = {
+        key
+        for key, row in doc.get(source, {}).items()
+        if row[parent] in parents and _stamp(row["created_at_utc"]) < cutoff
+    }
+    counts = {}
+    for table in tables:
+        rows = doc.get(table, {})
+        eligible = [
+            key
+            for key, row in rows.items()
+            if row[target] in expired and (table != "MeasureReceipt" or row["subject_kind"] == "PLAYER")
+        ]
+        counts[table] = len(eligible)
+        if apply:
+            for key in eligible:
+                del rows[key]
+    total = sum(counts.values())
+    event = entity + ("_PURGED" if apply else "_PREVIEW")
+    # Match SQL Server style 126 for datetime2(6), including whole seconds.
+    stamp = now.replace(tzinfo=None).isoformat()
+    audit_id = "GAU-" + sha256(f"{event}|{identifier}|{stamp}|{days}".encode("utf-16-le")).hexdigest()
+    audits = doc.setdefault("Audit", {})
+    if audit_id in audits:
+        raise SqlError("INVALID_RETENTION_RECEIPT")
+    audits[audit_id] = {
+        "scope_key": scope,
+        "event_kind": event,
+        "actor_subject_hash": _RETENTION_ACTOR,
+        "entity_kind": "Retention",
+        "entity_id": identifier,
+        "request_id": identifier,
+        "reason_code": f"ROWS={total if apply else 0}",
+        "created_at_utc": now.isoformat(),
+    }
+    return total, {"gridiron_policy_id": policy_id, "keep_days": days, **counts}
+
+
+def _checked(receipt, identifier, kind, proc, apply, policy, gridiron_policy_id, days):
+    if (receipt.id, receipt.kind, receipt.procedure, receipt.applied, receipt.policy_id) != (
+        identifier,
+        kind,
+        proc,
+        apply,
+        policy,
+    ):
+        raise SqlError("INVALID_RETENTION_RECEIPT")
+    if proc in _GRIDIRON:
+        counts = [receipt.details.get(name) for name in _GRIDIRON[proc][3]]
+        if (
+            receipt.details.get("gridiron_policy_id") != gridiron_policy_id
+            or receipt.details.get("keep_days") != days
+            or any(type(n) is not int or n < 0 for n in counts)
+            or sum(counts) != receipt.eligible
+            or (apply and receipt.deleted != receipt.eligible)
+        ):
+            raise SqlError("INVALID_RETENTION_RECEIPT")
+    return receipt
+
+
+def _fixture(store, scope, identifier, policy, kind, proc, days, grace, apply, now, gridiron_policy_id):
     slot = {
         "PurgePlanReadModel": "publication:",
         "PurgeSnapshotProjections": "snapshot-index:",
         "PurgeTwinCells": "twin:",
         "PurgeEvaluationEvidence": "history:",
+        "PurgePlayerEvidence": "gridiron:",
+        "PurgeGameReplays": "gridiron:",
     }[proc]
     with store.transaction(slot + scope) as doc:
         receipts = doc.setdefault("retention_receipts", {})
         if identifier in receipts:
-            return decode_canonical(canonical_bytes(receipts[identifier]), PurgeReceipt)
+            prior = decode_canonical(canonical_bytes(receipts[identifier]), PurgeReceipt)
+            return _checked(prior, identifier, kind, proc, apply, policy, gridiron_policy_id, days)
         cutoff = now - timedelta(days=days or 0)
         if proc == "PurgePlanReadModel":
             eligible, details = _plans(doc, cutoff, now, grace, apply)
@@ -180,6 +278,10 @@ def _fixture(store, scope, identifier, policy, kind, proc, days, grace, apply, n
             eligible, details = _snapshots(store, scope, doc, cutoff, now, apply, identifier)
         elif proc == "PurgeTwinCells":
             eligible, details = _twins(doc, cutoff, apply)
+        elif proc in _GRIDIRON:
+            eligible, details = _gridiron(
+                doc, scope, identifier, proc, days, gridiron_policy_id, cutoff, now, apply
+            )
         else:
             eligible, details = _evidence(doc, now, apply)
         receipt = PurgeReceipt(
@@ -199,28 +301,64 @@ def _fixture(store, scope, identifier, policy, kind, proc, days, grace, apply, n
         return receipt
 
 
-def purge(store, scope, policy, kind, procedure, days, grace, apply, now, key):
+def purge(
+    store, scope, policy, kind, procedure, days, grace, apply, now, key, *, gridiron_policy_id=None
+):
+    gridiron = procedure in _GRIDIRON
+    if gridiron:
+        expected, minimum, _, _ = _GRIDIRON[procedure]
+        if (
+            kind != expected
+            or type(days) is not int
+            or days < minimum
+            or type(apply) is not bool
+            or grace is not None
+        ):
+            raise SqlError("INVALID_RETENTION_REQUEST")
+        require_id(gridiron_policy_id, "GPO")
+        key = (key, gridiron_policy_id)
+    elif gridiron_policy_id is not None:
+        raise SqlError("INVALID_RETENTION_REQUEST")
+    # Preserve earlier procedure identities exactly across upgrades.
     identifier = digest_id("RET", (scope, policy, kind, procedure, days, grace, apply, key))
     if isinstance(store, FixtureStore):
-        return _fixture(store, scope, identifier, policy, kind, procedure, days, grace, apply, now)
+        return _fixture(
+            store,
+            scope,
+            identifier,
+            policy,
+            kind,
+            procedure,
+            days,
+            grace,
+            apply,
+            now,
+            gridiron_policy_id,
+        )
     # The role cannot select or write the retention ledger. The procedure returns
     # the committed row (or the original receipt for this exact request) itself.
-    proc = store.resolve("focus.usp_" + procedure)
+    proc = store.resolve(("gridiron.usp_" if gridiron else "focus.usp_") + procedure)
     args = [identifier, policy]
     if days is not None:
         args.append(days)
     if grace is not None:
         args.append(grace)
     args.extend([int(apply), "focus-retention"])
+    if gridiron:
+        args.extend([now.replace(tzinfo=None).isoformat(timespec="microseconds"), _RETENTION_ACTOR])
     binds = ",".join(["%s"] * len(args))
+    output_type = "int" if gridiron else "bigint"
+    suffix = ",%s" if gridiron else ""
+    tail = (scope, gridiron_policy_id) if gridiron else (scope,)
     with store.transaction() as cur:
         cur.execute(
-            f"DECLARE @deleted bigint; EXEC {proc} {binds},@deleted OUTPUT,%s,'FIXTURE'", (*args, scope)
+            f"DECLARE @deleted {output_type}; EXEC {proc} {binds},@deleted OUTPUT,%s,'FIXTURE'{suffix}",
+            (*args, *tail),
         )
         row = cur.fetchone()
         if not row or row[:4] != (identifier, kind, apply, policy):
             raise SqlError("INVALID_RETENTION_RECEIPT")
-        return PurgeReceipt(
+        receipt = PurgeReceipt(
             identifier,
             kind,
             procedure,
@@ -233,3 +371,4 @@ def purge(store, scope, policy, kind, procedure, days, grace, apply, now, key):
             row[8].replace(tzinfo=UTC),
             strict_loads(row[9]),
         )
+        return _checked(receipt, identifier, kind, procedure, apply, policy, gridiron_policy_id, days)

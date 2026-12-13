@@ -87,7 +87,7 @@ Gridiron prefixes are registered in `docs/reference/12_GRIDIRON.md` and must not
 | `focus_observation_producer` | Company producers | INSERT into `focus_stage` landing tables and receipts | read FOCUS tables |
 | `focus_outbox_dispatcher` | Event delivery | SELECT `focus.Outbox`; UPDATE (`DeliveredAtUtc`, `DeliveredBy`) only | anything else |
 | `focus_retention` | Retention jobs | EXECUTE purge procedures and the control procedures for its own step | ad-hoc DELETE |
-| `focus_gridiron_worker` | Weekly Gridiron worker | SELECT canonical read views and INSERT/UPDATE `gridiron` tables | hold a write grant on any `focus` table |
+| `focus_gridiron_worker` | Weekly Gridiron worker | SELECT canonical read views. INSERT league tables except Franchise and RosterEntry. UPDATE WeekRun, StandingRow and the set-once columns League.RetiredAtUtc, Season.ClosedAtUtc and Player.RetiredAtUtc. Change franchises, week state and roster entries through procedures. EXECUTE pipeline procedures for its own steps and runs. | hold a write grant on any `focus` table |
 | `focus_rate_loader` | Owner rate-table loads (operator action under an owner decision) | EXECUTE `usp_LoadEconomicRateTable`, `usp_ActivateEconomicRateTable`; SELECT the rate-table tables and views | anything else (no direct INSERT/UPDATE) |
 
 The source, app compute, staging, signing, evaluation, retention and Gridiron workers have EXECUTE on the six

@@ -111,7 +111,9 @@ def test_every_key_has_one_consumer_module_that_reads_it(record_property):
                     if node.func.attr not in getters:
                         continue
                     arg = node.args[0]
-                elif isinstance(node, ast.Attribute) and module.startswith("focus/gridiron/"):
+                elif isinstance(node, ast.Attribute) and (
+                    module.startswith("focus/gridiron/") or module == "focus/retention.py"
+                ):
                     accessors[node.attr].add(module)
                     continue
                 else:

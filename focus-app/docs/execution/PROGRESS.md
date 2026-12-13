@@ -20,6 +20,10 @@ Read earlier statements about the pause and absence of code as the history of st
 
 [Position ownership](../../evidence/22/ownership/README.md) reconciled jobs split across stations and a mid-shift transfer using synthetic assignments. A [four-year worker](../../evidence/22/long_range/README.md) covered 140,256 team-shifts in four windows with 40,032 KiB peak process memory. The [direct encoding experiment](../../evidence/20/direct/README.md) recovered all 114,237,609 bytes from a 6,766,576-byte representation on one aircraft. All three remain isolated experiments.
 
+### Stage 24 producer checks on December 13
+
+[The six prerequisite checks](../../evidence/24/preflight/README.md) now pass. Version 10 removed 26 broad permissions and added three column-specific permissions. The scoped retention test created separate preview and apply receipts. SQL Server 2022 installed the schema from scratch, repeated all ten migrations on a second database, preserved the earlier manifest digests and passed 79 migration cases. A fresh projection matched all 56,021 rows. The weekly game and its access-controlled cards still need independent checks. These are synthetic checks only.
+
 ### Stage 23 fixture verified on December 13
 
 [Team recognition](../../evidence/23/REPORT.md) now follows a committed evaluation. A failed writer left the grade and plan intact. Replaying after recovery appended only missing events. The signed 800-job plan credited 14 units on 12 aircraft in its first shift. A late void reduced 249.6 points to 228.8. The frozen plan and original evidence remained readable. [SQL and file results](../../evidence/23/sql.json) matched for the same 09:40 cut. All seven disposable SQL tests passed, along with 172 targeted checks outside the SQL server and the supplemental missing-lineage tests. The [preview](dashboard/README.md) links team awards to the shift results. Personal ratings remain off. The demonstration policy and offline UI confer no production authority.

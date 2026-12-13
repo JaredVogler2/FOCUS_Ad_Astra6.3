@@ -356,7 +356,7 @@ def test_pipeline_upgrade_preserves_v1_to_v7_and_prevents_unreviewed_grants(app,
     assert prior.manifest_sha == "7c56e56bcb7d0cc2c26b90e9845afffe92e1e656d2848e8aca5415750d96eb01"
     assert latest.manifest_sha == "b11d3b5da7bf09f31c4c7c3139fdaeee64c4904c6e22b1ac965cc2f0b4b4792f"
     assert meta["prior_manifest"] == prior.manifest_sha
-    assert meta["roles_sha256"] == hashlib.sha256((app / "schema/roles.yaml").read_bytes()).hexdigest()
+    assert meta["roles_sha256"] == "8e0c7f80288d43c1ac23994b4f8f4810a9e8967da75db080851a1932df0e592e"
     assert {k for k in before if after[k] != before[k]} == {"modules", "permissions"}
     permissions = dict(before["permissions"])
     del permissions["focus_pipeline_worker.OBJECT_OR_COLUMN.focus.RetentionRun..INSERT"]
@@ -378,14 +378,13 @@ def test_pipeline_upgrade_preserves_v1_to_v7_and_prevents_unreviewed_grants(app,
     "file", ["sql/migrations/0009_evaluation.sql", "sql/programmability/09_retention.sql"]
 )
 def test_evaluation_upgrade_preserves_v1_to_v8(app, file):
-    from focus.duration_migration import current_catalog, update_chain
+    from focus.duration_migration import update_chain
 
     shutil.copytree(ROOT / "sql/migrations", app / "sql/migrations")
     baseline = migrations.build_baseline(app)
     (prior, before), (latest, after) = update_chain(app, baseline, 9)[-2:]
     assert prior.manifest_sha == "b11d3b5da7bf09f31c4c7c3139fdaeee64c4904c6e22b1ac965cc2f0b4b4792f"
     assert latest.manifest_sha == "26a216a229f8d90932ab3f538ff496fe89c0650b17cbad6f3b691005fe483fba"
-    assert current_catalog(app, baseline) == after
     assert {k for k in before if after[k] != before[k]} == {"checks", "modules"}
     assert {k for k, v in before["modules"].items() if after["modules"][k] != v} == {
         "focus.usp_AppendEvaluation",
@@ -403,3 +402,95 @@ def test_evaluation_upgrade_preserves_v1_to_v8(app, file):
     changed = app / file
     changed.write_bytes(changed.read_bytes() + b"-- drift\nGO\n")
     assert migrations.migrate(["--plan", "--version", "9"])["code"] == "MIGRATION_CHECKSUM_MISMATCH"
+
+
+def test_gridiron_upgrade_preserves_v1_to_v9_and_scopes_grants(app):
+    from focus.duration_migration import current_catalog, update_chain
+
+    shutil.copytree(ROOT / "sql/migrations", app / "sql/migrations")
+    baseline = migrations.build_baseline(app)
+    assert baseline.script == (app / "sql/migrations/0001_baseline.sql").read_bytes()
+    (prior, before), (latest, after) = update_chain(app, baseline, 10)[-2:]
+    meta = json.loads(latest.manifest_bytes)
+    assert prior.manifest_sha == "26a216a229f8d90932ab3f538ff496fe89c0650b17cbad6f3b691005fe483fba"
+    assert latest.manifest_sha == "c42feb2b47bdc49ed47316e3dab21aaeca8c996213e0af955e53020dca2f5af4"
+    assert meta["prior_manifest"] == prior.manifest_sha
+    assert meta["roles_sha256"] == hashlib.sha256((app / "schema/roles.yaml").read_bytes()).hexdigest()
+    assert current_catalog(app, baseline) == after
+    assert {key for key in before if before[key] != after[key]} == {"permissions", "modules"}
+    assert {key for key in before["modules"] if before["modules"][key] != after["modules"][key]} == {
+        "gridiron.vCanonicalTeamShift",
+        "gridiron.usp_AddRosterEntry",
+        "gridiron.usp_PurgeGameReplays",
+        "gridiron.usp_PurgePlayerEvidence",
+        "gridiron.usp_ErasePlayerEvidence",
+    }
+
+    prefix = "focus_gridiron_worker.OBJECT_OR_COLUMN.gridiron."
+    permissions = after["permissions"]
+    columns = {"League.RetiredAtUtc.UPDATE", "Season.ClosedAtUtc.UPDATE", "Player.RetiredAtUtc.UPDATE"}
+    assert permissions.keys() - before["permissions"].keys() == {prefix + key for key in columns}
+    revoked = before["permissions"].keys() - permissions.keys()
+    assert len(revoked) == 26 and all(key.startswith(prefix) for key in revoked)
+    worker = {key.removeprefix(prefix) for key in permissions if key.startswith(prefix)}
+    assert {key for key in worker if key.endswith(".UPDATE")} == columns | {
+        "StandingRow..UPDATE",
+        "WeekRun..UPDATE",
+    }
+    inserts = {key for key in worker if key.endswith(".INSERT")}
+    assert len(inserts) == 24 and "Week..INSERT" in inserts
+    assert inserts.isdisjoint({"Franchise..INSERT", "RosterEntry..INSERT"})
+    assert {key for key, kind in meta["objects"].items() if kind == "REVOKE"} == revoked
+
+    _, *modules, grants, descriptions = migrations.split_on_go(latest.script)
+    archive = (app / "schema/migration_inputs/0009/08_gridiron.sql").read_bytes()
+    assert archive in baseline.script
+    programs = app / "sql/programmability"
+    current = (programs / "08_gridiron.sql").read_bytes()
+    assert modules == [
+        new
+        for old, new in zip(
+            migrations.split_on_go(archive)[1:], migrations.split_on_go(current)[1:], strict=True
+        )
+        if old != new
+    ]
+    generated = (programs / "90_roles_and_grants.sql").read_bytes().splitlines()
+    changes = [line for line in grants.splitlines() if not line.startswith(b"--")]
+    assert len(changes) == 29
+    for line in changes:
+        if line.startswith(b"REVOKE "):
+            old = line.replace(b"REVOKE ", b"GRANT ").replace(b" FROM ", b" TO ")
+            assert old in baseline.script and old not in generated
+        else:
+            assert line in generated and line not in baseline.script
+    ddl = (app / "sql/ddl/14_gridiron.sql").read_bytes()
+    assert len(descriptions.splitlines()) == 4
+    for line in descriptions.splitlines():
+        assert line.replace(b"sp_updateextendedproperty", b"sp_addextendedproperty") in ddl
+    assert migrations.migrate(["--plan", "--version", "10"])["manifest_sha256"] == latest.manifest_sha
+
+
+@pytest.mark.parametrize(
+    "file",
+    [
+        "sql/migrations/0010_gridiron.sql",
+        "schema/migration_inputs/0009/08_gridiron.sql",
+        "sql/programmability/08_gridiron.sql",
+    ],
+)
+def test_gridiron_upgrade_refuses_changed_inputs(app, file):
+    shutil.copytree(ROOT / "sql/migrations", app / "sql/migrations")
+    changed = app / file
+    changed.write_bytes(changed.read_bytes() + b"-- drift\nGO\n")
+    assert migrations.migrate(["--plan", "--version", "10"])["code"] == "MIGRATION_CHECKSUM_MISMATCH"
+
+
+def test_gridiron_upgrade_rejects_restored_table_wide_grant(app):
+    target = app / "sql/programmability/90_roles_and_grants.sql"
+    before = target.read_bytes()
+    after = before.replace(
+        b"UPDATE ON [gridiron].[Season] ([ClosedAtUtc])", b"UPDATE ON [gridiron].[Season]"
+    )
+    assert before != after
+    target.write_bytes(after)
+    assert migrations.migrate(BUILD.split())["code"] == "SCHEMA_DRIFT"

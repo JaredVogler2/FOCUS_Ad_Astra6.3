@@ -1,0 +1,624 @@
+{
+  "synthetic": true,
+  "cases": [
+    {
+      "case": "build",
+      "database_probed": false,
+      "drift": [],
+      "ms": 268,
+      "result": "ok"
+    },
+    {
+      "case": "preview",
+      "changed": false,
+      "drift": [],
+      "ms": 999,
+      "result": "ok",
+      "state": "PENDING"
+    },
+    {
+      "case": "unconfirmed",
+      "drift": [],
+      "ms": 649,
+      "result": "MANIFEST_NOT_CONFIRMED"
+    },
+    {
+      "case": "empty",
+      "drift": [],
+      "ms": 975,
+      "result": "MIGRATION_OBJECTS_MISSING"
+    },
+    {
+      "case": "aborted install",
+      "changed": false,
+      "drift": [],
+      "ms": 856,
+      "result": "ok",
+      "state": "PENDING"
+    },
+    {
+      "case": "install",
+      "changed": true,
+      "drift": [],
+      "ms": 2875,
+      "result": "ok",
+      "state": "APPLIED"
+    },
+    {
+      "case": "verify",
+      "changed": false,
+      "drift": [],
+      "ms": 1179,
+      "result": "ok",
+      "state": "APPLIED"
+    },
+    {
+      "case": "retry",
+      "changed": false,
+      "drift": [],
+      "ms": 907,
+      "result": "ok",
+      "state": "APPLIED"
+    },
+    {
+      "case": "added column",
+      "drift": [
+        "unexpected columns/focus.SchemaVersion.ProbeColumn"
+      ],
+      "ms": 844,
+      "result": "SCHEMA_DRIFT"
+    },
+    {
+      "case": "drift blocks replay",
+      "drift": [
+        "unexpected columns/focus.SchemaVersion.ProbeColumn"
+      ],
+      "ms": 726,
+      "result": "SCHEMA_DRIFT"
+    },
+    {
+      "case": "rollback",
+      "changed": true,
+      "drift": [],
+      "ms": 2543,
+      "result": "ok",
+      "state": "PENDING"
+    },
+    {
+      "case": "verify clean",
+      "changed": false,
+      "drift": [],
+      "ms": 636,
+      "result": "ok",
+      "state": "PENDING"
+    },
+    {
+      "case": "reinstall",
+      "changed": true,
+      "drift": [],
+      "ms": 3234,
+      "result": "ok",
+      "state": "APPLIED"
+    },
+    {
+      "case": "protect seeded data",
+      "drift": [],
+      "ms": 1097,
+      "result": "ROLLBACK_NONEMPTY"
+    },
+    {
+      "case": "still installed",
+      "changed": false,
+      "drift": [],
+      "ms": 806,
+      "result": "ok",
+      "state": "APPLIED"
+    },
+    {
+      "case": "v3 missing predecessor",
+      "drift": [],
+      "ms": 477,
+      "result": "MIGRATION_OBJECTS_MISSING"
+    },
+    {
+      "case": "v2 preview",
+      "changed": false,
+      "drift": [],
+      "ms": 797,
+      "result": "ok",
+      "state": "PENDING"
+    },
+    {
+      "case": "v2 wrong approval",
+      "drift": [],
+      "ms": 328,
+      "result": "MANIFEST_NOT_CONFIRMED"
+    },
+    {
+      "case": "v2 install",
+      "changed": true,
+      "drift": [],
+      "ms": 1336,
+      "result": "ok",
+      "state": "APPLIED"
+    },
+    {
+      "case": "v2 verify",
+      "changed": false,
+      "drift": [],
+      "ms": 1085,
+      "result": "ok",
+      "state": "APPLIED"
+    },
+    {
+      "case": "v2 auto verify",
+      "changed": false,
+      "drift": [],
+      "ms": 865,
+      "result": "ok",
+      "state": "APPLIED"
+    },
+    {
+      "case": "v2 auto preview",
+      "changed": false,
+      "drift": [],
+      "ms": 901,
+      "result": "ok",
+      "state": "APPLIED"
+    },
+    {
+      "case": "v2 retry",
+      "changed": false,
+      "drift": [],
+      "ms": 796,
+      "result": "ok",
+      "state": "APPLIED"
+    },
+    {
+      "case": "v3 preview",
+      "changed": false,
+      "drift": [],
+      "ms": 1227,
+      "result": "ok",
+      "state": "PENDING"
+    },
+    {
+      "case": "v3 wrong approval",
+      "drift": [],
+      "ms": 406,
+      "result": "MANIFEST_NOT_CONFIRMED"
+    },
+    {
+      "case": "v3 install",
+      "changed": true,
+      "drift": [],
+      "ms": 1187,
+      "result": "ok",
+      "state": "APPLIED"
+    },
+    {
+      "case": "v3 verify",
+      "changed": false,
+      "drift": [],
+      "ms": 937,
+      "result": "ok",
+      "state": "APPLIED"
+    },
+    {
+      "case": "v3 auto verify",
+      "changed": false,
+      "drift": [],
+      "ms": 1064,
+      "result": "ok",
+      "state": "APPLIED"
+    },
+    {
+      "case": "v3 auto preview",
+      "changed": false,
+      "drift": [],
+      "ms": 973,
+      "result": "ok",
+      "state": "APPLIED"
+    },
+    {
+      "case": "v3 retry",
+      "changed": false,
+      "drift": [],
+      "ms": 1806,
+      "result": "ok",
+      "state": "APPLIED"
+    },
+    {
+      "case": "v4 preview",
+      "changed": false,
+      "drift": [],
+      "ms": 1006,
+      "result": "ok",
+      "state": "PENDING"
+    },
+    {
+      "case": "v4 wrong approval",
+      "drift": [],
+      "ms": 501,
+      "result": "MANIFEST_NOT_CONFIRMED"
+    },
+    {
+      "case": "v4 install",
+      "changed": true,
+      "drift": [],
+      "ms": 1253,
+      "result": "ok",
+      "state": "APPLIED"
+    },
+    {
+      "case": "v4 verify",
+      "changed": false,
+      "drift": [],
+      "ms": 983,
+      "result": "ok",
+      "state": "APPLIED"
+    },
+    {
+      "case": "v4 auto verify",
+      "changed": false,
+      "drift": [],
+      "ms": 867,
+      "result": "ok",
+      "state": "APPLIED"
+    },
+    {
+      "case": "v4 auto preview",
+      "changed": false,
+      "drift": [],
+      "ms": 852,
+      "result": "ok",
+      "state": "APPLIED"
+    },
+    {
+      "case": "v4 retry",
+      "changed": false,
+      "drift": [],
+      "ms": 1410,
+      "result": "ok",
+      "state": "APPLIED"
+    },
+    {
+      "case": "v5 preview",
+      "changed": false,
+      "drift": [],
+      "ms": 1510,
+      "result": "ok",
+      "state": "PENDING"
+    },
+    {
+      "case": "v5 wrong approval",
+      "drift": [],
+      "ms": 645,
+      "result": "MANIFEST_NOT_CONFIRMED"
+    },
+    {
+      "case": "v5 install",
+      "changed": true,
+      "drift": [],
+      "ms": 1476,
+      "result": "ok",
+      "state": "APPLIED"
+    },
+    {
+      "case": "v5 verify",
+      "changed": false,
+      "drift": [],
+      "ms": 1317,
+      "result": "ok",
+      "state": "APPLIED"
+    },
+    {
+      "case": "v5 auto verify",
+      "changed": false,
+      "drift": [],
+      "ms": 1266,
+      "result": "ok",
+      "state": "APPLIED"
+    },
+    {
+      "case": "v5 auto preview",
+      "changed": false,
+      "drift": [],
+      "ms": 1530,
+      "result": "ok",
+      "state": "APPLIED"
+    },
+    {
+      "case": "v5 retry",
+      "changed": false,
+      "drift": [],
+      "ms": 2121,
+      "result": "ok",
+      "state": "APPLIED"
+    },
+    {
+      "case": "v6 preview",
+      "changed": false,
+      "drift": [],
+      "ms": 2069,
+      "result": "ok",
+      "state": "PENDING"
+    },
+    {
+      "case": "v6 wrong approval",
+      "drift": [],
+      "ms": 1369,
+      "result": "MANIFEST_NOT_CONFIRMED"
+    },
+    {
+      "case": "v6 install",
+      "changed": true,
+      "drift": [],
+      "ms": 2807,
+      "result": "ok",
+      "state": "APPLIED"
+    },
+    {
+      "case": "v6 verify",
+      "changed": false,
+      "drift": [],
+      "ms": 3296,
+      "result": "ok",
+      "state": "APPLIED"
+    },
+    {
+      "case": "v6 auto verify",
+      "changed": false,
+      "drift": [],
+      "ms": 2632,
+      "result": "ok",
+      "state": "APPLIED"
+    },
+    {
+      "case": "v6 auto preview",
+      "changed": false,
+      "drift": [],
+      "ms": 2504,
+      "result": "ok",
+      "state": "APPLIED"
+    },
+    {
+      "case": "v6 retry",
+      "changed": false,
+      "drift": [],
+      "ms": 2232,
+      "result": "ok",
+      "state": "APPLIED"
+    },
+    {
+      "case": "v7 preview",
+      "changed": false,
+      "drift": [],
+      "ms": 1846,
+      "result": "ok",
+      "state": "PENDING"
+    },
+    {
+      "case": "v7 wrong approval",
+      "drift": [],
+      "ms": 1863,
+      "result": "MANIFEST_NOT_CONFIRMED"
+    },
+    {
+      "case": "v7 install",
+      "changed": true,
+      "drift": [],
+      "ms": 3011,
+      "result": "ok",
+      "state": "APPLIED"
+    },
+    {
+      "case": "v7 verify",
+      "changed": false,
+      "drift": [],
+      "ms": 2595,
+      "result": "ok",
+      "state": "APPLIED"
+    },
+    {
+      "case": "v7 auto verify",
+      "changed": false,
+      "drift": [],
+      "ms": 2047,
+      "result": "ok",
+      "state": "APPLIED"
+    },
+    {
+      "case": "v7 auto preview",
+      "changed": false,
+      "drift": [],
+      "ms": 2374,
+      "result": "ok",
+      "state": "APPLIED"
+    },
+    {
+      "case": "v7 retry",
+      "changed": false,
+      "drift": [],
+      "ms": 3068,
+      "result": "ok",
+      "state": "APPLIED"
+    },
+    {
+      "case": "v8 preview",
+      "changed": false,
+      "drift": [],
+      "ms": 2753,
+      "result": "ok",
+      "state": "PENDING"
+    },
+    {
+      "case": "v8 wrong approval",
+      "drift": [],
+      "ms": 1291,
+      "result": "MANIFEST_NOT_CONFIRMED"
+    },
+    {
+      "case": "v8 install",
+      "changed": true,
+      "drift": [],
+      "ms": 3348,
+      "result": "ok",
+      "state": "APPLIED"
+    },
+    {
+      "case": "v8 verify",
+      "changed": false,
+      "drift": [],
+      "ms": 1899,
+      "result": "ok",
+      "state": "APPLIED"
+    },
+    {
+      "case": "v8 auto verify",
+      "changed": false,
+      "drift": [],
+      "ms": 1972,
+      "result": "ok",
+      "state": "APPLIED"
+    },
+    {
+      "case": "v8 auto preview",
+      "changed": false,
+      "drift": [],
+      "ms": 2460,
+      "result": "ok",
+      "state": "APPLIED"
+    },
+    {
+      "case": "v8 retry",
+      "changed": false,
+      "drift": [],
+      "ms": 2238,
+      "result": "ok",
+      "state": "APPLIED"
+    },
+    {
+      "case": "v9 preview",
+      "changed": false,
+      "drift": [],
+      "ms": 1690,
+      "result": "ok",
+      "state": "PENDING"
+    },
+    {
+      "case": "v9 wrong approval",
+      "drift": [],
+      "ms": 1456,
+      "result": "MANIFEST_NOT_CONFIRMED"
+    },
+    {
+      "case": "v9 install",
+      "changed": true,
+      "drift": [],
+      "ms": 5204,
+      "result": "ok",
+      "state": "APPLIED"
+    },
+    {
+      "case": "v9 verify",
+      "changed": false,
+      "drift": [],
+      "ms": 2785,
+      "result": "ok",
+      "state": "APPLIED"
+    },
+    {
+      "case": "v9 auto verify",
+      "changed": false,
+      "drift": [],
+      "ms": 2310,
+      "result": "ok",
+      "state": "APPLIED"
+    },
+    {
+      "case": "v9 auto preview",
+      "changed": false,
+      "drift": [],
+      "ms": 3098,
+      "result": "ok",
+      "state": "APPLIED"
+    },
+    {
+      "case": "v9 retry",
+      "changed": false,
+      "drift": [],
+      "ms": 2790,
+      "result": "ok",
+      "state": "APPLIED"
+    },
+    {
+      "case": "v10 preview",
+      "changed": false,
+      "drift": [],
+      "ms": 4823,
+      "result": "ok",
+      "state": "PENDING"
+    },
+    {
+      "case": "v10 wrong approval",
+      "drift": [],
+      "ms": 2498,
+      "result": "MANIFEST_NOT_CONFIRMED"
+    },
+    {
+      "case": "v10 install",
+      "changed": true,
+      "drift": [],
+      "ms": 4645,
+      "result": "ok",
+      "state": "APPLIED"
+    },
+    {
+      "case": "v10 verify",
+      "changed": false,
+      "drift": [],
+      "ms": 3287,
+      "result": "ok",
+      "state": "APPLIED"
+    },
+    {
+      "case": "v10 auto verify",
+      "changed": false,
+      "drift": [],
+      "ms": 3306,
+      "result": "ok",
+      "state": "APPLIED"
+    },
+    {
+      "case": "v10 auto preview",
+      "changed": false,
+      "drift": [],
+      "ms": 3207,
+      "result": "ok",
+      "state": "APPLIED"
+    },
+    {
+      "case": "v10 retry",
+      "changed": false,
+      "drift": [],
+      "ms": 1638,
+      "result": "ok",
+      "state": "APPLIED"
+    }
+  ],
+  "manifests": {
+    "manifest_sha256": "1e4136e76dc9f7c14b7649b3aed2754f6565a344bad31a741f8f9e842d20cd37",
+    "v2": "86f35f7b8583ebd5e723c088b3c7a0530e59ba8339025c68a9ea6adc5365a754",
+    "v3": "ffbf3de464d3d9f6e0b19e16184c82f6548fb0bfe5f15b1dead1794771066a39",
+    "v4": "46fc14ade1ccefbe7ce65425edd0fc0d01b56e6bc74363e3913564cc51a201b9",
+    "v5": "442f4d7122f4814baf92eeda6b4b73fb368fc4e7a89eda38c9fa6c99fd14f8fa",
+    "v6": "d955fc9a6f483d950308cc1948c9f285329030986293ee741d1e20b97a5afc82",
+    "v7": "7c56e56bcb7d0cc2c26b90e9845afffe92e1e656d2848e8aca5415750d96eb01",
+    "v8": "b11d3b5da7bf09f31c4c7c3139fdaeee64c4904c6e22b1ac965cc2f0b4b4792f",
+    "v9": "26a216a229f8d90932ab3f538ff496fe89c0650b17cbad6f3b691005fe483fba",
+    "v10": "c42feb2b47bdc49ed47316e3dab21aaeca8c996213e0af955e53020dca2f5af4",
+    "seeded": 3,
+    "passed": true
+  }
+}

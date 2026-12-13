@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib
 import sys
+from dataclasses import dataclass, fields
 
 from focus.codec import canonical_bytes
 
@@ -54,6 +55,38 @@ _EXIT = {
     "invalid": 2,
     "unavailable": 3,
 }
+
+
+@dataclass(frozen=True, slots=True)
+class _RetentionWindows:
+    retention_player_evidence_days: int
+    retention_replay_days: int
+
+
+def gridiron_policy_projection(policy, *, allow_retention_fallback=False):
+    """Resolve the optional policy adapter only when the command needs it.
+
+    A91. Removing the league does not suspend the cleanup of existing data.
+    Retain just the typed day counts from the host's validated policy values.
+    A broken installation or a missing *dependency* is never a fallback.
+    """
+    try:
+        from focus.gridiron.policy import GridironPolicy
+    except ModuleNotFoundError as exc:
+        if not allow_retention_fallback or exc.name != "focus.gridiron":
+            raise
+        fields_needed = {item.name for item in fields(_RetentionWindows)}
+        values = {}
+        for key, row in policy.values.items():
+            name = key.removeprefix("gridiron.").replace(".", "_")
+            if name in fields_needed:
+                if type(row.value) is not int or row.unit != "days" or name in values:
+                    raise ValueError("GRIDIRON_POLICY_INVALID") from None
+                values[name] = row.value
+        if policy.purpose != "GRIDIRON" or values.keys() != fields_needed:
+            raise ValueError("GRIDIRON_POLICY_INVALID") from None
+        return _RetentionWindows(**values)
+    return GridironPolicy.from_policy(policy)
 
 
 def _run(command: str, argv: list[str]) -> dict:

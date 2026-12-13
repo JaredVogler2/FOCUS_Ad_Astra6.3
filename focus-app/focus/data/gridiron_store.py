@@ -4,11 +4,11 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from typing import Literal, Protocol
 
+from focus.cli import gridiron_policy_projection
 from focus.codec import Record, canonical_bytes, decode_canonical, strict_loads
 from focus.data.fixture_store import FixtureStore
 from focus.data.sql import SqlError
 from focus.data.sql_store import SqlStore
-from focus.gridiron.policy import GridironPolicy
 from focus.ids import digest_id, require_id
 from focus.policy import Policy, policy_hashes
 from focus.timebase import as_utc
@@ -139,7 +139,7 @@ class Gridiron:
             if prior and prior != (season.policy_id, policy.content_sha, raw):
                 raise SqlError("POLICY_REVISION_CONFLICT")
             if not prior:
-                projected = GridironPolicy.from_policy(policy)
+                projected = gridiron_policy_projection(policy)
                 effective = as_utc(datetime.fromisoformat(doc["effective_from_utc"])).replace(
                     tzinfo=None
                 )

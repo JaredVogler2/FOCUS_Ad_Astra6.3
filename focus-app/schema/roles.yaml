@@ -4,7 +4,8 @@
 # listed under procedure_writes, or the installer) and at least one reader.
 #
 # Procedures are owned by dbo like the tables, so EXECUTE alone lets a role change tables through ownership chaining;
-# no role gets direct UPDATE/DELETE on history. The installer is a DBA principal; no role is granted DDL.
+# no role gets direct DELETE on history. Direct UPDATE on history is limited to set-once columns.
+# The installer is a DBA principal. No role is granted DDL.
 roles:
   focus_app_reader:
     purpose: The web application's reads. Never writes, stages, signs or accepts, and cannot select snapshot, candidate, stage or dataset payload bytes.
@@ -86,8 +87,13 @@ roles:
   focus_gridiron_worker:
     purpose: The weekly Gridiron worker. Reads canonical FOCUS facts only through the gridiron.vCanonical* views (ownership chaining); writes only gridiron tables. Cannot purge or erase.
     select: [focus.PipelineRun, focus.PipelineStep, focus.WorkerRun, "gridiron.*", focus.Policy]
-    insert: ["gridiron.*"]
-    update: ["gridiron.*"]
+    insert: [gridiron.Policy, gridiron.League, gridiron.Season, gridiron.SeasonFranchise, gridiron.Week,
+             gridiron.Player, gridiron.Enrollment, gridiron.FeedReceipt, gridiron.WeekRun, gridiron.RatingRun,
+             gridiron.FranchiseRating, gridiron.FranchiseAttribute, gridiron.MeasureReceipt, gridiron.PlayerRating,
+             gridiron.PlayerAttribute, gridiron.PlayerPositionFit, gridiron.Fixture, gridiron.GameResult,
+             gridiron.LineupSlot, gridiron.Play, gridiron.BoxStat, gridiron.StandingRow, gridiron.Award, gridiron.Audit]
+    update: [gridiron.WeekRun, gridiron.StandingRow]
+    update_columns: {gridiron.League: [RetiredAtUtc], gridiron.Season: [ClosedAtUtc], gridiron.Player: [RetiredAtUtc]}
     execute: [focus.usp_EnsurePipelineRun, focus.usp_ClaimPipelineStep, focus.usp_CompletePipelineStep,
               focus.usp_FailPipelineStep, focus.usp_ClaimWorkerRun, focus.usp_FinishWorkerRun,
               gridiron.usp_UpsertFranchise, gridiron.usp_AddRosterEntry, gridiron.usp_EndRosterEntry, gridiron.usp_AdvanceWeek,
@@ -99,7 +105,11 @@ roles:
 
 # Tables written only through procedures (or the installer); they count as having a writer.
 procedure_writes:
-  focus.RetentionRun: [focus.usp_PurgePlanReadModel, focus.usp_PurgeSnapshotProjections, focus.usp_PurgeEvaluationEvidence, focus.usp_PurgeTwinCells]
+  focus.RetentionRun: [focus.usp_PurgePlanReadModel, focus.usp_PurgeSnapshotProjections,
+                       focus.usp_PurgeEvaluationEvidence, focus.usp_PurgeTwinCells,
+                       gridiron.usp_PurgeGameReplays, gridiron.usp_PurgePlayerEvidence]
+  gridiron.Franchise: [gridiron.usp_UpsertFranchise]
+  gridiron.RosterEntry: [gridiron.usp_AddRosterEntry, gridiron.usp_EndRosterEntry]
   focus.SchemaVersion: [installer (migration runner)]
   focus.SourceRun: [focus.usp_BeginSourceRun, focus.usp_CompleteSourceRun, focus.usp_RejectSourceRun]
   focus.SourceHead: [focus.usp_PromoteSourceHead]

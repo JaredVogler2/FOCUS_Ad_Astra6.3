@@ -5427,13 +5427,107 @@
       "status": "in_progress",
       "fixture_verified": false,
       "live_verified": false,
-      "changed_paths": [],
-      "interfaces": [],
+      "changed_paths": [
+        "docs/execution/DECISIONS.md",
+        "docs/execution/PROGRESS.md",
+        "docs/execution/STATUS.json",
+        "docs/sql/00_SCHEMA_GUIDE.md",
+        "docs/sql/01_source_web_app.md",
+        "docs/sql/02_landing_supplemental_feeds.md",
+        "docs/sql/03_focus_control.md",
+        "docs/sql/04_focus_source_runs.md",
+        "docs/sql/05_focus_snapshot_work.md",
+        "docs/sql/06_focus_snapshot_workforce.md",
+        "docs/sql/07_focus_snapshot_economics.md",
+        "docs/sql/08_focus_planning.md",
+        "docs/sql/09_focus_publication.md",
+        "docs/sql/10_focus_commitments.md",
+        "docs/sql/11_focus_observations.md",
+        "docs/sql/12_focus_performance.md",
+        "docs/sql/13_focus_analytics.md",
+        "docs/sql/14_gridiron.md",
+        "docs/sql/INDEX.md",
+        "evidence/04/migration_replay.py",
+        "evidence/24/preflight/README.md",
+        "evidence/24/preflight/migration.json",
+        "evidence/24/preflight/sql-1.json",
+        "evidence/24/preflight/sql.sh",
+        "focus/cli.py",
+        "focus/data/gridiron_store.py",
+        "focus/data/retention_store.py",
+        "focus/duration_migration.py",
+        "focus/gridiron/policy.py",
+        "focus/migrations.py",
+        "focus/retention.py",
+        "schema/migration_inputs/0009/08_gridiron.sql",
+        "schema/object_allowlist.json",
+        "schema/roles.yaml",
+        "schema/tables/14_gridiron.yaml",
+        "sql/ddl/01_source_web_app.sql",
+        "sql/ddl/02_landing_supplemental_feeds.sql",
+        "sql/ddl/03_focus_control.sql",
+        "sql/ddl/04_focus_source_runs.sql",
+        "sql/ddl/05_focus_snapshot_work.sql",
+        "sql/ddl/06_focus_snapshot_workforce.sql",
+        "sql/ddl/07_focus_snapshot_economics.sql",
+        "sql/ddl/08_focus_planning.sql",
+        "sql/ddl/09_focus_publication.sql",
+        "sql/ddl/10_focus_commitments.sql",
+        "sql/ddl/11_focus_observations.sql",
+        "sql/ddl/12_focus_performance.sql",
+        "sql/ddl/13_focus_analytics.sql",
+        "sql/ddl/14_gridiron.sql",
+        "sql/ddl/99_deferred_foreign_keys.sql",
+        "sql/migrations/0010_gridiron.sql",
+        "sql/programmability/01_append_only_triggers.sql",
+        "sql/programmability/08_gridiron.sql",
+        "sql/programmability/90_roles_and_grants.sql",
+        "sql/tests/10_gridiron_test.sql",
+        "tests/integration/test_gridiron_retention.py",
+        "tests/integration/test_gridiron_retention_sql.py",
+        "tests/integration/test_migration_plan.py",
+        "tests/integration/test_pipeline_retention.py",
+        "tests/sql/test_gridiron_role_boundary.py",
+        "tests/unit/test_gridiron_prerequisites.py",
+        "tests/unit/test_policy_registry.py",
+        "tests/unit/test_projection_rehearsal.py",
+        "tools/verify_source_replica.sh"
+      ],
+      "interfaces": [
+        "P-01 to P-06 prerequisite tests",
+        "Scoped gridiron retention commands and generated role matrix, migration 10"
+      ],
       "case_results": [],
-      "commands": [],
-      "evidence": [],
+      "commands": [
+        {
+          "cmd": "bash evidence/24/preflight/sql.sh",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m ruff check .",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/check_imports.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/schema_tool.py generate --check --strict",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/unit/test_gridiron_prerequisites.py tests/integration/test_gridiron_retention.py tests/integration/test_pipeline_retention.py tests/unit/test_policy_registry.py tests/sql/test_sql_migration.py tests/sql/test_gridiron_store.py --tb=short tests/integration/test_migration_plan.py tests/unit/test_projection_rehearsal.py tests/integration/test_pipeline_evaluate.py",
+          "exit": 0
+        }
+      ],
+      "evidence": [
+        "evidence/24/preflight/README.md",
+        "evidence/24/preflight/migration.json",
+        "evidence/24/preflight/sql-1.json",
+        "evidence/24/preflight/sql.sh"
+      ],
       "remaining_gaps": [
-        "Preflight P-03 and P-05 require restricted Gridiron grants and dry-run retention support before league implementation."
+        "Complete league, canonical weekly evidence, ratings, idempotent setup and fixture-to-SQL parity. Live enrollment and use remain disabled."
       ]
     },
     "25": {

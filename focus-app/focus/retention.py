@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from focus.codec import Record
+from focus.codec import Record, canonical_bytes
 from focus.commands import _guard, _Parser
 from focus.config import load_settings
 from focus.data.fixture_access import fixture_store
@@ -12,10 +12,12 @@ from focus.data.runtime_store import RuntimeRepositories
 from focus.data.sql import SqlError
 from focus.data.sql_store import SqlStore
 from focus.ids import digest_id
+from focus.policy import policy_hashes
 from focus.runtime import build_services
 from focus.timebase import as_utc
 
-KINDS = ("PLAN_READ_MODEL", "SNAPSHOT_PROJECTION", "EVALUATION_EVIDENCE", "ALL")
+_GRIDIRON = ("GRIDIRON_REPLAY", "GRIDIRON_PLAYER_EVIDENCE")
+KINDS = ("PLAN_READ_MODEL", "SNAPSHOT_PROJECTION", "EVALUATION_EVIDENCE", *_GRIDIRON, "ALL")
 
 
 @dataclass(frozen=True, slots=True)
@@ -42,6 +44,15 @@ def run(services, kind="ALL", apply=False, *, key=None) -> RetentionRunReceipt:
         raise SqlError("DISPOSABLE_REPLICA_REQUIRED")
     if kind not in KINDS or type(apply) is not bool:
         raise SqlError("INVALID_RETENTION_REQUEST")
+    scope = cfg.scope_key
+    if (
+        not scope
+        or scope.strip() != scope
+        or scope == "*"
+        or "\0" in scope
+        or len(scope.encode("utf-16-le")) > 256
+    ):
+        raise SqlError("RETENTION_SCOPE_REQUIRED")
     policy = services.policies.planning
     # R10-09. A separate receipt for each procedure. The projection minimum is
     # seven days. The 90-day evidence clock is assigned at evaluation creation.
@@ -65,6 +76,38 @@ def run(services, kind="ALL", apply=False, *, key=None) -> RetentionRunReceipt:
         raise SqlError("RETENTION_TOO_SHORT")
     if calls[0][3] < 0:
         raise SqlError("READ_MODEL_GRACE_INVALID")
+    now = as_utc(services.clock.now())
+    gridiron_policy_id = None
+    if kind in (*_GRIDIRON, "ALL"):
+        from focus.cli import gridiron_policy_projection
+
+        # RetentionRun.PolicyId references the registered planning policy in
+        # focus.Policy. Bind the actual Gridiron policy to both the request
+        # identity and receipt details, including runs before league setup.
+        gridiron = services.policies.gridiron
+        doc = gridiron.content_document
+        if (
+            gridiron.mode != "fixture"
+            or gridiron.purpose != "GRIDIRON"
+            or gridiron.scope != policy.scope
+            or (doc["mode"], doc["purpose"], doc["scope"], doc["revision"], doc["policy_key"])
+            != (gridiron.mode, gridiron.purpose, gridiron.scope, gridiron.revision, gridiron.policy_key)
+            or policy_hashes(doc) != (gridiron.semantic_sha, gridiron.content_sha)
+            or canonical_bytes(gridiron.values) != canonical_bytes(doc["values"])
+        ):
+            raise SqlError("INVALID_GRIDIRON_POLICY")
+        settings = gridiron_policy_projection(gridiron, allow_retention_fallback=True)
+        replay = settings.retention_replay_days
+        player = settings.retention_player_evidence_days
+        if replay < 90 or player < 30:
+            raise SqlError("GRIDIRON_RETENTION_TOO_SHORT")
+        if max(replay, player) >= now.toordinal():
+            raise SqlError("INVALID_RETENTION_REQUEST")
+        gridiron_policy_id = "GPO-" + gridiron.content_sha
+        calls += (
+            ("GRIDIRON_REPLAY", "PurgeGameReplays", replay, None),
+            ("GRIDIRON_PLAYER_EVIDENCE", "PurgePlayerEvidence", player, None),
+        )
     # Immutable v1 still declares these five inputs. D-21 and R02-04
     # exclude those purges. Surface them explicitly for operators auditing
     # older bundles, without scheduling any corresponding deletion.
@@ -79,7 +122,6 @@ def run(services, kind="ALL", apply=False, *, key=None) -> RetentionRunReceipt:
         if "retention.candidate_keep_days" in policy.values
         else ()
     )
-    now = as_utc(services.clock.now())
     store = services.repositories.plans.store
     # A test or embedded worker can inject a repository independently of cfg.
     # Check the actual connection target before the first purge or ledger write.
@@ -105,6 +147,7 @@ def run(services, kind="ALL", apply=False, *, key=None) -> RetentionRunReceipt:
             apply,
             now,
             ("pipeline", key) if key else ("command", now),
+            gridiron_policy_id=gridiron_policy_id if part in _GRIDIRON else None,
         )
         for part, proc, days, grace in calls
         if kind in (part, "ALL")
@@ -123,10 +166,13 @@ def run(services, kind="ALL", apply=False, *, key=None) -> RetentionRunReceipt:
 @_guard
 def cli_retention(argv):
     parser = _Parser("retention")
+    parser.add_argument("--scope")
     parser.add_argument("--kind", choices=KINDS, default="ALL")
     parser.add_argument("--apply", action="store_true")
     args = parser.parse_args(argv)
     cfg = load_settings()
+    if args.scope is not None and args.scope != cfg.scope_key:
+        return {"status": "error", "code": "SCOPE_MISMATCH"}
     if cfg.role != "retention":
         return {"status": "unavailable", "code": "RETENTION_ROLE_REQUIRED"}
     store = fixture_store(cfg)

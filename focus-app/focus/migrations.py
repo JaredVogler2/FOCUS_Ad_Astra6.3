@@ -23,11 +23,12 @@ _BASELINE_SCHEMA = "281d3f8f382113a202b88a1409f2de34842c2c32789ef589c9b4ed7e4c44
 _BASELINE_ROLES = "e7ed2e78b9d7caa36566463f3d882ff09be815d984d093b401ed3dc1541c5075"
 _COMMITMENT_ROLES = "5a57ad0fab58adefdcd6dc3e5f81a4cb285f2e218eddab5cd89a279905137edd"
 _PIPELINE_ROLES = "8e0c7f80288d43c1ac23994b4f8f4810a9e8967da75db080851a1932df0e592e"
-_UPGRADES = ("2", "3", "4", "5", "6", "7", "8", "9")
+_GRIDIRON_ROLES = "1f24dce1534b8f8a1b2e59baf680aa2e183a59454f86dd2a28765206f8a3c5f1"
+_UPGRADES = ("2", "3", "4", "5", "6", "7", "8", "9", "10")
 _ORIGIN_NOTE = b" NULL when the previous duty''s location is unknown (travel.unknown_origin_minutes)."
 _ORIGIN_REQUIRED = b"(FromLine IS NOT NULL AND ToLine IS NOT NULL AND FromLine <> ToLine)"
 _ORIGIN_OPTIONAL = b"(ToLine IS NOT NULL AND (FromLine IS NULL OR FromLine <> ToLine))"
-# Reverse only reviewed v4 through v9 differences for the signed v1 script.
+# Reverse only reviewed v4 through v10 differences for the signed v1 script.
 _BASELINE_REVERSE = {
     "03_focus_control": (
         (b" Round the original interval half up to two decimal places for reporting only.", b""),
@@ -147,6 +148,28 @@ _BASELINE_REVERSE = {
             b"-- What the scheduler reads to defend commitments: the accepted incumbent with its exact signed bytes (pipeline role only).",
         ),
     ),
+    "14_gridiron": (
+        (
+            b"-- gridiron.Enrollment: Append-only consent events of person players (SYNTHETIC_PERSON in FIXTURE leagues, ENROLLED_PERSON in LIVE_PERSONAL leagues). Participation requires explicit consent. The latest ef",
+            b"-- gridiron.Enrollment: Append-only consent events of ENROLLED_PERSON players (LIVE_PERSONAL leagues only). Nobody is opted in by default; the latest effective event decides. An opted-out person is never ",
+        ),
+        (
+            b"N'Append-only consent events of person players (SYNTHETIC_PERSON in FIXTURE leagues, ENROLLED_PERSON in LIVE_PERSONAL leagues). Participation requires explicit consent. The latest effective event determines eligibility. The rating engine excludes people who have opted out (C-54).'",
+            b"N'Append-only consent events of ENROLLED_PERSON players (LIVE_PERSONAL leagues only). Nobody is opted in by default; the latest effective event decides. An opted-out person is never delivered to, nor computed by, the rating engine (C-54).'",
+        ),
+        (
+            b"N'Person player (SYNTHETIC_PERSON or ENROLLED_PERSON). Avatars cannot enroll.'",
+            b"N'ENROLLED_PERSON player.'",
+        ),
+        (
+            b"N'GAU-<sha256(event kind|entity id|discriminator)>. Franchise and week procedures use the new version. Roster events omit the discriminator. Purges use the retention run ID as the entity ID, with run time and keep days as the discriminator. Erasure and worker events use the request ID.'",
+            b"N'GAU-<sha256(scope|event kind|entity|request id|created)>.'",
+        ),
+        (
+            b"N'Week, RatingRun, GameResult, Enrollment, RosterEntry, Franchise, Player, Policy, Award, Retention.'",
+            b"N'Week, RatingRun, GameResult, Enrollment, RosterEntry, Franchise, Policy, Award, Retention.'",
+        ),
+    ),
     "90_roles_and_grants": (
         (
             b"GRANT INSERT ON [focus].[RepairRequest] TO [focus_pipeline_worker];\n",
@@ -228,11 +251,36 @@ def split_on_go(script: bytes) -> tuple[bytes, ...]:
     return tuple(part for part in parts if part.strip())
 
 
+def _restore_gridiron_grants(raw: bytes, catalog: SqlCatalog) -> bytes:
+    """Reconstruct the v1–9 wildcard block only after verifying its v10 replacement."""
+    tables = sorted(
+        name.split(".", 1)[1] for name in catalog.app_tables if name.startswith("gridiron.")
+    )
+
+    def grant(verb, table):
+        return f"GRANT {verb} ON [gridiron].[{table}] TO [focus_gridiron_worker];\n".encode()
+
+    current = (
+        b"".join(grant("INSERT", t) for t in tables if t not in {"Franchise", "RosterEntry"})
+        + grant("UPDATE", "StandingRow")
+        + grant("UPDATE", "WeekRun")
+        + (
+            b"GRANT UPDATE ON [gridiron].[League] ([RetiredAtUtc]) TO [focus_gridiron_worker];\n"
+            b"GRANT UPDATE ON [gridiron].[Season] ([ClosedAtUtc]) TO [focus_gridiron_worker];\n"
+            b"GRANT UPDATE ON [gridiron].[Player] ([RetiredAtUtc]) TO [focus_gridiron_worker];\n"
+        )
+    )
+    if len(tables) != 26 or raw.count(current) != 1:
+        raise SqlError("SCHEMA_DRIFT")
+    original = b"".join(grant(verb, t) for verb in ("INSERT", "UPDATE") for t in tables)
+    return raw.replace(current, original)
+
+
 def build_baseline(root: Path) -> Migration:
     """Assemble v1 in memory. Source replicas, tests and rate data are never migrated."""
     root = root.resolve()
     catalog = SqlCatalog(root)
-    if sha256((root / "schema/roles.yaml").read_bytes()).hexdigest() != _PIPELINE_ROLES:
+    if sha256((root / "schema/roles.yaml").read_bytes()).hexdigest() != _GRIDIRON_ROLES:
         raise SqlError("SCHEMA_DRIFT")
     # The DDL and table-domain files share stems. Domain 01 is disposable only (P04-08).
     domains = sorted(p.stem for p in (root / "schema/tables").glob("*.yaml"))
@@ -264,6 +312,8 @@ def build_baseline(root: Path) -> Migration:
             # headers. Version 3 changes one constraint in the current DDL.
             if generated:
                 raw = raw.replace(catalog.spec_sha256.encode(), _BASELINE_SCHEMA.encode(), 1)
+            if stem == "90_roles_and_grants":
+                raw = _restore_gridiron_grants(raw, catalog)
             for new, original in _BASELINE_REVERSE.get(stem, ()):
                 if raw.count(new) != 1:
                     raise SqlError("SCHEMA_DRIFT")
@@ -279,6 +329,17 @@ def build_baseline(root: Path) -> Migration:
                 if not archived.is_file() or archived.resolve() != archived:
                     raise SqlError("MIGRATION_OBJECTS_MISSING")
                 raw = archived.read_bytes()
+            if stem == "08_gridiron":
+                # These definitions first change in v10. The v9 copy is also the original v1 input.
+                archived = root / "schema/migration_inputs/0009" / path.name
+                if not archived.is_file() or archived.resolve() != archived:
+                    raise SqlError("MIGRATION_OBJECTS_MISSING")
+                raw = archived.read_bytes()
+                if (
+                    sha256(raw).hexdigest()
+                    != "2d3334d99c486b2698ddafbc9b1e40b2d5cc2f4078b524ff80af9381c66accf9"
+                ):
+                    raise SqlError("MIGRATION_CHECKSUM_MISMATCH")
             files[path.relative_to(root).as_posix()] = raw
     script = b"".join(files.values())
     objects = dict.fromkeys(catalog.tables - catalog.source_tables, "TABLE") | dict(

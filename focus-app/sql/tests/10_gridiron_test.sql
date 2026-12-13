@@ -13,6 +13,10 @@ DECLARE @pol varchar(80) = 'GPO-' + REPLICATE('1', 64), @lg varchar(80) = 'GLG-'
         @g2 varchar(80) = 'GGR-' + REPLICATE('2', 64), @pp varchar(80) = 'GPL-' + REPLICATE('e', 64),
         @rid9 varchar(80) = 'GRS-' + REPLICATE('9', 64), @rid8 varchar(80) = 'GRS-' + REPLICATE('8', 64);
 
+DECLARE @planning varchar(80)='POL-'+REPLICATE('a',64);
+INSERT focus.Policy (PolicyId, PolicyKey, Revision, ScopeKey, Purpose, Status, EffectiveFromUtc, ContentSha, SemanticSha, Payload)
+VALUES (@planning, 'gridiron-retention-test', 1, @scope, 'ALL', 'DEMONSTRATION', '2026-01-01', REPLICATE('a',64), REPLICATE('b',64), 0x7B7D);
+
 INSERT gridiron.Policy (GridironPolicyId, PolicyKey, Revision, ScopeKey, Status, ApprovalRef, PlayerCardsEnabled,
                         PublicIndividualLeaderboards, EngineVersion, ContentSha, Payload, EffectiveFromUtc)
 VALUES (@pol, 'gridiron-demo-v1', 1, @scope, 'DEMONSTRATION', NULL, 1, 0, 'gridiron-sim-2', REPLICATE('1', 64), 0x7B7D, '2027-01-01');
@@ -113,6 +117,25 @@ END TRY
 BEGIN CATCH
     IF ERROR_NUMBER() <> 547 BEGIN SET @msg = CONCAT('TEST FAILED: expected CHECK 547, got ', ERROR_NUMBER(), ' ', ERROR_MESSAGE()); THROW 59915, @msg, 1; END;
 END CATCH;
+-- P24-10. Synthetic people, like enrolled people, need effective consent. A future
+-- OPT_IN is not enough. The 48 avatars above were rostered without consent rows.
+DECLARE @synthetic varchar(80)='GPL-'+REPLICATE('c',64), @receipt char(64)=REPLICATE('b',64);
+INSERT gridiron.Player (PlayerId, LeagueId, PlayerKind, IdentityTokenHash, Alias, JerseyNumber, PreferredPosition, IsSynthetic)
+VALUES (@synthetic,@lg,'SYNTHETIC_PERSON',HASHBYTES('SHA2_256','fixture-token'),N'Synthetic One',78,'QB',1);
+INSERT gridiron.Enrollment (EnrollmentId,SeasonId,PlayerId,Decision,Source,NoticeVersion,DecisionAtUtc,EffectiveAtUtc)
+VALUES ('GEN-'+REPLICATE('4',64),@sn,@synthetic,'OPT_IN','SELF','fixture','2027-01-10',@now);
+DECLARE @early datetime2(6)=DATEADD(microsecond,-1,@now);
+BEGIN TRY
+    EXEC gridiron.usp_AddRosterEntry @rid8,@sn,@fa,@synthetic,'QB',1,@receipt,@actor,'req-future',@early,@r OUTPUT;
+    THROW 59971, 'TEST FAILED: synthetic player joined before OPT_IN', 1;
+END TRY
+BEGIN CATCH
+    IF @@TRANCOUNT>0 ROLLBACK;
+    IF ERROR_NUMBER()<>52014 THROW;
+END CATCH;
+EXEC gridiron.usp_AddRosterEntry @rid8,@sn,@fa,@synthetic,'QB',1,@receipt,@actor,'req-consent',@now,@r OUTPUT;
+IF @r<>0 OR NOT EXISTS(SELECT 1 FROM gridiron.RosterEntry WHERE RosterEntryId=@rid8 AND PlayerId=@synthetic)
+    THROW 59972, 'TEST FAILED: effective synthetic consent was not honored', 1;
 PRINT 'PASS rosters: no borrowing, persons need membership and OPT_IN, avatars carry no identity, replay is a no-op';
 
 -- 3. Week state machine and frozen ratings ---------------------------------------------------------------------------
@@ -125,8 +148,8 @@ BEGIN CATCH
     IF ERROR_NUMBER() <> 52022 BEGIN SET @msg = CONCAT('TEST FAILED: expected 52022, got ', ERROR_NUMBER(), ' ', ERROR_MESSAGE()); THROW 59917, @msg, 1; END;
 END CATCH;
 EXEC gridiron.usp_AdvanceWeek @wk, 1, 'OPEN', NULL, @actor, 'req-w1', @now, @v OUTPUT;
-INSERT gridiron.RatingRun (RatingRunId, WeekId, Revision, SupersedesRatingRunId, GridironPolicyId, Outcome, AlgorithmVersion, EvidenceCutoffUtc, InputsSha, OutputsSha, ReasonCode)
-VALUES (@run1, @wk, 1, NULL, @pol, 'FROZEN', 'gridiron-ratings-1', '2027-01-20T05:00:00', REPLICATE('1', 64), REPLICATE('2', 64), NULL);
+INSERT gridiron.RatingRun (RatingRunId, WeekId, Revision, SupersedesRatingRunId, GridironPolicyId, Outcome, AlgorithmVersion, EvidenceCutoffUtc, InputsSha, OutputsSha, ReasonCode, CreatedAtUtc)
+VALUES (@run1, @wk, 1, NULL, @pol, 'FROZEN', 'gridiron-ratings-1', '2027-01-20T05:00:00', REPLICATE('1', 64), REPLICATE('2', 64), NULL, '2027-01-20T06:00:00');
 INSERT gridiron.FranchiseRating (RatingRunId, FranchiseId, Status, OverallRating, OffenseRating, DefenseRating, CanonicalStatus, CanonicalPolicySha, EvaluationSetSha, ExpectedMinutesDisplay, ReasonCodes, ReconciliationSha, Payload)
 VALUES (@run1, @fa, 'READY', 81.4, 83.0, 79.0, 'demonstration', REPLICATE('3', 64), REPLICATE('4', 64), 9000, NULL, REPLICATE('5', 64), 0x7B7D),
        (@run1, @fb, 'NEUTRAL', 70.0, 70.0, 70.0, 'neutral', NULL, REPLICATE('6', 64), 0, 'NO_PLANNED_WORK', REPLICATE('7', 64), 0x7B7D);
@@ -172,8 +195,8 @@ PRINT 'PASS week freezes only after the evidence cutoff on a FROZEN run; ratings
 INSERT gridiron.Fixture (FixtureId, SeasonId, WeekId, Slot, Phase, HomeFranchiseId, AwayFranchiseId, HomeSeed, AwaySeed)
 VALUES (@fx, @sn, @wk, 1, 'REGULAR', @fa, @fb, NULL, NULL);
 INSERT gridiron.GameResult (GameResultId, FixtureId, Revision, SupersedesGameResultId, RatingRunId, Outcome, EngineVersion, Seed, HomePoints, AwayPoints,
-                            WentToOvertime, WinnerFranchiseId, TiebreakRule, PlayCount, PlayLogSha, BoxScoreSha, LineupSha, ReasonCode)
-VALUES (@g1, @fx, 1, NULL, @run1, 'SIMULATED', 'gridiron-sim-2', 9223372036854775807, 7, 3, 0, @fa, NULL, 3, REPLICATE('a', 64), REPLICATE('b', 64), REPLICATE('c', 64), NULL);
+                            WentToOvertime, WinnerFranchiseId, TiebreakRule, PlayCount, PlayLogSha, BoxScoreSha, LineupSha, ReasonCode, CreatedAtUtc)
+VALUES (@g1, @fx, 1, NULL, @run1, 'SIMULATED', 'gridiron-sim-2', 9223372036854775807, 7, 3, 0, @fa, NULL, 3, REPLICATE('a', 64), REPLICATE('b', 64), REPLICATE('c', 64), NULL, '2027-01-20T07:00:00');
 INSERT gridiron.LineupSlot (GameResultId, FranchiseId, Side, PositionCode, SlotNumber, PlayerId, SquadKind, IsTwoWay, FitRatingAtKickoff, SelectionRank)
 SELECT @g1, f.FranchiseId, p.Side, p.Pos, p.Slot, 'GPL-' + LOWER(CONVERT(char(64), HASHBYTES('SHA2_256', CONCAT(f.FranchiseId, '|', p.Ordinal)), 2)),
        'AVATAR_SQUAD', 0, NULL, p.Ordinal
@@ -201,8 +224,8 @@ BEGIN CATCH
 END CATCH;
 -- a second revision whose points do not match its plays must fail the consistency check
 INSERT gridiron.GameResult (GameResultId, FixtureId, Revision, SupersedesGameResultId, RatingRunId, Outcome, EngineVersion, Seed, HomePoints, AwayPoints,
-                            WentToOvertime, WinnerFranchiseId, TiebreakRule, PlayCount, PlayLogSha, BoxScoreSha, LineupSha, ReasonCode)
-VALUES (@g2, @fx, 2, @g1, @run1, 'SIMULATED', 'gridiron-sim-2', 42, 14, 3, 0, @fa, NULL, 3, REPLICATE('a', 64), REPLICATE('b', 64), REPLICATE('c', 64), NULL);
+                            WentToOvertime, WinnerFranchiseId, TiebreakRule, PlayCount, PlayLogSha, BoxScoreSha, LineupSha, ReasonCode, CreatedAtUtc)
+VALUES (@g2, @fx, 2, @g1, @run1, 'SIMULATED', 'gridiron-sim-2', 42, 14, 3, 0, @fa, NULL, 3, REPLICATE('a', 64), REPLICATE('b', 64), REPLICATE('c', 64), NULL, '2027-01-20T07:00:00');
 INSERT gridiron.LineupSlot (GameResultId, FranchiseId, Side, PositionCode, SlotNumber, PlayerId, SquadKind, IsTwoWay, FitRatingAtKickoff, SelectionRank)
 SELECT @g2, FranchiseId, Side, PositionCode, SlotNumber, PlayerId, SquadKind, IsTwoWay, FitRatingAtKickoff, SelectionRank FROM gridiron.LineupSlot WHERE GameResultId = @g1;
 INSERT gridiron.Play (GameResultId, PlayNumber, Quarter, ClockSecondsRemaining, PossessionFranchiseId, DefenseFranchiseId, Down, DistanceToGo, YardLine, EndYardLine,
@@ -224,8 +247,8 @@ IF (SELECT GameResultId FROM gridiron.vCurrentGameResult WHERE FixtureId = @fx) 
 PRINT 'PASS game results: lineup/roster/score/final-play/box checks; one row per play; current result = highest revision';
 
 -- 5. Revision path and lifecycle triggers -------------------------------------------------------------------------------
-INSERT gridiron.RatingRun (RatingRunId, WeekId, Revision, SupersedesRatingRunId, GridironPolicyId, Outcome, AlgorithmVersion, EvidenceCutoffUtc, InputsSha, OutputsSha, ReasonCode)
-VALUES (@run2, @wk, 2, @run1, @pol, 'FROZEN', 'gridiron-ratings-1', '2027-01-20T05:00:00', REPLICATE('3', 64), REPLICATE('4', 64), 'LATE_CORRECTION');
+INSERT gridiron.RatingRun (RatingRunId, WeekId, Revision, SupersedesRatingRunId, GridironPolicyId, Outcome, AlgorithmVersion, EvidenceCutoffUtc, InputsSha, OutputsSha, ReasonCode, CreatedAtUtc)
+VALUES (@run2, @wk, 2, @run1, @pol, 'FROZEN', 'gridiron-ratings-1', '2027-01-20T05:00:00', REPLICATE('3', 64), REPLICATE('4', 64), 'LATE_CORRECTION', '2027-01-21T00:00:00');
 EXEC gridiron.usp_ReviseWeekRatings @wk, 3, @run2, 'LATE_CORRECTION', @actor, 'req-rv', '2027-01-21T00:00:00', @v OUTPUT;
 IF (SELECT CurrentRatingRunId FROM gridiron.Week WHERE WeekId = @wk) <> @run2 OR (SELECT State FROM gridiron.Week WHERE WeekId = @wk) <> 'RATING_FROZEN'
     THROW 59931, 'TEST FAILED: revision did not move the head back to RATING_FROZEN on the new run', 1;
@@ -280,22 +303,115 @@ BEGIN CATCH
     IF @@TRANCOUNT > 0 ROLLBACK;
     IF ERROR_NUMBER() <> 52062 BEGIN SET @msg = CONCAT('TEST FAILED: expected 52062, got ', ERROR_NUMBER(), ' ', ERROR_MESSAGE()); THROW 59942, @msg, 1; END;
 END CATCH;
-EXEC gridiron.usp_PurgePlayerEvidence 30, '2030-01-01T00:00:00', @actor, @n OUTPUT;
-IF EXISTS (SELECT 1 FROM gridiron.PlayerRating WHERE PlayerId = @pp) OR EXISTS (SELECT 1 FROM gridiron.MeasureReceipt WHERE SubjectKind = 'PLAYER' AND SubjectId = @pp)
-    THROW 59943, 'TEST FAILED: purge left player evidence', 1;
-IF NOT EXISTS (SELECT 1 FROM gridiron.MeasureReceipt WHERE SubjectKind = 'FRANCHISE' AND SubjectId = @fa)
-    THROW 59944, 'TEST FAILED: purge removed franchise receipts', 1;
+-- R12b-01. Exercise the actual principal. Every run has a receipt, dry runs have no
+-- delete rights outside the procedure, and the same key never executes a second purge.
+DECLARE @cut datetime2(6)='2030-01-01T00:00:00', @otherScope nvarchar(128)=@scope+N' ';
+CREATE USER t_gr_retention WITHOUT LOGIN;
+ALTER ROLE focus_retention ADD MEMBER t_gr_retention;
+EXECUTE AS USER='t_gr_retention';
+IF ISNULL(HAS_PERMS_BY_NAME('focus.RetentionRun','OBJECT','INSERT'),0)<>0
+   OR ISNULL(HAS_PERMS_BY_NAME('gridiron.PlayerRating','OBJECT','DELETE'),0)<>0
+    THROW 59973, 'TEST FAILED: retention can bypass the procedures', 1;
 BEGIN TRY
-    EXEC gridiron.usp_PurgeGameReplays 10, '2030-01-01T00:00:00', @actor, @n OUTPUT;
+    EXEC gridiron.usp_PurgePlayerEvidence 'ret-short',@planning,29,1,N'test',@cut,@actor,@n OUTPUT,@scope,'FIXTURE',@pol;
+    THROW 59974, 'TEST FAILED: player purge accepted too short a retention period', 1;
+END TRY
+BEGIN CATCH
+    IF ERROR_NUMBER()<>52042 THROW;
+END CATCH;
+BEGIN TRY
+    EXEC gridiron.usp_PurgeGameReplays 'ret-short',@planning,10,1,N'test',@cut,@actor,@n OUTPUT,@scope,'FIXTURE',@pol;
     THROW 59945, 'TEST FAILED: replay purge accepted a too-short retention', 1;
 END TRY
 BEGIN CATCH
-    IF @@TRANCOUNT > 0 ROLLBACK;
-    IF ERROR_NUMBER() <> 52043 BEGIN SET @msg = CONCAT('TEST FAILED: expected 52043, got ', ERROR_NUMBER(), ' ', ERROR_MESSAGE()); THROW 59946, @msg, 1; END;
+    IF ERROR_NUMBER()<>52043 THROW;
 END CATCH;
-EXEC gridiron.usp_PurgeGameReplays 90, '2030-01-01T00:00:00', @actor, @n OUTPUT;
-IF @n <> 0 THROW 59947, 'TEST FAILED: replays of an open season were purged', 1;
-PRINT 'PASS retention purges player evidence only through the procedure; franchise receipts and open-season replays stay';
+BEGIN TRY
+    EXEC gridiron.usp_PurgePlayerEvidence 'ret-live',@planning,400,1,N'test',@cut,@actor,@n OUTPUT,@scope,'LIVE',@pol;
+    THROW 59975, 'TEST FAILED: live mode accepted', 1;
+END TRY
+BEGIN CATCH
+    IF ERROR_NUMBER()<>51908 THROW;
+END CATCH;
+EXEC gridiron.usp_PurgePlayerEvidence 'ret-other',@planning,400,1,N'test',@cut,@actor,@n OUTPUT,@otherScope,'FIXTURE',@pol;
+IF @n<>0 THROW 59976, 'TEST FAILED: retention crossed an exact scope boundary', 1;
+EXEC gridiron.usp_PurgePlayerEvidence 'ret-exact',@planning,30,1,N'test','2027-02-19T06:00:00',@actor,@n OUTPUT,@scope;
+IF @n<>0 THROW 59977, 'TEST FAILED: player evidence precisely at the cutoff was removed', 1;
+EXEC gridiron.usp_PurgePlayerEvidence 'ret-preview',@planning,400,0,N'test',@cut,@actor,@n OUTPUT,@scope,'FIXTURE',@pol;
+IF @n<>0 THROW 59978, 'TEST FAILED: preview deleted evidence', 1;
+BEGIN TRY
+    EXEC gridiron.usp_PurgePlayerEvidence 'ret-preview',@planning,400,1,N'test',@cut,@actor,@n OUTPUT,@scope,'FIXTURE',@pol;
+    THROW 59979, 'TEST FAILED: reusing preview id for apply succeeded', 1;
+END TRY
+BEGIN CATCH
+    IF ERROR_NUMBER()<>51909 THROW;
+END CATCH;
+
+-- The receipt FK fails after the deletes. Both deletes and the audit must roll back.
+BEGIN TRY
+    EXEC gridiron.usp_PurgePlayerEvidence 'ret-rollback','missing-policy',400,1,N'test',@cut,@actor,@n OUTPUT,@scope,'FIXTURE',@pol;
+    THROW 59980, 'TEST FAILED: retention committed without a valid policy', 1;
+END TRY
+BEGIN CATCH
+    IF ERROR_NUMBER()<>547 THROW;
+END CATCH;
+REVERT;
+IF NOT EXISTS (SELECT 1 FROM gridiron.PlayerRating WHERE PlayerId=@pp)
+   OR EXISTS (SELECT 1 FROM gridiron.Audit WHERE RequestId='ret-rollback')
+   OR SESSION_CONTEXT(N'focus_retention') IS NOT NULL
+   OR NOT EXISTS (SELECT 1 FROM focus.RetentionRun WHERE RetentionRunId='ret-preview'
+                  AND Kind='GRIDIRON_PLAYER_EVIDENCE' AND PolicyId=@planning AND Applied=0
+                  AND CutoffUtc=DATEADD(day,-400,@cut) AND RowsEligible=2 AND RowsDeleted=0
+                  AND JSON_VALUE(CONVERT(varchar(max),ReceiptPayload),'$.gridiron_policy_id')=@pol
+                  AND JSON_VALUE(CONVERT(varchar(max),ReceiptPayload),'$.MeasureReceipt')='1')
+    THROW 59981, 'TEST FAILED: preview or failed apply changed evidence or receipt', 1;
+EXECUTE AS USER='t_gr_retention';
+EXEC gridiron.usp_PurgePlayerEvidence 'ret-players',@planning,400,1,N'test',@cut,@actor,@n OUTPUT,@scope,'FIXTURE',@pol;
+IF @n<>2 THROW 59982, 'TEST FAILED: wrong player purge count', 1;
+EXEC gridiron.usp_PurgePlayerEvidence 'ret-players',@planning,400,1,N'test','2031-01-01',@actor,@n OUTPUT,@scope,'FIXTURE',@pol;
+IF @n<>2 THROW 59983, 'TEST FAILED: player purge retry did not replay original receipt', 1;
+EXEC gridiron.usp_PurgeGameReplays 'ret-open',@planning,800,1,N'test',@cut,@actor,@n OUTPUT,@scope,'FIXTURE',@pol;
+IF @n<>0 THROW 59947, 'TEST FAILED: replays of an open season were purged', 1;
+REVERT;
+IF EXISTS (SELECT 1 FROM gridiron.PlayerRating WHERE PlayerId=@pp)
+   OR EXISTS (SELECT 1 FROM gridiron.MeasureReceipt WHERE SubjectKind='PLAYER' AND SubjectId=@pp)
+   OR NOT EXISTS (SELECT 1 FROM focus.RetentionRun WHERE RetentionRunId='ret-players' AND Applied=1
+                  AND RowsDeleted=2 AND RowsEligible=2 AND CutoffUtc=DATEADD(day,-400,@cut))
+   OR (SELECT COUNT(*) FROM gridiron.Audit WHERE RequestId='ret-players' AND ScopeKey=@scope AND EventKind='EVIDENCE_PURGED')<>1
+    THROW 59943, 'TEST FAILED: purge left player evidence or violated replay safety', 1;
+IF NOT EXISTS (SELECT 1 FROM gridiron.MeasureReceipt WHERE SubjectKind='FRANCHISE' AND SubjectId=@fa)
+   OR NOT EXISTS (SELECT 1 FROM focus.RetentionRun WHERE RetentionRunId='ret-open' AND Applied=1 AND RowsEligible=0)
+    THROW 59944, 'TEST FAILED: purge removed franchise receipts or counted open-season replays', 1;
+PRINT 'PASS player retention: scope, age, preview, rollback, request conflicts and replay preserve franchise receipts and open-season plays';
+
+UPDATE gridiron.Season SET ClosedAtUtc='2027-02-10' WHERE SeasonId=@sn;
+EXECUTE AS USER='t_gr_retention';
+EXEC gridiron.usp_PurgeGameReplays 'ret-other-plays',@planning,800,1,N'test',@cut,@actor,@n OUTPUT,@otherScope,'FIXTURE',@pol;
+IF @n<>0 THROW 59984, 'TEST FAILED: replay purge crossed scope boundary', 1;
+EXEC gridiron.usp_PurgeGameReplays 'ret-preview-plays',@planning,800,0,N'test',@cut,@actor,@n OUTPUT,@scope,'FIXTURE',@pol;
+IF @n<>0 THROW 59985, 'TEST FAILED: preview deleted plays', 1;
+REVERT;
+IF (SELECT COUNT(*) FROM gridiron.Play WHERE GameResultId IN (@g1,@g2))<>6
+   OR NOT EXISTS (SELECT 1 FROM focus.RetentionRun WHERE RetentionRunId='ret-preview-plays'
+                  AND Kind='GRIDIRON_REPLAY' AND Applied=0 AND RowsEligible=6 AND RowsDeleted=0
+                  AND JSON_VALUE(CONVERT(varchar(max),ReceiptPayload),'$.Play')='6')
+    THROW 59986, 'TEST FAILED: replay preview count or receipt', 1;
+EXECUTE AS USER='t_gr_retention';
+EXEC gridiron.usp_PurgeGameReplays 'ret-plays',@planning,800,1,N'test',@cut,@actor,@n OUTPUT,@scope,'FIXTURE',@pol;
+IF @n<>6 THROW 59987, 'TEST FAILED: incorrect deleted play count', 1;
+EXEC gridiron.usp_PurgeGameReplays 'ret-plays',@planning,800,1,N'test',@cut,@actor,@n OUTPUT,@scope,'FIXTURE',@pol;
+IF @n<>6 THROW 59988, 'TEST FAILED: replay of play purge changed count', 1;
+REVERT;
+IF EXISTS (SELECT 1 FROM gridiron.Play WHERE GameResultId IN (@g1,@g2))
+   OR (SELECT COUNT(*) FROM gridiron.GameResult WHERE GameResultId IN (@g1,@g2))<>2
+   OR (SELECT COUNT(*) FROM gridiron.LineupSlot WHERE GameResultId IN (@g1,@g2))<>96
+   OR (SELECT COUNT(*) FROM gridiron.BoxStat WHERE GameResultId IN (@g1,@g2))<>10
+   OR NOT EXISTS (SELECT 1 FROM focus.RetentionRun WHERE RetentionRunId='ret-plays'
+                  AND Kind='GRIDIRON_REPLAY' AND Applied=1 AND RowsEligible=6 AND RowsDeleted=6)
+   OR (SELECT COUNT(*) FROM gridiron.Audit WHERE RequestId='ret-plays' AND ScopeKey=@scope AND EventKind='REPLAYS_PURGED')<>1
+   OR SESSION_CONTEXT(N'focus_retention') IS NOT NULL
+    THROW 59989, 'TEST FAILED: purge changed retained game evidence or replay receipt', 1;
+PRINT 'PASS replay retention: only eligible closed-season plays expire, preserving results, lineups and box scores';
 
 -- 7. Erasure: one person-player's evidence goes at once, whatever its age; avatars refuse ------------------------------
 INSERT gridiron.PlayerRating (RatingRunId, PlayerId, FranchiseId, Status, OverallRating, EligibleShifts, SampleMinutesDisplay, ReasonCode, EvidenceSha)

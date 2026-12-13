@@ -10,7 +10,7 @@
 --   * Nothing here computes a FOCUS score. Period results (attainment, adherence, OOS share) are derived in Python by
 --     focus.performance.score / the D-25 rollup from the exact ComponentsPayload; Gridiron only reads the inputs.
 --   * Lifecycle (immutability) triggers for gridiron tables are GENERATED in 01_append_only_triggers.sql (errors 52050+).
---     This file uses THROW numbers 52000–52049 only and writes no lifecycle trigger.
+--     This file uses THROW numbers 52000–52049 and shared retention errors 51908/51909. No lifecycle triggers.
 --   * Heads move only by optimistic version under sp_getapplock; every state change appends a gridiron.Audit row.
 SET ANSI_NULLS ON;
 SET QUOTED_IDENTIFIER ON;
@@ -21,7 +21,7 @@ GO
 -- =====================================================================================================================
 
 -- Current canonical team-shift rows (one per team-shift, the revision FOCUS currently carries). Exact components are in
--- ComponentsPayload; the worker pools them with focus.performance.score.aggregate (sum, then divide), never here.
+-- ComponentsPayload; the worker pools them with focus.performance.score.pooled (sum, then divide), never here.
 CREATE OR ALTER VIEW gridiron.vCanonicalTeamShift
 AS
 SELECT tsp.ScopeKey, tsp.Team, tsp.ShiftId, tsp.ProductionDay, tsp.ShiftNumber, tsp.WindowStartUtc, tsp.WindowEndUtc,
@@ -248,7 +248,7 @@ BEGIN
         THROW 52012, 'GRIDIRON_ROSTER_AVATAR_RECEIPT: avatars carry no membership receipt (no person behind them)', 1;
     IF @kind <> 'AVATAR' AND @MembershipReceiptSha IS NULL
         THROW 52013, 'TEAM_MEMBERSHIP_UNVERIFIED: a person needs the FOCUS effective team-membership receipt', 1;
-    IF @kind = 'ENROLLED_PERSON' AND ISNULL((SELECT TOP (1) e.Decision FROM gridiron.Enrollment AS e
+    IF @kind <> 'AVATAR' AND ISNULL((SELECT TOP (1) e.Decision FROM gridiron.Enrollment AS e
                                              WHERE e.SeasonId = @SeasonId AND e.PlayerId = @PlayerId AND e.EffectiveAtUtc <= @NowUtc
                                              ORDER BY e.EffectiveAtUtc DESC, e.DecisionAtUtc DESC, e.EnrollmentId DESC), 'NONE') <> 'OPT_IN'
         THROW 52014, 'GRIDIRON_NOT_OPTED_IN: nobody is rostered without an effective OPT_IN', 1;
@@ -455,72 +455,195 @@ BEGIN
 END;
 GO
 
--- Retention (focus_retention only; excluded from focus_gridiron_worker): purge person-player evidence older than
--- @KeepDays (privacy). Franchise ratings, receipts and all game results are kept. Opted-out people were never rated.
+-- R12b-01. Only focus_retention may run these procedures. Both preview and apply produce one receipt and
+-- one audit event, in the same transaction as the affected rows. The first call fixes the cutoff. A retry with
+-- the same key returns its original receipt even when the worker clock advanced. The planning policy supplies the
+-- FK to focus.Policy. The separate Gridiron revision supplying KeepDays is recorded in the receipt. A site's
+-- planning bundle may cover multiple business scopes, so apply the exact league scope and mode before counting.
+-- Player retention excludes franchise receipts, franchise ratings and game results.
 CREATE OR ALTER PROCEDURE gridiron.usp_PurgePlayerEvidence
-    @KeepDays int, @NowUtc datetime2(6), @ActorSubjectHash char(64), @Purged int OUTPUT
+    @RetentionRunId varchar(80), @PolicyId varchar(80), @KeepDays int, @Apply bit, @Operator nvarchar(128),
+    @NowUtc datetime2(6), @ActorSubjectHash char(64), @Purged int OUTPUT,
+    @ScopeKey nvarchar(128)=NULL, @Mode varchar(8)='FIXTURE', @GridironPolicyId varchar(80)=NULL
 AS
 BEGIN
     SET NOCOUNT ON;
     SET XACT_ABORT ON;
-    IF @KeepDays IS NULL OR @KeepDays < 30 THROW 52042, 'GRIDIRON_RETENTION_TOO_SHORT: keep at least 30 days', 1;
-    BEGIN TRANSACTION;
-    DECLARE @lock int;
-    EXEC @lock = sp_getapplock @Resource = N'GRIDIRON_RETENTION', @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 30000;
-    IF @lock < 0 THROW 52008, 'GRIDIRON_LOCK_UNAVAILABLE: retention lock not acquired', 1;
-    EXEC sp_set_session_context @key = N'focus_retention', @value = 1;
-    DECLARE @runs TABLE (RatingRunId varchar(80) PRIMARY KEY);
-    INSERT INTO @runs (RatingRunId)
-    SELECT RatingRunId FROM gridiron.RatingRun WHERE CreatedAtUtc < DATEADD(day, -@KeepDays, @NowUtc);
-    DECLARE @n int = 0;
-    DELETE x FROM gridiron.PlayerPositionFit AS x JOIN @runs AS r ON r.RatingRunId = x.RatingRunId; SET @n += @@ROWCOUNT;
-    DELETE x FROM gridiron.PlayerAttribute AS x JOIN @runs AS r ON r.RatingRunId = x.RatingRunId; SET @n += @@ROWCOUNT;
-    DELETE x FROM gridiron.MeasureReceipt AS x JOIN @runs AS r ON r.RatingRunId = x.RatingRunId WHERE x.SubjectKind = 'PLAYER'; SET @n += @@ROWCOUNT;
-    DELETE x FROM gridiron.PlayerRating AS x JOIN @runs AS r ON r.RatingRunId = x.RatingRunId; SET @n += @@ROWCOUNT;
-    SET @Purged = @n;
-    EXEC sp_set_session_context @key = N'focus_retention', @value = 0;
-    INSERT INTO gridiron.Audit(AuditId, ScopeKey, EventKind, ActorSubjectHash, EntityKind, EntityId, ReasonCode, RequestId,
-                               IdempotencyKey, BeforeSha, AfterSha, CreatedAtUtc)
-    VALUES ('GAU-' + LOWER(CONVERT(char(64), HASHBYTES('SHA2_256', CONCAT(N'EVIDENCE_PURGED|', CONVERT(varchar(40), @NowUtc, 126), N'|', @KeepDays)), 2)),
-            N'*', 'EVIDENCE_PURGED', @ActorSubjectHash, 'Retention', 'PLAYER_EVIDENCE', CONCAT('ROWS=', @n), NULL, NULL, NULL, NULL, @NowUtc);
-    COMMIT TRANSACTION;
+    SET @Purged=0;
+    IF @KeepDays IS NULL OR @KeepDays<30
+        THROW 52042, 'GRIDIRON_RETENTION_TOO_SHORT: keep at least 30 days', 1;
+    IF @ScopeKey IS NULL SELECT @ScopeKey=ScopeKey FROM focus.Policy WHERE PolicyId=@PolicyId;
+    IF NULLIF(@ScopeKey,N'') IS NULL OR @Mode IS NULL OR CONVERT(varbinary(8),@Mode)<>CONVERT(varbinary(8),'FIXTURE')
+       OR @NowUtc IS NULL OR @Apply IS NULL OR NULLIF(@Operator,N'') IS NULL OR NULLIF(@RetentionRunId,'') IS NULL
+       OR @ActorSubjectHash IS NULL OR LEN(@ActorSubjectHash)<>64 OR @ActorSubjectHash COLLATE Latin1_General_100_BIN2 LIKE '%[^a-fA-F0-9]%'
+        THROW 51908, 'RETENTION_SCOPE_REQUIRED', 1;
+    DECLARE @lock int, @eligible bigint, @detail varchar(max), @started datetime2(6)=SYSUTCDATETIME(),
+            @cutoff datetime2(6)=DATEADD(day,-@KeepDays,@NowUtc),
+            @event varchar(40)=CASE @Apply WHEN 1 THEN 'EVIDENCE_PURGED' ELSE 'EVIDENCE_PREVIEW' END;
+    DECLARE @request char(64)=CONVERT(char(64),HASHBYTES('SHA2_256',
+        (SELECT @event AS event_kind, @PolicyId AS policy_id, @GridironPolicyId AS gridiron_policy_id,
+                @KeepDays AS keep_days, @Mode AS mode, @ScopeKey AS [scope], @Operator AS actor, @ActorSubjectHash AS actor_hash
+         FOR JSON PATH, WITHOUT_ARRAY_WRAPPER, INCLUDE_NULL_VALUES)),2);
+    BEGIN TRY
+        BEGIN TRANSACTION;
+        EXEC @lock=sp_getapplock @Resource=N'GRIDIRON_RETENTION', @LockMode='Exclusive', @LockOwner='Transaction', @LockTimeout=30000;
+        IF @lock<0 THROW 52008, 'GRIDIRON_LOCK_UNAVAILABLE: retention lock not acquired', 1;
+        IF EXISTS (SELECT 1 FROM focus.RetentionRun WITH (UPDLOCK,HOLDLOCK) WHERE RetentionRunId=@RetentionRunId)
+        BEGIN
+            SELECT @Purged=RowsDeleted FROM focus.RetentionRun
+            WHERE RetentionRunId=@RetentionRunId AND Kind='GRIDIRON_PLAYER_EVIDENCE'
+              AND CONVERT(varbinary(80),RetentionRunId)=CONVERT(varbinary(80),@RetentionRunId)
+              AND JSON_VALUE(CONVERT(varchar(max),ReceiptPayload),'$.request')=@request;
+            IF @@ROWCOUNT=0 THROW 51909, 'RETENTION_ID_REUSED', 1;
+        END
+        ELSE
+        BEGIN
+            DECLARE @runs TABLE (RatingRunId varchar(80) PRIMARY KEY);
+            INSERT INTO @runs (RatingRunId)
+            SELECT r.RatingRunId
+            FROM gridiron.League AS l
+            JOIN gridiron.Season AS s ON s.LeagueId=l.LeagueId
+            JOIN gridiron.Week AS w ON w.SeasonId=s.SeasonId
+            JOIN gridiron.RatingRun AS r ON r.WeekId=w.WeekId
+            WHERE CONVERT(varbinary(256),l.ScopeKey)=CONVERT(varbinary(256),@ScopeKey)
+              AND l.Mode=@Mode AND r.CreatedAtUtc<@cutoff;
+
+            DECLARE @fits bigint, @attrs bigint, @receipts bigint, @ratings bigint;
+            SELECT @fits=COUNT_BIG(*) FROM gridiron.PlayerPositionFit AS x WITH (UPDLOCK,HOLDLOCK)
+                JOIN @runs AS r ON r.RatingRunId=x.RatingRunId;
+            SELECT @attrs=COUNT_BIG(*) FROM gridiron.PlayerAttribute AS x WITH (UPDLOCK,HOLDLOCK)
+                JOIN @runs AS r ON r.RatingRunId=x.RatingRunId;
+            SELECT @receipts=COUNT_BIG(*) FROM gridiron.MeasureReceipt AS x WITH (UPDLOCK,HOLDLOCK)
+                JOIN @runs AS r ON r.RatingRunId=x.RatingRunId WHERE x.SubjectKind='PLAYER';
+            SELECT @ratings=COUNT_BIG(*) FROM gridiron.PlayerRating AS x WITH (UPDLOCK,HOLDLOCK)
+                JOIN @runs AS r ON r.RatingRunId=x.RatingRunId;
+            SET @eligible=@fits+@attrs+@receipts+@ratings;
+            SET @detail=(SELECT @request AS [request], @KeepDays AS keep_days, @GridironPolicyId AS gridiron_policy_id,
+                              @fits AS PlayerPositionFit, @attrs AS PlayerAttribute, @receipts AS MeasureReceipt,
+                              @ratings AS PlayerRating
+                         FOR JSON PATH, WITHOUT_ARRAY_WRAPPER, INCLUDE_NULL_VALUES);
+            IF @Apply=1 AND @eligible>0
+            BEGIN
+                EXEC sp_set_session_context @key=N'focus_retention', @value=1;
+                DELETE x FROM gridiron.PlayerPositionFit AS x JOIN @runs AS r ON r.RatingRunId=x.RatingRunId;
+                SET @Purged=ROWCOUNT_BIG();
+                DELETE x FROM gridiron.PlayerAttribute AS x JOIN @runs AS r ON r.RatingRunId=x.RatingRunId;
+                SET @Purged+=ROWCOUNT_BIG();
+                DELETE x FROM gridiron.MeasureReceipt AS x JOIN @runs AS r ON r.RatingRunId=x.RatingRunId
+                    WHERE x.SubjectKind='PLAYER';
+                SET @Purged+=ROWCOUNT_BIG();
+                DELETE x FROM gridiron.PlayerRating AS x JOIN @runs AS r ON r.RatingRunId=x.RatingRunId;
+                SET @Purged+=ROWCOUNT_BIG();
+                EXEC sp_set_session_context @key=N'focus_retention', @value=NULL;
+            END;
+            INSERT gridiron.Audit(AuditId, ScopeKey, EventKind, ActorSubjectHash, EntityKind, EntityId,
+                                  ReasonCode, RequestId, CreatedAtUtc)
+            VALUES ('GAU-'+LOWER(CONVERT(char(64),HASHBYTES('SHA2_256',
+                       CONCAT(@event,N'|',@RetentionRunId,N'|',CONVERT(varchar(40),@NowUtc,126),N'|',@KeepDays)),2)),
+                    @ScopeKey,@event,@ActorSubjectHash,'Retention',@RetentionRunId,CONCAT('ROWS=',@Purged),@RetentionRunId,@NowUtc);
+            INSERT focus.RetentionRun(RetentionRunId,Kind,Applied,PolicyId,CutoffUtc,RowsEligible,RowsDeleted,
+                                      Operator,StartedAtUtc,FinishedAtUtc,ReceiptPayload)
+            VALUES (@RetentionRunId,'GRIDIRON_PLAYER_EVIDENCE',@Apply,@PolicyId,@cutoff,@eligible,@Purged,
+                    @Operator,@started,SYSUTCDATETIME(),CONVERT(varbinary(max),@detail));
+        END;
+        COMMIT TRANSACTION;
+    END TRY
+    BEGIN CATCH
+        IF XACT_STATE()<>0 ROLLBACK TRANSACTION;
+        EXEC sp_set_session_context @key=N'focus_retention', @value=NULL;
+        THROW;
+    END CATCH;
+    SELECT RetentionRunId,Kind,Applied,PolicyId,CutoffUtc,RowsEligible,RowsDeleted,StartedAtUtc,FinishedAtUtc,ReceiptPayload
+    FROM focus.RetentionRun WHERE RetentionRunId=@RetentionRunId;
 END;
 GO
 
--- Retention (focus_retention only): purge play-by-play rows of closed seasons older than @KeepDays. Results, lineups and
--- box scores stay; a play log can be regenerated deterministically from the stored seed and frozen inputs and checked
--- against GameResult.PlayLogSha.
+-- Only plays from old game results in closed seasons expire. Results, lineups, box scores and PlayLogSha
+-- stay so that the seed and frozen inputs can regenerate and verify the play log.
 CREATE OR ALTER PROCEDURE gridiron.usp_PurgeGameReplays
-    @KeepDays int, @NowUtc datetime2(6), @ActorSubjectHash char(64), @Purged int OUTPUT
+    @RetentionRunId varchar(80), @PolicyId varchar(80), @KeepDays int, @Apply bit, @Operator nvarchar(128),
+    @NowUtc datetime2(6), @ActorSubjectHash char(64), @Purged int OUTPUT,
+    @ScopeKey nvarchar(128)=NULL, @Mode varchar(8)='FIXTURE', @GridironPolicyId varchar(80)=NULL
 AS
 BEGIN
     SET NOCOUNT ON;
     SET XACT_ABORT ON;
-    IF @KeepDays IS NULL OR @KeepDays < 90 THROW 52043, 'GRIDIRON_RETENTION_TOO_SHORT: keep replays at least 90 days', 1;
-    BEGIN TRANSACTION;
-    DECLARE @lock int;
-    EXEC @lock = sp_getapplock @Resource = N'GRIDIRON_RETENTION', @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 30000;
-    IF @lock < 0 THROW 52009, 'GRIDIRON_LOCK_UNAVAILABLE: retention lock not acquired', 1;
-    EXEC sp_set_session_context @key = N'focus_retention', @value = 1;
-    DELETE p
-    FROM gridiron.Play AS p
-    JOIN gridiron.GameResult AS g ON g.GameResultId = p.GameResultId
-    JOIN gridiron.Fixture AS f ON f.FixtureId = g.FixtureId
-    JOIN gridiron.Season AS s ON s.SeasonId = f.SeasonId
-    WHERE g.CreatedAtUtc < DATEADD(day, -@KeepDays, @NowUtc) AND s.ClosedAtUtc IS NOT NULL;
-    SET @Purged = @@ROWCOUNT;
-    EXEC sp_set_session_context @key = N'focus_retention', @value = 0;
-    INSERT INTO gridiron.Audit(AuditId, ScopeKey, EventKind, ActorSubjectHash, EntityKind, EntityId, ReasonCode, RequestId,
-                               IdempotencyKey, BeforeSha, AfterSha, CreatedAtUtc)
-    VALUES ('GAU-' + LOWER(CONVERT(char(64), HASHBYTES('SHA2_256', CONCAT(N'REPLAYS_PURGED|', CONVERT(varchar(40), @NowUtc, 126), N'|', @KeepDays)), 2)),
-            N'*', 'REPLAYS_PURGED', @ActorSubjectHash, 'Retention', 'GAME_REPLAYS', CONCAT('ROWS=', @Purged), NULL, NULL, NULL, NULL, @NowUtc);
-    COMMIT TRANSACTION;
+    SET @Purged=0;
+    IF @KeepDays IS NULL OR @KeepDays<90
+        THROW 52043, 'GRIDIRON_RETENTION_TOO_SHORT: keep at least 90 days', 1;
+    IF @ScopeKey IS NULL SELECT @ScopeKey=ScopeKey FROM focus.Policy WHERE PolicyId=@PolicyId;
+    IF NULLIF(@ScopeKey,N'') IS NULL OR @Mode IS NULL OR CONVERT(varbinary(8),@Mode)<>CONVERT(varbinary(8),'FIXTURE')
+       OR @NowUtc IS NULL OR @Apply IS NULL OR NULLIF(@Operator,N'') IS NULL OR NULLIF(@RetentionRunId,'') IS NULL
+       OR @ActorSubjectHash IS NULL OR LEN(@ActorSubjectHash)<>64 OR @ActorSubjectHash COLLATE Latin1_General_100_BIN2 LIKE '%[^a-fA-F0-9]%'
+        THROW 51908, 'RETENTION_SCOPE_REQUIRED', 1;
+    DECLARE @lock int, @eligible bigint, @detail varchar(max), @started datetime2(6)=SYSUTCDATETIME(),
+            @cutoff datetime2(6)=DATEADD(day,-@KeepDays,@NowUtc),
+            @event varchar(40)=CASE @Apply WHEN 1 THEN 'REPLAYS_PURGED' ELSE 'REPLAYS_PREVIEW' END;
+    DECLARE @request char(64)=CONVERT(char(64),HASHBYTES('SHA2_256',
+        (SELECT @event AS event_kind, @PolicyId AS policy_id, @GridironPolicyId AS gridiron_policy_id,
+                @KeepDays AS keep_days, @Mode AS mode, @ScopeKey AS [scope], @Operator AS actor, @ActorSubjectHash AS actor_hash
+         FOR JSON PATH, WITHOUT_ARRAY_WRAPPER, INCLUDE_NULL_VALUES)),2);
+    BEGIN TRY
+        BEGIN TRANSACTION;
+        EXEC @lock=sp_getapplock @Resource=N'GRIDIRON_RETENTION', @LockMode='Exclusive', @LockOwner='Transaction', @LockTimeout=30000;
+        IF @lock<0 THROW 52009, 'GRIDIRON_LOCK_UNAVAILABLE: retention lock not acquired', 1;
+        IF EXISTS (SELECT 1 FROM focus.RetentionRun WITH (UPDLOCK,HOLDLOCK) WHERE RetentionRunId=@RetentionRunId)
+        BEGIN
+            SELECT @Purged=RowsDeleted FROM focus.RetentionRun
+            WHERE RetentionRunId=@RetentionRunId AND Kind='GRIDIRON_REPLAY'
+              AND CONVERT(varbinary(80),RetentionRunId)=CONVERT(varbinary(80),@RetentionRunId)
+              AND JSON_VALUE(CONVERT(varchar(max),ReceiptPayload),'$.request')=@request;
+            IF @@ROWCOUNT=0 THROW 51909, 'RETENTION_ID_REUSED', 1;
+        END
+        ELSE
+        BEGIN
+            DECLARE @games TABLE (GameResultId varchar(80) PRIMARY KEY);
+            INSERT INTO @games (GameResultId)
+            SELECT g.GameResultId
+            FROM gridiron.League AS l
+            JOIN gridiron.Season AS s ON s.LeagueId=l.LeagueId
+            JOIN gridiron.Fixture AS f ON f.SeasonId=s.SeasonId
+            JOIN gridiron.GameResult AS g ON g.FixtureId=f.FixtureId
+            WHERE CONVERT(varbinary(256),l.ScopeKey)=CONVERT(varbinary(256),@ScopeKey)
+              AND l.Mode=@Mode AND s.ClosedAtUtc IS NOT NULL AND g.CreatedAtUtc<@cutoff;
+            SELECT @eligible=COUNT_BIG(*) FROM gridiron.Play AS p WITH (UPDLOCK,HOLDLOCK)
+                JOIN @games AS g ON g.GameResultId=p.GameResultId;
+            SET @detail=(SELECT @request AS [request], @KeepDays AS keep_days, @GridironPolicyId AS gridiron_policy_id,
+                              @eligible AS Play
+                         FOR JSON PATH, WITHOUT_ARRAY_WRAPPER, INCLUDE_NULL_VALUES);
+            IF @Apply=1 AND @eligible>0
+            BEGIN
+                EXEC sp_set_session_context @key=N'focus_retention', @value=1;
+                DELETE p FROM gridiron.Play AS p JOIN @games AS g ON g.GameResultId=p.GameResultId;
+                SET @Purged=ROWCOUNT_BIG();
+                EXEC sp_set_session_context @key=N'focus_retention', @value=NULL;
+            END;
+            INSERT gridiron.Audit(AuditId, ScopeKey, EventKind, ActorSubjectHash, EntityKind, EntityId,
+                                  ReasonCode, RequestId, CreatedAtUtc)
+            VALUES ('GAU-'+LOWER(CONVERT(char(64),HASHBYTES('SHA2_256',
+                       CONCAT(@event,N'|',@RetentionRunId,N'|',CONVERT(varchar(40),@NowUtc,126),N'|',@KeepDays)),2)),
+                    @ScopeKey,@event,@ActorSubjectHash,'Retention',@RetentionRunId,CONCAT('ROWS=',@Purged),@RetentionRunId,@NowUtc);
+            INSERT focus.RetentionRun(RetentionRunId,Kind,Applied,PolicyId,CutoffUtc,RowsEligible,RowsDeleted,
+                                      Operator,StartedAtUtc,FinishedAtUtc,ReceiptPayload)
+            VALUES (@RetentionRunId,'GRIDIRON_REPLAY',@Apply,@PolicyId,@cutoff,@eligible,@Purged,
+                    @Operator,@started,SYSUTCDATETIME(),CONVERT(varbinary(max),@detail));
+        END;
+        COMMIT TRANSACTION;
+    END TRY
+    BEGIN CATCH
+        IF XACT_STATE()<>0 ROLLBACK TRANSACTION;
+        EXEC sp_set_session_context @key=N'focus_retention', @value=NULL;
+        THROW;
+    END CATCH;
+    SELECT RetentionRunId,Kind,Applied,PolicyId,CutoffUtc,RowsEligible,RowsDeleted,StartedAtUtc,FinishedAtUtc,ReceiptPayload
+    FROM focus.RetentionRun WHERE RetentionRunId=@RetentionRunId;
 END;
 GO
 
 -- Retention (focus_retention only): erase one person-player's work-derived evidence now (opt-out with erasure, or an
--- erasure request), whatever its age. Lineups, plays and box stats keep only the pseudonymous player id and the generated
--- alias; franchise ratings never contained person data.
+-- erasure request), whatever its age. Lineups, plays and box stats are kept (football rows): they carry the
+-- pseudonymous player id and, in lineups, the position fit at kickoff (LineupSlot.FitRatingAtKickoff, part of the
+-- lineup proof behind LineupSha). Franchise ratings never contained person data.
 CREATE OR ALTER PROCEDURE gridiron.usp_ErasePlayerEvidence
     @PlayerId varchar(80), @NowUtc datetime2(6), @ActorSubjectHash char(64), @RequestId varchar(80), @Erased int OUTPUT
 AS

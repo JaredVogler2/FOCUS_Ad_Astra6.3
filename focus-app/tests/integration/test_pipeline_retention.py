@@ -99,7 +99,8 @@ def test_history_safe_preview_grace_and_recovery(tmp_path):
     preview = run(services)
     assert preview.eligible == 6 and preview.deleted == 0
     assert dict(preview.excluded_legacy_days)["source_rows"] == 400
-    assert len(preview.receipts) == 4 and all(not r.applied for r in preview.receipts)
+    assert len(preview.receipts) == 6 and all(not r.applied for r in preview.receipts)
+    assert [r.kind for r in preview.receipts[-2:]] == ["GRIDIRON_REPLAY", "GRIDIRON_PLAYER_EVIDENCE"]
     assert store.get("publication:" + scope)["models"]["expired"]["rows"]["PlanAssignment"] == [1]
     applied = run(services, apply=True, key="current")
     assert applied.eligible == applied.deleted == 6
