@@ -10,6 +10,12 @@ same day in [`BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md`](BRIEF_ADDENDUM_2026-12-04
 
 Continue in [FOCUS Ad Astra 6.3](https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3) on `main`. The [working goals](GOALS.md), [report index](../reports/README.md) and [repository guide](../../../README.md) summarize the checkpoint. The original specification and application retain their relative paths. This remains an active build.
 
+### Dated forecasts and public design preview · December 13
+
+The [hosted synthetic dashboard](https://focus-ad-astra.vercel.app/#forecast) matched the sanitized export. Seven forecast widths and 98 role and layout combinations passed. [All 3,040 released jobs](../../evidence/30/dated/README.md) received conditional placements on 50 reduced-volume aircraft. The [SQL control](../../evidence/30/dated/pipeline/1/python.md) forecast all 4,688 jobs on one aircraft with cold, recovery and warm displays in 227.320, 330.579 and 273.210 s. It preserved the 555 frozen units and 12 goals. At full 50-aircraft density [input persistence alone had yet to finish](../../evidence/30/dated/50/acquisition.json) after the display deadline.
+
+The [page persistence](../../evidence/30/storage_next/README.md) and [bounded crew searches](../../evidence/30/solve_next/README.md) kept the same outputs. Some whole-transaction and overloaded booking timings regressed. The [technical README](../../../README.md#technical-optimization-and-performance) reports the measurements separately.
+
 ### Stage 30 in progress on December 13
 
 [Both plans validated on 50 aircraft](../../evidence/30/staggered/README.md#both-plans-validated-on-50-aircraft) at `9c1b912`. The complete worker took 4,550.856 s including fixture generation, with 6,030 MiB peak RSS. The executable scheduled 70,143 jobs and the forecast placed 202,805 conditionally out of 214,697 released. Both passed independent FINAL with zero violations and no required checks skipped. Conditional late cost across 45 priced finishes was $10,788,023.06. Five other finishes remain unknown. Both first passes exceeded budget, with the solver off and improvement moves disabled. The remaining deadline test includes SQL, publication, authorized display and recovery.

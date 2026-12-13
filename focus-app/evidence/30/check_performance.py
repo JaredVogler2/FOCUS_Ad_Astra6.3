@@ -145,7 +145,7 @@ def check_display():
         assert run["synthetic"] and run["recovered"] == (name == "repeat")
         elapsed = float(run["timed"]["manager"]["elapsed_seconds"])
         print(f"Reduced 50-aircraft manager display ({name}) {elapsed:.3f} s")
-    for name in ("staggered/pipeline", "pipeline-1"):
+    for name in ("staggered/pipeline", "pipeline-1", "dated/pipeline"):
         report = read_receipt(HERE / name / "1/python.json")
         assert report["synthetic"]
         assert len({s["decision_digest"] for s in report["samples"]}) == 1
@@ -156,13 +156,31 @@ def check_display():
                 for purpose in ("executable", "forecast")
             )
             print(
-                f"{report['fleet_counts']['all_jobs']:,} jobs ({label}) "
+                f"{report['fleet']} {report['fleet_counts']['all_jobs']:,} jobs ({label}) "
                 f"{elapsed:.3f} s to display, scheduling {schedule_ms / 1000:.3f} s "
                 f"({schedule_ms / 1000 / elapsed:.1%})"
             )
 
 
 def check_comparisons():
+    for run in ("results", "repeat"):
+        pages = load(f"30/storage_next/{run}")
+        assert pages["synthetic"] and pages["identical_files"] and pages["pages"] == 56
+        for name, variants in pages["samples"].items():
+            times = {}
+            for mode, samples in variants.items():
+                assert len(samples) == pages["pairs"]
+                times[mode] = median(row["wall_ns"] for row in samples)
+                assert times[mode] == pages["summary"][name]["wall_ns"][mode]
+            print(f"{name} {run}: {times['control'] / 1e6:.3f} to {times['private'] / 1e6:.3f} ms")
+
+    for plan in load("30/solve_next/results")["plans"]:
+        proof = plan["record"]
+        assert plan["equal"] and proof["checks"]["E_INVENTORY"] == 15000
+        assert proof["required_skips"] == proof["violations"] == 0
+        wall = {s["sweep"]: s["elapsed_ms"] / 1000 for s in plan["samples"]}
+        print(f"{plan['purpose']} seat masks {wall['previous']:.3f} to {wall['mask']:.3f} s")
+
     snapshot = load("30/snapshot50/checked")
     independent = load("30/snapshot50/independent")
     assert snapshot["logical_sha256"] == independent["logical_sha"]

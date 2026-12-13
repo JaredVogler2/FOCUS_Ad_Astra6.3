@@ -6,6 +6,10 @@ FOCUS plans aircraft final assembly across a shared workforce. It assigns qualif
 
 **December 13, 2026 · Synthetic trials only.** The goal is one run starting 20 minutes before each shift, with a verified plan visible within **15 minutes**. The reduced test with 5,000 jobs on 50 aircraft reached a manager’s browser in 4 minutes 3 seconds. With 214,697 released jobs across 50 aircraft, both the executable plan and forecast passed independent validation. The executable passed validation in **43 minutes 30 seconds** from first pull. The complete file-backed benchmark took **75 minutes 51 seconds** including fixture setup. This already exceeds the 15-minute target. Publication and display still need testing at this density.
 
+[Open the interactive dashboard](https://focus-ad-astra.vercel.app/) · [Explore the eTRAC forecast](https://focus-ad-astra.vercel.app/#forecast)
+
+The public Vercel preview uses synthetic data and anonymous carrier labels. Select **Late only**, open a line to see the minute-based cost, or trace an expected part to its successor job. The [50-aircraft example](focus-app/evidence/30/dated/README.md) places **all 3,040 released jobs** at reduced volume. Actual dispatch holds remain in force until readiness is verified.
+
 ## How the fleet is planned
 
 - **Use the work the source has released.** The first [50-aircraft simulation](focus-app/evidence/30/staggered/README.md) contained 189,000 baseline orders and 25,697 written repairs. Of these, 141,750 awaited station load. Early visibility lets the scheduler reserve future capacity. Each job must wait for its own aircraft and station to load. The simulated 30-day lead estimates visibility only.
@@ -60,6 +64,7 @@ These trials used synthetic data, local SQL Server 2022, Python and authenticate
 
 | Workload | Cold | Recovery | Warm repeat |
 | --- | ---: | ---: | ---: |
+| [1 aircraft, 4,688 jobs with all eTRAC dates](focus-app/evidence/30/dated/README.md#published-one-aircraft-control) | 227.320 s | 330.579 s | 273.210 s |
 | [50 aircraft, 5,000 jobs total](focus-app/evidence/26/fleet/README.md) | 243.041 s | 203.609 s | — |
 | [1 aircraft, 4,688 released jobs](focus-app/evidence/30/staggered/pipeline/1/python.md) | 289.679 s | 291.434 s | 367.088 s |
 | [1 aircraft, 7,500 lifetime jobs](focus-app/evidence/30/REPORT.md#one-aircraft-at-full-density) | 279.993 s | 276.926 s | 279.831 s |
@@ -67,6 +72,8 @@ These trials used synthetic data, local SQL Server 2022, Python and authenticate
 The reduced fleet test put **100 jobs on each aircraft**. A manager saw all 50 lines. The lead saw 24 dispatchable assignments and 12 held with reasons. The one-aircraft released test placed 442 jobs, with 891 waiting for parts and 3,355 waiting for predecessors. Its forecast placed all 4,688 conditionally. Treating those as dispatchable would overstate capacity.
 
 In the [released-work SQL runs](focus-app/evidence/30/staggered/README.md#how-much-elapsed-time-did-scheduling-use), the two scheduling workers used **16.8%–22.6%** of elapsed time. In the cold run, scheduling took 56.371 s, independent validation 61.498 s and staging with readback 62.803 s. The shares at 50-aircraft density remain unknown.
+
+**With all eTRAC dates supplied**, the one-aircraft control forecast all 4,688 released jobs. Each SQL sample froze 555 units against 12 shift goals. The first sample spent 45.124 s in the two scheduler processes, 46.302 s acquiring inputs, 47.098 s validating and 53.233 s staging and checking stored data. A warm forecast exceeded its first-pass budget share. The accepted executable retained 4,246 holds. All three authenticated views were ready by the simulated shift start.
 
 ### Where the full fleet spent time
 
@@ -116,6 +123,8 @@ The comparisons below use matching inputs within each row. Wall time measures el
 | [Bind validated values directly and hash in schema order](focus-app/evidence/30/projection/README.md) | 9,338 rows, combined median CPU | 420.031 → 295.823 ms | Same manifest and readback hashes using a simulated database cursor. |
 | [Reuse digest dictionaries across snapshot blocks](focus-app/evidence/30/snapshot50/README.md) | 375,000 jobs, encoded bytes | 576,974,888 → 393,077,416 | All 47 blocks round-tripped below the 512 MiB limit, with the same logical SHA-256. |
 | [Specialize decoding of typed batches](focus-app/evidence/30/staging50/README.md#specialized-typed-reader) | Same 47 blocks, time to reconstruct objects | 1,054.691 → 670.634 s | Both hashes and all collection counts matched. Still above the 120 s staging allowance. |
+| [Sync private page names together](focus-app/evidence/30/storage_next/README.md) | 56 pages, median persistence wall time in two trials | 139.006 → 83.169 ms and 147.115 → 81.325 ms | Identical files in all 16 pairs. Whole-transaction times were mixed. |
+| [Count available crew with minute masks](focus-app/evidence/30/solve_next/README.md) | 15,000 jobs, one elapsed observation per variant with validation | Executable 26.337 → 28.934 s, forecast 65.847 → 53.587 s | Both decisions and full proofs matched. Some overloaded bookings slowed down. |
 | [Skip closed shifts with binary search](focus-app/evidence/30/staggered/README.md#scheduling-checks) | 12,000 lookups on 120-day calendars, median CPU | 110.830 → 74.849 ms | Same search results with a test booking callback. |
 | [Reuse each worker’s free intervals](focus-app/evidence/30/free_geometry/README.md) | 1,000 placement requests on one shared shift, median CPU | 596.052 → 393.941 ms | Same crew selection and placement traces. |
 | [Skip workers whose remaining gaps are too short](focus-app/evidence/30/saturated/README.md#full-schedule-comparison) | 15,000 jobs, executable / forecast wall time including validation | 29.917 → 27.745 s / 54.742 → 50.932 s | Identical candidates and proofs. One pair per purpose, fixed decision clock. |

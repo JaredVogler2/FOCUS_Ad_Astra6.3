@@ -1,0 +1,73 @@
+# Through delivery with eTRAC dates
+
+Use the [interactive forecast](https://focus-ad-astra.vercel.app/#forecast) to trace a kit, filter late aircraft and inspect costs. All runs in this directory are synthetic.
+
+## What the schedule assumes
+
+Only released jobs at the cut enter the inventory. The forecast can reserve work after its own station loads, material is expected and all applicable predecessors release on that aircraft. An exact delivery timestamp rounds up to the next full minute when it includes seconds. The current conservative convention for a date-only eTRAC estimate is midnight **after** that local date. For a finish-to-start pair with zero lag, finishing and starting at the same minute is allowed. Jobs may finish late. A conditional placement never clears an executable material hold.
+
+In this experiment the source provides every expected shortage date. The [staggered comparison](../staggered/README.md#both-plans-validated-on-50-aircraft) intentionally dropped five dates out of 34,394 at full density, leaving 11,892 jobs without a defensible forecast. The dated fixture keeps those five generated dates. It does not infer missing dates from later evidence. If a date is truly missing, preserve the unknown and fail the complete-forecast test.
+
+The [two-line test](../../../tests/integration/test_etrac_through_delivery.py) uses the same A → B → C template twice. Only one aircraft waits on the part. Both lines get named crews. Independent checks reject an early start. Exact customer/operator and minor model determine the daily economic proxy. When that pair lacks a price, use the flagged average of priced lines for the same minor model in the rate table. The price clock starts at local midnight following two full calendar days after planned CS744 unload. Multiply the exact daily rate by late minutes and divide by 1,440. Round only for display.
+
+## Reduced 50-aircraft study
+
+The [file study](reduced.json) uses 64 baseline jobs and 40 possible repairs per line over four stations. The October 26 cut includes 2,688 baseline jobs and 352 written repairs. All 3,040 were open. The study checks 485 dated shortages against 492 directly affected jobs and 6,703 hard finish-to-start links, including 625 from affected work. All 10,895 dependency edges stay on their own aircraft.
+
+| Plan | Placed | Held | Named people | Working across lines |
+| --- | ---: | ---: | ---: | ---: |
+| Executable | 2,299 | 741 | 571 | 462 |
+| Forecast | 3,040 conditional | 0 | 660 | 553 |
+
+The executable plan holds 492 jobs for parts and 249 for predecessors. The forecast projects 27 on-time and 23 late aircraft, 98,140 late minutes and **$4,614,845.50** of conditional cost. Both plans passed independent final validation with zero violations or required skips. There were no prior commitments on this first cut. This test covers released work, so it cannot anticipate a future defect.
+
+The [driver](reduced.py) took 82.946 s through local audit, including 58.445 s for generation, admission and replay. Peak RSS was 796,960 KiB. Rust handled 5,939 executable and 7,879 forecast start searches. The one-aircraft [Python control](1/python.md) placed all 4,688 released jobs conditionally. The [receipt audit](audit.py) recomputed 7,355 late minutes and $329,090.51. Both file controls were engineering runs with local edits. They stop before publication. The solver was off and improvement moves were disabled. Neither run establishes optimality.
+
+## Published one-aircraft control
+
+The [SQL Server 2022 run](pipeline/1/python.md) at `a377947` loaded a synthetic source replica, queried the visible inventory and completed three cycles from a clean checkout. Each used a separate scope. A restricted reader verified anonymous denial, manager access and the rendered line, due date, forecast finish and amount in Chromium. These clocks start at the earlier of first pull and cutoff and end when the authorized display is verified. Database installation and loading the upstream test replica happen before the cut. The clock maps elapsed time onto the simulated shift.
+
+| Cycle | Seconds to display | Jobs conditional | Executable | Frozen goals / units |
+| --- | ---: | ---: | ---: | ---: |
+| Cold | 227.320 | 4,688 | 442 | 12 / 555 |
+| Interrupted signing and recovery | 330.579 | 4,688 | 442 | 12 / 555 |
+| Warm repeat | 273.210 | 4,688 | 442 | 12 / 555 |
+
+The [receipt](pipeline/1/python.json) records 889 eTRAC rows, identical decisions for each purpose across runs and zero violations or required skips. The recovery cycle replayed the same key after display and confirmed unchanged evidence. The extra audit replay is outside the display timer. Each forecast has one priced finish. The executable has no known finish while parts are outstanding. The repeated forecast exceeded its configured first-pass share of the 30-second search budget. All three displays met 900 seconds at this size.
+
+On the cold run the two scheduling workers used 45.124 s combined (19.9% of elapsed). Acquisition used 46.302 s, validation 47.098 s and staging with independent readback 53.233 s. The worker times include process setup. Peak RSS of the source process was 571 MiB and the scheduler reached 404 MiB. Individual peaks cannot be added to estimate total memory. SQL Server was separate and the host was shared.
+
+## Full density
+
+At [971.902 seconds from worker start](50/acquisition.json), including 19.814 s of synthetic generation, the worker at `9e36c37` was still persisting its first snapshot. More than 900 seconds had elapsed since the pull before either scheduler could start. The interim progress file includes timings only for completed stages. Native start search counts become available when scheduling runs.
+
+## Reproduce
+
+Run from `focus-app` in the verification environment. Use a new output path for each benchmark. The optional protocol-3 Rust wheel must already be installed to measure native work. Check actual calls in the receipt.
+
+```sh
+python -m pytest -q tests/integration/test_etrac_through_delivery.py tests/integration/test_dated_fleet.py \
+  tests/bench/test_dated.py tests/bench/test_dated_pipeline.py evidence/30/dated/test_audit.py
+python -m evidence.30.dated.reduced > /tmp/dated-reduced.json
+python -m evidence.30.dated.audit evidence/30/dated/1/python.json --aircraft 1 --expect-engine python
+python -m focus.cli benchmark --suite dated --sizes 50 --engine native --solver off \
+  --max-moves 0 --runtime-limit 12000 --out /tmp/dated-forecast
+python -m evidence.30.dated.audit /tmp/dated-forecast/50/native.json --expect-engine native
+```
+
+The audit validates archived fields against fixture dates and price tables. It does not rerun assignment-level checks. The benchmark invokes the independent plan validator before writing a successful receipt.
+
+Use the [disposable SQL prerequisites](../../../docs/execution/SYNTHETIC_DEVELOPMENT.md#what-works-today). Run only on a dedicated local test machine with Docker and Chromium. Each invocation starts and stops its own isolated SQL Server. The demo and full-density profiles are distinct.
+
+```bash
+(
+  set -euo pipefail
+  source tools/disposable_sql.sh
+  bash tools/verify_sql_server.sh
+  export FOCUS_CONTRACT_SQL=1
+  python -m focus.cli benchmark --suite pipeline --workload dated-demo --sizes 50 \
+    --engine python --solver off --max-moves 0 --runtime-limit 2400 --out /tmp/dated-demo-sql
+)
+```
+
+For the one-aircraft SQL control use `--workload dated --sizes 1`. For full-density SQL use `--workload dated --sizes 50` with a sufficiently large diagnostic timeout. A longer diagnostic timeout never changes the 900-second acceptance target.

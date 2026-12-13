@@ -340,7 +340,40 @@ def check_workflows(page):
     expect(page.locator(".event")).to_have_count(8)
 
 
-def check_fleet(page, screenshots):
+def check_dated(page, screenshots):
+    click(page, "fleet-trial", "dated")
+    for width in (1440, 1200, 1060, 820, 790, 390, 320):
+        page.set_viewport_size({"width": width, "height": 950})
+        expect(page.locator("h1")).to_have_text("Fleet delivery")
+        expect(page.locator("[data-act=dated-line]")).to_have_count(50)
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+        for text in ("3,040", "2,299", "485", "6,703", "$4,614,845.50"):
+            expect(page.locator("#view")).to_contain_text(text)
+        if screenshots and width in (1440, 390):
+            page.screenshot(path=screenshots / f"dated-{width}.png")
+    page.locator("#dated-filter").select_option("late")
+    expect(page.locator("[data-act=dated-line]")).to_have_count(23)
+    page.locator("#dated-filter").select_option("ontime")
+    expect(page.locator("[data-act=dated-line]")).to_have_count(27)
+    page.locator("#dated-filter").select_option("all")
+    page.locator("#dated-sort").select_option("line")
+    first = page.locator("[data-act=dated-line]").first
+    expect(first).to_have_text("1201")
+    first.click()
+    dialog = page.locator("dialog")
+    expect(dialog).to_contain_text("5,875 min late")
+    assert dialog.evaluate("el=>el.scrollWidth<=el.clientWidth")
+    page.keyboard.press("Escape")
+    click(page, "dated-trace")
+    for text in ("KIT-0-3-01", "2026-10-29", "B-10-00051", "B-10-00062", "Nov 5"):
+        expect(dialog).to_contain_text(text)
+    assert dialog.evaluate("el=>el.scrollWidth<=el.clientWidth")
+    page.keyboard.press("Escape")
+    click(page, "fleet-trial", "sql")
+    expect(page.locator("[data-act=fleet-line]")).to_have_count(50)
+
+
+def check_fleet(page, screenshots, *, hosted=False):
     page.locator("#chooser").select_option("director")
     page.locator("#mobile-nav").select_option("fleet", force=True)
     for width in (1440, 1200, 1060, 820, 790, 390, 320):
@@ -350,6 +383,7 @@ def check_fleet(page, screenshots):
         expect(page.locator("[data-act=fleet-line]")).to_have_count(50)
         if screenshots and width in (1440, 390):
             page.screenshot(path=screenshots / f"fleet-{width}.png")
+    check_dated(page, screenshots)
     page.locator("#fleet-filter").select_option("est")
     expect(page.locator("[data-act=fleet-line]")).to_have_count(10)
     page.locator("#fleet-filter").select_option("exact")
@@ -361,7 +395,14 @@ def check_fleet(page, screenshots):
     page.locator("#fleet-model").select_option("10")
     page.locator("[data-act=fleet-line]").click()
     dialog = page.locator("dialog")
-    for text in ("1301", "Qatar Airways", "520", "$23,266.77", "787-10 average", "Nov 13"):
+    for text in (
+        "1301",
+        "Carrier 01" if hosted else "Qatar Airways",
+        "520",
+        "$23,266.77",
+        "787-10 average",
+        "Nov 13",
+    ):
         expect(dialog).to_contain_text(text)
     assert dialog.evaluate("el=>el.scrollWidth<=el.clientWidth")
     page.keyboard.press("Escape")
@@ -748,7 +789,7 @@ def check_game(page, screenshots):
     }
 
 
-def run(*, screenshots=None):
+def run(*, screenshots=None, hosted=None):
     if screenshots:
         screenshots.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as pw:
@@ -760,13 +801,13 @@ def run(*, screenshots=None):
         page.on("pageerror", lambda exc: errors.append(str(exc)))
         page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
         page.on("request", lambda req: remote.append(req.url))
-        page.set_content(HTML.read_text(encoding="utf-8"))
+        page.set_content((hosted or HTML).read_text(encoding="utf-8"))
         expect(page.get_by_role("heading", level=1)).to_have_text("Building performance")
         checked = check_layout(page, screenshots)
         timings = check_history(page)
         check_priority(page)
         check_workflows(page)
-        check_fleet(page, screenshots)
+        check_fleet(page, screenshots, hosted=hosted is not None)
         observation_teams = check_observation(page, screenshots)
         results = check_results(page, screenshots)
         recognition = check_recognition(page, screenshots)
@@ -793,6 +834,7 @@ def run(*, screenshots=None):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--screenshots", type=Path)
+    parser.add_argument("--hosted", type=Path, help="Test a sanitized HTML export")
     parser.add_argument(
         "--embed-observation",
         action="store_true",
@@ -802,4 +844,4 @@ if __name__ == "__main__":
     if args.embed_observation:
         embed_observation()
     else:
-        run(screenshots=args.screenshots)
+        run(screenshots=args.screenshots, hosted=args.hosted)

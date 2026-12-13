@@ -4,6 +4,33 @@ Open [index.html](index.html) in a browser that permits local HTML and JavaScrip
 
 ![Building director's view showing the scope controls, work trend, primary causes and position breakdown](overview.png)
 
+## Trace an eTRAC shortage to delivery
+
+[Open the hosted dashboard](https://focus-ad-astra.vercel.app/) or [start at Fleet delivery](https://focus-ad-astra.vercel.app/#forecast). On a phone use the page selector. On a desktop select **Fleet delivery** as **Building director** or **Planning & data**. Choose **eTRAC forecast**.
+
+1. Select **Late only** to see the 23 late lines. Sort by cost or minutes. Open a line to see the rate, penalty clock and conditional finish.
+2. Choose **Trace a part to its next job**. The example follows kit KIT-0-3-01 to two jobs on line 1201. A date-only estimate of October 29 lets the forecast place work at midnight on October 30. The mechanic still needs confirmation of receipt.
+3. Compare 3,040 jobs forecast with 2,299 executable at the cut. The rest are waiting for parts or a predecessor. The [dated study](../../../evidence/30/dated/README.md) uses reduced volume across 50 aircraft. **SQL rehearsal** shows a separate 800-job run.
+
+[![Executable, held and conditional work and delivery cost by line](dated.png)](https://focus-ad-astra.vercel.app/#forecast)
+
+The Vercel site is a public design preview. Role selection simulates visibility. Anyone with the URL can inspect its embedded examples. The only file deployed is a synthetic HTML export with anonymous carrier labels. It has no workplace connections, credentials, production data, backend or persistent actions. Use the authenticated application for the [publication and access tests](../../../evidence/30/REPORT.md).
+
+### Rebuild and check the public copy
+
+Run from `focus-app/` with a new output directory. The exporter verifies the dated summary against the checked-in synthetic archive. It stops if a required check was skipped, a job was omitted from the forecast or a displayed cost no longer reconciles.
+
+```sh
+python docs/execution/dashboard/dated_data.py
+python docs/execution/dashboard/hosted.py /tmp/focus-preview
+curl -fsSL https://focus-ad-astra.vercel.app/ -o /tmp/focus-hosted.html
+cmp /tmp/focus-preview/index.html /tmp/focus-hosted.html
+python docs/execution/dashboard/check.py --hosted /tmp/focus-hosted.html
+python -m pytest -q docs/execution/dashboard
+```
+
+On December 13, 2026 the public URL returned HTTP 200 and matched the generated HTML byte for byte. Chromium also opened the forecast link directly and checked 50 lines, filters, details and the material trace at widths from 320 to 1,440 pixels. [The downloaded copy](hosted-browser.json) passed 98 role and layout combinations with no additional network requests. These tests do not time the production pipeline.
+
 ## Read a historical shift result
 
 As **Building director** or **Planning & data**, open **Shift results**. Both samples show the first shift on 26 October 2026, evaluated with evidence known by 20:00 UTC. The aircraft count identifies the source fleet for each separate plan. Scores apply only to the listed teams and shift. The scoring policy has no owner approval. These demonstration results have no authority for employee evaluation or pay.

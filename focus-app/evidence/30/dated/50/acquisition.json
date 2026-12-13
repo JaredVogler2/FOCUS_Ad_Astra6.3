@@ -1,0 +1,41 @@
+{
+  "acceleration": {
+    "frames": {
+      "encode": 33,
+      "python_encode": 0,
+      "python_restore": 0,
+      "restore": 0
+    },
+    "sweeps": {}
+  },
+  "address_limit_kib": 8100000,
+  "aircraft": 50,
+  "clock": "Linux boottime from process start until checkpoint observation, including fixture generation, tick precision. Use stages_ms for completed intervals.",
+  "command": "python -m focus.cli benchmark --suite dated --sizes 50 --engine native --solver off --max-moves 0 --runtime-limit 12000 --out /tmp/focus-dated-50",
+  "engine": {
+    "available": false,
+    "protocol": 3,
+    "reason": "NATIVE_UNAVAILABLE",
+    "requested": "native",
+    "used": "python"
+  },
+  "expected_released_jobs": 214697,
+  "peak_rss_mb": {
+    "scheduler": 4252
+  },
+  "scope": "Interim worker progress during acquisition. Times are for completed stages. Dispatch counts are refreshed at stage boundaries. No verified schedule or display is claimed.",
+  "source_commit": "9e36c375f1ff11bc52740a945f986aa65637ed1c",
+  "stage": "store_snapshot",
+  "stages_ms": {
+    "admission": 171647,
+    "capture": 66103,
+    "complete": 176231,
+    "fixture_setup": 19814,
+    "projection_rows": 144657,
+    "readback": 22241,
+    "snapshot": 150324
+  },
+  "synthetic": true,
+  "worker_elapsed_ms": 751124,
+  "worker_elapsed_ms_approx": 971902
+}

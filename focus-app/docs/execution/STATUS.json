@@ -6801,6 +6801,14 @@
         "docs/execution/PROGRESS.md",
         "docs/execution/ROLE_DASHBOARDS.md",
         "docs/execution/STATUS.json",
+        "docs/execution/dashboard/README.md",
+        "docs/execution/dashboard/check.py",
+        "docs/execution/dashboard/dated.png",
+        "docs/execution/dashboard/dated_data.py",
+        "docs/execution/dashboard/hosted-browser.json",
+        "docs/execution/dashboard/hosted.py",
+        "docs/execution/dashboard/index.html",
+        "docs/execution/dashboard/test_dated_data.py",
         "docs/reports/README.md",
         "evidence/30/",
         "evidence/30/REPORT.md",
@@ -6820,6 +6828,16 @@
         "evidence/30/chunks/README.md",
         "evidence/30/chunks/compare.py",
         "evidence/30/chunks/results.json",
+        "evidence/30/dated/1/python.json",
+        "evidence/30/dated/1/python.md",
+        "evidence/30/dated/50/acquisition.json",
+        "evidence/30/dated/README.md",
+        "evidence/30/dated/audit.py",
+        "evidence/30/dated/pipeline/1/python.json",
+        "evidence/30/dated/pipeline/1/python.md",
+        "evidence/30/dated/reduced.json",
+        "evidence/30/dated/reduced.py",
+        "evidence/30/dated/test_audit.py",
         "evidence/30/decoder/README.md",
         "evidence/30/decoder/decoder50.py",
         "evidence/30/decoder/executable50.jsonl",
@@ -6946,6 +6964,9 @@
         "evidence/30/snapshot50/typed30paths.d77b36b.json",
         "evidence/30/snapshot50/typed30paths.json",
         "evidence/30/snapshot50/typed30paths.py",
+        "evidence/30/solve_next/README.md",
+        "evidence/30/solve_next/compare.py",
+        "evidence/30/solve_next/results.json",
         "evidence/30/staggered/1/native.json",
         "evidence/30/staggered/1/native.md",
         "evidence/30/staggered/1/python.json",
@@ -6978,6 +6999,10 @@
         "evidence/30/staging50/specialized.jsonl",
         "evidence/30/staging50/typed50.py",
         "evidence/30/staging50/verified.jsonl",
+        "evidence/30/storage_next/README.md",
+        "evidence/30/storage_next/compare.py",
+        "evidence/30/storage_next/repeat.json",
+        "evidence/30/storage_next/results.json",
         "evidence/30/template/100/python-solver.json",
         "evidence/30/template/100/python-solver.md",
         "evidence/30/template/100/python.json",
@@ -7110,6 +7135,8 @@
         "tests/bench/test_benchmark_cycle.py",
         "tests/bench/test_benchmark_display.py",
         "tests/bench/test_benchmark_replica.py",
+        "tests/bench/test_dated.py",
+        "tests/bench/test_dated_pipeline.py",
         "tests/bench/test_pipeline_suite.py",
         "tests/bench/test_receipt_schema.py",
         "tests/bench/test_regression_guard.py",
@@ -7120,7 +7147,9 @@
         "tests/fixtures/api_operations.json",
         "tests/integration/test_api_registry.py",
         "tests/integration/test_arriving_successor.py",
+        "tests/integration/test_dated_fleet.py",
         "tests/integration/test_dense_staging.py",
+        "tests/integration/test_etrac_through_delivery.py",
         "tests/integration/test_fleet_simulation.py",
         "tests/integration/test_graph_publication.py",
         "tests/integration/test_line_cs_release.py",
@@ -7176,6 +7205,7 @@
         "tests/unit/test_fixture_decode.py",
         "tests/unit/test_fixture_gzip.py",
         "tests/unit/test_fixture_page_speed.py",
+        "tests/unit/test_fixture_page_staging.py",
         "tests/unit/test_fixture_seal.py",
         "tests/unit/test_floor_experiment.py",
         "tests/unit/test_floor_releases.py",
@@ -7199,6 +7229,7 @@
         "tests/unit/test_shared_digests.py",
         "tests/unit/test_shift_floor_seek.py",
         "tests/unit/test_slot_empty_sweep.py",
+        "tests/unit/test_slot_masks.py",
         "tests/unit/test_snapshot_projection_bulk.py",
         "tests/unit/test_snapshot_sql_insert.py",
         "tests/unit/test_stager_batches.py",
@@ -7816,6 +7847,48 @@
           "observed": "50 rates including ten same-model estimates, 45 conditional finishes, 29 late. Exact fractions yield $10,788,023.06 for the known subset. Five forecast costs unknown.",
           "evidence": "evidence/30/check_performance.py",
           "pass": true
+        },
+        {
+          "case": "A-83 dated forecast and holds",
+          "expected": "Place every released job after expected parts, own-line FS and other constraints. Preserve physical receipt requirements.",
+          "observed": "3,040 conditional placements across 50 reduced-volume aircraft. 485 dates affected 492 jobs directly. 6,703 hard finish-to-start checks. 2,299 executable, 741 held, zero violations or required skips. 23 late, $4,614,845.50 simulated.",
+          "evidence": "evidence/30/dated/reduced.json",
+          "pass": true
+        },
+        {
+          "case": "A-83 SQL control",
+          "expected": "Query, schedule, verify, freeze and display dated work. Recover interrupted publication without moving the plan.",
+          "observed": "4,688 conditional jobs, 442 executable. Authenticated display after 227.320, 330.579, 273.210 seconds. Replay unchanged. 555 frozen units. No executable cost steering and a forecast first-pass budget warning on repeat.",
+          "evidence": "evidence/30/dated/pipeline/1/python.json",
+          "pass": true
+        },
+        {
+          "case": "A-82 hosted synthetic preview",
+          "expected": "Serve anonymous samples and verify browser interactions with no workplace dependencies.",
+          "observed": "HTTPS 200. Sanitized HTML matched byte for byte. Direct forecast URL, seven widths, 50 rows, filters and trace passed. Downloaded HTML passed 98 role/width checks.",
+          "evidence": "docs/execution/dashboard/hosted-browser.json",
+          "pass": true
+        },
+        {
+          "case": "50-aircraft dated deadline",
+          "expected": "Both plans published and visible by 900 s at released-work density.",
+          "observed": "Still storing the input snapshot at 971.902 s from process start with only 19.814 s of generation. No publication timing at this density.",
+          "evidence": "evidence/30/dated/50/acquisition.json",
+          "pass": false
+        },
+        {
+          "case": "Private first snapshot",
+          "expected": "Persist the same page bytes with fewer directory operations.",
+          "observed": "All 16 file sets matched. Median page persistence 139.006 to 83.169 ms and 147.115 to 81.325 ms. Transaction results mixed.",
+          "evidence": "evidence/30/storage_next/README.md",
+          "pass": true
+        },
+        {
+          "case": "Bounded seat masks",
+          "expected": "Preserve feasible candidate starts, assignments and independent proof.",
+          "observed": "15,000 dispositions per plan with identical decisions and proofs. Forecast faster, executable slower in a single pair.",
+          "evidence": "evidence/30/solve_next/README.md",
+          "pass": true
         }
       ],
       "commands": [
@@ -8250,15 +8323,60 @@
         {
           "cmd": "python -m evidence.30.check_performance",
           "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/integration/test_dated_fleet.py tests/unit/test_floor_releases.py tests/unit/test_staggered_fleet.py tests/unit/test_fullscale_fixture.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/integration/test_etrac_through_delivery.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q evidence/30/dated/test_audit.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.30.dated.reduced",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.30.dated.audit evidence/30/dated/1/python.json --aircraft 1 --expect-engine python",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m focus.cli benchmark --suite pipeline --workload dated --sizes 1 --engine python --solver off --max-moves 0 --runtime-limit 1200 --out /tmp/datedsql31",
+          "exit": 0
+        },
+        {
+          "cmd": "FOCUS_SQL_BENCHMARK_RECEIPT=/tmp/datedsql31/1/python.json python -m pytest -q tests/bench/test_pipeline_suite.py::test_window_measured_to_finalize",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q docs/execution/dashboard",
+          "exit": 0
+        },
+        {
+          "cmd": "python docs/execution/dashboard/check.py --hosted /tmp/vercel-checked31.html",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.30.check_performance",
+          "exit": 0
         }
       ],
       "evidence": [
+        "docs/execution/dashboard/hosted-browser.json",
         "docs/execution/dashboard/ranges/results.json",
         "evidence/30/REPORT.md",
         "evidence/30/admission/",
         "evidence/30/artifact/",
         "evidence/30/blocks/",
         "evidence/30/chunks/",
+        "evidence/30/dated/50/acquisition.json",
+        "evidence/30/dated/README.md",
+        "evidence/30/dated/pipeline/1/python.json",
+        "evidence/30/dated/reduced.json",
         "evidence/30/decoder/",
         "evidence/30/decoder/executable50.jsonl",
         "evidence/30/decoder/forecast-economic50.jsonl",
@@ -8307,6 +8425,7 @@
         "evidence/30/snapshot/result.json",
         "evidence/30/snapshot50/",
         "evidence/30/snapshot50/typed30paths.json",
+        "evidence/30/solve_next/README.md",
         "evidence/30/sql-1.json",
         "evidence/30/staggered/",
         "evidence/30/staggered/50/",
@@ -8320,6 +8439,7 @@
         "evidence/30/staging50/",
         "evidence/30/staging50/specialized.jsonl",
         "evidence/30/staging50/verified.jsonl",
+        "evidence/30/storage_next/README.md",
         "evidence/30/template/",
         "evidence/30/template/51/",
         "evidence/30/template_reuse/"

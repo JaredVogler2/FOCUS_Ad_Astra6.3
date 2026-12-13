@@ -18,6 +18,10 @@ For the optional team game, [open the league, inspect a correction and replay a 
 
 See [independent validation](evidence/18/REPORT.md) and the [50-aircraft staffing scenarios](evidence/18/fleet/README.md) for the checks before publication. The [plan repair trials](evidence/17/REPORT.md) describe the solver budget. The [6,000-job trial](evidence/16/positions/README.md) and [profiling experiments](evidence/16/profiling/README.md) document what the current synthetic workload can establish.
 
+[Hosted design preview](https://focus-ad-astra.vercel.app/) · [eTRAC forecast](https://focus-ad-astra.vercel.app/#forecast) · [Export and verify the hosted HTML](docs/execution/dashboard/README.md#rebuild-and-check-the-public-copy)
+
+The public preview has simulated roles and synthetic data only. A [separate SQL test](evidence/30/REPORT.md) measures authenticated display after publication.
+
 ## Run a complete synthetic pre-shift cycle
 
 After [installation](#install-from-this-directory), run these commands from `focus-app`. The first exercise uses an isolated temporary runtime, separate role processes, a deliberately early signing attempt and an idempotent retry. It checks the executable and forecast publications, frozen evidence, reports and eight observation feeds before any events arrive.
@@ -273,6 +277,12 @@ The [GitLab file](.gitlab-ci.yml) runs verification jobs only. An optional `sql_
 ## Technical optimization and performance
 
 See the [application-wide comparison](../README.md#technical-optimization-and-performance) for elapsed time, CPU, encoded size, peak memory and the checks that protected scheduling and grading decisions. The engineering target is **900 seconds** from the earlier of first pull or cutoff until an authorized user sees the accepted plan. One run starts 20 minutes before each shift. Counting only the scheduler would omit the largest measured costs on the released-work fixture.
+
+### Delivery dates and throughput
+
+The [dated benchmark](evidence/30/dated/README.md) requires a conditional placement for every released job. A forecast requires all expected releases and a known price on every aircraft. Unknown or missing obligations remain visible. A date-only eTRAC estimate allows the forecast to start at the next local midnight. Only a verified receipt clears the dispatch hold. A [two-aircraft regression](tests/integration/test_etrac_through_delivery.py) checks minute precision, local finish-to-start dependencies and the penalty clock.
+
+The [published one-aircraft trial](evidence/30/dated/README.md#published-one-aircraft-control) reached the authorized browser in 227.320, 330.579 and 273.210 seconds. Scheduling accounted for 19.9% of the first run. The [private snapshot trial](evidence/30/storage_next/README.md) reduced local page persistence time 40–45%. The [crew search comparison](evidence/30/solve_next/README.md) improved forecast time with a slower executable sample. Neither comparison measures a full-fleet SQL speedup.
 
 ### Check the recorded results locally
 
