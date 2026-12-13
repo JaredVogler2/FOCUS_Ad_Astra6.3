@@ -12,6 +12,12 @@ The post-review instruction to incorporate the findings is recorded in [A-13 to 
 See the [build plan](BUILD_PLAN.md) and [application setup](../../README.md).
 Read earlier statements about the pause and absence of code as the history of stage 00.
 
+### Stage 14 fixture verified on December 13
+
+[Delivery pricing](../../evidence/14/REPORT.md) resolves exact operator and model rates at the same cut as work and roster evidence. Two repeated cost checks retained every line and reproduced the output bytes. With hypothetical releases on 50 aircraft, 48 finishes were known, one conditional and one unknown. The unknown crew demand on 1306 precludes a cost despite a known rate. The owner comparison preferred $51,350 to $114,000 unless a commitment was lost. Offline tests passed 2,052 with 26 skipped. SQL Server replayed four migrations and passed 149 repository and 72 integration tests.
+
+Next, choose placements across the whole fleet, including economic redispatch A44. Independent validation, publication, access, performance reporting, recovery and 900-second timing remain unverified. OD-06 and OD-12 require workplace rate authority.
+
 ### Stage 13 fixture verified on December 13
 
 [Named crews and shared resources](../../evidence/13/REPORT.md) use the scheduled roster without waiting for clock marks. A shared ledger processed 414 fixed-time bookings for 143 jobs across 48 aircraft in a 50-aircraft, 151-job cut. One completed job and seven blocked jobs account for the rest. A repeated probe reproduced all duties, including 96 person-transfers. This exercise did not choose the start times. Offline tests passed 1,940 with 25 skipped. SQL Server 2022 replayed three migrations and passed 149 repository and 71 integration tests.

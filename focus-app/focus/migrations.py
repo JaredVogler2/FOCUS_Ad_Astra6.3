@@ -23,6 +23,28 @@ _BASELINE_SCHEMA = "281d3f8f382113a202b88a1409f2de34842c2c32789ef589c9b4ed7e4c44
 _ORIGIN_NOTE = b" NULL when the previous duty''s location is unknown (travel.unknown_origin_minutes)."
 _ORIGIN_REQUIRED = b"(FromLine IS NOT NULL AND ToLine IS NOT NULL AND FromLine <> ToLine)"
 _ORIGIN_OPTIONAL = b"(ToLine IS NOT NULL AND (FromLine IS NULL OR FromLine <> ToLine))"
+# Reverse only explicitly reviewed v4 DDL differences for the signed v1 script.
+_V4_REVERSE = {
+    "07_focus_snapshot_economics": (
+        (
+            b'Term SourceReference (e.g. "airline_economic_proxy.csv sha256=<hex>; operator=<name>").',
+            b'Term SourceReference (e.g. "airline_economic_proxy.csv, owner decision 2026-11-11").',
+        ),
+    ),
+    "08_focus_planning": (
+        (
+            b"Deferred phases - every phase the plan leaves unplaced, whatever the deferral reason (comparator key deferred_phases). Order 6.",
+            b"Jobs left unplaced for lack of capacity. Order 6.",
+        ),
+    ),
+    "09_focus_publication": (
+        (b"[CostUnknownReason] varchar(48) NULL,", b"[CostUnknownReason] varchar(32) NULL,"),
+        (
+            b"First cause: the line''s S07 FirstUnknownReason code (focus.SnapshotAircraftEconomics) when its economics are UNKNOWN or UNSUPPORTED, otherwise COMPLETION_UNKNOWN when only the finish is unknown.",
+            b"First cause: ECONOMICS_MISSING, NO_EFFECTIVE_TERM, AIRCRAFT_NOT_MAPPED, DUE_UNKNOWN, COMPLETION_UNKNOWN, UNSUPPORTED_TERM.",
+        ),
+    ),
+}
 _REFERENCE = "b2dbd41640ebfd0abd7e35edfa0f02dd6a86f92d9c38a214484b872a0addd956"
 _TEST_DATABASE = "FOCUS_MIGRATION_TEST"
 # Only the reviewed programmability files, in tools/verify_sql_server.sh order.
@@ -123,6 +145,10 @@ def build_baseline(root: Path) -> Migration:
             # headers. Version 3 changes one constraint in the current DDL.
             if generated:
                 raw = raw.replace(catalog.spec_sha256.encode(), _BASELINE_SCHEMA.encode(), 1)
+            for new, original in _V4_REVERSE.get(stem, ()):
+                if raw.count(new) != 1:
+                    raise SqlError("SCHEMA_DRIFT")
+                raw = raw.replace(new, original)
             if stem == "09_focus_publication":
                 if raw.count(_ORIGIN_OPTIONAL) != 1 or raw.count(_ORIGIN_NOTE) != 1:
                     raise SqlError("SCHEMA_DRIFT")
@@ -413,7 +439,7 @@ def migrate(argv: list[str]) -> dict:
     action.add_argument("--apply", action="store_true")
     action.add_argument("--rollback", choices=("1",))
     action.add_argument("--verify", action="store_true")
-    parser.add_argument("--version", choices=("1", "2", "3"))
+    parser.add_argument("--version", choices=("1", "2", "3", "4"))
     parser.add_argument("--name", choices=("baseline",))
     parser.add_argument("--installer", choices=("ci", "sa"))
     parser.add_argument("--confirm-manifest")
@@ -421,7 +447,7 @@ def migrate(argv: list[str]) -> dict:
     catalog.add_argument("--catalog", choices=("fixture", "disposable"))
     catalog.add_argument("--target", choices=("test",))
     args = parser.parse_args(argv)
-    patch = args.version in ("2", "3") and not (args.build or args.rollback)
+    patch = args.version in ("2", "3", "4") and not (args.build or args.rollback)
     if not patch and (args.version, args.name) != (("1", "baseline") if args.build else (None, None)):
         raise InvalidArguments()
     if patch and args.name is not None:

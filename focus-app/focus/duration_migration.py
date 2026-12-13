@@ -84,17 +84,50 @@ def _travel_update(root, prior, previous_catalog):
     return Migration(3, script, canonical_bytes(manifest)), expected
 
 
+def _economic_update(root, prior, previous_catalog):
+    name = "0004_economic_reasons.sql"
+    path = root / "sql/migrations" / name
+    if path.resolve() != path or not path.is_file():
+        raise SqlError("MIGRATION_OBJECTS_MISSING")
+    script = path.read_bytes()
+    digest = sha256(script).hexdigest()
+    if digest != "456f74ca2f924a479f2df7579f4438a7f07c9e908604b0c983c761fa60f73128":
+        raise SqlError("MIGRATION_CHECKSUM_MISMATCH")
+    expected = deepcopy(previous_catalog)
+    key = "focus.PlanAircraftOutcome.CostUnknownReason"
+    column = expected["columns"][key]
+    if column[2:4] != ["varchar", 32]:
+        raise SqlError("SCHEMA_DRIFT")
+    column[3] = 48
+    manifest = {
+        "version": 4,
+        "name": name,
+        "prior_manifest": prior.manifest_sha,
+        "catalog_sha256": content_sha256(expected),
+        "objects": {
+            key: "COLUMN",
+            "focus.SnapshotAircraftEconomics.RateSourceReference": "DESCRIPTION",
+            "focus.CandidatePlan.UnplacedForCapacity": "DESCRIPTION",
+        },
+        "script_sha256": digest,
+        "batches": len(split_on_go(script)),
+    }
+    return Migration(4, script, canonical_bytes(manifest)), expected
+
+
 def update_chain(root, baseline, version):
-    if version not in (2, 3):
+    if version not in (2, 3, 4):
         raise SqlError("MIGRATION_CHECKSUM_MISMATCH")
     chain = [(baseline, _reference(root, baseline)), duration_update(root, baseline)]
-    if version == 3:
+    if version >= 3:
         chain.append(_travel_update(root, *chain[-1]))
+    if version >= 4:
+        chain.append(_economic_update(root, *chain[-1]))
     return chain
 
 
 def current_catalog(root, baseline):
-    return update_chain(root, baseline, 3)[-1][1]
+    return update_chain(root, baseline, 4)[-1][1]
 
 
 def _row(migration):

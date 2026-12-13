@@ -14,6 +14,7 @@ from focus.migrations import _installer
 MANIFEST = "1e4136e76dc9f7c14b7649b3aed2754f6565a344bad31a741f8f9e842d20cd37"
 PATCH = "86f35f7b8583ebd5e723c088b3c7a0530e59ba8339025c68a9ea6adc5365a754"
 TRAVEL = "ffbf3de464d3d9f6e0b19e16184c82f6548fb0bfe5f15b1dead1794771066a39"
+ECON = "46fc14ade1ccefbe7ce65425edd0fc0d01b56e6bc74363e3913564cc51a201b9"
 REVIEW = ["--installer", "ci", "--confirm-manifest", MANIFEST]
 
 
@@ -27,7 +28,9 @@ def invoke(label, *args, code=None, **fields):
         assert result.returncode == 1 and out.get("code") == code, out
     else:
         assert result.returncode == 0 and out["status"] == "ok", out
-        assert out["manifest_sha256"] == {"v2": PATCH, "v3": TRAVEL}.get(label.split()[0], MANIFEST)
+        assert out["manifest_sha256"] == {"v2": PATCH, "v3": TRAVEL, "v4": ECON}.get(
+            label.split()[0], MANIFEST
+        )
     for key, val in fields.items():
         assert out[key] == val, key
     print(
@@ -92,37 +95,52 @@ def main():
         cursor.execute("SELECT COUNT_BIG(*) FROM " + store.resolve("focus.Policy"))
         assert cursor.fetchone() == (3,)
     invoke("v3 missing predecessor", "--verify", "--version", "3", code="MIGRATION_OBJECTS_MISSING")
-    version = ("--version", "2")
-    approved = (*version, "--installer", "ci", "--confirm-manifest", PATCH)
-    invoke("v2 preview", "--plan", *version, "--catalog", "disposable", state="PENDING", changed=False)
-    invoke("v2 wrong approval", "--apply", *approved[:-1], MANIFEST, code="MANIFEST_NOT_CONFIRMED")
-    invoke("v2 install", "--apply", *approved, state="APPLIED", changed=True)
-    invoke("v2 verify", "--verify", *version, state="APPLIED", changed=False)
-    invoke("v2 auto verify", "--verify", state="APPLIED", changed=False)
-    invoke("v2 auto preview", "--plan", "--catalog", "disposable", state="APPLIED", changed=False)
-    invoke("v2 retry", "--apply", *approved, state="APPLIED", changed=False)
-    with store.transaction() as cursor:
-        cursor.execute(f"SELECT Version, ManifestSha, InstallerSubject FROM {ledger} ORDER BY Version")
-        assert cursor.fetchall() == [(1, MANIFEST, "ci"), (2, PATCH, "ci")]
-        cursor.execute("SELECT COUNT_BIG(*) FROM " + store.resolve("focus.Policy"))
-        assert cursor.fetchone() == (3,)
-    version = ("--version", "3")
-    approved = (*version, "--installer", "ci", "--confirm-manifest", TRAVEL)
-    invoke("v3 preview", "--plan", *version, "--catalog", "disposable", state="PENDING", changed=False)
-    invoke("v3 wrong approval", "--apply", *approved[:-1], MANIFEST, code="MANIFEST_NOT_CONFIRMED")
-    invoke("v3 install", "--apply", *approved, state="APPLIED", changed=True)
-    invoke("v3 verify", "--verify", *version, state="APPLIED", changed=False)
-    invoke("v3 auto verify", "--verify", state="APPLIED", changed=False)
-    invoke("v3 auto preview", "--plan", "--catalog", "disposable", state="APPLIED", changed=False)
-    invoke("v3 retry", "--apply", *approved, state="APPLIED", changed=False)
-    with store.transaction() as cursor:
-        cursor.execute(f"SELECT Version, ManifestSha, InstallerSubject FROM {ledger} ORDER BY Version")
-        assert cursor.fetchall() == [(1, MANIFEST, "ci"), (2, PATCH, "ci"), (3, TRAVEL, "ci")]
-        cursor.execute("SELECT COUNT_BIG(*) FROM " + store.resolve("focus.Policy"))
-        assert cursor.fetchone() == (3,)
+    history = [(1, MANIFEST, "ci")]
+    for version, digest in ((2, PATCH), (3, TRAVEL), (4, ECON)):
+        label = f"v{version}"
+        select = ("--version", str(version))
+        approved = (*select, "--installer", "ci", "--confirm-manifest", digest)
+        invoke(
+            label + " preview",
+            "--plan",
+            *select,
+            "--catalog",
+            "disposable",
+            state="PENDING",
+            changed=False,
+        )
+        invoke(
+            label + " wrong approval",
+            "--apply",
+            *approved[:-1],
+            MANIFEST,
+            code="MANIFEST_NOT_CONFIRMED",
+        )
+        invoke(label + " install", "--apply", *approved, state="APPLIED", changed=True)
+        invoke(label + " verify", "--verify", *select, state="APPLIED", changed=False)
+        invoke(label + " auto verify", "--verify", state="APPLIED", changed=False)
+        invoke(
+            label + " auto preview", "--plan", "--catalog", "disposable", state="APPLIED", changed=False
+        )
+        invoke(label + " retry", "--apply", *approved, state="APPLIED", changed=False)
+        history.append((version, digest, "ci"))
+        with store.transaction() as cursor:
+            cursor.execute(
+                f"SELECT Version, ManifestSha, InstallerSubject FROM {ledger} ORDER BY Version"
+            )
+            assert cursor.fetchall() == history
+            cursor.execute("SELECT COUNT_BIG(*) FROM " + store.resolve("focus.Policy"))
+            assert cursor.fetchone() == (3,)
     print(
         json.dumps(
-            {"manifest_sha256": MANIFEST, "v2": PATCH, "v3": TRAVEL, "seeded": 3, "passed": True}
+            {
+                "manifest_sha256": MANIFEST,
+                "v2": PATCH,
+                "v3": TRAVEL,
+                "v4": ECON,
+                "seeded": 3,
+                "passed": True,
+            }
         )
     )
 

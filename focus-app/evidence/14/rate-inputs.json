@@ -1,0 +1,66 @@
+{
+  "command": [
+    "python",
+    "tools/build_economics_rows.py",
+    "--rates",
+    "fixtures/economics/airline_economic_proxy.csv",
+    "--customers",
+    "fixtures/economics/customer_operator_map.csv",
+    "--aircraft",
+    "tests/data/aircraft_with_unpriced.csv",
+    "--out",
+    "<temporary-directory>/econ",
+    "--scenario-key",
+    "AIRLINE-PROXY-2026-11",
+    "--effective-from",
+    "2026-11-11T00:00:00Z",
+    "--owner",
+    "synthetic"
+  ],
+  "exit": 2,
+  "operators_without_model_10": [
+    "Qatar Airways",
+    "Turkish Airlines"
+  ],
+  "outcome": "unpriced",
+  "priced_aircraft": 6,
+  "receipt": {
+    "counts": {
+      "aircraft": 8,
+      "customers": 12,
+      "operators": 63,
+      "rates": 94,
+      "terms": 26,
+      "unpriced": 2
+    },
+    "input_sha256": {
+      "aircraft": "37c769eb063e6702a7b6767a46677788fcc3dfd6963874f0205817901ba8251a",
+      "customers": "05466b7da65c335afc386c8833fe008809a6ede1d7cc4ce197d2a830a336add9",
+      "rates": "1219fa1eeb7819253a9a0ed2392fccf9cb8f4c902311b33f2fb84b2ff8763e8f"
+    },
+    "output_sha256": {
+      "economics_scenario.csv": "84f76d01330e74dcf1987a6ee84be8eb2addcb612e718f2a36dd0d92ee264984",
+      "economics_term.csv": "750b05e4af83d959b238e7efab2d9869058a6157396933f33b68c48617eca24a",
+      "unpriced.csv": "edd9eee4c79d536966c862e1a273bb516178f9fc259f83886e3a3d37f1b0ace0"
+    },
+    "scenario_revision_id": "1cfeb07c-305a-5c18-b48e-b37026d1756d",
+    "schema_version": 1,
+    "term_version": 1,
+    "unpriced": [
+      {
+        "CustomerCode": "QR",
+        "LineNumber": 1307,
+        "MinorModel": 10,
+        "Reason": "UNPRICED_OPERATOR_MODEL"
+      },
+      {
+        "CustomerCode": "TK",
+        "LineNumber": 1308,
+        "MinorModel": 10,
+        "Reason": "UNPRICED_OPERATOR_MODEL"
+      }
+    ]
+  },
+  "receipt_sha256": "f0127d74b4fd7900a8fead63dcc597dfbd1fbf5b65f3b5181d1d9cb58e674e3e",
+  "verified_term_count": 26
+}

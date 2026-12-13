@@ -124,6 +124,9 @@ def test_every_key_has_one_consumer_module_that_reads_it(record_property):
         # The stored procedure gets these settings from the Python worker that invokes it.
         if key in {"workforce.inference_tie_break", "workforce.inference_window_days"}:
             consumer = "focus/data/team_inference.py"
+        # R03-01 puts both rules under the single exact comparator.
+        if key in {"objective.order", "economics.monetary_tolerance_cents"}:
+            consumer = "focus/engine/max/optimizer/comparator.py"
         # WB-06 assigns both due settings to the only due instant calculator.
         if key in {"due.proxy_station", "due.instant"}:
             consumer = "focus/data/cs_windows.py"
@@ -608,3 +611,11 @@ def test_open_decisions_raise_named_live_gaps():
         gap.code: gap.detail for gap in policies.live_gaps()
     }
     assert all(gap.decision_ref == gap.code for gap in gaps)
+
+
+def test_criticality_cannot_weight_grades(sandbox):
+    doc = read(GRADE)
+    doc["values"]["criticality.weights_scores"]["value"] = True
+    save(sandbox, GRADE, doc)
+    with refused("POLICY_VALUE_FORBIDDEN"):
+        load_policy(sandbox, GRADE)

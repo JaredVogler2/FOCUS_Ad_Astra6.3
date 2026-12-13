@@ -689,7 +689,7 @@ tables:
       - SourceReference nvarchar(512) NOT NULL | Source reference (e.g. airline_economic_proxy.csv row).
       - OwnerSubject nvarchar(128) NOT NULL | Owner.
       - ApprovedBy nvarchar(128) NULL | Approver.
-      - TermVersion bigint NOT NULL | Version; two effective versions for one selector are a conflict, never resolved by row order.
+      - TermVersion bigint NOT NULL | Version. Among the effective terms of the winning selector the highest version is used. Two effective terms sharing that highest version are a conflict (TERM_VERSION_CONFLICT), never resolved by row order.
       - CreatedByKey varbinary(256) NOT NULL | Creator key.
       - CreatedByKeyLength int NULL | Computed in source.
       - CreatedAtUtc datetime2(3) NOT NULL | Creation time.

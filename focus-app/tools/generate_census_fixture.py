@@ -23,6 +23,7 @@ from focus.codec import canonical_bytes
 from focus.data.registry import planning_datasets
 from focus.data.source_values import canonical_row
 from tools import economics_seed as seed
+from tools.demo_economics import economics_rows
 
 DEFAULT_DIR = ROOT / "fixtures" / "inputs" / "manufacturing_demo"
 CUT = "2026-10-26T10:00:00Z"
@@ -455,6 +456,9 @@ def documents():
     _calendar(add)
     _workforce(add)
     _active_views(add)
+    for name, items in economics_rows(rows["master_task_list"]).items():
+        for item in items:
+            add(name, **item)
     for name, spec in specs.items():
         captured = rows[name]
         receipt = {

@@ -66,7 +66,7 @@ class AdmissionContext:
     tz: TimezonePolicy
     cutoff: datetime
     mode: str
-    admission_revision: int = 6
+    admission_revision: int = 7
     scope: ScopeConfig = field(init=False)
     census: Census = field(init=False, repr=False)
     book: DispositionBook = field(init=False, repr=False)
@@ -102,7 +102,7 @@ def register_step(step: AdmissionStep) -> None:
 
 def _build_steps(ctx):
     # Replay early inventories without retroactively adding facts to their snapshots.
-    if type(ctx.admission_revision) is not int or ctx.admission_revision not in (1, 2, 3, 4, 5, 6):
+    if type(ctx.admission_revision) is not int or ctx.admission_revision not in (1, 2, 3, 4, 5, 6, 7):
         raise AdmissionError("SNAPSHOT_REBUILD_MISMATCH")
     steps = dict(REGISTERED_STEPS)
     inference = ctx.captures.get("team_inference")
@@ -139,6 +139,10 @@ def _build_steps(ctx):
                     from focus.data.quality import QualityStep
 
                     steps.setdefault("quality", QualityStep())
+    if ctx.admission_revision >= 7 and "calendars_cs" in steps:
+        from focus.economics.admission import EconomicsStep
+
+        steps.setdefault("economics", EconomicsStep())
     return tuple(steps.values())
 
 
@@ -342,6 +346,9 @@ def _section_documents(sections):
     result = dict(sections)
     # The index is a pure view of the frozen start and release nodes.
     result.pop("phase_index", None)
+    if "economics" in result:
+        by_line = result["economics"]
+        result["economics"] = [by_line[line] for line in sorted(by_line)]
     if "inspections" in result:
         result["quality"] = {key: result.pop(key) for key in ("phases", "inspections", "role_demands")}
     if "workforce" in result:

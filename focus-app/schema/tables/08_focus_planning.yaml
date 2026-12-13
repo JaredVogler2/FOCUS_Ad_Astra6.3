@@ -34,7 +34,7 @@ tables:
       - NvaMinutes int NOT NULL | Travel + wait person-minutes. Order 4.
       - OvertimeMinutes int NOT NULL | Authorized overtime person-minutes. Order 5a.
       - CrewChanges int NOT NULL | Crew continuity breaks. Order 5b.
-      - UnplacedForCapacity int NOT NULL | Jobs left unplaced for lack of capacity. Order 6.
+      - UnplacedForCapacity int NOT NULL | Deferred phases - every phase the plan leaves unplaced, whatever the deferral reason (comparator key deferred_phases). Order 6.
       - DefendedCommitments int NOT NULL | Incumbent task commitments kept (same slot). Order 1a.
       - ExactCommitments int NOT NULL | Incumbent task commitments kept with the exact crew. Order 1b.
       - CostSteering varchar(8) NOT NULL | full, partial or none (D-30): whether money could steer this plan.
@@ -57,7 +57,7 @@ tables:
     indexes:
       IX_CandidatePlan_Snapshot: {cols: [SnapshotId, Purpose], include: [Mode, CreatedAtUtc]}
     rules:
-      - "Comparator order (docs/reference/05_ECONOMIC_OBJECTIVE.md): 0 feasibility; 1 commitments kept (slot, then exact crew); 2 fewer cost-unknown aircraft; 3 lower exact controllable dollars over the same aircraft set; 4 less travel+wait; 5 less overtime, then fewer crew changes; 6 fewer jobs unplaced for capacity; 7 deterministic signature. No monetary tolerance; no weighted sum."
+      - "Comparator order (docs/reference/05_ECONOMIC_OBJECTIVE.md): 0 feasibility; 1 commitments kept (slot, then exact crew); 2 fewer cost-unknown aircraft; 3 lower exact controllable dollars over the same aircraft set; 4 less travel+wait; 5 less overtime, then fewer crew changes; 6 fewer deferred phases; 7 deterministic signature. No monetary tolerance; no weighted sum."
       - Display columns never decide anything; the comparator reads the exact payload.
 
   - name: focus.ValidationReceipt

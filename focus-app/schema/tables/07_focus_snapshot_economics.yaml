@@ -43,7 +43,7 @@ tables:
       - CapCentsDisplay decimal(19,2) NULL | Explicit cap in cents (NULL = no cap; always NULL today).
       - AccruedFloorCentsDisplay decimal(19,2) NULL | Booked liability floor (latest CumulativeAccounted checkpoint × 100) — a floor on exposure, never added on top.
       - OriginalSaleCentsDisplay decimal(19,2) NULL | Original sale price in cents (display only; in no cost).
-      - RateSourceReference nvarchar(512) NULL | Term SourceReference (e.g. "airline_economic_proxy.csv, owner decision 2026-11-11").
+      - RateSourceReference nvarchar(512) NULL | Term SourceReference (e.g. "airline_economic_proxy.csv sha256=<hex>; operator=<name>").
       - RateTableId varchar(80) NULL | Active owner rate-table revision captured in the same run (focus.EconomicRateTable) that a CUSTOMER_MODEL rate was verified against; NULL for other selectors and for lines with no term.
       - OperatorName nvarchar(128) NULL | Operator airline of the line's customer code from the stored customer list (focus.EconomicCustomerOperator), exactly as written in the rate file.
       - RateTableRateText varchar(40) NULL | The stored table's daily rate for (operator, minor model), exactly as read from the file; a CUSTOMER_MODEL term must equal it (else RATE_TABLE_MISMATCH and the line is UNKNOWN).

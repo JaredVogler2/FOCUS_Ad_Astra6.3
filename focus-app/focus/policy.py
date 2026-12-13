@@ -329,6 +329,7 @@ def _validate_planning(values: Mapping[str, PolicyValue]) -> None:
 
     fixed = {
         "activation.minimum_one_exception": False,
+        "economics.monetary_tolerance_cents": 0,
         "economics.cod_decay_table": "ROUND_EXP_MINUS_I_OVER_4_MILLIONTHS_I_0_TO_58",
         "workforce.assignment_overrides_inference": True,
         "workforce.inference_tie_break": "TEAM_NAME_ASCENDING",
@@ -372,16 +373,16 @@ def _validate_planning(values: Mapping[str, PolicyValue]) -> None:
         "duration.default_statistic",
         "POLICY_VALUE_FORBIDDEN",
     )
+    validate_objective_order(values["objective.order"].value)
+
+
+def validate_objective_order(order) -> None:
+    # R-09. A lower backlog count must never bypass the unknown-set veto.
     _require(
-        values["objective.order"].value
-        == (
-            "FEASIBILITY",
-            "COMMITMENT_DEFENSE",
-            "CONTROLLABLE_COST",
-            "NVA_MINUTES",
-            "OT_AND_CHURN",
-            "SCARCITY_AFFINITY_GATE",
-        ),
+        len(order) == 6
+        and tuple(order[:3]) == ("FEASIBILITY", "COMMITMENT_DEFENSE", "CONTROLLABLE_COST")
+        and all(isinstance(k, str) for k in order)
+        and set(order[3:]) == {"NVA_MINUTES", "OT_AND_CHURN", "SCARCITY_AFFINITY_GATE"},
         "objective.order",
         "OBJECTIVE_ORDER_INVALID",
     )
@@ -442,6 +443,12 @@ def _build_policy(merged: dict[str, Any]) -> Policy:
     values = MappingProxyType({name: PolicyValue(**row) for name, row in doc["values"].items()})
     if doc["purpose"] == "ALL":
         _validate_planning(values)
+    elif doc["purpose"] == "GRADING":
+        _require(
+            values["criticality.weights_scores"].value is False,
+            "criticality.weights_scores",
+            "POLICY_VALUE_FORBIDDEN",
+        )
     policy = Policy(
         policy_key=doc["policy_key"],
         revision=doc["revision"],

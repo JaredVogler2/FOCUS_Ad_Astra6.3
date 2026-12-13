@@ -408,7 +408,7 @@ tables:
       - RateAuthority varchar(12) NULL | ASSUMED (owner's planning proxy, D-31) or ACTUAL (approved contract term).
       - DailyRateCentsDisplay decimal(19,2) NULL | Daily late-delivery rate in cents (exact rational in payload).
       - CostState varchar(12) NOT NULL | KNOWN, CONDITIONAL, ZERO (known zero) or UNKNOWN.
-      - CostUnknownReason varchar(32) NULL | First cause: ECONOMICS_MISSING, NO_EFFECTIVE_TERM, AIRCRAFT_NOT_MAPPED, DUE_UNKNOWN, COMPLETION_UNKNOWN, UNSUPPORTED_TERM.
+      - CostUnknownReason varchar(48) NULL | First cause: the line's S07 FirstUnknownReason code (focus.SnapshotAircraftEconomics) when its economics are UNKNOWN or UNSUPPORTED, otherwise COMPLETION_UNKNOWN when only the finish is unknown.
       - ControllableCostCentsDisplay decimal(19,2) NULL | Exact controllable cost (display).
       - UnavoidableCostCentsDisplay decimal(19,2) NULL | Cost already incurred by the data cut (display).
       - MarginalDayCostCentsDisplay decimal(19,2) NULL | Modeled cost of one more day late (priority weight numerator).

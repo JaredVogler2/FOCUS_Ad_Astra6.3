@@ -304,6 +304,10 @@ def projection_rows(snapshot, *, work_only=False):
             register_eligibility_projections(
                 shift_section="calendars" if "cs_facts" in sections else "shifts"
             )
+        if not work_only and "economics" in sections:
+            from focus.economics.projection import register_economics_projections
+
+            register_economics_projections()
         token = _projection_cache.set((snapshot, {}))
         try:
             for table in S05_INSERT_ORDER if work_only else _keys():

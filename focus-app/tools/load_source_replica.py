@@ -69,18 +69,39 @@ def load(settings, scenario):
             batch_id = "fixture-" + spec.name if spec.feed_kind == "SNAPSHOT" else None
             fields = {c.name: c.quoted for c in spec.columns}
             columns = [spec.physical[key] for key in spec.projection]
+            # Fixture-only actors and binary selector keys are mandatory in
+            # the replica, intentionally absent from the planning reader.
+            extra = {
+                "econ_mapping_revision": ("ImportedByKey",),
+                "econ_scenario": ("CreatedByKey",),
+                "econ_term": ("CreatedByKey", "SelectorKey"),
+            }.get(spec.name, ())
+            columns.extend(extra)
             if batch_id:
                 columns.append("BatchId")
             if spec.name == "scope_receipt":
                 columns.append("RowOrdinal")
             identifiers = ",".join(fields[name] for name in columns)
-            placeholders = ",".join(["%s"] * len(columns))
+            # pymssql quotes all-ASCII byte parameters as character data.
+            # Convert these three replica-only binary keys explicitly.
+            placeholders = ",".join(
+                "CONVERT(varbinary(256), %s)" if col in extra else "%s" for col in columns
+            )
             stmt = f"INSERT INTO {table} ({identifiers}) VALUES ({placeholders})"
             for ordinal, raw in enumerate(rows):
                 row, issues = canonical_row(spec, raw, ordinal)
                 if issues:
                     raise ValueError("SOURCE_ROW_INVALID", spec.name, ordinal, issues[0].column)
                 values = [row[name] for name in spec.projection]
+                if extra:
+                    values.append("synthetic-planning-actor")
+                if spec.name == "econ_term":
+                    if row["SelectorType"] != "CUSTOMER_MODEL":
+                        raise ValueError("UNSUPPORTED_REPLICA_SELECTOR")
+                    selector = row["CustomerCode"].encode("ascii")
+                    if len(selector) != row["SelectorLength"]:
+                        raise ValueError("SELECTOR_LENGTH_MISMATCH")
+                    values.append(selector.decode("ascii"))
                 if batch_id:
                     values.append(batch_id)
                 if spec.name == "scope_receipt":

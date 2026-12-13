@@ -2745,15 +2745,243 @@
     },
     "14": {
       "title": "Economics: the late-delivery penalty objective",
-      "status": "not_started",
-      "fixture_verified": false,
+      "status": "fixture_verified",
+      "fixture_verified": true,
       "live_verified": false,
-      "changed_paths": [],
-      "interfaces": [],
-      "case_results": [],
-      "commands": [],
-      "evidence": [],
-      "remaining_gaps": []
+      "changed_paths": [
+        "docs/execution/DECISIONS.md",
+        "docs/execution/PROGRESS.md",
+        "docs/execution/STATUS.json",
+        "docs/sql/01_source_web_app.md",
+        "docs/sql/02_landing_supplemental_feeds.md",
+        "docs/sql/03_focus_control.md",
+        "docs/sql/04_focus_source_runs.md",
+        "docs/sql/05_focus_snapshot_work.md",
+        "docs/sql/06_focus_snapshot_workforce.md",
+        "docs/sql/07_focus_snapshot_economics.md",
+        "docs/sql/08_focus_planning.md",
+        "docs/sql/09_focus_publication.md",
+        "docs/sql/10_focus_commitments.md",
+        "docs/sql/11_focus_observations.md",
+        "docs/sql/12_focus_performance.md",
+        "docs/sql/13_focus_analytics.md",
+        "docs/sql/14_gridiron.md",
+        "docs/sql/INDEX.md",
+        "evidence/04/migration_replay.py",
+        "evidence/14/REPORT.md",
+        "evidence/14/SHA256SUMS",
+        "evidence/14/cost-50.json",
+        "evidence/14/cost-6.json",
+        "evidence/14/fleet_costs.py",
+        "evidence/14/rate-inputs.json",
+        "evidence/14/rate_inputs.py",
+        "evidence/14/sql-1.json",
+        "evidence/14/sql-rates.json",
+        "fixtures/inputs/manufacturing_demo/econ_aircraft_mapping.json",
+        "fixtures/inputs/manufacturing_demo/econ_mapping_revision.json",
+        "fixtures/inputs/manufacturing_demo/econ_scenario.json",
+        "fixtures/inputs/manufacturing_demo/econ_term.json",
+        "focus/data/projections.py",
+        "focus/data/snapshot_builder.py",
+        "focus/duration_migration.py",
+        "focus/economics/admission.py",
+        "focus/economics/evaluator.py",
+        "focus/economics/projection.py",
+        "focus/economics/registry.py",
+        "focus/economics/repository.py",
+        "focus/economics/types.py",
+        "focus/engine/max/optimizer/comparator.py",
+        "focus/engine/max/optimizer/urgency.py",
+        "focus/migrations.py",
+        "focus/policy.py",
+        "focus/valuation/criticality.py",
+        "schema/object_allowlist.json",
+        "schema/tables/01_source_web_app.yaml",
+        "schema/tables/07_focus_snapshot_economics.yaml",
+        "schema/tables/08_focus_planning.yaml",
+        "schema/tables/09_focus_publication.yaml",
+        "sql/ddl/01_source_web_app.sql",
+        "sql/ddl/02_landing_supplemental_feeds.sql",
+        "sql/ddl/03_focus_control.sql",
+        "sql/ddl/04_focus_source_runs.sql",
+        "sql/ddl/05_focus_snapshot_work.sql",
+        "sql/ddl/06_focus_snapshot_workforce.sql",
+        "sql/ddl/07_focus_snapshot_economics.sql",
+        "sql/ddl/08_focus_planning.sql",
+        "sql/ddl/09_focus_publication.sql",
+        "sql/ddl/10_focus_commitments.sql",
+        "sql/ddl/11_focus_observations.sql",
+        "sql/ddl/12_focus_performance.sql",
+        "sql/ddl/13_focus_analytics.sql",
+        "sql/ddl/14_gridiron.sql",
+        "sql/ddl/99_deferred_foreign_keys.sql",
+        "sql/migrations/0004_economic_reasons.sql",
+        "sql/programmability/01_append_only_triggers.sql",
+        "sql/programmability/90_roles_and_grants.sql",
+        "tests/integration/test_economics_admission.py",
+        "tests/integration/test_migration_plan.py",
+        "tests/unit/test_comparator.py",
+        "tests/unit/test_criticality.py",
+        "tests/unit/test_economics_evaluator.py",
+        "tests/unit/test_economics_projection.py",
+        "tests/unit/test_economics_rate_inputs.py",
+        "tests/unit/test_economics_registry.py",
+        "tests/unit/test_economics_resolution.py",
+        "tests/unit/test_policy_registry.py",
+        "tests/unit/test_projection_rehearsal.py",
+        "tests/unit/test_urgency.py",
+        "tools/demo_economics.py",
+        "tools/generate_census_fixture.py",
+        "tools/load_source_replica.py",
+        "tools/verify_source_replica.sh"
+      ],
+      "interfaces": [
+        "build_economics, resolve_economics, EconomicsRegistry, derive_priority_weights, economics_projection",
+        "aircraft_completions, line_costs, summarize, objective_status, aircraft_criticality, report",
+        "evaluate_key, better, cost_of_delay, OpenClock, key_levels, placement_signature",
+        "migrate --version 4"
+      ],
+      "case_results": [
+        {
+          "case": "A23",
+          "expected": "Use the CS744 unload and the delivery grace rule",
+          "observed": "Changing the grading grace to five days leaves the due unchanged. The earliest station date does not set the due.",
+          "evidence": "evidence/14/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A45",
+          "expected": "Use exact costs with identical unknown sets",
+          "observed": "T12 passed with and without an additional unpriced aircraft.",
+          "evidence": "evidence/14/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A46",
+          "expected": "Preserve authority and uncertainty",
+          "observed": "All 20 shuffles gave TERM_VERSION_CONFLICT. The proxy remains ASSUMED. Cross-currency bases are unsupported.",
+          "evidence": "evidence/14/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A73",
+          "expected": "Identify each missing operator and model",
+          "observed": "QR and TK 787-10 were both listed. Six of eight rows priced, builder exit 2.",
+          "evidence": "evidence/14/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A74",
+          "expected": "Two calendar days in America/New_York",
+          "observed": "March 8, October 28 and October 30 unload dates gave March 11 04:00Z, October 31 04:00Z and November 2 05:00Z. One extra minute costs 1/1,440 of a day.",
+          "evidence": "evidence/14/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A75",
+          "expected": "Protect incumbents and compare unknown sets",
+          "observed": "Strict subset wins, swaps and losses fail. Equal sets admit an exact saving.",
+          "evidence": "evidence/14/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A76",
+          "expected": "Report cost coverage for four lines",
+          "observed": "0 known gave none with missing lines 1–4. 2 known gave partial with lines 3 and 4 missing. 4 known gave full and an empty list. Each exact message matched.",
+          "evidence": "evidence/14/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A77",
+          "expected": "Distinguish all criticality states and preserve nulls",
+          "observed": "All six states passed. Grading cannot weight by criticality.",
+          "evidence": "evidence/14/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A206",
+          "expected": "Isolate invalid input by candidate key",
+          "observed": "Malformed BA 10 rate produced ECON_ROW_INVALID with source error. All six lines remained and the other five were priced.",
+          "evidence": "evidence/14/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A211",
+          "expected": "Reproduce rate authority and exact file rows",
+          "observed": "The builder verified 94 rates for 63 operators, 12 mapped customer codes and 26 term rows.",
+          "evidence": "evidence/14/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A212",
+          "expected": "Require agreement with the active table",
+          "observed": "SQL readback verified all six pairs. 84372.0700 agreed with 84372.07. 84372.0800 failed. Missing authority returned RATE_TABLE_UNAVAILABLE and an override bypassed the proxy check.",
+          "evidence": "evidence/14/REPORT.md",
+          "pass": true
+        }
+      ],
+      "commands": [
+        {
+          "cmd": "python -m tools.generate_census_fixture --check",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/unit/test_economics*.py tests/unit/test_comparator.py tests/unit/test_urgency.py tests/unit/test_criticality.py tests/unit/test_rate_file.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/integration/test_economics_admission.py tests/unit/test_policy_registry.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python evidence/14/rate_inputs.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.14.fleet_costs",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/check_imports.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/schema_tool.py generate --check --strict",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m ruff check .",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m ruff format --check focus tests evidence/14",
+          "exit": 0
+        },
+        {
+          "cmd": "bash tools/rehearse_sql.sh 1",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short",
+          "exit": 0
+        }
+      ],
+      "evidence": [
+        "evidence/14/REPORT.md",
+        "evidence/14/SHA256SUMS",
+        "evidence/14/cost-50.json",
+        "evidence/14/cost-6.json",
+        "evidence/14/fleet_costs.py",
+        "evidence/14/rate-inputs.json",
+        "evidence/14/rate_inputs.py",
+        "evidence/14/sql-1.json",
+        "evidence/14/sql-rates.json"
+      ],
+      "remaining_gaps": [
+        "P14-12 assigns A44 / T16 economic redispatch to stage 15.",
+        "OD-06 and OD-12 require workplace source and authority evidence.",
+        "50-aircraft costs use hypothetical releases only. Full-cycle timing and publication are pending."
+      ]
     },
     "15": {
       "title": "Whole-fleet scheduler (rich MAX)",

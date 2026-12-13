@@ -202,3 +202,21 @@ def test_travel_upgrade_preserves_predecessors_and_rejects_drift(app):
     target = app / "sql/migrations/0003_travel_origin.sql"
     target.write_bytes(b"-- drift\n" + target.read_bytes())
     assert migrations.migrate(["--plan", "--version", "3"])["code"] == "MIGRATION_CHECKSUM_MISMATCH"
+
+
+def test_precise_economics_reason_widens_only_one_column_and_rejects_edits(app):
+    from focus.duration_migration import update_chain
+
+    shutil.copytree(ROOT / "sql/migrations", app / "sql/migrations")
+    first = migrations.build_baseline(app)
+    _, _, (third, before), (fourth, after) = update_chain(app, first, 4)
+    assert fourth.manifest_sha == "46fc14ade1ccefbe7ce65425edd0fc0d01b56e6bc74363e3913564cc51a201b9"
+    assert json.loads(fourth.manifest_bytes)["prior_manifest"] == third.manifest_sha
+    assert {k for k in before if after[k] != before[k]} == {"columns"}
+    key = "focus.PlanAircraftOutcome.CostUnknownReason"
+    assert {k for k in before["columns"] if after["columns"][k] != before["columns"][k]} == {key}
+    assert (before["columns"][key][3], after["columns"][key][3]) == (32, 48)
+    assert migrations.migrate(["--plan", "--version", "4"])["manifest_sha256"] == fourth.manifest_sha
+    target = app / "sql/migrations/0004_economic_reasons.sql"
+    target.write_bytes(target.read_bytes() + b"-- drift\n")
+    assert migrations.migrate(["--plan", "--version", "4"])["code"] == "MIGRATION_CHECKSUM_MISMATCH"
