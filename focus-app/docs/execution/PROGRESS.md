@@ -10,6 +10,10 @@ same day in [`BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md`](BRIEF_ADDENDUM_2026-12-04
 
 Continue in [FOCUS Ad Astra 6.3](https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3) on `main`. The [working goals](GOALS.md), [report index](../reports/README.md) and [repository guide](../../../README.md) summarize the checkpoint. The original specification and application retain their relative paths. This remains an active build.
 
+### SQL source interruption evidence · December 13
+
+Isolated source workers now checkpoint completed acquisition intervals in a private directory. A timed-out process can report the last known step without inferring admission or exposing raw worker output. The [archived SQL breakdown](../../evidence/30/dated/README.md#what-costs-time-in-acquisition) verifies 90,514 pool memberships, ten JSON batches and 26,479,962 bytes in every reduced 50-aircraft sample. Their insertion took 12.545–23.766 s. The 900 s dated SQL test already in progress uses the older benchmark runner.
+
 ### Repeated SQL trial and changing eTRAC dates · December 13
 
 [Six separately scoped SQL cycles](../../evidence/30/dated/README.md#repeat-after-optimization) at reduced volume matched all 12 decisions and 48 proofs. The dashboard now compares the timings. The second cold run regressed by 28.733 seconds while recovery and warm runs improved. A [three-shift case](../../evidence/30/dated/shift_changes.md) tests revised delivery, actual receipt, constrained repair, six publications and immutable goals. The [full dated executable](../../evidence/30/dated/50/executable.json) passed independent checks with complete inventory after 2,752.662 seconds of measured intervals. End-to-end acceptance at 214,697 jobs remains open.

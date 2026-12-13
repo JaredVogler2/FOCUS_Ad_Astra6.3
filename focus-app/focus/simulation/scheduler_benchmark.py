@@ -17,21 +17,24 @@ from focus.data.snapshot_store import Snapshots
 from focus.data.source_store import Sources
 from focus.policy import load_policy_set
 
+# A new SQL benchmark scope always starts with an unsealed cut.
+ACQUISITION_STAGES = (
+    "capture",
+    "readback",
+    "admission",
+    "snapshot",
+    "projection_rows",
+    "complete",
+    "store_snapshot",
+    "verify",
+)
+
 
 def acquisition_progress(progress):
     """Report the active stage and only the elapsed times already measured."""
     if progress is None:
         return None
-    following = {
-        "capture": "readback",
-        "readback": "admission",
-        "admission": "snapshot",
-        "snapshot": "projection_rows",
-        "projection_rows": "complete",
-        "complete": "store_snapshot",
-        "store_snapshot": "verify",
-        "verify": "promote",
-    }
+    following = dict(zip(ACQUISITION_STAGES, (*ACQUISITION_STAGES[1:], "promote"), strict=True))
 
     def observed(step, ms):
         progress(stage=following.get(step, "acquire_admit"), stages_ms={step: ms})

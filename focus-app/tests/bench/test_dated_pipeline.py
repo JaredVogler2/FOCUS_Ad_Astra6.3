@@ -46,6 +46,7 @@ def test_dated_replica_selected_once_for_all_three_isolated_samples(
         return {"master_task_list": jobs, "econ_aircraft_mapping": size, "etracs_active": len(dates)}
 
     def cycle(current, rules, stores, cut, empty, *, runtime_limit, progress, options):
+        assert progress.state["replica_released_jobs"] == jobs
         scopes.append(current.scope_key)
         return {
             "total_ms": 10,

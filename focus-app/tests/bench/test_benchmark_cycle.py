@@ -149,3 +149,77 @@ def test_cycle_recovery_proof_and_observed_time(tmp_path, monkeypatch):
         assert all(not p["violations"] and not p["required_skips"] for p in checks.values())
     for stage in ("solver", "delay_repair", "neighborhoods"):
         assert result["stages_ms"][stage] >= 0 and result["forecast_stages_ms"][stage] >= 0
+
+
+def test_source_timer_has_exact_prefix_and_private_atomic_replacement(tmp_path):
+    measured = {}
+    save = cycle._source_timer(tmp_path, measured)
+    assert cycle._interrupted_source(tmp_path, 500) == {}
+    for stage in cycle.ACQUISITION_STAGES:
+        save(stage, 50)
+        # An interrupted write cannot replace the last complete observation.
+        (tmp_path / "acquisition.writing").write_bytes(b'{"capture":')
+        assert cycle._interrupted_source(tmp_path, 500) == {
+            "last_completed_acquisition_stage": stage,
+            "acquisition_stages_ms": measured,
+        }
+    assert not cycle._interrupted_source(tmp_path, sum(measured.values()) - 1)
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        b'{"admission":1}',
+        b'{"capture":1,"admission":1}',
+        b'{"capture":true}',
+        b'{"capture":-1}',
+        b'{"capture":2,"capture":3}',
+        b'{"capture":2,"unrelated":"test"}',
+        b'{"capture":' + b" " * 1024 + b"2}",
+        b'{"capture":',
+        b"[]",
+    ],
+)
+def test_source_timer_never_exports_invalid_worker_fields(tmp_path, raw):
+    (tmp_path / "acquisition.json").write_bytes(raw)
+    assert cycle._interrupted_source(tmp_path, 100) == {}
+
+
+@pytest.mark.parametrize("timeout", [True, False])
+def test_interrupted_source_keeps_completed_intervals_without_claiming_a_plan(
+    tmp_path, monkeypatch, timeout
+):
+    from focus.simulation.benchmark_failures import Progress
+
+    cfg = load_settings({"FOCUS_ROLE": "source", "FOCUS_RUNTIME_DIR": str(tmp_path / "root")})
+    cfg = replace(cfg, scope_key=cfg.scope_key + ":0")
+    progress = Progress(tmp_path / "progress.json")
+
+    def interrupted(store, role, payload, seconds, home, observe):
+        assert role == "source"
+        cycle._source_timer(home, {})("capture", 0)
+        observe(64)
+        if timeout:
+            raise ValueError("BENCHMARK_TIMEOUT")
+        return {"error": "ACQUISITION_REJECTED", "peak_rss_mb": 64}
+
+    monkeypatch.setattr(cycle, "_call", interrupted)
+    with pytest.raises(ValueError, match="BENCHMARK_TIMEOUT" if timeout else "ACQUISITION_REJECTED"):
+        cycle.execute(
+            cfg,
+            build_services(cfg).policies,
+            _stores(cfg),
+            FIXTURE_CLOCK.now(),
+            (),
+            runtime_limit=60,
+            progress=progress,
+            options={"sample": 0, "size": 50, "max_moves": 0, "solver": "off", "budget_seconds": None},
+        )
+    state = progress.read()
+    assert state["stage"] == "acquire_admit"
+    assert state["peak_rss_mb"]["source"] == 64
+    assert state["last_completed_acquisition_stage"] == "capture"
+    assert state["acquisition_stages_ms"] == {"capture": 0}
+    assert "decision_digest" not in state and "fleet_counts" not in state
+    if timeout:
+        assert "stages_ms" not in state

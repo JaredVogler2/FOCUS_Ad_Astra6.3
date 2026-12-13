@@ -173,6 +173,21 @@ def check_display():
                 sample["timings"][f"schedule_{purpose}"]["wall_ms"]
                 for purpose in ("executable", "forecast")
             )
+            if report["fleet"] == "dated-demo_50":
+                storage = sample["acquisition_stages_ms"]["store_snapshot"]
+                (pool,) = (
+                    entry
+                    for entry in report["table_inserts"]
+                    if entry["sample"] == sample["sample"]
+                    and entry["table"] == "focus.SnapshotPoolMember"
+                )
+                assert pool["step"] == "acquire_admit" and pool["rows"] == 90514
+                assert pool["batches"] == 10 and pool["json_bytes"] == 26479962
+                assert pool["elapsed_ns"] // 1_000_000 <= storage
+                print(
+                    f"Snapshot storage {storage / 1000:.3f} s including "
+                    f"{pool['rows']:,} pool members in {pool['elapsed_ns'] / 1e9:.3f} s"
+                )
             print(
                 f"{report['fleet']} at {report['commit'][:7]} "
                 f"{report['fleet_counts']['all_jobs']:,} jobs ({label}) "

@@ -30,6 +30,7 @@ from focus.simulation.benchmark_receipts import (
     experiment,
     provenance,
 )
+from focus.simulation.scheduler_benchmark import ACQUISITION_STAGES
 from focus.validation.plan import ARTIFACT_CHECKS, REQUIRED_CHECKS
 from focus.web.api import command_budget_allowed
 
@@ -293,20 +294,7 @@ def _check_timing(sample):
 def _check_acquisition(sample, budgets):
     """Keep the observed SQL lease clock distinct from synthetic elapsed time."""
     stages = sample["acquisition_stages_ms"]
-    _require(
-        {
-            "capture",
-            "readback",
-            "admission",
-            "snapshot",
-            "projection_rows",
-            "complete",
-            "store_snapshot",
-            "verify",
-        }
-        <= stages.keys()
-        and all(_integer(n) for n in stages.values())
-    )
+    _require(set(ACQUISITION_STAGES) <= stages.keys() and all(_integer(n) for n in stages.values()))
     basis = sample["clock_basis"]
     window = sample["window"]
     cut = datetime.fromisoformat(window["data_cut_utc"])

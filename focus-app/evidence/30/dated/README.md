@@ -75,6 +75,12 @@ The second build included the [crew search](../solve_next/README.md), [projectio
 python -m evidence.30.dated.sql_audit evidence/30/dated/pipeline/50/python.json evidence/30/dated/pipeline-repeat/50/python.json
 ```
 
+### What costs time in acquisition
+
+In the second trial, snapshot storage used **59.373, 39.003 and 38.126 seconds** inside acquisition. Its largest individual insert was the roster pool table in each sample. The writer assembled and submitted 90,514 rows in ten bounded JSON batches (26,479,962 bytes before driver quoting), taking **21.526, 13.143 and 12.545 seconds**. These figures include encoding, type checks and database calls. They are already part of storage time. [Recalculate](../check_performance.py) from the archived receipts. Job count alone is a poor estimate of roster size.
+
+If the disposable SQL source process is interrupted, the [benchmark runner](../../../tools/benchmark_cycle.py) now keeps its last completed acquisition step and measured intervals under `progress`. A private file is replaced after each step and removed with the worker directory. The parent accepts only nonnegative integer durations for consecutive known steps within observed elapsed time. `replica_released_jobs` describes the verified upstream test population. It cannot certify admission. An interrupted measurement has no valid plan, cost, release authorization or timing credit. This diagnostic is available on subsequent runs.
+
 ## Published one-aircraft control
 
 The [SQL Server 2022 run](pipeline/1/python.md) at `a377947` loaded a synthetic source replica, queried the visible inventory and completed three cycles from a clean checkout. Each used a separate scope. A restricted reader verified anonymous denial, manager access and the rendered line, due date, forecast finish and amount in Chromium. These clocks start at the earlier of first pull and cutoff and end when the authorized display is verified. Database installation and loading the upstream test replica happen before the cut. The clock maps elapsed time onto the simulated shift.

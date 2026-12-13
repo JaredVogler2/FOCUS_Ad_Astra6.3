@@ -33,6 +33,7 @@ from focus.runtime import Services
 from focus.simulation.benchmark import _child
 from focus.simulation.benchmark_failures import error_code
 from focus.simulation.benchmark_receipts import PURPOSES, peak_rss_mb
+from focus.simulation.scheduler_benchmark import ACQUISITION_STAGES
 from focus.validation.plan import ARTIFACT_CHECKS, REQUIRED_CHECKS, VALIDATOR_VERSION
 from tools.benchmark_replica import _ROLE_NAMES
 
@@ -324,6 +325,40 @@ def _audit(flow, counts):
     }
 
 
+def _source_timer(home: Path, measured: dict):
+    """Checkpoint only completed durations inside this worker’s private directory."""
+    path = home / "acquisition.json"
+
+    def save(step, milliseconds):
+        measured[step] = milliseconds
+        temp = path.with_suffix(".writing")
+        temp.write_bytes(canonical_bytes(measured))
+        temp.replace(path)
+
+    return save
+
+
+def _interrupted_source(home: Path, elapsed_ms: int) -> dict:
+    """Recover only a bounded prefix of known counters, never raw worker output."""
+    path = home / "acquisition.json"
+    try:
+        with path.open("rb") as fp:
+            raw = fp.read(1025)
+        if len(raw) > 1024:
+            return {}
+        data = strict_loads(raw)
+    except (OSError, ValueError, RecursionError):
+        return {}
+    if type(data) is not dict or not data:
+        return {}
+    prefix = ACQUISITION_STAGES[: len(data)]
+    if data.keys() != set(prefix) or any(type(v) is not int or v < 0 for v in data.values()):
+        return {}
+    if sum(data.values()) > elapsed_ms:
+        return {}
+    return {"acquisition_stages_ms": data, "last_completed_acquisition_stage": prefix[-1]}
+
+
 def _work(services, params):
     cfg = services.settings
     step = params["step"]
@@ -369,7 +404,9 @@ def _work(services, params):
         services,
         request,
         checkpoint=_interrupt if params.get("interrupt") else None,
-        acquisition_observer=measured.__setitem__ if step == "acquire_admit" else None,
+        acquisition_observer=(
+            _source_timer(cfg.runtime_dir, measured) if step == "acquire_admit" and not replay else None
+        ),
     )
     if step == "audit":
         return _audit(flow, params["fleet_counts"])
@@ -551,7 +588,14 @@ def execute(cfg, policies, stores, cutoff, certified_empty_names, *, runtime_lim
                         progress(stage=label, elapsed_ms=elapsed(), peak_rss_mb=peaks)
 
             timeout = None if runtime_limit is None else runtime_limit - (start - started) / 1e9
-            out = _call(stores[role], role, payload, timeout, home, observe)
+            try:
+                out = _call(stores[role], role, payload, timeout, home, observe)
+            except ValueError:
+                if progress:
+                    now = elapsed()
+                    detail = _interrupted_source(home, now) if label == "acquire_admit" else {}
+                    progress(stage=label, elapsed_ms=now, **detail)
+                raise
             rss = out["peak_rss_mb"]
             peaks[name] = max(peaks.get(name, 0), rss)
             timings[label] = {
@@ -567,6 +611,8 @@ def execute(cfg, policies, stores, cutoff, certified_empty_names, *, runtime_lim
                     peak_rss_mb=peaks,
                     stages_ms={label: timings[label]["wall_ms"]},
                 )
+            if "error" in out and progress and label == "acquire_admit":
+                progress(elapsed_ms=elapsed(), **_interrupted_source(home, elapsed()))
             _require("error" not in out, out.get("error"))
             if out["inserts"]:
                 inserts[label] = out["inserts"]

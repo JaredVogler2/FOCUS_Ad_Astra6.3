@@ -54,6 +54,7 @@ def measure(options):
                 sample=sample,
                 setup_ms=setup_ms,
                 completed_samples=completed,
+                **({"replica_released_jobs": release["visible_jobs"]} if release else {}),
             )
             current = sample_config(cfg, sample)
             params = {k: options[k] for k in ("size", "solver", "max_moves", "budget_seconds")}

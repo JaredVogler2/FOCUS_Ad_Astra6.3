@@ -288,6 +288,8 @@ For the [3,040-job end-to-end test](evidence/30/dated/README.md#published-50-air
 
 The [second SQL trial](evidence/30/dated/README.md#repeat-after-optimization) used a fresh database and the same inventory after changes to crew search, projection and signing. Cold, recovered and repeat displays took **316.949, 262.425 and 265.120 seconds**. Scheduling used 16.7%–20.7% of elapsed time. Both trials matched the file study across all 12 decisions. Use the comparison below to check timings and frozen counts. The [three-shift integration case](evidence/30/dated/shift_changes.md) also demonstrates how the same on-time work can retain an older, late forecast after repair.
 
+The [SQL timing breakdown](evidence/30/dated/README.md#what-costs-time-in-acquisition) covers all six samples. The benchmark now keeps completed source timings if a worker times out before returning its receipt. Only the completed, independently checked plan can count toward a successful run.
+
 ### Check the recorded results locally
 
 After [installing the project](#install-from-this-directory), use the activated CPython 3.12 environment in `focus-app/`. These checks read only synthetic evidence. They require no database, Rust build, browser or workplace credentials.

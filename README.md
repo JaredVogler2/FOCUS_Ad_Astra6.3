@@ -83,6 +83,8 @@ In the [released-work SQL runs](focus-app/evidence/30/staggered/README.md#how-mu
 
 **When a part arrives early**, the executable can release work that was previously blocked. In the [three-shift test](focus-app/evidence/30/dated/shift_changes.md), repair preserved a feasible accepted forecast slot. Its projected $83,388.35 in penalties was avoidable. A separate full solve found an on-time finish. Frozen performance goals stayed intact.
 
+**Why inputs merit attention.** In the second cold SQL run, storing the snapshot used 59.373 of 99.686 acquisition seconds. Inside storage, writing [90,514 roster pool memberships](focus-app/evidence/30/dated/README.md#what-costs-time-in-acquisition) took 21.526 s. That workload exists even with only 3,040 jobs. In a [separate SQL transport test](focus-app/evidence/04/PERSISTENCE.md), sharing the snapshot ID and compressing JSON reduced the transfer to 433.83 MB from 1,202.54 MB. Total time rose from 350.37 to 351.87 s. Smaller transfers alone did not shorten the run.
+
 ### Where the full fleet spent time
 
 Both file-backed runs passed independent executable validation with zero violations and zero required checks skipped. The four intervals below are consecutive and exclude synthetic source generation. The last row is elapsed time from first pull. Neither run measured signing, publication or display.

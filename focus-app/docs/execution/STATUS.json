@@ -7994,6 +7994,20 @@
           "observed": "125 focused tests and 98 browser layout checks passed.",
           "evidence": "docs/execution/dashboard/timing.png",
           "pass": true
+        },
+        {
+          "case": "A70 interrupted SQL source",
+          "expected": "Keep only known durations on timeout or worker rejection.",
+          "observed": "Malformed and nonconsecutive counters rejected. Both interruption paths recorded only the completed prefix. 62 tests passed, one SQL test rerun separately against the repeat receipt.",
+          "evidence": "tests/bench/test_benchmark_cycle.py",
+          "pass": true
+        },
+        {
+          "case": "SQL roster insert",
+          "expected": "Check rows, bytes and times in both dated SQL trials.",
+          "observed": "90,514 rows per sample. Insert took 12.545–23.766 seconds including binding. Shared machine.",
+          "evidence": "evidence/30/dated/README.md#what-costs-time-in-acquisition",
+          "pass": true
         }
       ],
       "commands": [
@@ -8531,6 +8545,30 @@
         },
         {
           "cmd": "python tools/check_imports.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short tests/bench/{test_benchmark_cycle,test_dated_pipeline,test_pipeline_suite,test_receipt_schema,test_dated}.py (initial circular import, corrected)",
+          "exit": 4
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short tests/bench/{test_benchmark_cycle,test_dated_pipeline,test_pipeline_suite,test_receipt_schema,test_dated}.py",
+          "exit": 0
+        },
+        {
+          "cmd": "FOCUS_SQL_BENCHMARK_RECEIPT=evidence/30/dated/pipeline-repeat/50/python.json python -m pytest -q tests/bench/test_pipeline_suite.py::test_window_measured_to_finalize",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/check_imports.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.30.check_performance",
+          "exit": 0
+        },
+        {
+          "cmd": "ruff check tools/benchmark_cycle.py tests/bench focus/simulation",
           "exit": 0
         }
       ],
