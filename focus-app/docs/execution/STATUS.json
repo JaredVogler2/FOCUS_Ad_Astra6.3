@@ -5068,7 +5068,9 @@
         "evidence/22/ownership/assignments.json",
         "evidence/22/ownership/receipt.json",
         "evidence/22/ownership/replay.py",
-        "evidence/22/ownership/test_ownership.py"
+        "evidence/22/ownership/test_ownership.py",
+        "tests/unit/test_projection_rehearsal.py",
+        "evidence/22/sql-1.json"
       ],
       "interfaces": [
         "focus.cli evaluate, performance-ledger and performance-details with scoped synthetic services",
@@ -5229,6 +5231,14 @@
         {
           "cmd": "python -m evidence.22.long_range.proof",
           "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.04.rehearse --sql --aircraft 1 --compact --profile",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/unit/test_projection_rehearsal.py",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -5256,7 +5266,8 @@
         "evidence/22/ownership/assignments.json",
         "evidence/22/ownership/receipt.json",
         "evidence/22/ownership/replay.py",
-        "evidence/22/ownership/test_ownership.py"
+        "evidence/22/ownership/test_ownership.py",
+        "evidence/22/sql-1.json"
       ],
       "remaining_gaps": [
         "Official grading remains blocked on OD-16. Candidate formulas remain read-only under OD-21.",
