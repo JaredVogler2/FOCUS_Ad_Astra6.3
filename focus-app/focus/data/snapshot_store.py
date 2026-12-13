@@ -18,7 +18,7 @@ from typing import TYPE_CHECKING, Any, Protocol
 
 from focus.codec import canonical_bytes, canonical_chunks, require_hashes, strict_loads
 from focus.contracts.runs import SourceRun
-from focus.data import dense_snapshot, fixture_gzip, projections
+from focus.data import dense_snapshot, fixture_gzip, projections, snapshot_progress
 from focus.data.fixture_store import FixtureStore
 from focus.data.payloads import Payload, decode_gzip
 from focus.data.plan_store import Plans, Projection
@@ -243,7 +243,9 @@ class Snapshots(Plans):
         if len(snapshot.payload.raw) > self.limit:
             raise SqlError("PAYLOAD_TOO_LARGE")
         sources = Sources(self.store)
+        snapshot_progress.phase("seal")
         seal = _seal(sources, snapshot.source_run_id)
+        snapshot_progress.phase("validate")
         _validate(snapshot, seal, manifest.sha256)
         fields = {
             "SourceRunId": snapshot.source_run_id,
@@ -290,6 +292,7 @@ class Snapshots(Plans):
                 if index.setdefault("snapshots", {}).setdefault(sid, row) != row:
                     raise SqlError(_REBUILD)
         else:
+            snapshot_progress.phase("locked_read")
             with store.transaction() as cur:
                 prior = self._sql_read(cur, sid, lock=True)
                 if prior:
@@ -298,8 +301,16 @@ class Snapshots(Plans):
                     projections.verify_projections(rows, sid, manifest)
                     projections.verify_projections(cur, sid, manifest, store.catalog)
                 else:
-                    self._sql_insert(cur, sid, fields, seal.content_sha, snapshot.payload.payload_gzip)
+                    snapshot_progress.phase("gzip")
+                    compressed = snapshot.payload.payload_gzip
+                    snapshot_progress.phase("upload")
+                    self._sql_insert(cur, sid, fields, seal.content_sha, compressed)
+                    del compressed
+                    snapshot_progress.phase("manifest")
                     projections.write_projections(cur, sid, rows, manifest, store.catalog)
+                    snapshot_progress.phase("commit")
+            if not prior:
+                snapshot_progress.phase("stored")
         return sid
 
     def _sql_insert(
@@ -314,6 +325,7 @@ class Snapshots(Plans):
         params = ",".join(["%s"] * len(values))
         if len(compressed) <= _SQL_CHUNK_BYTES:
             cur.execute(f"{insert} VALUES ({params},%s)", (*values, bytearray(compressed)))
+            snapshot_progress.uploaded(len(compressed))
             return
 
         # pymssql quotes each bytearray as 0x + two hex digits per byte. Bound
@@ -328,6 +340,7 @@ class Snapshots(Plans):
                     "UPDATE #SnapshotGzip SET PayloadGzip.WRITE(%s,NULL,0)",
                     (bytearray(view[start : start + _SQL_CHUNK_BYTES]),),
                 )
+                snapshot_progress.uploaded(min(len(view), start + _SQL_CHUNK_BYTES))
         # Verify the transport separately from the sealed, uncompressed ContentSha.
         cur.execute(
             "SELECT DATALENGTH(PayloadGzip),HASHBYTES('SHA2_256',PayloadGzip) FROM #SnapshotGzip"

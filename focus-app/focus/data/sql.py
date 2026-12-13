@@ -20,6 +20,7 @@ from time import perf_counter_ns
 from typing import Any
 from uuid import UUID
 
+from focus.data import snapshot_progress
 from focus.data.catalog import Column, SqlCatalog
 from focus.data.connection import SqlConnectionFactory, SqlError, retry_sql, sql_error
 from focus.data.payloads import decode_payload, encode_payload, verify_readback
@@ -333,6 +334,7 @@ def bulk_insert(
     statement = _insert_statement(catalog.resolve(target), fields, shared=shared, compressed=compressed)
     formatters = [(c.name, c.nullable, _converter(c)) for c in (fields[1:] if shared else fields)]
     encode = json.JSONEncoder(ensure_ascii=True, allow_nan=False, separators=(",", ":")).encode
+    report = snapshot_progress.table_observer(target)
     count = batches = total = 0
     pending = []
     used = 2
@@ -347,12 +349,15 @@ def bulk_insert(
         if compressed:
             payload = gzip.compress(payload.encode("ascii"), compresslevel=1, mtime=0)
         params = (common_id, payload) if shared else (payload,)
+        start = perf_counter_ns() if report else None
         result = _execute(cursor, statement, params)
         if not result or result[0] != len(pending):
             raise SqlError("INSERT_COUNT_MISMATCH")
         count += len(pending)
         batches += 1
         total += used
+        if report:
+            report(count, batches, total, perf_counter_ns() - start)
         pending.clear()
         used = 2
 

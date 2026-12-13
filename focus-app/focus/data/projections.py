@@ -22,6 +22,7 @@ from uuid import UUID
 
 from focus import frame_kernel
 from focus.codec import _plain, canonical_bytes, content_sha256, encode_plain, require_hashes
+from focus.data import snapshot_progress
 from focus.data.fixture_pages import SnapshotPages
 from focus.data.sql import SqlCatalog, SqlError, _converter, _ScalarRows, bulk_insert
 from focus.data.work_projection import (
@@ -795,6 +796,7 @@ def write_projections(cursor, snapshot_id, rows, manifest, catalog=None):
     require_id(snapshot_id, "SNP")
     if projection_manifest(rows) != manifest:
         raise SqlError(_MISMATCH)
+    snapshot_progress.phase("projections")
     for table in _keys():
         if table in rows:
             block = bulk_insert(

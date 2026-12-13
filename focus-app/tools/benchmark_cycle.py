@@ -19,7 +19,7 @@ from time import perf_counter_ns
 
 from focus.codec import canonical_bytes, content_sha256, strict_loads
 from focus.config import load_settings
-from focus.data import publication_store
+from focus.data import publication_store, snapshot_progress
 from focus.data.goal_history import finalized_goals
 from focus.data.registry import REGISTRY
 from focus.data.runtime_store import Pipelines, RuntimeRepositories
@@ -30,6 +30,7 @@ from focus.pipeline_source import create_request
 from focus.pipeline_status import _engineering, index_receipts
 from focus.policy import load_policy_set
 from focus.runtime import Services
+from focus.simulation import snapshot_timing
 from focus.simulation.benchmark import _child
 from focus.simulation.benchmark_failures import error_code
 from focus.simulation.benchmark_receipts import PURPOSES, peak_rss_mb
@@ -356,7 +357,11 @@ def _interrupted_source(home: Path, elapsed_ms: int) -> dict:
         return {}
     if sum(data.values()) > elapsed_ms:
         return {}
-    return {"acquisition_stages_ms": data, "last_completed_acquisition_stage": prefix[-1]}
+    return {
+        "acquisition_stages_ms": data,
+        "last_completed_acquisition_stage": prefix[-1],
+        **snapshot_timing.read(home, data, elapsed_ms),
+    }
 
 
 def _work(services, params):
@@ -465,7 +470,11 @@ def _worker(params):
     clock = _Clock(datetime.fromisoformat(params["cutoff"]), params["start"])
     services = Services(cfg, clock, RuntimeRepositories(store), policies)
     with observe_bulk_inserts() as inserts:
-        data = _work(services, params)
+        if params["step"] == "acquire_admit" and not params.get("replay"):
+            with snapshot_progress.observe(snapshot_timing.StorageTimer(cfg.runtime_dir)):
+                data = _work(services, params)
+        else:
+            data = _work(services, params)
     if params.get("interrupt") or params.get("replay"):
         _require(not inserts, "UNEXPECTED_RESUBMISSION_INSERT")
     return data, inserts
@@ -611,8 +620,13 @@ def execute(cfg, policies, stores, cutoff, certified_empty_names, *, runtime_lim
                     peak_rss_mb=peaks,
                     stages_ms={label: timings[label]["wall_ms"]},
                 )
-            if "error" in out and progress and label == "acquire_admit":
-                progress(elapsed_ms=elapsed(), **_interrupted_source(home, elapsed()))
+            if label == "acquire_admit":
+                now = elapsed()
+                detail = _interrupted_source(home, now)
+                if progress:
+                    progress(elapsed_ms=now, **detail)
+                if "error" not in out and "snapshot_storage" in detail:
+                    out["data"]["snapshot_storage"] = detail["snapshot_storage"]
             _require("error" not in out, out.get("error"))
             if out["inserts"]:
                 inserts[label] = out["inserts"]

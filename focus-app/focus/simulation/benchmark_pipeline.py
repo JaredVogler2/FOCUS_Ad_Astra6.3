@@ -19,6 +19,7 @@ from focus.native import resolve_engine
 from focus.orchestration import PLAN_STEPS
 from focus.pipeline_status import step_budgets
 from focus.policy import load_policy_set
+from focus.simulation import snapshot_timing
 from focus.simulation.benchmark_failures import config
 from focus.simulation.benchmark_receipts import (
     PURPOSES,
@@ -502,6 +503,14 @@ def _check_inserts(sample):
             )
             batches[row["table"]] = batches.get(row["table"], 0) + rows
     snapshot = by_step["acquire_admit"]
+    if "snapshot_storage" in sample:
+        _require(
+            snapshot_timing.valid(
+                sample["snapshot_storage"],
+                sample["acquisition_stages_ms"]["store_snapshot"],
+                sample["table_inserts"]["acquire_admit"],
+            )
+        )
     for table, metric in (
         ("Aircraft", "aircraft"),
         ("Job", "all_jobs"),
