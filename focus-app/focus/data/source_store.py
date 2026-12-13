@@ -21,6 +21,7 @@ from focus.codec import Record, canonical_bytes, decode_canonical, strict_loads
 from focus.contracts.runs import SourceDataset, SourceRun
 from focus.data.fixture_store import FixtureStore
 from focus.data.payloads import PayloadError, decode_gzip
+from focus.data.sourcetime import parse_datetime
 from focus.data.sql import SqlError, bulk_insert
 from focus.data.sql_store import SqlStore, require_exact_scope
 from focus.ids import require_id
@@ -133,7 +134,7 @@ def _sql_stamp(value: datetime) -> str:
 
 
 def _instant(value: datetime) -> datetime:
-    return value.replace(tzinfo=UTC)
+    return parse_datetime(value).replace(tzinfo=UTC)
 
 
 def _json(value: object) -> Any:

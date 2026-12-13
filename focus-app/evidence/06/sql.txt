@@ -1,0 +1,17 @@
+== test 01_source_runs_test.sql
+== test 02_publication_test.sql
+== test 03_commitments_outbox_test.sql
+== test 04_grants_test.sql
+== test 05_snapshot_work_test.sql
+== test 06_snapshot_work_milestones_test.sql
+== test 07_eligibility_test.sql
+== test 08_landing_economics_test.sql
+== test 09_observations_scoring_test.sql
+== test 10_gridiron_test.sql
+== test 11_duration_parity_test.sql
+== test 12_economics_rate_table_test.sql
+== test 20_snapshot_projection_test.sql
+PASS A07 snapshot, projection counts, sealed inputs and forward-only source head
+147 passed in 13.84s
+27 passed in 9.99s
+{"command":"source-discover","contracts_sha":"7b23706c22a052389dc26e6245e20d760d695530702e9a8d6a379b79fc69dc1e","discovery_run_id":"DSC-8568ffdbc56dde56633312207750df110969fa50cddba6f7c6b7fdcb236e9b7a","findings":[],"objects":52,"outcome":"MATCH","recorded":true,"schema_version":1,"status":"ok"}

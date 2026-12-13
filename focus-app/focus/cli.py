@@ -15,12 +15,16 @@ COMMANDS: dict[str, str] = {
     "policy": "focus.commands:policy",
     "migrate": "focus.migrations:migrate",
     "source-discover": "focus.data.source_cli:source_discover",
+    "acquire": "focus.data.acquire_cli:acquire",
+    "rates": "focus.economics.rates_cli:rates",
     "census": "focus.data.source_cli:census",
     "preflight": "focus.commands:preflight",
 }
 _EXIT = {
     "ok": 0,
     "completed": 0,
+    "COMPLETE": 0,
+    "REJECTED": 1,
     "served": 0,
     "error": 1,
     "blocked": 1,

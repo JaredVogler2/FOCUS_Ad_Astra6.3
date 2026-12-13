@@ -1,0 +1,128 @@
+{
+  "scenario": "tests/unit/test_scope.py::test_census_375k_plus_rows_preserves_full_fleet",
+  "runtime": "CPython 3.12.14 Linux x86_64",
+  "command": "python -m evidence.06.census_memory --pairs 2",
+  "method": "Fresh processes, sequential alternating pairs, fixed hash seed 0. Linux VmRSS for live memory and getrusage ru_maxrss for process peaks. Medians include interpreter, imports and policy.",
+  "workload": "50 lines with 7,501 rows each. Equal field names are already shared. Baseline decodes team and status and formats SOI per row. Reuse passes every field value through one bounded TextPool retained through verification.",
+  "limits": "Four projected fields with deliberately high repetition. No SQL, compression, full-width rows, solver or publication. Savings depend on text cardinality, allocator and interpreter. Durations are descriptive only.",
+  "columns": [
+    "LINE_NUMBER",
+    "SHOP_ORDER_IDENTIFIER",
+    "SHOP_ORDER_STATUS",
+    "TEAM"
+  ],
+  "identical_in_all_workers": {
+    "aircraft": 50,
+    "rows": 375050,
+    "indexed_jobs": 375050,
+    "counts": {
+      "VERIFIED_COMPLETE": 150000,
+      "ADMITTED": 225050
+    },
+    "row_jsonl_sha256": "e165f6f529f136985610a7e88c088764a42c1f74c87d3d0a7f6cee4061fc8839",
+    "ordered_job_ids_sha256": "107b985e841658a33ba7259e4bee84117cde439e1478c3a1271de77027547ecb",
+    "ordered_dispositions_sha256": "332c2f15f68b05fccfa9394b4caaa37f8600c12dc824c90141e551e40af65925"
+  },
+  "medians": {
+    "rows_retained": {
+      "independent_mib": 151.34,
+      "reuse_mib": 89.38,
+      "saved_mib": 61.95,
+      "saved_percent": 40.94
+    },
+    "census_retained": {
+      "independent_mib": 446.73,
+      "reuse_mib": 391.51,
+      "saved_mib": 55.22,
+      "saved_percent": 12.36
+    },
+    "peak_through_reconciliation": {
+      "independent_mib": 462.57,
+      "reuse_mib": 407.36,
+      "saved_mib": 55.21,
+      "saved_percent": 11.94
+    }
+  },
+  "samples": [
+    {
+      "variant": "independent",
+      "pool_entries": 0,
+      "pool_max_entries": 8192,
+      "pool_max_chars": 64,
+      "rss_bytes": {
+        "before_rows": 17608704,
+        "rows_retained": 158687232,
+        "census_retained": 468430848,
+        "peak_through_index": 468213760,
+        "peak_through_reconciliation": 484990976,
+        "peak_through_verification": 484990976
+      },
+      "elapsed_ms": {
+        "materialize": 541,
+        "row_hash": 1472,
+        "build_census": 4963,
+        "reconcile": 333
+      }
+    },
+    {
+      "variant": "reuse",
+      "pool_entries": 7504,
+      "pool_max_entries": 8192,
+      "pool_max_chars": 64,
+      "rss_bytes": {
+        "before_rows": 17612800,
+        "rows_retained": 93728768,
+        "census_retained": 410529792,
+        "peak_through_index": 410345472,
+        "peak_through_reconciliation": 427122688,
+        "peak_through_verification": 427122688
+      },
+      "elapsed_ms": {
+        "materialize": 364,
+        "row_hash": 1463,
+        "build_census": 4964,
+        "reconcile": 293
+      }
+    },
+    {
+      "variant": "reuse",
+      "pool_entries": 7504,
+      "pool_max_entries": 8192,
+      "pool_max_chars": 64,
+      "rss_bytes": {
+        "before_rows": 17608704,
+        "rows_retained": 93724672,
+        "census_retained": 410525696,
+        "peak_through_index": 410386432,
+        "peak_through_reconciliation": 427163648,
+        "peak_through_verification": 427163648
+      },
+      "elapsed_ms": {
+        "materialize": 425,
+        "row_hash": 1456,
+        "build_census": 5512,
+        "reconcile": 318
+      }
+    },
+    {
+      "variant": "independent",
+      "pool_entries": 0,
+      "pool_max_entries": 8192,
+      "pool_max_chars": 64,
+      "rss_bytes": {
+        "before_rows": 17608704,
+        "rows_retained": 158687232,
+        "census_retained": 468430848,
+        "peak_through_index": 468303872,
+        "peak_through_reconciliation": 485081088,
+        "peak_through_verification": 485081088
+      },
+      "elapsed_ms": {
+        "materialize": 252,
+        "row_hash": 1519,
+        "build_census": 5853,
+        "reconcile": 381
+      }
+    }
+  ]
+}

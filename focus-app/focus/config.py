@@ -236,12 +236,14 @@ def _object(value: str, name: str) -> dict[str, Any]:
     return result
 
 
-def _zones(raw: str) -> Mapping[str, str]:
+def _zones(raw: str, *, defer_zone_check: bool = False) -> Mapping[str, str]:
     name = "FOCUS_SOURCE_TIMEZONE_MAP_JSON"
     zones = _object(raw, name)
     for dataset, zone in zones.items():
         if not dataset.strip() or not isinstance(zone, str):
             raise SettingsError("BAD_CHOICE", name)
+        if defer_zone_check:
+            continue
         try:
             ZoneInfo(zone)
         except (ValueError, ZoneInfoNotFoundError, OSError):
@@ -353,7 +355,9 @@ def _ephemeral_secret() -> Secret:
     return Secret(secrets.token_hex(32))
 
 
-def load_settings(environ: Mapping[str, str] | None = None) -> Settings:
+def load_settings(
+    environ: Mapping[str, str] | None = None, *, defer_zone_check: bool = False
+) -> Settings:
     """Parse a single snapshot. Passing an empty mapping fully isolates fixture tests."""
     source = os.environ if environ is None else environ
     platform = detect_platform(source)
@@ -524,7 +528,8 @@ def load_settings(environ: Mapping[str, str] | None = None) -> Settings:
         sql_read_timeout_seconds=integer("SQL_READ_TIMEOUT_SECONDS", 60, 1, 3600),
         sql_placement=choice("SQL_PLACEMENT", "schemas", ("schemas", "webapp_prefix")),
         source_timezone_map_json=_zones(
-            raw.get("SOURCE_TIMEZONE_MAP_JSON", "{}" if fixture else '{"*":"UTC"}')
+            raw.get("SOURCE_TIMEZONE_MAP_JSON", "{}" if fixture else '{"*":"UTC"}'),
+            defer_zone_check=defer_zone_check,
         ),
         worker_budget_seconds=integer("WORKER_BUDGET_SECONDS", 0, 1)
         if "WORKER_BUDGET_SECONDS" in raw

@@ -18,6 +18,16 @@ python -m focus.cli census --dry-run --mode fixture --scenario manufacturing_dem
 
 Expect six aircraft, 19 jobs and one completed predecessor. [Source and census verification](evidence/05/REPORT.md) explains how to reproduce the SQL and JSON comparison.
 
+## Save and replay a synthetic input cut
+
+Run the same command twice. With the default fixture configuration, the first invocation stores an input snapshot on disk. The second reuses its identity without reading new data.
+
+```sh
+FOCUS_ROLE=source python -m focus.cli acquire --mode fixture --scenario manufacturing_demo --cutoff 2026-10-26T10:00:00Z --idempotency-key gate-06
+```
+
+[Input recovery and rate verification](evidence/06/REPORT.md) lists the current readiness gaps. [Memory and compression measurements](evidence/06/COMPRESSION.md) compare exact string sharing, SQL Server ROW compression and PAGE compression.
+
 ## Install from this directory
 
 Use CPython 3.12. On Linux or macOS run

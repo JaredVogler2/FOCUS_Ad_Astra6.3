@@ -2,7 +2,7 @@
 
 The first release should let a planner trace every open job from its source to a feasible crew and time, or to a documented reason it could not be placed. The same release must show the delivery consequence for the entire fleet, freeze the decision at shift start and explain later deviations.
 
-**Current evidence.** A [limited SQL and assignment trial](../../evidence/04/ASSIGNMENTS.md) exercises one remaining job per aircraft. The [stage 05 census](../../evidence/05/REPORT.md) verifies the input inventory. See [current stage status](STATUS.json). The three demonstration cases are separate from production scheduling. The existing [ordered build plan](BUILD_PLAN.md) controls completion of each stage. Use the checks below to decide when the capability is ready to show a planner.
+**Current evidence.** A [limited SQL and assignment trial](../../evidence/04/ASSIGNMENTS.md) exercises one remaining job per aircraft. The [stage 05 census](../../evidence/05/REPORT.md) verifies the input inventory. [Stage 06](../../evidence/06/REPORT.md) verifies freezing and recovering those inputs, with eight recorded readiness gaps. See [current stage status](STATUS.json). The three demonstration cases are separate from production scheduling. The existing [ordered build plan](BUILD_PLAN.md) controls completion of each stage. Use the checks below to decide when the capability is ready to show a planner.
 
 ## Implementation sequence
 

@@ -26,6 +26,31 @@ class SourceValueError(ValueError):
         super().__init__(code)
 
 
+class TextPool:
+    """Reuse exact short strings during one dataset read, including repeated keys.
+
+    Limit dictionary growth on high-cardinality data. Once full, existing
+    matches still share storage and all other values pass through unchanged.
+    """
+
+    __slots__ = ("_strings",)
+    MAX_ENTRIES = 8192
+    MAX_CHARS = 64
+
+    def __init__(self) -> None:
+        self._strings: dict[str, str] = {}
+
+    def __len__(self) -> int:
+        return len(self._strings)
+
+    def share[T](self, value: T) -> T:
+        if type(value) is not str or len(value) > self.MAX_CHARS:
+            return value
+        if len(self._strings) >= self.MAX_ENTRIES:
+            return self._strings.get(value, value)
+        return self._strings.setdefault(value, value)
+
+
 @dataclass(frozen=True, slots=True)
 class RowIssue:
     """A source fact is unusable. A required identity failure also prevents admission."""

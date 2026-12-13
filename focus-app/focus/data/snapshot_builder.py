@@ -1,0 +1,399 @@
+"""Deterministic admission from stored captures and canonical, content-addressed snapshots."""
+
+from __future__ import annotations
+
+from collections import Counter, defaultdict
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field, is_dataclass, replace
+from datetime import datetime
+from hashlib import sha256
+from types import MappingProxyType
+from typing import Protocol
+
+from focus.calendar import site_timezone
+from focus.codec import require_hashes, strict_loads
+from focus.config import Settings, load_settings
+from focus.contracts.runs import SourceRun
+from focus.data.datasets import CaptureResult
+from focus.data.freshness import freshness_gaps, skew_gap
+from focus.data.payloads import Payload, encode_payload
+from focus.data.readiness import (
+    DispositionBook,
+    Gap,
+    dataset_status_gaps,
+    open_decision_gaps,
+    row_invalid_gaps,
+    sequence,
+)
+from focus.data.scope import (
+    Census,
+    Reconciliation,
+    ScopeConfig,
+    build_census,
+    read_scope_receipt,
+    reconcile,
+)
+from focus.data.source_store import SourceRunRepository
+from focus.data.sourcetime import ConversionCounter, SourceTimeError, TimezonePolicy
+from focus.ids import digest_id
+from focus.policy import Policy, PolicySet, load_policy_set
+from focus.timebase import as_utc, ceil_minute, from_minute
+
+
+class AdmissionError(ValueError):
+    def __init__(self, code: str, detail: object = None):
+        self.code = code
+        self.detail = detail
+        super().__init__(code)
+
+
+@dataclass(frozen=True, slots=True)
+class JobFacts:
+    description: str | None
+    ordinals: tuple[int, ...]
+    earliest: datetime | None
+    actual_start: datetime | None
+    actual_complete: datetime | None
+
+
+@dataclass(slots=True)
+class AdmissionContext:
+    run: SourceRun
+    captures: Mapping[str, CaptureResult]
+    policy: Policy
+    policy_set: PolicySet
+    settings: Settings
+    tz: TimezonePolicy
+    cutoff: datetime
+    mode: str
+    scope: ScopeConfig = field(init=False)
+    census: Census = field(init=False, repr=False)
+    book: DispositionBook = field(init=False, repr=False)
+    job_facts: Mapping[str, JobFacts] = field(init=False, repr=False)
+    gaps: list[Gap] = field(default_factory=list, init=False)
+    sections: dict[str, object] = field(default_factory=dict, init=False, repr=False)
+    projection_hints: dict[str, object] = field(default_factory=dict, init=False, repr=False)
+
+
+@dataclass(frozen=True, slots=True)
+class StepResult:
+    sections: Mapping[str, object]
+    gaps: Sequence[Gap] = ()
+    projection_hints: Mapping[str, object] = field(default_factory=dict)
+
+
+class AdmissionStep(Protocol):
+    name: str
+    order: int
+    requires: tuple[str, ...]
+
+    def apply(self, ctx: AdmissionContext) -> StepResult: ...
+
+
+REGISTERED_STEPS: dict[str, AdmissionStep] = {}
+
+
+def register_step(step: AdmissionStep) -> None:
+    if step.name in REGISTERED_STEPS or any(s.order == step.order for s in REGISTERED_STEPS.values()):
+        raise AdmissionError("DUPLICATE_ADMISSION_STEP", step.name)
+    REGISTERED_STEPS[step.name] = step
+
+
+def _steps(ctx: AdmissionContext, steps: Sequence[AdmissionStep]):
+    done = set()
+    orders = set()
+    for step in sorted(steps, key=lambda step: step.order):
+        if step.name in done or step.order in orders:
+            raise AdmissionError("DUPLICATE_ADMISSION_STEP", step.name)
+        if not set(step.requires) <= done:
+            raise AdmissionError("ADMISSION_DEPENDENCY_MISSING", step.name)
+        result = step.apply(ctx)
+        repeated = ctx.sections.keys() & result.sections.keys()
+        # P02-14. Quality adds the materialized edges to the topology built by graph_parts.
+        if repeated and not (
+            step.name == "quality" and repeated == {"graph"} and "graph_parts" in done
+        ):
+            raise AdmissionError("DUPLICATE_SNAPSHOT_SECTION", step.name)
+        ctx.sections.update(result.sections)
+        ctx.gaps.extend(result.gaps)
+        ctx.projection_hints[step.name] = result.projection_hints
+        done.add(step.name)
+        orders.add(step.order)
+
+
+@dataclass(frozen=True, slots=True)
+class Admission:
+    ctx: AdmissionContext = field(repr=False)
+    reconciliation: Reconciliation
+    gaps: tuple[Gap, ...]
+    gaps_summary: Mapping[str, int]
+    sections: Mapping[str, object] = field(repr=False)
+
+    @property
+    def census(self) -> Census:
+        return self.ctx.census
+
+    @property
+    def book(self) -> DispositionBook:
+        return self.ctx.book
+
+
+@dataclass(frozen=True, slots=True)
+class Snapshot:
+    source_run_id: str
+    policy_id: str
+    namespace: str
+    scope: str
+    site: str
+    program: str
+    cutoff: datetime
+    payload: Payload = field(repr=False)
+    census: Census = field(repr=False)
+    job_facts: Mapping[str, JobFacts] = field(repr=False)
+    customer_by_line: Mapping[int, str] = field(repr=False)
+    dispositions: Mapping[str, str] = field(repr=False)
+    sections: Mapping[str, object] = field(repr=False)
+    gaps: tuple[Gap, ...] = field(repr=False)
+    gaps_summary: Mapping[str, int]
+    counts: Mapping[str, int]
+
+    @property
+    def id(self) -> str:
+        return "SNP-" + self.payload.content_sha
+
+    @property
+    def content_sha(self) -> str:
+        return self.payload.content_sha
+
+    @property
+    def master_dataset_id(self) -> str:
+        return digest_id("DS", (self.source_run_id, "master_task_list"))
+
+
+def _freeze(value):
+    if isinstance(value, Mapping):
+        return MappingProxyType({k: _freeze(v) for k, v in value.items()})
+    if isinstance(value, (list, tuple)):
+        return tuple(_freeze(v) for v in value)
+    if is_dataclass(value) and not value.__dataclass_params__.frozen:
+        raise AdmissionError("MUTABLE_SNAPSHOT_FACT")
+    return value
+
+
+def _master_facts(ctx):
+    master = ctx.captures["master_task_list"]
+    tz = ctx.tz
+    if name := master.receipt.get("source_timezone"):
+        local = TimezonePolicy.from_settings(None, tz.site_zone.key, name)
+        tz = replace(tz, fixture_zone=local.fixture_zone)
+    # Stage 05 intentionally leaves no winning ordinal on unusable or repeated keys.
+    evidence = defaultdict(list)
+    if any(job.ordinal is None for job in ctx.census.by_id.values()):
+        for ordinal, row in enumerate(master.rows):
+            ident = ctx.census.job_index.get((row["LINE_NUMBER"], row["SHOP_ORDER_IDENTIFIER"]))
+            if ident is not None and ctx.census.by_id[ident].ordinal is None:
+                evidence[ident].append(ordinal)
+    facts = {}
+    for ident, job in ctx.census.by_id.items():
+        if job.ordinal is None:
+            facts[ident] = JobFacts(None, tuple(evidence[ident]), None, None, None)
+            continue
+        row = master.rows[job.ordinal]
+        try:
+            earliest = (
+                tz.instant("master_task_list", "FIRST_AVAILABLE", job.earliest)
+                if job.earliest is not None
+                else None
+            )
+            start = (
+                tz.instant("master_task_list", "ACT_START", job.actual_start)
+                if job.actual_start is not None
+                else None
+            )
+            complete = (
+                tz.instant("master_task_list", "ACT_COMP", job.actual_complete)
+                if job.actual_complete is not None
+                else None
+            )
+            if earliest is not None:
+                earliest = from_minute(ceil_minute(earliest))
+        except SourceTimeError as exc:
+            ctx.book.add(ident, "QUARANTINED", exc.code)
+            earliest = start = complete = None
+        facts[ident] = JobFacts(
+            row.get("SHOP_ORDER_DESCRIPTION"), (job.ordinal,), earliest, start, complete
+        )
+    return MappingProxyType(facts)
+
+
+def _lineage(run, captures):
+    lineage = {}
+    for name, capture in captures.items():
+        if name != capture.dataset:
+            raise AdmissionError("DATASET_READBACK_INVALID", name)
+        require_hashes(capture.content_sha)
+        lineage[name] = {
+            "dataset_id": digest_id("DS", (run.id, name)),
+            "content_sha": capture.content_sha,
+            "status": capture.status,
+        }
+    if run.datasets:
+        if set(lineage) != {ds.name for ds in run.datasets}:
+            raise AdmissionError("DATASET_READBACK_MISSING")
+        for ds in run.datasets:
+            if lineage[ds.name] != {
+                "dataset_id": ds.id,
+                "content_sha": ds.content_sha,
+                "status": ds.receipt_status,
+            } or ds.rows_captured != len(captures[ds.name].rows):
+                raise AdmissionError("DATASET_HASH_MISMATCH", ds.name)
+    return lineage
+
+
+def admit(ctx: AdmissionContext, *, steps: Sequence[AdmissionStep] | None = None) -> Admission:
+    """Isolate mutable step state and conversion counters for each admission."""
+    run = ctx.run
+    if ctx.mode.upper() != run.mode or as_utc(ctx.cutoff) != run.cutoff or run.status == "REJECTED":
+        raise AdmissionError("SOURCE_RUN_MISMATCH")
+    if ctx.policy.policy_id != ctx.policy_set.planning.policy_id:
+        raise AdmissionError("POLICY_MISMATCH")
+    ctx = replace(
+        ctx,
+        mode=run.mode,
+        cutoff=run.cutoff,
+        captures=MappingProxyType(dict(ctx.captures)),
+        tz=replace(ctx.tz, counter=ConversionCounter()),
+    )
+    ctx.scope, scope_gaps = read_scope_receipt(ctx.captures.get("scope_receipt"), ctx.settings)
+    ctx.census = build_census(ctx.captures["master_task_list"], ctx.scope, ctx.policy)
+    ctx.book = DispositionBook.from_census(ctx.census)
+    ctx.gaps.extend(ctx.census.gaps)
+    # The status and invalid-column passes already account for failed scope captures.
+    ctx.gaps.extend(
+        g
+        for g in scope_gaps
+        if g.code != "DATASET_NOT_PROBED"
+        and not (g.code == "SOURCE_ROW_INVALID" and g.detail.startswith("Unusable scope receipt row "))
+    )
+    ctx.gaps.extend(dataset_status_gaps(ctx.captures))
+    ctx.gaps.extend(row_invalid_gaps(ctx.captures))
+    ctx.gaps.extend(freshness_gaps(ctx.captures, ctx.cutoff, ctx.policy, ctx.tz))
+    ctx.gaps.extend(skew_gap(ctx.captures, ctx.policy))
+    ctx.gaps.extend(open_decision_gaps(ctx.policy_set, ctx.mode))
+    ctx.job_facts = _master_facts(ctx)
+    _steps(ctx, tuple(REGISTERED_STEPS.values()) if steps is None else steps)
+    ctx.book.seal()
+    ctx.gaps.extend(ctx.book.job_gaps())
+    gaps = tuple(sequence(ctx.gaps))
+    return Admission(
+        ctx,
+        reconcile(ctx.census, ctx.book),
+        gaps,
+        MappingProxyType(dict(Counter(g.code for g in gaps))),
+        _freeze(ctx.sections),
+    )
+
+
+def build_snapshot(admission: Admission) -> Snapshot:
+    if not admission.reconciliation.ok:
+        raise AdmissionError("CENSUS_NOT_RECONCILED", admission.reconciliation.detail)
+    ctx = admission.ctx
+    census = ctx.census
+    book = ctx.book
+    customers = {}
+    for key, job in census.jobs.items():
+        if job.customer is not None:
+            customers.setdefault(key.line, job.customer)
+    jobs = []
+    for job in sorted(census.jobs.values(), key=lambda job: job.key_bytes):
+        ident = job.job_id
+        jobs.append(
+            {
+                "job_id": ident,
+                "line": job.key.line,
+                "soi": job.key.native_id,
+                "disposition": book.final(ident),
+                "reasons": book.reasons(ident),
+                "executable_only": book.reasons(ident, "executable_only"),
+                "conditional": book.reasons(ident, "conditional"),
+            }
+        )
+    payload = encode_payload(
+        {
+            "schema_version": 1,
+            "namespace": ctx.mode,
+            "source_run_id": ctx.run.id,
+            "policy_id": ctx.policy.policy_id,
+            "cutoff_utc": ctx.cutoff,
+            "site": ctx.scope.site,
+            "program": ctx.scope.program,
+            "datasets": _lineage(ctx.run, ctx.captures),
+            "census": {"lines": census.lines, "jobs": jobs},
+            "sections": admission.sections,
+            "gaps_summary": admission.gaps_summary,
+        }
+    )
+    d = admission.reconciliation.counts
+    counts = {
+        "CensusAircraft": len(census.lines),
+        "CensusJobs": len(census.jobs),
+        "AdmittedJobs": d.get("ADMITTED", 0) + d.get("VERIFIED_COMPLETE", 0),
+        "BlockedJobs": d.get("BLOCKED", 0),
+        "QuarantinedJobs": d.get("QUARANTINED", 0),
+        "ExcludedJobs": d.get("EXCLUDED", 0),
+    }
+    return Snapshot(
+        ctx.run.id,
+        ctx.policy.policy_id,
+        ctx.mode,
+        ctx.run.scope,
+        ctx.scope.site,
+        ctx.scope.program,
+        ctx.cutoff,
+        payload,
+        census,
+        ctx.job_facts,
+        MappingProxyType(customers),
+        book,
+        admission.sections,
+        admission.gaps,
+        admission.gaps_summary,
+        MappingProxyType(counts),
+    )
+
+
+def rebuild_from_run(
+    run_id: str,
+    repo: SourceRunRepository,
+    policy: Policy,
+    code_ref: str,
+    *,
+    settings: Settings | None = None,
+    policy_set: PolicySet | None = None,
+    tz: TimezonePolicy | None = None,
+) -> Snapshot:
+    """Reconstruct from sealed source bytes, then compare against the original manifest."""
+    from focus.data.acquisition import readback
+
+    run = repo.read_run(run_id)
+    evidence = repo.read_evidence(run_id)
+    if (
+        run.status != "COMPLETE"
+        or evidence.manifest is None
+        or evidence.code_ref != code_ref
+        or evidence.policy_id != policy.policy_id
+        or sha256(evidence.manifest).hexdigest() != run.manifest_sha
+    ):
+        raise AdmissionError("SNAPSHOT_REBUILD_MISMATCH")
+    captures = readback(run, repo)
+    settings = settings or load_settings()
+    policies = policy_set or load_policy_set(settings)
+    if tz is None:
+        zones = {d.name: d.source_timezone for d in run.datasets if d.source_timezone is not None}
+        tz = TimezonePolicy.from_settings(zones, site_timezone(policy))
+    ctx = AdmissionContext(run, captures, policy, policies, settings, tz, run.cutoff, run.mode)
+    snapshot = build_snapshot(admit(ctx))
+    expected = strict_loads(evidence.manifest)["snapshot"]["content_sha"]
+    if snapshot.content_sha != expected:
+        raise AdmissionError("SNAPSHOT_REBUILD_MISMATCH")
+    return snapshot

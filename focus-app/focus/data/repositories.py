@@ -17,10 +17,10 @@ from focus.data.plan_store import (
     Plans,
     PublicationRepository,
     ReadModelRepository,
-    SnapshotRepository,
     ValidationRepository,
 )
 from focus.data.runtime_store import PipelineRepository, Pipelines, WorkerRepository, Workers
+from focus.data.snapshot_store import SnapshotRepository, Snapshots
 from focus.data.source_store import PolicyRepository, SourceRunRepository, Sources
 from focus.data.sql_store import SqlStore
 
@@ -71,7 +71,7 @@ class Repositories:
             policies=sources,
             discovery=Discoveries(store),
             sources=sources,
-            snapshots=plans,
+            snapshots=Snapshots(store),
             plans=plans,
             validations=plans,
             publication=plans,

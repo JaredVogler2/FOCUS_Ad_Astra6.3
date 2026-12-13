@@ -1034,15 +1034,207 @@
     },
     "06": {
       "title": "Source runs, supplemental feeds, admission and planning snapshots",
-      "status": "not_started",
-      "fixture_verified": false,
+      "status": "fixture_verified",
+      "fixture_verified": true,
       "live_verified": false,
-      "changed_paths": [],
-      "interfaces": [],
-      "case_results": [],
-      "commands": [],
-      "evidence": [],
-      "remaining_gaps": []
+      "changed_paths": [
+        "README.md",
+        "focus/cli.py",
+        "focus/config.py",
+        "focus/data/",
+        "focus/economics/",
+        "tests/integration/",
+        "tests/unit/",
+        "tests/data/",
+        "sql/tests/20_snapshot_projection_test.sql",
+        "tools/build_economics_rows.py",
+        "tools/verify_source_replica.sh",
+        "docs/execution/",
+        "evidence/06/"
+      ],
+      "interfaces": [
+        "AcquireRequest, AcquireResult, Dependencies, acquire_admit, readback, register_derived_dataset",
+        "dataset_freshness, run_rejection, capture_skew_minutes",
+        "DispositionBook, AdmissionContext, register_step, admit, build_snapshot, rebuild_from_run",
+        "projection_rows, projection_manifest, verify_projections, Snapshots",
+        "TextPool.share",
+        "RateTableStore, rates build/load/verify/show",
+        "source-role acquire CLI (fixture)"
+      ],
+      "case_results": [
+        {
+          "case": "A05",
+          "expected": "A mandatory timeout must preserve the previous head",
+          "observed": "A flow budget timeout stored FAILED, rejected the run and preserved the head.",
+          "evidence": "evidence/06/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A06",
+          "expected": "Station evidence must belong to this run and active load",
+          "observed": "A foreign receipt failed. The wrong LOAD_ID rejected the cut. Missing cs_windows triggered SQL 51107.",
+          "evidence": "evidence/06/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A07",
+          "expected": "Crash recovery must expose exactly one complete input snapshot",
+          "observed": "Interruptions after ten captures, after sealing and before verification recovered once. Changed receipts stopped resume. Partial projection inserts rolled back.",
+          "evidence": "evidence/06/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A48",
+          "expected": "Every captured dataset must retain traceable evidence",
+          "observed": "The snapshot binds every dataset ID, status and content hash. SQL refused edits after sealing.",
+          "evidence": "evidence/06/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A73",
+          "expected": "Missing customer and model rates must remain visible",
+          "observed": "26 assumed terms built. QR and TK 787-10 remained unpriced and the build returned 2.",
+          "evidence": "evidence/06/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A201",
+          "expected": "A concurrent producer must never split one batch",
+          "observed": "The saved progress row and receipt stayed on B1. Only the next run saw B2.",
+          "evidence": "evidence/06/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A202",
+          "expected": "Missing, incomplete, certified empty and unverified empty must differ",
+          "observed": "All seven status tests passed, including event coverage boundaries and mismatched batch counts.",
+          "evidence": "evidence/06/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A204",
+          "expected": "Invalid source timezone must stop capture",
+          "observed": "The invalid New York zone produced a rejected run with zero datasets and no head change.",
+          "evidence": "evidence/06/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A206",
+          "expected": "An invalid economic value must remain identifiable",
+          "observed": "A comma in DailyRate generated a gap naming the dataset, column and ordinal. All six aircraft remained.",
+          "evidence": "evidence/06/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A207",
+          "expected": "Refuse contradictory amounts, require exact operator match",
+          "observed": "Duplicate conflicting BA amount rejected. Trimmed operator matched and lower-case variant failed.",
+          "evidence": "evidence/06/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A211",
+          "expected": "Reproduce immutable rate revision from supplied files",
+          "observed": "Stored and verified 94 rates, 63 operators and 12 customer mappings with byte checks.",
+          "evidence": "evidence/06/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A212",
+          "expected": "Capture the two active views together",
+          "observed": "SQL captured 94 and 12 rows with a single revision ID. No active revision produced two empty results.",
+          "evidence": "evidence/06/REPORT.md",
+          "pass": true
+        }
+      ],
+      "commands": [
+        {
+          "cmd": "python -m ruff check .",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/check_imports.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short tests/unit/test_acquisition.py tests/unit/test_freshness.py tests/unit/test_readiness.py tests/unit/test_snapshot_builder.py tests/unit/test_projections.py tests/unit/test_rate_file.py tests/unit/test_snapshot_store.py tests/unit/test_text_pool.py tests/unit/test_rate_table_store.py",
+          "exit": 0
+        },
+        {
+          "cmd": "bash tools/rehearse_sql.sh 1",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.06.replay --out evidence/06",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m focus.cli acquire --mode fixture --scenario manufacturing_demo --cutoff 2026-10-26T10:00:00Z --idempotency-key gate-06",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m focus.cli acquire --mode fixture --scenario manufacturing_demo --cutoff 2026-10-26T10:00:00Z --idempotency-key gate-06",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m focus.cli rates build --rates fixtures/economics/airline_economic_proxy.csv --customers fixtures/economics/customer_operator_map.csv --aircraft tests/data/aircraft_with_unpriced.csv --out \"$FOCUS_RUNTIME_DIR/econ\" --scenario-key AIRLINE-PROXY-2026-11 --effective-from 2026-11-11T00:00:00Z --owner fixture-owner",
+          "exit": 2
+        },
+        {
+          "cmd": "python -m focus.cli rates load --rates fixtures/economics/airline_economic_proxy.csv --customers fixtures/economics/customer_operator_map.csv --scope 'SITE=DEMO;PROGRAM=787' --key AIRLINE-PROXY-2026-11 --decision D-31 --activate --expected-version 0",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m focus.cli rates load --rates fixtures/economics/airline_economic_proxy.csv --customers fixtures/economics/customer_operator_map.csv --scope 'SITE=DEMO;PROGRAM=787' --key AIRLINE-PROXY-2026-11 --decision D-31 --activate --expected-version 0",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m focus.cli rates verify --rate-table RTB-d2d1230e68b6975e8840335415602ed349011d5f5f59d0be991618490f061c99",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.06.compression",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.06.census_memory --pairs 2",
+          "exit": 0
+        }
+      ],
+      "evidence": [
+        "evidence/06/COMPRESSION.md",
+        "evidence/06/REPORT.md",
+        "evidence/06/acquire-1.json",
+        "evidence/06/acquire-2.json",
+        "evidence/06/census-memory.json",
+        "evidence/06/census_memory.py",
+        "evidence/06/compression.json",
+        "evidence/06/compression.py",
+        "evidence/06/gaps.json",
+        "evidence/06/generation.json",
+        "evidence/06/manifest.json",
+        "evidence/06/offline.txt",
+        "evidence/06/projections.json",
+        "evidence/06/rates-build.json",
+        "evidence/06/rates-load-1.json",
+        "evidence/06/rates-load-2.json",
+        "evidence/06/rates-verify.json",
+        "evidence/06/rejections.json",
+        "evidence/06/replay.py",
+        "evidence/06/sql-storage.json",
+        "evidence/06/sql.txt",
+        "evidence/06/targeted.txt"
+      ],
+      "remaining_gaps": [
+        "Live acquisition not_run. All company sources and protected pipeline execution remain unverified.",
+        "Seven unknown watermarks and no team inference block executable planning on this demo. The 35 projections await providers.",
+        "The full solver, independent validator and 900-second first-pull-to-screen test remain open."
+      ],
+      "live_acquisition": "not_run"
     },
     "07": {
       "title": "Workforce: people, teams, org chart, pools, availability, team inference",

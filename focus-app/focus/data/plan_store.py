@@ -297,7 +297,7 @@ class Plans:
                 runs = store.resolve("focus.SourceRun")
                 if snapshot:
                     cur.execute(
-                        f"SELECT ScopeKey FROM {runs} WHERE SourceRunId=%s AND ScopeKey=%s AND PolicyId=%s AND Mode=%s AND Status='COMPLETE'",
+                        f"SELECT ScopeKey,ManifestPayload FROM {runs} WHERE SourceRunId=%s AND ScopeKey=%s AND PolicyId=%s AND Mode=%s AND Status='COMPLETE'",
                         (parent_id, scope, fields["PolicyId"], fields["Namespace"]),
                     )
                 else:
@@ -306,7 +306,13 @@ class Plans:
                         f"SELECT r.ScopeKey FROM {snapshots} s JOIN {runs} r ON r.SourceRunId=s.SourceRunId WHERE s.SnapshotId=%s AND r.ScopeKey=%s AND s.PolicyId=%s",
                         (parent_id, scope, fields["PolicyId"]),
                     )
-                _require(cur.fetchone() == (scope,), "ARTIFACT_LINEAGE_MISMATCH")
+                lineage = cur.fetchone()
+                _require(lineage is not None and lineage[0] == scope, "ARTIFACT_LINEAGE_MISMATCH")
+                if snapshot:
+                    # A sealed acquisition must use the atomic snapshot and projection writer.
+                    _require(
+                        "snapshot" not in strict_loads(lineage[1]), "SNAPSHOT_REQUIRES_PROJECTIONS"
+                    )
                 cur.execute(
                     f"SELECT {selection},ContentSha,PayloadGzip FROM {target} WITH (UPDLOCK,HOLDLOCK) WHERE {pk}=%s",
                     (identity,),
@@ -340,6 +346,8 @@ class Plans:
                 valid and parent_scope == scope and policy == fields["PolicyId"],
                 "ARTIFACT_LINEAGE_MISMATCH",
             )
+            if snapshot:
+                _require("snapshot" not in parent["manifest"], "SNAPSHOT_REQUIRES_PROJECTIONS")
             entry = {
                 "scope": scope,
                 "fields": _plain(fields),

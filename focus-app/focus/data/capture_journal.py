@@ -1,0 +1,174 @@
+"""Durable per-dataset evidence. Decode and verify it before any admission step."""
+
+from __future__ import annotations
+
+import gzip
+from dataclasses import dataclass
+from hashlib import sha256
+from io import BytesIO
+from types import MappingProxyType
+
+from focus.codec import canonical_bytes, content_sha256, strict_loads
+from focus.contracts.runs import SourceDataset, SourceRun
+from focus.data.datasets import REGISTRY, CaptureResult, planning_datasets
+from focus.data.discovery_store import ObservedColumn
+from focus.data.freshness import dataset_freshness, source_zone
+from focus.data.payloads import PayloadError, decode_gzip
+from focus.data.source_store import Sources, StoredDataset
+from focus.data.source_values import TextPool
+from focus.data.sql import SqlError
+from focus.ids import digest_id
+
+
+def _encode(capture):
+    if not capture.rows:
+        return None
+    data = BytesIO()
+    with gzip.GzipFile(fileobj=data, mode="wb", mtime=0, compresslevel=2) as compressed:
+        for row in capture.rows:
+            compressed.write(canonical_bytes(row) + b"\n")
+    return data.getvalue()
+
+
+def persist(repo, run, capture, policy, tz):
+    spec = REGISTRY[capture.dataset]
+    fresh = dataset_freshness(spec, capture, run.cutoff, policy, tz)
+    zone = source_zone(capture, tz)
+    ds = SourceDataset(
+        digest_id("DS", (run.id, spec.name)),
+        run.id,
+        spec.name,
+        spec.source_object,
+        spec.required,
+        capture.status,
+        len(capture.rows),
+        capture.query_sha,
+        capture.schema_sha,
+        capture.content_sha,
+        capture.captured_at_utc,
+        zone,
+        fresh.hours,
+    )
+    receipt = {
+        "schema_version": 1,
+        "source_run_id": run.id,
+        "dataset_id": ds.id,
+        "columns": spec.projection,
+        "observed_schema": capture.observed_schema,
+        "receipt": capture.receipt,
+        "conversions": capture.conversions,
+        "errors": capture.errors,
+        "error_code": capture.error_code,
+        "error_detail": capture.error_detail,
+    }
+    repo.put_dataset(
+        ds, _encode(capture), receipt=canonical_bytes(receipt), source_max_load_utc=fresh.max_clock_utc
+    )
+    return ds
+
+
+def _decode(item: StoredDataset, run_id: str, max_bytes: int):
+    ds = item.dataset
+    if ds.run_id != run_id:
+        raise SqlError("DATASET_FOREIGN_RUN")
+    spec = REGISTRY[ds.name]
+    envelope = strict_loads(item.receipt)
+    if envelope["source_run_id"] != run_id or envelope["dataset_id"] != ds.id:
+        raise SqlError("DATASET_FOREIGN_RUN")
+    if (
+        envelope["schema_version"] != 1
+        or tuple(envelope["columns"]) != spec.projection
+        or spec.source_object != ds.source_object
+        or spec.required != ds.mandatory
+    ):
+        raise SqlError("DATASET_READBACK_INVALID")
+    fields = tuple(ObservedColumn(**col) for col in envelope["observed_schema"])
+    if fields and (
+        content_sha256(fields) != ds.schema_sha or tuple(c.name for c in fields) != spec.projection
+    ):
+        raise SqlError("DATASET_HASH_MISMATCH")
+    if ds.receipt_status == "ROWS" and not fields:
+        raise SqlError("DATASET_READBACK_INVALID")
+    data = decode_gzip(item.rows_gz, ds.content_sha, max_bytes=max_bytes) if item.rows_gz else b""
+    if not data and ds.content_sha != sha256(b"").hexdigest():
+        raise SqlError("DATASET_HASH_MISMATCH")
+    cols = frozenset(spec.projection)
+    rows = []
+    pool = TextPool()
+    for line in BytesIO(data):
+        row = strict_loads(line)
+        if not isinstance(row, dict) or line != canonical_bytes(row) + b"\n":
+            raise SqlError("DATASET_READBACK_INVALID")
+        if row.get("SourceRunId", run_id) != run_id or row.get("SOURCE_RUN_ID", run_id) != run_id:
+            raise SqlError("DATASET_FOREIGN_RUN")
+        if row.keys() != cols:
+            raise SqlError("DATASET_READBACK_INVALID")
+        rows.append(MappingProxyType({k: pool.share(row[k]) for k in spec.projection}))
+    if len(rows) != ds.rows_captured or bool(rows) != (ds.receipt_status == "ROWS"):
+        raise SqlError("DATASET_READBACK_INVALID")
+    return CaptureResult(
+        dataset=ds.name,
+        status=ds.receipt_status,
+        rows=tuple(rows),
+        columns=spec.projection,
+        observed_schema=fields,
+        query_sha=ds.query_sha,
+        schema_sha=ds.schema_sha,
+        content_sha=ds.content_sha,
+        captured_at_utc=ds.captured_at,
+        receipt=MappingProxyType(envelope["receipt"]),
+        conversions=MappingProxyType(envelope["conversions"]),
+        error_code=envelope["error_code"],
+        error_detail=envelope["error_detail"],
+        errors=tuple(MappingProxyType(err) for err in envelope["errors"]),
+    )
+
+
+@dataclass(frozen=True)
+class Journal:
+    captures: dict[str, CaptureResult]
+    entries: tuple[dict, ...]
+
+
+def read_journal(run: SourceRun, repo: Sources) -> Journal:
+    captures = {}
+    entries = []
+    expected = {spec.name for spec in planning_datasets()}
+    try:
+        for item in repo.read_datasets(run.id):
+            ds = item.dataset
+            if ds.name in captures or ds.name not in expected:
+                raise SqlError("DATASET_READBACK_INVALID")
+            captures[ds.name] = _decode(item, run.id, repo.max_dataset_bytes)
+            entries.append(
+                {
+                    "name": ds.name,
+                    "object": ds.source_object,
+                    "dataset_id": ds.id,
+                    "status": ds.receipt_status,
+                    "rows": ds.rows_captured,
+                    "query_sha": ds.query_sha,
+                    "schema_sha": ds.schema_sha,
+                    "content_sha": ds.content_sha,
+                    "captured_at_utc": ds.captured_at,
+                    "source_max_load_utc": item.source_max_load_utc,
+                    "timezone": ds.source_timezone,
+                    "freshness_hours": str(ds.freshness_hours)
+                    if ds.freshness_hours is not None
+                    else None,
+                    "receipt_sha": sha256(item.receipt).hexdigest(),
+                }
+            )
+    except PayloadError as e:
+        code = (
+            "DATASET_HASH_MISMATCH" if e.code == "PAYLOAD_SHA_MISMATCH" else "DATASET_READBACK_INVALID"
+        )
+        raise SqlError(code) from None
+    except (ValueError, TypeError, KeyError, AttributeError):
+        raise SqlError("DATASET_READBACK_INVALID") from None
+    if captures.keys() != expected:
+        raise SqlError("DATASET_READBACK_MISSING")
+    return Journal(
+        {spec.name: captures[spec.name] for spec in planning_datasets()},
+        tuple(sorted(entries, key=lambda e: e["name"])),
+    )

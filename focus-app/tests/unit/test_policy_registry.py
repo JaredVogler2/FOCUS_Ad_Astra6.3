@@ -559,3 +559,41 @@ def test_owner_values_exact():
         "OT_AND_CHURN",
         "SCARCITY_AFFINITY_GATE",
     )
+
+
+def test_open_decisions_raise_named_live_gaps():
+    """P01-20. Exercise admission against a synthetic cut with live gap semantics."""
+    from datetime import UTC, datetime
+
+    from focus.contracts.runs import SourceRun
+    from focus.data.datasets import CaptureResult
+    from focus.data.snapshot_builder import AdmissionContext, admit
+    from focus.data.sourcetime import TimezonePolicy
+    from focus.ids import digest_id
+
+    cfg = load_settings({})
+    policies = load_policy_set(cfg)
+    cut = datetime(2026, 10, 26, 10, tzinfo=UTC)
+    run = SourceRun(
+        digest_id("RUN", (cfg.scope_key, "test")),
+        cfg.scope_key,
+        "test",
+        "LIVE",
+        "CAPTURING",
+        cut,
+        cut,
+        None,
+        (),
+        None,
+    )
+    master = CaptureResult("master_task_list", "CERTIFIED_EMPTY", captured_at_utc=cut)
+    tz = TimezonePolicy.from_settings({"*": "UTC"}, "America/New_York")
+    ctx = AdmissionContext(
+        run, {master.dataset: master}, policies.planning, policies, cfg, tz, cut, "LIVE"
+    )
+    gaps = [gap for gap in admit(ctx, steps=()).gaps if gap.scope == "POLICY"]
+    assert len(gaps) == 24
+    assert {gap.code: gap.detail for gap in gaps} == {
+        gap.code: gap.detail for gap in policies.live_gaps()
+    }
+    assert all(gap.decision_ref == gap.code for gap in gaps)

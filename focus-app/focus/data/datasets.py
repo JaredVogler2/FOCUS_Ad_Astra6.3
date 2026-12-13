@@ -20,7 +20,7 @@ from focus.data.registry import (
     planning_datasets,
     required_datasets,
 )
-from focus.data.source_values import RowHasher, canonical_row
+from focus.data.source_values import RowHasher, TextPool, canonical_row
 from focus.data.sourcetime import SourceTimeError, TimezonePolicy, parse_datetime, utc_column
 from focus.data.sql import (
     SqlCatalog,
@@ -135,6 +135,7 @@ def _finish(spec, at, query_sha, receipt, result, observed, certified, conversio
 class _Rows:
     def __init__(self, spec):
         self.spec = spec
+        self.pool = TextPool()
         self.hasher = RowHasher(spec.projection)
         self.errors = []
         self.rows = []
@@ -142,7 +143,7 @@ class _Rows:
     def add(self, row, issues):
         for issue in issues:
             if issue.fatal:
-                raise _Invalid("SOURCE_VALUE_INVALID", issue.column)
+                raise _Invalid("SOURCE_VALUE_INVALID", f"{len(self.rows)}: {issue.column}")
             self.errors.append(
                 MappingProxyType(
                     {
@@ -155,6 +156,8 @@ class _Rows:
                 )
             )
         self.hasher.add(row)
+        for key, value in row.items():
+            row[key] = self.pool.share(value)
         self.rows.append(row)
 
 
@@ -266,7 +269,8 @@ class FixtureDatasetReader:
                         continue
                 row, issues = canonical_row(spec, raw, index)
                 if any(issue.fatal for issue in issues):
-                    raise _Invalid("SOURCE_VALUE_INVALID", next(i.column for i in issues if i.fatal))
+                    column = next(i.column for i in issues if i.fatal)
+                    raise _Invalid("SOURCE_VALUE_INVALID", f"{index}: {column}")
                 if spec.name in ("cday_op_plan", "cs_windows") and row.get("IS_ACTIVE") is False:
                     continue
                 if spec.filter_scope and row.get("ScopeKey", row.get("SCOPE_KEY")) != self.scope_key:

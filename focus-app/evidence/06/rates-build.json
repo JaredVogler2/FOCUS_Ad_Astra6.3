@@ -1,0 +1,1 @@
+{"command":"rates","exit":2,"outcome":"unpriced","schema_version":1,"status":"invalid","terms":26,"unpriced":[{"CustomerCode":"QR","LineNumber":1307,"MinorModel":10,"Reason":"UNPRICED_OPERATOR_MODEL"},{"CustomerCode":"TK","LineNumber":1308,"MinorModel":10,"Reason":"UNPRICED_OPERATOR_MODEL"}]}

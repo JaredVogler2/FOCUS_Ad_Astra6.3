@@ -1,0 +1,410 @@
+"""S05–S07 projection composition, write ordering and independent stored-row digests.
+
+The signed-off schema determines table membership, key order and all SQL types.
+A table with no complete set of column owners stays visibly deferred. A declared
+owner losing a row or required value is an error, never a reason to hide a row.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Mapping
+from contextlib import closing, nullcontext
+from dataclasses import dataclass, field
+from datetime import UTC, date, datetime
+from decimal import Decimal
+from functools import cache
+from hashlib import sha256
+from pathlib import Path
+from uuid import UUID
+
+from focus.codec import canonical_bytes, content_sha256, require_hashes, strict_loads
+from focus.data.sql import SqlCatalog, SqlError, _converter, bulk_insert
+from focus.data.work_projection import S05_INSERT_ORDER, census_aircraft, census_jobs
+from focus.ids import require_id
+
+_ROOT = Path(__file__).resolve().parents[2]
+_MISMATCH = "PROJECTION_READBACK_MISMATCH"
+
+
+@dataclass(frozen=True, slots=True)
+class TableDigest:
+    table: str
+    rows: int
+    sha256: str
+
+    def __post_init__(self):
+        require_hashes(self.sha256)
+        if type(self.rows) is not int or self.rows < 0:
+            raise SqlError(_MISMATCH)
+
+
+@dataclass(frozen=True, slots=True)
+class ProjectionManifest:
+    tables: tuple[TableDigest, ...]
+    deferred_tables: tuple[str, ...]
+
+    @property
+    def sha256(self):
+        return content_sha256(self)
+
+
+@dataclass(slots=True)
+class ProjectionWriter:
+    table: str
+    key_columns: tuple[str, ...]
+    column_providers: list[Callable] = field(default_factory=list)
+
+
+@cache
+def _catalog():
+    return SqlCatalog(_ROOT)
+
+
+@cache
+def _keys():
+    import yaml
+
+    # Validate schema bytes against the generated allowlist before parsing keys.
+    catalog = _catalog()
+    keys = {}
+    for path in sorted((_ROOT / "schema/tables").glob("0[567]_*.yaml")):
+        for table in yaml.load(path.read_bytes(), Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader))[
+            "tables"
+        ]:
+            if table["kind"] == "snapshot" and table["pk"][0] == "SnapshotId":
+                name = table["name"]
+                catalog.bulk_columns(name, table["pk"])
+                keys[name] = tuple(table["pk"])
+    if set(keys) != {
+        t for t in catalog.app_tables if t.startswith("focus.Snapshot") and t != "focus.Snapshot"
+    }:
+        raise SqlError("SCHEMA_DRIFT")
+    # S05 has an explicit ownership order. S06 requires its bundle before its
+    # referencing job requirements. S07 is independent of both.
+    order = list(S05_INSERT_ORDER) + [name for name in keys if name not in S05_INSERT_ORDER]
+    bundle = "focus.SnapshotRequirementBundle"
+    order.remove(bundle)
+    order.insert(order.index("focus.SnapshotJobRequirement"), bundle)
+    return {name: keys[name] for name in order}
+
+
+@cache
+def _writers():
+    keys = _keys()
+    return {
+        table: ProjectionWriter(table, keys[table], [provider])
+        for table, provider in (
+            ("focus.SnapshotAircraft", census_aircraft),
+            ("focus.SnapshotJob", census_jobs),
+        )
+    }
+
+
+def register_projection(table, key_columns):
+    keys = _keys().get(table)
+    if not keys or tuple(key_columns) != keys:
+        raise SqlError("INVALID_PROJECTION_KEY")
+    if table in _writers():
+        raise SqlError("DUPLICATE_PROJECTION")
+    writer = ProjectionWriter(table, keys)
+    _writers()[table] = writer
+    return writer
+
+
+def register_columns(table, provider):
+    writer = _writers().get(table)
+    if writer is None or not callable(provider):
+        raise SqlError("INVALID_PROJECTION_PROVIDER")
+    if provider in writer.column_providers:
+        raise SqlError("DUPLICATE_PROJECTION_PROVIDER")
+    writer.column_providers.append(provider)
+
+
+@cache
+def _fields(table):
+    if table not in _keys():
+        raise SqlError("OBJECT_NOT_ALLOWLISTED")
+    return _catalog().bulk_columns(table)
+
+
+def _compose(writer, snapshot):
+    columns = _fields(writer.table)
+    names = {c.name for c in columns}
+    required = {c.name for c in columns if not c.nullable}
+    owned = set(writer.key_columns)
+    providers = writer.column_providers
+    if not providers:
+        return None
+    declarations = [getattr(p, "columns", None) for p in providers]
+    if all(d is not None for d in declarations) and not required <= owned.union(*declarations):
+        return None
+    rows = None
+    for provider, declaration in zip(providers, declarations, strict=True):
+        values = provider(snapshot)
+        if declaration is None:
+            declaration = next(iter(values.values()), {}).keys()
+        provided = set(declaration)
+        if provided - names or provided & owned:
+            raise SqlError("PROJECTION_COLUMN_CONFLICT")
+        owned.update(provided)
+        if rows is None:
+            rows = {}
+            for key in values:
+                if (
+                    not isinstance(key, tuple)
+                    or len(key) != len(writer.key_columns)
+                    or key[0] != snapshot.id
+                ):
+                    raise SqlError("INVALID_PROJECTION_KEY")
+                rows[key] = dict(zip(writer.key_columns, key, strict=True))
+        if rows.keys() != values.keys():
+            raise SqlError("PROJECTION_KEY_MISMATCH")
+        for key, record in values.items():
+            if record.keys() != provided:
+                raise SqlError("PROJECTION_COLUMN_MISMATCH")
+            rows[key].update(record)
+    if not required <= owned:
+        return None
+    return [{c.name: row.get(c.name) for c in columns} for row in rows.values()]
+
+
+def projection_rows(snapshot):
+    if snapshot.namespace == "SCENARIO":
+        return {}
+    result = {}
+    for table in _keys():
+        writer = _writers().get(table)
+        if writer is not None and (records := _compose(writer, snapshot)) is not None:
+            result[table] = records
+    return result
+
+
+def _normalize(column):
+    """Convert typed input and fixture JSON to one lossless SQL value."""
+    validate = _converter(column)
+    kind = column.sql_type.partition("(")[0]
+    scale = int(column.sql_type.split(",")[1][:-1]) if kind == "decimal" else None
+    wall = kind == "datetime2" and column.name.endswith("Local")
+
+    def convert(value, from_sql=False):
+        if value is None:
+            if not column.nullable:
+                raise SqlError("REQUIRED_VALUE_MISSING")
+            return None
+        if kind == "date" and type(value) is str:
+            value = date.fromisoformat(value)
+        if kind == "datetime2":
+            if type(value) is str:
+                value = datetime.fromisoformat(value)
+            if wall:
+                if type(value) is not datetime or value.tzinfo is not None:
+                    raise SqlError("INVALID_WALL_TIME")
+                # The bulk datetime2 codec strips the UTC offset. Use the same
+                # precision check without moving or interpreting this local clock.
+                return validate(value.replace(tzinfo=UTC))
+            if from_sql and isinstance(value, datetime) and value.tzinfo is None:
+                value = value.replace(tzinfo=UTC)
+        if kind == "uniqueidentifier" and type(value) is str:
+            value = UUID(value)
+        wire = validate(value)
+        if kind == "decimal":
+            return format(Decimal(wire), f".{scale}f")
+        return value
+
+    return convert
+
+
+@cache
+def _layout(table):
+    fields = _fields(table)
+    return tuple(c.name for c in fields), tuple(_normalize(c) for c in fields)
+
+
+def _typed(table, row, snapshot_id=None):
+    names, convert = _layout(table)
+    if row.keys() - set(names):
+        raise SqlError("COLUMN_NOT_ALLOWLISTED")
+    if snapshot_id is not None and row.get("SnapshotId") != snapshot_id:
+        raise SqlError(_MISMATCH)
+    return {name: cast(row.get(name)) for name, cast in zip(names, convert, strict=True)}
+
+
+def _bind_row(table, row, snapshot_id):
+    typed = _typed(table, row, snapshot_id)
+    for column in _wall_columns(table):
+        value = typed[column]
+        if value is not None:
+            typed[column] = datetime.fromisoformat(value).replace(tzinfo=UTC)
+    return typed
+
+
+@cache
+def _wall_columns(table):
+    return tuple(
+        c.name
+        for c in _fields(table)
+        if c.name.endswith("Local") and c.sql_type.startswith("datetime2(")
+    )
+
+
+def projection_fixture_rows(rows):
+    """Round-trip typed fixture values through the same canonical form used for SQL."""
+    if rows.keys() - _keys().keys():
+        raise SqlError("OBJECT_NOT_ALLOWLISTED")
+    stored = {}
+    for table, records in rows.items():
+        columns, _ = _layout(table)
+        stored[table] = [
+            dict(zip(columns, strict_loads(_wire(_typed(table, row).values())), strict=True))
+            for row in records
+        ]
+    return stored
+
+
+def _wire(row):
+    # A JSON Lines frame per SQL row in DDL column order. The array carries
+    # the column order even though canonical JSON sorts object keys.
+    return canonical_bytes([str(x) if isinstance(x, UUID) else x for x in row]) + b"\n"
+
+
+def _key(table, row):
+    # Text ordered by raw SQL bytes, including trailing spaces. Numeric and
+    # temporal keys are compared as typed values on both sides.
+    result = []
+    for c in _key_fields(table):
+        value = row[c.name]
+        if c.sql_type.startswith("n"):
+            value = value.encode("utf-16-le")
+        elif c.sql_type.startswith(("varchar", "char")):
+            value = value.encode("ascii")
+        result.append(value)
+    return tuple(result)
+
+
+@cache
+def _key_fields(table):
+    return _catalog().bulk_columns(table, _keys()[table])
+
+
+def projection_manifest(rows):
+    if rows.keys() - _keys().keys():
+        raise SqlError("OBJECT_NOT_ALLOWLISTED")
+    snapshot_id = None
+    digests = []
+    for table in sorted(rows):
+        records = rows[table]
+        digest = sha256()
+        if records and snapshot_id is None:
+            snapshot_id = require_id(records[0]["SnapshotId"], "SNP")
+        ordered = sorted(records, key=lambda r: _key(table, r))
+        previous = None
+        for row in ordered:
+            typed = _typed(table, row, snapshot_id)
+            key = _key(table, typed)
+            if previous is not None and key <= previous:
+                raise SqlError("DUPLICATE_PROJECTION_KEY")
+            previous = key
+            digest.update(_wire(typed.values()))
+        digests.append(TableDigest(table, len(records), digest.hexdigest()))
+    return ProjectionManifest(tuple(digests), tuple(sorted(_keys().keys() - rows.keys())))
+
+
+def write_projections(cursor, snapshot_id, rows, manifest, catalog=None):
+    """Only the repository controls commit. Never resume partway through an insert."""
+    catalog = catalog or _catalog()
+    require_id(snapshot_id, "SNP")
+    if projection_manifest(rows) != manifest:
+        raise SqlError(_MISMATCH)
+    for table in _keys():
+        if table in rows:
+            block = bulk_insert(
+                cursor,
+                catalog,
+                table,
+                (_bind_row(table, row, snapshot_id) for row in rows[table]),
+                batch_rows=10000,
+                common_id=snapshot_id,
+            )
+            if block.rows != len(rows[table]):
+                raise SqlError(_MISMATCH)
+
+
+def sql_projection_counts(cursor, catalog, snapshot_id) -> dict[str, int]:
+    require_id(snapshot_id, "SNP")
+    # Count deferred tables too. A stale or injected row must not be invisible.
+    queries = [
+        f"(SELECT COUNT_BIG(*) FROM {catalog.resolve(name)} WHERE SnapshotId=%s)" for name in _keys()
+    ]
+    cursor.execute("SELECT " + ",".join(queries), (snapshot_id,) * len(queries))
+    counts = cursor.fetchone()
+    if not counts or len(counts) != len(_keys()):
+        raise SqlError(_MISMATCH)
+    return dict(zip(_keys(), counts, strict=True))
+
+
+def _verify_sql(cursor, catalog, snapshot_id, manifest):
+    header = catalog.resolve("focus.Snapshot")
+    cursor.execute(
+        f"SELECT ProjectionManifestSha, Namespace FROM {header} WHERE SnapshotId=%s", (snapshot_id,)
+    )
+    header_row = cursor.fetchone()
+    if not header_row or header_row[0] != manifest.sha256 or header_row[1] == "SCENARIO":
+        raise SqlError(_MISMATCH)
+    counts = {item.table: item.rows for item in manifest.tables}
+    actual = sql_projection_counts(cursor, catalog, snapshot_id)
+    if any(actual[name] != counts.get(name, 0) for name in _keys()):
+        raise SqlError(_MISMATCH)
+    for item in manifest.tables:
+        if not item.rows:
+            if item.sha256 != sha256().hexdigest():
+                raise SqlError(_MISMATCH)
+            continue
+        target = catalog.resolve(item.table)
+        fields = _fields(item.table)
+        names = ",".join(c.quoted for c in fields)
+        order = ",".join(
+            f"CONVERT(varbinary(max),{c.quoted})" if "char" in c.sql_type else c.quoted
+            for c in _key_fields(item.table)[1:]
+        )
+        suffix = f" ORDER BY {order}" if order else ""
+        cursor.execute(f"SELECT {names} FROM {target} WHERE SnapshotId=%s{suffix}", (snapshot_id,))
+        digest = sha256()
+        _, conversions = _layout(item.table)
+        seen = 0
+        for record in cursor:
+            try:
+                digest.update(_wire(c(v, True) for c, v in zip(conversions, record, strict=True)))
+            except (TypeError, ValueError, SqlError):
+                raise SqlError(_MISMATCH) from None
+            seen += 1
+        if seen != item.rows or digest.hexdigest() != item.sha256:
+            raise SqlError(_MISMATCH)
+
+
+def verify_projections(conn, snapshot_id, manifest, catalog=None):
+    """Re-hash stored values independently. A fixture supplies its stored table mapping."""
+    require_id(snapshot_id, "SNP")
+    expected = [item.table for item in manifest.tables]
+    if (
+        sorted(set(expected)) != expected
+        or not set(expected) <= _keys().keys()
+        or (manifest.deferred_tables != tuple(sorted(_keys().keys() - set(expected))))
+    ):
+        raise SqlError(_MISMATCH)
+    if isinstance(conn, Mapping):
+        try:
+            if any(row["SnapshotId"] != snapshot_id for table in conn.values() for row in table):
+                raise SqlError(_MISMATCH)
+            if projection_manifest(conn) != manifest:
+                raise SqlError(_MISMATCH)
+        except (ValueError, TypeError, KeyError, AttributeError, SqlError):
+            raise SqlError(_MISMATCH) from None
+        return
+    with closing(conn.cursor()) if hasattr(conn, "cursor") else nullcontext(conn) as cursor:
+        _verify_sql(cursor, catalog or _catalog(), snapshot_id, manifest)
+
+
+def write_snapshot_and_projections(store, snapshot, rows, manifest):
+    from focus.data.snapshot_store import Snapshots
+
+    return Snapshots(store).insert_with_projections(snapshot, rows, manifest)

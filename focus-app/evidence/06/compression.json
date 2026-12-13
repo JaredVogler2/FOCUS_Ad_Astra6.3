@@ -1,0 +1,2119 @@
+{
+  "complete_readback": true,
+  "repeats": 2,
+  "rows_per_mode": 50860,
+  "schema": "281d3f8f382113a202b88a1409f2de34842c2c32789ef589c9b4ed7e4c448bf1",
+  "scope": "Loopback SQL Server only. Compare storage of identical local temporary tables.\n\nEach copy has all original columns, clustered key, unique and secondary indexes.\nThe original schema is untouched. Foreign keys, triggers, defaults and business\nchecks are outside this isolated storage measurement. It is not a write SLA.\n",
+  "sql_server": "16.0.4335.5",
+  "synthetic": true,
+  "tables": {
+    "focus.SnapshotEdge": {
+      "column_types": {
+        "bit": 1,
+        "char": 1,
+        "int": 3,
+        "nvarchar": 1,
+        "varchar": 10
+      },
+      "rows": 29920,
+      "source_sha256": "483d16b07fe688ee2c993ce23a7a27d20c4d4862dac1ef60286d578278141fcf",
+      "text_columns": [
+        {
+          "column": "EdgeId",
+          "logical_bytes": 2034560,
+          "max_observed_bytes": 68,
+          "nulls": 0,
+          "sql_type": "varchar(80)",
+          "width_bytes": 80
+        },
+        {
+          "column": "FromNodeId",
+          "logical_bytes": 2034560,
+          "max_observed_bytes": 68,
+          "nulls": 0,
+          "sql_type": "varchar(80)",
+          "width_bytes": 80
+        },
+        {
+          "column": "SnapshotId",
+          "logical_bytes": 2034560,
+          "max_observed_bytes": 68,
+          "nulls": 0,
+          "sql_type": "varchar(80)",
+          "width_bytes": 80
+        },
+        {
+          "column": "ToJobId",
+          "logical_bytes": 2034560,
+          "max_observed_bytes": 68,
+          "nulls": 0,
+          "sql_type": "varchar(80)",
+          "width_bytes": 80
+        },
+        {
+          "column": "ToNodeId",
+          "logical_bytes": 2034560,
+          "max_observed_bytes": 68,
+          "nulls": 0,
+          "sql_type": "varchar(80)",
+          "width_bytes": 80
+        },
+        {
+          "column": "FromJobId",
+          "logical_bytes": 1961120,
+          "max_observed_bytes": 68,
+          "nulls": 1080,
+          "sql_type": "varchar(80)",
+          "width_bytes": 80
+        },
+        {
+          "column": "EvidenceRefsJson",
+          "logical_bytes": 777920,
+          "max_observed_bytes": 26,
+          "nulls": 0,
+          "sql_type": "nvarchar(max)",
+          "width_bytes": null
+        },
+        {
+          "column": "Basis",
+          "logical_bytes": 333800,
+          "max_observed_bytes": 15,
+          "nulls": 0,
+          "sql_type": "varchar(32)",
+          "width_bytes": 32
+        },
+        {
+          "column": "RawRelationshipType",
+          "logical_bytes": 329560,
+          "max_observed_bytes": 15,
+          "nulls": 7920,
+          "sql_type": "varchar(30)",
+          "width_bytes": 30
+        },
+        {
+          "column": "EdgeType",
+          "logical_bytes": 59840,
+          "max_observed_bytes": 2,
+          "nulls": 0,
+          "sql_type": "varchar(16)",
+          "width_bytes": 16
+        },
+        {
+          "column": "RawIsHard",
+          "logical_bytes": 22000,
+          "max_observed_bytes": 1,
+          "nulls": 7920,
+          "sql_type": "char(1)",
+          "width_bytes": 1
+        },
+        {
+          "column": "ConcurrencyMode",
+          "logical_bytes": 0,
+          "max_observed_bytes": null,
+          "nulls": 29920,
+          "sql_type": "varchar(20)",
+          "width_bytes": 20
+        }
+      ],
+      "trials": [
+        {
+          "after_rebuild": {
+            "clustered_kib": 15680,
+            "indexes": [
+              {
+                "index_id": 1,
+                "leaf_pages": 1917,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 1965,
+                "used_pages": 1960
+              },
+              {
+                "index_id": 2,
+                "leaf_pages": 1151,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 1197,
+                "used_pages": 1189
+              },
+              {
+                "index_id": 3,
+                "leaf_pages": 1142,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 1189,
+                "used_pages": 1181
+              }
+            ],
+            "secondary_kib": 18960,
+            "used_kib": 34640,
+            "used_pages": 4330
+          },
+          "batches": 4,
+          "before_rebuild": {
+            "clustered_kib": 15984,
+            "indexes": [
+              {
+                "index_id": 1,
+                "leaf_pages": 1917,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 2005,
+                "used_pages": 1998
+              },
+              {
+                "index_id": 2,
+                "leaf_pages": 1708,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 1781,
+                "used_pages": 1779
+              },
+              {
+                "index_id": 3,
+                "leaf_pages": 1669,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 1749,
+                "used_pages": 1743
+              }
+            ],
+            "secondary_kib": 28176,
+            "used_kib": 44160,
+            "used_pages": 5520
+          },
+          "mode": "NONE",
+          "pass_number": 1,
+          "read_hash_us": 604369,
+          "rebuild_us": 339969,
+          "rows": 29920,
+          "sha256": "483d16b07fe688ee2c993ce23a7a27d20c4d4862dac1ef60286d578278141fcf",
+          "write_us": 1746962
+        },
+        {
+          "after_rebuild": {
+            "clustered_kib": 15296,
+            "indexes": [
+              {
+                "index_id": 1,
+                "leaf_pages": 1870,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 1917,
+                "used_pages": 1912
+              },
+              {
+                "index_id": 2,
+                "leaf_pages": 1149,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 1197,
+                "used_pages": 1188
+              },
+              {
+                "index_id": 3,
+                "leaf_pages": 1141,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 1189,
+                "used_pages": 1180
+              }
+            ],
+            "secondary_kib": 18944,
+            "used_kib": 34240,
+            "used_pages": 4280
+          },
+          "batches": 4,
+          "before_rebuild": {
+            "clustered_kib": 15616,
+            "indexes": [
+              {
+                "index_id": 1,
+                "leaf_pages": 1870,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 1957,
+                "used_pages": 1952
+              },
+              {
+                "index_id": 2,
+                "leaf_pages": 1696,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 1773,
+                "used_pages": 1770
+              },
+              {
+                "index_id": 3,
+                "leaf_pages": 1668,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 1749,
+                "used_pages": 1742
+              }
+            ],
+            "secondary_kib": 28096,
+            "used_kib": 43712,
+            "used_pages": 5464
+          },
+          "mode": "ROW",
+          "pass_number": 1,
+          "read_hash_us": 627548,
+          "rebuild_us": 388538,
+          "rows": 29920,
+          "sha256": "483d16b07fe688ee2c993ce23a7a27d20c4d4862dac1ef60286d578278141fcf",
+          "write_us": 1675494
+        },
+        {
+          "after_rebuild": {
+            "clustered_kib": 11064,
+            "indexes": [
+              {
+                "index_id": 1,
+                "leaf_pages": 1351,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 1389,
+                "used_pages": 1383
+              },
+              {
+                "index_id": 2,
+                "leaf_pages": 583,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 613,
+                "used_pages": 606
+              },
+              {
+                "index_id": 3,
+                "leaf_pages": 585,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 621,
+                "used_pages": 608
+              }
+            ],
+            "secondary_kib": 9712,
+            "used_kib": 20776,
+            "used_pages": 2597
+          },
+          "batches": 4,
+          "before_rebuild": {
+            "clustered_kib": 11296,
+            "indexes": [
+              {
+                "index_id": 1,
+                "leaf_pages": 1351,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 1413,
+                "used_pages": 1412
+              },
+              {
+                "index_id": 2,
+                "leaf_pages": 827,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 877,
+                "used_pages": 866
+              },
+              {
+                "index_id": 3,
+                "leaf_pages": 831,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 868,
+                "used_pages": 868
+              }
+            ],
+            "secondary_kib": 13872,
+            "used_kib": 25168,
+            "used_pages": 3146
+          },
+          "mode": "PAGE",
+          "pass_number": 1,
+          "read_hash_us": 596923,
+          "rebuild_us": 787889,
+          "rows": 29920,
+          "sha256": "483d16b07fe688ee2c993ce23a7a27d20c4d4862dac1ef60286d578278141fcf",
+          "write_us": 2378694
+        },
+        {
+          "after_rebuild": {
+            "clustered_kib": 11064,
+            "indexes": [
+              {
+                "index_id": 1,
+                "leaf_pages": 1351,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 1389,
+                "used_pages": 1383
+              },
+              {
+                "index_id": 2,
+                "leaf_pages": 583,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 613,
+                "used_pages": 606
+              },
+              {
+                "index_id": 3,
+                "leaf_pages": 585,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 621,
+                "used_pages": 608
+              }
+            ],
+            "secondary_kib": 9712,
+            "used_kib": 20776,
+            "used_pages": 2597
+          },
+          "batches": 4,
+          "before_rebuild": {
+            "clustered_kib": 11296,
+            "indexes": [
+              {
+                "index_id": 1,
+                "leaf_pages": 1351,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 1413,
+                "used_pages": 1412
+              },
+              {
+                "index_id": 2,
+                "leaf_pages": 827,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 877,
+                "used_pages": 866
+              },
+              {
+                "index_id": 3,
+                "leaf_pages": 831,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 877,
+                "used_pages": 869
+              }
+            ],
+            "secondary_kib": 13880,
+            "used_kib": 25176,
+            "used_pages": 3147
+          },
+          "mode": "PAGE",
+          "pass_number": 2,
+          "read_hash_us": 636409,
+          "rebuild_us": 770870,
+          "rows": 29920,
+          "sha256": "483d16b07fe688ee2c993ce23a7a27d20c4d4862dac1ef60286d578278141fcf",
+          "write_us": 2466873
+        },
+        {
+          "after_rebuild": {
+            "clustered_kib": 15296,
+            "indexes": [
+              {
+                "index_id": 1,
+                "leaf_pages": 1870,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 1917,
+                "used_pages": 1912
+              },
+              {
+                "index_id": 2,
+                "leaf_pages": 1149,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 1197,
+                "used_pages": 1188
+              },
+              {
+                "index_id": 3,
+                "leaf_pages": 1141,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 1189,
+                "used_pages": 1180
+              }
+            ],
+            "secondary_kib": 18944,
+            "used_kib": 34240,
+            "used_pages": 4280
+          },
+          "batches": 4,
+          "before_rebuild": {
+            "clustered_kib": 15616,
+            "indexes": [
+              {
+                "index_id": 1,
+                "leaf_pages": 1870,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 1957,
+                "used_pages": 1952
+              },
+              {
+                "index_id": 2,
+                "leaf_pages": 1696,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 1773,
+                "used_pages": 1770
+              },
+              {
+                "index_id": 3,
+                "leaf_pages": 1668,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 1748,
+                "used_pages": 1741
+              }
+            ],
+            "secondary_kib": 28088,
+            "used_kib": 43704,
+            "used_pages": 5463
+          },
+          "mode": "ROW",
+          "pass_number": 2,
+          "read_hash_us": 632308,
+          "rebuild_us": 388233,
+          "rows": 29920,
+          "sha256": "483d16b07fe688ee2c993ce23a7a27d20c4d4862dac1ef60286d578278141fcf",
+          "write_us": 1881611
+        },
+        {
+          "after_rebuild": {
+            "clustered_kib": 15680,
+            "indexes": [
+              {
+                "index_id": 1,
+                "leaf_pages": 1917,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 1965,
+                "used_pages": 1960
+              },
+              {
+                "index_id": 2,
+                "leaf_pages": 1151,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 1197,
+                "used_pages": 1189
+              },
+              {
+                "index_id": 3,
+                "leaf_pages": 1142,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 1189,
+                "used_pages": 1181
+              }
+            ],
+            "secondary_kib": 18960,
+            "used_kib": 34640,
+            "used_pages": 4330
+          },
+          "batches": 4,
+          "before_rebuild": {
+            "clustered_kib": 15984,
+            "indexes": [
+              {
+                "index_id": 1,
+                "leaf_pages": 1917,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 2005,
+                "used_pages": 1998
+              },
+              {
+                "index_id": 2,
+                "leaf_pages": 1708,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 1789,
+                "used_pages": 1779
+              },
+              {
+                "index_id": 3,
+                "leaf_pages": 1669,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 1749,
+                "used_pages": 1743
+              }
+            ],
+            "secondary_kib": 28176,
+            "used_kib": 44160,
+            "used_pages": 5520
+          },
+          "mode": "NONE",
+          "pass_number": 2,
+          "read_hash_us": 613955,
+          "rebuild_us": 314434,
+          "rows": 29920,
+          "sha256": "483d16b07fe688ee2c993ce23a7a27d20c4d4862dac1ef60286d578278141fcf",
+          "write_us": 1644487
+        }
+      ]
+    },
+    "focus.SnapshotJob": {
+      "column_types": {
+        "bit": 4,
+        "date": 2,
+        "datetime2": 3,
+        "int": 10,
+        "nvarchar": 9,
+        "smallint": 1,
+        "varchar": 22
+      },
+      "rows": 7500,
+      "source_sha256": "e79af96234cb1edf18920bceb73566196eb6c0cbaa12acd1dae3d041488b7742",
+      "text_columns": [
+        {
+          "column": "FinishPhaseId",
+          "logical_bytes": 510000,
+          "max_observed_bytes": 68,
+          "nulls": 0,
+          "sql_type": "varchar(80)",
+          "width_bytes": 80
+        },
+        {
+          "column": "JobId",
+          "logical_bytes": 510000,
+          "max_observed_bytes": 68,
+          "nulls": 0,
+          "sql_type": "varchar(80)",
+          "width_bytes": 80
+        },
+        {
+          "column": "SnapshotId",
+          "logical_bytes": 510000,
+          "max_observed_bytes": 68,
+          "nulls": 0,
+          "sql_type": "varchar(80)",
+          "width_bytes": 80
+        },
+        {
+          "column": "StartPhaseId",
+          "logical_bytes": 510000,
+          "max_observed_bytes": 68,
+          "nulls": 0,
+          "sql_type": "varchar(80)",
+          "width_bytes": 80
+        },
+        {
+          "column": "SourceEvidenceRef",
+          "logical_bytes": 141390,
+          "max_observed_bytes": 19,
+          "nulls": 0,
+          "sql_type": "varchar(160)",
+          "width_bytes": 160
+        },
+        {
+          "column": "RootSoi",
+          "logical_bytes": 105000,
+          "max_observed_bytes": 14,
+          "nulls": 0,
+          "sql_type": "varchar(40)",
+          "width_bytes": 40
+        },
+        {
+          "column": "Soi",
+          "logical_bytes": 105000,
+          "max_observed_bytes": 14,
+          "nulls": 0,
+          "sql_type": "varchar(40)",
+          "width_bytes": 40
+        },
+        {
+          "column": "Team",
+          "logical_bytes": 105000,
+          "max_observed_bytes": 14,
+          "nulls": 0,
+          "sql_type": "nvarchar(80)",
+          "width_bytes": 160
+        },
+        {
+          "column": "Disposition",
+          "logical_bytes": 78900,
+          "max_observed_bytes": 17,
+          "nulls": 0,
+          "sql_type": "varchar(20)",
+          "width_bytes": 20
+        },
+        {
+          "column": "SourceStatus",
+          "logical_bytes": 65400,
+          "max_observed_bytes": 9,
+          "nulls": 0,
+          "sql_type": "varchar(20)",
+          "width_bytes": 20
+        },
+        {
+          "column": "Site",
+          "logical_bytes": 60000,
+          "max_observed_bytes": 8,
+          "nulls": 0,
+          "sql_type": "nvarchar(32)",
+          "width_bytes": 64
+        },
+        {
+          "column": "StatusClass",
+          "logical_bytes": 57300,
+          "max_observed_bytes": 17,
+          "nulls": 0,
+          "sql_type": "varchar(24)",
+          "width_bytes": 24
+        },
+        {
+          "column": "ConditionalReasonsJson",
+          "logical_bytes": 45360,
+          "max_observed_bytes": 42,
+          "nulls": 6420,
+          "sql_type": "nvarchar(max)",
+          "width_bytes": null
+        },
+        {
+          "column": "ExecutableOnlyReasonsJson",
+          "logical_bytes": 45360,
+          "max_observed_bytes": 42,
+          "nulls": 6420,
+          "sql_type": "nvarchar(max)",
+          "width_bytes": null
+        },
+        {
+          "column": "Program",
+          "logical_bytes": 45000,
+          "max_observed_bytes": 6,
+          "nulls": 0,
+          "sql_type": "nvarchar(32)",
+          "width_bytes": 64
+        },
+        {
+          "column": "ParentSoi",
+          "logical_bytes": 42000,
+          "max_observed_bytes": 14,
+          "nulls": 4500,
+          "sql_type": "varchar(40)",
+          "width_bytes": 40
+        },
+        {
+          "column": "ReworkClass",
+          "logical_bytes": 6000,
+          "max_observed_bytes": 2,
+          "nulls": 4500,
+          "sql_type": "varchar(4)",
+          "width_bytes": 4
+        },
+        {
+          "column": "ControlStation",
+          "logical_bytes": 0,
+          "max_observed_bytes": null,
+          "nulls": 7500,
+          "sql_type": "varchar(10)",
+          "width_bytes": 10
+        },
+        {
+          "column": "CustomerCode",
+          "logical_bytes": 0,
+          "max_observed_bytes": null,
+          "nulls": 7500,
+          "sql_type": "varchar(10)",
+          "width_bytes": 10
+        },
+        {
+          "column": "DefectOriginTeam",
+          "logical_bytes": 0,
+          "max_observed_bytes": null,
+          "nulls": 7500,
+          "sql_type": "nvarchar(80)",
+          "width_bytes": 160
+        },
+        {
+          "column": "Description",
+          "logical_bytes": 0,
+          "max_observed_bytes": null,
+          "nulls": 7500,
+          "sql_type": "nvarchar(500)",
+          "width_bytes": 1000
+        },
+        {
+          "column": "DurationBasis",
+          "logical_bytes": 0,
+          "max_observed_bytes": null,
+          "nulls": 7500,
+          "sql_type": "varchar(32)",
+          "width_bytes": 32
+        },
+        {
+          "column": "DurationGroupLevel",
+          "logical_bytes": 0,
+          "max_observed_bytes": null,
+          "nulls": 7500,
+          "sql_type": "varchar(16)",
+          "width_bytes": 16
+        },
+        {
+          "column": "DurationStatisticId",
+          "logical_bytes": 0,
+          "max_observed_bytes": null,
+          "nulls": 7500,
+          "sql_type": "varchar(80)",
+          "width_bytes": 80
+        },
+        {
+          "column": "FirstReasonCode",
+          "logical_bytes": 0,
+          "max_observed_bytes": null,
+          "nulls": 7500,
+          "sql_type": "varchar(64)",
+          "width_bytes": 64
+        },
+        {
+          "column": "IpHoldStatus",
+          "logical_bytes": 0,
+          "max_observed_bytes": null,
+          "nulls": 7500,
+          "sql_type": "varchar(24)",
+          "width_bytes": 24
+        },
+        {
+          "column": "MinorModel",
+          "logical_bytes": 0,
+          "max_observed_bytes": null,
+          "nulls": 7500,
+          "sql_type": "varchar(10)",
+          "width_bytes": 10
+        },
+        {
+          "column": "Operation",
+          "logical_bytes": 0,
+          "max_observed_bytes": null,
+          "nulls": 7500,
+          "sql_type": "varchar(64)",
+          "width_bytes": 64
+        },
+        {
+          "column": "OtherBuyoffsJson",
+          "logical_bytes": 0,
+          "max_observed_bytes": null,
+          "nulls": 7500,
+          "sql_type": "nvarchar(400)",
+          "width_bytes": 800
+        },
+        {
+          "column": "ReasonsJson",
+          "logical_bytes": 0,
+          "max_observed_bytes": null,
+          "nulls": 7500,
+          "sql_type": "nvarchar(max)",
+          "width_bytes": null
+        },
+        {
+          "column": "Revision",
+          "logical_bytes": 0,
+          "max_observed_bytes": null,
+          "nulls": 7500,
+          "sql_type": "varchar(64)",
+          "width_bytes": 64
+        }
+      ],
+      "trials": [
+        {
+          "after_rebuild": {
+            "clustered_kib": 4336,
+            "indexes": [
+              {
+                "index_id": 1,
+                "leaf_pages": 526,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 549,
+                "used_pages": 542
+              },
+              {
+                "index_id": 2,
+                "leaf_pages": 179,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 197,
+                "used_pages": 188
+              },
+              {
+                "index_id": 3,
+                "leaf_pages": 186,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 205,
+                "used_pages": 196
+              },
+              {
+                "index_id": 4,
+                "leaf_pages": 185,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 205,
+                "used_pages": 196
+              },
+              {
+                "index_id": 5,
+                "leaf_pages": 173,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 189,
+                "used_pages": 183
+              }
+            ],
+            "secondary_kib": 6104,
+            "used_kib": 10440,
+            "used_pages": 1305
+          },
+          "batches": 1,
+          "before_rebuild": {
+            "clustered_kib": 4416,
+            "indexes": [
+              {
+                "index_id": 1,
+                "leaf_pages": 526,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 557,
+                "used_pages": 552
+              },
+              {
+                "index_id": 2,
+                "leaf_pages": 253,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 269,
+                "used_pages": 265
+              },
+              {
+                "index_id": 3,
+                "leaf_pages": 186,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 205,
+                "used_pages": 199
+              },
+              {
+                "index_id": 4,
+                "leaf_pages": 245,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 261,
+                "used_pages": 259
+              },
+              {
+                "index_id": 5,
+                "leaf_pages": 173,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 189,
+                "used_pages": 186
+              }
+            ],
+            "secondary_kib": 7272,
+            "used_kib": 11688,
+            "used_pages": 1461
+          },
+          "mode": "NONE",
+          "pass_number": 1,
+          "read_hash_us": 231846,
+          "rebuild_us": 122352,
+          "rows": 7500,
+          "sha256": "e79af96234cb1edf18920bceb73566196eb6c0cbaa12acd1dae3d041488b7742",
+          "write_us": 708051
+        },
+        {
+          "after_rebuild": {
+            "clustered_kib": 3456,
+            "indexes": [
+              {
+                "index_id": 1,
+                "leaf_pages": 417,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 445,
+                "used_pages": 432
+              },
+              {
+                "index_id": 2,
+                "leaf_pages": 167,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 181,
+                "used_pages": 176
+              },
+              {
+                "index_id": 3,
+                "leaf_pages": 174,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 189,
+                "used_pages": 184
+              },
+              {
+                "index_id": 4,
+                "leaf_pages": 175,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 189,
+                "used_pages": 185
+              },
+              {
+                "index_id": 5,
+                "leaf_pages": 167,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 181,
+                "used_pages": 177
+              }
+            ],
+            "secondary_kib": 5776,
+            "used_kib": 9232,
+            "used_pages": 1154
+          },
+          "batches": 1,
+          "before_rebuild": {
+            "clustered_kib": 3512,
+            "indexes": [
+              {
+                "index_id": 1,
+                "leaf_pages": 417,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 445,
+                "used_pages": 439
+              },
+              {
+                "index_id": 2,
+                "leaf_pages": 240,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 253,
+                "used_pages": 250
+              },
+              {
+                "index_id": 3,
+                "leaf_pages": 175,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 189,
+                "used_pages": 188
+              },
+              {
+                "index_id": 4,
+                "leaf_pages": 233,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 253,
+                "used_pages": 247
+              },
+              {
+                "index_id": 5,
+                "leaf_pages": 167,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 181,
+                "used_pages": 179
+              }
+            ],
+            "secondary_kib": 6912,
+            "used_kib": 10424,
+            "used_pages": 1303
+          },
+          "mode": "ROW",
+          "pass_number": 1,
+          "read_hash_us": 211223,
+          "rebuild_us": 137794,
+          "rows": 7500,
+          "sha256": "e79af96234cb1edf18920bceb73566196eb6c0cbaa12acd1dae3d041488b7742",
+          "write_us": 495275
+        },
+        {
+          "after_rebuild": {
+            "clustered_kib": 2104,
+            "indexes": [
+              {
+                "index_id": 1,
+                "leaf_pages": 252,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 269,
+                "used_pages": 263
+              },
+              {
+                "index_id": 2,
+                "leaf_pages": 77,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 93,
+                "used_pages": 85
+              },
+              {
+                "index_id": 3,
+                "leaf_pages": 80,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 93,
+                "used_pages": 88
+              },
+              {
+                "index_id": 4,
+                "leaf_pages": 80,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 93,
+                "used_pages": 88
+              },
+              {
+                "index_id": 5,
+                "leaf_pages": 76,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 93,
+                "used_pages": 84
+              }
+            ],
+            "secondary_kib": 2760,
+            "used_kib": 4864,
+            "used_pages": 608
+          },
+          "batches": 1,
+          "before_rebuild": {
+            "clustered_kib": 2136,
+            "indexes": [
+              {
+                "index_id": 1,
+                "leaf_pages": 252,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 269,
+                "used_pages": 267
+              },
+              {
+                "index_id": 2,
+                "leaf_pages": 119,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 133,
+                "used_pages": 127
+              },
+              {
+                "index_id": 3,
+                "leaf_pages": 80,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 93,
+                "used_pages": 89
+              },
+              {
+                "index_id": 4,
+                "leaf_pages": 119,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 133,
+                "used_pages": 129
+              },
+              {
+                "index_id": 5,
+                "leaf_pages": 78,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 92,
+                "used_pages": 86
+              }
+            ],
+            "secondary_kib": 3448,
+            "used_kib": 5584,
+            "used_pages": 698
+          },
+          "mode": "PAGE",
+          "pass_number": 1,
+          "read_hash_us": 196104,
+          "rebuild_us": 278536,
+          "rows": 7500,
+          "sha256": "e79af96234cb1edf18920bceb73566196eb6c0cbaa12acd1dae3d041488b7742",
+          "write_us": 644052
+        },
+        {
+          "after_rebuild": {
+            "clustered_kib": 2104,
+            "indexes": [
+              {
+                "index_id": 1,
+                "leaf_pages": 252,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 269,
+                "used_pages": 263
+              },
+              {
+                "index_id": 2,
+                "leaf_pages": 77,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 93,
+                "used_pages": 85
+              },
+              {
+                "index_id": 3,
+                "leaf_pages": 80,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 93,
+                "used_pages": 88
+              },
+              {
+                "index_id": 4,
+                "leaf_pages": 80,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 93,
+                "used_pages": 88
+              },
+              {
+                "index_id": 5,
+                "leaf_pages": 76,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 93,
+                "used_pages": 84
+              }
+            ],
+            "secondary_kib": 2760,
+            "used_kib": 4864,
+            "used_pages": 608
+          },
+          "batches": 1,
+          "before_rebuild": {
+            "clustered_kib": 2136,
+            "indexes": [
+              {
+                "index_id": 1,
+                "leaf_pages": 252,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 269,
+                "used_pages": 267
+              },
+              {
+                "index_id": 2,
+                "leaf_pages": 119,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 133,
+                "used_pages": 127
+              },
+              {
+                "index_id": 3,
+                "leaf_pages": 80,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 93,
+                "used_pages": 89
+              },
+              {
+                "index_id": 4,
+                "leaf_pages": 119,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 133,
+                "used_pages": 129
+              },
+              {
+                "index_id": 5,
+                "leaf_pages": 78,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 92,
+                "used_pages": 86
+              }
+            ],
+            "secondary_kib": 3448,
+            "used_kib": 5584,
+            "used_pages": 698
+          },
+          "mode": "PAGE",
+          "pass_number": 2,
+          "read_hash_us": 222688,
+          "rebuild_us": 382342,
+          "rows": 7500,
+          "sha256": "e79af96234cb1edf18920bceb73566196eb6c0cbaa12acd1dae3d041488b7742",
+          "write_us": 636454
+        },
+        {
+          "after_rebuild": {
+            "clustered_kib": 3456,
+            "indexes": [
+              {
+                "index_id": 1,
+                "leaf_pages": 417,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 445,
+                "used_pages": 432
+              },
+              {
+                "index_id": 2,
+                "leaf_pages": 167,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 181,
+                "used_pages": 176
+              },
+              {
+                "index_id": 3,
+                "leaf_pages": 174,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 189,
+                "used_pages": 184
+              },
+              {
+                "index_id": 4,
+                "leaf_pages": 175,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 189,
+                "used_pages": 185
+              },
+              {
+                "index_id": 5,
+                "leaf_pages": 167,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 181,
+                "used_pages": 177
+              }
+            ],
+            "secondary_kib": 5776,
+            "used_kib": 9232,
+            "used_pages": 1154
+          },
+          "batches": 1,
+          "before_rebuild": {
+            "clustered_kib": 3512,
+            "indexes": [
+              {
+                "index_id": 1,
+                "leaf_pages": 417,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 445,
+                "used_pages": 439
+              },
+              {
+                "index_id": 2,
+                "leaf_pages": 240,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 253,
+                "used_pages": 250
+              },
+              {
+                "index_id": 3,
+                "leaf_pages": 175,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 189,
+                "used_pages": 188
+              },
+              {
+                "index_id": 4,
+                "leaf_pages": 233,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 253,
+                "used_pages": 247
+              },
+              {
+                "index_id": 5,
+                "leaf_pages": 167,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 181,
+                "used_pages": 179
+              }
+            ],
+            "secondary_kib": 6912,
+            "used_kib": 10424,
+            "used_pages": 1303
+          },
+          "mode": "ROW",
+          "pass_number": 2,
+          "read_hash_us": 219923,
+          "rebuild_us": 142898,
+          "rows": 7500,
+          "sha256": "e79af96234cb1edf18920bceb73566196eb6c0cbaa12acd1dae3d041488b7742",
+          "write_us": 510263
+        },
+        {
+          "after_rebuild": {
+            "clustered_kib": 4336,
+            "indexes": [
+              {
+                "index_id": 1,
+                "leaf_pages": 526,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 549,
+                "used_pages": 542
+              },
+              {
+                "index_id": 2,
+                "leaf_pages": 179,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 197,
+                "used_pages": 188
+              },
+              {
+                "index_id": 3,
+                "leaf_pages": 186,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 205,
+                "used_pages": 196
+              },
+              {
+                "index_id": 4,
+                "leaf_pages": 185,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 205,
+                "used_pages": 196
+              },
+              {
+                "index_id": 5,
+                "leaf_pages": 173,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 189,
+                "used_pages": 183
+              }
+            ],
+            "secondary_kib": 6104,
+            "used_kib": 10440,
+            "used_pages": 1305
+          },
+          "batches": 1,
+          "before_rebuild": {
+            "clustered_kib": 4416,
+            "indexes": [
+              {
+                "index_id": 1,
+                "leaf_pages": 526,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 557,
+                "used_pages": 552
+              },
+              {
+                "index_id": 2,
+                "leaf_pages": 253,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 269,
+                "used_pages": 265
+              },
+              {
+                "index_id": 3,
+                "leaf_pages": 186,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 205,
+                "used_pages": 199
+              },
+              {
+                "index_id": 4,
+                "leaf_pages": 245,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 261,
+                "used_pages": 259
+              },
+              {
+                "index_id": 5,
+                "leaf_pages": 173,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 189,
+                "used_pages": 186
+              }
+            ],
+            "secondary_kib": 7272,
+            "used_kib": 11688,
+            "used_pages": 1461
+          },
+          "mode": "NONE",
+          "pass_number": 2,
+          "read_hash_us": 213362,
+          "rebuild_us": 106395,
+          "rows": 7500,
+          "sha256": "e79af96234cb1edf18920bceb73566196eb6c0cbaa12acd1dae3d041488b7742",
+          "write_us": 434298
+        }
+      ]
+    },
+    "focus.SnapshotPhase": {
+      "column_types": {
+        "bit": 1,
+        "int": 7,
+        "nvarchar": 5,
+        "smallint": 1,
+        "varchar": 7
+      },
+      "rows": 13440,
+      "source_sha256": "f9212092c0a64b71ac9a39bac3609a9a69146123d3074d9c1178f1a6943a0fd6",
+      "text_columns": [
+        {
+          "column": "JobId",
+          "logical_bytes": 913920,
+          "max_observed_bytes": 68,
+          "nulls": 0,
+          "sql_type": "varchar(80)",
+          "width_bytes": 80
+        },
+        {
+          "column": "PhaseId",
+          "logical_bytes": 913920,
+          "max_observed_bytes": 68,
+          "nulls": 0,
+          "sql_type": "varchar(80)",
+          "width_bytes": 80
+        },
+        {
+          "column": "SnapshotId",
+          "logical_bytes": 913920,
+          "max_observed_bytes": 68,
+          "nulls": 0,
+          "sql_type": "varchar(80)",
+          "width_bytes": 80
+        },
+        {
+          "column": "Label",
+          "logical_bytes": 560040,
+          "max_observed_bytes": 46,
+          "nulls": 0,
+          "sql_type": "nvarchar(200)",
+          "width_bytes": 400
+        },
+        {
+          "column": "DemandTeam",
+          "logical_bytes": 79920,
+          "max_observed_bytes": 14,
+          "nulls": 7500,
+          "sql_type": "nvarchar(80)",
+          "width_bytes": 160
+        },
+        {
+          "column": "PhaseKind",
+          "logical_bytes": 78420,
+          "max_observed_bytes": 8,
+          "nulls": 0,
+          "sql_type": "varchar(16)",
+          "width_bytes": 16
+        },
+        {
+          "column": "RoleCode",
+          "logical_bytes": 78060,
+          "max_observed_bytes": 9,
+          "nulls": 0,
+          "sql_type": "varchar(16)",
+          "width_bytes": 16
+        },
+        {
+          "column": "Status",
+          "logical_bytes": 62160,
+          "max_observed_bytes": 8,
+          "nulls": 0,
+          "sql_type": "varchar(12)",
+          "width_bytes": 12
+        },
+        {
+          "column": "BlockedReasonsJson",
+          "logical_bytes": 0,
+          "max_observed_bytes": null,
+          "nulls": 13440,
+          "sql_type": "nvarchar(max)",
+          "width_bytes": null
+        },
+        {
+          "column": "BuyoffKind",
+          "logical_bytes": 0,
+          "max_observed_bytes": null,
+          "nulls": 13440,
+          "sql_type": "varchar(16)",
+          "width_bytes": 16
+        },
+        {
+          "column": "ConditionalReasonsJson",
+          "logical_bytes": 0,
+          "max_observed_bytes": null,
+          "nulls": 13440,
+          "sql_type": "nvarchar(max)",
+          "width_bytes": null
+        },
+        {
+          "column": "HoldEvidenceRef",
+          "logical_bytes": 0,
+          "max_observed_bytes": null,
+          "nulls": 13440,
+          "sql_type": "nvarchar(256)",
+          "width_bytes": 512
+        }
+      ],
+      "trials": [
+        {
+          "after_rebuild": {
+            "clustered_kib": 4624,
+            "indexes": [
+              {
+                "index_id": 1,
+                "leaf_pages": 561,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 589,
+                "used_pages": 578
+              },
+              {
+                "index_id": 2,
+                "leaf_pages": 384,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 405,
+                "used_pages": 398
+              },
+              {
+                "index_id": 3,
+                "leaf_pages": 396,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 420,
+                "used_pages": 413
+              },
+              {
+                "index_id": 4,
+                "leaf_pages": 396,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 420,
+                "used_pages": 410
+              }
+            ],
+            "secondary_kib": 9768,
+            "used_kib": 14392,
+            "used_pages": 1799
+          },
+          "batches": 2,
+          "before_rebuild": {
+            "clustered_kib": 4704,
+            "indexes": [
+              {
+                "index_id": 1,
+                "leaf_pages": 561,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 589,
+                "used_pages": 588
+              },
+              {
+                "index_id": 2,
+                "leaf_pages": 552,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 581,
+                "used_pages": 574
+              },
+              {
+                "index_id": 3,
+                "leaf_pages": 569,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 605,
+                "used_pages": 598
+              },
+              {
+                "index_id": 4,
+                "leaf_pages": 399,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 421,
+                "used_pages": 420
+              }
+            ],
+            "secondary_kib": 12736,
+            "used_kib": 17440,
+            "used_pages": 2180
+          },
+          "mode": "NONE",
+          "pass_number": 1,
+          "read_hash_us": 235961,
+          "rebuild_us": 139630,
+          "rows": 13440,
+          "sha256": "f9212092c0a64b71ac9a39bac3609a9a69146123d3074d9c1178f1a6943a0fd6",
+          "write_us": 573447
+        },
+        {
+          "after_rebuild": {
+            "clustered_kib": 3832,
+            "indexes": [
+              {
+                "index_id": 1,
+                "leaf_pages": 464,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 485,
+                "used_pages": 479
+              },
+              {
+                "index_id": 2,
+                "leaf_pages": 384,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 405,
+                "used_pages": 398
+              },
+              {
+                "index_id": 3,
+                "leaf_pages": 384,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 405,
+                "used_pages": 401
+              },
+              {
+                "index_id": 4,
+                "leaf_pages": 384,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 404,
+                "used_pages": 397
+              }
+            ],
+            "secondary_kib": 9568,
+            "used_kib": 13400,
+            "used_pages": 1675
+          },
+          "batches": 2,
+          "before_rebuild": {
+            "clustered_kib": 3904,
+            "indexes": [
+              {
+                "index_id": 1,
+                "leaf_pages": 464,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 493,
+                "used_pages": 488
+              },
+              {
+                "index_id": 2,
+                "leaf_pages": 552,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 581,
+                "used_pages": 574
+              },
+              {
+                "index_id": 3,
+                "leaf_pages": 562,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 597,
+                "used_pages": 594
+              },
+              {
+                "index_id": 4,
+                "leaf_pages": 386,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 413,
+                "used_pages": 407
+              }
+            ],
+            "secondary_kib": 12600,
+            "used_kib": 16504,
+            "used_pages": 2063
+          },
+          "mode": "ROW",
+          "pass_number": 1,
+          "read_hash_us": 211752,
+          "rebuild_us": 170981,
+          "rows": 13440,
+          "sha256": "f9212092c0a64b71ac9a39bac3609a9a69146123d3074d9c1178f1a6943a0fd6",
+          "write_us": 665979
+        },
+        {
+          "after_rebuild": {
+            "clustered_kib": 2432,
+            "indexes": [
+              {
+                "index_id": 1,
+                "leaf_pages": 292,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 309,
+                "used_pages": 304
+              },
+              {
+                "index_id": 2,
+                "leaf_pages": 200,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 213,
+                "used_pages": 211
+              },
+              {
+                "index_id": 3,
+                "leaf_pages": 204,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 221,
+                "used_pages": 216
+              },
+              {
+                "index_id": 4,
+                "leaf_pages": 243,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 261,
+                "used_pages": 255
+              }
+            ],
+            "secondary_kib": 5456,
+            "used_kib": 7888,
+            "used_pages": 986
+          },
+          "batches": 2,
+          "before_rebuild": {
+            "clustered_kib": 2472,
+            "indexes": [
+              {
+                "index_id": 1,
+                "leaf_pages": 292,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 309,
+                "used_pages": 309
+              },
+              {
+                "index_id": 2,
+                "leaf_pages": 304,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 325,
+                "used_pages": 318
+              },
+              {
+                "index_id": 3,
+                "leaf_pages": 302,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 325,
+                "used_pages": 322
+              },
+              {
+                "index_id": 4,
+                "leaf_pages": 244,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 261,
+                "used_pages": 258
+              }
+            ],
+            "secondary_kib": 7184,
+            "used_kib": 9656,
+            "used_pages": 1207
+          },
+          "mode": "PAGE",
+          "pass_number": 1,
+          "read_hash_us": 252887,
+          "rebuild_us": 345982,
+          "rows": 13440,
+          "sha256": "f9212092c0a64b71ac9a39bac3609a9a69146123d3074d9c1178f1a6943a0fd6",
+          "write_us": 797172
+        },
+        {
+          "after_rebuild": {
+            "clustered_kib": 2432,
+            "indexes": [
+              {
+                "index_id": 1,
+                "leaf_pages": 292,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 309,
+                "used_pages": 304
+              },
+              {
+                "index_id": 2,
+                "leaf_pages": 200,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 213,
+                "used_pages": 211
+              },
+              {
+                "index_id": 3,
+                "leaf_pages": 204,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 221,
+                "used_pages": 216
+              },
+              {
+                "index_id": 4,
+                "leaf_pages": 243,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 261,
+                "used_pages": 255
+              }
+            ],
+            "secondary_kib": 5456,
+            "used_kib": 7888,
+            "used_pages": 986
+          },
+          "batches": 2,
+          "before_rebuild": {
+            "clustered_kib": 2472,
+            "indexes": [
+              {
+                "index_id": 1,
+                "leaf_pages": 292,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 309,
+                "used_pages": 309
+              },
+              {
+                "index_id": 2,
+                "leaf_pages": 304,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 325,
+                "used_pages": 318
+              },
+              {
+                "index_id": 3,
+                "leaf_pages": 302,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 325,
+                "used_pages": 322
+              },
+              {
+                "index_id": 4,
+                "leaf_pages": 244,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 261,
+                "used_pages": 258
+              }
+            ],
+            "secondary_kib": 7184,
+            "used_kib": 9656,
+            "used_pages": 1207
+          },
+          "mode": "PAGE",
+          "pass_number": 2,
+          "read_hash_us": 221694,
+          "rebuild_us": 369501,
+          "rows": 13440,
+          "sha256": "f9212092c0a64b71ac9a39bac3609a9a69146123d3074d9c1178f1a6943a0fd6",
+          "write_us": 908919
+        },
+        {
+          "after_rebuild": {
+            "clustered_kib": 3832,
+            "indexes": [
+              {
+                "index_id": 1,
+                "leaf_pages": 464,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 485,
+                "used_pages": 479
+              },
+              {
+                "index_id": 2,
+                "leaf_pages": 384,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 405,
+                "used_pages": 398
+              },
+              {
+                "index_id": 3,
+                "leaf_pages": 384,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 405,
+                "used_pages": 401
+              },
+              {
+                "index_id": 4,
+                "leaf_pages": 384,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 404,
+                "used_pages": 397
+              }
+            ],
+            "secondary_kib": 9568,
+            "used_kib": 13400,
+            "used_pages": 1675
+          },
+          "batches": 2,
+          "before_rebuild": {
+            "clustered_kib": 3904,
+            "indexes": [
+              {
+                "index_id": 1,
+                "leaf_pages": 464,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 493,
+                "used_pages": 488
+              },
+              {
+                "index_id": 2,
+                "leaf_pages": 552,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 581,
+                "used_pages": 574
+              },
+              {
+                "index_id": 3,
+                "leaf_pages": 562,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 597,
+                "used_pages": 594
+              },
+              {
+                "index_id": 4,
+                "leaf_pages": 386,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 413,
+                "used_pages": 407
+              }
+            ],
+            "secondary_kib": 12600,
+            "used_kib": 16504,
+            "used_pages": 2063
+          },
+          "mode": "ROW",
+          "pass_number": 2,
+          "read_hash_us": 464610,
+          "rebuild_us": 166001,
+          "rows": 13440,
+          "sha256": "f9212092c0a64b71ac9a39bac3609a9a69146123d3074d9c1178f1a6943a0fd6",
+          "write_us": 683016
+        },
+        {
+          "after_rebuild": {
+            "clustered_kib": 4624,
+            "indexes": [
+              {
+                "index_id": 1,
+                "leaf_pages": 561,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 589,
+                "used_pages": 578
+              },
+              {
+                "index_id": 2,
+                "leaf_pages": 384,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 405,
+                "used_pages": 398
+              },
+              {
+                "index_id": 3,
+                "leaf_pages": 396,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 420,
+                "used_pages": 413
+              },
+              {
+                "index_id": 4,
+                "leaf_pages": 396,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 420,
+                "used_pages": 410
+              }
+            ],
+            "secondary_kib": 9768,
+            "used_kib": 14392,
+            "used_pages": 1799
+          },
+          "batches": 2,
+          "before_rebuild": {
+            "clustered_kib": 4704,
+            "indexes": [
+              {
+                "index_id": 1,
+                "leaf_pages": 561,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 589,
+                "used_pages": 588
+              },
+              {
+                "index_id": 2,
+                "leaf_pages": 552,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 581,
+                "used_pages": 574
+              },
+              {
+                "index_id": 3,
+                "leaf_pages": 569,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 605,
+                "used_pages": 598
+              },
+              {
+                "index_id": 4,
+                "leaf_pages": 399,
+                "lob_pages": 0,
+                "overflow_pages": 0,
+                "reserved_pages": 421,
+                "used_pages": 420
+              }
+            ],
+            "secondary_kib": 12736,
+            "used_kib": 17440,
+            "used_pages": 2180
+          },
+          "mode": "NONE",
+          "pass_number": 2,
+          "read_hash_us": 212995,
+          "rebuild_us": 125612,
+          "rows": 13440,
+          "sha256": "f9212092c0a64b71ac9a39bac3609a9a69146123d3074d9c1178f1a6943a0fd6",
+          "write_us": 637272
+        }
+      ]
+    }
+  },
+  "temporary_tables_remaining": 0
+}

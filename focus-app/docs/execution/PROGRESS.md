@@ -12,6 +12,12 @@ The post-review instruction to incorporate the findings is recorded in [A-13 to 
 See the [build plan](BUILD_PLAN.md) and [application setup](../../README.md).
 Read earlier statements about the pause and absence of code as the history of stage 00.
 
+### Stage 06 fixture verified on December 13
+
+[Input cut, admission and recovery](../../evidence/06/REPORT.md) passed 1,098 offline tests with 11 SQL-only tests skipped, 13 SQL scripts, 147 paired repository tests and 27 acquisition, snapshot, source and economics cases with the disposable SQL harness. A second acquisition kept the same snapshot and version. Seven unknown producer clocks and one unprobed team inference feed block an executable plan. All 35 operational projections await later providers. See [compression measurements](../../evidence/06/COMPRESSION.md) for bounded exact string reuse and SQL storage results. No enterprise sources, hosted jobs, or released schedules.
+
+Next in stage 07, calculate mechanic team evidence on this same cut, then build attendance and leave rules, real and forecast-only capacity and the workforce projection tests. Keep the 240-second acquisition and 900-second first-pull-to-screen tests open. The full scheduler, independent validator, publication, operational UI and grading remain ahead.
+
 ### Stage 05 fixture verified on December 13
 
 The [inventory report](../../evidence/05/REPORT.md) covers 45 planning inputs, 53 queries and 52 matched contracts, including deliberate drift, a concurrent batch replacement, exact text semantics and one disposition per job. All 985 offline, 147 repository and seven SQL source tests passed. The fixture reconciles six aircraft and 19 jobs. The scale test generated and reconciled 375,050 jobs in 6.12 seconds. It measured the in-memory census only. Live discovery and hosted CI remain untested.
