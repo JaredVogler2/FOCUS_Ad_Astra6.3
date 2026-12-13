@@ -196,9 +196,9 @@ if os.environ.get("FOCUS_CONTRACT_SQL") == "1":
         with _disposable.transaction() as cursor:
             state = schema_diff.capture(cursor)
         _assert_declared_objects_and_grants(state)
-        from focus.duration_migration import duration_update
+        from focus.duration_migration import current_catalog
 
-        _, updated = duration_update(ROOT, migrations.build_baseline(ROOT))
+        updated = current_catalog(ROOT, migrations.build_baseline(ROOT))
         assert not schema_diff.compare(updated, state)
         with _disposable.transaction() as cursor:
             assert not schema_diff.compare(state, schema_diff.capture(cursor))

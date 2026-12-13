@@ -199,6 +199,7 @@ class Snapshot:
     gaps: tuple[Gap, ...] = field(repr=False)
     gaps_summary: Mapping[str, int]
     counts: Mapping[str, int]
+    policy: Policy | None = field(default=None, repr=False, compare=False)
 
     @property
     def id(self) -> str:
@@ -434,6 +435,7 @@ def build_snapshot(admission: Admission) -> Snapshot:
         admission.gaps,
         admission.gaps_summary,
         MappingProxyType(counts),
+        ctx.policy,
     )
 
 

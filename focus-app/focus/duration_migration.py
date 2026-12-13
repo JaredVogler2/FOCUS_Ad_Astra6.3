@@ -1,10 +1,12 @@
-"""Version 2 updates only the two duration modules. The original ledger stays immutable."""
+"""Ordered fixture upgrades from the immutable v1 migration and catalog."""
 
+from copy import deepcopy
 from hashlib import sha256
 
 from focus.codec import canonical_bytes, content_sha256, strict_loads
 from focus.data.sql import SqlError
 from focus.migrations import (
+    _ORIGIN_OPTIONAL,
     Migration,
     _check_sources,
     _install,
@@ -51,6 +53,50 @@ def duration_update(root, baseline):
     return Migration(2, script, canonical_bytes(manifest)), expected
 
 
+def _travel_update(root, prior, previous_catalog):
+    name = "0003_travel_origin.sql"
+    key = "focus.PlanDuty.CK_PlanDuty_Travel"
+    path = root / "sql/migrations" / name
+    if path.resolve() != path or not path.is_file():
+        raise SqlError("MIGRATION_OBJECTS_MISSING")
+    script = path.read_bytes()
+    digest = sha256(script).hexdigest()
+    if (
+        digest != "d9f08e526050a1211615fa736ea6946eac85806ba9792cbd37ab67b1bd16bca2"
+        or script.count(_ORIGIN_OPTIONAL) != 1
+    ):
+        raise SqlError("MIGRATION_CHECKSUM_MISMATCH")
+    # SQL Server 2022 normalizes identifiers and removes redundant parentheses.
+    normalized = (
+        "([Kind]<>'TRAVEL' OR [ToLine] IS NOT NULL AND ([FromLine] IS NULL OR [FromLine]<>[ToLine]))"
+    )
+    expected = deepcopy(previous_catalog)
+    expected["checks"][key][-1] = sha256(normalized.encode("utf-16-le")).hexdigest().upper()
+    manifest = {
+        "version": 3,
+        "name": name,
+        "prior_manifest": prior.manifest_sha,
+        "catalog_sha256": content_sha256(expected),
+        "objects": {key: "CHECK"},
+        "script_sha256": digest,
+        "batches": len(split_on_go(script)),
+    }
+    return Migration(3, script, canonical_bytes(manifest)), expected
+
+
+def update_chain(root, baseline, version):
+    if version not in (2, 3):
+        raise SqlError("MIGRATION_CHECKSUM_MISMATCH")
+    chain = [(baseline, _reference(root, baseline)), duration_update(root, baseline)]
+    if version == 3:
+        chain.append(_travel_update(root, *chain[-1]))
+    return chain
+
+
+def current_catalog(root, baseline):
+    return update_chain(root, baseline, 3)[-1][1]
+
+
 def _row(migration):
     manifest = strict_loads(migration.manifest_bytes)
     return (
@@ -62,20 +108,24 @@ def _row(migration):
     )
 
 
-def verify_installed(cur, table, root, baseline, update, expected):
+def verify_installed(cur, table, chain):
     cur.execute(
         f"SELECT Version,Name,ScriptSha,ManifestSha,ObjectsVerified FROM {table} ORDER BY Version"
     )
     rows = list(cur.fetchall())
-    if not rows or rows != [_row(baseline), _row(update)][: len(rows)]:
+    versions = [migration for migration, _ in chain]
+    if not rows or rows != [_row(migration) for migration in versions[: len(rows)]]:
         raise SqlError("MIGRATION_CHECKSUM_MISMATCH")
-    pending = plan((baseline, update), {r[0]: r[2] for r in rows})
-    verify_catalog(cur, _reference(root, baseline) if pending else expected)
+    pending = plan(versions, {r[0]: r[2] for r in rows})
+    if len(pending) > 1:
+        raise SqlError("MIGRATION_OBJECTS_MISSING")
+    verify_catalog(cur, chain[len(rows) - 1][1])
     return pending
 
 
 def run_update(settings, baseline, args):
-    update, expected = duration_update(settings.app_root, baseline)
+    chain = update_chain(settings.app_root, baseline, int(args.version))
+    update, expected = chain[-1]
     result = {
         "status": "ok",
         "catalog": "fixture",
@@ -96,7 +146,7 @@ def run_update(settings, baseline, args):
         cur.execute("SELECT OBJECT_ID(%s, 'U')", (table,))
         if cur.fetchone()[0] is None:
             raise SqlError("MIGRATION_OBJECTS_MISSING")
-        pending = verify_installed(cur, table, settings.app_root, baseline, update, expected)
+        pending = verify_installed(cur, table, chain)
         if pending and args.verify:
             raise SqlError("MIGRATION_OBJECTS_MISSING")
         if pending and args.apply:

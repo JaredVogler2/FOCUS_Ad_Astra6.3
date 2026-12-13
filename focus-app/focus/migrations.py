@@ -19,6 +19,10 @@ from focus.data.sql import SqlCatalog, SqlConnectionFactory, SqlError
 from focus.data.sql_store import SqlStore
 
 _BASELINE = "0001_baseline.sql"
+_BASELINE_SCHEMA = "281d3f8f382113a202b88a1409f2de34842c2c32789ef589c9b4ed7e4c448bf1"
+_ORIGIN_NOTE = b" NULL when the previous duty''s location is unknown (travel.unknown_origin_minutes)."
+_ORIGIN_REQUIRED = b"(FromLine IS NOT NULL AND ToLine IS NOT NULL AND FromLine <> ToLine)"
+_ORIGIN_OPTIONAL = b"(ToLine IS NOT NULL AND (FromLine IS NULL OR FromLine <> ToLine))"
 _REFERENCE = "b2dbd41640ebfd0abd7e35edfa0f02dd6a86f92d9c38a214484b872a0addd956"
 _TEST_DATABASE = "FOCUS_MIGRATION_TEST"
 # Only the reviewed programmability files, in tools/verify_sql_server.sh order.
@@ -115,6 +119,14 @@ def build_baseline(root: Path) -> Migration:
                 and f"-- Spec SHA-256: {catalog.spec_sha256}".encode() not in raw.splitlines()[:5]
             ):
                 raise SqlError("SCHEMA_DRIFT")
+            # Keep the signed v1 inputs byte-for-byte, including the old generator
+            # headers. Version 3 changes one constraint in the current DDL.
+            if generated:
+                raw = raw.replace(catalog.spec_sha256.encode(), _BASELINE_SCHEMA.encode(), 1)
+            if stem == "09_focus_publication":
+                if raw.count(_ORIGIN_OPTIONAL) != 1 or raw.count(_ORIGIN_NOTE) != 1:
+                    raise SqlError("SCHEMA_DRIFT")
+                raw = raw.replace(_ORIGIN_OPTIONAL, _ORIGIN_REQUIRED).replace(_ORIGIN_NOTE, b"")
             if stem == "11_durations":
                 # The signed v1 install predates exact duration-group identity.
                 # Retain its original input name and bytes in the v1 manifest.
@@ -133,7 +145,7 @@ def build_baseline(root: Path) -> Migration:
     manifest = {
         "version": 1,
         "name": _BASELINE,
-        "schema_sha256": catalog.spec_sha256,
+        "schema_sha256": _BASELINE_SCHEMA,
         "catalog_sha256": _REFERENCE,
         "roles_sha256": sha256((root / "schema/roles.yaml").read_bytes()).hexdigest(),
         "script_sha256": sha256(script).hexdigest(),
@@ -337,11 +349,13 @@ def _execute(settings, migration, action, subject=None, confirmation=None):
             cursor.execute("SELECT OBJECT_ID(%s, 'U')", (table,))
             if cursor.fetchone()[0] is not None:
                 cursor.execute(f"SELECT MAX(Version) FROM {table}")
-                if (cursor.fetchone()[0] or 0) >= 2:
-                    from focus.duration_migration import duration_update, verify_installed
+                version = cursor.fetchone()[0] or 0
+                if version >= 2:
+                    from focus.duration_migration import update_chain, verify_installed
 
-                    update, current = duration_update(settings.app_root, migration)
-                    verify_installed(cursor, table, settings.app_root, migration, update, current)
+                    chain = update_chain(settings.app_root, migration, version)
+                    verify_installed(cursor, table, chain)
+                    update = chain[-1][0]
                     return {
                         "status": "ok",
                         "catalog": "disposable",
@@ -399,7 +413,7 @@ def migrate(argv: list[str]) -> dict:
     action.add_argument("--apply", action="store_true")
     action.add_argument("--rollback", choices=("1",))
     action.add_argument("--verify", action="store_true")
-    parser.add_argument("--version", choices=("1", "2"))
+    parser.add_argument("--version", choices=("1", "2", "3"))
     parser.add_argument("--name", choices=("baseline",))
     parser.add_argument("--installer", choices=("ci", "sa"))
     parser.add_argument("--confirm-manifest")
@@ -407,7 +421,7 @@ def migrate(argv: list[str]) -> dict:
     catalog.add_argument("--catalog", choices=("fixture", "disposable"))
     catalog.add_argument("--target", choices=("test",))
     args = parser.parse_args(argv)
-    patch = args.version == "2" and not (args.build or args.rollback)
+    patch = args.version in ("2", "3") and not (args.build or args.rollback)
     if not patch and (args.version, args.name) != (("1", "baseline") if args.build else (None, None)):
         raise InvalidArguments()
     if patch and args.name is not None:

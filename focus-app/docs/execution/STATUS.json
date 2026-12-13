@@ -2528,15 +2528,220 @@
     },
     "13": {
       "title": "Duty ledger, travel, capacity, activation and crew selection",
-      "status": "not_started",
-      "fixture_verified": false,
+      "status": "fixture_verified",
+      "fixture_verified": true,
       "live_verified": false,
-      "changed_paths": [],
-      "interfaces": [],
-      "case_results": [],
-      "commands": [],
-      "evidence": [],
-      "remaining_gaps": []
+      "changed_paths": [
+        "docs/execution/DECISIONS.md",
+        "docs/execution/PROGRESS.md",
+        "docs/execution/STATUS.json",
+        "docs/sql/01_source_web_app.md",
+        "docs/sql/02_landing_supplemental_feeds.md",
+        "docs/sql/03_focus_control.md",
+        "docs/sql/04_focus_source_runs.md",
+        "docs/sql/05_focus_snapshot_work.md",
+        "docs/sql/06_focus_snapshot_workforce.md",
+        "docs/sql/07_focus_snapshot_economics.md",
+        "docs/sql/08_focus_planning.md",
+        "docs/sql/09_focus_publication.md",
+        "docs/sql/10_focus_commitments.md",
+        "docs/sql/11_focus_observations.md",
+        "docs/sql/12_focus_performance.md",
+        "docs/sql/13_focus_analytics.md",
+        "docs/sql/14_gridiron.md",
+        "docs/sql/INDEX.md",
+        "evidence/04/migration_replay.py",
+        "evidence/13/REPORT.md",
+        "evidence/13/SHA256SUMS",
+        "evidence/13/crew-trial.json",
+        "evidence/13/crew_cut.py",
+        "evidence/13/crew_trial.py",
+        "evidence/13/sql-1.json",
+        "evidence/13/sql-replay.txt",
+        "focus/contracts/planning.py",
+        "focus/data/discovery.py",
+        "focus/data/snapshot_builder.py",
+        "focus/duration_migration.py",
+        "focus/engine/crew_selection.py",
+        "focus/engine/duty_types.py",
+        "focus/engine/inspection_duty.py",
+        "focus/engine/ledger.py",
+        "focus/engine/model.py",
+        "focus/engine/tools.py",
+        "focus/engine/travel.py",
+        "focus/migrations.py",
+        "schema/object_allowlist.json",
+        "schema/tables/09_focus_publication.yaml",
+        "sql/ddl/01_source_web_app.sql",
+        "sql/ddl/02_landing_supplemental_feeds.sql",
+        "sql/ddl/03_focus_control.sql",
+        "sql/ddl/04_focus_source_runs.sql",
+        "sql/ddl/05_focus_snapshot_work.sql",
+        "sql/ddl/06_focus_snapshot_workforce.sql",
+        "sql/ddl/07_focus_snapshot_economics.sql",
+        "sql/ddl/08_focus_planning.sql",
+        "sql/ddl/09_focus_publication.sql",
+        "sql/ddl/10_focus_commitments.sql",
+        "sql/ddl/11_focus_observations.sql",
+        "sql/ddl/12_focus_performance.sql",
+        "sql/ddl/13_focus_analytics.sql",
+        "sql/ddl/14_gridiron.sql",
+        "sql/ddl/99_deferred_foreign_keys.sql",
+        "sql/migrations/0003_travel_origin.sql",
+        "sql/programmability/01_append_only_triggers.sql",
+        "sql/programmability/90_roles_and_grants.sql",
+        "tests/integration/test_migration_plan.py",
+        "tests/integration/test_named_crew.py",
+        "tests/sql/test_plan_store.py",
+        "tests/sql/test_schema_diff.py",
+        "tests/unit/test_crew_selection.py",
+        "tests/unit/test_discovery.py",
+        "tests/unit/test_domain_plans.py",
+        "tests/unit/test_engine_context.py",
+        "tests/unit/test_inspection_duty.py",
+        "tests/unit/test_ledger.py",
+        "tests/unit/test_ledger_properties.py",
+        "tests/unit/test_projection_rehearsal.py",
+        "tests/unit/test_tool_calendar.py",
+        "tests/unit/test_travel.py"
+      ],
+      "interfaces": [
+        "DutyLedger, PersonWindow, DutyItem, BookingRequest, Booking, ToolCalendar, TravelPolicy",
+        "EngineContext.from_snapshot, set_ready, new_ledger, crew_reserve, qualifies_within, choose_crew, preference_key, commit_inspection",
+        "migrate --version 3 and current_catalog"
+      ],
+      "case_results": [
+        {
+          "case": "A22 (ledger)",
+          "expected": "Start at the cutoff, refuse one minute later even with OT",
+          "observed": "Shift coordinate 400 at elapsed minute 465 was valid and booked. Minute 466 was invalid for a start. V4 belongs to independent validation.",
+          "evidence": "evidence/13/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A33 (ledger)",
+          "expected": "Inspector capacity and all-or-nothing WAIT",
+          "observed": "Two eligible inspectors took parallel bookings on 1303. The next aircraft waited for the first available inspector and a 15-minute transfer. Both retained mechanics used 40 work and 40 wait minutes. A 79-minute cap restored the prior ledger and tool. The scheduler integration is pending.",
+          "evidence": "evidence/13/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A34",
+          "expected": "Fill every demanded seat from the same qualified pool or wait",
+          "observed": "Two free people for three seats gave CREW_UNAVAILABLE. Repeated people, wrong team, wrong shift and expired credentials failed. Three distinct qualified people booked together when free.",
+          "evidence": "evidence/13/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A35",
+          "expected": "Count two transfers once per person",
+          "observed": "420 work and 30 travel gave 430 regular and 20 OT. Removing OT permission gave OUTSIDE_ADMITTED_WINDOW.",
+          "evidence": "evidence/13/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A36",
+          "expected": "Respect physical limits across shifts",
+          "observed": "490 minutes fit. Minute 491 lay outside the windows. A longer artificial window still hit OT_CAP. Carry-in through 06:20 blocked a 06:10 start.",
+          "evidence": "evidence/13/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A37",
+          "expected": "Floor 85% of each distinct admitted pool once",
+          "observed": "Sizes 0, 1, 2 and 10 gave 0, 0, 1 and 8. Eight scheduled people gave six active slots and 430 regular minutes apiece before attendance.",
+          "evidence": "evidence/13/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A38",
+          "expected": "No ninth head in a pool capped at eight",
+          "observed": "Direct, swap and repair-style attempts failed with ACTIVATION_CAP. Active sets, tool state and bookings stayed intact.",
+          "evidence": "evidence/13/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A39",
+          "expected": "Two separate transfers on a round trip",
+          "observed": "Both mechanics moved from 1301 to 1302 at offsets 135–150 and back at 330–345. Lunch stayed protected.",
+          "evidence": "evidence/13/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A40",
+          "expected": "Rederive both adjacent journeys and restore resources exactly",
+          "observed": "Inserting B replaced A to C with A to B and B to C. Removing B restored the original. No travel through a break. A contested tool left both people free.",
+          "evidence": "evidence/13/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A41",
+          "expected": "Protect scarce qualifications, then prefer fewer applicable certificates and same aircraft",
+          "observed": "A3-01 and A3-02 booked while A3-03 stayed available for B. At equal credentials the prior aircraft won before duty minutes.",
+          "evidence": "evidence/13/REPORT.md",
+          "pass": true
+        }
+      ],
+      "commands": [
+        {
+          "cmd": "python -m pytest -q tests/unit/test_travel.py tests/unit/test_ledger.py tests/unit/test_crew_selection.py tests/integration/test_named_crew.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q -k \"a34 or a35 or a36 or a37 or a38 or a39 or a40 or a41\"",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/unit/test_inspection_duty.py tests/unit/test_ledger_properties.py tests/unit/test_engine_context.py tests/unit/test_tool_calendar.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.13.crew_cut",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.13.crew_trial",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/schema_tool.py generate --check --strict",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/check_imports.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m ruff check .",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m ruff format --check focus tests evidence/13",
+          "exit": 0
+        },
+        {
+          "cmd": "bash tools/rehearse_sql.sh 1",
+          "exit": 0
+        }
+      ],
+      "evidence": [
+        "evidence/13/REPORT.md",
+        "evidence/13/SHA256SUMS",
+        "evidence/13/crew-trial.json",
+        "evidence/13/crew_cut.py",
+        "evidence/13/crew_trial.py",
+        "evidence/13/sql-1.json",
+        "evidence/13/sql-replay.txt"
+      ],
+      "remaining_gaps": [
+        "A33 scheduler placement and A22 independent cutoff validation are pending.",
+        "OD-10 actual roster and OD-11 travel metrics require workplace confirmation.",
+        "50-aircraft requests used fixed offsets. Complete-cycle time, economics, publication and live behavior are unverified."
+      ]
     },
     "14": {
       "title": "Economics: the late-delivery penalty objective",

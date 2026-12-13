@@ -12,6 +12,12 @@ The post-review instruction to incorporate the findings is recorded in [A-13 to 
 See the [build plan](BUILD_PLAN.md) and [application setup](../../README.md).
 Read earlier statements about the pause and absence of code as the history of stage 00.
 
+### Stage 13 fixture verified on December 13
+
+[Named crews and shared resources](../../evidence/13/REPORT.md) use the scheduled roster without waiting for clock marks. A shared ledger processed 414 fixed-time bookings for 143 jobs across 48 aircraft in a 50-aircraft, 151-job cut. One completed job and seven blocked jobs account for the rest. A repeated probe reproduced all duties, including 96 person-transfers. This exercise did not choose the start times. Offline tests passed 1,940 with 25 skipped. SQL Server 2022 replayed three migrations and passed 149 repository and 71 integration tests.
+
+Next, implement exact late-cost evaluation, including the treatment of unresolved rates and dates. Full scheduler placement, independent validation, delivery, performance and complete cycle timing are pending. Real roster and transfer evidence are workplace checks.
+
 ### Stage 12 fixture verified on December 13
 
 [Inspection, crew demand and release gates](../../evidence/12/REPORT.md) now enter the same snapshot as the roster and dependency graph. A 50-aircraft trial expanded 870,100 phases in 42.16 seconds and checked the model in 4.93 seconds with zero issues. This measures those two steps only. All 12 work tables matched the sealed manifest. The offline suite passed 1,802 tests with 25 skips. Disposable SQL Server passed 147 repository tests and 71 further integration tests. In a separate test a one-minute error rejected the run before snapshot creation.

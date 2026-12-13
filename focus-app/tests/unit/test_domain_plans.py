@@ -99,6 +99,10 @@ def test_candidate_preserves_crew_and_carry_in_and_binds_exact_payload():
         replace(assignment, end=START)
     with pytest.raises(ValueError, match="INVALID_TRAVEL_LINES"):
         replace(carry, kind="TRAVEL")
+    walk = replace(carry, kind="TRAVEL", from_line=None, to_line=1303)
+    check_roundtrip(walk)
+    with pytest.raises(ValueError, match="INVALID_TRAVEL_LINES"):
+        replace(walk, from_line=1303)
 
 
 def test_validation_result_agrees_with_coverage_and_violations():

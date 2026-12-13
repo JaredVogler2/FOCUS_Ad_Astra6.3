@@ -1,0 +1,18 @@
+{"case": "v3 missing predecessor", "drift": [], "ms": 299, "result": "MIGRATION_OBJECTS_MISSING"}
+{"case": "v2 preview", "changed": false, "drift": [], "ms": 457, "result": "ok", "state": "PENDING"}
+{"case": "v2 wrong approval", "drift": [], "ms": 218, "result": "MANIFEST_NOT_CONFIRMED"}
+{"case": "v2 install", "changed": true, "drift": [], "ms": 663, "result": "ok", "state": "APPLIED"}
+{"case": "v2 verify", "changed": false, "drift": [], "ms": 459, "result": "ok", "state": "APPLIED"}
+{"case": "v2 auto verify", "changed": false, "drift": [], "ms": 502, "result": "ok", "state": "APPLIED"}
+{"case": "v2 auto preview", "changed": false, "drift": [], "ms": 469, "result": "ok", "state": "APPLIED"}
+{"case": "v2 retry", "changed": false, "drift": [], "ms": 436, "result": "ok", "state": "APPLIED"}
+{"case": "v3 preview", "changed": false, "drift": [], "ms": 471, "result": "ok", "state": "PENDING"}
+{"case": "v3 wrong approval", "drift": [], "ms": 256, "result": "MANIFEST_NOT_CONFIRMED"}
+{"case": "v3 install", "changed": true, "drift": [], "ms": 728, "result": "ok", "state": "APPLIED"}
+{"case": "v3 verify", "changed": false, "drift": [], "ms": 503, "result": "ok", "state": "APPLIED"}
+{"case": "v3 auto verify", "changed": false, "drift": [], "ms": 547, "result": "ok", "state": "APPLIED"}
+{"case": "v3 auto preview", "changed": false, "drift": [], "ms": 556, "result": "ok", "state": "APPLIED"}
+{"case": "v3 retry", "changed": false, "drift": [], "ms": 499, "result": "ok", "state": "APPLIED"}
+{"manifest_sha256": "1e4136e76dc9f7c14b7649b3aed2754f6565a344bad31a741f8f9e842d20cd37", "v2": "86f35f7b8583ebd5e723c088b3c7a0530e59ba8339025c68a9ea6adc5365a754", "v3": "ffbf3de464d3d9f6e0b19e16184c82f6548fb0bfe5f15b1dead1794771066a39", "seeded": 3, "passed": true}
+149 passed in 13.31s
+71 passed in 116.73s (0:01:56)

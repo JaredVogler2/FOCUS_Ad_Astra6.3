@@ -82,9 +82,7 @@ class Duty(Record):
             require_id(self.assignment_id, "ASG")
         if self.regular_minutes < 0 or self.ot_minutes < 0:
             raise ValueError("NEGATIVE_DUTY_MINUTES")
-        if self.kind == "TRAVEL" and (
-            self.from_line is None or self.to_line is None or self.from_line == self.to_line
-        ):
+        if self.kind == "TRAVEL" and (self.to_line is None or self.from_line == self.to_line):
             raise ValueError("INVALID_TRAVEL_LINES")
 
 

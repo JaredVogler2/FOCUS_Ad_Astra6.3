@@ -179,9 +179,9 @@ def test_collision_check_requires_visibility(catalog):
 
 def test_collision_check_detects_definition_changes(catalog, monkeypatch):
     from focus import migrations
-    from focus.duration_migration import duration_update
+    from focus.duration_migration import current_catalog
 
-    _, reference = duration_update(ROOT, migrations.build_baseline(ROOT))
+    reference = current_catalog(ROOT, migrations.build_baseline(ROOT))
     actual = strict_loads(canonical_bytes(reference))
     actual["modules"]["focus.usp_StagePlan"][-1] = "f" * 64
     del actual["columns"]["focus.DiscoveryRun.ScopeKey"]

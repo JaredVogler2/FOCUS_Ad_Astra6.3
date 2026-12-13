@@ -39,9 +39,9 @@ def test_exact_script_order_and_manifest(app):
     paths = [*ddl[1:], *programs]
     assert [p for p, _ in manifest["inputs"]] == [p.relative_to(app).as_posix() for p in paths]
     original = app / "schema/migration_inputs/0001/11_durations.sql"
-    assert baseline.script == b"".join(
-        (original if p.name == "11_durations.sql" else p).read_bytes() for p in paths
-    )
+    assert original.read_bytes() in baseline.script
+    assert baseline.sha == "f28040fb91f97123caad71ca0f977a84cae55bd06dc8eceb941ed058d498388d"
+    assert b"FromLine IS NOT NULL AND ToLine IS NOT NULL" in baseline.script
     assert baseline.manifest_sha == "1e4136e76dc9f7c14b7649b3aed2754f6565a344bad31a741f8f9e842d20cd37"
     assert (
         manifest["objects"].keys()
@@ -184,3 +184,21 @@ def test_duration_upgrade_preserves_pinned_v1_and_rejects_drift(app, edited):
     target.write_bytes(b"-- drift\n" + target.read_bytes())
     assert migrations.build_baseline(app) == first
     assert migrations.migrate(["--plan", "--version", "2"])["code"] == "MIGRATION_CHECKSUM_MISMATCH"
+
+
+def test_travel_upgrade_preserves_predecessors_and_rejects_drift(app):
+    from focus.duration_migration import update_chain
+
+    shutil.copytree(ROOT / "sql/migrations", app / "sql/migrations")
+    first = migrations.build_baseline(app)
+    _, (second, before), (third, after) = update_chain(app, first, 3)
+    assert third.manifest_sha == "ffbf3de464d3d9f6e0b19e16184c82f6548fb0bfe5f15b1dead1794771066a39"
+    assert json.loads(third.manifest_bytes)["prior_manifest"] == second.manifest_sha
+    assert {k for k in before if after[k] != before[k]} == {"checks"}
+    assert {k for k in before["checks"] if after["checks"][k] != before["checks"][k]} == {
+        "focus.PlanDuty.CK_PlanDuty_Travel"
+    }
+    assert migrations.migrate(["--plan", "--version", "3"])["manifest_sha256"] == third.manifest_sha
+    target = app / "sql/migrations/0003_travel_origin.sql"
+    target.write_bytes(b"-- drift\n" + target.read_bytes())
+    assert migrations.migrate(["--plan", "--version", "3"])["code"] == "MIGRATION_CHECKSUM_MISMATCH"

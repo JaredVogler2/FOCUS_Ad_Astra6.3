@@ -510,3 +510,16 @@ def test_superseded_plan_cannot_return_on_timestamp_tie(scenario):
     assert plans.head(scope, "EXECUTABLE") == PlanHead(accepted[1], 2, NOW, False)
     assert RuntimeRepositories(plans.store).heads(scope).executable.manifest_ok is False
     assert plans.finalize(scope, accepted[1], 1, NOW) == 2
+
+
+def test_travel_with_unknown_origin_roundtrips(scenario, monkeypatch):
+    plans, scope, _, policy = scenario
+    duty = dict(MODEL["PlanDuty"][0], Kind="TRAVEL", FromLine=None, ToLine=JOB.line)
+    monkeypatch.setitem(MODEL, "PlanDuty", [duty])
+    plan, receipt = _plan(scenario, "unknown-travel")
+    plans.record_validation(scope, receipt, NOW)
+    plans.accept(plan, (_goal(plan, policy),))
+    plans.write_read_model(scope, plan.id, MODEL, plan.key_id, b"test", NOW)
+    [read] = plans.read_model(scope, plan.id)["PlanDuty"]
+    assert read["Kind"] == "TRAVEL" and read["ToLine"] == JOB.line
+    assert read.get("FromLine") is None

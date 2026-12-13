@@ -339,7 +339,7 @@ tables:
       - EndUtc datetime2(6) NOT NULL | Duty end.
       - ShiftId varchar(48) NOT NULL | Shift the duty is counted in.
       - AssignmentId varchar(80) NULL | Assignment for WORK/WAIT/TOOL duties.
-      - FromLine int NULL | Aircraft line before a TRAVEL duty.
+      - FromLine int NULL | Aircraft line before a TRAVEL duty. NULL when the previous duty's location is unknown (travel.unknown_origin_minutes).
       - ToLine int NULL | Aircraft line after a TRAVEL duty.
       - RegularMinutes int NOT NULL | Minutes counted against the regular budget.
       - OvertimeMinutes int NOT NULL | Minutes counted against authorized overtime (at most 60 per person per shift).
@@ -349,7 +349,7 @@ tables:
     checks:
       CK_PlanDuty_Kind: "Kind IN ('WORK','TRAVEL','TOOL','WAIT','OTHER','CARRY_IN')"
       CK_PlanDuty_Interval: "StartUtc < EndUtc AND RegularMinutes >= 0 AND OvertimeMinutes BETWEEN 0 AND 60"
-      CK_PlanDuty_Travel: "Kind <> 'TRAVEL' OR (FromLine IS NOT NULL AND ToLine IS NOT NULL AND FromLine <> ToLine)"
+      CK_PlanDuty_Travel: "Kind <> 'TRAVEL' OR (ToLine IS NOT NULL AND (FromLine IS NULL OR FromLine <> ToLine))"
     indexes:
       IX_PlanDuty_Shift: {cols: [PlanId, ShiftId, PersonId], include: [Kind, StartUtc, EndUtc]}
 
