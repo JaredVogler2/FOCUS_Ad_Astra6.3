@@ -1,0 +1,502 @@
+{
+  "synthetic": true,
+  "stage": "source journal only",
+  "sealed": false,
+  "input_bytes": 574127340,
+  "cutoff": "2026-10-26T09:40:00Z",
+  "wall_ns": 160123302809,
+  "cpu_ns": 156551244834,
+  "peak_kib": 1326816,
+  "journal_bytes": 22761493,
+  "jobs": 375000,
+  "lines": 50,
+  "rows": 2225310,
+  "statuses": {
+    "CERTIFIED_EMPTY": 21,
+    "ROWS": 25
+  },
+  "run_id": "RUN-4bece7de45e2599e1cd159c7954f0d73d37394b23cb6fb0eecb08a8ff445f6fc",
+  "journal_sha": "4924743335c1f6f1968dea3e36a1dbc301c50c3cebc4c1c502f2b374ba765535",
+  "datasets": {
+    "actual_labor": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    "attendance_shift": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    "availability_exceptions": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    "buyoff_plan": [
+      375000,
+      "480f7b606fc909282210f9cfa9f9a8dbbf047daf3b539e7afc9d26cf138c0831"
+    ],
+    "carry_in": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    "cday_op_plan": [
+      2700,
+      "23026c18b5da384de427bab90eed51da1428781655433317c5f8cc0afbb34394"
+    ],
+    "cert_course_map": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    "cert_eligibility_matrix": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    "clock_observations": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    "cs_windows": [
+      250,
+      "69c9d8dbb421138a749dea5ecb7de4cc323c2dab5563ba138ace90a06cb658dc"
+    ],
+    "dept_team_skill_ref": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    "duration_episodes": [
+      360,
+      "544ab4fe846e7872d845541e24b39697a8f1d04d441001df755ca0a813374482"
+    ],
+    "econ_aircraft_mapping": [
+      50,
+      "d1a1fb74a212e12e98f15f2d3489188541d6563d21ae8317a8126ba70e178b77"
+    ],
+    "econ_contract_assignment": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    "econ_customer_operator": [
+      12,
+      "8d993bc85c0ed48b26c87aa0d2c3d1b2e579812936f96dc03f2a9c8ec1a0cff5"
+    ],
+    "econ_liability_checkpoint": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    "econ_mapping_revision": [
+      1,
+      "76ed7ac2d711a8df6b1a291e334292b2067781211888352b2ad947add03ccf3c"
+    ],
+    "econ_original_sale_basis": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    "econ_rate_table": [
+      94,
+      "a6f82bfdeee5e213361d88b82fd38dd37a991c9fe9be3af920124a5f93dfc644"
+    ],
+    "econ_scenario": [
+      1,
+      "39e14179b2dbc24ef213068b4887a92c173ac88936473bbc2ab28fc1b4e9ac44"
+    ],
+    "econ_term": [
+      26,
+      "5883dc52a9992d08ac19b00f40588c72926418f8d4d948604213be532da16b5d"
+    ],
+    "etracs_active": [
+      2,
+      "c5947f1dff32376b2d5bc5e8f63f16706322112c2a04d2d4b22aa54455cbb298"
+    ],
+    "etracs_history": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    "flow_budget": [
+      375000,
+      "f7461ea57ac5a576d172c836465fab80101c31ca47fdf243548898c6b68bab36"
+    ],
+    "holding_events": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    "inspection_counts": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    "inspection_holds": [
+      100,
+      "98ffeb27b0f87ba8584c4e2c993677b0dad13658a93666ea37b55f62352be4bf"
+    ],
+    "inspection_standards": [
+      1,
+      "f7c8047f17b9344b5bb2eb115fe83d2e7e56109a6b97c7c1658bc734bf2e3434"
+    ],
+    "labor_shift": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    "master_task_list": [
+      375000,
+      "d0e29270fc2a60140ea8c9ea203eb57fd685f3fabd278cd450de263890f73cc8"
+    ],
+    "mech_team_inferred": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    "mechanic_certs": [
+      180,
+      "ff36203e89d8d8ad387610244a9e32ffa6d0e9bf5b18dea439ee3b8a87cb9860"
+    ],
+    "neo_graph_rework": [
+      150000,
+      "3b876eaf75239afbec3fd24cef656dd8c4389991e07bae78e8de9a15338adeb5"
+    ],
+    "ot_authorizations": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    "part_events": [
+      1,
+      "ea687947afb2c4a311fcf3930219f0a931d1261b02a7ff6ffab6f67a426edf25"
+    ],
+    "people_directory": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    "person_team_map": [
+      108,
+      "5e6b1bdd026da5b0ff22c7165a9ef60cd4dfecbf9e5c77bf0c1d8a18664bc9c3"
+    ],
+    "pnet_dag": [
+      46227,
+      "0e8eb39694b3fc360d22bf6e31e61db9d99f7391c2a5aaf422a5a76659c19691"
+    ],
+    "requirement_alternatives": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    "requirement_census": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    "rework_classification": [
+      150000,
+      "1cb5a5a5675197aae218ec2a64f48cdb168a155f295187b3d59991840a4ecf96"
+    ],
+    "scope_receipt": [
+      51,
+      "8c6afe08748b9929a11ae3bd35fee3c0da1a1365efa9c90bfc27a8d309c34dd1"
+    ],
+    "shift_roster": [
+      108,
+      "98cef1f789bde5683cbc3f64e3e24959762220c2dccb80c08645f278819a4910"
+    ],
+    "soi_cert_requirements": [
+      750000,
+      "17e722a58cd85aac0f7ba347bb381c862bbbe10f972c383432e722434b10a242"
+    ],
+    "team_inference": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    "work_progress": [
+      38,
+      "5ad574eaad9f456cc72b1e83145a70627f2cc7fad146245d0b4b30ea22f454fa"
+    ]
+  },
+  "timings": [
+    {
+      "stage": "begin",
+      "wall_ns": 29110485,
+      "cpu_ns": 20407103,
+      "peak_kib": 18588
+    },
+    {
+      "stage": "master_task_list",
+      "wall_ns": 30263302379,
+      "cpu_ns": 30163789858,
+      "peak_kib": 964276
+    },
+    {
+      "stage": "pnet_dag",
+      "wall_ns": 2781234785,
+      "cpu_ns": 2761910498,
+      "peak_kib": 964276
+    },
+    {
+      "stage": "neo_graph_rework",
+      "wall_ns": 6829374368,
+      "cpu_ns": 6807532253,
+      "peak_kib": 964276
+    },
+    {
+      "stage": "flow_budget",
+      "wall_ns": 23224301731,
+      "cpu_ns": 23088929174,
+      "peak_kib": 964276
+    },
+    {
+      "stage": "cday_op_plan",
+      "wall_ns": 238427753,
+      "cpu_ns": 233089939,
+      "peak_kib": 964276
+    },
+    {
+      "stage": "cs_windows",
+      "wall_ns": 19103814,
+      "cpu_ns": 14946792,
+      "peak_kib": 964276
+    },
+    {
+      "stage": "buyoff_plan",
+      "wall_ns": 18180731796,
+      "cpu_ns": 18085110444,
+      "peak_kib": 964276
+    },
+    {
+      "stage": "inspection_counts",
+      "wall_ns": 156459705,
+      "cpu_ns": 152298814,
+      "peak_kib": 964276
+    },
+    {
+      "stage": "inspection_standards",
+      "wall_ns": 11034926,
+      "cpu_ns": 6263896,
+      "peak_kib": 964276
+    },
+    {
+      "stage": "etracs_active",
+      "wall_ns": 13653234,
+      "cpu_ns": 8532505,
+      "peak_kib": 964276
+    },
+    {
+      "stage": "etracs_history",
+      "wall_ns": 8395595,
+      "cpu_ns": 4606501,
+      "peak_kib": 964276
+    },
+    {
+      "stage": "actual_labor",
+      "wall_ns": 6684646,
+      "cpu_ns": 4154796,
+      "peak_kib": 964276
+    },
+    {
+      "stage": "labor_shift",
+      "wall_ns": 7180759,
+      "cpu_ns": 4825082,
+      "peak_kib": 964276
+    },
+    {
+      "stage": "econ_mapping_revision",
+      "wall_ns": 10385870,
+      "cpu_ns": 5643145,
+      "peak_kib": 964276
+    },
+    {
+      "stage": "econ_aircraft_mapping",
+      "wall_ns": 13721330,
+      "cpu_ns": 7647519,
+      "peak_kib": 964276
+    },
+    {
+      "stage": "econ_scenario",
+      "wall_ns": 11067421,
+      "cpu_ns": 6536210,
+      "peak_kib": 964276
+    },
+    {
+      "stage": "econ_contract_assignment",
+      "wall_ns": 7935030,
+      "cpu_ns": 4451778,
+      "peak_kib": 964276
+    },
+    {
+      "stage": "econ_term",
+      "wall_ns": 13556279,
+      "cpu_ns": 8888351,
+      "peak_kib": 964276
+    },
+    {
+      "stage": "econ_original_sale_basis",
+      "wall_ns": 8148630,
+      "cpu_ns": 5022946,
+      "peak_kib": 964276
+    },
+    {
+      "stage": "econ_liability_checkpoint",
+      "wall_ns": 8361512,
+      "cpu_ns": 5361844,
+      "peak_kib": 964276
+    },
+    {
+      "stage": "econ_rate_table",
+      "wall_ns": 21443242,
+      "cpu_ns": 16515254,
+      "peak_kib": 964276
+    },
+    {
+      "stage": "econ_customer_operator",
+      "wall_ns": 13661692,
+      "cpu_ns": 7480725,
+      "peak_kib": 964276
+    },
+    {
+      "stage": "soi_cert_requirements",
+      "wall_ns": 33783459334,
+      "cpu_ns": 33677107848,
+      "peak_kib": 964276
+    },
+    {
+      "stage": "cert_course_map",
+      "wall_ns": 217163116,
+      "cpu_ns": 214907630,
+      "peak_kib": 964276
+    },
+    {
+      "stage": "mechanic_certs",
+      "wall_ns": 17733297,
+      "cpu_ns": 13862045,
+      "peak_kib": 964276
+    },
+    {
+      "stage": "cert_eligibility_matrix",
+      "wall_ns": 9321112,
+      "cpu_ns": 7257168,
+      "peak_kib": 964276
+    },
+    {
+      "stage": "mech_team_inferred",
+      "wall_ns": 7075714,
+      "cpu_ns": 4605518,
+      "peak_kib": 964276
+    },
+    {
+      "stage": "dept_team_skill_ref",
+      "wall_ns": 9901754,
+      "cpu_ns": 5880558,
+      "peak_kib": 964276
+    },
+    {
+      "stage": "person_team_map",
+      "wall_ns": 16174685,
+      "cpu_ns": 12546344,
+      "peak_kib": 964276
+    },
+    {
+      "stage": "attendance_shift",
+      "wall_ns": 8442294,
+      "cpu_ns": 6149012,
+      "peak_kib": 964276
+    },
+    {
+      "stage": "scope_receipt",
+      "wall_ns": 12470525,
+      "cpu_ns": 8637818,
+      "peak_kib": 964276
+    },
+    {
+      "stage": "rework_classification",
+      "wall_ns": 4813957521,
+      "cpu_ns": 4806429763,
+      "peak_kib": 964276
+    },
+    {
+      "stage": "work_progress",
+      "wall_ns": 45642884,
+      "cpu_ns": 41743213,
+      "peak_kib": 964276
+    },
+    {
+      "stage": "inspection_holds",
+      "wall_ns": 13910689,
+      "cpu_ns": 10469847,
+      "peak_kib": 964276
+    },
+    {
+      "stage": "part_events",
+      "wall_ns": 12379683,
+      "cpu_ns": 8733940,
+      "peak_kib": 964276
+    },
+    {
+      "stage": "clock_observations",
+      "wall_ns": 11340833,
+      "cpu_ns": 7349988,
+      "peak_kib": 964276
+    },
+    {
+      "stage": "duration_episodes",
+      "wall_ns": 30892393,
+      "cpu_ns": 27148840,
+      "peak_kib": 964276
+    },
+    {
+      "stage": "shift_roster",
+      "wall_ns": 16025433,
+      "cpu_ns": 11743495,
+      "peak_kib": 964276
+    },
+    {
+      "stage": "availability_exceptions",
+      "wall_ns": 10699084,
+      "cpu_ns": 8053303,
+      "peak_kib": 964276
+    },
+    {
+      "stage": "ot_authorizations",
+      "wall_ns": 10868121,
+      "cpu_ns": 8542123,
+      "peak_kib": 964276
+    },
+    {
+      "stage": "requirement_census",
+      "wall_ns": 8350633,
+      "cpu_ns": 6398603,
+      "peak_kib": 964276
+    },
+    {
+      "stage": "requirement_alternatives",
+      "wall_ns": 9476600,
+      "cpu_ns": 6578440,
+      "peak_kib": 964276
+    },
+    {
+      "stage": "holding_events",
+      "wall_ns": 9335044,
+      "cpu_ns": 6953331,
+      "peak_kib": 964276
+    },
+    {
+      "stage": "carry_in",
+      "wall_ns": 10161950,
+      "cpu_ns": 8141014,
+      "peak_kib": 964276
+    },
+    {
+      "stage": "people_directory",
+      "wall_ns": 10221881,
+      "cpu_ns": 7203125,
+      "peak_kib": 964276
+    },
+    {
+      "stage": "team_inference",
+      "wall_ns": 15542053,
+      "cpu_ns": 13679375,
+      "peak_kib": 964276
+    },
+    {
+      "stage": "read_source_header",
+      "wall_ns": 4619102,
+      "cpu_ns": 4621777,
+      "peak_kib": 964276
+    },
+    {
+      "stage": "decode_and_verify_journal",
+      "wall_ns": 36355448434,
+      "cpu_ns": 36192555289,
+      "peak_kib": 1326816
+    }
+  ]
+}

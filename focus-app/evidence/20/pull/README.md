@@ -18,3 +18,17 @@ python -B -m evidence.20.pull.trial "$work" "$work/pull-repeat" > "$work/repeat.
 ```
 
 Compare the datasets, statuses and journal_sha with the recorded file. The digest of the ordered receipt entries is `4924743335c1f6f1968dea3e36a1dbc301c50c3cebc4c1c502f2b374ba765535`. Only manifests and measurements are versioned. Keep scratch feeds and incomplete journals outside the repository.
+
+## Two optimized passes on the same files
+
+| Trial | Wall seconds | Process CPU seconds | Verified readback seconds | Peak KiB |
+|---|---:|---:|---:|---:|
+| [Initial](original.json) | 302.642 | 275.664 | 76.175 | 1,349,124 |
+| [Revised](revised.json) | 160.123 | 156.551 | 36.355 | 1,326,816 |
+| [Repeat](repeat.json) | 189.743 | 179.620 | 43.961 | 1,326,928 |
+
+Run `python -m evidence.20.pull.verify` to compare all recorded fields other than timings and peak memory. Both optimized trials read the original files into a new directory. Both matched every receipt, every dataset digest and the journal size. Elapsed time fell 37–47% under varying shared-host load. Neither pass controls OS cache state. The response to memory pressure is still untested.
+
+The fixture reader releases each privately decoded input row after taking it for normalization. Both fixture and SQL capture reuse up to 8,192 conversions of short strings per dataset, keyed by type, nullability, column and value. Time-zone conversions and exceptions remain per row. The encoder avoids copying scalar dictionaries, while invalid or complex evidence goes through full normalization. The strict JSON reader reuses a decoder per thread and still checks duplicate keys, non-integer numbers, UTF-8, escaped surrogate pairs and exact wire bytes. There is no silent truncation or SQL schema change.
+
+The 229 [focused regression checks](../../../tests/unit/test_source_encoding.py) include multithreaded error recovery, UTC conversion, character width and the existing acquisition, capture, codec, fixture and source tests. This evidence covers only local synthetic files.

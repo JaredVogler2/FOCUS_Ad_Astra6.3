@@ -13,6 +13,7 @@ from enum import Enum
 from fractions import Fraction
 from functools import cache
 from hashlib import sha256
+from threading import local
 from types import MappingProxyType, UnionType
 from typing import (
     Any,
@@ -92,17 +93,27 @@ def _check_strings(value: Any) -> None:
             _check_strings(item)
 
 
+_decoders = local()
+
+
 def strict_loads(data: str | bytes) -> Any:
     """Parse one UTF-8 value without lossy number or duplicate-key coercion."""
     try:
         if isinstance(data, bytes):
             data = data.decode("utf-8")
-        if not isinstance(data, str):
+        elif isinstance(data, str):
+            data.encode("utf-8")
+        else:
             raise CodecError("INVALID_JSON")
-        value = json.loads(
-            data, object_pairs_hook=_unique, parse_float=_reject_float, parse_constant=_reject_constant
-        )
-        _check_strings(value)
+        decoder = getattr(_decoders, "decoder", None)
+        if decoder is None:
+            decoder = _decoders.decoder = json.JSONDecoder(
+                object_pairs_hook=_unique, parse_float=_reject_float, parse_constant=_reject_constant
+            )
+        value = decoder.decode(data)
+        # A valid UTF-8 input can introduce lone surrogates only via JSON escapes.
+        if "\\u" in data:
+            _check_strings(value)
         return value
     except CodecError:
         raise

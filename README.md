@@ -12,7 +12,7 @@ In the [offline dashboard](focus-app/docs/execution/dashboard/index.html), choos
 
 [Weekly readback](focus-app/evidence/24/parity.json) matched every rating and receipt in weeks 1–6. Only Steel differed in weeks 7–8, as expected from the deliberate discrepancy in its file history. The [retention test](focus-app/evidence/24/store.json) removed 3,028 synthetic player records and preserved all six team ratings and their 30 measures. Weekly game simulation and publication are still in development.
 
-A [single synthetic pull](focus-app/evidence/20/pull/README.md) captured and checked 2,225,310 rows, including all 375,000 jobs, in 302.642 seconds. Two [5,000-job plans](focus-app/evidence/20/dynamic/README.md) tested a change in fleet membership. Each produced 48 delivery forecasts and two blocked aircraft. The full cut still exceeds the V1 snapshot limit before scheduling.
+A [single synthetic pull](focus-app/evidence/20/pull/README.md) captured and checked 2,225,310 rows, including all 375,000 jobs, in 160.123 and 189.743 seconds after optimization, down from 302.642 seconds. All 46 dataset receipts matched. Two [5,000-job plans](focus-app/evidence/20/dynamic/README.md) tested a change in fleet membership. Each produced 48 delivery forecasts and two blocked aircraft. The full cut still exceeds the V1 snapshot limit before scheduling.
 
 Two [fixture benchmarks](focus-app/evidence/20/fixture_speed/README.md) reduced CPU time to prepare 23,714 projection rows by 71–82%. The stored bytes and verification hashes matched in both runs. SQL timing needs a separate test.
 

@@ -20,7 +20,7 @@ from focus.data.registry import (
     planning_datasets,
     required_datasets,
 )
-from focus.data.source_values import RowHasher, TextPool, canonical_row
+from focus.data.source_values import RowHasher, TextPool, canonical_row, capture_converter
 from focus.data.sourcetime import SourceTimeError, TimezonePolicy, parse_datetime, utc_column
 from focus.data.sql import (
     SqlCatalog,
@@ -256,7 +256,11 @@ class FixtureDatasetReader:
             records = []
             future = 0
             fields = frozenset(spec.projection)
+            convert = capture_converter()
+            # read_fixture returns a newly decoded, private list. Release each
+            # input as soon as its canonical form can replace it in memory.
             for index, raw in enumerate(source):
+                source[index] = None
                 if type(raw) is not dict or raw.keys() != fields:
                     raise _Invalid("SCHEMA_DRIFT", spec.name)
                 col = spec.cutoff_column
@@ -267,7 +271,7 @@ class FixtureDatasetReader:
                     if zone.instant(spec.name, col, stamp) > cutoff:
                         future += 1
                         continue
-                row, issues = canonical_row(spec, raw, index)
+                row, issues = canonical_row(spec, raw, index, convert=convert)
                 if any(issue.fatal for issue in issues):
                     column = next(i.column for i in issues if i.fatal)
                     raise _Invalid("SOURCE_VALUE_INVALID", f"{index}: {column}")
@@ -361,9 +365,10 @@ class SqlDatasetReader:
                     drift = _drift(_expected(spec), fields)
                     if drift:
                         raise _Invalid("SCHEMA_DRIFT", drift)
+                    convert = capture_converter()
                     for batch in fetch_batches(cur, batch_size=5000):
                         for raw in batch:
-                            result.add(*canonical_row(spec, raw, len(result.rows)))
+                            result.add(*canonical_row(spec, raw, len(result.rows), convert=convert))
                 if spec.feed_kind == "SNAPSHOT" and receipt["rows_published"] != len(result.rows):
                     raise _Invalid("RECEIPT_ROWCOUNT_MISMATCH")
             certified = _certified(receipt, spec, cutoff, fixture=False, all_future=False)

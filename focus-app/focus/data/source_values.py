@@ -10,10 +10,11 @@ from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from functools import lru_cache
 from hashlib import sha256
+from types import MappingProxyType
 from typing import TYPE_CHECKING
 from uuid import UUID
 
-from focus.codec import canonical_bytes
+from focus.codec import canonical_bytes, encode_plain
 from focus.data.sourcetime import SourceTimeError, parse_datetime, utc_column
 
 if TYPE_CHECKING:
@@ -142,7 +143,11 @@ def canonical_value(
         if type(value) is not str:
             raise SourceValueError("BAD_TEXT")
         try:
-            width = len(value.encode("utf-16le")) // 2 if base.startswith("n") else len(value)
+            width = (
+                len(value.encode("utf-16le")) // 2
+                if base.startswith("n") and not value.isascii()
+                else len(value)
+            )
         except UnicodeError:
             raise SourceValueError("BAD_TEXT") from None
         if params != "max" and width > int(params):
@@ -200,8 +205,20 @@ def _evidence(value: object) -> object:
     return value
 
 
+def capture_converter():
+    """Share exact conversions of repeated short text only within one capture."""
+    cached = lru_cache(maxsize=TextPool.MAX_ENTRIES)(canonical_value)
+
+    def convert(sql_type, value, nullable, *, column):
+        if type(value) is str and len(value) <= TextPool.MAX_CHARS:
+            return cached(sql_type, value, nullable, column=column)
+        return canonical_value(sql_type, value, nullable, column=column)
+
+    return convert
+
+
 def canonical_row(
-    spec: DatasetSpec, raw: Mapping | Sequence, ordinal: int = 0
+    spec: DatasetSpec, raw: Mapping | Sequence, ordinal: int = 0, *, convert=canonical_value
 ) -> tuple[dict, tuple[RowIssue, ...]]:
     """Preserve projection order, nulls, source text and rejected facts for audit."""
     columns = spec.projection
@@ -217,9 +234,7 @@ def canonical_row(
     issues = []
     for column, value in zip(columns, values, strict=True):
         try:
-            row[column] = canonical_value(
-                spec.types[column], value, spec.nullable[column], column=column
-            )
+            row[column] = convert(spec.types[column], value, spec.nullable[column], column=column)
         except SourceValueError as exc:
             if exc.code == "UNSUPPORTED_SOURCE_TYPE":
                 raise
@@ -227,6 +242,19 @@ def canonical_row(
             issues.append(RowIssue(spec.name, ordinal, column, exc.code, fatal))
             row[column] = _evidence(value)
     return row, tuple(issues)
+
+
+def row_bytes(row: Mapping) -> bytes:
+    """Keep rejected and non-primitive facts on the complete normalization path."""
+    if type(row) is MappingProxyType:
+        row = dict(row)
+    if type(row) is dict:
+        for key, value in row.items():
+            if type(key) is not str or (value is not None and type(value) not in (str, int, bool)):
+                break
+        else:
+            return encode_plain(row)
+    return canonical_bytes(row)
 
 
 class RowHasher:
@@ -241,7 +269,7 @@ class RowHasher:
     def add(self, row: Mapping) -> Mapping:
         if self._columns != row.keys():
             raise SourceValueError("SCHEMA_DRIFT")
-        self._hash.update(canonical_bytes(row))
+        self._hash.update(row_bytes(row))
         self._hash.update(b"\n")
         return row
 

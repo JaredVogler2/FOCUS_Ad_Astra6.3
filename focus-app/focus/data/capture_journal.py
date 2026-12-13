@@ -8,13 +8,13 @@ from hashlib import sha256
 from io import BytesIO
 from types import MappingProxyType
 
-from focus.codec import canonical_bytes, content_sha256, strict_loads
+from focus.codec import canonical_bytes, content_sha256, encode_plain, strict_loads
 from focus.contracts.runs import SourceDataset, SourceRun
 from focus.data.datasets import REGISTRY, CaptureResult, planning_datasets
 from focus.data.discovery_store import ObservedColumn
 from focus.data.freshness import dataset_freshness, source_zone
 from focus.data.source_store import Sources, StoredDataset
-from focus.data.source_values import TextPool
+from focus.data.source_values import TextPool, row_bytes
 from focus.data.sql import SqlError
 from focus.ids import digest_id
 
@@ -25,7 +25,7 @@ def _encode(capture):
     data = BytesIO()
     with gzip.GzipFile(fileobj=data, mode="wb", mtime=0, compresslevel=2) as compressed:
         for row in capture.rows:
-            compressed.write(canonical_bytes(row) + b"\n")
+            compressed.write(row_bytes(row) + b"\n")
     return data.getvalue()
 
 
@@ -93,7 +93,7 @@ def _decode(item: StoredDataset, run_id: str, data: bytes) -> CaptureResult:
     pool = TextPool()
     for line in BytesIO(data):
         row = strict_loads(line)
-        if not isinstance(row, dict) or line != canonical_bytes(row) + b"\n":
+        if not isinstance(row, dict) or line != encode_plain(row) + b"\n":
             raise SqlError("DATASET_READBACK_INVALID")
         if row.get("SourceRunId", run_id) != run_id or row.get("SOURCE_RUN_ID", run_id) != run_id:
             raise SqlError("DATASET_FOREIGN_RUN")
