@@ -11,7 +11,7 @@ from fractions import Fraction
 from functools import wraps
 
 from focus.calendar import parse_shift_id
-from focus.performance import history, rollup, score
+from focus.performance import history, obligations, rollup, score
 from focus.performance.diagnostics import pooled_diagnostics
 from focus.web.envelope import ApiError
 from focus.web.security import Scope
@@ -27,6 +27,10 @@ def _read(fn):
         except rollup.RollupError as error:
             if error.code == "OUT_OF_SCOPE":
                 raise ApiError(error.code, "Group outside your scope.", 403) from None
+            if error.code == "ATTRIBUTION_UNAVAILABLE":
+                raise ApiError(
+                    error.code, "Team ownership is unavailable for this period.", 409
+                ) from None
             raise ApiError(error.code, "Check the performance filters.", 400) from None
 
     return read
@@ -116,13 +120,19 @@ def get_performance(services, scope, *, shift_id, team=None):
     ):
         raise ApiError("INVALID_PARAMETER", "Invalid shift.", 400)
     try:
-        site, day, _ = parse_shift_id(shift_id)
+        site, day, number = parse_shift_id(shift_id)
     except ValueError:
         raise ApiError("INVALID_PARAMETER", "Invalid shift.", 400) from None
     if site != services.settings.site:
         raise ApiError("NOT_FOUND", "Resource not found.", 404)
-    rows = history.rows(services, day, day, shift_id=shift_id, **({"teams": (team,)} if team else {}))
-    if not rows:
+    filters = {"teams": (team,)} if team else {}
+    now = services.clock.now()
+    gaps = sum(
+        row.deadline <= now
+        for row in obligations.missing(services, day, day, number, as_of=now, **filters)
+    )
+    rows = history.rows(services, day, day, shift_id=shift_id, **filters)
+    if not rows and not gaps:
         raise ApiError("NOT_FOUND", "Resource not found.", 404)
     goals = []
     policies = set()
@@ -141,13 +151,24 @@ def get_performance(services, scope, *, shift_id, team=None):
             }
         )
     policy, status = next(iter(policies)) if len(policies) == 1 else (None, "MIXED_POLICY")
-    pooled = result if team else rollup.summarize(rows, services.policies.grading)["official"]
+    if not policies:
+        grading = services.policies.grading
+        policy, status = grading.policy_id, score.policy_status(grading)
+    pooled = (
+        result
+        if team and rows and not gaps
+        else rollup.summarize(rows, services.policies.grading, missing=gaps)["official"]
+    )
     return {
         "shift_id": shift_id,
         "team": team,
         "goals": goals,
         "pooled": pooled,
-        "diagnostics": _diagnostics(pooled_diagnostics(rows), scope),
+        "diagnostics": (
+            {"swap": None, "executability": None}
+            if gaps
+            else _diagnostics(pooled_diagnostics(rows), scope)
+        ),
         "policy": {"policy_id": policy, "status": status},
     }
 

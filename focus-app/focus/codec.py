@@ -330,9 +330,13 @@ def canonical_chunks(obj: Any, batch: int = 256) -> Iterator[bytes]:
         raise CodecError("INVALID_JSON") from None
 
 
+_SHA256_HEX = re.compile("[0-9a-f]{64}")
+
+
 def require_hashes(*values: str) -> None:
-    if any(type(value) is not str or not re.fullmatch("[0-9a-f]{64}", value) for value in values):
-        raise CodecError("INVALID_SHA256")
+    for value in values:
+        if type(value) is not str or not _SHA256_HEX.fullmatch(value):
+            raise CodecError("INVALID_SHA256")
 
 
 def content_sha256(obj: Any, *, stream: bool = False) -> str:
@@ -514,6 +518,36 @@ def _convert(value: Any, schema: Any, wire: bool) -> Any:
     raise UnsupportedSchema()
 
 
+def _unchanged_type(hint):
+    """Exact native types for which _convert(value, hint, False) is the identity."""
+    if hint is str or hint is int or hint is bool or hint is date or hint is Fraction:
+        return hint
+    if (
+        isinstance(hint, type)
+        and is_dataclass(hint)
+        and hint.__dataclass_params__.frozen
+        and not issubclass(hint, float)
+    ):
+        return hint
+    return None
+
+
+def _tuple_item(hint):
+    """Return the item annotation for variable-length tuples only."""
+    if get_origin(hint) is tuple:
+        args = get_args(hint)
+        if len(args) == 2 and args[1] is Ellipsis:
+            return args[0]
+    return None
+
+
+def _all_exact(items, exact):
+    for item in items:
+        if type(item) is not exact:
+            return False
+    return True
+
+
 @cache
 def _record_fields(schema: type) -> tuple:
     """Precompute exact, already-normalized field types on fixed record annotations."""
@@ -526,11 +560,21 @@ def _record_fields(schema: type) -> tuple:
             base = args[0] if args[1] is type(None) else args[1]
         if isinstance(base, NewType):
             base = base.__supertype__
-        exact = base if base is str or base is int or base is bool else None
         literals = ()
         if get_origin(base) is Literal and all(type(v) is str for v in get_args(base)):
             literals = get_args(base)
-        checks.append((name, hint, nullable, exact, literals))
+        item = _tuple_item(base)
+        checks.append(
+            (
+                name,
+                hint,
+                nullable,
+                _unchanged_type(base),
+                literals,
+                _unchanged_type(item),
+                _unchanged_type(_tuple_item(item)),
+            )
+        )
     return tuple(checks)
 
 
@@ -540,14 +584,19 @@ class Record:
     __slots__ = ()
 
     def __post_init__(self) -> None:
-        for name, hint, nullable, exact, literals in _record_fields(type(self)):
+        for name, hint, nullable, exact, literals, item, inner in _record_fields(type(self)):
             raw = getattr(self, name)
-            # Only skip conversions that return the original field unchanged.
+            # Exact immutable values need no normalization or tuple reconstruction.
             # Mismatches still go through _convert for the same error codes.
             if type(raw) is exact or (nullable and raw is None):
                 continue
             if literals and type(raw) is str and raw in literals:
                 continue
+            if type(raw) is tuple:
+                if item is not None and _all_exact(raw, item):
+                    continue
+                if inner is not None and all(type(t) is tuple and _all_exact(t, inner) for t in raw):
+                    continue
             checked = _convert(raw, hint, False)
             if checked is not raw:
                 object.__setattr__(self, name, checked)

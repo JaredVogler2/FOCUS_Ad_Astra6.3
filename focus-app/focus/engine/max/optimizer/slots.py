@@ -99,6 +99,7 @@ class _SlotReuse:
         self._intervals = coverage if coverage is not None else {}
         self._ranges = {}
         self._fits = {}
+        self._empty = {}
 
     @staticmethod
     def _remember(table, key, value):
@@ -141,11 +142,12 @@ class _SlotReuse:
     def last_fit(self, shift, first, last, phase, bounds):
         # first and last already include release, concurrency and hint caps.
         # Every fit ends after first, so an earlier finish floor is redundant.
-        key = shift, first, last, phase.elapsed_minutes, max(first, bounds.end), bounds.latest
-        if key in self._fits:
-            return self._fits[key]
+        key = shift.id, first, last, phase.elapsed_minutes, max(first, bounds.end), bounds.latest
+        entry = self._fits.get(key)
+        if entry is not None and entry[0] is shift:
+            return entry[1]
         result = _last_fit(shift, first, last, phase, bounds)
-        self._remember(self._fits, key, result)
+        self._remember(self._fits, key, (shift, result))
         return result
 
 
@@ -161,6 +163,28 @@ def _possible(ctx, ledger, phase, shift, pool, first, last, cache=None):
         yield from _minutes(shift, first, last)
         return
     people = ctx.pool_members(pool)
+    if cache:
+        # No assignment identity, preference or cross-shift duty affects the
+        # necessary-condition sweep. A failed sweep remains empty only while
+        # the pool's activation and its members' same-shift rows are unchanged.
+        key = (
+            pool,
+            shift.id,
+            phase.line,
+            phase.elapsed_minutes,
+            first,
+            last,
+            role.count,
+            role.bundle.census,
+            role.bundle.groups,
+            people,
+            ledger.pool_caps.get(pool),
+            "WORK" in ledger.counted_kinds,
+        )
+        revision = ledger.pool_revision(pool)
+        empty = cache._empty.get(key)
+        if empty is not None and empty[0] is shift and empty[1] == revision:
+            return
     active, room = frozenset(), role.count
     if "WORK" in ledger.counted_kinds:
         cap = ledger.pool_caps[pool]
@@ -200,15 +224,19 @@ def _possible(ctx, ledger, phase, shift, pool, first, last, cache=None):
                         reusable[r] -= 1
                     previous = r
     count = reuse = 0
+    possible = False
     previous = first
     for minute in sorted(events):
         # If n seats need filling and r new activations remain, a
         # feasible crew must include at least n-r already-active people.
         if count >= role.count and reuse + room >= role.count:
+            possible = True
             yield from _minutes(shift, previous, minute - 1)
         count += events[minute]
         reuse += reusable[minute]
         previous = minute
+    if cache and not possible:
+        cache._remember(cache._empty, key, (shift, revision))
 
 
 def _last_fit(shift, first, last, phase, bounds):

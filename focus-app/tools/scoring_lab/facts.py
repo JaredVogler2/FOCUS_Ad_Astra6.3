@@ -55,6 +55,7 @@ class HarmFacts:
     hard_worked_minutes: F
     delta_late_cost_cents: F | None
     blocked_must: F | None = None
+    defect_stops: int = 0
 
 
 @dataclass(frozen=True, slots=True)
@@ -185,6 +186,7 @@ def read_sim(path):
                 number(row["hard_worked_minutes"]),
                 number(row["delta_late_cost_cents"]),
                 must_wait.get(key, F()),
+                len(stops),
             )
             start, cut, final = map(_time, (row["start"], row["cutoff"], row["finalized_at"]))
             facts = TeamShiftFacts(

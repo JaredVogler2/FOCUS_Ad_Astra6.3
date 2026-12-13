@@ -14,7 +14,7 @@ from hypothesis import strategies as st
 from focus.performance import score as canonical
 from tests.unit.test_score_facts import facts as components
 from tests.unit.test_score_facts import vectors
-from tools.scoring_lab.axioms import evaluate, expected, probe
+from tools.scoring_lab.axioms import evaluate, expected, mixed_probe, probe
 from tools.scoring_lab.candidates import SC0, ExtendedComponents, candidate, candidates, score
 from tools.scoring_lab.components import extended, pool
 from tools.scoring_lab.environment import SAFETY, TOOL, Options, transform
@@ -95,11 +95,14 @@ def test_splits_add_up_to_stored_components(done, miss, extra, relief):
 def test_random_axioms(b, progress, affected, tier):
     for cand in candidates():
         assert probe(cand, b, tier, progress, 150, affected) <= expected(cand) or cand.family == "SC7"
+        failed = mixed_probe(cand, b, tier, progress, 150, affected)
+        assert failed <= expected(cand) or cand.family == "SC7"
 
 
 def test_axioms_expected_outcomes():
     table = evaluate()
     assert table["status"] == "ok"
+    assert table["mixed_examples_per_variant"] == 21
     assert len(table["candidates"]) == 20
     assert all(v["control_matched"] for v in table["candidates"].values())
 
@@ -140,6 +143,18 @@ def test_sc2_excusal_never_lowers(done, extra):
         return score(c, candidate("SC2", F("0.3")), grading()).value
 
     assert value(10) > value(0)
+
+
+@pytest.mark.parametrize("adopted", ["SP-B1", "SP-B2", "SP-B3"])
+def test_part_b_policy_revision_requires_a_new_study(adopted):
+    key = "score.sp_part_b_adopted"
+    current = grading()
+    changed = replace(
+        current, values={**current.values, key: replace(current.raw(key), value=(adopted,))}
+    )
+    with pytest.raises(ValueError, match="SCORING_BASELINE_CHANGED"):
+        transform(sample(), Options("TAX10", True), policy=changed)
+    assert not current.seq(key)
 
 
 def test_tax10_safety_stop_vectors():

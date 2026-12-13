@@ -417,17 +417,14 @@ def _manifest_header(handle, stage, journal, admission, snapshot):
 
 def _manifest(handle, header, snapshot, projections, timings):
     evidence = handle.deps.repo.read_evidence(handle.run_id)
+    marker = dense_snapshot.wire_encoding(snapshot.payload.raw)
     return canonical_bytes(
         {
             **header,
             "policy_id": evidence.policy_id,
             "code_ref": evidence.code_ref,
             "snapshot": {
-                **(
-                    {"encoding": dense_snapshot.NAME}
-                    if snapshot.payload.raw.startswith(dense_snapshot.START)
-                    else {}
-                ),
+                **({"encoding": marker} if marker is not None else {}),
                 "content_sha": snapshot.content_sha,
                 "projection_manifest_sha": projections.sha256,
             },

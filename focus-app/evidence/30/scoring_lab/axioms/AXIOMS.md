@@ -2,6 +2,7 @@
 
 Synthetic — internal consistency only
 
+Each method was checked on 42 inputs, including 21 with mixed tiers, multiple aircraft and heterogeneous pooling.
 Negative controls are retained only to check the method.
 
 | Candidate | Observed failures | Expected controls matched |
@@ -23,6 +24,6 @@ Negative controls are retained only to check the method.
 | SC5-1 | SP-P10 | True |
 | SC5-2 | SP-P10 | True |
 | SC6 | SP-P10, SP-P4 | True |
-| SC7 | SP-P10, SP-P2 | True |
+| SC7 | SP-P10, SP-P2, SP-P4 | True |
 | SC8 | SP-P10, SP-P3 | True |
 | SC9 | SP-P10, SP-P3 | True |

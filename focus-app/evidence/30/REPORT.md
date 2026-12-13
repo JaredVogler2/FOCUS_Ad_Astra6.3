@@ -31,6 +31,18 @@ The remaining 358.922 seconds include snapshot processing and rejection. The las
 
 The subsequent [row experiment](rows/README.md) reduced the per-row container from 504 to 224 bytes without loss of evidence. Source readback rows are now released after their final built-in admission consumer. The [Rust trial](../../docs/execution/NATIVE_DECISION.md) demonstrates codec parity and speed on isolated records. This code was absent from the failed benchmark.
 
+### Full-density storage diagnosis
+
+The [47-frame experiment](snapshot50/README.md) measured the entire 375,000-job snapshot, with 4,699,515,131 logical bytes. V2 crossed the stored 512 MiB cap at block 44 and would have required 550.25 MiB. The new V3 format used **374.87 MiB**. All frames round-tripped and an independent encoder matched both wire hashes. The memory and expansion limits stay in effect. This is a diagnostic through serialization. The 50-aircraft SQL and scheduling run still needs to pass.
+
+The [new quality checks](quality/README.md) matched the original admission facts and reduced function calls on a single dense aircraft. [Crew and slot search trials](exact3/results.json) matched decisions across alternating pairs on the same 7,500-job input. Median elapsed first decoder time moved from 0.865 to 0.570 seconds executable and from 3.861 to 3.068 seconds forecast. These are isolated decoder passes without economic redispatch, validation or publication.
+
+### Performance coverage
+
+The dashboard now uses the accepted executable plan to identify teams with work due, including approved additions. Once the credit window closes, including approved overtime, a missing evaluation withholds official group results. Access checks include missing teams. Older fixture projections without overtime evidence use the scheduled end. A missing retained owner prevents superintendent attribution. Business units remain distinct from verified physical position and building history.
+
+Eight [SQL integration tests](../../tests/integration/test_performance_obligations.py) across three modules passed on a disposable SQL Server 2022 instance, including the reader's team scope, V1, V2 and V3 interrupted writes, rollback, replay and projection checks. The [scoring laboratory](scoring_lab/README.md) replayed nine reduced executable plans, 117 team-shifts and 156 units. Both runs produced identical database and fact hashes. This leaves the production scoring policy unchanged.
+
 ## One aircraft at full density
 
 These [three SQL receipts](pipeline-1/1/python.json) cover 7,500 jobs and 23,846 dependencies. A 4-vCPU, 16 GiB host ran the Python reference implementation and local SQL Server. The trial used a synthetic shift clock anchored to elapsed time. Each sample starts at the earlier of first pull or cut. The final column includes both plan purposes and first observation in authorized Chromium. Executable finalization occurred earlier.

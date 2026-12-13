@@ -26,7 +26,7 @@ Mixed lines, nonzero same-line transfers, unlocated work and locked histories st
 
 ## Reproduce
 
-From `focus-app` with the verification environment and Git history available, run the following. The benchmark loads the base ledger from Git and the revised ledger from this checkout in the same process. All other dependencies are shared.
+From `focus-app` with the verification environment and Git history available, run the following. The benchmark loads both ledgers from Git in the same process. The revised ledger and shared crew selector come from commit `c4c8b753462663aa942ef6c8c4c3d7532f33892a`, preserving the measured API for both cases.
 
 ```bash
 PYTHONHASHSEED=0 .venv/bin/python -B -m evidence.30.exact2.compare > /tmp/focus-duty-probes.json

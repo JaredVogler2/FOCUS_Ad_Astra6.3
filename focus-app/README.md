@@ -2,6 +2,8 @@
 
 FOCUS is being built to plan all open aircraft work across shared resources before each shift and compare actual work with the accepted plan. [Progress](docs/execution/PROGRESS.md) and the [stage register](docs/execution/STATUS.json) distinguish tested features from planned ones.
 
+[Full-density progress](evidence/30/REPORT.md) covers the 375,000-job synthetic inventory. Its [new storage format](evidence/30/snapshot50/README.md) fits the 512 MiB limit. Proving the full schedule, validation and display within 15 minutes remains open. The [Rust codec](docs/execution/NATIVE_DECISION.md) is experimental. Scheduling uses Python.
+
 [Open the dashboard](#open-the-dashboard) for a published synthetic plan and its shift results. The [50-aircraft SQL test](evidence/26/fleet/README.md) checks the elapsed time to real, authorized browser views. The [offline dashboard prototype](docs/execution/dashboard/README.md) shows proposed workflows for additional roles.
 
 Start with the [step-by-step scheduling plan](docs/execution/SCHEDULING_DELIVERY.md) and [synthetic crew assignment test](evidence/04/ASSIGNMENTS.md). For storage and handoff, see the [synthetic development guide](docs/execution/SYNTHETIC_DEVELOPMENT.md) and [measured SQL rehearsal](evidence/04/REHEARSAL.md).

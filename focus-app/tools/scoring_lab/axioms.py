@@ -6,6 +6,7 @@ from random import Random
 
 from tools.scoring_lab.candidates import Environment, ExtendedComponents, candidates, score
 from tools.scoring_lab.components import pool
+from tools.scoring_lab.environment import require_baseline
 from tools.scoring_lab.facts import grading
 
 PROPERTIES = tuple(f"SP-P{i}" for i in range(1, 12))
@@ -114,7 +115,102 @@ def probe(candidate, b=400, tier="FILL", progress=10, load=100, affected=0):
     return {name for name, passed in data.items() if not passed}
 
 
+def mixed_probe(candidate, b, tier, progress, load, affected):
+    """Heterogeneous obligations. Each marginal is below the cap in weighted units."""
+    policy = grading()
+    env = Environment(policy, {1: F(progress, 100), 2: F(100 - progress, 100)})
+    tiers = ("MUST", "PLAN", "FILL")
+    weights = (F(1, 3), F(1, 4), F(5, 12))
+    b = F(b)
+    step = b / 500
+    credit = b / 40
+
+    def row(*, relief=F(), more=F(), extra=credit, charge=F(), scale=F(1), other=False):
+        # Each tier has a positive remaining gap even on the smallest input.
+        base = b * scale
+        excused = (base * F(affected, 500)) if not other else base / 8
+        fraction = F(progress + 20, 180) if not other else F(3, 5)
+        d = {k: (base - excused) * w for k, w in zip(tiers, weights, strict=True)}
+        cp = {k: v * fraction for k, v in d.items()}
+        d[tier] -= relief
+        cp[tier] += more
+        o = {k: charge * w for k, w in zip(tiers, weights, strict=True)}
+        miss = {k: d[k] - cp[k] for k in tiers}
+        lines = {
+            1: (d["MUST"] + d["FILL"], cp["MUST"] + cp["FILL"], F(), o["MUST"] + o["FILL"]),
+            2: (d["PLAN"], cp["PLAN"], extra * scale, o["PLAN"]),
+        }
+        return ExtendedComponents(
+            base,
+            base,
+            excused + relief,
+            sum(d.values()),
+            sum(cp.values()),
+            extra * scale,
+            extra * scale,
+            charge,
+            available=base * (F(load, 100) if not other else F(7, 6)),
+            D_tier=d,
+            Cp_tier=cp,
+            O_tier=o,
+            S_M=miss["MUST"],
+            Q=sum(miss.values()),
+            Q_M=miss["MUST"],
+            by_line=lines,
+        )
+
+    def result(x, ctx=env):
+        return score(x, candidate, ctx)
+
+    x = row()
+    y = row(other=True, scale=F(5, 4), charge=b / 35)
+    both = pool((x, y))
+    # Compute the independent pooled vector directly from the two obligations.
+    # Every cut can have a different aircraft criticality.
+    combined = ExtendedComponents(
+        **{
+            **{
+                field: getattr(x, field) + getattr(y, field)
+                for field in ("B0", "B", "E", "D", "Cp", "U", "Uc", "O", "available", "S_M", "Q", "Q_M")
+            },
+            **{
+                field: {k: getattr(x, field)[k] + getattr(y, field)[k] for k in tiers}
+                for field in ("D_tier", "Cp_tier", "O_tier")
+            },
+            "by_line": {(i, k): v for i, z in enumerate((x, y)) for k, v in z.by_line.items()},
+        }
+    )
+    period = Environment(
+        policy, {(i, k): r if not i else 1 - r for i in (0, 1) for k, r in env.criticality.items()}
+    )
+    baseline = result(x)
+    extra = result(row(extra=credit + step))
+    delta = extra.unclamped - baseline.unclamped
+    cp_gain = result(row(more=step)).unclamped - baseline.unclamped
+    penalty = result(row(charge=b * affected / 1000))
+    same_line = Environment(policy, {1: F(1, 3), 2: F(1, 3)})
+    swap = result(row(more=step, extra=credit - step), same_line)
+    checks = {
+        "SP-P1": 0 <= penalty.value <= 100
+        and all(
+            result(replace(x, **{k: None})).status == "unknown"
+            for k in ("B0", "B", "E", "D", "Cp", "U", "Uc", "O")
+        ),
+        "SP-P2": extra.value >= baseline.value,
+        "SP-P3": swap.unclamped > result(x, same_line).unclamped,
+        "SP-P4": delta > 0,
+        "SP-P5": result(row(relief=step)).unclamped >= baseline.unclamped,
+        "SP-P6": baseline.unclamped - penalty.unclamped == penalty.oos_charge,
+        "SP-P7": 0 <= result(row(extra=3 * b)).value <= 100,
+        "SP-P8": both == combined and result(both, period) == result(combined, period),
+        "SP-P9": result(row(scale=F(11, 7))) == baseline,
+        "SP-P10": 0 < delta < cp_gain,
+    }
+    return {name for name, passed in checks.items() if not passed}
+
+
 def evaluate(selected=None, *, iterations=18, seed=20261101):
+    require_baseline(grading())
     rng = Random(seed)
     inputs = [(400, tier, 10, 100, 100) for tier in ("MUST", "FILL", "PLAN")]
     inputs.extend(
@@ -130,6 +226,7 @@ def evaluate(selected=None, *, iterations=18, seed=20261101):
     rows = {}
     for cand in selected or candidates():
         failures = set().union(*(probe(cand, *vector) for vector in inputs))
+        failures.update(*(mixed_probe(cand, *vector) for vector in inputs))
         wanted = expected(cand)
         rows[cand.id] = {
             "candidate_sha": cand.sha(),
@@ -142,6 +239,7 @@ def evaluate(selected=None, *, iterations=18, seed=20261101):
     return {
         "status": "ok" if all(r["control_matched"] for r in rows.values()) else "AXIOM_MISMATCH",
         "seed": seed,
-        "examples_per_variant": len(inputs),
+        "examples_per_variant": 2 * len(inputs),
+        "mixed_examples_per_variant": len(inputs),
         "candidates": rows,
     }

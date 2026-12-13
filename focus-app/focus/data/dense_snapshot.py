@@ -2,7 +2,8 @@
 
 V2 is a single, ordered fleet envelope. Each block replaces 64-character hex
 digests after a quote or dash by a first-use dictionary index. 0xff is never
-legal in UTF-8. All other bytes, including global ordinals, are unchanged.
+legal in UTF-8. V3 shares dictionary entries between blocks, preserving all
+canonical bytes and global ordinals.
 """
 
 from __future__ import annotations
@@ -24,9 +25,22 @@ from focus.codec import (
     encode_plain,
     strict_loads,
 )
+from focus.data.digest_window import DigestWindow
 
 NAME = "focus-digest-2"
+SHARED = "focus-digest-3"
 START = b'{"codec":"focus-digest-2","frames":['
+SHARED_START = START.replace(NAME.encode(), SHARED.encode())
+
+
+def wire_encoding(raw):
+    if raw.startswith(SHARED_START):
+        return SHARED
+    if raw.startswith(START):
+        return NAME
+    return None
+
+
 _BLOCK = 96 << 20
 _LIMIT = 512 << 20
 _MAX_LOGICAL = 8 << 30
@@ -40,7 +54,7 @@ _FRAME = re.compile(
     rb'"raw_sha256":"([a-f0-9]{64})"\}'
 )
 _END = re.compile(
-    rb'\],"raw_bytes":([1-9][0-9]{0,9}),"raw_sha256":"([0-9a-f]{64})","schema_version":2\}'
+    rb'\],"raw_bytes":([1-9][0-9]{0,9}),"raw_sha256":"([0-9a-f]{64})","schema_version":([23])\}'
 )
 
 
@@ -71,9 +85,11 @@ def _digest_tokens(raw: bytes) -> tuple[bytes, bytes]:
     return dictionary, tokens
 
 
-def _pack(raw: bytes, offset: int, *, tokenizer=None) -> bytes:
+def _pack(raw: bytes, offset: int, *, tokenizer=None, window=None) -> bytes:
     pair = tokenizer(raw) if tokenizer is not None else None
     dictionary, tokens = _digest_tokens(raw) if pair is None else pair
+    if window is not None:
+        dictionary = window.pack(dictionary)
     return b"".join(
         (
             b'{"dictionary":"',
@@ -91,10 +107,11 @@ def _pack(raw: bytes, offset: int, *, tokenizer=None) -> bytes:
     )
 
 
-def _parts(value):
+def _parts(value, *, shared=False):
+    window = DigestWindow() if shared else None
     offset = 0
     digest = sha256()
-    yield START
+    yield SHARED_START if shared else START
     with BytesIO() as buffer:
         for part in canonical_chunks(value):
             digest.update(part)
@@ -106,7 +123,7 @@ def _parts(value):
                     _limit(offset + _BLOCK <= _MAX_LOGICAL)
                     if offset:
                         yield b","
-                    yield _pack(buffer.getvalue(), offset)
+                    yield _pack(buffer.getvalue(), offset, window=window)
                     offset += _BLOCK
                     buffer.seek(0)
                     buffer.truncate()
@@ -114,22 +131,23 @@ def _parts(value):
             _limit(offset + buffer.tell() <= _MAX_LOGICAL)
             if offset:
                 yield b","
-            yield _pack(buffer.getvalue(), offset)
+            yield _pack(buffer.getvalue(), offset, window=window)
             offset += buffer.tell()
-    yield b'],"raw_bytes":%d,"raw_sha256":"%s","schema_version":2}' % (
+    yield b'],"raw_bytes":%d,"raw_sha256":"%s","schema_version":%d}' % (
         offset,
         digest.hexdigest().encode(),
+        3 if shared else 2,
     )
 
 
-def encode(value, *, limit=None, expected=None) -> bytes:
+def encode(value, *, limit=None, expected=None, shared=False) -> bytes:
     maximum = _LIMIT if limit is None else min(_LIMIT, limit)
     if expected is not None:
         _require(type(expected) is bytes)
         _limit(len(expected) <= maximum)
     size = 0
     with BytesIO() as out:
-        for part in _parts(value):
+        for part in _parts(value, shared=shared):
             _limit(size + len(part) <= maximum)
             if expected is None:
                 out.write(part)
@@ -151,12 +169,11 @@ def _binary(text):
     return result
 
 
-def _unpack(frame):
+def _unpack(frame, *, window=None):
     expected = int(frame[4])
-    _limit(
-        expected <= _BLOCK
-        and (frame.end(1) - frame.start(1)) <= 4 * ((min(expected // 65, _MAX_IDS) * 32 + 2) // 3)
-    )
+    width = 33 if window is not None else 32
+    capacity = min(expected // 65, _MAX_IDS)
+    _limit(expected <= _BLOCK and (frame.end(1) - frame.start(1)) <= 4 * ((capacity * width + 2) // 3))
     _limit((frame.end(3) - frame.start(3)) <= 4 * ((expected + (expected >> 10) + 64) // 3))
     packed = _binary(frame[3])
     reader = zlib.decompressobj()
@@ -168,7 +185,9 @@ def _unpack(frame):
         len(stream) <= expected and reader.eof and not reader.unused_data and not reader.unconsumed_tail
     )
     dictionary = _binary(frame[1])
-    _require(len(dictionary) % 32 == 0 and len(dictionary) // 32 <= _MAX_IDS)
+    if window is not None:
+        dictionary = window.unpack(dictionary, capacity)
+    _require(len(dictionary) % 32 == 0 and len(dictionary) // 32 <= capacity)
     # Establish the exact size before expanding a single reference.
     _require(len(stream) + 60 * _count_refs(stream, expected) == expected)
     with BytesIO() as out:
@@ -187,6 +206,11 @@ def _unpack(frame):
         _require(len(seen) * 32 == len(dictionary) and len(set(seen)) == len(seen))
         raw = out.getvalue()
     _require(len(raw) == expected and sha256(raw).hexdigest().encode() == frame[5])
+    # Recreate the local first-use order and check the compressed spelling.
+    # V3 literal vs reference canonicality is enforced during window.unpack.
+    checked_dictionary, checked_stream = _digest_tokens(raw)
+    _require(checked_dictionary == dictionary and checked_stream == stream)
+    _require(zlib.compress(checked_stream, 1) == packed)
     return raw
 
 
@@ -202,18 +226,18 @@ def _count_refs(stream, expected):
 
 def blocks(wire):
     """Yield hash-checked blocks. Exhaust before accepting reconstructed facts."""
-    _require(type(wire) is bytes and wire.startswith(START))
+    _require(type(wire) is bytes and wire_encoding(wire) is not None)
+    shared = wire.startswith(SHARED_START)
+    window = DigestWindow() if shared else None
     _limit(len(wire) <= _LIMIT)
-    pos = len(START)
+    pos = len(SHARED_START if shared else START)
     total = 0
     digest = sha256()
     while True:
         frame = _FRAME.match(wire, pos)
         _require(frame and int(frame[2]) == total)
         _limit(total + int(frame[4]) <= _MAX_LOGICAL)
-        raw = _unpack(frame)
-        # Require the unique first-use dictionary and the canonical transport.
-        _require(memoryview(wire)[pos : frame.end()] == _pack(raw, total))
+        raw = _unpack(frame, window=window)
         digest.update(raw)
         total += len(raw)
         yield raw
@@ -225,14 +249,15 @@ def blocks(wire):
         pos += 1
     tail = _END.fullmatch(wire, pos)
     _require(tail and int(tail[1]) == total and tail[2] == digest.hexdigest().encode())
+    _require(tail[3] == (b"3" if shared else b"2"))
 
 
 def encoding(record):
     """The absent tag always means V1, even if a future size threshold changes."""
     if "encoding" not in record:
         return None
-    _require(record["encoding"] == NAME)
-    return NAME
+    _require(record["encoding"] in (NAME, SHARED))
+    return record["encoding"]
 
 
 _BATCH = 256
@@ -366,7 +391,7 @@ class _Reader:
 
 def document(wire, *, keep, batch=None):
     """Read a V1 document or verify V2 while retaining only requested section paths."""
-    if not wire.startswith(START):
+    if wire_encoding(wire) is None:
         # A malformed or different envelope is never a V1 snapshot.
         legacy = strict_loads(wire)
         _require(type(legacy) is dict and "codec" not in legacy)

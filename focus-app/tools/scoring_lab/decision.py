@@ -29,6 +29,14 @@ def gates(row, baseline, limits=None):
 
     sg1 = row.get("axioms")
     safety = compare("M8", t["safety"])
+    evidence = row.get("M8_interval")
+    if not evidence or (
+        evidence.get("count", 0) < t["minimum_team_weeks"]
+        or evidence.get("mean") != row.get("M8")
+        or not evidence.get("complete")
+        or not evidence.get("exposed")
+    ):
+        safety = None
     if row["candidate"].startswith("SC2") and not row["environment"].startswith("TAX10-hold-"):
         safety = False
     causes = row.get("M5", {})
@@ -54,7 +62,10 @@ def gates(row, baseline, limits=None):
         both(compare("band", t["noise"]), compare("power", t["power"], higher=True)),
         both(compare("size", t["independence"]), compare("load", t["independence"])),
     ]
-    if row.get("minimum_arm", 0) < t["minimum_team_weeks"] or row.get("diagnostic"):
+    if row.get("minimum_arm", 0) < t["minimum_team_weeks"]:
+        # EX6 has independent evidence. Missing EX1/2/4/5 cannot erase a safety finding.
+        result = [sg1, safety if evidence is not None else None, *([None] * 4)]
+    if row.get("diagnostic"):
         result = [sg1, *([None] * 5)]
     return {f"SG{i}": status for i, status in enumerate(result, 1)}
 
@@ -142,7 +153,7 @@ def report(path, rows, thresholds):
             "## Evidence still required",
             "",
             "OD-21a depends on EX6 and pilot safety-review latency. OD-21b and Q17 require EX3, the idle threshold and pilot claim volume.",
-            "OD-21c needs EX1–EX3, tier concentration, pilot swap checks and supervisor agreement. DEC-20 concerns silent misses. The broader SC3 remedy is covered only at 0.50 with no relief, and at zero through pure adherence. It was not tested at 0.30 or with relief.",
+            "OD-21c needs EX1–EX3, tier concentration, pilot swap checks and supervisor agreement. DEC-20 concerns silent misses. SC3 axiom checks include relief at rates 0, 0.30 and 0.50. Its behavior under realistic disruption still needs paired trials.",
             "DEC-23 bands require pilot calibration. DEC-31 and DEC-33 compare criticality and tier proposals. DEC-24–26 require the optional EX8 study.",
             "No real behavior, validity or employment conclusions can be inferred from synthetic shifts.",
         ]

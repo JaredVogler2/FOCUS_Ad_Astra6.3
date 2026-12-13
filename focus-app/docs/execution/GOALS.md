@@ -44,6 +44,8 @@ The separate [league interface](../../evidence/28/REPORT.md) reads frozen result
 
 The [closed-shift twin](../../evidence/29/REPORT.md) reconciles across 18 checks. Six-aircraft scenario trials compare delivery changes and incremental cost where both outcomes are known. Job explanations draw only from authorized evidence and preserve the server's rank.
 
+The [full-density admission diagnostic](../../evidence/30/snapshot50/README.md) fits 375,000 jobs into 374.87 MiB with lossless recovery of all 47 blocks. The [scale report](../../evidence/30/REPORT.md) distinguishes this storage result from the earlier 5,000-job pre-shift demonstration.
+
 ## Work still needed
 
 1. Extend the [repair trials](../../evidence/17/REPORT.md) to larger sets of open work. Address the handoff when production is finished and inspection remains open. Keep unsafe commitments visible and never invent progress or qualifications.

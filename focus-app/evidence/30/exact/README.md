@@ -24,7 +24,7 @@ The [randomized tests](../../../tests/unit/test_exact_shortcuts.py) compare agai
 
 ## What ran
 
-[The script](compare.py) extracts commit `24278e49767f00695f75a0ddf0f3335b1253c18f` to a temporary directory for each case. Only the three files linked above differ. Both JSON records include their SHA-256 digests, the Git base, snapshot ID, policy SHA, workload seed and environment. The host ran CPython 3.12.14 on Linux x86-64 with a Xeon Platinum 8573C, five visible logical CPUs, a four-CPU quota and 16 GiB memory limit.
+[The script](compare.py) extracts commit `24278e49767f00695f75a0ddf0f3335b1253c18f` to a temporary directory for each case. Only the three files linked above differ. The revised files come from commit `59d0a9587201f4c22031ee17c4a0efd5423d2157` and must match the recorded source hashes. Both JSON records include their SHA-256 digests, the Git base, snapshot ID, policy SHA, workload seed and environment. The host ran CPython 3.12.14 on Linux x86-64 with a Xeon Platinum 8573C, five visible logical CPUs, a four-CPU quota and 16 GiB memory limit.
 
 The fixture has 1,080 baseline and 720 open rework jobs, an interwoven network and four positions with four workdays each. Each case admits and verifies the fixture once. Three unprofiled decodes each use a fresh context. The timed interval includes only `Decoder.run`. A fourth fresh decode supplies cProfile counts and overlapping cumulative durations. Peak RSS covers the entire child process, including setup and the separate executable solve.
 

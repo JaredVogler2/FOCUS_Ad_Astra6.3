@@ -2,24 +2,21 @@
 
 import cProfile
 import importlib.util
+import io
 import json
 import platform
 import pstats
 import subprocess
 import sys
+import tarfile
 from hashlib import sha256
 from pathlib import Path
 from statistics import median
 from tempfile import TemporaryDirectory
 from time import monotonic_ns, process_time_ns
 
-from focus.config import load_settings
-from focus.engine.ledger import DutyLedger
-from focus.policy import load_policy_set
-from tests.unit.test_crew_selection import _choose, _cut
-from tests.unit.test_eligibility import bundle, holding
-
 BASE = "59d0a9587201f4c22031ee17c4a0efd5423d2157"
+AFTER = "c4c8b753462663aa942ef6c8c4c3d7532f33892a"
 ROOT = Path(__file__).resolve().parents[3]
 TARGET = Path("focus/engine/ledger.py")
 SEATS = (1, 1, 2, 1, 3)
@@ -36,6 +33,9 @@ def before(tmp):
 
 
 def prepare(cls, policy, length):
+    from tests.unit.test_crew_selection import _cut
+    from tests.unit.test_eligibility import holding
+
     people = tuple("P" + str(i) for i in range(10))
     holds = tuple(
         holding(p, c, end=200)
@@ -49,11 +49,15 @@ def prepare(cls, policy, length):
     return ctx, ledger
 
 
-def choices(cut, requests):
+def choices(cut, requests, _choose):
     return [_choose(cut, **request) for request in requests]
 
 
 def run_pair(policy, old, length):
+    from focus.engine.ledger import DutyLedger
+    from tests.unit.test_crew_selection import _choose
+    from tests.unit.test_eligibility import bundle
+
     cases = {"before": old, "after": DutyLedger}
     requests = []
     bundles = (bundle("A"), bundle("A", "B"), bundle("A", "B", "C"))
@@ -76,7 +80,7 @@ def run_pair(policy, old, length):
             record = records[name]
             if trial == 4:
                 profiler = cProfile.Profile()
-                results = profiler.runcall(choices, cut, requests)
+                results = profiler.runcall(choices, cut, requests, _choose)
                 stats = pstats.Stats(profiler)
                 record["profile_calls"] = stats.total_calls
                 record["ledger_calls"] = {
@@ -87,7 +91,7 @@ def run_pair(policy, old, length):
                 }
             else:
                 cpu, wall = process_time_ns(), monotonic_ns()
-                results = choices(cut, requests)
+                results = choices(cut, requests, _choose)
                 record["cpu_s"].append((process_time_ns() - cpu) / 1e9)
                 record["wall_s"].append((monotonic_ns() - wall) / 1e9)
             answers[name] = results
@@ -107,15 +111,25 @@ def run_pair(policy, old, length):
 
 
 def main():
-    policy = load_policy_set(load_settings({})).planning
     with TemporaryDirectory() as tmp:
-        old, sha = before(Path(tmp))
+        # Historical crew selection must run with the original ledger API.
+        root = Path(tmp)
+        paths = ("focus", "tests", "fixtures", "schema", "sql", "pyproject.toml")
+        data = subprocess.check_output(["git", "archive", AFTER, *paths], cwd=ROOT)
+        with tarfile.open(fileobj=io.BytesIO(data)) as archive:
+            archive.extractall(root, filter="data")
+        sys.path.insert(0, str(root))
+        from focus.config import load_settings
+        from focus.policy import load_policy_set
+
+        policy = load_policy_set(load_settings({})).planning
+        old, sha = before(root)
         result = {
             "scope": "SYNTHETIC_DUTY_PROBES",
             "base": BASE,
             "source": str(TARGET),
             "before_sha256": sha,
-            "after_sha256": sha256((ROOT / TARGET).read_bytes()).hexdigest(),
+            "after_sha256": sha256((root / TARGET).read_bytes()).hexdigest(),
             "policy_sha": policy.semantic_sha,
             "python": sys.version.split()[0],
             "platform": platform.platform(),

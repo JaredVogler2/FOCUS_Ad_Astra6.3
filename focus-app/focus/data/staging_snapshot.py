@@ -294,7 +294,7 @@ def _verified(services, sid):
         frozen({name: header[name] for name in _COUNTS}),
         header["ProjectionManifestSha"],
     )
-    batches = _StagerBatches() if raw.startswith(dense_snapshot.START) else None
+    batches = _StagerBatches() if dense_snapshot.wire_encoding(raw) is not None else None
     body = _validate(snapshot, seal, snapshot.projection_manifest_sha, dense_batch=batches)
     if (
         body["sections"]["incumbent"] != manifest["incumbent"]

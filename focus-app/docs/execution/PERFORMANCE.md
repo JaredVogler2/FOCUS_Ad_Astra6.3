@@ -16,6 +16,10 @@ The maximum stored document is 512 MiB before SQL gzip. The maximum logical expa
 
 Remaining risks include Python object overhead, SQL transfer time, large projection tables, repeated digest computation and the need to reproduce compressed bytes exactly on a future zlib update. Recheck byte parity on the target runtime before upgrading. A mismatch rejects the cut. The same file size or a matching row count cannot substitute for a byte-level check. These experiments give no assurance of 50-aircraft memory compliance.
 
+### Large dictionaries
+
+V3 uses a [fixed 132 MiB window](../../focus/data/digest_window.py) across the ordered blocks. It applies to new revision 10 snapshots from 100,000 jobs. Each historical manifest selects its original decoder. The [full-size measurement](../../evidence/30/snapshot50/README.md) includes all 375,000 jobs. The stored limit and maximum logical expansion are unchanged. Peak memory for the entire SQL workflow is still unverified.
+
 ## Decisions still open
 
 The reference engine is Python. Protocol 3 probes native availability and reports fallbacks. No Rust kernel has been qualified. The [search budget study](../../tools/search_budget_study.py) retains DEC-34 as an owner decision. Zero-move trials measure feasibility with economic redispatch and do not establish optimality. The [scoring lab](../../evidence/30/scoring_lab/README.md) keeps experimental rules separate from operational grades.

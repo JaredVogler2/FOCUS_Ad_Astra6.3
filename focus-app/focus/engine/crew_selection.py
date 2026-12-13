@@ -169,8 +169,23 @@ def choose_crew(
         )
     free = []
     singles = {}
+    # Single-person probes only filter the free list. Never short-circuit
+    # global errors (e.g. duplicate assignment), tools or an actual crew.
+    simple_work = (
+        qualified_count > 1
+        and kind == "WORK"
+        and type(line) is int
+        and tools == ()
+        and ledger.booking(assignment_id) is None
+        and pool_id in ledger.pool_caps
+    )
     for person in qualified:
         if ledger.person_conflict(person, shift_id, pool_id, segments):
+            continue
+        if simple_work and ledger.fits_without_transfer(person, shift_id, line, segments):
+            # As for ACTIVATION_CAP below, the full crew still needs the
+            # shared cap check, then its own fresh booking at trial time.
+            free.append(person)
             continue
         try:
             probe = plan((person,))

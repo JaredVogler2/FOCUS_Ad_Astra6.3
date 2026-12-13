@@ -1,4 +1,4 @@
-"""Proof that the independently typed readback gate can consume the V2 transport."""
+"""Proof that the independently typed readback gate can consume both dense transports."""
 
 from collections import Counter
 from dataclasses import replace
@@ -18,12 +18,14 @@ from focus.validation.publication import ArtifactBindings, artifact_bytes, valid
 from tests.integration.validator_cases import prepare
 
 
-@pytest.fixture(scope="module")
-def trial(tmp_path_factory):
+@pytest.fixture(scope="module", params=[dense_snapshot.NAME, dense_snapshot.SHARED])
+def trial(tmp_path_factory, request):
     with pytest.MonkeyPatch.context() as patch:
         patch.setattr(snapshot_builder, "_DENSE_JOBS", 1)
+        if request.param == dense_snapshot.SHARED:
+            patch.setattr(snapshot_builder, "_SHARED_JOBS", 1)
         services, snap = prepare(tmp_path_factory.mktemp("dense-stager"))
-    assert snap.payload.raw.startswith(dense_snapshot.START)
+    assert dense_snapshot.wire_encoding(snap.payload.raw) == request.param
     return replace(services, settings=replace(services.settings, role="stager")), snap
 
 

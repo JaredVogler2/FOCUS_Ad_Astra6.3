@@ -120,10 +120,7 @@ def _validate_header(snapshot: Snapshot | StoredSnapshot, seal: _Seal, projectio
         or snapshot.payload.content_sha != seal.content_sha
         or snapshot.source_run_id != run.id
         or snapshot.policy_id != seal.policy_id
-        or (
-            snapshot.payload.raw.startswith(dense_snapshot.START)
-            != (seal.encoding == dense_snapshot.NAME)
-        )
+        or dense_snapshot.wire_encoding(snapshot.payload.raw) != seal.encoding
         or snapshot.namespace != run.mode
         or snapshot.scope != run.scope
         or snapshot.cutoff != run.cutoff
@@ -248,7 +245,7 @@ class Snapshots(Plans):
         store = self.store
         if isinstance(store, FixtureStore):
             slot = "artifact:" + sid
-            dense = seal.encoding == dense_snapshot.NAME
+            dense = seal.encoding is not None
             transaction = (
                 store.transaction(slot, snapshot_pages=(rows, manifest))
                 if dense

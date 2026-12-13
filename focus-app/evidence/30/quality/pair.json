@@ -1,0 +1,154 @@
+{
+  "after": {
+    "base": "4f7a718f3aceffd69ed0b3bd21a4db26912dfb86",
+    "calls": {
+      "__post_init__": 56168,
+      "_convert": 23400,
+      "content_sha256": 45177,
+      "total": 4902451
+    },
+    "gaps": {
+      "ASSUMED_PLANNING_TERM": 1,
+      "ATTENDANCE_FEED_EMPTY": 1,
+      "MODEL_RATE_ESTIMATE": 1,
+      "PART_CONDITIONAL": 1254,
+      "PART_NOT_RECEIVED": 1254,
+      "PREDECESSOR_CONDITIONAL": 14663,
+      "PREDECESSOR_NOT_EXECUTABLE": 14663
+    },
+    "host": {
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "cpu_max": "400000 100000",
+      "logical": 5,
+      "memory_max": "17179869184",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "python": "3.12.14"
+    },
+    "job_flags_sha256": "885ee38815124b5befcb771551b9d85a7ad71d5b0f181e1b874fa677d632355d",
+    "peak_rss_kib": 153972,
+    "phase_edge_trigger_gap_counts": [
+      13827,
+      23846,
+      7500,
+      0
+    ],
+    "quality_sha256": "28573f1740c573a01379ba42d736da0d7e4999a3ae1eb2cffedf0ca5fb974fc3",
+    "samples": [
+      {
+        "cpu_s": 1.376884963,
+        "wall_s": 1.383107501
+      },
+      {
+        "cpu_s": 1.484104191,
+        "wall_s": 1.589189861
+      },
+      {
+        "cpu_s": 1.311704987,
+        "wall_s": 1.410582461
+      }
+    ],
+    "sources_sha256": {
+      "focus/codec.py": "5dbba10b5d0ffc2cb59f85e84c4a5e52213049ff4040729fd6eec82f77f1eb42",
+      "focus/data/fullscale_fixture.py": "2c00e9e42ae2851d00dee33a9aef199b6ef2378f5eae74df09cf1c28a840f744",
+      "focus/data/quality.py": "16cb4399d55b73e2eae6c3876e68d3daa6f493c403f3cb9da5a12aa30b1a7d24",
+      "focus/ids.py": "8b6152a55dceb568cfa9f94483eea50e320c75f4a0406a4b89a830e383e983b6",
+      "tests/unit/test_fullscale_fixture.py": "4105217889f2d10c6476942e7bcc2d8dbfb09e1c36189f97d37af2252776216c"
+    },
+    "synthetic": {
+      "cutoff": "2026-10-26T09:40:00+00:00",
+      "spec": {
+        "aircraft": 1,
+        "baseline_tasks": 4500,
+        "first_line": 1201,
+        "horizon_days": 120,
+        "late_part_percent": 20,
+        "mode": "owner",
+        "open_rework_percent": 30,
+        "rework_tasks": 3000,
+        "seed": 2601027,
+        "staffing": "demand",
+        "team_count": null,
+        "utilization": {
+          "den": 10,
+          "num": 9
+        }
+      }
+    }
+  },
+  "before": {
+    "base": "4f7a718f3aceffd69ed0b3bd21a4db26912dfb86",
+    "calls": {
+      "__post_init__": 56168,
+      "_convert": 146330,
+      "content_sha256": 69023,
+      "total": 7616045
+    },
+    "gaps": {
+      "ASSUMED_PLANNING_TERM": 1,
+      "ATTENDANCE_FEED_EMPTY": 1,
+      "MODEL_RATE_ESTIMATE": 1,
+      "PART_CONDITIONAL": 1254,
+      "PART_NOT_RECEIVED": 1254,
+      "PREDECESSOR_CONDITIONAL": 14663,
+      "PREDECESSOR_NOT_EXECUTABLE": 14663
+    },
+    "host": {
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "cpu_max": "400000 100000",
+      "logical": 5,
+      "memory_max": "17179869184",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "python": "3.12.14"
+    },
+    "job_flags_sha256": "885ee38815124b5befcb771551b9d85a7ad71d5b0f181e1b874fa677d632355d",
+    "peak_rss_kib": 158456,
+    "phase_edge_trigger_gap_counts": [
+      13827,
+      23846,
+      7500,
+      0
+    ],
+    "quality_sha256": "28573f1740c573a01379ba42d736da0d7e4999a3ae1eb2cffedf0ca5fb974fc3",
+    "samples": [
+      {
+        "cpu_s": 2.110575409,
+        "wall_s": 2.115120793
+      },
+      {
+        "cpu_s": 2.332161912,
+        "wall_s": 2.333433427
+      },
+      {
+        "cpu_s": 2.077336744,
+        "wall_s": 2.077929715
+      }
+    ],
+    "sources_sha256": {
+      "focus/codec.py": "0d59e992eda63502a74866b7e9ce7fc542a4d00991e789259066b630c7c59440",
+      "focus/data/fullscale_fixture.py": "2c00e9e42ae2851d00dee33a9aef199b6ef2378f5eae74df09cf1c28a840f744",
+      "focus/data/quality.py": "16cb4399d55b73e2eae6c3876e68d3daa6f493c403f3cb9da5a12aa30b1a7d24",
+      "focus/ids.py": "b8926baa704e0a3e11f365dc53e3245da9715b53307a5da1295c2e4a8f1d1c98",
+      "tests/unit/test_fullscale_fixture.py": "4105217889f2d10c6476942e7bcc2d8dbfb09e1c36189f97d37af2252776216c"
+    },
+    "synthetic": {
+      "cutoff": "2026-10-26T09:40:00+00:00",
+      "spec": {
+        "aircraft": 1,
+        "baseline_tasks": 4500,
+        "first_line": 1201,
+        "horizon_days": 120,
+        "late_part_percent": 20,
+        "mode": "owner",
+        "open_rework_percent": 30,
+        "rework_tasks": 3000,
+        "seed": 2601027,
+        "staffing": "demand",
+        "team_count": null,
+        "utilization": {
+          "den": 10,
+          "num": 9
+        }
+      }
+    }
+  }
+}

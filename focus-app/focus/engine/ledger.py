@@ -140,6 +140,9 @@ class DutyLedger:
         self._single_line: dict[tuple[str, str], tuple[PersonWindow, int, tuple[int, int]]] = {}
         self._timeline: dict[str, list[DutyItem]] = {}
         self._active: dict[str, dict[str, int]] = {}
+        # One revision per pool. A revision is only an invalidation token:
+        # rollback restores duty but still advances affected pool revisions.
+        self._pool_revisions: dict[str, int] = {}
         self._bookings: dict[str, Booking] = {}
         self._undo = []
         self._depth = 0
@@ -163,6 +166,10 @@ class DutyLedger:
 
     def active(self, pool_id: str) -> frozenset[str]:
         return frozenset(self._active.get(pool_id, ()))
+
+    def pool_revision(self, pool_id: str) -> int:
+        """Version of same-shift occupancy and counted activation for this pool."""
+        return self._pool_revisions.get(pool_id, 0)
 
     def duty_minutes(self, person: str, shift_id: str) -> tuple[int, int]:
         key = person, shift_id
@@ -296,6 +303,38 @@ class DutyLedger:
         self._single_line[key] = window, line, amounts
         return amounts
 
+    def fits_without_transfer(self, person, shift_id, line, segments) -> bool:
+        """Sufficient test for a conflict-free person's work *before* activation.
+
+        For a single aircraft, validated prior duty cannot change when the
+        policy requires no walk. New work inside the recorded windows with
+        budget left therefore needs no speculative DutyItems. An ambiguous
+        window, lock or aircraft change goes back to the normal full probe.
+        """
+        if self.travel.same_aircraft_minutes:
+            return False
+        key = person, shift_id
+        window = self.windows[key]
+        prior = self._shifts.get(key)
+        if prior:
+            amounts = self._unchanged_minutes(key, window, prior, line)
+            if amounts is None:
+                return False
+            regular, overtime = amounts
+        else:
+            regular = overtime = 0
+        for start, end, ot in segments:
+            for a, b in window.ot if ot else window.regular:
+                if a <= start and end <= b:
+                    break
+            else:
+                return False
+            if ot:
+                overtime += end - start
+            else:
+                regular += end - start
+        return regular <= window.regular_cap and overtime <= window.ot_cap
+
     def _insert(self, key, additions: _Rows) -> _Rows:
         """Insert only after checking physical overlap against every shift.
 
@@ -407,10 +446,15 @@ class DutyLedger:
             self._shifts[key] = rows
         else:
             self._shifts.pop(key, None)
+        # Uncounted work still blocks a seat. A carry-in on a different
+        # shift may also change activation if it names this pool.
+        window = self.windows.get(key)
+        affected = {window.pool_id} if window else set()
         for entries, change in ((old, -1), (rows, 1)):
             pools = {
                 r.pool_id for r in entries if r.pool_id is not None and r.kind in self.counted_kinds
             }
+            affected.update(pools)
             for pool in pools:
                 counts = self._active.setdefault(pool, {})
                 n = counts.get(person, 0) + change
@@ -420,6 +464,8 @@ class DutyLedger:
                     del counts[person]
                     if not counts:
                         del self._active[pool]
+        for pool in affected:
+            self._pool_revisions[pool] = self.pool_revision(pool) + 1
 
     def _apply(self, proposed, shift_id, assignment_id=None, booking=None):
         if self._depth:

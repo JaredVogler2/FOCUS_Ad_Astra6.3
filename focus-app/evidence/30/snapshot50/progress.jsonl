@@ -1,0 +1,66 @@
+{"phase": "capture", "elapsed": 24.457, "rss": 46788, "ms": {"fixture_setup": 24446}}
+{"phase": "readback", "elapsed": 123.813, "rss": 777016, "ms": {"capture": 99332}}
+{"phase": "admission", "elapsed": 166.409, "rss": 777016, "ms": {"readback": 42595}}
+{"phase": "census", "elapsed": 175.711, "rss": 887488, "ms": 9298}
+{"phase": "freshness", "elapsed": 180.757, "rss": 887488, "ms": 5045}
+{"phase": "master_facts", "elapsed": 182.759, "rss": 949696, "ms": 2001}
+{"phase": "workforce", "elapsed": 182.862, "rss": 949824, "ms": 103}
+{"phase": "qualifications", "elapsed": 217.522, "rss": 1279680, "ms": 34660}
+{"phase": "durations", "elapsed": 245.731, "rss": 1440540, "ms": 28208}
+{"phase": "calendars_cs", "elapsed": 246.121, "rss": 1440540, "ms": 390}
+{"phase": "pools", "elapsed": 252.624, "rss": 1662544, "ms": 6502}
+{"phase": "graph_parts", "elapsed": 288.83, "rss": 2162504, "ms": 36206}
+{"phase": "quality", "elapsed": 453.833, "rss": 3243776, "ms": 165002}
+{"phase": "economics", "elapsed": 454.039, "rss": 3243776, "ms": 205}
+{"phase": "incumbent", "elapsed": 454.039, "rss": 3243776, "ms": 0}
+{"phase": "reconcile", "elapsed": 468.794, "rss": 3552904, "ms": 14755}
+{"phase": "snapshot", "elapsed": 468.795, "rss": 3552904, "ms": {"admission": 302386}}
+{"phase": "header", "elapsed": 482.269, "rss": 3681336, "counts": 375000, "sections": ["workforce", "qualifications", "durations", "calendars", "cs_facts", "pools", "graph", "parts", "economics", "incumbent", "quality"]}
+{"phase": "block", "elapsed": 488.756, "rss": 3983512, "size": 100663296, "wire": 15823366, "dictionary": 8430252, "total": 100663296, "stored": 15823402}
+{"phase": "block", "elapsed": 498.555, "rss": 3983512, "size": 100663296, "wire": 15103462, "dictionary": 8137600, "total": 201326592, "stored": 30926865}
+{"phase": "block", "elapsed": 504.401, "rss": 3983512, "size": 100663296, "wire": 11211706, "dictionary": 7595948, "total": 301989888, "stored": 42138572}
+{"phase": "block", "elapsed": 508.602, "rss": 3983512, "size": 100663296, "wire": 11201474, "dictionary": 7590528, "total": 402653184, "stored": 53340047}
+{"phase": "block", "elapsed": 513.823, "rss": 3983512, "size": 100663296, "wire": 10667498, "dictionary": 7129600, "total": 503316480, "stored": 64007546}
+{"phase": "block", "elapsed": 520.78, "rss": 3983512, "size": 100663296, "wire": 2373978, "dictionary": 216, "total": 603979776, "stored": 66381525}
+{"phase": "block", "elapsed": 528.57, "rss": 3983512, "size": 100663296, "wire": 2339894, "dictionary": 216, "total": 704643072, "stored": 68721420}
+{"phase": "block", "elapsed": 533.63, "rss": 3983512, "size": 100663296, "wire": 2331682, "dictionary": 216, "total": 805306368, "stored": 71053103}
+{"phase": "block", "elapsed": 540.175, "rss": 3983512, "size": 100663296, "wire": 21467822, "dictionary": 17223468, "total": 905969664, "stored": 92520926}
+{"phase": "block", "elapsed": 551.339, "rss": 3983512, "size": 100663296, "wire": 17387358, "dictionary": 14038828, "total": 1006632960, "stored": 109908285}
+{"phase": "block", "elapsed": 558.107, "rss": 3983512, "size": 100663296, "wire": 17392879, "dictionary": 14050136, "total": 1107296256, "stored": 127301165}
+{"phase": "block", "elapsed": 563.446, "rss": 3983512, "size": 100663296, "wire": 17396039, "dictionary": 14057304, "total": 1207959552, "stored": 144697205}
+{"phase": "block", "elapsed": 568.435, "rss": 3983512, "size": 100663296, "wire": 17444403, "dictionary": 14036652, "total": 1308622848, "stored": 162141609}
+{"phase": "block", "elapsed": 575.498, "rss": 3983512, "size": 100663296, "wire": 17400151, "dictionary": 14050304, "total": 1409286144, "stored": 179541761}
+{"phase": "block", "elapsed": 581.255, "rss": 3983512, "size": 100663296, "wire": 17365291, "dictionary": 14025304, "total": 1509949440, "stored": 196907053}
+{"phase": "block", "elapsed": 586.34, "rss": 3983512, "size": 100663296, "wire": 17484831, "dictionary": 14077184, "total": 1610612736, "stored": 214391885}
+{"phase": "block", "elapsed": 595.255, "rss": 3983512, "size": 100663296, "wire": 17357699, "dictionary": 14022060, "total": 1711276032, "stored": 231749585}
+{"phase": "block", "elapsed": 604.716, "rss": 3983512, "size": 100663296, "wire": 20546323, "dictionary": 17226924, "total": 1811939328, "stored": 252295909}
+{"phase": "block", "elapsed": 615.137, "rss": 3983512, "size": 100663296, "wire": 49659159, "dictionary": 46962176, "total": 1912602624, "stored": 301955069}
+{"phase": "block", "elapsed": 622.133, "rss": 3983512, "size": 100663296, "wire": 15098347, "dictionary": 4754432, "total": 2013265920, "stored": 317053417}
+{"phase": "block", "elapsed": 627.617, "rss": 3983512, "size": 100663296, "wire": 9579295, "dictionary": 5988312, "total": 2113929216, "stored": 326632713}
+{"phase": "block", "elapsed": 631.302, "rss": 3983512, "size": 100663296, "wire": 8679455, "dictionary": 5179692, "total": 2214592512, "stored": 335312169}
+{"phase": "block", "elapsed": 634.587, "rss": 3983512, "size": 100663296, "wire": 21255283, "dictionary": 17439744, "total": 2315255808, "stored": 356567453}
+{"phase": "block", "elapsed": 638.608, "rss": 3983512, "size": 100663296, "wire": 11370971, "dictionary": 8155820, "total": 2415919104, "stored": 367938425}
+{"phase": "block", "elapsed": 643.937, "rss": 3983512, "size": 100663296, "wire": 10956571, "dictionary": 8363948, "total": 2516582400, "stored": 378894997}
+{"phase": "block", "elapsed": 648.151, "rss": 3983512, "size": 100663296, "wire": 3563451, "dictionary": 1816620, "total": 2617245696, "stored": 382458449}
+{"phase": "block", "elapsed": 657.185, "rss": 3983512, "size": 100663296, "wire": 5610639, "dictionary": 2420480, "total": 2717908992, "stored": 388069089}
+{"phase": "block", "elapsed": 663.188, "rss": 3983512, "size": 100663296, "wire": 6456739, "dictionary": 2731564, "total": 2818572288, "stored": 394525829}
+{"phase": "block", "elapsed": 668.721, "rss": 3983512, "size": 100663296, "wire": 6457987, "dictionary": 2734764, "total": 2919235584, "stored": 400983817}
+{"phase": "block", "elapsed": 675.817, "rss": 3983512, "size": 100663296, "wire": 6456495, "dictionary": 2735404, "total": 3019898880, "stored": 407440313}
+{"phase": "block", "elapsed": 682.286, "rss": 3983512, "size": 100663296, "wire": 6459611, "dictionary": 2737240, "total": 3120562176, "stored": 413899925}
+{"phase": "block", "elapsed": 710.895, "rss": 3983512, "size": 100663296, "wire": 6452427, "dictionary": 2734336, "total": 3221225472, "stored": 420352353}
+{"phase": "block", "elapsed": 715.033, "rss": 3983512, "size": 100663296, "wire": 6896115, "dictionary": 4052056, "total": 3321888768, "stored": 427248469}
+{"phase": "block", "elapsed": 718.623, "rss": 3983512, "size": 100663296, "wire": 6979895, "dictionary": 4279256, "total": 3422552064, "stored": 434228365}
+{"phase": "block", "elapsed": 722.206, "rss": 3983512, "size": 100663296, "wire": 6977163, "dictionary": 4276440, "total": 3523215360, "stored": 441205529}
+{"phase": "block", "elapsed": 726.092, "rss": 3983512, "size": 100663296, "wire": 7514759, "dictionary": 4473216, "total": 3623878656, "stored": 448720289}
+{"phase": "block", "elapsed": 731.667, "rss": 3983512, "size": 100663296, "wire": 11784691, "dictionary": 6000172, "total": 3724541952, "stored": 460504981}
+{"phase": "block", "elapsed": 737.495, "rss": 3983512, "size": 100663296, "wire": 11789431, "dictionary": 5992108, "total": 3825205248, "stored": 472294413}
+{"phase": "block", "elapsed": 743.941, "rss": 3983512, "size": 100663296, "wire": 11785303, "dictionary": 5990316, "total": 3925868544, "stored": 484079717}
+{"phase": "block", "elapsed": 749.46, "rss": 3983512, "size": 100663296, "wire": 11790375, "dictionary": 5995520, "total": 4026531840, "stored": 495870093}
+{"phase": "block", "elapsed": 753.783, "rss": 3983512, "size": 100663296, "wire": 11789767, "dictionary": 5989932, "total": 4127195136, "stored": 507659861}
+{"phase": "block", "elapsed": 759.498, "rss": 3983512, "size": 100663296, "wire": 11784891, "dictionary": 5990744, "total": 4227858432, "stored": 519444753}
+{"phase": "block", "elapsed": 764.831, "rss": 3983512, "size": 100663296, "wire": 11773495, "dictionary": 5983916, "total": 4328521728, "stored": 531218249}
+{"phase": "block", "elapsed": 770.857, "rss": 3983512, "size": 100663296, "wire": 11951671, "dictionary": 7414400, "total": 4429185024, "stored": 543169921}
+{"phase": "block", "elapsed": 776.267, "rss": 3983512, "size": 100663296, "wire": 12552839, "dictionary": 9219968, "total": 4529848320, "stored": 555722761}
+{"phase": "block", "elapsed": 783.022, "rss": 3983512, "size": 100663296, "wire": 12664491, "dictionary": 9324076, "total": 4630511616, "stored": 568387253}
+{"phase": "block", "elapsed": 788.583, "rss": 3983512, "size": 69003515, "wire": 8587510, "dictionary": 6228568, "total": 4699515131, "stored": 576974764}
+{"phase": "total", "elapsed": 788.587, "rss": 3983512, "logical": 4699515131, "wire": 576974888, "sha": "53126676ee5516afd6a2499118b0d0d765da83430422eab09b341e378c91678c", "limit": 536870912, "logical_limit": 8589934592}

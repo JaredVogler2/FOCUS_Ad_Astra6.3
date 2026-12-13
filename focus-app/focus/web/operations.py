@@ -688,12 +688,16 @@ _read(
 )
 
 # §7.6. Official evaluation results, attribution and supporting history.
+_OBLIGATIONS = (
+    "PlanHeadHistory PublishedPlan SourceRun FrozenGoal GoalAmendment "
+    "SnapshotOrgChartEntry SnapshotShift"
+)
 _read(
     "get_performance",
     "/performance",
     "Perform",
     "shift_id team",
-    "vCurrentEvaluation EvaluationEvidence TeamShiftPerformance FrozenGoal GoalAmendment",
+    f"vCurrentEvaluation EvaluationEvidence TeamShiftPerformance {_OBLIGATIONS}",
     resource=True,
 )
 _read(
@@ -708,14 +712,14 @@ _read(
     "/performance/rollup",
     "Perform",
     "level node period date shift by target from to repeat_miss_page",
-    "TeamShiftPerformance JobOutcome JobName",
+    f"TeamShiftPerformance JobOutcome JobName {_OBLIGATIONS}",
 )
 _read(
     "get_performance_jobs",
     "/performance/jobs",
     "Perform",
     "level node period date shift group outcome limit from to",
-    "JobOutcome JobName",
+    f"TeamShiftPerformance JobOutcome JobName {_OBLIGATIONS}",
 )
 _read(
     "list_disruption_claims",
@@ -726,7 +730,13 @@ _read(
 )
 _read("get_recognition", "/recognition", "Perform", "team", "RecognitionEvent")
 _read("get_progression", "/progression", "Perform", "team", "vTeamXp BadgeAward RecognitionEvent")
-_read("get_arena", "/arena", "Perform", "period", "TeamShiftPerformance RecognitionEvent BadgeAward")
+_read(
+    "get_arena",
+    "/arena",
+    "Perform",
+    "period",
+    f"TeamShiftPerformance RecognitionEvent BadgeAward {_OBLIGATIONS}",
+)
 _read(
     "get_development",
     "/development",

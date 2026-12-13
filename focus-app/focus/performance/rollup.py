@@ -18,7 +18,8 @@ from itertools import groupby
 
 from focus.calendar import ShiftPolicy, local_date_of, shift_containing, shifts_between
 from focus.contracts.evaluation import Evaluation
-from focus.performance import history, score
+from focus.data.performance_obligations import Missing
+from focus.performance import history, obligations, score
 from focus.performance.outcomes import job_rows, record
 from focus.timebase import to_minute
 
@@ -195,6 +196,7 @@ class _Selection:
     shift: int | None
     choices: tuple[str, ...]
     teams: tuple[str, ...] | None
+    missing: tuple[Missing, ...]
 
     def filters(self):
         result = _filters(self.level, self.key, self.shift)
@@ -218,23 +220,42 @@ def _select(services, scope, level, key, period, date, shift, start, end):
         if period == "shift" and shift is None and active:
             shift = active.number
     first, last = period_bounds(period, date, shift, start, end, policy=services.policies.grading)
-    # Membership is a distinct attribution-only lookup. Never load performance to
-    # discover the teams, nor silently filter a larger group's result to a subset.
+    # Resolve all assigned teams before loading scores. Count a missing result
+    # only at the end of the credit window, including authorized overtime.
+    now = services.clock.now()
+    absent = obligations.missing(
+        services,
+        first,
+        last,
+        shift,
+        teams=(key,) if level == "team" and not scope.all_teams else None,
+        as_of=now,
+    )
+    due = tuple(r for r in absent if r.deadline <= now)
     if level == "team" and not scope.all_teams:
-        return _Selection(level, key, first, last, shift, tuple(sorted(scope.teams)), (key,))
+        return _Selection(level, key, first, last, shift, tuple(sorted(scope.teams)), (key,), due)
     groups = defaultdict(set)
-    for team, superintendent, business in history.membership(services, first, last, shift_number=shift):
-        node = {
+
+    def group(team, superintendent, business):
+        return {
             "team": team,
             "superintendent": superintendent or UNASSIGNED,
             "business_unit": business,
         }[level]
-        groups[node].add(team)
+
+    for team, superintendent, business in history.membership(services, first, last, shift_number=shift):
+        groups[group(team, superintendent, business)].add(team)
+    for row in absent:
+        if level == "superintendent" and not row.owner_known:
+            # A purged roster does not prove absence from a named group.
+            raise RollupError("ATTRIBUTION_UNAVAILABLE" if scope.all_teams else "OUT_OF_SCOPE")
+        groups[group(row.team, row.superintendent, row.business_unit)].add(row.team)
     choices = tuple(sorted(k for k, v in groups.items() if scope.all_teams or v <= scope.teams))
     if not scope.all_teams and key not in choices:
         raise RollupError("OUT_OF_SCOPE")
     teams = None if scope.all_teams else tuple(sorted(groups[key]))
-    return _Selection(level, key, first, last, shift, choices, teams)
+    missing = tuple(r for r in due if group(r.team, r.superintendent, r.business_unit) == key)
+    return _Selection(level, key, first, last, shift, choices, teams, missing)
 
 
 def result_data(evaluation: Evaluation | score.PeriodResult | None):
@@ -260,30 +281,44 @@ def result_data(evaluation: Evaluation | score.PeriodResult | None):
     }
 
 
-def _summary(accumulator):
+def pool_summary(accumulator, missing=0):
+    """Withhold official scores where the finalized plan has unevaluated assignments."""
     summary = accumulator.finish()
+    total = summary.count + missing
+    unscored = summary.unscored + missing
+    official = result_data(summary.official)
     partial = None
-    if summary.unscored:
+    if unscored:
+        known = summary.partial if summary.unscored else summary.official
         partial = {
             "label": "PARTIAL",
-            "scored": summary.count - summary.unscored,
-            "missing": summary.unscored,
-            **result_data(summary.partial),
+            "scored": total - unscored,
+            "missing": unscored,
+            **result_data(known),
         }
-    return {
-        "team_shifts": summary.count,
-        "unscored": summary.unscored,
-        "official": result_data(summary.official),
-        "partial": partial,
-    }
+    if missing:
+        # Preserve the known subset only in the labeled partial. Unknown minutes
+        # cannot be inserted as zero or blended into the official denominator.
+        other = tuple(
+            code
+            for code in official["reasons"]
+            if code != "NO_MEMBERS" and not code.startswith("SHIFTS_NOT_SCORED:")
+        )
+        official = result_data(None)
+        official["reasons"] = (
+            f"SHIFTS_NOT_SCORED: {unscored} of {total}",
+            "MISSING_EVALUATION",
+            *other,
+        )
+    return {"team_shifts": total, "unscored": unscored, "official": official, "partial": partial}
 
 
-def summarize(rows, policy):
+def summarize(rows, policy, *, missing=0):
     """Single-pass pooling of distinct current rows, including neutral shifts."""
     accumulator = score.RollupAccumulator(policy)
     for row in rows:
         accumulator.add(row)
-    return _summary(accumulator)
+    return pool_summary(accumulator, missing)
 
 
 def _spread(teams, threshold):
@@ -298,9 +333,9 @@ def _spread(teams, threshold):
     }
 
 
-def _team_data(accumulators):
+def _team_data(accumulators, gaps=None):
     return [
-        {"team": team, **result_data(acc.finish().official)}
+        {"team": team, **pool_summary(acc, gaps[acc] if gaps else 0)["official"]}
         for team, acc in sorted(accumulators.items())
     ]
 
@@ -319,12 +354,12 @@ def _bucket(by, selection, shift):
     return max(first, selection.start), min(last, selection.end), number
 
 
-def _series(buckets, by):
+def _series(buckets, by, gaps):
     return [
         {
             "period": {"kind": by, "start": start, "end": end},
             "shift": shift,
-            **_summary(acc),
+            **pool_summary(acc, gaps[acc]),
         }
         for (start, end, shift), acc in sorted(buckets.items())
     ]
@@ -371,26 +406,40 @@ def rollup(
         fold(),
         fleet=level == "business_unit" and s.key == services.settings.scope_key and s.shift is None,
     )
+    gaps = Counter()
+    for row in s.missing:
+        if level != "team":
+            gaps[teams[row.team]] += 1
+        if level == "business_unit" and row.owner_known:
+            gaps[owners[row.superintendent or UNASSIGNED]] += 1
+        if by != "none":
+            gaps[buckets[_bucket(by, s, row)]] += 1
+    if level == "business_unit" and any(not r.owner_known for r in s.missing):
+        # No child can be certified complete after losing a missing goal's binding.
+        owners.clear()
+    if s.missing:
+        diagnostics = {"swap": None, "executability": None}
     children = []
     comparison = None
     if level == "superintendent":
         children = [
-            {"node": team, "level": "team", **_summary(acc)} for team, acc in sorted(teams.items())
+            {"node": team, "level": "team", **pool_summary(acc, gaps[acc])}
+            for team, acc in sorted(teams.items())
         ]
         comparison = _spread([{"team": r["node"], **r["official"]} for r in children], target)
     elif level == "business_unit":
         children = [
-            {"node": owner, "level": "superintendent", **_summary(acc)}
+            {"node": owner, "level": "superintendent", **pool_summary(acc, gaps[acc])}
             for owner, acc in sorted(owners.items())
         ]
-        comparison = _spread(_team_data(teams), target)
+        comparison = _spread(_team_data(teams, gaps), target)
     return {
         "level": level,
         "node": s.key,
         "choices": s.choices,
-        **_summary(total),
+        **pool_summary(total, len(s.missing)),
         "children": children,
-        "series": _series(buckets, by),
+        "series": _series(buckets, by, gaps),
         "spread": comparison,
         "diagnostics": diagnostics,
         "attribution_notes": [
@@ -429,6 +478,18 @@ def freeze_period(
         if number is None or s.number == number
     ):
         raise RollupError("PERIOD_OPEN")
+    absent = obligations.missing(
+        services, first, last, number, teams=(key,) if level == "team" else None, as_of=now
+    )
+    for row in absent:
+        if level == "business_unit" and row.business_unit != key:
+            continue
+        if level == "superintendent":
+            if not row.owner_known:
+                raise RollupError("ATTRIBUTION_UNAVAILABLE")
+            if (row.superintendent or UNASSIGNED) != key:
+                continue
+        raise RollupError("PERIOD_OPEN" if row.deadline > now else "MISSING_EVALUATION")
     prior = history.current(services, series)
 
     def members():
@@ -555,7 +616,7 @@ def repeat_miss_page(services, scope, level, key, end, shift, page):
         raise RollupError("INVALID_PAGE")
     first = end - (REPEAT_DAYS - 1) * _DAY if end.toordinal() >= REPEAT_DAYS else Day.min
     s = _select(services, scope, level, key, "custom", None, shift, first, end)
-    rows = history.jobs(services, first, end, **s.filters())
+    rows = () if s.missing else history.jobs(services, first, end, **s.filters())
     # Both stores stream complete SOI groups. The diagnostic retains at most
     # the threshold number of distinct team-shifts for one SOI at a time.
     size = 50
@@ -600,4 +661,14 @@ def performance_jobs(
     data = job_patterns(
         history.jobs(services, s.start, s.end, **filters), group=group, outcome=outcome, limit=limit
     )
-    return {**data, "team_shifts": history.shift_count(services, s.start, s.end, **filters)}
+    if s.missing:
+        data["totals"] = {
+            **dict.fromkeys(_quantities()),
+            "groups": None,
+            "missing_evaluations": len(s.missing),
+            "observed": data["totals"],
+        }
+    return {
+        **data,
+        "team_shifts": history.shift_count(services, s.start, s.end, **filters) + len(s.missing),
+    }

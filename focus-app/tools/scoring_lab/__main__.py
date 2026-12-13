@@ -84,6 +84,9 @@ def _command(args):
         )
         return {
             "runs": len(rows),
+            "rerun_requested": args.rerun,
+            "replays_verified": sum(r["rerun_verified"] for r in rows),
+            "validated_plans": sum(r["audit"]["plans"] for r in rows),
             "facts_sha": [r["facts_sha"] for r in rows],
             "reduced_diagnostic": args.reduced_diagnostic,
         }
@@ -93,6 +96,10 @@ def _command(args):
             raise ValueError("NO_METRICS")
         result = report(args.out, raw["metrics"], preregister(args.prereg))
         return {"recommendation": result["recommendation"], "policy_changed": False}
+    if args.candidates != "all" and not set(args.candidates.split(",")) <= {
+        name for c in candidates() for name in (c.family, c.id)
+    }:
+        raise ValueError("UNKNOWN_CANDIDATE")
     selected = tuple(
         c
         for c in candidates()

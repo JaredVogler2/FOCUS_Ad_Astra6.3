@@ -15,10 +15,12 @@ pytestmark = [
 ]
 
 
-@pytest.mark.parametrize("dense", [False, True])
+@pytest.mark.parametrize("dense", [None, dense_snapshot.NAME, dense_snapshot.SHARED])
 def test_chunked_snapshot_and_projections_roll_back_then_replay(_disposable, monkeypatch, dense):
     if dense:
         monkeypatch.setattr(snapshot_builder, "_DENSE_JOBS", 1)
+        if dense == dense_snapshot.SHARED:
+            monkeypatch.setattr(snapshot_builder, "_SHARED_JOBS", 1)
     req, deps = setup(_disposable)
     # Cross SQL's 8000-byte literal boundary without requiring a fleet-scale cut.
     monkeypatch.setattr(store, "_SQL_CHUNK_BYTES", 8193)
@@ -51,5 +53,5 @@ def test_chunked_snapshot_and_projections_roll_back_then_replay(_disposable, mon
     assert result.replayed and result.outcome == "PROMOTED" and result.snapshot_id == sid
     snap = deps.snapshots.get_scoped(req.scope, sid)
     assert snap.payload.payload_gzip == expected[sid]
-    assert snap.payload.raw.startswith(dense_snapshot.START) is dense
+    assert dense_snapshot.wire_encoding(snap.payload.raw) == dense
     assert acquire_admit(req, deps).outcome == "ALREADY_ADMITTED"

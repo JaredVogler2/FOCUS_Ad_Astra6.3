@@ -83,6 +83,8 @@ GRIDIRON_PREFIXES = frozenset(
     ]
 )
 PREFIXES = FOCUS_PREFIXES | GRIDIRON_PREFIXES
+_ID_PATTERNS = {prefix: re.compile(rf"{prefix}-[0-9a-f]{{64}}") for prefix in PREFIXES}
+_STANDARD_DIGEST = content_sha256
 
 
 class IdentityError(ValueError):
@@ -118,7 +120,7 @@ def _require_prefix(prefix: str) -> None:
 def require_id(value: str, prefix: str) -> str:
     """Check a stored digest id without accepting an id from another namespace."""
     _require_prefix(prefix)
-    if type(value) is not str or not re.fullmatch(rf"{prefix}-[0-9a-f]{{64}}", value):
+    if type(value) is not str or not _ID_PATTERNS[prefix].fullmatch(value):
         raise NativeKeyAltered(prefix)
     return value
 
@@ -128,6 +130,12 @@ def _transport_id(prefix: str, parts: tuple, digest: Callable[[object], str]) ->
     # Retain only bounded primitive tuples. Include the hash implementation so
     # replacing the digest function cannot hide collisions in a rebuilt TransportIndex.
     return f"{prefix}-{digest(parts)}"
+
+
+@lru_cache(maxsize=8)
+def _edge_id(parts: tuple) -> str:
+    """The Edge constructor checks the supplied ID immediately after it is computed."""
+    return f"EDG-{_STANDARD_DIGEST(parts)}"
 
 
 def digest_id(prefix: str, identity: object) -> str:
@@ -140,6 +148,29 @@ def digest_id(prefix: str, identity: object) -> str:
             return _transport_id(prefix, identity.identity_tuple(), content_sha256)
         identity = identity.identity_tuple()
     elif isinstance(identity, tuple):
+        if (
+            prefix == "EDG"
+            and type(identity) is tuple
+            and len(identity) == 5
+            and content_sha256 is _STANDARD_DIGEST
+        ):
+            # Compare the complete, strictly typed value on every call. In particular,
+            # True and 1 must never share a digest. Keep arbitrary user payloads,
+            # large values and custom hash implementations on the generic path.
+            pred, succ, kind, lag, rule = identity
+            if (
+                type(pred) is str
+                and len(pred) == 68
+                and type(succ) is str
+                and len(succ) == 68
+                and type(kind) is str
+                and len(kind) <= 32
+                and type(lag) is int
+                and lag.bit_length() <= 64
+                and type(rule) is str
+                and len(rule) <= 64
+            ):
+                return _edge_id(identity)
         # (job, kind, ordinal) and PhaseKey(job, kind, ordinal) must agree.
         identity = tuple(part.identity_tuple() if isinstance(part, _Key) else part for part in identity)
     return f"{prefix}-{content_sha256(identity)}"

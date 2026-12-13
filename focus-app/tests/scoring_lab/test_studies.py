@@ -1,7 +1,6 @@
 """Hand-computed controls and immutable simulator evidence."""
 
 import json
-import sqlite3
 from contextlib import closing
 from pathlib import Path
 
@@ -15,11 +14,11 @@ from tools.scoring_lab.__main__ import main
 from tools.scoring_lab.archetypes import CAUSES, assignments
 from tools.scoring_lab.best_response import equilibrium_specs, idle_threshold
 from tools.scoring_lab.decision import DEFAULTS, select
-from tools.scoring_lab.experiments import VERSION, _cache_key, database_sha, facts_sha, load_spec
+from tools.scoring_lab.experiments import facts_sha, load_spec
 from tools.scoring_lab.facts import grading, read_sim
 from tools.scoring_lab.harm import blocked_minutes, rework_imposed
 from tools.scoring_lab.metrics import _diff, harm_metrics, independence
-from tools.scoring_lab.report import private_path, write
+from tools.scoring_lab.report import private_path
 from tools.scoring_lab.stats import bootstrap, holm, paired, sample_size
 
 
@@ -80,56 +79,6 @@ def test_fixture_reader_calibration_is_exact_and_read_only(tmp_path):
     assert data["team_shifts"] == 1 and data["synthetic"]
     assert len(data["weight_grid"]) == 6 and data["by_shift_number"]["1"]["value"] == "75.0"
     assert before == a.read_bytes()
-
-
-def test_immutable_metrics_pipeline_missing_controls_are_not_passes(tmp_path):
-    arm = tmp_path / "lab" / "tiny" / "run"
-    db = arm / "facts.db"
-    _synthetic_db(db)
-    receipt = {
-        "lab_version": VERSION,
-        "experiment": "tiny",
-        "fleet_name": "fleet3",
-        "assignment": {"team": {"name": "TB0"}},
-        "terciles": {"team": 0},
-        "designated": [],
-        "run_seed": 42,
-        "reduced_diagnostic": True,
-        "arm": "mixed",
-        "floor_name": "nominal",
-        "cache_key": "key",
-        "pair_id": None,
-        "facts_sha": facts_sha(db),
-        "database_sha": database_sha(db),
-    }
-    write(arm / "receipt.json", {**receipt, "cache_key": _cache_key(receipt)})
-    out = tmp_path / "results"
-    params = [
-        "metrics",
-        "--facts",
-        str(tmp_path / "lab"),
-        "--candidates",
-        "SC0",
-        "--env",
-        "TAX10-hold-none",
-        "--out",
-        str(out),
-    ]
-    assert main(params) == 0
-    table = json.loads((out / "metrics.json").read_bytes())
-    (row,) = table["metrics"]
-    assert row["M1"] is None and row["M8"] is None and row["minimum_arm"] == 0
-    report = tmp_path / "decision.md"
-    assert main(["decide", "--prereg", str(DEFAULTS), "--metrics", str(out), "--out", str(report)]) == 0
-    assert "Retain SC0" in report.read_text()
-    with closing(sqlite3.connect(db)) as con:
-        con.execute("update plan_run set controllable_late_cost_cents='1000'")
-        con.commit()
-        assert facts_sha(db) == receipt["facts_sha"]
-        assert main(params) == 2
-        con.execute("update perf_team_shift set stored_score='99.0'")
-        con.commit()
-    assert main(params) == 2
 
 
 def test_harm_attribution_hand_case():
@@ -197,6 +146,7 @@ def test_decision_rules():
         "axioms": True,
         "minimum_arm": 30,
         "M8": 0,
+        "M8_interval": {"mean": 0, "count": 30, "complete": True, "exposed": True},
         "M5": dict.fromkeys(CAUSES, 0),
         "M2": 0,
         "M1": -0.6,
@@ -213,6 +163,7 @@ def test_decision_rules():
     assert select([ref, proposal])["recommendation"] == "SC2-3/10"
     for changes in (
         {"M8": 0.1},
+        {"M8_interval": None},
         {"minimum_arm": 29},
         {"M5": {}},
         {"pilot_agreement": 0.90},

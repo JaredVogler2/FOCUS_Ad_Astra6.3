@@ -160,11 +160,12 @@ def test_invalid_references_expansion_bombs_and_changed_payload(monkeypatch):
 
 
 def test_unexpected_format_does_not_fall_back():
-    for marker in (None, 2, True, "v1", "focus-digest-3"):
+    for marker in (None, 2, True, "v1", "focus-digest-4"):
         with pytest.raises(CodecError):
             dense.encoding({"encoding": marker})
     assert dense.encoding({}) is None
     assert dense.encoding({"encoding": dense.NAME}) == dense.NAME
+    assert dense.encoding({"encoding": dense.SHARED}) == dense.SHARED
 
 
 def test_legacy_identity_survives_lower_threshold(admitted, monkeypatch):

@@ -79,6 +79,7 @@ def axiom_report(out, table):
         "",
         LABEL,
         "",
+        f"Each method was checked on {table['examples_per_variant']} inputs, including {table['mixed_examples_per_variant']} with mixed tiers, multiple aircraft and heterogeneous pooling.",
         "Negative controls are retained only to check the method.",
         "",
         "| Candidate | Observed failures | Expected controls matched |",

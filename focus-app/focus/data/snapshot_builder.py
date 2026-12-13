@@ -74,6 +74,7 @@ class AdmissionContext:
         default_factory=lambda: {"EXECUTABLE": None, "FORECAST": None}
     )
     dense: bool | None = None
+    shared_digests: bool = False
     scope: ScopeConfig = field(init=False)
     census: Census = field(init=False, repr=False)
     book: DispositionBook = field(init=False, repr=False)
@@ -125,7 +126,9 @@ def restore_admission_inputs(ctx: AdmissionContext, manifest: Mapping) -> None:
     """Recover facts at the original cut, independently of today's accepted heads."""
     ctx.admission_revision = manifest.get("admission_revision", 1)
     try:
-        ctx.dense = dense_snapshot.encoding(manifest.get("snapshot", {})) is not None
+        marker = dense_snapshot.encoding(manifest.get("snapshot", {}))
+        ctx.dense = marker is not None
+        ctx.shared_digests = marker == dense_snapshot.SHARED
     except (CodecError, TypeError):
         raise AdmissionError("SNAPSHOT_REBUILD_MISMATCH") from None
     if ctx.admission_revision in (9, 10):
@@ -542,15 +545,23 @@ def _section_documents(sections):
 
 _STREAM_JOBS = 4_000
 _DENSE_JOBS = 20_000
+_SHARED_JOBS = 100_000
 
 
 def _snapshot_payload(
-    document, *, max_bytes: int | None = None, expected_raw: bytes | None = None, dense: bool = False
+    document,
+    *,
+    max_bytes: int | None = None,
+    expected_raw: bytes | None = None,
+    dense: bool = False,
+    shared: bool = False,
 ) -> Payload:
     """Write large snapshots in batches so normalized phase and edge rows can be released."""
     if dense:
         try:
-            return Payload(dense_snapshot.encode(document, limit=max_bytes, expected=expected_raw))
+            return Payload(
+                dense_snapshot.encode(document, limit=max_bytes, expected=expected_raw, shared=shared)
+            )
         except CodecError as exc:
             raise AdmissionError(exc.code) from None
     if expected_raw is not None:
@@ -632,6 +643,7 @@ def build_snapshot(
         },
         max_bytes=max_bytes,
         expected_raw=expected_raw,
+        shared=ctx.shared_digests if ctx.dense is not None else len(census.jobs) >= _SHARED_JOBS,
         dense=ctx.dense
         if ctx.dense is not None
         else (ctx.admission_revision == 10 and len(census.jobs) >= _DENSE_JOBS),

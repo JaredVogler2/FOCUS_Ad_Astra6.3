@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from collections import OrderedDict, defaultdict
+from collections import Counter, OrderedDict, defaultdict
 from hashlib import sha256
 from threading import Lock
 
 from focus.calendar import ShiftPolicy, local_date_of, shift_containing
 from focus.codec import canonical_bytes, strict_loads
-from focus.performance import history, rollup, score
+from focus.performance import history, obligations, rollup, score
 from focus.timebase import to_minute
 from focus.web import performance_api, recognition_api
 from focus.web.envelope import ApiError, envelope, reason
@@ -214,18 +214,24 @@ def _arena(ctx, params):
         lambda: score.RollupAccumulator(services.policies.grading, scope_key=ctx.scope_key)
     )
     filters = {} if scope.all_teams else {"teams": tuple(sorted(scope.teams))}
+    now = services.clock.now()
+    gaps = Counter(
+        r.team
+        for r in obligations.missing(services, left, right, as_of=now, **filters)
+        if r.deadline <= now
+    )
     for r in history.iter_rows(services, left, right, **filters):
         pools[r.team].add(r)
     standings = []
-    for team, pool in pools.items():
-        result = pool.finish()
-        summary = rollup.result_data(result.official)
+    for team in sorted(pools.keys() | gaps.keys()):
+        result = rollup.pool_summary(pools[team], gaps[team])
+        summary = result["official"]
         standings.append(
             {
                 "team": team,
                 "score": summary["score"],
                 "status": summary["status"],
-                "team_shifts": result.count,
+                "team_shifts": result["team_shifts"],
             }
         )
     standings.sort(key=lambda r: (r["score"] is None, -(r["score"] or 0), r["team"]))
@@ -239,6 +245,7 @@ def _score_reason(code):
         message = f"{code.split(': ', 1)[1]} team shifts lack a score."
     else:
         message = {
+            "MISSING_EVALUATION": "An assigned team shift has no evaluation yet.",
             "NO_MEMBERS": "No evaluated shifts match these filters.",
             "MIXED_POLICY": "The shifts used different grading policies.",
             "COMPONENT_UNKNOWN": "One or more required scoring inputs are missing.",
@@ -316,6 +323,8 @@ def _scores(ctx, op, params):
     reasons = []
     if summary and summary["status"] == "unknown":
         reasons.extend(_score_reason(code) for code in summary["reasons"])
+    if op.name == "get_performance_jobs" and data["totals"].get("missing_evaluations"):
+        reasons.append(_score_reason("MISSING_EVALUATION"))
     if any(g.get("details") == "DETAILS_EXPIRED" for g in data.get("goals", ())):
         reasons.append(reason("DETAILS_EXPIRED", "Detailed evidence expired.", "Use the job history."))
     return {
@@ -369,8 +378,14 @@ def read_view(ctx, op, params):
     # A retained twin is bound to its own immutable publication after its key is resolved.
     historical_twin = op.name == "get_twin" and "twin_key" in params
     current_analysis = op.name in {"get_twin", "get_explanation"} and not historical_twin
-    stamped = paged or paired or op.name in _CACHEABLE or op.name in _BOTH or current_analysis
-    stamp = revision_stamp(ctx) if stamped else None
+    coverage = paired or op.name in ("get_performance", "get_arena")
+    stamped = paged or coverage or op.name in _CACHEABLE or op.name in _BOTH or current_analysis
+
+    def read_stamp():
+        stamp = revision_stamp(ctx)
+        return (stamp, obligations.revision(ctx.services)) if coverage else stamp
+
+    stamp = read_stamp() if stamped else None
     if op.name in _PLAN | _OTHER_PLAN and not historical_twin:
         bindings, fields = _bindings(ctx, op, params)
         if not bindings:
@@ -398,7 +413,7 @@ def read_view(ctx, op, params):
         if hit is not None:
             return hit
     result = _serialize(ctx, op, params, bindings, after, limit)
-    if stamped and stamp != revision_stamp(ctx):
+    if stamped and stamp != read_stamp():
         raise ApiError("CURSOR_STALE", "The data changed. Refresh from the first page.", 409)
     if paired:
         result["data"]["revision_stamp"] = sha256(

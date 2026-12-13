@@ -31,6 +31,6 @@ A dash indicates missing or underpowered evidence. A method requires six passes,
 ## Evidence still required
 
 OD-21a depends on EX6 and pilot safety-review latency. OD-21b and Q17 require EX3, the idle threshold and pilot claim volume.
-OD-21c needs EX1–EX3, tier concentration, pilot swap checks and supervisor agreement. DEC-20 concerns silent misses. The broader SC3 remedy is covered only at 0.50 with no relief, and at zero through pure adherence. It was not tested at 0.30 or with relief.
+OD-21c needs EX1–EX3, tier concentration, pilot swap checks and supervisor agreement. DEC-20 concerns silent misses. SC3 axiom checks include relief at rates 0, 0.30 and 0.50. Its behavior under realistic disruption still needs paired trials.
 DEC-23 bands require pilot calibration. DEC-31 and DEC-33 compare criticality and tier proposals. DEC-24–26 require the optional EX8 study.
 No real behavior, validity or employment conclusions can be inferred from synthetic shifts.

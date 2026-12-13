@@ -1,0 +1,207 @@
+{
+  "base": "38c7ef232da0e9f0bbb269e5c51abbff5b470ff7",
+  "config": {
+    "fixture_seed": 2601027,
+    "moves": 0,
+    "profile_pairs": 1,
+    "pythonhashseed": 42,
+    "repairs": 0,
+    "solver": "off",
+    "timed_pairs": 4
+  },
+  "host": {
+    "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "packages": {
+      "Flask": "3.1.3",
+      "Jinja2": "3.1.6",
+      "MarkupSafe": "3.0.4",
+      "PyYAML": "6.0.4",
+      "Pygments": "2.21.0",
+      "Werkzeug": "3.1.9",
+      "blinker": "1.9.0",
+      "click": "8.5.1",
+      "greenlet": "3.5.6",
+      "hypothesis": "6.173.2",
+      "iniconfig": "2.3.1",
+      "itsdangerous": "2.2.0",
+      "ortools": null,
+      "packaging": "26.4",
+      "playwright": "1.66.0",
+      "pluggy": "1.7.0",
+      "pycryptodome": "4.7.0",
+      "pymssql": "2.4.7",
+      "pytest": "9.2.0",
+      "ruff": "0.17.7",
+      "sortedcontainers": "2.4.0",
+      "teradatasql": "20.0.0.76",
+      "tzdata": "2026.6",
+      "waitress": "3.0.2"
+    },
+    "packages_sha": "1a7fcbf8ea90d24dbe90bd4aaa1ce4d9aff8ecc7a57d066c1dcd0c117f9bf15d",
+    "python": "3.12.14",
+    "ram_bytes": 17179869184,
+    "vcpu": 4
+  },
+  "inventory": {
+    "aircraft": 1,
+    "all_jobs": 7500,
+    "edges": 23846,
+    "open_jobs": 5400,
+    "people": 102,
+    "phases": 13827,
+    "virtual_people": 90
+  },
+  "plans": {
+    "EXECUTABLE": {
+      "after": {
+        "cpu_s": [
+          0.41301172,
+          0.414042898,
+          0.73624438,
+          0.72599692
+        ],
+        "elapsed_s": [
+          0.413227635,
+          0.414091988,
+          0.736954762,
+          0.726092993
+        ],
+        "median_cpu_s": 0.570019909,
+        "median_elapsed_s": 0.5700924905,
+        "profile": {
+          "calls": {
+            "crew_selection.choose_crew": 1524,
+            "ledger._budget": 5449,
+            "ledger._insert": 3812,
+            "ledger.fits_without_transfer": 6278,
+            "ledger.person_conflict": 16488,
+            "ledger.plan": 2182,
+            "slots._possible": 3416,
+            "slots.free": 8051,
+            "slots.intervals": 9696
+          },
+          "total_calls": 1335228
+        }
+      },
+      "before": {
+        "cpu_s": [
+          0.533555441,
+          0.912685095,
+          0.840748659,
+          0.882279581
+        ],
+        "elapsed_s": [
+          0.53381198,
+          0.913845199,
+          0.848072258,
+          0.882501328
+        ],
+        "median_cpu_s": 0.86151412,
+        "median_elapsed_s": 0.865286793,
+        "profile": {
+          "calls": {
+            "crew_selection.choose_crew": 1524,
+            "ledger._budget": 11438,
+            "ledger._insert": 9801,
+            "ledger.person_conflict": 22477,
+            "ledger.plan": 8171,
+            "slots._possible": 3414,
+            "slots.free": 12522,
+            "slots.intervals": 14952
+          },
+          "total_calls": 1527427
+        }
+      },
+      "identical": {
+        "attempts": 1524,
+        "deferrals": 9662,
+        "fingerprint": "9813359c38453f3b1ba1ad2182004e5a8025200a95dff18d0a2fd27546ec637b",
+        "placements_including_release": 2065
+      }
+    },
+    "FORECAST": {
+      "after": {
+        "cpu_s": [
+          2.144220656,
+          3.849398024,
+          3.000193084,
+          3.125308676
+        ],
+        "elapsed_s": [
+          2.150731407,
+          3.850711579,
+          3.007727467,
+          3.127579264
+        ],
+        "median_cpu_s": 3.0627508800000003,
+        "median_elapsed_s": 3.0676533655,
+        "profile": {
+          "calls": {
+            "crew_selection.choose_crew": 8973,
+            "ledger._budget": 25634,
+            "ledger._insert": 17676,
+            "ledger.fits_without_transfer": 29965,
+            "ledger.person_conflict": 83841,
+            "ledger.plan": 12654,
+            "slots._possible": 16664,
+            "slots.free": 43472,
+            "slots.intervals": 54396
+          },
+          "total_calls": 6807191
+        }
+      },
+      "before": {
+        "cpu_s": [
+          3.971715787,
+          4.127866649,
+          3.247252691,
+          3.747842487
+        ],
+        "elapsed_s": [
+          3.974222336,
+          4.141214418,
+          3.256571729,
+          3.747836842
+        ],
+        "median_cpu_s": 3.859779137,
+        "median_elapsed_s": 3.861029589,
+        "profile": {
+          "calls": {
+            "crew_selection.choose_crew": 8973,
+            "ledger._budget": 51562,
+            "ledger._insert": 43604,
+            "ledger.person_conflict": 109769,
+            "ledger.plan": 38582,
+            "slots._possible": 16659,
+            "slots.free": 48858,
+            "slots.intervals": 60817
+          },
+          "total_calls": 7486460
+        }
+      },
+      "identical": {
+        "attempts": 8973,
+        "deferrals": 0,
+        "fingerprint": "954e46e3d8920c02e0a8d4bf0393b22956b0841c3d6894b72751d69d42a329ee",
+        "placements_including_release": 11727
+      }
+    }
+  },
+  "policy_sha": "632cbba60565bea856d166b912e199bcb1ca6de807977a1fbded61ddfe60c7da",
+  "process_peak_rss_kib_including_setup": 736484,
+  "scope": "SYNTHETIC_OWNER_SINGLE_AIRCRAFT_NEUTRAL_DECODER_ONLY",
+  "sha256": {
+    "after": {
+      "focus/engine/crew_selection.py": "1589fb219449d22d360a3af8335927612885263d2efb6d38a2dc55594ec6da6a",
+      "focus/engine/ledger.py": "a982f2c49db41e4b53e2909dd80ece61fcb35282ddbfb41414191cbeeb20de91",
+      "focus/engine/max/optimizer/slots.py": "0d08b4b4d66f635177297e33f6bf9ea967b42aa0be2448276132aa7a923cf547"
+    },
+    "before": {
+      "focus/engine/crew_selection.py": "1b86ef31220e767bfab3cccba031a168f5c20f5efbe62b21407d82b4531b1ebb",
+      "focus/engine/ledger.py": "dc7da3e2a1ba2c9c874d6b38e0c94f62e1db70ef5c880e577c45e48ac631eb78",
+      "focus/engine/max/optimizer/slots.py": "b3a6cf40f40d4881b90ffa61c671463d27965b41e10adf88384a01fbd98597d3"
+    }
+  },
+  "snapshot": "SNP-3c6cf10c7e65579e774651eab4071a9a4378f909b764764e438ec8869eb6d49e"
+}

@@ -118,6 +118,10 @@ def summary(meta, db, selected, options):
                     if u.tier == "MUST" and u.origin == "planned"
                 ),
                 "diagnostic": meta["reduced_diagnostic"],
+                "stops": sum(h.defect_stops for h in harms),
+                "escapes": sum(h.defect_escapes for h in harms),
+                "defect_found": meta.get("floor", {}).get("defect_found"),
+                "design": meta.get("spec_sha"),
             }
             for cand in selected:
                 value = score(pooled, cand, context).value
@@ -146,6 +150,58 @@ def twin_pairs(rows):
         ref = base.get((r["pair"], r["team"], r["week"]))
         if r["designated"] and r["arm"] != "TB0" and ref:
             yield r, ref
+
+
+def safety_evidence(rows):
+    """Report descriptive EX6 effects even when exposure or precision is insufficient."""
+    pairs = [(a, b) for a, b in twin_pairs(rows) if a["arm"] == "TB8"]
+    observed = _diff(rows, "TB8")
+    seeds = set()
+    cells = set()
+    shape = defaultdict(set)
+    honest = escaped = 0
+    designs = set()
+    for a, b in pairs:
+        if (
+            any(
+                r["fleet"] != "fleet10a"
+                or r["floor"] != "nominal"
+                or r["defect_found"] != 0.02
+                or r["archetype"] != r["arm"]
+                or not r["pair"]
+                for r in (a, b)
+            )
+            or a["stops"]
+            or b["escapes"]
+            or any(a[k] != b[k] for k in ("seed", "tercile", "design"))
+            or (a["seed"], a["tercile"], a["week"]) in cells
+        ):
+            raise ValueError("INVALID_SAFETY_PAIR")
+        cells.add((a["seed"], a["tercile"], a["week"]))
+        shape[a["seed"], a["tercile"]].add(a["team"])
+        seeds.add(a["seed"])
+        designs.add(a["design"])
+        honest += b["stops"]
+        escaped += a["escapes"]
+    # One designated team in each size tercile for two weeks per seed.
+    coverage = Counter((seed, t) for seed, t, _ in cells)
+    complete = (
+        len(seeds) >= 5
+        and observed["clusters"] == len(seeds)
+        and len(designs) == 1
+        and None not in designs
+        and all(coverage[s, t] == 2 and len(shape[s, t]) == 1 for s in seeds for t in range(3))
+        and observed["count"] == 6 * len(seeds)
+        and len(pairs) * 2 == sum(r["designated"] for r in rows)
+    )
+    return {
+        **observed,
+        "stops": honest,
+        "escapes": escaped,
+        "tercile_counts": [sum(t == i for _, t, _ in cells) for i in range(3)],
+        "complete": complete,
+        "exposed": bool(honest and escaped),
+    }
 
 
 def harm_metrics(rows):
@@ -305,7 +361,7 @@ def measures(candidate, env, rows, axioms):
         for r in mixed
         if r["floor"] in ("nominal", "plan_noise")
     ]
-    safety = _diff(by["ex6"], "TB8")
+    safety = safety_evidence(by["ex6"])
     resp = list(responses(choice, env.split("-")[-1]))
     needed = [r for r in resp if r["lambda"] <= 10]
     choices = Counter(r["arm"] for r in choice if r["designated"])

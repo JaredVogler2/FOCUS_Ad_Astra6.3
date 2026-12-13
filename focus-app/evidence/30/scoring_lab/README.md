@@ -4,17 +4,26 @@ The lab is read-only with respect to performance records, publication and policy
 
 ## Measured
 
-- [Axiom checks](axioms/AXIOMS.md) cover 20 registered variations from SC0 through SC9 and 11 properties. All controls behaved as expected. Passing an axiom screen alone cannot justify changing the grading policy.
+- [Axiom checks](axioms/AXIOMS.md) cover 20 registered variations from SC0 through SC9 and 11 properties. Each method ran on 42 inputs including 21 that mix tiers, aircraft, relief, and criticality. Eleven variations passed all properties and the other nine exhibited the specified failures. Passing an axiom screen alone cannot justify changing the grading policy.
 - [Stored demonstration](calibration/calibration.json) covers three synthetic team-shifts on October 26, 2026. Two had demonstration scores and one was unknown. The combined shift score stayed unknown.
 - [Simulation calibration](calibration-sim/calibration.json) reflects two days of reduced synthetic work on three aircraft. Six production teams and QA yielded 42 team-shift records. Eighteen had demonstration scores, 24 were neutral, and none was graded against a late plan. The sample spans only one week. There are no consecutive weeks for estimating stability.
-- [Reduced experiment](reduced/paired-check.json) records two separate executions with six behavior presets, a 20-minute cut lead, 16 baseline and 8 rework tasks per aircraft, and no search moves or repairs. There were eight deliberate skips. Neither discretionary out-of-sequence starts nor escaped defects occurred. This is insufficient for the archetype acceptance checks. The two runs shared the same facts digest and decision measurements. The [first](reduced/receipt-2.json) and [second](reduced/receipt-1.json) Python source fingerprints differed during ongoing development, so both receipts are retained. This is a cross-revision comparison. It does not demonstrate a repeat on one clean commit.
-- [Re-scoring diagnostic](reduced/grid-summary.json) exercised 20 methods in 12 environments using only the second reduced run. Four pooled, non-neutral production team-weeks contributed to each comparison. No full experiment or paired best-response estimate came from this run.
+- [Earlier three-aircraft diagnostic](reduced/paired-check.json) records two separate executions with six behavior presets, a 20-minute cut lead, 16 baseline and 8 rework tasks per aircraft, and no search moves or repairs. There were eight deliberate skips. Neither discretionary out-of-sequence starts nor escaped defects occurred. This is insufficient for the archetype acceptance checks. The two runs shared the same facts digest and decision measurements. The [first](reduced/receipt-2.json) and [second](reduced/receipt-1.json) Python source fingerprints differed during ongoing development, so both receipts are retained. This is a cross-revision comparison. It does not demonstrate a repeat on one clean commit.
+- [Earlier three-aircraft re-scoring diagnostic](reduced/grid-summary.json) exercised 20 methods in 12 environments using only the second reduced run. Four pooled, non-neutral production team-weeks contributed to each comparison. No full experiment or paired best-response estimate came from this run.
+
+## Ten-aircraft diagnostic
+
+[First execution](reduced-smoke/first.json) and [independent replay](reduced-smoke/replay.json) used the smoke fleet, 12 production teams plus QA, three days, fleet seed 101 and run seed 20261101. Each aircraft had 16 baseline and 8 rework tasks. The reduced switch limited this check to executable plans with zero optimizer moves or repairs. Both executions ran in one Python process with a new temporary database for each. The recorded source and lab fingerprints identify a development checkout with uncommitted changes. This is a scoring experiment with simulated shift times.
+
+- Each execution produced nine plans, 117 team-shift evaluations and 156 frozen units. The lab matched each FINAL check to its decision, snapshot and policy and inspected all 15 required validation groups. All plans had zero violations and zero required skips.
+- The two executions had identical facts, database bytes, decision digests and measurement summaries. The first call took 45.223 seconds and the replay took 32.767 seconds. The wall times cover the simulator call only. Neither includes an operational database publication or an authorized dashboard read.
+- TB2 deliberately skipped 150 of 325 planned standard person-minutes (46.2%, outside its 24–30% target). TB3 showed no observed priority inversions. TB4 had zero discretionary violations and TB8 had zero escaped defects. The run cannot satisfy the behavioral acceptance test.
+- [Re-scoring summary](reduced-smoke/grid-summary.json) identifies the replay used for the grid. Six non-neutral production team-weeks contributed to each of 240 comparisons (20 variants × 12 environments). Re-scoring a single mixed assignment supplies no matched experiment arms.
 
 ## Open evidence
 
 The [decision review](DECISION_REPORT.md) records SG1 only. SG2–SG6 have no qualifying measurements. The full-density tiny and smoke runs, EX1, EX2, EX4–EX6, their dependent EX3 and EX7 analyses, hold-out confirmation and a blinded company pilot remain outstanding. Neither the reduced workloads nor their observed scores can establish crew performance, grade thresholds, accuracy of an incentive model or a delivery-time target. The safety stop, recovered capacity and tiered substitution proposals remain isolated in the lab.
 
-The retained experiment receipts are version 1. New version 2 receipts add a hash of the entire simulation database so forecast amounts and validation records are protected alongside the graded facts. The lab rejects unvalidated plans and uses only version 2 caches for new comparisons. Rebuild the trial in a fresh directory if using a different simulator revision. The implementation includes a Holm correction helper but the exploratory tables do not perform confirmatory multiple-testing analysis.
+The earlier three-aircraft receipts use version 1 and are retained for historical context. The ten-aircraft receipts use version 3. It adds explicit replay proof and an audit of plan coverage, frozen membership and score bindings to version 2's database digest. Only version 3 caches are admitted for new comparisons. A grading policy that adopts any OD-21 Part B proposal requires a new study baseline before the current contrasts may be used. Rebuild the trial in a fresh directory if using a different simulator revision. The implementation includes a Holm correction helper but the exploratory tables do not perform confirmatory multiple-testing analysis.
 
 ## Reproduction
 
@@ -25,11 +34,15 @@ python -m pytest -q tests/scoring_lab tests/unit/test_scoring_candidates.py test
 python -m tools.scoring_lab axioms --candidates all --out runtime/lab-check/axioms
 python -m focus.sim.runner --aircraft 3 --team-count 6 --days 2 --db runtime/lab-check/floor.db --seed 3 --baseline-tasks 16 --rework-tasks 8 --horizon-days 38 --max-moves 0 --max-repairs 0
 python tools/calibrate_scores.py sim runtime/lab-check/floor.db --lead 20 --out runtime/lab-check/calibration-sim
-python -m tools.scoring_lab simulate --spec tools/scoring_lab/specs/tiny.yaml --workers 1 --reduced-diagnostic --out runtime/lab-check/studies
-python -m tools.scoring_lab simulate --spec tools/scoring_lab/specs/tiny.yaml --workers 1 --reduced-diagnostic --out runtime/lab-check/studies --rerun
-python -m tools.scoring_lab metrics --facts runtime/lab-check/studies --out runtime/lab-check/metrics
+python -m tools.scoring_lab simulate --spec tools/scoring_lab/specs/smoke.yaml --workers 1 --reduced-diagnostic --out runtime/lab-check/studies
+cp runtime/lab-check/studies/smoke/*/receipt.json runtime/lab-check/first.json
+python -m tools.scoring_lab simulate --spec tools/scoring_lab/specs/smoke.yaml --workers 1 --reduced-diagnostic --out runtime/lab-check/studies --rerun
+cp runtime/lab-check/studies/smoke/*/receipt.json runtime/lab-check/replay.json
+python -m tools.scoring_lab metrics --facts runtime/lab-check/studies --candidates all --env all --out runtime/lab-check/metrics
 python -m tools.scoring_lab decide --prereg tools/scoring_lab/preregistration.yaml --metrics runtime/lab-check/metrics --out runtime/lab-check/DECISION_REPORT.md
 ```
+
+A single invocation with `--rerun` in an empty directory executes both passes and retains the first digest, decision list and wall time inside the replay receipt. The commands above split the passes to retain both receipts. The full-density behavioral and deterministic replay checks are available separately via `python -m pytest -q tests/scoring_lab/full_tiny.py`.
 
 For the stored calibration, point the fixture reader at a completed manufacturing demo with its October 26 evaluation loaded.
 

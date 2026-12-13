@@ -142,6 +142,21 @@ def _publication(folder, data):
             folder, tables.get("PlanAssignment", ()), ("Team", "ShiftDate", "ShiftNumber")
         )
         groups[pid]["GoalChoice"] = _choices(folder, goals[pid], ("team", "shift_id"))
+        # Closed-shift membership must remain available without opening goal units.
+        groups[pid]["GoalDeadline"] = list(
+            _pages(
+                folder,
+                (
+                    {
+                        "team": g["team"],
+                        "shift_id": g["shift_id"],
+                        "deadline": (g.get("ot_window") or g["window"])["end"],
+                    }
+                    for g in goals[pid]
+                    if g.get("units")
+                ),
+            )
+        )
     return {
         "heads": data.get("heads", {}),
         "history": data.get("history", {}),
@@ -239,6 +254,21 @@ def save_display(folder, slot, state, digest):
                 for area in _OBSERVATION_TABLES
             }
         }
+        # An approved addition can create a zero-original-unit obligation.
+        index["tables"]["AddedGoalDeadline"] = list(
+            _pages(
+                folder,
+                (
+                    {
+                        **_pick(g, "plan_id shift_id team"),
+                        "ingested_at": a["ingested_at_utc"],
+                        "deadline": (g.get("ot_window") or g["window"])["end"],
+                    }
+                    for a in state.get("amendments", {}).values()
+                    if (g := state.get("empty_goals", {}).get(a.get("goal_id")))
+                ),
+            )
+        )
         hint = {
             "version": version,
             "observation_run_id": head,

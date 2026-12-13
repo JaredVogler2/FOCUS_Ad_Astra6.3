@@ -20,6 +20,7 @@ from tempfile import TemporaryDirectory
 from time import monotonic_ns, process_time_ns
 
 BASE = "24278e49767f00695f75a0ddf0f3335b1253c18f"
+AFTER = "59d0a9587201f4c22031ee17c4a0efd5423d2157"
 APP = Path(__file__).resolve().parents[3]
 FILES = (
     "focus/engine/crew_selection.py",
@@ -194,8 +195,12 @@ def main():
             archive.extractall(tmp, filter="data")
         root = Path(tmp) / "focus-app"
         if args.case == "after":
+            expected = json.loads(Path(__file__).with_name("after.json").read_bytes())["sha256"]
             for path in FILES:
-                (root / path).write_bytes((APP / path).read_bytes())
+                content = subprocess.check_output(["git", "show", f"{AFTER}:focus-app/{path}"], cwd=APP)
+                if sha256(content).hexdigest() != expected[path]:
+                    raise RuntimeError("Revised source hash mismatch")
+                (root / path).write_bytes(content)
         env = {k: v for k, v in os.environ.items() if not k.startswith(("FOCUS_", "PYTHON"))}
         env.update(PYTHONHASHSEED="0", OPENBLAS_NUM_THREADS="1")
         subprocess.run(
