@@ -8,11 +8,13 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from decimal import Decimal
 from typing import TYPE_CHECKING
+from uuid import NAMESPACE_URL, uuid5
 
 from focus.data.cs_windows import due_instant
 from focus.data.registry import REGISTRY
 from focus.data.source_values import SourceValueError, canonical_value
 from focus.data.sourcetime import parse_datetime
+from focus.economics.model_rates import ESTIMATE, METHODOLOGY, ModelRates
 from focus.economics.projection import economics_projection
 from focus.economics.rate_file import _rate as _valid_owner_rate
 from focus.economics.rate_file import policy_rate_column
@@ -151,6 +153,24 @@ class _OwnerRates:
         self.id, self.sha = _revision(rates, operators)
         self.operators = _Index(operators, "CustomerCode")
         self.rates = _Index(rates, "OperatorName", "MinorModel")
+        self.invalid_models = set()
+        samples = []
+        for item in rates:
+            row = item.data
+            model = row["MinorModel"]
+            text = row["DailyRateText"]
+            if (
+                item.invalid
+                or not row["OperatorName"]
+                or not _valid_owner_rate(text)
+                or Decimal(row["DailyRate"]) != Decimal(text)
+                or model not in (8, 9, 10)
+                or len(self.rates.groups[(row["OperatorName"], model)]) != 1
+            ):
+                self.invalid_models.add(model if type(model) is int else None)
+            else:
+                samples.append((row["OperatorName"], model, text))
+        self.means = ModelRates(samples)
 
     def verify(self, fields, rate):
         if not self.id:
@@ -167,6 +187,76 @@ class _OwnerRates:
         amount = cents_from_decimal_string(format(Decimal(text), "f"))
         if rate != amount or cents_from_decimal_string(stored["DailyRate"]) != amount:
             raise _Unknown(mismatch)
+
+    def fallback(self, fields, term=None):
+        """Synthesize a rate only on verified absence. Never mask conflict or damage."""
+        if not self.id:
+            raise _Unknown("RATE_TABLE_UNAVAILABLE")
+        model = fields["minor_model"]
+        matches = (
+            self.operators.matches(fields["customer_code"])
+            if fields["customer_code"] is not None
+            else []
+        )
+        if len(matches) > 1:
+            raise _Unknown("RATE_TABLE_MISMATCH")
+        operator = matches[0]["OperatorName"] if matches else None
+        exact = self.rates.matches(operator, model) if operator else []
+        if exact:
+            # Reject an outdated estimate when an exact rate has arrived.
+            if term is not None:
+                raise _Unknown("RATE_TABLE_MISMATCH")
+            if len(exact) != 1:
+                raise _Unknown("RATE_TABLE_MISMATCH")
+            row = exact[0]
+            if not _valid_owner_rate(row["DailyRateText"]):
+                raise _Unknown("ECON_ROW_INVALID")
+            rate = cents_from_decimal_string(row["DailyRate"])
+            self.verify(fields, rate)
+            text = row["DailyRate"]
+            source = f"D-36 active exact operator proxy sha256={self.sha}"
+            notes = ("DIRECT_OPERATOR_RATE", "ASSUMED_PLANNING_TERM")
+        else:
+            if model in self.invalid_models or None in self.invalid_models:
+                raise _Unknown("ECON_ROW_INVALID")
+            mean = self.means.estimate(model)
+            if mean is None:
+                raise _Unknown("NO_EFFECTIVE_TERM")
+            rate, text = mean.cents, mean.usd4
+            source = mean.reference(self.sha)
+            if term is not None and (
+                term["Provenance"] != "ASSUMED"
+                or term["Methodology"] != mean.methodology
+                or term["SourceReference"] != source
+                or term["Currency"] != "USD"
+                or Decimal(term["DailyRate"]) != Decimal(text)
+            ):
+                raise _Unknown("RATE_TABLE_MISMATCH")
+            notes = (ESTIMATE, "ASSUMED_PLANNING_TERM")
+            if fields["customer_code"] is None:
+                notes += ("AIRCRAFT_NOT_MAPPED",)
+        # A derived input has no exact selector match. Do not put the modeled
+        # transport decimal in RateTableRateText or invent an operator mapping.
+        fields.update(
+            rate_table_id=self.id,
+            authority="ASSUMED",
+            currency="USD",
+            operator_name=operator,
+            term_id=term["TermId"]
+            if term
+            else str(
+                uuid5(
+                    NAMESPACE_URL,
+                    f"focus:D-36:{self.id}:{fields['scenario_revision_id']}:{fields['customer_code']}:{model}",
+                )
+            ),
+            term_version=term["TermVersion"] if term else 1,
+            daily_rate_text=text,
+            rate_source_reference=source,
+        )
+        if fields["due_minute"] is None:
+            return AircraftEconomics(**fields, status="UNKNOWN", reasons=("DUE_UNKNOWN", *notes))
+        return AircraftEconomics(**dict(fields, daily_rate_cents=rate), status="KNOWN", reasons=notes)
 
 
 class _Scenario:
@@ -206,16 +296,17 @@ class _Scenario:
             _rows(captures, "econ_liability_checkpoint", cutoff), "OriginalBasisId"
         )
 
-    def _winning_term(self, fields):
+    def _winning_term(self, fields, census_model=None):
         line = fields["line"]
         scenario = self.scenario["ScenarioRevisionId"]
-        aircraft = _single(
-            self.mappings.matches(fields["mapping_revision_id"], line),
-            "AIRCRAFT_NOT_MAPPED",
-            "ECON_ROW_INVALID",
-        )
-        customer = fields["customer_code"] = aircraft["CustomerCode"]
-        model = fields["minor_model"] = aircraft["MinorModel"]
+        mapped = self.mappings.matches(fields["mapping_revision_id"], line)
+        if not mapped and census_model in (8, 9, 10):
+            customer = None
+            model = fields["minor_model"] = census_model
+        else:
+            aircraft = _single(mapped, "AIRCRAFT_NOT_MAPPED", "ECON_ROW_INVALID")
+            customer = fields["customer_code"] = aircraft["CustomerCode"]
+            model = fields["minor_model"] = aircraft["MinorModel"]
         assignments = self.assignments.matches(scenario, line)
         if len(assignments) > 1:
             raise _Unknown("CONTRACT_ASSIGNMENT_CONFLICT")
@@ -231,14 +322,16 @@ class _Scenario:
             else (),
             "CUSTOMER_MODEL": self.proxy.matches(
                 scenario, "CUSTOMER_MODEL", customer, model, None, None
-            ),
+            )
+            if customer is not None
+            else (),
         }
         # S01 projects length but omits SelectorKey itself. LineNumber is SQL int
         # (four bytes). The two text selectors retain significant trailing spaces.
         widths = {
             "AIRCRAFT_OVERRIDE": 4,
             "CONTRACT": len(fields["contract_key"]) if assignments else None,
-            "CUSTOMER_MODEL": len(customer),
+            "CUSTOMER_MODEL": len(customer) if customer is not None else None,
         }
         for selector, matches in candidates.items():
             if any(t["SelectorLength"] != widths[selector] for t in matches):
@@ -290,9 +383,28 @@ class _Scenario:
             notes.append("CAP_FIELD_NOT_APPLIED")
         return tuple(notes)
 
-    def price(self, fields, owner):
+    def _derived(self, fields, owner, term=None):
+        if "USD" not in self.currencies or self.scenario["Currency"] != "USD":
+            raise _Unknown("UNSUPPORTED_CURRENCY")
+        return owner.fallback(fields, term)
+
+    def price(self, fields, owner, allow_estimates, census_model=None):
         fields["scenario_revision_id"] = self.scenario["ScenarioRevisionId"]
-        term = self._winning_term(fields)
+        try:
+            term = self._winning_term(fields, census_model if allow_estimates else None)
+        except _Unknown as exc:
+            if not allow_estimates or str(exc) != "NO_EFFECTIVE_TERM":
+                raise
+            return self._derived(fields, owner)
+        if (
+            allow_estimates
+            and term["SelectorType"] == "CUSTOMER_MODEL"
+            and (
+                term["Methodology"] == METHODOLOGY
+                or (term["SourceReference"] or "").startswith("D-36 MODEL_RATE_ESTIMATE")
+            )
+        ):
+            return self._derived(fields, owner, term)
         fields.update(
             selector=term["SelectorType"],
             term_id=term["TermId"],
@@ -321,6 +433,9 @@ def resolve_economics(
     cs_facts,
     cutoff: datetime,
     policy: Policy,
+    *,
+    allow_estimates: bool = True,
+    census_models: Mapping[int, int] | None = None,
 ) -> dict[int, AircraftEconomics]:
     """Admission only. Every line retains its own due evidence even if no rate resolves."""
     policy_rate_column(policy)
@@ -382,7 +497,9 @@ def resolve_economics(
         reason = problem
         if not reason:
             try:
-                out[line] = scenario.price(fields, owner)
+                out[line] = scenario.price(
+                    fields, owner, allow_estimates, (census_models or {}).get(line)
+                )
                 continue
             except _Unknown as exc:
                 reason = str(exc)

@@ -12,6 +12,10 @@ The post-review instruction to incorporate the findings is recorded in [A-13 to 
 See the [build plan](BUILD_PLAN.md) and [application setup](../../README.md).
 Read earlier statements about the pause and absence of code as the history of stage 00.
 
+### D-36 operator pricing revision on December 13
+
+[Model estimates](../../evidence/14/d36/REPORT.md) now fill absent airline and minor-model pairs, including QR and TK 787-10. All 36 combinations have rates. The exact operator rows and admission revision 7 remain reproducible. Revision 8 stores estimates separately as assumptions. A fresh disposable SQL Server query and readback preserved the full rational amount. The mixed 50-aircraft synthetic register uses 40 exact pairs and ten estimates. Stage 15 work is in progress.
+
 ### Stage 14 fixture verified on December 13
 
 [Delivery pricing](../../evidence/14/REPORT.md) resolves exact operator and model rates at the same cut as work and roster evidence. Two repeated cost checks retained every line and reproduced the output bytes. With hypothetical releases on 50 aircraft, 48 finishes were known, one conditional and one unknown. The unknown crew demand on 1306 precludes a cost despite a known rate. The owner comparison preferred $51,350 to $114,000 unless a commitment was lost. Offline tests passed 2,052 with 26 skipped. SQL Server replayed four migrations and passed 149 repository and 72 integration tests.

@@ -17,7 +17,27 @@ class EconomicsStep:
         source_id = digest_id("DS", (ctx.run.id, "cs_windows"))
         if any(f.source_dataset_id != source_id for f in stations.cs_facts.values()):
             raise AdmissionError("SOURCE_RUN_MISMATCH", "cs_windows")
-        resolved = resolve_economics(ctx.census.lines, ctx.captures, stations, ctx.cutoff, ctx.policy)
+        # A missing economic register entry can still have an unambiguous
+        # minor model. Never infer a customer/operator from the work master.
+        model_witnesses = {}
+        if ctx.admission_revision >= 8:
+            for job in ctx.census.by_id.values():
+                if job.model is not None:
+                    model_witnesses.setdefault(job.key.line, set()).add(job.model)
+        models = {
+            line: int(next(iter(values)))
+            for line, values in model_witnesses.items()
+            if len(values) == 1 and values <= {"8", "9", "10"}
+        }
+        resolved = resolve_economics(
+            ctx.census.lines,
+            ctx.captures,
+            stations,
+            ctx.cutoff,
+            ctx.policy,
+            allow_estimates=ctx.admission_revision >= 8,
+            census_models=models,
+        )
         if set(ctx.census.lines) != resolved.keys() or any(
             line != e.line for line, e in resolved.items()
         ):

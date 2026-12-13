@@ -61,7 +61,7 @@ def economics_rows(jobs):
     # Use the approved rate file as a synthetic scenario over this historical
     # test calendar. The November owner revision and SQL seed are unchanged.
     scenario = scenario_row("SYNTHETIC-OCT-2026", AS_OF, "fixture")
-    terms = penalty_terms(rates, customers, scenario=scenario)
+    terms = penalty_terms(rates, customers, scenario=scenario, include_estimates=False)
     aircraft = {(r["LINE_NUMBER"], r["CUSTOMER_CODE"], int(r["MINOR_MODEL_IDENT"])) for r in jobs}
     return {
         **mapping_rows(aircraft),

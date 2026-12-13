@@ -1,4 +1,4 @@
-"""Exact owner-rate inputs and deterministic ASSUMED economics import rows (D-31)."""
+"""Exact owner-rate inputs and separately identified ASSUMED model means (D-31, D-36)."""
 
 from __future__ import annotations
 
@@ -17,6 +17,7 @@ from uuid import UUID, uuid5
 
 from focus.codec import canonical_bytes
 from focus.data.sourcetime import parse_datetime
+from focus.economics.model_rates import ModelRates
 from focus.policy import Policy
 
 RATE_COLUMN = "daily_airline_economic_proxy_usd"
@@ -260,14 +261,22 @@ def scenario_row(scenario_key: str, effective_from: str | datetime, owner: str) 
     }
 
 
+def _model_rates(table: RateTable) -> ModelRates:
+    # Average the original operator rows once, regardless of customer mappings
+    # and the number of aircraft for any one operator.
+    return ModelRates((r["operator"], MODELS[r["minor_model"]], r["daily_rate"]) for r in table.rows)
+
+
 def penalty_terms(
     rate_table: RateTable,
     customer_operator_map: CustomerOperatorMap,
     *,
     scenario: ScenarioRow | None = None,
     term_version: int = 1,
+    include_estimates: bool = True,
+    extra_customer_codes: Iterable[str] = (),
 ) -> list[TermRow]:
-    """Join exact customer/operator names. The two-argument form uses the D-31 seed scenario."""
+    """Prefer the exact operator and model. Use a labeled same-model estimate only for gaps."""
     if type(term_version) is not int or not 1 <= term_version < 2**63:
         raise RateFileError("TERM_VERSION_INVALID")
     if scenario is None:
@@ -275,13 +284,29 @@ def penalty_terms(
             "AIRLINE-PROXY-2026-11", "2026-11-11T00:00:00Z", "program owner (D-31, 2026-11-11)"
         )
     rates = {(r["operator"], MODELS[r["minor_model"]]): r["daily_rate"] for r in rate_table.rows}
+    operators = {r["customer_code"]: r["operator"] for r in customer_operator_map.rows}
+    customers = set(operators)
+    means = _model_rates(rate_table) if include_estimates else None
+    if include_estimates:
+        for code in extra_customer_codes:
+            if not _text(code, 7) or code != code.strip():
+                raise RateFileError("CUSTOMER_CODE_INVALID")
+            customers.add(code)
     terms = []
-    for customer in customer_operator_map.rows:
-        code, operator = customer["customer_code"], customer["operator"]
+    for code in sorted(customers):
+        operator = operators.get(code)
         for model in MODELS.values():
             rate = rates.get((operator, model))
-            if rate is None:
-                continue
+            if rate is not None:
+                methodology = _METHODOLOGY
+                source = f"airline_economic_proxy.csv sha256={rate_table.file_sha}; operator={operator}"
+            else:
+                estimate = means.estimate(model) if means is not None else None
+                if estimate is None:
+                    continue
+                rate = estimate.usd4
+                methodology = estimate.methodology
+                source = estimate.reference(rate_table.file_sha)
             terms.append(
                 {
                     "TermId": _id("term", scenario["ScenarioKey"], code, model, term_version),
@@ -298,8 +323,8 @@ def penalty_terms(
                     "EffectiveFromUtc": scenario["EffectiveFromUtc"],
                     "EffectiveToUtc": None,
                     "Provenance": "ASSUMED",
-                    "Methodology": _METHODOLOGY,
-                    "SourceReference": f"airline_economic_proxy.csv sha256={rate_table.file_sha}; operator={operator}",
+                    "Methodology": methodology,
+                    "SourceReference": source,
                     "OwnerSubject": scenario["OwnerSubject"],
                     "ApprovedBy": None,
                     "TermVersion": term_version,
@@ -309,14 +334,21 @@ def penalty_terms(
 
 
 def unpriced_pairs(
-    aircraft: Iterable[AircraftKey], rate_table: RateTable, customer_operator_map: CustomerOperatorMap
+    aircraft: Iterable[AircraftKey],
+    rate_table: RateTable,
+    customer_operator_map: CustomerOperatorMap,
+    *,
+    include_estimates: bool = True,
 ) -> list[UnpricedAircraft]:
     operators = {r["customer_code"]: r["operator"] for r in customer_operator_map.rows}
     prices = {(r["operator"], MODELS[r["minor_model"]]) for r in rate_table.rows}
+    means = _model_rates(rate_table) if include_estimates else None
     unavailable = []
     for a in aircraft:
         operator = operators.get(a.customer_code)
         if (operator, a.minor_model) not in prices:
+            if means is not None and means.estimate(a.minor_model) is not None:
+                continue
             reason = "UNPRICED_OPERATOR_MODEL" if operator else "CUSTOMER_CODE_NOT_MAPPED"
             unavailable.append(UnpricedAircraft(a.line, a.customer_code, a.minor_model, reason))
     return unavailable
@@ -394,8 +426,23 @@ def _build(args, rate_column: str) -> dict:
     if problems:
         raise RateFileError(problems)
     rates, customers, aircraft = parsed["rates"], parsed["customers"], parsed["aircraft"]
-    terms = penalty_terms(rates, customers, scenario=scenario, term_version=int(args.term_version))
-    unpriced = [r.as_dict() for r in unpriced_pairs(aircraft, rates, customers)]
+    terms = penalty_terms(
+        rates,
+        customers,
+        scenario=scenario,
+        term_version=int(args.term_version),
+        include_estimates=not args.exact_only,
+        extra_customer_codes=(a.customer_code for a in aircraft),
+    )
+    unpriced = [
+        r.as_dict()
+        for r in unpriced_pairs(aircraft, rates, customers, include_estimates=not args.exact_only)
+    ]
+    estimated = [
+        {k: t[k] for k in ("CustomerCode", "MinorModel", "DailyRate", "Methodology", "SourceReference")}
+        for t in terms
+        if t["Methodology"] != _METHODOLOGY
+    ]
     counts = {
         "rates": len(rates.rows),
         "operators": rates.operator_count,
@@ -420,6 +467,10 @@ def _build(args, rate_column: str) -> dict:
         "term_version": int(args.term_version),
         "output_sha256": {name: sha256(raw).hexdigest() for name, raw in files.items()},
     }
+    if not args.exact_only:
+        receipt["schema_version"] = 2
+        counts["estimated"] = len(estimated)
+        receipt["estimated"] = estimated
     files["build_receipt.json"] = canonical_bytes(receipt) + b"\n"
     _replace_bundle(args.out, files)
     return {
@@ -428,6 +479,7 @@ def _build(args, rate_column: str) -> dict:
         "exit": 2 if unpriced else 0,
         "terms": len(terms),
         "unpriced": unpriced,
+        **({"estimated": estimated} if not args.exact_only else {}),
     }
 
 
@@ -445,6 +497,7 @@ def build(argv: list[str]) -> dict:
     parser.add_argument("--effective-from", required=True)
     parser.add_argument("--owner", required=True)
     parser.add_argument("--term-version", default="1")
+    parser.add_argument("--exact-only", action="store_true")
     try:
         args = parser.parse_args(argv)
         cfg = load_settings()

@@ -32,6 +32,7 @@ def _arguments(command, argv):
         parser.add_argument("--rate-table", required=True)
     elif command == "show":
         parser.add_argument("--customer")
+        parser.add_argument("--exact-only", action="store_true")
         parser.add_argument("--model", choices=tuple(rate_file.MODELS))
     else:
         raise InvalidArguments()
@@ -143,12 +144,12 @@ def rates(argv: list[str]) -> dict:
                 "outcome": "match" if match else "difference",
                 "rate_table_id": args.rate_table,
             }
-        rows = [
-            row
-            for row in repo.coverage(cfg.scope_key)
-            if (args.customer is None or row["CustomerCode"] == args.customer)
-            and (args.model is None or row["MinorModelText"] == args.model)
-        ]
+        rows = repo.coverage(
+            cfg.scope_key,
+            customer=args.customer,
+            model=args.model,
+            include_estimates=not args.exact_only,
+        )
         return {"status": "ok", "scope_key": cfg.scope_key, "rows": rows}
     except rate_file.RateFileError as error:
         return {

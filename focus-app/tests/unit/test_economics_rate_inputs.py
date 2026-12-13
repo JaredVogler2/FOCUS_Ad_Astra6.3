@@ -2,16 +2,25 @@
 
 import csv
 import json
+from fractions import Fraction
 from io import StringIO
 from pathlib import Path
 from runpy import run_path
 
+from focus.clock import FIXTURE_CLOCK
+from focus.config import load_settings
+from focus.data.datasets import FixtureDatasetReader
+from focus.data.registry import REGISTRY
 from focus.economics.rate_file import (
+    build,
     load_customer_map,
     load_rate_table,
     parse_rates,
     penalty_terms,
 )
+from focus.economics.registry import EconomicsRegistry
+from focus.policy import load_policy_set
+from tests.unit.test_economics_resolution import CUTOFF, MAPPINGS, TERMS, _resolve
 
 ROOT = Path(__file__).resolve().parents[2]
 EVIDENCE = ROOT / "evidence/14"
@@ -46,7 +55,9 @@ def test_a73_unpriced_pair_listed_never_filled(tmp_path):
     assert terms["QR", "9"] == "66907.91"
     assert terms["TK", "9"] == "65404.10"
     assert terms.get(("QR", "10")) is None and terms.get(("TK", "10")) is None
-    assert result == json.loads((EVIDENCE / "rate-inputs.json").read_bytes())
+    historical = json.loads((EVIDENCE / "rate-inputs.json").read_bytes())
+    historical["command"].append("--exact-only")
+    assert result == historical
 
 
 def test_rate_table_reads_by_column_name():
@@ -85,3 +96,73 @@ def test_rate_table_reads_by_column_name():
         }
 
     assert prices(original) == prices(shuffled)
+
+
+def test_estimated_csv_round_trips_exact_fraction_and_rejects_tampering(tmp_path):
+    """D-36. Re-read the transport fields of a model mean through the economics resolver."""
+    demo = ROOT / "fixtures/inputs/manufacturing_demo"
+    policy = load_policy_set(load_settings({})).planning
+    reader = FixtureDatasetReader(clock=FIXTURE_CLOCK)
+    captures = {
+        name: reader.capture(spec, demo, CUTOFF)
+        for name, spec in REGISTRY.items()
+        if name.startswith("econ_") or name == "cs_windows"
+    }
+    scenario = captures["econ_scenario"].rows[0]
+    out = tmp_path / "csv"
+    result = build(
+        [
+            "--rates",
+            str(RATES),
+            "--customers",
+            str(CUSTOMERS),
+            "--aircraft",
+            str(ROOT / "tests/data/aircraft_with_unpriced.csv"),
+            "--out",
+            str(out),
+            "--scenario-key",
+            scenario["ScenarioKey"],
+            "--effective-from",
+            scenario["EffectiveFromUtc"] + "Z",
+            "--owner",
+            "fixture",
+        ]
+    )
+    assert result["exit"] == 0 and not result["unpriced"]
+    with (out / "economics_term.csv").open(encoding="utf-8", newline="") as stream:
+        (export,) = [
+            r for r in csv.DictReader(stream) if r["CustomerCode"] == "QR" and r["MinorModel"] == "10"
+        ]
+    assert export["ScenarioRevisionId"] == scenario["ScenarioRevisionId"]
+    # Decode the CSV as the target SQL types, including the database-generated timestamp.
+    row = {k: v or None for k, v in export.items()}
+    for field in ("SelectorLength", "MinorModel", "TermVersion"):
+        row[field] = int(row[field])
+    row["CreatedAtUtc"] = scenario["CreatedAtUtc"]
+    mapping = json.loads((demo / f"{MAPPINGS}.json").read_bytes())
+    mapping["rows"][0]["CustomerCode"] = "QR"
+    (tmp_path / f"{MAPPINGS}.json").write_text(json.dumps(mapping), encoding="utf-8")
+    captures[MAPPINGS] = reader.capture(REGISTRY[MAPPINGS], tmp_path, CUTOFF)
+
+    def resolve(**changes):
+        doc = json.loads((demo / f"{TERMS}.json").read_bytes())
+        doc["rows"] = [row | changes]
+        (tmp_path / f"{TERMS}.json").write_text(json.dumps(doc), encoding="utf-8")
+        captures[TERMS] = reader.capture(REGISTRY[TERMS], tmp_path, CUTOFF)
+        assert not captures[TERMS].errors
+        return _resolve(captures, policy)
+
+    term = resolve()
+    assert term.term_id == export["TermId"] and term.reasons[0] == "MODEL_RATE_ESTIMATE"
+    exact = Fraction(70874150, 11)
+    assert term.daily_rate_cents == exact != Fraction(export["DailyRate"]) * 100
+    registry = EconomicsRegistry({term.line: term}, policy)
+    assert registry.penalty(term.line, term.due_minute + 1) == exact / 1440
+    for damaged in (
+        {"DailyRate": "1.0000"},
+        {"SourceReference": "changed"},
+        {"Methodology": "changed"},
+    ):
+        invalid = resolve(**damaged)
+        assert invalid.status == "UNKNOWN" and invalid.daily_rate_cents is None
+        assert invalid.reasons[0] == "RATE_TABLE_MISMATCH"

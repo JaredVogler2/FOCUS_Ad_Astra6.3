@@ -66,7 +66,7 @@ class AdmissionContext:
     tz: TimezonePolicy
     cutoff: datetime
     mode: str
-    admission_revision: int = 7
+    admission_revision: int = 8
     scope: ScopeConfig = field(init=False)
     census: Census = field(init=False, repr=False)
     book: DispositionBook = field(init=False, repr=False)
@@ -102,7 +102,7 @@ def register_step(step: AdmissionStep) -> None:
 
 def _build_steps(ctx):
     # Replay early inventories without retroactively adding facts to their snapshots.
-    if type(ctx.admission_revision) is not int or ctx.admission_revision not in (1, 2, 3, 4, 5, 6, 7):
+    if type(ctx.admission_revision) is not int or not 1 <= ctx.admission_revision <= 8:
         raise AdmissionError("SNAPSHOT_REBUILD_MISMATCH")
     steps = dict(REGISTERED_STEPS)
     inference = ctx.captures.get("team_inference")

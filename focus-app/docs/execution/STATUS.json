@@ -2750,6 +2750,7 @@
       "live_verified": false,
       "changed_paths": [
         "docs/execution/DECISIONS.md",
+        "docs/execution/OWNER_REQUIREMENTS.md",
         "docs/execution/PROGRESS.md",
         "docs/execution/STATUS.json",
         "docs/sql/01_source_web_app.md",
@@ -2772,6 +2773,9 @@
         "evidence/14/SHA256SUMS",
         "evidence/14/cost-50.json",
         "evidence/14/cost-6.json",
+        "evidence/14/d36/REPORT.md",
+        "evidence/14/d36/build-receipt.json",
+        "evidence/14/d36/sql-mean.json",
         "evidence/14/fleet_costs.py",
         "evidence/14/rate-inputs.json",
         "evidence/14/rate_inputs.py",
@@ -2782,11 +2786,16 @@
         "fixtures/inputs/manufacturing_demo/econ_scenario.json",
         "fixtures/inputs/manufacturing_demo/econ_term.json",
         "focus/data/projections.py",
+        "focus/data/readiness.py",
         "focus/data/snapshot_builder.py",
         "focus/duration_migration.py",
         "focus/economics/admission.py",
         "focus/economics/evaluator.py",
+        "focus/economics/model_rates.py",
         "focus/economics/projection.py",
+        "focus/economics/rate_file.py",
+        "focus/economics/rate_table_store.py",
+        "focus/economics/rates_cli.py",
         "focus/economics/registry.py",
         "focus/economics/repository.py",
         "focus/economics/types.py",
@@ -2820,6 +2829,7 @@
         "sql/programmability/90_roles_and_grants.sql",
         "tests/integration/test_economics_admission.py",
         "tests/integration/test_migration_plan.py",
+        "tests/integration/test_rate_table_sql.py",
         "tests/unit/test_comparator.py",
         "tests/unit/test_criticality.py",
         "tests/unit/test_economics_evaluator.py",
@@ -2829,6 +2839,7 @@
         "tests/unit/test_economics_resolution.py",
         "tests/unit/test_policy_registry.py",
         "tests/unit/test_projection_rehearsal.py",
+        "tests/unit/test_rate_file.py",
         "tests/unit/test_urgency.py",
         "tools/demo_economics.py",
         "tools/generate_census_fixture.py",
@@ -2865,9 +2876,9 @@
         },
         {
           "case": "A73",
-          "expected": "Identify each missing operator and model",
-          "observed": "QR and TK 787-10 were both listed. Six of eight rows priced, builder exit 2.",
-          "evidence": "evidence/14/REPORT.md",
+          "expected": "D-36 prices absent operator and model pairs from the same minor model. Keep the exact-only audit.",
+          "observed": "All 36 pairs covered, 26 exact and 10 estimated from the approved table. Eight of eight priced, including QR and TK 787-10. SQL retained 70874150/11 cents per day for the estimate. The original exact-only export still flags two.",
+          "evidence": "evidence/14/d36/REPORT.md",
           "pass": true
         },
         {
@@ -2964,6 +2975,10 @@
         {
           "cmd": "python -m pytest -q --tb=short",
           "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/unit/test_economics*.py tests/unit/test_rate_file.py tests/integration/test_rate_table_sql.py tests/integration/test_economics_admission.py",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -2971,6 +2986,9 @@
         "evidence/14/SHA256SUMS",
         "evidence/14/cost-50.json",
         "evidence/14/cost-6.json",
+        "evidence/14/d36/REPORT.md",
+        "evidence/14/d36/build-receipt.json",
+        "evidence/14/d36/sql-mean.json",
         "evidence/14/fleet_costs.py",
         "evidence/14/rate-inputs.json",
         "evidence/14/rate_inputs.py",
@@ -2985,7 +3003,7 @@
     },
     "15": {
       "title": "Whole-fleet scheduler (rich MAX)",
-      "status": "not_started",
+      "status": "in_progress",
       "fixture_verified": false,
       "live_verified": false,
       "changed_paths": [],

@@ -18,6 +18,7 @@ from focus.data.sourcetime import parse_datetime
 from focus.data.sql import SqlError
 from focus.data.sql_store import SqlStore
 from focus.economics import rate_file
+from focus.economics.model_rates import ESTIMATE, ModelRates
 from focus.ids import require_id
 from focus.timebase import as_utc
 
@@ -111,6 +112,65 @@ def _checked_parse(
     if rate_file.canonical_sha(scope, rates, customers) != canonical_sha:
         raise SqlError("RATE_TABLE_ID_MISMATCH")
     return rates, customers
+
+
+def _coverage_rows(rates, customers, *, customer=None, model=None, estimates=False):
+    """Derive one planning projection from one active revision, without rewriting the source."""
+    if not rates or not customers:
+        return ()
+    head = rates[0]
+    digest = head["FileSha"]
+    if any(
+        row["RateTableId"] != head["RateTableId"] or row["ScopeKey"] != head["ScopeKey"]
+        for row in (*rates, *customers)
+    ) or any(row["FileSha"] != digest for row in rates):
+        raise SqlError("RATE_TABLE_MISMATCH")
+    operators = {row["CustomerCode"]: row["OperatorName"] for row in customers}
+    lookup = {(r["OperatorName"], r["MinorModel"]): r for r in rates}
+    means = (
+        ModelRates((r["OperatorName"], r["MinorModel"], r["DailyRateText"]) for r in rates)
+        if estimates
+        else None
+    )
+    if customer is not None:
+        if customer not in operators and (not estimates or model is None):
+            return ()
+        operators = {customer: operators.get(customer)}
+    result = []
+    for code, operator in operators.items():
+        for name, minor in rate_file.MODELS.items():
+            if model is not None and name != model:
+                continue
+            exact = lookup.get((operator, minor))
+            pair = {
+                "ScopeKey": head["ScopeKey"],
+                "RateTableId": head["RateTableId"],
+                "CustomerCode": code,
+                "OperatorName": operator,
+                "MinorModel": minor,
+                "MinorModelText": name,
+                "DailyRateText": exact["DailyRateText"] if exact else None,
+                "DailyRate": exact["DailyRate"] if exact else None,
+                "PriceStatus": "PRICED"
+                if exact
+                else ("UNPRICED_OPERATOR_MODEL" if operator else "CUSTOMER_CODE_NOT_MAPPED"),
+            }
+            if not exact and means and (estimate := means.estimate(minor)) is not None:
+                # DailyRateText is reserved for the owner's original spelling.
+                # DailyRate is for display. Preserve the exact rational separately.
+                pair.update(
+                    PriceStatus=ESTIMATE,
+                    DailyRate=estimate.usd4,
+                    DailyRateCentsNumerator=estimate.cents.numerator,
+                    DailyRateCentsDenominator=estimate.cents.denominator,
+                    ObservationCount=estimate.count,
+                    Methodology=estimate.methodology,
+                    SourceReference=estimate.reference(digest),
+                    FileSha=digest,
+                    Provenance="ASSUMED",
+                )
+            result.append(pair)
+    return tuple(result)
 
 
 class RateTableStore:
@@ -414,9 +474,32 @@ class RateTableStore:
         ]
         return rates, customers
 
-    def coverage(self, scope: str) -> tuple[dict, ...]:
-        """Return every customer × minor model including the explicitly unpriced pairs."""
+    def coverage(
+        self,
+        scope: str,
+        *,
+        customer: str | None = None,
+        model: str | None = None,
+        include_estimates: bool = True,
+    ) -> tuple[dict, ...]:
+        """Planning coverage with explicit same-model estimates for gaps (D-36)."""
+        if customer is not None:
+            _text(customer, 7, unicode=True)
+        if not include_estimates:
+            return tuple(
+                row
+                for row in self.source_coverage(scope)
+                if (customer is None or row["CustomerCode"] == customer)
+                and (model is None or row["MinorModelText"] == model)
+            )
+        rates, customers = self.active_rows(scope)
+        return _coverage_rows(rates, customers, customer=customer, model=model, estimates=True)
+
+    def source_coverage(self, scope: str) -> tuple[dict, ...]:
+        """Audit the exact source view. Never add estimates or unknown customer codes."""
         _text(scope, 128, unicode=True)
+        if isinstance(self.store, FixtureStore):
+            return _coverage_rows(*self.active_rows(scope))
         fields = (
             "ScopeKey",
             "RateTableId",
@@ -428,24 +511,6 @@ class RateTableStore:
             "DailyRate",
             "PriceStatus",
         )
-        if isinstance(self.store, FixtureStore):
-            rates, customers = self.active_rows(scope)
-            lookup = {(row["OperatorName"], row["MinorModel"]): row for row in rates}
-            result = []
-            for customer in customers:
-                for model, minor in rate_file.MODELS.items():
-                    found = lookup.get((customer["OperatorName"], minor))
-                    result.append(
-                        {
-                            **{name: customer[name] for name in fields[:4]},
-                            "MinorModel": minor,
-                            "MinorModelText": model,
-                            "DailyRateText": found["DailyRateText"] if found else None,
-                            "DailyRate": found["DailyRate"] if found else None,
-                            "PriceStatus": "PRICED" if found else "UNPRICED_OPERATOR_MODEL",
-                        }
-                    )
-            return tuple(result)
         with self.store.transaction() as cur:
             cur.execute(
                 f"SELECT {','.join(fields)} FROM {self.store.resolve('focus.vActiveCustomerModelRate')} "

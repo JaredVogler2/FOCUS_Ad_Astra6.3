@@ -151,7 +151,7 @@ def test_economics_value_does_not_reject_run(tmp_path):
     assert snapshot.gaps_summary["SOURCE_ROW_INVALID"] == 1
 
 
-def test_missing_operator_pair_does_not_borrow_the_aircraft_master_customer(tmp_path):
+def test_missing_operator_pair_uses_same_model_mean_and_never_borrows_the_master_customer(tmp_path):
     class MissingPair(FixtureDatasetReader):
         def capture(self, spec, path, cutoff):
             if spec.name not in ("econ_mapping_revision", "econ_aircraft_mapping"):
@@ -166,7 +166,126 @@ def test_missing_operator_pair_does_not_borrow_the_aircraft_master_customer(tmp_
 
     snap, deps, rows = _capture(FixtureStore(tmp_path / "run"), MissingPair(clock=FIXTURE_CLOCK))
     e = build_economics(snap, deps.policy)[1301]
-    assert e.customer_code == "QR" and e.reasons[0] == "NO_EFFECTIVE_TERM"
-    assert snap.customer_by_line[1301] == "BA" and e.daily_rate_cents is None
-    assert rows[SUMMARY][0]["AircraftWithoutRateJson"] == "[1301]"
+    assert e.customer_code == "QR" and e.reasons[0] == "MODEL_RATE_ESTIMATE"
+    assert snap.customer_by_line[1301] == "BA" and e.daily_rate_cents == Fraction(70874150, 11)
+    assert e.operator_name == "Qatar Airways" and e.rate_table_rate_text is None
+    assert e.authority == "ASSUMED" and "n=11" in e.rate_source_reference
+    assert rows[SUMMARY][0]["AircraftWithoutRateJson"] == "[]"
+    assert EconomicsRegistry(snap.sections["economics"], deps.policy).penalty(
+        1301, e.due_minute + 1
+    ) == Fraction(70874150, 11 * 1440)
     assert snap.gaps_summary["MAPPING_ROWCOUNT_MISMATCH"] == 1
+
+
+@pytest.mark.sqlserver
+@pytest.mark.skipif(
+    os.environ.get("FOCUS_CONTRACT_SQL") != "1", reason="disposable source replica required"
+)
+def test_sql_server_same_model_mean_exact_readback(_disposable, capsys):
+    """D-36. The rounded S07 decimal cannot replace the exact sealed rate."""
+
+    # Use the real SQL reader and one snapshot transaction across all source
+    # datasets. Restore the disposable input even when a read or assertion fails.
+    from focus.codec import content_sha256
+
+    source = _disposable.resolve("WEB_APP.FOCUS_SOL_TESTING2_AircraftMapping")
+    with _disposable.transaction() as cur:
+        cur.execute(
+            f"SELECT MappingRevisionId,CustomerCode,SourceContentSha256 FROM {source} WHERE LineNumber=1301"
+        )
+        ((revision, code, old_sha),) = cur.fetchall()
+        assert code == "BA"
+        cur.execute(
+            f"UPDATE {source} SET CustomerCode='QR',SourceContentSha256=%s WHERE MappingRevisionId=%s AND LineNumber=1301",
+            (content_sha256((1301, "QR", 10)), str(revision)),
+        )
+    try:
+        snap, deps, rows = _capture(_disposable, sql=True)
+    finally:
+        with _disposable.transaction() as cur:
+            cur.execute(
+                f"UPDATE {source} SET CustomerCode=%s,SourceContentSha256=%s WHERE MappingRevisionId=%s AND LineNumber=1301",
+                (code, old_sha, str(revision)),
+            )
+    economics = build_economics(snap, deps.policy)
+    e = economics[1301]
+    assert snap.customer_by_line[1301] == "BA"
+    assert (e.customer_code, e.operator_name, e.minor_model) == ("QR", "Qatar Airways", 10)
+    assert e.authority == "ASSUMED" and e.daily_rate_cents == Fraction(70874150, 11)
+    assert EconomicsRegistry(economics, deps.policy).penalty(1301, e.due_minute + 1) == Fraction(
+        70874150, 11 * 1440
+    )
+    sealed = strict_loads(deps.snapshots.get(snap.id).payload.raw)["sections"]["economics"]
+    (stored,) = [term for term in sealed if term["line"] == 1301]
+    assert stored["daily_rate_cents"] == {"num": 70874150, "den": 11}
+    with _disposable.transaction() as cur:
+        cur.execute(
+            f"""SELECT ReasonCodes, DailyRateText, RateSourceReference, RateTableRateText
+                FROM {_disposable.resolve(LINE_TABLE)}
+                WHERE SnapshotId=%s AND LineNumber=%s""",
+            (snap.id, 1301),
+        )
+        ((codes, text, source, owner_text),) = cur.fetchall()
+    assert codes == "MODEL_RATE_ESTIMATE;ASSUMED_PLANNING_TERM"
+    assert text == "64431.0455" and owner_text is None
+    assert source == f"D-36 MODEL_RATE_ESTIMATE 787-10 n=11 cents=70874150/11 sha256={e.rate_table_sha}"
+    assert rows[SUMMARY][0]["PricedKnown"] == len(CUSTOMERS)
+    with capsys.disabled():
+        print(
+            "D-36",
+            canonical_bytes(
+                {
+                    "snapshot": snap.id,
+                    "line": 1301,
+                    "cents": stored["daily_rate_cents"],
+                    "reason_codes": codes,
+                    "source": source,
+                    "daily_rate_text": text,
+                    "rate_table_rate_text": owner_text,
+                    "manifest_verified": True,
+                }
+            ).decode(),
+        )
+
+
+def test_d36_missing_line_mapping_prices_each_model_without_inventing_customer(tmp_path):
+    class NoMapping(FixtureDatasetReader):
+        def capture(self, spec, path, cutoff):
+            if spec.name != "econ_aircraft_mapping":
+                return super().capture(spec, path, cutoff)
+            file = spec.name + ".json"
+            doc = strict_loads((path / file).read_bytes())
+            doc["rows"] = [r for r in doc["rows"] if r["LineNumber"] >= 1304]
+            (tmp_path / file).write_bytes(canonical_bytes(doc))
+            return super().capture(spec, tmp_path, cutoff)
+
+    snap, deps, rows = _capture(FixtureStore(tmp_path / "cut"), NoMapping(clock=FIXTURE_CLOCK))
+    assert rows[SUMMARY][0]["RateKnown"] == 6
+    assert snap.gaps_summary["MODEL_RATE_ESTIMATE"] == 3
+    for line, amount in (
+        (1301, Fraction(70874150, 11)),
+        (1302, Fraction(155363442, 31)),
+        (1303, Fraction(81716776, 13)),
+    ):
+        term = snap.sections["economics"][line]
+        assert term.daily_rate_cents == amount
+        assert term.authority == "ASSUMED" and term.operator_name is term.customer_code is None
+        assert term.reasons == ("MODEL_RATE_ESTIMATE", "ASSUMED_PLANNING_TERM", "AIRCRAFT_NOT_MAPPED")
+    # The old sealed rule remains executable for historical snapshots.
+    run = deps.repo.read_run(snap.source_run_id)
+    zones = {d.name: d.source_timezone for d in run.datasets if d.source_timezone}
+    ctx = AdmissionContext(
+        run,
+        readback(run, deps.repo),
+        deps.policy,
+        deps.policy_set,
+        deps.settings,
+        TimezonePolicy.from_settings(zones, site_timezone(deps.policy)),
+        CUT,
+        run.mode,
+        admission_revision=7,
+    )
+    prior = build_snapshot(admit(ctx))
+    assert prior.id != snap.id
+    assert prior.sections["economics"][1301].reasons == ("AIRCRAFT_NOT_MAPPED",)
+    assert prior.sections["economics"][1301].daily_rate_cents is None

@@ -3,6 +3,8 @@
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
+from fractions import Fraction
+from hashlib import sha256
 from pathlib import Path
 from uuid import uuid4
 
@@ -70,11 +72,35 @@ def test_rates_load_stores_exact_bytes_and_replays(store):
     rates, customers = repo.active_rows(scope)
     assert (len(rates), len({r["OperatorName"] for r in rates}), len(customers)) == (94, 63, 12)
     assert {r["RateTableId"] for r in rates + customers} == {ident}
-    prices = repo.coverage(scope)
+    prices = repo.source_coverage(scope)
     assert len(prices) == 36 and sum(r["PriceStatus"] == "PRICED" for r in prices) == 26
     for code in ("QR", "TK"):
         (missing,) = [r for r in prices if r["CustomerCode"] == code and r["MinorModel"] == 10]
         assert missing["DailyRateText"] is None and missing["PriceStatus"] == "UNPRICED_OPERATOR_MODEL"
+    planning = repo.coverage(scope)
+    assert len(planning) == len(prices) == 36
+    assert sum(p["PriceStatus"] == "MODEL_RATE_ESTIMATE" for p in planning) == 10
+    for source, row in zip(prices, planning, strict=True):
+        if source["PriceStatus"] == "PRICED":
+            assert source == row
+            continue
+        assert source["DailyRate"] is source["DailyRateText"] is row["DailyRateText"] is None
+        assert source["CustomerCode"] == row["CustomerCode"]
+        assert source["OperatorName"] == row["OperatorName"]
+        assert source["MinorModel"] == row["MinorModel"]
+        assert row["RateTableId"] == ident and row["Provenance"] == "ASSUMED"
+        samples = [
+            Fraction(r["DailyRateText"]) * 100 for r in rates if r["MinorModel"] == row["MinorModel"]
+        ]
+        assert row["ObservationCount"] == len(samples)
+        mean = sum(samples) / len(samples)
+        assert row["DailyRateCentsNumerator"] == mean.numerator
+        assert row["DailyRateCentsDenominator"] == mean.denominator
+        assert abs(Fraction(row["DailyRate"]) * 100 - mean) <= Fraction(1, 200)
+        assert row["FileSha"] == sha256(original.rate_bytes).hexdigest()
+        assert row["FileSha"] in row["SourceReference"]
+    assert repo.coverage(scope, include_estimates=False) == prices
+    assert repo.active_rows(scope) == (rates, customers)
     with pytest.raises(SqlError, match="RATE_TABLE_CONFLICT"):
         _load(repo, scope, key="ANOTHER-KEY")
     with pytest.raises(SqlError, match="RATE_TABLE_CONFLICT"):
@@ -143,8 +169,19 @@ def test_rates_cli_parity_with_generated_seed(store, monkeypatch, capsys):
         assert (result["rates"], result["operators"], result["customers"]) == (94, 63, 12)
     assert main(["rates", "verify", "--rate-table", seed_id]) == 0
     assert strict_loads(capsys.readouterr().out)["outcome"] == "match"
-    assert main(["rates", "show", "--customer", "QR", "--model", "787-10"]) == 0
-    assert strict_loads(capsys.readouterr().out)["rows"][0]["DailyRate"] is None
+    show = ["rates", "show", "--customer", "QR", "--model", "787-10"]
+    assert main(show) == 0
+    (qr,) = strict_loads(capsys.readouterr().out)["rows"]
+    assert qr["PriceStatus"] == "MODEL_RATE_ESTIMATE" and qr["DailyRate"]
+    assert main([*show, "--exact-only"]) == 0
+    (source,) = strict_loads(capsys.readouterr().out)["rows"]
+    assert source["PriceStatus"] == "UNPRICED_OPERATOR_MODEL" and source["DailyRate"] is None
+    show[3] = "NEW"
+    assert main(show) == 0
+    (unknown,) = strict_loads(capsys.readouterr().out)["rows"]
+    assert unknown == qr | {"CustomerCode": "NEW", "OperatorName": None}
+    assert main([*show, "--exact-only"]) == 0
+    assert strict_loads(capsys.readouterr().out)["rows"] == []
     assert main(["rates", "verify", "--rate-table", "RTB-" + "0" * 64]) == 2
     assert strict_loads(capsys.readouterr().out)["outcome"] == "difference"
 
@@ -168,10 +205,15 @@ def test_customer_code_boundaries_and_exact_operator_matching(store):
     repo.activate(scope, result.rate_table_id, 0, "D-31")
     prices = {
         row["CustomerCode"]: row["DailyRateText"]
-        for row in repo.coverage(scope)
+        for row in repo.source_coverage(scope)
         if row["MinorModel"] == 8
     }
     assert prices == {"AB12345": None, "A1éXYZ": "57344.37"}
+    (estimated,) = repo.coverage(scope, customer="AB12345", model="787-8")
+    assert estimated["PriceStatus"] == "MODEL_RATE_ESTIMATE"
+    assert estimated["OperatorName"] == "Aeromexico"
+    (exact,) = repo.coverage(scope, customer="A1éXYZ", model="787-8")
+    assert exact["PriceStatus"] == "PRICED" and exact["DailyRateText"] == "57344.37"
 
 
 def test_customer_code_exact_roundtrip_or_rollback(store):
@@ -188,3 +230,48 @@ def test_customer_code_exact_roundtrip_or_rollback(store):
     else:
         assert repo.verify(result.rate_table_id)
         assert repo.rows(result.rate_table_id).customers[0]["customer_code"] == "東京"
+
+
+def test_coverage_uses_one_revision_and_does_not_mix_models(store, monkeypatch):
+    scope = SCOPE + ":" + uuid4().hex
+    repo = RateTableStore(store)
+    data = (
+        f"operator,minor_model,{rate_file.RATE_COLUMN}\n"
+        "A,787-8,1\nB,787-8,2.0001\nA,787-8,1.0000\nC,787-10,7000\n"
+    ).encode()
+    mapping = b"CustomerCode,RateCustomer\nA1,A\nA2,A\nB1,B\n"
+    original = _load(repo, scope, raw=data, customer_bytes=mapping)
+    successor = _load(
+        repo,
+        scope,
+        "NEXT",
+        raw=data.replace(b"2.0001", b"4.0001"),
+        customer_bytes=mapping.replace(b"A1,A", b"A1,Z"),
+        effective=WHEN + timedelta(days=1),
+    )
+    repo.activate(scope, original.rate_table_id, 0, "D-31")
+    active = repo.active
+    calls = []
+
+    def move_head(selected_scope):
+        head = active(selected_scope)
+        if not calls:
+            repo.activate(scope, successor.rate_table_id, 1, "D-36")
+        calls.append(head)
+        return head
+
+    monkeypatch.setattr(repo, "active", move_head)
+    rows = repo.coverage(scope)
+    assert len(calls) == 1 and len(rows) == 9
+    assert {row["RateTableId"] for row in rows} == {original.rate_table_id}
+    assert {row["OperatorName"] for row in rows if row["CustomerCode"] == "A1"} == {"A"}
+    assert {row["DailyRate"] for row in rows if row["MinorModel"] == 9} == {None}
+    assert {row["PriceStatus"] for row in rows if row["MinorModel"] == 9} == {"UNPRICED_OPERATOR_MODEL"}
+    (estimate,) = repo.coverage(scope, customer="A1", model="787-8")
+    assert estimate["RateTableId"] == successor.rate_table_id
+    assert estimate["ObservationCount"] == 2 and estimate["DailyRate"] == "2.5001"
+    assert (estimate["DailyRateCentsNumerator"], estimate["DailyRateCentsDenominator"]) == (50001, 200)
+    (missing,) = repo.coverage(scope, customer="NEW", model="787-9")
+    assert missing["DailyRate"] is None and missing["PriceStatus"] == "CUSTOMER_CODE_NOT_MAPPED"
+    assert repo.coverage(scope, customer="NEW") == ()
+    assert repo.verify(original.rate_table_id) and repo.verify(successor.rate_table_id)

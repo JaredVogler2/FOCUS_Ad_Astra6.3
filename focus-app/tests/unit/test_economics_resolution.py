@@ -154,10 +154,12 @@ def _facts(inputs, policy, rows=None):
     )
 
 
-def _resolve(inputs, policy, *, facts=None):
+def _resolve(inputs, policy, *, facts=None, allow_estimates=True):
     if facts is None:
         facts = _facts(inputs, policy)
-    return resolve_economics((NEXT, LINE), inputs, facts, CUTOFF, policy)[LINE]
+    return resolve_economics(
+        (NEXT, LINE), inputs, facts, CUTOFF, policy, allow_estimates=allow_estimates
+    )[LINE]
 
 
 @pytest.mark.parametrize(
@@ -246,7 +248,7 @@ def test_resolution_order_matches_09_6_3(inputs, policy, reason):
             data = _with(inputs, CUSTOMERS)
         case "RATE_TABLE_MISMATCH":
             data = _with(inputs, TERMS, _term(inputs, DailyRate="84372.0800"))
-    e = _resolve(data, policy, facts={})
+    e = _resolve(data, policy, facts={}, allow_estimates=False)
     status = (
         "UNSUPPORTED"
         if reason in {"DAILY_RATE_INVALID", "UNSUPPORTED_CURRENCY", "UNSUPPORTED_CURVE"}
@@ -349,7 +351,8 @@ def test_selector_precedence_and_effective_boundaries(inputs, policy):
         {"LineNumber": LINE},
     ):
         data = _with(inputs, TERMS, _term(inputs, **mismatch))
-        assert _resolve(data, policy).reasons == ("NO_EFFECTIVE_TERM",)
+        assert _resolve(data, policy, allow_estimates=False).reasons == ("NO_EFFECTIVE_TERM",)
+        assert _resolve(data, policy).daily_rate_cents == 8437207
 
 
 def test_a46_authority_labels_no_fabricated_rates_and_missing_due(inputs, policy):

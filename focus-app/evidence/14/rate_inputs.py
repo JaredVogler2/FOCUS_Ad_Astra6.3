@@ -1,4 +1,4 @@
-"""Reproduce the partial rate export against the eight-line synthetic aircraft list."""
+"""Replay the pre-D-36 exact-only export against the eight-line synthetic aircraft list."""
 
 from __future__ import annotations
 
@@ -51,6 +51,7 @@ def verify_export(out: Path) -> dict:
         EFFECTIVE,
         "--owner",
         "synthetic",
+        "--exact-only",
     ]
     run = subprocess.run([sys.executable, *args], cwd=ROOT, capture_output=True, text=True, check=False)
     _verify(run.returncode == 2, "partial export exit")
@@ -152,10 +153,10 @@ def verify_export(out: Path) -> dict:
 if __name__ == "__main__":
     with TemporaryDirectory() as temp:
         evidence = verify_export(Path(temp) / "econ")
-    destination = Path(__file__).with_name("rate-inputs.json")
-    destination.write_text(
-        json.dumps(evidence, sort_keys=True, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
+    # Preserve the original record of the command as run at stage 14.
+    historical = json.loads(Path(__file__).with_name("rate-inputs.json").read_bytes())
+    historical["command"].append("--exact-only")
+    _verify(evidence == historical, "historical receipt and outputs")
     print(
         f"Verified {evidence['verified_term_count']} terms and exit {evidence['exit']} for two unpriced aircraft"
     )

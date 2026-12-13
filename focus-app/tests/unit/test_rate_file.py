@@ -1,7 +1,8 @@
-"""D-31 owner airline rate import. No fallback pricing, impure IDs or partial exports."""
+"""D-31 exact owner rate import and D-36 model-specific estimates."""
 
 import csv
 from decimal import Decimal
+from fractions import Fraction
 from hashlib import sha256
 from pathlib import Path
 from uuid import UUID
@@ -50,7 +51,7 @@ def test_rate_loader_fixture_rows(tmp_path, capsys):
     fleet = tmp_path / "fleet.csv"
     fleet.write_text("LineNumber,CustomerCode,MinorModel\n1301,BA,10\n1302,JL,8\n")
     out = tmp_path / "export"
-    args = _args(out, aircraft=fleet)
+    args = [*_args(out, aircraft=fleet), "--exact-only"]
     args[args.index("--customers")] = "--customer-codes"
     assert main(["rates", "build", *args]) == 0
     payload = strict_loads(capsys.readouterr().out)
@@ -102,10 +103,12 @@ def test_rate_loader_fixture_rows(tmp_path, capsys):
     assert rf.build(args)["exit"] == 0
     assert _bundle(out) == files
     rebuilt = tmp_path / "rebuild"
-    assert rf.build(_args(rebuilt, aircraft=fleet))["exit"] == 0
+    assert rf.build([*_args(rebuilt, aircraft=fleet), "--exact-only"])["exit"] == 0
     assert _bundle(rebuilt) == files
     updated = tmp_path / "updated"
-    assert rf.build([*_args(updated, aircraft=fleet), "--term-version", "2"])["exit"] == 0
+    assert (
+        rf.build([*_args(updated, aircraft=fleet), "--exact-only", "--term-version", "2"])["exit"] == 0
+    )
     v2 = _read_csv(updated / "economics_term.csv")
     assert all(r["TermVersion"] == "2" for r in v2)
     assert {r["TermId"] for r in terms}.isdisjoint(r["TermId"] for r in v2)
@@ -113,7 +116,7 @@ def test_rate_loader_fixture_rows(tmp_path, capsys):
 
 def test_rate_loader_unpriced_listed_never_filled(tmp_path, capsys):
     out = tmp_path / "export"
-    assert main(["rates", "build", *_args(out)]) == 2
+    assert main(["rates", "build", *_args(out), "--exact-only"]) == 2
     payload = strict_loads(capsys.readouterr().out)
     assert payload["status"] == "invalid" and payload["outcome"] == "unpriced"
     expected = [
@@ -141,6 +144,7 @@ def test_rate_loader_unpriced_listed_never_filled(tmp_path, capsys):
         [rf.AircraftKey(99, "XX", 9)],
         rf.load_rate_table(seed.RATES),
         rf.load_customer_map(seed.CUSTOMERS),
+        include_estimates=False,
     )
     assert missing == [rf.UnpricedAircraft(99, "XX", 9, "CUSTOMER_CODE_NOT_MAPPED")]
 
@@ -153,11 +157,11 @@ def test_rate_loader_conflicts_whitespace_case(tmp_path, capsys):
     customers = rf.parse_customers(
         b'CustomerCode,RateCustomer\nBA," British Airways "\nBA,British Airways\nba,british airways\n'
     )
-    terms = rf.penalty_terms(table, customers)
+    terms = rf.penalty_terms(table, customers, include_estimates=False)
     assert len(terms) == 1 and terms[0]["DailyRate"] == "84372.07" and terms[0]["CustomerCode"] == "BA"
-    assert rf.unpriced_pairs([rf.AircraftKey(1, "ba", 10)], table, customers) == [
-        rf.UnpricedAircraft(1, "ba", 10, "UNPRICED_OPERATOR_MODEL")
-    ]
+    assert rf.unpriced_pairs(
+        [rf.AircraftKey(1, "ba", 10)], table, customers, include_estimates=False
+    ) == [rf.UnpricedAircraft(1, "ba", 10, "UNPRICED_OPERATOR_MODEL")]
     rates.write_text(body + "British Airways,787-10,84000.00\n")
     out = tmp_path / "export"
     assert main(["rates", "build", *_args(out, rates=rates)]) == 1
@@ -172,8 +176,8 @@ def test_rate_loader_column_by_name(tmp_path):
     )
     assert a.rows == b.rows and a.file_sha != b.file_sha
     customers = rf.parse_customers("CustomerCode,RateCustomer\nAM,Aeroméxico\nAX,Aeromexico\n".encode())
-    (first,) = rf.penalty_terms(a, customers)
-    (second,) = rf.penalty_terms(b, customers)
+    (first,) = rf.penalty_terms(a, customers, include_estimates=False)
+    (second,) = rf.penalty_terms(b, customers, include_estimates=False)
     assert first["CustomerCode"] == "AM"
     # The evidence binds the original file bytes. All business fields and IDs must agree.
     assert first | {"SourceReference": second["SourceReference"]} == second
@@ -213,7 +217,7 @@ def test_rate_decimal_rejected_without_rounding(rate):
 
 def test_all_rate_input_problems_reported_and_previous_export_preserved(tmp_path):
     out = tmp_path / "export"
-    assert rf.build(_args(out))["exit"] == 2
+    assert rf.build(_args(out))["exit"] == 0
     prior = _bundle(out)
     rates, customers, aircraft = (
         tmp_path / name for name in ("rates.csv", "customers.csv", "aircraft.csv")
@@ -239,7 +243,7 @@ def test_all_rate_input_problems_reported_and_previous_export_preserved(tmp_path
 
 def test_rate_output_failure_does_not_publish_partial_changes(tmp_path, monkeypatch):
     out = tmp_path / "export"
-    assert rf.build(_args(out))["exit"] == 2
+    assert rf.build(_args(out))["exit"] == 0
     prior = _bundle(out)
 
     def disk_full(fd):
@@ -306,3 +310,70 @@ def test_unrelated_directory_refused(tmp_path):
     existing.write_bytes(b"unrelated")
     assert rf.build(_args(tmp_path))["code"] == "RATE_OUTPUT_FAILED"
     assert _bundle(tmp_path) == {"keep": b"unrelated"}
+
+
+def test_default_export_fills_only_gaps_with_same_model_mean(tmp_path, capsys):
+    """D-36: express the rational in the reference and round only the USD export."""
+    output = tmp_path / "estimated"
+    fleet = tmp_path / "aircraft.csv"
+    fleet.write_bytes(FLEET.read_bytes().rstrip() + b"\n1309,NEW,9\n1310,NEW,9\n")
+    args = _args(output, aircraft=fleet)
+    assert main(["rates", "build", *args]) == 0
+    result = strict_loads(capsys.readouterr().out)
+    assert result["terms"] == 39 and result["unpriced"] == []
+    receipt = strict_loads((output / "build_receipt.json").read_bytes())
+    assert receipt["schema_version"] == 2
+    assert receipt["counts"]["estimated"] == len(result["estimated"]) == 13
+    assert receipt["estimated"] == result["estimated"]
+    assert _read_csv(output / "unpriced.csv") == []
+    rows = _read_csv(output / "economics_term.csv")
+    assert len(rows) == len({r["TermId"] for r in rows}) == 39
+    terms = {(r["CustomerCode"], int(r["MinorModel"])): r for r in rows}
+    rates = rf.load_rate_table(seed.RATES)
+    customers = rf.load_customer_map(seed.CUSTOMERS)
+    exact = rf.penalty_terms(rates, customers, include_estimates=False)
+    for row in exact:
+        key = (row["CustomerCode"], row["MinorModel"])
+        for name in ("Methodology", "DailyRate", "SourceReference", "TermId"):
+            assert terms[key][name] == row[name]
+    assert rf.unpriced_pairs(rf.load_aircraft(fleet), rates, customers) == []
+    estimates = {(r["CustomerCode"], r["MinorModel"]) for r in receipt["estimated"]}
+    assert estimates == set(terms).difference((r["CustomerCode"], r["MinorModel"]) for r in exact)
+    assert {("QR", 10), ("TK", 10), ("NEW", 8), ("NEW", 9), ("NEW", 10)} <= estimates
+    for key in estimates:
+        row = terms[key]
+        assert row["SelectorType"] == "CUSTOMER_MODEL" and row["Provenance"] == "ASSUMED"
+        assert "D-36" in row["Methodology"]
+        sample = [
+            Fraction(r["daily_rate"]) * 100 for r in rates.rows if r["minor_model"] == f"787-{key[1]}"
+        ]
+        cents = sum(sample) / len(sample)
+        reference = row["SourceReference"]
+        assert f"MODEL_RATE_ESTIMATE 787-{key[1]} n={len(sample)} " in reference
+        assert f"cents={cents.numerator}/{cents.denominator} " in reference
+        assert f"sha256={rates.file_sha}" in reference
+        assert len(row["DailyRate"].split(".")[1]) == 4
+        assert abs(Fraction(row["DailyRate"]) * 100 - cents) <= Fraction(1, 200)
+    files = _bundle(output)
+    assert rf.build(args)["exit"] == 0 and _bundle(output) == files
+
+
+def test_model_means_never_cross_models_or_weight_by_customer(tmp_path):
+    rates = tmp_path / "rates.csv"
+    # The average rounds exactly half up. The duplicate operator and second
+    # customer code for the same operator must not bias the sample.
+    rates.write_text(HEADER + "A,787-8,1\nA,787-8,1.0000\nB,787-8,2.0001\nC,787-9,9000\n")
+    customers = tmp_path / "customers.csv"
+    customers.write_text("CustomerCode,RateCustomer\nX,A\nY,A\n")
+    fleet = tmp_path / "fleet.csv"
+    fleet.write_text("LineNumber,CustomerCode,MinorModel\n101,U,8\n102,U,10\n103,X,10\n")
+    out = tmp_path / "out"
+    report = rf.build(_args(out, rates=rates, customers=customers, aircraft=fleet))
+    assert report["exit"] == 2
+    assert [row["LineNumber"] for row in report["unpriced"]] == [102, 103]
+    terms = {(r["CustomerCode"], r["MinorModel"]): r for r in _read_csv(out / "economics_term.csv")}
+    assert len(terms) == 6 and all(key[1] != "10" for key in terms)
+    assert terms["X", "8"]["DailyRate"] == "1"
+    assert terms["U", "8"]["DailyRate"] == "1.5001"
+    assert "n=2 cents=30001/200 " in terms["U", "8"]["SourceReference"]
+    assert terms["U", "9"]["DailyRate"] == "9000.0000"
