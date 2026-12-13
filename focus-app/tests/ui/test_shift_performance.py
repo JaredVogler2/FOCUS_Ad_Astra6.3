@@ -222,7 +222,9 @@ def test_shift_performance_evaluated_fixture(page, evaluated):
 
 
 def test_explanation_queues_visible_work_with_trackable_run(page, publication):
-    url, _ = publication
+    from focus.workers import run_requested
+
+    url, worker = publication
     _login(page, url)
     page.goto(url + "/dashboard#team-lead?team=PROD-A&date=2026-10-26&shift=1")
     view = _loaded(page, "team-lead")
@@ -245,6 +247,10 @@ def test_explanation_queues_visible_work_with_trackable_run(page, publication):
     with page.expect_request("**/api/v1/runs/" + run["run_id"]):
         link.click()
     expect(view.locator(".shift-explanation")).to_contain_text(run["run_id"])
+    # The shared browser publication also serves IE and dispatch tests. Finish
+    # this exact tracked request instead of leaving work for another test.
+    finished = run_requested(worker, "app", run["run_id"], kind="explanation")
+    assert finished.status == "completed" and finished.result_receipt
 
 
 def test_amendment_requires_feasible_work_and_version(page, address):
