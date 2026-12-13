@@ -1,0 +1,35 @@
+# Planning goals and assumptions
+
+This is the working brief for the December 13, 2026 checkpoint. It summarizes the [owner's instructions](OWNER_REQUIREMENTS.md), [implementation decisions](DECISIONS.md), [constraint catalog](../../../docs/reference/06_SCHEDULING_CONSTRAINTS.md) and [reviewed corrections](SPEC_CONFLICTS.md). See [progress](PROGRESS.md) and [status by stage](STATUS.json) for implemented scope.
+
+## What qualifies as success
+
+Run one coordinated planning cycle starting 20 minutes before each shift. Make the accepted executable plan available to the appropriate people by shift start. Measure at most **900 seconds** from the earlier of the initial data pull or cut to the first authorized, usable display. Count waiting, data transfer, calculation, scheduling, validation, staging, readback, signing, acceptance, recovery and display. Preserve a trace of every phase.
+
+For the 50-aircraft test, include the dynamic set of aircraft with open work. Account for every relevant job through delivery, including jobs that cannot start. Publish only after independent reconstruction of checks G00–G32 with zero violations and zero required checks skipped. Record blockers and unknown completion dates so a partial result cannot look like a complete low-cost plan. [Acceptance cases](../../../docs/reference/13_ACCEPTANCE_CATALOG.md) define further gates.
+
+## Scheduling assumptions
+
+| Topic | Working rule and test implications |
+| --- | --- |
+| Aircraft and positions | Expect 4,000–4,500 baseline and 2,500–3,000 rework jobs per aircraft. The upper case is 375,000 jobs over 50 aircraft. Four positions use four working dates each. Position 0 uses 700 as a station hint. The remaining station codes in the test are synthetic. Open work varies by cut. |
+| Dependencies | Reuse baseline definitions by applicable minor model. Resolve jobs and predecessors on the same aircraft line. A finish-to-start successor waits for local release, including required inspections and lag. Another aircraft cannot satisfy it. Preserve every typed source relationship. The test generator gives interior baseline jobs two to five predecessors and successors, with natural entry and exit jobs. This range is not a production limit. |
+| Workforce | Use effective roster assignments before attendance marks are available. Exclude known absences. The assumed utilization cap is floor(0.85 × eligible team roster) distinct activated people per shift. Apply it once. Reconcile actual attendance separately. Check qualifications over the whole interval, crew size, calendar, breaks, overtime authorization, travel and simultaneous duties. |
+| Global resources | Aircraft share eligible mechanics, inspectors, support and constrained resources. Reserve every assigned person on a single timeline. Verify tools against a real feed before claiming coverage of tool contention. |
+| Work readiness | Respect release dates, holds, station restrictions, parts, in-progress work, rework links, quality inspections, signoffs and predecessors. Preserve the reason if a job cannot be placed. Separate an executable decision from a forecast assumption. |
+| Late delivery | Allow two full local calendar days after the planned CS744 unload date using the site calendar. Charge the aircraft's daily rate × late minutes ÷ 1,440. Use exact arithmetic for comparisons. Known dates and unresolved dates stay separate. |
+| Rate coverage | Honor overrides, contracts and exact customer-model matches first. For an absent pair use the mean of distinct operators for that same minor model, 8, 9 or 10. Label the estimate and keep its source and sample count. The current [pricing trial](../../evidence/14/d36/REPORT.md) covers 36 pairs. A missing entire model sample needs source resolution. |
+| Stability | Keep safe prior commitments for days 0–2. Try the same time and crew, then an alternate qualified crew at that time. Record moves, deferrals and safety changes. Track delivery commitments separately using distinct accepted forecasts. Feasibility and protected commitments precede exact economic cost. |
+| Technology | The current scheduler is Python. A native Rust component remains an option after profiling and decision-parity checks. For company pipelines prefer [GitLab, Python, JSON, pymssql and teradatasql](GITLAB_DATA_PIPELINE.md). The preferred path has no ODBC dependency. Production source access, infrastructure and credentials stay with the company. |
+
+## Performance over time
+
+Freeze the plan crews received before the shift. Collect changes throughout the day without launching another scheduling run. Retain completions, actual labor, added work, holds, shortages, changes in eligibility, reopenings and reviewed excusals with their timestamps and sources. Preserve the original baseline when late data arrives. Compare planned work, completed work, work added after the cut and reasons for misses across a shift, day, week, quarter or custom range. The [performance requirements](PERFORMANCE_GRADING.md) and [scoring policy](../../../docs/reference/15_SCORING_POLICY_DECISION.md) govern the later scoring and Gridiron views.
+
+## Work still needed
+
+1. Implement [stage 17](../../../prompts/17_PLAN_REPAIR_AND_SEARCH_BUDGET.md) to repair a compatible plan, measure drift, fall back to a full solve when required and respect the time budget.
+2. Complete independent validation and mutation tests, then build the accepted-plan and display path with frozen goals and recovery. Preserve the separate executable and forecast authorities.
+3. Scale input storage and replay beyond the current 512 MiB raw snapshot bound. Test a representative roster, horizon and mix of open versus completed work. Keep an overloaded trial to check deferrals. In the [synthetic stress calculation](../../evidence/16/profiling/README.md), repair demand alone exceeded the test team's available minutes by 116.7 times. That ratio applies only to the synthetic test roster.
+4. Verify the **same** 50-aircraft workload end to end on approved infrastructure. Record peak memory, elapsed time by step, coverage, completion, exceptions and recovery. Repeat under disruptions. The [current measurements](../../../README.md#what-has-been-measured) use different workloads.
+5. Verify observation completeness, performance grading, role-specific displays and operational readiness against the remaining [ordered stages](../../../prompts/README.md).

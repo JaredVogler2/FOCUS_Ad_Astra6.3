@@ -1,0 +1,17 @@
+# Project reports and workbooks
+
+These are dated snapshots of the synthetic development work. Use the linked evidence and [current decisions](../execution/DECISIONS.md) when interpreting earlier assumptions. A test workbook can show example assignments without establishing delivery feasibility for a full production workload.
+
+| Report | What to look for | Supporting work |
+| --- | --- | --- |
+| [Scheduling plan · PDF](FOCUS-Scheduling-Plan.pdf) | Steps from source reads to a visible shift plan | [Delivery plan](../execution/SCHEDULING_DELIVERY.md) |
+| [Synthetic development · PDF](FOCUS-Synthetic-Development.pdf) | How to test before connecting company systems | [Rehearsal guide](../execution/SYNTHETIC_DEVELOPMENT.md) |
+| [Production workload · PDF](FOCUS-Production-Workload.pdf) | Four positions, shared job definitions and aircraft-local links | [Network trials](../../evidence/15/volume/REPORT.md) |
+| [Work and inspections · PDF](FOCUS-Work-and-Inspection-Check.pdf) | How phases and release conditions relate | [Phase verification](../../evidence/12/REPORT.md) |
+| [Crew and costs · PDF](FOCUS-Crew-and-Costs.pdf) | Resource conflicts and delivery economics | [Duty ledger](../../evidence/13/REPORT.md) and [costs](../../evidence/14/REPORT.md) |
+| [Airline rates · Excel](FOCUS-Airline-Rates.xlsx) | Customer and minor-model pricing | [D-36 sample sizes and estimates](../../evidence/14/d36/REPORT.md) |
+| [Roster and eligibility · Excel](FOCUS-Roster-and-Eligibility.xlsx) | Availability and qualifications | [Roster](../../evidence/07/REPORT.md) and [eligibility](../../evidence/08/REPORT.md) |
+| [Assignment trial · Excel](FOCUS-Assignment-Trial.xlsx) | Small crew allocation examples | [Assignment rehearsal](../../evidence/04/ASSIGNMENTS.md) |
+| [Fleet schedule · Excel](FOCUS-Fleet-Schedule.xlsx) | 50-aircraft template and sample assignments | [Worker timing and validation](../../evidence/15/REPORT.md) |
+
+The [later four-position trial](../../evidence/16/positions/README.md) used 6,000 jobs, a different workload from the fleet workbook. Newer results are kept as machine-readable receipts with the scripts that generated them.

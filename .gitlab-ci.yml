@@ -1,0 +1,3 @@
+# The application pipeline can run either from this repository or from the app directory.
+include:
+  - local: "/focus-app/.gitlab-ci.yml"

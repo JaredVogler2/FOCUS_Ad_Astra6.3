@@ -3,6 +3,10 @@
 Where the application and its specification live, and what they were built against. Written in stage 00; stage 01 adds the
 SHA-256 of every file copied from the specification and the locked package versions.
 
+## Current checkout · December 13, 2026
+
+The owner chose [FOCUS Ad Astra 6.3](https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3) as the private development repository. Use branch `main`. The repository root is SPEC_ROOT and `focus-app/` is APP_ROOT. The original root README is now [SPECIFICATION.md](../../../SPECIFICATION.md) with its content unchanged. The [repository guide](../../../README.md) points to the current implementation. Keep source specification files separate from the application's working copies. A root GitLab include selects the application jobs. The following paths, origins and initial status metadata document the original build environment.
+
 ## Application root (APP_ROOT)
 
 | Item | Value |

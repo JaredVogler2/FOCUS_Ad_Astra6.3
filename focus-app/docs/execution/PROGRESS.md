@@ -6,6 +6,10 @@ specification inconsistencies in [`SPEC_CONFLICTS.md`](SPEC_CONFLICTS.md); the r
 2026-12-04 in [`BRIEF_RECONCILIATION.md`](BRIEF_RECONCILIATION.md); the answer to the owner's economics addendum of the
 same day in [`BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md`](BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md).
 
+## Dedicated development repository · December 13, 2026
+
+Continue in [FOCUS Ad Astra 6.3](https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3) on `main`. The [working goals](GOALS.md), [report index](../reports/README.md) and [repository guide](../../../README.md) summarize the checkpoint. The original specification and application retain their relative paths. This remains an active build.
+
 ## Build resumed on 2026-12-12
 
 The post-review instruction to incorporate the findings is recorded in [A-13 to A-16](DECISIONS.md).
@@ -232,3 +236,4 @@ decision.
 | One file is created outside `focus-app/`: `.github/workflows/focus-app-ci.yml` at the repository root, so that GitHub runs the application's CI (added in stage 01). | A-05 | Owner, 2026-12-04 |
 | `policy_id = "POL-" + content_sha`, semantic hash without `revision` — the schema and registry page reading, not prompt 01's (conflict SC-01). | A-04 | Owner, 2026-12-04 |
 | `STATUS.json` carries `spec_repository_commit` and the alias `spec_repository_sha` (two prompts name the field differently, SC-02). | A-03 | Engineering |
+| The owner selected a dedicated repository for the entire working project. In the destination the original root README is preserved as SPECIFICATION.md. A new root README and GitLab include point to the application. | A-51 | Owner, 2026-12-13 |
