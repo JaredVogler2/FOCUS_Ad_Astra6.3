@@ -1,0 +1,663 @@
+{
+  "calendar_trial_and_report_clock": {
+    "cpu_ns": 6360786563,
+    "peak_rss_kib": 56524,
+    "wall_ns": 7807085828
+  },
+  "calendar_trial_jobs_per_line": 16,
+  "capacity": {
+    "original_calendar": {
+      "activation": [
+        85,
+        100
+      ],
+      "demand_minus_ceiling_minutes": {
+        "PROD-A": 2401830,
+        "PROD-A_rare": 800610,
+        "PROD-B": 18006580,
+        "PROD-B_rare": 5999360,
+        "PROD-C": 2401580,
+        "PROD-C_rare": 799610,
+        "PROD-D": 2402330,
+        "PROD-D_rare": 800110,
+        "QA": -54585
+      },
+      "eligible_shifts_with_regular_time": {
+        "S1": 18,
+        "S2": 18,
+        "S3": 20
+      },
+      "last_regular_open_end": "2026-11-14T05:45:00-05:00",
+      "mechanic_demand_to_capacity": 48.87,
+      "mechanic_minute_shortfall": 25212320,
+      "mechanic_upper_minutes": 526680,
+      "qa_upper_minutes": 65835,
+      "team_demand_to_capacity": {
+        "PROD-A": 19.241,
+        "PROD-A_rare": 19.241,
+        "PROD-B": 137.755,
+        "PROD-B_rare": 137.691,
+        "PROD-C": 19.239,
+        "PROD-C_rare": 19.219,
+        "PROD-D": 19.245,
+        "PROD-D_rare": 19.23,
+        "QA": 0.171
+      },
+      "teams_per_shift": {
+        "PROD-A": {
+          "activated": 6,
+          "rostered": 8
+        },
+        "PROD-B": {
+          "activated": 6,
+          "rostered": 8
+        },
+        "PROD-C": {
+          "activated": 6,
+          "rostered": 8
+        },
+        "PROD-D": {
+          "activated": 6,
+          "rostered": 8
+        },
+        "QA": {
+          "activated": 3,
+          "rostered": 4
+        }
+      },
+      "through": "2026-11-14T07:00:00-05:00",
+      "upper_person_minutes": {
+        "PROD-A": 131670,
+        "PROD-A_rare": 43890,
+        "PROD-B": 131670,
+        "PROD-B_rare": 43890,
+        "PROD-C": 131670,
+        "PROD-C_rare": 43890,
+        "PROD-D": 131670,
+        "PROD-D_rare": 43890,
+        "QA": 65835
+      }
+    },
+    "supplied_calendar_through_last_shift": {
+      "activation": [
+        85,
+        100
+      ],
+      "demand_minus_ceiling_minutes": {
+        "PROD-A": 2363790,
+        "PROD-A_rare": 787930,
+        "PROD-B": 17968540,
+        "PROD-B_rare": 5986680,
+        "PROD-C": 2363540,
+        "PROD-C_rare": 786930,
+        "PROD-D": 2364290,
+        "PROD-D_rare": 787430,
+        "QA": -73605
+      },
+      "eligible_shifts_with_regular_time": {
+        "S1": 23,
+        "S2": 23,
+        "S3": 26
+      },
+      "last_regular_open_end": "2026-11-21T05:45:00-05:00",
+      "mechanic_demand_to_capacity": 37.916,
+      "mechanic_minute_shortfall": 25060160,
+      "mechanic_upper_minutes": 678840,
+      "qa_upper_minutes": 84855,
+      "team_demand_to_capacity": {
+        "PROD-A": 14.928,
+        "PROD-A_rare": 14.928,
+        "PROD-B": 106.878,
+        "PROD-B_rare": 106.828,
+        "PROD-C": 14.927,
+        "PROD-C_rare": 14.911,
+        "PROD-D": 14.931,
+        "PROD-D_rare": 14.92,
+        "QA": 0.133
+      },
+      "teams_per_shift": {
+        "PROD-A": {
+          "activated": 6,
+          "rostered": 8
+        },
+        "PROD-B": {
+          "activated": 6,
+          "rostered": 8
+        },
+        "PROD-C": {
+          "activated": 6,
+          "rostered": 8
+        },
+        "PROD-D": {
+          "activated": 6,
+          "rostered": 8
+        },
+        "QA": {
+          "activated": 3,
+          "rostered": 4
+        }
+      },
+      "through": "2026-11-21T07:00:00-05:00",
+      "upper_person_minutes": {
+        "PROD-A": 169710,
+        "PROD-A_rare": 56570,
+        "PROD-B": 169710,
+        "PROD-B_rare": 56570,
+        "PROD-C": 169710,
+        "PROD-C_rare": 56570,
+        "PROD-D": 169710,
+        "PROD-D_rare": 56570,
+        "QA": 84855
+      }
+    },
+    "supplied_calendar_through_latest_due": {
+      "activation": [
+        85,
+        100
+      ],
+      "demand_minus_ceiling_minutes": {
+        "PROD-A": 2401560,
+        "PROD-A_rare": 800520,
+        "PROD-B": 18006310,
+        "PROD-B_rare": 5999270,
+        "PROD-C": 2401310,
+        "PROD-C_rare": 799520,
+        "PROD-D": 2402060,
+        "PROD-D_rare": 800020,
+        "QA": -54720
+      },
+      "eligible_shifts_with_regular_time": {
+        "S1": 18,
+        "S2": 18,
+        "S3": 21
+      },
+      "last_regular_open_end": "2026-11-16T00:00:00-05:00",
+      "mechanic_demand_to_capacity": 48.77,
+      "mechanic_minute_shortfall": 25211240,
+      "mechanic_upper_minutes": 527760,
+      "qa_upper_minutes": 65970,
+      "team_demand_to_capacity": {
+        "PROD-A": 19.202,
+        "PROD-A_rare": 19.202,
+        "PROD-B": 137.473,
+        "PROD-B_rare": 137.409,
+        "PROD-C": 19.2,
+        "PROD-C_rare": 19.179,
+        "PROD-D": 19.206,
+        "PROD-D_rare": 19.191,
+        "QA": 0.171
+      },
+      "teams_per_shift": {
+        "PROD-A": {
+          "activated": 6,
+          "rostered": 8
+        },
+        "PROD-B": {
+          "activated": 6,
+          "rostered": 8
+        },
+        "PROD-C": {
+          "activated": 6,
+          "rostered": 8
+        },
+        "PROD-D": {
+          "activated": 6,
+          "rostered": 8
+        },
+        "QA": {
+          "activated": 3,
+          "rostered": 4
+        }
+      },
+      "through": "2026-11-16T00:00:00-05:00",
+      "upper_person_minutes": {
+        "PROD-A": 131940,
+        "PROD-A_rare": 43980,
+        "PROD-B": 131940,
+        "PROD-B_rare": 43980,
+        "PROD-C": 131940,
+        "PROD-C_rare": 43980,
+        "PROD-D": 131940,
+        "PROD-D_rare": 43980,
+        "QA": 65970
+      }
+    }
+  },
+  "cutoff_utc": "2026-10-26T09:40:00+00:00",
+  "explicit_new_working_dates": [
+    "2026-11-16",
+    "2026-11-17",
+    "2026-11-18",
+    "2026-11-19",
+    "2026-11-20"
+  ],
+  "measured_subset": {
+    "entire_fleet_mechanic_ceiling_minutes": 678840,
+    "jobs": 22500,
+    "lines": [
+      1302,
+      1303,
+      1304
+    ],
+    "mechanic_minute_shortfall_even_if_all_other_lines_ignored": 865500,
+    "mechanic_minutes": 1544340
+  },
+  "original": {
+    "admission": {
+      "dispositions": {
+        "ADMITTED": 797,
+        "BLOCKED": 3
+      },
+      "gap_counts": {
+        "ASSUMED_PLANNING_TERM": 50,
+        "ATTENDANCE_FEED_EMPTY": 1,
+        "CALENDAR_ENDS_BEFORE_DUE": 49,
+        "MODEL_RATE_ESTIMATE": 16,
+        "PART_CONDITIONAL": 1,
+        "PART_NOT_RECEIVED": 1,
+        "PREDECESSOR_CONDITIONAL": 18,
+        "PREDECESSOR_NOT_EXECUTABLE": 18,
+        "PREDECESSOR_NOT_SCHEDULABLE": 2,
+        "STATUS_ON_HOLD": 1
+      },
+      "jobs": 800,
+      "lines": 50,
+      "policy_id": "POL-437ee4aab6459a985d31c929e8c87943efee90a2827ad8931b4e8e8d26ee79cb",
+      "run": "RUN-6959e7b44828429a4c21806b9d219ca42738c4f8dd529810b9cf38aaccab85c2",
+      "source_sha": "3572bbc813a4c968dc66556d764e4cbbe7d249fcadea5cba069a5b2a9b2cad0d",
+      "sources": 46
+    },
+    "cohorts": [
+      {
+        "dates": {
+          "due": "2026-11-13T00:00:00-05:00",
+          "gap": null,
+          "last_calendar_date": "2026-11-15",
+          "last_eligible_end_incl_ot_geometry": "2026-11-14T07:00:00-05:00",
+          "position_days": [
+            [
+              "2026-10-24",
+              "2026-10-26",
+              "2026-10-27",
+              "2026-10-28"
+            ],
+            [
+              "2026-10-29",
+              "2026-10-30",
+              "2026-10-31",
+              "2026-11-01"
+            ],
+            [
+              "2026-11-03",
+              "2026-11-04",
+              "2026-11-05",
+              "2026-11-06"
+            ],
+            [
+              "2026-11-07",
+              "2026-11-08",
+              "2026-11-09",
+              "2026-11-10"
+            ]
+          ],
+          "unload": "2026-11-10"
+        },
+        "lines": [
+          1301
+        ]
+      },
+      {
+        "dates": {
+          "due": "2026-11-16T00:00:00-05:00",
+          "gap": "CALENDAR_ENDS_BEFORE_DUE",
+          "last_calendar_date": "2026-11-15",
+          "last_eligible_end_incl_ot_geometry": "2026-11-14T07:00:00-05:00",
+          "position_days": [
+            [
+              "2026-10-26",
+              "2026-10-27",
+              "2026-10-28",
+              "2026-10-29"
+            ],
+            [
+              "2026-10-30",
+              "2026-10-31",
+              "2026-11-01",
+              "2026-11-03"
+            ],
+            [
+              "2026-11-04",
+              "2026-11-05",
+              "2026-11-06",
+              "2026-11-09"
+            ],
+            [
+              "2026-11-10",
+              "2026-11-11",
+              "2026-11-12",
+              "2026-11-13"
+            ]
+          ],
+          "unload": "2026-11-13"
+        },
+        "lines": [
+          1302,
+          1303,
+          1304,
+          1305,
+          1306,
+          1307,
+          1308,
+          1309,
+          1310,
+          1311,
+          1312,
+          1313,
+          1314,
+          1315,
+          1316,
+          1317,
+          1318,
+          1319,
+          1320,
+          1321,
+          1322,
+          1323,
+          1324,
+          1325,
+          1326,
+          1327,
+          1328,
+          1329,
+          1330,
+          1331,
+          1332,
+          1333,
+          1334,
+          1335,
+          1336,
+          1337,
+          1338,
+          1339,
+          1340,
+          1341,
+          1342,
+          1343,
+          1344,
+          1345,
+          1346,
+          1347,
+          1348,
+          1349,
+          1350
+        ]
+      }
+    ]
+  },
+  "roster_sha": "98cef1f789bde5683cbc3f64e3e24959762220c2dccb80c08645f278819a4910",
+  "schedule_run": false,
+  "staffing_projection": {
+    "full_admissions": 6,
+    "mechanic_minutes": 25739000,
+    "per_position": {
+      "700": {
+        "all_lines_mechanic_active_slots_per_shift": 1340.208,
+        "average_line_mechanic_active_slots_per_shift": 26.804,
+        "mechanic_minutes": 6433000,
+        "minutes_and_counts": {
+          "PROD-A": 636250,
+          "PROD-A_rare": 211500,
+          "PROD-B": 4532000,
+          "PROD-B_rare": 1511000,
+          "PROD-C": 632250,
+          "PROD-C_rare": 209250,
+          "PROD-D": 632500,
+          "PROD-D_rare": 212000,
+          "QA": 2250,
+          "baseline": 56250,
+          "rework": 37500
+        },
+        "one_active_slot_per_shift_minutes_over_target": 4800,
+        "position": 0,
+        "qa_minutes": 2250
+      },
+      "9901": {
+        "all_lines_mechanic_active_slots_per_shift": 1341.146,
+        "average_line_mechanic_active_slots_per_shift": 26.823,
+        "mechanic_minutes": 6437500,
+        "minutes_and_counts": {
+          "PROD-A": 632000,
+          "PROD-A_rare": 212250,
+          "PROD-B": 4542250,
+          "PROD-B_rare": 1511750,
+          "PROD-C": 631500,
+          "PROD-C_rare": 211250,
+          "PROD-D": 631750,
+          "PROD-D_rare": 208250,
+          "QA": 4500,
+          "baseline": 56250,
+          "rework": 37500
+        },
+        "one_active_slot_per_shift_minutes_over_target": 4800,
+        "position": 1,
+        "qa_minutes": 4500
+      },
+      "9902": {
+        "all_lines_mechanic_active_slots_per_shift": 1340.417,
+        "average_line_mechanic_active_slots_per_shift": 26.808,
+        "mechanic_minutes": 6434000,
+        "minutes_and_counts": {
+          "PROD-A": 633000,
+          "PROD-A_rare": 209000,
+          "PROD-B": 4531500,
+          "PROD-B_rare": 1510750,
+          "PROD-C": 636750,
+          "PROD-C_rare": 212000,
+          "PROD-D": 632750,
+          "PROD-D_rare": 211500,
+          "QA": 2250,
+          "baseline": 56250,
+          "rework": 37500
+        },
+        "one_active_slot_per_shift_minutes_over_target": 4800,
+        "position": 2,
+        "qa_minutes": 2250
+      },
+      "9903": {
+        "all_lines_mechanic_active_slots_per_shift": 1340.521,
+        "average_line_mechanic_active_slots_per_shift": 26.81,
+        "mechanic_minutes": 6434500,
+        "minutes_and_counts": {
+          "PROD-A": 632250,
+          "PROD-A_rare": 211750,
+          "PROD-B": 4532500,
+          "PROD-B_rare": 1509750,
+          "PROD-C": 632750,
+          "PROD-C_rare": 211000,
+          "PROD-D": 637000,
+          "PROD-D_rare": 212250,
+          "QA": 2250,
+          "baseline": 56250,
+          "rework": 37500
+        },
+        "one_active_slot_per_shift_minutes_over_target": 4800,
+        "position": 3,
+        "qa_minutes": 2250
+      }
+    },
+    "qa_minutes": 11250,
+    "sample_census_jobs": 45000,
+    "team_minutes_and_rare_subset": {
+      "PROD-A": 2533500,
+      "PROD-A_rare": 844500,
+      "PROD-B": 18138250,
+      "PROD-B_rare": 6043250,
+      "PROD-C": 2533250,
+      "PROD-C_rare": 843500,
+      "PROD-D": 2534000,
+      "PROD-D_rare": 844000,
+      "QA": 11250
+    },
+    "weights": {
+      "1301": 1,
+      "1302": 16,
+      "1303": 16,
+      "1304": 15,
+      "1349": 1,
+      "1350": 1
+    }
+  },
+  "supplied": {
+    "admission": {
+      "dispositions": {
+        "ADMITTED": 797,
+        "BLOCKED": 3
+      },
+      "gap_counts": {
+        "ASSUMED_PLANNING_TERM": 50,
+        "ATTENDANCE_FEED_EMPTY": 1,
+        "MODEL_RATE_ESTIMATE": 16,
+        "PART_CONDITIONAL": 1,
+        "PART_NOT_RECEIVED": 1,
+        "PREDECESSOR_CONDITIONAL": 18,
+        "PREDECESSOR_NOT_EXECUTABLE": 18,
+        "PREDECESSOR_NOT_SCHEDULABLE": 2,
+        "STATUS_ON_HOLD": 1
+      },
+      "jobs": 800,
+      "lines": 50,
+      "policy_id": "POL-437ee4aab6459a985d31c929e8c87943efee90a2827ad8931b4e8e8d26ee79cb",
+      "run": "RUN-1ea119408ef3b8bfb9ab722c22c89d3c64198c2fa0802e908bcb64956937c43e",
+      "source_sha": "41b41cf227c23a59f7e0cef764e075e3748bf6824ed5a480b9db1b3c768dc32e",
+      "sources": 46
+    },
+    "cohorts": [
+      {
+        "dates": {
+          "due": "2026-11-13T00:00:00-05:00",
+          "gap": null,
+          "last_calendar_date": "2026-11-20",
+          "last_eligible_end_incl_ot_geometry": "2026-11-21T07:00:00-05:00",
+          "position_days": [
+            [
+              "2026-10-24",
+              "2026-10-26",
+              "2026-10-27",
+              "2026-10-28"
+            ],
+            [
+              "2026-10-29",
+              "2026-10-30",
+              "2026-10-31",
+              "2026-11-01"
+            ],
+            [
+              "2026-11-03",
+              "2026-11-04",
+              "2026-11-05",
+              "2026-11-06"
+            ],
+            [
+              "2026-11-07",
+              "2026-11-08",
+              "2026-11-09",
+              "2026-11-10"
+            ]
+          ],
+          "unload": "2026-11-10"
+        },
+        "lines": [
+          1301
+        ]
+      },
+      {
+        "dates": {
+          "due": "2026-11-16T00:00:00-05:00",
+          "gap": null,
+          "last_calendar_date": "2026-11-20",
+          "last_eligible_end_incl_ot_geometry": "2026-11-21T07:00:00-05:00",
+          "position_days": [
+            [
+              "2026-10-26",
+              "2026-10-27",
+              "2026-10-28",
+              "2026-10-29"
+            ],
+            [
+              "2026-10-30",
+              "2026-10-31",
+              "2026-11-01",
+              "2026-11-03"
+            ],
+            [
+              "2026-11-04",
+              "2026-11-05",
+              "2026-11-06",
+              "2026-11-09"
+            ],
+            [
+              "2026-11-10",
+              "2026-11-11",
+              "2026-11-12",
+              "2026-11-13"
+            ]
+          ],
+          "unload": "2026-11-13"
+        },
+        "lines": [
+          1302,
+          1303,
+          1304,
+          1305,
+          1306,
+          1307,
+          1308,
+          1309,
+          1310,
+          1311,
+          1312,
+          1313,
+          1314,
+          1315,
+          1316,
+          1317,
+          1318,
+          1319,
+          1320,
+          1321,
+          1322,
+          1323,
+          1324,
+          1325,
+          1326,
+          1327,
+          1328,
+          1329,
+          1330,
+          1331,
+          1332,
+          1333,
+          1334,
+          1335,
+          1336,
+          1337,
+          1338,
+          1339,
+          1340,
+          1341,
+          1342,
+          1343,
+          1344,
+          1345,
+          1346,
+          1347,
+          1348,
+          1349,
+          1350
+        ]
+      }
+    ]
+  },
+  "synthetic": true,
+  "timezone": "America/New_York"
+}

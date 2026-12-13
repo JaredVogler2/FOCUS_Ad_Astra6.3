@@ -1,0 +1,113 @@
+{
+  "calendar": {
+    "due": "2026-11-13T00:00:00-05:00",
+    "gap": null,
+    "last_calendar_date": "2026-11-20",
+    "last_eligible_end_incl_ot_geometry": "2026-11-21T07:00:00-05:00",
+    "position_days": [
+      [
+        "2026-10-24",
+        "2026-10-26",
+        "2026-10-27",
+        "2026-10-28"
+      ],
+      [
+        "2026-10-29",
+        "2026-10-30",
+        "2026-10-31",
+        "2026-11-01"
+      ],
+      [
+        "2026-11-03",
+        "2026-11-04",
+        "2026-11-05",
+        "2026-11-06"
+      ],
+      [
+        "2026-11-07",
+        "2026-11-08",
+        "2026-11-09",
+        "2026-11-10"
+      ]
+    ],
+    "unload": "2026-11-10"
+  },
+  "clock": {
+    "cpu_ns": 23169023806,
+    "peak_rss_kib": 151400,
+    "wall_ns": 51702827111
+  },
+  "dispositions": {
+    "ADMITTED": 7500
+  },
+  "gap_counts": {
+    "ASSUMED_PLANNING_TERM": 1,
+    "ATTENDANCE_FEED_EMPTY": 1,
+    "MODEL_RATE_ESTIMATE": 1
+  },
+  "jobs": 7500,
+  "line": 1301,
+  "lines": 1,
+  "minimum_late_minutes": 1370,
+  "minor_model": 10,
+  "policy_id": "POL-437ee4aab6459a985d31c929e8c87943efee90a2827ad8931b4e8e8d26ee79cb",
+  "positions": {
+    "700": {
+      "PROD-A": 12725,
+      "PROD-A_rare": 4230,
+      "PROD-B": 90640,
+      "PROD-B_rare": 30220,
+      "PROD-C": 12645,
+      "PROD-C_rare": 4185,
+      "PROD-D": 12650,
+      "PROD-D_rare": 4240,
+      "QA": 45,
+      "baseline": 1125,
+      "rework": 750
+    },
+    "9901": {
+      "PROD-A": 12640,
+      "PROD-A_rare": 4245,
+      "PROD-B": 90845,
+      "PROD-B_rare": 30235,
+      "PROD-C": 12630,
+      "PROD-C_rare": 4225,
+      "PROD-D": 12635,
+      "PROD-D_rare": 4165,
+      "QA": 90,
+      "baseline": 1125,
+      "rework": 750
+    },
+    "9902": {
+      "PROD-A": 12660,
+      "PROD-A_rare": 4180,
+      "PROD-B": 90630,
+      "PROD-B_rare": 30215,
+      "PROD-C": 12735,
+      "PROD-C_rare": 4240,
+      "PROD-D": 12655,
+      "PROD-D_rare": 4230,
+      "QA": 45,
+      "baseline": 1125,
+      "rework": 750
+    },
+    "9903": {
+      "PROD-A": 12645,
+      "PROD-A_rare": 4235,
+      "PROD-B": 90650,
+      "PROD-B_rare": 30195,
+      "PROD-C": 12655,
+      "PROD-C_rare": 4220,
+      "PROD-D": 12740,
+      "PROD-D_rare": 4245,
+      "QA": 45,
+      "baseline": 1125,
+      "rework": 750
+    }
+  },
+  "roster_sha": "98cef1f789bde5683cbc3f64e3e24959762220c2dccb80c08645f278819a4910",
+  "run": "RUN-862c6c4b657dcfded6da40a81ac8fd54fd4382d786ae3eb71fde0acd1266ad3f",
+  "source_sha": "c985d0e2d268fee7dd505cd9abf97c9520742627ae08e06b65516beb0cd7fa4d",
+  "sources": 46,
+  "uninterrupted_earliest_finish_bound": "2026-11-13T22:50:00-05:00"
+}

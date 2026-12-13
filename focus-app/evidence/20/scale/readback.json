@@ -1,0 +1,52 @@
+{
+  "cs_facts": 5,
+  "edges": 25874,
+  "estimates": 7500,
+  "holdings": 180,
+  "jobs": 7500,
+  "line": 1301,
+  "peak_rss_kib": 544928,
+  "people": 108,
+  "phases": 15008,
+  "policy_id": "POL-437ee4aab6459a985d31c929e8c87943efee90a2827ad8931b4e8e8d26ee79cb",
+  "release_milestones": 1,
+  "requirements": 7500,
+  "rework": 3000,
+  "scope": "OFFLINE_SYNTHETIC_ONE_FRAME_TYPED_VIEW_ONLY",
+  "shortages": 1,
+  "source_run_id": "RUN-74e8a85ff36afc4a01b4f636d2b9e988c054cbcc7789fad463f51573871681c7",
+  "typed_sections": [
+    "calendars",
+    "cs_facts",
+    "durations",
+    "economics",
+    "graph",
+    "incumbent",
+    "inspections",
+    "parts",
+    "phases",
+    "pools",
+    "qualifications",
+    "workforce"
+  ],
+  "v1_sha": "5ed8e75ca57067e0f5b1a5a31a97b217333d677ef6287ae693a4154d0f245738",
+  "wall_cpu_ns": {
+    "checks": [
+      20523871,
+      20366392
+    ],
+    "read_and_expand": [
+      2881664472,
+      2246634502
+    ],
+    "strict_loads": [
+      3634389038,
+      2763009378
+    ],
+    "typed_staging_views": [
+      10590364121,
+      8148550600
+    ]
+  },
+  "wire_sha": "e3257ec5d84cc2835e640a2a42089cfa8d8ff5a3ae411c35513e4d7568c1b093"
+}

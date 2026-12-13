@@ -1,0 +1,41 @@
+{
+  "counts": {
+    "10": {
+      "exact": 6,
+      "model_mean": 11
+    },
+    "8": {
+      "exact": 11,
+      "model_mean": 5
+    },
+    "9": {
+      "exact": 17,
+      "model_mean": 0
+    }
+  },
+  "cpu_ns": 30662800744,
+  "distinct_operator_rates_per_model": {
+    "10": 11,
+    "8": 31,
+    "9": 52
+  },
+  "first_instant_after_grace": {
+    "2026-11-13T00:00:00-05:00": 1,
+    "2026-11-16T00:00:00-05:00": 49
+  },
+  "manifest_sha256": "3aba400b3fab60dc19446e258c4d089cc98f949cb647a80ef2395234bb1087c1",
+  "offsets_minutes": [
+    -1,
+    0,
+    1,
+    719,
+    1440,
+    1441
+  ],
+  "peak_rss_kib": 84780,
+  "rate_probes": 300,
+  "scope": "SYNTHETIC_ASSUMED_RATES_HYPOTHETICAL_BOUNDARIES_ONLY",
+  "timezone": "America/New_York",
+  "unknown_finish_preserved": 50,
+  "wall_ns": 32983106223
+}
