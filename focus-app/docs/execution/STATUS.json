@@ -3550,15 +3550,218 @@
     },
     "17": {
       "title": "Plan repair between full solves and the search budget",
-      "status": "not_started",
-      "fixture_verified": false,
+      "status": "fixture_verified",
+      "fixture_verified": true,
       "live_verified": false,
-      "changed_paths": [],
-      "interfaces": [],
-      "case_results": [],
-      "commands": [],
-      "evidence": [],
-      "remaining_gaps": []
+      "changed_paths": [
+        "README.md",
+        "docs/execution/DECISIONS.md",
+        "docs/execution/GOALS.md",
+        "docs/execution/PROGRESS.md",
+        "docs/execution/STATUS.json",
+        "evidence/17/REPORT.md",
+        "evidence/17/control-flat.json",
+        "evidence/17/control-owner.json",
+        "evidence/17/delay-cut.json",
+        "evidence/17/delay-run.json",
+        "evidence/17/drift-cut.json",
+        "evidence/17/drift-run.json",
+        "evidence/17/execute-cut.json",
+        "evidence/17/execute-run.json",
+        "evidence/17/fleet/Contingency.md",
+        "evidence/17/fleet/README.md",
+        "evidence/17/fleet/contingency.json",
+        "evidence/17/fleet/contingency.py",
+        "evidence/17/fleet/handoff.json",
+        "evidence/17/fleet/handoff.py",
+        "evidence/17/fleet/inspector.json",
+        "evidence/17/fleet/mechanic.json",
+        "evidence/17/fleet/repeat.json",
+        "evidence/17/fleet/trial.py",
+        "evidence/17/forecast-cut.json",
+        "evidence/17/forecast-run.json",
+        "evidence/17/previous_shift.py",
+        "evidence/17/recovery.json",
+        "evidence/17/recovery.py",
+        "evidence/17/reuse/README.md",
+        "evidence/17/reuse/compare.py",
+        "evidence/17/reuse/comparison.json",
+        "evidence/17/reuse/repeat.json",
+        "evidence/17/search_budget.json",
+        "focus/engine/commitments.py",
+        "focus/engine/max/optimizer/greedy.py",
+        "focus/engine/max/optimizer/orchestrator.py",
+        "focus/engine/max/optimizer/planning.py",
+        "focus/engine/max/optimizer/slots.py",
+        "focus/engine/schedule_cli.py",
+        "focus/simulation/budget_study.py",
+        "focus/validation/plan.py",
+        "tests/integration/test_max_pipeline.py",
+        "tests/integration/test_plan_repair.py",
+        "tests/integration/test_prior_assignments.py",
+        "tests/integration/test_repair_hints.py",
+        "tests/integration/test_schedule_budget.py",
+        "tests/integration/test_search_budget.py",
+        "tests/unit/test_planning_mode.py",
+        "tests/unit/test_slot_reuse.py",
+        "tools/search_budget_study.py"
+      ],
+      "interfaces": [
+        "planning.choose_mode, target_shift, drift",
+        "orchestrator.plan, run_plan and MaxOptimizer repair",
+        "focus.cli schedule --planning auto|full|repair",
+        "tools/search_budget_study.py"
+      ],
+      "case_results": [
+        {
+          "case": "A80",
+          "expected": "Keep feasible prior slots and crews, re-place displaced work, run FINAL and recover from invalid repairs. Measure drift at the daily full solve.",
+          "observed": "Four of four hints kept before a part delay, two kept and two re-placed afterward. FINAL caught a damaged crew. A fresh full solve reproduced the fallback. Earlier availability changed two finishes at the full solve.",
+          "evidence": "evidence/17/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A96",
+          "expected": "Report measured first-pass and search time, moves and repeatability. Warn exactly when the full first pass exceeds the policy share.",
+          "observed": "All 54 template cells finished at the move bound within the budget. The largest first pass was 5.624 seconds. The tiny-budget test triggered FIRST_PASS_OVER_BUDGET, preserved inventory and still ran FINAL.",
+          "evidence": "evidence/17/REPORT.md",
+          "pass": true
+        }
+      ],
+      "commands": [
+        {
+          "cmd": ". .venv/bin/activate",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/unit/test_planning_mode.py tests/integration/test_plan_repair.py tests/integration/test_search_budget.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/unit/test_slot_reuse.py tests/integration/test_repair_hints.py tests/integration/test_prior_assignments.py tests/integration/test_optimizer_limits.py tests/integration/test_max_pipeline.py tests/integration/test_path_rejection.py tests/integration/test_commitment_worker.py",
+          "exit": 0
+        },
+        {
+          "cmd": "export FOCUS_ROLE=app",
+          "exit": 0
+        },
+        {
+          "cmd": "export FOCUS_RUNTIME_DIR=\"$(mktemp -d)\"",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.17.previous_shift \"$FOCUS_RUNTIME_DIR\" --purpose FORECAST --shift 2 > \"$FOCUS_RUNTIME_DIR.json\"",
+          "exit": 0
+        },
+        {
+          "cmd": "source_run=$(python -c 'import json,sys;print(json.load(open(sys.argv[1]))[\"source_run\"])' \"$FOCUS_RUNTIME_DIR.json\")",
+          "exit": 0
+        },
+        {
+          "cmd": "policy=$(python -c 'import json,sys;print(json.load(open(sys.argv[1]))[\"policy\"])' \"$FOCUS_RUNTIME_DIR.json\")",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m focus.cli schedule --source-run \"$source_run\" --policy \"$policy\" --purpose FORECAST --planning repair",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.17.fleet.contingency",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.17.fleet.handoff",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.17.recovery",
+          "exit": 0
+        },
+        {
+          "cmd": "out=\"$(mktemp -d)\"",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/search_budget_study.py --fleets demo,scale_51,scale_100 --purposes EXECUTABLE,FORECAST --budgets 30,60,120 --moves 0,3,10 --workers 3 --out \"$out/search_budget.json\"",
+          "exit": 0
+        },
+        {
+          "cmd": "for type in owner flat; do python tools/search_budget_study.py --fleets scale_5,scale_10 --purposes EXECUTABLE,FORECAST --moves 0,3 --repairs 0,2 --budgets 30 --rates \"$type\" --workers 2 --out \"$out/control-$type.json\" || exit 1; done",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/integration/test_schedule_budget.py tests/integration/test_plan_repair.py -k \"worker or validation or false_content_hash or projection or budget\"",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.17.reuse.compare",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.17.fleet.trial --role inspector",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.17.fleet.trial --role mechanic",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/check_imports.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m tools.schema_tool generate --check --strict",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m ruff check .",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m ruff format --check focus tests tools/search_budget_study.py evidence/17",
+          "exit": 0
+        }
+      ],
+      "evidence": [
+        "evidence/17/REPORT.md",
+        "evidence/17/control-flat.json",
+        "evidence/17/control-owner.json",
+        "evidence/17/delay-cut.json",
+        "evidence/17/delay-run.json",
+        "evidence/17/drift-cut.json",
+        "evidence/17/drift-run.json",
+        "evidence/17/execute-cut.json",
+        "evidence/17/execute-run.json",
+        "evidence/17/fleet/Contingency.md",
+        "evidence/17/fleet/README.md",
+        "evidence/17/fleet/contingency.json",
+        "evidence/17/fleet/contingency.py",
+        "evidence/17/fleet/handoff.json",
+        "evidence/17/fleet/handoff.py",
+        "evidence/17/fleet/inspector.json",
+        "evidence/17/fleet/mechanic.json",
+        "evidence/17/fleet/repeat.json",
+        "evidence/17/fleet/trial.py",
+        "evidence/17/forecast-cut.json",
+        "evidence/17/forecast-run.json",
+        "evidence/17/previous_shift.py",
+        "evidence/17/recovery.json",
+        "evidence/17/recovery.py",
+        "evidence/17/reuse/README.md",
+        "evidence/17/reuse/compare.py",
+        "evidence/17/reuse/comparison.json",
+        "evidence/17/reuse/repeat.json",
+        "evidence/17/search_budget.json"
+      ],
+      "remaining_gaps": [
+        "Stage 18 completes the independent validator. Publication, frozen goals and the executable-first sequence are pending.",
+        "DEC-34 is open. No 375,000-job 900-second through-display proof or live data.",
+        "Work completed with final inspection pending requires explicit source facts and a supported handoff state. Unsafe commitments remain unplaced."
+      ]
     },
     "18": {
       "title": "Independent validator and mutation corpus",

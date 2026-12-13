@@ -16,6 +16,14 @@ The post-review instruction to incorporate the findings is recorded in [A-13 to 
 See the [build plan](BUILD_PLAN.md) and [application setup](../../README.md).
 Read earlier statements about the pause and absence of code as the history of stage 00.
 
+### Stage 17 fixture verified on December 13
+
+[Plan repair and search budgets](../../evidence/17/REPORT.md) passed the 47-test gate, 64 related tests and 15 worker checks. The local regression run during integration passed 2,601 tests with 30 skips. Targeted tests covered subsequent receipt safeguards. All 86 budget and control runs passed the 11 current checks. DEC-34 remains open.
+
+[Two shifts on 50 aircraft](../../evidence/17/fleet/README.md) covered 800 jobs across four positions. The inspector case kept all 50 finishes. A mechanic absence deferred 88 jobs. [One extra qualified alternate](../../evidence/17/fleet/Contingency.md) restored all 50 estimates. The third-shift handoff still needs explicit evidence for inspection-only work. [Reuse of availability calculations](../../evidence/17/reuse/README.md) preserved decisions in two trials on one 7,500-job aircraft. Rebuilding and verifying inputs took longer than the optimized solve.
+
+Next follow [stage 18](../../../prompts/18_INDEPENDENT_VALIDATOR.md). The complete independent checks, publication, display, frozen goals and 375,000-job end-to-end target remain open. All runs are synthetic.
+
 ### Stage 16 fixture verified on December 13
 
 [Commitments and delivery changes](../../evidence/16/REPORT.md) recovered seven prior assignments in a new process. Three kept the original crew and start, one kept its start with another crew. The remaining outcomes explain unsafe timing, merged work and work beyond day two. Forecast history survived replay and interrupted writes on a disposable SQL Server 2022. The local suite passed 2,520 tests with 30 skips. The separate database run passed all 12 delivery cases and 149 SQL tests.

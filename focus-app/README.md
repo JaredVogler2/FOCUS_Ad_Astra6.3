@@ -8,7 +8,7 @@ Start with the [step-by-step scheduling plan](docs/execution/SCHEDULING_DELIVERY
 
 ![FOCUS demo landing page](evidence/03/landing.png)
 
-See [commitment outcomes and recovery](evidence/16/REPORT.md) for the latest verified stage. The [6,000-job trial](evidence/16/positions/README.md) and [profiling experiments](evidence/16/profiling/README.md) document what the current synthetic workload can establish.
+See [plan repair and search budgets](evidence/17/REPORT.md) and the [50-aircraft staffing scenarios](evidence/17/fleet/README.md) for the latest verified stage. The [6,000-job trial](evidence/16/positions/README.md) and [profiling experiments](evidence/16/profiling/README.md) document what the current synthetic workload can establish.
 
 ## Inspect the synthetic fleet
 

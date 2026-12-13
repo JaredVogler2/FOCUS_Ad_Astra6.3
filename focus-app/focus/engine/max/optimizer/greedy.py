@@ -7,7 +7,7 @@ from dataclasses import dataclass, field, replace
 from heapq import heappop, heappush
 
 from focus.contracts.services import Segments
-from focus.data.graph import edge_floors
+from focus.data.graph import SIDES, Side, edge_floors
 from focus.engine.ledger import DutyLedger
 from focus.engine.max.optimizer.slots import Bounds, SlotSearch
 from focus.engine.model import EngineContext
@@ -73,6 +73,7 @@ class DecodeResult:
     kept: int = 0
     rehomed: int = 0
     paths_used: set[str] = field(default_factory=set)
+    hints_deferred: int = 0
 
 
 class Decoder:
@@ -90,7 +91,16 @@ class Decoder:
         self.priority = priority
         self.defended = defended or {}
         self.committed = tuple(committed or ())
+        # None denotes a full solve. A repair with no surviving placements
+        # still takes the hint path and reports zero kept and rehomed.
+        self.repair = hints is not None
         self.hints = hints or {}
+        if self.hints and not self.hints.keys().isdisjoint(self.defended):
+            self.hints = {k: v for k, v in self.hints.items() if k not in self.defended}
+        for ident, hint in self.hints.items():
+            p = ctx.phases.get(ident)
+            if ident != hint.phase_id or not p or p.kind == "RELEASE" or p.status != "OPEN":
+                raise ValueError("INVALID_REPAIR_HINT")
         self.exhaustive = exhaustive
         if self.defended or self.committed:
             # Missing, completed and merged pieces have separate results from
@@ -123,10 +133,76 @@ class Decoder:
         pending = list(self.defended)
         while pending:
             for edge in self._incoming(pending.pop()):
-                if edge.pred not in seen and edge.pred in self.ctx.phases:
+                pred = self.ctx.phases.get(edge.pred)
+                if edge.pred not in seen and pred and pred.status == "OPEN":
                     seen.add(edge.pred)
                     pending.append(edge.pred)
         return seen.difference(self.defended)
+
+    def _prerequisite_limits(self):
+        """Find late hints incompatible with a higher-priority defended slot.
+
+        A new hard edge can make an old day-three placement a prerequisite
+        for a day-two promise. Walk just those paths backwards, retaining
+        signed lags. Bounds here guide which placement to try first. They
+        never exclude a placement from the ordinary search.
+        """
+        if not self.hints or self.cone.isdisjoint(self.hints):
+            return {}
+        pending = list(self.cone.intersection(self.hints))
+        remaining, limits = {}, {}
+        while pending:
+            ident = pending.pop()
+            if ident in remaining:
+                continue
+            remaining[ident] = 0
+            if ident in self.defended:
+                p, task = self.ctx.phases[ident], self.defended[ident]
+                if (
+                    not p.role_demands
+                    or not p.elapsed_minutes
+                    or not self.ctx.placeability(p.job).placeable
+                ):
+                    continue
+                floor = self.ctx.job_floor(p.job)[0]
+                bounds = Bounds(floor, floor, None, self.ctx.job_latest(p.job))
+                slot, _ = self.search.checked_slot(p, bounds, task)
+                if slot:
+                    limits[ident] = {Side.START: task.start, Side.FINISH: slot.segments[-1][1]}
+                continue
+            for edge in self._outgoing(ident):
+                if edge.succ in self.cone or edge.succ in self.defended:
+                    pending.append(edge.succ)
+                    remaining[ident] += 1
+
+        ready = [k for k, n in remaining.items() if not n]
+        while ready:
+            ident = ready.pop()
+            target = limits.get(ident, {})
+            if Side.FINISH in target:
+                start = target[Side.FINISH] - self.ctx.phases[ident].elapsed_minutes
+                target[Side.START] = min(start, target.get(Side.START, start))
+            if Side.START in target and self.ctx.phases[ident].kind == "RELEASE":
+                target[Side.FINISH] = target[Side.START]
+            for edge in self._incoming(ident):
+                pred = edge.pred
+                if pred not in remaining or pred in self.defended:
+                    continue
+                remaining[pred] -= 1
+                if not remaining[pred]:
+                    ready.append(pred)
+                side, end = SIDES[edge.type]
+                if end not in target:
+                    continue
+                bound = target[end]
+                if edge.type in ("CONCURRENT", "NONCONCURRENT"):
+                    if edge.concurrency_mode == "NO_OVERLAP":
+                        side = Side.FINISH
+                else:
+                    bound -= edge.lag_minutes
+                prior = limits.setdefault(pred, {})
+                prior[side] = min(bound, prior.get(side, bound))
+        return {k: v for k, v in limits.items() if k in self.hints or k in self.defended}
 
     def _key(self, ident):
         if ident in self.pending:
@@ -151,10 +227,11 @@ class Decoder:
         result.paths_used.update(("graph", "duty_ledger", "cs_facts"))
         if self.defended or self.committed:
             result.paths_used.add("commitment_defense")
-        if self.hints:
+        if self.repair:
             result.paths_used.add("repair_hints")
         self.search = SlotSearch(ctx, result, self.exhaustive)
         self.cone = self._cone()
+        self.hint_limits = self._prerequisite_limits()
         self.pending = {}
         self.conditional = {}
         self.part_floor = {}
@@ -234,6 +311,11 @@ class Decoder:
                 result.deferred[ident] = "PREDECESSOR_CYCLE_OR_UNRESOLVED: never became ready"
         if self.defended:
             self._unreached_commitments()
+        if self.hints:
+            # Include hints never reached because an incoming constraint failed.
+            result.hints_deferred = sum(ident in result.deferred for ident in self.hints)
+            if result.kept + result.rehomed + result.hints_deferred != len(self.hints):
+                raise ValueError("REPAIR_HINTS_UNACCOUNTED")
         return result
 
     def _unreached_commitments(self):
@@ -322,16 +404,12 @@ class Decoder:
         task = self.defended.get(p.id)
         if task is not None:
             booking, reason, outcome = self._defend(p, task, bounds, assignment_id)
+        elif hint := self.hints.get(p.id):
+            booking, reason = self._keep(p, hint, bounds, assignment_id)
+            outcome = None
         else:
-            booking, outcome = None, None
-            if hint := self.hints.get(p.id):
-                booking, _ = self.search.exact(p, bounds, assignment_id, hint)
-                if booking:
-                    self.result.kept += 1
-            if not booking:
-                booking, reason = self.search.find(p, bounds, assignment_id)
-                if hint and booking:
-                    self.result.rehomed += 1
+            booking, reason = self.search.find(p, bounds, assignment_id)
+            outcome = None
         if not booking:
             return None, reason
         for person in booking.crew:
@@ -355,6 +433,50 @@ class Decoder:
             outcome,
             tuple(sorted(notes)),
         ), ""
+
+    def _keep(self, p, hint, bounds, assignment_id):
+        """Keep the exact accepted slot and crew, or re-place immediately (R17.2)."""
+        limit = self.hint_limits.get(p.id)
+        if limit:
+            slot, _ = self.search.checked_slot(p, bounds, hint)
+            last, latest = limit.get(Side.START), limit.get(Side.FINISH)
+            start, end = bounds.start, bounds.end
+            # A concurrent predecessor can also be *too early*. For a direct
+            # partner the defended start is known, unlike an intermediate
+            # predecessor for which only an upper bound can be derived.
+            for edge in self.ctx.partners[p.id]:
+                if edge.pred != p.id or edge.succ not in self.defended:
+                    continue
+                target = self.hint_limits.get(edge.succ)
+                if target and edge.concurrency_mode == "SAME_START":
+                    start = max(start, target[Side.START])
+                elif target and edge.concurrency_mode == "REQUIRED_OVERLAP":
+                    end = max(end, target[Side.START] + 1)
+            if (
+                not slot
+                or hint.start < start
+                or slot.segments[-1][1] < end
+                or (last is not None and hint.start > last)
+                or (latest is not None and slot.segments[-1][1] > latest)
+            ):
+                # Only displace a valid hint if another placement actually
+                # fits the tighter bounds. Do not invent a new hard deadline.
+                if bounds.last is not None:
+                    last = bounds.last if last is None else min(last, bounds.last)
+                if bounds.latest is not None:
+                    latest = bounds.latest if latest is None else min(latest, bounds.latest)
+                booking, _ = self.search.find(p, Bounds(start, end, last, latest), assignment_id)
+                if booking:
+                    self.result.rehomed += 1
+                    return booking, ""
+        booking, _ = self.search.exact(p, bounds, assignment_id, hint)
+        if booking:
+            self.result.kept += 1
+            return booking, ""
+        booking, reason = self.search.find(p, bounds, assignment_id)
+        if booking:
+            self.result.rehomed += 1
+        return booking, reason
 
     def _record(self, task, outcome, reason, a1="NOT_TRIED", a2="NOT_TRIED", booking=None):
         self.result.commitment_results.append(

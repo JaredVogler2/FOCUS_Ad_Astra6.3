@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections import Counter
 from dataclasses import replace
 
+from focus.contracts.planning import CandidatePlan
 from focus.engine.defense import (
     Defense,
     defense_for,
@@ -31,6 +32,7 @@ from focus.engine.incumbent import (
 )
 from focus.engine.max.optimizer.greedy import CommitmentResult, DefendedTask
 from focus.engine.max.optimizer.orchestrator import SchedulingError
+from focus.engine.model import EngineContext
 
 __all__ = [
     "CommitmentResult",
@@ -51,12 +53,72 @@ __all__ = [
     "defense_for",
     "horizon_days",
     "incumbent_assignment",
+    "incumbent_from_candidate",
     "lookup_incumbent",
     "observe",
     "production_positions",
     "record_accepted_incumbent",
     "repair_hints",
 ]
+
+
+def incumbent_from_candidate(ctx: EngineContext, candidate: CandidatePlan) -> IncumbentPlan:
+    """Prepare the complete artifact for publication, without accepting or loading it.
+
+    The draft has no plan ID. Publication assigns the authoritative PLN id
+    and lookup_incumbent reads it from the accepted head.
+    """
+    snap = ctx.snapshot
+    expected = {
+        "snapshot_id": snap.id,
+        "source_run_id": snap.source_run_id,
+        "scope": snap.scope,
+        "purpose": ctx.purpose,
+        "policy_id": snap.policy_id,
+        "policy_sha": ctx.policy.semantic_sha,
+    }
+    if (
+        ctx.purpose not in ("EXECUTABLE", "FORECAST")
+        or candidate.snapshot_id != snap.id
+        or candidate.purpose != ctx.purpose
+        or any(candidate.receipt.get(key) != value for key, value in expected.items())
+    ):
+        raise ValueError("INCUMBENT_CANDIDATE_MISMATCH")
+    people = snap.sections["workforce"].people
+    namespaces = {p.namespace for p in people.values() if not p.synthetic}
+    if len(namespaces) != 1:
+        raise ValueError("INCUMBENT_PERSON_NAMESPACE_UNRESOLVED")
+    namespace = next(iter(namespaces))
+    positions = production_positions(ctx)
+    rows, offsets = [], []
+    for assignment in candidate.assignments:
+        phase = ctx.phases.get(assignment.phase.id)
+        pool = ctx.pools.get(assignment.pool.id)
+        if (
+            phase is None
+            or phase.key != assignment.phase
+            or assignment.purpose != ctx.purpose
+            or pool is None
+            or pool.shift_id != assignment.shift_id
+        ):
+            raise ValueError("INCUMBENT_ASSIGNMENT_MISMATCH")
+        expected_namespace = f"virtual:{pool.team}" if pool.synthetic else namespace
+        if any(seat.person.namespace != expected_namespace for seat in assignment.crew):
+            raise ValueError("INCUMBENT_CREW_NAMESPACE_MISMATCH")
+        rows.append(incumbent_assignment(ctx, assignment))
+        offsets.append(positions[phase.id])
+    return IncumbentPlan(
+        "",
+        snap.scope,
+        ctx.purpose,
+        snap.policy_id,
+        snap.cutoff,
+        namespace,
+        snap.namespace,
+        tuple(rows),
+        tuple(offsets),
+        ctx.policy.semantic_sha,
+    )
 
 
 def defended_tasks(services, ctx) -> Defense:

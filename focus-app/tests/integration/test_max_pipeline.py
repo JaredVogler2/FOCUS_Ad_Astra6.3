@@ -191,10 +191,11 @@ def test_worker_cancel_before_planning_stores_no_candidate(schedule, monkeypatch
     assert result["status"] == "blocked" and result["code"] == "CANCELLED"
 
 
-def test_scheduler_rejects_wrong_role_policy_and_unsupported_repair(schedule, monkeypatch):
+def test_scheduler_rejects_wrong_role_policy_and_rebuilds_without_a_prior_plan(schedule, monkeypatch):
     assert schedule(policy="POL-" + "0" * 64, expect=1)["code"] == "POLICY_MISMATCH"
-    assert (
-        schedule("FORECAST", "--planning", "repair", expect=1)["code"] == "INCUMBENT_DEFENSE_REQUIRED"
-    )
+    result = schedule("FORECAST", "--planning", "repair")
+    assert result["mode"] == "FULL_SOLVE" and result["validation"]["valid"]
+    assert result["planning"]["requested"] == "repair"
+    assert result["planning"]["reason"] == "REPAIR_NO_INCUMBENT"
     monkeypatch.setenv("FOCUS_ROLE", "source")
     assert schedule(expect=3)["code"] == "APP_ROLE_REQUIRED"

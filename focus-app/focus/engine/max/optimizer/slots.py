@@ -17,6 +17,10 @@ if TYPE_CHECKING:
     from focus.engine.model import EngineContext
 
 
+# Entries per table, per decode. Clearing a table changes only the cost of the next lookup.
+_REUSE_LIMIT = 16_384
+
+
 @dataclass(frozen=True, slots=True)
 class Bounds:
     start: int
@@ -82,7 +86,69 @@ def _free(ledger, person, shift, phase, first, stop):
         yield left, right
 
 
-def _possible(ctx, ledger, phase, shift, pool, first, last):
+class _SlotReuse:
+    """Memoize necessary conditions for one immutable cut, purpose and duty ledger.
+
+    Never retain a crew, a booking decision, or an activation count. Each search
+    still probes the live ledger, including cross-shift occupancy and travel.
+    """
+
+    def __init__(self, eligibility, ledger):
+        self.eligibility, self.ledger = eligibility, ledger
+        self._intervals = {}
+        self._ranges = {}
+        self._fits = {}
+
+    @staticmethod
+    def _remember(table, key, value):
+        if len(table) >= _REUSE_LIMIT:
+            table.clear()
+        table[key] = value
+
+    def intervals(self, person, bundle, window):
+        # The interval authority reads only census and ordered AND/OR groups.
+        # Final crew checks still use the complete, evidence-bearing bundle.
+        key = person, bundle.census, bundle.groups, window
+        result = self._intervals.get(key)
+        if result is None:
+            result = self.eligibility.bundle_intervals(person, bundle, window)
+            self._remember(self._intervals, key, result)
+        return result
+
+    def free(self, person, shift, phase, first, stop):
+        # Windows, travel policy and physical shift geometry are fixed for
+        # this decode. The ledger replaces immutable shift tuples on change
+        # and restores the previous tuple on rollback. Keep a direct reference
+        # and compare by identity to avoid hashing or recycling a sequence ID.
+        rows = self.ledger.shift_items(person, shift.id)
+        key = (
+            person,
+            shift.id,
+            shift.regular_cap == shift.open_minutes,
+            phase.line,
+            phase.elapsed_minutes,
+            first,
+            stop,
+        )
+        entry = self._ranges.get(key)
+        if entry is not None and entry[0] is rows:
+            return entry[1]
+        ranges = tuple(_free(self.ledger, person, shift, phase, first, stop))
+        self._remember(self._ranges, key, (rows, ranges))
+        return ranges
+
+    def last_fit(self, shift, first, last, phase, bounds):
+        # first and last already include release, concurrency and hint caps.
+        # Every fit ends after first, so an earlier finish floor is redundant.
+        key = shift, first, last, phase.elapsed_minutes, max(first, bounds.end), bounds.latest
+        if key in self._fits:
+            return self._fits[key]
+        result = _last_fit(shift, first, last, phase, bounds)
+        self._remember(self._fits, key, result)
+        return result
+
+
+def _possible(ctx, ledger, phase, shift, pool, first, last, cache=None):
     """Sweep start intervals, counting each person once even with alternative certs.
 
     Every actual finish is at least start + elapsed. The interval bounds
@@ -108,11 +174,20 @@ def _possible(ctx, ledger, phase, shift, pool, first, last):
     window = (shift.start, shift.ot_windows[-1][1] if shift.ot_windows else shift.end)
     events, reusable = Counter(), Counter()
     for person in people:
-        qualifications = ctx.eligibility.bundle_intervals(person, role.bundle, window)
+        qualifications = (
+            cache.intervals(person, role.bundle, window)
+            if cache
+            else ctx.eligibility.bundle_intervals(person, role.bundle, window)
+        )
         if not qualifications:
             continue
         previous = first
-        for left, right in _free(ledger, person, shift, phase, first, last + 1):
+        ranges = (
+            cache.free(person, shift, phase, first, last + 1)
+            if cache
+            else _free(ledger, person, shift, phase, first, last + 1)
+        )
+        for left, right in ranges:
             for a, b in qualifications:
                 l = max(previous, left, a)
                 r = min(right, b - phase.elapsed_minutes + 1)
@@ -159,6 +234,9 @@ class SlotSearch:
     def __init__(self, ctx: EngineContext, result: DecodeResult, exhaustive: bool):
         self.ctx, self.result, self.exhaustive = ctx, result, exhaustive
         self.ledger = result.ledger
+        self._cache = (
+            _SlotReuse(ctx.eligibility, self.ledger) if _REUSE_LIMIT and not exhaustive else None
+        )
         self._shifts = {}
 
     def shifts(self, line):
@@ -270,7 +348,7 @@ class SlotSearch:
             starts = (
                 _minutes(shift, first, last)
                 if self.exhaustive
-                else _possible(self.ctx, self.ledger, p, shift, pool.id, first, last)
+                else _possible(self.ctx, self.ledger, p, shift, pool.id, first, last, self._cache)
             )
             attempted = None
             for t in starts:
@@ -292,7 +370,8 @@ class SlotSearch:
             if not self.exhaustive:
                 # Restore the precise last crew/ledger failure only if no
                 # later placement wins. No speculative failure is published.
-                final = _last_fit(shift, first, last, p, bounds)
+                last_fit = self._cache.last_fit if self._cache else _last_fit
+                final = last_fit(shift, first, last, p, bounds)
                 if final and final[0][0] != attempted:
                     skipped = Slot(shift, pool.id, final)
         if skipped:

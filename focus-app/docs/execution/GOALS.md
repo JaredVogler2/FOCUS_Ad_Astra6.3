@@ -28,7 +28,7 @@ Freeze the plan crews received before the shift. Collect changes throughout the 
 
 ## Work still needed
 
-1. Implement [stage 17](../../../prompts/17_PLAN_REPAIR_AND_SEARCH_BUDGET.md) to repair a compatible plan, measure drift, fall back to a full solve when required and respect the time budget.
+1. Extend the [repair trials](../../evidence/17/REPORT.md) to larger sets of open work. Address the handoff when production is finished and inspection remains open. Keep unsafe commitments visible and never invent progress or qualifications.
 2. Complete independent validation and mutation tests, then build the accepted-plan and display path with frozen goals and recovery. Preserve the separate executable and forecast authorities.
 3. Scale input storage and replay beyond the current 512 MiB raw snapshot bound. Test a representative roster, horizon and mix of open versus completed work. Keep an overloaded trial to check deferrals. In the [synthetic stress calculation](../../evidence/16/profiling/README.md), repair demand alone exceeded the test team's available minutes by 116.7 times. That ratio applies only to the synthetic test roster.
 4. Verify the **same** 50-aircraft workload end to end on approved infrastructure. Record peak memory, elapsed time by step, coverage, completion, exceptions and recovery. Repeat under disruptions. The [current measurements](../../../README.md#what-has-been-measured) use different workloads.

@@ -4,7 +4,7 @@ FOCUS plans aircraft final assembly across a shared workforce. A planner should 
 
 **Development checkpoint · December 13, 2026**
 
-The Python scheduler produces and checks synthetic candidates. Stages 00–16 have passed their fixture gates. The next stage is [plan repair and search budgets](prompts/17_PLAN_REPAIR_AND_SEARCH_BUDGET.md). The full 50-aircraft, 15-minute production cycle remains unverified.
+The Python scheduler produces and checks synthetic candidates. Stages 00–17 have passed their fixture gates, including [plan repair and search budgets](focus-app/evidence/17/REPORT.md). The next stage is [independent validation](prompts/18_INDEPENDENT_VALIDATOR.md). The full 50-aircraft, 15-minute production cycle remains unverified.
 
 [Run the application](focus-app/README.md) · [Work completed and next steps](focus-app/docs/execution/PROGRESS.md) · [Planning assumptions](focus-app/docs/execution/GOALS.md) · [Reports and workbooks](focus-app/docs/reports/README.md)
 
@@ -14,6 +14,8 @@ Each row describes a separate synthetic workload. The timing clock and the amoun
 
 | Workload | Measurement | What it established |
 | --- | --- | --- |
+| [50 aircraft, 800 jobs, two shifts](focus-app/evidence/17/fleet/README.md) | 15.612 and 17.046 s for shift 1, 15.915 and 14.521 s for shift 2 | Local inputs through candidate validation. Both inspector-absence runs kept all 50 delivery estimates. A mechanic absence left 42 known. [One additional qualified alternate](focus-app/evidence/17/fleet/Contingency.md) restored all 50. |
+| [One aircraft, 7,500 jobs, paired comparison](focus-app/evidence/17/reuse/README.md) | 49.434 s without reuse, 17.328 s with reuse | Solve and validation only, same decisions. Input setup, admission and verification separately took 64.169 s. |
 | [50 aircraft, 375,000 open jobs](focus-app/evidence/15/volume/REPORT.md) | 29.050 s | Census and dependency checks for 920,494 hard links. Zero cross-aircraft links or cycles. This trial stopped before assigning crews. |
 | [One aircraft, 7,500 open jobs](focus-app/evidence/15/volume/REPORT.md) | 63.069 s | Input preparation through candidate validation. The scheduler placed 2,146 jobs and deferred 5,354. |
 | [50 aircraft, 6,000 open jobs](focus-app/evidence/16/positions/README.md) | 65.926 and 70.955 s | Two runs through first-pass validation. Both placed 1,842 jobs, blocked 33 and deferred 4,125. All 50 delivery dates remained unknown. |

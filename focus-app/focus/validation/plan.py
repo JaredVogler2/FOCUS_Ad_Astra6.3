@@ -86,9 +86,11 @@ def _chunks(value):
     yield b"]"
 
 
-def _hashes(plan):
-    """Hash the unsigned payload and full candidate in one serialization pass."""
+def _hashes(plan, *, payload_stream=None):
+    """Hash the full record and optionally emit its exact unsigned payload in one pass."""
     payload, record = sha256(b"{"), sha256(b"{")
+    if payload_stream is not None:
+        payload_stream.write(b"{")
     first, included = True, False
     for name in sorted(f.name for f in fields(plan) if f.init):
         shared = name not in plan.__hash_exclude__
@@ -96,17 +98,25 @@ def _hashes(plan):
             record.update(b",")
         if shared and included:
             payload.update(b",")
+            if payload_stream is not None:
+                payload_stream.write(b",")
         first = False
         included |= shared
         key = canonical_bytes(name) + b":"
         record.update(key)
         if shared:
             payload.update(key)
+            if payload_stream is not None:
+                payload_stream.write(key)
         for chunk in _chunks(getattr(plan, name)):
             record.update(chunk)
             if shared:
                 payload.update(chunk)
+                if payload_stream is not None:
+                    payload_stream.write(chunk)
     payload.update(b"}")
+    if payload_stream is not None:
+        payload_stream.write(b"}")
     record.update(b"}")
     return payload.hexdigest(), record.hexdigest()
 

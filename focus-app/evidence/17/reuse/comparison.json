@@ -1,0 +1,130 @@
+{
+    "cases": [
+        {
+            "decisions": {
+                "assignments": 2687,
+                "checks": {
+                    "E_INVENTORY": 7500,
+                    "E_LINEAGE": 1,
+                    "V1": 2687,
+                    "V2": 25874,
+                    "V3": 2147,
+                    "V4": 2687,
+                    "V5": 2687,
+                    "V6": 4017,
+                    "V7": 542,
+                    "V8": 512,
+                    "V9": 731
+                },
+                "decision_digest": "7041f524e0445c75cf8f52431d2b34b6a90b0fbd580eee0e5ed42d61b70a81d1",
+                "duties": 4017,
+                "inventory": {
+                    "DEFERRED": 5354,
+                    "SCHEDULED": 2146
+                },
+                "passes": [
+                    {
+                        "attempts": 13123,
+                        "digest": "e9f80aefcc8378d8304089435113a85c8fe48fc3073647f53a2de07d9bd7f3d6"
+                    },
+                    {
+                        "attempts": 7064,
+                        "digest": "7a98fcd50366b997051288ec34a12ac8acfb457a45c8ed1f37caf17d7e639cc6"
+                    }
+                ],
+                "required_skips": 0,
+                "stop": "MOVE_LIMIT",
+                "valid": true,
+                "violations": 0
+            },
+            "decode_ms": [
+                8991,
+                8263
+            ],
+            "entries_per_table": 0,
+            "process_peak_rss_kib": 758112,
+            "solve_cpu_ms": 21906,
+            "solve_ms": 23409
+        },
+        {
+            "decisions": {
+                "assignments": 2687,
+                "checks": {
+                    "E_INVENTORY": 7500,
+                    "E_LINEAGE": 1,
+                    "V1": 2687,
+                    "V2": 25874,
+                    "V3": 2147,
+                    "V4": 2687,
+                    "V5": 2687,
+                    "V6": 4017,
+                    "V7": 542,
+                    "V8": 512,
+                    "V9": 731
+                },
+                "decision_digest": "7041f524e0445c75cf8f52431d2b34b6a90b0fbd580eee0e5ed42d61b70a81d1",
+                "duties": 4017,
+                "inventory": {
+                    "DEFERRED": 5354,
+                    "SCHEDULED": 2146
+                },
+                "passes": [
+                    {
+                        "attempts": 13123,
+                        "digest": "e9f80aefcc8378d8304089435113a85c8fe48fc3073647f53a2de07d9bd7f3d6"
+                    },
+                    {
+                        "attempts": 7064,
+                        "digest": "7a98fcd50366b997051288ec34a12ac8acfb457a45c8ed1f37caf17d7e639cc6"
+                    }
+                ],
+                "required_skips": 0,
+                "stop": "MOVE_LIMIT",
+                "valid": true,
+                "violations": 0
+            },
+            "decode_ms": [
+                3153,
+                2449
+            ],
+            "entries_per_table": 16384,
+            "process_peak_rss_kib": 758112,
+            "solve_cpu_ms": 10855,
+            "solve_ms": 12036
+        }
+    ],
+    "load_ms": {
+        "acquire_admit": 23100,
+        "fixture_setup": 379,
+        "rebuild_and_verify": 15582
+    },
+    "module_sha256": {
+        "focus.engine.max.optimizer.greedy": "3f75946c1d6d7b480773578b9a10b105898dd4786fb3e706e0e4815d31eed361",
+        "focus.engine.max.optimizer.orchestrator": "e72b2f24bd980bd4629105d9309ef6e143df4a4ed2359a8270ac2b3ff8d65421",
+        "focus.engine.max.optimizer.slots": "e04a26b977edaeac856f00ad8ba565a24761fd84d593a4f6405752410b0d54a5"
+    },
+    "policy_sha": "437ee4aab6459a985d31c929e8c87943efee90a2827ad8931b4e8e8d26ee79cb",
+    "profile": {
+        "baseline_tasks": 4500,
+        "network": "interwoven",
+        "open_rework_percent": 100,
+        "position_weights": [
+            1,
+            1,
+            1,
+            1
+        ],
+        "rework_tasks": 3000,
+        "seed": 2601027,
+        "station_hints": [
+            "700",
+            null,
+            null,
+            null
+        ],
+        "workdays_per_position": 4
+    },
+    "python": "3.12.14",
+    "scope": "SYNTHETIC_D38_ONE_AIRCRAFT_EXECUTABLE_NO_PUBLICATION",
+    "snapshot": "SNP-8b01572466c49feacb1bf7e26af26525d1556ed8cfe3a3438fac322f1a51855f"
+}
