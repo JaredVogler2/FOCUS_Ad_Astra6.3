@@ -12,6 +12,8 @@ Continue in [FOCUS Ad Astra 6.3](https://github.com/JaredVogler2/FOCUS_Ad_Astra6
 
 ### Stage 30 in progress on December 13
 
+The [375,000-job fixture attempt](../../evidence/30/REPORT.md#fifty-aircraft-at-full-density) stopped before scheduling with `PAYLOAD_TOO_LARGE` at 859.462 seconds from the first pull. Its receipt is retained. Compact readback rows, staged release, and the [isolated Rust codec](NATIVE_DECISION.md) are under evaluation. The 50-aircraft dense schedule and display remain unverified.
+
 The [larger template fleets](../../evidence/30/REPORT.md#larger-template-fleets) passed all twelve plan checks through 300 aircraft at 14 jobs each. Dense fixture storage now pages projections. Hash and clock caches have bounded scope. The full-density 50-aircraft run is a separate measurement.
 
 The [five-aircraft trial](../../evidence/30/REPORT.md#five-aircraft-at-full-density) accounted for all 37,500 jobs, with zero violations or required skips across both plans. At 860.984 seconds before SQL publication or browser display, the Python fixture missed the speed needed to scale. The storage and SQL recovery checks cover V1 and V2. The [simulation](../../evidence/30/simulation/trial.json) repeated six shifts identically, and the [scoring lab](../../evidence/30/scoring_lab/README.md) retained the approved rule. The 50-aircraft performance gate, native decision and full studies remain open.

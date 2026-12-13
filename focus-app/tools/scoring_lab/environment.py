@@ -51,9 +51,16 @@ def supported(kind, evidence):
     return False
 
 
+def require_baseline(policy):
+    """The registered contrasts assume D-27 before any Part B adoption (OD-21)."""
+    if policy.seq("score.sp_part_b_adopted"):
+        raise ValueError("SCORING_BASELINE_CHANGED")
+
+
 def transform(facts, options=Options(), *, decisions=None, seed=0, policy=None, never_claims=False):
     """A submitted stop is not relief. Default simulated review requires evidence."""
     policy = policy or grading()
+    require_baseline(policy)
     baseline = extended(facts, policy)
     if baseline.reasons:
         return baseline

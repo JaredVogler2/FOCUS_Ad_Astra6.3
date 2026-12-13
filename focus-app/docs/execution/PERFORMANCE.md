@@ -6,6 +6,8 @@ The [current report](../../evidence/30/REPORT.md) links measured results, source
 
 The [five-aircraft run](../../evidence/30/production/5/python.json) spent 228.800 seconds acquiring and admitting the synthetic fixture, 126.480 seconds reconstructing the cut, 82.141 seconds in the executable first pass and 342.718 seconds in the forecast first pass. Verification, crew work, projection writes and replay all need attention. The largest remaining test is a complete, shared-resource 50-aircraft SQL run through display. A full run must preserve every job, exact commitments, predicate checks, unavailable facts and cost evidence.
 
+The [50-aircraft failure receipt](../../evidence/30/production/50/python.failure.json) puts the source pull, readback and admission at 500.540 seconds before snapshot work. A later [source adapter trial](../../evidence/30/rows/README.md) measures smaller row containers and exact replay. The [optional Rust trial](NATIVE_DECISION.md) measures serialization separately from the Python scheduling engine.
+
 ## Snapshot format
 
 The [V2 codec](../../focus/data/dense_snapshot.py) keeps a single globally ordered document for the scope. Repeated identifiers and content digests are stored exactly. No string is truncated. The admission revision stays separate from the storage encoding. An absent encoding marker binds historical source manifests to V1. Older scenarios keep V1. Every new V2 replay checks the exact snapshot identity, ordered frame offsets, counts, dataset receipts, canonical spellings, dictionary, expanded bytes, and content hashes. The SQL path assembles bounded chunks in a connection-local temporary row, verifies the compressed length and digest, and inserts one immutable artifact inside the existing projection transaction.

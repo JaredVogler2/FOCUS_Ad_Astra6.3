@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 from collections import Counter, defaultdict
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, is_dataclass, replace
 from datetime import datetime
 from hashlib import sha256
 from io import BytesIO
+from time import perf_counter_ns
 from types import MappingProxyType
-from typing import Protocol
+from typing import ClassVar, Protocol
 
 from focus.calendar import site_timezone
 from focus.codec import CodecError, canonical_chunks, require_hashes, strict_loads
@@ -188,7 +189,74 @@ def _build_steps(ctx):
     return tuple(steps.values())
 
 
-def _steps(ctx: AdmissionContext, steps: Sequence[AdmissionStep]):
+@dataclass(frozen=True, slots=True)
+class _ReadbackReceipt:
+    """Evidence still required by _lineage and _manifest_header after the final row use."""
+
+    dataset: str
+    status: str
+    content_sha: str
+    count: int
+    captured_at_utc: datetime | None
+    conversions: Mapping
+
+    @property
+    def rows(self):
+        # A new consumer must extend the lifetime, never silently see an empty feed.
+        raise AdmissionError("ADMISSION_DEPENDENCY_MISSING", self.dataset)
+
+
+class _OwnedReadback(dict):
+    """Private outer copy of one newly decoded journal. Never mutate a capture or its rows."""
+
+    # Only built-in step order is known. In particular the qualification and
+    # duration steps both read rework classification before graph admission.
+    _last_use: ClassVar = {
+        "master_facts": ("master_task_list", "scope_receipt"),
+        "workforce": (
+            "team_inference",
+            "shift_roster",
+            "person_team_map",
+            "attendance_shift",
+            "availability_exceptions",
+            "ot_authorizations",
+            "carry_in",
+            "mech_team_inferred",
+        ),
+        "qualifications": (
+            "soi_cert_requirements",
+            "requirement_alternatives",
+            "requirement_census",
+            "holding_events",
+            "mechanic_certs",
+            "cert_course_map",
+            "cert_eligibility_matrix",
+        ),
+        "durations": ("flow_budget", "work_progress", "duration_episodes"),
+        "calendars_cs": ("cs_windows", "cday_op_plan"),
+    }
+
+    def release(self, step):
+        if step == "graph_parts":
+            from focus.data.graph_admission import INPUTS as names
+        elif step == "quality":
+            from focus.data.quality import INPUTS as names
+        else:
+            names = self.keys() if step == "reconcile" else self._last_use.get(step, ())
+        for name in names:
+            capture = self.get(name)
+            if type(capture) is CaptureResult:
+                self[name] = _ReadbackReceipt(
+                    capture.dataset,
+                    capture.status,
+                    capture.content_sha,
+                    len(capture.rows),
+                    capture.captured_at_utc,
+                    _freeze(capture.conversions),
+                )
+
+
+def _steps(ctx: AdmissionContext, steps: Sequence[AdmissionStep], completed):
     done = set()
     orders = set()
     for step in sorted(steps, key=lambda step: step.order):
@@ -208,6 +276,7 @@ def _steps(ctx: AdmissionContext, steps: Sequence[AdmissionStep]):
         ctx.projection_hints[step.name] = result.projection_hints
         done.add(step.name)
         orders.add(step.order)
+        completed(step.name)
 
 
 @dataclass(frozen=True, slots=True)
@@ -340,28 +409,64 @@ def _lineage(run, captures):
                 "dataset_id": ds.id,
                 "content_sha": ds.content_sha,
                 "status": ds.receipt_status,
-            } or ds.rows_captured != len(captures[ds.name].rows):
+            } or ds.rows_captured != _capture_count(captures[ds.name]):
                 raise AdmissionError("DATASET_HASH_MISMATCH", ds.name)
     return lineage
 
 
+def _capture_count(capture):
+    return capture.count if type(capture) is _ReadbackReceipt else len(capture.rows)
+
+
 def admit(ctx: AdmissionContext, *, steps: Sequence[AdmissionStep] | None = None) -> Admission:
     """Isolate mutable step state and conversion counters for each admission."""
+    return _admit(ctx, steps, None)
+
+
+def _admit_readback(ctx: AdmissionContext, observer=None) -> Admission:
+    """Only the acquisition and replay paths transfer ownership of a journal copy."""
+    if type(ctx.captures) is not _OwnedReadback:
+        raise TypeError("Admission requires a private readback")
+    return _admit(ctx, None, ctx.captures, observer)
+
+
+def _admit(
+    ctx: AdmissionContext,
+    steps: Sequence[AdmissionStep] | None,
+    owned: _OwnedReadback | None,
+    observer: Callable[[str, int], None] | None = None,
+) -> Admission:
+    mark = perf_counter_ns() if observer is not None else 0
+
+    def completed(name):
+        nonlocal mark
+        if owned is not None:
+            owned.release(name)
+        if observer is not None:
+            now = perf_counter_ns()
+            observer(name, (now - mark) // 1_000_000)
+            mark = perf_counter_ns()
+
     run = ctx.run
     if ctx.mode.upper() != run.mode or as_utc(ctx.cutoff) != run.cutoff or run.status == "REJECTED":
         raise AdmissionError("SOURCE_RUN_MISMATCH")
     if ctx.policy.policy_id != ctx.policy_set.planning.policy_id:
         raise AdmissionError("POLICY_MISMATCH")
+    # Public callers, registered extensions and historical admissions retain
+    # the original full row contract. Only this private built-in pass may release.
+    if ctx.admission_revision != 10:
+        owned = None
     ctx = replace(
         ctx,
         mode=run.mode,
         cutoff=run.cutoff,
-        captures=MappingProxyType(dict(ctx.captures)),
+        captures=MappingProxyType(owned if owned is not None else dict(ctx.captures)),
         tz=replace(ctx.tz, counter=ConversionCounter()),
     )
     ctx.scope, scope_gaps = read_scope_receipt(ctx.captures.get("scope_receipt"), ctx.settings)
     ctx.census = build_census(ctx.captures["master_task_list"], ctx.scope, ctx.policy)
     ctx.book = DispositionBook.from_census(ctx.census)
+    completed("census")
     ctx.gaps.extend(ctx.census.gaps)
     # The status and invalid-column passes already account for failed scope captures.
     ctx.gaps.extend(
@@ -375,18 +480,29 @@ def admit(ctx: AdmissionContext, *, steps: Sequence[AdmissionStep] | None = None
     ctx.gaps.extend(freshness_gaps(ctx.captures, ctx.cutoff, ctx.policy, ctx.tz))
     ctx.gaps.extend(skew_gap(ctx.captures, ctx.policy))
     ctx.gaps.extend(open_decision_gaps(ctx.policy_set, ctx.mode))
+    completed("freshness")
     ctx.job_facts = _master_facts(ctx)
-    _steps(ctx, _build_steps(ctx) if steps is None else steps)
+    active = _build_steps(ctx) if steps is None else steps
+    if REGISTERED_STEPS:
+        owned = None
+    completed("master_facts")
+    _steps(ctx, active, completed)
     ctx.book.seal()
     ctx.gaps.extend(ctx.book.job_gaps())
     gaps = tuple(sequence(ctx.gaps))
-    return Admission(
+    result = Admission(
         ctx,
         reconcile(ctx.census, ctx.book),
         gaps,
         MappingProxyType(dict(Counter(g.code for g in gaps))),
         _freeze(ctx.sections),
     )
+    completed("reconcile")
+    if owned is not None:
+        # Sever even the private journal alias before build_snapshot validates
+        # exact counts, names, status and SHA against the bound SourceRun.
+        ctx.captures = MappingProxyType(dict(owned))
+    return result
 
 
 def _section_documents(sections):
@@ -562,6 +678,7 @@ def rebuild_from_run(
     tz: TimezonePolicy | None = None,
     expected_run: SourceRun | None = None,
     expected_raw: bytes | None = None,
+    admission_observer: Callable[[str, int], None] | None = None,
 ) -> Snapshot:
     """Reconstruct from sealed source bytes, then compare against the original manifest."""
     from focus.data.acquisition import readback
@@ -577,7 +694,7 @@ def rebuild_from_run(
         or sha256(evidence.manifest).hexdigest() != run.manifest_sha
     ):
         raise AdmissionError("SNAPSHOT_REBUILD_MISMATCH")
-    captures = readback(run, repo)
+    captures = _OwnedReadback(readback(run, repo))
     settings = settings or load_settings()
     policies = policy_set or load_policy_set(settings)
     if tz is None:
@@ -586,7 +703,7 @@ def rebuild_from_run(
     ctx = AdmissionContext(run, captures, policy, policies, settings, tz, run.cutoff, run.mode)
     manifest = strict_loads(evidence.manifest)
     restore_admission_inputs(ctx, manifest)
-    snapshot = build_snapshot(admit(ctx), expected_raw=expected_raw)
+    snapshot = build_snapshot(_admit_readback(ctx, admission_observer), expected_raw=expected_raw)
     expected = manifest["snapshot"]["content_sha"]
     if snapshot.content_sha != expected:
         raise AdmissionError("SNAPSHOT_REBUILD_MISMATCH")

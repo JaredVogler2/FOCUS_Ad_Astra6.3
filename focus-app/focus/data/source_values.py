@@ -52,6 +52,85 @@ class TextPool:
         return self._strings.setdefault(value, value)
 
 
+@dataclass(frozen=True, slots=True, eq=False, repr=False)
+class _PackedRow(Mapping):
+    """An immutable, projection-ordered source row. One column index serves a dataset."""
+
+    _index: Mapping[str, int]
+    _values: tuple
+
+    def __getitem__(self, name):
+        return self._values[self._index[name]]
+
+    def get(self, name, default=None):
+        index = self._index.get(name)
+        return default if index is None else self._values[index]
+
+    def __iter__(self):
+        return iter(self._index)
+
+    def keys(self):
+        return self._index.keys()
+
+    def __reversed__(self):
+        return reversed(self._index)
+
+    def __len__(self):
+        return len(self._values)
+
+    def copy(self):
+        return dict(zip(self._index, self._values, strict=True))
+
+
+def _immutable_evidence(value):
+    # A rejected input may contain nested JSON. Retain its exact evidence
+    # without allowing a mutable container to change the row after hashing.
+    if isinstance(value, Mapping):
+        return MappingProxyType({k: _immutable_evidence(v) for k, v in value.items()})
+    if isinstance(value, (list, tuple)):
+        return tuple(_immutable_evidence(v) for v in value)
+    return value
+
+
+class RowPacker:
+    """Pack only private reader output. Callers constructing CaptureResult retain their own rows."""
+
+    _MAX_NUMBERS = 512
+
+    def __init__(self, columns: Sequence[str]):
+        self._index = MappingProxyType({name: i for i, name in enumerate(columns)})
+        if len(columns) != len(self._index) or any(type(key) is not str for key in columns):
+            raise SourceValueError("SCHEMA_DRIFT")
+        self._text = TextPool()
+        self._numbers = {}
+
+    def pack(self, row):
+        # Only private, schema-checked inputs. Never assume that canonical
+        # JSON key order is the same as source projection order.
+        if type(row) is _PackedRow and row._index is self._index:
+            return row
+        if len(row) != len(self._index):
+            raise SourceValueError("SCHEMA_DRIFT")
+        values = []
+        numbers = self._numbers
+        for key in self._index:
+            value = row[key]
+            if type(value) is str:
+                value = self._text.share(value)
+            elif type(value) is int:
+                # Reuse line numbers. Keep bool distinct even though True == 1.
+                if value > 256:
+                    value = (
+                        numbers.setdefault(value, value)
+                        if len(numbers) < self._MAX_NUMBERS
+                        else numbers.get(value, value)
+                    )
+            elif value is not None and type(value) is not bool:
+                return MappingProxyType({k: _immutable_evidence(row[k]) for k in self._index})
+            values.append(value)
+        return _PackedRow(self._index, tuple(values))
+
+
 @dataclass(frozen=True, slots=True)
 class RowIssue:
     """A source fact is unusable. A required identity failure also prevents admission."""
@@ -248,6 +327,10 @@ def row_bytes(row: Mapping) -> bytes:
     """Keep rejected and non-primitive facts on the complete normalization path."""
     if type(row) is MappingProxyType:
         row = dict(row)
+    elif type(row) is _PackedRow:
+        # RowPacker retains exact scalar JSON values only. Rejected values
+        # with nested content continue through canonical_bytes below.
+        return encode_plain(row.copy())
     if type(row) is dict:
         for key, value in row.items():
             if type(key) is not str or (value is not None and type(value) not in (str, int, bool)):

@@ -1,0 +1,157 @@
+{
+  "batch": 256,
+  "batch_bytes": {
+    "median_reference_us": 1757,
+    "median_trial_us": 220,
+    "output_hash": "b3b9629f1fa39267be4e737175da39d6152647925994d13b407a3ad78cfeea98",
+    "reference_us": [
+      1910,
+      1660,
+      1781,
+      1757,
+      1699
+    ],
+    "trial_us": [
+      328,
+      231,
+      211,
+      220,
+      210
+    ]
+  },
+  "batch_sha": {
+    "median_reference_us": 2035,
+    "median_trial_us": 277,
+    "output_hash": "b3b9629f1fa39267be4e737175da39d6152647925994d13b407a3ad78cfeea98",
+    "reference_us": [
+      2295,
+      2035,
+      2179,
+      1819,
+      1945
+    ],
+    "trial_us": [
+      296,
+      753,
+      276,
+      277,
+      263
+    ]
+  },
+  "census_bytes": {
+    "median_reference_us": 72768,
+    "median_trial_us": 7211,
+    "output_hash": "b220f25e425fea3e33d1cd294e3403a0cf4e6500d52eef7651a743502150303d",
+    "reference_us": [
+      80535,
+      57624,
+      61735,
+      72768,
+      157813
+    ],
+    "trial_us": [
+      9895,
+      6955,
+      7084,
+      7843,
+      7211
+    ]
+  },
+  "census_sha": {
+    "median_reference_us": 60679,
+    "median_trial_us": 9495,
+    "output_hash": "b220f25e425fea3e33d1cd294e3403a0cf4e6500d52eef7651a743502150303d",
+    "reference_us": [
+      58244,
+      60679,
+      76697,
+      63360,
+      59333
+    ],
+    "trial_us": [
+      13394,
+      9760,
+      8909,
+      9495,
+      9048
+    ]
+  },
+  "clock": "process CPU microseconds",
+  "commit": "38c7ef232da0e9f0bbb269e5c51abbff5b470ff7",
+  "dirty": true,
+  "files": {
+    "evidence/30/native/compare.py": "e321100cd1416739f93aa22d8eea4a3b63459ab1a8b39af315e738bbb210f800",
+    "focus/data/dense_snapshot.py": "936505ffc318319b47b5ddfe6a9c24ee0a151e69726b3c528800e907bfd94e16",
+    "focus/native.py": "658d21ebb3ddfc5fccc943050da870519e73e8bdd2b3f285ee68ba9fb6863288",
+    "native/Cargo.lock": "ee2f053f5b12207effd2124b27614d9034ac3b9595338e42bc425ac2421b1c34",
+    "native/Cargo.toml": "e27c7686cd883ffbb598cb0553f120637b005ba46f0f3f7acb643015d6461291",
+    "native/src/lib.rs": "e12298b9c63d3b4f805492c8f042ede4aee65a6daa825a7b3310947d5e589635",
+    "native/src/tokens.rs": "599d4d47115b8100491cd0b0e0c36f83222d73396958fc2000e5f4b3546c07e8"
+  },
+  "frame_bytes": 27076681,
+  "frame_input_sha": "fc89e3ec21bf785aa5c3a3d1b4f3ebb7a4b411588185c97d48890d4ad82c06a5",
+  "frame_rows": 90000,
+  "hardware": {
+    "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "packages": {
+      "Flask": "3.1.3",
+      "Jinja2": "3.1.6",
+      "MarkupSafe": "3.0.4",
+      "PyYAML": "6.0.4",
+      "Pygments": "2.21.0",
+      "Werkzeug": "3.1.9",
+      "blinker": "1.9.0",
+      "click": "8.5.1",
+      "greenlet": "3.5.6",
+      "hypothesis": "6.173.2",
+      "iniconfig": "2.3.1",
+      "itsdangerous": "2.2.0",
+      "ortools": null,
+      "packaging": "26.4",
+      "playwright": "1.66.0",
+      "pluggy": "1.7.0",
+      "pycryptodome": "4.7.0",
+      "pymssql": "2.4.7",
+      "pytest": "9.2.0",
+      "ruff": "0.17.7",
+      "sortedcontainers": "2.4.0",
+      "teradatasql": "20.0.0.76",
+      "tzdata": "2026.6",
+      "waitress": "3.0.2"
+    },
+    "packages_sha": "1a7fcbf8ea90d24dbe90bd4aaa1ce4d9aff8ecc7a57d066c1dcd0c117f9bf15d",
+    "python": "3.12.14",
+    "ram_bytes": 17179869184,
+    "ram_gb": 16,
+    "vcpu": 4
+  },
+  "kernel_protocol": 3,
+  "module_sha": "dec612f1aece8ed0ee489983e9ef8bfc117b02cf7ef1bc3259ae2dd630531e5c",
+  "python": "3.12.14",
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "scope": "isolated census-shaped records, no scheduling",
+  "source_sha": "e4f931dc662a254d6349d234ab22227c12cbe9f136bf7ab02d06bf1c40361435",
+  "synthetic": true,
+  "unique_jobs": 7500,
+  "v2_pack": {
+    "median_reference_us": 548541,
+    "median_trial_us": 154682,
+    "output_hash": "7d069ca829814333e9cf0c437f50a0cf7d3461497fe5b3e5f2835a1225efea52",
+    "reference_us": [
+      465967,
+      416560,
+      770484,
+      548541,
+      772192
+    ],
+    "trial_us": [
+      154682,
+      131295,
+      126230,
+      154886,
+      155091
+    ]
+  },
+  "zlib": "1.3.2"
+}

@@ -54,7 +54,7 @@ def _limit(condition):
         raise CodecError("PAYLOAD_TOO_LARGE")
 
 
-def _pack(raw: bytes, offset: int) -> bytes:
+def _digest_tokens(raw: bytes) -> tuple[bytes, bytes]:
     ids = {}
 
     def reference(match):
@@ -68,6 +68,12 @@ def _pack(raw: bytes, offset: int) -> bytes:
 
     tokens = _HASH.sub(reference, raw)
     dictionary = bytes.fromhex(b"".join(ids).decode("ascii"))
+    return dictionary, tokens
+
+
+def _pack(raw: bytes, offset: int, *, tokenizer=None) -> bytes:
+    pair = tokenizer(raw) if tokenizer is not None else None
+    dictionary, tokens = _digest_tokens(raw) if pair is None else pair
     return b"".join(
         (
             b'{"dictionary":"',

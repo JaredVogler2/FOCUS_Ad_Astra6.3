@@ -1,0 +1,41 @@
+# Acceleration decision in progress
+
+## Scope and evidence
+
+Keep Python as the scheduling reference. Build and test the optional Rust codec in isolation. Keep dispatch disabled until the applicable parity checks and full workflow are exercised.
+
+The [five-aircraft benchmark](../../evidence/30/production/5/python.json) completed both plans, but acquisition, trusted reconstruction and the forecast first pass account for much of the 860.984 seconds. The [50-aircraft benchmark](../../evidence/30/production/50/python.failure.json) did not reach the solver. It spent 859.462 seconds from the fixture pull through rejection during snapshot construction. The 240 second acquisition and admission target is missed. The 420 second executable target at 50 aircraft remains unmeasured. These are synthetic runs with zero neighborhood moves. The receipts contain each revision, policy, host and configuration.
+
+The application must address admission and persistence regardless of the speed of the scheduling kernel. Removing checks, changing crew search limits, skipping jobs and silently relaxing payload limits are excluded. Measure crew search against the same cuts after improving the input path. No algorithm or scheduling policy change is approved by these tests.
+
+## First implementation
+
+The [Rust crate](../../native/) builds an optional ABI3 extension for CPython 3.12 and above. Protocol 3 exposes bounded canonical encoding and SHA-256 for plain, exact built-in types and a block-local V2 dictionary builder. Unsupported values fall back to Python through the trial adapter. Domain objects, type conversion, validation, compression, framing, content comparisons and promotion stay in Python. The wheel is built offline from cached dependencies in a development environment. The application never installs or compiles a wheel. Python-only consumers have no new dependency.
+
+[Five paired process CPU samples](../../evidence/30/native/results.json) per case used the same synthetic values on the same host. Every paired output matched exactly. The test used parent `38c7ef2` with file hashes in the receipt, Intel Xeon Platinum 8573C, four vCPUs, 16 GiB, Python 3.12.14, Rust 1.100.1 and zlib 1.3.2. These medians exclude scheduling, input normalization into plain types, storage and the network.
+
+| Operation | Python | Rust trial |
+| --- | ---: | ---: |
+| Encode 256 rows | 1.757 ms | 0.220 ms |
+| Encode and hash 256 rows | 2.035 ms | 0.277 ms |
+| Encode 7,500 rows | 72.768 ms | 7.211 ms |
+| Encode and hash 7,500 rows | 60.679 ms | 9.495 ms |
+| Pack 27,076,681 bytes into a V2 frame, including shared compression | 548.541 ms | 154.682 ms |
+
+The [codec tests](../../tests/native/test_codec.py) compare 10,000 random documents directly, independent of the adapter fallback. [Frame tests](../../tests/native/test_frames.py) cover block boundaries, exact ordinals over 65,535 and invalid shapes. The wider native gate still needs paired ledger operations across four seeds, the 20-move demo, the 12-aircraft template and the production-shaped single-aircraft case. `resolve_engine` continues to report Python even with the trial wheel installed.
+
+## Reproduction
+
+From the application directory, in a disposable Python environment with the project dependencies, use a Rust toolchain with rustfmt and Clippy. Cache packages in a build environment. Run the Python fallback checks before installing the optional wheel.
+
+```bash
+python -m pytest -q tests/native
+python -m pip install maturin==1.9.6
+cargo fetch --locked --manifest-path native/Cargo.toml
+cargo fmt --manifest-path native/Cargo.toml --check
+cargo clippy --offline --locked --manifest-path native/Cargo.toml --release -- -D warnings
+maturin build --manifest-path native/Cargo.toml --offline --locked --release -o native/target/wheels
+python -m pip install --no-deps native/target/wheels/focus_native-*.whl
+python -m pytest -q tests/native tests/unit/test_dense_snapshot.py tests/unit/test_dense_fixture_pages.py tests/unit/test_snapshot_streaming.py
+PYTHONPATH=. python evidence/30/native/compare.py
+```

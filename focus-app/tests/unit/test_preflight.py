@@ -105,7 +105,7 @@ def test_runtime_cannot_be_a_file(tmp_path):
     assert path.read_bytes() == b"keep"
 
 
-@pytest.mark.parametrize(("enabled", "expected"), [("false", 52), ("true", 63)])
+@pytest.mark.parametrize(("enabled", "expected"), [("false", 63), ("true", 74)])
 def test_preflight_uses_active_app_registry(enabled, expected):
     settings = load_settings({"FOCUS_ROLE": "web", "FOCUS_GRIDIRON_ENABLED": enabled})
     result = checks(preflight("web", settings=settings))["app"]

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from contextlib import closing, nullcontext
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from hashlib import sha256
 from pathlib import Path
@@ -20,7 +20,7 @@ from focus.data.registry import (
     planning_datasets,
     required_datasets,
 )
-from focus.data.source_values import RowHasher, TextPool, canonical_row, capture_converter
+from focus.data.source_values import RowHasher, RowPacker, canonical_row, capture_converter
 from focus.data.sourcetime import SourceTimeError, TimezonePolicy, parse_datetime, utc_column
 from focus.data.sql import (
     SqlCatalog,
@@ -119,7 +119,7 @@ def _finish(spec, at, query_sha, receipt, result, observed, certified, conversio
     return CaptureResult(
         dataset=spec.name,
         status=status,
-        rows=tuple(MappingProxyType(row) for row in result.rows),
+        rows=tuple(result.rows),
         columns=spec.projection,
         observed_schema=observed,
         captured_at_utc=at,
@@ -135,7 +135,7 @@ def _finish(spec, at, query_sha, receipt, result, observed, certified, conversio
 class _Rows:
     def __init__(self, spec):
         self.spec = spec
-        self.pool = TextPool()
+        self.packer = RowPacker(spec.projection)
         self.hasher = RowHasher(spec.projection)
         self.errors = []
         self.rows = []
@@ -156,9 +156,7 @@ class _Rows:
                 )
             )
         self.hasher.add(row)
-        for key, value in row.items():
-            row[key] = self.pool.share(value)
-        self.rows.append(row)
+        self.rows.append(self.packer.pack(row))
 
 
 class _Invalid(ValueError):
@@ -218,13 +216,36 @@ def _fixture_order(spec, records):
         records = [pair for rev, pair in latest.values()]
     if spec.order_by:
         # Do not let malformed optional fields turn into an empty capture.
-        def order(pair):
+        def order(pair, fields=spec):
             row, issues = pair
             if issues:
                 return (1, canonical_bytes(row))
-            return (0, source_sort_key(spec, row))
+            return (0, source_sort_key(fields, row))
 
-        records.sort(key=order)
+        # SQL breaks ties on every projected field. For dense fixtures avoid
+        # allocating a full composite key for each row when most keys are unique.
+        keys = spec.key_columns
+        if (
+            len(records) >= 1024
+            and 0 < len(keys) < len(spec.order_by)
+            and spec.order_by[: len(keys)] == keys
+        ):
+            prefix = replace(spec, order_by=keys)
+            suffix = replace(spec, order_by=spec.order_by[len(keys) :])
+            decorated = [(order(pair, prefix), pair) for pair in records]
+            decorated.sort(key=lambda item: item[0])
+            i = 0
+            while i < len(decorated):
+                key, records[i] = decorated[i]
+                j = i + 1
+                while j < len(decorated) and decorated[j][0] == key:
+                    records[j] = decorated[j][1]
+                    j += 1
+                if j > i + 1:
+                    records[i:j] = sorted(records[i:j], key=lambda pair: order(pair, suffix))
+                i = j
+        else:
+            records.sort(key=order)
     return records
 
 
@@ -254,6 +275,7 @@ class FixtureDatasetReader:
             )
             query_sha = sha256(reference_query(spec).encode()).hexdigest()
             records = []
+            result = _Rows(spec)
             future = 0
             fields = frozenset(spec.projection)
             convert = capture_converter()
@@ -279,8 +301,7 @@ class FixtureDatasetReader:
                     continue
                 if spec.filter_scope and row.get("ScopeKey", row.get("SCOPE_KEY")) != self.scope_key:
                     continue
-                records.append((row, issues))
-            result = _Rows(spec)
+                records.append((result.packer.pack(row), issues))
             for row, issues in _fixture_order(spec, records):
                 result.add(row, issues)
             certified = _certified(

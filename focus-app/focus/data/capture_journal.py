@@ -14,7 +14,7 @@ from focus.data.datasets import REGISTRY, CaptureResult, planning_datasets
 from focus.data.discovery_store import ObservedColumn
 from focus.data.freshness import dataset_freshness, source_zone
 from focus.data.source_store import Sources, StoredDataset
-from focus.data.source_values import TextPool, row_bytes
+from focus.data.source_values import RowPacker, row_bytes
 from focus.data.sql import SqlError
 from focus.ids import digest_id
 
@@ -90,7 +90,7 @@ def _decode(item: StoredDataset, run_id: str, data: bytes) -> CaptureResult:
         raise SqlError("DATASET_READBACK_INVALID")
     cols = frozenset(spec.projection)
     rows = []
-    pool = TextPool()
+    packer = RowPacker(spec.projection)
     for line in BytesIO(data):
         row = strict_loads(line)
         if not isinstance(row, dict) or line != encode_plain(row) + b"\n":
@@ -99,7 +99,7 @@ def _decode(item: StoredDataset, run_id: str, data: bytes) -> CaptureResult:
             raise SqlError("DATASET_FOREIGN_RUN")
         if row.keys() != cols:
             raise SqlError("DATASET_READBACK_INVALID")
-        rows.append(MappingProxyType({k: pool.share(row[k]) for k in spec.projection}))
+        rows.append(packer.pack(row))
     if len(rows) != ds.rows_captured or bool(rows) != (ds.receipt_status == "ROWS"):
         raise SqlError("DATASET_READBACK_INVALID")
     return CaptureResult(

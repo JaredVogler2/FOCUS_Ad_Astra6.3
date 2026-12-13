@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from collections.abc import Callable, Mapping
 from contextlib import ExitStack
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 from pathlib import Path
 from time import perf_counter_ns
@@ -35,7 +35,8 @@ from focus.data.scope import CensusError
 from focus.data.snapshot_builder import (
     AdmissionContext,
     AdmissionError,
-    admit,
+    _admit_readback,
+    _OwnedReadback,
     build_snapshot,
     restore_admission_inputs,
 )
@@ -89,6 +90,8 @@ class Dependencies:
     reader: object | None = None
     protected_ref: Callable[[str], bool] | None = None
     timing_callback: Callable[[str, int], None] | None = None
+    # Optional substage observations are never added to the sealed manifest.
+    admission_observer: Callable[[str, int], None] | None = None
 
     @property
     def policy(self):
@@ -527,6 +530,9 @@ def _admit_and_publish(handle, stage, request):
         handle.run = run = repo.read_run(run.id)
         elapsed("capture")
     journal = read_journal(run, repo)
+    # Own only the outer mapping. The journal and CaptureResults returned by
+    # external readers remain usable and historical persistence is untouched.
+    journal = replace(journal, captures=_OwnedReadback(journal.captures))
     captures = journal.captures
     if sealed:
         if canonical_bytes(journal.entries) != canonical_bytes(manifest["datasets"]):
@@ -553,7 +559,7 @@ def _admit_and_publish(handle, stage, request):
         from focus.data.incumbent_store import head_references
 
         ctx.incumbent_references = head_references(repo.store, run.scope)
-    admission = admit(ctx)
+    admission = _admit_readback(ctx, deps.admission_observer)
     if not admission.reconciliation.ok:
         raise AdmissionError("CENSUS_NOT_RECONCILED")
     elapsed("admission")

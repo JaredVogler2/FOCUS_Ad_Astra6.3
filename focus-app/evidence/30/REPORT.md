@@ -15,6 +15,22 @@ The goal is 50 aircraft with 325,000–375,000 jobs, from the earlier of first p
 
 The default owner profile uses four workdays per position, synthetic station codes 700, 9901, 9902 and 9903, then CS744. Interwoven baseline networks are templates instantiated separately for each line. Rework keys are specific to a line. The 22,000-link reference profile is a separate experiment. Source data simulates clustered late kits and some individual shortages. Of the 50 aircraft, ten have no direct parts delay in this workload. The roster is sized against synthetic demand. A fixed-size control is available for overload tests. These assumptions need verification against the plant roster and production mix.
 
+## Fifty aircraft at full density
+
+**Failed before schedule creation.** The [clean Python run](production/50/python.failure.json) on `c4c8b75` used the owner profile with 4,500 baseline and 3,000 rework records per aircraft, seed 2601027. The runner had a four-vCPU quota, 16 GiB and an 8 GiB process address limit. The parent stopped after 886.547 seconds including fixture setup. A 1,200 second safety timer did not fire.
+
+| Completed work | Seconds |
+| --- | ---: |
+| Fixture preparation outside the pull | 25.966 |
+| Capture | 127.740 |
+| Readback | 48.243 |
+| Admission | 324.557 |
+| From first pull through rejection | 859.462 |
+
+The remaining 358.922 seconds include snapshot processing and rejection. The last reported peak was 5,638 MiB. The system returned `PAYLOAD_TOO_LARGE` before storing the snapshot. The failure receipt does not identify which of the encoded or logical size guards triggered. There is no solver time, accepted plan, validation result or dashboard timing for this trial. The failure is a defect against the 240 second acquisition target. It cannot qualify as one of the two 900 second end-to-end demonstrations.
+
+The subsequent [row experiment](rows/README.md) reduced the per-row container from 504 to 224 bytes without loss of evidence. Source readback rows are now released after their final built-in admission consumer. The [Rust trial](../../docs/execution/NATIVE_DECISION.md) demonstrates codec parity and speed on isolated records. This code was absent from the failed benchmark.
+
 ## One aircraft at full density
 
 These [three SQL receipts](pipeline-1/1/python.json) cover 7,500 jobs and 23,846 dependencies. A 4-vCPU, 16 GiB host ran the Python reference implementation and local SQL Server. The trial used a synthetic shift clock anchored to elapsed time. Each sample starts at the earlier of first pull or cut. The final column includes both plan purposes and first observation in authorized Chromium. Executable finalization occurred earlier.
