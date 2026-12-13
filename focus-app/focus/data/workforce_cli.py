@@ -7,11 +7,10 @@ from focus.codec import strict_loads
 from focus.commands import InvalidArguments, _guard, _Parser
 from focus.config import load_settings
 from focus.data.capture_journal import read_inputs
-from focus.data.fixture_store import FixtureStore
+from focus.data.fixture_access import fixture_store, in_scope
 from focus.data.snapshot_store import Snapshots
 from focus.data.source_store import Sources
-from focus.data.sql import SqlConnectionFactory, SqlError
-from focus.data.sql_store import SqlStore
+from focus.data.sql import SqlError
 from focus.data.team_inference import InferenceRow, readback_sha
 from focus.ids import require_id
 from focus.policy import load_policy_set
@@ -19,22 +18,6 @@ from focus.policy import load_policy_set
 
 def _missing():
     return {"status": "unavailable", "code": "WORKFORCE_UNAVAILABLE"}
-
-
-def _in_scope(store, scope, identity, *, snapshot):
-    if isinstance(store, FixtureStore):
-        if snapshot:
-            return store.get("artifact:" + identity).get("scope") == scope
-        return store.get("source:" + identity).get("run", {}).get("scope") == scope
-    source = store.resolve("focus.SourceRun")
-    sql = f"SELECT r.ScopeKey FROM {source} r "
-    if snapshot:
-        sql += f"JOIN {store.resolve('focus.Snapshot')} s ON s.SourceRunId=r.SourceRunId WHERE s.SnapshotId=%s "
-    else:
-        sql += "WHERE r.SourceRunId=%s "
-    with store.transaction() as cur:
-        cur.execute(sql + "AND r.ScopeKey=%s AND r.Mode='FIXTURE'", (identity, scope))
-        return cur.fetchone() == (scope,)
 
 
 def _inference(store, run_id, settings):
@@ -156,14 +139,11 @@ def workforce(argv):
     cfg = load_settings()
     if cfg.role != "source" or cfg.mode != "fixture":
         return {"status": "unavailable", "code": "FIXTURE_SOURCE_ROLE_REQUIRED"}
-    if cfg.sql_configured:
-        if (cfg.sql_host, cfg.sql_port, cfg.sql_database) != ("127.0.0.1", 16393, "FOCUS_VERIFY"):
-            return _missing()
-        store = SqlStore(SqlConnectionFactory(cfg))
-    else:
-        store = FixtureStore(cfg.runtime_dir / cfg.scenario_id)
+    store = fixture_store(cfg)
+    if store is None:
+        return _missing()
     try:
-        if not _in_scope(store, cfg.scope_key, identity, snapshot=snapshot):
+        if not in_scope(store, cfg.scope_key, identity, snapshot=snapshot):
             return _missing()
         if not snapshot:
             return _inference(store, identity, cfg)

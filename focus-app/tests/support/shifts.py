@@ -4,10 +4,13 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
 from functools import cache
+from zoneinfo import ZoneInfo
 
+from focus.calendar import site_timezone
+from focus.codec import canonical_bytes
 from focus.config import load_settings
 from focus.policy import load_policy_set
-from focus.timebase import resolve_local, to_minute
+from focus.timebase import from_minute, resolve_local, to_minute
 
 
 @dataclass(frozen=True)
@@ -63,3 +66,42 @@ def fixture_shift(day: date, number: int, ot_minutes: int = 60, *, site="DEMO"):
     return FixtureShift(
         f"{site}:{day}:S{number}", site, day, number, start, end, tuple(regular), ot, cap
     )
+
+
+def shift_row(snapshot, shift, policy):
+    start, end = from_minute(shift.start), from_minute(shift.end)
+    zone = site_timezone(policy)
+    regular = [(from_minute(a), from_minute(b)) for a, b in shift.regular_windows]
+    number = str(shift.number)
+    protected = [
+        (
+            start + timedelta(minutes=w["offset"]),
+            start + timedelta(minutes=w["offset"] + w["minutes"]),
+            w["kind"],
+        )
+        for w in policy.map("shift.protected_windows")[number]
+    ]
+    cutoff = shift.regular_cap - policy.int("shift.no_start_buffer_minutes")
+    return {
+        "SnapshotId": snapshot.id,
+        "ShiftId": shift.id,
+        "Site": shift.site,
+        "ShiftDate": shift.start_date,
+        "ShiftNumber": shift.number,
+        "TimeZone": zone,
+        "StartLocal": start.astimezone(ZoneInfo(zone)).replace(tzinfo=None),
+        "StartUtc": start,
+        "EndUtc": end,
+        "WallMinutes": shift.end - shift.start,
+        "NominalRegularMinutes": policy.map("shift.regular_minutes")[number],
+        "OpenRegularMinutes": sum(b - a for a, b in shift.regular_windows),
+        "RegularCapMinutes": shift.regular_cap,
+        "NoStartCutoffCoord": cutoff,
+        "NoStartCutoffUtc": regular[-1][1] - timedelta(minutes=shift.regular_cap - cutoff),
+        "RegularWindowsJson": canonical_bytes(regular).decode(),
+        "ProtectedWindowsJson": canonical_bytes(protected).decode(),
+        "OtWindowStartUtc": from_minute(shift.ot_windows[0][0]) if shift.ot_windows else None,
+        "OtWindowEndUtc": from_minute(shift.ot_windows[0][1]) if shift.ot_windows else None,
+        "OtMaxMinutes": policy.int("shift.maximum_ot_minutes"),
+        "DstAdjusted": False,
+    }

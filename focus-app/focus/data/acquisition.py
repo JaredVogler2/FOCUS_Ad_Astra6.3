@@ -382,6 +382,7 @@ def _manifest(handle, stage, journal, admission, snapshot, projections, skew, ti
     return canonical_bytes(
         {
             "schema_version": 1,
+            "admission_revision": admission.ctx.admission_revision,
             "run_id": handle.run_id,
             "scope_key": handle.scope_key,
             "mode": handle.mode,
@@ -512,6 +513,8 @@ def _admit_and_publish(handle, stage):
         cutoff=run.cutoff,
         mode=run.mode,
     )
+    if sealed:
+        ctx.admission_revision = manifest.get("admission_revision", 1)
     admission = admit(ctx)
     if not admission.reconciliation.ok:
         raise AdmissionError("CENSUS_NOT_RECONCILED")

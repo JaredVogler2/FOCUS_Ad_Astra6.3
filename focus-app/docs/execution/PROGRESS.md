@@ -12,6 +12,12 @@ The post-review instruction to incorporate the findings is recorded in [A-13 to 
 See the [build plan](BUILD_PLAN.md) and [application setup](../../README.md).
 Read earlier statements about the pause and absence of code as the history of stage 00.
 
+### Stage 08 fixture verified on December 13
+
+[Individual qualifications](../../evidence/08/REPORT.md) now block the job with unknown requirements, preserve affirmative waivers, and check each person's credentials across the full work interval. All 342 Python and SQL shift comparisons matched across 19 demo jobs. Seven roles used test-only slots. 1,300 offline tests passed with 20 SQL-only tests skipped. The disposable instance passed all 13 scripts, 147 repository tests and 50 further integration cases. Two [candidate checks](../../evidence/08/HOLDING_SCALE.md) measured 375,050 calls in 2.645 and 2.530 seconds. This is a component measurement.
+
+Next, determine simultaneous crew count, flow time, and rework P75 from completed episodes. No role fixture count enters the scheduler. OD-09 requirement census, OD-10 assigned rosters and applicability rules still need live verification. The full scheduling and accepted-display target remains open.
+
 ### Stage 07 fixture verified on December 13
 
 [Real roster capacity](../../evidence/07/REPORT.md) follows the owner's December 13 clarification. Policy revision 2 admits effective real assignments without an attendance-day requirement. At 05:40, eight admitted mechanics permit six activations and zero confirmed presences. At the independent 06:00 cut, one absence reduced the cap to five. Both projections passed on SQL Server. The 1,194 offline tests and separate 147 repository and 42 integration tests passed. Team inference matched all 21 columns for 12 records. The two cutoff results are separate tests, never a second operating run.

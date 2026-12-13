@@ -69,9 +69,16 @@ def test_explicit_build_is_atomic_and_never_replaces_existing_file(app):
     first = migrations.migrate(BUILD.split())
     assert first["status"] == "ok"
     assert first["file"] == "present" and first["state"] == "PENDING"
-    stat = target.stat()
+
+    # Verifying a checksum can update atime on a read. Check identity, content,
+    # metadata and nanosecond write timestamps independently of the mount policy.
+    def fingerprint():
+        stat = target.stat()
+        return (stat[:7], stat.st_mtime_ns, stat.st_ctime_ns, target.read_bytes())
+
+    baseline = fingerprint()
     assert migrations.migrate(BUILD[2:].split()) == first
-    assert target.stat() == stat
+    assert fingerprint() == baseline
     assert list(target.parent.iterdir()) == [target]
     target.write_bytes(b"-- changed")
     for command in (BUILD, "--dry-run"):

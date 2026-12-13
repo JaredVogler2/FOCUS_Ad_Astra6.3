@@ -5,7 +5,6 @@ from datetime import timedelta
 from decimal import Decimal
 from hashlib import sha256
 from uuid import uuid4
-from zoneinfo import ZoneInfo
 
 import pytest
 
@@ -27,8 +26,7 @@ from focus.data.sql_store import SqlStore
 from focus.data.workforce import WorkforceStep
 from focus.ids import digest_id
 from focus.policy import load_policy_set
-from focus.timebase import from_minute
-from tests.support.shifts import Requirements, fixture_shift
+from tests.support.shifts import Requirements, fixture_shift, shift_row
 
 pytestmark = pytest.mark.sqlserver
 CUT = FIXTURE_CLOCK.now()
@@ -100,45 +98,6 @@ def _capture(repo, run, policy, settings, tz):
     return read_inputs(repo.read_run(run.id), repo, set(names))
 
 
-def _shift_row(snapshot, shift, policy):
-    start, end = from_minute(shift.start), from_minute(shift.end)
-    zone = site_timezone(policy)
-    regular = [(from_minute(a), from_minute(b)) for a, b in shift.regular_windows]
-    number = str(shift.number)
-    protected = [
-        (
-            start + timedelta(minutes=w["offset"]),
-            start + timedelta(minutes=w["offset"] + w["minutes"]),
-            w["kind"],
-        )
-        for w in policy.map("shift.protected_windows")[number]
-    ]
-    cutoff = shift.regular_cap - policy.int("shift.no_start_buffer_minutes")
-    return {
-        "SnapshotId": snapshot.id,
-        "ShiftId": shift.id,
-        "Site": shift.site,
-        "ShiftDate": shift.start_date,
-        "ShiftNumber": shift.number,
-        "TimeZone": zone,
-        "StartLocal": start.astimezone(ZoneInfo(zone)).replace(tzinfo=None),
-        "StartUtc": start,
-        "EndUtc": end,
-        "WallMinutes": shift.end - shift.start,
-        "NominalRegularMinutes": policy.map("shift.regular_minutes")[number],
-        "OpenRegularMinutes": sum(b - a for a, b in shift.regular_windows),
-        "RegularCapMinutes": shift.regular_cap,
-        "NoStartCutoffCoord": cutoff,
-        "NoStartCutoffUtc": regular[-1][1] - timedelta(minutes=shift.regular_cap - cutoff),
-        "RegularWindowsJson": canonical_bytes(regular).decode(),
-        "ProtectedWindowsJson": canonical_bytes(protected).decode(),
-        "OtWindowStartUtc": from_minute(shift.ot_windows[0][0]),
-        "OtWindowEndUtc": from_minute(shift.ot_windows[0][1]),
-        "OtMaxMinutes": shift.ot_windows[0][1] - shift.ot_windows[0][0],
-        "DstAdjusted": False,
-    }
-
-
 @pytest.mark.parametrize("pre_shift", [False, True], ids=["attendance", "scheduled-roster"])
 def test_workforce_projection_round_trip_sqlserver(store, pre_shift):
     # The exact same demonstration has 41 visible attendance marks at S1 start,
@@ -188,7 +147,7 @@ def test_workforce_projection_round_trip_sqlserver(store, pre_shift):
         assert {r["Reason"] for r in rows["focus.SnapshotPoolExclusion"]} == {"LEAVE", "ABSENT"}
     assert {r["OtCapMinutes"] for r in rows["focus.SnapshotPoolMember"]} == {0, 60}
     # Only in this test, supply the shift parent normally written by the calendar step.
-    rows["focus.SnapshotShift"] = [_shift_row(snapshot, shift, policy) for shift in SHIFTS]
+    rows["focus.SnapshotShift"] = [shift_row(snapshot, shift, policy) for shift in SHIFTS]
     manifest = projections.projection_manifest(rows)
     repos.sources.put_gaps(run.id, admission.gaps)
     repos.sources.complete(

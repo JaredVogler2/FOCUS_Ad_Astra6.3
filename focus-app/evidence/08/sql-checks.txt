@@ -1,0 +1,13 @@
+== test 07_eligibility_test.sql
+PASS team inference guards (window, unknown run)
+PASS team inference contract: plurality, tie-break, effort rounding, revisions, voids, window, fallback, UNKNOWN, no invented team
+PASS team inference recomputation is run-isolated and idempotent
+PASS ambiguous person keys fail loudly and atomically
+PASS inference is sealed with its run and read through the head view
+PASS only the individual superset qualifies; a union across two people never does; no borrowing (A11, A12, A34)
+PASS UNKNOWN requirements never qualify anyone; affirmative no-cert waives only certificates (A14)
+PASS certs-to-jobs and certs-to-people views
+PASS projection constraints: floor(85N/100) caps, one pool per shift, synthetic never executable, unknown dates never unlimited, exact windows
+OK
+147 passed in 13.79s
+50 passed in 39.76s

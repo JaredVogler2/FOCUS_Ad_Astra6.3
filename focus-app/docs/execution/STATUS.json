@@ -1444,15 +1444,223 @@
     },
     "08": {
       "title": "Certifications and eligibility",
-      "status": "not_started",
-      "fixture_verified": false,
+      "status": "fixture_verified",
+      "fixture_verified": true,
       "live_verified": false,
-      "changed_paths": [],
-      "interfaces": [],
-      "case_results": [],
-      "commands": [],
-      "evidence": [],
-      "remaining_gaps": []
+      "changed_paths": [
+        "README.md",
+        "docs/execution/DECISIONS.md",
+        "docs/execution/PROGRESS.md",
+        "docs/execution/SCHEDULING_DELIVERY.md",
+        "docs/execution/STATUS.json",
+        "evidence/08/HOLDING_SCALE.md",
+        "evidence/08/REPORT.md",
+        "evidence/08/cut.jsonl",
+        "evidence/08/eligibility.json",
+        "evidence/08/eligibility.py",
+        "evidence/08/holding_scale.py",
+        "evidence/08/sql-checks.txt",
+        "evidence/08/view-parity.json",
+        "fixtures/inputs/manufacturing_demo/holding_events.json",
+        "fixtures/inputs/manufacturing_demo/requirement_census.json",
+        "fixtures/inputs/manufacturing_demo/soi_cert_requirements.json",
+        "focus/cli.py",
+        "focus/data/acquisition.py",
+        "focus/data/eligibility_cli.py",
+        "focus/data/eligibility_projection.py",
+        "focus/data/eligibility_query.py",
+        "focus/data/fixture_access.py",
+        "focus/data/holdings.py",
+        "focus/data/projections.py",
+        "focus/data/qualifications.py",
+        "focus/data/snapshot_builder.py",
+        "focus/data/workforce.py",
+        "focus/data/workforce_cli.py",
+        "focus/data/workforce_projection.py",
+        "focus/data/workforce_wire.py",
+        "focus/eligibility.py",
+        "tests/integration/test_eligibility_projection_sql.py",
+        "tests/integration/test_eligibility_views_sql.py",
+        "tests/integration/test_migration_plan.py",
+        "tests/integration/test_workforce_projection_sql.py",
+        "tests/support/eligibility.py",
+        "tests/support/shifts.py",
+        "tests/unit/test_eligibility.py",
+        "tests/unit/test_eligibility_cli.py",
+        "tests/unit/test_eligibility_projection.py",
+        "tests/unit/test_eligibility_properties.py",
+        "tests/unit/test_eligibility_query.py",
+        "tests/unit/test_holdings.py",
+        "tests/unit/test_qualifications.py",
+        "tests/unit/test_role_matching.py",
+        "tests/unit/test_workforce_projection.py",
+        "tools/generate_census_fixture.py",
+        "tools/verify_source_replica.sh"
+      ],
+      "interfaces": [
+        "QualificationsStep, QualificationsFacts, build_requirements, build_holdings, build_revocations",
+        "Eligibility, HoldingIndex, match_crew, qualification_sha",
+        "eligibility explain, eligibility job, eligibility person",
+        "Certification, holding, role demand and decision projections"
+      ],
+      "case_results": [
+        {
+          "case": "A11",
+          "expected": "One rostered individual covers every requirement",
+          "observed": "Exact pool membership and whole bundles verified.",
+          "evidence": "evidence/08/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A12",
+          "expected": "No union across mechanics",
+          "observed": "Two partial sets failed to cover two seats.",
+          "evidence": "evidence/08/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A13",
+          "expected": "Date, validity and revocation boundaries",
+          "observed": "Inclusive expiry and sentinel, malformed, unknown and future date cases passed.",
+          "evidence": "evidence/08/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A14",
+          "expected": "No evidence means unknown",
+          "observed": "TST6B blocked, PSC6 certificate waiver documented.",
+          "evidence": "evidence/08/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A34",
+          "expected": "Distinct people per seat",
+          "observed": "Duplicates failed crew cardinality.",
+          "evidence": "evidence/08/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A41",
+          "expected": "Use valid demanded codes only for scarcity",
+          "observed": "Expired and unrelated codes ignored. Later crew scoring open.",
+          "evidence": "evidence/08/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A64",
+          "expected": "Team-specific forecast-only synthetic holdings",
+          "observed": "60 synthetic holdings, no virtual crew in executable sets.",
+          "evidence": "evidence/08/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A243",
+          "expected": "Site-local expiry regardless of source timezone",
+          "observed": "Covered S2 through local expiry day.",
+          "evidence": "evidence/08/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A244",
+          "expected": "Alternatives require approval",
+          "observed": "Approved substitution allowed. Missing approval conferred no permission.",
+          "evidence": "evidence/08/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A245",
+          "expected": "Bounded crew matching",
+          "observed": "Veto backtracking succeeded. Exhaustion returned UNKNOWN.",
+          "evidence": "evidence/08/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A246",
+          "expected": "Eligible people agree across authority and SQL views",
+          "observed": "19 jobs, nine shifts and two purposes agreed. Five views exercised.",
+          "evidence": "evidence/08/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A248",
+          "expected": "Oversize required codes unholdable",
+          "observed": "Recorded issue and crew shortfall.",
+          "evidence": "evidence/08/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A249",
+          "expected": "Certificate code identity exact",
+          "observed": "Case and trailing spaces distinguished in Python and SQL.",
+          "evidence": "evidence/08/REPORT.md",
+          "pass": true
+        }
+      ],
+      "commands": [
+        {
+          "cmd": "python -m ruff check .",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/check_imports.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/write_source_queries.py --check",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/generate_census_fixture.py --check",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/unit/test_{qualifications,eligibility,role_matching,eligibility_properties}.py",
+          "exit": 0
+        },
+        {
+          "cmd": "bash tools/rehearse_sql.sh 1",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.08.eligibility",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.08.holding_scale",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m focus.cli acquire --mode fixture --cutoff 2026-10-26T09:40:00Z --idempotency-key gate-08",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m focus.cli eligibility explain --snapshot \"$snapshot_id\" --person DEMO-A1-08 --job 1305/DEMO-1305-ROOT5 --start 2026-10-29T10:00:00Z --end 2026-10-29T12:00:00Z",
+          "exit": 1
+        },
+        {
+          "cmd": "python -m focus.cli eligibility job --snapshot \"$projected_id\" --job 1305/DEMO-1305-ROOT5 --purpose EXECUTABLE --compare-sql",
+          "exit": 0
+        }
+      ],
+      "evidence": [
+        "evidence/08/HOLDING_SCALE.md",
+        "evidence/08/REPORT.md",
+        "evidence/08/cut.jsonl",
+        "evidence/08/eligibility.json",
+        "evidence/08/eligibility.py",
+        "evidence/08/holding_scale.py",
+        "evidence/08/sql-checks.txt",
+        "evidence/08/view-parity.json"
+      ],
+      "remaining_gaps": [
+        "OD-09 census, OD-10 real rosters, applicability, latest status tie and role demand sources need verification.",
+        "Projection harness uses test shifts and seven role placeholders. Normal planning defers dependent rows.",
+        "Full crew selection, scheduling and end-to-end 900-second goal unverified."
+      ]
     },
     "09": {
       "title": "Durations, crew demand and SQL statistics",

@@ -133,6 +133,7 @@ class Note:
     code: str
     entity_key: str = field(repr=False)
     detail: str = ""
+    occurrences: int = 1
 
 
 @dataclass(frozen=True, slots=True)

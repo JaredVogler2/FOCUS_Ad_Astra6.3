@@ -147,9 +147,64 @@ def register_columns(table, provider):
     writer.column_providers.append(provider)
 
 
-def provider_registered(table):
+def provider_registered(table, snapshot=None):
     writer = _writers().get(table)
-    return bool(writer and writer.column_providers)
+    if not writer or not writer.column_providers:
+        return False
+    return snapshot is None or _ready(writer, getattr(snapshot, "sections", {}))
+
+
+def _ready(writer, sections):
+    return all(name in sections for p in writer.column_providers for name in getattr(p, "requires", ()))
+
+
+@dataclass(frozen=True, slots=True)
+class _CompleteProvider:
+    records: Callable
+    columns: tuple[str, ...]
+    requires: tuple[str, ...]
+
+    def items(self, snapshot):
+        seen = set()
+        for suffix, values in self.records(snapshot):
+            key = (snapshot.id, *suffix)
+            if key in seen:
+                raise SqlError("DUPLICATE_PROJECTION_KEY")
+            seen.add(key)
+            yield key, values
+
+    def __call__(self, snapshot):
+        return dict(self.items(snapshot))
+
+
+def register_complete_projection(table, records, requires):
+    """Bind a single full-row provider, safe to reinstall in a copied registry."""
+    # Declaring ownership even for an empty result distinguishes it from deferral.
+    keys = _keys()[table]
+    columns = tuple(c.name for c in _fields(table) if c.name not in keys)
+    provider = _CompleteProvider(records, columns, tuple(requires))
+    writer = _writers().get(table)
+    if writer is None:
+        writer = register_projection(table, _keys()[table])
+    if writer.column_providers == [provider]:
+        return
+    if writer.column_providers:
+        raise SqlError("DUPLICATE_PROJECTION_PROVIDER")
+    register_columns(table, provider)
+
+
+_projection_cache = ContextVar("projection_cache", default=None)
+
+
+def shared(snapshot, build):
+    """Share derived inputs across tables only within this projection of this snapshot."""
+    state = _projection_cache.get()
+    if state is None or state[0] is not snapshot:
+        return build(snapshot)
+    cached = state[1]
+    if build not in cached:
+        cached[build] = build(snapshot)
+    return cached[build]
 
 
 @cache
@@ -168,13 +223,29 @@ def _compose(writer, snapshot):
     if not providers:
         return None
     sections = getattr(snapshot, "sections", {})
-    if any(name not in sections for p in providers for name in getattr(p, "requires", ())):
+    if not _ready(writer, sections):
         # No section means the owning step has not run. An existing section
         # with zero rows is a completed projection with an empty-table digest.
         return None
     declarations = [getattr(p, "columns", None) for p in providers]
     if all(d is not None for d in declarations) and not required <= owned.union(*declarations):
         return None
+    if len(providers) == 1 and isinstance(provider := providers[0], _CompleteProvider):
+        # S06 owns complete rows. Stream once, keeping only a duplicate-key set
+        # alongside the output rather than two additional copies of each row.
+        result = []
+        provided = set(provider.columns)
+        if provided != names - owned:
+            raise SqlError("PROJECTION_COLUMN_CONFLICT")
+        for key, record in provider.items(snapshot):
+            if len(key) != len(writer.key_columns) or key[0] != snapshot.id:
+                raise SqlError("INVALID_PROJECTION_KEY")
+            if record.keys() != provided:
+                raise SqlError("PROJECTION_COLUMN_MISMATCH")
+            row = dict(zip(writer.key_columns, key, strict=True))
+            row.update({name: record[name] for name in provider.columns})
+            result.append(row)
+        return result
     rows = None
     for provider, declaration in zip(providers, declarations, strict=True):
         values = provider(snapshot)
@@ -209,12 +280,23 @@ def projection_rows(snapshot):
     if snapshot.namespace == "SCENARIO":
         return {}
     result = {}
-    scope = workforce_writers() if "workforce" in getattr(snapshot, "sections", {}) else nullcontext()
+    sections = getattr(snapshot, "sections", {})
+    scope = workforce_writers() if "workforce" in sections else nullcontext()
     with scope:
-        for table in _keys():
-            writer = _writers().get(table)
-            if writer is not None and (records := _compose(writer, snapshot)) is not None:
-                result[table] = records
+        if "qualifications" in sections:
+            from focus.data.eligibility_projection import register_eligibility_projections
+
+            if "workforce" not in sections:
+                raise SqlError("PROJECTION_KEY_MISMATCH")
+            register_eligibility_projections()
+        token = _projection_cache.set((snapshot, {}))
+        try:
+            for table in _keys():
+                writer = _writers().get(table)
+                if writer is not None and (records := _compose(writer, snapshot)) is not None:
+                    result[table] = records
+        finally:
+            _projection_cache.reset(token)
     return result
 
 

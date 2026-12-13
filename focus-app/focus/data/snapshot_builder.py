@@ -66,6 +66,7 @@ class AdmissionContext:
     tz: TimezonePolicy
     cutoff: datetime
     mode: str
+    admission_revision: int = 2
     scope: ScopeConfig = field(init=False)
     census: Census = field(init=False, repr=False)
     book: DispositionBook = field(init=False, repr=False)
@@ -101,12 +102,18 @@ def register_step(step: AdmissionStep) -> None:
 
 def _build_steps(ctx):
     # Replay early inventories without retroactively adding facts to their snapshots.
+    if ctx.admission_revision not in (1, 2):
+        raise AdmissionError("SNAPSHOT_REBUILD_MISMATCH")
     steps = dict(REGISTERED_STEPS)
     inference = ctx.captures.get("team_inference")
     if inference is not None and (inference.error_code != "NO_PRODUCER" or inference.captured):
         from focus.data.workforce import WorkforceStep
 
         steps.setdefault("workforce", WorkforceStep())
+        if ctx.admission_revision >= 2 and "soi_cert_requirements" in ctx.captures:
+            from focus.data.qualifications import QualificationsStep
+
+            steps.setdefault("qualifications", QualificationsStep())
         if {"qualifications", "calendars_cs"} <= steps.keys():
             from focus.data.pools import PoolsStep
 
@@ -315,6 +322,10 @@ def _section_documents(sections):
         from focus.data.workforce_wire import workforce_document
 
         result["workforce"] = workforce_document(result["workforce"])
+    if "qualifications" in result:
+        from focus.data.workforce_wire import qualifications_document
+
+        result["qualifications"] = qualifications_document(result["qualifications"])
     return result
 
 
@@ -416,8 +427,10 @@ def rebuild_from_run(
         zones = {d.name: d.source_timezone for d in run.datasets if d.source_timezone is not None}
         tz = TimezonePolicy.from_settings(zones, site_timezone(policy))
     ctx = AdmissionContext(run, captures, policy, policies, settings, tz, run.cutoff, run.mode)
+    manifest = strict_loads(evidence.manifest)
+    ctx.admission_revision = manifest.get("admission_revision", 1)
     snapshot = build_snapshot(admit(ctx))
-    expected = strict_loads(evidence.manifest)["snapshot"]["content_sha"]
+    expected = manifest["snapshot"]["content_sha"]
     if snapshot.content_sha != expected:
         raise AdmissionError("SNAPSHOT_REBUILD_MISMATCH")
     return snapshot

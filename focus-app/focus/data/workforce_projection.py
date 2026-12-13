@@ -5,7 +5,6 @@ person row and every foreign-key dependent table until that pass has run.
 The org chart and diagnostic notes need no person foreign key.
 """
 
-from functools import cache
 from itertools import chain
 
 from focus.data import projections
@@ -144,7 +143,7 @@ def _org(snapshot):
 
 def _pools(snapshot):
     result = snapshot.sections["pools"]
-    registered = projections.provider_registered("focus.SnapshotQualification")
+    registered = projections.provider_registered("focus.SnapshotQualification", snapshot)
     for pool in result.book.pools():
         if pool.key.source_run_id != snapshot.source_run_id:
             raise SqlError("PROJECTION_KEY_MISMATCH")
@@ -261,25 +260,6 @@ def _notes(snapshot):
         )
 
 
-@cache
-def _provider(table, records, requires):
-    def provide(snapshot):
-        result = {}
-        for suffix, values in records(snapshot):
-            key = (snapshot.id, *suffix)
-            if key in result:
-                raise SqlError("DUPLICATE_PROJECTION_KEY")
-            result[key] = values
-        return result
-
-    # Each mapper owns the entire non-key row. Declaring the columns also
-    # distinguishes a completed, empty result from a not-yet-owned table.
-    keys = projections._keys()[table]
-    provide.columns = tuple(c.name for c in projections._fields(table) if c.name not in keys)
-    provide.requires = requires
-    return provide
-
-
 _TABLES = {
     "Person": _people,
     "TeamAuthority": _authority,
@@ -300,12 +280,4 @@ def register_workforce_projections() -> None:
     for name, records in _TABLES.items():
         table = "focus.Snapshot" + name
         requires = ("workforce",) if records in (_org, _notes) else ("workforce", "pools")
-        provider = _provider(table, records, requires)
-        writer = projections._writers().get(table)
-        if writer is None:
-            writer = projections.register_projection(table, projections._keys()[table])
-        if writer.column_providers == [provider]:
-            continue
-        if writer.column_providers:
-            raise SqlError("DUPLICATE_PROJECTION_PROVIDER")
-        projections.register_columns(table, provider)
+        projections.register_complete_projection(table, records, requires)

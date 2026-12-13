@@ -19,3 +19,12 @@ def workforce_document(facts):
         assignments.append(item)
     doc["assignments"] = assignments
     return doc
+
+
+def qualifications_document(facts):
+    """Keep native person and certificate distinct even when their text contains delimiters."""
+    doc = {f.name: getattr(facts, f.name) for f in fields(facts)}
+    doc["revocations"] = [
+        (person, cert, windows) for (person, cert), windows in sorted(facts.revocations.items())
+    ]
+    return doc

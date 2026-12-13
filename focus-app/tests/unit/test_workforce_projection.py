@@ -9,6 +9,7 @@ from focus.codec import canonical_bytes
 from focus.config import load_settings
 from focus.data import projections
 from focus.data.pools import build_pools
+from focus.data.qualifications import QualificationsFacts, build_catalog, inspector_bundle
 from focus.data.sql import SqlError
 from focus.data.workforce import Note
 from focus.data.workforce_projection import register_workforce_projections
@@ -125,12 +126,15 @@ def test_shift_mismatch_propagates_to_all_person_projections(workforce):
 
 def test_notes_merge_across_sections_and_keep_each_occurrence(workforce):
     notes = (Note("assignment", "A", "x", "two"), Note("assignment", "A", "x", "one"))
-    qualifications = SimpleNamespace(
-        notes=(
-            SimpleNamespace(
-                dataset="matrix", code="A", entity_key="Z", detail="keys only", occurrences=4
-            ),
-        )
+    policy = load_policy_set(load_settings({})).planning
+    qualifications = QualificationsFacts(
+        {},
+        (),
+        {},
+        build_catalog({}, (), (), policy),
+        inspector_bundle(policy),
+        (Note("matrix", "A", "Z", "keys only", 4),),
+        "America/New_York",
     )
     pools = replace(_pools(workforce), notes=(Note("assignment", "A", "Z", "upper"),))
 

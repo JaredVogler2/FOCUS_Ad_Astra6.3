@@ -69,9 +69,9 @@ JOBS = {
         ("ROOT5", "PROD-A", 90, 3, "A"),
     ),
     1306: (
-        ("MHE6", "MHE", None, None, ""),
+        ("MHE6", "MHE", None, None, ("MHE-OP",)),
         ("PSC6", "PSC", None, 1, ""),
-        ("TST6A", "TST", None, None, ""),
+        ("TST6A", "TST", None, None, ("TST-1",)),
         ("TST6B", "TST", None, 0, ""),
     ),
 }
@@ -318,6 +318,19 @@ def _workforce(add):
                         CERT_EXP_DATE="2027/12/31",
                         SNAPSHOT_TS=WALL,
                     )
+    # P08-04. The active holding remains intact. The event supplies the exclusion.
+    add(
+        "holding_events",
+        BEMS_ID="DEMO-A1-08",
+        CERT_CODE="C",
+        EVENT="REVOKED",
+        EFFECTIVE_AT_UTC="2026-10-25T04:00:00Z",
+        OBSERVED_AT_UTC="2026-10-25T04:00:00Z",
+        EVIDENCE_REF="DEMO-A1-08-C-REVOKED",
+        HOLDING_EVENT_KEY="DEMO-A1-08-C-REVOKED",
+        SOURCE_REVISION="1",
+        IS_VOIDED=False,
+    )
     add(
         "availability_exceptions",
         PERSON_KEY="DEMO-A1-06",

@@ -28,6 +28,21 @@ FOCUS_ROLE=source python -m focus.cli acquire --mode fixture --scenario manufact
 
 [Input recovery and rate verification](evidence/06/REPORT.md) lists the current readiness gaps. [Memory and compression measurements](evidence/06/COMPRESSION.md) compare exact string sharing, SQL Server ROW compression and PAGE compression.
 
+## Check roster capacity and qualifications
+
+[Pre-shift planning](evidence/07/REPORT.md) uses real assigned rosters and the configured team activation fraction. An attendance feed may arrive later. Known absences and leave reduce capacity before the cap is applied.
+
+For the [certification demonstration](evidence/08/REPORT.md), use the snapshot_id returned by acquisition. The last command should return exit 1 because the mechanic lacks B and C is revoked.
+
+```sh
+export FOCUS_ROLE=source
+python -m focus.cli workforce person --snapshot "$snapshot_id" --person DEMO-A1-08
+python -m focus.cli eligibility person --snapshot "$snapshot_id" --person DEMO-A1-08
+python -m focus.cli eligibility explain --snapshot "$snapshot_id" --person DEMO-A1-08 --job 1305/DEMO-1305-ROOT5 --start 2026-10-29T10:00:00Z --end 2026-10-29T12:00:00Z
+```
+
+Run `python -m evidence.08.eligibility` for the test-only job and shift comparison. Candidate lists are provisional until calendars, actual demand, capacity checks and crew assignment are complete.
+
 ## Install from this directory
 
 Use CPython 3.12. On Linux or macOS run
