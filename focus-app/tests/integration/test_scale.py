@@ -229,7 +229,18 @@ def test_a70_benchmark_51_100_150_300(result):
                 penalty["num"], penalty["den"]
             )
         assert re.fullmatch("[0-9a-f]{64}", plan["decision_digest"])
-        for check in [*(f"V{i}" for i in range(1, 10)), "E_INVENTORY", "E_LINEAGE"]:
+        assert len(plan["coverage"]) == 15
+        assert plan["checks"]["E_COMMITMENT"] == 0
+        assert plan["coverage"]["E_COMMITMENT"]["status"] == "VACUOUS"
+        assert plan["coverage"]["E_COMMITMENT"]["reason"]
+        for check in [
+            *(f"V{i}" for i in range(1, 10)),
+            "E_INVENTORY",
+            "E_LINEAGE",
+            "E_CS",
+            "E_CAPABILITY",
+            "E_ECONOMICS",
+        ]:
             assert plan["checks"][check] > 0, (purpose, check)
     assert (
         run["purposes"]["EXECUTABLE"]["decision_digest"]

@@ -292,6 +292,12 @@ def check_assignments(inp, plan, run):
         run.counts["V1"] += 1
         phase_id = run.ident(a.phase)
         phase = inp.phases.get(phase_id)
+        # A changed line also changes the phase key. Check the segment's
+        # binding even if the forged key no longer resolves in this cut.
+        if a.id != digest_id("ASG", (snap.id, phase_id, a.segment)) or (
+            phase is not None and a.phase != phase.key
+        ):
+            run.report("V1", "IDENTITY_MISMATCH", "ASSIGNMENT", a.id)
         if phase is None:
             run.report("V1", "UNKNOWN_PHASE", "ASSIGNMENT", a.id)
             continue
@@ -305,8 +311,6 @@ def check_assignments(inp, plan, run):
         if a.id in seen:
             run.report("V1", "DUPLICATE_PHASE_ASSIGNMENT", "ASSIGNMENT", a.id)
         seen.add(a.id)
-        if a.phase != phase.key or a.id != digest_id("ASG", (snap.id, phase_id, a.segment)):
-            run.report("V1", "IDENTITY_MISMATCH", "ASSIGNMENT", a.id)
         estimate = snap.sections["durations"].estimates.get(phase.job)
         expected = (
             estimate.statistic_id

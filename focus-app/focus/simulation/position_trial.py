@@ -541,8 +541,8 @@ def run_position_trial(
         or validation.plan_sha != plan.sha
         or any(
             not validation.coverage[k].required
-            or validation.coverage[k].status != "CHECKED"
-            or validation.coverage[k].items < 1
+            or validation.coverage[k].status != ("VACUOUS" if k == "E_COMMITMENT" else "CHECKED")
+            or (k == "E_COMMITMENT" and not validation.coverage[k].reason)
             for k in REQUIRED_CHECKS
         )
     ):

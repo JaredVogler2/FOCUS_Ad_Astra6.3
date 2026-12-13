@@ -276,3 +276,24 @@ def test_source_role_cannot_silently_expand_the_incumbent_grant(app, path):
     assert expanded != original
     target.write_bytes(expanded)
     assert migrations.migrate(BUILD.split())["code"] == "SCHEMA_DRIFT"
+
+
+def test_validation_upgrade_only_changes_descriptions_and_preserves_prior_checksums(app):
+    from focus.duration_migration import update_chain
+
+    shutil.copytree(ROOT / "sql/migrations", app / "sql/migrations")
+    first = migrations.build_baseline(app)
+    assert first.script == (app / "sql/migrations/0001_baseline.sql").read_bytes()
+    (previous, before), (latest, after) = update_chain(app, first, 6)[-2:]
+    assert json.loads(latest.manifest_bytes)["prior_manifest"] == previous.manifest_sha
+    assert latest.manifest_sha == "d955fc9a6f483d950308cc1948c9f285329030986293ee741d1e20b97a5afc82"
+    assert before == after
+    ddl = (app / "sql/ddl/08_focus_planning.sql").read_bytes()
+    (descriptions,) = migrations.split_on_go(latest.script)
+    assert len(descriptions.splitlines()) == 2
+    for line in descriptions.splitlines():
+        assert line.replace(b"sp_updateextendedproperty", b"sp_addextendedproperty") in ddl
+    assert migrations.migrate(["--plan", "--version", "6"])["manifest_sha256"] == latest.manifest_sha
+    target = app / "sql/migrations/0006_validation_descriptions.sql"
+    target.write_bytes(target.read_bytes() + b"-- drift\n")
+    assert migrations.migrate(["--plan", "--version", "6"])["code"] == "MIGRATION_CHECKSUM_MISMATCH"

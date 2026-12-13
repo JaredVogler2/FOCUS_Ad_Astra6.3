@@ -162,6 +162,10 @@ def check_duty(inp, plan, run):
     expected = {}
     active = defaultdict(set)
     people = defaultdict(list)
+    # Share only the reconstructed person-minutes with E_ECONOMICS. The
+    # published CARRY_IN label hides the underlying kind of a locked duty.
+    run.travel_plus_wait_minutes = 0
+    run.ot_minutes = 0
     for key, row in _rebuild(inp, plan, run).items():
         person, shift_id = key
         member = inp.windows.get(key)
@@ -174,6 +178,9 @@ def check_duty(inp, plan, run):
             r, o = _minutes(member, item)
             regular += r
             ot += o
+            if kind in ("WAIT", "TRAVEL"):
+                run.travel_plus_wait_minutes += right - left
+            run.ot_minutes += o
             declared = "CARRY_IN" if locked else kind
             identity = (person, shift_id, left, right, declared, line, origin, assignment)
             # An identical interval in the same window always has the same budget split.

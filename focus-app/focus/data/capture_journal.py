@@ -13,7 +13,6 @@ from focus.contracts.runs import SourceDataset, SourceRun
 from focus.data.datasets import REGISTRY, CaptureResult, planning_datasets
 from focus.data.discovery_store import ObservedColumn
 from focus.data.freshness import dataset_freshness, source_zone
-from focus.data.payloads import PayloadError, decode_gzip
 from focus.data.source_store import Sources, StoredDataset
 from focus.data.source_values import TextPool
 from focus.data.sql import SqlError
@@ -67,7 +66,7 @@ def persist(repo, run, capture, policy, tz):
     return ds
 
 
-def _decode(item: StoredDataset, run_id: str, max_bytes: int):
+def _decode(item: StoredDataset, run_id: str, data: bytes) -> CaptureResult:
     ds = item.dataset
     if ds.run_id != run_id:
         raise SqlError("DATASET_FOREIGN_RUN")
@@ -89,9 +88,6 @@ def _decode(item: StoredDataset, run_id: str, max_bytes: int):
         raise SqlError("DATASET_HASH_MISMATCH")
     if ds.receipt_status == "ROWS" and not fields:
         raise SqlError("DATASET_READBACK_INVALID")
-    data = decode_gzip(item.rows_gz, ds.content_sha, max_bytes=max_bytes) if item.rows_gz else b""
-    if not data and ds.content_sha != sha256(b"").hexdigest():
-        raise SqlError("DATASET_HASH_MISMATCH")
     cols = frozenset(spec.projection)
     rows = []
     pool = TextPool()
@@ -130,16 +126,32 @@ class Journal:
     entries: tuple[dict, ...]
 
 
+def _read_verified(repo: Sources, run_id: str, names: frozenset[str] | None = None):
+    """Couple decoded rows to their exact immutable repository record for this read only."""
+    decoded = {}
+
+    def consume(item: StoredDataset, raw: bytes):
+        decoded[item.dataset.name] = item, _decode(item, run_id, raw)
+
+    for item in repo.read_datasets(run_id, names=names, on_verified=consume):
+        verified = decoded.pop(item.dataset.name, None)
+        if verified is not None and verified[0] is item:
+            yield item, verified[1]
+        else:
+            # A wrapper replacing a record cannot reuse another record's successful checks.
+            yield item, _decode(item, run_id, item.verified_bytes(repo.max_dataset_bytes))
+
+
 def read_journal(run: SourceRun, repo: Sources) -> Journal:
     captures = {}
     entries = []
     expected = {spec.name for spec in planning_datasets()}
     try:
-        for item in repo.read_datasets(run.id):
+        for item, capture in _read_verified(repo, run.id):
             ds = item.dataset
             if ds.name in captures or ds.name not in expected:
                 raise SqlError("DATASET_READBACK_INVALID")
-            captures[ds.name] = _decode(item, run.id, repo.max_dataset_bytes)
+            captures[ds.name] = capture
             entries.append(
                 {
                     "name": ds.name,
@@ -159,11 +171,6 @@ def read_journal(run: SourceRun, repo: Sources) -> Journal:
                     "receipt_sha": sha256(item.receipt).hexdigest(),
                 }
             )
-    except PayloadError as e:
-        code = (
-            "DATASET_HASH_MISMATCH" if e.code == "PAYLOAD_SHA_MISMATCH" else "DATASET_READBACK_INVALID"
-        )
-        raise SqlError(code) from None
     except (ValueError, TypeError, KeyError, AttributeError):
         raise SqlError("DATASET_READBACK_INVALID") from None
     if captures.keys() != expected:
@@ -179,10 +186,7 @@ def read_inputs(run: SourceRun, repo: Sources, names: set[str]):
     selected = frozenset(names)
     if not selected <= set(REGISTRY):
         raise SqlError("DATASET_READBACK_INVALID")
-    found = {
-        item.dataset.name: _decode(item, run.id, repo.max_dataset_bytes)
-        for item in repo.read_datasets(run.id, names=selected)
-    }
+    found = {item.dataset.name: capture for item, capture in _read_verified(repo, run.id, selected)}
     if selected != found.keys():
         raise SqlError("DATASET_READBACK_MISSING")
     return found

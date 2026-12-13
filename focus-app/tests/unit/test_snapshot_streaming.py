@@ -145,3 +145,23 @@ def test_resealed_noncanonical_or_invalid_large_payload_still_rejected(raw):
     ):
         with pytest.raises(SqlError, match="SNAPSHOT_REBUILD_MISMATCH"):
             _check(altered, 4096)
+
+
+@pytest.mark.parametrize("n", [5, 4001])
+def test_snapshot_rejects_overflow_but_accepts_exact_size(n):
+    document = _document(n)
+    raw = encode_payload(document).raw
+    assert builder._snapshot_payload(document, max_bytes=len(raw)).raw == raw
+    with pytest.raises(builder.AdmissionError, match="PAYLOAD_TOO_LARGE"):
+        builder._snapshot_payload(document, max_bytes=len(raw) - 1)
+
+
+def test_snapshot_stops_encoding_at_first_oversize_chunk(monkeypatch):
+    def chunks(_value):
+        yield b"abc"
+        yield b"de"
+        pytest.fail("continued past repository byte limit")
+
+    monkeypatch.setattr(builder, "canonical_chunks", chunks)
+    with pytest.raises(builder.AdmissionError, match="PAYLOAD_TOO_LARGE"):
+        builder._snapshot_payload(_document(4000), max_bytes=4)

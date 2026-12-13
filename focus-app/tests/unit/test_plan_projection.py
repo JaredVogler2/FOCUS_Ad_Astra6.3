@@ -72,7 +72,11 @@ def test_frozen_candidate_round_trip_and_repeat(cuts):
     payload = canonical_bytes(plan)
     restored = decode_canonical(payload, CandidatePlan)
     assert canonical_bytes(restored) == payload
-    check = validate(ctx.snapshot, ctx.policy, restored, kind="DETACHED")
+    # A decoded object can be checked in memory. DETACHED needs the actual
+    # envelope bytes and trusted bindings, covered by test_validation_artifact.
+    with pytest.raises(ValueError, match="EXACT_ARTIFACT_OR_CURRENT_ACTION_REQUIRED"):
+        validate(ctx.snapshot, ctx.policy, restored, kind="DETACHED")
+    check = validate(ctx.snapshot, ctx.policy, restored, kind="FINAL")
     assert check.valid and not check.required_skips, check.violations
     digest = decision_digest(plan)
     assert len(bytes.fromhex(digest)) == 32

@@ -14,7 +14,7 @@ from focus.data.fixture_store import FixtureStore
 from focus.data.plan_store import Plans
 from focus.data.runtime_store import Workers
 from focus.engine.max.optimizer.orchestrator import MaxOptimizer
-from focus.validation.plan import REQUIRED_CHECKS
+from focus.validation.plan import GATE_CHECKS, REQUIRED_CHECKS
 
 
 @pytest.fixture(scope="module")
@@ -118,7 +118,11 @@ def test_final_candidate_passes_independent_duty_reconstruction(cut, schedule):
         assert check.valid and check.kind == kind and check.candidate_id == ident
         assert check.plan_sha == ident[4:]
         assert not check.violations and not check.required_skips
-        assert all(check.check_counts[k] > 0 and check.coverage[k].required for k in REQUIRED_CHECKS)
+        assert set(check.coverage) == set(REQUIRED_CHECKS if kind == "FINAL" else GATE_CHECKS)
+        assert all(check.check_counts[k] > 0 and check.coverage[k].required for k in GATE_CHECKS)
+        if kind == "FINAL":
+            assert check.coverage["E_COMMITMENT"].status == "VACUOUS"
+            assert check.coverage["E_COMMITMENT"].reason
         path = strict_loads(cut.plans.read_candidate(r["scope"], ident))
         assert path["receipt"]["worker_run_id"] == r["worker_run_id"]
 

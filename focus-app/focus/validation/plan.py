@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 from collections import Counter, defaultdict
+from collections.abc import Mapping
 from dataclasses import asdict, fields
 from hashlib import sha256
+from time import perf_counter_ns
 
 from focus.codec import canonical_bytes
 from focus.contracts.planning import CheckCoverage, ValidationReceipt, ValidationViolation
@@ -12,9 +14,25 @@ from focus.ids import digest_id
 from focus.validation.input import ValidationInput
 
 VALIDATOR_VERSION = "focus-validator-2.0"
-# Stage 15 core. Publication, incumbent, and acceptance checks enter at stage 18.
-REQUIRED_CHECKS = ("V1", "V2", "V3", "V4", "V5", "V6", "V7", "V8", "V9", "E_INVENTORY", "E_LINEAGE")
-GATE_CHECKS = REQUIRED_CHECKS
+REQUIRED_CHECKS = (
+    "V1",
+    "V2",
+    "V3",
+    "V4",
+    "V5",
+    "V6",
+    "V7",
+    "V8",
+    "V9",
+    "E_INVENTORY",
+    "E_LINEAGE",
+    "E_CS",
+    "E_COMMITMENT",
+    "E_ECONOMICS",
+    "E_CAPABILITY",
+)
+GATE_CHECKS = tuple(c for c in REQUIRED_CHECKS if c != "E_COMMITMENT")
+ARTIFACT_CHECKS = (*REQUIRED_CHECKS, "E_ARTIFACT")
 _EMPTY = {
     "V1": "no crewed assignments",
     "V2": "no hard precedence edges",
@@ -26,11 +44,16 @@ _EMPTY = {
     "V8": "no pools",
     "V9": "no part releases or shortages",
     "E_INVENTORY": "empty job census",
+    "E_CS": "no assigned jobs with a station",
+    "E_COMMITMENT": "no accepted assignments to defend at this cut",
+    "E_ECONOMICS": "empty aircraft census",
+    "E_CAPABILITY": "no assignments to check for this purpose",
 }
 
 
 class _Run:
-    def __init__(self, plan):
+    def __init__(self, plan, kind="FINAL"):
+        self.kind = kind
         self.plan = plan
         self.counts = Counter()
         self.skipped = {}
@@ -41,6 +64,7 @@ class _Run:
         self.phase_ids = {}
         self.pool_ids = {}
         self.conditional = {}
+        self.part_floors = {}
 
     def require_labels(self, node, labels):
         """Share the immutable label set across descendants until a new fact is encountered."""
@@ -123,7 +147,15 @@ def _hashes(plan, *, payload_stream=None):
 
 def _lineage(snapshot, policy, purpose, plan, run, plan_hash):
     run.counts["E_LINEAGE"] += 1
+    planning = plan.receipt.get("planning", {})
     checks = (
+        (
+            "MODE_MISMATCH",
+            plan.mode == plan.receipt.get("mode")
+            and isinstance(planning, Mapping)
+            and planning.get("mode", plan.mode) == plan.mode
+            and planning.get("ran", plan.mode) == plan.mode,
+        ),
         (
             "SNAPSHOT_MISMATCH",
             plan.snapshot_id == snapshot.id and plan.receipt.get("snapshot_id") == snapshot.id,
@@ -136,6 +168,7 @@ def _lineage(snapshot, policy, purpose, plan, run, plan_hash):
             snapshot.policy_id == policy.policy_id == plan.receipt.get("policy_id")
             and policy.semantic_sha == plan.receipt.get("policy_sha"),
         ),
+        ("PATH_NOT_PUBLISHABLE", run.kind == "PATH" or "path" not in plan.receipt),
         ("PLAN_HASH_MISMATCH", plan.sha == plan_hash and plan.id == "CND-" + plan.sha),
         (
             "UNTRUTHFUL_PROOF",
@@ -149,66 +182,48 @@ def _lineage(snapshot, policy, purpose, plan, run, plan_hash):
             run.report("E_LINEAGE", code, "PLAN", plan.id)
 
 
-def _checks(inp, plan, run):
+def _checks(inp, plan, run, mandatory, incumbent, diagnostics):
     from focus.validation.assignments import check_assignments
+    from focus.validation.capability import check_capability, check_cs
     from focus.validation.dependencies import check_graph, check_inventory
     from focus.validation.duty import check_duty
+    from focus.validation.economics import check_economics
+
+    def commitment(inp, plan, run):
+        from focus.validation.commitments import check_commitments
+
+        check_commitments(inp, plan, run, incumbent)
 
     for checks, function in (
         (("V1", "V3", "V4", "V5"), check_assignments),
         (("V2", "V9"), check_graph),
         (("V6", "V7", "V8"), check_duty),
         (("E_INVENTORY",), check_inventory),
+        (("E_CS",), check_cs),
+        (("E_COMMITMENT",), commitment),
+        (("E_ECONOMICS",), check_economics),
+        (("E_CAPABILITY",), check_capability),
     ):
+        if checks[0] not in mandatory:
+            continue
+        started = perf_counter_ns()
         try:
             function(inp, plan, run)
-        except Exception as exc:  # noqa: BLE001 - unexpected failures require an invalid receipt
+        except Exception as exc:  # noqa: BLE001 - no exception may become an approval
             run.skipped.update(dict.fromkeys(checks, type(exc).__name__))
+        if diagnostics is not None:
+            diagnostics["+".join(checks)] = perf_counter_ns() - started
 
 
-def validate(
-    snapshot,
-    policy,
-    plan,
-    *,
-    purpose=None,
-    kind="FINAL",
-    required=REQUIRED_CHECKS,
-    incumbent=None,
-    inp=None,
-) -> ValidationReceipt:
-    """Checks are additive. A caller cannot suppress a required gate with an empty list."""
-    purpose = plan.purpose if purpose is None else purpose
-    mandatory = tuple(dict.fromkeys((*REQUIRED_CHECKS, *required)))
-    run = _Run(plan)
-    plan_hash, digest = _hashes(plan)
-    try:
-        if inp is None:
-            inp = ValidationInput.build(snapshot, policy, purpose)
-        if (
-            inp.snapshot is not snapshot
-            or inp.policy.policy_id != policy.policy_id
-            or inp.purpose != purpose
-            or inp.snapshot_sha != snapshot.content_sha
-        ):
-            raise ValueError("VALIDATION_INPUT_MISMATCH")
-        _lineage(snapshot, policy, purpose, plan, run, plan_hash)
-        _checks(inp, plan, run)
-    except Exception as exc:  # noqa: BLE001 - unexpected failures require an invalid receipt
-        if str(exc) in ("SNAPSHOT_HASH_MISMATCH", "VALIDATION_INPUT_MISMATCH"):
-            run.report("E_LINEAGE", str(exc), "PLAN", plan.id)
-            run.counts["E_LINEAGE"] = 1
-        else:
-            run.skipped["E_LINEAGE"] = type(exc).__name__
-        for check in mandatory:
-            if check != "E_LINEAGE":
-                run.skipped[check] = "input or lineage validation failed"
+def _receipt(run, mandatory, *, candidate_id, kind, digest, snapshot_sha, policy_sha, stage_id=None):
     coverage = {}
     for check in mandatory:
         reason = run.skipped.get(check)
-        if check not in REQUIRED_CHECKS:
+        if check not in ARTIFACT_CHECKS:
             reason = "required check not implemented"
         count = run.counts[check]
+        if not count and not reason and check not in _EMPTY:
+            reason = "no evidence of execution"
         status = "SKIPPED" if reason else ("CHECKED" if count else "VACUOUS")
         if check == "V6" and not reason:
             tools = "tool overlap VACUOUS (no tool source)"
@@ -216,14 +231,21 @@ def validate(
         coverage[check] = CheckCoverage(count, status, True, reason or ("" if count else _EMPTY[check]))
     skipped = sum(c.status == "SKIPPED" for c in coverage.values())
     errors = tuple(sorted(run.violations, key=lambda v: (v.check, v.code, v.entity_id, v.detail)))
+    identity = (candidate_id, kind, digest, VALIDATOR_VERSION)
+    if kind == "READBACK":
+        if stage_id is None:
+            raise ValueError("MISSING_READBACK_STAGE")
+        identity += (stage_id,)
+    elif stage_id is not None:
+        raise ValueError("UNEXPECTED_STAGE_ID")
     return ValidationReceipt(
-        digest_id("VAL", (plan.id, kind, digest, VALIDATOR_VERSION)),
-        plan.id,
-        None,
+        digest_id("VAL", identity),
+        candidate_id,
+        stage_id,
         kind,
-        snapshot.content_sha,
-        policy.semantic_sha,
-        plan.sha,
+        snapshot_sha,
+        policy_sha,
+        candidate_id[4:],
         digest,
         VALIDATOR_VERSION,
         {k: v.items for k, v in coverage.items()},
@@ -234,11 +256,154 @@ def validate(
     )
 
 
+def artifact_failure(*, candidate_id, snapshot_sha, policy_sha, kind, artifact_sha, stage_id, code):
+    """Bind even a malformed stream to its trusted candidate and the bytes examined."""
+    run = _Run(None)
+    run.counts["E_ARTIFACT"] = 1
+    run.report("E_ARTIFACT", code, "PLAN", candidate_id)
+    run.skipped.update(dict.fromkeys(REQUIRED_CHECKS, "unable to decode a canonical plan"))
+    return _receipt(
+        run,
+        ARTIFACT_CHECKS,
+        candidate_id=candidate_id,
+        kind=kind,
+        digest=artifact_sha,
+        snapshot_sha=snapshot_sha,
+        policy_sha=policy_sha,
+        stage_id=stage_id,
+    )
+
+
+def validate(
+    snapshot,
+    policy,
+    plan,
+    *,
+    purpose=None,
+    kind="FINAL",
+    required=(),
+    incumbent=None,
+    inp=None,
+    diagnostics=None,
+    assignment_id=None,
+    current_snapshot=None,
+    at=None,
+) -> ValidationReceipt:
+    """Check immutable planning decisions. Serialized artifacts require exact bytes and bindings."""
+    if kind == "DISPATCH":
+        from focus.validation.dispatch import validate_dispatch
+
+        if not assignment_id or current_snapshot is None or at is None:
+            raise ValueError("CURRENT_ACTION_REQUIRED")
+        return validate_dispatch(
+            snapshot,
+            policy,
+            plan,
+            assignment_id=assignment_id,
+            current_snapshot=current_snapshot,
+            at=at,
+            inp=inp,
+            required=required,
+            diagnostics=diagnostics,
+        )
+    if assignment_id is not None or current_snapshot is not None or at is not None:
+        raise ValueError("UNEXPECTED_DISPATCH_INPUT")
+    if kind not in {"PATH", "FINAL"}:
+        raise ValueError("EXACT_ARTIFACT_OR_CURRENT_ACTION_REQUIRED")
+    return _validate(
+        snapshot,
+        policy,
+        plan,
+        purpose=purpose,
+        kind=kind,
+        required=required,
+        incumbent=incumbent,
+        inp=inp,
+        diagnostics=diagnostics,
+    )
+
+
+def _validate(
+    snapshot,
+    policy,
+    plan,
+    *,
+    purpose=None,
+    kind="FINAL",
+    required=(),
+    incumbent=None,
+    inp=None,
+    stage_id=None,
+    artifact_sha=None,
+    artifact_violations=(),
+    artifact_candidate_id=None,
+    diagnostics=None,
+) -> ValidationReceipt:
+    """Checks are additive. Timings in nanoseconds are kept out of deterministic receipts."""
+    purpose = plan.purpose if purpose is None else purpose
+    checks = GATE_CHECKS if kind == "PATH" else REQUIRED_CHECKS
+    run = _Run(plan, kind)
+    if artifact_sha is not None:
+        if kind not in {"FINAL", "DETACHED", "READBACK"} or not artifact_candidate_id:
+            raise ValueError("MISSING_ARTIFACT_BINDING")
+        checks = ARTIFACT_CHECKS
+        run.violations.extend(artifact_violations)
+        run.counts["E_ARTIFACT"] = 1
+        if artifact_candidate_id != plan.id:
+            run.report("E_ARTIFACT", "CANDIDATE_MISMATCH", "PLAN", artifact_candidate_id)
+    elif kind not in {"PATH", "FINAL"}:
+        raise ValueError("MISSING_ARTIFACT_BINDING")
+    mandatory = tuple(dict.fromkeys((*checks, *required)))
+    start = perf_counter_ns()
+    plan_hash, digest = _hashes(plan)
+    if diagnostics is not None:
+        diagnostics["hash_plan"] = perf_counter_ns() - start
+    try:
+        start = perf_counter_ns()
+        if inp is None:
+            inp = ValidationInput.build(snapshot, policy, purpose)
+        if (
+            inp.snapshot is not snapshot
+            or inp.policy.policy_id != policy.policy_id
+            or inp.policy.semantic_sha != policy.semantic_sha
+            or inp.purpose != purpose
+            or inp.snapshot_sha != snapshot.content_sha
+        ):
+            raise ValueError("VALIDATION_INPUT_MISMATCH")
+        if diagnostics is not None:
+            diagnostics["input"] = perf_counter_ns() - start
+        start = perf_counter_ns()
+        _lineage(snapshot, policy, purpose, plan, run, plan_hash)
+        if diagnostics is not None:
+            diagnostics["E_LINEAGE"] = perf_counter_ns() - start
+        _checks(inp, plan, run, mandatory, incumbent, diagnostics)
+    except Exception as exc:  # noqa: BLE001 - only controlled identifiers may enter the record
+        if str(exc) in ("SNAPSHOT_HASH_MISMATCH", "VALIDATION_INPUT_MISMATCH"):
+            run.report("E_LINEAGE", str(exc), "PLAN", plan.id)
+            run.counts["E_LINEAGE"] = 1
+        else:
+            run.skipped["E_LINEAGE"] = type(exc).__name__
+        for check in mandatory:
+            if check != "E_LINEAGE":
+                run.skipped[check] = "input or lineage validation failed"
+    return _receipt(
+        run,
+        mandatory,
+        candidate_id=artifact_candidate_id or plan.id,
+        kind=kind,
+        digest=artifact_sha or digest,
+        snapshot_sha=snapshot.content_sha,
+        policy_sha=policy.semantic_sha,
+        stage_id=stage_id,
+    )
+
+
 def receipt_summary(receipt, limit=50) -> dict:
     return {
         "id": receipt.id,
         "candidate_id": receipt.candidate_id,
         "kind": receipt.kind,
+        "stage_id": receipt.stage_id,
         "valid": receipt.valid,
         "validator_version": receipt.validator_version,
         "snapshot_sha": receipt.snapshot_sha,
@@ -251,3 +416,21 @@ def receipt_summary(receipt, limit=50) -> dict:
         "violation_count": len(receipt.violations),
         "violations": [asdict(v) for v in receipt.violations[:limit]],
     }
+
+
+def persist_receipt(repositories, receipt, plan, stage_id=None, **options):
+    from focus.validation.stored import persist_receipt as persist
+
+    return persist(repositories, receipt, plan, stage_id, **options)
+
+
+def validate_stored(services, candidate_id, *, kind="FINAL", persist=True, **options):
+    from focus.validation.stored import validate_stored as recheck
+
+    return recheck(services, candidate_id, kind=kind, persist=persist, **options)
+
+
+def cli_validate(services, args, **options):
+    from focus.validation.stored import cli_validate as check
+
+    return check(services, args, **options)

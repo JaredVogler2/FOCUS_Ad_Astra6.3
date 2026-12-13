@@ -358,3 +358,22 @@ def test_plan_reference_replay_never_rereads_an_advanced_head(pair, monkeypatch)
     manifest = strict_loads(deps.repo.read_evidence(resumed.run_id).manifest)
     assert manifest["admission_revision"] == 9
     assert snapshot.sections["incumbent"] == manifest["incumbent"] == heads
+
+
+def test_snapshot_overflow_stops_before_projection_and_seal(pair, monkeypatch):
+    req, deps = pair
+    first = acquire_admit(req, deps)
+    head = deps.repo.head(req.scope)
+    assert head.run_id == first.run_id
+    limited = replace(deps, snapshots=Snapshots(deps.repo.store, max_payload_bytes=128))
+    next_req = replace(req, idempotency_key="too-large")
+    monkeypatch.setattr(
+        "focus.data.acquisition.projection_rows", lambda *_: pytest.fail("oversized projection")
+    )
+    failed = acquire_admit(next_req, limited)
+    assert failed.reject_code == "PAYLOAD_TOO_LARGE"
+    assert deps.repo.read_run(failed.run_id).status == "REJECTED"
+    assert deps.repo.read_evidence(failed.run_id).manifest is None
+    assert deps.repo.head(req.scope) == head
+    assert deps.snapshots.for_run(failed.run_id) is None
+    assert acquire_admit(next_req, deps) == replace(failed, replayed=True)

@@ -4,7 +4,7 @@ FOCUS plans aircraft final assembly across a shared workforce. A planner should 
 
 **Development checkpoint · December 13, 2026**
 
-The Python scheduler produces and checks synthetic candidates. Stages 00–17 have passed their fixture gates, including [plan repair and search budgets](focus-app/evidence/17/REPORT.md). The next stage is [independent validation](prompts/18_INDEPENDENT_VALIDATOR.md). The full 50-aircraft, 15-minute production cycle remains unverified.
+The Python scheduler produces and checks synthetic candidates. Stages 00–18 have passed their fixture gates. The [independent validator](focus-app/evidence/18/REPORT.md) rejected all 49 deliberately altered cases. The next stage covers [publication, frozen goals and dispatch](prompts/19_PUBLICATION_AND_DISPATCH.md). The full 50-aircraft, 15-minute production cycle remains unverified.
 
 [Run the application](focus-app/README.md) · [Work completed and next steps](focus-app/docs/execution/PROGRESS.md) · [Planning assumptions](focus-app/docs/execution/GOALS.md) · [Reports and workbooks](focus-app/docs/reports/README.md)
 
@@ -14,6 +14,8 @@ Each row describes a separate synthetic workload. The timing clock and the amoun
 
 | Workload | Measurement | What it established |
 | --- | --- | --- |
+| [50 aircraft, 800 jobs, three staffing scenarios](focus-app/evidence/18/fleet/README.md) | 12.140–30.371 s per cut through final validation | Twelve checks over two shifts and repeats, all 15 groups covered. Input work took 69% of total time. Eight finishes depended on a qualified substitute when a mechanic was absent. |
+| [One aircraft, 7,500 jobs, 25,874 links](focus-app/evidence/18/volume/README.md) | 107.922 s including a 1.730 s independent recheck | Rebuilding from sealed inputs took 39.752 s. Crews were assigned to 2,146 jobs, with 5,354 deferred. Completion and cost remained unknown. |
 | [50 aircraft, 800 jobs, two shifts](focus-app/evidence/17/fleet/README.md) | 15.612 and 17.046 s for shift 1, 15.915 and 14.521 s for shift 2 | Local inputs through candidate validation. Both inspector-absence runs kept all 50 delivery estimates. A mechanic absence left 42 known. [One additional qualified alternate](focus-app/evidence/17/fleet/Contingency.md) restored all 50. |
 | [One aircraft, 7,500 jobs, paired comparison](focus-app/evidence/17/reuse/README.md) | 49.434 s without reuse, 17.328 s with reuse | Solve and validation only, same decisions. Input setup, admission and verification separately took 64.169 s. |
 | [50 aircraft, 375,000 open jobs](focus-app/evidence/15/volume/REPORT.md) | 29.050 s | Census and dependency checks for 920,494 hard links. Zero cross-aircraft links or cycles. This trial stopped before assigning crews. |

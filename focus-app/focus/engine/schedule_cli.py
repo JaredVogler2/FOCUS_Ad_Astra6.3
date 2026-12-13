@@ -94,11 +94,12 @@ def _projection(plan, worker, status):
     }
 
 
-def persist(plans, worker, run, plan, check, at, *, snapshot, purpose):
+def persist(plans, worker, run, plan, check, at, *, snapshot, purpose, audit_only=False):
     """Persist only retained paths and FINAL. Verify both stored byte streams."""
     pairs = [(*entry, "PATH") for entry in run.retained] + [(plan, check, "FINAL")]
     # Verify the entire batch's lineage before the first insert.
     for candidate, result, kind in pairs:
+        rejected = audit_only and kind == "FINAL" and not result.valid
         if (
             candidate.snapshot_id != snapshot.id
             or candidate.purpose != purpose
@@ -112,13 +113,22 @@ def persist(plans, worker, run, plan, check, at, *, snapshot, purpose):
             or candidate.id != "CND-" + candidate.sha
             or result.id
             != digest_id("VAL", (candidate.id, kind, result.content_sha, result.validator_version))
-            or not _accepted(
-                candidate,
-                result,
-                GATE_CHECKS if kind == "PATH" else REQUIRED_CHECKS,
-                kind=kind,
-                snapshot_sha=snapshot.content_sha,
-                policy_sha=snapshot.policy.semantic_sha,
+            or result.kind != kind
+            or result.stage_id is not None
+            or result.snapshot_sha != snapshot.content_sha
+            or result.policy_sha != snapshot.policy.semantic_sha
+            or result.candidate_id != candidate.id
+            or result.plan_sha != candidate.sha
+            or (
+                not rejected
+                and not _accepted(
+                    candidate,
+                    result,
+                    GATE_CHECKS if kind == "PATH" else REQUIRED_CHECKS,
+                    kind=kind,
+                    snapshot_sha=snapshot.content_sha,
+                    policy_sha=snapshot.policy.semantic_sha,
+                )
             )
         ):
             raise SchedulingError("VALIDATION_LINEAGE_MISMATCH")
@@ -195,12 +205,27 @@ def execute_worker(services, worker):
     if cancelled(True):
         return {"status": "blocked", "code": "CANCELLED"}
     created = max(services.clock.now(), snap.cutoff) if cfg.mode == "fixture" else services.clock.now()
+
+    def audit(run, candidate, checked):
+        persist(
+            repos.plans,
+            worker,
+            run,
+            candidate,
+            checked,
+            max(created, services.clock.now()),
+            snapshot=snap,
+            purpose=purpose,
+            audit_only=True,
+        )
+
     run, plan, check, _ = run_plan(
         ctx,
         services,
         purpose=purpose,
         requested_mode=options.get("planning"),
         created_at=created,
+        audit=audit,
         worker_run_id=worker.run_id,
         grading_policy=policies.grading,
         budget=budget,

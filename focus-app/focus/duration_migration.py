@@ -162,6 +162,31 @@ def _commitment_update(root, prior, previous_catalog):
     return Migration(5, script, canonical_bytes(manifest)), expected
 
 
+def _validation_update(root, prior, previous_catalog):
+    """P18-06 and X-RC-15 only affect SQL column descriptions."""
+    name = "0006_validation_descriptions.sql"
+    path = root / "sql/migrations" / name
+    if path.resolve() != path or not path.is_file():
+        raise SqlError("MIGRATION_OBJECTS_MISSING")
+    script = path.read_bytes()
+    digest = sha256(script).hexdigest()
+    if digest != "25db131f8986d3feffca9457f90cf7e5aad7cfb767d757bc73744337afecbd95":
+        raise SqlError("MIGRATION_CHECKSUM_MISMATCH")
+    manifest = {
+        "version": 6,
+        "name": name,
+        "prior_manifest": prior.manifest_sha,
+        "catalog_sha256": content_sha256(previous_catalog),
+        "objects": {
+            "focus.ValidationReceipt.ValidationId": "DESCRIPTION",
+            "focus.ValidationViolation.Code": "DESCRIPTION",
+        },
+        "script_sha256": digest,
+        "batches": len(split_on_go(script)),
+    }
+    return Migration(6, script, canonical_bytes(manifest)), previous_catalog
+
+
 def update_chain(root, baseline, version):
     if str(version) not in _UPGRADES or type(version) is not int:
         raise SqlError("MIGRATION_CHECKSUM_MISMATCH")
@@ -172,6 +197,8 @@ def update_chain(root, baseline, version):
         chain.append(_economic_update(root, *chain[-1]))
     if version >= 5:
         chain.append(_commitment_update(root, *chain[-1]))
+    if version >= 6:
+        chain.append(_validation_update(root, *chain[-1]))
     return chain
 
 

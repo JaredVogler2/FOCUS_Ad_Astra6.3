@@ -1,0 +1,263 @@
+{
+  "aircraft": 51,
+  "cutoff": "2026-10-26T09:40:00+00:00",
+  "edges": 1732,
+  "fixture_acquire_admit_replay_ns": 8786475988,
+  "fleet": "scale_51",
+  "jobs": 714,
+  "phases": 1618,
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "policy_sha": "632cbba60565bea856d166b912e199bcb1ca6de807977a1fbded61ddfe60c7da",
+  "process_peak_after_cut_kib": 133688,
+  "process_peak_kib": 133688,
+  "python": "3.12.14",
+  "rates": "owner",
+  "required_checks": {
+    "FINAL": [
+      "V1",
+      "V2",
+      "V3",
+      "V4",
+      "V5",
+      "V6",
+      "V7",
+      "V8",
+      "V9",
+      "E_INVENTORY",
+      "E_LINEAGE",
+      "E_CS",
+      "E_COMMITMENT",
+      "E_ECONOMICS",
+      "E_CAPABILITY"
+    ],
+    "PATH": [
+      "V1",
+      "V2",
+      "V3",
+      "V4",
+      "V5",
+      "V6",
+      "V7",
+      "V8",
+      "V9",
+      "E_INVENTORY",
+      "E_LINEAGE",
+      "E_CS",
+      "E_ECONOMICS",
+      "E_CAPABILITY"
+    ]
+  },
+  "seed": 2601027,
+  "snapshot_id": "SNP-7ae3e53bae4a1ae8f815b2ee8b5e5309c829c8ad6838e1ea76d8f9069cd3f029",
+  "solve_options": {
+    "max_moves": 0,
+    "max_repairs": 0,
+    "solver_enabled": false
+  },
+  "source_run_id": "RUN-2068de0bf9f274fd868c544af17f7d89c6474f7598d5fbd2b51c03f09b64d6ac",
+  "subject": "Synthetic template validation, no publication or dispatch",
+  "trials": [
+    {
+      "aircraft_completions": {
+        "known": 41,
+        "unknown": 10
+      },
+      "assignments": 1025,
+      "candidate_id": "CND-e365f25b21f324533c2120f90c8ac3a095368038017d56568f71b4168f19133f",
+      "canonical_receipt_identical": true,
+      "canonical_receipt_sha256": "87c39a059e04f305d9ed3ae7d05f2a8983b2034bab81ebf8072687998969cc5a",
+      "check_counts": {
+        "E_CAPABILITY": 1025,
+        "E_COMMITMENT": 0,
+        "E_CS": 45,
+        "E_ECONOMICS": 51,
+        "E_INVENTORY": 714,
+        "E_LINEAGE": 1,
+        "V1": 1025,
+        "V2": 1732,
+        "V3": 777,
+        "V4": 1025,
+        "V5": 1025,
+        "V6": 1880,
+        "V7": 329,
+        "V8": 512,
+        "V9": 40
+      },
+      "check_notes": {
+        "E_COMMITMENT": "no accepted assignments to defend at this cut",
+        "V6": "tool overlap VACUOUS (no tool source)"
+      },
+      "check_status": {
+        "E_CAPABILITY": "CHECKED",
+        "E_COMMITMENT": "VACUOUS",
+        "E_CS": "CHECKED",
+        "E_ECONOMICS": "CHECKED",
+        "E_INVENTORY": "CHECKED",
+        "E_LINEAGE": "CHECKED",
+        "V1": "CHECKED",
+        "V2": "CHECKED",
+        "V3": "CHECKED",
+        "V4": "CHECKED",
+        "V5": "CHECKED",
+        "V6": "CHECKED",
+        "V7": "CHECKED",
+        "V8": "CHECKED",
+        "V9": "CHECKED"
+      },
+      "context_ns": 45982192,
+      "dispositions": {
+        "BLOCKED": 100,
+        "SCHEDULED": 614
+      },
+      "duty_rows": 1880,
+      "independent_final_ns": 213866920,
+      "independent_final_other_ns": 646540,
+      "independent_final_steps_ns": {
+        "E_CAPABILITY": 2946217,
+        "E_COMMITMENT": 46492,
+        "E_CS": 752910,
+        "E_ECONOMICS": 11841600,
+        "E_INVENTORY": 5627012,
+        "E_LINEAGE": 51908,
+        "V1+V3+V4+V5": 64640540,
+        "V2+V9": 6137323,
+        "V6+V7+V8": 16311085,
+        "hash_plan": 73869175,
+        "input": 30996118
+      },
+      "input_reused_for_solve": true,
+      "named_people": 102,
+      "path_receipts": [
+        {
+          "candidate_id": "CND-4e72da32183237c98c9d90d3d3dc4511f602440afb636d4d8f2b39469192233b",
+          "checked": 14,
+          "name": "neutral_seed",
+          "required_skips": 0,
+          "validation_id": "VAL-a5cc7aec6a214131875c4e1a31f1baa58fc92335f2f029e126e54a131c8f8a27",
+          "violations": 0
+        },
+        {
+          "candidate_id": "CND-e98a4239c5a8b9b38d815e8d8cf8dde589ac8eff98331875c32033f6606c05da",
+          "checked": 14,
+          "name": "economic_redispatch",
+          "required_skips": 0,
+          "validation_id": "VAL-0b181cf97ecc5cc3d2a46044e78295ff673962dc7304fc55562265cdfde8ae9b",
+          "violations": 0
+        }
+      ],
+      "path_rejections": 0,
+      "path_validations": 2,
+      "process_peak_after_independent_final_kib": 133688,
+      "process_peak_after_solve_kib": 133688,
+      "purpose": "EXECUTABLE",
+      "required_skips": 0,
+      "solve_including_final_ns": 2909987914,
+      "solver_final_with_cached_input_ms": 170,
+      "valid": true,
+      "validation_id": "VAL-3216aadac8284b66fa4879870d919d3ded2cd7660d2944f7331539c939ccd9a0",
+      "validator_version": "focus-validator-2.0",
+      "violations": 0
+    },
+    {
+      "aircraft_completions": {
+        "known": 47,
+        "unknown": 4
+      },
+      "assignments": 1114,
+      "candidate_id": "CND-4692589c9496631d995f0c7674056748686603cbe5d04dd5ab0584cc5f0f4ef5",
+      "canonical_receipt_identical": true,
+      "canonical_receipt_sha256": "829676f407a0bc6e51bc352b0c63aa9cabe4e04a4285241e79b72479e312eeef",
+      "check_counts": {
+        "E_CAPABILITY": 1114,
+        "E_COMMITMENT": 0,
+        "E_CS": 47,
+        "E_ECONOMICS": 51,
+        "E_INVENTORY": 714,
+        "E_LINEAGE": 1,
+        "V1": 1114,
+        "V2": 1732,
+        "V3": 839,
+        "V4": 1114,
+        "V5": 1114,
+        "V6": 2083,
+        "V7": 342,
+        "V8": 512,
+        "V9": 82
+      },
+      "check_notes": {
+        "E_COMMITMENT": "no accepted assignments to defend at this cut",
+        "V6": "tool overlap VACUOUS (no tool source)"
+      },
+      "check_status": {
+        "E_CAPABILITY": "CHECKED",
+        "E_COMMITMENT": "VACUOUS",
+        "E_CS": "CHECKED",
+        "E_ECONOMICS": "CHECKED",
+        "E_INVENTORY": "CHECKED",
+        "E_LINEAGE": "CHECKED",
+        "V1": "CHECKED",
+        "V2": "CHECKED",
+        "V3": "CHECKED",
+        "V4": "CHECKED",
+        "V5": "CHECKED",
+        "V6": "CHECKED",
+        "V7": "CHECKED",
+        "V8": "CHECKED",
+        "V9": "CHECKED"
+      },
+      "context_ns": 56311610,
+      "dispositions": {
+        "BLOCKED": 56,
+        "CONDITIONAL": 658
+      },
+      "duty_rows": 2083,
+      "independent_final_ns": 188373704,
+      "independent_final_other_ns": 913106,
+      "independent_final_steps_ns": {
+        "E_CAPABILITY": 1860046,
+        "E_COMMITMENT": 41778,
+        "E_CS": 816410,
+        "E_ECONOMICS": 7369262,
+        "E_INVENTORY": 2550031,
+        "E_LINEAGE": 12227,
+        "V1+V3+V4+V5": 59291666,
+        "V2+V9": 7021700,
+        "V6+V7+V8": 17379349,
+        "hash_plan": 67358240,
+        "input": 23759889
+      },
+      "input_reused_for_solve": true,
+      "named_people": 107,
+      "path_receipts": [
+        {
+          "candidate_id": "CND-8b43a646bed7796aeccf7fea3b44e12fc0b91493599fd18187e660d21727c8c9",
+          "checked": 14,
+          "name": "neutral_seed",
+          "required_skips": 0,
+          "validation_id": "VAL-a6f4b096748d9a7f41dadc5dad403aa36235a407720043093a85f560687d6c4a",
+          "violations": 0
+        },
+        {
+          "candidate_id": "CND-e0cc2fdf0d11ec4d1957b862cd235a26a0883a7ddce5857682ced3ef9cb92948",
+          "checked": 14,
+          "name": "economic_redispatch",
+          "required_skips": 0,
+          "validation_id": "VAL-41f444b87c59417f414420de674866d285e04b2528db68907f27a563aaecf959",
+          "violations": 0
+        }
+      ],
+      "path_rejections": 0,
+      "path_validations": 2,
+      "process_peak_after_independent_final_kib": 133688,
+      "process_peak_after_solve_kib": 133688,
+      "purpose": "FORECAST",
+      "required_skips": 0,
+      "solve_including_final_ns": 2996905135,
+      "solver_final_with_cached_input_ms": 165,
+      "valid": true,
+      "validation_id": "VAL-fea8b20e019d805997a4216fe2ed2e25eb15cf781efef1cc824bd388b94905d6",
+      "validator_version": "focus-validator-2.0",
+      "violations": 0
+    }
+  ]
+}

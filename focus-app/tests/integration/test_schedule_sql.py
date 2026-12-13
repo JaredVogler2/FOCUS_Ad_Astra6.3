@@ -15,7 +15,13 @@ from focus.economics.rate_table_store import RateTableStore
 from focus.engine.projections import decision_digest
 from focus.engine.schedule_cli import _launch
 from focus.runtime import build_services
-from focus.validation.plan import validate
+from focus.validation.publication import (
+    ArtifactBindings,
+    artifact_bytes,
+    validate_artifact,
+    validate_final_artifact,
+)
+from focus.validation.stored import persist_receipt
 from tests.integration.test_economics_admission import _capture
 from tests.integration.test_rate_table_sql import _load
 
@@ -116,10 +122,37 @@ def test_sql_server_scheduling_worker_candidate_and_validations(_disposable, cap
     assert not final.violations and not final.required_skips
     assert final.plan_sha == candidate.sha and final.policy_sha == snap.policy.semantic_sha
     assert final.content_sha == sha256(canonical_bytes(candidate)).hexdigest()
-    detached = validate(snap, snap.policy, candidate, kind="DETACHED")
-    assert detached.valid and detached.content_sha == final.content_sha
+    artifact = artifact_bytes(snap, snap.policy, candidate)
+    trusted = ArtifactBindings.from_plan(snap, snap.policy, candidate, raw_bytes=artifact)
+    args = {"expected": trusted, "snapshot": snap, "policy": snap.policy}
+    bound = validate_final_artifact(artifact, **args)
+    detached = validate_artifact(artifact, kind="DETACHED", **args)
+    assert (
+        bound.valid
+        and detached.valid
+        and detached.content_sha == bound.content_sha == sha256(artifact).hexdigest()
+    )
     assert not detached.required_skips and not detached.violations
-    assert detached.check_counts == final.check_counts
+    assert detached.check_counts == bound.check_counts
+    assert all(detached.check_counts[k] == v for k, v in final.check_counts.items())
+    for receipt in (bound, detached):
+        persist_receipt(repos, receipt, candidate, scope=scope, at=snap.cutoff)
+    key = "proof-" + uuid4().hex
+    stage = repos.plans.stage(
+        scope, candidate.id, candidate.purpose, snap.policy.semantic_sha, key, artifact, snap.cutoff
+    )
+    back = repos.plans.read_stage(scope, stage)
+    assert back == artifact
+    rb = validate_artifact(
+        back,
+        kind="READBACK",
+        expected=replace(trusted, stage_id=stage),
+        snapshot=snap,
+        policy=snap.policy,
+    )
+    assert rb.valid and rb.stage_id == stage and rb.content_sha == bound.content_sha
+    persist_receipt(repos, rb, candidate, scope=scope, at=snap.cutoff, stage_id=stage)
+    assert repos.heads(scope) == before
 
     with capsys.disabled():
         print(

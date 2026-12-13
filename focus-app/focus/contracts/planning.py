@@ -87,6 +87,21 @@ class Duty(Record):
 
 
 @dataclass(frozen=True, slots=True)
+class CommitmentResult:
+    """One incumbent assignment's audited outcome, shared with detached validation."""
+
+    phase: str
+    job: str
+    incumbent_assignment_id: str
+    day_offset: int
+    outcome: str
+    attempt1: str
+    attempt2: str
+    reason: str
+    new_assignment_id: str | None
+
+
+@dataclass(frozen=True, slots=True)
 class CandidatePlan(Record):
     """CND is the digest of the canonical candidate payload before id and sha are attached."""
 

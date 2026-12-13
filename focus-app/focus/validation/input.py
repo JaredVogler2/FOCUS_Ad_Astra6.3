@@ -33,6 +33,10 @@ class Rules:
     final: int
     inspector_team: str
     wait_for_inspection: bool
+    commitment_enabled: bool
+    horizon_days: int
+    obligation_days: int
+    dispatch_max_age_hours: int
 
     @classmethod
     def read(cls, policy):
@@ -52,6 +56,10 @@ class Rules:
             policy.int("qa.final_minutes"),
             policy.str("qa.inspector_team"),
             policy.str("qa.crew_during_ip") == "WAIT",
+            policy.bool("commitment.enabled"),
+            policy.int("commitment.horizon_calendar_days"),
+            policy.int("goals.obligation_days"),
+            policy.int("dispatch.max_source_age_hours"),
         )
 
 
@@ -118,9 +126,12 @@ class ValidationInput:
     holdings: Mapping
     inspector_id: str
     synthetic: frozenset[str]
+    cs_index: Mapping
 
     @classmethod
     def build(cls, snapshot, policy: Policy, purpose: Purpose) -> ValidationInput:
+        from focus.validation.capability import index_cs
+
         digest = sha256(snapshot.payload.raw).hexdigest()
         if digest != snapshot.content_sha:
             raise ValueError("SNAPSHOT_HASH_MISMATCH")
@@ -191,6 +202,7 @@ class ValidationInput:
             _holdings(facts, support, snapshot.source_run_id),
             bundle_id("QA_POLICY", inspector_groups(facts.inspector)),
             synthetic,
+            index_cs(sections["cs_facts"].raw_cs_rows),
         )
 
     def activation_cap(self, pool_id):

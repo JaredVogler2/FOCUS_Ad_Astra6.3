@@ -641,7 +641,7 @@ def _finalize(optimizer, run, created_at, incumbent_id=None):
         purpose=ctx.purpose,
         kind="FINAL",
         required=REQUIRED_CHECKS,
-        incumbent=defense.plan if defense else None,
+        incumbent=(defense.plan or (defense if defense.head_id else None)) if defense else None,
         inp=optimizer.inp,
     )
     run.final_ms = (monotonic_ns() - started) // _MS
@@ -657,9 +657,12 @@ def _finalize(optimizer, run, created_at, incumbent_id=None):
     return run, candidate, check
 
 
-def _verified(optimizer, run, created_at):
+def _verified(optimizer, run, created_at, audit=None, *, probe=False):
     result = _finalize(optimizer, run, created_at)
     _, candidate, check = result
+    if audit is not None and (probe or not check.valid):
+        # The worker must retain FINAL evidence even if this plan is discarded.
+        audit(run, candidate, check)
     if not check.valid:
         raise SchedulingError(
             "FINAL_VALIDATION_FAILED",
@@ -678,7 +681,15 @@ def _verified(optimizer, run, created_at):
 
 
 def run_plan(
-    ctx, services, *, purpose=None, requested_mode=None, budget=None, created_at=None, **options
+    ctx,
+    services,
+    *,
+    purpose=None,
+    requested_mode=None,
+    budget=None,
+    created_at=None,
+    audit=None,
+    **options,
 ):
     """Select a mode for one scope and one purpose. Never change the accepted head."""
     from focus.engine.commitments import defended_tasks, repair_hints
@@ -739,8 +750,8 @@ def run_plan(
             if attempted.stop_reason == "CANCELLED":
                 raise SchedulingError("CANCELLED")
             if not automatic_comparison:
-                return (*_verified(optimizer, attempted, created_at), decision)
-            _verified(optimizer, attempted, created_at)
+                return (*_verified(optimizer, attempted, created_at, audit), decision)
+            _verified(optimizer, attempted, created_at, audit, probe=True)
             comparison = (
                 planning.DriftInput.capture(attempted.best),
                 Fraction(attempted.first_pass_ms, 1000),
@@ -780,7 +791,7 @@ def run_plan(
         info["repair_rejection"] = rejected
     if run.stop_reason == "CANCELLED":
         raise SchedulingError("CANCELLED")
-    return (*_verified(optimizer, run, created_at), decision)
+    return (*_verified(optimizer, run, created_at, audit), decision)
 
 
 def plan(ctx, services, *, purpose=None, requested_mode=None, budget=None, **options):

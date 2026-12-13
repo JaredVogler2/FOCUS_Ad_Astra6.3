@@ -66,6 +66,7 @@ class SnapshotRepository(ArtifactRepository, Protocol):
         self, snapshot: Snapshot, rows: Projection, manifest: ProjectionManifest
     ) -> str: ...
     def get(self, snapshot_id: str) -> StoredSnapshot | None: ...
+    def get_scoped(self, scope: str, snapshot_id: str) -> StoredSnapshot: ...
     def for_run(self, run_id: str) -> StoredSnapshot | None: ...
     def projection_counts(self, snapshot_id: str) -> dict[str, int]: ...
     def verify(self, snapshot_id: str, manifest: ProjectionManifest) -> None: ...
@@ -241,8 +242,22 @@ class Snapshots(Plans):
                     projections.write_projections(cur, sid, rows, manifest, store.catalog)
         return sid
 
-    def _sql_read(self, cur: Any, sid: str, *, lock: bool = False) -> tuple[dict, bytes] | None:
+    def _sql_read(
+        self, cur: Any, sid: str, *, lock: bool = False, scope_key: str | None = None
+    ) -> tuple[dict, bytes] | None:
         target = self.store.resolve("focus.Snapshot")
+        if scope_key is not None:
+            # Check exact equality before retrieving a large payload, even with a
+            # case-insensitive SQL collation. Both records are append-only.
+            runs = self.store.resolve("focus.SourceRun")
+            cur.execute(
+                f"SELECT r.ScopeKey FROM {target} s JOIN {runs} r ON s.SourceRunId=r.SourceRunId "
+                "WHERE s.SnapshotId=%s AND r.ScopeKey=%s",
+                (sid, scope_key),
+            )
+            header = cur.fetchone()
+            if header is None or header[0] != scope_key:
+                raise SqlError("SNAPSHOT_NOT_FOUND")
         hint = "WITH (UPDLOCK,HOLDLOCK)" if lock else ""
         cur.execute(
             f"SELECT {','.join(_FIELDS)},ContentSha,PayloadGzip FROM {target} {hint} WHERE SnapshotId=%s",
@@ -266,7 +281,12 @@ class Snapshots(Plans):
             raise SqlError(_REBUILD) from None
 
     def _get(
-        self, sid: str, seal: _Seal | None = None, manifest: ProjectionManifest | None = None
+        self,
+        sid: str,
+        seal: _Seal | None = None,
+        manifest: ProjectionManifest | None = None,
+        *,
+        scope_key: str | None = None,
     ) -> StoredSnapshot | None:
         require_id(sid, "SNP")
         store = self.store
@@ -274,6 +294,8 @@ class Snapshots(Plans):
             state = store.get("artifact:" + sid)
             if not state:
                 return None
+            if scope_key is not None and state.get("scope") != scope_key:
+                raise SqlError("SNAPSHOT_NOT_FOUND")
             if manifest is not None:
                 _verify_fixture(state, sid, manifest)
             fields, raw = state["fields"], self._fixture_raw(state, sid[4:])
@@ -281,7 +303,7 @@ class Snapshots(Plans):
             del state
         else:
             with store.transaction() as cur:
-                prior = self._sql_read(cur, sid)
+                prior = self._sql_read(cur, sid, scope_key=scope_key)
                 if prior is not None and manifest is not None:
                     projections.verify_projections(cur, sid, manifest, store.catalog)
             if prior is None:
@@ -290,6 +312,8 @@ class Snapshots(Plans):
         if seal is None:
             sources = Sources(store)
             seal = _seal(sources, sources.read_run(fields["SourceRunId"]))
+        if scope_key is not None and seal.run.scope != scope_key:
+            raise SqlError("SNAPSHOT_NOT_FOUND")
         snapshot = StoredSnapshot(
             sid,
             fields["SourceRunId"],
@@ -306,6 +330,15 @@ class Snapshots(Plans):
 
     def get(self, snapshot_id: str) -> StoredSnapshot | None:
         return self._get(snapshot_id)
+
+    def get_scoped(self, scope: str, snapshot_id: str) -> StoredSnapshot:
+        """Check authorization and verify the sealed snapshot with one bounded inflation."""
+        if not scope:
+            raise SqlError("SNAPSHOT_NOT_FOUND")
+        snapshot = self._get(snapshot_id, scope_key=scope)
+        if snapshot is None:
+            raise SqlError("SNAPSHOT_NOT_FOUND")
+        return snapshot
 
     def get_verified(self, snapshot_id: str, manifest: ProjectionManifest) -> StoredSnapshot | None:
         """Verify rebuilt rows and sealed payload from the same artifact revision."""

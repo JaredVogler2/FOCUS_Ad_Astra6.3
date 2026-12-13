@@ -16,6 +16,14 @@ The post-review instruction to incorporate the findings is recorded in [A-13 to 
 See the [build plan](BUILD_PLAN.md) and [application setup](../../README.md).
 Read earlier statements about the pause and absence of code as the history of stage 00.
 
+### Stage 18 fixture verified on December 13
+
+[Independent validation](../../evidence/18/REPORT.md) rejected all 49 altered cases. Both CLI clients checked a two-shift repair with all 15 required groups active and identical receipts. [Two-shift fleet trials](../../evidence/18/fleet/README.md) preserved the decisions across 12 cuts on 50 aircraft. The first shift placed 800 jobs. The second kept all 50 estimates with an inspector absent or with a verified substitute for the absent mechanic. Without the substitute 88 jobs were deferred.
+
+[One 7,500-job cut](../../evidence/18/volume/README.md) took 107.922 seconds through a fresh recheck. The file journal and its verified reconstruction accounted for 74.794 seconds. [The 51, 100 and 150 aircraft tests](../../evidence/18/scale/README.md) use a smaller template per line. These are synthetic results.
+
+Next follow [stage 19](../../../prompts/19_PUBLICATION_AND_DISPATCH.md). Still open are verified publication, reliable dispatch, two consecutive SQL cuts with a signed prior plan, frozen goals, performance scoring, [inspection-only carryover](../../evidence/18/HANDOFF.md) and the 375,000-job timing objective through authorized display.
+
 ### Stage 17 fixture verified on December 13
 
 [Plan repair and search budgets](../../evidence/17/REPORT.md) passed the 47-test gate, 64 related tests and 15 worker checks. The local regression run during integration passed 2,601 tests with 30 skips. Targeted tests covered subsequent receipt safeguards. All 86 budget and control runs passed the 11 current checks. DEC-34 remains open.

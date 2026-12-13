@@ -124,8 +124,16 @@ def _schedule(snapshot, purpose, solver, max_moves, seed):
     covered = all(
         k in check.coverage
         and check.coverage[k].required
-        and check.coverage[k].status == "CHECKED"
-        and check.check_counts[k] > 0
+        and (
+            (check.coverage[k].status == "CHECKED" and check.check_counts[k] > 0)
+            or (
+                k == "E_COMMITMENT"
+                and not snapshot.sections["incumbent"].get(purpose)
+                and check.coverage[k].status == "VACUOUS"
+                and check.check_counts[k] == 0
+                and check.coverage[k].reason
+            )
+        )
         for k in REQUIRED_CHECKS
     )
     if check.kind != "FINAL" or check.candidate_id != plan.id or check.plan_sha != plan.sha:

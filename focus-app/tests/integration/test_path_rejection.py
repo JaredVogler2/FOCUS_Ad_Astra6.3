@@ -21,6 +21,7 @@ from focus.engine.max.optimizer import solver
 from focus.engine.max.optimizer.orchestrator import MaxOptimizer, SchedulingError, solve
 from focus.engine.model import EngineContext
 from focus.engine.projections import decision_digest
+from focus.ids import digest_id
 from focus.policy import load_policy_set
 from focus.timebase import to_minute
 from focus.validation.plan import GATE_CHECKS, validate
@@ -134,7 +135,30 @@ def _forge(ctx, candidate, violation):
         assert violation == "CERT_EVIDENCE_FORGED"
         alternate = replace(role, qualification_sha="0" * 64)
     changed = _seal(candidate, assignments=(a, replace(b, crew=(alternate,))), duties=duties)
-    return _seal(changed, receipt={**candidate.receipt, "decision_digest": decision_digest(changed)})
+    receipt = {**candidate.receipt, "decision_digest": decision_digest(changed)}
+    if violation == "ACTIVATION_CAP":
+        # This fixture has two single-segment phases, each followed by its own
+        # immediate release. Give the edited plan a consistent signature so
+        # the sole reason for rollback remains the extra activated mechanic.
+        placements = []
+        for row in changed.assignments:
+            release = ctx.job_phases[row.phase.job.id][-1]
+            assert release.kind == "RELEASE"
+            placements.append(
+                (row.phase.id, to_minute(row.start), tuple(seat.person.id for seat in row.crew))
+            )
+            placements.append((release.id, to_minute(row.end), ()))
+        signature = digest_id("SIG", sorted(placements))
+        updated = tuple((k, signature if k == "signature" else v) for k, v in candidate.objective_key)
+        if "baseline_comparison" in receipt:
+            comparison = receipt["baseline_comparison"]
+            receipt["baseline_comparison"] = {
+                **comparison,
+                "final_key": updated,
+                "improved_level": "signature",
+            }
+        return _seal(changed, objective_key=updated, receipt=receipt)
+    return _seal(changed, receipt=receipt)
 
 
 def _intercept(monkeypatch, violation, *, include_seed=False):

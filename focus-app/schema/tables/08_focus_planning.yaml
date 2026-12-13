@@ -73,7 +73,7 @@ tables:
     lifecycle: immutable
     retention: forever for staged/accepted candidates; others with the candidate
     columns:
-      - ValidationId varchar(80) NOT NULL | VAL-<sha256(candidate|kind|content sha|validator version)>.
+      - ValidationId varchar(80) NOT NULL | VAL-<sha256(candidate|kind|content sha|validator version[|stage id for READBACK][|assignment id|current source run id for DISPATCH])>.
       - CandidateId varchar(80) NOT NULL | Candidate validated.
       - StageId varchar(80) NULL | Stage whose exact bytes were read back (required for READBACK).
       - Kind varchar(16) NOT NULL | PATH (a mutation path during search), FINAL, DETACHED (decoded canonical bytes), READBACK (SQL stage bytes) or DISPATCH (current-action recheck).
@@ -113,7 +113,7 @@ tables:
       - ValidationId varchar(80) NOT NULL | Owning receipt.
       - Seq int NOT NULL | Deterministic order (check id, code, entity id).
       - CheckId varchar(16) NOT NULL | V1…V9 or E_INVENTORY, E_LINEAGE, E_CS, E_COMMITMENT, E_ECONOMICS, E_CAPABILITY, E_ARTIFACT.
-      - Code varchar(64) NOT NULL | Stable violation code, e.g. PERSON_OVERLAP, CERT_EXPIRES_DURING_WORK, ACTIVATION_CAP_EXCEEDED.
+      - Code varchar(64) NOT NULL | Stable violation code, e.g. PERSON_OVERLAP, ACTIVATION_CAP, or on a DISPATCH receipt CERT_EXPIRES_DURING_WORK.
       - EntityKind varchar(16) NOT NULL | JOB, PHASE, ASSIGNMENT, PERSON, POOL, AIRCRAFT, PLAN or EDGE.
       - EntityId varchar(80) NOT NULL | Transport id of the entity.
       - Detail nvarchar(400) NOT NULL | Explanation (no personal names).

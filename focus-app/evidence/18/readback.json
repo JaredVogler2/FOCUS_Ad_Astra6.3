@@ -1,0 +1,161 @@
+{
+  "migration_replay": {
+    "manifest_sha256": "1e4136e76dc9f7c14b7649b3aed2754f6565a344bad31a741f8f9e842d20cd37",
+    "passed": true,
+    "seeded": 3,
+    "v2": "86f35f7b8583ebd5e723c088b3c7a0530e59ba8339025c68a9ea6adc5365a754",
+    "v3": "ffbf3de464d3d9f6e0b19e16184c82f6548fb0bfe5f15b1dead1794771066a39",
+    "v4": "46fc14ade1ccefbe7ce65425edd0fc0d01b56e6bc74363e3913564cc51a201b9",
+    "v5": "442f4d7122f4814baf92eeda6b4b73fb368fc4e7a89eda38c9fa6c99fd14f8fa",
+    "v6": "d955fc9a6f483d950308cc1948c9f285329030986293ee741d1e20b97a5afc82"
+  },
+  "scheduling_worker": {
+    "aircraft": 6,
+    "assignments": 24,
+    "candidate": "CND-8719c143f7218dbd57f8f046941d0d4dc27352202be3a6d28d46a315c9d055b5",
+    "checks": {
+      "E_CAPABILITY": 24,
+      "E_COMMITMENT": 0,
+      "E_CS": 4,
+      "E_ECONOMICS": 6,
+      "E_INVENTORY": 19,
+      "E_LINEAGE": 1,
+      "V1": 24,
+      "V2": 34,
+      "V3": 18,
+      "V4": 24,
+      "V5": 24,
+      "V6": 41,
+      "V7": 13,
+      "V8": 384,
+      "V9": 1
+    },
+    "decision_digest": "75d95737482b2026491c3491dac6bc8ea0567b2492b8289ab020fdd1f92c7aa7",
+    "detached": "VAL-b522cbe117ef902edf2b7cf5b071f51b2f04f97103e0b674319baf7b93d2f25c",
+    "duties": 41,
+    "final": "VAL-e8dd737c7b13b6be886da45d27df9dfa894cb4cf859de66a569dd28c710a5a9c",
+    "jobs": 19,
+    "path_validations": 1,
+    "rate_table": "RTB-0caed76b97d164b06714728e2247e0ea268a2c4a87d5877550806c59005b780b",
+    "required_skips": 0,
+    "snapshot": "SNP-8b59db1643f631e1bacfcc5332d4a2208b05f499830d719b7d948d08d4c078a7",
+    "source_run": "RUN-47bcc24c1294c3068dbbc70a5eab4853332f5119a621d420eb72cc06f617a11d",
+    "timings_ms": {
+      "assembly": 8,
+      "final_validation": 6,
+      "load": 550,
+      "store_and_verify": 208,
+      "total": 890
+    },
+    "violations": 0,
+    "worker": "WRK-d2baad2d62fc91ef5f2bb05de137a93b5f5b59edeb17a1ae40da1ee01b05eee8"
+  },
+  "staged_checks": {
+    "damaged_source": {
+      "E-cs-forged": {
+        "DETACHED": {
+          "required_skips": 0,
+          "violations": [
+            [
+              "E_ARTIFACT",
+              "CS_LINEAGE_MISMATCH"
+            ],
+            [
+              "E_CS",
+              "CS_RAW_FIELD_MISMATCH"
+            ]
+          ]
+        },
+        "READBACK": {
+          "required_skips": 0,
+          "violations": [
+            [
+              "E_ARTIFACT",
+              "CS_LINEAGE_MISMATCH"
+            ],
+            [
+              "E_CS",
+              "CS_RAW_FIELD_MISMATCH"
+            ]
+          ]
+        }
+      },
+      "E-lineage-hash": {
+        "DETACHED": {
+          "required_skips": 15,
+          "violations": [
+            [
+              "E_LINEAGE",
+              "SNAPSHOT_HASH_MISMATCH"
+            ]
+          ]
+        },
+        "READBACK": {
+          "required_skips": 15,
+          "violations": [
+            [
+              "E_LINEAGE",
+              "SNAPSHOT_HASH_MISMATCH"
+            ]
+          ]
+        }
+      }
+    },
+    "invalid_final_persisted": "VAL-d981b9a45c757be846b0762c67f24b6088cf934529f03a1e1d6a520e51654af4",
+    "published": 0,
+    "rejected_detached": 45,
+    "rejected_readbacks": {
+      "A48-detached-crew": "VAL-2ccc8b62fa4ee5b38a9ba1efc03c3b8e76dec95e9ef63b7edb849b4a029cbf0b",
+      "A48-detached-offset": "VAL-a3db365d9eb44d1e3709e8f7277ed3a065d8d0d950f849f2f029392635e0f8cf",
+      "A48-detached-root": "VAL-933924afce7bd5d3a4d43634b69b7672f1e25e98c6bfe8ce0ce66550442671d8",
+      "A48-detached-source_hash": "VAL-8fda1145d6d9b3ea281040bdcc6b5727fa8ff12ff137495c267a394f3bb45766",
+      "A48-detached-station_load": "VAL-0cb4ec5607ade433faae96f9f91438cd1df0577c6f15c5edf808af1d830618f9",
+      "A48-detached-timezone": "VAL-395ab75c8e8c8a44a7b2a577dfd10a96d8a595bf2fdb61e9f055072802236045",
+      "E-capability-conditional": "VAL-53ce23c6e2a74f6f424d7acc871100bc934ec9b4187304b4bcca7ef5e44d6f31",
+      "E-economics-completion": "VAL-a5678e06cb1db024d94e1bc230df9c70cd510f64e6410bb89d69e5577523f4d7",
+      "E-economics-cost": "VAL-2e7b119e2c9dce7ec29b95d82925b41ce194d363cadae0621dca797a15185d6f",
+      "E-inventory-blocked": "VAL-bcff173bf1bb17b14d1979474fe7563b079253b46a40c2497dba0f2dfaaf4fec",
+      "E-inventory-missing": "VAL-29acfd348afb3ed6d6d6b47c30c434e3a997327d4c99fbe8b2062bbe45e1f399",
+      "E-lineage-policy": "VAL-5cda2dfa4ffc02fee3c0f790ce3b72532d7c0f45b90da708f769398994b17d69",
+      "E-lineage-proof": "VAL-31512ac6d1f861ad3a7d5d974005613fcfe4854b01e1a4084bdca069e36d2f4e",
+      "E-lineage-snapshot": "VAL-646bc4e4a12c1d549e62e042112739d1b09becae69de724d519bc56a538069a6",
+      "V1-estimate": "VAL-5d5d0dfe8393d86e8ac753ff86061194a12d0c5ce01ed55956488fe7550dc5cd",
+      "V1-identity": "VAL-87f3fd441e897864ccaaaedd3ff635b4085dbe7e9bc554e59703a4614da39f7a",
+      "V1-restart-fiction": "VAL-5404bffbfb0e35a8fa675803dac572554013c058ab419d7c8af319917dda8e20",
+      "V1-unknown-phase": "VAL-3d5118a94e6e31bc221d920ce6d72f948bbcce583083ca0df27790fabaf86923",
+      "V1-work": "VAL-9532e1e6ec484b56fcd16e3d69aae360e420736415f9d919ab7533b584fe3288",
+      "V2-and-release": "VAL-75412900a277421a828b9ca28ffa9ab949a854c017f4105242c63df61248de20",
+      "V2-in-progress-before-predecessor": "VAL-28e3e53c91059539ff3e68d260b5a69dcd07cd1b3474eb9e94cbc9a3760ccf82",
+      "V2-omitted-predecessor": "VAL-a80bebc951189ddd2bd73a2b1b7fa81483c61fe7b472bd615179a74ff7cce16b",
+      "V3-bounds": "VAL-392b1711bebc23bfdf0d116f36e20cb51c4975afe1527fe2aac02b967d0e0035",
+      "V3-s3-rule": "VAL-c8849af17c86478b9343213f84c03cf5d9533b5a613f9944c3b7c353c4326645",
+      "V3-weekend": "VAL-5615064a16f8e311e9ebfad0ec8b813d016394b5d3c5a9b7a23ad9a42c24079f",
+      "V4-backdate": "VAL-fdde139dcc89f3a3f4a9bcb5560a02d04b7013ac261dc9fb1469f2af07b22198",
+      "V4-break": "VAL-fff91d6291743de322940ca7f7f90996a25431612f8d76294b9bfe9b2db53519",
+      "V4-no-start": "VAL-7beac3a9459ba3528f7a364d627ab08a17bc6aa6e4ef4d840775907d455c4bb8",
+      "V4-ot-misreported": "VAL-c287563ec979633b2984f04bcb9ee78ff0749b724216f078683347aed89aa01e",
+      "V5-duplicate": "VAL-bcfb59973ad92a81c4c4e597e2c9ad1635c01564c9c7303eefe00724b9abaf7e",
+      "V5-loan": "VAL-da2328d2627d6e100cf439c08b5fe63f4918e56c51d6c29cad439e70ada04ad9",
+      "V5-pool-key": "VAL-e83c055c9aac4b01ca5403dd398640250e428c49ab926cf9738d2709a29b1ab7",
+      "V5-qa-pool": "VAL-023be43c53ed7b1fdb169e719892018f5d0a12a1a57810e76a85252986b832a5",
+      "V5-role": "VAL-f1fecabf7c1ca493d66596b5bde53efd766c64ba1032f4bd157c2927dbaa3769",
+      "V5-roster": "VAL-fcfbb74c43d82710ad7491a7f576d8a462391d250beb0836c16907c90fe09e59",
+      "V5-short": "VAL-b3ca14b301c13004d2f883abc31b7c90fe9fae518a022cc02db5297f578f3ccf",
+      "V5-synthetic": "VAL-b1b20d2be9262764e1677ce0fe818ee70380f117e5817e7b4a83c11e0abd93f5",
+      "V5-unqualified-forged-evidence": "VAL-8a58a0101ec5644cece61341a22cbb9f84ca39d504804c6d992c723909dfe3ae",
+      "V6-carry-in": "VAL-33159c7b85ec7e8e3bc43f6e6e28b8d803d7c0009d08dd7b71f0a0ef3035fe03",
+      "V6-overlap": "VAL-5c01665bb854b9ed592b449266b362a6c26113afe26e7cee72635807ebcf575f",
+      "V7-cap": "VAL-8dbd683d1a05aa68a53d900ea70e942f0a0a6fc43249a7ff5736f21d061fb76c",
+      "V7-transfer": "VAL-135760b22b6fc848539efa4322f240a3bed13cc7270ec47a602b2cda09449361",
+      "V8-cap": "VAL-a28df7eb37fd32c75182e346c3d116d21e064ec534b6fe74865b87021e52bb80",
+      "V9-forecast-floor": "VAL-85ca8551affdbec425b0e327c7624c19619868894971f63f3d29e23bf0033bc6",
+      "V9-part-executable": "VAL-84e3ce31f7399a801a4c179d998ae8df6486cc8e373c87a0be749648ae0e80bc"
+    },
+    "snapshot": "SNP-a2a2eb2f13ee3c005fe4524b622512ca750578ce256724e80e43036014159adb",
+    "valid_stages": [
+      "STG-836ebf81e351f1991e946415ca7fbe8316a839e91abf8e4105a731504450f298",
+      "STG-21ddc8bcec5e9915abc8c326602b6974b5f4d703bde57ecc2657076018eb61a7"
+    ]
+  },
+  "synthetic": true
+}

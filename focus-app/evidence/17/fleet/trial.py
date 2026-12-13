@@ -189,7 +189,9 @@ def execute(cfg, policies, store, cutoff, completed, absent=None, prior=None):
     assert check.valid and check.kind == "FINAL" and not check.violations and not check.required_skips
     assert check.candidate_id == plan.id and check.plan_sha == plan.sha
     assert all(
-        check.coverage[k].status == "CHECKED" and check.coverage[k].required for k in REQUIRED_CHECKS
+        check.coverage[k].status == ("VACUOUS" if k == "E_COMMITMENT" and prior is None else "CHECKED")
+        and check.coverage[k].required
+        for k in REQUIRED_CHECKS
     )
     summary = {
         "decision": decision,

@@ -1,0 +1,299 @@
+{
+  "assignments": 2687,
+  "cached_final_ms": 1272,
+  "candidate_id": "CND-c523044e0b6a401a7364a4e88d1de41a76ed9e3e42c6db89cebcc9daee46ceb2",
+  "canonical_receipts_identical": true,
+  "census": {
+    "AdmittedJobs": 7500,
+    "BlockedJobs": 0,
+    "CensusAircraft": 1,
+    "CensusJobs": 7500,
+    "ExcludedJobs": 0,
+    "QuarantinedJobs": 0
+  },
+  "cpu_ns_fixture_start_through_fresh_final": 100301660139,
+  "cutoff": "2026-10-26T09:40:00Z",
+  "decision_digest": "7041f524e0445c75cf8f52431d2b34b6a90b0fbd580eee0e5ed42d61b70a81d1",
+  "deferred_reasons": {
+    "NO_ELIGIBLE_SHIFT": 12,
+    "NO_FEASIBLE_PLACEMENT": 1971,
+    "PREDECESSOR_UNPLACED": 3371
+  },
+  "duties": 4017,
+  "economics": {
+    "known_subtotal_cents": {
+      "den": 1,
+      "num": 0
+    },
+    "lines": [
+      {
+        "cs744_unload": "2026-11-10",
+        "customer": "QR",
+        "daily_cents": {
+          "den": 11,
+          "num": 70874150
+        },
+        "delay_minutes": null,
+        "due_local": "2026-11-13T00:00:00-05:00",
+        "finish_minute": null,
+        "line": 1301,
+        "model": 10,
+        "operator": "Qatar Airways",
+        "penalty_cents": null,
+        "pricing": "model_estimate",
+        "reason": "COMPLETION_UNKNOWN",
+        "source": "D-36 MODEL_RATE_ESTIMATE 787-10 n=11 cents=70874150/11 sha256=1219fa1eeb7819253a9a0ed2392fccf9cb8f4c902311b33f2fb84b2ff8763e8f"
+      }
+    ],
+    "model_estimates": 1,
+    "unknown_completions": 1
+  },
+  "edges": {
+    "FS": 25874
+  },
+  "fresh_final_other_ns": 5285015,
+  "fresh_final_receipt": {
+    "candidate_id": "CND-c523044e0b6a401a7364a4e88d1de41a76ed9e3e42c6db89cebcc9daee46ceb2",
+    "check_counts": {
+      "E_CAPABILITY": 2687,
+      "E_COMMITMENT": 0,
+      "E_CS": 2,
+      "E_ECONOMICS": 1,
+      "E_INVENTORY": 7500,
+      "E_LINEAGE": 1,
+      "V1": 2687,
+      "V2": 25874,
+      "V3": 2147,
+      "V4": 2687,
+      "V5": 2687,
+      "V6": 4017,
+      "V7": 542,
+      "V8": 512,
+      "V9": 731
+    },
+    "content_sha": "917d4eac807f14c1fac8ee38bb5e5382d0b3333b08c9f3c69be335e0dac7421c",
+    "coverage": {
+      "E_CAPABILITY": {
+        "items": 2687,
+        "reason": "",
+        "required": true,
+        "status": "CHECKED"
+      },
+      "E_COMMITMENT": {
+        "items": 0,
+        "reason": "no accepted assignments to defend at this cut",
+        "required": true,
+        "status": "VACUOUS"
+      },
+      "E_CS": {
+        "items": 2,
+        "reason": "",
+        "required": true,
+        "status": "CHECKED"
+      },
+      "E_ECONOMICS": {
+        "items": 1,
+        "reason": "",
+        "required": true,
+        "status": "CHECKED"
+      },
+      "E_INVENTORY": {
+        "items": 7500,
+        "reason": "",
+        "required": true,
+        "status": "CHECKED"
+      },
+      "E_LINEAGE": {
+        "items": 1,
+        "reason": "",
+        "required": true,
+        "status": "CHECKED"
+      },
+      "V1": {
+        "items": 2687,
+        "reason": "",
+        "required": true,
+        "status": "CHECKED"
+      },
+      "V2": {
+        "items": 25874,
+        "reason": "",
+        "required": true,
+        "status": "CHECKED"
+      },
+      "V3": {
+        "items": 2147,
+        "reason": "",
+        "required": true,
+        "status": "CHECKED"
+      },
+      "V4": {
+        "items": 2687,
+        "reason": "",
+        "required": true,
+        "status": "CHECKED"
+      },
+      "V5": {
+        "items": 2687,
+        "reason": "",
+        "required": true,
+        "status": "CHECKED"
+      },
+      "V6": {
+        "items": 4017,
+        "reason": "tool overlap VACUOUS (no tool source)",
+        "required": true,
+        "status": "CHECKED"
+      },
+      "V7": {
+        "items": 542,
+        "reason": "",
+        "required": true,
+        "status": "CHECKED"
+      },
+      "V8": {
+        "items": 512,
+        "reason": "",
+        "required": true,
+        "status": "CHECKED"
+      },
+      "V9": {
+        "items": 731,
+        "reason": "",
+        "required": true,
+        "status": "CHECKED"
+      }
+    },
+    "id": "VAL-502e320394cfa061935df73287da4de5d621576eaa846df083ca690211dab972",
+    "kind": "FINAL",
+    "plan_sha": "c523044e0b6a401a7364a4e88d1de41a76ed9e3e42c6db89cebcc9daee46ceb2",
+    "policy_sha": "632cbba60565bea856d166b912e199bcb1ca6de807977a1fbded61ddfe60c7da",
+    "required_skips": 0,
+    "snapshot_sha": "8b01572466c49feacb1bf7e26af26525d1556ed8cfe3a3438fac322f1a51855f",
+    "stage_id": null,
+    "valid": true,
+    "validator_version": "focus-validator-2.0",
+    "violations": []
+  },
+  "fresh_final_steps_ns": {
+    "E_CAPABILITY": 15147333,
+    "E_COMMITMENT": 161162,
+    "E_CS": 2867649,
+    "E_ECONOMICS": 102797580,
+    "E_INVENTORY": 99841999,
+    "E_LINEAGE": 35748,
+    "V1+V3+V4+V5": 369805714,
+    "V2+V9": 143329133,
+    "V6+V7+V8": 136788079,
+    "hash_plan": 448087220,
+    "input": 406015021
+  },
+  "job_dispositions": {
+    "DEFERRED": 5354,
+    "SCHEDULED": 2146
+  },
+  "load_ms": {
+    "acquire_admit": 35042,
+    "fixture_setup": 545,
+    "rebuild_and_verify": 39752
+  },
+  "named_people": 84,
+  "phases": {
+    "FINAL_QA": 4,
+    "IP_QA": 2,
+    "RELEASE": 7500,
+    "WORK": 7502
+  },
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "policy_sha": "632cbba60565bea856d166b912e199bcb1ca6de807977a1fbded61ddfe60c7da",
+  "process_peak_rss_kib": {
+    "after_context": 760344,
+    "after_cut": 760344,
+    "after_fresh_final": 760344,
+    "after_solve": 760344
+  },
+  "profile": {
+    "baseline_tasks": 4500,
+    "network": "interwoven",
+    "open_rework_percent": 100,
+    "position_weights": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "rework_tasks": 3000,
+    "seed": 2601027,
+    "station_hints": [
+      "700",
+      null,
+      null,
+      null
+    ],
+    "workdays_per_position": 4
+  },
+  "python": "3.12.14",
+  "receipt_sha256": "c104c5128072d6a4e54662438a6780bbe54cd62de9e7603fd09d72a4b289bf7d",
+  "scope": "SYNTHETIC_D38_ONE_AIRCRAFT_EXECUTABLE_NO_PUBLICATION",
+  "slot_reuse_entries_per_table": 16384,
+  "snapshot_bytes": 113549466,
+  "snapshot_id": "SNP-8b01572466c49feacb1bf7e26af26525d1556ed8cfe3a3438fac322f1a51855f",
+  "solve_options": {
+    "budget_seconds": 180,
+    "max_moves": 0,
+    "max_repairs": 0,
+    "solver_enabled": false
+  },
+  "solve_receipts": [
+    {
+      "id": "VAL-45bf2c3ba4ad3257f652b9edd6d39632a2eee25cee7d36714f9ec9ce991906e7",
+      "kind": "PATH",
+      "path": "neutral_seed",
+      "required": 14,
+      "required_skips": 0,
+      "status": {
+        "CHECKED": 14
+      },
+      "violations": 0
+    },
+    {
+      "id": "VAL-54fa00cf098275afde67d85fcbe0b3883a68a61eec2b58c53a31bc6ef2ff2ced",
+      "kind": "PATH",
+      "path": "economic_redispatch",
+      "required": 14,
+      "required_skips": 0,
+      "status": {
+        "CHECKED": 14
+      },
+      "violations": 0
+    },
+    {
+      "id": "VAL-502e320394cfa061935df73287da4de5d621576eaa846df083ca690211dab972",
+      "kind": "FINAL",
+      "path": null,
+      "required": 15,
+      "required_skips": 0,
+      "status": {
+        "CHECKED": 14,
+        "VACUOUS": 1
+      },
+      "violations": 0
+    }
+  ],
+  "solve_reused_validation_input": true,
+  "source_run_id": "RUN-14cb9abab43e6e84a04a0b699ab7dc4da940933a6ab11d357d8c9415e3f55675",
+  "station_ids": [
+    700,
+    9901,
+    9902,
+    9903
+  ],
+  "stop_reason": "MOVE_LIMIT",
+  "wall_ns": {
+    "context": 448628107,
+    "cut": 75370503933,
+    "fixture_start_through_fresh_final": 107921741585,
+    "fresh_final": 1730161653,
+    "solve_including_cached_final": 30372425841
+  }
+}

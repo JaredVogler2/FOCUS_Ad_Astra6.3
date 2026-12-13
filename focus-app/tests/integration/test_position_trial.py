@@ -12,7 +12,7 @@ from focus.simulation.position_trial import (
     run_position_trial,
 )
 from focus.simulation.production_workload import WorkloadProfile
-from focus.validation.plan import REQUIRED_CHECKS
+from focus.validation.plan import GATE_CHECKS, REQUIRED_CHECKS
 
 
 def test_position_calendar_source_and_shared_templates():
@@ -53,7 +53,10 @@ def test_four_working_days_floor_hold_and_price():
     assert canonical_bytes(trial)
     checks = trial["validation"]
     assert checks["required_skips"] == checks["violations"] == 0
-    assert all(checks["coverage"][key].status == "CHECKED" for key in REQUIRED_CHECKS)
+    assert set(checks["coverage"]) == set(REQUIRED_CHECKS)
+    assert all(checks["coverage"][key].status == "CHECKED" for key in GATE_CHECKS)
+    assert checks["coverage"]["E_COMMITMENT"].status == "VACUOUS"
+    assert checks["coverage"]["E_COMMITMENT"].reason
     assert trial["purpose"] == "EXECUTABLE"
     assert trial["gaps"]["CALENDAR_ENDS_BEFORE_DUE"] == 4
     assert trial["gaps"]["ATTENDANCE_FEED_EMPTY"] == 1

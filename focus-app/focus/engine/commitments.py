@@ -153,12 +153,13 @@ def defended_tasks(services, ctx) -> Defense:
 def commitment_report(ctx, defense, results):
     """Report both the immutable reference and the disposition of the current head."""
     refs = ctx.snapshot.sections.get("incumbent")
+    head = defense.head_id or defense.incumbent_id
     return {
         "status": defense.status,
         "detail": defense.detail,
         "head_at_admission": None if refs is None else refs.get(ctx.purpose),
-        "head_at_schedule": defense.head_id,
-        "head_moved": defense.head_moved,
+        "head_at_schedule": head,
+        "head_moved": refs is not None and head != refs.get(ctx.purpose),
         "horizon_calendar_days": horizon_days(ctx.policy),
         "assignments_considered": len(results),
         "outcomes": dict(Counter(row.outcome for row in results)),

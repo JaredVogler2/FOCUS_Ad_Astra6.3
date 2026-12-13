@@ -34,6 +34,8 @@ class SnapshotRepository(Protocol):
 
 
 class PlanRepository(Protocol):
+    def candidate_binding(self, scope: str, candidate_id: str) -> tuple[str, str, str]: ...
+
     def put_candidate(self, scope: str, payload: Payload, fields: Row) -> str: ...
     def read_candidate(self, scope: str, candidate_id: str) -> bytes: ...
 
@@ -446,7 +448,8 @@ class Plans:
     def read_candidate(self, scope: str, candidate_id: str) -> bytes:
         return self._read(scope, candidate_id, False)
 
-    def _candidate(self, scope: str, candidate_id: str):
+    def candidate_binding(self, scope: str, candidate_id: str):
+        """Look up scoped snapshot, policy and purpose independently of candidate declarations."""
         require_id(candidate_id, "CND")
         store = self.store
         if isinstance(store, SqlStore):
@@ -474,7 +477,7 @@ class Plans:
         return f["SnapshotId"], semantic_sha, f["Purpose"]
 
     def record_validation(self, scope: str, receipt: ValidationReceipt, now: datetime) -> None:
-        snapshot, policy, _ = self._candidate(scope, receipt.candidate_id)
+        snapshot, policy, _ = self.candidate_binding(scope, receipt.candidate_id)
         _require(
             (snapshot[4:], policy, receipt.candidate_id[4:])
             == (receipt.snapshot_sha, receipt.policy_sha, receipt.plan_sha),
@@ -579,7 +582,7 @@ class Plans:
         raw: bytes,
         now: datetime,
     ) -> str:
-        _, policy, candidate_purpose = self._candidate(scope, candidate_id)
+        _, policy, candidate_purpose = self.candidate_binding(scope, candidate_id)
         _require(policy == policy_sha, "STAGE_POLICY_MISMATCH")
         _require(
             purpose == candidate_purpose and purpose in ("EXECUTABLE", "FORECAST"),

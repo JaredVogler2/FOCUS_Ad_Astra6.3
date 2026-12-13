@@ -8,7 +8,7 @@ Start with the [step-by-step scheduling plan](docs/execution/SCHEDULING_DELIVERY
 
 ![FOCUS demo landing page](evidence/03/landing.png)
 
-See [plan repair and search budgets](evidence/17/REPORT.md) and the [50-aircraft staffing scenarios](evidence/17/fleet/README.md) for the latest verified stage. The [6,000-job trial](evidence/16/positions/README.md) and [profiling experiments](evidence/16/profiling/README.md) document what the current synthetic workload can establish.
+See [independent validation](evidence/18/REPORT.md) and the [50-aircraft staffing scenarios](evidence/18/fleet/README.md) for the latest verified stage. The [plan repair trials](evidence/17/REPORT.md) describe the solver budget. The [6,000-job trial](evidence/16/positions/README.md) and [profiling experiments](evidence/16/profiling/README.md) document what the current synthetic workload can establish.
 
 ## Inspect the synthetic fleet
 
@@ -39,6 +39,17 @@ To build the three-model table and review source hashes, see `build_receipt.json
 ```sh
 python tools/build_economics_rows.py --rates fixtures/economics/airline_economic_proxy.csv --customers fixtures/economics/customer_operator_map.csv --aircraft tests/data/aircraft_with_unpriced.csv --out /tmp/FOCUS-D36 --scenario-key AIRLINE-PROXY-2026-11 --effective-from 2026-11-11T00:00:00Z --owner synthetic
 ```
+
+## Recheck a schedule independently
+
+Use the application environment in this directory. The first command verifies the saved evidence, then creates an isolated two-shift demo and reruns all 49 altered cases. The second checks the twelve saved 50-aircraft cuts against one another and the earlier decisions.
+
+```sh
+python -m evidence.18.replay --out "$(mktemp -d)/trial"
+python -m evidence.18.fleet.verify
+```
+
+For an existing candidate set `FOCUS_RUNTIME_DIR` to its fixture root and run `FOCUS_ROLE=app python -m focus.cli validate --candidate "$candidate_id" --all-required`. The application reads the scoped candidate, reconstructs the snapshot and checks the incumbent. A failed check or a skipped required check exits with an error. Passing this command does not publish the plan.
 
 ## Run the scheduler on synthetic work
 

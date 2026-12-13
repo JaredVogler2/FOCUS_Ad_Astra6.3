@@ -148,6 +148,10 @@ def test_every_key_has_one_consumer_module_that_reads_it(record_property):
         # An independent reconstruction may read the immutable rule inputs,
         # and must never depend on engine calculations or their imports.
         if key.startswith(("activation.", "travel.")) or key in {
+            "goals.obligation_days",
+            "dispatch.max_source_age_hours",
+            "commitment.enabled",
+            "commitment.horizon_calendar_days",
             "duration.max_segment_minutes",
             "duration.standard_effort_basis",
             "qa.standard_includes_inspection_minutes",
@@ -158,6 +162,8 @@ def test_every_key_has_one_consumer_module_that_reads_it(record_property):
             "shift.maximum_ot_minutes",
         }:
             reads[key].discard("focus/validation/input.py")
+        if key == "objective.order":
+            reads[key].discard("focus/validation/economics.py")
         assert reads[key] <= {reader}, (key, reader, reads[key])
         # A calendar zone and operation declarations are needed before the full
         # calendar (10) and pagination/cache consumers (26). Track by feature.

@@ -240,6 +240,9 @@ class Snapshot:
     gaps_summary: Mapping[str, int]
     counts: Mapping[str, int]
     policy: Policy | None = field(default=None, repr=False, compare=False)
+    # The sealed manifest contains this snapshot's SHA. Bind it only on verified
+    # readback, outside the bytes it authenticates, to avoid a circular digest.
+    source_manifest_sha: str | None = field(default=None, repr=False, compare=False)
 
     @property
     def id(self) -> str:
@@ -416,17 +419,22 @@ def _section_documents(sections):
 _STREAM_JOBS = 4_000
 
 
-def _snapshot_payload(document) -> Payload:
+def _snapshot_payload(document, *, max_bytes: int | None = None) -> Payload:
     """Write large snapshots in batches so normalized phase and edge rows can be released."""
     if len(document["census"]["jobs"]) < _STREAM_JOBS:
-        return encode_payload(document)
+        payload = encode_payload(document)
+        if max_bytes is not None and len(payload.raw) > max_bytes:
+            raise AdmissionError("PAYLOAD_TOO_LARGE")
+        return payload
     with BytesIO() as buffer:
         for chunk in canonical_chunks(document):
+            if max_bytes is not None and buffer.tell() + len(chunk) > max_bytes:
+                raise AdmissionError("PAYLOAD_TOO_LARGE")
             buffer.write(chunk)
         return Payload(buffer.getvalue())
 
 
-def build_snapshot(admission: Admission) -> Snapshot:
+def build_snapshot(admission: Admission, *, max_bytes: int | None = None) -> Snapshot:
     if not admission.reconciliation.ok:
         raise AdmissionError("CENSUS_NOT_RECONCILED", admission.reconciliation.detail)
     ctx = admission.ctx
@@ -463,7 +471,8 @@ def build_snapshot(admission: Admission) -> Snapshot:
             "census": {"lines": census.lines, "jobs": jobs},
             "sections": _section_documents(admission.sections),
             "gaps_summary": admission.gaps_summary,
-        }
+        },
+        max_bytes=max_bytes,
     )
     d = admission.reconciliation.counts
     counts = {
@@ -531,4 +540,4 @@ def rebuild_from_run(
     expected = manifest["snapshot"]["content_sha"]
     if snapshot.content_sha != expected:
         raise AdmissionError("SNAPSHOT_REBUILD_MISMATCH")
-    return snapshot
+    return replace(snapshot, source_manifest_sha=run.manifest_sha)

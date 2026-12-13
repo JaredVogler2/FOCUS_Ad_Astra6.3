@@ -22,7 +22,7 @@ from focus.ids import digest_id
 from focus.policy import load_policy_set
 from focus.timebase import ceil_minute, from_minute, to_minute
 from focus.validation.input import ValidationInput
-from focus.validation.plan import GATE_CHECKS, receipt_summary, validate
+from focus.validation.plan import GATE_CHECKS, REQUIRED_CHECKS, receipt_summary, validate
 
 SHIFT = "DEMO:2026-10-26:S1"
 
@@ -142,8 +142,9 @@ def candidate(inp):
         "policy_id": snap.policy_id,
         "policy_sha": snap.policy.semantic_sha,
         "purpose": inp.purpose,
+        "mode": "FULL_SOLVE",
     }
-    return _seal(
+    draft = _seal(
         snapshot_id=snap.id,
         purpose=inp.purpose,
         mode="FULL_SOLVE",
@@ -155,6 +156,33 @@ def candidate(inp):
         objective_key=(),
         receipt=receipt,
         global_optimality_proven=False,
+    )
+
+    return _with_outcomes(inp, draft)
+
+
+def _with_outcomes(inp, draft):
+    # This hand-built fixture must supply the same complete inventory of economics
+    # as a scheduled plan, including aircraft still missing a usable finish.
+    from focus.validation.assignments import check_assignments
+    from focus.validation.dependencies import check_graph
+    from focus.validation.economics import derive_outcomes
+    from focus.validation.plan import _Run
+
+    run = _Run(draft)
+    check_assignments(inp, draft, run)
+    check_graph(inp, draft, run)
+    completions, costs, summary, _ = derive_outcomes(inp, draft, run)
+    return _change(
+        draft,
+        aircraft_outcomes=tuple(
+            {"line": line, "completion": completions[line], "cost": costs[line]}
+            for line in sorted(completions)
+        ),
+        objective_key=(
+            ("unknown_completion_aircraft", len(summary.unknown_lines)),
+            ("controllable_known_cents", summary.controllable_known_cents),
+        ),
     )
 
 
@@ -305,7 +333,7 @@ def test_snapshot_hash_mismatch_skips_everything(inp, candidate):
     object.__setattr__(payload, "content_sha", inp.snapshot.content_sha)
     receipt = validate(replace(inp.snapshot, payload=payload), inp.policy, candidate)
     assert not receipt.valid
-    assert receipt.required_skips == len(GATE_CHECKS) - 1
+    assert receipt.required_skips == len(REQUIRED_CHECKS) - 1
     assert {v.code for v in receipt.violations} == {"SNAPSHOT_HASH_MISMATCH"}
 
 
@@ -511,6 +539,7 @@ def test_forecast_labels_follow_the_roster_and_part_source(inp, candidate):
         dispositions=tuple(rows),
         receipt={**candidate.receipt, "purpose": "FORECAST"},
     )
+    plan = _with_outcomes(forecast, plan)
     result = _receipt(forecast, plan)
     assert result.valid, (result.violations, result.coverage)
     wrong = replace(assignments[0], conditional_reasons=("ATTENDANCE_CONFIRMED",))

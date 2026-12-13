@@ -203,6 +203,8 @@ def check_graph(inp, plan, run):
                 run.report("V2", "PRECEDENCE_VIOLATION", "EDGE", e.id)
         if parts is not _EMPTY:
             inherited[key] = parts
+            if parts.floor is not None:
+                run.part_floors[key] = parts.floor
             run.require_labels(key, parts.labels)
         if (
             release

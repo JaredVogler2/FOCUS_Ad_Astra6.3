@@ -530,7 +530,8 @@ def _admit_and_publish(handle, stage):
     if not admission.reconciliation.ok:
         raise AdmissionError("CENSUS_NOT_RECONCILED")
     elapsed("admission")
-    snapshot = build_snapshot(admission)
+    # Do not seal a cut the target snapshot repository cannot persist.
+    snapshot = build_snapshot(admission, max_bytes=deps.snapshots.limit)
     elapsed("snapshot")
     rows = projection_rows(snapshot)
     projections = projection_manifest(rows)

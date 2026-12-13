@@ -3765,15 +3765,278 @@
     },
     "18": {
       "title": "Independent validator and mutation corpus",
-      "status": "not_started",
-      "fixture_verified": false,
+      "status": "fixture_verified",
+      "fixture_verified": true,
       "live_verified": false,
-      "changed_paths": [],
-      "interfaces": [],
-      "case_results": [],
-      "commands": [],
-      "evidence": [],
-      "remaining_gaps": []
+      "changed_paths": [
+        "README.md",
+        "docs/execution/DECISIONS.md",
+        "docs/execution/GOALS.md",
+        "docs/execution/PROGRESS.md",
+        "docs/execution/STATUS.json",
+        "docs/sql/01_source_web_app.md",
+        "docs/sql/02_landing_supplemental_feeds.md",
+        "docs/sql/03_focus_control.md",
+        "docs/sql/04_focus_source_runs.md",
+        "docs/sql/05_focus_snapshot_work.md",
+        "docs/sql/06_focus_snapshot_workforce.md",
+        "docs/sql/07_focus_snapshot_economics.md",
+        "docs/sql/08_focus_planning.md",
+        "docs/sql/09_focus_publication.md",
+        "docs/sql/10_focus_commitments.md",
+        "docs/sql/11_focus_observations.md",
+        "docs/sql/12_focus_performance.md",
+        "docs/sql/13_focus_analytics.md",
+        "docs/sql/14_gridiron.md",
+        "docs/sql/INDEX.md",
+        "evidence/04/migration_replay.py",
+        "evidence/17/fleet/trial.py",
+        "evidence/18/HANDOFF.md",
+        "evidence/18/REPORT.md",
+        "evidence/18/again.json",
+        "evidence/18/corpus.json",
+        "evidence/18/cut.json",
+        "evidence/18/fleet/README.md",
+        "evidence/18/fleet/contingency.json",
+        "evidence/18/fleet/contingency_repeat.json",
+        "evidence/18/fleet/inspector.json",
+        "evidence/18/fleet/inspector_repeat.json",
+        "evidence/18/fleet/mechanic.json",
+        "evidence/18/fleet/mechanic_repeat.json",
+        "evidence/18/fleet/verify.py",
+        "evidence/18/parity.json",
+        "evidence/18/readback.json",
+        "evidence/18/replay.py",
+        "evidence/18/run.json",
+        "evidence/18/scale/README.md",
+        "evidence/18/scale/bench.py",
+        "evidence/18/scale/scale_100.json",
+        "evidence/18/scale/scale_150.json",
+        "evidence/18/scale/scale_51.json",
+        "evidence/18/sql-1.json",
+        "evidence/18/valid.json",
+        "evidence/18/volume/README.md",
+        "evidence/18/volume/Storage.md",
+        "evidence/18/volume/bench.py",
+        "evidence/18/volume/volume.json",
+        "focus/cli.py",
+        "focus/contracts/planning.py",
+        "focus/data/acquisition.py",
+        "focus/data/capture_journal.py",
+        "focus/data/incumbent_lookup.py",
+        "focus/data/plan_store.py",
+        "focus/data/snapshot_builder.py",
+        "focus/data/snapshot_store.py",
+        "focus/data/source_store.py",
+        "focus/duration_migration.py",
+        "focus/engine/benchmark.py",
+        "focus/engine/commitments.py",
+        "focus/engine/incumbent.py",
+        "focus/engine/max/optimizer/greedy.py",
+        "focus/engine/max/optimizer/orchestrator.py",
+        "focus/engine/schedule_cli.py",
+        "focus/migrations.py",
+        "focus/simulation/position_trial.py",
+        "focus/validation/assignments.py",
+        "focus/validation/bindings.py",
+        "focus/validation/capability.py",
+        "focus/validation/commitments.py",
+        "focus/validation/decode.py",
+        "focus/validation/dependencies.py",
+        "focus/validation/dispatch.py",
+        "focus/validation/duty.py",
+        "focus/validation/economics.py",
+        "focus/validation/input.py",
+        "focus/validation/plan.py",
+        "focus/validation/publication.py",
+        "focus/validation/stored.py",
+        "schema/object_allowlist.json",
+        "schema/tables/08_focus_planning.yaml",
+        "sql/ddl/01_source_web_app.sql",
+        "sql/ddl/02_landing_supplemental_feeds.sql",
+        "sql/ddl/03_focus_control.sql",
+        "sql/ddl/04_focus_source_runs.sql",
+        "sql/ddl/05_focus_snapshot_work.sql",
+        "sql/ddl/06_focus_snapshot_workforce.sql",
+        "sql/ddl/07_focus_snapshot_economics.sql",
+        "sql/ddl/08_focus_planning.sql",
+        "sql/ddl/09_focus_publication.sql",
+        "sql/ddl/10_focus_commitments.sql",
+        "sql/ddl/11_focus_observations.sql",
+        "sql/ddl/12_focus_performance.sql",
+        "sql/ddl/13_focus_analytics.sql",
+        "sql/ddl/14_gridiron.sql",
+        "sql/ddl/99_deferred_foreign_keys.sql",
+        "sql/migrations/0006_validation_descriptions.sql",
+        "sql/programmability/01_append_only_triggers.sql",
+        "sql/programmability/90_roles_and_grants.sql",
+        "tests/integration/test_candidate_decode.py",
+        "tests/integration/test_max_pipeline.py",
+        "tests/integration/test_migration_plan.py",
+        "tests/integration/test_path_rejection.py",
+        "tests/integration/test_position_trial.py",
+        "tests/integration/test_scale.py",
+        "tests/integration/test_schedule_sql.py",
+        "tests/integration/test_validation_artifact.py",
+        "tests/integration/test_validation_capability.py",
+        "tests/integration/test_validation_commitments.py",
+        "tests/integration/test_validation_dispatch.py",
+        "tests/integration/test_validation_economics.py",
+        "tests/integration/test_validator_mutations.py",
+        "tests/integration/test_validator_sql.py",
+        "tests/integration/validator_cases.py",
+        "tests/unit/test_acquisition.py",
+        "tests/unit/test_plan_projection.py",
+        "tests/unit/test_policy_registry.py",
+        "tests/unit/test_projection_rehearsal.py",
+        "tests/unit/test_snapshot_streaming.py",
+        "tests/unit/test_validation_core.py",
+        "tests/unit/test_validation_coverage.py",
+        "tests/unit/test_verified_capture.py",
+        "tools/validate_plan.py",
+        "tools/verify_source_replica.sh"
+      ],
+      "interfaces": [
+        "focus.validation.plan.validate and validate_stored",
+        "validate_final_artifact, validate_artifact, publication_capability and persist_receipt",
+        "focus.cli validate --candidate --all-required and tools/validate_plan.py",
+        "Snapshots.get_scoped and Sources.read_datasets(on_verified=...)",
+        "Validation migration v6"
+      ],
+      "case_results": [
+        {
+          "case": "A26",
+          "expected": "Keep the incoming edge for in-progress work. Refuse early continuation, dropped predecessors and restarting from full duration.",
+          "observed": "V2 reported PRECEDENCE_VIOLATION and PREDECESSOR_UNRESOLVED. V1 detected the extra work.",
+          "evidence": "evidence/18/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A38",
+          "expected": "Reject the ninth distinct person from ten eligible people at 85% utilization.",
+          "observed": "The isolated crew substitution preserved time, qualifications and duty. V8 still reported ACTIVATION_CAP. [Search rejection tests](../../tests/integration/test_path_rejection.py) cover rollback.",
+          "evidence": "evidence/18/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A47",
+          "expected": "Require every applicable check independently. Block missing evidence and prove each failure can stop publication.",
+          "observed": "All 49 cases blocked. Missing incumbent evidence alone produced one required skip with zero violations. A failed snapshot digest stopped all other checks.",
+          "evidence": "evidence/18/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A48",
+          "expected": "Reject changes to crew, root edge, zone, station or load, offset and source hash on both byte paths.",
+          "observed": "All six were detected after serialization and on altered copies of staged bytes. Original bytes and heads were unchanged. Signing and finalization are stage 19.",
+          "evidence": "evidence/18/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A64",
+          "expected": "Reject a virtual support worker in an executable plan even when its synthetic flag is false.",
+          "observed": "A real forecast support assignment supplied the virtual identity. V5 found SYNTHETIC_IN_EXECUTABLE from the source. [Pool tests](../../tests/unit/test_validation_core.py) also cover a spoofed cap.",
+          "evidence": "evidence/18/REPORT.md",
+          "pass": true
+        }
+      ],
+      "commands": [
+        {
+          "cmd": "python -m pytest -q tests/integration/test_validator_mutations.py tests/unit/test_validation_coverage.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.18.replay --out \"$(mktemp -d)/trial\"",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.18.fleet.verify",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short tests/integration/test_candidate_decode.py tests/integration/test_validation_*.py tests/integration/test_path_rejection.py tests/unit/test_validation_core.py tests/unit/test_plan_projection.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short tests/integration/test_migration_plan.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short tests/integration/test_scale.py",
+          "exit": 0
+        },
+        {
+          "cmd": "bash tools/rehearse_sql.sh 1 > /tmp/s18-sql.json",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.04.rehearse --aircraft 1 > /tmp/s18-file.json",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.04.compare_rehearsals /tmp/s18-file.json /tmp/s18-sql.json",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short tests/unit/test_verified_capture.py tests/unit/test_projection_rehearsal.py tests/unit/test_acquisition.py tests/unit/test_snapshot_streaming.py tests/unit/test_snapshot_store.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/check_imports.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m tools.schema_tool generate --check --strict",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m ruff check .",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m ruff format --check focus tests tools/validate_plan.py evidence/18",
+          "exit": 0
+        }
+      ],
+      "evidence": [
+        "evidence/18/HANDOFF.md",
+        "evidence/18/REPORT.md",
+        "evidence/18/again.json",
+        "evidence/18/corpus.json",
+        "evidence/18/cut.json",
+        "evidence/18/fleet/README.md",
+        "evidence/18/fleet/contingency.json",
+        "evidence/18/fleet/contingency_repeat.json",
+        "evidence/18/fleet/inspector.json",
+        "evidence/18/fleet/inspector_repeat.json",
+        "evidence/18/fleet/mechanic.json",
+        "evidence/18/fleet/mechanic_repeat.json",
+        "evidence/18/fleet/verify.py",
+        "evidence/18/parity.json",
+        "evidence/18/readback.json",
+        "evidence/18/replay.py",
+        "evidence/18/run.json",
+        "evidence/18/scale/README.md",
+        "evidence/18/scale/bench.py",
+        "evidence/18/scale/scale_100.json",
+        "evidence/18/scale/scale_150.json",
+        "evidence/18/scale/scale_51.json",
+        "evidence/18/sql-1.json",
+        "evidence/18/valid.json",
+        "evidence/18/volume/README.md",
+        "evidence/18/volume/Storage.md",
+        "evidence/18/volume/bench.py",
+        "evidence/18/volume/volume.json"
+      ],
+      "remaining_gaps": [
+        "Stage 19 publication, signing and dispatch. Two incumbent mutations use a file fixture pending a signed prior SQL plan.",
+        "Upper workload exceeds the v1 raw byte limit. No 375,000-job timing through authorized display or live data.",
+        "Inspection-only carryover and constrained tools still require explicit source evidence."
+      ]
     },
     "19": {
       "title": "Publication, acceptance, frozen goals, read model and dispatch",

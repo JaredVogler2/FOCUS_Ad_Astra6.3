@@ -1,0 +1,489 @@
+{
+  "batch_rows": 10000,
+  "compact": true,
+  "end_to_end_seconds": null,
+  "generate_and_hash_us": 773442,
+  "permissions": {
+    "direct_grants": 977,
+    "probe_users_after_rollback": 0,
+    "profiles": {
+      "focus_app_command": {
+        "allowed": 3,
+        "denied": 1125
+      },
+      "focus_app_reader": {
+        "allowed": 229,
+        "denied": 899
+      },
+      "focus_evaluator": {
+        "allowed": 258,
+        "denied": 870
+      },
+      "focus_gridiron_worker": {
+        "allowed": 106,
+        "denied": 1022
+      },
+      "focus_observation_producer": {
+        "allowed": 50,
+        "denied": 1078
+      },
+      "focus_outbox_dispatcher": {
+        "allowed": 3,
+        "denied": 1125
+      },
+      "focus_pipeline_worker": {
+        "allowed": 256,
+        "denied": 872
+      },
+      "focus_rate_loader": {
+        "allowed": 34,
+        "denied": 1094
+      },
+      "focus_retention": {
+        "allowed": 15,
+        "denied": 1113
+      },
+      "focus_signer": {
+        "allowed": 91,
+        "denied": 1037
+      },
+      "focus_source_worker": {
+        "allowed": 190,
+        "denied": 938
+      },
+      "focus_stager": {
+        "allowed": 62,
+        "denied": 1066
+      },
+      "web": {
+        "allowed": 231,
+        "denied": 897
+      }
+    },
+    "role_count": 12,
+    "signer_policy_gaps": {},
+    "web_denials": {
+      "focus.usp_AcceptPlan": 229,
+      "focus.usp_FinalizePlanAcceptance": 229
+    }
+  },
+  "pymssql": "2.4.7",
+  "python": "3.12.14",
+  "python_peak_rss_kib": 92056,
+  "role": "focus_source_worker",
+  "rollback_us": 1986137,
+  "rows_after_rollback": 0,
+  "schedule_produced": false,
+  "schema": "5bc83cf69b5160685a1545615daadd2d038e30b43254b274a267483a4e4dd8b1",
+  "scope": "synthetic SQL projections",
+  "snapshot_id": "SNP-a83b4e7845eb5f1035a7e75ab1da9e3c4aa141a5a60f1c29facdb3aaff4e8db8",
+  "spec": {
+    "aircraft": 1,
+    "baseline_per_line": 4500,
+    "experiment": "stage04.projections.v1",
+    "open_rework_per_line": 900,
+    "part_holds_per_line": 1080,
+    "policy": "POL-634ab2085b8a6b9d0789d415608a3f44411ac2102d6d4aadcb9b70cb51dec39b",
+    "rework_per_line": 3000,
+    "seed": 2601027,
+    "synthetic": true,
+    "template_edges_per_line": 22000
+  },
+  "sql_server": "16.0.4335.5",
+  "storage_profile": {
+    "generate_and_write": {
+      "database_log_used_bytes_after": 858226688,
+      "database_log_used_bytes_before": 657387520,
+      "files": {
+        "LOG_2": {
+          "growth_bytes": 201326592,
+          "read_bytes": 12288,
+          "read_stall_ms": 1,
+          "reads": 3,
+          "size_bytes_after": 880803840,
+          "write_stall_ms": 1470,
+          "writes": 2638,
+          "written_bytes": 159723520
+        },
+        "ROWS_1": {
+          "growth_bytes": 67108864,
+          "read_bytes": 22904832,
+          "read_stall_ms": 32,
+          "reads": 405,
+          "size_bytes_after": 478150656,
+          "write_stall_ms": 31,
+          "writes": 12,
+          "written_bytes": 5259264
+        }
+      },
+      "transaction_log_bytes_after": 117375784,
+      "transaction_log_bytes_before": 2592,
+      "wait_ms": {
+        "MEMORY_ALLOCATION_EXT": 675,
+        "PREEMPTIVE_OS_FILEOPS": 1,
+        "PREEMPTIVE_OS_FLUSHFILEBUFFERS": 14,
+        "PREEMPTIVE_OS_GETDISKFREESPACE": 1,
+        "PREEMPTIVE_OS_WRITEFILEGATHER": 61,
+        "SOS_SCHEDULER_YIELD": 59,
+        "WAIT_ON_SYNC_STATISTICS_REFRESH": 144,
+        "WRITELOG": 4
+      },
+      "worker": {
+        "cpu_ms": 6942,
+        "logical_reads": 1353893,
+        "reads": 2820,
+        "writes": 25054
+      }
+    },
+    "header": {
+      "database_log_used_bytes_after": 657387520,
+      "database_log_used_bytes_before": 657358848,
+      "files": {
+        "LOG_2": {
+          "growth_bytes": 0,
+          "read_bytes": 0,
+          "read_stall_ms": 0,
+          "reads": 0,
+          "size_bytes_after": 679477248,
+          "write_stall_ms": 0,
+          "writes": 1,
+          "written_bytes": 8192
+        },
+        "ROWS_1": {
+          "growth_bytes": 0,
+          "read_bytes": 0,
+          "read_stall_ms": 0,
+          "reads": 0,
+          "size_bytes_after": 411041792,
+          "write_stall_ms": 0,
+          "writes": 0,
+          "written_bytes": 0
+        }
+      },
+      "transaction_log_bytes_after": 2592,
+      "transaction_log_bytes_before": 1512,
+      "wait_ms": {
+        "MEMORY_ALLOCATION_EXT": 1
+      },
+      "worker": {
+        "cpu_ms": 6,
+        "logical_reads": 579,
+        "reads": 0,
+        "writes": 1
+      }
+    },
+    "read_verify": {
+      "database_log_used_bytes_after": 858296320,
+      "database_log_used_bytes_before": 858226688,
+      "files": {
+        "LOG_2": {
+          "growth_bytes": 0,
+          "read_bytes": 0,
+          "read_stall_ms": 0,
+          "reads": 0,
+          "size_bytes_after": 880803840,
+          "write_stall_ms": 5,
+          "writes": 6,
+          "written_bytes": 69632
+        },
+        "ROWS_1": {
+          "growth_bytes": 0,
+          "read_bytes": 0,
+          "read_stall_ms": 0,
+          "reads": 0,
+          "size_bytes_after": 478150656,
+          "write_stall_ms": 0,
+          "writes": 0,
+          "written_bytes": 0
+        }
+      },
+      "transaction_log_bytes_after": 117375784,
+      "transaction_log_bytes_before": 117375784,
+      "wait_ms": {
+        "CXCONSUMER": 10,
+        "CXPACKET": 1399,
+        "CXSYNC_PORT": 137,
+        "LATCH_SH": 1,
+        "MEMORY_ALLOCATION_EXT": 10,
+        "PREEMPTIVE_OS_FILEOPS": 0,
+        "PREEMPTIVE_OS_FLUSHFILEBUFFERS": 4,
+        "PREEMPTIVE_OS_GETDISKFREESPACE": 0,
+        "PREEMPTIVE_OS_WRITEFILEGATHER": 0,
+        "RESERVED_MEMORY_ALLOCATION_EXT": 223,
+        "SLEEP_TASK": 178,
+        "SOS_SCHEDULER_YIELD": 7,
+        "WAIT_ON_SYNC_STATISTICS_REFRESH": 212,
+        "WRITELOG": 5
+      },
+      "worker": {
+        "cpu_ms": 789,
+        "logical_reads": 6321,
+        "reads": 0,
+        "writes": 6
+      }
+    },
+    "rollback": {
+      "database_log_used_bytes_after": 857169920,
+      "database_log_used_bytes_before": 858296320,
+      "files": {
+        "LOG_2": {
+          "growth_bytes": 0,
+          "read_bytes": 130416640,
+          "read_stall_ms": 1549,
+          "reads": 1990,
+          "size_bytes_after": 880803840,
+          "write_stall_ms": 134,
+          "writes": 238,
+          "written_bytes": 14622720
+        },
+        "ROWS_1": {
+          "growth_bytes": 0,
+          "read_bytes": 0,
+          "read_stall_ms": 0,
+          "reads": 0,
+          "size_bytes_after": 478150656,
+          "write_stall_ms": 10,
+          "writes": 6,
+          "written_bytes": 2949120
+        }
+      },
+      "transaction_log_bytes_after": 0,
+      "transaction_log_bytes_before": 117375784,
+      "wait_ms": {
+        "CXCONSUMER": 0,
+        "CXPACKET": 0,
+        "CXSYNC_PORT": 0,
+        "IO_COMPLETION": 47,
+        "LATCH_SH": 0,
+        "MEMORY_ALLOCATION_EXT": 300,
+        "PREEMPTIVE_OS_FILEOPS": 0,
+        "PREEMPTIVE_OS_FLUSHFILEBUFFERS": 0,
+        "PREEMPTIVE_OS_GETDISKFREESPACE": 0,
+        "PREEMPTIVE_OS_WRITEFILEGATHER": 0,
+        "RESERVED_MEMORY_ALLOCATION_EXT": 0,
+        "SLEEP_TASK": 0,
+        "SOS_SCHEDULER_YIELD": 0,
+        "WAIT_ON_SYNC_STATISTICS_REFRESH": 0,
+        "WRITELOG": 0
+      },
+      "worker": {
+        "cpu_ms": 1374,
+        "logical_reads": 663305,
+        "reads": 15920,
+        "writes": 0
+      }
+    }
+  },
+  "storage_trial_us": 12130087,
+  "tables": {
+    "Aircraft": {
+      "batches": 1,
+      "bound_content_bytes": 222,
+      "columns": [
+        "SnapshotId",
+        "LineNumber",
+        "Site",
+        "Program",
+        "SourceRows",
+        "DuplicateSourceRows",
+        "CensusJobs",
+        "AdmittedOpenJobs",
+        "VerifiedCompleteJobs",
+        "BlockedJobs",
+        "QuarantinedJobs",
+        "ExcludedJobs",
+        "ExecutableOnlyJobs",
+        "ConditionalJobs",
+        "StatusCountsJson",
+        "ScopeAdmission",
+        "CalendarStatus",
+        "CalendarHoles",
+        "CalendarConflictDays",
+        "DueState",
+        "DueUnknownReason"
+      ],
+      "compact": false,
+      "db_calls_us": 13770,
+      "digest": "4df1f0edb5d7d873a57102ff88480b7d5ac1933e385f50076232c71de6c8f2a2",
+      "json_bytes": 222,
+      "read_verify_us": 4585,
+      "rows": 1,
+      "verified_rows": 1,
+      "write_us": 14045
+    },
+    "Edge": {
+      "batches": 4,
+      "bound_content_bytes": 5826486,
+      "columns": [
+        "SnapshotId",
+        "EdgeId",
+        "FromNodeId",
+        "ToNodeId",
+        "FromJobId",
+        "ToJobId",
+        "LineNumber",
+        "EdgeType",
+        "LagMinutes",
+        "IsHard",
+        "Basis",
+        "RawRelationshipType",
+        "RawIsHard",
+        "EvidenceRefsJson"
+      ],
+      "compact": true,
+      "db_calls_us": 4387856,
+      "digest": "df74e7e6697c4b57573355739c20bd57c10c3e12d28e41bfb0d30f176476f929",
+      "json_bytes": 12643684,
+      "read_verify_us": 1428605,
+      "rows": 29920,
+      "verified_rows": 29920,
+      "write_us": 4868050
+    },
+    "Job": {
+      "batches": 1,
+      "bound_content_bytes": 1061173,
+      "columns": [
+        "SnapshotId",
+        "JobId",
+        "Site",
+        "Program",
+        "LineNumber",
+        "Soi",
+        "SourceStatus",
+        "StatusClass",
+        "Team",
+        "IsRework",
+        "ReworkClass",
+        "ParentSoi",
+        "RootSoi",
+        "ActualCompleteUtc",
+        "CrewDemand",
+        "FinalQaRequired",
+        "InProcessQaRequired",
+        "StartPhaseId",
+        "FinishPhaseId",
+        "Disposition",
+        "ExecutableEligible",
+        "ExecutableOnlyReasonsJson",
+        "ConditionalReasonsJson",
+        "SourceEvidenceRef"
+      ],
+      "compact": true,
+      "db_calls_us": 1495635,
+      "digest": "bbda7eb95d99c64c9c1e5354486056e842f84237ca319392ef199b7f14580d2d",
+      "json_bytes": 3008491,
+      "read_verify_us": 274775,
+      "rows": 7500,
+      "verified_rows": 7500,
+      "write_us": 1666382
+    },
+    "PartShortage": {
+      "batches": 1,
+      "bound_content_bytes": 119969,
+      "columns": [
+        "SnapshotId",
+        "RecordId",
+        "LineNumber",
+        "ScopeJobCount",
+        "UsedOnSoi",
+        "UsedOnJobId",
+        "RootJobId",
+        "ShortageStatus",
+        "EtaUtc",
+        "ReleaseMilestoneId",
+        "ReasonCodesJson",
+        "SourceEvidenceRef"
+      ],
+      "compact": true,
+      "db_calls_us": 132526,
+      "digest": "207007bd83da8d0a1aff4d1d7904b23da73f44d2e8cbeb4313057633b0cf14c1",
+      "json_bytes": 352081,
+      "read_verify_us": 44185,
+      "rows": 1080,
+      "verified_rows": 1080,
+      "write_us": 147664
+    },
+    "Phase": {
+      "batches": 2,
+      "bound_content_bytes": 1269776,
+      "columns": [
+        "SnapshotId",
+        "PhaseId",
+        "JobId",
+        "LineNumber",
+        "PhaseKind",
+        "Ordinal",
+        "SequenceInJob",
+        "IsParallelBranch",
+        "ElapsedMinutes",
+        "StandardPersonMinutes",
+        "ParentElapsedMinutes",
+        "CrewDemand",
+        "RoleCode",
+        "DemandTeam",
+        "Status",
+        "Label"
+      ],
+      "compact": true,
+      "db_calls_us": 1858596,
+      "digest": "da05c0c8ec44eb8012a12d73371e5eaba494d04368683192c97b275ddc5db82c",
+      "json_bytes": 3030537,
+      "read_verify_us": 349781,
+      "rows": 13440,
+      "verified_rows": 13440,
+      "write_us": 2015303
+    },
+    "ReleaseMilestone": {
+      "batches": 1,
+      "bound_content_bytes": 109645,
+      "columns": [
+        "SnapshotId",
+        "MilestoneId",
+        "NativeKey",
+        "Kind",
+        "LineNumber",
+        "Label",
+        "ReleaseStatus",
+        "FloorPrecision",
+        "ForecastFloorUtc",
+        "SourceRecordId",
+        "ScopeJobIdsJson",
+        "ReasonCodesJson",
+        "EvidenceRefsJson"
+      ],
+      "compact": true,
+      "db_calls_us": 137946,
+      "digest": "6d1309afae69d063a91cf7656654f1b8c8fda80d637ffa15ec58f0e624da6e26",
+      "json_bytes": 331561,
+      "read_verify_us": 35595,
+      "rows": 1080,
+      "verified_rows": 1080,
+      "write_us": 152507
+    },
+    "ReworkLink": {
+      "batches": 1,
+      "bound_content_bytes": 286415,
+      "columns": [
+        "SnapshotId",
+        "ChildJobId",
+        "LineNumber",
+        "ChildSoi",
+        "RootSoi",
+        "ParentSoi",
+        "RootJobId",
+        "ReworkClass",
+        "ChildSourceStatus",
+        "LinkStatus",
+        "InjectionBasis"
+      ],
+      "compact": true,
+      "db_calls_us": 192308,
+      "digest": "bada828f9e1465dd68b88e450cf2244b27ddc0170068bbab24c5c004af1fbd2c",
+      "json_bytes": 706801,
+      "read_verify_us": 77085,
+      "rows": 3000,
+      "verified_rows": 3000,
+      "write_us": 219115
+    }
+  }
+}

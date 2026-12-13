@@ -22,11 +22,11 @@ _BASELINE = "0001_baseline.sql"
 _BASELINE_SCHEMA = "281d3f8f382113a202b88a1409f2de34842c2c32789ef589c9b4ed7e4c448bf1"
 _BASELINE_ROLES = "e7ed2e78b9d7caa36566463f3d882ff09be815d984d093b401ed3dc1541c5075"
 _COMMITMENT_ROLES = "5a57ad0fab58adefdcd6dc3e5f81a4cb285f2e218eddab5cd89a279905137edd"
-_UPGRADES = ("2", "3", "4", "5")
+_UPGRADES = ("2", "3", "4", "5", "6")
 _ORIGIN_NOTE = b" NULL when the previous duty''s location is unknown (travel.unknown_origin_minutes)."
 _ORIGIN_REQUIRED = b"(FromLine IS NOT NULL AND ToLine IS NOT NULL AND FromLine <> ToLine)"
 _ORIGIN_OPTIONAL = b"(ToLine IS NOT NULL AND (FromLine IS NULL OR FromLine <> ToLine))"
-# Reverse only reviewed v4 and v5 differences for the signed v1 script.
+# Reverse only reviewed v4 through v6 differences for the signed v1 script.
 _BASELINE_REVERSE = {
     "07_focus_snapshot_economics": (
         (
@@ -38,6 +38,14 @@ _BASELINE_REVERSE = {
         (
             b"Deferred phases - every phase the plan leaves unplaced, whatever the deferral reason (comparator key deferred_phases). Order 6.",
             b"Jobs left unplaced for lack of capacity. Order 6.",
+        ),
+        (
+            b"Stable violation code, e.g. PERSON_OVERLAP, ACTIVATION_CAP, or on a DISPATCH receipt CERT_EXPIRES_DURING_WORK.",
+            b"Stable violation code, e.g. PERSON_OVERLAP, CERT_EXPIRES_DURING_WORK, ACTIVATION_CAP_EXCEEDED.",
+        ),
+        (
+            b"VAL-<sha256(candidate|kind|content sha|validator version[|stage id for READBACK][|assignment id|current source run id for DISPATCH])>.",
+            b"VAL-<sha256(candidate|kind|content sha|validator version)>.",
         ),
     ),
     "09_focus_publication": (

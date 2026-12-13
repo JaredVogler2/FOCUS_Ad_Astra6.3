@@ -1,0 +1,3 @@
+EXEC sys.sp_updateextendedproperty @name = N'MS_Description', @value = N'VAL-<sha256(candidate|kind|content sha|validator version[|stage id for READBACK][|assignment id|current source run id for DISPATCH])>.', @level0type = N'SCHEMA', @level0name = N'focus', @level1type = N'TABLE', @level1name = N'ValidationReceipt', @level2type = N'COLUMN', @level2name = N'ValidationId';
+EXEC sys.sp_updateextendedproperty @name = N'MS_Description', @value = N'Stable violation code, e.g. PERSON_OVERLAP, ACTIVATION_CAP, or on a DISPATCH receipt CERT_EXPIRES_DURING_WORK.', @level0type = N'SCHEMA', @level0name = N'focus', @level1type = N'TABLE', @level1name = N'ValidationViolation', @level2type = N'COLUMN', @level2name = N'Code';
+GO

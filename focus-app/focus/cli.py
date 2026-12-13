@@ -19,6 +19,7 @@ COMMANDS: dict[str, str] = {
     "duration-stats": "focus.data.duration_cli:duration_stats",
     "snapshot-graph": "focus.data.graph_cli:snapshot_graph",
     "eligibility": "focus.data.eligibility_cli:eligibility",
+    "validate": "focus.validation.stored:command",
     "schedule": "focus.engine.schedule_cli:schedule",
     "acquire": "focus.data.acquire_cli:acquire",
     "benchmark": "focus.engine.benchmark:benchmark",

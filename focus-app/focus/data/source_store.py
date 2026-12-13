@@ -8,7 +8,7 @@ the source head. Reading a run header never transfers the compressed captures.
 from __future__ import annotations
 
 from base64 import b64decode, b64encode
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from decimal import Decimal
@@ -43,6 +43,9 @@ class StoredDataset:
     rows_gz: bytes | None
     receipt: bytes
     source_max_load_utc: datetime | None
+
+    def verified_bytes(self, max_bytes: int) -> bytes:
+        return _verify(self.dataset, self.rows_gz, max_bytes)
 
 
 @dataclass(frozen=True, slots=True)
@@ -105,7 +108,11 @@ class SourceRunRepository(Protocol):
     def read_run(self, run_id: str) -> SourceRun: ...
     def read_evidence(self, run_id: str) -> RunEvidence: ...
     def read_datasets(
-        self, run_id: str, *, names: frozenset[str] | None = None
+        self,
+        run_id: str,
+        *,
+        names: frozenset[str] | None = None,
+        on_verified: Callable[[StoredDataset, bytes], None] | None = None,
     ) -> list[StoredDataset]: ...
     def read_gaps(self, run_id: str) -> list[ReadinessGap]: ...
 
@@ -159,13 +166,13 @@ def _document(data: bytes) -> dict[str, Any]:
     return doc
 
 
-def _verify(ds: SourceDataset, rows_gz: bytes | None, max_bytes: int) -> None:
+def _verify(ds: SourceDataset, rows_gz: bytes | None, max_bytes: int) -> bytes:
     if ds.rows_captured == 0:
         if rows_gz is not None:
             raise SqlError("DATASET_READBACK_INVALID")
         if ds.content_sha != sha256(b"").hexdigest():
             raise SqlError("DATASET_HASH_MISMATCH")
-        return
+        return b""
     if not rows_gz:
         raise SqlError("DATASET_READBACK_INVALID")
     try:
@@ -176,6 +183,7 @@ def _verify(ds: SourceDataset, rows_gz: bytes | None, max_bytes: int) -> None:
         raise SqlError("DATASET_READBACK_INVALID") from None
     if data.count(b"\n") != ds.rows_captured or not data.endswith(b"\n"):
         raise SqlError("DATASET_READBACK_INVALID")
+    return data
 
 
 def _check_resume(prior: SourceDataset, current: SourceDataset) -> None:
@@ -684,7 +692,18 @@ class Sources:
             raise SqlError("MANIFEST_HASH_MISMATCH")
         return evidence
 
-    def read_datasets(self, run_id: str, *, names: frozenset[str] | None = None) -> list[StoredDataset]:
+    def read_datasets(
+        self,
+        run_id: str,
+        *,
+        names: frozenset[str] | None = None,
+        on_verified: Callable[[StoredDataset, bytes], None] | None = None,
+    ) -> list[StoredDataset]:
+        """Verify all stored captures, optionally parsing each while its bytes are available.
+
+        The callback runs outside the SQL transaction. It must not retain the inflated
+        bytes or publish a partial result if a later capture fails verification.
+        """
         require_id(run_id, "RUN")
         result = []
         if names is not None:
@@ -735,7 +754,10 @@ class Sources:
         for item in result:
             if item.dataset.run_id != run_id:
                 raise SqlError("DATASET_FOREIGN_RUN")
-            _verify(item.dataset, item.rows_gz, self.max_dataset_bytes)
+            raw = item.verified_bytes(self.max_dataset_bytes)
+            if on_verified is not None:
+                on_verified(item, raw)
+            del raw
         return result
 
     def read_gaps(self, run_id: str) -> list[ReadinessGap]:

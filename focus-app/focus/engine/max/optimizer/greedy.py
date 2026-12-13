@@ -6,6 +6,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from heapq import heappop, heappush
 
+from focus.contracts.planning import CommitmentResult
 from focus.contracts.services import Segments
 from focus.data.graph import SIDES, Side, edge_floors
 from focus.engine.ledger import DutyLedger
@@ -26,19 +27,6 @@ class DefendedTask:
     crew: tuple[str, ...]
     day_offset: int
     safety_reason: str | None = None
-
-
-@dataclass(frozen=True, slots=True)
-class CommitmentResult:
-    phase: str
-    job: str
-    incumbent_assignment_id: str
-    day_offset: int
-    outcome: str
-    attempt1: str
-    attempt2: str
-    reason: str
-    new_assignment_id: str | None
 
 
 @dataclass(frozen=True, slots=True)
