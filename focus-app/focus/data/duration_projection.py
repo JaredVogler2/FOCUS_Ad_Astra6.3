@@ -103,7 +103,7 @@ def _statistics(snapshot):
         )
 
 
-def duration_job_columns(snapshot):
+def _duration_job_columns_rows(snapshot, ids=None):
     """Return only stage 09 columns. The full job row awaits phases and dispositions."""
     facts = snapshot.sections["durations"]
     census = snapshot.census
@@ -114,8 +114,8 @@ def duration_job_columns(snapshot):
         if phase.kind == "WORK":
             work[phase.job] += phase.standard_person_minutes
     sid = snapshot.id
-    result = {}
-    for job, item in census.by_id.items():
+    for job in census.by_id if ids is None else ids:
+        item = census.by_id[job]
         key = item.key.line, item.key.native_id
         flow = facts.flow.get(key)
         progress = facts.progress.get(key)
@@ -136,25 +136,38 @@ def duration_job_columns(snapshot):
             raise SqlError(_KEY_ERROR)
         if available and available.policy_id != snapshot.policy_id:
             raise SqlError(_KEY_ERROR)
-        result[sid, job] = {
-            "PerformedElapsedMinutes": performed if performed is not None and performed >= 0 else None,
-            "RemainingElapsedMinutes": remaining if remaining is not None and remaining > 0 else None,
-            "CriticalFlowMinutes": flow.critical_flow_minutes if flow else None,
-            "TotalMechanics": total,
-            "PrimaryMechanicCount": flow.primary_mechanic_count if flow else None,
-            "AssistCount": flow.assist_count if flow else None,
-            "TotalLaborMinutes": flow.total_labor_minutes if flow else None,
-            "CrewDemand": crew,
-            "DurationBasis": available.basis if available else None,
-            "ScheduledElapsedMinutes": available.elapsed_minutes if available else None,
-            # P12-04: a QA carve-out may reduce production effort.
-            "StandardPersonMinutes": work.get(job, available.standard_person_minutes)
-            if available
-            else None,
-            "DurationStatisticId": available.statistic_id if available else None,
-            "DurationGroupLevel": available.group_level if available else None,
-        }
-    return result
+        yield (
+            (sid, job),
+            {
+                "PerformedElapsedMinutes": performed
+                if performed is not None and performed >= 0
+                else None,
+                "RemainingElapsedMinutes": remaining
+                if remaining is not None and remaining > 0
+                else None,
+                "CriticalFlowMinutes": flow.critical_flow_minutes if flow else None,
+                "TotalMechanics": total,
+                "PrimaryMechanicCount": flow.primary_mechanic_count if flow else None,
+                "AssistCount": flow.assist_count if flow else None,
+                "TotalLaborMinutes": flow.total_labor_minutes if flow else None,
+                "CrewDemand": crew,
+                "DurationBasis": available.basis if available else None,
+                "ScheduledElapsedMinutes": available.elapsed_minutes if available else None,
+                # P12-04: a QA carve-out may reduce production effort.
+                "StandardPersonMinutes": work.get(job, available.standard_person_minutes)
+                if available
+                else None,
+                "DurationStatisticId": available.statistic_id if available else None,
+                "DurationGroupLevel": available.group_level if available else None,
+            },
+        )
+
+
+def duration_job_columns(snapshot):
+    return dict(_duration_job_columns_rows(snapshot))
+
+
+duration_job_columns.iter_rows = _duration_job_columns_rows
 
 
 duration_job_columns.columns = (

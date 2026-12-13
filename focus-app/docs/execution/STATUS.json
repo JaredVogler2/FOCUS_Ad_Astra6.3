@@ -6806,10 +6806,15 @@
         "evidence/30/exact2/compare.py",
         "evidence/30/exact3/compare.py",
         "evidence/30/exact3/results.json",
+        "evidence/30/gzip/README.md",
+        "evidence/30/gzip/compare.py",
+        "evidence/30/gzip/results.json",
         "evidence/30/native/compare.py",
         "evidence/30/native/results.json",
         "evidence/30/production/50/python.failure.json",
         "evidence/30/production/50/python.failure.md",
+        "evidence/30/projections/compare.py",
+        "evidence/30/projections/results.json",
         "evidence/30/quality/README.md",
         "evidence/30/quality/compare.py",
         "evidence/30/quality/pair.json",
@@ -6858,22 +6863,29 @@
         "focus/data/dense_snapshot.py",
         "focus/data/digest_window.py",
         "focus/data/duration_cli.py",
+        "focus/data/duration_projection.py",
         "focus/data/eligibility_cli.py",
+        "focus/data/eligibility_projection.py",
         "focus/data/fixture_display.py",
+        "focus/data/fixture_gzip.py",
         "focus/data/fixture_pages.py",
         "focus/data/fixture_store.py",
         "focus/data/fullscale_fixture.py",
         "focus/data/graph_cli.py",
+        "focus/data/graph_projection.py",
         "focus/data/payloads.py",
         "focus/data/performance_obligations.py",
         "focus/data/phase_projection.py",
+        "focus/data/plan_store.py",
         "focus/data/projections.py",
         "focus/data/snapshot_builder.py",
         "focus/data/snapshot_store.py",
         "focus/data/source_values.py",
         "focus/data/sql.py",
         "focus/data/staging_snapshot.py",
+        "focus/data/work_projection.py",
         "focus/data/workforce_cli.py",
+        "focus/demo_bootstrap.py",
         "focus/engine/benchmark.py",
         "focus/engine/crew_selection.py",
         "focus/engine/ledger.py",
@@ -6942,9 +6954,11 @@
         "tests/integration/test_sim_api.py",
         "tests/integration/test_slot_optimizer_parity.py",
         "tests/integration/test_snapshot_sql_chunks.py",
+        "tests/native/__init__.py",
         "tests/native/test_codec.py",
         "tests/native/test_fallback.py",
         "tests/native/test_frames.py",
+        "tests/native/test_ledger.py",
         "tests/scoring_lab/full_tiny.py",
         "tests/scoring_lab/test_experiment_admission.py",
         "tests/scoring_lab/test_safety_evidence.py",
@@ -6958,9 +6972,11 @@
         "tests/unit/test_compact_capture.py",
         "tests/unit/test_crew_probe_reuse.py",
         "tests/unit/test_dense_fixture_pages.py",
+        "tests/unit/test_dense_projection_stream.py",
         "tests/unit/test_dense_snapshot.py",
         "tests/unit/test_exact_duty_insert.py",
         "tests/unit/test_exact_shortcuts.py",
+        "tests/unit/test_fixture_gzip.py",
         "tests/unit/test_floor_experiment.py",
         "tests/unit/test_fullscale_fixture.py",
         "tests/unit/test_identity_time_memo.py",
@@ -7112,6 +7128,27 @@
           "observed": "69 lab tests. 10 reduced aircraft, 9 shifts and 117 team results produced identical DB and facts hashes. No EX1 through EX6 claim.",
           "evidence": "evidence/30/scoring_lab/README.md",
           "pass": true
+        },
+        {
+          "case": "V3 streamed projections",
+          "expected": "Same checksums and lower memory",
+          "observed": "93,541 rows, 35 tables, 64.1% lower peak traced allocations",
+          "evidence": "evidence/30/projections/results.json",
+          "pass": true
+        },
+        {
+          "case": "Fixture gzip",
+          "expected": "Exact bounded readback",
+          "observed": "Eight byte-identical reads across four pairs",
+          "evidence": "evidence/30/gzip/results.json",
+          "pass": true
+        },
+        {
+          "case": "A146 Python control",
+          "expected": "No differences and two injected faults detected",
+          "observed": "1800 operations matched, 2 faults detected",
+          "evidence": "tests/native/test_ledger.py",
+          "pass": true
         }
       ],
       "commands": [
@@ -7230,18 +7267,40 @@
         {
           "cmd": "PYTHONPATH=. python evidence/30/snapshot50/check_frames.py /tmp/measure30/50 /tmp/sections30fifty.log",
           "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short tests/unit/{test_dense_projection_stream,test_fixture_gzip,test_dense_fixture_pages,test_ledger,test_ledger_properties}.py tests/native/test_ledger.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q -m sqlserver --tb=short tests/integration/test_snapshot_sql_chunks.py tests/integration/test_snapshot_projection_sql.py tests/integration/test_performance_obligations.py::test_obligations_sql (disposable SQL Server)",
+          "exit": 0
+        },
+        {
+          "cmd": "PYTHONHASHSEED=42 .venv/bin/python -B evidence/30/projections/compare.py",
+          "exit": 0
+        },
+        {
+          "cmd": "PYTHONHASHSEED=0 .venv/bin/python -B -m evidence.30.gzip.compare",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/check_imports.py",
+          "exit": 0
         }
       ],
       "evidence": [
         "evidence/30/REPORT.md",
         "evidence/30/exact/",
         "evidence/30/exact3/",
+        "evidence/30/gzip/",
         "evidence/30/native/",
         "evidence/30/pipeline-1/1/python.json",
         "evidence/30/production/1/",
         "evidence/30/production/5/",
         "evidence/30/production/50/",
         "evidence/30/projection/",
+        "evidence/30/projections/",
         "evidence/30/quality/",
         "evidence/30/reuse/",
         "evidence/30/rows/",

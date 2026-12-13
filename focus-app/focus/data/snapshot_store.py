@@ -18,7 +18,7 @@ from typing import TYPE_CHECKING, Any, Protocol
 
 from focus.codec import canonical_bytes, canonical_chunks, require_hashes, strict_loads
 from focus.contracts.runs import SourceRun
-from focus.data import dense_snapshot, projections
+from focus.data import dense_snapshot, fixture_gzip, projections
 from focus.data.fixture_store import FixtureStore
 from focus.data.payloads import Payload, decode_gzip
 from focus.data.plan_store import Plans, Projection
@@ -246,12 +246,14 @@ class Snapshots(Plans):
         if isinstance(store, FixtureStore):
             slot = "artifact:" + sid
             dense = seal.encoding is not None
-            transaction = (
-                store.transaction(slot, snapshot_pages=(rows, manifest))
-                if dense
-                else store.transaction(slot)
-            )
-            with transaction as state:
+            raw = snapshot.payload.raw
+            sidecar = len(raw) >= fixture_gzip.THRESHOLD
+            options = {}
+            if dense:
+                options["snapshot_pages"] = (rows, manifest)
+            if sidecar:
+                options["snapshot_payload"] = raw
+            with store.transaction(slot, **options) as state:
                 if state:
                     if (
                         state["scope"] != snapshot.scope
@@ -262,11 +264,9 @@ class Snapshots(Plans):
                     projections.verify_projections(rows, sid, manifest)
                     _verify_fixture(state, sid, manifest)
                 else:
-                    state.update(
-                        scope=snapshot.scope,
-                        fields=fields,
-                        gzip=b64encode(snapshot.payload.payload_gzip).decode("ascii"),
-                    )
+                    state.update(scope=snapshot.scope, fields=fields)
+                    if not sidecar:
+                        state["gzip"] = b64encode(snapshot.payload.payload_gzip).decode("ascii")
                     # Paged fixtures verify the actual temporary files before HEAD.
                     if not dense:
                         state["rows"] = projections.projection_fixture_rows(rows)
@@ -363,7 +363,7 @@ class Snapshots(Plans):
 
     def _fixture_raw(self, state: dict, digest: str) -> bytes:
         try:
-            return self._inflate(state, digest)
+            return self._inflate_snapshot(state, digest)
         except (KeyError, TypeError, ValueError):
             raise SqlError(_REBUILD) from None
 

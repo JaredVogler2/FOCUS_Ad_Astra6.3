@@ -50,7 +50,7 @@ def _rework_index(snapshot):
     return result
 
 
-def graph_job_columns(snapshot):
+def _graph_job_columns_rows(snapshot, ids=None):
     """Parent-chain root and sourced classification are independent of the NEO gate."""
     from focus.data.parts import root_index
 
@@ -58,27 +58,38 @@ def graph_job_columns(snapshot):
     census = snapshot.census
     roots = root_index(census.parent_of)
     sid = snapshot.id
-    result = {}
-    for ident, job in census.by_id.items():
+    for ident in census.by_id if ids is None else ids:
+        job = census.by_id[ident]
         root = roots[ident]
         link = links.get(ident)
-        result[sid, ident] = {
-            "RootSoi": census.by_id[root].key.native_id
-            if root is not None and job.ordinal is not None
-            else None,
-            "ReworkClass": link.rework_class if link else None,
-            "DefectOriginTeam": link.defect_origin_team if link else None,
-        }
-    return result
+        yield (
+            (sid, ident),
+            {
+                "RootSoi": census.by_id[root].key.native_id
+                if root is not None and job.ordinal is not None
+                else None,
+                "ReworkClass": link.rework_class if link else None,
+                "DefectOriginTeam": link.defect_origin_team if link else None,
+            },
+        )
+
+
+def graph_job_columns(snapshot):
+    return dict(_graph_job_columns_rows(snapshot))
+
+
+graph_job_columns.iter_rows = _graph_job_columns_rows
 
 
 graph_job_columns.columns = ("RootSoi", "ReworkClass", "DefectOriginTeam")
 graph_job_columns.requires = ("graph", "parts")
 
 
-def _links(snapshot):
+def _links(snapshot, *, ordered=False):
     refs = snapshot.sections["graph"].classification_refs
-    for child, link in projections.shared(snapshot, _rework_index).items():
+    links = projections.shared(snapshot, _rework_index)
+    for child in sorted(links) if ordered else links:
+        link = links[child]
         yield (
             (child,),
             {

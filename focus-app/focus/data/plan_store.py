@@ -14,6 +14,7 @@ from typing import Any, Protocol
 
 from focus.codec import canonical_bytes, content_sha256, decode_canonical, strict_loads
 from focus.contracts.planning import FrozenGoal, PublishedPlan, ValidationReceipt
+from focus.data import fixture_gzip
 from focus.data.fixture_store import FixtureStore
 from focus.data.payloads import Payload, decode_gzip, encode_payload
 from focus.data.sql import SqlCatalog, SqlError, _converter, bulk_insert
@@ -381,6 +382,12 @@ class Plans:
     def _inflate(self, row: Row, digest: str) -> bytes:
         return decode_gzip(b64decode(row["gzip"], validate=True), digest, max_bytes=self.limit)
 
+    def _inflate_snapshot(self, row: Row, digest: str) -> bytes:
+        # Candidate and publication records must never direct reads to a snapshot file.
+        if isinstance(self.store, FixtureStore) and fixture_gzip.TAG in row:
+            return self.store.read_snapshot_gzip(row, digest, self.limit)
+        return self._inflate(row, digest)
+
     def put_snapshot(self, scope: str, payload: Payload, fields: Row) -> str:
         counts = [
             fields.get(key)
@@ -451,6 +458,8 @@ class Plans:
                 return decode_gzip(row[0], row[1], max_bytes=self.limit)
         row = store.get("artifact:" + identity)
         _require(row.get("scope") == scope, error)
+        if snapshot:
+            return self._inflate_snapshot(row, identity[4:])
         return self._inflate(row, identity[4:])
 
     def read_snapshot(self, scope: str, snapshot_id: str) -> bytes:

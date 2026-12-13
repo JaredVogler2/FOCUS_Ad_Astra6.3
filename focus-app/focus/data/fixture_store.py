@@ -21,7 +21,7 @@ from time import monotonic, sleep
 from typing import Any
 
 from focus.codec import canonical_bytes, encode_plain, require_hashes, strict_loads
-from focus.data import fixture_pages
+from focus.data import fixture_gzip, fixture_pages
 from focus.data.connection import SqlError
 from focus.data.fixture_display import FixtureDisplay, save_display
 
@@ -280,6 +280,7 @@ def _load(folder: Path, scope: str) -> tuple[int, str | None, Document]:
         if summary is not None:
             original = {k: v for k, v in summary.items() if k != "projection"}
             _require(original == (_summary(scope, data["state"]) or {}))
+        fixture_gzip.reference(scope, data["state"])
         return version, digest, data["state"]
     except (KeyError, ValueError, FileNotFoundError):
         raise SqlError("FIXTURE_CORRUPT") from None
@@ -461,8 +462,15 @@ class FixtureStore(FixtureDisplay):
         except OSError:
             raise SqlError("REPOSITORY_UNAVAILABLE") from None
 
+    def read_snapshot_gzip(self, state: Document, digest: str, max_bytes: int) -> bytes:
+        """Call after checking the requested scope against this same artifact revision."""
+        slot = "artifact:SNP-" + digest
+        return fixture_gzip.read(self._folder(slot), slot, state, max_bytes)
+
     @contextmanager
-    def transaction(self, scope: str, *, snapshot_pages=None) -> Iterator[Document]:
+    def transaction(
+        self, scope: str, *, snapshot_pages=None, snapshot_payload: bytes | None = None
+    ) -> Iterator[Document]:
         """Serialize writers across processes. A body exception discards the working copy."""
         folder = self._folder(scope)
         try:
@@ -474,6 +482,8 @@ class FixtureStore(FixtureDisplay):
             try:
                 version, prior, state = _load(folder, scope)
                 before = encode_plain(state) if version else None
+                transport = fixture_gzip.reference(scope, state)
+                original_scope = state.get("scope")
                 state = fixture_pages.opened(folder, scope, state)
                 previous = (
                     state.get("rows")
@@ -491,13 +501,20 @@ class FixtureStore(FixtureDisplay):
                     # for updates, and avoid encoding a first insert twice.
                     if encode_plain(record) == before:
                         return
+                    if transport is not None and state.get("scope") != original_scope:
+                        raise SqlError("FIXTURE_INVALID_DATA")
+                    fixture_gzip.check_update(folder, scope, state, transport)
                     if previous is not None:
                         previous.check_bytes()
                     _save(folder, scope, version + 1, prior, state)
                 elif state:
                     # Publish a complete first generation. A missing HEAD inside
                     # an existing scope can then only indicate damage.
+                    if scope.startswith("artifact:SNP-") and fixture_gzip.TAG in state:
+                        raise SqlError("FIXTURE_INVALID_DATA")
                     with TemporaryDirectory(dir=self.path) as tmp:
+                        if snapshot_payload is not None:
+                            state = fixture_gzip.stage(Path(tmp), scope, state, snapshot_payload)
                         if snapshot_pages is not None:
                             state = fixture_pages.stage(Path(tmp), scope, state, *snapshot_pages)
                         _save(Path(tmp), scope, 1, None, state)

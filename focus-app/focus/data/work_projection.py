@@ -48,39 +48,52 @@ def census_aircraft(snapshot):
     return result
 
 
-def census_jobs(snapshot):
+def _census_jobs_rows(snapshot, ids=None):
     sid = snapshot.id
     dataset = snapshot.master_dataset_id
-    result = {}
-    for key, job in snapshot.census.jobs.items():
+    census = snapshot.census
+    if ids is None:
+        jobs = census.jobs.items()
+    else:
+        jobs = ((job.key, job) for job in map(census.by_id.__getitem__, ids))
+    for key, job in jobs:
         facts = snapshot.job_facts[job.job_id]
         if len(facts.ordinals) != job.row_count:
             raise ValueError("CENSUS_NOT_RECONCILED")
         unique = job.row_count == 1
-        result[(sid, job.job_id)] = {
-            "Site": key.site,
-            "Program": key.program,
-            "LineNumber": key.line,
-            "Soi": key.native_id,
-            "Revision": key.revision,
-            "Operation": key.operation,
-            "EffectiveFromDate": key.effective_from,
-            "EffectiveToDate": key.effective_to,
-            "Description": facts.description if unique else None,
-            "SourceStatus": job.status if unique else None,
-            "StatusClass": job.status_class.value if unique else "UNKNOWN",
-            "Team": job.team if unique else None,
-            "ControlStation": job.station if unique else None,
-            "MinorModel": job.model if unique else None,
-            "CustomerCode": job.customer if unique else None,
-            "ParentSoi": job.parent_soi if unique else None,
-            "IsRework": job.is_rework if unique else None,
-            "FirstAvailableUtc": facts.earliest if unique else None,
-            "ActualStartUtc": facts.actual_start if unique else None,
-            "ActualCompleteUtc": facts.actual_complete if unique else None,
-            "SourceEvidenceRef": dataset + "#" + ",".join(map(str, facts.ordinals)),
-        }
-    return result
+        yield (
+            (sid, job.job_id),
+            {
+                "Site": key.site,
+                "Program": key.program,
+                "LineNumber": key.line,
+                "Soi": key.native_id,
+                "Revision": key.revision,
+                "Operation": key.operation,
+                "EffectiveFromDate": key.effective_from,
+                "EffectiveToDate": key.effective_to,
+                "Description": facts.description if unique else None,
+                "SourceStatus": job.status if unique else None,
+                "StatusClass": job.status_class.value if unique else "UNKNOWN",
+                "Team": job.team if unique else None,
+                "ControlStation": job.station if unique else None,
+                "MinorModel": job.model if unique else None,
+                "CustomerCode": job.customer if unique else None,
+                "ParentSoi": job.parent_soi if unique else None,
+                "IsRework": job.is_rework if unique else None,
+                "FirstAvailableUtc": facts.earliest if unique else None,
+                "ActualStartUtc": facts.actual_start if unique else None,
+                "ActualCompleteUtc": facts.actual_complete if unique else None,
+                "SourceEvidenceRef": dataset + "#" + ",".join(map(str, facts.ordinals)),
+            },
+        )
+
+
+def census_jobs(snapshot):
+    return dict(_census_jobs_rows(snapshot))
+
+
+census_jobs.iter_rows = _census_jobs_rows
 
 
 # Declaring coverage lets the framework defer incomplete tables without building
@@ -161,27 +174,36 @@ aircraft_disposition_counts.columns = (
 )
 
 
-def job_dispositions(snapshot):
+def _job_dispositions_rows(snapshot, ids=None):
     """Keep flags separate from the winning disposition and retain every lower-priority reason."""
     book = snapshot.dispositions
     if book.keys() != snapshot.census.by_id.keys():
         raise SqlError("PROJECTION_KEY_MISMATCH")
     sid = snapshot.id
-    result = {}
-    for ident, state in book.items():
+    for ident in book if ids is None else ids:
+        state = book[ident]
         winning = book.reasons(ident, state)
         if not winning and state not in {"VERIFIED_COMPLETE", "ADMITTED"}:
             raise SqlError("PROJECTION_REASON_MISSING")
         executable_only = book.reasons(ident, "executable_only")
-        result[sid, ident] = {
-            "Disposition": state,
-            "FirstReasonCode": winning[0].partition(":")[0] if winning else None,
-            "ReasonsJson": canonical_bytes(book.reasons(ident)).decode(),
-            "ExecutableEligible": state == "ADMITTED" and not executable_only,
-            "ExecutableOnlyReasonsJson": canonical_bytes(executable_only).decode(),
-            "ConditionalReasonsJson": canonical_bytes(book.reasons(ident, "conditional")).decode(),
-        }
-    return result
+        yield (
+            (sid, ident),
+            {
+                "Disposition": state,
+                "FirstReasonCode": winning[0].partition(":")[0] if winning else None,
+                "ReasonsJson": canonical_bytes(book.reasons(ident)).decode(),
+                "ExecutableEligible": state == "ADMITTED" and not executable_only,
+                "ExecutableOnlyReasonsJson": canonical_bytes(executable_only).decode(),
+                "ConditionalReasonsJson": canonical_bytes(book.reasons(ident, "conditional")).decode(),
+            },
+        )
+
+
+def job_dispositions(snapshot):
+    return dict(_job_dispositions_rows(snapshot))
+
+
+job_dispositions.iter_rows = _job_dispositions_rows
 
 
 job_dispositions.columns = (

@@ -39,7 +39,9 @@ def _owned(folder: Path) -> bool:
         ):
             return False
         pattern = (
-            "writer" if entry.suffix == ".lock" else r"HEAD|[0-9a-f]{64}\.(?:json|headers|display|rows)"
+            "writer"
+            if entry.suffix == ".lock"
+            else r"HEAD|[0-9a-f]{64}\.(?:json|headers|display|rows|gz)"
         )
         if any(
             not _local(p) or not p.is_file() or not re.fullmatch(pattern, p.name)

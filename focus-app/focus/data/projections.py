@@ -7,14 +7,15 @@ owner losing a row or required value is an error, never a reason to hide a row.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from contextlib import closing, contextmanager, nullcontext
 from contextvars import ContextVar
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
 from decimal import Decimal
-from functools import cache
+from functools import cache, partial
 from hashlib import sha256
+from itertools import islice, zip_longest
 from operator import itemgetter
 from pathlib import Path
 from uuid import UUID
@@ -177,14 +178,24 @@ class _CompleteProvider:
     columns: tuple[str, ...]
     requires: tuple[str, ...]
 
-    def items(self, snapshot):
+    def items(self, snapshot, *, ordered=False):
         seen = set()
+        previous = None
         sid = snapshot.id
-        for suffix, values in self.records(snapshot):
+        records = self.records(snapshot, ordered=True) if ordered else self.records(snapshot)
+        for suffix, values in records:
             key = (sid, *suffix)
-            if key in seen:
-                raise SqlError("DUPLICATE_PROJECTION_KEY")
-            seen.add(key)
+            if ordered:
+                # The V3 providers traverse references in SQL key order.
+                if previous is not None and key <= previous:
+                    raise SqlError("DUPLICATE_PROJECTION_KEY")
+                previous = key
+            else:
+                # SnapshotId is constant, single-column IDs need no tuple.
+                identity = key[1] if len(key) == 2 else key
+                if identity in seen:
+                    raise SqlError("DUPLICATE_PROJECTION_KEY")
+                seen.add(identity)
             yield key, values
 
     def __call__(self, snapshot):
@@ -228,7 +239,107 @@ def _fields(table):
     return _catalog().bulk_columns(table)
 
 
-def _compose(writer, snapshot):
+@dataclass(frozen=True, slots=True)
+class _DenseRows(Sequence):
+    """Replay a sealed table without retaining its SQL row dictionaries.
+
+    SQL reads in provider order. The manifest and fixture pages request
+    primary-key order directly from the source. Both replay the same checks.
+    Only the admitted objects, key indexes and active rows need be live.
+    """
+
+    sid: str
+    size: int
+    read: Callable = field(repr=False)
+
+    def __len__(self):
+        return self.size
+
+    def __iter__(self):
+        return self.iter_rows(ordered=False)
+
+    def iter_rows(self, *, ordered):
+        count = 0
+        for count, row in enumerate(self.read(ordered=ordered), 1):
+            yield row
+        if count != self.size:
+            raise SqlError("PROJECTION_KEY_MISMATCH")
+
+    def __getitem__(self, key):
+        if isinstance(key, slice):
+            start, stop, step = key.indices(self.size)
+            if step < 0:
+                indices = range(start, stop, step)
+                if not indices:
+                    return []
+                return list(islice(self, indices[-1], start + 1, -step))[::-1]
+            return list(islice(self, start, stop, step))
+        index = range(self.size)[key]
+        return next(islice(self, index, None))
+
+
+def _dense_count(table, sections):
+    # These tables have a single source collection each, ASCII identifier
+    # keys (plus a numeric slot ordinal) and an ordered provider. Never opt
+    # a new table into streaming without checking its SQL key conversions.
+    match table:
+        case "focus.SnapshotEdge":
+            return len(sections["graph"].edges)
+        case "focus.SnapshotPhase":
+            return len(sections["phases"])
+        case "focus.SnapshotReworkLink":
+            return len(sections["graph"].rework_links)
+        case "focus.SnapshotJobRequirement":
+            return len(sections["qualifications"].requirements)
+        case "focus.SnapshotRoleDemand":
+            return sum(len(phase.role_demands) for phase in sections["phases"])
+    return None
+
+
+def _complete_rows(snapshot, keys, provider, provided, *, ordered=False):
+    sid = snapshot.id
+    for key, record in provider.items(snapshot, ordered=ordered):
+        if len(key) != len(keys) or key[0] != sid:
+            raise SqlError("INVALID_PROJECTION_KEY")
+        if record.keys() != provided:
+            raise SqlError("PROJECTION_COLUMN_MISMATCH")
+        row = dict(zip(keys, key, strict=True))
+        row.update({name: record[name] for name in provider.columns})
+        yield row
+
+
+def _job_rows(snapshot, keys, providers, order, *, ordered):
+    census = snapshot.census
+    if len(census.by_id) != len(census.jobs):
+        raise SqlError("PROJECTION_KEY_MISMATCH")
+    ids = []
+    for key, job in census.jobs.items():
+        by_id = census.by_id.get(job.job_id)
+        if job.key != key or (by_id is not job and by_id != job):
+            raise SqlError("PROJECTION_KEY_MISMATCH")
+        ids.append(job.job_id)
+    if ordered:
+        ids.sort()
+    # Each provider validates its own source coverage before its first row.
+    # Supplying the exact same ID sequence permits a lockstep checked join.
+    sid = snapshot.id
+    streams = [provider.iter_rows(snapshot, ids) for provider in providers]
+    expected = [set(provider.columns) for provider in providers]
+    for ident, *parts in zip_longest(ids, *streams):
+        if ident is None or None in parts:
+            raise SqlError("PROJECTION_KEY_MISMATCH")
+        key = (sid, ident)
+        row = dict(zip(keys, key, strict=True))
+        for (actual, record), provided in zip(parts, expected, strict=True):
+            if actual != key:
+                raise SqlError("PROJECTION_KEY_MISMATCH")
+            if record.keys() != provided:
+                raise SqlError("PROJECTION_COLUMN_MISMATCH")
+            row.update(record)
+        yield {name: row.get(name) for name in order}
+
+
+def _compose(writer, snapshot, *, dense=False):
     columns = _fields(writer.table)
     names = {c.name for c in columns}
     required = {c.name for c in columns if not c.nullable}
@@ -246,21 +357,26 @@ def _compose(writer, snapshot):
         return None
     sid = snapshot.id
     if len(providers) == 1 and isinstance(provider := providers[0], _CompleteProvider):
-        # S06 owns complete rows. Stream once, keeping only a duplicate-key set
-        # alongside the output rather than two additional copies of each row.
-        result = []
         provided = set(provider.columns)
         if provided != names - owned:
             raise SqlError("PROJECTION_COLUMN_CONFLICT")
-        for key, record in provider.items(snapshot):
-            if len(key) != len(writer.key_columns) or key[0] != sid:
-                raise SqlError("INVALID_PROJECTION_KEY")
-            if record.keys() != provided:
-                raise SqlError("PROJECTION_COLUMN_MISMATCH")
-            row = dict(zip(writer.key_columns, key, strict=True))
-            row.update({name: record[name] for name in provider.columns})
-            result.append(row)
-        return result
+        read = partial(_complete_rows, snapshot, writer.key_columns, provider, provided)
+        if dense and (count := _dense_count(writer.table, sections)) is not None:
+            return _DenseRows(sid, count, read)
+        return list(read())
+    if (
+        dense
+        and writer.table == "focus.SnapshotJob"
+        and all(hasattr(p, "iter_rows") for p in providers)
+    ):
+        for declaration in declarations:
+            provided = set(declaration)
+            if provided - names or provided & owned:
+                raise SqlError("PROJECTION_COLUMN_CONFLICT")
+            owned.update(provided)
+        order = tuple(c.name for c in columns)
+        read = partial(_job_rows, snapshot, writer.key_columns, tuple(providers), order)
+        return _DenseRows(sid, len(snapshot.census.jobs), read)
     rows = None
     for provider, declaration in zip(providers, declarations, strict=True):
         values = provider(snapshot)
@@ -295,10 +411,13 @@ def _compose(writer, snapshot):
 
 
 def projection_rows(snapshot, *, work_only=False):
+    from focus.data.dense_snapshot import SHARED_START
+
     if snapshot.namespace == "SCENARIO":
         return {}
     result = {}
     sections = getattr(snapshot, "sections", {})
+    dense = getattr(getattr(snapshot, "payload", None), "raw", b"").startswith(SHARED_START)
     with _scoped_writers():
         complete_work = register_work_projections(sections)
         if not work_only and "workforce" in sections:
@@ -324,7 +443,10 @@ def projection_rows(snapshot, *, work_only=False):
                 if table == "focus.SnapshotReworkLink" and "focus.SnapshotJob" not in result:
                     continue
                 writer = _writers().get(table)
-                if writer is not None and (records := _compose(writer, snapshot)) is not None:
+                if (
+                    writer is not None
+                    and (records := _compose(writer, snapshot, dense=dense)) is not None
+                ):
                     result[table] = records
             if complete_work and not set(S05_INSERT_ORDER) <= result.keys():
                 raise SqlError("PROJECTION_COLUMN_MISMATCH")
@@ -517,6 +639,12 @@ def _manifest_layout(table):
     return tuple(zip(names, conversions, strict=True)), source, typed, wire
 
 
+def _ordered_records(table, records):
+    if isinstance(records, _DenseRows):
+        return records.iter_rows(ordered=True)
+    return sorted(records, key=_manifest_layout(table)[1])
+
+
 def projection_manifest(rows):
     if rows.keys() - _keys().keys():
         raise SqlError("OBJECT_NOT_ALLOWLISTED")
@@ -527,13 +655,14 @@ def projection_manifest(rows):
         records = rows[table]
         digest = sha256()
         if records and snapshot_id is None:
-            snapshot_id = require_id(records[0]["SnapshotId"], "SNP")
-        columns, order_key, typed_key, wire = _manifest_layout(table)
+            sid = records.sid if isinstance(records, _DenseRows) else records[0]["SnapshotId"]
+            snapshot_id = require_id(sid, "SNP")
+        columns, _, typed_key, wire = _manifest_layout(table)
         allowed = _column_names(table)
         previous = None
         # Page order is itself part of the stored proof. Check it instead of
         # sorting and retaining the entire decoded table to calculate its hash.
-        ordered = records if paged else sorted(records, key=order_key)
+        ordered = records if paged else _ordered_records(table, records)
         for row in ordered:
             if not row.keys() <= allowed:
                 raise SqlError("COLUMN_NOT_ALLOWLISTED")

@@ -37,6 +37,14 @@ The [47-frame experiment](snapshot50/README.md) measured the entire 375,000-job 
 
 The [new quality checks](quality/README.md) matched the original admission facts and reduced function calls on a single dense aircraft. [Crew and slot search trials](exact3/results.json) matched decisions across alternating pairs on the same 7,500-job input. Median elapsed first decoder time moved from 0.865 to 0.570 seconds executable and from 3.861 to 3.068 seconds forecast. These are isolated decoder passes without economic redispatch, validation or publication.
 
+### Fixture memory and schedule controls
+
+[Three alternating pairs and a separate allocation pair](projections/results.json) used one synthetic 7,500-job cut forced into the shared format. Both paths hashed 93,541 rows in 35 tables identically. V3 now streams jobs, edges, phases, role demands, requirements and rework links. Other providers still retain rows. Peak additional traced Python allocations for composing and hashing fell from 77,445,853 to 27,799,036 bytes. Median elapsed times were 2.669 and 2.737 seconds. Insertion, replay, full process RSS and SQL timing are outside this comparison. Run `PYTHONHASHSEED=42 .venv/bin/python -B evidence/30/projections/compare.py` in a checkout containing commit `1968100`.
+
+[Fixture storage](gzip/README.md) streams gzip from 8 MiB up, authenticates compressed and raw bytes and verifies the temporary file before publishing the artifact directory. The prior inline representation remains readable. At 8,388,623 bytes, peak additional traced Python allocations fell 87% on write and 70% on read. Readers still return the full wire. Eight tests passed on disposable SQL Server 2022 covering storage, replay, projection readback and expected performance teams.
+
+The [ledger differential controls](../../tests/native/test_ledger.py) compare all duties, bookings, decisions and rejection details after four seeded sequences of 450 operations. The exhaustive and optimized Python implementations agreed on inserts, removals, swaps and slot searches. Deliberately losing a booking or changing a search reason failed the comparison. Native scheduling parity remains open.
+
 ### Performance coverage
 
 The dashboard now uses the accepted executable plan to identify teams with work due, including approved additions. Once the credit window closes, including approved overtime, a missing evaluation withholds official group results. Access checks include missing teams. Older fixture projections without overtime evidence use the scheduled end. A missing retained owner prevents superintendent attribution. Business units remain distinct from verified physical position and building history.

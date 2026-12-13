@@ -149,10 +149,11 @@ def _options(snapshot):
                 yield (ident, ordinal, position), {"CertId": catalog[code].id}
 
 
-def _jobs(snapshot):
+def _jobs(snapshot, *, ordered=False):
     from focus.data.qualifications import census_code
 
-    for req in snapshot.sections["qualifications"].requirements.values():
+    requirements = snapshot.sections["qualifications"].requirements.values()
+    for req in sorted(requirements, key=lambda r: r.job) if ordered else requirements:
         yield (
             (req.job,),
             {
@@ -235,12 +236,13 @@ def _crew_block(snapshot, job):
     return "CREW_DEMAND_UNAVAILABLE"
 
 
-def _slots(snapshot):
+def _slots(snapshot, *, ordered=False):
     from focus.data.qualifications import CensusState, bundle_id, census_code, inspector_groups
 
     facts = snapshot.sections["qualifications"]
     inspector_id = bundle_id("QA_POLICY", inspector_groups(facts.inspector))
-    for phase in snapshot.sections["phases"]:
+    phases = snapshot.sections["phases"]
+    for phase in sorted(phases, key=lambda p: p.id) if ordered else phases:
         req = facts.requirements[phase.job]
         for position, role in enumerate(phase.role_demands, 1):
             if role.role == "INSPECTOR" and role.count == 1:
@@ -287,8 +289,8 @@ def _slots(snapshot):
             )
 
 
-def _role_demands(snapshot):
-    for key, row, _ in _slots(snapshot):
+def _role_demands(snapshot, *, ordered=False):
+    for key, row, _ in _slots(snapshot, ordered=ordered):
         yield key, row
 
 

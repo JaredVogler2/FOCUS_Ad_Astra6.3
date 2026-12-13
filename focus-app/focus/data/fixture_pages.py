@@ -117,7 +117,7 @@ class SnapshotPages(Mapping):
 
 
 def stage(folder, slot, state, rows, manifest):
-    from focus.data.projections import _keys, _manifest_layout, _plain_row, _typed, _wire_columns
+    from focus.data.projections import _keys, _ordered_records, _plain_row, _typed, _wire_columns
     from focus.data.snapshot_store import _verify_fixture
 
     _require(slot.startswith("artifact:SNP-") and "rows" not in state)
@@ -127,9 +127,7 @@ def stage(folder, slot, state, rows, manifest):
 
     def ordered(name, records):
         columns = _wire_columns(name)
-        key = _manifest_layout(name)[1]
-        # One sorted list of references to the caller's records, not their copies.
-        for row in sorted(records, key=key):
+        for row in _ordered_records(name, records):
             yield _plain_row(_typed(name, row, sid), columns)
 
     tables = {k: list(_pages(folder, ordered(k, records))) for k, records in rows.items()}

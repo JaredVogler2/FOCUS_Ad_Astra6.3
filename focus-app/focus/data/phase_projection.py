@@ -31,7 +31,7 @@ def _phase_map(snapshot):
     return nodes
 
 
-def inspection_job_columns(snapshot):
+def _inspection_job_columns_rows(snapshot, ids=None):
     census = snapshot.census
     triggers = snapshot.sections["inspections"].triggers
     index = snapshot.sections["phase_index"]
@@ -40,8 +40,8 @@ def inspection_job_columns(snapshot):
     if not triggers.keys() == index.starts.keys() == index.finishes.keys() == jobs:
         raise SqlError(_MISMATCH)
     sid = snapshot.id
-    result = {}
-    for ident, trigger in triggers.items():
+    for ident in triggers if ids is None else ids:
+        trigger = triggers[ident]
         first = nodes.get(index.start_node(ident))
         last = nodes.get(index.finish_node(ident))
         if (
@@ -55,17 +55,26 @@ def inspection_job_columns(snapshot):
             or (first is not last if ident in census.verified_complete else first.kind != "WORK")
         ):
             raise SqlError(_MISMATCH)
-        result[sid, ident] = {
-            "FinalQaRequired": trigger.final_required,
-            "InProcessQaRequired": trigger.ip_required,
-            "IpHoldStatus": trigger.ip_hold_status,
-            "OtherBuyoffsJson": canonical_bytes(trigger.other_buyoffs).decode()
-            if trigger.has_buyoff_row
-            else None,
-            "StartPhaseId": first.id,
-            "FinishPhaseId": last.id,
-        }
-    return result
+        yield (
+            (sid, ident),
+            {
+                "FinalQaRequired": trigger.final_required,
+                "InProcessQaRequired": trigger.ip_required,
+                "IpHoldStatus": trigger.ip_hold_status,
+                "OtherBuyoffsJson": canonical_bytes(trigger.other_buyoffs).decode()
+                if trigger.has_buyoff_row
+                else None,
+                "StartPhaseId": first.id,
+                "FinishPhaseId": last.id,
+            },
+        )
+
+
+def inspection_job_columns(snapshot):
+    return dict(_inspection_job_columns_rows(snapshot))
+
+
+inspection_job_columns.iter_rows = _inspection_job_columns_rows
 
 
 inspection_job_columns.columns = (
@@ -79,10 +88,12 @@ inspection_job_columns.columns = (
 inspection_job_columns.requires = ("phases", "phase_index", "role_demands", "inspections", "graph")
 
 
-def _phases(snapshot):
+def _phases(snapshot, *, ordered=False):
     book = snapshot.dispositions
     previous = None
-    for phase in projections.shared(snapshot, _phase_map).values():
+    nodes = projections.shared(snapshot, _phase_map)
+    for ident in sorted(nodes) if ordered else nodes:
+        phase = nodes[ident]
         if phase.job != previous:
             previous = phase.job
             blocked = canonical_bytes(book.reasons(phase.job)).decode()
@@ -132,14 +143,14 @@ def _evidence_text(edge, cache):
     return cache[key][1]
 
 
-def _edges(snapshot):
+def _edges(snapshot, *, ordered=False):
     """Only a part milestone may originate an edge without a predecessor job."""
     graph = snapshot.sections["graph"]
     nodes = projections.shared(snapshot, _phase_map)
     index = snapshot.sections["phase_index"]
     parts = {r.id: r for r in graph.release_milestones}
     evidence = {}
-    for edge in graph.edges:
+    for edge in sorted(graph.edges, key=lambda e: e.id) if ordered else graph.edges:
         target = nodes.get(edge.succ)
         if target is None or any(e.source_run_id != snapshot.source_run_id for e in edge.evidence):
             raise SqlError(_MISMATCH)
