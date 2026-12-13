@@ -1,0 +1,224 @@
+{
+  "address_limit_bytes": 750780416,
+  "aircraft": 1,
+  "base": "8ea0a68695eac9fbde5766109148cc60de69f990",
+  "content_sha": "12902a9cc1415b3a20133feb40736dd3fc320387c4e3284ab6455f19aa8e7639",
+  "fixture": {
+    "capture_blobs": 23,
+    "datasets": 46,
+    "gap_bytes": 7677056,
+    "gaps": 30733,
+    "state_bytes": 7802710
+  },
+  "host": {
+    "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "packages": {
+      "Flask": "3.1.3",
+      "Jinja2": "3.1.6",
+      "MarkupSafe": "3.0.4",
+      "PyYAML": "6.0.4",
+      "Pygments": "2.21.0",
+      "Werkzeug": "3.1.9",
+      "blinker": "1.9.0",
+      "click": "8.5.1",
+      "greenlet": "3.5.6",
+      "hypothesis": "6.173.2",
+      "iniconfig": "2.3.1",
+      "itsdangerous": "2.2.0",
+      "ortools": null,
+      "packaging": "26.4",
+      "playwright": "1.66.0",
+      "pluggy": "1.7.0",
+      "pycryptodome": "4.7.0",
+      "pymssql": "2.4.7",
+      "pytest": "9.2.0",
+      "ruff": "0.17.7",
+      "sortedcontainers": "2.4.0",
+      "teradatasql": "20.0.0.76",
+      "tzdata": "2026.6",
+      "waitress": "3.0.2"
+    },
+    "packages_sha": "1a7fcbf8ea90d24dbe90bd4aaa1ce4d9aff8ecc7a57d066c1dcd0c117f9bf15d",
+    "python": "3.12.14",
+    "ram_bytes": 17179869184,
+    "vcpu": 4
+  },
+  "input_sha": "eb5a70edb7ef5348c9d710b97c43d197c961c7addca11245fcad1f6101fe13a1",
+  "jobs": 4688,
+  "medians": {
+    "control": {
+      "blob_cpu_ns": 8770314.5,
+      "cpu_ns": 2014389462.5,
+      "elapsed_ns": 2048822345.0,
+      "metadata_cpu_ns": 1004933020.5,
+      "metadata_reads": 3.0
+    },
+    "trial": {
+      "blob_cpu_ns": 9847424.5,
+      "cpu_ns": 1254952185.5,
+      "elapsed_ns": 1270366071.0,
+      "metadata_cpu_ns": 335328377.5,
+      "metadata_reads": 1.0
+    }
+  },
+  "pairs": 10,
+  "peak_rss_kib_including_setup": 426808,
+  "profile": "dated",
+  "projection_sha_at_setup": "6417ad691ed9ef7fd8d43d8002bfae8d798e8cb1fe0d61b0bd8565b922675612",
+  "pythonhashseed": 42,
+  "samples": {
+    "control": [
+      {
+        "blob_cpu_ns": 4807846,
+        "cpu_ns": 1499524756,
+        "elapsed_ns": 1598661443,
+        "metadata_cpu_ns": 612324027,
+        "metadata_reads": 3
+      },
+      {
+        "blob_cpu_ns": 13576267,
+        "cpu_ns": 2182994131,
+        "elapsed_ns": 2201063112,
+        "metadata_cpu_ns": 1158375066,
+        "metadata_reads": 3
+      },
+      {
+        "blob_cpu_ns": 8617484,
+        "cpu_ns": 2059047537,
+        "elapsed_ns": 2291426360,
+        "metadata_cpu_ns": 1104874640,
+        "metadata_reads": 3
+      },
+      {
+        "blob_cpu_ns": 11241735,
+        "cpu_ns": 2002536118,
+        "elapsed_ns": 2064233609,
+        "metadata_cpu_ns": 999242859,
+        "metadata_reads": 3
+      },
+      {
+        "blob_cpu_ns": 11139391,
+        "cpu_ns": 2026242807,
+        "elapsed_ns": 2033411081,
+        "metadata_cpu_ns": 1073785231,
+        "metadata_reads": 3
+      },
+      {
+        "blob_cpu_ns": 9472180,
+        "cpu_ns": 2102764999,
+        "elapsed_ns": 2535822103,
+        "metadata_cpu_ns": 1010623182,
+        "metadata_reads": 3
+      },
+      {
+        "blob_cpu_ns": 8923145,
+        "cpu_ns": 2056304245,
+        "elapsed_ns": 2503833487,
+        "metadata_cpu_ns": 1056913027,
+        "metadata_reads": 3
+      },
+      {
+        "blob_cpu_ns": 5907383,
+        "cpu_ns": 1079706547,
+        "elapsed_ns": 1346395396,
+        "metadata_cpu_ns": 534809570,
+        "metadata_reads": 3
+      },
+      {
+        "blob_cpu_ns": 6292658,
+        "cpu_ns": 1054138168,
+        "elapsed_ns": 1314526380,
+        "metadata_cpu_ns": 526899031,
+        "metadata_reads": 3
+      },
+      {
+        "blob_cpu_ns": 6026721,
+        "cpu_ns": 1073522211,
+        "elapsed_ns": 1280628553,
+        "metadata_cpu_ns": 527543665,
+        "metadata_reads": 3
+      }
+    ],
+    "trial": [
+      {
+        "blob_cpu_ns": 10005612,
+        "cpu_ns": 961635200,
+        "elapsed_ns": 1000987237,
+        "metadata_cpu_ns": 346197664,
+        "metadata_reads": 1
+      },
+      {
+        "blob_cpu_ns": 9853340,
+        "cpu_ns": 1224326148,
+        "elapsed_ns": 1246005117,
+        "metadata_cpu_ns": 276093118,
+        "metadata_reads": 1
+      },
+      {
+        "blob_cpu_ns": 12152578,
+        "cpu_ns": 1327653226,
+        "elapsed_ns": 1343519632,
+        "metadata_cpu_ns": 339930824,
+        "metadata_reads": 1
+      },
+      {
+        "blob_cpu_ns": 10969218,
+        "cpu_ns": 1285578223,
+        "elapsed_ns": 1294727025,
+        "metadata_cpu_ns": 340452721,
+        "metadata_reads": 1
+      },
+      {
+        "blob_cpu_ns": 9841509,
+        "cpu_ns": 1297045182,
+        "elapsed_ns": 1301212980,
+        "metadata_cpu_ns": 344220645,
+        "metadata_reads": 1
+      },
+      {
+        "blob_cpu_ns": 9927645,
+        "cpu_ns": 1700726274,
+        "elapsed_ns": 1768187130,
+        "metadata_cpu_ns": 330725931,
+        "metadata_reads": 1
+      },
+      {
+        "blob_cpu_ns": 9734060,
+        "cpu_ns": 1431874463,
+        "elapsed_ns": 1783497799,
+        "metadata_cpu_ns": 345440985,
+        "metadata_reads": 1
+      },
+      {
+        "blob_cpu_ns": 6413777,
+        "cpu_ns": 687845079,
+        "elapsed_ns": 846411983,
+        "metadata_cpu_ns": 177172965,
+        "metadata_reads": 1
+      },
+      {
+        "blob_cpu_ns": 6502333,
+        "cpu_ns": 751597112,
+        "elapsed_ns": 924251686,
+        "metadata_cpu_ns": 210820919,
+        "metadata_reads": 1
+      },
+      {
+        "blob_cpu_ns": 6683958,
+        "cpu_ns": 746333895,
+        "elapsed_ns": 861266986,
+        "metadata_cpu_ns": 186638304,
+        "metadata_reads": 1
+      }
+    ]
+  },
+  "scope": "rebuild_from_run through verified source readback, stopping before admission",
+  "seed": 2601027,
+  "synthetic": true,
+  "trial_cpu_wins": 10,
+  "trial_sources": {
+    "snapshot_builder": "f39ece0af6560ac3233db88e81cdd28008e859cbcf828c86f28e7e0db18f511a",
+    "source_store": "0fb5dcfa208b99a596fa0f89329a86097d1a11630b373abb207021850befd29a"
+  }
+}

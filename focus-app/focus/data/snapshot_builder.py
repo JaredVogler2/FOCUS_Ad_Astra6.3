@@ -36,7 +36,7 @@ from focus.data.scope import (
     read_scope_receipt,
     reconcile,
 )
-from focus.data.source_store import SourceRunRepository
+from focus.data.source_store import SourceRunRepository, _rebuild_reader
 from focus.data.sourcetime import ConversionCounter, SourceTimeError, TimezonePolicy
 from focus.ids import digest_id, require_id
 from focus.policy import Policy, PolicySet, load_policy_set
@@ -695,6 +695,7 @@ def rebuild_from_run(
     """Reconstruct from sealed source bytes, then compare against the original manifest."""
     from focus.data.acquisition import readback
 
+    repo = _rebuild_reader(repo, run_id)
     run = repo.read_run(run_id)
     evidence = repo.read_evidence(run_id)
     if (
@@ -707,6 +708,7 @@ def rebuild_from_run(
     ):
         raise AdmissionError("SNAPSHOT_REBUILD_MISMATCH")
     captures = _OwnedReadback(readback(run, repo))
+    del repo
     settings = settings or load_settings()
     policies = policy_set or load_policy_set(settings)
     if tz is None:

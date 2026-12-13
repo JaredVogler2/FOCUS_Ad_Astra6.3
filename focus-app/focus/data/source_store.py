@@ -9,7 +9,8 @@ from __future__ import annotations
 
 from base64 import b64decode, b64encode
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass, replace
+from copy import copy
+from dataclasses import dataclass, fields, replace
 from datetime import UTC, datetime
 from decimal import Decimal
 from hashlib import sha256
@@ -150,6 +151,27 @@ def _json(value: object) -> Any:
     return strict_loads(canonical_bytes(value))
 
 
+def _fixture_gaps(items: list[ReadinessGap]) -> list[dict]:
+    """Detach validated scalar rows without a second fleet-sized JSON buffer."""
+    names = sorted(f.name for f in fields(ReadinessGap) if f.init)
+    rows = []
+    for gap in items:
+        if type(gap) is not ReadinessGap:
+            return _json(items)
+        row = {}
+        for name in names:
+            value = getattr(gap, name)
+            if type(value) is str and not value.isascii():
+                # Keep the codec's strict Unicode checks for non-ASCII text.
+                row = _json(gap)
+                break
+            if value is not None and type(value) not in (str, int):
+                return _json(items)
+            row[name] = value
+        rows.append(row)
+    return rows
+
+
 def _read[T](value: object, schema: type[T]) -> T:
     return decode_canonical(canonical_bytes(value), schema)
 
@@ -276,6 +298,20 @@ def _checked_evidence(evidence: RunEvidence, digest: str | None) -> RunEvidence:
     return evidence
 
 
+def _rebuild_reader(repo: SourceRunRepository, run_id: str) -> SourceRunRepository:
+    """Bind just one source reconstruction to a fresh, detached fixture revision."""
+    if type(repo) is not Sources or not isinstance(repo.store, FixtureStore):
+        return repo
+    require_id(run_id, "RUN")
+    # get() verifies the entire revision, including readiness gaps. Keep
+    # only metadata while decompressing captures. Admission independently
+    # reconstructs all gaps from those captures.
+    state = {k: v for k, v in repo.store.get("source:" + run_id).items() if k != "gaps"}
+    reader = copy(repo)
+    reader._revision = run_id, state
+    return reader
+
+
 class Sources:
     """Repository bound to a single store. There is no SQL-to-file fallback."""
 
@@ -289,6 +325,12 @@ class Sources:
         self.store = store
         self.clock = clock if clock is not None else SystemClock()
         self.max_dataset_bytes = max_dataset_bytes
+        self._revision: tuple[str, dict] | None = None
+
+    def _fixture_metadata(self, run_id: str) -> dict:
+        if self._revision is not None and self._revision[0] == run_id:
+            return self._revision[1]
+        return self.store.get("source:" + run_id)
 
     def register(self, policy: Policy) -> None:
         """P01-07, A-04. Register an exact merged demonstration revision once."""
@@ -497,7 +539,7 @@ class Sources:
         if isinstance(self.store, FixtureStore):
             with self.store.transaction("source:" + run_id) as state:
                 _check_capturing(state.get("run", {}).get("status"))
-                incoming = _json(items)
+                incoming = _fixture_gaps(items)
                 if state["gaps"] and state["gaps"] != incoming:
                     raise SqlError("CAPTURE_RESUME_MISMATCH")
                 state["gaps"] = incoming
@@ -664,7 +706,7 @@ class Sources:
     def read_run(self, run_id: str) -> SourceRun:
         require_id(run_id, "RUN")
         if isinstance(self.store, FixtureStore):
-            state = self.store.get("source:" + run_id)
+            state = self._fixture_metadata(run_id)
             return _fixture_run(state, run_id)
         with self.store.transaction() as cur:
             cur.execute(
@@ -692,7 +734,7 @@ class Sources:
     def read_evidence(self, run_id: str) -> RunEvidence:
         require_id(run_id, "RUN")
         if isinstance(self.store, FixtureStore):
-            state = self.store.get("source:" + run_id)
+            state = self._fixture_metadata(run_id)
             return _fixture_evidence(state)
         with self.store.transaction() as cur:
             cur.execute(
@@ -743,7 +785,7 @@ class Sources:
             for name in names:
                 _text(name, 64)
         if isinstance(self.store, FixtureStore):
-            state = self.store.get("source:" + run_id)
+            state = self._fixture_metadata(run_id)
             for name, entry in sorted(state.get("datasets", {}).items()):
                 if names is not None and name not in names:
                     continue
