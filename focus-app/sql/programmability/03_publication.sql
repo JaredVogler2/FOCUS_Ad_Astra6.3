@@ -198,7 +198,7 @@ BEGIN
     IF @scope IS NULL THROW 51615, 'PLAN_NOT_ACCEPTED', 1;
     DECLARE @lock int, @resource nvarchar(255) = N'FOCUS_PUBLISH:' + @scope + N':' + @purpose;
     EXEC @lock = sp_getapplock @Resource = @resource, @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 10000;
-    IF @lock < 0 THROW 51620, 'PUBLICATION_LOCK_UNAVAILABLE', 1;
+    IF @lock < 0 THROW 51624, 'PUBLICATION_LOCK_UNAVAILABLE', 1;
     DECLARE @counts nvarchar(1000) = (SELECT RowCountsJson FROM focus.PlanProjectionManifest WHERE PlanId = @PlanId AND ManifestSha = @manifestSha);
     IF @counts IS NULL THROW 51616, 'PROJECTION_MANIFEST_MISSING_OR_MISMATCHED', 1;
     IF ISNULL(TRY_CONVERT(int, JSON_VALUE(@counts, '$.PlanAssignment')), -1)      <> (SELECT COUNT(*) FROM focus.PlanAssignment      WHERE PlanId = @PlanId)
@@ -217,7 +217,7 @@ BEGIN
         COMMIT TRANSACTION;
         RETURN;
     END;
-    IF ISNULL(@currentVersion, 0) <> @ExpectedHeadVersion THROW 51623, 'PLAN_HEAD_MOVED: the previous head stays; re-read and retry', 1;
+    IF @ExpectedHeadVersion IS NULL OR ISNULL(@currentVersion, 0) <> @ExpectedHeadVersion THROW 51623, 'PLAN_HEAD_MOVED: the previous head stays; re-read and retry', 1;
     IF @currentAcceptedAt IS NOT NULL AND @currentAcceptedAt > @acceptedAt
         THROW 51618, 'PLAN_HEAD_ONLY_MOVES_FORWARD_IN_ACCEPTANCE_TIME', 1;
     SET @NewVersion = ISNULL(@currentVersion, 0) + 1;

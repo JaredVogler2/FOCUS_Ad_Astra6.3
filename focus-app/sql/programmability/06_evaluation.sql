@@ -190,7 +190,7 @@ BEGIN
     FROM focus.EvaluationHead h WITH (UPDLOCK, HOLDLOCK)
     JOIN focus.Evaluation e ON e.EvaluationId = h.EvaluationId
     WHERE h.ScopeKey = @ScopeKey AND h.SeriesKey = @SeriesKey;
-    IF ISNULL(@current, 0) <> @ExpectedVersion
+    IF @ExpectedVersion IS NULL OR ISNULL(@current, 0) <> @ExpectedVersion
         THROW 51801, 'HEAD_MOVED: re-read the current revision and retry', 1;
 
     -- Unchanged evidence, goal set and policy: the current revision stands (no duplicate revision, no row rewrite).

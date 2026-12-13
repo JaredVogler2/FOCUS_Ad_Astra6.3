@@ -62,3 +62,21 @@ synthetic_projections:
     - python -m evidence.04.assignment_trial --case pair
     - python -m evidence.04.assignment_trial --case fleet
     - python -m evidence.04.assignment_trial --case disruption
+
+# Use a dedicated, protected Linux shell runner with local Docker and Python 3.12.
+# Runner tag/variable prevent an untrusted branch from accessing a Docker socket.
+sql_server:
+  stage: verify
+  tags: [focus-synthetic-sql]
+  rules:
+    - if: '$CI_COMMIT_REF_PROTECTED == "true" && $FOCUS_SQL_VERIFY_RUNNER == "enabled"'
+  before_script:
+    - if [ -f focus-app/pyproject.toml ]; then cd focus-app; fi
+    - python3.12 -m venv .venv
+    - . .venv/bin/activate
+    - python -m pip install -e ".[verify]" -c requirements.lock
+  script:
+    - python tools/schema_tool.py generate --check --strict
+    - bash tools/rehearse_sql.sh 1 > synthetic-sql-1.json
+    - python -m evidence.04.rehearse --aircraft 1 > synthetic-offline-1.json
+    - python -m evidence.04.compare_rehearsals synthetic-offline-1.json synthetic-sql-1.json

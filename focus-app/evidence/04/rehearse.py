@@ -4,7 +4,7 @@ import argparse
 import json
 import os
 import sys
-from contextlib import closing
+from contextlib import ExitStack, closing
 from datetime import UTC, datetime
 from hashlib import sha256
 from time import perf_counter_ns
@@ -79,7 +79,89 @@ def _progress(message):
     print(message, file=sys.stderr, flush=True)
 
 
-def _inventory(case, catalog, batch, cursor=None):
+class StorageProfile:
+    """Observe the restricted session through a separate disposable DBA connection.
+
+    File counters cover the database, including background and deferred writes.
+    Log occupancy is a gauge. Neither is the amount logged by a transaction.
+    """
+
+    def __init__(self, observer, worker):
+        self.cur = observer
+        worker.execute("SELECT @@SPID")
+        self.worker_id = worker.fetchone()[0]
+        self.cur.execute("SET LOCK_TIMEOUT 5000")
+        self.previous = self._capture()
+        self.phases = {}
+
+    def _capture(self):
+        cur = self.cur
+        cur.execute(
+            """
+            SELECT cpu_time, logical_reads, reads, writes,
+                   (SELECT COALESCE(SUM(t.database_transaction_log_bytes_used),0)
+                    FROM sys.dm_tran_database_transactions t
+                    JOIN sys.dm_tran_session_transactions s ON s.transaction_id=t.transaction_id
+                    WHERE s.session_id=%s AND t.database_id=DB_ID()),
+                   (SELECT used_log_space_in_bytes FROM sys.dm_db_log_space_usage)
+            FROM sys.dm_exec_sessions WHERE session_id=%s AND session_id<>@@SPID
+            """,
+            (self.worker_id, self.worker_id),
+        )
+        cpu, logical, reads, writes, logged, used = cur.fetchone()
+        cur.execute(
+            "SELECT wait_type,wait_time_ms FROM sys.dm_exec_session_wait_stats "
+            "WHERE session_id=%s AND wait_time_ms>0",
+            (self.worker_id,),
+        )
+        waits = dict(cur.fetchall())
+        cur.execute("""
+            SELECT f.file_id, f.type_desc, CONVERT(bigint,f.size)*8192,
+                   v.num_of_reads, v.num_of_bytes_read, v.io_stall_read_ms,
+                   v.num_of_writes, v.num_of_bytes_written, v.io_stall_write_ms
+            FROM sys.database_files f
+            JOIN sys.dm_io_virtual_file_stats(DB_ID(),NULL) v ON f.file_id=v.file_id
+        """)
+        names = ("reads", "read_bytes", "read_stall_ms", "writes", "written_bytes", "write_stall_ms")
+        files = {
+            f"{kind}_{file_id}": {"size_bytes": size, **dict(zip(names, values, strict=True))}
+            for file_id, kind, size, *values in cur.fetchall()
+        }
+        return {
+            "worker": {"cpu_ms": cpu, "logical_reads": logical, "reads": reads, "writes": writes},
+            "wait_ms": waits,
+            "transaction_log_bytes": logged,
+            "database_log_used_bytes": used,
+            "files": files,
+        }
+
+    def finish(self, phase):
+        before = self.previous
+        after = self._capture()
+
+        def delta(left, right):
+            return {name: value - left.get(name, 0) for name, value in right.items()}
+
+        if after["files"].keys() != before["files"].keys() or not after["files"]:
+            raise RuntimeError("SQL file inventory changed during the rehearsal")
+        files = {}
+        for name, current in after["files"].items():
+            changes = delta(before["files"][name], current)
+            changes["growth_bytes"] = changes.pop("size_bytes")
+            files[name] = {**changes, "size_bytes_after": current["size_bytes"]}
+        self.phases[phase] = {
+            "worker": delta(before["worker"], after["worker"]),
+            "wait_ms": delta(before["wait_ms"], after["wait_ms"]),
+            "transaction_log_bytes_before": before["transaction_log_bytes"],
+            "transaction_log_bytes_after": after["transaction_log_bytes"],
+            "database_log_used_bytes_before": before["database_log_used_bytes"],
+            "database_log_used_bytes_after": after["database_log_used_bytes"],
+            "files": files,
+        }
+        self.previous = after
+
+
+def _inventory(case, catalog, batch, cursor=None, *, compact=False, profile=None):
     # Keep only one line in memory. SQL reads in primary-key order, so each
     # line's subsequence is in the same order as the sorted fixture rows.
     tables = {
@@ -104,6 +186,8 @@ def _inventory(case, catalog, batch, cursor=None):
         if cursor is not None:
             for name, rows in data.items():
                 timer = TimedCursor(cursor)
+                # Keep the single aircraft row in the original representation.
+                pack = compact and len(rows) > 1
                 start = _clock()
                 block = bulk_insert(
                     timer,
@@ -112,17 +196,26 @@ def _inventory(case, catalog, batch, cursor=None):
                     rows,
                     columns=columns[name],
                     batch_rows=batch,
+                    common_id=case.snapshot if pack else None,
+                    compressed=pack,
                 )
                 metrics = tables[name]
                 metrics["write_us"] += _clock() - start
                 metrics["db_calls_us"] += timer.elapsed // 1000
                 metrics["batches"] += block.batches
                 metrics["json_bytes"] += block.json_bytes
+                if compact or profile:
+                    metrics["compact"] = pack
+                    metrics["bound_content_bytes"] = (
+                        metrics.get("bound_content_bytes", 0) + timer.bound_bytes
+                    )
                 if block.rows != len(rows):
                     raise RuntimeError("Wrong batch count")
         del data, rows
         if line == case.lines.start or line % 5 == 0:
             _progress(f"Prepared {line - case.lines.start + 1}/{len(case.lines)} synthetic aircraft")
+    if profile:
+        profile.finish("generate_and_write")
     for name, key in KEYS.items():
         table = "focus.Snapshot" + name
         fields = catalog.bulk_columns(table, columns[name])
@@ -172,7 +265,7 @@ def _checkpoint(receipt):
     )
 
 
-def _exercise(conn, cfg, catalog, case, batch):
+def _exercise(conn, cfg, catalog, case, batch, *, compact=False, observer=None):
     with closing(conn.cursor()) as cur:
         cur.execute(
             "SELECT DB_NAME(), USER_NAME(), @@TRANCOUNT, XACT_STATE(), "
@@ -201,6 +294,7 @@ def _exercise(conn, cfg, catalog, case, batch):
                 cur.execute("SELECT IS_MEMBER('db_owner'),IS_MEMBER('focus_source_worker')")
                 if cur.fetchone() != (0, 1):
                     raise RuntimeError("Projection role check failed")
+                profile = StorageProfile(observer, cur) if observer is not None else None
                 start = _clock()
                 header = case.header()
                 bulk_insert(cur, catalog, "focus.Snapshot", [header], columns=header)
@@ -217,8 +311,15 @@ def _exercise(conn, cfg, catalog, case, batch):
                     header["CensusJobs"],
                 ):
                     raise RuntimeError("Snapshot header readback mismatch")
-                receipt = _inventory(case, catalog, batch, cur)
+                if profile:
+                    profile.finish("header")
+                receipt = _inventory(case, catalog, batch, cur, compact=compact, profile=profile)
                 receipt["storage_trial_us"] = _clock() - start
+                if compact or profile:
+                    receipt["compact"] = compact
+                if profile:
+                    profile.finish("read_verify")
+                    receipt["storage_profile"] = profile.phases
                 _checkpoint(receipt)
             finally:
                 cur.execute("REVERT")
@@ -226,6 +327,8 @@ def _exercise(conn, cfg, catalog, case, batch):
             start = _clock()
             conn.rollback()
         receipt["rollback_us"] = _clock() - start
+        if profile:
+            profile.finish("rollback")
         _empty(cur, catalog, case)
         receipt.update(
             sql_server=version, role="focus_source_worker", rows_after_rollback=0, batch_rows=batch
@@ -242,7 +345,15 @@ def main():
     parser.add_argument(
         "--batch-rows", type=int, choices=range(1, 10001), default=10000, metavar="1..10000"
     )
+    parser.add_argument(
+        "--compact", action="store_true", help="Share SnapshotId and gzip multi-row SQL projections"
+    )
+    parser.add_argument(
+        "--profile", action="store_true", help="Measure SQL worker, log and file I/O by phase"
+    )
     args = parser.parse_args()
+    if (args.compact or args.profile) and not args.sql:
+        parser.error("--compact and --profile require --sql")
     case = Case(args.aircraft)
     catalog = SqlCatalog(ROOT)
     report = {
@@ -262,8 +373,18 @@ def main():
         factory = SqlConnectionFactory(cfg)
         with closing(factory.connect()) as conn:
             report["permissions"] = check_roles(conn, ROOT)
-        with closing(factory.connect()) as conn:
-            report.update(_exercise(conn, cfg, catalog, case, args.batch_rows))
+        with ExitStack() as stack:
+            conn = stack.enter_context(closing(factory.connect()))
+            observer = None
+            if args.profile:
+                monitor = stack.enter_context(closing(factory.connect()))
+                monitor.autocommit(True)
+                observer = stack.enter_context(closing(monitor.cursor()))
+            report.update(
+                _exercise(
+                    conn, cfg, catalog, case, args.batch_rows, compact=args.compact, observer=observer
+                )
+            )
     else:
         report.update(_inventory(case, catalog, args.batch_rows))
     if sys.platform.startswith("linux"):

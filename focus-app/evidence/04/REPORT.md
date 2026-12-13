@@ -1,4 +1,14 @@
-# SQL transfer experiment, 2026-12-12
+# Stage 04 · SQL persistence
+
+**Fixture verified on 2026-12-13.** [Measured limits, roles and reproduction](PERSISTENCE.md) · [SQL checks and role probes](sql-gate.txt) · [Migration replay](migration-replay.jsonl) · [Python suite](test-suite.txt) · [Hashes](SHA256SUMS)
+
+The current application schema uses 155 managed tables and 150 programmed objects. All 12 SQL smoke scripts and 147 tests in the paired repository job passed locally. The application copy applies reviewed corrections for signer recovery and role-based worker control. The packaged migration creates no source replica. The 857 offline tests include crash recovery for the file store. The [scripted migration exercise](migration_replay.py) used a separate SQL Server database with synthetic source tables. An interrupted install left no managed objects. The replay refused unconfirmed writes, detected an added column, preserved seeded data and made no changes on an identical retry.
+
+Earlier checks caught incomplete datetime literals and a stale catalog after worker procedure edits. The final pinned catalog and independent SQLCMD and pymssql installations agreed. Role probes exercise SQL permissions separately from the broad setup principal used for cross-family tests. No hosted CI or live SQL permissions were tested.
+
+The earlier 50-aircraft transfer timeout, missed 50,000 rows/s write target and acquisition time overrun remain visible in [the register](../../docs/execution/STATUS.json). Functional SQL persistence and recovery passed. Performance readiness remains open. The large profile used the same tables and indexes with a preceding revision of the worker procedures. The final gate replayed all application objects and ran the small storage fixture. This stage has no complete source pull, fleet schedule, independent plan validator or signed operational display.
+
+## Archived SQL transfer experiment, 2026-12-12
 
 **Stage 04 is in progress.** The application can encode, bind and insert batches through Python on a disposable SQL Server. The fixture web app still uses an in-memory store. A company source pull, executable schedule and usable display have no measured end-to-end time yet.
 

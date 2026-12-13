@@ -88,7 +88,17 @@ BEGIN CATCH
     IF USER_NAME() = 't_signer' REVERT;
     IF ERROR_NUMBER() <> 229 BEGIN SET @msg = CONCAT('TEST FAILED: expected 229, got ', ERROR_NUMBER(), ' ', ERROR_MESSAGE()); THROW 59312, @msg, 1; END;
 END CATCH;
-PRINT 'PASS stager and signer are separated';
+-- A signer must reconcile its own partially written projection on restart.
+EXECUTE AS USER = 't_signer';
+SELECT TOP (0) PlanId FROM focus.PlanAssignment;
+SELECT TOP (0) PlanId FROM focus.PlanCrewMember;
+SELECT TOP (0) PlanId FROM focus.PlanDuty;
+SELECT TOP (0) PlanId FROM focus.PlanJobDisposition;
+SELECT TOP (0) PlanId FROM focus.PlanAircraftOutcome;
+SELECT TOP (0) PlanId FROM focus.CommitmentResult;
+SELECT TOP (0) PlanId FROM focus.PlanProjectionManifest;
+REVERT;
+PRINT 'PASS stager and signer are separated and signer can reconcile projection rows';
 
 -- outbox dispatcher: may mark delivered, nothing else
 INSERT focus.Outbox (ScopeKey, DedupeKey, Topic, ContentSha, Payload) VALUES (N'SITE=DEMO;PROGRAM=787', 'test:outbox:grant', 'step.completed', REPLICATE('2', 64), 0x7B7D);
@@ -130,7 +140,7 @@ INSERT @checks (UserName, ObjectName, Expected) VALUES
  (N't_stager', N'focus.usp_FinalizePlanAcceptance', 0),
  (N't_signer', N'focus.usp_AcceptPlan', 1), (N't_signer', N'focus.usp_FinalizePlanAcceptance', 1),
  (N't_signer', N'focus.usp_RecordDeliveryObservation', 1), (N't_signer', N'focus.usp_RecordDeliveryReceipt', 1),
- (N't_signer', N'focus.usp_StagePlan', 0),
+ (N't_signer', N'focus.usp_StagePlan', 0), (N't_signer', N'focus.usp_ReadPlanStage', 0),
  (N't_source', N'focus.usp_BeginSourceRun', 1), (N't_source', N'focus.usp_CompleteSourceRun', 1),
  (N't_source', N'focus.usp_PromoteSourceHead', 1), (N't_source', N'focus.usp_AcceptPlan', 0),
  (N't_retention', N'focus.usp_PurgeEvaluationEvidence', 1), (N't_retention', N'focus.usp_PurgePlanReadModel', 1),
@@ -163,3 +173,104 @@ BEGIN CATCH
     IF ERROR_NUMBER() <> 230 BEGIN SET @msg = CONCAT('TEST FAILED: expected 230, got ', ERROR_NUMBER(), ' ', ERROR_MESSAGE()); THROW 59318, @msg, 1; END;
 END CATCH;
 PRINT 'PASS every role can execute exactly its procedures; the signer cannot read snapshot payload bytes';
+GO
+
+-- P20-02: the login can call control procedures but only act for the role on
+-- the locked row. A failed hard need blocks dependents across role boundaries.
+SET NOCOUNT ON;
+SET XACT_ABORT OFF;
+DECLARE @pid varchar(80) = 'PIP-' + REPLICATE('8',64), @zero char(64) = focus.ufn_Sha256Hex(0x),
+        @out char(64) = focus.ufn_Sha256Hex(0x7B7D), @scope nvarchar(128) = N'SITE=DEMO;PROGRAM=CONTROL_TEST',
+        @week nvarchar(max) = N'[{"topic":"gridiron.week.closed","dedupe_key":"gridiron.week.closed:week1:1","payload_b64":"e30="}]',
+        @steps nvarchar(max) = N'[
+          {"step":"sign_ok","ordinal":1,"role":"signer","needs":[]},
+          {"step":"stage","ordinal":2,"role":"stager","needs":[]},
+          {"step":"sign","ordinal":3,"role":"signer","needs":["stage"]},
+          {"step":"project","ordinal":4,"role":"app","needs":["sign"]},
+          {"step":"week","ordinal":5,"role":"gridiron","needs":[]}]';
+EXECUTE AS USER = 't_signer';
+EXEC focus.usp_EnsurePipelineRun @pid,@scope,'control','2026-10-26',1,'2026-10-26T10:00:00','2026-10-26T09:40:00','AUTO',20,0x7B7D,'test',@steps;
+EXEC focus.usp_ClaimPipelineStep @pid,'sign_ok',1,'signer',300,@zero,3;
+EXEC focus.usp_CompletePipelineStep @pid,'sign_ok',2,'signer',@out,0x7B7D,17;
+REVERT;
+IF NOT EXISTS (SELECT 1 FROM focus.PipelineStep WHERE PipelineId=@pid AND Step='sign_ok'
+               AND Status='completed' AND OutputSha=@out AND ReceiptPayload=0x7B7D AND LeaseOwner IS NULL)
+    THROW 59319, 'TEST FAILED: signer could not complete signer step', 1;
+EXECUTE AS USER = 't_signer';
+BEGIN TRY
+    EXEC focus.usp_ClaimPipelineStep @pid,'stage',1,'signer',300,@zero,3;
+    THROW 59320, 'TEST FAILED: signer claimed stager step', 1;
+END TRY
+BEGIN CATCH
+    IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+    REVERT;
+    IF ERROR_NUMBER() <> 51021 THROW;
+END CATCH;
+EXECUTE AS USER = 't_signer';
+BEGIN TRY
+    UPDATE focus.PipelineStep SET Status='failed' WHERE PipelineId=@pid AND Step='stage';
+    THROW 59321, 'TEST FAILED: direct UPDATE on PipelineStep by signer', 1;
+END TRY
+BEGIN CATCH
+    REVERT;
+    IF ERROR_NUMBER() NOT IN (229,230) THROW;
+END CATCH;
+PRINT 'PASS signer completes its step, cannot claim another role or directly update pipeline steps';
+
+EXECUTE AS USER = 't_stager';
+EXEC focus.usp_ClaimPipelineStep @pid,'stage',1,'stager',300,@zero,3;
+BEGIN TRY
+    EXEC focus.usp_CompletePipelineStep @pid,'stage',2,'stager',@out,0x7B7D,17,@DomainEventsJson=@week;
+    THROW 59322, 'TEST FAILED: stager emitted Gridiron event', 1;
+END TRY
+BEGIN CATCH
+    IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+    REVERT;
+    IF ERROR_NUMBER() <> 51030 THROW;
+END CATCH;
+IF EXISTS (SELECT 1 FROM focus.Outbox WHERE ScopeKey=@scope AND (Topic='gridiron.week.closed' OR DedupeKey LIKE '%:stage'))
+    THROW 59323, 'TEST FAILED: refused completion leaked an outbox event', 1;
+EXECUTE AS USER = 't_stager';
+EXEC focus.usp_FailPipelineStep @pid,'stage',2,'stager','STAGE_REJECTED',0,3;
+REVERT;
+IF (SELECT COUNT(*) FROM focus.PipelineStep WHERE PipelineId=@pid AND Step IN ('sign','project')
+    AND Status='blocked' AND ErrorCode='stage') <> 2
+    THROW 59324, 'TEST FAILED: terminal refusal did not block all hard dependents', 1;
+PRINT 'PASS failed step blocks its direct and indirect hard dependents only';
+
+EXECUTE AS USER = 't_gridiron';
+EXEC focus.usp_ClaimPipelineStep @pid,'week',1,'weekly',300,@zero,3;
+EXEC focus.usp_CompletePipelineStep @pid,'week',2,'weekly',@out,0x7B7D,22,@DomainEventsJson=@week;
+EXEC focus.usp_CompletePipelineStep @pid,'week',2,'weekly',@out,0x7B7D,22,@DomainEventsJson=@week;
+REVERT;
+IF (SELECT COUNT(*) FROM focus.Outbox WHERE ScopeKey=@scope AND Topic='gridiron.week.closed'
+    AND DedupeKey='gridiron.week.closed:week1:1' AND ContentSha=@out AND Payload=0x7B7D) <> 1
+    OR (SELECT COUNT(*) FROM focus.Outbox WHERE ScopeKey=@scope AND Topic='step.completed') <> 2
+    THROW 59325, 'TEST FAILED: incorrect number or bytes of step and week events', 1;
+PRINT 'PASS registered Gridiron event and step receipt commit once, stager cannot emit a domain event';
+
+-- The source account has no SELECT on WorkerRun. It can claim and finish
+-- only its own command and receives only the lease facts in the claim result.
+DECLARE @worker varchar(80)='WRK-' + REPLICATE('8',64);
+INSERT focus.WorkerRun (WorkerRunId,Kind,ScopeKey,IdempotencyKey,Role,Status,RequestedBy,RequestSha,RequestPayload,Version)
+VALUES (@worker,'acquire',@scope,'control-source','source','queued',N'operator',@out,0x7B7D,1);
+EXECUTE AS USER = 't_signer';
+BEGIN TRY
+    EXEC focus.usp_ClaimWorkerRun @worker,1,'signer',300,@scope,'source';
+    THROW 59326, 'TEST FAILED: signer claimed command of another role', 1;
+END TRY
+BEGIN CATCH
+    IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+    REVERT;
+    IF ERROR_NUMBER() <> 51013 THROW;
+END CATCH;
+EXECUTE AS USER = 't_source';
+IF HAS_PERMS_BY_NAME(N'focus.WorkerRun','OBJECT','SELECT')=1
+    THROW 59327, 'TEST FAILED: source has direct command queue access', 1;
+EXEC focus.usp_ClaimWorkerRun @worker,1,'source',300,@scope,'source';
+EXEC focus.usp_FinishWorkerRun @worker,2,'source','completed',@out,0x7B7D,NULL,@scope,'source';
+REVERT;
+IF NOT EXISTS (SELECT 1 FROM focus.WorkerRun WHERE WorkerRunId=@worker AND Status='completed'
+               AND Version=3 AND ResultReceipt=0x7B7D AND Attempts=1 AND LeaseOwner IS NULL)
+    THROW 59328, 'TEST FAILED: source did not claim and finish its own command', 1;
+PRINT 'PASS source claims and finishes its own command with no direct queue access';

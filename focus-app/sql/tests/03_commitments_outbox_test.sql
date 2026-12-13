@@ -33,6 +33,16 @@ BEGIN CATCH
 END CATCH;
 EXEC focus.usp_RecordDeliveryReceipt @scope, @pln, 1, 'abababababababababababababababababababababababababababababababab', 0x7B7D, '2026-10-26T09:52:00';
 PRINT 'PASS delivery receipt requires every observation';
+BEGIN TRY
+    EXEC focus.usp_RecordDeliveryObservation @scope, 1302, @pln, 0, 'ESTABLISHED', '2026-10-30', 0, NULL, NULL,
+         '2026-10-30', '2026-10-30', NULL, 0, 0x7B7D, 0x7B7D, '[]', '2026-10-26T09:52:01', @r OUTPUT;
+    THROW 59213, 'TEST FAILED: observations appended after sealing', 1;
+END TRY
+BEGIN CATCH
+    IF @@TRANCOUNT > 0 ROLLBACK;
+    IF ERROR_NUMBER() <> 51406 THROW;
+END CATCH;
+PRINT 'PASS sealed delivery receipt rejects a late aircraft';
 
 -- outbox: delivered may be set once; nothing else changes; no deletes outside retention
 INSERT focus.Outbox (ScopeKey, DedupeKey, Topic, ContentSha, Payload) VALUES (@scope, 'test:outbox:1', 'plan.accepted', REPLICATE('1', 64), 0x7B7D);

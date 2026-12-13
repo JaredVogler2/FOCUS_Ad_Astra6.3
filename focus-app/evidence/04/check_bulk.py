@@ -44,8 +44,11 @@ class TimedCursor:
     def __init__(self, cursor):
         self.cursor = cursor
         self.elapsed = 0
+        self.bound_bytes = 0
 
     def execute(self, *args):
+        if len(args) == 2:
+            self.bound_bytes += sum(len(value) for value in args[1])
         start = perf_counter_ns()
         self.cursor.execute(*args)
         self.elapsed += perf_counter_ns() - start
@@ -57,12 +60,8 @@ class TimedCursor:
         return row
 
 
-def main():
+def trial(batch_rows, *, shared=False, compressed=False, profile=None):
     import pymssql
-
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--batch-rows", type=int, default=5000)
-    args = parser.parse_args()
 
     name = os.environ["FOCUS_VERIFY_DB"]
     if (
@@ -123,19 +122,28 @@ def main():
         cur.execute(
             "CREATE USER [focus_json_probe] WITHOUT LOGIN; ALTER ROLE [focus_signer] ADD MEMBER [focus_json_probe]"
         )
+        if profile:
+            before = profile.capture(cur, target)
         cur.execute("EXECUTE AS USER = 'focus_json_probe'")
         try:
             cur.execute("SELECT IS_MEMBER('db_owner'),IS_MEMBER('focus_signer')")
             assert cur.fetchone() == (0, 1)
-            timer = TimedCursor(cur)
+            timer = TimedCursor(profile.wrap(cur, target, fields) if profile else cur)
             start = perf_counter_ns()
             report = bulk_insert(
-                timer, catalog, TABLE, (row(i) for i in range(COUNT)), batch_rows=args.batch_rows
+                timer,
+                catalog,
+                TABLE,
+                (row(i) for i in range(COUNT)),
+                batch_rows=batch_rows,
+                common_id=PLAN if shared else None,
+                compressed=compressed,
             )
             elapsed = perf_counter_ns() - start
             assert report.rows == COUNT
         finally:
             cur.execute("REVERT")
+        diagnostics = profile.measure(cur, target, before) if profile else {}
         read_start = perf_counter_ns()
         cur.execute(select, (PLAN, row(0)["JobId"], row(COUNT - 1)["JobId"]))
         seen = 0
@@ -152,34 +160,40 @@ def main():
         conn.rollback()
         cur.execute(check, (PLAN, row(0)["JobId"], row(COUNT - 1)["JobId"]))
         assert cur.fetchone() == (0,)
-    print(
-        json.dumps(
-            {
-                "synthetic": True,
-                "scope": "fixture insert only, transaction rolled back",
-                "python": sys.version.split()[0],
-                "pymssql": pymssql.__version__,
-                "sql_server": version,
-                "role_during_insert": "focus_signer",
-                "table": TABLE,
-                "source": "synthetic generator",
-                "rows": report.rows,
-                "batches": report.batches,
-                "json_bytes": report.json_bytes,
-                "generate_encode_insert_us": elapsed // 1000,
-                "batch_rows": args.batch_rows,
-                "db_api_calls_us": timer.elapsed // 1000,
-                "generation_validation_and_json_us": (elapsed - timer.elapsed) // 1000,
-                "rows_per_second": COUNT * 1_000_000_000 // elapsed,
-                "read_verify_us": read_time // 1000,
-                "verified": seen,
-                "ordered_job_ids_sha256": fingerprint.hexdigest(),
-                "after_rollback": 0,
-                "base64_and_gzip_bytes_verified": True,
-            },
-            sort_keys=True,
-        )
-    )
+    return {
+        **diagnostics,
+        "synthetic": True,
+        "bound_content_bytes": timer.bound_bytes,
+        "shared_plan_id": shared,
+        "compressed": compressed,
+        "scope": "fixture insert only, transaction rolled back",
+        "python": sys.version.split()[0],
+        "pymssql": pymssql.__version__,
+        "sql_server": version,
+        "role_during_insert": "focus_signer",
+        "table": TABLE,
+        "source": "synthetic generator",
+        "rows": report.rows,
+        "batches": report.batches,
+        "json_bytes": report.json_bytes,
+        "generate_encode_insert_us": elapsed // 1000,
+        "batch_rows": batch_rows,
+        "db_api_calls_us": timer.elapsed // 1000,
+        "generation_validation_and_json_us": (elapsed - timer.elapsed) // 1000,
+        "rows_per_second": COUNT * 1_000_000_000 // elapsed,
+        "read_verify_us": read_time // 1000,
+        "verified": seen,
+        "ordered_job_ids_sha256": fingerprint.hexdigest(),
+        "after_rollback": 0,
+        "base64_and_gzip_bytes_verified": True,
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--batch-rows", type=int, default=5000)
+    args = parser.parse_args()
+    print(json.dumps(trial(args.batch_rows), sort_keys=True))
 
 
 if __name__ == "__main__":

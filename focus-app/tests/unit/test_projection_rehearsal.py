@@ -1,8 +1,11 @@
 """A SQL storage fixture must stay deterministic, connected, and isolated."""
 
+import gzip
 import json
+from datetime import datetime
 from importlib import import_module
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -217,3 +220,105 @@ def test_checkpoint_cannot_claim_cleanup(capsys):
     status = json.loads(io.err)
     assert status["storage_trial_us"] == 100
     assert status["cleanup"] == "pending" and status["rows_after_rollback"] is None
+
+
+@pytest.mark.parametrize("flag", ["--compact", "--profile"])
+def test_sql_options_require_explicit_sql(monkeypatch, capsys, flag):
+    monkeypatch.setattr(runner.sys, "argv", ["rehearse", flag])
+    with pytest.raises(SystemExit, match="2"):
+        runner.main()
+    assert "require --sql" in capsys.readouterr().err
+
+
+def test_compact_inventory_matches_plain_and_offline_digests(sample):
+    case, data = sample
+    # Several small batches exercising each real shape, including timestamps.
+    sample_rows = {key: rows[:5] for key, rows in data.items()}
+    tiny = SimpleNamespace(snapshot=case.snapshot, lines=case.lines, line=lambda _: sample_rows)
+    catalog = SqlCatalog(ROOT)
+    columns = {catalog.resolve("focus.Snapshot" + k): tuple(v[0]) for k, v in sample_rows.items()}
+
+    class Cursor:
+        def __init__(self):
+            self.inserted = {table: [] for table in columns}
+
+        def execute(self, statement, params=None):
+            if statement.startswith("SELECT @@TRANCOUNT"):
+                self.answer = (1, 1)
+            elif statement.startswith("INSERT INTO"):
+                table = statement.split()[2]
+                prefix, raw = params[:-1], params[-1]
+                if "DECOMPRESS(" in statement:
+                    assert prefix == (case.snapshot,)
+                    raw = gzip.decompress(raw)
+                else:
+                    assert not prefix and isinstance(raw, str)
+                rows = json.loads(raw)
+                self.inserted[table].extend((*prefix, *row) for row in rows)
+                self.answer = (len(rows),)
+            else:
+                assert params == (case.snapshot,)
+                table = statement.split(" FROM ")[1].split()[0]
+                self.records = self.inserted[table]
+                self.fields = columns[table]
+
+        def fetchone(self):
+            return self.answer
+
+        def __iter__(self):
+            for row in self.records:
+                yield tuple(
+                    datetime.fromisoformat(value) if field.endswith("Utc") and value else value
+                    for field, value in zip(self.fields, row, strict=True)
+                )
+
+    offline = runner._inventory(tiny, catalog, 3)
+    plain = runner._inventory(tiny, catalog, 3, Cursor())
+    compact = runner._inventory(tiny, catalog, 3, Cursor(), compact=True)
+    for name, baseline in offline["tables"].items():
+        control, trial = (r["tables"][name] for r in (plain, compact))
+        assert "compact" not in control
+        assert trial["compact"] is (name != "Aircraft")
+        assert trial["verified_rows"] == control["verified_rows"] == baseline["rows"]
+        assert trial["digest"] == control["digest"] == baseline["digest"]
+        assert trial["columns"] == control["columns"] == baseline["columns"]
+        assert trial["bound_content_bytes"] <= control["json_bytes"]
+
+
+def test_profile_separates_file_growth_from_log_occupancy_and_rollback():
+    class Observer:
+        phase = 0
+
+        def execute(self, statement, params=None):
+            if "sys.dm_exec_sessions" in statement:
+                assert params == (91, 91)
+                self.row = (100 + self.phase * 15, 21, 3, 7, (2, 40, 0)[self.phase], 500 - self.phase)
+            elif "sys.dm_exec_session_wait_stats" in statement:
+                assert params == (91,)
+                self.rows = [("WRITELOG", 12 + self.phase)]
+            elif "sys.dm_io_virtual_file_stats" in statement:
+                self.rows = [(2, "LOG", 8192 * (1 + self.phase), 3, 4, 5, 6, 7 + self.phase, 8)]
+            else:
+                assert statement == "SET LOCK_TIMEOUT 5000"
+
+        def fetchone(self):
+            return self.row
+
+        def fetchall(self):
+            return self.rows
+
+    monitor = Observer()
+    worker = SimpleNamespace(execute=lambda sql: None, fetchone=lambda: (91,))
+    profile = runner.StorageProfile(monitor, worker)
+    monitor.phase = 1
+    profile.finish("generate_and_write")
+    monitor.phase = 2
+    profile.finish("rollback")
+    write, rollback = profile.phases.values()
+    assert write["worker"]["cpu_ms"] == 15
+    assert write["wait_ms"]["WRITELOG"] == 1
+    assert write["files"]["LOG_2"]["growth_bytes"] == 8192
+    assert write["files"]["LOG_2"]["written_bytes"] == 1
+    assert write["database_log_used_bytes_after"] == 499
+    assert write["transaction_log_bytes_after"] == rollback["transaction_log_bytes_before"] == 40
+    assert rollback["transaction_log_bytes_after"] == 0

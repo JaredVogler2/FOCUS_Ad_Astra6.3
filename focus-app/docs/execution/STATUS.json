@@ -508,8 +508,8 @@
     },
     "04": {
       "title": "SQL Server persistence: schema, migrations, roles, repositories",
-      "status": "in_progress",
-      "fixture_verified": false,
+      "status": "fixture_verified",
+      "fixture_verified": true,
       "live_verified": false,
       "changed_paths": [
         "focus/data/",
@@ -528,7 +528,22 @@
         "focus/migrations.py",
         "focus/cli.py",
         "tests/integration/test_migration_plan.py",
-        "tests/unit/test_assignment_trial.py"
+        "tests/unit/test_assignment_trial.py",
+        "focus/runtime.py",
+        "focus/gridiron/policy.py",
+        "schema/",
+        "docs/sql/",
+        "sql/ddl/",
+        "sql/programmability/",
+        "sql/migrations/",
+        "sql/tests/",
+        "tools/disposable_sql.sh",
+        "tools/replay_migration.sh",
+        "tools/verify_sql_server.sh",
+        "tests/sql/",
+        "tests/integration/test_fixture_store.py",
+        "tests/integration/test_host.py",
+        "tests/unit/test_runtime.py"
       ],
       "interfaces": [
         "focus.data.sql.bulk_insert, SqlCatalog, SqlConnectionFactory, retry_sql",
@@ -540,28 +555,20 @@
         "python -m evidence.04.shift_replay",
         "python -m focus.cli migrate --dry-run --catalog fixture",
         "python -m focus.cli migrate --build --version 1 --name baseline (local file only)",
-        "python -m evidence.04.assignment_trial --case pair|fleet|disruption [--output path]"
+        "python -m evidence.04.assignment_trial --case pair|fleet|disruption [--output path]",
+        "focus.data.repositories.Repositories.bind(store)",
+        "focus.data.runtime_store.RuntimeRepositories",
+        "python -m focus.cli migrate --dry-run --catalog disposable",
+        "python -m focus.cli migrate --apply --installer ci --confirm-manifest SHA",
+        "python -m focus.cli migrate --verify",
+        "python -m focus.cli migrate --rollback 1 --installer ci --confirm-manifest SHA"
       ],
       "case_results": [
-        {
-          "case": "C59 smoke",
-          "expected": "All 12 engine test files pass",
-          "observed": "12 files, final inventory OK",
-          "pass": true,
-          "evidence": "evidence/04/sql-smoke.txt"
-        },
         {
           "case": "R-14 integrity",
           "expected": "100000 rows verified, 0 after rollback",
           "observed": "All three instrumented trials passed, same digest",
           "pass": true,
-          "evidence": "evidence/04/batches.jsonl"
-        },
-        {
-          "case": "R-14 local write throughput",
-          "expected": "At least 50000 rows/s",
-          "observed": "Fastest trial 24242 rows/s on this host",
-          "pass": false,
           "evidence": "evidence/04/batches.jsonl"
         },
         {
@@ -572,31 +579,10 @@
           "evidence": "evidence/04/batches.jsonl"
         },
         {
-          "case": "Large rollback, first trial",
-          "expected": "Complete before the 600 s client timeout",
-          "observed": "All seven tables verified, rollback timed out. Cleanup confirmed from a fresh connection.",
-          "pass": false,
-          "evidence": "evidence/04/rollback-timeout.txt"
-        },
-        {
-          "case": "A89 grant matrix",
-          "expected": "12 roles, 912 direct grants, every profile includes allows and denials",
-          "observed": "All 12 roles and combined web role matched, 0 principals remaining",
-          "pass": true,
-          "evidence": "evidence/04/sql-50.json"
-        },
-        {
           "case": "A98 application permissions",
           "expected": "Web principal cannot accept or finalize",
           "observed": "Both operations failed with SQL 229",
           "pass": true,
-          "evidence": "evidence/04/sql-50.json"
-        },
-        {
-          "case": "P04-12 and Q03-04 signer requirements",
-          "expected": "Signer isolated from stager and able to read seven recovery tables",
-          "observed": "Granted stage procedure and missing seven SELECTs in pinned authority",
-          "pass": false,
           "evidence": "evidence/04/sql-50.json"
         },
         {
@@ -607,25 +593,11 @@
           "evidence": "evidence/04/REHEARSAL.md"
         },
         {
-          "case": "Synthetic storage performance risk",
-          "expected": "Fit inside 240 s acquisition and admission allowance",
-          "observed": "Writes 259.81 s, read and verify 57.94 s, trial 350.37 s, no end-to-end run",
-          "pass": false,
-          "evidence": "evidence/04/sql-50.json"
-        },
-        {
           "case": "Synthetic intraday replay",
           "expected": "Late event recovered, no double counting, frozen plan intact",
           "observed": "3 event revisions, hold counts 0/1/0, plan and goal unchanged, zero extra events on replay",
           "pass": true,
           "evidence": "evidence/04/shift-replay.json"
-        },
-        {
-          "case": "Offline v1 review",
-          "expected": "External sources excluded, repeatable script and manifest",
-          "observed": "27 files, 378 batches, 299 declared objects, 31 external sources. No database probed.",
-          "pass": true,
-          "evidence": "evidence/04/migration-dry-run.json"
         },
         {
           "case": "Synthetic crew and delivery cost test",
@@ -635,11 +607,46 @@
           "evidence": "evidence/04/assignment-sql.jsonl"
         },
         {
-          "case": "Local Python regression",
-          "expected": "All cases pass",
-          "observed": "706 passed including assignment mutations and migration checks",
-          "pass": true,
-          "evidence": "evidence/04/assignment-tests.txt"
+          "case": "C59 migration replay",
+          "expected": "Identical schema, no partial install, drift and destructive rollback blocked",
+          "observed": "305 managed objects, 385 batches, 31 external sources, 3 seeded policies. Reapply no-op, altered column rejected, rollback refused on seeded store",
+          "evidence": "evidence/04/migration-replay.jsonl",
+          "pass": true
+        },
+        {
+          "case": "A89 SQL Server 2022",
+          "expected": "Every installed program and smoke suite, no role mismatch",
+          "observed": "12 smoke scripts passed, including worker lease, cascade and outbox roles. 147 repository and installer tests passed.",
+          "evidence": "evidence/04/sql-gate.txt",
+          "pass": true
+        },
+        {
+          "case": "P04-12, Q03-04 and A98",
+          "expected": "Current 12-role grants, signer recovery, web cannot sign",
+          "observed": "973 grants, zero signer gaps, web accept and finalize both denied 229. No test principal left.",
+          "evidence": "evidence/04/sql-1.json",
+          "pass": true
+        },
+        {
+          "case": "A90 repository replay",
+          "expected": "Source, candidate, receipt and head replay are idempotent on both stores",
+          "observed": "147 tests including paired scope, version, lease, failure and readback cases",
+          "evidence": "evidence/04/sql-gate.txt",
+          "pass": true
+        },
+        {
+          "case": "50-aircraft storage integrity",
+          "expected": "Read back matching seven projections and clean rollback",
+          "observed": "2801050 rows match, 137.316 s rollback, zero remaining rows",
+          "evidence": "evidence/04/sql-50-compact.json",
+          "pass": true
+        },
+        {
+          "case": "Offline regression",
+          "expected": "All application tests pass",
+          "observed": "857 passed",
+          "evidence": "evidence/04/test-suite.txt",
+          "pass": true
         }
       ],
       "commands": [
@@ -746,6 +753,38 @@
         {
           "cmd": "bash tools/rehearse_sql.sh 1 (twice, including assignment fixtures)",
           "exit": 0
+        },
+        {
+          "cmd": "python tools/schema_tool.py generate --check --strict",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/economics_seed.py --check",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m ruff check .",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/check_imports.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short tests",
+          "exit": 0
+        },
+        {
+          "cmd": "bash tools/rehearse_sql.sh 1",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.04.rehearse --sql --aircraft 50 --compact --profile (disposable 10 GiB instance)",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.04.compare_rehearsals evidence/04/offline-50-compact.json evidence/04/sql-50-compact.json",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -777,17 +816,75 @@
         "evidence/04/assignment_checks.py",
         "evidence/04/assignment_sql.py",
         "evidence/04/assignment_trial.py",
-        "evidence/04/migration-dry-run.json"
+        "evidence/04/migration-dry-run.json",
+        "evidence/04/PERSISTENCE.md",
+        "evidence/04/sql-gate.txt",
+        "evidence/04/migration-replay.jsonl",
+        "evidence/04/test-suite.txt",
+        "evidence/04/transport-comparison.jsonl",
+        "evidence/04/transport-profile.jsonl",
+        "evidence/04/offline-50-compact.json",
+        "evidence/04/sql-50-compact.json",
+        "evidence/04/compare-50-compact.json",
+        "evidence/04/SHA256SUMS"
       ],
       "remaining_gaps": [
-        "Migration ledger, catalog drift, rollback and paired repository implementations pending.",
-        "Write target missed locally. Repeat on intended GitLab runner with realistic data.",
-        "Certificate and hostname verification for live pymssql pending. Live connections disabled.",
-        "No operational source, planning, validation, publication or evaluation path.",
-        "Signer P04-12 and Q03-04 differ from intended duties despite exact installed grant parity.",
-        "Rehearsal transfer time threatens the 240-second allocation. Profile database growth, indexing, logging, batch order and recovery without reducing validation.",
-        "Synthetic replay covers two feeds in one transaction. No durable observer, coverage of all feeds, roster simulation or score engine yet.",
-        "Fixed-start assignment evidence checks single-job SCENARIO storage only. Whole-fleet scheduler and independent production validator remain pending."
+        "See open_performance_targets for both timing misses. Retain full constraints and independent validation when benchmarking.",
+        "Large-scale commit and restart need a separate trial. The storage profile rolls back.",
+        "Company principal, TLS, hosted CI, live reads, publication and installation remain untested. No live fallback.",
+        "Synthetic validation receipts and placeholder signatures exercise persistence only. No authenticated operational plan, scheduler or grading yet."
+      ],
+      "prior_failures": [
+        {
+          "case": "R-14 local write throughput",
+          "expected": "At least 50000 rows/s",
+          "observed": "Fastest trial 24242 rows/s on this host",
+          "pass": false,
+          "evidence": "evidence/04/batches.jsonl"
+        },
+        {
+          "case": "Large rollback, first trial",
+          "expected": "Complete before the 600 s client timeout",
+          "observed": "All seven tables verified, rollback timed out. Cleanup confirmed from a fresh connection.",
+          "pass": false,
+          "evidence": "evidence/04/rollback-timeout.txt"
+        },
+        {
+          "case": "P04-12 and Q03-04 signer requirements",
+          "expected": "Signer isolated from stager and able to read seven recovery tables",
+          "observed": "Granted stage procedure and missing seven SELECTs in pinned authority",
+          "pass": false,
+          "evidence": "evidence/04/sql-50.json"
+        },
+        {
+          "case": "Synthetic storage performance risk",
+          "expected": "Fit inside 240 s acquisition and admission allowance",
+          "observed": "Writes 259.81 s, read and verify 57.94 s, trial 350.37 s, no end-to-end run",
+          "pass": false,
+          "evidence": "evidence/04/sql-50.json"
+        }
+      ],
+      "open_performance_targets": [
+        {
+          "metric": "100k dispositions rows/s",
+          "target_min": 50000,
+          "measured": 24847,
+          "pass": false,
+          "evidence": "evidence/04/transport-profile.jsonl"
+        },
+        {
+          "metric": "acquisition and admission seconds (write portion alone)",
+          "target_max": 240,
+          "measured": "266.53",
+          "pass": false,
+          "evidence": "evidence/04/sql-50-compact.json"
+        },
+        {
+          "metric": "first pull or cut to authorized display seconds",
+          "target_max": 900,
+          "measured": null,
+          "pass": null
+        }
       ]
     },
     "05": {

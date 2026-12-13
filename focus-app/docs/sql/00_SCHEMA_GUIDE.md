@@ -86,9 +86,11 @@ Gridiron prefixes are registered in `docs/reference/12_GRIDIRON.md` and must not
 | `focus_evaluator` | Observations and scoring | EXECUTE evaluation/observation procedures; INSERT observation, performance and recognition tables | stage, sign, accept |
 | `focus_observation_producer` | Company producers | INSERT into `focus_stage` landing tables and receipts | read FOCUS tables |
 | `focus_outbox_dispatcher` | Event delivery | SELECT `focus.Outbox`; UPDATE (`DeliveredAtUtc`, `DeliveredBy`) only | anything else |
-| `focus_retention` | Retention jobs | EXECUTE purge procedures only | ad-hoc DELETE |
+| `focus_retention` | Retention jobs | EXECUTE purge procedures and own pipeline steps | ad-hoc DELETE |
 | `focus_gridiron_worker` | Weekly Gridiron worker | SELECT canonical read views; INSERT/UPDATE `gridiron` tables | write any `focus` table |
 | `focus_rate_loader` | Owner rate-table loads (operator action under an owner decision) | EXECUTE `usp_LoadEconomicRateTable`, `usp_ActivateEconomicRateTable`; SELECT the rate-table tables and views | anything else (no direct INSERT/UPDATE) |
+
+The source, app compute, staging, signing, evaluation, retention and Gridiron workers use the control procedures for their respective steps. A claim or completion requires the matching SQL role. Failing a required predecessor can also block dependent steps. The signer can read persisted projection rows to reconcile retries. Only the staging role executes the private stage readback. See `schema/roles.yaml` for exact object and column permissions.
 
 The installer is a DBA principal; no script grants DDL. The app login is never a member of any role except
 `focus_app_reader` and `focus_app_command`. Grants are generated from one matrix and tested positively and negatively
@@ -99,7 +101,7 @@ on the engine (A89, A98).
 | Range | Domain | Range | Domain |
 | --- | --- | --- | --- |
 | 51000–51049 | control, pipeline, outbox (51010 outbox append-only) | 51500–51599 | observations, claims, decisions, amendments |
-| 51050–51099 | migrations | 51600–51699 | publication (51610 stage idempotency conflict, 51611 stage sha mismatch, 51620 publish lock, 51621 no staged bytes, 51622 no clean readback, 51623 head moved) |
+| 51050–51099 | migrations and generated control lifecycle triggers | 51600–51699 | publication (51610 stage idempotency conflict, 51611 stage sha mismatch, 51620 publish lock, 51621 no staged bytes, 51622 no clean readback, 51623 head moved, 51624 finalization lock) |
 | 51100–51199 | source runs and snapshots (51110 dataset sealed; 51130–51149 the owner rate table) | 51700–51799 | (reserved) |
 | 51200–51299 | workforce, pools, eligibility | 51800–51899 | evaluation and recognition (51821 evidence guard) |
 | 51300–51399 | durations and statistics | 51900–51999 | retention |
@@ -133,6 +135,7 @@ on the engine (A89, A98).
 | `10_analytics.sql` | `usp_InsertScenarioSnapshot` (the only way the compute role creates a snapshot, SCENARIO namespace only) |
 | `11_durations.sql` | `vDurationStatisticSql` and `usp_CheckDurationParity` — SQL Server recomputes the duration statistics from admitted episodes (PERCENTILE_CONT) and reports drift (A221) |
 | `12_economics.sql` | The owner's airline rate table in SQL Server: `usp_LoadEconomicRateTable` (exact file bytes hashed, rows validated, immutable revision), `usp_ActivateEconomicRateTable` (forward-only head + history), views `vActiveEconomicRate`, `vActiveCustomerOperator`, `vActiveCustomerModelRate` (A211, A212) |
+| `13_pipeline_control.sql` | Worker and pipeline claims, leases, terminal failure propagation and transactional outbox |
 | `90_roles_and_grants.sql` | Generated from `schema/roles.yaml` (column-level SELECT for the app reader excludes payload columns; coverage-checked) |
 
 `sql/tests/*.sql` run after installation and print one `PASS` line per proved rule; any failure stops the verification.

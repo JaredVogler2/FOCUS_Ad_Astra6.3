@@ -55,8 +55,10 @@ def _login(client, persona="manager"):
 
 
 @pytest.fixture
-def workspace():
-    return create_app(settings=load_settings({}), registry=_registry())
+def workspace(tmp_path):
+    return create_app(
+        settings=load_settings({"FOCUS_RUNTIME_DIR": str(tmp_path)}), registry=_registry()
+    )
 
 
 def test_no_data_launch(tmp_path):

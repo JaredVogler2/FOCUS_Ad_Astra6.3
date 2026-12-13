@@ -171,7 +171,7 @@ BEGIN
         COMMIT TRANSACTION;
         RETURN;
     END;
-    IF ISNULL(@version, 0) <> @ExpectedVersion
+    IF @ExpectedVersion IS NULL OR ISNULL(@version, 0) <> @ExpectedVersion
         THROW 51146, 'RATE_TABLE_HEAD_MOVED: the expected version is stale', 1;
     IF @currentEff IS NOT NULL AND @eff < @currentEff
         THROW 51147, 'RATE_TABLE_HEAD_ONLY_MOVES_FORWARD_IN_EFFECTIVE_TIME', 1;

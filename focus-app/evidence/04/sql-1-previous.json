@@ -1,0 +1,303 @@
+{
+  "batch_rows": 10000,
+  "end_to_end_seconds": null,
+  "generate_and_hash_us": 595086,
+  "permissions": {
+    "direct_grants": 912,
+    "probe_users_after_rollback": 0,
+    "profiles": {
+      "focus_app_command": {
+        "allowed": 3,
+        "denied": 1114
+      },
+      "focus_app_reader": {
+        "allowed": 224,
+        "denied": 893
+      },
+      "focus_evaluator": {
+        "allowed": 246,
+        "denied": 871
+      },
+      "focus_gridiron_worker": {
+        "allowed": 97,
+        "denied": 1020
+      },
+      "focus_observation_producer": {
+        "allowed": 50,
+        "denied": 1067
+      },
+      "focus_outbox_dispatcher": {
+        "allowed": 3,
+        "denied": 1114
+      },
+      "focus_pipeline_worker": {
+        "allowed": 245,
+        "denied": 872
+      },
+      "focus_rate_loader": {
+        "allowed": 34,
+        "denied": 1083
+      },
+      "focus_retention": {
+        "allowed": 7,
+        "denied": 1110
+      },
+      "focus_signer": {
+        "allowed": 71,
+        "denied": 1046
+      },
+      "focus_source_worker": {
+        "allowed": 179,
+        "denied": 938
+      },
+      "focus_stager": {
+        "allowed": 53,
+        "denied": 1064
+      },
+      "web": {
+        "allowed": 226,
+        "denied": 891
+      }
+    },
+    "role_count": 12,
+    "signer_policy_gaps": {
+      "P04-12": "Signer has EXECUTE on focus.usp_ReadPlanStage",
+      "Q03-04": {
+        "missing_recovery_select": [
+          "focus.PlanAssignment",
+          "focus.PlanCrewMember",
+          "focus.PlanDuty",
+          "focus.PlanJobDisposition",
+          "focus.PlanAircraftOutcome",
+          "focus.CommitmentResult",
+          "focus.PlanProjectionManifest"
+        ]
+      }
+    },
+    "web_denials": {
+      "focus.usp_AcceptPlan": 229,
+      "focus.usp_FinalizePlanAcceptance": 229
+    }
+  },
+  "pymssql": "2.4.7",
+  "python": "3.12.14",
+  "python_peak_rss_kib": 93776,
+  "role": "focus_source_worker",
+  "rollback_us": 1061932,
+  "rows_after_rollback": 0,
+  "schedule_produced": false,
+  "schema": "b0526f666bc80888cd5a35ffdd023847b9d24a67db89445c0f0a58ca29a80120",
+  "scope": "synthetic SQL projections",
+  "snapshot_id": "SNP-a83b4e7845eb5f1035a7e75ab1da9e3c4aa141a5a60f1c29facdb3aaff4e8db8",
+  "spec": {
+    "aircraft": 1,
+    "baseline_per_line": 4500,
+    "experiment": "stage04.projections.v1",
+    "open_rework_per_line": 900,
+    "part_holds_per_line": 1080,
+    "policy": "POL-634ab2085b8a6b9d0789d415608a3f44411ac2102d6d4aadcb9b70cb51dec39b",
+    "rework_per_line": 3000,
+    "seed": 2601027,
+    "synthetic": true,
+    "template_edges_per_line": 22000
+  },
+  "sql_server": "16.0.4335.5",
+  "storage_trial_us": 5743624,
+  "tables": {
+    "Aircraft": {
+      "batches": 1,
+      "columns": [
+        "SnapshotId",
+        "LineNumber",
+        "Site",
+        "Program",
+        "SourceRows",
+        "DuplicateSourceRows",
+        "CensusJobs",
+        "AdmittedOpenJobs",
+        "VerifiedCompleteJobs",
+        "BlockedJobs",
+        "QuarantinedJobs",
+        "ExcludedJobs",
+        "ExecutableOnlyJobs",
+        "ConditionalJobs",
+        "StatusCountsJson",
+        "ScopeAdmission",
+        "CalendarStatus",
+        "CalendarHoles",
+        "CalendarConflictDays",
+        "DueState",
+        "DueUnknownReason"
+      ],
+      "db_calls_us": 7672,
+      "digest": "4df1f0edb5d7d873a57102ff88480b7d5ac1933e385f50076232c71de6c8f2a2",
+      "json_bytes": 222,
+      "read_verify_us": 3745,
+      "rows": 1,
+      "verified_rows": 1,
+      "write_us": 7834
+    },
+    "Edge": {
+      "batches": 4,
+      "columns": [
+        "SnapshotId",
+        "EdgeId",
+        "FromNodeId",
+        "ToNodeId",
+        "FromJobId",
+        "ToJobId",
+        "LineNumber",
+        "EdgeType",
+        "LagMinutes",
+        "IsHard",
+        "Basis",
+        "RawRelationshipType",
+        "RawIsHard",
+        "EvidenceRefsJson"
+      ],
+      "db_calls_us": 1746998,
+      "digest": "df74e7e6697c4b57573355739c20bd57c10c3e12d28e41bfb0d30f176476f929",
+      "json_bytes": 14768004,
+      "read_verify_us": 658872,
+      "rows": 29920,
+      "verified_rows": 29920,
+      "write_us": 1937124
+    },
+    "Job": {
+      "batches": 1,
+      "columns": [
+        "SnapshotId",
+        "JobId",
+        "Site",
+        "Program",
+        "LineNumber",
+        "Soi",
+        "SourceStatus",
+        "StatusClass",
+        "Team",
+        "IsRework",
+        "ReworkClass",
+        "ParentSoi",
+        "RootSoi",
+        "ActualCompleteUtc",
+        "CrewDemand",
+        "FinalQaRequired",
+        "InProcessQaRequired",
+        "StartPhaseId",
+        "FinishPhaseId",
+        "Disposition",
+        "ExecutableEligible",
+        "ExecutableOnlyReasonsJson",
+        "ConditionalReasonsJson",
+        "SourceEvidenceRef"
+      ],
+      "db_calls_us": 534184,
+      "digest": "bbda7eb95d99c64c9c1e5354486056e842f84237ca319392ef199b7f14580d2d",
+      "json_bytes": 3540991,
+      "read_verify_us": 184171,
+      "rows": 7500,
+      "verified_rows": 7500,
+      "write_us": 591677
+    },
+    "PartShortage": {
+      "batches": 1,
+      "columns": [
+        "SnapshotId",
+        "RecordId",
+        "LineNumber",
+        "ScopeJobCount",
+        "UsedOnSoi",
+        "UsedOnJobId",
+        "RootJobId",
+        "ShortageStatus",
+        "EtaUtc",
+        "ReleaseMilestoneId",
+        "ReasonCodesJson",
+        "SourceEvidenceRef"
+      ],
+      "db_calls_us": 80015,
+      "digest": "207007bd83da8d0a1aff4d1d7904b23da73f44d2e8cbeb4313057633b0cf14c1",
+      "json_bytes": 428761,
+      "read_verify_us": 23538,
+      "rows": 1080,
+      "verified_rows": 1080,
+      "write_us": 87481
+    },
+    "Phase": {
+      "batches": 2,
+      "columns": [
+        "SnapshotId",
+        "PhaseId",
+        "JobId",
+        "LineNumber",
+        "PhaseKind",
+        "Ordinal",
+        "SequenceInJob",
+        "IsParallelBranch",
+        "ElapsedMinutes",
+        "StandardPersonMinutes",
+        "ParentElapsedMinutes",
+        "CrewDemand",
+        "RoleCode",
+        "DemandTeam",
+        "Status",
+        "Label"
+      ],
+      "db_calls_us": 1035132,
+      "digest": "da05c0c8ec44eb8012a12d73371e5eaba494d04368683192c97b275ddc5db82c",
+      "json_bytes": 3984777,
+      "read_verify_us": 238462,
+      "rows": 13440,
+      "verified_rows": 13440,
+      "write_us": 1117972
+    },
+    "ReleaseMilestone": {
+      "batches": 1,
+      "columns": [
+        "SnapshotId",
+        "MilestoneId",
+        "NativeKey",
+        "Kind",
+        "LineNumber",
+        "Label",
+        "ReleaseStatus",
+        "FloorPrecision",
+        "ForecastFloorUtc",
+        "SourceRecordId",
+        "ScopeJobIdsJson",
+        "ReasonCodesJson",
+        "EvidenceRefsJson"
+      ],
+      "db_calls_us": 66197,
+      "digest": "6d1309afae69d063a91cf7656654f1b8c8fda80d637ffa15ec58f0e624da6e26",
+      "json_bytes": 408241,
+      "read_verify_us": 25073,
+      "rows": 1080,
+      "verified_rows": 1080,
+      "write_us": 74795
+    },
+    "ReworkLink": {
+      "batches": 1,
+      "columns": [
+        "SnapshotId",
+        "ChildJobId",
+        "LineNumber",
+        "ChildSoi",
+        "RootSoi",
+        "ParentSoi",
+        "RootJobId",
+        "ReworkClass",
+        "ChildSourceStatus",
+        "LinkStatus",
+        "InjectionBasis"
+      ],
+      "db_calls_us": 84102,
+      "digest": "bada828f9e1465dd68b88e450cf2244b27ddc0170068bbab24c5c004af1fbd2c",
+      "json_bytes": 919801,
+      "read_verify_us": 55155,
+      "rows": 3000,
+      "verified_rows": 3000,
+      "write_us": 99323
+    }
+  }
+}

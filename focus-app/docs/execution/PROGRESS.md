@@ -12,7 +12,13 @@ The post-review instruction to incorporate the findings is recorded in [A-13 to 
 See the [build plan](BUILD_PLAN.md) and [application setup](../../README.md).
 Read earlier statements about the pause and absence of code as the history of stage 00.
 
-### Stage 04 in progress
+### Stage 04 fixture verified on December 13
+
+[Storage and recovery](../../evidence/04/PERSISTENCE.md) covers the final disposable SQL Server build, durable fixture and SQL repositories, application role corrections, and per-scenario web storage. The clean run passed 12 SQL scripts, 147 repository and migration tests and 857 offline tests. The installer applied 305 managed objects with identical catalog metadata and guarded recovery. No live installation, hosted jobs, signed operational display or planner run.
+
+The compressed 50-aircraft **storage** profile verified 2,801,050 projected rows. The total before rollback was 351.87 seconds, with 266.53 seconds for writes. The 240-second acquisition allocation and 50,000 disposition rows/s target remain missed. Keep those findings open for stages 20 and 30. All earlier failures are retained in the register. Next in stage 05, read the complete uncapped inventory and reconcile each job at the cut.
+
+#### Earlier stage 04 measurements
 
 **12 December 2026 · Scheduling priority.** The [delivery plan](SCHEDULING_DELIVERY.md) records the confirmed CS744 plus two calendar days rule and the milestones for a planner-usable schedule. The [candidate storage test](../../evidence/04/ASSIGNMENTS.md) calculated a one-shift scenario with two named mechanics and an inspector per job. The pair gained $1,212.82 in modeled controllable cost. The 50-aircraft scenario placed 50 final jobs. In the disrupted scenario 45 fit, two lacked parts and three lacked capacity. All five unknown costs remained visible. The test uses fixed crews and slots and cannot publish. Full scheduling, all 33 groups, throughput and grading remain unverified.
 
@@ -22,7 +28,7 @@ Two fresh SQL Server 2022 containers passed the 12 scripts, returned the same as
 
 The earlier storage run passed 661 Python tests and all 12 SQL scripts locally. The 12-role check matched the generated grants. The two-feed shift replay preserved the plan and 200-minute goal while retaining a late start, both completion revisions and a temporary inspection hold. GitLab commands were checked locally. No company infrastructure, hosted jobs, operational scheduling or official grading was used for this rehearsal.
 
-**Next in stage 04.** Apply the reviewed migration in a disposable database, verify its ledger and catalog, then test restart, rollback and durable paired repositories. Re-test database growth, commit, rollback and recovery at identical volume. Resolve the signer discrepancies P04-12 and Q03-04 with the schema owner before publication. The platform team owns trust verification, job isolation and the workplace trial. Keep the live path disabled. The stage 05 source contracts and stage 06 six-aircraft input follow these gates.
+**Historical action list from December 12.** Apply the reviewed migration in a disposable database, verify its ledger and catalog, then test restart, rollback and durable paired repositories. Re-test database growth, commit, rollback and recovery at identical volume. Resolve the signer discrepancies P04-12 and Q03-04 with the schema owner before publication. The platform team owns trust verification, job isolation and the workplace trial. Keep the live path disabled. The stage 05 source contracts and stage 06 six-aircraft input follow these gates.
 
 ### Stage 03 fixture verified
 

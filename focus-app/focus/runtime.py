@@ -1,4 +1,4 @@
-"""Injectable host services and the stage 03 fixture repository (P03-04 and P03-19)."""
+"""Injectable host services. Default synthetic state is durable and isolated by scenario."""
 
 from __future__ import annotations
 
@@ -150,6 +150,8 @@ class _FixtureWorkerRuns:
 
 
 class FixtureRepositories:
+    """Explicit in-memory test double for host tests with injected records."""
+
     kind = "fixture"
 
     def __init__(self, heads: Mapping[str, Heads] | None = None) -> None:
@@ -192,5 +194,13 @@ def build_services(
     if clock is None:
         clock = FIXTURE_CLOCK if fixture else SystemClock()
     if repositories is None:
-        repositories = FixtureRepositories() if fixture else UnavailableRepositories()
+        if fixture:
+            from focus.data.fixture_store import FixtureStore
+            from focus.data.runtime_store import RuntimeRepositories
+
+            repositories = RuntimeRepositories(
+                FixtureStore(settings.runtime_dir / settings.scenario_id)
+            )
+        else:
+            repositories = UnavailableRepositories()
     return Services(settings, clock, repositories, load_policy_set(settings))

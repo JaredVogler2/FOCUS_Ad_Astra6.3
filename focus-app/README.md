@@ -2,7 +2,7 @@
 
 FOCUS is being built to plan all open aircraft work across shared resources before each shift and compare actual work with the accepted plan. [Progress](docs/execution/PROGRESS.md) and the [stage register](docs/execution/STATUS.json) distinguish tested features from planned ones.
 
-The local app shows publication readiness, with role-specific demo access and an API reference. It currently has no live source connection, scheduling engine, accepted shift plan or official grades. The timing check evaluates a supplied engineering trace.
+The local app stores synthetic commands and reads publication heads from the selected scenario under `FOCUS_RUNTIME_DIR`. It shows publication readiness, with role-specific demo access and an API reference. It currently has no live source connection, scheduling engine, accepted shift plan or official grades. The timing check evaluates a supplied engineering trace.
 
 Start with the [step-by-step scheduling plan](docs/execution/SCHEDULING_DELIVERY.md) and [synthetic crew assignment test](evidence/04/ASSIGNMENTS.md). For storage and handoff, see the [synthetic development guide](docs/execution/SYNTHETIC_DEVELOPMENT.md) and [measured SQL rehearsal](evidence/04/REHEARSAL.md).
 
@@ -82,7 +82,7 @@ python -m evidence.04.rehearse --aircraft 1
 
 For a fresh SQL Server 2022 Developer container, see the [Linux prerequisites](docs/execution/SYNTHETIC_DEVELOPMENT.md#what-works-today) before running `bash tools/rehearse_sql.sh 1`. For the larger test, use the memory and storage settings in the guide. Both runs use test data only.
 
-The [GitLab file](.gitlab-ci.yml) runs verification jobs only. Select `focus-app/.gitlab-ci.yml` as the CI configuration path in a parent checkout. The GitHub parent workflow also runs the application SQL scripts, JSON transfers, permission checks and intraday replay in an isolated disposable container. GitLab generates the single-aircraft workload offline, compares it with a checked-in SQL receipt and checks that both Python drivers import without ODBC. Never run the reset script against a shared database.
+The [GitLab file](.gitlab-ci.yml) runs verification jobs only. An optional `sql_server` job runs the full [disposable rehearsal](evidence/04/PERSISTENCE.md) on a protected SQL test runner. Select `focus-app/.gitlab-ci.yml` as the CI configuration path in a parent checkout. The GitHub parent workflow also runs the application SQL scripts, JSON transfers, permission checks and intraday replay in an isolated disposable container. GitLab generates the single-aircraft workload offline, compares it with a checked-in SQL receipt and checks that both Python drivers import without ODBC. Never run the reset script against a shared database.
 
 ## Design and evidence
 

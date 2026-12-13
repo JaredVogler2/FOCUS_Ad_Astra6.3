@@ -114,7 +114,7 @@ BEGIN
         content_sha char(64), payload_b64 varchar(max)) j
     CROSS APPLY (SELECT CAST(N'' AS xml).value('xs:base64Binary(sql:column("j.payload_b64"))', 'varbinary(max)') AS Bytes) b;
     IF EXISTS (SELECT 1 FROM @i WHERE LOWER(CONVERT(char(64), HASHBYTES('SHA2_256', Payload), 2)) <> ContentSha)
-        THROW 51505, 'PAYLOAD_SHA_MISMATCH: an interval payload does not hash to its declared content_sha', 1;
+        THROW 51507, 'PAYLOAD_SHA_MISMATCH: an interval payload does not hash to its declared content_sha', 1;
     BEGIN TRANSACTION;
     DECLARE @conflicts TABLE (SourceKey nvarchar(160), SourceRevision nvarchar(64), ExistingContentSha char(64), OfferedContentSha char(64));
     INSERT INTO @conflicts
@@ -163,7 +163,7 @@ BEGIN
         payload_b64 varchar(max)) j
     CROSS APPLY (SELECT CAST(N'' AS xml).value('xs:base64Binary(sql:column("j.payload_b64"))', 'varbinary(max)') AS Bytes) b;
     IF EXISTS (SELECT 1 FROM @d WHERE LOWER(CONVERT(char(64), HASHBYTES('SHA2_256', Payload), 2)) <> ContentSha)
-        THROW 51505, 'PAYLOAD_SHA_MISMATCH: a defect-evidence payload does not hash to its declared content_sha', 1;
+        THROW 51508, 'PAYLOAD_SHA_MISMATCH: a defect-evidence payload does not hash to its declared content_sha', 1;
     BEGIN TRANSACTION;
     DECLARE @conflicts TABLE (EvidenceId varchar(80), ExistingContentSha char(64), OfferedContentSha char(64));
     INSERT INTO @conflicts SELECT d.EvidenceId, x.ContentSha, d.ContentSha
@@ -211,7 +211,7 @@ BEGIN
         payload_b64 varchar(max)) j
     CROSS APPLY (SELECT CAST(N'' AS xml).value('xs:base64Binary(sql:column("j.payload_b64"))', 'varbinary(max)') AS Bytes) b;
     IF EXISTS (SELECT 1 FROM @v WHERE LOWER(CONVERT(char(64), HASHBYTES('SHA2_256', Payload), 2)) <> ContentSha)
-        THROW 51505, 'PAYLOAD_SHA_MISMATCH: a violation payload does not hash to its declared content_sha', 1;
+        THROW 51509, 'PAYLOAD_SHA_MISMATCH: a violation payload does not hash to its declared content_sha', 1;
     BEGIN TRANSACTION;
     DECLARE @conflicts TABLE (ViolationId varchar(80), ExistingContentSha char(64), OfferedContentSha char(64));
     INSERT INTO @conflicts SELECT v.ViolationId, x.ContentSha, v.ContentSha
@@ -435,7 +435,7 @@ BEGIN
     SET NOCOUNT ON;
     SET XACT_ABORT ON;
     IF LOWER(CONVERT(char(64), HASHBYTES('SHA2_256', @Payload), 2)) <> LOWER(@ContentSha)
-        THROW 51505, 'PAYLOAD_SHA_MISMATCH: the observation run payload does not hash to its declared content sha', 1;
+        THROW 51515, 'PAYLOAD_SHA_MISMATCH: the observation run payload does not hash to its declared content sha', 1;
     BEGIN TRANSACTION;
     DECLARE @lock int, @resource nvarchar(255) = N'focus.Observation:' + @ScopeKey;
     EXEC @lock = sp_getapplock @Resource = @resource, @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 10000;
@@ -451,7 +451,7 @@ BEGIN
     END;
     DECLARE @current bigint, @currentRun varchar(80);
     SELECT @current = Version, @currentRun = ObservationRunId FROM focus.ObservationHead WITH (UPDLOCK, HOLDLOCK) WHERE ScopeKey = @ScopeKey;
-    IF ISNULL(@current, 0) <> @ExpectedHeadVersion
+    IF @ExpectedHeadVersion IS NULL OR ISNULL(@current, 0) <> @ExpectedHeadVersion
         THROW 51502, 'HEAD_MOVED: re-read the observation head and retry', 1;
     IF @currentRun IS NOT NULL AND (SELECT AsOfUtc FROM focus.ObservationRun WHERE ObservationRunId = @currentRun) > @AsOfUtc
         THROW 51503, 'the observation head only moves forward in as-of time', 1;

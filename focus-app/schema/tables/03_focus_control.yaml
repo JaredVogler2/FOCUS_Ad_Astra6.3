@@ -77,7 +77,7 @@ tables:
       Every queued background unit of work: schedule runs, scenarios, amendments, explanations, evaluations,
       acquisitions and retention jobs requested through commands or the pipeline. Web GET requests never create one.
     grain: one row per (Kind, ScopeKey, IdempotencyKey)
-    writer: app command role (insert, cancel request); pipeline/worker roles (claim, lease, finish)
+    writer: app command role (insert, cancel request); pipeline worker and evaluator (insert; the evaluator enqueues twin_build after evaluate); the role named in Role (claim, lease, finish through focus.usp_ClaimWorkerRun / focus.usp_FinishWorkerRun)
     readers: [app reader (run status endpoint), workers]
     lifecycle: lease_state
     retention: "keep 400 days; never delete a run referenced by a plan, candidate, scenario or evaluation"
@@ -127,7 +127,7 @@ tables:
       One pre-shift pipeline instance: gather data at the cut, schedule, validate, stage, read back, sign, accept and
       publish the executable plan for the next shift within the owner's 20-minute window (D-28), then the forecast.
     grain: one row per pipeline instance (ScopeKey, IdempotencyKey)
-    writer: pipeline worker
+    writer: pipeline worker; the other step roles through focus.usp_EnsurePipelineRun and focus.usp_CompletePipelineStep
     readers: [app reader (status), operators]
     lifecycle: lease_state
     retention: forever (window and objective history is an operating record)
@@ -177,9 +177,9 @@ tables:
     kind: control
     purpose: >-
       Durable receipt of one pipeline step. A step runs only when every step it needs completed with the outputs its
-      InputSha names; a missing or failed input blocks it and everything after it. Each step is owned by exactly one role.
+      InputSha names; a missing or failed needed step blocks it and every step that needs it, directly or through other steps; steps that only wait for it to end (the forecast side, policy pipeline.forecast_after) still run. Each step is owned by exactly one role.
     grain: one row per (PipelineId, Step)
-    writer: pipeline worker (the role named in Role)
+    writer: the role named in Role, through focus.usp_ClaimPipelineStep / focus.usp_CompletePipelineStep / focus.usp_FailPipelineStep (rows are created with the run by focus.usp_EnsurePipelineRun; a terminal failure also sets the pending steps that need the failed step to blocked)
     readers: [app reader (status), operators]
     lifecycle: lease_state
     retention: forever with its PipelineRun
@@ -190,7 +190,7 @@ tables:
       - Role varchar(16) NOT NULL | source, app, stager, signer, evaluator, retention, gridiron.
       - NeedsJson nvarchar(400) NOT NULL | JSON array of step names this step needs.
       - Status varchar(16) NOT NULL | pending, running, completed, failed, blocked.
-      - InputSha char(64) NULL | SHA-256 of the concatenated OutputSha values of the needed steps.
+      - InputSha char(64) NULL | SHA-256 of the concatenated OutputSha values (64 lowercase hex characters each) of the needed steps, in the order the step's needs are listed in NeedsJson; no needs = SHA-256 of the empty string.
       - OutputSha char(64) NULL | SHA-256 of what this step produced; required when completed.
       - LeaseOwner varchar(128) NULL | Worker instance holding the lease (running only).
       - LeaseUntilUtc datetime2(6) NULL | Lease expiry (running only).
@@ -223,7 +223,7 @@ tables:
       revision). Consumers (notifications, Gridiron weekly worker, BI refresh) read in OutboxId order. Only DeliveredAtUtc
       and DeliveredBy may be set, once.
     grain: one row per event (ScopeKey, DedupeKey)
-    writer: pipeline worker and evaluator (insert); outbox dispatcher (marks delivered)
+    writer: pipeline worker and evaluator (insert); every step role through focus.usp_CompletePipelineStep (the step's one event and the domain events registered for its role); outbox dispatcher (marks delivered)
     readers: [outbox dispatcher, app reader]
     lifecycle: append_only
     update_allowed: [DeliveredAtUtc, DeliveredBy]

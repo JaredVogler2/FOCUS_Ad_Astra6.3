@@ -32,7 +32,10 @@ run_show() {  # like run, but always prints output (tests, inventory)
 echo "== recreate database $DB"
 $SQLCMD -S "$SERVER" -U "$USER_NAME" -P "$PASSWORD" -C -b -I -d master -Q "
 IF DB_ID(N'$DB') IS NOT NULL BEGIN ALTER DATABASE [$DB] SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE [$DB]; END;
-CREATE DATABASE [$DB]; ALTER DATABASE [$DB] SET COMPATIBILITY_LEVEL = 160;"
+CREATE DATABASE [$DB]; ALTER DATABASE [$DB] SET COMPATIBILITY_LEVEL = 160;
+ALTER DATABASE [$DB] SET ALLOW_SNAPSHOT_ISOLATION ON;
+ALTER DATABASE [$DB] SET READ_COMMITTED_SNAPSHOT ON;
+ALTER DATABASE [$DB] SET QUERY_STORE = ON;"
 
 shopt -s nullglob
 for f in "$ROOT"/sql/ddl/[0-9][0-9]_*.sql; do  # 01..14 then 99 (deferred FKs) by glob order

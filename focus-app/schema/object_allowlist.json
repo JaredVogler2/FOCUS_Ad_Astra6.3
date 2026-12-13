@@ -221,8 +221,14 @@
     "focus.usp_AppendSequenceViolations": "PROCEDURE",
     "focus.usp_BeginSourceRun": "PROCEDURE",
     "focus.usp_CheckDurationParity": "PROCEDURE",
+    "focus.usp_ClaimPipelineStep": "PROCEDURE",
+    "focus.usp_ClaimWorkerRun": "PROCEDURE",
+    "focus.usp_CompletePipelineStep": "PROCEDURE",
     "focus.usp_CompleteSourceRun": "PROCEDURE",
+    "focus.usp_EnsurePipelineRun": "PROCEDURE",
+    "focus.usp_FailPipelineStep": "PROCEDURE",
     "focus.usp_FinalizePlanAcceptance": "PROCEDURE",
+    "focus.usp_FinishWorkerRun": "PROCEDURE",
     "focus.usp_InferMechanicTeams": "PROCEDURE",
     "focus.usp_InsertScenarioSnapshot": "PROCEDURE",
     "focus.usp_LoadEconomicRateTable": "PROCEDURE",
@@ -338,7 +344,7 @@
     "WEB_APP.NEO_GRAPH_REWORK",
     "WEB_APP.NEO_SOI_CERT_REQUIREMENTS"
   ],
-  "spec_sha256": "b0526f666bc80888cd5a35ffdd023847b9d24a67db89445c0f0a58ca29a80120",
+  "spec_sha256": "281d3f8f382113a202b88a1409f2de34842c2c32789ef589c9b4ed7e4c448bf1",
   "tables": [
     "IE787.BERT_DAILY",
     "IE787.StaffAnalyst_Employees_FA_01",

@@ -161,6 +161,7 @@ def test_failed_login_drops_driver_message_and_does_not_retry_or_fall_back(dispo
             "PLAN_HEAD_MOVED",
         ),
         ((51110, b"focus.SourceDataset: SOURCE_RUN_SEALED"), 51110, "SOURCE_RUN_SEALED"),
+        ((51503, b"private"), 51503, "OBSERVATION_HEAD_ONLY_MOVES_FORWARD_IN_AS_OF_TIME"),
         ((51049, b"PRIVATE_SECRET: private"), 51049, "SQL_UNAVAILABLE"),
         (("42000", "private (8101)"), 8101, "SQL_UNAVAILABLE"),
         (("private (229)",), None, "SQL_UNAVAILABLE"),

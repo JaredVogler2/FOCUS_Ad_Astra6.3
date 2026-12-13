@@ -1,0 +1,16 @@
+{"case": "build", "database_probed": false, "drift": [], "ms": 141, "result": "ok"}
+{"case": "preview", "changed": false, "drift": [], "ms": 603, "result": "ok", "state": "PENDING"}
+{"case": "unconfirmed", "drift": [], "ms": 185, "result": "MANIFEST_NOT_CONFIRMED"}
+{"case": "empty", "drift": [], "ms": 276, "result": "MIGRATION_OBJECTS_MISSING"}
+{"case": "aborted install", "changed": false, "drift": [], "ms": 498, "result": "ok", "state": "PENDING"}
+{"case": "install", "changed": true, "drift": [], "ms": 1681, "result": "ok", "state": "APPLIED"}
+{"case": "verify", "changed": false, "drift": [], "ms": 470, "result": "ok", "state": "APPLIED"}
+{"case": "retry", "changed": false, "drift": [], "ms": 510, "result": "ok", "state": "APPLIED"}
+{"case": "added column", "drift": ["unexpected columns/focus.SchemaVersion.ProbeColumn"], "ms": 501, "result": "SCHEMA_DRIFT"}
+{"case": "drift blocks replay", "drift": ["unexpected columns/focus.SchemaVersion.ProbeColumn"], "ms": 539, "result": "SCHEMA_DRIFT"}
+{"case": "rollback", "changed": true, "drift": [], "ms": 1697, "result": "ok", "state": "PENDING"}
+{"case": "verify clean", "changed": false, "drift": [], "ms": 348, "result": "ok", "state": "PENDING"}
+{"case": "reinstall", "changed": true, "drift": [], "ms": 1700, "result": "ok", "state": "APPLIED"}
+{"case": "protect seeded data", "drift": [], "ms": 646, "result": "ROLLBACK_NONEMPTY"}
+{"case": "still installed", "changed": false, "drift": [], "ms": 559, "result": "ok", "state": "APPLIED"}
+{"manifest_sha256": "1e4136e76dc9f7c14b7649b3aed2754f6565a344bad31a741f8f9e842d20cd37", "seeded": 3, "passed": true}

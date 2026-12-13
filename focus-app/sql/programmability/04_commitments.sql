@@ -18,19 +18,29 @@ AS
 BEGIN
     SET NOCOUNT ON; SET XACT_ABORT ON;
     BEGIN TRANSACTION;
+    DECLARE @sealed bit = 0;
+    SELECT @sealed = 1 FROM focus.DeliveryReceipt WITH (UPDLOCK,HOLDLOCK)
+    WHERE ScopeKey = @ScopeKey AND AcceptedPlanId = @AcceptedPlanId;
     IF EXISTS (SELECT 1 FROM focus.DeliveryCommitmentObservation WITH (UPDLOCK, HOLDLOCK)
                WHERE ScopeKey = @ScopeKey AND LineNumber = @LineNumber AND AcceptedPlanId = @AcceptedPlanId)
     BEGIN
+        IF NOT EXISTS (SELECT 1 FROM focus.DeliveryCommitmentObservation
+                       WHERE ScopeKey = @ScopeKey AND LineNumber = @LineNumber AND AcceptedPlanId = @AcceptedPlanId
+                         AND CONVERT(varbinary(256),ScopeKey) = CONVERT(varbinary(256),@ScopeKey)
+                         AND DATALENGTH(Payload) = DATALENGTH(@ObservationPayload) AND Payload = @ObservationPayload)
+            THROW 51407, 'DELIVERY_OBSERVATION_CONFLICT', 1;
         SET @Replayed = 1;                                   -- replay of the same accepted plan: nothing changes
         COMMIT TRANSACTION;
         RETURN;
     END;
-    IF NOT EXISTS (SELECT 1 FROM focus.PublishedPlan WHERE PlanId = @AcceptedPlanId)
+    IF @sealed = 1 THROW 51406, 'DELIVERY_RECEIPT_SEALED', 1;
+    IF NOT EXISTS (SELECT 1 FROM focus.PublishedPlan WHERE PlanId = @AcceptedPlanId
+                   AND CONVERT(varbinary(256),ScopeKey) = CONVERT(varbinary(256),@ScopeKey))
         THROW 51401, 'COMMITMENT_OBSERVATION_REQUIRES_AN_ACCEPTED_PLAN', 1;
     DECLARE @current bigint, @original date;
     SELECT @current = Version, @original = OriginalDate FROM focus.DeliveryCommitment WITH (UPDLOCK, HOLDLOCK)
     WHERE ScopeKey = @ScopeKey AND LineNumber = @LineNumber;
-    IF COALESCE(@current, 0) <> @ExpectedVersion
+    IF @ExpectedVersion IS NULL OR COALESCE(@current, 0) <> @ExpectedVersion
         THROW 51420, 'COMMITMENT_VERSION_MOVED: re-read and re-derive', 1;
     IF @original IS NOT NULL AND @OriginalDate IS NOT NULL AND @OriginalDate <> @original
         THROW 51403, 'ORIGINAL_COMMITMENT_DATE_NEVER_CHANGES', 1;
@@ -71,16 +81,23 @@ CREATE OR ALTER PROCEDURE focus.usp_RecordDeliveryReceipt
 AS
 BEGIN
     SET NOCOUNT ON; SET XACT_ABORT ON;
-    IF EXISTS (SELECT 1 FROM focus.DeliveryReceipt WHERE ScopeKey = @ScopeKey AND AcceptedPlanId = @AcceptedPlanId)
+    BEGIN TRANSACTION;
+    IF NOT EXISTS (SELECT 1 FROM focus.PublishedPlan WHERE PlanId = @AcceptedPlanId
+                   AND CONVERT(varbinary(256),ScopeKey) = CONVERT(varbinary(256),@ScopeKey))
+        THROW 51408, 'DELIVERY_RECEIPT_REQUIRES_AN_ACCEPTED_PLAN', 1;
+    IF EXISTS (SELECT 1 FROM focus.DeliveryReceipt WITH (UPDLOCK,HOLDLOCK) WHERE ScopeKey = @ScopeKey AND AcceptedPlanId = @AcceptedPlanId)
     BEGIN
-        IF NOT EXISTS (SELECT 1 FROM focus.DeliveryReceipt WHERE ScopeKey = @ScopeKey AND AcceptedPlanId = @AcceptedPlanId AND ContentSha = @ContentSha)
+        IF NOT EXISTS (SELECT 1 FROM focus.DeliveryReceipt WHERE ScopeKey = @ScopeKey AND AcceptedPlanId = @AcceptedPlanId AND ContentSha = @ContentSha
+                         AND AircraftObserved = @AircraftObserved AND Payload = @Payload AND DATALENGTH(Payload) = DATALENGTH(@Payload))
             THROW 51404, 'DELIVERY_RECEIPT_REPLAYED_WITH_DIFFERENT_CONTENT', 1;
+        COMMIT TRANSACTION;
         RETURN;
     END;
-    IF (SELECT COUNT(*) FROM focus.DeliveryCommitmentObservation WHERE ScopeKey = @ScopeKey AND AcceptedPlanId = @AcceptedPlanId) <> @AircraftObserved
+    IF @AircraftObserved IS NULL OR (SELECT COUNT(*) FROM focus.DeliveryCommitmentObservation WHERE ScopeKey = @ScopeKey AND AcceptedPlanId = @AcceptedPlanId) <> @AircraftObserved
         THROW 51405, 'DELIVERY_RECEIPT_COUNT_MISMATCH: not every aircraft observation of the plan is recorded', 1;
     INSERT focus.DeliveryReceipt (ScopeKey, AcceptedPlanId, AircraftObserved, ContentSha, Payload, RecordedAtUtc)
     VALUES (@ScopeKey, @AcceptedPlanId, @AircraftObserved, @ContentSha, @Payload, @NowUtc);
+    COMMIT TRANSACTION;
 END;
 GO
 

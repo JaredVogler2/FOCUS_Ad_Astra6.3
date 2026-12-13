@@ -7,6 +7,7 @@ No retry is performed inside a write.
 
 from __future__ import annotations
 
+import gzip
 import json
 import re
 from collections.abc import Iterable, Mapping
@@ -140,18 +141,26 @@ def _converter(column: Column):
     return convert
 
 
-def _insert_statement(target: str, columns: tuple[Column, ...]) -> str:
+def _insert_statement(
+    target: str, columns: tuple[Column, ...], *, shared: bool = False, compressed: bool = False
+) -> str:
     declarations = []
     projection = []
-    for index, column in enumerate(columns):
+    if shared:
+        # Bind once, including the explicit type, for the whole plan or snapshot.
+        projection.append(f"CONVERT({columns[0].sql_type},%s)")
+    for index, column in enumerate(columns[1:] if shared else columns):
         binary = column.sql_type.startswith(("binary(", "varbinary("))
         kind = "varchar(max)" if binary else column.sql_type
         declarations.append(f"{column.quoted} {kind} 'strict $[{index}]'")
         projection.append(f"CONVERT({column.sql_type},{column.quoted},2)" if binary else column.quoted)
     names = ",".join(c.quoted for c in columns)
+    # JSON is guaranteed ASCII. Capture those exact bytes in VARCHAR before
+    # OPENJSON expands escapes. Casting these UTF-8 bytes to NVARCHAR corrupts them.
+    batch = "CONVERT(varchar(max), DECOMPRESS(%s))" if compressed else "%s"
     return (
         f"INSERT INTO {target} ({names}) "
-        f"SELECT {','.join(projection)} FROM OPENJSON(%s) WITH ({','.join(declarations)}); "
+        f"SELECT {','.join(projection)} FROM OPENJSON({batch}) WITH ({','.join(declarations)}); "
         "SELECT @@ROWCOUNT;"
     )
 
@@ -177,19 +186,35 @@ def bulk_insert(
     columns: Iterable[str] | None = None,
     batch_rows: int = 5000,
     max_json_bytes: int = 4 * 1024 * 1024,
+    common_id: str | None = None,
+    compressed: bool = False,
 ) -> BulkResult:
     """Insert through pymssql using a JSON array of ordered rows.
 
     The byte limit is on unescaped ASCII JSON before driver quoting. The database
     enforces roles and key uniqueness. Preserve SQL NULL separately from empty text.
+    Optional common_id requires the initial PlanId or SnapshotId on *every* input
+    to equal that value. Compression leaves the uncompressed JSON cap unchanged.
     """
     if type(batch_rows) is not int or not 1 <= batch_rows <= 10000:
         raise SqlError("BATCH_ROW_LIMIT")
     if type(max_json_bytes) is not int or not 2 <= max_json_bytes <= 16 * 1024 * 1024:
         raise SqlError("BATCH_BYTE_LIMIT")
     fields = catalog.bulk_columns(target, columns)
-    statement = _insert_statement(catalog.resolve(target), fields)
-    formatters = [(c.name, c.nullable, _converter(c)) for c in fields]
+    shared = common_id is not None
+    if type(compressed) is not bool:
+        raise SqlError("BATCH_COMPRESSION_INVALID")
+    if shared:
+        if (
+            len(fields) < 2
+            or fields[0].name not in {"PlanId", "SnapshotId"}
+            or fields[0].sql_type.lower() != "varchar(80)"
+            or fields[0].nullable
+        ):
+            raise SqlError("BATCH_SCOPE_INVALID")
+        _converter(fields[0])(common_id)
+    statement = _insert_statement(catalog.resolve(target), fields, shared=shared, compressed=compressed)
+    formatters = [(c.name, c.nullable, _converter(c)) for c in (fields[1:] if shared else fields)]
     encode = json.JSONEncoder(ensure_ascii=True, allow_nan=False, separators=(",", ":")).encode
     count = batches = total = 0
     pending = []
@@ -201,7 +226,11 @@ def bulk_insert(
             tx = _execute(cursor, "SELECT @@TRANCOUNT, XACT_STATE()")
             if not tx or tx[0] < 1 or tx[1] != 1:
                 raise SqlError("TRANSACTION_REQUIRED")
-        result = _execute(cursor, statement, ("[" + ",".join(pending) + "]",))
+        payload = "[" + ",".join(pending) + "]"
+        if compressed:
+            payload = gzip.compress(payload.encode("ascii"), compresslevel=1, mtime=0)
+        params = (common_id, payload) if shared else (payload,)
+        result = _execute(cursor, statement, params)
         if not result or result[0] != len(pending):
             raise SqlError("INSERT_COUNT_MISMATCH")
         count += len(pending)
@@ -213,6 +242,10 @@ def bulk_insert(
     for row in rows:
         if not isinstance(row, Mapping) or len(row) != len(fields):
             raise SqlError("ROW_SHAPE_MISMATCH")
+        if shared:
+            value = row.get(fields[0].name)
+            if type(value) is not str or value != common_id:
+                raise SqlError("BATCH_SCOPE_MISMATCH")
         values = []
         for name, nullable, convert in formatters:
             try:

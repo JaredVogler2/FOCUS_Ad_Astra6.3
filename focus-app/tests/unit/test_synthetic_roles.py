@@ -51,6 +51,18 @@ def test_web_column_and_procedure_boundaries(matrix):
 def test_reviewed_signer_requirements_are_separate_from_installed_matrix(matrix):
     _, grants, _ = matrix
     perms = grants["focus_signer"].copy()
+    assert not roles._signer_gaps(perms)
+    perms.add(("focus.usp_ReadPlanStage", "EXECUTE", ""))
+    for name in (
+        "PlanAssignment",
+        "PlanCrewMember",
+        "PlanDuty",
+        "PlanJobDisposition",
+        "PlanAircraftOutcome",
+        "PlanProjectionManifest",
+        "CommitmentResult",
+    ):
+        perms.remove(("focus." + name, "SELECT", ""))
     gaps = roles._signer_gaps(perms)
     assert set(gaps) == {"P04-12", "Q03-04"}
     assert len(gaps["Q03-04"]["missing_recovery_select"]) == 7

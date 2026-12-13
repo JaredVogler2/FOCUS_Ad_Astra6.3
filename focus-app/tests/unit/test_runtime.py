@@ -9,6 +9,7 @@ import pytest
 from focus.clock import FixedClock, SystemClock
 from focus.codec import NaiveDatetimeError
 from focus.config import load_settings
+from focus.data.runtime_store import RuntimeRepositories
 from focus.policy import PolicyError
 from focus.runtime import (
     FixtureRepositories,
@@ -30,7 +31,7 @@ _NOW = datetime(2026, 10, 26, 10, tzinfo=UTC)
 def test_fixture_build_never_opens_store(tmp_path):
     cfg = load_settings({"FOCUS_RUNTIME_DIR": str(tmp_path / "unused")})
     services = build_services(cfg)
-    assert isinstance(services.repositories, FixtureRepositories)
+    assert isinstance(services.repositories, RuntimeRepositories)
     assert services.clock.now() == _NOW
     assert services.policies.planning.policy_key == cfg.policy_id
     with pytest.raises(FrozenInstanceError):
@@ -111,8 +112,8 @@ def test_concurrent_requests_insert_once_and_are_private():
     assert runs.insert(row) == (cancelled, True)
 
 
-def test_run_view_hides_request_and_operators_cannot_cancel_without_manager():
-    settings = load_settings({})
+def test_run_view_hides_request_and_operators_cannot_cancel_without_manager(tmp_path):
+    settings = load_settings({"FOCUS_RUNTIME_DIR": str(tmp_path)})
     services = build_services(settings)
     owner = RequestContext(fixture_identity("lead-prod-a", settings), settings, services, "req-test")
     command = replace(REGISTRY["cancel_run"], name="test_enqueue")
@@ -122,6 +123,7 @@ def test_run_view_hides_request_and_operators_cannot_cancel_without_manager():
     assert "example-01" not in str(submitted)
     assert owner.subject not in str(submitted)
     params = {"run_id": submitted["data"]["run_id"]}
+    owner = replace(owner, services=build_services(settings))
     assert enqueue(owner, command, {}, body)["data"]["replayed"]
     with pytest.raises(ApiError, match="IDEMPOTENCY_CONFLICT"):
         enqueue(owner, command, {}, {**body, "budget_seconds": 3})
@@ -139,7 +141,7 @@ def test_run_view_hides_request_and_operators_cannot_cancel_without_manager():
 
 def test_finished_run_rejects_cancellation_and_missing_store_is_503():
     settings = load_settings({})
-    services = build_services(settings)
+    services = build_services(settings, repositories=FixtureRepositories())
     ctx = RequestContext(fixture_identity("manager", settings), settings, services, "req-test")
     row = WorkerRun(
         run_id="WRK-" + "f" * 64,

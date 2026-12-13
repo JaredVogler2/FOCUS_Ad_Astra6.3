@@ -1,20 +1,26 @@
-"""Offline fixture migration review. This module never connects to a database."""
+"""Review a baseline offline, or explicitly rehearse it in the disposable SQL database."""
 
 from __future__ import annotations
 
+import gzip
 import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from hashlib import sha256
 from pathlib import Path
 from tempfile import NamedTemporaryFile
+from time import monotonic_ns
 
 from focus.codec import CodecError, canonical_bytes, strict_loads
 from focus.commands import InvalidArguments, _guard, _Parser
-from focus.config import load_settings
-from focus.data.sql import SqlCatalog, SqlError
+from focus.config import Settings, load_settings
+from focus.data.schema_diff import Catalog, capture, compare
+from focus.data.sql import SqlCatalog, SqlConnectionFactory, SqlError
+from focus.data.sql_store import SqlStore
 
 _BASELINE = "0001_baseline.sql"
+_REFERENCE = "b2dbd41640ebfd0abd7e35edfa0f02dd6a86f92d9c38a214484b872a0addd956"
+_TEST_DATABASE = "FOCUS_MIGRATION_TEST"
 # Only the reviewed programmability files, in tools/verify_sql_server.sh order.
 _PROGRAMS = (
     "01_append_only_triggers",
@@ -29,6 +35,7 @@ _PROGRAMS = (
     "10_analytics",
     "11_durations",
     "12_economics",
+    "13_pipeline_control",
     "90_roles_and_grants",
 )
 # Match the repository's generated table names and schema_tool.py's programmable objects.
@@ -120,6 +127,7 @@ def build_baseline(root: Path) -> Migration:
         "version": 1,
         "name": _BASELINE,
         "schema_sha256": catalog.spec_sha256,
+        "catalog_sha256": _REFERENCE,
         "roles_sha256": sha256((root / "schema/roles.yaml").read_bytes()).hexdigest(),
         "script_sha256": sha256(script).hexdigest(),
         "inputs": [(name, sha256(data).hexdigest()) for name, data in files.items()],
@@ -182,21 +190,196 @@ def dry_run(migration: Migration, ledger: Mapping[int, str]) -> dict:
     }
 
 
+def _reference(root: Path, migration: Migration) -> Catalog:
+    # Captured independently from the SQLCMD install. Never learn the expected
+    # definition from the database that is being verified.
+    path = root / "schema/sql2022_catalog.json.gz"
+    if path.is_symlink() or not path.is_file():
+        raise SqlError("MIGRATION_OBJECTS_MISSING")
+    try:
+        data = gzip.decompress(path.read_bytes())
+    except (OSError, EOFError):
+        raise SqlError("MIGRATION_CHECKSUM_MISMATCH") from None
+    if sha256(data).hexdigest() != _REFERENCE:
+        raise SqlError("MIGRATION_CHECKSUM_MISMATCH")
+    record = strict_loads(data)
+    if record["script_sha256"] != migration.sha:
+        raise SqlError("MIGRATION_CHECKSUM_MISMATCH")
+    return record["catalog"]
+
+
+class Drift(SqlError):
+    def __init__(self, locations: list[str]):
+        super().__init__("SCHEMA_DRIFT")
+        self.locations = locations
+
+
+def verify_catalog(cursor, expected: Catalog) -> None:
+    differences = compare(expected, capture(cursor))
+    if differences:
+        raise Drift(differences)
+
+
+def _installer(settings: Settings) -> SqlStore:
+    if not (
+        settings.mode == "fixture"
+        and settings.sql_placement == "schemas"
+        and settings.role == "installer"
+        and settings.sql_host == "127.0.0.1"
+        and settings.sql_port == 16393
+        and settings.sql_database == _TEST_DATABASE
+        and settings.sql_auth == "sql"
+        and settings.sql_user == "sa"
+        and settings.sql_configured
+    ):
+        raise SqlError("MIGRATION_TEST_INSTALLER_REQUIRED")
+    return SqlStore(SqlConnectionFactory(settings))
+
+
+def _lock(cursor, *, writing: bool) -> None:
+    cursor.execute(
+        """SELECT DB_NAME(), USER_NAME(), ORIGINAL_LOGIN(), @@TRANCOUNT,
+                  CONVERT(int,SERVERPROPERTY('ProductMajorVersion')),
+                  HAS_PERMS_BY_NAME(DB_NAME(),'DATABASE','CREATE TABLE'),
+                  HAS_PERMS_BY_NAME(DB_NAME(),'DATABASE','VIEW DEFINITION'),
+                  compatibility_level, snapshot_isolation_state, is_read_committed_snapshot_on
+             FROM sys.databases WHERE database_id=DB_ID()"""
+    )
+    if cursor.fetchone() != (_TEST_DATABASE, "dbo", "sa", 1, 16, 1, 1, 160, 1, 1):
+        raise SqlError("MIGRATION_TEST_INSTALLER_REQUIRED")
+    cursor.execute(
+        """DECLARE @r int;
+           EXEC @r=sp_getapplock @Resource=N'FOCUS_MIGRATIONS', @LockMode=%s,
+                @LockOwner='Transaction', @LockTimeout=60000;
+           SELECT @r""",
+        ("Exclusive" if writing else "Shared",),
+    )
+    if cursor.fetchone()[0] < 0:
+        raise SqlError("MIGRATION_LOCK_UNAVAILABLE")
+
+
+def _check_sources(cursor, store: SqlStore) -> None:
+    missing = []
+    for external in sorted(store.catalog.source_tables):
+        cursor.execute("SELECT OBJECT_ID(%s, 'U')", (store.resolve(external),))
+        if cursor.fetchone()[0] is None:
+            missing.append("missing " + external)
+    if missing:
+        raise Drift(missing)
+
+
+def _ledger(cursor, store: SqlStore, migration: Migration, expected: Catalog) -> bool:
+    table = store.resolve("focus.SchemaVersion")
+    cursor.execute("SELECT OBJECT_ID(%s, 'U')", (table,))
+    if cursor.fetchone()[0] is None:
+        # Refuse adoption of partial installs or leftover grants.
+        verify_catalog(cursor, {section: {} for section in expected})
+        return False
+    verify_catalog(cursor, expected)
+    cursor.execute(f"SELECT Version,Name,ScriptSha,ManifestSha,ObjectsVerified FROM {table}")
+    rows = cursor.fetchall()
+    count = len(strict_loads(migration.manifest_bytes)["objects"])
+    if rows != [(1, _BASELINE, migration.sha, migration.manifest_sha, count)]:
+        raise SqlError("MIGRATION_CHECKSUM_MISMATCH")
+    return True
+
+
+def _install(cursor, store, migration, expected, subject):
+    started = monotonic_ns()
+    for batch in split_on_go(migration.script):
+        cursor.execute(batch.decode("utf-8"))
+        while cursor.nextset():
+            pass
+    verify_catalog(cursor, expected)
+    duration = (monotonic_ns() - started) // 1_000_000
+    count = len(strict_loads(migration.manifest_bytes)["objects"])
+    table = store.resolve("focus.SchemaVersion")
+    cursor.execute(
+        f"""INSERT {table}
+            (Version,Name,ScriptSha,ManifestSha,ObjectsVerified,DurationMs,InstallerSubject,InstalledAtUtc)
+            VALUES (%s,%s,%s,%s,%s,%s,%s,SYSUTCDATETIME())""",
+        (1, _BASELINE, migration.sha, migration.manifest_sha, count, duration, subject),
+    )
+
+
+def _execute(settings, migration, action, subject=None, confirmation=None):
+    from focus.data.rollback import rollback_empty
+
+    writing = action in ("apply", "rollback")
+    store = _installer(settings)
+    if writing:
+        if subject not in ("ci", "sa"):
+            raise SqlError("MIGRATION_TEST_INSTALLER_REQUIRED")
+        migration.confirm(confirmation)
+        if not _check_file(settings.app_root / "sql/migrations" / _BASELINE, migration):
+            raise SqlError("MIGRATION_OBJECTS_MISSING")
+    expected = _reference(settings.app_root, migration)
+    with store.transaction() as cursor:
+        _lock(cursor, writing=writing)
+        _check_sources(cursor, store)
+        applied = _ledger(cursor, store, migration, expected)
+        changed = False
+        if action == "rollback":
+            if not applied:
+                raise SqlError("ROLLBACK_VERSION")
+            try:
+                rollback_empty(cursor, expected)
+            except ValueError as exc:
+                raise SqlError(str(exc)) from None
+            verify_catalog(cursor, {section: {} for section in expected})
+            _check_sources(cursor, store)
+            applied, changed = False, True
+        elif action == "apply" and not applied:
+            _install(cursor, store, migration, expected, subject)
+            applied, changed = True, True
+        elif action == "verify" and not applied:
+            raise SqlError("MIGRATION_OBJECTS_MISSING")
+    return {
+        **dry_run(migration, {1: migration.sha} if applied else {}),
+        "catalog": "disposable",
+        "database_probed": True,
+        "changed": changed,
+        "drift": [],
+    }
+
+
+def apply(settings: Settings, migration: Migration, installer: str, confirm_manifest: str) -> dict:
+    return _execute(settings, migration, "apply", installer, confirm_manifest)
+
+
+def rollback_latest(
+    settings: Settings, migration: Migration, installer: str, confirm_manifest: str
+) -> dict:
+    return _execute(settings, migration, "rollback", installer, confirm_manifest)
+
+
 @_guard
 def migrate(argv: list[str]) -> dict:
-    if argv and argv[0] in ("build", "plan", "dry-run"):
+    if argv and argv[0] in ("build", "plan", "dry-run", "apply", "verify", "rollback"):
         argv = ["--" + argv[0], *argv[1:]]
     parser = _Parser("migrate")
     action = parser.add_mutually_exclusive_group()
     action.add_argument("--build", action="store_true")
     action.add_argument("--plan", "--dry-run", action="store_true")
+    action.add_argument("--apply", action="store_true")
+    action.add_argument("--rollback", choices=("1",))
+    action.add_argument("--verify", action="store_true")
     parser.add_argument("--version", choices=("1",))
     parser.add_argument("--name", choices=("baseline",))
+    parser.add_argument("--installer", choices=("ci", "sa"))
+    parser.add_argument("--confirm-manifest")
     catalog = parser.add_mutually_exclusive_group()
-    catalog.add_argument("--catalog", choices=("fixture",))
+    catalog.add_argument("--catalog", choices=("fixture", "disposable"))
     catalog.add_argument("--target", choices=("test",))
     args = parser.parse_args(argv)
     if (args.version, args.name) != (("1", "baseline") if args.build else (None, None)):
+        raise InvalidArguments()
+    writing = bool(args.apply or args.rollback)
+    if writing != bool(args.installer) or writing != (args.confirm_manifest is not None):
+        raise InvalidArguments()
+    if (args.catalog == "fixture" and (writing or args.verify)) or (
+        args.build and args.catalog == "disposable"
+    ):
         raise InvalidArguments()
     settings = load_settings()
     if settings.mode != "fixture" or settings.sql_placement != "schemas":
@@ -205,11 +388,23 @@ def migrate(argv: list[str]) -> dict:
         baseline = build_baseline(settings.app_root)
         target = settings.app_root / "sql/migrations" / _BASELINE
         exists = _check_file(target, baseline)
+        if writing:
+            run = apply if args.apply else rollback_latest
+            return run(settings, baseline, args.installer, args.confirm_manifest)
+        if args.verify or args.catalog == "disposable":
+            return _execute(settings, baseline, "verify" if args.verify else "plan")
         result = dry_run(baseline, {})
         if args.build and not exists:
             _publish_file(target, baseline)
         return {**result, "file": "present" if exists or args.build else "in_memory"}
+    except Drift as exc:
+        return {
+            "status": "blocked",
+            "code": exc.code,
+            "count": len(exc.locations),
+            "drift": exc.locations[:20],
+        }
     except SqlError as exc:
-        return {"status": "blocked", "code": exc.code}
+        return {"status": "blocked", "code": exc.code, "number": exc.number}
     except (OSError, UnicodeError):
         return {"status": "blocked", "code": "MIGRATION_FILE_ERROR"}

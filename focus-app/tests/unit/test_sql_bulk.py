@@ -123,3 +123,93 @@ def test_conversion_of_dates_bytes_and_exact_projections():
     ):
         with pytest.raises(SqlError):
             convert(kind, v)
+
+
+class ParameterCursor(Cursor):
+    """Inspect the actual JSON stream after optional transfer compression."""
+
+    def execute(self, sql, params=()):
+        if not params:
+            return super().execute(sql)
+        import gzip
+
+        assert sql.count("%s") == len(params)
+        assert "O'Brien" not in sql and DATA["PlanId"] not in sql
+        compressed = "DECOMPRESS(" in sql
+        assert isinstance(params[-1], bytes if compressed else str)
+        data = gzip.decompress(params[-1]) if compressed else params[-1].encode("ascii")
+        records = strict_loads(data)
+        self.batches.append((sql, params[:-1], data, records))
+        self.answer = (self.reported if self.reported is not None else len(records),)
+
+
+@pytest.mark.parametrize("compressed", [False, True])
+@pytest.mark.parametrize("shared", [False, True])
+def test_transfer_options_preserve_every_column_and_transaction(catalog, compressed, shared):
+    cur = ParameterCursor()
+    config = {"common_id": DATA["PlanId"] if shared else None, "compressed": compressed}
+    source = [{**DATA, "JobId": "JOB-" + f"{ix:064x}"} for ix in range(7)]
+    result = bulk_insert(cur, catalog, TARGET, iter(source), batch_rows=3, **config)
+    assert (result.rows, result.batches) == (7, 3)
+    assert result.json_bytes == sum(len(b[2]) for b in cur.batches)
+    read = []
+    for statement, prefix, data, records in cur.batches:
+        assert prefix == ((DATA["PlanId"],) if shared else ())
+        assert data.isascii()
+        assert ("strict $[7]" if shared else "strict $[8]") in statement
+        assert (b"PLN-" not in data) == shared
+        assert ("DECOMPRESS(" in statement) == compressed
+        read.extend([*prefix, *row] for row in records)
+    assert read == [[*list(row.values())[:-1], "2026-03-01T00:01:02.123456"] for row in source]
+
+    size = len(cur.batches[-1][2])
+    split = bulk_insert(cur, catalog, TARGET, source[:2], max_json_bytes=size, **config)
+    assert split.batches == 2
+    with pytest.raises(SqlError, match="ROW_TOO_LARGE"):
+        bulk_insert(cur, catalog, TARGET, source[:1], max_json_bytes=size - 1, **config)
+    with pytest.raises(SqlError, match="TRANSACTION_REQUIRED"):
+        bulk_insert(ParameterCursor(transaction=(0, 0)), catalog, TARGET, source, **config)
+    with pytest.raises(SqlError, match="INSERT_COUNT_MISMATCH"):
+        bulk_insert(ParameterCursor(reported=0), catalog, TARGET, source, **config)
+
+
+@pytest.mark.parametrize("bad_id", [None, "", DATA["PlanId"].upper(), " " + DATA["PlanId"]])
+def test_scope_binding_rejects_mismatched_rows(catalog, bad_id):
+    cur = ParameterCursor()
+    rows = [DATA, {**DATA, "PlanId": bad_id}]
+    with pytest.raises(SqlError, match="BATCH_SCOPE_MISMATCH"):
+        bulk_insert(cur, catalog, TARGET, rows, common_id=DATA["PlanId"])
+    assert not cur.batches
+
+
+def test_scope_binding_rejects_invalid_input(catalog):
+    cur = ParameterCursor()
+    for common_id in ("a" * 81, "é", "bad\x00", True):
+        with pytest.raises(SqlError):
+            bulk_insert(cur, catalog, TARGET, [DATA], common_id=common_id)
+    for fields in (["PlanId"], ["JobId", "PlanId"]):
+        with pytest.raises(SqlError, match="BATCH_SCOPE_INVALID"):
+            bulk_insert(cur, catalog, TARGET, [], common_id=DATA["PlanId"], columns=fields)
+    with pytest.raises(SqlError, match="BATCH_COMPRESSION_INVALID"):
+        bulk_insert(cur, catalog, TARGET, [], compressed=1)
+    assert not cur.batches
+
+
+def test_shared_snapshot_id_with_numeric_column(catalog):
+    cur = ParameterCursor()
+    scope = "SNP-" + "4" * 64
+    records = [{"SnapshotId": scope, "LineNumber": 1301 + n} for n in range(10)]
+    result = bulk_insert(
+        cur,
+        catalog,
+        "focus.SnapshotAircraft",
+        records,
+        columns=("SnapshotId", "LineNumber"),
+        common_id=scope,
+        compressed=True,
+    )
+    assert result.rows == 10
+    statement, params, _, rows = cur.batches[0]
+    assert "CONVERT(varchar(80),%s)" in statement and "strict $[0]" in statement
+    assert params == (scope,)
+    assert rows == [[1301 + n] for n in range(10)]

@@ -99,7 +99,7 @@ BEGIN
         COMMIT TRANSACTION;
         RETURN;
     END;
-    IF ISNULL(@currentVersion, 0) <> @ExpectedVersion THROW 51112, 'SOURCE_HEAD_VERSION_CONFLICT: re-read the head and retry', 1;
+    IF @ExpectedVersion IS NULL OR ISNULL(@currentVersion, 0) <> @ExpectedVersion THROW 51112, 'SOURCE_HEAD_VERSION_CONFLICT: re-read the head and retry', 1;
     IF @currentRun IS NOT NULL AND (SELECT CutoffUtc FROM focus.SourceRun WHERE SourceRunId = @currentRun)
                                    > (SELECT CutoffUtc FROM focus.SourceRun WHERE SourceRunId = @SourceRunId)
         THROW 51113, 'SOURCE_HEAD_ONLY_MOVES_FORWARD_IN_CUTOFF_TIME', 1;

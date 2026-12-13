@@ -183,7 +183,7 @@ BEGIN
     FROM gridiron.Franchise WITH (UPDLOCK, HOLDLOCK) WHERE FranchiseId = @FranchiseId;
     SELECT @scope = ScopeKey FROM gridiron.League WHERE LeagueId = @LeagueId;
     IF @scope IS NULL THROW 52002, 'GRIDIRON_LEAGUE_UNKNOWN', 1;
-    IF ISNULL(@current, 0) <> @ExpectedVersion THROW 52003, 'GRIDIRON_VERSION_CONFLICT: franchise version moved; re-read and retry', 1;
+    IF @ExpectedVersion IS NULL OR ISNULL(@current, 0) <> @ExpectedVersion THROW 52003, 'GRIDIRON_VERSION_CONFLICT: franchise version moved; re-read and retry', 1;
     IF @current IS NULL
     BEGIN
         INSERT INTO gridiron.Franchise(FranchiseId, LeagueId, FranchiseCode, FocusTeam, DisplayName, ShortName, ColorHex, InkHex,
@@ -224,7 +224,7 @@ BEGIN
     BEGIN TRANSACTION;
     DECLARE @lock int, @resource nvarchar(255) = N'GRIDIRON_ROSTER:' + @SeasonId;
     EXEC @lock = sp_getapplock @Resource = @resource, @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 10000;
-    IF @lock < 0 THROW 52001, 'GRIDIRON_LOCK_UNAVAILABLE: roster lock not acquired', 1;
+    IF @lock < 0 THROW 52005, 'GRIDIRON_LOCK_UNAVAILABLE: roster lock not acquired', 1;
     IF EXISTS (SELECT 1 FROM gridiron.RosterEntry WHERE RosterEntryId = @RosterEntryId)
     BEGIN
         IF EXISTS (SELECT 1 FROM gridiron.RosterEntry
@@ -367,7 +367,7 @@ BEGIN
     BEGIN TRANSACTION;
     DECLARE @lock int, @resource nvarchar(255) = N'GRIDIRON_WEEK:' + @WeekId;
     EXEC @lock = sp_getapplock @Resource = @resource, @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 10000;
-    IF @lock < 0 THROW 52001, 'GRIDIRON_LOCK_UNAVAILABLE: week lock not acquired', 1;
+    IF @lock < 0 THROW 52006, 'GRIDIRON_LOCK_UNAVAILABLE: week lock not acquired', 1;
     DECLARE @state varchar(16), @version bigint, @season varchar(80), @weekNumber tinyint, @start datetime2(6),
             @cutoff datetime2(6), @head varchar(80), @scope nvarchar(128);
     SELECT @state = w.State, @version = w.Version, @season = w.SeasonId, @weekNumber = w.WeekNumber, @start = w.WeekStartUtc,
@@ -377,7 +377,7 @@ BEGIN
     JOIN gridiron.League AS l ON l.LeagueId = s.LeagueId
     WHERE w.WeekId = @WeekId;
     IF @state IS NULL THROW 52019, 'GRIDIRON_WEEK_UNKNOWN', 1;
-    IF @version <> @ExpectedVersion THROW 52020, 'GRIDIRON_VERSION_CONFLICT: week version moved; re-read and retry', 1;
+    IF @ExpectedVersion IS NULL OR @version <> @ExpectedVersion THROW 52020, 'GRIDIRON_VERSION_CONFLICT: week version moved; re-read and retry', 1;
     IF NOT ((@state = 'UPCOMING' AND @ToState = 'OPEN') OR (@state = 'OPEN' AND @ToState = 'RATING_FROZEN')
          OR (@state = 'RATING_FROZEN' AND @ToState = 'SIMULATED') OR (@state = 'SIMULATED' AND @ToState = 'CLOSED'))
         THROW 52021, 'GRIDIRON_ILLEGAL_TRANSITION: weeks move UPCOMING→OPEN→RATING_FROZEN→SIMULATED→CLOSED', 1;
@@ -425,15 +425,15 @@ BEGIN
     BEGIN TRANSACTION;
     DECLARE @lock int, @resource nvarchar(255) = N'GRIDIRON_WEEK:' + @WeekId;
     EXEC @lock = sp_getapplock @Resource = @resource, @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 10000;
-    IF @lock < 0 THROW 52001, 'GRIDIRON_LOCK_UNAVAILABLE: week lock not acquired', 1;
+    IF @lock < 0 THROW 52007, 'GRIDIRON_LOCK_UNAVAILABLE: week lock not acquired', 1;
     DECLARE @state varchar(16), @version bigint, @head varchar(80), @headRevision int, @scope nvarchar(128);
     SELECT @state = w.State, @version = w.Version, @head = w.CurrentRatingRunId, @scope = l.ScopeKey
     FROM gridiron.Week AS w WITH (UPDLOCK, HOLDLOCK)
     JOIN gridiron.Season AS s ON s.SeasonId = w.SeasonId
     JOIN gridiron.League AS l ON l.LeagueId = s.LeagueId
     WHERE w.WeekId = @WeekId;
-    IF @state IS NULL THROW 52019, 'GRIDIRON_WEEK_UNKNOWN', 1;
-    IF @version <> @ExpectedVersion THROW 52020, 'GRIDIRON_VERSION_CONFLICT: week version moved; re-read and retry', 1;
+    IF @state IS NULL THROW 52046, 'GRIDIRON_WEEK_UNKNOWN', 1;
+    IF @ExpectedVersion IS NULL OR @version <> @ExpectedVersion THROW 52047, 'GRIDIRON_VERSION_CONFLICT: week version moved; re-read and retry', 1;
     IF @state NOT IN ('RATING_FROZEN','SIMULATED','CLOSED')
         THROW 52027, 'GRIDIRON_REVISION_TOO_EARLY: only a frozen week can be revised', 1;
     SELECT @headRevision = Revision FROM gridiron.RatingRun WHERE RatingRunId = @head;
@@ -467,7 +467,7 @@ BEGIN
     BEGIN TRANSACTION;
     DECLARE @lock int;
     EXEC @lock = sp_getapplock @Resource = N'GRIDIRON_RETENTION', @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 30000;
-    IF @lock < 0 THROW 52001, 'GRIDIRON_LOCK_UNAVAILABLE: retention lock not acquired', 1;
+    IF @lock < 0 THROW 52008, 'GRIDIRON_LOCK_UNAVAILABLE: retention lock not acquired', 1;
     EXEC sp_set_session_context @key = N'focus_retention', @value = 1;
     DECLARE @runs TABLE (RatingRunId varchar(80) PRIMARY KEY);
     INSERT INTO @runs (RatingRunId)
@@ -500,7 +500,7 @@ BEGIN
     BEGIN TRANSACTION;
     DECLARE @lock int;
     EXEC @lock = sp_getapplock @Resource = N'GRIDIRON_RETENTION', @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 30000;
-    IF @lock < 0 THROW 52001, 'GRIDIRON_LOCK_UNAVAILABLE: retention lock not acquired', 1;
+    IF @lock < 0 THROW 52009, 'GRIDIRON_LOCK_UNAVAILABLE: retention lock not acquired', 1;
     EXEC sp_set_session_context @key = N'focus_retention', @value = 1;
     DELETE p
     FROM gridiron.Play AS p
@@ -530,7 +530,7 @@ BEGIN
     BEGIN TRANSACTION;
     DECLARE @lock int;
     EXEC @lock = sp_getapplock @Resource = N'GRIDIRON_RETENTION', @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 30000;
-    IF @lock < 0 THROW 52001, 'GRIDIRON_LOCK_UNAVAILABLE: retention lock not acquired', 1;
+    IF @lock < 0 THROW 52030, 'GRIDIRON_LOCK_UNAVAILABLE: retention lock not acquired', 1;
     DECLARE @scope nvarchar(128), @kind varchar(16);
     SELECT @scope = l.ScopeKey, @kind = p.PlayerKind
     FROM gridiron.Player AS p
