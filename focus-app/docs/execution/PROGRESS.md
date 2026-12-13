@@ -16,7 +16,9 @@ The post-review instruction to incorporate the findings is recorded in [A-13 to 
 See the [build plan](BUILD_PLAN.md) and [application setup](../../README.md).
 Read earlier statements about the pause and absence of code as the history of stage 00.
 
-### Stage 22 next on December 13
+[Fleet observation replay](../../evidence/21/fleet/README.md) tracked all 14 units on 12 aircraft during the first shift. The final repeat admitted zero duplicate credits. [Snapshot replay](../../evidence/20/replay_optimization/README.md) on one 7,500-job aircraft fell from 26.69 to 13.46 seconds and peak memory dropped by about 120 MiB. [Hashing 20,000 synthetic assignments](../../evidence/20/candidate_hash/README.md) used 49,260 KiB at peak, down from 214,876 KiB. These isolated measurements exclude full-fleet scheduling and display.
+
+### Stage 22 in progress on December 13
 
 Build [team-shift scoring and rollups](../../../prompts/22_SCORING_AND_ROLLUPS.md) with [reviewed corrections](spec_conflicts/corrections/prompts_22_SCORING_AND_ROLLUPS_md.md). Reuse exact components for all periods and keep coverage, exclusions, unscored shifts and pending claims visible. Continue testing compact fleet admission and publication.
 

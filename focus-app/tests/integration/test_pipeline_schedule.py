@@ -11,6 +11,7 @@ import pytest
 from focus import pipeline_schedule as steps
 from focus.clock import FixedClock
 from focus.codec import canonical_bytes, strict_loads
+from focus.data import snapshot_builder
 from focus.data.sql import SqlError
 from focus.engine import schedule_cli
 from focus.engine.max.optimizer import orchestrator
@@ -185,14 +186,14 @@ def test_forecast_reserves_ten_minutes_after_loading(admitted, monkeypatch):
 
     clock = Clock()
     late = replace(app, clock=clock)
-    rebuild = schedule_cli.rebuild_from_run
+    rebuild = snapshot_builder.rebuild_from_run
 
     def loaded(*args, **kwargs):
         snapshot = rebuild(*args, **kwargs)
         clock.now_utc += timedelta(seconds=5)
         return snapshot
 
-    monkeypatch.setattr(schedule_cli, "rebuild_from_run", loaded)
+    monkeypatch.setattr(snapshot_builder, "rebuild_from_run", loaded)
     result = steps.schedule_step(late, request, "FORECAST", admission)
     _clean(result, snap)
     search = result["search"]
@@ -201,7 +202,7 @@ def test_forecast_reserves_ten_minutes_after_loading(admitted, monkeypatch):
     request, admission = _inputs(app, snap, "expired-forecast")
     with pytest.raises(SqlError, match="FORECAST_WINDOW_EXPIRED"):
         steps.schedule_step(late, request, "FORECAST", admission)
-    monkeypatch.setattr(schedule_cli, "rebuild_from_run", lambda *_: pytest.fail("expired"))
+    monkeypatch.setattr(snapshot_builder, "rebuild_from_run", lambda *_: pytest.fail("expired"))
     request, admission = _inputs(app, snap, "expired-at-entry")
     with pytest.raises(SqlError, match="FORECAST_WINDOW_EXPIRED"):
         steps.schedule_step(late, request, "FORECAST", admission)

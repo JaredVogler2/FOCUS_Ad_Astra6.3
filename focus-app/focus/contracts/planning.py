@@ -125,7 +125,7 @@ class CandidatePlan(Record):
         Record.__post_init__(self)
         require_id(self.id, "CND")
         require_id(self.snapshot_id, "SNP")
-        if self.id != "CND-" + self.sha or self.sha != content_sha256(self):
+        if self.id != "CND-" + self.sha or self.sha != content_sha256(self, stream=True):
             raise ValueError("CANDIDATE_HASH_MISMATCH")
 
 

@@ -11,7 +11,7 @@ from focus.data.fixture_access import fixture_store
 from focus.data.incumbent_lookup import lookup_incumbent
 from focus.data.payloads import PayloadError
 from focus.data.runtime_store import RuntimeRepositories
-from focus.data.snapshot_builder import AdmissionError, rebuild_from_run
+from focus.data.snapshot_builder import AdmissionError
 from focus.data.snapshot_store import Snapshots
 from focus.data.sql import SqlError
 from focus.ids import digest_id, require_id
@@ -43,26 +43,9 @@ def load_cut(services, snapshot_id, purpose):
     policy = services.policies.planning
     # Scope precedes source/payload reads even when a caller guesses an existing SNP.
     plans = repos.plans
-    stored = Snapshots(plans.store, max_payload_bytes=plans.limit).get_scoped(
-        cfg.scope_key, snapshot_id
+    snapshot = Snapshots(plans.store, max_payload_bytes=plans.limit).replay_scoped(
+        cfg.scope_key, snapshot_id, repos.sources, settings=cfg, policies=services.policies
     )
-    if stored.scope != cfg.scope_key or stored.policy_id != policy.policy_id:
-        raise SqlError("SNAPSHOT_NOT_ADMITTED")
-    evidence = repos.sources.read_evidence(stored.source_run_id)
-    snapshot = rebuild_from_run(
-        stored.source_run_id,
-        repos.sources,
-        policy,
-        evidence.code_ref,
-        settings=cfg,
-        policy_set=services.policies,
-    )
-    if (
-        snapshot.id != snapshot_id
-        or snapshot.payload.raw != stored.payload.raw
-        or snapshot.scope != cfg.scope_key
-    ):
-        raise SqlError("SNAPSHOT_NOT_ADMITTED")
     return StoredCut(snapshot, ValidationInput.build(snapshot, policy, purpose), plans.store)
 
 

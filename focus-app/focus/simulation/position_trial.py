@@ -22,9 +22,8 @@ from focus.codec import canonical_bytes, content_sha256
 from focus.config import load_settings
 from focus.data.acquisition import AcquireRequest, Dependencies, acquire_admit
 from focus.data.fixture_store import FixtureStore
-from focus.data.projections import projection_manifest, projection_rows
 from focus.data.scale_fixture import FixtureSources, _mapping, _shortage, build_scale_fixture
-from focus.data.snapshot_builder import Snapshot, rebuild_from_run
+from focus.data.snapshot_builder import Snapshot
 from focus.data.snapshot_store import Snapshots
 from focus.data.source_store import Sources
 from focus.economics.model_rates import ESTIMATE
@@ -282,14 +281,9 @@ def load_position_cut(
         replay = perf_counter_ns()
     if result.outcome not in ("PROMOTED", "ALREADY_ADMITTED"):
         raise ValueError("POSITION_ADMISSION_FAILED", result.reject_code, result.reject_detail)
-    snap = rebuild_from_run(
-        result.run_id, repo, deps.policy, req.code_ref, settings=cfg, policy_set=policies
-    )
-    manifest = projection_manifest(projection_rows(snap))
-    original = snapshots.get_verified(snap.id, manifest)
-    if original is None or snap.id != result.snapshot_id or snap.payload.raw != original.payload.raw:
+    snap = snapshots.replay_verified(result.run_id, repo, req.code_ref, settings=cfg, policies=policies)
+    if snap is None or snap.id != result.snapshot_id:
         raise ValueError("POSITION_REPLAY_MISMATCH")
-    del original
     if (
         len(snap.census.lines) != n
         or len(snap.census.jobs) != n * (profile.baseline_tasks + profile.rework_tasks)

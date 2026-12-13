@@ -15,7 +15,7 @@ from focus.config import SettingsError, load_settings
 from focus.data.fixture_access import fixture_store, in_scope
 from focus.data.payloads import Payload
 from focus.data.runtime_store import RuntimeRepositories
-from focus.data.snapshot_builder import AdmissionError, rebuild_from_run
+from focus.data.snapshot_builder import AdmissionError
 from focus.data.snapshot_store import Snapshots
 from focus.data.sql import SqlError
 from focus.engine.max.optimizer.orchestrator import (
@@ -182,15 +182,11 @@ def execute_worker(services, worker):
     if not in_scope(store, scope, source, snapshot=False):
         raise SchedulingError("SNAPSHOT_NOT_ADMITTED")
     start = monotonic_ns()
-    stored = Snapshots(store).for_run(source)
-    if stored is None:
-        raise SchedulingError("SNAPSHOT_NOT_ADMITTED")
-    evidence = repos.sources.read_evidence(source)
-    snap = rebuild_from_run(
-        source, repos.sources, policy, evidence.code_ref, settings=cfg, policy_set=policies
+    snap = Snapshots(store, max_payload_bytes=repos.plans.limit).replay_run(
+        scope, source, repos.sources, settings=cfg, policies=policies
     )
     if (
-        stored.payload.raw != snap.payload.raw
+        snap is None
         or snap.scope != scope
         or options.get("snapshot_id", snap.id) != snap.id
         or ("cutoff" in options and as_utc(datetime.fromisoformat(options["cutoff"])) != snap.cutoff)

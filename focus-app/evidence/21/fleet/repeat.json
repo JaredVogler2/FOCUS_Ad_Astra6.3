@@ -1,0 +1,174 @@
+{
+  "synthetic": true,
+  "backend": "fixture",
+  "official_grade": null,
+  "schedule_decision_sha256": "9f05384c2e2f879d122cb44176d9cadc2effd152a0f944b21f3f296850b82ad6",
+  "accepted_plan": "PLN-1727bbcbc1c935d2173e089ea0447c13a565a59031ca371856c47fbced3fb0bc",
+  "frozen_plan_registry_sha256": "cdb6768b45f6c2dfcb90321b8a6e8fa7a1aca4939dc190fbc4f847129c652c16",
+  "frozen_minutes": 1248,
+  "frozen_units": 14,
+  "team": "PROD-B",
+  "shift": "DEMO:2026-10-26:S1",
+  "credit_deadline": "2026-10-26T18:30:00Z",
+  "aircraft": 50,
+  "jobs": 800,
+  "first_shift_aircraft": 12,
+  "lines_without_first_shift_assignments_or_observations": 38,
+  "split_phases": 2,
+  "certified_empty_feeds": [
+    "defect_evidence",
+    "attendance_evidence",
+    "holding_evidence",
+    "goal_amendments",
+    "disruption_claims",
+    "excusal_decisions"
+  ],
+  "cuts": [
+    {
+      "as_of": "2026-10-26T13:10:00Z",
+      "collect_ms": 7939,
+      "collect_and_check_ms": 8309,
+      "feeds": {
+        "lifecycle_events": {
+          "new": 12,
+          "duplicates": 0,
+          "seen": 12
+        },
+        "actual_intervals": {
+          "new": 12,
+          "duplicates": 0,
+          "seen": 12
+        }
+      },
+      "certified_empty": 6,
+      "quarantined": 0,
+      "coverage_reasons": [
+        "COVERAGE_LIFECYCLE_EVENTS_BEHIND",
+        "COVERAGE_ACTUAL_INTERVALS_BEHIND",
+        "COVERAGE_GOAL_AMENDMENTS_BEHIND",
+        "COVERAGE_DISRUPTION_CLAIMS_BEHIND",
+        "COVERAGE_EXCUSAL_DECISIONS_BEHIND"
+      ],
+      "started_phases": 6,
+      "progress_events": 2,
+      "completed_phases": 4,
+      "distinct_mechanics": 4,
+      "labor_intervals": 12,
+      "observed_lines": [
+        1316,
+        1319,
+        1320,
+        1334,
+        1339,
+        1348
+      ],
+      "verified_person_minutes": 540,
+      "earned_standard_minutes": 540,
+      "earned_units": 6,
+      "pending_units": 8,
+      "sequence_violations": 0,
+      "claims": 0,
+      "offplan_events": 0
+    },
+    {
+      "as_of": "2026-10-26T20:00:00Z",
+      "collect_ms": 6094,
+      "collect_and_check_ms": 6486,
+      "feeds": {
+        "lifecycle_events": {
+          "new": 14,
+          "duplicates": 12,
+          "seen": 26
+        },
+        "actual_intervals": {
+          "new": 16,
+          "duplicates": 12,
+          "seen": 28
+        }
+      },
+      "certified_empty": 6,
+      "quarantined": 0,
+      "coverage_reasons": [],
+      "started_phases": 12,
+      "progress_events": 2,
+      "completed_phases": 12,
+      "distinct_mechanics": 4,
+      "labor_intervals": 28,
+      "observed_lines": [
+        1315,
+        1316,
+        1319,
+        1320,
+        1323,
+        1327,
+        1329,
+        1334,
+        1337,
+        1339,
+        1345,
+        1348
+      ],
+      "verified_person_minutes": 1248,
+      "earned_standard_minutes": 1248,
+      "earned_units": 14,
+      "pending_units": 0,
+      "sequence_violations": 0,
+      "claims": 0,
+      "offplan_events": 0
+    },
+    {
+      "as_of": "2026-10-26T20:05:00Z",
+      "collect_ms": 5967,
+      "collect_and_check_ms": 6349,
+      "feeds": {
+        "lifecycle_events": {
+          "new": 0,
+          "duplicates": 26,
+          "seen": 26
+        },
+        "actual_intervals": {
+          "new": 0,
+          "duplicates": 28,
+          "seen": 28
+        }
+      },
+      "certified_empty": 6,
+      "quarantined": 0,
+      "coverage_reasons": [],
+      "started_phases": 12,
+      "progress_events": 2,
+      "completed_phases": 12,
+      "distinct_mechanics": 4,
+      "labor_intervals": 28,
+      "observed_lines": [
+        1315,
+        1316,
+        1319,
+        1320,
+        1323,
+        1327,
+        1329,
+        1334,
+        1337,
+        1339,
+        1345,
+        1348
+      ],
+      "verified_person_minutes": 1248,
+      "earned_standard_minutes": 1248,
+      "earned_units": 14,
+      "pending_units": 0,
+      "sequence_violations": 0,
+      "claims": 0,
+      "offplan_events": 0
+    }
+  ],
+  "same_cut_replay_unchanged": true,
+  "earlier_as_of_preserved": true,
+  "late_repeat_history_unchanged": true,
+  "publication_revision_unchanged": true,
+  "first_shift_pipeline_status_unchanged": true,
+  "source_head_unchanged": true,
+  "peak_process_kib": 192852,
+  "plan_setup": "copied_pristine_fixture"
+}

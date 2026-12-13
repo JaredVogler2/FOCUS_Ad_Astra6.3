@@ -1,12 +1,22 @@
 """Stage 15. Check the sealed planning record against a pre-shift source cut."""
 
-from dataclasses import replace
+from dataclasses import fields, replace
 from datetime import timedelta
+from fractions import Fraction
+from hashlib import sha256
 
 import pytest
 
 from focus.clock import FIXTURE_CLOCK, FixedClock
-from focus.codec import canonical_bytes, decode_canonical
+from focus.codec import (
+    CodecError,
+    Envelope,
+    canonical_bytes,
+    canonical_chunks,
+    content_sha256,
+    decode_canonical,
+    rows_sha256,
+)
 from focus.config import load_settings
 from focus.contracts.planning import CandidatePlan
 from focus.data.acquisition import AcquireRequest, Dependencies, acquire_admit
@@ -15,6 +25,7 @@ from focus.data.snapshot_builder import rebuild_from_run
 from focus.data.snapshot_store import Snapshots
 from focus.data.source_store import Sources
 from focus.eligibility import qualification_sha
+from focus.engine import projections
 from focus.engine.inspection_duty import commit_inspection
 from focus.engine.max.optimizer.greedy import Decoder, DecodeResult, DefendedTask, PhasePlacement
 from focus.engine.max.optimizer.orchestrator import MaxOptimizer, MaxRun
@@ -56,6 +67,56 @@ def _decode(snapshot, purpose):
     candidate = build_candidate(ctx, run, snapshot.cutoff)
     assert "decision_digest" not in status
     return ctx, evaluation, candidate
+
+
+def _materialized_digest(*sections):
+    return sha256(canonical_bytes(tuple(tuple(rows) for rows in sections))).hexdigest()
+
+
+@pytest.mark.parametrize(
+    "purpose,original_decision",
+    [
+        ("EXECUTABLE", "e17aa7751acdcf6168692d166bd52c8892ec6e078cdf5682f60e6c4d1de9706a"),
+        ("FORECAST", "8184366f9fd73aac441b5bcf0dfb74f37576c2c12cc7d7b0921546630f8083e0"),
+    ],
+)
+def test_streaming_matches_original_projection_and_rejects_late_edit(
+    cuts, monkeypatch, purpose, original_decision
+):
+    ctx, evaluation, _ = _decode(cuts[0], purpose)
+    nested = tuple(
+        {"id": f"Δ-{i}", "sha": "untouched", "signature": Fraction(i, 13)} for i in range(800)
+    )
+    plan = project_candidate(ctx, evaluation, receipt={"evidence": nested})
+    raw = canonical_bytes(plan)
+    restored = decode_canonical(raw, CandidatePlan)
+    for candidate in (plan, restored):
+        payload = {
+            f.name: getattr(candidate, f.name) for f in fields(candidate) if f.name not in {"id", "sha"}
+        }
+        old = canonical_bytes(payload)
+        assert b"".join(canonical_chunks(payload)) == old
+        assert candidate.sha == content_sha256(candidate) == sha256(old).hexdigest()
+        assert candidate.id == "CND-" + candidate.sha
+        assert content_sha256(Envelope("plan", 1, candidate), stream=True) == candidate.sha
+        assert decision_digest(candidate) == candidate.receipt["decision_digest"] == original_decision
+        with monkeypatch.context() as scoped:
+            scoped.setattr(projections, "rows_sha256", _materialized_digest)
+            assert decision_digest(candidate) == original_decision
+    # A nested sha is evidence, not an excluded root field. Alter only the final row.
+    start, marker, end = raw.rpartition(b'"sha":"untouched"')
+    assert marker
+    with pytest.raises(ValueError, match="CANDIDATE_HASH_MISMATCH"):
+        decode_canonical(start + b'"sha":"changed"' + end, CandidatePlan)
+
+
+def test_decision_row_stream_hashes_each_section_once_and_checks_its_tail():
+    sections = ((), tuple(range(825)), (), ({"nested": tuple(range(425))},), ())
+    assert rows_sha256(*map(iter, sections)) == _materialized_digest(*sections)
+    with pytest.raises(CodecError, match="UNSUPPORTED_TYPE"):
+        content_sha256(iter(sections), stream=True)
+    with pytest.raises(CodecError, match="FLOAT_NOT_ALLOWED"):
+        rows_sha256(iter(range(600)), iter((*range(300), 0.5)))
 
 
 def test_frozen_candidate_round_trip_and_repeat(cuts):
@@ -293,7 +354,7 @@ def test_deferred_and_blocked_inventory_uses_first_cause_and_keeps_raw_details(c
     assert decision_digest(first) != decision_digest(changed)
 
 
-def test_commitment_decisions_survive_reload_and_change_with_outcome(cuts):
+def test_commitment_decisions_survive_reload_and_change_with_outcome(cuts, monkeypatch):
     def defended(snapshot, outcome):
         ctx, evaluation, _ = _decode(snapshot, "EXECUTABLE")
         job = snapshot.census.job_index[1301, "DEMO-1301-A1"]
@@ -318,6 +379,9 @@ def test_commitment_decisions_survive_reload_and_change_with_outcome(cuts):
         restored = decode_canonical(canonical_bytes(candidate), CandidatePlan)
         assert restored.commitment_results[0]["outcome"] == outcome
         assert decision_digest(candidate) == decision_digest(restored)
+        with monkeypatch.context() as scoped:
+            scoped.setattr(projections, "rows_sha256", _materialized_digest)
+            assert decision_digest(restored) == candidate.receipt["decision_digest"]
         return candidate
 
     first = defended(cuts[0], "CREW_CHANGED")

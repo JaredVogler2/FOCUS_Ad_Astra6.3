@@ -2,7 +2,6 @@
 
 from focus.data import publication_store
 from focus.data.observation_store import Observations
-from focus.data.snapshot_builder import rebuild_from_run
 from focus.data.snapshot_store import Snapshots
 from focus.data.sql import SqlError
 from focus.ids import digest_id
@@ -18,28 +17,15 @@ def _worker(services):
 def snapshot_for(services, snapshot_id):
     """No lookup by latest head. Verify the historical source under its original policy."""
     plans = _worker(services)
-    cfg, policy = services.settings, services.policies.planning
-    source = services.repositories.sources
-    sealed = Snapshots(plans.store, max_payload_bytes=plans.limit).get_scoped(
-        cfg.scope_key, snapshot_id
-    )
-    if sealed.scope != cfg.scope_key or sealed.policy_id != policy.policy_id:
-        raise SqlError("SNAPSHOT_NOT_ADMITTED")
-    evidence = source.read_evidence(sealed.source_run_id)
-    snapshot = rebuild_from_run(
-        sealed.source_run_id,
-        source,
-        policy,
-        evidence.code_ref,
+    cfg = services.settings
+    snapshot = Snapshots(plans.store, max_payload_bytes=plans.limit).replay_scoped(
+        cfg.scope_key,
+        snapshot_id,
+        services.repositories.sources,
         settings=cfg,
-        policy_set=services.policies,
+        policies=services.policies,
     )
-    if (
-        snapshot.id != snapshot_id
-        or snapshot.scope != cfg.scope_key
-        or snapshot.namespace != cfg.mode.upper()
-        or snapshot.payload.raw != sealed.payload.raw
-    ):
+    if snapshot.id != snapshot_id or snapshot.namespace != cfg.mode.upper():
         raise SqlError("SNAPSHOT_NOT_ADMITTED")
     return snapshot
 

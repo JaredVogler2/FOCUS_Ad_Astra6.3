@@ -7,7 +7,7 @@ from collections.abc import Mapping
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from focus.codec import canonical_bytes, content_sha256
+from focus.codec import canonical_bytes, content_sha256, rows_sha256
 from focus.contracts.planning import Assignment, CandidatePlan, CrewRole, Duty
 from focus.data.qualifications import bundle_id, inspector_groups
 from focus.economics.evaluator import JobDisposition, JobRelease
@@ -210,7 +210,7 @@ def _digest(assignments, duties, dispositions, outcomes, results, commitments) -
     # Replace run-qualified ASG and POOL keys by the decisions they identify. There
     # is no receipt, timestamp of evaluation, source evidence, or algorithm in here.
     slots = {a.id: (a.phase.id, a.segment) for a in assignments}
-    active = tuple(
+    active = (
         (
             slots[a.id],
             a.start,
@@ -225,7 +225,7 @@ def _digest(assignments, duties, dispositions, outcomes, results, commitments) -
         )
         for a in assignments
     )
-    duty = tuple(
+    duty = (
         (
             d.person,
             d.start,
@@ -242,7 +242,7 @@ def _digest(assignments, duties, dispositions, outcomes, results, commitments) -
     )
     # Normalize only diagnostic text. A native crew or team identifier must never
     # be rewritten because it happens to look like a transport reference.
-    census = tuple(
+    census = (
         (
             d["job"],
             d["disposition"],
@@ -283,7 +283,8 @@ def _digest(assignments, duties, dispositions, outcomes, results, commitments) -
                 slots[new] if new else None,
             )
         )
-    return content_sha256((active, duty, census, aircraft, sorted(defended, key=canonical_bytes)))
+    defended.sort(key=canonical_bytes)
+    return rows_sha256(active, duty, census, aircraft, defended)
 
 
 def decision_digest(candidate: CandidatePlan) -> str:
@@ -337,7 +338,7 @@ def project_candidate(
         "receipt": metadata,
         "global_optimality_proven": False,
     }
-    sha = content_sha256(payload)
+    sha = content_sha256(payload, stream=True)
     return CandidatePlan(id="CND-" + sha, sha=sha, **payload)
 
 

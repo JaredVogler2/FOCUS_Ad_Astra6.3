@@ -6,6 +6,8 @@ FOCUS plans aircraft final assembly across a shared workforce. A planner should 
 
 Stages 00–21 have passed synthetic checks. On two fresh SQL Server databases the [pre-shift pipeline](focus-app/evidence/20/REPORT.md) retrieved and scheduled 800 jobs on 50 aircraft. It verified the executable projections in 44.269 and 67.410 seconds. Every required check ran and found zero violations. A [two-shift trial](focus-app/evidence/19/REPORT.md) also kept eight start times after a mechanic became unavailable. Eight [observation feeds](focus-app/evidence/21/REPORT.md) now track actual work, reviewed exceptions and changes to a frozen goal. The next stage computes team results and historical comparisons. The 375,000-job schedule, authorized display and 15-minute end-to-end target remain unverified.
 
+[Fleet observation replay](focus-app/evidence/21/fleet/README.md) tracked all 14 units on 12 aircraft during the first shift. The final repeat admitted zero duplicate credits. [Snapshot replay](focus-app/evidence/20/replay_optimization/README.md) on one 7,500-job aircraft fell from 26.69 to 13.46 seconds and peak memory dropped by about 120 MiB. [Hashing 20,000 synthetic assignments](focus-app/evidence/20/candidate_hash/README.md) used 49,260 KiB at peak, down from 214,876 KiB. These isolated measurements exclude full-fleet scheduling and display.
+
 [Run the application](focus-app/README.md) · [Work completed and next steps](focus-app/docs/execution/PROGRESS.md) · [Planning assumptions](focus-app/docs/execution/GOALS.md) · [Role dashboards](focus-app/docs/execution/ROLE_DASHBOARDS.md) · [Reports and workbooks](focus-app/docs/reports/README.md)
 
 ## Explore the dashboard

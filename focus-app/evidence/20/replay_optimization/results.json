@@ -1,0 +1,140 @@
+{
+  "input": {
+    "code_ref": "fixture-v1",
+    "profile": {
+      "baseline_tasks": 4500,
+      "network": "interwoven",
+      "open_rework_percent": 100,
+      "position_weights": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "rework_tasks": 3000,
+      "seed": 2601027,
+      "station_hints": [
+        "700",
+        null,
+        null,
+        null
+      ],
+      "workdays_per_position": 4
+    },
+    "run_id": "RUN-20f8f65e08172d3344d93517072ad55196da2d6c72e1ef808333b0a9d654fc36",
+    "scope": "SITE=DEMO;PROGRAM=787",
+    "snapshot_id": "SNP-29b397009b38cc899e1508c76559502c26a43655950e335495366a6301a4049a"
+  },
+  "python": "3.12.14",
+  "reads": [
+    {
+      "bytes": 114237609,
+      "counts": {
+        "AdmittedJobs": 7500,
+        "BlockedJobs": 0,
+        "CensusAircraft": 1,
+        "CensusJobs": 7500,
+        "ExcludedJobs": 0,
+        "QuarantinedJobs": 0
+      },
+      "cpu_ns": 18007432526,
+      "path": "scoped",
+      "peak_rss_kib": 573436,
+      "snapshot_id": "SNP-29b397009b38cc899e1508c76559502c26a43655950e335495366a6301a4049a",
+      "source_manifest_sha": "4e39dfca32747da5e9db01d388b347aa9d10652fe4176d95cbf193ad0679d51d",
+      "variant": "strict",
+      "wall_ns": 18071328249
+    },
+    {
+      "bytes": 114237609,
+      "counts": {
+        "AdmittedJobs": 7500,
+        "BlockedJobs": 0,
+        "CensusAircraft": 1,
+        "CensusJobs": 7500,
+        "ExcludedJobs": 0,
+        "QuarantinedJobs": 0
+      },
+      "cpu_ns": 12678984091,
+      "path": "scoped",
+      "peak_rss_kib": 450644,
+      "snapshot_id": "SNP-29b397009b38cc899e1508c76559502c26a43655950e335495366a6301a4049a",
+      "source_manifest_sha": "4e39dfca32747da5e9db01d388b347aa9d10652fe4176d95cbf193ad0679d51d",
+      "variant": "replay",
+      "wall_ns": 12743791257
+    },
+    {
+      "bytes": 114237609,
+      "counts": {
+        "AdmittedJobs": 7500,
+        "BlockedJobs": 0,
+        "CensusAircraft": 1,
+        "CensusJobs": 7500,
+        "ExcludedJobs": 0,
+        "QuarantinedJobs": 0
+      },
+      "cpu_ns": 13435835913,
+      "path": "run",
+      "peak_rss_kib": 450736,
+      "snapshot_id": "SNP-29b397009b38cc899e1508c76559502c26a43655950e335495366a6301a4049a",
+      "source_manifest_sha": "4e39dfca32747da5e9db01d388b347aa9d10652fe4176d95cbf193ad0679d51d",
+      "variant": "replay",
+      "wall_ns": 13457786331
+    },
+    {
+      "bytes": 114237609,
+      "counts": {
+        "AdmittedJobs": 7500,
+        "BlockedJobs": 0,
+        "CensusAircraft": 1,
+        "CensusJobs": 7500,
+        "ExcludedJobs": 0,
+        "QuarantinedJobs": 0
+      },
+      "cpu_ns": 26597954212,
+      "path": "run",
+      "peak_rss_kib": 573280,
+      "snapshot_id": "SNP-29b397009b38cc899e1508c76559502c26a43655950e335495366a6301a4049a",
+      "source_manifest_sha": "4e39dfca32747da5e9db01d388b347aa9d10652fe4176d95cbf193ad0679d51d",
+      "variant": "strict",
+      "wall_ns": 26690148578
+    },
+    {
+      "bytes": 114237609,
+      "counts": {
+        "AdmittedJobs": 7500,
+        "BlockedJobs": 0,
+        "CensusAircraft": 1,
+        "CensusJobs": 7500,
+        "ExcludedJobs": 0,
+        "QuarantinedJobs": 0
+      },
+      "cpu_ns": 32280646589,
+      "path": "verified",
+      "peak_rss_kib": 753904,
+      "snapshot_id": "SNP-29b397009b38cc899e1508c76559502c26a43655950e335495366a6301a4049a",
+      "source_manifest_sha": "4e39dfca32747da5e9db01d388b347aa9d10652fe4176d95cbf193ad0679d51d",
+      "variant": "strict",
+      "wall_ns": 32362376174
+    },
+    {
+      "bytes": 114237609,
+      "counts": {
+        "AdmittedJobs": 7500,
+        "BlockedJobs": 0,
+        "CensusAircraft": 1,
+        "CensusJobs": 7500,
+        "ExcludedJobs": 0,
+        "QuarantinedJobs": 0
+      },
+      "cpu_ns": 23886274105,
+      "path": "verified",
+      "peak_rss_kib": 630408,
+      "snapshot_id": "SNP-29b397009b38cc899e1508c76559502c26a43655950e335495366a6301a4049a",
+      "source_manifest_sha": "4e39dfca32747da5e9db01d388b347aa9d10652fe4176d95cbf193ad0679d51d",
+      "variant": "replay",
+      "wall_ns": 23958883459
+    }
+  ],
+  "system": "Linux"
+}

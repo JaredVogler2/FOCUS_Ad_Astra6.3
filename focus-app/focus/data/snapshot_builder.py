@@ -421,8 +421,20 @@ def _section_documents(sections):
 _STREAM_JOBS = 4_000
 
 
-def _snapshot_payload(document, *, max_bytes: int | None = None) -> Payload:
+def _snapshot_payload(
+    document, *, max_bytes: int | None = None, expected_raw: bytes | None = None
+) -> Payload:
     """Write large snapshots in batches so normalized phase and edge rows can be released."""
+    if expected_raw is not None:
+        # Check the independently rebuilt *entire* V1 stream including EOF. Reuse
+        # the immutable bytes only on exact equality, never on a hash match.
+        from focus.data.snapshot_store import _canonical_matches
+
+        if max_bytes is not None and len(expected_raw) > max_bytes:
+            raise AdmissionError("PAYLOAD_TOO_LARGE")
+        if type(expected_raw) is not bytes or not _canonical_matches(document, expected_raw):
+            raise AdmissionError("SNAPSHOT_REBUILD_MISMATCH")
+        return Payload(expected_raw)
     if len(document["census"]["jobs"]) < _STREAM_JOBS:
         payload = encode_payload(document)
         if max_bytes is not None and len(payload.raw) > max_bytes:
@@ -436,7 +448,9 @@ def _snapshot_payload(document, *, max_bytes: int | None = None) -> Payload:
         return Payload(buffer.getvalue())
 
 
-def build_snapshot(admission: Admission, *, max_bytes: int | None = None) -> Snapshot:
+def build_snapshot(
+    admission: Admission, *, max_bytes: int | None = None, expected_raw: bytes | None = None
+) -> Snapshot:
     if not admission.reconciliation.ok:
         raise AdmissionError("CENSUS_NOT_RECONCILED", admission.reconciliation.detail)
     ctx = admission.ctx
@@ -485,6 +499,7 @@ def build_snapshot(admission: Admission, *, max_bytes: int | None = None) -> Sna
             "gaps_summary": admission.gaps_summary,
         },
         max_bytes=max_bytes,
+        expected_raw=expected_raw,
     )
     d = admission.reconciliation.counts
     counts = {
@@ -526,6 +541,8 @@ def rebuild_from_run(
     settings: Settings | None = None,
     policy_set: PolicySet | None = None,
     tz: TimezonePolicy | None = None,
+    expected_run: SourceRun | None = None,
+    expected_raw: bytes | None = None,
 ) -> Snapshot:
     """Reconstruct from sealed source bytes, then compare against the original manifest."""
     from focus.data.acquisition import readback
@@ -534,6 +551,7 @@ def rebuild_from_run(
     evidence = repo.read_evidence(run_id)
     if (
         run.status != "COMPLETE"
+        or (expected_run is not None and run != expected_run)
         or evidence.manifest is None
         or evidence.code_ref != code_ref
         or evidence.policy_id != policy.policy_id
@@ -549,7 +567,7 @@ def rebuild_from_run(
     ctx = AdmissionContext(run, captures, policy, policies, settings, tz, run.cutoff, run.mode)
     manifest = strict_loads(evidence.manifest)
     restore_admission_inputs(ctx, manifest)
-    snapshot = build_snapshot(admit(ctx))
+    snapshot = build_snapshot(admit(ctx), expected_raw=expected_raw)
     expected = manifest["snapshot"]["content_sha"]
     if snapshot.content_sha != expected:
         raise AdmissionError("SNAPSHOT_REBUILD_MISMATCH")

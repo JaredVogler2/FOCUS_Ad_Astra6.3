@@ -1,0 +1,55 @@
+{
+  "python": "3.12.14",
+  "cases": [
+    {
+      "aircraft": 50,
+      "assignments": 1000,
+      "duties": 2000,
+      "materialized": {
+        "decision_sha256": "863400410eaf9c2f96f3c1395404ed9a5ebd0cd1d358101f8ca72b24366d0aa8",
+        "candidate_sha256": "f82712af64373082acc155cc2cfc38c70ef59221afaa4bfe11c36ea84a64d788",
+        "before_high_water_kib": 24408,
+        "peak_kib": 33364,
+        "extra_high_water_kib": 8956,
+        "decision_wall_ns": 85523605,
+        "payload_wall_ns": 111920652,
+        "total_cpu_ns": 197424111
+      },
+      "streamed": {
+        "decision_sha256": "863400410eaf9c2f96f3c1395404ed9a5ebd0cd1d358101f8ca72b24366d0aa8",
+        "candidate_sha256": "f82712af64373082acc155cc2cfc38c70ef59221afaa4bfe11c36ea84a64d788",
+        "before_high_water_kib": 24428,
+        "peak_kib": 25452,
+        "extra_high_water_kib": 1024,
+        "decision_wall_ns": 62247078,
+        "payload_wall_ns": 71697128,
+        "total_cpu_ns": 133821463
+      }
+    },
+    {
+      "aircraft": 50,
+      "assignments": 20000,
+      "duties": 40000,
+      "materialized": {
+        "decision_sha256": "ad940baf1d110cf909d62f522c8644d4ca1e1b2f00c69a099db25b39b4a5fc05",
+        "candidate_sha256": "1e522b47390b5faf79afacc6404cc99a38a9ff49662efd3d0d88903d95844a0f",
+        "before_high_water_kib": 44936,
+        "peak_kib": 214876,
+        "extra_high_water_kib": 169940,
+        "decision_wall_ns": 1963581375,
+        "payload_wall_ns": 2687467307,
+        "total_cpu_ns": 4642798527
+      },
+      "streamed": {
+        "decision_sha256": "ad940baf1d110cf909d62f522c8644d4ca1e1b2f00c69a099db25b39b4a5fc05",
+        "candidate_sha256": "1e522b47390b5faf79afacc6404cc99a38a9ff49662efd3d0d88903d95844a0f",
+        "before_high_water_kib": 44908,
+        "peak_kib": 49260,
+        "extra_high_water_kib": 4352,
+        "decision_wall_ns": 1015153573,
+        "payload_wall_ns": 1322707049,
+        "total_cpu_ns": 2334809927
+      }
+    }
+  ]
+}

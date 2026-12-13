@@ -28,7 +28,9 @@ from focus.data.sql import SqlError
 from focus.ids import require_id
 
 if TYPE_CHECKING:
+    from focus.config import Settings
     from focus.data.snapshot_builder import Snapshot
+    from focus.policy import PolicySet
 
 _REBUILD = "SNAPSHOT_REBUILD_MISMATCH"
 _READBACK = "PROJECTION_READBACK_MISMATCH"
@@ -107,8 +109,7 @@ def _canonical_matches(body, raw: bytes) -> bool:
     return offset == len(raw)
 
 
-def _validate(snapshot: Snapshot | StoredSnapshot, seal: _Seal, projection_sha: str) -> dict:
-    """Check header, canonical payload and sealed capture. Reuse the decoded tree on readback."""
+def _validate_header(snapshot: Snapshot | StoredSnapshot, seal: _Seal, projection_sha: str) -> None:
     run = seal.run
     if (
         snapshot.id != "SNP-" + seal.content_sha
@@ -122,6 +123,12 @@ def _validate(snapshot: Snapshot | StoredSnapshot, seal: _Seal, projection_sha: 
         raise SqlError(_REBUILD)
     if projection_sha != seal.projection_sha:
         raise SqlError(_READBACK)
+
+
+def _validate(snapshot: Snapshot | StoredSnapshot, seal: _Seal, projection_sha: str) -> dict:
+    """Strictly decode untrusted bytes. The stager reuses this independent tree."""
+    _validate_header(snapshot, seal, projection_sha)
+    run = seal.run
     expected = {
         "schema_version": 1,
         "namespace": run.mode,
@@ -152,23 +159,49 @@ def _validate(snapshot: Snapshot | StoredSnapshot, seal: _Seal, projection_sha: 
         ):
             raise SqlError(_REBUILD)
         statuses = Counter(job["disposition"] for job in jobs)
-        counts = (
-            len(lines),
-            len(jobs),
-            statuses["ADMITTED"] + statuses["VERIFIED_COMPLETE"],
-            statuses["BLOCKED"],
-            statuses["QUARANTINED"],
-            statuses["EXCLUDED"],
-        )
     except (TypeError, ValueError, KeyError):
         raise SqlError(_REBUILD) from None
+    _validate_counts(snapshot, len(lines), len(jobs), statuses)
+    return body
+
+
+def _validate_counts(snapshot, lines, jobs, statuses):
+    counts = (
+        lines,
+        jobs,
+        statuses["ADMITTED"] + statuses["VERIFIED_COMPLETE"],
+        statuses["BLOCKED"],
+        statuses["QUARANTINED"],
+        statuses["EXCLUDED"],
+    )
     if (
         sum(counts[2:]) != counts[1]
         or any(type(n) is not int for n in snapshot.counts.values())
         or snapshot.counts != dict(zip(_COUNTS, counts, strict=True))
     ):
         raise SqlError(_REBUILD)
-    return body
+
+
+def _validate_replay(stored: StoredSnapshot, seal: _Seal, rebuilt: Snapshot) -> None:
+    """Called only after fresh source reconstruction and exact canonical V1 comparison.
+
+    _lineage verifies each capture against the same sealed SourceRun. Independently
+    re-count the typed census used to construct the byte-identical job rows.
+    """
+    _validate_header(rebuilt, seal, stored.projection_manifest_sha)
+    jobs = rebuilt.census.jobs.values()
+    lines = rebuilt.census.lines
+    if (
+        stored.payload.raw != rebuilt.payload.raw
+        or rebuilt.source_manifest_sha != seal.run.manifest_sha
+        or not seal.run.datasets
+        or tuple(sorted({job.key.line for job in jobs})) != lines
+        or len({job.job_id for job in jobs}) != len(jobs)
+        or stored.counts != rebuilt.counts
+    ):
+        raise SqlError(_REBUILD)
+    statuses = Counter(rebuilt.dispositions[job.job_id] for job in jobs)
+    _validate_counts(stored, len(lines), len(jobs), statuses)
 
 
 def _verify_fixture(state: dict, snapshot_id: str, manifest: ProjectionManifest) -> None:
@@ -288,14 +321,15 @@ class Snapshots(Plans):
         except (KeyError, TypeError, ValueError):
             raise SqlError(_REBUILD) from None
 
-    def _get(
+    def _read_bound(
         self,
         sid: str,
         seal: _Seal | None = None,
         manifest: ProjectionManifest | None = None,
         *,
         scope_key: str | None = None,
-    ) -> StoredSnapshot | None:
+    ) -> tuple[StoredSnapshot, _Seal] | None:
+        """Authorize and authenticate storage. Callers must still prove canonical content."""
         require_id(sid, "SNP")
         store = self.store
         if isinstance(store, FixtureStore):
@@ -333,8 +367,97 @@ class Snapshots(Plans):
             MappingProxyType({key: fields[key] for key in _COUNTS}),
             fields["ProjectionManifestSha"],
         )
+        return snapshot, seal
+
+    def _get(self, sid, seal=None, manifest=None, *, scope_key=None):
+        bound = self._read_bound(sid, seal, manifest, scope_key=scope_key)
+        if bound is None:
+            return None
+        snapshot, seal = bound
         _validate(snapshot, seal, snapshot.projection_manifest_sha)
         return snapshot
+
+    def _replay(self, bound, sources: Sources, settings: Settings, policies: PolicySet) -> Snapshot:
+        from focus.data.snapshot_builder import AdmissionError, rebuild_from_run
+
+        stored, seal = bound
+        _validate_header(stored, seal, stored.projection_manifest_sha)
+        if stored.scope != settings.scope_key or stored.policy_id != policies.planning.policy_id:
+            raise SqlError("SNAPSHOT_NOT_ADMITTED")
+        try:
+            evidence = sources.read_evidence(stored.source_run_id)
+            rebuilt = rebuild_from_run(
+                stored.source_run_id,
+                sources,
+                policies.planning,
+                evidence.code_ref,
+                settings=settings,
+                policy_set=policies,
+                expected_run=seal.run,
+                expected_raw=stored.payload.raw,
+            )
+        except (SqlError, AdmissionError):
+            # Keep storage corruption distinguishable from a failed source rebuild.
+            _validate(stored, seal, stored.projection_manifest_sha)
+            raise
+        _validate_replay(stored, seal, rebuilt)
+        return rebuilt
+
+    def replay_scoped(
+        self, scope: str, snapshot_id: str, sources: Sources, *, settings: Settings, policies: PolicySet
+    ) -> Snapshot:
+        """Authorize before retrieval. Only return an independently reconstructed cut."""
+        if not scope or scope != settings.scope_key:
+            raise SqlError("SNAPSHOT_NOT_FOUND")
+        bound = self._read_bound(snapshot_id, scope_key=scope)
+        if bound is None:
+            raise SqlError("SNAPSHOT_NOT_FOUND")
+        return self._replay(bound, sources, settings, policies)
+
+    def replay_run(
+        self, scope: str, run_id: str, sources: Sources, *, settings: Settings, policies: PolicySet
+    ) -> Snapshot | None:
+        """Worker equivalent of for_run plus rebuild. Scope also guards the artifact read."""
+        if not scope or scope != settings.scope_key:
+            return None
+        repository = Sources(self.store)
+        run = repository.read_run(run_id)
+        if run.status != "COMPLETE" or run.scope != scope:
+            return None
+        seal = _seal(repository, run)
+        bound = self._read_bound("SNP-" + seal.content_sha, seal, scope_key=scope)
+        return self._replay(bound, sources, settings, policies) if bound else None
+
+    def replay_verified(
+        self, run_id: str, sources: Sources, code_ref: str, *, settings: Settings, policies: PolicySet
+    ) -> Snapshot | None:
+        """Rebuild before checking the artifact and every projection in one revision."""
+        from focus.data.snapshot_builder import rebuild_from_run
+
+        run = Sources(self.store).read_run(run_id)
+        if not settings.scope_key or run.scope != settings.scope_key:
+            raise SqlError("SNAPSHOT_NOT_FOUND")
+        rebuilt = rebuild_from_run(
+            run_id,
+            sources,
+            policies.planning,
+            code_ref,
+            settings=settings,
+            policy_set=policies,
+            expected_run=run,
+        )
+        manifest = projections.projection_manifest(projections.projection_rows(rebuilt))
+        bound = self._read_bound(rebuilt.id, manifest=manifest, scope_key=settings.scope_key)
+        if bound is None:
+            return None
+        stored, seal = bound
+        _validate_header(stored, seal, stored.projection_manifest_sha)
+        if stored.projection_manifest_sha != manifest.sha256:
+            raise SqlError(_READBACK)
+        if seal.run != run:
+            raise SqlError(_REBUILD)
+        _validate_replay(stored, seal, rebuilt)
+        return rebuilt
 
     def get(self, snapshot_id: str) -> StoredSnapshot | None:
         return self._get(snapshot_id)

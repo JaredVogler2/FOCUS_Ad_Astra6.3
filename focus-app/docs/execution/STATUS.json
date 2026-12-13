@@ -4484,7 +4484,21 @@
         "tests/unit/test_policy_registry.py",
         "tests/unit/test_projection_rehearsal.py",
         "tests/unit/test_registry.py",
-        "tools/verify_source_replica.sh"
+        "tools/verify_source_replica.sh",
+        "evidence/20/candidate_hash/README.md",
+        "evidence/20/candidate_hash/results.json",
+        "evidence/20/candidate_hash/trial.py",
+        "evidence/20/replay_optimization/README.md",
+        "evidence/20/replay_optimization/measure.py",
+        "evidence/20/replay_optimization/results.json",
+        "focus/codec.py",
+        "focus/contracts/planning.py",
+        "focus/data/snapshot_builder.py",
+        "focus/engine/projections.py",
+        "focus/simulation/position_trial.py",
+        "focus/validation/stored.py",
+        "tests/unit/test_plan_projection.py",
+        "tests/unit/test_snapshot_replay.py"
       ],
       "interfaces": [
         "focus.cli pipeline, worker, retention, demo-bootstrap and status",
@@ -4661,7 +4675,13 @@
         "evidence/20/roles.json",
         "evidence/20/sql-1.json",
         "evidence/20/sql-checks.txt",
-        "evidence/20/status.json"
+        "evidence/20/status.json",
+        "evidence/20/candidate_hash/README.md",
+        "evidence/20/candidate_hash/results.json",
+        "evidence/20/candidate_hash/trial.py",
+        "evidence/20/replay_optimization/README.md",
+        "evidence/20/replay_optimization/measure.py",
+        "evidence/20/replay_optimization/results.json"
       ],
       "remaining_gaps": [
         "LG-02, LG-05, LG-13 blocked_live pending database and staging owners, publication security owner and CI administrators respectively.",
@@ -4749,7 +4769,11 @@
         "tests/unit/test_disruption.py",
         "tests/unit/test_lifecycle.py",
         "tools/load_observation_replica.py",
-        "tools/verify_source_replica.sh"
+        "tools/verify_source_replica.sh",
+        "evidence/21/fleet/README.md",
+        "evidence/21/fleet/receipt.json",
+        "evidence/21/fleet/repeat.json",
+        "evidence/21/fleet/replay.py"
       ],
       "interfaces": [
         "focus.cli collect-observations, review-queue, plan-of-record and pipeline --part evaluate",
@@ -4890,7 +4914,11 @@
         "evidence/21/replay.py",
         "evidence/21/review.json",
         "evidence/21/sql-notes.md",
-        "evidence/21/sql.json"
+        "evidence/21/sql.json",
+        "evidence/21/fleet/README.md",
+        "evidence/21/fleet/receipt.json",
+        "evidence/21/fleet/repeat.json",
+        "evidence/21/fleet/replay.py"
       ],
       "remaining_gaps": [
         "OD-15 and OD-17 blocked_live. Producer definitions and reviewer mapping require workplace evidence and authorization.",

@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import math
 import re
-from collections.abc import Iterator, Mapping
+from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import dataclass, fields, is_dataclass
 from datetime import UTC, date, datetime
 from decimal import Decimal, InvalidOperation
@@ -167,6 +167,15 @@ class _SplitBatch(Exception):
     """A nested container needs its own streaming pass."""
 
 
+class _Rows:
+    """Internal, one-shot array projection. Arbitrary iterators remain invalid JSON."""
+
+    __slots__ = ("items",)
+
+    def __init__(self, items: Iterable[Any]):
+        self.items = items
+
+
 def canonical_chunks(obj: Any, batch: int = 256) -> Iterator[bytes]:
     """Yield the same UTF-8 bytes as canonical_bytes in bounded groups of records.
 
@@ -229,6 +238,8 @@ def canonical_chunks(obj: Any, batch: int = 256) -> Iterator[bytes]:
             if len(v) > batch or len(v) > remaining:
                 raise _SplitBatch
             return prepare(sorted(v, key=canonical_bytes))
+        if isinstance(v, _Rows):
+            raise _SplitBatch
         return _plain(v)
 
     def stream(v):
@@ -244,6 +255,8 @@ def canonical_chunks(obj: Any, batch: int = 256) -> Iterator[bytes]:
             items = ((key, v[key]) for key in sorted(v))
         elif isinstance(v, (tuple, list)):
             items = enumerate(v)
+        elif isinstance(v, _Rows):
+            items = enumerate(v.items)
         else:
             yield canonical_bytes(v)
             return
@@ -299,14 +312,24 @@ def require_hashes(*values: str) -> None:
         raise CodecError("INVALID_SHA256")
 
 
-def content_sha256(obj: Any) -> str:
-    """Hash payloads. Exclude only a record's own integrity fields, never its evidence."""
+def content_sha256(obj: Any, *, stream: bool = False) -> str:
+    """Hash the same payload with either encoding path, excluding only root integrity fields."""
     if isinstance(obj, Envelope):
         obj = obj.payload
     if isinstance(obj, Record):
         exclude = getattr(obj, "__hash_exclude__", ("sha", "signature"))
         obj = {f.name: getattr(obj, f.name) for f in fields(obj) if f.init and f.name not in exclude}
-    return sha256(canonical_bytes(obj)).hexdigest()
+    if not stream:
+        return sha256(canonical_bytes(obj)).hexdigest()
+    digest = sha256()
+    for chunk in canonical_chunks(obj):
+        digest.update(chunk)
+    return digest.hexdigest()
+
+
+def rows_sha256(*sections: Iterable[Any]) -> str:
+    """Hash an ordered array of arrays without collecting their projected rows."""
+    return content_sha256(tuple(_Rows(rows) for rows in sections), stream=True)
 
 
 @cache
