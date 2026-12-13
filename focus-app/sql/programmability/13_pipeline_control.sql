@@ -298,7 +298,7 @@ BEGIN
     IF EXISTS (SELECT 1 FROM @events WHERE @role <> 'gridiron' OR Topic IS NULL
                OR Topic COLLATE Latin1_General_100_BIN2 <> N'gridiron.week.closed' OR DedupeKey IS NULL
                OR DATALENGTH(DedupeKey) > 512 OR DedupeKey COLLATE Latin1_General_100_BIN2 NOT LIKE N'gridiron.week.closed:_%:_%'
-               OR DedupeKey COLLATE Latin1_General_100_BIN2 LIKE N'%[^a-zA-Z0-9._:-]%' OR NULLIF(PayloadB64,'') IS NULL)
+               OR DedupeKey COLLATE Latin1_General_100_BIN2 LIKE N'%[^-a-zA-Z0-9._:]%' OR NULLIF(PayloadB64,'') IS NULL)
         THROW 51030, 'DOMAIN_EVENT_NOT_ALLOWED', 1;
     IF @status = 'completed'
     BEGIN

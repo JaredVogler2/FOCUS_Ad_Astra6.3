@@ -22,6 +22,7 @@ PIPELINE = "b11d3b5da7bf09f31c4c7c3139fdaeee64c4904c6e22b1ac965cc2f0b4b4792f"
 REVIEW = ["--installer", "ci", "--confirm-manifest", MANIFEST]
 PERFORMANCE = "26a216a229f8d90932ab3f538ff496fe89c0650b17cbad6f3b691005fe483fba"
 GRIDIRON = "c42feb2b47bdc49ed47316e3dab21aaeca8c996213e0af955e53020dca2f5af4"
+WEEK_EVENTS = "dacaedf531bd571f3f030b6f2000360008d1fddba3b71a8a263ceb9c9ed91fa7"
 UPGRADES = {
     2: PATCH,
     3: TRAVEL,
@@ -32,6 +33,7 @@ UPGRADES = {
     8: PIPELINE,
     9: PERFORMANCE,
     10: GRIDIRON,
+    11: WEEK_EVENTS,
 }
 
 

@@ -241,7 +241,7 @@ SET NOCOUNT ON;
 SET XACT_ABORT OFF;
 DECLARE @pid varchar(80) = 'PIP-' + REPLICATE('8',64), @zero char(64) = focus.ufn_Sha256Hex(0x),
         @out char(64) = focus.ufn_Sha256Hex(0x7B7D), @scope nvarchar(128) = N'SITE=DEMO;PROGRAM=CONTROL_TEST',
-        @week nvarchar(max) = N'[{"topic":"gridiron.week.closed","dedupe_key":"gridiron.week.closed:week1:1","payload_b64":"e30="}]',
+        @week nvarchar(max) = N'[{"topic":"gridiron.week.closed","dedupe_key":"gridiron.week.closed:GWK-1111111111111111111111111111111111111111111111111111111111111111:1","payload_b64":"e30="}]',
         @steps nvarchar(max) = N'[
           {"step":"sign_ok","ordinal":1,"role":"signer","needs":[]},
           {"step":"stage","ordinal":2,"role":"stager","needs":[]},
@@ -304,7 +304,7 @@ EXEC focus.usp_CompletePipelineStep @pid,'week',2,'weekly',@out,0x7B7D,22,@Domai
 EXEC focus.usp_CompletePipelineStep @pid,'week',2,'weekly',@out,0x7B7D,22,@DomainEventsJson=@week;
 REVERT;
 IF (SELECT COUNT(*) FROM focus.Outbox WHERE ScopeKey=@scope AND Topic='gridiron.week.closed'
-    AND DedupeKey='gridiron.week.closed:week1:1' AND ContentSha=@out AND Payload=0x7B7D) <> 1
+    AND DedupeKey='gridiron.week.closed:GWK-1111111111111111111111111111111111111111111111111111111111111111:1' AND ContentSha=@out AND Payload=0x7B7D) <> 1
     OR (SELECT COUNT(*) FROM focus.Outbox WHERE ScopeKey=@scope AND Topic='step.completed') <> 2
     THROW 59325, 'TEST FAILED: incorrect number or bytes of step and week events', 1;
 PRINT 'PASS registered Gridiron event and step receipt commit once, stager cannot emit a domain event';

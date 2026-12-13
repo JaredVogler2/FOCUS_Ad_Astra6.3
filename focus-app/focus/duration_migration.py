@@ -241,7 +241,7 @@ def _pipeline_update(root, prior, previous_catalog):
     path = root / "sql/migrations" / name
     programs = (
         root / "schema/migration_inputs/0008/09_retention.sql",
-        root / "sql/programmability/13_pipeline_control.sql",
+        root / "schema/migration_inputs/0008/13_pipeline_control.sql",
     )
     for item in (path, *programs):
         if item.resolve() != item or not item.is_file():
@@ -413,6 +413,45 @@ def _gridiron_update(root, prior, previous_catalog):
     return Migration(10, script, canonical_bytes(manifest)), expected
 
 
+def _week_events_update(root, prior, previous_catalog):
+    """R12b-02. Allow literal hyphens in the existing domain event key guard."""
+    name = "0011_week_events.sql"
+    path = root / "sql/migrations" / name
+    source = root / "sql/programmability/13_pipeline_control.sql"
+    for item in (path, source):
+        if item.resolve() != item or not item.is_file():
+            raise SqlError("MIGRATION_OBJECTS_MISSING")
+    script = path.read_bytes()
+    program = source.read_bytes()
+    digest = sha256(script).hexdigest()
+    if (
+        digest != "3e612173a2fee6c3e8056e65d29746697234daf0b5c13c32a8041c60fda592fb"
+        or sha256(program).hexdigest()
+        != "d99cfb197c71a39bd1a55a5ceed3209892adab2ddb090561a9b00136c8eeee8e"
+    ):
+        raise SqlError("MIGRATION_CHECKSUM_MISMATCH")
+    batches = split_on_go(script)
+    procedure = "focus.usp_CompletePipelineStep"
+    if (
+        batches[1] not in split_on_go(program)
+        or f"CREATE OR ALTER PROCEDURE {procedure}".encode() not in batches[1]
+    ):
+        raise SqlError("MIGRATION_CHECKSUM_MISMATCH")
+    expected = deepcopy(previous_catalog)
+    definition = batches[1].decode().replace("CREATE OR ALTER", "CREATE  ", 1)
+    expected["modules"][procedure][-1] = sha256(definition.encode("utf-16-le")).hexdigest().upper()
+    manifest = {
+        "version": 11,
+        "name": name,
+        "prior_manifest": prior.manifest_sha,
+        "catalog_sha256": content_sha256(expected),
+        "objects": {procedure: "PROCEDURE"},
+        "script_sha256": digest,
+        "batches": len(batches),
+    }
+    return Migration(11, script, canonical_bytes(manifest)), expected
+
+
 def update_chain(root, baseline, version):
     if str(version) not in _UPGRADES or type(version) is not int:
         raise SqlError("MIGRATION_CHECKSUM_MISMATCH")
@@ -433,6 +472,8 @@ def update_chain(root, baseline, version):
         chain.append(_evaluation_update(root, *chain[-1]))
     if version >= 10:
         chain.append(_gridiron_update(root, *chain[-1]))
+    if version >= 11:
+        chain.append(_week_events_update(root, *chain[-1]))
     return chain
 
 

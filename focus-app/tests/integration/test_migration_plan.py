@@ -340,7 +340,7 @@ def test_publication_upgrade_preserves_recognition_and_every_prior_manifest(app)
 @pytest.mark.parametrize(
     "file",
     [
-        "sql/programmability/13_pipeline_control.sql",
+        "schema/migration_inputs/0008/13_pipeline_control.sql",
         "schema/migration_inputs/0008/09_retention.sql",
         "sql/migrations/0008_pipeline.sql",
     ],
@@ -405,7 +405,7 @@ def test_evaluation_upgrade_preserves_v1_to_v8(app, file):
 
 
 def test_gridiron_upgrade_preserves_v1_to_v9_and_scopes_grants(app):
-    from focus.duration_migration import current_catalog, update_chain
+    from focus.duration_migration import update_chain
 
     shutil.copytree(ROOT / "sql/migrations", app / "sql/migrations")
     baseline = migrations.build_baseline(app)
@@ -416,7 +416,6 @@ def test_gridiron_upgrade_preserves_v1_to_v9_and_scopes_grants(app):
     assert latest.manifest_sha == "c42feb2b47bdc49ed47316e3dab21aaeca8c996213e0af955e53020dca2f5af4"
     assert meta["prior_manifest"] == prior.manifest_sha
     assert meta["roles_sha256"] == hashlib.sha256((app / "schema/roles.yaml").read_bytes()).hexdigest()
-    assert current_catalog(app, baseline) == after
     assert {key for key in before if before[key] != after[key]} == {"permissions", "modules"}
     assert {key for key in before["modules"] if before["modules"][key] != after["modules"][key]} == {
         "gridiron.vCanonicalTeamShift",
@@ -494,3 +493,41 @@ def test_gridiron_upgrade_rejects_restored_table_wide_grant(app):
     assert before != after
     target.write_bytes(after)
     assert migrations.migrate(BUILD.split())["code"] == "SCHEMA_DRIFT"
+
+
+def test_week_event_upgrade_preserves_signed_history_and_changes_only_key_character_class(app):
+    from focus.duration_migration import current_catalog, update_chain
+
+    shutil.copytree(ROOT / "sql/migrations", app / "sql/migrations")
+    baseline = migrations.build_baseline(app)
+    assert baseline.script == (app / "sql/migrations/0001_baseline.sql").read_bytes()
+    (prior, before), (latest, after) = update_chain(app, baseline, 11)[-2:]
+    assert current_catalog(app, baseline) == after
+    assert prior.manifest_sha == "c42feb2b47bdc49ed47316e3dab21aaeca8c996213e0af955e53020dca2f5af4"
+    assert latest.manifest_sha == "dacaedf531bd571f3f030b6f2000360008d1fddba3b71a8a263ceb9c9ed91fa7"
+    meta = json.loads(latest.manifest_bytes)
+    assert meta["prior_manifest"] == prior.manifest_sha
+    assert {k for k in before if after[k] != before[k]} == {"modules"}
+    changes = {k for k in before["modules"] if before["modules"][k] != after["modules"][k]}
+    assert changes == {"focus.usp_CompletePipelineStep"}
+    old = (app / "schema/migration_inputs/0008/13_pipeline_control.sql").read_bytes()
+    current = (app / "sql/programmability/13_pipeline_control.sql").read_bytes()
+    assert old.count(b"[^a-zA-Z0-9._:-]") == 1
+    assert current == old.replace(b"[^a-zA-Z0-9._:-]", b"[^-a-zA-Z0-9._:]")
+    assert migrations.split_on_go(latest.script)[1] in migrations.split_on_go(current)
+    assert migrations.migrate(["--plan", "--version", "11"])["manifest_sha256"] == latest.manifest_sha
+
+
+@pytest.mark.parametrize(
+    "file",
+    [
+        "sql/migrations/0011_week_events.sql",
+        "sql/programmability/13_pipeline_control.sql",
+        "schema/migration_inputs/0008/13_pipeline_control.sql",
+    ],
+)
+def test_week_event_upgrade_rejects_changed_programs(app, file):
+    shutil.copytree(ROOT / "sql/migrations", app / "sql/migrations")
+    changed = app / file
+    changed.write_bytes(changed.read_bytes() + b"-- drift\nGO\n")
+    assert migrations.migrate(["--plan", "--version", "11"])["code"] == "MIGRATION_CHECKSUM_MISMATCH"
