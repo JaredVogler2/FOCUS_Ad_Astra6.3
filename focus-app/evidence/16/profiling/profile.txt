@@ -1,0 +1,43 @@
+Sun Dec 13 04:30:36 2026    /tmp/focus-d38-decoder.pstats
+
+         68734920 function calls (66320196 primitive calls) in 29.131 seconds
+
+   Ordered by: cumulative time
+   List reduced from 192 to 35 due to restriction <35>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.156    0.156   29.678   29.678 greedy.py:144(run)
+     7027    0.064    0.000   29.007    0.004 greedy.py:291(_place)
+     4517    0.396    0.000   28.659    0.006 slots.py:238(find)
+104055/104020    0.912    0.000   17.280    0.000 slots.py:85(_possible)
+   563702    1.016    0.000    9.493    0.000 eligibility.py:354(bundle_intervals)
+3025971/2017314    1.620    0.000    6.485    0.000 eligibility.py:67(_maximal)
+   403825    3.792    0.000    6.279    0.000 slots.py:50(_free)
+3168159/2159502    1.399    0.000    5.333    0.000 {built-in method builtins.sorted}
+    13123    0.060    0.000    5.301    0.000 slots.py:204(book)
+    90415    0.344    0.000    5.211    0.000 slots.py:138(_last_fit)
+    13123    0.638    0.000    5.059    0.000 crew_selection.py:80(choose_crew)
+   700889    0.298    0.000    4.907    0.000 slots.py:35(_fit)
+  1204674    0.574    0.000    4.609    0.000 runs.py:182(advance)
+  1822319    0.501    0.000    4.079    0.000 eligibility.py:360(<genexpr>)
+  1204674    2.228    0.000    4.035    0.000 calendar.py:247(_advance)
+  1008657    1.450    0.000    3.578    0.000 eligibility.py:198(held_intervals)
+  1008657    1.122    0.000    2.800    0.000 eligibility.py:76(_intersect)
+   104968    0.043    0.000    2.209    0.000 crew_selection.py:128(qualifies)
+   104968    0.131    0.000    2.166    0.000 model.py:395(qualifies_within)
+    69138    0.151    0.000    1.841    0.000 eligibility.py:340(check_bundle)
+    65460    0.029    0.000    1.792    0.000 model.py:392(qualifies)
+ 11054607    1.724    0.000    1.724    0.000 {built-in method builtins.max}
+    67482    0.194    0.000    1.571    0.000 eligibility.py:285(check)
+  8527543    1.481    0.000    1.481    0.000 {built-in method builtins.min}
+    31436    0.239    0.000    1.107    0.000 ledger.py:294(plan)
+    28920    0.019    0.000    1.021    0.000 crew_selection.py:133(plan)
+  6362066    0.779    0.000    0.779    0.000 {method 'append' of 'list' objects}
+    67482    0.248    0.000    0.709    0.000 eligibility.py:263(_explain)
+  1297605    0.393    0.000    0.593    0.000 calendar.py:240(_next_open)
+  2117779    0.592    0.000    0.592    0.000 {method 'get' of 'dict' objects}
+    24989    0.011    0.000    0.530    0.000 crew_selection.py:136(key)
+    24989    0.048    0.000    0.519    0.000 crew_selection.py:35(preference_key)
+   121552    0.149    0.000    0.495    0.000 ledger.py:218(person_conflict)
+  1956769    0.490    0.000    0.490    0.000 eligibility.py:62(_validate)
+   168933    0.164    0.000    0.388    0.000 eligibility.py:181(holds)

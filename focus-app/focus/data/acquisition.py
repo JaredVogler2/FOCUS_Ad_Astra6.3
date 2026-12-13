@@ -32,7 +32,13 @@ from focus.data.fixture_store import FixtureStore
 from focus.data.projections import projection_manifest, projection_rows
 from focus.data.registry import DERIVED_SOURCES
 from focus.data.scope import CensusError
-from focus.data.snapshot_builder import AdmissionContext, AdmissionError, admit, build_snapshot
+from focus.data.snapshot_builder import (
+    AdmissionContext,
+    AdmissionError,
+    admit,
+    build_snapshot,
+    restore_admission_inputs,
+)
 from focus.data.source_store import Sources
 from focus.data.source_values import canonical_row
 from focus.data.sourcetime import SourceTimeError, TimezonePolicy, parse_datetime
@@ -383,6 +389,7 @@ def _manifest(handle, stage, journal, admission, snapshot, projections, skew, ti
         {
             "schema_version": 1,
             "admission_revision": admission.ctx.admission_revision,
+            "incumbent": snapshot.sections["incumbent"],
             "run_id": handle.run_id,
             "scope_key": handle.scope_key,
             "mode": handle.mode,
@@ -514,7 +521,11 @@ def _admit_and_publish(handle, stage):
         mode=run.mode,
     )
     if sealed:
-        ctx.admission_revision = manifest.get("admission_revision", 1)
+        restore_admission_inputs(ctx, manifest)
+    else:
+        from focus.data.incumbent_store import head_references
+
+        ctx.incumbent_references = head_references(repo.store, run.scope)
     admission = admit(ctx)
     if not admission.reconciliation.ok:
         raise AdmissionError("CENSUS_NOT_RECONCILED")

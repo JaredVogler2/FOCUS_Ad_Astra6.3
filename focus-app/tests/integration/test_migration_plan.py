@@ -220,3 +220,59 @@ def test_precise_economics_reason_widens_only_one_column_and_rejects_edits(app):
     target = app / "sql/migrations/0004_economic_reasons.sql"
     target.write_bytes(target.read_bytes() + b"-- drift\n")
     assert migrations.migrate(["--plan", "--version", "4"])["code"] == "MIGRATION_CHECKSUM_MISMATCH"
+
+
+def test_commitment_upgrade_preserves_v1_and_adds_only_scoped_incumbent_access(app):
+    from focus.duration_migration import current_catalog, update_chain
+
+    shutil.copytree(ROOT / "sql/migrations", app / "sql/migrations")
+    first = migrations.build_baseline(app)
+    assert first.script == (app / "sql/migrations/0001_baseline.sql").read_bytes()
+    chain = update_chain(app, first, 5)
+    (fourth, before), (fifth, after) = chain[-2:]
+    manifest = json.loads(fifth.manifest_bytes)
+    assert manifest["prior_manifest"] == fourth.manifest_sha
+    assert (
+        manifest["roles_sha256"] == hashlib.sha256((app / "schema/roles.yaml").read_bytes()).hexdigest()
+    )
+    assert fifth.manifest_sha == "442f4d7122f4814baf92eeda6b4b73fb368fc4e7a89eda38c9fa6c99fd14f8fa"
+    assert current_catalog(app, first) == after
+    assert {key for key in before if before[key] != after[key]} == {"permissions", "modules"}
+    assert {key for key, row in before["modules"].items() if after["modules"][key] != row} == {
+        "focus.vIncumbentAtHead"
+    }
+    permissions = before["permissions"]
+    grant = permissions["focus_pipeline_worker.OBJECT_OR_COLUMN.focus.vIncumbentAtHead..SELECT"]
+    assert after["permissions"] == permissions | {
+        "focus_stager.OBJECT_OR_COLUMN.focus.vIncumbentAtHead..SELECT": grant,
+        "focus_source_worker.OBJECT_OR_COLUMN.focus.PlanHead.ScopeKey.SELECT": grant,
+        "focus_source_worker.OBJECT_OR_COLUMN.focus.PlanHead.Purpose.SELECT": grant,
+        "focus_source_worker.OBJECT_OR_COLUMN.focus.PlanHead.PlanId.SELECT": grant,
+    }
+    # Include leading comments and whitespace as SQL Server does in sys.sql_modules.
+    _, view, grants, description = migrations.split_on_go(fifth.script)
+    programs = app / "sql/programmability"
+    assert view in migrations.split_on_go((programs / "03_publication.sql").read_bytes())
+    generated = (programs / "90_roles_and_grants.sql").read_bytes().splitlines()
+    assert len(grants.splitlines()) == 2
+    assert all(line in generated and line not in first.script for line in grants.splitlines())
+    ddl = (app / "sql/ddl/11_focus_observations.sql").read_bytes()
+    assert description.replace(b"sp_updateextendedproperty", b"sp_addextendedproperty") in ddl
+    assert b"COMMITMENT_COHORT_REENTRY" in description
+    assert b"COMMITMENT_SAFETY_ALERT" in description
+    assert migrations.migrate(["--plan", "--version", "5"])["manifest_sha256"] == fifth.manifest_sha
+    target = app / "sql/migrations/0005_commitment_access.sql"
+    target.write_bytes(target.read_bytes() + b"-- drift\n")
+    assert migrations.migrate(["--plan", "--version", "5"])["code"] == "MIGRATION_CHECKSUM_MISMATCH"
+
+
+@pytest.mark.parametrize("path", ["schema/roles.yaml", "sql/programmability/90_roles_and_grants.sql"])
+def test_source_role_cannot_silently_expand_the_incumbent_grant(app, path):
+    target = app / path
+    original = target.read_bytes()
+    expanded = original.replace(b"focus.PlanHead.Version, ", b"").replace(
+        b" ([ScopeKey], [Purpose], [PlanId]) TO [focus_source_worker]", b" TO [focus_source_worker]"
+    )
+    assert expanded != original
+    target.write_bytes(expanded)
+    assert migrations.migrate(BUILD.split())["code"] == "SCHEMA_DRIFT"

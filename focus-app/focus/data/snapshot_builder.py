@@ -36,7 +36,7 @@ from focus.data.scope import (
 )
 from focus.data.source_store import SourceRunRepository
 from focus.data.sourcetime import ConversionCounter, SourceTimeError, TimezonePolicy
-from focus.ids import digest_id
+from focus.ids import digest_id, require_id
 from focus.policy import Policy, PolicySet, load_policy_set
 from focus.timebase import as_utc, ceil_minute, from_minute
 
@@ -67,7 +67,10 @@ class AdmissionContext:
     tz: TimezonePolicy
     cutoff: datetime
     mode: str
-    admission_revision: int = 8
+    admission_revision: int = 9
+    incumbent_references: Mapping[str, str | None] = field(
+        default_factory=lambda: {"EXECUTABLE": None, "FORECAST": None}
+    )
     scope: ScopeConfig = field(init=False)
     census: Census = field(init=False, repr=False)
     book: DispositionBook = field(init=False, repr=False)
@@ -101,9 +104,39 @@ def register_step(step: AdmissionStep) -> None:
     REGISTERED_STEPS[step.name] = step
 
 
+def _checked_heads(heads: object) -> Mapping[str, str | None]:
+    if not isinstance(heads, Mapping) or heads.keys() != {"EXECUTABLE", "FORECAST"}:
+        raise AdmissionError("INCUMBENT_REFERENCES_INVALID")
+    try:
+        return MappingProxyType(
+            {
+                purpose: require_id(pid, "PLN") if pid is not None else None
+                for purpose, pid in heads.items()
+            }
+        )
+    except ValueError:
+        raise AdmissionError("INCUMBENT_REFERENCES_INVALID") from None
+
+
+def restore_admission_inputs(ctx: AdmissionContext, manifest: Mapping) -> None:
+    """Recover facts at the original cut, independently of today's accepted heads."""
+    ctx.admission_revision = manifest.get("admission_revision", 1)
+    if ctx.admission_revision == 9:
+        ctx.incumbent_references = _checked_heads(manifest.get("incumbent"))
+
+
+class IncumbentStep:
+    name = "incumbent"
+    order = 16
+    requires = ()
+
+    def apply(self, ctx: AdmissionContext) -> StepResult:
+        return StepResult({"incumbent": _checked_heads(ctx.incumbent_references)})
+
+
 def _build_steps(ctx):
     # Replay early inventories without retroactively adding facts to their snapshots.
-    if type(ctx.admission_revision) is not int or not 1 <= ctx.admission_revision <= 8:
+    if type(ctx.admission_revision) is not int or not 1 <= ctx.admission_revision <= 9:
         raise AdmissionError("SNAPSHOT_REBUILD_MISMATCH")
     steps = dict(REGISTERED_STEPS)
     inference = ctx.captures.get("team_inference")
@@ -144,6 +177,8 @@ def _build_steps(ctx):
         from focus.economics.admission import EconomicsStep
 
         steps.setdefault("economics", EconomicsStep())
+    if ctx.admission_revision >= 9:
+        steps.setdefault("incumbent", IncumbentStep())
     return tuple(steps.values())
 
 
@@ -491,7 +526,7 @@ def rebuild_from_run(
         tz = TimezonePolicy.from_settings(zones, site_timezone(policy))
     ctx = AdmissionContext(run, captures, policy, policies, settings, tz, run.cutoff, run.mode)
     manifest = strict_loads(evidence.manifest)
-    ctx.admission_revision = manifest.get("admission_revision", 1)
+    restore_admission_inputs(ctx, manifest)
     snapshot = build_snapshot(admit(ctx))
     expected = manifest["snapshot"]["content_sha"]
     if snapshot.content_sha != expected:

@@ -1,0 +1,6 @@
+Sample: 50 aircraft, 200 rework rows. Cohort and pooled rounded P75: 52 min.
+All-open scenario: 50 x 3000 x 2 x 52 = 15,600,000 person-minutes.
+PROD-B: 8 people per shift number x 85/100 -> 6 active. Zero approved OT.
+56 unique shifts, by regular minutes: {340: 20, 430: 36}
+Upper bound: 22,280 x 6 = 133,680 person-minutes.
+Rework demand / upper bound: 116.70x.

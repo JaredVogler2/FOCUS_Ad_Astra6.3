@@ -244,7 +244,7 @@ JOIN focus.PublishedPlan AS p ON p.PlanId = h.PlanId
 JOIN focus.PlanProjectionManifest AS m ON m.PlanId = p.PlanId;
 GO
 
--- What the scheduler reads to defend commitments: the accepted incumbent with its exact signed bytes (pipeline role only).
+-- What the scheduler reads to defend commitments and the validator reads for E_COMMITMENT: the accepted incumbent with its exact signed bytes (worker roles per schema/roles.yaml; never the web reader).
 CREATE OR ALTER VIEW focus.vIncumbentAtHead
 AS
 SELECT h.ScopeKey, h.Purpose, h.Version AS HeadVersion, p.PlanId, p.StageId, p.SnapshotId, p.SourceRunId, p.PolicyId, st.PolicySha,

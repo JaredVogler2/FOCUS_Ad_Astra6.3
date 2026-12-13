@@ -253,3 +253,35 @@ def test_rebuild_uses_sealed_captures_and_fails_closed_on_code_or_manifest_drift
     monkeypatch.setattr(repo, "read_evidence", lambda _: replace(evidence, manifest=b"{}"))
     with pytest.raises(AdmissionError, match="SNAPSHOT_REBUILD_MISMATCH"):
         rebuild_from_run(result.run_id, repo, deps.policy, req.code_ref)
+
+
+def test_admission_pins_both_plan_heads_and_preserves_old_payloads(context):
+    references = {"EXECUTABLE": digest_id("PLN", "first"), "FORECAST": None}
+    cut = replace(context, incumbent_references=references)
+    snap = build_snapshot(admit(cut))
+    assert snap.sections["incumbent"] == references
+    assert strict_loads(snap.payload.raw)["sections"]["incumbent"] == references
+    with pytest.raises(TypeError):
+        snap.sections["incumbent"]["EXECUTABLE"] = None
+    old = build_snapshot(admit(replace(cut, admission_revision=8)))
+    references["FORECAST"] = digest_id("PLN", "second")
+    assert snap.sections["incumbent"]["FORECAST"] is None
+    assert build_snapshot(admit(cut)).id != snap.id
+    assert "incumbent" not in old.sections
+    assert old.payload.raw == build_snapshot(admit(replace(cut, admission_revision=8))).payload.raw
+
+
+@pytest.mark.parametrize(
+    "references",
+    [
+        None,
+        {"EXECUTABLE": None},
+        {"EXECUTABLE": digest_id("CND", "candidate"), "FORECAST": None},
+        {"EXECUTABLE": None, "FORECAST": None, "DISPATCH": None},
+    ],
+)
+def test_cannot_restore_invalid_or_missing_head_references(context, references):
+    with pytest.raises(AdmissionError, match="INCUMBENT_REFERENCES_INVALID"):
+        snapshot_builder.restore_admission_inputs(
+            context, {"admission_revision": 9, "incumbent": references}
+        )

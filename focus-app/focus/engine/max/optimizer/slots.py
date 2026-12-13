@@ -168,9 +168,17 @@ class SlotSearch:
         return self._shifts[line]
 
     def checked_slot(self, p: Phase, bounds: Bounds, task: DefendedTask):
+        if task.safety_reason:
+            return None, task.safety_reason
         shift = self.ctx.shifts.get(task.shift_id)
-        if shift is None or shift not in self.shifts(p.line):
+        self.result.paths_used.add("calendar")
+        # An eligible shift that already ended is absent from line_shifts().
+        # In that case it was the cutoff that moved, not the aircraft calendar.
+        if shift is None:
             return None, "CALENDAR_CHANGED"
+        eligibility = self.ctx.calendar.eligible(p.line, shift)
+        if eligibility.status != "allowed":
+            return None, f"CALENDAR: {eligibility.code}"
         if task.start < bounds.start:
             return None, "FLOOR_AFTER_COMMITTED_START"
         if not shift.valid_start(task.start):

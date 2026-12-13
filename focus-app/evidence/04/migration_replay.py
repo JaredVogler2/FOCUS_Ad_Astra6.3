@@ -15,7 +15,9 @@ MANIFEST = "1e4136e76dc9f7c14b7649b3aed2754f6565a344bad31a741f8f9e842d20cd37"
 PATCH = "86f35f7b8583ebd5e723c088b3c7a0530e59ba8339025c68a9ea6adc5365a754"
 TRAVEL = "ffbf3de464d3d9f6e0b19e16184c82f6548fb0bfe5f15b1dead1794771066a39"
 ECON = "46fc14ade1ccefbe7ce65425edd0fc0d01b56e6bc74363e3913564cc51a201b9"
+COMMITMENTS = "442f4d7122f4814baf92eeda6b4b73fb368fc4e7a89eda38c9fa6c99fd14f8fa"
 REVIEW = ["--installer", "ci", "--confirm-manifest", MANIFEST]
+UPGRADES = {2: PATCH, 3: TRAVEL, 4: ECON, 5: COMMITMENTS}
 
 
 def invoke(label, *args, code=None, **fields):
@@ -28,7 +30,7 @@ def invoke(label, *args, code=None, **fields):
         assert result.returncode == 1 and out.get("code") == code, out
     else:
         assert result.returncode == 0 and out["status"] == "ok", out
-        assert out["manifest_sha256"] == {"v2": PATCH, "v3": TRAVEL, "v4": ECON}.get(
+        assert out["manifest_sha256"] == {f"v{v}": sha for v, sha in UPGRADES.items()}.get(
             label.split()[0], MANIFEST
         )
     for key, val in fields.items():
@@ -96,7 +98,7 @@ def main():
         assert cursor.fetchone() == (3,)
     invoke("v3 missing predecessor", "--verify", "--version", "3", code="MIGRATION_OBJECTS_MISSING")
     history = [(1, MANIFEST, "ci")]
-    for version, digest in ((2, PATCH), (3, TRAVEL), (4, ECON)):
+    for version, digest in UPGRADES.items():
         label = f"v{version}"
         select = ("--version", str(version))
         approved = (*select, "--installer", "ci", "--confirm-manifest", digest)
@@ -135,9 +137,7 @@ def main():
         json.dumps(
             {
                 "manifest_sha256": MANIFEST,
-                "v2": PATCH,
-                "v3": TRAVEL,
-                "v4": ECON,
+                **{f"v{v}": sha for v, sha in UPGRADES.items()},
                 "seeded": 3,
                 "passed": True,
             }

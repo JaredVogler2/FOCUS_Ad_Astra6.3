@@ -6,7 +6,9 @@ from hashlib import sha256
 from focus.codec import canonical_bytes, content_sha256, strict_loads
 from focus.data.sql import SqlError
 from focus.migrations import (
+    _COMMITMENT_ROLES,
     _ORIGIN_OPTIONAL,
+    _UPGRADES,
     Migration,
     _check_sources,
     _install,
@@ -115,19 +117,66 @@ def _economic_update(root, prior, previous_catalog):
     return Migration(4, script, canonical_bytes(manifest)), expected
 
 
+def _commitment_update(root, prior, previous_catalog):
+    name = "0005_commitment_access.sql"
+    path = root / "sql/migrations" / name
+    if path.resolve() != path or not path.is_file():
+        raise SqlError("MIGRATION_OBJECTS_MISSING")
+    script = path.read_bytes()
+    digest = sha256(script).hexdigest()
+    if digest != "e00b10d4d966438500c52b17005185cc8b2435812a9b20af29cf47aff1ad6413":
+        raise SqlError("MIGRATION_CHECKSUM_MISMATCH")
+    batches = split_on_go(script)
+    expected = deepcopy(previous_catalog)
+    # The definition includes the corrected access comment. SQL Server stores
+    # the same normalized CREATE batch on a new install and an upgrade.
+    view = "focus.vIncumbentAtHead"
+    normalized = batches[1].decode().replace("CREATE OR ALTER", "CREATE  ", 1)
+    expected["modules"][view][-1] = sha256(normalized.encode("utf-16-le")).hexdigest().upper()
+    permissions = expected["permissions"]
+    # A column grant creates one catalog entry per column and no object grant.
+    grants = (
+        "focus_stager.OBJECT_OR_COLUMN.focus.vIncumbentAtHead..SELECT",
+        "focus_source_worker.OBJECT_OR_COLUMN.focus.PlanHead.ScopeKey.SELECT",
+        "focus_source_worker.OBJECT_OR_COLUMN.focus.PlanHead.Purpose.SELECT",
+        "focus_source_worker.OBJECT_OR_COLUMN.focus.PlanHead.PlanId.SELECT",
+    )
+    for key in grants:
+        if key in permissions:
+            raise SqlError("SCHEMA_DRIFT")
+        permissions[key] = ["G", sha256("dbo".encode("utf-16-le")).hexdigest().upper()]
+    manifest = {
+        "version": 5,
+        "name": name,
+        "prior_manifest": prior.manifest_sha,
+        "roles_sha256": _COMMITMENT_ROLES,
+        "catalog_sha256": content_sha256(expected),
+        "objects": {
+            view: "VIEW",
+            "focus.Event.EventType": "DESCRIPTION",
+            **dict.fromkeys(grants, "GRANT"),
+        },
+        "script_sha256": digest,
+        "batches": len(batches),
+    }
+    return Migration(5, script, canonical_bytes(manifest)), expected
+
+
 def update_chain(root, baseline, version):
-    if version not in (2, 3, 4):
+    if str(version) not in _UPGRADES or type(version) is not int:
         raise SqlError("MIGRATION_CHECKSUM_MISMATCH")
     chain = [(baseline, _reference(root, baseline)), duration_update(root, baseline)]
     if version >= 3:
         chain.append(_travel_update(root, *chain[-1]))
     if version >= 4:
         chain.append(_economic_update(root, *chain[-1]))
+    if version >= 5:
+        chain.append(_commitment_update(root, *chain[-1]))
     return chain
 
 
 def current_catalog(root, baseline):
-    return update_chain(root, baseline, 4)[-1][1]
+    return update_chain(root, baseline, int(_UPGRADES[-1]))[-1][1]
 
 
 def _row(migration):

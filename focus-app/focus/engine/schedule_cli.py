@@ -128,10 +128,13 @@ def execute_worker(services, worker):
     purpose = options["purpose"]
     if purpose not in ("EXECUTABLE", "FORECAST"):
         raise SchedulingError("INVALID_PURPOSE")
-    if options.get("planning") == "repair" or repos.plans.head(scope, purpose):
-        # The incumbent must be defended before planning against a published head.
+    from focus.engine.commitments import defended_tasks
+
+    if options.get("planning") == "repair":
+        # Bounded repair mode is separate from defending a full solve.
         raise SchedulingError("INCUMBENT_DEFENSE_REQUIRED")
     ctx = EngineContext.build(snap, policy, purpose, services)
+    defense = defended_tasks(services, ctx)
     loaded = (monotonic_ns() - start) // 1_000_000
     last = 0
     stopped = False
@@ -154,6 +157,7 @@ def execute_worker(services, worker):
     run, plan, check = solve(
         ctx,
         created_at=created,
+        defense=defense,
         worker_run_id=worker.run_id,
         grading_policy=policies.grading,
         budget_seconds=options.get("budget_seconds") or worker.budget_seconds,
@@ -178,6 +182,7 @@ def execute_worker(services, worker):
         "validation": check,
         "status": "ok" if check.valid else "error",
         "dispositions": plan.dispositions,
+        "commitment_results": plan.commitment_results,
         "aircraft_outcomes": plan.aircraft_outcomes,
         "assignments": len(plan.assignments),
         "duties": len(plan.duties),

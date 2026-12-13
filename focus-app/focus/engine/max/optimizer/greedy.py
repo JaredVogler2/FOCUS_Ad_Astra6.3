@@ -25,6 +25,7 @@ class DefendedTask:
     start: int
     crew: tuple[str, ...]
     day_offset: int
+    safety_reason: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -91,6 +92,19 @@ class Decoder:
         self.committed = tuple(committed or ())
         self.hints = hints or {}
         self.exhaustive = exhaustive
+        if self.defended or self.committed:
+            # Missing, completed and merged pieces have separate results from
+            # the incumbent mapper. Never let one mask a live phase's result.
+            seen = {row.incumbent_assignment_id for row in self.committed}
+            if len(seen) != len(self.committed):
+                raise ValueError("COMMITMENT_RESULT_DUPLICATE")
+            for ident, task in self.defended.items():
+                p = ctx.phases.get(ident)
+                if ident != task.phase_id or not p or p.kind == "RELEASE" or p.status != "OPEN":
+                    raise ValueError("INVALID_DEFENDED_PHASE")
+                if task.incumbent_assignment_id in seen:
+                    raise ValueError("COMMITMENT_RESULT_DUPLICATE")
+                seen.add(task.incumbent_assignment_id)
 
     def _incoming(self, ident):
         yield from self.ctx.preds[ident]
@@ -218,12 +232,18 @@ class Decoder:
         for ident, count in remaining.items():
             if count:
                 result.deferred[ident] = "PREDECESSOR_CYCLE_OR_UNRESOLVED: never became ready"
+        if self.defended:
+            self._unreached_commitments()
+        return result
+
+    def _unreached_commitments(self):
+        """Blocked, cyclic or otherwise unreachable work never enters the two crew attempts."""
+        result = self.result
         recorded = {r.incumbent_assignment_id for r in result.commitment_results}
         for ident, task in sorted(self.defended.items()):
             if task.incumbent_assignment_id not in recorded:
                 reason = result.deferred.get(ident, "INCUMBENT_PHASE_MISSING")
-                self._record(task, "UNSAFE", f"SAFETY_OVERRIDE: {reason}")
-        return result
+                self._record(task, "UNSAFE", task.safety_reason or f"SAFETY_OVERRIDE: {reason}")
 
     def _bounds(self, p, notes):
         start = self.ctx.job_floor(p.job)[0]
@@ -351,33 +371,58 @@ class Decoder:
             )
         )
 
+    def _qualification_detail(self, p, slot, crew):
+        """Preserve attempt text. Explain only unsatisfied groups, without person identifiers."""
+        start, end = slot.segments[0][0], slot.segments[-1][1]
+        seats = (d.bundle for d in p.role_demands for _ in range(d.count))
+        failures = {
+            code.value
+            for person, bundle in zip(crew, seats, strict=True)
+            for group in self.ctx.eligibility.explain(person, bundle, start, end)
+            if group.satisfied_by is None
+            for _, code in group.reasons
+        }
+        return f" ({', '.join(sorted(failures))})" if failures else ""
+
     def _defend(self, p, task, bounds, assignment_id):
         if p.id not in self.pending:
             slot, reason = self.search.checked_slot(p, bounds, task)
             if slot is None:
-                self._record(task, "UNSAFE", reason)
+                detail = "CALENDAR: CALENDAR_CHANGED" if reason == "CALENDAR_CHANGED" else reason
+                self._record(task, "UNSAFE", detail)
                 return None, reason, "UNSAFE"
             exact, a1 = self.search.book(p, slot, assignment_id, task.crew)
             if exact:
                 self._record(task, "KEPT", "EXACT_INCUMBENT", "OK", booking=exact)
                 return exact, "", "KEPT"
+            detail = (
+                self._qualification_detail(p, slot, task.crew)
+                if a1.startswith("NOT_QUALIFIED:")
+                else ""
+            )
             alternate, a2 = self.search.book(p, slot, assignment_id)
             if alternate:
-                self._record(task, "CREW_CHANGED", "SAME_SLOT_ALTERNATE_CREW", a1, "OK", alternate)
+                self._record(
+                    task, "CREW_CHANGED", "SAME_SLOT_ALTERNATE_CREW" + detail, a1, "OK", alternate
+                )
                 return alternate, "", "CREW_CHANGED"
-            self.pending[p.id] = a1, a2
+            self.pending[p.id] = a1, a2, detail
             return None, "DEFENSE_FAILED_REQUEUED", None
 
-        a1, a2 = self.pending.pop(p.id)
+        a1, a2, detail = self.pending.pop(p.id)
         # A later placement can change both neighbours. The rejected slot
         # itself is not a MOVED outcome and must not receive a third attempt.
         later = replace(bounds, start=task.start + 1)
         booking, reason = self.search.find(p, later, assignment_id)
         if not booking and bounds.start < task.start:
-            booking, reason = self.search.find(p, bounds, assignment_id, before=task.start)
+            booking, earlier = self.search.find(p, bounds, assignment_id, before=task.start)
+            # An empty early window must not hide the actual later crew/duty
+            # failure. This is common for a commitment at the first opening.
+            if reason in ("NO_ELIGIBLE_SHIFT", "POOL_MISSING") and earlier != "NO_ELIGIBLE_SHIFT":
+                reason = earlier
         if booking:
             delta = booking.segments[0][0] - task.start
-            self._record(task, "MOVED", f"MOVED: {delta:+d} minutes", a1, a2, booking)
+            self._record(task, "MOVED", f"MOVED: {delta:+d} minutes{detail}", a1, a2, booking)
             return booking, "", "MOVED"
-        self._record(task, "DEFERRED", reason, a1, a2)
+        self._record(task, "DEFERRED", reason + detail, a1, a2)
         return None, reason, "DEFERRED"

@@ -79,9 +79,9 @@ Gridiron prefixes are registered in `docs/reference/12_GRIDIRON.md` and must not
 | --- | --- | --- | --- |
 | `focus_app_reader` | Web application reads | SELECT read models, views, heads, receipts | write anything; stage, sign or accept |
 | `focus_app_command` | Web command endpoints | INSERT `focus.WorkerRun`; UPDATE `CancelRequestedAtUtc` | run schedulers, stage, sign |
-| `focus_source_worker` | Acquisition and admission | EXECUTE source-run procedures; INSERT datasets, gaps, snapshots, snapshot projections; SELECT `WEB_APP`/`focus_stage` | stage, sign, accept, evaluate |
+| `focus_source_worker` | Acquisition and admission | EXECUTE source-run procedures, INSERT datasets, gaps, snapshots, snapshot projections, SELECT `WEB_APP`/`focus_stage` and only `ScopeKey`, `Purpose`, `PlanId` on `focus.PlanHead` for incumbent references | stage, sign, accept, evaluate |
 | `focus_pipeline_worker` | Orchestration and app compute steps | INSERT/UPDATE `focus.PipelineRun`, `PipelineStep`, `WorkerRun`, `Scenario`; INSERT `CandidatePlan`, `Outbox`, `DispatchCheck`, `RepairRequest`, `AdditionProposal`, `Explanation`; EXECUTE `usp_RecordValidation` (non-READBACK) and `usp_InsertScenarioSnapshot` (SCENARIO namespace only) | stage, sign, accept, create LIVE snapshots |
-| `focus_stager` | Private stage and readback | EXECUTE `usp_StagePlan`, `usp_ReadPlanStage`, `usp_RecordValidation` | sign or accept |
+| `focus_stager` | Private stage and readback | EXECUTE `usp_StagePlan`, `usp_ReadPlanStage`, `usp_RecordValidation` and SELECT `focus.vIncumbentAtHead` for the READBACK commitment check | sign or accept, select `focus.PlanHead` or `focus.PublishedPlan` directly |
 | `focus_signer` | Signed acceptance and the plan read model | EXECUTE `usp_AcceptPlan`, `usp_FinalizePlanAcceptance`, `usp_RecordDeliveryObservation`, `usp_RecordDeliveryReceipt`; INSERT the plan read model, manifest, commitment results, twin cells | acquire sources, stage, evaluate |
 | `focus_evaluator` | Observations and scoring | EXECUTE evaluation/observation procedures; INSERT observation, performance and recognition tables | stage, sign, accept |
 | `focus_observation_producer` | Company producers | INSERT into `focus_stage` landing tables and receipts | read FOCUS tables |

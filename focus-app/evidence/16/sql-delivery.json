@@ -1,0 +1,23 @@
+{
+  "event_ids": [
+    "EVT-201d35b2a04b27974eaa28e4687d4020b638dbfd0adba4d38a54b599d4e41bda",
+    "EVT-07dcc7e2163384af7c4d7012090f101c31bd2cc89febebdcfb2dea3da33e29ab"
+  ],
+  "receipt": {
+    "aircraft_observed": 1,
+    "decisions": [
+      [
+        1301,
+        "ESTABLISHED",
+        0
+      ]
+    ],
+    "plan_id": "PLN-d83fe8742d81cad6dddfb207802fad59641087465923db1f8590cc7a897abe32",
+    "status": "RECORDED"
+  },
+  "replayed_output": [
+    false,
+    true
+  ],
+  "state_version": 1
+}

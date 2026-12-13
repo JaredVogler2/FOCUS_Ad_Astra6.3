@@ -1,0 +1,22 @@
+load 38.949288734998845 {'fixture_setup': 521, 'acquire_admit': 22700, 'rebuild_and_verify': 15727} SNP-8b01572466c49feacb1bf7e26af26525d1556ed8cfe3a3438fac322f1a51855f
+case 0
+   decode 1 9.279 9.2476 13123 e9f80aefcc8378d8304089435113a85c8fe48fc3073647f53a2de07d9bd7f3d6
+   decode 2 8.1053 8.0617 7064 7a98fcd50366b997051288ec34a12ac8acfb457a45c8ed1f37caf17d7e639cc6
+elapsed 22.993 22.8608 digest 7041f524e0445c75cf8f52431d2b34b6a90b0fbd580eee0e5ed42d61b70a81d1 counts 7500 2687 4017 checks True 0 0 rss 760272 cache 0 Counter()
+case 1
+   decode 1 7.7929 7.7215 13123 e9f80aefcc8378d8304089435113a85c8fe48fc3073647f53a2de07d9bd7f3d6
+   decode 2 6.6441 6.6326 7064 7a98fcd50366b997051288ec34a12ac8acfb457a45c8ed1f37caf17d7e639cc6
+elapsed 21.1625 21.0507 digest 7041f524e0445c75cf8f52431d2b34b6a90b0fbd580eee0e5ed42d61b70a81d1 counts 7500 2687 4017 checks True 0 0 rss 760272 cache 5116 Counter({'qualification hit': 1092584, 'qualification miss': 5116})
+case 2
+   decode 1 5.6023 5.5894 13123 e9f80aefcc8378d8304089435113a85c8fe48fc3073647f53a2de07d9bd7f3d6
+   decode 2 5.0971 5.0373 7064 7a98fcd50366b997051288ec34a12ac8acfb457a45c8ed1f37caf17d7e639cc6
+elapsed 18.2477 17.9655 digest 7041f524e0445c75cf8f52431d2b34b6a90b0fbd580eee0e5ed42d61b70a81d1 counts 7500 2687 4017 checks True 0 0 rss 760272 cache 5869 Counter({'qualification hit': 1092584, 'fit hit': 175629, 'qualification miss': 5116, 'fit miss': 753})
+case 3
+   decode 1 3.9653 3.9527 13123 e9f80aefcc8378d8304089435113a85c8fe48fc3073647f53a2de07d9bd7f3d6
+   decode 2 3.0897 3.0892 7064 7a98fcd50366b997051288ec34a12ac8acfb457a45c8ed1f37caf17d7e639cc6
+elapsed 13.8368 13.8144 digest 7041f524e0445c75cf8f52431d2b34b6a90b0fbd580eee0e5ed42d61b70a81d1 counts 7500 2687 4017 checks True 0 0 rss 760272 cache 24964 Counter({'qualification hit': 1092584, 'free hit': 693417, 'fit hit': 175629, 'free miss': 19095, 'qualification miss': 5116, 'fit miss': 753})
+case 0
+   decode 1 9.2912 9.2886 13123 e9f80aefcc8378d8304089435113a85c8fe48fc3073647f53a2de07d9bd7f3d6
+   decode 2 7.4121 7.4114 7064 7a98fcd50366b997051288ec34a12ac8acfb457a45c8ed1f37caf17d7e639cc6
+elapsed 22.8648 22.8596 digest 7041f524e0445c75cf8f52431d2b34b6a90b0fbd580eee0e5ed42d61b70a81d1 counts 7500 2687 4017 checks True 0 0 rss 760272 cache 0 Counter()
+all decisions, duties, placements, deferrals, checks match

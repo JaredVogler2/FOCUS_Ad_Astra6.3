@@ -60,7 +60,7 @@ synthetic_projections:
   stage: verify
   script:
     - python -m evidence.04.rehearse --aircraft 1 > synthetic-1.json
-    - python -m evidence.04.compare_rehearsals synthetic-1.json evidence/04/sql-1.json
+    - python -m evidence.04.compare_rehearsals synthetic-1.json evidence/16/sql-1.json
     - python -m evidence.04.assignment_trial --case pair
     - python -m evidence.04.assignment_trial --case fleet
     - python -m evidence.04.assignment_trial --case disruption

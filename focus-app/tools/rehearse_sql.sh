@@ -16,6 +16,7 @@ source tools/disposable_sql.sh
 bash tools/verify_sql_server.sh >&2
 bash tools/replay_migration.sh >&2
 python -m evidence.04.check_bulk >&2
+FOCUS_CONTRACT_SQL=1 python -m pytest -q --tb=short tests/integration/test_delivery_commitments.py >&2
 FOCUS_CONTRACT_SQL=1 python -m pytest -q --tb=short tests/sql >&2
 python -m evidence.04.shift_replay >&2
 for trial in pair fleet disruption; do

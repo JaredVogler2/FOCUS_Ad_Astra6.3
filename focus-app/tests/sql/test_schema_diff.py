@@ -174,11 +174,15 @@ def _assert_declared_objects_and_grants(state):
 
 
 def test_reference_matches_compiled_migration_and_generated_role_matrix(reference):
+    from focus.duration_migration import current_catalog
+
     baseline = migrations.build_baseline(ROOT)
     assert reference["script_sha256"] == baseline.sha
     state = reference["catalog"]
     assert schema_diff.compare(state, state) == []
-    _assert_declared_objects_and_grants(state)
+    # The independent v1 capture predates the v5 incumbent grants. Compare
+    # today's role matrix with the catalog derived from that exact capture.
+    _assert_declared_objects_and_grants(current_catalog(ROOT, baseline))
     # SQL Server 2022 stores CREATE OR ALTER as CREATE followed by three
     # spaces. Preserve comments and leading/trailing whitespace, too.
     normalized = {

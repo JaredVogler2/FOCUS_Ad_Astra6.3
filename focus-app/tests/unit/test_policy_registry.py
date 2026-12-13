@@ -134,6 +134,16 @@ def test_every_key_has_one_consumer_module_that_reads_it(record_property):
             consumer = "focus/data/graph_template.py"
         if consumer == "focus/data/graph.py" and key.startswith("rework."):
             consumer = "focus/data/graph_rework.py"
+        # The commitment facade separates temporal matching, pure date changes
+        # and recording finalized forecasts. Each key still has exactly one reader.
+        if key == "commitment.horizon_calendar_days":
+            consumer = "focus/engine/defense.py"
+        if key.startswith("forecast."):
+            consumer = (
+                "focus/engine/delivery.py"
+                if key == "forecast.delivery_commitment_purpose"
+                else "focus/engine/hysteresis.py"
+            )
         reader = "focus/gridiron/policy.py" if name == LEAGUE else consumer
         # An independent reconstruction may read the immutable rule inputs,
         # and must never depend on engine calculations or their imports.

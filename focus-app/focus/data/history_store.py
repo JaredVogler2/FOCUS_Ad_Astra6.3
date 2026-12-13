@@ -8,12 +8,12 @@ from __future__ import annotations
 
 from collections import defaultdict
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from fractions import Fraction
 from typing import Literal, NamedTuple, Protocol
 
-from focus.codec import Record, canonical_bytes, strict_loads
+from focus.codec import Record, canonical_bytes, decode_canonical, strict_loads
 from focus.contracts.evaluation import Evaluation
 from focus.data.fixture_store import FixtureStore
 from focus.data.sql import SqlError, decode_payload, encode_payload
@@ -148,12 +148,32 @@ class AppendResult(NamedTuple):
 
 
 class CommitmentRepository(Protocol):
-    def record_delivery_observation(self, observation: DeliveryObservation) -> bool: ...
+    def delivery_outcomes(
+        self, scope: str, purpose: str, plan_id: str, policy_sha: str
+    ) -> dict[int, datetime | None]: ...
+    def delivery_states(
+        self, scope: str, purpose: str, *, line: int | None = None
+    ) -> dict[int, tuple[int, object]]: ...
+    def delivery_observations(
+        self, scope: str, purpose: str, *, plan_id: str | None = None, line: int | None = None
+    ) -> list[DeliveryObservation]: ...
+    def record_delivery_observation(
+        self, observation: DeliveryObservation, *, purpose: str | None = None
+    ) -> bool: ...
     def record_delivery_receipt(
-        self, scope: str, plan_id: str, count: int, detail: object, now: datetime
+        self,
+        scope: str,
+        plan_id: str,
+        count: int,
+        detail: object,
+        now: datetime,
+        *,
+        purpose: str | None = None,
     ) -> None: ...
     def delivery_state(self, scope: str, line: int) -> tuple[int, object] | None: ...
-    def delivery_receipt(self, scope: str, plan_id: str) -> object | None: ...
+    def delivery_receipt(
+        self, scope: str, plan_id: str, *, purpose: str | None = None
+    ) -> object | None: ...
 
 
 class EvaluationRepository(Protocol):
@@ -294,6 +314,163 @@ class History:
     def __init__(self, store: FixtureStore | SqlStore):
         self.store = store
 
+    def delivery_outcomes(
+        self, scope: str, purpose: str, plan_id: str, policy_sha: str
+    ) -> dict[int, datetime | None]:
+        """Read only aircraft finishes from a finalized plan, even after a later head move."""
+        require_id(plan_id, "PLN")
+        store = self.store
+        missing = "DELIVERY_REQUIRES_FINALIZED_PLAN"
+        if isinstance(store, SqlStore):
+            with store.transaction() as cur:
+                cur.execute(
+                    f"""SELECT h.ScopeKey, p.ScopeKey, p.Purpose, s.PolicySha, c.AircraftTotal,
+                        JSON_VALUE(m.RowCountsJson,'$.PlanAircraftOutcome')
+                    FROM {store.resolve("focus.PlanHeadHistory")} h
+                    JOIN {store.resolve("focus.PublishedPlan")} p ON p.PlanId=h.PlanId
+                        AND p.Purpose=h.Purpose AND p.ScopeKey=h.ScopeKey
+                    JOIN {store.resolve("focus.PlanStage")} s ON s.StageId=p.StageId
+                    JOIN {store.resolve("focus.CandidatePlan")} c ON c.CandidateId=p.CandidateId
+                    JOIN {store.resolve("focus.PlanProjectionManifest")} m ON m.PlanId=p.PlanId
+                        AND m.ManifestSha=p.ProjectionManifestSha
+                    WHERE h.ScopeKey=%s AND h.Purpose=%s AND h.PlanId=%s""",
+                    (scope, purpose, plan_id),
+                )
+                header = cur.fetchone()
+                if not header or header[:3] != (scope, scope, purpose):
+                    raise SqlError(missing)
+                policy, expected, count = header[3:]
+                cur.execute(
+                    f"SELECT LineNumber, FinishState, FinishUtc "
+                    f"FROM {store.resolve('focus.PlanAircraftOutcome')} WHERE PlanId=%s",
+                    (plan_id,),
+                )
+                rows = [
+                    (line, status, end.replace(tzinfo=UTC) if end else None)
+                    for line, status, end in cur
+                ]
+        else:
+            pub = store.get("publication:" + scope)
+            history = pub.get("history", {}).get(purpose, ())
+            plan = pub.get("plans", {}).get(plan_id)
+            model = pub.get("models", {}).get(plan_id)
+            if (
+                not plan
+                or not model
+                or plan["scope"] != scope
+                or plan["purpose"] != purpose
+                or not any(h["plan_id"] == plan_id for h in history)
+                or model["manifest"]["sha"] != plan["projection_manifest_sha"]
+            ):
+                raise SqlError(missing)
+            policy = pub["stages"][plan["stage_id"]]["policy"]
+            expected = store.get("artifact:" + plan["candidate_id"])["fields"]["AircraftTotal"]
+            count = model["manifest"]["counts"]["PlanAircraftOutcome"]
+            rows = [
+                (
+                    r["LineNumber"],
+                    r["FinishState"],
+                    as_utc(datetime.fromisoformat(r["FinishUtc"])) if r.get("FinishUtc") else None,
+                )
+                for r in model["rows"]["PlanAircraftOutcome"]
+            ]
+        if policy != policy_sha:
+            raise SqlError("DELIVERY_POLICY_MISMATCH")
+        results = {line: None if status == "UNKNOWN" else finish for line, status, finish in rows}
+        if (
+            len(results) != expected
+            or str(len(rows)) != str(count)
+            or len(results) != len(rows)
+            or any(end is None and status != "UNKNOWN" for _, status, end in rows)
+        ):
+            raise SqlError("DELIVERY_OUTCOME_INVENTORY_MISMATCH")
+        return results
+
+    def delivery_observations(
+        self, scope: str, purpose: str, *, plan_id: str | None = None, line: int | None = None
+    ) -> list[DeliveryObservation]:
+        """Permanent replay keys and atomic event copies, in publication order."""
+        store = self.store
+        if isinstance(store, SqlStore):
+            with store.transaction() as cur:
+                cur.execute(
+                    f"""SELECT o.Payload FROM {store.resolve("focus.DeliveryCommitmentObservation")} o
+                    JOIN {store.resolve("focus.PlanHeadHistory")} h ON h.PlanId=o.AcceptedPlanId
+                        AND h.ScopeKey=o.ScopeKey
+                    WHERE o.ScopeKey=%s AND CONVERT(varbinary(256),o.ScopeKey)=%s
+                        AND h.Purpose=%s AND (%s IS NULL OR o.AcceptedPlanId=%s)
+                        AND (%s IS NULL OR o.LineNumber=%s)
+                    ORDER BY h.Version,o.LineNumber""",
+                    (scope, bytearray(scope.encode("utf-16le")), purpose, plan_id, plan_id, line, line),
+                )
+                raw = [r[0] for r in cur]
+        else:
+            heads = store.get("publication:" + scope).get("history", {}).get(purpose, ())
+            observations = store.get("history:" + scope).get("observations", {})
+            raw = [
+                canonical_bytes(row)
+                for head in heads
+                if plan_id is None or head["plan_id"] == plan_id
+                for _, row in sorted(
+                    observations.get(head["plan_id"], {}).items(), key=lambda x: int(x[0])
+                )
+                if line is None or row["line"] == line
+            ]
+        return [decode_canonical(payload, DeliveryObservation) for payload in raw]
+
+    def delivery_states(
+        self, scope: str, purpose: str, *, line: int | None = None
+    ) -> dict[int, tuple[int, object]]:
+        """Retain risk and alerts even before the first non-null committed date.
+
+        The procedure records UNKNOWN without creating a DeliveryCommitment
+        row. Such lines still have authoritative observation history at version 0.
+        """
+        store = self.store
+        if isinstance(store, SqlStore):
+            with store.transaction() as cur:
+                scope_bytes = bytearray(scope.encode("utf-16le"))
+                cur.execute(
+                    f"""SELECT c.LineNumber,c.Version,c.StatePayload
+                    FROM {store.resolve("focus.DeliveryCommitment")} c
+                    JOIN {store.resolve("focus.PlanHeadHistory")} h ON h.PlanId=c.LastAcceptedPlanId
+                        AND h.ScopeKey=c.ScopeKey
+                    WHERE c.ScopeKey=%s AND CONVERT(varbinary(256),c.ScopeKey)=%s
+                        AND h.Purpose=%s AND (%s IS NULL OR c.LineNumber=%s)""",
+                    (scope, scope_bytes, purpose, line, line),
+                )
+                current = {num: (version, strict_loads(payload)) for num, version, payload in cur}
+                cur.execute(
+                    f"""WITH unknowns AS (
+                        SELECT o.LineNumber,o.Payload,
+                            ROW_NUMBER() OVER (PARTITION BY o.LineNumber ORDER BY h.Version DESC) AS rn
+                        FROM {store.resolve("focus.DeliveryCommitmentObservation")} o
+                        JOIN {store.resolve("focus.PlanHeadHistory")} h ON h.PlanId=o.AcceptedPlanId
+                            AND h.ScopeKey=o.ScopeKey
+                        WHERE o.ScopeKey=%s AND CONVERT(varbinary(256),o.ScopeKey)=%s
+                            AND h.Purpose=%s AND o.FromVersion=0 AND o.Decision='UNKNOWN'
+                            AND (%s IS NULL OR o.LineNumber=%s)
+                    ) SELECT LineNumber,Payload FROM unknowns WHERE rn=1""",
+                    (scope, scope_bytes, purpose, line, line),
+                )
+                for num, payload in cur:
+                    if num not in current:
+                        current[num] = (0, strict_loads(payload)["state"])
+            return current
+        doc = store.get("history:" + scope)
+        heads = store.get("publication:" + scope).get("history", {}).get(purpose, ())
+        finalized = {h["plan_id"] for h in heads}
+        current = {
+            int(num): (entry["version"], entry["state"])
+            for num, entry in doc.get("deliveries", {}).items()
+            if (line is None or int(num) == line) and entry.get("plan_id") in finalized
+        }
+        for h in reversed(heads):
+            for obs in doc.get("observations", {}).get(h["plan_id"], {}).values():
+                if obs["decision"] == "UNKNOWN" and (line is None or obs["line"] == line):
+                    current.setdefault(obs["line"], (0, obs["state"]))
+        return current
+
     def _lock_delivery(self, scope: str, plan_id: str, cur=None) -> bool:
         """Verify acceptance and serialize the final count with observation inserts.
 
@@ -318,7 +495,47 @@ class History:
             return False
         raise SqlError("COMMITMENT_OBSERVATION_REQUIRES_AN_ACCEPTED_PLAN", 51401)
 
-    def record_delivery_observation(self, observation: DeliveryObservation) -> bool:
+    def _delivery_order(self, scope, purpose, plan_id, *, cur=None, doc=None) -> None:
+        """Do not let an unfinished old plan overwrite observations from a later publication."""
+        if purpose is None:
+            # The low-level stage 04 protocol also supports isolated procedure tests.
+            return
+        store = self.store
+        if isinstance(store, SqlStore):
+            heads = store.resolve("focus.PlanHeadHistory")
+            cur.execute(
+                f"SELECT Version,ScopeKey FROM {heads} WHERE ScopeKey=%s AND Purpose=%s AND PlanId=%s",
+                (scope, purpose, plan_id),
+            )
+            row = cur.fetchone()
+            if not row or row[1] != scope:
+                raise SqlError("DELIVERY_REQUIRES_FINALIZED_PLAN")
+            cur.execute(
+                f"""SELECT TOP (1) 1 FROM {heads} h
+                WHERE h.ScopeKey=%s AND h.Purpose=%s AND h.Version>%s AND (
+                    EXISTS (SELECT 1 FROM {store.resolve("focus.DeliveryReceipt")} r
+                        WHERE r.ScopeKey=h.ScopeKey AND r.AcceptedPlanId=h.PlanId)
+                    OR EXISTS (SELECT 1 FROM {store.resolve("focus.DeliveryCommitmentObservation")} o
+                        WHERE o.ScopeKey=h.ScopeKey AND o.AcceptedPlanId=h.PlanId))""",
+                (scope, purpose, row[0]),
+            )
+            later = bool(cur.fetchone())
+        else:
+            heads = store.get("publication:" + scope).get("history", {}).get(purpose, ())
+            version = next((r["version"] for r in heads if r["plan_id"] == plan_id), None)
+            if version is None:
+                raise SqlError("DELIVERY_REQUIRES_FINALIZED_PLAN")
+            later = any(
+                h["plan_id"] in doc.get("receipts", {}) or h["plan_id"] in doc.get("observations", {})
+                for h in heads
+                if h["version"] > version
+            )
+        if later:
+            raise SqlError("DELIVERY_PLAN_SUPERSEDED")
+
+    def record_delivery_observation(
+        self, observation: DeliveryObservation, *, purpose: str | None = None
+    ) -> bool:
         """True means replayed. Never count the same accepted plan twice."""
         o = observation
         events = _events(o)
@@ -336,6 +553,7 @@ class History:
                     if cur.fetchone() != (canonical_bytes(o),):
                         raise SqlError("DELIVERY_RECEIPT_SEALED")
                     return True
+                self._delivery_order(o.scope, purpose, o.plan_id, cur=cur)
                 table = store.resolve("focus.DeliveryCommitment")
                 cur.execute(
                     f"SELECT ScopeKey FROM {table} WITH (UPDLOCK,HOLDLOCK) WHERE ScopeKey=%s AND LineNumber=%s",
@@ -367,6 +585,7 @@ class History:
                 return bool(cur.fetchone()[0])
         self._lock_delivery(o.scope, o.plan_id)
         with store.transaction("history:" + o.scope) as doc:
+            self._delivery_order(o.scope, purpose, o.plan_id, doc=doc)
             state = doc.setdefault("deliveries", {})
             by_line = doc.setdefault("observations", {}).setdefault(o.plan_id, {})
             line = str(o.line)
@@ -389,6 +608,7 @@ class History:
             if o.current is not None:
                 state[line] = {
                     "version": o.expected_version + 1,
+                    "plan_id": o.plan_id,
                     "original": old.get("original", (o.original or o.current).isoformat()),
                     "state": by_line[line]["state"],
                 }
@@ -409,7 +629,14 @@ class History:
         return (state["version"], state["state"]) if state else None
 
     def record_delivery_receipt(
-        self, scope: str, plan_id: str, count: int, detail: object, now: datetime
+        self,
+        scope: str,
+        plan_id: str,
+        count: int,
+        detail: object,
+        now: datetime,
+        *,
+        purpose: str | None = None,
     ) -> None:
         require_id(plan_id, "PLN")
         _text(scope, 128)
@@ -421,6 +648,7 @@ class History:
         if isinstance(store, SqlStore):
             with store.transaction() as cur:
                 self._lock_delivery(scope, plan_id, cur)
+                self._delivery_order(scope, purpose, plan_id, cur=cur)
                 proc = store.resolve("focus.usp_RecordDeliveryReceipt")
                 cur.execute(
                     f"EXEC {proc} %s,%s,%s,%s,%s,%s",
@@ -434,6 +662,7 @@ class History:
                 if receipts[plan_id]["sha"] != payload.content_sha:
                     raise SqlError("DELIVERY_RECEIPT_REPLAYED_WITH_DIFFERENT_CONTENT", 51404)
                 return
+            self._delivery_order(scope, purpose, plan_id, doc=doc)
             if count != len(doc.get("observations", {}).get(plan_id, {})):
                 raise SqlError("DELIVERY_RECEIPT_COUNT_MISMATCH", 51405)
             receipts[plan_id] = {
@@ -442,19 +671,27 @@ class History:
                 "recorded": stamp,
             }
 
-    def delivery_receipt(self, scope: str, plan_id: str) -> object | None:
+    def delivery_receipt(
+        self, scope: str, plan_id: str, *, purpose: str | None = None
+    ) -> object | None:
         require_id(plan_id, "PLN")
         if isinstance(self.store, SqlStore):
             table = self.store.resolve("focus.DeliveryReceipt")
             with self.store.transaction() as cur:
                 cur.execute(
-                    f"SELECT Payload,ContentSha FROM {table} WHERE ScopeKey=%s AND AcceptedPlanId=%s "
-                    "AND CONVERT(varbinary(256),ScopeKey)=%s",
-                    (scope, plan_id, bytearray(scope.encode("utf-16le"))),
+                    f"""SELECT r.Payload,r.ContentSha FROM {table} r
+                    WHERE r.ScopeKey=%s AND r.AcceptedPlanId=%s AND CONVERT(varbinary(256),r.ScopeKey)=%s
+                    AND (%s IS NULL OR EXISTS (SELECT 1 FROM {self.store.resolve("focus.PlanHeadHistory")} h
+                        WHERE h.ScopeKey=r.ScopeKey AND h.PlanId=r.AcceptedPlanId AND h.Purpose=%s))""",
+                    (scope, plan_id, bytearray(scope.encode("utf-16le")), purpose, purpose),
                 )
                 row = cur.fetchone()
         else:
             rc = self.store.get("history:" + scope).get("receipts", {}).get(plan_id)
+            if rc and purpose is not None:
+                heads = self.store.get("publication:" + scope).get("history", {}).get(purpose, ())
+                if not any(h["plan_id"] == plan_id for h in heads):
+                    return None
             row = (canonical_bytes(rc["value"]), rc["sha"]) if rc else None
         return decode_payload(*row) if row else None
 

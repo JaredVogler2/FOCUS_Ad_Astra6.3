@@ -12,6 +12,14 @@ The post-review instruction to incorporate the findings is recorded in [A-13 to 
 See the [build plan](BUILD_PLAN.md) and [application setup](../../README.md).
 Read earlier statements about the pause and absence of code as the history of stage 00.
 
+### Stage 16 fixture verified on December 13
+
+[Commitments and delivery changes](../../evidence/16/REPORT.md) recovered seven prior assignments in a new process. Three kept the original crew and start, one kept its start with another crew. The remaining outcomes explain unsafe timing, merged work and work beyond day two. Forecast history survived replay and interrupted writes on a disposable SQL Server 2022. The local suite passed 2,520 tests with 30 skips. The separate database run passed all 12 delivery cases and 149 SQL tests.
+
+[Two 50-aircraft runs](../../evidence/16/positions/README.md) covered 6,000 jobs in 65.926 and 70.955 seconds through first-pass validation. All aircraft still had unfinished work. The [profiling experiment](../../evidence/16/profiling/README.md) tested temporary caches on a single large aircraft. The production engine still uses the original calculations. The current synthetic repair pool cannot complete the full stress load. A representative capacity and horizon trial, more efficient snapshot storage and complete cut-to-display evidence remain open.
+
+Next follow [stage 17](../../../prompts/17_PLAN_REPAIR_AND_SEARCH_BUDGET.md) for plan repair and search budgets. Full independent checks, acceptance, dispatch, actuals, grading and production testing remain open. Only synthetic sources were used.
+
 ### Stage 15 fixture verified on December 13
 
 [Whole-fleet scheduling](../../evidence/15/REPORT.md) runs separate executable and forecast plans. The 50 × 14 worker exercised economic redispatch, candidate storage and validation, twice with identical decisions. Synthetic exposure on the 40 known finishes fell from $842,017.45 to $204,160.71, with ten unknowns unchanged. The size sweep reached 300 template aircraft. Core checks cover V1–V9 plus inventory and lineage. No tool-demand source. No production or publication claim.

@@ -20,11 +20,14 @@ from focus.data.sql_store import SqlStore
 
 _BASELINE = "0001_baseline.sql"
 _BASELINE_SCHEMA = "281d3f8f382113a202b88a1409f2de34842c2c32789ef589c9b4ed7e4c448bf1"
+_BASELINE_ROLES = "e7ed2e78b9d7caa36566463f3d882ff09be815d984d093b401ed3dc1541c5075"
+_COMMITMENT_ROLES = "5a57ad0fab58adefdcd6dc3e5f81a4cb285f2e218eddab5cd89a279905137edd"
+_UPGRADES = ("2", "3", "4", "5")
 _ORIGIN_NOTE = b" NULL when the previous duty''s location is unknown (travel.unknown_origin_minutes)."
 _ORIGIN_REQUIRED = b"(FromLine IS NOT NULL AND ToLine IS NOT NULL AND FromLine <> ToLine)"
 _ORIGIN_OPTIONAL = b"(ToLine IS NOT NULL AND (FromLine IS NULL OR FromLine <> ToLine))"
-# Reverse only explicitly reviewed v4 DDL differences for the signed v1 script.
-_V4_REVERSE = {
+# Reverse only reviewed v4 and v5 differences for the signed v1 script.
+_BASELINE_REVERSE = {
     "07_focus_snapshot_economics": (
         (
             b'Term SourceReference (e.g. "airline_economic_proxy.csv sha256=<hex>; operator=<name>").',
@@ -43,6 +46,25 @@ _V4_REVERSE = {
             b"First cause: the line''s S07 FirstUnknownReason code (focus.SnapshotAircraftEconomics) when its economics are UNKNOWN or UNSUPPORTED, otherwise COMPLETION_UNKNOWN when only the finish is unknown.",
             b"First cause: ECONOMICS_MISSING, NO_EFFECTIVE_TERM, AIRCRAFT_NOT_MAPPED, DUE_UNKNOWN, COMPLETION_UNKNOWN, UNSUPPORTED_TERM.",
         ),
+    ),
+    "11_focus_observations": (
+        (
+            b"COMMITMENT_CHANGED (a confirmed date change), COMMITMENT_BAD_NEWS, COMMITMENT_SAFETY_ALERT, COMMITMENT_COHORT_EXIT, COMMITMENT_COHORT_REENTRY.",
+            b"COMMITMENT_CHANGED, COMMITMENT_BAD_NEWS, COMMITMENT_COHORT_EXIT.",
+        ),
+    ),
+    "03_publication": (
+        (
+            b"-- What the scheduler reads to defend commitments and the validator reads for E_COMMITMENT: the accepted incumbent with its exact signed bytes (worker roles per schema/roles.yaml; never the web reader).",
+            b"-- What the scheduler reads to defend commitments: the accepted incumbent with its exact signed bytes (pipeline role only).",
+        ),
+    ),
+    "90_roles_and_grants": (
+        (
+            b"GRANT SELECT ON [focus].[PlanHead] ([ScopeKey], [Purpose], [PlanId]) TO [focus_source_worker];\n",
+            b"",
+        ),
+        (b"GRANT SELECT ON [focus].[vIncumbentAtHead] TO [focus_stager];\n", b""),
     ),
 }
 _REFERENCE = "b2dbd41640ebfd0abd7e35edfa0f02dd6a86f92d9c38a214484b872a0addd956"
@@ -115,6 +137,8 @@ def build_baseline(root: Path) -> Migration:
     """Assemble v1 in memory. Source replicas, tests and rate data are never migrated."""
     root = root.resolve()
     catalog = SqlCatalog(root)
+    if sha256((root / "schema/roles.yaml").read_bytes()).hexdigest() != _COMMITMENT_ROLES:
+        raise SqlError("SCHEMA_DRIFT")
     # The DDL and table-domain files share stems. Domain 01 is disposable only (P04-08).
     domains = sorted(p.stem for p in (root / "schema/tables").glob("*.yaml"))
     if domains[0:1] != ["01_source_web_app"] or any(
@@ -145,7 +169,7 @@ def build_baseline(root: Path) -> Migration:
             # headers. Version 3 changes one constraint in the current DDL.
             if generated:
                 raw = raw.replace(catalog.spec_sha256.encode(), _BASELINE_SCHEMA.encode(), 1)
-            for new, original in _V4_REVERSE.get(stem, ()):
+            for new, original in _BASELINE_REVERSE.get(stem, ()):
                 if raw.count(new) != 1:
                     raise SqlError("SCHEMA_DRIFT")
                 raw = raw.replace(new, original)
@@ -173,7 +197,7 @@ def build_baseline(root: Path) -> Migration:
         "name": _BASELINE,
         "schema_sha256": _BASELINE_SCHEMA,
         "catalog_sha256": _REFERENCE,
-        "roles_sha256": sha256((root / "schema/roles.yaml").read_bytes()).hexdigest(),
+        "roles_sha256": _BASELINE_ROLES,
         "script_sha256": sha256(script).hexdigest(),
         "inputs": [(name, sha256(data).hexdigest()) for name, data in files.items()],
         "batches": len(split_on_go(script)),
@@ -439,7 +463,7 @@ def migrate(argv: list[str]) -> dict:
     action.add_argument("--apply", action="store_true")
     action.add_argument("--rollback", choices=("1",))
     action.add_argument("--verify", action="store_true")
-    parser.add_argument("--version", choices=("1", "2", "3", "4"))
+    parser.add_argument("--version", choices=("1", *_UPGRADES))
     parser.add_argument("--name", choices=("baseline",))
     parser.add_argument("--installer", choices=("ci", "sa"))
     parser.add_argument("--confirm-manifest")
@@ -447,7 +471,7 @@ def migrate(argv: list[str]) -> dict:
     catalog.add_argument("--catalog", choices=("fixture", "disposable"))
     catalog.add_argument("--target", choices=("test",))
     args = parser.parse_args(argv)
-    patch = args.version in ("2", "3", "4") and not (args.build or args.rollback)
+    patch = args.version in _UPGRADES and not (args.build or args.rollback)
     if not patch and (args.version, args.name) != (("1", "baseline") if args.build else (None, None)):
         raise InvalidArguments()
     if patch and args.name is not None:

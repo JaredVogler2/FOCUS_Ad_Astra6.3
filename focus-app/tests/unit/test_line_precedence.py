@@ -193,3 +193,59 @@ def test_minor_model_filters_apply_on_every_direct_and_bridged_hop(policy):
         (1303, "X", "B", "FS", 10),
         (1304, "X", "B", "SS", 34),
     }
+
+
+@pytest.mark.parametrize("width", [5, 7])
+def test_interwoven_dependencies_keep_every_source_link_and_isolate_holds(policy, width):
+    """Five is a workload example. The seventh predecessor can still block the entire branch."""
+    before = [f"A{i}" for i in range(1, width + 1)]
+    after = [f"C{i}" for i in range(1, width + 1)]
+    tasks = [*before, "B", *after, "D"]
+    # The last predecessor feeds only B. Each C also needs a separate upstream
+    # operation and all C jobs must finish before D can start.
+    pairs = [
+        *((a, "B") for a in before),
+        *(("B", c) for c in after),
+        *((before[i % (width - 1)], c) for i, c in enumerate(after)),
+        *((c, "D") for c in after),
+    ]
+    census, graph, book = _graph(
+        policy,
+        {1301: ("9", tasks), 1302: ("9", tasks)},
+        [relation(a, b, pm="9", sm="9") for a, b in pairs],
+        {(1301, before[-1]): "ON HOLD"},
+    )
+    ids = census.job_index
+    assert not graph.cycles
+    assert len(graph.edges) == 2 * len(pairs)
+    assert {(e.pred_job, e.succ_job, tuple(r.ordinal for r in e.evidence)) for e in graph.edges} == {
+        (ids[line, a], ids[line, b], (ordinal,))
+        for line in census.lines
+        for ordinal, (a, b) in enumerate(pairs)
+    }
+    for line in census.lines:
+        assert graph.hard_preds[ids[line, "B"]] == {ids[line, a] for a in before}
+        assert graph.hard_preds[ids[line, "D"]] == {ids[line, c] for c in after}
+        for i, c in enumerate(after):
+            assert graph.hard_preds[ids[line, c]] == {
+                ids[line, "B"],
+                ids[line, before[i % (width - 1)]],
+            }
+
+    held = ids[1301, before[-1]]
+    assert {k for k in census.by_id if book.final(k) == "BLOCKED"} == {
+        held,
+        ids[1301, "B"],
+        *(ids[1301, c] for c in after),
+        ids[1301, "D"],
+    }
+    assert book.reasons(ids[1301, "B"]) == (f"PREDECESSOR_NOT_SCHEDULABLE: 1301/{before[-1]}",)
+    assert all(book.final(ids[1302, task]) == "ADMITTED" for task in tasks)
+    placed = {ids[1302, a] for a in before} | {ids[1301, a] for a in before[:-1]}
+    assert unresolved_predecessors(graph, ids[1301, "B"], placed, ()) == (held,)
+    assert unresolved_predecessors(graph, ids[1302, "B"], placed, ()) == ()
+    for c in after:
+        assert unresolved_predecessors(graph, ids[1302, c], placed, ()) == (ids[1302, "B"],)
+    placed.add(ids[1302, "B"])
+    placed.update(ids[1302, c] for c in after[:-1])
+    assert unresolved_predecessors(graph, ids[1302, "D"], placed, ()) == (ids[1302, after[-1]],)

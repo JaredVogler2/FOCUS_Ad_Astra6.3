@@ -330,3 +330,31 @@ def test_acquisition_cli_error_codes(monkeypatch, tmp_path, code, exit_code):
     monkeypatch.setenv("FOCUS_RUNTIME_DIR", str(tmp_path))
     monkeypatch.setattr(acquire_cli, "acquire_admit", Mock(side_effect=SqlError(code)))
     assert main(["acquire", "--mode", "fixture", "--idempotency-key", "fault"]) == exit_code
+
+
+def test_plan_reference_replay_never_rereads_an_advanced_head(pair, monkeypatch):
+    from focus.data import incumbent_store
+    from focus.data.snapshot_builder import rebuild_from_run
+
+    req, deps = pair
+    heads = {"EXECUTABLE": digest_id("PLN", "exec"), "FORECAST": digest_id("PLN", "fc")}
+    current = Mock(return_value=heads)
+    monkeypatch.setattr(incumbent_store, "head_references", current)
+    store = deps.snapshots.insert_with_projections
+    monkeypatch.setattr(
+        deps.snapshots, "insert_with_projections", Mock(side_effect=RuntimeError("stop"))
+    )
+    with pytest.raises(RuntimeError, match="stop"):
+        acquire_admit(req, deps)
+    current.assert_called_once_with(deps.repo.store, req.scope)
+    current.side_effect = AssertionError("sealed replay consulted mutable heads")
+    monkeypatch.setattr(deps.snapshots, "insert_with_projections", store)
+    resumed = acquire_admit(req, deps)
+    assert resumed.outcome == "PROMOTED"
+    snapshot = rebuild_from_run(
+        resumed.run_id, deps.repo, deps.policy, req.code_ref, settings=deps.settings
+    )
+    assert snapshot.id == resumed.snapshot_id
+    manifest = strict_loads(deps.repo.read_evidence(resumed.run_id).manifest)
+    assert manifest["admission_revision"] == 9
+    assert snapshot.sections["incumbent"] == manifest["incumbent"] == heads

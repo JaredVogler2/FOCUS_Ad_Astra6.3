@@ -243,6 +243,7 @@ class MaxOptimizer:
         cancelled=None,
         defended=None,
         committed=None,
+        defense=None,
         hints=None,
         grading_policy=None,
         worker_run_id=None,
@@ -268,7 +269,17 @@ class MaxOptimizer:
         self.speculation = speculation
         self.cancelled = cancelled or (lambda: False)
         self.solver_enabled = solver_enabled
+        self.defense = defense
+        if defense is not None:
+            if defended is not None or committed is not None:
+                raise SchedulingError("DUPLICATE_COMMITMENT_INPUTS")
+            defended, committed = defense.defended, defense.other_results
         self.defended, self.committed, self.hints = defended, committed, hints
+        self.expected_commitments = {
+            task.incumbent_assignment_id for task in (defended or {}).values()
+        } | {row.incumbent_assignment_id for row in committed or ()}
+        if len(self.expected_commitments) != len(defended or {}) + len(committed or ()):
+            raise SchedulingError("COMMITMENT_RESULT_DUPLICATE")
         self.grading_policy = grading_policy
         self.registry = EconomicsRegistry(build_economics(ctx.snapshot, ctx.policy), ctx.policy)
         self.inp = ValidationInput.build(ctx.snapshot, ctx.policy, ctx.purpose)
@@ -301,6 +312,10 @@ class MaxOptimizer:
         costs = line_costs(self.registry, completions, ctx.cutoff_minute)
         summary = summarize(costs)
         key = evaluate_key(ctx.policy, decode, summary, decode.commitment_results, decode.ledger)
+        if (
+            self.defense is not None or self.expected_commitments
+        ) and key.commitment_outcomes.keys() != self.expected_commitments:
+            raise SchedulingError("COMMITMENT_RESULT_MISSING")
         return Evaluation(decode, ctx.purpose, dispositions, completions, costs, summary, key)
 
     def _candidate(self, evaluation, path):
@@ -311,6 +326,7 @@ class MaxOptimizer:
                 "algorithm": ALGORITHM,
                 "version": VERSION,
                 "path": path,
+                "incumbent_id": self.defense.incumbent_id if self.defense else None,
                 "worker_run_id": self.worker_run_id,
                 "proof": PROOF,
                 "global_optimality_proven": False,
@@ -329,6 +345,7 @@ class MaxOptimizer:
             purpose=self.ctx.purpose,
             kind="PATH",
             required=GATE_CHECKS,
+            incumbent=self.defense.plan if self.defense else None,
             inp=self.inp,
         )
         run.validated += 1
@@ -513,7 +530,20 @@ class MaxOptimizer:
 def solve(ctx, *, created_at=None, incumbent_id=None, **options):
     """Build and independently recheck a single purpose. No writes or publication."""
     optimizer = MaxOptimizer(ctx, **options)
+    defense = optimizer.defense
+    if defense is not None:
+        if incumbent_id is not None and incumbent_id != defense.incumbent_id:
+            raise SchedulingError("INCUMBENT_ID_MISMATCH")
+        incumbent_id = defense.incumbent_id
     run = optimizer.run()
+    if defense is not None:
+        from focus.engine.commitments import commitment_report
+
+        run.algorithm_status["incumbent"] = commitment_report(
+            ctx, defense, run.best.decode.commitment_results
+        )
+        if defense.head_moved:
+            run.algorithm_status["warnings"] += ("HEAD_MOVED_SINCE_ADMISSION",)
     started = monotonic_ns()
     candidate = build_candidate(ctx, run, created_at or ctx.snapshot.cutoff, incumbent_id)
     run.assembly_ms = (monotonic_ns() - started) // _MS
@@ -525,6 +555,7 @@ def solve(ctx, *, created_at=None, incumbent_id=None, **options):
         purpose=ctx.purpose,
         kind="FINAL",
         required=REQUIRED_CHECKS,
+        incumbent=defense.plan if defense else None,
         inp=optimizer.inp,
     )
     run.final_ms = (monotonic_ns() - started) // _MS

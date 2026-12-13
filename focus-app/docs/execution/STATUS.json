@@ -3110,7 +3110,7 @@
       ],
       "interfaces": [
         "focus.cli schedule, benchmark --suite template",
-        "EngineContext.build, Decoder, solve, validate_plan",
+        "EngineContext.build, Decoder, solve, focus.validation.plan.validate",
         "WorkloadProfile, build_workload, position_targets, load_position_cut",
         "canonical_chunks, Snapshots.get_verified"
       ],
@@ -3324,15 +3324,229 @@
     },
     "16": {
       "title": "Incumbent defense and delivery commitments",
-      "status": "not_started",
-      "fixture_verified": false,
+      "status": "fixture_verified",
+      "fixture_verified": true,
       "live_verified": false,
-      "changed_paths": [],
-      "interfaces": [],
-      "case_results": [],
-      "commands": [],
-      "evidence": [],
-      "remaining_gaps": []
+      "changed_paths": [
+        ".gitlab-ci.yml",
+        "README.md",
+        "docs/execution/DECISIONS.md",
+        "docs/execution/PROGRESS.md",
+        "docs/execution/STATUS.json",
+        "docs/sql/00_SCHEMA_GUIDE.md",
+        "docs/sql/01_source_web_app.md",
+        "docs/sql/02_landing_supplemental_feeds.md",
+        "docs/sql/03_focus_control.md",
+        "docs/sql/04_focus_source_runs.md",
+        "docs/sql/05_focus_snapshot_work.md",
+        "docs/sql/06_focus_snapshot_workforce.md",
+        "docs/sql/07_focus_snapshot_economics.md",
+        "docs/sql/08_focus_planning.md",
+        "docs/sql/09_focus_publication.md",
+        "docs/sql/10_focus_commitments.md",
+        "docs/sql/11_focus_observations.md",
+        "docs/sql/12_focus_performance.md",
+        "docs/sql/13_focus_analytics.md",
+        "docs/sql/14_gridiron.md",
+        "docs/sql/INDEX.md",
+        "evidence/04/migration_replay.py",
+        "evidence/16/DELIVERY.md",
+        "evidence/16/REPORT.md",
+        "evidence/16/cut.json",
+        "evidence/16/executable.json",
+        "evidence/16/positions/README.md",
+        "evidence/16/positions/measure.py",
+        "evidence/16/positions/repeat.json",
+        "evidence/16/positions/trial.json",
+        "evidence/16/previous_shift.py",
+        "evidence/16/profiling/README.md",
+        "evidence/16/profiling/capacity.py",
+        "evidence/16/profiling/capacity.txt",
+        "evidence/16/profiling/compare.py",
+        "evidence/16/profiling/comparison.txt",
+        "evidence/16/profiling/profile-run.txt",
+        "evidence/16/profiling/profile.txt",
+        "evidence/16/profiling/profile_decoder.py",
+        "evidence/16/sql-1.json",
+        "evidence/16/sql-delivery.json",
+        "focus/data/acquisition.py",
+        "focus/data/history_store.py",
+        "focus/data/incumbent_store.py",
+        "focus/data/snapshot_builder.py",
+        "focus/duration_migration.py",
+        "focus/engine/commitments.py",
+        "focus/engine/defense.py",
+        "focus/engine/delivery.py",
+        "focus/engine/hysteresis.py",
+        "focus/engine/incumbent.py",
+        "focus/engine/max/optimizer/greedy.py",
+        "focus/engine/max/optimizer/orchestrator.py",
+        "focus/engine/max/optimizer/slots.py",
+        "focus/engine/schedule_cli.py",
+        "focus/migrations.py",
+        "schema/object_allowlist.json",
+        "schema/roles.yaml",
+        "schema/tables/11_focus_observations.yaml",
+        "sql/ddl/01_source_web_app.sql",
+        "sql/ddl/02_landing_supplemental_feeds.sql",
+        "sql/ddl/03_focus_control.sql",
+        "sql/ddl/04_focus_source_runs.sql",
+        "sql/ddl/05_focus_snapshot_work.sql",
+        "sql/ddl/06_focus_snapshot_workforce.sql",
+        "sql/ddl/07_focus_snapshot_economics.sql",
+        "sql/ddl/08_focus_planning.sql",
+        "sql/ddl/09_focus_publication.sql",
+        "sql/ddl/10_focus_commitments.sql",
+        "sql/ddl/11_focus_observations.sql",
+        "sql/ddl/12_focus_performance.sql",
+        "sql/ddl/13_focus_analytics.sql",
+        "sql/ddl/14_gridiron.sql",
+        "sql/ddl/99_deferred_foreign_keys.sql",
+        "sql/migrations/0005_commitment_access.sql",
+        "sql/programmability/01_append_only_triggers.sql",
+        "sql/programmability/03_publication.sql",
+        "sql/programmability/90_roles_and_grants.sql",
+        "sql/tests/04_grants_test.sql",
+        "tests/integration/test_commitment_worker.py",
+        "tests/integration/test_delivery_commitments.py",
+        "tests/integration/test_incumbent_defense.py",
+        "tests/integration/test_incumbent_lookup.py",
+        "tests/integration/test_migration_plan.py",
+        "tests/sql/test_schema_diff.py",
+        "tests/unit/test_acquisition.py",
+        "tests/unit/test_commitments.py",
+        "tests/unit/test_hysteresis.py",
+        "tests/unit/test_line_precedence.py",
+        "tests/unit/test_policy_registry.py",
+        "tests/unit/test_projection_rehearsal.py",
+        "tests/unit/test_snapshot_builder.py",
+        "tools/rehearse_sql.sh"
+      ],
+      "interfaces": [
+        "lookup_incumbent, defended_tasks, defense_for, repair_hints",
+        "DeliveryCommitments.record_accepted_plan, receipt, events",
+        "HysteresisPolicy.from_policy, observe",
+        "focus.cli schedule, commitment_results",
+        "SQL migration 0005, snapshot revision 9"
+      ],
+      "case_results": [
+        {
+          "case": "A42",
+          "expected": "Protect days 0 to 2, allow a new crew at the same time and free day 3",
+          "observed": "Seven outcomes, three exact, one alternate, one unsafe, one merged, one outside the window. A cheaper swap that lost a specific promise was rejected.",
+          "evidence": "evidence/16/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A43",
+          "expected": "Reload only the compatible accepted head and obey updated constraints",
+          "observed": "Fresh worker loaded the executable head. Forecast was empty. Part timing, certification changes, calendar changes and unavailable crews could prevent reuse.",
+          "evidence": "evidence/16/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A49",
+          "expected": "Hold small shifts, count distinct confirmations and expose safety events",
+          "observed": "All ten rows matched, including replay, immediate seven-day delay and the last safety alert. The original date stayed December 10.",
+          "evidence": "evidence/16/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A50",
+          "expected": "Preserve history across rejection, replay, recovery and cohort changes",
+          "observed": "Repeated observation returned the replay flag, the state version stayed at one and the same two event identifiers were retained.",
+          "evidence": "evidence/16/REPORT.md",
+          "pass": true
+        }
+      ],
+      "commands": [
+        {
+          "cmd": "python -m pytest -q tests/unit/test_commitments.py tests/unit/test_hysteresis.py tests/integration/test_incumbent_defense.py tests/integration/test_delivery_commitments.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/integration/test_incumbent_lookup.py tests/integration/test_commitment_worker.py tests/unit/test_line_precedence.py tests/integration/test_line_precedence_decoder.py",
+          "exit": 0
+        },
+        {
+          "cmd": "export FOCUS_RUNTIME_DIR=\"$(mktemp -d)\" FOCUS_ROLE=app",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.16.previous_shift \"$FOCUS_RUNTIME_DIR\" > \"${FOCUS_RUNTIME_DIR}.json\"",
+          "exit": 0
+        },
+        {
+          "cmd": "source_run=$(python -c 'import json,sys;print(json.load(open(sys.argv[1]))[\"source_run\"])' \"${FOCUS_RUNTIME_DIR}.json\")",
+          "exit": 0
+        },
+        {
+          "cmd": "policy=$(python -c 'import json,sys;print(json.load(open(sys.argv[1]))[\"policy\"])' \"${FOCUS_RUNTIME_DIR}.json\")",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m focus.cli schedule --source-run \"$source_run\" --policy \"$policy\" --purpose EXECUTABLE --budget-seconds 30",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short",
+          "exit": 0
+        },
+        {
+          "cmd": "bash tools/rehearse_sql.sh 1",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.04.rehearse --aircraft 1 > /tmp/s16trial.json",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.04.compare_rehearsals /tmp/s16trial.json evidence/16/sql-1.json",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/check_imports.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m tools.schema_tool generate --check --strict",
+          "exit": 0
+        },
+        {
+          "cmd": "ruff check focus tests evidence/16",
+          "exit": 0
+        },
+        {
+          "cmd": "ruff format --check focus tests evidence/16",
+          "exit": 0
+        }
+      ],
+      "evidence": [
+        "evidence/16/DELIVERY.md",
+        "evidence/16/REPORT.md",
+        "evidence/16/cut.json",
+        "evidence/16/executable.json",
+        "evidence/16/positions/README.md",
+        "evidence/16/positions/measure.py",
+        "evidence/16/positions/repeat.json",
+        "evidence/16/positions/trial.json",
+        "evidence/16/previous_shift.py",
+        "evidence/16/profiling/README.md",
+        "evidence/16/profiling/capacity.py",
+        "evidence/16/profiling/capacity.txt",
+        "evidence/16/profiling/compare.py",
+        "evidence/16/profiling/comparison.txt",
+        "evidence/16/profiling/profile-run.txt",
+        "evidence/16/profiling/profile.txt",
+        "evidence/16/profiling/profile_decoder.py",
+        "evidence/16/sql-1.json",
+        "evidence/16/sql-delivery.json"
+      ],
+      "remaining_gaps": [
+        "Plan repair and independent E_COMMITMENT validation follow in stages 17 and 18.",
+        "Production acceptance, freezing and display remain pending. Legacy conflicting delivery rows can require reconciliation.",
+        "No 50-aircraft full-load 900-second proof. Synthetic capacity, snapshot size, live sources and display still need verification."
+      ]
     },
     "17": {
       "title": "Plan repair between full solves and the search budget",

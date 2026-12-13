@@ -100,6 +100,37 @@ SELECT TOP (0) PlanId FROM focus.PlanProjectionManifest;
 REVERT;
 PRINT 'PASS stager and signer are separated and signer can reconcile projection rows';
 
+-- SM-01: validate the exact accepted incumbent under the stager identity.
+EXECUTE AS USER = 't_stager';
+SELECT TOP (0) ScopeKey, Purpose, PlanId, HeadVersion, Signature, PayloadGzip FROM focus.vIncumbentAtHead;
+BEGIN TRY
+    SELECT @n = COUNT(PlanId) FROM focus.PlanHead;
+    REVERT; THROW 59329, 'TEST FAILED: stager selected PlanHead directly', 1;
+END TRY
+BEGIN CATCH
+    IF USER_NAME() = 't_stager' REVERT;
+    IF ERROR_NUMBER() <> 229 THROW;
+END CATCH;
+EXECUTE AS USER = 't_stager';
+BEGIN TRY
+    SELECT @n = COUNT(PlanId) FROM focus.PublishedPlan;
+    REVERT; THROW 59330, 'TEST FAILED: stager selected PublishedPlan directly', 1;
+END TRY
+BEGIN CATCH
+    IF USER_NAME() = 't_stager' REVERT;
+    IF ERROR_NUMBER() <> 229 THROW;
+END CATCH;
+EXECUTE AS USER = 't_reader';
+BEGIN TRY
+    SELECT @n = COUNT(PlanId) FROM focus.vIncumbentAtHead;
+    REVERT; THROW 59331, 'TEST FAILED: web reader selected the incumbent payload view', 1;
+END TRY
+BEGIN CATCH
+    IF USER_NAME() = 't_reader' REVERT;
+    IF ERROR_NUMBER() <> 229 THROW;
+END CATCH;
+PRINT 'PASS stager reads the signed incumbent through the view only, web reader denied';
+
 -- outbox dispatcher: may mark delivered, nothing else
 INSERT focus.Outbox (ScopeKey, DedupeKey, Topic, ContentSha, Payload) VALUES (N'SITE=DEMO;PROGRAM=787', 'test:outbox:grant', 'step.completed', REPLICATE('2', 64), 0x7B7D);
 DECLARE @oid bigint = SCOPE_IDENTITY();
@@ -128,6 +159,35 @@ ALTER ROLE focus_pipeline_worker ADD MEMBER t_pipeline;
 ALTER ROLE focus_source_worker ADD MEMBER t_source;
 ALTER ROLE focus_retention ADD MEMBER t_retention;
 ALTER ROLE focus_gridiron_worker ADD MEMBER t_gridiron;
+
+-- P16-09: admission freezes the incumbent reference without access to signed bytes.
+EXECUTE AS USER = 't_source';
+SELECT TOP (0) ScopeKey, Purpose, PlanId FROM focus.PlanHead;
+IF ISNULL(HAS_PERMS_BY_NAME(N'focus.PlanHead', 'OBJECT', 'SELECT', N'Version', 'COLUMN'), 1) <> 0
+   OR ISNULL(HAS_PERMS_BY_NAME(N'focus.PlanHead', 'OBJECT', 'SELECT', N'AcceptedAtUtc', 'COLUMN'), 1) <> 0
+   OR ISNULL(HAS_PERMS_BY_NAME(N'focus.PlanHead', 'OBJECT', 'SELECT', N'UpdatedAtUtc', 'COLUMN'), 1) <> 0
+BEGIN
+    REVERT; THROW 59332, 'TEST FAILED: source can read head data beyond the plan reference', 1;
+END;
+BEGIN TRY
+    SELECT @n = COUNT(PlanId) FROM focus.vIncumbentAtHead;
+    REVERT; THROW 59333, 'TEST FAILED: source selected the incumbent payload view', 1;
+END TRY
+BEGIN CATCH
+    IF USER_NAME() = 't_source' REVERT;
+    IF ERROR_NUMBER() <> 229 THROW;
+END CATCH;
+EXECUTE AS USER = 't_source';
+BEGIN TRY
+    SELECT @n = COUNT(PlanId) FROM focus.PublishedPlan;
+    REVERT; THROW 59334, 'TEST FAILED: source selected PublishedPlan directly', 1;
+END TRY
+BEGIN CATCH
+    IF USER_NAME() = 't_source' REVERT;
+    IF ERROR_NUMBER() <> 229 THROW;
+END CATCH;
+PRINT 'PASS source worker reads only the accepted plan reference';
+
 DECLARE @checks TABLE (Seq int IDENTITY, UserName sysname, ObjectName nvarchar(256), Expected bit);
 INSERT @checks (UserName, ObjectName, Expected) VALUES
  (N't_evaluator', N'focus.usp_AppendEvaluation', 1), (N't_evaluator', N'focus.usp_UpsertTeamShiftPerformance', 1),
