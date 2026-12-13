@@ -115,6 +115,13 @@ def build_baseline(root: Path) -> Migration:
                 and f"-- Spec SHA-256: {catalog.spec_sha256}".encode() not in raw.splitlines()[:5]
             ):
                 raise SqlError("SCHEMA_DRIFT")
+            if stem == "11_durations":
+                # The signed v1 install predates exact duration-group identity.
+                # Retain its original input name and bytes in the v1 manifest.
+                archived = root / "schema/migration_inputs/0001/11_durations.sql"
+                if not archived.is_file() or archived.resolve() != archived:
+                    raise SqlError("MIGRATION_OBJECTS_MISSING")
+                raw = archived.read_bytes()
             files[path.relative_to(root).as_posix()] = raw
     script = b"".join(files.values())
     objects = dict.fromkeys(catalog.tables - catalog.source_tables, "TABLE") | dict(
@@ -298,7 +305,15 @@ def _install(cursor, store, migration, expected, subject):
         f"""INSERT {table}
             (Version,Name,ScriptSha,ManifestSha,ObjectsVerified,DurationMs,InstallerSubject,InstalledAtUtc)
             VALUES (%s,%s,%s,%s,%s,%s,%s,SYSUTCDATETIME())""",
-        (1, _BASELINE, migration.sha, migration.manifest_sha, count, duration, subject),
+        (
+            migration.number,
+            strict_loads(migration.manifest_bytes)["name"],
+            migration.sha,
+            migration.manifest_sha,
+            count,
+            duration,
+            subject,
+        ),
     )
 
 
@@ -317,6 +332,26 @@ def _execute(settings, migration, action, subject=None, confirmation=None):
     with store.transaction() as cursor:
         _lock(cursor, writing=writing)
         _check_sources(cursor, store)
+        if not writing:
+            table = store.resolve("focus.SchemaVersion")
+            cursor.execute("SELECT OBJECT_ID(%s, 'U')", (table,))
+            if cursor.fetchone()[0] is not None:
+                cursor.execute(f"SELECT MAX(Version) FROM {table}")
+                if (cursor.fetchone()[0] or 0) >= 2:
+                    from focus.duration_migration import duration_update, verify_installed
+
+                    update, current = duration_update(settings.app_root, migration)
+                    verify_installed(cursor, table, settings.app_root, migration, update, current)
+                    return {
+                        "status": "ok",
+                        "catalog": "disposable",
+                        "database_probed": True,
+                        "manifest": strict_loads(update.manifest_bytes),
+                        "manifest_sha256": update.manifest_sha,
+                        "state": "APPLIED",
+                        "changed": False,
+                        "drift": [],
+                    }
         applied = _ledger(cursor, store, migration, expected)
         changed = False
         if action == "rollback":
@@ -364,7 +399,7 @@ def migrate(argv: list[str]) -> dict:
     action.add_argument("--apply", action="store_true")
     action.add_argument("--rollback", choices=("1",))
     action.add_argument("--verify", action="store_true")
-    parser.add_argument("--version", choices=("1",))
+    parser.add_argument("--version", choices=("1", "2"))
     parser.add_argument("--name", choices=("baseline",))
     parser.add_argument("--installer", choices=("ci", "sa"))
     parser.add_argument("--confirm-manifest")
@@ -372,7 +407,10 @@ def migrate(argv: list[str]) -> dict:
     catalog.add_argument("--catalog", choices=("fixture", "disposable"))
     catalog.add_argument("--target", choices=("test",))
     args = parser.parse_args(argv)
-    if (args.version, args.name) != (("1", "baseline") if args.build else (None, None)):
+    patch = args.version == "2" and not (args.build or args.rollback)
+    if not patch and (args.version, args.name) != (("1", "baseline") if args.build else (None, None)):
+        raise InvalidArguments()
+    if patch and args.name is not None:
         raise InvalidArguments()
     writing = bool(args.apply or args.rollback)
     if writing != bool(args.installer) or writing != (args.confirm_manifest is not None):
@@ -388,6 +426,12 @@ def migrate(argv: list[str]) -> dict:
         baseline = build_baseline(settings.app_root)
         target = settings.app_root / "sql/migrations" / _BASELINE
         exists = _check_file(target, baseline)
+        if patch:
+            from focus.duration_migration import run_update
+
+            if not exists:
+                raise SqlError("MIGRATION_OBJECTS_MISSING")
+            return run_update(settings, baseline, args)
         if writing:
             run = apply if args.apply else rollback_latest
             return run(settings, baseline, args.installer, args.confirm_manifest)

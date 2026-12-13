@@ -81,3 +81,26 @@ BEGIN CATCH
     IF ERROR_NUMBER() <> 51301 BEGIN SET @msg = CONCAT('TEST FAILED: expected 51301, got ', ERROR_NUMBER(), ' ', ERROR_MESSAGE()); THROW 59704, @msg, 1; END;
 END CATCH;
 PRINT 'PASS unknown snapshot refused (51301)';
+
+-- Identical distributions for names differing only by case or trailing spaces.
+-- Byte-exact partitions, DISTINCT and parity joins must all preserve these groups.
+INSERT focus.SnapshotDurationEpisode (SnapshotId, EpisodeSeq, EpisodeKey, ReworkClass, Team, MinorModel, Crew,
+       ActiveElapsedMinutesDisplay, SourceStatus, CompletedAtUtc, Admitted, SourceEvidenceRef)
+SELECT @s1, v.SeqBase + e.EpisodeSeq, CONCAT(N'EP-', v.SeqBase + e.EpisodeSeq), e.ReworkClass,
+       v.Team, v.MinorModel, e.Crew, e.ActiveElapsedMinutesDisplay, e.SourceStatus, e.CompletedAtUtc, 1,
+       CONCAT('duration_episodes#', v.SeqBase + e.EpisodeSeq)
+FROM focus.SnapshotDurationEpisode AS e
+CROSS JOIN (VALUES (10, N'prod-a', '9'), (20, N'PROD-A ', '9'), (30, N'PROD-A', '9 ')) AS v(SeqBase, Team, MinorModel)
+WHERE e.SnapshotId = @s1 AND e.EpisodeSeq BETWEEN 1 AND 4;
+IF (SELECT COUNT(*) FROM focus.vDurationStatisticSql WHERE SnapshotId = @s1 AND GroupLevel = 'EXACT'
+    AND AdmittedCount = 4 AND MeanMinutes = 25 AND P75Minutes = 32.5) <> 4
+    THROW 59705, 'TEST FAILED: exact duration groups were merged', 1;
+DELETE @drift;
+INSERT @drift EXEC focus.usp_CheckDurationParity @s1;
+IF (SELECT COUNT(*) FROM @drift) <> 7
+   OR (SELECT COUNT(*) FROM @drift WHERE DriftKind = 'STATISTIC_MISSING' AND GroupLevel = 'EXACT') <> 3
+   OR (SELECT COUNT(*) FROM @drift WHERE DriftKind = 'STATISTIC_MISSING' AND GroupLevel = 'CLASS_TEAM') <> 2
+   OR NOT EXISTS (SELECT 1 FROM @drift WHERE DriftKind = 'COUNT_DIFFERS' AND GroupLevel = 'CLASS_TEAM' AND SqlCount = 8)
+   OR NOT EXISTS (SELECT 1 FROM @drift WHERE DriftKind = 'COUNT_DIFFERS' AND GroupLevel = 'CLASS' AND SqlCount = 16)
+    THROW 59706, 'TEST FAILED: duration parity joined different teams or models', 1;
+PRINT 'PASS duration group keys preserve case and trailing spaces even with identical statistics';

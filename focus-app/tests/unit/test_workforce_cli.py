@@ -2,7 +2,6 @@
 
 from dataclasses import replace
 from datetime import timedelta
-from hashlib import sha256
 
 import pytest
 
@@ -76,8 +75,9 @@ def test_digest_checked_before_inference_report(call, monkeypatch):
     args = ("inference", "--run", result.run_id)
     assert invoke(*args, scope_key="elsewhere", exit_code=3)["code"] == "WORKFORCE_UNAVAILABLE"
     proof = invoke(*args)
-    assert proof["digest_verified"] and proof["rows"] == 0
-    assert proof["result_sha"] == sha256(b"").hexdigest()
+    assert proof["digest_verified"] and proof["rows"] == 2
+    assert proof["result_sha"] == "755ed9df8a09f952a8eb2dc1aed19cdf0e1c439fc1e04a802bcabbd021547a8c"
+    assert proof["by_basis"] == {"LABOR_PLURALITY": 2}
     monkeypatch.setattr(workforce_cli, "readback_sha", lambda rows: "a" * 64)
     assert invoke(*args, exit_code=2)["code"] == "DATASET_HASH_MISMATCH"
     assert invoke("inference", "--run", result.snapshot_id, exit_code=2)["code"] == "INVALID_ARGUMENTS"

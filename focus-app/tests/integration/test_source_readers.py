@@ -2,7 +2,7 @@
 
 import os
 from contextlib import closing
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from uuid import uuid4
 
@@ -61,6 +61,24 @@ def test_sql_and_fixture_readers_agree(_disposable):
     assert checked == 45 and not failures, str(failures)
 
 
+def test_clock_watermark_certifies_empty_before_first_demo_observation(_disposable):
+    sql = SqlDatasetReader(catalog=_disposable.catalog)
+    files = FixtureDatasetReader()
+    spec = REGISTRY["clock_observations"]
+    with closing(_disposable.factory.connect_reader()) as conn, landing_snapshot_transaction(conn):
+        for cutoff, status, count in (
+            (CUT - timedelta(days=1), "CERTIFIED_EMPTY", 0),
+            (CUT, "ROWS", 5),
+        ):
+            actual = sql.capture(spec, conn, cutoff)
+            expected = files.capture(spec, DEMO, cutoff)
+            assert actual.status == expected.status == status
+            assert len(actual.rows) == count and actual.rows == expected.rows
+            assert actual.content_sha == expected.content_sha
+            assert not actual.receipt["certified_empty"]
+            assert actual.receipt["covered_through_utc"] >= cutoff
+
+
 def test_landing_snapshot_batch_isolation(_disposable):
     reader = SqlDatasetReader(catalog=_disposable.catalog)
     spec = REGISTRY["work_progress"]
@@ -95,7 +113,8 @@ def test_landing_snapshot_batch_isolation(_disposable):
             key = "PERFORMED_ELAPSED_MINUTES"
             assert len(after.rows) == 1 and after.rows[0][key] == before.rows[0][key] + 1
             assert after.content_sha != before.content_sha
-            past = reader.capture(spec, conn, CUT - timedelta(seconds=1))
+            as_of = datetime.fromisoformat(after.rows[0]["AS_OF_UTC"]).replace(tzinfo=UTC)
+            past = reader.capture(spec, conn, as_of - timedelta(seconds=1))
             assert past.error_code == "RECEIPT_ROWCOUNT_MISMATCH" and not past.captured
         finally:
             if old is not None:

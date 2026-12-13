@@ -38,7 +38,11 @@ def test_exact_script_order_and_manifest(app):
     assert ddl[0].name == "01_source_web_app.sql"
     paths = [*ddl[1:], *programs]
     assert [p for p, _ in manifest["inputs"]] == [p.relative_to(app).as_posix() for p in paths]
-    assert baseline.script == b"".join(p.read_bytes() for p in paths)
+    original = app / "schema/migration_inputs/0001/11_durations.sql"
+    assert baseline.script == b"".join(
+        (original if p.name == "11_durations.sql" else p).read_bytes() for p in paths
+    )
+    assert baseline.manifest_sha == "1e4136e76dc9f7c14b7649b3aed2754f6565a344bad31a741f8f9e842d20cd37"
     assert (
         manifest["objects"].keys()
         == catalog.app_tables | catalog.landing_tables | catalog.programmability.keys()
@@ -152,3 +156,31 @@ def test_reject_unreviewed_input(app):
     (app / "sql/programmability/99_new.sql").write_text("SELECT 1;\nGO\n")
     assert migrations.migrate(BUILD.split())["code"] == "SCHEMA_DRIFT"
     assert not (app / "sql/migrations").exists()
+
+
+@pytest.mark.parametrize(
+    "edited", ["sql/migrations/0002_duration_groups.sql", "sql/programmability/11_durations.sql"]
+)
+def test_duration_upgrade_preserves_pinned_v1_and_rejects_drift(app, edited):
+    from focus.duration_migration import duration_update
+
+    shutil.copytree(ROOT / "sql/migrations", app / "sql/migrations")
+    first = migrations.build_baseline(app)
+    update, current = duration_update(app, first)
+    assert first.manifest_sha == "1e4136e76dc9f7c14b7649b3aed2754f6565a344bad31a741f8f9e842d20cd37"
+    assert update.manifest_sha == "86f35f7b8583ebd5e723c088b3c7a0530e59ba8339025c68a9ea6adc5365a754"
+    assert migrations.plan([first, update], {1: first.sha}) == (update,)
+    assert migrations.plan([first, update], {1: first.sha, 2: update.sha}) == ()
+    with pytest.raises(SqlError, match="MIGRATION_CHECKSUM_MISMATCH"):
+        migrations.plan([first, update], {1: first.sha, 2: first.sha})
+    assert migrations.migrate(["--plan", "--version", "2"])["manifest_sha256"] == update.manifest_sha
+    old = migrations._reference(app, first)
+    assert {k for k in old if current[k] != old[k]} == {"modules"}
+    assert {k for k, v in old["modules"].items() if current["modules"][k] != v} == {
+        "focus.vDurationStatisticSql",
+        "focus.usp_CheckDurationParity",
+    }
+    target = app / edited
+    target.write_bytes(b"-- drift\n" + target.read_bytes())
+    assert migrations.build_baseline(app) == first
+    assert migrations.migrate(["--plan", "--version", "2"])["code"] == "MIGRATION_CHECKSUM_MISMATCH"

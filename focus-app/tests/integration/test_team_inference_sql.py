@@ -23,7 +23,7 @@ from focus.data.acquisition import (
     capture_all,
     readback,
 )
-from focus.data.datasets import REGISTRY, FixtureDatasetReader, SqlDatasetReader
+from focus.data.datasets import REGISTRY, CaptureResult, FixtureDatasetReader, SqlDatasetReader
 from focus.data.fixture_store import FixtureStore
 from focus.data.snapshot_store import Snapshots
 from focus.data.source_store import Sources
@@ -70,9 +70,6 @@ def contract(_disposable):
         )
         columns = [entry[0] for entry in cur.description]
         hr = [dict(zip(columns, row, strict=True)) for row in cur.fetchall()]
-        cur.execute(
-            "UPDATE focus_stage.ProducerReceipt SET CertifiedEmpty=0 WHERE Feed='clock_observations'"
-        )
     try:
         yield hr
     finally:
@@ -87,9 +84,17 @@ def contract(_disposable):
             cur.execute(
                 "DELETE FROM WEB_APP.FOCUS_DEPT_TEAM_SKILL_REF WHERE ACCTG_DEPT_CD IN ('T7D1','T7D9','T7Q1')"
             )
-            cur.execute(
-                "UPDATE focus_stage.ProducerReceipt SET CertifiedEmpty=1 WHERE Feed='clock_observations'"
-            )
+
+
+@replica
+def test_before_first_demo_clock_is_certified_empty(_disposable):
+    cutoff = datetime(2026, 10, 25, tzinfo=UTC)
+    run, captures = _capture(_disposable, cutoff, (CLOCK, DERIVED))
+    assert captures[CLOCK].status == captures[DERIVED].status == "CERTIFIED_EMPTY"
+    assert captures[DERIVED].receipt["rows_written"] == 0
+    assert captures[DERIVED].receipt["result_sha"] == readback_sha([])
+    assert run.read_capture(DERIVED).rows == ()
+    run.deps.repo.reject(run.run_id, "TEST_COMPLETE", b"{}")
 
 
 @replica
@@ -153,6 +158,12 @@ def clock(_disposable):
     event = "INFERENCE-" + uuid4().hex
     with _disposable.transaction() as cur:
         cur.execute(
+            "SELECT CertifiedEmpty,CoveredThroughUtc FROM focus_stage.ProducerReceipt "
+            "WHERE Feed='clock_observations'"
+        )
+        empty, watermark = cur.fetchone()
+        assert not empty
+        cur.execute(
             "INSERT focus_stage.ClockObservation (SourceEventKey,SourceRevision,LineNumber,NativeSoi,"
             "PersonKey,Team,StartUtc,EndUtc,IsVoided,ObservedAtUtc) "
             "VALUES (%s,'1',1301,'DEMO-1301-A1','9000001','PROD-A','2026-10-26T08:00:00',"
@@ -160,7 +171,7 @@ def clock(_disposable):
             (event,),
         )
         cur.execute(
-            "UPDATE focus_stage.ProducerReceipt SET CertifiedEmpty=0,CoveredThroughUtc='2026-10-26T09:30:00' "
+            "UPDATE focus_stage.ProducerReceipt SET CoveredThroughUtc='2026-10-26T09:30:00' "
             "WHERE Feed='clock_observations'"
         )
     try:
@@ -172,7 +183,8 @@ def clock(_disposable):
                 (event, event + "-2"),
             )
             cur.execute(
-                "UPDATE focus_stage.ProducerReceipt SET CertifiedEmpty=1,CoveredThroughUtc='2026-10-26T10:00:00' WHERE Feed='clock_observations'"
+                "UPDATE focus_stage.ProducerReceipt SET CoveredThroughUtc=%s WHERE Feed='clock_observations'",
+                (watermark,),
             )
 
 
@@ -212,7 +224,8 @@ def test_a241_inference_is_same_run_and_sealed(_disposable, clock, monkeypatch):
         (second, "PROD-B", CUT),
     ):
         captures = readback(repo.read_run(result.run_id), repo)
-        assert captures[CLOCK].rows[0]["TEAM"] == team
+        assert [r["TEAM"] for r in captures[CLOCK].rows if r["SOURCE_EVENT_KEY"] == clock] == [team]
+        assert sum(r["EPISODE_KEY"] == "UNION-DEMO" for r in captures[CLOCK].rows) == 5
         rows = reference_inference(
             captures[CLOCK].rows,
             (),
@@ -224,7 +237,8 @@ def test_a241_inference_is_same_run_and_sealed(_disposable, clock, monkeypatch):
             covered_through=covered,
         )
         actual = [InferenceRow.from_row(row) for row in captures[DERIVED].rows]
-        assert actual == rows and len(rows) == 1
+        assert actual == rows and len(rows) == 3
+        assert {r.person_key for r in rows} == {"9000001", "P1", "P2"}
         assert readback_sha(actual) == captures[DERIVED].receipt["result_sha"]
         doc = strict_loads(deps.snapshots.for_run(result.run_id).payload.raw)
         assert doc["source_run_id"] == result.run_id
@@ -281,7 +295,13 @@ def test_a241_producer_skipped_without_clock_feed(tmp_path):
         def capture(self, spec, *args):
             result = super().capture(spec, *args)
             if spec.name == CLOCK:
-                return replace(result, status="FAILED", error_code="RECEIPT_MISSING")
+                return CaptureResult(
+                    spec.name,
+                    "FAILED",
+                    columns=spec.projection,
+                    captured_at_utc=result.captured_at_utc,
+                    error_code="RECEIPT_MISSING",
+                )
             return result
 
     result = acquire_admit(request, replace(deps, reader=NoClock(clock=FIXTURE_CLOCK)))

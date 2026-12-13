@@ -1664,15 +1664,194 @@
     },
     "09": {
       "title": "Durations, crew demand and SQL statistics",
-      "status": "not_started",
-      "fixture_verified": false,
+      "status": "fixture_verified",
+      "fixture_verified": true,
       "live_verified": false,
-      "changed_paths": [],
-      "interfaces": [],
-      "case_results": [],
-      "commands": [],
-      "evidence": [],
-      "remaining_gaps": []
+      "changed_paths": [
+        "docs/execution/DECISIONS.md",
+        "docs/execution/PROGRESS.md",
+        "docs/execution/STATUS.json",
+        "evidence/04/migration_replay.py",
+        "evidence/08/inputs/flow_budget.json",
+        "evidence/09/FIXTURE.md",
+        "evidence/09/REPORT.md",
+        "evidence/09/SCALE.md",
+        "evidence/09/cut.jsonl",
+        "evidence/09/duration_scale.py",
+        "evidence/09/episode.json",
+        "evidence/09/groups.json",
+        "evidence/09/sql-results.txt",
+        "evidence/09/view-parity.json",
+        "fixtures/inputs/manufacturing_demo/clock_observations.json",
+        "fixtures/inputs/manufacturing_demo/duration_episodes.json",
+        "fixtures/inputs/manufacturing_demo/flow_budget.json",
+        "fixtures/inputs/manufacturing_demo/master_task_list.json",
+        "fixtures/inputs/manufacturing_demo/work_progress.json",
+        "focus/cli.py",
+        "focus/data/acquire_cli.py",
+        "focus/data/discovery.py",
+        "focus/data/duration_cli.py",
+        "focus/data/duration_clock.py",
+        "focus/data/duration_gauge.py",
+        "focus/data/duration_projection.py",
+        "focus/data/durations.py",
+        "focus/data/projections.py",
+        "focus/data/snapshot_builder.py",
+        "focus/duration_migration.py",
+        "focus/migrations.py",
+        "schema/migration_inputs/0001/11_durations.sql",
+        "sql/migrations/0002_duration_groups.sql",
+        "sql/programmability/11_durations.sql",
+        "sql/tests/11_duration_parity_test.sql",
+        "tests/integration/test_duration_policy.py",
+        "tests/integration/test_duration_sql_parity.py",
+        "tests/integration/test_migration_plan.py",
+        "tests/integration/test_source_readers.py",
+        "tests/integration/test_source_run_sql.py",
+        "tests/integration/test_team_inference_sql.py",
+        "tests/sql/test_schema_diff.py",
+        "tests/support/eligibility.py",
+        "tests/unit/test_discovery.py",
+        "tests/unit/test_duration_cli.py",
+        "tests/unit/test_duration_clock.py",
+        "tests/unit/test_duration_fixtures.py",
+        "tests/unit/test_duration_gauge.py",
+        "tests/unit/test_duration_projection.py",
+        "tests/unit/test_durations.py",
+        "tests/unit/test_eligibility_projection.py",
+        "tests/unit/test_workforce_cli.py",
+        "tools/generate_census_fixture.py",
+        "tools/verify_source_replica.sh"
+      ],
+      "interfaces": [
+        "DurationsStep, DurationFacts, duration_gauge, episode_metrics",
+        "duration-stats --source-run RUN-... [--episode UNION-DEMO] --json",
+        "verify_duration_parity, migrate --plan --version 2"
+      ],
+      "case_results": [
+        {
+          "case": "A15",
+          "expected": "Match exact line and SOI, require total simultaneous crew",
+          "observed": "FGI 30 and 40, ROOT5 three including assist, invalid and conflicting standards blocked. ROOT4 needs 60 more minutes.",
+          "evidence": "evidence/09/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A16",
+          "expected": "Union overlapping events by running end time",
+          "observed": "Two islands, 100 active, 10 gap, 110 effort, peak two.",
+          "evidence": "evidence/09/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A17",
+          "expected": "Use verified active elapsed episodes with provenance",
+          "observed": "All nine groups matched the table. Reopened and unverified episodes stayed excluded with counts.",
+          "evidence": "evidence/09/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A18",
+          "expected": "Reject sparse and stale history, protect old goals on a policy change",
+          "observed": "A 29-row group and a 366-day-old group were unavailable. P90 changed the snapshot and preserved P75 goal and plan bytes. Mean above P75 was accepted.",
+          "evidence": "evidence/09/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A221",
+          "expected": "Compare all groups within 0.000001 minute, block on disagreement",
+          "observed": "[SQL parity](view-parity.json) returned no differences at first. A changed NC episode produced three differences. The alert preserved the earlier head. Repair and retry promoted successfully.",
+          "evidence": "evidence/09/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A222",
+          "expected": "Use exact arithmetic and half-even output to six decimal places",
+          "observed": "Seventh-place ties rounded to even. Whole execution minutes use ceiling.",
+          "evidence": "evidence/09/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A223",
+          "expected": "Effort alone cannot establish elapsed time",
+          "observed": "Rework stayed unavailable when only labor remained.",
+          "evidence": "evidence/09/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A224",
+          "expected": "Count only the latest episode version",
+          "observed": "Identical repeats counted once. A voided latest version reduced the NC sample to 29, and the command exited 2.",
+          "evidence": "evidence/09/REPORT.md",
+          "pass": true
+        }
+      ],
+      "commands": [
+        {
+          "cmd": "python -m pytest -q tests/unit/test_durations.py tests/unit/test_duration_gauge.py tests/integration/test_duration_policy.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short",
+          "exit": 0
+        },
+        {
+          "cmd": "bash tools/rehearse_sql.sh 1",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/check_imports.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/write_source_queries.py --check",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/generate_census_fixture.py --check",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m ruff check .",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m ruff format --check focus tests evidence/09",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m focus.cli acquire --mode fixture --cutoff 2026-10-26T09:40:00Z --idempotency-key gate-09",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m focus.cli duration-stats --source-run \"$RUN\" --json",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m focus.cli duration-stats --source-run \"$RUN\" --episode UNION-DEMO --json",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m focus.cli status",
+          "exit": 0
+        }
+      ],
+      "evidence": [
+        "evidence/09/FIXTURE.md",
+        "evidence/09/REPORT.md",
+        "evidence/09/SCALE.md",
+        "evidence/09/cut.jsonl",
+        "evidence/09/duration_scale.py",
+        "evidence/09/episode.json",
+        "evidence/09/groups.json",
+        "evidence/09/sql-results.txt",
+        "evidence/09/view-parity.json"
+      ],
+      "remaining_gaps": [
+        "OD-02 simultaneous crew, standards and remaining work require live confirmation.",
+        "OD-08 classification, clock and episode provenance require producer validation.",
+        "Plan release, alert routing and end-to-end timing still open."
+      ]
     },
     "10": {
       "title": "Calendars, shifts, control-station windows and due dates",

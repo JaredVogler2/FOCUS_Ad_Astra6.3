@@ -98,9 +98,7 @@ def _writers():
 
 
 @contextmanager
-def workforce_writers():
-    from focus.data.workforce_projection import register_workforce_projections
-
+def _scoped_writers():
     # Install the providers for this snapshot only. Concurrent legacy or
     # scenario payloads must see their own set of complete tables.
     registry = {
@@ -109,10 +107,18 @@ def workforce_writers():
     }
     token = _active_writers.set(registry)
     try:
-        register_workforce_projections()
         yield registry
     finally:
         _active_writers.reset(token)
+
+
+@contextmanager
+def workforce_writers():
+    from focus.data.workforce_projection import register_workforce_projections
+
+    with _scoped_writers() as registry:
+        register_workforce_projections()
+        yield registry
 
 
 @cache
@@ -281,8 +287,15 @@ def projection_rows(snapshot):
         return {}
     result = {}
     sections = getattr(snapshot, "sections", {})
-    scope = workforce_writers() if "workforce" in sections else nullcontext()
-    with scope:
+    with _scoped_writers():
+        if "workforce" in sections:
+            from focus.data.workforce_projection import register_workforce_projections
+
+            register_workforce_projections()
+        if "durations" in sections:
+            from focus.data.duration_projection import register_duration_projections
+
+            register_duration_projections()
         if "qualifications" in sections:
             from focus.data.eligibility_projection import register_eligibility_projections
 
@@ -463,6 +476,15 @@ def sql_projection_counts(cursor, catalog, snapshot_id) -> dict[str, int]:
     return dict(zip(_keys(), counts, strict=True))
 
 
+def _check_durations(conn, snapshot_id, tables, catalog=None):
+    from focus.data.duration_projection import EPISODES, STATISTICS, verify_duration_parity
+
+    if (EPISODES in tables) != (STATISTICS in tables):
+        raise SqlError(_MISMATCH)
+    if EPISODES in tables:
+        verify_duration_parity(conn, snapshot_id, catalog)
+
+
 def _verify_sql(cursor, catalog, snapshot_id, manifest):
     header = catalog.resolve("focus.Snapshot")
     cursor.execute(
@@ -475,6 +497,7 @@ def _verify_sql(cursor, catalog, snapshot_id, manifest):
     actual = sql_projection_counts(cursor, catalog, snapshot_id)
     if any(actual[name] != counts.get(name, 0) for name in _keys()):
         raise SqlError(_MISMATCH)
+    _check_durations(cursor, snapshot_id, counts, catalog)
     for item in manifest.tables:
         if not item.rows:
             if item.sha256 != sha256().hexdigest():
@@ -513,6 +536,11 @@ def verify_projections(conn, snapshot_id, manifest, catalog=None):
     ):
         raise SqlError(_MISMATCH)
     if isinstance(conn, Mapping):
+        if set(conn) != set(expected) or any(
+            len(conn[item.table]) != item.rows for item in manifest.tables
+        ):
+            raise SqlError(_MISMATCH)
+        _check_durations(conn, snapshot_id, expected)
         try:
             if any(row["SnapshotId"] != snapshot_id for table in conn.values() for row in table):
                 raise SqlError(_MISMATCH)

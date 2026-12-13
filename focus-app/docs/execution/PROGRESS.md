@@ -12,6 +12,12 @@ The post-review instruction to incorporate the findings is recorded in [A-13 to 
 See the [build plan](BUILD_PLAN.md) and [application setup](../../README.md).
 Read earlier statements about the pause and absence of code as the history of stage 00.
 
+### Stage 09 fixture verified on December 13
+
+[Simultaneous crew and duration](../../evidence/09/REPORT.md) now feed the admitted snapshot. Seventeen jobs have time and crew estimates. One was complete and one remains blocked. All nine SQL rework groups matched Python. Damaging one episode blocked promotion and retry after repair succeeded. The same SQL pass exercised 13 scripts, 147 repository tests and 56 further tests. The [synthetic benchmark](../../evidence/09/SCALE.md) checked 375,050 indexed lookups per path in 0.40 to 0.60 seconds. No placement or publication is included.
+
+Next, use line calendars to build shifts and resolve roster availability on the cut itself. Check due dates against calendar coverage. OD-02 and OD-08 producer verification, live execution and the 900-second full-cycle test remain open.
+
 ### Stage 08 fixture verified on December 13
 
 [Individual qualifications](../../evidence/08/REPORT.md) now block the job with unknown requirements, preserve affirmative waivers, and check each person's credentials across the full work interval. All 342 Python and SQL shift comparisons matched across 19 demo jobs. Seven roles used test-only slots. 1,300 offline tests passed with 20 SQL-only tests skipped. The disposable instance passed all 13 scripts, 147 repository tests and 50 further integration cases. Two [candidate checks](../../evidence/08/HOLDING_SCALE.md) measured 375,050 calls in 2.645 and 2.530 seconds. This is a component measurement.

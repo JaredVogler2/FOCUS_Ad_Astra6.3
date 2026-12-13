@@ -3,8 +3,8 @@
 -- The Python statistics in focus/data/durations.py are the authority. This view recomputes the descriptive statistics
 -- from the admitted episodes of a snapshot with the same continuous percentile definition (PERCENTILE_CONT, linear
 -- interpolation between order statistics), and usp_CheckDurationParity returns every stored statistic that disagrees.
--- The source worker runs the check after the projection write; any returned row raises readiness gap
--- DURATION_SQL_PARITY_DRIFT. Error numbers 51300-51349 (durations range).
+-- The source worker runs the check after the projection write; any returned row is the step failure
+-- DURATION_SQL_PARITY_DRIFT (no gap row, no head move). Error numbers 51300-51349 (durations range).
 SET ANSI_NULLS ON;
 SET QUOTED_IDENTIFIER ON;
 GO
@@ -21,15 +21,21 @@ WITH Ep AS (
     SELECT SnapshotId, 'CLASS_TEAM', ReworkClass, Team, NULL, NULL, X FROM Ep WHERE Team IS NOT NULL
     UNION ALL
     SELECT SnapshotId, 'CLASS', ReworkClass, NULL, NULL, NULL, X FROM Ep
-)
+), Stats AS (
+-- Keep byte keys through DISTINCT: different teams and models can have identical aggregates.
 SELECT DISTINCT SnapshotId, GroupLevel, ReworkClass, Team, MinorModel, Crew,
-       COUNT(*) OVER (PARTITION BY SnapshotId, GroupLevel, ReworkClass, Team, MinorModel, Crew) AS AdmittedCount,
-       AVG(CONVERT(decimal(28,12), X)) OVER (PARTITION BY SnapshotId, GroupLevel, ReworkClass, Team, MinorModel, Crew) AS MeanMinutes,
-       PERCENTILE_CONT(0.50) WITHIN GROUP (ORDER BY X) OVER (PARTITION BY SnapshotId, GroupLevel, ReworkClass, Team, MinorModel, Crew) AS P50Minutes,
-       PERCENTILE_CONT(0.55) WITHIN GROUP (ORDER BY X) OVER (PARTITION BY SnapshotId, GroupLevel, ReworkClass, Team, MinorModel, Crew) AS P55Minutes,
-       PERCENTILE_CONT(0.75) WITHIN GROUP (ORDER BY X) OVER (PARTITION BY SnapshotId, GroupLevel, ReworkClass, Team, MinorModel, Crew) AS P75Minutes,
-       PERCENTILE_CONT(0.90) WITHIN GROUP (ORDER BY X) OVER (PARTITION BY SnapshotId, GroupLevel, ReworkClass, Team, MinorModel, Crew) AS P90Minutes
-FROM Grouped;
+       CAST(Team AS varbinary(160)) AS TeamBytes, CAST(MinorModel AS varbinary(10)) AS ModelBytes,
+       COUNT(*) OVER (PARTITION BY SnapshotId, GroupLevel, ReworkClass, CAST(Team AS varbinary(160)), CAST(MinorModel AS varbinary(10)), Crew) AS AdmittedCount,
+       AVG(CONVERT(decimal(28,12), X)) OVER (PARTITION BY SnapshotId, GroupLevel, ReworkClass, CAST(Team AS varbinary(160)), CAST(MinorModel AS varbinary(10)), Crew) AS MeanMinutes,
+       PERCENTILE_CONT(0.50) WITHIN GROUP (ORDER BY X) OVER (PARTITION BY SnapshotId, GroupLevel, ReworkClass, CAST(Team AS varbinary(160)), CAST(MinorModel AS varbinary(10)), Crew) AS P50Minutes,
+       PERCENTILE_CONT(0.55) WITHIN GROUP (ORDER BY X) OVER (PARTITION BY SnapshotId, GroupLevel, ReworkClass, CAST(Team AS varbinary(160)), CAST(MinorModel AS varbinary(10)), Crew) AS P55Minutes,
+       PERCENTILE_CONT(0.75) WITHIN GROUP (ORDER BY X) OVER (PARTITION BY SnapshotId, GroupLevel, ReworkClass, CAST(Team AS varbinary(160)), CAST(MinorModel AS varbinary(10)), Crew) AS P75Minutes,
+       PERCENTILE_CONT(0.90) WITHIN GROUP (ORDER BY X) OVER (PARTITION BY SnapshotId, GroupLevel, ReworkClass, CAST(Team AS varbinary(160)), CAST(MinorModel AS varbinary(10)), Crew) AS P90Minutes
+FROM Grouped
+)
+SELECT SnapshotId, GroupLevel, ReworkClass, Team, MinorModel, Crew,
+       AdmittedCount, MeanMinutes, P50Minutes, P55Minutes, P75Minutes, P90Minutes
+FROM Stats;
 GO
 
 -- Returns one row per disagreement (no rows = parity). A stored group with admitted episodes must match the SQL group's
@@ -64,8 +70,8 @@ BEGIN
                S.P90Minutes AS StoredP90, V.P90Minutes AS SqlP90
         FROM S FULL OUTER JOIN V
           ON V.GroupLevel = S.GroupLevel AND V.ReworkClass = S.ReworkClass
-         AND (V.Team = S.Team OR (V.Team IS NULL AND S.Team IS NULL))
-         AND (V.MinorModel = S.MinorModel OR (V.MinorModel IS NULL AND S.MinorModel IS NULL))
+         AND (CAST(V.Team AS varbinary(160)) = CAST(S.Team AS varbinary(160)) OR (V.Team IS NULL AND S.Team IS NULL))
+         AND (CAST(V.MinorModel AS varbinary(10)) = CAST(S.MinorModel AS varbinary(10)) OR (V.MinorModel IS NULL AND S.MinorModel IS NULL))
          AND (V.Crew = S.Crew OR (V.Crew IS NULL AND S.Crew IS NULL))
     )
     SELECT CASE

@@ -1,0 +1,14 @@
+== test 11_duration_parity_test.sql
+PASS stored statistics equal the SQL recomputation (PERCENTILE_CONT, mean, counts)
+PASS a wrong percentile and a missing group are both reported (DURATION_SQL_PARITY_DRIFT)
+PASS unknown snapshot refused (51301)
+PASS duration group keys preserve case and trailing spaces even with identical statistics
+{"case": "v2 preview", "changed": false, "drift": [], "ms": 643, "result": "ok", "state": "PENDING"}
+{"case": "v2 wrong approval", "drift": [], "ms": 242, "result": "MANIFEST_NOT_CONFIRMED"}
+{"case": "v2 install", "changed": true, "drift": [], "ms": 952, "result": "ok", "state": "APPLIED"}
+{"case": "v2 verify", "changed": false, "drift": [], "ms": 501, "result": "ok", "state": "APPLIED"}
+{"case": "v2 auto verify", "changed": false, "drift": [], "ms": 511, "result": "ok", "state": "APPLIED"}
+{"case": "v2 auto preview", "changed": false, "drift": [], "ms": 514, "result": "ok", "state": "APPLIED"}
+{"case": "v2 retry", "changed": false, "drift": [], "ms": 449, "result": "ok", "state": "APPLIED"}
+147 passed in 14.00s
+56 passed in 49.60s

@@ -1,4 +1,4 @@
-"""Build the stage 05 manufacturing_demo planning files (reference 14, X-FIX-07).
+"""Build the manufacturing_demo planning files (reference 14, X-FIX-07).
 
 Run with --check for a byte comparison without creating files. These are raw
 capture inputs; a certified empty optional file is no evidence of a missing
@@ -10,7 +10,7 @@ from __future__ import annotations
 import argparse
 import sys
 from collections import defaultdict
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from hashlib import sha256
 from pathlib import Path
@@ -42,7 +42,8 @@ FLEET = {
 }
 
 # Short code, team, flow minutes, simultaneous crew demand, certification codes.
-# Only sourced standards are supplied. NC/PU use elapsed history in stage 09.
+# See evidence/09/FIXTURE.md for the synthetic standards specific to this dataset.
+# NC/PU elapsed comes from comparable episodes, independent of flow minutes.
 # DONE1 names the synthetic anchor. X-FIX2-01 identifies TST6B as the blocked
 # support job. These are 19 source records, not an assumed admission outcome.
 JOBS = {
@@ -50,29 +51,29 @@ JOBS = {
         ("A1", "PROD-A", 120, 2, "A"),
         ("A2", "PROD-A", 90, 2, "AB"),
         ("DONE1", "PROD-A", None, None, ""),
-        ("FGI", "PROD-A", 30, None, ""),
+        ("FGI", "PROD-A", 30, 1, ""),
     ),
     1302: (
         ("B1", "PROD-A", 120, 2, "A"),
         ("B2", "PROD-A", 90, 2, "AB"),
-        ("FGI", "PROD-A", 40, None, ""),
+        ("FGI", "PROD-A", 40, 1, ""),
     ),
     1303: (
-        ("NC3", "PROD-B", None, 2, "B"),
-        ("PU3", "PROD-B", None, 2, "B"),
+        ("NC3", "PROD-B", 100, 2, "B"),
+        ("PU3", "PROD-B", 100, 2, "B"),
         ("ROOT3", "PROD-B", 100, 2, "B"),
     ),
-    1304: (("PRE4", "PROD-A", 60, None, ""), ("ROOT4", "PROD-A", 100, 2, "")),
+    1304: (("PRE4", "PROD-A", 60, 2, ""), ("ROOT4", "PROD-A", 100, 2, "")),
     1305: (
-        ("CHILD5", "PROD-A", None, None, ""),
-        ("NEXT5", "PROD-A", None, None, ""),
+        ("CHILD5", "PROD-A", 45, 1, ""),
+        ("NEXT5", "PROD-A", 60, 2, ""),
         ("ROOT5", "PROD-A", 90, 3, "A"),
     ),
     1306: (
-        ("MHE6", "MHE", None, None, ("MHE-OP",)),
-        ("PSC6", "PSC", None, 1, ""),
-        ("TST6A", "TST", None, None, ("TST-1",)),
-        ("TST6B", "TST", None, 0, ""),
+        ("MHE6", "MHE", 25, 1, ("MHE-OP",)),
+        ("PSC6", "PSC", 30, 1, ""),
+        ("TST6A", "TST", 35, 1, ("TST-1",)),
+        ("TST6B", "TST", 30, 0, ""),
     ),
 }
 
@@ -108,8 +109,8 @@ def _work(add):
                 CUSTOMER_CODE=customer,
                 PARENT_SOI=_soi(line, parents[code]) if code in parents else None,
                 FIRST_AVAILABLE="2026-10-28T00:00:00" if code == "PRE4" else None,
-                ACT_START="2026-10-26T05:20:00" if code == "ROOT4" else None,
-                ACT_COMP="2026-10-26T05:55:00" if code == "DONE1" else None,
+                ACT_START="2026-10-26T05:00:00" if code == "ROOT4" else None,
+                ACT_COMP="2026-10-26T05:35:00" if code == "DONE1" else None,
                 LOAD_TIMESTAMP=WALL,
                 PLANNING_SYSTEM_NAME="DEMO",
                 IS_REWORK=code in ("NC3", "PU3"),
@@ -125,7 +126,8 @@ def _work(add):
                     PRIMARY_MECHANIC_COUNT=2 if code == "ROOT5" else None,
                     ASSIST_COUNT=1 if code == "ROOT5" else None,
                     TOTAL_LABOR_MINUTES=minutes * crew if minutes and crew else None,
-                    LOAD_TIMESTAMP=WALL,
+                    DURATION_SOURCE="SYNTHETIC_DEMO",
+                    LOAD_TIMESTAMP="2026-10-26T05:35:00",
                 )
             add(
                 "buyoff_plan",
@@ -219,7 +221,7 @@ def _work(add):
         SOI=_soi(1304, "ROOT4"),
         PERFORMED_ELAPSED_MINUTES=40,
         REMAINING_ELAPSED_MINUTES=60,
-        AS_OF_UTC=CUT,
+        AS_OF_UTC="2026-10-26T09:40:00Z",
         EVIDENCE_REF="DEMO-1304-ROOT4",
     )
     add(
@@ -232,6 +234,57 @@ def _work(add):
         TEAM="PROD-A",
         LOAD_TIMESTAMP=WALL,
     )
+
+
+def _duration_history(add):
+    """Completed comparable episodes and the separate P09-10 clock union example."""
+
+    def utc(when):
+        return when.isoformat().replace("+00:00", "Z")
+
+    for kind, hour in (("CI", 12), ("NC", 15), ("PU", 18)):
+        for index, elapsed in enumerate(range(30, 60)):
+            completed = datetime(2026, 9, 25, hour, tzinfo=UTC) + timedelta(days=index)
+            add(
+                "duration_episodes",
+                EPISODE_KEY=f"DEMO-{kind}-{index + 1:02d}",
+                REWORK_CLASS=kind,
+                TEAM="PROD-B",
+                MODEL="9",
+                CREW=2,
+                ELAPSED_MINUTES=f"{elapsed}.000000",
+                PERSON_EFFORT_MINUTES=f"{2 * elapsed}.000000",
+                CYCLE_MINUTES=f"{elapsed + 10}.000000",
+                STATUS="verified_complete",
+                COMPLETED_AT_UTC=utc(completed),
+                SOURCE="SYNTHETIC_DEMO",
+                SOURCE_REVISION="1",
+                OBSERVED_AT_UTC=utc(completed + timedelta(minutes=1)),
+            )
+
+    origin = datetime(2026, 10, 26, 7, 40, tzinfo=UTC)
+    for key, owner, start, end, voided in (
+        ("CLK-1", "P1", 0, 60, False),
+        ("CLK-2", "P2", 10, 20, False),
+        ("CLK-3", "P1", 60, 90, False),
+        ("CLK-4", "P2", 100, 110, False),
+        ("CLK-5", "P1", 90, 100, True),
+    ):
+        add(
+            "clock_observations",
+            SOURCE_EVENT_KEY=key,
+            LINE_NUMBER=1303,
+            NATIVE_SOI="DEMO-1303-UNION",
+            PERSON_KEY=owner,
+            EPISODE_KEY="UNION-DEMO",
+            TEAM="PROD-B",
+            REWORK_CLASS="NC",
+            START_UTC=utc(origin + timedelta(minutes=start)),
+            END_UTC=utc(origin + timedelta(minutes=end)),
+            SOURCE_REVISION="1",
+            IS_VOIDED=voided,
+            OBSERVED_AT_UTC="2026-10-26T09:35:00Z",
+        )
 
 
 def _calendar(add):
@@ -397,6 +450,7 @@ def documents():
         rows[name].append(row)
 
     _work(add)
+    _duration_history(add)
     _calendar(add)
     _workforce(add)
     _active_views(add)

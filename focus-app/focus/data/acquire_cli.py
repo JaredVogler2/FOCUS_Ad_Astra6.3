@@ -58,6 +58,8 @@ def acquire(argv):
     try:
         result = acquire_admit(request, deps)
     except SqlError as exc:
+        if exc.code == "DURATION_SQL_PARITY_DRIFT":
+            return {"status": "error", "code": exc.code, "alert": True, "head_moved": False}
         status = "error"
         if exc.code in {"SQL_UNAVAILABLE", "REPOSITORY_UNAVAILABLE"}:
             status = "unavailable"

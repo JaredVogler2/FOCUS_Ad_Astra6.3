@@ -185,7 +185,7 @@ def test_zero_demand_is_never_clamped_and_records_source_cause(case, cause, expe
     r = _project(
         case,
         phases=(replace(phase, role_demands=(slot,)),),
-        durations={"estimates": {phase.job: estimate}},
+        durations=SimpleNamespace(estimates={phase.job: estimate}, statistics=(), episodes=()),
     )
     demand = _one(r, "RoleDemand", PhaseId=phase.id)
     assert demand["CrewCount"] == 0 and demand["BlockedReason"] == expected

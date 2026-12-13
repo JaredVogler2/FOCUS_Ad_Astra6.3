@@ -66,7 +66,7 @@ class AdmissionContext:
     tz: TimezonePolicy
     cutoff: datetime
     mode: str
-    admission_revision: int = 2
+    admission_revision: int = 3
     scope: ScopeConfig = field(init=False)
     census: Census = field(init=False, repr=False)
     book: DispositionBook = field(init=False, repr=False)
@@ -102,7 +102,7 @@ def register_step(step: AdmissionStep) -> None:
 
 def _build_steps(ctx):
     # Replay early inventories without retroactively adding facts to their snapshots.
-    if ctx.admission_revision not in (1, 2):
+    if type(ctx.admission_revision) is not int or ctx.admission_revision not in (1, 2, 3):
         raise AdmissionError("SNAPSHOT_REBUILD_MISMATCH")
     steps = dict(REGISTERED_STEPS)
     inference = ctx.captures.get("team_inference")
@@ -114,6 +114,10 @@ def _build_steps(ctx):
             from focus.data.qualifications import QualificationsStep
 
             steps.setdefault("qualifications", QualificationsStep())
+        if ctx.admission_revision >= 3 and "qualifications" in steps and "flow_budget" in ctx.captures:
+            from focus.data.durations import DurationsStep
+
+            steps.setdefault("durations", DurationsStep())
         if {"qualifications", "calendars_cs"} <= steps.keys():
             from focus.data.pools import PoolsStep
 
@@ -326,6 +330,14 @@ def _section_documents(sections):
         from focus.data.workforce_wire import qualifications_document
 
         result["qualifications"] = qualifications_document(result["qualifications"])
+    if "durations" in result:
+        from dataclasses import fields
+
+        facts = result["durations"]
+        doc = {f.name: getattr(facts, f.name) for f in fields(facts)}
+        for name in ("flow", "flow_conflicts", "progress"):
+            doc[name] = [(line, soi, value) for (line, soi), value in sorted(doc[name].items())]
+        result["durations"] = doc
     return result
 
 

@@ -191,7 +191,9 @@ def _inputs(repo, run, policy, cfg, tz, variant):
     directory = cfg.app_root / "fixtures/inputs/manufacturing_demo"
     reader = FixtureDatasetReader(clock=FIXTURE_CLOCK)
     for name in _INPUTS:
-        capture = reader.capture(REGISTRY[name], directory, CUT)
+        # Keep the incomplete flow used in the seven historical test roles.
+        source = cfg.app_root / "evidence/08/inputs" if name == "flow_budget" else directory
+        capture = reader.capture(REGISTRY[name], source, CUT)
         assert capture.captured, (name, capture.error_code)
         rows = _abc(capture) if variant == "abc" else capture.rows
         if rows is not capture.rows:

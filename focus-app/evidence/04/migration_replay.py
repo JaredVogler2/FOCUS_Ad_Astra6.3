@@ -12,6 +12,7 @@ from focus.data.source_store import seed_policies
 from focus.migrations import _installer
 
 MANIFEST = "1e4136e76dc9f7c14b7649b3aed2754f6565a344bad31a741f8f9e842d20cd37"
+PATCH = "86f35f7b8583ebd5e723c088b3c7a0530e59ba8339025c68a9ea6adc5365a754"
 REVIEW = ["--installer", "ci", "--confirm-manifest", MANIFEST]
 
 
@@ -25,7 +26,7 @@ def invoke(label, *args, code=None, **fields):
         assert result.returncode == 1 and out.get("code") == code, out
     else:
         assert result.returncode == 0 and out["status"] == "ok", out
-        assert out["manifest_sha256"] == MANIFEST
+        assert out["manifest_sha256"] == (PATCH if label.startswith("v2 ") else MANIFEST)
     for key, val in fields.items():
         assert out[key] == val, key
     print(
@@ -89,7 +90,21 @@ def main():
     with store.transaction() as cursor:
         cursor.execute("SELECT COUNT_BIG(*) FROM " + store.resolve("focus.Policy"))
         assert cursor.fetchone() == (3,)
-    print(json.dumps({"manifest_sha256": MANIFEST, "seeded": 3, "passed": True}))
+    version = ("--version", "2")
+    approved = (*version, "--installer", "ci", "--confirm-manifest", PATCH)
+    invoke("v2 preview", "--plan", *version, "--catalog", "disposable", state="PENDING", changed=False)
+    invoke("v2 wrong approval", "--apply", *approved[:-1], MANIFEST, code="MANIFEST_NOT_CONFIRMED")
+    invoke("v2 install", "--apply", *approved, state="APPLIED", changed=True)
+    invoke("v2 verify", "--verify", *version, state="APPLIED", changed=False)
+    invoke("v2 auto verify", "--verify", state="APPLIED", changed=False)
+    invoke("v2 auto preview", "--plan", "--catalog", "disposable", state="APPLIED", changed=False)
+    invoke("v2 retry", "--apply", *approved, state="APPLIED", changed=False)
+    with store.transaction() as cursor:
+        cursor.execute(f"SELECT Version, ManifestSha, InstallerSubject FROM {ledger} ORDER BY Version")
+        assert cursor.fetchall() == [(1, MANIFEST, "ci"), (2, PATCH, "ci")]
+        cursor.execute("SELECT COUNT_BIG(*) FROM " + store.resolve("focus.Policy"))
+        assert cursor.fetchone() == (3,)
+    print(json.dumps({"manifest_sha256": MANIFEST, "v2": PATCH, "seeded": 3, "passed": True}))
 
 
 if __name__ == "__main__":

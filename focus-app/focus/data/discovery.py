@@ -240,12 +240,13 @@ _NAMES = """SELECT s.name, o.name, o.type FROM sys.objects o
 def collision_check(conn, allowlist: SqlCatalog) -> list[Finding]:
     """Detect occupied names and changed FOCUS definitions against the approved baseline."""
     from focus import migrations
+    from focus.duration_migration import duration_update
 
     if allowlist.placement != "schemas":
         # The reviewed module definitions and constraint names are schema-qualified.
         raise SqlError("UNVERIFIED_PLACEMENT")
     root = allowlist.app_root
-    expected = migrations._reference(root, migrations.build_baseline(root))
+    _, expected = duration_update(root, migrations.build_baseline(root))
     with _cursor(conn) as cur:
         actual = schema_diff.capture(cur)
         cur.execute(_NAMES)
