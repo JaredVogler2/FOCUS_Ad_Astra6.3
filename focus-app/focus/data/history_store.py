@@ -232,7 +232,7 @@ def _events(obs: DeliveryObservation) -> list[dict]:
 def _projection(e: Evaluation, shift: TeamShift, now: datetime) -> tuple[dict, list]:
     if e.kind != "GOAL":
         raise SqlError("ROW_FOR_AGGREGATE", 51808)
-    if (e.goal_id is None) != (shift.plan_of_record_id is None):
+    if e.goal_id is not None and shift.plan_of_record_id is None:
         raise SqlError("ROW_EVALUATION_MISMATCH", 51810)
     row = strict_loads(canonical_bytes(shift))
     jobs = row.pop("jobs")
@@ -748,7 +748,10 @@ class History:
         now: datetime,
         shift: TeamShift | None = None,
     ) -> AppendResult:
+        from focus.data.performance_store import write_names
+
         e = evaluation
+        names = evidence.get("job_names") if isinstance(evidence, dict) and e.kind == "GOAL" else None
         if type(expected_version) is not int or not 0 <= expected_version < 2**63 - 1:
             raise SqlError("INVALID_INTEGER")
         ev = encode_payload(evidence)
@@ -806,7 +809,10 @@ class History:
                     canonical_bytes(jobs).decode() if jobs is not None else None,
                 )
                 cur.execute(f"EXEC {proc} {_params(args)}", args)
-                return AppendResult(*cur.fetchone())
+                result = AppendResult(*cur.fetchone())
+                if result.appended:
+                    write_names(store, cur, e.scope_key, names, e.knowledge_time_utc)
+                return result
         self._check_references(e, shift)
         with store.transaction("history:" + e.scope_key) as doc:
             heads = doc.setdefault("evaluation_heads", {})
@@ -840,6 +846,7 @@ class History:
                 "created": _stamp(now),
             }
             outcome, count = _write_row(doc, row, jobs) if row is not None else (None, 0)
+            write_names(store, doc, e.scope_key, names, e.knowledge_time_utc)
             heads[e.series_key] = [version + 1, e.evaluation_id]
             return AppendResult(True, e.evaluation_id, version + 1, outcome, count)
 
@@ -853,6 +860,14 @@ class History:
             if cur.fetchone() != (e.policy_status, e.policy_sha, e.policy_id.removeprefix("POL-")):
                 raise SqlError("EVALUATION_POLICY_MISMATCH")
             if e.goal_id is None:
+                if shift and shift.plan_of_record_id:
+                    cur.execute(
+                        f"SELECT ScopeKey FROM {name('focus.PlanHeadHistory')} "
+                        "WHERE PlanId=%s AND Purpose='EXECUTABLE' AND ScopeKey=%s",
+                        (shift.plan_of_record_id, e.scope_key),
+                    )
+                    if cur.fetchone() != (e.scope_key,):
+                        raise SqlError("ROW_EVALUATION_MISMATCH", 51810)
                 return
             cur.execute(
                 f"SELECT Team,ShiftId,PlanId FROM {name('focus.FrozenGoal')} WHERE ScopeKey=%s AND GoalId=%s "
@@ -869,9 +884,21 @@ class History:
                 or policy_hashes(policy) != (e.policy_sha, e.policy_id.removeprefix("POL-"))
             ):
                 raise SqlError("EVALUATION_POLICY_MISMATCH")
+            publication = self.store.get("publication:" + e.scope_key)
             if e.goal_id is None:
+                if (
+                    shift
+                    and shift.plan_of_record_id
+                    and not any(
+                        h["plan_id"] == shift.plan_of_record_id
+                        for h in publication.get("history", {}).get("EXECUTABLE", ())
+                    )
+                ):
+                    raise SqlError("ROW_EVALUATION_MISMATCH", 51810)
                 return
-            g = self.store.get("publication:" + e.scope_key).get("goals", {}).get(e.goal_id)
+            g = publication.get("goals", {}).get(e.goal_id)
+            if g is None:
+                g = self.store.get("observations:" + e.scope_key).get("empty_goals", {}).get(e.goal_id)
             goal = (g["team"], g["shift_id"], g["plan_id"]) if g else None
         if (
             not goal

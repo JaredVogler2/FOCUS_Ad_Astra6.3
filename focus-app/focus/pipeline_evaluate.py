@@ -80,8 +80,48 @@ def evaluate_step(services: Services, request: PipelineRequest, collection: dict
         or canonical_bytes(_collection(run)) != canonical_bytes(collection)
     ):
         raise SqlError("OBSERVATION_RECEIPT_MISMATCH")
-    # This summary is the feed check only. Stage 22 evaluates a separate
-    # deadline per team and cannot use this count as team or grade evidence.
+    # With no closed goals, report disconnected feeds independently. A missing
+    # feed is never a missed job or a fabricated team result.
+    from focus.performance.evaluation import evaluate_cut
+
+    with _repository(services):
+        saved, unassigned = evaluate_cut(services, request.cutoff, run=run)
+    if saved:
+        from datetime import timedelta
+
+        from focus.calendar import parse_shift_id
+        from focus.performance import diagnostics, history
+
+        unknown = [s.evaluation for s in saved if s.evaluation.status == "unknown"]
+        # Consecutive production shifts only. Do not carry a historical alarm
+        # into a new pair or silently bridge a missing shift.
+        current = max(parse_shift_id(s.evaluation.shift_id)[1:] for s in saved)
+        day, number = current
+        prior = (day, number - 1) if number > 1 else (day - timedelta(days=1), 3)
+        with _repository(services):
+            pair = diagnostics.pooled_diagnostics(
+                (
+                    r
+                    for r in history.iter_rows(services, prior[0], day)
+                    if (r.shift.production_day, r.shift.shift_number) in (current, prior)
+                ),
+                fleet=True,
+            )["executability"]
+
+        return {
+            "observation_run_id": run.id,
+            "status": "UNKNOWN" if unknown or unassigned else "COMPLETED",
+            "scoring": "TEAM_SHIFT",
+            "plan_quality_alarm": pair.plan_quality_alarm if pair else None,
+            "evaluated": len(saved),
+            "appended": sum(s.appended for s in saved),
+            "unchanged": sum(not s.appended for s in saved),
+            "unknown": len(unknown),
+            "unknown_unit": "team_shifts",
+            "unassigned_completions": unassigned,
+            "reasons": dict(Counter(r for e in unknown for r in e.status_reasons)),
+            "results": dict(Counter(s.evaluation.status for s in saved)),
+        }
     failures = Counter(
         item.status
         if not item.complete or item.status not in ("ROWS", "CERTIFIED_EMPTY")
@@ -98,7 +138,8 @@ def evaluate_step(services: Services, request: PipelineRequest, collection: dict
     return {
         "observation_run_id": run.id,
         "status": "UNKNOWN",
-        "scoring": "NOT_INSTALLED",
+        "scoring": "NO_CLOSED_GOALS",
+        "unassigned_completions": unassigned,
         "evaluated": 0,
         "appended": 0,
         "unchanged": 0,

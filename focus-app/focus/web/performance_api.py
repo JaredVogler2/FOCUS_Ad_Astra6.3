@@ -1,0 +1,221 @@
+"""Stage 22 data for the four performance reads (reference 11 §7.6).
+
+The caller supplies its server-resolved team Scope separately from the request
+parameters. HTTP grants, transport envelopes and routing belong to stage 26.
+"""
+
+import re
+from collections.abc import Mapping
+from dataclasses import fields, is_dataclass
+from fractions import Fraction
+from functools import wraps
+
+from focus.calendar import parse_shift_id
+from focus.performance import history, rollup, score
+from focus.performance.diagnostics import pooled_diagnostics
+from focus.web.envelope import ApiError
+from focus.web.security import Scope
+
+
+def _read(fn):
+    @wraps(fn)
+    def read(services, scope, *args, **params):
+        if not isinstance(scope, Scope) or not (scope.all_teams or scope.teams):
+            raise ApiError("OUT_OF_SCOPE", "A team scope is required.", 403)
+        try:
+            return fn(services, scope, *args, **params)
+        except rollup.RollupError as error:
+            if error.code == "OUT_OF_SCOPE":
+                raise ApiError(error.code, "Group outside your scope.", 403) from None
+            raise ApiError(error.code, "Check the performance filters.", 400) from None
+
+    return read
+
+
+def _display(value):
+    if isinstance(value, Fraction):
+        return {"exact": str(value), "display": score.round_half_up(value, 4)}
+    if is_dataclass(value):
+        return {field.name: _display(getattr(value, field.name)) for field in fields(value)}
+    if isinstance(value, Mapping):
+        return {k: _display(v) for k, v in value.items()}
+    return value
+
+
+def _diagnostics(rows, scope):
+    # A claim's origin may be outside the caller's team scope. Keep the totals
+    # intact without naming other teams in a single team's diagnostics.
+    result = {}
+    for key, record in rows.items():
+        if record is None:
+            result[key] = None
+            continue
+        data = {}
+        for field in fields(record):
+            value = getattr(record, field.name)
+            if (
+                field.name in ("loss_by_causing_team", "excused_share_by_causing_team")
+                and not scope.all_teams
+            ):
+                allowed = {}
+                for team, amount in value.items():
+                    label = team if team in scope.teams or team == "UNATTRIBUTED" else "OUT_OF_SCOPE"
+                    allowed[label] = allowed.get(label, Fraction()) + amount
+                value = allowed
+            data[field.name] = _display(value)
+        result[key] = data
+    return result
+
+
+def _details(services, row):
+    data = None if row.details_expired else history.evidence(services, row.evaluation)
+    if data is None:
+        return {"units": None, "offplan": None, "oos": None, "details": "DETAILS_EXPIRED"}
+    # Older evidence can predate the three detailed feeds. Preserve the
+    # canonical result without presenting a missing list as an empty one.
+    if (
+        not isinstance(data.get("shift"), dict)
+        or not isinstance(data["shift"].get("jobs"), list)
+        or not all(isinstance(data.get(key), list) for key in ("unit_facts", "offplan", "oos"))
+    ):
+        return {"units": None, "offplan": None, "oos": None, "details": "DETAILS_UNAVAILABLE"}
+    verified = {
+        f["unit_id"]: f["effective_at"]
+        for f in data["unit_facts"]
+        if f["status"] in ("EARNED", "DONE_BEFORE_SHIFT")
+    }
+    units = [
+        {
+            "unit_id": j["unit_id"],
+            "job": j["job_id"] or j["soi"],
+            "origin": j["origin"],
+            "minutes": j["minutes"],
+            "outcome": j["outcome"],
+            "causes": j["causes"].split(",") if j["causes"] else [],
+            "verified_at": verified.get(j["unit_id"]),
+        }
+        for j in data["shift"]["jobs"]
+        if j["unit_id"] is not None
+    ]
+    return {"units": units, "offplan": data["offplan"], "oos": data["oos"]}
+
+
+@_read
+def get_performance(services, scope, *, shift_id, team=None):
+    team = rollup.require_team(services, scope, team)
+    if not isinstance(shift_id, str) or not re.fullmatch(
+        r"[A-Za-z0-9._-]{1,32}:[0-9]{4}-[0-9]{2}-[0-9]{2}:S[1-3]", shift_id
+    ):
+        raise ApiError("INVALID_PARAMETER", "Invalid shift.", 400)
+    try:
+        site, day, _ = parse_shift_id(shift_id)
+    except ValueError:
+        raise ApiError("INVALID_PARAMETER", "Invalid shift.", 400) from None
+    if site != services.settings.site:
+        raise ApiError("NOT_FOUND", "Resource not found.", 404)
+    rows = history.rows(services, day, day, teams=(team,), shift_id=shift_id)
+    if not rows:
+        raise ApiError("NOT_FOUND", "Resource not found.", 404)
+    (row,) = rows
+    e = row.evaluation
+    result = rollup.result_data(e)
+    goal = {
+        "goal_id": e.goal_id,
+        "team": team,
+        **result,
+        "attainment_a": result["components"]["attainment_a"],
+        "adherence_h": result["components"]["adherence_h"],
+        **_details(services, row),
+    }
+    return {
+        "shift_id": shift_id,
+        "team": team,
+        "goals": [goal],
+        "pooled": result,
+        "diagnostics": _diagnostics(pooled_diagnostics(rows), scope),
+        "policy": {"policy_id": e.policy_id, "status": e.policy_status},
+    }
+
+
+@_read
+def get_performance_history(services, scope, *, team=None):
+    team = rollup.require_team(services, scope, team)
+    series = []
+    for revision in history.revisions(services, team):
+        e = revision.evaluation
+        series.append(
+            {"shift_id": e.shift_id, "score": e.score, "status": e.status, "revision": e.revision}
+        )
+    return {"series": series}
+
+
+def _params(params):
+    if params.keys() - {"from", "to"}:
+        raise ApiError("INVALID_PARAMETER", "Unknown performance filter.", 400)
+    return params.get("from"), params.get("to")
+
+
+@_read
+def get_performance_rollup(
+    services,
+    scope,
+    *,
+    level="business_unit",
+    node=None,
+    period="day",
+    date=None,
+    shift=None,
+    by="none",
+    target=None,
+    **params,
+):
+    first, last = _params(params)
+    result = rollup.rollup(
+        level,
+        node,
+        period,
+        first,
+        last,
+        scope,
+        services=services,
+        date=date,
+        shift=shift,
+        by=by,
+        target=target,
+    )
+    result["diagnostics"] = _diagnostics(result["diagnostics"], scope)
+    return result
+
+
+@_read
+def get_performance_jobs(
+    services,
+    scope,
+    *,
+    level="business_unit",
+    node=None,
+    period="day",
+    date=None,
+    shift=None,
+    group="job",
+    outcome="all",
+    limit=50,
+    **params,
+):
+    first, last = _params(params)
+    if isinstance(limit, str) and re.fullmatch("[0-9]{1,3}", limit):
+        limit = int(limit)
+    return rollup.performance_jobs(
+        level,
+        node,
+        period,
+        first,
+        last,
+        scope,
+        services=services,
+        date=date,
+        shift=shift,
+        group=group,
+        outcome=outcome,
+        limit=limit,
+    )

@@ -1,0 +1,133 @@
+{
+  "synthetic": true,
+  "aircraft": 6,
+  "policy": "DEMONSTRATION",
+  "attainment_percent": 80,
+  "adherence_percent": 20,
+  "sequence_percent": 10,
+  "cohorts": [
+    {
+      "day": "2026-10-26",
+      "shift": 1,
+      "teams": [
+        {
+          "team": "PROD-A",
+          "revision": 1,
+          "stand_in": false,
+          "as_of": "2026-10-26T20:00:00Z",
+          "status": "demonstration",
+          "score": "49.0",
+          "reasons": [
+            "NO_REASON_ON_RECORD"
+          ],
+          "b0": 550,
+          "b": 730,
+          "e": 240,
+          "d": 490,
+          "cp": 240,
+          "u": 0,
+          "uc": 0,
+          "o": 0,
+          "units": 5,
+          "credited_units": 1,
+          "pending_claims": 1,
+          "causes": {
+            "LATE_PART": 1,
+            "SKILL_SHORTAGE": 1
+          },
+          "added": 180,
+          "missed": 250,
+          "pending": 0,
+          "unknown": 0,
+          "unexplained": 250
+        },
+        {
+          "team": "PROD-B",
+          "revision": 1,
+          "stand_in": false,
+          "as_of": "2026-10-26T20:00:00Z",
+          "status": "unknown",
+          "score": null,
+          "reasons": [
+            "NO_REASON_ON_RECORD",
+            "OOS_CLASSIFICATION_UNKNOWN"
+          ],
+          "b0": 408,
+          "b": 408,
+          "e": 0,
+          "d": 408,
+          "cp": 2,
+          "u": 0,
+          "uc": 0,
+          "o": null,
+          "units": 6,
+          "credited_units": 1,
+          "pending_claims": 2,
+          "causes": {
+            "CROSS_TEAM_PREDECESSOR": 2,
+            "SAME_TEAM_PREDECESSOR": 2
+          },
+          "added": 0,
+          "missed": 406,
+          "pending": 0,
+          "unknown": 0,
+          "unexplained": 208
+        },
+        {
+          "team": "QA",
+          "revision": 1,
+          "stand_in": false,
+          "as_of": "2026-10-26T20:00:00Z",
+          "status": "demonstration",
+          "score": "0.0",
+          "reasons": [],
+          "b0": 110,
+          "b": 110,
+          "e": 0,
+          "d": 110,
+          "cp": 0,
+          "u": 0,
+          "uc": 0,
+          "o": 0,
+          "units": 6,
+          "credited_units": 0,
+          "pending_claims": 3,
+          "causes": {
+            "CROSS_TEAM_PREDECESSOR": 3
+          },
+          "added": 0,
+          "missed": 110,
+          "pending": 0,
+          "unknown": 0,
+          "unexplained": 0
+        }
+      ],
+      "unscored": 1,
+      "result": {
+        "status": "unknown",
+        "score": null,
+        "reasons": [
+          "COMPONENT_UNKNOWN",
+          "OOS_CLASSIFICATION_UNKNOWN",
+          "SHIFTS_NOT_SCORED"
+        ],
+        "b0": 1068,
+        "b": 1248,
+        "e": 240,
+        "d": 1008,
+        "cp": 242,
+        "u": 0,
+        "uc": 0,
+        "o": null,
+        "added": 180,
+        "missed": 766,
+        "pending": 0,
+        "unknown": 0,
+        "unexplained": 458,
+        "pending_claims": 6,
+        "units": 17,
+        "credited_units": 2
+      }
+    }
+  ]
+}

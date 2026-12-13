@@ -355,6 +355,31 @@ class Observations:
         row = self._read(scope, run_id)
         return row[1] if row else None
 
+    def latest_at(self, scope: str, as_of: datetime) -> ObservationRun | None:
+        """Read a committed receipt. A later head cannot grade an earlier shift replay."""
+        instant = _stamp(as_of)
+        if isinstance(self.store, SqlStore):
+            table = self.store.resolve("focus.ObservationRun")
+            with self.store.transaction() as cur:
+                cur.execute(
+                    f"SELECT TOP (1) ObservationRunId FROM {table} WHERE ScopeKey=%s "
+                    "AND CONVERT(varbinary(256), ScopeKey)=%s AND AsOfUtc<=%s "
+                    "ORDER BY AsOfUtc DESC,ObservationRunId DESC",
+                    (scope, bytearray(scope.encode("utf-16le")), instant),
+                )
+                row = cur.fetchone()
+            key = row[0] if row else None
+        else:
+            runs = self.store.get("observations:" + scope).get("runs", {})
+            _, key = max(
+                ((r["as_of"], k) for k, r in runs.items() if r["as_of"] <= instant),
+                default=(None, None),
+            )
+        run = self.read_run(scope, key) if key else None
+        if run and run.as_of > as_of:
+            raise SqlError("OBSERVATION_RUN_MISMATCH")
+        return run
+
     def append_events(self, scope: str, events: Mapping[str, LifecycleEvent]) -> EventBatch:
         _text(scope, 128)
         rows = [_event_row(scope, key, event) for key, event in events.items()]

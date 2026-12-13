@@ -1,0 +1,938 @@
+{
+  "aircraft": 6,
+  "building": {
+    "attribution_notes": [
+      {
+        "note": "NO_SUPERINTENDENT",
+        "superintendent": "UNASSIGNED",
+        "team": "PROD-A",
+        "team_shifts": 1
+      },
+      {
+        "note": "NO_SUPERINTENDENT",
+        "superintendent": "UNASSIGNED",
+        "team": "PROD-B",
+        "team_shifts": 1
+      },
+      {
+        "note": "NO_SUPERINTENDENT",
+        "superintendent": "UNASSIGNED",
+        "team": "QA",
+        "team_shifts": 1
+      }
+    ],
+    "children": [
+      {
+        "level": "superintendent",
+        "node": "UNASSIGNED",
+        "official": {
+          "components": {
+            "adherence_h": null,
+            "attainment_a": null,
+            "b": {
+              "den": 1,
+              "num": 1248
+            },
+            "b0": {
+              "den": 1,
+              "num": 1068
+            },
+            "base": null,
+            "cp": {
+              "den": 1,
+              "num": 242
+            },
+            "d": {
+              "den": 1,
+              "num": 1008
+            },
+            "e": {
+              "den": 1,
+              "num": 240
+            },
+            "final": null,
+            "o": null,
+            "oos_affected": null,
+            "u": {
+              "den": 1,
+              "num": 0
+            },
+            "uc": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          "grade": null,
+          "reasons": [
+            "OOS_CLASSIFICATION_UNKNOWN",
+            "SHIFTS_NOT_SCORED: 1 of 3",
+            "COMPONENT_UNKNOWN"
+          ],
+          "score": null,
+          "status": "unknown"
+        },
+        "partial": {
+          "components": {
+            "adherence_h": {
+              "den": 5,
+              "num": 2
+            },
+            "attainment_a": {
+              "den": 5,
+              "num": 2
+            },
+            "b": {
+              "den": 1,
+              "num": 840
+            },
+            "b0": {
+              "den": 1,
+              "num": 660
+            },
+            "base": {
+              "den": 1,
+              "num": 40
+            },
+            "cp": {
+              "den": 1,
+              "num": 240
+            },
+            "d": {
+              "den": 1,
+              "num": 600
+            },
+            "e": {
+              "den": 1,
+              "num": 240
+            },
+            "final": {
+              "den": 1,
+              "num": 40
+            },
+            "o": {
+              "den": 1,
+              "num": 0
+            },
+            "oos_affected": {
+              "den": 1,
+              "num": 0
+            },
+            "u": {
+              "den": 1,
+              "num": 0
+            },
+            "uc": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          "grade": "F",
+          "label": "PARTIAL",
+          "missing": 1,
+          "reasons": [],
+          "score": "40.0",
+          "scored": 2,
+          "status": "demonstration"
+        },
+        "team_shifts": 3,
+        "unscored": 1
+      }
+    ],
+    "choices": [
+      "SITE=DEMO;PROGRAM=787"
+    ],
+    "diagnostics": {
+      "executability": {
+        "B": {
+          "display": "1248.0000",
+          "exact": "1248"
+        },
+        "Cp": {
+          "display": "242.0000",
+          "exact": "242"
+        },
+        "D": {
+          "display": "1008.0000",
+          "exact": "1008"
+        },
+        "E": {
+          "display": "240.0000",
+          "exact": "240"
+        },
+        "adherence_pooled": {
+          "display": "0.2401",
+          "exact": "121/504"
+        },
+        "done_before_shift": {
+          "display": "0.0000",
+          "exact": "0"
+        },
+        "done_before_shift_share": {
+          "display": "0.0000",
+          "exact": "0"
+        },
+        "excused_share": {
+          "display": "0.1923",
+          "exact": "5/26"
+        },
+        "excused_share_by_cause": {
+          "LATE_PART": {
+            "display": "0.1923",
+            "exact": "5/26"
+          }
+        },
+        "excused_share_by_causing_team": {
+          "UNATTRIBUTED": {
+            "display": "0.1923",
+            "exact": "5/26"
+          }
+        },
+        "loss_by_cause": {
+          "LATE_PART": {
+            "display": "240.0000",
+            "exact": "240"
+          }
+        },
+        "loss_by_causing_team": {
+          "UNATTRIBUTED": {
+            "display": "240.0000",
+            "exact": "240"
+          }
+        },
+        "plan_quality_alarm": false,
+        "repeat_miss_jobs": null,
+        "unexcused_shortfall_share": {
+          "display": "0.7599",
+          "exact": "383/504"
+        }
+      },
+      "swap": {
+        "D": {
+          "display": "1008.0000",
+          "exact": "1008"
+        },
+        "D_MUST": {
+          "display": "453.0000",
+          "exact": "453"
+        },
+        "Uc": {
+          "display": "0.0000",
+          "exact": "0"
+        },
+        "flags": [],
+        "flags_by_team": {},
+        "missed_no_reason": {
+          "display": "458.0000",
+          "exact": "458"
+        },
+        "missed_no_reason_MUST": {
+          "display": "208.0000",
+          "exact": "208"
+        },
+        "missed_unexcused": {
+          "display": "766.0000",
+          "exact": "766"
+        },
+        "possible_swap": {
+          "display": "0.0000",
+          "exact": "0"
+        },
+        "possible_swap_MUST": {
+          "display": "0.0000",
+          "exact": "0"
+        },
+        "swap_share_of_MUST": {
+          "display": "0.0000",
+          "exact": "0"
+        },
+        "swap_share_of_expected": {
+          "display": "0.0000",
+          "exact": "0"
+        },
+        "swap_share_of_unplanned": null
+      }
+    },
+    "level": "business_unit",
+    "node": "SITE=DEMO;PROGRAM=787",
+    "official": {
+      "components": {
+        "adherence_h": null,
+        "attainment_a": null,
+        "b": {
+          "den": 1,
+          "num": 1248
+        },
+        "b0": {
+          "den": 1,
+          "num": 1068
+        },
+        "base": null,
+        "cp": {
+          "den": 1,
+          "num": 242
+        },
+        "d": {
+          "den": 1,
+          "num": 1008
+        },
+        "e": {
+          "den": 1,
+          "num": 240
+        },
+        "final": null,
+        "o": null,
+        "oos_affected": null,
+        "u": {
+          "den": 1,
+          "num": 0
+        },
+        "uc": {
+          "den": 1,
+          "num": 0
+        }
+      },
+      "grade": null,
+      "reasons": [
+        "OOS_CLASSIFICATION_UNKNOWN",
+        "SHIFTS_NOT_SCORED: 1 of 3",
+        "COMPONENT_UNKNOWN"
+      ],
+      "score": null,
+      "status": "unknown"
+    },
+    "partial": {
+      "components": {
+        "adherence_h": {
+          "den": 5,
+          "num": 2
+        },
+        "attainment_a": {
+          "den": 5,
+          "num": 2
+        },
+        "b": {
+          "den": 1,
+          "num": 840
+        },
+        "b0": {
+          "den": 1,
+          "num": 660
+        },
+        "base": {
+          "den": 1,
+          "num": 40
+        },
+        "cp": {
+          "den": 1,
+          "num": 240
+        },
+        "d": {
+          "den": 1,
+          "num": 600
+        },
+        "e": {
+          "den": 1,
+          "num": 240
+        },
+        "final": {
+          "den": 1,
+          "num": 40
+        },
+        "o": {
+          "den": 1,
+          "num": 0
+        },
+        "oos_affected": {
+          "den": 1,
+          "num": 0
+        },
+        "u": {
+          "den": 1,
+          "num": 0
+        },
+        "uc": {
+          "den": 1,
+          "num": 0
+        }
+      },
+      "grade": "F",
+      "label": "PARTIAL",
+      "missing": 1,
+      "reasons": [],
+      "score": "40.0",
+      "scored": 2,
+      "status": "demonstration"
+    },
+    "period": {
+      "end": "2026-10-27",
+      "kind": "custom",
+      "start": "2026-10-26"
+    },
+    "series": [],
+    "spread": {
+      "at_or_above_target": 0,
+      "grades": {
+        "F": 2
+      },
+      "highest": "49.0",
+      "lowest": "0.0",
+      "range": "49.0",
+      "teams": [
+        {
+          "components": {
+            "adherence_h": {
+              "den": 49,
+              "num": 24
+            },
+            "attainment_a": {
+              "den": 49,
+              "num": 24
+            },
+            "b": {
+              "den": 1,
+              "num": 730
+            },
+            "b0": {
+              "den": 1,
+              "num": 550
+            },
+            "base": {
+              "den": 49,
+              "num": 2400
+            },
+            "cp": {
+              "den": 1,
+              "num": 240
+            },
+            "d": {
+              "den": 1,
+              "num": 490
+            },
+            "e": {
+              "den": 1,
+              "num": 240
+            },
+            "final": {
+              "den": 49,
+              "num": 2400
+            },
+            "o": {
+              "den": 1,
+              "num": 0
+            },
+            "oos_affected": {
+              "den": 1,
+              "num": 0
+            },
+            "u": {
+              "den": 1,
+              "num": 0
+            },
+            "uc": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          "grade": "F",
+          "reasons": [],
+          "score": "49.0",
+          "status": "demonstration",
+          "team": "PROD-A"
+        },
+        {
+          "components": {
+            "adherence_h": null,
+            "attainment_a": null,
+            "b": {
+              "den": 1,
+              "num": 408
+            },
+            "b0": {
+              "den": 1,
+              "num": 408
+            },
+            "base": null,
+            "cp": {
+              "den": 1,
+              "num": 2
+            },
+            "d": {
+              "den": 1,
+              "num": 408
+            },
+            "e": {
+              "den": 1,
+              "num": 0
+            },
+            "final": null,
+            "o": null,
+            "oos_affected": null,
+            "u": {
+              "den": 1,
+              "num": 0
+            },
+            "uc": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          "grade": null,
+          "reasons": [
+            "OOS_CLASSIFICATION_UNKNOWN",
+            "SHIFTS_NOT_SCORED: 1 of 1",
+            "COMPONENT_UNKNOWN"
+          ],
+          "score": null,
+          "status": "unknown",
+          "team": "PROD-B"
+        },
+        {
+          "components": {
+            "adherence_h": {
+              "den": 1,
+              "num": 0
+            },
+            "attainment_a": {
+              "den": 1,
+              "num": 0
+            },
+            "b": {
+              "den": 1,
+              "num": 110
+            },
+            "b0": {
+              "den": 1,
+              "num": 110
+            },
+            "base": {
+              "den": 1,
+              "num": 0
+            },
+            "cp": {
+              "den": 1,
+              "num": 0
+            },
+            "d": {
+              "den": 1,
+              "num": 110
+            },
+            "e": {
+              "den": 1,
+              "num": 0
+            },
+            "final": {
+              "den": 1,
+              "num": 0
+            },
+            "o": {
+              "den": 1,
+              "num": 0
+            },
+            "oos_affected": {
+              "den": 1,
+              "num": 0
+            },
+            "u": {
+              "den": 1,
+              "num": 0
+            },
+            "uc": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          "grade": "F",
+          "reasons": [],
+          "score": "0.0",
+          "status": "demonstration",
+          "team": "QA"
+        }
+      ]
+    },
+    "team_shifts": 3,
+    "unscored": 1
+  },
+  "frozen": {
+    "components": {
+      "B": {
+        "den": 1,
+        "num": 1248
+      },
+      "B0": {
+        "den": 1,
+        "num": 1068
+      },
+      "Cp": {
+        "den": 1,
+        "num": 242
+      },
+      "D": {
+        "den": 1,
+        "num": 1008
+      },
+      "E": {
+        "den": 1,
+        "num": 240
+      },
+      "O": null,
+      "U": {
+        "den": 1,
+        "num": 0
+      },
+      "Uc": {
+        "den": 1,
+        "num": 0
+      },
+      "oos_affected": null,
+      "reasons": [
+        "OOS_CLASSIFICATION_UNKNOWN"
+      ]
+    },
+    "cutoff_utc": "2026-10-26T18:30:00Z",
+    "evaluation_id": "EVL-0541bdae4ba5654849053387375c9ff178597b6698e4fe02e25f64f7628f0504",
+    "evidence_sha": "bd4d19ca1db06728db9e47afd8096e0d53eecb447d9168a83b524d2a1bd24120",
+    "goal_id": null,
+    "goal_set_sha": "94d8c76dda2c5b67cbd85765accadd05a23248a1f1855522596d5ef1acabc62c",
+    "grade": null,
+    "kind": "AGGREGATE",
+    "knowledge_time_utc": "2026-10-26T20:00:00Z",
+    "label": "DEMONSTRATION \u2014 not an approved labor grade",
+    "policy_id": "POL-0b93e7fa23f05a12534e5b3842e8d21719620c9652b2857dad4fbefb5a556aa1",
+    "policy_sha": "1b2ce888928370c11f77ff38d0bd8b8dec687a4612db2be098ab265707b85789",
+    "policy_status": "DEMONSTRATION",
+    "result": null,
+    "revision": 1,
+    "scope_key": "SITE=DEMO;PROGRAM=787",
+    "score": null,
+    "series_key": "AGG:business_unit:SITE=DEMO;PROGRAM=787:custom:2026-10-26:2026-10-27",
+    "shift_id": null,
+    "status": "unknown",
+    "status_reasons": [
+      "OOS_CLASSIFICATION_UNKNOWN",
+      "SHIFTS_NOT_SCORED: 1 of 3",
+      "COMPONENT_UNKNOWN"
+    ],
+    "supersedes": null,
+    "team": null
+  },
+  "ledger": {
+    "command": "performance-ledger",
+    "details_expired": 0,
+    "inserted": 0,
+    "jobs_inserted": 0,
+    "reviewed": 3,
+    "schema_version": 1,
+    "scope": "SITE=DEMO;PROGRAM=787",
+    "stale_skipped": 0,
+    "status": "ok",
+    "unchanged": 3,
+    "updated": 0
+  },
+  "one_team_building_access": "OUT_OF_SCOPE",
+  "original": {
+    "as_of": "2026-10-26T20:00:00Z",
+    "command": "plan-of-record",
+    "finalized_at_utc": "2026-10-26T10:00:00Z",
+    "frozen_units": 4,
+    "goal_id": "GOAL-978352b5002492d3c9957fa23422d8e839ba3482ccfc29f0fdcd61cc36250815",
+    "original_spm": {
+      "den": 1,
+      "num": 550
+    },
+    "plan_id": "PLN-eca1c853a6b83c45310ca973a0f3da087d38960fc42cf3e4c16c2e3a891f309e",
+    "reason": null,
+    "schema_version": 1,
+    "scope": "SITE=DEMO;PROGRAM=787",
+    "shift_id": "DEMO:2026-10-26:S1",
+    "stand_in": false,
+    "status": "ok",
+    "team": "PROD-A"
+  },
+  "pipeline": {
+    "appended": 3,
+    "evaluated": 3,
+    "observation_run_id": "OBR-1b38bbb24814b75bd50b6002fda1f79be123f1421bc9021b5cdc2b5a8298094f",
+    "plan_quality_alarm": false,
+    "reasons": {
+      "CLAIMS_PENDING_REVIEW: 2": 1,
+      "NO_REASON_ON_RECORD": 1,
+      "OOS_CLASSIFICATION_UNKNOWN": 1
+    },
+    "results": {
+      "demonstration": 2,
+      "unknown": 1
+    },
+    "scoring": "TEAM_SHIFT",
+    "status": "UNKNOWN",
+    "unassigned_completions": 0,
+    "unchanged": 0,
+    "unknown": 1,
+    "unknown_unit": "team_shifts"
+  },
+  "production_shift": "DEMO:2026-10-26:S1",
+  "repeat": {
+    "appended": 0,
+    "as_of": "2026-10-26T20:00:00Z",
+    "command": "evaluate",
+    "evaluated": 3,
+    "evaluations": [
+      {
+        "components": {
+          "B": {
+            "den": 1,
+            "num": 730
+          },
+          "B0": {
+            "den": 1,
+            "num": 550
+          },
+          "Cp": {
+            "den": 1,
+            "num": 240
+          },
+          "D": {
+            "den": 1,
+            "num": 490
+          },
+          "E": {
+            "den": 1,
+            "num": 240
+          },
+          "O": {
+            "den": 1,
+            "num": 0
+          },
+          "U": {
+            "den": 1,
+            "num": 0
+          },
+          "Uc": {
+            "den": 1,
+            "num": 0
+          },
+          "oos_affected": {
+            "den": 1,
+            "num": 0
+          },
+          "reasons": []
+        },
+        "cutoff_utc": "2026-10-26T18:30:00Z",
+        "evaluation_id": "EVL-1815f440f56e0d9292ad4e496643e5895021ff089616f0b7430bbf89922c9b34",
+        "evidence_sha": "c8313f9a5669db33e8c9bb528bfcd7428227fbadd028dd0910a97394ac299c79",
+        "goal_id": "GOAL-978352b5002492d3c9957fa23422d8e839ba3482ccfc29f0fdcd61cc36250815",
+        "goal_set_sha": "7617dded16928295c1830d4e25fde1bcd752e4fb453b0e5d6e2d953233d5ba07",
+        "grade": "F",
+        "kind": "GOAL",
+        "knowledge_time_utc": "2026-10-26T20:00:00Z",
+        "label": "DEMONSTRATION \u2014 not an approved labor grade",
+        "policy_id": "POL-0b93e7fa23f05a12534e5b3842e8d21719620c9652b2857dad4fbefb5a556aa1",
+        "policy_sha": "1b2ce888928370c11f77ff38d0bd8b8dec687a4612db2be098ab265707b85789",
+        "policy_status": "DEMONSTRATION",
+        "result": {
+          "A": {
+            "den": 49,
+            "num": 24
+          },
+          "H": {
+            "den": 49,
+            "num": 24
+          },
+          "base": {
+            "den": 49,
+            "num": 2400
+          },
+          "final": {
+            "den": 49,
+            "num": 2400
+          },
+          "grade": "F",
+          "score": "49.0"
+        },
+        "revision": 1,
+        "scope_key": "SITE=DEMO;PROGRAM=787",
+        "score": "49.0",
+        "series_key": "GOAL:PROD-A:DEMO:2026-10-26:S1:grading-demo-v1",
+        "shift_id": "DEMO:2026-10-26:S1",
+        "status": "demonstration",
+        "status_reasons": [
+          "CLAIMS_PENDING_REVIEW: 1",
+          "NO_REASON_ON_RECORD"
+        ],
+        "supersedes": null,
+        "team": "PROD-A"
+      },
+      {
+        "components": {
+          "B": {
+            "den": 1,
+            "num": 408
+          },
+          "B0": {
+            "den": 1,
+            "num": 408
+          },
+          "Cp": {
+            "den": 1,
+            "num": 2
+          },
+          "D": {
+            "den": 1,
+            "num": 408
+          },
+          "E": {
+            "den": 1,
+            "num": 0
+          },
+          "O": null,
+          "U": {
+            "den": 1,
+            "num": 0
+          },
+          "Uc": {
+            "den": 1,
+            "num": 0
+          },
+          "oos_affected": null,
+          "reasons": [
+            "OOS_CLASSIFICATION_UNKNOWN"
+          ]
+        },
+        "cutoff_utc": "2026-10-26T18:30:00Z",
+        "evaluation_id": "EVL-39f4ed7b982b51fc0b1543a338f430ccb6a454c70025b993ed903f19262662cb",
+        "evidence_sha": "b60f10ddbbcd6916671986a609a3ff3160dfc3c6dc9b6197c773c2ff019bd990",
+        "goal_id": "GOAL-a2f036bb57f9b991b514f8c57243e6a04ea44d7b9aa3d73499ef6ebc558637d4",
+        "goal_set_sha": "0878c2aab8f9812cf9b95acd084c912f1eb4eb3aee154d8ae01fa213bff10996",
+        "grade": null,
+        "kind": "GOAL",
+        "knowledge_time_utc": "2026-10-26T20:00:00Z",
+        "label": "DEMONSTRATION \u2014 not an approved labor grade",
+        "policy_id": "POL-0b93e7fa23f05a12534e5b3842e8d21719620c9652b2857dad4fbefb5a556aa1",
+        "policy_sha": "1b2ce888928370c11f77ff38d0bd8b8dec687a4612db2be098ab265707b85789",
+        "policy_status": "DEMONSTRATION",
+        "result": null,
+        "revision": 1,
+        "scope_key": "SITE=DEMO;PROGRAM=787",
+        "score": null,
+        "series_key": "GOAL:PROD-B:DEMO:2026-10-26:S1:grading-demo-v1",
+        "shift_id": "DEMO:2026-10-26:S1",
+        "status": "unknown",
+        "status_reasons": [
+          "OOS_CLASSIFICATION_UNKNOWN",
+          "CLAIMS_PENDING_REVIEW: 2",
+          "NO_REASON_ON_RECORD"
+        ],
+        "supersedes": null,
+        "team": "PROD-B"
+      },
+      {
+        "components": {
+          "B": {
+            "den": 1,
+            "num": 110
+          },
+          "B0": {
+            "den": 1,
+            "num": 110
+          },
+          "Cp": {
+            "den": 1,
+            "num": 0
+          },
+          "D": {
+            "den": 1,
+            "num": 110
+          },
+          "E": {
+            "den": 1,
+            "num": 0
+          },
+          "O": {
+            "den": 1,
+            "num": 0
+          },
+          "U": {
+            "den": 1,
+            "num": 0
+          },
+          "Uc": {
+            "den": 1,
+            "num": 0
+          },
+          "oos_affected": {
+            "den": 1,
+            "num": 0
+          },
+          "reasons": []
+        },
+        "cutoff_utc": "2026-10-26T18:30:00Z",
+        "evaluation_id": "EVL-e7a825647508d1c117deb74f95c4a48b0d3680cd191dcb3fb8f587d18228be27",
+        "evidence_sha": "bbc522be74e168258a278a0b34c3cc2ae503f9fb58417ba40d225e67ee31a45c",
+        "goal_id": "GOAL-2c235f300359e2f409cccbfc9b07f78c6a2be51d8f87d608beb3cd6c8ffee5b6",
+        "goal_set_sha": "dcaf1ce5d6ca6537b839c041b8dc3cbf12d1c1db65979ea868d824316c70206b",
+        "grade": "F",
+        "kind": "GOAL",
+        "knowledge_time_utc": "2026-10-26T20:00:00Z",
+        "label": "DEMONSTRATION \u2014 not an approved labor grade",
+        "policy_id": "POL-0b93e7fa23f05a12534e5b3842e8d21719620c9652b2857dad4fbefb5a556aa1",
+        "policy_sha": "1b2ce888928370c11f77ff38d0bd8b8dec687a4612db2be098ab265707b85789",
+        "policy_status": "DEMONSTRATION",
+        "result": {
+          "A": {
+            "den": 1,
+            "num": 0
+          },
+          "H": {
+            "den": 1,
+            "num": 0
+          },
+          "base": {
+            "den": 1,
+            "num": 0
+          },
+          "final": {
+            "den": 1,
+            "num": 0
+          },
+          "grade": "F",
+          "score": "0.0"
+        },
+        "revision": 1,
+        "scope_key": "SITE=DEMO;PROGRAM=787",
+        "score": "0.0",
+        "series_key": "GOAL:QA:DEMO:2026-10-26:S1:grading-demo-v1",
+        "shift_id": "DEMO:2026-10-26:S1",
+        "status": "demonstration",
+        "status_reasons": [
+          "CLAIMS_PENDING_REVIEW: 3"
+        ],
+        "supersedes": null,
+        "team": "QA"
+      }
+    ],
+    "schema_version": 1,
+    "scope": "SITE=DEMO;PROGRAM=787",
+    "status": "ok",
+    "unassigned_completions": 0,
+    "unchanged": 3
+  },
+  "retention_report": {
+    "applied": false,
+    "command": "performance-details",
+    "deleted": 0,
+    "eligible": 0,
+    "keep_days": 90,
+    "kept": {
+      "retention_window": 3,
+      "shared_scope": 0,
+      "surface": "DETAILS_EXPIRED",
+      "without_job_outcomes": 0
+    },
+    "receipt_id": "RET-0871980f6850889ad6119c62974d107ce14d7c5cc66ba26c202c35f5efffda03",
+    "schema_version": 1,
+    "scope": "SITE=DEMO;PROGRAM=787",
+    "status": "ok",
+    "surface": "DETAILS_EXPIRED"
+  },
+  "synthetic": true,
+  "unchanged_frozen_plan": true
+}

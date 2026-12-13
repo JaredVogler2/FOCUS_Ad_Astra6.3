@@ -18,7 +18,7 @@ dependencies = [
 [project.optional-dependencies]
 odbc = ["pyodbc>=5.1,<6"]
 producer = ["teradatasql>=20,<21"]
-verify = ["pytest>=8,<10", "playwright>=1.50,<2"]
+verify = ["hypothesis>=6.120,<7", "pytest>=8,<10", "playwright>=1.50,<2"]
 solver = ["ortools>=9.12,<10"]
 dev = ["ruff>=0.6"]
 

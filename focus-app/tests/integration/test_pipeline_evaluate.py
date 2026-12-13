@@ -41,7 +41,7 @@ def test_uncertified_feeds_give_unknown_not_failure(evaluator):
         f["status"] == "NOT_PROBED" and not f["complete"] and f["covered_through_utc"] is None
         for f in observation["feeds"].values()
     )
-    assert evaluation["status"] == "UNKNOWN" and evaluation["scoring"] == "NOT_INSTALLED"
+    assert evaluation["status"] == "UNKNOWN" and evaluation["scoring"] == "NO_CLOSED_GOALS"
     assert evaluation["unknown"] == 5 and evaluation["unknown_unit"] == "required_feeds"
     assert evaluation["reasons"] == {"NOT_PROBED": 5}
     assert evaluation["evaluated"] == evaluation["appended"] == evaluation["unchanged"] == 0

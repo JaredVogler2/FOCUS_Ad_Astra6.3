@@ -455,6 +455,92 @@ def check_observation(page, screenshots):
     return len(data["teams"])
 
 
+def check_results(page, screenshots):
+    if __package__:
+        from .performance_data import archives
+    else:
+        from performance_data import archives
+    data = archives()
+    assert json.loads(page.locator("#results-data").text_content()) == data
+    roles = page.locator("#chooser option").evaluate_all("items=>items.map(x=>x.value)")
+    for role in roles:
+        page.locator("#chooser").select_option(role)
+        allowed = role in {"director", "planner"}
+        expect(page.locator("#mobile-nav option[value=results]")).to_have_count(int(allowed))
+        if not allowed:
+            page.evaluate("() => {view='results';render();resultsTeam('PROD-B');resultsHelp()}")
+            expect(page.locator("dialog")).not_to_be_visible()
+            expect(page.locator("h1")).not_to_have_text("Shift results")
+    page.locator("#chooser").select_option("director")
+    page.locator("#mobile-nav").select_option("results", force=True)
+    expect(page.locator("h1")).to_have_text("Shift results")
+    view = page.locator("#view")
+    expect(view).to_contain_text("Missed work")
+    expect(view).to_contain_text("no owner approval")
+    expect(view).to_contain_text("out-of-sequence")
+    expect(view).to_contain_text("458 missed minutes")
+    expect(page.locator(".value")).to_have_text(["1,068 min", "1,008 min", "242 min", "Withheld"])
+    expect(page.locator(".result-key strong")).to_have_text(["242", "240", "766", "0", "0"])
+    rows = data[0]["cohorts"][0]["teams"]
+    dialog = page.locator("dialog")
+    columns = ("b0", "added", "e", "d", "cp", "missed", "pending_claims")
+    detail = ("b0", "added", "b", "e", "d", "cp", "missed", "pending", "unknown", "u", "uc", "o")
+    for index, row in enumerate(rows):
+        expected = [row["team"], *(f"{row[k]:,}" for k in columns), row["score"] or "Withheld"]
+        expect(view.locator("tbody tr").nth(index).locator("td")).to_have_text(expected)
+    checks = 0
+    for width in (1440, 1200, 1060, 820, 790, 390, 320):
+        page.set_viewport_size({"width": width, "height": 950})
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+        if screenshots and width in (1440, 390):
+            page.screenshot(path=screenshots / f"results-{width}.png", full_page=True)
+        for row in rows:
+            click(page, "result-team", row["team"])
+            expect(dialog.locator("h2")).to_contain_text(row["team"])
+            expect(dialog).to_contain_text("20:00 UTC")
+            expect(dialog).to_contain_text("Demo score · " + (row["score"] or "Withheld"))
+            expect(dialog).to_contain_text(str(row["pending_claims"]) + " awaiting review")
+            values = ["Unknown" if row[k] is None else f"{row[k]:,}" for k in detail]
+            expect(dialog.locator(".results-detail b")).to_have_text(values)
+            assert dialog.evaluate("el=>el.scrollWidth<=el.clientWidth")
+            if row["team"] == "PROD-B":
+                expect(dialog).to_contain_text("Cross-team predecessor")
+                expect(dialog).to_contain_text("Same-team predecessor")
+                expect(dialog).to_contain_text("out-of-sequence")
+                if screenshots and width == 1440:
+                    page.screenshot(path=screenshots / "results-team-1440.png")
+            page.keyboard.press("Escape")
+        click(page, "result-help")
+        for text in ("80%", "20%", "10%", "no owner approval", "combined score is withheld"):
+            expect(dialog).to_contain_text(text)
+        page.keyboard.press("Escape")
+        click(page, "result-sample", "1")
+        expect(view).to_contain_text("Only PROD-B has an evaluation here")
+        expect(page.locator(".value")).to_have_text(["1,248 min", "1,248 min", "1,248 min", "100.0"])
+        expect(view.locator("tbody tr")).to_have_count(1)
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+        if screenshots and width == 1440:
+            page.screenshot(path=screenshots / "results-fleet-1440.png", full_page=True)
+        click(page, "result-team", "PROD-B")
+        expect(dialog).to_contain_text("14 of 14 units credited")
+        expect(dialog).to_contain_text("No active claims")
+        page.keyboard.press("Escape")
+        click(page, "result-sample", "0")
+        page.evaluate("window.scrollTo(0,0)")
+        checks += 2
+    click(page, "result-sample", "1")
+    page.locator("#chooser").select_option("planner")
+    page.locator("#mobile-nav").select_option("results")
+    expect(view).to_contain_text("Evidence review")
+    expect(view).to_contain_text("Check the missing evidence")
+    expect(view.locator("tbody tr")).to_have_count(3)
+    return {
+        "sample_width_checks": checks,
+        "roles": len(roles),
+        "team_shifts": sum(len(c["teams"]) for d in data for c in d["cohorts"]),
+    }
+
+
 def run(*, screenshots=None):
     if screenshots:
         screenshots.mkdir(parents=True, exist_ok=True)
@@ -475,6 +561,7 @@ def run(*, screenshots=None):
         check_workflows(page)
         check_fleet(page, screenshots)
         observation_teams = check_observation(page, screenshots)
+        results = check_results(page, screenshots)
         assert not errors, errors
         assert not remote, remote
         print(
@@ -483,6 +570,7 @@ def run(*, screenshots=None):
                     "chromium": browser.version,
                     "layout_checks": checked,
                     "observation_teams": observation_teams,
+                    "shift_results": results,
                     "history": timings,
                     "requests": len(remote),
                 }

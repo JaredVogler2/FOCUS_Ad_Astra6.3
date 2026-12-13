@@ -3,8 +3,8 @@
 -- receipts or audit rows. It deletes only:
 --   * rebuildable projections (plan read models, snapshot projections, twin cells) — each verified rebuildable from an
 --     immutable payload that is kept; and
---   * per-unit evaluation evidence after the owner's 90 days (D-25), and only when every GOAL evaluation that uses it
---     has its compact job record (focus.JobOutcome).
+--   * per-unit evaluation evidence after the retention period (D-25). Every GOAL revision using the evidence
+--     and the current revision of each corresponding team-shift must have compact job records (focus.JobOutcome).
 -- Every execution writes one focus.RetentionRun row (plan or apply) with counts. Purges set
 -- SESSION_CONTEXT('focus_retention') = 1, which the generated lifecycle triggers honor for retention_delete tables only.
 -- Error numbers 51901–51949.
@@ -243,24 +243,42 @@ BEGIN
     BEGIN
         IF @Apply=1 EXEC sp_set_session_context @key=N'focus_retention', @value=1;
 
-        -- D-25. Evidence is content-addressed. A shared digest remains protected
-        -- if another scope uses it or any GOAL record lacks permanent job outcomes.
-        CREATE TABLE #evidence (EvidenceSha char(64) PRIMARY KEY);
-        INSERT #evidence (EvidenceSha)
-        SELECT ev.EvidenceSha FROM focus.EvaluationEvidence AS ev WITH (UPDLOCK,HOLDLOCK)
-        WHERE ev.PurgeEligibleAtUtc < @started AND ev.CreatedAtUtc < DATEADD(day,-90,@started)
-          AND EXISTS (SELECT 1 FROM focus.Evaluation AS e WHERE e.EvidenceSha=ev.EvidenceSha)
-          AND NOT EXISTS (SELECT 1 FROM focus.Evaluation AS e WITH (HOLDLOCK)
-                          WHERE e.EvidenceSha=ev.EvidenceSha AND
-                            (CONVERT(varbinary(256),e.ScopeKey)<>CONVERT(varbinary(256),@ScopeKey)
-                             OR (e.Kind='GOAL' AND NOT EXISTS (SELECT 1 FROM focus.JobOutcome AS j WHERE j.EvaluationId=e.EvaluationId))));
-        SELECT @eligible=COUNT_BIG(*) FROM #evidence;
+        -- P22-05 and Y12-07. Superseded revisions remain eligible once both
+        -- their own and the current team-shift's permanent job records exist.
+        CREATE TABLE #evidence (EvidenceSha char(64) PRIMARY KEY, KeepReason varchar(20) NULL);
+        INSERT #evidence (EvidenceSha,KeepReason)
+        SELECT ev.EvidenceSha,
+               CASE WHEN ev.PurgeEligibleAtUtc > @started THEN 'RETENTION_WINDOW'
+                    WHEN EXISTS (SELECT 1 FROM focus.Evaluation x WITH (HOLDLOCK)
+                                 WHERE x.EvidenceSha=ev.EvidenceSha
+                                   AND CONVERT(varbinary(256),x.ScopeKey)<>CONVERT(varbinary(256),@ScopeKey))
+                    THEN 'SHARED_SCOPE'
+                    WHEN EXISTS (SELECT 1 FROM focus.Evaluation e WITH (HOLDLOCK)
+                                 WHERE e.EvidenceSha=ev.EvidenceSha AND e.Kind='GOAL'
+                                   AND (NOT EXISTS (SELECT 1 FROM focus.JobOutcome original
+                                                    WHERE original.ScopeKey=e.ScopeKey AND original.EvaluationId=e.EvaluationId)
+                                     OR NOT EXISTS (
+                                       SELECT 1 FROM focus.EvaluationHead h
+                                       JOIN focus.TeamShiftPerformance s ON s.ScopeKey=h.ScopeKey AND s.EvaluationId=h.EvaluationId
+                                       JOIN focus.JobOutcome j ON j.ScopeKey=s.ScopeKey AND j.EvaluationId=s.EvaluationId
+                                       WHERE h.ScopeKey=e.ScopeKey AND h.SeriesKey=e.SeriesKey
+                                         AND s.Team=e.Team AND s.ShiftId=e.ShiftId)))
+                    THEN 'MISSING_JOB_RECORD' END
+        FROM focus.EvaluationEvidence ev WITH (UPDLOCK,HOLDLOCK)
+        WHERE EXISTS (SELECT 1 FROM focus.Evaluation e WHERE e.EvidenceSha=ev.EvidenceSha
+                        AND e.ScopeKey=@ScopeKey AND CONVERT(varbinary(256),e.ScopeKey)=CONVERT(varbinary(256),@ScopeKey));
+        SELECT @eligible=COUNT_BIG(*) FROM #evidence WHERE KeepReason IS NULL;
         IF @Apply=1 AND @eligible>0
         BEGIN
-            DELETE ev FROM focus.EvaluationEvidence AS ev JOIN #evidence AS x ON x.EvidenceSha=ev.EvidenceSha;
+            DELETE ev FROM focus.EvaluationEvidence AS ev JOIN #evidence AS x ON x.EvidenceSha=ev.EvidenceSha
+            WHERE x.KeepReason IS NULL;
             SET @Deleted=@@ROWCOUNT;
         END;
-        SET @detail='{"rule":"older than 90 days and every GOAL evaluation has focus.JobOutcome rows","surface":"DETAILS_EXPIRED"}';
+        SET @detail=(SELECT 'DETAILS_EXPIRED' AS surface,
+            COUNT_BIG(CASE WHEN KeepReason='RETENTION_WINDOW' THEN 1 END) AS retention_window,
+            COUNT_BIG(CASE WHEN KeepReason='SHARED_SCOPE' THEN 1 END) AS shared_scope,
+            COUNT_BIG(CASE WHEN KeepReason='MISSING_JOB_RECORD' THEN 1 END) AS without_job_outcomes
+            FROM #evidence FOR JSON PATH, WITHOUT_ARRAY_WRAPPER);
         IF @Apply=1 EXEC sp_set_session_context @key=N'focus_retention', @value=NULL;
         INSERT focus.RetentionRun (RetentionRunId,Kind,Applied,PolicyId,CutoffUtc,RowsEligible,RowsDeleted,Operator,StartedAtUtc,FinishedAtUtc,ReceiptPayload)
         VALUES (@RetentionRunId,'EVALUATION_EVIDENCE',@Apply,@PolicyId,@cutoff,@eligible,@Deleted,@Operator,@started,SYSUTCDATETIME(),

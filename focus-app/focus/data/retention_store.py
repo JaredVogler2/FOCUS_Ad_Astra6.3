@@ -117,21 +117,31 @@ def _evidence(doc, now, apply):
         value = row["value"]
         sha = value["evidence_sha"]
         referenced.add(sha)
-        if value["kind"] == "GOAL" and not doc.get("jobs", {}).get(ident):
+        if value["kind"] != "GOAL":
+            continue
+        if not doc.get("jobs", {}).get(ident):
             keep.add(sha)
+            continue
+        if "series_key" in value:
+            current = doc.get("evaluation_heads", {}).get(value["series_key"], [0, None])[1]
+            key = canonical_bytes((value["team"], value["shift_id"])).decode()
+            if doc.get("shifts", {}).get(key, {}).get("evaluation_id") != current or not doc.get(
+                "jobs", {}
+            ).get(current):
+                keep.add(sha)
     evidence = doc.get("evidence", {})
-    expired = [
-        sha
-        for sha, row in evidence.items()
-        if sha in referenced
-        and sha not in keep
-        and _stamp(row["purge_after"]) < now
-        and _stamp(row["created"]) < now - timedelta(days=90)
-    ]
+    present = referenced & evidence.keys()
+    due = {sha for sha in present if _stamp(evidence[sha]["purge_after"]) <= now}
+    expired = due - keep
     if apply:
         for sha in expired:
             del evidence[sha]
-    return len(expired), {"surface": "DETAILS_EXPIRED", "without_job_outcomes": len(keep)}
+    return len(expired), {
+        "surface": "DETAILS_EXPIRED",
+        "without_job_outcomes": len(keep & due),
+        "retention_window": len(present - due),
+        "shared_scope": 0,
+    }
 
 
 def _twins(doc, cutoff, apply):

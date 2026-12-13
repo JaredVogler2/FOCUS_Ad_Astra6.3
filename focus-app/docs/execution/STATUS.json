@@ -4929,19 +4929,301 @@
     },
     "22": {
       "title": "Canonical team-shift scoring, rollups and job outcomes",
-      "status": "in_progress",
-      "fixture_verified": false,
+      "status": "fixture_verified",
+      "fixture_verified": true,
       "live_verified": false,
-      "changed_paths": [],
-      "interfaces": [],
-      "case_results": [],
-      "commands": [],
-      "evidence": [],
-      "remaining_gaps": []
+      "changed_paths": [
+        "../README.md",
+        "README.md",
+        "docs/execution/DECISIONS.md",
+        "docs/execution/GOALS.md",
+        "docs/execution/PERFORMANCE_GRADING.md",
+        "docs/execution/PROGRESS.md",
+        "docs/execution/STATUS.json",
+        "docs/execution/dashboard/README.md",
+        "docs/execution/dashboard/check.py",
+        "docs/execution/dashboard/index.html",
+        "docs/execution/dashboard/performance_data.py",
+        "docs/execution/dashboard/results-team.png",
+        "docs/execution/dashboard/results.png",
+        "docs/execution/dashboard/test_performance_data.py",
+        "docs/sql/01_source_web_app.md",
+        "docs/sql/02_landing_supplemental_feeds.md",
+        "docs/sql/03_focus_control.md",
+        "docs/sql/04_focus_source_runs.md",
+        "docs/sql/05_focus_snapshot_work.md",
+        "docs/sql/06_focus_snapshot_workforce.md",
+        "docs/sql/07_focus_snapshot_economics.md",
+        "docs/sql/08_focus_planning.md",
+        "docs/sql/09_focus_publication.md",
+        "docs/sql/10_focus_commitments.md",
+        "docs/sql/11_focus_observations.md",
+        "docs/sql/12_focus_performance.md",
+        "docs/sql/13_focus_analytics.md",
+        "docs/sql/14_gridiron.md",
+        "docs/sql/INDEX.md",
+        "evidence/04/migration_replay.py",
+        "evidence/22/REPORT.md",
+        "evidence/22/dashboard-browser.json",
+        "evidence/22/dashboard-fleet.json",
+        "evidence/22/dashboard-six.json",
+        "evidence/22/fleet.json",
+        "evidence/22/fleet.py",
+        "evidence/22/range/README.md",
+        "evidence/22/range/baseline.json",
+        "evidence/22/range/results.json",
+        "evidence/22/range/trial.py",
+        "evidence/22/receipt.json",
+        "evidence/22/replay.py",
+        "evidence/22/sql.json",
+        "evidence/22/sql.sh",
+        "focus/cli.py",
+        "focus/contracts/evaluation.py",
+        "focus/contracts/events.py",
+        "focus/data/acquisition.py",
+        "focus/data/history_store.py",
+        "focus/data/observation_store.py",
+        "focus/data/performance_store.py",
+        "focus/data/retention_store.py",
+        "focus/duration_migration.py",
+        "focus/migrations.py",
+        "focus/performance/cli.py",
+        "focus/performance/details.py",
+        "focus/performance/diagnostics.py",
+        "focus/performance/evaluation.py",
+        "focus/performance/history.py",
+        "focus/performance/lifecycle.py",
+        "focus/performance/outcomes.py",
+        "focus/performance/registry.py",
+        "focus/performance/rollup.py",
+        "focus/performance/score.py",
+        "focus/pipeline_evaluate.py",
+        "focus/web/performance_api.py",
+        "pyproject.toml",
+        "requirements.lock",
+        "schema/migration_inputs/0008/09_retention.sql",
+        "schema/object_allowlist.json",
+        "schema/tables/12_focus_performance.yaml",
+        "sql/ddl/01_source_web_app.sql",
+        "sql/ddl/02_landing_supplemental_feeds.sql",
+        "sql/ddl/03_focus_control.sql",
+        "sql/ddl/04_focus_source_runs.sql",
+        "sql/ddl/05_focus_snapshot_work.sql",
+        "sql/ddl/06_focus_snapshot_workforce.sql",
+        "sql/ddl/07_focus_snapshot_economics.sql",
+        "sql/ddl/08_focus_planning.sql",
+        "sql/ddl/09_focus_publication.sql",
+        "sql/ddl/10_focus_commitments.sql",
+        "sql/ddl/11_focus_observations.sql",
+        "sql/ddl/12_focus_performance.sql",
+        "sql/ddl/13_focus_analytics.sql",
+        "sql/ddl/14_gridiron.sql",
+        "sql/ddl/99_deferred_foreign_keys.sql",
+        "sql/migrations/0009_evaluation.sql",
+        "sql/programmability/01_append_only_triggers.sql",
+        "sql/programmability/06_evaluation.sql",
+        "sql/programmability/09_retention.sql",
+        "sql/programmability/90_roles_and_grants.sql",
+        "tests/integration/test_evaluation_sql.py",
+        "tests/integration/test_migration_plan.py",
+        "tests/integration/test_observations_sql.py",
+        "tests/integration/test_performance_rollup.py",
+        "tests/integration/test_pipeline_evaluate.py",
+        "tests/integration/test_scoring_tools.py",
+        "tests/integration/test_shift_evaluation.py",
+        "tests/unit/test_diagnostics.py",
+        "tests/unit/test_evaluation_attribution.py",
+        "tests/unit/test_evaluation_history.py",
+        "tests/unit/test_goal_of_record_per_shift.py",
+        "tests/unit/test_score_facts.py",
+        "tests/unit/test_score_properties.py",
+        "tests/unit/test_scoring_candidates.py",
+        "tests/unit/test_scoring_explained.py",
+        "tools/calibrate_scores.py",
+        "tools/right_work_score.py",
+        "tools/scoring_lab/candidates.py",
+        "tools/scoring_lab/stored.py",
+        "tools/verify_source_replica.sh"
+      ],
+      "interfaces": [
+        "focus.cli evaluate, performance-ledger and performance-details with scoped synthetic services",
+        "D-27 team evaluations, effective actuals, approved relief, sequence charges and one-pass period scores",
+        "SQL Server and fixture history with immutable evidence, permanent job projections and revision guards",
+        "get_performance, get_performance_history, get_performance_rollup and get_performance_jobs read services",
+        "Read-only scoring experiments and two archived team-shift dashboard examples"
+      ],
+      "case_results": [
+        {
+          "case": "A57",
+          "expected": "Half of 200 on plan, with and without 100 eligible extra minutes, then no output",
+          "observed": "50.0 without extra, 90.0 with extra, 0.0 with no output. All 25 vectors matched.",
+          "evidence": "evidence/22/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A58",
+          "expected": "Retain the original 200 with 100 relieved, distinguish empty, all-excused and missing evidence",
+          "observed": "100.0 with 100 earned. Empty and all-excused were neutral. Missing coverage withheld the score.",
+          "evidence": "evidence/22/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A59",
+          "expected": "Pool 200/400 and 100/100 using exact effort",
+          "observed": "300/500 gave 60.0 across group levels.",
+          "evidence": "evidence/22/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A60",
+          "expected": "Charge a discretionary sequence violation on 200 minutes once",
+          "observed": "Credit stayed 200, charge 20, score 90.0. Discretionary off-plan work earned no extra credit or second charge.",
+          "evidence": "evidence/22/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A84",
+          "expected": "Match the owner's ten-job scenarios and 1,000-minute example",
+          "observed": "96.0, 100.0 with relief, 80.0 without extra work. The second example scored 87.1 B.",
+          "evidence": "evidence/22/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A85",
+          "expected": "Use production days, exact pooled periods, explicit missing members and incompatible policies",
+          "observed": "All 24 group and period combinations tested. The incomplete ISO week withheld its total and showed 60.0 for the two scored members. Mixed policies produced MIXED_POLICY.",
+          "evidence": "evidence/22/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A86",
+          "expected": "Expire old detail only after permanent jobs exist",
+          "observed": "At 91 days eligible detail showed DETAILS_EXPIRED. Components and job records survived. Missing current or original jobs protected the detail.",
+          "evidence": "evidence/22/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A123",
+          "expected": "Abort a transaction with irreconcilable job totals",
+          "observed": "SQL error 51812 left no evaluation, head, shift, evidence or job residue.",
+          "evidence": "evidence/22/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A126",
+          "expected": "Refuse incomplete projections and direct purge, prevent stale writers and replay duplicates",
+          "observed": "SQL errors 51809, 51821 and 51801. An identical evaluation returned the current version.",
+          "evidence": "evidence/22/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A128",
+          "expected": "Copy frozen tier to job outcomes unchanged",
+          "observed": "14 of 14 matched on the fleet shift. A null tier retained TIER_UNKNOWN. No tier reader in canonical scoring.",
+          "evidence": "evidence/22/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A129",
+          "expected": "Sum within-shift overlaps only",
+          "observed": "120 possible substitution minutes, 30% of eligible extra and 6% of expected, SWAP_WATCH.",
+          "evidence": "evidence/22/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A130",
+          "expected": "Explain shortfall, approved loss, early work and consecutive exceptions",
+          "observed": "Adherence 33/38, shortfall 5/38, excused 6/25, early 1/25. Two adjacent shifts above 10% raised the alarm. A gap interrupted it.",
+          "evidence": "evidence/22/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A131",
+          "expected": "Guard the single formula and incentive properties",
+          "observed": "SP-P1 through SP-P11 passed, including exact fractions, rounding and planned versus substituted effort.",
+          "evidence": "evidence/22/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A136",
+          "expected": "Verify the proposed MUST adjustment outside the application",
+          "observed": "Lab values 95, 82.5, 87.5, 75, 67.5, 485/6, 57.5, 100 and 100. Flat settings matched the canonical result.",
+          "evidence": "evidence/22/REPORT.md",
+          "pass": true
+        }
+      ],
+      "commands": [
+        {
+          "cmd": "python -m evidence.22.replay --out evidence/22/receipt.json",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.22.fleet --copy-plan <pristine synthetic stage 20 fixture> --out evidence/22/fleet.json",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.22.range.trial --check",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short tests/unit/test_score_facts.py tests/unit/test_scoring_explained.py tests/unit/test_goal_of_record_per_shift.py tests/integration/test_performance_rollup.py tests/integration/test_lifecycle_excusals.py tests/unit/test_score_properties.py tests/unit/test_diagnostics.py tests/integration/test_shift_evaluation.py tests/unit/test_evaluation_history.py tests/integration/test_scoring_tools.py tests/unit/test_scoring_candidates.py tests/integration/test_evaluation_sql.py tests/integration/test_pipeline_evaluate.py tests/unit/test_settings.py tests/unit/test_policy_registry.py docs/execution/dashboard/test_performance_data.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/unit/test_evaluation_attribution.py tests/unit/test_goal_of_record_per_shift.py",
+          "exit": 0
+        },
+        {
+          "cmd": "bash evidence/22/sql.sh",
+          "exit": 0
+        },
+        {
+          "cmd": "python docs/execution/dashboard/check.py --screenshots <temporary directory>",
+          "exit": 0
+        },
+        {
+          "cmd": "python docs/execution/dashboard/performance_data.py --check",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/schema_tool.py generate --check --strict",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/check_imports.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m ruff check .",
+          "exit": 0
+        }
+      ],
+      "evidence": [
+        "evidence/22/REPORT.md",
+        "evidence/22/dashboard-browser.json",
+        "evidence/22/dashboard-fleet.json",
+        "evidence/22/dashboard-six.json",
+        "evidence/22/fleet.json",
+        "evidence/22/fleet.py",
+        "evidence/22/range/README.md",
+        "evidence/22/range/baseline.json",
+        "evidence/22/range/results.json",
+        "evidence/22/range/trial.py",
+        "evidence/22/receipt.json",
+        "evidence/22/replay.py",
+        "evidence/22/sql.json",
+        "evidence/22/sql.sh"
+      ],
+      "remaining_gaps": [
+        "Official grading remains blocked on OD-16. Candidate formulas remain read-only under OD-21.",
+        "Role authorization is checked by the read service. Production routes, live inputs, long-range service sizing and authoritative team/position/building mapping are pending.",
+        "Stage 30 owns simulator parity A97. The synthetic report measures service aggregation, not full production retrieval.",
+        "Full-density 50-aircraft through-delivery scheduling and the 900-second end-to-end demonstration remain open."
+      ]
     },
     "23": {
       "title": "Recognition, XP, badges and progression",
-      "status": "not_started",
+      "status": "in_progress",
       "fixture_verified": false,
       "live_verified": false,
       "changed_paths": [],

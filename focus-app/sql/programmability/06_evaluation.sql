@@ -205,7 +205,7 @@ BEGIN
         THROW 51802, 'REVISION_SEQUENCE: a new revision is current + 1 and supersedes the current head', 1;
     IF EXISTS (SELECT 1 FROM focus.Evaluation WHERE EvaluationId = @EvaluationId)
         THROW 51805, 'EVALUATION_ID_CONFLICT: the evaluation id already exists with other content', 1;
-    IF @Kind = 'GOAL' AND @TeamShiftRowJson IS NULL
+    IF @Kind = 'GOAL' AND (@TeamShiftRowJson IS NULL OR @JobOutcomesJson IS NULL)
         THROW 51809, 'ROW_REQUIRED: a new GOAL revision carries its team-shift row and job record in the same unit of work', 1;
 
     IF NOT EXISTS (SELECT 1 FROM focus.EvaluationEvidence WHERE EvidenceSha = LOWER(@EvidenceSha))

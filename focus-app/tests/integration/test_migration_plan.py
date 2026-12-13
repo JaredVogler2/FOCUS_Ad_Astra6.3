@@ -341,12 +341,12 @@ def test_publication_upgrade_preserves_recognition_and_every_prior_manifest(app)
     "file",
     [
         "sql/programmability/13_pipeline_control.sql",
-        "sql/programmability/09_retention.sql",
+        "schema/migration_inputs/0008/09_retention.sql",
         "sql/migrations/0008_pipeline.sql",
     ],
 )
 def test_pipeline_upgrade_preserves_v1_to_v7_and_prevents_unreviewed_grants(app, file):
-    from focus.duration_migration import current_catalog, update_chain
+    from focus.duration_migration import update_chain
 
     shutil.copytree(ROOT / "sql/migrations", app / "sql/migrations")
     baseline = migrations.build_baseline(app)
@@ -357,7 +357,6 @@ def test_pipeline_upgrade_preserves_v1_to_v7_and_prevents_unreviewed_grants(app,
     assert latest.manifest_sha == "b11d3b5da7bf09f31c4c7c3139fdaeee64c4904c6e22b1ac965cc2f0b4b4792f"
     assert meta["prior_manifest"] == prior.manifest_sha
     assert meta["roles_sha256"] == hashlib.sha256((app / "schema/roles.yaml").read_bytes()).hexdigest()
-    assert current_catalog(app, baseline) == after
     assert {k for k in before if after[k] != before[k]} == {"modules", "permissions"}
     permissions = dict(before["permissions"])
     del permissions["focus_pipeline_worker.OBJECT_OR_COLUMN.focus.RetentionRun..INSERT"]
@@ -373,3 +372,34 @@ def test_pipeline_upgrade_preserves_v1_to_v7_and_prevents_unreviewed_grants(app,
     changed = app / file
     changed.write_bytes(changed.read_bytes() + b"-- drift\nGO\n")
     assert migrations.migrate(["--plan", "--version", "8"])["code"] == "MIGRATION_CHECKSUM_MISMATCH"
+
+
+@pytest.mark.parametrize(
+    "file", ["sql/migrations/0009_evaluation.sql", "sql/programmability/09_retention.sql"]
+)
+def test_evaluation_upgrade_preserves_v1_to_v8(app, file):
+    from focus.duration_migration import current_catalog, update_chain
+
+    shutil.copytree(ROOT / "sql/migrations", app / "sql/migrations")
+    baseline = migrations.build_baseline(app)
+    (prior, before), (latest, after) = update_chain(app, baseline, 9)[-2:]
+    assert prior.manifest_sha == "b11d3b5da7bf09f31c4c7c3139fdaeee64c4904c6e22b1ac965cc2f0b4b4792f"
+    assert latest.manifest_sha == "26a216a229f8d90932ab3f538ff496fe89c0650b17cbad6f3b691005fe483fba"
+    assert current_catalog(app, baseline) == after
+    assert {k for k in before if after[k] != before[k]} == {"checks", "modules"}
+    assert {k for k, v in before["modules"].items() if after["modules"][k] != v} == {
+        "focus.usp_AppendEvaluation",
+        "focus.usp_PurgeEvaluationEvidence",
+    }
+    assert {k for k, v in before["checks"].items() if after["checks"][k] != v} == {
+        "focus.TeamShiftPerformance.CK_TeamShiftPerformance_Plan"
+    }
+    _, check, _, _, descriptions = migrations.split_on_go(latest.script)
+    ddl = (app / "sql/ddl/12_focus_performance.sql").read_bytes()
+    assert check.partition(b" CHECK ADD ")[2].strip().rstrip(b";") in ddl
+    for line in descriptions.splitlines():
+        assert line.replace(b"sp_updateextendedproperty", b"sp_addextendedproperty") in ddl
+    assert migrations.migrate(["--plan", "--version", "9"])["manifest_sha256"] == latest.manifest_sha
+    changed = app / file
+    changed.write_bytes(changed.read_bytes() + b"-- drift\nGO\n")
+    assert migrations.migrate(["--plan", "--version", "9"])["code"] == "MIGRATION_CHECKSUM_MISMATCH"

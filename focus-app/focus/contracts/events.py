@@ -377,6 +377,8 @@ class UnitFact(Record):
     reasons: tuple[str, ...]
     event_id: str | None = None
     effective_at: datetime | None = None
+    is_added: bool = False
+    approved: bool = False
 
 
 @dataclass(frozen=True, slots=True)

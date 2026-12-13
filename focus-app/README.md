@@ -36,6 +36,8 @@ See the [pipeline report](evidence/20/REPORT.md) for the clocks and failure case
 
 ## Compare a shift with the plan crews received
 
+Run `python -m evidence.22.replay --out /tmp/focus-evaluations.json` for a [signed shift, late observations and scoped performance comparisons](evidence/22/REPORT.md). The [fleet check](evidence/22/fleet.json) is reproducible with `python -m evidence.22.fleet --out /tmp/focus-fleet-results.json`.
+
 Run `python -m evidence.21.replay --out /tmp/focus-observations` for the [complete example](evidence/21/REPORT.md). It creates a fresh file runtime and checks three successive observation cuts without running the scheduler again. In the temporary runtime from the pre-shift example above, inspect an individual team with these commands.
 
 ```sh
@@ -44,10 +46,13 @@ scope='SITE=DEMO;PROGRAM=787'
 python -m focus.cli collect-observations --scope "$scope" --mode fixture --as-of 2026-10-26T20:00:00Z
 python -m focus.cli plan-of-record --scope "$scope" --team PROD-A --shift-id DEMO:2026-10-26:S1
 python -m focus.cli review-queue --scope "$scope" --limit 20
+python -m focus.cli evaluate --scope "$scope" --closed --as-of 2026-10-26T20:00:00Z
+python -m focus.cli performance-ledger --scope "$scope" --from 2026-10-26 --to 2026-10-27
+FOCUS_ROLE=retention python -m focus.cli performance-details --scope "$scope"
 unset FOCUS_ROLE
 ```
 
-The [dashboard preview](docs/execution/dashboard/README.md) includes a **Shift evidence** screen for the archived results. The first team started with 550 standard person-minutes. One approved addition raised the workload to 730. Verified work earned 240 and an independent decision excused a separate 240. The original plan stays unchanged.
+The [dashboard preview](docs/execution/dashboard/README.md) includes **Shift evidence** and **Shift results**. Choose the building director to view both examples. Scores are for demonstration only. The first team started with 550 standard person-minutes. One approved addition raised the workload to 730. Verified work earned 240 and an independent decision excused a separate 240. The original plan stays unchanged.
 
 ## Inspect the synthetic fleet
 

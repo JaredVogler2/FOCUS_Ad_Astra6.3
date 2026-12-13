@@ -470,7 +470,9 @@ def unit_facts(
 ) -> tuple[UnitFact, ...]:
     if not registry.is_of_record(goal):
         raise ValueError("PLAN_NOT_OF_RECORD")
-    named = set(explained) | set(approved)
+    relieved = set(approved)
+    named = set(explained) | relieved
+    added = {u.id for u in registry.amendments.get(goal.id, ())}
     facts = []
     for unit in registry.units_for(goal):
         state = credits.phases.get(unit.phase, PhaseLifecycle())
@@ -507,6 +509,8 @@ def unit_facts(
                 tuple(reasons),
                 event.id if event else None,
                 event.effective_at if event else None,
+                unit.id in added,
+                unit.id in relieved and status == "MISSED",
             )
         )
     return tuple(facts)
@@ -540,6 +544,7 @@ def offplan_facts(
     violations=(),
     intervals=(),
     relieved=(),
+    attribution=None,
 ) -> tuple[OffplanFact, ...]:
     """Expose no-plan work separately. A missing standard or OOS diagnosis stays unknown."""
 
@@ -563,7 +568,9 @@ def offplan_facts(
     for event, segments in credits.unplanned:
         phase = event.work
         at = event.effective_at
-        team = teams.get(phase)
+        team, standard = (
+            attribution(phase, at) if attribution else (teams.get(phase), efforts.get(phase))
+        )
         shift = _offplan_window(registry, team, at)
         no_plan = shift is None or registry.plan_of_record(team, shift) is None
         reasons = []
@@ -588,7 +595,7 @@ def offplan_facts(
             spm = sum((u.standard_person_minutes for u in units), Fraction())
         else:
             reasons.append("NOT_IN_ANY_GOAL_OF_RECORD")
-            spm = efforts.get(phase)
+            spm = standard
             if segments:
                 # A phase total cannot be apportioned to unknown segment units.
                 known = {

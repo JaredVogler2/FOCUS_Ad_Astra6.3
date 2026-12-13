@@ -17,7 +17,7 @@ tables:
       - SeriesKey varchar(160) NOT NULL | kind + goal-set + policy identity; revisions of one series supersede each other.
       - Kind varchar(16) NOT NULL | GOAL (one team-shift) or AGGREGATE (pooled group/period).
       - Revision int NOT NULL | 1, 2, … within the series.
-      - GoalId varchar(80) NULL | For Kind = GOAL: the goal of record of the team-shift (D-26); NULL for a team-shift no plan covered (neutral NO_PLAN) and for AGGREGATE.
+      - GoalId varchar(80) NULL | The goal of record of the team-shift (D-26). NULL for an aggregate, a team-shift without a plan, or a plan with no original units and no approved addition for the team.
       - Team nvarchar(80) NULL | For Kind = GOAL: the team.
       - ShiftId varchar(48) NULL | For Kind = GOAL: the shift id.
       - SupersedesEvaluationId varchar(80) NULL | Previous revision (NULL for revision 1).
@@ -138,7 +138,7 @@ tables:
       - Status varchar(16) NOT NULL | official, demonstration, neutral or unknown.
       - EvaluationId varchar(80) NOT NULL | Revision this row carries.
       - Revision int NOT NULL | Revision number.
-      - GoalId varchar(80) NULL | Goal of record (NULL when no accepted executable plan covered the shift: the row is neutral NO_PLAN and its work is listed as no_plan).
+      - GoalId varchar(80) NULL | Goal of record. NULL without a plan (work listed as no_plan) or with a plan that froze no units and has no additions for the team (neutral NO_PLAN, unplanned work, PlanOfRecordId retained).
       - PlanOfRecordId varchar(80) NULL | Accepted EXECUTABLE plan of record for the shift (D-26).
       - PlanFinalizedAfterShiftStart bit NULL | 1 when the plan of record is the stand-in finalized after the shift started (no plan was finalized at or before the start; D-26). Feeds the stale-plan share (DEC-24).
       - PolicySha char(64) NOT NULL | Grading policy hash; mixing different hashes in one rollup is MIXED_POLICY.
@@ -170,7 +170,7 @@ tables:
       CK_TeamShiftPerformance_Score: "(Status IN ('neutral','unknown') AND ScoreDisplay IS NULL) OR (Status IN ('official','demonstration') AND ScoreDisplay BETWEEN 0 AND 100)"
       CK_TeamShiftPerformance_Version: "Version >= 1 AND Revision >= 1"
       CK_TeamShiftPerformance_Hours: "(HoursWorkedDisplay IS NULL OR HoursWorkedDisplay >= 0) AND (HoursAvailableDisplay IS NULL OR HoursAvailableDisplay >= 0)"
-      CK_TeamShiftPerformance_Plan: "(GoalId IS NULL AND PlanOfRecordId IS NULL AND PlanFinalizedAfterShiftStart IS NULL) OR (GoalId IS NOT NULL AND PlanOfRecordId IS NOT NULL AND PlanFinalizedAfterShiftStart IS NOT NULL)"
+      CK_TeamShiftPerformance_Plan: "(PlanOfRecordId IS NULL AND PlanFinalizedAfterShiftStart IS NULL AND GoalId IS NULL) OR (PlanOfRecordId IS NOT NULL AND PlanFinalizedAfterShiftStart IS NOT NULL)"
     indexes:
       IX_TeamShiftPerformance_Day: {cols: [ScopeKey, ProductionDay], include: [Team, Superintendent, Status]}
       IX_TeamShiftPerformance_Superintendent: {cols: [ScopeKey, Superintendent, ProductionDay], include: [Team, Status]}

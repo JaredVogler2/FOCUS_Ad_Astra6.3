@@ -12,7 +12,7 @@ from focus.publication.serializer import obligation_dates
 from focus.timebase import Interval, as_utc, from_minute
 
 
-def load_registry(services, as_of) -> GoalRegistry:
+def load_registry(services, as_of, *, observed_days=()) -> GoalRegistry:
     """Only frozen goals and read-model metadata. No plan or source payload decoding."""
     cfg, policies = services.settings, services.policies
     if cfg.role not in {"app", "evaluator"}:
@@ -51,8 +51,12 @@ def load_registry(services, as_of) -> GoalRegistry:
         )
     # Also retain the preceding overnight window and uncovered days in the
     # interval, so work there remains locatable as NO_OBLIGATION_PLAN.
-    shifts = (
-        ShiftKey(s.id, Interval(from_minute(s.start), from_minute(s.end)))
-        for s in shifts_between(min(days) - timedelta(days=1), max(days), template, cfg.site)
-    )
+    # A delayed import may describe work predating the first plan. Only
+    # materialize the extra production days and their overnight boundaries.
+    start = min(days) - timedelta(days=1)
+    extra = {d - timedelta(days=k) for d in observed_days for k in (0, 1) if d <= max(days)}
+    calendar = shifts_between(start, max(days), template, cfg.site)
+    for d in sorted(day for day in extra if day < start):
+        calendar.extend(shifts_between(d, d, template, cfg.site))
+    shifts = (ShiftKey(s.id, Interval(from_minute(s.start), from_minute(s.end))) for s in calendar)
     return GoalRegistry(plans, policies.grading, shifts=shifts)

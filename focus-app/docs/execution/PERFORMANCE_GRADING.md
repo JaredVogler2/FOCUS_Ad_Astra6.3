@@ -1,6 +1,6 @@
 # What happened during the shift?
 
-> Original stage 00 review. The [stage 21 observation replay](../../evidence/21/REPORT.md) now tests eight feeds, frozen goals, recognition of completed work and reviewed exceptions on synthetic data. For implementation and current evidence see [progress](PROGRESS.md) and [application setup](../../README.md).
+> Original stage 00 review. The [stage 21 observation replay](../../evidence/21/REPORT.md) now tests eight feeds, frozen goals, recognition of completed work and reviewed exceptions on synthetic data. The [stage 22 evaluation](../../evidence/22/REPORT.md) adds stored results and scoped historical comparisons. For implementation and current evidence see [progress](PROGRESS.md) and [application setup](../../README.md).
 
 **The grading requirement is in the specification. A complete history of changes during a shift is only partly covered.** The owner confirmed one pre-shift production run, with the plan ready at shift start. Keep observing after that plan is ready. A change in factory conditions can make an assignment unsafe, provide evidence for a missed goal or affect the next plan. Those are three separate decisions.
 

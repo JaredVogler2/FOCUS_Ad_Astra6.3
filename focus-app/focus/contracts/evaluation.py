@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from decimal import Decimal
 from fractions import Fraction
 from typing import Literal
 
-from focus.codec import Record, require_hashes
+from focus.codec import CodecError, Record, decode_canonical, require_hashes
 from focus.ids import require_id
 
 Grade = Literal["A", "B", "C", "D", "F"]
@@ -126,6 +126,62 @@ class Evaluation(Record):
                 raise ValueError("UNSCORED_RESULT_REQUIRED")
         elif self.result is None or (self.score, self.grade) != (self.result.score, self.result.grade):
             raise ValueError("SCORE_TRACE_MISMATCH")
+
+
+@dataclass(frozen=True, slots=True)
+class SwapWatch(Record):
+    missed_unexcused: Fraction
+    missed_no_reason: Fraction
+    missed_no_reason_MUST: Fraction
+    possible_swap: Fraction | None
+    possible_swap_MUST: Fraction | None
+    D: Fraction
+    D_MUST: Fraction
+    Uc: Fraction | None
+    swap_share_of_unplanned: Fraction | None
+    swap_share_of_expected: Fraction | None
+    swap_share_of_MUST: Fraction | None
+    flags: tuple[str, ...] = ()
+    flags_by_team: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
+
+
+@dataclass(frozen=True, slots=True)
+class Executability(Record):
+    B: Fraction
+    E: Fraction
+    D: Fraction
+    Cp: Fraction
+    done_before_shift: Fraction
+    loss_by_cause: Mapping[str, Fraction]
+    loss_by_causing_team: Mapping[str, Fraction]
+    adherence_pooled: Fraction | None
+    unexcused_shortfall_share: Fraction | None
+    excused_share: Fraction | None
+    excused_share_by_cause: Mapping[str, Fraction]
+    excused_share_by_causing_team: Mapping[str, Fraction]
+    done_before_shift_share: Fraction | None
+    repeat_miss_jobs: tuple[str, ...] | None = None
+    plan_quality_alarm: bool | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class _ShiftLoss:
+    swap: SwapWatch | None
+    executability: Executability | None
+
+
+def decode_loss(raw: bytes):
+    """Read the two shift indicators once. Preserve other historical loss formats."""
+    try:
+        pair = decode_canonical(raw, _ShiftLoss)
+    except CodecError as error:
+        if error.code not in ("UNKNOWN_FIELD", "MISSING_FIELD", "TYPE_MISMATCH"):
+            raise
+        value = decode_canonical(raw, object)
+        if isinstance(value, Mapping) and value.keys() == {"swap", "executability"}:
+            raise
+        return value
+    return {"swap": pair.swap, "executability": pair.executability}
 
 
 @dataclass(frozen=True, slots=True)

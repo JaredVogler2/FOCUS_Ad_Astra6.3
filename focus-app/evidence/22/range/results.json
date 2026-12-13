@@ -1,0 +1,201 @@
+{
+  "python": "3.12.14",
+  "cases": [
+    {
+      "case": "quarter",
+      "wall_ns": 9019662588,
+      "cpu_ns": 6955021048,
+      "generate_rows_ns": 7511059134,
+      "before_kib": 33076,
+      "peak_kib": 34356,
+      "increase_kib": 1280,
+      "rows": 8832,
+      "results": [
+        {
+          "period": {
+            "period": "quarter",
+            "date": "2026-11-10"
+          },
+          "rows": 8832,
+          "totals": {
+            "b": "37094400",
+            "d": "36564480",
+            "e": "529920",
+            "cp": "32060160",
+            "u": "1898880",
+            "uc": "1898880",
+            "o": "0"
+          },
+          "months": 3,
+          "score": "91.8",
+          "response_sha256": "4e3ff0511449b4baf5c5da6220089bcaf15cd2da9a2d9b3eeb85e13259630a0a"
+        }
+      ]
+    },
+    {
+      "case": "custom",
+      "wall_ns": 36650935033,
+      "cpu_ns": 32723717250,
+      "generate_rows_ns": 31546846050,
+      "before_kib": 33144,
+      "peak_kib": 36600,
+      "increase_kib": 3456,
+      "rows": 38400,
+      "results": [
+        {
+          "period": {
+            "period": "custom",
+            "from": "2025-11-27",
+            "to": "2026-12-31"
+          },
+          "rows": 38400,
+          "totals": {
+            "b": "161280000",
+            "d": "158976000",
+            "e": "2304000",
+            "cp": "139392000",
+            "u": "8256000",
+            "uc": "8256000",
+            "o": "0"
+          },
+          "months": 14,
+          "score": "91.8",
+          "response_sha256": "851666d99fbe384444f7ee2b3169e8bfb060e0daea507b7096eb32348c7077ec"
+        }
+      ]
+    },
+    {
+      "case": "years",
+      "wall_ns": 120712990137,
+      "cpu_ns": 102570060694,
+      "generate_rows_ns": 103002941702,
+      "before_kib": 33180,
+      "peak_kib": 40860,
+      "increase_kib": 7680,
+      "rows": 140256,
+      "results": [
+        {
+          "period": {
+            "period": "year",
+            "date": "2023-01-01"
+          },
+          "rows": 35040,
+          "totals": {
+            "b": "147168000",
+            "d": "145065600",
+            "e": "2102400",
+            "cp": "127195200",
+            "u": "7533600",
+            "uc": "7533600",
+            "o": "0"
+          },
+          "months": 12,
+          "score": "91.8",
+          "response_sha256": "3be3252b77b2149509d005dd5fb3c5b992ae1583e8094b63381973d37d531ffe"
+        },
+        {
+          "period": {
+            "period": "year",
+            "date": "2024-01-01"
+          },
+          "rows": 35136,
+          "totals": {
+            "b": "147571200",
+            "d": "145463040",
+            "e": "2108160",
+            "cp": "127543680",
+            "u": "7554240",
+            "uc": "7554240",
+            "o": "0"
+          },
+          "months": 12,
+          "score": "91.8",
+          "response_sha256": "ac356d7afc861d216a48f384cac288d5d40f1cdd1cb646e082f77530d5335828"
+        },
+        {
+          "period": {
+            "period": "year",
+            "date": "2025-01-01"
+          },
+          "rows": 35040,
+          "totals": {
+            "b": "147168000",
+            "d": "145065600",
+            "e": "2102400",
+            "cp": "127195200",
+            "u": "7533600",
+            "uc": "7533600",
+            "o": "0"
+          },
+          "months": 12,
+          "score": "91.8",
+          "response_sha256": "00110a7d378e2c66589d39f57f35a0459872228f7b47c767ddcef1ecd20d488e"
+        },
+        {
+          "period": {
+            "period": "year",
+            "date": "2026-01-01"
+          },
+          "rows": 35040,
+          "totals": {
+            "b": "147168000",
+            "d": "145065600",
+            "e": "2102400",
+            "cp": "127195200",
+            "u": "7533600",
+            "uc": "7533600",
+            "o": "0"
+          },
+          "months": 12,
+          "score": "91.8",
+          "response_sha256": "d17e7b3bf6b24a72a3848ab38ff14e49a9c8daf672ec093360f092c15e52a1f5"
+        }
+      ]
+    },
+    {
+      "case": "summary",
+      "wall_ns": 40094325545,
+      "cpu_ns": 27976581450,
+      "generate_rows_ns": 0,
+      "before_kib": 33144,
+      "peak_kib": 39544,
+      "increase_kib": 6400,
+      "rows": 140256,
+      "results": [
+        {
+          "rows": 140256,
+          "totals": {
+            "b": "589075200",
+            "d": "580659840",
+            "e": "8415360",
+            "cp": "509129280",
+            "u": "30155040",
+            "uc": "30155040",
+            "o": "0"
+          },
+          "score": "91.8",
+          "response_sha256": "8b4180da19613857138b7f9e0ccd70f4fd17a59617ad74fc804d09644475347a"
+        }
+      ]
+    },
+    {
+      "case": "jobs",
+      "wall_ns": 9787448606,
+      "before_kib": 32664,
+      "peak_kib": 32792,
+      "increase_kib": 128,
+      "returned": 50,
+      "totals": {
+        "planned_minutes": "22500000",
+        "done": "20250000",
+        "missed": "2250000",
+        "excused": "0",
+        "open": "0",
+        "unplanned": "0",
+        "no_plan": "0",
+        "out_of_sequence": "318000",
+        "groups": "375000"
+      }
+    }
+  ]
+}

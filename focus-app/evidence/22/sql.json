@@ -1,0 +1,363 @@
+{
+  "synthetic": true,
+  "database": "SQL Server 2022 disposable",
+  "migration_replay": [
+    {
+      "case": "v9 preview",
+      "changed": false,
+      "drift": [],
+      "ms": 1100,
+      "result": "ok",
+      "state": "PENDING"
+    },
+    {
+      "case": "v9 wrong approval",
+      "drift": [],
+      "ms": 787,
+      "result": "MANIFEST_NOT_CONFIRMED"
+    },
+    {
+      "case": "v9 install",
+      "changed": true,
+      "drift": [],
+      "ms": 1516,
+      "result": "ok",
+      "state": "APPLIED"
+    },
+    {
+      "case": "v9 verify",
+      "changed": false,
+      "drift": [],
+      "ms": 1194,
+      "result": "ok",
+      "state": "APPLIED"
+    },
+    {
+      "case": "v9 auto verify",
+      "changed": false,
+      "drift": [],
+      "ms": 1511,
+      "result": "ok",
+      "state": "APPLIED"
+    },
+    {
+      "case": "v9 auto preview",
+      "changed": false,
+      "drift": [],
+      "ms": 1133,
+      "result": "ok",
+      "state": "APPLIED"
+    },
+    {
+      "case": "v9 retry",
+      "changed": false,
+      "drift": [],
+      "ms": 1133,
+      "result": "ok",
+      "state": "APPLIED"
+    }
+  ],
+  "manifests": {
+    "manifest_sha256": "1e4136e76dc9f7c14b7649b3aed2754f6565a344bad31a741f8f9e842d20cd37",
+    "v2": "86f35f7b8583ebd5e723c088b3c7a0530e59ba8339025c68a9ea6adc5365a754",
+    "v3": "ffbf3de464d3d9f6e0b19e16184c82f6548fb0bfe5f15b1dead1794771066a39",
+    "v4": "46fc14ade1ccefbe7ce65425edd0fc0d01b56e6bc74363e3913564cc51a201b9",
+    "v5": "442f4d7122f4814baf92eeda6b4b73fb368fc4e7a89eda38c9fa6c99fd14f8fa",
+    "v6": "d955fc9a6f483d950308cc1948c9f285329030986293ee741d1e20b97a5afc82",
+    "v7": "7c56e56bcb7d0cc2c26b90e9845afffe92e1e656d2848e8aca5415750d96eb01",
+    "v8": "b11d3b5da7bf09f31c4c7c3139fdaeee64c4904c6e22b1ac965cc2f0b4b4792f",
+    "v9": "26a216a229f8d90932ab3f538ff496fe89c0650b17cbad6f3b691005fe483fba",
+    "seeded": 3,
+    "passed": true
+  },
+  "source_discovery": "MATCH",
+  "observation_parity": {
+    "b2_in_published_s1": {
+      "fixture": true,
+      "sql": true
+    },
+    "fixture": {
+      "actual_intervals": [
+        "ROWS",
+        1,
+        1,
+        0,
+        0
+      ],
+      "attendance_evidence": [
+        "ROWS",
+        2,
+        2,
+        0,
+        0
+      ],
+      "defect_evidence": [
+        "ROWS",
+        1,
+        1,
+        0,
+        0
+      ],
+      "disruption_claims": [
+        "ROWS",
+        1,
+        1,
+        0,
+        0
+      ],
+      "excusal_decisions": [
+        "ROWS",
+        1,
+        1,
+        0,
+        0
+      ],
+      "goal_amendments": [
+        "ROWS",
+        1,
+        0,
+        0,
+        1
+      ],
+      "holding_evidence": [
+        "ROWS",
+        2,
+        2,
+        0,
+        0
+      ],
+      "lifecycle_events": [
+        "ROWS",
+        6,
+        5,
+        0,
+        1
+      ]
+    },
+    "fixture_history": {
+      "amendments": 0,
+      "attendance": 2,
+      "claims": 10,
+      "decisions": 1,
+      "defects": 1,
+      "events": 5,
+      "holdings": 2,
+      "intervals": 1,
+      "violations": 1
+    },
+    "fixture_quarantine": [
+      "ALREADY_IN_GOAL",
+      "REPORTED_NOT_VERIFIED"
+    ],
+    "observation_cut_utc": "2026-10-26T20:00:00Z",
+    "planning_cut_utc": "2026-10-26T09:40:00Z",
+    "same_plan_exact_match": true,
+    "sql": {
+      "actual_intervals": [
+        "ROWS",
+        1,
+        1,
+        0,
+        0
+      ],
+      "attendance_evidence": [
+        "ROWS",
+        2,
+        2,
+        0,
+        0
+      ],
+      "defect_evidence": [
+        "ROWS",
+        1,
+        1,
+        0,
+        0
+      ],
+      "disruption_claims": [
+        "ROWS",
+        1,
+        1,
+        0,
+        0
+      ],
+      "excusal_decisions": [
+        "ROWS",
+        1,
+        1,
+        0,
+        0
+      ],
+      "goal_amendments": [
+        "ROWS",
+        1,
+        0,
+        0,
+        1
+      ],
+      "holding_evidence": [
+        "ROWS",
+        2,
+        2,
+        0,
+        0
+      ],
+      "lifecycle_events": [
+        "ROWS",
+        6,
+        5,
+        0,
+        1
+      ]
+    },
+    "sql_history": {
+      "amendments": 0,
+      "attendance": 2,
+      "claims": 10,
+      "decisions": 1,
+      "defects": 1,
+      "events": 5,
+      "holdings": 2,
+      "intervals": 1,
+      "violations": 1
+    },
+    "sql_quarantine": [
+      "ALREADY_IN_GOAL",
+      "REPORTED_NOT_VERIFIED"
+    ],
+    "verified_reader": "focus_evaluator"
+  },
+  "evaluations": {
+    "PROD-A": {
+      "components": {
+        "B": {
+          "den": 1,
+          "num": 910
+        },
+        "B0": {
+          "den": 1,
+          "num": 910
+        },
+        "Cp": {
+          "den": 1,
+          "num": 240
+        },
+        "D": {
+          "den": 1,
+          "num": 670
+        },
+        "E": {
+          "den": 1,
+          "num": 240
+        },
+        "O": {
+          "den": 1,
+          "num": 0
+        },
+        "U": {
+          "den": 1,
+          "num": 0
+        },
+        "Uc": {
+          "den": 1,
+          "num": 0
+        },
+        "oos_affected": {
+          "den": 1,
+          "num": 0
+        },
+        "reasons": []
+      },
+      "jobs": 8,
+      "score": "35.8",
+      "status": "demonstration"
+    },
+    "PROD-B": {
+      "components": {
+        "B": {
+          "den": 1,
+          "num": 408
+        },
+        "B0": {
+          "den": 1,
+          "num": 408
+        },
+        "Cp": {
+          "den": 1,
+          "num": 2
+        },
+        "D": {
+          "den": 1,
+          "num": 408
+        },
+        "E": {
+          "den": 1,
+          "num": 0
+        },
+        "O": null,
+        "U": {
+          "den": 1,
+          "num": 0
+        },
+        "Uc": {
+          "den": 1,
+          "num": 0
+        },
+        "oos_affected": null,
+        "reasons": [
+          "OOS_CLASSIFICATION_UNKNOWN"
+        ]
+      },
+      "jobs": 6,
+      "score": null,
+      "status": "unknown"
+    },
+    "QA": {
+      "components": {
+        "B": {
+          "den": 1,
+          "num": 110
+        },
+        "B0": {
+          "den": 1,
+          "num": 110
+        },
+        "Cp": {
+          "den": 1,
+          "num": 0
+        },
+        "D": {
+          "den": 1,
+          "num": 110
+        },
+        "E": {
+          "den": 1,
+          "num": 0
+        },
+        "O": {
+          "den": 1,
+          "num": 0
+        },
+        "U": {
+          "den": 1,
+          "num": 0
+        },
+        "Uc": {
+          "den": 1,
+          "num": 0
+        },
+        "oos_affected": {
+          "den": 1,
+          "num": 0
+        },
+        "reasons": []
+      },
+      "jobs": 6,
+      "score": "0.0",
+      "status": "demonstration"
+    }
+  },
+  "matched_same_cut_fixture": true,
+  "evidence_deletion_guard": true,
+  "pytest": "19 passed in 111.54s (0:01:51)"
+}

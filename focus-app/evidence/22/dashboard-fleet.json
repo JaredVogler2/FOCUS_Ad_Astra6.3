@@ -1,0 +1,64 @@
+{
+  "synthetic": true,
+  "aircraft": 50,
+  "policy": "DEMONSTRATION",
+  "attainment_percent": 80,
+  "adherence_percent": 20,
+  "sequence_percent": 10,
+  "cohorts": [
+    {
+      "day": "2026-10-26",
+      "shift": 1,
+      "teams": [
+        {
+          "team": "PROD-B",
+          "revision": 1,
+          "stand_in": false,
+          "as_of": "2026-10-26T20:00:00Z",
+          "status": "demonstration",
+          "score": "100.0",
+          "reasons": [],
+          "b0": 1248,
+          "b": 1248,
+          "e": 0,
+          "d": 1248,
+          "cp": 1248,
+          "u": 0,
+          "uc": 0,
+          "o": 0,
+          "units": 14,
+          "credited_units": 14,
+          "pending_claims": 0,
+          "causes": {},
+          "added": 0,
+          "missed": 0,
+          "pending": 0,
+          "unknown": 0,
+          "unexplained": 0
+        }
+      ],
+      "unscored": 0,
+      "result": {
+        "status": "demonstration",
+        "score": "100.0",
+        "reasons": [],
+        "b0": 1248,
+        "b": 1248,
+        "e": 0,
+        "d": 1248,
+        "cp": 1248,
+        "u": 0,
+        "uc": 0,
+        "o": 0,
+        "added": 0,
+        "missed": 0,
+        "pending": 0,
+        "unknown": 0,
+        "unexplained": 0,
+        "pending_claims": 0,
+        "units": 14,
+        "credited_units": 14
+      }
+    }
+  ]
+}

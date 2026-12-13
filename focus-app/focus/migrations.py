@@ -23,11 +23,11 @@ _BASELINE_SCHEMA = "281d3f8f382113a202b88a1409f2de34842c2c32789ef589c9b4ed7e4c44
 _BASELINE_ROLES = "e7ed2e78b9d7caa36566463f3d882ff09be815d984d093b401ed3dc1541c5075"
 _COMMITMENT_ROLES = "5a57ad0fab58adefdcd6dc3e5f81a4cb285f2e218eddab5cd89a279905137edd"
 _PIPELINE_ROLES = "8e0c7f80288d43c1ac23994b4f8f4810a9e8967da75db080851a1932df0e592e"
-_UPGRADES = ("2", "3", "4", "5", "6", "7", "8")
+_UPGRADES = ("2", "3", "4", "5", "6", "7", "8", "9")
 _ORIGIN_NOTE = b" NULL when the previous duty''s location is unknown (travel.unknown_origin_minutes)."
 _ORIGIN_REQUIRED = b"(FromLine IS NOT NULL AND ToLine IS NOT NULL AND FromLine <> ToLine)"
 _ORIGIN_OPTIONAL = b"(ToLine IS NOT NULL AND (FromLine IS NULL OR FromLine <> ToLine))"
-# Reverse only reviewed v4 through v8 differences for the signed v1 script.
+# Reverse only reviewed v4 through v9 differences for the signed v1 script.
 _BASELINE_REVERSE = {
     "03_focus_control": (
         (b" Round the original interval half up to two decimal places for reporting only.", b""),
@@ -109,6 +109,26 @@ _BASELINE_REVERSE = {
         (
             b"First cause: the line''s S07 FirstUnknownReason code (focus.SnapshotAircraftEconomics) when its economics are UNKNOWN or UNSUPPORTED, otherwise COMPLETION_UNKNOWN when only the finish is unknown.",
             b"First cause: ECONOMICS_MISSING, NO_EFFECTIVE_TERM, AIRCRAFT_NOT_MAPPED, DUE_UNKNOWN, COMPLETION_UNKNOWN, UNSUPPORTED_TERM.",
+        ),
+    ),
+    "12_focus_performance": (
+        (
+            b"(PlanOfRecordId IS NULL AND PlanFinalizedAfterShiftStart IS NULL AND GoalId IS NULL) OR (PlanOfRecordId IS NOT NULL AND PlanFinalizedAfterShiftStart IS NOT NULL)",
+            b"(GoalId IS NULL AND PlanOfRecordId IS NULL AND PlanFinalizedAfterShiftStart IS NULL) OR (GoalId IS NOT NULL AND PlanOfRecordId IS NOT NULL AND PlanFinalizedAfterShiftStart IS NOT NULL)",
+        ),
+        (
+            b"The goal of record of the team-shift (D-26). NULL for an aggregate, a team-shift without a plan, or a plan with no original units and no approved addition for the team.",
+            b"For Kind = GOAL: the goal of record of the team-shift (D-26); NULL for a team-shift no plan covered (neutral NO_PLAN) and for AGGREGATE.",
+        ),
+        (
+            b"Goal of record. NULL without a plan (work listed as no_plan) or with a plan that froze no units and has no additions for the team (neutral NO_PLAN, unplanned work, PlanOfRecordId retained).",
+            b"Goal of record (NULL when no accepted executable plan covered the shift: the row is neutral NO_PLAN and its work is listed as no_plan).",
+        ),
+    ),
+    "06_evaluation": (
+        (
+            b"IF @Kind = 'GOAL' AND (@TeamShiftRowJson IS NULL OR @JobOutcomesJson IS NULL)",
+            b"IF @Kind = 'GOAL' AND @TeamShiftRowJson IS NULL",
         ),
     ),
     "11_focus_observations": (

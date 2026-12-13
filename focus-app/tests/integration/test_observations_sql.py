@@ -486,6 +486,53 @@ def test_eight_landing_feeds_match_fixture_collection(_disposable, principals, t
         ).decode(),
         flush=True,
     )
+    from focus.performance import history
+    from focus.performance.evaluation import evaluate_cut
+
+    def scores(service, receipt):
+        svc = replace(service, clock=FixedClock(receipt.as_of))
+        saved, unassigned = evaluate_cut(svc, receipt.as_of, run=receipt)
+        assert saved and all(row.appended and row.version == 1 for row in saved)
+        repeat, unknown = evaluate_cut(svc, receipt.as_of)
+        assert not any(s.appended for s in repeat)
+        assert [r.evaluation for r in repeat] == [r.evaluation for r in saved]
+        assert unknown == unassigned
+        rows = list(history.rows(svc))
+        assert len(rows) == len(saved)
+        jobs = tuple(history.jobs(svc, None, None))
+        assert jobs
+        return {
+            r.team: (
+                r.evaluation.components,
+                r.evaluation.score,
+                r.evaluation.status,
+                r.evaluation.status_reasons,
+                sorted(
+                    canonical_bytes(replace(j.job, unit_id=None, job_id=None))
+                    for j in jobs
+                    if j.team == r.team
+                ),
+            )
+            for r in rows
+        }
+
+    from focus.clock import FixedClock
+
+    file_scores = scores(base, expected)
+    assert file_scores == scores(other, replicated)
+    sql_scores = scores(roles["evaluator"], actual)
+    assert sql_scores == file_scores
+    print(
+        "S22SQL",
+        canonical_bytes(
+            {
+                t: {"status": v[2], "score": v[1], "components": v[0], "jobs": len(v[-1])}
+                for t, v in sql_scores.items()
+            }
+        ).decode(),
+        flush=True,
+    )
+
     assert sql_b2 and fixture_b2
     assert actual.receipts == expected.receipts
     assert actual.quarantine == expected.quarantine

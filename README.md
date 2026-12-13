@@ -1,10 +1,10 @@
 # FOCUS Ad Astra 6.3
 
-FOCUS plans aircraft final assembly across a shared workforce. A planner should be able to select any aircraft and see which jobs can start, who can perform them, what is blocking the rest and how a delay changes the expected delivery cost. The planned performance views compare actual work with the shift plan crews received.
+FOCUS plans aircraft final assembly across a shared workforce. A planner should be able to select any aircraft and see which jobs can start, who can perform them, what is blocking the rest and how a delay changes the expected delivery cost. The performance service compares verified work with the frozen plan crews received.
 
 **Development checkpoint · December 13, 2026**
 
-Stages 00–21 have passed synthetic checks. On two fresh SQL Server databases the [pre-shift pipeline](focus-app/evidence/20/REPORT.md) retrieved and scheduled 800 jobs on 50 aircraft. It verified the executable projections in 44.269 and 67.410 seconds. Every required check ran and found zero violations. A [two-shift trial](focus-app/evidence/19/REPORT.md) also kept eight start times after a mechanic became unavailable. Eight [observation feeds](focus-app/evidence/21/REPORT.md) now track actual work, reviewed exceptions and changes to a frozen goal. The next stage computes team results and historical comparisons. The 375,000-job schedule, authorized display and 15-minute end-to-end target remain unverified.
+Stages 00–22 have passed synthetic checks. On two fresh SQL Server databases the [pre-shift pipeline](focus-app/evidence/20/REPORT.md) retrieved and scheduled 800 jobs on 50 aircraft. It verified the executable projections in 44.269 and 67.410 seconds. Every required check ran and found zero violations. A [two-shift trial](focus-app/evidence/19/REPORT.md) also kept eight start times after a mechanic became unavailable. Eight [observation feeds](focus-app/evidence/21/REPORT.md) now track actual work, reviewed exceptions and changes to a frozen goal. The [performance service](focus-app/evidence/22/REPORT.md) now stores versioned results and computes scoped comparisons from exact work quantities. The 375,000-job schedule, authorized display and 15-minute end-to-end target remain unverified.
 
 [Fleet observation replay](focus-app/evidence/21/fleet/README.md) tracked all 14 units on 12 aircraft during the first shift. The final repeat admitted zero duplicate credits. [Snapshot replay](focus-app/evidence/20/replay_optimization/README.md) on one 7,500-job aircraft fell from 26.69 to 13.46 seconds and peak memory dropped by about 120 MiB. [Hashing 20,000 synthetic assignments](focus-app/evidence/20/candidate_hash/README.md) used 49,260 KiB at peak, down from 214,876 KiB. These isolated measurements exclude full-fleet scheduling and display.
 
@@ -14,9 +14,11 @@ Stages 00–21 have passed synthetic checks. On two fresh SQL Server databases t
 
 Download [the interactive preview](focus-app/docs/execution/dashboard/index.html) and open it locally in a browser. The [walk-through](focus-app/docs/execution/dashboard/README.md) covers the 14 roles, date controls, missed work, shared reports and QA handoffs. Start as building director, select a position and team, then compare two periods. For support queues try **Supply chain** and inspect Kit K4 alongside Tag T9. Use **Fleet delivery** to inspect the two SQL runs and select an aircraft for pricing evidence. Open **Shift evidence** to trace progress on an independent six-aircraft plan. All data is synthetic. Choosing a persona changes the demonstration only.
 
-[![FOCUS building performance preview](focus-app/docs/execution/dashboard/overview.png)](focus-app/docs/execution/dashboard/README.md)
+Select **Shift results** as the building director. The [first example](focus-app/evidence/22/receipt.json) tracks 242 credited minutes, 240 excused minutes and 766 minutes still missed. An unclassified sequence event holds back the combined score. The [50-aircraft example](focus-app/evidence/22/fleet.json) shows the single team with work scheduled that shift. All grades are demonstrations.
 
-A [separate historical query trial](focus-app/docs/execution/dashboard/ranges/README.md) covers four years of synthetic data. It measures pooled counts, query time, scoped access and memory independently of scheduling and rendering.
+[![FOCUS archived shift results](focus-app/docs/execution/dashboard/results.png)](focus-app/docs/execution/dashboard/README.md)
+
+A [400-day synthetic read](focus-app/evidence/22/range/README.md) across 32 teams used 36,600 KiB of peak memory. The application computed results in 5.104 s, excluding generation and SQL retrieval. A [separate historical query trial](focus-app/docs/execution/dashboard/ranges/README.md) covers four years of synthetic data. It measures pooled counts, query time, scoped access and memory independently of scheduling and rendering.
 
 ## What has been measured
 
@@ -53,6 +55,8 @@ python -m pip install -e ".[verify,dev]" -c requirements.lock
 python -m focus.cli census --dry-run --mode fixture --scenario manufacturing_demo --cutoff 2026-10-26T10:00:00Z
 python -m evidence.20.replay
 python -m evidence.21.replay --out /tmp/focus-observations
+python -m evidence.22.replay --out /tmp/focus-evaluations.json
+python -m evidence.22.range.trial --check
 python -m evidence.20.fleet.audit
 ```
 

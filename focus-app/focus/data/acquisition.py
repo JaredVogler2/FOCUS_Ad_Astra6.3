@@ -192,6 +192,7 @@ def begin_or_replay(request, cutoff, repo, *, deps):
     )
     if initial.mode == "FIXTURE":
         repo.register(deps.policy)
+        repo.register(deps.policy_set.grading)
     handle = repo.begin(
         initial, policy_id=deps.policy.policy_id, code_ref=request.code_ref, actor="source"
     )

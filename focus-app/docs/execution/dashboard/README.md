@@ -1,8 +1,34 @@
 # FOCUS dashboard preview
 
-Open [index.html](index.html) in a browser that permits local HTML and JavaScript. The entire interactive design is in that one file. It uses only invented examples. No sign-in, server, scheduler, external assets or database are involved. Changes live in the current tab until reload or **Reset preview**. Keep real data out of the preview.
+Open [index.html](index.html) in a browser that permits local HTML and JavaScript. The entire interactive design is in that one file. **Shift results**, **Shift evidence** and **Fleet delivery** display archived outputs from synthetic runs. The other screens use separate illustrations. Viewing the file requires no sign-in, server, scheduler, external assets or database. Changes live in the current tab until reload or **Reset preview**. Keep real data out of the preview.
 
 ![Building director's view showing the scope controls, work trend, primary causes and position breakdown](overview.png)
+
+## Read a historical shift result
+
+As **Building director** or **Planning & data**, open **Shift results**. Both samples show the first shift on 26 October 2026, evaluated with evidence known by 20:00 UTC. The aircraft count identifies the source fleet for each separate plan. Scores apply only to the listed teams and shift. The scoring policy has no owner approval. These demonstration results have no authority for employee evaluation or pay.
+
+![Three team results with frozen, added, excused, expected, credited and missed minutes](results.png)
+
+The [six-aircraft archive](../../../evidence/22/dashboard-six.json) starts with 1,068 frozen standard person-minutes. Adding 180 minutes and excusing 240 leaves 1,008 expected. Crews earned credit for 242 minutes and missed 766. Of the missed minutes, 458 have no reason on record. Six claims await review. These claims can overlap and have no effect on expected work until approved.
+
+* Select **PROD-B** to see the [evidence behind its result](results-team.png). Two minutes earned credit. The team has zero minutes of work with unknown disposition, yet a sequence event lacks a confirmed classification. That leaves the sequence charge unknown. The team score and the combined score are withheld. QA's known zero stays visible.
+* Choose **How scoring works** to see the demonstration weights. The evaluation service pools exact minutes before scoring, including minutes from teams missing a score. The dashboard uses the stored score and shows pending work separately from pending claims.
+* Choose **50 aircraft** to view the [second archive](../../../evidence/22/dashboard-fleet.json). The only team evaluated in this sample is PROD-B. All 14 units earned credit, totaling 1,248 minutes. The 100.0 demonstration result says nothing about completion elsewhere in the fleet.
+
+The [exporter](performance_data.py) checks the synthetic fixture source, aircraft census, policy and current evaluation revision. It reconciles each team's total with the retained unit evidence before publishing grouped counts and minutes. The archive excludes names, person and job identifiers, claim text and raw observations. Anyone with this HTML file can inspect the embedded totals. Production use requires role and scope enforcement on the server.
+
+To refresh both data files, set `SIX_RUNTIME` and `FLEET_RUNTIME` to the completed synthetic fixture runtimes with Stage 22 evaluation evidence still available. Run these commands from the application directory.
+
+```sh
+.venv/bin/python docs/execution/dashboard/performance_data.py --runtime "$SIX_RUNTIME" --aircraft 6 --out evidence/22/dashboard-six.json
+.venv/bin/python docs/execution/dashboard/performance_data.py --runtime "$FLEET_RUNTIME" --aircraft 50 --out evidence/22/dashboard-fleet.json
+.venv/bin/python docs/execution/dashboard/performance_data.py --embed
+.venv/bin/python docs/execution/dashboard/performance_data.py --check
+.venv/bin/python -m pytest -q docs/execution/dashboard/test_performance_data.py
+```
+
+The final two checks work from the saved files alone. Run the browser checks below after a refresh.
 
 ## Compare work with a frozen shift
 
@@ -72,3 +98,5 @@ An earlier run measured a **43.3 ms median and 265.2 ms p95** across 30 warm in-
 The stage 20 run exercised the fleet view at seven additional widths, checked late-only, model and price filters, inspected line 1301 and both timing receipts, and checked navigation by role. Chromium made zero network requests. The same 30 warm history trials had an 18.7 ms median and a 34.9 ms p95 on that run. These browser timings exclude operational queries, network time and scheduling.
 
 The [stage 21 check](../../../evidence/21/browser.json) exercised the archived observation view across seven widths. The six open reviews link three teams to two causes. Five require Industrial engineering and one needs a manager. The preview embeds grouped counts only. In this run the illustrative history loop took 22.3 ms at the median and 34.7 ms at p95.
+
+The [stage 22 check](../../../evidence/22/dashboard-browser.json) checked both result samples at seven widths from 320 to 1440 pixels, all 14 role menus, the four team records and the scoring explanation. The browser issued zero network requests. The history timings in this receipt apply only to the separate illustrative history loop.

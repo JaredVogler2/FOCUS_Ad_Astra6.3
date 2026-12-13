@@ -238,8 +238,9 @@ def _pipeline_update(root, prior, previous_catalog):
     """Role-scoped pipeline control, protected retention and exact elapsed-time metadata."""
     name = "0008_pipeline.sql"
     path = root / "sql/migrations" / name
-    programs = tuple(
-        root / "sql/programmability" / file for file in ("09_retention.sql", "13_pipeline_control.sql")
+    programs = (
+        root / "schema/migration_inputs/0008/09_retention.sql",
+        root / "sql/programmability/13_pipeline_control.sql",
     )
     for item in (path, *programs):
         if item.resolve() != item or not item.is_file():
@@ -282,6 +283,58 @@ def _pipeline_update(root, prior, previous_catalog):
     return Migration(8, script, canonical_bytes(manifest)), expected
 
 
+def _evaluation_update(root, prior, previous_catalog):
+    """Y12-01, Y12-07, Y12-08 and P22-05. Preserve every earlier reviewed migration."""
+    name = "0009_evaluation.sql"
+    path = root / "sql/migrations" / name
+    evaluation = root / "sql/programmability/06_evaluation.sql"
+    retention = root / "sql/programmability/09_retention.sql"
+    for item in (path, evaluation, retention):
+        if item.resolve() != item or not item.is_file():
+            raise SqlError("MIGRATION_OBJECTS_MISSING")
+    script = path.read_bytes()
+    digest = sha256(script).hexdigest()
+    batches = split_on_go(script)
+    if (
+        digest != "dd967b1c6f10399d70eefaf0d5b6e607278577bd5e111fd5cee7a5b4e179200e"
+        or sha256(evaluation.read_bytes()).hexdigest()
+        != "abafdc89a2701f2b8fbfc9b10db6e4b0be70a75157dd47d8ca69cab15708c895"
+        or sha256(retention.read_bytes()).hexdigest()
+        != "faa8fb8a0228196a45766c973acf2d576fc578e2500184bdb2db2213e3bdb395"
+        or batches[2] != split_on_go(evaluation.read_bytes())[2]
+        or batches[3] != split_on_go(retention.read_bytes())[3]
+    ):
+        raise SqlError("MIGRATION_CHECKSUM_MISMATCH")
+    expected = deepcopy(previous_catalog)
+    key = "focus.TeamShiftPerformance.CK_TeamShiftPerformance_Plan"
+    normalized = (
+        "([PlanOfRecordId] IS NULL AND [PlanFinalizedAfterShiftStart] IS NULL AND [GoalId] IS NULL OR "
+        "[PlanOfRecordId] IS NOT NULL AND [PlanFinalizedAfterShiftStart] IS NOT NULL)"
+    )
+    expected["checks"][key][-1] = sha256(normalized.encode("utf-16-le")).hexdigest().upper()
+    procedures = ("focus.usp_AppendEvaluation", "focus.usp_PurgeEvaluationEvidence")
+    for name_in_catalog, batch in zip(procedures, batches[2:4], strict=True):
+        definition = batch.decode().replace("CREATE OR ALTER", "CREATE  ", 1)
+        expected["modules"][name_in_catalog][-1] = (
+            sha256(definition.encode("utf-16-le")).hexdigest().upper()
+        )
+    manifest = {
+        "version": 9,
+        "name": name,
+        "prior_manifest": prior.manifest_sha,
+        "catalog_sha256": content_sha256(expected),
+        "objects": {
+            key: "CHECK",
+            **dict.fromkeys(procedures, "PROCEDURE"),
+            "focus.Evaluation.GoalId": "DESCRIPTION",
+            "focus.TeamShiftPerformance.GoalId": "DESCRIPTION",
+        },
+        "script_sha256": digest,
+        "batches": len(batches),
+    }
+    return Migration(9, script, canonical_bytes(manifest)), expected
+
+
 def update_chain(root, baseline, version):
     if str(version) not in _UPGRADES or type(version) is not int:
         raise SqlError("MIGRATION_CHECKSUM_MISMATCH")
@@ -298,6 +351,8 @@ def update_chain(root, baseline, version):
         chain.append(_publication_update(root, *chain[-1]))
     if version >= 8:
         chain.append(_pipeline_update(root, *chain[-1]))
+    if version >= 9:
+        chain.append(_evaluation_update(root, *chain[-1]))
     return chain
 
 
