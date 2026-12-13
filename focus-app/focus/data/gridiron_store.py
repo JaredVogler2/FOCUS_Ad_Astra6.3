@@ -101,6 +101,11 @@ _LEAGUE = "ScopeKey,LeagueCode,Title,Mode,SiteTimezone,CreatedBy"
 _SEASON = "LeagueId,SeasonCode,Title,GridironPolicyId,StartIsoWeek,RegularWeeks,PlayoffFranchises,FranchiseCount"
 
 
+def _season_definition(row):
+    """Match the SQL definition projection. Only the worker may close a season."""
+    return {k: v for k, v in row.items() if k != "closed_at_utc"}
+
+
 class Gridiron:
     def __init__(self, store: FixtureStore | SqlStore):
         self.store = store
@@ -137,7 +142,8 @@ class Gridiron:
                 policies[season.policy_id] = doc
                 for name, item in (("League", league), ("Season", season)):
                     record = strict_loads(canonical_bytes(item))
-                    if state.setdefault(name, {}).setdefault(item.id, record) != record:
+                    stored = state.setdefault(name, {}).setdefault(item.id, record)
+                    if (_season_definition(stored) if name == "Season" else stored) != record:
                         raise SqlError("GRIDIRON_SETUP_CONFLICT")
             return
         policies = store.resolve("gridiron.Policy")
@@ -235,7 +241,7 @@ class Gridiron:
         store = self.store
         if isinstance(store, FixtureStore):
             row = store.get("gridiron:" + scope).get("Season", {}).get(season_id)
-            return decode_canonical(canonical_bytes(row), Season) if row else None
+            return decode_canonical(canonical_bytes(_season_definition(row)), Season) if row else None
         with store.transaction() as cur:
             columns = ",".join("s." + name for name in _SEASON.split(","))
             cur.execute(

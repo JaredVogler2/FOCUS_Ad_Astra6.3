@@ -1,0 +1,366 @@
+{
+  "archive_bytes": 1257427815,
+  "authority": "GAME_ONLY",
+  "award_rows": {
+    "CHAMPION": 1,
+    "RUNNER_UP": 1,
+    "WEEK_GAME_BALL": 12
+  },
+  "cuts": [
+    {
+      "receipt": {
+        "as_of": "2026-10-22T12:00:00Z",
+        "not_due": [
+          {
+            "reason": "CUTOFF_NOT_REACHED",
+            "week": "2026-W43"
+          }
+        ],
+        "status": "ok",
+        "weeks": [
+          {
+            "franchises_by_status": {
+              "READY": 6
+            },
+            "from_state": "UPCOMING",
+            "game_digest": "0b9856bcb9935a59b570a6ed9c6a6871bf44d6070c76f32082beee194cc50072",
+            "games_by_outcome": {
+              "SIMULATED": 3
+            },
+            "guard_hits": [],
+            "rating_revision": 1,
+            "reasons": [],
+            "revision": 1,
+            "standings_digest": "351c85fd0f349dabe95a5db9bc9f2651c8638cecc882c629e7836c7b3cea4e4d",
+            "status": "completed",
+            "to_state": "CLOSED",
+            "week": "2026-W33",
+            "week_id": "GWK-09939520b0b23e1723b82fa12fda23ab82cc18271151fa1d7e81e76f038b5e4d"
+          },
+          {
+            "franchises_by_status": {
+              "READY": 6
+            },
+            "from_state": "UPCOMING",
+            "game_digest": "17517760bc267f58d024e0f2af7bc32c4ea5b5aba6eddc862494e814f9da042c",
+            "games_by_outcome": {
+              "SIMULATED": 3
+            },
+            "guard_hits": [],
+            "rating_revision": 1,
+            "reasons": [],
+            "revision": 1,
+            "standings_digest": "5fd077cbf96040a11b23e9d817aa0cf7bfe1fb4ce53a3ee4ef0b27fd0b8898c2",
+            "status": "completed",
+            "to_state": "CLOSED",
+            "week": "2026-W34",
+            "week_id": "GWK-a3eec59bdb15d3bc906a2c603e1457528faf2522ebba81a30f77076dbb1456e1"
+          },
+          {
+            "franchises_by_status": {
+              "READY": 6
+            },
+            "from_state": "UPCOMING",
+            "game_digest": "5fdfeb8be94cc7dd211917d73b8edbe975a413cf25ed40ed979f15e4ba736db4",
+            "games_by_outcome": {
+              "SIMULATED": 3
+            },
+            "guard_hits": [],
+            "rating_revision": 1,
+            "reasons": [],
+            "revision": 1,
+            "standings_digest": "54dab1a3c432f029036e3334ee13cbebbadbf0972cd408ef86611f8d99ef31cd",
+            "status": "completed",
+            "to_state": "CLOSED",
+            "week": "2026-W35",
+            "week_id": "GWK-e6647183cc23e688d44dcea10bc0b562e3ed2420e847250990749450484d923b"
+          },
+          {
+            "franchises_by_status": {
+              "NEUTRAL": 1,
+              "READY": 5
+            },
+            "from_state": "UPCOMING",
+            "game_digest": "a249455911a437f16d5c02df1ed087c7e92161f5f8742b1b8dbb83619aa823b7",
+            "games_by_outcome": {
+              "SIMULATED": 3
+            },
+            "guard_hits": [],
+            "rating_revision": 1,
+            "reasons": [],
+            "revision": 1,
+            "standings_digest": "84ff32a9219283b209b6214accd44f9aeae22098a0ed71dac27de924c6fa1880",
+            "status": "completed",
+            "to_state": "CLOSED",
+            "week": "2026-W36",
+            "week_id": "GWK-7202a32669ba7f1645de05a028c009ec93ff7e7b445e89b031a46d92e5f4a5c6"
+          },
+          {
+            "franchises_by_status": {
+              "READY": 6
+            },
+            "from_state": "UPCOMING",
+            "game_digest": "fb9aaf43ea63b1a145fd1bc149fae1f4fab1a75438ee8ef2d229b764f5efacfc",
+            "games_by_outcome": {
+              "SIMULATED": 3
+            },
+            "guard_hits": [],
+            "rating_revision": 1,
+            "reasons": [],
+            "revision": 1,
+            "standings_digest": "0bacaf8671f8aaa73fe608d36ece85316a76371e7f841f6822012ce88deaeddc",
+            "status": "completed",
+            "to_state": "CLOSED",
+            "week": "2026-W37",
+            "week_id": "GWK-ce61d846ff4067e54c8bdb8d09476c58770dd2d0953509a2d5ef1c85d41e8dde"
+          },
+          {
+            "franchises_by_status": {
+              "READY": 5,
+              "UNKNOWN": 1
+            },
+            "from_state": "UPCOMING",
+            "game_digest": "17fb947d25681bd5ea4d3e67ec927dbb559cbb5250b15db554f5fa0a4decf71e",
+            "games_by_outcome": {
+              "RATING_UNKNOWN": 1,
+              "SIMULATED": 2
+            },
+            "guard_hits": [],
+            "rating_revision": 1,
+            "reasons": [],
+            "revision": 1,
+            "standings_digest": "152cca15aa6698b6e62ee7b9affd2d366daca764d989ed8a2e752d093169cf8f",
+            "status": "completed",
+            "to_state": "CLOSED",
+            "week": "2026-W38",
+            "week_id": "GWK-9408eb84a0cbbbaeccbee5293e5418f9227d846e7d7af07df34934e267bbc873"
+          },
+          {
+            "franchises_by_status": {
+              "READY": 5,
+              "UNKNOWN": 1
+            },
+            "from_state": "UPCOMING",
+            "game_digest": "cccf07be14bce465cd1a68210d41cbbc42af33b951f18f39c0030c91c84612b0",
+            "games_by_outcome": {
+              "RATING_UNKNOWN": 1,
+              "SIMULATED": 2
+            },
+            "guard_hits": [],
+            "rating_revision": 1,
+            "reasons": [],
+            "revision": 1,
+            "standings_digest": "c4f8c407c73733acdba0eeae354ceb5b391c40f73ff75c7457c7dbba6e0c82d4",
+            "status": "completed",
+            "to_state": "CLOSED",
+            "week": "2026-W39",
+            "week_id": "GWK-83f3e10dec3272b63ee73bc8fea31205f7c920a4c7b01dc4990479db9bd595e4"
+          },
+          {
+            "franchises_by_status": {
+              "READY": 6
+            },
+            "from_state": "UPCOMING",
+            "game_digest": "eb4012fabf86e9d677f9479c106439c4938448d168e92bbc751df249d80c3765",
+            "games_by_outcome": {
+              "SIMULATED": 3
+            },
+            "guard_hits": [],
+            "rating_revision": 1,
+            "reasons": [],
+            "revision": 1,
+            "standings_digest": "c95ea7dd4f66b9cad1beacd8eec40edf69da59a815bea5868753f2d8044e9040",
+            "status": "completed",
+            "to_state": "CLOSED",
+            "week": "2026-W40",
+            "week_id": "GWK-8ed721ec4005f77f1dc9dabdf0e5055f879eaaad710116ce66441e13367cf2d5"
+          },
+          {
+            "franchises_by_status": {
+              "READY": 6
+            },
+            "from_state": "UPCOMING",
+            "game_digest": "5501c2981a42abc88c6c1939639a7d814600e81259a18e3e2d191c4e0a7e805f",
+            "games_by_outcome": {
+              "SIMULATED": 3
+            },
+            "guard_hits": [],
+            "rating_revision": 1,
+            "reasons": [],
+            "revision": 1,
+            "standings_digest": "b68c2eac6bba72fc010076c2b01be41103cca3b44605b4661d5928a3c1dbae69",
+            "status": "completed",
+            "to_state": "CLOSED",
+            "week": "2026-W41",
+            "week_id": "GWK-cfb8906f3bb2461766f230001ea76ecfcc380b68efc7dc4fd55912df2187e867"
+          },
+          {
+            "franchises_by_status": {
+              "READY": 6
+            },
+            "from_state": "UPCOMING",
+            "game_digest": "36cbdc21d32bd428f8248157f8aaf29407f00af6ad448125ec4f0675a58bd8bb",
+            "games_by_outcome": {
+              "SIMULATED": 3
+            },
+            "guard_hits": [],
+            "rating_revision": 1,
+            "reasons": [],
+            "revision": 1,
+            "standings_digest": "a900cd27e8a43a21880ffaaf1ba2c671d53a39f13dedda670c0a4aff346e7e8f",
+            "status": "completed",
+            "to_state": "CLOSED",
+            "week": "2026-W42",
+            "week_id": "GWK-c334ff040f22f7ae86cdbe1e717c62f6b5d2cd8f4fb8365d436b47b1c64305d2"
+          }
+        ]
+      },
+      "repeat_unchanged": true,
+      "wall_ns": 99305829136
+    },
+    {
+      "receipt": {
+        "as_of": "2026-10-23T12:00:00Z",
+        "not_due": [
+          {
+            "reason": "CUTOFF_NOT_REACHED",
+            "week": "2026-W43"
+          }
+        ],
+        "status": "ok",
+        "weeks": [
+          {
+            "franchises_by_status": {
+              "READY": 6
+            },
+            "from_state": "CLOSED",
+            "game_digest": "5082c2dc143cbe5fb5a438980452599eece4a030a2d05029cd40620c9c72c3e4",
+            "games_by_outcome": {
+              "SIMULATED": 3
+            },
+            "guard_hits": [],
+            "rating_revision": 2,
+            "reasons": [
+              "LATE_CORRECTION"
+            ],
+            "revision": 2,
+            "standings_digest": "6042463b9679f0b38de988dbe58ccb3b95a9db9e0298bef0e8c3f092b1620f6d",
+            "status": "completed",
+            "to_state": "CLOSED",
+            "week": "2026-W40",
+            "week_id": "GWK-8ed721ec4005f77f1dc9dabdf0e5055f879eaaad710116ce66441e13367cf2d5"
+          }
+        ]
+      },
+      "repeat_unchanged": true,
+      "wall_ns": 33313407955
+    },
+    {
+      "receipt": {
+        "as_of": "2026-11-15T12:00:00Z",
+        "not_due": [],
+        "status": "ok",
+        "weeks": [
+          {
+            "franchises_by_status": {
+              "READY": 6
+            },
+            "from_state": "OPEN",
+            "game_digest": "83fb916f61b55b348ac7e7fd1a6a66d5ceb53f8cb3fe22539b861bea519db930",
+            "games_by_outcome": {
+              "SIMULATED": 2
+            },
+            "guard_hits": [],
+            "rating_revision": 1,
+            "reasons": [],
+            "revision": 1,
+            "standings_digest": "f93e88a6be474de8d46cd4f87c8ce0b12a1b40529ce7226d590ac479e689e496",
+            "status": "completed",
+            "to_state": "CLOSED",
+            "week": "2026-W43",
+            "week_id": "GWK-5ee2012dcb3c34037818d89c9d0407bc057f48e52a71cc0aceebfbc47bd507af"
+          },
+          {
+            "franchises_by_status": {
+              "READY": 6
+            },
+            "from_state": "UPCOMING",
+            "game_digest": "2264b4f6cd6eb96e9629ea1caff9b5e8a40af40c8bf6a2a99897cb67a962e8d6",
+            "games_by_outcome": {
+              "SIMULATED": 1
+            },
+            "guard_hits": [],
+            "rating_revision": 1,
+            "reasons": [],
+            "revision": 1,
+            "standings_digest": "89a6194c9c3e4363e4001c46efe71a8ee740fe0177d22b9af33ea84aba684a15",
+            "status": "completed",
+            "to_state": "CLOSED",
+            "week": "2026-W44",
+            "week_id": "GWK-4865cccab00c8aa85585bc787b15dd24c16512580d11c8c49cc9b3a19dc99d9c"
+          }
+        ]
+      },
+      "repeat_unchanged": true,
+      "wall_ns": 56903615788
+    }
+  ],
+  "game_headers_sha": "1d984844dcbcb53ca4d10c27bf4a3e057c3d2434d43950ec3058cb5a822a2f80",
+  "new_game_revisions": 3,
+  "outcomes": {
+    "RATING_UNKNOWN": 2,
+    "SIMULATED": 31
+  },
+  "replay_after_purge": [
+    {
+      "box_sha": "89dc80533ce39bb7e4ff2935a6ef5fac28b16932634341e5786cde7dce9a6886",
+      "fixture": "GFX-419c5d056d84dacc2c15a61e03788f7ec5eee9695f2cc2f8b4f301cfcd5b0e2b",
+      "play_log_sha": "82c7a8ac1bc4eb7c95baa8bc5167170de5702bdf0c2137d9bb590ae7befca240",
+      "plays": 161,
+      "regenerated": true,
+      "revision": 1,
+      "status": "ok"
+    },
+    {
+      "box_sha": "89dc80533ce39bb7e4ff2935a6ef5fac28b16932634341e5786cde7dce9a6886",
+      "fixture": "GFX-419c5d056d84dacc2c15a61e03788f7ec5eee9695f2cc2f8b4f301cfcd5b0e2b",
+      "play_log_sha": "82c7a8ac1bc4eb7c95baa8bc5167170de5702bdf0c2137d9bb590ae7befca240",
+      "plays": 161,
+      "regenerated": true,
+      "revision": 2,
+      "status": "ok"
+    },
+    {
+      "box_sha": "bdfcef72515544ba95487e4c8881edbca200e4aa657666c1e59fc11fa598144c",
+      "fixture": "GFX-94bbf62cf718e4c9248e6b3e399e400513c6bbc0333789029e07aebe693f8e71",
+      "play_log_sha": "72b53e9b3420236f8ee2ba8c6631c383cbfa1adf65168d548216a07c6d313e58",
+      "plays": 163,
+      "regenerated": true,
+      "revision": 1,
+      "status": "ok"
+    }
+  ],
+  "retention": {
+    "GRIDIRON_PLAYER_EVIDENCE": 40066,
+    "GRIDIRON_REPLAY": 5649
+  },
+  "revised_standings": [
+    8,
+    9,
+    10
+  ],
+  "same_log_count": 2,
+  "same_seed_count": 3,
+  "season_closed": true,
+  "special_events": {
+    "FIELD_GOAL": 121,
+    "KICKOFF": 254,
+    "PAT": 104,
+    "PUNT": 369,
+    "RETURNED": 93,
+    "SAFETY": 5,
+    "TOUCHBACK": 189,
+    "TWO_POINT": 2
+  },
+  "synthetic": true
+}

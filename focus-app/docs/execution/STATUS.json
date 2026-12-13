@@ -4763,6 +4763,7 @@
         "evidence/20/packing/source.py",
         "evidence/20/parity.json",
         "evidence/20/pull/README.md",
+        "evidence/20/pull/checked.json",
         "evidence/20/pull/original.json",
         "evidence/20/pull/repeat.json",
         "evidence/20/pull/revised.json",
@@ -5764,20 +5765,176 @@
         "evidence/24/store.py"
       ],
       "remaining_gaps": [
-        "Weekly promotion, game simulation, calibration and correction lookback are stage 25 work. Live enrollment, live approvals and data remain unverified."
+        "Live enrollment, live approvals and data remain unverified. See stage 25 for synthetic scheduling of games, calibration and correction tests."
       ]
     },
     "25": {
       "title": "Gridiron II: game simulation, weekly worker and persistence",
-      "status": "not_started",
-      "fixture_verified": false,
+      "status": "fixture_verified",
+      "fixture_verified": true,
       "live_verified": false,
-      "changed_paths": [],
-      "interfaces": [],
-      "case_results": [],
-      "commands": [],
-      "evidence": [],
-      "remaining_gaps": []
+      "changed_paths": [
+        "../.github/workflows/focus-app-ci.yml",
+        "../README.md",
+        ".github/workflows/ci.yml",
+        ".gitlab-ci.yml",
+        "README.md",
+        "docs/execution/DECISIONS.md",
+        "docs/execution/PROGRESS.md",
+        "docs/execution/STATUS.json",
+        "evidence/04/migration_replay.py",
+        "focus/cli.py",
+        "focus/data/gridiron_fixture.py",
+        "focus/data/gridiron_games.py",
+        "focus/data/gridiron_results.py",
+        "focus/data/gridiron_store.py",
+        "focus/data/gridiron_weeks.py",
+        "focus/data/repositories.py",
+        "focus/data/retention_store.py",
+        "focus/data/runtime_store.py",
+        "focus/duration_migration.py",
+        "focus/gridiron/game_contracts.py",
+        "focus/gridiron/league.py",
+        "focus/gridiron/sim.py",
+        "focus/gridiron/worker.py",
+        "focus/migrations.py",
+        "focus/orchestration.py",
+        "focus/pipeline_cli.py",
+        "focus/workers.py",
+        "schema/migration_inputs/0008/13_pipeline_control.sql",
+        "sql/migrations/0011_week_events.sql",
+        "sql/programmability/13_pipeline_control.sql",
+        "sql/tests/04_grants_test.sql",
+        "tests/integration/test_gridiron_fixture.py",
+        "tests/integration/test_gridiron_fixture_results.py",
+        "tests/integration/test_gridiron_games_sql.py",
+        "tests/integration/test_gridiron_week_sql.py",
+        "tests/integration/test_gridiron_weeks_sql.py",
+        "tests/integration/test_migration_plan.py",
+        "tests/integration/test_pipeline_ci.py",
+        "tests/slow/test_gridiron_calibration.py",
+        "tests/unit/test_gridiron_season.py",
+        "tests/unit/test_gridiron_sim.py",
+        "tests/unit/test_gridiron_weeks.py",
+        "tests/unit/test_gridiron_worker.py"
+      ],
+      "interfaces": [
+        "gridiron-week, gridiron-replay, gridiron-calibrate and gridiron-erase on registered demo data",
+        "Scoped fixture and SQL week, rating and game repositories",
+        "Gridiron step after evaluation and gridiron_rebuild_week command worker",
+        "Version 11 migration for the weekly event key",
+        "Optional verification of the weekly season on disposable SQL Server in GitHub and GitLab"
+      ],
+      "case_results": [
+        {
+          "case": "A91",
+          "expected": "Independence from the pre-shift plan and manufacturing evidence",
+          "observed": "Disabled and removed league checks match the enabled plan. An injected worker failure preserves evaluation and collection.",
+          "evidence": "evidence/25/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A93",
+          "expected": "Withhold results for insufficient evidence",
+          "observed": "Two withheld results with no simulation or score.",
+          "evidence": "evidence/25/season.json",
+          "pass": true
+        },
+        {
+          "case": "A94",
+          "expected": "Replay after restart and retention",
+          "observed": "34 simulated results across both revisions reproduced in SQL, including every play log and box digest.",
+          "evidence": "evidence/25/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A104",
+          "expected": "Exclude withheld outcomes from standings and advance higher seeds on a playoff void",
+          "observed": "Two unplayed games and 31 simulated current results. Directed tests cover a playoff void.",
+          "evidence": "evidence/25/standings.json",
+          "pass": true
+        },
+        {
+          "case": "A105",
+          "expected": "Check game invariants, corruption refusal and atomic storage",
+          "observed": "10,000-game invariant test passed. SQL negative controls refused invalid result sets and rolled them back.",
+          "evidence": "evidence/25/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A106",
+          "expected": "Check balanced synthetic probabilities and no guard stops",
+          "observed": "50,000 sampled games. All five midpoint buckets passed. Zero guard stops.",
+          "evidence": "evidence/25/calibration.json",
+          "pass": true
+        },
+        {
+          "case": "A107",
+          "expected": "Resume and retain earlier versions on correction",
+          "observed": "Interrupted after one game and resumed without duplicates. Week 8 has three new game revisions. Standings through Week 10 rebuilt from current heads.",
+          "evidence": "evidence/25/season.json",
+          "pass": true
+        },
+        {
+          "case": "A110",
+          "expected": "Remove synthetic personal evidence while preserving team ratings",
+          "observed": "Retention and single-player erasure exercised. File purge removed 40,066 personal evidence rows from its current generation.",
+          "evidence": "evidence/25/REPORT.md",
+          "pass": true
+        }
+      ],
+      "commands": [
+        {
+          "cmd": "python -m ruff check .",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/check_imports.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/unit/test_gridiron*.py tests/unit/test_policy_registry.py tests/integration/test_gridiron*.py tests/integration/test_workers.py tests/integration/test_shift_evaluation.py tests/integration/test_pipeline_flow.py tests/integration/test_pipeline_host.py -m 'not sqlserver'",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/integration/test_migration_plan.py tests/integration/test_pipeline_ci.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m focus.cli gridiron-calibrate --games 10000 --seed 2601027 --out evidence/25/",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/slow/test_gridiron_calibration.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.25.season",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.25.standings",
+          "exit": 0
+        },
+        {
+          "cmd": "bash evidence/24/seed.sh -- bash -ec 'python -m pytest -q -s tests/integration/test_gridiron_{weeks,games,week}_sql.py tests/integration/test_gridiron_fixture_results.py::test_sql_erasure_real_principals && bash tools/replay_migration.sh'",
+          "exit": 0
+        }
+      ],
+      "evidence": [
+        "evidence/25/REPORT.md",
+        "evidence/25/calibration.json",
+        "evidence/25/calibration.md",
+        "evidence/25/season.json",
+        "evidence/25/season.py",
+        "evidence/25/standings.json",
+        "evidence/25/standings.py",
+        "evidence/25/verify_sql.sh",
+        "evidence/25/sql-checks.txt"
+      ],
+      "remaining_gaps": [
+        "Synthetic demo only. Live access, consent and identities unverified. A conflicting published playoff bracket needs a resolution policy. The file store retains historic synthetic generations. The authorized web application follows in later stages."
+      ]
     },
     "26": {
       "title": "Web shell, API, identity scopes and commands",

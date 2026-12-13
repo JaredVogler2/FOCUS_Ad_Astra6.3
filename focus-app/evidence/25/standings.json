@@ -1,0 +1,130 @@
+{
+  "champion": "Steel",
+  "final": {
+    "Steel": 27,
+    "Torque": 7
+  },
+  "game_headers_sha": "1d984844dcbcb53ca4d10c27bf4a3e057c3d2434d43950ec3058cb5a822a2f80",
+  "revisions": [
+    {
+      "games": [
+        {
+          "current_result": "GGR-3fb5a38cdb6787071d823371938a7760b80a49d6b6469c69430f045d0e1d4c53",
+          "current_score": [
+            6,
+            31
+          ],
+          "fixture": "GFX-419c5d056d84dacc2c15a61e03788f7ec5eee9695f2cc2f8b4f301cfcd5b0e2b",
+          "log_match": true,
+          "original_result": "GGR-2d67bc8edd748d5893576fdff40aa2b536bae7d7044619b030e0d21d5a2e72ea",
+          "original_score": [
+            6,
+            31
+          ],
+          "teams": [
+            "TRQ",
+            "FLT"
+          ]
+        },
+        {
+          "current_result": "GGR-e9c712657bd8cd2d5a84f11639bb5ccc8d34ccd80fb48abe575be24619ab319b",
+          "current_score": [
+            0,
+            27
+          ],
+          "fixture": "GFX-5de39d558fbe21f24e683cac0c41a17d8bbc3b725f6c6cb75fcb19ed2242b142",
+          "log_match": true,
+          "original_result": "GGR-c406e2d9b71aa759d3934611701b5db41b0f0175653541504da9b3b438014aa4",
+          "original_score": [
+            0,
+            27
+          ],
+          "teams": [
+            "VLT",
+            "STL"
+          ]
+        },
+        {
+          "current_result": "GGR-db5b6f943098ac38a5fea468c7a8db3ee5a89ff52673f484225f517b13b5adc3",
+          "current_score": [
+            26,
+            6
+          ],
+          "fixture": "GFX-2c47baefb629fbcb28a4d0389b437c9bc642e9e5ed140da431424f752166dfd2",
+          "log_match": false,
+          "original_result": "GGR-40dd73d228fd41a14af29009f4b5154e56fc19b3478ffa550418ff40fbdecf3c",
+          "original_score": [
+            26,
+            6
+          ],
+          "teams": [
+            "RIV",
+            "WNG"
+          ]
+        }
+      ],
+      "ratings": [
+        "GRR-27b79fb20b1a1676ee72d12fa317fde28b35f049023fed70e7151431e50233f8",
+        "GRR-684093abd20dbac160c9c97a63c686c623d46f9f762461817ee08426eb2ea2ad"
+      ],
+      "week": 8
+    }
+  ],
+  "standings": [
+    {
+      "losses": 2,
+      "not_played": 0,
+      "points": 16,
+      "rank": 1,
+      "team": "Flight",
+      "ties": 0,
+      "wins": 8
+    },
+    {
+      "losses": 4,
+      "not_played": 0,
+      "points": 12,
+      "rank": 2,
+      "team": "Wing",
+      "ties": 0,
+      "wins": 6
+    },
+    {
+      "losses": 5,
+      "not_played": 0,
+      "points": 10,
+      "rank": 3,
+      "team": "Torque",
+      "ties": 0,
+      "wins": 5
+    },
+    {
+      "losses": 4,
+      "not_played": 1,
+      "points": 9,
+      "rank": 4,
+      "team": "Steel",
+      "ties": 1,
+      "wins": 4
+    },
+    {
+      "losses": 5,
+      "not_played": 2,
+      "points": 6,
+      "rank": 5,
+      "team": "Riveters",
+      "ties": 0,
+      "wins": 3
+    },
+    {
+      "losses": 7,
+      "not_played": 1,
+      "points": 3,
+      "rank": 6,
+      "team": "Volt",
+      "ties": 1,
+      "wins": 1
+    }
+  ],
+  "synthetic": true
+}

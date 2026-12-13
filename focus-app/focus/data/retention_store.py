@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -10,7 +11,9 @@ from hashlib import sha256
 from focus.codec import Record, canonical_bytes, decode_canonical, strict_loads
 from focus.data.fixture_store import FixtureStore
 from focus.data.sql import SqlError
+from focus.data.sql_store import SqlStore
 from focus.ids import digest_id, require_id
+from focus.timebase import as_utc
 
 _DETAIL = ("PlanCrewMember", "PlanAssignment", "PlanDuty", "PlanJobDisposition")
 _GRIDIRON = {
@@ -210,7 +213,7 @@ def _gridiron(doc, scope, identifier, proc, days, policy_id, cutoff, now, apply)
             for key, row in rows.items()
             if row[target] in expired and (table != "MeasureReceipt" or row["subject_kind"] == "PLAYER")
         ]
-        counts[table] = len(eligible)
+        counts[table] = sum(_group_count(rows[key]) for key in eligible)
         if apply:
             for key in eligible:
                 del rows[key]
@@ -372,3 +375,118 @@ def purge(
             strict_loads(row[9]),
         )
         return _checked(receipt, identifier, kind, procedure, apply, policy, gridiron_policy_id, days)
+
+
+def _group_count(record):
+    # A fixture can hold many SQL rows in a compressed group sharing one purge key.
+    n = record.get("count", 1)
+    if type(n) is not int or n < 1:
+        raise SqlError("INVALID_RETENTION_RECEIPT")
+    return n
+
+
+def _erase_fixture(state, scope, pid, request_id, now, actor):
+    player = state.get("Player", {}).get(pid)
+    league = state.get("League", {}).get(player["league_id"]) if player else None
+    if not league or player["id"] != pid or league["scope"] != scope or league["mode"] != "FIXTURE":
+        raise SqlError("GRIDIRON_PLAYER_UNKNOWN", 52044)
+    if player["kind"] == "AVATAR":
+        raise SqlError("GRIDIRON_ERASE_AVATAR", 52045)
+    if player["kind"] != "SYNTHETIC_PERSON":
+        raise SqlError("DISPOSABLE_REPLICA_REQUIRED")
+    event = "EVIDENCE_ERASED"
+    audit_id = "GAU-" + sha256(f"{event}|{pid}|{request_id}".encode("utf-16-le")).hexdigest()
+    audits = state.setdefault("Audit", {})
+    if audit_id in audits:
+        raise SqlError("GRIDIRON_ERASE_REQUEST_CONFLICT")
+    erased = 0
+    for table in _GRIDIRON["PurgePlayerEvidence"][3]:
+        records = state.get(table, {})
+        for key in tuple(records):
+            row = records[key]
+            if table == "MeasureReceipt":
+                if row["subject_kind"] != "PLAYER" or row["subject_id"] != pid:
+                    continue
+            elif row["player_id"] != pid:
+                continue
+            erased += _group_count(row)
+            del records[key]
+    audits[audit_id] = {
+        "scope_key": scope,
+        "event_kind": event,
+        "actor_subject_hash": actor,
+        "entity_kind": "Player",
+        "entity_id": pid,
+        "request_id": request_id,
+        "reason_code": f"ROWS={erased}",
+        "created_at_utc": now.isoformat(),
+    }
+    return erased
+
+
+def erase_player_evidence(services, player_id, request_id, *, now, actor_subject_hash=None):
+    """Single synthetic person only. Football rows and the pseudonymous player survive.
+
+    Server authority is the retention procedure. It takes a database-global PlayerId,
+    resolves the scope itself and audits there. No read grants or direct DML are required.
+    The file backend removes rows from the current snapshot of a synthetic test store.
+    """
+    cfg = services.settings
+    if cfg.role != "retention":
+        raise SqlError("RETENTION_ROLE_REQUIRED")
+    scope = cfg.scope_key
+    if (
+        not scope
+        or scope.strip() != scope
+        or scope == "*"
+        or "\x00" in scope
+        or len(scope.encode("utf-16-le")) > 256
+    ):
+        raise SqlError("RETENTION_SCOPE_REQUIRED")
+    now = as_utc(now)
+    actor = _RETENTION_ACTOR if actor_subject_hash is None else actor_subject_hash
+    if (
+        type(player_id) is not str
+        or not re.fullmatch("GPL-[0-9a-f]{64}", player_id)
+        or type(request_id) is not str
+        or not re.fullmatch("[A-Za-z0-9_.:-]{1,80}", request_id)
+        or type(actor) is not str
+        or not re.fullmatch("[0-9a-f]{64}", actor)
+    ):
+        raise SqlError("INVALID_RETENTION_REQUEST")
+    store = services.repositories.plans.store
+    if isinstance(store, FixtureStore):
+        if cfg.mode != "fixture" or cfg.sql_configured:
+            raise SqlError("DISPOSABLE_REPLICA_REQUIRED")
+        with store.transaction("gridiron:" + scope) as state:
+            return _erase_fixture(state, scope, player_id, request_id, now, actor)
+    if not isinstance(store, SqlStore) or not store.factory.settings.sql_configured:
+        raise SqlError("REPOSITORY_UNAVAILABLE")
+    for settings in (cfg, store.factory.settings):
+        if (
+            settings.mode != "fixture"
+            or settings.sql_configured
+            and (settings.sql_host, settings.sql_port, settings.sql_database)
+            != ("127.0.0.1", 16393, "FOCUS_VERIFY")
+        ):
+            raise SqlError("DISPOSABLE_REPLICA_REQUIRED")
+    proc = store.resolve("gridiron.usp_ErasePlayerEvidence")
+    try:
+        with store.transaction() as cur:
+            cur.execute(
+                f"DECLARE @n int; EXEC {proc} %s,%s,%s,%s,@n OUTPUT; SELECT @n;",
+                (
+                    player_id,
+                    now.replace(tzinfo=None).isoformat(timespec="microseconds"),
+                    actor,
+                    request_id,
+                ),
+            )
+            row = cur.fetchone()
+            if not row or type(row[0]) is not int or row[0] < 0:
+                raise SqlError("INVALID_RETENTION_RECEIPT")
+            return row[0]
+    except SqlError as exc:
+        if exc.number in (2601, 2627):
+            raise SqlError("GRIDIRON_ERASE_REQUEST_CONFLICT", exc.number) from None
+        raise

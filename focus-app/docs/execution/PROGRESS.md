@@ -16,13 +16,15 @@ The post-review instruction to incorporate the findings is recorded in [A-13 to 
 See the [build plan](BUILD_PLAN.md) and [application setup](../../README.md).
 Read earlier statements about the pause and absence of code as the history of stage 00.
 
+A [completed synthetic season](../../evidence/25/REPORT.md) recorded 31 played games and two held for uncertain evidence. Corrected Week 8 results updated the standings through Week 10 and preserved the original revisions. [Seven SQL integration checks and the upgrade through version 11](../../evidence/25/sql-checks.txt) passed. The separate [50,000-game calibration](../../evidence/25/calibration.md) passed. Gridiron has no effect on manufacturing decisions or the scheduling clock.
+
 [Weekly team game](../../evidence/24/REPORT.md) compares six synthetic teams over a separate 12-week history. It carries forward ratings for a week with no planned work and withholds them if an input is missing or minutes fail reconciliation. The restricted SQL reader matched all nine input views before and after a correction. League results never drive manufacturing decisions.
 
 In the [offline dashboard](../../docs/execution/dashboard/index.html), choose **Recognition → Team game** as the building director. Select Week 8 and switch between Original and Revised to see a late completion restore 60 planned minutes. [The browser test](../../docs/execution/dashboard/game-browser.json) verified eight weeks at seven widths including the revision. It made no network requests. The role selector demonstrates the interface only.
 
-[Weekly readback](../../evidence/24/parity.json) matched every rating and receipt in weeks 1–6. Only Steel differed in weeks 7–8, as expected from the deliberate discrepancy in its file history. The [retention test](../../evidence/24/store.json) removed 3,028 synthetic player records and preserved all six team ratings and their 30 measures. Weekly game simulation and publication are still in development.
+[Weekly readback](../../evidence/24/parity.json) matched every rating and receipt in weeks 1–6. Only Steel differed in weeks 7–8, as expected from the deliberate discrepancy in its file history. The [retention test](../../evidence/24/store.json) removed 3,028 synthetic player records and preserved all six team ratings and their 30 measures.
 
-A [single synthetic pull](../../evidence/20/pull/README.md) captured and checked 2,225,310 rows, including all 375,000 jobs, in 160.123 and 189.743 seconds after optimization, down from 302.642 seconds. All 46 dataset receipts matched. Two [5,000-job plans](../../evidence/20/dynamic/README.md) tested a change in fleet membership. Each produced 48 delivery forecasts and two blocked aircraft. The full cut still exceeds the V1 snapshot limit before scheduling.
+A [single synthetic pull](../../evidence/20/pull/README.md) captured and checked 2,225,310 rows, including all 375,000 jobs, in 182.538 seconds after optimization and a JSON depth correction, down from 302.642 seconds. All 46 dataset receipts matched. Two [5,000-job plans](../../evidence/20/dynamic/README.md) tested a change in fleet membership. Each produced 48 delivery forecasts and two blocked aircraft. The full cut still exceeds the V1 snapshot limit before scheduling.
 
 Two [fixture benchmarks](../../evidence/20/fixture_speed/README.md) reduced CPU time to prepare 23,714 projection rows by 71–82%. The stored bytes and verification hashes matched in both runs. SQL timing needs a separate test.
 

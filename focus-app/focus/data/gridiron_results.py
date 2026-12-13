@@ -14,6 +14,7 @@ from fractions import Fraction
 from hashlib import sha256
 
 from focus.codec import canonical_bytes, content_sha256, strict_loads
+from focus.data.gridiron_fixture import _Scoped, pack, season_from_state, unpack, week_from_state
 from focus.data.gridiron_setup import GridironIdempotencyConflict, GridironVersionConflict, map_error
 from focus.data.sql import SqlError, bulk_insert
 from focus.data.sql_store import SqlStore
@@ -64,6 +65,7 @@ class FranchiseResult:
     franchises: tuple
     proofs: tuple
     measures: tuple
+    inputs_sha: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -425,7 +427,81 @@ def _new_revision(week, result, expected_version, prior):
         _require(result.reason, "GRIDIRON_REVISION_REASON_REQUIRED")
 
 
-class SqlResults:
+class _Results:
+    def rating_run(self, scope, week_id, revision):
+        with self._transaction(scope) as cur:
+            stored = self._read(cur, self._week(cur, week_id), revision)
+            return stored[0] if stored else None
+
+    def franchise_result(self, scope, week_id, revision):
+        """Verify only the retained set. Never query a player table or personal receipt."""
+        with self._transaction(scope) as cur:
+            week = self._week(cur, week_id)
+            stored = self._read(cur, week, revision, franchises_only=True)
+            if not stored:
+                return None
+            result = stored[0]
+            return FranchiseResult(
+                result.id,
+                week.id,
+                revision,
+                result.outcome,
+                result.franchises,
+                result.proofs,
+                result.measures,
+                result.inputs_sha,
+            )
+
+    def write_rating_run(
+        self,
+        scope,
+        result,
+        *,
+        policy_id,
+        algorithm_version,
+        cutoff_utc,
+        now,
+        franchise_meta,
+        expected_version=None,
+    ):
+        """Insert and read back one immutable set, or verify an identical prior commit."""
+        with self._transaction(scope, write=True) as cur:
+            week = self._week(cur, result.week_id, lock=True)
+            _require(
+                policy_id == week.policy_id and as_utc(cutoff_utc) == week.cutoff,
+                "GRIDIRON_RATING_BINDING_MISMATCH",
+            )
+            _require(as_utc(now) >= week.cutoff, "GRIDIRON_EVIDENCE_CUTOFF_NOT_REACHED")
+            meta = franchise_meta if result.outcome == "FROZEN" else {}
+            raw = self.encode(result)
+            prior = self._read(cur, week, result.revision)
+            if prior is not None:
+                saved, stored_meta, header = prior
+                if (
+                    self.encode(saved) != raw
+                    or stored_meta != meta
+                    or header["AlgorithmVersion"] != algorithm_version
+                ):
+                    raise GridironIdempotencyConflict("GRIDIRON_IDEMPOTENCY_CONFLICT", 52010)
+                return False
+            previous = self._prior(cur, week) if week.current else None
+            _new_revision(week, result, expected_version, previous)
+            self._subjects(cur, week, result)
+            rows = _project(result, week, algorithm_version, as_utc(now), meta, sha256(raw).hexdigest())
+            self._insert(cur, rows)
+            readback = self._read(cur, week, result.revision)
+            _require(
+                readback is not None
+                and self.encode(readback[0]) == raw
+                and readback[1] == meta
+                and readback[2]["AlgorithmVersion"] == algorithm_version
+                and readback[2]["CreatedAtUtc"] == now,
+                "GRIDIRON_RATING_READBACK_FAILED",
+            )
+            return True
+
+
+class SqlResults(_Results):
     """Verified worker read/write repository. Inject the domain codec at the host boundary."""
 
     def __init__(self, scope: str, store: SqlStore, *, encode, decode):
@@ -435,7 +511,7 @@ class SqlResults:
         self.decode = decode
 
     @contextmanager
-    def _transaction(self, scope):
+    def _transaction(self, scope, *, write=False):
         _require(scope and scope == self.scope, "SCOPE_MISMATCH")
         try:
             with self.store.transaction() as cur:
@@ -615,80 +691,214 @@ class SqlResults:
             raise SqlError("GRIDIRON_RATING_READBACK_FAILED") from None
         return result, meta, h
 
-    def rating_run(self, scope, week_id, revision):
-        with self._transaction(scope) as cur:
-            stored = self._read(cur, self._week(cur, week_id), revision)
-            return stored[0] if stored else None
+    def _prior(self, cur, week):
+        head = self._select(cur, "RatingRun", "WeekId=%s AND RatingRunId=%s", (week.id, week.current))
+        return head[0] if head else None
 
-    def franchise_result(self, scope, week_id, revision):
-        """Verify only the retained set. Never query a player table or personal receipt."""
-        with self._transaction(scope) as cur:
-            week = self._week(cur, week_id)
-            stored = self._read(cur, week, revision, franchises_only=True)
-            if not stored:
-                return None
-            result = stored[0]
-            return FranchiseResult(
-                result.id,
-                week.id,
-                revision,
-                result.outcome,
-                result.franchises,
-                result.proofs,
-                result.measures,
-            )
+    def _insert(self, cur, rows):
+        for name, records in rows.items():
+            if records:
+                bulk_insert(cur, self.store.catalog, "gridiron." + name, records)
 
-    def write_rating_run(
-        self,
-        scope,
-        result,
-        *,
-        policy_id,
-        algorithm_version,
-        cutoff_utc,
-        now,
-        franchise_meta,
-        expected_version=None,
-    ):
-        """Insert and read back one immutable set, or verify an identical prior commit."""
-        with self._transaction(scope) as cur:
-            week = self._week(cur, result.week_id, lock=True)
-            _require(
-                policy_id == week.policy_id and as_utc(cutoff_utc) == week.cutoff,
-                "GRIDIRON_RATING_BINDING_MISMATCH",
+
+_HEADER = {
+    "id": "RatingRunId",
+    "week_id": "WeekId",
+    "revision": "Revision",
+    "supersedes": "SupersedesRatingRunId",
+    "policy_id": "GridironPolicyId",
+    "outcome": "Outcome",
+    "algorithm_version": "AlgorithmVersion",
+    "cutoff_utc": "EvidenceCutoffUtc",
+    "inputs_sha": "InputsSha",
+    "outputs_sha": "OutputsSha",
+    "reason": "ReasonCode",
+    "created_at_utc": "CreatedAtUtc",
+}
+_BAD_RATING = "GRIDIRON_RATING_READBACK_FAILED"
+
+
+def _header(row):
+    header = {column: row[name] for name, column in _HEADER.items()}
+    for column in ("EvidenceCutoffUtc", "CreatedAtUtc"):
+        header[column] = as_utc(datetime.fromisoformat(header[column]))
+    return header
+
+
+def _fixture_groups(rows):
+    """Preserve all SQL fields but group by subject, so no private rows share a purge boundary."""
+    (h,) = rows["RatingRun"]
+    run = h["RatingRunId"]
+    yield (
+        "RatingRun",
+        run,
+        strict_loads(canonical_bytes({name: h[col] for name, col in _HEADER.items()})),
+    )
+    for name in _TABLES[1:]:
+        groups = defaultdict(list)
+        subject = (
+            "PlayerId"
+            if name.startswith("Player")
+            else "FranchiseId"
+            if name.startswith("Franchise")
+            else "SubjectId"
+            if name == "MeasureReceipt"
+            else "FeedReceiptId"
+        )
+        for row in rows[name]:
+            groups[row[subject]].append(
+                {k: v.decode() if isinstance(v, bytes) else v for k, v in row.items()}
             )
-            _require(as_utc(now) >= week.cutoff, "GRIDIRON_EVIDENCE_CUTOFF_NOT_REACHED")
-            meta = franchise_meta if result.outcome == "FROZEN" else {}
-            raw = self.encode(result)
-            prior = self._read(cur, week, result.revision)
-            if prior is not None:
-                saved, stored_meta, header = prior
-                if (
-                    self.encode(saved) != raw
-                    or stored_meta != meta
-                    or header["AlgorithmVersion"] != algorithm_version
+        for key, batch in groups.items():
+            record = batch[0]
+            group = {"rating_run_id": run, "count": len(batch), "payload": canonical_bytes(batch)}
+            if subject == "PlayerId":
+                group["player_id"] = key
+            elif subject == "FranchiseId":
+                group["franchise_id"] = key
+            elif subject == "SubjectId":
+                group.update(subject_kind=record["SubjectKind"], subject_id=key)
+            if name in ("FranchiseRating", "PlayerRating"):
+                _require(len(batch) == 1)
+                group.update(franchise_id=record["FranchiseId"], status=record["Status"])
+                for field in (
+                    ("Overall", "Offense", "Defense") if name == "FranchiseRating" else ("Overall",)
                 ):
-                    raise GridironIdempotencyConflict("GRIDIRON_IDEMPOTENCY_CONFLICT", 52010)
-                return False
-            previous = None
-            if week.current:
-                head = self._select(
-                    cur, "RatingRun", "WeekId=%s AND RatingRunId=%s", (week.id, week.current)
-                )
-                previous = head[0] if head else None
-            _new_revision(week, result, expected_version, previous)
-            self._subjects(cur, week, result)
-            rows = _project(result, week, algorithm_version, as_utc(now), meta, sha256(raw).hexdigest())
-            for name, records in rows.items():
-                if records:
-                    bulk_insert(cur, self.store.catalog, "gridiron." + name, records)
-            readback = self._read(cur, week, result.revision)
+                    value = record[field + "Rating"]
+                    group[field.lower()] = str(value) if value is not None else None
+            if name == "PlayerPositionFit":
+                positions = {str(r["PositionCode"]): str(r["FitRating"]) for r in batch}
+                _require(len(positions) == len(batch))
+                group["positions"] = positions
+            yield name, run + ":" + key, group
+
+
+class FixtureResults(_Results, _Scoped):
+    """Same typed projections, revision gates and partial reads as the SQL worker."""
+
+    def __init__(self, scope, store, *, encode, decode):
+        super().__init__(scope, store)
+        self.encode = encode
+        self.decode = decode
+
+    def _week(self, state, week_id, *, lock=False):
+        head = week_from_state(state, week_id, self.scope)
+        season = season_from_state(state, head.season_id, self.scope)
+        return _Week(
+            self.scope,
+            week_id,
+            season.id,
+            head.number,
+            season.league_id,
+            season.mode,
+            state["Season"][season.id]["policy_id"],
+            "DEMONSTRATION",
+            head.cutoff_utc,
+            head.state,
+            head.version,
+            head.current_rating_run_id,
+            season.closed is not None,
+        )
+
+    def _prior(self, state, week):
+        return _header(state["RatingRun"][week.current])
+
+    def _subjects(self, state, week, result):
+        if result.outcome == "REJECTED":
+            return
+        teams = {
+            r["franchise_id"]
+            for r in state["SeasonFranchise"].values()
+            if r["season_id"] == week.season_id
+            and state["Franchise"][r["franchise_id"]]["league_id"] == week.league_id
+        }
+        _require(teams == {f.franchise_id for f in result.franchises}, "GRIDIRON_FRANCHISE_MISMATCH")
+        if not result.players:
+            return
+        _require(week.mode == "FIXTURE", "PLAYER_CARDS_DISABLED")
+        latest = {}
+        for e in state["Enrollment"].values():
+            effective = as_utc(datetime.fromisoformat(e["effective_at"]))
+            if e["season_id"] == week.season_id and effective <= week.cutoff:
+                pid = e["player_id"]
+                order = (effective, as_utc(datetime.fromisoformat(e["decided_at"])), e["id"])
+                if pid not in latest or order > latest[pid][0]:
+                    latest[pid] = order, e["decision"]
+        roster = set()
+        for r in state["RosterEntry"].values():
+            pid = r["player_id"]
+            player = state["Player"][pid]
+            if (
+                r["season_id"] == week.season_id
+                and r["from_week"] <= week.number
+                and (r["through_week"] is None or r["through_week"] >= week.number)
+                and player["id"] == pid
+                and player["kind"] == "SYNTHETIC_PERSON"
+                and player["league_id"] == week.league_id
+                and pid in latest
+                and latest[pid][1] == "OPT_IN"
+            ):
+                roster.add((pid, r["franchise_id"]))
+        _require(
+            all((p.player_id, p.franchise_id) in roster for p in result.players),
+            "GRIDIRON_NOT_OPTED_IN",
+        )
+
+    def _insert(self, state, rows):
+        for table, key, group in _fixture_groups(rows):
+            target = state.setdefault(table, {})
+            _require(key not in target, _BAD_RATING)
+            if "payload" in group:
+                group["payload"] = pack(group["payload"])
+            target[key] = group
+
+    def _read(self, state, week, revision, *, franchises_only=False):
+        try:
+            headers = [
+                (k, r)
+                for k, r in state.get("RatingRun", {}).items()
+                if r["week_id"] == week.id and r["revision"] == revision
+            ]
+            if not headers:
+                return None
+            ((run, header),) = headers
+            h = _header(header)
             _require(
-                readback is not None
-                and self.encode(readback[0]) == raw
-                and readback[1] == meta
-                and readback[2]["AlgorithmVersion"] == algorithm_version
-                and readback[2]["CreatedAtUtc"] == now,
-                "GRIDIRON_RATING_READBACK_FAILED",
+                h["RatingRunId"] == run
+                and h["GridironPolicyId"] == week.policy_id
+                and h["EvidenceCutoffUtc"] == week.cutoff,
+                _BAD_RATING,
             )
-            return True
+            rows = {table: [] for table in _TABLES}
+            rows["RatingRun"] = [h]
+            actual = {("RatingRun", run): header}
+            for name in _TABLES[1:]:
+                if franchises_only and name.startswith("Player"):
+                    continue
+                for key, group in state.get(name, {}).items():
+                    if group["rating_run_id"] != run:
+                        continue
+                    if (
+                        franchises_only
+                        and name == "MeasureReceipt"
+                        and group["subject_kind"] != "FRANCHISE"
+                    ):
+                        continue
+                    payload = unpack(group["payload"])
+                    batch = strict_loads(payload)
+                    _require(type(group["count"]) is int and len(batch) == group["count"], _BAD_RATING)
+                    actual[name, key] = group | {"payload": payload}
+                    rows[name].extend(batch)
+            result, meta = _recover(rows, self.decode, franchises_only=franchises_only)
+            digest = (
+                h["OutputsSha"]
+                if franchises_only and result.outcome == "FROZEN"
+                else sha256(self.encode(result)).hexdigest()
+            )
+            expected = _project(result, week, h["AlgorithmVersion"], h["CreatedAtUtc"], meta, digest)
+            for name, key, record in _fixture_groups(expected):
+                _require(actual.pop((name, key)) == record, _BAD_RATING)
+            _require(not actual, _BAD_RATING)
+            return result, meta, h
+        except (ValueError, ArithmeticError, KeyError, TypeError, IndexError, AttributeError):
+            raise SqlError(_BAD_RATING) from None

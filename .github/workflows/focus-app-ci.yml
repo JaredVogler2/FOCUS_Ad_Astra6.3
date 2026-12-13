@@ -78,6 +78,7 @@ jobs:
           bash tools/rehearse_sql.sh 1 > "$RUNNER_TEMP/sql-1.json"
           python -m evidence.04.rehearse --aircraft 1 > "$RUNNER_TEMP/offline-1.json"
           python -m evidence.04.compare_rehearsals "$RUNNER_TEMP/offline-1.json" "$RUNNER_TEMP/sql-1.json"
+          bash evidence/25/verify_sql.sh
 
   fixture_pipeline:
     runs-on: ubuntu-latest

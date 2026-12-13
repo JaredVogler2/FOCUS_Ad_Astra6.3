@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from base64 import b64encode
 from collections.abc import Sequence
 from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass, field
@@ -80,9 +81,23 @@ def _payload(raw, digest=None) -> bytes:
     return raw
 
 
-def _exec(store, cur, name, *args):
+def _exec(store, cur, name, *args, domain_events=()):
     proc = store.resolve("focus.usp_" + name)
-    cur.execute(f"EXEC {proc} " + ",".join(["%s"] * len(args)), args)
+    command = f"EXEC {proc} " + ",".join(["%s"] * len(args))
+    if domain_events:
+        # The weekly role can execute this procedure but cannot write to the
+        # outbox. The step receipt and all its events must commit together.
+        events = [
+            {
+                "dedupe_key": key,
+                "topic": topic,
+                "payload_b64": b64encode(canonical_bytes(payload)).decode("ascii"),
+            }
+            for key, topic, payload in domain_events
+        ]
+        command += ",@DomainEventsJson=%s"
+        args = (*args, canonical_bytes(events).decode("ascii"))
+    cur.execute(command, args)
 
 
 @contextmanager
@@ -775,6 +790,33 @@ def _step_events(pid, name, output_sha, receipt):
             )
 
 
+def _week_events(step, role, body):
+    """Project only durable week identities. Per-attempt timings never enter a dedupe key."""
+    if step != "gridiron_week":
+        return ()
+    weeks = body.get("weeks", [])
+    _require(role == "gridiron" and isinstance(weeks, list), "DOMAIN_EVENT_NOT_ALLOWED")
+    topic = "gridiron.week.closed"
+    events = {}
+    for week in weeks:
+        _require(isinstance(week, dict), "DOMAIN_EVENT_NOT_ALLOWED")
+        if week.get("status") != "completed":
+            continue
+        week_id, revision = week.get("week_id"), week.get("revision")
+        _require(
+            type(week_id) is str
+            and re.fullmatch("GWK-[a-f0-9]{64}", week_id)
+            and type(revision) is int
+            and 1 <= revision < 2**31
+            and week.get("to_state", "CLOSED") == "CLOSED"
+            and week.get("rating_revision", revision) == revision,
+            "DOMAIN_EVENT_NOT_ALLOWED",
+        )
+        key = f"{topic}:{week_id}:{revision}"
+        events[key] = (key, topic, {"week_id": week_id, "revision": revision})
+    return tuple(events.values())
+
+
 def _fixture_event(tx, key, topic, payload):
     events = tx.setdefault("outbox", {})
     raw = canonical_bytes(payload)
@@ -1261,6 +1303,7 @@ class Pipelines:
         with self._transaction(lease.scope) as tx:
             row = self._owned(tx, lease)[lease.step]
             body = strict_loads(receipt)
+            domain = _week_events(lease.step, lease.role, body)
             refs = (
                 body.get("source_run_id") if lease.step == "acquire_admit" else None,
                 body.get("plan_id") if lease.step == "sign_accept_executable" else None,
@@ -1283,6 +1326,7 @@ class Pipelines:
                     duration_ms,
                     None,
                     *refs,
+                    domain_events=domain,
                 )
                 return
             if row["Status"] == "completed":
@@ -1302,6 +1346,8 @@ class Pipelines:
                 if value is not None:
                     run[name] = value
             for event in _step_events(lease.identifier, lease.step, output_sha, receipt):
+                _fixture_event(tx, *event)
+            for event in domain:
                 _fixture_event(tx, *event)
 
     def fail(self, lease: Lease, error_code: str, *, retryable: bool, max_attempts: int) -> None:

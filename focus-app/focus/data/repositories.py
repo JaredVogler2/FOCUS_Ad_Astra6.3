@@ -5,6 +5,7 @@ No file fallback, eager connection, implicit migration or policy registration.
 """
 
 from dataclasses import dataclass
+from typing import Protocol
 
 from focus.clock import Clock
 from focus.data.discovery_store import Discoveries, DiscoveryRepository
@@ -28,7 +29,10 @@ __all__ = [
     "CommitmentRepository",
     "DiscoveryRepository",
     "EvaluationRepository",
+    "GridironGameRepository",
+    "GridironRatingRepository",
     "GridironRepository",
+    "GridironWeekRepository",
     "ObservationRepository",
     "PipelineRepository",
     "PlanRepository",
@@ -41,6 +45,56 @@ __all__ = [
     "ValidationRepository",
     "WorkerRepository",
 ]
+
+
+class GridironWeekRepository(Protocol):
+    """Worker-only capabilities. Readers never receive these writers."""
+
+    def season_closed(self, season_id): ...
+    def close_season(self, season_id, now): ...
+    def week(self, week_id): ...
+    def weeks(self, season_id, states=None): ...
+    def closed_week_numbers_after(self, season_id, n): ...
+    def week_run(self, week_id, key): ...
+    def claim_week_run(
+        self, week_id, key, trigger_kind, owner, lease_seconds, *, now, max_attempts
+    ): ...
+    def finish_week_run(self, run, status, receipt, *, now, error_code=None): ...
+    def fixtures(self, week_id): ...
+    def write_fixtures(self, week_id, fixtures, *, now): ...
+    def advance_week(
+        self, week_id, expected_version, to_state, rating_run_id, actor, request_id, now
+    ): ...
+    def revise_week_ratings(
+        self, week_id, expected_version, rating_run_id, reason, actor, request_id, now
+    ): ...
+    def standings(self, season_id, through_week): ...
+    def rebuild_standings(self, season_id, through_week, rows, *, now): ...
+    def awards(self, season_id): ...
+    def append_awards(self, awards, *, now): ...
+
+
+class GridironRatingRepository(Protocol):
+    def rating_run(self, scope, week_id, revision): ...
+    def franchise_result(self, scope, week_id, revision): ...
+    def write_rating_run(
+        self,
+        scope,
+        result,
+        *,
+        policy_id,
+        algorithm_version,
+        cutoff_utc,
+        now,
+        franchise_meta,
+        expected_version=None,
+    ): ...
+
+
+class GridironGameRepository(Protocol):
+    def game_result(self, scope, fixture_id, revision=None): ...
+    def write_game_result(self, scope, result, slots=None, plays=None, box=None, *, now): ...
+    def current_results(self, scope, season_id, through_week, *, include_box=False): ...
 
 
 @dataclass(frozen=True, slots=True)

@@ -121,6 +121,8 @@ class Pipeline:
         ):
             raise SqlError("UNSUPPORTED_PIPELINE_ORDER")
         self.specs = PLAN_STEPS if data["part"] == "plan" else EVALUATE_STEPS
+        if data["part"] == "evaluate" and not weekly_enabled(services):
+            self.specs = EVALUATE_STEPS[:-1]
         if not hasattr(services.repositories, "plans"):
             raise RepositoryUnavailable
         self.store = Pipelines(services.repositories.plans.store, clock=services.clock)
@@ -203,7 +205,7 @@ class Pipeline:
 
             return evaluate_step(svc, request, inputs["collect_observations"])
         if name == "gridiron_week":
-            return {"status": "NOT_INSTALLED", "weeks": []}
+            return weekly_step(svc, request.cutoff, self.pid, "PIPELINE")
         from focus.pipeline_publication import publish_step
 
         def checked(point):
@@ -340,3 +342,142 @@ def cli_pipeline(argv):
     from focus.pipeline_cli import command
 
     return command(argv)
+
+
+def weekly_enabled(services):
+    """Only register the optional step when a valid, enabled league is installed."""
+    if not services.settings.gridiron_enabled:
+        return False
+    from focus.cli import gridiron_policy_projection
+
+    try:
+        return gridiron_policy_projection(services.policies.gridiron).enabled
+    except (ImportError, ValueError):
+        return False
+
+
+def weekly_services(services, as_of, *, inputs=None, spec=None, checkpoint=None):
+    """Bind the previously registered synthetic league. No implicit seeding or live fallback."""
+    from datetime import UTC, datetime
+    from uuid import uuid4
+
+    from focus.cli import gridiron_policy_projection
+    from focus.codec import content_sha256
+    from focus.data.fixture_store import FixtureStore
+    from focus.data.gridiron_fixture import FixtureGames, FixtureWeeks
+    from focus.data.gridiron_games import SqlGames
+    from focus.data.gridiron_inputs import FixtureInputs, SqlInputs
+    from focus.data.gridiron_results import FixtureResults, SqlResults
+    from focus.data.gridiron_setup import verify_setup
+    from focus.data.gridiron_weeks import SqlWeeks
+    from focus.gridiron import game_contracts, league, sim
+    from focus.gridiron.contracts import Phase
+    from focus.gridiron.evidence import EvidenceReader
+    from focus.gridiron.serializers import decode_rating, rating_payload
+    from focus.gridiron.worker import WeeklyServices
+
+    cfg = services.settings
+    if cfg.role != "gridiron":
+        raise SqlError("ROLE_MISMATCH")
+    if cfg.mode != "fixture":
+        raise SqlError("GRIDIRON_LIVE_NOT_CONFIRMED")
+    if as_of.utcoffset() is None:
+        raise ValueError("NAIVE_DATETIME")
+    sp = gridiron_policy_projection(services.policies.gridiron)
+    if not cfg.gridiron_enabled or not sp.enabled:
+        raise SqlError("GRIDIRON_DISABLED")
+    root = cfg.app_root / "fixtures/gridiron"
+    scope = cfg.scope_key
+    store = services.repositories.plans.store
+    fixture = isinstance(store, FixtureStore)
+    if inputs is None:
+        inputs = (
+            FixtureInputs.from_directory(
+                scope,
+                root / "demo_history",
+                corrected=as_of >= datetime(2026, 10, 23, tzinfo=UTC),
+            )
+            if fixture
+            else SqlInputs(scope, store)
+        )
+    key = b"TEST-GRIDIRON-IDENTITY"
+    setup = league.build_setup(
+        spec if spec is not None else strict_loads((root / "demo_league.json").read_bytes()),
+        cfg,
+        sp,
+        identity_key=key,
+        authorities=inputs,
+    )
+    verify_setup(services, setup)
+    reader = EvidenceReader(
+        inputs,
+        cfg,
+        services.policies.grading,
+        setup.franchises,
+        setup.players,
+        setup.enrollments,
+        setup.roster,
+    )
+    actor = content_sha256(("synthetic-gridiron-worker", scope))
+    weeks = (FixtureWeeks if fixture else SqlWeeks)(
+        scope,
+        store,
+        fixture_type=game_contracts.FixtureSpec,
+        standing_type=league.StandingRow,
+        award_type=league.Award,
+        phase_type=Phase,
+        standing_check=league.validate_standings,
+        award_check=league.validate_awards,
+        actor=actor,
+        request_id=content_sha256((setup.season.id, as_of)),
+    )
+    ratings = (FixtureResults if fixture else SqlResults)(
+        scope, store, encode=rating_payload, decode=decode_rating
+    )
+    games = (FixtureGames if fixture else SqlGames)(
+        scope,
+        store,
+        contracts=game_contracts,
+        guard=lambda n: sim.at_guard(n, sp),
+        validate=lambda result: sim.validate_result(result, sp),
+    )
+    return WeeklyServices(
+        setup,
+        sp,
+        reader,
+        weeks,
+        ratings,
+        games,
+        actor,
+        uuid4().hex,
+        services.clock.now,
+        key,
+        checkpoint,
+    )
+
+
+def weekly_step(services, at, key, trigger_kind, *, only=None, rebuild=False):
+    from focus.gridiron.worker import run_closed_weeks
+
+    try:
+        weekly = weekly_services(services, at)
+    except SqlError as error:
+        if error.code not in (
+            "GRIDIRON_DISABLED",
+            "GRIDIRON_LIVE_NOT_CONFIRMED",
+            "GRIDIRON_SETUP_REQUIRED",
+        ):
+            raise
+        return {"status": "ok", "weeks": [], "not_due": [{"week": "*", "reason": error.code}]}
+    return run_closed_weeks(at, weekly, key, trigger_kind, only=only, rebuild=rebuild)
+
+
+def queued_week(services, run):
+    from datetime import datetime
+
+    from focus.gridiron.worker import worker_rebuild_week
+    from focus.workers import checkpoint
+
+    at = datetime.fromisoformat(strict_loads(run.request_payload)["as_of"])
+    weekly = weekly_services(services, at, checkpoint=lambda _: checkpoint(services, run))
+    return worker_rebuild_week(run, weekly)

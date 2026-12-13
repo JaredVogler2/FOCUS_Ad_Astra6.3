@@ -111,6 +111,12 @@ def _rebuild(services, run):
 
 # Later stages install their handlers. Their durable commands stay queued until
 # installed, rather than recording a fictitious completion.
+def _weekly(services, run):
+    from focus.orchestration import queued_week
+
+    return queued_week(services, run)
+
+
 KINDS = MappingProxyType(
     {
         "schedule": WorkerKind("app", _schedule),
@@ -124,7 +130,7 @@ KINDS = MappingProxyType(
         "disruption_claim": WorkerKind("evaluator", _observation),
         "excusal_decision": WorkerKind("evaluator", _observation),
         "reported_observation": WorkerKind("evaluator", _observation),
-        "gridiron_rebuild_week": WorkerKind("gridiron"),
+        "gridiron_rebuild_week": WorkerKind("gridiron", _weekly),
     }
 )
 ROLES = tuple(sorted({entry.role for entry in KINDS.values()}))

@@ -92,6 +92,7 @@ sql_server:
     - bash tools/rehearse_sql.sh 1 > synthetic-sql-1.json
     - python -m evidence.04.rehearse --aircraft 1 > synthetic-offline-1.json
     - python -m evidence.04.compare_rehearsals synthetic-offline-1.json synthetic-sql-1.json
+    - bash evidence/25/verify_sql.sh
 
 fixture_pipeline:
   extends: .verification

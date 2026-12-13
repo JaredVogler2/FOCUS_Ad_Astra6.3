@@ -27,6 +27,9 @@ def test_verification_uses_only_synthetic_data():
         "unit_integration",
     }
     assert jobs <= github["jobs"].keys() and jobs <= GITLAB.keys()
+    season = "bash evidence/25/verify_sql.sh"
+    assert season in github["jobs"]["sql_server"]["steps"][-1]["run"]
+    assert season in GITLAB["sql_server"]["script"]
     assert set(github["on"]) == {"push", "pull_request"}
     assert GITLAB[".verification"]["rules"] == [{"if": '$CI_PIPELINE_SOURCE != "schedule"'}]
     assert GITLAB["fixture_pipeline"]["extends"] == ".verification"

@@ -1,0 +1,38 @@
+SQL Server 2022 • December 13, 2026 • Synthetic inputs only
+Filtered output from the disposable database test and a separate schema upgrade in the same container.
+
+S25_SQL_CYCLE records month-day, weeks closed, worker seconds and repeat seconds.
+The timers exclude service binding, loading the fixture and subsequent readback checks.
+These are weekly league timings, outside the pre-shift benchmark.
+
+PASS registered Gridiron event and step receipt commit once, stager cannot emit a domain event
+S25_SQL_CYCLE 10-22 10 34.215 0.21
+S25_SQL_CYCLE 10-23 1 7.544 3.419
+S25_SQL_CYCLE 11-15 2 7.946 0.471
+S25_SQL_FILE_PARITY 1d984844dcbcb53ca4d10c27bf4a3e057c3d2434d43950ec3058cb5a822a2f80 three receipts verified
+S25_SQL_REPLAY 34 5649 plays, retained team ratings verified
+7 passed in 94.16s (0:01:34)
+
+Migration replay from version 1 through version 11
+{"case": "v11 preview", "changed": false, "drift": [], "ms": 1113, "result": "ok", "state": "PENDING"}
+{"case": "v11 wrong approval", "drift": [], "ms": 793, "result": "MANIFEST_NOT_CONFIRMED"}
+{"case": "v11 install", "changed": true, "drift": [], "ms": 1599, "result": "ok", "state": "APPLIED"}
+{"case": "v11 verify", "changed": false, "drift": [], "ms": 1230, "result": "ok", "state": "APPLIED"}
+{"case": "v11 auto verify", "changed": false, "drift": [], "ms": 1206, "result": "ok", "state": "APPLIED"}
+{"case": "v11 auto preview", "changed": false, "drift": [], "ms": 1205, "result": "ok", "state": "APPLIED"}
+{"case": "v11 retry", "changed": false, "drift": [], "ms": 1149, "result": "ok", "state": "APPLIED"}
+{
+  "manifest_sha256": "1e4136e76dc9f7c14b7649b3aed2754f6565a344bad31a741f8f9e842d20cd37",
+  "v2": "86f35f7b8583ebd5e723c088b3c7a0530e59ba8339025c68a9ea6adc5365a754",
+  "v3": "ffbf3de464d3d9f6e0b19e16184c82f6548fb0bfe5f15b1dead1794771066a39",
+  "v4": "46fc14ade1ccefbe7ce65425edd0fc0d01b56e6bc74363e3913564cc51a201b9",
+  "v5": "442f4d7122f4814baf92eeda6b4b73fb368fc4e7a89eda38c9fa6c99fd14f8fa",
+  "v6": "d955fc9a6f483d950308cc1948c9f285329030986293ee741d1e20b97a5afc82",
+  "v7": "7c56e56bcb7d0cc2c26b90e9845afffe92e1e656d2848e8aca5415750d96eb01",
+  "v8": "b11d3b5da7bf09f31c4c7c3139fdaeee64c4904c6e22b1ac965cc2f0b4b4792f",
+  "v9": "26a216a229f8d90932ab3f538ff496fe89c0650b17cbad6f3b691005fe483fba",
+  "v10": "c42feb2b47bdc49ed47316e3dab21aaeca8c996213e0af955e53020dca2f5af4",
+  "v11": "dacaedf531bd571f3f030b6f2000360008d1fddba3b71a8a263ceb9c9ed91fa7",
+  "seeded": 3,
+  "passed": true
+}

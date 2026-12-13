@@ -6,6 +6,8 @@ The local app shows publication status for the selected synthetic scenario under
 
 Start with the [step-by-step scheduling plan](docs/execution/SCHEDULING_DELIVERY.md) and [synthetic crew assignment test](evidence/04/ASSIGNMENTS.md). For storage and handoff, see the [synthetic development guide](docs/execution/SYNTHETIC_DEVELOPMENT.md) and [measured SQL rehearsal](evidence/04/REHEARSAL.md).
 
+For the optional team game, use the [weekly worker guide](evidence/25/REPORT.md). It includes a 12-week run, correction, retained replay and the limits on synthetic participation. The [full-fleet pull](evidence/20/pull/README.md) and [schedule timings](evidence/20/dynamic/README.md) are separate benchmarks.
+
 ![FOCUS demo landing page](evidence/03/landing.png)
 
 See [independent validation](evidence/18/REPORT.md) and the [50-aircraft staffing scenarios](evidence/18/fleet/README.md) for the checks before publication. The [plan repair trials](evidence/17/REPORT.md) describe the solver budget. The [6,000-job trial](evidence/16/positions/README.md) and [profiling experiments](evidence/16/profiling/README.md) document what the current synthetic workload can establish.

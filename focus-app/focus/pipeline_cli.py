@@ -76,8 +76,9 @@ def _all(cfg, args):
             "gridiron_policy_id",
         )
     }
+    env["FOCUS_GRIDIRON_ENABLED"] = str(cfg.gridiron_enabled).lower()
     roles = (
-        ("evaluator", "gridiron")
+        (("evaluator", "gridiron") if cfg.gridiron_enabled else ("evaluator",))
         if args.part == "evaluate"
         else ("source", "app", "stager", "signer", "app", "stager", "signer", "app", "retention")
     )

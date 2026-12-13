@@ -7,8 +7,12 @@ from collections import defaultdict
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
 from decimal import Decimal, localcontext
+from fractions import Fraction
+from hashlib import sha256
+from typing import NamedTuple
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+from focus.codec import content_sha256
 from focus.gridiron.cards import _league_gate, player_card_gate
 from focus.gridiron.contracts import (
     Enrollment,
@@ -27,11 +31,13 @@ from focus.gridiron.identity import call_sign, gridiron_id, identity_token, vali
 from focus.gridiron.policy import GridironPolicy, gridiron_policy_errors
 from focus.gridiron.roster import (
     Membership,
+    active_in,
     avatar_squad,
     effective_decision,
     formation_slots,
     validate_entry,
 )
+from focus.performance import score as canonical
 
 
 @dataclass(frozen=True, slots=True)
@@ -407,3 +413,605 @@ def build_setup(spec, settings, policy, *, identity_key=None, authorities=None) 
         )
     except (KeyError, IndexError, TypeError, AttributeError):
         raise ValueError("INVALID_GRIDIRON_SETUP") from None
+
+
+class Pairing(NamedTuple):
+    home: str
+    away: str
+
+
+@dataclass(frozen=True, slots=True)
+class StandingRow:
+    season_id: str
+    through_week_number: int
+    franchise_id: str
+    played: int
+    wins: int
+    losses: int
+    ties: int
+    not_played: int
+    points_for: int
+    points_against: int
+    league_points: int
+    win_pct: Decimal | None
+    standing_rank: int
+    playoff_seed: int | None
+    source_sha: str
+
+
+@dataclass(frozen=True, slots=True)
+class Award:
+    id: str
+    dedupe_key: str
+    season_id: str
+    week_id: str | None
+    award_code: str
+    subject_kind: str
+    franchise_id: str | None
+    player_id: str | None
+    revision: int
+    revoked: bool
+    supersedes_award_id: str | None
+    evidence_sha: str
+    detail: str
+
+
+def _entrants(franchises):
+    """SeasonFranchise.EntryOrdinal is code order. Bare ids already carry ordinal order."""
+    ordered = list(franchises)
+    if all(isinstance(f, Franchise) for f in ordered):
+        _require(len({f.code for f in ordered}) == len(ordered), "GRIDIRON_FRANCHISE_CONFLICT")
+        ordered = [f.id for f in sorted(ordered, key=lambda f: f.code)]
+    _require(
+        len(ordered) >= 2
+        and all(type(k) is str and k for k in ordered)
+        and len(set(ordered)) == len(ordered),
+        "GRIDIRON_FRANCHISE_CONFLICT",
+    )
+    return ordered
+
+
+def _pairings(ordered, index):
+    # Rotation fixes participant zero. Computing a single round does not
+    # require building a quadratic season matrix for a short regular season.
+    circle = ordered + ([None] if len(ordered) % 2 else [])
+    period = len(circle) - 1
+    cycle, turn = divmod(index, period)
+    if turn:
+        circle = [circle[0], *circle[-turn:], *circle[1:-turn]]
+    result = []
+    for i in range(len(circle) // 2):
+        left, right = circle[i], circle[-1 - i]
+        if left is not None and right is not None:
+            result.append(Pairing(right, left) if (turn + i + cycle) % 2 else Pairing(left, right))
+    return result
+
+
+def round_robin(franchises, regular_weeks: int) -> list[list[Pairing]]:
+    """Return dense slots, skipping each odd-sized round's bye before numbering."""
+    _require(type(regular_weeks) is int and 1 <= regular_weeks <= 52, "INVALID_GRIDIRON_SEASON")
+    ordered = _entrants(franchises)
+    return [_pairings(ordered, index) for index in range(regular_weeks)]
+
+
+def _fixture(week, slot, home, away, home_seed=None, away_seed=None):
+    from focus.gridiron.game_contracts import FixtureSpec
+
+    _require(
+        week.id == gridiron_id("GWK", week.season_id, week.number)
+        and 1 <= slot <= 255
+        and home != away,
+        "INVALID_GRIDIRON_FIXTURE",
+    )
+    return FixtureSpec(
+        gridiron_id("GFX", week.season_id, week.number, slot),
+        week.season_id,
+        week.id,
+        week.number,
+        slot,
+        week.phase,
+        home,
+        away,
+        home_seed,
+        away_seed,
+    )
+
+
+def _season_members(setup):
+    members = {f.id: f.code for f in setup.franchises}
+    _require(
+        len(members) == len(setup.franchises) == setup.season.franchise_count
+        and setup.league.id == setup.season.league_id
+        and all(f.league_id == setup.league.id for f in setup.franchises),
+        "GRIDIRON_FRANCHISE_MISMATCH",
+    )
+    return members
+
+
+def create_fixtures(setup: Setup, week: WeekWindow):
+    """Generate one regular week from the immutable setup, independent of result revisions."""
+    _season_members(setup)
+    _require(
+        week.season_id == setup.season.id
+        and week.phase == Phase.REGULAR
+        and 1 <= week.number <= setup.season.regular_weeks
+        and week == setup.weeks[week.number - 1],
+        "INVALID_GRIDIRON_WEEK",
+    )
+    return [
+        _fixture(week, slot, *pair)
+        for slot, pair in enumerate(_pairings(_entrants(setup.franchises), week.number - 1), 1)
+    ]
+
+
+def _pct(wins, ties, played):
+    if not played:
+        return None
+    return canonical.round_half_up(Fraction(2 * wins + ties, 2 * played), 3)
+
+
+def validate_standings(rows, season_id, through_week):
+    """Check projected arithmetic and rank continuity without depending on query order."""
+    rows = tuple(rows)
+    ok = "INVALID_GRIDIRON_STANDINGS"
+    _require(
+        type(through_week) is int
+        and through_week >= 1
+        and len(rows) >= 2
+        and len({r.franchise_id for r in rows}) == len(rows)
+        and len({r.source_sha for r in rows}) == 1
+        and re.fullmatch("[a-f0-9]{64}", rows[0].source_sha),
+        ok,
+    )
+    ordered = sorted(rows, key=lambda r: r.standing_rank)
+    count = sum(r.playoff_seed is not None for r in rows)
+    _require(count in (0, 2, 4), ok)
+    for rank, r in enumerate(ordered, 1):
+        _require(
+            r.season_id == season_id
+            and r.through_week_number == through_week
+            and r.standing_rank == rank
+            and r.playoff_seed == (rank if rank <= count else None)
+            and all(
+                type(n) is int and n >= 0
+                for n in (
+                    r.wins,
+                    r.ties,
+                    r.losses,
+                    r.not_played,
+                    r.played,
+                    r.points_for,
+                    r.points_against,
+                    r.league_points,
+                )
+            )
+            and r.played == r.wins + r.ties + r.losses
+            and r.played + r.not_played <= through_week
+            and r.league_points == 2 * r.wins + r.ties
+            and r.win_pct == _pct(r.wins, r.ties, r.played),
+            ok,
+        )
+    keys = [(-r.league_points, r.points_against - r.points_for, -r.points_for) for r in ordered]
+    _require(
+        keys == sorted(keys)
+        and sum(r.wins - r.losses for r in rows) == 0
+        and sum(r.points_for - r.points_against for r in rows) == 0
+        and sum(r.ties for r in rows) % 2 == 0
+        and sum(r.not_played for r in rows) % 2 == 0,
+        ok,
+    )
+    return True
+
+
+def _games(results, season_id, through):
+    """Accept current heads or a revision history. Never combine foreign or forked results."""
+    current = {}
+    seen = {}
+    for g in results:
+        fx = g.spec
+        _require(
+            fx.season_id == season_id
+            and fx.week_id == gridiron_id("GWK", season_id, fx.week_number)
+            and fx.id == gridiron_id("GFX", season_id, fx.week_number, fx.slot)
+            and fx.home_franchise_id != fx.away_franchise_id
+            and fx.week_number > 0
+            and type(g.revision) is int
+            and g.revision >= 1
+            and g.id == gridiron_id("GGR", fx.id, g.revision)
+            and g.supersedes == (gridiron_id("GGR", fx.id, g.revision - 1) if g.revision > 1 else None),
+            "INVALID_GRIDIRON_RESULT",
+        )
+        if fx.week_number > through:
+            continue
+        # Input ordering cannot hide a fork in a superseded revision.
+        _require(seen.setdefault(g.id, g) == g, "GRIDIRON_REVISION_INVALID")
+        prior = current.get(fx.id)
+        if prior:
+            _require(prior.spec == fx, "GRIDIRON_REVISION_INVALID")
+            if prior.revision >= g.revision:
+                continue
+        current[fx.id] = g
+    return sorted(current.values(), key=lambda g: (g.spec.week_number, g.spec.slot))
+
+
+def _winner(game):
+    """Do not award wins to unknown regular games or resolve a reviewed void here."""
+    spec = game.spec
+    home, away = spec.home_franchise_id, spec.away_franchise_id
+    result = None
+    if game.outcome == "SIMULATED":
+        h, a = game.home_points, game.away_points
+        _require(all(type(n) is int and n >= 0 for n in (h, a)), "INVALID_GRIDIRON_RESULT")
+        if h != a:
+            result = home if h > a else away
+        elif spec.phase != Phase.REGULAR:
+            _require(game.tiebreak_rule == "HIGHER_SEED", "INVALID_GRIDIRON_TIEBREAK")
+            result = home
+    else:
+        _require(
+            game.outcome in ("RATING_UNKNOWN", "VOIDED")
+            and game.home_points is None
+            and game.away_points is None,
+            "INVALID_GRIDIRON_RESULT",
+        )
+        if game.outcome == "RATING_UNKNOWN" and spec.phase != Phase.REGULAR:
+            _require(game.tiebreak_rule == "HIGHER_SEED_BY_VOID", "INVALID_GRIDIRON_TIEBREAK")
+            result = home
+    _require(result == game.winner_franchise_id, "INVALID_GRIDIRON_WINNER")
+    return result
+
+
+@dataclass(slots=True)
+class _Record:
+    wins: int = 0
+    losses: int = 0
+    ties: int = 0
+    not_played: int = 0
+    points_for: int = 0
+    points_against: int = 0
+
+    def add(self, own, other):
+        if own is None:
+            self.not_played += 1
+            return
+        self.points_for += own
+        self.points_against += other
+        self.wins += own > other
+        self.losses += own < other
+        self.ties += own == other
+
+    @property
+    def league_points(self):
+        return 2 * self.wins + self.ties
+
+
+def build_standings(
+    results, setup: Setup, through_week: int, *, require_complete=True
+) -> list[StandingRow]:
+    """Rebuild from one current result per scheduled regular fixture. Byes have no result."""
+    season = setup.season
+    _require(
+        type(through_week) is int and 1 <= through_week <= len(setup.weeks), "INVALID_GRIDIRON_WEEK"
+    )
+    members = _season_members(setup)
+    counts = {fid: _Record() for fid in members}
+    end = min(through_week, season.regular_weeks)
+    pending = {f.id: f for week in setup.weeks[:end] for f in create_fixtures(setup, week)}
+    sources = []
+    for game in _games(results, season.id, end):
+        fx = game.spec
+        _require(fx == pending.pop(fx.id, None), "INVALID_GRIDIRON_FIXTURE")
+        _winner(game)
+        sources.append((game.id, game.revision))
+        counts[fx.home_franchise_id].add(game.home_points, game.away_points)
+        counts[fx.away_franchise_id].add(game.away_points, game.home_points)
+    _require(not pending or not require_complete, "GRIDIRON_RESULTS_INCOMPLETE")
+    digest = content_sha256(sorted(sources))
+
+    def rank_key(fid):
+        c = counts[fid]
+        return -c.league_points, c.points_against - c.points_for, -c.points_for, members[fid]
+
+    rows = []
+    for rank, fid in enumerate(sorted(counts, key=rank_key), 1):
+        c = counts[fid]
+        played = c.wins + c.losses + c.ties
+        rows.append(
+            StandingRow(
+                season.id,
+                through_week,
+                fid,
+                played,
+                c.wins,
+                c.losses,
+                c.ties,
+                c.not_played,
+                c.points_for,
+                c.points_against,
+                c.league_points,
+                _pct(c.wins, c.ties, played),
+                rank,
+                rank if rank <= season.playoff_franchises else None,
+                digest,
+            )
+        )
+    validate_standings(rows, season.id, through_week)
+    return rows
+
+
+def playoff_fixtures(standings, week: WeekWindow, phase=None, *, semifinals=()):
+    """Compute the expected next round. Callers compare existing immutable slots on revisions."""
+    rows = tuple(standings)
+    _require(
+        week.phase in (Phase.SEMIFINAL, Phase.FINAL)
+        and (phase is None or phase == week.phase)
+        and rows,
+        "INVALID_GRIDIRON_WEEK",
+    )
+    seed = {r.playoff_seed: r.franchise_id for r in rows if r.playoff_seed is not None}
+    from_semis = week.phase == Phase.FINAL and len(seed) == 4
+    through = rows[0].through_week_number
+    _require(
+        through == week.number - 1 or (from_semis and through == week.number - 2),
+        "INVALID_GRIDIRON_WEEK",
+    )
+    validate_standings(rows, week.season_id, through)
+    if week.phase == Phase.SEMIFINAL:
+        _require(len(seed) == 4, "INVALID_GRIDIRON_SEEDS")
+        pairs = [(1, 4), (2, 3)]
+    elif from_semis:
+        winners = []
+        rounds = [
+            g
+            for g in _games(semifinals, week.season_id, week.number - 1)
+            if g.spec.week_number == week.number - 1
+        ]
+        _require(len(rounds) == 2, "GRIDIRON_RESULTS_INCOMPLETE")
+        for slot, (game, (home, away)) in enumerate(zip(rounds, ((1, 4), (2, 3)), strict=True), 1):
+            f = game.spec
+            _require(
+                f.phase == Phase.SEMIFINAL
+                and f.slot == slot
+                and (f.home_seed, f.away_seed) == (home, away)
+                and f.home_franchise_id == seed[home]
+                and f.away_franchise_id == seed[away],
+                "GRIDIRON_PLAYOFF_FIXTURE_CONFLICT",
+            )
+            winner = _winner(game)
+            _require(winner, "GRIDIRON_RESULTS_INCOMPLETE")
+            winners.append(home if winner == seed[home] else away)
+        pairs = [tuple(sorted(winners))]
+    else:
+        _require(len(seed) == 2, "INVALID_GRIDIRON_SEEDS")
+        pairs = [(1, 2)]
+    return [_fixture(week, slot, seed[h], seed[a], h, a) for slot, (h, a) in enumerate(pairs, 1)]
+
+
+def _award_id(key):
+    # GAW hashes the complete delimited dedupe key. It is not a single id component.
+    return "GAW-" + sha256(key.encode("utf-8")).hexdigest()
+
+
+def _award_key(season_id, number, code, subject, revision):
+    # Week number is scoped by season. A third 68-byte id would exceed varchar(200).
+    return f"{season_id}|{number or 'SEASON'}|{code}|{subject}#r{revision}"
+
+
+def _award_heads(previous, season_id):
+    bad = "INVALID_GRIDIRON_AWARD"
+    heads = {}
+    for a in sorted(previous, key=lambda row: row.revision):
+        code = a.award_code
+        person = code == "MVP_POINTS_LEADER"
+        weekly = code == "WEEK_GAME_BALL"
+        subject = a.player_id if person else a.franchise_id
+        _require(
+            a.season_id == season_id
+            and code in {"CHAMPION", "RUNNER_UP", "WEEK_GAME_BALL", "MVP_POINTS_LEADER"}
+            and bool(subject)
+            and (a.franchise_id if person else a.player_id) is None
+            and a.subject_kind == ("PLAYER" if person else "FRANCHISE")
+            and (a.week_id is not None) == weekly
+            and type(a.revoked) is bool
+            and type(a.revision) is int
+            and a.revision > 0
+            and re.fullmatch("[a-f0-9]{64}", a.evidence_sha)
+            and a.detail
+            and len(a.detail.encode("utf-16le")) <= 400,
+            bad,
+        )
+        parts = a.dedupe_key.split("|")
+        _require(len(parts) == 4 and len(a.dedupe_key) <= 200, bad)
+        number = None
+        if weekly:
+            _require(re.fullmatch("[1-9][0-9]?", parts[1]), bad)
+            number = int(parts[1])
+            _require(a.week_id == gridiron_id("GWK", season_id, number), bad)
+        _require(
+            a.dedupe_key == _award_key(season_id, number, code, subject, a.revision)
+            and a.id == _award_id(a.dedupe_key),
+            bad,
+        )
+        key = (a.week_id, code, subject)
+        prior = heads.get(key)
+        _require(
+            a.revision == (prior.revision + 1 if prior else 1)
+            and a.supersedes_award_id == (prior.id if prior else None)
+            and a.revoked == (not prior.revoked if prior else False),
+            bad,
+        )
+        heads[key] = a
+    active = [k[:2] for k, a in heads.items() if not a.revoked]
+    _require(len(active) == len(set(active)), bad)
+    return heads
+
+
+def validate_awards(rows, season_id):
+    """Validate an entire append-only history including tombstones and re-issues."""
+    _award_heads(rows, season_id)
+    return True
+
+
+def _awards(season_id, week, codes, wanted, previous):
+    heads = _award_heads(previous, season_id)
+    week_id = week.id if week else None
+    new = []
+
+    def append(code, subject, revoked, prior, proof, detail):
+        rev = prior.revision + 1 if prior else 1
+        key = _award_key(season_id, week.number if week else None, code, subject, rev)
+        person = code == "MVP_POINTS_LEADER"
+        award = Award(
+            _award_id(key),
+            key,
+            season_id,
+            week_id,
+            code,
+            "PLAYER" if person else "FRANCHISE",
+            None if person else subject,
+            subject if person else None,
+            rev,
+            revoked,
+            prior.id if prior else None,
+            proof,
+            detail,
+        )
+        new.append(award)
+        heads[(week_id, code, subject)] = award
+
+    for (wid, code, subject), a in sorted(heads.items(), key=lambda item: item[1].dedupe_key):
+        if wid != week_id or code not in codes or a.revoked:
+            continue
+        if wanted.get(code) != (subject, a.evidence_sha, a.detail):
+            append(code, subject, True, a, a.evidence_sha, "Revoked after a revised result")
+    for code in sorted(wanted):
+        subject, proof, detail = wanted[code]
+        prior = heads.get((week_id, code, subject))
+        if not prior or prior.revoked:
+            append(code, subject, False, prior, proof, detail)
+    return new
+
+
+def awards_for_week(results, standings, week: WeekWindow, *, previous=()) -> list[Award]:
+    """One winner per regular week. Tied games, byes and unplayed games have no winner."""
+    if week.phase != Phase.REGULAR:
+        return []
+    rows = tuple(standings)
+    validate_standings(rows, week.season_id, week.number)
+    league_points = {r.franchise_id: r.league_points for r in rows}
+    candidates = []
+    for game in _games(results, week.season_id, week.number):
+        if game.spec.week_id != week.id:
+            continue
+        _require(
+            game.spec.phase == Phase.REGULAR
+            and game.spec.home_franchise_id in league_points
+            and game.spec.away_franchise_id in league_points,
+            "INVALID_GRIDIRON_FIXTURE",
+        )
+        winner = _winner(game)
+        if winner and game.outcome == "SIMULATED":
+            margin = abs(game.home_points - game.away_points)
+            candidates.append((-margin, -league_points[winner], game.spec.slot, game))
+    wanted = {}
+    if candidates:
+        margin, _, _, best = min(candidates, key=lambda x: x[:3])
+        proof = content_sha256((best.id, best.revision, best.home_points, best.away_points))
+        wanted["WEEK_GAME_BALL"] = (
+            best.winner_franchise_id,
+            proof,
+            f"Week {week.number} winning margin of {-margin} points",
+        )
+    return _awards(week.season_id, week, {"WEEK_GAME_BALL"}, wanted, previous)
+
+
+def mvp_points(box_lines, policy: GridironPolicy) -> Decimal:
+    """Exact football-only totals for one player's regular-season box lines."""
+    weights = policy.awards_mvp_points_weights
+    total = Fraction()
+    for row in box_lines:
+        _require(type(row.stat_value) is int, "INVALID_GRIDIRON_STAT")
+        if row.stat_code in weights:
+            total += Fraction(weights[row.stat_code]) * row.stat_value
+    places = max((max(0, -v.as_tuple().exponent) for v in weights.values()), default=0)
+    return canonical.round_half_up(total, places)
+
+
+def _leader(games, setup, policy):
+    synthetic = {p.id for p in setup.players if p.kind == PlayerKind.SYNTHETIC_PERSON}
+    decisions = defaultdict(list)
+    for event in setup.enrollments:
+        if event.season_id == setup.season.id:
+            decisions[event.player_id].append(event)
+    cutoff = setup.weeks[-1].cutoff_utc
+    eligible = {pid for pid in synthetic if effective_decision(decisions[pid], cutoff) == "OPT_IN"}
+    per_player = defaultdict(list)
+    for game in games:
+        if game.spec.phase != Phase.REGULAR or game.outcome != "SIMULATED":
+            continue
+        week = setup.weeks[game.spec.week_number - 1]
+        allowed = {
+            (r.player_id, r.franchise_id)
+            for r in setup.roster
+            if r.player_id in eligible
+            and active_in(r, setup.season.id, week.number)
+            and effective_decision(decisions[r.player_id], week.cutoff_utc) == "OPT_IN"
+        }
+        for line in game.box:
+            if (line.player_id, line.franchise_id) in allowed:
+                per_player[line.player_id].append((game.id, line))
+    if not per_player:
+        return None
+
+    def points(pid):
+        return mvp_points((line for _, line in per_player[pid]), policy)
+
+    leader = min(per_player, key=lambda pid: (-Fraction(points(pid)), pid))
+    stats = sorted((game_id, line.stat_code, line.stat_value) for game_id, line in per_player[leader])
+    return leader, content_sha256(stats), f"Regular season total of {points(leader)} points"
+
+
+def leaderboard_allowed(setup, policy, cards_enabled):
+    return (
+        policy.individual_leaderboard_enabled
+        and policy.individual_leaderboard_confirmed
+        and cards_enabled is True
+        and setup.league.mode == LeagueMode.FIXTURE
+    )
+
+
+def season_awards(
+    results, setup: Setup, policy: GridironPolicy, *, previous=(), cards_enabled=False
+) -> list[Award]:
+    """Call on the last week only. Champion and runner-up require a decided final."""
+    season = setup.season
+    members = _season_members(setup)
+    games = _games(results, season.id, len(setup.weeks))
+    wanted = {}
+    if season.playoff_franchises:
+        finals = [g for g in games if g.spec.phase == Phase.FINAL]
+        _require(len(finals) == 1, "GRIDIRON_RESULTS_INCOMPLETE")
+        game = finals[0]
+        fx = game.spec
+        _require(
+            fx.week_id == setup.weeks[-1].id
+            and fx.slot == 1
+            and fx.home_franchise_id in members
+            and fx.away_franchise_id in members
+            and 1 <= fx.home_seed < fx.away_seed <= season.playoff_franchises,
+            "INVALID_GRIDIRON_FIXTURE",
+        )
+        winner = _winner(game)
+        if winner:
+            other = fx.away_franchise_id if winner == fx.home_franchise_id else fx.home_franchise_id
+            proof = content_sha256((game.id, game.revision, game.outcome, winner, game.tiebreak_rule))
+            suffix = (
+                " by higher seed"
+                if game.tiebreak_rule in ("HIGHER_SEED", "HIGHER_SEED_BY_VOID")
+                else ""
+            )
+            wanted["CHAMPION"] = (winner, proof, "Season champion" + suffix)
+            wanted["RUNNER_UP"] = (other, proof, "Season runner-up")
+    if leaderboard_allowed(setup, policy, cards_enabled) and (leader := _leader(games, setup, policy)):
+        wanted["MVP_POINTS_LEADER"] = leader
+    return _awards(season.id, None, {"CHAMPION", "RUNNER_UP", "MVP_POINTS_LEADER"}, wanted, previous)
