@@ -7,7 +7,8 @@ from collections.abc import Mapping
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from focus.codec import canonical_bytes, content_sha256, rows_sha256
+from focus import plan_wire
+from focus.codec import canonical_bytes, rows_sha256
 from focus.contracts.planning import Assignment, CandidatePlan, CrewRole, Duty
 from focus.data.qualifications import bundle_id, inspector_groups
 from focus.economics.evaluator import JobDisposition, JobRelease
@@ -338,7 +339,9 @@ def project_candidate(
         "receipt": metadata,
         "global_optimality_proven": False,
     }
-    sha = content_sha256(payload, stream=True)
+    if len(dispositions) >= plan_wire.MIN_JOBS:
+        metadata["candidate_encoding"] = plan_wire.CANDIDATE
+    sha = plan_wire.payload_hash(payload)
     return CandidatePlan(id="CND-" + sha, sha=sha, **payload)
 
 

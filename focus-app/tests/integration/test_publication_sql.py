@@ -8,8 +8,9 @@ from uuid import uuid4
 
 import pytest
 
+from focus import plan_wire
 from focus.clock import FixedClock
-from focus.codec import canonical_bytes, strict_loads
+from focus.codec import canonical_bytes
 from focus.config import load_settings
 from focus.data.dispatch_store import DispatchStore, repair_request
 from focus.data.runtime_store import RuntimeRepositories
@@ -80,7 +81,8 @@ def _denied(services, sql):
 @pytest.mark.skipif(
     os.environ.get("FOCUS_CONTRACT_SQL") != "1", reason="disposable SQL replica required"
 )
-def test_a98_a143_real_role_publications(_disposable, tmp_path, capsys, monkeypatch):
+@pytest.mark.parametrize("framed", [False, True], ids=["graph", "framed"])
+def test_a98_a143_real_role_publications(_disposable, tmp_path, capsys, monkeypatch, framed):
     cfg = load_settings({"FOCUS_RUNTIME_DIR": str(tmp_path)})
     scope = cfg.scope_key + ":" + uuid4().hex
     cfg = replace(cfg, scope_key=scope)
@@ -100,6 +102,8 @@ def test_a98_a143_real_role_publications(_disposable, tmp_path, capsys, monkeypa
             # V2 plan without granting the signer access to a source snapshot.
             if step == 2:
                 monkeypatch.setattr(serializer, "_GRAPH_REFERENCE_JOBS", 1)
+                if framed:
+                    monkeypatch.setattr(plan_wire, "MIN_JOBS", 1)
             snap, _, _ = _capture(_disposable, sql=True, cfg=cfg)
             for purpose in ("EXECUTABLE", "FORECAST"):
                 result = _launch(
@@ -115,7 +119,9 @@ def test_a98_a143_real_role_publications(_disposable, tmp_path, capsys, monkeypa
                 assert result["status"] == "ok", result.get("code")
                 args = (result["candidate_id"], purpose, "cut-" + str(step) + "-" + purpose)
                 ready = service.prepare_publication(app, *args[:2])
-                assert strict_loads(ready.raw)["publication_version"] == step
+                assert ready.raw.startswith(plan_wire.PUBLICATION_START) == (framed and step == 2)
+                doc = serializer.read_document(ready.raw)
+                assert doc["publication_version"] == step
                 staged = service.Publisher(stager, prepared=ready).publish(*args, until="readback")
                 if step == 2:
                     failures = check_prior_tampering(app, stager, ready, staged.stage_id)
@@ -137,13 +143,13 @@ def test_a98_a143_real_role_publications(_disposable, tmp_path, capsys, monkeypa
                 if step == 2:
                     assert accepted.counts["CommitmentResult"] > 0
                 if purpose == "EXECUTABLE":
-                    action = strict_loads(ready.raw)["plan"]["assignments"][0]["id"]
+                    action = doc["plan"].assignments[0].id
                     check = dispatch_check(app, accepted.plan_id, action)
                     assert check.plan_id == accepted.plan_id and check.validation_id
                     checks = DispatchStore(app.repositories.plans.store, scope)
                     assert checks.read(check.id) == (check, repair_request(check))
                     later = replace(app, clock=FixedClock(app.clock.now() + timedelta(days=1)))
-                    other = strict_loads(ready.raw)["plan"]["assignments"][1]["id"]
+                    other = doc["plan"].assignments[1].id
                     blocked = dispatch_check(later, accepted.plan_id, other)
                     assert not blocked.allowed and "SOURCE_STALE" in blocked.reasons
                     assert checks.read(blocked.id) == (blocked, repair_request(blocked))

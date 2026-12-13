@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from itertools import combinations, repeat
+from math import comb
 from typing import TYPE_CHECKING
 
 from focus.contracts.planning import DutyKind
@@ -16,6 +17,7 @@ from focus.policy import Policy
 
 if TYPE_CHECKING:
     from focus.engine.ledger import DutyLedger
+    from focus.engine.max.optimizer.slots import _SlotReuse
     from focus.engine.model import EngineContext
 
 
@@ -41,13 +43,15 @@ def preference_key(
     shift_id: str,
     start: int,
     end: int,
+    *,
+    applicable: int | None = None,
 ) -> tuple:
     prior = ledger.last_located(person, shift_id, start)
     affinity = 0 if prior and prior.location_known and prior.line == line else 1
     regular, ot = ledger.duty_minutes(person, shift_id)
     return (
         ctx.crew_reserve().get((person, shift_id), 0),
-        ctx.usable_applicable(person, team, start, end),
+        ctx.usable_applicable(person, team, start, end) if applicable is None else applicable,
         affinity,
         regular + ot,
         person,
@@ -94,6 +98,7 @@ def choose_crew(
     exact_crew: tuple[str, ...] | None = None,
     tools: tuple[str, ...] = (),
     window: tuple[int, int] | None = None,
+    _reuse: _SlotReuse | None = None,
 ) -> tuple[CrewChoice | None, str]:
     """Try an incumbent exactly or enumerate full crews within the policy limit.
 
@@ -133,8 +138,28 @@ def choose_crew(
     def plan(crew):
         return ledger.plan(assignment_id, crew, line, shift_id, pool_id, segments, kind, tools)
 
+    reuse = _reuse
+
     def key(person):
-        return preference_key(ctx, ledger, person, team, line, shift_id, start, end)
+        if reuse is None:
+            return preference_key(ctx, ledger, person, team, line, shift_id, start, end)
+        applicable = reuse.applicable(person, team, window)
+        return preference_key(
+            ctx, ledger, person, team, line, shift_id, start, end, applicable=applicable
+        )
+
+    if reuse is not None and (
+        exact_crew is not None
+        or multi
+        or not window
+        or not window[0] <= start < end <= window[1]
+        or any(type(t) is not int for t in window)
+        or bundle is None
+        or bundle.census == "unknown"
+        or reuse.eligibility is not ctx.eligibility
+        or reuse.ledger is not ledger
+    ):
+        reuse = None
 
     if exact_crew is not None:
         if len(exact_crew) != count:
@@ -160,7 +185,9 @@ def choose_crew(
     if multi:
         qualified = [p for p in members if any(qualifies(p, role.bundle) for role in demands)]
     else:
-        qualified = [p for p in members if qualifies(p, bundle)]
+        qualified = reuse.qualified(members, bundle, window) if reuse is not None else None
+        if qualified is None:
+            qualified = [p for p in members if qualifies(p, bundle)]
     considered, qualified_count = len(members), len(qualified)
     if qualified_count < count:
         return (
@@ -179,8 +206,9 @@ def choose_crew(
         and ledger.booking(assignment_id) is None
         and pool_id in ledger.pool_caps
     )
+    conflict = ledger.conflict_at if reuse is not None else ledger.person_conflict
     for person in qualified:
-        if ledger.person_conflict(person, shift_id, pool_id, segments):
+        if conflict(person, shift_id, pool_id, segments):
             continue
         if simple_work and ledger.fits_without_transfer(person, shift_id, line, segments):
             # As for ACTIVATION_CAP below, the full crew still needs the
@@ -209,13 +237,26 @@ def choose_crew(
         free.append(person)
     if len(free) < count:
         return None, f"CREW_UNAVAILABLE: {len(free)} of {count} free"
-    ranks = {p: key(p) for p in free}
-    ordered = sorted(free, key=ranks.__getitem__)
-
     active = ledger.active(pool_id)
     if pool_id not in ledger.pool_caps:
         return None, f"POOL_UNKNOWN: no activation cap for {pool_id}"
-    if ledger.pool_caps[pool_id] - len(active) < count:
+    room = ledger.pool_caps[pool_id] - len(active)
+    if (
+        reuse is not None
+        and room < count
+        and kind in ledger.counted_kinds
+        and len(active.intersection(free)) + room < count
+    ):
+        # Even selecting every available active head cannot meet the cap.
+        # Every distinct combination would therefore fail the very first
+        # trial check. Keep the search bound's exact unknown/error split.
+        limit = ctx.policy.int("crew.search_bound_combinations")
+        if comb(len(free), count) > limit:
+            return None, f"CREW_SEARCH_BOUND: more than {limit} combinations; no crew asserted"
+        return None, str(LedgerError("ACTIVATION_CAP", pool_id))
+    ranks = {p: key(p) for p in free}
+    ordered = sorted(free, key=ranks.__getitem__)
+    if room < count:
         ordered.sort(key=lambda p: p not in active)  # stable within each preference group
 
     booking = None

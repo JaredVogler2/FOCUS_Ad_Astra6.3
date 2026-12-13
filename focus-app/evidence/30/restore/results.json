@@ -1,0 +1,174 @@
+{
+  "address_space_limit": 1073741824,
+  "commit": "7d742ac76e29f0650886bb48b05c121ebe5ab256",
+  "dirty": true,
+  "files": {
+    "evidence/30/restore/compare.py": "29c43c09d46fa717252c3aecb26b41d925be9312b27f964fc7f8e2e3cf717e4c",
+    "focus/data/dense_snapshot.py": "7f573b9083f32bd49fc22a7fab1a1f21062efec934530c46aba124642bc8fbaf",
+    "focus/data/digest_window.py": "4dcd11d13a66f49af99f7c1db88dfe5901b0d0339b742f8574881609ff5316df",
+    "native/Cargo.lock": "ee2f053f5b12207effd2124b27614d9034ac3b9595338e42bc425ac2421b1c34",
+    "native/Cargo.toml": "e27c7686cd883ffbb598cb0553f120637b005ba46f0f3f7acb643015d6461291",
+    "native/src/lib.rs": "987c7b4e7b0d2b2e831cca8e8c1a3a7df0163f7ffc83c163529c38e205d576be",
+    "native/src/sweep.rs": "8bdf1479cb8de9b4b7efaf7a25087a3da46306c26045ca5a7a6a6ecdbd49f911",
+    "native/src/tokens.rs": "9ff0af6e2669fac99ecf0d86b16a4b5a05b1959cb74dd41f6ca2b1d4e898443b",
+    "tests/native/test_token_restore.py": "74a0db4afb47d52c86aa9a36a416825e1bd2659985b5b8b0c7df91a0f8d8c973"
+  },
+  "hardware": {
+    "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "packages": {
+      "Flask": "3.1.3",
+      "Jinja2": "3.1.6",
+      "MarkupSafe": "3.0.4",
+      "PyYAML": "6.0.4",
+      "Pygments": "2.21.0",
+      "Werkzeug": "3.1.9",
+      "blinker": "1.9.0",
+      "click": "8.5.1",
+      "greenlet": "3.5.6",
+      "hypothesis": "6.173.2",
+      "iniconfig": "2.3.1",
+      "itsdangerous": "2.2.0",
+      "ortools": null,
+      "packaging": "26.4",
+      "playwright": "1.66.0",
+      "pluggy": "1.7.0",
+      "pycryptodome": "4.7.0",
+      "pymssql": "2.4.7",
+      "pytest": "9.2.0",
+      "ruff": "0.17.7",
+      "sortedcontainers": "2.4.0",
+      "teradatasql": "20.0.0.76",
+      "tzdata": "2026.6",
+      "waitress": "3.0.2"
+    },
+    "packages_sha": "1a7fcbf8ea90d24dbe90bd4aaa1ce4d9aff8ecc7a57d066c1dcd0c117f9bf15d",
+    "python": "3.12.14",
+    "ram_bytes": 17179869184,
+    "ram_gb": 16,
+    "vcpu": 4
+  },
+  "module_sha256": "0e891ce1efadf5ea12bfdbbe761ea65e6af4726d78d8b70a08f77aa22383089f",
+  "peak_rss_kib": 725520,
+  "protocol": 3,
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "scope": "Synthetic 50-aircraft input samples. Timed _unpack including Python compression and hash checks.",
+  "source_sha": "bda858063a38e3a301fffa0a960ae8b27bd9d5a22453d9c8bbaa1fc06d97460d",
+  "v2": {
+    "0": {
+      "bytes": 100663296,
+      "encoded_bytes": 15823366,
+      "encoded_sha256": "4c67f4170ed8908b4586010d1692402ebdfda7ae647dd23005203e128a95066b",
+      "identical": true,
+      "offset": 0,
+      "python": {
+        "cpu_us": 2523261,
+        "elapsed_us": 2526588
+      },
+      "raw_sha256": "4d3a460010b5971a302bfc0d61c11f0a0c734b3d5c578d5618daf43a85c9c377",
+      "trial": {
+        "cpu_us": 745312,
+        "elapsed_us": 757115
+      }
+    },
+    "1": {
+      "bytes": 100663296,
+      "encoded_bytes": 15103462,
+      "encoded_sha256": "79dd83b2a548b4c0bd03c33784408a35667d3f492de0539f28b639e25f848ea8",
+      "identical": true,
+      "offset": 100663296,
+      "python": {
+        "cpu_us": 1967668,
+        "elapsed_us": 2032338
+      },
+      "raw_sha256": "afbc27b8534c67795f76847a1a5e6e4039c7f76372d450e2cb5e53be1ae5f8ef",
+      "trial": {
+        "cpu_us": 690569,
+        "elapsed_us": 690778
+      }
+    },
+    "5": {
+      "bytes": 100663296,
+      "encoded_bytes": 2373978,
+      "encoded_sha256": "ccdc271fbcf617e3830462630a37d1951c174bbc038084430b885f14b767d833",
+      "identical": true,
+      "offset": 503316480,
+      "python": {
+        "cpu_us": 1721964,
+        "elapsed_us": 1736069
+      },
+      "raw_sha256": "c065a8ed4437db75e9b66c7426f54c09615c2e108ea7dc8fabf2e22898d6b3f3",
+      "trial": {
+        "cpu_us": 467296,
+        "elapsed_us": 482730
+      }
+    },
+    "18": {
+      "bytes": 100663296,
+      "encoded_bytes": 49659159,
+      "encoded_sha256": "ae2835deca8cbe679f85085da905e44f6f954d16aa2ee7529a2e9df575c5cc21",
+      "identical": true,
+      "offset": 1811939328,
+      "python": {
+        "cpu_us": 3306974,
+        "elapsed_us": 3330904
+      },
+      "raw_sha256": "040dbc234862bf354a52e170c4de0658dd80445b13df9cc3fa77165c15df3b3b",
+      "trial": {
+        "cpu_us": 881116,
+        "elapsed_us": 906629
+      }
+    },
+    "46": {
+      "bytes": 69003515,
+      "encoded_bytes": 8587510,
+      "encoded_sha256": "a707f7607c61261c66e0b000f9c7c7ed404f2863776f61af702990b049ddd7ec",
+      "identical": true,
+      "offset": 4630511616,
+      "python": {
+        "cpu_us": 2547377,
+        "elapsed_us": 2560573
+      },
+      "raw_sha256": "a0adbc84eb6477ce2d42906074577aac500e752c0f29b8875650192d0dfa6fdf",
+      "trial": {
+        "cpu_us": 461552,
+        "elapsed_us": 470545
+      }
+    }
+  },
+  "v3": {
+    "0": {
+      "bytes": 100663296,
+      "encoded_bytes": 16086810,
+      "encoded_sha256": "e57010b5d275722a5cca59fcfc87d7a2cf372bebda6cbafb0fbfb503575e0c68",
+      "identical": true,
+      "offset": 0,
+      "python": {
+        "cpu_us": 2509380,
+        "elapsed_us": 2543727
+      },
+      "raw_sha256": "4d3a460010b5971a302bfc0d61c11f0a0c734b3d5c578d5618daf43a85c9c377",
+      "trial": {
+        "cpu_us": 1546614,
+        "elapsed_us": 2061718
+      }
+    },
+    "1": {
+      "bytes": 100663296,
+      "encoded_bytes": 15185682,
+      "encoded_sha256": "a4169dbadd126fe67911452d2d9e5e179485b31357ab6c7f426e8a124781b1c8",
+      "identical": true,
+      "offset": 100663296,
+      "python": {
+        "cpu_us": 2061778,
+        "elapsed_us": 2064792
+      },
+      "raw_sha256": "afbc27b8534c67795f76847a1a5e6e4039c7f76372d450e2cb5e53be1ae5f8ef",
+      "trial": {
+        "cpu_us": 1119471,
+        "elapsed_us": 1278936
+      }
+    }
+  },
+  "zlib": "1.3.2"
+}

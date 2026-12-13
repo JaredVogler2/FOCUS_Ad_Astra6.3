@@ -12,6 +12,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field, fields, replace
 from datetime import datetime
 from decimal import Decimal
+from functools import partial
 from hashlib import sha256
 from types import MappingProxyType as frozen
 
@@ -456,6 +457,60 @@ _BATCH_SCHEMA = {
 }
 
 
+class _StringPool:
+    """One snapshot's exact values, independent of the reader that owns them."""
+
+    def __init__(self):
+        self.identities = {}
+        self.evidence = {}
+        self.resources = {}
+        self.labels = {}
+
+    def string(self, value):
+        if type(value) is not str:
+            return value
+        size = len(value)
+        if size == 68 and value.startswith(("JOB-", "PHS-", "REL-")):
+            return self.identities.setdefault(value, value)
+        if size > 80 or (size == 68 and value.startswith("EDG-")):
+            return value
+        # Check common short labels without scanning for digest prefixes.
+        # Roster IDs and repeated dataset digests have their own bounded
+        # pools so descriptive labels cannot exhaust all available slots.
+        if size < 64:
+            pool = self.labels
+        elif size == 64 or value.startswith(("RUN-", "DS-")):
+            pool = self.evidence
+        elif value.startswith(("PER-", "POOL-")):
+            pool = self.resources
+        else:
+            pool = self.labels
+        if len(pool) < 16384:
+            return pool.setdefault(value, value)
+        return pool.get(value, value)
+
+
+def _windows(pool, windows):
+    # Use the complete, strictly typed tuple including every individual
+    # exception and break. Do not share unbounded schedules.
+    if len(windows) > 32:
+        return windows
+    if len(pool) < 4096:
+        return pool.setdefault(windows, windows)
+    return pool.get(windows, windows)
+
+
+def _counts(pool, counts):
+    # Ordered names, explicit nulls, zero and omissions remain distinct.
+    # Per-job evidence is outside this immutable field.
+    if len(counts) > 32 or any(len(key) > 128 for key in counts):
+        return counts
+    key = tuple(counts.items())
+    if len(pool) < 4096:
+        return pool.setdefault(key, counts)
+    return pool.get(key, counts)
+
+
 class _StagerBatches:
     """Own all temporary indexes for one staged cut. Never cache facts across snapshots."""
 
@@ -478,40 +533,29 @@ class _StagerBatches:
     )
 
     def __init__(self):
-        self.readers = batch_readers(_BATCH_SCHEMA)
         self.values = {}
-        self.identities = {}
-        self.labels = {}
-        self.evidence = {}
-        self.resources = {}
+        self.strings = _StringPool()
+        self.identities = self.strings.identities
+        self.labels = self.strings.labels
+        self.evidence = self.strings.evidence
+        self.resources = self.strings.resources
         self.windows = {}
         self.counts = {}
-
-    def _string(self, value):
-        # Preserve identifiers byte for byte. Reuse endpoints across the edge
-        # graph, phases, inspections, durations, rework, and census. Never
-        # index the unique edge ids. Bound the other string cache.
-        if type(value) is not str:
-            return value
-        if len(value) == 68 and value.startswith(("JOB-", "PHS-", "REL-")):
-            return self.identities.setdefault(value, value)
-        if len(value) > 80 or value.startswith("EDG-"):
-            return value
-        # Repeated dataset digests and roster IDs occur across collections.
-        # A full pool of descriptive labels must not prevent their reuse.
-        if len(value) == 64 or value.startswith(("RUN-", "DS-")):
-            pool = self.evidence
-        elif value.startswith(("PER-", "POOL-")):
-            pool = self.resources
-        else:
-            pool = self.labels
-        if len(pool) < 16384:
-            return pool.setdefault(value, value)
-        return pool.get(value, value)
+        # Binding only the private pools avoids retaining the whole batch
+        # collector through a callback cycle after an interrupted read.
+        self.readers = batch_readers(
+            _BATCH_SCHEMA,
+            share_text=self.strings.string,
+            share_fields={
+                (PoolMember, "regular_windows"): partial(_windows, self.windows),
+                (InspectionTrigger, "raw_counts"): partial(_counts, self.counts),
+            },
+        )
 
     def share(self, value):
+        """Independent pre-pass used by earlier conversion-only measurements."""
         if type(value) is str:
-            return self._string(value)
+            return self.strings.string(value)
         if type(value) is dict:
             for k, v in value.items():
                 # High-cardinality values must not exhaust label pools
@@ -527,45 +571,16 @@ class _StagerBatches:
         # Always validate the complete batch, even on repeated values. The
         # declared wire types reject bool-as-int and freeze nested containers
         # before either structured key is compared.
-        typed = self.readers[path](self.share(batch))
+        typed = self.readers[path](batch)
         name = path[-1]
         if isinstance(typed, tuple):
-            if name == "member_rows":
-                typed = (self._member(row) for row in typed)
             self.values.setdefault(name, []).extend(typed)
         else:
             values = self.values.setdefault(name, {})
             for ident, row in typed.items():
                 if ident in values:
                     raise SqlError(_REBUILD)
-                if name == "triggers":
-                    row = self._trigger(row)
-                values[self._string(ident)] = row
-
-    def _member(self, row):
-        windows = row.regular_windows
-        if len(windows) > 32:
-            return row
-        # The full tuple, not just the shift or team, includes every break
-        # and exception for this individual.
-        if len(self.windows) < 4096:
-            shared = self.windows.setdefault(windows, windows)
-        else:
-            shared = self.windows.get(windows, windows)
-        return row if shared is windows else replace(row, regular_windows=shared)
-
-    def _trigger(self, row):
-        counts = row.raw_counts
-        if len(counts) > 32 or any(len(key) > 128 for key in counts):
-            return row
-        # Include every named column in order, preserving zero, missing and
-        # explicit null as distinct facts. Never pool the per-job evidence.
-        key = tuple(counts.items())
-        if len(self.counts) < 4096:
-            shared = self.counts.setdefault(key, counts)
-        else:
-            shared = self.counts.get(key, counts)
-        return row if shared is counts else replace(row, raw_counts=shared)
+                values[self.strings.string(ident)] = row
 
     def finish_collection(self, path, empty):
         self.labels.clear()

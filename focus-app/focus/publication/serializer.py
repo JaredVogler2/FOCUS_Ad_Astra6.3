@@ -15,8 +15,9 @@ from io import BytesIO
 from types import SimpleNamespace
 from zoneinfo import ZoneInfo
 
+from focus import plan_wire
 from focus.calendar import site_timezone
-from focus.codec import _convert, canonical_chunks, require_hashes
+from focus.codec import _convert, require_hashes
 from focus.contracts.planning import CandidatePlan
 from focus.economics.types import AircraftEconomics
 from focus.ids import require_id
@@ -93,7 +94,14 @@ def _plan_document(candidate, snapshot, tiers, incumbent):
     grading = snapshot.grading_policy if executable else None
     prior = snapshot.sections["incumbent"][candidate.purpose]
     drafts = goal_drafts(candidate, snapshot, tiers)
-    version = 2 if len(candidate.dispositions) >= _GRAPH_REFERENCE_JOBS else 1
+    version = (
+        2
+        if (
+            plan_wire.is_dense(candidate.receipt)
+            or len(candidate.dispositions) >= _GRAPH_REFERENCE_JOBS
+        )
+        else 1
+    )
     return {
         **lineage(snapshot, snapshot.policy, candidate.purpose, version=version),
         "publication_version": version,
@@ -117,9 +125,7 @@ def canonical_plan_bytes(candidate, tiers, *, snapshot, incumbent=None, _prepare
     """
     doc = _prepared if _prepared is not None else _plan_document(candidate, snapshot, tiers, incumbent)
     with BytesIO() as stream:
-        for part in canonical_chunks(doc):
-            if stream.tell() + len(part) > _MAX_BYTES:
-                raise ValueError("PAYLOAD_TOO_LARGE")
+        for part in plan_wire.publication_chunks(doc, _MAX_BYTES):
             stream.write(part)
         return stream.getvalue()
 

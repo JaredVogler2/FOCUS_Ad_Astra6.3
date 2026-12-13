@@ -32,6 +32,10 @@ An isolated [Rust start-time sweep](../../evidence/30/native/SWEEP.md) now combi
 
 [Full plan parity](../../evidence/30/native/PLANS.md) passed the 20-move demo, 12-aircraft template and one dense aircraft with both purposes. Retained proofs and candidate bytes matched. The CI verification job requires a compatible binary and actual Rust calls. CPU gains varied by purpose. Keep dispatch disabled while testing later stages and larger fleets.
 
+## Dictionary expansion
+
+The [protocol 3 restore trial](../../evidence/30/restore/README.md) verifies the packed stream, all dictionary ordinals, unique keys and complete expansion under the same limits as the Python reference. On two V3 frames together, including the Python outer checks, process CPU fell from 4.571 to 2.666 seconds. CI requires the additional export. The kernel is still isolated. These sampled blocks do not qualify native dispatch.
+
 ## Reproduction
 
 From the application directory, in a disposable Python environment with the project dependencies, use a Rust toolchain with rustfmt and Clippy. Cache packages in a build environment. Run the Python fallback checks before installing the optional wheel.

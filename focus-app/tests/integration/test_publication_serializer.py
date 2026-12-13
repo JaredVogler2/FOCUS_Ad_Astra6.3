@@ -6,6 +6,7 @@ from hashlib import sha256
 
 import pytest
 
+from focus import plan_wire
 from focus.codec import canonical_bytes, strict_loads
 from focus.config import load_settings
 from focus.data.fixture_store import FixtureStore
@@ -337,7 +338,7 @@ def check_prior_tampering(app, stager, prepared, stage_id):
                 "COMMITMENT_MISREPORTED",
             ),
         ):
-            damaged = canonical_bytes(body)
+            damaged = b"".join(plan_wire.publication_chunks(body, 512 << 20))
             bound = bindings_from_document(
                 body, sha256(damaged).hexdigest(), stage_id if kind == "READBACK" else None
             )

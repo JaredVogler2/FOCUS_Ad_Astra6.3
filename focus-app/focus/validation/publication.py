@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import fields
 from hashlib import sha256
 
+from focus import plan_wire
 from focus.codec import _convert, canonical_chunks, require_hashes, strict_loads
 from focus.contracts.planning import CandidatePlan, FrozenGoal, ValidationReceipt, ValidationViolation
 from focus.contracts.runs import EvidenceRef
@@ -22,7 +23,12 @@ from focus.validation.bindings import (
     wire_sha,
     worker_matches,
 )
-from focus.validation.decode import CandidateDecodeError, decode_candidate_object
+from focus.validation.decode import (
+    CandidateDecodeError,
+    PlanBatches,
+    candidate_crews,
+    decode_candidate_object,
+)
 from focus.validation.plan import (
     ARTIFACT_CHECKS,
     REQUIRED_CHECKS,
@@ -74,7 +80,12 @@ _PUBLICATION_FIELDS = _REQUIRED_FIELDS | {
 def _canonical(doc, raw):
     # Compare the exact bytes, without allocating a second full encoded artifact.
     pos = 0
-    for chunk in canonical_chunks(doc):
+    chunks = (
+        plan_wire.publication_chunks(doc, _MAX_BYTES)
+        if raw.startswith(plan_wire.PUBLICATION_START)
+        else canonical_chunks(doc)
+    )
+    for chunk in chunks:
         if not raw.startswith(chunk, pos):
             return False
         pos += len(chunk)
@@ -84,7 +95,12 @@ def _canonical(doc, raw):
 def _decode(raw, expected):
     if type(raw) is not bytes or len(raw) > _MAX_BYTES:
         raise CandidateDecodeError("ARTIFACT_UNDECODABLE")
-    doc = strict_loads(raw)
+    framed = raw.startswith(plan_wire.PUBLICATION_START)
+    doc = (
+        plan_wire.read_framed(raw, publication=True, batch=PlanBatches(("plan",)))
+        if framed
+        else strict_loads(raw)
+    )
     if type(doc) is not dict:
         raise CandidateDecodeError("ARTIFACT_TYPE")
     operational = expected is None or expected.worker_run_id is not None
@@ -130,11 +146,15 @@ def _decode(raw, expected):
     except CandidateDecodeError as exc:
         # A changed crew with a stale CND digest is also a precise A48 failure.
         if expected is not None and exc.code == "PLAN_HASH_MISMATCH" and type(candidate) is dict:
-            crew = tuple(a["crew"] for a in candidate["assignments"])
+            crew = candidate_crews(candidate)
             if wire_sha(crew) != expected.crew_sha:
                 raise CandidateDecodeError("CREW_MISMATCH") from None
         raise
     del candidate
+    if framed and (not operational or doc["publication_version"] != 2):
+        raise CandidateDecodeError("NON_CANONICAL")
+    if operational and framed != plan_wire.is_dense(doc["plan"].receipt):
+        raise CandidateDecodeError("NON_CANONICAL")
     # The outer byte comparison must include the *typed* nested records. A
     # matching fingerprint alone cannot prove their schema. Keep checking the
     # candidate if an optional projection is malformed, reporting both faults.

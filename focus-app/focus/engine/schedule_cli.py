@@ -143,7 +143,7 @@ def persist(plans, worker, run, plan, check, at, *, snapshot, purpose, audit_onl
     for candidate, result, _ in pairs:
         # Reuse the bounded validator encoder. Only buffer the current CND payload.
         with BytesIO() as stream:
-            sha, full_sha = _hashes(candidate, payload_stream=stream)
+            sha, full_sha = _hashes(candidate, payload_stream=stream, limit=plans.limit)
             raw = Payload(stream.getvalue())
         if sha != candidate.sha or sha != raw.content_sha or result.content_sha != full_sha:
             raise SchedulingError("CANDIDATE_HASH_MISMATCH")

@@ -12,6 +12,8 @@ Continue in [FOCUS Ad Astra 6.3](https://github.com/JaredVogler2/FOCUS_Ad_Astra6
 
 ### Stage 30 in progress on December 13
 
+[Framed plans](PERFORMANCE.md#large-candidate-and-publication-records) passed a 221-test combined check and nine separate disposable SQL Server tests. Older plans remain readable. [Crew selection](../../evidence/30/placement/README.md) matched all 33,057 proposed choices or denials on two synthetic aircraft. The [typed loader trial](../../evidence/30/hydration/README.md) and [Rust dictionary restore trial](../../evidence/30/restore/README.md) match the reference on their samples. No full-density publication timing or Rust dispatch claim follows from these trials.
+
 [Admission measurements](../../evidence/30/admission/README.md) now cover bounded reuse of exact source timestamps, qualification clock policy and dependency state. All 158 focused tests passed and one dense aircraft matched the original admission and snapshot hashes. Median CPU fell 8.2% with overlapping ranges.
 
 The [375,000-job executable](../../evidence/30/decoder/README.md#executable-final) completed independent FINAL on an unsealed synthetic cut. All jobs accounted for, zero violations and zero required skips, 2,835 named people, 90,456 scheduled jobs. At 2,485.968 seconds before publication it misses 900 seconds. Forty finishes are unknown. A [second full reader](../../evidence/30/staging50/README.md#specialized-typed-reader) reduced hydration to 670.634 seconds with identical hashes. Both experiments leave the end-to-end gate open.

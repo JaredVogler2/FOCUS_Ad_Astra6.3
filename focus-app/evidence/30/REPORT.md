@@ -59,6 +59,8 @@ The [single-aircraft diagnostic](artifact/README.md) identified 23,740,281 dupli
 
 The same one-aircraft forecast still used 17,901,444 bytes with graph references. Multiplying that by 50 would exceed the 512 MiB document limit. The separate frame experiment restored all logical bytes. It did not prove a full-fleet stored plan.
 
+The [new plan format](../../docs/execution/PERFORMANCE.md#large-candidate-and-publication-records) passed 221 combined tests including the native wheel and nine SQL Server tests including mixed-version retries and commitment changes. The [two-line placement test](placement/README.md) preserved all 33,057 crew choices or failure reasons with lower median CPU time. Forecast elapsed time increased under concurrent load. [Typed hydration](hydration/README.md) reduced CPU time by 21.53% in a seven-batch sample and [optional Rust frame checks](restore/README.md) matched seven Python restores. None of these results measures a full, signed 50-aircraft publication.
+
 ### Fixture memory and schedule controls
 
 [Three alternating pairs and a separate allocation pair](projections/results.json) used one synthetic 7,500-job cut forced into the shared format. Both paths hashed 93,541 rows in 35 tables identically. V3 now streams jobs, edges, phases, role demands, requirements and rework links. Other providers still retain rows. Peak additional traced Python allocations for composing and hashing fell from 77,445,853 to 27,799,036 bytes. Median elapsed times were 2.669 and 2.737 seconds. Insertion, replay, full process RSS and SQL timing are outside this comparison. Run `PYTHONHASHSEED=42 .venv/bin/python -B evidence/30/projections/compare.py` in a checkout containing commit `1968100`.

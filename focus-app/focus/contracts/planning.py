@@ -11,6 +11,7 @@ from typing import Literal
 
 from focus.codec import Record, content_sha256, require_hashes
 from focus.ids import JobKey, PersonKey, PhaseKey, PoolKey, digest_id, require_id
+from focus.plan_wire import candidate_chunks
 from focus.timebase import Interval
 from focus.units import ElapsedMinutes
 
@@ -106,6 +107,7 @@ class CandidatePlan(Record):
     """CND is the digest of the canonical candidate payload before id and sha are attached."""
 
     __hash_exclude__ = ("id", "sha")
+    __hash_chunks__ = staticmethod(candidate_chunks)
 
     id: str
     snapshot_id: str

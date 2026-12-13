@@ -375,8 +375,14 @@ def content_sha256(obj: Any, *, stream: bool = False) -> str:
     if isinstance(obj, Envelope):
         obj = obj.payload
     if isinstance(obj, Record):
+        chunks = getattr(type(obj), "__hash_chunks__", None)
         exclude = getattr(obj, "__hash_exclude__", ("sha", "signature"))
         obj = {f.name: getattr(obj, f.name) for f in fields(obj) if f.init and f.name not in exclude}
+        if chunks is not None:
+            digest = sha256()
+            for chunk in chunks(obj):
+                digest.update(chunk)
+            return digest.hexdigest()
     if not stream:
         return sha256(canonical_bytes(obj)).hexdigest()
     digest = sha256()

@@ -8,7 +8,8 @@ from dataclasses import asdict, fields
 from hashlib import sha256
 from time import perf_counter_ns
 
-from focus.codec import canonical_bytes
+from focus import plan_wire
+from focus.codec import canonical_bytes, canonical_chunks
 from focus.contracts.planning import CheckCoverage, ValidationReceipt, ValidationViolation
 from focus.ids import digest_id
 from focus.validation.input import ValidationInput
@@ -95,53 +96,41 @@ class _Run:
         return self.pool_ids[key]
 
 
-def _chunks(value):
-    """Canonical JSON with bounded temporary storage even for a fleet-sized tuple."""
-    block = 128
-    if type(value) is not tuple or len(value) <= block:
-        yield canonical_bytes(value)
-        return
-    yield b"["
-    for start in range(0, len(value), block):
-        if start:
-            yield b","
-        # Preserve the canonical encoding of each complete list item.
-        yield memoryview(canonical_bytes(value[start : start + block]))[1:-1]
-    yield b"]"
-
-
-def _hashes(plan, *, payload_stream=None):
-    """Hash the full record and optionally emit its exact unsigned payload in one pass."""
-    payload, record = sha256(b"{"), sha256(b"{")
-    if payload_stream is not None:
-        payload_stream.write(b"{")
+def _unsigned(plan, record):
+    """Feed the logical full record and emit just its unsigned fields."""
+    record.update(b"{")
+    yield b"{"
     first, included = True, False
     for name in sorted(f.name for f in fields(plan) if f.init):
         shared = name not in plan.__hash_exclude__
         if not first:
             record.update(b",")
         if shared and included:
-            payload.update(b",")
-            if payload_stream is not None:
-                payload_stream.write(b",")
+            yield b","
         first = False
         included |= shared
         key = canonical_bytes(name) + b":"
         record.update(key)
         if shared:
-            payload.update(key)
-            if payload_stream is not None:
-                payload_stream.write(key)
-        for chunk in _chunks(getattr(plan, name)):
+            yield key
+        for chunk in canonical_chunks(getattr(plan, name)):
             record.update(chunk)
             if shared:
-                payload.update(chunk)
-                if payload_stream is not None:
-                    payload_stream.write(chunk)
-    payload.update(b"}")
-    if payload_stream is not None:
-        payload_stream.write(b"}")
+                yield chunk
     record.update(b"}")
+    yield b"}"
+
+
+def _hashes(plan, *, payload_stream=None, limit=512 << 20):
+    """Independently reconstruct both hashes, limiting writes before buffering."""
+    record, payload = sha256(), sha256()
+    chunks = plan_wire.unsigned_chunks(plan.receipt, _unsigned(plan, record))
+    if payload_stream is not None:
+        chunks = plan_wire.bounded(chunks, limit)
+    for chunk in chunks:
+        payload.update(chunk)
+        if payload_stream is not None:
+            payload_stream.write(chunk)
     return payload.hexdigest(), record.hexdigest()
 
 

@@ -5,6 +5,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from focus import plan_wire
 from focus.calendar import build_shift
 from focus.clock import FIXTURE_CLOCK
 from focus.codec import canonical_bytes, content_sha256, strict_loads
@@ -37,7 +38,11 @@ def change(plan, **fields_changed):
         f.name: getattr(plan, f.name) for f in fields(plan) if f.name not in plan.__hash_exclude__
     }
     payload.update(fields_changed)
-    sha = content_sha256(payload)
+    sha = (
+        plan_wire.payload_hash(payload)
+        if plan_wire.is_dense(payload["receipt"])
+        else content_sha256(payload)
+    )
     return CandidatePlan(id="CND-" + sha, sha=sha, **payload)
 
 

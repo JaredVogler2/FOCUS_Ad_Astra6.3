@@ -6,6 +6,7 @@ from dataclasses import dataclass, field, replace
 from datetime import date, datetime
 from typing import Literal
 
+from focus import plan_wire
 from focus.codec import Record, canonical_bytes, decode_canonical, strict_loads
 from focus.data.incumbent_store import accepted_artifact
 from focus.ids import require_id
@@ -87,7 +88,11 @@ class IncumbentLookup(Record):
 def _decode(raw: bytes) -> IncumbentPlan:
     # A plan ID hashes the final bytes, so the authority for it is the publication
     # header. The id embedded by fixture builders is never used for defense.
-    doc = strict_loads(raw)
+    doc = (
+        plan_wire.read_framed(raw, publication=True, incumbent_only=True)
+        if raw.startswith(plan_wire.PUBLICATION_START)
+        else strict_loads(raw)
+    )
     block = canonical_bytes(doc["incumbent"])
     plan = decode_canonical(block, IncumbentPlan)
     if canonical_bytes(plan) != block:

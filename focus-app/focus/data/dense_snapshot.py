@@ -116,23 +116,31 @@ def _pack(raw: bytes, offset: int, *, tokenizer=None, window=None) -> bytes:
 
 
 def _parts(value, *, shared=False):
+    yield from framed_parts(
+        canonical_chunks(value), SHARED_START if shared else START, _BLOCK, shared=shared
+    )
+
+
+def framed_parts(chunks, start, block_size, *, shared=False):
+    """Encode canonical chunks under a caller-owned, fixed document discriminator."""
+    _limit(0 < block_size <= _BLOCK)
     window = DigestWindow() if shared else None
     offset = 0
     digest = sha256()
-    yield SHARED_START if shared else START
+    yield start
     with BytesIO() as buffer:
-        for part in canonical_chunks(value):
+        for part in chunks:
             digest.update(part)
             while part:
-                count = min(len(part), _BLOCK - buffer.tell())
+                count = min(len(part), block_size - buffer.tell())
                 buffer.write(part[:count])
                 part = part[count:]
-                if buffer.tell() == _BLOCK:
-                    _limit(offset + _BLOCK <= _MAX_LOGICAL)
+                if buffer.tell() == block_size:
+                    _limit(offset + block_size <= _MAX_LOGICAL)
                     if offset:
                         yield b","
                     yield _pack(buffer.getvalue(), offset, window=window)
-                    offset += _BLOCK
+                    offset += block_size
                     buffer.seek(0)
                     buffer.truncate()
         if buffer.tell():
@@ -238,15 +246,21 @@ def blocks(wire):
     """Yield hash-checked blocks. Exhaust before accepting reconstructed facts."""
     _require(type(wire) is bytes and wire_encoding(wire) is not None)
     shared = wire.startswith(SHARED_START)
+    yield from framed_blocks(wire, SHARED_START if shared else START, _BLOCK, shared=shared)
+
+
+def framed_blocks(wire, start, block_size, *, shared=False):
+    """Only a trusted caller selects the frame format, size and dictionary mode."""
+    _require(type(wire) is bytes and wire.startswith(start))
+    _limit(len(wire) <= _LIMIT and 0 < block_size <= _BLOCK)
     window = DigestWindow() if shared else None
-    _limit(len(wire) <= _LIMIT)
-    pos = len(SHARED_START if shared else START)
+    pos = len(start)
     total = 0
     digest = sha256()
     while True:
         frame = _FRAME.match(wire, pos)
         _require(frame and int(frame[2]) == total)
-        _limit(total + int(frame[4]) <= _MAX_LOGICAL)
+        _limit(int(frame[4]) <= block_size and total + int(frame[4]) <= _MAX_LOGICAL)
         raw = _unpack(frame, window=window)
         digest.update(raw)
         total += len(raw)
@@ -254,7 +268,7 @@ def blocks(wire):
         pos = frame.end()
         if wire[pos : pos + 1] != b",":
             break
-        _require(len(raw) == _BLOCK)
+        _require(len(raw) == block_size)
         del raw
         pos += 1
     tail = _END.fullmatch(wire, pos)
@@ -284,9 +298,9 @@ _BRANCHES = {
 }
 
 
-def _pieces(wire):
+def _pieces(source):
     decoder = codecs.getincrementaldecoder("utf-8")()
-    for raw in blocks(wire):
+    for raw in source:
         for start in range(0, len(raw), _READ):
             yield decoder.decode(raw[start : start + _READ])
         del raw
@@ -301,11 +315,13 @@ class _Reader:
     must discard all its work on a bad tail, checksum or later type error.
     """
 
-    def __init__(self, wire, keep, batch):
+    item_limit = None
+
+    def __init__(self, wire, keep, batch, *, source=None):
         self.decoder = json.JSONDecoder(
             object_pairs_hook=_unique, parse_float=_reject_float, parse_constant=_reject_constant
         )
-        self.chunks = iter(_pieces(wire))
+        self.chunks = iter(_pieces(blocks(wire) if source is None else source))
         self.data = ""
         self.i = 0
         self.keep = keep
@@ -384,6 +400,8 @@ class _Reader:
                     if stream or keep:
                         container.append(item)
                 count += 1
+                if self.item_limit is not None:
+                    _limit(count <= self.item_limit)
                 if stream and len(container) >= _BATCH:
                     self.batch(path, container)
                     container = {} if mapping else []

@@ -227,16 +227,26 @@ class DutyLedger:
                 break
         return False
 
-    def person_conflict(self, person, shift_id, pool_id, segments) -> LedgerError | None:
+    def conflict_at(self, person, shift_id, pool_id, segments):
+        """Return a blocking segment or membership code. Probes need no exception."""
         window = self.windows.get((person, shift_id))
         if not window:
-            return LedgerError("PERSON_NOT_AVAILABLE", shift_id)
+            return "PERSON_NOT_AVAILABLE"
         if pool_id != window.pool_id:
-            return LedgerError("POOL_MISMATCH", pool_id)
+            return "POOL_MISMATCH"
         for start, end, _ in segments:
             if self._overlaps(person, shift_id, start, end):
-                return LedgerError("PERSON_OVERLAP", f"{shift_id} [{start}, {end})")
+                return start, end
         return None
+
+    def person_conflict(self, person, shift_id, pool_id, segments) -> LedgerError | None:
+        problem = self.conflict_at(person, shift_id, pool_id, segments)
+        if problem is None:
+            return None
+        if isinstance(problem, str):
+            return LedgerError(problem, shift_id if problem == "PERSON_NOT_AVAILABLE" else pool_id)
+        start, end = problem
+        return LedgerError("PERSON_OVERLAP", f"{shift_id} [{start}, {end})")
 
     def cap_problem(self, pool_id, crew, kind, active=None) -> LedgerError | None:
         cap = self.pool_caps.get(pool_id)

@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+from bisect import bisect_right
 from collections import Counter
 from dataclasses import dataclass
+from operator import attrgetter
 from typing import TYPE_CHECKING
 
 from focus.contracts.runs import Phase, Shift
@@ -19,6 +21,7 @@ if TYPE_CHECKING:
 
 # Entries per table, per decode. Clearing a table changes only the cost of the next lookup.
 _REUSE_LIMIT = 16_384
+_START = attrgetter("start")
 
 
 @dataclass(frozen=True, slots=True)
@@ -63,15 +66,28 @@ def _free(ledger, person, shift, phase, first, stop):
     duration = phase.elapsed_minutes
     left = max(first, window.span[0])
     right = min(stop, window.span[1] - duration + 1)
-    for row in ledger.shift_items(person, shift.id):
+    if first >= right:
+        return
+    rows = ledger.shift_items(person, shift.id)
+    # No row starting at or before first can yield an earlier gap. Only
+    # the last fixed one determines entry to the next gap. Shift rows
+    # are ordered by start even when locked history contains overlaps.
+    begin = 0
+    if len(rows) > 3 and rows[0].start < first:
+        begin = bisect_right(rows, first, key=_START) - 1
+        while begin and not _fixed(rows[begin]):
+            begin -= 1
+    full_shift = shift.regular_cap == shift.open_minutes
+    for i in range(begin, len(rows)):
+        row = rows[i]
         if not _fixed(row):
             continue
         # A lock inside a protected break can fall between two active
         # segments. Do not use its start as a hard finish bound.
         bound = row.start
-        if not row.locked and shift.regular_cap == shift.open_minutes:
+        if not row.locked and full_shift:
             bound -= duration - 1
-        if left < min(right, bound):
+        if left < bound and left < right:
             yield left, min(right, bound)
         if row.start >= right:
             return
@@ -100,6 +116,8 @@ class _SlotReuse:
         self._ranges = {}
         self._fits = {}
         self._empty = {}
+        self._qualified = {}
+        self._applicable = {}
 
     @staticmethod
     def _remember(table, key, value):
@@ -116,6 +134,40 @@ class _SlotReuse:
             result = self.eligibility.bundle_intervals(person, bundle, window)
             self._remember(self._intervals, key, result)
         return result
+
+    def qualified(self, members, bundle, window):
+        """Reuse an exact roster only when every member is constant over this shift."""
+        key = members, bundle.census, bundle.groups, window
+        if key in self._qualified:
+            return self._qualified[key]
+        whole = []
+        for person in members:
+            pieces = self.intervals(person, bundle, window)
+            if pieces == (window,):
+                whole.append(person)
+            elif pieces:
+                # A change anywhere in the window needs the exact segment check.
+                self._remember(self._qualified, key, None)
+                return None
+        result = tuple(whole)
+        self._remember(self._qualified, key, result)
+        return result
+
+    def applicable(self, person, team, window):
+        """Preference uses the exact count, including skills outside this demand."""
+        key = person, team, window
+        if key in self._applicable:
+            return self._applicable[key]
+        count = 0
+        for code in self.eligibility.team_demand.get(team, ()):
+            pieces = self.eligibility.index.held_intervals(person, code, window)
+            if pieces == (window,):
+                count += 1
+            elif pieces:
+                self._remember(self._applicable, key, None)
+                return None
+        self._remember(self._applicable, key, count)
+        return count
 
     def free(self, person, shift, phase, first, stop):
         # Windows, travel policy and physical shift geometry are fixed for
@@ -329,6 +381,7 @@ class SlotSearch:
             segments=slot.segments,
             exact_crew=exact,
             window=(shift.start, shift.ot_windows[-1][1] if shift.ot_windows else shift.end),
+            _reuse=self._cache,
         )
         if choice is None:
             return None, reason

@@ -28,6 +28,14 @@ At 20,000 job dispositions or more, new operational publications use version 2. 
 
 [Single-aircraft measurements](../../evidence/30/artifact/README.md) and [full typed staging](../../evidence/30/staging50/README.md) show the remaining size, memory and time risks. No timing or payload limit changed.
 
+### Large candidate and publication records
+
+At 100,000 job dispositions the writer selects `focus-candidate-2` before hashing each PATH and FINAL proposal. The receipt records that encoding. Every field is retained. Each independent 8 MiB block uses the [same digest dictionary and expansion checks](../../focus/data/dense_snapshot.py) as V2 snapshot frames, with separate candidate and publication prefixes. The candidate ID remains the SHA-256 of the stored unsigned canonical document. FINAL still covers the full logical record including ID. The publication signature covers the exact framed envelope, with the candidate, labels, incumbent and goals inside. Neither historical version requires a new ID. Changing the threshold after a failure cannot change the existing stage bytes.
+
+The [reader](../../focus/plan_wire.py) bounds documents to 512 MiB, logical expansion to 8 GiB and each collection to four million members. It uses [typed batches](../../focus/validation/decode.py) of up to 256 for candidate activities, dispositions and commitments. It requires complete frame order, UTF-8, exact JSON and dictionary spelling, and source-independent proof of each candidate and envelope digest. A read of a prior head consumes and checks every frame while retaining only the incumbent section. This implementation still holds the typed plan, many projection rows and an 8 MiB individual row limit. Version-sensitive zlib byte parity remains a deployment check.
+
+[Fault tests](../../tests/integration/test_plan_wire.py) exercise both purposes with small forced frames, changed crew, bad hashes, wrong envelope types, truncated bytes, replay across threshold changes and prior head defense. [SQL Server tests](../../tests/integration/test_publication_sql.py) exercised both old-to-new format transitions through role-specific publication, projection verification, dispatch, commitment tampering and retry. These are synthetic contract tests. The single-aircraft size experiment above uses a different frame configuration. No full-density publication size or sign-off is inferred.
+
 ## Component measurements
 
 * [Graph indexes](../../evidence/30/graph/results.json) kept twelve ordered results identical across 20,000 synthetic jobs. Peak traced Python allocations for building the graph fell from 26,653,064 to 11,537,512 bytes. Run `PYTHONHASHSEED=42 .venv/bin/python -B evidence/30/graph/compare.py`.

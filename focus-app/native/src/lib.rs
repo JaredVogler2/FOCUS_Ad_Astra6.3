@@ -99,6 +99,7 @@ fn focus_native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add("PROTOCOL", 3)?;
     m.add_function(wrap_pyfunction!(sweep::candidate_starts, m)?)?;
     m.add_function(wrap_pyfunction!(tokens::digest_tokens, m)?)?;
+    m.add_function(wrap_pyfunction!(tokens::restore_digest_tokens, m)?)?;
     m.add_function(wrap_pyfunction!(canonical_bytes, m)?)?;
     m.add_function(wrap_pyfunction!(content_sha256, m)?)?;
     Ok(())

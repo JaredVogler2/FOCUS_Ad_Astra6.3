@@ -12,9 +12,10 @@ from dataclasses import fields
 from datetime import date, datetime
 from fractions import Fraction
 from hashlib import sha256
-from types import FunctionType
+from types import FunctionType, MappingProxyType
 from typing import get_type_hints
 
+from focus import plan_wire
 from focus.codec import _convert, canonical_chunks, strict_loads
 from focus.contracts.planning import Assignment, CandidatePlan, CommitmentResult, ValidationViolation
 from focus.economics.types import Completion, CostSummary, LineCost, WeightRecord
@@ -42,7 +43,10 @@ def _object(value, schema, optional=None):
     extra = value.keys() - schema.keys()
     if extra and (not optional or not extra <= optional.keys()):
         raise CandidateDecodeError(_INVALID, "UNKNOWN_FIELD")
-    result = {k: _read(value[k], spec) for k, spec in schema.items()}
+    result = {}
+    for key, spec in schema.items():
+        item = value[key]
+        result[key] = item.take(key, spec) if type(item) is _TypedCollection else _read(item, spec)
     if extra:
         result.update({k: _read(value[k], optional[k]) for k in sorted(extra)})
     return result
@@ -278,7 +282,7 @@ _INCUMBENT = {
 def _receipt(value):
     # The optional declared cap and synthetic marker are diagnostics only.
     # They never supply the V8 denominator or establish a real person's origin.
-    optional = {"cap": int, "mock_data": bool}
+    optional = {"cap": int, "mock_data": bool, "candidate_encoding": str}
     if type(value) is dict and "path" in value:
         return _object(value, _PATH, optional)
     return _object(value, _FINAL, {**optional, "incumbent": _INCUMBENT})
@@ -310,6 +314,95 @@ _FULL = _schema()
 _UNSIGNED = {k: v for k, v in _FULL.items() if k not in CandidatePlan.__hash_exclude__}
 
 
+_BATCH_SPECS = {
+    (key,): _FULL[key] for key in ("assignments", "duties", "dispositions", "commitment_results")
+}
+_BATCH_SPECS.update(
+    {("receipt", key): _FINAL[key] for key in ("assignment_commitments", "commitment_outcomes")}
+)
+
+
+class _TypedCollection:
+    """One checked field. A JSON object, list or tuple cannot claim this fast path."""
+
+    __slots__ = ("_key", "_spec", "_value")
+
+    def __init__(self, key, spec, value):
+        self._key = key
+        self._spec = spec
+        self._value = value
+
+    def take(self, key, spec):
+        # The two receipt maps have the same schema. Bind both schema and field.
+        if self._key != key or self._spec is not spec:
+            raise CandidateDecodeError(_INVALID, "TYPE_MISMATCH")
+        self._spec = None
+        return self._value
+
+
+def candidate_crews(candidate):
+    """Preserve the specific stale-crew diagnostic after a failed CND rehash."""
+    rows = candidate["assignments"]
+    if type(rows) is _TypedCollection and rows._key == "assignments":
+        return tuple(row.crew for row in rows._value)
+    return tuple(row["crew"] for row in rows)
+
+
+def _decode_error(exc):
+    if str(exc) == "CANDIDATE_HASH_MISMATCH":
+        return CandidateDecodeError("PLAN_HASH_MISMATCH")
+    reason = getattr(exc, "code", None)
+    if str(exc) in {
+        "CREW_SIZE_MISMATCH",
+        "SEGMENT_INVALID",
+        "NEGATIVE_DUTY_MINUTES",
+        "INVALID_TRAVEL_LINES",
+    }:
+        reason = str(exc)
+    return CandidateDecodeError(_INVALID, reason)
+
+
+class PlanBatches:
+    """Type ordered plan sections as the bounded reader emits complete JSON rows.
+
+    Each reader owns one instance. Its backing reader checks canonical spelling
+    and field order, including object keys crossing batch boundaries. The caller
+    must exhaust the document and verify the normalized candidate before use.
+    """
+
+    def __init__(self, prefix=()):
+        if prefix not in ((), ("plan",)):
+            raise ValueError("INVALID_PLAN_PREFIX")
+        self._specs = {prefix + field: spec for field, spec in _BATCH_SPECS.items()}
+        self.paths = frozenset(self._specs)
+        self._pending = {}
+
+    def __call__(self, path, container):
+        kind = dict if path[-2:-1] == ("receipt",) else list
+        if path not in self._specs or type(container) is not kind:
+            raise CandidateDecodeError(_INVALID, "TYPE_MISMATCH")
+        try:
+            group = _read(container, self._specs[path])
+        except CandidateDecodeError:
+            raise
+        except (ValueError, TypeError, OverflowError, RecursionError) as exc:
+            raise _decode_error(exc) from None
+        items = self._pending.setdefault(path, kind())
+        if kind is dict:
+            if items and group and next(iter(group)) <= next(reversed(items)):
+                raise CandidateDecodeError("NON_CANONICAL")
+            items.update(group)
+        else:
+            items.extend(group)
+
+    def finish_collection(self, path, empty):
+        items = self._pending.pop(path, None)
+        if items is None or type(empty) is not type(items) or empty:
+            raise CandidateDecodeError(_INVALID, "TYPE_MISMATCH")
+        value = tuple(items) if type(items) is list else MappingProxyType(items)
+        return _TypedCollection(path[-1], self._specs.pop(path), value)
+
+
 def _check_encoding(doc, raw):
     # bytes.startswith compares in place and rejects a partial final chunk.
     pos = 0
@@ -326,14 +419,23 @@ def _decode(*, raw, value, candidate_id):
         if raw is not None:
             if type(raw) is not bytes or len(raw) > _MAX_BYTES:
                 raise CandidateDecodeError(_INVALID, "PAYLOAD_SIZE_OR_TYPE")
-            value = strict_loads(raw)
+            framed = raw.startswith(plan_wire.CANDIDATE_START)
+            value = plan_wire.read_framed(raw, batch=PlanBatches()) if framed else strict_loads(raw)
         if type(value) is not dict:
             raise CandidateDecodeError("ARTIFACT_TYPE")
         full = raw is None or "id" in value or "sha" in value
         data = _object(value, _FULL if full else _UNSIGNED)
         del value
         if raw is not None:
-            _check_encoding(data, raw)
+            if framed:
+                # CND hashes the unsigned envelope. The constructor re-encodes
+                # every normalized field and checks the exact digest below.
+                if full or not plan_wire.is_dense(data["receipt"]):
+                    raise CandidateDecodeError("NON_CANONICAL")
+            else:
+                if not full and plan_wire.is_dense(data["receipt"]):
+                    raise CandidateDecodeError("NON_CANONICAL")
+                _check_encoding(data, raw)
         if not full:
             digest = sha256(raw).hexdigest()
             data.update(id="CND-" + digest, sha=digest)
@@ -347,17 +449,7 @@ def _decode(*, raw, value, candidate_id):
     except CandidateDecodeError:
         raise
     except (ValueError, TypeError, OverflowError, RecursionError) as exc:
-        if str(exc) == "CANDIDATE_HASH_MISMATCH":
-            raise CandidateDecodeError("PLAN_HASH_MISMATCH") from None
-        reason = getattr(exc, "code", None)
-        if str(exc) in {
-            "CREW_SIZE_MISMATCH",
-            "SEGMENT_INVALID",
-            "NEGATIVE_DUTY_MINUTES",
-            "INVALID_TRAVEL_LINES",
-        }:
-            reason = str(exc)
-        raise CandidateDecodeError(_INVALID, reason) from None
+        raise _decode_error(exc) from None
 
 
 def decode_candidate(raw: bytes, *, candidate_id: str | None = None) -> CandidatePlan:
