@@ -124,6 +124,9 @@ def test_every_key_has_one_consumer_module_that_reads_it(record_property):
         # The stored procedure gets these settings from the Python worker that invokes it.
         if key in {"workforce.inference_tie_break", "workforce.inference_window_days"}:
             consumer = "focus/data/team_inference.py"
+        # WB-06 assigns both due settings to the only due instant calculator.
+        if key in {"due.proxy_station", "due.instant"}:
+            consumer = "focus/data/cs_windows.py"
         reader = "focus/gridiron/policy.py" if name == LEAGUE else consumer
         assert reads[key] <= {reader}, (key, reader, reads[key])
         # A calendar zone and operation declarations are needed before the full

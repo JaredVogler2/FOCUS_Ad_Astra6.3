@@ -55,6 +55,16 @@ def _inference(store, run_id, settings):
     }
 
 
+def _pool_identity(pool):
+    return {
+        "pool_id": pool["id"],
+        "shift_id": pool["shift_id"],
+        "date": pool["key"]["shift_date"],
+        "shift": pool["key"]["shift_number"],
+        "team": pool["team"],
+    }
+
+
 def _pools(snapshot_id, sections, day, team):
     pools = sections.get("pools")
     if pools is None:
@@ -66,9 +76,7 @@ def _pools(snapshot_id, sections, day, team):
             continue
         result.append(
             {
-                "date": key["shift_date"],
-                "shift": key["shift_number"],
-                "team": pool["team"],
+                **_pool_identity(pool),
                 "basis": pool["basis"],
                 "n": pool["cap_denominator_n"],
                 "cap": pool["activation_cap"],
@@ -82,6 +90,47 @@ def _pools(snapshot_id, sections, day, team):
     return {"status": "ok", "snapshot_id": snapshot_id, "pools": result}
 
 
+def _person_pools(result, person):
+    # Persisted person and team records can also contain source evidence.
+    # Only return an explicit set of review fields, even for historical snapshots.
+    pools = {pool["id"]: pool for pool in result["book"]["pool_rows"]}
+    memberships = [
+        {
+            **_pool_identity(pools[m["pool_id"]]),
+            "how": m["how"],
+            "basis": m["basis"],
+            "admitted_presence": m["admitted_presence"],
+            "executable": m["executable"],
+            "forecast": m["forecast"],
+            "scenario": m["forecast"],
+            "regular_cap": m["regular_cap"],
+            "ot_cap": m["ot_cap"],
+        }
+        for m in result["book"]["member_rows"]
+        if m["person"] == person
+    ]
+    exclusions = [
+        {**_pool_identity(pool), "reason": reason}
+        for pool in pools.values()
+        for pid, reason, _ in pool["excluded"]
+        if pid == person
+    ]
+    authority = result["authority"].get(person)
+    if authority is not None:
+        fields = (
+            "person",
+            "inferred_team",
+            "inference_basis",
+            "is_tie",
+            "is_stale",
+            "effective_team",
+            "effective_basis",
+            "review_reason",
+        )
+        authority = {key: authority[key] for key in fields}
+    return memberships, exclusions, authority
+
+
 def _person(snapshot_id, sections, native):
     facts = sections["workforce"]
     matches = [identifier for _, value, identifier in facts["by_native"] if value == native]
@@ -92,19 +141,15 @@ def _person(snapshot_id, sections, native):
         return {"status": "invalid", "code": "PERSON_NOT_FOUND" if not matches else "PERSON_AMBIGUOUS"}
     person = matches[0]
     conflicts = result["conflicts"] if result else facts["base_conflicts"]
-    fields = ("pool_id", "shift_id", "how", "basis", "executable", "forecast", "ot_cap", "regular_cap")
-    memberships = (
-        [{k: m[k] for k in fields} for m in result["book"]["member_rows"] if m["person"] == person]
-        if result
-        else None
-    )
+    memberships, exclusions, authority = _person_pools(result, person) if result else (None, None, None)
     return {
         "status": "ok",
         "snapshot_id": snapshot_id,
         "person": person,
         "pools_deferred": result is None,
         "memberships": memberships,
-        "team_authority": result["authority"].get(person) if result else None,
+        "exclusions": exclusions,
+        "team_authority": authority,
         "conflicts": [
             {k: item[k] for k in ("code", "shift_date", "shift_number")}
             for item in conflicts.get(person, ())
@@ -132,7 +177,11 @@ def workforce(argv):
     snapshot = command != "inference"
     try:
         identity = require_id(args.snapshot, "SNP") if snapshot else require_id(args.run, "RUN")
-        if command == "pools" and args.date and date.fromisoformat(args.date).isoformat() != args.date:
+        if (
+            command == "pools"
+            and args.date is not None
+            and date.fromisoformat(args.date).isoformat() != args.date
+        ):
             raise InvalidArguments()
     except ValueError:
         raise InvalidArguments() from None

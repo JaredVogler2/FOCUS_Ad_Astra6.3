@@ -1,0 +1,15 @@
+== test 01_source_runs_test.sql
+== test 02_publication_test.sql
+== test 03_commitments_outbox_test.sql
+== test 04_grants_test.sql
+== test 05_snapshot_work_test.sql
+== test 06_snapshot_work_milestones_test.sql
+== test 07_eligibility_test.sql
+== test 08_landing_economics_test.sql
+== test 09_observations_scoring_test.sql
+== test 10_gridiron_test.sql
+== test 11_duration_parity_test.sql
+== test 12_economics_rate_table_test.sql
+== test 20_snapshot_projection_test.sql
+147 passed in 13.01s
+60 passed in 85.08s (0:01:25)

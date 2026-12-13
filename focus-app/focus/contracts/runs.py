@@ -159,6 +159,38 @@ class Shift(Record):
                     raise ValueError("INVALID_SHIFT_WINDOW")
                 previous = end
 
+    # Local imports keep the wire contracts independent of calendar initialization.
+    def coord(self, t: int) -> int:
+        from focus.calendar import _coord
+
+        return _coord(self, t)
+
+    def in_regular_window(self, t: int) -> bool:
+        return self.next_open(t) == t
+
+    def next_open(self, t: int) -> int | None:
+        from focus.calendar import _next_open
+
+        return _next_open(self, t)
+
+    def valid_start(self, t: int) -> bool:
+        return self.in_regular_window(t) and self.coord(t) <= self.cutoff_coord
+
+    def latest_start(self) -> int:
+        return self.cutoff_instant
+
+    def advance(
+        self, start: int, minutes: int, ot_allowed: int = 0
+    ) -> tuple[int, tuple[tuple[int, int, bool], ...]] | None:
+        from focus.calendar import _advance
+
+        return _advance(self, start, minutes, ot_allowed)
+
+    def contiguous_free(self, t: int, minutes: int, include_ot: bool) -> int | None:
+        from focus.calendar import _contiguous_free
+
+        return _contiguous_free(self, t, minutes, include_ot)
+
 
 @dataclass(frozen=True, slots=True)
 class SourceDataset(Record):

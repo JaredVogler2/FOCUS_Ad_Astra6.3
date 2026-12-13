@@ -296,12 +296,20 @@ def projection_rows(snapshot):
             from focus.data.duration_projection import register_duration_projections
 
             register_duration_projections()
+        if "cs_facts" in sections:
+            from focus.data.calendar_projection import register_calendar_projections
+
+            if "calendars" not in sections:
+                raise SqlError("PROJECTION_KEY_MISMATCH")
+            register_calendar_projections()
         if "qualifications" in sections:
             from focus.data.eligibility_projection import register_eligibility_projections
 
             if "workforce" not in sections:
                 raise SqlError("PROJECTION_KEY_MISMATCH")
-            register_eligibility_projections()
+            register_eligibility_projections(
+                shift_section="calendars" if "cs_facts" in sections else "shifts"
+            )
         token = _projection_cache.set((snapshot, {}))
         try:
             for table in _keys():

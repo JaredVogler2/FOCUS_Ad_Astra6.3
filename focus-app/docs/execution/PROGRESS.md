@@ -12,6 +12,12 @@ The post-review instruction to incorporate the findings is recorded in [A-13 to 
 See the [build plan](BUILD_PLAN.md) and [application setup](../../README.md).
 Read earlier statements about the pause and absence of code as the history of stage 00.
 
+### Stage 10 fixture verified on December 13
+
+[Calendars, station dates and roster capacity](../../evidence/10/REPORT.md) now enter the same snapshot. The six-aircraft pre-shift test included 69 shifts, 384 pools and 2,790 membership rows. A later observation test had two fewer memberships. Both SQL projection variants matched the file store. 1,476 offline tests passed with 22 skipped. The disposable SQL Server 2022 trial passed all 13 scripts, 147 repository tests and 60 further integration tests. [The 50-aircraft calendar trial](../../evidence/10/SCALE.md) measured a year of per-line dates. The 900-second complete workflow remains unverified.
+
+Next, build the dependency network, rework and part releases. OD-04 real shifts, breaks and overtime, OD-05 station-date interpretation and OD-10 roster inputs remain workplace checks.
+
 ### Stage 09 fixture verified on December 13
 
 [Simultaneous crew and duration](../../evidence/09/REPORT.md) now feed the admitted snapshot. Seventeen jobs have time and crew estimates. One was complete and one remains blocked. All nine SQL rework groups matched Python. Damaging one episode blocked promotion and retry after repair succeeded. The same SQL pass exercised 13 scripts, 147 repository tests and 56 further tests. The [synthetic benchmark](../../evidence/09/SCALE.md) checked 375,050 indexed lookups per path in 0.40 to 0.60 seconds. No placement or publication is included.

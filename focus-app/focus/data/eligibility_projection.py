@@ -297,8 +297,14 @@ def _decisions(snapshot):
 
     facts = snapshot.sections["qualifications"]
     pools = snapshot.sections["pools"]
-    shifts = {shift.id: shift for shift in snapshot.sections["shifts"]}
-    if len(shifts) != len(snapshot.sections["shifts"]):
+    # P07-05 nests the authoritative shift horizon in the calendar section.
+    horizon = (
+        snapshot.sections["calendars"].shifts
+        if "cs_facts" in snapshot.sections
+        else snapshot.sections["shifts"]
+    )
+    shifts = {shift.id: shift for shift in horizon}
+    if len(shifts) != len(horizon):
         raise SqlError("DUPLICATE_PROJECTION_KEY")
     demand = defaultdict(dict)
     for _, row, bundle in _slots(snapshot):
@@ -358,13 +364,13 @@ def _reasons(snapshot):
                 yield (*key, group.ordinal, ordinal), {"Reason": reason.value, "HoldingId": holding}
 
 
-def register_eligibility_projections() -> None:
+def register_eligibility_projections(*, shift_section="shifts") -> None:
     """Publish complete tables only after admission has produced their parent rows."""
     facts = ("workforce", "qualifications")
     people = (*facts, "pools")
     # S05 job and phase rows are finalized together during phase expansion.
     work = (*facts, "phases")
-    decisions = (*work, "pools", "shifts")
+    decisions = (*work, "pools", shift_section)
     for table, records, requires in (
         ("Certification", _certifications, facts),
         ("RequirementBundle", _bundles, facts),

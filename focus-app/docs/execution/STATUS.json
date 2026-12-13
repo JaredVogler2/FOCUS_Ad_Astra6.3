@@ -1855,15 +1855,217 @@
     },
     "10": {
       "title": "Calendars, shifts, control-station windows and due dates",
-      "status": "not_started",
-      "fixture_verified": false,
+      "status": "fixture_verified",
+      "fixture_verified": true,
       "live_verified": false,
-      "changed_paths": [],
-      "interfaces": [],
-      "case_results": [],
-      "commands": [],
-      "evidence": [],
-      "remaining_gaps": []
+      "changed_paths": [
+        "README.md",
+        "docs/execution/DECISIONS.md",
+        "docs/execution/PROGRESS.md",
+        "docs/execution/STATUS.json",
+        "evidence/10/REPORT.md",
+        "evidence/10/SCALE.md",
+        "evidence/10/calendar_scale.py",
+        "evidence/10/cut.jsonl",
+        "evidence/10/pools.json",
+        "evidence/10/projections.jsonl",
+        "evidence/10/roster.json",
+        "evidence/10/roster.py",
+        "evidence/10/scale.json",
+        "evidence/10/sql-results.txt",
+        "focus/calendar.py",
+        "focus/contracts/runs.py",
+        "focus/data/calendar_admission.py",
+        "focus/data/calendar_projection.py",
+        "focus/data/cs_windows.py",
+        "focus/data/eligibility_projection.py",
+        "focus/data/projections.py",
+        "focus/data/snapshot_builder.py",
+        "focus/data/work_projection.py",
+        "focus/data/workforce_cli.py",
+        "focus/data/workforce_projection.py",
+        "tests/integration/test_calendar_coverage.py",
+        "tests/integration/test_work_projections.py",
+        "tests/support/shifts.py",
+        "tests/unit/test_calendar.py",
+        "tests/unit/test_calendar_projection.py",
+        "tests/unit/test_cs_windows.py",
+        "tests/unit/test_policy_registry.py",
+        "tests/unit/test_pools.py",
+        "tests/unit/test_shifts.py",
+        "tests/unit/test_workforce_cli.py",
+        "tests/unit/test_workforce_projection.py",
+        "tools/verify_source_replica.sh"
+      ],
+      "interfaces": [
+        "ShiftPolicy, Shift, build_shift, CalendarService, admit_line_calendars, coverage_gaps",
+        "CalendarsStep, build_cs_facts, due_instant, calendar_aircraft_columns",
+        "workforce pools --snapshot SNP-... --date 2026-10-26 --team PROD-A --json"
+      ],
+      "case_results": [
+        {
+          "case": "A19",
+          "expected": "Follow each line's actual working days",
+          "observed": "Working Saturday allowed. Weekday holiday, hole and out-of-bounds date denied.",
+          "evidence": "evidence/10/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A20",
+          "expected": "Overnight exception only on evidence from that line",
+          "observed": "Seven boundary cases passed, including missing next date and nonworking weekend.",
+          "evidence": "evidence/10/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A21",
+          "expected": "Apply protected time and DST in each shift",
+          "observed": "Six vectors above matched. Working Saturday night remained eligible before nonworking Sunday.",
+          "evidence": "evidence/10/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A22",
+          "expected": "Permit cutoff equality only in an open window",
+          "observed": "13:45 valid, 13:46 invalid. The break extended 120 minutes of work starting at 08:20 to 10:40.",
+          "evidence": "evidence/10/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A23",
+          "expected": "Separate earliest start, station gate and due",
+          "observed": "Past station gate preserved with no forced hard latest. Only the due station priced.",
+          "evidence": "evidence/10/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A24",
+          "expected": "Preserve station text and reject conflicting loads",
+          "observed": "Two loads produced CS_LOAD_CONFLICT. Duplicate disagreements produced CS_ROW_CONFLICT. Open date semantics blocked live execution in a simulated admission.",
+          "evidence": "evidence/10/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A74",
+          "expected": "Keep unambiguous unload even when load is absent",
+          "observed": "Missing earliest blocked its jobs and retained the due. Missing unload left cost unknown. DST vectors matched.",
+          "evidence": "evidence/10/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A88",
+          "expected": "Detect inadequate horizon",
+          "observed": "Expired calendar blocked work, shortened calendar reported CALENDAR_ENDS_BEFORE_DUE. No extension.",
+          "evidence": "evidence/10/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A203",
+          "expected": "Preserve site dates under a UTC dataset map",
+          "observed": "October 26 became 04:00 UTC. Date-only part release is covered by the source-time tests.",
+          "evidence": "evidence/10/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A225",
+          "expected": "Resolve date-only columns in the site zone",
+          "observed": "UTC dataset zone left the October 26 floor at 04:00 UTC.",
+          "evidence": "evidence/10/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A226",
+          "expected": "Rebuild exact projection records",
+          "observed": "Both SQL variants matched the file store. Demo totals included 138 dates, 69 shifts, 12 station facts and 384 pools.",
+          "evidence": "evidence/10/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A227",
+          "expected": "Keep the shift start-date label across midnight",
+          "observed": "At 02:00 October 27 local, the containing shift was DEMO:2026-10-26:S3.",
+          "evidence": "evidence/10/REPORT.md",
+          "pass": true
+        },
+        {
+          "case": "A228",
+          "expected": "Use one authority for shift rules",
+          "observed": "Static test passed. Fixture helpers now call build_shift and the standard shift projection.",
+          "evidence": "evidence/10/REPORT.md",
+          "pass": true
+        }
+      ],
+      "commands": [
+        {
+          "cmd": "python -m pytest -q tests/unit/test_calendar.py tests/unit/test_shifts.py tests/unit/test_cs_windows.py tests/integration/test_calendar_coverage.py tests/unit/test_pools.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short",
+          "exit": 0
+        },
+        {
+          "cmd": "bash tools/rehearse_sql.sh 1",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/check_imports.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/write_source_queries.py --check",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/generate_census_fixture.py --check",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m ruff check .",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m ruff format --check focus tests evidence/10",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m focus.cli acquire --mode fixture --scenario manufacturing_demo --cutoff 2026-10-26T09:40:00Z --idempotency-key calendar-10",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m focus.cli workforce pools --snapshot \"$s_id\" --date 2026-10-26 --team PROD-A --json",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.10.roster",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.10.calendar_scale",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m focus.cli status",
+          "exit": 0
+        }
+      ],
+      "evidence": [
+        "evidence/10/REPORT.md",
+        "evidence/10/SCALE.md",
+        "evidence/10/calendar_scale.py",
+        "evidence/10/cut.jsonl",
+        "evidence/10/pools.json",
+        "evidence/10/projections.jsonl",
+        "evidence/10/roster.json",
+        "evidence/10/roster.py",
+        "evidence/10/scale.json",
+        "evidence/10/sql-results.txt"
+      ],
+      "remaining_gaps": [
+        "OD-04 breaks, DST rules and overtime authority require confirmation.",
+        "OD-05 station conversions require live confirmation.",
+        "OD-10 live roster sources, plan release, duty ledger and full-cycle timing remain open."
+      ]
     },
     "11": {
       "title": "Precedence, rework and parts graph",

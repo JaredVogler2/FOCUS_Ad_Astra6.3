@@ -41,7 +41,15 @@ python -m focus.cli eligibility person --snapshot "$snapshot_id" --person DEMO-A
 python -m focus.cli eligibility explain --snapshot "$snapshot_id" --person DEMO-A1-08 --job 1305/DEMO-1305-ROOT5 --start 2026-10-29T10:00:00Z --end 2026-10-29T12:00:00Z
 ```
 
-Run `python -m evidence.08.eligibility` for the test-only job and shift comparison. Candidate lists are provisional until calendars, actual demand, capacity checks and crew assignment are complete.
+Run `python -m evidence.10.roster` for [the pre-shift demonstration](evidence/10/REPORT.md). It compares the assigned roster with a separate test of later availability and reports 171 job and shift combinations using the current crew demand. Calendar eligibility and individual candidates do not reserve labor or authorize work.
+
+Use the run_id and snapshot_id from the same acquisition to inspect the [duration calculation](evidence/09/REPORT.md) and roster. For the 05:40 pre-shift example, acquire with `--cutoff 2026-10-26T09:40:00Z` and a fresh idempotency key.
+
+```sh
+python -m focus.cli workforce pools --snapshot "$snapshot_id" --date 2026-10-26 --team PROD-A --json
+python -m focus.cli duration-stats --source-run "$run_id" --json
+python -m focus.cli duration-stats --source-run "$run_id" --episode UNION-DEMO --json
+```
 
 ## Install from this directory
 

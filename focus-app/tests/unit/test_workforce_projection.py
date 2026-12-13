@@ -185,3 +185,43 @@ def test_synthetic_person_cannot_be_projected_as_real_via_spoofed_basis(workforc
     )
     with pytest.raises(SqlError, match="INVALID_VIRTUAL_SUPPORT"):
         _project(workforce=workforce, pools=replace(pools, book=book))
+
+
+def test_shift_foreign_key_and_capacity_are_bound_to_the_admitted_calendar(workforce):
+    pools = _pools(workforce)
+    rows = _project(workforce=workforce, pools=pools, calendars=SimpleNamespace(shifts=SHIFTS))
+    shifts = {s.id: s for s in SHIFTS}
+    projected = {p["PoolId"]: shifts[p["ShiftId"]] for p in rows["focus.SnapshotPool"]}
+    assert len(projected) == 12
+    for member in rows["focus.SnapshotPoolMember"]:
+        shift = projected[member["PoolId"]]
+        assert (member["ShiftDate"], member["ShiftNumber"]) == (shift.start_date, shift.number)
+        assert member["RegularCapMinutes"] == shift.regular_cap
+        assert (member["OtCapMinutes"], member["OtStartUtc"], member["OtEndUtc"]) == (0, None, None)
+    for invalid in (SHIFTS[:1], SHIFTS + SHIFTS):
+        with pytest.raises(SqlError, match="PROJECTION_KEY_MISMATCH|DUPLICATE_PROJECTION_KEY"):
+            _project(workforce=workforce, pools=pools, calendars=SimpleNamespace(shifts=invalid))
+    with pytest.raises(SqlError, match="PROJECTION_KEY_MISMATCH"):
+        _project(workforce=workforce, pools=replace(pools, shift_starts={}), shifts=SHIFTS)
+
+
+@pytest.mark.parametrize("change", ["regular_cap", "regular_windows", "ot_window", "ot_cap"])
+def test_corrupt_member_windows_cannot_pass_the_calendar_projection(workforce, change):
+    pools = _pools(workforce)
+    book = pools.book
+    member = next(m for m in book.member_rows if m.how == "ASSIGNED")
+    shift = next(s for s in SHIFTS if s.id == member.shift_id)
+    changed = {
+        "regular_cap": {"regular_cap": member.regular_cap + 1},
+        "regular_windows": {"regular_windows": ((shift.start, shift.end),)},
+        "ot_window": {"ot_cap": 1, "ot_window": (shift.start, shift.start + 1)},
+        "ot_cap": {"ot_cap": 61, "ot_window": (shift.end, shift.end + 61)},
+    }[change]
+    forged = replace(member, **changed)
+    mutated = replace(book, member_rows=tuple(forged if m is member else m for m in book.member_rows))
+    with pytest.raises(SqlError, match="PROJECTION_KEY_MISMATCH"):
+        _project(
+            workforce=workforce,
+            pools=replace(pools, book=mutated),
+            calendars=SimpleNamespace(shifts=SHIFTS),
+        )

@@ -1,4 +1,4 @@
-"""S05 census mappers. Calendar, final dispositions and inspection facts arrive later."""
+"""S05 census and disposition mappers. Inspection and job-endpoint facts arrive later."""
 
 from collections import Counter
 
@@ -113,4 +113,44 @@ census_jobs.columns = (
     "ActualStartUtc",
     "ActualCompleteUtc",
     "SourceEvidenceRef",
+)
+
+
+def aircraft_disposition_counts(snapshot):
+    """Count the sealed disposition of each census job once, including anchors."""
+    from focus.data.sql import SqlError
+
+    book = snapshot.dispositions
+    counts = {line: Counter() for line in snapshot.census.lines}
+    if book.keys() != snapshot.census.by_id.keys():
+        raise SqlError("PROJECTION_KEY_MISMATCH")
+    for key, job in snapshot.census.jobs.items():
+        row = counts[key.line]
+        state = book[job.job_id]
+        row[state] += 1
+        if state == "ADMITTED":
+            row["executable_only"] += book.executable_only_any(job.job_id)
+            row["conditional"] += book.conditional_any(job.job_id)
+    return {
+        (snapshot.id, line): {
+            "AdmittedOpenJobs": row["ADMITTED"],
+            "VerifiedCompleteJobs": row["VERIFIED_COMPLETE"],
+            "BlockedJobs": row["BLOCKED"],
+            "QuarantinedJobs": row["QUARANTINED"],
+            "ExcludedJobs": row["EXCLUDED"],
+            "ExecutableOnlyJobs": row["executable_only"],
+            "ConditionalJobs": row["conditional"],
+        }
+        for line, row in counts.items()
+    }
+
+
+aircraft_disposition_counts.columns = (
+    "AdmittedOpenJobs",
+    "VerifiedCompleteJobs",
+    "BlockedJobs",
+    "QuarantinedJobs",
+    "ExcludedJobs",
+    "ExecutableOnlyJobs",
+    "ConditionalJobs",
 )

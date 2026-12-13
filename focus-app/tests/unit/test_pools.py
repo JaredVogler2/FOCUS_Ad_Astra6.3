@@ -1,4 +1,4 @@
-"""Pool-side acceptance, using synthetic shifts until calendar admission supplies them."""
+"""Pool-side acceptance using policy-generated shifts."""
 
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
@@ -496,7 +496,11 @@ def test_no_borrowing_pool_lookup_is_exact(policy):
     assert pool.id == PoolKey("DEMO", TEAM, DAY, 1, RUN).id
     for name in ("PROD-A ", "prod-a", "PROD-B"):
         assert book.pool_for(name, shift) is None
-    for other in (fixture_shift(TOMORROW, 1), fixture_shift(DAY, 2), replace(shift, site="OTHER")):
+    for other in (
+        fixture_shift(TOMORROW, 1),
+        fixture_shift(DAY, 2),
+        fixture_shift(DAY, 1, site="OTHER"),
+    ):
         assert book.pool_for(TEAM, other) is None
     row = book.member(pool.id, pool.members[0])
     assert row.availability_id == digest_id("AVL", (pool.id, row.person))
@@ -573,3 +577,20 @@ def test_step_uses_admitted_horizon_and_preserves_support_inventory(policy):
     assert ctx.book.final(job) == census.by_id[job].disposition
     assert ctx.book.reasons(job, "executable_only") == ("SUPPORT_RESOURCE_UNAVAILABLE",)
     assert ctx.book.reasons(job, "conditional") == ("VIRTUAL_SUPPORT_POOL",)
+
+
+def test_pool_windows_use_physical_clock_and_cap_repeated_night(policy):
+    # New York clocks change inside S3 on the local start dates below.
+    for day, physical, cap in (
+        (DAY.replace(month=3, day=7), 300, 300),
+        (DAY.replace(day=31), 400, 340),
+    ):
+        shift = fixture_shift(day, 3)
+        assert shift.dst_adjusted
+        result = _pools(demo_workforce(), policy, shift, horizon=day, cut=from_minute(shift.start))
+        assert result.book.pools()
+        for member in result.book.member_rows:
+            assert member.regular_windows == shift.regular_windows
+            assert sum(end - start for start, end in member.regular_windows) == physical
+            assert member.regular_cap == cap
+            assert member.ot_cap == 0 and member.ot_window is None

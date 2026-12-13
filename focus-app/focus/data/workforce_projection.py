@@ -5,6 +5,7 @@ person row and every foreign-key dependent table until that pass has run.
 The org chart and diagnostic notes need no person foreign key.
 """
 
+from collections.abc import Mapping
 from itertools import chain
 
 from focus.data import projections
@@ -141,12 +142,41 @@ def _org(snapshot):
         )
 
 
+def _calendar_shifts(snapshot):
+    """The S06 pool and member rows must describe the exact S05 shift."""
+    calendar = snapshot.sections.get("calendars")
+    if isinstance(calendar, Mapping):
+        shifts = calendar.get("shifts")
+    elif calendar is not None:
+        shifts = calendar.shifts
+    else:
+        shifts = snapshot.sections.get("shifts")
+    if shifts is None:
+        # Historical projections supplied shift parents separately.
+        return None
+    by_id = {shift.id: shift for shift in shifts}
+    if len(by_id) != len(shifts):
+        raise SqlError("DUPLICATE_PROJECTION_KEY")
+    return by_id
+
+
 def _pools(snapshot):
     result = snapshot.sections["pools"]
+    shifts = projections.shared(snapshot, _calendar_shifts)
     registered = projections.provider_registered("focus.SnapshotQualification", snapshot)
     for pool in result.book.pools():
         if pool.key.source_run_id != snapshot.source_run_id:
             raise SqlError("PROJECTION_KEY_MISMATCH")
+        if shifts is not None:
+            shift = shifts.get(pool.shift_id)
+            if (
+                shift is None
+                or pool.key.site != shift.site
+                or pool.key.shift_date != shift.start_date
+                or pool.key.shift_number != shift.number
+                or result.shift_starts.get(pool.shift_id) != shift.start
+            ):
+                raise SqlError("PROJECTION_KEY_MISMATCH")
         projected = (
             registered and from_minute(result.shift_starts[pool.shift_id]) < result.eligibility_end
         )
@@ -174,11 +204,26 @@ def _pools(snapshot):
         )
 
 
+def _check_member_shift(member, shift):
+    if member.regular_cap != shift.regular_cap or member.regular_windows != shift.regular_windows:
+        raise SqlError("PROJECTION_KEY_MISMATCH")
+    if member.ot_cap:
+        if not shift.ot_windows:
+            raise SqlError("PROJECTION_KEY_MISMATCH")
+        start, end = shift.ot_windows[0]
+        if not 0 < member.ot_cap <= end - start or member.ot_window != (start, start + member.ot_cap):
+            raise SqlError("PROJECTION_KEY_MISMATCH")
+    elif member.ot_window is not None:
+        raise SqlError("PROJECTION_KEY_MISMATCH")
+
+
 def _members(snapshot):
     result = snapshot.sections["pools"]
     book = result.book
+    shifts = projections.shared(snapshot, _calendar_shifts)
     virtual = {p.id for p in result.support.people}
     for pool in book.pools():
+        shift = shifts[pool.shift_id] if shifts is not None else None
         for person in pool.members:
             member = book.member(pool.id, person)
             if (
@@ -200,6 +245,8 @@ def _members(snapshot):
                 or member.ot_window is not None
             ):
                 raise SqlError("INVALID_VIRTUAL_SUPPORT")
+            if shift is not None:
+                _check_member_shift(member, shift)
             start, end = (
                 (None, None) if member.ot_window is None else map(from_minute, member.ot_window)
             )
