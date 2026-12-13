@@ -390,6 +390,20 @@ def weekly_services(services, as_of, *, inputs=None, spec=None, checkpoint=None)
     scope = cfg.scope_key
     store = services.repositories.plans.store
     fixture = isinstance(store, FixtureStore)
+    if spec is None:
+        spec = strict_loads((root / "demo_league.json").read_bytes())
+        # A manufacturing-only scope has no implicit right to the bundled
+        # league. Stop before opening any roster or team-authority stream.
+        if spec["scope_key"] != scope:
+            raise SqlError("GRIDIRON_SETUP_REQUIRED")
+        if not fixture:
+            from focus.data.gridiron_store import Gridiron
+            from focus.gridiron.identity import gridiron_id
+
+            league_id = gridiron_id("GLG", scope, spec["league_code"])
+            season_id = gridiron_id("GSN", league_id, spec["season_code"])
+            if Gridiron(store).season(scope, season_id) is None:
+                raise SqlError("GRIDIRON_SETUP_REQUIRED")
     if inputs is None:
         inputs = (
             FixtureInputs.from_directory(
@@ -402,7 +416,7 @@ def weekly_services(services, as_of, *, inputs=None, spec=None, checkpoint=None)
         )
     key = b"TEST-GRIDIRON-IDENTITY"
     setup = league.build_setup(
-        spec if spec is not None else strict_loads((root / "demo_league.json").read_bytes()),
+        spec,
         cfg,
         sp,
         identity_key=key,

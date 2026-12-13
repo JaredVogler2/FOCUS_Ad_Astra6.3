@@ -121,6 +121,26 @@ def test_disabled_unconfigured_and_invalid_inputs(tmp_path, monkeypatch):
     assert not list(tmp_path.iterdir())
 
 
+def test_manufacturing_site_does_not_open_other_sites_league(tmp_path, monkeypatch):
+    cfg = load_settings({"FOCUS_ROLE": "gridiron", "FOCUS_RUNTIME_DIR": str(tmp_path)})
+    services = build_services(replace(cfg, scope_key=cfg.scope_key + ":OTHER"))
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("manufacturing-only pipeline opened the demo roster")
+
+    monkeypatch.setattr("focus.data.gridiron_inputs.FixtureInputs.from_directory", forbidden)
+    reply = weekly_step(services, AT, "test", "PIPELINE")
+    assert reply == {
+        "status": "ok",
+        "weeks": [],
+        "not_due": [{"week": "*", "reason": "GRIDIRON_SETUP_REQUIRED"}],
+    }
+    with pytest.raises(ValueError, match="SCOPE_MISMATCH"):
+        spec = strict_loads((cfg.app_root / "fixtures/gridiron/demo_league.json").read_bytes())
+        weekly_services(services, AT, inputs=object(), spec=spec)
+    assert not list(tmp_path.iterdir())
+
+
 def test_gridiron_never_blocks_focus(tmp_path, monkeypatch):
     cfg = load_settings({"FOCUS_ROLE": "evaluator", "FOCUS_RUNTIME_DIR": str(tmp_path)})
     service = build_services(cfg)
