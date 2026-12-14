@@ -31,6 +31,8 @@ def test_new_profile_option_preserves_static_run_and_lab_identities():
     prior = asdict(static)
     del prior["release_lead_days"]
     del prior["etrac_dates"]
+    del prior["rework_weights"]
+    del prior["cs722_profile"]
     assert _fleet_profile(static) == prior
     assert plain(static) == plain(prior)
     assert _cache_key({"fleet": static}) == _cache_key({"fleet": prior})

@@ -8,7 +8,7 @@ Only normal source admission can turn those references into schedule constraints
 from __future__ import annotations
 
 from collections.abc import Iterator, Mapping
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from datetime import date, timedelta
 from hashlib import sha256
 from itertools import pairwise
@@ -28,8 +28,8 @@ _POSITIONS = range(4)
 class WorkloadProfile:
     """High end of the requested inventory. Smaller counts enable source-path tests.
 
-    Equal position shares are synthetic. The hint for position zero is unconfirmed.
-    Hints never populate CURRENT_CONTROL_STATION or alter actual station windows.
+    Position shares are synthetic. Repairs follow the baseline weights unless
+    separately specified. Hints never alter actual station windows.
     """
 
     baseline_tasks: int = 4500
@@ -40,10 +40,13 @@ class WorkloadProfile:
     open_rework_percent: int = 30
     seed: int = 2601027
     network: Literal["interwoven", "stress"] = "interwoven"
+    rework_weights: tuple[int, ...] | None = field(default=None, metadata={"omit_if_none": True})
 
     def parameters(self) -> dict:
         """Preserve the original 22,000-link stress test's input fingerprint."""
         fields = asdict(self)
+        if self.rework_weights is None:
+            del fields["rework_weights"]
         if self.network == "stress":
             del fields["network"]
         return fields
@@ -73,6 +76,13 @@ class WorkloadProfile:
             or any(type(w) is not int or w <= 0 for w in self.position_weights)
         ):
             raise ValueError("INVALID_POSITION_WEIGHTS")
+        if self.rework_weights is not None and (
+            not isinstance(self.rework_weights, tuple)
+            or len(self.rework_weights) != 4
+            or any(type(w) is not int or w < 0 for w in self.rework_weights)
+            or not any(self.rework_weights)
+        ):
+            raise ValueError("INVALID_REWORK_WEIGHTS")
         if (
             not isinstance(self.station_hints, tuple)
             or len(self.station_hints) != 4
@@ -82,22 +92,34 @@ class WorkloadProfile:
         ):
             raise ValueError("INVALID_POSITION_HINTS")
 
-    def split(self, count: int) -> tuple[int, ...]:
-        """Largest remainder with deterministic ties and one per position when possible."""
+    @staticmethod
+    def _apportion(count: int, weights: tuple[int, ...]) -> list[int]:
+        """Largest remainder, with ties broken in physical position order."""
         if type(count) is not int or count < 0:
             raise ValueError("INVALID_POSITION_COUNT")
-        total = sum(self.position_weights)
-        shares = [divmod(count * w, total) for w in self.position_weights]
+        total = sum(weights)
+        shares = [divmod(count * w, total) for w in weights]
         result = [q for q, _ in shares]
         order = sorted(_POSITIONS, key=lambda i: -shares[i][1])
         for i in order[: count - sum(result)]:
             result[i] += 1
+        return result
+
+    def split(self, count: int) -> tuple[int, ...]:
+        """Keep a baseline parent in every position whenever possible."""
+        result = self._apportion(count, self.position_weights)
         if count >= 4:
             for i in _POSITIONS:
                 if result[i] == 0:
                     result[result.index(max(result))] -= 1
                     result[i] = 1
         return tuple(result)
+
+    def rework_split(self) -> tuple[int, ...]:
+        """Explicit repair weights allow zero repairs at a position, even on small lines."""
+        if self.rework_weights is None:
+            return self.split(self.rework_tasks)
+        return tuple(self._apportion(self.rework_tasks, self.rework_weights))
 
 
 @dataclass(frozen=True, slots=True)
@@ -332,7 +354,9 @@ class Workload:
         opened = (n * self.profile.open_rework_percent + 50) // 100
         first = index = 0
         counts = self.profile.split(self.profile.baseline_tasks)
-        for position, (size, repairs) in enumerate(zip(counts, self.profile.split(n), strict=True)):
+        for position, (size, repairs) in enumerate(
+            zip(counts, self.profile.rework_split(), strict=True)
+        ):
             if cohorts is not None and not any(cohorts[position:]):
                 break
             for local in range(repairs):

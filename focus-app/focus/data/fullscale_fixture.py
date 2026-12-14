@@ -1,7 +1,9 @@
 """Synthetic whole-fleet source documents for the scheduling window and floor studies.
 
 Owner mode (D-36–38) uses interwoven FS templates, 700 plus three experiment-only
-position codes, four working dates each, and a separate CS744 delivery reference.
+position codes by default, four working dates each, and a separate CS744 delivery
+reference. Set cs722_profile=True to label position 2 as CS722. Independently,
+rework_weights controls the lifetime repair distribution in position order.
 Reference mode preserves the §8a stress network, exact-price-only order population,
 and seven calendar days per station at 740–744. Neither mode supplies a schedule.
 
@@ -90,6 +92,8 @@ class FleetSpec:
     # Historical floor experiments serialize only the original fields by default.
     release_lead_days: int | None = field(default=None, metadata={"omit_if_none": True})
     etrac_dates: Literal["complete"] | None = field(default=None, metadata={"omit_if_none": True})
+    rework_weights: tuple[int, ...] | None = field(default=None, metadata={"omit_if_none": True})
+    cs722_profile: bool | None = field(default=None, metadata={"omit_if_none": True})
 
     def __post_init__(self):
         if (
@@ -122,6 +126,11 @@ class FleetSpec:
                 self.etrac_dates is not None
                 and (self.etrac_dates != "complete" or self.mode != "owner")
             )
+            or (
+                self.cs722_profile is not None
+                and (self.cs722_profile is not True or self.mode != "owner")
+            )
+            or (self.rework_weights is not None and self.mode != "owner")
             or self.aircraft < 1
             or self.first_line < 1
             or self.horizon_days < 1
@@ -141,6 +150,9 @@ class FleetSpec:
 
     @property
     def stations(self):
+        if self.cs722_profile:
+            # Geometry follows position order, independent of numeric station labels.
+            return 700, 9901, 722, 9903
         return (700, 9901, 9902, 9903) if self.mode == "owner" else (740, 741, 742, 743)
 
     @property
@@ -153,6 +165,7 @@ class FleetSpec:
             open_rework_percent=self.open_rework_percent,
             seed=self.seed,
             network="interwoven" if self.mode == "owner" else "stress",
+            rework_weights=self.rework_weights,
         )
 
     @property
@@ -459,7 +472,7 @@ class FleetSources(FixtureSources):
         self._release = {}
         if spec.release_lead_days is not None:
             self._repair_offsets = tuple(
-                accumulate(spec.profile.split(spec.rework_tasks), initial=spec.baseline_tasks)
+                accumulate(self.workload.profile.rework_split(), initial=spec.baseline_tasks)
             )
             self._release = self._release_windows(self.cut_date)
         self.members_per_shift = _roster(spec, rows, base, self.workload, self.operations, planning)
