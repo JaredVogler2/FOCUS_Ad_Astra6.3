@@ -1,0 +1,12 @@
+{
+  "grading-demo-v1": {
+    "game_headers_sha": "1d984844dcbcb53ca4d10c27bf4a3e057c3d2434d43950ec3058cb5a822a2f80",
+    "grading_sha": "1b2ce888928370c11f77ff38d0bd8b8dec687a4612db2be098ab265707b85789",
+    "manifest_sha": "2d22a1a34c7ad6818810045f02d509755fcb1f11df7ba9d7c42fe94b9f8e1d76"
+  },
+  "grading-demo-v2": {
+    "game_headers_sha": "e38156d573819a27326d2ccde8f043e5fa44a67dedea2028b23dd2ae1f3f39f6",
+    "grading_sha": "e7de7d4a2186c76fcb38fa4e4e5ba2ddb7d39f5eadf83178a82f966671af00a3",
+    "manifest_sha": "5fd7d5b4cf64239dd9fa1e3bf2fd780021b32d0597a833cb63b6ac96365ffe2a"
+  }
+}

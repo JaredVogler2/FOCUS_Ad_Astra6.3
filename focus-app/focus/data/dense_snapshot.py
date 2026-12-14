@@ -338,6 +338,7 @@ class _Reader:
     """
 
     item_limit = None
+    _group_plan_rows = False
 
     def __init__(self, wire, keep, batch, *, source=None):
         self.decoder = json.JSONDecoder(parse_float=_reject_float, parse_constant=_reject_constant)
@@ -470,16 +471,21 @@ class _Reader:
         container = {} if mapping else []
         previous = None
         count = 0
-        # Plan readers have independent item limits and retain their original
-        # traversal. Branch mappings must recurse into each named collection.
-        grouped = type(self) is _Reader and not (mapping and branch) and self.item_limit is None
-        trial = _DISCARD_TRIAL.get() if grouped and not (branch or keep or stream) else None
+        # Branch mappings recurse into named collections. Only the snapshot
+        # reader may use the experimental discard path, never a plan lookup.
+        snapshot = type(self) is _Reader and self.item_limit is None
+        grouped = (snapshot or self._group_plan_rows) and not (mapping and branch)
+        trial = _DISCARD_TRIAL.get() if snapshot and not (branch or keep or stream) else None
         if self.peek() != close:
             while True:
                 group = None
                 discarded = None
                 if grouped and len(self.data) - self.i >= 4096:
                     limit = _BATCH - len(container) if stream else _BATCH
+                    if self.item_limit is not None:
+                        # Leave the first item beyond the cap for _value. A
+                        # malformed row must still fail before the count check.
+                        limit = min(limit, self.item_limit - count)
                     if trial is not None:
                         discarded = _discard_prefix(trial, self.data, self.i, mapping, previous)
                     if discarded is None:

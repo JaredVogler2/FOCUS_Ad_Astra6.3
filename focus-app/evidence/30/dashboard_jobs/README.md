@@ -37,7 +37,7 @@ Each pair must have identical hashes of the complete API data object. Both versi
 
 ## Scope and limits
 
-SQL still ranks and totals all authorized units for the date range. Peak SQL memory, sorting spills, tempdb usage and concurrent reader load need separate production sizing. A frequently repeated shop order can return many underlying units for one group. Outcome filters use the original streaming path to retain every attempt of matched groups. A grade over a larger number of team-shifts has its own [quarter benchmark](../grade_sql/README.md).
+SQL still ranks and totals all authorized units for the date range. Peak SQL memory, sorting spills, tempdb usage and concurrent reader load need separate production sizing. A frequently repeated shop order can return many underlying units for one group. This study predates the [filtered group query and browser trial](../filter_sql/README.md), which retain every attempt of matching groups. A grade over a larger number of team-shifts has its own [quarter benchmark](../grade_sql/README.md).
 
 ## Reproduce
 

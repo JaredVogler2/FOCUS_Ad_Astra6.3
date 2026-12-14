@@ -206,14 +206,23 @@ def test_get_never_writes(tmp_path):
     store = FixtureRepositories()
     store.worker_runs = ReadsOnly()
     store.plans = Plans(FixtureStore(tmp_path / "read-only"))
-    client = create_app(load_settings({}), repositories=store).test_client()
+    app = create_app(load_settings({}), repositories=store)
+    client = app.test_client()
     _login(client)
+    engineering = app.test_client()
+    _login(engineering, "ie")
     for op in REGISTRY:
         if op.read_only:
             from tests.integration.test_no_artifact_decode import get
 
             response = get(client, op)
-            assert response.status_code in (200, 404)
+            if op.name == "get_support_inbox":
+                assert response.status_code == 403
+                assert "Set-Cookie" not in response.headers
+                response = get(engineering, op, "ie")
+                assert response.status_code == 200
+            else:
+                assert response.status_code in (200, 404), op.name
             assert "Set-Cookie" not in response.headers
     assert not (tmp_path / "read-only").exists()
 

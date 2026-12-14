@@ -1,9 +1,11 @@
 """Exercise the three scheduled cuts, historical receipts and post-retention replay."""
 
+import argparse
 from collections import Counter
 from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
+from shutil import copyfile, copytree
 from tempfile import TemporaryDirectory
 from time import perf_counter_ns
 
@@ -16,16 +18,46 @@ from focus.gridiron.league import build_setup
 from focus.gridiron.policy import GridironPolicy
 from focus.gridiron.worker import replay, run_closed_weeks
 from focus.orchestration import weekly_services
+from focus.policy import load_policy
 from focus.retention import run
 from focus.runtime import build_services
 
 CUTS = ("2026-10-22", "2026-10-23", "2026-11-15")
 
 
-def exercise(root):
+def _historical(settings, scratch):
+    """Regenerate the original inputs without changing the checked-in v2 fixture."""
+    from tools.build_gridiron_demo import Demo
+
+    destination = scratch / "fixtures"
+    source = settings.app_root / "fixtures"
+    copytree(source / "policies", destination / "policies")
+    folder = destination / "gridiron"
+    history = folder / "demo_history"
+    history.mkdir(parents=True)
+    league = folder / "demo_league.json"
+    copyfile(source / "gridiron/demo_league.json", league)
+    spec = strict_loads(league.read_bytes())
+    demo = Demo(spec, spec["generator"]["seed"])
+    demo.grading = load_policy(scratch, "grading-demo-v1")
+    manifest = demo.generate()
+    for name, buffer in demo.out.buffers.items():
+        (history / (name + ".jsonl.gz")).write_bytes(buffer.getvalue())
+    (history / "manifest.json").write_bytes(canonical_bytes(manifest) + b"\n")
+    return replace(settings, app_root=scratch, grading_policy_id=demo.grading.policy_key)
+
+
+def exercise(root, *, historical_root=None):
     settings = load_settings({"FOCUS_RUNTIME_DIR": str(root), "FOCUS_ROLE": "gridiron"})
+    if historical_root is not None:
+        settings = _historical(settings, historical_root)
     svc = build_services(settings)
     folder = settings.app_root / "fixtures/gridiron"
+    pins = strict_loads(Path(__file__).with_name("grading_replay.json").read_bytes())
+    expected = pins[settings.grading_policy_id]
+    manifest = strict_loads((folder / "demo_history/manifest.json").read_bytes())
+    assert svc.policies.grading.semantic_sha == expected["grading_sha"]
+    assert content_sha256(manifest) == expected["manifest_sha"]
     setup = build_setup(
         strict_loads((folder / "demo_league.json").read_bytes()),
         settings,
@@ -75,6 +107,7 @@ def exercise(root):
         cuts.append({"receipt": receipt, "wall_ns": elapsed, "repeat_unchanged": True})
     assert weekly.weeks.season_closed(setup.season.id)
     games = weekly.current(len(setup.weeks))
+    assert content_sha256(games) == expected["game_headers_sha"]
     events = Counter()
     for game in games:
         result = weekly.games.game_result(weekly.scope, game.spec.id)
@@ -127,5 +160,9 @@ def exercise(root):
 if __name__ == "__main__":
     if not __debug__:
         raise ValueError("Checks required")
-    with TemporaryDirectory() as directory:
-        print(canonical_bytes(exercise(Path(directory))).decode())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--historical", action="store_true", help="replay grading-demo-v1")
+    args = parser.parse_args()
+    with TemporaryDirectory() as directory, TemporaryDirectory() as scratch:
+        historical_root = Path(scratch) if args.historical else None
+        print(canonical_bytes(exercise(Path(directory), historical_root=historical_root)).decode())

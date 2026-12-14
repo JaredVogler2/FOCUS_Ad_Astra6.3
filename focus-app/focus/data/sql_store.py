@@ -1,11 +1,44 @@
-"""One fresh SQL connection per repository transaction. No implicit retries or fallback."""
+"""Isolated SQL transactions. Only scoped dashboard reads can reuse an idle connection."""
 
 from collections.abc import Iterator
 from contextlib import contextmanager, suppress
+from contextvars import ContextVar
+from threading import get_ident
 from typing import Any
 
 from focus.codec import canonical_bytes
 from focus.data.sql import SqlCatalog, SqlConnectionFactory, SqlError, sql_error
+
+
+class _ReadSession:
+    """One idle slot. No sharing between requests, threads, stores or nested transactions."""
+
+    def __init__(self, store):
+        self.store = store
+        self.thread = get_ident()
+        self.idle = None
+
+
+_session: ContextVar[_ReadSession | None] = ContextVar("focus_dashboard_sql", default=None)
+
+
+@contextmanager
+def dashboard_reads(store):
+    """Reuse successful connections for sequential reads in one synchronous dashboard operation."""
+    if not isinstance(store, SqlStore):
+        yield
+        return
+    scope = _ReadSession(store)
+    token = _session.set(scope)
+    try:
+        yield
+    finally:
+        _session.reset(token)
+        scope.store = None
+        if scope.idle is not None:
+            with suppress(Exception):
+                scope.idle.close()
+            scope.idle = None
 
 
 class SqlStore:
@@ -23,13 +56,21 @@ class SqlStore:
 
     @contextmanager
     def transaction(self) -> Iterator[Any]:
-        conn = self.factory.connect()
+        scope = _session.get()
+        if scope is not None and (scope.store is not self or scope.thread != get_ident()):
+            scope = None
+        if scope is not None and scope.idle is not None:
+            conn, scope.idle = scope.idle, None
+        else:
+            conn = self.factory.connect()
+        reuse = False
         cursor = None
         try:
             cursor = conn.cursor()
             cursor.execute("SET NOCOUNT ON; SET XACT_ABORT ON")
             yield cursor
             conn.commit()
+            reuse = True
         except BaseException as exc:
             # A THROW may already have rolled back the outer transaction.
             with suppress(Exception):
@@ -43,10 +84,15 @@ class SqlStore:
             return
         finally:
             if cursor is not None:
-                with suppress(Exception):
+                try:
                     cursor.close()
-            with suppress(Exception):
-                conn.close()
+                except Exception:  # noqa: BLE001 - discard the session on cleanup failure
+                    reuse = False
+            if reuse and scope is not None and scope.store is self and scope.idle is None:
+                scope.idle = conn
+            else:
+                with suppress(Exception):
+                    conn.close()
         raise failure
 
 

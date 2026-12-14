@@ -1,0 +1,10 @@
+Synthetic Gridiron fixtures, grading-demo-v2, disposable SQL Server 2022
+Command: bash evidence/25/verify_sql.sh
+Selected output (pytest duration excludes database installation and synthetic seeding)
+
+S25_SQL_CYCLE 10-22 10 36.964 0.382
+S25_SQL_CYCLE 10-23 1 7.161 3.827
+S25_SQL_CYCLE 11-15 2 7.696 0.398
+S25_SQL_FILE_PARITY e38156d573819a27326d2ccde8f043e5fa44a67dedea2028b23dd2ae1f3f39f6 three receipts verified
+S25_SQL_REPLAY 34 5649 plays, retained team ratings verified
+7 passed in 96.02s (0:01:36)

@@ -6,6 +6,13 @@ Read the [scale report](../../docs/execution/SCALE_REPORT.md) for the gap to 900
 
 ## Latest checks
 
+* [The signed-in lead and manager screens](board_time/README.md) showed **44 crew assignments in 1.424 s** and **50 aircraft in 3.241 s** from navigation. From the data cut, those screens were verified at 296.420 s and 453.339 s. This synthetic cycle covered 11,588 released jobs, including 1,646 dated shortages. The full-density deadline remains open.
+
+* [120 signed-in browser visits](browser_overlap/README.md) on 375,000 synthetic SQL outcomes put the median grade at 0.693 s, first 50 jobs at 1.617 s, reload at 0.332 s, page two at 0.154 s and direct bookmark to page 7,500 at 1.576 s. Reusing the idle connection only for the current request cut openings from 210 to 55 over 20 visits. Showing the score first was faster at the median than starting both requests together.
+* [Outcome filters and adjacent pages](filter_sql/README.md) preserved the same current attempts, including completed and excused minutes in the missed view. Four SQL API requests took 0.936–1.852 s versus 11.768–17.564 s for the former complete stream. The [earlier signed-in study](browser_sql/README.md) illustrates how much cold timing can vary under host contention.
+* [One-aircraft insert trials](write_sql/README.md) verified both snapshots and the prior table while the writer held uncommitted changes. Keep the regular writer until table locks have been exercised with multiple writers and cleanup.
+* [Crew transfer checks](ledger_fast/README.md) used 9.5% less placement CPU on 6,000 jobs in a shared team. [Grouped canonical plan reads](publication_frame/README.md) reduced parser CPU by 24.2–32.6%, with mixed complete-reader results. No combined fleet speedup is inferred.
+
 * [Dependency records in SQL Server](edge_sql/README.md) took 47.7% fewer JSON bytes with shared evidence. Median time rose from 2.356 to 2.809 s for 22,004 edges. All 16 independent readbacks matched. Keep the existing writer.
 
 * [First useful screen](dashboard_speed/README.md) measured cold p95 of 0.631 s to a grade, 0.964 s to the first 50 historical job and aircraft groups and 0.477 s after a page change. The [SQL comparison](dashboard_sql/README.md) separately covers 30 teams over 92 production days. Neither includes the pre-shift solve.

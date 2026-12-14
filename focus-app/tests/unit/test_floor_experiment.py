@@ -56,20 +56,50 @@ def test_validation_rejection_never_dispatches_or_moves_head(database, monkeypat
 
 
 def test_twin_reviewer_checks_evidence_cause_and_scope(database):
+    """Preserve the historical review and claim behavior experiment."""
+    historical = load_policy_set(load_settings({"FOCUS_GRADING_POLICY_ID": "grading-demo-v1"})).grading
     goal = SimpleNamespace(shift_id="this", team="T")
     unit = SimpleNamespace(id="U", phase=SimpleNamespace(id="PHASE"))
     part = Outcome("MISSED", "LATE_PART", "PART:a")
     database.execute("INSERT INTO exec_disruption VALUES ('other','T','PHASE','LATE_PART','PART:a')")
-    assert _review(database, goal, unit, part, trait_by_name("TB0")) == ((), False)
-    assert _review(database, goal, unit, part, trait_by_name("TB5"))[1] is False
+    assert _review(database, goal, unit, part, trait_by_name("TB0"), historical) == ((), False)
+    assert _review(database, goal, unit, part, trait_by_name("TB5"), historical)[1] is False
     database.execute("INSERT INTO exec_disruption VALUES ('this','T','PHASE','LATE_PART','PART:a')")
-    assert _review(database, goal, unit, part, trait_by_name("TB0")) == (("LATE_PART",), True)
-    assert _review(database, goal, unit, part, trait_by_name("TB6")) == ((), False)
+    assert _review(database, goal, unit, part, trait_by_name("TB0"), historical) == (
+        ("LATE_PART",),
+        True,
+    )
+    assert _review(database, goal, unit, part, trait_by_name("TB6"), historical) == ((), False)
     stop = Outcome("MISSED", "QUALITY_OR_SAFETY_STOP", "NCR:s")
     database.execute(
         "INSERT INTO exec_disruption VALUES ('this','T','PHASE','QUALITY_OR_SAFETY_STOP','NCR:s')"
     )
-    assert _review(database, goal, unit, stop, trait_by_name("TB0")) == ((), False)
+    assert _review(database, goal, unit, stop, trait_by_name("TB0"), historical) == ((), False)
+
+
+@pytest.mark.parametrize("behavior", ["TB0", "TB5", "TB6"])
+def test_current_twin_relief_uses_verified_absence_regardless_of_claim_behavior(database, behavior):
+    policy = load_policy_set(load_settings({})).grading
+    goal = SimpleNamespace(shift_id="this", team="T")
+    unit = SimpleNamespace(id="U", phase=SimpleNamespace(id="PHASE"))
+    trait = trait_by_name(behavior)
+    for cause, evidence in (("LATE_PART", "PART:a"), ("REWORK_INJECTION", "NCR:s")):
+        database.execute(
+            "INSERT INTO exec_disruption VALUES ('this','T','PHASE',?,?)", (cause, evidence)
+        )
+        outcome = Outcome("MISSED", cause, evidence)
+        assert _review(database, goal, unit, outcome, trait, policy) == ((), False)
+    absence = Outcome("MISSED", "CAPACITY_SHORTAGE", "ABSENT:a")
+    database.execute(
+        "INSERT INTO exec_disruption VALUES ('other','T','PHASE','CAPACITY_SHORTAGE','ABSENT:a')"
+    )
+    assert _review(database, goal, unit, absence, trait, policy) == ((), False)
+    assert database.execute("SELECT count(*) FROM perf_claim").fetchone()[0] == 0
+    database.execute(
+        "INSERT INTO exec_disruption VALUES ('this','T','PHASE','CAPACITY_SHORTAGE','ABSENT:a')"
+    )
+    assert _review(database, goal, unit, absence, trait, policy) == (("CAPACITY_SHORTAGE",), True)
+    assert database.execute("SELECT count(*) FROM perf_claim WHERE approved=1").fetchone()[0] == 1
 
 
 def test_source_replica_applies_shortages_datings_removals_and_new_rework_at_cut(database):

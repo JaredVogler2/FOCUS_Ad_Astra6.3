@@ -14,8 +14,13 @@ from types import MappingProxyType
 from unittest.mock import patch
 
 from focus.codec import content_sha256
+from focus.data import publication_projections as projections
 from focus.data.dispatch_store import DispatchStore
 from focus.data.goal_history import finalized_goals
+from focus.data.plan_store import _PROJECTION_KEYS, _plain, _without_nulls
+from focus.data.sql import SqlError
+from focus.data.sql_store import SqlStore, dashboard_reads
+from focus.ids import require_id
 from focus.publication.dispatch import _dispatch_batches
 from focus.simulation.benchmark_pipeline import BOARD_PERSONA as _PERSONA
 from focus.simulation.benchmark_pipeline import BOARD_TEAM as TEAM
@@ -42,6 +47,33 @@ def _ready(report, scope):
     )
 
 
+def _sql_board_rows(store, scope, pid, shift, manifest_sha):
+    """Hash the entire signed projection while retaining only the lead's shift."""
+    require_id(pid, "PLN")
+    actions = {}
+    crew = []
+    with store.transaction() as cur:
+        header = projections._sql_header(cur, store, scope, pid)
+        if header is None or header.expected != manifest_sha:
+            raise SqlError("PROJECTION_MANIFEST_MISSING_OR_MISMATCHED")
+
+        def stream(name):
+            # The manifest's canonical table order visits assignments before crew.
+            for row in projections._sql_group(cur, store, pid, name):
+                if name == "PlanAssignment":
+                    if row["Team"] == TEAM and row["ShiftId"] == shift:
+                        actions[row["AssignmentId"]] = row
+                elif name == "PlanCrewMember" and row["AssignmentId"] in actions:
+                    crew.append(row)
+                yield row
+
+        counts, actual = projections._digest({name: stream(name) for name in _PROJECTION_KEYS})
+        if not header.check(counts, actual):
+            raise SqlError("PROJECTION_MANIFEST_MISSING_OR_MISMATCHED")
+    # Preserve read_model's JSON timestamp spelling and omitted SQL nulls.
+    return _plain(_without_nulls({"PlanAssignment": actions.values(), "PlanCrewMember": crew}))
+
+
 def check_dispatch(services, report, receipts):
     """App credentials only. Retain no raw assignments or names in the receipt."""
     cfg = services.settings
@@ -52,7 +84,11 @@ def check_dispatch(services, report, receipts):
     pid = report["executable_plan_id"]
     shift = report["window"]["target_shift_id"]
     plans = services.repositories.plans
-    rows = plans.read_model(scope, pid)
+    rows = (
+        _sql_board_rows(plans.store, scope, pid, shift, signed["manifest_sha"])
+        if isinstance(plans.store, SqlStore)
+        else plans.read_model(scope, pid)
+    )
     actions = {
         a["AssignmentId"]: a
         for a in rows["PlanAssignment"]
@@ -87,40 +123,42 @@ def check_dispatch(services, report, receipts):
         key=lambda c: (not c.allowed, c.rank, actions[c.assignment_id]["StartUtc"], c.assignment_id)
     )
     projected = []
-    for c in checks:
-        stored, repair = store.read(c.id)
-        proof = plans.validation(scope, c.validation_id)
-        _require(
-            stored == c
-            and (repair is None) == c.allowed
-            and c.validation_persisted
-            and c.plan_id == pid
-            and c.team == TEAM
-            and c.shift_id == shift
-            and c.source_run_id == report["source_run_id"]
-            and c.checked_at >= stamp
-            and proof.kind == "DISPATCH"
-            and not proof.required_skips
-            and set(proof.coverage) == set(DISPATCH_CHECKS)
-            and (not c.allowed or proof.valid and not proof.violations),
-            "BOARD_DISPATCH_UNVERIFIED",
-        )
-        a = actions[c.assignment_id]
-        projected.append(
-            (
-                c.assignment_id,
-                a["JobId"],
-                a["LineNumber"],
-                a["Soi"],
-                a["StartUtc"],
-                a["EndUtc"],
-                sorted(crew[c.assignment_id]),
-                c.rank,
-                c.allowed,
-                c.reasons,
-                c.checked_at,
+    # The writes are complete. Each audit lookup still commits independently.
+    with dashboard_reads(plans.store):
+        for c in checks:
+            stored, repair = store.read(c.id)
+            proof = plans.validation(scope, c.validation_id)
+            _require(
+                stored == c
+                and (repair is None) == c.allowed
+                and c.validation_persisted
+                and c.plan_id == pid
+                and c.team == TEAM
+                and c.shift_id == shift
+                and c.source_run_id == report["source_run_id"]
+                and c.checked_at >= stamp
+                and proof.kind == "DISPATCH"
+                and not proof.required_skips
+                and set(proof.coverage) == set(DISPATCH_CHECKS)
+                and (not c.allowed or proof.valid and not proof.violations),
+                "BOARD_DISPATCH_UNVERIFIED",
             )
-        )
+            a = actions[c.assignment_id]
+            projected.append(
+                (
+                    c.assignment_id,
+                    a["JobId"],
+                    a["LineNumber"],
+                    a["Soi"],
+                    a["StartUtc"],
+                    a["EndUtc"],
+                    sorted(crew[c.assignment_id]),
+                    c.rank,
+                    c.allowed,
+                    c.reasons,
+                    c.checked_at,
+                )
+            )
     allowed = sum(c.allowed for c in checks)
     return {
         "team": TEAM,

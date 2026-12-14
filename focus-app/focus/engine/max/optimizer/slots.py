@@ -82,6 +82,17 @@ def _before_duty(shift, window, deadline, duration, walk):
     return shift.start
 
 
+def _arrival(travel, window, row, line, earliest, right):
+    """Tighten a gap's lower bound for the required uninterrupted walk."""
+    delay = travel.minutes(row.line, row.location_known, line)
+    if delay is None:
+        return right
+    if not delay:
+        return earliest
+    arrived = transfer_interval(window, row.end, delay)
+    return max(earliest, arrived[1]) if arrived else right
+
+
 def _free(ledger, person, shift, phase, first, stop):
     """Superset of a person's legal start minutes, before qualification.
 
@@ -91,11 +102,12 @@ def _free(ledger, person, shift, phase, first, stop):
     actual transfer interval, breaks, budgets and cross-label occupancy.
     """
     window = ledger.windows[person, shift.id]
-    if not window.span:
+    span = window.span
+    if not span:
         return
     duration = phase.elapsed_minutes
-    left = max(first, window.span[0])
-    right = min(stop, window.span[1] - duration + 1)
+    left = max(first, span[0])
+    right = min(stop, span[1] - duration + 1)
     if first >= right:
         return
     rows = ledger.shift_items(person, shift.id)
@@ -108,6 +120,7 @@ def _free(ledger, person, shift, phase, first, stop):
         while begin and not _fixed(rows[begin]):
             begin -= 1
     full_shift = shift.regular_cap == shift.open_minutes
+    previous = None
     for i in range(begin, len(rows)):
         row = rows[i]
         if not _fixed(row):
@@ -116,6 +129,10 @@ def _free(ledger, person, shift, phase, first, stop):
         # segments. Do not use its start as a hard finish bound.
         planned = not row.locked and full_shift
         bound = row.start - duration + 1 if planned else row.start
+        # A transfer never arrives before the prior fixed duty ends.
+        # Compute it only for gaps that could fit even with zero travel.
+        if previous is not None and left < bound and left < right:
+            left = _arrival(ledger.travel, window, previous, phase.line, left, right)
         if left < bound and left < right:
             # With the full regular budget a phase cannot straddle another
             # duty's regular start. Its crew must finish and reach that duty
@@ -137,12 +154,10 @@ def _free(ledger, person, shift, phase, first, stop):
                 yield left, min(right, bound)
         if row.start >= right:
             return
-        delay = ledger.travel.minutes(row.line, row.location_known, phase.line)
-        arrived = transfer_interval(window, row.end, delay) if delay else None
-        if delay is None or (delay and not arrived):
-            left = right
-        else:
-            left = max(first, arrived[1] if arrived else row.end)
+        previous = row
+        left = first if first > row.end else row.end  # noqa: FURB136 - avoid max() per fixed row
+    if previous is not None and left < right:
+        left = _arrival(ledger.travel, window, previous, phase.line, left, right)
     if left < right:
         yield left, right
 

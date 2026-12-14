@@ -7,6 +7,8 @@ from tests.ui.test_management_views import test_gap_drilldown, test_objective_pa
 from tests.ui.test_planning_views import test_capacity_what_if_workflow
 from tests.ui.test_reports_claims import (
     claims_site,
+    manual_published,
+    manual_web,
     mechanic,
     published,
     site,
@@ -31,6 +33,8 @@ __all__ = (
     "address",
     "claims_site",
     "evaluated",
+    "manual_published",
+    "manual_web",
     "mechanic",
     "publication",
     "published",

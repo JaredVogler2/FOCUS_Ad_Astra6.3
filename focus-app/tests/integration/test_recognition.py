@@ -20,12 +20,18 @@ from focus.performance.registry import load_registry
 from focus.pipeline_source import create_request
 from focus.web.recognition_api import arena_recognition, get_progression, get_recognition
 from focus.web.security import Scope
+from tests.integration.test_api_commands import _manual_review
 from tests.integration.test_pipeline_flow import progress, setup, worker
 from tests.integration.test_shift_evaluation import AT, LATER, _late_void
 
 
-def test_recognition_failure_never_blocks_evaluation(tmp_path, monkeypatch, capsys):
+@pytest.mark.parametrize(("policy", "decisions"), [("grading-demo-v2", 0), ("grading-demo-v1", 1)])
+def test_recognition_failure_never_blocks_evaluation(tmp_path, monkeypatch, capsys, policy, decisions):
     ctx = setup(tmp_path)
+    if policy == "grading-demo-v1":
+        source = _manual_review(ctx[0])
+        ctx = source, create_request(source, "gate", max_moves=0, solver_enabled=False)
+    assert ctx[0].policies.grading.policy_key == policy
     progress(ctx, "source", "app", "stager", "signer", "app", "stager", "signer", "app", "retention")
     svc = worker(ctx, "evaluator", clock=FixedClock(AT)).services
     scope = svc.settings.scope_key
@@ -57,12 +63,14 @@ def test_recognition_failure_never_blocks_evaluation(tmp_path, monkeypatch, caps
     assert runner.run_role()["status"] == "ok"
     receipt = runner.status()["evaluation"]
     assert receipt["appended"] == 0 and receipt["unchanged"] == 3
-    assert receipt["recognition"]["events_appended"] == 4
+    # Only historical manual decisions issue an excusal event. Automatic
+    # relief must leave completion credit and dependency recognition intact.
+    assert receipt["recognition"]["events_appended"] == 3 + decisions
     assert history.rows(svc) == heads
     recorded = store.snapshot(scope)
     assert recorded.xp == {"PROD-A": 48, "PROD-B": Fraction(2, 5)}
     assert sum(r.event_type == "dependency_unlocked" for r in recorded.events) == 1
-    assert sum(r.event_type == "excusal_decided" for r in recorded.events) == 1
+    assert sum(r.event_type == "excusal_decided" for r in recorded.events) == decisions
     assert all(r.value == 0 for r in recorded.events if r.event_type != "completion_credited")
     assert reconcile(later, known)["events_appended"] == 0
     assert store.snapshot(scope) == recorded
@@ -72,6 +80,7 @@ def test_recognition_failure_never_blocks_evaluation(tmp_path, monkeypatch, caps
     # Read the original receipt through both service methods and the read-only CLI.
     monkeypatch.setenv("FOCUS_RUNTIME_DIR", str(tmp_path))
     monkeypatch.setenv("FOCUS_ROLE", "web")
+    monkeypatch.setenv("FOCUS_GRADING_POLICY_ID", policy)
     assert main(["recognition", "--scope", scope, "--week", "2026-W44"]) == 0
     result = strict_loads(capsys.readouterr().out)
     assert result["policy"]["status"] == "DEMONSTRATION"

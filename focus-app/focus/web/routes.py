@@ -7,6 +7,7 @@ import logging
 import re
 import secrets
 import time
+from contextlib import nullcontext
 from functools import partial
 
 from flask import Response, g, redirect, render_template, request, session, url_for
@@ -104,6 +105,18 @@ def _context(services):
     return g.ctx
 
 
+# No session-wide settings, application writes or repeated temp tables in these GETs.
+_DASHBOARD_READS = frozenset(
+    {
+        "get_context",
+        "get_performance_rollup",
+        "get_performance_jobs",
+        "get_team_lead",
+        "get_fleet",
+    }
+)
+
+
 def _dispatch(services, op, **path):
     query = _unique(request.args)
     ctx = _context(services)
@@ -119,7 +132,13 @@ def _dispatch(services, op, **path):
         if params.keys() & raw.keys():
             raise ApiError("INVALID_BODY", "Do not repeat path or query parameters.", 422)
         body = validate_body(op, raw)
-    return _json(_handler(ctx, op, params, body), op.success_status)
+    reads = nullcontext()
+    if op.method == "GET" and op.read_only and op.name in _DASHBOARD_READS:
+        from focus.data.sql_store import dashboard_reads
+
+        reads = dashboard_reads(getattr(getattr(services.repositories, "plans", None), "store", None))
+    with reads:
+        return _json(_handler(ctx, op, params, body), op.success_status)
 
 
 def register(app, services, registry=REGISTRY):

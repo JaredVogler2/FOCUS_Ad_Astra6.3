@@ -75,7 +75,14 @@ def _insert(cur):
         ('E4',1,'PRIOR',NULL,7,300,'missed',0,NULL),
         ('E5',1,'HIDDEN',NULL,7,600,'done',0,NULL)
         ) v(EvaluationId,Seq,Soi,JobId,LineNumber,Minutes,Outcome,Oos,Causes)
-        ON v.EvaluationId=s.EvaluationId;""",
+        ON v.EvaluationId=s.EvaluationId;
+        INSERT #TestJobs
+        (ScopeKey,EvaluationId,Seq,Team,ShiftId,ProductionDay,Soi,LineNumber,
+         Minutes,Outcome,OutOfSequence,PriorityTier)
+        VALUES
+        (N'Page Test ','E1',1,N'A','S1','20261026','SCOPE-ALIAS',11,1,'missed',0,'MUST'),
+        (N'Page Test','E1 ',1,N'A','S1','20261026','ID-ALIAS',11,1,'missed',0,'MUST'),
+        (N'Page Test','e1',1,N'A','S1','20261026','CASE-ALIAS',11,1,'missed',0,'MUST');""",
         ("JOB-" + "1" * 64, "JOB-" + "1" * 63 + "2"),
     )
 
@@ -92,7 +99,8 @@ def test_pages_equal_authorized_current_job_stream(principals):
         {"teams": ("A ",)},
     ):
         all_rows = tuple(performance_store.jobs(store, SCOPE, DAY, DAY, **filters))
-        assert not {"PRIOR", "HIDDEN"} & {row.job.soi for row in all_rows}
+        hidden = {"PRIOR", "HIDDEN", "SCOPE-ALIAS", "ID-ALIAS", "CASE-ALIAS"}
+        assert not hidden & {row.job.soi for row in all_rows}
         for group in ("job", "job_aircraft"):
             for number in (1, 2, 3, 4, 5):
                 options = {"group": group, "job_page": number, "limit": 2}
@@ -161,3 +169,71 @@ def test_driver_keeps_exact_decimals_and_streams_units_after_totals():
     (unit,) = stream
     assert unit.job.causes == "TOOL" and unit.job.out_of_sequence
     assert stored == ["read", "closed"]
+
+
+@pytest.mark.sqlserver
+@pytest.mark.skipif(os.environ.get("FOCUS_CONTRACT_SQL") != "1", reason="disposable SQL required")
+def test_filters_match_by_group_and_total_every_sibling(principals):
+    class Attempts(_SeededReader):
+        @contextmanager
+        def transaction(self):
+            with super().transaction() as cur:
+                cur.execute(
+                    """INSERT #TestJobs
+                    (ScopeKey,EvaluationId,Seq,Team,ShiftId,ProductionDay,Soi,LineNumber,
+                     Minutes,Outcome,OutOfSequence,Causes,PriorityTier)
+                    SELECT N'Page Test','E1',x.Seq,N'A','S1','20261026',x.Soi,11,
+                           12,x.Outcome,0,x.Cause,x.Tier
+                    FROM (VALUES
+                    (7,'ABC','missed','TOOL,NO_REASON_ON_RECORD,PART','MUST'),
+                    (8,'LOWER','missed','no_reason_on_record','MUST'),
+                    (9,'PARTIAL','missed','NO_REASON_ON_RECORDS','MUST'),
+                    (10,'LEFT','missed','NO_REASON_ON_RECORD,OTHER','MUST'),
+                    (11,'RIGHT','missed','OTHER,NO_REASON_ON_RECORD','MUST'),
+                    (12,'OTHER','done','NO_REASON_ON_RECORD','MUST'),
+                    (13,'OTHER','missed','NO_REASON_ON_RECORD','PLAN'),
+                    (14,'OTHER','missed','TOOL','MUST')
+                    ) x(Seq,Soi,Outcome,Cause,Tier)"""
+                )
+                yield cur
+
+    store = Attempts(principals["reader"])
+    rows = tuple(performance_store.jobs(store, SCOPE, DAY, DAY))
+    for group in ("job", "job_aircraft"):
+        for outcome in (
+            "done",
+            "missed",
+            "excused",
+            "open",
+            "unplanned",
+            "no_plan",
+            "out_of_sequence",
+            "unexplained_must",
+        ):
+            for number in (1, 2, 5):
+                options = {"group": group, "outcome": outcome, "job_page": number, "limit": 2}
+                expected = job_patterns(rows, **options)
+                units, totals = performance_store.job_page(store, SCOPE, DAY, DAY, **options)
+                actual = job_patterns(units, group=group, limit=500)
+                assert actual["jobs"] == expected["jobs"]
+                assert totals == expected["totals"]
+                if outcome == "unexplained_must":
+                    assert totals["groups"] == 3
+                    if number == 1:
+                        assert actual["jobs"][0]["done"] > 0
+                        assert actual["jobs"][0]["causes"]["PART"] == 2
+
+
+def test_job_filter_sql_only_allows_known_predicates():
+    assert set(performance_pages._MATCH) == {
+        "done",
+        "missed",
+        "excused",
+        "open",
+        "unplanned",
+        "no_plan",
+        "out_of_sequence",
+        "unexplained_must",
+    }
+    with pytest.raises(performance_pages.SqlError, match="INVALID_GROUP"):
+        performance_pages._membership("planned_minutes", "JobKey")

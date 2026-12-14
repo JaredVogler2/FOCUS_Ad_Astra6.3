@@ -308,6 +308,9 @@ def _stage(services, key, candidate, purpose, transfer, checkpoint):
             "ARTIFACT_BINDING_MISMATCH",
         )
     plan = doc["plan"]
+    # Release the first decoded labels, goals and incumbent before hydrating
+    # the snapshot and independently decoding the bytes read back from staging.
+    del doc
     _require_receipts(plans, plan, expected, stage=None)
     if stage:
         _require(stage.sha == expected.content_sha, "STAGE_IDEMPOTENCY_CONFLICT")

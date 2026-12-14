@@ -4,6 +4,7 @@ import gzip
 import secrets
 from collections import Counter
 from datetime import date
+from fractions import Fraction
 from hashlib import sha256
 
 import pytest
@@ -16,6 +17,8 @@ from focus.data.plan_store import Plans
 from focus.data.source_store import Sources
 from focus.data.sql import SqlError
 from focus.ids import PersonKey
+from focus.performance.score import adherence_weight, attainment_weight
+from focus.policy import load_policy
 from tools import build_gridiron_demo as generator
 from tools import gridiron_seed
 
@@ -49,6 +52,22 @@ def test_demo_history_byte_identical(history):
         assert encoded[:3] == b"\x1f\x8b\x08"
         assert encoded[3:8] == bytes(5)  # no filename, no creation timestamp
         assert sha256(gzip.decompress(encoded)).hexdigest() == expected[name + ".jsonl.gz"]
+
+
+def test_grading_replay_binds_current_inputs_and_preserves_historical_policy(history):
+    demo, manifest = history
+    pins = strict_loads((generator.ROOT / "evidence/25/grading_replay.json").read_bytes())
+    historical = load_policy(generator.ROOT, "grading-demo-v1")
+    assert pins[historical.policy_key]["grading_sha"] == historical.semantic_sha
+    assert demo.grading.policy_key == "grading-demo-v2"
+    assert (attainment_weight(demo.grading), adherence_weight(demo.grading)) == (
+        Fraction(3, 5),
+        Fraction(2, 5),
+    )
+    current = pins[demo.grading.policy_key]
+    assert current["manifest_sha"] == content_sha256(manifest)
+    assert {e.policy_sha for e, _ in demo.out.evaluations} == {current["grading_sha"]}
+    assert current["game_headers_sha"] != pins[historical.policy_key]["game_headers_sha"]
 
 
 def test_history_canonical_and_correction_retained(history):

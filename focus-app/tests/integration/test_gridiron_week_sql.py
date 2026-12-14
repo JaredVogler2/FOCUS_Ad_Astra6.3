@@ -26,6 +26,7 @@ from focus.gridiron.worker import replay, run_closed_weeks
 from focus.orchestration import weekly_services
 from focus.retention import run as retention_run
 from focus.runtime import build_services
+from tests.gridiron_demo import expected_season
 from tools.build_gridiron_demo import FIXTURE
 from tools.gridiron_seed import _Bound, disposable_settings
 
@@ -195,8 +196,7 @@ def test_weekly_sql_season_revision_and_replay():
         policy = GridironPolicy.from_policy(services.policies.gridiron)
         spec = strict_loads((FIXTURE / "demo_league.json").read_bytes())
         # Preserve the archived league code. It is part of every seed and foreign key.
-        archive = strict_loads((cfg.app_root / "evidence/25/season.json").read_bytes())
-        assert archive["synthetic"] and archive["authority"] == "GAME_ONLY"
+        archive = expected_season(services)
         first_cut, revision_cut, last_cut = (item["receipt"] for item in archive["cuts"])
         inputs = FixtureInputs.from_directory(cfg.scope_key, FIXTURE / "demo_history")
         setup = league.build_setup(spec, cfg, policy, identity_key=_KEY, authorities=inputs)

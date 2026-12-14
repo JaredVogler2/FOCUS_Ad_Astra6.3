@@ -167,3 +167,7 @@ def shift_count(services, start=None, end=None, **filters):
 
 def current_keys(services, *, as_of=None):
     return reads.current_keys(_store(services, write=True), services.settings.scope_key, as_of)
+
+
+def repeat_page(services, start, end, **filters):
+    return reads.repeat_page(_store(services), services.settings.scope_key, start, end, **filters)

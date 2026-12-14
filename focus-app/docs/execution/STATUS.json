@@ -6835,6 +6835,10 @@
         "docs/execution/dashboard/trial_data.py",
         "docs/reports/FOCUS-Shift-Review.xlsx",
         "docs/reports/README.md",
+        "evidence/25/REPORT.md",
+        "evidence/25/grading-v2-sql.txt",
+        "evidence/25/grading_replay.json",
+        "evidence/25/season.py",
         "evidence/30/",
         "evidence/30/REPORT.md",
         "evidence/30/admission/README.md",
@@ -6888,6 +6892,23 @@
         "evidence/30/board_next/run.py",
         "evidence/30/board_next/test_boards.py",
         "evidence/30/board_next/test_deadline.py",
+        "evidence/30/board_time/README.md",
+        "evidence/30/board_time/compare.py",
+        "evidence/30/board_time/receipt.json",
+        "evidence/30/board_time/run.sh",
+        "evidence/30/board_time/test_navigation.py",
+        "evidence/30/browser_overlap/README.md",
+        "evidence/30/browser_overlap/overlap.js",
+        "evidence/30/browser_overlap/receipt.json",
+        "evidence/30/browser_overlap/run.sh",
+        "evidence/30/browser_overlap/test_readcase.py",
+        "evidence/30/browser_overlap/trial.py",
+        "evidence/30/browser_sql/README.md",
+        "evidence/30/browser_sql/measure.py",
+        "evidence/30/browser_sql/receipt.json",
+        "evidence/30/browser_sql/run.sh",
+        "evidence/30/browser_sql/test_browser_sql.py",
+        "evidence/30/browser_sql/trial.py",
         "evidence/30/candidate_next/README.md",
         "evidence/30/candidate_next/compare.py",
         "evidence/30/candidate_next/paired.json",
@@ -7028,6 +7049,11 @@
         "evidence/30/feasible_next/repeat.py",
         "evidence/30/feasible_next/results.json",
         "evidence/30/feasible_next/test_feasible.py",
+        "evidence/30/filter_sql/README.md",
+        "evidence/30/filter_sql/receipt.json",
+        "evidence/30/filter_sql/run.sh",
+        "evidence/30/filter_sql/test_filter_receipt.py",
+        "evidence/30/filter_sql/trial.py",
         "evidence/30/fixture_decode/README.md",
         "evidence/30/fixture_decode/compare.py",
         "evidence/30/fixture_decode/results.json",
@@ -7110,6 +7136,10 @@
         "evidence/30/job_pages/compare.py",
         "evidence/30/job_pages/receipt.json",
         "evidence/30/job_pages/test_job_page_scale.py",
+        "evidence/30/ledger_fast/README.md",
+        "evidence/30/ledger_fast/compare.py",
+        "evidence/30/ledger_fast/results.json",
+        "evidence/30/ledger_fast/test_ledger_receipt.py",
         "evidence/30/manifest_next/README.md",
         "evidence/30/manifest_next/compare.py",
         "evidence/30/manifest_next/paired.json",
@@ -7275,6 +7305,13 @@
         "evidence/30/projection_reasons/reasons.json",
         "evidence/30/projections/compare.py",
         "evidence/30/projections/results.json",
+        "evidence/30/publication_frame/README.md",
+        "evidence/30/publication_frame/compare.py",
+        "evidence/30/publication_frame/parse.json",
+        "evidence/30/publication_frame/parse.py",
+        "evidence/30/publication_frame/receipt.json",
+        "evidence/30/publication_frame/shared.json",
+        "evidence/30/publication_frame/test_publication_frame.py",
         "evidence/30/quality/README.md",
         "evidence/30/quality/compare.py",
         "evidence/30/quality/pair.json",
@@ -7483,6 +7520,11 @@
         "evidence/30/window_next/README.md",
         "evidence/30/window_next/compare.py",
         "evidence/30/window_next/paired.json",
+        "evidence/30/write_sql/README.md",
+        "evidence/30/write_sql/compare.py",
+        "evidence/30/write_sql/receipt.json",
+        "evidence/30/write_sql/run.sh",
+        "evidence/30/write_sql/test_write_sql.py",
         "fixtures/gridiron/demo_history/FrozenGoal.jsonl.gz",
         "fixtures/gridiron/demo_history/GoalUnit.jsonl.gz",
         "fixtures/gridiron/demo_history/JobOutcome.jsonl.gz",
@@ -7531,6 +7573,7 @@
         "focus/data/projections.py",
         "focus/data/qualifications.py",
         "focus/data/readiness.py",
+        "focus/data/repeat_pages.py",
         "focus/data/snapshot_builder.py",
         "focus/data/snapshot_progress.py",
         "focus/data/snapshot_store.py",
@@ -7539,6 +7582,7 @@
         "focus/data/sourcetime.py",
         "focus/data/sql.py",
         "focus/data/sql_binary.py",
+        "focus/data/sql_store.py",
         "focus/data/staging_snapshot.py",
         "focus/data/typed_batches.py",
         "focus/data/work_projection.py",
@@ -7667,6 +7711,7 @@
         "tests/bench/test_template_suite.py",
         "tests/conftest.py",
         "tests/fixtures/api_operations.json",
+        "tests/gridiron_demo.py",
         "tests/integration/test_api_commands.py",
         "tests/integration/test_api_pagination.py",
         "tests/integration/test_api_registry.py",
@@ -7681,6 +7726,8 @@
         "tests/integration/test_fleet_simulation.py",
         "tests/integration/test_floor_feedback.py",
         "tests/integration/test_graph_publication.py",
+        "tests/integration/test_gridiron_week_sql.py",
+        "tests/integration/test_host.py",
         "tests/integration/test_ie_overrun_storage.py",
         "tests/integration/test_incumbent_publication_reader.py",
         "tests/integration/test_line_cs_release.py",
@@ -7697,6 +7744,7 @@
         "tests/integration/test_promise_coverage_storage.py",
         "tests/integration/test_publication_serializer.py",
         "tests/integration/test_publication_sql.py",
+        "tests/integration/test_recognition.py",
         "tests/integration/test_reported_reason_storage.py",
         "tests/integration/test_schedule_budget.py",
         "tests/integration/test_scoped_sql_payload.py",
@@ -7731,6 +7779,7 @@
         "tests/sql/test_automatic_relief_v2.py",
         "tests/sql/test_binary_snapshot.py",
         "tests/sql/test_performance_pages.py",
+        "tests/sql/test_repeat_pages.py",
         "tests/sql/test_repository_contract.py",
         "tests/ui/check_workflows.py",
         "tests/ui/test_early_team_board.py",
@@ -7743,10 +7792,12 @@
         "tests/ui/test_states.py",
         "tests/ui/test_support_inbox.py",
         "tests/ui/test_views.py",
+        "tests/ui/test_workflows.py",
         "tests/unit/test_admission_evidence.py",
         "tests/unit/test_admission_readback.py",
         "tests/unit/test_admission_reuse.py",
         "tests/unit/test_automatic_blockers.py",
+        "tests/unit/test_benchmark_board_stream.py",
         "tests/unit/test_benchmark_observer.py",
         "tests/unit/test_block_integrity.py",
         "tests/unit/test_budget_study.py",
@@ -7755,6 +7806,7 @@
         "tests/unit/test_cli_contract.py",
         "tests/unit/test_compact_capture.py",
         "tests/unit/test_crew_probe_reuse.py",
+        "tests/unit/test_dashboard_connections.py",
         "tests/unit/test_dashboard_summary.py",
         "tests/unit/test_dense_fixture_pages.py",
         "tests/unit/test_dense_group_validation.py",
@@ -7783,8 +7835,10 @@
         "tests/unit/test_free_geometry.py",
         "tests/unit/test_frontier_coverage.py",
         "tests/unit/test_fullscale_fixture.py",
+        "tests/unit/test_gap_arrival.py",
         "tests/unit/test_gap_writer.py",
         "tests/unit/test_grade_plan_binding.py",
+        "tests/unit/test_gridiron_generator.py",
         "tests/unit/test_horizon_qualification.py",
         "tests/unit/test_hydration_pooling.py",
         "tests/unit/test_identity_time_memo.py",
@@ -7799,6 +7853,7 @@
         "tests/unit/test_order_history.py",
         "tests/unit/test_outgoing_transfer.py",
         "tests/unit/test_plan_batches.py",
+        "tests/unit/test_plan_group_validation.py",
         "tests/unit/test_plan_record_readers.py",
         "tests/unit/test_pnet_export.py",
         "tests/unit/test_pnet_generation.py",
@@ -9326,6 +9381,55 @@
           "observed": "Unguarded bulk copy lost text fidelity. Guarded copy added CPU without elapsed improvement. Retained original writer.",
           "evidence": "evidence/30/bcp_sql/guarded.json",
           "pass": true
+        },
+        {
+          "case": "S30 quarter browser timing",
+          "expected": "All response and page identities match across all cache modes",
+          "observed": "Three arms, 120 signed-in visits. 375,000 outcomes. 0.693 s to first grade, 1.617 s to 50 rows, 0.154 s next page at selected medians. 210 to 55 connections per 20 visits.",
+          "evidence": "evidence/30/browser_overlap/README.md",
+          "pass": true
+        },
+        {
+          "case": "S30 filtered SQL outcomes",
+          "expected": "Maintain exact all-attempt totals for matching groups, retain unknowns and scope",
+          "observed": "All page filters and IE repeat checks passed. Four API filters fell from 11.768–17.564 s to 0.936–1.852 s. Paired cache reduced next-page wait but increased first page median before connection reuse.",
+          "evidence": "evidence/30/filter_sql/README.md",
+          "pass": true
+        },
+        {
+          "case": "S30 repeat write visibility",
+          "expected": "Prior source readable and current uncommitted rows invisible",
+          "observed": "Both cuts checked 35 tables and no replay writes. Eight reader checks passed. Retain existing writer until concurrency tests.",
+          "evidence": "evidence/30/write_sql/README.md",
+          "pass": true
+        },
+        {
+          "case": "S30 assignment gap bounds",
+          "expected": "Exact duty and proof parity",
+          "observed": "Transfer searches 106,531 to 27,350 on 6,000 jobs. Median placement CPU 9.5% lower. 50-aircraft reduced plan parity.",
+          "evidence": "evidence/30/ledger_fast/README.md",
+          "pass": true
+        },
+        {
+          "case": "S30 grouped canonical plan",
+          "expected": "Keep difficult size and grammar failures, compare reads",
+          "observed": "Parser CPU 24.2–32.6% lower, complete reader mixed. Replayed byte checks and corruptions passed.",
+          "evidence": "evidence/30/publication_frame/README.md",
+          "pass": true
+        },
+        {
+          "case": "S30 published plan and browser navigation",
+          "expected": "Signed page and current assignments, exact cost, zero errors and required skips",
+          "observed": "11,588 jobs across 50 aircraft. Lead confirmed at 296.420 s, manager at 453.339 s. Navigation took 1.424 and 3.241 s. Matched prior crew, model and minute economics, frozen 3,185 goal units, eight passing proofs.",
+          "evidence": "evidence/30/board_time/README.md",
+          "pass": true
+        },
+        {
+          "case": "S30 Gridiron current policy SQL parity",
+          "expected": "Reconcile active v2 while retaining v1 history",
+          "observed": "SQL replay 33 headers across 34 evaluations and 5,649 plays. Seven integration checks passed.",
+          "evidence": "evidence/25/REPORT.md",
+          "pass": true
         }
       ],
       "commands": [
@@ -10716,6 +10820,54 @@
         {
           "cmd": ".venv/bin/python -B -m pytest -q -p no:cacheprovider --tb=short tests/ui/test_{pooled,management_views,shift_performance,support_inbox,floor_feedback}.py tests/ui/test_shell.py::test_mixed_performance_revisions_are_never_combined tests/ui/test_shell.py::test_open_shift_has_no_period_grade",
           "exit": 0
+        },
+        {
+          "cmd": "bash evidence/30/browser_sql/run.sh (synthetic Chromium baseline)",
+          "exit": 0
+        },
+        {
+          "cmd": "python -B -m evidence.30.filter_sql.trial /tmp/acq54 (isolated SQL Server)",
+          "exit": 0
+        },
+        {
+          "cmd": "bash evidence/30/write_sql/run.sh /tmp/acq54/write",
+          "exit": 0
+        },
+        {
+          "cmd": "Preliminary overlap launcher filename conflict. Replaced launcher after terminal parse error and discarded trial.",
+          "exit": 2
+        },
+        {
+          "cmd": "bash evidence/30/browser_overlap/run.sh /tmp/acq54/readcase 5",
+          "exit": 0
+        },
+        {
+          "cmd": "PYTHONHASHSEED=42 bash evidence/30/board_time/run.sh /tmp/acq54/board",
+          "exit": 0
+        },
+        {
+          "cmd": "pytest -q tests/ui/test_pooled.py tests/ui/test_workflows.py tests/ui/test_shell.py::test_mixed_performance_revisions_are_never_combined (25 checks)",
+          "exit": 0
+        },
+        {
+          "cmd": "pytest tests/sql/test_performance_pages.py tests/sql/test_repeat_pages.py (10 checks in disposable SQL Server)",
+          "exit": 0
+        },
+        {
+          "cmd": "pytest tests/integration/test_gridiron_week_sql.py (7 checks in disposable SQL Server)",
+          "exit": 0
+        },
+        {
+          "cmd": "pytest targeted history, web, candidate, placement, connections and audit suites (228 checks)",
+          "exit": 0
+        },
+        {
+          "cmd": "schema, economic seed, dashboard exports, 12 range tests, ruff, import rules, policy checks and web preflight",
+          "exit": 0
+        },
+        {
+          "cmd": "pytest CI evidence suite with admission, source, automatic blocker and pipeline checks after generating final navigation receipt (658 checks)",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -10731,6 +10883,7 @@
         "docs/execution/dashboard/risk.png",
         "docs/execution/dashboard/timing.png",
         "docs/reports/FOCUS-Shift-Review.xlsx",
+        "evidence/25/grading_replay.json",
         "evidence/30/REPORT.md",
         "evidence/30/admission/",
         "evidence/30/admission_next/README.md",
@@ -10750,6 +10903,9 @@
         "evidence/30/board_next/cs722-full/native.failure.json",
         "evidence/30/board_next/cs722/native.json",
         "evidence/30/board_next/resident/native.json",
+        "evidence/30/board_time/README.md",
+        "evidence/30/browser_overlap/README.md",
+        "evidence/30/browser_sql/README.md",
         "evidence/30/candidate_next/README.md",
         "evidence/30/chunks/",
         "evidence/30/collection_next/README.md",
@@ -10801,6 +10957,7 @@
         "evidence/30/exact3/",
         "evidence/30/feasible_next/repeat.json",
         "evidence/30/feasible_next/results.json",
+        "evidence/30/filter_sql/README.md",
         "evidence/30/fixture_decode/",
         "evidence/30/fixture_seal/",
         "evidence/30/fragment_next/fleet-control.json",
@@ -10825,6 +10982,7 @@
         "evidence/30/index_next/results.json",
         "evidence/30/ingest_next/README.md",
         "evidence/30/job_pages/receipt.json",
+        "evidence/30/ledger_fast/README.md",
         "evidence/30/manifest_next/README.md",
         "evidence/30/mixed_shift/",
         "evidence/30/native/",
@@ -10895,6 +11053,7 @@
         "evidence/30/projection/",
         "evidence/30/projection_reasons/",
         "evidence/30/projections/",
+        "evidence/30/publication_frame/README.md",
         "evidence/30/quality/",
         "evidence/30/rank_next/results.json",
         "evidence/30/reader_speed/",
@@ -10964,6 +11123,7 @@
         "evidence/30/weights_next/shifts.json",
         "evidence/30/weights_next/summary.json",
         "evidence/30/window_next/paired.json",
+        "evidence/30/write_sql/README.md",
         "tests/integration/test_excusal_relief_v2.py",
         "tests/sql/test_automatic_relief_v2.py",
         "tests/sql/test_performance_pages.py",
@@ -10971,11 +11131,11 @@
         "tests/unit/test_dashboard_summary.py"
       ],
       "remaining_gaps": [
-        "23,176 jobs at 50 aircraft reached lead and manager in under 900 seconds on independent SQL servers, including recovery. Full CS722 acquisition alone took 1,140.253 seconds on an extended lease. Test the revised strict decoder in SQL and reduce source and reporting costs before full-volume publication.",
+        "23,176 jobs at 50 aircraft reached lead and manager in under 900 seconds on independent SQL servers, including recovery. Fresh measured lead and manager navigation with 11,588 jobs took 1.424 and 3.241 s. Full CS722 acquisition alone took 1,140.253 seconds on an extended lease. Reduce source and reporting cost before full-volume publication.",
         "V2 demonstration uses 60/40 and automatically verified blockers. Calibrate against actual promised job touches and substitutions, validate causal eligibility on real feeds, test cross-shift IE comparisons and keep fleet cost in scheduling. No official grade or production acceptance.",
         "Exercise incoming commitments, tool availability, roster contingencies and mixed progress at full volume across multiple shifts. Verify separate lifetime stress, recovery and performance history.",
         "Complete dense trials, search and calibration studies, native kernel decisions and parity, full simulator and scoring experiments.",
-        "Test complete 50-aircraft schedule views, diagnostic-rich history, physical building/position ownership and distinct-user concurrent requests across the target network. First SQL business-unit quarter at 8,280 team-shifts took 3.354 s median. Outcome-filtered reads still scan a whole selection. Default SQL page results exclude rendering.",
+        "Test physical building and position ownership, dense schedule views, rich diagnostics, moving clock and distinct concurrent users on a representative network. A 375,000-outcome quarter reached the grade in 0.693 s and rows in 1.617 s at local medians. A different 8,280-shift grade took 3.354 s median, above the proposed two seconds. Test repair freshness within the same minute.",
         "Production systems and owner approvals remain outside synthetic verification.",
         "The local master-order history is opt-in. Verify producer authority, stable keys, transactional cursors, tombstones, corrections, persistent GitLab runner storage and protected multi-feed admission before any live incremental path."
       ]

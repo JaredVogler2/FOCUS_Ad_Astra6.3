@@ -240,3 +240,54 @@ def test_failed_or_unrelated_requests_never_strand_followers():
     with cache.coalesce(b"a") as waited:
         assert not waited
         assert cache.get(b"a") is None
+
+
+def test_sql_job_neighbors_share_only_one_authorized_revision(svc, monkeypatch):  # noqa: F811
+    from focus.web import read_model_guard, serializers
+
+    _save(svc)
+    client = _client(svc)
+    calls = []
+    # Exercise real request validation, cache keys and response slicing against
+    # the fixture revision clock. SQL ranking is checked by test_performance_pages.
+    monkeypatch.setattr(read_model_guard, "SqlReadModels", read_model_guard.FixtureReadModels)
+    serialize = serializers._serialize
+
+    def records(ctx, op, params, *args):
+        result = serialize(ctx, op, dict(params, job_page=1), *args)
+        size = params.get("limit", 50)
+        offset = size * (params.get("job_page", 1) - 1)
+        calls.append((size, offset))
+        job = result["data"]["jobs"][0]
+        result["data"]["jobs"] = [dict(job, soi=str(i)) for i in range(offset, min(offset + size, 163))]
+        result["data"]["totals"]["groups"] = 163
+        return result
+
+    monkeypatch.setattr(serializers, "_serialize", records)
+    params = {"level": "team", "node": "PROD-A", "date": DAY.isoformat(), "group": "job_aircraft"}
+
+    def read(**query):
+        data = _reply(client, "performance/jobs", **params, **query)["data"]
+        assert data["totals"]["groups"] == 163
+        return [int(j["soi"]) for j in data["jobs"]]
+
+    assert read() == list(range(50))
+    assert read(job_page=2) == list(range(50, 100))
+    assert read(job_page=1, limit=100) == list(range(100))
+    assert calls == [(100, 0)]
+    assert read(job_page=4) == list(range(150, 163))
+    assert read(job_page=3, limit=50) == list(range(100, 150))
+    assert calls[-1] == (100, 100) and len(calls) == 2
+    assert read(job_page=6) == [] and calls[-1] == (100, 200)
+    assert read(job_page=2, limit=3) == [3, 4, 5] and calls[-1] == (3, 3)
+    assert read(job_page=2, outcome="missed") == list(range(50, 100))
+    assert len(calls) == 5
+    _save(svc, number=2)
+    assert read(job_page=2) == list(range(50, 100)) and len(calls) == 6
+    client.post("/auth/demo-login", data={"persona": "lead-prod-a"})
+    assert read(job_page=2) == list(range(50, 100)) and len(calls) == 7
+    assert (
+        client.get("/api/v1/performance/jobs", query_string=dict(params, node="PROD-B")).status_code
+        == 403
+    )
+    assert len(calls) == 7

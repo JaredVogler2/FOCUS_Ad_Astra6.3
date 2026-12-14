@@ -4,6 +4,16 @@ A synthetic six-team season closed with 31 games played and two withheld. A corr
 
 This is an optional game fed by the canonical manufacturing records. Its scores, awards and randomness have no role in job priority, mechanics' assignments, employee evaluations or the cost objective. It runs after evaluation outside the pre-shift planning window. It does not count toward the 900-second scheduling benchmark.
 
+## Replaying both grading policies
+
+The original receipts, standings and timings below use `grading-demo-v1`. The current 60/40 demonstration uses `grading-demo-v2`. Grading policy changes affect the evaluation and rating run IDs that each game header references. [Replay checksums](grading_replay.json) record the policy, synthetic input manifest and 33 game headers for each version. The file and SQL tests require the current policy's exact checksum and all three original weekly receipts.
+
+For this fixture, both policies produced the same scorelines, standings, 31 played games, two withheld games and sampled play and box score hashes after retention. The original policy reproduced the archived header checksum. The current run had different rating run IDs and a different header checksum. Other inputs may change the game outcomes.
+
+The [v2 SQL Server verification](grading-v2-sql.txt) passed all seven integration tests in 96.02 seconds after setup and synthetic seeding. The SQL worker reproduced the v2 file checksum and regenerated 5,649 plays across 34 results including superseded revisions.
+
+Run `python -m evidence.25.season --historical` from `focus-app` to regenerate the v1 inputs in a temporary directory and replay the original season. Run `python -m evidence.25.season` to replay the bundled v2 inputs. Each command verifies its own checksums and writes a fresh receipt to standard output. Elapsed times and archive sizes are measurements.
+
 ## What the demonstration shows
 
 | Cut at noon UTC | Expected | Observed | File worker seconds |

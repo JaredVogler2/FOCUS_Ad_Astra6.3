@@ -30,7 +30,7 @@ For the 50-aircraft test, include the dynamic set of aircraft with open work. Ac
 
 Start with a complete source census. For each source that can supply a trustworthy change position, use that position and a consistent upper bound. Capture corrections by commit order even if their business time is older. Require explicit removes or a verified census of active keys. A missing feed or partial pull cannot prove deletion. If a source loses history or cannot support this contract, reconcile or fully reload that source. Never advance an incomplete cut. The [local replay](../../tools/order_history.md) proves the master-order exchange only. A production adapter still needs to obtain and authenticate changes and bind all required sources to one cut. Retain the latest accepted plan while the next is built.
 
-The [dashboard benchmark](../../evidence/30/dashboard_speed/README.md) measures first useful data and matched details after publication. Include signed-in permissions, simultaneous viewers and representative network delay in production qualification. Test a fresh worker, repeat reads, changes of scope, correction and publication turnover, long histories, and missing evidence.
+The [signed-in dashboard benchmark](../../evidence/30/browser_overlap/README.md) measures first useful data and matched details after publication. Include signed-in permissions, simultaneous viewers and representative network delay in production qualification. Test a fresh worker, repeat reads, changes of scope, correction and publication turnover, long histories, and missing evidence.
 
 ## Performance over time
 

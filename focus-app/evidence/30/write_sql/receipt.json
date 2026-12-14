@@ -1,0 +1,278 @@
+{
+  "commit": "50484ad7337ff02cf6401aa162d19afdee7bece3",
+  "cuts": [
+    {
+      "audit": {
+        "manifest": "1a189af81589a60e0b19a672f0fdab06ac043f7713d1c4414c7555109105fad6",
+        "rows": 78956,
+        "tables_checked": 35,
+        "verify_ns": 3484585966
+      },
+      "cut": "2026-10-26T09:40:00+00:00",
+      "day": 1,
+      "fleet": {
+        "aircraft": 1,
+        "all_jobs": 4688,
+        "edges": 22004,
+        "open_jobs": 4688,
+        "people": 102,
+        "phases": 10248,
+        "virtual_people": 90
+      },
+      "head_version": 1,
+      "instrumented_worker_ns": 35867976116,
+      "intentional_stop": {
+        "acquire_admit": "completed",
+        "project_executable": "blocked",
+        "project_forecast": "blocked",
+        "retention": "failed",
+        "schedule_executable": "failed",
+        "schedule_forecast": "failed",
+        "sign_accept_executable": "blocked",
+        "sign_accept_forecast": "blocked",
+        "stage_readback_executable": "blocked",
+        "stage_readback_forecast": "blocked",
+        "validate_executable": "blocked",
+        "validate_forecast": "blocked"
+      },
+      "peak_mib": 422,
+      "replay_inserts": 0,
+      "snapshot": "SNP-3e8f8cfe2c991a67924ad281d87ebb71d10eb610f008d8783d5d3a4ad6eb1f2b",
+      "study": {
+        "focus.SnapshotEdge": {
+          "rows": 22004,
+          "sha256": "60a3a23bb0201aafad7cfc50a75d990af07c54744c8a8394ca842bdd98243d12",
+          "table": "focus.SnapshotEdge"
+        },
+        "focus.SnapshotPhase": {
+          "rows": 10248,
+          "sha256": "29d11da8145c6ced5874ca23b0945b626a8ccfce363bd570dccc271f51dbf53a",
+          "table": "focus.SnapshotPhase"
+        }
+      }
+    },
+    {
+      "audit": {
+        "manifest": "f9310986304b9ee4ac198bd16d2c35508f1a72661f4da1ffeeff3f1d593d11ab",
+        "rows": 80260,
+        "tables_checked": 35,
+        "verify_ns": 3915629216
+      },
+      "cut": "2026-10-27T09:40:00+00:00",
+      "day": 2,
+      "fleet": {
+        "aircraft": 1,
+        "all_jobs": 4876,
+        "edges": 22387,
+        "open_jobs": 4875,
+        "people": 102,
+        "phases": 10623,
+        "virtual_people": 90
+      },
+      "head_version": 2,
+      "instrumented_worker_ns": 76275296757,
+      "intentional_stop": {
+        "acquire_admit": "completed",
+        "project_executable": "blocked",
+        "project_forecast": "blocked",
+        "retention": "failed",
+        "schedule_executable": "failed",
+        "schedule_forecast": "failed",
+        "sign_accept_executable": "blocked",
+        "sign_accept_forecast": "blocked",
+        "stage_readback_executable": "blocked",
+        "stage_readback_forecast": "blocked",
+        "validate_executable": "blocked",
+        "validate_forecast": "blocked"
+      },
+      "peak_mib": 427,
+      "replay_inserts": 0,
+      "snapshot": "SNP-f8a8bf310d456b94d2c692c53ca0f686bb8452a31051ecea19b17786d359fff2",
+      "study": {
+        "focus.SnapshotEdge": [
+          {
+            "batches": 5,
+            "delta": null,
+            "mode": "direct",
+            "prior_read_ns": 1375187964,
+            "prior_rows": 22004,
+            "remaining": 0,
+            "rollback_ns": 1341602358,
+            "rows": 22387,
+            "sent": 22387,
+            "sha256": "0ef8a46cfddc3c4541faa142ed4b6b46dcd113e18046519030737e87bd46eaea",
+            "transferred_bytes": 18710199,
+            "verify_ns": 1161799844,
+            "visible_new_rows": 0,
+            "wall_ns": 3744454971
+          },
+          {
+            "batches": 5,
+            "delta": null,
+            "mode": "table",
+            "prior_read_ns": 1081490699,
+            "prior_rows": 22004,
+            "remaining": 0,
+            "rollback_ns": 941610464,
+            "rows": 22387,
+            "sent": 22387,
+            "sha256": "0ef8a46cfddc3c4541faa142ed4b6b46dcd113e18046519030737e87bd46eaea",
+            "transferred_bytes": 18710199,
+            "verify_ns": 900363577,
+            "visible_new_rows": 0,
+            "wall_ns": 2736176238
+          },
+          {
+            "batches": 5,
+            "delta": null,
+            "mode": "table",
+            "prior_read_ns": 1255443510,
+            "prior_rows": 22004,
+            "remaining": 0,
+            "rollback_ns": 820180165,
+            "rows": 22387,
+            "sent": 22387,
+            "sha256": "0ef8a46cfddc3c4541faa142ed4b6b46dcd113e18046519030737e87bd46eaea",
+            "transferred_bytes": 18710199,
+            "verify_ns": 1005245575,
+            "visible_new_rows": 0,
+            "wall_ns": 2612315456
+          },
+          {
+            "batches": 5,
+            "delta": null,
+            "mode": "direct",
+            "prior_read_ns": 1348869972,
+            "prior_rows": 22004,
+            "remaining": 0,
+            "rollback_ns": 911113955,
+            "rows": 22387,
+            "sent": 22387,
+            "sha256": "0ef8a46cfddc3c4541faa142ed4b6b46dcd113e18046519030737e87bd46eaea",
+            "transferred_bytes": 18710199,
+            "verify_ns": 1079860516,
+            "visible_new_rows": 0,
+            "wall_ns": 3059637658
+          }
+        ],
+        "focus.SnapshotPhase": [
+          {
+            "batches": 2,
+            "delta": null,
+            "mode": "direct",
+            "prior_read_ns": 840810732,
+            "prior_rows": 10248,
+            "remaining": 0,
+            "rollback_ns": 345466446,
+            "rows": 10623,
+            "sent": 10623,
+            "sha256": "784dc52dfdb9a721c02e817683ba0f55d1f129cb54aac37e2c7704c8d73de105",
+            "transferred_bytes": 5141014,
+            "verify_ns": 660640735,
+            "visible_new_rows": 0,
+            "wall_ns": 1976472473
+          },
+          {
+            "batches": 2,
+            "delta": null,
+            "mode": "table",
+            "prior_read_ns": 662834108,
+            "prior_rows": 10248,
+            "remaining": 0,
+            "rollback_ns": 319655254,
+            "rows": 10623,
+            "sent": 10623,
+            "sha256": "784dc52dfdb9a721c02e817683ba0f55d1f129cb54aac37e2c7704c8d73de105",
+            "transferred_bytes": 5141014,
+            "verify_ns": 667452937,
+            "visible_new_rows": 0,
+            "wall_ns": 1326015929
+          },
+          {
+            "batches": 2,
+            "delta": null,
+            "mode": "table",
+            "prior_read_ns": 563560151,
+            "prior_rows": 10248,
+            "remaining": 0,
+            "rollback_ns": 462814651,
+            "rows": 10623,
+            "sent": 10623,
+            "sha256": "784dc52dfdb9a721c02e817683ba0f55d1f129cb54aac37e2c7704c8d73de105",
+            "transferred_bytes": 5141014,
+            "verify_ns": 623070226,
+            "visible_new_rows": 0,
+            "wall_ns": 1352537884
+          },
+          {
+            "batches": 2,
+            "delta": null,
+            "mode": "direct",
+            "prior_read_ns": 626093832,
+            "prior_rows": 10248,
+            "remaining": 0,
+            "rollback_ns": 320656076,
+            "rows": 10623,
+            "sent": 10623,
+            "sha256": "784dc52dfdb9a721c02e817683ba0f55d1f129cb54aac37e2c7704c8d73de105",
+            "transferred_bytes": 5141014,
+            "verify_ns": 621185025,
+            "visible_new_rows": 0,
+            "wall_ns": 1491698277
+          }
+        ]
+      }
+    }
+  ],
+  "dirty": true,
+  "driver_sha": "c24e6cee8f663b6797ec9929a79af973a5a73469ca85276771273b703ee01367",
+  "hardware": {
+    "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "packages": {
+      "Flask": "3.1.3",
+      "Jinja2": "3.1.6",
+      "MarkupSafe": "3.0.4",
+      "PyYAML": "6.0.4",
+      "Pygments": "2.21.0",
+      "Werkzeug": "3.1.9",
+      "blinker": "1.9.0",
+      "click": "8.5.1",
+      "greenlet": "3.5.6",
+      "hypothesis": "6.173.2",
+      "iniconfig": "2.3.1",
+      "itsdangerous": "2.2.0",
+      "ortools": null,
+      "packaging": "26.4",
+      "playwright": "1.66.0",
+      "pluggy": "1.7.0",
+      "pycryptodome": "4.7.0",
+      "pymssql": "2.4.7",
+      "pytest": "9.2.0",
+      "ruff": "0.17.7",
+      "sortedcontainers": "2.4.0",
+      "teradatasql": "20.0.0.76",
+      "tzdata": "2026.6",
+      "waitress": "3.0.2"
+    },
+    "packages_sha": "1a7fcbf8ea90d24dbe90bd4aaa1ce4d9aff8ecc7a57d066c1dcd0c117f9bf15d",
+    "python": "3.12.14",
+    "ram_bytes": 17179869184,
+    "ram_gb": 16,
+    "vcpu": 4
+  },
+  "retained_first": {
+    "manifest": "1a189af81589a60e0b19a672f0fdab06ac043f7713d1c4414c7555109105fad6",
+    "rows": 78956,
+    "tables_checked": 35,
+    "verify_ns": 4888268563
+  },
+  "source_sha": "1f3697ebd05b168f6058425eea121d9ea2fc815ef0d6ee3b4c1a4bb1c290c26f",
+  "study_sha256": {
+    "compare.py": "db28d8e4c495e036c3b5fe75ab2ebb30a42dd6fd95e43149231dd06714919d4c",
+    "refresh.py": "0551616a7bc9ab6700af6e110039250429e192d172dfe735ab009cba56af43f4",
+    "run.sh": "533338c50f767eab2be6f4a4bad33ef50bbf2d91624f01db17f2789b27731008",
+    "transfer.py": "d7c0dd95421aab28be68205bd204b1a54ceb9ccc6deea845a632fa89c8ce0e13"
+  },
+  "synthetic": true
+}

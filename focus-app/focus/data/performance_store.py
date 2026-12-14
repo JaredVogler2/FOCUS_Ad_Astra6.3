@@ -20,6 +20,14 @@ from focus.data.sql import SqlError
 from focus.data.sql_store import SqlStore
 from focus.data.typed_batches import batch_readers
 
+# A scope can differ only in case or trailing spaces on a permissive server.
+# Retain indexable equalities as well as exact binary checks on both keys.
+CURRENT_JOB_JOIN = """
+    ON j.ScopeKey=s.ScopeKey AND j.EvaluationId=s.EvaluationId
+   AND CONVERT(varbinary(256),j.ScopeKey)=CONVERT(varbinary(256),s.ScopeKey)
+   AND CONVERT(varbinary(80),j.EvaluationId)=CONVERT(varbinary(80),s.EvaluationId)
+"""
+
 
 class StoredEvaluation(NamedTuple):
     evaluation: Evaluation
@@ -391,13 +399,18 @@ def jobs(store, scope, start, end, *, outcome=None, **filters):
         yield from _fixture_jobs(store, f, outcome)
 
 
-def job_page(store, scope, start, end, *, group, limit, job_page, **filters):
+def job_page(store, scope, start, end, *, group, limit, job_page, outcome="all", **filters):
     if not isinstance(store, SqlStore):
         return None
     from focus.data.performance_pages import page
 
     return page(
-        store, _Filter(scope, start, end, **filters), group=group, limit=limit, job_page=job_page
+        store,
+        _Filter(scope, start, end, **filters),
+        group=group,
+        limit=limit,
+        job_page=job_page,
+        outcome=outcome,
     )
 
 
@@ -560,7 +573,7 @@ def _sql_jobs(store, f, outcome):
             f"""SELECT s.EvaluationId,s.Team,s.ShiftId,CONVERT(char(10),s.ProductionDay,23),
             s.Superintendent,j.Soi,j.JobId,j.Outcome,j.Minutes,j.OutOfSequence,j.LineNumber,j.UnitId,
             j.PhaseKind,j.PhaseOrdinal,j.Origin,j.Causes,j.PriorityTier,n.Description
-            FROM {table} s JOIN {outcomes} j ON j.ScopeKey=s.ScopeKey AND j.EvaluationId=s.EvaluationId
+            FROM {table} s JOIN {outcomes} j {CURRENT_JOB_JOIN}
             LEFT JOIN {names} n ON n.ScopeKey=s.ScopeKey AND n.Soi=j.Soi
              AND CONVERT(varbinary(256),n.ScopeKey)=CONVERT(varbinary(256),s.ScopeKey)
              AND CONVERT(varbinary(40),n.Soi)=CONVERT(varbinary(40),j.Soi)
@@ -611,3 +624,13 @@ def current_keys(store, scope, as_of):
         ):
             keys.append((row["team"], row["shift_id"]))
     return tuple(sorted(keys))
+
+
+def repeat_page(store, scope, start, end, *, minimum, offset, limit, **filters):
+    if not isinstance(store, SqlStore):
+        return None
+    from focus.data.repeat_pages import page
+
+    return page(
+        store, _Filter(scope, start, end, **filters), minimum=minimum, offset=offset, limit=limit
+    )

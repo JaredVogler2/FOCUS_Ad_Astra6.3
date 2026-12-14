@@ -395,6 +395,30 @@ def _serialize(ctx, op, params, bindings, after, limit):
     return support_view(ctx, op.name, params, bindings, after, limit)
 
 
+def _job_window(ctx, params):
+    """Pair adjacent 50-group dashboard pages in one SQL ranking and cache entry.
+
+    Each pair is also a valid explicit 100-group request. Paging, limits and
+    access are validated before this point. Adapt only fixed-size SQL history
+    views with revision caching, never a dispatch read or a time-relative query.
+    """
+    if params.get("group") != "job_aircraft" or params.get("limit", 50) != 50:
+        return params, None
+    from focus.web.read_model_guard import SqlReadModels, read_models_for
+
+    if not isinstance(read_models_for(ctx), SqlReadModels):
+        return params, None
+    pair, side = divmod(params.get("job_page", 1) - 1, 2)
+    return dict(params, limit=100, job_page=pair + 1), slice(side * 50, (side + 1) * 50)
+
+
+def _visible_page(response, window):
+    if window is None:
+        return response
+    data = response["data"]
+    return dict(response, data=dict(data, jobs=data["jobs"][window]))
+
+
 def read_view(ctx, op, params):
     check_scope(ctx.identity, params)
     scope = ctx.identity.scope
@@ -446,6 +470,9 @@ def read_view(ctx, op, params):
         "to",
     }.intersection(params):
         cache = None
+    window = None
+    if cache is not None and op.name == "get_performance_jobs":
+        params, window = _job_window(ctx, params)
     after = decode_cursor(ctx, op, params, token, revision=stamp) if token else None
     if cache is not None:
         proof = [(k, b.plan_id, b.manifest_sha) for k, b in bindings.items()]
@@ -457,7 +484,7 @@ def read_view(ctx, op, params):
         if cache is not None:
             hit = cache.get(key)
             if hit is not None:
-                return hit
+                return _visible_page(hit, window)
         result = _serialize(ctx, op, params, bindings, after, limit)
         if stamped and stamp != read_stamp():
             raise ApiError("CURSOR_STALE", "The data changed. Refresh from the first page.", 409)
@@ -477,4 +504,4 @@ def read_view(ctx, op, params):
         response = envelope(ctx, **fields)
         if cache is not None:
             cache.put(key, response)
-        return response
+        return _visible_page(response, window)

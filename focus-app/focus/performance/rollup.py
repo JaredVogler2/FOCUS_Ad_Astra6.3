@@ -656,31 +656,39 @@ def job_patterns(rows, *, group="job", outcome="all", limit=50, job_page=1):
 
 def repeat_miss_page(services, scope, level, key, end, shift, page):
     """Resolve membership for the full IE window, which can extend beyond the score period."""
-    from focus.performance.diagnostics import REPEAT_DAYS, repeat_miss_jobs
+    from focus.performance.diagnostics import REPEAT_DAYS, REPEAT_MIN_SHIFTS, repeat_miss_jobs
 
     if type(page) is not int or not 1 <= page <= 1_000_000:
         raise RollupError("INVALID_PAGE")
     first = end - (REPEAT_DAYS - 1) * _DAY if end.toordinal() >= REPEAT_DAYS else Day.min
     s = _select(services, scope, level, key, "custom", None, shift, first, end)
-    rows = () if s.missing else history.jobs(services, first, end, **s.filters())
-    # Both stores stream complete SOI groups. The diagnostic retains at most
-    # the threshold number of distinct team-shifts for one SOI at a time.
     size = 50
     offset = (page - 1) * size
-    candidates = []
-    count = 0
-    evidence = False
-    for soi, group in groupby(rows, lambda r: r.job.soi or r.job.job_id):
-        evidence = True
-        if not repeat_miss_jobs(group, end):
-            continue
-        if offset <= count < offset + size:
-            candidates.append(soi)
-        count += 1
+    result = (
+        ([], None)
+        if s.missing
+        else history.repeat_page(
+            services, first, end, minimum=REPEAT_MIN_SHIFTS, offset=offset, limit=size, **s.filters()
+        )
+    )
+    if result is None:
+        # Fixture history is sorted by SOI. Keep only one group and the requested page.
+        rows = history.jobs(services, first, end, **s.filters())
+        candidates = []
+        count = None
+        for soi, group in groupby(rows, lambda r: r.job.soi or r.job.job_id):
+            if count is None:
+                count = 0
+            if repeat_miss_jobs(group, end):
+                if offset <= count < offset + size:
+                    candidates.append(soi)
+                count += 1
+    else:
+        candidates, count = result
     return {
-        "repeat_miss_jobs": candidates if evidence else None,
-        "repeat_miss_count": count if evidence else None,
-        "repeat_miss_pages": (count + size - 1) // size if evidence else None,
+        "repeat_miss_jobs": candidates if count is not None else None,
+        "repeat_miss_count": count,
+        "repeat_miss_pages": (count + size - 1) // size if count is not None else None,
         "repeat_miss_page": page,
         "repeat_miss_start": first,
         "repeat_miss_end": end,
@@ -706,13 +714,18 @@ def performance_jobs(
     s = _select(services, scope, level, key, period, date, shift, start, end)
     filters = s.filters()
     _validate_page(group, outcome, limit, job_page)
-    # The all-outcome SQL query can return whole-range totals with just the
-    # requested groups. Keep the same canonical fold for their breakdowns.
-    page = None
-    if outcome == "all":
-        page = history.job_page(
-            services, s.start, s.end, group=group, limit=limit, job_page=job_page, **filters
-        )
+    # SQL selects groups and totals. Both stores fold every attempt on the
+    # displayed page with the same canonical breakdown.
+    page = history.job_page(
+        services,
+        s.start,
+        s.end,
+        group=group,
+        limit=limit,
+        job_page=job_page,
+        outcome=outcome,
+        **filters,
+    )
     if page is None:
         data = job_patterns(
             history.jobs(services, s.start, s.end, **filters),
