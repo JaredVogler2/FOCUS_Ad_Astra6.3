@@ -63,6 +63,16 @@ These pairs share underlying schedules. Zero reversals tests an ordering built i
 
 **A policy conflict remains.** In 2 of 108 one-for-one exchanges of equal minutes in the small tests, once other work was missed, an extra job protected more fleet value than a planned job. In the 50-aircraft test, AD and BCF each use 80 minutes. AD has less planned work and lower cost. The economic rule can prefer a substitution, contrary to the existing strict planned-minute preference. The full plan still won every tested context. A supervisor should review such recoveries, never encourage a crew to chase forecast points. No change to [SP-P3 or SP-P10](../../../../docs/reference/15_SCORING_POLICY_DECISION.md) is authorized by this experiment.
 
+## What if the pre-shift assumptions change?
+
+A [sensitivity test](sensitivity.py) moved one external prerequisite 20 minutes later for each aircraft in turn. The study solved 50 × 40 fresh matching problems using the same priced jobs and QA calendar. Every matching met its independently checked lower bound. The original full plan remained cheapest or tied for cheapest in all 50 trials.
+
+The [changes in exact costs](sensitivity.json) tell a different story for incomplete execution. Seven of the 50 single-line changes reversed at least one comparison. Among 38,050 comparisons that had different original costs, 244 reversed, involving 128 distinct pairs. AB remained preferable to ACF in every case. For a more fragile choice, CF originally cost $741.90 less than DF. Holding line 1208 back by one slot made CF cost $24,828.10 more than DF. Line 1208 is outside the six choices.
+
+The optional `reviewed_points` check retains the original value only if it still orders that outcome correctly against every other option for the supplied scenarios. If a reviewer treats **all 50 delays** as plausible simultaneously for review, only six of the 40 outcomes retain their ordering, including the full plan. Each scenario has one delay. This deliberately conservative screen withholds the other 34, even when their order changes against just one alternative. Do not apply every hypothetical delay as a mandatory review. Use actual, timestamped external changes and evidence of avoidable decisions. An unknown or changed option set needs fresh review. The public lab shows the fixed starting scenario only.
+
+Run `python -m evidence.30.points_next.sensitivity` to rebuild the JSON and `python -m pytest -q evidence/30/points_next/test_sensitivity.py` to check every reported reversal and independently repeat line 1208.
+
 ## Limits and production path
 
 - **Slack screens decisions.** In [two reduced six-shift runs](SLACK.md), handoffs with at most 60 minutes of free slack accounted for 93.8% and 89.0% of recorded team-attributed waiting minutes. More than half of total team-attributed waiting minutes matched approved misses. Raw waits, low slack and a high customer rate are insufficient evidence of an avoidable delay. Include protected starts, rare crews and shared resource contention in screening even without a local successor. The [backfill trial](BACKFILL.md) also shows that early segment credit can resemble a miss later.

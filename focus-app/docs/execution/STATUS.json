@@ -6808,6 +6808,7 @@
         "docs/execution/STATUS.json",
         "docs/execution/dashboard/README.md",
         "docs/execution/dashboard/check.py",
+        "docs/execution/dashboard/choice-live.json",
         "docs/execution/dashboard/choice-mobile.png",
         "docs/execution/dashboard/choice.png",
         "docs/execution/dashboard/dated.png",
@@ -7041,6 +7042,8 @@
         "evidence/30/points_next/paired.json",
         "evidence/30/points_next/rescue.json",
         "evidence/30/points_next/rescue.py",
+        "evidence/30/points_next/sensitivity.json",
+        "evidence/30/points_next/sensitivity.py",
         "evidence/30/points_next/slack.json",
         "evidence/30/points_next/slack.py",
         "evidence/30/points_next/slots.json",
@@ -7051,6 +7054,7 @@
         "evidence/30/points_next/test_oracle.py",
         "evidence/30/points_next/test_replay.py",
         "evidence/30/points_next/test_rescue.py",
+        "evidence/30/points_next/test_sensitivity.py",
         "evidence/30/points_next/test_slack.py",
         "evidence/30/points_next/test_slots.py",
         "evidence/30/production/50/admitted.json",
@@ -8489,6 +8493,20 @@
           "observed": "40 combinations at seven widths, 98 general layout checks, no network access.",
           "evidence": "docs/execution/dashboard/hosted-browser.json",
           "pass": true
+        },
+        {
+          "case": "RELEASE-SENSITIVITY",
+          "expected": "Recheck options against changed readiness without altering prior points",
+          "observed": "2000 exact matchings, 244 pair reversals on 128 distinct pairs, all full plans remain cheapest. Six outcomes stable if every scenario is considered.",
+          "evidence": "evidence/30/points_next/sensitivity.json",
+          "pass": true
+        },
+        {
+          "case": "CHOICE-LIVE",
+          "expected": "Reconcile delivered HTML and displayed choices",
+          "observed": "262784 bytes match, 40 choices at seven widths, links between both scoring labs work.",
+          "evidence": "docs/execution/dashboard/choice-live.json",
+          "pass": true
         }
       ],
       "commands": [
@@ -9383,10 +9401,23 @@
         {
           "cmd": "python docs/execution/dashboard/check.py --hosted /tmp/choice-preview41/index.html --screenshots /tmp/choice-shots41",
           "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.30.points_next.sensitivity",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q -p no:cacheprovider evidence/30/points_next docs/execution/dashboard/test_risk_data.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python /tmp/testchoice41.py /tmp/choice-verified41/index.html https://focus-ad-astra.vercel.app/",
+          "exit": 0
         }
       ],
       "evidence": [
         "docs/execution/SCALE_REPORT.md",
+        "docs/execution/dashboard/choice-live.json",
         "docs/execution/dashboard/choice-mobile.png",
         "docs/execution/dashboard/choice.png",
         "docs/execution/dashboard/full.png",
@@ -9479,6 +9510,7 @@
         "evidence/30/points_next/impact.json",
         "evidence/30/points_next/paired.json",
         "evidence/30/points_next/rescue.json",
+        "evidence/30/points_next/sensitivity.json",
         "evidence/30/points_next/slack.json",
         "evidence/30/points_next/slots.json",
         "evidence/30/production/1/",

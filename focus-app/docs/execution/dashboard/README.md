@@ -14,6 +14,8 @@ Open [index.html](index.html) in a browser that permits local HTML and JavaScrip
 
 The preview imports the verified six-job sample. It neither schedules work nor assigns an official grade. The [browser checks](hosted-browser.json) tested all 40 options at seven widths. Thirty in-memory range queries over 15,912 team-shifts took a median 12.85 ms and p95 of 15.4 ms. These exclude network and database latency.
 
+The [live check](choice-live.json) on December 14, 2026 verified that all 262,784 bytes matched the sanitized export from commit `2cacc8f`. Chromium exercised 40 choices at seven widths and switched between both points dialogs. The [uncertainty test](../../../evidence/30/points_next/DECISION.md#what-if-the-pre-shift-assumptions-change) is separate from the fixed example shown on the site.
+
 ## Compare team points
 
 [Open the team points lab](https://focus-ad-astra.vercel.app/#points) or use **Shift results → Team points lab** as Building director or Planning & data. The [offline generator](../../../tools/scoring_lab/points.py) uses the existing scoring functions to calculate nine examples. Each starts with the same four planned jobs. The lab leaves the scores, goals and experience points in the shift archive untouched.

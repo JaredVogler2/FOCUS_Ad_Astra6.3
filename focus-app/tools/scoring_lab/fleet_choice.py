@@ -137,6 +137,31 @@ class Comparison:
         value = (HUNDRED * low + (high - low) * base) / self.ceiling
         return Points(value, base, cost - self.costs[self.plan])
 
+    def reviewed_points(self, done: Choice, *, alternatives, certified: bool) -> Points:
+        """Keep the frozen points unless a reviewed context reverses this choice.
+
+        The reviewer supplies proof of identical feasible options, obligations
+        and higher-priority constraints for each scenario. Never grant the crew
+        a windfall or a loss based on a later forecast.
+        """
+        points = self.points(done)
+        if certified is not True or not isinstance(alternatives, (list, tuple)) or not alternatives:
+            raise Withheld("UNCERTIFIED_REVIEW")
+        for prices in alternatives:
+            if prices.keys() != self.costs.keys() or any(c is None for c in prices.values()):
+                raise Withheld("CHANGED_OPTIONS_OR_COVERAGE")
+            current = {k: _exact(c) for k, c in prices.items()}
+            if min(current.values()) < current[self.plan]:
+                raise Withheld("BETTER_THAN_PLAN")
+            for other, price in current.items():
+                if any(current[other - {key}] < price for key in other):
+                    raise Withheld("INCONSISTENT_SUBSET")
+                # Also withhold if a tie would award the costlier choice equal credit.
+                difference = current[done] - price
+                if difference and difference * (points.exact - self.points(other).exact) >= 0:
+                    raise Withheld("ORDER_CHANGED")
+        return points
+
     def allocate(self, done: Choice) -> dict[str, Fraction]:
         """Exact Shapley explanation over completed bundles only, with a hard size bound."""
         if len(done) > 10:

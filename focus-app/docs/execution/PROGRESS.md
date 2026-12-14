@@ -10,6 +10,10 @@ same day in [`BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md`](BRIEF_ADDENDUM_2026-12-04
 
 Continue in [FOCUS Ad Astra 6.3](https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3) on `main`. The [working goals](GOALS.md), [report index](../reports/README.md) and [repository guide](../../../README.md) summarize the checkpoint. The original specification and application retain their relative paths. This remains an active build.
 
+### Verification under changing assumptions · December 14
+
+Verified the [live export](dashboard/choice-live.json) from `2cacc8f` at seven widths. The [uncertainty experiment](../../evidence/30/points_next/DECISION.md#what-if-the-pre-shift-assumptions-change) repriced 40 combinations after 50 single-line readiness changes. All 50 retained the best plan. Seven changed at least one partial comparison. If all 50 scenarios are included in a conservative review, only six choices remain unaffected in every comparison. Withhold an unstable comparison rather than repricing prior work for a change outside the team's control. Stored scoring remains D-27. The full-volume deadline and wider pilot remain open.
+
 ### Fleet choices and score incentives · December 14
 
 The [single-score experiment](../../evidence/30/points_next/DECISION.md) covers 1,515 small combinations and 40 choices competing for QA across 50 aircraft. No economic ordering reversed in either fixture. Keeping the original scoring intervals removed 58 adverse effects from excusal. A fixed price per job fails when order preferences reverse. The [preview](dashboard/README.md#explore-fleet-points) divides each result into job contributions and passed all 40 choices at seven widths. GitHub reported one policy registry failure on ee1abf3. Routed both keys through the registered readers and confirmed the nine-example export is identical. All 141 targeted policy and grading tests and 153 archive and dashboard tests passed locally.
