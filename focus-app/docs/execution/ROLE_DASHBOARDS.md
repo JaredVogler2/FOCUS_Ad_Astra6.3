@@ -4,6 +4,8 @@
 
 The [connected synthetic workspace](../../evidence/27/REPORT.md) has 24 operational views. The shift dashboard includes frozen goals, score components and independent claim decisions. The IE, Supply Chain and QA screens use scoped data, with team, superintendent and business unit rollups for performance. Position and building attribution, manager hierarchy assignments, liaison and LSCC incident ownership, and longer history checks remain open.
 
+The updated [Performance Over Time view](../../evidence/30/grade_view/README.md) puts one pooled demonstration grade above the details. Managers can expand the calculation, excused-minute causes and ownership. [SQL checks](../../evidence/30/grade_sql/README.md) covered 30 teams and three shifts per day for a quarter. The lead could see only the authorized team. Physical building and position membership still need a verified history.
+
 The [optional team league](../../evidence/28/REPORT.md) adds eight views. Only the synthetic player and that team's lead can see a private card. Corrections link back to earlier weeks and evidence receipts. A missing input can withhold the game entirely. No game awards feed staffing, production priorities or official evaluation.
 
 With the [digital twin](../../evidence/29/REPORT.md), a manager can pin a revision, filter by line, team and shift, and compare the impact of staffing or calendar changes in an isolated scenario. The team lead can inspect the evidence for an action's rank. Explanations expire with the dispatch evidence. Prices require separate access.

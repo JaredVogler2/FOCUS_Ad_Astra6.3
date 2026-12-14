@@ -1,6 +1,8 @@
 """A59 UI parity using stored synthetic evaluations and both live HTTP surfaces."""
 
+from contextlib import contextmanager
 from dataclasses import replace
+from datetime import timedelta
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
@@ -61,3 +63,49 @@ def test_pooled_score_matches_shift_and_rollup(page, pooled_host):
         metrics.extend(rollup.locator("[data-metric]").all_text_contents())
         assert previous is None or metrics == previous
         previous = metrics
+
+
+def test_period_grade_keeps_approved_dates_and_unknown_coverage(page, svc):
+    """An inclusive custom range pools the actual shift owners and exact minutes."""
+
+    _save(svc, "PROD-A", b=400, done=200, note="SPLIT")
+    _save(svc, "PROD-B", day=DAY + timedelta(days=5), b=100, done=100)
+    _save(svc, "PROD-A", day=DAY + timedelta(days=6), gap=True)
+    _save(svc, "PROD-B", day=DAY + timedelta(days=7), b=0, done=0)
+
+    web = replace(svc, settings=replace(svc.settings, role="web"))
+    with contextmanager(_serve)(create_app(services=web)) as url:
+        assert (
+            page.request.post(
+                url + "/auth/demo-login", form={"persona": "manager"}, max_redirects=0
+            ).status
+            == 303
+        )
+        prefix = url + "/dashboard#rollups?level=superintendent&node=SOUTH&period=custom&by=shift&"
+        page.goto(prefix + "from=2026-10-26&to=2026-10-31")
+        view = _loaded(page, "rollups")
+        result = view.get_by_test_id("period-result")
+        expect(result).to_contain_text("Superintendent · SOUTH")
+        expect(result).to_contain_text("2026-10-26 – 2026-10-31")
+        expect(result).to_contain_text("2 team-shifts · 0 unscored")
+        expect(result.locator(".period-value")).to_have_text("60.0")
+        expect(view.locator(".period-grade:visible")).to_have_count(1)
+        expect(view.locator(".score-cell:visible")).to_have_count(0)
+        view.get_by_text("Excused minutes and shift ownership", exact=True).click()
+        expect(view.get_by_test_id("shift-ownership")).to_contain_text("SPLIT")
+        expect(view.get_by_test_id("shift-ownership")).to_contain_text("PROD-A")
+        expect(view.get_by_text("Attribution unavailable.")).to_have_count(2)
+        view.get_by_label("To", exact=True).fill("2026-11-01")
+        # A draft date cannot relabel the loaded result.
+        expect(result).to_contain_text("2026-10-26 – 2026-10-31")
+        view.get_by_role("button", name="Apply").click()
+        expect(result).to_contain_text("No score — unknown")
+        expect(result).to_contain_text("1 unscored")
+        expect(view.locator(".period-grade,.period-value")).to_have_count(0)
+        expect(view.get_by_test_id("partial")).to_be_hidden()
+        view.get_by_text("Review the partial result", exact=True).click()
+        expect(view.get_by_test_id("partial")).to_contain_text("Partial score · 60.0")
+        page.goto(prefix + "from=2026-11-02&to=2026-11-02")
+        expect(result).to_contain_text("No score — neutral")
+        expect(view.locator(".period-grade,.period-value")).to_have_count(0)
+        expect(view.get_by_test_id("partial")).to_have_count(0)

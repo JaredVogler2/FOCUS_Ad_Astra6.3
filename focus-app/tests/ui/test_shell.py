@@ -511,10 +511,14 @@ def test_performance_drilldown(page, evaluated):
     page.goto(evaluated + "/dashboard#rollups")
     group = _loaded(page, "rollups")
     assert len(group.get_attribute("data-revision-stamp")) == 24
+    expect(group.get_by_test_id("partial")).to_be_hidden()
     expect(group.get_by_test_id("partial")).to_contain_text("Partial score · 40.0")
+    expect(group.locator(".period-value, .period-grade")).to_have_count(0)
     expect(group.get_by_test_id("period-result")).to_contain_text("No score")
     expect(group.get_by_test_id("period-result")).to_contain_text("1 unscored")
     teams = group.get_by_test_id("performance-teams")
+    expect(teams).to_be_hidden()
+    group.get_by_text("Compare teams and periods", exact=True).click()
     expect(teams.locator("tbody tr")).to_have_count(3)
     expect(teams.locator("meter")).to_have_count(2)
     expect(group.get_by_test_id("performance-groups")).to_be_visible()
@@ -522,6 +526,13 @@ def test_performance_drilldown(page, evaluated):
     expect(group.get_by_test_id("period-result")).to_contain_text("Demonstration score · 49.0")
     expect(group.get_by_test_id("partial")).to_have_count(0)
     expect(group.get_by_test_id("period-result")).to_contain_text("Grade F")
+    expect(group.locator("[data-metric=expected]")).to_have_text("490 min")
+    expect(group.locator("[data-metric=open]")).to_have_text("0 min")
+    group.get_by_text("Excused minutes and shift ownership", exact=True).click()
+    expect(group.get_by_test_id("excused-cause")).to_contain_text("Late part")
+    expect(group.get_by_test_id("excused-causing_team")).to_contain_text("Unattributed")
+    for key in ("excused-cause", "excused-causing_team"):
+        expect(group.get_by_test_id(key).locator("td[data-field=amount]")).to_have_text("240 min")
     for metric, amount in {"planned": 730, "done": 240, "missed": 250, "excused": 240}.items():
         expect(group.locator(f"[data-metric='{metric}']")).to_have_text(f"{amount} min")
     expect(group.get_by_test_id("performance-jobs").locator("tbody tr")).to_have_count(5)
@@ -548,6 +559,8 @@ def test_performance_drilldown(page, evaluated):
     expect(group.get_by_test_id("performance-jobs").locator("tbody tr")).to_have_count(1)
     expect(group.get_by_test_id("performance-jobs")).to_contain_text("Late part")
     expect(group.get_by_test_id("period-result")).to_contain_text("49.0")
+    expect(group.locator("[data-metric=expected]")).to_have_text("490 min")
+    expect(group.locator("[data-metric=missed]")).to_have_text("0 min")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
 
@@ -568,8 +581,20 @@ def test_lead_performance_mobile(page, evaluated):
     denied = _loaded(page, "rollups")
     expect(denied.get_by_role("alert")).to_contain_text("OUT_OF_SCOPE")
     expect(denied.locator("[data-metric]")).to_have_count(0)
+    expect(denied.locator(".period-card")).to_have_count(0)
     expect(denied.get_by_label("Scope", exact=True)).not_to_contain_text("PROD-B")
     page.goto(evaluated + "/dashboard#rollups?level=team&period=day&date=2026-10-27")
     empty = _loaded(page, "rollups")
     expect(empty.locator("[data-state='empty']")).to_contain_text("No matching records")
     expect(empty.locator("[data-metric]")).to_have_count(0)
+
+
+def test_open_shift_has_no_period_grade(page, publication):
+    """No evaluated rows at shift start. The frozen goal alone cannot supply a grade."""
+    url, _ = publication
+    _login(page, url)
+    page.goto(url + "/dashboard#rollups?level=team&node=PROD-A&period=shift&date=2026-10-26&shift=1")
+    view = _loaded(page, "rollups")
+    expect(view.locator("[data-state='empty']")).to_contain_text("open for credit remain pending")
+    expect(view.get_by_test_id("period-result")).to_have_count(0)
+    expect(view.locator("[data-metric], .period-grade, .period-value")).to_have_count(0)

@@ -30,6 +30,8 @@ The full pass uses work proportional to facts plus teams. The refresh uses work 
 
 ## Testing economic order with only three prices
 
+[Rebooking affected inspection slots](REBOOK.md) matched all 145 independently priced outcomes while fixed slot prices reversed 352 comparisons. This is a reduced matching problem. The test illustrates why fixed job values alone cannot measure fleet impact.
+
 The [alternative calculation](../../../tools/scoring_lab/three_prices.py) uses a frozen goal, one observed outcome and the same work window left idle. Only the six decisions under review change. The remaining 44 lines and all shared reservations stay in scope. The archived [proof](three_prices.py) makes three exact inspection assignments on 50 aircraft, taking 59.5 milliseconds in one observation including scoring. This tests shared QA with fixed backups. It does not time three full FOCUS schedules or assume those prices exist at publication.
 
 Let P, A and I be the exact fleet penalties for the plan, the observed outcome and idle, respectively, counted in integer units of the smallest common money increment. In this fixture that increment is 1/15,840 cent, determined from daily rate denominators and 1,440 minutes. Let E be the reviewed execution score between 0 and 100.

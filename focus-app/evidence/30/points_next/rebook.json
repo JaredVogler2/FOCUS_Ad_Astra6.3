@@ -1,0 +1,61 @@
+{
+  "adopted": false,
+  "checks": 145,
+  "counts": {
+    "bound_reversals": 352,
+    "unequal": 10083
+  },
+  "idle": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "max_changed_other_lines": 10,
+  "median_ns": {
+    "fresh": 11390085,
+    "repair": 1504625
+  },
+  "plan": [
+    20,
+    40,
+    30,
+    0,
+    0,
+    10
+  ],
+  "synthetic": true,
+  "tight_bounds": 10,
+  "units_per_cent": 15840,
+  "worst": {
+    "cheaper": [
+      0,
+      20,
+      30,
+      30,
+      15,
+      0
+    ],
+    "costlier": [
+      0,
+      40,
+      10,
+      30,
+      15,
+      0
+    ],
+    "loss": 9932777470,
+    "prices": [
+      [
+        925139491105,
+        925139491105
+      ],
+      [
+        935072268575,
+        924249495285
+      ]
+    ]
+  }
+}

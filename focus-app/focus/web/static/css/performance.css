@@ -97,3 +97,47 @@
 .shift-explanation code { display: block; overflow-wrap: anywhere; }
 .shift-explanation > .work-table, .shift-explanation > details { margin-top: 10px; }
 .shift-explanation > :is(.work-table, details) { color: var(--text); }
+
+/* The applied scope travels with the grade, even while editing the filters. */
+.period-overview, .period-verdict {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  overflow-wrap: anywhere;
+}
+.period-overview {
+  background: var(--nav-bg);
+  color: white;
+  justify-content: space-between;
+  padding: 18px var(--card-pad);
+}
+.period-scope p { font-size: 13px; margin-top: 3px; color: var(--nav-ink); }
+.period-verdict { font-size: 16px; font-weight: 600; }
+.period-value { font-size: 36px; line-height: 1.2; letter-spacing: -.04em; }
+.period-grade {
+  background: var(--info-bg);
+  padding: 5px 10px;
+  border-radius: 7px;
+  color: var(--nav-bg);
+  font-size: 15px;
+}
+.period-note { font-size: 13px; padding: 0 var(--card-pad) 14px; overflow-wrap: anywhere; }
+.period-card > .period-note { background: var(--info-bg); padding-block: 10px; color: #29496a; }
+.period-card .shift-diagnostics h3 { margin: 0 var(--card-pad) 10px; }
+.period-card .shift-diagnostics { margin-bottom: 12px; }
+.period-card .work-table td { overflow-wrap: anywhere; }
+.period-comparisons > .work-card { box-shadow: none; border: none; border-radius: 0; border-top: 1px solid var(--border); }
+.period-comparisons { overflow: hidden; }
+@media (max-width: 760px) {
+  .period-overview { padding-block: 14px; }
+  .period-verdict { font-size: 14px; gap: 7px; }
+  .period-value { font-size: 27px; }
+  .period-grade { font-size: 13px; padding: 4px 7px; }
+}
+
+[data-view="rollups"] .range-filters .filter:first-child { flex: 2 1 135px; }
+[data-view="rollups"] .range-filters select { text-overflow: ellipsis; }
+@media (max-width: 760px) {
+  [data-view="rollups"] .range-filters .button { grid-column: 1 / -1; }
+}

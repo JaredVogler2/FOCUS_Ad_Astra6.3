@@ -4,7 +4,7 @@ import {
   TEXT, badge, button, el, failure, fmtMinutes, fmtNumber, fmtRational,
   label, present, stateCard
 } from "./common.js?v=1";
-import {metrics, panel, table} from "./widgets.js?v=1";
+import {detail, metrics, panel, table} from "./widgets.js?v=1";
 
 const periods = [
   ["shift", "Shift"], ["day", "Day"], ["week", "Week"], ["rolling30", "Last 30 days"],
@@ -24,7 +24,7 @@ function filters(params, context, singleShift) {
   const activeShift = context.data.shift?.current_shift_id?.match(/:S([123])$/)?.[1];
   const shift = params.get("shift") || (period === "shift" ? choices.default_shift || activeShift : null);
   if (node) result.set("node", node);
-  if (shift) result.set("shift", shift);
+  if (shift) result.set("shift", String(shift).replace(/^S([123])$/, "$1"));
   if (period !== "custom" && date) result.set("date", date);
   if (period === "custom") {
     for (const key of ["from", "to"]) {
@@ -67,6 +67,8 @@ function periodForm(context, selection, data, by, outcome) {
   if (data.level === "superintendent" && data.node) groups.add(data.node);
   for (const item of groups) add("superintendent", item, "Superintendent · " + (item === "UNASSIGNED" ? "Unassigned" : item));
   for (const item of teams) add("team", item, "Team · " + item);
+  owner.title = owner.selectedOptions[0]?.textContent ?? "";
+  owner.addEventListener("change", () => { owner.title = owner.selectedOptions[0].textContent; });
   field(form, "Scope", owner);
   const span = el("select");
   for (const [key, name] of periods) span.add(new Option(name, key));
@@ -169,25 +171,95 @@ function compareRows(rows, name, category, renderName) {
   });
 }
 
-function resultCard(data) {
+function disclosure(title, children) {
+  const node = detail(title, children);
+  node.className = "shift-disclosure";
+  return node;
+}
+
+function attribution(data) {
+  const facts = data.diagnostics?.executability;
+  const contents = [el("p", "period-note",
+    "Both tables describe the same excused minutes. Count each minute once. See individual jobs below for other recorded causes.")];
+  const lists = el("div", "shift-diagnostics");
+  for (const [field, heading] of [["cause", "By cause"], ["causing_team", "By originating team"]]) {
+    const values = facts?.["loss_by_" + field];
+    const rows = Object.entries(values || {});
+    const box = el("div");
+    box.append(el("h3", null, heading));
+    if (rows.length) {
+      box.append(table("excused-" + field, "Excused minutes " + heading.toLowerCase(), [
+        ["source", field === "cause" ? "Cause" : "Team"], ["amount", "Excused"]
+      ], rows, ([name, value]) => ({
+        source: field === "cause" || ["OUT_OF_SCOPE", "UNATTRIBUTED"].includes(name) ? label(name) : name,
+        amount: value?.exact != null ? value.exact + " min" : TEXT.unknown
+      })));
+    } else {
+      box.append(el("p", "no-data", values ? "No excused minutes recorded." : "Attribution unavailable."));
+    }
+    lists.append(box);
+  }
+  contents.push(lists, el("p", "period-note", "Team ownership follows the start of each shift, including overnight shifts."));
+  if (data.attribution_notes?.length) {
+    contents.push(table("shift-ownership", "Shift ownership notes", [
+      ["team", "Team"], ["owner", "Superintendent"], ["note", "Ownership note"], ["count", "Team-shifts"]
+    ], data.attribution_notes, item => ({
+      team: item.team, owner: item.superintendent === "UNASSIGNED" ? "Unassigned" : item.superintendent,
+      note: item.note === "NO_SUPERINTENDENT" ? "No superintendent recorded" : item.note, count: fmtNumber(item.team_shifts)
+    })));
+  }
+  return disclosure("Excused minutes and shift ownership", contents);
+}
+
+function resultCard(data, selection, ready) {
   const summary = data.official;
-  const c = summary.components;
+  const c = summary.components || {};
   const partial = data.partial;
-  const title = summary.status === "neutral" ? "No score — neutral (no plan or all excused)" :
-    summary.status === "unknown" ? "No score — unknown" :
-      label(summary.status) + " score · " + summary.score;
-  const {card, top} = panel(title,
-    [days(data.period), fmtNumber(data.team_shifts) + (data.team_shifts === 1 ? " team-shift" : " team-shifts"),
-     fmtNumber(data.unscored) + " unscored"].join(" · "));
+  // One authorized period result. Neither a filtered job page nor a subset
+  // of graded shifts can stand in for the pooled result.
+  const graded = ready && data.unscored === 0 && !partial && summary.score != null &&
+    ["official", "demonstration"].includes(summary.status);
+  const card = el("section", "surface work-card period-card");
+  const top = el("div", "period-overview");
   top.dataset.testid = "period-result";
-  if (summary.grade) top.append(el("span", "status-badge", "Grade " + summary.grade));
+  const identity = el("div", "period-scope");
+  const scope = [label(data.level), data.node === "UNASSIGNED" ? "Unassigned" : data.node].filter(Boolean);
+  const shift = selection.get("shift");
+  identity.append(el("h2", null, scope.join(" · ")),
+    el("p", null, days(data.period) + " · " + (shift ? "Shift " + shift : "All shifts")),
+    el("p", null, fmtNumber(data.team_shifts) + (data.team_shifts === 1 ? " team-shift" : " team-shifts") +
+      " · " + fmtNumber(data.unscored) + " unscored"));
+  const result = el("div", "period-verdict");
+  if (graded) {
+    result.append(el("span", null, label(summary.status) + " score · "),
+      el("strong", "period-value", summary.score));
+    if (summary.grade) result.append(el("span", "period-grade", "Grade " + summary.grade));
+  } else {
+    const title = summary.status === "neutral" ? "No score — neutral (no plan or all excused)" :
+      ["open", "pending"].includes(summary.status) ? "No score — pending" : "No score — unknown";
+    result.append(el("strong", null, title));
+    if (summary.status === "neutral" && summary.reasons?.length) {
+      identity.append(el("p", null, summary.reasons.map(label).join(" · ")));
+    }
+  }
+  top.append(identity, result);
+  const note = el("p", "period-note",
+    "FOCUS pools work across evaluated team-shifts. Open shifts stay pending. Job filters only change the records below.");
+  const totals = metrics([
+    ["planned", "Planned", fmtMinutes(c.b), "Includes approved additions", "plan"],
+    ["excused", "Excused", fmtMinutes(c.e), "Removed from the goal", "shield"],
+    ["expected", "Expected", fmtMinutes(c.d), "After relief", "target"],
+    ["done", "Verified on plan", fmtMinutes(c.cp), "Credited person-minutes", "ok", "positive"]
+  ]);
+  totals.classList.remove("surface");
+  card.append(top, note, totals);
   if (partial) {
-    const note = el("div", "partial-result");
-    note.dataset.testid = "partial";
-    note.append(el("strong", null, "Partial score · " + (partial.score ?? TEXT.unknown)),
-      el("span", null, fmtNumber(partial.scored) + " scored team-shifts · " + fmtNumber(partial.missing) +
-        " missing. Excluded from the full result."));
-    card.append(note);
+    const subset = el("div", "partial-result");
+    subset.dataset.testid = "partial";
+    subset.append(el("strong", null, "Partial score · " + (partial.score ?? TEXT.unknown)),
+      el("span", null, fmtNumber(partial.scored) + " team-shifts included · " + fmtNumber(partial.missing) +
+        " unscored. This subset cannot supply the full grade."));
+    card.append(disclosure("Review the partial result", [subset]));
   }
   const items = el("dl", "components");
   const fields = [
@@ -207,7 +279,8 @@ function resultCard(data) {
     pair.append(el("dt", null, name), amount);
     items.append(pair);
   }
-  card.append(items);
+  const trace = el("p", "period-note", "FOCUS applies the grading policy once to the combined minutes. The values below are rounded for display.");
+  card.append(disclosure("Grading inputs and calculation", [trace, items]), attribution(data));
   return card;
 }
 
@@ -227,8 +300,17 @@ function jobRows(report, selection, by, outcome) {
     location.hash = "rollups?" + next;
   });
   top.append(pick);
+  const scope = outcome === "all" ? "All jobs" : "Matching jobs only";
+  const observed = el("p", "period-note", scope + " · Missed ");
+  const missed = el("strong", null, fmtMinutes(totals.missed));
+  missed.dataset.metric = "missed";
+  const open = el("strong", null, fmtMinutes(totals.open));
+  open.dataset.metric = "open";
+  observed.append(missed, " · Open ", open, " · Missed minutes exclude excused work. A job can have several causes.");
+  card.append(observed);
   if (!jobs.length) {
-    card.append(el("p", "no-data", "No job records match this selection."));
+    card.append(el("p", "no-data", totals.groups == null ?
+      "Job coverage is incomplete." : "No job records match this selection."));
     return card;
   }
   card.append(table("performance-jobs", "Job outcomes in standard person-minutes", [
@@ -309,24 +391,17 @@ export async function render(host, params, api) {
     host.append(stateCard(report.status, report.reasons));
   }
   if (data.team_shifts === 0) {
-    host.append(stateCard("empty", [{message: "No evaluated team-shifts for " + days(data.period) + "."}]));
+    host.append(stateCard("empty", [{message: "No evaluated team-shifts for " + days(data.period) +
+      ". Shifts still open for credit remain pending."}]));
     return;
   }
-  const totals = report.data.totals;
-  const components = data.official.components;
-  host.append(metrics([
-    ["planned", "Planned", fmtMinutes(components.b), "Includes approved additions", "plan"],
-    ["done", "Verified on plan", fmtMinutes(components.cp), "Credited person-minutes", "ok", "positive"],
-    ["excused", "Excused", fmtMinutes(components.e), "Reviewed relief", "shield"],
-    ["missed", outcome === "all" ? "Missed" : "Missed in selection", fmtMinutes(totals.missed),
-      outcome === "all" ? "Excludes excused work" : "Filtered jobs only", "hold", "caution"]
-  ]));
-  host.append(resultCard(data));
+  host.append(resultCard(data, selection, summary.status === "ready" && report.status === "ready"));
+  const comparisons = [];
   if (data.level === "business_unit" && data.children?.length) {
     const owners = panel("Superintendents", "Based on ownership at the time of each shift");
     owners.card.append(compareRows(data.children, "performance-groups", "Superintendent", row =>
       link(selection, by, outcome, row)));
-    host.append(owners.card);
+    comparisons.push(owners.card);
   }
   if (data.spread) {
     const spread = data.spread;
@@ -346,13 +421,18 @@ export async function render(host, params, api) {
         excused: fmtMinutes(team.components.e), score: scoreBar(team.score), status: badge(team.status)
       })));
     }
-    host.append(card);
+    comparisons.push(card);
   }
   if (data.series?.length) {
     const split = panel("Breakdown", label(by) + " · Production dates");
     split.card.append(compareRows(data.series, "performance-series", "Period", row =>
       [days(row.period), row.shift && "Shift " + row.shift].filter(Boolean).join(" · ")));
-    host.append(split.card);
+    comparisons.push(split.card);
+  }
+  if (comparisons.length) {
+    const group = disclosure(data.spread ? "Compare teams and periods" : "Compare periods", comparisons);
+    group.classList.add("surface", "period-comparisons");
+    host.append(group);
   }
   host.append(jobRows(report.data, selection, by, outcome));
 }

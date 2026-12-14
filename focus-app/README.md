@@ -6,7 +6,9 @@ FOCUS is being built to plan all open aircraft work across shared resources befo
 
 **All 214,697 released jobs received a conditional placement** when each shortage had a synthetic eTRAC date. The executable plan kept 144,554 holds. Both independent final checks passed. The full-volume file trial took 86 minutes 40 seconds including setup. Three SQL trials on that cut and [another with 204,675 jobs at CS722](evidence/30/board_next/README.md#full-cs722-deadline) missed the 15-minute target in input preparation. The latter also filled the shared disk. The dashboard uses synthetic summaries, with no live workplace data.
 
-[One larger SQL run](evidence/30/denser_sql/README.md) forecast all 11,588 released jobs. The lead saw the verified board at 273.147 s and the manager saw both plans at 446.470 s. Both purposes matched the earlier file decisions. This is a reduced synthetic test.
+[Two 50-aircraft SQL runs](evidence/30/repeat_sql/README.md) reached the manager in **9 min 23 s** from a fresh server and **7 min 31 s** on a repeat with an interrupted signer. Each forecast placed all 11,588 released jobs. The executable plans held 3,203 jobs. The reduced volume is 5.66% of the full CS722 cut. [An earlier single run](evidence/30/denser_sql/README.md) took 7 min 26 s.
+
+[One management grade](evidence/30/grade_view/README.md) pools the selected team's or group's verified work before applying the demonstration policy. [A quarter of SQL history](evidence/30/grade_sql/README.md) across 30 teams and 8,280 team-shifts returned the grade in 3.783 s on the first request and 41 ms on a typical cached repeat. No fleet solve was needed.
 
 [One score at fleet scale](evidence/30/points_next/SCALE.md) explains how to evaluate a frozen plan separately from scheduling. At 375,000 synthetic facts, the median full pass took 2.108 s and 3,713 revised facts took 0.171 s. [Explore 145 work choices](evidence/30/points_next/checkpoints.html) or [review how partial credit works](evidence/30/points_next/CHECKPOINTS.md).
 
@@ -309,6 +311,14 @@ The [GitLab file](.gitlab-ci.yml) runs verification jobs only. An optional `sql_
 ## Technical optimization and performance
 
 See the [application-wide comparison](../README.md#technical-optimization-and-performance) for elapsed time, CPU, encoded size, peak memory and the checks that protected scheduling and grading decisions. The engineering target is **900 seconds** from the earlier of first pull or cutoff until an authorized user sees the accepted plan. One run starts 20 minutes before each shift. Counting only the scheduler would omit the largest measured costs on the released-work fixture.
+
+### One pre-shift cycle and one performance grade
+
+Freeze the accepted plan and team obligations for each shift. During the shift, capture verified outcomes, legitimate substitutions, holds and reviewed relief. For a date range, use current evaluation revisions and pool the underlying standard minutes before applying the existing 80% attainment and 20% adherence demonstration policy with the sequence deduction. A single score appears for the applied scope. Missing required evidence withholds the result. [See the dashboard](evidence/30/grade_view/team-1280.png) and [SQL measurements](evidence/30/grade_sql/README.md). Historical reads require no new schedule. The changed-fact timing below is an in-memory prototype.
+
+[In two 11,588-job runs](evidence/30/repeat_sql/README.md), scheduling workers took 116.521 s and 72.884 s. Staging with readback took 146.326 s and 116.617 s. The lead saw checked actions in 343.620 s and 274.821 s. Both forecasts matched the same independent calculation of $6,774,996.32 across 28 late lines. Ten lines use a same-model mean. [Economic redispatch](evidence/30/feasible_next/README.md) reduced the conditional forecast penalty by $115,937.58 compared with the first feasible pass. No proof of global optimality is required for the execution score.
+
+[Rebooking changed inspections](evidence/30/points_next/REBOOK.md) matched all 145 exact alternatives in a reduced shared-QA study. Fixed slot prices alone reversed 352 comparisons. Keep economic attribution in the lab. [Reusing staging inputs](evidence/30/stager_next/README.md) reduced a second file load to 12.954 ms in a six-aircraft trial. Full SQL and memory effects are unmeasured.
 
 ### Recent controlled checks
 

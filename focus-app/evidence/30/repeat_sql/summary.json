@@ -1,0 +1,125 @@
+{
+  "cycles": [
+    {
+      "cycle_ms": 563091,
+      "lead_s": "343.619906",
+      "manager_s": "562.861402",
+      "plans": {
+        "EXECUTABLE": {
+          "assignments": 10763,
+          "late": 0,
+          "late_minutes": 0,
+          "named_people": 814,
+          "named_seats": 14200,
+          "placed": 8385,
+          "priced_subset_cents": {
+            "den": 1,
+            "num": 0
+          },
+          "priced_subset_usd": "0.00",
+          "unknown_finish": 40,
+          "virtual_seats": 0
+        },
+        "FORECAST": {
+          "assignments": 14770,
+          "late": 28,
+          "late_minutes": 142112,
+          "named_people": 824,
+          "named_seats": 19249,
+          "placed": 11588,
+          "priced_subset_cents": {
+            "den": 3168,
+            "num": 2146318832759
+          },
+          "priced_subset_usd": "6774996.32",
+          "unknown_finish": 0,
+          "virtual_seats": 0
+        }
+      },
+      "recovery": false,
+      "replay_ms": null,
+      "search_flags": {
+        "executable": [
+          "FIRST_PASS_OVER_BUDGET"
+        ],
+        "forecast": [
+          "FIRST_PASS_OVER_BUDGET"
+        ]
+      },
+      "step_overruns": [],
+      "warnings": [
+        "ACQUISITION_CLOCK_MISMATCH"
+      ],
+      "worker_peaks_mib": {
+        "retention": 57,
+        "scheduler": 907,
+        "signer": 370,
+        "source": 1345,
+        "stager": 1258,
+        "web": 65
+      }
+    },
+    {
+      "cycle_ms": 460738,
+      "lead_s": "274.82062",
+      "manager_s": "450.574673",
+      "plans": {
+        "EXECUTABLE": {
+          "assignments": 10763,
+          "late": 0,
+          "late_minutes": 0,
+          "named_people": 814,
+          "named_seats": 14200,
+          "placed": 8385,
+          "priced_subset_cents": {
+            "den": 1,
+            "num": 0
+          },
+          "priced_subset_usd": "0.00",
+          "unknown_finish": 40,
+          "virtual_seats": 0
+        },
+        "FORECAST": {
+          "assignments": 14770,
+          "late": 28,
+          "late_minutes": 142112,
+          "named_people": 824,
+          "named_seats": 19249,
+          "placed": 11588,
+          "priced_subset_cents": {
+            "den": 3168,
+            "num": 2146318832759
+          },
+          "priced_subset_usd": "6774996.32",
+          "unknown_finish": 0,
+          "virtual_seats": 0
+        }
+      },
+      "recovery": true,
+      "replay_ms": 9917,
+      "search_flags": {
+        "executable": [
+          "FIRST_PASS_OVER_BUDGET"
+        ],
+        "forecast": [
+          "FIRST_PASS_OVER_BUDGET"
+        ]
+      },
+      "step_overruns": [],
+      "warnings": [
+        "ACQUISITION_CLOCK_MISMATCH"
+      ],
+      "worker_peaks_mib": {
+        "retention": 57,
+        "scheduler": 911,
+        "signer": 371,
+        "source": 1345,
+        "stager": 1258,
+        "web": 65
+      }
+    }
+  ],
+  "distinct_proofs": 16,
+  "fixture": true,
+  "model_mean_lines": 10
+}

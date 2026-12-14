@@ -6955,6 +6955,12 @@
         "evidence/30/exact2/compare.py",
         "evidence/30/exact3/compare.py",
         "evidence/30/exact3/results.json",
+        "evidence/30/feasible_next/README.md",
+        "evidence/30/feasible_next/compare.py",
+        "evidence/30/feasible_next/repeat.json",
+        "evidence/30/feasible_next/repeat.py",
+        "evidence/30/feasible_next/results.json",
+        "evidence/30/feasible_next/test_feasible.py",
         "evidence/30/fixture_decode/README.md",
         "evidence/30/fixture_decode/compare.py",
         "evidence/30/fixture_decode/results.json",
@@ -6972,6 +6978,17 @@
         "evidence/30/free_geometry/README.md",
         "evidence/30/free_geometry/compare.py",
         "evidence/30/free_geometry/results.json",
+        "evidence/30/grade_sql/README.md",
+        "evidence/30/grade_sql/compare.py",
+        "evidence/30/grade_sql/receipt.json",
+        "evidence/30/grade_sql/run.sh",
+        "evidence/30/grade_sql/test_quarter.py",
+        "evidence/30/grade_view/README.md",
+        "evidence/30/grade_view/browser.json",
+        "evidence/30/grade_view/capture.py",
+        "evidence/30/grade_view/team-1280.png",
+        "evidence/30/grade_view/team-390.png",
+        "evidence/30/grade_view/withheld-1280.png",
         "evidence/30/graph/compare.py",
         "evidence/30/graph/results.json",
         "evidence/30/gzip/README.md",
@@ -7072,6 +7089,7 @@
         "evidence/30/points_next/LOAN.md",
         "evidence/30/points_next/PERIOD.md",
         "evidence/30/points_next/README.md",
+        "evidence/30/points_next/REBOOK.md",
         "evidence/30/points_next/RECURRING.md",
         "evidence/30/points_next/RESCUE.md",
         "evidence/30/points_next/SCALE.md",
@@ -7120,6 +7138,8 @@
         "evidence/30/points_next/period_study.py",
         "evidence/30/points_next/period_view.py",
         "evidence/30/points_next/preview.py",
+        "evidence/30/points_next/rebook.json",
+        "evidence/30/points_next/rebook.py",
         "evidence/30/points_next/recurring.json",
         "evidence/30/points_next/recurring.py",
         "evidence/30/points_next/rescue.json",
@@ -7143,6 +7163,7 @@
         "evidence/30/points_next/test_loan.py",
         "evidence/30/points_next/test_oracle.py",
         "evidence/30/points_next/test_period.py",
+        "evidence/30/points_next/test_rebook.py",
         "evidence/30/points_next/test_recurring.py",
         "evidence/30/points_next/test_replay.py",
         "evidence/30/points_next/test_rescue.py",
@@ -7187,6 +7208,14 @@
         "evidence/30/recovery_next/off.json",
         "evidence/30/recovery_next/on.json",
         "evidence/30/recovery_next/test_recovery.py",
+        "evidence/30/repeat_sql/README.md",
+        "evidence/30/repeat_sql/audit.py",
+        "evidence/30/repeat_sql/compare.py",
+        "evidence/30/repeat_sql/receipt-0.json",
+        "evidence/30/repeat_sql/receipt-1.json",
+        "evidence/30/repeat_sql/run.sh",
+        "evidence/30/repeat_sql/summary.json",
+        "evidence/30/repeat_sql/test_repeat.py",
         "evidence/30/restore/README.md",
         "evidence/30/restore/compare.py",
         "evidence/30/restore/fleet.json",
@@ -7253,6 +7282,10 @@
         "evidence/30/solver_next/compare.py",
         "evidence/30/solver_next/results.json",
         "evidence/30/solver_next/test_solver_receipt.py",
+        "evidence/30/stager_next/README.md",
+        "evidence/30/stager_next/compare.py",
+        "evidence/30/stager_next/receipt.json",
+        "evidence/30/stager_next/test_stager.py",
         "evidence/30/staggered/1/native.json",
         "evidence/30/staggered/1/native.md",
         "evidence/30/staggered/1/python.json",
@@ -7438,6 +7471,7 @@
         "focus/web/routes.py",
         "focus/web/serializers.py",
         "focus/web/sim_api.py",
+        "focus/web/static/css/performance.css",
         "focus/web/static/css/simulation.css",
         "focus/web/static/js/simulation.js",
         "focus/web/static/js/views/economics.js",
@@ -7445,6 +7479,7 @@
         "focus/web/static/js/views/management.js",
         "focus/web/static/js/views/objective.js",
         "focus/web/static/js/views/project.js",
+        "focus/web/static/js/views/rollups.js",
         "focus/web/templates/landing.html",
         "focus/web/templates/simulation.html",
         "native/Cargo.lock",
@@ -7526,6 +7561,8 @@
         "tests/sql/test_binary_snapshot.py",
         "tests/ui/test_early_team_board.py",
         "tests/ui/test_management_views.py",
+        "tests/ui/test_pooled.py",
+        "tests/ui/test_shell.py",
         "tests/ui/test_simulation.py",
         "tests/unit/test_admission_evidence.py",
         "tests/unit/test_admission_readback.py",
@@ -8857,6 +8894,48 @@
           "observed": "One fresh run. 273.147 s to lead, 446.470 s to manager. 3,203 holds, 50 conditional finishes. Both file decisions matched, 93 frozen goals, 3,185 units. Both first passes exceeded 15 s pacing shares.",
           "evidence": "evidence/30/denser_sql/receipt.json",
           "pass": true
+        },
+        {
+          "case": "Signed manager grade",
+          "expected": "One pooled result for authorized scope with relief, evidence and unknown coverage.",
+          "observed": "14 browser tests and 16 layout checks passed. Verified 49.0 after a late part, pooled 60.0 and withheld incomplete coverage.",
+          "evidence": "evidence/30/grade_view/browser.json",
+          "pass": true
+        },
+        {
+          "case": "Quarterly SQL reads",
+          "expected": "Compare grade and jobs using authorized current revisions and pooled minutes.",
+          "observed": "8,280 team-shifts. First business-unit grade 3.783 s and repeat median 41.22 ms. Correction 75.1 to 71.7. Both adjacent-team routes denied.",
+          "evidence": "evidence/30/grade_sql/receipt.json",
+          "pass": true
+        },
+        {
+          "case": "Repeated CS722 publication with recovery",
+          "expected": "50 lines and 11,588 jobs through both boards under 900 s, with recovery and independent readback.",
+          "observed": "562.861 s fresh and 450.575 s with interruption. Replay 9.917 s. 16 independent proofs, zero violations and zero required skips, 40 unknown executable finishes. Each forecast priced 142,112 late minutes across 28 aircraft.",
+          "evidence": "evidence/30/repeat_sql/summary.json",
+          "pass": true
+        },
+        {
+          "case": "Economic second pass",
+          "expected": "Compare costs and verify no loss of feasibility under candidate reuse.",
+          "observed": "First feasible forecast $6,890,933.90. Economic pass $6,774,996.32. Mixed speed results, no production switch.",
+          "evidence": "evidence/30/feasible_next/results.json",
+          "pass": true
+        },
+        {
+          "case": "Single observed work vector",
+          "expected": "Test a calendar repair against all archived QA choices and exhaustively checked small calendars.",
+          "observed": "145 equal matching costs and 200 random small cases passed. Fixed prices reversed 352 of 10,083 comparisons.",
+          "evidence": "evidence/30/points_next/rebook.json",
+          "pass": true
+        },
+        {
+          "case": "Stager reuse under first leases",
+          "expected": "Match both readbacks in the small file study and reject changed inputs.",
+          "observed": "19 jobs. Median second loader 493.460 to 12.954 ms across 8 pairs. 21 focused tests. No SQL speed inference.",
+          "evidence": "evidence/30/stager_next/receipt.json",
+          "pass": true
         }
       ],
       "commands": [
@@ -9959,6 +10038,62 @@
         {
           "cmd": ".venv/bin/python -B -m pytest -q -p no:cacheprovider --tb=short tests/integration/test_pipeline_ci.py tests/unit/test_{admission_evidence,horizon_qualification,frontier_coverage,gap_writer,sql_source_seal}.py $(sed -n '82s/.*no:cacheprovider //p' ../.github/workflows/focus-app-ci.yml)",
           "exit": 0
+        },
+        {
+          "cmd": "bash evidence/30/repeat_sql/run.sh /tmp/acq47/dense1",
+          "exit": 0
+        },
+        {
+          "cmd": "python -B -m evidence.30.repeat_sql.audit",
+          "exit": 0
+        },
+        {
+          "cmd": "bash evidence/30/grade_sql/run.sh /tmp/acq47/quarter1",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.30.grade_view.capture",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.30.points_next.rebook",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.30.feasible_next.compare",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.30.feasible_next.repeat",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.30.stager_next.compare",
+          "exit": 0
+        },
+        {
+          "cmd": "ruff check, import boundaries, three policy verifications, fixture web preflight",
+          "exit": 0
+        },
+        {
+          "cmd": ".venv/bin/python -B -m pytest -q -p no:cacheprovider --tb=short tests/integration/test_pipeline_ci.py tests/unit/test_{admission_evidence,horizon_qualification,frontier_coverage,gap_writer,sql_source_seal}.py $(sed -n '82s/.*no:cacheprovider //p' ../.github/workflows/focus-app-ci.yml)",
+          "exit": 0
+        },
+        {
+          "cmd": ".venv/bin/python -B -m pytest -q -p no:cacheprovider --tb=short tests/integration/test_{performance_rollup,performance_obligations,history_reads,api_scope}.py tests/unit/test_{commitments,decoder}.py",
+          "exit": 0
+        },
+        {
+          "cmd": "Chromium test launch in restricted shell (setsockopt denied before startup)",
+          "exit": 1
+        },
+        {
+          "cmd": ".venv/bin/python -B -m pytest -q -p no:cacheprovider --tb=short tests/ui/test_pooled.py tests/ui/test_states.py tests/ui/test_shift_performance.py tests/ui/test_shell.py::test_performance_drilldown tests/ui/test_shell.py::test_lead_performance_mobile tests/ui/test_shell.py::test_mixed_performance_revisions_are_never_combined tests/ui/test_shell.py::test_open_shift_has_no_period_grade",
+          "exit": 0
+        },
+        {
+          "cmd": "tools/verify_sql_server.sh on an isolated SQL Server 2022, then the web, reader and coverage SQL group in tools/verify_source_replica.sh",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -10025,12 +10160,16 @@
         "evidence/30/encode_next/README.md",
         "evidence/30/exact/",
         "evidence/30/exact3/",
+        "evidence/30/feasible_next/repeat.json",
+        "evidence/30/feasible_next/results.json",
         "evidence/30/fixture_decode/",
         "evidence/30/fixture_seal/",
         "evidence/30/fragment_next/fleet-control.json",
         "evidence/30/fragment_next/fleet-trial.json",
         "evidence/30/fragment_next/paired.json",
         "evidence/30/free_geometry/",
+        "evidence/30/grade_sql/receipt.json",
+        "evidence/30/grade_view/browser.json",
         "evidence/30/graph/",
         "evidence/30/gzip/",
         "evidence/30/horizon/cs722.json",
@@ -10093,6 +10232,7 @@
         "evidence/30/points_next/period-browser.json",
         "evidence/30/points_next/period.html",
         "evidence/30/points_next/period.json",
+        "evidence/30/points_next/rebook.json",
         "evidence/30/points_next/recurring.json",
         "evidence/30/points_next/rescue.json",
         "evidence/30/points_next/scale_score.jsonl",
@@ -10118,6 +10258,9 @@
         "evidence/30/recovery_next/README.md",
         "evidence/30/recovery_next/off.json",
         "evidence/30/recovery_next/on.json",
+        "evidence/30/repeat_sql/receipt-0.json",
+        "evidence/30/repeat_sql/receipt-1.json",
+        "evidence/30/repeat_sql/summary.json",
         "evidence/30/restore/",
         "evidence/30/restore/fleet.json",
         "evidence/30/reuse/",
@@ -10140,6 +10283,7 @@
         "evidence/30/solver_next/README.md",
         "evidence/30/solver_next/results.json",
         "evidence/30/sql-1.json",
+        "evidence/30/stager_next/receipt.json",
         "evidence/30/staggered/",
         "evidence/30/staggered/50/",
         "evidence/30/staggered/50/executable.json",
@@ -10170,8 +10314,8 @@
         "tests/unit/test_benchmark_observer.py"
       ],
       "remaining_gaps": [
-        "The full CS722 acquisition took 1,140.253 s on an extended lease and four full-density attempts missed the target. Only a reduced fresh 11,588-job cycle reached both views in 446.470 s with concurrent readiness writes. Test repeat/recovery, projection costs, contention and the full end-to-end target.",
-        "Scoring arithmetic scaled to 375,000 synthetic unit facts. A durable changed-row path, reviewed corrections, quarter-scale data retrieval and validated economic attribution at full scale remain open. Three comparable certified prices are unavailable from routine publication. No grading change approved.",
+        "Fresh and interrupted 11,588-job SQL runs reached both views within 900 seconds. The full CS722 acquisition took 1,140.253 seconds on an extended lease. Reduce reporting row storage and replay costs and test full-density end-to-end, including signing recovery.",
+        "Scoring and synthetic quarter reads passed separately. Durable change ingestion, full event and crew histories, reviewed corrections and economic attribution are unverified at full scale. D-27 remains a demonstration.",
         "Exercise incoming commitments, tool availability, roster contingencies and mixed progress at full volume across multiple shifts. Verify separate lifetime stress, recovery and performance history.",
         "Complete dense trials, search and calibration studies, native kernel decisions and parity, full simulator and scoring experiments.",
         "Physical building and position ownership, remaining specialist work queues and historical scale need independent trials.",

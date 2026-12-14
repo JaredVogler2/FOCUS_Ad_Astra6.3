@@ -8,6 +8,9 @@ FOCUS has scheduled every released job on a 50-aircraft cut with complete part e
 
 ## Latest controlled comparisons
 
+* [Fresh and repeat SQL cycles](../../evidence/30/repeat_sql/README.md) reached authorized manager views at 562.861 and 450.575 s on 11,588 jobs. A signer interruption on the second run recovered without revealing a partial plan. All 16 proofs passed. The independent reader reconciled 50 forecasts with 14,770 assignments and $6,774,996.32 of conditional penalties per run.
+* [Quarterly performance](../../evidence/30/grade_sql/README.md) required 3.783 s on the first business-unit query and a median of 41 ms for identical repeats on 8,280 team-shifts. The [management view](../../evidence/30/grade_view/README.md) shows one pooled demonstration grade. [Repricing inspections](../../evidence/30/points_next/REBOOK.md) illustrates how fixed points can reverse economic preference.
+
 * [Four times the earlier SQL demonstration volume](../../evidence/30/denser_sql/README.md) reached authorized views at 273.147 and 446.470 s. This test had 11,588 jobs on 50 aircraft, 5.66% of the full CS722 cut. [Crash recovery probes](../../evidence/30/seal_sql/README.md) used separate one-aircraft cuts. [Rare qualification coverage](../../evidence/30/placement_next/README.md) reduced median placement CPU by 9.1% in a 30-team study.
 * [Scoring arithmetic](../../evidence/30/points_next/SCALE.md) streamed 375,000 facts in a median 2.108 s. No scheduler call is needed for a frozen-plan grade. The separate three-price experiment preserved cost order and lost useful execution distinctions when rounded. Keep economic investigations outside the shift window.
 

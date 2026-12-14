@@ -1,0 +1,269 @@
+{
+  "fixture_only": true,
+  "transport": "focus-digest-3",
+  "snapshot": "SNP-b3715b704b0722d513673ec99abb46fb6f99cbd4402816644860d3900057406f",
+  "payload_bytes": 259137,
+  "counts": {
+    "CensusAircraft": 6,
+    "CensusJobs": 19,
+    "AdmittedJobs": 18,
+    "BlockedJobs": 1,
+    "QuarantinedJobs": 0,
+    "ExcludedJobs": 0
+  },
+  "pipeline_readbacks": {
+    "EXECUTABLE": {
+      "stage": "STG-b696e58e76a9dfdc40e64cae320e5ddcea1f2157058141b3e60e97bfd0f54c14",
+      "candidate": "CND-592fa7c60573ea3a3449bc64712ce7c0e680d3b0d85f1a1dbe4d713e5c5cab2f",
+      "proof": "VAL-ec4e0f7ce283705cb8581018578425d264f4c5308bfc687ea9f4f38e13decc1c",
+      "receipt_sha": "56628176238d40b5446eefe7202dd8195f746f7dc5c39e724baf1c7673206376",
+      "plan_bytes_sha": "e18430a8c8a23e6b5a3892a036b0a3c473ae13fbf235302bcb97f3899086e5f5",
+      "coverage": {
+        "E_ARTIFACT": "CHECKED",
+        "E_CAPABILITY": "CHECKED",
+        "E_COMMITMENT": "VACUOUS",
+        "E_CS": "CHECKED",
+        "E_ECONOMICS": "CHECKED",
+        "E_INVENTORY": "CHECKED",
+        "E_LINEAGE": "CHECKED",
+        "V1": "CHECKED",
+        "V2": "CHECKED",
+        "V3": "CHECKED",
+        "V4": "CHECKED",
+        "V5": "CHECKED",
+        "V6": "CHECKED",
+        "V7": "CHECKED",
+        "V8": "CHECKED",
+        "V9": "CHECKED"
+      },
+      "violations": 0,
+      "required_skips": 0,
+      "matches_fresh_readback": true
+    },
+    "FORECAST": {
+      "stage": "STG-d7ae1ead1b5bd61bbc6d7554926cf90d5948bd7b3e724c228d4a185f3635c554",
+      "candidate": "CND-3a498b933cace49ee80e906a0fe7f84afd45f145df476dcf5a77f3a79424c904",
+      "proof": "VAL-33332a6ba91470078859fd0011708c9ea532d158d3ad26850165822cabf3f959",
+      "receipt_sha": "98a901fb518664eaeb43ea970c38f7077405b40bd6865774dda8e75b39301729",
+      "plan_bytes_sha": "28c015190d5280c3d806ece1b2f2b1f465364191e2adccd414a25a6bd4002c0a",
+      "coverage": {
+        "E_ARTIFACT": "CHECKED",
+        "E_CAPABILITY": "CHECKED",
+        "E_COMMITMENT": "VACUOUS",
+        "E_CS": "CHECKED",
+        "E_ECONOMICS": "CHECKED",
+        "E_INVENTORY": "CHECKED",
+        "E_LINEAGE": "CHECKED",
+        "V1": "CHECKED",
+        "V2": "CHECKED",
+        "V3": "CHECKED",
+        "V4": "CHECKED",
+        "V5": "CHECKED",
+        "V6": "CHECKED",
+        "V7": "CHECKED",
+        "V8": "CHECKED",
+        "V9": "CHECKED"
+      },
+      "violations": 0,
+      "required_skips": 0,
+      "matches_fresh_readback": true
+    }
+  },
+  "median_loader_only": {
+    "control_wall_ms": {
+      "pair": 935.9259575000001,
+      "second": 493.46023249999996
+    },
+    "trial_wall_ms": {
+      "pair": 429.98238349999997,
+      "second": 12.954278500000001
+    },
+    "control_cpu_ms": {
+      "pair": 904.5382804999999,
+      "second": 466.35191499999996
+    },
+    "trial_cpu_ms": {
+      "pair": 426.526485,
+      "second": 12.9601715
+    }
+  },
+  "samples": [
+    {
+      "control": [
+        {
+          "wall_ms": 488.90337,
+          "cpu_ms": 484.041583
+        },
+        {
+          "wall_ms": 548.213511,
+          "cpu_ms": 519.105789
+        }
+      ],
+      "trial": [
+        {
+          "wall_ms": 402.279234,
+          "cpu_ms": 402.200023
+        },
+        {
+          "wall_ms": 12.370524,
+          "cpu_ms": 12.376103
+        }
+      ]
+    },
+    {
+      "trial": [
+        {
+          "wall_ms": 413.92809,
+          "cpu_ms": 410.646357
+        },
+        {
+          "wall_ms": 12.509949,
+          "cpu_ms": 12.515118
+        }
+      ],
+      "control": [
+        {
+          "wall_ms": 452.618996,
+          "cpu_ms": 449.341972
+        },
+        {
+          "wall_ms": 479.531276,
+          "cpu_ms": 459.077153
+        }
+      ]
+    },
+    {
+      "control": [
+        {
+          "wall_ms": 484.36093,
+          "cpu_ms": 439.756731
+        },
+        {
+          "wall_ms": 507.389189,
+          "cpu_ms": 460.621174
+        }
+      ],
+      "trial": [
+        {
+          "wall_ms": 407.869714,
+          "cpu_ms": 404.708168
+        },
+        {
+          "wall_ms": 13.526611,
+          "cpu_ms": 13.531979
+        }
+      ]
+    },
+    {
+      "trial": [
+        {
+          "wall_ms": 433.666543,
+          "cpu_ms": 414.396679
+        },
+        {
+          "wall_ms": 11.830058,
+          "cpu_ms": 11.834672
+        }
+      ],
+      "control": [
+        {
+          "wall_ms": 491.355747,
+          "cpu_ms": 475.680731
+        },
+        {
+          "wall_ms": 295.470002,
+          "cpu_ms": 294.806335
+        }
+      ]
+    },
+    {
+      "control": [
+        {
+          "wall_ms": 263.107063,
+          "cpu_ms": 262.939544
+        },
+        {
+          "wall_ms": 295.660077,
+          "cpu_ms": 294.813605
+        }
+      ],
+      "trial": [
+        {
+          "wall_ms": 416.532885,
+          "cpu_ms": 415.334768
+        },
+        {
+          "wall_ms": 16.299965,
+          "cpu_ms": 13.651503
+        }
+      ]
+    },
+    {
+      "trial": [
+        {
+          "wall_ms": 537.584324,
+          "cpu_ms": 510.129335
+        },
+        {
+          "wall_ms": 13.398608,
+          "cpu_ms": 13.405225
+        }
+      ],
+      "control": [
+        {
+          "wall_ms": 521.260316,
+          "cpu_ms": 458.346733
+        },
+        {
+          "wall_ms": 611.625061,
+          "cpu_ms": 598.168353
+        }
+      ]
+    },
+    {
+      "control": [
+        {
+          "wall_ms": 432.028563,
+          "cpu_ms": 422.93551
+        },
+        {
+          "wall_ms": 507.67308,
+          "cpu_ms": 493.40824
+        }
+      ],
+      "trial": [
+        {
+          "wall_ms": 452.565682,
+          "cpu_ms": 452.406197
+        },
+        {
+          "wall_ms": 12.49714,
+          "cpu_ms": 12.502208
+        }
+      ]
+    },
+    {
+      "trial": [
+        {
+          "wall_ms": 411.437074,
+          "cpu_ms": 411.12061
+        },
+        {
+          "wall_ms": 15.694843,
+          "cpu_ms": 15.701009
+        }
+      ],
+      "control": [
+        {
+          "wall_ms": 433.379093,
+          "cpu_ms": 428.57478
+        },
+        {
+          "wall_ms": 474.987745,
+          "cpu_ms": 472.082656
+        }
+      ]
+    }
+  ],
+  "process_peak_kib": 203508
+}
