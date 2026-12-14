@@ -6853,6 +6853,10 @@
         "evidence/30/bind_next/README.md",
         "evidence/30/bind_next/compare.py",
         "evidence/30/bind_next/paired.json",
+        "evidence/30/binding_next/README.md",
+        "evidence/30/binding_next/audit.py",
+        "evidence/30/binding_next/receipt.json",
+        "evidence/30/binding_next/test_reissued_phase_binding.py",
         "evidence/30/blocks/README.md",
         "evidence/30/blocks/after.jsonl",
         "evidence/30/blocks/before.jsonl",
@@ -7185,6 +7189,11 @@
         "evidence/30/points_next/test_team_slots.py",
         "evidence/30/points_next/three_prices.json",
         "evidence/30/points_next/three_prices.py",
+        "evidence/30/priority_view/README.md",
+        "evidence/30/priority_view/browser.json",
+        "evidence/30/priority_view/capture.py",
+        "evidence/30/priority_view/review-1280.png",
+        "evidence/30/priority_view/review-390.png",
         "evidence/30/production/50/admitted.json",
         "evidence/30/production/50/executable.json",
         "evidence/30/production/50/python.aa2143e.failure.json",
@@ -7293,6 +7302,12 @@
         "evidence/30/solver_next/compare.py",
         "evidence/30/solver_next/results.json",
         "evidence/30/solver_next/test_solver_receipt.py",
+        "evidence/30/stage_sql/README.md",
+        "evidence/30/stage_sql/compare.py",
+        "evidence/30/stage_sql/measured.sha256",
+        "evidence/30/stage_sql/receipt.json",
+        "evidence/30/stage_sql/run.sh",
+        "evidence/30/stage_sql/test_stage_reuse_sql.py",
         "evidence/30/stager_next/README.md",
         "evidence/30/stager_next/compare.py",
         "evidence/30/stager_next/receipt.json",
@@ -7484,6 +7499,7 @@
         "focus/validation/plan.py",
         "focus/validation/publication.py",
         "focus/web/api.py",
+        "focus/web/input_contract.py",
         "focus/web/operations.py",
         "focus/web/output_contract.py",
         "focus/web/performance_api.py",
@@ -7517,6 +7533,7 @@
         "tests/bench/test_benchmark_display.py",
         "tests/bench/test_benchmark_replica.py",
         "tests/bench/test_benchmark_session.py",
+        "tests/bench/test_benchmark_stager.py",
         "tests/bench/test_dated.py",
         "tests/bench/test_dated_pipeline.py",
         "tests/bench/test_executable_board.py",
@@ -7545,6 +7562,7 @@
         "tests/integration/test_no_artifact_decode.py",
         "tests/integration/test_paired_replay.py",
         "tests/integration/test_performance_obligations.py",
+        "tests/integration/test_performance_rollup.py",
         "tests/integration/test_pipeline_ci.py",
         "tests/integration/test_pipeline_sql.py",
         "tests/integration/test_plan_views.py",
@@ -7623,6 +7641,7 @@
         "tests/unit/test_frontier_coverage.py",
         "tests/unit/test_fullscale_fixture.py",
         "tests/unit/test_gap_writer.py",
+        "tests/unit/test_grade_plan_binding.py",
         "tests/unit/test_horizon_qualification.py",
         "tests/unit/test_hydration_pooling.py",
         "tests/unit/test_identity_time_memo.py",
@@ -7673,6 +7692,7 @@
         "tools/benchmark_replica.py",
         "tools/benchmark_session.py",
         "tools/benchmark_sql.py",
+        "tools/benchmark_stager.py",
         "tools/calibrate_scores.py",
         "tools/load_source_replica.py",
         "tools/order_delta.py",
@@ -9008,6 +9028,27 @@
           "observed": "Renamed conflicting test_replay module. 506 tests passed.",
           "evidence": "evidence/30/credit_next/test_credit_volume.py",
           "pass": true
+        },
+        {
+          "case": "A-90 grade remains tied to the accepted shift",
+          "expected": "Reuse one policy while preserving original goals, slack and priority",
+          "observed": "372 team-shifts reconciled. Latest labels would change 75 earlier units. No change to D-27.",
+          "evidence": "evidence/30/binding_next/receipt.json",
+          "pass": true
+        },
+        {
+          "case": "Unexplained MUST work under a 90.0 grade",
+          "expected": "Keep selection, job and grade stable across role views",
+          "observed": "Six browser checks returned only W-002 with no overflow, script errors or detected contrast failures.",
+          "evidence": "evidence/30/priority_view/browser.json",
+          "pass": true
+        },
+        {
+          "case": "Verify equal SQL inputs before reuse",
+          "expected": "Fresh independent source, eight validations and repeat-equivalent decisions",
+          "observed": "11,588 forecast placements. Lead in 287.007 s, manager in 442.989 s, 0 violations and required skips. Reduced volume.",
+          "evidence": "evidence/30/stage_sql/receipt.json",
+          "pass": true
         }
       ],
       "commands": [
@@ -10210,6 +10251,34 @@
         {
           "cmd": "ruff check, tools/check_imports.py, all three policy checks and web role preflight",
           "exit": 0
+        },
+        {
+          "cmd": ".venv/bin/python -B -m pytest -q -p no:cacheprovider --tb=short tests/bench/test_benchmark_{stager,session,cycle}.py tests/unit/test_{grade_plan_binding,lifecycle,goal_of_record_per_shift,diagnostics,score_facts,score_properties}.py tests/integration/test_{performance_rollup,performance_obligations,history_reads}.py -m 'not sqlserver'",
+          "exit": 0
+        },
+        {
+          "cmd": ".venv/bin/python -B -m pytest -q -p no:cacheprovider --tb=short tests/ui/test_{pooled,management_views,shift_performance,reports_claims}.py",
+          "exit": 0
+        },
+        {
+          "cmd": ".venv/bin/python -B -m pytest -q -p no:cacheprovider --tb=short tests/integration/test_pipeline_ci.py tests/unit/test_{admission_evidence,horizon_qualification,frontier_coverage,gap_writer,sql_source_seal}.py $(sed -n '82s/.*no:cacheprovider //p' ../.github/workflows/focus-app-ci.yml)",
+          "exit": 0
+        },
+        {
+          "cmd": "set -e; export PATH=\"$PWD/.venv/bin:$PATH\"; python -m ruff check .; python tools/check_imports.py; for policy in rebuild-v1 grading-demo-v1 gridiron-v1; do python -m focus.cli policy verify --policy \"$policy\"; done; python -m focus.cli preflight --role web",
+          "exit": 0
+        },
+        {
+          "cmd": "python -B -m evidence.30.priority_view.capture",
+          "exit": 0
+        },
+        {
+          "cmd": "bash /tmp/acq49/start.sh /tmp/acq49/first (equivalent to evidence/30/stage_sql/run.sh with a wait before fixture setup)",
+          "exit": 0
+        },
+        {
+          "cmd": "cd evidence/30/stage_sql && sha256sum --check measured.sha256",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -10234,6 +10303,8 @@
         "evidence/30/binary_next/paired.json",
         "evidence/30/bind_next/README.md",
         "evidence/30/bind_next/paired.json",
+        "evidence/30/binding_next/README.md",
+        "evidence/30/binding_next/receipt.json",
         "evidence/30/blocks/",
         "evidence/30/board_next/README.md",
         "evidence/30/board_next/control/native.json",
@@ -10360,6 +10431,8 @@
         "evidence/30/points_next/slack.json",
         "evidence/30/points_next/slots.json",
         "evidence/30/points_next/three_prices.json",
+        "evidence/30/priority_view/README.md",
+        "evidence/30/priority_view/browser.json",
         "evidence/30/production/1/",
         "evidence/30/production/5/",
         "evidence/30/production/50/",
@@ -10403,6 +10476,9 @@
         "evidence/30/solver_next/README.md",
         "evidence/30/solver_next/results.json",
         "evidence/30/sql-1.json",
+        "evidence/30/stage_sql/README.md",
+        "evidence/30/stage_sql/measured.sha256",
+        "evidence/30/stage_sql/receipt.json",
         "evidence/30/stager_next/receipt.json",
         "evidence/30/staggered/",
         "evidence/30/staggered/50/",
