@@ -8,6 +8,10 @@ FOCUS plans aircraft final assembly across a shared workforce. It assigns qualif
 
 **The 15-minute target remains unmet.** The file run took 45 minutes 53 seconds of measured work through executable validation and 86 minutes 40 seconds for both plans including setup. [Three full-volume SQL runs](focus-app/evidence/30/dated/README.md#sql-deadline-at-full-density) reached the 900-second limit during input preparation. A [fourth attempt with CS722 at position 2](focus-app/evidence/30/board_next/README.md#full-cs722-deadline) hit the deadline and ran out of disk during reporting writes. Only smaller trials have reached an authenticated display before shift start.
 
+[A larger 50-aircraft SQL cycle](focus-app/evidence/30/denser_sql/README.md) reached the lead at **4 min 33 s** and the manager at **7 min 26 s**. It forecast all 11,588 released jobs with 3,203 holds in the executable plan. This was a single reduced run, about 5.66% of the full-density CS722 input.
+
+[Scoring at 7,500 jobs per aircraft](focus-app/evidence/30/points_next/SCALE.md) took **2.108 s** for 375,000 synthetic unit facts and **0.171 s** for 3,713 revisions, measured separately from scheduling and SQL. [Try partial work](focus-app/evidence/30/points_next/checkpoints.html) to see how another 20 minutes on the right job can protect an inspection slot. Economic comparisons remain offline.
+
 [Full SQL input now verified](focus-app/evidence/30/storage_sql/CAPACITY.md) for 50 aircraft with CS722 at position 2. One extended diagnostic committed and checked 204,675 released jobs, 445,949 phases and 930,452 edges. Replay wrote zero additional rows. The source step took **19 minutes and 0.253 seconds** with a longer test lease. The run ended before scheduling. The normal 900-second lease remains in place.
 
 [Try the fleet points lab](https://focus-ad-astra.vercel.app/#choice). Select **AB**, then **ACF**. Both complete 60 planned minutes. Sharing QA makes the first choice $1,425.12 less expensive across 50 aircraft. The [candidate score and tests](focus-app/evidence/30/points_next/DECISION.md) explain the difference and allocate each result to the jobs completed. This synthetic test leaves stored team scores unchanged.
@@ -182,6 +186,8 @@ The comparisons below use matching inputs within each row. Wall time measures el
 
 | Change | Synthetic comparison | Before → after | Correctness check |
 | --- | --- | ---: | --- |
+| [Track overlapping qualification needs](focus-app/evidence/30/placement_next/README.md) | 50 aircraft and 30 teams, median neutral forecast placement CPU | 2.203 → 2.002 s | 6,891 bookings matched. Complete solve timings were mixed |
+| [Update corrected scoring facts](focus-app/evidence/30/points_next/SCALE.md) | 375,000 reviewed synthetic units, median corrected rescan versus 3,713 updates | 1.887 → 0.171 s | All 30 exact team totals matched in every trial. No schedule search, evidence preparation or SQL in these times |
 | [Overlap readiness writes and snapshot preparation](focus-app/evidence/30/parallel_sql/README.md) | One aircraft, mean elapsed time for both operations | 5.837 → 3.998 s | All four tests rolled back. The normal serial commit matched all 30,732 readiness records |
 | [Reuse verified qualification intervals](focus-app/evidence/30/solver_next/README.md) | 5,794 jobs on 50 aircraft, median CPU for forecast placement | 3.034 → 2.150 s | Same crew, ledger, plans, economic outcomes and independent checks |
 | [Validate exact source-reference types](focus-app/evidence/30/admit_next/README.md) | 32,927 references, median CPU | 248.885 → 136.400 ms | All snapshot bytes matched. Overall admission improvement was inconclusive |

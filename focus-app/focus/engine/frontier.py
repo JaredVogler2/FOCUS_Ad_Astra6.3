@@ -17,9 +17,44 @@ if TYPE_CHECKING:
 class _PoolReserve:
     pool: Pool
     shift_bit: int
-    # One reference per distinct active shift mask containing this shift.
-    bundles: dict[int, int] = field(default_factory=dict)
     counts: dict[str, int] = field(default_factory=dict)
+
+
+@dataclass(slots=True)
+class _Coverage:
+    """Count distinct active masks covering each shift for one team and bundle.
+
+    Bit i in plane j is bit j of shift i's count. One addition or removal
+    updates all affected shifts together, with no scan of other masks or
+    people. Only a zero crossing can change the set of rare bundles.
+    """
+
+    covered: int = 0
+    planes: list[int] = field(default_factory=list)
+
+    def change(self, mask, delta):
+        remaining = mask
+        for i, plane in enumerate(self.planes):
+            self.planes[i] = updated = plane ^ remaining
+            # Adding carries at prior one bits. Removing borrows at prior zeros.
+            remaining &= plane if delta > 0 else updated
+            if not remaining:
+                break
+        if remaining:
+            if delta < 0:
+                raise AssertionError("READY_MASK_UNDERFLOW")
+            self.planes.append(remaining)
+        if delta > 0:
+            changed = mask & ~self.covered
+            self.covered |= mask
+        else:
+            changed = mask
+            for plane in self.planes:
+                changed &= ~plane
+                if not changed:
+                    break
+            self.covered ^= changed
+        return changed
 
 
 class ReadyReserve(Mapping[tuple[str, str], int]):
@@ -70,6 +105,7 @@ class ReadyReserve(Mapping[tuple[str, str], int]):
     def reset(self):
         # Only static evidence survives cancellation or a new trial decode.
         self._ready = set()
+        self._multiplicity = {}
         self._demand = defaultdict(dict)
         self._views = defaultdict(dict)
 
@@ -90,14 +126,6 @@ class ReadyReserve(Mapping[tuple[str, str], int]):
         return self._proofs[token]
 
     def _adjust(self, view, ordinal, delta):
-        previous = view.bundles.get(ordinal, 0)
-        current = previous + delta
-        if current:
-            view.bundles[ordinal] = current
-            if previous:
-                return
-        else:
-            del view.bundles[ordinal]
         # Only first / last coverage of this bundle changes any person's rank.
         for person in self._holders(view.pool, ordinal):
             n = view.counts.get(person, 0) + delta
@@ -121,18 +149,27 @@ class ReadyReserve(Mapping[tuple[str, str], int]):
                 else:
                     self._ready.remove(ident)
                 team, ordinal, mask = group
-                demand = self._demand[team]
-                previous = demand.get(group, 0)
+                if not mask:
+                    continue
+                previous = self._multiplicity.get(group, 0)
                 current = previous + delta
                 if current:
-                    demand[group] = current
+                    self._multiplicity[group] = current
                     if previous:
                         continue
                 else:
-                    del demand[group]
-                for view in self._views.get(team, {}).values():
-                    if view.shift_bit & mask:
-                        self._adjust(view, ordinal, delta)
+                    del self._multiplicity[group]
+                demand = self._demand[team]
+                coverage = demand.get(ordinal)
+                if coverage is None:
+                    demand[ordinal] = coverage = _Coverage()
+                changed = coverage.change(mask, delta)
+                if not coverage.covered:
+                    del demand[ordinal]
+                if changed:
+                    for view in self._views.get(team, {}).values():
+                        if view.shift_bit & changed:
+                            self._adjust(view, ordinal, delta)
 
     def for_shift(self, shift, phase_ids):
         """Explicit, already filtered frontier for the single-shift crew service."""
@@ -158,18 +195,25 @@ class ReadyReserve(Mapping[tuple[str, str], int]):
         view = views.get(pool_id)
         if view is None:
             view = _PoolReserve(pool, self._bits[pool.shift_id])
-            for _, ordinal, mask in self._demand.get(pool.team, ()):
-                if mask & view.shift_bit:
+            for ordinal, coverage in self._demand[pool.team].items():
+                if coverage.covered & view.shift_bit:
                     self._adjust(view, ordinal, 1)
             views[pool_id] = view
         return view.counts
 
-    def __getitem__(self, key):
+    def get(self, key, default=None):
+        # Most people hold no scarce bundle. Avoid raising KeyError in that case.
         person, shift_id = key
         pool_id = self.ctx._book.person_pool(person, shift_id)
         if pool_id is None:
+            return default
+        return self._current(pool_id).get(person, default)
+
+    def __getitem__(self, key):
+        count = self.get(key)
+        if count is None:
             raise KeyError(key)
-        return self._current(pool_id)[person]
+        return count
 
     def __iter__(self):
         for pool in self.ctx.pools.values():

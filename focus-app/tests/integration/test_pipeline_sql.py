@@ -8,16 +8,20 @@ from uuid import uuid4
 
 import pytest
 
-from focus.codec import strict_loads
+from focus.codec import content_sha256, strict_loads
 from focus.config import load_settings
+from focus.data.plan_reads import PlanReads
+from focus.data.read_models import FixtureReadModels, SqlReadModels
 from focus.data.runtime_store import Pipelines, RuntimeRepositories, StepDefinition
 from focus.economics.rate_table_store import RateTableStore
 from focus.orchestration import Pipeline
+from focus.performance.registry import load_registry
 from focus.pipeline_source import create_request
 from focus.runtime import build_services
 from tests.integration.test_economics_admission import _replica_empty_receipt
 from tests.integration.test_rate_table_sql import _load
 from tests.sql.test_pipeline_grants import principals  # noqa: F401
+from tools.scoring_lab.fleet_choice import Comparison, Withheld
 
 _CUT_STEPS = (
     StepDefinition("acquire_admit", 1, "source"),
@@ -79,6 +83,98 @@ def _replica_roles(_disposable, principals, tmp_path):  # noqa: F811
     return scope, roles, path
 
 
+def _audit_frozen_pair(evaluator, reader, report):
+    """Offline A-87 eligibility probe. A published forecast is only one outcome."""
+    as_of = evaluator.clock.now() + timedelta(hours=10)
+    registry = load_registry(evaluator, as_of)
+    (plan,) = registry.finalized_executable
+    assert reader.scope == evaluator.settings.scope_key
+    executable = reader.plan_binding(report["executable_plan_id"])
+    forecast = reader.plan_binding(report["forecast_plan_id"])
+    assert executable.verified and executable.project_verified and executable.purpose == "EXECUTABLE"
+    assert forecast.verified and forecast.project_verified and forecast.purpose == "FORECAST"
+    assert executable.plan_id == plan.plan_id
+    assert executable.snapshot_id == plan.snapshot_id
+    assert executable.source_run_id == plan.source_run_id
+    assert executable.cutoff_utc == plan.source_cutoff
+    goal = next(g for g in plan.goals if g.units and registry.is_of_record(g))
+    assert registry.goal_of_record(goal.team, goal.shift_id) == goal
+    minutes = {unit.id: unit.standard_person_minutes for unit in goal.units}
+    assert goal.membership_sha == content_sha256(tuple(minutes))
+    assert sum(minutes.values()) == goal.b0 > 0
+
+    # Keep unknowns. Never turn criticality or rounded display dollars into option prices.
+    fields = "LineNumber CustomerCode MinorModel DueUtc FinishState CostState"
+    with PlanReads(reader.store, reader.scope, executable, None) as read:
+        census = read.rows("SnapshotAircraft", "LineNumber")
+        expected = read.rows("PlanAircraftOutcome", fields)
+    with PlanReads(reader.store, reader.scope, forecast, None) as read:
+        observed = read.rows("PlanAircraftOutcome", fields)
+    lines = {row["LineNumber"] for row in census}
+    assert len(lines) == len(census) == len(expected) == 6
+    assert {row["LineNumber"] for row in expected} == lines
+    assert {unit.job.line for unit in goal.units} <= lines
+
+    def identities(rows):
+        return {(r["LineNumber"], r["CustomerCode"], r["MinorModel"], r["DueUtc"]) for r in rows}
+
+    def probe(binding, rows):
+        for key in ("snapshot_id", "source_run_id", "cutoff_utc", "policy_id"):
+            if getattr(binding, key) != getattr(executable, key):
+                raise Withheld("FORECAST_CUT_MISMATCH")
+        if len(rows) != len(expected) or identities(rows) != identities(expected):
+            raise Withheld("DELIVERY_COVERAGE_MISMATCH")
+        # Even assuming all reviews cleared, neither plan nor idle has a
+        # certified exact counterfactual menu. Probe the lab's minimum gate.
+        choice = frozenset(minutes)
+        Comparison(
+            plan=choice,
+            minutes=minutes,
+            feasible={choice, frozenset()},
+            costs={},
+            certified=False,
+            cleared=True,
+        )
+
+    with pytest.raises(Withheld, match="^MISSING_COMPARISON$"):
+        probe(forecast, observed)
+    for changed in (
+        replace(forecast, source_run_id="different-run"),
+        replace(forecast, snapshot_id="different-snapshot"),
+        replace(forecast, cutoff_utc=forecast.cutoff_utc + timedelta(minutes=1)),
+    ):
+        with pytest.raises(Withheld, match="^FORECAST_CUT_MISMATCH$"):
+            probe(changed, observed)
+    for altered in (observed[:-1], [*observed[:-1], observed[0]]):
+        with pytest.raises(Withheld, match="^DELIVERY_COVERAGE_MISMATCH$"):
+            probe(forecast, altered)
+    after = load_registry(evaluator, as_of)
+    assert after.goal_of_record(goal.team, goal.shift_id) == goal
+    return goal
+
+
+def test_frozen_pair_fixture(tmp_path):
+    from tests.integration.test_pipeline_flow import progress, setup, worker
+
+    ctx = setup(tmp_path, "frozen-pair")
+    progress(ctx, "source", "app", "stager", "signer", "app", "stager", "signer", "app", "retention")
+    app = worker(ctx, "app")
+    _audit_frozen_pair(worker(ctx, "evaluator").services, FixtureReadModels(app.services), app.status())
+
+
+def _evaluation_heads(store, scope):
+    with store.transaction() as cur:
+        cur.execute(
+            f"""SELECT h.SeriesKey,h.Version,h.EvaluationId,e.ContentSha
+                FROM {store.resolve("focus.EvaluationHead")} h
+                JOIN {store.resolve("focus.Evaluation")} e
+                  ON h.ScopeKey=e.ScopeKey AND h.EvaluationId=e.EvaluationId
+                WHERE h.ScopeKey=%s ORDER BY h.SeriesKey""",
+            (scope,),
+        )
+        return tuple(cur.fetchall())
+
+
 @pytest.mark.sqlserver
 @pytest.mark.skipif(
     os.environ.get("FOCUS_CONTRACT_SQL") != "1", reason="disposable SQL replica required"
@@ -124,6 +220,20 @@ def test_sql_pipeline_with_each_role(_disposable, principals, tmp_path):  # noqa
         result = Pipeline(roles[name], evaluation).run_role()
         assert result["status"] == "ok", (name, result)
     assert result["state"] == "completed"
+    evaluator = principals["evaluator"]
+    before = _evaluation_heads(evaluator, scope)
+    reader = replace(roles["app"], repositories=RuntimeRepositories(principals["reader"]))
+    goal = _audit_frozen_pair(roles["evaluator"], SqlReadModels(reader), report)
+    assert _evaluation_heads(evaluator, scope) == before
+    with evaluator.transaction() as cur:
+        cur.execute(
+            f"""SELECT UnitId,JobId,PhaseId,SegmentOrdinal,LineNumber
+                FROM {evaluator.resolve("focus.GoalUnit")} WHERE GoalId=%s ORDER BY UnitSeq""",
+            (goal.id,),
+        )
+        assert tuple(cur.fetchall()) == tuple(
+            (u.id, u.job.id, u.phase.id, u.segment, u.job.line) for u in goal.units
+        )
     # Even a dispatcher still polling the first, failed key sees the
     # replacement plan for that exact shift through committed history.
     alerts = Pipelines(principals["app"])

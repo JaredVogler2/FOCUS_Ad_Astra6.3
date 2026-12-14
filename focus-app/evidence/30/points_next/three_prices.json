@@ -1,0 +1,35 @@
+{
+  "actual": 909745414425,
+  "adopted": false,
+  "counts": {
+    "different_prices": 10083,
+    "display_ties": 0,
+    "equal_prices": 357,
+    "execution_hidden": 330,
+    "wrong_exact_order": 0
+  },
+  "direct": "11776079486088/169187287621",
+  "display": "69.6",
+  "goal": [
+    20,
+    40,
+    30,
+    0,
+    0,
+    10
+  ],
+  "idle": 968625811855,
+  "indistinguishable_from_full_plan": 1,
+  "observed": [
+    20,
+    20,
+    0,
+    60,
+    0,
+    0
+  ],
+  "planned": 884032168045,
+  "synthetic": true,
+  "three_matches_ns": 59536144,
+  "units_per_cent": 15840
+}

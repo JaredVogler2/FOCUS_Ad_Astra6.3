@@ -316,6 +316,13 @@ def _rebuild_reader(repo: SourceRunRepository, run_id: str) -> SourceRunReposito
     return reader
 
 
+def _check_seal(manifest, skew_minutes):
+    _decimal(skew_minutes)
+    if skew_minutes < 0:
+        raise SqlError("INVALID_CAPTURE_SKEW")
+    return _document(manifest), sha256(manifest).hexdigest()
+
+
 class Sources:
     """Repository bound to a single store. There is no SQL-to-file fallback."""
 
@@ -549,45 +556,44 @@ class Sources:
                 state["gaps"] = incoming
             return
         with self.store.transaction() as cur:
-            _lock_capture(self.store, cur, run_id)
-            prior = _sql_gaps(self.store, cur, run_id)
-            if prior:
-                if prior != items:
-                    raise SqlError("CAPTURE_RESUME_MISMATCH")
-                return
-            columns = ("SourceRunId", "GapSeq", *_GAP_FIELDS)
-            rows = (
-                dict(
-                    zip(
-                        columns,
-                        (
-                            run_id,
-                            i,
-                            g.code,
-                            g.scope,
-                            g.effect,
-                            g.detail,
-                            g.dataset,
-                            g.decision_ref,
-                            g.line,
-                            g.entity_key,
-                        ),
-                        strict=True,
-                    )
+            self._store_gaps(cur, run_id, items)
+
+    def _store_gaps(self, cur, run_id, items):
+        _lock_capture(self.store, cur, run_id)
+        prior = _sql_gaps(self.store, cur, run_id)
+        if prior:
+            if prior != items:
+                raise SqlError("CAPTURE_RESUME_MISMATCH")
+            return
+        columns = ("SourceRunId", "GapSeq", *_GAP_FIELDS)
+        rows = (
+            dict(
+                zip(
+                    columns,
+                    (
+                        run_id,
+                        i,
+                        g.code,
+                        g.scope,
+                        g.effect,
+                        g.detail,
+                        g.dataset,
+                        g.decision_ref,
+                        g.line,
+                        g.entity_key,
+                    ),
+                    strict=True,
                 )
-                for i, g in enumerate(items, 1)
             )
-            bulk_insert(
-                cur, self.store.catalog, "focus.ReadinessGap", rows, columns=columns, common_id=run_id
-            )
+            for i, g in enumerate(items, 1)
+        )
+        bulk_insert(
+            cur, self.store.catalog, "focus.ReadinessGap", rows, columns=columns, common_id=run_id
+        )
 
     def complete(self, run_id: str, manifest: bytes, skew_minutes: Decimal) -> None:
         require_id(run_id, "RUN")
-        _decimal(skew_minutes)
-        if skew_minutes < 0:
-            raise SqlError("INVALID_CAPTURE_SKEW")
-        doc = _document(manifest)
-        digest = sha256(manifest).hexdigest()
+        doc, digest = _check_seal(manifest, skew_minutes)
         if isinstance(self.store, FixtureStore):
             with self.store.transaction("source:" + run_id) as state:
                 if not state:
@@ -620,10 +626,35 @@ class Sources:
                 )
             return
         with self.store.transaction() as cur:
-            cur.execute(
-                f"EXEC {self.store.resolve('focus.usp_CompleteSourceRun')} %s,%s,%s,%s",
-                (run_id, digest, bytearray(manifest), skew_minutes),
-            )
+            self._seal(cur, run_id, digest, manifest, skew_minutes)
+
+    def _seal(self, cur, run_id, digest, manifest, skew_minutes):
+        cur.execute(
+            f"EXEC {self.store.resolve('focus.usp_CompleteSourceRun')} %s,%s,%s,%s",
+            (run_id, digest, bytearray(manifest), skew_minutes),
+        )
+
+    def write_and_seal(self, run_id, gaps, wait):
+        """Fixture-only. Either gaps and the source seal commit together, or neither does."""
+        require_id(run_id, "RUN")
+        if (
+            not isinstance(self.store, SqlStore)
+            or self.store.factory.settings.mode != "fixture"
+            or self.store.factory.settings.role != "source"
+            or type(gaps) is not tuple
+        ):
+            raise SqlError("DISPOSABLE_REPLICA_REQUIRED")
+        with self.store.transaction() as cur:
+            self._store_gaps(cur, run_id, list(gaps))
+            manifest, skew = wait()
+            doc, digest = _check_seal(manifest, skew)
+            if (
+                doc.get("run_id") != run_id
+                or doc.get("mode") != "FIXTURE"
+                or doc.get("scope_key") != self.store.factory.settings.scope_key
+            ):
+                raise SqlError("SOURCE_MANIFEST_MISMATCH")
+            self._seal(cur, run_id, digest, manifest, skew)
 
     def reject(self, run_id: str, code: str, detail: bytes) -> None:
         require_id(run_id, "RUN")

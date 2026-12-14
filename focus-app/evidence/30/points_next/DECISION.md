@@ -69,6 +69,10 @@ These pairs share underlying schedules. Zero reversals tests an ordering built i
 
 A [two-team test](JOINT.md) found that a team's share of the total could increase when its choice raised the fleet penalty. Apply this formula once to the scope being assessed. Price shared effects jointly and use job shares as explanations. For a team evaluation, hold other teams at their planned choices and withhold when the observed choices invalidate the comparison. This experiment covers 30 combinations with independent labor budgets. Interchangeable crews, commitments across shifts and historical pooling remain open.
 
+## Can one score handle thousands of jobs per aircraft?
+
+[Scale measurements](SCALE.md) separate the routine team grade from counterfactual pricing. The [milestone study](CHECKPOINTS.md) also tests partial progress and repeated reports. Keep the published score independent of any enumeration of feasible subsets.
+
 ## What about shared mechanics and longer periods?
 
 [Sharing one mechanic](LOAN.md) changed the cheapest plan at all three tested travel times. At five minutes per transfer, moving a qualified mechanic across teams cut conditional penalty by $7,916.47 even though output fell five standard minutes. Use the joint result when labor can move between teams. Recheck any plan that was frozen under different staffing assumptions.

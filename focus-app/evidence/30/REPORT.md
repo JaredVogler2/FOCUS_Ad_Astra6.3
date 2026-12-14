@@ -6,6 +6,9 @@ Read the [scale report](../../docs/execution/SCALE_REPORT.md) for the gap to 900
 
 ## Latest checks
 
+* [11,588-job SQL cycle](denser_sql/README.md) showed the approved executable board after 273.147 s and both plans after 446.470 s. The conditional forecast covered every released job. The [previous-day recovery trial](seal_sql/README.md) verified two committed source versions and rejected partial writes.
+* [Scoring at scale](points_next/SCALE.md) matched the full recount after each revision batch across nine trials. [Verified milestones](points_next/CHECKPOINTS.md) protected the order of 10,083 different-price pairs. The [placement test](placement_next/README.md) cut reserve adjustments from 72,828 to 18,458.
+
 * [Overlapping snapshot preparation with SQL writes](parallel_sql/README.md) gave the same synthetic snapshot and projection manifest across four rollbacks. Mean paired elapsed time fell 5.837 → 3.998 seconds. The serial commit reconciled 30,732 records.
 
 * [Same aircraft across shifts](points_next/RECURRING.md) gave 1,533 strict comparisons with no cost reversal for the joint score. [Explore both job explanations](points_next/CREDIT.md) in 57 possible histories.

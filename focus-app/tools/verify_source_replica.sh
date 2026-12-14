@@ -7,7 +7,7 @@ export FOCUS_ENV=ci FOCUS_MODE=fixture FOCUS_ROLE=source FOCUS_SQL_DRIVER=pymssq
 export FOCUS_SQL_HOST=127.0.0.1 FOCUS_SQL_PORT=16393 FOCUS_SQL_DATABASE=FOCUS_VERIFY
 export FOCUS_SQL_USER=sa FOCUS_SQL_PASSWORD="${FOCUS_VERIFY_PASSWORD:?}"
 export FOCUS_SQL_TRUST_SERVER_CERTIFICATE=true FOCUS_CONTRACT_SQL=1
-python tools/load_source_replica.py --scenario manufacturing_demo
+python -m tools.load_source_replica --scenario manufacturing_demo
 python -m pytest -q -m sqlserver --tb=short tests/integration/test_read_model_binding.py tests/integration/test_web_replica_sql.py tests/integration/test_performance_obligations.py
 python -m pytest -q -m sqlserver --tb=short tests/integration/test_discovery_sql.py tests/integration/test_source_readers.py tests/integration/test_source_run_sql.py tests/integration/test_snapshot_sql_chunks.py tests/integration/test_snapshot_projection_sql.py tests/integration/test_rate_table_sql.py tests/integration/test_team_inference_sql.py tests/integration/test_workforce_projection_sql.py tests/integration/test_eligibility_projection_sql.py tests/integration/test_eligibility_views_sql.py tests/integration/test_duration_sql_parity.py tests/integration/test_work_projections.py tests/integration/test_graph_diagnostics.py tests/integration/test_economics_admission.py tests/integration/test_schedule_sql.py tests/integration/test_validator_sql.py tests/integration/test_publication_sql.py tests/integration/test_publication_projections_store.py tests/integration/test_pipeline_source.py tests/integration/test_pipeline_status.py tests/integration/test_pipeline_sql.py
 python -m pytest -q --tb=short \

@@ -6941,6 +6941,11 @@
         "evidence/30/dense_next/README.md",
         "evidence/30/dense_next/compare.py",
         "evidence/30/dense_next/paired.json",
+        "evidence/30/denser_sql/README.md",
+        "evidence/30/denser_sql/compare.py",
+        "evidence/30/denser_sql/receipt.json",
+        "evidence/30/denser_sql/run.sh",
+        "evidence/30/denser_sql/test_denser.py",
         "evidence/30/encode_next/README.md",
         "evidence/30/encode_next/compare.py",
         "evidence/30/encode_next/paired.json",
@@ -7044,6 +7049,10 @@
         "evidence/30/placement/README.md",
         "evidence/30/placement/compare.py",
         "evidence/30/placement/results.json",
+        "evidence/30/placement_next/README.md",
+        "evidence/30/placement_next/compare.py",
+        "evidence/30/placement_next/results.json",
+        "evidence/30/placement_next/test_reserve_receipt.py",
         "evidence/30/pnet_export/README.md",
         "evidence/30/pnet_export/pairs.jsonl",
         "evidence/30/pnet_export/replay.py",
@@ -7055,6 +7064,7 @@
         "evidence/30/pnet_reuse/volume.json",
         "evidence/30/pnet_reuse/volume.py",
         "evidence/30/points_next/BACKFILL.md",
+        "evidence/30/points_next/CHECKPOINTS.md",
         "evidence/30/points_next/CREDIT.md",
         "evidence/30/points_next/DECISION.md",
         "evidence/30/points_next/IMPACT.md",
@@ -7064,13 +7074,22 @@
         "evidence/30/points_next/README.md",
         "evidence/30/points_next/RECURRING.md",
         "evidence/30/points_next/RESCUE.md",
+        "evidence/30/points_next/SCALE.md",
         "evidence/30/points_next/SLACK.md",
         "evidence/30/points_next/SLOTS.md",
         "evidence/30/points_next/backfill.json",
         "evidence/30/points_next/backfill.py",
         "evidence/30/points_next/browser.py",
+        "evidence/30/points_next/check_checkpoint_view.py",
         "evidence/30/points_next/check_crew.py",
         "evidence/30/points_next/check_period.py",
+        "evidence/30/points_next/checkpoint_view.py",
+        "evidence/30/points_next/checkpoints-1280.png",
+        "evidence/30/points_next/checkpoints-375.png",
+        "evidence/30/points_next/checkpoints-browser.json",
+        "evidence/30/points_next/checkpoints.html",
+        "evidence/30/points_next/checkpoints.json",
+        "evidence/30/points_next/checkpoints.py",
         "evidence/30/points_next/compare.py",
         "evidence/30/points_next/credit.json",
         "evidence/30/points_next/credit.py",
@@ -7105,6 +7124,8 @@
         "evidence/30/points_next/recurring.py",
         "evidence/30/points_next/rescue.json",
         "evidence/30/points_next/rescue.py",
+        "evidence/30/points_next/scale_score.jsonl",
+        "evidence/30/points_next/scale_score.py",
         "evidence/30/points_next/sensitivity.json",
         "evidence/30/points_next/sensitivity.py",
         "evidence/30/points_next/slack.json",
@@ -7113,6 +7134,7 @@
         "evidence/30/points_next/slots.py",
         "evidence/30/points_next/team_slots.py",
         "evidence/30/points_next/test_backfill.py",
+        "evidence/30/points_next/test_checkpoints.py",
         "evidence/30/points_next/test_credit.py",
         "evidence/30/points_next/test_decision.py",
         "evidence/30/points_next/test_impact.py",
@@ -7124,10 +7146,13 @@
         "evidence/30/points_next/test_recurring.py",
         "evidence/30/points_next/test_replay.py",
         "evidence/30/points_next/test_rescue.py",
+        "evidence/30/points_next/test_scale_score.py",
         "evidence/30/points_next/test_sensitivity.py",
         "evidence/30/points_next/test_slack.py",
         "evidence/30/points_next/test_slots.py",
         "evidence/30/points_next/test_team_slots.py",
+        "evidence/30/points_next/three_prices.json",
+        "evidence/30/points_next/three_prices.py",
         "evidence/30/production/50/admitted.json",
         "evidence/30/production/50/executable.json",
         "evidence/30/production/50/python.aa2143e.failure.json",
@@ -7196,6 +7221,11 @@
         "evidence/30/scoring_lab/reduced-smoke/first.json",
         "evidence/30/scoring_lab/reduced-smoke/grid-summary.json",
         "evidence/30/scoring_lab/reduced-smoke/replay.json",
+        "evidence/30/seal_sql/README.md",
+        "evidence/30/seal_sql/compare.py",
+        "evidence/30/seal_sql/receipt.json",
+        "evidence/30/seal_sql/run.sh",
+        "evidence/30/seal_sql/test_seal.py",
         "evidence/30/set_insert/README.md",
         "evidence/30/set_insert/compare.py",
         "evidence/30/set_insert/paired.json",
@@ -7323,6 +7353,7 @@
         "focus/data/fixture_store.py",
         "focus/data/freshness.py",
         "focus/data/fullscale_fixture.py",
+        "focus/data/gap_writer.py",
         "focus/data/graph_cli.py",
         "focus/data/graph_projection.py",
         "focus/data/graph_rules.py",
@@ -7352,6 +7383,7 @@
         "focus/demo_bootstrap.py",
         "focus/engine/benchmark.py",
         "focus/engine/crew_selection.py",
+        "focus/engine/frontier.py",
         "focus/engine/ledger.py",
         "focus/engine/max/optimizer/orchestrator.py",
         "focus/engine/max/optimizer/slots.py",
@@ -7459,6 +7491,7 @@
         "tests/integration/test_paired_replay.py",
         "tests/integration/test_performance_obligations.py",
         "tests/integration/test_pipeline_ci.py",
+        "tests/integration/test_pipeline_sql.py",
         "tests/integration/test_plan_views.py",
         "tests/integration/test_plan_wire.py",
         "tests/integration/test_publication_serializer.py",
@@ -7528,7 +7561,9 @@
         "tests/unit/test_floor_releases.py",
         "tests/unit/test_forward_admission.py",
         "tests/unit/test_free_geometry.py",
+        "tests/unit/test_frontier_coverage.py",
         "tests/unit/test_fullscale_fixture.py",
+        "tests/unit/test_gap_writer.py",
         "tests/unit/test_horizon_qualification.py",
         "tests/unit/test_hydration_pooling.py",
         "tests/unit/test_identity_time_memo.py",
@@ -7564,6 +7599,7 @@
         "tests/unit/test_sql_binary_trial.py",
         "tests/unit/test_sql_bulk.py",
         "tests/unit/test_sql_lookahead.py",
+        "tests/unit/test_sql_source_seal.py",
         "tests/unit/test_stager_batches.py",
         "tests/unit/test_staggered_fleet.py",
         "tests/unit/test_template_reuse.py",
@@ -7612,6 +7648,7 @@
         "tools/scoring_lab/specs/smoke.yaml",
         "tools/scoring_lab/specs/tiny.yaml",
         "tools/scoring_lab/stats.py",
+        "tools/scoring_lab/three_prices.py",
         "tools/search_budget_study.py",
         "tools/verify_native.sh",
         "tools/verify_source_replica.sh"
@@ -8771,6 +8808,55 @@
           "observed": "4 trials on 4,688 jobs. Same 30,732 ordered records in seven batches. Mean paired time 5.837 to 3.998 s. Serial commit matched through EOF.",
           "evidence": "evidence/30/parallel_sql/README.md",
           "pass": true
+        },
+        {
+          "case": "Frozen plan scoring at fleet scale",
+          "expected": "Exact agreement across all corrected team components and pooled grade without enumeration.",
+          "observed": "Nine synthetic passes across 30 teams. At 375,000 facts median 2.108 s initial, 0.171 s to refresh 3,713 revisions. Max 16,512 KiB. Excludes upstream evidence and SQL.",
+          "evidence": "evidence/30/points_next/SCALE.md",
+          "pass": true
+        },
+        {
+          "case": "Economic ordering and verified partial work",
+          "expected": "Price a joint QA outcome, preserve exact order and credit each verified job once.",
+          "observed": "145 outcomes, 10,083 strict comparisons. Zero economic reversals, 89 with closed jobs only. Duplicate reports unchanged. The three-price test hid 330 equal-price execution differences at display. Research only.",
+          "evidence": "evidence/30/points_next/CHECKPOINTS.md",
+          "pass": true
+        },
+        {
+          "case": "Offline checkpoint explorer",
+          "expected": "All options and 50 QA times match the archive on phone and desktop.",
+          "observed": "145 choices at each of seven widths, 50,750 line comparisons with no external requests.",
+          "evidence": "evidence/30/points_next/checkpoints-browser.json",
+          "pass": true
+        },
+        {
+          "case": "Finalized SQL pair for scoring",
+          "expected": "Resolve frozen membership from SQL, withhold unsupported prices and reject altered coverage and cut identities.",
+          "observed": "Separate scoped reader and evaluator probes passed in the disposable SQL suite. Goal and evaluation heads unchanged.",
+          "evidence": "tests/integration/test_pipeline_sql.py",
+          "pass": true
+        },
+        {
+          "case": "Concurrent commit and restart",
+          "expected": "Commit gaps with source evidence, recover sealed data after reporting rollback and retain the prior source head.",
+          "observed": "Two source versions, three controlled failures, 30,833 ordered gaps in version 2. No duplicate capture, 35 tables read back and same-key replay unchanged.",
+          "evidence": "evidence/30/seal_sql/README.md",
+          "pass": true
+        },
+        {
+          "case": "Overlapping qualification needs",
+          "expected": "Match named crews, eligibility, duty ledger and both validated decisions.",
+          "observed": "50 aircraft, 30 teams, 5,794 jobs. Reserve adjustments 72,828 to 18,458. Median neutral forecast placement CPU 2.203 to 2.002 s. Mixed overall solves.",
+          "evidence": "evidence/30/placement_next/README.md",
+          "pass": true
+        },
+        {
+          "case": "Denser 50-aircraft SQL cycle",
+          "expected": "Verify both views in 900 s for 11,588 released jobs, with all forecasts and no violations or required skips.",
+          "observed": "One fresh run. 273.147 s to lead, 446.470 s to manager. 3,203 holds, 50 conditional finishes. Both file decisions matched, 93 frozen goals, 3,185 units. Both first passes exceeded 15 s pacing shares.",
+          "evidence": "evidence/30/denser_sql/receipt.json",
+          "pass": true
         }
       ],
       "commands": [
@@ -9825,6 +9911,54 @@
         {
           "cmd": "python -m pytest -q -p no:cacheprovider tests/integration/test_pipeline_ci.py tests/unit/test_{admission_evidence,horizon_qualification}.py with all focus-app-ci evidence paths including parallel_sql and risk data (357 passed)",
           "exit": 0
+        },
+        {
+          "cmd": "bash evidence/30/seal_sql/run.sh /tmp/acq46/seal1",
+          "exit": 0
+        },
+        {
+          "cmd": "bash evidence/30/denser_sql/run.sh /tmp/acq46/dense1",
+          "exit": 0
+        },
+        {
+          "cmd": "PYTHONHASHSEED=42 bash tools/verify_native.sh",
+          "exit": 0
+        },
+        {
+          "cmd": "python -B -m evidence.30.points_next.scale_score N (3185, 250000, 375000 in three fresh passes)",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.30.points_next.checkpoints",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.30.points_next.check_checkpoint_view evidence/30/points_next",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.30.points_next.three_prices",
+          "exit": 0
+        },
+        {
+          "cmd": "bash tools/rehearse_sql.sh 1 (script loader failed to import a checkout without PYTHONPATH)",
+          "exit": 1
+        },
+        {
+          "cmd": "PYTHONPATH=$PWD bash tools/rehearse_sql.sh 1",
+          "exit": 0
+        },
+        {
+          "cmd": "env -u PYTHONPATH python -m tools.load_source_replica --help (corrected invocation)",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m ruff check . && python tools/check_imports.py && python -m focus.cli preflight --role web",
+          "exit": 0
+        },
+        {
+          "cmd": ".venv/bin/python -B -m pytest -q -p no:cacheprovider --tb=short tests/integration/test_pipeline_ci.py tests/unit/test_{admission_evidence,horizon_qualification,frontier_coverage,gap_writer,sql_source_seal}.py $(sed -n '82s/.*no:cacheprovider //p' ../.github/workflows/focus-app-ci.yml)",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -9886,6 +10020,8 @@
         "evidence/30/delta_next/mixed.json",
         "evidence/30/delta_next/results.json",
         "evidence/30/dense_next/README.md",
+        "evidence/30/denser_sql/README.md",
+        "evidence/30/denser_sql/receipt.json",
         "evidence/30/encode_next/README.md",
         "evidence/30/exact/",
         "evidence/30/exact3/",
@@ -9920,9 +10056,12 @@
         "evidence/30/parallel_sql/receipt.json",
         "evidence/30/pipeline-1/1/python.json",
         "evidence/30/placement/",
+        "evidence/30/placement_next/README.md",
+        "evidence/30/placement_next/results.json",
         "evidence/30/pnet_export/",
         "evidence/30/pnet_reuse/",
         "evidence/30/points_next/BACKFILL.md",
+        "evidence/30/points_next/CHECKPOINTS.md",
         "evidence/30/points_next/CREDIT.md",
         "evidence/30/points_next/DECISION.md",
         "evidence/30/points_next/IMPACT.md",
@@ -9932,9 +10071,13 @@
         "evidence/30/points_next/README.md",
         "evidence/30/points_next/RECURRING.md",
         "evidence/30/points_next/RESCUE.md",
+        "evidence/30/points_next/SCALE.md",
         "evidence/30/points_next/SLACK.md",
         "evidence/30/points_next/SLOTS.md",
         "evidence/30/points_next/backfill.json",
+        "evidence/30/points_next/checkpoints-browser.json",
+        "evidence/30/points_next/checkpoints.html",
+        "evidence/30/points_next/checkpoints.json",
         "evidence/30/points_next/credit.json",
         "evidence/30/points_next/crew-browser.json",
         "evidence/30/points_next/crew.html",
@@ -9952,9 +10095,11 @@
         "evidence/30/points_next/period.json",
         "evidence/30/points_next/recurring.json",
         "evidence/30/points_next/rescue.json",
+        "evidence/30/points_next/scale_score.jsonl",
         "evidence/30/points_next/sensitivity.json",
         "evidence/30/points_next/slack.json",
         "evidence/30/points_next/slots.json",
+        "evidence/30/points_next/three_prices.json",
         "evidence/30/production/1/",
         "evidence/30/production/5/",
         "evidence/30/production/50/",
@@ -9982,6 +10127,8 @@
         "evidence/30/saturated/",
         "evidence/30/scoring_lab/README.md",
         "evidence/30/scoring_lab/reduced-smoke/",
+        "evidence/30/seal_sql/README.md",
+        "evidence/30/seal_sql/receipt.json",
         "evidence/30/set_insert/paired.json",
         "evidence/30/simulation/trial.json",
         "evidence/30/slot_next/native.json",
@@ -10023,8 +10170,8 @@
         "tests/unit/test_benchmark_observer.py"
       ],
       "remaining_gaps": [
-        "The 204,675-job CS722 source took 1,140.253 s with an extended diagnostic lease. Four full-density attempts missed 900 s. The two-cut SQL trial was input only on one aircraft and copy was slower. Test overlap, reconciliation and recovery under the ordinary lease through signed publication and both authorized views.",
-        "Validate the joint score against supervisor judgments, MUST work, shared crews, mixed progress, changed costs and reviewed external delays. Repeated deliveries and prerequisite credit were tested on small fully priced menus. A full-scale attribution, approved scoring policy and operational comparison evidence remain open.",
+        "The full CS722 acquisition took 1,140.253 s on an extended lease and four full-density attempts missed the target. Only a reduced fresh 11,588-job cycle reached both views in 446.470 s with concurrent readiness writes. Test repeat/recovery, projection costs, contention and the full end-to-end target.",
+        "Scoring arithmetic scaled to 375,000 synthetic unit facts. A durable changed-row path, reviewed corrections, quarter-scale data retrieval and validated economic attribution at full scale remain open. Three comparable certified prices are unavailable from routine publication. No grading change approved.",
         "Exercise incoming commitments, tool availability, roster contingencies and mixed progress at full volume across multiple shifts. Verify separate lifetime stress, recovery and performance history.",
         "Complete dense trials, search and calibration studies, native kernel decisions and parity, full simulator and scoring experiments.",
         "Physical building and position ownership, remaining specialist work queues and historical scale need independent trials.",

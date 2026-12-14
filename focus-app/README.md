@@ -6,6 +6,10 @@ FOCUS is being built to plan all open aircraft work across shared resources befo
 
 **All 214,697 released jobs received a conditional placement** when each shortage had a synthetic eTRAC date. The executable plan kept 144,554 holds. Both independent final checks passed. The full-volume file trial took 86 minutes 40 seconds including setup. Three SQL trials on that cut and [another with 204,675 jobs at CS722](evidence/30/board_next/README.md#full-cs722-deadline) missed the 15-minute target in input preparation. The latter also filled the shared disk. The dashboard uses synthetic summaries, with no live workplace data.
 
+[One larger SQL run](evidence/30/denser_sql/README.md) forecast all 11,588 released jobs. The lead saw the verified board at 273.147 s and the manager saw both plans at 446.470 s. Both purposes matched the earlier file decisions. This is a reduced synthetic test.
+
+[One score at fleet scale](evidence/30/points_next/SCALE.md) explains how to evaluate a frozen plan separately from scheduling. At 375,000 synthetic facts, the median full pass took 2.108 s and 3,713 revised facts took 0.171 s. [Explore 145 work choices](evidence/30/points_next/checkpoints.html) or [review how partial credit works](evidence/30/points_next/CHECKPOINTS.md).
+
 [Full 50-aircraft SQL acquisition](evidence/30/storage_sql/CAPACITY.md) committed and checked all 204,675 released jobs in the CS722 scenario. The worker took 1,140.253 s. A separate replay changed no records. The longer lease was limited to this diagnostic. There was no schedule or display in this run.
 
 [Two shifts, one score](evidence/30/points_next/CREDIT.md) explains how to count a forecast delay once and share credit for interdependent jobs. Try the [offline comparison](evidence/30/points_next/period.html). The recorded demonstration policy remains unchanged.
@@ -307,6 +311,8 @@ The [GitLab file](.gitlab-ci.yml) runs verification jobs only. An optional `sql_
 See the [application-wide comparison](../README.md#technical-optimization-and-performance) for elapsed time, CPU, encoded size, peak memory and the checks that protected scheduling and grading decisions. The engineering target is **900 seconds** from the earlier of first pull or cutoff until an authorized user sees the accepted plan. One run starts 20 minutes before each shift. Counting only the scheduler would omit the largest measured costs on the released-work fixture.
 
 ### Recent controlled checks
+
+[Updating corrected unit facts](evidence/30/points_next/SCALE.md) took a median 0.171 s for 3,713 replacements versus 1.887 s to rescan all 375,000 revised dispositions. All 30 team totals matched. [Grouping overlapping qualification windows](evidence/30/placement_next/README.md) saved 9.1% of median placement CPU on the 30-team profile. [Overlapping readiness writes](evidence/30/seal_sql/README.md) passed rollback and restart tests and [one larger SQL cycle](evidence/30/denser_sql/README.md) reached both dashboards in 446.470 s. These measurements have different scopes.
 
 [SQL page compression](evidence/30/storage_sql/README.md) saved 273.45 MiB across 398,272 rows and 77 indexes. Acquisition took 125.0 s with compression and 116.6 s without. Both source processes peaked at 777 MiB. In a [separate insert test](evidence/30/index_next/README.md) a table lock shortened the median by 28.3%. Concurrent reader impact is unknown. Both settings remain experimental.
 

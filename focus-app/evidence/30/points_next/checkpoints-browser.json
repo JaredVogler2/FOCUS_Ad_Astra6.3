@@ -1,0 +1,43 @@
+{
+  "browser": "156.0.8078.79",
+  "offline": true,
+  "sha256": "21a346b9cd803642cd65b5e5af7263d5c33d0d944670b7511ab4ae40441e92a7",
+  "checks": [
+    {
+      "width": 1280,
+      "outcomes": 145,
+      "line_comparisons": 7250
+    },
+    {
+      "width": 375,
+      "outcomes": 145,
+      "line_comparisons": 7250
+    },
+    {
+      "width": 320,
+      "outcomes": 145,
+      "line_comparisons": 7250
+    },
+    {
+      "width": 430,
+      "outcomes": 145,
+      "line_comparisons": 7250
+    },
+    {
+      "width": 768,
+      "outcomes": 145,
+      "line_comparisons": 7250
+    },
+    {
+      "width": 960,
+      "outcomes": 145,
+      "line_comparisons": 7250
+    },
+    {
+      "width": 1600,
+      "outcomes": 145,
+      "line_comparisons": 7250
+    }
+  ],
+  "errors": []
+}

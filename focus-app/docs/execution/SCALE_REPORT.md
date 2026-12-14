@@ -8,6 +8,9 @@ FOCUS has scheduled every released job on a 50-aircraft cut with complete part e
 
 ## Latest controlled comparisons
 
+* [Four times the earlier SQL demonstration volume](../../evidence/30/denser_sql/README.md) reached authorized views at 273.147 and 446.470 s. This test had 11,588 jobs on 50 aircraft, 5.66% of the full CS722 cut. [Crash recovery probes](../../evidence/30/seal_sql/README.md) used separate one-aircraft cuts. [Rare qualification coverage](../../evidence/30/placement_next/README.md) reduced median placement CPU by 9.1% in a 30-team study.
+* [Scoring arithmetic](../../evidence/30/points_next/SCALE.md) streamed 375,000 facts in a median 2.108 s. No scheduler call is needed for a frozen-plan grade. The separate three-price experiment preserved cost order and lost useful execution distinctions when rounded. Keep economic investigations outside the shift window.
+
 * [Parallel readiness writes](../../evidence/30/parallel_sql/README.md) reduced the combined preparation and write interval by 31.5% on one aircraft. Forced rollbacks and an ordinary serial commit checked the same input. Even eliminating all 91.475 s of readiness batch time on the full CS722 run would leave 1,048.778 s of acquisition before scheduling.
 
 * [Qualification coverage and Rust start searches](../../evidence/30/solver_next/README.md) reduced median forecast placement CPU from 3.034 to 2.150 s for 5,794 jobs on 50 aircraft. The single executable solve took 19.832 s versus 19.727 s originally. The forecast took 27.107 s versus 46.733 s. All decisions matched. A full-density timing cannot be inferred.

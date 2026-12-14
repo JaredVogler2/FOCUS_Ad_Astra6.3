@@ -10,6 +10,14 @@ same day in [`BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md`](BRIEF_ADDENDUM_2026-12-04
 
 Continue in [FOCUS Ad Astra 6.3](https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3) on `main`. The [working goals](GOALS.md), [report index](../reports/README.md) and [repository guide](../../../README.md) summarize the checkpoint. The original specification and application retain their relative paths. This remains an active build.
 
+### Scoring scale and larger SQL cycle · December 14
+
+[One score across 50 aircraft](../../evidence/30/points_next/SCALE.md) used 375,000 resolved synthetic units in a median 2.108 seconds. Updating 3,713 corrections took 0.171 seconds. Every update matched the full recount. A separate [mixed-progress experiment](../../evidence/30/points_next/CHECKPOINTS.md) identified 89 ranking reversals from erasing verified partial work. The [offline comparison](../../evidence/30/points_next/checkpoints.html) covers 145 outcomes. Three certified prices suffice to preserve economic order in this bounded test, but rounding hid 330 execution differences. A-88 keeps ordinary evaluation separate from scheduling and leaves the D-27 demonstration unchanged.
+
+[One 11,588-job SQL cycle](../../evidence/30/denser_sql/README.md) finished a lead board in 273.147 seconds and a manager view in 446.470 seconds. The executable plan held 3,203 jobs. All 11,588 jobs had a conditional forecast. Both decision hashes matched the earlier file study, with no violations or required skips. The signer preserved 93 goals and 3,185 units. The [source recovery study](../../evidence/30/seal_sql/README.md) preserved the prior cut through three interruptions and rechecked 35 tables after restart. [Crew coverage accounting](../../evidence/30/placement_next/README.md) saved 9.1% of median placement CPU in a separate study.
+
+**Stage 30 stays open.** The larger SQL run reached 5.66% of full CS722 volume. It did not repeat or interrupt a signer. No full-density end-to-end deadline, live operation, approved economic grade or production event reconciliation is established. Next measure and reduce acquisition and publication costs, repeat the larger run with recovery and check that scoring evidence survives rolling changes.
+
 ### Overlap in the source step · December 14
 
 [Four synthetic SQL trials](../../evidence/30/parallel_sql/README.md) on 4,688 jobs matched the snapshot identity, projection manifest and seven acknowledged readiness batches. Running the writer concurrently with preparation cut the paired elapsed mean from 5.837 to 3.998 s. The study rolled back all four attempts, confirmed the source stayed open and committed normally afterward. All 30,732 gap ordinals and values matched through end of stream. Ten checks include cancellation and concurrent errors. No default change.
