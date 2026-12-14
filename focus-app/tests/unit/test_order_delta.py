@@ -168,3 +168,32 @@ def test_confirmed_empty_and_repopulated_feed(tmp_path):
     another.mkdir()
     assert attempt(another, [], [change(None, B)], [B])["inserted"] == 1
     assert (another / "out").read_bytes() == ndjson([B])
+
+
+def test_cli_rebuilds_once_and_rejects_incomplete_evidence(tmp_path, capsys):
+    from tools.order_delta import main
+
+    (tmp_path / "prior").write_bytes(ndjson([A, OTHER]))
+    (tmp_path / "changes").write_bytes(ndjson([change(A, DONE), change(None, B), change(OTHER, None)]))
+    expected = ndjson([DONE, B])
+    confirmation = {
+        "dataset": "master_task_list",
+        "scope": SCOPE,
+        "base_cutoff_utc": "2026-10-26T09:40:00Z",
+        "cutoff_utc": CUT,
+        "base_sha": sha256((tmp_path / "prior").read_bytes()).hexdigest(),
+        "changes_sha": sha256((tmp_path / "changes").read_bytes()).hexdigest(),
+        "content_sha": sha256(expected).hexdigest(),
+        "rows": 2,
+    }
+    args = ["--scope", SCOPE, "--cutoff-utc", CUT]
+    for name in ("prior", "changes", "output", "confirmation"):
+        args.extend(["--" + name, str(tmp_path / name)])
+    (tmp_path / "confirmation").write_bytes(canonical_bytes(confirmation))
+    assert main(args) == 0
+    assert (tmp_path / "output").read_bytes() == expected
+    assert '"approved_stage_receipt":false' in capsys.readouterr().out
+    (tmp_path / "confirmation").write_text("{}")
+    assert main(args) == 2
+    assert capsys.readouterr().err == "ORDER_REFRESH_REJECTED\n"
+    assert (tmp_path / "output").read_bytes() == expected

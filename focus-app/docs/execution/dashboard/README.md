@@ -4,13 +4,23 @@ Open [index.html](index.html) in a browser that permits local HTML and JavaScrip
 
 ![Building director's view showing the scope controls, work trend, primary causes and position breakdown](overview.png)
 
+## Review CS722 risk and changing forecasts
+
+[Open CS722 risk](https://focus-ad-astra.vercel.app/#risk) as **Building director** or **Planning & data**. The page groups three synthetic experiments. Controls change only the study beside them.
+
+1. **When could rework arrive?** Choose the share at position 2 (CS722) and position 3. Compare 7, 14 and 21 days. With an illustrative 80% share, those two positions account for 33,600 of 42,300 possible repairs in the next 14 days. Only written repairs can enter a schedule.
+2. **What changes on the floor?** Compare [five reduced forecasts](../../../evidence/30/horizon/CS722.md) at a fixed 80% share. Extra damage changes crew assignments without increasing cost. Longer work standards can affect delivery. No prior plan was protected in this study.
+3. **How many delivery dates are known each shift?** Select any of [six consecutive shifts](../../../evidence/30/horizon/SHIFTS.md). On October 26 shift 2, one job has an undated shortage, 51 cannot keep a prior start and 218 wait for predecessors. The fleet total is unknown. Shift 3 returns to 50 known finishes. Each shift keeps its original grading baseline.
+
+[![Workload by position, assignment changes and forecast coverage over six shifts](risk.png)](https://focus-ad-astra.vercel.app/#risk)
+
 ## Review the 50-aircraft forecast
 
 [Open Full fleet](https://focus-ad-astra.vercel.app/#fleet) as the building director. **Fleet delivery** opens this view by default. The [underlying synthetic study](../../../evidence/30/dated/README.md#full-density) places every released job when all part dates are known. The preview sends 50 aircraft summaries to the browser and keeps the 214,697 job records off the public site.
 
 1. Compare 70,143 executable placements with 144,554 holds. The forecast can reserve future work after material and predecessors are expected. The mechanic must still check readiness before starting.
 2. Filter to 33 late aircraft and sort by cost. Open 1232 for the highest cost. Sort by minutes to see 1222 first instead. The daily rates differ. Each detail shows four station loads, released baseline and written rework, CS744 unload, the grace period and the price basis.
-3. Choose **Processing time** to see 1,881.247 s to prepare the inputs, 2,752.662 s through executable validation including inputs, and another 2,404.488 s for the forecast. Both SQL cut-to-display attempts at this volume missed 900 s. The full-volume file forecast is an independent study.
+3. Choose **Processing time** to see 1,881.247 s to prepare the inputs, 2,752.662 s through executable validation including inputs, and another 2,404.488 s for the forecast. All three SQL cut-to-display attempts at this volume missed 900 s. The full-volume file forecast is an independent study.
 
 [![Conditional forecast for all 214,697 released jobs across 50 aircraft](full.png)](https://focus-ad-astra.vercel.app/#fleet)
 
@@ -20,7 +30,7 @@ Open [index.html](index.html) in a browser that permits local HTML and JavaScrip
 
 1. Select **Late only** to see the 23 late lines. Sort by cost or minutes. Open a line to see the rate, penalty clock and conditional finish.
 2. Choose **Trace a part to its next job**. The example follows kit KIT-0-3-01 to two jobs on line 1201. A date-only estimate of October 29 lets the forecast place work at midnight on October 30. The mechanic still needs confirmation of receipt.
-3. Choose **SQL timing & recovery** to [compare the cold, recovered and warm runs](timing.png) against the 900-second target. Switch between **First trial** and **Second trial** to compare the same 3,040 jobs before and after optimization. The [archived trial](../../../evidence/30/dated/README.md#published-50-aircraft-study) used a separate SQL application. The exported preview makes no database calls.
+3. Choose **SQL timing & recovery** to [compare the cold, recovered and warm runs](timing.png) against the 900-second target. Compare **First trial**, **Second trial** and [**Rust trial**](../../../evidence/30/dated/README.md#sql-trial-with-rust-and-verified-input-reuse) on the same 3,040 jobs. The [archived trial](../../../evidence/30/dated/README.md#published-50-aircraft-study) used a separate SQL application. The exported preview makes no database calls.
 4. Compare 3,040 jobs forecast with 2,299 executable at the cut. The rest are waiting for parts or a predecessor. The [dated study](../../../evidence/30/dated/README.md) uses reduced volume across 50 aircraft. **SQL rehearsal** shows a separate 800-job run.
 
 [![Executable, held and conditional work and delivery cost by line](dated.png)](https://focus-ad-astra.vercel.app/#forecast)
@@ -41,7 +51,7 @@ python docs/execution/dashboard/check.py --hosted /tmp/focus-hosted.html
 python -m pytest -q docs/execution/dashboard
 ```
 
-On December 13, 2026 the public URL returned HTTP 200 and matched the generated HTML byte for byte. The hosted HTML was 227,101 bytes with SHA-256 `5db60c0742c68ca007d73d3399fbdbc66302a0cd484eec75ba9ece9195203618`. Chromium opened both fleet links, checked line details, rate types, filters, the material trace and time panels, and tested widths from 320 to 1,440 pixels. [The identical local export](hosted-browser.json) passed 98 role and layout combinations with no additional network requests. These tests do not time the production pipeline.
+On December 14, 2026 the public URL returned HTTP 200 and matched the generated HTML byte for byte. The hosted HTML was 237,685 bytes with SHA-256 `309f3e39f99fd3cc041278d5fde1f733c5a98c2287bb50926dc01a4d36254fa9`. Chromium checked the live CS722 link at seven widths from 320 to 1,440 pixels, including five alternative forecasts and all six successive shifts. [The identical local export](hosted-browser.json) passed 98 role and layout combinations with no additional network requests. These tests do not time the production pipeline.
 
 ## Read a historical shift result
 

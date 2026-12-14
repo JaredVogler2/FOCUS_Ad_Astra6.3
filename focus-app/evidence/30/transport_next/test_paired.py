@@ -50,3 +50,29 @@ def test_paired_transport_receipt():
     assert savings == [10.65, 11.20, 11.26]
     for mode in modes[1:]:
         assert sum(a < b for a, b in zip(wall[mode], wall["plain"], strict=True)) == 3
+
+
+def test_sql_streaming_recheck_and_late_failure():
+    receipt = strict_loads(Path(__file__).with_name("stream.json").read_bytes())
+    assert receipt["synthetic"] is True and receipt["dirty"] is False
+    assert receipt["commit"] == "909ff257fade0896fc37cf7b9d85dd18197eec63"
+    assert receipt["faults"] == [
+        {"table": "focus.SnapshotEdge", "before_rollback": 20112, "after_rollback": 0}
+    ]
+    control = strict_loads(Path(__file__).with_name("paired.json").read_bytes())
+    assert receipt["fleet"] == control["fleet"]
+    assert receipt["tables"].keys() == control["tables"].keys()
+    modes = ("plain", "ahead_gzip", "stream")
+    times = {mode: [0] * 3 for mode in modes}
+    for table, block in receipt["tables"].items():
+        prior = control["tables"][table]["trials"][0]
+        assert len(block["trials"]) == 9 and len(block["sha256"]) == 64
+        for i in range(3):
+            for mode, row in zip(
+                modes[i:] + modes[:i], block["trials"][3 * i : 3 * i + 3], strict=True
+            ):
+                assert row["mode"] == mode
+                assert row["rows"] == prior["rows"] and row["batches"] == prior["batches"]
+                assert 0 < row["driver_ns"] <= row["wall_ns"] and row["cpu_ns"] > 0
+                times[mode][i] += row["wall_ns"]
+    assert [round(median(t) / 1e6) for t in times.values()] == [9579, 9569, 8594]

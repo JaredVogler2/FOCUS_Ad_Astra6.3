@@ -1,0 +1,69 @@
+# Getting a 50-aircraft plan to the floor before shift start
+
+**December 14, 2026 · Synthetic engineering results · Stage 30 open**
+
+FOCUS has scheduled every released job on a 50-aircraft cut with complete part estimates. It has yet to publish that workload before shift start. **Keep the full delivery forecast and show shorter windows for near-term decisions.** Two weeks of scheduling left 41 aircraft without finishes in the comparison. The largest opportunity to shorten the pre-shift path is to reduce repeated preparation and reconstruction of the same data. Both major scheduling passes also need to get faster.
+
+[Explore the studies](https://focus-ad-astra.vercel.app/#risk) · [Technical README](../../../README.md#technical-optimization-and-performance) · [Evidence and reproduction](../../evidence/30/REPORT.md) · [Planning rules](GOALS.md)
+
+## What must be ready
+
+One planning cycle starts 20 minutes before each shift. Track three milestones on a common clock.
+
+1. For operations, the [20-minute publication rule](../../../docs/reference/10_PIPELINE_AND_OPERATIONS.md#3-the-20-minute-window) measures cut to executable finalization. The signed read model and frozen goals must be current by shift start. A separate dispatch check still verifies readiness.
+2. Aim for **900 s from the earlier of first pull and cut to an authorized, usable display**. Count queuing, the upstream loader, calculation, validation, staged readback, approval, publication, recovery and the first rendered view. Record the actual shift start independently.
+3. Record through-delivery coverage, cost, validation and publication for the forecast from the same cut. The executable can publish first. Report both-ready time as well. The reduced SQL tests time a manager display after both plans. An old forecast must carry its original timestamp.
+
+## Where the time goes
+
+The [file run](../../evidence/30/dated/50/native.md) at `9e36c37` used CPython 3.12.14 and the optional Rust start search on a shared Linux Xeon Platinum 8573C host with 4 vCPU and 16 GiB. Peak worker RSS was 6,154 MiB. At 05:40 Eastern on October 26 the source had 214,697 open jobs, 467,005 phases and 956,932 edges across 50 aircraft. The scenario assumed all 34,394 shortages had eTRAC dates. It lacked individual tool records and a prior plan.
+
+| Consecutive file intervals | Seconds | What the result means |
+| --- | ---: | --- |
+| First pull to promotion | 1,256.334 | Exceeded 20 minutes before any assignment |
+| Independent reconstruction | 624.913 | Input total reached 1,881.247 s |
+| Executable and final validation | 871.415 | 70,143 placed, 35,427 waiting for parts and 109,127 for predecessors |
+| Additional forecast and final validation | 2,404.488 | All 214,697 placed conditionally with 2,852 named people |
+| **First pull through both validations** | **5,157.150** | Excludes SQL, signing, acceptance and display |
+
+The worker including setup took 5,199.561 s. On this run, meeting 900 s with the same sequence would require **at least 3.06×** acceleration through executable validation alone or **5.73×** through both validations. Even 1,200 s would require 4.30× for both. These ratios divide measured work by the entire allowance. Publication and display still need time. The file and SQL experiments use different storage paths.
+
+The [three SQL Server attempts](../../evidence/30/dated/README.md#sql-deadline-at-full-density) at this density all exhausted 900 s before scheduling. At `00ac3a6`, capture and readback took 73.330 s within 444.324 s before storage. Another 196.655 s covered checks, compression and snapshot upload. Of the next 257.932 s spent writing reporting rows, 210.637 s elapsed in driver calls. SQL had acknowledged only 375,602 of 956,932 edges and the source transaction had yet to commit. These trials cannot identify production network or database throughput.
+
+The [reduced SQL run](../../evidence/30/dated/README.md#sql-trial-with-rust-and-verified-input-reuse) at `3602dcf` used 3,040 jobs on 50 aircraft, about 1.4% of released volume. Cold, recovered and warm displays took 196.006, 201.173 and 239.011 s. Each reconciled 1,074 frozen units and 92 goals. Rust accelerated selected operations. One app process reused authenticated input under separate scheduling and validation leases. Synthetic and database clocks differed, upstream setup was outside the timer and the machine was shared. Do not extrapolate those times to a full fleet.
+
+## Why the last weeks still matter
+
+| Experiment | Finding | Decision |
+| --- | --- | --- |
+| [Count all released work](../../evidence/30/horizon/README.md#full-density-release-census) | 72,947 had reached load. The remaining 141,750 were already visible. A 21-day load filter drops 50,625 jobs and 11 complete lines. | Use release to define inventory. Enforce station load at placement. |
+| [Limit starts on the reduced cut](../../evidence/30/horizon/README.md#paired-scheduling-trial) | At 14 / 21 days, scheduling and validation fell from 20.329 to 14.598 / 16.938 s. Only 9 / 14 of 50 finishes remained known. | Use short windows for crew and supplier views. Preserve delivery outcomes and the shared resource ledger. |
+| [Compare both purposes in parallel](../../evidence/30/horizon/PARALLEL.md) | Decision and validation hashes matched. Concurrent pairs took 17.678 and 18.753 s. Sequential pairs took 23.637 and 36.361 s with competing load on the last trial. | Repeat on isolated cores with aggregate memory limits. Keep executable publication first and every worker's authorization intact. |
+| [Economic dispatch](SEARCH_BUDGET.md) | Neutral and economic forecast passes took 1,025.443 and 1,057.404 s. The second pass reduced projected cost by $369,908.68. | Preserve both passes. This first cut used no local improvement moves and proved no global minimum. |
+
+The historical [full forecast](../../evidence/30/dated/README.md#full-density) estimated $12,533,252.70 in conditional exposure on 33 late aircraft. Of this, $8,694,055.50 accrues after the 21-day boundary. It would be misleading to report a lower subtotal from an incomplete schedule as savings. A finish includes all required work that is visible at the cut. Charge each late minute at the applicable daily rate divided by 1,440 after the two full local calendar days following planned CS744 unload. Ten rates use a flagged same-model mean.
+
+## CS722 and uncertainty
+
+[Position 2 is CS722](DECISIONS.md). Preserve the original code 9902 only in older experiments. There is no measured rework mix. In the [full-density counts](../../evidence/30/horizon/CS722.md), shifting 60%, 80% or 90% of lifetime repairs to positions 2 and 3 leaves 211,350, 204,675 or 201,347 jobs visible today. The 80% case adds 42,300 possible repairs in the next 14 days, including 33,600 in those later positions. They are potential workload. The scheduler cannot give unwritten jobs a crew, completion, cost or credit.
+
+[Five smaller forecasts](../../evidence/30/horizon/CS722.md#five-forecasts-at-the-same-cut) used the same 912 people, 405 dated shortages and no prior assignments. Adding 60 written repairs required 113.75 person-hours and changed 275 first-shift crew selections with no penalty change. A week of slippage on one kit changed 20 phases within 14 days. Raising later baseline duration standards 20% changed 36 finishes and increased exposure by $3,347.39. These are sensitivity tests. They cannot establish probabilities or grade mechanics.
+
+[Six consecutive shifts](../../evidence/30/horizon/SHIFTS.md) used a separate reduced fleet with real feedback within the simulation. Two runs reproduced the same 12 plan decisions and 497 frozen unit results. Although all independent validations passed, only 28 aircraft retained a projected finish at every cut. The second shift had one new undated part hold, 12 blocked descendants, 51 deferrals where the earliest start moved past a protected start, and 206 dependent deferrals. The prior slot remains unsafe. Count coverage losses and compare costs only for aircraft known on both cuts. Keep original shift goals and any reviewed excuses separate from forecast revisions.
+
+For calibration, record each forecast as issued and compare it with subsequent releases and actual finishes by position, minor model and days ahead. Report late part arrivals, new repair hours including inspections, finish error, orders with no estimate and post-cut changes separately. Use representative completed histories before setting any capacity reserve. The [scoring study](CALIBRATION.md) has demonstration status.
+
+## What can travel as changes
+
+An [overnight master-order experiment](../../evidence/30/delta_next/README.md#updates-deletions-and-a-verified-file-for-staging) applied 9,225 inserts, 500 completions and three deletions. The local producer used 69 MiB peak RSS and rebuilt 213,897 typed rows with the same digest as an independently generated current list. The change file used 5.13 MB versus 95.98 MB for the new full list. Local verification and writing took 8.358 s versus 4.951 s to generate and hash the full reference. This is a reduction in transfer volume only. It leaves the larger SQL and scheduling costs intact.
+
+## Next engineering tests
+
+The approved step ceilings sum to 1,080 s before display. As an experiment only, divide the 900 s display target into **180 s** for the loader and verified input, **360 s** for loading and computing the executable, **60 s** for independent final checks, **120 s** for staging and readback, **60 s** for signing and publication, **30 s** for display and **90 s** for waits and recovery. These are targets, with no change to policy. Benchmark the additional forecast separately and test overlap on the same verified input.
+
+1. **Reduce repeated SQL work.** Verify source revisions through each cut and reconcile all changes against a fresh census, including deletes, corrections and unchanged counts. Reuse immutable model-level graph definitions with [scope and revision checks](GITLAB_DATA_PIPELINE.md). Measure query, transfer, admission, projection, SQL logging, verification and commit separately. A gap requires a full read or a blocked promotion. Intraday collection must never start another scheduling run.
+2. **Check one typed stream while writing it.** The [SQL trial](../../evidence/30/transport_next/README.md) saved 75.58% of parameter bytes and 11.26% of median insert time on 42,688 rows. The second experiment reduced median verification plus insert time by 10.3%. Retain the independent readback, digest, transaction boundary and corruption rollback. Measure larger indexed tables next. Compression alone is insufficient.
+3. **Reuse verified inputs and exact crew checks.** Reuse a previously computed portion only after proving it unchanged. Rebuild affected work and recheck all shared resource conflicts. Keep line-specific dependency endpoints. Test invalidation when qualifications, kits, roster, clocks or calendars change. [Checking the first preferred crew together](../../evidence/30/crew_next/README.md) reduced duty reconstructions 581 → 393 with matching bookings. Profile full ledger and graph operations before moving more into [Rust](NATIVE_DECISION.md).
+4. **Repeat under realistic change.** Include prior assignments, actual progress, roster losses, inspections, a tool feed, new defects, missing dates and shift transitions. Require zero violations, zero skipped required checks, complete inventory, like-for-like prices and authorized readback, including after interruption. Keep unresolved outcomes visible. Verify both full-density and smaller controls with aligned clocks on the intended runner.
+
+The workplace still owns protected GitLab runners, source mappings, time semantics, identities and data access. No synthetic experiment establishes live readiness.

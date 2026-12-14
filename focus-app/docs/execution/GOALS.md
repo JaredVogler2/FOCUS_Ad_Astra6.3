@@ -1,6 +1,6 @@
 # Planning goals and assumptions
 
-This is the working brief for the December 13, 2026 checkpoint. It summarizes the [owner's instructions](OWNER_REQUIREMENTS.md), [implementation decisions](DECISIONS.md), [constraint catalog](../../../docs/reference/06_SCHEDULING_CONSTRAINTS.md) and [reviewed corrections](SPEC_CONFLICTS.md). See [progress](PROGRESS.md) and [status by stage](STATUS.json) for implemented scope.
+This is the working brief for the December 14, 2026 checkpoint. It summarizes the [owner's instructions](OWNER_REQUIREMENTS.md), [implementation decisions](DECISIONS.md), [constraint catalog](../../../docs/reference/06_SCHEDULING_CONSTRAINTS.md) and [reviewed corrections](SPEC_CONFLICTS.md). See [progress](PROGRESS.md) and [status by stage](STATUS.json) for implemented scope.
 
 ## What qualifies as success
 
@@ -12,8 +12,10 @@ For the 50-aircraft test, include the dynamic set of aircraft with open work. Ac
 
 | Topic | Working rule and test implications |
 | --- | --- |
-| Aircraft and positions | Expect 4,000–4,500 baseline and 2,500–3,000 rework jobs per aircraft. The upper case is 375,000 jobs over 50 aircraft. Four positions use four working dates each. Position 0 uses 700 as a station hint. The remaining station codes in the test are synthetic. Open work varies by cut. |
+| Aircraft and positions | Expect 4,000–4,500 baseline and 2,500–3,000 rework jobs per aircraft. The upper case is 375,000 jobs over 50 aircraft. Four positions use four working dates each. Use CS700 at position 0 and CS722 at position 2. The new simulator study uses synthetic codes at positions 1 and 3. Archived benchmarks retain their original placeholders. Open work varies by cut. |
 | Job release | [D-39](OWNER_REQUIREMENTS.md) places job appearance roughly one month before that aircraft’s control-station load. Use actual source presence, keep unfinished carryover and plan visible future jobs no earlier than load. Unknown future rework cannot be committed. Compare the staggered workload separately from the upper-volume stress test. |
+| Rework and uncertainty | Most repairs begin to accumulate at CS722 or later. Estimate potential demand separately by position and days to load. Only actual written work enters a schedule. [Scenario assumptions](../../evidence/30/horizon/CS722.md) remain uncalibrated. |
+| Planning horizon | Forecast every released job through delivery. [Two and three weeks](../../evidence/30/horizon/README.md) are useful for reviewing upcoming work. Stopping the schedule at those boundaries can hide most late minutes and change near-term assignments. |
 | Dependencies | Reuse baseline definitions by applicable minor model. Resolve jobs and predecessors on the same aircraft line. For `FINISH <= START`, the successor starts at or after the local predecessor release (including required inspections) plus the signed offset. With zero offset, equality is valid. See [the model 9 boundary test](../../evidence/30/pnet_reuse/README.md#finish-to-start-at-the-exact-minute). Another aircraft cannot satisfy it. Preserve every typed source relationship. The test generator gives interior baseline jobs two to five predecessors and successors, with natural entry and exit jobs. This range is not a production limit. |
 | Workforce | Use effective roster assignments before attendance marks are available. Exclude known absences. The assumed utilization cap is floor(0.85 × eligible team roster) distinct activated people per shift. Apply it once. Reconcile actual attendance separately. Check qualifications over the whole interval, crew size, calendar, breaks, overtime authorization, travel and simultaneous duties. |
 | Global resources | Aircraft share eligible mechanics, inspectors, support and constrained resources. Reserve every assigned person on a single timeline. Verify tools against a real feed before claiming coverage of tool contention. |
@@ -50,7 +52,7 @@ The [full-density admission diagnostic](../../evidence/30/snapshot50/README.md) 
 
 The [six-shift regression](../../evidence/30/staggered/README.md#six-shifts-with-new-work) used 50 aircraft with reduced order volumes, operational feedback and the 30-calendar-day synthetic lead. It linked 536 performance units and 186 team-shift results to their frozen obligations. The [larger cut](../../evidence/30/staggered/README.md#full-50-aircraft-pre-shift-timing) missed the window before scheduling. Production-scale latency remains the main open performance question.
 
-The latest [complete-date cut](../../evidence/30/dated/README.md#full-density) forecast 214,697 jobs on 50 aircraft with 2,852 named people. [Review each line](https://focus-ad-astra.vercel.app/#fleet). Both full-scale SQL trials reached 900 s before scheduling. The smaller 3,040-job trials verified six authenticated displays, including two recoveries. This leaves full-volume latency, repeatability after realistic progress and full-volume publication unverified.
+The latest [complete-date cut](../../evidence/30/dated/README.md#full-density) forecast 214,697 jobs on 50 aircraft with 2,852 named people. [Review each line](https://focus-ad-astra.vercel.app/#fleet). All three full-scale SQL trials reached 900 s before scheduling. The smaller 3,040-job trials verified nine authenticated displays, including three recoveries. The [scale report](SCALE_REPORT.md) identifies the remaining work. This leaves full-volume latency, repeatability after realistic progress and full-volume publication unverified.
 
 ## Work still needed
 

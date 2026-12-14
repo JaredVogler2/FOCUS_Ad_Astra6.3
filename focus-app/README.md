@@ -64,6 +64,12 @@ python -m focus.cli serve --bind 127.0.0.1 --port 5055
 
 Sign in as the demo manager and open [Floor simulation](http://127.0.0.1:5055/simulation#performance). Choose a shift, then select a team to inspect planned work and actual results, or open its excusals. The [desktop](evidence/30/simulation/team-performance.png) and [mobile](evidence/30/simulation/team-performance-mobile.png) views distinguish a zero score from a neutral evaluation. All eleven simulation operations require building-wide team access. The application reads the SQLite study in read-only mode. To repeat, use a new directory. The [scoring lab](evidence/30/scoring_lab/README.md) explains the calibration checks.
 
+### Try CS722 at position 2
+
+Run [six shifts with changing work](evidence/30/horizon/SHIFTS.md#reproduce) using `--release-lead-days 30 --cs722 --rework-weights 1 1 4 4 --complete-etrac`. The four weights give an illustrative 10%, 10%, 40%, 40% repair split. Baseline shares stay independent. Omit the weights to retain the baseline distribution. Omit `--cs722` to reproduce older station codes. The date option supplies initial estimates. Newly discovered shortages can still lack a date.
+
+[Explore the results](https://focus-ad-astra.vercel.app/#risk). The [order census and five disruption tests](evidence/30/horizon/CS722.md) and [rolling horizon comparison](evidence/30/horizon/README.md) have different workloads. The simulator includes only released work at each cut.
+
 ## Compare a shift with the plan crews received
 
 Run `python -m evidence.22.replay --out /tmp/focus-evaluations.json` for a [signed shift, late observations and scoped performance comparisons](evidence/22/REPORT.md). The [fleet check](evidence/22/fleet.json) is reproducible with `python -m evidence.22.fleet --out /tmp/focus-fleet-results.json`.
@@ -297,6 +303,8 @@ The process peaked at 6,154 MiB. Python coordinates the plan and validation. Rus
 
 [All three full-volume SQL trials](evidence/30/dated/README.md#sql-deadline-at-full-density) missed 900 s in acquisition. The [third run](evidence/30/dated/README.md#where-the-third-full-sql-run-stopped) spent 444.324 s before storage, 196.655 s preparing and uploading the snapshot, then 257.932 s writing reporting rows through the last acknowledged batch. Only 375,602 of 956,932 edges had reached that point. No verified snapshot, acceptance or authenticated display followed. The 15-minute end-to-end requirement remains open.
 
+Read the [scale report](docs/execution/SCALE_REPORT.md) for the timing requirements, why a 14- or 21-day limit hides delivery exposure, and where further improvement is needed. Reproduce the [concurrent scheduling study](evidence/30/horizon/PARALLEL.md), [SQL Server transport tests](evidence/30/transport_next/README.md) and [crew selection comparison](evidence/30/crew_next/README.md) separately. Component savings cannot be added to forecast a publication time.
+
 ### Delivery dates and throughput
 
 The [dated benchmark](evidence/30/dated/README.md) requires a conditional placement for every released job. A forecast requires all expected releases and a known price on every aircraft. Unknown or missing obligations remain visible. A date-only eTRAC estimate allows the forecast to start at the next local midnight. Only a verified receipt clears the dispatch hold. A [two-aircraft regression](tests/integration/test_etrac_through_delivery.py) checks minute precision, local finish-to-start dependencies and the penalty clock.
@@ -307,7 +315,9 @@ For the [3,040-job end-to-end test](evidence/30/dated/README.md#published-50-air
 
 The [second SQL trial](evidence/30/dated/README.md#repeat-after-optimization) used a fresh database and the same inventory after changes to crew search, projection and signing. Cold, recovered and repeat displays took **316.949, 262.425 and 265.120 seconds**. Scheduling used 16.7%–20.7% of elapsed time. Both trials matched the file study across all 12 decisions. Use the comparison below to check timings and frozen counts. The [three-shift integration case](evidence/30/dated/shift_changes.md) also demonstrates how the same on-time work can retain an older, late forecast after repair.
 
-The [SQL timing breakdown](evidence/30/dated/README.md#what-costs-time-in-acquisition) covers all six samples. The benchmark now keeps completed source timings if a worker times out before returning its receipt. Only the completed, independently checked plan can count toward a successful run.
+The [Rust trial](evidence/30/dated/README.md#sql-trial-with-rust-and-verified-input-reuse) reached the manager in **196.006, 201.173 and 239.011 seconds**. It reused verified input between adjacent app steps, kept the validation lease separate and matched all six file decisions for these three runs. The synthetic and SQL clocks still differ.
+
+The [SQL timing breakdown](evidence/30/dated/README.md#what-costs-time-in-acquisition) covers the first six samples. The benchmark now keeps completed source timings if a worker times out before returning its receipt. Only the completed, independently checked plan can count toward a successful run.
 
 The [dense SQL writer](evidence/30/bind_next/README.md) avoids copying each record into an extra dictionary when five snapshot tables have the exact expected column order. Eight paired trials on 42,688 rows reduced median preparation CPU by 16.4%. Database time was outside this test.
 
@@ -319,6 +329,8 @@ After [installing the project](#install-from-this-directory), use the activated 
 python -m evidence.30.check_performance
 python -m evidence.30.dated.audit --expect-engine native
 python -m evidence.30.dated.deadline
+python -m pytest -q evidence/30/horizon evidence/30/transport_next evidence/30/delta_next tests/unit/test_order_delta.py docs/execution/dashboard/test_risk_data.py
+python -m evidence.30.dated.sql_audit evidence/30/dated/pipeline-repeat/50/python.json evidence/30/dated/pipeline-native/50/native.json
 python -m evidence.30.dated.sql_audit evidence/30/dated/pipeline/50/python.json evidence/30/dated/pipeline-repeat/50/python.json
 python -m evidence.20.pull.verify
 python -m evidence.22.range.trial --check

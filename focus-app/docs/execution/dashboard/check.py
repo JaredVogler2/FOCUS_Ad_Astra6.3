@@ -364,6 +364,10 @@ def check_dated(page, screenshots):
         for text in ("288.217 s", "343.077 s", "307.940 s"):
             expect(clock).to_contain_text(text)
         assert clock.evaluate("el=>el.scrollWidth<=el.clientWidth")
+        click(page, "trial-sample", "native")
+        for text in ("196.006 s", "201.173 s", "239.011 s", "verified inputs"):
+            expect(clock).to_contain_text(text)
+        assert clock.evaluate("el=>el.scrollWidth<=el.clientWidth")
         click(page, "trial-sample", "repeat")
         expect(clock).to_contain_text("265.120 s")
         page.keyboard.press("Escape")
@@ -455,7 +459,7 @@ def check_full(page, screenshots):
             page.screenshot(path=screenshots / f"full-{width}.png")
         click(page, "trial-time")
         expect(dialog).to_contain_text("Past 15 minutes")
-        expect(dialog).to_contain_text("2 cold runs reached the 15-minute limit")
+        expect(dialog).to_contain_text("3 cold runs reached the 15-minute limit")
         expect(dialog.locator("td:last-child")).to_have_text(
             [data[key] + " s" for key in ("input", "executableTime", "forecastTime", "elapsed")]
             + [f"{data['peak']:,} MiB"]
@@ -498,6 +502,50 @@ def check_full(page, screenshots):
     }
 
 
+def check_risk(page, screenshots):
+    click(page, "fleet-trial", "risk")
+    view = page.locator(".risk-view")
+    for width in (1440, 1200, 1060, 820, 790, 390, 320):
+        page.set_viewport_size({"width": width, "height": 1100})
+        page.locator("#risk-share").select_option("80")
+        page.locator("#risk-case").select_option("damage")
+        panel = view.locator(".coverage-study .risk-panel")
+        for index, count in enumerate((50, 31, 50, 32, 46, 35)):
+            click(page, "risk-cut", str(index))
+            expect(panel).to_contain_text(
+                "All finishes known" if count == 50 else f"{50 - count} unknown"
+            )
+            expect(panel).to_contain_text("$141,980.60" if count == 50 else "Unknown")
+        click(page, "risk-cut", "1")
+        expect(panel).to_contain_text("218")
+        expect(panel).to_contain_text("651 open jobs")
+        click(page, "risk-days", "14")
+        for text in ("33,600", "42,300", "204,675", "6,825", "275", "495 minutes"):
+            expect(view).to_contain_text(text)
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+        assert view.evaluate(
+            "el=>[...el.querySelectorAll('.metric,.value')].every(x=>x.scrollWidth<=x.clientWidth+1)"
+        )
+        if screenshots and width in (1440, 390):
+            page.evaluate("document.activeElement.blur();window.scrollTo(0, 0)")
+            page.screenshot(path=screenshots / f"risk-{width}.png", full_page=True)
+        click(page, "risk-days", "21")
+        expect(view).to_contain_text("51,000")
+        page.locator("#risk-share").select_option("90")
+        expect(view).to_contain_text("57,377")
+        click(page, "risk-days", "7")
+        expect(view).to_contain_text("18,564")
+        for key, text in (
+            ("control", "2,897"),
+            ("kit", "Twenty phases"),
+            ("duration", "1,168"),
+            ("combined", "$4,367,523.08"),
+        ):
+            page.locator("#risk-case").select_option(key)
+            expect(view).to_contain_text(text)
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+
+
 def check_fleet(page, screenshots, *, hosted=False):
     page.locator("#chooser").select_option("director")
     page.locator("#mobile-nav").select_option("fleet", force=True)
@@ -510,6 +558,7 @@ def check_fleet(page, screenshots, *, hosted=False):
         expect(page.locator("[data-act=fleet-line]")).to_have_count(50)
         if screenshots and width in (1440, 390):
             page.screenshot(path=screenshots / f"fleet-{width}.png")
+    check_risk(page, screenshots)
     check_dated(page, screenshots)
     full = check_full(page, screenshots)
     page.locator("#fleet-filter").select_option("est")
@@ -949,6 +998,7 @@ def run(*, screenshots=None, hosted=None):
                 {
                     "chromium": browser.version,
                     "layout_checks": checked,
+                    "cs722": {"widths": 7, "scenarios": 5, "successive_shifts": 6},
                     **({"full_fleet": full} if full else {}),
                     "observation_teams": observation_teams,
                     "shift_results": results,

@@ -1,6 +1,14 @@
 # Fleet scale and performance engineering
 
-**In progress · Synthetic data only · December 13, 2026**
+**In progress · Synthetic data only · December 14, 2026**
+
+Read the [scale report](../../docs/execution/SCALE_REPORT.md) for the gap to 900 seconds and the [CS722 risk view](https://focus-ad-astra.vercel.app/#risk) for workload and forecast coverage.
+
+## Delivery horizon and changing work
+
+- [Two and three weeks](horizon/README.md) reduced planning and validation times on 3,040 jobs but left 41 and 36 aircraft without projected finishes. [Concurrent plans](horizon/PARALLEL.md) preserved complete decisions and proofs with higher memory use.
+- [CS722 at position 2](horizon/CS722.md) covers four repair distributions and five disruption forecasts. [Six successive shifts](horizon/SHIFTS.md) covered 497 frozen units. Only 28 lines retained a finish in every forecast.
+- [The third reduced SQL trial](dated/README.md#sql-trial-with-rust-and-verified-input-reuse) used Rust and reused validated input. Three authenticated displays took 196.006–239.011 seconds. Separate tests cover [SQL transfer and transactional rollback](transport_next/README.md), [crew search](crew_next/README.md) and [order changes between cuts](delta_next/README.md).
 
 The goal is 50 aircraft with all released work at each cut, from the earlier of first pull and cut to a verified, authorized display in 900 seconds. The scheduler starts once, 20 minutes before the shift. Preserve approved work, clock boundaries, unknown delivery outcomes, shared resources, qualifications and all independent checks.
 

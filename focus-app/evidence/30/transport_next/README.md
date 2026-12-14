@@ -58,3 +58,17 @@ For a new measurement use a dedicated Linux test host with local Docker, OpenSSL
 ```
 
 Each run uses a fresh scope and new evidence IDs. Expect different hashes, compression sizes and timings. The archived test pins the arithmetic of this particular measurement.
+
+## Checking the manifest during upload
+
+A [second experiment](stream.py) at `909ff25` measured the additional manifest check and upload together. The first manifest still covers the original projections. For five dense scalar tables the alternative hashes the ordered typed values again while feeding the same tuples into SQL. It must see the end of the stream, verify the count, strictly increasing keys, snapshot ID and digest, and pass independent SQL readback. Keep this trial disabled for production. A failed write must roll back the entire transaction.
+
+[Three paired rounds](stream.json) under the disposable source role used the same one-aircraft shape. Median wall time sums the five tables within each round. These times include the second manifest check, which the first experiment excluded.
+
+| Mode | Round 1 | Round 2 | Round 3 | Median |
+| --- | ---: | ---: | ---: | ---: |
+| Separate check and insert | 10.620 s | 9.579 s | 8.840 s | 9.579 s |
+| Separate check, one batch ahead and adaptive gzip | 9.569 s | 8.368 s | 9.766 s | 9.569 s |
+| Ordered check during upload, one batch ahead and adaptive gzip | 9.088 s | 7.824 s | 8.594 s | 8.594 s |
+
+The last configuration reduced the median by 10.3% versus the first. Ordering and overlap changed together. The host was shared. On a deliberately corrupted edge digest, SQL held 20,112 uncommitted rows before the savepoint rollback. Zero rows remained for the snapshot in that table afterwards. Successful trials also read back all fields and rolled back outside the timer. The ordinary final insert and source checks still ran. Peak source RSS was 451 MiB. Reproduce with the same disposable procedure above at `909ff257fade0896fc37cf7b9d85dd18197eec63` and run `python -B -m evidence.30.transport_next.stream` in place of the first comparison.

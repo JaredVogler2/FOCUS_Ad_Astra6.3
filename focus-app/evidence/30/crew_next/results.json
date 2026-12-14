@@ -1,0 +1,580 @@
+{
+  "address_space_bytes": 1073741824,
+  "forecast": {
+    "attempts": 3514,
+    "bookings": 2504,
+    "bookings_sha256": "9dd71fe57f3ff75ca584ea24e58deb308f06861a387a5db50ba606f4207e649e",
+    "deferred": 0,
+    "duty": {
+      "TRAVEL": 43,
+      "WORK": 4029
+    },
+    "duty_sha256": "ae33a8e0d803024c9edf0b2e14052aae265753da5d66c1744d28ae0186641e57",
+    "fleet": {
+      "aircraft": 3,
+      "all_jobs": 2125,
+      "edges": 8614,
+      "open_jobs": 2125,
+      "people": 42,
+      "phases": 4629,
+      "virtual_people": 90
+    },
+    "median": {
+      "booking_only": {
+        "cpu_ns": 826739307.5,
+        "wall_ns": 827558857.5
+      },
+      "full": {
+        "cpu_ns": 941580656.0,
+        "wall_ns": 942029247.5
+      }
+    },
+    "named_people_in_duty": 39,
+    "placement_sha256": "c62d4ebcd1b960001fd5eb299a52e1830dd78784eb82eeb07940ab448d2376eb",
+    "placements": {
+      "FINAL_QA": 215,
+      "IP_QA": 82,
+      "RELEASE": 2125,
+      "WORK": 2207
+    },
+    "profiles": {
+      "booking_only": {
+        "crew_outcomes": {
+          "ACTIVATION_CAP": 866,
+          "CREW_UNAVAILABLE": 144,
+          "SELECTED": 2504
+        },
+        "ledger_calls": {
+          "TRAVEL_INFEASIBLE": 20,
+          "derive": 393,
+          "plan": 5032,
+          "successful": 5012
+        },
+        "shortcuts": 2496,
+        "trace_sha256": "946cdfdd7bfc50a527a82dff9424efa61c0ea5ea8aae8c4072541b0d5780eaaf",
+        "validation": {
+          "assignments": 2885,
+          "checks": {
+            "E_CAPABILITY": 2885,
+            "E_COMMITMENT": 0,
+            "E_CS": 9,
+            "E_ECONOMICS": 3,
+            "E_INVENTORY": 2125,
+            "E_LINEAGE": 1,
+            "V1": 2885,
+            "V2": 8614,
+            "V3": 2504,
+            "V4": 2885,
+            "V5": 2885,
+            "V6": 4072,
+            "V7": 462,
+            "V8": 1805,
+            "V9": 2077
+          },
+          "coverage": {
+            "E_CAPABILITY": "CHECKED",
+            "E_COMMITMENT": "VACUOUS",
+            "E_CS": "CHECKED",
+            "E_ECONOMICS": "CHECKED",
+            "E_INVENTORY": "CHECKED",
+            "E_LINEAGE": "CHECKED",
+            "V1": "CHECKED",
+            "V2": "CHECKED",
+            "V3": "CHECKED",
+            "V4": "CHECKED",
+            "V5": "CHECKED",
+            "V6": "CHECKED",
+            "V7": "CHECKED",
+            "V8": "CHECKED",
+            "V9": "CHECKED"
+          },
+          "decision_sha256": "d4b8a683f4a07c452bf867be0323b89706095191b9f53253e2cbd6513cb77685",
+          "dispositions": 2125,
+          "kind": "FINAL",
+          "plan_sha256": "ef63c1a48f3001a030b99bc2ce9d6b1989d5439a5a812a1719bdcc5bbae31cda",
+          "receipt_id": "VAL-534d99caa3e89ff3672a04353b08c386987d7ea3637015e35cea243c8595e2fe",
+          "required_skips": 0,
+          "violations": 0
+        }
+      },
+      "full": {
+        "crew_outcomes": {
+          "ACTIVATION_CAP": 866,
+          "CREW_UNAVAILABLE": 144,
+          "SELECTED": 2504
+        },
+        "ledger_calls": {
+          "TRAVEL_INFEASIBLE": 37,
+          "derive": 581,
+          "plan": 5221,
+          "successful": 5184
+        },
+        "shortcuts": 0,
+        "trace_sha256": "946cdfdd7bfc50a527a82dff9424efa61c0ea5ea8aae8c4072541b0d5780eaaf",
+        "validation": {
+          "assignments": 2885,
+          "checks": {
+            "E_CAPABILITY": 2885,
+            "E_COMMITMENT": 0,
+            "E_CS": 9,
+            "E_ECONOMICS": 3,
+            "E_INVENTORY": 2125,
+            "E_LINEAGE": 1,
+            "V1": 2885,
+            "V2": 8614,
+            "V3": 2504,
+            "V4": 2885,
+            "V5": 2885,
+            "V6": 4072,
+            "V7": 462,
+            "V8": 1805,
+            "V9": 2077
+          },
+          "coverage": {
+            "E_CAPABILITY": "CHECKED",
+            "E_COMMITMENT": "VACUOUS",
+            "E_CS": "CHECKED",
+            "E_ECONOMICS": "CHECKED",
+            "E_INVENTORY": "CHECKED",
+            "E_LINEAGE": "CHECKED",
+            "V1": "CHECKED",
+            "V2": "CHECKED",
+            "V3": "CHECKED",
+            "V4": "CHECKED",
+            "V5": "CHECKED",
+            "V6": "CHECKED",
+            "V7": "CHECKED",
+            "V8": "CHECKED",
+            "V9": "CHECKED"
+          },
+          "decision_sha256": "d4b8a683f4a07c452bf867be0323b89706095191b9f53253e2cbd6513cb77685",
+          "dispositions": 2125,
+          "kind": "FINAL",
+          "plan_sha256": "ef63c1a48f3001a030b99bc2ce9d6b1989d5439a5a812a1719bdcc5bbae31cda",
+          "receipt_id": "VAL-534d99caa3e89ff3672a04353b08c386987d7ea3637015e35cea243c8595e2fe",
+          "required_skips": 0,
+          "violations": 0
+        }
+      }
+    },
+    "purpose": "FORECAST",
+    "runs": [
+      {
+        "arm": "full",
+        "cpu_ns": 743109411,
+        "wall_ns": 743389166
+      },
+      {
+        "arm": "booking_only",
+        "cpu_ns": 871916409,
+        "wall_ns": 872146296
+      },
+      {
+        "arm": "booking_only",
+        "cpu_ns": 781562206,
+        "wall_ns": 782971419
+      },
+      {
+        "arm": "full",
+        "cpu_ns": 1140051901,
+        "wall_ns": 1140669329
+      }
+    ],
+    "snapshot": "SNP-e999fb4f658dbb1d4efbe6607e54667b9d526284769f2dc99b2a3bf43a30dc49",
+    "spec": {
+      "aircraft": 3,
+      "baseline_tasks": 800,
+      "etrac_dates": "complete",
+      "release_lead_days": 30,
+      "rework_tasks": 400,
+      "seed": 2601027,
+      "team_count": 1
+    },
+    "state_sha256": "cfd27aa5bfc83178272e7d7afe8ec85bc4efe1ee3ae397de28a52fadbd819cf5"
+  },
+  "hardware": {
+    "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "packages": {
+      "Flask": "3.1.3",
+      "Jinja2": "3.1.6",
+      "MarkupSafe": "3.0.4",
+      "PyYAML": "6.0.4",
+      "Pygments": "2.21.0",
+      "Werkzeug": "3.1.9",
+      "blinker": "1.9.0",
+      "click": "8.5.1",
+      "greenlet": "3.5.6",
+      "hypothesis": "6.173.2",
+      "iniconfig": "2.3.1",
+      "itsdangerous": "2.2.0",
+      "ortools": null,
+      "packaging": "26.4",
+      "playwright": "1.66.0",
+      "pluggy": "1.7.0",
+      "pycryptodome": "4.7.0",
+      "pymssql": "2.4.7",
+      "pytest": "9.2.0",
+      "ruff": "0.17.7",
+      "sortedcontainers": "2.4.0",
+      "teradatasql": "20.0.0.76",
+      "tzdata": "2026.6",
+      "waitress": "3.0.2"
+    },
+    "packages_sha": "1a7fcbf8ea90d24dbe90bd4aaa1ce4d9aff8ecc7a57d066c1dcd0c117f9bf15d",
+    "python": "3.12.14",
+    "ram_bytes": 17179869184,
+    "vcpu": 4
+  },
+  "hash_seed": 42,
+  "micro": [
+    {
+      "active": 25,
+      "busy": 0,
+      "decision_sha256": "2f5c811bd875b883ab2904f503f2cf9e94ff932984433a231ec88d19be9fd7e1",
+      "ledger_calls_per_request": {
+        "booking_only": {
+          "derive": 1,
+          "plan": 1,
+          "successful": 1
+        },
+        "full": {
+          "derive": 25,
+          "plan": 25,
+          "successful": 25
+        }
+      },
+      "median": {
+        "booking_only": {
+          "cpu_ns": 19334151.5,
+          "wall_ns": 19495354.5
+        },
+        "full": {
+          "cpu_ns": 97684420.5,
+          "wall_ns": 97883743.5
+        }
+      },
+      "people": 30,
+      "requests_per_run": 200,
+      "result": "SELECTED",
+      "runs": [
+        {
+          "arm": "full",
+          "cpu_ns": 96730004,
+          "wall_ns": 96717553
+        },
+        {
+          "arm": "booking_only",
+          "cpu_ns": 23424463,
+          "wall_ns": 23416906
+        },
+        {
+          "arm": "booking_only",
+          "cpu_ns": 17710703,
+          "wall_ns": 17703732
+        },
+        {
+          "arm": "full",
+          "cpu_ns": 97536010,
+          "wall_ns": 97855968
+        },
+        {
+          "arm": "full",
+          "cpu_ns": 97832831,
+          "wall_ns": 97976650
+        },
+        {
+          "arm": "booking_only",
+          "cpu_ns": 22966082,
+          "wall_ns": 22958319
+        },
+        {
+          "arm": "booking_only",
+          "cpu_ns": 19969412,
+          "wall_ns": 20299267
+        },
+        {
+          "arm": "full",
+          "cpu_ns": 90888940,
+          "wall_ns": 90887296
+        },
+        {
+          "arm": "full",
+          "cpu_ns": 100443411,
+          "wall_ns": 100660419
+        },
+        {
+          "arm": "booking_only",
+          "cpu_ns": 18411054,
+          "wall_ns": 18402156
+        },
+        {
+          "arm": "booking_only",
+          "cpu_ns": 18698891,
+          "wall_ns": 18691442
+        },
+        {
+          "arm": "full",
+          "cpu_ns": 97923122,
+          "wall_ns": 97911519
+        }
+      ],
+      "seats": 1
+    },
+    {
+      "active": 25,
+      "busy": 0,
+      "decision_sha256": "5cdac180e4fe3edf804af8d755dcb3701c5b59950dd569fe7ca57d1910c8cf42",
+      "ledger_calls_per_request": {
+        "booking_only": {
+          "derive": 3,
+          "plan": 1,
+          "successful": 1
+        },
+        "full": {
+          "derive": 28,
+          "plan": 26,
+          "successful": 26
+        }
+      },
+      "median": {
+        "booking_only": {
+          "cpu_ns": 21672485.5,
+          "wall_ns": 21665817.0
+        },
+        "full": {
+          "cpu_ns": 101951072.5,
+          "wall_ns": 102177350.0
+        }
+      },
+      "people": 30,
+      "requests_per_run": 200,
+      "result": "SELECTED",
+      "runs": [
+        {
+          "arm": "full",
+          "cpu_ns": 109860547,
+          "wall_ns": 110186935
+        },
+        {
+          "arm": "booking_only",
+          "cpu_ns": 27510151,
+          "wall_ns": 27501986
+        },
+        {
+          "arm": "booking_only",
+          "cpu_ns": 20702375,
+          "wall_ns": 20694919
+        },
+        {
+          "arm": "full",
+          "cpu_ns": 103726793,
+          "wall_ns": 104190864
+        },
+        {
+          "arm": "full",
+          "cpu_ns": 100175352,
+          "wall_ns": 100163836
+        },
+        {
+          "arm": "booking_only",
+          "cpu_ns": 27470348,
+          "wall_ns": 27461597
+        },
+        {
+          "arm": "booking_only",
+          "cpu_ns": 21770335,
+          "wall_ns": 21764794
+        },
+        {
+          "arm": "full",
+          "cpu_ns": 97922311,
+          "wall_ns": 98219249
+        },
+        {
+          "arm": "full",
+          "cpu_ns": 98824868,
+          "wall_ns": 98824791
+        },
+        {
+          "arm": "booking_only",
+          "cpu_ns": 21533673,
+          "wall_ns": 21526324
+        },
+        {
+          "arm": "booking_only",
+          "cpu_ns": 21574636,
+          "wall_ns": 21566840
+        },
+        {
+          "arm": "full",
+          "cpu_ns": 123633680,
+          "wall_ns": 129860818
+        }
+      ],
+      "seats": 3
+    },
+    {
+      "active": 25,
+      "busy": 25,
+      "decision_sha256": "75af769e75e69f7f39e8bd314a17132fd79c6d5cc785a07e5356f0a20a98d680",
+      "ledger_calls_per_request": {
+        "booking_only": {
+          "derive": 0,
+          "plan": 0,
+          "successful": 0
+        },
+        "full": {
+          "derive": 0,
+          "plan": 0,
+          "successful": 0
+        }
+      },
+      "median": {
+        "booking_only": {
+          "cpu_ns": 6038917.0,
+          "wall_ns": 6033788.5
+        },
+        "full": {
+          "cpu_ns": 5405388.0,
+          "wall_ns": 5400421.0
+        }
+      },
+      "people": 30,
+      "requests_per_run": 200,
+      "result": "ACTIVATION_CAP: T1-S1",
+      "runs": [
+        {
+          "arm": "full",
+          "cpu_ns": 5213171,
+          "wall_ns": 5207831
+        },
+        {
+          "arm": "booking_only",
+          "cpu_ns": 6329567,
+          "wall_ns": 6323905
+        },
+        {
+          "arm": "booking_only",
+          "cpu_ns": 5748267,
+          "wall_ns": 5743672
+        },
+        {
+          "arm": "full",
+          "cpu_ns": 5431168,
+          "wall_ns": 5426398
+        },
+        {
+          "arm": "full",
+          "cpu_ns": 5836101,
+          "wall_ns": 5830702
+        },
+        {
+          "arm": "booking_only",
+          "cpu_ns": 7132554,
+          "wall_ns": 7126768
+        },
+        {
+          "arm": "booking_only",
+          "cpu_ns": 5400964,
+          "wall_ns": 5397034
+        },
+        {
+          "arm": "full",
+          "cpu_ns": 5379608,
+          "wall_ns": 5374444
+        },
+        {
+          "arm": "full",
+          "cpu_ns": 7395877,
+          "wall_ns": 7390832
+        },
+        {
+          "arm": "booking_only",
+          "cpu_ns": 5438233,
+          "wall_ns": 5433888
+        },
+        {
+          "arm": "booking_only",
+          "cpu_ns": 9134737,
+          "wall_ns": 9078571
+        },
+        {
+          "arm": "full",
+          "cpu_ns": 5285108,
+          "wall_ns": 5280943
+        }
+      ],
+      "seats": 1
+    }
+  ],
+  "peak_rss_kib": 246784,
+  "policy_sha256": "632cbba60565bea856d166b912e199bcb1ca6de807977a1fbded61ddfe60c7da",
+  "scope": "Synthetic Python crew probes and neutral FORECAST Decoder.run only",
+  "source": {
+    "commit": "79e8637769e5c3803b2eb8544916547317276dc2",
+    "driver_sha256": "9f222a159c35c9619aaf201983ed8f8266989b1dd25eb360e95fb785501ff073",
+    "files": 992,
+    "inputs": [
+      "focus",
+      "tests",
+      "fixtures",
+      "schema",
+      "sql",
+      "pyproject.toml",
+      "requirements.lock"
+    ],
+    "manifest_sha256": "5021e692c285b302bdb52521186d1f2f42dcf7c520a1ae978260db4f2d3a0121",
+    "source_sha256": {
+      "focus/data/fullscale_fixture.py": "4611e840e7b19bcdef177e1eb2f2d9dfb54a2ddfd96119967dcfd20fe5ae28f4",
+      "focus/engine/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "focus/engine/benchmark.py": "6301d6f4a0532474c34477461dac08f5b4c08f389563409d43289c4e9d94dd88",
+      "focus/engine/commitments.py": "16832436b9ddc61f0d903f614a71014f8859fe01384c60ea7e5912663a40569c",
+      "focus/engine/crew_selection.py": "c0362a034b1b9b58738a2df31f612c5adaaa26d06363694220539a77fed04d20",
+      "focus/engine/defense.py": "e472d7fd08d0006c26f965c6fa5d2d3040a9de251a73616ec1bd7fcbe7c9c1da",
+      "focus/engine/delivery.py": "039e5e672e584500ce579de21e6ced5e44f961b2c78905b00b5bc52796240261",
+      "focus/engine/duty_types.py": "73887bf1e3aac6e5d6863a2f4996c9f7ee2860f054f2706d68c3079a5c5e0f54",
+      "focus/engine/frontier.py": "61f92cdac334120595cfadaf7bbf105b8ab67f5f07829a165e8ed2e5de4af305",
+      "focus/engine/hysteresis.py": "516ca5525ced09a6cd9e21b8d05b6d23f45b8e510f26e97cac9e1e765389baf3",
+      "focus/engine/incumbent.py": "618e67d3128b0d0252d18e28fdb9e507e64733cb69512358b7a9c8a0ac4e192a",
+      "focus/engine/inspection_duty.py": "cda846b7e6f301f925e444adebbddf0016e50c7b18d1512c7127e4ba912ffe8d",
+      "focus/engine/ledger.py": "301985aa73e6d18dcbcb36f710f686a121289eb2efc9dbaba21f57d7fbda62e3",
+      "focus/engine/max/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "focus/engine/max/optimizer/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "focus/engine/max/optimizer/comparator.py": "3a52cbf1f2020cad087ddd4615e30e1732ec685aea1be4a0366cfb5a20c73ca9",
+      "focus/engine/max/optimizer/continuity.py": "b4249d2f2ea613c726b4b18f0d3256ad1f676fe2ae103dc5657914768b117c14",
+      "focus/engine/max/optimizer/greedy.py": "63b534239de4581098b3c1701da94bdea82ec7abb9194e7a5729a08ec96ad145",
+      "focus/engine/max/optimizer/neighborhoods.py": "1362979fc686e96158cd3efd5d56c3aa86d3c22485d8e071c96c5d1a87e41570",
+      "focus/engine/max/optimizer/orchestrator.py": "6bba0da94084ef0debe1b24106cbd249af312a2515d4c1f60d8c16a656cd490c",
+      "focus/engine/max/optimizer/planning.py": "4413cc1977b2ef2fb2118c5ed18749fa21d866cd7f210a789f72590933a27d2f",
+      "focus/engine/max/optimizer/repair.py": "470af247ad46c42a99f6f0d6372cecf4e58308c1693e25b8ef101285220007e6",
+      "focus/engine/max/optimizer/slots.py": "78e588c531053404380d13997d00efe2a824a1ec568fd0b2fb17b4776ba2debe",
+      "focus/engine/max/optimizer/solver.py": "0b8fd4a5dd444ea0d0d3e11e963371d8b557b1c5a8980c8b2f019e9efb5ece8e",
+      "focus/engine/max/optimizer/sweep_trial.py": "07e8e6da9d8f10e42791576e63cff0f7a3a2f30f610b091aafdfdeae3fdba7f4",
+      "focus/engine/max/optimizer/urgency.py": "a56dedf2cc37a5b2b21ac5659f61c5afeb0f3ce16e4acfad985f2fe75eac24f1",
+      "focus/engine/model.py": "663aac8d739520b32eb67993c97b6b56981dcad4a3a9669b96a1bd829ee0bf72",
+      "focus/engine/projections.py": "77a7db1c642f9ff541b02ffa292f99ca7cf91e925fb604f7aa66d157c5b9ffad",
+      "focus/engine/schedule_cli.py": "658c27ae36d80dd285cfa7ca6a04fd37abbb777dc1e87c81ba27e17724fb3f87",
+      "focus/engine/tools.py": "9620ae16b3e6507c7d6fe1d6d69bf7bfd5d90d9c40b0a53b31b1c8f66da3f0c0",
+      "focus/engine/travel.py": "f0005ac559717d906a7e1f60b8274f5dbe5c0b348958761b483115cf0ef41b2b",
+      "focus/validation/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "focus/validation/assignments.py": "b37f49b398f26a2f84cf736ad59694d6795156377b02e7e159b0e278622678d5",
+      "focus/validation/bindings.py": "04c15435241b04b413fc6b7b19346b464f3652239388099cc7a57c79e37fcb7b",
+      "focus/validation/capability.py": "9da55a513d0a5840fc3010799988517277056aa99d265f39936828acb51e7c2f",
+      "focus/validation/commitments.py": "1826634f975a51dc3ce69949b45a18f48cee80f07ca36edf5a72e4797c8e37c7",
+      "focus/validation/decode.py": "6740855c73044cb019549d752b372f93b291551afe324d0881aa72774de71c45",
+      "focus/validation/dependencies.py": "9c9a2fa5b074da92363a396818d977c1ea7f247e5b179da82388cfc21ae53fb3",
+      "focus/validation/dispatch.py": "263428aceed32a5141eb16a429520aa4320c50da1e30a4d3892e14eaa05bcdbb",
+      "focus/validation/duty.py": "583e1e2320deb2828a2ab8adc09bec2d4096637cc5f06a73e2a1efc35d1d2df4",
+      "focus/validation/economics.py": "d905ad4372f7b4c5780ece52f9d81b4928f6d23eda9be6c105d7667b25af8c60",
+      "focus/validation/input.py": "991148c420bd76ffe700d8134dab83d7a56128067e3d1632f9e46cc1639d714f",
+      "focus/validation/plan.py": "9511190c661854b0ac7460c4921d854c2106529b9c608ea0b60914e68b6f2103",
+      "focus/validation/publication.py": "a58128d2b96b47094daeb679ad0d52b2b1930ca2c6ffb6e3614db65d0f459597",
+      "focus/validation/stored.py": "eae7fd08482094c1166892a839ae00807c32460bf28b57b259e97c99d0368078",
+      "tests/unit/test_crew_selection.py": "49d49ce09c305a83837596e18152bcbbd2c193aa5d5fcf065b631a7aea045820",
+      "tests/unit/test_eligibility.py": "7491f16a8eab7a32708fa3e9ed3045fc42f27a3fc58a1b9d3f7a8bfbc21517c4",
+      "tests/unit/test_fast_single_crew.py": "cff65cc245e9e95db31723d6d492ffedd0df7bd4f99f11280f0ec3fa4367540a",
+      "tests/unit/test_fullscale_fixture.py": "4105217889f2d10c6476942e7bcc2d8dbfb09e1c36189f97d37af2252776216c"
+    }
+  }
+}

@@ -4,7 +4,7 @@
 
 **Preferred path for the workplace trial.** Run Python on an approved internal GitLab runner. Use `teradatasql` where the company loader reads Teradata. Use `pymssql` for SQL Server, sending bounded JSON batches to typed `OPENJSON` statements. This path needs no ODBC installation. JSON carries the records. The Python packages provide the database connections. The target SQL Server must support `OPENJSON` with database compatibility level 130 or higher.
 
-The owner expressed a preference for GitLab and Python packages on December 12. We interpreted “mymssql” as `pymssql`, the SQL Server package already supported by [stage 04](../../../prompts/04_SQL_SERVER_PERSISTENCE.md#L69). This is a proposed deployment profile. No workplace connection, CI job or change to application dependencies has been made.
+The owner expressed a preference for GitLab and Python packages on December 12. We interpreted “mymssql” as `pymssql`, the SQL Server package already supported by [stage 04](../../../prompts/04_SQL_SERVER_PERSISTENCE.md#L69). This is a proposed deployment profile. The repository runs synthetic verification. The workplace loader, credentials and schedule remain outside this test.
 
 ## Released jobs at each pre-shift cut
 
@@ -13,6 +13,12 @@ The owner reports that jobs usually first appear roughly one month before their 
 Keep actual source arrival, the resolved load of the aircraft’s station, and job availability separate. In particular, a refreshed LOAD_TIMESTAMP documents a pull. It cannot replace CS_OP_LOAD or establish the first release of an order. Use the producer history for first observation. Resolve every dependency against this cut on the same aircraft. A PNET row is a model rule and cannot add a job. Include rework and linked facts when written. Retain the accepted shift baseline when later work appears.
 
 During the shift, process additions, corrections, deletions and reopenings as observations. Reconcile the next full cut, including the active station calendar generation, against the producer’s coverage. Record any gap. Confirm whether the live load field is a working date or an exact time before production use. The current date-only test applies site-local midnight.
+
+### Reconstruct an order list from changes
+
+The [offline Python producer](../../evidence/30/delta_next/README.md#producer-contract) verifies one sorted master-order change file against a protected, independent confirmation of the complete next list. In a synthetic CS722 trial, 9,225 inserts, 500 corrections and three removals used 94.66% fewer exchange bytes. Verification and writing took 8.358 s before independent readback. This proves a smaller file on one feed. The current schedule still reads the complete staged input.
+
+For GitLab, retain the base version and raw changes in controlled producer storage. Require a consistent source revision, complete change history including removals, a separate authenticated confirmation and the actual source timestamps. Include changes to work-in-progress membership and review dependent feeds together. Never infer completeness from the number of changes, a maximum timestamp or a hash calculated by the consumer alone. If these guarantees fail, stop reuse and obtain a fresh full cut. Keep prior accepted artifacts immutable. Synthetic tests run on code changes, without access to company data.
 
 ## Model-level job dependencies
 

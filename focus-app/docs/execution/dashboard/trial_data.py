@@ -3,6 +3,8 @@
 import json
 import sys
 from decimal import Decimal
+from fractions import Fraction
+from hashlib import sha256
 from importlib import import_module
 
 if __package__:
@@ -61,28 +63,113 @@ def sql_summary(path, local):
     return measurements
 
 
+def risk_summary():
+    # Pin the audited artifact, including its exact costs, coverage and scenario definitions.
+    raw = (STUDY.parent / "horizon/cs722.json").read_bytes()
+    if sha256(raw).hexdigest() != "8397a53dd2dd5ee0a1d16ab5335ba868738796ffa30fdfc4d05645cc6f3b0dfe":
+        raise ValueError("RECHECK_CS722_TRIAL")
+    data = json.loads(raw)
+    baseline = data["scenarios"][0]
+    cases = {}
+    for row in data["scenarios"]:
+        cost = sum(dated_data.amount(x[4]) for x in row["outcomes"])
+        proof = row["facts"]
+        if (
+            proof["violations"]
+            or proof["required_skips"]
+            or proof["unpriced"]
+            or len(row["outcomes"]) != 50
+            or dated_data.amount(proof["known_cents"]) != cost
+        ):
+            raise ValueError("UNVERIFIED_RISK")
+        differences = [b[2] - a[2] for a, b in zip(baseline["outcomes"], row["outcomes"], strict=True)]
+        cases[row["case"]] = {
+            "jobs": row["fleet"]["all_jobs"],
+            "repairs": row["repairs"],
+            "minutes": row["all_person_minutes"],
+            "delay": row["late_minutes"],
+            "cost": dated_data.usd(cost),
+            "late": row["late_aircraft"],
+            "later": sum(n > 0 for n in differences),
+            "earlier": sum(n < 0 for n in differences),
+            "maxSlip": max(differences),
+            "changed": row["starts"]["first_shift"]["changed"],
+            "crew": row["starts"]["first_shift"]["crew_changed"],
+            "added": row["starts"]["first_shift"]["added"],
+            "removed": row["starts"]["first_shift"]["missing"],
+        }
+    patterns = {}
+    for item in data["census"]:
+        distribution = item["lifetime_per_aircraft"]
+        share = sum(distribution[2:]) * 100 // sum(distribution)
+        patterns[str(share)] = {
+            "split": distribution,
+            "written": item["written"],
+            "jobs": item["released"],
+            "arrivals": {day: item["future_cumulative_additions"][day] for day in ("7", "14", "21")},
+        }
+    return {"patterns": patterns, "cases": cases}
+
+
+def shift_summary():
+    """Only publish a total for a cut with every aircraft accounted for."""
+    raw = (STUDY.parent / "horizon/shifts.json").read_bytes()
+    if sha256(raw).hexdigest() != "3857b6cfc80cd27a2c8b2ffa26e5cd127bf6fe397feab9170a6bfc529ad20849":
+        raise ValueError("RECHECK_CS722_SHIFTS")
+    result = []
+    for cut in json.loads(raw)["shifts"]:
+        f = cut["plans"]["FORECAST"]
+        count = f["known_finish"]
+        cents = cut["forecast_cents"]
+        missing = cut["forecast_unplaced"]
+        blocked = f["dispositions"].get("BLOCKED", 0)
+        deferred = f["dispositions"].get("DEFERRED", 0)
+        if (
+            count != f["known_late_cost"]
+            or (count == cut["active_aircraft"]) != (cents is not None)
+            or blocked + deferred != sum(missing.values())
+            or any(p["violations"] or p["required_skips"] for p in cut["plans"].values())
+        ):
+            raise ValueError("UNVERIFIED_SHIFT")
+        result.append(
+            {
+                "known": count,
+                "cost": dated_data.usd(Fraction(cents)) if cents is not None else None,
+                "jobs": cut["source_jobs"],
+                "open": cut["source_open"],
+                "parts": missing.get("PART_RELEASE_UNKNOWN", 0),
+                "timing": missing.get("FLOOR_AFTER_COMMITTED_START", 0),
+                "waiting": missing.get("PREDECESSOR_NOT_SCHEDULABLE", 0)
+                + missing.get("PREDECESSOR_UNPLACED", 0),
+            }
+        )
+    return result
+
+
 def render(source):
     local = json.loads((STUDY / "reduced.json").read_bytes())
     original = STUDY / "pipeline/50/python.json"
     updated = STUDY / "pipeline-repeat/50/python.json"
-    # Both runs must have independently scoped evidence for the same cuts and decisions.
+    native = STUDY / "pipeline-native/50/native.json"
     sys.path.insert(0, str(dated_data.ROOT))
     try:
         audit = import_module("evidence.30.dated.sql_audit")
         audit.audit(original, updated)
-        attempts = import_module("evidence.30.dated.deadline").trials()
+        audit.audit(updated, native)
+        deadline = import_module("evidence.30.dated.deadline")
+        attempts = [*deadline.trials(), deadline.native_trial()]
     finally:
         sys.path.pop(0)
     result = {"sql": sql_summary(original, local), "repeat": sql_summary(updated, local)}
-    # The verified full-fleet receipt is now required for this release.
+    result["native"] = sql_summary(native, local)
+    result["risk"] = risk_summary()
+    result["shifts"] = shift_summary()
     full = STUDY / "50/native.json"
     result["full"] = full_data.payload(full)
     fleet = result["full"]
     baseline = sum(t[2] for row in fleet["rows"] for t in row["stations"])
     rework = sum(t[3] for row in fleet["rows"] for t in row["stations"])
-    waiting = sum(
-        t[2] + t[3] for row in fleet["rows"] for t in row["stations"] if t[1] > "2026-10-26"
-    )
+    waiting = sum(t[2] + t[3] for row in fleet["rows"] for t in row["stations"] if t[1] > "2026-10-26")
     if (
         baseline + rework != fleet["jobs"]
         or sum(fleet["reasons"].values()) != fleet["jobs"] - fleet["scheduled"]
