@@ -173,3 +173,53 @@ def test_reference_profile_is_fixed():
         FleetSpec(mode="reference", cs722_profile=True)
     with pytest.raises(ValueError, match="INVALID_FLEET_SPEC"):
         FleetSpec(mode="reference", rework_weights=(1, 1, 5, 5))
+
+
+def test_floor_runner_accepts_the_cs722_scenario(tmp_path, monkeypatch, capsys):
+    from focus.sim import runner
+
+    def capture(db, *, fleet, **kwargs):
+        assert db == tmp_path / "fleet.db"
+        assert fleet.stations == (700, 9901, 722, 9903)
+        assert fleet.profile.split(4500) == (1125,) * 4
+        assert fleet.profile.rework_split() == (300, 300, 1200, 1200)
+        assert fleet.release_lead_days == 30 and fleet.etrac_dates == "complete"
+        return {"repeatable": True}
+
+    monkeypatch.setattr(runner, "simulate", capture)
+    runner.main(
+        [
+            "--db",
+            str(tmp_path / "fleet.db"),
+            "--release-lead-days",
+            "30",
+            "--cs722",
+            "--rework-weights",
+            "1",
+            "1",
+            "4",
+            "4",
+            "--complete-etrac",
+        ]
+    )
+    assert capsys.readouterr().out.strip() == '{"repeatable":true}'
+
+
+@pytest.mark.parametrize(
+    "options",
+    [
+        ["--rework-weights", "0", "0", "0", "0"],
+        ["--rework-weights", "0", "0", "-1", "2"],
+        ["--mode", "reference", "--cs722"],
+        ["--mode", "reference", "--complete-etrac"],
+        ["--mode", "reference", "--rework-weights", "1", "1", "4", "4"],
+    ],
+)
+def test_invalid_floor_scenarios_leave_no_database(tmp_path, options):
+    from focus.sim import runner
+
+    path = tmp_path / "unused.db"
+    with pytest.raises(SystemExit) as error:
+        runner.main(["--db", str(path), *options])
+    assert error.value.code == 2
+    assert not path.exists()

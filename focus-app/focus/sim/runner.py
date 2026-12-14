@@ -316,6 +316,23 @@ def main(argv=None):
     parser.add_argument("--max-repairs", type=int)
     parser.add_argument("--baseline-tasks", type=int, default=4500)
     parser.add_argument("--rework-tasks", type=int, default=3000)
+    parser.add_argument(
+        "--cs722",
+        action="store_true",
+        help="Use CS722 at position 2 of the four-position flow. Omit to replay older station codes.",
+    )
+    parser.add_argument(
+        "--rework-weights",
+        nargs=4,
+        type=int,
+        metavar=("P0", "P1", "P2", "P3"),
+        help="Nonnegative relative repair counts by position. Does not change baseline counts.",
+    )
+    parser.add_argument(
+        "--complete-etrac",
+        action="store_true",
+        help="Date the original synthetic eTRAC shortages. Later floor events may introduce unknowns.",
+    )
     parser.add_argument("--horizon-days", type=int, default=120)
     parser.add_argument("--team-count", type=int)
     parser.add_argument(
@@ -326,6 +343,10 @@ def main(argv=None):
     )
     parser.add_argument("--mode", choices=("owner", "reference"), default="owner")
     args = parser.parse_args(argv)
+    if args.mode != "owner" and (args.cs722 or args.rework_weights or args.complete_etrac):
+        parser.error("--cs722, --rework-weights and --complete-etrac require --mode owner")
+    if args.rework_weights and (min(args.rework_weights) < 0 or not any(args.rework_weights)):
+        parser.error("repair weights must be nonnegative with a positive sum")
     fleet = FleetSpec(
         aircraft=args.aircraft,
         seed=args.seed if args.fleet_seed is None else args.fleet_seed,
@@ -335,6 +356,9 @@ def main(argv=None):
         horizon_days=args.horizon_days,
         team_count=args.team_count,
         release_lead_days=args.release_lead_days,
+        cs722_profile=True if args.cs722 else None,
+        rework_weights=tuple(args.rework_weights) if args.rework_weights else None,
+        etrac_dates="complete" if args.complete_etrac else None,
     )
     receipt = simulate(
         args.db,
