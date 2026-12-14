@@ -232,7 +232,20 @@ def render(source):
         raise ValueError("UNSAFE_EXPORT")
     prefix, rest = source.split(START)
     _, suffix = rest.split("</script>", 1)
-    return prefix + START + payload + "</script>" + suffix
+    source = prefix + START + payload + "</script>" + suffix
+    sys.path.insert(0, str(dated_data.ROOT))
+    try:
+        from tools.scoring_lab.points import examples
+
+        points = json.dumps(examples(), separators=(",", ":"), sort_keys=True)
+    finally:
+        sys.path.pop(0)
+    if "<" in points:
+        raise ValueError("UNSAFE_POINTS")
+    marker = '<script type="application/json" id="points-data">'
+    prefix, rest = source.split(marker)
+    _, suffix = rest.split("</script>", 1)
+    return prefix + marker + points + "</script>" + suffix
 
 
 if __name__ == "__main__":

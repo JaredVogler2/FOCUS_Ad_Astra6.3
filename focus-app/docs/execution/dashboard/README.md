@@ -4,6 +4,26 @@ Open [index.html](index.html) in a browser that permits local HTML and JavaScrip
 
 ![Building director's view showing the scope controls, work trend, primary causes and position breakdown](overview.png)
 
+## Compare team points
+
+[Open the team points lab](https://focus-ad-astra.vercel.app/#points) or use **Shift results → Team points lab** as Building director or Planning & data. The [offline generator](../../../tools/scoring_lab/points.py) uses the existing scoring functions to calculate nine examples. Each starts with the same four planned jobs. The lab leaves the scores, goals and experience points in the shift archive untouched.
+
+[![A missed critical handoff replaced by extra work earns 95.0 points under the current demonstration and 82.5 under the proposal](points.png)](https://focus-ad-astra.vercel.app/#points)
+
+| Outcome on a 400-minute plan | Current demo | Proposed |
+| --- | ---: | ---: |
+| All planned work complete | 100.0 | 100.0 |
+| Critical handoff missed, 100 off-plan minutes spent, no verified extra completion | 75.0 | 75.0 |
+| Critical handoff missed, 100 standard minutes of eligible extra work verified | 95.0 | 82.5 |
+| Handoff protected, ordinary work replaced by the same extra completion | 95.0 | 95.0 |
+| Kit delay approved for relief and all 300 feasible minutes completed | 100.0 | 100.0 |
+
+Output contributes up to 80 points and plan adherence up to 20. For the handoff substitution, 300 planned plus 100 eligible extra minutes earn the full 80 output points and 15 adherence points. The proposal reduces replacement credit for those 100 minutes from 80% to 30%, a 12.5-point reduction. Only a discretionary sequence violation on planned work incurs a separate charge. The last example in the selector withholds the result pending classification.
+
+The proposal is [SP-B3](../../../../docs/reference/15_SCORING_POLICY_DECISION.md), one possible setting for a pilot. It needs protection for quality and safety stops, review of the frozen critical designations and evidence that substitution is actually hurting flow. It has no grading authority.
+
+Measure clock time spent off plan separately from verified standard work. Identify the successor, resource and earliest handoff affected. Only compare delivery cost for the same fleet and cut with a credible alternative that respects all constraints. If two teams clear the same delay, count the fleet benefit once. Avoid converting a forecast difference caused by new defects or material dates into team points.
+
 ## Check shift readiness
 
 [Open the timing comparison](https://focus-ad-astra.vercel.app/#readiness) or go to **Fleet delivery → CS722 risk → Shift readiness** as **Building director** or **Planning & data**. Compare the early lead view with the manager view after forecasting. Switch between CS722 and Control to see different job mixes. Waiting counts cover distinct assignments. Several reasons can apply to one assignment.
@@ -58,6 +78,8 @@ cmp /tmp/focus-preview/index.html /tmp/focus-hosted.html
 python docs/execution/dashboard/check.py --hosted /tmp/focus-hosted.html
 python -m pytest -q docs/execution/dashboard
 ```
+
+The [public Shift readiness check](readiness-live.json) on December 14, 2026 returned HTTP 200. The 240,737 bytes exactly matched the local export with SHA-256 `3cb1fb7e8afea5b4e7babec9629ea62ef7a6f5599aecaa97217176c69a2b0a2d`. Chromium opened both profiles on the hosted route at seven widths from 320 to 1,440 px. These are public synthetic summaries. The authorized lead and manager sessions ran separately against the disposable SQL database.
 
 Before adding Shift readiness, on December 14, 2026 the public URL returned HTTP 200 and matched the generated HTML byte for byte. The hosted HTML was 237,685 bytes with SHA-256 `309f3e39f99fd3cc041278d5fde1f733c5a98c2287bb50926dc01a4d36254fa9`. Chromium checked the live CS722 link at seven widths from 320 to 1,440 pixels, including five alternative forecasts and all six successive shifts. [The identical local export](hosted-browser.json) passed 98 role and layout combinations with no additional network requests. These tests do not time the production pipeline.
 

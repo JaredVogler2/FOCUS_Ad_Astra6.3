@@ -694,6 +694,30 @@ def check_observation(page, screenshots):
     return len(data["teams"])
 
 
+def check_points(page, screenshots):
+    data = json.loads(page.locator("#points-data").text_content())
+    assert data["synthetic"] and not data["approved"] and len(data["cases"]) == 9
+    dialog = page.locator("dialog")
+    for width in (1440, 1200, 1060, 820, 790, 390, 320):
+        page.set_viewport_size({"width": width, "height": 900})
+        click(page, "points-lab")
+        expect(dialog).to_contain_text("Team points lab")
+        scores = dialog.locator(".lane b")
+        expect(scores).to_have_text(["95.0", "82.5"])
+        if screenshots and width in (1440, 390):
+            page.screenshot(path=screenshots / f"points-{width}.png")
+        for item in data["cases"]:
+            dialog.locator("#points-case").select_option(item["id"])
+            expect(scores).to_have_text([item[k] or "Withheld" for k in ("score", "shadow")])
+            expect(dialog).to_contain_text(item["note"])
+            assert dialog.evaluate("el => el.scrollWidth <= el.clientWidth")
+        for handle in dialog.locator("summary").all():
+            handle.click()
+        assert dialog.evaluate("el => el.scrollWidth <= el.clientWidth")
+        page.keyboard.press("Escape")
+        expect(dialog).not_to_be_visible()
+
+
 def check_results(page, screenshots):
     if __package__:
         from .performance_data import archives
@@ -707,12 +731,13 @@ def check_results(page, screenshots):
         allowed = role in {"director", "planner"}
         expect(page.locator("#mobile-nav option[value=results]")).to_have_count(int(allowed))
         if not allowed:
-            page.evaluate("() => {view='results';render();resultsTeam('PROD-B');resultsHelp()}")
+            page.evaluate("() => {view='results';render();resultsTeam('PROD-B');resultsHelp();pointsLab()}")
             expect(page.locator("dialog")).not_to_be_visible()
             expect(page.locator("h1")).not_to_have_text("Shift results")
     page.locator("#chooser").select_option("director")
     page.locator("#mobile-nav").select_option("results", force=True)
     expect(page.locator("h1")).to_have_text("Shift results")
+    check_points(page, screenshots)
     view = page.locator("#view")
     expect(view).to_contain_text("Missed work")
     expect(view).to_contain_text("no owner approval")
@@ -1022,6 +1047,7 @@ def run(*, screenshots=None, hosted=None):
                     **({"full_fleet": full} if full else {}),
                     "observation_teams": observation_teams,
                     "shift_results": results,
+                    "points": {"widths": 7, "scenarios": 9},
                     "recognition": recognition,
                     "game": game,
                     "history": timings,
