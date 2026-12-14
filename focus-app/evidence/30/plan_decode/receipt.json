@@ -1,0 +1,245 @@
+{
+  "base": "2cdd65a2fb727b917e931dea1e5e3b3b020ce221",
+  "commit": "2cdd65a2fb727b917e931dea1e5e3b3b020ce221",
+  "current_sha": "a2802d6a2835163c2d198cae77b4fd25f8129f6bffa67282bcade8e75270a34d",
+  "dirty": true,
+  "driver_sha": "dc77a0e7c80d892298fe794ac85a0779e69c1857a8aa39f128813d078a8d9e23",
+  "hardware": {
+    "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "packages": {
+      "Flask": "3.1.3",
+      "Jinja2": "3.1.6",
+      "MarkupSafe": "3.0.4",
+      "PyYAML": "6.0.4",
+      "Pygments": "2.21.0",
+      "Werkzeug": "3.1.9",
+      "blinker": "1.9.0",
+      "click": "8.5.1",
+      "greenlet": "3.5.6",
+      "hypothesis": "6.173.2",
+      "iniconfig": "2.3.1",
+      "itsdangerous": "2.2.0",
+      "ortools": null,
+      "packaging": "26.4",
+      "playwright": "1.66.0",
+      "pluggy": "1.7.0",
+      "pycryptodome": "4.7.0",
+      "pymssql": "2.4.7",
+      "pytest": "9.2.0",
+      "ruff": "0.17.7",
+      "sortedcontainers": "2.4.0",
+      "teradatasql": "20.0.0.76",
+      "tzdata": "2026.6",
+      "waitress": "3.0.2"
+    },
+    "packages_sha": "1a7fcbf8ea90d24dbe90bd4aaa1ce4d9aff8ecc7a57d066c1dcd0c117f9bf15d",
+    "python": "3.12.14",
+    "ram_bytes": 17179869184,
+    "ram_gb": 16,
+    "vcpu": 4
+  },
+  "peak_rss_kib": 184856,
+  "plans": {
+    "EXECUTABLE": {
+      "assignments": 693,
+      "decision_digest": "ae356036b34775985a3fdaef70c1154a9887075047924dcb36b69964017503fc",
+      "duties": 1057,
+      "jobs": 860,
+      "samples": [
+        {
+          "current": {
+            "cpu_ns": [
+              137657628,
+              135332225,
+              138527689,
+              142913411,
+              136068673,
+              145871169
+            ],
+            "median_cpu_ns": 138092658,
+            "median_wall_ns": 138118929,
+            "wall_ns": [
+              137708445,
+              135335249,
+              138529413,
+              143952709,
+              136364548,
+              146029504
+            ]
+          },
+          "framed": false,
+          "previous": {
+            "cpu_ns": [
+              258192907,
+              194673060,
+              223688407,
+              213715258,
+              310435203,
+              191893321
+            ],
+            "median_cpu_ns": 218701832,
+            "median_wall_ns": 218808074,
+            "wall_ns": [
+              280088623,
+              194713301,
+              223724247,
+              213891901,
+              334755907,
+              191930672
+            ]
+          },
+          "sha": "c81fd4f0cfba6d396135de24f51473136857aa68f75d43bd19523e1331e90ccd",
+          "size": 1510496
+        },
+        {
+          "current": {
+            "cpu_ns": [
+              173318768,
+              170266663,
+              172159598,
+              172340871,
+              186839558,
+              287224985
+            ],
+            "median_cpu_ns": 172829819,
+            "median_wall_ns": 173322712,
+            "wall_ns": [
+              173360090,
+              170306571,
+              172219663,
+              173285335,
+              186840045,
+              287239581
+            ]
+          },
+          "framed": true,
+          "previous": {
+            "cpu_ns": [
+              231624460,
+              226678794,
+              283817866,
+              235281384,
+              226503115,
+              224613475
+            ],
+            "median_cpu_ns": 229151627,
+            "median_wall_ns": 229289525,
+            "wall_ns": [
+              231833771,
+              226745280,
+              285677764,
+              235962173,
+              226502029,
+              224877492
+            ]
+          },
+          "sha": "8c3e912b5be13c7290d9344516b47d8c7a307c480231fa02f7d23dca355504a4",
+          "size": 270304
+        }
+      ]
+    },
+    "FORECAST": {
+      "assignments": 1164,
+      "decision_digest": "1d0084e289e56fdefb2de34f26f5460ea4b7a4b0243d2c4b29b8a86aae6199ea",
+      "duties": 1734,
+      "jobs": 860,
+      "samples": [
+        {
+          "current": {
+            "cpu_ns": [
+              206828864,
+              219424255,
+              326142515,
+              305610532,
+              213151340,
+              208129112
+            ],
+            "median_cpu_ns": 216287797,
+            "median_wall_ns": 216419004,
+            "wall_ns": [
+              206834692,
+              219687662,
+              326339891,
+              306325017,
+              213150347,
+              208129005
+            ]
+          },
+          "framed": false,
+          "previous": {
+            "cpu_ns": [
+              322359870,
+              423705600,
+              308420449,
+              311953026,
+              294400796,
+              337530846
+            ],
+            "median_cpu_ns": 317156448,
+            "median_wall_ns": 317172722,
+            "wall_ns": [
+              322397068,
+              424224024,
+              309088067,
+              311948377,
+              294407139,
+              337539312
+            ]
+          },
+          "sha": "af1e8a5599e036ed3150787be84fd0ec55c1d03761b04088866c822609e11e18",
+          "size": 2156137
+        },
+        {
+          "current": {
+            "cpu_ns": [
+              340962000,
+              247196314,
+              250633963,
+              252649136,
+              264448006,
+              263499107
+            ],
+            "median_cpu_ns": 258074121,
+            "median_wall_ns": 258535863,
+            "wall_ns": [
+              354313384,
+              247509047,
+              250954608,
+              253046181,
+              264783008,
+              264025545
+            ]
+          },
+          "framed": true,
+          "previous": {
+            "cpu_ns": [
+              339011084,
+              347022977,
+              337435849,
+              342015855,
+              352860333,
+              346243195
+            ],
+            "median_cpu_ns": 344129525,
+            "median_wall_ns": 344952992,
+            "wall_ns": [
+              339686352,
+              347690046,
+              337773538,
+              343374562,
+              353176826,
+              346531423
+            ]
+          },
+          "sha": "d0baf6ba5028e689b12dea7ecf4052b9a4b88b57d04ef8631f3a18273a995f99",
+          "size": 344980
+        }
+      ]
+    }
+  },
+  "previous_sha": "6740855c73044cb019549d752b372f93b291551afe324d0881aa72774de71c45",
+  "snapshot": "SNP-6fdfbef8bf678721a6f3b1e3a13b87fdebb9fbdf66cc55e67b4766de3ee8e02f",
+  "source_sha": "a882d7201a245f87f7f57630260bc47991cb6b63f3fb3fbcd45f2e7586c01e41",
+  "synthetic": true
+}

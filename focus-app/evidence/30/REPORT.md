@@ -6,6 +6,11 @@ Read the [scale report](../../docs/execution/SCALE_REPORT.md) for the gap to 900
 
 ## Latest checks
 
+* [Dependency records in SQL Server](edge_sql/README.md) took 47.7% fewer JSON bytes with shared evidence. Median time rose from 2.356 to 2.809 s for 22,004 edges. All 16 independent readbacks matched. Keep the existing writer.
+
+* [Five grading splits](weights_next/README.md) changed two of 271 scored synthetic team-shifts. In 432 constrained windows, the highest-scoring choices under 70/30 and 75/25 gave the same modeled cost in 416 cases with equal tie handling. Test 70/30 alongside 80/20. All five missed some economically critical work.
+* [23,176 jobs on two fresh SQL instances](double_sql/README.md) reached the manager in 630.347 and 689.377 s. The second run resumed an interrupted signer. All 16 validation records showed zero violations and zero required skips. Both forecasts covered every released job. This is 11.3% of the full CS722 release count.
+* [Typed candidate reads](plan_decode/README.md) reduced median in-memory CPU by 24.6–36.9% on smaller candidates. [Paged historical job results](job_pages/README.md) handled 375,000 generated pairs at 28,816 KiB peak process RSS, excluding SQL retrieval.
 * [Two six-shift simulations](binding_next/README.md) retained 372 team-shift results. Replacing historical priority with the latest label would misstate 75 earlier units. [Priority review](priority_view/README.md) exposes misses under a high demonstration score.
 * [Two SQL reads by one staging worker](stage_sql/README.md) preserved identical plan decisions and reduced the second snapshot check to 3.275 s including retrieval. Manager display took 442.989 s with 11,588 jobs.
 

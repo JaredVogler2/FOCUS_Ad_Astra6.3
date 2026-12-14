@@ -13,7 +13,7 @@ import selectors
 import subprocess
 import sys
 from pathlib import Path
-from tempfile import mkdtemp
+from tempfile import TemporaryDirectory
 from time import monotonic
 
 from focus.codec import canonical_bytes, strict_loads
@@ -161,6 +161,7 @@ class _Session:
     def __init__(self, home: Path, *, enabled=True):
         self.enabled = enabled
         self.home = home
+        self.private = None
         self.process = self.binding = self.credential = None
         self.index = 0
         self.active = False
@@ -183,11 +184,15 @@ class _Session:
             process.stdin.close()
             process.stdout.close()
             process.wait()
+        if self.private is not None:
+            self.private.cleanup()
+            self.private = None
 
     def _launch(self):
         # Keep disposable role homes apart. The runtime directory in the
         # bound request is the only intentional publication exchange.
-        private = mkdtemp(prefix=self.role + "-", dir=self.home)
+        self.private = TemporaryDirectory(prefix=self.role + "-", dir=self.home)
+        private = self.private.name
         process = subprocess.Popen(
             [sys.executable, "-B", "-m", self.module],
             cwd=_ROOT,

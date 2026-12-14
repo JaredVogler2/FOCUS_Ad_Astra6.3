@@ -505,3 +505,61 @@ def test_unexplained_must_filter_binds_all_three_facts_to_one_unit():
     assert result["totals"]["groups"] == 2 and result["totals"]["missed"] == 40
     assert result["totals"]["planned_minutes"] == 100
     assert rollup.job_patterns(rows)["totals"]["groups"] == 1
+
+
+@pytest.mark.parametrize("outcome", ["all", "unexplained_must", "missed", "done"])
+def test_aggregate_and_all_attempts_are_independent_of_job_page(outcome):
+    def records():
+        for line in range(1, 311):
+            for result in ("done", "missed") if line % 3 else ("done",):
+                job = JobOutcome(
+                    "W-001",
+                    None,
+                    result,
+                    F(10),
+                    False,
+                    line,
+                    priority_tier="MUST" if line % 2 else "PLAN",
+                    causes="NO_REASON_ON_RECORD" if result == "missed" else None,
+                )
+                yield StoredJob("E", "PROD-A", SHIFT, DAY, "SOUTH", job, None)
+
+    def read(page, limit):
+        return rollup.job_patterns(
+            records(), group="job_aircraft", outcome=outcome, limit=limit, job_page=page
+        )
+
+    all_rows = read(1, 500)
+    seen = []
+    for page in range(1, 9):
+        section = read(page, 50)
+        assert section["totals"] == all_rows["totals"] and len(section["jobs"]) <= 50
+        seen.extend(section["jobs"])
+    assert seen == all_rows["jobs"]
+    assert not section["jobs"] and all(r["done"] == 10 for r in seen)
+    if outcome == "unexplained_must":
+        assert len(seen) == 103 and all(r["line"] % 2 and r["line"] % 3 for r in seen)
+        assert all(r["adherence"] == F(1, 2) for r in seen)
+
+
+@pytest.mark.parametrize("invalid", [False, True, -1, 0, 1.0, 1_000_001, None, "", "1"])
+def test_invalid_job_page_rejected_before_streaming(invalid):
+    def records():
+        pytest.fail("Invalid page attempted to read history")
+        yield
+
+    with pytest.raises(rollup.RollupError, match="INVALID_PAGE"):
+        rollup.job_patterns(records(), job_page=invalid)
+
+
+def test_job_page_selects_only_authorized_history(svc):
+    _save(svc, "PROD-A", soi="A")
+    _save(svc, "PROD-A", soi="C", number=2)
+    _save(svc, "PROD-B", soi="B")
+    reader = role(svc, "app")
+    for page in (2, "2"):
+        result = get_performance_jobs(
+            reader, LEAD, level="team", node="PROD-A", period="day", date=DAY, job_page=page, limit=1
+        )
+        assert [r["soi"] for r in result["jobs"]] == ["C"]
+        assert result["team_shifts"] == result["totals"]["groups"] == 2

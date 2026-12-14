@@ -1,0 +1,153 @@
+{
+  "75_vs_70": {
+    "cheaper": 6,
+    "dearer": 10,
+    "mean_difference_usd": "-5.83",
+    "omit_one_fleet_usd": [
+      "-32.50",
+      "71.68"
+    ],
+    "same": 416
+  },
+  "fleets": 144,
+  "policy_changed": false,
+  "splits": {
+    "60/40": {
+      "all_highest_costlier": 220,
+      "at_least_one_highest_costlier": 290,
+      "correct": 93398,
+      "equal_effort_correct": 3369,
+      "equal_effort_reversed": 834,
+      "equal_effort_tie": 2305,
+      "mean_excess_usd": {
+        "best": "4866.26",
+        "uniform": "6168.74",
+        "worst": "7509.45"
+      },
+      "reversal_percent": "20.15",
+      "reversed": 24272,
+      "ties": 2784,
+      "unequal_cost_pairs": 120454,
+      "vs_current": {
+        "cheaper": 30,
+        "dearer": 47,
+        "mean_difference_usd": "162.74",
+        "omit_one_fleet_usd": [
+          "111.80",
+          "264.08"
+        ],
+        "same": 355
+      }
+    },
+    "65/35": {
+      "all_highest_costlier": 222,
+      "at_least_one_highest_costlier": 289,
+      "correct": 93430,
+      "equal_effort_correct": 3369,
+      "equal_effort_reversed": 834,
+      "equal_effort_tie": 2305,
+      "mean_excess_usd": {
+        "best": "4889.21",
+        "uniform": "6158.52",
+        "worst": "7466.07"
+      },
+      "reversal_percent": "20.48",
+      "reversed": 24664,
+      "ties": 2360,
+      "unequal_cost_pairs": 120454,
+      "vs_current": {
+        "cheaper": 29,
+        "dearer": 44,
+        "mean_difference_usd": "152.52",
+        "omit_one_fleet_usd": [
+          "101.52",
+          "253.79"
+        ],
+        "same": 359
+      }
+    },
+    "70/30": {
+      "all_highest_costlier": 192,
+      "at_least_one_highest_costlier": 285,
+      "correct": 92494,
+      "equal_effort_correct": 3369,
+      "equal_effort_reversed": 834,
+      "equal_effort_tie": 2305,
+      "mean_excess_usd": {
+        "best": "4357.86",
+        "uniform": "5614.80",
+        "worst": "6909.99"
+      },
+      "reversal_percent": "21.07",
+      "reversed": 25375,
+      "ties": 2585,
+      "unequal_cost_pairs": 120454,
+      "vs_current": {
+        "cheaper": 21,
+        "dearer": 10,
+        "mean_difference_usd": "-391.19",
+        "omit_one_fleet_usd": [
+          "-443.90",
+          "-293.73"
+        ],
+        "same": 401
+      }
+    },
+    "75/25": {
+      "all_highest_costlier": 188,
+      "at_least_one_highest_costlier": 286,
+      "correct": 91137,
+      "equal_effort_correct": 3369,
+      "equal_effort_reversed": 834,
+      "equal_effort_tie": 2305,
+      "mean_excess_usd": {
+        "best": "4207.84",
+        "uniform": "5608.97",
+        "worst": "7071.99"
+      },
+      "reversal_percent": "21.06",
+      "reversed": 25362,
+      "ties": 3955,
+      "unequal_cost_pairs": 120454,
+      "vs_current": {
+        "cheaper": 22,
+        "dearer": 6,
+        "mean_difference_usd": "-397.03",
+        "omit_one_fleet_usd": [
+          "-426.12",
+          "-299.60"
+        ],
+        "same": 404
+      }
+    },
+    "80/20": {
+      "all_highest_costlier": 194,
+      "at_least_one_highest_costlier": 289,
+      "correct": 90894,
+      "equal_effort_correct": 3369,
+      "equal_effort_reversed": 834,
+      "equal_effort_tie": 2305,
+      "mean_excess_usd": {
+        "best": "4551.02",
+        "uniform": "6006.00",
+        "worst": "7510.46"
+      },
+      "reversal_percent": "22.09",
+      "reversed": 26608,
+      "ties": 2952,
+      "unequal_cost_pairs": 120454,
+      "vs_current": {
+        "cheaper": 0,
+        "dearer": 0,
+        "mean_difference_usd": "0.00",
+        "omit_one_fleet_usd": [
+          "0.00",
+          "0.00"
+        ],
+        "same": 432
+      }
+    }
+  },
+  "synthetic": true,
+  "windows": 432
+}

@@ -6800,6 +6800,7 @@
         "docs/execution/NATIVE_DECISION.md",
         "docs/execution/OWNER_REQUIREMENTS.md",
         "docs/execution/PERFORMANCE.md",
+        "docs/execution/PERFORMANCE_GRADING.md",
         "docs/execution/PROGRESS.md",
         "docs/execution/ROLE_DASHBOARDS.md",
         "docs/execution/SCALE_REPORT.md",
@@ -6956,11 +6957,30 @@
         "evidence/30/denser_sql/receipt.json",
         "evidence/30/denser_sql/run.sh",
         "evidence/30/denser_sql/test_denser.py",
+        "evidence/30/double_sql/README.md",
+        "evidence/30/double_sql/audit.py",
+        "evidence/30/double_sql/compare.py",
+        "evidence/30/double_sql/receipt.json",
+        "evidence/30/double_sql/recover.py",
+        "evidence/30/double_sql/recover.sh",
+        "evidence/30/double_sql/recovery-summary.json",
+        "evidence/30/double_sql/recovery.json",
+        "evidence/30/double_sql/reference.json",
+        "evidence/30/double_sql/reference.py",
+        "evidence/30/double_sql/run.sh",
+        "evidence/30/double_sql/summary.json",
+        "evidence/30/double_sql/test_double_audit.py",
+        "evidence/30/double_sql/test_double_reference.py",
         "evidence/30/edge_next/README.md",
         "evidence/30/edge_next/compare.py",
         "evidence/30/edge_next/inputs.py",
         "evidence/30/edge_next/receipt.json",
         "evidence/30/edge_next/test_edges.py",
+        "evidence/30/edge_sql/README.md",
+        "evidence/30/edge_sql/compare.py",
+        "evidence/30/edge_sql/receipt.json",
+        "evidence/30/edge_sql/run.sh",
+        "evidence/30/edge_sql/test_edge_transport.py",
         "evidence/30/encode_next/README.md",
         "evidence/30/encode_next/compare.py",
         "evidence/30/encode_next/paired.json",
@@ -6993,6 +7013,10 @@
         "evidence/30/free_geometry/README.md",
         "evidence/30/free_geometry/compare.py",
         "evidence/30/free_geometry/results.json",
+        "evidence/30/grade_examples/build.py",
+        "evidence/30/grade_examples/layout.in",
+        "evidence/30/grade_examples/shift-score.html",
+        "evidence/30/grade_examples/test_grade_examples.py",
         "evidence/30/grade_sql/README.md",
         "evidence/30/grade_sql/compare.py",
         "evidence/30/grade_sql/receipt.json",
@@ -7046,6 +7070,10 @@
         "evidence/30/ingest_next/compare_gaps.py",
         "evidence/30/ingest_next/gaps.json",
         "evidence/30/ingest_next/results.json",
+        "evidence/30/job_pages/README.md",
+        "evidence/30/job_pages/compare.py",
+        "evidence/30/job_pages/receipt.json",
+        "evidence/30/job_pages/test_job_page_scale.py",
         "evidence/30/manifest_next/README.md",
         "evidence/30/manifest_next/compare.py",
         "evidence/30/manifest_next/paired.json",
@@ -7085,6 +7113,10 @@
         "evidence/30/placement_next/compare.py",
         "evidence/30/placement_next/results.json",
         "evidence/30/placement_next/test_reserve_receipt.py",
+        "evidence/30/plan_decode/README.md",
+        "evidence/30/plan_decode/compare.py",
+        "evidence/30/plan_decode/receipt.json",
+        "evidence/30/plan_decode/test_archive.py",
         "evidence/30/pnet_export/README.md",
         "evidence/30/pnet_export/pairs.jsonl",
         "evidence/30/pnet_export/replay.py",
@@ -7394,6 +7426,20 @@
         "evidence/30/typed_sql/receipt.json",
         "evidence/30/typed_sql/run.sh",
         "evidence/30/typed_sql/test_shape.py",
+        "evidence/30/weights_next/README.md",
+        "evidence/30/weights_next/capacity.json",
+        "evidence/30/weights_next/capacity.py",
+        "evidence/30/weights_next/comparison.py",
+        "evidence/30/weights_next/economic.json",
+        "evidence/30/weights_next/economic.py",
+        "evidence/30/weights_next/shifts.json",
+        "evidence/30/weights_next/shifts.py",
+        "evidence/30/weights_next/summary.json",
+        "evidence/30/weights_next/summary.py",
+        "evidence/30/weights_next/test_economic.py",
+        "evidence/30/weights_next/test_weight_capacity.py",
+        "evidence/30/weights_next/test_weight_shifts.py",
+        "evidence/30/weights_next/variable.json",
         "evidence/30/window_next/README.md",
         "evidence/30/window_next/compare.py",
         "evidence/30/window_next/paired.json",
@@ -7547,6 +7593,7 @@
         "tests/bench/test_template_suite.py",
         "tests/conftest.py",
         "tests/fixtures/api_operations.json",
+        "tests/integration/test_api_pagination.py",
         "tests/integration/test_api_registry.py",
         "tests/integration/test_arriving_successor.py",
         "tests/integration/test_cycle_replay.py",
@@ -7654,6 +7701,7 @@
         "tests/unit/test_order_delta.py",
         "tests/unit/test_outgoing_transfer.py",
         "tests/unit/test_plan_batches.py",
+        "tests/unit/test_plan_record_readers.py",
         "tests/unit/test_pnet_export.py",
         "tests/unit/test_pnet_generation.py",
         "tests/unit/test_points_lab.py",
@@ -9049,6 +9097,62 @@
           "observed": "11,588 forecast placements. Lead in 287.007 s, manager in 442.989 s, 0 violations and required skips. Reduced volume.",
           "evidence": "evidence/30/stage_sql/receipt.json",
           "pass": true
+        },
+        {
+          "case": "SQL fresh and signing recovery, CS722 at position 2",
+          "expected": "Place every visible job in the conditional plan, preserve holds, validate, publish by shift start without duplicate work",
+          "observed": "23,176 forecast placements, 14,452 executable, 16 distinct validation receipts, no violations or required skips. Manager at 630.347 and 689.377 seconds. Reduced workload.",
+          "evidence": "evidence/30/double_sql/README.md",
+          "pass": true
+        },
+        {
+          "case": "Same-key replay after durable executable acceptance",
+          "expected": "No second plan or change in published results",
+          "observed": "10.248 s replay, one head per plan, identical scoped line outcomes and decision digests. 93 goals and 4,139 units per cycle.",
+          "evidence": "evidence/30/double_sql/recovery-summary.json",
+          "pass": true
+        },
+        {
+          "case": "A-91 throughput versus adherence",
+          "expected": "One reusable formula for planned work, extras, approved relief and sequencing",
+          "observed": "Verified all seven scenarios under five splits at four widths. 80/20 remains the demonstration.",
+          "evidence": "evidence/30/grade_examples/shift-score.html",
+          "pass": true
+        },
+        {
+          "case": "A-92 fixed work and changing weights",
+          "expected": "Replay the same records without replanning or modifying the stored grade",
+          "observed": "558 team-shifts reconciled. Two of 271 grades changed numerically and one changed letter. 287 neutral.",
+          "evidence": "evidence/30/weights_next/shifts.json",
+          "pass": true
+        },
+        {
+          "case": "A-92 incentives under constrained capacity",
+          "expected": "Compare the five weights against identical feasible bundles, sharing QA across 50 aircraft",
+          "observed": "144 fleets, 432 windows and 120,454 unequal-cost comparisons. 70/30 and 75/25 produced identical equal-tie exposure in 416 cases. No universal best split.",
+          "evidence": "evidence/30/weights_next/summary.json",
+          "pass": true
+        },
+        {
+          "case": "Historical job pages",
+          "expected": "Page all authorized job and aircraft groups with consistent totals",
+          "observed": "375,000 generated groups and 18,750 unexplained MUST matches verified through final page. 28,816 KiB peak RSS outside SQL and browser.",
+          "evidence": "evidence/30/job_pages/receipt.json",
+          "pass": true
+        },
+        {
+          "case": "Strict candidate reading",
+          "expected": "Preserve all typed values, hashes and specific crew diagnostics",
+          "observed": "Four paired trial medians used 24.6–36.9% less decode CPU on 860 jobs. No full-cycle inference.",
+          "evidence": "evidence/30/plan_decode/receipt.json",
+          "pass": true
+        },
+        {
+          "case": "SQL dependency writer tradeoff",
+          "expected": "Compare bytes, write time and typed readback on the same edges",
+          "observed": "16 exact round trips of 22,004 edges. 47.7% less JSON was slower. Existing direct writer retained.",
+          "evidence": "evidence/30/edge_sql/receipt.json",
+          "pass": true
         }
       ],
       "commands": [
@@ -10279,6 +10383,94 @@
         {
           "cmd": "cd evidence/30/stage_sql && sha256sum --check measured.sha256",
           "exit": 0
+        },
+        {
+          "cmd": ".venv/bin/python -B -m pytest -q -p no:cacheprovider --tb=short tests/bench/test_benchmark_{cycle,session,stager}.py tests/integration/test_{api_pagination,performance_obligations,performance_rollup,api_registry,api_scope,history_reads}.py tests/unit/test_{grade_plan_binding,sql_binary_rpc,sql_binary_trial,wide_projection_read}.py evidence/30/{edge_sql,typed_sql,stage_sql,index_next,repeat_sql,binding_next,double_sql,job_pages} -m 'not sqlserver'",
+          "exit": 0
+        },
+        {
+          "cmd": ".venv/bin/python -B -m pytest -q -p no:cacheprovider --tb=short tests/ui/test_{pooled,management_views,shift_performance,reports_claims}.py tests/ui/test_shell.py::test_mixed_performance_revisions_are_never_combined tests/ui/test_shell.py::test_open_shift_has_no_period_grade",
+          "exit": 0
+        },
+        {
+          "cmd": ".venv/bin/python -B -m pytest -q -p no:cacheprovider --tb=short tests/integration/test_pipeline_ci.py tests/unit/test_{admission_evidence,horizon_qualification,frontier_coverage,gap_writer,sql_source_seal}.py $(sed -n '82s/.*no:cacheprovider //p' ../.github/workflows/focus-app-ci.yml)",
+          "exit": 0
+        },
+        {
+          "cmd": "set -e; export PATH=\"$PWD/.venv/bin:$PATH\"; python -m ruff check .; python tools/check_imports.py; for policy in rebuild-v1 grading-demo-v1 gridiron-v1; do python -m focus.cli policy verify --policy \"$policy\"; done; python -m focus.cli preflight --role web",
+          "exit": 0
+        },
+        {
+          "cmd": ".venv/bin/python -B -m pytest -q -p no:cacheprovider --tb=short tests/unit/test_{grade_plan_binding,score_facts,score_properties,scoring_candidates,scoring_explained,goal_of_record_per_shift,lifecycle}.py evidence/30/{binding_next,grade_examples,job_pages}",
+          "exit": 0
+        },
+        {
+          "cmd": ".venv/bin/python -B -m pytest -q -p no:cacheprovider --tb=short tests/unit/test_plan_{batches,record_readers}.py tests/integration/test_{candidate_decode,plan_wire,validation_artifact,publication_serializer,publication_service}.py evidence/30/{plan_decode,double_sql}",
+          "exit": 0
+        },
+        {
+          "cmd": "PYTHONHASHSEED=42 .venv/bin/python -B -m evidence.30.plan_decode.compare > /tmp/acq51/final-trial.json",
+          "exit": 0
+        },
+        {
+          "cmd": "bash evidence/30/edge_sql/run.sh /tmp/focus-edge-check",
+          "exit": 0
+        },
+        {
+          "cmd": "PYTHONHASHSEED=42 nice -n 10 python -B -m evidence.30.double_sql.reference > /tmp/ref.json",
+          "exit": 0
+        },
+        {
+          "cmd": "bash evidence/30/double_sql/run.sh /tmp/acq51/cold",
+          "exit": 0
+        },
+        {
+          "cmd": "bash evidence/30/double_sql/recover.sh /tmp/acq51/repeat",
+          "exit": 0
+        },
+        {
+          "cmd": "python -B -m evidence.30.double_sql.audit /tmp/acq51/cold/receipt.json",
+          "exit": 0
+        },
+        {
+          "cmd": "python -B -m evidence.30.double_sql.audit /tmp/acq51/repeat/receipt.json",
+          "exit": 0
+        },
+        {
+          "cmd": "nice -n 10 python -B -m evidence.30.job_pages.compare",
+          "exit": 0
+        },
+        {
+          "cmd": "python -B -m evidence.30.weights_next.economic",
+          "exit": 0
+        },
+        {
+          "cmd": "python -B -m evidence.30.weights_next.shifts /tmp/review-cs722.srgTLi /tmp/points40-idle /tmp/points40-pull",
+          "exit": 0
+        },
+        {
+          "cmd": "PYTHONHASHSEED=7 python -B -m evidence.30.weights_next.capacity",
+          "exit": 0
+        },
+        {
+          "cmd": "PYTHONHASHSEED=17 python -B -m evidence.30.weights_next.capacity --variable",
+          "exit": 0
+        },
+        {
+          "cmd": "python -B -m evidence.30.weights_next.summary",
+          "exit": 0
+        },
+        {
+          "cmd": "python -B -m evidence.30.grade_examples.build",
+          "exit": 0
+        },
+        {
+          "cmd": "python -B -m pytest -q -p no:cacheprovider --tb=short evidence/30/{grade_examples,weights_next}",
+          "exit": 0
+        },
+        {
+          "cmd": "python -B /tmp/acq51/explorer.py",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -10347,7 +10539,12 @@
         "evidence/30/dense_next/README.md",
         "evidence/30/denser_sql/README.md",
         "evidence/30/denser_sql/receipt.json",
+        "evidence/30/double_sql/README.md",
+        "evidence/30/double_sql/recovery-summary.json",
+        "evidence/30/double_sql/reference.json",
+        "evidence/30/double_sql/summary.json",
         "evidence/30/edge_next/receipt.json",
+        "evidence/30/edge_sql/receipt.json",
         "evidence/30/encode_next/README.md",
         "evidence/30/exact/",
         "evidence/30/exact3/",
@@ -10359,6 +10556,7 @@
         "evidence/30/fragment_next/fleet-trial.json",
         "evidence/30/fragment_next/paired.json",
         "evidence/30/free_geometry/",
+        "evidence/30/grade_examples/shift-score.html",
         "evidence/30/grade_sql/receipt.json",
         "evidence/30/grade_view/browser.json",
         "evidence/30/graph/",
@@ -10374,6 +10572,7 @@
         "evidence/30/immediate_next/results.json",
         "evidence/30/index_next/results.json",
         "evidence/30/ingest_next/README.md",
+        "evidence/30/job_pages/receipt.json",
         "evidence/30/manifest_next/README.md",
         "evidence/30/mixed_shift/",
         "evidence/30/native/",
@@ -10388,6 +10587,7 @@
         "evidence/30/placement/",
         "evidence/30/placement_next/README.md",
         "evidence/30/placement_next/results.json",
+        "evidence/30/plan_decode/receipt.json",
         "evidence/30/pnet_export/",
         "evidence/30/pnet_reuse/",
         "evidence/30/points_next/BACKFILL.md",
@@ -10507,12 +10707,15 @@
         "evidence/30/transport_next/paired.json",
         "evidence/30/transport_next/stream.json",
         "evidence/30/typed_sql/receipt.json",
+        "evidence/30/weights_next/README.md",
+        "evidence/30/weights_next/shifts.json",
+        "evidence/30/weights_next/summary.json",
         "evidence/30/window_next/paired.json",
         "tests/unit/test_benchmark_observer.py"
       ],
       "remaining_gaps": [
-        "Fresh and interrupted 11,588-job SQL runs reached both views within 900 seconds. The full CS722 acquisition took 1,140.253 seconds on an extended lease. Reduce reporting row storage and replay costs and test full-density end-to-end, including signing recovery.",
-        "Typed event replay at 375,000 synthetic units and quarter SQL reads passed separately. Verify durable change ingestion, history reconstruction, crew and review corrections and economic attribution over repeated full-density shifts. D-27 remains a demonstration.",
+        "23,176 jobs at 50 aircraft reached lead and manager in under 900 seconds on independent SQL servers, including recovery. Full CS722 acquisition alone took 1,140.253 seconds on an extended lease. Test the revised strict decoder in SQL and reduce source and reporting costs before full-volume publication.",
+        "Typed event replay at 375,000 synthetic units and quarter SQL reads passed separately. Verify durable change ingestion, history reconstruction, crew and review corrections and economic attribution over repeated full-density shifts. D-27 remains a demonstration. The offline five-weight comparison favors a parallel 70/30 trial alongside 80/20. More evidence of legitimate substitutions is needed.",
         "Exercise incoming commitments, tool availability, roster contingencies and mixed progress at full volume across multiple shifts. Verify separate lifetime stress, recovery and performance history.",
         "Complete dense trials, search and calibration studies, native kernel decisions and parity, full simulator and scoring experiments.",
         "Physical building and position ownership, remaining specialist work queues and historical scale need independent trials.",

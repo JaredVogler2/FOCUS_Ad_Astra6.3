@@ -42,6 +42,8 @@ HERE = Path(__file__).resolve().parent
 # Bind the measured harness, including tools as they existed at acquisition.
 # Do not regenerate this value from a later checkout.
 HARNESS = "6c7ba7a12c73e6bd2b98a3a86fd0a27dcb5ea195f70b82334309b432b6af7e4b"
+RECOVERED_HARNESS = "567eff4a3b67805f9d9a73c3a82db172e23104dad5344931164150e4781048c7"
+RECOVERY_DRIVER = "0f0193d103992fee9edbdd81d44eb199b8f2079c1f9312326943a2307a701c21"
 STAGE_DRIVER = "94c917606f64410747f0a91896d6b8941f010602afb8722574b2a0ba9ef06eb0"
 RELEASE = (
     "visible_jobs",
@@ -78,7 +80,14 @@ def _profile(doc, profile, policy):
     if profile == "double":
         scale, tag = 8, "double"
         options["trial_gc"] = 70000
-        _require(content_sha256(doc["harness"]) == HARNESS, "measured harness")
+        if i:
+            _require(doc.get("recovery_driver_sha") == RECOVERY_DRIVER, "recovery driver")
+        else:
+            _require("recovery_driver_sha" not in doc, "unexpected interruption")
+        # The revised harness removes private directories as each worker exits.
+        # The original run used the enclosing cycle's cleanup. Both read the same input.
+        binding = content_sha256(doc["harness"])
+        _require(binding == RECOVERED_HARNESS or (not i and binding == HARNESS), "measured harness")
         driver = doc["harness"]["evidence/30/double_sql/compare.py"]
     _require(
         doc["driver_sha"] == driver and re.search(rf":{tag}722-50-{SEED}:[a-f0-9]{{32}}:{i}$", scope),

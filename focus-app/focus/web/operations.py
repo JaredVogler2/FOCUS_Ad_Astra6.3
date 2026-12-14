@@ -718,7 +718,7 @@ _read(
     "get_performance_jobs",
     "/performance/jobs",
     "Perform",
-    "level node period date shift group outcome limit from to",
+    "level node period date shift group outcome limit job_page from to",
     f"TeamShiftPerformance JobOutcome JobName {_OBLIGATIONS}",
 )
 _read(

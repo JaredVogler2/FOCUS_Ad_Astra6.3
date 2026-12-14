@@ -132,3 +132,65 @@ def test_reject_mismatched_file_decisions(control, field):
     ref["trials"][1]["facts"][field] = False
     with pytest.raises(ValueError, match="reference decisions"):
         study.audit(control, profile="stage", reference=ref)
+
+
+def test_cold_double_profile_matches_file_and_stored_readback():
+    doc = read("double_sql/receipt.json")
+    sample = doc["sample"]
+    result = study.audit(doc, reference=read("double_sql/reference.json"))
+    assert result == read("double_sql/summary.json")
+    assert result["distinct_proofs"] == 8
+    assert result["lead"]["within_target"] is result["manager"]["within_target"] is True
+    assert result["plans"]["FORECAST"]["placed"] == 23176
+    assert result["frozen"]["units"] == 4139 and result["frozen"]["goals"] == 93
+    assert content_sha256(doc["harness"]) == study.HARNESS
+    assert sample["executable_board"]["counts"] == {
+        "actions": 42,
+        "dispatchable": 28,
+        "blocked": 14,
+        "unchecked": 0,
+    }
+    assert sample["executable_board"]["named_people"] == 8
+    assert doc["shortages"] == 3292
+    assert result["plans"]["FORECAST"]["named_people"] == 899
+    assert result["plans"]["FORECAST"]["priced_subset_cents"] == {"num": 36410193187, "den": 48}
+    assert result["plans"]["FORECAST"]["late_minutes"] == 158805
+    assert result["plans"]["FORECAST"]["late"] == 29
+    assert result["plans"]["EXECUTABLE"]["placed"] == 14452
+    assert result["plans"]["EXECUTABLE"]["unknown_finish"] == 40
+    doc["harness"]["tools/benchmark_session.py"] = "a" * 64
+    with pytest.raises(ValueError, match="measured harness"):
+        study.audit(doc)
+
+
+def test_double_recovery_replays_once_and_preserves_fleet_results():
+    cold = read("double_sql/receipt.json")
+    doc = read("double_sql/recovery.json")
+    recovered = study.audit(doc, reference=read("double_sql/reference.json"))
+    assert recovered == read("double_sql/recovery-summary.json")
+    assert recovered["plans"] == read("double_sql/summary.json")["plans"]
+    assert recovered["recovery"] is True
+    assert recovered["lead"]["within_target"] and recovered["manager"]["within_target"]
+    for purpose, before in cold["external_readback"].items():
+        after = doc["external_readback"][purpose]
+        assert before["plan"] != after["plan"]
+        assert before == dict(after, plan=before["plan"])
+    one, two = cold["sample"], doc["sample"]
+    assert one["decision_digest"] == two["decision_digest"]
+    assert one["report"]["scope"] != two["report"]["scope"]
+    assert one["pipeline_id"] != two["pipeline_id"]
+    for field in ("goals", "units"):
+        assert one["frozen"][field] == two["frozen"][field]
+    proofs = set()
+    study._proofs(one, proofs)
+    study._proofs(two, proofs)
+    assert len(proofs) == 16
+    assert two["same_key_replay"]["unchanged"] is True
+    signed = two["receipts"]["sign_accept_executable"]
+    assert signed["recovered_from"] == "READ_MODEL" and signed["head_version"] == 1
+    assert signed["plan_id"] == two["interruption"]["plan_id"]
+    for step in two["report"]["steps"]:
+        assert step["attempts"] == (2 if step["name"] == "sign_accept_executable" else 1)
+    doc["recovery_driver_sha"] = "a" * 64
+    with pytest.raises(ValueError, match="recovery driver"):
+        study.audit(doc)

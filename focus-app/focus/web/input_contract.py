@@ -58,6 +58,7 @@ _FILTERS = {
     "shift_id": _SHIFT_ID,
     "include_units": _choice("true false"),
     "repeat_miss_page": _integer(1, 1000000),
+    "job_page": _integer(1, 1000000),
     "soi": _text(128),
     "team": _TEAM,
     "person": _text(128),

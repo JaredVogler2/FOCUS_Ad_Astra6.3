@@ -12,6 +12,8 @@ const periods = [
 ];
 const breakdowns = ["none", "shift", "day", "week", "month", "quarter"];
 const outcomes = ["all", "done", "missed", "unexplained_must", "excused", "open", "unplanned", "out_of_sequence", "no_plan"];
+const jobPageSize = 50;
+const maxJobPage = 1000000;
 
 function filters(params, context, singleShift) {
   const {scope, choices} = context.data;
@@ -314,11 +316,46 @@ function resultCard(data, selection, ready, by, outcome) {
   return card;
 }
 
-function jobRows(report, selection, by, outcome) {
+function jobNavigation(selection, by, outcome, page, groups, outside) {
+  const nav = el("nav", "period-job-pages");
+  nav.setAttribute("aria-label", "Job pages");
+  function add(title, target) {
+    const params = new URLSearchParams(selection);
+    params.set("by", by);
+    params.set("outcome", outcome);
+    if (target > 1) params.set("job_page", target);
+    const anchor = el("a", "result-link", title);
+    anchor.href = "#rollups?" + params;
+    nav.append(anchor);
+  }
+  if (outside) {
+    nav.append(el("span", null, "This job page is outside the available results."));
+    add("First jobs", 1);
+    return nav;
+  }
+  const pages = groups == null ? null : Math.ceil(groups / jobPageSize);
+  if (page > 1) add("Previous jobs", page - 1);
+  nav.append(el("strong", null, "Page " + fmtNumber(page) + " of " + fmtNumber(pages)));
+  if (pages != null && page < pages && page < maxJobPage) add("Next jobs", page + 1);
+  nav.append(el("span", "subtle", "Sorting applies to this page only."));
+  return nav;
+}
+
+function jobRows(report, selection, by, outcome, page) {
   const {jobs, totals} = report;
+  // With incomplete coverage the observed count can page the available
+  // records, but must never replace unknown minutes or supply a full grade.
+  const groups = totals.groups ?? totals.observed?.groups;
+  const offset = ((page ?? 1) - 1) * jobPageSize;
+  const outside = page == null || (page > 1 && (!jobs.length || (groups != null && offset >= groups)));
+  const paged = groups > jobPageSize || page > 1 || outside;
+  const count = paged && jobs.length && !outside ?
+    fmtNumber(offset + 1) + "–" + fmtNumber(offset + jobs.length) : fmtNumber(jobs.length);
+  const qualifier = paged && totals.groups == null ? " observed" : "";
   const {card, top} = panel("Jobs behind the result",
-    "Standard person-minutes · " + fmtNumber(jobs.length) + " of " + fmtNumber(totals.groups) +
-    " matching job and aircraft combinations");
+    outside ? "Standard person-minutes" :
+      "Standard person-minutes · " + count + " of " + fmtNumber(paged ? groups : totals.groups) +
+      qualifier + " matching job and aircraft combinations");
   const pick = el("select");
   pick.setAttribute("aria-label", "Job outcome");
   for (const value of outcomes) {
@@ -341,6 +378,8 @@ function jobRows(report, selection, by, outcome) {
   open.dataset.metric = "open";
   observed.append(missed, " · Open ", open, " · Missed minutes exclude excused work. A job can have several causes.");
   card.append(observed);
+  if (paged) card.append(jobNavigation(selection, by, outcome, page, groups, outside));
+  if (outside) return card;
   if (!jobs.length) {
     card.append(el("p", "no-data", totals.groups == null ?
       "Job coverage is incomplete." : "No job records match this selection."));
@@ -383,6 +422,11 @@ export async function render(host, params, api) {
   const jobsParams = new URLSearchParams(selection);
   jobsParams.set("group", "job_aircraft");
   jobsParams.set("outcome", outcome);
+  // Keep page state out of the rollup and every scope or filter change.
+  // For a malformed bookmark, still obtain a revision-matched pair of reads.
+  const requested = params.get("job_page") ?? "1";
+  const page = /^[1-9]\d{0,6}$/.test(requested) && Number(requested) <= maxJobPage ? Number(requested) : null;
+  if (page > 1) jobsParams.set("job_page", page);
   const form = data => periodForm(context, selection, data, by, outcome);
   let summary, report;
   try {
@@ -467,5 +511,5 @@ export async function render(host, params, api) {
     group.classList.add("surface", "period-comparisons");
     host.append(group);
   }
-  host.append(jobRows(report.data, selection, by, outcome));
+  host.append(jobRows(report.data, selection, by, outcome, page));
 }

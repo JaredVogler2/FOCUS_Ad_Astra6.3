@@ -129,3 +129,42 @@ def test_scoped_revision_ledger_survives_paging(svc):  # noqa: F811
     assert new["supersedes"] == old["evaluation_id"]
     assert not next_page.get("next_cursor")
     assert "PROD-B" not in str((first, next_page))
+
+
+def test_performance_job_pages_have_distinct_caches_and_one_history_revision(svc):  # noqa: F811
+    _save(svc, soi="A")
+    _save(svc, number=2, soi="C")
+    _save(svc, "PROD-B", soi="B")
+    client = _client(svc, "lead-prod-a")
+    selection = {"level": "team", "node": "PROD-A", "period": "day", "date": DAY.isoformat()}
+
+    def read(number):
+        return _reply(client, "performance/jobs", **selection, limit=1, job_page=number)["data"]
+
+    first = read(1)
+    second = read(2)
+    assert first == read(1) and second == read(2)
+    assert first["totals"] == second["totals"] and first["totals"]["groups"] == 2
+    assert [r["soi"] for page in (first, second) for r in page["jobs"]] == ["A", "C"]
+    grade = _reply(client, "performance/rollup", **selection)["data"]
+    assert first["revision_stamp"] == second["revision_stamp"] == grade["revision_stamp"]
+    assert read(3)["jobs"] == []
+    _save(svc, number=3, soi="AA")
+    revised = read(2)
+    assert revised["revision_stamp"] != second["revision_stamp"]
+    assert revised["jobs"][0]["soi"] == "AA" and revised["totals"]["groups"] == 3
+    for k in ("0", "-1", "1.1", "1000001", " "):
+        assert (
+            client.get("/api/v1/performance/jobs", query_string=dict(selection, job_page=k)).status_code
+            == 400
+        )
+    assert (
+        client.get("/api/v1/performance/rollup", query_string=dict(selection, job_page=1)).status_code
+        == 400
+    )
+    assert (
+        client.get(
+            "/api/v1/performance/jobs", query_string=dict(selection, node="PROD-B", job_page=2)
+        ).status_code
+        == 403
+    )

@@ -173,3 +173,5 @@ owner changes it explicitly; nothing in the brief is silently dropped.
 | 2026-12-14 | (scoring scale and cadence) | "We have 5000+ jobs on a single aircraft is the single point system actually possible giving how many combinations of completions exist and our run time requirements - does it need to re run for every schedule produced at the top of each shift" | A-88 |
 | 2026-12-14 | (management grade and feasible fleet planning, continued goal) | "Ideally we would have performance grading reported as a single value so management is t stuck comparing different variables and wondering what’s most critical. Note the scheduler doesn’t need to produce the optimal solution just a feasible one." | A-89 |
 | 2026-12-14 | (schedule-dependent grading) | "Is this dynamic grading so it’s not a single system algorithm to use repeatedly? It’s dependent on the schedule?" | A-90 |
+| 2026-12-14 | (throughput and adherence weights) | "What is the grading formula? Is it still 80/20 throughout to adherence" | A-91 |
+| 2026-12-14 | (compare grading weights) | "Have you compared 60/40, 65/35, 70/30, 75/25 to see what makes most sense" | A-92 |

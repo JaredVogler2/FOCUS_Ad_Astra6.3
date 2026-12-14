@@ -17,7 +17,14 @@ from typing import get_type_hints
 
 from focus import plan_wire
 from focus.codec import _convert, canonical_chunks, strict_loads
-from focus.contracts.planning import Assignment, CandidatePlan, CommitmentResult, ValidationViolation
+from focus.contracts.planning import (
+    Assignment,
+    CandidatePlan,
+    CommitmentResult,
+    Duty,
+    ValidationViolation,
+)
+from focus.data.typed_batches import batch_readers
 from focus.economics.types import Completion, CostSummary, LineCost, WeightRecord
 
 # Same uncompressed boundary as Plans.read_candidate, including detached callers.
@@ -71,15 +78,37 @@ def _rows(spec):
     return parse
 
 
-def _assignment(value):
+def _assignment(value, read):
     try:
-        return _read(value, Assignment)
+        return read(value)
     except ValueError as exc:
         # Assignment rejects both empty crews and duplicate people. Preserve
         # the more specific V5 reason without constructing an invalid record.
         if str(exc) == "CREW_SIZE_MISMATCH" and value["crew"]:
             raise CandidateDecodeError(_INVALID, "CREW_DUPLICATE_PERSON") from None
         raise
+
+
+def _record_rows(schema):
+    """Resolve nested field readers once per array or bounded wire batch.
+
+    Each call owns its timestamp cache. No plan data crosses validation
+    passes. The outer list and per-row domain checks still apply.
+    """
+
+    def parse(value):
+        if type(value) is not list:
+            if schema is Assignment:
+                raise CandidateDecodeError(_INVALID, "TYPE_MISMATCH")
+            return _convert(value, tuple[schema, ...], True)
+        if not value:
+            return ()
+        read = batch_readers({"row": schema})["row"]
+        if schema is Assignment:
+            return tuple(_assignment(row, read) for row in value)
+        return tuple(map(read, value))
+
+    return parse
 
 
 def _key(value):
@@ -293,7 +322,8 @@ def _schema():
     specs = {field.name: hints[field.name] for field in fields(CandidatePlan) if field.init}
     return {
         **specs,
-        "assignments": _rows(_assignment),
+        "assignments": _record_rows(Assignment),
+        "duties": _record_rows(Duty),
         "dispositions": _rows(
             {
                 "job": str,

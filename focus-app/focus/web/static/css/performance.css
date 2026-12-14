@@ -139,6 +139,16 @@
 .period-card .work-table td { overflow-wrap: anywhere; }
 .period-comparisons > .work-card { box-shadow: none; border: none; border-radius: 0; border-top: 1px solid var(--border); }
 .period-comparisons { overflow: hidden; }
+.period-job-pages {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  padding: 0 var(--card-pad) 12px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.period-job-pages a { min-height: 40px; color: var(--primary-hover); }
 @media (max-width: 760px) {
   .period-overview { padding-block: 14px; }
   .period-verdict { font-size: 14px; gap: 7px; }

@@ -1,0 +1,490 @@
+{
+  "adopted": false,
+  "control": "80/20",
+  "examples": {
+    "qa50": {
+      "AB": {
+        "above_plan_cents": "146163535/99",
+        "extra_spm": 0,
+        "planned_spm": 60,
+        "scores": {
+          "60/40": "60.0",
+          "65/35": "60.0",
+          "70/30": "60.0",
+          "75/25": "60.0",
+          "80/20": "60.0"
+        }
+      },
+      "AC": {
+        "above_plan_cents": "160272175/99",
+        "extra_spm": 0,
+        "planned_spm": 50,
+        "scores": {
+          "60/40": "50.0",
+          "65/35": "50.0",
+          "70/30": "50.0",
+          "75/25": "50.0",
+          "80/20": "50.0"
+        }
+      },
+      "ACF": {
+        "above_plan_cents": "160272175/99",
+        "extra_spm": 0,
+        "planned_spm": 60,
+        "scores": {
+          "60/40": "60.0",
+          "65/35": "60.0",
+          "70/30": "60.0",
+          "75/25": "60.0",
+          "80/20": "60.0"
+        }
+      },
+      "AD": {
+        "above_plan_cents": "1340935691/792",
+        "extra_spm": 60,
+        "planned_spm": 20,
+        "scores": {
+          "60/40": "56.0",
+          "65/35": "59.0",
+          "70/30": "62.0",
+          "75/25": "65.0",
+          "80/20": "68.0"
+        }
+      },
+      "BCF": {
+        "above_plan_cents": "248059525/132",
+        "extra_spm": 0,
+        "planned_spm": 80,
+        "scores": {
+          "60/40": "80.0",
+          "65/35": "80.0",
+          "70/30": "80.0",
+          "75/25": "80.0",
+          "80/20": "80.0"
+        }
+      },
+      "BEF": {
+        "above_plan_cents": "5104010053/1584",
+        "extra_spm": 15,
+        "planned_spm": 50,
+        "scores": {
+          "60/40": "59.0",
+          "65/35": "59.8",
+          "70/30": "60.5",
+          "75/25": "61.3",
+          "80/20": "62.0"
+        }
+      },
+      "CDF": {
+        "above_plan_cents": "1658914201/792",
+        "extra_spm": 60,
+        "planned_spm": 40,
+        "scores": {
+          "60/40": "76.0",
+          "65/35": "79.0",
+          "70/30": "82.0",
+          "75/25": "85.0",
+          "80/20": "88.0"
+        }
+      },
+      "DF": {
+        "above_plan_cents": "2829292841/792",
+        "extra_spm": 60,
+        "planned_spm": 10,
+        "scores": {
+          "60/40": "46.0",
+          "65/35": "49.0",
+          "70/30": "52.0",
+          "75/25": "55.0",
+          "80/20": "58.0"
+        }
+      }
+    },
+    "short_gate": {
+      "A": {
+        "above_plan_cents": "0",
+        "extra_spm": 0,
+        "planned_spm": 20,
+        "scores": {
+          "60/40": "20.0",
+          "65/35": "20.0",
+          "70/30": "20.0",
+          "75/25": "20.0",
+          "80/20": "20.0"
+        }
+      },
+      "BCD": {
+        "above_plan_cents": "8500000/9",
+        "extra_spm": 20,
+        "planned_spm": 80,
+        "scores": {
+          "60/40": "92.0",
+          "65/35": "93.0",
+          "70/30": "94.0",
+          "75/25": "95.0",
+          "80/20": "96.0"
+        }
+      }
+    }
+  },
+  "grid": {
+    "choices": 1515,
+    "contexts": 128,
+    "contexts_with_unequal_costs": 113,
+    "different_cost": 9022,
+    "equal_cost": 3483,
+    "splits": {
+      "60/40": {
+        "change_from_80": {
+          "correct_to_correct": 7068,
+          "correct_to_reversed": 47,
+          "correct_to_tie": 2,
+          "reversed_to_correct": 120,
+          "reversed_to_reversed": 1442,
+          "reversed_to_tie": 7,
+          "tie_to_correct": 13,
+          "tie_to_reversed": 5,
+          "tie_to_tie": 318
+        },
+        "contexts_by_reversals_vs_80": {
+          "fewer": 25,
+          "more": 6,
+          "same": 97
+        },
+        "contexts_with_any_ranking_change": 32,
+        "displayed": {
+          "correct": 7201,
+          "reversed": 1494,
+          "tie": 327
+        },
+        "exact": {
+          "correct": 7201,
+          "reversed": 1494,
+          "tie": 327
+        },
+        "share_of_cost_gap_ppm": {
+          "correct": 903228,
+          "reversed": 74865,
+          "tie": 21906
+        }
+      },
+      "65/35": {
+        "change_from_80": {
+          "correct_to_correct": 7073,
+          "correct_to_reversed": 44,
+          "correct_to_tie": 0,
+          "reversed_to_correct": 103,
+          "reversed_to_reversed": 1466,
+          "reversed_to_tie": 0,
+          "tie_to_correct": 13,
+          "tie_to_reversed": 5,
+          "tie_to_tie": 318
+        },
+        "contexts_by_reversals_vs_80": {
+          "fewer": 22,
+          "more": 6,
+          "same": 100
+        },
+        "contexts_with_any_ranking_change": 31,
+        "displayed": {
+          "correct": 7189,
+          "reversed": 1515,
+          "tie": 318
+        },
+        "exact": {
+          "correct": 7189,
+          "reversed": 1515,
+          "tie": 318
+        },
+        "share_of_cost_gap_ppm": {
+          "correct": 902401,
+          "reversed": 76234,
+          "tie": 21365
+        }
+      },
+      "70/30": {
+        "change_from_80": {
+          "correct_to_correct": 7106,
+          "correct_to_reversed": 11,
+          "correct_to_tie": 0,
+          "reversed_to_correct": 33,
+          "reversed_to_reversed": 1535,
+          "reversed_to_tie": 1,
+          "tie_to_correct": 13,
+          "tie_to_reversed": 5,
+          "tie_to_tie": 318
+        },
+        "contexts_by_reversals_vs_80": {
+          "fewer": 11,
+          "more": 4,
+          "same": 113
+        },
+        "contexts_with_any_ranking_change": 18,
+        "displayed": {
+          "correct": 7152,
+          "reversed": 1551,
+          "tie": 319
+        },
+        "exact": {
+          "correct": 7152,
+          "reversed": 1551,
+          "tie": 319
+        },
+        "share_of_cost_gap_ppm": {
+          "correct": 899255,
+          "reversed": 79319,
+          "tie": 21426
+        }
+      },
+      "75/25": {
+        "change_from_80": {
+          "correct_to_correct": 7106,
+          "correct_to_reversed": 0,
+          "correct_to_tie": 11,
+          "reversed_to_correct": 0,
+          "reversed_to_reversed": 1539,
+          "reversed_to_tie": 30,
+          "tie_to_correct": 13,
+          "tie_to_reversed": 5,
+          "tie_to_tie": 318
+        },
+        "contexts_by_reversals_vs_80": {
+          "fewer": 12,
+          "more": 3,
+          "same": 113
+        },
+        "contexts_with_any_ranking_change": 18,
+        "displayed": {
+          "correct": 7119,
+          "reversed": 1544,
+          "tie": 359
+        },
+        "exact": {
+          "correct": 7119,
+          "reversed": 1544,
+          "tie": 359
+        },
+        "share_of_cost_gap_ppm": {
+          "correct": 897647,
+          "reversed": 79245,
+          "tie": 23108
+        }
+      },
+      "80/20": {
+        "change_from_80": {
+          "correct_to_correct": 7117,
+          "correct_to_reversed": 0,
+          "correct_to_tie": 0,
+          "reversed_to_correct": 0,
+          "reversed_to_reversed": 1569,
+          "reversed_to_tie": 0,
+          "tie_to_correct": 0,
+          "tie_to_reversed": 0,
+          "tie_to_tie": 336
+        },
+        "contexts_by_reversals_vs_80": {
+          "fewer": 0,
+          "more": 0,
+          "same": 128
+        },
+        "contexts_with_any_ranking_change": 0,
+        "displayed": {
+          "correct": 7117,
+          "reversed": 1569,
+          "tie": 336
+        },
+        "exact": {
+          "correct": 7117,
+          "reversed": 1569,
+          "tie": 336
+        },
+        "share_of_cost_gap_ppm": {
+          "correct": 897352,
+          "reversed": 80286,
+          "tie": 22362
+        }
+      }
+    }
+  },
+  "reference_matched": true,
+  "shared_qa_50": {
+    "choices": 40,
+    "contexts": 1,
+    "contexts_with_unequal_costs": 1,
+    "different_cost": 761,
+    "equal_cost": 19,
+    "splits": {
+      "60/40": {
+        "change_from_80": {
+          "correct_to_correct": 567,
+          "correct_to_reversed": 30,
+          "correct_to_tie": 0,
+          "reversed_to_correct": 35,
+          "reversed_to_reversed": 112,
+          "reversed_to_tie": 0,
+          "tie_to_correct": 4,
+          "tie_to_reversed": 1,
+          "tie_to_tie": 12
+        },
+        "contexts_by_reversals_vs_80": {
+          "fewer": 1,
+          "more": 0,
+          "same": 0
+        },
+        "contexts_with_any_ranking_change": 1,
+        "displayed": {
+          "correct": 606,
+          "reversed": 143,
+          "tie": 12
+        },
+        "exact": {
+          "correct": 606,
+          "reversed": 143,
+          "tie": 12
+        },
+        "share_of_cost_gap_ppm": {
+          "correct": 918368,
+          "reversed": 74972,
+          "tie": 6661
+        }
+      },
+      "65/35": {
+        "change_from_80": {
+          "correct_to_correct": 567,
+          "correct_to_reversed": 30,
+          "correct_to_tie": 0,
+          "reversed_to_correct": 35,
+          "reversed_to_reversed": 112,
+          "reversed_to_tie": 0,
+          "tie_to_correct": 4,
+          "tie_to_reversed": 1,
+          "tie_to_tie": 12
+        },
+        "contexts_by_reversals_vs_80": {
+          "fewer": 1,
+          "more": 0,
+          "same": 0
+        },
+        "contexts_with_any_ranking_change": 1,
+        "displayed": {
+          "correct": 606,
+          "reversed": 143,
+          "tie": 12
+        },
+        "exact": {
+          "correct": 606,
+          "reversed": 143,
+          "tie": 12
+        },
+        "share_of_cost_gap_ppm": {
+          "correct": 918368,
+          "reversed": 74972,
+          "tie": 6661
+        }
+      },
+      "70/30": {
+        "change_from_80": {
+          "correct_to_correct": 597,
+          "correct_to_reversed": 0,
+          "correct_to_tie": 0,
+          "reversed_to_correct": 0,
+          "reversed_to_reversed": 147,
+          "reversed_to_tie": 0,
+          "tie_to_correct": 4,
+          "tie_to_reversed": 1,
+          "tie_to_tie": 12
+        },
+        "contexts_by_reversals_vs_80": {
+          "fewer": 0,
+          "more": 1,
+          "same": 0
+        },
+        "contexts_with_any_ranking_change": 1,
+        "displayed": {
+          "correct": 601,
+          "reversed": 148,
+          "tie": 12
+        },
+        "exact": {
+          "correct": 601,
+          "reversed": 148,
+          "tie": 12
+        },
+        "share_of_cost_gap_ppm": {
+          "correct": 912448,
+          "reversed": 80891,
+          "tie": 6661
+        }
+      },
+      "75/25": {
+        "change_from_80": {
+          "correct_to_correct": 597,
+          "correct_to_reversed": 0,
+          "correct_to_tie": 0,
+          "reversed_to_correct": 0,
+          "reversed_to_reversed": 147,
+          "reversed_to_tie": 0,
+          "tie_to_correct": 4,
+          "tie_to_reversed": 1,
+          "tie_to_tie": 12
+        },
+        "contexts_by_reversals_vs_80": {
+          "fewer": 0,
+          "more": 1,
+          "same": 0
+        },
+        "contexts_with_any_ranking_change": 1,
+        "displayed": {
+          "correct": 601,
+          "reversed": 148,
+          "tie": 12
+        },
+        "exact": {
+          "correct": 601,
+          "reversed": 148,
+          "tie": 12
+        },
+        "share_of_cost_gap_ppm": {
+          "correct": 912448,
+          "reversed": 80891,
+          "tie": 6661
+        }
+      },
+      "80/20": {
+        "change_from_80": {
+          "correct_to_correct": 597,
+          "correct_to_reversed": 0,
+          "correct_to_tie": 0,
+          "reversed_to_correct": 0,
+          "reversed_to_reversed": 147,
+          "reversed_to_tie": 0,
+          "tie_to_correct": 0,
+          "tie_to_reversed": 0,
+          "tie_to_tie": 17
+        },
+        "contexts_by_reversals_vs_80": {
+          "fewer": 0,
+          "more": 0,
+          "same": 1
+        },
+        "contexts_with_any_ranking_change": 0,
+        "displayed": {
+          "correct": 597,
+          "reversed": 147,
+          "tie": 17
+        },
+        "exact": {
+          "correct": 597,
+          "reversed": 147,
+          "tie": 17
+        },
+        "share_of_cost_gap_ppm": {
+          "correct": 908642,
+          "reversed": 80015,
+          "tie": 11343
+        }
+      }
+    }
+  },
+  "synthetic": true
+}

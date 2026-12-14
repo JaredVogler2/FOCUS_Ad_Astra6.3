@@ -255,3 +255,59 @@ def test_review_unexplained_must_without_regrading(page, svc):
             expect(view.get_by_test_id("performance-jobs")).not_to_contain_text("W-003")
             expect(review).to_contain_text("Matching jobs")
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
+def test_manager_can_page_missed_jobs_without_changing_period_or_grade(page, svc):
+    for k in range(51):
+        _save(svc, "PROD-A", day=DAY + timedelta(days=k // 3), number=k % 3 + 1, soi=f"JOB-{k:03d}")
+    web = replace(svc, settings=replace(svc.settings, role="web"))
+    with contextmanager(_serve)(create_app(services=web)) as url:
+        assert (
+            page.request.post(
+                url + "/auth/demo-login", form={"persona": "manager"}, max_redirects=0
+            ).status
+            == 303
+        )
+        for layout, width in zip(LAYOUTS, (390, 1280), strict=True):
+            page.set_viewport_size({"width": width, "height": 900})
+            selection = "level=team&node=PROD-A&period=custom&from=2026-10-26&to=2026-11-15&by=week&outcome=missed"
+            prefix = url + layout + "#rollups?" + selection
+            page.goto(prefix)
+            view = _loaded(page, "rollups")
+            grade = view.locator(".period-value")
+            expect(grade).to_have_text("50.0")
+            jobs = view.get_by_test_id("performance-jobs")
+            nav = view.get_by_role("navigation", name="Job pages")
+            expect(nav).to_contain_text("Page 1 of 2")
+            expect(jobs).to_contain_text("JOB-049")
+            expect(jobs).not_to_contain_text("JOB-050")
+            with (
+                page.expect_response("**/api/v1/performance/jobs?*") as response,
+                page.expect_request("**/api/v1/performance/rollup?*") as rollup,
+            ):
+                nav.get_by_role("link", name="Next jobs").click()
+            assert "job_page" not in parse_qs(urlsplit(rollup.value.url).query)
+            assert parse_qs(urlsplit(response.value.url).query) == dict(
+                parse_qs(selection.replace("&by=week", "")), job_page=["2"], group=["job_aircraft"]
+            )
+            assert [item["soi"] for item in response.value.json()["data"]["jobs"]] == ["JOB-050"]
+            expect(grade).to_have_text("50.0")
+            expect(nav).to_contain_text("Page 2 of 2")
+            expect(jobs).to_contain_text("JOB-050")
+            expect(nav.get_by_role("link", name="Next jobs")).to_have_count(0)
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            nav.get_by_role("link", name="Previous jobs").click()
+            expect(nav).to_contain_text("Page 1 of 2")
+            expect(jobs).to_contain_text("JOB-000")
+            page.goto(prefix + "&job_page=3")
+            expect(nav.get_by_role("link", name="First jobs")).to_be_visible()
+            expect(jobs).to_have_count(0)
+            expect(grade).to_have_text("50.0")
+            nav.get_by_role("link", name="First jobs").click()
+            expect(nav).to_contain_text("Page 1 of 2")
+            nav.get_by_role("link", name="Next jobs").click()
+            expect(nav).to_contain_text("Page 2 of 2")
+            view.get_by_label("Job outcome", exact=True).select_option("done")
+            expect(nav).to_contain_text("Page 1 of 2")
+            expect(grade).to_have_text("50.0")
+            assert "job_page" not in page.url

@@ -2,6 +2,53 @@
 
 > Original stage 00 review. The [stage 21 observation replay](../../evidence/21/REPORT.md) now tests eight feeds, frozen goals, recognition of completed work and reviewed exceptions on synthetic data. The [stage 22 evaluation](../../evidence/22/REPORT.md) adds stored results and scoped historical comparisons. For implementation and current evidence see [progress](PROGRESS.md) and [application setup](../../README.md).
 
+## One grading method across changing plans · December 14, 2026
+
+The [demonstration policy](../../focus/performance/score.py) uses 80% attainment and 20% adherence, with the applicable out-of-sequence deduction. The policy is reusable. The expected work changes with the executable plan finalized by shift start. Each earning unit keeps its own aircraft, phase, standard effort, team, shift and original priority. The forecast makes no promises for grading. Later changes in slack, estimated part dates or projected delivery cost do not revise earlier priorities.
+
+### How the grade is calculated
+
+[Explore seven shift outcomes](../../evidence/30/grade_examples/shift-score.html) or [review the test cases](../../evidence/30/grade_examples/test_grade_examples.py). Download the HTML and open it in a current browser. The application generated every result in advance. The page runs offline.
+
+Count standard person-minutes of verified progress. A job count or the actual hours spent cannot establish that progress. For the current [demonstration policy](../../focus/performance/score.py), use these amounts.
+
+| Symbol | Minutes |
+| --- | --- |
+| D | Frozen expected work plus approved additions, less work already complete at shift start and approved relief |
+| P | Earned planned work, including earned approved additions |
+| X | Eligible extra work. Exclude work deliberately started out of sequence |
+| S | Planned work deliberately started out of sequence, counted once per affected unit |
+
+```text
+Throughput = min(1, (P + X) / D)
+Adherence  = min(1, P / D)
+Score      = 80 × Throughput + 20 × Adherence − 10 × S / D
+```
+
+Keep the result between 0 and 100 and round once to one decimal, with halves rounded up. The sequence deduction is proportional. If 10% of the expected minutes are affected, subtract one point. A discretionary off-plan violation removes that extra credit without another deduction. Missing required evidence can withhold the grade. With complete evidence and no net obligation, display a neutral outcome. For group or period grades pool the underlying amounts before calculating the score once.
+
+An eligible extra minute helps reach the throughput target. Only a minute on the plan earns both shares. Plan adherence measures completion in the applicable credit window. It does not check exact start times. The frozen plan determines the commitments for that shift. Replaying verified corrections against those commitments does not invoke the scheduler.
+
+### How the five weight splits compare
+
+[Testing 60/40 through 80/20](../../evidence/30/weights_next/README.md) found that 70/30 scores half planned work plus an equal amount of eligible extra work at 85, compared with 90 today. The 75/25 result is 87.5. In 432 synthetic windows with reduced mechanic time, 70/30 and 75/25 led to the same mean cost of the highest-scoring choices in 416 cases. The ranking of those two varied with how ties were broken. We recommend a parallel 70/30 trial while retaining 80/20, including review of legitimate substitutions and critical misses.
+
+### The same output against different plans
+
+For example, suppose the same two jobs A and C are completed. Each job below is worth 100 standard person-minutes. C is eligible for extra credit when it falls outside the plan. There is no sequence deduction or approved relief.
+
+| Frozen plan | Output | Adherence | Score | What to review |
+| --- | ---: | ---: | ---: | --- |
+| A and C | 100% | 100% | 100.0 | Both done |
+| A and B, B was MUST | 100% | 50% | 90.0 | Unexplained MUST miss |
+| A and B, B was FILL | 100% | 50% | 90.0 | Missed planned work |
+
+These are three alternative starting plans in a [controlled test](../../tests/unit/test_grade_plan_binding.py). The last two results illustrate why a high score alone cannot certify economic priority. [Open the example](../../evidence/30/priority_view/README.md) to see what the manager can investigate. A [six-shift replay](../../evidence/30/binding_next/README.md) shows a job changing from PLAN to MUST after its free slack fell from 431 minutes to zero.
+
+An executable plan finalized exactly at the shift boundary qualifies. A replacement finalized a microsecond later cannot displace that timely plan. A verified correction to the completion time can move credit between shifts. In the second test, a corrected completion moved into the earlier shift and total planned credit stayed at 200 minutes. Store revisions with their evidence and retain the previous result. Changes in recorded work can be reconciled without another scheduling pass.
+
+## Original stage 00 review
+
 **The grading requirement is in the specification. A complete history of changes during a shift is only partly covered.** The owner confirmed one pre-shift production run, with the plan ready at shift start. Keep observing after that plan is ready. A change in factory conditions can make an assignment unsafe, provide evidence for a missed goal or affect the next plan. Those are three separate decisions.
 
 This is a review of [the owner's requirements](OWNER_REQUIREMENTS.md#part-3--the-owners-brief-and-rulings-given-in-the-build-session) under A-11. The application, feeds and screens have yet to be built and tested. The live grade needs approved policy and reviewers (OD-15 to OD-17). The collector below is a proposal.

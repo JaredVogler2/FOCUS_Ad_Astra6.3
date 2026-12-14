@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>FOCUS · Compare five grading weights</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#122c42;--muted:#506376;--light:#dce5eb;--green:#007968;--blue:#2d5fb2}
+body{margin:0;background:#f2f6f8;color:var(--ink);font:16px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.brand,main{width:min(1060px,92%);margin:auto}
+header,.reading{background:var(--ink);color:white}
+.brand,.pair,.deduct,.reading,.headline{display:flex;align-items:center;justify-content:space-between}
+.brand{height:54px;font-size:13px;color:#cae1ef}
+.brand b{font-size:17px;letter-spacing:.18em;color:white}
+h1,h2,p,dd,dl{margin:0}
+main{padding:30px 0}
+h1{letter-spacing:-.04em;font-size:clamp(26px,3.25vw,38px);line-height:1.14}
+h2{font-size:21px;letter-spacing:-.02em;line-height:1.25}
+.intro{color:var(--muted);margin:10px 0 22px;max-width:79ch}
+fieldset{border:0;margin:0 0 16px;padding:0;min-width:0}
+legend,.headline span,dt{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+legend{padding:0 0 8px}
+.choices{display:flex;flex-wrap:wrap;gap:7px}
+label{position:relative;flex:auto;display:grid}
+input{position:absolute;opacity:0;inset:0;margin:0;width:100%;height:100%;cursor:pointer}
+label span{border:1px solid #bbcad6;border-radius:7px;padding:10px 9px;text-align:center;background:white;font-size:14px;font-weight:600;line-height:1.4}
+label:hover span{border-color:var(--blue);background:#edf3fe}
+input:checked+span{color:white;background:var(--blue);border-color:var(--blue)}
+input:focus-visible+span{outline:3px solid #ad5916;outline-offset:2px}
+article{border-radius:16px;overflow:hidden;background:white;box-shadow:0 5px 16px #0926410c,0 0 0 1px var(--light)}
+.reading{padding:24px 32px;gap:30px;justify-content:flex-start}
+.headline{flex-direction:column;align-items:flex-start;gap:5px;min-width:178px;border-right:1px solid #547186;padding-right:22px}
+.headline span{color:#b5d9e7}
+.headline b{font-size:48px;line-height:1.05;letter-spacing:-.045em;font-weight:650;color:#7de7d2}
+.story p{color:#dfebf3;margin-top:6px;max-width:68ch}
+dl,.bars{display:grid;gap:15px;margin:0 32px}
+dl{grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--light);padding:20px 0}
+dt,.metric p,aside{color:var(--muted)}
+dd{font-size:22px;font-weight:650;letter-spacing:-.02em;margin-top:4px}
+.bars{grid-template-columns:repeat(2,1fr);gap:6%;padding:24px 0}
+.pair b{font-size:22px}
+.pair small{font-size:14px;color:var(--muted);margin-left:5px}
+.track,.track div{height:12px;border-radius:6px}
+.track{background:#e7eef3;margin:8px 0}
+.green{background:var(--green)}
+.blue{background:var(--blue)}
+.metric p,.deduct{font-size:14px}
+.deduct{border-top:1px solid var(--light);padding:13px 32px;background:#f9fbfc;gap:8px;flex-wrap:wrap}
+aside{font-size:14px;display:grid;grid-template-columns:1fr 1fr;gap:6%;margin-top:22px}
+aside strong{color:var(--ink);display:block;margin-bottom:4px}
+.compare{border-top:1px solid var(--light);padding:16px 32px 20px}
+.compare h3{font-size:17px;margin:0}
+.compare p{color:var(--muted);font-size:14px;margin:3px 0 12px}
+.splits{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.splits div{display:grid;text-align:center;padding:9px 0;background:#f1f5f8;border-radius:8px}
+.splits .active{background:#dbf4ec;color:#005b50;box-shadow:inset 0 0 0 1px #67bcb0}
+.splits span{font-size:14px;font-weight:600}
+.splits strong{font-size:23px}
+.splits small{font-size:12px}
+@media(max-width:740px){
+.compare{padding:14px 12px 16px}
+.splits{gap:3px}
+.splits span{font-size:12px}
+.splits strong{font-size:17px}
+.splits small{font-size:11px}
+}
+@supports selector(main:has(:checked)){
+article{display:none}
+@@STYLES@@
+}
+@supports not selector(main:has(:checked)){
+fieldset{display:none}
+article{margin-bottom:1em}
+}
+@media(max-width:740px){
+main{padding:18px 0 24px}
+.intro{font-size:15px;margin:9px 0 15px}
+.reading{display:block;padding:18px}
+.headline{flex-direction:row;align-items:center;min-width:0;border:0;padding:0 0 10px}
+.headline b{font-size:36px}
+.story p{font-size:15px}
+dl,.bars{margin:0 18px;padding:16px 0}
+dl{grid-template-columns:1fr 1fr}
+dd{font-size:19px;margin-top:1px}
+.bars,aside{grid-template-columns:1fr;gap:16px}
+.deduct{padding:13px 18px}
+label span{font-size:13px;padding:10px 8px}
+}
+@media(max-width:360px){
+.brand{font-size:12px}
+.pair{flex-wrap:wrap}
+.pair b{font-size:18px}
+}
+@media(forced-colors:active){input:checked+span{outline:3px solid Highlight}}
+</style>
+</head>
+<body>
+<header><div class="brand"><b>FOCUS</b><span>Synthetic shift · Demo policy</span></div></header>
+<main>
+<h1>How much should adherence count?</h1>
+<p class="intro">The shift starts with A and B on the plan. C and D are eligible extras. Each job represents 100 standard person-minutes. Choose an outcome to compare the five scores.</p>
+<fieldset>
+<legend>What happened this shift?</legend>
+<div class="choices">
+@@CHOICES@@
+</div>
+</fieldset>
+<section aria-label="Grading details" aria-live="polite" aria-atomic="true">
+@@PANELS@@
+</section>
+<aside>
+<p><strong>How the score works</strong>Each measure is capped at 100%. Add the weighted percentages, then subtract the sequence charge as a percentage of net expected minutes. The score stays within 0–100.</p>
+<p><strong>What the score can miss</strong>Slack, job priority and delivery cost have no direct weight. If a team replaces a critical job with an easier one, review the missed handoff alongside the score.</p>
+</aside>
+</main>
+</body>
+</html>

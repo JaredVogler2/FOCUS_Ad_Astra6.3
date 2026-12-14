@@ -247,11 +247,14 @@ def get_performance_jobs(
     group="job",
     outcome="all",
     limit=50,
+    job_page=1,
     **params,
 ):
     first, last = _params(params)
     if isinstance(limit, str) and re.fullmatch("[0-9]{1,3}", limit):
         limit = int(limit)
+    if isinstance(job_page, str) and re.fullmatch("[1-9][0-9]{0,6}", job_page):
+        job_page = int(job_page)
     return rollup.performance_jobs(
         level,
         node,
@@ -265,4 +268,5 @@ def get_performance_jobs(
         group=group,
         outcome=outcome,
         limit=limit,
+        job_page=job_page,
     )

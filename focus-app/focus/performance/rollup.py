@@ -14,7 +14,7 @@ from datetime import date as Day
 from datetime import timedelta
 from decimal import Decimal
 from fractions import Fraction
-from itertools import groupby
+from itertools import chain, groupby
 
 from focus.calendar import ShiftPolicy, local_date_of, shift_containing, shifts_between
 from focus.contracts.evaluation import Evaluation
@@ -535,6 +535,23 @@ def _observe(metrics, job):
         _add(metrics, "out_of_sequence", job.minutes)
 
 
+def _unexplained_must(job):
+    # The missed work, priority and absence of a reason must be on one unit.
+    return (
+        job.outcome == "missed"
+        and job.priority_tier == "MUST"
+        and "NO_REASON_ON_RECORD" in (job.causes or "").split(",")
+    )
+
+
+def _matches(job, outcome):
+    if outcome == "out_of_sequence":
+        return job.out_of_sequence
+    if outcome == "unexplained_must":
+        return _unexplained_must(job)
+    return job.outcome == outcome
+
+
 def _metrics(jobs, *, details):
     metrics = _quantities()
     causes = Counter()
@@ -546,13 +563,7 @@ def _metrics(jobs, *, details):
         observed.add(job.outcome)
         if job.out_of_sequence:
             observed.add("out_of_sequence")
-        # Keep tier, disposition and missing explanation on the SAME frozen unit.
-        # Combining three independent group-level flags can implicate the wrong job.
-        if (
-            job.outcome == "missed"
-            and job.priority_tier == "MUST"
-            and "NO_REASON_ON_RECORD" in (job.causes or "").split(",")
-        ):
+        if _unexplained_must(job):
             observed.add("unexplained_must")
         if details:
             name = name or r.name
@@ -568,7 +579,7 @@ def _adherence(metrics, has_open):
     return done / (done + missed)
 
 
-def job_patterns(rows, *, group="job", outcome="all", limit=50):
+def job_patterns(rows, *, group="job", outcome="all", limit=50, job_page=1):
     """Fold a repository stream ordered by SOI and line. Memory is bounded by the page.
 
     An outcome filter selects groups. Every selected group retains its complete
@@ -584,6 +595,9 @@ def job_patterns(rows, *, group="job", outcome="all", limit=50):
         raise RollupError("INVALID_GROUP")
     if type(limit) is not int or not 1 <= limit <= 500:
         raise RollupError("INVALID_LIMIT")
+    if type(job_page) is not int or not 1 <= job_page <= 1_000_000:
+        raise RollupError("INVALID_PAGE")
+    offset = (job_page - 1) * limit
 
     def key(row):
         job = row.job
@@ -593,7 +607,9 @@ def job_patterns(rows, *, group="job", outcome="all", limit=50):
     jobs = []
     count = 0
     for (soi, line), items in groupby(rows, key):
-        details = len(jobs) < limit
+        # Count matched groups, not rows. An aircraft can have several
+        # attempts and outcomes for a single job within this date range.
+        details = offset <= count < offset + limit
         if not details and outcome == "all":
             # Fold the rest directly into the period totals, without constructing
             # a breakdown or a cause map per job outside the requested page.
@@ -601,6 +617,19 @@ def job_patterns(rows, *, group="job", outcome="all", limit=50):
             for item in items:
                 _observe(totals, item.job)
             continue
+        if not details:
+            # Many line-specific jobs have a single outcome. Fold them
+            # directly without building eight quantities and a cause map.
+            # Inspect at most two items, then put both back for the full fold.
+            stream = iter(items)
+            first = next(stream)
+            second = next(stream, None)
+            if second is None:
+                if _matches(first.job, outcome):
+                    count += 1
+                    _observe(totals, first.job)
+                continue
+            items = chain((first, second), stream)
         metrics, seen, name, causes = _metrics(items, details=details)
         if outcome != "all" and outcome not in seen:
             continue
@@ -668,11 +697,16 @@ def performance_jobs(
     group="job",
     outcome="all",
     limit=50,
+    job_page=1,
 ):
     s = _select(services, scope, level, key, period, date, shift, start, end)
     filters = s.filters()
     data = job_patterns(
-        history.jobs(services, s.start, s.end, **filters), group=group, outcome=outcome, limit=limit
+        history.jobs(services, s.start, s.end, **filters),
+        group=group,
+        outcome=outcome,
+        limit=limit,
+        job_page=job_page,
     )
     if s.missing:
         data["totals"] = {

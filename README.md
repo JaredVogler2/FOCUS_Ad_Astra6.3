@@ -10,11 +10,15 @@ FOCUS plans aircraft final assembly across a shared workforce. It assigns qualif
 
 [Download the shift review workbook](focus-app/docs/reports/FOCUS-Shift-Review.xlsx) · [View the management grade](focus-app/evidence/30/grade_view/team-1280.png)
 
+[Comparing five grading splits](focus-app/evidence/30/weights_next/README.md) supports testing **70% throughput and 30% adherence** alongside the existing 80/20 demonstration. In 432 synthetic windows with reduced mechanic time, 70/30 and 75/25 gave similar delivery exposure. Every split sometimes rewarded a more costly choice. [Compare seven example shifts](focus-app/evidence/30/grade_examples/shift-score.html) by downloading and opening the HTML file.
+
+[Two larger SQL runs](focus-app/evidence/30/double_sql/README.md) placed **23,176 released jobs across 50 aircraft** in each conditional forecast. The lead saw checked assignments in **6 min 20 s** and **7 min**. The manager saw both plans in **10 min 30 s** and **11 min 29 s**, including signing recovery on the second run. The executable plan kept 8,724 holds. This cut reached 11.3% of full CS722 volume.
+
 [Two 50-aircraft SQL runs](focus-app/evidence/30/repeat_sql/README.md) reached the manager in **9 min 23 s** from a fresh server and **7 min 31 s** on a repeat with an interrupted signer. Each forecast placed all 11,588 released jobs. The executable plans held 3,203 jobs. The reduced volume is 5.66% of the full CS722 cut. [An earlier single run](focus-app/evidence/30/denser_sql/README.md) took 7 min 26 s.
 
 [One management grade](focus-app/evidence/30/grade_view/README.md) pools the selected team's or group's verified work before applying the demonstration policy. [A quarter of SQL history](focus-app/evidence/30/grade_sql/README.md) across 30 teams and 8,280 team-shifts returned the grade in 3.783 s on the first request and 41 ms on a typical cached repeat. No fleet solve was needed.
 
-[One formula, different shift plans](focus-app/evidence/30/binding_next/README.md). A job can have 431 minutes of slack on one shift and none on the next. Reading the latest priority would mislabel 75 earlier units in two six-shift simulations. The [dashboard](focus-app/evidence/30/priority_view/README.md) highlights missed MUST work without a recorded reason, even when the team earns an A. The demonstration score still measures output and adherence.
+[One formula, different shift plans](focus-app/evidence/30/binding_next/README.md). A job can have 431 minutes of slack on one shift and none on the next. Reading the latest priority would mislabel 75 earlier units in two six-shift simulations. The [dashboard](focus-app/evidence/30/priority_view/README.md) highlights missed MUST work without a recorded reason, even when the team earns an A. The [formula](focus-app/docs/execution/PERFORMANCE_GRADING.md#how-the-grade-is-calculated) still gives **80% to throughput and 20% to plan adherence**, less any sequencing deduction. [Find a job behind the grade](focus-app/evidence/30/job_pages/README.md).
 
 [A fresh SQL trial](focus-app/evidence/30/stage_sql/README.md) showed the lead board in **4 min 47 s** and both plans to management in **7 min 23 s**. A dedicated staging worker rechecked the entire SQL input before reusing the decoded snapshot. The 11,588-job forecast matched both previous runs. The full-volume deadline remains open.
 
@@ -102,6 +106,7 @@ Freeze the accepted plan and team obligations for each shift. During the shift, 
 
 | Workload | Cold | Recovery | Warm repeat |
 | --- | ---: | ---: | ---: |
+| [50 aircraft, 23,176 released jobs and early dispatch](focus-app/evidence/30/double_sql/README.md) | 630.347 s | 689.377 s | — |
 | [50 aircraft, 11,588 released jobs and early dispatch](focus-app/evidence/30/repeat_sql/README.md) | 562.861 s | 450.575 s | — |
 | [50 aircraft, 3,040 jobs with all eTRAC dates](focus-app/evidence/30/dated/README.md#published-50-aircraft-study) | 288.217 s | 343.077 s | 307.940 s |
 | [50 aircraft, same 3,040 jobs after changes](focus-app/evidence/30/dated/README.md#repeat-after-optimization) | 316.949 s | 262.425 s | 265.120 s |
@@ -206,8 +211,11 @@ The comparisons below use matching inputs within each row. Wall time measures el
 | Change | Synthetic comparison | Before → after | Correctness check |
 | --- | --- | ---: | --- |
 | [Track overlapping qualification needs](focus-app/evidence/30/placement_next/README.md) | 50 aircraft and 30 teams, median neutral forecast placement CPU | 2.203 → 2.002 s | 6,891 bookings matched. Complete solve timings were mixed |
+| [Read plan records by schema once per batch](focus-app/evidence/30/plan_decode/README.md) | Median CPU, 860-job executable and forecast candidates in both wire formats | 24.6–36.9% lower | Exact plan and content hashes. In-memory only, measured after the 23,176-job trials |
+| [Page job and aircraft pairs](focus-app/evidence/30/job_pages/README.md) | First and last pages from 375,000 generated outcomes | 2.819 s and 2.937 s | 28,816 KiB peak resident memory in the generation and aggregation process. SQL and browser excluded |
 | [Recheck identical SQL input for the forecast](focus-app/evidence/30/stage_sql/README.md) | First and second snapshot reads within one 11,588-job cycle, including verification | 34.599 → 3.275 s | 229,344,942 bytes read twice, eight independent checks passed. Staging peak rose to 1,470 MiB |
 | [Resolve verified completions and review claims](focus-app/evidence/30/credit_next/README.md) | 375,000 frozen units on 50 synthetic lines, median in-memory event replay | 26.730 → 17.145 s | Identical job evidence, approval records and pooled totals in six runs |
+| [Share dependency evidence within each SQL batch](focus-app/evidence/30/edge_sql/README.md) | 22,004 dependencies, median of four writes per layout | 18.34 → 9.60 MB, 2.356 → 2.809 s | 16 matching typed readbacks and clean rollbacks. Keep direct inserts |
 | [Reuse dependency structure with fresh evidence](focus-app/evidence/30/edge_next/README.md) | One synthetic line, second cut, JSON bytes | 18,710,268 → 530,662 | All 22,387 edges reconstructed, offline experiment |
 | [Test smaller SQL array batches](focus-app/evidence/30/typed_sql/README.md) | One synthetic line, mean time to insert three tables | 5.676 → 5.422 s | All 24 readbacks matched. Driver time grew, so keep the current batch limit |
 | [Update corrected scoring facts](focus-app/evidence/30/points_next/SCALE.md) | 375,000 reviewed synthetic units, median corrected rescan versus 3,713 updates | 1.887 → 0.171 s | All 30 exact team totals matched in every trial. No schedule search, evidence preparation or SQL in these times |

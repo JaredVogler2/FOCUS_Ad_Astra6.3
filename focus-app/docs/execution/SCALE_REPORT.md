@@ -8,6 +8,9 @@ FOCUS has scheduled every released job on a 50-aircraft cut with complete part e
 
 ## Latest controlled comparisons
 
+* [Five grading splits](../../evidence/30/weights_next/README.md) changed two of 271 scored synthetic team-shifts. In 432 constrained windows, the highest-scoring choices under 70/30 and 75/25 gave the same modeled cost in 416 cases with equal tie handling. Test 70/30 alongside 80/20. All five missed some economically critical work.
+* [23,176 jobs on two fresh SQL instances](../../evidence/30/double_sql/README.md) reached the manager in 630.347 and 689.377 s. The second run resumed an interrupted signer. All 16 validation records showed zero violations and zero required skips. Both forecasts covered every released job. This is 11.3% of the full CS722 release count.
+* [Typed candidate reads](../../evidence/30/plan_decode/README.md) reduced median in-memory CPU by 24.6–36.9% on smaller candidates. [Paged historical job results](../../evidence/30/job_pages/README.md) handled 375,000 generated pairs at 28,816 KiB peak process RSS, excluding SQL retrieval.
 * [Two six-shift simulations](../../evidence/30/binding_next/README.md) retained 372 team-shift results. Replacing historical priority with the latest label would misstate 75 earlier units. [Priority review](../../evidence/30/priority_view/README.md) exposes misses under a high demonstration score.
 * [Two SQL reads by one staging worker](../../evidence/30/stage_sql/README.md) preserved identical plan decisions and reduced the second snapshot check to 3.275 s including retrieval. Manager display took 442.989 s with 11,588 jobs.
 
@@ -63,6 +66,8 @@ The [full SQL source diagnostic](../../evidence/30/storage_sql/CAPACITY.md) comp
 From the synthetic cut to source worker return took **1,140.253 s**, including 508.535 s in projection writes, 91.475 s in readiness gap inserts and 114.350 s in stored verification. Even if the two write costs vanished entirely, the same remaining work would take 540.243 s. The input allocation is 240 s. Test reuse of a verified prior cut together with fresh queries and a full inventory reconciliation. Report changes in data, calendars, dependencies and eligibility separately from SQL transfer improvements.
 
 [Storage measurements](../../evidence/30/storage_sql/README.md) on five aircraft found 42.6% fewer used pages and an 8.4 s longer elapsed time with PAGE. [Ordering and locks](../../evidence/30/index_next/README.md) warrant testing for concurrent users. [Break-aware search](../../evidence/30/slot_next/README.md) preserved decisions and checks across eight reduced solves but had mixed performance with 30 teams. [Snapshot encoding](../../evidence/30/cut_next/README.md) preserved all canonical bytes and did not establish a wall-time improvement.
+
+[SQL dependency evidence](../../evidence/30/edge_sql/README.md) took 47.7% fewer JSON bytes with a batch dictionary on one synthetic aircraft. Median time increased from 2.356 to 2.809 seconds across four writes per layout. Ordering the reconstructed rows gave 2.523 seconds. Retain the direct path. All 16 complete reads and rollbacks passed.
 
 ### Input recovery and scheduling cost
 
