@@ -133,7 +133,7 @@ def compare(params):
     return {"tables": samples, "fleet": data["fleet_counts"], "peak_mib": peak_rss_mb()}
 
 
-def run():
+def run(*, module=_MODULE):
     release = {}
     with (
         TemporaryDirectory() as tmp,
@@ -163,7 +163,7 @@ def run():
             Path(tmp),
             1200,
             lambda _: None,
-            module=_MODULE,
+            module=module,
             env={"PATH": os.defpath, "HOME": tmp, "LANG": "C.UTF-8", "FOCUS_ROLE": "source"},
         )
         _require(response == 0)
