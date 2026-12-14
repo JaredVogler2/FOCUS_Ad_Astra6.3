@@ -15,17 +15,25 @@ header,.reading{background:var(--ink);color:white}
 .brand{height:54px;font-size:13px;color:#cae1ef}
 .brand b{font-size:17px;letter-spacing:.18em;color:white}
 h1,h2,p,dd,dl{margin:0}
-main{padding:30px 0}
+main{padding:24px 0}
 h1{letter-spacing:-.04em;font-size:clamp(26px,3.25vw,38px);line-height:1.14}
 h2{font-size:21px;letter-spacing:-.02em;line-height:1.25}
 .intro{color:var(--muted);margin:10px 0 22px;max-width:79ch}
 fieldset{border:0;margin:0 0 16px;padding:0;min-width:0}
 legend,.headline span,dt{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
 legend{padding:0 0 8px}
-.choices{display:flex;flex-wrap:wrap;gap:7px}
-label{position:relative;flex:auto;display:grid}
+.choices{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.choices strong{grid-column:1/-1;align-self:center;font-size:14px}
+.choices+.choices{margin-top:8px}
+@media(min-width:1080px){
+.plans{display:grid;grid-template-columns:1fr 2fr;gap:20px}
+.choices{grid-template-rows:auto 1fr 1fr}
+.choices:first-child{grid-template-columns:repeat(2,1fr)}
+.choices+.choices{margin-top:0}
+}
+label{position:relative;display:grid}
 input{position:absolute;opacity:0;inset:0;margin:0;width:100%;height:100%;cursor:pointer}
-label span{border:1px solid #bbcad6;border-radius:7px;padding:10px 9px;text-align:center;background:white;font-size:14px;font-weight:600;line-height:1.4}
+label span{border:1px solid #bbcad6;border-radius:7px;display:grid;place-content:center;padding:10px 5px;text-align:center;background:white;font-size:14px;font-weight:600;line-height:1.4}
 label:hover span{border-color:var(--blue);background:#edf3fe}
 input:checked+span{color:white;background:var(--blue);border-color:var(--blue)}
 input:focus-visible+span{outline:3px solid #ad5916;outline-offset:2px}
@@ -36,10 +44,10 @@ article{border-radius:16px;overflow:hidden;background:white;box-shadow:0 5px 16p
 .headline b{font-size:48px;line-height:1.05;letter-spacing:-.045em;font-weight:650;color:#7de7d2}
 .story p{color:#dfebf3;margin-top:6px;max-width:68ch}
 dl,.bars{display:grid;gap:15px;margin:0 32px}
-dl{grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--light);padding:20px 0}
+dl{grid-template-columns:repeat(5,1fr);border-bottom:1px solid var(--light);padding:20px 0}
 dt,.metric p,aside{color:var(--muted)}
-dd{font-size:22px;font-weight:650;letter-spacing:-.02em;margin-top:4px}
-.bars{grid-template-columns:repeat(2,1fr);gap:6%;padding:24px 0}
+dd{font-size:20px;font-weight:650;letter-spacing:-.02em;margin-top:4px}
+.bars{grid-template-columns:repeat(2,1fr);gap:6%;padding:18px 0}
 .pair b{font-size:22px}
 .pair small{font-size:14px;color:var(--muted);margin-left:5px}
 .track,.track div{height:12px;border-radius:6px}
@@ -48,7 +56,7 @@ dd{font-size:22px;font-weight:650;letter-spacing:-.02em;margin-top:4px}
 .blue{background:var(--blue)}
 .metric p,.deduct{font-size:14px}
 .deduct{border-top:1px solid var(--light);padding:13px 32px;background:#f9fbfc;gap:8px;flex-wrap:wrap}
-aside{font-size:14px;display:grid;grid-template-columns:1fr 1fr;gap:6%;margin-top:22px}
+aside{font-size:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:3%;margin-top:22px}
 aside strong{color:var(--ink);display:block;margin-bottom:4px}
 .compare{border-top:1px solid var(--light);padding:16px 32px 20px}
 .compare h3{font-size:17px;margin:0}
@@ -82,11 +90,14 @@ main{padding:18px 0 24px}
 .headline b{font-size:36px}
 .story p{font-size:15px}
 dl,.bars{margin:0 18px;padding:16px 0}
-dl{grid-template-columns:1fr 1fr}
-dd{font-size:19px;margin-top:1px}
+dl{grid-template-columns:1fr 1fr;gap:12px}
+dl div:last-child{grid-column:1/-1}
+.choices{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}
+.choices strong{grid-column:1/-1}
+dd{font-size:17px;margin-top:1px}
 .bars,aside{grid-template-columns:1fr;gap:16px}
 .deduct{padding:13px 18px}
-label span{font-size:13px;padding:10px 8px}
+label span{font-size:13px;padding:10px 5px}
 }
 @media(max-width:360px){
 .brand{font-size:12px}
@@ -99,20 +110,28 @@ label span{font-size:13px;padding:10px 8px}
 <body>
 <header><div class="brand"><b>FOCUS</b><span>Synthetic shift · Demo policy</span></div></header>
 <main>
-<h1>How much should adherence count?</h1>
-<p class="intro">The shift starts with A and B on the plan. C and D are eligible extras. Each job represents 100 standard person-minutes. Choose an outcome to compare the five scores.</p>
+<h1>60% throughput + 40% plan adherence</h1>
+<p class="intro">Each job represents 100 standard person-minutes. Only verified completions earn credit. Verified eligible blockers automatically reduce the target. The original plan stays intact.</p>
 <fieldset>
 <legend>What happened this shift?</legend>
+<div class="plans">
 <div class="choices">
-@@CHOICES@@
+<strong>Planned A, B, C</strong>
+@@TRIO@@
+</div>
+<div class="choices">
+<strong>Planned A, B</strong>
+@@PAIR@@
+</div>
 </div>
 </fieldset>
 <section aria-label="Grading details" aria-live="polite" aria-atomic="true">
 @@PANELS@@
 </section>
 <aside>
-<p><strong>How the score works</strong>Each measure is capped at 100%. Add the weighted percentages, then subtract the sequence charge as a percentage of net expected minutes. The score stays within 0–100.</p>
-<p><strong>What the score can miss</strong>Slack, job priority and delivery cost have no direct weight. If a team replaces a critical job with an easier one, review the missed handoff alongside the score.</p>
+<p><strong>How the score works</strong>Throughput and adherence use the target after relief. Each is capped at 100%. The current policy subtracts any sequence charge as a percentage of minutes before relief. An excusal can never increase that deduction.</p>
+<p><strong>What remains in the target</strong>Ordinary late deliveries, time spent searching for parts, lost parts and damage caused by mechanics do not qualify for relief. A verified incorrect eTRAC assignment can qualify.</p>
+<p><strong>What the score can miss</strong>Slack, job priority and delivery cost have no direct weight. If a team replaces a critical job with an easier one, check the missed handoff alongside the score.</p>
 </aside>
 </main>
 </body>

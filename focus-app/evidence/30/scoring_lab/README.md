@@ -1,5 +1,13 @@
 # Synthetic scoring checks
 
+The registered studies and archived examples use the historical `grading-demo-v1` control, including
+80/20 attainment and adherence, the old manual excusal rules and a sequence charge based on net demand.
+All arms run under that bundle from the first scheduling cut. The simulator defaults to
+`grading-demo-v2` with 60/40 weights, verified automatic relief and a sequence charge based on work
+planned before relief. A new run under v2 changes several rules at once. To isolate the effect of
+weights, use the calibration grid on a single run. Calibration checks its policy against the frozen
+goals and every team-shift. The registered studies reject v2 data and mixed revisions.
+
 The lab is read-only with respect to performance records, publication and policy. A score comparison starts with the stored grading policy and reconstructs the canonical result. It stops on a score, status or component discrepancy. Team-weeks use summed components, with each shift's own line criticality preserved. Unavailable inputs stay unknown.
 
 ## Measured
@@ -32,7 +40,7 @@ From the application root, activate the pinned verification environment. Use a f
 ```bash
 python -m pytest -q tests/scoring_lab tests/unit/test_scoring_candidates.py tests/integration/test_scoring_tools.py
 python -m tools.scoring_lab axioms --candidates all --out runtime/lab-check/axioms
-python -m focus.sim.runner --aircraft 3 --team-count 6 --days 2 --db runtime/lab-check/floor.db --seed 3 --baseline-tasks 16 --rework-tasks 8 --horizon-days 38 --max-moves 0 --max-repairs 0
+python -m focus.sim.runner --grading-policy-id grading-demo-v1 --aircraft 3 --team-count 6 --days 2 --db runtime/lab-check/floor.db --seed 3 --baseline-tasks 16 --rework-tasks 8 --horizon-days 38 --max-moves 0 --max-repairs 0
 python tools/calibrate_scores.py sim runtime/lab-check/floor.db --lead 20 --out runtime/lab-check/calibration-sim
 python -m tools.scoring_lab simulate --spec tools/scoring_lab/specs/smoke.yaml --workers 1 --reduced-diagnostic --out runtime/lab-check/studies
 cp runtime/lab-check/studies/smoke/*/receipt.json runtime/lab-check/first.json
@@ -44,10 +52,10 @@ python -m tools.scoring_lab decide --prereg tools/scoring_lab/preregistration.ya
 
 A single invocation with `--rerun` in an empty directory executes both passes and retains the first digest, decision list and wall time inside the replay receipt. The commands above split the passes to retain both receipts. The full-density behavioral and deterministic replay checks are available separately via `python -m pytest -q tests/scoring_lab/full_tiny.py`.
 
-For the stored calibration, point the fixture reader at a completed manufacturing demo with its October 26 evaluation loaded.
+For the stored calibration, point the fixture reader at a completed manufacturing demo with its October 26 evaluation loaded. Use the same grading bundle that issued the goals. The historical example below expects a v1 publication. For a current demo, omit the grading override.
 
 ```bash
-FOCUS_ROLE=web python tools/calibrate_scores.py store --from 2026-10-26 --to 2026-10-26 --lead 20 --out runtime/lab-check/calibration
+FOCUS_GRADING_POLICY_ID=grading-demo-v1 FOCUS_ROLE=web python tools/calibrate_scores.py store --from 2026-10-26 --to 2026-10-26 --lead 20 --out runtime/lab-check/calibration
 ```
 
 For a separately budgeted study, run each of the five main specifications without the diagnostic switch, using the same simulator revision and a fresh output directory. The best-response command writes additional EX3b YAML files for sufficiently supported strategies, grouped by identical behavior across team sizes. The listed cases are proposed runs. Producing a YAML file does not measure the equilibrium.

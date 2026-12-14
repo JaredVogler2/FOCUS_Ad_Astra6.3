@@ -10,7 +10,7 @@ from focus.policy import load_policy
 from tests.unit.test_goal_of_record_per_shift import _day
 from tests.unit.test_lifecycle import END, SHIFTS, TEAM, A, B, C, event, t
 
-POLICY = load_policy(Path(__file__).resolve().parents[2], "grading-demo-v1")
+POLICY = load_policy(Path(__file__).resolve().parents[2], "grading-demo-v2")
 TICK = timedelta(microseconds=1)
 
 
@@ -50,7 +50,7 @@ def test_same_output_changes_adherence_with_plan_membership_but_only_diagnostics
     _, partial, trace, must = substitute(2, "MUST")
     _, changed, retiered, fill = substitute(3, "FILL")
     assert (partial.D, partial.Cp, partial.U, partial.Uc) == (200, 100, 100, 100)
-    assert (trace.A, trace.H, trace.score, trace.grade) == (1, Fraction(1, 2), 90, "A")
+    assert (trace.A, trace.H, trace.score, trace.grade) == (1, Fraction(1, 2), 80, "B")
     assert (changed, retiered) == (partial, trace)
     assert (must.possible_swap_MUST, fill.possible_swap_MUST) == (100, 0)
 

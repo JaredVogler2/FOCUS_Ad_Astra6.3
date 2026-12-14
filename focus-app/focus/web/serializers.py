@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 from collections import Counter, OrderedDict, defaultdict
+from contextlib import contextmanager, nullcontext
 from hashlib import sha256
-from threading import Lock
+from threading import Event, Lock
 
 from focus.calendar import ShiftPolicy, local_date_of, shift_containing
 from focus.codec import canonical_bytes, strict_loads
-from focus.performance import history, obligations, rollup, score
+from focus.performance import disruption, history, obligations, rollup, score
 from focus.timebase import to_minute
 from focus.web import performance_api, recognition_api
 from focus.web.envelope import ApiError, envelope, reason
@@ -26,6 +27,34 @@ class ProjectionCache:
         self.retained = self.hits = self.misses = 0
         self._rows = OrderedDict()
         self._lock = Lock()
+        self.waiters = 0
+        self._pending = {}
+
+    @contextmanager
+    def coalesce(self, key):
+        """Wait only on identical in-flight reads. Never hold the cache lock over I/O.
+
+        After a timeout or failed leader the waiter can compute its own response.
+        The caller rechecks revision after waiting. Neither errors nor uncacheable
+        responses are shared. Bound pending keys separately from cached responses.
+        """
+        with self._lock:
+            event = self._pending.get(key)
+            lead = event is None and key not in self._rows and len(self._pending) < self.capacity
+            if lead:
+                event = self._pending[key] = Event()
+            elif event is not None:
+                self.waiters += 1
+        if not lead:
+            if event is not None:
+                event.wait(timeout=5)
+            yield event is not None
+            return
+        try:
+            yield False
+        finally:
+            with self._lock:
+                self._pending.pop(key).set()
 
     def get(self, key):
         with self._lock:
@@ -128,6 +157,7 @@ _NEED_SCOPE = _PERFORMANCE | {
     "get_quality",
     "get_standards",
     "list_ie_reviews",
+    "get_support_inbox",
 }
 # Never cache dispatch, mutable operational lists, claim decisions or time-relative queries.
 _CACHEABLE = {
@@ -298,7 +328,13 @@ def _scores(ctx, op, params):
                 group["of_record"] = bool(goal and group["goal_id"] == goal["goal_id"])
                 if group["of_record"]:
                     group["units"] = goal["units"]
-        return {"data": {"goals": data, "known_at": now}}
+        return {
+            "data": {
+                "goals": data,
+                "known_at": now,
+                "automatic_relief": disruption.automatic_relief_enabled(service.policies.grading),
+            }
+        }
     if op.name == "get_arena":
         data = _arena(ctx, params)
     elif op.name in ("get_recognition", "get_progression"):
@@ -312,13 +348,18 @@ def _scores(ctx, op, params):
     if op.name == "get_performance":
         policy = service.policies.grading
         if data["policy"]["policy_id"] == policy.policy_id:
-            data["policy"].update(score.display_weights(policy))
+            data["policy"].update(
+                score.display_weights(policy), charge_basis=score.charge_basis(policy)
+            )
         for group in data["goals"]:
             if group["units"]:
                 units = {u["unit_id"]: u for u in _frozen_units(ctx, group["goal_id"])}
                 for unit in group["units"]:
                     if frozen := units.get(unit["unit_id"]):
                         unit.update(tier=frozen["tier"], tier_reason=frozen["tier_reason"])
+    if op.name == "get_performance_rollup" and data["official"]["score"] is not None:
+        policy = service.policies.grading
+        data["policy"] = {**score.display_weights(policy), "charge_basis": score.charge_basis(policy)}
     summary = data.get("official") or data.get("pooled")
     reasons = []
     if summary and summary["status"] == "unknown":
@@ -409,26 +450,31 @@ def read_view(ctx, op, params):
     if cache is not None:
         proof = [(k, b.plan_id, b.manifest_sha) for k, b in bindings.items()]
         key = cache_key(ctx, op, (params, after, limit, proof, fields.get("policy_id")), stamp)
-        hit = cache.get(key)
-        if hit is not None:
-            return hit
-    result = _serialize(ctx, op, params, bindings, after, limit)
-    if stamped and stamp != read_stamp():
-        raise ApiError("CURSOR_STALE", "The data changed. Refresh from the first page.", 409)
-    if paired:
-        result["data"]["revision_stamp"] = sha256(
-            canonical_bytes((stamp, fields["policy_id"]))
-        ).hexdigest()[:24]
-    marker = result.pop("next_key", None)
-    if marker is not None:
-        if not paged:
-            raise ValueError("MISSING_PAGE_SCHEMA")
-        fields["next_cursor"] = encode_cursor(ctx, op, params, stamp, marker)
-    if op.name == "get_plan":
-        fields["purpose"] = result["data"]["purpose"]
-    fields["as_of_utc"] = ctx.services.clock.now()
-    fields.update(result)
-    response = envelope(ctx, **fields)
-    if cache is not None:
-        cache.put(key, response)
-    return response
+    flight = cache.coalesce(key) if paired and cache is not None else nullcontext(False)
+    with flight as waited:
+        if waited and stamp != read_stamp():
+            raise ApiError("CURSOR_STALE", "The data changed. Refresh from the first page.", 409)
+        if cache is not None:
+            hit = cache.get(key)
+            if hit is not None:
+                return hit
+        result = _serialize(ctx, op, params, bindings, after, limit)
+        if stamped and stamp != read_stamp():
+            raise ApiError("CURSOR_STALE", "The data changed. Refresh from the first page.", 409)
+        if paired:
+            result["data"]["revision_stamp"] = sha256(
+                canonical_bytes((stamp, fields["policy_id"]))
+            ).hexdigest()[:24]
+        marker = result.pop("next_key", None)
+        if marker is not None:
+            if not paged:
+                raise ValueError("MISSING_PAGE_SCHEMA")
+            fields["next_cursor"] = encode_cursor(ctx, op, params, stamp, marker)
+        if op.name == "get_plan":
+            fields["purpose"] = result["data"]["purpose"]
+        fields["as_of_utc"] = ctx.services.clock.now()
+        fields.update(result)
+        response = envelope(ctx, **fields)
+        if cache is not None:
+            cache.put(key, response)
+        return response

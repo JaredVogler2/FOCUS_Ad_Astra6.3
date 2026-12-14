@@ -16,7 +16,7 @@ import pytest
 from playwright.sync_api import expect, sync_playwright
 from werkzeug.serving import make_server
 
-from focus.config import load_settings
+from focus.config import SUPPORT_GRANTS, load_settings
 from focus.web.app import create_app
 from focus.web.security import DEMO_PERSONAS, public_identity, public_scope
 from focus.web.views import MOBILE_TABS, SUPPLEMENTARY, VIEWS, view_registry
@@ -95,14 +95,18 @@ def _reply(data, *, status="ready", reasons=None):
     }
 
 
-def _context():
-    user = DEMO_PERSONAS["lead-prod-a"]
+def _context(persona="lead-prod-a"):
+    user = DEMO_PERSONAS[persona]
     return _reply(
         {
             "identity": public_identity(user),
             "scope": public_scope(user),
             "csrf_token": "4" * 64,
-            "views": view_registry(load_settings({})),
+            "views": [
+                view
+                for view in view_registry(load_settings({}))
+                if view["id"] != "inbox" or user.grants & SUPPORT_GRANTS
+            ],
             "source": {"run_id": SOURCE},
             "plans": {"EXECUTABLE": {"plan_id": PLAN}},
             "choices": {"teams": ["PROD-A"], "default_team": "PROD-A"},
@@ -196,8 +200,8 @@ def _loaded(page, key):
 def test_catalog():
     settings = load_settings({})
     views = view_registry(replace(settings, gridiron_enabled=False))
-    assert len(VIEWS) == 17 and len(SUPPLEMENTARY) == 7
-    assert len({row["id"] for row in views}) == len(views) == 24
+    assert len(VIEWS) == 17 and len(SUPPLEMENTARY) == 8
+    assert len({row["id"] for row in views}) == len(views) == 25
     extra = view_registry(replace(settings, gridiron_enabled=True))[len(views) :]
     assert len(extra) == 8 and all(row["id"].startswith("gridiron-") for row in extra)
     quick = sorted((row for row in views if row["mobile_label"]), key=lambda row: row["mobile_order"])
@@ -529,7 +533,10 @@ def test_performance_drilldown(page, evaluated):
     expect(group.locator("[data-metric=expected]")).to_have_text("490 min")
     expect(group.locator("[data-metric=open]")).to_have_text("0 min")
     group.get_by_text("Excused minutes and shift ownership", exact=True).click()
-    expect(group.get_by_test_id("excused-cause")).to_contain_text("Late part")
+    # The job retains both reports. Only verified loss of the required
+    # qualification grants relief for these 240 standard minutes.
+    expect(group.get_by_test_id("excused-cause")).to_contain_text("Skill shortage")
+    expect(group.get_by_test_id("excused-cause")).not_to_contain_text("Late part")
     expect(group.get_by_test_id("excused-causing_team")).to_contain_text("Unattributed")
     for key in ("excused-cause", "excused-causing_team"):
         expect(group.get_by_test_id(key).locator("td[data-field=amount]")).to_have_text("240 min")
@@ -537,6 +544,7 @@ def test_performance_drilldown(page, evaluated):
         expect(group.locator(f"[data-metric='{metric}']")).to_have_text(f"{amount} min")
     expect(group.get_by_test_id("performance-jobs").locator("tbody tr")).to_have_count(5)
     expect(group.get_by_test_id("performance-jobs")).to_contain_text("Late part")
+    expect(group.get_by_test_id("performance-jobs")).to_contain_text("Skill shortage")
     group.get_by_label("Period", exact=True).select_option("custom")
     group.get_by_label("From", exact=True).fill("2026-10-01")
     group.get_by_label("To", exact=True).fill("2026-12-31")
@@ -558,6 +566,7 @@ def test_performance_drilldown(page, evaluated):
     group.get_by_label("Job outcome", exact=True).select_option("excused")
     expect(group.get_by_test_id("performance-jobs").locator("tbody tr")).to_have_count(1)
     expect(group.get_by_test_id("performance-jobs")).to_contain_text("Late part")
+    expect(group.get_by_test_id("performance-jobs")).to_contain_text("Skill shortage")
     expect(group.get_by_test_id("period-result")).to_contain_text("49.0")
     expect(group.locator("[data-metric=expected]")).to_have_text("490 min")
     expect(group.locator("[data-metric=missed]")).to_have_text("0 min")
@@ -573,6 +582,7 @@ def test_lead_performance_mobile(page, evaluated):
         view = _loaded(page, "performance")
         expect(view.get_by_label("Scope", exact=True).locator("option")).to_have_text(["Team · PROD-A"])
         expect(view.get_by_test_id("period-result")).to_contain_text("49.0")
+        expect(view.get_by_test_id("goal-units")).to_contain_text("Skill shortage")
         facts = view.locator("[data-metric], td[data-value]").all_text_contents()
         assert previous is None or previous == facts
         previous = facts
@@ -598,3 +608,38 @@ def test_open_shift_has_no_period_grade(page, publication):
     expect(view.locator("[data-state='empty']")).to_contain_text("open for credit remain pending")
     expect(view.get_by_test_id("period-result")).to_have_count(0)
     expect(view.locator("[data-metric], .period-grade, .period-value")).to_have_count(0)
+
+
+@pytest.mark.parametrize(
+    "persona,label,layout",
+    [
+        ("me", "Manufacturing engineering", "/dashboard"),
+        ("fulfillment", "Fulfillment", "/dashboard/classic"),
+    ],
+)
+def test_support_roles_open_their_inbox_on_sign_in(page, dashboard_demo, persona, label, layout):
+    page.goto(dashboard_demo + layout)
+    choices = page.get_by_label("Demo persona")
+    assert choices.select_option(label=label) == [persona]
+    with page.expect_response("**/api/v1/support-inbox*") as response:
+        page.locator(".signin button").click()
+    assert response.value.status == 200
+    view = _loaded(page, "inbox")
+    assert view.get_attribute("data-state") in {"ready", "empty", "unknown", "stale"}
+    assert urlsplit(page.url).path == layout and urlsplit(page.url).fragment == "inbox"
+    expect(page.locator("#side-nav [aria-current]")).to_have_text("Support inbox")
+    expect(page.locator(".switch-layout a[aria-current]")).to_have_attribute("href", layout + "#inbox")
+
+
+def test_inbox_fragment_without_grant_never_triggers_a_read(page, address):
+    login = page.request.post(
+        address + "/auth/demo-login", form={"persona": "manager"}, max_redirects=0
+    )
+    assert login.status == 303
+    requests = []
+    page.on("request", lambda request: requests.append(urlsplit(request.url).path))
+    page.goto(address + "/dashboard#inbox")
+    _loaded(page, "team-lead")
+    assert urlsplit(page.url).fragment == "team-lead"
+    assert "/api/v1/support-inbox" not in requests
+    expect(page.locator("[href='#inbox']")).to_have_count(0)

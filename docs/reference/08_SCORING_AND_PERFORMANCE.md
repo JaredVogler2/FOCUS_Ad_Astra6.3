@@ -1,6 +1,8 @@
 # 08 — Scoring and performance: how a team's shift is judged
 
-> **Status: normative.** Stages 21 (observations and excusals), 22 (canonical score, rollups, job records), 23
+> **December 14, 2026 update.** [A-93 through A-96](../../focus-app/docs/execution/DECISIONS.md) supersede the v1 demonstration weights, deduction basis and review process. The [current demonstration](../../focus-app/docs/execution/PERFORMANCE_GRADING.md) uses 60/40 and automatic relief. Historical studies retain their original policies.
+
+> **Original v1 specification.** Stages 21 (observations and excusals), 22 (canonical score, rollups, job records), 23
 > (recognition) and every surface that shows a score implement exactly this page. **The score is computed in one
 > place — `focus/performance/score.py` — and nowhere else**: not in SQL, not in a browser, not in Gridiron, not in a
 > report script inside `focus/`. Where the first build's manual (S14: 70/30, `H = Cp/(Cp+U)`) or its older reports

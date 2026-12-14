@@ -136,6 +136,8 @@ def report(path, rows, thresholds):
         "",
         LABEL,
         "",
+        "This registered comparison uses grading-demo-v1 as its historical 80/20 control.",
+        "",
         f"Retain {result['recommendation']} pending owner review. No policy changes have been made."
         if result["recommendation"] == "SC0"
         else f"Submit {result['recommendation']} for owner review.",

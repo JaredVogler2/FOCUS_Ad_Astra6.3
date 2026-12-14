@@ -16,7 +16,7 @@ from flask import Request, Response, has_request_context, session
 from flask import request as current_request
 
 from focus.codec import CodecError, strict_loads
-from focus.config import Settings
+from focus.config import SUPPORT_GRANTS, Settings
 from focus.timebase import EPOCH, as_utc
 from focus.web.envelope import ApiError
 
@@ -26,9 +26,7 @@ if TYPE_CHECKING:
 BROAD_GRANTS = frozenset(
     {
         "manager",
-        "IE",
-        "supply_chain",
-        "QA",
+        *SUPPORT_GRANTS,
         "excusal_decider",
         "scenario_planner",
         "source_worker",
@@ -119,6 +117,8 @@ DEMO_PERSONAS = MappingProxyType(
             _demo("lead-prod-b", "team_lead", team="PROD-B"),
             _demo("mechanic-a05", "mechanic", team="PROD-A", person="DEMO-A1-05"),
             _demo("ie", "IE"),
+            _demo("me", "ME"),
+            _demo("fulfillment", "fulfillment"),
             _demo("supply", "supply_chain"),
             _demo("quality", "QA"),
             _demo("excusal", "excusal_decider", "manager"),

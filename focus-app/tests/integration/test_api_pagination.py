@@ -168,3 +168,75 @@ def test_performance_job_pages_have_distinct_caches_and_one_history_revision(svc
         ).status_code
         == 403
     )
+
+
+def test_concurrent_period_requests_share_a_query_and_recheck_revision(svc, monkeypatch):  # noqa: F811
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Event
+
+    from focus.web import serializers
+
+    _save(svc)
+    first = _client(svc)
+    app = first.application
+    second = app.test_client()
+    assert second.post("/auth/demo-login", data={"persona": "manager"}).status_code == 303
+    filters = {"period": "day", "date": DAY.isoformat()}
+    original = serializers._serialize
+    waiting = Event()
+    entered = Event()
+    calls = []
+
+    def blocked(*args, **kwargs):
+        calls.append(1)
+        entered.set()
+        assert waiting.wait(timeout=5)
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(serializers, "_serialize", blocked)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        left = pool.submit(_reply, first, "performance/rollup", **filters)
+        assert entered.wait(timeout=5)
+        cache = app.extensions["focus_projections"]
+        (gate,) = cache._pending.values()
+        wait = gate.wait
+
+        def observe_wait(timeout=None):
+            waiting.set()
+            return wait(timeout)
+
+        monkeypatch.setattr(gate, "wait", observe_wait)
+        right = pool.submit(_reply, second, "performance/rollup", **filters)
+        assert right.result(timeout=10)["data"] == left.result(timeout=10)["data"]
+    assert len(calls) == cache.waiters == cache.misses == cache.hits == 1
+    assert not cache._pending
+
+    # If an evaluation changes while an identical reader waits, the key which
+    # was computed before it slept is stale. Even a cached body is unsafe.
+    from contextlib import contextmanager
+
+    @contextmanager
+    def crossed_revision(key):
+        _save(svc, number=2)
+        yield True
+
+    monkeypatch.setattr(cache, "coalesce", crossed_revision)
+    _reply(second, "performance/rollup", code="CURSOR_STALE", **filters)
+
+
+def test_failed_or_unrelated_requests_never_strand_followers():
+    import pytest
+
+    cache = ProjectionCache(2)
+    with pytest.raises(ValueError, match="No data"), cache.coalesce(b"a") as waited:
+        assert not waited
+        with cache.coalesce(b"b") as other:
+            assert not other
+            assert len(cache._pending) == 2
+            with cache.coalesce(b"c") as overflow:
+                assert not overflow and len(cache._pending) == 2
+        raise ValueError("No data")
+    assert not cache._pending
+    with cache.coalesce(b"a") as waited:
+        assert not waited
+        assert cache.get(b"a") is None

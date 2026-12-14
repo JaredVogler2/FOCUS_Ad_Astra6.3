@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from focus.config import load_settings
+from focus.config import SUPPORT_GRANTS, load_settings
 from focus.mcp.catalog import catalog
 from focus.web.app import create_app
 from focus.web.envelope import ApiError
@@ -23,6 +23,8 @@ _READERS = sorted(
         "team_lead",
         "mechanic",
         "IE",
+        "ME",
+        "fulfillment",
         "supply_chain",
         "QA",
         "excusal_decider",
@@ -103,7 +105,8 @@ def test_registry_matches_reference():
     expected = json.loads(_FIXTURE.read_text(encoding="utf-8"))
     if _REFERENCE.exists():  # The application is also tested as a standalone root.
         assert _parse_reference() == expected
-    assert len(expected) == len(REGISTRY) == 63
+    assert len(expected) == len(REGISTRY) == 64
+    assert REGISTRY["get_support_inbox"].grants == SUPPORT_GRANTS
     assert expected == [
         {
             "method": op.method,
@@ -127,7 +130,7 @@ def test_registry_matches_reference():
 def test_mcp_catalog_complete():
     listing = catalog(REGISTRY)
     tools = {v["name"]: v for v in listing["tools"]}
-    assert len(tools) == 53
+    assert len(tools) == 54
     assert tools.keys() == {op.name for op in REGISTRY if op.read_only}
     assert {r["uri"] for r in listing["resources"]} == {
         "focus://context",
@@ -165,6 +168,7 @@ def test_pagination_matches_documented_queries():
         "get_shortages",
         "get_budget",
         "get_history",
+        "get_support_inbox",
         *{op.name for op in REGISTRY if op.path.startswith("/sim/")},
     }
     for op in REGISTRY:
@@ -188,6 +192,9 @@ def test_pagination_matches_documented_queries():
         ("get_performance_rollup", {}, {"from": "2026-02-29"}),
         ("get_performance_rollup", {}, {"date": "20261201"}),
         ("get_team_lead", {}, {"shift": "4"}),
+        ("get_support_inbox", {}, {"shift": "0"}),
+        ("get_support_inbox", {}, {"date": "2026-02-29"}),
+        ("get_support_inbox", {}, {"line": "0"}),
         ("get_criticality", {}, {"purpose": "SCENARIO"}),
         ("list_readiness_gaps", {}, {"scope": "*"}),
         ("get_fleet", {}, {"scope": "TEAM"}),
@@ -379,3 +386,18 @@ def test_tools_call_matches_rest(tmp_path):
         # A command cannot be invoked as a tool, and MCP JSON types must match its own schema.
         for name, args in (("cancel_run", {}), ("list_jobs", {"limit": "5"})):
             assert _tool(client, name, args, headers)["error"]["code"] == -32602
+
+    # Managers and leads tested the refusal above. Exercise the separate
+    # engineering and logistics grants through both authorized transports.
+    op = REGISTRY["get_support_inbox"]
+    filters = {"date": "2026-10-26", "shift": 1, "limit": 3}
+    for persona in ("me", "ie", "quality", "fulfillment", "supply"):
+        assert client.post("/auth/demo-login", data={"persona": persona}).status_code == 303
+        ctx = client.get("/api/v1/context").json["data"]
+        headers = {"X-CSRF-Token": ctx["csrf_token"]}
+        rest = client.get("/api/v1" + op.path, query_string=filters)
+        assert rest.status_code == 200, (persona, rest.json)
+        mcp = _tool(client, op.name, filters, headers)
+        _check_output(op.data_schema, rest.json["data"], op.name)
+        assert mcp["result"]["structuredContent"] == rest.json
+        assert (rest.json["data"]["overruns"] is not None) == (persona == "ie")

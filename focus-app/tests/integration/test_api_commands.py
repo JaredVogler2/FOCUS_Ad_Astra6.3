@@ -13,6 +13,8 @@ from focus.codec import strict_loads
 from focus.data.fixture_store import FixtureStore
 from focus.data.plan_reads import PlanReads
 from focus.ids import digest_id
+from focus.pipeline_source import create_request
+from focus.policy import load_policy_set
 from focus.runtime import build_services
 from focus.web.app import create_app
 from focus.web.command_api import goal_of_record
@@ -30,6 +32,20 @@ def _as(s, role):
     return replace(s, settings=replace(s.settings, role=role))
 
 
+def _manual_review(service):
+    """Select the historical grading bundle before publication."""
+    settings = replace(service.settings, grading_policy_id="grading-demo-v1")
+    return replace(service, settings=settings, policies=load_policy_set(settings))
+
+
+@pytest.fixture(scope="module")
+def manual_published(tmp_path_factory):
+    source = _manual_review(setup(tmp_path_factory.mktemp("commands-v1"))[0])
+    request = create_request(source, "gate", max_moves=0, solver_enabled=False)
+    progress((source, request), "source", "app", "stager", "signer")
+    return _as(source, "web")
+
+
 @pytest.fixture(scope="module")
 def published(tmp_path_factory):
     ctx = setup(tmp_path_factory.mktemp("commands"))
@@ -39,6 +55,15 @@ def published(tmp_path_factory):
 
 @pytest.fixture
 def site(published, tmp_path):
+    return _copy_site(published, tmp_path)
+
+
+@pytest.fixture
+def manual_web(manual_published, tmp_path):
+    return _copy_site(manual_published, tmp_path)
+
+
+def _copy_site(published, tmp_path):
     copytree(published.settings.runtime_dir, tmp_path, dirs_exist_ok=True)
     web = build_services(replace(published.settings, runtime_dir=tmp_path), clock=published.clock)
     web.repositories.worker_runs.clock = web.clock
@@ -182,7 +207,7 @@ def _proposal(c, key):
     }
 
 
-def _suite(web, evaluator, app=None, *, guard=None):
+def _suite(web, evaluator, app=None, *, guard=None, manual=False):
     c = _metadata(web)
     lead = _client(web, _LEAD)
     reviewer = _client(web, "excusal")
@@ -201,16 +226,28 @@ def _suite(web, evaluator, app=None, *, guard=None):
     )
     claim = _drain(evaluator, key)["claim_id"]
     review = _review(c, "decision-first", claim)
-    decision = submit(reviewer, "excusal-decisions", review, {"notes": "Changed rationale."})
-    confirmed = _drain(evaluator, decision)["decision_id"]
-    assert _post(reviewer, "excusal-decisions", review)["replayed"]
-    _post(
-        reviewer, "excusal-decisions", {**review, "idempotency_key": "now-stale"}, 409, "STALE_VERSION"
-    )
+    if manual:
+        decision = submit(reviewer, "excusal-decisions", review, {"notes": "Changed rationale."})
+        confirmed = _drain(evaluator, decision)["decision_id"]
+        assert _post(reviewer, "excusal-decisions", review)["replayed"]
+        _post(
+            reviewer,
+            "excusal-decisions",
+            {**review, "idempotency_key": "now-stale"},
+            409,
+            "STALE_VERSION",
+        )
+    else:
+        _post(reviewer, "excusal-decisions", review, 403, "MANUAL_REVIEW_DISABLED")
     summary = lead[0].get("/api/v1/disruption-claims", query_string={"team": _A, "shift_id": _SHIFT})
     assert summary.status_code == 200, summary.json
+    assert summary.json["data"]["automatic_relief"] is (not manual)
     record = next(g for g in summary.json["data"]["goals"] if g["goal_id"] == c.goal)
-    assert record["decision_version"] == 1 and record["decisions"][0]["decision_id"] == confirmed
+    if manual:
+        assert record["decision_version"] == 1 and record["decisions"][0]["decision_id"] == confirmed
+        assert record["decisions"][0]["unit_ids"] == [c.unit]
+    else:
+        assert record["decision_version"] == 0 and not record["decisions"]
     assert record["claims"][0]["claim_id"] == claim and "reported_by" not in record["claims"][0]
     assert record["claims"][0]["own_claim"] is True
     assert "units" not in record and "notes" not in record["claims"][0]
@@ -226,7 +263,15 @@ def _suite(web, evaluator, app=None, *, guard=None):
     )
     group = next(g for g in independent.json["data"]["goals"] if g["goal_id"] == c.goal)
     assert group["claims"][0]["own_claim"] is False
-    assert record["decisions"][0]["unit_ids"] == [c.unit]
+    # Exercise the same bounded native-number lookup under both projection
+    # guards and the disposable SQL replica's restricted web grants.
+    line = next(a["LineNumber"] for a in c.actions if a["JobId"] == c.job)
+    pred = next(a for a in c.actions if a["LineNumber"] == line and a["JobId"] != c.job)
+    missing = _report(
+        web, c, "report-link", kind="BLOCKED", reason="MISSING_PREDECESSOR", predecessor_soi=pred["Soi"]
+    )
+    queued = submit(lead, "reported-observations", missing, {"notes": "Different job."})
+    assert _drain(evaluator, queued)["routes"] == ["ME", "IE"]
     submit(lead, "reported-observations", _report(web, c, "report-work"), {"notes": "Changed."})
     submit(lead, "amendments", _amendment(c, "urgent-add"), {"reason": "Other emergency."})
     proposal = _proposal(c, "review-standard")
@@ -292,7 +337,8 @@ def assert_sql_commands(web_services, evaluator, app=None):
     _suite(web_services, evaluator, app)
 
 
-def test_commands_enqueue_only(site, monkeypatch):
+@pytest.mark.parametrize("manual", [False, True])
+def test_commands_enqueue_only(manual, request, monkeypatch):
     from contextlib import contextmanager
 
     from tests.integration.test_publication_web import _FORBIDDEN, _monitor
@@ -317,10 +363,43 @@ def test_commands_enqueue_only(site, monkeypatch):
                 yield
             assert not {fn.__qualname__ for fn in _FORBIDDEN if calls[fn.__qualname__]}
 
-    _suite(site, _as(site, "evaluator"), _as(site, "app"), guard=guard)
+    site = request.getfixturevalue("manual_web" if manual else "site")
+    _suite(site, _as(site, "evaluator"), _as(site, "app"), guard=guard, manual=manual)
 
 
-def test_expected_versions(site):
+def test_automatic_relief_keeps_reports_but_blocks_all_manual_decisions(site):
+    c = _metadata(site)
+    lead = _client(site, _LEAD)
+    reviewer = _client(site, "excusal")
+    run = _post(lead, "disruption-claims", _claim(c, "duration-report"))
+    receipt = _drain(_as(site, "evaluator"), run["run_id"])
+    assert receipt["routes"] == ["IE"]
+    for decision in ("APPROVED", "REJECTED", "PENDING"):
+        body = _review(c, "manual-" + decision, receipt["claim_id"])
+        body.update(decision=decision, unit_ids=[c.unit] if decision == "APPROVED" else [])
+        _post(reviewer, "excusal-decisions", body, 403, "MANUAL_REVIEW_DISABLED")
+    assert workers.run_once(_as(site, "evaluator"), "evaluator") is None
+    data = (
+        reviewer[0]
+        .get("/api/v1/disruption-claims", query_string={"team": _A, "shift_id": _SHIFT})
+        .json["data"]
+    )
+    assert data["automatic_relief"] is True
+    group = next(g for g in data["goals"] if g["goal_id"] == c.goal)
+    assert group["claims"][0]["claim_id"] == receipt["claim_id"]
+    assert "nominally_excusable" not in group["claims"][0]
+    assert not group["decisions"] and group["decision_version"] == 0
+    handoff = (
+        lead[0]
+        .get("/api/v1/turnover", query_string={"team": _A, "date": "2026-10-26", "shift": "1"})
+        .json["data"]
+    )
+    assert handoff["automatic_relief"] and not handoff["pending_claims"]
+    assert handoff["disruption_reports"][0]["claim_id"] == receipt["claim_id"]
+
+
+def test_expected_versions(manual_web):
+    site = manual_web
     c = _metadata(site)
     lead = _client(site, _LEAD)
     _post(
@@ -412,7 +491,7 @@ def test_scope_and_report_routes(site, monkeypatch):
         "PREDECESSOR_NOT_ON_AIRCRAFT",
     )
     for k, options, owners in [
-        ("predecessor", {"predecessor_job_id": same}, ["IE"]),
+        ("predecessor", {"predecessor_job_id": same}, ["ME", "IE"]),
         ("kit", {"reason": "MISSING_KIT", "item_ref": "KIT-DEMO"}, ["LSCC", "supply_chain"]),
         ("tool", {"reason": "MISSING_TOOL", "item_ref": "TOOL-DEMO"}, ["LSCC"]),
         ("defect", {"reason": "LIAISON"}, ["liaison_engineering"]),

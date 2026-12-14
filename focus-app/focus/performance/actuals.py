@@ -290,14 +290,17 @@ class SqlObservationReader:
         return self._snapshot(FEEDS, as_of)
 
 
-def coverage_reasons(run: ObservationRun | None, deadline: datetime) -> tuple[str, ...]:
+def coverage_reasons(run: ObservationRun | None, deadline: datetime, *, policy=None) -> tuple[str, ...]:
+    from focus.performance.disruption import automatic_relief_enabled
+
+    verified = policy is not None and automatic_relief_enabled(policy)
     if run is None:
         return ("OBSERVATIONS_NOT_COLLECTED",)
     cutoff = as_utc(deadline)
     receipts = {r.feed: r for r in run.receipts}
     reasons = []
     for spec in FEEDS:
-        if not spec.required:
+        if not spec.required or (verified and spec.name in ("disruption_claims", "excusal_decisions")):
             continue
         receipt = receipts.get(spec.name)
         if receipt is None or not receipt.complete or receipt.status not in ("ROWS", "CERTIFIED_EMPTY"):

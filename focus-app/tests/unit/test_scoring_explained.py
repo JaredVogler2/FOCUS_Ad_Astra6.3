@@ -17,7 +17,8 @@ from tests.unit.test_score_facts import AT, SHIFT, facts
 
 @pytest.fixture(scope="module")
 def policy():
-    return load_policy_set(load_settings({})).grading
+    # Historical D-27 control. Preserve the published 80/20 calibration vectors.
+    return load_policy_set(load_settings({"FOCUS_GRADING_POLICY_ID": "grading-demo-v1"})).grading
 
 
 def _policy(policy, **replacements):

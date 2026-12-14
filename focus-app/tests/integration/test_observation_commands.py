@@ -15,7 +15,10 @@ from focus.performance.context import plan_inputs, registry_with_history
 from focus.performance.lifecycle import credit_completions, unit_facts
 from focus.web.api import _view
 from focus.web.security import DEMO_PERSONAS, _header_identity
+from tests.integration.test_api_commands import _as, _manual_review, manual_published, manual_web
 from tests.integration.test_pipeline_flow import progress, setup
+
+__all__ = ("manual_published", "manual_web")
 
 
 @pytest.fixture(scope="module")
@@ -36,6 +39,10 @@ def site(published, tmp_path):
     copytree(published.settings.runtime_dir, tmp_path, dirs_exist_ok=True)
     svc = build_services(replace(published.settings, runtime_dir=tmp_path), clock=published.clock)
     svc.repositories.worker_runs.clock = svc.clock
+    return _with_goal(svc)
+
+
+def _with_goal(svc):
     registry, _ = registry_with_history(svc, svc.clock.now())
     goal = next(
         g for g in registry.goals.values() if g.team == "PROD-A" and g.window.contains(svc.clock.now())
@@ -128,8 +135,9 @@ def test_mechanic_blockers_need_same_aircraft_and_route_to_correct_owners(site):
     same, other = _predecessors(svc, goal)
     blocked = _report(svc, goal.units[0], "predecessor", kind="BLOCKED", reason="PREDECESSOR")
     app = replace(svc, settings=replace(svc.settings, role="app"))
-    with pytest.raises(workers.WorkerError, match="PREDECESSOR_REQUIRED"):
-        commands.report_observation(app, DEMO_PERSONAS["mechanic-a05"], blocked)
+    for invalid in ({}, {"predecessor_job_id": "typo"}, {"predecessor_soi": "number-only"}):
+        with pytest.raises(workers.WorkerError, match="PREDECESSOR_REQUIRED"):
+            commands.report_observation(app, DEMO_PERSONAS["mechanic-a05"], blocked | invalid)
     _run(
         svc,
         commands.report_observation,
@@ -174,17 +182,41 @@ def test_mechanic_blockers_need_same_aircraft_and_route_to_correct_owners(site):
     )["blockers"]
     assert len(commands.review_queue(svc, svc.settings.scope_key, limit=2)["blockers"]) == 2
     indexed = {b["reason"]: b for b in queue["blockers"]}
-    assert indexed["PREDECESSOR"]["routes"] == ["IE"]
+    assert indexed["PREDECESSOR"]["routes"] == ["ME", "IE"]
     assert indexed["PREDECESSOR"]["predecessor_job_id"] == same
-    assert all("notes" not in b for b in queue["blockers"])
+    assert all("notes" not in b and "nominally_excusable" not in b for b in queue["blockers"])
     with pytest.raises(SqlError, match="ROLE_MISMATCH"):
         commands.review_queue(svc, "other")
     with pytest.raises(SqlError, match="ROLE_MISMATCH"):
         commands.review_queue(app, svc.settings.scope_key)
 
 
-def test_authorized_submission_conflicts_review_and_appeal(site):
+def test_automatic_relief_blocks_manual_queue_and_previously_queued_decisions(site):
     svc, goal = site
+    claim = _run(svc, commands.submit_claim, "lead-prod-a", _claim(goal, "report-time"))["claim_id"]
+    late_part = _claim(goal, "report-parts", cause="LATE_PART", evidence_ids=["a" * 64])
+    parts = _run(svc, commands.submit_claim, "lead-prod-a", late_part)["claim_id"]
+    queue = commands.review_queue(svc, svc.settings.scope_key)
+    assert queue["claims"] == [] and queue["counts"]["claims"] == 0
+    body = _decision(goal, claim, "legacy-decision")
+    app = replace(svc, settings=replace(svc.settings, role="app"))
+    with pytest.raises(workers.WorkerError, match="MANUAL_REVIEW_DISABLED"):
+        commands.decide_excusal(app, DEMO_PERSONAS["excusal"], body)
+    queued, replay = commands.decide_excusal(_manual_review(app), DEMO_PERSONAS["excusal"], body)
+    assert not replay
+    failed = workers.run_once(svc, "evaluator")
+    assert failed.run_id == queued.run_id and failed.error_code == "MANUAL_REVIEW_DISABLED"
+    _, evidence = registry_with_history(svc, svc.clock.now())
+    assert {c.id for c in evidence.claims} == {claim, parts} and not evidence.decisions
+
+
+@pytest.fixture
+def manual_site(manual_web):
+    return _with_goal(_as(manual_web, "evaluator"))
+
+
+def test_authorized_submission_conflicts_review_and_appeal(manual_site):
+    svc, goal = manual_site
     body = _claim(goal, "submit-claim")
     claim = _run(svc, commands.submit_claim, "lead-prod-a", body)["claim_id"]
     app = replace(svc, settings=replace(svc.settings, role="app"))
@@ -235,8 +267,8 @@ def test_authorized_submission_conflicts_review_and_appeal(site):
     )
 
 
-def test_no_self_review_and_no_cross_aircraft_predecessor_claim(site):
-    svc, goal = site
+def test_no_self_review_and_no_cross_aircraft_predecessor_claim(manual_site):
+    svc, goal = manual_site
     same, other = _predecessors(svc, goal)
     _run(
         svc,
@@ -287,10 +319,10 @@ def test_claim_notes_without_explicit_predecessor_and_missing_evidence(site):
     )
 
 
-def test_manual_review_rechecks_group_grants_and_private_identity(site):
+def test_manual_review_rechecks_group_grants_and_private_identity(manual_site):
     from focus.web.security import reviewer_authorized
 
-    svc, goal = site
+    svc, goal = manual_site
     claim = _run(svc, commands.submit_claim, "lead-prod-a", _claim(goal, "map-claim"))["claim_id"]
     grants = {
         "default": ["reader"],
@@ -320,11 +352,11 @@ def test_manual_review_rechecks_group_grants_and_private_identity(site):
     assert not reviewer_authorized(unassigned, defaults, svc.policies.grading)
 
 
-def test_committed_review_survives_worker_crash_before_completion(site, monkeypatch):
+def test_committed_review_survives_worker_crash_before_completion(manual_site, monkeypatch):
     class Crash(BaseException):
         pass
 
-    svc, goal = site
+    svc, goal = manual_site
     claim = _run(svc, commands.submit_claim, "lead-prod-a", _claim(goal, "crash-claim"))["claim_id"]
     app = replace(svc, settings=replace(svc.settings, role="app"))
     body = _decision(goal, claim, "crash-review")

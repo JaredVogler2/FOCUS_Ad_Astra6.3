@@ -106,6 +106,10 @@ def jobs(services, start, end, **filters):
     return reads.jobs(_store(services), services.settings.scope_key, start, end, **filters)
 
 
+def job_page(services, start, end, **filters):
+    return reads.job_page(_store(services), services.settings.scope_key, start, end, **filters)
+
+
 def membership(services, start, end, **filters):
     return reads.membership(_store(services), services.settings.scope_key, start, end, **filters)
 

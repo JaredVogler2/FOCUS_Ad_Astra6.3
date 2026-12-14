@@ -266,6 +266,11 @@ def test_each_fixture_persona_round_trips_through_the_signed_session():
         data = client.get("/api/v1/context").get_json()["data"]
         assert data["identity"] == public_identity(expected)
         assert data["scope"] == public_scope(expected)
+        inbox = [v for v in data["views"] if v["id"] == "inbox"]
+        if name in {"me", "ie", "quality", "fulfillment", "supply"}:
+            assert len(inbox) == 1 and inbox[0]["label"] == "Support inbox"
+        else:
+            assert not inbox
         logout = client.post("/auth/logout", data={"csrf_token": data["csrf_token"]})
         assert logout.status_code == 303
         anonymous = client.get("/api/v1/context").get_json()["data"]
@@ -356,3 +361,20 @@ def test_security_headers(app, connect):
             assert "frame-ancestors 'none'" in csp and headers["X-Frame-Options"] == "DENY"
     with app.test_request_context("/static/app.css"):
         assert "Cache-Control" not in apply_headers(Response(), settings, "test-request-id").headers
+
+
+@pytest.mark.parametrize("persona,grant", [("me", "ME"), ("fulfillment", "fulfillment")])
+def test_support_persona_matches_server_grant_without_manager_or_ie_permissions(app, persona, grant):
+    user = DEMO_PERSONAS[persona]
+    assert user.grants == {"reader", grant} and user.scope.all_teams
+    settings = load_settings(
+        {
+            "FOCUS_IDENTITY_PROVIDER": "trusted_header",
+            "FOCUS_GRANTS_JSON": json.dumps({"subjects": {"sso:alex": [grant]}}),
+        }
+    )
+    with app.test_request_context(headers={"X-Forwarded-User": "alex"}):
+        identity = resolve_identity(request, settings)
+        assert identity.grants == {grant} and identity.scope == user.scope
+        with pytest.raises(ApiError, match="FORBIDDEN"):
+            require_grants(identity, frozenset({"IE", "manager", "excusal_decider"}))

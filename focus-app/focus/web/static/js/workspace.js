@@ -199,7 +199,9 @@ async function route() {
   const signal = active.signal;
   const hash = location.hash.slice(1);
   const key = hash.split("?")[0];
-  const view = key === "more" || modules.has(key) ? key : "team-lead";
+  const openInbox = !key && modules.has("inbox") &&
+    context.data.identity.grants.some(grant => grant === "ME" || grant === "fulfillment");
+  const view = key === "more" || modules.has(key) ? key : openInbox ? "inbox" : "team-lead";
   const params = new URLSearchParams(key === view ? hash.slice(key.length + 1) : "");
   const container = el("section", "view");
   container.dataset.view = view;

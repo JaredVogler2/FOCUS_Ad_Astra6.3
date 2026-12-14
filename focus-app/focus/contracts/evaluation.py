@@ -170,23 +170,110 @@ class Executability(Record):
 
 
 @dataclass(frozen=True, slots=True)
-class _ShiftLoss:
+class PromiseCoverage(Record):
+    """Distinct original job commitments with observed in-shift labor."""
+
+    promised: int
+    touched: int
+    share: Fraction | None
+
+    def __post_init__(self):
+        Record.__post_init__(self)
+        if not 0 <= self.touched <= self.promised or self.share != (
+            Fraction(self.touched, self.promised) if self.promised else None
+        ):
+            raise ValueError("INVALID_PROMISE_COVERAGE")
+
+
+@dataclass(frozen=True, slots=True)
+class Signal(Record):
+    """One observed phase overrun. No employee identifiers or adjustments to grades."""
+
+    job: str
+    phase: str
+    line: int
+    soi: str
+    revision: str | None
+    phase_kind: Literal["WORK", "IP_QA", "FINAL_QA", "OTHER_BUYOFF"]
+    ordinal: int
+    status: Literal["COMPLETED", "IN_PROGRESS"]
+    standard_elapsed: Fraction | None
+    actual_elapsed: Fraction
+    gap_elapsed: Fraction | None
+    standard_person_minutes: Fraction | None
+    actual_person_minutes: Fraction
+    gap_person_minutes: Fraction | None
+
+    def __post_init__(self):
+        Record.__post_init__(self)
+        require_id(self.job, "JOB")
+        require_id(self.phase, "PHS")
+        if not (0 < self.actual_elapsed <= self.actual_person_minutes):
+            raise ValueError("INVALID_PHASE_ACTUALS")
+        for standard, actual, gap in (
+            (self.standard_elapsed, self.actual_elapsed, self.gap_elapsed),
+            (self.standard_person_minutes, self.actual_person_minutes, self.gap_person_minutes),
+        ):
+            if standard is None:
+                if gap is not None:
+                    raise ValueError("MISSING_PHASE_STANDARD")
+            elif standard <= 0 or gap != max(0, actual - standard):
+                raise ValueError("INVALID_PHASE_GAP")
+        if not (self.gap_elapsed or self.gap_person_minutes):
+            raise ValueError("NO_PHASE_OVERRUN")
+
+
+MAX_IE_SIGNALS = 50
+
+
+@dataclass(frozen=True, slots=True)
+class Overruns(Record):
+    total: int
+    items: tuple[Signal, ...]
+
+    def __post_init__(self):
+        Record.__post_init__(self)
+        if len(self.items) != min(self.total, MAX_IE_SIGNALS) or len(
+            {item.phase for item in self.items}
+        ) != len(self.items):
+            raise ValueError("INVALID_PHASE_OVERRUNS")
+
+
+@dataclass(frozen=True, slots=True)
+class _LegacyShiftLoss:
     swap: SwapWatch | None
     executability: Executability | None
 
 
+@dataclass(frozen=True, slots=True)
+class _ShiftLoss(_LegacyShiftLoss):
+    promises: PromiseCoverage | None
+
+
+@dataclass(frozen=True, slots=True)
+class _ShiftFeedback(_ShiftLoss):
+    ie_feedback: Overruns | None
+
+
 def decode_loss(raw: bytes):
-    """Read the two shift indicators once. Preserve other historical loss formats."""
+    """Preserve the exact keys of historical evaluations, including omitted diagnostics."""
     try:
-        pair = decode_canonical(raw, _ShiftLoss)
+        loss = decode_canonical(raw, _ShiftFeedback | _ShiftLoss | _LegacyShiftLoss)
     except CodecError as error:
         if error.code not in ("UNKNOWN_FIELD", "MISSING_FIELD", "TYPE_MISMATCH"):
             raise
         value = decode_canonical(raw, object)
-        if isinstance(value, Mapping) and value.keys() == {"swap", "executability"}:
+        if isinstance(value, Mapping) and (
+            value.keys() == {"swap", "executability"} or "promises" in value or "ie_feedback" in value
+        ):
             raise
         return value
-    return {"swap": pair.swap, "executability": pair.executability}
+    result = {"swap": loss.swap, "executability": loss.executability}
+    if isinstance(loss, _ShiftLoss):
+        result["promises"] = loss.promises
+    if isinstance(loss, _ShiftFeedback):
+        result["ie_feedback"] = loss.ie_feedback
+    return result
 
 
 @dataclass(frozen=True, slots=True)

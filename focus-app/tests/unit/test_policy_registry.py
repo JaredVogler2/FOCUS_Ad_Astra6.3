@@ -90,6 +90,7 @@ def test_registry_page_matches_bundles():
     assert REQUIRED_KEYS == {
         PLAN: rows[PLAN].keys() | rows[SHIFT].keys(),
         GRADE: rows[GRADE].keys(),
+        "grading-demo-v2": rows[GRADE].keys() | {"score.oos_denominator", "disruption.relief_mode"},
         LEAGUE: rows[LEAGUE].keys(),
     }
 
@@ -319,12 +320,13 @@ def test_shipped_bundle_hashes(name, semantic, content):
     assert policy.values.keys() == REQUIRED_KEYS[name]
 
 
-@pytest.mark.parametrize("name", [GRADE, LEAGUE])
+@pytest.mark.parametrize("name", [GRADE, "grading-demo-v2", LEAGUE])
 def test_grading_change_keeps_planning_hash(sandbox, name):
-    settings = load_settings({"FOCUS_APP_ROOT": str(sandbox)})
+    bundle = GRADE if name == GRADE else "grading-demo-v2"
+    settings = load_settings({"FOCUS_APP_ROOT": str(sandbox), "FOCUS_GRADING_POLICY_ID": bundle})
     before = load_policy_set(settings)
     doc = read(name)
-    if name == GRADE:
+    if name != LEAGUE:
         doc["values"]["score.bands"]["value"][0][1] += 1
     else:
         doc["values"]["gridiron.week.evidence_lag_hours"]["value"] += 1

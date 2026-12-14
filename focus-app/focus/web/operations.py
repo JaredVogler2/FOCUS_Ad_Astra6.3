@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Literal
 
-from focus.config import GRANTS
+from focus.config import GRANTS, SUPPORT_GRANTS
 
 from .envelope import ApiError
 from .input_contract import COMMAND_BODIES, IDEMPOTENCY_KEY, path_schema, query_schema
@@ -586,6 +586,14 @@ _read(
 )
 
 # §7.4. Operate.
+_read(
+    "get_support_inbox",
+    "/support-inbox",
+    "Operate",
+    "date shift line cursor limit",
+    "TeamShiftPerformance Evaluation vCurrentEvaluation Event",
+    grants=SUPPORT_GRANTS,
+)
 _read(
     "get_team_lead",
     "/team-lead",

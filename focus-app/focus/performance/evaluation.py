@@ -9,7 +9,7 @@ from types import SimpleNamespace
 from focus.codec import content_sha256
 from focus.data.observation_store import Observations
 from focus.data.sql import SqlError
-from focus.performance import actuals, disruption, history, lifecycle, outcomes, score
+from focus.performance import actuals, disruption, history, ie_feedback, lifecycle, outcomes, score
 from focus.performance.context import snapshot_for
 from focus.performance.registry import load_registry
 from focus.timebase import as_utc
@@ -22,7 +22,8 @@ def _partition(rows, attr):
     return result
 
 
-def _shift_inputs(registry, events, as_of, credits):
+def _shift_inputs(registry, events, as_of, credits, *, run=None, automatic=None):
+    verified = disruption.automatic_relief_enabled(registry.policy)
     claims = _partition(disruption.effective_claims(events.claims, as_of=as_of), "goal_id")
     decisions = _partition(disruption.effective_decisions(events.decisions, as_of=as_of), "goal_id")
     by_goal = {}
@@ -31,20 +32,22 @@ def _shift_inputs(registry, events, as_of, credits):
         if not registry.is_of_record(goal):
             continue
         active = tuple(c for c in claims[goal.id] if c.status != "WITHDRAWN")
-        reviews = tuple(decisions[goal.id])
+        reviews = () if verified else tuple(decisions[goal.id])
         named = disruption.explained_units(goal, active, as_of=as_of)
         facts = lifecycle.unit_facts(registry, goal, credits, explained=named)
-        approved = frozenset()
-        if active and any(d.decision == "APPROVED" for d in reviews):
-            # Relief requires a submitted claim for this exact missed unit.
-            # Such units were already explained, so only the approval flag changes.
+        if verified:
+            links = disruption.automatic_links(goal, active, facts, run) if active else ()
+            if automatic is not None and links:
+                automatic[goal.id] = links
+            approved = frozenset(u for u, _ in links)
+        else:
             approved = disruption.approved_units(goal, reviews, active, facts, as_of=as_of)
-            if approved:
-                facts = tuple(
-                    replace(f, approved=True) if f.status == "MISSED" and f.unit_id in approved else f
-                    for f in facts
-                )
-                relief.update(approved)
+        if approved:
+            facts = tuple(
+                replace(f, approved=True) if f.status == "MISSED" and f.unit_id in approved else f
+                for f in facts
+            )
+            relief.update(approved)
         decided = {
             cid for d in reviews if d.decision in ("APPROVED", "REJECTED") for cid in d.claim_ids
         }
@@ -53,7 +56,7 @@ def _shift_inputs(registry, events, as_of, credits):
             active,
             reviews,
             tuple(sorted(approved)),
-            sum(c.status == "SUBMITTED" and c.id not in decided for c in active),
+            0 if verified else sum(c.status == "SUBMITTED" and c.id not in decided for c in active),
         )
     return by_goal, relief
 
@@ -96,6 +99,9 @@ def _inputs(registry, facts, run, snapshot):
     known = set()
     owners, standards, names = defaultdict(dict), defaultdict(dict), defaultdict(dict)
     intervals = defaultdict(list)
+    worked_phases = defaultdict(set)
+    elapsed = defaultdict(dict)
+    observed = defaultdict(set)
 
     # One mapping per authoritative cut, never the latest roster retroactively.
     def source(shift):
@@ -124,7 +130,10 @@ def _inputs(registry, facts, run, snapshot):
                 break
             if row.start < shift.window.end:
                 intervals[shift.shift_id].append(row)
-                targets[source(shift)].add(row.work.job)
+                worked_phases[shift.shift_id].add(row.work)
+                sid = source(shift)
+                observed[sid].add(row.work)
+                targets[sid].add(row.work.job)
     targets.pop(None, None)
     for sid, jobs in targets.items():
         snap = snapshot(sid)
@@ -138,6 +147,8 @@ def _inputs(registry, facts, run, snapshot):
                 owners[sid][key] = next(iter(demand))
             if phase.standard_person_minutes:
                 standards[sid][key] = Fraction(phase.standard_person_minutes)
+            if key in observed[sid] and getattr(phase, "elapsed_minutes", None):
+                elapsed[sid][key] = Fraction(phase.elapsed_minutes)
             master = snap.job_facts.get(phase.job)
             if master and master.description:
                 names[sid][key.job.native_id] = master.description
@@ -154,6 +165,9 @@ def _inputs(registry, facts, run, snapshot):
         source=source,
         attribution=attribution,
         intervals=intervals,
+        worked_phases=worked_phases,
+        elapsed=elapsed,
+        standards=standards,
         attendance=_partition(facts.attendance, "shift_id"),
         owners=owners,
         names=names,
@@ -165,6 +179,7 @@ def _cut(services, at, run):
     from zoneinfo import ZoneInfo
 
     from focus.calendar import ShiftPolicy, parse_shift_id
+    from focus.performance import reported_reasons
 
     scope = services.settings.scope_key
     repo = Observations(services.repositories.plans.store)
@@ -186,7 +201,31 @@ def _cut(services, at, run):
         return SimpleNamespace(registry=registry, prior=prior, extra={}, unassigned=())
     data = _inputs(registry, facts, run, snapshot)
     credits = lifecycle.credit_completions(registry, facts.events, as_of=at, known_phases=data.known)
-    by_goal, relief = _shift_inputs(registry, facts, at, credits)
+    # Only effective clock rows measure work. Lifecycle replay supplies verified
+    # finish times. Rejected self-reports never affect either measurement.
+    intervals_clean = run is not None and any(
+        r.feed == "actual_intervals" and not r.quarantined for r in run.receipts
+    )
+    feedback = None
+    if intervals_clean:
+        feedback = {}
+        for shift_id, rows in data.intervals.items():
+            shift = registry.shifts[shift_id]
+            sid = data.source(shift)
+            feedback[shift_id] = ie_feedback.phase_overruns(
+                shift.window,
+                rows,
+                elapsed=data.elapsed[sid],
+                labor=data.standards[sid],
+                owners=data.owners[sid],
+                phases=credits.phases,
+            )
+    automatic = {}
+    by_goal, relief = _shift_inputs(registry, facts, at, credits, run=run, automatic=automatic)
+    # A floor report may arrive after the last sealed source pull. Only load the
+    # independent blocker stream in that case. Never unseal additional source facts.
+    reports = facts.events if run and run.as_of == at else repo.reports(scope, at)
+    reported = reported_reasons.index(registry, scope, reports, at)
     additions = lifecycle.offplan_facts(
         registry,
         credits,
@@ -195,7 +234,9 @@ def _cut(services, at, run):
         attribution=data.attribution,
         violations=facts.violations,
         intervals=facts.intervals,
-        relieved=relief,
+        # A missed unit earned nothing. Its verified late completion still counts
+        # once in the later shift. Physical segments already earned stay excluded.
+        relieved=() if disruption.automatic_relief_enabled(registry.policy) else relief,
     )
     extra = defaultdict(list)
     unassigned = []
@@ -210,8 +251,12 @@ def _cut(services, at, run):
     return SimpleNamespace(
         registry=registry,
         run=run,
+        intervals_clean=intervals_clean,
+        feedback=feedback,
         snapshot=snapshot,
         by_goal=by_goal,
+        automatic=automatic,
+        reported=reported,
         extra=extra,
         prior=prior,
         unassigned=unassigned,
@@ -221,18 +266,43 @@ def _cut(services, at, run):
 
 
 def _evidence(cut, scope, team, shift, goal, plan, coverage):
-    from focus.performance import diagnostics
+    from focus.performance import diagnostics, reported_reasons
 
     units = cut.registry.units_for(goal) if goal else ()
     key = goal.id if goal else None
     facts, claims, reviews, approved, pending = cut.by_goal.get(key, ((), (), (), (), 0))
+    links = cut.automatic.get(key, ())
     added = tuple(cut.extra[team, shift.shift_id])
     oos = tuple(cut.oos.get(key, ())) if goal else ()
-    jobs = outcomes.job_rows(units, facts, added, oos, claims)
+    if links:
+        confirmed = {claim.id for claim in claims if claim.cause == "LATE_PART"}
+        rebound = {unit for unit, claim_id in links if claim_id in confirmed}
+        if rebound:
+            # Preserve the original claim and also explain the precise reason
+            # for automatic relief in the permanent, bounded job projection.
+            facts = tuple(
+                replace(fact, reasons=(*fact.reasons, "WRONG_ETRAC_JOB"))
+                if fact.unit_id in rebound
+                else fact
+                for fact in facts
+            )
+    facts, job_facts = reported_reasons.explain(
+        units, facts, claims, cut.reported.get(key), cut.registry._effective
+    )
+    jobs = outcomes.job_rows(units, job_facts, added, oos, claims)
     tiers = {u.id: u.tier for u in units}
+    # A clock interval proves work even without completion. A late stand-in cannot
+    # establish the original promise, and rejected intervals can conceal touches.
+    countable = plan and not plan.stand_in and goal and not coverage and cut.intervals_clean
     diagnostic = {
+        "ie_feedback": cut.feedback.get(shift.shift_id, {}).get(team, ie_feedback.Overruns(0, ()))
+        if countable and cut.feedback is not None
+        else None,
+        "promises": diagnostics.promise_coverage(goal, cut.data.worked_phases[shift.shift_id])
+        if countable
+        else None,
         "swap": diagnostics.swap_watch(facts, added, tiers=tiers) if plan and not coverage else None,
-        "executability": diagnostics.shift_executability(facts, claims, reviews)
+        "executability": diagnostics.shift_executability(facts, claims, reviews, automatic_links=links)
         if plan and not coverage
         else None,
     }
@@ -262,6 +332,7 @@ def _evidence(cut, scope, team, shift, goal, plan, coverage):
         "coverage": coverage,
         "pending_claims": pending,
         "relieved": approved,
+        "automatic_relief": links,
         "claims": tuple(
             {
                 "claim_id": c.id,
@@ -294,7 +365,11 @@ def _save(services, cut, at, team, shift_id):
     if deadline > at:
         raise SqlError("WINDOW_OPEN")
     scope = services.settings.scope_key
-    coverage = actuals.coverage_reasons(cut.run, deadline) if plan else ("NO_OBLIGATION_PLAN",)
+    coverage = (
+        actuals.coverage_reasons(cut.run, deadline, policy=services.policies.grading)
+        if plan
+        else ("NO_OBLIGATION_PLAN",)
+    )
     evidence = _evidence(cut, scope, team, shift, goal, plan, coverage)
     policy = services.policies.grading
     components = score.components(evidence["unit_facts"], evidence["offplan"], evidence["oos"], policy)

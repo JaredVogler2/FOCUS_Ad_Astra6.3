@@ -257,17 +257,15 @@ def main(argv=None):
 
             if not args.blind_sample:
                 from focus.simulation.benchmark_receipts import provenance
-                from tools.scoring_lab.facts import grading
 
-                source_policy = grading() if args.source == "sim" else policy
-                data.update(
-                    source=args.source,
-                    grading_policy_sha=source_policy.semantic_sha,
-                    grading_policy_id=source_policy.policy_id,
-                    **provenance(),
-                )
+                data.update(source=args.source, **provenance())
                 if args.source == "store":
-                    data.update(from_day=args.start, to_day=args.end)
+                    data.update(
+                        from_day=args.start,
+                        to_day=args.end,
+                        grading_policy_sha=policy.semantic_sha,
+                        grading_policy_id=policy.policy_id,
+                    )
             write(
                 args.out / ("supervisor_sample.json" if args.blind_sample else "calibration.json"), data
             )

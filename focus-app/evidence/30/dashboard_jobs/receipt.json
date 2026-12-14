@@ -1,0 +1,174 @@
+{
+  "driver_sha": "015ac0faa1fb2e08a4a9e4a305f0409bf9008529f8429494283d5decf378f96b",
+  "lines": 50,
+  "pages": [
+    {
+      "group": "job_aircraft",
+      "groups": 375000,
+      "measurements": {
+        "sql_page": {
+          "bytes": 17981,
+          "cpu_ns": 36425297,
+          "sha": "4d784647ebe63591e16386412b546a8da7038dacb3614b960cced317d5c0c149",
+          "wall_ns": 1468827264
+        },
+        "stream": {
+          "bytes": 17981,
+          "cpu_ns": 11737507850,
+          "sha": "4d784647ebe63591e16386412b546a8da7038dacb3614b960cced317d5c0c149",
+          "wall_ns": 13309485623
+        }
+      },
+      "order": [
+        "stream",
+        "sql_page"
+      ],
+      "page": 1,
+      "size": 50
+    },
+    {
+      "group": "job_aircraft",
+      "groups": 375000,
+      "measurements": {
+        "sql_page": {
+          "bytes": 17981,
+          "cpu_ns": 38070361,
+          "sha": "468c015b5cb31d9220bdf97b26a02284ccd03e220e504ded48faee0d1d9fad33",
+          "wall_ns": 1400421873
+        },
+        "stream": {
+          "bytes": 17981,
+          "cpu_ns": 12177857110,
+          "sha": "468c015b5cb31d9220bdf97b26a02284ccd03e220e504ded48faee0d1d9fad33",
+          "wall_ns": 12995201595
+        }
+      },
+      "order": [
+        "sql_page",
+        "stream"
+      ],
+      "page": 3750,
+      "size": 50
+    },
+    {
+      "group": "job_aircraft",
+      "groups": 375000,
+      "measurements": {
+        "sql_page": {
+          "bytes": 17432,
+          "cpu_ns": 34112294,
+          "sha": "cf4699e8434eb5a7d860150bc01f1f441fd0ea4ffbe7ac9c10ac3c7a621df2bb",
+          "wall_ns": 1732499223
+        },
+        "stream": {
+          "bytes": 17432,
+          "cpu_ns": 12518117112,
+          "sha": "cf4699e8434eb5a7d860150bc01f1f441fd0ea4ffbe7ac9c10ac3c7a621df2bb",
+          "wall_ns": 13266987916
+        }
+      },
+      "order": [
+        "stream",
+        "sql_page"
+      ],
+      "page": 7500,
+      "size": 50
+    },
+    {
+      "group": "job",
+      "groups": 154500,
+      "measurements": {
+        "sql_page": {
+          "bytes": 19619,
+          "cpu_ns": 192430224,
+          "sha": "c69f5594952e6c750eaf5814750074ca6243fc87795d3a535be886597cb6a90b",
+          "wall_ns": 1992366292
+        },
+        "stream": {
+          "bytes": 19619,
+          "cpu_ns": 13378715691,
+          "sha": "c69f5594952e6c750eaf5814750074ca6243fc87795d3a535be886597cb6a90b",
+          "wall_ns": 14377348757
+        }
+      },
+      "order": [
+        "sql_page",
+        "stream"
+      ],
+      "page": 1,
+      "size": 50
+    },
+    {
+      "group": "job",
+      "groups": 154500,
+      "measurements": {
+        "sql_page": {
+          "bytes": 16831,
+          "cpu_ns": 37239603,
+          "sha": "d17057abbd4734140f66c7244a6a9bc78d894e997c7f6e1f3e7d9ac28780b31b",
+          "wall_ns": 1986689643
+        },
+        "stream": {
+          "bytes": 16831,
+          "cpu_ns": 15170207841,
+          "sha": "d17057abbd4734140f66c7244a6a9bc78d894e997c7f6e1f3e7d9ac28780b31b",
+          "wall_ns": 16038928490
+        }
+      },
+      "order": [
+        "stream",
+        "sql_page"
+      ],
+      "page": 1545,
+      "size": 50
+    },
+    {
+      "group": "job",
+      "groups": 154500,
+      "measurements": {
+        "sql_page": {
+          "bytes": 16832,
+          "cpu_ns": 36274590,
+          "sha": "ed98a988e1eb36075f0ceb3b65bef04dd8e042e86f59b8cb9f2325167440f98f",
+          "wall_ns": 1875181405
+        },
+        "stream": {
+          "bytes": 16832,
+          "cpu_ns": 13320877393,
+          "sha": "ed98a988e1eb36075f0ceb3b65bef04dd8e042e86f59b8cb9f2325167440f98f",
+          "wall_ns": 14156107374
+        }
+      },
+      "order": [
+        "sql_page",
+        "stream"
+      ],
+      "page": 3090,
+      "size": 50
+    }
+  ],
+  "policy_sha": "e7de7d4a2186c76fcb38fa4e4e5ba2ddb7d39f5eadf83178a82f966671af00a3",
+  "process_before_kib": 64952,
+  "process_peak_kib": 67248,
+  "rows": 375000,
+  "score": "81.9",
+  "seed_ns": 100638089847,
+  "shifts": 250,
+  "sql_sha": "b5c87970502bef9efbc84cf61697a737e4652d3bdc69607083168ab398f08451",
+  "stamp": "cc7145aed26d742e25d3317e",
+  "summary": {
+    "sql_page": {
+      "bytes": 58198,
+      "cpu_ns": 116225684,
+      "sha": "af7490161439ba57ab81c1e8cab1ddded90770bd910dc190e93732ff37c8c2a0",
+      "wall_ns": 237371322
+    },
+    "stream": {
+      "bytes": 58198,
+      "cpu_ns": 162248331,
+      "sha": "af7490161439ba57ab81c1e8cab1ddded90770bd910dc190e93732ff37c8c2a0",
+      "wall_ns": 354280308
+    }
+  },
+  "synthetic": true
+}

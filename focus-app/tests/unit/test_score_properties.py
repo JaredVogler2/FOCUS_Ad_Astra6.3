@@ -90,21 +90,26 @@ def test_prop_never_better_idle(d, f, scale):
     delta = scale * (d - cp - uc)
     old = score.formula(d, 0, cp, uc, 0, POLICY)
     new = score.formula(d, 0, cp, uc + delta, 0, POLICY)
-    assert new.final > old.final and new.final - old.final == 80 * delta / d
+    assert new.final > old.final and new.final - old.final == 60 * delta / d
 
 
 @PROPERTIES
 @given(cases(), POSITIVE)
 def test_prop_excusal_never_hurts(c, f):
-    """SP-P5 is about the base. The charge is a share of the remaining expectation."""
+    """SP-P5 covers the exact and displayed score, including existing sequence charges."""
     extra = (c.D - c.Cp) * f / 2
     updated = replace(c, E=c.E + extra, D=c.D - extra)
     assert _trace(updated).base >= _trace(c).base
-    assert _trace(replace(updated, O=Fraction())).final >= _trace(replace(c, O=Fraction())).final
+    assert _trace(updated).final >= _trace(c).final
+    assert _trace(updated).score >= _trace(c).score
+    assert score.score_trace(updated, POLICY)[1] == _trace(updated)
 
 
-def test_excusal_with_existing_charge_can_reduce_final():
+def test_excusal_cannot_magnify_a_charge_and_legacy_results_are_reproducible():
     a, b = (score.formula(100, e, 0, 100, 5, POLICY) for e in (0, 10))
+    assert a.base == b.base == 60 and a.final == b.final == 55
+    old = load_policy_set(load_settings({"FOCUS_GRADING_POLICY_ID": "grading-demo-v1"})).grading
+    a, b = (score.formula(100, e, 0, 100, 5, old) for e in (0, 10))
     assert a.base == b.base == 80
     assert a.final == 75 and b.final == Fraction(670, 9) and str(b.score) == "74.4"
 
@@ -168,7 +173,7 @@ def _marginal(d, cp, uc, delta, policy):
 def test_prop_strict_substitute_credit(d, f, g, step):
     """SP-P10. Compare equal work increments, both below the cap."""
     ratio = _marginal(d, d * f / 3, d * g / 3, d * step / 4, POLICY)
-    assert 0 < ratio < 1 and ratio == score.attainment_weight(POLICY) == Fraction(4, 5)
+    assert 0 < ratio < 1 and ratio == score.attainment_weight(POLICY) == Fraction(3, 5)
 
 
 def test_endpoint_weights_break_the_incentive():
@@ -182,12 +187,12 @@ def test_endpoint_weights_break_the_incentive():
 
 @PROPERTIES
 @given(DEMAND, POSITIVE, POSITIVE)
-def test_property_swap_costs_twenty_percent(d, f, g):
+def test_property_swap_costs_forty_percent(d, f, g):
     cp = d * f / 2
     change = cp * g
     old = score.formula(d, 0, cp, 0, 0, POLICY)
     swap = score.formula(d, 0, cp - change, change, 0, POLICY)
-    assert old.final - swap.final == 20 * change / d
+    assert old.final - swap.final == 40 * change / d
 
 
 def test_no_person_level_score_anywhere():
@@ -271,5 +276,5 @@ def test_property_extra_work_never_lowers_and_idling_never_wins(c, share):
     added = replace(c, U=c.U + change, Uc=c.Uc + change)
     old, new = _trace(c), _trace(added)
     room = max(Fraction(), c.D - c.Cp - c.Uc)
-    assert new.base - old.base == 80 * min(room, change) / c.D
+    assert new.base - old.base == 60 * min(room, change) / c.D
     assert new.score >= old.score

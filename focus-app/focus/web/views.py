@@ -37,6 +37,7 @@ VIEWS = (
     View("development", "Development", "Improve", "person"),
 )
 SUPPLEMENTARY = (
+    View("inbox", "Support inbox", "Supplementary", "rows"),
     View("quality", "Quality", "Supplementary", "shield"),
     View("twin", "Digital Twin", "Supplementary", "box"),
     View("arena", "Arena & Recognition", "Supplementary", "award"),

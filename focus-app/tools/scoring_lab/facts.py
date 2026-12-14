@@ -16,8 +16,24 @@ FIELDS = ("B0", "B", "E", "D", "Cp", "U", "Uc", "O")
 
 
 @cache
+def control_policies():
+    """Freeze the historical D-27 control before scheduling any comparison arm."""
+    return load_policy_set(load_settings({"FOCUS_GRADING_POLICY_ID": "grading-demo-v1"}))
+
+
 def grading():
-    return load_policy_set(load_settings({})).grading
+    return control_policies().grading
+
+
+@cache
+def simulation_policy(policy_sha):
+    """Calibration can read either known bundle. A registered comparison always uses v1."""
+    if policy_sha == grading().semantic_sha:
+        return grading()
+    current = load_policy_set(load_settings({})).grading
+    if policy_sha != current.semantic_sha:
+        raise ValueError("MIXED_POLICY")
+    return current
 
 
 @dataclass(frozen=True, slots=True)
@@ -95,7 +111,7 @@ def _time(value):
     return datetime.fromisoformat(value) if value else None
 
 
-def read_sim(path):
+def read_sim(path, *, calibration=False):
     """Only read a complete synthetic simulation. Keep one shift's rows at a time."""
     import sqlite3
     from contextlib import closing
@@ -119,6 +135,14 @@ def read_sim(path):
             or runs[0]["schema_version"] != SCHEMA_VERSION
         ):
             raise ValueError("SIMULATION_INCOMPLETE")
+        run_sha = runs[0]["policy_sha"]
+        policy = simulation_policy(run_sha) if calibration else grading()
+        if run_sha != policy.semantic_sha:
+            raise ValueError("MIXED_POLICY")
+        if db.execute(
+            "SELECT 1 FROM plan_goal WHERE grading_policy_id IS NOT ? LIMIT 1", (policy.policy_id,)
+        ).fetchone():
+            raise ValueError("MIXED_POLICY")
         if db.execute("""select count(*) from perf_team_shift t
             left join sim_shift s on t.shift_id=s.shift_id
             where s.shift_id is null or t.production_day!=s.production_day or t.shift_number!=s.shift_number""").fetchone()[
@@ -213,5 +237,5 @@ def read_sim(path):
                 final > start if final and start else None,
                 int((start - cut).total_seconds() / 60) if start and cut else None,
             )
-            extended(facts)
+            extended(facts, policy)
             yield facts

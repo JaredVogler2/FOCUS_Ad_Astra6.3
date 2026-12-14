@@ -108,7 +108,7 @@ def _finish(repo, run, policy):
 
 
 def test_policy_seed_replay_and_revision_collision(store):
-    names = ("rebuild-v1", "grading-demo-v1", "gridiron-v1")
+    names = ("rebuild-v1", "grading-demo-v2", "gridiron-v1")
     policies = [load_policy(ROOT, name) for name in names]
     assert seed_policies(store, ROOT) == tuple(p.policy_id for p in policies)
     assert seed_policies(store, ROOT) == tuple(p.policy_id for p in policies)

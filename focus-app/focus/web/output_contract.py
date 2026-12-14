@@ -262,6 +262,34 @@ DATA = {
         durations=VALUES, requirements=VALUES, inference=VALUES, review_queue=VALUES, lines=VALUES
     ),
     "list_ie_reviews": _object(reviews=LIST),
+    "get_support_inbox": _object(
+        date=TEXT,
+        shift=NUM,
+        line=NUM,
+        report_total=NUM,
+        reports=_rows(
+            event_id=TEXT,
+            reported_at=TEXT,
+            effective_at=TEXT,
+            shift=INTEGER,
+            team=TEXT,
+            line=INTEGER,
+            job=TEXT,
+            soi=TEXT,
+            revision=STR,
+            phase=STR,
+            plan_id=TEXT,
+            reason=TEXT,
+            item_ref=STR,
+            predecessor_job_id=STR,
+            predecessor_soi=STR,
+            notes=TEXT,
+            routes=LIST,
+        ),
+        overruns=_maybe(
+            _object(items=LIST, total=INTEGER, omitted=INTEGER, covered=INTEGER, unavailable=INTEGER)
+        ),
+    ),
     "get_team_lead": _object(
         team=TEXT,
         date=TEXT,
@@ -340,6 +368,8 @@ DATA = {
     ),
     "get_turnover": _object(
         team=TEXT,
+        automatic_relief=FLAG,
+        disruption_reports=VALUES,
         shift_id=STR,
         next_shift_id=STR,
         goal_id=STR,
@@ -524,6 +554,7 @@ DATA = {
         series=_rows(shift_id=TEXT, score=AMOUNT, status=TEXT, revision=INTEGER)
     ),
     "get_performance_rollup": _object(
+        policy=RECORD,
         revision_stamp=TEXT,
         level=TEXT,
         node=STR,
@@ -557,6 +588,7 @@ DATA = {
         totals=RECORD,
     ),
     "list_disruption_claims": _object(
+        automatic_relief=FLAG,
         goals=_rows(
             goal_id=TEXT,
             team=TEXT,

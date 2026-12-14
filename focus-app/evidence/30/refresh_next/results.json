@@ -1,0 +1,454 @@
+{
+  "aircraft": 50,
+  "commit": "607d2e9d721938c114bd4fb0e71ba3685b53864b",
+  "dirty": true,
+  "fingerprints": {
+    "evidence/30/delta_next/measure.py": "34d14379acb9c8d49c66a518558b30f26825d4cec5a93913230b19de0ba8baea",
+    "evidence/30/delta_next/mixed.py": "e64399537296cc73e35a4811e198e97dbd56e64dcaffc1c28a98f7af9beda5f3",
+    "evidence/30/refresh_next/measure.py": "a81d8d796a50599ee497aa261fdd134d531e9278c6e6b8b012d51491f7b67104",
+    "tools/order_delta.py": "b97fe4f41ffd6e50b6e1bbaf6e4eaa25cb40f74470d18d440a2de106d97942e1",
+    "tools/order_history.py": "e32c63edb50398b3483b6cc8a69910d69c32c337d19bd5e752d7b51f321873dd"
+  },
+  "hardware": {
+    "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "packages": {
+      "Flask": "3.1.3",
+      "Jinja2": "3.1.6",
+      "MarkupSafe": "3.0.4",
+      "PyYAML": "6.0.4",
+      "Pygments": "2.21.0",
+      "Werkzeug": "3.1.9",
+      "blinker": "1.9.0",
+      "click": "8.5.1",
+      "greenlet": "3.5.6",
+      "hypothesis": "6.173.2",
+      "iniconfig": "2.3.1",
+      "itsdangerous": "2.2.0",
+      "ortools": null,
+      "packaging": "26.4",
+      "playwright": "1.66.0",
+      "pluggy": "1.7.0",
+      "pycryptodome": "4.7.0",
+      "pymssql": "2.4.7",
+      "pytest": "9.2.0",
+      "ruff": "0.17.7",
+      "sortedcontainers": "2.4.0",
+      "teradatasql": "20.0.0.76",
+      "tzdata": "2026.6",
+      "waitress": "3.0.2"
+    },
+    "packages_sha": "1a7fcbf8ea90d24dbe90bd4aaa1ce4d9aff8ecc7a57d066c1dcd0c117f9bf15d",
+    "python": "3.12.14",
+    "ram_bytes": 17179869184,
+    "ram_gb": 16,
+    "vcpu": 1
+  },
+  "inputs": {
+    "base": {
+      "content_sha": "cde0a23ba70f327da6bacee4aa238902a604120dc0918e9076e4559ebd0f555c",
+      "cutoff_utc": "2026-10-26T09:40:00Z",
+      "dataset": "master_task_list",
+      "rows": 204675,
+      "scope": "SITE=DEMO;PROGRAM=787"
+    },
+    "bytes": {
+      "changes": 5127079,
+      "full": 95982576,
+      "prior": 91806720
+    },
+    "changes": {
+      "base_cutoff_utc": "2026-10-26T09:40:00Z",
+      "base_sha": "cde0a23ba70f327da6bacee4aa238902a604120dc0918e9076e4559ebd0f555c",
+      "changes_sha": "e52870788d5a8567edf1b83b3d6a60baa92ce89787f09fb7e84f71e5e8620353",
+      "content_sha": "9dd246e675d1ac63c8977a1199f56a046781c4395915326ff7f20fe0fb925004",
+      "cutoff_utc": "2026-10-27T09:40:00Z",
+      "dataset": "master_task_list",
+      "rows": 213897,
+      "scope": "SITE=DEMO;PROGRAM=787"
+    },
+    "full": {
+      "content_sha": "9dd246e675d1ac63c8977a1199f56a046781c4395915326ff7f20fe0fb925004",
+      "cutoff_utc": "2026-10-27T09:40:00Z",
+      "dataset": "master_task_list",
+      "rows": 213897,
+      "scope": "SITE=DEMO;PROGRAM=787"
+    },
+    "timings": {
+      "check_full_import": {
+        "cpu_ns": 102930232,
+        "wall_ns": 102905970
+      },
+      "generate_full_import": {
+        "cpu_ns": 9121153759,
+        "wall_ns": 9895878885
+      },
+      "independent_confirmation": {
+        "cpu_ns": 7809553119,
+        "wall_ns": 8007130519
+      },
+      "prior_and_changes": {
+        "cpu_ns": 10890321276,
+        "wall_ns": 11724568694
+      },
+      "setup": {
+        "cpu_ns": 7505146329,
+        "wall_ns": 9103756316
+      }
+    }
+  },
+  "peak_rss_mib": 86,
+  "source_sha": "16f5fbefc4bdd6cad0c21e861ae125cdda39a33c1904de3561fa8e634af5728e",
+  "sqlite": "3.53.1",
+  "synthetic": true,
+  "trials": [
+    {
+      "bytes": {
+        "apply": 139051008,
+        "export_changed": 95982576,
+        "export_fresh": 95982576,
+        "export_prior": 91806720,
+        "initialize": 132411392,
+        "reconcile": 139051008,
+        "reimport": 138395648
+      },
+      "full_first": false,
+      "readback_sha": {
+        "export_changed": "9dd246e675d1ac63c8977a1199f56a046781c4395915326ff7f20fe0fb925004",
+        "export_fresh": "9dd246e675d1ac63c8977a1199f56a046781c4395915326ff7f20fe0fb925004",
+        "export_prior": "cde0a23ba70f327da6bacee4aa238902a604120dc0918e9076e4559ebd0f555c"
+      },
+      "result": {
+        "apply": {
+          "approved_stage_receipt": false,
+          "content_sha": "9dd246e675d1ac63c8977a1199f56a046781c4395915326ff7f20fe0fb925004",
+          "cutoff_utc": "2026-10-27T09:40:00Z",
+          "deleted": 3,
+          "inserted": 9225,
+          "rows": 213897,
+          "updated": 500
+        },
+        "export_changed": {
+          "approved_stage_receipt": false,
+          "content_sha": "9dd246e675d1ac63c8977a1199f56a046781c4395915326ff7f20fe0fb925004",
+          "cutoff_utc": "2026-10-27T09:40:00Z",
+          "rows": 213897
+        },
+        "export_fresh": {
+          "approved_stage_receipt": false,
+          "content_sha": "9dd246e675d1ac63c8977a1199f56a046781c4395915326ff7f20fe0fb925004",
+          "cutoff_utc": "2026-10-27T09:40:00Z",
+          "rows": 213897
+        },
+        "export_prior": {
+          "approved_stage_receipt": false,
+          "content_sha": "cde0a23ba70f327da6bacee4aa238902a604120dc0918e9076e4559ebd0f555c",
+          "cutoff_utc": "2026-10-26T09:40:00Z",
+          "rows": 204675
+        },
+        "initialize": {
+          "approved_stage_receipt": false,
+          "content_sha": "cde0a23ba70f327da6bacee4aa238902a604120dc0918e9076e4559ebd0f555c",
+          "cutoff_utc": "2026-10-26T09:40:00Z",
+          "deleted": 0,
+          "inserted": 204675,
+          "rows": 204675,
+          "updated": 0
+        },
+        "reconcile": {
+          "approved_stage_receipt": false,
+          "content_sha": "9dd246e675d1ac63c8977a1199f56a046781c4395915326ff7f20fe0fb925004",
+          "cutoff_utc": "2026-10-27T09:40:00Z",
+          "rows": 213897
+        },
+        "reimport": {
+          "approved_stage_receipt": false,
+          "content_sha": "9dd246e675d1ac63c8977a1199f56a046781c4395915326ff7f20fe0fb925004",
+          "cutoff_utc": "2026-10-27T09:40:00Z",
+          "deleted": 0,
+          "inserted": 213897,
+          "rows": 213897,
+          "updated": 0
+        }
+      },
+      "timings": {
+        "apply": {
+          "cpu_ns": 1098155256,
+          "wall_ns": 1157298759
+        },
+        "export_changed": {
+          "cpu_ns": 610216726,
+          "wall_ns": 629803611
+        },
+        "export_changed_readback": {
+          "cpu_ns": 110446771,
+          "wall_ns": 110438020
+        },
+        "export_fresh": {
+          "cpu_ns": 1301667530,
+          "wall_ns": 1566855515
+        },
+        "export_fresh_readback": {
+          "cpu_ns": 236975014,
+          "wall_ns": 307267822
+        },
+        "export_prior": {
+          "cpu_ns": 1412899730,
+          "wall_ns": 1916545235
+        },
+        "export_prior_readback": {
+          "cpu_ns": 101379046,
+          "wall_ns": 120028186
+        },
+        "initialize": {
+          "cpu_ns": 10025602851,
+          "wall_ns": 10224048243
+        },
+        "reconcile": {
+          "cpu_ns": 421482020,
+          "wall_ns": 680007942
+        },
+        "reimport": {
+          "cpu_ns": 14543687959,
+          "wall_ns": 17633082586
+        }
+      },
+      "versions": {
+        "active": 213897,
+        "retained": 214400
+      }
+    },
+    {
+      "bytes": {
+        "apply": 139051008,
+        "export_changed": 95982576,
+        "export_fresh": 95982576,
+        "export_prior": 91806720,
+        "initialize": 132411392,
+        "reconcile": 139051008,
+        "reimport": 138395648
+      },
+      "full_first": true,
+      "readback_sha": {
+        "export_changed": "9dd246e675d1ac63c8977a1199f56a046781c4395915326ff7f20fe0fb925004",
+        "export_fresh": "9dd246e675d1ac63c8977a1199f56a046781c4395915326ff7f20fe0fb925004",
+        "export_prior": "cde0a23ba70f327da6bacee4aa238902a604120dc0918e9076e4559ebd0f555c"
+      },
+      "result": {
+        "apply": {
+          "approved_stage_receipt": false,
+          "content_sha": "9dd246e675d1ac63c8977a1199f56a046781c4395915326ff7f20fe0fb925004",
+          "cutoff_utc": "2026-10-27T09:40:00Z",
+          "deleted": 3,
+          "inserted": 9225,
+          "rows": 213897,
+          "updated": 500
+        },
+        "export_changed": {
+          "approved_stage_receipt": false,
+          "content_sha": "9dd246e675d1ac63c8977a1199f56a046781c4395915326ff7f20fe0fb925004",
+          "cutoff_utc": "2026-10-27T09:40:00Z",
+          "rows": 213897
+        },
+        "export_fresh": {
+          "approved_stage_receipt": false,
+          "content_sha": "9dd246e675d1ac63c8977a1199f56a046781c4395915326ff7f20fe0fb925004",
+          "cutoff_utc": "2026-10-27T09:40:00Z",
+          "rows": 213897
+        },
+        "export_prior": {
+          "approved_stage_receipt": false,
+          "content_sha": "cde0a23ba70f327da6bacee4aa238902a604120dc0918e9076e4559ebd0f555c",
+          "cutoff_utc": "2026-10-26T09:40:00Z",
+          "rows": 204675
+        },
+        "initialize": {
+          "approved_stage_receipt": false,
+          "content_sha": "cde0a23ba70f327da6bacee4aa238902a604120dc0918e9076e4559ebd0f555c",
+          "cutoff_utc": "2026-10-26T09:40:00Z",
+          "deleted": 0,
+          "inserted": 204675,
+          "rows": 204675,
+          "updated": 0
+        },
+        "reconcile": {
+          "approved_stage_receipt": false,
+          "content_sha": "9dd246e675d1ac63c8977a1199f56a046781c4395915326ff7f20fe0fb925004",
+          "cutoff_utc": "2026-10-27T09:40:00Z",
+          "rows": 213897
+        },
+        "reimport": {
+          "approved_stage_receipt": false,
+          "content_sha": "9dd246e675d1ac63c8977a1199f56a046781c4395915326ff7f20fe0fb925004",
+          "cutoff_utc": "2026-10-27T09:40:00Z",
+          "deleted": 0,
+          "inserted": 213897,
+          "rows": 213897,
+          "updated": 0
+        }
+      },
+      "timings": {
+        "apply": {
+          "cpu_ns": 1784979295,
+          "wall_ns": 2553765849
+        },
+        "export_changed": {
+          "cpu_ns": 978788307,
+          "wall_ns": 1165157401
+        },
+        "export_changed_readback": {
+          "cpu_ns": 95668858,
+          "wall_ns": 95667711
+        },
+        "export_fresh": {
+          "cpu_ns": 945878100,
+          "wall_ns": 1135826475
+        },
+        "export_fresh_readback": {
+          "cpu_ns": 104590786,
+          "wall_ns": 110530593
+        },
+        "export_prior": {
+          "cpu_ns": 990374944,
+          "wall_ns": 1435918301
+        },
+        "export_prior_readback": {
+          "cpu_ns": 103634317,
+          "wall_ns": 104303362
+        },
+        "initialize": {
+          "cpu_ns": 15898220156,
+          "wall_ns": 19377195298
+        },
+        "reconcile": {
+          "cpu_ns": 295661972,
+          "wall_ns": 314040228
+        },
+        "reimport": {
+          "cpu_ns": 18267427900,
+          "wall_ns": 24001163949
+        }
+      },
+      "versions": {
+        "active": 213897,
+        "retained": 214400
+      }
+    },
+    {
+      "bytes": {
+        "apply": 139051008,
+        "export_changed": 95982576,
+        "export_fresh": 95982576,
+        "export_prior": 91806720,
+        "initialize": 132411392,
+        "reconcile": 139051008,
+        "reimport": 138395648
+      },
+      "full_first": false,
+      "readback_sha": {
+        "export_changed": "9dd246e675d1ac63c8977a1199f56a046781c4395915326ff7f20fe0fb925004",
+        "export_fresh": "9dd246e675d1ac63c8977a1199f56a046781c4395915326ff7f20fe0fb925004",
+        "export_prior": "cde0a23ba70f327da6bacee4aa238902a604120dc0918e9076e4559ebd0f555c"
+      },
+      "result": {
+        "apply": {
+          "approved_stage_receipt": false,
+          "content_sha": "9dd246e675d1ac63c8977a1199f56a046781c4395915326ff7f20fe0fb925004",
+          "cutoff_utc": "2026-10-27T09:40:00Z",
+          "deleted": 3,
+          "inserted": 9225,
+          "rows": 213897,
+          "updated": 500
+        },
+        "export_changed": {
+          "approved_stage_receipt": false,
+          "content_sha": "9dd246e675d1ac63c8977a1199f56a046781c4395915326ff7f20fe0fb925004",
+          "cutoff_utc": "2026-10-27T09:40:00Z",
+          "rows": 213897
+        },
+        "export_fresh": {
+          "approved_stage_receipt": false,
+          "content_sha": "9dd246e675d1ac63c8977a1199f56a046781c4395915326ff7f20fe0fb925004",
+          "cutoff_utc": "2026-10-27T09:40:00Z",
+          "rows": 213897
+        },
+        "export_prior": {
+          "approved_stage_receipt": false,
+          "content_sha": "cde0a23ba70f327da6bacee4aa238902a604120dc0918e9076e4559ebd0f555c",
+          "cutoff_utc": "2026-10-26T09:40:00Z",
+          "rows": 204675
+        },
+        "initialize": {
+          "approved_stage_receipt": false,
+          "content_sha": "cde0a23ba70f327da6bacee4aa238902a604120dc0918e9076e4559ebd0f555c",
+          "cutoff_utc": "2026-10-26T09:40:00Z",
+          "deleted": 0,
+          "inserted": 204675,
+          "rows": 204675,
+          "updated": 0
+        },
+        "reconcile": {
+          "approved_stage_receipt": false,
+          "content_sha": "9dd246e675d1ac63c8977a1199f56a046781c4395915326ff7f20fe0fb925004",
+          "cutoff_utc": "2026-10-27T09:40:00Z",
+          "rows": 213897
+        },
+        "reimport": {
+          "approved_stage_receipt": false,
+          "content_sha": "9dd246e675d1ac63c8977a1199f56a046781c4395915326ff7f20fe0fb925004",
+          "cutoff_utc": "2026-10-27T09:40:00Z",
+          "deleted": 0,
+          "inserted": 213897,
+          "rows": 213897,
+          "updated": 0
+        }
+      },
+      "timings": {
+        "apply": {
+          "cpu_ns": 1152442184,
+          "wall_ns": 1164075674
+        },
+        "export_changed": {
+          "cpu_ns": 1115818113,
+          "wall_ns": 1127718942
+        },
+        "export_changed_readback": {
+          "cpu_ns": 108832136,
+          "wall_ns": 109005235
+        },
+        "export_fresh": {
+          "cpu_ns": 778417037,
+          "wall_ns": 798381391
+        },
+        "export_fresh_readback": {
+          "cpu_ns": 93552856,
+          "wall_ns": 93544762
+        },
+        "export_prior": {
+          "cpu_ns": 927673487,
+          "wall_ns": 949365157
+        },
+        "export_prior_readback": {
+          "cpu_ns": 92161635,
+          "wall_ns": 92163260
+        },
+        "initialize": {
+          "cpu_ns": 19974193716,
+          "wall_ns": 22961447188
+        },
+        "reconcile": {
+          "cpu_ns": 498624912,
+          "wall_ns": 498631376
+        },
+        "reimport": {
+          "cpu_ns": 13266332310,
+          "wall_ns": 13539529230
+        }
+      },
+      "versions": {
+        "active": 213897,
+        "retained": 214400
+      }
+    }
+  ]
+}

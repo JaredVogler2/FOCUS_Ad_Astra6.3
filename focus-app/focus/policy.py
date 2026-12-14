@@ -33,7 +33,12 @@ AUTHORITIES = frozenset(
 )
 TOGGLEABLE_KEYS = frozenset({"duration.default_statistic"})
 REQUIRED_KEYS: dict[str, frozenset[str]] = {name: frozenset(keys) for name, keys in SCHEMA.items()}
-_PURPOSES = {"rebuild-v1": "ALL", "grading-demo-v1": "GRADING", "gridiron-v1": "GRIDIRON"}
+_PURPOSES = {
+    "rebuild-v1": "ALL",
+    "grading-demo-v1": "GRADING",
+    "grading-demo-v2": "GRADING",
+    "gridiron-v1": "GRIDIRON",
+}
 _HEADER = {
     "type",
     "schema_version",

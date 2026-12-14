@@ -15,17 +15,25 @@ header,.reading{background:var(--ink);color:white}
 .brand{height:54px;font-size:13px;color:#cae1ef}
 .brand b{font-size:17px;letter-spacing:.18em;color:white}
 h1,h2,p,dd,dl{margin:0}
-main{padding:30px 0}
+main{padding:24px 0}
 h1{letter-spacing:-.04em;font-size:clamp(26px,3.25vw,38px);line-height:1.14}
 h2{font-size:21px;letter-spacing:-.02em;line-height:1.25}
 .intro{color:var(--muted);margin:10px 0 22px;max-width:79ch}
 fieldset{border:0;margin:0 0 16px;padding:0;min-width:0}
 legend,.headline span,dt{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
 legend{padding:0 0 8px}
-.choices{display:flex;flex-wrap:wrap;gap:7px}
-label{position:relative;flex:auto;display:grid}
+.choices{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.choices strong{grid-column:1/-1;align-self:center;font-size:14px}
+.choices+.choices{margin-top:8px}
+@media(min-width:1080px){
+.plans{display:grid;grid-template-columns:1fr 2fr;gap:20px}
+.choices{grid-template-rows:auto 1fr 1fr}
+.choices:first-child{grid-template-columns:repeat(2,1fr)}
+.choices+.choices{margin-top:0}
+}
+label{position:relative;display:grid}
 input{position:absolute;opacity:0;inset:0;margin:0;width:100%;height:100%;cursor:pointer}
-label span{border:1px solid #bbcad6;border-radius:7px;padding:10px 9px;text-align:center;background:white;font-size:14px;font-weight:600;line-height:1.4}
+label span{border:1px solid #bbcad6;border-radius:7px;display:grid;place-content:center;padding:10px 5px;text-align:center;background:white;font-size:14px;font-weight:600;line-height:1.4}
 label:hover span{border-color:var(--blue);background:#edf3fe}
 input:checked+span{color:white;background:var(--blue);border-color:var(--blue)}
 input:focus-visible+span{outline:3px solid #ad5916;outline-offset:2px}
@@ -36,10 +44,10 @@ article{border-radius:16px;overflow:hidden;background:white;box-shadow:0 5px 16p
 .headline b{font-size:48px;line-height:1.05;letter-spacing:-.045em;font-weight:650;color:#7de7d2}
 .story p{color:#dfebf3;margin-top:6px;max-width:68ch}
 dl,.bars{display:grid;gap:15px;margin:0 32px}
-dl{grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--light);padding:20px 0}
+dl{grid-template-columns:repeat(5,1fr);border-bottom:1px solid var(--light);padding:20px 0}
 dt,.metric p,aside{color:var(--muted)}
-dd{font-size:22px;font-weight:650;letter-spacing:-.02em;margin-top:4px}
-.bars{grid-template-columns:repeat(2,1fr);gap:6%;padding:24px 0}
+dd{font-size:20px;font-weight:650;letter-spacing:-.02em;margin-top:4px}
+.bars{grid-template-columns:repeat(2,1fr);gap:6%;padding:18px 0}
 .pair b{font-size:22px}
 .pair small{font-size:14px;color:var(--muted);margin-left:5px}
 .track,.track div{height:12px;border-radius:6px}
@@ -48,7 +56,7 @@ dd{font-size:22px;font-weight:650;letter-spacing:-.02em;margin-top:4px}
 .blue{background:var(--blue)}
 .metric p,.deduct{font-size:14px}
 .deduct{border-top:1px solid var(--light);padding:13px 32px;background:#f9fbfc;gap:8px;flex-wrap:wrap}
-aside{font-size:14px;display:grid;grid-template-columns:1fr 1fr;gap:6%;margin-top:22px}
+aside{font-size:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:3%;margin-top:22px}
 aside strong{color:var(--ink);display:block;margin-bottom:4px}
 .compare{border-top:1px solid var(--light);padding:16px 32px 20px}
 .compare h3{font-size:17px;margin:0}
@@ -75,6 +83,11 @@ main:has(#pick3:checked) #case3 {display:block}
 main:has(#pick4:checked) #case4 {display:block}
 main:has(#pick5:checked) #case5 {display:block}
 main:has(#pick6:checked) #case6 {display:block}
+main:has(#pick7:checked) #case7 {display:block}
+main:has(#pick8:checked) #case8 {display:block}
+main:has(#pick9:checked) #case9 {display:block}
+main:has(#pick10:checked) #case10 {display:block}
+main:has(#pick11:checked) #case11 {display:block}
 }
 @supports not selector(main:has(:checked)){
 fieldset{display:none}
@@ -88,11 +101,14 @@ main{padding:18px 0 24px}
 .headline b{font-size:36px}
 .story p{font-size:15px}
 dl,.bars{margin:0 18px;padding:16px 0}
-dl{grid-template-columns:1fr 1fr}
-dd{font-size:19px;margin-top:1px}
+dl{grid-template-columns:1fr 1fr;gap:12px}
+dl div:last-child{grid-column:1/-1}
+.choices{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}
+.choices strong{grid-column:1/-1}
+dd{font-size:17px;margin-top:1px}
 .bars,aside{grid-template-columns:1fr;gap:16px}
 .deduct{padding:13px 18px}
-label span{font-size:13px;padding:10px 8px}
+label span{font-size:13px;padding:10px 5px}
 }
 @media(max-width:360px){
 .brand{font-size:12px}
@@ -105,100 +121,117 @@ label span{font-size:13px;padding:10px 8px}
 <body>
 <header><div class="brand"><b>FOCUS</b><span>Synthetic shift · Demo policy</span></div></header>
 <main>
-<h1>How much should adherence count?</h1>
-<p class="intro">The shift starts with A and B on the plan. C and D are eligible extras. Each job represents 100 standard person-minutes. Choose an outcome to compare the five scores.</p>
+<h1>60% throughput + 40% plan adherence</h1>
+<p class="intro">Each job represents 100 standard person-minutes. Only verified completions earn credit. Verified eligible blockers automatically reduce the target. The original plan stays intact.</p>
 <fieldset>
 <legend>What happened this shift?</legend>
+<div class="plans">
 <div class="choices">
+<strong>Planned A, B, C</strong>
+<label><input id="pick7" type="radio" name="example"><span>Reports only</span></label>
+<label><input id="pick8" type="radio" name="example" checked><span>Two excused</span></label>
+<label><input id="pick9" type="radio" name="example"><span>Reports + extra</span></label>
+<label><input id="pick10" type="radio" name="example"><span>Excused + extra</span></label>
+</div>
+<div class="choices">
+<strong>Planned A, B</strong>
 <label><input id="pick0" type="radio" name="example"><span>Both planned</span></label>
-<label><input id="pick1" type="radio" name="example" checked><span>One replacement</span></label>
+<label><input id="pick1" type="radio" name="example"><span>One replacement</span></label>
 <label><input id="pick2" type="radio" name="example"><span>Only extras</span></label>
 <label><input id="pick3" type="radio" name="example"><span>One job only</span></label>
-<label><input id="pick4" type="radio" name="example"><span>Approved relief</span></label>
+<label><input id="pick4" type="radio" name="example"><span>One excused</span></label>
 <label><input id="pick5" type="radio" name="example"><span>Out of sequence</span></label>
 <label><input id="pick6" type="radio" name="example"><span>All excused</span></label>
+<label><input id="pick11" type="radio" name="example"><span>Excused + sequence</span></label>
+</div>
 </div>
 </fieldset>
 <section aria-label="Grading details" aria-live="polite" aria-atomic="true">
 <article id="case0" aria-label="Both planned">
     <div class="reading">
       <div class="headline"><span>Shift score</span><b>100.0</b></div>
-      <div class="story"><h2>Both planned</h2><p>Both planned jobs were verified. The team earned full credit on both measures.</p></div>
+      <div class="story"><h2>Both planned</h2><p>The team finished A and B. Both passed verification.</p></div>
     </div>
     <dl>
-      <div><dt>Jobs done</dt><dd>A + B</dd></div>
+      <div><dt>Jobs worked</dt><dd>2 · A, B</dd></div>
+      <div><dt>Verified done</dt><dd>2 · A, B</dd></div>
       <div><dt>Original plan</dt><dd>200 min</dd></div>
-      <div><dt>Relief</dt><dd>0 min</dd></div>
+      <div><dt>Automatic relief</dt><dd>0 min</dd></div>
       <div><dt>Net expected</dt><dd>200 min</dd></div>
     </dl>
     <div class="bars"><div class="metric">
-    <div class="pair"><strong>Throughput <small>× 80%</small></strong>
+    <div class="pair"><strong>Throughput <small>× 60%</small></strong>
     <b>100%</b></div>
     <div class="track" aria-hidden="true"><div class="green" style="width:100%"></div></div>
     <p>(200 planned + 0 eligible extra) ÷ 200 expected</p></div><div class="metric">
-    <div class="pair"><strong>Plan adherence <small>× 20%</small></strong>
+    <div class="pair"><strong>Plan adherence <small>× 40%</small></strong>
     <b>100%</b></div>
     <div class="track" aria-hidden="true"><div class="blue" style="width:100%"></div></div>
     <p>200 planned ÷ 200 expected</p></div></div>
-    <div class="deduct"><span>Sequence charge</span><b>0 standard minutes</b></div>
+    <div class="deduct"><span>Sequence charge · 60/40</span>
+    <b>0 min ÷ 200 min before relief</b></div>
     <div class="compare">
-      <h3>Same work, five weight splits</h3>
-      <p>Throughput / adherence · 80/20 is the current demonstration.</p>
-      <div class="splits"><div><span>60/40</span><strong>100.0</strong><small>A</small></div><div><span>65/35</span><strong>100.0</strong><small>A</small></div><div><span>70/30</span><strong>100.0</strong><small>A</small></div><div><span>75/25</span><strong>100.0</strong><small>A</small></div><div class="active"><span>80/20</span><strong>100.0</strong><small>A</small></div></div>
+      <h3>Same work, five policies</h3>
+      <p>Throughput / adherence · 60/40 is active. The earlier 80/20 policy and the three trials use minutes after relief for sequence charges.</p>
+      <div class="splits"><div class="active"><span>60/40</span><strong>100.0</strong><small>A</small></div><div><span>65/35</span><strong>100.0</strong><small>A</small></div><div><span>70/30</span><strong>100.0</strong><small>A</small></div><div><span>75/25</span><strong>100.0</strong><small>A</small></div><div><span>80/20</span><strong>100.0</strong><small>A</small></div></div>
     </div>
     </article>
 <article id="case1" aria-label="One replacement">
     <div class="reading">
-      <div class="headline"><span>Shift score</span><b>90.0</b></div>
+      <div class="headline"><span>Shift score</span><b>80.0</b></div>
       <div class="story"><h2>One replacement</h2><p>C replaces B in the output total. Only A counts toward the plan, so adherence falls to half.</p></div>
     </div>
     <dl>
-      <div><dt>Jobs done</dt><dd>A + C</dd></div>
+      <div><dt>Jobs worked</dt><dd>2 · A, C</dd></div>
+      <div><dt>Verified done</dt><dd>2 · A, C</dd></div>
       <div><dt>Original plan</dt><dd>200 min</dd></div>
-      <div><dt>Relief</dt><dd>0 min</dd></div>
+      <div><dt>Automatic relief</dt><dd>0 min</dd></div>
       <div><dt>Net expected</dt><dd>200 min</dd></div>
     </dl>
     <div class="bars"><div class="metric">
-    <div class="pair"><strong>Throughput <small>× 80%</small></strong>
+    <div class="pair"><strong>Throughput <small>× 60%</small></strong>
     <b>100%</b></div>
     <div class="track" aria-hidden="true"><div class="green" style="width:100%"></div></div>
     <p>(100 planned + 100 eligible extra) ÷ 200 expected</p></div><div class="metric">
-    <div class="pair"><strong>Plan adherence <small>× 20%</small></strong>
+    <div class="pair"><strong>Plan adherence <small>× 40%</small></strong>
     <b>50%</b></div>
     <div class="track" aria-hidden="true"><div class="blue" style="width:50%"></div></div>
     <p>100 planned ÷ 200 expected</p></div></div>
-    <div class="deduct"><span>Sequence charge</span><b>0 standard minutes</b></div>
+    <div class="deduct"><span>Sequence charge · 60/40</span>
+    <b>0 min ÷ 200 min before relief</b></div>
     <div class="compare">
-      <h3>Same work, five weight splits</h3>
-      <p>Throughput / adherence · 80/20 is the current demonstration.</p>
-      <div class="splits"><div><span>60/40</span><strong>80.0</strong><small>B</small></div><div><span>65/35</span><strong>82.5</strong><small>B</small></div><div><span>70/30</span><strong>85.0</strong><small>B</small></div><div><span>75/25</span><strong>87.5</strong><small>B</small></div><div class="active"><span>80/20</span><strong>90.0</strong><small>A</small></div></div>
+      <h3>Same work, five policies</h3>
+      <p>Throughput / adherence · 60/40 is active. The earlier 80/20 policy and the three trials use minutes after relief for sequence charges.</p>
+      <div class="splits"><div class="active"><span>60/40</span><strong>80.0</strong><small>B</small></div><div><span>65/35</span><strong>82.5</strong><small>B</small></div><div><span>70/30</span><strong>85.0</strong><small>B</small></div><div><span>75/25</span><strong>87.5</strong><small>B</small></div><div><span>80/20</span><strong>90.0</strong><small>A</small></div></div>
     </div>
     </article>
 <article id="case2" aria-label="Only extras">
     <div class="reading">
-      <div class="headline"><span>Shift score</span><b>80.0</b></div>
+      <div class="headline"><span>Shift score</span><b>60.0</b></div>
       <div class="story"><h2>Only extras</h2><p>C and D fill the output target. Neither was on the plan, so the team earns no adherence points.</p></div>
     </div>
     <dl>
-      <div><dt>Jobs done</dt><dd>C + D</dd></div>
+      <div><dt>Jobs worked</dt><dd>2 · C, D</dd></div>
+      <div><dt>Verified done</dt><dd>2 · C, D</dd></div>
       <div><dt>Original plan</dt><dd>200 min</dd></div>
-      <div><dt>Relief</dt><dd>0 min</dd></div>
+      <div><dt>Automatic relief</dt><dd>0 min</dd></div>
       <div><dt>Net expected</dt><dd>200 min</dd></div>
     </dl>
     <div class="bars"><div class="metric">
-    <div class="pair"><strong>Throughput <small>× 80%</small></strong>
+    <div class="pair"><strong>Throughput <small>× 60%</small></strong>
     <b>100%</b></div>
     <div class="track" aria-hidden="true"><div class="green" style="width:100%"></div></div>
     <p>(0 planned + 200 eligible extra) ÷ 200 expected</p></div><div class="metric">
-    <div class="pair"><strong>Plan adherence <small>× 20%</small></strong>
+    <div class="pair"><strong>Plan adherence <small>× 40%</small></strong>
     <b>0%</b></div>
     <div class="track" aria-hidden="true"><div class="blue" style="width:0%"></div></div>
     <p>0 planned ÷ 200 expected</p></div></div>
-    <div class="deduct"><span>Sequence charge</span><b>0 standard minutes</b></div>
+    <div class="deduct"><span>Sequence charge · 60/40</span>
+    <b>0 min ÷ 200 min before relief</b></div>
     <div class="compare">
-      <h3>Same work, five weight splits</h3>
-      <p>Throughput / adherence · 80/20 is the current demonstration.</p>
-      <div class="splits"><div><span>60/40</span><strong>60.0</strong><small>D</small></div><div><span>65/35</span><strong>65.0</strong><small>D</small></div><div><span>70/30</span><strong>70.0</strong><small>C</small></div><div><span>75/25</span><strong>75.0</strong><small>C</small></div><div class="active"><span>80/20</span><strong>80.0</strong><small>B</small></div></div>
+      <h3>Same work, five policies</h3>
+      <p>Throughput / adherence · 60/40 is active. The earlier 80/20 policy and the three trials use minutes after relief for sequence charges.</p>
+      <div class="splits"><div class="active"><span>60/40</span><strong>60.0</strong><small>D</small></div><div><span>65/35</span><strong>65.0</strong><small>D</small></div><div><span>70/30</span><strong>70.0</strong><small>C</small></div><div><span>75/25</span><strong>75.0</strong><small>C</small></div><div><span>80/20</span><strong>80.0</strong><small>B</small></div></div>
     </div>
     </article>
 <article id="case3" aria-label="One job only">
@@ -207,112 +240,266 @@ label span{font-size:13px;padding:10px 8px}
       <div class="story"><h2>One job only</h2><p>The team completed A and received no relief for B. Both measures fall to half.</p></div>
     </div>
     <dl>
-      <div><dt>Jobs done</dt><dd>A</dd></div>
+      <div><dt>Jobs worked</dt><dd>1 · A</dd></div>
+      <div><dt>Verified done</dt><dd>1 · A</dd></div>
       <div><dt>Original plan</dt><dd>200 min</dd></div>
-      <div><dt>Relief</dt><dd>0 min</dd></div>
+      <div><dt>Automatic relief</dt><dd>0 min</dd></div>
       <div><dt>Net expected</dt><dd>200 min</dd></div>
     </dl>
     <div class="bars"><div class="metric">
-    <div class="pair"><strong>Throughput <small>× 80%</small></strong>
+    <div class="pair"><strong>Throughput <small>× 60%</small></strong>
     <b>50%</b></div>
     <div class="track" aria-hidden="true"><div class="green" style="width:50%"></div></div>
     <p>(100 planned + 0 eligible extra) ÷ 200 expected</p></div><div class="metric">
-    <div class="pair"><strong>Plan adherence <small>× 20%</small></strong>
+    <div class="pair"><strong>Plan adherence <small>× 40%</small></strong>
     <b>50%</b></div>
     <div class="track" aria-hidden="true"><div class="blue" style="width:50%"></div></div>
     <p>100 planned ÷ 200 expected</p></div></div>
-    <div class="deduct"><span>Sequence charge</span><b>0 standard minutes</b></div>
+    <div class="deduct"><span>Sequence charge · 60/40</span>
+    <b>0 min ÷ 200 min before relief</b></div>
     <div class="compare">
-      <h3>Same work, five weight splits</h3>
-      <p>Throughput / adherence · 80/20 is the current demonstration.</p>
-      <div class="splits"><div><span>60/40</span><strong>50.0</strong><small>F</small></div><div><span>65/35</span><strong>50.0</strong><small>F</small></div><div><span>70/30</span><strong>50.0</strong><small>F</small></div><div><span>75/25</span><strong>50.0</strong><small>F</small></div><div class="active"><span>80/20</span><strong>50.0</strong><small>F</small></div></div>
+      <h3>Same work, five policies</h3>
+      <p>Throughput / adherence · 60/40 is active. The earlier 80/20 policy and the three trials use minutes after relief for sequence charges.</p>
+      <div class="splits"><div class="active"><span>60/40</span><strong>50.0</strong><small>F</small></div><div><span>65/35</span><strong>50.0</strong><small>F</small></div><div><span>70/30</span><strong>50.0</strong><small>F</small></div><div><span>75/25</span><strong>50.0</strong><small>F</small></div><div><span>80/20</span><strong>50.0</strong><small>F</small></div></div>
     </div>
     </article>
-<article id="case4" aria-label="Approved relief">
+<article id="case4" aria-label="One excused">
     <div class="reading">
       <div class="headline"><span>Shift score</span><b>100.0</b></div>
-      <div class="story"><h2>Approved relief</h2><p>A reviewer excused B. The record keeps the miss, and A now covers all 100 expected minutes.</p></div>
+      <div class="story"><h2>One excused</h2><p>Records confirm that B needed an unfinished predecessor on the same aircraft. FOCUS automatically excuses B. A covers all 100 remaining minutes.</p></div>
     </div>
     <dl>
-      <div><dt>Jobs done</dt><dd>A</dd></div>
+      <div><dt>Jobs worked</dt><dd>1 · A</dd></div>
+      <div><dt>Verified done</dt><dd>1 · A</dd></div>
       <div><dt>Original plan</dt><dd>200 min</dd></div>
-      <div><dt>Relief</dt><dd>100 min</dd></div>
+      <div><dt>Automatic relief</dt><dd>100 min</dd></div>
       <div><dt>Net expected</dt><dd>100 min</dd></div>
     </dl>
     <div class="bars"><div class="metric">
-    <div class="pair"><strong>Throughput <small>× 80%</small></strong>
+    <div class="pair"><strong>Throughput <small>× 60%</small></strong>
     <b>100%</b></div>
     <div class="track" aria-hidden="true"><div class="green" style="width:100%"></div></div>
     <p>(100 planned + 0 eligible extra) ÷ 100 expected</p></div><div class="metric">
-    <div class="pair"><strong>Plan adherence <small>× 20%</small></strong>
+    <div class="pair"><strong>Plan adherence <small>× 40%</small></strong>
     <b>100%</b></div>
     <div class="track" aria-hidden="true"><div class="blue" style="width:100%"></div></div>
     <p>100 planned ÷ 100 expected</p></div></div>
-    <div class="deduct"><span>Sequence charge</span><b>0 standard minutes</b></div>
+    <div class="deduct"><span>Sequence charge · 60/40</span>
+    <b>0 min ÷ 200 min before relief</b></div>
     <div class="compare">
-      <h3>Same work, five weight splits</h3>
-      <p>Throughput / adherence · 80/20 is the current demonstration.</p>
-      <div class="splits"><div><span>60/40</span><strong>100.0</strong><small>A</small></div><div><span>65/35</span><strong>100.0</strong><small>A</small></div><div><span>70/30</span><strong>100.0</strong><small>A</small></div><div><span>75/25</span><strong>100.0</strong><small>A</small></div><div class="active"><span>80/20</span><strong>100.0</strong><small>A</small></div></div>
+      <h3>Same work, five policies</h3>
+      <p>Throughput / adherence · 60/40 is active. The earlier 80/20 policy and the three trials use minutes after relief for sequence charges.</p>
+      <div class="splits"><div class="active"><span>60/40</span><strong>100.0</strong><small>A</small></div><div><span>65/35</span><strong>100.0</strong><small>A</small></div><div><span>70/30</span><strong>100.0</strong><small>A</small></div><div><span>75/25</span><strong>100.0</strong><small>A</small></div><div><span>80/20</span><strong>100.0</strong><small>A</small></div></div>
     </div>
     </article>
 <article id="case5" aria-label="Out of sequence">
     <div class="reading">
       <div class="headline"><span>Shift score</span><b>95.0</b></div>
-      <div class="story"><h2>Out of sequence</h2><p>The team chose to start B out of sequence. Both jobs count as completed. The one charge on B equals 10 standard minutes, or five points on this plan.</p></div>
+      <div class="story"><h2>Out of sequence</h2><p>The team chose to start B out of sequence. Both completions count. The charge on B equals 10 standard minutes, or five points on this plan.</p></div>
     </div>
     <dl>
-      <div><dt>Jobs done</dt><dd>A + B</dd></div>
+      <div><dt>Jobs worked</dt><dd>2 · A, B</dd></div>
+      <div><dt>Verified done</dt><dd>2 · A, B</dd></div>
       <div><dt>Original plan</dt><dd>200 min</dd></div>
-      <div><dt>Relief</dt><dd>0 min</dd></div>
+      <div><dt>Automatic relief</dt><dd>0 min</dd></div>
       <div><dt>Net expected</dt><dd>200 min</dd></div>
     </dl>
     <div class="bars"><div class="metric">
-    <div class="pair"><strong>Throughput <small>× 80%</small></strong>
+    <div class="pair"><strong>Throughput <small>× 60%</small></strong>
     <b>100%</b></div>
     <div class="track" aria-hidden="true"><div class="green" style="width:100%"></div></div>
     <p>(200 planned + 0 eligible extra) ÷ 200 expected</p></div><div class="metric">
-    <div class="pair"><strong>Plan adherence <small>× 20%</small></strong>
+    <div class="pair"><strong>Plan adherence <small>× 40%</small></strong>
     <b>100%</b></div>
     <div class="track" aria-hidden="true"><div class="blue" style="width:100%"></div></div>
     <p>200 planned ÷ 200 expected</p></div></div>
-    <div class="deduct"><span>Sequence charge</span><b>10 standard minutes</b></div>
+    <div class="deduct"><span>Sequence charge · 60/40</span>
+    <b>10 min ÷ 200 min before relief</b></div>
     <div class="compare">
-      <h3>Same work, five weight splits</h3>
-      <p>Throughput / adherence · 80/20 is the current demonstration.</p>
-      <div class="splits"><div><span>60/40</span><strong>95.0</strong><small>A</small></div><div><span>65/35</span><strong>95.0</strong><small>A</small></div><div><span>70/30</span><strong>95.0</strong><small>A</small></div><div><span>75/25</span><strong>95.0</strong><small>A</small></div><div class="active"><span>80/20</span><strong>95.0</strong><small>A</small></div></div>
+      <h3>Same work, five policies</h3>
+      <p>Throughput / adherence · 60/40 is active. The earlier 80/20 policy and the three trials use minutes after relief for sequence charges.</p>
+      <div class="splits"><div class="active"><span>60/40</span><strong>95.0</strong><small>A</small></div><div><span>65/35</span><strong>95.0</strong><small>A</small></div><div><span>70/30</span><strong>95.0</strong><small>A</small></div><div><span>75/25</span><strong>95.0</strong><small>A</small></div><div><span>80/20</span><strong>95.0</strong><small>A</small></div></div>
     </div>
     </article>
 <article id="case6" aria-label="All excused">
     <div class="reading">
       <div class="headline"><span>Shift score</span><b>Neutral</b></div>
-      <div class="story"><h2>All excused</h2><p>A reviewer excused both jobs. With zero minutes left to assess, this shift has no grade.</p></div>
+      <div class="story"><h2>All excused</h2><p>Attendance records confirm an unexpected absence. The mechanic assigned to both jobs had no qualified replacement. Both jobs are excused, so this shift has no grade.</p></div>
     </div>
     <dl>
-      <div><dt>Jobs done</dt><dd>None</dd></div>
+      <div><dt>Jobs worked</dt><dd>0</dd></div>
+      <div><dt>Verified done</dt><dd>0</dd></div>
       <div><dt>Original plan</dt><dd>200 min</dd></div>
-      <div><dt>Relief</dt><dd>200 min</dd></div>
+      <div><dt>Automatic relief</dt><dd>200 min</dd></div>
       <div><dt>Net expected</dt><dd>0 min</dd></div>
     </dl>
     <div class="bars"><div class="metric">
-    <div class="pair"><strong>Throughput <small>× 80%</small></strong>
+    <div class="pair"><strong>Throughput <small>× 60%</small></strong>
     <b>—</b></div>
     <div class="track" aria-hidden="true"><div class="green" style="width:0%"></div></div>
     <p>No target</p></div><div class="metric">
-    <div class="pair"><strong>Plan adherence <small>× 20%</small></strong>
+    <div class="pair"><strong>Plan adherence <small>× 40%</small></strong>
     <b>—</b></div>
     <div class="track" aria-hidden="true"><div class="blue" style="width:0%"></div></div>
     <p>No target</p></div></div>
-    <div class="deduct"><span>Sequence charge</span><b>0 standard minutes</b></div>
+    <div class="deduct"><span>Sequence charge · 60/40</span>
+    <b>0 min ÷ 200 min before relief</b></div>
     <div class="compare">
-      <h3>Same work, five weight splits</h3>
-      <p>Throughput / adherence · 80/20 is the current demonstration.</p>
-      <div class="splits"><div><span>60/40</span><strong>—</strong><small>Neutral</small></div><div><span>65/35</span><strong>—</strong><small>Neutral</small></div><div><span>70/30</span><strong>—</strong><small>Neutral</small></div><div><span>75/25</span><strong>—</strong><small>Neutral</small></div><div class="active"><span>80/20</span><strong>—</strong><small>Neutral</small></div></div>
+      <h3>Same work, five policies</h3>
+      <p>Throughput / adherence · 60/40 is active. The earlier 80/20 policy and the three trials use minutes after relief for sequence charges.</p>
+      <div class="splits"><div class="active"><span>60/40</span><strong>—</strong><small>Neutral</small></div><div><span>65/35</span><strong>—</strong><small>Neutral</small></div><div><span>70/30</span><strong>—</strong><small>Neutral</small></div><div><span>75/25</span><strong>—</strong><small>Neutral</small></div><div><span>80/20</span><strong>—</strong><small>Neutral</small></div></div>
+    </div>
+    </article>
+<article id="case7" aria-label="Reports only">
+    <div class="reading">
+      <div class="headline"><span>Shift score</span><b>33.3</b></div>
+      <div class="story"><h2>Reports only</h2><p>The team worked on all three jobs and finished A. The crew reported a certification loss on B and C. The records do not confirm it, so the target stays at 300 minutes.</p></div>
+    </div>
+    <dl>
+      <div><dt>Jobs worked</dt><dd>3 · A, B, C</dd></div>
+      <div><dt>Verified done</dt><dd>1 · A</dd></div>
+      <div><dt>Original plan</dt><dd>300 min</dd></div>
+      <div><dt>Automatic relief</dt><dd>0 min</dd></div>
+      <div><dt>Net expected</dt><dd>300 min</dd></div>
+    </dl>
+    <div class="bars"><div class="metric">
+    <div class="pair"><strong>Throughput <small>× 60%</small></strong>
+    <b>33.3%</b></div>
+    <div class="track" aria-hidden="true"><div class="green" style="width:33.3%"></div></div>
+    <p>(100 planned + 0 eligible extra) ÷ 300 expected</p></div><div class="metric">
+    <div class="pair"><strong>Plan adherence <small>× 40%</small></strong>
+    <b>33.3%</b></div>
+    <div class="track" aria-hidden="true"><div class="blue" style="width:33.3%"></div></div>
+    <p>100 planned ÷ 300 expected</p></div></div>
+    <div class="deduct"><span>Sequence charge · 60/40</span>
+    <b>0 min ÷ 300 min before relief</b></div>
+    <div class="compare">
+      <h3>Same work, five policies</h3>
+      <p>Throughput / adherence · 60/40 is active. The earlier 80/20 policy and the three trials use minutes after relief for sequence charges.</p>
+      <div class="splits"><div class="active"><span>60/40</span><strong>33.3</strong><small>F</small></div><div><span>65/35</span><strong>33.3</strong><small>F</small></div><div><span>70/30</span><strong>33.3</strong><small>F</small></div><div><span>75/25</span><strong>33.3</strong><small>F</small></div><div><span>80/20</span><strong>33.3</strong><small>F</small></div></div>
+    </div>
+    </article>
+<article id="case8" aria-label="Two excused">
+    <div class="reading">
+      <div class="headline"><span>Shift score</span><b>100.0</b></div>
+      <div class="story"><h2>Two excused</h2><p>The team worked on all three jobs and finished A. Records confirm that an unexpected certification revocation stopped work on B and C. FOCUS automatically excuses both misses, so A covers the remaining target.</p></div>
+    </div>
+    <dl>
+      <div><dt>Jobs worked</dt><dd>3 · A, B, C</dd></div>
+      <div><dt>Verified done</dt><dd>1 · A</dd></div>
+      <div><dt>Original plan</dt><dd>300 min</dd></div>
+      <div><dt>Automatic relief</dt><dd>200 min</dd></div>
+      <div><dt>Net expected</dt><dd>100 min</dd></div>
+    </dl>
+    <div class="bars"><div class="metric">
+    <div class="pair"><strong>Throughput <small>× 60%</small></strong>
+    <b>100%</b></div>
+    <div class="track" aria-hidden="true"><div class="green" style="width:100%"></div></div>
+    <p>(100 planned + 0 eligible extra) ÷ 100 expected</p></div><div class="metric">
+    <div class="pair"><strong>Plan adherence <small>× 40%</small></strong>
+    <b>100%</b></div>
+    <div class="track" aria-hidden="true"><div class="blue" style="width:100%"></div></div>
+    <p>100 planned ÷ 100 expected</p></div></div>
+    <div class="deduct"><span>Sequence charge · 60/40</span>
+    <b>0 min ÷ 300 min before relief</b></div>
+    <div class="compare">
+      <h3>Same work, five policies</h3>
+      <p>Throughput / adherence · 60/40 is active. The earlier 80/20 policy and the three trials use minutes after relief for sequence charges.</p>
+      <div class="splits"><div class="active"><span>60/40</span><strong>100.0</strong><small>A</small></div><div><span>65/35</span><strong>100.0</strong><small>A</small></div><div><span>70/30</span><strong>100.0</strong><small>A</small></div><div><span>75/25</span><strong>100.0</strong><small>A</small></div><div><span>80/20</span><strong>100.0</strong><small>A</small></div></div>
+    </div>
+    </article>
+<article id="case9" aria-label="Reports + extra">
+    <div class="reading">
+      <div class="headline"><span>Shift score</span><b>53.3</b></div>
+      <div class="story"><h2>Reports + extra</h2><p>A and the eligible extra D passed verification. The reported certification loss for B and C lacks supporting evidence. D raises throughput. Only A earns adherence credit.</p></div>
+    </div>
+    <dl>
+      <div><dt>Jobs worked</dt><dd>4 · A, B, C, D</dd></div>
+      <div><dt>Verified done</dt><dd>2 · A, D</dd></div>
+      <div><dt>Original plan</dt><dd>300 min</dd></div>
+      <div><dt>Automatic relief</dt><dd>0 min</dd></div>
+      <div><dt>Net expected</dt><dd>300 min</dd></div>
+    </dl>
+    <div class="bars"><div class="metric">
+    <div class="pair"><strong>Throughput <small>× 60%</small></strong>
+    <b>66.7%</b></div>
+    <div class="track" aria-hidden="true"><div class="green" style="width:66.7%"></div></div>
+    <p>(100 planned + 100 eligible extra) ÷ 300 expected</p></div><div class="metric">
+    <div class="pair"><strong>Plan adherence <small>× 40%</small></strong>
+    <b>33.3%</b></div>
+    <div class="track" aria-hidden="true"><div class="blue" style="width:33.3%"></div></div>
+    <p>100 planned ÷ 300 expected</p></div></div>
+    <div class="deduct"><span>Sequence charge · 60/40</span>
+    <b>0 min ÷ 300 min before relief</b></div>
+    <div class="compare">
+      <h3>Same work, five policies</h3>
+      <p>Throughput / adherence · 60/40 is active. The earlier 80/20 policy and the three trials use minutes after relief for sequence charges.</p>
+      <div class="splits"><div class="active"><span>60/40</span><strong>53.3</strong><small>F</small></div><div><span>65/35</span><strong>55.0</strong><small>F</small></div><div><span>70/30</span><strong>56.7</strong><small>F</small></div><div><span>75/25</span><strong>58.3</strong><small>F</small></div><div><span>80/20</span><strong>60.0</strong><small>D</small></div></div>
+    </div>
+    </article>
+<article id="case10" aria-label="Excused + extra">
+    <div class="reading">
+      <div class="headline"><span>Shift score</span><b>100.0</b></div>
+      <div class="story"><h2>Excused + extra</h2><p>Records confirm an unexpected certification revocation stopped B and C. Both are excused. A covers the remaining target. D needed no such certification and counts as extra work, but throughput has reached its cap.</p></div>
+    </div>
+    <dl>
+      <div><dt>Jobs worked</dt><dd>4 · A, B, C, D</dd></div>
+      <div><dt>Verified done</dt><dd>2 · A, D</dd></div>
+      <div><dt>Original plan</dt><dd>300 min</dd></div>
+      <div><dt>Automatic relief</dt><dd>200 min</dd></div>
+      <div><dt>Net expected</dt><dd>100 min</dd></div>
+    </dl>
+    <div class="bars"><div class="metric">
+    <div class="pair"><strong>Throughput <small>× 60%</small></strong>
+    <b>100%</b></div>
+    <div class="track" aria-hidden="true"><div class="green" style="width:100%"></div></div>
+    <p>(100 planned + 100 eligible extra) ÷ 100 expected</p></div><div class="metric">
+    <div class="pair"><strong>Plan adherence <small>× 40%</small></strong>
+    <b>100%</b></div>
+    <div class="track" aria-hidden="true"><div class="blue" style="width:100%"></div></div>
+    <p>100 planned ÷ 100 expected</p></div></div>
+    <div class="deduct"><span>Sequence charge · 60/40</span>
+    <b>0 min ÷ 300 min before relief</b></div>
+    <div class="compare">
+      <h3>Same work, five policies</h3>
+      <p>Throughput / adherence · 60/40 is active. The earlier 80/20 policy and the three trials use minutes after relief for sequence charges.</p>
+      <div class="splits"><div class="active"><span>60/40</span><strong>100.0</strong><small>A</small></div><div><span>65/35</span><strong>100.0</strong><small>A</small></div><div><span>70/30</span><strong>100.0</strong><small>A</small></div><div><span>75/25</span><strong>100.0</strong><small>A</small></div><div><span>80/20</span><strong>100.0</strong><small>A</small></div></div>
+    </div>
+    </article>
+<article id="case11" aria-label="Excused + sequence">
+    <div class="reading">
+      <div class="headline"><span>Shift score</span><b>95.0</b></div>
+      <div class="story"><h2>Excused + sequence</h2><p>A verified absence unexpectedly left A without its assigned mechanic or a replacement. A is excused. The team chose to start B out of sequence and finished it. The 10-minute charge costs five points on the original 200 minutes, or ten under the older rule.</p></div>
+    </div>
+    <dl>
+      <div><dt>Jobs worked</dt><dd>1 · B</dd></div>
+      <div><dt>Verified done</dt><dd>1 · B</dd></div>
+      <div><dt>Original plan</dt><dd>200 min</dd></div>
+      <div><dt>Automatic relief</dt><dd>100 min</dd></div>
+      <div><dt>Net expected</dt><dd>100 min</dd></div>
+    </dl>
+    <div class="bars"><div class="metric">
+    <div class="pair"><strong>Throughput <small>× 60%</small></strong>
+    <b>100%</b></div>
+    <div class="track" aria-hidden="true"><div class="green" style="width:100%"></div></div>
+    <p>(100 planned + 0 eligible extra) ÷ 100 expected</p></div><div class="metric">
+    <div class="pair"><strong>Plan adherence <small>× 40%</small></strong>
+    <b>100%</b></div>
+    <div class="track" aria-hidden="true"><div class="blue" style="width:100%"></div></div>
+    <p>100 planned ÷ 100 expected</p></div></div>
+    <div class="deduct"><span>Sequence charge · 60/40</span>
+    <b>10 min ÷ 200 min before relief</b></div>
+    <div class="compare">
+      <h3>Same work, five policies</h3>
+      <p>Throughput / adherence · 60/40 is active. The earlier 80/20 policy and the three trials use minutes after relief for sequence charges.</p>
+      <div class="splits"><div class="active"><span>60/40</span><strong>95.0</strong><small>A</small></div><div><span>65/35</span><strong>90.0</strong><small>A</small></div><div><span>70/30</span><strong>90.0</strong><small>A</small></div><div><span>75/25</span><strong>90.0</strong><small>A</small></div><div><span>80/20</span><strong>90.0</strong><small>A</small></div></div>
     </div>
     </article>
 </section>
 <aside>
-<p><strong>How the score works</strong>Each measure is capped at 100%. Add the weighted percentages, then subtract the sequence charge as a percentage of net expected minutes. The score stays within 0–100.</p>
-<p><strong>What the score can miss</strong>Slack, job priority and delivery cost have no direct weight. If a team replaces a critical job with an easier one, review the missed handoff alongside the score.</p>
+<p><strong>How the score works</strong>Throughput and adherence use the target after relief. Each is capped at 100%. The current policy subtracts any sequence charge as a percentage of minutes before relief. An excusal can never increase that deduction.</p>
+<p><strong>What remains in the target</strong>Ordinary late deliveries, time spent searching for parts, lost parts and damage caused by mechanics do not qualify for relief. A verified incorrect eTRAC assignment can qualify.</p>
+<p><strong>What the score can miss</strong>Slack, job priority and delivery cost have no direct weight. If a team replaces a critical job with an easier one, check the missed handoff alongside the score.</p>
 </aside>
 </main>
 </body>

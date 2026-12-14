@@ -30,14 +30,13 @@ ROLES = (
     "rates",
     "installer",
 )
+SUPPORT_GRANTS = frozenset({"IE", "ME", "QA", "fulfillment", "supply_chain"})
 GRANTS = frozenset(
     {
         "reader",
         "team_lead",
         "mechanic",
-        "IE",
-        "supply_chain",
-        "QA",
+        *SUPPORT_GRANTS,
         "excusal_decider",
         "scenario_planner",
         "manager",
@@ -585,7 +584,7 @@ def load_settings(
         log_level=choice("LOG_LEVEL", "INFO", ("DEBUG", "INFO", "WARNING", "ERROR")),
         log_format=choice("LOG_FORMAT", "json", ("json",)),
         policy_id=bundle("POLICY_ID", "rebuild-v1"),
-        grading_policy_id=bundle("GRADING_POLICY_ID", "grading-demo-v1"),
+        grading_policy_id=bundle("GRADING_POLICY_ID", "grading-demo-v2"),
         gridiron_policy_id=bundle("GRIDIRON_POLICY_ID", "gridiron-v1"),
         scenario_id=identifier("SCENARIO_ID", "manufacturing_demo"),
         runtime_dir=Path(raw.get("RUNTIME_DIR", root / "fixtures/runtime")),

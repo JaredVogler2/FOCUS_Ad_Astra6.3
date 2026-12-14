@@ -198,7 +198,8 @@ def score(c: ExtendedComponents, cand: Candidate, env: Environment | Policy) -> 
     p = cand.params
     status = canonical.policy_status(policy).lower()
     base = result.base
-    charge = 100 * o / d
+    # A weight-only comparison must preserve the original policy's OOS denominator.
+    charge = 100 * o / (b if canonical.charge_basis(policy) == "B" else d)
     if family == "SC0":
         return Result(status, result.final, result.score, base - charge, charge)
     if family == "SC1":
@@ -213,10 +214,11 @@ def score(c: ExtendedComponents, cand: Candidate, env: Environment | Policy) -> 
     elif family == "SC4":
         if not env.flat_tiers:
             d, cp, o = _tier(d, c.D_tier), _tier(cp, c.Cp_tier), _tier(o, c.O_tier)
-        if d <= 0:
-            return UNKNOWN
+            if d <= 0:
+                return UNKNOWN
+            # The registered weighted DEC-33 variant explicitly uses weighted net demand.
+            charge = 100 * o / d
         base = 100 * (min(cp, d) + p["rho"] * min(uc, max(ZERO, d - cp))) / d
-        charge = 100 * o / d
     elif family == "SC5":
         return _criticality(c, env, p["k"])
     elif family == "SC6":

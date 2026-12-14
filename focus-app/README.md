@@ -6,15 +6,19 @@ FOCUS is being built to plan all open aircraft work across shared resources befo
 
 **All 214,697 released jobs received a conditional placement** when each shortage had a synthetic eTRAC date. The executable plan kept 144,554 holds. Both independent final checks passed. The full-volume file trial took 86 minutes 40 seconds including setup. Three SQL trials on that cut and [another with 204,675 jobs at CS722](evidence/30/board_next/README.md#full-cs722-deadline) missed the 15-minute target in input preparation. The latter also filled the shared disk. The dashboard uses synthetic summaries, with no live workplace data.
 
-[Comparing five grading splits](evidence/30/weights_next/README.md) supports testing **70% throughput and 30% adherence** alongside the existing 80/20 demonstration. In 432 synthetic windows with reduced mechanic time, 70/30 and 75/25 gave similar delivery exposure. Every split sometimes rewarded a more costly choice. [Compare seven example shifts](evidence/30/grade_examples/shift-score.html) by downloading and opening the HTML file.
+**Dashboard speed after publication.** In [20 local Chromium runs](evidence/30/dashboard_speed/README.md), the 95th percentile was **0.63 s** to the quarter grade and **0.96 s** to its first 50 jobs. The quarter covered 7,500 job and aircraft pairs across 50 historical lines. The smaller six-aircraft lead board showed assigned work within 0.76 s at p95. Production network and distinct-user load remain untested.
+
+**Incremental data loading.** One full master-order snapshot followed by 9,225 inserts, 500 updates and three removals matched an independent full export of 213,897 orders. [Three local trials](evidence/30/refresh_next/README.md) cut exchange bytes by 94.66%. The opt-in history keeps prior versions. Production feeds still need reliable change and removal evidence.
+
+**Three shifts, one execution grade.** The active [60/40 demonstration](docs/execution/PERFORMANCE_GRADING.md) recognizes verified blockers automatically. A reported problem routes to the appropriate support teams. Managers can see the share of promised jobs touched separately from standard minutes earned. [Compare twelve examples](evidence/30/grade_examples/shift-score.html) by downloading and opening the HTML file.
 
 [Two larger SQL runs](evidence/30/double_sql/README.md) placed **23,176 released jobs across 50 aircraft** in each conditional forecast. The lead saw checked assignments in **6 min 20 s** and **7 min**. The manager saw both plans in **10 min 30 s** and **11 min 29 s**, including signing recovery on the second run. The executable plan kept 8,724 holds. This cut reached 11.3% of full CS722 volume.
 
 [Two 50-aircraft SQL runs](evidence/30/repeat_sql/README.md) reached the manager in **9 min 23 s** from a fresh server and **7 min 31 s** on a repeat with an interrupted signer. Each forecast placed all 11,588 released jobs. The executable plans held 3,203 jobs. The reduced volume is 5.66% of the full CS722 cut. [An earlier single run](evidence/30/denser_sql/README.md) took 7 min 26 s.
 
-[One management grade](evidence/30/grade_view/README.md) pools the selected team's or group's verified work before applying the demonstration policy. [A quarter of SQL history](evidence/30/grade_sql/README.md) across 30 teams and 8,280 team-shifts returned the grade in 3.783 s on the first request and 41 ms on a typical cached repeat. No fleet solve was needed.
+[Performance over time](evidence/30/dashboard_sql/README.md) uses the latest authorized shift revisions. The quarter benchmark covers 8,280 team-shifts in SQL Server. No request runs a fleet solve. [Earlier baseline](evidence/30/grade_sql/README.md).
 
-[One formula, different shift plans](docs/execution/PERFORMANCE_GRADING.md). A job can have 431 minutes of slack on one shift and none on the next. Reading the latest priority would mislabel 75 earlier units in two six-shift simulations. The [dashboard](evidence/30/priority_view/README.md) highlights missed MUST work without a recorded reason, even when the team earns an A. The [formula](docs/execution/PERFORMANCE_GRADING.md#how-the-grade-is-calculated) still gives **80% to throughput and 20% to plan adherence**, less any sequencing deduction. [Find a job behind the grade](evidence/30/job_pages/README.md).
+[One formula, different shift plans](docs/execution/PERFORMANCE_GRADING.md). A job can have 431 minutes of slack on one shift and none on the next. Reading the latest priority would mislabel 75 earlier units in two six-shift simulations. The [dashboard](evidence/30/priority_view/README.md) highlights missed MUST work without a recorded reason, even when the team earns an A. The [formula](docs/execution/PERFORMANCE_GRADING.md#how-the-grade-is-calculated) gives **60% to throughput and 40% to plan adherence**, less any sequencing deduction. [Find a job behind the grade](evidence/30/job_pages/README.md).
 
 [A fresh SQL trial](evidence/30/stage_sql/README.md) showed the lead board in **4 min 47 s** and both plans to management in **7 min 23 s**. A dedicated staging worker rechecked the entire SQL input before reusing the decoded snapshot. The 11,588-job forecast matched both previous runs. The full-volume deadline remains open.
 
@@ -24,7 +28,7 @@ FOCUS is being built to plan all open aircraft work across shared resources befo
 
 [Full 50-aircraft SQL acquisition](evidence/30/storage_sql/CAPACITY.md) committed and checked all 204,675 released jobs in the CS722 scenario. The worker took 1,140.253 s. A separate replay changed no records. The longer lease was limited to this diagnostic. There was no schedule or display in this run.
 
-[Two shifts, one score](evidence/30/points_next/CREDIT.md) explains how to count a forecast delay once and share credit for interdependent jobs. Try the [offline comparison](evidence/30/points_next/period.html). The recorded demonstration policy remains unchanged.
+[Two shifts, one score](evidence/30/points_next/CREDIT.md) explains how to count a forecast delay once and share credit for interdependent jobs. Try the [offline comparison](evidence/30/points_next/period.html). This historical comparison covers two of the three daily shifts.
 
 [Readiness writes during snapshot preparation](evidence/30/parallel_sql/README.md) cut the elapsed time for that pair of operations by 31.5% on one aircraft. Each experimental write rolled back. The normal serial commit passed an ordered check of all 30,732 records.
 
@@ -100,18 +104,18 @@ Run [six shifts with changing work](evidence/30/horizon/SHIFTS.md#reproduce) usi
 
 [Open the fleet points lab](https://focus-ad-astra.vercel.app/#choice). Compare 40 combinations under a shared QA calendar for 50 aircraft. The [single-score experiment](evidence/30/points_next/DECISION.md) uses exact fleet costs, then execution within each cost range. It attributes a share of the result to each completed job. Reproduce the offline comparison with `python -m evidence.30.points_next.decision`. For incomplete comparisons or when a better plan exists, hold the result for review. These research calculations run outside scheduling, signing and official evaluation.
 
-[Open the team points lab](https://focus-ad-astra.vercel.app/#points) to compare nine synthetic shifts. Output and adherence receive 80 and 20 points respectively before sequence charges. The [example of lower credit for replacing critical work](docs/execution/dashboard/README.md#compare-team-points) is an unapproved alternative. The dashboard does not recalculate stored scores.
+Historical v1 preview. [Open the team points lab](https://focus-ad-astra.vercel.app/#points) to compare nine synthetic shifts. Output and adherence receive 80 and 20 points respectively before sequence charges. The [example of lower credit for replacing critical work](docs/execution/dashboard/README.md#compare-team-points) is an unapproved alternative. The dashboard does not recalculate stored scores.
 
-Run `python -m evidence.22.replay --out /tmp/focus-evaluations.json` for a [signed shift, late observations and scoped performance comparisons](evidence/22/REPORT.md). The [fleet check](evidence/22/fleet.json) is reproducible with `python -m evidence.22.fleet --out /tmp/focus-fleet-results.json`.
+For the historical v1 replay, run `FOCUS_GRADING_POLICY_ID=grading-demo-v1 python -m evidence.22.replay --out /tmp/focus-evaluations.json` for a [signed shift, late observations and scoped performance comparisons](evidence/22/REPORT.md). The [fleet check](evidence/22/fleet.json) is reproducible with `python -m evidence.22.fleet --out /tmp/focus-fleet-results.json`.
 
-Run `python -m evidence.21.replay --out /tmp/focus-observations` for the [complete example](evidence/21/REPORT.md). It creates a fresh file runtime and checks three successive observation cuts without running the scheduler again. In the temporary runtime from the pre-shift example above, inspect an individual team with these commands.
+For the historical v1 replay, run `FOCUS_GRADING_POLICY_ID=grading-demo-v1 python -m evidence.21.replay --out /tmp/focus-observations` for the [complete example](evidence/21/REPORT.md). It creates a fresh file runtime and checks three successive observation cuts without running the scheduler again. In the temporary runtime from the pre-shift example above, inspect an individual team with these commands.
 
 ```sh
 export FOCUS_ROLE=evaluator
 scope='SITE=DEMO;PROGRAM=787'
 python -m focus.cli collect-observations --scope "$scope" --mode fixture --as-of 2026-10-26T20:00:00Z
 python -m focus.cli plan-of-record --scope "$scope" --team PROD-A --shift-id DEMO:2026-10-26:S1
-python -m focus.cli review-queue --scope "$scope" --limit 20
+# V2 has no manual review queue.
 python -m focus.cli evaluate --scope "$scope" --closed --as-of 2026-10-26T20:00:00Z
 python -m focus.cli performance-ledger --scope "$scope" --from 2026-10-26 --to 2026-10-27
 FOCUS_ROLE=retention python -m focus.cli performance-details --scope "$scope"
@@ -324,7 +328,24 @@ See the [application-wide comparison](../README.md#technical-optimization-and-pe
 
 ### One pre-shift cycle and one performance grade
 
-Freeze the accepted plan and team obligations for each shift. During the shift, capture verified outcomes, legitimate substitutions, holds and reviewed relief. For a date range, use current evaluation revisions and pool the underlying standard minutes before applying the existing 80% attainment and 20% adherence demonstration policy with the sequence deduction. A single score appears for the applied scope. Missing required evidence withholds the result. [See the dashboard](evidence/30/grade_view/team-1280.png) and [SQL measurements](evidence/30/grade_sql/README.md). Historical reads require no new schedule. The changed-fact timing below is an in-memory prototype.
+Run once before each of three shifts. Preserve the accepted plan while collecting changes throughout the day. Reconcile completions, blockers, additions and corrections against the original promise. [The daily test](docs/execution/PERFORMANCE_GRADING.md#a-complete-production-day) combines 32.9, 60.0 and 100.0 into 51.7 by pooling minutes before scoring. Missing required evidence withholds the result.
+
+### Time from publication to a usable screen
+
+1. Read the published, permission-filtered assignments and team-shift results. Keep the planning network, full artifact and evidence bodies off the summary request.
+2. Show the grade first and load job detail separately. Only combine a matching revision, grading policy and team-shift count. When a correction changes the revision, invalidate the mixed view. A detail request can be retried independently.
+3. Reuse dated reads in a [bounded application cache](focus/web/serializers.py) keyed by viewer, grants, scope, filters, policy and revision. Retained response bytes and keys are capped at 16 MiB per application cache. This cap excludes worker memory and browser use.
+4. Measure cold opens, repeats and navigation separately. The [browser study](evidence/30/dashboard_speed/README.md) reports a 0.48 s p95 to the next 50 jobs. [SQL timing](evidence/30/dashboard_sql/README.md) excludes the browser. Proposed production targets are p95 under two seconds for the first usable view and under one second for a page change, including access checks and network time.
+
+**SQL Server and large histories.** [Five paired trials](evidence/30/dashboard_sql/README.md) over 8,280 team-shifts reduced the median uncached quarter-grade request from 5.072 s to 3.354 s. The median repeat took 66 ms. Every response matched. That first request still needs work. In a [separate 375,000-outcome SQL trial](evidence/30/dashboard_jobs/README.md), the first 50 job and aircraft groups took 1.469 s, down from 13.309 s. SQL ranks matching units and computes exact totals, returning details only for the requested groups. Outcome-specific filters still use a full scoped stream. Both SQL tests exclude the browser and workplace network.
+
+**Simultaneous opens.** Identical in-flight requests in the same application worker can share a result only under the same viewer, grants, scope, filters, policy and revision. A waiting reader checks freshness again. In [20 cold four-session trials](evidence/30/dashboard_speed/BURST.md) the median time until the last response fell from 1.509 s to 0.360 s. These were separate sessions for one synthetic manager. Distinct authorized users still require separate work.
+
+### Source refresh and validation
+
+The [local order history](tools/order_history.md) accepts trusted, contiguous cuts keyed by aircraft line and shop order. It records when each version became active and when it left the current set. Each refresh validates all active bytes locally before commit. The median was **1.164 s** to apply and check changes versus **17.633 s** for reimport. Generating the independent producer check cost **8.007 s** separately. Neither time includes workplace extraction. Reconcile periodically against independent complete data. Recover missing changes or reseed if the source loses its change history.
+
+[SQL bulk-copy trials](evidence/30/bcp_sql/README.md) found unsafe text conversions and no repeatable benefit from guarded copies. The existing writer stays in place. [Assignment decoding](evidence/30/incumbent_decode/README.md) reused the schema per publication and reduced median CPU for the incumbent section by roughly half. Whole-document improvements were smaller.
 
 [In the larger 23,176-job trial](evidence/30/double_sql/README.md), the first cycle spent 140.880 s in scheduling workers and 300.714 s in validation, staging, readback and signing. [Subsequent changes to strict plan reading](evidence/30/plan_decode/README.md) reduced median decode CPU by 24.6–36.9% on two small synthetic plans. The full cycle still needs timing with this version.
 

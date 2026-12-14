@@ -10,6 +10,7 @@ from focus.codec import _convert, canonical_chunks, require_hashes, strict_loads
 from focus.contracts.planning import CandidatePlan, FrozenGoal, ValidationReceipt, ValidationViolation
 from focus.contracts.runs import EvidenceRef
 from focus.data.incumbent_lookup import IncumbentPlan
+from focus.data.typed_batches import batch_readers
 from focus.ids import digest_id
 from focus.validation.bindings import (
     GRAPH_FIELDS,
@@ -92,6 +93,11 @@ def _canonical(doc, raw):
     return pos == len(raw)
 
 
+def _read_incumbent(value):
+    """Resolve the assignment schema once per document, keeping all record checks."""
+    return batch_readers({"incumbent": IncumbentPlan})["incumbent"](value)
+
+
 def _decode(raw, expected):
     if type(raw) is not bytes or len(raw) > _MAX_BYTES:
         raise CandidateDecodeError("ARTIFACT_UNDECODABLE")
@@ -162,7 +168,11 @@ def _decode(raw, expected):
     for name, schema in (("goals", tuple[FrozenGoal, ...]), ("incumbent", IncumbentPlan)):
         if name in doc:
             try:
-                doc[name] = _convert(doc[name], schema, True)
+                doc[name] = (
+                    _read_incumbent(doc[name])
+                    if schema is IncumbentPlan
+                    else _convert(doc[name], schema, True)
+                )
             except (ValueError, TypeError, OverflowError, RecursionError):
                 malformed.append(name)
     if not _canonical(doc, raw):

@@ -378,3 +378,10 @@ SCHEMA: dict[str, dict[str, tuple[str, Check]]] = {
         "gridiron.retention.replay_days": ("days", _integer),
     },
 }
+
+# Keep the original score reproducible for sealed demonstration records.
+SCHEMA["grading-demo-v2"] = {
+    **SCHEMA["grading-demo-v1"],
+    "disruption.relief_mode": ("enum", lambda value: value == "VERIFIED_BLOCKERS"),
+    "score.oos_denominator": ("enum", lambda value: value == "PLANNED_BEFORE_RELIEF"),
+}

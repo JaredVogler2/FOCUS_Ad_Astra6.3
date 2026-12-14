@@ -20,7 +20,8 @@ PHASE = PhaseKey(JobKey("DEMO", "787", 1001, "EXTRA", None, None, None, None), "
 
 @pytest.fixture(scope="module")
 def policy():
-    return load_policy_set(load_settings({})).grading
+    # Historical D-27 control. Preserve the published 80/20 calibration vectors.
+    return load_policy_set(load_settings({"FOCUS_GRADING_POLICY_ID": "grading-demo-v1"})).grading
 
 
 def unit(key, amount, status="EARNED", **kwargs):

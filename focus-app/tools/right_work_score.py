@@ -115,14 +115,14 @@ def main(argv=None):
     parser.add_argument(
         "--rho",
         type=Fraction,
-        metavar="{0.30,0.50,0.80}",
-        choices=(Fraction(3, 10), Fraction(1, 2), Fraction(4, 5)),
+        metavar="{0.30,0.50,0.60,0.80}",
+        choices=(Fraction(3, 10), Fraction(1, 2), Fraction(3, 5), Fraction(4, 5)),
     )
     parser.add_argument(
         "--w-m",
-        metavar="{0.30,0.40,0.50,0.80}",
+        metavar="{0.30,0.40,0.50,0.60,0.80}",
         type=Fraction,
-        choices=(Fraction(3, 10), Fraction(2, 5), Fraction(1, 2), Fraction(4, 5)),
+        choices=(Fraction(3, 10), Fraction(2, 5), Fraction(1, 2), Fraction(3, 5), Fraction(4, 5)),
     )
     parser.add_argument("--flat-tiers", action="store_true", help="Use equal tier weights for DEC-33")
     args = parser.parse_args(argv)

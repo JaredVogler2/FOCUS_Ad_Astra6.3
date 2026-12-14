@@ -22,6 +22,7 @@ jobs:
           python tools/check_imports.py
           python -m focus.cli policy verify --policy rebuild-v1
           python -m focus.cli policy verify --policy grading-demo-v1
+          python -m focus.cli policy verify --policy grading-demo-v2
           python -m focus.cli policy verify --policy gridiron-v1
           python -m focus.cli preflight --role web
 
@@ -74,7 +75,7 @@ jobs:
       - run: python -m pip install -e ".[verify,dev]" -c requirements.lock
       - run: |
           python -m pytest -q -p no:cacheprovider tests --ignore=tests/ui --ignore=tests/sql
-          python -m pytest -q -p no:cacheprovider evidence/30/horizon evidence/30/delta_next evidence/30/transport_next evidence/30/points_next evidence/30/recovery_next evidence/30/collection_next evidence/30/index_next evidence/30/storage_sql evidence/30/cut_next evidence/30/slot_next evidence/30/reuse_sql evidence/30/admit_next evidence/30/solver_next evidence/30/parallel_sql evidence/30/seal_sql evidence/30/placement_next evidence/30/denser_sql evidence/30/repeat_sql evidence/30/grade_sql evidence/30/feasible_next evidence/30/stager_next evidence/30/typed_sql evidence/30/edge_next evidence/30/credit_next evidence/30/binding_next evidence/30/stage_sql evidence/30/edge_sql evidence/30/double_sql evidence/30/job_pages evidence/30/grade_examples evidence/30/plan_decode evidence/30/weights_next docs/execution/dashboard/test_risk_data.py
+          python -m pytest -q -p no:cacheprovider evidence/30/horizon evidence/30/delta_next evidence/30/transport_next evidence/30/points_next evidence/30/recovery_next evidence/30/collection_next evidence/30/index_next evidence/30/storage_sql evidence/30/cut_next evidence/30/slot_next evidence/30/reuse_sql evidence/30/admit_next evidence/30/solver_next evidence/30/parallel_sql evidence/30/seal_sql evidence/30/placement_next evidence/30/denser_sql evidence/30/repeat_sql evidence/30/grade_sql evidence/30/feasible_next evidence/30/stager_next evidence/30/typed_sql evidence/30/edge_next evidence/30/credit_next evidence/30/binding_next evidence/30/stage_sql evidence/30/edge_sql evidence/30/double_sql evidence/30/job_pages evidence/30/grade_examples evidence/30/plan_decode evidence/30/incumbent_decode evidence/30/bcp_sql evidence/30/refresh_next evidence/30/dashboard_speed evidence/30/dashboard_sql evidence/30/dashboard_jobs evidence/30/weights_next docs/execution/dashboard/test_risk_data.py
           python docs/execution/dashboard/trial_data.py
 
   sql_server:

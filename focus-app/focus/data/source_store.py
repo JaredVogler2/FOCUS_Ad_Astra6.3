@@ -881,7 +881,7 @@ class Sources:
 def seed_policies(store: FixtureStore | SqlStore, app_root: Path) -> tuple[str, ...]:
     """Register all three packaged bundles after installation. Safe to rerun."""
     policies = tuple(
-        load_policy(app_root, key) for key in ("rebuild-v1", "grading-demo-v1", "gridiron-v1")
+        load_policy(app_root, key) for key in ("rebuild-v1", "grading-demo-v2", "gridiron-v1")
     )
     repo = Sources(store)
     for policy in policies:

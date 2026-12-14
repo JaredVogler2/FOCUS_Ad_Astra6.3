@@ -23,7 +23,8 @@ from tools.scoring_lab.stored import records
 
 @pytest.fixture(scope="module")
 def policy():
-    return load_policy_set(load_settings({})).grading
+    # Historical D-27 control. Preserve the published 80/20 calibration vectors.
+    return load_policy_set(load_settings({"FOCUS_GRADING_POLICY_ID": "grading-demo-v1"})).grading
 
 
 def test_candidates_sc0_equals_score_py(policy):
@@ -38,6 +39,22 @@ def test_candidates_sc0_equals_score_py(policy):
         else:
             direct = canonical.formula(c.B, c.E, c.Cp, c.Uc, c.O, policy)
             assert value.value == direct.final and str(value.rounded) == expected
+
+
+def test_weight_only_changes_keep_v2_oos_charge_with_relief_and_extra_work():
+    current = load_policy_set(load_settings({"FOCUS_GRADING_POLICY_ID": "grading-demo-v2"})).grading
+    c = facts(current, 400, 150, 100, 100, affected=100)
+    row = lab.ExtendedComponents.from_components(c, S_M=F(150))
+    # A = 250/300, H = 150/300, OOS = 10/400. Relief leaves the charge at 2.5 points.
+    baseline = lab.score(row, lab.SC0, current)
+    assert baseline.oos_charge == F("2.5")
+    assert baseline.unclamped == baseline.value == F("67.5")
+    assert lab.score(row, lab.candidate("SC1", F("0.60")), current) == baseline
+    assert right.right_work(row, current, variant="must-only", w_m=F("0.60")) == baseline
+    assert right.right_work(row, current, variant="dec33", rho=F("0.60"), flat_tiers=True) == baseline
+    historical_weight = lab.score(row, lab.candidate("SC1", F("0.80")), current)
+    assert historical_weight.oos_charge == baseline.oos_charge
+    assert historical_weight.value - baseline.value == F(20, 3)
 
 
 def test_right_work_variants_reproduce_canonical_at_flat_settings(policy):

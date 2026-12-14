@@ -59,6 +59,15 @@ def display_weights(policy: Policy) -> dict[str, Fraction]:
     }
 
 
+def charge_basis(policy: Policy) -> str:
+    """Only the historical bundle lacks an explicit charge denominator."""
+    if "score.oos_denominator" not in policy.values:
+        return "D"
+    if policy.str("score.oos_denominator") != "PLANNED_BEFORE_RELIEF":
+        raise ValueError("SCORE_POLICY_INVALID: oos_denominator")
+    return "B"
+
+
 def oos_rate(policy: Policy) -> Fraction:
     return Fraction(policy.decimal("score.oos_rate"))
 
@@ -344,14 +353,16 @@ def formula(B, E, Cp, Uc, O, policy: Policy) -> FormulaResult | Neutral:
         raise ValueError("NEGATIVE_STANDARD_EFFORT")
     if errors := score_policy_errors(policy):
         raise ValueError(errors[0])
-    return _calculate(d, cp, uc, o, policy)
+    return _calculate(b, d, cp, uc, o, policy)
 
 
-def _calculate(d, cp, uc, o, policy):
+def _calculate(b, d, cp, uc, o, policy):
     """The components and policy are already validated at both entry points."""
     a, h = _shares(d, cp, uc)
     base = 100 * (attainment_weight(policy) * a + adherence_weight(policy) * h)
-    final = min(Fraction(policy.int("score.shift_cap")), max(_ZERO, base - 100 * o / d))
+    # An excuse must never increase an existing charge. Only legacy v1 used net demand.
+    basis = b if charge_basis(policy) == "B" else d
+    final = min(Fraction(policy.int("score.shift_cap")), max(_ZERO, base - 100 * o / basis))
     score = round_half_up(final, policy.int("score.round_decimals"))
     return FormulaResult(a, h, base, final, score, grade_for(score, policy))
 
@@ -384,7 +395,7 @@ def score_trace(c: Components, policy: Policy, coverage_reasons=()):
         return "neutral", None, ("NO_PLAN", *notes)
     if c.D <= 0:
         return "neutral", None, ("ALL_EXCUSED", *notes)
-    result = _calculate(c.D, c.Cp, c.Uc, c.O, policy)
+    result = _calculate(c.B, c.D, c.Cp, c.Uc, c.O, policy)
     return policy_status(policy).lower(), result, tuple(notes)
 
 

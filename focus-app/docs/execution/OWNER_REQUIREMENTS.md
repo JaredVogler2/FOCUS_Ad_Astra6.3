@@ -175,3 +175,14 @@ owner changes it explicitly; nothing in the brief is silently dropped.
 | 2026-12-14 | (schedule-dependent grading) | "Is this dynamic grading so it’s not a single system algorithm to use repeatedly? It’s dependent on the schedule?" | A-90 |
 | 2026-12-14 | (throughput and adherence weights) | "What is the grading formula? Is it still 80/20 throughout to adherence" | A-91 |
 | 2026-12-14 | (compare grading weights) | "Have you compared 60/40, 65/35, 70/30, 75/25 to see what makes most sense" | A-92 |
+| 2026-12-14 | (current planning reliability) | "Currently mechanics on work about 33% of what they say they will and work other stuff instead due to poor planning. Does this insight help with any decisions. Making I believe 60/40 would actually make most sense by grading harsher and help us improve the system" |
+| 2026-12-14 | (count definition) | "Share of promised jobs worked on, by count" |
+| 2026-12-14 | (active policy) | "Make 60/40 the active demonstration score" |
+| 2026-12-14 | (relief) | "Valid excuses however should not hurt their score. Is this already understood is there an exercise engine." |
+| 2026-12-14 | (recognition) | "Do all valid excuses get auto recognized or do they need manual review" |
+| 2026-12-14 | (automatic handling and engineering) | "I do not want manual review but long flows standards be actuals should relay to IE as well as wrong or missing job dependency predecessor information" |
+| 2026-12-14 | (material, damage and precedence) | "Late parts should already be accounted for in the form of ETRACs which would already hold up a job or the jobs predecessor in the scheduled engineering so that shouldn’t really be an excuse unless the ETRACs is tied to the wrong job.   But searching for parts and lost parts and damage caused by mechanic are reasons a job could’ve not been worked none of which excusable and need to relate searching for parts to fulfillment supply chain damage to quality, Me, IE, precedence job dependency also needs send to ME" |
+| 2026-12-14 | (operation) | "What is “two shift” when we just a threee shift operation I don’t understand." |
+| 2026-12-14 | (progress) | "What are you working now what’s your to do list" |
+| 2026-12-14 | (incremental loading) | "For faster data loads is is possible me that we do a one time snapshot pulling all data from nothing for a large pull them from that point forward we only pull differences would that pull the right data and do so faster? Add and remove as necessary from that initial data set or flag in a column as a time stamp when removed and another column as when it was added  rather than redoing large data pulls" |
+| 2026-12-14 | (dashboard latency) | "What is our solution to enable faster dashboard rendering once all data is captured such as schedule being developed. Massive data sites load in seconds, we need that performance." |

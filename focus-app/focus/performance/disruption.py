@@ -1,4 +1,4 @@
-"""Evaluate evidence against frozen obligations. Only an independent decision can grant relief."""
+"""Evaluate evidence against frozen obligations. Separate source-confirmed blockers from reports."""
 
 from __future__ import annotations
 
@@ -42,6 +42,95 @@ NOMINALLY_EXCUSABLE = frozenset(
 )
 _NOTES = {"SAME_TEAM_PREDECESSOR", "DURATION_OVERRUN"}
 _PREDECESSORS = {"SAME_TEAM_PREDECESSOR", "CROSS_TEAM_PREDECESSOR"}
+
+
+def automatic_relief_enabled(policy: Policy) -> bool:
+    """The original bundle keeps its independent review workflow."""
+    return (
+        "disruption.relief_mode" in policy.values
+        and policy.str("disruption.relief_mode") == "VERIFIED_BLOCKERS"
+    )
+
+
+# A-95. A claim describes evidence, never a blanket allowance for the shift.
+_VERIFIABLE = {
+    "CAPACITY_SHORTAGE": "ATTENDANCE:",
+    "SKILL_SHORTAGE": "HOLDING:",
+    "SAME_TEAM_PREDECESSOR": "PREDECESSOR:",
+    "CROSS_TEAM_PREDECESSOR": "PREDECESSOR:",
+    "LATE_PART": "ETRAC_CORRECTION:",
+    "PLAN_CHURN": "EVENT:",
+}
+
+
+def automatic_links(goal, claims, unit_facts, run):
+    """Bind distinct verified causes to missed obligations at a sealed observation cut.
+
+    Only collection derives AUTO records. Manual evidence, forecasts, generic
+    rework on the same shift and labor overruns cannot excuse unrelated misses.
+    """
+    if run is None:
+        return ()
+    deadline = (goal.ot_window or goal.window).end
+    usable = {
+        r.feed
+        for r in run.receipts
+        if r.complete
+        and (not r.quarantined or r.feed == "lifecycle_events")
+        and r.status in ("ROWS", "CERTIFIED_EMPTY")
+        and r.covered_through_utc
+        and r.covered_through_utc >= deadline
+    }
+    if "lifecycle_events" not in usable:
+        return ()
+    missed = {u for u, f in _facts(goal, unit_facts).items() if f.status == "MISSED"}
+    # A rejected lifecycle row can mask a predecessor finish. It cannot
+    # invalidate an independent positive attendance or certification event.
+    clean = {r.feed for r in run.receipts if r.feed in usable and not r.quarantined}
+    required = {"CAPACITY_SHORTAGE": "attendance_evidence", "SKILL_SHORTAGE": "holding_evidence"}
+    links = set()
+    for c in effective_claims(claims, as_of=run.as_of):
+        prefix = _VERIFIABLE.get(c.cause)
+        if (
+            not prefix
+            or c.attribution != "AUTO"
+            or c.reported_by != "FOCUS_AUTO"
+            or c.goal_id != goal.id
+            or c.goal_team != goal.team
+            or c.status != ("PROPOSED" if c.cause == "SAME_TEAM_PREDECESSOR" else "SUBMITTED")
+            or not c.source_key
+            or not c.source_key.startswith("AUTO:")
+            or c.id != digest_id("CLM", (run.scope, c.source_key, c.source_revision))
+            or required.get(c.cause, "lifecycle_events") not in clean
+            or not any(ref.startswith(prefix) and len(ref) > len(prefix) for ref in c.evidence)
+        ):
+            continue
+        links.update((u, c.id) for u in c.units if u in missed)
+    return tuple(sorted(links))
+
+
+def _corrected_etracs(snapshot, current):
+    """Require a before/after reassignment, same aircraft, record and part."""
+    before, after = (s.sections.get("parts") for s in (snapshot, current))
+    if not before or not after or current.cutoff <= snapshot.cutoff:
+        return {}
+    prior = {(s.line, s.record_id): s for s in before.shortages}
+    corrected = {}
+    for row in after.shortages:
+        old = prior.get((row.line, row.record_id))
+        if (
+            old
+            and old.used_on_job
+            and row.used_on_job
+            and old.used_on_job != row.used_on_job
+            and row.item_number
+            and old.item_number == row.item_number
+            and row.release_id
+            and old.release_id == row.release_id
+        ):
+            # A shared root that was already constrained has no new obstruction.
+            corrected[row.release_id] = frozenset(row.scope_keys).difference(old.scope_keys)
+    return corrected
 
 
 def taxonomy_errors(policy: Policy) -> tuple[str, ...]:
@@ -312,6 +401,12 @@ def admit_claim(
         prior = next((c for c in claims if c.id == claim.supersedes and c.goal_id == goal.id), None)
         if prior is None or prior.id == claim.id or prior.reported_at > claim.reported_at:
             raise ValueError("SUPERSEDED_CLAIM_NOT_FOUND")
+        if (
+            automatic_relief_enabled(policy)
+            and prior.attribution == "AUTO"
+            and claim.attribution != "AUTO"
+        ):
+            raise ValueError("AUTOMATIC_CLAIM_IMMUTABLE")
         if any(c.supersedes == prior.id and c.id != claim.id for c in claims):
             raise ValueError("CLAIM_NOT_EFFECTIVE")
     facts = {} if claim.status == "WITHDRAWN" else _facts(goal, unit_facts)
@@ -564,6 +659,7 @@ class AttributionIndex:
     assigned: dict
     incoming: dict
     late_parts: dict
+    corrections: dict
     life: dict
     intervals: tuple
     actual_starts: dict
@@ -666,6 +762,7 @@ def attribution_index(
         assigned,
         incoming,
         late_parts,
+        _corrected_etracs(snapshot, current),
         life,
         intervals,
         actual_starts,
@@ -677,7 +774,7 @@ def attribution_index(
     )
 
 
-def _revisions(goal, claims, proposed, scope, as_of, enabled, known):
+def _revisions(goal, claims, proposed, scope, as_of, enabled, known, *, still_missed=None):
     """Diff against stored heads. Replays and manual supersessions stay untouched."""
     history = tuple(c for c in claims if c.goal_id == goal.id)
     live = {
@@ -699,6 +796,7 @@ def _revisions(goal, claims, proposed, scope, as_of, enabled, known):
             if (
                 previous
                 and set(units) <= set(previous.units)
+                and (still_missed is None or not (set(previous.units) - set(units)) & still_missed)
                 and status == previous.status
                 and origin == previous.origin_team
                 and refs == previous.evidence
@@ -811,7 +909,18 @@ def auto_attribute(
         targets.update(ids)
 
     if not missed:
-        return tuple(_revisions(goal, prior_claims, proposed, scope, as_of, enabled, known))
+        return tuple(
+            _revisions(
+                goal,
+                prior_claims,
+                proposed,
+                scope,
+                as_of,
+                enabled,
+                known,
+                still_missed=missed if automatic_relief_enabled(policy) else None,
+            )
+        )
 
     if index is None:
         index = attribution_index(
@@ -903,7 +1012,15 @@ def auto_attribute(
                 late_parts=late_parts,
             ):
                 if key in late_parts:
-                    propose("LATE_PART", key, (uid,), ("PART:" + key,))
+                    corrected = automatic_relief_enabled(
+                        policy
+                    ) and unit.job.id in index.corrections.get(key, ())
+                    # One record can also constrain a parent that was already in
+                    # scope. Never share the correction witness with that parent.
+                    refs = ("PART:" + key,)
+                    if corrected:
+                        refs += ("ETRAC_CORRECTION:" + key,)
+                    propose("LATE_PART", refs[-1] if corrected else key, (uid,), refs)
                     continue
                 teams = {p.pool.team for p in assigned.get(key, ())}
                 if len(teams) != 1:
@@ -960,4 +1077,15 @@ def auto_attribute(
         else:
             propose("REWORK_INJECTION", phase.job.id, affected, refs, status="PROPOSED")
 
-    return tuple(_revisions(goal, prior_claims, proposed, scope, as_of, enabled, known))
+    return tuple(
+        _revisions(
+            goal,
+            prior_claims,
+            proposed,
+            scope,
+            as_of,
+            enabled,
+            known,
+            still_missed=missed if automatic_relief_enabled(policy) else None,
+        )
+    )

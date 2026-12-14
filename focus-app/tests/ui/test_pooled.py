@@ -49,6 +49,7 @@ def test_pooled_score_matches_shift_and_rollup(page, pooled_host):
         headline = detail.locator("[data-metric=pooled-score]")
         expect(headline).to_contain_text(pooled["score"])
         expect(headline).not_to_contain_text("75.0")
+        expect(detail.locator(".shift-formula").first).to_contain_text("100 × O / B")
         metrics = detail.locator("[data-metric]").all_text_contents()
         with page.expect_response("**/api/v1/performance/rollup?*") as response:
             page.goto(pooled_host + layout + "#rollups?" + params)
@@ -57,12 +58,105 @@ def test_pooled_score_matches_shift_and_rollup(page, pooled_host):
         history = response.value.json()["data"]
         assert history["team_shifts"] == 2
         assert history["official"] == pooled
+        assert history["policy"]["charge_basis"] == "B"
+        expect(rollup.get_by_test_id("promise-coverage")).to_contain_text("unavailable")
         headline = rollup.get_by_test_id("period-result")
         expect(headline).to_contain_text(pooled["score"])
         expect(headline).not_to_contain_text("75.0")
+        expect(rollup).to_have_attribute("data-job-state", "ready")
         metrics.extend(rollup.locator("[data-metric]").all_text_contents())
         assert previous is None or metrics == previous
         previous = metrics
+
+
+def _open_period(page, url):
+    assert (
+        page.request.post(url + "/auth/demo-login", form={"persona": "manager"}, max_redirects=0).status
+        == 303
+    )
+    page.goto(url + "/dashboard#rollups?level=business_unit&period=shift&date=2026-10-26&shift=1")
+    return _loaded(page, "rollups")
+
+
+def test_summary_precedes_slow_jobs_and_keeps_filter_edits(page, pooled_host):
+    waiting = []
+    page.route("**/api/v1/performance/jobs?*", lambda route: waiting.append(route))
+    with page.expect_request("**/api/v1/performance/jobs?*"):
+        view = _open_period(page, pooled_host)
+    expect(view.locator(".period-value")).to_have_text("60.0")
+    expect(view).to_have_attribute("data-job-state", "loading")
+    expect(view.get_by_test_id("performance-jobs")).to_have_count(0)
+    view.get_by_label("Date", exact=True).fill("2026-10-29")
+    waiting.pop().continue_()
+    expect(view).to_have_attribute("data-job-state", "ready")
+    expect(view.get_by_test_id("performance-jobs")).to_be_visible()
+    expect(view.get_by_label("Date", exact=True)).to_have_value("2026-10-29")
+    expect(view.get_by_test_id("period-result")).to_contain_text("2026-10-26")
+
+
+def test_changed_period_cancels_old_job_page(page, pooled_host):
+    waiting = []
+    page.route("**/api/v1/performance/jobs?*", lambda route: waiting.append(route), times=1)
+    with page.expect_request("**/api/v1/performance/jobs?*"):
+        view = _open_period(page, pooled_host)
+    expect(view).to_have_attribute("data-job-state", "loading")
+    view.get_by_label("Shift", exact=True).select_option("2")
+    with page.expect_event("requestfailed", predicate=lambda req: req == waiting[0].request):
+        view.get_by_role("button", name="Apply").click()
+    expect(view.get_by_test_id("period-result")).to_contain_text("Shift 2")
+    expect(view.get_by_test_id("period-result")).to_contain_text("No score")
+    expect(view.get_by_test_id("performance-jobs")).to_be_visible()
+    expect(view.locator(".period-value, [role=alert]")).to_have_count(0)
+
+
+def test_job_failure_retains_summary_and_retries_just_details(page, pooled_host):
+    summaries = []
+    page.on("request", lambda req: summaries.append(req) if "/performance/rollup?" in req.url else None)
+    page.route(
+        "**/api/v1/performance/jobs?*",
+        lambda route: route.fulfill(
+            status=503, json={"error": {"code": "BUSY", "message": "Try again."}}
+        ),
+        times=1,
+    )
+    view = _open_period(page, pooled_host)
+    expect(view.get_by_role("alert")).to_contain_text("Job outcomes unavailable")
+    expect(view.locator(".period-value")).to_have_text("60.0")
+    view.get_by_role("button", name="Retry jobs").click()
+    expect(view.get_by_test_id("performance-jobs")).to_be_visible()
+    expect(view.get_by_role("alert")).to_have_count(0)
+    assert len(summaries) == 1
+
+
+def test_lost_access_while_loading_jobs_clears_the_entire_result(page, pooled_host):
+    page.route(
+        "**/api/v1/performance/jobs?*",
+        lambda route: route.fulfill(
+            status=403, json={"error": {"code": "FORBIDDEN", "message": "Access revoked."}}
+        ),
+    )
+    view = _open_period(page, pooled_host)
+    expect(view.get_by_role("alert")).to_contain_text("FORBIDDEN")
+    expect(view.locator("[data-metric], .period-value, table")).to_have_count(0)
+    expect(view.get_by_role("button", name="Retry jobs")).to_have_count(0)
+
+
+@pytest.mark.parametrize("change", ["revision_stamp", "team_shifts", "policy_id"])
+def test_changed_jobs_invalidate_the_summary(page, pooled_host, change):
+    def changed(route):
+        result = route.fetch().json()
+        if change == "policy_id":
+            result["policy_id"] = "changed"
+        else:
+            result["data"][change] = 3 if change == "team_shifts" else "changed"
+        route.fulfill(json=result)
+
+    page.route("**/api/v1/performance/jobs?*", changed)
+    view = _open_period(page, pooled_host)
+    expect(view).to_have_attribute("data-job-state", "stale")
+    expect(view).to_contain_text("CURSOR_STALE")
+    expect(view.get_by_role("button", name="Refresh")).to_be_visible()
+    expect(view.locator("[data-metric], .period-value, table")).to_have_count(0)
 
 
 def test_period_grade_keeps_approved_dates_and_unknown_coverage(page, svc):
@@ -114,7 +208,7 @@ def test_period_grade_keeps_approved_dates_and_unknown_coverage(page, svc):
 
 
 def _priority_case(svc):
-    """Persist a controlled A grade with an unexplained MUST miss and eligible extra work."""
+    """Persist a controlled grade with an unexplained MUST miss and eligible extra work."""
     from fractions import Fraction
 
     from focus.calendar import ShiftPolicy, build_shift
@@ -191,7 +285,11 @@ def _priority_case(svc):
         None,
         None,
         jobs,
-        loss_by_cause={"swap": watch},
+        loss_by_cause={
+            "swap": watch,
+            "executability": None,
+            "promises": diagnostics.promise_coverage(goal, {phases[0]}),
+        },
     )
     evidence = {
         "shift": row,
@@ -235,8 +333,12 @@ def test_review_unexplained_must_without_regrading(page, svc):
             selection = "level=team&node=PROD-A&period=custom&from=2026-10-26&to=2026-10-31&by=shift"
             page.goto(url + layout + "#rollups?" + selection)
             view = _loaded(page, "rollups")
-            expect(view.locator(".period-value")).to_have_text("90.0")
-            expect(view.locator(".period-grade")).to_have_text("Grade A")
+            expect(view.locator(".period-value")).to_have_text("80.0")
+            expect(view.locator(".period-grade")).to_have_text("Grade B")
+            counts = view.get_by_test_id("promise-coverage")
+            expect(counts).to_contain_text("1 of 2 promised jobs worked")
+            expect(counts).to_contain_text("50%")
+            expect(counts).to_contain_text("60% throughput / 40% adherence")
             review = view.get_by_test_id("priority-review")
             expect(review).to_contain_text("100 standard min")
             expect(review).to_contain_text("up to 100 min")
@@ -250,7 +352,7 @@ def test_review_unexplained_must_without_regrading(page, svc):
             )
             assert [j["soi"] for j in response.value.json()["data"]["jobs"]] == ["W-002"]
             expect(view.get_by_label("Job outcome", exact=True)).to_have_value("unexplained_must")
-            expect(view.locator(".period-value")).to_have_text("90.0")
+            expect(view.locator(".period-value")).to_have_text("80.0")
             expect(view.get_by_test_id("performance-jobs")).to_contain_text("W-002")
             expect(view.get_by_test_id("performance-jobs")).not_to_contain_text("W-003")
             expect(review).to_contain_text("Matching jobs")

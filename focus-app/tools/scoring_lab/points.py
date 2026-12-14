@@ -1,6 +1,7 @@
 """Illustrative team-shift comparisons. No history, publication, XP or policy writes.
 
-Render the current demonstration formula beside the unapproved SP-B3 example.
+Render the historical grading-demo-v1 control beside the unapproved SP-B3 example.
+These frozen cases include the former manual late-kit decision. V2 cannot grant it.
 Freeze the same four 100-standard-person-minute units before varying outcomes.
 An extra clock minute is deliberately never an input to either formula.
 """

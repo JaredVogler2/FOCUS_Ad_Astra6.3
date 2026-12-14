@@ -74,6 +74,7 @@ def simulate(
     max_moves=None,
     max_repairs=None,
     disruptions: dict[str, str] | None = None,
+    grading_policy_id: str | None = None,
 ):
     """One deterministic synthetic population, one private SQLite output."""
     traits = traits or {}
@@ -101,7 +102,10 @@ def simulate(
     assignments = {team: asdict(t) for team, t in traits.items()}
     with TemporaryDirectory() as tmp, closing(open_db(Path(db))) as con:
         root = Path(tmp)
-        cfg = load_settings({"FOCUS_RUNTIME_DIR": str(root), "FOCUS_ROLE": "app"})
+        settings = {"FOCUS_RUNTIME_DIR": str(root), "FOCUS_ROLE": "app"}
+        if grading_policy_id is not None:
+            settings["FOCUS_GRADING_POLICY_ID"] = grading_policy_id
+        cfg = load_settings(settings)
         services = build_services(
             cfg,
             repositories=RuntimeRepositories(FixtureStore(root / cfg.scenario_id)),
@@ -311,6 +315,11 @@ def main(argv=None):
     parser.add_argument("--seed", type=int, default=2601027)
     parser.add_argument("--fleet-seed", type=int)
     parser.add_argument("--planning", choices=("auto", "full", "repair"), default="auto")
+    parser.add_argument(
+        "--grading-policy-id",
+        choices=("grading-demo-v1", "grading-demo-v2"),
+        help="Set a synthetic grading bundle before the run. Use v1 for historical lab replays.",
+    )
     parser.add_argument("--purposes", default="EXECUTABLE,FORECAST")
     parser.add_argument("--max-moves", type=int)
     parser.add_argument("--max-repairs", type=int)
@@ -366,6 +375,7 @@ def main(argv=None):
         fleet=fleet,
         seed=args.seed,
         planning=args.planning,
+        grading_policy_id=args.grading_policy_id,
         purposes=tuple(args.purposes.split(",")),
         max_moves=args.max_moves,
         max_repairs=args.max_repairs,

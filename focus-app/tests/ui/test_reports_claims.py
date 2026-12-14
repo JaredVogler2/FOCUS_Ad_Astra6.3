@@ -1,4 +1,4 @@
-"""Real scoped report → worker → refreshed view and independent claim review."""
+"""Scoped report through worker and refreshed views under both grading policies."""
 
 from dataclasses import replace
 from datetime import UTC, datetime
@@ -13,10 +13,18 @@ from focus.performance.collection import collect_observations
 from focus.web.app import create_app
 from focus.web.read_model_guard import bind_plan
 from focus.web.security import DEMO_PERSONAS, RequestContext
-from tests.integration.test_api_commands import _as, _drain, _metadata, published, site
+from tests.integration.test_api_commands import (
+    _as,
+    _drain,
+    _metadata,
+    manual_published,
+    manual_web,
+    published,
+    site,
+)
 from tests.ui.test_shell import _loaded, _login, _reply, _serve, address, browser, page
 
-__all__ = ("address", "browser", "page", "published", "site")
+__all__ = ("address", "browser", "manual_published", "manual_web", "page", "published", "site")
 
 
 def _submit(page, endpoint, caption, web):
@@ -102,31 +110,37 @@ def test_mechanic_view(page, mechanic):
 
 
 @pytest.fixture
-def claims_site(site):
+def claims_site(request):
+    site = request.getfixturevalue(getattr(request, "param", "site"))
     for url in _serve(create_app(services=site)):
         yield url, site, _metadata(site)
 
 
-def _claim(page, web, c, *, late_part=False):
+def _claim(page, web, c, *, late_part=False, manual=True):
     claims = page.get_by_test_id("claims")
-    claims.get_by_role("button", name="New claim").click()
+    claims.get_by_role("button", name="New claim" if manual else "New report").click()
     form = claims.get_by_test_id("disruption-claims")
     form.get_by_label("Affected work").select_option(c.unit)
     cause = form.get_by_label("Disruption cause")
     cause.select_option("SAME_TEAM_PREDECESSOR")
     expect(form.get_by_label("Predecessor job ID")).to_be_visible()
     cause.select_option("DURATION_OVERRUN")
-    notes = form.get_by_label("Claim notes")
+    notes = form.get_by_label("Claim notes" if manual else "Report notes")
+    submit = "Submit claim" if manual else "Submit report"
     notes.fill("Short")
-    form.get_by_role("button", name="Submit claim").click()
+    form.get_by_role("button", name=submit).click()
     expect(notes).to_be_focused()
     if late_part:
         cause.select_option("LATE_PART")
+        if not manual:
+            expect(form).to_contain_text("verified correction of an eTRAC hold on the wrong job")
         notes.fill("")
         form.get_by_label("Evidence ID").fill("b" * 64)
     else:
+        if not manual:
+            expect(form).to_contain_text("Industrial Engineering")
         notes.fill("A second fit check took longer than expected.")
-    payload, receipt = _submit(page, "disruption-claims", "Submit claim", web)
+    payload, receipt = _submit(page, "disruption-claims", submit, web)
     assert payload["goal_id"] == c.goal and payload["unit_ids"] == [c.unit]
     assert "predecessor_job_id" not in payload
     if late_part:
@@ -137,6 +151,40 @@ def _claim(page, web, c, *, late_part=False):
     return receipt["claim_id"]
 
 
+def test_disruption_reports_have_no_review_actions_with_automatic_relief(page, claims_site):
+    address, web, c = claims_site
+    _login(page, address)
+    page.goto(address + "/dashboard#performance?team=" + c.team + "&shift_id=" + c.shift)
+    claims = _loaded(page, "performance").get_by_test_id("claims")
+    expect(claims).to_contain_text("Only verified evidence can excuse missed work automatically.")
+    duration = _claim(page, web, c, manual=False)
+    _claim(page, web, c, manual=False, late_part=True)
+    expect(claims).to_contain_text("Your report")
+    expect(claims).not_to_contain_text("independent review")
+    expect(claims).not_to_contain_text("Nominally excusable")
+    login = page.request.post(
+        address + "/auth/demo-login", form={"persona": "excusal"}, max_redirects=0
+    )
+    assert login.status == 303
+    page.reload()
+    expect(claims.locator(f'tr[data-claim-id="{duration}"]')).to_contain_text("Reported manually")
+    expect(claims.get_by_role("button", name="Review", exact=True)).to_have_count(0)
+    expect(claims.get_by_test_id("excusal-decisions-list")).to_have_count(0)
+    expect(claims).not_to_contain_text("Review status")
+
+
+def test_imported_claims_and_detections_show_sources_without_approval(page, dashboard_demo):
+    _login(page, dashboard_demo)
+    page.goto(dashboard_demo + "/dashboard#performance?team=PROD-A&shift_id=DEMO:2026-10-26:S1")
+    panel = _loaded(page, "performance").get_by_test_id("claims")
+    rows = panel.get_by_test_id("disruption-claims-list").locator("tbody tr")
+    expect(rows.filter(has_text="Skill shortage")).to_contain_text(["Detected automatically"])
+    expect(rows.filter(has_text="Late part")).to_contain_text(["Reported manually"])
+    expect(panel.get_by_test_id("excusal-decisions-list")).to_have_count(0)
+    expect(panel).not_to_contain_text("Nominally excusable")
+
+
+@pytest.mark.parametrize("claims_site", ["manual_web"], indirect=True)
 def test_claim_then_review_workflow(page, claims_site):
     address, web, c = claims_site
     path = "/dashboard/classic#performance?team=" + c.team + "&shift_id=" + c.shift

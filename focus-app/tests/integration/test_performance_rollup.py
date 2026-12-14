@@ -232,7 +232,7 @@ def test_every_level_and_period_equals_the_pooled_canonical_evaluation(svc):
                 spread = result["spread"]
                 assert spread["range"] == spread["highest"] - spread["lowest"]
                 assert spread["at_or_above_target"] == 1
-                assert result["official"]["score"] == (60 if period == "shift" else Decimal("63.2"))
+                assert result["official"]["score"] == (60 if period == "shift" else Decimal("62.4"))
             if level == "business_unit":
                 assert result["children"][0]["official"] == result["official"]
 

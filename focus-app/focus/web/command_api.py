@@ -18,7 +18,7 @@ from focus.data.sourcetime import parse_datetime
 from focus.data.sql import SqlError
 from focus.ids import digest_id
 from focus.performance.commands import _body as check_evaluator_body
-from focus.performance.disruption import check_claim_support
+from focus.performance.disruption import automatic_relief_enabled, check_claim_support
 from focus.performance.lifecycle import GoalRegistry, PlanHistory, ShiftKey
 from focus.publication.serializer import obligation_dates
 from focus.runtime import RepositoryUnavailable
@@ -38,12 +38,13 @@ def _check(ok, reason, status=422):
             "PLAN_NOT_OF_RECORD": "Use the plan frozen for this shift.",
             "SHIFT_NOT_STARTED": "Emergency additions open at shift start.",
             "SHIFT_ENDED": "The shift has already ended.",
-            "PREDECESSOR_REQUIRED": "Choose the unfinished predecessor on this aircraft.",
-            "PREDECESSOR_NOT_ON_AIRCRAFT": "The predecessor must be a different job on this aircraft.",
+            "PREDECESSOR_REQUIRED": "Choose a predecessor job on this aircraft.",
+            "PREDECESSOR_NOT_ON_AIRCRAFT": "Use a different job on this aircraft. For duplicate numbers, use the full job ID.",
             "ITEM_REQUIRED": "Enter the missing or late item's reference.",
             "NOTES_REQUIRED": "Explain why the planned work was missed.",
             "EVIDENCE_REQUIRED": "Attach evidence for this claim.",
             "SELF_REVIEW": "An independent reviewer must decide this claim.",
+            "MANUAL_REVIEW_DISABLED": "Only verified evidence can excuse work automatically.",
             "UNSUPPORTED_CHANGE": "Check the types and values of the scenario changes.",
             "MIXED_TEAM_SHIFT": "Choose actions for one team and one shift.",
         }.get(reason, "Resource not found." if status == 404 else "The request could not be accepted.")
@@ -268,6 +269,10 @@ def _job(ctx, repo, body):
         binding = _latest(ctx, repo, binding)
         line = repo.job_line(binding, job_id, phase_id)
     _check(line is not None, "JOB_NOT_FOUND", 404)
+    if reporting and "predecessor_soi" in body:
+        resolved = repo.predecessor_by_soi(binding, line, body["predecessor_soi"])
+        _check(resolved and resolved != job_id, "PREDECESSOR_NOT_ON_AIRCRAFT")
+        return {"resolved_predecessor_job_id": resolved}
     if pred := body.get("predecessor_job_id"):
         _check(
             pred != job_id and repo.predecessor_on_line(binding, pred, line),
@@ -307,6 +312,11 @@ def _validate(ctx, op, body, kind, role):
         except WorkerError as exc:
             raise ApiError(exc.code, "Check the report details.", exc.http_status) from None
     if kind == "excusal_decision":
+        _check(
+            not automatic_relief_enabled(ctx.services.policies.grading),
+            "MANUAL_REVIEW_DISABLED",
+            403,
+        )
         _check(
             reviewer_authorized(ctx.identity, ctx.settings, ctx.services.policies.grading),
             "AUTHORITY_NOT_REVIEWER",
@@ -350,12 +360,15 @@ def _replay(ctx, op, body, kind):
         return None
     server = command_authority(ctx.identity, kind)
     extra = {}
-    if kind == "explanation":
+    if kind == "explanation" or (kind == "reported_observation" and "predecessor_soi" in body):
         try:
             saved = strict_loads(existing.request_payload)["_server"]
-            extra = {
-                key: saved[key] for key in ("team", "shift_id", "privacy_scope", "economics_visible")
-            }
+            keys = (
+                ("team", "shift_id", "privacy_scope", "economics_visible")
+                if kind == "explanation"
+                else ("resolved_predecessor_job_id",)
+            )
+            extra = {key: saved[key] for key in keys}
         except (ValueError, KeyError, TypeError):
             raise ApiError("IDEMPOTENCY_CONFLICT", "Choose a new request key.", 409) from None
         server.update(extra)

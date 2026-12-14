@@ -7,13 +7,12 @@ from fractions import Fraction as F
 from focus.performance import score as canonical
 from tools.scoring_lab.candidates import SC0, candidate, score
 from tools.scoring_lab.components import extended, pool
-from tools.scoring_lab.facts import grading, read_sim
+from tools.scoring_lab.facts import read_sim, simulation_policy
 
 
 def simulation_report(path, *, lead=20, key=None, blind=False):
     from tools.calibrate_scores import WS, _bands, blinded_sample, spread
 
-    policy = grading()
     weekly = defaultdict(list)
     shifts = defaultdict(list)
     scores = []
@@ -22,11 +21,12 @@ def simulation_report(path, *, lead=20, key=None, blind=False):
     swap = must = done_before = obligation = credited = expected = F()
     stale = known = 0
     rows = 0
-    for row in read_sim(path):
+    for row in read_sim(path, calibration=True):
         rows += 1
         if row.planned_cut_lead != lead:
             raise ValueError("CUT_LEAD_MISMATCH")
-        c = extended(row)
+        policy = simulation_policy(row.policy_sha)
+        c = extended(row, policy)
         weekly[row.team, row.production_day - timedelta(days=row.production_day.weekday())].append(c)
         shifts[str(row.shift_number)].append(c)
         statuses[row.stored_status] += 1
@@ -53,6 +53,8 @@ def simulation_report(path, *, lead=20, key=None, blind=False):
         return blinded_sample(weeks, key, policy)
     return {
         "synthetic": True,
+        "grading_policy_id": policy.policy_id,
+        "grading_policy_sha": policy.semantic_sha,
         "analysis": "Simulation sensitivity only. Choosing bands requires a blinded pilot.",
         "cut_lead_minutes": lead,
         "team_shifts": rows,

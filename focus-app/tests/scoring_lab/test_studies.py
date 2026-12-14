@@ -8,7 +8,7 @@ import pytest
 
 from focus.sim.db import SCHEMA_VERSION, open_db
 from focus.sim.traits import FloorSpec, mixed_assignment, stream, trait_by_name
-from tests.simulation_fixtures import simulation_pair  # noqa: F401
+from tests.simulation_fixtures import simulate_pair, simulation_pair  # noqa: F401
 from tools import calibrate_scores
 from tools.scoring_lab.__main__ import main
 from tools.scoring_lab.archetypes import CAUSES, assignments
@@ -25,8 +25,9 @@ from tools.scoring_lab.stats import bootstrap, holm, paired, sample_size
 def _synthetic_db(path):
     with closing(open_db(path)) as con:
         con.execute(
-            "insert into sim_run(run_id,schema_version,status,synthetic,scope) values('run',?,'COMPLETE',1,'scope')",
-            (SCHEMA_VERSION,),
+            "insert into sim_run(run_id,schema_version,status,synthetic,scope,policy_sha) "
+            "values('run',?,'COMPLETE',1,'scope',?)",
+            (SCHEMA_VERSION, grading().semantic_sha),
         )
         con.execute("""insert into sim_shift(shift_id,production_day,shift_number,cutoff,start) values(
             'shift','2026-10-26',1,'2026-10-26T09:40:00Z','2026-10-26T10:00:00Z')""")
@@ -58,10 +59,64 @@ def _synthetic_db(path):
         con.commit()
 
 
-def test_simulation_deterministic(simulation_pair):  # noqa: F811
-    first, second = simulation_pair
+def test_cli_freezes_selected_grading_before_scheduling(monkeypatch, tmp_path):
+    from focus.sim import runner
+
+    selected = []
+
+    def capture(db, **kwargs):
+        selected.append(kwargs["grading_policy_id"])
+        return {"repeatable": True}
+
+    monkeypatch.setattr(runner, "simulate", capture)
+    db = ["--db", str(tmp_path / "study.db")]
+    runner.main(db)
+    runner.main([*db, "--grading-policy-id", "grading-demo-v1"])
+    assert selected == [None, "grading-demo-v1"]
+    with pytest.raises(SystemExit):
+        runner.main([*db, "--grading-policy-id", "unknown"])
+    assert len(selected) == 2
+
+
+def test_simulation_deterministic(tmp_path):
+    first, second = simulate_pair(tmp_path, grading_policy_id=grading().policy_key)
     assert facts_sha(first) == facts_sha(second)
     assert len(list(read_sim(first))) == 42
+
+
+def test_current_simulation_calibrates_separately(simulation_pair, tmp_path):  # noqa: F811
+    from focus.config import load_settings
+    from focus.policy import load_policy_set
+
+    with pytest.raises(ValueError, match="MIXED_POLICY"):
+        facts_sha(simulation_pair[0])
+    assert calibrate_scores.main(["sim", str(simulation_pair[0]), "--out", str(tmp_path)]) == 0
+    data = json.loads((tmp_path / "calibration.json").read_bytes())
+    current = load_policy_set(load_settings({})).grading
+    assert data["grading_policy_id"] == current.policy_id
+    assert data["grading_policy_sha"] == current.semantic_sha != grading().semantic_sha
+    assert data["team_shifts"] == 42
+
+
+@pytest.mark.parametrize(
+    "statement",
+    (
+        "UPDATE sim_run SET policy_sha='wrong'",
+        "UPDATE perf_team_shift SET policy_sha='wrong'",
+        "INSERT INTO plan_goal(goal_id,grading_policy_id) VALUES ('goal','wrong')",
+    ),
+)
+def test_rejects_mixed_physical_policy_bindings(tmp_path, statement):
+    import sqlite3
+
+    db = tmp_path / "mixed.db"
+    _synthetic_db(db)
+    with closing(sqlite3.connect(db)) as con:
+        assert con.execute(statement).rowcount
+        con.commit()
+    for calibration in (True, False):
+        with pytest.raises(ValueError, match="MIXED_POLICY"):
+            list(read_sim(db, calibration=calibration))
 
 
 def test_fixture_reader_calibration_is_exact_and_read_only(tmp_path):
@@ -76,6 +131,7 @@ def test_fixture_reader_calibration_is_exact_and_read_only(tmp_path):
     out = tmp_path / "calibration"
     assert calibrate_scores.main(["sim", str(a), "--out", str(out), "--lead", "20"]) == 0
     data = json.loads((out / "calibration.json").read_bytes())
+    assert data["grading_policy_id"] == grading().policy_id
     assert data["team_shifts"] == 1 and data["synthetic"]
     assert len(data["weight_grid"]) == 6 and data["by_shift_number"]["1"]["value"] == "75.0"
     assert before == a.read_bytes()

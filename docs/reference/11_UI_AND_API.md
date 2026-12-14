@@ -129,14 +129,16 @@ leaks settings values beyond the public view.
 | `team_lead` | Team views for scoped teams; emergency-addition and claim commands; reported observations. |
 | `mechanic` | Own person's My Day / Mechanic view; reported observations for own work. |
 | `IE` | Standards, requirements, inference review; IE review command. |
+| `ME` | Manufacturing engineering support inbox across teams. |
+| `fulfillment` | Fulfillment support inbox across teams. |
 | `supply_chain` | Shortage and part views fleet-wide. |
 | `QA` | Quality holds and inspector competition fleet-wide. |
-| `excusal_decider` | Review claims (never own claims). |
+| `excusal_decider` | Historical grading v1 only. Review other people's claims. Under v2 this grant cannot issue decisions. |
 | `scenario_planner` | Run scenarios; see economics. |
 | `manager` | Fleet-wide views including economics; schedule-run command; cancel any run. |
 | `source_worker`, `signer`, `installer` | Operator identities (pipeline status, runs); the web never performs their actions. |
 
-**Broad grants** (`manager`, `IE`, `supply_chain`, `QA`, `excusal_decider`, `scenario_planner`, `source_worker`,
+**Broad grants** (`manager`, `IE`, `ME`, `fulfillment`, `supply_chain`, `QA`, `excusal_decider`, `scenario_planner`, `source_worker`,
 `signer`, `installer`) scope to all teams. Otherwise scope is `scopes[subject]` or `scopes[bare user]`:
 `{"teams": [...] | "*", "person": "<native id>"}` (`person` only for mechanic/team_lead). With no scope the caller sees
 aggregates only (`AGGREGATES_ONLY`). Economics (cost columns, terms, rates) requires `manager` or `scenario_planner`;
@@ -160,6 +162,8 @@ otherwise cost fields are `null` with reason `ECONOMICS_RESTRICTED`, never zero.
 | `lead-prod-b` | reader, team_lead | PROD-B |
 | `mechanic-a05` | reader, mechanic | PROD-A, person `DEMO-A1-05` |
 | `ie` | reader, IE | all |
+| `me` | reader, ME | all |
+| `fulfillment` | reader, fulfillment | all |
 | `supply` | reader, supply_chain | all |
 | `quality` | reader, QA | all |
 | `excusal` | reader, excusal_decider, manager | all |
@@ -262,11 +266,11 @@ no longer matches the current revision stamp is 409 `CURSOR_STALE`.
 
 ### 5.4 Revision stamp and caching
 
-`revision_stamp(scope_key)` = (SourceHead.Version, PlanHead EXECUTABLE Version, PlanHead FORECAST Version,
-ObservationHead.Version, max EvaluationHead.Version for the scope, PolicyId) — one indexed query. Projection caches
-are keyed by (operation, subject scope key, normalized filters, revision stamp) and hold only results of read models
-(bounded LRU, policy `api.cache_entries` = 256). A changed head changes the stamp, so no cache is ever invalidated by
-time. Cache entries never cross subjects with different scopes.
+The SQL revision stamp includes source, executable plan, forecast plan and observation head versions, the sum of evaluation head versions for that scope and the planning policy ID. The sum advances even when a corrected shift is below the highest version in the group. Dated performance reads additionally bind the grading policy, amendment evidence and clock minute for deadlines. An undated period never reuses a cached response.
+
+Application caches use a bounded LRU with a 16 MiB serialized key and response budget per worker. Cache keys include subject, permission scope, grants, operation, filters and revision. Identical simultaneous requests for a dated summary or job page within that worker can wait up to five seconds for one result. A waiter checks freshness again and rejects a changed revision. Errors never enter the cache. Live dispatch remains uncached.
+
+Performance Over Time presents the summary before loading its first 50 job groups. Mismatched policy, team-shift count or revision invalidates the view. A transient job lookup failure permits independent retry. For all outcomes SQL ranks complete groups and returns selected units plus full-period totals with unknown amounts preserved. Filtered reads still use the scoped streaming fold. No period request loads a planning artifact or invokes the scheduler.
 
 ## 6. Commands
 
@@ -285,9 +289,9 @@ above the configured maximum is 422 `INVALID_BODY` naming the maximum (the first
 | POST | `/scenarios` | `create_scenario` | scenario_planner, manager | source_run_id\*, changes\* (1–20 typed items), budget_seconds\* (1–600), idempotency_key\* | `scenario` / app | Changes per `29` and `focus/analytics/scenarios.py`; unknown type → 422 `UNSUPPORTED_CHANGE`; result purpose SCENARIO, never publishable. |
 | POST | `/amendments` | `create_amendment` | team_lead, manager | plan_id\*, expected_version\*, change\* `{kind: ADD_EMERGENCY_WORK, team, shift_id, phase_id}`, reason\*, idempotency_key\* | `amendment` / evaluator | Team in scope first; goal of record must exist (404 `GOAL_NOT_FOUND`); expected_version = goal's amendment count (409 `STALE_VERSION`); refused outside the shift (`SHIFT_NOT_STARTED`, `SHIFT_ENDED`) and for a plan that is not the shift's plan of record (`PLAN_NOT_OF_RECORD`). |
 | POST | `/disruption-claims` | `create_disruption_claim` | team_lead, manager | goal_id\*, unit_ids\* (1–200 unique), cause\* (8 codes), evidence_ids\* (≤ 50), notes\* (≤ 2,000), origin_team, executing_team, supersedes, idempotency_key\* | `disruption_claim` / evaluator | Notes ≥ 10 characters for SAME_TEAM_PREDECESSOR and DURATION_OVERRUN. A claim is evidence, never relief. |
-| POST | `/excusal-decisions` | `create_excusal_decision` | excusal_decider | claim_ids\*, decision\* (APPROVED/REJECTED/PENDING), unit_ids\*, notes\*, expected_version\*, review_track (STANDARD/PLAN_CHURN), supersedes, idempotency_key\* | `excusal_decision` / evaluator | Claims must exist and share one goal (404 `CLAIM_NOT_FOUND`); deciding one's own claim → 403 `SELF_REVIEW`; expected_version = goal's decision count; server stores `authority_role`. |
+| POST | `/excusal-decisions` | `create_excusal_decision` | excusal_decider | claim_ids\*, decision\* (APPROVED/REJECTED/PENDING), unit_ids\*, notes\*, expected_version\*, review_track (STANDARD/PLAN_CHURN), supersedes, idempotency_key\* | `excusal_decision` / evaluator | Grading v2 rejects all manual decisions with HTTP 403 `MANUAL_REVIEW_DISABLED`. The worker also rejects previously queued decisions. V1 requires claims on one goal (404 `CLAIM_NOT_FOUND`), independent review (403 `SELF_REVIEW`) and the current decision count as expected_version. |
 | POST | `/ie-reviews` | `create_ie_review` | IE | job_id\*, standard_revision\* (≤ 160), proposal_kind\* (DURATION/CREW_DEMAND/CERT_REQUIREMENT/PRECEDENCE/DATA_DEFECT), proposed_correction\* (≤ 2,000), reason\* (≤ 2,000), idempotency_key\* | `ie_review` / evaluator | Never rewrites an issued goal (`AffectsIssuedGoals` = 0). |
-| POST | `/reported-observations` | `create_reported_observation` | mechanic, team_lead | job_id\*, phase_id, kind\* (COMPLETED), effective_at\*, notes\* (≤ 400), idempotency_key\* | `reported_observation` / evaluator | Recorded as an `Origin = REPORTED` event; **never earns credit**; job in scope (404 `JOB_NOT_FOUND`). |
+| POST | `/reported-observations` | `create_reported_observation` | mechanic, team_lead | job_id\*, phase_id, kind\* (COMPLETED/BLOCKED), effective_at\*, notes\* (≤ 400), idempotency_key\*, reason, predecessor_job_id, predecessor_soi, item_ref | `reported_observation` / evaluator | Job in scope (404 `JOB_NOT_FOUND`). Mechanics can report only assigned work. Both kinds remain unverified and grant no credit or relief. See §12.3 for blocker fields and routing. |
 | POST | `/explanations` | `create_explanation` | all readers | plan_id\*, candidate_ids\* (≤ 20), locale (en-US), idempotency_key\* | `explanation` / app | Plan must be the current EXECUTABLE head (409 `PLAN_NOT_CURRENT`); candidates in scope (404 `CANDIDATE_NOT_FOUND`); one team-shift (422 `MIXED_TEAM_SHIFT`). **The web only enqueues**; the worker builds fact rows (prompt 29). |
 | POST | `/dispatch-checks` | `create_dispatch_check` | team_lead, manager | plan_id\*, assignment_ids\* (1–50), idempotency_key\* | `dispatch_check` / app | Rechecks current facts for the listed actions and writes `focus.DispatchCheck` (+ `RepairRequest` when blocked). |
 | POST | `/runs/{run_id}/cancel` | `cancel_run` | requester or manager | reason (≤ 200) | — | Queued → cancelled; running → durable cancel request (`CancelRequestedAtUtc`); finished → 409 `RUN_NOT_CANCELLABLE`. Returns 200. |
@@ -329,15 +333,23 @@ parameters unless shown in the path; every list operation pages (§5.3). "Read m
 | `/standards` | `get_standards` | line, limit, cursor | durations, requirements, inference, review_queue (weak durations, unknown requirements, team ties, data gaps), lines | S05 durations, S06 requirements/team inference, IEReview, ReadinessGap |
 | `/ie-reviews` | `list_ie_reviews` (IE, manager, team_lead) | — | reviews | IEReview |
 
-### 7.4 Operate: team lead, shift book, my day, gantt, turnover
+### 7.4 Operate, shift handoffs and support requests
 
 | Path | Operation | Params | `data` keys | Read models |
 | --- | --- | --- | --- | --- |
+| `/support-inbox` | `get_support_inbox` (IE, ME, QA, fulfillment, supply_chain) | date, shift, line, cursor, limit | date, shift, line, reports, report_total, overruns | TeamShiftPerformance, Evaluation, Event, vCurrentEvaluation |
 | `/team-lead` | `get_team_lead` | team, date, shift (1–3; defaults: only scoped team, current shift) | team, date, shift, shift_id, assessed_at (latest DispatchCheck), actions[{assignment_id, rank, job, phase_kind, line, start, end, crew[{person_id, role}], dispatchable, reasons[], checked_at, commitment_outcome, criticality}], counts{actions, dispatchable, blocked}, goal{goal_id, b0, units, versions{amendments}}, proposals[{job, phase, feasible, reasons}], proposal_reasons, commitment_outcomes | PlanAssignment, PlanCrewMember, DispatchCheck, CommitmentResult, FrozenGoal, GoalUnit, GoalAmendment, AdditionProposal |
 | `/shiftbook` | `get_shiftbook` | team, date, shift | team, date, shift, shift_id, assignments (chronological, full crews), goal{b0, units, versions}, evaluation (current canonical), crew_count | PlanAssignment, PlanCrewMember, FrozenGoal, GoalUnit, vCurrentEvaluation |
 | `/myday` | `get_myday` | person, date | person, teams, date, duties[{seq, kind, start, end, line, from_line, to_line, assignment, crewmates, regular_minutes, ot_minutes, readiness}], carry_in, totals_minutes{work, travel, wait, tool, other, ot}, current_duty_id, first_arrival, last_release, certifications[{cert_code, valid_from, valid_to, status}] | PlanDuty, PlanAssignment, PlanCrewMember, DispatchCheck, S06 holdings |
 | `/gantt` | `get_gantt` | date, team, purpose (EXECUTABLE default) | date, team, purpose, shifts[{shift_id, start, end, protected[]}], people[{person_id, rows[{kind, start, end, line, phase_kind, ot}]}] | PlanDuty, PlanAssignment |
-| `/turnover` | `get_turnover` | team, date, shift | team, shift_id, next_shift_id, goal_id, evaluation, open_units, pending_claims, next_shift_actions, open_quality_holds, carry_in_next_shift | GoalUnit, vCurrentEvaluation, DisruptionClaim, PlanAssignment (next plan), PlanDuty (CARRY_IN) |
+| `/turnover` | `get_turnover` | team, date, shift | team, shift_id, next_shift_id, goal_id, evaluation, open_units, automatic_relief, disruption_reports (current reports and detections under v2), pending_claims (v1 only, empty under v2), next_shift_actions, open_quality_holds, carry_in_next_shift | GoalUnit, vCurrentEvaluation, DisruptionClaim, PlanAssignment (next plan), PlanDuty (CARRY_IN) |
+
+The support inbox defaults to the current production date or the local date outside an active shift.
+It includes all three shifts and all aircraft in scope unless filtered. Reports use the server-recorded
+shift and appear newest first. Each caller sees only reports routed to their support grants. Report totals
+are null if the report history is unavailable. Fulfillment also receives LSCC routes. Only IE can
+see elapsed and labor overruns, limited to the top 50 with coverage and omission counts. Other roles
+receive `null` for `overruns`.
 
 ### 7.5 Plan: workforce, capacity, budget, supply, quality, commitments, economics, scenarios
 
@@ -361,7 +373,7 @@ parameters unless shown in the path; every list operation pages (§5.3). "Read m
 | `/performance/history` | `get_performance_history` | team | series[{shift_id, score, status, revision}] | TeamShiftPerformance, Evaluation (header) |
 | `/performance/rollup` | `get_performance_rollup` | level (team/superintendent/business_unit, default business_unit), node, period (shift/day/week/rolling30/month/quarter/year/custom, default day), date, shift, by (none/shift/day/week/month/quarter), target (0–100, default 80), from, to (custom ≤ 400 days) | level, node, choices, team_shifts, unscored, official{status, score, grade, components}, partial{score, scored, missing} (labeled, never official), children[], series[], spread{teams, at_or_above_target, lowest, highest, range, grades}, diagnostics{swap, executability} (pooled by sums, `15` §5.2–§5.3; never ranked), attribution_notes, period{start, end, kind} | TeamShiftPerformance (pooled in Python), JobOutcome |
 | `/performance/jobs` | `get_performance_jobs` | level, node, period, date, shift, group (job/job_aircraft), outcome (all/done/missed/excused/open/unplanned/out_of_sequence/no_plan), limit (default 50), from, to | jobs[{soi, description, line?, planned_minutes, done, missed, excused, unplanned, out_of_sequence, causes{}}], team_shifts, totals | JobOutcome, JobName |
-| `/disruption-claims` | `list_disruption_claims` | shift_id, team | goals[{goal_id, claims[], decisions[], decision_version}], known_at | DisruptionClaim, ClaimUnit, ExcusalDecision, DecisionUnit, FrozenGoal |
+| `/disruption-claims` | `list_disruption_claims` | shift_id, team, include_units | automatic_relief, goals[{goal_id, claims[], decisions[], decision_version, of_record?, units?}], known_at | DisruptionClaim, ClaimUnit, ExcusalDecision, DecisionUnit, FrozenGoal |
 | `/recognition` | `get_recognition` | team | events[{type, team, value, units, created_at, revision}] | RecognitionEvent |
 | `/progression` | `get_progression` | team | teams[{team, xp, level, next_threshold, badges}], inflation{awards_per_team_week} | vTeamXp, BadgeAward, RecognitionEvent |
 | `/arena` | `get_arena` | period (week default) | standings[{team, pooled score, status, team_shifts}] (pooled exactly), recent_events | TeamShiftPerformance, RecognitionEvent, BadgeAward |
@@ -481,15 +493,16 @@ fixed bottom-right `nav.layout-chooser` with buttons "New iOS Design" (→ `/das
 `workspace.html` = header partial (brand, "Source <run> · Plan <id> · as of <time> · <scope>", user chip, sign in/out,
 layout switch) + `.shell` (side nav grouped Operate / Plan / Perform / Improve / Supplementary / Gridiron + content:
 view selector + view host) + bottom nav. `static/js/workspace.js` loads `/api/v1/context` first (CSRF, header meta);
-unauthenticated → blocked card "Sign in to see your scoped views." Hash routing `#<view-id>?params` (default
-`team-lead`; unknown → `team-lead`; `#more` lists every view). Each render goes into a detached container and only the
+unauthenticated → blocked card "Sign in to see your scoped views." Hash routing `#<view-id>?params` opens `team-lead`
+by default. ME and fulfillment open `inbox` by default. Unknown views fall back to `team-lead`. The
+`#more` list includes the inbox only for identities with a support inbox grant. Each render goes into a detached container and only the
 latest render token is swapped in; `aria-current="page"` on the nav link; chip `aria-selected`; the first `h1` receives
 focus. Commands poll `GET /api/v1/runs/{id}` every 800 ms for up to 120 s and say "queued — not a result yet" meanwhile.
 
 ### 11.3 View count (reconciled)
 
 The first build's coverage report said 22 views; its code registered 23 (17 operational + 6 supplementary; the report
-predated `rollups`). The rebuild registers **24 FOCUS views — 17 operational + 7 supplementary** (adds `objective`) —
+predated `rollups`). The rebuild registers **25 FOCUS views, 17 operational and 8 supplementary** (including the restricted `inbox`)
 plus the Gridiron views registered by prompt 28 (ids prefixed `gridiron-`, defined in `12_GRIDIRON.md`). The UI test
 matrix covers every registered view × 2 layouts × 4 widths.
 
@@ -499,7 +512,7 @@ matrix covers every registered view × 2 layouts × 4 widths.
 | Plan | `management`, `staffing`, `scenario`, `project`, `budget`, `commitments`, `economics`, `capacity` |
 | Perform | `performance` |
 | Improve | `ie`, `development` |
-| Supplementary | `quality`, `twin`, `arena`, `turnover`, `history`, `rollups`, `objective` |
+| Supplementary | `inbox`, `quality`, `twin`, `arena`, `turnover`, `history`, `rollups`, `objective` |
 | Gridiron | defined in `12_GRIDIRON.md` |
 
 ## 12. The 17 operational views
@@ -537,10 +550,35 @@ decorative zero.
 
 ### 12.3 Mechanic (`mechanic`) — Operate
 - **Audience:** mechanics (own person only). **Reads:** `/myday`. **Commands:** `POST /reported-observations`.
-- **Widgets:** the My Day content for the signed-in person plus "Report a completion" (job, phase, time, notes) with the
+- **Widgets:** the My Day content for the signed-in person plus "Report a completion or blocker" (job, phase, time, notes) with the
   sentence "A report is recorded as a claim. It never earns credit."; certification readiness (valid / expiring within
   30 days / expired) for the person's upcoming duties.
 - **States:** blocked `PERSON_REQUIRED` when the identity maps to no person.
+
+All reports require nonblank notes. With `kind=COMPLETED`, omit blocker fields.
+With `kind=BLOCKED`, supply a reason and the details below. Reports go to the
+support inbox. They do not change the network, lift a hold or establish an excuse.
+
+| Reason | Required details | Recipients |
+|---|---|---|
+| `PREDECESSOR` | Identify the unfinished job. | ME and IE |
+| `MISSING_PREDECESSOR` | Identify the missing prerequisite and explain why it must finish first. | ME and IE |
+| `WRONG_PREDECESSOR` | Identify the incorrect prerequisite and describe the correction. | ME and IE |
+| `UNKNOWN_PREDECESSOR` | Describe the work and location in notes. Omit predecessor fields. | ME and IE |
+| `MECHANIC_DAMAGE` | Describe the damage and location in notes. Follow the site's formal damage procedure. | QA, ME and IE |
+| `SEARCHING_FOR_PARTS`, `LOST_PART` | Enter the part number in `item_ref` and describe where it was sought or last seen. | Fulfillment, LSCC and Supply Chain |
+| `WRONG_ETRAC_JOB` | Enter the eTRAC reference in `item_ref` and include it in notes. My Day includes it automatically. | Fulfillment, LSCC, Supply Chain, ME and IE |
+| `MISSING_TOOL` | Enter the tool number in `item_ref`. | LSCC |
+| `MISSING_KIT`, `MISSING_PART`, `LATE_PART` | Enter the kit or part number in `item_ref`. A late part remains a scheduling constraint. | LSCC and Supply Chain |
+| `QA`, `LIAISON` | Describe the support needed. The reference is optional. | QA or Liaison Engineering respectively |
+
+For an identified predecessor, send exactly one of `predecessor_job_id` (full ID)
+or `predecessor_soi` (exact job number, up to 40 characters). The job must differ
+from the affected job and exist on the same aircraft. Numbers with multiple
+matching revisions require the full ID. The API pins that identity when it
+queues the request. The evaluator rechecks the ID and aircraft before recording
+a report. The direct Python command requires the full ID. The reference limit
+is 160 characters and the notes limit includes the eTRAC reference.
 
 ### 12.4 Industrial Engineering (`ie`) — Improve
 - **Audience:** IE. **Reads:** `/standards`, `/ie-reviews`, `/performance/rollup` (repeat-miss jobs). **Commands:**
@@ -573,14 +611,18 @@ decorative zero.
 
 ### 12.8 Shift Performance (`performance`) — Perform
 - **Audience:** everyone in scope. **Reads:** `/performance?shift_id&team`, `/disruption-claims?shift_id`.
-  **Commands:** `POST /disruption-claims`, `POST /excusal-decisions`.
+  **Commands:** `POST /disruption-claims`. Only historical grading v1 allows `POST /excusal-decisions`.
+- Under v2 the disruption panel distinguishes reports entered by people from automatically detected events.
+  The evaluator excuses eligible missed work only from verified evidence. Reports alone never grant relief.
+  Ordinary late or lost parts, parts searches and mechanic damage are ineligible. A verified correction of
+  an eTRAC hold applied to the wrong job may qualify. Long flows help Industrial Engineering assess standards.
 - **Widgets:** shift picker; pooled card "Factory (pooled)" / "Your scope (pooled)" from the stored aggregate; per goal:
   metrics Score (with status official/demonstration/neutral/unknown), Grade, Base (before OOS), Attainment A, Adherence
   H; components table (B0, B, E, D, Cp, U, Uc, O, base, final, person-minutes); units table (work, origin, minutes,
   outcome, causes including DONE_BEFORE_SHIFT and NO_REASON_ON_RECORD, verified at; DETAILS_EXPIRED after 90 days);
-  off-plan output (credited / not credited — out of sequence by choice); OOS (charged once / evidence only); "Disruption
-  claims and excusal decisions" (claims are evidence only; Approve/Reject only for deciders and never on their own
-  claims); "How the canonical score is formed" (the D-27 formula with this goal's numbers, read from the evaluation);
+  off-plan output (credited / not credited — out of sequence by choice), OOS (charged once / evidence only),
+  "Disruption reports" (v1 shows independent review), "How the canonical score is formed"
+  (the D-27 formula with this goal's numbers, read from the evaluation),
   beside the score, the swap watch (possible-swap minutes, the silently missed units, `SWAP_WATCH` / `SWAP_WATCH_MUST`
   flags) and plan executability (`15` §5.2–§5.3), labeled diagnostics and never ranked; each unit shows its frozen tier
   and tier reason.
@@ -641,10 +683,11 @@ decorative zero.
 
 | Panel | Audience | Reads | Content |
 | --- | --- | --- | --- |
+| Support inbox (`inbox`) | IE, ME, QA, fulfillment, supply chain | `/support-inbox?date&shift&line` | Requests routed to the caller’s support roles for the selected shift and aircraft. |
 | Quality (`quality`) | QA | `/quality` | Metrics Holds, Scheduled, Blocked; cards Inspection holds (IP 45 total / final 45 / other buyoffs; location known or `IP_HOLD_UNKNOWN_LOCATION`), Inspector competition by shift. |
 | Digital Twin (`twin`) | team-scoped or all | `/twin?team&date&shift&line` | Metrics Observed earned (Cp) of goal (B), Planned standard, Forecast standard (conditional, virtual), Frozen recognition, Unknown jobs; cards Revision and cutoffs, Observed, Planned, Forecast, Inventory by line, Unknown, Behind-station value, Reconciliation checks (a failed check makes the twin unknown). |
 | Arena & Recognition (`arena`) | everyone | `/arena`, `/recognition`, `/progression` | Standings pooled exactly from canonical components; recent recognition events; badges with the verified events that earned them. |
-| Turnover (`turnover`) | leads | `/turnover?team&date&shift` | Metrics Open units, Pending claims, Next-shift actions, Open QA holds; cards Open frozen units, Next shift, Claims awaiting review, Open quality holds, Carry-in next shift. |
+| Turnover (`turnover`) | leads | `/turnover?team&date&shift` | Open units, disruption reports, next-shift actions, open QA holds and carry-in work. Only v1 shows claims awaiting review. |
 | History (`history`) | everyone | `/history` | Accepted plans (head versions), evaluation revisions (with superseded values), corrections, delivery changes. |
 | Performance Over Time (`rollups`) | everyone (every team of a group in scope) | `/performance/rollup`, `/performance/jobs` | Controls Level, Team/Superintendent, Period, Date or From/To, Shift, Breakdown; cards Result (official status, score, grade, A, H, team-shifts, unscored; labeled partial), How the teams compare (at target of scored, lowest, highest, range, grades), Breakdown (rows with score bars), Jobs behind the score (done as planned, missed, excused, unplanned, out of sequence). |
 | Objective & Readiness (`objective`) | managers, operators, IE, data owners | `/objective`, `/criticality`, `/readiness-gaps`, `/pipeline-runs` | Per plan: cost-steering badge and message, counts (aircraft, cost known, rate/due/finish known), lists of lines without rate / due / finish, cost-unknown reasons, unplanned open jobs by reason; readiness gaps by code (largest first, effect, decision ref); criticality table (forecast); window history (minutes used vs 20, within budget, late). |
@@ -691,7 +734,7 @@ the rendered colors). Keyboard test: Tab reaches the skip link, the nav and the 
 | 5 | The Posit Connect identity header was trusted whenever the provider was set, on any platform. | Accepted only on a detected Connect platform (A163). |
 | 6 | Command budgets were clamped silently to 4 × the worker budget. | Out-of-range budgets are rejected with 422. |
 | 7 | The in-process worker executed every run kind (including evaluator kinds) in the web process. | The in-process worker (fixture/dev only) runs app-role kinds only; evaluator kinds need the evaluator worker. |
-| 8 | UI coverage said 22 views; the code had 23. | 24 FOCUS views (17 + 7) plus Gridiron views, all in the test matrix. |
+| 8 | UI coverage said 22 views; the code had 23. | 25 FOCUS views (17 + 8) plus Gridiron views, all in the test matrix. |
 | 9 | Muted text and warning text failed AA contrast; one chart color was 2.48:1. | Tokens corrected (§9.1, §9.2) and checked automatically. |
 | 10 | A monitoring doc referenced `/api/v1/source-runs`, which did not exist. | `/source-runs`, `/pipeline-runs`, `/objective`, `/criticality`, `/readiness-gaps` exist. |
 | 11 | Local SQLite grade store, file-mtime "current schedule", private JavaScript score formulas (removed from the original legacy app by the first build). | Never reintroduced: one stored evaluation per surface; plan heads only; no client formulas. |

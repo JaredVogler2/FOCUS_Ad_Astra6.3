@@ -387,7 +387,7 @@ def rollup(
     notes = Counter()
 
     def fold():
-        for row in history.iter_rows(services, s.start, s.end, **s.filters()):
+        for row in history.iter_rows(services, s.start, s.end, summary=True, **s.filters()):
             total.add(row)
             owner = row.shift.superintendent or UNASSIGNED
             if level != "team":
@@ -579,13 +579,7 @@ def _adherence(metrics, has_open):
     return done / (done + missed)
 
 
-def job_patterns(rows, *, group="job", outcome="all", limit=50, job_page=1):
-    """Fold a repository stream ordered by SOI and line. Memory is bounded by the page.
-
-    An outcome filter selects groups. Every selected group retains its complete
-    minute breakdown and causes (counts of units); filtering for misses must
-    not discard the successful attempts from that job's adherence.
-    """
+def _validate_page(group, outcome, limit, job_page):
     if group not in ("job", "job_aircraft") or outcome not in (
         "all",
         *_OUTCOMES,
@@ -597,6 +591,16 @@ def job_patterns(rows, *, group="job", outcome="all", limit=50, job_page=1):
         raise RollupError("INVALID_LIMIT")
     if type(job_page) is not int or not 1 <= job_page <= 1_000_000:
         raise RollupError("INVALID_PAGE")
+
+
+def job_patterns(rows, *, group="job", outcome="all", limit=50, job_page=1):
+    """Fold a repository stream ordered by SOI and line. Memory is bounded by the page.
+
+    An outcome filter selects groups. Every selected group retains its complete
+    minute breakdown and causes (counts of units); filtering for misses must
+    not discard the successful attempts from that job's adherence.
+    """
+    _validate_page(group, outcome, limit, job_page)
     offset = (job_page - 1) * limit
 
     def key(row):
@@ -701,13 +705,26 @@ def performance_jobs(
 ):
     s = _select(services, scope, level, key, period, date, shift, start, end)
     filters = s.filters()
-    data = job_patterns(
-        history.jobs(services, s.start, s.end, **filters),
-        group=group,
-        outcome=outcome,
-        limit=limit,
-        job_page=job_page,
-    )
+    _validate_page(group, outcome, limit, job_page)
+    # The all-outcome SQL query can return whole-range totals with just the
+    # requested groups. Keep the same canonical fold for their breakdowns.
+    page = None
+    if outcome == "all":
+        page = history.job_page(
+            services, s.start, s.end, group=group, limit=limit, job_page=job_page, **filters
+        )
+    if page is None:
+        data = job_patterns(
+            history.jobs(services, s.start, s.end, **filters),
+            group=group,
+            outcome=outcome,
+            limit=limit,
+            job_page=job_page,
+        )
+    else:
+        rows, totals = page
+        data = job_patterns(rows, group=group, limit=limit)
+        data["totals"] = totals
     if s.missing:
         data["totals"] = {
             **dict.fromkeys(_quantities()),

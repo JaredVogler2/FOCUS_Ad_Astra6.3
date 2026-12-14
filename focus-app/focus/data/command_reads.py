@@ -12,9 +12,10 @@ from datetime import UTC
 from functools import cached_property
 
 from focus.codec import canonical_bytes, decode_canonical
-from focus.contracts.events import DisruptionClaim, ExcusalDecision, GoalAmendmentFact
+from focus.contracts.events import DisruptionClaim, ExcusalDecision, GoalAmendmentFact, LifecycleEvent
 from focus.contracts.planning import FrozenGoal
 from focus.data.fixture_store import FixtureStore
+from focus.data.payloads import decode_base64
 from focus.data.plan_reads import PlanReads
 from focus.data.sourcetime import parse_datetime
 from focus.data.sql import SqlError
@@ -63,6 +64,43 @@ class CommandReads:
 
     def _allowed(self, team):
         return self.teams is None or team in self.teams
+
+    def reported_blockers(self, start, end, as_of, line=None):
+        """Stream one reporting window. Team and route live inside the sealed payload."""
+        first, last, cutoff = map(_stamp, (start, end, as_of))
+
+        def from_fixture(rows):
+            for row in rows:
+                if not first <= row["recorded_at_utc"] < last or row["ingested_at_utc"] > cutoff:
+                    continue
+                if line is not None and row["line_number"] != line:
+                    continue
+                sha = row["content_sha"]
+                raw = decode_base64(row["payload_b64"], sha, max_bytes=2**31 - 1)
+                yield _decode(LifecycleEvent, row["event_id"], raw, sha, row["ingested_at_utc"])
+
+        def from_sql():
+            where, args = _exact("ScopeKey", self.scope_key)
+            clause = "" if line is None else " AND LineNumber=%s"
+            # Recorded <= ingested. The lower bound can use IX_Event_Ingested
+            # while still admitting reports a worker ingested after shift end.
+            with self.store.transaction() as cur:
+                cur.execute(
+                    f"""SELECT EventId,Payload,ContentSha,CONVERT(varchar(27),IngestedAtUtc,126)
+                        FROM {self._table("Event")}
+                        WHERE {where} AND Feed='reported_observations' AND Origin='REPORTED'
+                        AND EventType='REPORTED_BLOCKER' AND Verified=0
+                        AND RecordedAtUtc>=%s AND RecordedAtUtc<%s
+                        AND IngestedAtUtc>=%s AND IngestedAtUtc<=%s{clause}""",
+                    (*args, first, last, first, cutoff) + (() if line is None else (line,)),
+                )
+                for row in cur:
+                    yield _decode(LifecycleEvent, *row)
+
+        if isinstance(self.store, FixtureStore):
+            rows = self.store.display_blockers(self.scope_key, first, last)
+            return from_fixture(rows) if rows is not None else None
+        return from_sql()
 
     def _filter(self, column, team=None):
         if team is not None:
@@ -363,6 +401,27 @@ class CommandReads:
                 ):
                     return None
             return jobs[0]["LineNumber"]
+
+    def predecessor_by_soi(self, binding, line, soi):
+        """Return one exact number on this aircraft, never guess between revisions."""
+        if isinstance(self.store, FixtureStore):
+            matches = [
+                r["JobId"]
+                for r in self.store.display_rows(self.scope_key, binding.snapshot_id, "SnapshotJob")
+                if r["LineNumber"] == line and r["Soi"] == soi
+            ]
+        else:
+            with self.store.transaction() as cur:
+                # SnapshotJob.Soi is varchar. Preserve case, leading zeros and
+                # trailing spaces even under a permissive SQL Server collation.
+                cur.execute(
+                    f"SELECT TOP (2) JobId FROM {self._table('SnapshotJob')} "
+                    "WHERE SnapshotId=%s AND LineNumber=%s AND Soi=%s "
+                    "AND CONVERT(varbinary(80),CONVERT(nvarchar(40),Soi))=%s",
+                    (binding.snapshot_id, line, soi, bytearray(soi.encode("utf-16le"))),
+                )
+                matches = [row[0] for row in cur.fetchall()]
+        return matches[0] if len(matches) == 1 else None
 
     def predecessor_on_line(self, binding, predecessor, line):
         """A cross-team predecessor may hold the work. Reveal no other team's details."""

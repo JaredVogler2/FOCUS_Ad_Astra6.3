@@ -11,7 +11,7 @@ function jobLabel(row) {
   return box;
 }
 
-function proposal(api) {
+export function proposal(api) {
   const {card, top} = panel("Propose an IE review", "Only the review request is recorded. Issued goals stay frozen.");
   card.hidden = true;
   const form = el("form", "ie-form");
@@ -37,7 +37,7 @@ function proposal(api) {
   }
   field("proposed_correction", "Proposed correction", "textarea", 2000);
   field("reason", "Reason", "textarea", 2000);
-  let previous, job, pending = false, payload, key;
+  let previous, job, item, pending = false, payload, key;
   const submit = el("button", "button primary", "Submit review");
   submit.type = "submit";
   const cancel = button("Cancel", null, () => {
@@ -79,13 +79,16 @@ function proposal(api) {
   });
   function open(row, source) {
     if (!pending) {
-      if (job !== row.job) {
+      const nextItem = row.event_id || (row.evaluation_id ? row.evaluation_id + "/" + row.phase : null);
+      if (job !== row.job || item !== nextItem) {
         form.reset();
         for (const input of form.elements) input.setCustomValidity("");
         revision.value = row.revision || "";
+        if (row.proposal_kind) kind.value = row.proposal_kind;
         status.replaceChildren();
       }
       job = row.job;
+      item = nextItem;
       previous = source;
       target.replaceChildren(jobLabel(row));
       card.hidden = false;
@@ -97,7 +100,7 @@ function proposal(api) {
   return {card, open};
 }
 
-function reviewAction(row, editor) {
+export function reviewAction(row, editor) {
   if (!editor) return "View only";
   return button("Propose review", null, event => editor.open(row, event.currentTarget), "button secondary ie-action");
 }

@@ -61,6 +61,8 @@ def test_web_replica_sql(_disposable, principals, tmp_path):  # noqa: F811
         expected = (
             404 if op.name in {"get_scenario", "get_explanation", "get_run", "get_performance"} else 200
         )
+        if op.name == "get_support_inbox":
+            expected = 403
         if reply.status_code != expected:
             errors.append((op.name, reply.status_code, reply.json.get("error")))
     print("WEB_REPLICA", len(reads), errors)
@@ -76,6 +78,15 @@ def test_web_replica_sql(_disposable, principals, tmp_path):  # noqa: F811
     finally:
         with _disposable.transaction() as cur:
             cur.execute(f"ALTER ROLE [focus_app_command] DROP MEMBER [{reader.user}]")
+    # The preceding command suite submitted a real same-aircraft dependency
+    # report. Only the restricted reader grant remains on this connection.
+    assert client.post("/auth/demo-login", data={"persona": "ie"}).status_code == 303
+    inbox = client.get("/api/v1/support-inbox")
+    assert inbox.status_code == 200, inbox.json
+    (dependency,) = inbox.json["data"]["reports"]
+    assert dependency["reason"] == "MISSING_PREDECESSOR"
+    assert dependency["predecessor_soi"] and dependency["predecessor_job_id"]
+    assert dependency["routes"] == ["ME", "IE"]
 
 
 def assert_replica_pages(client, evaluator):

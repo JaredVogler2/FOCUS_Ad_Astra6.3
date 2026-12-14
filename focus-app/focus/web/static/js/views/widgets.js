@@ -1,4 +1,4 @@
-import {button, el, icon, TEXT} from "./common.js?v=1";
+import {button, el, fmtNumber, fmtRational, icon, TEXT} from "./common.js?v=1";
 
 export function metrics(rows) {
   const panel = el("dl", "totals surface");
@@ -14,6 +14,31 @@ export function metrics(rows) {
     panel.append(metric);
   }
   return panel;
+}
+
+// This is a count of promises with a recorded labor interval, independent
+// of verified progress, subsequent amendments and grading relief.
+export function promiseCoverage(record, policy) {
+  const row = el("div", "promise-coverage");
+  row.dataset.testid = "promise-coverage";
+  const headline = el("div", "promise-count");
+  const percent = new Intl.NumberFormat("en-US", {style: "percent", maximumFractionDigits: 1});
+  if (record?.share?.display != null && record.promised > 0) {
+    headline.append(el("strong", null, percent.format(record.share.display)),
+      el("span", null, fmtNumber(record.touched) + " of " + fmtNumber(record.promised) + " promised jobs worked"));
+  } else {
+    headline.append(el("strong", null, record?.promised === 0 ?
+      "No original job promises" : "Promised jobs worked · unavailable"));
+  }
+  const description = el("div");
+  if (policy?.attainment_weight && policy?.adherence_weight) {
+    description.append(el("strong", null, "Grade by standard minutes · " +
+      percent.format(fmtRational(policy.attainment_weight, 4)) + " throughput / " +
+      percent.format(fmtRational(policy.adherence_weight, 4)) + " adherence"));
+  }
+  description.append(el("p", null, "Count each original job once per team-shift with recorded labor on a promised phase. Excused jobs stay in the count. Only verified progress earns minutes."));
+  row.append(headline, description);
+  return row;
 }
 
 export function panel(title, description) {

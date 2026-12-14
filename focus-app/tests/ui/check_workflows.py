@@ -26,7 +26,7 @@ from tests.ui.test_shell import _loaded, _serve, browser
 
 AUDIT = Path(__file__).with_name("audit.js").read_text()
 LAYOUTS = {"ios": "/dashboard", "classic": "/dashboard/classic"}
-VIEWS_27 = tuple(v.id for v in VIEWS + SUPPLEMENTARY)
+VIEWS_27 = tuple(v.id for v in VIEWS + SUPPLEMENTARY if v.id != "inbox")
 EXTRA = {"team-lead", "myday", "management", "performance", "gantt", "objective"}
 LEAD = (
     "team-lead",
@@ -76,7 +76,7 @@ def navigate(page, address, layout, key, persona="manager"):
 
 def audit(browser, address, widths, layouts, out=None, *, include_lead=True):
     checks, colors, snapshots = [], {}, {}
-    profiles = [("manager", widths)]
+    profiles = [("manager", widths), ("me", widths)]
     if include_lead and 390 in widths:
         profiles += [("lead-prod-a", (390,)), ("mechanic-a05", (390,))]
     for persona, sizes in profiles:
@@ -90,7 +90,9 @@ def audit(browser, address, widths, layouts, out=None, *, include_lead=True):
         ctx = login(page, address, persona)
         assert sum(v["group"] == "Gridiron" for v in ctx["views"]) == 8
         catalog = [v["id"] for v in ctx["views"] if v["group"] != "Gridiron"]
-        assert set(VIEWS_27) == set(catalog)
+        assert set(catalog) == set(VIEWS_27) | ({"inbox"} if persona == "me" else set())
+        if persona == "me":
+            catalog = ("inbox",)
         if persona == "lead-prod-a":
             catalog = LEAD
         if persona == "mechanic-a05":
@@ -140,7 +142,7 @@ def audit(browser, address, widths, layouts, out=None, *, include_lead=True):
     report = {
         "fixture": "manufacturing_demo",
         "as_of": "2026-10-26T20:00:00Z",
-        "views": list(VIEWS_27),
+        "views": [*VIEWS_27, "inbox"],
         "checks": checks,
         "failed": sum(not c["passed"] for c in checks),
     }

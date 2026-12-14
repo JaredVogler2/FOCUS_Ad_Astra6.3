@@ -33,8 +33,8 @@ def test_right_work_tool_reproduces_the_canonical_score_at_todays_settings(
     assert {r.stored.evaluation for r in data} == set(evaluations)
     capsys.readouterr()
     for argv in (
-        ["--variant", "dec33", "--rho", "0.80", "--flat-tiers"],
-        ["--variant", "must-only", "--w-m", "0.80"],
+        ["--variant", "dec33", "--rho", "0.60", "--flat-tiers"],
+        ["--variant", "must-only", "--w-m", "0.60"],
     ):
         assert right.main(dates + argv) == 0
         text = capsys.readouterr().out

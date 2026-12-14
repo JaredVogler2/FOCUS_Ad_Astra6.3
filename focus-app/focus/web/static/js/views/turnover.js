@@ -27,10 +27,12 @@ export async function render(host, params, api) {
     {...api.context, status: "blocked", reasons: [{code: "NO_TEAM_SCOPE"}]};
   if (!present(host, "Turnover", result, controls) || !result.data?.shift_id) return;
   const d = result.data;
+  const manual = d.automatic_relief === false;
+  const reports = manual ? d.pending_claims : d.disruption_reports;
   host.append(metrics([
     ["open", "Open units", d.open_units?.length, d.shift_id, "rows"],
     ["next", "Next actions", d.next_shift_actions?.length, d.next_shift_id, "arrow"],
-    ["claims", "Awaiting review", d.pending_claims?.length, d.team, "book"],
+    ["claims", manual ? "Awaiting review" : "Disruption reports", reports?.length, d.team, "book"],
     ["quality", "QA holds", d.open_quality_holds?.length, "Open at handoff", "shield"]
   ]));
   const top = records(host, "open-units", "Open frozen units", d.shift_id, d.open_work, columns, frozen);
@@ -41,7 +43,8 @@ export async function render(host, params, api) {
     [["job", "Job"], ["line", "Line"], ["phase", "Phase"], ["start", "Start"], ["end", "Finish"], ["crew", "Crew"]],
     a => ({job: a.soi, line: a.line, phase: label(a.phase_kind), start: time(a.start), end: time(a.end), crew: a.crew_count}));
   const jobs = new Map(d.open_work?.map(u => [u.unit_id, u.soi]));
-  records(host, "pending-claims", "Claims awaiting review", "A report alone does not change a score.", d.pending_claims,
+  records(host, manual ? "pending-claims" : "disruption-reports", manual ? "Claims awaiting review" : "Disruption reports",
+    "A report alone does not change a score.", reports,
     [["cause", "Cause"], ["units", "Affected work"], ["at", "Reported"], ["evidence", "Evidence items"]],
     r => ({cause: label(r.cause), units: r.unit_ids?.map(id => jobs.get(id) || id).join(", "),
       at: time(r.reported_at), evidence: r.evidence_count}));

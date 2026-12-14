@@ -211,6 +211,8 @@ def test_late_void_revises_even_an_offplan_only_shift_and_removes_current_output
 def test_single_pass_preserves_approval_and_miss_reasons(policy, monkeypatch, review):
     from focus.contracts.events import DisruptionClaim, ExcusalDecision
 
+    # Replay the historical independent review contract.
+    policy = load_policy_set(load_settings({"FOCUS_GRADING_POLICY_ID": "grading-demo-v1"})).grading
     original = plan(policy, phases=((A, None), (B, None), (C, None)))
     registry = lifecycle.GoalRegistry([original], policy)
     goal = original.goals[0]

@@ -1,0 +1,483 @@
+{
+  "schema_version": 2,
+  "type": "PolicyFile",
+  "policy_key": "grading-demo-v2",
+  "revision": 2,
+  "scope": "DEMO",
+  "mode": "fixture",
+  "purpose": "GRADING",
+  "effective_from_utc": "2026-01-01T00:00:00Z",
+  "effective_to_utc": null,
+  "includes": [],
+  "note": "60% throughput and 40% plan adherence for new demonstrations. Automatic, evidence-based relief reduces net expected work. Manual review settings apply only to imported historical decisions. Historical 80/20 results remain on grading-demo-v1. No official or personal grades.",
+  "values": {
+    "score.policy_status": {
+      "value": "DEMONSTRATION",
+      "unit": "enum",
+      "authority": "demo_default",
+      "ref": "S14; OD-16"
+    },
+    "score.attainment_weight": {
+      "value": "0.60",
+      "unit": "ratio",
+      "authority": "owner_decision",
+      "ref": "A-93 (owner, 2026-12-14, supersedes D-27 weights for demonstrations)"
+    },
+    "score.adherence_weight": {
+      "value": "0.40",
+      "unit": "ratio",
+      "authority": "owner_decision",
+      "ref": "A-93 (owner, 2026-12-14, supersedes D-27 weights for demonstrations)"
+    },
+    "score.oos_denominator": {
+      "value": "PLANNED_BEFORE_RELIEF",
+      "unit": "enum",
+      "authority": "demo_default",
+      "ref": "A-94 (approved relief cannot increase an existing sequence charge)"
+    },
+    "score.oos_rate": {
+      "value": "0.10",
+      "unit": "ratio",
+      "authority": "demo_default",
+      "ref": "S14"
+    },
+    "score.bands": {
+      "value": [
+        [
+          "A",
+          90
+        ],
+        [
+          "B",
+          80
+        ],
+        [
+          "C",
+          70
+        ],
+        [
+          "D",
+          60
+        ]
+      ],
+      "unit": "points",
+      "authority": "demo_default",
+      "ref": "S14; DEC-23"
+    },
+    "score.round_decimals": {
+      "value": 1,
+      "unit": "decimals",
+      "authority": "demo_default",
+      "ref": "S14"
+    },
+    "score.rounding": {
+      "value": "HALF_UP_ONCE_AFTER_SUMS",
+      "unit": "enum",
+      "authority": "manual_specified",
+      "ref": "S14"
+    },
+    "score.shift_cap": {
+      "value": 100,
+      "unit": "points",
+      "authority": "owner_decision",
+      "ref": "D-27"
+    },
+    "score.policy_approval_ref": {
+      "value": null,
+      "unit": "approval ref",
+      "authority": "open_decision",
+      "ref": "OD-16"
+    },
+    "score.personal_grades_enabled": {
+      "value": false,
+      "unit": "flag",
+      "authority": "manual_specified",
+      "ref": "S14; OD-16"
+    },
+    "score.approved_addition_raises_expected": {
+      "value": true,
+      "unit": "flag",
+      "authority": "open_decision",
+      "ref": "DEC-26"
+    },
+    "disruption.relief_mode": {
+      "value": "VERIFIED_BLOCKERS",
+      "unit": "enum",
+      "authority": "owner_decision",
+      "ref": "A-95 (no manual review, corrected eTRAC links only for part relief)"
+    },
+    "disruption.causes": {
+      "value": [
+        "LATE_PART",
+        "CROSS_TEAM_PREDECESSOR",
+        "SAME_TEAM_PREDECESSOR",
+        "CAPACITY_SHORTAGE",
+        "SKILL_SHORTAGE",
+        "DURATION_OVERRUN",
+        "REWORK_INJECTION",
+        "PLAN_CHURN"
+      ],
+      "unit": "list",
+      "authority": "user_requirement",
+      "ref": "S01, S14"
+    },
+    "disruption.nominally_excusable": {
+      "value": [
+        "LATE_PART",
+        "CROSS_TEAM_PREDECESSOR",
+        "CAPACITY_SHORTAGE",
+        "SKILL_SHORTAGE",
+        "REWORK_INJECTION"
+      ],
+      "unit": "list",
+      "authority": "user_requirement",
+      "ref": "S01, S14"
+    },
+    "disruption.notes_required": {
+      "value": [
+        "SAME_TEAM_PREDECESSOR",
+        "DURATION_OVERRUN"
+      ],
+      "unit": "list",
+      "authority": "manual_specified",
+      "ref": "S14"
+    },
+    "disruption.notes_min_chars": {
+      "value": 10,
+      "unit": "characters",
+      "authority": "demo_default",
+      "ref": "S14"
+    },
+    "disruption.separate_review": {
+      "value": [
+        "PLAN_CHURN"
+      ],
+      "unit": "list",
+      "authority": "manual_specified",
+      "ref": "S14"
+    },
+    "disruption.reviewer_roles": {
+      "value": [
+        "excusal_decider"
+      ],
+      "unit": "list",
+      "authority": "manual_specified",
+      "ref": "S15"
+    },
+    "disruption.self_review_allowed": {
+      "value": false,
+      "unit": "flag",
+      "authority": "manual_specified",
+      "ref": "S14 (first build labeled it fixture_default)"
+    },
+    "disruption.overrun_auto_excuse": {
+      "value": "NEVER",
+      "unit": "enum",
+      "authority": "user_requirement",
+      "ref": "S14"
+    },
+    "disruption.reviewer_identity_mapping": {
+      "value": null,
+      "unit": "mapping ref",
+      "authority": "open_decision",
+      "ref": "OD-17"
+    },
+    "lifecycle.cancel_after_verified_completion": {
+      "value": "PRIOR_VERIFIED_COMPLETION_EARNS",
+      "unit": "enum",
+      "authority": "fixture_default",
+      "ref": "S14"
+    },
+    "lifecycle.reopen_after_completion": {
+      "value": "REOPEN_REVOKES_UNTIL_REVERIFIED",
+      "unit": "enum",
+      "authority": "fixture_default",
+      "ref": "S14"
+    },
+    "observations.plan_of_record_rule": {
+      "value": "LAST_EXECUTABLE_FINALIZED_AT_OR_BEFORE_SHIFT_START_ELSE_FIRST_FINALIZED_COVERING_DAY",
+      "unit": "enum",
+      "authority": "owner_decision",
+      "ref": "D-26 (owner, 2026-11-02); finalize reading is rebuild R-15"
+    },
+    "observations.planned_credit_window": {
+      "value": "SHIFT_WALL_PLUS_AUTHORIZED_OT",
+      "unit": "enum",
+      "authority": "owner_decision",
+      "ref": "D-26 (first build labeled it fixture_default)"
+    },
+    "observations.early_credit": {
+      "value": false,
+      "unit": "flag",
+      "authority": "owner_decision",
+      "ref": "D-26"
+    },
+    "observations.done_before_shift": {
+      "value": "EXCUSED_IN_E",
+      "unit": "enum",
+      "authority": "owner_decision",
+      "ref": "D-26"
+    },
+    "observations.feeds": {
+      "value": [
+        "lifecycle_events",
+        "actual_intervals",
+        "defect_evidence",
+        "goal_amendments",
+        "disruption_claims",
+        "excusal_decisions",
+        "attendance_evidence",
+        "holding_evidence"
+      ],
+      "unit": "list",
+      "authority": "manual_specified",
+      "ref": "C69"
+    },
+    "observations.max_feed_age_hours": {
+      "value": 24,
+      "unit": "hours",
+      "authority": "fixture_default",
+      "ref": "S14"
+    },
+    "observations.producers": {
+      "value": null,
+      "unit": "producer ref",
+      "authority": "open_decision",
+      "ref": "OD-15"
+    },
+    "offplan.credit_rule": {
+      "value": "ALL_EXCEPT_OOS_BY_CHOICE",
+      "unit": "enum",
+      "authority": "owner_decision",
+      "ref": "D-27 (owner, 2026-11-10)"
+    },
+    "performance.evidence_retention_days": {
+      "value": 90,
+      "unit": "days",
+      "authority": "owner_decision",
+      "ref": "D-25 (owner, 2026-11-02)"
+    },
+    "performance.rollup_periods": {
+      "value": [
+        "SHIFT",
+        "DAY",
+        "ISO_WEEK",
+        "ROLLING_30_DAYS",
+        "MONTH",
+        "QUARTER",
+        "YEAR",
+        "CUSTOM"
+      ],
+      "unit": "list",
+      "authority": "owner_decision",
+      "ref": "D-25"
+    },
+    "performance.rollup_max_custom_days": {
+      "value": 400,
+      "unit": "days",
+      "authority": "owner_decision",
+      "ref": "D-25"
+    },
+    "performance.team_target_score": {
+      "value": 80,
+      "unit": "points",
+      "authority": "demo_default",
+      "ref": "D-25"
+    },
+    "criticality.weights_scores": {
+      "value": false,
+      "unit": "flag",
+      "authority": "open_decision",
+      "ref": "DEC-31"
+    },
+    "score.right_work_proposal": {
+      "value": "NOT_ADOPTED",
+      "unit": "enum",
+      "authority": "open_decision",
+      "ref": "DEC-33"
+    },
+    "score.sp_part_b_adopted": {
+      "value": [],
+      "unit": "list",
+      "authority": "open_decision",
+      "ref": "OD-21"
+    },
+    "gate.weight": {
+      "value": 35,
+      "unit": "percent",
+      "authority": "user_requirement",
+      "ref": "S01, S09, S14"
+    },
+    "gate.cap_days": {
+      "value": 5,
+      "unit": "days",
+      "authority": "user_requirement",
+      "ref": "S01, S09, S14"
+    },
+    "gate.proxy_grace_days": {
+      "value": 2,
+      "unit": "days",
+      "authority": "user_requirement",
+      "ref": "S01, S09, S14"
+    },
+    "gate.date_basis": {
+      "value": "ACTUAL_CS_GATE",
+      "unit": "enum",
+      "authority": "fixture_default",
+      "ref": "S09, S14"
+    },
+    "recognition.base_divisor": {
+      "value": 5,
+      "unit": "divisor",
+      "authority": "demo_default",
+      "ref": "S14"
+    },
+    "xp.level_size": {
+      "value": 1000,
+      "unit": "XP",
+      "authority": "demo_default",
+      "ref": "S14"
+    },
+    "xp.offplan_earns": {
+      "value": false,
+      "unit": "flag",
+      "authority": "manual_specified",
+      "ref": "S14; D-27 (unchanged)"
+    },
+    "xp.zero_value_events": {
+      "value": [
+        "dependency_unlocked",
+        "commitment_kept",
+        "excusal_decided",
+        "badge_earned"
+      ],
+      "unit": "list",
+      "authority": "demo_default",
+      "ref": "S14; D-33"
+    },
+    "xp.inflation_alert_awards_per_team_week": {
+      "value": 40,
+      "unit": "awards",
+      "authority": "demo_default",
+      "ref": "S14"
+    },
+    "badges.steady_shift_run": {
+      "value": 3,
+      "unit": "shifts",
+      "authority": "demo_default",
+      "ref": "S14"
+    },
+    "badges.steady_shift_min_score": {
+      "value": "90",
+      "unit": "points",
+      "authority": "demo_default",
+      "ref": "S14"
+    },
+    "badges.firebreak_min_unlocked": {
+      "value": 3,
+      "unit": "jobs",
+      "authority": "demo_default",
+      "ref": "S14"
+    },
+    "badges.skill_steward_max_holders": {
+      "value": 2,
+      "unit": "people",
+      "authority": "demo_default",
+      "ref": "S14"
+    },
+    "recognition.monthly_tiebreak": {
+      "value": "TEAM_ID_ASCENDING",
+      "unit": "enum",
+      "authority": "demo_default",
+      "ref": "S14"
+    }
+  },
+  "open_decisions": [
+    {
+      "id": "DEC-26",
+      "topic": "Whether an approved emergency addition raises the expected work",
+      "keys": [
+        "score.approved_addition_raises_expected"
+      ],
+      "fixture_choice": true,
+      "live_effect": "Gap DEC-26 (INFO): current rule applies; an approved extra job done by a team that is behind can score below the same job done unapproved."
+    },
+    {
+      "id": "DEC-31",
+      "topic": "Whether criticality weights team scores (and Gridiron ratings)",
+      "keys": [
+        "criticality.weights_scores"
+      ],
+      "fixture_choice": false,
+      "live_effect": "Gap DEC-31 (INFO): criticality is reported only; scores stay in standard minutes."
+    },
+    {
+      "id": "DEC-33",
+      "topic": "Right-work score proposal (lower extra credit, priority tiers)",
+      "keys": [
+        "score.right_work_proposal"
+      ],
+      "fixture_choice": "NOT_ADOPTED",
+      "live_effect": "Gap DEC-33 (INFO): the 60/40 demonstration retains a single rate for eligible extras. Per-tier variations remain experimental."
+    },
+    {
+      "id": "OD-15",
+      "topic": "Live observation producers (lifecycle facts, actual intervals, claims, decisions, amendments, defect evidence)",
+      "keys": [
+        "observations.producers"
+      ],
+      "fixture_choice": null,
+      "live_effect": "Gap OD-15 (scope POLICY): live collection reports NOT_PROBED, so official evaluation stays UNKNOWN until producers and receipts exist."
+    },
+    {
+      "id": "OD-16",
+      "topic": "Score policy approval and personal grades",
+      "keys": [
+        "score.policy_approval_ref"
+      ],
+      "fixture_choice": null,
+      "live_effect": "Gap OD-16 (scope POLICY, INFO): every evaluation status is demonstration, never official."
+    },
+    {
+      "id": "OD-17",
+      "topic": "Excusal reviewer identity mapping",
+      "keys": [
+        "disruption.reviewer_identity_mapping"
+      ],
+      "fixture_choice": null,
+      "live_effect": "Historical review mapping only. The active demonstration derives relief from verified blockers."
+    },
+    {
+      "id": "OD-21",
+      "topic": "Scoring proposals SP-B1 (safety, quality and tool-down stops excusable; pending-safety hold), SP-B2 (capacity_recovered recognition), SP-B3 (tiered substitution credit for MUST shortfall)",
+      "keys": [
+        "score.sp_part_b_adopted"
+      ],
+      "fixture_choice": [],
+      "live_effect": "Gap OD-21 (scope POLICY, INFO): the eight existing causes remain in effect. Expanded causes and tiered substitution credit are proposals only."
+    }
+  ],
+  "decided_decisions": [
+    {
+      "id": "D-25",
+      "decision": "Rollups over any period; per-unit evidence kept 90 days.",
+      "decided_by": "owner",
+      "decided_on": "2026-11-02",
+      "policy_key": "performance.evidence_retention_days"
+    },
+    {
+      "id": "D-26",
+      "decision": "Each shift scored against its own plan of record; never early credit.",
+      "decided_by": "owner",
+      "decided_on": "2026-11-02",
+      "policy_key": "observations.plan_of_record_rule"
+    },
+    {
+      "id": "D-27",
+      "decision": "A-93 updates the demonstration to 60% throughput and 40% plan adherence. Eligible extra work earns throughput only. Retain approved relief.",
+      "decided_by": "owner",
+      "decided_on": "2026-12-14",
+      "policy_key": "score.attainment_weight"
+    }
+  ]
+}

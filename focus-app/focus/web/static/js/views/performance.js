@@ -3,7 +3,7 @@
 import {
   TEXT, badge, el, failure, fmtMinutes, fmtNumber, fmtRational, label, present, stateCard, time
 } from "./common.js?v=1";
-import {detail, metrics, panel, table} from "./widgets.js?v=1";
+import {detail, metrics, panel, promiseCoverage, table} from "./widgets.js?v=1";
 import {renderClaims} from "./claims.js?v=1";
 
 const title = "Shift Performance";
@@ -134,10 +134,10 @@ function pooled(result, current, broad) {
     ["b0", "Frozen goal", fmtMinutes(c.b0), "At publication", "target"],
     ["planned", "Planned", fmtMinutes(c.b), "Includes additions", "plan"],
     ["done", "Done on plan", fmtMinutes(c.cp), "Verified person-minutes", "ok"],
-    ["excused", "Excused", fmtMinutes(c.e), "Reviewed relief", "shield"]
+    ["excused", "Excused", fmtMinutes(c.e), "Removed from expected work", "shield"]
   ]);
   totals.classList.remove("surface");
-  card.append(totals);
+  card.append(totals, promiseCoverage(result.data.diagnostics?.promises, result.data.policy));
   return card;
 }
 
@@ -278,13 +278,15 @@ function explanation(goal, policy) {
     const h = exact(goal.adherence_h ?? c.adherence_h);
     const cp = exact(c.cp);
     const d = exact(c.d);
+    const basis = weights.charge_basis === "B" ? "B" : "D";
+    const divisor = basis === "B" ? exact(c.b) : d;
     const steps = [
       ["Expected work", "D = B − E", exact(c.b) + " − " + exact(c.e) + " = " + d + " min"],
       ["Attainment", "A = min(1, (Cp + Uc) / D)", "min(1, (" + cp + " + " + exact(c.uc) + ") / " + d + ") = " + a],
       ["Adherence", "H = min(1, Cp / D)", "min(1, " + cp + " / " + d + ") = " + h],
       ["Base", "100 × (wA × A + wH × H)", "100 × (" + outputWeight + " × " + a + " + " + planWeight + " × " + h + ") = " + exact(c.base)],
-      ["After sequence charge", "Bound base − 100 × O / D to 0–100",
-        exact(c.base) + " − 100 × " + exact(c.o) + " / " + d + ", bounded to " + exact(c.final)]
+      ["After sequence charge", "Bound base − 100 × O / " + basis + " to 0–100",
+        exact(c.base) + " − 100 × " + exact(c.o) + " / " + divisor + ", bounded to " + exact(c.final)]
     ];
     for (const [name, formula, values] of steps) {
       const row = el("div");

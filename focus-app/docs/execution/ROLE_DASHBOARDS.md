@@ -1,6 +1,10 @@
 # Running a shift with FOCUS
 
-**Design brief · December 13, 2026**
+**Current implementation · December 14, 2026**
+
+The [v2 demonstration](PERFORMANCE_GRADING.md) gives 60% to throughput and 40% to adherence. It grants relief automatically from verified evidence. Mechanics can flag problems on My Day. The [support inbox](../../focus/web/support_inbox.py) routes issues to authorized teams including ME and fulfillment, with IE timing comparisons. The [performance dashboard](../../evidence/30/dashboard_speed/README.md) presents the grade before the job list loads. The earlier design below records the original manual process and proposed screens.
+
+**Earlier design brief · December 13, 2026**
 
 The [connected synthetic workspace](../../evidence/27/REPORT.md) has 24 operational views. The shift dashboard includes frozen goals, score components and independent claim decisions. The IE, Supply Chain and QA screens use scoped data, with team, superintendent and business unit rollups for performance. Position and building attribution, manager hierarchy assignments, liaison and LSCC incident ownership, and longer history checks remain open.
 

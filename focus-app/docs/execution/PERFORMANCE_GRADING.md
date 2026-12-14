@@ -1,37 +1,60 @@
 # What happened during the shift?
 
-> Original stage 00 review. The [stage 21 observation replay](../../evidence/21/REPORT.md) now tests eight feeds, frozen goals, recognition of completed work and reviewed exceptions on synthetic data. The [stage 22 evaluation](../../evidence/22/REPORT.md) adds stored results and scoped historical comparisons. For implementation and current evidence see [progress](PROGRESS.md) and [application setup](../../README.md).
-
 ## One grading method across changing plans · December 14, 2026
 
-The [demonstration policy](../../focus/performance/score.py) uses 80% attainment and 20% adherence, with the applicable out-of-sequence deduction. The policy is reusable. The expected work changes with the executable plan finalized by shift start. Each earning unit keeps its own aircraft, phase, standard effort, team, shift and original priority. The forecast makes no promises for grading. Later changes in slack, estimated part dates or projected delivery cost do not revise earlier priorities.
+The active [v2 demonstration](../../fixtures/policies/grading-demo-v2.json) applies to all three shifts. Freeze the executable obligations at shift start. Save the assigned team, aircraft, job phase, standard effort and priority with each obligation. A forecast creates no promise. A verified correction creates a new evaluation revision while the original stays available. History reads and corrections do not run the scheduler.
 
 ### How the grade is calculated
 
-[Explore seven shift outcomes](../../evidence/30/grade_examples/shift-score.html) or [review the test cases](../../evidence/30/grade_examples/test_grade_examples.py). Download the HTML and open it in a current browser. The application generated every result in advance. The page runs offline.
+[Explore twelve shifts](../../evidence/30/grade_examples/shift-score.html) · [Score implementation](../../focus/performance/score.py) · [Independent checks](../../evidence/30/grade_examples/test_grade_examples.py)
 
-Count standard person-minutes of verified progress. A job count or the actual hours spent cannot establish that progress. For the current [demonstration policy](../../focus/performance/score.py), use these amounts.
+Use verified standard person-minutes. Sum the exact amounts across the selected team-shifts before computing one grade.
 
 | Symbol | Minutes |
 | --- | --- |
-| D | Frozen expected work plus approved additions, less work already complete at shift start and approved relief |
+| B | Frozen plan plus approved additions, before relief |
+| E | Already done at shift start or excused automatically, counted once |
+| D | Net obligation, B − E |
 | P | Earned planned work, including earned approved additions |
-| X | Eligible extra work. Exclude work deliberately started out of sequence |
+| X | Eligible extra work, excluding discretionary out-of-sequence work |
 | S | Planned work deliberately started out of sequence, counted once per affected unit |
 
 ```text
 Throughput = min(1, (P + X) / D)
 Adherence  = min(1, P / D)
-Score      = 80 × Throughput + 20 × Adherence − 10 × S / D
+Score      = 60 × Throughput + 40 × Adherence − 10 × S / B
 ```
 
-Keep the result between 0 and 100 and round once to one decimal, with halves rounded up. The sequence deduction is proportional. If 10% of the expected minutes are affected, subtract one point. A discretionary off-plan violation removes that extra credit without another deduction. Missing required evidence can withhold the grade. With complete evidence and no net obligation, display a neutral outcome. For group or period grades pool the underlying amounts before calculating the score once.
+Clamp to 0–100 and round half up to one decimal once. With complete evidence and no net obligation, show neutral. Unknown inputs or missing evaluations can withhold the grade. Keep any scored subset clearly labeled as partial. Using B for the sequence deduction prevents a valid excuse from increasing an existing charge. In a regression example the score stays 55.0 after relief. A corrected source record can reverse earlier relief.
 
-An eligible extra minute helps reach the throughput target. Only a minute on the plan earns both shares. Plan adherence measures completion in the applicable credit window. It does not check exact start times. The frozen plan determines the commitments for that shift. Replaying verified corrections against those commitments does not invoke the scheduler.
+The reported 33% means **promised jobs worked on by count**. A verified work interval on the original promised phase during the regular shift counts even without completion. Count distinct job and aircraft pairs, keeping each team-shift's original promise, including later excused work. Exclude added jobs and overtime from this measure. Missing evidence shows as unknown. This diagnostic cannot determine the grade. Jobs may differ greatly in standard minutes, and a start does not establish completion.
 
 ### How the five weight splits compare
 
-[Testing 60/40 through 80/20](../../evidence/30/weights_next/README.md) found that 70/30 scores half planned work plus an equal amount of eligible extra work at 85, compared with 90 today. The 75/25 result is 87.5. In 432 synthetic windows with reduced mechanic time, 70/30 and 75/25 led to the same mean cost of the highest-scoring choices in 416 cases. The ranking of those two varied with how ties were broken. We recommend a parallel 70/30 trial while retaining 80/20, including review of legitimate substitutions and critical misses.
+When a team completes half its planned minutes and replaces the other half with eligible extra work, full throughput and 50% adherence give **80.0** before a sequencing deduction. The same work scored 90.0 in v1. The owner selected 60/40 for demonstration after [testing five splits](../../evidence/30/weights_next/README.md). All five sometimes favored a more costly choice. The scheduler retains the fleet cost objective. The grade measures execution. Show unexplained MUST misses alongside it. The v1 control remains reproducible separately with `FOCUS_GRADING_POLICY_ID=grading-demo-v1`. Keep histories separate. Mixed policy hashes withhold a combined score.
+
+### Automatic relief and feedback
+
+The [evidence rules](../../focus/performance/disruption.py) require an eligible verified cause tied to a still-missed unit of the frozen plan. Corrections and overlapping causes must never count a minute twice. A report can explain a miss and route work without granting relief. V2 needs no reviewer and rejects manual relief commands.
+
+| Event | Handling |
+| --- | --- |
+| Verified unexpected loss of assigned capacity or skill, blocked hard predecessor, or verified post-cut cancellation or withdrawal | Apply only to affected missed units when the sealed observation supports the cause. A predecessor finishing exactly at successor start is timely. |
+| Ordinary eTRAC delay | The planner holds the affected job and dependent work. A changed delivery date alone earns no relief. |
+| Incorrect eTRAC association | A later snapshot must show the same record and part on the same line, rebound from another job, newly blocking the missed work. Reports go to fulfillment, LSCC, supply chain, ME and IE. |
+| Searching for parts or lost part | No relief. Route to fulfillment, LSCC and supply chain. |
+| Mechanic-caused damage | No relief. Route to quality, manufacturing engineering (ME) and industrial engineering (IE). |
+| Missing or wrong dependency | Route to ME and IE. Resolve the specific predecessor on the same line. If unknown, retain a separate report with notes. A report never changes the network. |
+| Missing tool, kit or part | Tools go to LSCC. Kits and parts go to LSCC and supply chain. A report alone earns no relief. |
+| Long flow or labor overrun | Route verified comparisons to IE. Elapsed active time excludes breaks. Retain the 50 largest signals per team-shift plus total count. Multi-shift work can be understated. Time alone earns no relief. |
+
+**Support inbox** shows reports within the viewer's grants, dates, shift and aircraft, 50 at a time. Shift history can show a reported cause alongside independently verified relief. Private notes stay out of job outcomes. See [routing](../../focus/performance/commands.py), [IE comparisons](../../focus/performance/ie_feedback.py) and [inbox](../../focus/web/support_inbox.py).
+
+### A complete production day
+
+The fixture starts its shifts at 06:00, 14:30 and 23:00 Eastern. Run the planner once 20 minutes before each start. The [three-shift test](../../tests/integration/test_excusal_relief_v2.py) counts Tuesday's 01:15 completion in Monday's third shift exactly once. Shift scores of 32.9, 60.0 and 100.0 pool to **51.7** for the day. The team earned 420 planned and 240 extra minutes against 1,090 net expected. This is a grading test. The [separate simulation](../../tests/integration/test_fleet_simulation.py) exercises planning across two days.
+
+In the [SQL correction test](../../tests/sql/test_automatic_relief_v2.py), verified absence raised a shift from 32.9 to 49.0. Corrected attendance returned the score to 32.9. All three revisions remain available without a reviewer.
 
 ### The same output against different plans
 
@@ -40,14 +63,16 @@ For example, suppose the same two jobs A and C are completed. Each job below is 
 | Frozen plan | Output | Adherence | Score | What to review |
 | --- | ---: | ---: | ---: | --- |
 | A and C | 100% | 100% | 100.0 | Both done |
-| A and B, B was MUST | 100% | 50% | 90.0 | Unexplained MUST miss |
-| A and B, B was FILL | 100% | 50% | 90.0 | Missed planned work |
+| A and B, B was MUST | 100% | 50% | 80.0 | Unexplained MUST miss |
+| A and B, B was FILL | 100% | 50% | 80.0 | Missed planned work |
 
 These are three alternative starting plans in a [controlled test](../../tests/unit/test_grade_plan_binding.py). The last two results illustrate why a high score alone cannot certify economic priority. [Open the example](../../evidence/30/priority_view/README.md) to see what the manager can investigate. A [six-shift replay](../../evidence/30/binding_next/README.md) shows a job changing from PLAN to MUST after its free slack fell from 431 minutes to zero.
 
 An executable plan finalized exactly at the shift boundary qualifies. A replacement finalized a microsecond later cannot displace that timely plan. A verified correction to the completion time can move credit between shifts. In the second test, a corrected completion moved into the earlier shift and total planned credit stayed at 200 minutes. Store revisions with their evidence and retain the previous result. Changes in recorded work can be reconciled without another scheduling pass.
 
 ## Original stage 00 review
+
+> Historical design. A-93 through A-96 supersede earlier demonstration weights and manual review recommendations above and below.
 
 **The grading requirement is in the specification. A complete history of changes during a shift is only partly covered.** The owner confirmed one pre-shift production run, with the plan ready at shift start. Keep observing after that plan is ready. A change in factory conditions can make an assignment unsafe, provide evidence for a missed goal or affect the next plan. Those are three separate decisions.
 

@@ -1,0 +1,456 @@
+{
+  "comparison_sha": "5c35ace558b015d935437153dd6f5d3b077c49b1ba5879be4df491f44eba20e7",
+  "driver_sha": "90903fa1f1494d8b9e2b7224e631de4c0239e948943fe2642c8e59b5cfea65f3",
+  "lead_quarter": {
+    "earned_minutes": 73734,
+    "elapsed_ns": [
+      288296998
+    ],
+    "grade": "C",
+    "job_groups": 92,
+    "jobs_bytes": 18592,
+    "jobs_ns": [
+      154742560
+    ],
+    "jobs_repeat_median_ns": null,
+    "planned_minutes": 98820,
+    "repeat_median_ns": null,
+    "response_bytes": 53041,
+    "score": "74.6",
+    "stamp": "c7b52ed6063a5315a6d23db7",
+    "team_shifts": 276
+  },
+  "other_team_status": 403,
+  "pairs": [
+    {
+      "original": {
+        "body_sha": "8fe597fe9d07c354e37fc4a56ba1af9cf47feac5e0b1a68a6986e3325a0d8b2e",
+        "earned_minutes": 2235114,
+        "elapsed_ns": [
+          7742647584,
+          59347934
+        ],
+        "grade": "C",
+        "job_groups": 2760,
+        "jobs_bytes": 18650,
+        "jobs_ns": [
+          1365163782,
+          60565375
+        ],
+        "jobs_repeat_median_ns": 60565375,
+        "planned_minutes": 2980260,
+        "repeat_median_ns": 59347934,
+        "response_bytes": 71251,
+        "score": "75.0",
+        "stamp": "713f41d5072e40047fb20c93",
+        "team_shifts": 8280
+      },
+      "summary": {
+        "body_sha": "8fe597fe9d07c354e37fc4a56ba1af9cf47feac5e0b1a68a6986e3325a0d8b2e",
+        "earned_minutes": 2235114,
+        "elapsed_ns": [
+          3585797430,
+          97888339
+        ],
+        "grade": "C",
+        "job_groups": 2760,
+        "jobs_bytes": 18650,
+        "jobs_ns": [
+          1129048507,
+          44427332
+        ],
+        "jobs_repeat_median_ns": 44427332,
+        "planned_minutes": 2980260,
+        "repeat_median_ns": 97888339,
+        "response_bytes": 71251,
+        "score": "75.0",
+        "stamp": "713f41d5072e40047fb20c93",
+        "team_shifts": 8280
+      }
+    },
+    {
+      "original": {
+        "body_sha": "8fe597fe9d07c354e37fc4a56ba1af9cf47feac5e0b1a68a6986e3325a0d8b2e",
+        "earned_minutes": 2235114,
+        "elapsed_ns": [
+          4870642795,
+          92679592
+        ],
+        "grade": "C",
+        "job_groups": 2760,
+        "jobs_bytes": 18650,
+        "jobs_ns": [
+          1020778322,
+          49335893
+        ],
+        "jobs_repeat_median_ns": 49335893,
+        "planned_minutes": 2980260,
+        "repeat_median_ns": 92679592,
+        "response_bytes": 71251,
+        "score": "75.0",
+        "stamp": "713f41d5072e40047fb20c93",
+        "team_shifts": 8280
+      },
+      "summary": {
+        "body_sha": "8fe597fe9d07c354e37fc4a56ba1af9cf47feac5e0b1a68a6986e3325a0d8b2e",
+        "earned_minutes": 2235114,
+        "elapsed_ns": [
+          3207521465,
+          56606979
+        ],
+        "grade": "C",
+        "job_groups": 2760,
+        "jobs_bytes": 18650,
+        "jobs_ns": [
+          918127409,
+          40435417
+        ],
+        "jobs_repeat_median_ns": 40435417,
+        "planned_minutes": 2980260,
+        "repeat_median_ns": 56606979,
+        "response_bytes": 71251,
+        "score": "75.0",
+        "stamp": "713f41d5072e40047fb20c93",
+        "team_shifts": 8280
+      }
+    },
+    {
+      "original": {
+        "body_sha": "8fe597fe9d07c354e37fc4a56ba1af9cf47feac5e0b1a68a6986e3325a0d8b2e",
+        "earned_minutes": 2235114,
+        "elapsed_ns": [
+          6823238065,
+          89266061
+        ],
+        "grade": "C",
+        "job_groups": 2760,
+        "jobs_bytes": 18650,
+        "jobs_ns": [
+          2003710589,
+          44164026
+        ],
+        "jobs_repeat_median_ns": 44164026,
+        "planned_minutes": 2980260,
+        "repeat_median_ns": 89266061,
+        "response_bytes": 71251,
+        "score": "75.0",
+        "stamp": "713f41d5072e40047fb20c93",
+        "team_shifts": 8280
+      },
+      "summary": {
+        "body_sha": "8fe597fe9d07c354e37fc4a56ba1af9cf47feac5e0b1a68a6986e3325a0d8b2e",
+        "earned_minutes": 2235114,
+        "elapsed_ns": [
+          3353541762,
+          66175918
+        ],
+        "grade": "C",
+        "job_groups": 2760,
+        "jobs_bytes": 18650,
+        "jobs_ns": [
+          1104735851,
+          59679558
+        ],
+        "jobs_repeat_median_ns": 59679558,
+        "planned_minutes": 2980260,
+        "repeat_median_ns": 66175918,
+        "response_bytes": 71251,
+        "score": "75.0",
+        "stamp": "713f41d5072e40047fb20c93",
+        "team_shifts": 8280
+      }
+    },
+    {
+      "original": {
+        "body_sha": "8fe597fe9d07c354e37fc4a56ba1af9cf47feac5e0b1a68a6986e3325a0d8b2e",
+        "earned_minutes": 2235114,
+        "elapsed_ns": [
+          5072242484,
+          51869976
+        ],
+        "grade": "C",
+        "job_groups": 2760,
+        "jobs_bytes": 18650,
+        "jobs_ns": [
+          1043811247,
+          65740071
+        ],
+        "jobs_repeat_median_ns": 65740071,
+        "planned_minutes": 2980260,
+        "repeat_median_ns": 51869976,
+        "response_bytes": 71251,
+        "score": "75.0",
+        "stamp": "713f41d5072e40047fb20c93",
+        "team_shifts": 8280
+      },
+      "summary": {
+        "body_sha": "8fe597fe9d07c354e37fc4a56ba1af9cf47feac5e0b1a68a6986e3325a0d8b2e",
+        "earned_minutes": 2235114,
+        "elapsed_ns": [
+          3173140935,
+          69642898
+        ],
+        "grade": "C",
+        "job_groups": 2760,
+        "jobs_bytes": 18650,
+        "jobs_ns": [
+          1252713784,
+          47901445
+        ],
+        "jobs_repeat_median_ns": 47901445,
+        "planned_minutes": 2980260,
+        "repeat_median_ns": 69642898,
+        "response_bytes": 71251,
+        "score": "75.0",
+        "stamp": "713f41d5072e40047fb20c93",
+        "team_shifts": 8280
+      }
+    },
+    {
+      "original": {
+        "body_sha": "8fe597fe9d07c354e37fc4a56ba1af9cf47feac5e0b1a68a6986e3325a0d8b2e",
+        "earned_minutes": 2235114,
+        "elapsed_ns": [
+          4982482367,
+          54647225
+        ],
+        "grade": "C",
+        "job_groups": 2760,
+        "jobs_bytes": 18650,
+        "jobs_ns": [
+          1139466810,
+          63704546
+        ],
+        "jobs_repeat_median_ns": 63704546,
+        "planned_minutes": 2980260,
+        "repeat_median_ns": 54647225,
+        "response_bytes": 71251,
+        "score": "75.0",
+        "stamp": "713f41d5072e40047fb20c93",
+        "team_shifts": 8280
+      },
+      "summary": {
+        "body_sha": "8fe597fe9d07c354e37fc4a56ba1af9cf47feac5e0b1a68a6986e3325a0d8b2e",
+        "earned_minutes": 2235114,
+        "elapsed_ns": [
+          3366651734,
+          59763779
+        ],
+        "grade": "C",
+        "job_groups": 2760,
+        "jobs_bytes": 18650,
+        "jobs_ns": [
+          1009285855,
+          50643666
+        ],
+        "jobs_repeat_median_ns": 50643666,
+        "planned_minutes": 2980260,
+        "repeat_median_ns": 59763779,
+        "response_bytes": 71251,
+        "score": "75.0",
+        "stamp": "713f41d5072e40047fb20c93",
+        "team_shifts": 8280
+      }
+    }
+  ],
+  "process_kib_before": 67520,
+  "process_kib_peak": 67520,
+  "reads": {
+    "one_day": {
+      "earned_minutes": 25164,
+      "elapsed_ns": [
+        189074548,
+        48173906,
+        50525651,
+        82421427
+      ],
+      "grade": "C",
+      "job_groups": 30,
+      "jobs_bytes": 11433,
+      "jobs_ns": [
+        172380110,
+        36560796,
+        76467010,
+        45219431
+      ],
+      "jobs_repeat_median_ns": 45219431,
+      "planned_minutes": 33480,
+      "repeat_median_ns": 50525651,
+      "response_bytes": 18000,
+      "score": "75.2",
+      "stamp": "713f41d5072e40047fb20c93",
+      "team_shifts": 90
+    },
+    "one_shift": {
+      "earned_minutes": 8376,
+      "elapsed_ns": [
+        188123931,
+        83843594,
+        56432999,
+        45546141
+      ],
+      "grade": "C",
+      "job_groups": 30,
+      "jobs_bytes": 11270,
+      "jobs_ns": [
+        185058575,
+        111247064,
+        37872180,
+        37620882
+      ],
+      "jobs_repeat_median_ns": 37872180,
+      "planned_minutes": 11160,
+      "repeat_median_ns": 56432999,
+      "response_bytes": 17770,
+      "score": "75.1",
+      "stamp": "713f41d5072e40047fb20c93",
+      "team_shifts": 30
+    },
+    "owner_quarter": {
+      "earned_minutes": 445338,
+      "elapsed_ns": [
+        818554517,
+        102280646,
+        155856311,
+        76474984
+      ],
+      "grade": "C",
+      "job_groups": 552,
+      "jobs_bytes": 18658,
+      "jobs_ns": [
+        510175854,
+        100980060,
+        106844031,
+        37501457
+      ],
+      "jobs_repeat_median_ns": 100980060,
+      "planned_minutes": 594000,
+      "repeat_median_ns": 102280646,
+      "response_bytes": 59501,
+      "score": "75.0",
+      "stamp": "713f41d5072e40047fb20c93",
+      "team_shifts": 1656
+    },
+    "quarter": {
+      "earned_minutes": 2235114,
+      "elapsed_ns": [
+        3543769539,
+        75735670,
+        50897880,
+        60236756
+      ],
+      "grade": "C",
+      "job_groups": 2760,
+      "jobs_bytes": 18650,
+      "jobs_ns": [
+        852347192,
+        42493422,
+        38613718,
+        96272363
+      ],
+      "jobs_repeat_median_ns": 42493422,
+      "planned_minutes": 2980260,
+      "repeat_median_ns": 60236756,
+      "response_bytes": 71251,
+      "score": "75.0",
+      "stamp": "713f41d5072e40047fb20c93",
+      "team_shifts": 8280
+    },
+    "range": {
+      "earned_minutes": 680400,
+      "elapsed_ns": [
+        1080302989,
+        92432971,
+        91742424,
+        103153158
+      ],
+      "grade": "C",
+      "job_groups": 840,
+      "jobs_bytes": 18647,
+      "jobs_ns": [
+        590728448,
+        90859544,
+        115236500,
+        154850075
+      ],
+      "jobs_repeat_median_ns": 115236500,
+      "planned_minutes": 907200,
+      "repeat_median_ns": 92432971,
+      "response_bytes": 34155,
+      "score": "75.0",
+      "stamp": "713f41d5072e40047fb20c93",
+      "team_shifts": 2520
+    },
+    "team_quarter": {
+      "earned_minutes": 74112,
+      "elapsed_ns": [
+        394383990,
+        47230062,
+        52157036,
+        55077501
+      ],
+      "grade": "C",
+      "job_groups": 92,
+      "jobs_bytes": 18593,
+      "jobs_ns": [
+        427647343,
+        58501849,
+        45214588,
+        104674342
+      ],
+      "jobs_repeat_median_ns": 58501849,
+      "planned_minutes": 98820,
+      "repeat_median_ns": 52157036,
+      "response_bytes": 53326,
+      "score": "75.0",
+      "stamp": "713f41d5072e40047fb20c93",
+      "team_shifts": 276
+    },
+    "week": {
+      "earned_minutes": 170478,
+      "elapsed_ns": [
+        408777899,
+        41398910,
+        43287064,
+        46460691
+      ],
+      "grade": "C",
+      "job_groups": 210,
+      "jobs_bytes": 18639,
+      "jobs_ns": [
+        310663094,
+        45629038,
+        42408893,
+        54676252
+      ],
+      "jobs_repeat_median_ns": 45629038,
+      "planned_minutes": 226800,
+      "repeat_median_ns": 43287064,
+      "response_bytes": 21799,
+      "score": "75.2",
+      "stamp": "713f41d5072e40047fb20c93",
+      "team_shifts": 630
+    }
+  },
+  "revised_shift": {
+    "earned_minutes": 7998,
+    "elapsed_ns": [
+      173470586
+    ],
+    "grade": "C",
+    "job_groups": 30,
+    "jobs_bytes": 11268,
+    "jobs_ns": [
+      142570638
+    ],
+    "jobs_repeat_median_ns": null,
+    "planned_minutes": 11160,
+    "repeat_median_ns": null,
+    "response_bytes": 17750,
+    "score": "71.7",
+    "stamp": "c7b52ed6063a5315a6d23db7",
+    "team_shifts": 30
+  },
+  "seed_ns": 372078361772,
+  "synthetic": true
+}

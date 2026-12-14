@@ -22,6 +22,7 @@ from tools.scoring_lab.experiments import (
     runs,
     simulate,
 )
+from tools.scoring_lab.facts import grading
 
 SPECS = Path("tools/scoring_lab/specs")
 
@@ -76,6 +77,12 @@ def reduced_runs(tmp_path_factory):
     assert replay["rerun_verified"] and replay["replay"] == _proof(replay)
     ((saved, db),) = runs(root)
     assert saved == _execute((design, root, False))
+    assert grading().policy_key == "grading-demo-v1"
+    assert (
+        saved["policy"]["grading-demo-v1"]
+        == saved["measurements"]["policy_sha"]
+        == grading().semantic_sha
+    )
     assert saved["reduced_diagnostic"] and saved["audit"]["behavior"]["passed"] is None
     assert saved["audit"]["required_groups"] == 15
     assert saved["audit"]["plans"] == 6 and saved["audit"]["team_shifts"] == 42

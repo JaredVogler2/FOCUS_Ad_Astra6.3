@@ -12,6 +12,7 @@ __all__ = ("address", "test_every_view_every_state")
 def test_browser_matrix(browser, dashboard_demo):
     report = audit(browser, dashboard_demo, (375, 390, 820, 1280), ("ios", "classic"))
     assert len([c for c in report["checks"] if c["persona"] == "manager"]) == 8 * len(VIEWS_27)
+    assert len([c for c in report["checks"] if c["view"] == "inbox" and c["persona"] == "me"]) == 8
     failures = [
         (c["view"], c["layout"], c["width"], c["reasons"]) for c in report["checks"] if not c["passed"]
     ]
@@ -28,7 +29,9 @@ def test_turnover_view(page, dashboard_demo):
     assert {r["unit_id"] for r in data["open_work"]} == set(data["open_units"])
     expect(view.get_by_test_id("open-units")).to_contain_text(data["open_work"][0]["soi"])
     expect(view.get_by_test_id("next-actions")).to_contain_text(data["next_shift_actions"][0]["soi"])
-    expect(view.get_by_test_id("pending-claims")).to_contain_text("Skill shortage")
+    assert data["automatic_relief"] and not data["pending_claims"]
+    expect(view.get_by_test_id("disruption-reports")).to_contain_text("Skill shortage")
+    expect(view).not_to_contain_text("Awaiting review")
     expect(view).to_contain_text("Carry-in next shift")
 
 

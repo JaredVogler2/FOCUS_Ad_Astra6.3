@@ -10,15 +10,13 @@ from time import perf_counter_ns
 
 import yaml
 
-from focus.config import load_settings
 from focus.data.fullscale_fixture import FleetSpec
-from focus.policy import load_policy_set
 from focus.sim.traits import TRAITS, FloorSpec
 from focus.simulation.benchmark_receipts import peak_rss_mb, provenance
 from tools.scoring_lab.archetypes import assignments, thirds
 from tools.scoring_lab.audit import audit_run
 from tools.scoring_lab.environment import require_baseline
-from tools.scoring_lab.facts import read_sim
+from tools.scoring_lab.facts import control_policies, read_sim
 from tools.scoring_lab.report import encode, plain, write
 
 FLEETS = {
@@ -198,7 +196,7 @@ def jobs(spec, *, reduced=False):
     from focus.sim.runner import teams
 
     _validate_spec(spec)
-    policies = load_policy_set(load_settings({}))
+    policies = control_policies()
     require_baseline(policies.grading)
     context = provenance()
     lab_root = Path(__file__).parent
@@ -281,6 +279,7 @@ def _execute(task):
             traits=row["assignment"],
             twin_pair_id=row["pair_id"],
             disruptions=row["disruptions"],
+            grading_policy_id=control_policies().grading.policy_key,
             **options,
         )
         elapsed = (perf_counter_ns() - started) // 1_000_000

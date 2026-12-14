@@ -15,14 +15,14 @@ function describe(unit) {
   ].filter(Boolean).join(" · ");
 }
 
-function newClaim(api, goal, units) {
+function newClaim(api, goal, units, manual) {
   const work = field("unit_id", "Affected work", "select", {choices: [
     ["", "Choose a work unit"], ...units.map(unit => [unit.unit_id, describe(unit)])
   ]});
   const cause = field("cause", "Disruption cause", "select", {choices: [
     ["", "Choose a cause"], ...causes.map(id => [id, label(id)])
   ]});
-  const notes = field("notes", "Claim notes", "textarea", {max: 2000, required: false});
+  const notes = field("notes", manual ? "Claim notes" : "Report notes", "textarea", {max: 2000, required: false});
   const pred = predecessor();
   const origin = field("origin_team", "Predecessor team", "text", {max: 64});
   const evidence = field("evidence_ids", "Evidence ID", "text");
@@ -42,6 +42,15 @@ function newClaim(api, goal, units) {
     notes.input.setCustomValidity("");
     guide.textContent = needsNotes ? "Explain the disruption in at least 10 characters." :
       "Notes are optional. Record any relevant context.";
+    if (!manual && code === "LATE_PART") {
+      guide.textContent += " Late, lost or missing parts and time spent searching do not excuse work. A verified correction of an eTRAC hold on the wrong job may qualify.";
+    }
+    if (!manual && code === "DURATION_OVERRUN") {
+      guide.textContent += " A long flow helps Industrial Engineering check the standard. It does not excuse work on its own.";
+    }
+    if (!manual && code === "REWORK_INJECTION") {
+      guide.textContent += " Rework alone does not excuse work. Mechanic damage is ineligible.";
+    }
   }
   cause.input.addEventListener("change", update);
   update();
@@ -61,7 +70,7 @@ function newClaim(api, goal, units) {
     return body;
   });
   grid.append(work.wrap, cause.wrap, pred.wrap, origin.wrap, evidence.wrap, notes.wrap, guide);
-  actions.append(submitControl("Submit claim"));
+  actions.append(submitControl(manual ? "Submit claim" : "Submit report"));
   return form;
 }
 
@@ -91,16 +100,17 @@ function review(api, goal, claim, area, trigger, units) {
   notes.input.focus();
 }
 
-function history(card, api, groups, grants, units, team) {
+function history(card, api, groups, grants, units, team, manual) {
   const claims = [];
   const decisions = [];
   const area = el("div", "review-area");
   const reviewer = grants.includes("excusal_decider");
   for (const goal of groups) {
     const replaced = new Set(goal.claims.map(c => c.supersedes));
-    const superseded = new Set(goal.decisions.map(d => d.supersedes));
+    const reviewed = manual ? goal.decisions : [];
+    const superseded = new Set(reviewed.map(d => d.supersedes));
     const decided = new Set();
-    for (const decision of goal.decisions) {
+    for (const decision of reviewed) {
       const old = superseded.has(decision.decision_id);
       decisions.push({goal, decision, old});
       if (!old && ["APPROVED", "REJECTED"].includes(decision.decision)) {
@@ -112,16 +122,19 @@ function history(card, api, groups, grants, units, team) {
     }
   }
   if (claims.length) {
-    card.append(table("disruption-claims-list", "Disruption claims", [
+    card.append(table("disruption-claims-list", manual ? "Disruption claims" : "Disruption reports", [
       ["team", "Team"], ["cause", "Cause"], ["at", "Reported"], ["state", "Status"],
-      ["evidence", "Evidence"], ["action", "Review status"]
+      ["evidence", "Evidence"], ["action", manual ? "Review status" : "Source"]
     ], claims, ({goal, claim, old, closed}, tr) => {
       tr.dataset.claimId = claim.claim_id;
       const evidence = el("div", "job");
       const ids = [el("code", null, claim.claim_id), ...claim.unit_ids.map(id => el("code", null, id))];
-      evidence.append(el("span", null, claim.evidence_count + (claim.evidence_count === 1 ? " reference" : " references")), detail("Claim and work IDs", ids));
+      const count = claim.evidence_count + (claim.evidence_count === 1 ? " reference" : " references");
+      evidence.append(el("span", null, count), detail(manual ? "Claim and work IDs" : "Report and work IDs", ids));
       let action = "—";
-      if (goal.of_record === false) action = "Earlier plan";
+      if (!manual) {
+        action = claim.attribution === "AUTO" ? "Detected automatically" : claim.own_claim ? "Your report" : "Reported manually";
+      } else if (goal.of_record === false) action = "Earlier plan";
       else if (closed) action = "Reviewed";
       else if (claim.own_claim) action = "Your claim · independent review required";
       else if (reviewer && claim.own_claim === false && !old && claim.status === "SUBMITTED") {
@@ -139,9 +152,9 @@ function history(card, api, groups, grants, units, team) {
       };
     }));
   } else {
-    card.append(el("p", "no-data", "No disruption claims for this shift."));
+    card.append(el("p", "no-data", manual ? "No disruption claims for this shift." : "No disruption reports for this shift."));
   }
-  card.append(area);
+  if (manual) card.append(area);
   if (decisions.length) {
     card.append(table("excusal-decisions-list", "Excusal decisions", [
       ["team", "Team"], ["decision", "Excusal decision"], ["track", "Track"],
@@ -160,9 +173,6 @@ function history(card, api, groups, grants, units, team) {
 }
 
 export async function renderClaims(host, params, api, result) {
-  const {card, top} = panel("Disruption claims and excusal decisions",
-    "A claim is evidence. Only an independent decision can excuse work.");
-  host.append(card);
   const grants = api.context.data.identity.grants;
   const query = new URLSearchParams(params);
   const team = query.get("team");
@@ -170,6 +180,15 @@ export async function renderClaims(host, params, api, result) {
   const expired = result?.data.goals?.some(g => g.team === team && g.details === "DETAILS_EXPIRED");
   if (team && !expired && (canClaim || grants.includes("excusal_decider"))) query.set("include_units", "true");
   const response = await api.get("disruption-claims?" + query);
+  // Only the explicit legacy policy exposes reviewer controls.
+  const manual = response.data?.automatic_relief === false;
+  const {card, top} = manual ?
+    panel("Disruption claims and excusal decisions",
+      "A claim is evidence. Only an independent decision can excuse work.") :
+    panel("Disruption reports", response.data?.automatic_relief === true ?
+      "Only verified evidence can excuse missed work automatically. A report alone never changes the score." :
+      "A report alone never changes the score.");
+  host.append(card);
   if (response.status !== "ready" || response.reasons?.length) {
     card.append(stateCard(response.status, response.reasons));
   }
@@ -189,11 +208,12 @@ export async function renderClaims(host, params, api, result) {
     const goal = goals.find(g => g.team === team && g.of_record && g.units?.length);
     if (goal) {
       const slot = el("div");
-      const toggle = button("New claim", null, () => {
-        if (!slot.firstChild) slot.append(newClaim(api, goal, goal.units.map(u => units.get(u.unit_id))));
+      const title = manual ? "New claim" : "New report";
+      const toggle = button(title, null, () => {
+        if (!slot.firstChild) slot.append(newClaim(api, goal, goal.units.map(u => units.get(u.unit_id)), manual));
         slot.hidden = !slot.hidden;
         toggle.setAttribute("aria-expanded", String(!slot.hidden));
-        toggle.textContent = slot.hidden ? "New claim" : "Close form";
+        toggle.textContent = slot.hidden ? title : "Close form";
         if (!slot.hidden) slot.querySelector("select").focus();
       });
       slot.hidden = true;
@@ -201,10 +221,10 @@ export async function renderClaims(host, params, api, result) {
       top.append(toggle);
       card.append(slot);
     } else if (!team) {
-      card.append(el("p", "no-data", "Choose a team to submit a disruption claim."));
+      card.append(el("p", "no-data", manual ? "Choose a team to submit a disruption claim." : "Choose a team to report a disruption."));
     } else {
-      card.append(el("p", "no-data", "No frozen work is available for a new claim."));
+      card.append(el("p", "no-data", manual ? "No frozen work is available for a new claim." : "No frozen work is available for a new report."));
     }
   }
-  history(card, api, goals, grants, units, team);
+  history(card, api, goals, grants, units, team, manual);
 }

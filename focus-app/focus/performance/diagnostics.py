@@ -7,7 +7,7 @@ from datetime import date, timedelta
 from fractions import Fraction
 
 from focus.codec import canonical_bytes, decode_canonical
-from focus.contracts.evaluation import Executability, SwapWatch
+from focus.contracts.evaluation import Executability, PromiseCoverage, SwapWatch
 from focus.contracts.events import DisruptionClaim, ExcusalDecision, OffplanFact, UnitFact
 from focus.performance.disruption import effective_claims, effective_decisions
 from focus.performance.score import offplan_credit
@@ -23,6 +23,21 @@ _ZERO = Fraction(0)
 
 def _ratio(numerator, denominator):
     return numerator / denominator if numerator is not None and denominator else None
+
+
+def _promises(promised, touched):
+    return PromiseCoverage(promised, touched, Fraction(touched, promised) if promised else None)
+
+
+def promise_coverage(goal, worked_phases):
+    """One promise per job in the original team-shift, regardless of amendments or relief."""
+    promised, touched = set(), set()
+    for unit in goal.units:
+        job_id = unit.job.id
+        promised.add(job_id)
+        if unit.phase in worked_phases:
+            touched.add(job_id)
+    return _promises(len(promised), len(touched))
 
 
 def _watch(missed, silent, silent_must, overlap, overlap_must, expected, must, credit):
@@ -199,12 +214,22 @@ def shift_executability(
     unit_facts: Iterable[UnitFact],
     claims: Iterable[DisruptionClaim],
     decisions: Iterable[ExcusalDecision],
+    *,
+    automatic_links=(),
 ) -> Executability | None:
     """Count each unit once, preserving unknown or conflicting causal attribution."""
     planned = excused = done = early = _ZERO
     causes = defaultdict(Fraction)
     owners = defaultdict(Fraction)
+    if automatic_links:
+        claims = tuple(claims)
     origins = _origins(claims, decisions)
+    if automatic_links:
+        by_id = {c.id: c for c in claims}
+        for unit, key in automatic_links:
+            claim = by_id[key]
+            cause = "WRONG_ETRAC_JOB" if claim.cause == "LATE_PART" else claim.cause
+            origins[claim.goal_id, unit].add((cause, claim.origin_team))
     for fact in unit_facts:
         minutes = fact.standard_person_minutes
         planned += minutes
@@ -325,11 +350,20 @@ def pooled_diagnostics(rows, *, fleet=False, job_rows=None, as_of=None):
     """Fold authorized rows once. Only the whole fleet may request a fleet alarm."""
     teams = defaultdict(_SwapTotals)
     by_shift = defaultdict(_ExecutionTotals)
+    promised = touched = 0
+    has_promises = missing_promises = False
     # Keep one accumulator per team and per shift, never every decoded team-shift.
     for row in rows:
         teams[row.team].add(_read(row, "swap", SwapWatch))
         index = row.shift.production_day.toordinal() * 3 + row.shift.shift_number if fleet else 0
         by_shift[index].add(_read(row, "executability", Executability))
+        has_promises |= "promises" in (row.shift.loss_by_cause or {})
+        counts = _read(row, "promises", PromiseCoverage)
+        if counts is None:
+            missing_promises = True
+        else:
+            promised += counts.promised
+            touched += counts.touched
 
     period = _SwapTotals()
     by_team = {}
@@ -352,4 +386,7 @@ def pooled_diagnostics(rows, *, fleet=False, job_rows=None, as_of=None):
             repeat_miss_jobs=repeat_miss_jobs(job_rows, as_of) if job_rows is not None else None,
             plan_quality_alarm=plan_quality_alarm(_fleet_shifts(by_shift)) if fleet else None,
         )
-    return {"swap": watch, "executability": execution}
+    result = {"swap": watch, "executability": execution}
+    if has_promises:
+        result["promises"] = None if missing_promises else _promises(promised, touched)
+    return result

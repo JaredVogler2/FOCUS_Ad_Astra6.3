@@ -22,6 +22,7 @@ const implemented = new Map([
   ["performance", lazy(() => import("./performance.js?v=1"))],
   ["ie", lazy(() => import("./ie.js?v=1"))],
   ["development", lazy(() => import("./development.js?v=1"))],
+  ["inbox", lazy(() => import("./inbox.js?v=1"))],
   ["quality", lazy(() => import("./quality.js?v=1"))],
   ["twin", lazy(() => import("./twin.js?v=1"))],
   ["arena", lazy(() => import("./arena.js?v=1"))],

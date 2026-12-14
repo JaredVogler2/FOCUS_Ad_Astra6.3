@@ -8,15 +8,17 @@ from base64 import b64decode
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from fractions import Fraction
+from hashlib import sha256
 from typing import NamedTuple
 
-from focus.codec import canonical_bytes, strict_loads
+from focus.codec import canonical_bytes, encode_plain, strict_loads
 from focus.contracts.evaluation import Evaluation, decode_loss
 from focus.data.history_reads import evidence_for
 from focus.data.history_store import JobOutcome, TeamShift, _stamp, _text
-from focus.data.payloads import decode_gzip, decode_payload
+from focus.data.payloads import PayloadError, decode_gzip, decode_payload
 from focus.data.sql import SqlError
 from focus.data.sql_store import SqlStore
+from focus.data.typed_batches import batch_readers
 
 
 class StoredEvaluation(NamedTuple):
@@ -349,11 +351,11 @@ def _fixture_rows(store, f):
         yield StoredShift(e, shift, r["result"]["expired"])
 
 
-def iter_rows(store, scope, start, end, **filters):
+def iter_rows(store, scope, start, end, *, summary=False, **filters):
     """Stream in production order. Do not retain earlier decoded diagnostics."""
     f = _Filter(scope, start, end, **filters)
     if isinstance(store, SqlStore):
-        yield from _sql_rows(store, f)
+        yield from (_sql_summary if summary else _sql_rows)(store, f)
     else:
         yield from _fixture_rows(store, f)
 
@@ -387,6 +389,16 @@ def jobs(store, scope, start, end, *, outcome=None, **filters):
         yield from _sql_jobs(store, f, outcome)
     else:
         yield from _fixture_jobs(store, f, outcome)
+
+
+def job_page(store, scope, start, end, *, group, limit, job_page, **filters):
+    if not isinstance(store, SqlStore):
+        return None
+    from focus.data.performance_pages import page
+
+    return page(
+        store, _Filter(scope, start, end, **filters), group=group, limit=limit, job_page=job_page
+    )
 
 
 def _sql_rows(store, f):
@@ -454,6 +466,85 @@ def _sql_rows(store, f):
                 decode_loss(loss) if loss else None,
             )
             yield StoredShift(e, shift, bool(expired))
+
+
+class _PeriodShift(NamedTuple):
+    production_day: date
+    shift_number: int
+    superintendent: str | None
+    superintendent_note: str | None
+    loss_by_cause: object
+
+
+class _PeriodRow(NamedTuple):
+    evaluation: Evaluation
+    shift: _PeriodShift
+
+    @property
+    def team(self):
+        return self.evaluation.team
+
+
+def _period_reader(scope):
+    """Check every immutable evaluation, amortizing schema resolution over one request.
+
+    The fixed wire types on Evaluation preserve their JSON form after validation
+    (including canonical instants, reduced fractions and exact Decimal strings).
+    Compare both original byte strings. Invalid encodings take the regular reader
+    for its exact diagnostics. Keep no references to any prior request.
+    """
+    read = batch_readers({"e": Evaluation})["e"]
+
+    def checked(ident, raw, digest, team, shift_id, revision, exact):
+        if type(raw) is not bytes or sha256(raw).hexdigest() != digest:
+            raise PayloadError("PAYLOAD_SHA_MISMATCH")
+        try:
+            doc = strict_loads(raw)
+            e = read(doc)
+        except (ValueError, TypeError, OverflowError, RecursionError):
+            # Preserve the canonical reader's errors for malformed inputs.
+            e = _checked(scope, ident, raw, digest)
+            components = canonical_bytes(e.components)
+        else:
+            if encode_plain(doc) != raw:
+                raise PayloadError("NONCANONICAL_PAYLOAD")
+            components = encode_plain(doc["components"])
+        if (e.scope_key, e.evaluation_id, e.team, e.shift_id, e.revision) != (
+            scope,
+            ident,
+            team,
+            shift_id,
+            revision,
+        ) or components != exact:
+            raise SqlError("ROW_EVALUATION_MISMATCH", 51810)
+        return e
+
+    return checked
+
+
+def _sql_summary(store, f):
+    """Only the fields a live period rollup consumes. Freezes and detail retain full rows."""
+    where, args = f.sql()
+    table = store.resolve("focus.TeamShiftPerformance")
+    evals = store.resolve("focus.Evaluation")
+    head = store.resolve("focus.vCurrentEvaluation")
+    checked = _period_reader(f.scope)
+    with store.transaction() as cur:
+        cur.execute(
+            f"""SELECT s.EvaluationId,e.Payload,e.ContentSha,s.Team,s.ShiftId,s.Revision,
+            s.ComponentsPayload,CONVERT(char(10),s.ProductionDay,23),s.ShiftNumber,
+            s.Superintendent,s.SuperintendentNote,s.LossByCausePayload
+            FROM {table} s JOIN {head} h ON h.EvaluationId=s.EvaluationId AND h.ScopeKey=s.ScopeKey
+            JOIN {evals} e ON e.EvaluationId=s.EvaluationId
+            WHERE {where} ORDER BY s.ProductionDay,s.ShiftNumber,s.Team""",
+            args,
+        )
+        for ident, raw, sha, team, sid, rev, exact, day, number, owner, note, loss in cur:
+            e = checked(ident, raw, sha, team, sid, rev, exact)
+            shift = _PeriodShift(
+                date.fromisoformat(day), number, owner, note, decode_loss(loss) if loss else None
+            )
+            yield _PeriodRow(e, shift)
 
 
 def _sql_jobs(store, f, outcome):

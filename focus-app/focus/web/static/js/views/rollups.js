@@ -1,10 +1,10 @@
-// A single request pair for the selected scope and inclusive production dates.
-// Both responses must refer to the same evaluation revision before display.
+// Show the authorized period result as soon as it arrives. A job page can
+// join it only after both reads agree on policy, revision and coverage.
 import {
   TEXT, badge, button, el, failure, fmtMinutes, fmtNumber, fmtRational,
   label, present, stateCard
 } from "./common.js?v=1";
-import {detail, metrics, panel, table} from "./widgets.js?v=1";
+import {detail, metrics, panel, promiseCoverage, table} from "./widgets.js?v=1";
 
 const periods = [
   ["shift", "Shift"], ["day", "Day"], ["week", "Week"], ["rolling30", "Last 30 days"],
@@ -284,7 +284,7 @@ function resultCard(data, selection, ready, by, outcome) {
   card.append(top, note);
   const review = graded && priorityReview(data.diagnostics?.swap, selection, by, outcome);
   if (review) card.append(review);
-  card.append(totals);
+  card.append(totals, promiseCoverage(data.diagnostics?.promises, graded ? data.policy : null));
   if (partial) {
     const subset = el("div", "partial-result");
     subset.dataset.testid = "partial";
@@ -312,6 +312,9 @@ function resultCard(data, selection, ready, by, outcome) {
     items.append(pair);
   }
   const trace = el("p", "period-note", "Each shift keeps its frozen goals and approved changes. FOCUS applies one formula to the combined minutes. Credited extra work can raise output, but only planned work raises adherence. Priority tiers and delivery costs do not multiply these minutes. Values are rounded for display.");
+  if (data.policy?.charge_basis === "B") {
+    trace.append(" Verified blockers reduce expected work. The sequence deduction uses planned minutes before relief so an excuse cannot raise the deduction.");
+  }
   card.append(disclosure("Grading inputs and calculation", [trace, items]), attribution(data));
   return card;
 }
@@ -410,6 +413,81 @@ function jobRows(report, selection, by, outcome, page) {
   return card;
 }
 
+function stale(api) {
+  const card = stateCard("stale", [{
+    code: "CURSOR_STALE", message: "The performance records changed while this view was loading.",
+    next_action: "Refresh to read the same revision for the result and the job list."
+  }]);
+  card.append(button("Refresh", "refresh", api.refresh));
+  return card;
+}
+
+function loadJobs(host, api, summary, path, selection, by, outcome, page) {
+  const pending = panel("Jobs behind the result", "Loading job outcomes for this period…").card;
+  pending.setAttribute("role", "status");
+  host.append(pending);
+
+  function changed() {
+    // Invalidate the grade too when the server reports a revision change.
+    // Keep the filters so the user can refresh or choose a different period.
+    host.dataset.state = host.dataset.jobState = "stale";
+    delete host.dataset.revisionStamp;
+    host.replaceChildren(host.querySelector(".view-head"), host.querySelector("form"), stale(api));
+  }
+
+  async function request() {
+    host.dataset.jobState = "loading";
+    try {
+      const report = await api.get(path);
+      if (api.signal.aborted) return;
+      if (report.status === "blocked") {
+        host.dataset.state = host.dataset.jobState = "blocked";
+        delete host.dataset.revisionStamp;
+        host.replaceChildren(host.querySelector("h1"), stateCard("blocked", report.reasons));
+        return;
+      }
+      if (report.status === "empty" || (report.status === "unknown" && !report.data.revision_stamp)) {
+        host.dataset.jobState = report.status;
+        pending.replaceWith(stateCard(report.status, report.reasons));
+        return;
+      }
+      if (report.status === "stale" || summary.data.revision_stamp !== report.data.revision_stamp ||
+          summary.data.team_shifts !== report.data.team_shifts || summary.policy_id !== report.policy_id ||
+          (summary.status === "ready" && report.data.totals?.missing_evaluations)) {
+        changed();
+        return;
+      }
+      const jobs = jobRows(report.data, selection, by, outcome, page);
+      if (report.status !== "ready" || report.reasons?.length) {
+        pending.before(stateCard(report.status, report.reasons));
+      }
+      pending.replaceWith(jobs);
+      host.dataset.jobState = report.status;
+    } catch (error) {
+      if (api.signal.aborted) return;
+      if (error.code === "CURSOR_STALE") {
+        changed();
+        return;
+      }
+      host.dataset.jobState = "error";
+      const card = failure(error);
+      if ([401, 403].includes(error.status)) {
+        host.dataset.state = "error";
+        delete host.dataset.revisionStamp;
+        host.replaceChildren(host.querySelector("h1"), card);
+        return;
+      }
+      card.prepend(el("h2", null, "Job outcomes unavailable"));
+      card.append(button("Retry jobs", "refresh", () => {
+        card.replaceWith(pending);
+        void request();
+      }));
+      pending.replaceWith(card);
+    }
+  }
+  void request();
+}
+
 export async function render(host, params, api) {
   const context = api.context;
   const singleShift = host.dataset.view === "performance";
@@ -423,56 +501,45 @@ export async function render(host, params, api) {
   jobsParams.set("group", "job_aircraft");
   jobsParams.set("outcome", outcome);
   // Keep page state out of the rollup and every scope or filter change.
-  // For a malformed bookmark, still obtain a revision-matched pair of reads.
+  // A malformed bookmark offers a link to the first page.
   const requested = params.get("job_page") ?? "1";
   const page = /^[1-9]\d{0,6}$/.test(requested) && Number(requested) <= maxJobPage ? Number(requested) : null;
   if (page > 1) jobsParams.set("job_page", page);
   const form = data => periodForm(context, selection, data, by, outcome);
-  let summary, report;
+  let summary;
   try {
-    [summary, report] = await Promise.all([
-      api.get("performance/rollup?" + summaryParams),
-      api.get("performance/jobs?" + jobsParams)
-    ]);
+    summary = await api.get("performance/rollup?" + summaryParams);
   } catch (error) {
     if (api.signal.aborted) return;
     host.append(el("h1", null, title), form({}), failure(error));
     return;
   }
-  if (summary.status === "blocked" || report.status === "blocked") {
-    present(host, title, summary.status === "blocked" ? summary : report);
+  if (api.signal.aborted) return;
+  if (summary.status === "blocked") {
+    present(host, title, summary);
     return;
   }
-  const missing = [summary, report].find(read => read.status === "empty" ||
-    (read.status !== "ready" && !read.data.revision_stamp));
-  if (missing) {
-    present(host, title, missing);
+  if (summary.status === "empty" || (summary.status !== "ready" && !summary.data.revision_stamp)) {
+    present(host, title, summary);
     host.insertBefore(form({}), host.children[1] || null);
     return;
   }
   const data = summary.data;
-  if (!data.revision_stamp || data.revision_stamp !== report.data.revision_stamp ||
-      data.team_shifts !== report.data.team_shifts || report.policy_id !== summary.policy_id) {
+  if (!data.revision_stamp || !data.official) {
     host.dataset.state = "stale";
-    host.append(el("h1", null, title), form({}), stateCard("stale", [{
-      code: "CURSOR_STALE", message: "The performance records changed while this view was loading.",
-      next_action: "Refresh to read the same revision for the result and the job list."
-    }]), button("Refresh", "refresh", api.refresh));
+    host.append(el("h1", null, title), form({}), stale(api));
     return;
   }
   host.dataset.revisionStamp = data.revision_stamp;
   const visible = present(host, title, summary, badge(data.level));
   host.insertBefore(form(data), host.children[1] || null);
-  if (!visible || !data.official) return;
-  if (report.status !== "ready" || report.reasons?.length) {
-    host.append(stateCard(report.status, report.reasons));
-  }
+  if (!visible) return;
   if (data.team_shifts === 0) {
     host.append(stateCard("empty", [{message: "No evaluated team-shifts for " + days(data.period) +
       ". Shifts still open for credit remain pending."}]));
     return;
   }
-  host.append(resultCard(data, selection, summary.status === "ready" && report.status === "ready", by, outcome));
+  host.append(resultCard(data, selection, summary.status === "ready", by, outcome));
   const comparisons = [];
   if (data.level === "business_unit" && data.children?.length) {
     const owners = panel("Superintendents", "Based on ownership at the time of each shift");
@@ -511,5 +578,5 @@ export async function render(host, params, api) {
     group.classList.add("surface", "period-comparisons");
     host.append(group);
   }
-  host.append(jobRows(report.data, selection, by, outcome, page));
+  loadJobs(host, api, summary, "performance/jobs?" + jobsParams, selection, by, outcome, page);
 }

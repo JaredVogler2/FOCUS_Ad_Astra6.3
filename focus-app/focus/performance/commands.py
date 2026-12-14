@@ -17,7 +17,12 @@ from focus.data.sourcetime import parse_datetime
 from focus.data.sql import SqlError
 from focus.ids import digest_id, require_id
 from focus.performance.context import plan_inputs, registry_with_history
-from focus.performance.disruption import NOMINALLY_EXCUSABLE, admit_claim, admit_decision
+from focus.performance.disruption import (
+    NOMINALLY_EXCUSABLE,
+    admit_claim,
+    admit_decision,
+    automatic_relief_enabled,
+)
 from focus.runtime import IdempotencyConflict, Services, WorkerRun
 from focus.timebase import as_utc
 from focus.web.api import command_authority
@@ -33,8 +38,14 @@ _GRANTS = {
     "amendment": {"team_lead", "manager"},
     "reported_observation": {"mechanic", "team_lead"},
 }
-_ROUTES = {
-    "PREDECESSOR": ("IE",),
+_IDENTIFIED_PREDECESSORS = ("PREDECESSOR", "MISSING_PREDECESSOR", "WRONG_PREDECESSOR")
+_PARTS_DESKS = ("fulfillment", "LSCC", "supply_chain")
+REPORT_ROUTES = {
+    **dict.fromkeys((*_IDENTIFIED_PREDECESSORS, "UNKNOWN_PREDECESSOR"), ("ME", "IE")),
+    "SEARCHING_FOR_PARTS": _PARTS_DESKS,
+    "LOST_PART": _PARTS_DESKS,
+    "WRONG_ETRAC_JOB": (*_PARTS_DESKS, "ME", "IE"),
+    "MECHANIC_DAMAGE": ("QA", "ME", "IE"),
     "MISSING_TOOL": ("LSCC",),
     "MISSING_KIT": ("LSCC", "supply_chain"),
     "MISSING_PART": ("LSCC", "supply_chain"),
@@ -43,9 +54,9 @@ _ROUTES = {
     "LIAISON": ("liaison_engineering",),
 }
 _CLAIM_ROUTES = {
-    "LATE_PART": _ROUTES["LATE_PART"],
-    "CROSS_TEAM_PREDECESSOR": ("IE",),
-    "SAME_TEAM_PREDECESSOR": ("IE",),
+    "LATE_PART": REPORT_ROUTES["LATE_PART"],
+    "CROSS_TEAM_PREDECESSOR": REPORT_ROUTES["PREDECESSOR"],
+    "SAME_TEAM_PREDECESSOR": REPORT_ROUTES["PREDECESSOR"],
     "REWORK_INJECTION": ("liaison_engineering", "QA"),
     "CAPACITY_SHORTAGE": ("manager",),
     "SKILL_SHORTAGE": ("manager",),
@@ -131,25 +142,42 @@ def _body(kind, body):
     if kind in ("amendment", "excusal_decision"):
         _require(type(body["expected_version"]) is int and 0 <= body["expected_version"] < 2**31)
     if kind == "reported_observation":
+        identifiers = {"predecessor_job_id", "predecessor_soi"}
+        blocker_fields = identifiers | {"reason", "item_ref"}
         _fields(
             body,
             {key, "job_id", "kind", "effective_at", "notes"},
-            {"phase_id", "reason", "predecessor_job_id", "item_ref"},
+            blocker_fields | {"phase_id"},
         )
         _text(body["notes"], 400)
         if body["kind"] == "COMPLETED":
-            _require(not {"predecessor_job_id", "reason", "item_ref"}.intersection(body))
-        else:
-            _require(body["kind"] == "BLOCKED" and body.get("reason") in _ROUTES, "BAD_REPORT_KIND")
-            if body["reason"] == "PREDECESSOR":
-                _require(body.get("predecessor_job_id"), "PREDECESSOR_REQUIRED")
-                _require("item_ref" not in body)
+            _require(not blocker_fields.intersection(body))
+            return
+        reason = body.get("reason")
+        _require(
+            body["kind"] == "BLOCKED" and type(reason) is str and reason in REPORT_ROUTES,
+            "BAD_REPORT_KIND",
+        )
+        if reason in _IDENTIFIED_PREDECESSORS:
+            _require(len(identifiers.intersection(body)) == 1, "PREDECESSOR_REQUIRED")
+            if "predecessor_soi" in body:
+                _text(body["predecessor_soi"], 40)
             else:
-                _require("predecessor_job_id" not in body)
-                if body["reason"] not in ("QA", "LIAISON"):
-                    _require(body.get("item_ref"), "ITEM_REQUIRED")
-                if "item_ref" in body:
-                    _text(body["item_ref"], 160)
+                try:
+                    require_id(body["predecessor_job_id"], "JOB")
+                except ValueError:
+                    raise WorkerError("PREDECESSOR_REQUIRED", 422) from None
+            _require("item_ref" not in body)
+            return
+        _require(not identifiers.intersection(body))
+        if reason in ("UNKNOWN_PREDECESSOR", "MECHANIC_DAMAGE"):
+            _require("item_ref" not in body)
+        elif reason not in ("QA", "LIAISON"):
+            _require(body.get("item_ref"), "ITEM_REQUIRED")
+        if "item_ref" in body:
+            _text(body["item_ref"], 160)
+        if reason == "WRONG_ETRAC_JOB":
+            _require(body["item_ref"] in body["notes"], "ETRAC_REFERENCE_REQUIRED")
 
 
 def authorize_command(services, kind, server, subject, *, grants=None):
@@ -174,6 +202,8 @@ def authorize_command(services, kind, server, subject, *, grants=None):
         _require(user and user.strip(), "FORBIDDEN", 403)
         persona = _header_identity(cfg, user, tuple(groups))
     if kind == "excusal_decision" and "excusal_decider" in persona.grants:
+        # Check again on drain, including decisions queued under the previous policy.
+        _require(not automatic_relief_enabled(services.policies.grading), "MANUAL_REVIEW_DISABLED", 403)
         _require(
             reviewer_authorized(persona, cfg, services.policies.grading), "AUTHORITY_NOT_REVIEWER", 403
         )
@@ -198,6 +228,8 @@ def _queue(services: Services, identity: Identity, op: str, body: dict):
     server = command_authority(identity, kind)
     authorize_command(services, kind, server, identity.subject)
     _body(kind, body)
+    if kind == "reported_observation":
+        _require("predecessor_soi" not in body, "PREDECESSOR_REQUIRED")
     if kind == "amendment":
         _require(_in_scope(server, body["change"]["team"]), "OUT_OF_SCOPE", 403)
     key = body["idempotency_key"]
@@ -236,6 +268,7 @@ amend_goal = propose_amendment
 
 
 def report_observation(services, identity, body):
+    """Direct commands require the exact ID. Only the HTTP handler resolves job numbers."""
     return _queue(services, identity, "create_reported_observation", body)
 
 
@@ -399,13 +432,13 @@ def _addition(services, server, body, registry, history, now, common):
     ), goal
 
 
-def _report(services, server, body, common, recorded):
+def _report(services, server, body, common, recorded, resolved_pred):
     effective = as_utc(parse_datetime(body["effective_at"]))
     _require("T" in body["effective_at"] and effective <= recorded, "EFFECTIVE_AFTER_RECORDED")
     head = services.repositories.plans.head(services.settings.scope_key, "EXECUTABLE")
     _require(head, "JOB_NOT_FOUND", 404)
     target = body["job_id"]
-    pred = body.get("predecessor_job_id")
+    pred = body.get("predecessor_job_id", resolved_pred)
     mechanic = "team_lead" not in server["grants"]
     native = server["scope"]["person"] if mechanic else None
     refs = work_refs(
@@ -425,7 +458,13 @@ def _report(services, server, body, common, recorded):
         kind = "REPORTED_BLOCKER"
         if pred:
             _require(
-                pred in refs.jobs and pred != target and refs.jobs[pred][0].line == job.line,
+                pred in refs.jobs
+                and pred != target
+                and refs.jobs[pred][0].line == job.line
+                and (
+                    "predecessor_soi" not in body
+                    or refs.jobs[pred][0].native_id == body["predecessor_soi"]
+                ),
                 "PREDECESSOR_NOT_ON_AIRCRAFT",
             )
         detail = canonical_bytes(
@@ -434,6 +473,7 @@ def _report(services, server, body, common, recorded):
                 "reason": body["reason"],
                 "item_ref": body.get("item_ref"),
                 "predecessor_job_id": pred,
+                "predecessor_soi": refs.jobs[pred][0].native_id if pred else None,
                 "notes": body["notes"],
                 "plan_id": head.plan_id,
                 "source_run_id": refs.source_run_id,
@@ -460,7 +500,11 @@ def _report(services, server, body, common, recorded):
 
 def _receipt(fact):
     if isinstance(fact, LifecycleEvent):
-        routes = _ROUTES[strict_loads(fact.detail)["reason"]] if fact.kind == "REPORTED_BLOCKER" else ()
+        routes = (
+            REPORT_ROUTES[strict_loads(fact.detail)["reason"]]
+            if fact.kind == "REPORTED_BLOCKER"
+            else ()
+        )
         return {
             "status": "ok",
             "event_id": fact.id,
@@ -499,6 +543,12 @@ def _apply(services, run):
     _fields(request, {"op", "body", "_server"})
     body, server = request["body"], request["_server"]
     _require(WORKER_KINDS.get(request["op"]) == (kind, run.role) and run.budget_seconds is None)
+    # The HTTP handler pins a typed ID before enqueue. Do not reinterpret a job
+    # number against a later revision if the plan changes while the worker waits.
+    resolved_pred = None
+    if kind == "reported_observation" and "predecessor_soi" in body:
+        _require(type(server) is dict and "resolved_predecessor_job_id" in server)
+        resolved_pred = require_id(server.pop("resolved_predecessor_job_id"), "JOB")
     authorize_command(services, kind, server, run.requested_by)
     _body(kind, body)
     _require(body["idempotency_key"] == run.idempotency_key)
@@ -528,7 +578,7 @@ def _apply(services, run):
             return _receipt(previous)
     common = {"id": fact_id, "source_key": key, "observed_at": now, "ingested_at": now}
     if kind == "reported_observation":
-        fact, goal = _report(services, server, body, common, run.created_at)
+        fact, goal = _report(services, server, body, common, run.created_at, resolved_pred)
     else:
         handler = {"disruption_claim": _claim, "excusal_decision": _decision, "amendment": _addition}[
             kind
@@ -570,7 +620,10 @@ def review_queue(services: Services, scope: str, as_of: datetime | None = None, 
     if type(limit) is not int or not 1 <= limit <= 500:
         raise SqlError("INVALID_LIMIT")
     repo = Observations(services.repositories.plans.store)
-    pending, claim_count = repo.review_page(scope, as_of, limit=limit)
+    if automatic_relief_enabled(services.policies.grading):
+        pending, claim_count = (), 0
+    else:
+        pending, claim_count = repo.review_page(scope, as_of, limit=limit)
     reports, report_count = repo.reports_page(scope, as_of or services.clock.now(), limit=limit)
     claims = [
         {
@@ -611,7 +664,7 @@ def review_queue(services: Services, scope: str, as_of: datetime | None = None, 
                         "predecessor_job_id",
                     )
                 },
-                "routes": list(_ROUTES[detail["reason"]]),
+                "routes": list(REPORT_ROUTES[detail["reason"]]),
             }
         )
     return {

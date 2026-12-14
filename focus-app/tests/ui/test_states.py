@@ -11,7 +11,6 @@ from urllib.parse import urlsplit
 
 from playwright.sync_api import expect
 
-from focus.web.security import DEMO_PERSONAS, public_identity, public_scope
 from focus.web.views import SUPPLEMENTARY, VIEWS
 from tests.ui.test_shell import (
     AS_OF,
@@ -49,6 +48,7 @@ ENDPOINT = {
     "ie": "standards",
     "development": "development",
     "quality": "quality",
+    "inbox": "support-inbox",
     "twin": "twin",
     "arena": "arena",
     "turnover": "turnover",
@@ -66,11 +66,8 @@ STATUSES = ("ready", "stale", "unknown", "empty", "blocked", "error")
 
 
 def _catalog(persona):
-    body = _context()
-    user = DEMO_PERSONAS[persona]
+    body = _context(persona)
     body["data"].update(
-        identity=public_identity(user),
-        scope=public_scope(user),
         site="DEMO",
         shift={"now": AS_OF, "current_shift_id": SHIFT},
         capabilities={"economics": persona == "manager"},
@@ -134,6 +131,14 @@ def _payloads():
         "standards": {"durations": [], "review_queue": []},
         "ie-reviews": {"reviews": []},
         "development": {"skill_gaps": [], "proposals": [], "progression": {"teams": []}},
+        "support-inbox": {
+            "date": DAY,
+            "shift": None,
+            "line": None,
+            "reports": [],
+            "report_total": 0,
+            "overruns": None,
+        },
         "quality": {"holds": [], "competition": [], "counts": {"total": 0}},
         "twin": {
             "built_at": AS_OF,
@@ -191,9 +196,9 @@ def _read(route, records, expected, state):
 
 
 def test_every_view_every_state(page, address):
-    """Check seven observable states for each of 24 views, including a paused GET."""
+    """Check seven observable states for each of 25 views, including a paused GET."""
     assert set(ENDPOINT) == {view.id for view in VIEWS + SUPPLEMENTARY}
-    assert len(ENDPOINT) == 24
+    assert len(ENDPOINT) == 25
     records = _payloads()
     current = {}
     deferred = []
@@ -208,7 +213,7 @@ def test_every_view_every_state(page, address):
         return _read(read, records, current["route"], current["state"])
 
     page.route("**/api/v1/**", route)
-    for persona in ("manager", "mechanic-a05"):
+    for persona in ("manager", "mechanic-a05", "me"):
         response = page.request.post(
             address + "/auth/demo-login", form={"persona": persona}, max_redirects=0
         )
@@ -218,6 +223,8 @@ def test_every_view_every_state(page, address):
         page.goto(address + "/dashboard?session=" + persona + "#more")
         expect(page.locator("[data-view='more'] h1")).to_be_visible()
         for view, endpoint in ENDPOINT.items():
+            if (view == "inbox") != (persona == "me"):
+                continue
             if (view in {"mechanic", "myday"}) != (persona == "mechanic-a05"):
                 continue
             current["route"] = endpoint

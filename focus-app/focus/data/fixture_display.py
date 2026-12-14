@@ -45,7 +45,7 @@ def _choices(folder, rows, fields):
     )
 
 
-def _pages(folder, rows, *, dates=False, keys=False):
+def _pages(folder, rows, *, dates=False, keys=False, recorded=False):
     from focus.data.fixture_store import _source_index
 
     def page(group):
@@ -62,6 +62,9 @@ def _pages(folder, rows, *, dates=False, keys=False):
         if dates:
             days = [r["value"]["production_day"] for r in group]
             index.update(first=min(days), last=max(days))
+        if recorded:
+            times = [r["recorded_at_utc"] for r in group]
+            index.update(first=min(times), last=max(times))
         if keys:
             index.update(low=group[0]["key"], high=group[-1]["key"])
         yield dict(index, count=len(group))
@@ -84,6 +87,22 @@ def _observation_rows(state, area):
         if fact.goal_id != row["goal_id"]:
             raise SqlError("GOAL_HISTORY_MISMATCH")
         yield strict_loads(canonical_bytes(fact))
+
+
+def _reported_blockers(state):
+    # Project only application reports. Reading a support queue must never open
+    # the lifecycle history, attendance records or other scheduling evidence.
+    for row in state.get("events", {}).values():
+        if (
+            row.get("feed") == "reported_observations"
+            and row.get("origin") == "REPORTED"
+            and row.get("event_type") == "REPORTED_BLOCKER"
+            and row.get("verified") is False
+        ):
+            yield _pick(
+                row,
+                "event_id line_number recorded_at_utc ingested_at_utc payload_b64 content_sha",
+            )
 
 
 def _receipt(row):
@@ -254,6 +273,9 @@ def save_display(folder, slot, state, digest):
                 for area in _OBSERVATION_TABLES
             }
         }
+        index["tables"]["ReportedBlocker"] = list(
+            _pages(folder, _reported_blockers(state), recorded=True)
+        )
         # An approved addition can create a zero-original-unit obligation.
         index["tables"]["AddedGoalDeadline"] = list(
             _pages(
@@ -353,6 +375,18 @@ class FixtureDisplay:
         index = self.display_index(slot, scope)
         for row in self._records(slot, index.get("tables", {}).get(area, ())):
             yield row["id"], row
+
+    def display_blockers(self, scope, first, last):
+        slot = "observations:" + scope
+        index = self.display_index(slot, scope)
+        # A pre-inbox fixture needs the next observation write to project its
+        # reports. Distinguish it from a new site with no observations.
+        if index and "ReportedBlocker" not in index["tables"]:
+            return None
+        refs = index.get("tables", {}).get("ReportedBlocker", ())
+        return self._records(
+            slot, (ref for ref in refs if ref["first"] < last and ref["last"] >= first)
+        )
 
     def display_rows(self, scope: str, identity: str, table: str) -> Iterator[dict]:
         prefix = identity.partition("-")[0]

@@ -202,7 +202,12 @@ COMMAND_BODIES = {
             "notes": _text(400),
         },
         phase_id=_id("PHS"),
-        reason=_choice("PREDECESSOR MISSING_TOOL MISSING_KIT MISSING_PART LATE_PART QA LIAISON"),
+        reason=_choice(
+            "PREDECESSOR WRONG_PREDECESSOR MISSING_PREDECESSOR UNKNOWN_PREDECESSOR "
+            "MISSING_TOOL MISSING_KIT MISSING_PART LATE_PART SEARCHING_FOR_PARTS LOST_PART "
+            "WRONG_ETRAC_JOB MECHANIC_DAMAGE QA LIAISON"
+        ),
+        predecessor_soi=_text(40),
         predecessor_job_id=_id("JOB"),
         item_ref=_text(160),
     ),

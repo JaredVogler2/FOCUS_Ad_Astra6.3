@@ -6,6 +6,7 @@ from datetime import datetime
 from typing import TYPE_CHECKING
 
 from focus.codec import canonical_bytes, strict_loads
+from focus.config import SUPPORT_GRANTS
 from focus.ids import digest_id
 from focus.policy import Policy
 from focus.runtime import (
@@ -148,7 +149,12 @@ def get_context(ctx: RequestContext, op, params: dict, body: dict | None) -> dic
     policies = ctx.services.policies
     now = _stamp(ctx.services.clock.now())
     game = capabilities(settings, policies.gridiron)
-    views = [v for v in view_registry(settings) if game["enabled"] or v["group"] != "Gridiron"]
+    inbox_allowed = bool(ctx.identity.grants & SUPPORT_GRANTS)
+    views = [
+        v
+        for v in view_registry(settings)
+        if (game["enabled"] or v["group"] != "Gridiron") and (inbox_allowed or v["id"] != "inbox")
+    ]
     economics = bool(ctx.identity.grants & {"manager", "scenario_planner"})
     for item in views:
         if item["id"] == "economics" and not economics:

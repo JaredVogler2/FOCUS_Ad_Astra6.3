@@ -9,6 +9,7 @@ from focus.codec import strict_loads
 from focus.data.command_reads import CommandReads
 from focus.data.dashboard_reads import DashboardReads, SupportReads
 from focus.performance import history, rollup
+from focus.performance.disruption import automatic_relief_enabled
 from focus.publication.dispatch import dispatch_max_age
 from focus.web import recognition_api
 from focus.web.command_api import goal_of_record
@@ -405,10 +406,18 @@ def _turnover(ctx, read, params):
     groups = CommandReads(read.store, read.scope, read.teams).claim_summaries(
         sid, team, ctx.services.clock.now()
     )
-    pending = []
+    automatic = automatic_relief_enabled(ctx.services.policies.grading)
+    pending, reports = [], []
     for group in groups:
-        decided = {k for d in group["decisions"] for k in d["claim_ids"]}
         replaced = {c["supersedes"] for c in group["claims"]}
+        if automatic:
+            reports.extend(
+                c
+                for c in group["claims"]
+                if c["claim_id"] not in replaced and c["status"] != "WITHDRAWN"
+            )
+            continue
+        decided = {k for d in group["decisions"] for k in d["claim_ids"]}
         pending.extend(c for c in group["claims"] if c["claim_id"] not in decided | replaced)
     actions = read.assignments(team=team, shift_id=next_shift)
     units = goal["units"] if goal else None
@@ -437,6 +446,8 @@ def _turnover(ctx, read, params):
             if units is not None and unresolved is not None
             else None,
             "pending_claims": pending,
+            "automatic_relief": automatic,
+            "disruption_reports": reports,
             "next_shift_actions": [_summary(a) for a in actions],
             "open_quality_holds": [
                 u
@@ -707,6 +718,10 @@ def support_view(ctx, name, params, bindings, after, limit):
         return _scenario(ctx, repo, params)
     if name == "get_explanation":
         return _explanation(ctx, repo, params)
+    if name == "get_support_inbox":
+        from focus.web.support_inbox import inbox
+
+        return inbox(ctx, reader.store, params, teams, after, limit)
     if name == "list_ie_reviews":
         review_plan = bind_plan(ctx) if teams is not None else None
         rows = repo.reviews(review_plan if review_plan and review_plan.status == "ready" else None)

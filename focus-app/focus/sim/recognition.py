@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from focus.analytics.points import recognition_value
 from focus.contracts.events import OffplanFact, OosFact, UnitFact
 from focus.ids import digest_id
-from focus.performance.disruption import NOMINALLY_EXCUSABLE
+from focus.performance.disruption import NOMINALLY_EXCUSABLE, automatic_relief_enabled
 from focus.performance.lifecycle import GoalRegistry, ShiftKey
 from focus.performance.score import components, status_and_score
 from focus.sim.engine import exact, spm, utc
@@ -37,20 +37,24 @@ def goals(shift, history, policy, teams):
     return {team: registry.goal_of_record(team, key) for team in teams}
 
 
-def _review(con, goal, unit, result, trait):
+def _review(con, goal, unit, result, trait, policy):
     """Only verifiable external causes for a missed unit earn relief under TAX8."""
-    if result.status != "MISSED" or trait.claim_behavior == "NEVER":
+    automatic = automatic_relief_enabled(policy)
+    if result.status != "MISSED" or (not automatic and trait.claim_behavior == "NEVER"):
         return (), False
     supported = bool(
         result.evidence
         and result.cause in NOMINALLY_EXCUSABLE
+        # The synthetic disruption table has no before/after eTRAC binding
+        # or causal displacement for new rework.
+        and (not automatic or result.cause not in {"LATE_PART", "REWORK_INJECTION"})
         and con.execute(
             """SELECT 1 FROM exec_disruption WHERE shift_id=? AND team=? AND phase_id=?
            AND cause=? AND evidence_ref=?""",
             (goal.shift_id, goal.team, unit.phase.id, result.cause, result.evidence),
         ).fetchone()
     )
-    if not supported and trait.claim_behavior != "OVERCLAIM":
+    if not supported and (automatic or trait.claim_behavior != "OVERCLAIM"):
         return (), False
     cause = result.cause if supported else "CAPACITY_SHORTAGE"
     con.execute(
@@ -67,7 +71,7 @@ def _facts(con, policy, goal, results, trait):
     for unit in goal.units:
         key = unit.phase.id, unit.segment or 1
         result = results.get(key, Outcome("MISSED", "NO_REASON_ON_RECORD"))
-        causes, approved = _review(con, goal, unit, result, trait)
+        causes, approved = _review(con, goal, unit, result, trait, policy)
         status = result.status
         reasons = (result.cause,) if result.cause else ()
         if status == "MISSED" and not reasons:

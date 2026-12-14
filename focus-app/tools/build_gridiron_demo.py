@@ -128,7 +128,7 @@ class Demo:
         self.out = Streams(sql)
         self.defects = []
         self.plans = {}
-        self.grading = load_policy(ROOT, "grading-demo-v1")
+        self.grading = load_policy(ROOT, "grading-demo-v2")
         self.planning = load_policy(ROOT, "rebuild-v1")
         self.calendar = ShiftPolicy.from_policy(self.planning)
         self.lag = GridironPolicy.from_policy(load_policy(ROOT, "gridiron-v1")).week_evidence_lag_hours
