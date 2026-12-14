@@ -32,6 +32,7 @@ def activation_fraction(policy: Policy) -> tuple[int, int]:
 _KINDS = frozenset(("WORK", "TOOL", "WAIT", "OTHER", "TRAVEL"))
 _ORDER = attrgetter("start", "end", "id")
 _END = attrgetter("end")
+_RANK_CACHE_LIMIT = 4096
 type _Rows = tuple[DutyItem, ...]
 
 
@@ -138,6 +139,9 @@ class DutyLedger:
         # One summary per committed person-shift, invalidated on replacement
         # and rollback. Probes never cache proposed bookings.
         self._single_line: dict[tuple[str, str], tuple[PersonWindow, int, tuple[int, int]]] = {}
+        # Ranking reads the same committed hours for many competing requests.
+        # These totals can include invalid locked history and never authorize a booking.
+        self._rank_minutes: dict[tuple[str, str], tuple[PersonWindow, _Rows, tuple[int, int]]] = {}
         self._timeline: dict[str, list[DutyItem]] = {}
         self._active: dict[str, dict[str, int]] = {}
         # One revision per pool. A revision is only an invalidation token:
@@ -180,7 +184,14 @@ class DutyLedger:
         saved = self._single_line.get(key)
         if saved is not None and saved[0] is window:
             return saved[2]
-        return _budget(window, rows, check=False)
+        ranked = self._rank_minutes.get(key)
+        if ranked is not None and ranked[0] is window and ranked[1] is rows:
+            return ranked[2]
+        amounts = _budget(window, rows, check=False)
+        if len(self._rank_minutes) >= _RANK_CACHE_LIMIT:
+            self._rank_minutes.clear()
+        self._rank_minutes[key] = window, rows, amounts
+        return amounts
 
     def last_located(self, person: str, shift_id: str, before: int) -> DutyItem | None:
         for row in reversed(self.shift_items(person, shift_id)):
@@ -437,6 +448,7 @@ class DutyLedger:
         person, _ = key
         old = self._shifts.get(key, ())
         self._single_line.pop(key, None)
+        self._rank_minutes.pop(key, None)
         timeline = self._timeline.setdefault(person, [])
         # Unchanged fixed duty often spans the entire existing shift. Avoid
         # removing it from a long cross-shift timeline only to reinsert it.

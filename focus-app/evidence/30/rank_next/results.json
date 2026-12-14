@@ -1,0 +1,395 @@
+{
+  "engine": "python",
+  "forecast": {
+    "attempts": 3884,
+    "duty": {
+      "TRAVEL": 646,
+      "WORK": 3722
+    },
+    "fleet": {
+      "aircraft": 5,
+      "all_jobs": 1760,
+      "edges": 6182,
+      "open_jobs": 1760,
+      "people": 42,
+      "phases": 3800,
+      "virtual_people": 90
+    },
+    "median_ns": {
+      "after": {
+        "cpu_ns": 744303332.0,
+        "wall_ns": 744463063.0
+      },
+      "before": {
+        "cpu_ns": 860307942.0,
+        "wall_ns": 860657460.5
+      }
+    },
+    "paired_solve": {
+      "after": {
+        "assignments": 2439,
+        "candidate_sha": "8a447b84bd37e08e538df491058d30033ba2b65ad7c97635bb92672847eed011",
+        "checks": {
+          "E_CAPABILITY": 2439,
+          "E_COMMITMENT": 0,
+          "E_CS": 20,
+          "E_ECONOMICS": 5,
+          "E_INVENTORY": 1760,
+          "E_LINEAGE": 1,
+          "V1": 2439,
+          "V2": 6182,
+          "V3": 2040,
+          "V4": 2439,
+          "V5": 2439,
+          "V6": 4368,
+          "V7": 506,
+          "V8": 720,
+          "V9": 992
+        },
+        "decision_digest": "0f0bbc282887967883324e8696cfca1529abd4654de7536b1707385c74b6fe53",
+        "dispositions": 1760,
+        "duties": 4368,
+        "known_cents": {
+          "den": 15840,
+          "num": 866462586641
+        },
+        "proof_sha": "4d97883316fff410326151a03a704970d794866fc0c4a76bbb543a3ad6af5c04",
+        "required_skips": 0,
+        "retained": [
+          [
+            "3f0406d2ce4bdcfaac1f1e01f6b73df6b6f45ca947a1b76012dc090e9182ad26",
+            "9309107ff086924b7749e173f00641290e9405872fb23589ba1d95cee6b636b9"
+          ]
+        ],
+        "unpriced": 0,
+        "violations": 0
+      },
+      "before": {
+        "assignments": 2439,
+        "candidate_sha": "8a447b84bd37e08e538df491058d30033ba2b65ad7c97635bb92672847eed011",
+        "checks": {
+          "E_CAPABILITY": 2439,
+          "E_COMMITMENT": 0,
+          "E_CS": 20,
+          "E_ECONOMICS": 5,
+          "E_INVENTORY": 1760,
+          "E_LINEAGE": 1,
+          "V1": 2439,
+          "V2": 6182,
+          "V3": 2040,
+          "V4": 2439,
+          "V5": 2439,
+          "V6": 4368,
+          "V7": 506,
+          "V8": 720,
+          "V9": 992
+        },
+        "decision_digest": "0f0bbc282887967883324e8696cfca1529abd4654de7536b1707385c74b6fe53",
+        "dispositions": 1760,
+        "duties": 4368,
+        "known_cents": {
+          "den": 15840,
+          "num": 866462586641
+        },
+        "proof_sha": "4d97883316fff410326151a03a704970d794866fc0c4a76bbb543a3ad6af5c04",
+        "required_skips": 0,
+        "retained": [
+          [
+            "3f0406d2ce4bdcfaac1f1e01f6b73df6b6f45ca947a1b76012dc090e9182ad26",
+            "9309107ff086924b7749e173f00641290e9405872fb23589ba1d95cee6b636b9"
+          ]
+        ],
+        "unpriced": 0,
+        "violations": 0
+      }
+    },
+    "person_shifts_by_distinct_lines": {
+      "1": 241,
+      "2": 164,
+      "3": 69,
+      "4": 27,
+      "5": 5
+    },
+    "policy_sha256": "632cbba60565bea856d166b912e199bcb1ca6de807977a1fbded61ddfe60c7da",
+    "profile": {
+      "after": {
+        "checked": 7697,
+        "checked_rows": 33469,
+        "reads": 7475,
+        "trace_sha256": "b017f615a5c0c3b797590a76ae221e79062634de36baec243ec69c30fc84a6b6",
+        "unchecked": 2479,
+        "unchecked_rows": 13501
+      },
+      "before": {
+        "checked": 7697,
+        "checked_rows": 33469,
+        "reads": 7475,
+        "trace_sha256": "b017f615a5c0c3b797590a76ae221e79062634de36baec243ec69c30fc84a6b6",
+        "unchecked": 5640,
+        "unchecked_rows": 41923
+      }
+    },
+    "samples": [
+      {
+        "arm": "before",
+        "cpu_ns": 773335758,
+        "wall_ns": 773452272
+      },
+      {
+        "arm": "after",
+        "cpu_ns": 740492329,
+        "wall_ns": 740675845
+      },
+      {
+        "arm": "after",
+        "cpu_ns": 744538633,
+        "wall_ns": 744694494
+      },
+      {
+        "arm": "before",
+        "cpu_ns": 845504624,
+        "wall_ns": 845906345
+      },
+      {
+        "arm": "before",
+        "cpu_ns": 756908320,
+        "wall_ns": 757053190
+      },
+      {
+        "arm": "after",
+        "cpu_ns": 744068031,
+        "wall_ns": 744231632
+      },
+      {
+        "arm": "after",
+        "cpu_ns": 765129787,
+        "wall_ns": 765180581
+      },
+      {
+        "arm": "before",
+        "cpu_ns": 875111260,
+        "wall_ns": 875408576
+      },
+      {
+        "arm": "before",
+        "cpu_ns": 968910652,
+        "wall_ns": 969040238
+      },
+      {
+        "arm": "after",
+        "cpu_ns": 922133704,
+        "wall_ns": 922959825
+      },
+      {
+        "arm": "after",
+        "cpu_ns": 728344443,
+        "wall_ns": 728459812
+      },
+      {
+        "arm": "before",
+        "cpu_ns": 884660849,
+        "wall_ns": 895036343
+      }
+    ],
+    "snapshot": "SNP-6d16aec378960ad47f290d0155397e353bc8ff92bb5ade21a68ecae24ac4f9cd",
+    "spec": {
+      "aircraft": 5,
+      "baseline_tasks": 224,
+      "cs722_profile": true,
+      "etrac_dates": "complete",
+      "horizon_days": 48,
+      "open_rework_percent": 100,
+      "rework_tasks": 128,
+      "rework_weights": [
+        1,
+        1,
+        4,
+        4
+      ],
+      "seed": 2601027,
+      "team_count": 1
+    },
+    "state_sha256": "a138abea8a244cf1c696520e8b786b8924a5f7aba8a365a7e3c3480267235418"
+  },
+  "hardware": {
+    "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "packages": {
+      "Flask": "3.1.3",
+      "Jinja2": "3.1.6",
+      "MarkupSafe": "3.0.4",
+      "PyYAML": "6.0.4",
+      "Pygments": "2.21.0",
+      "Werkzeug": "3.1.9",
+      "blinker": "1.9.0",
+      "click": "8.5.1",
+      "greenlet": "3.5.6",
+      "hypothesis": "6.173.2",
+      "iniconfig": "2.3.1",
+      "itsdangerous": "2.2.0",
+      "ortools": null,
+      "packaging": "26.4",
+      "playwright": "1.66.0",
+      "pluggy": "1.7.0",
+      "pycryptodome": "4.7.0",
+      "pymssql": "2.4.7",
+      "pytest": "9.2.0",
+      "ruff": "0.17.7",
+      "sortedcontainers": "2.4.0",
+      "teradatasql": "20.0.0.76",
+      "tzdata": "2026.6",
+      "waitress": "3.0.2"
+    },
+    "packages_sha": "1a7fcbf8ea90d24dbe90bd4aaa1ce4d9aff8ecc7a57d066c1dcd0c117f9bf15d",
+    "python": "3.12.14",
+    "ram_bytes": 17179869184,
+    "vcpu": 4
+  },
+  "hashseed": 42,
+  "peak_rss_kib": 179416,
+  "rank_limit": 4096,
+  "shift": {
+    "median_ns": {
+      "after": {
+        "cpu_ns": 108265120.0,
+        "wall_ns": 108267071.0
+      },
+      "before": {
+        "cpu_ns": 120002102.5,
+        "wall_ns": 120332327.0
+      }
+    },
+    "profile": {
+      "after": {
+        "checked": 720,
+        "checked_rows": 7605,
+        "reads": 2769,
+        "trace_sha256": "b2d8c98d78b8685afa69cdd1c035c86c8d3de6c703186da047f8be7d2f887987",
+        "unchecked": 246,
+        "unchecked_rows": 2589
+      },
+      "before": {
+        "checked": 720,
+        "checked_rows": 7605,
+        "reads": 2769,
+        "trace_sha256": "b2d8c98d78b8685afa69cdd1c035c86c8d3de6c703186da047f8be7d2f887987",
+        "unchecked": 2051,
+        "unchecked_rows": 21790
+      }
+    },
+    "result": {
+      "crew_probes": 266,
+      "decision_sha": "e41beee07f51af189fa7ba27fee560d39e9b5379fd908d473607bcc9853e0ab6",
+      "duty_sha": "fff836c0e7d7f4f49b8e10744ecc4f8f0a9f99e06356b46a025378845c4d8284",
+      "placed": 154,
+      "requests": 200,
+      "resources_sha": "46ab24fc9d64190c541a562e661c59633bc0266141c60d6707f574f99dcd83b0"
+    },
+    "samples": [
+      {
+        "arm": "before",
+        "cpu_ns": 124335878,
+        "wall_ns": 126614187
+      },
+      {
+        "arm": "after",
+        "cpu_ns": 106997860,
+        "wall_ns": 107003844
+      },
+      {
+        "arm": "after",
+        "cpu_ns": 110896588,
+        "wall_ns": 111275653
+      },
+      {
+        "arm": "before",
+        "cpu_ns": 121471474,
+        "wall_ns": 121775823
+      },
+      {
+        "arm": "before",
+        "cpu_ns": 118477986,
+        "wall_ns": 118474933
+      },
+      {
+        "arm": "after",
+        "cpu_ns": 106415284,
+        "wall_ns": 106757158
+      },
+      {
+        "arm": "after",
+        "cpu_ns": 97457568,
+        "wall_ns": 97917704
+      },
+      {
+        "arm": "before",
+        "cpu_ns": 118532731,
+        "wall_ns": 118888831
+      },
+      {
+        "arm": "before",
+        "cpu_ns": 109359172,
+        "wall_ns": 109363283
+      },
+      {
+        "arm": "after",
+        "cpu_ns": 107784238,
+        "wall_ns": 107779346
+      },
+      {
+        "arm": "after",
+        "cpu_ns": 109013018,
+        "wall_ns": 109337847
+      },
+      {
+        "arm": "before",
+        "cpu_ns": 110057357,
+        "wall_ns": 110052917
+      },
+      {
+        "arm": "before",
+        "cpu_ns": 121781710,
+        "wall_ns": 122106306
+      },
+      {
+        "arm": "after",
+        "cpu_ns": 134360517,
+        "wall_ns": 144082971
+      },
+      {
+        "arm": "after",
+        "cpu_ns": 108746002,
+        "wall_ns": 108754796
+      },
+      {
+        "arm": "before",
+        "cpu_ns": 136283740,
+        "wall_ns": 136276352
+      }
+    ],
+    "state_sha256": "68d9a228b5b86a0e5b47c3974da21b2916a75a7fd52c526d2929bac44d9e3b0c"
+  },
+  "source": {
+    "after": "f385d59a4e3e7aa0f13c4792c079174f625072c976d10038463756290ae52e2e",
+    "base": "36fd15a12936cdf5088512fce2357c96cce17718",
+    "before": "301985aa73e6d18dcbcb36f710f686a121289eb2efc9dbaba21f57d7fbda62e3",
+    "driver_sha256": "a0e97488c8e4e0020a0e2da290f379b4a9bdbf1d3fe902d05f2abc9cddb80b97",
+    "inputs": [
+      "focus",
+      "tests",
+      "fixtures",
+      "schema",
+      "sql",
+      "pyproject.toml",
+      "requirements.lock",
+      "evidence/30/crew_next/compare.py",
+      "evidence/30/free_geometry/compare.py",
+      "evidence/30/saturated/compare.py",
+      "evidence/30/horizon/parallel.py",
+      "evidence/30/horizon/compare.py",
+      "evidence/30/dated/reduced.py"
+    ],
+    "manifest_sha256": "6039105a9720c526f789cfdd47bd9fa48c27db90e82c1ed378ca5e2bac937a68"
+  },
+  "synthetic": true
+}
