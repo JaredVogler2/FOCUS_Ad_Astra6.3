@@ -2,6 +2,7 @@
 use pyo3::prelude::*;
 use pyo3::types::{PyBool, PyBytes, PyDict, PyInt, PyList, PyString, PyTuple};
 use sha2::{Digest, Sha256};
+mod fragment;
 mod sweep;
 mod tokens;
 mod window;
@@ -99,6 +100,7 @@ fn content_sha256(obj: &Bound<'_, PyAny>) -> Option<String> {
 fn focus_native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add("PROTOCOL", 3)?;
     m.add_class::<window::DigestWindow>()?;
+    m.add_function(wrap_pyfunction!(fragment::checked_ascii_group, m)?)?;
     m.add_function(wrap_pyfunction!(sweep::candidate_starts, m)?)?;
     m.add_function(wrap_pyfunction!(tokens::digest_tokens, m)?)?;
     m.add_function(wrap_pyfunction!(tokens::restore_digest_tokens, m)?)?;

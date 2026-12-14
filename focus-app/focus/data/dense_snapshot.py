@@ -14,6 +14,9 @@ import re
 import zlib
 from base64 import b64decode, b64encode
 from binascii import hexlify
+from collections import Counter
+from contextlib import contextmanager
+from contextvars import ContextVar
 from hashlib import sha256
 from io import BytesIO
 
@@ -236,6 +239,76 @@ _BRANCHES = {
 }
 
 
+_DISCARD_TRIAL = ContextVar("synthetic_discarded_ascii", default=None)
+
+
+@contextmanager
+def _discarded_ascii_trial(kernel):
+    """Private experiment. No scheduling worker, native benchmark or API activates it."""
+    from focus.native import PROTOCOL
+
+    protocol = getattr(kernel, "PROTOCOL", None)
+    check = getattr(kernel, "checked_ascii_group", None)
+    counts = Counter(groups=0, entries=0, bytes=0, declined=0)
+    active = (
+        (check, counts) if type(protocol) is int and protocol == PROTOCOL and callable(check) else None
+    )
+    token = _DISCARD_TRIAL.set(active)
+    try:
+        yield counts
+    finally:
+        _DISCARD_TRIAL.reset(token)
+
+
+def _discard_prefix(trial, data, start, mapping, previous):
+    """Leave the cursor and next separator to Python. Decline on any uncertainty."""
+    check, counts = trial
+    counts["declined"] += 1
+    if not data.isascii() or len(data) > 1 << 20:
+        return None
+    try:
+        result = check(data, start, mapping, _BATCH, _MAX_ROW)
+    except (TypeError, RuntimeError, OverflowError, ValueError):
+        return None
+    if type(result) is not tuple or len(result) != 5 or not all(type(n) is int for n in result):
+        return None
+    stop, size, first_end, left, right = result
+    if (
+        not 1 <= size <= _BATCH
+        or not start < stop < len(data)
+        or data[stop] not in (",", "}" if mapping else "]")
+    ):
+        return None
+    if mapping:
+        if not (
+            start + 2 <= first_end <= stop - 2
+            and start <= left <= right - 2
+            and first_end <= right <= stop - 2
+            and first_end - start <= _MAX_ROW
+            and right - left <= _MAX_ROW
+            and data[start] == data[first_end - 1] == data[left] == data[right - 1] == '"'
+            and data[first_end] == data[right] == ":"
+            and (
+                left == start and first_end == right
+                if size == 1
+                else left > first_end and data[left - 1] == ","
+            )
+        ):
+            return None
+        first = data[start + 1 : first_end - 1]
+        last = data[left + 1 : right - 1]
+        if (previous is not None and first <= previous) or (size > 1 and last <= first):
+            return None
+        previous = last
+    elif first_end or left or right:
+        return None
+    counts["declined"] -= 1
+    counts["groups"] += 1
+    counts["entries"] += size
+    counts["bytes"] += stop - start
+    return stop, size, previous
+
+
 def _pieces(source):
     decoder = codecs.getincrementaldecoder("utf-8")()
     for raw in source:
@@ -394,16 +467,24 @@ class _Reader:
         # Plan readers have independent item limits and retain their original
         # traversal. Branch mappings must recurse into each named collection.
         grouped = type(self) is _Reader and not (mapping and branch) and self.item_limit is None
+        trial = _DISCARD_TRIAL.get() if grouped and not (branch or keep or stream) else None
         if self.peek() != close:
             while True:
                 group = None
+                discarded = None
                 if grouped and len(self.data) - self.i >= 4096:
                     limit = _BATCH - len(container) if stream else _BATCH
-                    group = self._group(mapping, previous, limit)
-                    # On a mismatch replay once, not once per previous row.
-                    if group is None:
-                        grouped = False
-                if group is not None:
+                    if trial is not None:
+                        discarded = _discard_prefix(trial, self.data, self.i, mapping, previous)
+                    if discarded is None:
+                        group = self._group(mapping, previous, limit)
+                        # On a mismatch replay once, not once per previous row.
+                        if group is None:
+                            grouped = False
+                if discarded is not None:
+                    self.i, size, previous = discarded
+                    count += size
+                elif group is not None:
                     count += len(group)
                     if mapping:
                         previous = next(reversed(group))

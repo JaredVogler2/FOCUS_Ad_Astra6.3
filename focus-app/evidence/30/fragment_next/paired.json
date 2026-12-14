@@ -1,0 +1,311 @@
+{
+  "address_limit_bytes": 471040000,
+  "commit": "e3553520b9f8233a4eb72787017ef192f6d949c0",
+  "counts": {
+    "census.jobs": {
+      "bytes": 0,
+      "declined": 0,
+      "entries": 0,
+      "groups": 0
+    },
+    "sections.durations.estimates": {
+      "bytes": 281129,
+      "declined": 0,
+      "entries": 255,
+      "groups": 2
+    },
+    "sections.graph.edges": {
+      "bytes": 209751,
+      "declined": 0,
+      "entries": 256,
+      "groups": 1
+    },
+    "sections.pools.book.member_rows": {
+      "bytes": 138283,
+      "declined": 0,
+      "entries": 256,
+      "groups": 1
+    },
+    "sections.qualifications.requirements": {
+      "bytes": 386692,
+      "declined": 0,
+      "entries": 255,
+      "groups": 2
+    },
+    "sections.quality.inspections.triggers": {
+      "bytes": 256648,
+      "declined": 0,
+      "entries": 256,
+      "groups": 1
+    },
+    "sections.quality.phases": {
+      "bytes": 285956,
+      "declined": 0,
+      "entries": 255,
+      "groups": 2
+    }
+  },
+  "dirty": true,
+  "files": {
+    "evidence/30/fragment_next/compare.py": "bf3394b4c7a57ffa2c6baf4809abb16715fd05113e4f58277ec7f489d6210168",
+    "evidence/30/reader_speed/compare.py": "662f098b4a351d3649c4ab320d527508ecad17434efadb6f3c9577e358e2b704",
+    "evidence/30/snapshot50/typed30paths.py": "ca9178218206dfd05a64f19567904d3c0fcc38c18ef86a15360924476053a266",
+    "focus/codec.py": "8c64aeaceb52d8386fa9e34030f9001ead430cedad80ef6ad5cab0afaa0e1c5e",
+    "focus/data/dense_snapshot.py": "8f96d42294415d8c362af39a2a9b778c39aff54bd1c233b7b188bbcb14e8f498",
+    "native/Cargo.lock": "ee2f053f5b12207effd2124b27614d9034ac3b9595338e42bc425ac2421b1c34",
+    "native/Cargo.toml": "e27c7686cd883ffbb598cb0553f120637b005ba46f0f3f7acb643015d6461291",
+    "native/src/fragment.rs": "f4192dce579e119ec9848c7599ffce6f8a3f08fe5ac6cf2bcbe7505d65fc5855",
+    "native/src/lib.rs": "1ca41957c941eb5571db1ef1ee847a39b9857696606a7b0506c0206ddd41af65"
+  },
+  "hardware": {
+    "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "packages": {
+      "Flask": "3.1.3",
+      "Jinja2": "3.1.6",
+      "MarkupSafe": "3.0.4",
+      "PyYAML": "6.0.4",
+      "Pygments": "2.21.0",
+      "Werkzeug": "3.1.9",
+      "blinker": "1.9.0",
+      "click": "8.5.1",
+      "greenlet": "3.5.6",
+      "hypothesis": "6.173.2",
+      "iniconfig": "2.3.1",
+      "itsdangerous": "2.2.0",
+      "ortools": null,
+      "packaging": "26.4",
+      "playwright": "1.66.0",
+      "pluggy": "1.7.0",
+      "pycryptodome": "4.7.0",
+      "pymssql": "2.4.7",
+      "pytest": "9.2.0",
+      "ruff": "0.17.7",
+      "sortedcontainers": "2.4.0",
+      "teradatasql": "20.0.0.76",
+      "tzdata": "2026.6",
+      "waitress": "3.0.2"
+    },
+    "packages_sha": "1a7fcbf8ea90d24dbe90bd4aaa1ce4d9aff8ecc7a57d066c1dcd0c117f9bf15d",
+    "python": "3.12.14",
+    "ram_bytes": 17179869184,
+    "ram_gb": 16,
+    "vcpu": 4
+  },
+  "inputs": {
+    "census.jobs": {
+      "bytes": 83942,
+      "input_sha256": "6a050342d26e2183cd93322c50f946f623db23d9740039cd823b9a37e2a241f4",
+      "output_sha256": "6a050342d26e2183cd93322c50f946f623db23d9740039cd823b9a37e2a241f4"
+    },
+    "sections.durations.estimates": {
+      "bytes": 282212,
+      "input_sha256": "f76c0202bb146e00400be94954953177936c2bd91f54dd477f27b41c6a2f2d25",
+      "output_sha256": "4ef8d2fdecee567fff987c5a2178607b6477f55a8c1a64d28b992b15b9a96c84"
+    },
+    "sections.graph.edges": {
+      "bytes": 209786,
+      "input_sha256": "918d475ac8bb3ca66a34debd23e25f47a58c09a4543bade1d9d66ab99438346b",
+      "output_sha256": "4ef8d2fdecee567fff987c5a2178607b6477f55a8c1a64d28b992b15b9a96c84"
+    },
+    "sections.pools.book.member_rows": {
+      "bytes": 138333,
+      "input_sha256": "02c460bfd57a4cee5d00760919b68cdf87454175499a177318e5f7b34f24530c",
+      "output_sha256": "4ef8d2fdecee567fff987c5a2178607b6477f55a8c1a64d28b992b15b9a96c84"
+    },
+    "sections.qualifications.requirements": {
+      "bytes": 387968,
+      "input_sha256": "d836383c9f4984cf79cd2ec46d8ca8ab8e9bda324eb28d8260521483e5487c81",
+      "output_sha256": "4ef8d2fdecee567fff987c5a2178607b6477f55a8c1a64d28b992b15b9a96c84"
+    },
+    "sections.quality.inspections.triggers": {
+      "bytes": 256704,
+      "input_sha256": "497fdca23e3fef8034e1e5aa34300e235a27349cd1c0d51a10c6d77a99f4ca51",
+      "output_sha256": "4ef8d2fdecee567fff987c5a2178607b6477f55a8c1a64d28b992b15b9a96c84"
+    },
+    "sections.quality.phases": {
+      "bytes": 288404,
+      "input_sha256": "4d004b97b46bc7236c844f38024714a45f842659d1da8edf38b784e5613e807a",
+      "output_sha256": "4ef8d2fdecee567fff987c5a2178607b6477f55a8c1a64d28b992b15b9a96c84"
+    }
+  },
+  "median_ms": {
+    "reference": {
+      "cpu": 23.1,
+      "wall": 23.607
+    },
+    "trial": {
+      "cpu": 4.106,
+      "wall": 4.11
+    }
+  },
+  "module_sha256": "6c2a526fdfc658e97f86e0d43ecd54228b8b96d542525b4be434927366922cdc",
+  "pairs": [
+    {
+      "reference": {
+        "cpu_ns": 21294644,
+        "wall_ns": 24539748
+      },
+      "trial": {
+        "cpu_ns": 4011184,
+        "wall_ns": 4015225
+      }
+    },
+    {
+      "reference": {
+        "cpu_ns": 21238179,
+        "wall_ns": 21241774
+      },
+      "trial": {
+        "cpu_ns": 5826727,
+        "wall_ns": 5831032
+      }
+    },
+    {
+      "reference": {
+        "cpu_ns": 25197863,
+        "wall_ns": 25200892
+      },
+      "trial": {
+        "cpu_ns": 4182554,
+        "wall_ns": 4187620
+      }
+    },
+    {
+      "reference": {
+        "cpu_ns": 23776531,
+        "wall_ns": 23780685
+      },
+      "trial": {
+        "cpu_ns": 4178506,
+        "wall_ns": 4182753
+      }
+    },
+    {
+      "reference": {
+        "cpu_ns": 23767622,
+        "wall_ns": 23771959
+      },
+      "trial": {
+        "cpu_ns": 3727692,
+        "wall_ns": 3732042
+      }
+    },
+    {
+      "reference": {
+        "cpu_ns": 20922905,
+        "wall_ns": 20987992
+      },
+      "trial": {
+        "cpu_ns": 4271548,
+        "wall_ns": 4356847
+      }
+    },
+    {
+      "reference": {
+        "cpu_ns": 22007707,
+        "wall_ns": 22011387
+      },
+      "trial": {
+        "cpu_ns": 3947697,
+        "wall_ns": 3950926
+      }
+    },
+    {
+      "reference": {
+        "cpu_ns": 25087395,
+        "wall_ns": 25091215
+      },
+      "trial": {
+        "cpu_ns": 4191290,
+        "wall_ns": 4195491
+      }
+    },
+    {
+      "reference": {
+        "cpu_ns": 23112390,
+        "wall_ns": 23116219
+      },
+      "trial": {
+        "cpu_ns": 4281277,
+        "wall_ns": 4285085
+      }
+    },
+    {
+      "reference": {
+        "cpu_ns": 34512194,
+        "wall_ns": 34514399
+      },
+      "trial": {
+        "cpu_ns": 4416836,
+        "wall_ns": 4420444
+      }
+    },
+    {
+      "reference": {
+        "cpu_ns": 25227995,
+        "wall_ns": 25230545
+      },
+      "trial": {
+        "cpu_ns": 5141942,
+        "wall_ns": 5145941
+      }
+    },
+    {
+      "reference": {
+        "cpu_ns": 23086651,
+        "wall_ns": 23089631
+      },
+      "trial": {
+        "cpu_ns": 4033721,
+        "wall_ns": 4038155
+      }
+    },
+    {
+      "reference": {
+        "cpu_ns": 22283192,
+        "wall_ns": 22286845
+      },
+      "trial": {
+        "cpu_ns": 3642101,
+        "wall_ns": 3645555
+      }
+    },
+    {
+      "reference": {
+        "cpu_ns": 22810791,
+        "wall_ns": 23551160
+      },
+      "trial": {
+        "cpu_ns": 3900732,
+        "wall_ns": 3903915
+      }
+    },
+    {
+      "reference": {
+        "cpu_ns": 22029221,
+        "wall_ns": 22910638
+      },
+      "trial": {
+        "cpu_ns": 3643568,
+        "wall_ns": 3646696
+      }
+    },
+    {
+      "reference": {
+        "cpu_ns": 23238118,
+        "wall_ns": 23663501
+      },
+      "trial": {
+        "cpu_ns": 3624237,
+        "wall_ns": 3626620
+      }
+    }
+  ],
+  "peak_rss_kib": 86236,
+  "protocol": 3,
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "scope": "Seven 256-row collections including a retained census. Parser only.",
+  "source_sha": "05f01c168406a66a6c26e5ad808c64dd1577ca07ee5493968e9b217d44b3d7cc",
+  "synthetic": true
+}

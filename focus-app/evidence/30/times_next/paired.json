@@ -1,0 +1,467 @@
+{
+  "base": "e3553520b9f8233a4eb72787017ef192f6d949c0",
+  "codecs": {
+    "original": "8c64aeaceb52d8386fa9e34030f9001ead430cedad80ef6ad5cab0afaa0e1c5e",
+    "revised": "7e08799dc2246edd5332ff73f295b497ddf9048ffdefde3a87d3973aaf29461d"
+  },
+  "controls": {
+    "256": {
+      "hashes": "725b36079dc8fd5ec2f2422f311a2575ca2c910609a6183a236126af86b4f3c1",
+      "median": {
+        "original": {
+          "cpu_ns": 63164044.5,
+          "elapsed_ns": 63167507.0
+        },
+        "revised": {
+          "cpu_ns": 14312134.5,
+          "elapsed_ns": 14311169.5
+        }
+      },
+      "samples": [
+        {
+          "cpu_ns": 37765953,
+          "elapsed_ns": 37796683,
+          "version": "original"
+        },
+        {
+          "cpu_ns": 22812100,
+          "elapsed_ns": 22810911,
+          "version": "revised"
+        },
+        {
+          "cpu_ns": 14043596,
+          "elapsed_ns": 14042187,
+          "version": "revised"
+        },
+        {
+          "cpu_ns": 112436809,
+          "elapsed_ns": 115714141,
+          "version": "original"
+        },
+        {
+          "cpu_ns": 68373148,
+          "elapsed_ns": 68369466,
+          "version": "original"
+        },
+        {
+          "cpu_ns": 10637396,
+          "elapsed_ns": 10679888,
+          "version": "revised"
+        },
+        {
+          "cpu_ns": 13101645,
+          "elapsed_ns": 13103203,
+          "version": "revised"
+        },
+        {
+          "cpu_ns": 33713438,
+          "elapsed_ns": 33712468,
+          "version": "original"
+        },
+        {
+          "cpu_ns": 57954941,
+          "elapsed_ns": 57965548,
+          "version": "original"
+        },
+        {
+          "cpu_ns": 14783882,
+          "elapsed_ns": 14782497,
+          "version": "revised"
+        },
+        {
+          "cpu_ns": 14580673,
+          "elapsed_ns": 14580152,
+          "version": "revised"
+        },
+        {
+          "cpu_ns": 69228424,
+          "elapsed_ns": 69225515,
+          "version": "original"
+        }
+      ]
+    },
+    "16384": {
+      "hashes": "48295311c7239e82f3aabc6c44ea562338db2eb377132ea152b64366065af6c1",
+      "median": {
+        "original": {
+          "cpu_ns": 56648866.0,
+          "elapsed_ns": 56646921.5
+        },
+        "revised": {
+          "cpu_ns": 42476554.0,
+          "elapsed_ns": 42502439.5
+        }
+      },
+      "samples": [
+        {
+          "cpu_ns": 47776202,
+          "elapsed_ns": 47774001,
+          "version": "original"
+        },
+        {
+          "cpu_ns": 37758447,
+          "elapsed_ns": 37811295,
+          "version": "revised"
+        },
+        {
+          "cpu_ns": 47194661,
+          "elapsed_ns": 47193584,
+          "version": "revised"
+        },
+        {
+          "cpu_ns": 72111368,
+          "elapsed_ns": 72106600,
+          "version": "original"
+        },
+        {
+          "cpu_ns": 68725579,
+          "elapsed_ns": 68867752,
+          "version": "original"
+        },
+        {
+          "cpu_ns": 26051080,
+          "elapsed_ns": 26049141,
+          "version": "revised"
+        },
+        {
+          "cpu_ns": 25315566,
+          "elapsed_ns": 25322679,
+          "version": "revised"
+        },
+        {
+          "cpu_ns": 36899627,
+          "elapsed_ns": 36909520,
+          "version": "original"
+        },
+        {
+          "cpu_ns": 65521530,
+          "elapsed_ns": 65519842,
+          "version": "original"
+        },
+        {
+          "cpu_ns": 49852814,
+          "elapsed_ns": 49812680,
+          "version": "revised"
+        },
+        {
+          "cpu_ns": 49337180,
+          "elapsed_ns": 49334492,
+          "version": "revised"
+        },
+        {
+          "cpu_ns": 47232227,
+          "elapsed_ns": 47293517,
+          "version": "original"
+        }
+      ]
+    }
+  },
+  "driver": "cfe4933f65f20b21a709dc114be93dd45f6a91e72dbae5964e9675629170ed17",
+  "hardware": {
+    "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "packages": {
+      "Flask": "3.1.3",
+      "Jinja2": "3.1.6",
+      "MarkupSafe": "3.0.4",
+      "PyYAML": "6.0.4",
+      "Pygments": "2.21.0",
+      "Werkzeug": "3.1.9",
+      "blinker": "1.9.0",
+      "click": "8.5.1",
+      "greenlet": "3.5.6",
+      "hypothesis": "6.173.2",
+      "iniconfig": "2.3.1",
+      "itsdangerous": "2.2.0",
+      "ortools": null,
+      "packaging": "26.4",
+      "playwright": "1.66.0",
+      "pluggy": "1.7.0",
+      "pycryptodome": "4.7.0",
+      "pymssql": "2.4.7",
+      "pytest": "9.2.0",
+      "ruff": "0.17.7",
+      "sortedcontainers": "2.4.0",
+      "teradatasql": "20.0.0.76",
+      "tzdata": "2026.6",
+      "waitress": "3.0.2"
+    },
+    "packages_sha": "1a7fcbf8ea90d24dbe90bd4aaa1ce4d9aff8ecc7a57d066c1dcd0c117f9bf15d",
+    "python": "3.12.14",
+    "ram_bytes": 17179869184,
+    "vcpu": 4
+  },
+  "hashes": {
+    "EXECUTABLE": {
+      "assignments": 795,
+      "checks": {
+        "E_CAPABILITY": 795,
+        "E_COMMITMENT": 0,
+        "E_CS": 20,
+        "E_ECONOMICS": 5,
+        "E_INVENTORY": 800,
+        "E_LINEAGE": 1,
+        "V1": 795,
+        "V2": 2764,
+        "V3": 629,
+        "V4": 795,
+        "V5": 795,
+        "V6": 1286,
+        "V7": 228,
+        "V8": 600,
+        "V9": 160
+      },
+      "decision": "ded5dc9ae473a6f3759a842c382cd38001d1533df42acd3015821e7fccbd2360",
+      "duties": 1286,
+      "hashes": [
+        "a2b8c96732ae001fcaf67dd8be9a5cdb3b1d7389f186ae9ba3d11e2c45f3b042",
+        "1c0f8cbdabbc867c40d664bc076c96d0a468a1308620b2f31b66d46f0fd585d9"
+      ],
+      "median": {
+        "original": {
+          "cpu_ns": 63076622.5,
+          "elapsed_ns": 63100594.5
+        },
+        "revised": {
+          "cpu_ns": 56509872.5,
+          "elapsed_ns": 56845602.0
+        }
+      },
+      "proof": "38032c44476918853dc9d036be5eefcee821d72a8287fea34643026c1b2d4774",
+      "required_skips": 0,
+      "samples": [
+        {
+          "cpu_ns": 71628500,
+          "elapsed_ns": 72511971,
+          "version": "original"
+        },
+        {
+          "cpu_ns": 56579804,
+          "elapsed_ns": 57253726,
+          "version": "revised"
+        },
+        {
+          "cpu_ns": 54084902,
+          "elapsed_ns": 54082527,
+          "version": "revised"
+        },
+        {
+          "cpu_ns": 63351606,
+          "elapsed_ns": 63372586,
+          "version": "original"
+        },
+        {
+          "cpu_ns": 61779118,
+          "elapsed_ns": 61776001,
+          "version": "original"
+        },
+        {
+          "cpu_ns": 55472805,
+          "elapsed_ns": 55516550,
+          "version": "revised"
+        },
+        {
+          "cpu_ns": 56439941,
+          "elapsed_ns": 56437478,
+          "version": "revised"
+        },
+        {
+          "cpu_ns": 62801639,
+          "elapsed_ns": 62799125,
+          "version": "original"
+        },
+        {
+          "cpu_ns": 65644438,
+          "elapsed_ns": 65638736,
+          "version": "original"
+        },
+        {
+          "cpu_ns": 61559593,
+          "elapsed_ns": 61557318,
+          "version": "revised"
+        },
+        {
+          "cpu_ns": 57556946,
+          "elapsed_ns": 57553461,
+          "version": "revised"
+        },
+        {
+          "cpu_ns": 62721035,
+          "elapsed_ns": 62828603,
+          "version": "original"
+        },
+        {
+          "cpu_ns": 61982975,
+          "elapsed_ns": 61999214,
+          "version": "original"
+        },
+        {
+          "cpu_ns": 55232497,
+          "elapsed_ns": 55229320,
+          "version": "revised"
+        },
+        {
+          "cpu_ns": 278909997,
+          "elapsed_ns": 282459673,
+          "version": "revised"
+        },
+        {
+          "cpu_ns": 65823873,
+          "elapsed_ns": 65821301,
+          "version": "original"
+        }
+      ],
+      "utc_conversions": {
+        "original": 4163,
+        "revised": 532
+      },
+      "violations": 0
+    },
+    "FORECAST": {
+      "assignments": 1167,
+      "checks": {
+        "E_CAPABILITY": 1167,
+        "E_COMMITMENT": 0,
+        "E_CS": 20,
+        "E_ECONOMICS": 5,
+        "E_INVENTORY": 800,
+        "E_LINEAGE": 1,
+        "V1": 1167,
+        "V2": 2764,
+        "V3": 940,
+        "V4": 1167,
+        "V5": 1167,
+        "V6": 2043,
+        "V7": 322,
+        "V8": 600,
+        "V9": 471
+      },
+      "decision": "33bd2ba004564d35bf4fa8b48f1dabaf0c4725e4940213aec5fefd1d24914168",
+      "duties": 2043,
+      "hashes": [
+        "3115af64a99551362bde9646719582e79a525bbd762a417fbd09e163ae5f6c93",
+        "ab4c32de060eb776446e7f421c32da73ea4a12d4b1d06342a38eaeb0b8386151"
+      ],
+      "median": {
+        "original": {
+          "cpu_ns": 103645318.0,
+          "elapsed_ns": 104324736.5
+        },
+        "revised": {
+          "cpu_ns": 83337484.0,
+          "elapsed_ns": 84631944.0
+        }
+      },
+      "proof": "d2e576c394ce42b67770a7f6929a03d88f724657e634aba573a72220f4f46ae2",
+      "required_skips": 0,
+      "samples": [
+        {
+          "cpu_ns": 95648109,
+          "elapsed_ns": 96404657,
+          "version": "original"
+        },
+        {
+          "cpu_ns": 82713172,
+          "elapsed_ns": 83753272,
+          "version": "revised"
+        },
+        {
+          "cpu_ns": 77643374,
+          "elapsed_ns": 78097540,
+          "version": "revised"
+        },
+        {
+          "cpu_ns": 96714493,
+          "elapsed_ns": 97398633,
+          "version": "original"
+        },
+        {
+          "cpu_ns": 91743318,
+          "elapsed_ns": 92290111,
+          "version": "original"
+        },
+        {
+          "cpu_ns": 80451214,
+          "elapsed_ns": 81056613,
+          "version": "revised"
+        },
+        {
+          "cpu_ns": 147594807,
+          "elapsed_ns": 147896247,
+          "version": "revised"
+        },
+        {
+          "cpu_ns": 109647943,
+          "elapsed_ns": 127898376,
+          "version": "original"
+        },
+        {
+          "cpu_ns": 146563137,
+          "elapsed_ns": 146812998,
+          "version": "original"
+        },
+        {
+          "cpu_ns": 107619808,
+          "elapsed_ns": 107614240,
+          "version": "revised"
+        },
+        {
+          "cpu_ns": 77400253,
+          "elapsed_ns": 77394512,
+          "version": "revised"
+        },
+        {
+          "cpu_ns": 158582611,
+          "elapsed_ns": 158575449,
+          "version": "original"
+        },
+        {
+          "cpu_ns": 109749013,
+          "elapsed_ns": 109756090,
+          "version": "original"
+        },
+        {
+          "cpu_ns": 83961796,
+          "elapsed_ns": 85510616,
+          "version": "revised"
+        },
+        {
+          "cpu_ns": 128122511,
+          "elapsed_ns": 128394712,
+          "version": "revised"
+        },
+        {
+          "cpu_ns": 97642693,
+          "elapsed_ns": 98893383,
+          "version": "original"
+        }
+      ],
+      "utc_conversions": {
+        "original": 6421,
+        "revised": 903
+      },
+      "violations": 0
+    }
+  },
+  "hashseed": 42,
+  "limit": 4096,
+  "peak_rss_kib": 124040,
+  "snapshot": "SNP-1e4cfb044b46351f4c24bfbae6ab0380141959b3940bdb197955a3e5891618a9",
+  "spec": {
+    "aircraft": 5,
+    "baseline_tasks": 96,
+    "cs722_profile": true,
+    "etrac_dates": "complete",
+    "horizon_days": 40,
+    "open_rework_percent": 100,
+    "rework_tasks": 64,
+    "rework_weights": [
+      1,
+      1,
+      4,
+      4
+    ],
+    "seed": 2601027,
+    "team_count": 1
+  }
+}

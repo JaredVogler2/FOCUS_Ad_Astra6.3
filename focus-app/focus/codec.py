@@ -123,6 +123,11 @@ def strict_loads(data: str | bytes) -> Any:
         raise CodecError("INVALID_JSON") from None
 
 
+def _utc_text(value: datetime) -> str:
+    # Exact UTC datetimes already have the required offset and precision.
+    return value.isoformat().replace("+00:00", "Z")
+
+
 def _plain(value: Any) -> Any:
     if value is None or isinstance(value, (str, bool, int)):
         return value
@@ -190,6 +195,9 @@ class _SplitBatch(Exception):
     """A nested container needs its own streaming pass."""
 
 
+_TIME_LIMIT = 4096
+
+
 class _Rows:
     """Internal, one-shot array projection. Arbitrary iterators remain invalid JSON."""
 
@@ -215,6 +223,7 @@ def canonical_chunks(obj: Any, batch: int = 256, *, _encode_group=encode_plain) 
     limit = 128 * batch
     remaining = limit
     schemas = {}
+    times = {}
 
     def names(v):
         return tuple(f.name for f in fields(v) if f.init)
@@ -238,6 +247,17 @@ def canonical_chunks(obj: Any, batch: int = 256, *, _encode_group=encode_plain) 
         # a scalar, a sequence or a mapping. Never cache a row's values.
         schema = schemas.get(cls) if type(cls) is type else None
         if schema is None:
+            # Crews and duties often share the same UTC minute. Only exact
+            # immutable values qualify. Two local times in a DST fold can
+            # compare equal and still encode as different UTC instants.
+            if cls is date or (cls is datetime and v.tzinfo is UTC):
+                stamp = times.get(v)
+                if stamp is None:
+                    stamp = v.isoformat() if cls is date else _utc_text(v)
+                    if len(times) >= _TIME_LIMIT:
+                        times.clear()
+                    times[v] = stamp
+                return stamp
             if isinstance(v, (float, Decimal, Fraction, date)):
                 return _plain(v)
             if isinstance(v, (tuple, list)):
@@ -359,6 +379,8 @@ def canonical_chunks(obj: Any, batch: int = 256, *, _encode_group=encode_plain) 
         raise CodecError("INVALID_UNICODE") from None
     except RecursionError:
         raise CodecError("INVALID_JSON") from None
+    finally:
+        times.clear()  # Recursive local functions can outlive a completed stream.
 
 
 _SHA256_HEX = re.compile("[0-9a-f]{64}")
