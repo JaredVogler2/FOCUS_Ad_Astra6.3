@@ -1,6 +1,7 @@
 """Reconstruct dated team obligations once, then append exact, independently scoped evidence."""
 
 from collections import defaultdict
+from dataclasses import replace
 from fractions import Fraction
 from functools import lru_cache
 from types import SimpleNamespace
@@ -31,16 +32,24 @@ def _shift_inputs(registry, events, as_of, credits):
             continue
         active = tuple(c for c in claims[goal.id] if c.status != "WITHDRAWN")
         reviews = tuple(decisions[goal.id])
-        approved = disruption.approved_units(
-            goal, reviews, active, lifecycle.unit_facts(registry, goal, credits), as_of=as_of
-        )
-        relief.update(approved)
         named = disruption.explained_units(goal, active, as_of=as_of)
+        facts = lifecycle.unit_facts(registry, goal, credits, explained=named)
+        approved = frozenset()
+        if active and any(d.decision == "APPROVED" for d in reviews):
+            # Relief requires a submitted claim for this exact missed unit.
+            # Such units were already explained, so only the approval flag changes.
+            approved = disruption.approved_units(goal, reviews, active, facts, as_of=as_of)
+            if approved:
+                facts = tuple(
+                    replace(f, approved=True) if f.status == "MISSED" and f.unit_id in approved else f
+                    for f in facts
+                )
+                relief.update(approved)
         decided = {
             cid for d in reviews if d.decision in ("APPROVED", "REJECTED") for cid in d.claim_ids
         }
         by_goal[goal.id] = (
-            lifecycle.unit_facts(registry, goal, credits, explained=named, approved=approved),
+            facts,
             active,
             reviews,
             tuple(sorted(approved)),
@@ -52,7 +61,6 @@ def _shift_inputs(registry, events, as_of, credits):
 def _sealed_history(repo, scope, run, at):
     """Include committed evaluator commands after the last sealed source pull."""
     import re
-    from dataclasses import replace
 
     from focus.data.observation_store import ObservationHistory
     from focus.ids import digest_id

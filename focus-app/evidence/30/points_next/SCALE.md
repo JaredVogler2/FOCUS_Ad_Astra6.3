@@ -2,6 +2,8 @@
 
 **Yes for the frozen plan. No exhaustive search is needed to assess its execution.** For 50 aircraft with 7,500 synthetic earning units each, a full pass took a median **2.108 seconds** and recalculating after 3,713 corrected facts took **0.171 seconds**. These are in-memory scoring measurements. Computing the cost of all the schedules that might have happened is a different problem. One aircraft with 5,000 binary decisions already has a 1,506-digit count of possible subsets before constraints. A shared workforce means aircraft cannot generally be priced independently.
 
+**What if the dispositions have to be computed first?** The [typed event replay](../credit_next/README.md) included revisions, reopened work, verified credits and late-part approvals. For 375,000 frozen earning units the updated evaluator took a median **17.145 seconds** in memory. The 2.108-second measurement above starts with dispositions already resolved. These intervals overlap and must not be added together. Neither includes SQL history loading, publishing, scheduling or display.
+
 [Measurements](scale_score.jsonl) · [Workload](scale_score.py) · [Checks](test_scale_score.py) · [Direct economic comparison](three_prices.json) · [Explore verified milestones](checkpoints.html)
 
 ## What runs when

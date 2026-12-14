@@ -10,6 +10,8 @@ FOCUS is being built to plan all open aircraft work across shared resources befo
 
 [One management grade](evidence/30/grade_view/README.md) pools the selected team's or group's verified work before applying the demonstration policy. [A quarter of SQL history](evidence/30/grade_sql/README.md) across 30 teams and 8,280 team-shifts returned the grade in 3.783 s on the first request and 41 ms on a typical cached repeat. No fleet solve was needed.
 
+[From 364,138 events to one grade](evidence/30/credit_next/README.md) took a median **17.145 s** for 375,000 frozen units, down from 26.730 s. Six synthetic runs agreed on every credit record, the review evidence and the pooled 93.2 demonstration score. This includes resolving corrections and reopenings in memory. It excludes data retrieval and publication. Grading never calls the fleet scheduler.
+
 [One score at fleet scale](evidence/30/points_next/SCALE.md) explains how to evaluate a frozen plan separately from scheduling. At 375,000 synthetic facts, the median full pass took 2.108 s and 3,713 revised facts took 0.171 s. [Explore 145 work choices](evidence/30/points_next/checkpoints.html) or [review how partial credit works](evidence/30/points_next/CHECKPOINTS.md).
 
 [Full 50-aircraft SQL acquisition](evidence/30/storage_sql/CAPACITY.md) committed and checked all 204,675 released jobs in the CS722 scenario. The worker took 1,140.253 s. A separate replay changed no records. The longer lease was limited to this diagnostic. There was no schedule or display in this run.
@@ -321,6 +323,8 @@ Freeze the accepted plan and team obligations for each shift. During the shift, 
 [Rebooking changed inspections](evidence/30/points_next/REBOOK.md) matched all 145 exact alternatives in a reduced shared-QA study. Fixed slot prices alone reversed 352 comparisons. Keep economic attribution in the lab. [Reusing staging inputs](evidence/30/stager_next/README.md) reduced a second file load to 12.954 ms in a six-aircraft trial. Full SQL and memory effects are unmeasured.
 
 ### Recent controlled checks
+
+[Comparing two cuts](evidence/30/edge_next/README.md) showed that all 16,444 matched edges with changes had new evidence only. Rebinding current evidence in an offline experiment reduced raw bytes by 97.16%. [A separate SQL Server test](evidence/30/typed_sql/README.md) kept the array encoding after all 24 typed readbacks matched. The existing SQL writer remains in use.
 
 [Updating corrected unit facts](evidence/30/points_next/SCALE.md) took a median 0.171 s for 3,713 replacements versus 1.887 s to rescan all 375,000 revised dispositions. All 30 team totals matched. [Grouping overlapping qualification windows](evidence/30/placement_next/README.md) saved 9.1% of median placement CPU on the 30-team profile. [Overlapping readiness writes](evidence/30/seal_sql/README.md) passed rollback and restart tests and [one larger SQL cycle](evidence/30/denser_sql/README.md) reached both dashboards in 446.470 s. These measurements have different scopes.
 

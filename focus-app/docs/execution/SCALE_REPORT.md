@@ -8,6 +8,9 @@ FOCUS has scheduled every released job on a 50-aircraft cut with complete part e
 
 ## Latest controlled comparisons
 
+* [Event replay and approved relief](../../evidence/30/credit_next/README.md) took a median 17.145 s across 375,000 frozen units. Previous median 26.730 s. Identical team components, job evidence and pooled scores in all comparisons.
+* [Dependency reuse](../../evidence/30/edge_next/README.md) reconstructed 22,387 edges using 97.16% fewer raw JSON bytes on a second offline cut. [Smaller SQL batches](../../evidence/30/typed_sql/README.md) offered limited improvement. Neither changes the current SQL writer.
+
 * [Fresh and repeat SQL cycles](../../evidence/30/repeat_sql/README.md) reached authorized manager views at 562.861 and 450.575 s on 11,588 jobs. A signer interruption on the second run recovered without revealing a partial plan. All 16 proofs passed. The independent reader reconciled 50 forecasts with 14,770 assignments and $6,774,996.32 of conditional penalties per run.
 * [Quarterly performance](../../evidence/30/grade_sql/README.md) required 3.783 s on the first business-unit query and a median of 41 ms for identical repeats on 8,280 team-shifts. The [management view](../../evidence/30/grade_view/README.md) shows one pooled demonstration grade. [Repricing inspections](../../evidence/30/points_next/REBOOK.md) illustrates how fixed points can reverse economic preference.
 

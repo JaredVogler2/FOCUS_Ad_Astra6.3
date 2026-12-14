@@ -173,6 +173,7 @@ def _execution(planned, excused, done, early, causes, owners):
 def _origins(claims, decisions):
     submitted = {c.id: c for c in effective_claims(claims) if c.status == "SUBMITTED"}
     origins = defaultdict(set)
+    units_by_claim = {}
     for decision in effective_decisions(decisions):
         if decision.decision != "APPROVED":
             continue
@@ -180,12 +181,14 @@ def _origins(claims, decisions):
         covered = set(decision.approved_units)
         for unit, key in decision.unit_claims:
             claim = submitted.get(key)
+            if claim is not None and key not in units_by_claim:
+                units_by_claim[key] = frozenset(claim.units)
             if (
                 claim is not None
                 and key in reviewed
                 and unit in covered
                 and claim.goal_id == decision.goal_id
-                and unit in claim.units
+                and unit in units_by_claim[key]
                 and claim.reported_by != decision.authority
             ):
                 origins[claim.goal_id, unit].add((claim.cause, claim.origin_team))

@@ -1,0 +1,188 @@
+[
+  {
+    "baseline": {
+      "counts": {
+        "earned": 317680,
+        "missed": 23229,
+        "relieved": 34091
+      },
+      "credit_ns": 13674203623,
+      "elapsed_ns": 23479744413,
+      "events": 364138,
+      "facts_sha": "8ced677def3a3549666943259858449f86a7abb72d82f2fb21e3cde6193d4cd4",
+      "files": {
+        "diagnostics.py": "fb2a1ffff6c6d99a186d6e9ff441ab5f29e4efb01762ac2e77f21dd5bf43e5fc",
+        "disruption.py": "ac850b0e33a6605b1f8a5a1c0b393e83a2e27b19b9b484eeac7332cee4cc5b64",
+        "evaluation.py": "975af9c3739fd1b0cffd649d08633845adf131e38a7ded7c78fa0108691eb21a",
+        "lifecycle.py": "cd81bb50aa3d4de3fa45c191393553119018d05367811d5593ce3f9ccf69e82e",
+        "replay.py": "bab80d2f62d3b9b9525e86e68e521b063c39d31cd7b394479255fe5db4e3695e",
+        "score.py": "06799b85bec1273cde63818ad22d39fc35fc42a95d3aa6a1a0f2411ac42cb774"
+      },
+      "fixture_ns": 23907336923,
+      "lines": 50,
+      "peak_kib": 1198500,
+      "policy": "POL-0b93e7fa23f05a12534e5b3842e8d21719620c9652b2857dad4fbefb5a556aa1",
+      "review_ns": 8350737994,
+      "score": "93.2",
+      "score_ns": 1454802796,
+      "score_sha": "a16897a906bc8c7baf8f3e8de8434697df5100002aa210d2e3bbd0470c597a5f",
+      "synthetic": true,
+      "teams": 30,
+      "units": 375000
+    },
+    "revised": {
+      "counts": {
+        "earned": 317680,
+        "missed": 23229,
+        "relieved": 34091
+      },
+      "credit_ns": 11924583917,
+      "elapsed_ns": 16690565801,
+      "events": 364138,
+      "facts_sha": "8ced677def3a3549666943259858449f86a7abb72d82f2fb21e3cde6193d4cd4",
+      "files": {
+        "diagnostics.py": "05aec58798121abe8d9949394922ce327b4aa76cd3546a06ffccf3548b56fe55",
+        "disruption.py": "814bf0c88778f6264dd0622c71711df1773e2d2ac0ce714085f67d0b84c28ae8",
+        "evaluation.py": "882ad37338bb5cf916d30abaf811aa1861b92351803c496f658ed205ba57d979",
+        "lifecycle.py": "13ad304b8e157f488d95b185e446b3a7d1b5b719f2b83d9765bc4ffba872acb8",
+        "replay.py": "bab80d2f62d3b9b9525e86e68e521b063c39d31cd7b394479255fe5db4e3695e",
+        "score.py": "06799b85bec1273cde63818ad22d39fc35fc42a95d3aa6a1a0f2411ac42cb774"
+      },
+      "fixture_ns": 23143095275,
+      "lines": 50,
+      "peak_kib": 1205992,
+      "policy": "POL-0b93e7fa23f05a12534e5b3842e8d21719620c9652b2857dad4fbefb5a556aa1",
+      "review_ns": 3336837549,
+      "score": "93.2",
+      "score_ns": 1429144335,
+      "score_sha": "a16897a906bc8c7baf8f3e8de8434697df5100002aa210d2e3bbd0470c597a5f",
+      "synthetic": true,
+      "teams": 30,
+      "units": 375000
+    }
+  },
+  {
+    "baseline": {
+      "counts": {
+        "earned": 317680,
+        "missed": 23229,
+        "relieved": 34091
+      },
+      "credit_ns": 17425227903,
+      "elapsed_ns": 29955613691,
+      "events": 364138,
+      "facts_sha": "8ced677def3a3549666943259858449f86a7abb72d82f2fb21e3cde6193d4cd4",
+      "files": {
+        "diagnostics.py": "fb2a1ffff6c6d99a186d6e9ff441ab5f29e4efb01762ac2e77f21dd5bf43e5fc",
+        "disruption.py": "ac850b0e33a6605b1f8a5a1c0b393e83a2e27b19b9b484eeac7332cee4cc5b64",
+        "evaluation.py": "975af9c3739fd1b0cffd649d08633845adf131e38a7ded7c78fa0108691eb21a",
+        "lifecycle.py": "cd81bb50aa3d4de3fa45c191393553119018d05367811d5593ce3f9ccf69e82e",
+        "replay.py": "bab80d2f62d3b9b9525e86e68e521b063c39d31cd7b394479255fe5db4e3695e",
+        "score.py": "06799b85bec1273cde63818ad22d39fc35fc42a95d3aa6a1a0f2411ac42cb774"
+      },
+      "fixture_ns": 35458524674,
+      "lines": 50,
+      "peak_kib": 1198628,
+      "policy": "POL-0b93e7fa23f05a12534e5b3842e8d21719620c9652b2857dad4fbefb5a556aa1",
+      "review_ns": 10814314254,
+      "score": "93.2",
+      "score_ns": 1716071534,
+      "score_sha": "a16897a906bc8c7baf8f3e8de8434697df5100002aa210d2e3bbd0470c597a5f",
+      "synthetic": true,
+      "teams": 30,
+      "units": 375000
+    },
+    "revised": {
+      "counts": {
+        "earned": 317680,
+        "missed": 23229,
+        "relieved": 34091
+      },
+      "credit_ns": 15785661304,
+      "elapsed_ns": 22695113699,
+      "events": 364138,
+      "facts_sha": "8ced677def3a3549666943259858449f86a7abb72d82f2fb21e3cde6193d4cd4",
+      "files": {
+        "diagnostics.py": "05aec58798121abe8d9949394922ce327b4aa76cd3546a06ffccf3548b56fe55",
+        "disruption.py": "814bf0c88778f6264dd0622c71711df1773e2d2ac0ce714085f67d0b84c28ae8",
+        "evaluation.py": "882ad37338bb5cf916d30abaf811aa1861b92351803c496f658ed205ba57d979",
+        "lifecycle.py": "13ad304b8e157f488d95b185e446b3a7d1b5b719f2b83d9765bc4ffba872acb8",
+        "replay.py": "bab80d2f62d3b9b9525e86e68e521b063c39d31cd7b394479255fe5db4e3695e",
+        "score.py": "06799b85bec1273cde63818ad22d39fc35fc42a95d3aa6a1a0f2411ac42cb774"
+      },
+      "fixture_ns": 34574902773,
+      "lines": 50,
+      "peak_kib": 1206228,
+      "policy": "POL-0b93e7fa23f05a12534e5b3842e8d21719620c9652b2857dad4fbefb5a556aa1",
+      "review_ns": 4892487731,
+      "score": "93.2",
+      "score_ns": 2016964664,
+      "score_sha": "a16897a906bc8c7baf8f3e8de8434697df5100002aa210d2e3bbd0470c597a5f",
+      "synthetic": true,
+      "teams": 30,
+      "units": 375000
+    }
+  },
+  {
+    "baseline": {
+      "counts": {
+        "earned": 317680,
+        "missed": 23229,
+        "relieved": 34091
+      },
+      "credit_ns": 15292136962,
+      "elapsed_ns": 26730241370,
+      "events": 364138,
+      "facts_sha": "8ced677def3a3549666943259858449f86a7abb72d82f2fb21e3cde6193d4cd4",
+      "files": {
+        "diagnostics.py": "fb2a1ffff6c6d99a186d6e9ff441ab5f29e4efb01762ac2e77f21dd5bf43e5fc",
+        "disruption.py": "ac850b0e33a6605b1f8a5a1c0b393e83a2e27b19b9b484eeac7332cee4cc5b64",
+        "evaluation.py": "975af9c3739fd1b0cffd649d08633845adf131e38a7ded7c78fa0108691eb21a",
+        "lifecycle.py": "cd81bb50aa3d4de3fa45c191393553119018d05367811d5593ce3f9ccf69e82e",
+        "replay.py": "bab80d2f62d3b9b9525e86e68e521b063c39d31cd7b394479255fe5db4e3695e",
+        "score.py": "06799b85bec1273cde63818ad22d39fc35fc42a95d3aa6a1a0f2411ac42cb774"
+      },
+      "fixture_ns": 28368384043,
+      "lines": 50,
+      "peak_kib": 1198644,
+      "policy": "POL-0b93e7fa23f05a12534e5b3842e8d21719620c9652b2857dad4fbefb5a556aa1",
+      "review_ns": 9444359195,
+      "score": "93.2",
+      "score_ns": 1993745213,
+      "score_sha": "a16897a906bc8c7baf8f3e8de8434697df5100002aa210d2e3bbd0470c597a5f",
+      "synthetic": true,
+      "teams": 30,
+      "units": 375000
+    },
+    "revised": {
+      "counts": {
+        "earned": 317680,
+        "missed": 23229,
+        "relieved": 34091
+      },
+      "credit_ns": 11996477631,
+      "elapsed_ns": 17144576362,
+      "events": 364138,
+      "facts_sha": "8ced677def3a3549666943259858449f86a7abb72d82f2fb21e3cde6193d4cd4",
+      "files": {
+        "diagnostics.py": "05aec58798121abe8d9949394922ce327b4aa76cd3546a06ffccf3548b56fe55",
+        "disruption.py": "814bf0c88778f6264dd0622c71711df1773e2d2ac0ce714085f67d0b84c28ae8",
+        "evaluation.py": "882ad37338bb5cf916d30abaf811aa1861b92351803c496f658ed205ba57d979",
+        "lifecycle.py": "13ad304b8e157f488d95b185e446b3a7d1b5b719f2b83d9765bc4ffba872acb8",
+        "replay.py": "bab80d2f62d3b9b9525e86e68e521b063c39d31cd7b394479255fe5db4e3695e",
+        "score.py": "06799b85bec1273cde63818ad22d39fc35fc42a95d3aa6a1a0f2411ac42cb774"
+      },
+      "fixture_ns": 34471618512,
+      "lines": 50,
+      "peak_kib": 1206068,
+      "policy": "POL-0b93e7fa23f05a12534e5b3842e8d21719620c9652b2857dad4fbefb5a556aa1",
+      "review_ns": 3461147383,
+      "score": "93.2",
+      "score_ns": 1686951348,
+      "score_sha": "a16897a906bc8c7baf8f3e8de8434697df5100002aa210d2e3bbd0470c597a5f",
+      "synthetic": true,
+      "teams": 30,
+      "units": 375000
+    }
+  }
+]

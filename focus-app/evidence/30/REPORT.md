@@ -6,6 +6,9 @@ Read the [scale report](../../docs/execution/SCALE_REPORT.md) for the gap to 900
 
 ## Latest checks
 
+* [Event replay and approved relief](credit_next/README.md) took a median 17.145 s across 375,000 frozen units. Previous median 26.730 s. Identical team components, job evidence and pooled scores in all comparisons.
+* [Dependency reuse](edge_next/README.md) reconstructed 22,387 edges using 97.16% fewer raw JSON bytes on a second offline cut. [Smaller SQL batches](typed_sql/README.md) offered limited improvement. Neither changes the current SQL writer.
+
 * [50 aircraft, two independent SQL publications](repeat_sql/README.md) reached both views in 562.861 and 450.575 s. An interruption followed by replay preserved evidence. [Two feasible scheduling passes](feasible_next/README.md) retained $115,937.58 of modeled forecast improvement. The [stager study](stager_next/README.md) checks safe reuse on a small file cut only.
 * [One management score](grade_view/README.md) is visible across both layouts. [Quarter-scale SQL reads](grade_sql/README.md) checked minutes and revised scores across 30 teams. [Shared QA repair](points_next/REBOOK.md) matched 145 full inspection solves and 200 random small calendars.
 

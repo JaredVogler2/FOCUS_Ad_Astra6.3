@@ -252,6 +252,69 @@ def test_withdrawal_does_not_move_relief_to_another_reviewed_claim(goal, policy)
         admit_decision(both, goal, policy, claims=history)
 
 
+def test_large_review_preserves_claim_order_explicit_links_and_partial_withdrawal(goal, policy):
+    units = tuple(_unit(work(f"SOI-{i}")) for i in range(1024))
+    goal = replace(
+        goal, units=units, b0=Fraction(60 * len(units)), membership_sha=content_sha256(units)
+    )
+    ids = tuple(u.id for u in units)
+    missed = tuple(replace(MISSED[0], unit_id=uid) for uid in ids)
+    ordinary = claim(units=ids)
+    exception = claim("DURATION_OVERRUN", "overlap", units=ids[::2])
+    claims = (exception, ordinary)
+    original = decision(ordinary, claim_ids=(ordinary.id, exception.id))
+    default = admit_decision(original, goal, policy, claims=claims, unit_facts=missed)
+    assert not default.is_exception
+    assert default.unit_claims == tuple((uid, ordinary.id) for uid in sorted(ids))
+
+    links = tuple((uid, ordinary.id if i % 2 else exception.id) for i, uid in enumerate(ids))
+    explicit = decision(ordinary, "explicit", claim_ids=original.claim_ids, unit_claims=links)
+    linked = admit_decision(explicit, goal, policy, claims=claims, unit_facts=missed)
+    assert linked.is_exception and linked.unit_claims == tuple(sorted(links))
+    assert approved_units(goal, (default, linked), claims, missed) == set(ids)
+    withdrawal = claim(
+        key="withdrawn",
+        units=ids,
+        status="WITHDRAWN",
+        supersedes=ordinary.id,
+        observed_at=LATER + HOUR,
+        ingested_at=LATER + HOUR,
+    )
+    history = (*claims, withdrawal)
+    assert approved_units(goal, (linked,), history, missed, as_of=LATER) == set(ids)
+    corrected = (replace(missed[0], status="EARNED"), replace(missed[1], status="PENDING"), *missed[2:])
+    assert approved_units(goal, (default, linked), history, corrected) == set(ids[2::2])
+
+
+def test_review_rejects_missing_duplicate_and_invalid_links_and_replay_never_infers_them(goal, policy):
+    first, second = claim(), claim(key="other", units=(U2.id,))
+    claims = (first, second)
+    original = decision(first, claim_ids=(first.id, second.id), approved_units=(U1.id, U2.id))
+    # Only admission may derive absent links. Replay cannot reassign a unit to another claim.
+    assert not approved_units(goal, (original,), claims, MISSED)
+    assert approved_units(
+        goal, (admit_decision(original, goal, policy, claims=claims),), claims, MISSED
+    ) == {
+        U1.id,
+        U2.id,
+    }
+    valid = (U1.id, first.id)
+    for links in (
+        (valid,),
+        (valid, valid, (U2.id, second.id)),
+        (valid, (U2.id, first.id)),
+        (valid, (U2.id, digest_id("CLM", "not-reviewed"))),
+    ):
+        with pytest.raises(ValueError, match="UNIT_NOT_IN_REVIEWED_CLAIMS"):
+            admit_decision(replace(original, unit_claims=links), goal, policy, claims=claims)
+    for malformed in (
+        replace(original, unit_claims=(valid, (U2.id, first.id))),
+        replace(original, claim_ids=(first.id,), unit_claims=(valid, (U2.id, second.id))),
+        replace(original, approved_units=(U1.id,), unit_claims=(valid, (U2.id, second.id))),
+    ):
+        assert approved_units(goal, (malformed,), claims, MISSED) == {U1.id}
+
+
 def test_taxonomy_is_exact_and_policy_cannot_redefine_it(goal, policy):
     assert taxonomy_errors(policy) == ()
     for key, code in [

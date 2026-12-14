@@ -489,3 +489,32 @@ def test_multiple_triggers_select_goal_once_even_during_overtime(policy):
         r.classification == "TRIGGER_EVIDENCE_VOIDED" and not r.charged_once
         for r in oos_facts(reg, credits, [lost], [one, void])
     )
+
+
+@pytest.mark.parametrize("when", [t(5, 59), t(6), t(7, 1), t(14, 30), t(15, 30)])
+def test_single_completion_and_multi_goal_matching_agree_at_boundaries(policy, when):
+    # The same completion is eligible for at most the first goal. Adding a
+    # future all-night goal forces the ordinary multi-goal selection algorithm.
+    phases = ((A, 1), (A, 2), (B, 1))
+    single = plan(policy, shifts=(1,), phases=phases, ot=True)
+    multi = plan(policy, shifts=(1, 3), phases=phases, ot=True)
+    row = event(when)
+    results = []
+    for p in (single, multi):
+        reg = GoalRegistry((p,), policy)
+        credits = credit_completions(reg, [row], as_of=END)
+        results.append(
+            (credits.phases, credits.earned, credits.unplanned, unit_facts(reg, p.goals[0], credits))
+        )
+    assert results[0] == results[1]
+    assert len(results[0][1]) == (2 if t(6) <= when < t(15, 30) else 0)
+    assert results[0][-1][-1].status == "MISSED"
+
+
+def test_no_event_leaves_phase_eligible_for_miss_without_replay(policy):
+    reg, goal = registry(policy, phases=((A, None), (B, None)))
+    credits = credit_completions(reg, (event(t(7), "STARTED"),), as_of=END)
+    assert set(credits.phases) == {A}
+    assert set(credits.by_phase) == {A, B}
+    assert not credits.earned and not credits.unplanned
+    assert [f.status for f in unit_facts(reg, goal, credits)] == ["MISSED", "MISSED"]

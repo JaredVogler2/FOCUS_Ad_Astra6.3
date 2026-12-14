@@ -229,15 +229,16 @@ def credit_deadline(goal):
 def select_goal(effective_at: datetime, goals: Iterable[FrozenGoal]) -> FrozenGoal | None:
     """Half-open regular windows take priority over authorized overtime."""
 
-    def rank(goal):
-        if effective_at in goal.window:
-            return (0, goal.window.start, goal.id)
-        if goal.ot_window and effective_at in goal.ot_window:
-            return (1, goal.ot_window.start, goal.id)
-        return None
-
-    matches = ((key, g) for g in goals if (key := rank(g)) is not None)
+    matches = ((key, g) for g in goals if (key := _window_rank(effective_at, g)) is not None)
     return min(matches, key=lambda item: item[0], default=(None, None))[1]
+
+
+def _window_rank(effective_at, goal):
+    if effective_at in goal.window:
+        return (0, goal.window.start, goal.id)
+    if goal.ot_window and effective_at in goal.ot_window:
+        return (1, goal.ot_window.start, goal.id)
+    return None
 
 
 def _order(e):
@@ -413,20 +414,40 @@ def credit_completions(registry: GoalRegistry, events, *, as_of: datetime, known
     # Landing NULL PhaseKind applies to every phase of this exact aircraft
     # job. Optional census keys let us locate work even without a frozen unit.
     if by_job:
+        for key in by_phase:
+            if key.job in by_job:
+                grouped.setdefault(key, [])
         for key in known_phases:
             if key.kind != "RELEASE" and key.job in by_job:
                 grouped.setdefault(key, [])
     phases = {}
     earned = {}
     unplanned = []
-    for phase in grouped.keys() | by_phase.keys():
-        rows = grouped.get(phase, [])
-        if phase.job in by_job:
+    # A phase with no event stays in by_phase for misses, without a replay.
+    for phase, rows in grouped.items():
+        if by_job and phase.job in by_job:
             expanded = (replace(e, work=phase) for e in by_job[phase.job])
             rows = sorted((*rows, *expanded), key=_order)
-        if not rows:
-            continue
         state = phases[phase] = _replay(rows)
+        if not state.verified_completions:
+            continue
+        candidates = by_phase.get(phase, {})
+        # A single final attestation with one possible goal needs neither
+        # cross-shift arbitration nor tracking of previously paid segments.
+        if len(state.verified_completions) == 1 and len(candidates) == 1:
+            event = state.verified_completions[0]
+            if event.kind == "COMPLETED":
+                gid, units = next(iter(candidates.items()))
+                at = event.effective_at
+                matched = False
+                if _window_rank(at, registry.goals[gid]) is not None:
+                    for unit in units:
+                        if registry._effective.get(unit.id, at) <= at:
+                            earned[unit.id] = event
+                            matched = True
+                if not matched:
+                    unplanned.append((event, ()))
+                continue
         done = set()
         for event in state.verified_completions:
             whole = event.kind == "COMPLETED"
@@ -441,7 +462,7 @@ def credit_completions(registry: GoalRegistry, events, *, as_of: datetime, known
                     and (whole or u.segment in targets)
                     and registry._effective.get(u.id, event.effective_at) <= event.effective_at
                 ]
-                for gid, units in by_phase.get(phase, {}).items()
+                for gid, units in candidates.items()
             }
             goal = select_goal(
                 event.effective_at, (registry.goals[k] for k, v in eligible.items() if v)
@@ -474,8 +495,9 @@ def unit_facts(
     named = set(explained) | relieved
     added = {u.id for u in registry.amendments.get(goal.id, ())}
     facts = []
+    empty = PhaseLifecycle()
     for unit in registry.units_for(goal):
-        state = credits.phases.get(unit.phase, PhaseLifecycle())
+        state = credits.phases.get(unit.phase, empty)
         event = credits.earned.get(unit.id)
         reasons = []
         if event:

@@ -205,3 +205,91 @@ def test_late_void_revises_even_an_offplan_only_shift_and_removes_current_output
         assert history.evidence(svc, current)["shift"]["jobs"] == []
         assert len(history.evidence(svc, original[shift])["shift"]["jobs"]) == 1
         assert evaluation.evaluate_shift(first.team, shift, later, svc) == current
+
+
+@pytest.mark.parametrize("review", ["open", "approved", "rejected", "withdrawn", "later", "self"])
+def test_single_pass_preserves_approval_and_miss_reasons(policy, monkeypatch, review):
+    from focus.contracts.events import DisruptionClaim, ExcusalDecision
+
+    original = plan(policy, phases=((A, None), (B, None), (C, None)))
+    registry = lifecycle.GoalRegistry([original], policy)
+    goal = original.goals[0]
+    first, second, third = (u.id for u in goal.units)
+    claim = DisruptionClaim(
+        digest_id("CLM", goal.id),
+        goal.id,
+        (first, second),
+        "LATE_PART",
+        "SUBMITTED",
+        "MANUAL",
+        TEAM,
+        TEAM,
+        "Synthetic shortage",
+        "lead",
+        t(15),
+    )
+    approval = ExcusalDecision(
+        digest_id("DEC", goal.id),
+        goal.id,
+        (claim.id,),
+        claim.units,
+        "APPROVED",
+        "STANDARD",
+        "lead" if review == "self" else "reviewer",
+        "excusal_decider",
+        t(33) if review == "later" else t(16),
+        None,
+        unit_claims=((first, claim.id), (second, claim.id)),
+    )
+    claims, decisions = [claim], [approval]
+    if review == "withdrawn":
+        claims.append(
+            replace(
+                claim,
+                id=digest_id("CLM", "withdraw"),
+                supersedes=claim.id,
+                status="WITHDRAWN",
+                reported_at=t(17),
+            )
+        )
+    if review == "rejected":
+        decisions.append(
+            replace(
+                approval,
+                id=digest_id("DEC", "reverse"),
+                supersedes=approval.id,
+                decision="REJECTED",
+                approved_units=(),
+                unit_claims=(),
+                decided_at=t(17),
+            )
+        )
+    if review == "open":
+        decisions.clear()
+    credits = lifecycle.credit_completions(registry, [event(t(9), phase=A)], as_of=END)
+    expected = {second} if review == "approved" else set()
+    baseline = lifecycle.unit_facts(
+        registry,
+        goal,
+        credits,
+        explained=() if review == "withdrawn" else (first, second),
+        approved=expected,
+    )
+    calls = []
+    builder = lifecycle.unit_facts
+
+    def once(*args, **kwargs):
+        calls.append(args[1].id)
+        return builder(*args, **kwargs)
+
+    monkeypatch.setattr(lifecycle, "unit_facts", once)
+    by_goal, relief = evaluation._shift_inputs(
+        registry, SimpleNamespace(claims=claims, decisions=decisions), END, credits
+    )
+    actual, _, _, approved, pending = by_goal[goal.id]
+    assert calls == [goal.id]
+    assert actual == baseline
+    assert set(approved) == relief == expected
+    assert actual[0].status == "EARNED" and not actual[0].approved
+    assert actual[2].unit_id == third and actual[2].reasons == ("NO_REASON_ON_RECORD",)
+    assert pending == int(review in {"open", "later"})

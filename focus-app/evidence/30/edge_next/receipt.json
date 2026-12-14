@@ -1,0 +1,88 @@
+{
+  "binding_groups": 4,
+  "changed_fields_per_matched_edge": {
+    "AND_RELEASE": {
+      "same": 4687
+    },
+    "PART_RELEASE": {
+      "content_sha,dataset_id,ordinal,source_clock,source_run_id": 4,
+      "content_sha,dataset_id,source_clock,source_run_id": 887
+    },
+    "PHASE_CHAIN": {
+      "same": 872
+    },
+    "REWORK_INJECTED": {
+      "content_sha,dataset_id,ordinal,source_clock,source_run_id": 187,
+      "content_sha,dataset_id,source_clock,source_run_id": 1
+    },
+    "SOURCE_PNET": {
+      "content_sha,dataset_id,source_clock,source_run_id": 15365
+    }
+  },
+  "changes": {
+    "added": 384,
+    "evidence_only": 16444,
+    "removed": 1,
+    "same": 5559
+  },
+  "columns": [
+    "SnapshotId",
+    "EdgeId",
+    "FromNodeId",
+    "ToNodeId",
+    "FromJobId",
+    "ToJobId",
+    "LineNumber",
+    "EdgeType",
+    "LagMinutes",
+    "IsHard",
+    "Basis",
+    "RawRelationshipType",
+    "RawIsHard",
+    "ConcurrencyMode",
+    "BridgedTaskCount",
+    "EvidenceRefsJson"
+  ],
+  "first": {
+    "cutoff": "2026-10-26T09:40:00+00:00",
+    "digest": "12902263e0e18fd807134e1dabd8662887e48e8d2ee7bb105c0e84224338373a",
+    "edges": 22004,
+    "jobs": 4688,
+    "snapshot": "SNP-35e570facf71ffc95cf903acd4061c3e19f9b897447f5c919ec58ec637a83a06",
+    "source": "RUN-3c89f62408158e1cf78b2493a68204aa90a135e2ffc7f83c5b67496bcf642f7a"
+  },
+  "fixture_only": true,
+  "pack_ms": 1023.160188,
+  "peak_kib": 449836,
+  "refs": 17016,
+  "second": {
+    "cutoff": "2026-10-27T09:40:00+00:00",
+    "digest": "08e4c060f8cadc4e99a6786325380fdae79a642529a534cac6cf788327d862a2",
+    "edges": 22387,
+    "jobs": 4876,
+    "snapshot": "SNP-718ea2d033f4f2f941a5b7911f979c3170f958b50084871f7e7580b5cd486c6c",
+    "source": "RUN-68025227e179aa72eb0740a8150fc20f0b32a7d6b4febb217b473687f05b3673"
+  },
+  "shared_structures": 22003,
+  "sizes": {
+    "bindings_only": {
+      "bytes": 9514128,
+      "gzip_bytes": 4327901
+    },
+    "direct": {
+      "bytes": 18710268,
+      "gzip_bytes": 4850588
+    },
+    "shared_and_bound": {
+      "bytes": 530662,
+      "gzip_bytes": 201982
+    },
+    "shared_structure": {
+      "bytes": 9771576,
+      "gzip_bytes": 391913
+    }
+  },
+  "unpack_ms": 665.466442,
+  "verified_target": true,
+  "wire_sha": "552143503b5dc92d7207739f1a5879cf6e5bd05845a544f468ae9e1272a7200c"
+}

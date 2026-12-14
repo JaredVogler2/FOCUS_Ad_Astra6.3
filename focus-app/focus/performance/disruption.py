@@ -383,18 +383,24 @@ def admit_decision(
     _check_units(decision.approved_units, _units(goal, amendments), _facts(goal, unit_facts))
     # Persist exactly one causal link per unit. An approval of an exception
     # cannot be disguised by citing an unrelated nominally excusable claim.
-    links = dict(decision.unit_claims)
-    if links and (
-        set(links) != set(decision.approved_units) or len(links) != len(decision.unit_claims)
-    ):
+    requested = dict(decision.unit_claims)
+    remaining = set(decision.approved_units)
+    if requested and (requested.keys() != remaining or len(requested) != len(decision.unit_claims)):
         raise ValueError("UNIT_NOT_IN_REVIEWED_CLAIMS")
+    # Visit each reviewed membership at most once. Preserve the first claim in
+    # review order unless the reviewer explicitly linked a different one.
+    links = {}
     exception = False
-    for unit in decision.approved_units:
-        choices = [c for c in reviewed if unit in c.units]
-        if not choices or unit in links and not any(c.id == links[unit] for c in choices):
-            raise ValueError("UNIT_NOT_IN_REVIEWED_CLAIMS")
-        chosen = by_id[links.setdefault(unit, choices[0].id)]
-        exception |= chosen.cause not in NOMINALLY_EXCUSABLE
+    for claim in reviewed:
+        if not remaining:
+            break
+        for unit in claim.units:
+            if unit in remaining and requested.get(unit, claim.id) == claim.id:
+                links[unit] = claim.id
+                remaining.remove(unit)
+                exception |= claim.cause not in NOMINALLY_EXCUSABLE
+    if remaining:
+        raise ValueError("UNIT_NOT_IN_REVIEWED_CLAIMS")
     minimum = (
         policy.int("disruption.notes_min_chars") if exception or decision.decision == "REJECTED" else 1
     )
@@ -412,20 +418,25 @@ def approved_units(goal, decisions, claims, unit_facts, *, as_of=None) -> frozen
         if c.goal_id == goal.id and c.status == "SUBMITTED"
     }
     relief = set()
+    members = {}
     for d in effective_decisions(decisions, as_of=as_of):
-        if d.goal_id != goal.id or d.decision != "APPROVED":
+        if d.goal_id != goal.id or d.decision != "APPROVED" or not d.unit_claims:
             continue
+        approved = set(d.approved_units)
+        reviewed = set(d.claim_ids)
         for unit, claim in d.unit_claims:
             cause = submitted.get(claim)
             if (
                 cause
                 and unit in missed
-                and unit in d.approved_units
-                and claim in d.claim_ids
-                and unit in cause.units
+                and unit in approved
+                and claim in reviewed
                 and cause.reported_by != d.authority
             ):
-                relief.add(unit)
+                if claim not in members:
+                    members[claim] = set(cause.units)
+                if unit in members[claim]:
+                    relief.add(unit)
     return frozenset(relief)
 
 

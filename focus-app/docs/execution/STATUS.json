@@ -6884,6 +6884,11 @@
         "evidence/30/collection_next/denser.py",
         "evidence/30/collection_next/results.json",
         "evidence/30/collection_next/test_collection.py",
+        "evidence/30/credit_next/README.md",
+        "evidence/30/credit_next/pairs.json",
+        "evidence/30/credit_next/replay.py",
+        "evidence/30/credit_next/review-only.json",
+        "evidence/30/credit_next/test_credit_volume.py",
         "evidence/30/crew_next/README.md",
         "evidence/30/crew_next/compare.py",
         "evidence/30/crew_next/results.json",
@@ -6947,6 +6952,11 @@
         "evidence/30/denser_sql/receipt.json",
         "evidence/30/denser_sql/run.sh",
         "evidence/30/denser_sql/test_denser.py",
+        "evidence/30/edge_next/README.md",
+        "evidence/30/edge_next/compare.py",
+        "evidence/30/edge_next/inputs.py",
+        "evidence/30/edge_next/receipt.json",
+        "evidence/30/edge_next/test_edges.py",
         "evidence/30/encode_next/README.md",
         "evidence/30/encode_next/compare.py",
         "evidence/30/encode_next/paired.json",
@@ -7364,6 +7374,11 @@
         "evidence/30/transport_next/stream.json",
         "evidence/30/transport_next/stream.py",
         "evidence/30/transport_next/test_paired.py",
+        "evidence/30/typed_sql/README.md",
+        "evidence/30/typed_sql/compare.py",
+        "evidence/30/typed_sql/receipt.json",
+        "evidence/30/typed_sql/run.sh",
+        "evidence/30/typed_sql/test_shape.py",
         "evidence/30/window_next/README.md",
         "evidence/30/window_next/compare.py",
         "evidence/30/window_next/paired.json",
@@ -7431,6 +7446,10 @@
         "focus/ids.py",
         "focus/native.py",
         "focus/orchestration.py",
+        "focus/performance/diagnostics.py",
+        "focus/performance/disruption.py",
+        "focus/performance/evaluation.py",
+        "focus/performance/lifecycle.py",
         "focus/performance/obligations.py",
         "focus/performance/rollup.py",
         "focus/pipeline_cli.py",
@@ -7583,7 +7602,9 @@
         "tests/unit/test_dense_snapshot.py",
         "tests/unit/test_dense_sql_binding.py",
         "tests/unit/test_departure_breaks.py",
+        "tests/unit/test_disruption.py",
         "tests/unit/test_engine_graph_memory.py",
+        "tests/unit/test_evaluation_attribution.py",
         "tests/unit/test_exact_duty_insert.py",
         "tests/unit/test_exact_placement_reuse.py",
         "tests/unit/test_exact_shortcuts.py",
@@ -7609,6 +7630,7 @@
         "tests/unit/test_inventory_chunks.py",
         "tests/unit/test_large_payloads.py",
         "tests/unit/test_ledger_rank_cache.py",
+        "tests/unit/test_lifecycle.py",
         "tests/unit/test_mixed_duty_insert.py",
         "tests/unit/test_order_delta.py",
         "tests/unit/test_outgoing_transfer.py",
@@ -8951,6 +8973,41 @@
           "observed": "14 + 95 + 16 + 7 + 3 passed. Includes observations, SQL coverage, signed read models, pipeline recovery and evidence correction.",
           "evidence": "tools/verify_source_replica.sh",
           "pass": true
+        },
+        {
+          "case": "A-88 typed event replay and relief at 375,000 units",
+          "expected": "Match full credit evidence and pooled team grades with zero calls to planning",
+          "observed": "364,138 events across 50 aircraft. Median 26.730 to 17.145 s in memory with identical credit and score digests across all six runs. Grade 93.2.",
+          "evidence": "evidence/30/credit_next/pairs.json",
+          "pass": true
+        },
+        {
+          "case": "Checked OPENJSON shape and batch size",
+          "expected": "Verify all rows, digests and transaction owner before and after rollback",
+          "observed": "24 readbacks matched across 36,940 rows per arm, zero residual rows. Arrays retained.",
+          "evidence": "evidence/30/typed_sql/receipt.json",
+          "pass": true
+        },
+        {
+          "case": "Rebind edge references to second cut",
+          "expected": "Never reuse superseded edge evidence",
+          "observed": "All 22,387 rows reconstructed offline. 16,444 stable edge IDs had revised evidence only. 530,662 raw bytes.",
+          "evidence": "evidence/30/edge_next/receipt.json",
+          "pass": true
+        },
+        {
+          "case": "One-pass shift facts and decision membership",
+          "expected": "Cover missing and withdrawn claims, approvals, earnings, OT boundaries, phase and job-level replay",
+          "observed": "206 focused and 25 lifecycle checks passed. 24 selected SQL Server tests passed. Counts overlap.",
+          "evidence": "tests/unit/test_evaluation_attribution.py",
+          "pass": true
+        },
+        {
+          "case": "Evidence regression after expanded CI collection",
+          "expected": "Collect and verify all included evidence",
+          "observed": "Renamed conflicting test_replay module. 506 tests passed.",
+          "evidence": "evidence/30/credit_next/test_credit_volume.py",
+          "pass": true
         }
       ],
       "commands": [
@@ -10117,6 +10174,42 @@
         {
           "cmd": "Read back FOCUS-Shift-Review.xlsx with openpyxl and recompute costs, inventories and pooled scores",
           "exit": 0
+        },
+        {
+          "cmd": "bash evidence/30/typed_sql/run.sh <fresh-directory> (temporary wrapper waited for driver before running the identical trial)",
+          "exit": 0
+        },
+        {
+          "cmd": "PYTHONHASHSEED=42 python -B -P evidence/30/credit_next/replay.py 375000 with baseline and revised PYTHONPATH, three pairs",
+          "exit": 0
+        },
+        {
+          "cmd": "python -B -m evidence.30.edge_next.compare and python -B -m pytest -q evidence/30/edge_next",
+          "exit": 0
+        },
+        {
+          "cmd": ".venv/bin/python -B -m pytest -q -p no:cacheprovider --tb=short tests/unit/test_{diagnostics,disruption,evaluation_attribution,evaluation_history,goal_of_record_per_shift,lifecycle,recognition_month,recognition_reads,score_facts,score_properties,scoring_candidates,scoring_explained,shift_replay}.py tests/integration/test_{lifecycle_excusals,observations,performance_obligations,performance_rollup,shift_evaluation,history_reads,pipeline_evaluate,evaluation_sql,observations_sql}.py -m 'not sqlserver'",
+          "exit": 0
+        },
+        {
+          "cmd": "python -B -m pytest -q tests/unit/test_lifecycle.py",
+          "exit": 0
+        },
+        {
+          "cmd": "tools/disposable_sql.sh, tools/verify_sql_server.sh and selected tools/verify_source_replica.sh groups (lines 1-11, 20-end)",
+          "exit": 0
+        },
+        {
+          "cmd": "Expanded evidence suite before renaming the new duplicate test_replay.py",
+          "exit": 2
+        },
+        {
+          "cmd": "Expanded workflow evidence suite plus test_pipeline_ci and five source unit modules",
+          "exit": 0
+        },
+        {
+          "cmd": "ruff check, tools/check_imports.py, all three policy checks and web role preflight",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -10152,6 +10245,8 @@
         "evidence/30/collection_next/README.md",
         "evidence/30/collection_next/denser.json",
         "evidence/30/collection_next/results.json",
+        "evidence/30/credit_next/pairs.json",
+        "evidence/30/credit_next/review-only.json",
         "evidence/30/crew_next/results.json",
         "evidence/30/cut_next/inventory.json",
         "evidence/30/cut_next/results.json",
@@ -10181,6 +10276,7 @@
         "evidence/30/dense_next/README.md",
         "evidence/30/denser_sql/README.md",
         "evidence/30/denser_sql/receipt.json",
+        "evidence/30/edge_next/receipt.json",
         "evidence/30/encode_next/README.md",
         "evidence/30/exact/",
         "evidence/30/exact3/",
@@ -10334,12 +10430,13 @@
         "evidence/30/times_next/paired.json",
         "evidence/30/transport_next/paired.json",
         "evidence/30/transport_next/stream.json",
+        "evidence/30/typed_sql/receipt.json",
         "evidence/30/window_next/paired.json",
         "tests/unit/test_benchmark_observer.py"
       ],
       "remaining_gaps": [
         "Fresh and interrupted 11,588-job SQL runs reached both views within 900 seconds. The full CS722 acquisition took 1,140.253 seconds on an extended lease. Reduce reporting row storage and replay costs and test full-density end-to-end, including signing recovery.",
-        "Scoring and synthetic quarter reads passed separately. Durable change ingestion, full event and crew histories, reviewed corrections and economic attribution are unverified at full scale. D-27 remains a demonstration.",
+        "Typed event replay at 375,000 synthetic units and quarter SQL reads passed separately. Verify durable change ingestion, history reconstruction, crew and review corrections and economic attribution over repeated full-density shifts. D-27 remains a demonstration.",
         "Exercise incoming commitments, tool availability, roster contingencies and mixed progress at full volume across multiple shifts. Verify separate lifetime stress, recovery and performance history.",
         "Complete dense trials, search and calibration studies, native kernel decisions and parity, full simulator and scoring experiments.",
         "Physical building and position ownership, remaining specialist work queues and historical scale need independent trials.",

@@ -10,6 +10,14 @@ same day in [`BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md`](BRIEF_ADDENDUM_2026-12-04
 
 Continue in [FOCUS Ad Astra 6.3](https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3) on `main`. The [working goals](GOALS.md), [report index](../reports/README.md) and [repository guide](../../../README.md) summarize the checkpoint. The original specification and application retain their relative paths. This remains an active build.
 
+### Fleet grading with typed completion events · December 14
+
+[Three comparisons](../../evidence/30/credit_next/README.md) replayed 364,138 events against 375,000 frozen units on 50 synthetic aircraft. Median time fell from 26.730 to 17.145 s, including event resolution, credit and review, diagnostics and scoring. All six runs returned the same evidence and grades. Peak process memory was 1,206,228 KiB on the revised path. The evaluator now builds facts once, indexes claim membership and handles uncontested final completions directly. It still runs separately from the scheduler. The test excludes data loading, durable history and publication. A-88 and D-27 are unchanged.
+
+For one staggered aircraft, [all 24 SQL readbacks](../../evidence/30/typed_sql/README.md) passed across two OPENJSON shapes and two batch limits. Keep the existing writer. The [offline two-cut study](../../evidence/30/edge_next/README.md) reconstructed 22,387 dependency rows using 97.16% fewer raw JSON bytes. All 16,444 revised records required new source evidence. SQL speed and recovery with this representation are untested.
+
+Local checks passed 206 scoring and history tests, 25 lifecycle tests including six added boundary cases, 24 SQL integration cases and 506 evidence and regression tests. The expanded evidence suite initially stopped during collection on a duplicate test module name. Renaming the new module resolved it. No live data. Stage 30 remains open. The 204,675-job cut still needs cold and repeat source-to-dashboard runs within the shift budget.
+
 ### Management grade, SQL history and recovery at 11,588 jobs · December 14
 
 The [shift review workbook](../reports/FOCUS-Shift-Review.xlsx) contains the two cycle times, 50 aircraft and seven separate historical selections. Workbook checks reproduced the inventory, delivery times, prices and quarter totals. The disposable source-replica suite passed all 135 selected cases in five groups, including the SQL-only obligation test. The evidence suite passed 458 tests and the separate history, access and commitment group passed 65 file tests. Chromium passed 14 browser tests after a restricted launch failed before setup.
