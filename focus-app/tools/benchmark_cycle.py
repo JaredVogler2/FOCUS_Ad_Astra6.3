@@ -41,6 +41,7 @@ from focus.simulation.benchmark_receipts import PURPOSES, frame_counts_valid, pe
 from focus.simulation.scheduler_benchmark import ACQUISITION_STAGES
 from focus.validation.plan import ARTIFACT_CHECKS, REQUIRED_CHECKS, VALIDATOR_VERSION
 from tools.benchmark_replica import _ROLE_NAMES
+from tools.benchmark_session import AppSession
 
 _SIGN = "sign_accept_executable"
 _ROLES = {"app": "scheduler", "reader": "web"}
@@ -505,7 +506,7 @@ def _dispatch(services, params):
     _require(services.settings.mode == "fixture", "DISPOSABLE_REPLICA_REQUIRED")
     kernel = _trial_kernel()
     if step == "acquire_admit":
-        with frame_kernel.enabled(kernel) as frames:
+        with frame_kernel.benchmark(kernel) as frames:
             data = _work(services, params, frames=frames)
         return dict(data, frame_calls=dict(frames))
     with sweep_trial.enabled(kernel) as trial:
@@ -513,7 +514,7 @@ def _dispatch(services, params):
     return dict(data, sweep_calls=dict(trial.calls))
 
 
-def _worker(params):
+def _services(params):
     role = params["role"]
     svc_role = "web" if role == "reader" else role
     _require(
@@ -540,14 +541,35 @@ def _worker(params):
     policies = load_policy_set(cfg)
     _require(policies.planning.semantic_sha == params["policy_sha"], "POLICY_MISMATCH")
     store = SqlStore(SqlConnectionFactory(cfg))
+    clock = _Clock(datetime.fromisoformat(params["cutoff"]), params["start"])
+    return Services(cfg, clock, RuntimeRepositories(store), policies)
+
+
+def _worker(params, *, services=None):
+    role = params["role"]
+    if services is None:
+        services = _services(params)
+    else:
+        _require(
+            role == services.settings.role == os.environ["FOCUS_ROLE"] == "app"
+            and services.settings.mode == "fixture"
+            and params["scope"] == services.settings.scope_key
+            and params["login"] == services.settings.sql_user
+            and params["policy_sha"] == services.policies.planning.semantic_sha
+            and params["start"] == services.clock.start
+            and datetime.fromisoformat(params["cutoff"]) == services.clock.cut
+            and not params.get("replay")
+            and params["step"] in ("schedule_executable", "board_dispatch", "schedule_forecast"),
+            "BENCHMARK_SESSION_INVALID",
+        )
+    cfg = services.settings
+    store = services.repositories.plans.store
     with store.transaction() as cursor:
         cursor.execute(
             "SELECT USER_NAME(),IS_SRVROLEMEMBER('sysadmin'),IS_MEMBER('db_owner'),IS_ROLEMEMBER(%s)",
             (_ROLE_NAMES[role],),
         )
         _require(cursor.fetchone() == (cfg.sql_user, 0, 0, 1), "BENCHMARK_ROLE_MISMATCH")
-    clock = _Clock(datetime.fromisoformat(params["cutoff"]), params["start"])
-    services = Services(cfg, clock, RuntimeRepositories(store), policies)
     with observe_bulk_inserts() as inserts:
         if params["step"] == "acquire_admit" and not params.get("replay"):
             with snapshot_progress.observe(snapshot_timing.StorageTimer(cfg.runtime_dir)):
@@ -641,7 +663,12 @@ def execute(cfg, policies, stores, cutoff, certified_empty_names, *, runtime_lim
         and options["solver"] in ("off", "on"),
         "INVALID_BENCHMARK_SAMPLE",
     )
-    with TemporaryDirectory(dir=cfg.runtime_dir.parent) as tmp:
+    resident = options.get("resident_app", False) is True
+    reuse = {}
+    with (
+        TemporaryDirectory(dir=cfg.runtime_dir.parent) as tmp,
+        AppSession(Path(tmp), enabled=resident) as session,
+    ):
         root = Path(tmp)
         shared = root / "publication"
         shared.mkdir()
@@ -691,7 +718,16 @@ def execute(cfg, policies, stores, cutoff, certified_empty_names, *, runtime_lim
 
             timeout = None if runtime_limit is None else runtime_limit - (start - started) / 1e9
             try:
-                out = _call(stores[role], role, payload, timeout, home, observe)
+                persistent = (
+                    resident
+                    and role == "app"
+                    and not extra.get("replay")
+                    and step in ("schedule_executable", "board_dispatch", "schedule_forecast")
+                )
+                invoke = session.call if persistent else _call
+                out = invoke(stores[role], role, payload, timeout, home, observe)
+                if persistent and "error" not in out:
+                    reuse[step] = out["reuse"]
             except ValueError:
                 if progress:
                     now = elapsed()
@@ -815,6 +851,7 @@ def execute(cfg, policies, stores, cutoff, certified_empty_names, *, runtime_lim
             "sample": sample,
             "synthetic": True,
             "paired_input_reuse": True,
+            **({"app_reuse": reuse} if resident else {}),
             "recovered": bool(interruption),
             "interruption": interruption,
             "same_key_replay": replay,

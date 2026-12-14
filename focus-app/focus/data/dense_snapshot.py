@@ -243,15 +243,17 @@ _DISCARD_TRIAL = ContextVar("synthetic_discarded_ascii", default=None)
 
 
 @contextmanager
-def _discarded_ascii_trial(kernel):
-    """Private experiment. No scheduling worker, native benchmark or API activates it."""
+def _discarded_ascii_trial(kernel, *, report=None):
+    """Activate only for synthetic trials. Keep the producer and verifier independent."""
     from focus.native import PROTOCOL
 
     protocol = getattr(kernel, "PROTOCOL", None)
     check = getattr(kernel, "checked_ascii_group", None)
     counts = Counter(groups=0, entries=0, bytes=0, declined=0)
     active = (
-        (check, counts) if type(protocol) is int and protocol == PROTOCOL and callable(check) else None
+        (check, counts, report)
+        if type(protocol) is int and protocol == PROTOCOL and callable(check)
+        else None
     )
     token = _DISCARD_TRIAL.set(active)
     try:
@@ -262,7 +264,7 @@ def _discarded_ascii_trial(kernel):
 
 def _discard_prefix(trial, data, start, mapping, previous):
     """Leave the cursor and next separator to Python. Decline on any uncertainty."""
-    check, counts = trial
+    check, counts, report = trial
     counts["declined"] += 1
     if not data.isascii() or len(data) > 1 << 20:
         return None
@@ -306,6 +308,10 @@ def _discard_prefix(trial, data, start, mapping, previous):
     counts["groups"] += 1
     counts["entries"] += size
     counts["bytes"] += stop - start
+    if report is not None:
+        report["fragment_groups"] += 1
+        report["fragment_entries"] += size
+        report["fragment_bytes"] += stop - start
     return stop, size, previous
 
 

@@ -57,6 +57,7 @@ def _measure(args, size, policy):
         "policy": policy,
         **({"binary_source": True} if getattr(args, "binary_source", False) else {}),
         **({"observe_board": True} if getattr(args, "observe_board", False) else {}),
+        **({"resident_app": True} if getattr(args, "resident_app", False) else {}),
         **{
             k: getattr(args, k)
             for k in ("seed", "solver", "budget_seconds", "max_moves", "runtime_limit")
@@ -231,7 +232,11 @@ def run_pipeline(args, size):
     samples = result["samples"]
     _sample_ids(samples)
     _require(
-        all(("binary_source" in sample) == getattr(args, "binary_source", False) for sample in samples)
+        all(
+            (field in sample) == getattr(args, flag, False)
+            for sample in samples
+            for field, flag in (("binary_source", "binary_source"), ("app_reuse", "resident_app"))
+        )
     )
     if args.engine == "native" and any(
         calls.get("rust") for calls in samples[0]["acceleration"]["sweeps"].values()
@@ -722,10 +727,32 @@ def _check_steps(sample):
         )
 
 
+def _check_app_reuse(sample):
+    """One private app worker and one original reconstruction per synthetic cut."""
+    board = "executable_board" in sample
+    initial = {"rebuilt": 1, "dispatch": 0, "schedule": 0}
+    after_board = dict(initial, dispatch=int(board))
+    expected = {
+        "schedule_executable": initial,
+        **({"board_dispatch": after_board} if board else {}),
+        "schedule_forecast": dict(after_board, schedule=1),
+    }
+    data = sample.get("app_reuse")
+    _require(
+        sample.get("paired_input_reuse") is True
+        and data == expected
+        and all(type(n) is int for counts in data.values() for n in counts.values())
+        and all(sample["timings"][label]["role"] == "app" for label in expected)
+    )
+
+
 def validate_pipeline(doc):
     """Reconcile stored SQL artifacts, timer boundaries, retries and aggregate results."""
     samples = doc["samples"]
     _sample_ids(samples)
+    if any("app_reuse" in s for s in samples):
+        for sample in samples:
+            _check_app_reuse(sample)
     if any("binary_source" in s for s in samples):
         for sample in samples:
             _check_binary_source(sample)
@@ -878,6 +905,11 @@ def pipeline_report(doc):
         lines.append(
             f"| {name} | {sample['window']['minutes_used']} | {display['elapsed_seconds']} "
             f"| {display['within_target']} | {display['display_by_shift_start']} |"
+        )
+    if "app_reuse" in doc["samples"][0]:
+        lines.append(
+            "\nOne app worker per cut reused the original reconstruction after checking the sealed "
+            "source again for each step. The other roles used separate credentials and processes."
         )
     if "binary_source" in doc["samples"][0]:
         lines.extend(

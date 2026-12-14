@@ -169,7 +169,7 @@ def run_size(
         raise ValueError("BENCHMARK_INVALID")
     backend = resolve_engine(engine)
     kernel = _trial_kernel() if engine == "native" else None
-    with frame_kernel.enabled(kernel) if engine == "native" else nullcontext() as frames:
+    with frame_kernel.benchmark(kernel) if engine == "native" else nullcontext() as frames:
         return _run_size(
             size,
             suite,

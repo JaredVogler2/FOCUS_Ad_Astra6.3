@@ -105,6 +105,12 @@ def write_failure(args, size, exc, target, started, policies):
     }
     if args.suite == "pipeline":
         info["workload"] = args.workload
+        # A kill can predate the first successful RPC or browser checkpoint.
+        # Record the request separately. It proves neither transport nor visibility.
+        info["requested_options"] = {
+            key: getattr(args, key, False) is True
+            for key in ("binary_source", "observe_board", "resident_app")
+        }
     if args.engine == "native":
         info["engine_basis"] = (
             "last observed worker checkpoint" if "engine" in state else "no worker dispatch confirmed"
@@ -114,6 +120,15 @@ def write_failure(args, size, exc, target, started, policies):
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_bytes(canonical_bytes(info))
     hardware = info["hardware"]
+    details = ""
+    if args.suite == "pipeline":
+        details = (
+            f"Workload `{args.workload}`. Requested options "
+            f"`{canonical_bytes(info['requested_options']).decode()}`.\n\n"
+        )
+        primary = state.get("sample_failure")
+        if primary and primary != reason:
+            details += f"The sample first reported `{primary}` before replica cleanup.\n\n"
     target.with_suffix(".md").write_text(
         f"# Incomplete synthetic {args.suite} benchmark\n\n"
         f"The {size}-aircraft run stopped at `{stage}` with `{reason}`. "
@@ -121,7 +136,7 @@ def write_failure(args, size, exc, target, started, policies):
         f"Commit `{info['commit']}`, dirty tree {info['dirty']}.\n\n"
         f"Runner {hardware['cpu_model']}, {hardware['vcpu']} vCPU, {hardware['ram_gb']} GiB.\n\n"
         f"Configuration `{canonical_bytes(info['config']).decode()}`.\n\n"
-        f"Elapsed before failure {info['elapsed_ms']} ms. See the adjacent JSON file for checkpoints.\n",
+        f"{details}Elapsed before failure {info['elapsed_ms']} ms. See the adjacent JSON file for checkpoints.\n",
         encoding="utf-8",
     )
     return {"aircraft": size, "file": str(target), "reason": reason, "passed": False}

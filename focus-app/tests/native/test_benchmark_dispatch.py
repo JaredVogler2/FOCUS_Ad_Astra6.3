@@ -151,3 +151,35 @@ def test_both_real_paths_and_evidence(monkeypatch):
     del trial["acceleration"]
     with pytest.raises(ValueError, match="BENCHMARK_INVALID"):
         validate_receipt(trial)
+
+
+def test_native_discarded_sections_have_separate_counts_across_runs():
+    from focus.simulation.benchmark_receipts import frame_counts_valid
+
+    wheel = pytest.importorskip("focus_native")
+    if not hasattr(wheel, "checked_ascii_group"):
+        pytest.skip("Wheel predates the optional fragment reader")
+    body = {"census": {"jobs": list(range(256))}, "sections": {"test": {"jobs": ["a" * 32] * 600}}}
+    wire = dense.encode(body)
+    expected = dense.document(wire, keep=set())
+    with frame_kernel.benchmark(wheel) as counts:
+        assert dense.document(wire, keep={("sections", "test")}) == body
+        assert "fragment_groups" not in counts
+        assert dense.document(wire, keep=set()) == expected
+        assert counts["fragment_entries"] == 512 and counts["fragment_groups"] == 2
+        first_pass = counts.copy()
+        with frame_kernel.benchmark(None) as disabled:
+            assert dense.document(wire, keep=set()) == expected
+            assert "fragment_groups" not in disabled
+        assert counts == first_pass
+        assert dense.document(wire, keep=set()) == expected
+        assert counts["fragment_bytes"] == 2 * first_pass["fragment_bytes"]
+    assert dense._DISCARD_TRIAL.get() is None
+    assert frame_counts_valid(dict(counts))
+    for key in ("fragment_groups", "fragment_entries", "fragment_bytes"):
+        damaged = dict(counts)
+        del damaged[key]
+        assert not frame_counts_valid(damaged)
+        for value in (False, 0, -1, 2**62):
+            assert not frame_counts_valid(dict(counts) | {key: value})
+    assert not frame_counts_valid(dict(counts) | {"restore": 0})

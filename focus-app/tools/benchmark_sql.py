@@ -70,6 +70,8 @@ def measure(options):
             params["engine"] = options.get("engine", "python")
             if options.get("binary_source") is True:
                 params["binary_source"] = True
+            if options.get("resident_app") is True:
+                params["resident_app"] = True
             if options.get("observe_board") is True:
                 params["observe_board"] = True
             try:

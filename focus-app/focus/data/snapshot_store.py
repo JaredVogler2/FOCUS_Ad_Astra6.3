@@ -12,7 +12,7 @@ from collections import Counter
 from collections.abc import Mapping
 from contextlib import contextmanager
 from contextvars import ContextVar
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from hashlib import sha256
 from os import getpid
@@ -287,6 +287,48 @@ class _AppReplay:
         return snapshot
 
 
+_cycle = ContextVar("fixture_app_cycle", default=None)
+
+
+@dataclass(slots=True)
+class _CycleReplay:
+    """One cut in one synthetic app process. No candidate, verdict or dispatch approval."""
+
+    services: Any
+    pid: int
+    saved: _AppReplay | None = None
+    counts: dict = field(default_factory=lambda: {"rebuilt": 0, "dispatch": 0, "schedule": 0})
+
+    def bind(self, pair, sid):
+        if self.services is not pair.services or self.pid != getpid():
+            raise SqlError("ROLE_MISMATCH")
+        if self.saved is not None:
+            if self.saved.snapshot.id != sid:
+                raise SqlError(_REBUILD)
+            pair.snapshot = self.saved.snapshot
+            pair.compressed_sha = self.saved.compressed_sha
+            pair.seal = self.saved.seal
+
+
+@contextmanager
+def cycle_replay(services):
+    """Opt-in isolated experiment. Reauthenticate the input on every use."""
+    if (
+        services.settings.mode != "fixture"
+        or services.settings.role != "app"
+        or _cycle.get() is not None
+        or _paired.get() is not None
+    ):
+        raise SqlError("ROLE_MISMATCH")
+    cycle = _CycleReplay(services, getpid())
+    token = _cycle.set(cycle)
+    try:
+        yield cycle
+    finally:
+        cycle.saved = cycle.services = None
+        _cycle.reset(token)
+
+
 @contextmanager
 def paired_replay(services):
     """Confine a verified immutable cut to one schedule and its adjacent validation."""
@@ -296,6 +338,12 @@ def paired_replay(services):
     token = _paired.set(state)
     try:
         yield state
+        # Only a completed pair with a fresh verification can seed the next call.
+        cycle = _cycle.get()
+        if cycle is not None and state.reused and cycle.saved is None:
+            cycle.bind(state, state.snapshot.id)
+            cycle.saved = _AppReplay(services, state.seal, state.snapshot, state.compressed_sha)
+            cycle.counts["rebuilt"] += 1
     finally:
         state.snapshot = state.seal = state.compressed_sha = None
         _paired.reset(token)
@@ -597,9 +645,17 @@ class Snapshots(Plans):
             or not pair.matches(self, sources, settings, policies)
         ):
             pair = None
-        bound = self._read_bound("SNP-" + seal.content_sha, seal, scope_key=scope, pair=pair)
+        sid = "SNP-" + seal.content_sha
+        cycle = _cycle.get()
+        if cycle is not None and pair is not None:
+            cycle.bind(pair, sid)
+        bound = self._read_bound(sid, seal, scope_key=scope, pair=pair)
         if bound is None:
             return None
+        if cycle is not None and pair is not None and pair.snapshot is not None:
+            result = pair.recheck(bound, sources)
+            cycle.counts["schedule"] += 1
+            return result
         result = self._replay(bound, sources, settings, policies)
         if pair is not None:
             pair.snapshot, pair.seal = result, seal
@@ -714,11 +770,20 @@ class _DispatchReplay:
             pair = _AppReplay(services)
         if not pair.matches(self.reader, self.sources, cfg, policies):
             raise SqlError("ROLE_MISMATCH")
+        # A newer current cut always follows the ordinary independent path.
+        cycle = _cycle.get()
+        borrow = cycle is not None and not current and pair.snapshot is None
+        if borrow:
+            cycle.bind(pair, snapshot_id)
         bound = self.reader._read_bound(snapshot_id, scope_key=scope, pair=pair)
         if bound is None:
             raise SqlError("SNAPSHOT_NOT_FOUND")
         if pair.snapshot is not None:
-            return pair.recheck(bound, self.sources)
+            result = pair.recheck(bound, self.sources)
+            if borrow:
+                cycle.counts["dispatch"] += 1
+                self.original = pair
+            return result
         snapshot = self.reader._replay(bound, self.sources, cfg, policies)
         pair.snapshot, pair.seal = snapshot, bound[1]
         if current:

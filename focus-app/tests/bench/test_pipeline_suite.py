@@ -43,6 +43,11 @@ def test_non_disposable_rejected_without_a_passing_receipt(tmp_path, monkeypatch
     raw = failure.read_bytes()
     assert b"test-credential" not in raw
     detail = strict_loads(raw)
+    assert detail["requested_options"] == {
+        "binary_source": False,
+        "observe_board": False,
+        "resident_app": False,
+    }
     assert detail["stage"] == "prepare_replica" and detail["validity"] is None
     with pytest.raises(ValueError, match="BENCHMARK_INVALID"):
         validate_receipt(detail)
@@ -132,6 +137,46 @@ def test_setup_uses_dedicated_installer_environment(tmp_path, monkeypatch):
     assert response["reason"] == "BENCHMARK_SIGNAL_9"
     raw = Path(response["reports"][0]["file"]).read_bytes()
     assert b"installer" not in raw and b"unrelated" not in raw
+
+
+def test_failure_separates_requested_options_from_confirmed_work(tmp_path):
+    from time import perf_counter_ns
+
+    from focus.simulation.benchmark_failures import Progress, write_failure
+
+    args = SimpleNamespace(
+        suite="pipeline",
+        workload="dated-722",
+        engine="python",
+        solver="off",
+        max_moves=0,
+        max_repairs=None,
+        budget_seconds=None,
+        runtime_limit=900,
+        seed=2601027,
+        progress=Progress(tmp_path / "progress.json"),
+        binary_source=True,
+        observe_board=True,
+    )
+    args.progress(stage="acquire_admit", sample_failure="BENCHMARK_TIMEOUT")
+    response = write_failure(
+        args,
+        50,
+        ValueError("SQL_UNAVAILABLE"),
+        tmp_path / "test.json",
+        perf_counter_ns(),
+        load_policy_set(load_settings({})),
+    )
+    path = Path(response["file"])
+    info = strict_loads(path.read_bytes())
+    assert info["requested_options"] == {
+        "binary_source": True,
+        "observe_board": True,
+        "resident_app": False,
+    }
+    assert info["reason"] == "SQL_UNAVAILABLE" and info["validity"] is None
+    assert "binary_source" not in info["progress"] and "executable_board" not in info["progress"]
+    assert "BENCHMARK_TIMEOUT" in path.with_suffix(".md").read_text()
 
 
 def test_rollup_distinguishes_server_time_and_wall_with_interrupted_signer():
@@ -346,3 +391,28 @@ def test_archived_pipeline_and_revision_two_evidence_checks():
         with pytest.raises(ValueError, match="BENCHMARK_INVALID"):
             validate_receipt(doc)
         section[key] = old
+
+
+@pytest.mark.parametrize("board", [True, False])
+def test_reused_input_requires_a_new_reconstruction_per_cut(board):
+    initial = {"rebuilt": 1, "schedule": 0, "dispatch": 0}
+    records = {
+        "schedule_executable": initial,
+        "schedule_forecast": dict(initial, dispatch=int(board), schedule=1),
+    }
+    data = {"app_reuse": records, "paired_input_reuse": True}
+    if board:
+        records["board_dispatch"] = dict(initial, dispatch=1)
+        data["executable_board"] = {}
+    data["timings"] = {k: {"role": "app"} for k in records}
+    benchmark_pipeline._check_app_reuse(data)
+    for field in ("schedule_executable", "schedule_forecast"):
+        for key, value in (("rebuilt", True), ("schedule", 2), ("dispatch", -1)):
+            altered = deepcopy(data)
+            altered["app_reuse"][field][key] = value
+            with pytest.raises(ValueError):
+                benchmark_pipeline._check_app_reuse(altered)
+        altered = deepcopy(data)
+        altered["timings"][field]["role"] = "reader"
+        with pytest.raises(ValueError):
+            benchmark_pipeline._check_app_reuse(altered)

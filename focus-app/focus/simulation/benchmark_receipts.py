@@ -129,10 +129,21 @@ def frame_counts_valid(frames):
     basic = {"encode", "restore", "python_encode", "python_restore"}
     initial = {"json", "python_json"}
     shared = {"window", "python_window"}
+    fragments = {"fragment_groups", "fragment_entries", "fragment_bytes"}
+    if type(frames) is not dict or not all(_integer(n) and n < 2**63 for n in frames.values()):
+        return False
+    keys = frames.keys() - fragments
+    if keys not in (basic, basic | initial, basic | shared, basic | initial | shared):
+        return False
+    if not frames.keys() & fragments:
+        return True
+    if not fragments <= frames.keys():
+        return False
+    groups, entries = frames["fragment_groups"], frames["fragment_entries"]
     return (
-        type(frames) is dict
-        and frames.keys() in (basic, basic | initial, basic | shared, basic | initial | shared)
-        and all(_integer(n) and n < 2**63 for n in frames.values())
+        frames["restore"] + frames["python_restore"] > 0
+        and 0 < groups <= entries <= 256 * groups
+        and 2 * entries - groups <= frames["fragment_bytes"] <= (1 << 20) * groups
     )
 
 
@@ -157,7 +168,7 @@ def _dispatch_signature(trial):
             type(counts) is dict and counts.keys() <= keys and all(_integer(n) for n in counts.values())
         )
     return (
-        tuple(bool(frames.get(k)) for k in ("encode", "restore", "json", "window")),
+        tuple(bool(frames.get(k)) for k in ("encode", "restore", "json", "window", "fragment_entries")),
         tuple(bool(sweeps[k].get("rust")) for k in PURPOSES),
     )
 
@@ -427,7 +438,7 @@ def _engine_signature(doc):
     frames = doc.get("acceleration", {}).get("frames", {})
     return (
         [(x.get("used"), x.get("protocol")) for x in engines],
-        tuple(bool(frames.get(k)) for k in ("encode", "restore", "json", "window")),
+        tuple(bool(frames.get(k)) for k in ("encode", "restore", "json", "window", "fragment_entries")),
     )
 
 
@@ -440,7 +451,7 @@ def compare(baseline: dict, run: dict) -> dict:
         return {**result, "status": "invalid", "code": "CONFIG_MISMATCH"}
     if baseline["suite"] == "pipeline" and any(
         (key in baseline["samples"][0]) != (key in run["samples"][0])
-        for key in ("executable_board", "binary_source")
+        for key in ("executable_board", "binary_source", "app_reuse")
     ):
         return {**result, "status": "invalid", "code": "CONFIG_MISMATCH"}
     if _engine_signature(baseline) != _engine_signature(run):
@@ -579,8 +590,14 @@ def _report(doc):
         if "json" in frames:
             lines.append(
                 f"- Initial snapshot batches and scalar projection rows used "
-                f"{frames['json']} Rust encodings and {frames['python_json']} Python fallbacks. "
-                "Independent JSON checks used Python."
+                f"{frames['json']} Rust encodings and {frames['python_json']} Python fallbacks."
+                + (" Independent JSON checks used Python." if "fragment_groups" not in frames else "")
+            )
+        if "fragment_groups" in frames:
+            lines.append(
+                f"- A separate Rust verifier checked {frames['fragment_entries']:,} discarded "
+                f"entries in {frames['fragment_groups']:,} complete groups. Python handled "
+                "retained facts, unsupported fragments, framing and all document hashes."
             )
         if "window" in frames:
             lines.append(

@@ -19,6 +19,7 @@ def main():
     profile.add_argument("--dated-demo", choices=["true"])
     profile.add_argument("--cs722", choices=["reduced", "full"])
     parser.add_argument("--binary-source", action="store_true")
+    parser.add_argument("--resident-app", action="store_true")
     parser.add_argument("--engine", choices=["native", "python"], default="native")
     parser.add_argument("--out", type=Path, required=True)
     parser.set_defaults(

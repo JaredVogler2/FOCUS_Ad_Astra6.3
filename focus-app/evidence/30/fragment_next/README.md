@@ -1,6 +1,14 @@
 # Checking discarded snapshot values without constructing objects
 
-A private Rust experiment cut median parser CPU time by **82.2%** on seven synthetic samples. The [16 alternating pairs](paired.json) measured 23.100 → 4.106 ms CPU and 23.607 → 4.110 ms elapsed per pass across all seven samples. The trial used less CPU in every pair. Peak process RSS was 86,236 KiB including sample extraction on a shared four-vCPU host.
+A Rust verifier cut median parser CPU time by **82.2%** on seven synthetic samples. The [16 alternating pairs](paired.json) measured 23.100 → 4.106 ms CPU and 23.607 → 4.110 ms elapsed per pass across all seven samples. The trial used less CPU in every pair. Peak process RSS was 86,236 KiB including sample extraction on a shared four-vCPU host.
+
+The opt-in synthetic native benchmark now enables the verifier and reports groups, entries and bytes. Standard application reads retain their Python checks. The [full SQL attempt](../board_next/README.md) predates this change. No end-to-end speedup has been established.
+
+## One full inventory read
+
+At `890182a`, [the trial](fleet-trial.json) took **50.047 s** elapsed and 49.901 s CPU. [The control](fleet-control.json) took 107.007 s elapsed and 106.702 s CPU. This is one observation per arm, trial first on a shared host, a **53.2%** decrease in both measures. Peak process RSS through the read was about 1.50 GiB in both arms. Each fresh process had a 4 GiB address-space limit.
+
+The [runner](fleet.py) verified the same 393,077,416-byte V3 envelope and used identical Rust token and dictionary handling for all 47 frames. The timer covers the generic document read including decompression and logical verification of 4,699,515,131 bytes. The trial checked 6,450,358 entries in 32,740 groups (4,365,246,832 bytes), with five declined attempts. The retained data hashes matched. The census included 375,000 distinct jobs on 50 aircraft, of which 105,000 were complete, 251,778 admitted and 18,222 blocked. This is a lifetime sizing dataset, separate from a released-job cut. File I/O, initial wire digest, final census comparison, typed reconstruction, seal, SQL and scheduling are outside this timer.
 
 This experiment runs only inside the [offline comparison](compare.py) and [focused tests](test_fragment.py). The native CI job exercises the differential suite. Scheduling, ordinary native benchmarks and stored readback retain their existing behavior. End-to-end timing remains untested with this trial.
 
@@ -29,4 +37,13 @@ python -B -m pytest -q evidence/30/fragment_next/test_fragment.py \
   tests/unit/test_dense_group_validation.py tests/unit/test_dense_reader_speed.py \
   tests/unit/test_dense_snapshot.py tests/unit/test_shared_digests.py tests/native/test_digest_window.py
 (ulimit -v 460000 && nice -n 19 python -B -m evidence.30.fragment_next.compare "$FRAMES" > /tmp/focus-fragments.json)
+```
+
+For the full inventory use [the staging instructions](../staging50/README.md#reproduce) to assemble the synthetic envelope, then run each arm separately in the same environment.
+
+```sh
+for mode in trial control; do
+  (ulimit -v 4194304 && nice -n 19 python -B -m evidence.30.fragment_next.fleet /tmp/ownerV350.wire "$mode" > "/tmp/fleet-$mode.json")
+done
+python -m pytest -q evidence/30/fragment_next/test_fleet.py
 ```

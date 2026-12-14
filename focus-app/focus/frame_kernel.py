@@ -111,6 +111,15 @@ def enabled(kernel):
         _ACTIVE.reset(token)
 
 
+@contextmanager
+def benchmark(kernel):
+    """Scope the optional fragment checker to synthetic acquisition and file trials."""
+    from focus.data.dense_snapshot import _discarded_ascii_trial
+
+    with enabled(kernel) as calls, _discarded_ascii_trial(kernel, report=calls):
+        yield calls
+
+
 def tokenizer():
     trial = _ACTIVE.get()
     return None if trial is None else trial.tokenize
