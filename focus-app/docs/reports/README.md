@@ -4,6 +4,7 @@ These are dated snapshots of the synthetic development work. Use the linked evid
 
 | Report | What to look for | Supporting work |
 | --- | --- | --- |
+| [Shift review · Excel](FOCUS-Shift-Review.xlsx) | Two SQL runs, 50 aircraft and one quarter of team grades | [Scheduling receipts](../../evidence/30/repeat_sql/README.md) and [performance reads](../../evidence/30/grade_sql/README.md) |
 | [Fleet scale and performance](../../evidence/30/REPORT.md) | Full-density one- and five-aircraft timings and measurement limits | [Three SQL runs](../../evidence/30/pipeline-1/1/python.json) |
 | [Simulated team performance](../../evidence/30/simulation/team-performance.png) | Six shifts, twelve plans and 42 evaluations | [Trial and replay checks](../../evidence/30/simulation/trial.json) |
 | [Twin, scenarios and explanations](../../evidence/29/REPORT.md) | Shift reconciliation, protected plan and rank evidence | [Trial receipt](../../evidence/29/rehearsal.json) |

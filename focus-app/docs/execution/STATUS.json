@@ -6828,6 +6828,7 @@
         "docs/execution/dashboard/test_risk_data.py",
         "docs/execution/dashboard/timing.png",
         "docs/execution/dashboard/trial_data.py",
+        "docs/reports/FOCUS-Shift-Review.xlsx",
         "docs/reports/README.md",
         "evidence/30/",
         "evidence/30/REPORT.md",
@@ -8936,6 +8937,20 @@
           "observed": "19 jobs. Median second loader 493.460 to 12.954 ms across 8 pairs. 21 focused tests. No SQL speed inference.",
           "evidence": "evidence/30/stager_next/receipt.json",
           "pass": true
+        },
+        {
+          "case": "Shift review workbook",
+          "expected": "Verify the reported shift and history results against independent totals.",
+          "observed": "Checked the inventory and calendar minutes for all 50 lines, ten fallback rates, total forecast and seven scoped scores.",
+          "evidence": "docs/reports/FOCUS-Shift-Review.xlsx",
+          "pass": true
+        },
+        {
+          "case": "Source replica regression",
+          "expected": "Complete all five selected regression groups in one disposable server.",
+          "observed": "14 + 95 + 16 + 7 + 3 passed. Includes observations, SQL coverage, signed read models, pipeline recovery and evidence correction.",
+          "evidence": "tools/verify_source_replica.sh",
+          "pass": true
         }
       ],
       "commands": [
@@ -10094,6 +10109,14 @@
         {
           "cmd": "tools/verify_sql_server.sh on an isolated SQL Server 2022, then the web, reader and coverage SQL group in tools/verify_source_replica.sh",
           "exit": 0
+        },
+        {
+          "cmd": "bash tools/verify_sql_server.sh and bash tools/verify_source_replica.sh inside the disposable replica",
+          "exit": 0
+        },
+        {
+          "cmd": "Read back FOCUS-Shift-Review.xlsx with openpyxl and recompute costs, inventories and pooled scores",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -10108,6 +10131,7 @@
         "docs/execution/dashboard/readiness-live.json",
         "docs/execution/dashboard/risk.png",
         "docs/execution/dashboard/timing.png",
+        "docs/reports/FOCUS-Shift-Review.xlsx",
         "evidence/30/REPORT.md",
         "evidence/30/admission/",
         "evidence/30/admission_next/README.md",

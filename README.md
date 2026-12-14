@@ -8,6 +8,8 @@ FOCUS plans aircraft final assembly across a shared workforce. It assigns qualif
 
 **The 15-minute target remains unmet.** The file run took 45 minutes 53 seconds of measured work through executable validation and 86 minutes 40 seconds for both plans including setup. [Three full-volume SQL runs](focus-app/evidence/30/dated/README.md#sql-deadline-at-full-density) reached the 900-second limit during input preparation. A [fourth attempt with CS722 at position 2](focus-app/evidence/30/board_next/README.md#full-cs722-deadline) hit the deadline and ran out of disk during reporting writes. Only smaller trials have reached an authenticated display before shift start.
 
+[Download the shift review workbook](focus-app/docs/reports/FOCUS-Shift-Review.xlsx) · [View the management grade](focus-app/evidence/30/grade_view/team-1280.png)
+
 [Two 50-aircraft SQL runs](focus-app/evidence/30/repeat_sql/README.md) reached the manager in **9 min 23 s** from a fresh server and **7 min 31 s** on a repeat with an interrupted signer. Each forecast placed all 11,588 released jobs. The executable plans held 3,203 jobs. The reduced volume is 5.66% of the full CS722 cut. [An earlier single run](focus-app/evidence/30/denser_sql/README.md) took 7 min 26 s.
 
 [One management grade](focus-app/evidence/30/grade_view/README.md) pools the selected team's or group's verified work before applying the demonstration policy. [A quarter of SQL history](focus-app/evidence/30/grade_sql/README.md) across 30 teams and 8,280 team-shifts returned the grade in 3.783 s on the first request and 41 ms on a typical cached repeat. No fleet solve was needed.
