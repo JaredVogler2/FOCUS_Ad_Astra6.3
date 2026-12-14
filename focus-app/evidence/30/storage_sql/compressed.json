@@ -1,0 +1,1355 @@
+{
+  "acquire_ms": 125000,
+  "adr": true,
+  "after": {
+    "data": 478150656,
+    "log": 343932928,
+    "log_used": 11452416,
+    "reuse_wait": "NOTHING",
+    "tempdb": 385875968
+  },
+  "before": {
+    "data": 75497472,
+    "log": 142606336,
+    "log_used": 5279744,
+    "reuse_wait": "NOTHING",
+    "tempdb": 385875968
+  },
+  "commit": "5d2f9f924a41dfb5ee509f171c24cf9ad8d847a9",
+  "compression": "PAGE",
+  "cs722": false,
+  "dirty": true,
+  "driver_sha": "4f9337eeadee8b3809d34865fb92c4eeb2dcd12a4642cbef520d0e037b1f6a31",
+  "end_to_end_ms": null,
+  "hardware": {
+    "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "packages": {
+      "Flask": "3.1.3",
+      "Jinja2": "3.1.6",
+      "MarkupSafe": "3.0.4",
+      "PyYAML": "6.0.4",
+      "Pygments": "2.21.0",
+      "Werkzeug": "3.1.9",
+      "blinker": "1.9.0",
+      "click": "8.5.1",
+      "greenlet": "3.5.6",
+      "hypothesis": "6.173.2",
+      "iniconfig": "2.3.1",
+      "itsdangerous": "2.2.0",
+      "ortools": null,
+      "packaging": "26.4",
+      "playwright": "1.66.0",
+      "pluggy": "1.7.0",
+      "pycryptodome": "4.7.0",
+      "pymssql": "2.4.7",
+      "pytest": "9.2.0",
+      "ruff": "0.17.7",
+      "sortedcontainers": "2.4.0",
+      "teradatasql": "20.0.0.76",
+      "tzdata": "2026.6",
+      "waitress": "3.0.2"
+    },
+    "packages_sha": "1a7fcbf8ea90d24dbe90bd4aaa1ce4d9aff8ecc7a57d066c1dcd0c117f9bf15d",
+    "python": "3.12.14",
+    "ram_bytes": 17179869184,
+    "ram_gb": 16,
+    "vcpu": 4
+  },
+  "inserts": [
+    {
+      "batches": 24,
+      "elapsed_ns": 10578032159,
+      "json_bytes": 21022522,
+      "rows": 118132,
+      "rows_per_second": "11167.67",
+      "table": "focus.ReadinessGap"
+    },
+    {
+      "batches": 1,
+      "elapsed_ns": 22851372,
+      "json_bytes": 1327,
+      "rows": 5,
+      "rows_per_second": "218.81",
+      "table": "focus.SnapshotAircraft"
+    },
+    {
+      "batches": 1,
+      "elapsed_ns": 17298615,
+      "json_bytes": 5802,
+      "rows": 10,
+      "rows_per_second": "578.08",
+      "table": "focus.SnapshotDurationStatistic"
+    },
+    {
+      "batches": 5,
+      "elapsed_ns": 6856472314,
+      "json_bytes": 20510211,
+      "rows": 21376,
+      "rows_per_second": "3117.64",
+      "table": "focus.SnapshotJob"
+    },
+    {
+      "batches": 6,
+      "elapsed_ns": 8366565519,
+      "json_bytes": 21105435,
+      "rows": 46465,
+      "rows_per_second": "5553.65",
+      "table": "focus.SnapshotPhase"
+    },
+    {
+      "batches": 19,
+      "elapsed_ns": 16173677841,
+      "json_bytes": 78913627,
+      "rows": 93970,
+      "rows_per_second": "5810.06",
+      "table": "focus.SnapshotEdge"
+    },
+    {
+      "batches": 1,
+      "elapsed_ns": 271359415,
+      "json_bytes": 891265,
+      "rows": 3376,
+      "rows_per_second": "12441.06",
+      "table": "focus.SnapshotReworkLink"
+    },
+    {
+      "batches": 1,
+      "elapsed_ns": 948224430,
+      "json_bytes": 3471000,
+      "rows": 4002,
+      "rows_per_second": "4220.52",
+      "table": "focus.SnapshotReleaseMilestone"
+    },
+    {
+      "batches": 1,
+      "elapsed_ns": 486265692,
+      "json_bytes": 1701730,
+      "rows": 4002,
+      "rows_per_second": "8230.07",
+      "table": "focus.SnapshotPartShortage"
+    },
+    {
+      "batches": 1,
+      "elapsed_ns": 23523654,
+      "json_bytes": 37821,
+      "rows": 180,
+      "rows_per_second": "7651.87",
+      "table": "focus.SnapshotDurationEpisode"
+    },
+    {
+      "batches": 1,
+      "elapsed_ns": 55386947,
+      "json_bytes": 59691,
+      "rows": 690,
+      "rows_per_second": "12457.81",
+      "table": "focus.SnapshotCalendarDay"
+    },
+    {
+      "batches": 1,
+      "elapsed_ns": 83793152,
+      "json_bytes": 262476,
+      "rows": 414,
+      "rows_per_second": "4940.74",
+      "table": "focus.SnapshotShift"
+    },
+    {
+      "batches": 1,
+      "elapsed_ns": 14991030,
+      "json_bytes": 5792,
+      "rows": 21,
+      "rows_per_second": "1400.84",
+      "table": "focus.SnapshotControlStationFact"
+    },
+    {
+      "batches": 1,
+      "elapsed_ns": 41509129,
+      "json_bytes": 62353,
+      "rows": 387,
+      "rows_per_second": "9323.25",
+      "table": "focus.SnapshotPerson"
+    },
+    {
+      "batches": 1,
+      "elapsed_ns": 34315378,
+      "json_bytes": 39337,
+      "rows": 297,
+      "rows_per_second": "8655.01",
+      "table": "focus.SnapshotTeamAuthority"
+    },
+    {
+      "batches": 1,
+      "elapsed_ns": 100161116,
+      "json_bytes": 53626,
+      "rows": 297,
+      "rows_per_second": "2965.22",
+      "table": "focus.SnapshotPersonAssignment"
+    },
+    {
+      "batches": 1,
+      "elapsed_ns": 26926706,
+      "json_bytes": 40261,
+      "rows": 297,
+      "rows_per_second": "11029.94",
+      "table": "focus.SnapshotRosterSpan"
+    },
+    {
+      "batches": 0,
+      "elapsed_ns": 457517,
+      "json_bytes": 0,
+      "rows": 0,
+      "rows_per_second": null,
+      "table": "focus.SnapshotAttendanceMark"
+    },
+    {
+      "batches": 0,
+      "elapsed_ns": 426204,
+      "json_bytes": 0,
+      "rows": 0,
+      "rows_per_second": null,
+      "table": "focus.SnapshotWorkforceConflict"
+    },
+    {
+      "batches": 1,
+      "elapsed_ns": 9737336,
+      "json_bytes": 300,
+      "rows": 4,
+      "rows_per_second": "410.79",
+      "table": "focus.SnapshotOrgChartEntry"
+    },
+    {
+      "batches": 1,
+      "elapsed_ns": 442064583,
+      "json_bytes": 456575,
+      "rows": 2527,
+      "rows_per_second": "5716.36",
+      "table": "focus.SnapshotPool"
+    },
+    {
+      "batches": 5,
+      "elapsed_ns": 8102406618,
+      "json_bytes": 13590572,
+      "rows": 46569,
+      "rows_per_second": "5747.55",
+      "table": "focus.SnapshotPoolMember"
+    },
+    {
+      "batches": 0,
+      "elapsed_ns": 409298,
+      "json_bytes": 0,
+      "rows": 0,
+      "rows_per_second": null,
+      "table": "focus.SnapshotPoolExclusion"
+    },
+    {
+      "batches": 1,
+      "elapsed_ns": 15027920,
+      "json_bytes": 482,
+      "rows": 4,
+      "rows_per_second": "266.17",
+      "table": "focus.SnapshotCertification"
+    },
+    {
+      "batches": 1,
+      "elapsed_ns": 11534890,
+      "json_bytes": 416,
+      "rows": 4,
+      "rows_per_second": "346.77",
+      "table": "focus.SnapshotRequirementBundle"
+    },
+    {
+      "batches": 3,
+      "elapsed_ns": 1973803494,
+      "json_bytes": 5542547,
+      "rows": 21376,
+      "rows_per_second": "10829.85",
+      "table": "focus.SnapshotJobRequirement"
+    },
+    {
+      "batches": 1,
+      "elapsed_ns": 12651050,
+      "json_bytes": 718,
+      "rows": 7,
+      "rows_per_second": "553.31",
+      "table": "focus.SnapshotRequirementGroup"
+    },
+    {
+      "batches": 1,
+      "elapsed_ns": 11615574,
+      "json_bytes": 1037,
+      "rows": 7,
+      "rows_per_second": "602.64",
+      "table": "focus.SnapshotRequirementOption"
+    },
+    {
+      "batches": 3,
+      "elapsed_ns": 4633362489,
+      "json_bytes": 7560853,
+      "rows": 25089,
+      "rows_per_second": "5414.86",
+      "table": "focus.SnapshotRoleDemand"
+    },
+    {
+      "batches": 1,
+      "elapsed_ns": 111276521,
+      "json_bytes": 244001,
+      "rows": 618,
+      "rows_per_second": "5553.73",
+      "table": "focus.SnapshotPersonHolding"
+    },
+    {
+      "batches": 0,
+      "elapsed_ns": 464149,
+      "json_bytes": 0,
+      "rows": 0,
+      "rows_per_second": null,
+      "table": "focus.SnapshotHoldingRevocation"
+    },
+    {
+      "batches": 1,
+      "elapsed_ns": 2309999185,
+      "json_bytes": 978526,
+      "rows": 2750,
+      "rows_per_second": "1190.48",
+      "table": "focus.SnapshotQualification"
+    },
+    {
+      "batches": 1,
+      "elapsed_ns": 626526917,
+      "json_bytes": 1556807,
+      "rows": 5390,
+      "rows_per_second": "8602.98",
+      "table": "focus.SnapshotQualificationReason"
+    },
+    {
+      "batches": 0,
+      "elapsed_ns": 418227,
+      "json_bytes": 0,
+      "rows": 0,
+      "rows_per_second": null,
+      "table": "focus.SnapshotWorkforceNote"
+    },
+    {
+      "batches": 1,
+      "elapsed_ns": 16368951,
+      "json_bytes": 2893,
+      "rows": 5,
+      "rows_per_second": "305.46",
+      "table": "focus.SnapshotAircraftEconomics"
+    },
+    {
+      "batches": 1,
+      "elapsed_ns": 10868688,
+      "json_bytes": 188,
+      "rows": 1,
+      "rows_per_second": "92.01",
+      "table": "focus.SnapshotEconomicsSummary"
+    }
+  ],
+  "observed": {
+    "acquisition_stages_ms": {
+      "admission": 12310,
+      "capture": 9386,
+      "complete": 10711,
+      "projection_rows": 5972,
+      "readback": 2667,
+      "snapshot": 8459,
+      "store_snapshot": 61447,
+      "verify": 11534
+    },
+    "binary_source": {
+      "batch_bytes": 178120191,
+      "blocks": 24,
+      "inserts": 89,
+      "rows": 398272,
+      "upload_bytes": 24453712
+    },
+    "clock_basis": {
+      "after_claim_utc": "2026-10-26T09:40:01.427186Z",
+      "before_claim_utc": "2026-10-26T09:40:01.259587Z",
+      "cut_to_claim_lower_us": 1259587,
+      "cut_to_claim_upper_us": 1427186,
+      "recorded_start_utc": "2026-12-14T04:19:07.913877Z",
+      "step_timestamps": "SQL_SERVER_UTC",
+      "timeline": "SYNTHETIC_CUT_PLUS_MONOTONIC_ELAPSED"
+    },
+    "fleet_counts": {
+      "aircraft": 5,
+      "all_jobs": 21376,
+      "edges": 93970,
+      "open_jobs": 21376,
+      "people": 297,
+      "phases": 46465,
+      "virtual_people": 90
+    },
+    "frame_calls": {
+      "encode": 4,
+      "fragment_bytes": 323311403,
+      "fragment_entries": 489650,
+      "fragment_groups": 2430,
+      "json": 198982,
+      "python_encode": 0,
+      "python_json": 219,
+      "python_restore": 0,
+      "restore": 4
+    },
+    "pipeline_id": "PIP-03a251f1645e3474c8935f577c6abaa721322ddea714e6316ab59c8b76c36cbb",
+    "request_sha": "15a646b44b7f6056edc2acbba2a48c3aadfc9f8871480730d9d948f0bcfd7b57"
+  },
+  "pages": {
+    "focus.ReadinessGap": {
+      "clustered": 1247,
+      "indexes": 2,
+      "reserved": 1730,
+      "rows": 118132,
+      "used": 1724
+    },
+    "focus.SnapshotAircraft": {
+      "clustered": 2,
+      "indexes": 2,
+      "reserved": 18,
+      "rows": 5,
+      "used": 4
+    },
+    "focus.SnapshotAircraftEconomics": {
+      "clustered": 2,
+      "indexes": 2,
+      "reserved": 18,
+      "rows": 5,
+      "used": 4
+    },
+    "focus.SnapshotAttendanceMark": {
+      "clustered": 0,
+      "indexes": 1,
+      "reserved": 0,
+      "rows": 0,
+      "used": 0
+    },
+    "focus.SnapshotCalendarDay": {
+      "clustered": 5,
+      "indexes": 1,
+      "reserved": 9,
+      "rows": 690,
+      "used": 5
+    },
+    "focus.SnapshotCertification": {
+      "clustered": 2,
+      "indexes": 2,
+      "reserved": 18,
+      "rows": 4,
+      "used": 4
+    },
+    "focus.SnapshotControlStationFact": {
+      "clustered": 2,
+      "indexes": 2,
+      "reserved": 18,
+      "rows": 21,
+      "used": 4
+    },
+    "focus.SnapshotDurationEpisode": {
+      "clustered": 4,
+      "indexes": 2,
+      "reserved": 18,
+      "rows": 180,
+      "used": 6
+    },
+    "focus.SnapshotDurationStatistic": {
+      "clustered": 2,
+      "indexes": 2,
+      "reserved": 18,
+      "rows": 10,
+      "used": 4
+    },
+    "focus.SnapshotEconomicsSummary": {
+      "clustered": 2,
+      "indexes": 1,
+      "reserved": 9,
+      "rows": 1,
+      "used": 2
+    },
+    "focus.SnapshotEdge": {
+      "clustered": 13067,
+      "indexes": 3,
+      "reserved": 19067,
+      "rows": 93970,
+      "used": 19056
+    },
+    "focus.SnapshotHoldingRevocation": {
+      "clustered": 0,
+      "indexes": 2,
+      "reserved": 0,
+      "rows": 0,
+      "used": 0
+    },
+    "focus.SnapshotJob": {
+      "clustered": 4080,
+      "indexes": 5,
+      "reserved": 5589,
+      "rows": 21376,
+      "used": 5579
+    },
+    "focus.SnapshotJobRequirement": {
+      "clustered": 454,
+      "indexes": 2,
+      "reserved": 882,
+      "rows": 21376,
+      "used": 875
+    },
+    "focus.SnapshotOrgChartEntry": {
+      "clustered": 2,
+      "indexes": 1,
+      "reserved": 9,
+      "rows": 4,
+      "used": 2
+    },
+    "focus.SnapshotPartShortage": {
+      "clustered": 132,
+      "indexes": 2,
+      "reserved": 194,
+      "rows": 4002,
+      "used": 184
+    },
+    "focus.SnapshotPerson": {
+      "clustered": 10,
+      "indexes": 3,
+      "reserved": 43,
+      "rows": 387,
+      "used": 27
+    },
+    "focus.SnapshotPersonAssignment": {
+      "clustered": 6,
+      "indexes": 2,
+      "reserved": 26,
+      "rows": 297,
+      "used": 16
+    },
+    "focus.SnapshotPersonHolding": {
+      "clustered": 24,
+      "indexes": 3,
+      "reserved": 75,
+      "rows": 618,
+      "used": 70
+    },
+    "focus.SnapshotPhase": {
+      "clustered": 5217,
+      "indexes": 4,
+      "reserved": 8492,
+      "rows": 46465,
+      "used": 8474
+    },
+    "focus.SnapshotPool": {
+      "clustered": 60,
+      "indexes": 3,
+      "reserved": 163,
+      "rows": 2527,
+      "used": 144
+    },
+    "focus.SnapshotPoolExclusion": {
+      "clustered": 0,
+      "indexes": 1,
+      "reserved": 0,
+      "rows": 0,
+      "used": 0
+    },
+    "focus.SnapshotPoolMember": {
+      "clustered": 1969,
+      "indexes": 5,
+      "reserved": 7261,
+      "rows": 46569,
+      "used": 7241
+    },
+    "focus.SnapshotQualification": {
+      "clustered": 65,
+      "indexes": 3,
+      "reserved": 147,
+      "rows": 2750,
+      "used": 142
+    },
+    "focus.SnapshotQualificationReason": {
+      "clustered": 180,
+      "indexes": 1,
+      "reserved": 185,
+      "rows": 5390,
+      "used": 180
+    },
+    "focus.SnapshotReleaseMilestone": {
+      "clustered": 865,
+      "indexes": 3,
+      "reserved": 1003,
+      "rows": 4002,
+      "used": 996
+    },
+    "focus.SnapshotRequirementBundle": {
+      "clustered": 2,
+      "indexes": 1,
+      "reserved": 9,
+      "rows": 4,
+      "used": 2
+    },
+    "focus.SnapshotRequirementGroup": {
+      "clustered": 2,
+      "indexes": 1,
+      "reserved": 9,
+      "rows": 7,
+      "used": 2
+    },
+    "focus.SnapshotRequirementOption": {
+      "clustered": 2,
+      "indexes": 3,
+      "reserved": 27,
+      "rows": 7,
+      "used": 6
+    },
+    "focus.SnapshotReworkLink": {
+      "clustered": 118,
+      "indexes": 1,
+      "reserved": 121,
+      "rows": 3376,
+      "used": 118
+    },
+    "focus.SnapshotRoleDemand": {
+      "clustered": 868,
+      "indexes": 3,
+      "reserved": 2291,
+      "rows": 25089,
+      "used": 2282
+    },
+    "focus.SnapshotRosterSpan": {
+      "clustered": 6,
+      "indexes": 1,
+      "reserved": 9,
+      "rows": 297,
+      "used": 6
+    },
+    "focus.SnapshotShift": {
+      "clustered": 25,
+      "indexes": 2,
+      "reserved": 34,
+      "rows": 414,
+      "used": 29
+    },
+    "focus.SnapshotTeamAuthority": {
+      "clustered": 6,
+      "indexes": 2,
+      "reserved": 9,
+      "rows": 297,
+      "used": 6
+    },
+    "focus.SnapshotWorkforceConflict": {
+      "clustered": 0,
+      "indexes": 1,
+      "reserved": 0,
+      "rows": 0,
+      "used": 0
+    },
+    "focus.SnapshotWorkforceNote": {
+      "clustered": 0,
+      "indexes": 2,
+      "reserved": 0,
+      "rows": 0,
+      "used": 0
+    }
+  },
+  "peak_mib": 777,
+  "recovery": "SIMPLE",
+  "release": {
+    "assumed_baseline_lead_calendar_days": 30,
+    "awaiting_station_load": 11250,
+    "etrac_dates": "complete",
+    "lifetime_stress_jobs": 37500,
+    "local_cut_date": "2026-10-26",
+    "scope": "RELEASED_JOBS_ONLY",
+    "station_loaded": 10126,
+    "unreleased_baseline": 4500,
+    "unwritten_rework": 11624,
+    "visible_baseline": 18000,
+    "visible_jobs": 21376,
+    "visible_rework": 3376
+  },
+  "replay_unchanged": true,
+  "samples": [
+    {
+      "data": 75497472,
+      "elapsed_ms": 1007,
+      "free": 13997981696,
+      "last": null,
+      "log": 142606336,
+      "log_used": 5279744,
+      "peak_mib": 38,
+      "reuse_wait": "NOTHING",
+      "rows": 0,
+      "storage": null,
+      "tempdb": 385875968
+    },
+    {
+      "data": 75497472,
+      "elapsed_ms": 5051,
+      "free": 13997973504,
+      "last": null,
+      "log": 142606336,
+      "log_used": 6438912,
+      "peak_mib": 68,
+      "reuse_wait": "NOTHING",
+      "rows": 0,
+      "storage": null,
+      "tempdb": 385875968
+    },
+    {
+      "data": 75497472,
+      "elapsed_ms": 9095,
+      "free": 13997973504,
+      "last": null,
+      "log": 142606336,
+      "log_used": 7196672,
+      "peak_mib": 68,
+      "reuse_wait": "NOTHING",
+      "rows": 0,
+      "storage": null,
+      "tempdb": 385875968
+    },
+    {
+      "data": 75497472,
+      "elapsed_ms": 13134,
+      "free": 13997965312,
+      "last": "capture",
+      "log": 142606336,
+      "log_used": 8073216,
+      "peak_mib": 80,
+      "reuse_wait": "NOTHING",
+      "rows": 0,
+      "storage": null,
+      "tempdb": 385875968
+    },
+    {
+      "data": 75497472,
+      "elapsed_ms": 17197,
+      "free": 13997965312,
+      "last": "readback",
+      "log": 142606336,
+      "log_used": 8105984,
+      "peak_mib": 120,
+      "reuse_wait": "NOTHING",
+      "rows": 0,
+      "storage": null,
+      "tempdb": 385875968
+    },
+    {
+      "data": 75497472,
+      "elapsed_ms": 21225,
+      "free": 13997899776,
+      "last": "readback",
+      "log": 142606336,
+      "log_used": 8241152,
+      "peak_mib": 191,
+      "reuse_wait": "NOTHING",
+      "rows": 0,
+      "storage": null,
+      "tempdb": 385875968
+    },
+    {
+      "data": 75497472,
+      "elapsed_ms": 25264,
+      "free": 13997899776,
+      "last": "readback",
+      "log": 142606336,
+      "log_used": 8278016,
+      "peak_mib": 257,
+      "reuse_wait": "NOTHING",
+      "rows": 0,
+      "storage": null,
+      "tempdb": 385875968
+    },
+    {
+      "data": 75497472,
+      "elapsed_ms": 29291,
+      "free": 13997899776,
+      "last": "admission",
+      "log": 142606336,
+      "log_used": 8290304,
+      "peak_mib": 519,
+      "reuse_wait": "NOTHING",
+      "rows": 0,
+      "storage": null,
+      "tempdb": 385875968
+    },
+    {
+      "data": 75497472,
+      "elapsed_ms": 33313,
+      "free": 13997899776,
+      "last": "admission",
+      "log": 142606336,
+      "log_used": 8302592,
+      "peak_mib": 535,
+      "reuse_wait": "NOTHING",
+      "rows": 0,
+      "storage": null,
+      "tempdb": 385875968
+    },
+    {
+      "data": 75497472,
+      "elapsed_ms": 37344,
+      "free": 13997899776,
+      "last": "snapshot",
+      "log": 142606336,
+      "log_used": 8314880,
+      "peak_mib": 535,
+      "reuse_wait": "NOTHING",
+      "rows": 0,
+      "storage": null,
+      "tempdb": 385875968
+    },
+    {
+      "data": 75497472,
+      "elapsed_ms": 41362,
+      "free": 13997899776,
+      "last": "projection_rows",
+      "log": 142606336,
+      "log_used": 18112512,
+      "peak_mib": 535,
+      "reuse_wait": "NOTHING",
+      "rows": 0,
+      "storage": null,
+      "tempdb": 385875968
+    },
+    {
+      "data": 142606336,
+      "elapsed_ms": 45470,
+      "free": 13930786816,
+      "last": "projection_rows",
+      "log": 142606336,
+      "log_used": 87052288,
+      "peak_mib": 535,
+      "reuse_wait": "ACTIVE_TRANSACTION",
+      "rows": 0,
+      "storage": null,
+      "tempdb": 385875968
+    },
+    {
+      "data": 142606336,
+      "elapsed_ms": 49586,
+      "free": 13930786816,
+      "last": "projection_rows",
+      "log": 142606336,
+      "log_used": 134336512,
+      "peak_mib": 535,
+      "reuse_wait": "ACTIVE_TRANSACTION",
+      "rows": 0,
+      "storage": null,
+      "tempdb": 385875968
+    },
+    {
+      "data": 142606336,
+      "elapsed_ms": 53681,
+      "free": 13863673856,
+      "last": "complete",
+      "log": 209715200,
+      "log_used": 130461696,
+      "peak_mib": 769,
+      "reuse_wait": "ACTIVE_TRANSACTION",
+      "rows": 0,
+      "storage": "validate",
+      "tempdb": 385875968
+    },
+    {
+      "data": 142606336,
+      "elapsed_ms": 57726,
+      "free": 13863669760,
+      "last": "complete",
+      "log": 209715200,
+      "log_used": 5042176,
+      "peak_mib": 777,
+      "reuse_wait": "NOTHING",
+      "rows": 0,
+      "storage": "upload",
+      "tempdb": 385875968
+    },
+    {
+      "data": 142606336,
+      "elapsed_ms": 61748,
+      "free": 13863673856,
+      "last": "complete",
+      "log": 209715200,
+      "log_used": 49360896,
+      "peak_mib": 777,
+      "reuse_wait": "NOTHING",
+      "rows": 15,
+      "storage": "projections",
+      "tempdb": 385875968
+    },
+    {
+      "data": 209715200,
+      "elapsed_ms": 65805,
+      "free": 13796564992,
+      "last": "complete",
+      "log": 209715200,
+      "log_used": 118210560,
+      "peak_mib": 777,
+      "reuse_wait": "ACTIVE_TRANSACTION",
+      "rows": 13238,
+      "storage": "projections",
+      "tempdb": 385875968
+    },
+    {
+      "data": 209715200,
+      "elapsed_ms": 69858,
+      "free": 13796564992,
+      "last": "complete",
+      "log": 209715200,
+      "log_used": 193781760,
+      "peak_mib": 777,
+      "reuse_wait": "ACTIVE_TRANSACTION",
+      "rows": 30634,
+      "storage": "projections",
+      "tempdb": 385875968
+    },
+    {
+      "data": 276824064,
+      "elapsed_ms": 73935,
+      "free": 13595234304,
+      "last": "complete",
+      "log": 343932928,
+      "log_used": 63971328,
+      "peak_mib": 777,
+      "reuse_wait": "NOTHING",
+      "rows": 49078,
+      "storage": "projections",
+      "tempdb": 385875968
+    },
+    {
+      "data": 276824064,
+      "elapsed_ms": 78103,
+      "free": 13595222016,
+      "last": "complete",
+      "log": 343932928,
+      "log_used": 118382592,
+      "peak_mib": 777,
+      "reuse_wait": "NOTHING",
+      "rows": 77831,
+      "storage": "projections",
+      "tempdb": 385875968
+    },
+    {
+      "data": 343932928,
+      "elapsed_ms": 82200,
+      "free": 13528047616,
+      "last": "complete",
+      "log": 343932928,
+      "log_used": 130437120,
+      "peak_mib": 777,
+      "reuse_wait": "ACTIVE_TRANSACTION",
+      "rows": 102780,
+      "storage": "projections",
+      "tempdb": 385875968
+    },
+    {
+      "data": 343932928,
+      "elapsed_ms": 86290,
+      "free": 13528113152,
+      "last": "complete",
+      "log": 343932928,
+      "log_used": 128204800,
+      "peak_mib": 777,
+      "reuse_wait": "ACTIVE_TRANSACTION",
+      "rows": 127811,
+      "storage": "projections",
+      "tempdb": 385875968
+    },
+    {
+      "data": 411041792,
+      "elapsed_ms": 90346,
+      "free": 13461004288,
+      "last": "complete",
+      "log": 343932928,
+      "log_used": 129724416,
+      "peak_mib": 777,
+      "reuse_wait": "ACTIVE_TRANSACTION",
+      "rows": 147770,
+      "storage": "projections",
+      "tempdb": 385875968
+    },
+    {
+      "data": 411041792,
+      "elapsed_ms": 94417,
+      "free": 13461004288,
+      "last": "complete",
+      "log": 343932928,
+      "log_used": 119726080,
+      "peak_mib": 777,
+      "reuse_wait": "ACTIVE_TRANSACTION",
+      "rows": 175793,
+      "storage": "projections",
+      "tempdb": 385875968
+    },
+    {
+      "data": 411041792,
+      "elapsed_ms": 98505,
+      "free": 13461004288,
+      "last": "complete",
+      "log": 343932928,
+      "log_used": 111640576,
+      "peak_mib": 777,
+      "reuse_wait": "ACTIVE_TRANSACTION",
+      "rows": 198320,
+      "storage": "projections",
+      "tempdb": 385875968
+    },
+    {
+      "data": 478150656,
+      "elapsed_ms": 102541,
+      "free": 13393895424,
+      "last": "complete",
+      "log": 343932928,
+      "log_used": 125214720,
+      "peak_mib": 777,
+      "reuse_wait": "NOTHING",
+      "rows": 218320,
+      "storage": "projections",
+      "tempdb": 385875968
+    },
+    {
+      "data": 478150656,
+      "elapsed_ms": 106597,
+      "free": 13393895424,
+      "last": "complete",
+      "log": 343932928,
+      "log_used": 95248384,
+      "peak_mib": 777,
+      "reuse_wait": "ACTIVE_TRANSACTION",
+      "rows": 246287,
+      "storage": "projections",
+      "tempdb": 385875968
+    },
+    {
+      "data": 478150656,
+      "elapsed_ms": 110694,
+      "free": 13393895424,
+      "last": "complete",
+      "log": 343932928,
+      "log_used": 98091008,
+      "peak_mib": 777,
+      "reuse_wait": "ACTIVE_TRANSACTION",
+      "rows": 271994,
+      "storage": "projections",
+      "tempdb": 385875968
+    },
+    {
+      "data": 478150656,
+      "elapsed_ms": 114757,
+      "free": 13393895424,
+      "last": "store_snapshot",
+      "log": 343932928,
+      "log_used": 27398144,
+      "peak_mib": 777,
+      "reuse_wait": "ACTIVE_TRANSACTION",
+      "rows": 280140,
+      "storage": "stored",
+      "tempdb": 385875968
+    },
+    {
+      "data": 478150656,
+      "elapsed_ms": 118833,
+      "free": 13393895424,
+      "last": "store_snapshot",
+      "log": 343932928,
+      "log_used": 10756096,
+      "peak_mib": 777,
+      "reuse_wait": "NOTHING",
+      "rows": 280140,
+      "storage": "stored",
+      "tempdb": 385875968
+    },
+    {
+      "data": 478150656,
+      "elapsed_ms": 122858,
+      "free": 13393895424,
+      "last": "store_snapshot",
+      "log": 343932928,
+      "log_used": 10985472,
+      "peak_mib": 777,
+      "reuse_wait": "NOTHING",
+      "rows": 280140,
+      "storage": "stored",
+      "tempdb": 385875968
+    }
+  ],
+  "schedule_produced": false,
+  "seed": 2601027,
+  "server": "16.0.4335.5",
+  "source_sha": "64b2c15ef203a3d7e86a8bf5834ee52d8013337ea9b8e10a4ea39c3b69650918",
+  "storage": {
+    "acknowledged": {
+      "focus.SnapshotAircraft": {
+        "batches": 1,
+        "driver_ms": 18,
+        "elapsed_ms": 20,
+        "json_bytes": 1327,
+        "rows": 5
+      },
+      "focus.SnapshotAircraftEconomics": {
+        "batches": 1,
+        "driver_ms": 12,
+        "elapsed_ms": 14,
+        "json_bytes": 2893,
+        "rows": 5
+      },
+      "focus.SnapshotAttendanceMark": {
+        "batches": 0,
+        "driver_ms": 0,
+        "elapsed_ms": 0,
+        "json_bytes": 0,
+        "rows": 0
+      },
+      "focus.SnapshotCalendarDay": {
+        "batches": 1,
+        "driver_ms": 45,
+        "elapsed_ms": 50,
+        "json_bytes": 59691,
+        "rows": 690
+      },
+      "focus.SnapshotCertification": {
+        "batches": 1,
+        "driver_ms": 11,
+        "elapsed_ms": 12,
+        "json_bytes": 482,
+        "rows": 4
+      },
+      "focus.SnapshotControlStationFact": {
+        "batches": 1,
+        "driver_ms": 11,
+        "elapsed_ms": 12,
+        "json_bytes": 5792,
+        "rows": 21
+      },
+      "focus.SnapshotDurationEpisode": {
+        "batches": 1,
+        "driver_ms": 16,
+        "elapsed_ms": 21,
+        "json_bytes": 37821,
+        "rows": 180
+      },
+      "focus.SnapshotDurationStatistic": {
+        "batches": 1,
+        "driver_ms": 12,
+        "elapsed_ms": 14,
+        "json_bytes": 5802,
+        "rows": 10
+      },
+      "focus.SnapshotEconomicsSummary": {
+        "batches": 1,
+        "driver_ms": 7,
+        "elapsed_ms": 8,
+        "json_bytes": 188,
+        "rows": 1
+      },
+      "focus.SnapshotEdge": {
+        "batches": 19,
+        "driver_ms": 15050,
+        "elapsed_ms": 16171,
+        "json_bytes": 78913627,
+        "rows": 93970
+      },
+      "focus.SnapshotHoldingRevocation": {
+        "batches": 0,
+        "driver_ms": 0,
+        "elapsed_ms": 0,
+        "json_bytes": 0,
+        "rows": 0
+      },
+      "focus.SnapshotJob": {
+        "batches": 5,
+        "driver_ms": 6380,
+        "elapsed_ms": 6853,
+        "json_bytes": 20510211,
+        "rows": 21376
+      },
+      "focus.SnapshotJobRequirement": {
+        "batches": 3,
+        "driver_ms": 1841,
+        "elapsed_ms": 1970,
+        "json_bytes": 5542547,
+        "rows": 21376
+      },
+      "focus.SnapshotOrgChartEntry": {
+        "batches": 1,
+        "driver_ms": 6,
+        "elapsed_ms": 7,
+        "json_bytes": 300,
+        "rows": 4
+      },
+      "focus.SnapshotPartShortage": {
+        "batches": 1,
+        "driver_ms": 444,
+        "elapsed_ms": 483,
+        "json_bytes": 1701730,
+        "rows": 4002
+      },
+      "focus.SnapshotPerson": {
+        "batches": 1,
+        "driver_ms": 36,
+        "elapsed_ms": 39,
+        "json_bytes": 62353,
+        "rows": 387
+      },
+      "focus.SnapshotPersonAssignment": {
+        "batches": 1,
+        "driver_ms": 89,
+        "elapsed_ms": 97,
+        "json_bytes": 53626,
+        "rows": 297
+      },
+      "focus.SnapshotPersonHolding": {
+        "batches": 1,
+        "driver_ms": 95,
+        "elapsed_ms": 107,
+        "json_bytes": 244001,
+        "rows": 618
+      },
+      "focus.SnapshotPhase": {
+        "batches": 6,
+        "driver_ms": 7902,
+        "elapsed_ms": 8363,
+        "json_bytes": 21105435,
+        "rows": 46465
+      },
+      "focus.SnapshotPool": {
+        "batches": 1,
+        "driver_ms": 406,
+        "elapsed_ms": 430,
+        "json_bytes": 456575,
+        "rows": 2527
+      },
+      "focus.SnapshotPoolExclusion": {
+        "batches": 0,
+        "driver_ms": 0,
+        "elapsed_ms": 0,
+        "json_bytes": 0,
+        "rows": 0
+      },
+      "focus.SnapshotPoolMember": {
+        "batches": 5,
+        "driver_ms": 7633,
+        "elapsed_ms": 8097,
+        "json_bytes": 13590572,
+        "rows": 46569
+      },
+      "focus.SnapshotQualification": {
+        "batches": 1,
+        "driver_ms": 2250,
+        "elapsed_ms": 2306,
+        "json_bytes": 978526,
+        "rows": 2750
+      },
+      "focus.SnapshotQualificationReason": {
+        "batches": 1,
+        "driver_ms": 598,
+        "elapsed_ms": 623,
+        "json_bytes": 1556807,
+        "rows": 5390
+      },
+      "focus.SnapshotReleaseMilestone": {
+        "batches": 1,
+        "driver_ms": 885,
+        "elapsed_ms": 945,
+        "json_bytes": 3471000,
+        "rows": 4002
+      },
+      "focus.SnapshotRequirementBundle": {
+        "batches": 1,
+        "driver_ms": 7,
+        "elapsed_ms": 8,
+        "json_bytes": 416,
+        "rows": 4
+      },
+      "focus.SnapshotRequirementGroup": {
+        "batches": 1,
+        "driver_ms": 9,
+        "elapsed_ms": 10,
+        "json_bytes": 718,
+        "rows": 7
+      },
+      "focus.SnapshotRequirementOption": {
+        "batches": 1,
+        "driver_ms": 8,
+        "elapsed_ms": 9,
+        "json_bytes": 1037,
+        "rows": 7
+      },
+      "focus.SnapshotReworkLink": {
+        "batches": 1,
+        "driver_ms": 238,
+        "elapsed_ms": 268,
+        "json_bytes": 891265,
+        "rows": 3376
+      },
+      "focus.SnapshotRoleDemand": {
+        "batches": 3,
+        "driver_ms": 4494,
+        "elapsed_ms": 4630,
+        "json_bytes": 7560853,
+        "rows": 25089
+      },
+      "focus.SnapshotRosterSpan": {
+        "batches": 1,
+        "driver_ms": 21,
+        "elapsed_ms": 24,
+        "json_bytes": 40261,
+        "rows": 297
+      },
+      "focus.SnapshotShift": {
+        "batches": 1,
+        "driver_ms": 48,
+        "elapsed_ms": 81,
+        "json_bytes": 262476,
+        "rows": 414
+      },
+      "focus.SnapshotTeamAuthority": {
+        "batches": 1,
+        "driver_ms": 26,
+        "elapsed_ms": 28,
+        "json_bytes": 39337,
+        "rows": 297
+      },
+      "focus.SnapshotWorkforceConflict": {
+        "batches": 0,
+        "driver_ms": 0,
+        "elapsed_ms": 0,
+        "json_bytes": 0,
+        "rows": 0
+      },
+      "focus.SnapshotWorkforceNote": {
+        "batches": 0,
+        "driver_ms": 0,
+        "elapsed_ms": 0,
+        "json_bytes": 0,
+        "rows": 0
+      }
+    },
+    "completed_ms": {
+      "commit": 57,
+      "gzip": 1380,
+      "locked_read": 62,
+      "manifest": 2806,
+      "projections": 51815,
+      "seal": 34,
+      "upload": 611,
+      "validate": 4589
+    },
+    "phase": "stored",
+    "uploaded_bytes": 24453712
+  },
+  "synthetic": true,
+  "verified": {
+    "attempts": 1,
+    "cutoff": "2026-10-26T09:40:00Z",
+    "first_pull": "2026-10-26T09:40:00.944320Z",
+    "projection_manifest": "ee3aa888880721fab0131d53eb2d26aa85c713396f6b3f4a203b7aedffd14374",
+    "rows": 280140,
+    "snapshot": "SNP-a8727ba89d3b7a45e1ab19daf77336b2b72cdf2e45672f12a444713b37732f7f",
+    "source_manifest": "12ba183304c74bd80fc116ab38fec9ea2572b5d512abbc9e9e696c638ea08483",
+    "source_run": "RUN-03a251f1645e3474c8935f577c6abaa721322ddea714e6316ab59c8b76c36cbb",
+    "stage_sha": "1cb6c3a303bcaffb84157aaacef5b93166fee34f802e263769f5fffba1229271",
+    "step_sha": "1f01529871b0022daa29e2c1c091a2b36c475db3f87d2f614dff944deb2ad2f8",
+    "tables": 35,
+    "version": 1
+  }
+}

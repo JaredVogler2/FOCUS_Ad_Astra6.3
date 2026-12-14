@@ -10,6 +10,18 @@ same day in [`BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md`](BRIEF_ADDENDUM_2026-12-04
 
 Continue in [FOCUS Ad Astra 6.3](https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3) on `main`. The [working goals](GOALS.md), [report index](../reports/README.md) and [repository guide](../../../README.md) summarize the checkpoint. The original specification and application retain their relative paths. This remains an active build.
 
+### Verified full SQL input, shared mechanics and period scoring · December 14
+
+[Full CS722 input](../../evidence/30/storage_sql/CAPACITY.md) passed acquisition, stored verification and replay in a disposable SQL Server instance. All 204,675 released jobs, 445,949 phases and 930,452 edges matched the census. First acquisition took 1,140.253 seconds with a test-only extension to the SQL lease. No plan or dashboard was produced. The agent used a new container per series, PAGE compression, accelerated recovery and checkpoints. The earlier failed attempt remains in the archive. A benchmark observer failure now stops and reaps its worker.
+
+[Five-aircraft compression](../../evidence/30/storage_sql/README.md) reduced used pages by 42.6% at 8.4 s more elapsed time and equal worker RSS. [Ordered insert and table lock](../../evidence/30/index_next/README.md) measurements, [break-aware walks](../../evidence/30/slot_next/README.md) and [tuple encoding](../../evidence/30/cut_next/README.md) include timing controls and limits. The crew change matched every decision and independent final check across eight reduced solves.
+
+[Try the shared crew](../../evidence/30/points_next/crew.html). All 1,783 unequal-cost comparisons across three travel assumptions favored the lower forecast penalty. [Period pooling](../../evidence/30/points_next/PERIOD.md) avoided the 11,323 reversals from averaging two independent delivery groups. A repeated delivery, changed cost assumption or unproved independence requires review. D-27 remains the stored demonstration.
+
+The focused integration, scoring and evidence suite passed 246 tests. The protocol-3 parity run passed 195 native tests and six paired solves. Ruff, import rules, all policy checks and web preflight passed.
+
+**Stage 30 stays open.** Next measure a fresh cut assembled from checked changes and previously verified input, ensuring full parity, complete recovery and fallback. The extended diagnostic does not satisfy the normal pre-shift lease. Preserve commitments and complete all independent checks before publication. Repeat cold, recovery and warm cycles at full density through both authorized displays.
+
 ### Two teams, SQL recovery and placement cost · December 14
 
 The [two-team study](../../evidence/30/points_next/JOINT.md) tested 30 feasible choices on a shared 50-aircraft QA calendar. The joint score preferred lower conditional cost in all 423 unequal-cost pairs. A team's share of the joint result moved the wrong way once. Use shares only to explain contributions. Of 60 frozen team evaluations, 44 remained comparable, 12 needed planning review and four changed order. The [offline view](../../evidence/30/points_next/joint.html) passed 210 scenario and width checks. This extends A-87. D-27 remains the only stored demonstration. Compare substitute work with supervisor evidence and test movable crews before any pilot.

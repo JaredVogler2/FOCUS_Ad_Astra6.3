@@ -1,0 +1,25 @@
+{
+  "assignments_per_width": [
+    189,
+    189,
+    189,
+    189,
+    189,
+    189,
+    189
+  ],
+  "chromium": "156.0.8078.79",
+  "failures": [],
+  "html_sha256": "7aff63562fdb5e52534b308a4a6e7702f85b1e8824d175dcb910358abe33c715",
+  "offline": true,
+  "synthetic": true,
+  "widths": [
+    320,
+    375,
+    430,
+    768,
+    960,
+    1280,
+    1600
+  ]
+}

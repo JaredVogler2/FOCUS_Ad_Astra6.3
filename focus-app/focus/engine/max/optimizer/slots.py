@@ -56,6 +56,32 @@ def _minutes(shift, first, last):
         yield from range(max(first, a), min(last + 1, b))
 
 
+def _before_duty(shift, window, deadline, duration, walk):
+    """Exclusive start bound allowing one uninterrupted walk to the next duty.
+
+    The regular budget must span the full shift and the next duty must
+    begin in a regular window. In that case a job starting before this
+    duty must finish before it too. Allow the walk to use any open
+    person window. The ledger still checks the actual earliest departure.
+    """
+    if walk:
+        for a, b in reversed(window.open_windows()):
+            departure = min(deadline, b) - walk
+            if departure >= a:
+                deadline = departure
+                break
+        else:
+            return shift.start
+    # A job can pause over breaks. Subtract only open regular minutes.
+    for a, b in reversed(shift.regular_windows):
+        if a < deadline:
+            end = min(b, deadline)
+            if end - duration >= a:
+                return end - duration + 1
+            duration -= end - a
+    return shift.start
+
+
 def _free(ledger, person, shift, phase, first, stop):
     """Superset of a person's legal start minutes, before qualification.
 
@@ -94,14 +120,19 @@ def _free(ledger, person, shift, phase, first, stop):
             # With the full regular budget a phase cannot straddle another
             # duty's regular start. Its crew must finish and reach that duty
             # in time. A lock, unlike a planned item, needs no incoming walk.
-            if (
-                planned
-                and row.line is not None
-                and (row.line != phase.line or ledger.travel.same_aircraft_minutes)
-            ):
-                walk = ledger.travel.minutes(phase.line, True, row.line)
-                if walk and bound - walk < right and shift.in_regular_window(row.start):
+            if planned and row.line is not None:
+                walk = (
+                    ledger.travel.minutes(phase.line, True, row.line)
+                    if row.line != phase.line or ledger.travel.same_aircraft_minutes
+                    else 0
+                )
+                # The simple elapsed bound suffices inside the first
+                # regular interval. Across a break count only open work
+                # minutes and leave room for one uninterrupted walk.
+                if walk is not None and shift.in_regular_window(row.start):
                     bound -= walk
+                    if left < bound and row.start >= shift.regular_windows[0][1]:
+                        bound = _before_duty(shift, window, row.start, duration, walk)
             if left < bound:
                 yield left, min(right, bound)
         if row.start >= right:

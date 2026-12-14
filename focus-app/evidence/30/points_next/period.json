@@ -1,0 +1,59 @@
+{
+  "adopted": false,
+  "aircraft_per_cohort": 50,
+  "disjoint_cohorts": 2,
+  "distinct_costs": 228,
+  "histories": 1200,
+  "largest_joint_reversal": {
+    "cheaper": {
+      "average": "84451009637197215383/4713159715666913251",
+      "cents": "1617391295/198",
+      "displayed": "45/2",
+      "dollars": "81686.43",
+      "early": "B",
+      "execution": "260/11",
+      "late": "E",
+      "pooled": "2080335130715/92491621453",
+      "weighted": "888853698422539991276/51844756872336045761"
+    },
+    "costlier": {
+      "average": "253654908905619409642/14139479147000739753",
+      "cents": "13898363165/1584",
+      "displayed": "173/10",
+      "dollars": "87742.19",
+      "early": "F",
+      "execution": "210/11",
+      "late": "CF",
+      "pooled": "3203721130045/184983242906",
+      "weighted": "3032856682436775215284/155534270617008137283"
+    },
+    "difference_dollars": "6055.76"
+  },
+  "methods": {
+    "average": {
+      "reversed": 11323,
+      "tied": 1
+    },
+    "displayed": {
+      "reversed": 0,
+      "tied": 53
+    },
+    "execution": {
+      "reversed": 137452,
+      "tied": 10750
+    },
+    "pooled": {
+      "reversed": 0,
+      "tied": 0
+    },
+    "weighted": {
+      "reversed": 23203,
+      "tied": 0
+    }
+  },
+  "pairs": {
+    "different_cost": 715738,
+    "equal_cost": 3662
+  },
+  "synthetic": true
+}

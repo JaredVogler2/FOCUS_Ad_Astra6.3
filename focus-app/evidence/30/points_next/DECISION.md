@@ -67,6 +67,12 @@ These pairs share underlying schedules. Zero reversals tests an ordering built i
 
 A [two-team test](JOINT.md) found that a team's share of the total could increase when its choice raised the fleet penalty. Apply this formula once to the scope being assessed. Price shared effects jointly and use job shares as explanations. For a team evaluation, hold other teams at their planned choices and withhold when the observed choices invalidate the comparison. This experiment covers 30 combinations with independent labor budgets. Interchangeable crews, commitments across shifts and historical pooling remain open.
 
+## What about shared mechanics and longer periods?
+
+[Sharing one mechanic](LOAN.md) changed the cheapest plan at all three tested travel times. At five minutes per transfer, moving a qualified mechanic across teams cut conditional penalty by $7,916.47 even though output fell five standard minutes. Use the joint result when labor can move between teams. Recheck any plan that was frozen under different staffing assumptions.
+
+[The period experiment](PERIOD.md) shows why the formula must be applied once at the reporting scope. Averaging scores favored more expensive work in 11,323 pairs. Pooled scoring preserved all 715,738 strict cost comparisons across two independent 50-aircraft groups. Repeated forecasts for one delivery require joint evidence and a review.
+
 ## What if the pre-shift assumptions change?
 
 A [sensitivity test](sensitivity.py) moved one external prerequisite 20 minutes later for each aircraft in turn. The study solved 50 × 40 fresh matching problems using the same priced jobs and QA calendar. Every matching met its independently checked lower bound. The original full plan remained cheapest or tied for cheapest in all 50 trials.

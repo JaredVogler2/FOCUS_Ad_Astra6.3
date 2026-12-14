@@ -6,6 +6,11 @@ Read the [scale report](../../docs/execution/SCALE_REPORT.md) for the gap to 900
 
 ## Latest checks
 
+* [Complete CS722 source](storage_sql/CAPACITY.md) committed and verified all 204,675 released jobs with a longer test lease and 8.32 GiB or more sampled free space. Source worker time was 1,140.253 s. Scheduling and publication remain outside this diagnostic.
+
+* [Shared mechanic](points_next/LOAN.md) and [disjoint period](points_next/PERIOD.md) studies evaluated one joint score. Averaging the two independent results reversed 11,323 unequal-cost pairs. The [offline viewer](points_next/crew.html) covers 189 crew assignments.
+* [Page compression](storage_sql/README.md) saved 42.6% of used pages in the five-aircraft test. [SQL insert order](index_next/README.md), [break-aware placement](slot_next/README.md) and [tuple encoding](cut_next/README.md) include matched checks and timing limits.
+
 * [Shared QA across two teams](points_next/JOINT.md) explains why team contributions and grades must be distinguished. All 423 unequal-cost pairs favored the lower projected penalty.
 * [SQL rollback and retry](recovery_next/README.md) verified both five-aircraft input recoveries. [Immediate booking](immediate_next/README.md) and [cyclic collection](collection_next/README.md) compare scheduling CPU and decisions.
 

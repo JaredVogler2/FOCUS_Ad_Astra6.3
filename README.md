@@ -8,9 +8,13 @@ FOCUS plans aircraft final assembly across a shared workforce. It assigns qualif
 
 **The 15-minute target remains unmet.** The file run took 45 minutes 53 seconds of measured work through executable validation and 86 minutes 40 seconds for both plans including setup. [Three full-volume SQL runs](focus-app/evidence/30/dated/README.md#sql-deadline-at-full-density) reached the 900-second limit during input preparation. A [fourth attempt with CS722 at position 2](focus-app/evidence/30/board_next/README.md#full-cs722-deadline) hit the deadline and ran out of disk during reporting writes. Only smaller trials have reached an authenticated display before shift start.
 
+[Full SQL input now verified](focus-app/evidence/30/storage_sql/CAPACITY.md) for 50 aircraft with CS722 at position 2. One extended diagnostic committed and checked 204,675 released jobs, 445,949 phases and 930,452 edges. Replay wrote zero additional rows. The source step took **19 minutes and 0.253 seconds** with a longer test lease. The run ended before scheduling. The normal 900-second lease remains in place.
+
 [Try the fleet points lab](https://focus-ad-astra.vercel.app/#choice). Select **AB**, then **ACF**. Both complete 60 planned minutes. Sharing QA makes the first choice $1,425.12 less expensive across 50 aircraft. The [candidate score and tests](focus-app/evidence/30/points_next/DECISION.md) explain the difference and allocate each result to the jobs completed. This synthetic test leaves stored team scores unchanged.
 
 **When two teams share QA**, the best choice for one team can change with the other's work. [Try the offline comparison](focus-app/evidence/30/points_next/joint.html) or [see the results](focus-app/evidence/30/points_next/JOINT.md). One joint score favored the lower fleet penalty in all 423 unequal-cost pairs. Sixteen of 60 team evaluations needed review. This remains a research proposal.
+
+[Try sharing a mechanic](focus-app/evidence/30/points_next/crew.html) or [view the result](focus-app/evidence/30/points_next/crew-1280.png). At five minutes of travel, the [lower-cost plan](focus-app/evidence/30/points_next/LOAN.md) completes five fewer standard minutes while protecting $7,916.47 in forecast value. [Pooling two independent groups](focus-app/evidence/30/points_next/PERIOD.md) avoided all 11,323 cost reversals found when averaging their scores. Both are experiments. D-27 remains the stored demonstration.
 
 [Try the team points lab](https://focus-ad-astra.vercel.app/#points) · [Compare team and manager readiness](https://focus-ad-astra.vercel.app/#readiness) · [Explore CS722 and six shifts](https://focus-ad-astra.vercel.app/#risk) · [Open the 50-aircraft forecast](https://focus-ad-astra.vercel.app/#fleet) · [Trace an eTRAC shortage](https://focus-ad-astra.vercel.app/#forecast) · [Explore performance by role](https://focus-ad-astra.vercel.app/)
 
@@ -65,6 +69,8 @@ In the [offline dashboard](focus-app/docs/execution/dashboard/index.html), choos
 ## Technical optimization and performance
 
 **The deadline covers the whole application.** Start the clock at the earlier of the data cutoff and first pull. Stop when an authorized user can see the accepted plan. Include retrieval, admission, scheduling, independent validation, staging, readback, signing, publication, recovery when needed and browser rendering. The 900-second engineering target leaves five minutes before the shift.
+
+[SQL page compression](focus-app/evidence/30/storage_sql/README.md) reduced storage by 42.6% in the five-aircraft test. Worker memory remained at 777 MiB and elapsed time rose by 8.4 s. [Insert order and table locks](focus-app/evidence/30/index_next/README.md) were tested separately. No default SQL settings changed. [Crew availability across breaks](focus-app/evidence/30/slot_next/README.md) and [input encoding](focus-app/evidence/30/cut_next/README.md) had mixed effects depending on the workload.
 
 ### What reached the dashboard
 

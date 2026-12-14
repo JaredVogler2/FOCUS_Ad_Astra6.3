@@ -56,6 +56,13 @@ def _intervals(costs):
     return {price: (bounds[i], bounds[i + 1]) for i, price in enumerate(prices)}
 
 
+def _points(policy, expected, paid, extra, band, ceiling, excess):
+    """Calculate once per assessed scope using exact pooled work and fleet cost."""
+    base = canonical.formula(expected, ZERO, paid, extra, ZERO, policy).base
+    low, high = band
+    return Points((HUNDRED * low + (high - low) * base) / ceiling, base, excess)
+
+
 class Comparison:
     """One static decision window with independently executable units.
 
@@ -131,11 +138,16 @@ class Comparison:
             raise Withheld("INFEASIBLE_OR_UNVERIFIED")
         paid = self.work(done & self.plan)
         extra = self.work(done - self.plan)
-        base = canonical.formula(self.expected, ZERO, paid, extra, ZERO, self.policy).base
         cost = self.costs[done]
-        low, high = self.bands[cost]
-        value = (HUNDRED * low + (high - low) * base) / self.ceiling
-        return Points(value, base, cost - self.costs[self.plan])
+        return _points(
+            self.policy,
+            self.expected,
+            paid,
+            extra,
+            self.bands[cost],
+            self.ceiling,
+            cost - self.costs[self.plan],
+        )
 
     def reviewed_points(self, done: Choice, *, alternatives, certified: bool) -> Points:
         """Keep the frozen points unless a reviewed context reverses this choice.

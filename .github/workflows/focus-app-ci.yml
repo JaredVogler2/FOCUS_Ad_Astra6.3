@@ -79,7 +79,7 @@ jobs:
       - run: python -m pip install -e ".[verify,dev]" -c requirements.lock
       - run: |
           python -m pytest -q -p no:cacheprovider tests --ignore=tests/ui --ignore=tests/sql
-          python -m pytest -q -p no:cacheprovider evidence/30/horizon evidence/30/delta_next evidence/30/transport_next evidence/30/binary_next evidence/30/board_next evidence/30/fragment_next/test_fleet.py evidence/30/set_insert evidence/30/tail_next evidence/30/points_next evidence/30/recovery_next evidence/30/collection_next docs/execution/dashboard/test_risk_data.py
+          python -m pytest -q -p no:cacheprovider evidence/30/horizon evidence/30/delta_next evidence/30/transport_next evidence/30/binary_next evidence/30/board_next evidence/30/fragment_next/test_fleet.py evidence/30/set_insert evidence/30/tail_next evidence/30/points_next evidence/30/recovery_next evidence/30/collection_next evidence/30/index_next evidence/30/storage_sql evidence/30/cut_next evidence/30/slot_next docs/execution/dashboard/test_risk_data.py
           python docs/execution/dashboard/trial_data.py
           python -m pytest -q -p no:cacheprovider docs/execution/dashboard/ranges/test_lab.py
           python docs/execution/dashboard/fleet_data.py --check

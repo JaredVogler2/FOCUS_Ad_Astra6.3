@@ -233,6 +233,34 @@ def canonical_chunks(obj: Any, batch: int = 256, *, _encode_group=encode_plain) 
         nonlocal remaining
         if v is None:
             return None
+        cls = type(v)
+        # Evidence lists, role demands and minute windows occur on nearly
+        # every row. An exact built-in tuple needs no mapping, date or
+        # schema lookup. Subclasses still take the full dispatch below.
+        if cls is tuple:
+            size = len(v)
+            if size > batch or size > remaining:
+                raise _SplitBatch
+            remaining -= size
+            if not size or (size == 2 and type(v[0]) is int and type(v[1]) is int):
+                return v
+            # Reuse immutable pairs only if every individual pair would
+            # fit this group. Otherwise recurse with the usual split rules.
+            if type(v[0]) is tuple and batch >= 2 and remaining >= size * 2:
+                for pair in v:
+                    if (
+                        type(pair) is not tuple
+                        or len(pair) != 2
+                        or type(pair[0]) is not int
+                        or type(pair[1]) is not int
+                    ):
+                        break
+                else:
+                    remaining -= size * 2
+                    return v
+            if size == 1:
+                return (prepare(v[0]),)
+            return [prepare(item) for item in v]
         if isinstance(v, str):
             if len(v) > 64:
                 remaining -= len(v) // 64
@@ -242,7 +270,6 @@ def canonical_chunks(obj: Any, batch: int = 256, *, _encode_group=encode_plain) 
         if isinstance(v, int):
             return v
 
-        cls = type(v)
         # Only cache layouts after the full dispatch. A dataclass may also be
         # a scalar, a sequence or a mapping. Never cache a row's values.
         schema = schemas.get(cls) if type(cls) is type else None
@@ -265,11 +292,6 @@ def canonical_chunks(obj: Any, batch: int = 256, *, _encode_group=encode_plain) 
                 if size > batch or size > remaining:
                     raise _SplitBatch
                 remaining -= size
-                # Empty tuples and immutable minute windows need no conversion.
-                if cls is tuple and (
-                    not size or (size == 2 and type(v[0]) is int and type(v[1]) is int)
-                ):
-                    return v
                 return [prepare(item) for item in v]
             if cls is dict or cls is MappingProxyType or isinstance(v, Mapping):
                 size = len(v)

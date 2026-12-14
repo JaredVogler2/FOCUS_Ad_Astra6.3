@@ -6,6 +6,8 @@ FOCUS is being built to plan all open aircraft work across shared resources befo
 
 **All 214,697 released jobs received a conditional placement** when each shortage had a synthetic eTRAC date. The executable plan kept 144,554 holds. Both independent final checks passed. The full-volume file trial took 86 minutes 40 seconds including setup. Three SQL trials on that cut and [another with 204,675 jobs at CS722](evidence/30/board_next/README.md#full-cs722-deadline) missed the 15-minute target in input preparation. The latter also filled the shared disk. The dashboard uses synthetic summaries, with no live workplace data.
 
+[Full 50-aircraft SQL acquisition](evidence/30/storage_sql/CAPACITY.md) committed and checked all 204,675 released jobs in the CS722 scenario. The worker took 1,140.253 s. A separate replay changed no records. The longer lease was limited to this diagnostic. There was no schedule or display in this run.
+
 [Check shift readiness](https://focus-ad-astra.vercel.app/#readiness) for two reduced 50-aircraft [SQL trials](evidence/30/board_next/README.md). With CS722 at position 2, one lead saw the checked team board after 131–150 seconds and a manager saw both plans after 197–217 seconds. The forecast placed all 2,897 jobs. Interrupted publication and replay preserved the frozen shift goals. This profile contains about 1.4% of the orders in the full-density CS722 cut.
 
 [Staggered job release](evidence/30/staggered/README.md) models jobs appearing ahead of each aircraft’s station load. The source determines what exists at the cut. The [GitLab guide](docs/execution/GITLAB_DATA_PIPELINE.md#released-jobs-at-each-pre-shift-cut) describes how to handle early, late and new work. Aircraft Detail shows released jobs by station at the accepted plan cutoff. A future load limits the earliest start. The first 50-aircraft synthetic cut includes 214,697 jobs, with 141,750 awaiting station load. New work can change projected finish dates and delivery costs.
@@ -95,6 +97,8 @@ unset FOCUS_ROLE
 ```
 
 The [dashboard preview](docs/execution/dashboard/README.md) includes **Shift evidence** and **Shift results**. Choose the building director to view both examples. Scores are for demonstration only. The first team started with 550 standard person-minutes. One approved addition raised the workload to 730. Verified work earned 240 and an independent decision excused a separate 240. The original plan stays unchanged.
+
+[Explore a shared mechanic](evidence/30/points_next/crew.html). In [three travel scenarios](evidence/30/points_next/LOAN.md), the score favored lower projected fleet penalties in all 1,783 unequal-cost pairs. The [period study](evidence/30/points_next/PERIOD.md) found that averaging scores could reverse those preferences. The studies leave D-27, assignments and the frozen plan unchanged.
 
 [Compare two teams sharing QA](evidence/30/points_next/JOINT.md). The offline [interactive study](evidence/30/points_next/joint.html) explains job contributions and shows which team comparisons need review. It makes no changes to scoring or dispatch.
 
@@ -297,6 +301,10 @@ The [GitLab file](.gitlab-ci.yml) runs verification jobs only. An optional `sql_
 See the [application-wide comparison](../README.md#technical-optimization-and-performance) for elapsed time, CPU, encoded size, peak memory and the checks that protected scheduling and grading decisions. The engineering target is **900 seconds** from the earlier of first pull or cutoff until an authorized user sees the accepted plan. One run starts 20 minutes before each shift. Counting only the scheduler would omit the largest measured costs on the released-work fixture.
 
 ### Recent controlled checks
+
+[SQL page compression](evidence/30/storage_sql/README.md) saved 273.45 MiB across 398,272 rows and 77 indexes. Acquisition took 125.0 s with compression and 116.6 s without. Both source processes peaked at 777 MiB. In a [separate insert test](evidence/30/index_next/README.md) a table lock shortened the median by 28.3%. Concurrent reader impact is unknown. Both settings remain experimental.
+
+[Break-aware crew searches](evidence/30/slot_next/README.md) used 32.2% less median forecast placement CPU with a single shared team. At 30 teams the median was nearly unchanged and a full forecast took more CPU. [Tuple encoding](evidence/30/cut_next/README.md) preserved every canonical byte of a 5,794-job input. Elapsed snapshot time increased despite a lower median CPU time.
 
 Two [SQL interruption trials](evidence/30/recovery_next/README.md) recovered 21,376 released jobs and verified 280,140 reporting rows each. Reusing the run ID cut gap JSON by 28.5% relative to the calculated repeated form. [Immediate crew booking](evidence/30/immediate_next/README.md) reduced median forecast placement CPU by 6.9% on two small workloads. [Two reduced 50-aircraft comparisons](evidence/30/collection_next/README.md) measured less CPU with less frequent cyclic collection in isolated workers. The application's collection settings remain unchanged. These timings cannot be combined into a pre-shift result.
 

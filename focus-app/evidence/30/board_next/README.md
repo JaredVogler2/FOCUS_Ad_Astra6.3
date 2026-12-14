@@ -75,6 +75,8 @@ The [JSON](cs722-full/native.failure.json) reports the original `BENCHMARK_TIMEO
 
 Use the reproduction below at `e355352` with `--cs722 full --binary-source --engine native` and a new output directory. Allow ample space for SQL data, transaction log, tempdb and recovery. Avoid rerunning on a 32 GiB overlay shared with the toolchain. Keep production capacity planning separate from these temporary files. The [archive test](test_deadline.py) binds the raw receipt, admission phases, table counts and missing outcomes.
 
+A later [full-density source diagnostic](../storage_sql/CAPACITY.md) completed the same CS722 inventory under an extended lease. It verified 204,675 jobs, using 1,140.253 seconds for acquisition alone. The original deadline attempt remains a failure.
+
 ## Test conditions
 
 The [runner](run.py) queries a seeded local SQL Server 2022 replica through restricted roles. It admits the released jobs, writes and reads back the snapshot, runs both plan purposes, independently validates, stages, verifies stored artifacts, signs, accepts, freezes the executable goals and observes the browsers. The measured calls include SQL reads. Replica installation, synthetic source preparation and an enterprise upstream loader are outside this test. The elapsed clock advances from a synthetic cutoff while SQL leases use the actual server date. The receipts preserve `ACQUISITION_CLOCK_MISMATCH` and leave the overhead estimate unknown.

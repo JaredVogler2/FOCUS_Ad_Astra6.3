@@ -1,0 +1,694 @@
+{
+    "commit": "5d2f9f924a41dfb5ee509f171c24cf9ad8d847a9",
+    "committed_binary": {
+        "batch_bytes": 46153742,
+        "blocks": 5,
+        "inserts": 45,
+        "rows": 109688,
+        "upload_bytes": 4573851
+    },
+    "committed_tables": [
+        {
+            "batches": 2,
+            "elapsed_ns": 902515658,
+            "json_bytes": 4748858,
+            "rows": 4688,
+            "rows_per_second": "5194.37",
+            "table": "focus.SnapshotJob"
+        },
+        {
+            "batches": 2,
+            "elapsed_ns": 1573393068,
+            "json_bytes": 5037440,
+            "rows": 10248,
+            "rows_per_second": "6513.31",
+            "table": "focus.SnapshotPhase"
+        },
+        {
+            "batches": 5,
+            "elapsed_ns": 2644168938,
+            "json_bytes": 18344928,
+            "rows": 22004,
+            "rows_per_second": "8321.71",
+            "table": "focus.SnapshotEdge"
+        }
+    ],
+    "dirty": true,
+    "fleet": {
+        "aircraft": 1,
+        "all_jobs": 4688,
+        "edges": 22004,
+        "open_jobs": 4688,
+        "people": 102,
+        "phases": 10248,
+        "virtual_people": 90
+    },
+    "hardware": {
+        "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+        "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "packages": {
+            "Flask": "3.1.3",
+            "Jinja2": "3.1.6",
+            "MarkupSafe": "3.0.4",
+            "PyYAML": "6.0.4",
+            "Pygments": "2.21.0",
+            "Werkzeug": "3.1.9",
+            "blinker": "1.9.0",
+            "click": "8.5.1",
+            "greenlet": "3.5.6",
+            "hypothesis": "6.173.2",
+            "iniconfig": "2.3.1",
+            "itsdangerous": "2.2.0",
+            "ortools": null,
+            "packaging": "26.4",
+            "playwright": "1.66.0",
+            "pluggy": "1.7.0",
+            "pycryptodome": "4.7.0",
+            "pymssql": "2.4.7",
+            "pytest": "9.2.0",
+            "ruff": "0.17.7",
+            "sortedcontainers": "2.4.0",
+            "teradatasql": "20.0.0.76",
+            "tzdata": "2026.6",
+            "waitress": "3.0.2"
+        },
+        "packages_sha": "1a7fcbf8ea90d24dbe90bd4aaa1ce4d9aff8ecc7a57d066c1dcd0c117f9bf15d",
+        "python": "3.12.14",
+        "ram_bytes": 17179869184,
+        "ram_gb": 16,
+        "vcpu": 4
+    },
+    "peak_mib": 421,
+    "seed": 2601027,
+    "source_sha": "0650e84dbf4cb7198aa0c4077aa816560f40d5ba1b7df35bf204a350fe942e4d",
+    "study_sha256": "91440ddba0ed6b820dbe033f22783eb5391f980e38f90df102f04367925bb63a",
+    "synthetic": true,
+    "tables": {
+        "focus.SnapshotEdge": [
+            {
+                "after_rollback": 0,
+                "batch_ends": [
+                    [
+                        5040,
+                        4193910
+                    ],
+                    [
+                        10074,
+                        8387350
+                    ],
+                    [
+                        15103,
+                        12581318
+                    ],
+                    [
+                        20112,
+                        16775305
+                    ],
+                    [
+                        22004,
+                        18344928
+                    ]
+                ],
+                "cpu_ns": 1653324265,
+                "driver_ns": 2285726755,
+                "mode": "direct",
+                "rollback_ns": 1089754598,
+                "rows": 22004,
+                "sha256": "a1b662a555a913c4d0b6591ea05d90f9c65a0d0dbdd2643b7220e3ac6c27d86c",
+                "verify_ns": 1234039424,
+                "wall_ns": 2825429736
+            },
+            {
+                "after_rollback": 0,
+                "batch_ends": [
+                    [
+                        5040,
+                        4193910
+                    ],
+                    [
+                        10074,
+                        8387350
+                    ],
+                    [
+                        15103,
+                        12581318
+                    ],
+                    [
+                        20112,
+                        16775305
+                    ],
+                    [
+                        22004,
+                        18344928
+                    ]
+                ],
+                "cpu_ns": 961485616,
+                "driver_ns": 2008339466,
+                "mode": "order",
+                "rollback_ns": 480301911,
+                "rows": 22004,
+                "sha256": "a1b662a555a913c4d0b6591ea05d90f9c65a0d0dbdd2643b7220e3ac6c27d86c",
+                "verify_ns": 973896208,
+                "wall_ns": 2194627160
+            },
+            {
+                "after_rollback": 0,
+                "batch_ends": [
+                    [
+                        5040,
+                        4193910
+                    ],
+                    [
+                        10074,
+                        8387350
+                    ],
+                    [
+                        15103,
+                        12581318
+                    ],
+                    [
+                        20112,
+                        16775305
+                    ],
+                    [
+                        22004,
+                        18344928
+                    ]
+                ],
+                "cpu_ns": 893983883,
+                "driver_ns": 2023813186,
+                "mode": "table",
+                "rollback_ns": 597168471,
+                "rows": 22004,
+                "sha256": "a1b662a555a913c4d0b6591ea05d90f9c65a0d0dbdd2643b7220e3ac6c27d86c",
+                "verify_ns": 931416786,
+                "wall_ns": 2208599823
+            },
+            {
+                "after_rollback": 0,
+                "batch_ends": [
+                    [
+                        5040,
+                        4193910
+                    ],
+                    [
+                        10074,
+                        8387350
+                    ],
+                    [
+                        15103,
+                        12581318
+                    ],
+                    [
+                        20112,
+                        16775305
+                    ],
+                    [
+                        22004,
+                        18344928
+                    ]
+                ],
+                "cpu_ns": 930121764,
+                "driver_ns": 2270816092,
+                "mode": "both",
+                "rollback_ns": 1284539262,
+                "rows": 22004,
+                "sha256": "a1b662a555a913c4d0b6591ea05d90f9c65a0d0dbdd2643b7220e3ac6c27d86c",
+                "verify_ns": 1258786727,
+                "wall_ns": 2458866461
+            },
+            {
+                "after_rollback": 0,
+                "batch_ends": [
+                    [
+                        5040,
+                        4193910
+                    ],
+                    [
+                        10074,
+                        8387350
+                    ],
+                    [
+                        15103,
+                        12581318
+                    ],
+                    [
+                        20112,
+                        16775305
+                    ],
+                    [
+                        22004,
+                        18344928
+                    ]
+                ],
+                "cpu_ns": 1009845852,
+                "driver_ns": 2295545431,
+                "mode": "both",
+                "rollback_ns": 680927957,
+                "rows": 22004,
+                "sha256": "a1b662a555a913c4d0b6591ea05d90f9c65a0d0dbdd2643b7220e3ac6c27d86c",
+                "verify_ns": 1033463991,
+                "wall_ns": 2531475354
+            },
+            {
+                "after_rollback": 0,
+                "batch_ends": [
+                    [
+                        5040,
+                        4193910
+                    ],
+                    [
+                        10074,
+                        8387350
+                    ],
+                    [
+                        15103,
+                        12581318
+                    ],
+                    [
+                        20112,
+                        16775305
+                    ],
+                    [
+                        22004,
+                        18344928
+                    ]
+                ],
+                "cpu_ns": 981736774,
+                "driver_ns": 2324524143,
+                "mode": "table",
+                "rollback_ns": 1140202701,
+                "rows": 22004,
+                "sha256": "a1b662a555a913c4d0b6591ea05d90f9c65a0d0dbdd2643b7220e3ac6c27d86c",
+                "verify_ns": 1337285532,
+                "wall_ns": 2545993171
+            },
+            {
+                "after_rollback": 0,
+                "batch_ends": [
+                    [
+                        5040,
+                        4193910
+                    ],
+                    [
+                        10074,
+                        8387350
+                    ],
+                    [
+                        15103,
+                        12581318
+                    ],
+                    [
+                        20112,
+                        16775305
+                    ],
+                    [
+                        22004,
+                        18344928
+                    ]
+                ],
+                "cpu_ns": 979062127,
+                "driver_ns": 3138809555,
+                "mode": "order",
+                "rollback_ns": 881933657,
+                "rows": 22004,
+                "sha256": "a1b662a555a913c4d0b6591ea05d90f9c65a0d0dbdd2643b7220e3ac6c27d86c",
+                "verify_ns": 1190703814,
+                "wall_ns": 3363300818
+            },
+            {
+                "after_rollback": 0,
+                "batch_ends": [
+                    [
+                        5040,
+                        4193910
+                    ],
+                    [
+                        10074,
+                        8387350
+                    ],
+                    [
+                        15103,
+                        12581318
+                    ],
+                    [
+                        20112,
+                        16775305
+                    ],
+                    [
+                        22004,
+                        18344928
+                    ]
+                ],
+                "cpu_ns": 893712744,
+                "driver_ns": 4205319461,
+                "mode": "direct",
+                "rollback_ns": 752492173,
+                "rows": 22004,
+                "sha256": "a1b662a555a913c4d0b6591ea05d90f9c65a0d0dbdd2643b7220e3ac6c27d86c",
+                "verify_ns": 1397471711,
+                "wall_ns": 4435258326
+            }
+        ],
+        "focus.SnapshotJob": [
+            {
+                "after_rollback": 0,
+                "batch_ends": [
+                    [
+                        4133,
+                        4193956
+                    ],
+                    [
+                        4688,
+                        4748858
+                    ]
+                ],
+                "cpu_ns": 281468666,
+                "driver_ns": 896786951,
+                "mode": "direct",
+                "rollback_ns": 252597094,
+                "rows": 4688,
+                "sha256": "9ee59bf5bdf3f35d6b416fd4201848fd86ad309f50ffe8ceb9241d3694fd53d9",
+                "verify_ns": 432153252,
+                "wall_ns": 1153304443
+            },
+            {
+                "after_rollback": 0,
+                "batch_ends": [
+                    [
+                        4133,
+                        4193956
+                    ],
+                    [
+                        4688,
+                        4748858
+                    ]
+                ],
+                "cpu_ns": 239298686,
+                "driver_ns": 693191108,
+                "mode": "order",
+                "rollback_ns": 137191132,
+                "rows": 4688,
+                "sha256": "9ee59bf5bdf3f35d6b416fd4201848fd86ad309f50ffe8ceb9241d3694fd53d9",
+                "verify_ns": 435603794,
+                "wall_ns": 921956450
+            },
+            {
+                "after_rollback": 0,
+                "batch_ends": [
+                    [
+                        4133,
+                        4193956
+                    ],
+                    [
+                        4688,
+                        4748858
+                    ]
+                ],
+                "cpu_ns": 236560229,
+                "driver_ns": 595941131,
+                "mode": "table",
+                "rollback_ns": 200788234,
+                "rows": 4688,
+                "sha256": "9ee59bf5bdf3f35d6b416fd4201848fd86ad309f50ffe8ceb9241d3694fd53d9",
+                "verify_ns": 428304068,
+                "wall_ns": 822663036
+            },
+            {
+                "after_rollback": 0,
+                "batch_ends": [
+                    [
+                        4133,
+                        4193956
+                    ],
+                    [
+                        4688,
+                        4748858
+                    ]
+                ],
+                "cpu_ns": 242056200,
+                "driver_ns": 676190200,
+                "mode": "both",
+                "rollback_ns": 165105934,
+                "rows": 4688,
+                "sha256": "9ee59bf5bdf3f35d6b416fd4201848fd86ad309f50ffe8ceb9241d3694fd53d9",
+                "verify_ns": 398490354,
+                "wall_ns": 908178830
+            },
+            {
+                "after_rollback": 0,
+                "batch_ends": [
+                    [
+                        4133,
+                        4193956
+                    ],
+                    [
+                        4688,
+                        4748858
+                    ]
+                ],
+                "cpu_ns": 231422875,
+                "driver_ns": 663499299,
+                "mode": "both",
+                "rollback_ns": 203877849,
+                "rows": 4688,
+                "sha256": "9ee59bf5bdf3f35d6b416fd4201848fd86ad309f50ffe8ceb9241d3694fd53d9",
+                "verify_ns": 431549920,
+                "wall_ns": 885001058
+            },
+            {
+                "after_rollback": 0,
+                "batch_ends": [
+                    [
+                        4133,
+                        4193956
+                    ],
+                    [
+                        4688,
+                        4748858
+                    ]
+                ],
+                "cpu_ns": 231011646,
+                "driver_ns": 611622222,
+                "mode": "table",
+                "rollback_ns": 199273916,
+                "rows": 4688,
+                "sha256": "9ee59bf5bdf3f35d6b416fd4201848fd86ad309f50ffe8ceb9241d3694fd53d9",
+                "verify_ns": 437410124,
+                "wall_ns": 830400825
+            },
+            {
+                "after_rollback": 0,
+                "batch_ends": [
+                    [
+                        4133,
+                        4193956
+                    ],
+                    [
+                        4688,
+                        4748858
+                    ]
+                ],
+                "cpu_ns": 256518917,
+                "driver_ns": 695960584,
+                "mode": "order",
+                "rollback_ns": 206482859,
+                "rows": 4688,
+                "sha256": "9ee59bf5bdf3f35d6b416fd4201848fd86ad309f50ffe8ceb9241d3694fd53d9",
+                "verify_ns": 506553534,
+                "wall_ns": 921686474
+            },
+            {
+                "after_rollback": 0,
+                "batch_ends": [
+                    [
+                        4133,
+                        4193956
+                    ],
+                    [
+                        4688,
+                        4748858
+                    ]
+                ],
+                "cpu_ns": 247087993,
+                "driver_ns": 667032431,
+                "mode": "direct",
+                "rollback_ns": 193082101,
+                "rows": 4688,
+                "sha256": "9ee59bf5bdf3f35d6b416fd4201848fd86ad309f50ffe8ceb9241d3694fd53d9",
+                "verify_ns": 407966878,
+                "wall_ns": 888884216
+            }
+        ],
+        "focus.SnapshotPhase": [
+            {
+                "after_rollback": 0,
+                "batch_ends": [
+                    [
+                        8550,
+                        4194049
+                    ],
+                    [
+                        10248,
+                        5037440
+                    ]
+                ],
+                "cpu_ns": 524973283,
+                "driver_ns": 1081996017,
+                "mode": "direct",
+                "rollback_ns": 409677259,
+                "rows": 10248,
+                "sha256": "9e8f16dc8558933561efa707d6e0fd78c06a6687167f04aa31f0600fa1133bad",
+                "verify_ns": 504602847,
+                "wall_ns": 1544520590
+            },
+            {
+                "after_rollback": 0,
+                "batch_ends": [
+                    [
+                        8550,
+                        4194049
+                    ],
+                    [
+                        10248,
+                        5037440
+                    ]
+                ],
+                "cpu_ns": 368761180,
+                "driver_ns": 956651025,
+                "mode": "order",
+                "rollback_ns": 371485237,
+                "rows": 10248,
+                "sha256": "9e8f16dc8558933561efa707d6e0fd78c06a6687167f04aa31f0600fa1133bad",
+                "verify_ns": 472898499,
+                "wall_ns": 1278112038
+            },
+            {
+                "after_rollback": 0,
+                "batch_ends": [
+                    [
+                        8550,
+                        4194049
+                    ],
+                    [
+                        10248,
+                        5037440
+                    ]
+                ],
+                "cpu_ns": 473167759,
+                "driver_ns": 923128669,
+                "mode": "table",
+                "rollback_ns": 273327822,
+                "rows": 10248,
+                "sha256": "9e8f16dc8558933561efa707d6e0fd78c06a6687167f04aa31f0600fa1133bad",
+                "verify_ns": 818810173,
+                "wall_ns": 1327981716
+            },
+            {
+                "after_rollback": 0,
+                "batch_ends": [
+                    [
+                        8550,
+                        4194049
+                    ],
+                    [
+                        10248,
+                        5037440
+                    ]
+                ],
+                "cpu_ns": 280026271,
+                "driver_ns": 817682451,
+                "mode": "both",
+                "rollback_ns": 253444548,
+                "rows": 10248,
+                "sha256": "9e8f16dc8558933561efa707d6e0fd78c06a6687167f04aa31f0600fa1133bad",
+                "verify_ns": 494919402,
+                "wall_ns": 1049473110
+            },
+            {
+                "after_rollback": 0,
+                "batch_ends": [
+                    [
+                        8550,
+                        4194049
+                    ],
+                    [
+                        10248,
+                        5037440
+                    ]
+                ],
+                "cpu_ns": 473232465,
+                "driver_ns": 810189742,
+                "mode": "both",
+                "rollback_ns": 236349467,
+                "rows": 10248,
+                "sha256": "9e8f16dc8558933561efa707d6e0fd78c06a6687167f04aa31f0600fa1133bad",
+                "verify_ns": 501850997,
+                "wall_ns": 1206498110
+            },
+            {
+                "after_rollback": 0,
+                "batch_ends": [
+                    [
+                        8550,
+                        4194049
+                    ],
+                    [
+                        10248,
+                        5037440
+                    ]
+                ],
+                "cpu_ns": 319010334,
+                "driver_ns": 796846310,
+                "mode": "table",
+                "rollback_ns": 407168675,
+                "rows": 10248,
+                "sha256": "9e8f16dc8558933561efa707d6e0fd78c06a6687167f04aa31f0600fa1133bad",
+                "verify_ns": 521895532,
+                "wall_ns": 1088352893
+            },
+            {
+                "after_rollback": 0,
+                "batch_ends": [
+                    [
+                        8550,
+                        4194049
+                    ],
+                    [
+                        10248,
+                        5037440
+                    ]
+                ],
+                "cpu_ns": 660634269,
+                "driver_ns": 1045238933,
+                "mode": "order",
+                "rollback_ns": 261534666,
+                "rows": 10248,
+                "sha256": "9e8f16dc8558933561efa707d6e0fd78c06a6687167f04aa31f0600fa1133bad",
+                "verify_ns": 634549483,
+                "wall_ns": 1708918244
+            },
+            {
+                "after_rollback": 0,
+                "batch_ends": [
+                    [
+                        8550,
+                        4194049
+                    ],
+                    [
+                        10248,
+                        5037440
+                    ]
+                ],
+                "cpu_ns": 425243436,
+                "driver_ns": 1083948550,
+                "mode": "direct",
+                "rollback_ns": 273679884,
+                "rows": 10248,
+                "sha256": "9e8f16dc8558933561efa707d6e0fd78c06a6687167f04aa31f0600fa1133bad",
+                "verify_ns": 535659321,
+                "wall_ns": 1452976742
+            }
+        ]
+    }
+}

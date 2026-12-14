@@ -406,13 +406,18 @@ def _child(request, tmpdir, runtime_limit, observe, *, module="focus.simulation.
                     return process.returncode, stdout
                 except subprocess.TimeoutExpired:
                     payload = None  # communicate resumes its previous writes on retry
+                    peak_mb = None
                     try:
                         for row in status.read_text(encoding="ascii", errors="ignore").splitlines():
                             if row.startswith("VmHWM:"):
-                                observe((int(row.split()[1]) + 1023) // 1024)
+                                peak_mb = (int(row.split()[1]) + 1023) // 1024
                                 break
                     except (OSError, ValueError, IndexError):
                         pass  # /proc is optional, e.g. on a macOS worker
+                    # An observer failure must abort the worker even if it
+                    # raises the same exception as a missing or malformed sample.
+                    if peak_mb is not None:
+                        observe(peak_mb)
         finally:
             if process.poll() is None:
                 process.kill()
