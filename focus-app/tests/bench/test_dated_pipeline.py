@@ -25,7 +25,8 @@ def archive():
 
 
 @pytest.mark.parametrize(
-    ("workload", "size", "jobs", "seed"), [("dated", 1, 4688, 101), ("dated-demo", 50, 3040, SEED)]
+    ("workload", "size", "jobs", "seed"),
+    [("dated", 1, 4688, 101), ("dated-demo", 50, 3040, SEED), ("dated-722-demo", 50, 2897, SEED)],
 )
 def test_dated_replica_selected_once_for_all_three_isolated_samples(
     tmp_path, monkeypatch, workload, size, jobs, seed
@@ -39,8 +40,11 @@ def test_dated_replica_selected_once_for_all_three_isolated_samples(
         _, rows = load_source_replica._source(fixture, None, REGISTRY["etracs_active"])
         dates = [row["ETRAC_ECD"] for row in rows]
         assert dates and all(dates)
-        if workload == "dated-demo":
-            assert len(dates) == 485 and fixture.spec.horizon_days == 90
+        if workload.endswith("-demo"):
+            assert (
+                len(dates) == (405 if workload == "dated-722-demo" else 485)
+                and fixture.spec.horizon_days == 90
+            )
             assert fixture.spec.baseline_tasks == 64 and fixture.spec.rework_tasks == 40
         calls.append(fixture.size)
         return {"master_task_list": jobs, "econ_aircraft_mapping": size, "etracs_active": len(dates)}
@@ -78,7 +82,7 @@ def test_dated_replica_selected_once_for_all_three_isolated_samples(
     )
     assert calls == [size]
     assert result["release_window"] == release_window.expected(
-        size, dated=True, demo=workload == "dated-demo"
+        size, dated=True, demo=workload.endswith("-demo"), cs722=workload == "dated-722-demo"
     )
     prefix = scopes[0].rsplit(":", 1)[0]
     assert f":{workload}-{size}-{seed}:" in prefix
@@ -184,14 +188,15 @@ def test_demo_uses_the_released_cut_and_cannot_replace_a_dense_trial():
             release_window.validate_window(doc | changes)
 
 
-def test_demo_profile_is_sql_only_and_requires_the_fixed_50_aircraft_cut(tmp_path):
+@pytest.mark.parametrize("profile", ["dated-demo", "dated-722", "dated-722-demo"])
+def test_demo_profile_is_sql_only_and_requires_the_fixed_50_aircraft_cut(tmp_path, profile):
     def args(suite, size="50", *other):
         return benchmark._args(
             [
                 "--suite",
                 suite,
                 "--workload",
-                "dated-demo",
+                profile,
                 "--sizes",
                 size,
                 "--out",
@@ -213,3 +218,62 @@ def test_demo_profile_is_sql_only_and_requires_the_fixed_50_aircraft_cut(tmp_pat
         with pytest.raises(InvalidArguments):
             args(*bad)
     assert not list(tmp_path.iterdir())
+
+
+@pytest.mark.parametrize(
+    ("demo", "total", "written", "loaded"), [(False, 204675, 15675, 62925), (True, 2897, 209, 881)]
+)
+def test_cs722_windows_preserve_position_2_and_rework_distribution(demo, total, written, loaded):
+    window = release_window.expected(50, dated=True, demo=demo, cs722=True)
+    assert (window["visible_jobs"], window["visible_rework"], window["station_loaded"]) == (
+        total,
+        written,
+        loaded,
+    )
+    assert all([s[0] for s in r["stations"]] == [700, 9901, 722, 9903] for r in window["lines"])
+    assert window["lifetime_stress_jobs"] == (5200 if demo else 375000)
+    doc = {
+        "suite": "pipeline",
+        "fleet": "dated-722-demo_50" if demo else "dated-722_50",
+        "seed": SEED,
+        "fleet_counts": {"aircraft": 50, "open_jobs": total, "all_jobs": total},
+        "samples": [{"window": {"data_cut_utc": CUTOFF}}] * 3,
+        "release_window": window,
+    }
+    release_window.validate_window(doc)
+    changed = deepcopy(window)
+    changed["lines"][12]["stations"][2][0] = 9902
+    for bad in (
+        {"fleet": "dated-demo_50"},
+        {"fleet": "dated_50"},
+        {"release_window": changed},
+        {"seed": SEED + 1},
+        {"release_window": window | {"assumed_rework_weights": [1, 1, 1, 1]}},
+    ):
+        with pytest.raises(ValueError, match="BENCHMARK_INVALID"):
+            release_window.validate_window(doc | bad)
+
+
+def test_checked_transport_requires_acknowledgement_of_every_source_batch():
+    sample = {
+        "snapshot_storage": {"uploaded_bytes": (1 << 20) + 1},
+        "table_inserts": {
+            "acquire_admit": [
+                {"batches": 2, "rows": 101, "json_bytes": 4000},
+                {"batches": 1, "rows": 14, "json_bytes": 70},
+            ]
+        },
+        "binary_source": {
+            "inserts": 3,
+            "rows": 115,
+            "batch_bytes": 4070,
+            "blocks": 2,
+            "upload_bytes": (1 << 20) + 1,
+        },
+    }
+    benchmark_pipeline._check_binary_source(sample)
+    for key in sample["binary_source"]:
+        altered = deepcopy(sample)
+        altered["binary_source"][key] -= 1
+        with pytest.raises(ValueError, match="BENCHMARK_INVALID"):
+            benchmark_pipeline._check_binary_source(altered)

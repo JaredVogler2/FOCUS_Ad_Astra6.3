@@ -115,3 +115,36 @@ def test_driver_error_retains_only_safe_code_and_number(cursor, during_create):
     assert str(caught.value) == "SQL_PERMISSION_DENIED (229)"
     assert caught.value.__context__ is None and caught.value.__cause__ is None
     assert target.call_count == 1
+
+
+def test_acknowledgements_exclude_failed_and_nested_transfers(cursor):
+    conn = cursor.connection._conn
+    conn.get_iterator.side_effect = [
+        iter([PROOF]),
+        iter([PROOF[:-1]]),
+        iter([PROOF[:-1]]),
+        iter([PROOF]),
+    ]
+    with rpc.binary_insert_trial() as counts:
+        rpc.send(cursor, SCOPE, DATA, 1, False)
+        with rpc.binary_insert_trial() as inner, rpc.appender(cursor) as append:
+            append(DATA)
+        assert inner == {
+            "inserts": 0,
+            "rows": 0,
+            "batch_bytes": 0,
+            "blocks": 1,
+            "upload_bytes": len(DATA),
+        }
+        with rpc.appender(cursor) as append:
+            append(DATA)
+        with pytest.raises(SqlError, match="INSERT_COUNT_MISMATCH"):
+            rpc.send(cursor, SCOPE, DATA, 2, False)
+    assert counts == {
+        "inserts": 1,
+        "rows": 1,
+        "batch_bytes": len(DATA),
+        "blocks": 1,
+        "upload_bytes": len(DATA),
+    }
+    assert not rpc.enabled()

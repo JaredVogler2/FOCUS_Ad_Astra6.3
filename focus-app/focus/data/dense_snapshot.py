@@ -27,6 +27,7 @@ from focus.codec import (
     encode_plain,
     strict_loads,
 )
+from focus.data import digest_window
 from focus.data.digest_window import DigestWindow
 from focus.framing import (
     _BLOCK,
@@ -190,7 +191,7 @@ def framed_blocks(wire, start, block_size, *, shared=False):
     """Only a trusted caller selects the frame format, size and dictionary mode."""
     _require(type(wire) is bytes and wire.startswith(start))
     _limit(len(wire) <= _LIMIT and 0 < block_size <= _BLOCK)
-    window = DigestWindow() if shared else None
+    window = frame_kernel.read_window(DigestWindow, digest_window._SLOTS) if shared else None
     pos = len(start)
     total = 0
     digest = sha256()

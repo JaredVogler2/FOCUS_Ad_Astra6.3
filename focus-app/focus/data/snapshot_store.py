@@ -15,6 +15,7 @@ from contextvars import ContextVar
 from dataclasses import dataclass
 from datetime import datetime
 from hashlib import sha256
+from os import getpid
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Any, Protocol
 
@@ -260,6 +261,30 @@ class _AppReplay:
             and repo.store is sources.store is svc.repositories.plans.store
             and repo.limit == svc.repositories.plans.limit
         )
+
+    def recheck(self, bound, sources):
+        """Reauthenticate the immutable cut and all captured rows before every reuse."""
+        from focus.data.capture_journal import read_journal
+
+        stored, seal = bound
+        snapshot = self.snapshot
+        _validate_header(stored, seal, stored.projection_manifest_sha)
+        if seal != self.seal or snapshot.source_manifest_sha != seal.run.manifest_sha:
+            raise SqlError(_REBUILD)
+        _validate_replay(stored, seal, snapshot)
+        # Detect source corruption even between steps. Recheck every dataset
+        # and receipt, then discard the rows instead of repeating admission.
+        evidence = sources.read_evidence(seal.run.id)
+        manifest = strict_loads(evidence.manifest)
+        if (
+            evidence.policy_id != seal.policy_id
+            or sha256(evidence.manifest).hexdigest() != seal.run.manifest_sha
+            or manifest["code_ref"] != evidence.code_ref
+            or canonical_bytes(read_journal(seal.run, sources).entries)
+            != canonical_bytes(manifest["datasets"])
+        ):
+            raise SqlError(_REBUILD)
+        return snapshot
 
 
 @contextmanager
@@ -552,26 +577,7 @@ class Snapshots(Plans):
             raise SqlError("SNAPSHOT_NOT_FOUND")
         if pair is None:
             return self._replay(bound, sources, settings, policies)
-        from focus.data.capture_journal import read_journal
-
-        stored, seal = bound
-        snapshot = pair.snapshot
-        _validate_header(stored, seal, stored.projection_manifest_sha)
-        if seal != pair.seal or snapshot.source_manifest_sha != seal.run.manifest_sha:
-            raise SqlError(_REBUILD)
-        _validate_replay(stored, seal, snapshot)
-        # Detect source corruption even between steps. Recheck every dataset
-        # and receipt, then discard the rows instead of repeating admission.
-        evidence = sources.read_evidence(seal.run.id)
-        manifest = strict_loads(evidence.manifest)
-        if (
-            evidence.policy_id != seal.policy_id
-            or sha256(evidence.manifest).hexdigest() != seal.run.manifest_sha
-            or manifest["code_ref"] != evidence.code_ref
-            or canonical_bytes(read_journal(seal.run, sources).entries)
-            != canonical_bytes(manifest["datasets"])
-        ):
-            raise SqlError(_REBUILD)
+        snapshot = pair.recheck(bound, sources)
         pair.reused = True
         return snapshot
 
@@ -674,3 +680,49 @@ class Snapshots(Plans):
         else:
             with store.transaction() as cur:
                 projections.verify_projections(cur, snapshot_id, manifest, store.catalog)
+
+
+class _DispatchReplay:
+    """Private to one synchronous synthetic board. Never retain approvals or validator state."""
+
+    def __init__(self, services):
+        cfg, repos = services.settings, services.repositories
+        if cfg.role != "app" or cfg.mode != "fixture":
+            raise SqlError("ROLE_MISMATCH")
+        self.services, self.pid = services, getpid()
+        self.sources = repos.sources
+        self.reader = Snapshots(repos.plans.store, max_payload_bytes=repos.plans.limit)
+        self.original = self.current = None
+
+    def close(self):
+        self.services = self.original = self.current = None
+
+    def read(self, services, snapshot_id, *, current=False):
+        if self.services is not services or self.pid != getpid():
+            raise SqlError("ROLE_MISMATCH")
+        cfg, policies = services.settings, services.policies
+        scope = cfg.scope_key
+        if not scope:
+            raise SqlError("SNAPSHOT_NOT_FOUND")
+        # Keep at most the original and one newer cut. Release an obsolete
+        # revision before reading another one, including on a failed load.
+        pair = self.current if current else self.original
+        if pair is None or pair.snapshot.id != snapshot_id:
+            self.current = None
+            if not current:
+                self.original = None
+            pair = _AppReplay(services)
+        if not pair.matches(self.reader, self.sources, cfg, policies):
+            raise SqlError("ROLE_MISMATCH")
+        bound = self.reader._read_bound(snapshot_id, scope_key=scope, pair=pair)
+        if bound is None:
+            raise SqlError("SNAPSHOT_NOT_FOUND")
+        if pair.snapshot is not None:
+            return pair.recheck(bound, self.sources)
+        snapshot = self.reader._replay(bound, self.sources, cfg, policies)
+        pair.snapshot, pair.seal = snapshot, bound[1]
+        if current:
+            self.current = pair
+        else:
+            self.original = pair
+        return snapshot

@@ -945,9 +945,39 @@ def _check_durations(conn, snapshot_id, tables, catalog=None):
         verify_duration_parity(conn, snapshot_id, catalog)
 
 
-def _digest_sql_rows(records, table):
+def _unpack_wide_text(convert, value, from_sql):
+    if value is None:
+        return convert(None, from_sql)
+    if type(value) is not bytes:
+        raise SqlError(_MISMATCH)
+    return convert(value.decode("utf-16-le", errors="strict"), from_sql)
+
+
+@cache
+def _stored_layout(table):
+    """Read MAX text as complete UTF-16LE bytes, never a narrowed character value.
+
+    FreeTDS can fail while converting a split surrogate pair in a large
+    nvarchar(max) result stream. Keep the original SQL validators after decoding.
+    """
+    fields = _fields(table)
+    _, typed = _layout(table)
+    expressions, readers = [], []
+    for column, convert in zip(fields, typed, strict=True):
+        if column.sql_type == "nvarchar(max)":
+            expressions.append(f"CONVERT(varbinary(max),{column.quoted})")
+            readers.append(partial(_unpack_wide_text, convert))
+        else:
+            expressions.append(column.quoted)
+            readers.append(convert)
+    return ",".join(expressions), tuple(readers)
+
+
+def _digest_sql_rows(records, table, *, stored=False):
     """Reconstruct canonical JSON Lines independently from all stored fields."""
     names, conversions = _layout(table)
+    if stored:
+        conversions = _stored_layout(table)[1]
     wire = tuple(names.index(name) for name in _wire_columns(table))
     digest = sha256()
     seen = 0
@@ -984,15 +1014,14 @@ def _verify_sql(cursor, catalog, snapshot_id, manifest):
                 raise SqlError(_MISMATCH)
             continue
         target = catalog.resolve(item.table)
-        fields = _fields(item.table)
-        names = ",".join(c.quoted for c in fields)
+        names, _ = _stored_layout(item.table)
         order = ",".join(
             f"CONVERT(varbinary(max),{c.quoted})" if "char" in c.sql_type else c.quoted
             for c in _key_fields(item.table)[1:]
         )
         suffix = f" ORDER BY {order}" if order else ""
         cursor.execute(f"SELECT {names} FROM {target} WHERE SnapshotId=%s{suffix}", (snapshot_id,))
-        if _digest_sql_rows(cursor, item.table) != (item.rows, item.sha256):
+        if _digest_sql_rows(cursor, item.table, stored=True) != (item.rows, item.sha256):
             raise SqlError(_MISMATCH)
 
 

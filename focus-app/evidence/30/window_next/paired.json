@@ -1,0 +1,363 @@
+{
+  "address_limit_bytes": 860160000,
+  "commit": "6346428df383cfd16639ad841c0d70275a8a5958",
+  "dirty": true,
+  "files": {
+    "evidence/30/restore/compare.py": "29c43c09d46fa717252c3aecb26b41d925be9312b27f964fc7f8e2e3cf717e4c",
+    "evidence/30/window_next/compare.py": "7830efa774c3ea82df924f6610fe178ff1a5f24c1fd6cae97d46a3fa0eac46bd",
+    "focus/data/dense_snapshot.py": "0b023143730921dbf88805e181f14c83de42295237c14b40a88d5571ff17b00c",
+    "focus/data/digest_window.py": "4dcd11d13a66f49af99f7c1db88dfe5901b0d0339b742f8574881609ff5316df",
+    "focus/frame_kernel.py": "31d75c85b0b57cb27afcea9dcb4674832e3c0f364b8ffc84f05ad80027cc3d97",
+    "native/Cargo.lock": "ee2f053f5b12207effd2124b27614d9034ac3b9595338e42bc425ac2421b1c34",
+    "native/Cargo.toml": "e27c7686cd883ffbb598cb0553f120637b005ba46f0f3f7acb643015d6461291",
+    "native/src/lib.rs": "a57021cc65b99de06a9c98e8d0e04a6694209115f236faaaf6fe524adf044313",
+    "native/src/sweep.rs": "8bdf1479cb8de9b4b7efaf7a25087a3da46306c26045ca5a7a6a6ecdbd49f911",
+    "native/src/tokens.rs": "9ff0af6e2669fac99ecf0d86b16a4b5a05b1959cb74dd41f6ca2b1d4e898443b",
+    "native/src/window.rs": "de4a450365648a60dfb082bc15ff00c66205ea12d5bd8bedde625ffc1cedc65f",
+    "tests/native/test_token_restore.py": "56220b02869b696b7ec49221f5556b27181ef56a530247c51f5e280404eef91a"
+  },
+  "hardware": {
+    "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "packages": {
+      "Flask": "3.1.3",
+      "Jinja2": "3.1.6",
+      "MarkupSafe": "3.0.4",
+      "PyYAML": "6.0.4",
+      "Pygments": "2.21.0",
+      "Werkzeug": "3.1.9",
+      "blinker": "1.9.0",
+      "click": "8.5.1",
+      "greenlet": "3.5.6",
+      "hypothesis": "6.173.2",
+      "iniconfig": "2.3.1",
+      "itsdangerous": "2.2.0",
+      "ortools": null,
+      "packaging": "26.4",
+      "playwright": "1.66.0",
+      "pluggy": "1.7.0",
+      "pycryptodome": "4.7.0",
+      "pymssql": "2.4.7",
+      "pytest": "9.2.0",
+      "ruff": "0.17.7",
+      "sortedcontainers": "2.4.0",
+      "teradatasql": "20.0.0.76",
+      "tzdata": "2026.6",
+      "waitress": "3.0.2"
+    },
+    "packages_sha": "1a7fcbf8ea90d24dbe90bd4aaa1ce4d9aff8ecc7a57d066c1dcd0c117f9bf15d",
+    "python": "3.12.14",
+    "ram_bytes": 17179869184,
+    "ram_gb": 16,
+    "vcpu": 4
+  },
+  "module_sha256": "c69af18202969f04627523d256483be2d7de9699f1ad74f18509bad0e7326009",
+  "peak_rss_kib": 441424,
+  "protocol": 3,
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "samples": [
+    {
+      "entries": 197584,
+      "expanded_bytes": 100663296,
+      "raw_sha256": "4d3a460010b5971a302bfc0d61c11f0a0c734b3d5c578d5618daf43a85c9c377",
+      "references": 0,
+      "sha256": "e57010b5d275722a5cca59fcfc87d7a2cf372bebda6cbafb0fbfb503575e0c68"
+    },
+    {
+      "entries": 190725,
+      "expanded_bytes": 100663296,
+      "raw_sha256": "afbc27b8534c67795f76847a1a5e6e4039c7f76372d450e2cb5e53be1ae5f8ef",
+      "references": 4302,
+      "sha256": "a4169dbadd126fe67911452d2d9e5e179485b31357ab6c7f426e8a124781b1c8"
+    }
+  ],
+  "scope": "First two V3 frames. Both unpack arms use Rust restore and Python outer checks.",
+  "source_sha": "e1d959065c49451973fc5416d477a5a5a7fb3c38ef38dc836c29ecd2a533d82a",
+  "stats": {
+    "dictionary": {
+      "median_ms": {
+        "native": {
+          "cpu": 88.301,
+          "wall": 89.195
+        },
+        "python": {
+          "cpu": 671.405,
+          "wall": 674.217
+        }
+      },
+      "pairs": [
+        {
+          "measurements": {
+            "native": {
+              "counts": {
+                "encode": 0,
+                "python_encode": 0,
+                "python_restore": 0,
+                "python_window": 0,
+                "restore": 0,
+                "window": 2
+              },
+              "cpu_ns": 93913302,
+              "wall_ns": 95463591
+            },
+            "python": {
+              "counts": {
+                "encode": 0,
+                "python_encode": 0,
+                "python_restore": 0,
+                "python_window": 2,
+                "restore": 0,
+                "window": 0
+              },
+              "cpu_ns": 937737871,
+              "wall_ns": 942839933
+            }
+          },
+          "order": [
+            "python",
+            "native"
+          ]
+        },
+        {
+          "measurements": {
+            "native": {
+              "counts": {
+                "encode": 0,
+                "python_encode": 0,
+                "python_restore": 0,
+                "python_window": 0,
+                "restore": 0,
+                "window": 2
+              },
+              "cpu_ns": 97371655,
+              "wall_ns": 98221872
+            },
+            "python": {
+              "counts": {
+                "encode": 0,
+                "python_encode": 0,
+                "python_restore": 0,
+                "python_window": 2,
+                "restore": 0,
+                "window": 0
+              },
+              "cpu_ns": 595148603,
+              "wall_ns": 597185280
+            }
+          },
+          "order": [
+            "native",
+            "python"
+          ]
+        },
+        {
+          "measurements": {
+            "native": {
+              "counts": {
+                "encode": 0,
+                "python_encode": 0,
+                "python_restore": 0,
+                "python_window": 0,
+                "restore": 0,
+                "window": 2
+              },
+              "cpu_ns": 82687824,
+              "wall_ns": 82927053
+            },
+            "python": {
+              "counts": {
+                "encode": 0,
+                "python_encode": 0,
+                "python_restore": 0,
+                "python_window": 2,
+                "restore": 0,
+                "window": 0
+              },
+              "cpu_ns": 581853372,
+              "wall_ns": 584205378
+            }
+          },
+          "order": [
+            "python",
+            "native"
+          ]
+        },
+        {
+          "measurements": {
+            "native": {
+              "counts": {
+                "encode": 0,
+                "python_encode": 0,
+                "python_restore": 0,
+                "python_window": 0,
+                "restore": 0,
+                "window": 2
+              },
+              "cpu_ns": 77014247,
+              "wall_ns": 77130055
+            },
+            "python": {
+              "counts": {
+                "encode": 0,
+                "python_encode": 0,
+                "python_restore": 0,
+                "python_window": 2,
+                "restore": 0,
+                "window": 0
+              },
+              "cpu_ns": 747661278,
+              "wall_ns": 751247819
+            }
+          },
+          "order": [
+            "native",
+            "python"
+          ]
+        }
+      ]
+    },
+    "unpack": {
+      "median_ms": {
+        "native": {
+          "cpu": 1842.324,
+          "wall": 1881.298
+        },
+        "python": {
+          "cpu": 2314.777,
+          "wall": 2342.463
+        }
+      },
+      "pairs": [
+        {
+          "measurements": {
+            "native": {
+              "counts": {
+                "encode": 0,
+                "python_encode": 0,
+                "python_restore": 0,
+                "python_window": 0,
+                "restore": 2,
+                "window": 2
+              },
+              "cpu_ns": 1768011810,
+              "wall_ns": 1828910398
+            },
+            "python": {
+              "counts": {
+                "encode": 0,
+                "python_encode": 0,
+                "python_restore": 0,
+                "python_window": 2,
+                "restore": 2,
+                "window": 0
+              },
+              "cpu_ns": 2161852838,
+              "wall_ns": 2196470249
+            }
+          },
+          "order": [
+            "python",
+            "native"
+          ]
+        },
+        {
+          "measurements": {
+            "native": {
+              "counts": {
+                "encode": 0,
+                "python_encode": 0,
+                "python_restore": 0,
+                "python_window": 0,
+                "restore": 2,
+                "window": 2
+              },
+              "cpu_ns": 1916635407,
+              "wall_ns": 1933684821
+            },
+            "python": {
+              "counts": {
+                "encode": 0,
+                "python_encode": 0,
+                "python_restore": 0,
+                "python_window": 2,
+                "restore": 2,
+                "window": 0
+              },
+              "cpu_ns": 2467701254,
+              "wall_ns": 2488456427
+            }
+          },
+          "order": [
+            "native",
+            "python"
+          ]
+        },
+        {
+          "measurements": {
+            "native": {
+              "counts": {
+                "encode": 0,
+                "python_encode": 0,
+                "python_restore": 0,
+                "python_window": 0,
+                "restore": 2,
+                "window": 2
+              },
+              "cpu_ns": 1525215863,
+              "wall_ns": 1529890565
+            },
+            "python": {
+              "counts": {
+                "encode": 0,
+                "python_encode": 0,
+                "python_restore": 0,
+                "python_window": 2,
+                "restore": 2,
+                "window": 0
+              },
+              "cpu_ns": 2007456331,
+              "wall_ns": 2008927527
+            }
+          },
+          "order": [
+            "python",
+            "native"
+          ]
+        },
+        {
+          "measurements": {
+            "native": {
+              "counts": {
+                "encode": 0,
+                "python_encode": 0,
+                "python_restore": 0,
+                "python_window": 0,
+                "restore": 2,
+                "window": 2
+              },
+              "cpu_ns": 2441617807,
+              "wall_ns": 2517749911
+            },
+            "python": {
+              "counts": {
+                "encode": 0,
+                "python_encode": 0,
+                "python_restore": 0,
+                "python_window": 2,
+                "restore": 2,
+                "window": 0
+              },
+              "cpu_ns": 2627268655,
+              "wall_ns": 2826930665
+            }
+          },
+          "order": [
+            "native",
+            "python"
+          ]
+        }
+      ]
+    }
+  },
+  "synthetic": true
+}

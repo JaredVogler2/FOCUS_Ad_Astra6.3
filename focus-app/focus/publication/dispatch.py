@@ -14,6 +14,7 @@ from focus.data.dispatch_store import DispatchCheck, DispatchStore
 from focus.data.incumbent_store import accepted_artifact
 from focus.data.parts import release_floor
 from focus.data.publication_store import accepted_plan, finalization
+from focus.data.snapshot_store import _DispatchReplay
 from focus.data.sql import SqlError
 from focus.eligibility import Eligibility, HoldingIndex, Reason
 from focus.engine.ledger import counted_duty_kinds
@@ -23,7 +24,7 @@ from focus.timebase import as_utc, ceil_minute, to_minute
 from focus.validation.dispatch import validate_dispatch_batch
 from focus.validation.input import ValidationInput
 from focus.validation.publication import publication_capability
-from focus.validation.stored import load_cut, persist_receipt
+from focus.validation.stored import StoredCut, load_cut, persist_receipt
 
 _EXEC = "EXECUTABLE"
 _CONFLICT = "VALIDATION_ID_REUSED_WITH_DIFFERENT_CONTENT"
@@ -511,8 +512,18 @@ def _accepted(services, head):
     return plan, bindings, finalized[1]
 
 
-def _cuts(services, plan, bindings, source):
-    original = load_cut(services, plan.snapshot_id, _EXEC)
+def _cuts(services, plan, bindings, source, replay):
+    def read(sid, *, current=False):
+        if replay is None:
+            return load_cut(services, sid, _EXEC)
+        snapshot = replay.read(services, sid, current=current)
+        return StoredCut(
+            snapshot,
+            ValidationInput.build(snapshot, services.policies.planning, _EXEC),
+            services.repositories.plans.store,
+        )
+
+    original = read(plan.snapshot_id)
     snap = original.snapshot
     if (
         snap.source_manifest_sha != bindings.manifest_sha
@@ -528,7 +539,7 @@ def _cuts(services, plan, bindings, source):
             identity = "SNP-" + strict_loads(evidence.manifest)["snapshot"]["content_sha"]
         except (ValueError, KeyError, TypeError):
             raise SqlError("CURRENT_SOURCE_INVALID") from None
-        cut = load_cut(services, identity, _EXEC)
+        cut = read(identity, current=True)
     if source.run_id != cut.snapshot.source_run_id or source.cutoff_utc != cut.snapshot.cutoff:
         raise SqlError("CURRENT_SOURCE_INVALID")
     return snap, cut
@@ -584,7 +595,7 @@ def _record(services, store, head, source, facts, row):
     return check
 
 
-def _dispatch(services, plan_id, assignments, teams):
+def _dispatch(services, plan_id, assignments, teams, *, replay=None):
     cfg, repos = services.settings, services.repositories
     if cfg.role != "app":
         raise SqlError("APP_ROLE_REQUIRED")
@@ -604,7 +615,7 @@ def _dispatch(services, plan_id, assignments, teams):
     if not source:
         raise SqlError("SOURCE_HEAD_REQUIRED")
     plan, bindings, finalized_at = _accepted(services, head)
-    snap, cut = _cuts(services, plan, bindings, source)
+    snap, cut = _cuts(services, plan, bindings, source, replay)
     at = as_utc(services.clock.now())
     if at < finalized_at:
         raise SqlError("PLAN_NOT_FINALIZED_AT_CHECK")
@@ -627,6 +638,30 @@ def _dispatch(services, plan_id, assignments, teams):
 
     dispatch_proposals(services, facts, head, source)
     return checks
+
+
+def _dispatch_batches(services, plan_id, ids, teams, *, batch_size=50):
+    """One opt-in fixture board invocation. Each batch is a new authorized dispatch."""
+    if type(batch_size) is not int or not 1 <= batch_size <= 50:
+        raise SqlError("INVALID_ASSIGNMENTS")
+    # This path is scoped to the one team represented by the synthetic lead.
+    if type(teams) is not frozenset or len(teams) != 1:
+        raise SqlError("ROLE_MISMATCH")
+    ids = tuple(ids)
+    for key in ids:
+        require_id(key, "ASG")
+    if not ids or len(set(ids)) != len(ids):
+        raise SqlError("INVALID_ASSIGNMENTS")
+    replay = _DispatchReplay(services)
+    try:
+        checks = []
+        for start in range(0, len(ids), batch_size):
+            checks.extend(
+                _dispatch(services, plan_id, ids[start : start + batch_size], teams, replay=replay)
+            )
+        return checks
+    finally:
+        replay.close()
 
 
 def dispatch_check(services, plan_id: str, assignment_id: str) -> DispatchCheck:

@@ -551,7 +551,20 @@ def _worker(params):
     with observe_bulk_inserts() as inserts:
         if params["step"] == "acquire_admit" and not params.get("replay"):
             with snapshot_progress.observe(snapshot_timing.StorageTimer(cfg.runtime_dir)):
-                data = _dispatch(services, params)
+                if params["options"].get("binary_source") is True:
+                    from focus.data.projections import stream_projection_trial
+                    from focus.data.sql import binary_insert_trial, snapshot_insert_trial
+
+                    _require(role == "source" and cfg.mode == "fixture")
+                    with (
+                        binary_insert_trial() as counters,
+                        stream_projection_trial(),
+                        snapshot_insert_trial(lookahead=True),
+                    ):
+                        data = _dispatch(services, params)
+                    data["binary_source"] = counters
+                else:
+                    data = _dispatch(services, params)
         else:
             data = _dispatch(services, params)
     if params.get("interrupt") or params.get("replay"):

@@ -119,3 +119,46 @@ def tokenizer():
 def restore(dictionary, stream, expected):
     trial = _ACTIVE.get()
     return None if trial is None else trial.restore(dictionary, stream, expected)
+
+
+class _ReadWindow:
+    """Choose one decoder for the entire V3 stream. Never switch after a frame."""
+
+    def __init__(self, trial, reference, slots):
+        self.calls = trial.calls
+        factory = getattr(trial.kernel, "DigestWindow", None)
+        self.native = slots == 1 << 22 and callable(factory)
+        try:
+            self.window = factory() if self.native else reference()
+        except (TypeError, RuntimeError, ValueError, OverflowError):
+            raise CodecError("NATIVE_FRAME_ERROR") from None
+        self.calls.setdefault("window", 0)
+        self.calls.setdefault("python_window", 0)
+
+    def unpack(self, data, max_ids):
+        if not self.native:
+            result = self.window.unpack(data, max_ids)
+            self.calls["python_window"] += 1
+            return result
+        try:
+            result = self.window.unpack(data, max_ids)
+        except ValueError:
+            raise CodecError(_INVALID) from None
+        except (AttributeError, TypeError, RuntimeError, OverflowError):
+            raise CodecError("NATIVE_FRAME_ERROR") from None
+        if type(result) is not bytes:
+            raise CodecError(_INVALID)
+        # Every 32-byte digest consumes either a 3-byte reference or a
+        # 33-byte literal. Frame order, uniqueness and hashes are still checked.
+        keys, partial = divmod(len(result), 32)
+        literals, extra = divmod(len(data) - 3 * keys, 30)
+        if partial or extra or not 0 <= literals <= keys <= max_ids:
+            raise CodecError(_INVALID)
+        self.calls["window"] += 1
+        return result
+
+
+def read_window(reference, slots):
+    """Only the explicit synthetic benchmark may dispatch a native V3 reader."""
+    trial = _ACTIVE.get()
+    return reference() if trial is None else _ReadWindow(trial, reference, slots)

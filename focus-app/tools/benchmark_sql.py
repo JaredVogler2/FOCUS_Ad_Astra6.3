@@ -25,13 +25,22 @@ def measure(options):
     samples = []
     completed = []
     workload = options.get("workload", "production")
-    if workload not in ("production", "staggered", "dated", "dated-demo"):
+    if workload not in (
+        "production",
+        "staggered",
+        "dated",
+        "dated-demo",
+        "dated-722",
+        "dated-722-demo",
+    ):
         raise ValueError("BENCHMARK_INVALID")
     release = {}
     kwargs = {}
     if workload != "production":
-        kwargs = {"release": release, "dated": workload in ("dated", "dated-demo")}
-        if workload == "dated-demo":
+        kwargs = {"release": release, "dated": workload != "staggered"}
+        if workload in ("dated-722", "dated-722-demo"):
+            kwargs["cs722"] = True
+        if workload in ("dated-demo", "dated-722-demo"):
             kwargs["demo"] = True
     with (
         TemporaryDirectory(dir=path.parent) as root,
@@ -59,6 +68,8 @@ def measure(options):
             current = sample_config(cfg, sample)
             params = {k: options[k] for k in ("size", "solver", "max_moves", "budget_seconds")}
             params["engine"] = options.get("engine", "python")
+            if options.get("binary_source") is True:
+                params["binary_source"] = True
             if options.get("observe_board") is True:
                 params["observe_board"] = True
             try:

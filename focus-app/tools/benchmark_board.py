@@ -16,7 +16,7 @@ from unittest.mock import patch
 from focus.codec import content_sha256
 from focus.data.dispatch_store import DispatchStore
 from focus.data.goal_history import finalized_goals
-from focus.publication.dispatch import _dispatch
+from focus.publication.dispatch import _dispatch_batches
 from focus.simulation.benchmark_pipeline import BOARD_PERSONA as _PERSONA
 from focus.simulation.benchmark_pipeline import BOARD_TEAM as TEAM
 from focus.validation.dispatch import DISPATCH_CHECKS
@@ -80,11 +80,7 @@ def check_dispatch(services, report, receipts):
         "BOARD_GOAL_MISMATCH",
     )
     ids = sorted(actions)
-    checks = [
-        c
-        for i in range(0, len(ids), 50)
-        for c in _dispatch(services, pid, tuple(ids[i : i + 50]), frozenset({TEAM}))
-    ]
+    checks = _dispatch_batches(services, pid, ids, frozenset({TEAM}))
     store = DispatchStore(plans.store, scope)
     _require(sorted(c.assignment_id for c in checks) == ids, "BOARD_DISPATCH_INCOMPLETE")
     checks.sort(

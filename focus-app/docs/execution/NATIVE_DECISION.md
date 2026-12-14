@@ -38,6 +38,10 @@ The [protocol 3 restore trial](../../evidence/30/restore/README.md) verifies the
 
 The [fleet-scale transport comparison](../../evidence/30/restore/README.md#all-47-fleet-frames) passed all 47 frames. Both dictionary operations required the installed Rust extension. The test compared complete V2 bytes and the V2, V3 and logical hashes. Its 127.938 s includes conversion and repacking. It does not test scheduler dispatch or production access.
 
+## Reading the shared dictionary
+
+A [protocol-3 trial](../../evidence/30/window_next/README.md) adds a separate Rust decoder for shared V3 dictionary entries in the synthetic benchmark. The reference writer, JSON checks, frame hashes and limits stay in Python. A wheel without this optional class uses the Python decoder for the entire document. The two-frame measurement reduced median unpacking CPU time from 2.315 to 1.842 seconds with matching dictionaries and expanded checksums. The [133 targeted checks](../../evidence/30/window_next/README.md#reproduce) include randomized streams, collisions, malformed references, wheel fallback and receipt validation. The gain at full density remains unmeasured.
+
 ## Opt-in benchmark
 
 The [direct dispatch comparison](../../evidence/30/native/dispatch.jsonl) used the actual fixture-only scheduler integration. The fixed-clock demo, template and dense cases produced identical candidate bytes, retained paths, accepted moves and FINAL proofs for both purposes. Across six pairs, 17,503 Rust sweeps returned validated results. Cached empty results and Python cap and crew gates are counted separately.

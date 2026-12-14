@@ -127,9 +127,11 @@ def _engine(engine, config):
 
 def frame_counts_valid(frames):
     basic = {"encode", "restore", "python_encode", "python_restore"}
+    initial = {"json", "python_json"}
+    shared = {"window", "python_window"}
     return (
         type(frames) is dict
-        and frames.keys() in (basic, basic | {"json", "python_json"})
+        and frames.keys() in (basic, basic | initial, basic | shared, basic | initial | shared)
         and all(_integer(n) and n < 2**63 for n in frames.values())
     )
 
@@ -155,7 +157,7 @@ def _dispatch_signature(trial):
             type(counts) is dict and counts.keys() <= keys and all(_integer(n) for n in counts.values())
         )
     return (
-        tuple(bool(frames.get(k)) for k in ("encode", "restore", "json")),
+        tuple(bool(frames.get(k)) for k in ("encode", "restore", "json", "window")),
         tuple(bool(sweeps[k].get("rust")) for k in PURPOSES),
     )
 
@@ -178,7 +180,7 @@ def _acceleration(doc):
         if engine["reason"] == "NATIVE_PROTOCOL_MISMATCH":
             _require(not any(signature[0]))
         return
-    frames, sweeps = (doc["acceleration"][k] for k in ("frames", "sweeps"))
+    sweeps = doc["acceleration"]["sweeps"]
     used = False
     for purpose, counts in sweeps.items():
         _require(type(counts) is dict and all(_integer(n) for n in counts.values()))
@@ -193,7 +195,7 @@ def _acceleration(doc):
         used |= observed
     _require((engine["used"] == "native") == used)
     if engine["reason"] == "NATIVE_PROTOCOL_MISMATCH":
-        _require(not (frames["encode"] or frames["restore"] or frames.get("json")))
+        _require(not any(signature[0]))
 
 
 def _run_details(doc):
@@ -340,7 +342,13 @@ def validate_receipt(receipt: dict) -> None:
         staggered = receipt["suite"] in {"staggered", "dated"} or (
             receipt["suite"] == "pipeline"
             and receipt["fleet"]
-            in {f"staggered_{counts['aircraft']}", f"dated_{counts['aircraft']}", "dated-demo_50"}
+            in {
+                f"staggered_{counts['aircraft']}",
+                f"dated_{counts['aircraft']}",
+                "dated-demo_50",
+                "dated-722_50",
+                "dated-722-demo_50",
+            }
         )
         if receipt["suite"] == "pipeline" and not staggered:
             _require(receipt["fleet"] == f"production_{counts['aircraft']}")
@@ -419,7 +427,7 @@ def _engine_signature(doc):
     frames = doc.get("acceleration", {}).get("frames", {})
     return (
         [(x.get("used"), x.get("protocol")) for x in engines],
-        tuple(bool(frames.get(k)) for k in ("encode", "restore", "json")),
+        tuple(bool(frames.get(k)) for k in ("encode", "restore", "json", "window")),
     )
 
 
@@ -429,6 +437,11 @@ def compare(baseline: dict, run: dict) -> dict:
     validate_receipt(run)
     result = {"status": "ok", "synthetic": True, "differences": []}
     if any(baseline[k] != run[k] for k in ("suite", "fleet", "seed", "config", "fleet_counts")):
+        return {**result, "status": "invalid", "code": "CONFIG_MISMATCH"}
+    if baseline["suite"] == "pipeline" and any(
+        (key in baseline["samples"][0]) != (key in run["samples"][0])
+        for key in ("executable_board", "binary_source")
+    ):
         return {**result, "status": "invalid", "code": "CONFIG_MISMATCH"}
     if _engine_signature(baseline) != _engine_signature(run):
         return {**result, "status": "invalid", "code": "ENGINE_MISMATCH"}
@@ -548,6 +561,10 @@ def _report(doc):
                 "Costs and completion times cover released work only. Future work can change delivery.",
             ]
         )
+        if w.get("cs722_position") == 2:
+            lines.append(
+                "CS722 is position 2. The experiment assumes 80% of potential repairs at positions 2 and 3."
+            )
         if w.get("volume") == "REDUCED_DEMO":
             lines.append(
                 "Reduced-density SQL demonstration with 64 baseline and 40 possible rework jobs "
@@ -564,6 +581,11 @@ def _report(doc):
                 f"- Initial snapshot batches and scalar projection rows used "
                 f"{frames['json']} Rust encodings and {frames['python_json']} Python fallbacks. "
                 "Independent JSON checks used Python."
+            )
+        if "window" in frames:
+            lines.append(
+                f"- Shared V3 dictionary reads used {frames['window']} Rust and "
+                f"{frames['python_window']} Python calls. The writer used Python for sharing."
             )
         lines.append(
             f"- Rust packed {frames['encode']} dictionaries and restored {frames['restore']}. "

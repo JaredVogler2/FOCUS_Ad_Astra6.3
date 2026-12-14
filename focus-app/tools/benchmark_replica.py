@@ -146,12 +146,12 @@ def _certified_empty(fixture, counts):
 
 
 @contextmanager
-def replica(root: Path, size: int, seed: int, *, release=None, dated=False, demo=False):
+def replica(root: Path, size: int, seed: int, *, release=None, dated=False, demo=False, cs722=False):
     """Keep fixture seeding outside the clock. The producer confirms empties on each timed pull."""
     target = _target()
     from focus.data.fullscale_fixture import build_production_fixture
 
-    if demo and (not dated or size != 50):
+    if (demo or cs722) and (not dated or size != 50):
         raise ValueError("BENCHMARK_INVALID")
     if release is None:
         if dated:
@@ -162,17 +162,19 @@ def replica(root: Path, size: int, seed: int, *, release=None, dated=False, demo
         from focus.data.fullscale_fixture import build_staggered_fixture
         from focus.simulation.release_window import verify_source
 
-        if demo:
+        if demo or cs722:
             from focus.data.fullscale_fixture import FleetSpec, build_fleet
 
             fixture = build_fleet(
                 FleetSpec(
                     aircraft=size,
                     seed=seed,
-                    baseline_tasks=64,
-                    rework_tasks=40,
+                    baseline_tasks=64 if demo else 4500,
+                    rework_tasks=40 if demo else 3000,
                     release_lead_days=30,
-                    horizon_days=90,
+                    horizon_days=90 if demo else 120,
+                    cs722_profile=True if cs722 else None,
+                    rework_weights=(1, 1, 4, 4) if cs722 else None,
                     etrac_dates="complete",
                 )
             )
@@ -180,7 +182,7 @@ def replica(root: Path, size: int, seed: int, *, release=None, dated=False, demo
             fixture = build_staggered_fixture(
                 size, seed=seed, etrac_dates="complete" if dated else None
             )
-        release.update(verify_source(fixture, dated=dated, demo=demo))
+        release.update(verify_source(fixture, dated=dated, demo=demo, cs722=cs722))
         expected_rows = release["visible_jobs"]
     cfg = load_settings(
         {"FOCUS_MODE": "fixture", "FOCUS_ROLE": "app", "FOCUS_RUNTIME_DIR": str(root / "runtime")}
@@ -188,6 +190,8 @@ def replica(root: Path, size: int, seed: int, *, release=None, dated=False, demo
     # One-line staggered and dated fixtures can have identical row counts and dates.
     # Bind this opt-in profile to the pipeline identity throughout all three samples.
     profile = "dated-demo" if demo else "dated"
+    if cs722:
+        profile = "dated-722-demo" if demo else "dated-722"
     marker = f":{profile}-{size}-{seed}" if dated else ""
     cfg = replace(cfg, scope_key=f"{cfg.scope_key}{marker}:{uuid4().hex}:0")
     policies = load_policy_set(cfg)

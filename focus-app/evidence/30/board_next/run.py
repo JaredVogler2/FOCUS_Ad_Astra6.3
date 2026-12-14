@@ -15,7 +15,10 @@ from focus.simulation.benchmark_receipts import write_receipt
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--dated-demo", choices=["true"], required=True)
+    profile = parser.add_mutually_exclusive_group(required=True)
+    profile.add_argument("--dated-demo", choices=["true"])
+    profile.add_argument("--cs722", choices=["reduced", "full"])
+    parser.add_argument("--binary-source", action="store_true")
     parser.add_argument("--engine", choices=["native", "python"], default="native")
     parser.add_argument("--out", type=Path, required=True)
     parser.set_defaults(
@@ -30,6 +33,8 @@ def main():
         observe_board=True,
     )
     args = parser.parse_args()
+    if args.cs722:
+        args.workload = "dated-722-demo" if args.cs722 == "reduced" else "dated-722"
     args.out.mkdir(parents=True, exist_ok=True)
     args.progress = Progress(args.out / "progress.json")
     target = args.out / (args.engine + ".json")

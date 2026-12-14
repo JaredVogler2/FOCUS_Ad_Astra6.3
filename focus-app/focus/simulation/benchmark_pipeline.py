@@ -55,6 +55,7 @@ def _measure(args, size, policy):
         "engine": args.engine,
         "progress": str(args.progress.path),
         "policy": policy,
+        **({"binary_source": True} if getattr(args, "binary_source", False) else {}),
         **({"observe_board": True} if getattr(args, "observe_board", False) else {}),
         **{
             k: getattr(args, k)
@@ -225,10 +226,13 @@ def run_pipeline(args, size):
         "runtime_limit_seconds_per_sample": args.runtime_limit,
     }
     result = _measure(args, size, policy)
-    if args.workload in ("staggered", "dated", "dated-demo"):
+    if args.workload in ("staggered", "dated", "dated-demo", "dated-722", "dated-722-demo"):
         base["release_window"] = result["release_window"]
     samples = result["samples"]
     _sample_ids(samples)
+    _require(
+        all(("binary_source" in sample) == getattr(args, "binary_source", False) for sample in samples)
+    )
     if args.engine == "native" and any(
         calls.get("rust") for calls in samples[0]["acceleration"]["sweeps"].values()
     ):
@@ -554,6 +558,28 @@ def _check_plan(sample, purpose, cfg):
     )
 
 
+def _check_binary_source(sample):
+    """Every reported source batch must have a matching verified wire acknowledgement."""
+    from focus.data.snapshot_store import _SQL_CHUNK_BYTES
+
+    counts = sample["binary_source"]
+    inserts = sample["table_inserts"]["acquire_admit"]
+    size = sample["snapshot_storage"]["uploaded_bytes"]
+    sent = size if size > _SQL_CHUNK_BYTES else 0
+    _require(
+        counts
+        == {
+            "blocks": (sent + _SQL_CHUNK_BYTES - 1) // _SQL_CHUNK_BYTES,
+            "upload_bytes": sent,
+            "inserts": sum(r["batches"] for r in inserts),
+            "rows": sum(r["rows"] for r in inserts),
+            "batch_bytes": sum(r["json_bytes"] for r in inserts),
+        }
+        and all(_integer(x) for x in counts.values())
+        and counts["inserts"] > 0
+    )
+
+
 def _check_inserts(sample):
     counts = sample["fleet_counts"]
     by_step = {}
@@ -700,6 +726,9 @@ def validate_pipeline(doc):
     """Reconcile stored SQL artifacts, timer boundaries, retries and aggregate results."""
     samples = doc["samples"]
     _sample_ids(samples)
+    if any("binary_source" in s for s in samples):
+        for sample in samples:
+            _check_binary_source(sample)
     if any(
         "executable_board" in s or {"board_dispatch", "board_display"} & s["timings"].keys()
         for s in samples
@@ -735,8 +764,11 @@ def validate_pipeline(doc):
     # Pipeline identifiers include the scope. A caller cannot turn a historical
     # staggered run into a dated trial just by replacing the release window.
     size = doc["fleet_counts"]["aircraft"]
-    demo = doc["fleet"] == "dated-demo_50"
+    demo = doc["fleet"] in ("dated-demo_50", "dated-722-demo_50")
+    cs722 = doc["fleet"] in ("dated-722_50", "dated-722-demo_50")
     profile = "dated-demo" if demo else "dated"
+    if cs722:
+        profile = "dated-722-demo" if demo else "dated-722"
     dated = doc["fleet"] == f"{profile}_{size}"
     decisions = {}
     for sample in samples:
@@ -791,7 +823,7 @@ def validate_pipeline(doc):
                 digest = plan["decision_digest"]
                 _require(decisions.setdefault(purpose, digest) == digest)
         if demo:
-            _require(source["datasets"]["etracs_active"]["rows"] == 485)
+            _require(source["datasets"]["etracs_active"]["rows"] == (405 if cs722 else 485))
         if dated:
             _check_dated(sample, samples[0]["receipts"]["acquire_admit"]["datasets"]["etracs_active"])
     for name, expected in (_headline(samples[0]) | _aggregate(samples)).items():
@@ -846,6 +878,13 @@ def pipeline_report(doc):
         lines.append(
             f"| {name} | {sample['window']['minutes_used']} | {display['elapsed_seconds']} "
             f"| {display['within_target']} | {display['display_by_shift_start']} |"
+        )
+    if "binary_source" in doc["samples"][0]:
+        lines.extend(
+            [
+                "",
+                "The source experiment used checked binary JSON, one batch of lookahead for dense scalar rows and ordered manifest verification during eligible writes. Other roles used the ordinary transport.",
+            ]
         )
     if "executable_board" in doc["samples"][0]:
         lines.extend(

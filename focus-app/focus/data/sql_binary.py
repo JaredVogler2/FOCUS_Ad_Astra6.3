@@ -21,15 +21,16 @@ _PROOF = "DATALENGTH(@data),HASHBYTES('SHA2_256',@data),@@TRANCOUNT,XACT_STATE()
 @contextmanager
 def binary_insert_trial():
     """Only for isolated SQL experiments with private, fresh transactional connections."""
-    token = _active.set(True)
+    counts = {"inserts": 0, "rows": 0, "batch_bytes": 0, "blocks": 0, "upload_bytes": 0}
+    token = _active.set(counts)
     try:
-        yield
+        yield counts
     finally:
         _active.reset(token)
 
 
 def enabled():
-    return _active.get()
+    return bool(_active.get())
 
 
 def _execute(cursor, text):
@@ -110,6 +111,10 @@ def _rpc(cursor, proc_name, data, common_id, size):
 
 def send(cursor, common_id, data, size, compressed):
     _rpc(cursor, _BATCH[compressed], data, common_id, size)
+    if counts := _active.get():
+        counts["inserts"] += 1
+        counts["rows"] += size
+        counts["batch_bytes"] += len(data)
 
 
 @contextmanager
@@ -124,6 +129,9 @@ def appender(cursor):
 
     def append(block):
         _rpc(cursor, _APPEND, block, None, 1)
+        if counts := _active.get():
+            counts["blocks"] += 1
+            counts["upload_bytes"] += len(block)
 
     yield append
     _execute(cursor, "DROP PROCEDURE " + _APPEND)
