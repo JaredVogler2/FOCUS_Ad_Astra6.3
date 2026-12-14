@@ -1,0 +1,454 @@
+{
+  "commit": "34efed7033dbee6df33b3079f5eaf31493593de2",
+  "cuts": [
+    {
+      "audit": {
+        "manifest": "7c9aca442b9066db6f848430ba99194aa45c3cab179d7811afc499bd46eebd21",
+        "rows": 78956,
+        "tables_checked": 35,
+        "verify_ns": 3096060450
+      },
+      "cut": "2026-10-26T09:40:00+00:00",
+      "day": 1,
+      "fleet": {
+        "aircraft": 1,
+        "all_jobs": 4688,
+        "edges": 22004,
+        "open_jobs": 4688,
+        "people": 102,
+        "phases": 10248,
+        "virtual_people": 90
+      },
+      "head_version": 1,
+      "instrumented_worker_ns": 34728694169,
+      "intentional_stop": {
+        "acquire_admit": "completed",
+        "project_executable": "blocked",
+        "project_forecast": "blocked",
+        "retention": "failed",
+        "schedule_executable": "failed",
+        "schedule_forecast": "failed",
+        "sign_accept_executable": "blocked",
+        "sign_accept_forecast": "blocked",
+        "stage_readback_executable": "blocked",
+        "stage_readback_forecast": "blocked",
+        "validate_executable": "blocked",
+        "validate_forecast": "blocked"
+      },
+      "peak_mib": 421,
+      "replay_inserts": 0,
+      "snapshot": "SNP-0ef9aab5bd6c6ddbab6616cf128f7731aeca934a675cc6b562aba1afeb5b0530",
+      "study": {
+        "focus.SnapshotEdge": {
+          "bytes": 3124568,
+          "index_ns": 753241068,
+          "index_sha": "bbd28932436c912f52c1dadf7f7f809275bda2640467c3b1422469418fe2d83f",
+          "rows": 22004,
+          "sha256": "d77ec2f5509fde1f5d06e07de51bf4df14917dc4a96584ed5777e16018012d46",
+          "table": "focus.SnapshotEdge"
+        },
+        "focus.SnapshotJobRequirement": {
+          "bytes": 665696,
+          "index_ns": 77305001,
+          "index_sha": "bcc945802b1ab6929fdc3b0885f0e3e5050f511c7e0ce9000e86a57285c6dd3e",
+          "rows": 4688,
+          "sha256": "f28380f61aff06ed557f6bcf9dc86ee8c997d71d78e602396523f3f3df52d236",
+          "table": "focus.SnapshotJobRequirement"
+        },
+        "focus.SnapshotPhase": {
+          "bytes": 1455216,
+          "index_ns": 293302604,
+          "index_sha": "2ba8d164c204c6ca60cc80f274faa412f96f1fea90139f7a6f693f7101d2d814",
+          "rows": 10248,
+          "sha256": "bfdb459dbd4172f8236aa76ec77b9b5a4b4cfac377cc75ccd1aabec9e7f16cf8",
+          "table": "focus.SnapshotPhase"
+        },
+        "focus.SnapshotReworkLink": {
+          "bytes": 26696,
+          "index_ns": 4228869,
+          "index_sha": "d9278ba285d5d2ed1a1d850a2bcb05c245b844df5277a6c61386edf2c9984973",
+          "rows": 188,
+          "sha256": "9134913e8516c00c746909da2b92a16380dbcac0b23cb0694c70c6f2008571a4",
+          "table": "focus.SnapshotReworkLink"
+        },
+        "focus.SnapshotRoleDemand": {
+          "bytes": 800640,
+          "index_ns": 98249389,
+          "index_sha": "29ad5b7e4ea03335045f5871275348e750d85b63fd4e5c5784d15cf710a9400b",
+          "rows": 5560,
+          "sha256": "f60fe0163ecca15008c2a61816048b7a4c3aadbfb93c8a498d7469c01407007b",
+          "table": "focus.SnapshotRoleDemand"
+        }
+      }
+    },
+    {
+      "audit": {
+        "manifest": "42850eb9c4ad67a234e8d5f89d79f794384ecb2698edd12e7b85a3abd5bc2a29",
+        "rows": 80260,
+        "tables_checked": 35,
+        "verify_ns": 4686796004
+      },
+      "cut": "2026-10-27T09:40:00+00:00",
+      "day": 2,
+      "fleet": {
+        "aircraft": 1,
+        "all_jobs": 4876,
+        "edges": 22387,
+        "open_jobs": 4875,
+        "people": 102,
+        "phases": 10623,
+        "virtual_people": 90
+      },
+      "head_version": 2,
+      "instrumented_worker_ns": 65227964814,
+      "intentional_stop": {
+        "acquire_admit": "completed",
+        "project_executable": "blocked",
+        "project_forecast": "blocked",
+        "retention": "failed",
+        "schedule_executable": "failed",
+        "schedule_forecast": "failed",
+        "sign_accept_executable": "blocked",
+        "sign_accept_forecast": "blocked",
+        "stage_readback_executable": "blocked",
+        "stage_readback_forecast": "blocked",
+        "validate_executable": "blocked",
+        "validate_forecast": "blocked"
+      },
+      "peak_mib": 428,
+      "replay_inserts": 0,
+      "snapshot": "SNP-5df782698fdf9508bc409a5f4618a9a64b3033b172bc608ff08464b96c2e207c",
+      "study": {
+        "focus.SnapshotEdge": [
+          {
+            "delta": null,
+            "mode": "direct",
+            "rollback_ns": 906084197,
+            "rows": 22387,
+            "sent": 22387,
+            "sha256": "5bf13ca9fb90d2c1a17081d345a4903c7e4759d41d12b68445c67dc84006fdb1",
+            "transferred_bytes": 18710199,
+            "verify_ns": 1112442181,
+            "wall_ns": 2637100495
+          },
+          {
+            "delta": {
+              "added": 384,
+              "changed": 16444,
+              "copied": 5559,
+              "removed": 1
+            },
+            "mode": "reuse",
+            "rollback_ns": 655253413,
+            "rows": 22387,
+            "sent": 16828,
+            "sha256": "5bf13ca9fb90d2c1a17081d345a4903c7e4759d41d12b68445c67dc84006fdb1",
+            "transferred_bytes": 17614818,
+            "verify_ns": 798375813,
+            "wall_ns": 3335906888
+          },
+          {
+            "delta": {
+              "added": 384,
+              "changed": 16444,
+              "copied": 5559,
+              "removed": 1
+            },
+            "mode": "reuse",
+            "rollback_ns": 868315375,
+            "rows": 22387,
+            "sent": 16828,
+            "sha256": "5bf13ca9fb90d2c1a17081d345a4903c7e4759d41d12b68445c67dc84006fdb1",
+            "transferred_bytes": 17614818,
+            "verify_ns": 845228937,
+            "wall_ns": 3298834354
+          },
+          {
+            "delta": null,
+            "mode": "direct",
+            "rollback_ns": 649346564,
+            "rows": 22387,
+            "sent": 22387,
+            "sha256": "5bf13ca9fb90d2c1a17081d345a4903c7e4759d41d12b68445c67dc84006fdb1",
+            "transferred_bytes": 18710199,
+            "verify_ns": 1042682469,
+            "wall_ns": 2253640527
+          }
+        ],
+        "focus.SnapshotJobRequirement": [
+          {
+            "delta": null,
+            "mode": "direct",
+            "rollback_ns": 67918383,
+            "rows": 4876,
+            "sent": 4876,
+            "sha256": "df5cb1237b60e6a5511e5cd62757672bcfd3a0f5a612d3bb659657646f2651f5",
+            "transferred_bytes": 1265517,
+            "verify_ns": 135144504,
+            "wall_ns": 333551838
+          },
+          {
+            "delta": {
+              "added": 188,
+              "changed": 0,
+              "copied": 4688,
+              "removed": 0
+            },
+            "mode": "reuse",
+            "rollback_ns": 45799411,
+            "rows": 4876,
+            "sent": 188,
+            "sha256": "df5cb1237b60e6a5511e5cd62757672bcfd3a0f5a612d3bb659657646f2651f5",
+            "transferred_bytes": 49205,
+            "verify_ns": 133743638,
+            "wall_ns": 305694702
+          },
+          {
+            "delta": {
+              "added": 188,
+              "changed": 0,
+              "copied": 4688,
+              "removed": 0
+            },
+            "mode": "reuse",
+            "rollback_ns": 44149084,
+            "rows": 4876,
+            "sent": 188,
+            "sha256": "df5cb1237b60e6a5511e5cd62757672bcfd3a0f5a612d3bb659657646f2651f5",
+            "transferred_bytes": 49205,
+            "verify_ns": 137380289,
+            "wall_ns": 324929183
+          },
+          {
+            "delta": null,
+            "mode": "direct",
+            "rollback_ns": 51357550,
+            "rows": 4876,
+            "sent": 4876,
+            "sha256": "df5cb1237b60e6a5511e5cd62757672bcfd3a0f5a612d3bb659657646f2651f5",
+            "transferred_bytes": 1265517,
+            "verify_ns": 145387346,
+            "wall_ns": 397589775
+          }
+        ],
+        "focus.SnapshotPhase": [
+          {
+            "delta": null,
+            "mode": "direct",
+            "rollback_ns": 441337729,
+            "rows": 10623,
+            "sent": 10623,
+            "sha256": "9e4edc529a48e21c7255659d4c1b6a3e6a721da49916375cff7983016a492b00",
+            "transferred_bytes": 5141014,
+            "verify_ns": 646693776,
+            "wall_ns": 2110815483
+          },
+          {
+            "delta": {
+              "added": 376,
+              "changed": 79,
+              "copied": 10168,
+              "removed": 1
+            },
+            "mode": "reuse",
+            "rollback_ns": 275776387,
+            "rows": 10623,
+            "sent": 455,
+            "sha256": "9e4edc529a48e21c7255659d4c1b6a3e6a721da49916375cff7983016a492b00",
+            "transferred_bytes": 137539,
+            "verify_ns": 608659431,
+            "wall_ns": 1338979325
+          },
+          {
+            "delta": {
+              "added": 376,
+              "changed": 79,
+              "copied": 10168,
+              "removed": 1
+            },
+            "mode": "reuse",
+            "rollback_ns": 261086880,
+            "rows": 10623,
+            "sent": 455,
+            "sha256": "9e4edc529a48e21c7255659d4c1b6a3e6a721da49916375cff7983016a492b00",
+            "transferred_bytes": 137539,
+            "verify_ns": 591577555,
+            "wall_ns": 1260421865
+          },
+          {
+            "delta": null,
+            "mode": "direct",
+            "rollback_ns": 295862969,
+            "rows": 10623,
+            "sent": 10623,
+            "sha256": "9e4edc529a48e21c7255659d4c1b6a3e6a721da49916375cff7983016a492b00",
+            "transferred_bytes": 5141014,
+            "verify_ns": 826204672,
+            "wall_ns": 1170543599
+          }
+        ],
+        "focus.SnapshotReworkLink": [
+          {
+            "delta": null,
+            "mode": "direct",
+            "rollback_ns": 4487394,
+            "rows": 376,
+            "sent": 376,
+            "sha256": "b4a661a5393a145cb3b2e73e0e1b563cbbee5f14db305d9f5ded4202f423bb28",
+            "transferred_bytes": 99265,
+            "verify_ns": 12291774,
+            "wall_ns": 37432051
+          },
+          {
+            "delta": {
+              "added": 188,
+              "changed": 0,
+              "copied": 188,
+              "removed": 0
+            },
+            "mode": "reuse",
+            "rollback_ns": 3424571,
+            "rows": 376,
+            "sent": 188,
+            "sha256": "b4a661a5393a145cb3b2e73e0e1b563cbbee5f14db305d9f5ded4202f423bb28",
+            "transferred_bytes": 49633,
+            "verify_ns": 12428253,
+            "wall_ns": 35436219
+          },
+          {
+            "delta": {
+              "added": 188,
+              "changed": 0,
+              "copied": 188,
+              "removed": 0
+            },
+            "mode": "reuse",
+            "rollback_ns": 2712270,
+            "rows": 376,
+            "sent": 188,
+            "sha256": "b4a661a5393a145cb3b2e73e0e1b563cbbee5f14db305d9f5ded4202f423bb28",
+            "transferred_bytes": 49633,
+            "verify_ns": 14593654,
+            "wall_ns": 41572059
+          },
+          {
+            "delta": null,
+            "mode": "direct",
+            "rollback_ns": 3494432,
+            "rows": 376,
+            "sent": 376,
+            "sha256": "b4a661a5393a145cb3b2e73e0e1b563cbbee5f14db305d9f5ded4202f423bb28",
+            "transferred_bytes": 99265,
+            "verify_ns": 16704706,
+            "wall_ns": 27882640
+          }
+        ],
+        "focus.SnapshotRoleDemand": [
+          {
+            "delta": null,
+            "mode": "direct",
+            "rollback_ns": 202370436,
+            "rows": 5747,
+            "sent": 5747,
+            "sha256": "cc5b7684e0bb8f0e671fcf1dd591f49f7b4c7e6f4e54502c2f190573be547a0d",
+            "transferred_bytes": 1731756,
+            "verify_ns": 147242489,
+            "wall_ns": 930093034
+          },
+          {
+            "delta": {
+              "added": 188,
+              "changed": 0,
+              "copied": 5559,
+              "removed": 1
+            },
+            "mode": "reuse",
+            "rollback_ns": 116856995,
+            "rows": 5747,
+            "sent": 188,
+            "sha256": "cc5b7684e0bb8f0e671fcf1dd591f49f7b4c7e6f4e54502c2f190573be547a0d",
+            "transferred_bytes": 57417,
+            "verify_ns": 148904610,
+            "wall_ns": 719026700
+          },
+          {
+            "delta": {
+              "added": 188,
+              "changed": 0,
+              "copied": 5559,
+              "removed": 1
+            },
+            "mode": "reuse",
+            "rollback_ns": 104535579,
+            "rows": 5747,
+            "sent": 188,
+            "sha256": "cc5b7684e0bb8f0e671fcf1dd591f49f7b4c7e6f4e54502c2f190573be547a0d",
+            "transferred_bytes": 57417,
+            "verify_ns": 221125444,
+            "wall_ns": 715506795
+          },
+          {
+            "delta": null,
+            "mode": "direct",
+            "rollback_ns": 110359170,
+            "rows": 5747,
+            "sent": 5747,
+            "sha256": "cc5b7684e0bb8f0e671fcf1dd591f49f7b4c7e6f4e54502c2f190573be547a0d",
+            "transferred_bytes": 1731756,
+            "verify_ns": 145850936,
+            "wall_ns": 487833266
+          }
+        ]
+      }
+    }
+  ],
+  "dirty": true,
+  "hardware": {
+    "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "packages": {
+      "Flask": "3.1.3",
+      "Jinja2": "3.1.6",
+      "MarkupSafe": "3.0.4",
+      "PyYAML": "6.0.4",
+      "Pygments": "2.21.0",
+      "Werkzeug": "3.1.9",
+      "blinker": "1.9.0",
+      "click": "8.5.1",
+      "greenlet": "3.5.6",
+      "hypothesis": "6.173.2",
+      "iniconfig": "2.3.1",
+      "itsdangerous": "2.2.0",
+      "ortools": null,
+      "packaging": "26.4",
+      "playwright": "1.66.0",
+      "pluggy": "1.7.0",
+      "pycryptodome": "4.7.0",
+      "pymssql": "2.4.7",
+      "pytest": "9.2.0",
+      "ruff": "0.17.7",
+      "sortedcontainers": "2.4.0",
+      "teradatasql": "20.0.0.76",
+      "tzdata": "2026.6",
+      "waitress": "3.0.2"
+    },
+    "packages_sha": "1a7fcbf8ea90d24dbe90bd4aaa1ce4d9aff8ecc7a57d066c1dcd0c117f9bf15d",
+    "python": "3.12.14",
+    "ram_bytes": 17179869184,
+    "ram_gb": 16,
+    "vcpu": 4
+  },
+  "retained_first": {
+    "manifest": "7c9aca442b9066db6f848430ba99194aa45c3cab179d7811afc499bd46eebd21",
+    "rows": 78956,
+    "tables_checked": 35,
+    "verify_ns": 5037069166
+  },
+  "source_sha": "779b97e6d66714fe44e0cac58323e7ae99dc1a82f664b978df09db4472e30982",
+  "study_sha256": {
+    "compare.py": "db28d8e4c495e036c3b5fe75ab2ebb30a42dd6fd95e43149231dd06714919d4c",
+    "refresh.py": "0551616a7bc9ab6700af6e110039250429e192d172dfe735ab009cba56af43f4",
+    "run.sh": "533338c50f767eab2be6f4a4bad33ef50bbf2d91624f01db17f2789b27731008",
+    "transfer.py": "d7c0dd95421aab28be68205bd204b1a54ceb9ccc6deea845a632fa89c8ce0e13"
+  }
+}

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 from decimal import Decimal
 from fractions import Fraction
 from math import ceil
@@ -40,7 +40,26 @@ class EvidenceRef(Record):
     source_run_id: str
 
     def __post_init__(self) -> None:
-        Record.__post_init__(self)
+        # The admission readers normally supply exact scalars and an already
+        # normalized UTC clock. Check this fixed layout directly in that case.
+        # Subclasses, local clocks and type mismatches still need Record's
+        # full schema, normalization and error ordering.
+        if not (
+            type(self) is EvidenceRef
+            and type(self.dataset_id) is str
+            and type(self.ordinal) is int
+            and (self.revision is None or type(self.revision) is str or type(self.revision) is int)
+            and type(self.query_sha) is str
+            and type(self.schema_sha) is str
+            and type(self.content_sha) is str
+            and (
+                self.source_clock is None
+                or (type(self.source_clock) is datetime and self.source_clock.tzinfo is UTC)
+            )
+            and (self.source_timezone is None or type(self.source_timezone) is str)
+            and type(self.source_run_id) is str
+        ):
+            Record.__post_init__(self)
         require_id(self.dataset_id, "DS")
         require_id(self.source_run_id, "RUN")
         require_hashes(self.query_sha, self.schema_sha, self.content_sha)

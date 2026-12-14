@@ -1,0 +1,190 @@
+{
+  "aircraft": 1,
+  "base": "34efed7033dbee6df33b3079f5eaf31493593de2",
+  "baseline_tasks": 4500,
+  "cs722": true,
+  "dated": true,
+  "facts": {
+    "conversions": {},
+    "counts": {
+      "ADMITTED": 4575
+    },
+    "edges": 21564,
+    "gaps": {
+      "ASSUMED_PLANNING_TERM": 1,
+      "ATTENDANCE_FEED_EMPTY": 1,
+      "MODEL_RATE_ESTIMATE": 1,
+      "PART_CONDITIONAL": 700,
+      "PART_NOT_RECEIVED": 700,
+      "PREDECESSOR_CONDITIONAL": 14382,
+      "PREDECESSOR_NOT_EXECUTABLE": 14382
+    },
+    "ordered_reasons_gaps_sha": "dd84338b21141788dba3088e5e7397428bb3f1b5b506bd39de673cf422331c10",
+    "phases": 9999,
+    "snapshot": "SNP-bf226f979c3b974de0f482c9f8de1a1de1fc5f36e50a99f40d2932680ec2144a",
+    "snapshot_bytes": 6009471,
+    "wire_sha": "bf226f979c3b974de0f482c9f8de1a1de1fc5f36e50a99f40d2932680ec2144a"
+  },
+  "hardware": {
+    "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "packages": {
+      "Flask": "3.1.3",
+      "Jinja2": "3.1.6",
+      "MarkupSafe": "3.0.4",
+      "PyYAML": "6.0.4",
+      "Pygments": "2.21.0",
+      "Werkzeug": "3.1.9",
+      "blinker": "1.9.0",
+      "click": "8.5.1",
+      "greenlet": "3.5.6",
+      "hypothesis": "6.173.2",
+      "iniconfig": "2.3.1",
+      "itsdangerous": "2.2.0",
+      "ortools": null,
+      "packaging": "26.4",
+      "playwright": "1.66.0",
+      "pluggy": "1.7.0",
+      "pycryptodome": "4.7.0",
+      "pymssql": "2.4.7",
+      "pytest": "9.2.0",
+      "ruff": "0.17.7",
+      "sortedcontainers": "2.4.0",
+      "teradatasql": "20.0.0.76",
+      "tzdata": "2026.6",
+      "waitress": "3.0.2"
+    },
+    "packages_sha": "1a7fcbf8ea90d24dbe90bd4aaa1ce4d9aff8ecc7a57d066c1dcd0c117f9bf15d",
+    "python": "3.12.14",
+    "ram_bytes": 17179869184,
+    "vcpu": 1
+  },
+  "limit_bytes": 943718400,
+  "medians": {
+    "control": {
+      "cpu_ns": 2679942221.0,
+      "refs_cpu_ns": 248884890.0,
+      "refs_wall_ns": 257006855.0,
+      "wall_ns": 2711362871.0
+    },
+    "trial": {
+      "cpu_ns": 2615696828.5,
+      "refs_cpu_ns": 136399709.5,
+      "refs_wall_ns": 136591817.5,
+      "wall_ns": 2648724468.0
+    }
+  },
+  "pairs": 6,
+  "peak_rss_kib": 437192,
+  "potential_rework": 3000,
+  "pythonhashseed": 42,
+  "rework_weights": [
+    1,
+    1,
+    4,
+    4
+  ],
+  "samples": {
+    "control": [
+      {
+        "cpu_ns": 2724467549,
+        "refs_cpu_ns": 236983553,
+        "refs_wall_ns": 237476238,
+        "wall_ns": 2757115471
+      },
+      {
+        "cpu_ns": 2535246237,
+        "refs_cpu_ns": 263403218,
+        "refs_wall_ns": 263525124,
+        "wall_ns": 2576342033
+      },
+      {
+        "cpu_ns": 2635416893,
+        "refs_cpu_ns": 250449420,
+        "refs_wall_ns": 250488586,
+        "wall_ns": 2665610271
+      },
+      {
+        "cpu_ns": 2785232442,
+        "refs_cpu_ns": 239117187,
+        "refs_wall_ns": 239135499,
+        "wall_ns": 3192000337
+      },
+      {
+        "cpu_ns": 2617270777,
+        "refs_cpu_ns": 359921740,
+        "refs_wall_ns": 360095830,
+        "wall_ns": 2657721889
+      },
+      {
+        "cpu_ns": 3593197575,
+        "refs_cpu_ns": 247320360,
+        "refs_wall_ns": 295545827,
+        "wall_ns": 3636055101
+      }
+    ],
+    "trial": [
+      {
+        "cpu_ns": 2460619611,
+        "refs_cpu_ns": 129755031,
+        "refs_wall_ns": 129760569,
+        "wall_ns": 2487926299
+      },
+      {
+        "cpu_ns": 2484076660,
+        "refs_cpu_ns": 141289718,
+        "refs_wall_ns": 141293325,
+        "wall_ns": 2511065957
+      },
+      {
+        "cpu_ns": 2847197767,
+        "refs_cpu_ns": 214349311,
+        "refs_wall_ns": 214523943,
+        "wall_ns": 2893473993
+      },
+      {
+        "cpu_ns": 2856895516,
+        "refs_cpu_ns": 133562903,
+        "refs_wall_ns": 133691957,
+        "wall_ns": 2906800636
+      },
+      {
+        "cpu_ns": 2726421285,
+        "refs_cpu_ns": 129437294,
+        "refs_wall_ns": 129440175,
+        "wall_ns": 2767455754
+      },
+      {
+        "cpu_ns": 2504972372,
+        "refs_cpu_ns": 139236516,
+        "refs_wall_ns": 139491678,
+        "wall_ns": 2529993182
+      }
+    ]
+  },
+  "seed": 2601027,
+  "source_sha": {
+    "control": "627c9f6f52ebe9883e8755213732dc4ef65cdfa4a674e8854316cfdc8daf17c2",
+    "driver": "4bc6a08b5c25a70f212e1ca05d00980c6592e6210924c371cfc51dbe005a412f",
+    "trial": "e72157f85ba31004814a38e1a84d9bbbef82a96df77d206901d674f4b18ee63a"
+  },
+  "synthetic": true,
+  "trial_wins": {
+    "cpu_ns": 3,
+    "refs_cpu_ns": 6,
+    "refs_wall_ns": 6,
+    "wall_ns": 4
+  },
+  "warmup_counts": {
+    "control": {
+      "convert": 79818,
+      "evidence": 32927,
+      "utc": 32585
+    },
+    "trial": {
+      "convert": 1400,
+      "evidence": 32927,
+      "utc": 32585
+    }
+  }
+}

@@ -6837,6 +6837,10 @@
         "evidence/30/admission_next/README.md",
         "evidence/30/admission_next/compare.py",
         "evidence/30/admission_next/results.json",
+        "evidence/30/admit_next/README.md",
+        "evidence/30/admit_next/compare.py",
+        "evidence/30/admit_next/results.json",
+        "evidence/30/admit_next/test_receipt.py",
         "evidence/30/artifact/README.md",
         "evidence/30/artifact/forecast.json",
         "evidence/30/artifact/profile.py",
@@ -7044,12 +7048,14 @@
         "evidence/30/pnet_reuse/volume.json",
         "evidence/30/pnet_reuse/volume.py",
         "evidence/30/points_next/BACKFILL.md",
+        "evidence/30/points_next/CREDIT.md",
         "evidence/30/points_next/DECISION.md",
         "evidence/30/points_next/IMPACT.md",
         "evidence/30/points_next/JOINT.md",
         "evidence/30/points_next/LOAN.md",
         "evidence/30/points_next/PERIOD.md",
         "evidence/30/points_next/README.md",
+        "evidence/30/points_next/RECURRING.md",
         "evidence/30/points_next/RESCUE.md",
         "evidence/30/points_next/SLACK.md",
         "evidence/30/points_next/SLOTS.md",
@@ -7057,7 +7063,10 @@
         "evidence/30/points_next/backfill.py",
         "evidence/30/points_next/browser.py",
         "evidence/30/points_next/check_crew.py",
+        "evidence/30/points_next/check_period.py",
         "evidence/30/points_next/compare.py",
+        "evidence/30/points_next/credit.json",
+        "evidence/30/points_next/credit.py",
         "evidence/30/points_next/crew-1280.png",
         "evidence/30/points_next/crew-375.png",
         "evidence/30/points_next/crew-browser.json",
@@ -7077,9 +7086,16 @@
         "evidence/30/points_next/loan.py",
         "evidence/30/points_next/oracle.py",
         "evidence/30/points_next/paired.json",
+        "evidence/30/points_next/period-1280.png",
+        "evidence/30/points_next/period-375.png",
+        "evidence/30/points_next/period-browser.json",
+        "evidence/30/points_next/period.html",
         "evidence/30/points_next/period.json",
         "evidence/30/points_next/period_study.py",
+        "evidence/30/points_next/period_view.py",
         "evidence/30/points_next/preview.py",
+        "evidence/30/points_next/recurring.json",
+        "evidence/30/points_next/recurring.py",
         "evidence/30/points_next/rescue.json",
         "evidence/30/points_next/rescue.py",
         "evidence/30/points_next/sensitivity.json",
@@ -7090,6 +7106,7 @@
         "evidence/30/points_next/slots.py",
         "evidence/30/points_next/team_slots.py",
         "evidence/30/points_next/test_backfill.py",
+        "evidence/30/points_next/test_credit.py",
         "evidence/30/points_next/test_decision.py",
         "evidence/30/points_next/test_impact.py",
         "evidence/30/points_next/test_joint_guards.py",
@@ -7097,6 +7114,7 @@
         "evidence/30/points_next/test_loan.py",
         "evidence/30/points_next/test_oracle.py",
         "evidence/30/points_next/test_period.py",
+        "evidence/30/points_next/test_recurring.py",
         "evidence/30/points_next/test_replay.py",
         "evidence/30/points_next/test_rescue.py",
         "evidence/30/points_next/test_sensitivity.py",
@@ -7145,6 +7163,14 @@
         "evidence/30/reuse/README.md",
         "evidence/30/reuse/compare.py",
         "evidence/30/reuse/results.json",
+        "evidence/30/reuse_sql/README.md",
+        "evidence/30/reuse_sql/compare.py",
+        "evidence/30/reuse_sql/receipt.json",
+        "evidence/30/reuse_sql/refresh.py",
+        "evidence/30/reuse_sql/run.sh",
+        "evidence/30/reuse_sql/test_refresh.py",
+        "evidence/30/reuse_sql/test_transfer.py",
+        "evidence/30/reuse_sql/transfer.py",
         "evidence/30/rows/README.md",
         "evidence/30/rows/compare.py",
         "evidence/30/rows/duplicates-after.json",
@@ -7186,6 +7212,10 @@
         "evidence/30/solve_next/README.md",
         "evidence/30/solve_next/compare.py",
         "evidence/30/solve_next/results.json",
+        "evidence/30/solver_next/README.md",
+        "evidence/30/solver_next/compare.py",
+        "evidence/30/solver_next/results.json",
+        "evidence/30/solver_next/test_solver_receipt.py",
         "evidence/30/staggered/1/native.json",
         "evidence/30/staggered/1/native.md",
         "evidence/30/staggered/1/python.json",
@@ -7270,6 +7300,7 @@
         "focus/codec.py",
         "focus/config.py",
         "focus/contracts/planning.py",
+        "focus/contracts/runs.py",
         "focus/data/acquisition.py",
         "focus/data/capture_journal.py",
         "focus/data/datasets.py",
@@ -7456,6 +7487,7 @@
         "tests/ui/test_early_team_board.py",
         "tests/ui/test_management_views.py",
         "tests/ui/test_simulation.py",
+        "tests/unit/test_admission_evidence.py",
         "tests/unit/test_admission_readback.py",
         "tests/unit/test_admission_reuse.py",
         "tests/unit/test_benchmark_observer.py",
@@ -7490,6 +7522,7 @@
         "tests/unit/test_forward_admission.py",
         "tests/unit/test_free_geometry.py",
         "tests/unit/test_fullscale_fixture.py",
+        "tests/unit/test_horizon_qualification.py",
         "tests/unit/test_hydration_pooling.py",
         "tests/unit/test_identity_time_memo.py",
         "tests/unit/test_immediate_ledger.py",
@@ -7560,6 +7593,7 @@
         "tools/scoring_lab/metrics.py",
         "tools/scoring_lab/period.py",
         "tools/scoring_lab/points.py",
+        "tools/scoring_lab/precedence_credit.py",
         "tools/scoring_lab/preregistration.yaml",
         "tools/scoring_lab/recognition.py",
         "tools/scoring_lab/report.py",
@@ -8688,6 +8722,41 @@
           "observed": "1,200 histories with 715,738 unequal-cost pairs. 11,323 averaging reversals, zero exact pooled reversals or ties. Rounding hid 53 differences.",
           "evidence": "evidence/30/points_next/PERIOD.md",
           "pass": true
+        },
+        {
+          "case": "A-87 repeated delivery forecast",
+          "expected": "Keep feasible same-aircraft dependencies and price each delivery once across two shifts.",
+          "observed": "57 histories, 36 certified QA matchings, 15 inadmissible histories excluded. 1,533 strict comparisons preserved, 174 reversals from double counting.",
+          "evidence": "evidence/30/points_next/RECURRING.md",
+          "pass": true
+        },
+        {
+          "case": "A-87 prerequisite contribution",
+          "expected": "Reconcile each explanation to one period score with no impossible schedule.",
+          "observed": "57 histories, two explanations, direct permutation checks. All 798 Chromium samples reconciled across seven widths. Ten-job limit tested.",
+          "evidence": "evidence/30/points_next/CREDIT.md",
+          "pass": true
+        },
+        {
+          "case": "Two-cut SQL parity",
+          "expected": "Advance the source head with the earlier version unchanged and verify direct and copy trials.",
+          "observed": "4,688 then 4,876 jobs. Both versions and replay verified, including 20 rollback checks. Copy transferred 33.5% fewer JSON bytes but took 9.5% longer.",
+          "evidence": "evidence/30/reuse_sql/README.md",
+          "pass": true
+        },
+        {
+          "case": "Qualification reuse",
+          "expected": "Keep all plans and proofs for the 30-team 5,794-job comparison.",
+          "observed": "3.034 to 2.150 s median forecast placement CPU. No differences in either purpose or independent checks.",
+          "evidence": "evidence/30/solver_next/README.md",
+          "pass": true
+        },
+        {
+          "case": "Admission reference validation",
+          "expected": "Match exact typed references, errors and snapshot bytes.",
+          "observed": "6,009,471 snapshot bytes identical across 14 admissions. Reference CPU down 45.2%, inconclusive full admission.",
+          "evidence": "evidence/30/admit_next/README.md",
+          "pass": true
         }
       ],
       "commands": [
@@ -9690,6 +9759,46 @@
         {
           "cmd": "python -m ruff check . and explicit evidence checks, formatting, import boundaries, three policy verifications and web preflight",
           "exit": 0
+        },
+        {
+          "cmd": "bash evidence/30/reuse_sql/run.sh /tmp/acq45/one (initial experiment, still pending first request, CONTENDED)",
+          "exit": 1
+        },
+        {
+          "cmd": "bash evidence/30/reuse_sql/run.sh /tmp/acq45/two (terminal downstream stops, both source cuts and replays verified)",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.30.admit_next.compare and paired measurements per admit_next/README.md, focused 297 tests",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.30.solver_next.compare with 34efed7 control per solver_next/README.md, 265 focused checks",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.30.points_next.recurring and credit, both repeated and byte compared. python -m pytest -q evidence/30/points_next (85 passed)",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.30.points_next.check_period /tmp/acq45 (Chromium blocked in sandbox)",
+          "exit": 1
+        },
+        {
+          "cmd": "python -m evidence.30.points_next.check_period /tmp/acq45 (offline Chromium outside sandbox)",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q -p no:cacheprovider tests/integration/test_pipeline_ci.py tests/unit/test_{admission_evidence,horizon_qualification}.py with focus-app-ci evidence paths and dashboard risk test (347 passed)",
+          "exit": 0
+        },
+        {
+          "cmd": "PYTHONHASHSEED=42 bash tools/verify_native.sh (195 passed and six exact paired solves)",
+          "exit": 0
+        },
+        {
+          "cmd": "Ruff, explicit evidence lint, formatting, import boundaries, three policies and web preflight",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -9707,6 +9816,8 @@
         "evidence/30/REPORT.md",
         "evidence/30/admission/",
         "evidence/30/admission_next/README.md",
+        "evidence/30/admit_next/README.md",
+        "evidence/30/admit_next/results.json",
         "evidence/30/artifact/",
         "evidence/30/binary_next/paired.json",
         "evidence/30/bind_next/README.md",
@@ -9784,16 +9895,19 @@
         "evidence/30/pnet_export/",
         "evidence/30/pnet_reuse/",
         "evidence/30/points_next/BACKFILL.md",
+        "evidence/30/points_next/CREDIT.md",
         "evidence/30/points_next/DECISION.md",
         "evidence/30/points_next/IMPACT.md",
         "evidence/30/points_next/JOINT.md",
         "evidence/30/points_next/LOAN.md",
         "evidence/30/points_next/PERIOD.md",
         "evidence/30/points_next/README.md",
+        "evidence/30/points_next/RECURRING.md",
         "evidence/30/points_next/RESCUE.md",
         "evidence/30/points_next/SLACK.md",
         "evidence/30/points_next/SLOTS.md",
         "evidence/30/points_next/backfill.json",
+        "evidence/30/points_next/credit.json",
         "evidence/30/points_next/crew-browser.json",
         "evidence/30/points_next/crew.html",
         "evidence/30/points_next/decision.json",
@@ -9805,7 +9919,10 @@
         "evidence/30/points_next/joint.json",
         "evidence/30/points_next/loan.json",
         "evidence/30/points_next/paired.json",
+        "evidence/30/points_next/period-browser.json",
+        "evidence/30/points_next/period.html",
         "evidence/30/points_next/period.json",
+        "evidence/30/points_next/recurring.json",
         "evidence/30/points_next/rescue.json",
         "evidence/30/points_next/sensitivity.json",
         "evidence/30/points_next/slack.json",
@@ -9831,6 +9948,8 @@
         "evidence/30/restore/",
         "evidence/30/restore/fleet.json",
         "evidence/30/reuse/",
+        "evidence/30/reuse_sql/README.md",
+        "evidence/30/reuse_sql/receipt.json",
         "evidence/30/rows/",
         "evidence/30/saturated/",
         "evidence/30/scoring_lab/README.md",
@@ -9843,6 +9962,8 @@
         "evidence/30/snapshot50/",
         "evidence/30/snapshot50/typed30paths.json",
         "evidence/30/solve_next/README.md",
+        "evidence/30/solver_next/README.md",
+        "evidence/30/solver_next/results.json",
         "evidence/30/sql-1.json",
         "evidence/30/staggered/",
         "evidence/30/staggered/50/",
@@ -9874,8 +9995,8 @@
         "tests/unit/test_benchmark_observer.py"
       ],
       "remaining_gaps": [
-        "The 204,675-job CS722 source completed in 1,140.253 s only with an extended diagnostic lease. Four full-density attempts missed 900 s. Reduce preparation and repeated SQL writes, reconcile incremental cuts, and prove signed publication, recovery and authorized views at full volume under the ordinary lease.",
-        "Retain commitments, keep unknown part dates explicit and test missed-start recovery. Validate scoring against supervisor judgments and the share of MUST work. Shared labor, changing prices and repeated forecasts for the same delivery need certified joint comparisons before operational use.",
+        "The 204,675-job CS722 source took 1,140.253 s with an extended diagnostic lease. Four full-density attempts missed 900 s. The two-cut SQL trial was input only on one aircraft and copy was slower. Test overlap, reconciliation and recovery under the ordinary lease through signed publication and both authorized views.",
+        "Validate the joint score against supervisor judgments, MUST work, shared crews, mixed progress, changed costs and reviewed external delays. Repeated deliveries and prerequisite credit were tested on small fully priced menus. A full-scale attribution, approved scoring policy and operational comparison evidence remain open.",
         "Exercise incoming commitments, tool availability, roster contingencies and mixed progress at full volume across multiple shifts. Verify separate lifetime stress, recovery and performance history.",
         "Complete dense trials, search and calibration studies, native kernel decisions and parity, full simulator and scoring experiments.",
         "Physical building and position ownership, remaining specialist work queues and historical scale need independent trials.",

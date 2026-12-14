@@ -93,6 +93,11 @@ class _Trial:
             return None
         intervals = cache.intervals if cache else ctx.eligibility.bundle_intervals
         members = []
+        # Later seats cannot add starts once a simultaneous, activation-safe
+        # subset covers every minute up to the qualification end bound. This
+        # only shortens the wire input. Crew selection still ranks everyone.
+        full = full_active = 0
+        stop = min(last + 1, window[1] - phase.elapsed_minutes + 1)
         for person in people:
             held = intervals(person, role.bundle, window)
             if held:
@@ -101,7 +106,13 @@ class _Trial:
                     if cache
                     else tuple(free(ledger, person, shift, phase, first, last + 1))
                 )
-                members.append((person in active, ranges, held))
+                activated = person in active
+                members.append((activated, ranges, held))
+                if ranges and ranges[0][0] <= first < stop <= ranges[0][1] and held == (window,):
+                    full += 1
+                    full_active += activated
+                    if full >= role.count and full_active + room >= role.count:
+                        break
         bounds = first, last, phase.elapsed_minutes, role.count, room
         try:
             answer = self._sweep(bounds, shift.regular_windows, tuple(members))

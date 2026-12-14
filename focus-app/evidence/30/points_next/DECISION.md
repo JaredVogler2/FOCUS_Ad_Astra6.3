@@ -38,6 +38,8 @@ Normally H_remaining_plan is 100. For an approved external blocker that only rem
 
 For a still-feasible choice, relief can only raise E and leave the denominator unchanged or lower it. That protects the score. Recomputing the intervals after relief instead lowered 58 of 2,202 comparisons in the small experiments. Keeping them fixed eliminated all 58. A one-decimal display reserves 0 and 100 for exact endpoints. Rounding may still hide small differences. The scheduler compares exact amounts.
 
+[Follow the same aircraft across two shifts](RECURRING.md) and [share credit between a prerequisite and its successor](CREDIT.md). This extends the explanation to histories in which some job combinations are infeasible.
+
 ## Explain each job's contribution
 
 Using the fixed comparison, add completed jobs in every possible order. Average the increase in the one score when each job joins the set. These are Shapley values. They sum exactly to the team score, including effects shared by multiple jobs. For AB, A contributes **43.9** and B **28.5**, totaling 72.4. The preview distributes rounding remainders to reconcile the displayed tenths. This allocation describes the completed set. A supervisor cannot preprint those values on a dispatch list.

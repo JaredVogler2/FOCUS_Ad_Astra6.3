@@ -1,0 +1,24 @@
+{
+  "checks_per_width": [
+    114,
+    114,
+    114,
+    114,
+    114,
+    114,
+    114
+  ],
+  "chromium": "156.0.8078.79",
+  "errors": [],
+  "html_sha256": "35e3af56bfac1ec22a3b47dcd545d6e497fd59b42153e3a40daebedd5381874f",
+  "offline": true,
+  "widths": [
+    320,
+    375,
+    430,
+    768,
+    960,
+    1280,
+    1600
+  ]
+}

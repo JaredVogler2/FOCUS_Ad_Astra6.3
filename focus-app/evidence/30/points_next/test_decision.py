@@ -106,13 +106,13 @@ def test_flat_cost_exactly_recovers_existing_base_and_scale_invariance():
 )
 def test_withhold_on_unproved_comparisons(update, reason):
     costs = {frozenset(): 10, frozenset("A"): 0, frozenset("B"): 2}
-    args = dict(
-        plan=frozenset("A"),
-        minutes={"A": 1, "B": 1},
-        feasible=set(costs),
-        costs=costs,
-        certified=True,
-        cleared=True,
-    )
+    args = {
+        "plan": frozenset("A"),
+        "minutes": {"A": 1, "B": 1},
+        "feasible": set(costs),
+        "costs": costs,
+        "certified": True,
+        "cleared": True,
+    }
     with pytest.raises(Withheld, match=reason):
         Comparison(**(args | update))

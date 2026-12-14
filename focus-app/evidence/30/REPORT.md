@@ -6,6 +6,9 @@ Read the [scale report](../../docs/execution/SCALE_REPORT.md) for the gap to 900
 
 ## Latest checks
 
+* [Same aircraft across shifts](points_next/RECURRING.md) gave 1,533 strict comparisons with no cost reversal for the joint score. [Explore both job explanations](points_next/CREDIT.md) in 57 possible histories.
+* [Consecutive SQL cuts](reuse_sql/README.md) advanced the source head and read back both snapshots. Direct writes were faster across five tables. The [source reference](admit_next/README.md) and [crew qualification](solver_next/README.md) studies include paired checks.
+
 * [Complete CS722 source](storage_sql/CAPACITY.md) committed and verified all 204,675 released jobs with a longer test lease and 8.32 GiB or more sampled free space. Source worker time was 1,140.253 s. Scheduling and publication remain outside this diagnostic.
 
 * [Shared mechanic](points_next/LOAN.md) and [disjoint period](points_next/PERIOD.md) studies evaluated one joint score. Averaging the two independent results reversed 11,323 unequal-cost pairs. The [offline viewer](points_next/crew.html) covers 189 crew assignments.

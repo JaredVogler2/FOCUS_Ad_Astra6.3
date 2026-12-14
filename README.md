@@ -182,6 +182,9 @@ The comparisons below use matching inputs within each row. Wall time measures el
 
 | Change | Synthetic comparison | Before → after | Correctness check |
 | --- | --- | ---: | --- |
+| [Reuse verified qualification intervals](focus-app/evidence/30/solver_next/README.md) | 5,794 jobs on 50 aircraft, median CPU for forecast placement | 3.034 → 2.150 s | Same crew, ledger, plans, economic outcomes and independent checks |
+| [Validate exact source-reference types](focus-app/evidence/30/admit_next/README.md) | 32,927 references, median CPU | 248.885 → 136.400 ms | All snapshot bytes matched. Overall admission improvement was inconclusive |
+| [Copy unchanged SQL rows](focus-app/evidence/30/reuse_sql/README.md) | Five tables on day two, mean combined write time | 5.193 → 5.688 s | Slower with 33.5% less JSON. Both days passed 35-table readback |
 | [Bind a source ID once per batch](focus-app/evidence/30/recovery_next/README.md) | 118,132 readiness gaps, calculated vs repeated ID | 29,409,894 → 21,022,522 JSON bytes | 24 batches, no repeat write after a failed snapshot transaction |
 | [Book the first qualified crew once](focus-app/evidence/30/immediate_next/README.md) | Forecast placement, 50 aircraft with 1,454 jobs, median CPU | 576.914 → 537.109 ms | Same order, assignments and duties on two reduced workloads |
 | [Scan Python cycles less frequently](focus-app/evidence/30/collection_next/README.md) | Forecast through validation and cleanup, 11,588 jobs, median CPU | 36.907 → 27.117 s | Research workers only. All 50 conditional finishes and proofs matched |
@@ -223,6 +226,8 @@ Local capture and readback took **39.7% less elapsed time**. The 375,000-job sna
 The [storage design](focus-app/docs/execution/PERFORMANCE.md#graph-references-in-the-published-plan) preserves full values and rejects invalid lengths. It saves space by storing repeated values once and checking references against the immutable snapshot. Truncating job identifiers could make distinct orders indistinguishable.
 
 ### Performance reporting and the dashboard
+
+[Try two shifts on one fleet](focus-app/evidence/30/points_next/period.html) or [see the walkthrough](focus-app/evidence/30/points_next/CREDIT.md). Across 57 synthetic work histories, adding repeated forecasts double-counted penalties in 45 histories. The [joint score](focus-app/evidence/30/points_next/RECURRING.md) priced each delivery once and preserved all 1,533 strict cost comparisons. Prerequisite and successor shares sum to their contribution within that one result. The scheduler sets priorities. Job credit is retrospective.
 
 [Two teams sharing inspectors](focus-app/evidence/30/points_next/JOINT.md) had 30 feasible combinations of six ready jobs. Adding the teams' separate loss estimates overstated cost in 12 and understated it in eight. Price the work once across all aircraft. Allocate the resulting points to jobs only for explanation. In one case a team's allocated share rose while the forecast worsened by $1,509.11. Its own reviewed score correctly fell. The [offline example](focus-app/evidence/30/points_next/joint.html) shows both views.
 

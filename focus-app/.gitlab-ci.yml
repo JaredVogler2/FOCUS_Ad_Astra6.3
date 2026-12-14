@@ -44,7 +44,7 @@ unit_integration:
   extends: .verification
   script:
     - python -m pytest -q -p no:cacheprovider tests --ignore=tests/ui --ignore=tests/sql
-    - python -m pytest -q -p no:cacheprovider evidence/30/horizon evidence/30/delta_next evidence/30/transport_next evidence/30/points_next evidence/30/recovery_next evidence/30/collection_next evidence/30/index_next evidence/30/storage_sql evidence/30/cut_next evidence/30/slot_next docs/execution/dashboard/test_risk_data.py
+    - python -m pytest -q -p no:cacheprovider evidence/30/horizon evidence/30/delta_next evidence/30/transport_next evidence/30/points_next evidence/30/recovery_next evidence/30/collection_next evidence/30/index_next evidence/30/storage_sql evidence/30/cut_next evidence/30/slot_next evidence/30/reuse_sql evidence/30/admit_next evidence/30/solver_next docs/execution/dashboard/test_risk_data.py
     - python docs/execution/dashboard/trial_data.py
     - python -m pytest -q -p no:cacheprovider docs/execution/dashboard/ranges/test_lab.py
     - python docs/execution/dashboard/fleet_data.py --check

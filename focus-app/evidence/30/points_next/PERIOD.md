@@ -31,6 +31,8 @@ The experiment combines 40 [single-team choices](SLOTS.md) and 30 [two-team choi
 
 There were another 3,662 equal-cost pairs. Within those pairs no execution preference reversed. Directly expanding all 1,200 menus gave identical exact points, intervals and cost differences for every history. The lack of reversals follows from the score's construction. The experiment checks arithmetic and incentives. It cannot determine whether the assumed prices or future workloads are realistic.
 
+[When the same aircraft return](RECURRING.md), a separate joint reconstruction is possible for the bounded two-shift fixture. It prices each delivery once. The independent group calculation continues to reject overlapping delivery IDs.
+
 ## Repeat exposure, memory and policy
 
 Do not add today's and tomorrow's estimated delay for the same delivery. The second forecast can include the same delay. Even when the ranking inside each window survives repricing, the period ranking can reverse. For example, increasing the price of missing the first window from one unit to three reverses its priority against a second miss costing two. The period calculation requires explicit confirmation that assumptions remain unchanged. Withhold the economic comparison until a joint reconstruction can account for shared obligations and capacity once. A period with missing evidence also stays ungraded. This prototype handles only fully certified, independent windows with non-neutral obligations.

@@ -6,6 +6,12 @@ FOCUS has scheduled every released job on a 50-aircraft cut with complete part e
 
 [Explore the studies](https://focus-ad-astra.vercel.app/#risk) · [Technical README](../../../README.md#technical-optimization-and-performance) · [Evidence and reproduction](../../evidence/30/REPORT.md) · [Planning rules](GOALS.md)
 
+## Latest controlled comparisons
+
+* [Qualification coverage and Rust start searches](../../evidence/30/solver_next/README.md) reduced median forecast placement CPU from 3.034 to 2.150 s for 5,794 jobs on 50 aircraft. The single executable solve took 19.832 s versus 19.727 s originally. The forecast took 27.107 s versus 46.733 s. All decisions matched. A full-density timing cannot be inferred.
+* [Two source cuts](../../evidence/30/reuse_sql/README.md) demonstrate version advancement, no-op replay, retained readback and a slower copy alternative. The largest issue remains 16,444 changed edge values out of 22,004 older rows. Check the cost of preparing and validating evidence separately from storage. [Faster reference construction](../../evidence/30/admit_next/README.md) saved 45.2% of median CPU in that operation, with mixed results across full admission.
+* [Two shifts sharing a delivery ledger](../../evidence/30/points_next/RECURRING.md) kept 50 aircraft in each downstream comparison with a same-line prerequisite. [Point allocation](../../evidence/30/points_next/CREDIT.md) is an offline explanation of a small verified outcome and adds no pre-shift work.
+
 ## What must be ready
 
 One planning cycle starts 20 minutes before each shift. Track three milestones on a common clock.

@@ -210,7 +210,7 @@ class _SlotReuse:
     still probes the live ledger, including cross-shift occupancy and travel.
     """
 
-    def __init__(self, eligibility, ledger, coverage=None):
+    def __init__(self, eligibility, ledger, coverage=None, shifts=None):
         self.eligibility, self.ledger = eligibility, ledger
         # Only qualification pieces may outlive this decoder. They depend on
         # the cut's holding index, never on proposed or committed duty.
@@ -223,6 +223,13 @@ class _SlotReuse:
         self._applicable = {}
         self._saturated = {}
         self._indexed_seats = 0
+        self._coverage = {}
+        self._horizon = None
+        if shifts:
+            self._horizon = (
+                min(s.start for s in shifts.values()),
+                max(s.ot_windows[-1][1] if s.ot_windows else s.end for s in shifts.values()),
+            )
 
     @staticmethod
     def _remember(table, key, value):
@@ -233,6 +240,31 @@ class _SlotReuse:
     def intervals(self, person, bundle, window):
         # The interval authority reads only census and ordered AND/OR groups.
         # Final crew checks still use the complete, evidence-bearing bundle.
+        # Intersecting one maximal qualification piece with the shift gives
+        # the exact subinterval. Empty coverage stays empty. If there are
+        # multiple alternatives, use the original shift query to preserve
+        # overlapping, touching and interrupted holdings independently.
+        horizon = self._horizon
+        if (
+            horizon is not None
+            and type(window[0]) is int
+            and type(window[1]) is int
+            and horizon[0] <= window[0] < window[1] <= horizon[1]
+        ):
+            key = person, bundle.census, bundle.groups
+            if key not in self._coverage:
+                pieces = self.eligibility.bundle_intervals(person, bundle, horizon)
+                self._remember(self._coverage, key, pieces if len(pieces) <= 1 else None)
+            pieces = self._coverage[key]
+            if pieces is not None:
+                if not pieces:
+                    return ()
+                a, b = pieces[0]
+                if a <= window[0] and window[1] <= b:
+                    return (window,)
+                if a >= window[1] or window[0] >= b:
+                    return ()
+                return ((max(a, window[0]), min(b, window[1])),)
         key = person, bundle.census, bundle.groups, window
         result = self._intervals.get(key)
         if result is None:
@@ -573,7 +605,7 @@ class SlotSearch:
         self.ctx, self.result, self.exhaustive = ctx, result, exhaustive
         self.ledger = result.ledger
         self._cache = (
-            _SlotReuse(ctx.eligibility, self.ledger, ctx._qualified)
+            _SlotReuse(ctx.eligibility, self.ledger, ctx._qualified, getattr(ctx, "shifts", None))
             if _REUSE_LIMIT and not exhaustive
             else None
         )

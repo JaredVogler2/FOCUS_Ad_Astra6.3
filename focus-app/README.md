@@ -8,6 +8,10 @@ FOCUS is being built to plan all open aircraft work across shared resources befo
 
 [Full 50-aircraft SQL acquisition](evidence/30/storage_sql/CAPACITY.md) committed and checked all 204,675 released jobs in the CS722 scenario. The worker took 1,140.253 s. A separate replay changed no records. The longer lease was limited to this diagnostic. There was no schedule or display in this run.
 
+[Two shifts, one score](evidence/30/points_next/CREDIT.md) explains how to count a forecast delay once and share credit for interdependent jobs. Try the [offline comparison](evidence/30/points_next/period.html). The recorded demonstration policy remains unchanged.
+
+[The 30-team placement test](evidence/30/solver_next/README.md) reduced median placement CPU by 29.1% on a reduced 50-aircraft cut. [Two consecutive SQL pulls](evidence/30/reuse_sql/README.md) reconciled a new completion and 188 new repairs. Copying unchanged rows was slower overall. [Evidence checks](evidence/30/admit_next/README.md) measured the cost of validating source references.
+
 [Check shift readiness](https://focus-ad-astra.vercel.app/#readiness) for two reduced 50-aircraft [SQL trials](evidence/30/board_next/README.md). With CS722 at position 2, one lead saw the checked team board after 131–150 seconds and a manager saw both plans after 197–217 seconds. The forecast placed all 2,897 jobs. Interrupted publication and replay preserved the frozen shift goals. This profile contains about 1.4% of the orders in the full-density CS722 cut.
 
 [Staggered job release](evidence/30/staggered/README.md) models jobs appearing ahead of each aircraft’s station load. The source determines what exists at the cut. The [GitLab guide](docs/execution/GITLAB_DATA_PIPELINE.md#released-jobs-at-each-pre-shift-cut) describes how to handle early, late and new work. Aircraft Detail shows released jobs by station at the accepted plan cutoff. A future load limits the earliest start. The first 50-aircraft synthetic cut includes 214,697 jobs, with 141,750 awaiting station load. New work can change projected finish dates and delivery costs.
