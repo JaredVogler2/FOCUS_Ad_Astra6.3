@@ -624,6 +624,7 @@ class SlotSearch:
             exact_crew=exact,
             window=(shift.start, shift.ot_windows[-1][1] if shift.ot_windows else shift.end),
             _reuse=self._cache,
+            _booking_only=True,
         )
         if choice is None:
             return None, reason

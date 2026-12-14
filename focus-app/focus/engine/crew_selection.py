@@ -13,7 +13,7 @@ from focus.contracts.services import Segments
 from focus.eligibility import RoleSlot, match_crew, match_max_nodes
 from focus.engine.duty_types import Booking, LedgerError
 from focus.engine.ledger import validated_segments
-from focus.policy import Policy
+from focus.policy import Policy, PolicyError
 
 if TYPE_CHECKING:
     from focus.engine.ledger import DutyLedger
@@ -81,6 +81,28 @@ def _match_roles(ctx, demands, ordered, start, end, trial):
     return None
 
 
+def _first_crew(candidates, count, key, active, room, policy):
+    """First combination under the selector's stable active-first ordering."""
+    if room < 0 or len(candidates) < count:
+        return ()
+    try:
+        if policy.int("crew.search_bound_combinations") < 1:
+            return ()
+    except PolicyError:
+        # The full selector reads this policy only if enough people are free.
+        return ()
+    if room < count:
+        preferred = [p for p in candidates if p in active]
+        if len(preferred) + room < count:
+            return ()
+        if len(preferred) < count:
+            return tuple(sorted(candidates, key=lambda p: (p not in active, key(p)))[:count])
+        candidates = preferred
+    if count == 1:
+        return (candidates[0] if len(candidates) == 1 else min(candidates, key=key),)
+    return tuple(sorted(candidates, key=key)[:count])
+
+
 def choose_crew(
     ctx: EngineContext,
     ledger: DutyLedger,
@@ -99,11 +121,13 @@ def choose_crew(
     tools: tuple[str, ...] = (),
     window: tuple[int, int] | None = None,
     _reuse: _SlotReuse | None = None,
+    _booking_only: bool = False,
 ) -> tuple[CrewChoice | None, str]:
     """Try an incumbent exactly or enumerate full crews within the policy limit.
 
     All probes are read-only. A caller may commit the returned booking, including
     tools and any transfers, as part of its placement transaction.
+    Slot search can opt out of the preference report for a first-crew success.
     """
     if type(count) is not int or count <= 0:
         return None, "CREW_DEMAND_UNAVAILABLE: no sourced positive crew demand (never clamped to 1)"
@@ -207,8 +231,27 @@ def choose_crew(
         and pool_id in ledger.pool_caps
     )
     conflict = ledger.conflict_at if reuse is not None else ledger.person_conflict
+    active = None
+    prefilter = _booking_only and reuse is not None and simple_work and kind in ledger.counted_kinds
+    if prefilter:
+        # For one homogeneous demand, rank a superset of free people before
+        # deriving any walks. A successful whole-crew plan proves
+        # every selected person would pass their individual probe. Removing
+        # failures farther down the list cannot change the first combination.
+        qualified = [p for p in qualified if not conflict(p, shift_id, pool_id, segments)]
+        active = ledger.active(pool_id)
+        room = ledger.pool_caps[pool_id] - len(active)
+        crew = _first_crew(qualified, count, key, active, room, ctx.policy)
+        if crew and ledger.cap_problem(pool_id, crew, kind, active) is None:
+            try:
+                first = plan(crew)
+            except LedgerError:
+                # Preserve the full free count, bound and precise failure.
+                pass
+            else:
+                return CrewChoice(first.crew, first, considered, qualified_count, ()), "SELECTED"
     for person in qualified:
-        if conflict(person, shift_id, pool_id, segments):
+        if not prefilter and conflict(person, shift_id, pool_id, segments):
             continue
         if simple_work and ledger.fits_without_transfer(person, shift_id, line, segments):
             # As for ACTIVATION_CAP below, the full crew still needs the
@@ -237,7 +280,8 @@ def choose_crew(
         free.append(person)
     if len(free) < count:
         return None, f"CREW_UNAVAILABLE: {len(free)} of {count} free"
-    active = ledger.active(pool_id)
+    if active is None:
+        active = ledger.active(pool_id)
     if pool_id not in ledger.pool_caps:
         return None, f"POOL_UNKNOWN: no activation cap for {pool_id}"
     room = ledger.pool_caps[pool_id] - len(active)
