@@ -11,7 +11,7 @@ from focus.codec import canonical_bytes, strict_loads
 
 archive = import_module("evidence.30.board_next.audit")
 HERE = Path(__file__).resolve().parent
-PROFILES = ("control", "cs722")
+PROFILES = ("control", "cs722", "resident")
 
 
 @pytest.fixture(scope="module", params=PROFILES)
@@ -101,7 +101,7 @@ def test_profile_specific_board_totals(receipt):
             }
             assert (s["frozen"]["goals"], s["frozen"]["units"]) == (92, 1074)
     else:
-        assert doc["commit"].startswith("e355352")
+        assert doc["commit"].startswith("183644d" if profile == "resident" else "e355352")
         assert doc["release_window"]["cs722_position"] == 2
         assert doc["release_window"]["assumed_rework_weights"] == [1, 1, 4, 4]
         for s in doc["samples"]:
@@ -189,3 +189,23 @@ def test_cs722_reference_requires_forecast_decisions_and_line_exposure():
     forecast["criticality"]["lines"][0]["cost_per_day_usd"]["num"] += 1
     with pytest.raises(ValueError, match="forecast daily cost exposure"):
         archive._cs722(doc)
+
+
+def test_app_session_rebuilds_once_with_the_same_checked_decisions():
+    from focus.simulation.benchmark_receipts import compare
+
+    original, trial = archive.audit("cs722"), archive.audit("resident")
+    assert compare(original, trial)["code"] == "CONFIG_MISMATCH"
+    for old, new in zip(original["samples"], trial["samples"], strict=True):
+        assert "app_reuse" not in old
+        assert new["app_reuse"] == {
+            "schedule_executable": {"rebuilt": 1, "schedule": 0, "dispatch": 0},
+            "board_dispatch": {"rebuilt": 1, "schedule": 0, "dispatch": 1},
+            "schedule_forecast": {"rebuilt": 1, "schedule": 1, "dispatch": 1},
+        }
+        for key in ("schedule_executable", "schedule_forecast"):
+            for field in ("assignments", "duties", "decision_digest", "dispositions", "objective"):
+                assert new["receipts"][key][field] == old["receipts"][key][field]
+        assert new["executable_board"]["counts"] == old["executable_board"]["counts"]
+        assert new["executable_board"]["reasons"] == old["executable_board"]["reasons"]
+        assert new["frozen"]["units"] == old["frozen"]["units"]

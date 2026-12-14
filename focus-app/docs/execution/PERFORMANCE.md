@@ -12,11 +12,17 @@ Driver calls used 210.637 s within 257.932 s of reporting inserts. Time inside t
 
 [SQL Server measurements](../../evidence/30/transport_next/README.md) now cover the same five tables with typed readback and rollback. Checking the second manifest as ordered values reach SQL, preparing one batch ahead and using adaptive gzip reduced the combined median from 9.579 to 8.594 s. These experimental paths are opt-in. A late digest failure rolled back all 20,112 rows already written. The [crew comparison](../../evidence/30/crew_next/README.md) reduced duty recomputations without changing candidate or validation results. The cost of a failed fast attempt can outweigh the gain in a saturated pool.
 
+The separate [CS722 cut at full volume](../../evidence/30/board_next/README.md#full-cs722-deadline) exhausted the deadline in reporting inserts with 204,675 jobs. Available disk reached zero. The [single indexed insert trial](../../evidence/30/set_insert/README.md) found only a 0.24% median change in a controlled smaller comparison. Retain direct batches.
+
+[Reusing exact UTC timestamp text](../../evidence/30/times_next/README.md) reduced median CPU for independent validator hashes by 10.4% for the executable and 19.6% for forecast on 800 jobs. [Checking discarded entries in Rust](../../evidence/30/fragment_next/README.md) reduced wall time for generic validation of one 47-block synthetic document by 53.2%. These measure different work and cannot be added.
+
 ### Reusing verified input for adjacent app steps
 
 A protected app worker can [schedule and validate together](../../ops/schedules.md) with `--through-validation`. It reconstructs the cut from independent source evidence for scheduling. On the next lease it rechecks scope, the compressed payload hash, snapshot header, source seal, policy and the entire journal against the manifest. Only then may it reuse that immutable cut once. Each validation still computes its own checks on the committed candidate. The next purpose, a retry in a different worker and the stager require their own reads.
 
 The [integration tests](../../tests/integration/test_paired_replay.py) count one rebuild per pair, reject changed evidence and exercise contention. The [SQL cursor checks](../../tests/integration/test_scoped_sql_payload.py) reject a changed payload even if it decompresses to the same content. Revision 3 of the pipeline benchmark splits process time at the validation lease attempt. Its validation peak is cumulative within the process. Do not add the two peak memory values together.
+
+A separate [fixture-only app process](../../evidence/30/board_next/README.md#three-reduced-cycles-with-a-resident-app-process) reused the reconstructed input for the authorized dispatch review and the forecast after the executable pair. It rechecks all datasets, scope, SQL permissions and compressed bytes. All cold, recovery and repeat decisions matched the earlier reduced profile with 2,897 jobs. A new process starts on each cut. No runtime policy changed.
 
 ## Actual releases and lifetime volume
 

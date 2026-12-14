@@ -6815,6 +6815,9 @@
         "docs/execution/dashboard/hosted-browser.json",
         "docs/execution/dashboard/hosted.py",
         "docs/execution/dashboard/index.html",
+        "docs/execution/dashboard/points-live.json",
+        "docs/execution/dashboard/points.png",
+        "docs/execution/dashboard/readiness-live.json",
         "docs/execution/dashboard/readiness.png",
         "docs/execution/dashboard/risk.png",
         "docs/execution/dashboard/test_dated_data.py",
@@ -6851,10 +6854,15 @@
         "evidence/30/board_next/audit.py",
         "evidence/30/board_next/control/native.json",
         "evidence/30/board_next/control/native.md",
+        "evidence/30/board_next/cs722-full/native.failure.json",
+        "evidence/30/board_next/cs722-full/native.failure.md",
         "evidence/30/board_next/cs722/native.json",
         "evidence/30/board_next/cs722/native.md",
+        "evidence/30/board_next/resident/native.json",
+        "evidence/30/board_next/resident/native.md",
         "evidence/30/board_next/run.py",
         "evidence/30/board_next/test_boards.py",
+        "evidence/30/board_next/test_deadline.py",
         "evidence/30/candidate_next/README.md",
         "evidence/30/candidate_next/compare.py",
         "evidence/30/candidate_next/paired.json",
@@ -6929,6 +6937,14 @@
         "evidence/30/fixture_seal/README.md",
         "evidence/30/fixture_seal/compare.py",
         "evidence/30/fixture_seal/results.json",
+        "evidence/30/fragment_next/README.md",
+        "evidence/30/fragment_next/compare.py",
+        "evidence/30/fragment_next/fleet-control.json",
+        "evidence/30/fragment_next/fleet-trial.json",
+        "evidence/30/fragment_next/fleet.py",
+        "evidence/30/fragment_next/paired.json",
+        "evidence/30/fragment_next/test_fleet.py",
+        "evidence/30/fragment_next/test_fragment.py",
         "evidence/30/free_geometry/README.md",
         "evidence/30/free_geometry/compare.py",
         "evidence/30/free_geometry/results.json",
@@ -7005,6 +7021,10 @@
         "evidence/30/pnet_reuse/results.json",
         "evidence/30/pnet_reuse/volume.json",
         "evidence/30/pnet_reuse/volume.py",
+        "evidence/30/points_next/README.md",
+        "evidence/30/points_next/compare.py",
+        "evidence/30/points_next/paired.json",
+        "evidence/30/points_next/test_replay.py",
         "evidence/30/production/50/admitted.json",
         "evidence/30/production/50/executable.json",
         "evidence/30/production/50/python.aa2143e.failure.json",
@@ -7060,6 +7080,10 @@
         "evidence/30/scoring_lab/reduced-smoke/first.json",
         "evidence/30/scoring_lab/reduced-smoke/grid-summary.json",
         "evidence/30/scoring_lab/reduced-smoke/replay.json",
+        "evidence/30/set_insert/README.md",
+        "evidence/30/set_insert/compare.py",
+        "evidence/30/set_insert/paired.json",
+        "evidence/30/set_insert/test_set_insert.py",
         "evidence/30/snapshot50/README.md",
         "evidence/30/snapshot50/alternatives.json",
         "evidence/30/snapshot50/check_frames.py",
@@ -7110,6 +7134,11 @@
         "evidence/30/storage_next/compare.py",
         "evidence/30/storage_next/repeat.json",
         "evidence/30/storage_next/results.json",
+        "evidence/30/tail_next/README.md",
+        "evidence/30/tail_next/compare.py",
+        "evidence/30/tail_next/comparison.json",
+        "evidence/30/tail_next/retain.py",
+        "evidence/30/tail_next/test_tail.py",
         "evidence/30/template/100/python-solver.json",
         "evidence/30/template/100/python-solver.md",
         "evidence/30/template/100/python.json",
@@ -7125,6 +7154,9 @@
         "evidence/30/template_reuse/README.md",
         "evidence/30/template_reuse/compare.py",
         "evidence/30/template_reuse/results.json",
+        "evidence/30/times_next/README.md",
+        "evidence/30/times_next/compare.py",
+        "evidence/30/times_next/paired.json",
         "evidence/30/transport_next/README.md",
         "evidence/30/transport_next/compare.py",
         "evidence/30/transport_next/paired.json",
@@ -7248,6 +7280,7 @@
         "native/Cargo.lock",
         "native/Cargo.toml",
         "native/pyproject.toml",
+        "native/src/fragment.rs",
         "native/src/lib.rs",
         "native/src/sweep.rs",
         "native/src/tokens.rs",
@@ -7258,6 +7291,7 @@
         "tests/bench/test_benchmark_cycle.py",
         "tests/bench/test_benchmark_display.py",
         "tests/bench/test_benchmark_replica.py",
+        "tests/bench/test_benchmark_session.py",
         "tests/bench/test_dated.py",
         "tests/bench/test_dated_pipeline.py",
         "tests/bench/test_executable_board.py",
@@ -7273,6 +7307,7 @@
         "tests/fixtures/api_operations.json",
         "tests/integration/test_api_registry.py",
         "tests/integration/test_arriving_successor.py",
+        "tests/integration/test_cycle_replay.py",
         "tests/integration/test_dated_fleet.py",
         "tests/integration/test_dense_staging.py",
         "tests/integration/test_dispatch_replay.py",
@@ -7326,6 +7361,7 @@
         "tests/unit/test_block_integrity.py",
         "tests/unit/test_budget_study.py",
         "tests/unit/test_candidate_seal.py",
+        "tests/unit/test_canonical_times.py",
         "tests/unit/test_cli_contract.py",
         "tests/unit/test_compact_capture.py",
         "tests/unit/test_crew_probe_reuse.py",
@@ -7363,6 +7399,7 @@
         "tests/unit/test_plan_batches.py",
         "tests/unit/test_pnet_export.py",
         "tests/unit/test_pnet_generation.py",
+        "tests/unit/test_points_lab.py",
         "tests/unit/test_preflight.py",
         "tests/unit/test_projection_memory.py",
         "tests/unit/test_projection_reasons.py",
@@ -7392,6 +7429,7 @@
         "tools/benchmark_cycle.py",
         "tools/benchmark_display.py",
         "tools/benchmark_replica.py",
+        "tools/benchmark_session.py",
         "tools/benchmark_sql.py",
         "tools/calibrate_scores.py",
         "tools/load_source_replica.py",
@@ -7411,6 +7449,7 @@
         "tools/scoring_lab/facts.py",
         "tools/scoring_lab/harm.py",
         "tools/scoring_lab/metrics.py",
+        "tools/scoring_lab/points.py",
         "tools/scoring_lab/preregistration.yaml",
         "tools/scoring_lab/recognition.py",
         "tools/scoring_lab/report.py",
@@ -8315,6 +8354,62 @@
           "observed": "Anonymized static export verified with 98 role layouts, timing controls and zero requests.",
           "evidence": "docs/execution/dashboard/hosted-browser.json",
           "pass": true
+        },
+        {
+          "case": "CS722 full volume SQL deadline",
+          "expected": "204675 released jobs from first pull to both authorized displays and recovery in 900 s",
+          "observed": "Cold acquisition timed out in reporting inserts after 1997897 rows acknowledged. Disk filled during writes, no publication.",
+          "evidence": "evidence/30/board_next/cs722-full/native.failure.json",
+          "pass": false
+        },
+        {
+          "case": "Resident app three synthetic cycles",
+          "expected": "Preserve both plans, checks, scope and frozen history for 2897 released jobs",
+          "observed": "24 clean proof records. Cold, interrupted and repeat lead views 131.781/125.295/123.331 s and manager 205.065/185.903/189.605 s. One reconstruction per cut.",
+          "evidence": "evidence/30/board_next/resident/native.json",
+          "pass": true
+        },
+        {
+          "case": "Paired insertion strategy",
+          "expected": "Same typed target, rollback and committed write on disposable SQL",
+          "observed": "12 matching readbacks and rollbacks. Direct 8.410 s vs heap 8.390 s across 36940 rows. Keep direct.",
+          "evidence": "evidence/30/set_insert/paired.json",
+          "pass": true
+        },
+        {
+          "case": "Rust document validation",
+          "expected": "Reproduce complete synthetic census with Python retained bytes",
+          "observed": "47 blocks, 375000 jobs and identical retained digest. Generic read 107.007 to 50.047 s in one observation per arm.",
+          "evidence": "evidence/30/fragment_next/fleet-trial.json",
+          "pass": true
+        },
+        {
+          "case": "Per-stream UTC cache",
+          "expected": "Exact candidate hashes and FINAL results",
+          "observed": "800 jobs on 5 lines. Validator hash median CPU reduced 10.4% executable and 19.6% forecast.",
+          "evidence": "evidence/30/times_next/paired.json",
+          "pass": true
+        },
+        {
+          "case": "Six-cut conditional supplement",
+          "expected": "Preserve known releases, placements, duties and original goals",
+          "observed": "671 deferred occurrences received estimated dates offline. Finish coverage throughout 28 to 48 of 50. Undated parts still unknown. Two identical replays.",
+          "evidence": "evidence/30/tail_next/comparison.json",
+          "pass": true
+        },
+        {
+          "case": "Team points examples",
+          "expected": "Use existing formulas without a policy change, synthetic only",
+          "observed": "Nine displayed outcomes matched seven Chromium widths locally and on Vercel. HTTP 200, 249470 bytes matched.",
+          "evidence": "docs/execution/dashboard/points-live.json",
+          "pass": true
+        },
+        {
+          "case": "Substitution and weighting evidence",
+          "expected": "Separate incentives and forecast coverage on the six-cut record",
+          "observed": "186 team-shifts, 97 neutral, 89 scored. No substitutions, MUST share 68.4% exceeds 35% pilot test. 48 eligible economic comparisons. No adoption.",
+          "evidence": "evidence/30/points_next/paired.json",
+          "pass": true
         }
       ],
       "commands": [
@@ -9101,13 +9196,71 @@
         {
           "cmd": "python tools/check_imports.py",
           "exit": 0
+        },
+        {
+          "cmd": "bash tools/verify_native.sh (protocol 3, 195 tests and six paired plan comparisons)",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.30.fragment_next.fleet WIRE trial and control (clean 890182a, separate processes)",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.30.board_next.run --cs722 full --binary-source --engine native --out OUT (e355352 after disposable SQL verification)",
+          "exit": 1
+        },
+        {
+          "cmd": "python -B -m evidence.30.set_insert.compare (890182a after disposable SQL verification)",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/integration/test_cycle_replay.py tests/integration/test_paired_replay.py tests/integration/test_dispatch_replay.py tests/integration/test_scoped_sql_payload.py (56 passed)",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/bench/test_benchmark_session.py tests/bench/test_benchmark_cycle.py tests/bench/test_pipeline_suite.py tests/integration/test_paired_replay.py (74 passed, 1 optional SQL skip)",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.30.board_next.run --cs722 reduced --resident-app --binary-source --engine native --out OUT (183644d after disposable SQL verification)",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.30.tail_next.compare then byte comparison with archive twice",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.30.points_next.compare DB RECEIPT on two matching floor simulations then cmp",
+          "exit": 0
+        },
+        {
+          "cmd": "python docs/execution/dashboard/trial_data.py --embed and hosted.py OUT, check.py --hosted OUT/index.html, public Chromium on #points",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/unit/test_execution.py tests/unit/test_points_lab.py tests/unit/test_scoring_candidates.py tests/unit/test_score_facts.py docs/execution/dashboard/ (130 passed)",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q -p no:cacheprovider evidence/30/{horizon,delta_next,transport_next,binary_next,board_next,fragment_next/test_fleet.py,set_insert,tail_next,points_next} docs/execution/dashboard/test_risk_data.py (118 passed)",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m ruff check . and python tools/check_imports.py",
+          "exit": 0
+        },
+        {
+          "cmd": "GitHub verify-spec and all eight focus-app-ci jobs on c6f3735",
+          "exit": 0
         }
       ],
       "evidence": [
         "docs/execution/SCALE_REPORT.md",
         "docs/execution/dashboard/full.png",
         "docs/execution/dashboard/hosted-browser.json",
+        "docs/execution/dashboard/points-live.json",
         "docs/execution/dashboard/ranges/results.json",
+        "docs/execution/dashboard/readiness-live.json",
         "docs/execution/dashboard/risk.png",
         "docs/execution/dashboard/timing.png",
         "evidence/30/REPORT.md",
@@ -9120,7 +9273,9 @@
         "evidence/30/blocks/",
         "evidence/30/board_next/README.md",
         "evidence/30/board_next/control/native.json",
+        "evidence/30/board_next/cs722-full/native.failure.json",
         "evidence/30/board_next/cs722/native.json",
+        "evidence/30/board_next/resident/native.json",
         "evidence/30/candidate_next/README.md",
         "evidence/30/chunks/",
         "evidence/30/crew_next/results.json",
@@ -9153,6 +9308,9 @@
         "evidence/30/exact3/",
         "evidence/30/fixture_decode/",
         "evidence/30/fixture_seal/",
+        "evidence/30/fragment_next/fleet-control.json",
+        "evidence/30/fragment_next/fleet-trial.json",
+        "evidence/30/fragment_next/paired.json",
         "evidence/30/free_geometry/",
         "evidence/30/graph/",
         "evidence/30/gzip/",
@@ -9176,6 +9334,7 @@
         "evidence/30/placement/",
         "evidence/30/pnet_export/",
         "evidence/30/pnet_reuse/",
+        "evidence/30/points_next/paired.json",
         "evidence/30/production/1/",
         "evidence/30/production/5/",
         "evidence/30/production/50/",
@@ -9198,6 +9357,7 @@
         "evidence/30/saturated/",
         "evidence/30/scoring_lab/README.md",
         "evidence/30/scoring_lab/reduced-smoke/",
+        "evidence/30/set_insert/paired.json",
         "evidence/30/simulation/trial.json",
         "evidence/30/snapshot/result.json",
         "evidence/30/snapshot50/",
@@ -9217,15 +9377,18 @@
         "evidence/30/staging50/specialized.jsonl",
         "evidence/30/staging50/verified.jsonl",
         "evidence/30/storage_next/README.md",
+        "evidence/30/tail_next/comparison.json",
         "evidence/30/template/",
         "evidence/30/template/51/",
         "evidence/30/template_reuse/",
+        "evidence/30/times_next/paired.json",
         "evidence/30/transport_next/paired.json",
         "evidence/30/transport_next/stream.json",
         "evidence/30/window_next/paired.json"
       ],
       "remaining_gaps": [
-        "Three cold 214,697-job SQL acquisitions missed 900 seconds. The last timed out during edge insertion. Preserve all checks while reducing SQL batch overhead and repeated reconstruction. Demonstrate the full-volume forecast, signing, acceptance, authorized display and recovery in 900 seconds and by shift.",
+        "Three 214697-job SQL attempts and one 204675-job CS722 attempt missed 900 s before scheduling. Disk reached zero during the latter. Provide sufficient SQL data/log storage, reduce source and reporting work and prove both authorized displays and recovery at full density.",
+        "Test missed-start recovery inside one scheduled forecast while retaining commitments. Keep unconfirmed part dates unknown. Check supervisor agreement and the share of MUST work before testing any scoring change.",
         "Exercise incoming commitments, tool availability, roster contingencies and mixed progress at full volume across multiple shifts. Verify separate lifetime stress, recovery and performance history.",
         "Complete dense trials, search and calibration studies, native kernel decisions and parity, full simulator and scoring experiments.",
         "Physical building and position ownership, remaining specialist work queues and historical scale need independent trials.",

@@ -1,4 +1,4 @@
-"""Offline verification of the two reduced SQL handover archives.
+"""Offline verification of the reduced SQL handover archives.
 
 The browser workers checked the actual scoped assignments and names. Archived
 counts and digests do not allow a new sign-in or independent signature check.
@@ -22,6 +22,10 @@ _NATIVE = HERE.parent / "dated/pipeline-native/50/native.json"
 _HORIZON = HERE.parent / "horizon/cs722.json"
 _HORIZON_SHA = "dc69f5320fe2886374195f72b3bcbc8d5c70e8cf22e5a1cae589b5d97f5e900e"
 _ARCHIVES = {
+    "resident": (
+        "dated-722-demo_50",
+        "76742ab9417b88ffd719f763f62f114aeb155b05b9a23dc93b45ea6e7d1c6b53",
+    ),
     "control": ("dated-demo_50", "27772b0a8b5dab5b396e951ad5697a9c7bf8693a68b35384800a9db584d19321"),
     "cs722": ("dated-722-demo_50", "1151676cc7bc3ef33d73d39d2b593b833928f0fb7de56a988e7fde15284f1bbe"),
 }

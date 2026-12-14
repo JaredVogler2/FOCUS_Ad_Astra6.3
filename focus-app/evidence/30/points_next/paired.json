@@ -1,0 +1,63 @@
+{
+  "cross_team_wait_person_minutes": {
+    "EXTERNAL": 96,
+    "TEAM": 2914
+  },
+  "frozen_must": "16040",
+  "frozen_share": "2005/2931",
+  "observed_person_minutes": {
+    "extra": 0,
+    "planned": 14560
+  },
+  "offplan_records": 0,
+  "policy": "1b2ce888928370c11f77ff38d0bd8b8dec687a4612db2be098ab265707b85789",
+  "pooled_demo": "80.5",
+  "reference_sha256": "3857b6cfc80cd27a2c8b2ffa26e5cd127bf6fe397feab9170a6bfc529ad20849",
+  "scenarios": {
+    "SC0": {
+      "changed": 0,
+      "compared": 89,
+      "max_abs_displayed_change": "0.0",
+      "missing_exposure": 0,
+      "sum_abs_displayed_change": "0.0"
+    },
+    "SC2": {
+      "changed": 0,
+      "compared": 89,
+      "max_abs_displayed_change": "0.0",
+      "missing_exposure": 0,
+      "sum_abs_displayed_change": "0.0"
+    },
+    "SC5": {
+      "changed": 8,
+      "compared": 48,
+      "max_abs_displayed_change": "2.7",
+      "missing_exposure": 41,
+      "sum_abs_displayed_change": "14.6"
+    }
+  },
+  "standard_person_minutes": {
+    "B": "23448",
+    "B0": "23448",
+    "Cp": "14225",
+    "D": "17678",
+    "E": "5770",
+    "E_relief": "2777",
+    "O": "9/5",
+    "S_M": "1915",
+    "U": "0",
+    "Uc": "0"
+  },
+  "status": {
+    "demonstration": 89,
+    "neutral": 97
+  },
+  "substitution_minutes": "0",
+  "synthetic": true,
+  "units": {
+    "DONE_BEFORE_SHIFT": 52,
+    "EARNED": 276,
+    "MISSED": 169
+  },
+  "within_pilot_limit": false
+}

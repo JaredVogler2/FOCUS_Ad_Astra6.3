@@ -24,6 +24,10 @@ The proposal is [SP-B3](../../../../docs/reference/15_SCORING_POLICY_DECISION.md
 
 Measure clock time spent off plan separately from verified standard work. Identify the successor, resource and earliest handoff affected. Only compare delivery cost for the same fleet and cut with a credible alternative that respects all constraints. If two teams clear the same delay, count the fleet benefit once. Avoid converting a forecast difference caused by new defects or material dates into team points.
 
+In the separate [six-shift replay](../../../evidence/30/points_next/README.md) there were no off-plan completions to exercise substitution, and 68.4% of frozen minutes were marked critical. The team examples illustrate a proposed incentive. They cannot validate it for the plant.
+
+On December 14, 2026 the [live verification](points-live.json) matched all 249,470 HTML bytes, checked nine scenarios at seven browser widths and reopened the comparison from Shift results. The [local export check](hosted-browser.json) also exercised all 98 role and viewport combinations. Thirty in-memory range queries over 15,912 synthetic team-shifts took a median 14.4 ms and p95 of 25.7 ms on this run. These timings exclude a database round trip and are sensitive to host load.
+
 ## Check shift readiness
 
 [Open the timing comparison](https://focus-ad-astra.vercel.app/#readiness) or go to **Fleet delivery → CS722 risk → Shift readiness** as **Building director** or **Planning & data**. Compare the early lead view with the manager view after forecasting. Switch between CS722 and Control to see different job mixes. Waiting counts cover distinct assignments. Several reasons can apply to one assignment.

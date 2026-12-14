@@ -8,6 +8,12 @@ The [five-aircraft benchmark](../../evidence/30/production/5/python.json) comple
 
 The application must address admission and persistence regardless of the speed of the scheduling kernel. Removing checks, changing crew search limits, skipping jobs and silently relaxing payload limits are excluded. Measure crew search against the same cuts after improving the input path. No algorithm or scheduling policy change is approved by these tests.
 
+## Independent validation of discarded JSON
+
+The optional [Rust verifier](../../evidence/30/fragment_next/README.md) checks complete ASCII entries in bounded groups within collections the reader discards. It enforces canonical grammar, ordering and lengths separately from the encoder. Python retains the census, validates every unsupported case and verifies document hashes. The native synthetic benchmarks opt in when this export is available. Reports distinguish verified fragments from producer calls. This change does not apply to an ordinary application worker.
+
+A full sizing document took 50.047 seconds to read versus 107.007 with the same Rust dictionary and digest support and Python entry checks. Both yielded matching retained content on 375,000 jobs. This is one paired observation on a shared host. It excludes typed staging and independent source reconstruction. The native verification job also exercised 195 tests and six paired plan comparisons. Keep the full-density performance decision open.
+
 ## First implementation
 
 The [Rust crate](../../native/) builds an optional ABI3 extension for CPython 3.12 and above. Protocol 3 exposes bounded canonical encoding and SHA-256 for plain, exact built-in types and a block-local V2 dictionary builder. Unsupported values fall back to Python through the trial adapter. Domain objects, type conversion, validation, compression, framing, content comparisons and promotion stay in Python. The wheel is built offline from cached dependencies in a development environment. The application never installs or compiles a wheel. Python-only consumers have no new dependency.

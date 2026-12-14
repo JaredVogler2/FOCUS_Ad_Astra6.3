@@ -92,3 +92,22 @@ def test_single_batch_round_trip(monkeypatch, mode):
     assert sum(s.startswith("INSERT INTO [focus].[SnapshotEdge]") for s in statements) == int(
         mode == "heap"
     )
+
+
+def test_archived_comparison_uses_all_rows_and_full_wall_time():
+    from hashlib import sha256
+    from pathlib import Path
+
+    from focus.codec import strict_loads
+
+    path = Path(__file__).parent
+    data = strict_loads((path / "paired.json").read_bytes())
+    assert data["synthetic"] and not data["dirty"]
+    assert data["study_sha256"] == sha256((path / "compare.py").read_bytes()).hexdigest()
+    assert data["fleet"]["aircraft"] == 1 and data["seed"] == 2601027
+    assert study.summarize(data["tables"]) == data["summary"]
+    assert {r["table"]: r["rows"] for r in data["committed_tables"]} == study._TABLES
+    assert data["committed_binary"]["rows"] == 109688
+    assert sum(study._TABLES.values()) == 36940
+    assert data["summary"]["direct"]["median_ns"] == 8410096436
+    assert data["summary"]["heap"]["median_ns"] == 8389718138

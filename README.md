@@ -6,9 +6,9 @@ FOCUS plans aircraft final assembly across a shared workforce. It assigns qualif
 
 **December 14, 2026 · Synthetic data only.** FOCUS forecast **all 214,697 released jobs across 50 aircraft** when every material shortage had an expected delivery date. Both the executable plan and the through-delivery forecast passed independent validation with zero violations and zero required checks skipped. The forecast assigned 2,852 named people and projected 33 late aircraft with $12,533,252.70 in conditional cost.
 
-**The 15-minute target remains unmet.** The file run took 45 minutes 53 seconds of measured work through executable validation and 86 minutes 40 seconds for both plans including setup. [Three full-volume SQL runs](focus-app/evidence/30/dated/README.md#sql-deadline-at-full-density) reached the 900-second limit during input preparation. Only smaller trials have reached an authenticated display before shift start.
+**The 15-minute target remains unmet.** The file run took 45 minutes 53 seconds of measured work through executable validation and 86 minutes 40 seconds for both plans including setup. [Three full-volume SQL runs](focus-app/evidence/30/dated/README.md#sql-deadline-at-full-density) reached the 900-second limit during input preparation. A [fourth attempt with CS722 at position 2](focus-app/evidence/30/board_next/README.md#full-cs722-deadline) hit the deadline and ran out of disk during reporting writes. Only smaller trials have reached an authenticated display before shift start.
 
-[Compare team and manager readiness](https://focus-ad-astra.vercel.app/#readiness) · [Explore CS722 and six shifts](https://focus-ad-astra.vercel.app/#risk) · [Open the 50-aircraft forecast](https://focus-ad-astra.vercel.app/#fleet) · [Trace an eTRAC shortage](https://focus-ad-astra.vercel.app/#forecast) · [Explore performance by role](https://focus-ad-astra.vercel.app/)
+[Try the team points lab](https://focus-ad-astra.vercel.app/#points) · [Compare team and manager readiness](https://focus-ad-astra.vercel.app/#readiness) · [Explore CS722 and six shifts](https://focus-ad-astra.vercel.app/#risk) · [Open the 50-aircraft forecast](https://focus-ad-astra.vercel.app/#fleet) · [Trace an eTRAC shortage](https://focus-ad-astra.vercel.app/#forecast) · [Explore performance by role](https://focus-ad-astra.vercel.app/)
 
 The public preview uses anonymized synthetic summaries. Select **Late only**, then open an aircraft for its station loads, delivery calculation and pricing basis. **Processing time** separates the file trial from the SQL deadline tests. A forecast can include late work. Crews still need actual release evidence before dispatch.
 
@@ -98,6 +98,8 @@ In the [released-work SQL runs](focus-app/evidence/30/staggered/README.md#how-mu
 
 **Why inputs merit attention.** In the second cold SQL run, storing the snapshot used 59.373 of 99.686 acquisition seconds. Inside storage, writing [90,514 roster pool memberships](focus-app/evidence/30/dated/README.md#what-costs-time-in-acquisition) took 21.526 s. That workload exists even with only 3,040 jobs. In a [separate SQL transport test](focus-app/evidence/04/PERSISTENCE.md), sharing the snapshot ID and compressing JSON reduced the transfer to 433.83 MB from 1,202.54 MB. Total time rose from 350.37 to 351.87 s. Smaller transfers alone did not shorten the run.
 
+A [further reduced CS722 trial](focus-app/evidence/30/board_next/README.md#three-reduced-cycles-with-a-resident-app-process) reused one reconstruction per cut inside the restricted app process. Lead views arrived in **131.781, 125.295 and 123.331 seconds**. The manager saw both plans in **205.065, 185.903 and 189.605 seconds**. All 24 validation records passed. The trial preserved both plan decisions and the 906 frozen work units. These times cover 2,897 released jobs, with seeded input, a separate SQL clock and no workplace data.
+
 ### Where the full fleet spent time
 
 All three file runs passed independent executable validation with zero violations and zero required skips. Each column adds four consecutive measurements starting at first pull. The times exclude fixture generation, forecast, signing, publication and display. The shared host had different competing workloads during the trials.
@@ -117,6 +119,10 @@ All three file runs passed independent executable validation with zero violation
 - **Released work.** [Replay](focus-app/evidence/30/staggered/50/replay.json) recovered 956,932 dependency edges and 467,005 phases. This profile conservatively leaves every released job open. Peak worker memory reached 4,377 MiB through executable validation. Rust performed 215,268 candidate-start searches for the executable plan.
 - **Upper-volume stress test.** On 50 aircraft with 4,500 baseline and 3,000 rework jobs each, the [validated executable](focus-app/evidence/30/decoder/README.md#executable-final) assigned 90,456 jobs to 2,835 people, preserved 179,544 blocked and counted 105,000 complete. All required checks ran with zero violations. Forty finish dates and costs remained unknown. Peak scheduler memory reached 5,962 MiB. The [sealed run timed out](focus-app/evidence/30/production/50/python.aa2143e.failure.json) during forecast at 7,000 s.
 - **Intermediate check.** [Five aircraft with 37,500 jobs](focus-app/evidence/30/REPORT.md#five-aircraft-at-full-density) passed both independent validations in 860.984 s. Publication and display would still have to fit within the deadline.
+
+On the [full-density CS722 trial](focus-app/evidence/30/board_next/README.md#full-cs722-deadline) with 204,675 released jobs, preparing the input took 386.959 seconds before snapshot storage. SQL acknowledged 1,997,897 reporting rows before the deadline. The shared disk filled up. No commit or promotion was demonstrated.
+
+A [read-only simulation](focus-app/evidence/30/tail_next/README.md) supplied 671 additional job estimates after missed starts while preserving the crew, duty and release records on every previously scheduled job. Across six reduced cuts, 48 aircraft retained a finish throughout, up from 28. The remaining undated parts still prevent a complete fleet price. These estimates have no effect on the issued plan, frozen goals or scores.
 
 ### Why keep the full horizon
 
@@ -164,6 +170,9 @@ The comparisons below use matching inputs within each row. Wall time measures el
 
 | Change | Synthetic comparison | Before → after | Correctness check |
 | --- | --- | ---: | --- |
+| [Verify discarded JSON entries in Rust](focus-app/evidence/30/fragment_next/README.md) | Generic read of 375,000 lifetime jobs, one pair | 107.007 → 50.047 s | Same retained facts and document checks over 47 frames |
+| [Reuse exact UTC text](focus-app/evidence/30/times_next/README.md) | Validate forecast hashes on 800 jobs, median CPU | 103.645 → 83.337 ms | Both hashes and FINAL receipt identical |
+| [Try a single indexed insert](focus-app/evidence/30/set_insert/README.md) | Three SQL tables with 36,940 rows, median | 8.410 → 8.390 s | Twelve matching readbacks and clean rollbacks. No consistent benefit |
 | [Reuse committed duty totals during crew ranking](focus-app/evidence/30/rank_next/README.md) | Forecast placement for 1,760 jobs on five aircraft, median CPU | 860.308 → 744.303 ms | Same checked workers, assignments, duties, decisions and costs. |
 | [Read shared snapshot dictionaries in Rust](focus-app/evidence/30/window_next/README.md) | Two 96 MiB frames, median CPU to unpack both | 2,314.777 → 1,842.324 ms | Both frame hashes and all 388,309 dictionary entries matched. Opt-in. |
 | [Bind large SQL parameters explicitly](focus-app/evidence/30/binary_next/README.md) | 42,688 rows across five tables, median summed inserts | 5.211 → 4.701 s | Same typed readback. Edge insertion alone was slightly slower. Separate snapshot upload fell from 593.820 to 87.107 ms. Opt-in. |
@@ -199,6 +208,12 @@ Local capture and readback took **39.7% less elapsed time**. The 375,000-job sna
 The [storage design](focus-app/docs/execution/PERFORMANCE.md#graph-references-in-the-published-plan) preserves full values and rejects invalid lengths. It saves space by storing repeated values once and checking references against the immutable snapshot. Truncating job identifiers could make distinct orders indistinguishable.
 
 ### Performance reporting and the dashboard
+
+The [team points lab](https://focus-ad-astra.vercel.app/#points) compares verified output, adherence and sequence charges across nine outcomes on the same 400-minute plan. A missed critical handoff replaced by 100 minutes of verified extra work currently scores 95.0. A [proposal under review](focus-app/docs/execution/dashboard/README.md#compare-team-points) scores that substitution at 82.5. Both award 100 for finishing the 300 remaining minutes after an approved kit delay. Effort alone earns no output points. Keep resource bottlenecks and fleet dollar estimates visible separately.
+
+A [six-shift scoring replay](focus-app/evidence/30/points_next/README.md) found no off-plan substitutions. Of 23,448 frozen standard minutes, 68.4% were marked MUST. That exceeds the 35% pilot limit. Retain the current demonstration rule while checking the critical handoffs and excusal process.
+
+The [browser test](focus-app/docs/execution/dashboard/hosted-browser.json) checked 98 layouts and seven widths for the nine scenarios. In-page queries on 15,912 synthetic team-shifts took a median 14.4 ms and p95 of 25.7 ms across 30 trials. These exclude SQL and network latency.
 
 [Streaming team-shift results](focus-app/evidence/22/range/README.md) lets the service pool exact minutes in one pass. It no longer needs to retain every input row. These are historical application measurements on generated rows with matching response hashes. They exclude SQL, network and browser time.
 

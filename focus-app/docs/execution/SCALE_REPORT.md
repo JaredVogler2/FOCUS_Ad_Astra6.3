@@ -32,11 +32,19 @@ The [three SQL Server attempts](../../evidence/30/dated/README.md#sql-deadline-a
 
 The [reduced SQL run](../../evidence/30/dated/README.md#sql-trial-with-rust-and-verified-input-reuse) at `3602dcf` used 3,040 jobs on 50 aircraft, about 1.4% of released volume. Cold, recovered and warm displays took 196.006, 201.173 and 239.011 s. Each reconciled 1,074 frozen units and 92 goals. Rust accelerated selected operations. One app process reused authenticated input under separate scheduling and validation leases. Synthetic and database clocks differed, upstream setup was outside the timer and the machine was shared. Do not extrapolate those times to a full fleet.
 
+### CS722 at full volume
+
+The [fourth SQL attempt](../../evidence/30/board_next/README.md#full-cs722-deadline) used 204,675 released jobs. It missed the 900-second deadline in reporting writes. Capture through sealed source took 386.959 s. Measured storage work before reporting inserts took 115.742 s. The host ran out of space during the writes. Acknowledgements for 1,997,897 rows do not prove commit. The SQL comparison on [36,940 rows](../../evidence/30/set_insert/README.md) showed no consistent benefit from a temporary heap. Prioritize reducing repeated preparation and providing space for the data and log on the next full trial.
+
+On the separate lifetime sizing envelope an [independent Rust verifier](../../evidence/30/fragment_next/README.md) reduced generic read time 107.007 → 50.047 s. The next SQL experiment must separately time authenticated stored readback, the scheduling and validation workers, and both displays. Do not subtract the observed 57 seconds from the different full SQL workload.
+
 ### Timing the earlier lead display
 
 The [team board trials](../../evidence/30/board_next/README.md) started with the same 20-minute lead and recorded separate times through executable finalization, verified lead assignments and the manager view. In the cold CS722 case these were 127.135, 149.998 and 217.228 s. The manager display includes all team checks as well as the forecast. Across cold, recovery and repeat, the lead saw 14 ready assignments and 22 waiting for one or more reasons. The baseline covered 906 work units. The authenticated application and the [public summary](https://focus-ad-astra.vercel.app/#readiness) serve different audiences.
 
 Only 2,897 jobs are in this trial. The [binary SQL transfer](../../evidence/30/binary_next/README.md), [duty ranking cache](../../evidence/30/rank_next/README.md) and [shared dictionary reader](../../evidence/30/window_next/README.md) have separate measured results. Only a full cut can establish how much the combined changes save.
+
+A [third reduced run](../../evidence/30/board_next/README.md#three-reduced-cycles-with-a-resident-app-process) independently rechecked one reconstructed input across app steps. Lead displays took 131.781, 125.295 and 123.331 seconds. Both plans reached management in 205.065, 185.903 and 189.605 seconds. All 24 validation records were clean. This does not settle timing at the full CS722 volume.
 
 ## Why the last weeks still matter
 
@@ -58,6 +66,8 @@ The historical [full forecast](../../evidence/30/dated/README.md#full-density) e
 [Five smaller forecasts](../../evidence/30/horizon/CS722.md#five-forecasts-at-the-same-cut) used the same 912 people, 405 dated shortages and no prior assignments. Adding 60 written repairs required 113.75 person-hours and changed 275 first-shift crew selections with no penalty change. A week of slippage on one kit changed 20 phases within 14 days. Raising later baseline duration standards 20% changed 36 finishes and increased exposure by $3,347.39. These are sensitivity tests. They cannot establish probabilities or grade mechanics.
 
 [Six consecutive shifts](../../evidence/30/horizon/SHIFTS.md) used a separate reduced fleet with real feedback within the simulation. Two runs reproduced the same 12 plan decisions and 497 frozen unit results. Although all independent validations passed, only 28 aircraft retained a projected finish at every cut. The second shift had one new undated part hold, 12 blocked descendants, 51 deferrals where the earliest start moved past a protected start, and 206 dependent deferrals. The prior slot remains unsafe. Count coverage losses and compare costs only for aircraft known on both cuts. Keep original shift goals and any reviewed excuses separate from forecast revisions.
+
+A [read-only follow-up](../../evidence/30/tail_next/README.md) reserved every previously placed phase and duty before looking for new feasible dates. It added 671 conditional job dates across the four affected cuts. Continuous finish coverage rose from 28 to 48 aircraft. The remaining undated parts left one aircraft unknown on each affected shift. This study did not replace an unsafe commitment, change a publication or grade a team on a revised plan.
 
 For calibration, record each forecast as issued and compare it with subsequent releases and actual finishes by position, minor model and days ahead. Report late part arrivals, new repair hours including inspections, finish error, orders with no estimate and post-cut changes separately. Use representative completed histories before setting any capacity reserve. The [scoring study](CALIBRATION.md) has demonstration status.
 

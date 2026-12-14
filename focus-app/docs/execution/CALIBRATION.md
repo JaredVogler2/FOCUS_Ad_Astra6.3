@@ -2,6 +2,12 @@
 
 **Keep D-27 in demonstration use with the current weights and bands.** All evidence is synthetic. No grading policy changed. The samples have too little variation to select new thresholds or judge crews.
 
+## Team points and missed handoffs
+
+The [interactive examples](https://focus-ad-astra.vercel.app/#points) use a fixed 400-minute plan. [Rescoring six simulated shifts](../../evidence/30/points_next/README.md) shows why the examples alone cannot justify adoption. Among 186 team-shifts, 97 had no remaining obligation, and none of the 89 scored observations had eligible extra completions. The proposed 30% credit for substituting other work for a critical miss changed no scores in the observed sample. Frozen MUST minutes were 68.4%, above the 35% pilot criterion. Recheck whether these handoffs are truly binding and protect stops for safety and quality before any pilot.
+
+Separate the 3,010 simulated person-minutes waiting on other teams from the 14,225 verified standard minutes earned. An experimental weighting by aircraft exposure was measurable for only 48 scored team-shifts. Eight displayed results changed. There is no demonstrated effect on delivery or cost avoidance.
+
 ## What the receipts show
 
 The [scoring rule](../../focus/performance/score.py) compares verified work with the frozen executable goal, accounting for approved additions and relief. Attainment carries 80% and plan adherence 20%. The rule deducts the out-of-sequence charge once. Periods pool standard person-minutes before scoring and rounding. Neutral and unknown shifts receive no numeric grade.

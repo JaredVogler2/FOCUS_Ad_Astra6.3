@@ -10,6 +10,16 @@ same day in [`BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md`](BRIEF_ADDENDUM_2026-12-04
 
 Continue in [FOCUS Ad Astra 6.3](https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3) on `main`. The [working goals](GOALS.md), [report index](../reports/README.md) and [repository guide](../../../README.md) summarize the checkpoint. The original specification and application retain their relative paths. This remains an active build.
 
+### Team scoring, coverage and repeated work · December 14
+
+[Team points lab](https://focus-ad-astra.vercel.app/#points) is hosted as a public synthetic preview. The verified export has nine scenarios at seven widths. No official policy changed. The [186-record replay](../../evidence/30/points_next/README.md) had 89 demonstration scores, no off-plan completions and a 68.4% MUST share. Protect stops and review the handoff definitions before any pilot. Only 48 scored records had complete line exposure.
+
+A [read-only scheduling experiment](../../evidence/30/tail_next/README.md) added 671 conditional job estimates across four shifts, preserving all prior bookings and known finishes. Continuous forecast coverage rose from 28 to 48 aircraft. One aircraft remained unpriced at each incomplete cut because of undated parts. The extra estimates were never issued.
+
+[Three reduced SQL cycles](../../evidence/30/board_next/README.md#three-reduced-cycles-with-a-resident-app-process) scoped input reuse to a single app worker per cut. Lead time was 123–132 seconds and both plans were displayed within 186–205 seconds, with 24 distinct clean validation records. [Rust fragment validation](../../evidence/30/fragment_next/README.md) reduced one lifetime-sized generic document read from 107 to 50 seconds. [UTC text reuse](../../evidence/30/times_next/README.md) reduced validator hash CPU on 800 jobs. [Writing through a temporary heap](../../evidence/30/set_insert/README.md) had no consistent advantage. Keep the direct path.
+
+**Stage 30 stays open.** The [full CS722 SQL run](../../evidence/30/board_next/README.md#full-cs722-deadline) had 204,675 jobs. It timed out during acquisition and shared free disk reached zero. No published result. Further full runs require adequate spare database and log space, cheaper input preparation, verified readback and faster placement. Complete the ordered synthetic coverage and speed checks before stage 31. The owner controls production inputs and approvals.
+
 ### Checked lead assignments before the forecast · December 14
 
 The [control and CS722 SQL trials](../../evidence/30/board_next/README.md) both reached verified lead and manager views in cold, signer recovery and repeat samples. With CS722 at position 2 and 80% of potential rework in the final two positions, all 2,897 released jobs had conditional placements. In 131.294–149.998 s a lead saw 14 ready and 22 waiting assignments for eight mechanics. Managers saw 50 lines in 197.255–217.228 s. Each sample had eight validation records with complete inventory, zero violations and zero required skips. Recovery and replay preserved 906 frozen units. The [Shift readiness preview](dashboard/README.md#check-shift-readiness) contains aggregate results only. These are separate initial cuts, about 1.4% of full released volume, without incoming commitments or an individual tool feed. SQL and synthetic clocks still differ.

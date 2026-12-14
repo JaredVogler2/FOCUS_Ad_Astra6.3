@@ -4,6 +4,13 @@
 
 Read the [scale report](../../docs/execution/SCALE_REPORT.md) for the gap to 900 seconds and the [CS722 risk view](https://focus-ad-astra.vercel.app/#risk) for workload and forecast coverage.
 
+## Latest checks
+
+* [Full CS722 attempt](board_next/README.md#full-cs722-deadline) reached the deadline and ran out of disk during reporting writes. No plan was issued.
+* [Generic Rust validation](fragment_next/README.md), [time conversion](times_next/README.md) and [one indexed insert](set_insert/README.md) compare matched inputs. Only the first two showed substantial improvements.
+* [Read-only additional forecasts](tail_next/README.md) preserved the issued schedule and all known finishes. They restored 671 deferred job occurrences. One undated shortage remained on each affected shift.
+* [Team points lab](../../docs/execution/dashboard/README.md#compare-team-points) compares nine hypothetical shifts. The current score and all historical results are unchanged.
+
 ## Measuring shift readiness
 
 [Lead and manager timing](board_next/README.md) records both authorized displays, the assignment checks and an interrupted publication on each of two reduced 50-aircraft workloads. [Shift readiness](https://focus-ad-astra.vercel.app/#readiness) shows the aggregate results. Separate engineering studies cover [SQL parameter integrity](binary_next/README.md), [sharing dictionary entries in Rust](window_next/README.md) and [crew ranking](rank_next/README.md). Each measures its own operation.

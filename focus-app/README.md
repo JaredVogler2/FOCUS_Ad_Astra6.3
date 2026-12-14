@@ -4,7 +4,7 @@ FOCUS is being built to plan all open aircraft work across shared resources befo
 
 [Open the 50-aircraft forecast](https://focus-ad-astra.vercel.app/#fleet) · [Review technical results](#technical-optimization-and-performance) · [View the full evidence](evidence/30/dated/README.md#full-density)
 
-**All 214,697 released jobs received a conditional placement** when each shortage had a synthetic eTRAC date. The executable plan kept 144,554 holds. Both independent final checks passed. The full-volume file trial took 86 minutes 40 seconds including setup. Three separate SQL trials missed the 15-minute target in input preparation. The dashboard uses synthetic summaries, with no live workplace data.
+**All 214,697 released jobs received a conditional placement** when each shortage had a synthetic eTRAC date. The executable plan kept 144,554 holds. Both independent final checks passed. The full-volume file trial took 86 minutes 40 seconds including setup. Three SQL trials on that cut and [another with 204,675 jobs at CS722](evidence/30/board_next/README.md#full-cs722-deadline) missed the 15-minute target in input preparation. The latter also filled the shared disk. The dashboard uses synthetic summaries, with no live workplace data.
 
 [Check shift readiness](https://focus-ad-astra.vercel.app/#readiness) for two reduced 50-aircraft [SQL trials](evidence/30/board_next/README.md). With CS722 at position 2, one lead saw the checked team board after 131–150 seconds and a manager saw both plans after 197–217 seconds. The forecast placed all 2,897 jobs. Interrupted publication and replay preserved the frozen shift goals. This profile contains about 1.4% of the orders in the full-density CS722 cut.
 
@@ -73,6 +73,8 @@ Run [six shifts with changing work](evidence/30/horizon/SHIFTS.md#reproduce) usi
 [Explore the results](https://focus-ad-astra.vercel.app/#risk). The [order census and five disruption tests](evidence/30/horizon/CS722.md) and [rolling horizon comparison](evidence/30/horizon/README.md) have different workloads. The simulator includes only released work at each cut.
 
 ## Compare a shift with the plan crews received
+
+[Open the team points lab](https://focus-ad-astra.vercel.app/#points) to compare nine synthetic shifts. Output and adherence receive 80 and 20 points respectively before sequence charges. The [example of lower credit for replacing critical work](docs/execution/dashboard/README.md#compare-team-points) is an unapproved alternative. The dashboard does not recalculate stored scores.
 
 Run `python -m evidence.22.replay --out /tmp/focus-evaluations.json` for a [signed shift, late observations and scoped performance comparisons](evidence/22/REPORT.md). The [fleet check](evidence/22/fleet.json) is reproducible with `python -m evidence.22.fleet --out /tmp/focus-fleet-results.json`.
 
@@ -303,11 +305,15 @@ The [complete-date study](evidence/30/dated/README.md#full-density) combined 189
 
 The process peaked at 6,154 MiB. Python coordinates the plan and validation. Rust ran 873,809 start searches combined. The archived result covers a first cut with no prior commitments or individual tool feed. No improvement moves were enabled. Both first passes exceeded their budgets.
 
-[All three full-volume SQL trials](evidence/30/dated/README.md#sql-deadline-at-full-density) missed 900 s in acquisition. The [third run](evidence/30/dated/README.md#where-the-third-full-sql-run-stopped) spent 444.324 s before storage, 196.655 s preparing and uploading the snapshot, then 257.932 s writing reporting rows through the last acknowledged batch. Only 375,602 of 956,932 edges had reached that point. No verified snapshot, acceptance or authenticated display followed. The 15-minute end-to-end requirement remains open.
+[Three SQL trials with 214,697 jobs](evidence/30/dated/README.md#sql-deadline-at-full-density) missed 900 s in acquisition. The [third run](evidence/30/dated/README.md#where-the-third-full-sql-run-stopped) spent 444.324 s before storage, 196.655 s preparing and uploading the snapshot, then 257.932 s writing reporting rows through the last acknowledged batch. Only 375,602 of 956,932 edges had reached that point. No verified snapshot, acceptance or authenticated display followed. The 15-minute end-to-end requirement remains open.
 
 Read the [scale report](docs/execution/SCALE_REPORT.md) for the timing requirements, why a 14- or 21-day limit hides delivery exposure, and where further improvement is needed. Reproduce the [concurrent scheduling study](evidence/30/horizon/PARALLEL.md), [SQL Server transport tests](evidence/30/transport_next/README.md) and [crew selection comparison](evidence/30/crew_next/README.md) separately. Component savings cannot be added to forecast a publication time.
 
 The [CS722 window comparison](evidence/30/horizon/README.md#cs722-and-shorter-windows) tests both limits against each of five disruption scenarios. All 30 plans passed validation. The 14-day forecasts changed between eight and 41 shared phases in the first three local dates.
+
+The [CS722 deadline attempt](evidence/30/board_next/README.md#full-cs722-deadline) recorded 386.959 seconds through source completion plus 115.742 seconds before reporting writes. The host filled its disk before the deadline. The [indexed insert comparison](evidence/30/set_insert/README.md) produced no consistent improvement. The [optional Rust check](evidence/30/fragment_next/README.md) reduced generic read time on the separate lifetime envelope from 107.007 to 50.047 seconds. A [per-stream timestamp cache](evidence/30/times_next/README.md) reduced validator hash CPU by 10.4% and 19.6% on smaller executable and forecast samples.
+
+The [offline missed-start study](evidence/30/tail_next/README.md) recovered 671 conditional dates without changing commitments or duties. It kept a finish at every cut for 48 rather than 28 aircraft in the six-shift sample. An undated part still prevents a fleet total on four shifts.
 
 ### Delivery dates and throughput
 
@@ -324,6 +330,8 @@ The [Rust trial](evidence/30/dated/README.md#sql-trial-with-rust-and-verified-in
 The [SQL timing breakdown](evidence/30/dated/README.md#what-costs-time-in-acquisition) covers the first six samples. The benchmark now keeps completed source timings if a worker times out before returning its receipt. Only the completed, independently checked plan can count toward a successful run.
 
 The [dense SQL writer](evidence/30/bind_next/README.md) avoids copying each record into an extra dictionary when five snapshot tables have the exact expected column order. Eight paired trials on 42,688 rows reduced median preparation CPU by 16.4%. Database time was outside this test.
+
+[One app worker per reduced cut](evidence/30/board_next/README.md#three-reduced-cycles-with-a-resident-app-process) rechecked stored evidence before reuse and preserved both scheduling decisions. Cold, recovery and repeat SQL trials on 2,897 released jobs reached the checked lead board in 123–132 seconds and manager view in 186–205 seconds. The authenticated application used separate signer, stager and web credentials.
 
 ### Check the recorded results locally
 
