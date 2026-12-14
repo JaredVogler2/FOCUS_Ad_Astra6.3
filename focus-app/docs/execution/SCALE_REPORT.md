@@ -38,6 +38,12 @@ The [fourth SQL attempt](../../evidence/30/board_next/README.md#full-cs722-deadl
 
 On the separate lifetime sizing envelope an [independent Rust verifier](../../evidence/30/fragment_next/README.md) reduced generic read time 107.007 → 50.047 s. The next SQL experiment must separately time authenticated stored readback, the scheduling and validation workers, and both displays. Do not subtract the observed 57 seconds from the different full SQL workload.
 
+### Input recovery and scheduling cost
+
+A [five-aircraft interruption trial](../../evidence/30/recovery_next/README.md) placed a failure between the last reporting insert and commit in two disposable SQL databases. The source remained sealed, all snapshot writes rolled back and both retries verified all 35 reporting tables. Accelerated database recovery reduced sampled log allocation from 1,096 to 328 MiB in this comparison. Total time through recovery was 198.486 s without it and 199.343 s with it. Measure the log, version storage, tempdb and space left during a larger run before extrapolating. Index-ordered verification saved time on edges and took longer on jobs and phases. The three combined averages differed by less than 2%.
+
+[Immediate booking](../../evidence/30/immediate_next/README.md) removed repeated checks of the same first crew inside one placement transaction. Median placement CPU fell 6.9% on each of two small workloads. [Cyclic collection experiments](../../evidence/30/collection_next/README.md) covered 5,794 and 11,588 jobs on 50 aircraft. Raising one threshold only in disposable workers reduced forecast CPU by 13.3% and 26.5% respectively. The displayed peak resident memory rose by less than 0.5 MiB in each comparison. This result needs confirmation on full inputs and long-running workers. Do not add these separate measurements to estimate time to publication.
+
 ### Timing the earlier lead display
 
 The [team board trials](../../evidence/30/board_next/README.md) started with the same 20-minute lead and recorded separate times through executable finalization, verified lead assignments and the manager view. In the cold CS722 case these were 127.135, 149.998 and 217.228 s. The manager display includes all team checks as well as the forecast. Across cold, recovery and repeat, the lead saw 14 ready assignments and 22 waiting for one or more reasons. The baseline covered 906 work units. The authenticated application and the [public summary](https://focus-ad-astra.vercel.app/#readiness) serve different audiences.

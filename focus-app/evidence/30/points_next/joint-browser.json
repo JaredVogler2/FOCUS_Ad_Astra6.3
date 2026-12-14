@@ -1,0 +1,15 @@
+{
+  "chromium": "156.0.8078.79",
+  "widths": [
+    320,
+    375,
+    430,
+    768,
+    960,
+    1280,
+    1600
+  ],
+  "choices_per_width": 30,
+  "sha256": "c97b16c246c07ccfd2bacda6ff98e2e2b0bf82764b16d3cad58451832051d2bb",
+  "offline": true
+}

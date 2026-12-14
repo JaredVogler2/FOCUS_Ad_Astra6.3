@@ -6,6 +6,9 @@ Read the [scale report](../../docs/execution/SCALE_REPORT.md) for the gap to 900
 
 ## Latest checks
 
+* [Shared QA across two teams](points_next/JOINT.md) explains why team contributions and grades must be distinguished. All 423 unequal-cost pairs favored the lower projected penalty.
+* [SQL rollback and retry](recovery_next/README.md) verified both five-aircraft input recoveries. [Immediate booking](immediate_next/README.md) and [cyclic collection](collection_next/README.md) compare scheduling CPU and decisions.
+
 * [Full CS722 attempt](board_next/README.md#full-cs722-deadline) reached the deadline and ran out of disk during reporting writes. No plan was issued.
 * [Generic Rust validation](fragment_next/README.md), [time conversion](times_next/README.md) and [one indexed insert](set_insert/README.md) compare matched inputs. Only the first two showed substantial improvements.
 * [Read-only additional forecasts](tail_next/README.md) preserved the issued schedule and all known finishes. They restored 671 deferred job occurrences. One undated shortage remained on each affected shift.

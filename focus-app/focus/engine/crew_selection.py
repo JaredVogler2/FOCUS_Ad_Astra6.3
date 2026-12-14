@@ -1,4 +1,4 @@
-"""Choose a simultaneous, individually qualified crew and return an uncommitted booking."""
+"""Choose a simultaneous, individually qualified crew for the duty ledger."""
 
 from __future__ import annotations
 
@@ -122,12 +122,14 @@ def choose_crew(
     window: tuple[int, int] | None = None,
     _reuse: _SlotReuse | None = None,
     _booking_only: bool = False,
+    _book_first: bool = False,
 ) -> tuple[CrewChoice | None, str]:
     """Try an incumbent exactly or enumerate full crews within the policy limit.
 
-    All probes are read-only. A caller may commit the returned booking, including
-    tools and any transfers, as part of its placement transaction.
-    Slot search can opt out of the preference report for a first-crew success.
+    Probes return an uncommitted booking, including tools and any transfers.
+    Only slot search can request immediate placement of the first ranked crew
+    for ordinary work. In that case BOOKED explicitly reports a completed
+    ledger operation. Every other success still requires a separate commit.
     """
     if type(count) is not int or count <= 0:
         return None, "CREW_DEMAND_UNAVAILABLE: no sourced positive crew demand (never clamped to 1)"
@@ -243,13 +245,21 @@ def choose_crew(
         room = ledger.pool_caps[pool_id] - len(active)
         crew = _first_crew(qualified, count, key, active, room, ctx.policy)
         if crew and ledger.cap_problem(pool_id, crew, kind, active) is None:
+            # This combination wins as soon as its full ledger check passes.
+            # Book it in one operation without exporting a saved proposal.
+            immediate = _book_first and phase is not None and phase.kind == "WORK"
             try:
-                first = plan(crew)
+                first = (
+                    ledger.book(assignment_id, crew, line, shift_id, pool_id, segments)
+                    if immediate
+                    else plan(crew)
+                )
             except LedgerError:
                 # Preserve the full free count, bound and precise failure.
                 pass
             else:
-                return CrewChoice(first.crew, first, considered, qualified_count, ()), "SELECTED"
+                status = "BOOKED" if immediate else "SELECTED"
+                return CrewChoice(first.crew, first, considered, qualified_count, ()), status
     for person in qualified:
         if not prefilter and conflict(person, shift_id, pool_id, segments):
             continue

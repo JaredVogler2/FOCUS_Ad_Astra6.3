@@ -63,6 +63,10 @@ These pairs share underlying schedules. Zero reversals tests an ordering built i
 
 **A policy conflict remains.** In 2 of 108 one-for-one exchanges of equal minutes in the small tests, once other work was missed, an extra job protected more fleet value than a planned job. In the 50-aircraft test, AD and BCF each use 80 minutes. AD has less planned work and lower cost. The economic rule can prefer a substitution, contrary to the existing strict planned-minute preference. The full plan still won every tested context. A supervisor should review such recoveries, never encourage a crew to chase forecast points. No change to [SP-P3 or SP-P10](../../../../docs/reference/15_SCORING_POLICY_DECISION.md) is authorized by this experiment.
 
+## What happens across teams?
+
+A [two-team test](JOINT.md) found that a team's share of the total could increase when its choice raised the fleet penalty. Apply this formula once to the scope being assessed. Price shared effects jointly and use job shares as explanations. For a team evaluation, hold other teams at their planned choices and withhold when the observed choices invalidate the comparison. This experiment covers 30 combinations with independent labor budgets. Interchangeable crews, commitments across shifts and historical pooling remain open.
+
 ## What if the pre-shift assumptions change?
 
 A [sensitivity test](sensitivity.py) moved one external prerequisite 20 minutes later for each aircraft in turn. The study solved 50 × 40 fresh matching problems using the same priced jobs and QA calendar. Every matching met its independently checked lower bound. The original full plan remained cheapest or tied for cheapest in all 50 trials.

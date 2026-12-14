@@ -394,7 +394,8 @@ def bulk_insert(
     The byte limit is on unescaped ASCII JSON before driver quoting. The database
     enforces roles and key uniqueness. Preserve SQL NULL separately from empty text.
     Optional common_id requires the initial PlanId or SnapshotId on *every* input
-    to equal that value. Compression leaves the uncompressed JSON cap unchanged.
+    to equal that value. Readiness gaps use their owning SourceRunId instead.
+    Compression leaves the uncompressed JSON cap unchanged.
     """
     observer = _bulk_observer.get()
     started = perf_counter_ns() if observer is not None else None
@@ -411,7 +412,10 @@ def bulk_insert(
     if shared:
         if (
             len(fields) < 2
-            or fields[0].name not in {"PlanId", "SnapshotId"}
+            or (
+                fields[0].name not in {"PlanId", "SnapshotId"}
+                and (target != "focus.ReadinessGap" or fields[0].name != "SourceRunId")
+            )
             or fields[0].sql_type.lower() != "varchar(80)"
             or fields[0].nullable
         ):

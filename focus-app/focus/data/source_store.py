@@ -577,7 +577,9 @@ class Sources:
                 )
                 for i, g in enumerate(items, 1)
             )
-            bulk_insert(cur, self.store.catalog, "focus.ReadinessGap", rows, columns=columns)
+            bulk_insert(
+                cur, self.store.catalog, "focus.ReadinessGap", rows, columns=columns, common_id=run_id
+            )
 
     def complete(self, run_id: str, manifest: bytes, skew_minutes: Decimal) -> None:
         require_id(run_id, "RUN")

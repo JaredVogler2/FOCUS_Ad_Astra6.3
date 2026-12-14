@@ -1,0 +1,563 @@
+{
+  "cases": {
+    "shared": {
+      "fleet": {
+        "aircraft": 5,
+        "all_jobs": 1760,
+        "edges": 6182,
+        "open_jobs": 1760,
+        "people": 42,
+        "phases": 3800,
+        "virtual_people": 90
+      },
+      "forecast": {
+        "duty": {
+          "TRAVEL": 646,
+          "WORK": 3722
+        },
+        "median_ns": {
+          "after": {
+            "cpu_ns": 703532154.5,
+            "wall_ns": 707697066.5
+          },
+          "before": {
+            "cpu_ns": 755713083.0,
+            "wall_ns": 755863116.5
+          }
+        },
+        "profile": {
+          "after": {
+            "ledger": {
+              "TRAVEL_INFEASIBLE": 2652,
+              "derive": 4202,
+              "plan": 5194,
+              "successful": 2542
+            },
+            "separate_commits": 350,
+            "slot_attempts": 3884,
+            "slot_successes": 2040,
+            "trace_sha256": "51115f78544c1fd800069a9275b7118d1dbf9de7e8d92277668ddd9e5282487a"
+          },
+          "before": {
+            "ledger": {
+              "TRAVEL_INFEASIBLE": 2652,
+              "derive": 5309,
+              "plan": 6884,
+              "successful": 4232
+            },
+            "separate_commits": 2040,
+            "slot_attempts": 3884,
+            "slot_successes": 2040,
+            "trace_sha256": "51115f78544c1fd800069a9275b7118d1dbf9de7e8d92277668ddd9e5282487a"
+          }
+        },
+        "samples": [
+          {
+            "arm": "before",
+            "cpu_ns": 752971750,
+            "wall_ns": 752976318
+          },
+          {
+            "arm": "after",
+            "cpu_ns": 692165883,
+            "wall_ns": 696327253
+          },
+          {
+            "arm": "after",
+            "cpu_ns": 666199211,
+            "wall_ns": 666302597
+          },
+          {
+            "arm": "before",
+            "cpu_ns": 712274534,
+            "wall_ns": 712385396
+          },
+          {
+            "arm": "before",
+            "cpu_ns": 763915843,
+            "wall_ns": 765210740
+          },
+          {
+            "arm": "after",
+            "cpu_ns": 668697411,
+            "wall_ns": 668797382
+          },
+          {
+            "arm": "after",
+            "cpu_ns": 714898426,
+            "wall_ns": 729256412
+          },
+          {
+            "arm": "before",
+            "cpu_ns": 748675033,
+            "wall_ns": 748893501
+          },
+          {
+            "arm": "before",
+            "cpu_ns": 758454416,
+            "wall_ns": 758749915
+          },
+          {
+            "arm": "after",
+            "cpu_ns": 718703832,
+            "wall_ns": 719066880
+          },
+          {
+            "arm": "after",
+            "cpu_ns": 719701929,
+            "wall_ns": 719770234
+          },
+          {
+            "arm": "before",
+            "cpu_ns": 781575601,
+            "wall_ns": 788482268
+          }
+        ],
+        "state_sha256": "a138abea8a244cf1c696520e8b786b8924a5f7aba8a365a7e3c3480267235418"
+      },
+      "paired": {
+        "EXECUTABLE": {
+          "matched": {
+            "assignments": 1683,
+            "candidate_sha": "15176b11378ea8450ef626884bc4065215c8a12ee72728427afb5559eef30aa0",
+            "checks": {
+              "E_CAPABILITY": 1683,
+              "E_COMMITMENT": 0,
+              "E_CS": 20,
+              "E_ECONOMICS": 5,
+              "E_INVENTORY": 1760,
+              "E_LINEAGE": 1,
+              "V1": 1683,
+              "V2": 6182,
+              "V3": 1400,
+              "V4": 1683,
+              "V5": 1683,
+              "V6": 2676,
+              "V7": 368,
+              "V8": 720,
+              "V9": 352
+            },
+            "decision_digest": "67c36e46ed2c1fb2cd921f23c922d8bf126dd7b57c2be0a4cb415281d075f8eb",
+            "dispositions": 1760,
+            "duties": 2676,
+            "known_cents": {
+              "den": 1,
+              "num": 0
+            },
+            "proof_sha": "d33003c0df1ed693d898d1343bc583e5e6e0ffc627881b1196b7dc92223fffd6",
+            "required_skips": 0,
+            "retained": [
+              [
+                "f0e503c3aca6427cff26c8ad69d72e8e15b61ab7df55733489e4b938dea73c5d",
+                "69ed7c8fc671865e78eccf97e535db08955e7353d818a11d63652d4c38e2f5a5"
+              ],
+              [
+                "c43d2ffdb91a7b2570ceb07a30b95b4bc9aee2715e792a4b42b34c3a93c1a6f7",
+                "0cbafcd51eb76fd4c125693f623cac5f8218082fe9b58087a69c9763a29b29cd"
+              ]
+            ],
+            "unpriced": 4,
+            "violations": 0
+          },
+          "samples": [
+            {
+              "arm": "before",
+              "cpu_ns": 2260253218,
+              "wall_ns": 2269854044
+            },
+            {
+              "arm": "after",
+              "cpu_ns": 2175069364,
+              "wall_ns": 2188760017
+            }
+          ]
+        },
+        "FORECAST": {
+          "matched": {
+            "assignments": 2439,
+            "candidate_sha": "8a447b84bd37e08e538df491058d30033ba2b65ad7c97635bb92672847eed011",
+            "checks": {
+              "E_CAPABILITY": 2439,
+              "E_COMMITMENT": 0,
+              "E_CS": 20,
+              "E_ECONOMICS": 5,
+              "E_INVENTORY": 1760,
+              "E_LINEAGE": 1,
+              "V1": 2439,
+              "V2": 6182,
+              "V3": 2040,
+              "V4": 2439,
+              "V5": 2439,
+              "V6": 4368,
+              "V7": 506,
+              "V8": 720,
+              "V9": 992
+            },
+            "decision_digest": "0f0bbc282887967883324e8696cfca1529abd4654de7536b1707385c74b6fe53",
+            "dispositions": 1760,
+            "duties": 4368,
+            "known_cents": {
+              "den": 15840,
+              "num": 866462586641
+            },
+            "proof_sha": "4d97883316fff410326151a03a704970d794866fc0c4a76bbb543a3ad6af5c04",
+            "required_skips": 0,
+            "retained": [
+              [
+                "3f0406d2ce4bdcfaac1f1e01f6b73df6b6f45ca947a1b76012dc090e9182ad26",
+                "9309107ff086924b7749e173f00641290e9405872fb23589ba1d95cee6b636b9"
+              ]
+            ],
+            "unpriced": 0,
+            "violations": 0
+          },
+          "samples": [
+            {
+              "arm": "after",
+              "cpu_ns": 3467633009,
+              "wall_ns": 3471529376
+            },
+            {
+              "arm": "before",
+              "cpu_ns": 3599245763,
+              "wall_ns": 3607358597
+            }
+          ]
+        }
+      },
+      "policy_sha256": "632cbba60565bea856d166b912e199bcb1ca6de807977a1fbded61ddfe60c7da",
+      "snapshot": "SNP-6d16aec378960ad47f290d0155397e353bc8ff92bb5ade21a68ecae24ac4f9cd",
+      "spec": {
+        "aircraft": 5,
+        "baseline_tasks": 224,
+        "cs722_profile": true,
+        "etrac_dates": "complete",
+        "horizon_days": 48,
+        "open_rework_percent": 100,
+        "rework_tasks": 128,
+        "rework_weights": [
+          1,
+          1,
+          4,
+          4
+        ],
+        "seed": 2601027,
+        "team_count": 1
+      }
+    },
+    "staggered": {
+      "fleet": {
+        "aircraft": 50,
+        "all_jobs": 1454,
+        "edges": 5364,
+        "open_jobs": 1454,
+        "people": 102,
+        "phases": 3284,
+        "virtual_people": 90
+      },
+      "forecast": {
+        "duty": {
+          "TRAVEL": 1231,
+          "WORK": 2614
+        },
+        "median_ns": {
+          "after": {
+            "cpu_ns": 537109367.0,
+            "wall_ns": 537294992.0
+          },
+          "before": {
+            "cpu_ns": 576914457.0,
+            "wall_ns": 578751242.5
+          }
+        },
+        "profile": {
+          "after": {
+            "ledger": {
+              "TRAVEL_INFEASIBLE": 1650,
+              "derive": 3678,
+              "plan": 4300,
+              "successful": 2650
+            },
+            "separate_commits": 526,
+            "slot_attempts": 2278,
+            "slot_successes": 1830,
+            "trace_sha256": "93abf4aae057a2369fb7a49cc1400b69bd5b32643bf235b2734ff0e2bf932c7a"
+          },
+          "before": {
+            "ledger": {
+              "TRAVEL_INFEASIBLE": 1650,
+              "derive": 4602,
+              "plan": 5604,
+              "successful": 3954
+            },
+            "separate_commits": 1830,
+            "slot_attempts": 2278,
+            "slot_successes": 1830,
+            "trace_sha256": "93abf4aae057a2369fb7a49cc1400b69bd5b32643bf235b2734ff0e2bf932c7a"
+          }
+        },
+        "samples": [
+          {
+            "arm": "before",
+            "cpu_ns": 582756601,
+            "wall_ns": 583922793
+          },
+          {
+            "arm": "after",
+            "cpu_ns": 551890369,
+            "wall_ns": 552735598
+          },
+          {
+            "arm": "after",
+            "cpu_ns": 577263961,
+            "wall_ns": 578491077
+          },
+          {
+            "arm": "before",
+            "cpu_ns": 581770029,
+            "wall_ns": 582640778
+          },
+          {
+            "arm": "before",
+            "cpu_ns": 572058885,
+            "wall_ns": 574861707
+          },
+          {
+            "arm": "after",
+            "cpu_ns": 537950405,
+            "wall_ns": 538184725
+          },
+          {
+            "arm": "after",
+            "cpu_ns": 536268329,
+            "wall_ns": 536405259
+          },
+          {
+            "arm": "before",
+            "cpu_ns": 619001442,
+            "wall_ns": 618986566
+          },
+          {
+            "arm": "before",
+            "cpu_ns": 568155117,
+            "wall_ns": 569277436
+          },
+          {
+            "arm": "after",
+            "cpu_ns": 529931316,
+            "wall_ns": 529942664
+          },
+          {
+            "arm": "after",
+            "cpu_ns": 526208087,
+            "wall_ns": 526221931
+          },
+          {
+            "arm": "before",
+            "cpu_ns": 559148402,
+            "wall_ns": 559147686
+          }
+        ],
+        "state_sha256": "46fef93bfaab1415029b5cbd71669350f25687c5bcbc84fadc16281ca160f92c"
+      },
+      "paired": {
+        "EXECUTABLE": {
+          "matched": {
+            "assignments": 1529,
+            "candidate_sha": "fce7d24cde996445de3895363a64774a61d7d57989676c3e5102a5a46e0bb1e3",
+            "checks": {
+              "E_CAPABILITY": 1529,
+              "E_COMMITMENT": 0,
+              "E_CS": 146,
+              "E_ECONOMICS": 50,
+              "E_INVENTORY": 1454,
+              "E_LINEAGE": 1,
+              "V1": 1529,
+              "V2": 5364,
+              "V3": 1366,
+              "V4": 1529,
+              "V5": 1529,
+              "V6": 2758,
+              "V7": 679,
+              "V8": 1897,
+              "V9": 209
+            },
+            "decision_digest": "f6581e32a6b46adecff496b04b41a226263f105e2b3a27ca2e8f5b76695cca93",
+            "dispositions": 1454,
+            "duties": 2758,
+            "known_cents": {
+              "den": 1,
+              "num": 0
+            },
+            "proof_sha": "c640e35c44e77a8122f89cb31da13775becb89a064ee1509fee4b250dfb01ec2",
+            "required_skips": 0,
+            "retained": [
+              [
+                "b21f4928820e3c3febf4a7bb9ff43e54543279bd985f0328c63aa4948d6a769c",
+                "543321169c55ed5c7c14444c789316e39fe98fe3bf2877869e81dba1aab3d81d"
+              ],
+              [
+                "001a901201422d117819ad91df77359db896a50d9d30b021be710cc7030eee47",
+                "b05375387e0e1c69e140f191622b40e303bb4b452522ac2240bb534ecf446d6e"
+              ]
+            ],
+            "unpriced": 33,
+            "violations": 0
+          },
+          "samples": [
+            {
+              "arm": "before",
+              "cpu_ns": 2354338833,
+              "wall_ns": 2355482381
+            },
+            {
+              "arm": "after",
+              "cpu_ns": 2232321295,
+              "wall_ns": 2232282939
+            }
+          ]
+        },
+        "FORECAST": {
+          "matched": {
+            "assignments": 2043,
+            "candidate_sha": "29e07dbad84252c762385ba6663732f244bf682a756c35d6cb344259007abd41",
+            "checks": {
+              "E_CAPABILITY": 2043,
+              "E_COMMITMENT": 0,
+              "E_CS": 168,
+              "E_ECONOMICS": 50,
+              "E_INVENTORY": 1454,
+              "E_LINEAGE": 1,
+              "V1": 2043,
+              "V2": 5364,
+              "V3": 1830,
+              "V4": 2043,
+              "V5": 2043,
+              "V6": 3844,
+              "V7": 775,
+              "V8": 1897,
+              "V9": 673
+            },
+            "decision_digest": "554ef34a4ea201eab4008ce7362f809d2c1e414bc0712257e9066e0b1d318267",
+            "dispositions": 1454,
+            "duties": 3844,
+            "known_cents": {
+              "den": 1,
+              "num": 0
+            },
+            "proof_sha": "3926af18535412a4a0a93c10d2a02b6d25f38cb3a0551453ec5479bdde93cd23",
+            "required_skips": 0,
+            "retained": [
+              [
+                "628c9738837e4b62ee3ac7d831878f016fd872dea9a8af00d89be7065130fc1b",
+                "666895adf7d4f6a0d4f2fd59d7b1002f929d2a5344575307c821c502446ff970"
+              ],
+              [
+                "9c2a2237251b7689206bcccd527bf7a705b34d90b9bb72abfd2f5489a1d844a5",
+                "61ac058c48747b5b8868ee1dc5ebe188823feddd64747dcb777f39068cd8d8da"
+              ]
+            ],
+            "unpriced": 0,
+            "violations": 0
+          },
+          "samples": [
+            {
+              "arm": "after",
+              "cpu_ns": 3009531339,
+              "wall_ns": 3014245554
+            },
+            {
+              "arm": "before",
+              "cpu_ns": 3061414759,
+              "wall_ns": 3061496915
+            }
+          ]
+        }
+      },
+      "policy_sha256": "632cbba60565bea856d166b912e199bcb1ca6de807977a1fbded61ddfe60c7da",
+      "snapshot": "SNP-8f86e9793a1e66ca350041a33f4efbedb9b830fea81c4744f842fb4d5924b249",
+      "spec": {
+        "aircraft": 50,
+        "baseline_tasks": 32,
+        "cs722_profile": true,
+        "etrac_dates": "complete",
+        "horizon_days": 90,
+        "release_lead_days": 30,
+        "rework_tasks": 20,
+        "rework_weights": [
+          1,
+          1,
+          4,
+          4
+        ],
+        "seed": 2601028,
+        "team_count": 3
+      }
+    }
+  },
+  "engine": "python",
+  "hardware": {
+    "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "packages": {
+      "Flask": "3.1.3",
+      "Jinja2": "3.1.6",
+      "MarkupSafe": "3.0.4",
+      "PyYAML": "6.0.4",
+      "Pygments": "2.21.0",
+      "Werkzeug": "3.1.9",
+      "blinker": "1.9.0",
+      "click": "8.5.1",
+      "greenlet": "3.5.6",
+      "hypothesis": "6.173.2",
+      "iniconfig": "2.3.1",
+      "itsdangerous": "2.2.0",
+      "ortools": null,
+      "packaging": "26.4",
+      "playwright": "1.66.0",
+      "pluggy": "1.7.0",
+      "pycryptodome": "4.7.0",
+      "pymssql": "2.4.7",
+      "pytest": "9.2.0",
+      "ruff": "0.17.7",
+      "sortedcontainers": "2.4.0",
+      "teradatasql": "20.0.0.76",
+      "tzdata": "2026.6",
+      "waitress": "3.0.2"
+    },
+    "packages_sha": "1a7fcbf8ea90d24dbe90bd4aaa1ce4d9aff8ecc7a57d066c1dcd0c117f9bf15d",
+    "python": "3.12.14",
+    "ram_bytes": 17179869184,
+    "vcpu": 4
+  },
+  "hashseed": 42,
+  "peak_rss_kib": 195140,
+  "source": {
+    "after": {
+      "focus/engine/crew_selection.py": "846c2d4193ebe9d19bf43d51947c5b43a2d2f3cf512afcac4e7090a2f3cf7bbd",
+      "focus/engine/max/optimizer/slots.py": "253defca3f8b1cfddf5f43ffb6b25478635e3d9b5b10d3db502926042c4e1a8d"
+    },
+    "base": "7d1b4d7d38a408f9993a38710eeaebed73e3926e",
+    "before": {
+      "focus/engine/crew_selection.py": "c0362a034b1b9b58738a2df31f612c5adaaa26d06363694220539a77fed04d20",
+      "focus/engine/max/optimizer/slots.py": "78e588c531053404380d13997d00efe2a824a1ec568fd0b2fb17b4776ba2debe"
+    },
+    "driver_sha256": "15991c3ce4278e782c14cb3cb4934f2880347bea7c2917e05dba836d387ca68e",
+    "inputs": [
+      "focus",
+      "tests",
+      "fixtures",
+      "schema",
+      "sql",
+      "pyproject.toml",
+      "requirements.lock",
+      "evidence/30/rank_next/compare.py",
+      "evidence/30/crew_next/compare.py",
+      "evidence/30/horizon/parallel.py",
+      "evidence/30/horizon/compare.py",
+      "evidence/30/dated/reduced.py"
+    ],
+    "manifest_sha256": "22e23b7aa9c384f5daf05b8f3df300b90d29a82f354a84206b85b0ae38587434"
+  },
+  "synthetic": true
+}

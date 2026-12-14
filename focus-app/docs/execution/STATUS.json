@@ -6873,6 +6873,12 @@
         "evidence/30/chunks/README.md",
         "evidence/30/chunks/compare.py",
         "evidence/30/chunks/results.json",
+        "evidence/30/collection_next/README.md",
+        "evidence/30/collection_next/compare.py",
+        "evidence/30/collection_next/denser.json",
+        "evidence/30/collection_next/denser.py",
+        "evidence/30/collection_next/results.json",
+        "evidence/30/collection_next/test_collection.py",
         "evidence/30/crew_next/README.md",
         "evidence/30/crew_next/compare.py",
         "evidence/30/crew_next/results.json",
@@ -6981,6 +6987,9 @@
         "evidence/30/hydration/README.md",
         "evidence/30/hydration/compare.py",
         "evidence/30/hydration/results.json",
+        "evidence/30/immediate_next/README.md",
+        "evidence/30/immediate_next/compare.py",
+        "evidence/30/immediate_next/results.json",
         "evidence/30/ingest_next/README.md",
         "evidence/30/ingest_next/compare.py",
         "evidence/30/ingest_next/compare_gaps.py",
@@ -7027,19 +7036,28 @@
         "evidence/30/points_next/BACKFILL.md",
         "evidence/30/points_next/DECISION.md",
         "evidence/30/points_next/IMPACT.md",
+        "evidence/30/points_next/JOINT.md",
         "evidence/30/points_next/README.md",
         "evidence/30/points_next/RESCUE.md",
         "evidence/30/points_next/SLACK.md",
         "evidence/30/points_next/SLOTS.md",
         "evidence/30/points_next/backfill.json",
         "evidence/30/points_next/backfill.py",
+        "evidence/30/points_next/browser.py",
         "evidence/30/points_next/compare.py",
         "evidence/30/points_next/decision.json",
         "evidence/30/points_next/decision.py",
         "evidence/30/points_next/impact.json",
         "evidence/30/points_next/impact.py",
+        "evidence/30/points_next/joint-1280.png",
+        "evidence/30/points_next/joint-375.png",
+        "evidence/30/points_next/joint-browser.json",
+        "evidence/30/points_next/joint.html",
+        "evidence/30/points_next/joint.json",
+        "evidence/30/points_next/joint_study.py",
         "evidence/30/points_next/oracle.py",
         "evidence/30/points_next/paired.json",
+        "evidence/30/points_next/preview.py",
         "evidence/30/points_next/rescue.json",
         "evidence/30/points_next/rescue.py",
         "evidence/30/points_next/sensitivity.json",
@@ -7048,15 +7066,19 @@
         "evidence/30/points_next/slack.py",
         "evidence/30/points_next/slots.json",
         "evidence/30/points_next/slots.py",
+        "evidence/30/points_next/team_slots.py",
         "evidence/30/points_next/test_backfill.py",
         "evidence/30/points_next/test_decision.py",
         "evidence/30/points_next/test_impact.py",
+        "evidence/30/points_next/test_joint_guards.py",
+        "evidence/30/points_next/test_joint_study.py",
         "evidence/30/points_next/test_oracle.py",
         "evidence/30/points_next/test_replay.py",
         "evidence/30/points_next/test_rescue.py",
         "evidence/30/points_next/test_sensitivity.py",
         "evidence/30/points_next/test_slack.py",
         "evidence/30/points_next/test_slots.py",
+        "evidence/30/points_next/test_team_slots.py",
         "evidence/30/production/50/admitted.json",
         "evidence/30/production/50/executable.json",
         "evidence/30/production/50/python.aa2143e.failure.json",
@@ -7086,6 +7108,11 @@
         "evidence/30/receipt_next/README.md",
         "evidence/30/receipt_next/compare.py",
         "evidence/30/receipt_next/results.json",
+        "evidence/30/recovery_next/README.md",
+        "evidence/30/recovery_next/compare.py",
+        "evidence/30/recovery_next/off.json",
+        "evidence/30/recovery_next/on.json",
+        "evidence/30/recovery_next/test_recovery.py",
         "evidence/30/restore/README.md",
         "evidence/30/restore/compare.py",
         "evidence/30/restore/fleet.json",
@@ -7422,6 +7449,7 @@
         "tests/unit/test_fullscale_fixture.py",
         "tests/unit/test_hydration_pooling.py",
         "tests/unit/test_identity_time_memo.py",
+        "tests/unit/test_immediate_ledger.py",
         "tests/unit/test_inventory_chunks.py",
         "tests/unit/test_large_payloads.py",
         "tests/unit/test_ledger_rank_cache.py",
@@ -7433,6 +7461,7 @@
         "tests/unit/test_pnet_generation.py",
         "tests/unit/test_points_lab.py",
         "tests/unit/test_preflight.py",
+        "tests/unit/test_projection_index_read.py",
         "tests/unit/test_projection_memory.py",
         "tests/unit/test_projection_reasons.py",
         "tests/unit/test_projection_rehearsal.py",
@@ -7450,6 +7479,7 @@
         "tests/unit/test_snapshot_sql_insert.py",
         "tests/unit/test_sql_binary_rpc.py",
         "tests/unit/test_sql_binary_trial.py",
+        "tests/unit/test_sql_bulk.py",
         "tests/unit/test_sql_lookahead.py",
         "tests/unit/test_stager_batches.py",
         "tests/unit/test_staggered_fleet.py",
@@ -7482,6 +7512,7 @@
         "tools/scoring_lab/facts.py",
         "tools/scoring_lab/fleet_choice.py",
         "tools/scoring_lab/harm.py",
+        "tools/scoring_lab/joint.py",
         "tools/scoring_lab/metrics.py",
         "tools/scoring_lab/points.py",
         "tools/scoring_lab/preregistration.yaml",
@@ -8507,6 +8538,41 @@
           "observed": "262784 bytes match, 40 choices at seven widths, links between both scoring labs work.",
           "evidence": "docs/execution/dashboard/choice-live.json",
           "pass": true
+        },
+        {
+          "case": "Two teams change work under shared QA",
+          "expected": "One formula and joint penalty, no higher-cost winner, hold changed team choices",
+          "observed": "All 423 unequal-cost pairs correctly ordered. 75 reviewed unilateral pairs favored cheaper work, 48 involved a review. 44 of 60 team evaluations retained. Individual job shares unsuitable as team grades.",
+          "evidence": "evidence/30/points_next/JOINT.md",
+          "pass": true
+        },
+        {
+          "case": "Offline two-team comparison",
+          "expected": "Each job allocation reconciles to one score for every feasible input",
+          "observed": "30 outcomes on 7 widths with both selectors and all four presets. Loaded archived HTML bytes into offline Chromium. File navigation restricted.",
+          "evidence": "evidence/30/points_next/joint-browser.json",
+          "pass": true
+        },
+        {
+          "case": "Restricted SQL worker failure before snapshot commit",
+          "expected": "No partial snapshot or head, recover from sealed source without repeating gaps",
+          "observed": "21,376 jobs, 118,132 gaps once and 280,140 reporting rows with all 35 tables checked in each trial. 199.343 and 198.486 s through recovery. Source only.",
+          "evidence": "evidence/30/recovery_next/README.md",
+          "pass": true
+        },
+        {
+          "case": "Checked first-crew booking",
+          "expected": "Preserve slot and decision records, duty, tools and all required checks",
+          "observed": "6.9% less median placement CPU on two reduced fixtures. Eight solves matched. Separate Rust parity gate passed.",
+          "evidence": "evidence/30/immediate_next/results.json",
+          "pass": true
+        },
+        {
+          "case": "Cyclic collection in disposable workers",
+          "expected": "Equal decisions and proof checks in each arm with cleanup included",
+          "observed": "16 solves on two reduced 50-aircraft cuts. Forecast median CPU fell 13.3% and 26.5%, no application threshold change.",
+          "evidence": "evidence/30/collection_next/README.md",
+          "pass": true
         }
       ],
       "commands": [
@@ -9413,6 +9479,66 @@
         {
           "cmd": "python /tmp/testchoice41.py /tmp/choice-verified41/index.html https://focus-ad-astra.vercel.app/",
           "exit": 0
+        },
+        {
+          "cmd": "GitHub push workflows at 7d1b4d7 both succeeded",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/unit/test_sql_bulk.py tests/unit/test_sql_binary_trial.py tests/unit/test_acquisition.py tests/unit/test_fixture_gap_wire.py tests/sql/test_repository_contract.py (89 passed)",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/unit/test_{projection_index_read,snapshot_projection_bulk,wide_projection_read,projections,scalar_manifest,projection_stream_check,projection_manifest_speed}.py (109 passed)",
+          "exit": 0
+        },
+        {
+          "cmd": "PYTHONHASHSEED=42 python -B evidence/30/immediate_next/compare.py plus 240 focused tests listed in its README",
+          "exit": 0
+        },
+        {
+          "cmd": "Two instances from tools/disposable_sql.sh and bash tools/verify_sql_server.sh, python -B -m evidence.30.recovery_next.compare --aircraft 5 --adr on then off",
+          "exit": 0
+        },
+        {
+          "cmd": "FOCUS_CONTRACT_SQL=1 python -B -m pytest -q tests/sql/test_repository_contract.py tests/sql/test_binary_snapshot.py (30 passed)",
+          "exit": 0
+        },
+        {
+          "cmd": "PYTHONHASHSEED=42 nice -n 10 python -B -m evidence.30.collection_next.compare",
+          "exit": 0
+        },
+        {
+          "cmd": "PYTHONHASHSEED=42 nice -n 10 python -B -m evidence.30.collection_next.denser",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.30.points_next.joint_study and python -m evidence.30.points_next.preview",
+          "exit": 0
+        },
+        {
+          "cmd": "python -B -m evidence.30.points_next.browser (direct file navigation was blocked, loaded same verified bytes with set_content for all widths)",
+          "exit": 0
+        },
+        {
+          "cmd": "PYTHONHASHSEED=42 .venv/bin/python -B -m pytest -q -p no:cacheprovider --tb=short tests/integration/test_pipeline_ci.py tests/unit/test_policy_registry.py tests/unit/test_score*.py tests/unit/test_scoring*.py evidence/30/horizon evidence/30/delta_next evidence/30/transport_next evidence/30/binary_next evidence/30/board_next evidence/30/fragment_next/test_fleet.py evidence/30/set_insert evidence/30/tail_next evidence/30/points_next evidence/30/recovery_next evidence/30/collection_next docs/execution/dashboard/test_risk_data.py (352 passed)",
+          "exit": 0
+        },
+        {
+          "cmd": "python docs/execution/dashboard/trial_data.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/unit/test_points_lab.py tests/scoring_lab (75 passed)",
+          "exit": 0
+        },
+        {
+          "cmd": "bash tools/verify_native.sh (195 native and fragment checks, six matching paired runs)",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m ruff check . and explicit new evidence checks, python tools/check_imports.py, all three policy verify calls and web preflight",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -9442,6 +9568,9 @@
         "evidence/30/board_next/resident/native.json",
         "evidence/30/candidate_next/README.md",
         "evidence/30/chunks/",
+        "evidence/30/collection_next/README.md",
+        "evidence/30/collection_next/denser.json",
+        "evidence/30/collection_next/results.json",
         "evidence/30/crew_next/results.json",
         "evidence/30/dated/50/acquisition.json",
         "evidence/30/dated/50/executable.json",
@@ -9485,6 +9614,8 @@
         "evidence/30/horizon/shifts.json",
         "evidence/30/horizon/windows.json",
         "evidence/30/hydration/",
+        "evidence/30/immediate_next/README.md",
+        "evidence/30/immediate_next/results.json",
         "evidence/30/ingest_next/README.md",
         "evidence/30/manifest_next/README.md",
         "evidence/30/mixed_shift/",
@@ -9501,6 +9632,7 @@
         "evidence/30/points_next/BACKFILL.md",
         "evidence/30/points_next/DECISION.md",
         "evidence/30/points_next/IMPACT.md",
+        "evidence/30/points_next/JOINT.md",
         "evidence/30/points_next/README.md",
         "evidence/30/points_next/RESCUE.md",
         "evidence/30/points_next/SLACK.md",
@@ -9508,6 +9640,11 @@
         "evidence/30/points_next/backfill.json",
         "evidence/30/points_next/decision.json",
         "evidence/30/points_next/impact.json",
+        "evidence/30/points_next/joint-1280.png",
+        "evidence/30/points_next/joint-375.png",
+        "evidence/30/points_next/joint-browser.json",
+        "evidence/30/points_next/joint.html",
+        "evidence/30/points_next/joint.json",
         "evidence/30/points_next/paired.json",
         "evidence/30/points_next/rescue.json",
         "evidence/30/points_next/sensitivity.json",
@@ -9528,6 +9665,9 @@
         "evidence/30/reader_speed/",
         "evidence/30/readme/",
         "evidence/30/receipt_next/README.md",
+        "evidence/30/recovery_next/README.md",
+        "evidence/30/recovery_next/off.json",
+        "evidence/30/recovery_next/on.json",
         "evidence/30/restore/",
         "evidence/30/restore/fleet.json",
         "evidence/30/reuse/",

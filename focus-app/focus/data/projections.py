@@ -973,7 +973,34 @@ def _stored_layout(table):
     return ",".join(expressions), tuple(readers)
 
 
-def _digest_sql_rows(records, table, *, stored=False):
+_INDEX_IDS = {
+    "focus.SnapshotEdge": ("EdgeId", "EDG"),
+    "focus.SnapshotPhase": ("PhaseId", "PHS"),
+    "focus.SnapshotJob": ("JobId", "JOB"),
+}
+
+
+@dataclass(slots=True)
+class _IndexOrder:
+    """Check the actual stored order independently of SQL Server's collation."""
+
+    snapshot_id: str
+    prefix: str
+    previous: str | None = None
+    ordered: bool = True
+
+    def observe(self, values):
+        # Each key is a fixed ASCII prefix and 64 lowercase hex digits. Python
+        # string ordering on that alphabet is exactly the manifest byte ordering.
+        key = require_id(values[1], self.prefix)
+        if values[0] != self.snapshot_id or key == self.previous:
+            raise SqlError(_MISMATCH)
+        if self.previous is not None and key < self.previous:
+            self.ordered = False
+        self.previous = key
+
+
+def _digest_sql_rows(records, table, *, stored=False, index_order=None):
     """Reconstruct canonical JSON Lines independently from all stored fields."""
     names, conversions = _layout(table)
     if stored:
@@ -984,6 +1011,8 @@ def _digest_sql_rows(records, table, *, stored=False):
     for record in records:
         try:
             values = [convert(v, True) for convert, v in zip(conversions, record, strict=True)]
+            if index_order is not None:
+                index_order.observe(values)
             for i in wire:
                 v = values[i]
                 values[i] = str(v) if isinstance(v, UUID) else _plain(v)
@@ -993,6 +1022,44 @@ def _digest_sql_rows(records, table, *, stored=False):
             raise SqlError(_MISMATCH) from None
         seen += 1
     return seen, digest.hexdigest()
+
+
+def _verify_projection_table(cursor, catalog, snapshot_id, item, *, indexed=True) -> bool:
+    """Verify every stored field. Return True only when the index order sufficed."""
+    table = item.table
+    target = catalog.resolve(table)
+    names, _ = _stored_layout(table)
+    query = f"SELECT {names} FROM {target} WHERE SnapshotId=%s"
+    keys = _key_fields(table)
+    spec = _INDEX_IDS.get(table)
+    if (
+        indexed
+        and spec is not None
+        and tuple(k.name for k in keys) == ("SnapshotId", spec[0])
+        and keys == _fields(table)[:2]
+        and all(k.sql_type == "varchar(80)" and not k.nullable for k in keys)
+    ):
+        # The clustered key starts with the scoped SnapshotId. Avoid sorting
+        # wide rows on a computed varbinary(max) expression when possible.
+        cursor.execute(f"{query} ORDER BY {keys[1].quoted}", (snapshot_id,))
+        order = _IndexOrder(snapshot_id, spec[1])
+        count, digest = _digest_sql_rows(cursor, table, stored=True, index_order=order)
+        if count != item.rows:
+            raise SqlError(_MISMATCH)
+        if order.ordered:
+            if digest != item.sha256:
+                raise SqlError(_MISMATCH)
+            return True
+        # The cursor is exhausted, including validation of rows after the first
+        # inversion. Only incompatible ordering warrants a fresh binary sort.
+    binary = ",".join(
+        f"CONVERT(varbinary(max),{c.quoted})" if "char" in c.sql_type else c.quoted for c in keys[1:]
+    )
+    suffix = f" ORDER BY {binary}" if binary else ""
+    cursor.execute(query + suffix, (snapshot_id,))
+    if _digest_sql_rows(cursor, table, stored=True) != (item.rows, item.sha256):
+        raise SqlError(_MISMATCH)
+    return False
 
 
 def _verify_sql(cursor, catalog, snapshot_id, manifest):
@@ -1013,16 +1080,7 @@ def _verify_sql(cursor, catalog, snapshot_id, manifest):
             if item.sha256 != sha256().hexdigest():
                 raise SqlError(_MISMATCH)
             continue
-        target = catalog.resolve(item.table)
-        names, _ = _stored_layout(item.table)
-        order = ",".join(
-            f"CONVERT(varbinary(max),{c.quoted})" if "char" in c.sql_type else c.quoted
-            for c in _key_fields(item.table)[1:]
-        )
-        suffix = f" ORDER BY {order}" if order else ""
-        cursor.execute(f"SELECT {names} FROM {target} WHERE SnapshotId=%s{suffix}", (snapshot_id,))
-        if _digest_sql_rows(cursor, item.table, stored=True) != (item.rows, item.sha256):
-            raise SqlError(_MISMATCH)
+        _verify_projection_table(cursor, catalog, snapshot_id, item)
 
 
 def verify_projections(conn, snapshot_id, manifest, catalog=None):

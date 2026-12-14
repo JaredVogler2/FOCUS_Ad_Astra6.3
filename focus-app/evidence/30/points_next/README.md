@@ -4,6 +4,8 @@
 
 **Keep the 80% output and 20% adherence demonstration while testing substitutions.** The [nine interactive examples](https://focus-ad-astra.vercel.app/#points) show the incentive. This [separate comparison](paired.json) checks whether the issue actually arose in a reduced 50-aircraft, six-shift simulation. It establishes no benefit from changing the score. No policy, XP, grade or issued plan was changed.
 
+The [two-team follow-up](JOINT.md) and [offline comparison](joint.html) consider a shared inspector calendar. The simulation below is a separate source of evidence.
+
 ## Observed team evidence
 
 The [audit](compare.py) matches the complete [six-cut record](../horizon/SHIFTS.md) and recomputes the stored score and status for all 186 team-shifts. There were 89 demonstration scores and 97 neutral records. Out of 23,448 planned standard person-minutes, 2,993 were already done and 2,777 received approved relief. Of the 17,678 remaining, 14,225 earned credit. A sequence charge of 1.8 standard person-minutes applied. Pooling the exact components gives 80.5 points. A neutral record has no score.

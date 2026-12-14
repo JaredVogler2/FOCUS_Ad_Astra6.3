@@ -10,6 +10,8 @@ FOCUS plans aircraft final assembly across a shared workforce. It assigns qualif
 
 [Try the fleet points lab](https://focus-ad-astra.vercel.app/#choice). Select **AB**, then **ACF**. Both complete 60 planned minutes. Sharing QA makes the first choice $1,425.12 less expensive across 50 aircraft. The [candidate score and tests](focus-app/evidence/30/points_next/DECISION.md) explain the difference and allocate each result to the jobs completed. This synthetic test leaves stored team scores unchanged.
 
+**When two teams share QA**, the best choice for one team can change with the other's work. [Try the offline comparison](focus-app/evidence/30/points_next/joint.html) or [see the results](focus-app/evidence/30/points_next/JOINT.md). One joint score favored the lower fleet penalty in all 423 unequal-cost pairs. Sixteen of 60 team evaluations needed review. This remains a research proposal.
+
 [Try the team points lab](https://focus-ad-astra.vercel.app/#points) · [Compare team and manager readiness](https://focus-ad-astra.vercel.app/#readiness) · [Explore CS722 and six shifts](https://focus-ad-astra.vercel.app/#risk) · [Open the 50-aircraft forecast](https://focus-ad-astra.vercel.app/#fleet) · [Trace an eTRAC shortage](https://focus-ad-astra.vercel.app/#forecast) · [Explore performance by role](https://focus-ad-astra.vercel.app/)
 
 The public preview uses anonymized synthetic summaries. Select **Late only**, then open an aircraft for its station loads, delivery calculation and pricing basis. **Processing time** separates the file trial from the SQL deadline tests. A forecast can include late work. Crews still need actual release evidence before dispatch.
@@ -102,6 +104,8 @@ In the [released-work SQL runs](focus-app/evidence/30/staggered/README.md#how-mu
 
 A [further reduced CS722 trial](focus-app/evidence/30/board_next/README.md#three-reduced-cycles-with-a-resident-app-process) reused one reconstruction per cut inside the restricted app process. Lead views arrived in **131.781, 125.295 and 123.331 seconds**. The manager saw both plans in **205.065, 185.903 and 189.605 seconds**. All 24 validation records passed. The trial preserved both plan decisions and the 906 frozen work units. These times cover 2,897 released jobs, with seeded input, a separate SQL clock and no workplace data.
 
+**Testing a failure during acquisition.** In [two disposable SQL instances](focus-app/evidence/30/recovery_next/README.md), an interruption after 280,140 reporting inserts left no snapshot rows. Both retries verified the original 21,376 jobs and promoted the source once. Accelerated database recovery reduced the sampled log allocation from 1,096 to 328 MiB on this five-aircraft fixture. Total time including recovery was about 199 seconds in each instance. Scheduling and display were outside this test. Reading jobs, phases and edges in index order preserved the stored checks and produced mixed timings.
+
 ### Where the full fleet spent time
 
 All three file runs passed independent executable validation with zero violations and zero required skips. Each column adds four consecutive measurements starting at first pull. The times exclude fixture generation, forecast, signing, publication and display. The shared host had different competing workloads during the trials.
@@ -172,6 +176,9 @@ The comparisons below use matching inputs within each row. Wall time measures el
 
 | Change | Synthetic comparison | Before → after | Correctness check |
 | --- | --- | ---: | --- |
+| [Bind a source ID once per batch](focus-app/evidence/30/recovery_next/README.md) | 118,132 readiness gaps, calculated vs repeated ID | 29,409,894 → 21,022,522 JSON bytes | 24 batches, no repeat write after a failed snapshot transaction |
+| [Book the first qualified crew once](focus-app/evidence/30/immediate_next/README.md) | Forecast placement, 50 aircraft with 1,454 jobs, median CPU | 576.914 → 537.109 ms | Same order, assignments and duties on two reduced workloads |
+| [Scan Python cycles less frequently](focus-app/evidence/30/collection_next/README.md) | Forecast through validation and cleanup, 11,588 jobs, median CPU | 36.907 → 27.117 s | Research workers only. All 50 conditional finishes and proofs matched |
 | [Verify discarded JSON entries in Rust](focus-app/evidence/30/fragment_next/README.md) | Generic read of 375,000 lifetime jobs, one pair | 107.007 → 50.047 s | Same retained facts and document checks over 47 frames |
 | [Reuse exact UTC text](focus-app/evidence/30/times_next/README.md) | Validate forecast hashes on 800 jobs, median CPU | 103.645 → 83.337 ms | Both hashes and FINAL receipt identical |
 | [Try a single indexed insert](focus-app/evidence/30/set_insert/README.md) | Three SQL tables with 36,940 rows, median | 8.410 → 8.390 s | Twelve matching readbacks and clean rollbacks. No consistent benefit |
@@ -210,6 +217,8 @@ Local capture and readback took **39.7% less elapsed time**. The 375,000-job sna
 The [storage design](focus-app/docs/execution/PERFORMANCE.md#graph-references-in-the-published-plan) preserves full values and rejects invalid lengths. It saves space by storing repeated values once and checking references against the immutable snapshot. Truncating job identifiers could make distinct orders indistinguishable.
 
 ### Performance reporting and the dashboard
+
+[Two teams sharing inspectors](focus-app/evidence/30/points_next/JOINT.md) had 30 feasible combinations of six ready jobs. Adding the teams' separate loss estimates overstated cost in 12 and understated it in eight. Price the work once across all aircraft. Allocate the resulting points to jobs only for explanation. In one case a team's allocated share rose while the forecast worsened by $1,509.11. Its own reviewed score correctly fell. The [offline example](focus-app/evidence/30/points_next/joint.html) shows both views.
 
 The [fleet scoring experiment](focus-app/evidence/30/points_next/DECISION.md) evaluated 40 feasible work combinations competing for 50 aircraft’s inspection slots. Exact matching with independent cost bounds enabled 761 comparisons between choices with different costs. The candidate favored the less expensive choice in every pair. In 95 pairs, ignoring QA contention reversed the economic preference. Job contributions share the team total. Low slack helps [identify vulnerable handoffs](focus-app/evidence/30/points_next/SLACK.md).
 

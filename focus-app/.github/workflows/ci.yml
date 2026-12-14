@@ -74,7 +74,7 @@ jobs:
       - run: python -m pip install -e ".[verify,dev]" -c requirements.lock
       - run: |
           python -m pytest -q -p no:cacheprovider tests --ignore=tests/ui --ignore=tests/sql
-          python -m pytest -q -p no:cacheprovider evidence/30/horizon evidence/30/delta_next evidence/30/transport_next docs/execution/dashboard/test_risk_data.py
+          python -m pytest -q -p no:cacheprovider evidence/30/horizon evidence/30/delta_next evidence/30/transport_next evidence/30/points_next evidence/30/recovery_next evidence/30/collection_next docs/execution/dashboard/test_risk_data.py
           python docs/execution/dashboard/trial_data.py
 
   sql_server:

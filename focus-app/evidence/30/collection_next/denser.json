@@ -1,0 +1,394 @@
+{
+    "commit": "7d1b4d7d38a408f9993a38710eeaebed73e3926e",
+    "cut": "2026-10-26T09:40:00Z",
+    "dirty": true,
+    "driver_sha": "363537c8eb0548098001b593e986d72c494b680620889ff8a0a9c3474140f6af",
+    "fleet": {
+        "aircraft": 50,
+        "all_jobs": 11588,
+        "edges": 43229,
+        "open_jobs": 11588,
+        "people": 918,
+        "phases": 25347,
+        "virtual_people": 90
+    },
+    "hardware": {
+        "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+        "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "packages": {
+            "Flask": "3.1.3",
+            "Jinja2": "3.1.6",
+            "MarkupSafe": "3.0.4",
+            "PyYAML": "6.0.4",
+            "Pygments": "2.21.0",
+            "Werkzeug": "3.1.9",
+            "blinker": "1.9.0",
+            "click": "8.5.1",
+            "greenlet": "3.5.6",
+            "hypothesis": "6.173.2",
+            "iniconfig": "2.3.1",
+            "itsdangerous": "2.2.0",
+            "ortools": null,
+            "packaging": "26.4",
+            "playwright": "1.66.0",
+            "pluggy": "1.7.0",
+            "pycryptodome": "4.7.0",
+            "pymssql": "2.4.7",
+            "pytest": "9.2.0",
+            "ruff": "0.17.7",
+            "sortedcontainers": "2.4.0",
+            "teradatasql": "20.0.0.76",
+            "tzdata": "2026.6",
+            "waitress": "3.0.2"
+        },
+        "packages_sha": "1a7fcbf8ea90d24dbe90bd4aaa1ce4d9aff8ecc7a57d066c1dcd0c117f9bf15d",
+        "python": "3.12.14",
+        "ram_bytes": 17179869184,
+        "ram_gb": 16,
+        "vcpu": 4
+    },
+    "limit": 2147483648,
+    "max_moves": 0,
+    "max_repairs": 0,
+    "policy": "POL-437ee4aab6459a985d31c929e8c87943efee90a2827ad8931b4e8e8d26ee79cb",
+    "published": false,
+    "setup_timed": false,
+    "snapshot": "SNP-06a41511d8d1e13a06ae59f0e47606840d56382f5d723206f5e83ac495960554",
+    "solver": false,
+    "source_sha": "864961dfb0dde71f3594c5b063935fe450e6f08c45be7602e0f357b9bc0ed9d9",
+    "spec": {
+        "aircraft": 50,
+        "baseline_tasks": 256,
+        "cs722_profile": true,
+        "etrac_dates": "complete",
+        "first_line": 1201,
+        "horizon_days": 90,
+        "late_part_percent": 20,
+        "mode": "owner",
+        "open_rework_percent": 30,
+        "release_lead_days": 30,
+        "rework_tasks": 160,
+        "rework_weights": [
+            1,
+            1,
+            4,
+            4
+        ],
+        "seed": 2601027,
+        "staffing": "demand",
+        "team_count": null,
+        "utilization": {
+            "den": 10,
+            "num": 9
+        }
+    },
+    "synthetic": true,
+    "trials": [
+        {
+            "engine": {
+                "available": true,
+                "calls": {
+                    "cached_empty": 559,
+                    "crew_gate": 2763,
+                    "rust": 22302
+                },
+                "fallbacks": 0,
+                "protocol": 3,
+                "reason": null,
+                "requested": "native",
+                "scope": "SYNTHETIC_START_SWEEP",
+                "used": "native"
+            },
+            "facts": {
+                "assignments": 10763,
+                "candidate_sha": "de4b6d203c67ce8e84c23691e6aa6737eda0a67a18975fc37611240f2d076abc",
+                "checks": {
+                    "E_CAPABILITY": 10763,
+                    "E_COMMITMENT": 0,
+                    "E_CS": 168,
+                    "E_ECONOMICS": 50,
+                    "E_INVENTORY": 11588,
+                    "E_LINEAGE": 1,
+                    "V1": 10763,
+                    "V2": 43229,
+                    "V3": 9990,
+                    "V4": 10763,
+                    "V5": 10763,
+                    "V6": 18818,
+                    "V7": 6385,
+                    "V8": 9214,
+                    "V9": 1646
+                },
+                "decision_digest": "3d9576e20a0e77e9a8cf8687a8f074250ff52aee43e9f4c410ff2920fd5a8d44",
+                "dispositions": 11588,
+                "duties": 18818,
+                "known_cents": {
+                    "den": 1,
+                    "num": 0
+                },
+                "proof_sha": "7df618d71c539b3faf2567915463b027664b64cbd03c3844d863de00b6c88be3",
+                "required_skips": 0,
+                "retained": [
+                    [
+                        "f23c3b47fc304425f468b375d2f348b1677cb3cc07330daeed46d162eb27c8aa",
+                        "68d6f15efef149f54560f4a84438224fdd66a2b374353b2da4fb756237c71b60"
+                    ],
+                    [
+                        "d19687615feb6e43440ae74aea7352123f30a5bbd5ffed8c18a50c21394c80a9",
+                        "26596d3df95aeaec974535eafcfb942ad23930874fd943069a84e4eaff7a72aa"
+                    ]
+                ],
+                "unpriced": 40,
+                "violations": 0
+            },
+            "purpose": "EXECUTABLE",
+            "samples": [
+                {
+                    "cleanup_cpu_ns": 680176904,
+                    "collected": [
+                        365,
+                        161,
+                        120
+                    ],
+                    "collection_cpu_ns": [
+                        340816874,
+                        366585412,
+                        4623557620
+                    ],
+                    "collections": [
+                        5300,
+                        481,
+                        7
+                    ],
+                    "cpu_ns": 25303226806,
+                    "elapsed_ns": 25321052843,
+                    "initially_frozen": 375,
+                    "peak_rss_kib": 632712,
+                    "threshold": 700
+                },
+                {
+                    "cleanup_cpu_ns": 1015807887,
+                    "collected": [
+                        438,
+                        251,
+                        0
+                    ],
+                    "collection_cpu_ns": [
+                        599663985,
+                        341784100,
+                        1015777563
+                    ],
+                    "collections": [
+                        38,
+                        3,
+                        1
+                    ],
+                    "cpu_ns": 21168643669,
+                    "elapsed_ns": 21253751561,
+                    "initially_frozen": 375,
+                    "peak_rss_kib": 632800,
+                    "threshold": 70000
+                },
+                {
+                    "cleanup_cpu_ns": 955359475,
+                    "collected": [
+                        438,
+                        251,
+                        0
+                    ],
+                    "collection_cpu_ns": [
+                        572517183,
+                        447661902,
+                        955312401
+                    ],
+                    "collections": [
+                        38,
+                        3,
+                        1
+                    ],
+                    "cpu_ns": 21470468581,
+                    "elapsed_ns": 21523984472,
+                    "initially_frozen": 375,
+                    "peak_rss_kib": 632908,
+                    "threshold": 70000
+                },
+                {
+                    "cleanup_cpu_ns": 632293396,
+                    "collected": [
+                        365,
+                        161,
+                        120
+                    ],
+                    "collection_cpu_ns": [
+                        349832171,
+                        359155624,
+                        3867295548
+                    ],
+                    "collections": [
+                        5300,
+                        481,
+                        7
+                    ],
+                    "cpu_ns": 23571640700,
+                    "elapsed_ns": 23651477986,
+                    "initially_frozen": 375,
+                    "peak_rss_kib": 632904,
+                    "threshold": 700
+                }
+            ]
+        },
+        {
+            "engine": {
+                "available": true,
+                "calls": {
+                    "cached_empty": 1135,
+                    "crew_gate": 3564,
+                    "rust": 30884
+                },
+                "fallbacks": 0,
+                "protocol": 3,
+                "reason": null,
+                "requested": "native",
+                "scope": "SYNTHETIC_START_SWEEP",
+                "used": "native"
+            },
+            "facts": {
+                "assignments": 14770,
+                "candidate_sha": "cab691d057e391a936eb3db78066442570e7566bacb164fe52fe32b96a18dc92",
+                "checks": {
+                    "E_CAPABILITY": 14770,
+                    "E_COMMITMENT": 0,
+                    "E_CS": 168,
+                    "E_ECONOMICS": 50,
+                    "E_INVENTORY": 11588,
+                    "E_LINEAGE": 1,
+                    "V1": 14770,
+                    "V2": 43229,
+                    "V3": 13759,
+                    "V4": 14770,
+                    "V5": 14770,
+                    "V6": 26809,
+                    "V7": 7886,
+                    "V8": 9214,
+                    "V9": 5415
+                },
+                "decision_digest": "a0973df3697768bdd2e7ed7c82f9c0064e41d557c4a04d8ad2e65bb97d2c790c",
+                "dispositions": 11588,
+                "duties": 26809,
+                "known_cents": {
+                    "den": 3168,
+                    "num": 2146318832759
+                },
+                "proof_sha": "acc6e0a899963c0bd42b3684bd1a51c59da273419b3e735b440d1a5346ced755",
+                "required_skips": 0,
+                "retained": [
+                    [
+                        "3c03292916b9316ce4fc8ece955162dc43ff5a10514d005c14072475d037d819",
+                        "49e16f5759e83abc0bafddd501c78d92fe287fef4ecac67a967d88b5f20c4824"
+                    ],
+                    [
+                        "a05498daebecd9ce2d067775c87d1c1aa95cb9598fc063dc590cb2168a122eaf",
+                        "402a7d8c04027507496cdf06484338439d392299337f34dc9e21df0eef748a7f"
+                    ]
+                ],
+                "unpriced": 0,
+                "violations": 0
+            },
+            "purpose": "FORECAST",
+            "samples": [
+                {
+                    "cleanup_cpu_ns": 880538145,
+                    "collected": [
+                        526,
+                        0,
+                        120
+                    ],
+                    "collection_cpu_ns": [
+                        631167462,
+                        621622881,
+                        5679308006
+                    ],
+                    "collections": [
+                        7075,
+                        643,
+                        8
+                    ],
+                    "cpu_ns": 39170542361,
+                    "elapsed_ns": 39279246744,
+                    "initially_frozen": 375,
+                    "peak_rss_kib": 684112,
+                    "threshold": 700
+                },
+                {
+                    "cleanup_cpu_ns": 851560504,
+                    "collected": [
+                        681,
+                        15,
+                        0
+                    ],
+                    "collection_cpu_ns": [
+                        758093048,
+                        487441085,
+                        851527596
+                    ],
+                    "collections": [
+                        45,
+                        4,
+                        1
+                    ],
+                    "cpu_ns": 26680609988,
+                    "elapsed_ns": 26725483897,
+                    "initially_frozen": 375,
+                    "peak_rss_kib": 684416,
+                    "threshold": 70000
+                },
+                {
+                    "cleanup_cpu_ns": 908439918,
+                    "collected": [
+                        681,
+                        15,
+                        0
+                    ],
+                    "collection_cpu_ns": [
+                        839103092,
+                        529509804,
+                        908409548
+                    ],
+                    "collections": [
+                        45,
+                        4,
+                        1
+                    ],
+                    "cpu_ns": 27554252645,
+                    "elapsed_ns": 27806476759,
+                    "initially_frozen": 375,
+                    "peak_rss_kib": 684472,
+                    "threshold": 70000
+                },
+                {
+                    "cleanup_cpu_ns": 800242689,
+                    "collected": [
+                        526,
+                        0,
+                        120
+                    ],
+                    "collection_cpu_ns": [
+                        574040718,
+                        556341244,
+                        5746592764
+                    ],
+                    "collections": [
+                        7075,
+                        643,
+                        8
+                    ],
+                    "cpu_ns": 34643905632,
+                    "elapsed_ns": 36054392623,
+                    "initially_frozen": 375,
+                    "peak_rss_kib": 684300,
+                    "threshold": 700
+                }
+            ]
+        }
+    ]
+}

@@ -213,3 +213,34 @@ def test_shared_snapshot_id_with_numeric_column(catalog):
     assert "CONVERT(varchar(80),%s)" in statement and "strict $[0]" in statement
     assert params == (scope,)
     assert rows == [[1301 + n] for n in range(10)]
+
+
+def test_gap_run_scope_preserves_all_rows_and_explicit_column_order(catalog):
+    from focus.data.source_store import _GAP_FIELDS
+
+    scope = "RUN-" + "d" * 64
+    columns = ("SourceRunId", "GapSeq", *_GAP_FIELDS)
+    values = ("WAIT", "JOB", "CONDITIONAL", "A 𐐀 B  ", None, None, 1725, "A-1")
+    rows = [dict(zip(columns, (scope, n, *values), strict=True)) for n in range(1, 6)]
+    target = "focus.ReadinessGap"
+    cur = ParameterCursor()
+    control = bulk_insert(ParameterCursor(), catalog, target, rows, columns=columns, batch_rows=2)
+    trial = bulk_insert(cur, catalog, target, rows, columns=columns, common_id=scope, batch_rows=2)
+    assert trial.rows == 5 and trial.batches == 3
+    assert control.json_bytes - trial.json_bytes == (len(scope) + 3) * len(rows)
+    assert all(args == (scope,) and scope.encode() not in raw for _, args, raw, _ in cur.batches)
+    assert [row for *_, batch in cur.batches for row in batch] == [[n, *values] for n in range(1, 6)]
+    for bad in (None, scope.upper(), " " + scope):
+        with pytest.raises(SqlError, match="BATCH_SCOPE_MISMATCH"):
+            bulk_insert(
+                cur, catalog, target, [rows[0] | {"SourceRunId": bad}], columns=columns, common_id=scope
+            )
+    with pytest.raises(SqlError, match="BATCH_SCOPE_INVALID"):
+        bulk_insert(
+            cur,
+            catalog,
+            "focus.SourceDataset",
+            [],
+            columns=("SourceRunId", "DatasetName"),
+            common_id=scope,
+        )

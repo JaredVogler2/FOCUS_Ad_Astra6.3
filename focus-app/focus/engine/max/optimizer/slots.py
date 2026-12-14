@@ -625,10 +625,13 @@ class SlotSearch:
             window=(shift.start, shift.ot_windows[-1][1] if shift.ot_windows else shift.end),
             _reuse=self._cache,
             _booking_only=True,
+            _book_first=p.kind == "WORK" and exact is None,
         )
         if choice is None:
             return None, reason
         booking = choice.booking
+        if reason == "BOOKED":
+            return booking, ""
         try:
             if p.kind == "IP_QA":
                 retained = self.result.placements.get(p.retained_crew_from)

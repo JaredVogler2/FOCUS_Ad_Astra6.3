@@ -164,23 +164,30 @@ class Comparison:
 
     def allocate(self, done: Choice) -> dict[str, Fraction]:
         """Exact Shapley explanation over completed bundles only, with a hard size bound."""
-        if len(done) > 10:
+        return self._allocate(done, frozenset(), lambda s: self.points(s).exact)
+
+    def _allocate(self, done: Choice, fixed: Choice, value) -> dict[str, Fraction]:
+        """Average the marginal change over additions to a fixed feasible subset."""
+        if type(done) is not frozenset or done not in self.costs or not fixed <= done:
+            raise Withheld("INFEASIBLE_OR_UNVERIFIED")
+        members = sorted(done - fixed)
+        size = len(members)
+        if size > 10:
             raise Withheld("EXPLANATION_TOO_LARGE")
-        total = self.points(done).exact
-        members = sorted(done)
         values = {
-            frozenset(s): self.points(frozenset(s)).exact
-            for n in range(len(done) + 1)
+            frozenset(s): value(fixed.union(s))
+            for n in range(size + 1)
             for s in combinations(members, n)
         }
         credit = {}
         for job in members:
             # Each size occurs equally often in the orders of the completed set.
             credit[job] = sum(
-                (values[s | {job}] - v) / (len(done) * comb(len(done) - 1, len(s)))
+                (values[s | {job}] - v) / (size * comb(size - 1, len(s)))
                 for s, v in values.items()
                 if job not in s
             )
+        total = values[done - fixed] - values[frozenset()]
         if sum(credit.values()) != total or any(v < 0 for v in credit.values()):
             raise Withheld("ALLOCATION_MISMATCH")
         return credit

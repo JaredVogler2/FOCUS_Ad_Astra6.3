@@ -96,6 +96,8 @@ unset FOCUS_ROLE
 
 The [dashboard preview](docs/execution/dashboard/README.md) includes **Shift evidence** and **Shift results**. Choose the building director to view both examples. Scores are for demonstration only. The first team started with 550 standard person-minutes. One approved addition raised the workload to 730. Verified work earned 240 and an independent decision excused a separate 240. The original plan stays unchanged.
 
+[Compare two teams sharing QA](evidence/30/points_next/JOINT.md). The offline [interactive study](evidence/30/points_next/joint.html) explains job contributions and shows which team comparisons need review. It makes no changes to scoring or dispatch.
+
 ## Inspect the synthetic fleet
 
 After installation, run the following command from this directory. It reads the master task list and scope receipt without making a schedule or writing any records.
@@ -293,6 +295,10 @@ The [GitLab file](.gitlab-ci.yml) runs verification jobs only. An optional `sql_
 ## Technical optimization and performance
 
 See the [application-wide comparison](../README.md#technical-optimization-and-performance) for elapsed time, CPU, encoded size, peak memory and the checks that protected scheduling and grading decisions. The engineering target is **900 seconds** from the earlier of first pull or cutoff until an authorized user sees the accepted plan. One run starts 20 minutes before each shift. Counting only the scheduler would omit the largest measured costs on the released-work fixture.
+
+### Recent controlled checks
+
+Two [SQL interruption trials](evidence/30/recovery_next/README.md) recovered 21,376 released jobs and verified 280,140 reporting rows each. Reusing the run ID cut gap JSON by 28.5% relative to the calculated repeated form. [Immediate crew booking](evidence/30/immediate_next/README.md) reduced median forecast placement CPU by 6.9% on two small workloads. [Two reduced 50-aircraft comparisons](evidence/30/collection_next/README.md) measured less CPU with less frequent cyclic collection in isolated workers. The application's collection settings remain unchanged. These timings cannot be combined into a pre-shift result.
 
 ### Full-volume results
 
