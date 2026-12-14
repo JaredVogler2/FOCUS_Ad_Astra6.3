@@ -4,6 +4,14 @@ Open [index.html](index.html) in a browser that permits local HTML and JavaScrip
 
 ![Building director's view showing the scope controls, work trend, primary causes and position breakdown](overview.png)
 
+## Check shift readiness
+
+[Open the timing comparison](https://focus-ad-astra.vercel.app/#readiness) or go to **Fleet delivery → CS722 risk → Shift readiness** as **Building director** or **Planning & data**. Compare the early lead view with the manager view after forecasting. Switch between CS722 and Control to see different job mixes. Waiting counts cover distinct assignments. Several reasons can apply to one assignment.
+
+The [six runs](../../../evidence/30/board_next/README.md) used SQL Server, an authenticated lead and an authenticated manager at reduced volume. This static page exposes only anonymous totals. It cannot authorize dispatch. **Full fleet → Processing time** reports separate results at high density.
+
+[![CS722 time to checked team assignments and fleet delivery](readiness.png)](https://focus-ad-astra.vercel.app/#readiness)
+
 ## Review CS722 risk and changing forecasts
 
 [Open CS722 risk](https://focus-ad-astra.vercel.app/#risk) as **Building director** or **Planning & data**. The page groups three synthetic experiments. Controls change only the study beside them.
@@ -51,7 +59,7 @@ python docs/execution/dashboard/check.py --hosted /tmp/focus-hosted.html
 python -m pytest -q docs/execution/dashboard
 ```
 
-On December 14, 2026 the public URL returned HTTP 200 and matched the generated HTML byte for byte. The hosted HTML was 237,685 bytes with SHA-256 `309f3e39f99fd3cc041278d5fde1f733c5a98c2287bb50926dc01a4d36254fa9`. Chromium checked the live CS722 link at seven widths from 320 to 1,440 pixels, including five alternative forecasts and all six successive shifts. [The identical local export](hosted-browser.json) passed 98 role and layout combinations with no additional network requests. These tests do not time the production pipeline.
+Before adding Shift readiness, on December 14, 2026 the public URL returned HTTP 200 and matched the generated HTML byte for byte. The hosted HTML was 237,685 bytes with SHA-256 `309f3e39f99fd3cc041278d5fde1f733c5a98c2287bb50926dc01a4d36254fa9`. Chromium checked the live CS722 link at seven widths from 320 to 1,440 pixels, including five alternative forecasts and all six successive shifts. [The identical local export](hosted-browser.json) passed 98 role and layout combinations with no additional network requests. These tests do not time the production pipeline.
 
 ## Read a historical shift result
 

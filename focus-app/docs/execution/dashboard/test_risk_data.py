@@ -78,3 +78,44 @@ def test_shift_export_requires_the_audited_archive(tmp_path, monkeypatch):
     monkeypatch.setattr(trial_data, "STUDY", tmp_path / "dated")
     with pytest.raises(ValueError, match="RECHECK_CS722_SHIFTS"):
         trial_data.shift_summary()
+
+
+@pytest.mark.parametrize("profile", ["control", "cs722"])
+def test_board_export_is_aggregate_only(profile):
+    import json
+    from importlib import import_module
+
+    doc = import_module("evidence.30.board_next.audit").audit(profile)
+    result = trial_data.board_summary(doc)
+    assert result.keys() == {
+        "jobs",
+        "mechanics",
+        "checked",
+        "ready",
+        "held",
+        "predecessors",
+        "quality",
+        "time",
+        "goals",
+        "units",
+        "runs",
+    }
+    assert all(type(n) is int for key, n in result.items() if key != "runs")
+    assert result["ready"] + result["held"] == result["checked"]
+    assert len(result["runs"]) == 3
+    for row in result["runs"]:
+        assert set(row) == {"lead", "manager", "onTime"}
+        assert row["onTime"] is True
+        assert 0 < float(row["lead"]) < float(row["manager"]) < 900
+    encoded = json.dumps(result)
+    for sample in doc["samples"]:
+        board = sample["executable_board"]
+        for key in ("persona", "plan_id", "source_run_id", "team", "shift_id", "goal_sha"):
+            assert board[key] not in encoded
+    board["reasons"]["UNEXPECTED"] = 1
+    with pytest.raises(ValueError, match="UNKNOWN_BOARD_REASON"):
+        trial_data.board_summary(doc)
+    del board["reasons"]["UNEXPECTED"]
+    board["checked"] -= 1
+    with pytest.raises(ValueError, match="INCONSISTENT_BOARD"):
+        trial_data.board_summary(doc)

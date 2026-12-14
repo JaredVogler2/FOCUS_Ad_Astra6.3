@@ -32,6 +32,12 @@ The [three SQL Server attempts](../../evidence/30/dated/README.md#sql-deadline-a
 
 The [reduced SQL run](../../evidence/30/dated/README.md#sql-trial-with-rust-and-verified-input-reuse) at `3602dcf` used 3,040 jobs on 50 aircraft, about 1.4% of released volume. Cold, recovered and warm displays took 196.006, 201.173 and 239.011 s. Each reconciled 1,074 frozen units and 92 goals. Rust accelerated selected operations. One app process reused authenticated input under separate scheduling and validation leases. Synthetic and database clocks differed, upstream setup was outside the timer and the machine was shared. Do not extrapolate those times to a full fleet.
 
+### Timing the earlier lead display
+
+The [team board trials](../../evidence/30/board_next/README.md) started with the same 20-minute lead and recorded separate times through executable finalization, verified lead assignments and the manager view. In the cold CS722 case these were 127.135, 149.998 and 217.228 s. The manager display includes all team checks as well as the forecast. Across cold, recovery and repeat, the lead saw 14 ready assignments and 22 waiting for one or more reasons. The baseline covered 906 work units. The authenticated application and the [public summary](https://focus-ad-astra.vercel.app/#readiness) serve different audiences.
+
+Only 2,897 jobs are in this trial. The [binary SQL transfer](../../evidence/30/binary_next/README.md), [duty ranking cache](../../evidence/30/rank_next/README.md) and [shared dictionary reader](../../evidence/30/window_next/README.md) have separate measured results. Only a full cut can establish how much the combined changes save.
+
 ## Why the last weeks still matter
 
 | Experiment | Finding | Decision |

@@ -370,6 +370,8 @@ def check_dated(page, screenshots):
         assert clock.evaluate("el=>el.scrollWidth<=el.clientWidth")
         click(page, "trial-sample", "repeat")
         expect(clock).to_contain_text("265.120 s")
+        click(page, "show-board", "control")
+        expect(clock).to_contain_text("39 assignments")
         page.keyboard.press("Escape")
     page.locator("#dated-filter").select_option("late")
     expect(page.locator("[data-act=dated-line]")).to_have_count(23)
@@ -529,6 +531,23 @@ def check_risk(page, screenshots):
         if screenshots and width in (1440, 390):
             page.evaluate("document.activeElement.blur();window.scrollTo(0, 0)")
             page.screenshot(path=screenshots / f"risk-{width}.png", full_page=True)
+        click(page, "show-board", "cs722")
+        modal = page.locator("dialog")
+        expect(modal).to_contain_text("Shift readiness")
+        for label in ("80% of lifetime rework", "149.998 s", "197.255 s", "14 ready", "22 waiting"):
+            expect(modal).to_contain_text(label)
+        expect(modal).to_contain_text("3 of 3 on time")
+        assert modal.evaluate("el=>el.scrollWidth<=el.clientWidth")
+        if screenshots and width in (1440, 390):
+            page.screenshot(path=screenshots / f"readiness-{width}.png")
+        click(page, "board-study", "control")
+        for label in ("136.725 s", "217.307 s", "39 assignments", "13 ready", "26 waiting", "1,074"):
+            expect(modal).to_contain_text(label)
+        assert modal.evaluate("el=>el.scrollWidth<=el.clientWidth")
+        click(page, "board-study", "cs722")
+        expect(modal.locator("[aria-pressed=true]")).to_be_focused()
+        page.keyboard.press("Escape")
+        expect(modal).not_to_be_visible()
         click(page, "risk-days", "21")
         expect(view).to_contain_text("51,000")
         page.locator("#risk-share").select_option("90")
@@ -998,6 +1017,7 @@ def run(*, screenshots=None, hosted=None):
                 {
                     "chromium": browser.version,
                     "layout_checks": checked,
+                    "readiness": {"widths": 7, "profiles": 2, "runs": 6},
                     "cs722": {"widths": 7, "scenarios": 5, "successive_shifts": 6},
                     **({"full_fleet": full} if full else {}),
                     "observation_teams": observation_teams,

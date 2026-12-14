@@ -6815,6 +6815,7 @@
         "docs/execution/dashboard/hosted-browser.json",
         "docs/execution/dashboard/hosted.py",
         "docs/execution/dashboard/index.html",
+        "docs/execution/dashboard/readiness.png",
         "docs/execution/dashboard/risk.png",
         "docs/execution/dashboard/test_dated_data.py",
         "docs/execution/dashboard/test_full_data.py",
@@ -6834,6 +6835,10 @@
         "evidence/30/artifact/forecast.json",
         "evidence/30/artifact/profile.py",
         "evidence/30/artifact/results.json",
+        "evidence/30/binary_next/README.md",
+        "evidence/30/binary_next/compare.py",
+        "evidence/30/binary_next/paired.json",
+        "evidence/30/binary_next/test_binary_receipt.py",
         "evidence/30/bind_next/README.md",
         "evidence/30/bind_next/compare.py",
         "evidence/30/bind_next/paired.json",
@@ -6842,6 +6847,14 @@
         "evidence/30/blocks/before.jsonl",
         "evidence/30/blocks/checked.json",
         "evidence/30/blocks/measure.py",
+        "evidence/30/board_next/README.md",
+        "evidence/30/board_next/audit.py",
+        "evidence/30/board_next/control/native.json",
+        "evidence/30/board_next/control/native.md",
+        "evidence/30/board_next/cs722/native.json",
+        "evidence/30/board_next/cs722/native.md",
+        "evidence/30/board_next/run.py",
+        "evidence/30/board_next/test_boards.py",
         "evidence/30/candidate_next/README.md",
         "evidence/30/candidate_next/compare.py",
         "evidence/30/candidate_next/paired.json",
@@ -7008,6 +7021,9 @@
         "evidence/30/quality/README.md",
         "evidence/30/quality/compare.py",
         "evidence/30/quality/pair.json",
+        "evidence/30/rank_next/README.md",
+        "evidence/30/rank_next/compare.py",
+        "evidence/30/rank_next/results.json",
         "evidence/30/reader_speed/README.md",
         "evidence/30/reader_speed/compare.py",
         "evidence/30/reader_speed/results.json",
@@ -7115,6 +7131,9 @@
         "evidence/30/transport_next/stream.json",
         "evidence/30/transport_next/stream.py",
         "evidence/30/transport_next/test_paired.py",
+        "evidence/30/window_next/README.md",
+        "evidence/30/window_next/compare.py",
+        "evidence/30/window_next/paired.json",
         "focus/cli.py",
         "focus/codec.py",
         "focus/config.py",
@@ -7155,6 +7174,7 @@
         "focus/data/source_values.py",
         "focus/data/sourcetime.py",
         "focus/data/sql.py",
+        "focus/data/sql_binary.py",
         "focus/data/staging_snapshot.py",
         "focus/data/typed_batches.py",
         "focus/data/work_projection.py",
@@ -7181,6 +7201,7 @@
         "focus/pipeline_schedule.py",
         "focus/pipeline_source.py",
         "focus/plan_wire.py",
+        "focus/publication/dispatch.py",
         "focus/publication/serializer.py",
         "focus/publication/service.py",
         "focus/sim/db.py",
@@ -7230,6 +7251,7 @@
         "native/src/lib.rs",
         "native/src/sweep.rs",
         "native/src/tokens.rs",
+        "native/src/window.rs",
         "ops/pipeline_role.sh",
         "ops/schedules.md",
         "tests/bench/conftest.py",
@@ -7238,6 +7260,7 @@
         "tests/bench/test_benchmark_replica.py",
         "tests/bench/test_dated.py",
         "tests/bench/test_dated_pipeline.py",
+        "tests/bench/test_executable_board.py",
         "tests/bench/test_native_sql.py",
         "tests/bench/test_pipeline_suite.py",
         "tests/bench/test_receipt_schema.py",
@@ -7252,6 +7275,7 @@
         "tests/integration/test_arriving_successor.py",
         "tests/integration/test_dated_fleet.py",
         "tests/integration/test_dense_staging.py",
+        "tests/integration/test_dispatch_replay.py",
         "tests/integration/test_etrac_shift_changes.py",
         "tests/integration/test_etrac_through_delivery.py",
         "tests/integration/test_fleet_simulation.py",
@@ -7279,6 +7303,7 @@
         "tests/native/__init__.py",
         "tests/native/test_benchmark_dispatch.py",
         "tests/native/test_codec.py",
+        "tests/native/test_digest_window.py",
         "tests/native/test_fallback.py",
         "tests/native/test_frames.py",
         "tests/native/test_initial_encoding.py",
@@ -7292,6 +7317,8 @@
         "tests/scoring_lab/test_scoring_methods.py",
         "tests/scoring_lab/test_studies.py",
         "tests/simulation_fixtures.py",
+        "tests/sql/test_binary_snapshot.py",
+        "tests/ui/test_early_team_board.py",
         "tests/ui/test_management_views.py",
         "tests/ui/test_simulation.py",
         "tests/unit/test_admission_readback.py",
@@ -7329,6 +7356,7 @@
         "tests/unit/test_identity_time_memo.py",
         "tests/unit/test_inventory_chunks.py",
         "tests/unit/test_large_payloads.py",
+        "tests/unit/test_ledger_rank_cache.py",
         "tests/unit/test_mixed_duty_insert.py",
         "tests/unit/test_order_delta.py",
         "tests/unit/test_outgoing_transfer.py",
@@ -7351,12 +7379,16 @@
         "tests/unit/test_slot_masks.py",
         "tests/unit/test_snapshot_projection_bulk.py",
         "tests/unit/test_snapshot_sql_insert.py",
+        "tests/unit/test_sql_binary_rpc.py",
+        "tests/unit/test_sql_binary_trial.py",
         "tests/unit/test_sql_lookahead.py",
         "tests/unit/test_stager_batches.py",
         "tests/unit/test_staggered_fleet.py",
         "tests/unit/test_template_reuse.py",
         "tests/unit/test_typed_batches.py",
+        "tests/unit/test_wide_projection_read.py",
         "tools/benchmark.py",
+        "tools/benchmark_board.py",
         "tools/benchmark_cycle.py",
         "tools/benchmark_display.py",
         "tools/benchmark_replica.py",
@@ -8241,6 +8273,48 @@
           "observed": "All 30 plans reproduced. All 20 bounded comparisons matched first-shift phases. Forecast finishes numbered 50 through delivery, 7 at 14 days and 14 at 21 days. Zero violations or required skips.",
           "evidence": "evidence/30/horizon/windows.json",
           "pass": true
+        },
+        {
+          "case": "Lead board and manager SQL cycle at 3,040 jobs",
+          "expected": "Check authorized assignments, both plans, replay and all 24 records.",
+          "observed": "39 checked, including 13 ready. Lead in 136.725–175.667 s, manager in 217.307–247.394 s. Both decisions matched the earlier trial. Zero violations and required skips.",
+          "evidence": "evidence/30/board_next/control/native.json",
+          "pass": true
+        },
+        {
+          "case": "Initial CS722 cut at 2,897 jobs",
+          "expected": "Price the full forecast and verify the authenticated boards on all three samples.",
+          "observed": "405 dated shortages, all 2,897 forecast jobs, 2,207 executable and 690 held. All 24 validation records clean. 906 frozen units. Matched the independent forecast and 50 daily exposures.",
+          "evidence": "evidence/30/board_next/cs722/native.json",
+          "pass": true
+        },
+        {
+          "case": "SQL transport, large values and rollback",
+          "expected": "Retain exact content and reject damaged acknowledgements.",
+          "observed": "42,688 rows verified. Rolling back 5,040 edges left zero. Both transports passed the 20,000-row long Unicode test.",
+          "evidence": "evidence/30/binary_next/README.md",
+          "pass": true
+        },
+        {
+          "case": "Duty ranking cache",
+          "expected": "Keep bookings and both retained decisions exact.",
+          "observed": "Median CPU for placement on five aircraft fell from 860.308 to 744.303 ms. Identical check counts and proofs.",
+          "evidence": "evidence/30/rank_next/results.json",
+          "pass": true
+        },
+        {
+          "case": "Optional Rust V3 dictionary reader",
+          "expected": "Match expanded hashes without weakening ordinal checks.",
+          "observed": "All 388,309 entries verified. Median CPU for two frames fell 20.4%.",
+          "evidence": "evidence/30/window_next/paired.json",
+          "pass": true
+        },
+        {
+          "case": "Shift readiness display",
+          "expected": "Check both profiles across seven widths.",
+          "observed": "Anonymized static export verified with 98 role layouts, timing controls and zero requests.",
+          "evidence": "docs/execution/dashboard/hosted-browser.json",
+          "pass": true
         }
       ],
       "commands": [
@@ -8999,6 +9073,34 @@
         {
           "cmd": "python docs/execution/dashboard/fleet_data.py --check",
           "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.30.board_next.run --dated-demo=true --engine native --out /tmp/board35-trial",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.30.board_next.run --cs722 reduced --binary-source --engine native --out /tmp/board36-trial",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/sql/test_binary_snapshot.py tests/integration/test_snapshot_projection_sql.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q docs/execution/dashboard evidence/30/board_next",
+          "exit": 0
+        },
+        {
+          "cmd": "python docs/execution/dashboard/check.py --hosted /tmp/focus-hosted35/index.html --screenshots /tmp/dash35",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m ruff check .",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/check_imports.py",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -9012,9 +9114,13 @@
         "evidence/30/admission/",
         "evidence/30/admission_next/README.md",
         "evidence/30/artifact/",
+        "evidence/30/binary_next/paired.json",
         "evidence/30/bind_next/README.md",
         "evidence/30/bind_next/paired.json",
         "evidence/30/blocks/",
+        "evidence/30/board_next/README.md",
+        "evidence/30/board_next/control/native.json",
+        "evidence/30/board_next/cs722/native.json",
         "evidence/30/candidate_next/README.md",
         "evidence/30/chunks/",
         "evidence/30/crew_next/results.json",
@@ -9081,6 +9187,7 @@
         "evidence/30/projection_reasons/",
         "evidence/30/projections/",
         "evidence/30/quality/",
+        "evidence/30/rank_next/results.json",
         "evidence/30/reader_speed/",
         "evidence/30/readme/",
         "evidence/30/receipt_next/README.md",
@@ -9114,7 +9221,8 @@
         "evidence/30/template/51/",
         "evidence/30/template_reuse/",
         "evidence/30/transport_next/paired.json",
-        "evidence/30/transport_next/stream.json"
+        "evidence/30/transport_next/stream.json",
+        "evidence/30/window_next/paired.json"
       ],
       "remaining_gaps": [
         "Three cold 214,697-job SQL acquisitions missed 900 seconds. The last timed out during edge insertion. Preserve all checks while reducing SQL batch overhead and repeated reconstruction. Demonstrate the full-volume forecast, signing, acceptance, authorized display and recovery in 900 seconds and by shift.",

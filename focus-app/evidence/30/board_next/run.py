@@ -1,4 +1,4 @@
-"""Run the 50-aircraft reduced dated SQL experiment, including the early team board."""
+"""Run the 50-aircraft dated SQL experiment, including the early team board."""
 
 import argparse
 import json

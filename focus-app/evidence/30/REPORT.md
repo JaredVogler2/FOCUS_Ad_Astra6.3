@@ -4,6 +4,10 @@
 
 Read the [scale report](../../docs/execution/SCALE_REPORT.md) for the gap to 900 seconds and the [CS722 risk view](https://focus-ad-astra.vercel.app/#risk) for workload and forecast coverage.
 
+## Measuring shift readiness
+
+[Lead and manager timing](board_next/README.md) records both authorized displays, the assignment checks and an interrupted publication on each of two reduced 50-aircraft workloads. [Shift readiness](https://focus-ad-astra.vercel.app/#readiness) shows the aggregate results. Separate engineering studies cover [SQL parameter integrity](binary_next/README.md), [sharing dictionary entries in Rust](window_next/README.md) and [crew ranking](rank_next/README.md). Each measures its own operation.
+
 ## Delivery horizon and changing work
 
 - [Two and three weeks](horizon/README.md) reduced planning and validation times on 3,040 jobs but left 41 and 36 aircraft without projected finishes. [Concurrent plans](horizon/PARALLEL.md) preserved complete decisions and proofs with higher memory use.

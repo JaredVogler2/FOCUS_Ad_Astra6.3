@@ -63,6 +63,54 @@ def sql_summary(path, local):
     return measurements
 
 
+def board_summary(doc):
+    """Release only anonymous trial totals, never a plan, action or individual."""
+    runs = []
+    roster = None
+    for sample in doc["samples"]:
+        board = sample["executable_board"]
+        counts = board["counts"]
+        reasons = board["reasons"]
+        allowed = {
+            "predecessors": "PREDECESSOR_INCOMPLETE",
+            "quality": "QA_HOLD_OPEN",
+            "time": "INSUFFICIENT_REMAINING_TIME",
+        }
+        if reasons.keys() - set(allowed.values()):
+            raise ValueError("UNKNOWN_BOARD_REASON")
+        current = {
+            "mechanics": board["named_people"],
+            "checked": board["checked"],
+            "ready": counts["dispatchable"],
+            "held": counts["blocked"],
+            "units": sample["frozen"]["units"],
+            "goals": sample["frozen"]["goals"],
+            **{key: reasons.get(value, 0) for key, value in allowed.items()},
+        }
+        if (
+            not all(type(n) is int and n >= 0 for n in current.values())
+            or current["checked"] != current["ready"] + current["held"]
+            or current["checked"] != counts["actions"]
+            or counts["unchecked"]
+            or (roster is not None and current != roster)
+        ):
+            raise ValueError("INCONSISTENT_BOARD")
+        roster = current
+        lead, manager = board["engineering"], sample["engineering"]
+        runs.append(
+            {
+                "lead": f"{Decimal(lead['elapsed_seconds']):.3f}",
+                "manager": f"{Decimal(manager['elapsed_seconds']):.3f}",
+                "onTime": all(
+                    c["within_target"] and c["display_by_shift_start"] for c in (lead, manager)
+                ),
+            }
+        )
+    if roster is None or len(runs) != 3:
+        raise ValueError("MISSING_BOARD")
+    return {"jobs": doc["fleet_counts"]["all_jobs"], "runs": runs, **roster}
+
+
 def risk_summary():
     # Pin the audited artifact, including its exact costs, coverage and scenario definitions.
     raw = (STUDY.parent / "horizon/cs722.json").read_bytes()
@@ -156,12 +204,15 @@ def render(source):
         audit = import_module("evidence.30.dated.sql_audit")
         audit.audit(original, updated)
         audit.audit(updated, native)
+        board = import_module("evidence.30.board_next.audit")
+        boards = {name: board_summary(board.audit(name)) for name in ("cs722", "control")}
         deadline = import_module("evidence.30.dated.deadline")
         attempts = [*deadline.trials(), deadline.native_trial()]
     finally:
         sys.path.pop(0)
     result = {"sql": sql_summary(original, local), "repeat": sql_summary(updated, local)}
     result["native"] = sql_summary(native, local)
+    result["boards"] = boards
     result["risk"] = risk_summary()
     result["shifts"] = shift_summary()
     full = STUDY / "50/native.json"
