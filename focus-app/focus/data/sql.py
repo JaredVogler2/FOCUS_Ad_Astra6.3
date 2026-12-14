@@ -22,7 +22,7 @@ from time import perf_counter_ns
 from typing import Any
 from uuid import UUID
 
-from focus.data import snapshot_progress
+from focus.data import snapshot_progress, sql_binary
 from focus.data.catalog import Column, SqlCatalog
 from focus.data.connection import SqlConnectionFactory, SqlError, retry_sql, sql_error
 from focus.data.payloads import decode_payload, encode_payload, verify_readback
@@ -38,6 +38,7 @@ from focus.data.source_sql import (
     revision_sort_key,
     source_sort_key,
 )
+from focus.data.sql_binary import binary_insert_trial
 
 __all__ = [
     "BulkResult",
@@ -47,6 +48,7 @@ __all__ = [
     "SqlConnectionFactory",
     "SqlError",
     "assert_read_only",
+    "binary_insert_trial",
     "bulk_insert",
     "decode_payload",
     "describe_result",
@@ -428,6 +430,8 @@ def bulk_insert(
     formatters = [(c.name, c.nullable, _converter(c)) for c in (fields[1:] if shared else fields)]
     report = snapshot_progress.table_observer(target)
     count = batches = total = 0
+    rpc = sql_binary.enabled()
+    installed = []
     values = _bulk_values(rows, fields, target, common_id, formatters)
     with _prepared_batches(values, batch_rows, max_json_bytes, overhead, lookahead) as prepared:
         for size, used, payload in prepared:
@@ -438,16 +442,26 @@ def bulk_insert(
             if compressed:
                 payload = gzip.compress(payload.encode("ascii"), compresslevel=1, mtime=0)
             command = packed_statement if type(payload) is bytes else statement
-            params = (common_id, payload) if shared else (payload,)
             start = perf_counter_ns() if report else None
-            result = _execute(cursor, command, params)
-            if not result or result[0] != size:
-                raise SqlError("INSERT_COUNT_MISMATCH")
+            if rpc:
+                packed = type(payload) is bytes
+                if packed not in installed:
+                    sql_binary.create(cursor, command, shared, packed)
+                    installed.append(packed)
+                data = payload if packed else payload.encode("ascii")
+                sql_binary.send(cursor, common_id, data, size, packed)
+            else:
+                params = (common_id, payload) if shared else (payload,)
+                result = _execute(cursor, command, params)
+                if not result or result[0] != size:
+                    raise SqlError("INSERT_COUNT_MISMATCH")
             count += size
             batches += 1
             total += used
             if report:
                 report(count, batches, total, perf_counter_ns() - start)
+    for packed in installed:
+        sql_binary.drop(cursor, packed)
     if observer is not None:
         elapsed = perf_counter_ns() - started
         observer.append(

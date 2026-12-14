@@ -20,7 +20,7 @@ from typing import TYPE_CHECKING, Any, Protocol
 
 from focus.codec import canonical_bytes, canonical_chunks, require_hashes, strict_loads
 from focus.contracts.runs import SourceRun
-from focus.data import dense_snapshot, fixture_gzip, projections, snapshot_progress
+from focus.data import dense_snapshot, fixture_gzip, projections, snapshot_progress, sql_binary
 from focus.data.fixture_store import FixtureStore
 from focus.data.payloads import Payload, decode_gzip
 from focus.data.plan_store import Plans, Projection
@@ -377,12 +377,18 @@ class Snapshots(Plans):
         cur.execute("CREATE TABLE #SnapshotGzip (PayloadGzip varbinary(max) NOT NULL)")
         cur.execute("INSERT INTO #SnapshotGzip (PayloadGzip) VALUES (0x)")
         with memoryview(compressed) as view:
-            for start in range(0, len(view), _SQL_CHUNK_BYTES):
-                cur.execute(
-                    "UPDATE #SnapshotGzip SET PayloadGzip.WRITE(%s,NULL,0)",
-                    (bytearray(view[start : start + _SQL_CHUNK_BYTES]),),
-                )
-                snapshot_progress.uploaded(min(len(view), start + _SQL_CHUNK_BYTES))
+            if sql_binary.enabled():
+                with sql_binary.appender(cur) as append:
+                    for start in range(0, len(view), _SQL_CHUNK_BYTES):
+                        append(bytes(view[start : start + _SQL_CHUNK_BYTES]))
+                        snapshot_progress.uploaded(min(len(view), start + _SQL_CHUNK_BYTES))
+            else:
+                for start in range(0, len(view), _SQL_CHUNK_BYTES):
+                    cur.execute(
+                        "UPDATE #SnapshotGzip SET PayloadGzip.WRITE(%s,NULL,0)",
+                        (bytearray(view[start : start + _SQL_CHUNK_BYTES]),),
+                    )
+                    snapshot_progress.uploaded(min(len(view), start + _SQL_CHUNK_BYTES))
         # Verify the transport separately from the sealed, uncompressed ContentSha.
         cur.execute(
             "SELECT DATALENGTH(PayloadGzip),HASHBYTES('SHA2_256',PayloadGzip) FROM #SnapshotGzip"
