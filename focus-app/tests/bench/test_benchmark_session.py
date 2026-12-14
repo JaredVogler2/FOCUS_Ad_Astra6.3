@@ -245,3 +245,21 @@ def test_bad_response_or_premature_exit_fails_closed(tmp_path, monkeypatch, requ
         with pytest.raises(ValueError, match=reason):
             _invoke(app, *request_data)
         assert app.process.poll() is not None
+
+
+def test_disposable_roles_do_not_share_temporary_files(tmp_path, monkeypatch):
+    homes = []
+
+    def spawn(argv, **kwargs):
+        env = kwargs["env"]
+        home = Path(env["HOME"])
+        assert home.parent == tmp_path and home.is_dir() and home.name.startswith(env["FOCUS_ROLE"])
+        assert str(home) == env["TMPDIR"] and home.stat().st_mode & 0o077 == 0
+        homes.append(home)
+        raise OSError("deliberate stop before SQL connection")
+
+    monkeypatch.setattr(session.subprocess, "Popen", spawn)
+    for cls in (session.AppSession, session.StagerSession):
+        with cls(tmp_path) as child, pytest.raises(OSError):
+            child._launch()
+    assert len(set(homes)) == 2

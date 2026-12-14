@@ -13,6 +13,7 @@ import selectors
 import subprocess
 import sys
 from pathlib import Path
+from tempfile import mkdtemp
 from time import monotonic
 
 from focus.codec import canonical_bytes, strict_loads
@@ -184,6 +185,9 @@ class _Session:
             process.wait()
 
     def _launch(self):
+        # Keep disposable role homes apart. The runtime directory in the
+        # bound request is the only intentional publication exchange.
+        private = mkdtemp(prefix=self.role + "-", dir=self.home)
         process = subprocess.Popen(
             [sys.executable, "-B", "-m", self.module],
             cwd=_ROOT,
@@ -193,8 +197,8 @@ class _Session:
             bufsize=0,
             env={
                 "PATH": os.defpath,
-                "HOME": str(self.home),
-                "TMPDIR": str(self.home),
+                "HOME": private,
+                "TMPDIR": private,
                 "LANG": "C.UTF-8",
                 "FOCUS_ROLE": self.role,
             },

@@ -245,3 +245,40 @@ def test_interrupted_source_keeps_completed_intervals_without_claiming_a_plan(
     assert "decision_digest" not in state and "fleet_counts" not in state
     if timeout:
         assert "stages_ms" not in state
+
+
+@pytest.mark.parametrize("role", ["app", "source", "stager", "signer", "reader"])
+def test_collection_trial_is_explicit_and_bound_to_worker(monkeypatch, tmp_path, role):
+    cfg = load_settings({"FOCUS_MODE": "fixture", "FOCUS_ROLE": "app"})
+    settings = _stores(cfg)[role].factory.settings
+    monkeypatch.setenv("FOCUS_ROLE", "web" if role == "reader" else role)
+    collector = Mock()
+    collector.isenabled.return_value = True
+    collector.get_threshold.return_value = (700, 10, 10)
+    monkeypatch.setattr(cycle, "gc", collector)
+    base = {
+        "login": settings.sql_user,
+        "password": "trial-test-password",
+        "role": role,
+        "runtime_dir": str(tmp_path),
+        "scope": cfg.scope_key + ":test:0",
+        "policy_sha": cycle.load_policy_set(cfg).planning.semantic_sha,
+        "cutoff": FIXTURE_CLOCK.now().isoformat(),
+        "start": 12,
+    }
+    cycle._services(base.copy())
+    for wrong in (True, 70000.0, "70000", None, 70001):
+        with pytest.raises(ValueError, match="INVALID_COLLECTION_TRIAL"):
+            cycle._services(dict(base, options={"trial_gc": wrong}))
+    for enabled, threshold in ((False, 700), (True, 500)):
+        collector.isenabled.return_value = enabled
+        collector.get_threshold.return_value = (threshold, 10, 10)
+        with pytest.raises(ValueError, match="INVALID_COLLECTION_TRIAL"):
+            cycle._services(dict(base, options={"trial_gc": 70000}))
+    collector.get_threshold.return_value = (700, 10, 10)
+    collector.set_threshold.assert_not_called()
+    cycle._services(dict(base, options={"trial_gc": 70000}))
+    if role == "reader":
+        collector.set_threshold.assert_not_called()
+    else:
+        collector.set_threshold.assert_called_once_with(70000, 10, 10)

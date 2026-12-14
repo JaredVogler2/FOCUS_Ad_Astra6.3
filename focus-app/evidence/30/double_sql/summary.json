@@ -1,0 +1,87 @@
+{
+  "cycle_ms": 630594,
+  "distinct_proofs": 8,
+  "fixture": true,
+  "frozen": {
+    "goals": 93,
+    "goals_sha": "f6688acef82cf9b8e2da285b156879155e06f83726876815c3588d64994cea09",
+    "units": 4139
+  },
+  "lead": {
+    "authorized_display_utc": "2026-10-26T09:46:19.640758Z",
+    "display_by_shift_start": true,
+    "earlier_pull_or_cut_utc": "2026-10-26T09:40:00Z",
+    "elapsed_seconds": "379.640758",
+    "first_pull_utc": "2026-10-26T09:40:00.790603Z",
+    "reason": null,
+    "target_seconds": 900,
+    "within_target": true
+  },
+  "manager": {
+    "authorized_display_utc": "2026-10-26T09:50:30.346744Z",
+    "display_by_shift_start": true,
+    "earlier_pull_or_cut_utc": "2026-10-26T09:40:00Z",
+    "elapsed_seconds": "630.346744",
+    "first_pull_utc": "2026-10-26T09:40:00.790603Z",
+    "reason": null,
+    "target_seconds": 900,
+    "within_target": true
+  },
+  "model_mean_lines": 10,
+  "plans": {
+    "EXECUTABLE": {
+      "assignments": 18619,
+      "late": 0,
+      "late_minutes": 0,
+      "named_people": 870,
+      "named_seats": 24527,
+      "placed": 14452,
+      "priced_subset_cents": {
+        "den": 1,
+        "num": 0
+      },
+      "priced_subset_usd": "0.00",
+      "unknown_finish": 40,
+      "virtual_seats": 0
+    },
+    "FORECAST": {
+      "assignments": 30478,
+      "late": 29,
+      "late_minutes": 158805,
+      "named_people": 899,
+      "named_seats": 39606,
+      "placed": 23176,
+      "priced_subset_cents": {
+        "den": 48,
+        "num": 36410193187
+      },
+      "priced_subset_usd": "7585456.91",
+      "unknown_finish": 0,
+      "virtual_seats": 0
+    }
+  },
+  "recovery": false,
+  "reference_matched": true,
+  "release": {
+    "awaiting_station_load": 16128,
+    "lifetime_stress_jobs": 41600,
+    "station_loaded": 7048,
+    "visible_baseline": 21504,
+    "visible_jobs": 23176,
+    "visible_rework": 1672
+  },
+  "replay_ms": null,
+  "shortages": 3292,
+  "step_overruns": [],
+  "warnings": [
+    "ACQUISITION_CLOCK_MISMATCH"
+  ],
+  "worker_peaks_mib": {
+    "retention": 61,
+    "scheduler": 1002,
+    "signer": 409,
+    "source": 792,
+    "stager": 958,
+    "web": 66
+  }
+}

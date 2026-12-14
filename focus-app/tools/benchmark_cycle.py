@@ -7,6 +7,7 @@ role's credentials through a pipe, with a clean environment and no shell.
 
 from __future__ import annotations
 
+import gc
 import os
 import re
 import sys
@@ -540,6 +541,19 @@ def _services(params):
     )
     policies = load_policy_set(cfg)
     _require(policies.planning.semantic_sha == params["policy_sha"], "POLICY_MISMATCH")
+    if "trial_gc" in params.get("options", {}):
+        # This interpreter belongs to a disposable SQL worker. Keep the
+        # web process and the ordinary application at their defaults.
+        threshold = params["options"]["trial_gc"]
+        _require(
+            type(threshold) is int
+            and threshold == 70000
+            and gc.isenabled()
+            and gc.get_threshold() == (700, 10, 10),
+            "INVALID_COLLECTION_TRIAL",
+        )
+        if role in ("source", "app", "stager", "signer"):
+            gc.set_threshold(threshold, 10, 10)
     store = SqlStore(SqlConnectionFactory(cfg))
     clock = _Clock(datetime.fromisoformat(params["cutoff"]), params["start"])
     return Services(cfg, clock, RuntimeRepositories(store), policies)

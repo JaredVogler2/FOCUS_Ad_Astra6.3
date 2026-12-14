@@ -1,0 +1,255 @@
+{
+  "collector": [
+    700,
+    10,
+    10
+  ],
+  "commit": "ad05ee266cf1da25bce8b8656d27a4e0f4df1e5e",
+  "cut": "2026-10-26T09:40:00Z",
+  "dirty": true,
+  "driver_sha": "9543cbad191bbfe6852bb9e98215e2a4cd4d42917efbf93131e8cf77ffef6203",
+  "fleet": {
+    "aircraft": 50,
+    "all_jobs": 23176,
+    "edges": 90009,
+    "open_jobs": 23176,
+    "people": 936,
+    "phases": 50542,
+    "virtual_people": 90
+  },
+  "hardware": {
+    "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "packages": {
+      "Flask": "3.1.3",
+      "Jinja2": "3.1.6",
+      "MarkupSafe": "3.0.4",
+      "PyYAML": "6.0.4",
+      "Pygments": "2.21.0",
+      "Werkzeug": "3.1.9",
+      "blinker": "1.9.0",
+      "click": "8.5.1",
+      "greenlet": "3.5.6",
+      "hypothesis": "6.173.2",
+      "iniconfig": "2.3.1",
+      "itsdangerous": "2.2.0",
+      "ortools": null,
+      "packaging": "26.4",
+      "playwright": "1.66.0",
+      "pluggy": "1.7.0",
+      "pycryptodome": "4.7.0",
+      "pymssql": "2.4.7",
+      "pytest": "9.2.0",
+      "ruff": "0.17.7",
+      "sortedcontainers": "2.4.0",
+      "teradatasql": "20.0.0.76",
+      "tzdata": "2026.6",
+      "waitress": "3.0.2"
+    },
+    "packages_sha": "1a7fcbf8ea90d24dbe90bd4aaa1ce4d9aff8ecc7a57d066c1dcd0c117f9bf15d",
+    "python": "3.12.14",
+    "ram_bytes": 17179869184,
+    "ram_gb": 16,
+    "vcpu": 4
+  },
+  "limit": 6442450944,
+  "max_moves": 0,
+  "max_repairs": 0,
+  "policy": "POL-437ee4aab6459a985d31c929e8c87943efee90a2827ad8931b4e8e8d26ee79cb",
+  "published": false,
+  "pythonhashseed": "42",
+  "results": {
+    "EXECUTABLE": {
+      "cleanup_cpu_ns": 1136414025,
+      "collected": [
+        509,
+        17,
+        120
+      ],
+      "collection_cpu_ns": [
+        705440883,
+        688305481,
+        7586914971
+      ],
+      "collections": [
+        7403,
+        673,
+        7
+      ],
+      "cpu_ns": 49614494635,
+      "elapsed_ns": 50335749651,
+      "engine": {
+        "available": true,
+        "calls": {
+          "cached_empty": 1188,
+          "crew_gate": 4241,
+          "rust": 39598
+        },
+        "fallbacks": 0,
+        "protocol": 3,
+        "reason": null,
+        "requested": "native",
+        "scope": "SYNTHETIC_START_SWEEP",
+        "used": "native"
+      },
+      "facts": {
+        "assignments": 18619,
+        "candidate_sha": "947c07f782a554803d622093fd604460555097ea918c8bdd38b09a1a923ffcba",
+        "checks": {
+          "E_CAPABILITY": 18619,
+          "E_COMMITMENT": 0,
+          "E_CS": 148,
+          "E_ECONOMICS": 50,
+          "E_INVENTORY": 23176,
+          "E_LINEAGE": 1,
+          "V1": 18619,
+          "V2": 90009,
+          "V3": 17024,
+          "V4": 18619,
+          "V5": 18619,
+          "V6": 34021,
+          "V7": 7570,
+          "V8": 9214,
+          "V9": 3292
+        },
+        "decision_digest": "af569f47743500071b1f7c9e3a666d9d0b5b04e525aaa19f0272e4e38b676a00",
+        "dispositions": 23176,
+        "duties": 34021,
+        "known_cents": {
+          "den": 1,
+          "num": 0
+        },
+        "proof_sha": "f20512322be7ae85782ac4a7f5456d0d88dd563ae9faadb03b7d3ba30a845edd",
+        "required_skips": 0,
+        "retained": [
+          [
+            "edd63533fb8bf34ead1cbd695e43521eeda40092bf1505757e9a564687e8fed4",
+            "60b952846a4480083ba4736c8f4479d759fee4eb444f29948a1fa118ffca2953"
+          ],
+          [
+            "0b23ac3ed3970b8471127ec9ca94b09eddee78eb454c2bf8d3735cb6346c1a3b",
+            "19e39514e5a72367434dee35060161bdb806079665b60a6a74584ac8249346d1"
+          ]
+        ],
+        "unpriced": 40,
+        "violations": 0
+      },
+      "initially_frozen": 375,
+      "peak_rss_kib": 642596,
+      "threshold": 700
+    },
+    "FORECAST": {
+      "cleanup_cpu_ns": 1685723549,
+      "collected": [
+        369,
+        157,
+        120
+      ],
+      "collection_cpu_ns": [
+        1097442849,
+        1141201711,
+        14625821722
+      ],
+      "collections": [
+        10711,
+        973,
+        9
+      ],
+      "cpu_ns": 80223069166,
+      "elapsed_ns": 80449342868,
+      "engine": {
+        "available": true,
+        "calls": {
+          "cached_empty": 2610,
+          "crew_gate": 5625,
+          "rust": 63430
+        },
+        "fallbacks": 0,
+        "protocol": 3,
+        "reason": null,
+        "requested": "native",
+        "scope": "SYNTHETIC_START_SWEEP",
+        "used": "native"
+      },
+      "facts": {
+        "assignments": 30478,
+        "candidate_sha": "67619fbbaff7057b0238687cbd8e03ef9f1543991de0daac4707a696bb568330",
+        "checks": {
+          "E_CAPABILITY": 30478,
+          "E_COMMITMENT": 0,
+          "E_CS": 168,
+          "E_ECONOMICS": 50,
+          "E_INVENTORY": 23176,
+          "E_LINEAGE": 1,
+          "V1": 30478,
+          "V2": 90009,
+          "V3": 27366,
+          "V4": 30478,
+          "V5": 30478,
+          "V6": 57585,
+          "V7": 10815,
+          "V8": 9214,
+          "V9": 13634
+        },
+        "decision_digest": "0d801981e7c563556bb03c2fc4e98222d416744d33620db1109cecacc0b0eb4d",
+        "dispositions": 23176,
+        "duties": 57585,
+        "known_cents": {
+          "den": 48,
+          "num": 36410193187
+        },
+        "proof_sha": "86b61bfa0b5ac9fd801c67ff9a2537d82ef67551347a68531d3baa2129496daf",
+        "required_skips": 0,
+        "retained": [
+          [
+            "2c53cfe5656a2856ec0e4b1c48e5830a81ab6e9b536b50f10bc5b5d1bc77a537",
+            "8466e15d2f0ad6d9d5fb58f1c01b2880bfa085fc9f236c7f6be36a649143ce84"
+          ],
+          [
+            "36c1f19a78c6ac001707d5f4df3d99affed2bd456c2afda4bdeb1e9b7917e14e",
+            "2cab020c15ecf813eaf03da1e678ec79802f6fe229d7e98d1ef00f11e827b807"
+          ]
+        ],
+        "unpriced": 0,
+        "violations": 0
+      },
+      "initially_frozen": 375,
+      "peak_rss_kib": 758116,
+      "threshold": 700
+    }
+  },
+  "sample_sha": "363537c8eb0548098001b593e986d72c494b680620889ff8a0a9c3474140f6af",
+  "setup_timed": false,
+  "snapshot": "SNP-47184ace5fd7cfd8aa2b06389f27895cbcbe1d658c889af1b30996b6e1cf20d2",
+  "solver": false,
+  "source_sha": "f0cca95850883d33704b539cb99572036ab12b8a74d13a971c4fd7a07cf7bcc0",
+  "spec": {
+    "aircraft": 50,
+    "baseline_tasks": 512,
+    "cs722_profile": true,
+    "etrac_dates": "complete",
+    "first_line": 1201,
+    "horizon_days": 90,
+    "late_part_percent": 20,
+    "mode": "owner",
+    "open_rework_percent": 30,
+    "release_lead_days": 30,
+    "rework_tasks": 320,
+    "rework_weights": [
+      1,
+      1,
+      4,
+      4
+    ],
+    "seed": 2601027,
+    "staffing": "demand",
+    "team_count": null,
+    "utilization": {
+      "den": 10,
+      "num": 9
+    }
+  },
+  "synthetic": true,
+  "timeout_seconds": 900,
+  "verifier_sha": "442ffb81d38c8ea43394822bd76fa5c4fe725176599dbc1faa54e121ebd7756d"
+}
