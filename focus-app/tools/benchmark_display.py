@@ -157,13 +157,10 @@ def _verify_rows(aircraft, rendered):
         )
 
 
-def _observe(services, report, size):
+@contextmanager
+def _browser(services):
     from playwright.sync_api import sync_playwright
 
-    _require(
-        type(size) is int and size > 0 and report["scope"] == services.settings.scope_key,
-        "DISPLAY_SCOPE_MISMATCH",
-    )
     with _server(services) as origin, TemporaryDirectory() as home, sync_playwright() as pw:
         browser = pw.chromium
         executable = None if Path(browser.executable_path).is_file() else which("chromium")
@@ -175,49 +172,58 @@ def _observe(services, report, size):
             page = chrome.new_page(viewport=_VIEWPORT, reduced_motion="reduce")
             page.set_default_timeout(60_000)
             api = origin + "/api/v1/"
-            _require(page.request.get(api + "fleet").status == 401, "ANONYMOUS_ACCESS")
-            login = page.request.post(
-                origin + "/auth/demo-login",
-                form={"persona": "manager"},
-                max_redirects=0,
-            )
-            _require(login.status == 303, "MANAGER_SIGNIN_FAILED")
-            with (
-                page.expect_response(api + "context") as context,
-                page.expect_response(api + "fleet") as fleet,
-            ):
-                page.goto(origin + "/dashboard#management")
-            _require(context.value.ok and fleet.value.ok, "DISPLAY_READ_FAILED")
-            data = _verify_binding(context.value.json()["data"], fleet.value.json(), report, size)
-            view = page.locator("main#main[aria-busy=false] [data-view=management]")
-            table = view.get_by_test_id("fleet")
-            rows = table.locator("tbody tr[data-line]")
-            rows.first.wait_for(state="visible")
-            _require(
-                view.get_by_test_id("bindings").get_attribute("data-plan-id")
-                == report["executable_plan_id"]
-                and view.locator("[data-metric=aircraft]").inner_text() == f"{size:,}",
-                "DISPLAY_BINDING_MISMATCH",
-            )
-            # The dashboard initially paints at most 50 rows. Exercise its
-            # normal progressive disclosure for larger opted-in benchmarks.
-            for _ in range((size - 1) // 50):
-                table.locator("xpath=../..").get_by_role(
-                    "button", name=re.compile("^Show .* more$")
-                ).click()
-            page.evaluate(
-                "() => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(() => ok())))"
-            )
-            rendered = rows.evaluate_all(_ROWS)
-            _verify_rows(data, rendered)
-            observed = as_utc(services.clock.now()).isoformat()
-            return {
-                "observed_utc": observed,
-                "plan_id": report["executable_plan_id"],
-                "manifest_sha": report["manifest_sha"],
-                "rows": len(rendered),
-                "synthetic": True,
-            }
+            yield page, origin, api
+
+
+def _observe(services, report, size):
+    _require(
+        type(size) is int and size > 0 and report["scope"] == services.settings.scope_key,
+        "DISPLAY_SCOPE_MISMATCH",
+    )
+    with _browser(services) as (page, origin, api):
+        _require(page.request.get(api + "fleet").status == 401, "ANONYMOUS_ACCESS")
+        login = page.request.post(
+            origin + "/auth/demo-login",
+            form={"persona": "manager"},
+            max_redirects=0,
+        )
+        _require(login.status == 303, "MANAGER_SIGNIN_FAILED")
+        with (
+            page.expect_response(api + "context") as context,
+            page.expect_response(api + "fleet") as fleet,
+        ):
+            page.goto(origin + "/dashboard#management")
+        _require(context.value.ok and fleet.value.ok, "DISPLAY_READ_FAILED")
+        data = _verify_binding(context.value.json()["data"], fleet.value.json(), report, size)
+        view = page.locator("main#main[aria-busy=false] [data-view=management]")
+        table = view.get_by_test_id("fleet")
+        rows = table.locator("tbody tr[data-line]")
+        rows.first.wait_for(state="visible")
+        _require(
+            view.get_by_test_id("bindings").get_attribute("data-plan-id")
+            == report["executable_plan_id"]
+            and view.locator("[data-metric=aircraft]").inner_text() == f"{size:,}",
+            "DISPLAY_BINDING_MISMATCH",
+        )
+        # The dashboard initially paints at most 50 rows. Exercise its
+        # normal progressive disclosure for larger opted-in benchmarks.
+        for _ in range((size - 1) // 50):
+            table.locator("xpath=../..").get_by_role(
+                "button", name=re.compile("^Show .* more$")
+            ).click()
+        page.evaluate(
+            "() => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(() => ok())))"
+        )
+        rendered = rows.evaluate_all(_ROWS)
+        _verify_rows(data, rendered)
+        observed = as_utc(services.clock.now()).isoformat()
+        return {
+            "observed_utc": observed,
+            "plan_id": report["executable_plan_id"],
+            "manifest_sha": report["manifest_sha"],
+            "rows": len(rendered),
+            "synthetic": True,
+        }
 
 
 def verify_display(reader, cfg, policies, clock, report, size) -> dict:

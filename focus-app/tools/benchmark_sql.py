@@ -59,6 +59,8 @@ def measure(options):
             current = sample_config(cfg, sample)
             params = {k: options[k] for k in ("size", "solver", "max_moves", "budget_seconds")}
             params["engine"] = options.get("engine", "python")
+            if options.get("observe_board") is True:
+                params["observe_board"] = True
             try:
                 output = execute(
                     current,

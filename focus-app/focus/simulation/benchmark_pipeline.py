@@ -9,6 +9,7 @@ from datetime import datetime, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 from statistics import median
+from types import SimpleNamespace
 
 from focus.codec import canonical_bytes, content_sha256, strict_loads
 from focus.config import disposable_benchmark_environment, load_settings
@@ -17,7 +18,7 @@ from focus.engine.max.optimizer.orchestrator import VERSION
 from focus.ids import digest_id
 from focus.native import resolve_engine
 from focus.orchestration import PLAN_STEPS
-from focus.pipeline_status import step_budgets
+from focus.pipeline_status import _engineering, step_budgets
 from focus.policy import load_policy_set
 from focus.simulation import snapshot_timing
 from focus.simulation.benchmark_failures import config
@@ -36,6 +37,8 @@ from focus.validation.plan import ARTIFACT_CHECKS, REQUIRED_CHECKS
 from focus.web.api import command_budget_allowed
 
 _SIGN = "sign_accept_executable"
+BOARD_TEAM = "PROD-01"
+BOARD_PERSONA = "lead-prod-01"
 _RSS_LIMITS = {"scheduler": 8192, "stager": 4096, "signer": 1024, "web": 1024}
 
 
@@ -52,6 +55,7 @@ def _measure(args, size, policy):
         "engine": args.engine,
         "progress": str(args.progress.path),
         "policy": policy,
+        **({"observe_board": True} if getattr(args, "observe_board", False) else {}),
         **{
             k: getattr(args, k)
             for k in ("seed", "solver", "budget_seconds", "max_moves", "runtime_limit")
@@ -245,6 +249,65 @@ def _sample_ids(samples):
         _require(sample["sample"] == i and sample["synthetic"] is True)
         _require(sample["recovered"] is (i == 1))
         _require({r["name"] for r in sample["report"]["steps"]} == {spec.name for spec in PLAN_STEPS})
+
+
+def display_engineering(report, receipts, observed):
+    """Join a browser observation to a copy, leaving durable receipts untouched."""
+    window = report["window"]
+    request = SimpleNamespace(
+        cutoff=datetime.fromisoformat(window["data_cut_utc"]),
+        shift_start=datetime.fromisoformat(window["target_shift_start_utc"]),
+    )
+    project = dict(receipts["project_executable"], authorized_display_utc=observed)
+    return _engineering(
+        request, dict(receipts, project_executable=project), report["projection_status"]["EXECUTABLE"]
+    )
+
+
+def validate_board(sample):
+    """Reconcile the separate board deadline and the one shared monotonic clock."""
+    b = sample["executable_board"]
+    report, receipts, timings = sample["report"], sample["receipts"], sample["timings"]
+    sign = receipts["sign_accept_executable"]
+    counts = b["counts"]
+    _require(
+        b["synthetic"] is True
+        and b["persona"] == BOARD_PERSONA
+        and b["team"] == BOARD_TEAM
+        and b["shift_id"] == report["window"]["target_shift_id"]
+        and b["plan_id"] == report["executable_plan_id"] == sign["plan_id"]
+        and b["manifest_sha"] == sign["manifest_sha"]
+        and b["source_run_id"] == report["source_run_id"]
+        and all(_digest(b[k]) for k in ("actions_sha", "goal_sha"))
+        and counts.keys() == {"actions", "dispatchable", "blocked", "unchecked"}
+        and all(_integer(n) for n in counts.values())
+        and all(_integer(b[k], 1) for k in ("checked", "named_people", "goal_units"))
+        and all(_integer(n, 1) for n in b["reasons"].values())
+        and b["goal_units"] <= sign["units"]
+        and counts["unchecked"] == b["required_skips"] == 0
+        and counts["actions"] == b["checked"] == counts["dispatchable"] + counts["blocked"] > 0
+        and sum(b["reasons"].values()) >= counts["blocked"],
+    )
+    cut = datetime.fromisoformat(report["window"]["data_cut_utc"])
+    observed = (datetime.fromisoformat(b["observed_utc"]) - cut) // timedelta(milliseconds=1)
+    dispatch = timings["board_dispatch"]
+    browser = timings["board_display"]
+    forecast = timings["schedule_forecast"]
+    _require(
+        dispatch["role"] == "app"
+        and browser["role"] == "reader"
+        and all(_integer(t[k], 1) for t in (browser, dispatch) for k in ("wall_ms", "cumulative_ms"))
+        and timings["project_executable"]["cumulative_ms"]
+        <= dispatch["cumulative_ms"] - dispatch["wall_ms"] + 1
+        and dispatch["cumulative_ms"] <= browser["cumulative_ms"] - browser["wall_ms"] + 1
+        and browser["cumulative_ms"] - browser["wall_ms"] - 1
+        <= observed
+        <= browser["cumulative_ms"]
+        <= forecast["cumulative_ms"] - forecast["wall_ms"] + 1
+        and forecast["cumulative_ms"] <= timings["display"]["cumulative_ms"] <= sample["total_ms"]
+        and b["engineering"] == display_engineering(report, receipts, b["observed_utc"])
+        and b["engineering"]["reason"] is None,
+    )
 
 
 def _check_timing(sample):
@@ -637,6 +700,12 @@ def validate_pipeline(doc):
     """Reconcile stored SQL artifacts, timer boundaries, retries and aggregate results."""
     samples = doc["samples"]
     _sample_ids(samples)
+    if any(
+        "executable_board" in s or {"board_dispatch", "board_display"} & s["timings"].keys()
+        for s in samples
+    ):
+        for sample in samples:
+            validate_board(sample)
     revision = doc.get("pipeline_revision", 1)
     _require(_integer(revision, 1) and revision <= 3)
     for sample in samples:
@@ -778,6 +847,30 @@ def pipeline_report(doc):
             f"| {name} | {sample['window']['minutes_used']} | {display['elapsed_seconds']} "
             f"| {display['within_target']} | {display['display_by_shift_start']} |"
         )
+    if "executable_board" in doc["samples"][0]:
+        lines.extend(
+            [
+                "",
+                "## Team lead before forecast",
+                "",
+                (
+                    "A separate browser session for the PROD-01 lead uses the restricted SQL reader. "
+                    "Timing starts at the earlier pull or cut and includes checking every assignment "
+                    "for this team and shift. The manager measurement above includes both lead processes."
+                ),
+                "",
+                "| Sample | Lead seconds | Dispatch worker ms | Lead browser worker ms | Checked | Dispatchable | Blocked | Named people |",
+                "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+            ]
+        )
+        for name, sample in zip(("Cold", "Warm with recovery", "Warm"), doc["samples"], strict=True):
+            board = sample["executable_board"]
+            counts, timings = board["counts"], sample["timings"]
+            lines.append(
+                f"| {name} | {board['engineering']['elapsed_seconds']} | {timings['board_dispatch']['wall_ms']} "
+                f"| {timings['board_display']['wall_ms']} | {board['checked']} | {counts['dispatchable']} "
+                f"| {counts['blocked']} | {board['named_people']} |"
+            )
     lines.extend(
         [
             "",

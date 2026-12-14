@@ -30,12 +30,13 @@ from focus.engine.max.optimizer import sweep_trial
 from focus.native import _trial_kernel, resolve_engine
 from focus.orchestration import PLAN_STEPS, Pipeline
 from focus.pipeline_source import create_request
-from focus.pipeline_status import _engineering, index_receipts
+from focus.pipeline_status import index_receipts
 from focus.policy import load_policy_set
 from focus.runtime import Services
 from focus.simulation import snapshot_timing
 from focus.simulation.benchmark import _child
 from focus.simulation.benchmark_failures import error_code
+from focus.simulation.benchmark_pipeline import display_engineering
 from focus.simulation.benchmark_receipts import PURPOSES, frame_counts_valid, peak_rss_mb
 from focus.simulation.scheduler_benchmark import ACQUISITION_STAGES
 from focus.validation.plan import ARTIFACT_CHECKS, REQUIRED_CHECKS, VALIDATOR_VERSION
@@ -406,6 +407,12 @@ def _work(services, params, *, frames=None):
     store = services.repositories.plans.store
     repo = Pipelines(store)
     replay = params.get("replay", False)
+    if step == "board_display":
+        from tools.benchmark_board import observe_board
+
+        _require(params["role"] == "reader" and opts.get("observe_board") is True)
+        report = repo.status(cfg.scope_key, params["pipeline_id"])
+        return observe_board(services, report, params["expected"])
     if step == "display":
         from tools.benchmark_display import verify_display
 
@@ -451,6 +458,12 @@ def _work(services, params, *, frames=None):
             else None
         ),
     )
+    if step == "board_dispatch":
+        from tools.benchmark_board import check_dispatch
+
+        _require(params["role"] == "app" and opts.get("observe_board") is True)
+        _, receipts = index_receipts(services, request, flow.steps())
+        return check_dispatch(services, flow.status(), receipts)
     if step == "audit":
         return _audit(flow, params["fleet_counts"])
     result = flow.run_role(step=step, through_validation=paired)
@@ -589,17 +602,8 @@ def _stages(receipts, durations, suffix):
 
 def _observed(report, receipts, display):
     """Join actual browser evidence without modifying any durable step or status."""
-    from types import SimpleNamespace
-
     window = report["window"]
-    request = SimpleNamespace(
-        cutoff=datetime.fromisoformat(window["data_cut_utc"]),
-        shift_start=datetime.fromisoformat(window["target_shift_start_utc"]),
-    )
-    project = dict(receipts["project_executable"], authorized_display_utc=display["observed_utc"])
-    engineering = _engineering(
-        request, dict(receipts, project_executable=project), report["projection_status"]["EXECUTABLE"]
-    )
+    engineering = display_engineering(report, receipts, display["observed_utc"])
     _require(
         engineering["reason"] is None
         and engineering["elapsed_seconds"] is not None
@@ -727,6 +731,7 @@ def execute(cfg, policies, stores, cutoff, certified_empty_names, *, runtime_lim
             return out["data"]
 
         interruption = None
+        board = None
         for spec in PLAN_STEPS:
             if sample == 1 and spec.name == _SIGN:
                 interruption = call(spec.role, _SIGN, interrupt=True, label="interrupted_signer")
@@ -749,10 +754,15 @@ def execute(cfg, policies, stores, cutoff, certified_empty_names, *, runtime_lim
                         engine = dict(engine, used="native", reason=None, available=True)
                     if progress:
                         progress(engine=engine, acceleration=acceleration)
+            if spec.name == "project_executable" and options.get("observe_board") is True:
+                expected = call("app", "board_dispatch")
+                board = call("reader", "board_display", expected=expected)
         audit = call("app", "audit", fleet_counts=source["fleet_counts"])
         report = audit["report"]
         receipts = audit["receipts"]
         signed = receipts[_SIGN]
+        if board is not None:
+            board["engineering"] = display_engineering(report, receipts, board["observed_utc"])
         _require(
             all(
                 s["status"] == "completed"
@@ -816,6 +826,7 @@ def execute(cfg, policies, stores, cutoff, certified_empty_names, *, runtime_lim
                 "coverage_nonzero": True,
             },
             "display": display,
+            **({"executable_board": board} if board is not None else {}),
             "timings": timings,
             "wall_through_browser_shutdown_ms": through_browser,
             "total_ms": elapsed(),
