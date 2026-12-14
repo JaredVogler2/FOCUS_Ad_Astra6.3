@@ -56,6 +56,30 @@ All 12 plans passed final validation with zero violations and zero required skip
 
 The common fixture write, admission and replay took 54.036 seconds separately. Peak process memory was 779 MiB. This trial measures two repetitions per case on a four-vCPU, 16 GiB host. It omits SQL retrieval, publication, recovery and display. It provides no full-density runtime estimate, proof of optimality, production verification or 15-minute end-to-end result.
 
+## CS722 and shorter windows
+
+**A matching first shift gives little assurance about delivery.** In all five [CS722 scenarios](CS722.md), both limits preserved each plan's first-shift starts, crews, timing, shifts and pools. Each full forecast priced 50 aircraft. The 14-day forecast priced only seven and deferred 1,215 orders. The 21-day forecast priced 14 and deferred 766. A missing finish leaves its penalty unknown.
+
+The [comparison](windows.py) uses a separate control for each scenario and purpose. It asks what changes when the scheduler must stop starting new phases. The [CS722 sensitivity study](CS722.md) asks what changes when the inputs change. For example, 60 extra repairs changed the crews of 275 shared first-shift forecast phases relative to the original control. With those same 60 repairs present on both sides, limiting starts to 14 days preserved the first shift.
+
+| Scenario | First-shift phases, executable / forecast | 14-day forecast, shared starts changed in first three dates | Starts moved out / in over those dates | Shared starts changed across 14 days | Shared starts changed across 21 days |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Control | 604 / 640 | 22 | 0 / 0 | 86 | 64 |
+| 60 extra repairs | 651 / 676 | 8 | 10 / 1 | 127 | 64 |
+| Late kit | 604 / 640 | 22 | 0 / 0 | 82 | 64 |
+| Longer standards | 604 / 626 | 41 | 1 / 0 | 110 | 63 |
+| Combined | 650 / 678 | 9 | 1 / 2 | 103 | 63 |
+
+Each row compares the limited plan with the complete plan for that row. Each 14-day forecast also brought one additional start into that window. The 21-day limit preserved the first three dates in every scenario. New starts stop at local midnight on November 9 or 16. The three-date comparison ends at midnight on October 29. Release milestones are excluded. An operation crossing a boundary counts where it starts.
+
+All 15 executable plans kept 690 jobs on hold for parts or predecessors. The 14- and 21-day limits deferred another 863 and 523 jobs respectively. Neither limit changed executable starts in the first three dates. Within the overall window, the 14-day limit changed 17 or 18 shared executable phases, and the 21-day limit changed eight.
+
+The [30 validated plans](windows.json) used 2,897 or 2,957 released jobs on 50 aircraft. All five complete forecast decisions match the earlier [CS722 receipts](cs722.json). Each run accounted for all jobs with zero violations and zero skipped required checks. The trial used the Rust start search and a fresh context per plan with no incumbent, optional solver or improvement moves. The estimates cover one synthetic cut. The [six-shift study](SHIFTS.md) separately exercises commitments and new information.
+
+The archive records clean app revision `e7e6381`. Three processes ran different scenarios on a shared worker. Each ran the full plan followed by the 14- and 21-day limits, forecast first. Repeating all 30 plans with the scenario order reversed within the two paired processes reproduced every decision and assignment digest, check count and phase difference. The process peak can include earlier scenarios. Use these measurements to check decisions and coverage. Timing comparisons are sensitive to run order and host load. There was no SQL publication or display.
+
+With the optional Rust wheel installed, run `PYTHONHASHSEED=42 python -m evidence.30.horizon.windows > /tmp/cs722-windows.json` from `focus-app` for a fresh comparison. The driver checks the app source hash, lock hash, snapshots, decisions, assignment hashes, checks and phase differences against the archive. Timings, process memory, host details, Git revision and time-dependent validation IDs may differ. Run `python -m pytest -q evidence/30/horizon/test_windows.py` to check the saved results alone.
+
 ## Reproduce and check
 
 Run from `focus-app` in a checkout containing these receipts. The [tests](test_comparison.py) compare archived results to their controls and regenerate the [census](test_release.py) from the source rows. This quick check uses the project's Python verification environment without running the scheduler.

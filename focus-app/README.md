@@ -305,6 +305,8 @@ The process peaked at 6,154 MiB. Python coordinates the plan and validation. Rus
 
 Read the [scale report](docs/execution/SCALE_REPORT.md) for the timing requirements, why a 14- or 21-day limit hides delivery exposure, and where further improvement is needed. Reproduce the [concurrent scheduling study](evidence/30/horizon/PARALLEL.md), [SQL Server transport tests](evidence/30/transport_next/README.md) and [crew selection comparison](evidence/30/crew_next/README.md) separately. Component savings cannot be added to forecast a publication time.
 
+The [CS722 window comparison](evidence/30/horizon/README.md#cs722-and-shorter-windows) tests both limits against each of five disruption scenarios. All 30 plans passed validation. The 14-day forecasts changed between eight and 41 shared phases in the first three local dates.
+
 ### Delivery dates and throughput
 
 The [dated benchmark](evidence/30/dated/README.md) requires a conditional placement for every released job. A forecast requires all expected releases and a known price on every aircraft. Unknown or missing obligations remain visible. A date-only eTRAC estimate allows the forecast to start at the next local midnight. Only a verified receipt clears the dispatch hold. A [two-aircraft regression](tests/integration/test_etrac_through_delivery.py) checks minute precision, local finish-to-start dependencies and the penalty clock.

@@ -6943,6 +6943,9 @@
         "evidence/30/horizon/test_parallel.py",
         "evidence/30/horizon/test_release.py",
         "evidence/30/horizon/test_shifts.py",
+        "evidence/30/horizon/test_windows.py",
+        "evidence/30/horizon/windows.json",
+        "evidence/30/horizon/windows.py",
         "evidence/30/hydration/README.md",
         "evidence/30/hydration/compare.py",
         "evidence/30/hydration/results.json",
@@ -8231,6 +8234,13 @@
           "observed": "Seven widths, 98 role/layout checks. Public response matched the offline export.",
           "evidence": "docs/execution/dashboard/hosted-browser.json",
           "pass": true
+        },
+        {
+          "case": "CS722 horizons across five reduced scenarios",
+          "expected": "Validate both purposes at three horizons and measure changes and coverage.",
+          "observed": "All 30 plans reproduced. All 20 bounded comparisons matched first-shift phases. Forecast finishes numbered 50 through delivery, 7 at 14 days and 14 at 21 days. Zero violations or required skips.",
+          "evidence": "evidence/30/horizon/windows.json",
+          "pass": true
         }
       ],
       "commands": [
@@ -8961,6 +8971,34 @@
         {
           "cmd": "ruff check .",
           "exit": 0
+        },
+        {
+          "cmd": "PYTHONHASHSEED=42 python -m evidence.30.horizon.windows combined damage",
+          "exit": 0
+        },
+        {
+          "cmd": "PYTHONHASHSEED=42 python -m evidence.30.horizon.windows kit control",
+          "exit": 0
+        },
+        {
+          "cmd": "PYTHONHASHSEED=42 python -m evidence.30.horizon.windows duration",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q evidence/30/horizon evidence/30/delta_next evidence/30/transport_next docs/execution/dashboard/test_risk_data.py (72 passed)",
+          "exit": 0
+        },
+        {
+          "cmd": "ruff check evidence/30/horizon/windows.py evidence/30/horizon/test_windows.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/check_imports.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python docs/execution/dashboard/fleet_data.py --check",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -9017,6 +9055,7 @@
         "evidence/30/horizon/parallel.json",
         "evidence/30/horizon/release.json",
         "evidence/30/horizon/shifts.json",
+        "evidence/30/horizon/windows.json",
         "evidence/30/hydration/",
         "evidence/30/ingest_next/README.md",
         "evidence/30/manifest_next/README.md",

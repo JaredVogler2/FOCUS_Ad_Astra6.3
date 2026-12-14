@@ -10,6 +10,10 @@ same day in [`BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md`](BRIEF_ADDENDUM_2026-12-04
 
 Continue in [FOCUS Ad Astra 6.3](https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3) on `main`. The [working goals](GOALS.md), [report index](../reports/README.md) and [repository guide](../../../README.md) summarize the checkpoint. The original specification and application retain their relative paths. This remains an active build.
 
+### Shorter planning windows under CS722 disruptions · December 14
+
+The [CS722 comparison](../../evidence/30/horizon/README.md#cs722-and-shorter-windows) reran all five reduced scenarios with three horizons for both plan purposes. All 30 plans passed independent validation. The first shift held steady for a fixed scenario. Fourteen days retained seven conditional finishes per scenario, 21 days retained 14 and the full forecast retained all 50. The 14-day limit changed shared starts within the first three dates in all five forecasts. Keep short windows as views. Full-density time to publication remains open. The complete five-scenario study and the six-shift audit were also reproduced on the pushed app code.
+
 ### CS722, six pre-shift cuts and timing · December 14
 
 The owner confirmed CS722 at position 2. [The new experiment](../../evidence/30/horizon/CS722.md) varies repair arrivals independently of baseline work. At an illustrative 80% for positions 2 and 3, 204,675 jobs were visible at the full-density cut. No new full-density schedule was timed for this distribution. Five reduced, independently checked 50-aircraft forecasts covered all released work. Adding 60 repairs changed the crew on 275 shared first-shift phases. A separate [six-shift simulation](../../evidence/30/horizon/SHIFTS.md) retained a finish for only 28 aircraft across all cuts. All 12 plan decisions and the audit of 497 frozen units reproduced. Prior starts that became infeasible and new undated holds remain visible. Compare comparable lines, track lost finishes and preserve original shift goals.
