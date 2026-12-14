@@ -41,7 +41,7 @@ from focus.simulation.benchmark_receipts import PURPOSES, frame_counts_valid, pe
 from focus.simulation.scheduler_benchmark import ACQUISITION_STAGES
 from focus.validation.plan import ARTIFACT_CHECKS, REQUIRED_CHECKS, VALIDATOR_VERSION
 from tools.benchmark_replica import _ROLE_NAMES
-from tools.benchmark_session import AppSession
+from tools.benchmark_session import AppSession, StagerSession
 
 _SIGN = "sign_accept_executable"
 _ROLES = {"app": "scheduler", "reader": "web"}
@@ -551,7 +551,7 @@ def _worker(params, *, services=None):
         services = _services(params)
     else:
         _require(
-            role == services.settings.role == os.environ["FOCUS_ROLE"] == "app"
+            role == services.settings.role == os.environ["FOCUS_ROLE"]
             and services.settings.mode == "fixture"
             and params["scope"] == services.settings.scope_key
             and params["login"] == services.settings.sql_user
@@ -559,7 +559,17 @@ def _worker(params, *, services=None):
             and params["start"] == services.clock.start
             and datetime.fromisoformat(params["cutoff"]) == services.clock.cut
             and not params.get("replay")
-            and params["step"] in ("schedule_executable", "board_dispatch", "schedule_forecast"),
+            and (
+                (
+                    role == "app"
+                    and params["step"] in ("schedule_executable", "board_dispatch", "schedule_forecast")
+                )
+                or (
+                    role == "stager"
+                    and params["options"].get("resident_stager") is True
+                    and params["step"] in StagerSession.steps
+                )
+            ),
             "BENCHMARK_SESSION_INVALID",
         )
     cfg = services.settings
@@ -664,10 +674,12 @@ def execute(cfg, policies, stores, cutoff, certified_empty_names, *, runtime_lim
         "INVALID_BENCHMARK_SAMPLE",
     )
     resident = options.get("resident_app", False) is True
-    reuse = {}
+    trial = options.get("resident_stager", False) is True
+    reuse, reuse_stage = {}, {}
     with (
         TemporaryDirectory(dir=cfg.runtime_dir.parent) as tmp,
         AppSession(Path(tmp), enabled=resident) as session,
+        StagerSession(Path(tmp), enabled=trial) as stager,
     ):
         root = Path(tmp)
         shared = root / "publication"
@@ -725,9 +737,19 @@ def execute(cfg, policies, stores, cutoff, certified_empty_names, *, runtime_lim
                     and step in ("schedule_executable", "board_dispatch", "schedule_forecast")
                 )
                 invoke = session.call if persistent else _call
+                staging = (
+                    trial
+                    and role == "stager"
+                    and not extra.get("replay")
+                    and step in StagerSession.steps
+                )
+                if staging:
+                    invoke = stager.call
                 out = invoke(stores[role], role, payload, timeout, home, observe)
                 if persistent and "error" not in out:
                     reuse[step] = out["reuse"]
+                if staging and "error" not in out:
+                    reuse_stage[step] = out["reuse"]
             except ValueError:
                 if progress:
                     now = elapsed()
@@ -852,6 +874,7 @@ def execute(cfg, policies, stores, cutoff, certified_empty_names, *, runtime_lim
             "synthetic": True,
             "paired_input_reuse": True,
             **({"app_reuse": reuse} if resident else {}),
+            **({"stage_reuse": reuse_stage} if trial else {}),
             "recovered": bool(interruption),
             "interruption": interruption,
             "same_key_replay": replay,

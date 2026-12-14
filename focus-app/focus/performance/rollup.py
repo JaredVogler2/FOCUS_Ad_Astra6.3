@@ -546,6 +546,14 @@ def _metrics(jobs, *, details):
         observed.add(job.outcome)
         if job.out_of_sequence:
             observed.add("out_of_sequence")
+        # Keep tier, disposition and missing explanation on the SAME frozen unit.
+        # Combining three independent group-level flags can implicate the wrong job.
+        if (
+            job.outcome == "missed"
+            and job.priority_tier == "MUST"
+            and "NO_REASON_ON_RECORD" in (job.causes or "").split(",")
+        ):
+            observed.add("unexplained_must")
         if details:
             name = name or r.name
             if job.causes:
@@ -567,7 +575,12 @@ def job_patterns(rows, *, group="job", outcome="all", limit=50):
     minute breakdown and causes (counts of units); filtering for misses must
     not discard the successful attempts from that job's adherence.
     """
-    if group not in ("job", "job_aircraft") or outcome not in ("all", *_OUTCOMES, "out_of_sequence"):
+    if group not in ("job", "job_aircraft") or outcome not in (
+        "all",
+        *_OUTCOMES,
+        "out_of_sequence",
+        "unexplained_must",
+    ):
         raise RollupError("INVALID_GROUP")
     if type(limit) is not int or not 1 <= limit <= 500:
         raise RollupError("INVALID_LIMIT")

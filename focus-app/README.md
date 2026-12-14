@@ -10,6 +10,10 @@ FOCUS is being built to plan all open aircraft work across shared resources befo
 
 [One management grade](evidence/30/grade_view/README.md) pools the selected team's or group's verified work before applying the demonstration policy. [A quarter of SQL history](evidence/30/grade_sql/README.md) across 30 teams and 8,280 team-shifts returned the grade in 3.783 s on the first request and 41 ms on a typical cached repeat. No fleet solve was needed.
 
+[One formula, different shift plans](evidence/30/binding_next/README.md). A job can have 431 minutes of slack on one shift and none on the next. Reading the latest priority would mislabel 75 earlier units in two six-shift simulations. The [dashboard](evidence/30/priority_view/README.md) highlights missed MUST work without a recorded reason, even when the team earns an A. The demonstration score still measures output and adherence.
+
+[A fresh SQL trial](evidence/30/stage_sql/README.md) showed the lead board in **4 min 47 s** and both plans to management in **7 min 23 s**. A dedicated staging worker rechecked the entire SQL input before reusing the decoded snapshot. The 11,588-job forecast matched both previous runs. The full-volume deadline remains open.
+
 [From 364,138 events to one grade](evidence/30/credit_next/README.md) took a median **17.145 s** for 375,000 frozen units, down from 26.730 s. Six synthetic runs agreed on every credit record, the review evidence and the pooled 93.2 demonstration score. This includes resolving corrections and reopenings in memory. It excludes data retrieval and publication. Grading never calls the fleet scheduler.
 
 [One score at fleet scale](evidence/30/points_next/SCALE.md) explains how to evaluate a frozen plan separately from scheduling. At 375,000 synthetic facts, the median full pass took 2.108 s and 3,713 revised facts took 0.171 s. [Explore 145 work choices](evidence/30/points_next/checkpoints.html) or [review how partial credit works](evidence/30/points_next/CHECKPOINTS.md).

@@ -67,7 +67,9 @@ _FILTERS = {
     "period": _PERIOD,
     "by": _choice("none shift day week month quarter"),
     "group": _choice("job job_aircraft"),
-    "outcome": _choice("all done missed excused open unplanned out_of_sequence no_plan"),
+    "outcome": _choice(
+        "all done missed excused open unplanned out_of_sequence no_plan unexplained_must"
+    ),
     "line": _LINE,
     "purpose": _PURPOSE,
     "limit": _integer(1, 500),

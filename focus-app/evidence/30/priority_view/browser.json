@@ -1,0 +1,49 @@
+{
+  "browser": "156.0.8078.79",
+  "checks": [
+    {
+      "layout": "/dashboard",
+      "width": 390,
+      "grade": "90.0",
+      "selection": "W-002",
+      "facts_sha": "7485c76a2c536ad05c671ab41eb3d2dcbdd9625c08c4ed0a73eec7af5907a54e"
+    },
+    {
+      "layout": "/dashboard",
+      "width": 820,
+      "grade": "90.0",
+      "selection": "W-002",
+      "facts_sha": "7485c76a2c536ad05c671ab41eb3d2dcbdd9625c08c4ed0a73eec7af5907a54e"
+    },
+    {
+      "layout": "/dashboard",
+      "width": 1280,
+      "grade": "90.0",
+      "selection": "W-002",
+      "facts_sha": "7485c76a2c536ad05c671ab41eb3d2dcbdd9625c08c4ed0a73eec7af5907a54e"
+    },
+    {
+      "layout": "/dashboard/classic",
+      "width": 390,
+      "grade": "90.0",
+      "selection": "W-002",
+      "facts_sha": "7485c76a2c536ad05c671ab41eb3d2dcbdd9625c08c4ed0a73eec7af5907a54e"
+    },
+    {
+      "layout": "/dashboard/classic",
+      "width": 820,
+      "grade": "90.0",
+      "selection": "W-002",
+      "facts_sha": "7485c76a2c536ad05c671ab41eb3d2dcbdd9625c08c4ed0a73eec7af5907a54e"
+    },
+    {
+      "layout": "/dashboard/classic",
+      "width": 1280,
+      "grade": "90.0",
+      "selection": "W-002",
+      "facts_sha": "7485c76a2c536ad05c671ab41eb3d2dcbdd9625c08c4ed0a73eec7af5907a54e"
+    }
+  ],
+  "synthetic": true,
+  "errors": []
+}

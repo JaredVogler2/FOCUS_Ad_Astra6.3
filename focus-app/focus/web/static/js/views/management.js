@@ -41,10 +41,30 @@ function forecastPanel(result) {
   return card;
 }
 
+// The rollup resolves the production day, including overnight shifts. The
+// workspace's default plan date can be a different day.
+function productionDay(result) {
+  const period = result.data?.period;
+  if (!["ready", "unknown"].includes(result.status) || result.data?.level !== "business_unit" ||
+      period?.kind !== "day" || period.start !== period.end) return null;
+  const date = period.start;
+  if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+  const utc = Date.parse(date + "T00:00:00Z");
+  return Number.isFinite(utc) && new Date(utc).toISOString().slice(0, 10) === date ? date : null;
+}
+
 function diagnostics(result) {
-  const {card, top} = panel("Plan executability", "Building · Daily diagnostics");
-  top.append(link("Performance over time", "rollups", {level: "business_unit", period: "day"}));
+  const date = productionDay(result);
+  const {card, top} = panel("Plan executability", "Business unit · Production day " + (date || TEXT.unknown));
   if (!sectionState(card, result)) return card;
+  if (!date) {
+    card.append(empty("The production day could not be confirmed. Refresh to check the daily results."));
+    return card;
+  }
+  top.append(link("Performance over time", "rollups", {level: "business_unit", period: "day", date}));
+  card.append(el("p", "period-note",
+    "Grades compare verified work with frozen shift goals and approved changes. " +
+    "Changes in delivery priority do not alter past grades."));
   const info = result.data.diagnostics;
   const d = info?.executability;
   if (!d) {

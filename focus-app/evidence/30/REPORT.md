@@ -6,6 +6,9 @@ Read the [scale report](../../docs/execution/SCALE_REPORT.md) for the gap to 900
 
 ## Latest checks
 
+* [Two six-shift simulations](binding_next/README.md) retained 372 team-shift results. Replacing historical priority with the latest label would misstate 75 earlier units. [Priority review](priority_view/README.md) exposes misses under a high demonstration score.
+* [Two SQL reads by one staging worker](stage_sql/README.md) preserved identical plan decisions and reduced the second snapshot check to 3.275 s including retrieval. Manager display took 442.989 s with 11,588 jobs.
+
 * [Event replay and approved relief](credit_next/README.md) took a median 17.145 s across 375,000 frozen units. Previous median 26.730 s. Identical team components, job evidence and pooled scores in all comparisons.
 * [Dependency reuse](edge_next/README.md) reconstructed 22,387 edges using 97.16% fewer raw JSON bytes on a second offline cut. [Smaller SQL batches](typed_sql/README.md) offered limited improvement. Neither changes the current SQL writer.
 

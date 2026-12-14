@@ -11,7 +11,7 @@ const periods = [
   ["month", "Month"], ["quarter", "Quarter"], ["year", "Year"], ["custom", "Custom dates"]
 ];
 const breakdowns = ["none", "shift", "day", "week", "month", "quarter"];
-const outcomes = ["all", "done", "missed", "excused", "open", "unplanned", "out_of_sequence", "no_plan"];
+const outcomes = ["all", "done", "missed", "unexplained_must", "excused", "open", "unplanned", "out_of_sequence", "no_plan"];
 
 function filters(params, context, singleShift) {
   const {scope, choices} = context.data;
@@ -211,7 +211,34 @@ function attribution(data) {
   return disclosure("Excused minutes and shift ownership", contents);
 }
 
-function resultCard(data, selection, ready) {
+// The API sums only within-team, within-shift overlaps. Never infer a
+// substitution from period totals or from the currently filtered jobs.
+function priorityReview(swap, selection, by, outcome) {
+  const missed = swap?.missed_no_reason_MUST?.exact;
+  const extra = swap?.possible_swap_MUST?.exact;
+  const positive = value => typeof value === "string" && /^[1-9]\d*(?:\/[1-9]\d*)?$/.test(value);
+  if (!positive(missed)) return null;
+  const review = el("div", "period-priority");
+  review.dataset.testid = "priority-review";
+  review.append(el("strong", null, "MUST work without a recorded reason · " + missed + " standard min"));
+  if (positive(extra)) {
+    review.append(el("p", null, "Credited extra work and unexplained MUST misses overlap by up to " + extra +
+      " min within individual team-shifts. Check for blockers before attributing a cause."));
+  }
+  if (outcome !== "unexplained_must") {
+    const params = new URLSearchParams(selection);
+    params.set("by", by);
+    params.set("outcome", "unexplained_must");
+    const link = el("a", "result-link", "Review unexplained MUST misses");
+    link.href = "#rollups?" + params;
+    review.append(link);
+  } else {
+    review.append(el("p", null, "Matching jobs below include the full history for the selected dates."));
+  }
+  return review;
+}
+
+function resultCard(data, selection, ready, by, outcome) {
   const summary = data.official;
   const c = summary.components || {};
   const partial = data.partial;
@@ -252,7 +279,10 @@ function resultCard(data, selection, ready) {
     ["done", "Verified on plan", fmtMinutes(c.cp), "Credited person-minutes", "ok", "positive"]
   ]);
   totals.classList.remove("surface");
-  card.append(top, note, totals);
+  card.append(top, note);
+  const review = graded && priorityReview(data.diagnostics?.swap, selection, by, outcome);
+  if (review) card.append(review);
+  card.append(totals);
   if (partial) {
     const subset = el("div", "partial-result");
     subset.dataset.testid = "partial";
@@ -279,7 +309,7 @@ function resultCard(data, selection, ready) {
     pair.append(el("dt", null, name), amount);
     items.append(pair);
   }
-  const trace = el("p", "period-note", "FOCUS applies the grading policy once to the combined minutes. The values below are rounded for display.");
+  const trace = el("p", "period-note", "Each shift keeps its frozen goals and approved changes. FOCUS applies one formula to the combined minutes. Credited extra work can raise output, but only planned work raises adherence. Priority tiers and delivery costs do not multiply these minutes. Values are rounded for display.");
   card.append(disclosure("Grading inputs and calculation", [trace, items]), attribution(data));
   return card;
 }
@@ -291,7 +321,10 @@ function jobRows(report, selection, by, outcome) {
     " matching job and aircraft combinations");
   const pick = el("select");
   pick.setAttribute("aria-label", "Job outcome");
-  for (const value of outcomes) pick.add(new Option(value === "all" ? "All outcomes" : label(value), value));
+  for (const value of outcomes) {
+    const text = value === "unexplained_must" ? "Unexplained MUST misses" : label(value);
+    pick.add(new Option(value === "all" ? "All outcomes" : text, value));
+  }
   pick.value = outcome;
   pick.addEventListener("change", () => {
     const next = new URLSearchParams(selection);
@@ -395,7 +428,7 @@ export async function render(host, params, api) {
       ". Shifts still open for credit remain pending."}]));
     return;
   }
-  host.append(resultCard(data, selection, summary.status === "ready" && report.status === "ready"));
+  host.append(resultCard(data, selection, summary.status === "ready" && report.status === "ready", by, outcome));
   const comparisons = [];
   if (data.level === "business_unit" && data.children?.length) {
     const owners = panel("Superintendents", "Based on ownership at the time of each shift");

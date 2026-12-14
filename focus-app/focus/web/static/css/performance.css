@@ -124,6 +124,16 @@
 }
 .period-note { font-size: 13px; padding: 0 var(--card-pad) 14px; overflow-wrap: anywhere; }
 .period-card > .period-note { background: var(--info-bg); padding-block: 10px; color: #29496a; }
+.period-priority {
+  display: grid;
+  gap: 5px;
+  padding: 12px var(--card-pad);
+  background: var(--warning-bg);
+  color: var(--warning-ink);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.period-priority a { justify-self: start; color: inherit; text-decoration: underline; }
 .period-card .shift-diagnostics h3 { margin: 0 var(--card-pad) 10px; }
 .period-card .shift-diagnostics { margin-bottom: 12px; }
 .period-card .work-table td { overflow-wrap: anywhere; }

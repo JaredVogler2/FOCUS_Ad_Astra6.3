@@ -73,6 +73,59 @@ def test_management_view(page, evaluated):
         expect(project).to_contain_text("COMPLETION_UNKNOWN")
 
 
+def test_management_drilldown_keeps_diagnostic_day(page, evaluated):
+    """Only change the plan picker default. Both performance reads use the real service."""
+    _login(page, evaluated)
+    ctx = page.request.get(evaluated + "/api/v1/context").json()
+    ctx["data"]["choices"]["default_date"] = "2026-11-02"
+    page.route("**/api/v1/context", lambda route: route.fulfill(json=ctx))
+    for layout in LAYOUTS:
+        with page.expect_response("**/api/v1/performance/rollup?*") as response:
+            view = _open(page, evaluated, layout, "management")
+        body = response.value.json()
+        date = body["data"]["period"]["start"]
+        assert body["status"] == "unknown" and date == "2026-10-26"
+        expect(view).to_contain_text("Business unit · Production day " + date)
+        expect(view).to_contain_text("frozen shift goals and approved changes")
+        expect(view).to_contain_text("Changes in delivery priority do not alter past grades.")
+        with (
+            page.expect_request("**/api/v1/performance/rollup?*") as rollup,
+            page.expect_request("**/api/v1/performance/jobs?*") as jobs,
+        ):
+            view.get_by_role("link", name="Performance over time", exact=True).click()
+        for request in (rollup.value, jobs.value):
+            query = parse_qs(urlsplit(request.url).query)
+            assert query["level"] == ["business_unit"]
+            assert query["period"] == ["day"] and query["date"] == [date]
+            assert "node" not in query and "shift" not in query
+        result = _loaded(page, "rollups").get_by_test_id("period-result")
+        expect(result).to_contain_text(date)
+        expect(result).to_contain_text("No score — unknown")
+
+
+@pytest.mark.parametrize("case", ["missing", "invalid", "range", "blocked"])
+def test_unconfirmed_management_day_never_opens_another_period(page, evaluated, case):
+    _login(page, evaluated)
+    reply = page.request.get(
+        evaluated + "/api/v1/performance/rollup?level=business_unit&period=day"
+    ).json()
+    data = reply["data"]
+    if case == "blocked":
+        reply.update(status="blocked", data={}, reasons=[{"message": "Restricted scope."}])
+    elif case == "missing":
+        data.pop("period")
+    elif case == "invalid":
+        data["period"].update(start="2026-02-30", end="2026-02-30")
+    else:
+        data["period"]["end"] = "2026-10-27"
+    page.route("**/api/v1/performance/rollup?*", lambda route: route.fulfill(json=reply))
+    view = _open(page, evaluated, LAYOUTS[0], "management")
+    expect(view.get_by_role("link", name="Performance over time", exact=True)).to_have_count(0)
+    expect(view.locator("[data-metric=adherence_pooled]")).to_have_count(0)
+    expect(view).to_contain_text("Business unit · Production day unknown")
+    expect(view).to_contain_text("Restricted scope." if case == "blocked" else "could not be confirmed")
+
+
 def test_gap_drilldown(page, evaluated):
     _login(page, evaluated)
     view = _open(page, evaluated, LAYOUTS[0], "management")
@@ -188,6 +241,8 @@ def test_economics_view(page, evaluated):
     assert not any(url.endswith("/api/v1/economics") for url in requests)
     fleet = _open(page, evaluated, LAYOUTS[1], "management")
     _expect_projection_scope(fleet, economics=False)
+    assert not any("/api/v1/performance/rollup" in url for url in requests)
+    expect(fleet.get_by_role("link", name="Performance over time", exact=True)).to_have_count(0)
     expect(fleet.get_by_test_id("fleet")).to_contain_text("Withheld")
     expect(fleet).not_to_contain_text("$0")
     objective = _open(page, evaluated, LAYOUTS[1], "objective")

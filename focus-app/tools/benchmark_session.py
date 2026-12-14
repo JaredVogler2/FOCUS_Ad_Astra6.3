@@ -154,8 +154,8 @@ def _exchange(process, message, deadline, observe):
                 return strict_loads(bytes(response))
 
 
-class AppSession:
-    """A disposable app subprocess, never shared with a different cut or role."""
+class _Session:
+    """A disposable subprocess, never shared with a different cut or role."""
 
     def __init__(self, home: Path, *, enabled=True):
         self.enabled = enabled
@@ -185,7 +185,7 @@ class AppSession:
 
     def _launch(self):
         process = subprocess.Popen(
-            [sys.executable, "-B", "-m", "tools.benchmark_session"],
+            [sys.executable, "-B", "-m", self.module],
             cwd=_ROOT,
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
@@ -196,7 +196,7 @@ class AppSession:
                 "HOME": str(self.home),
                 "TMPDIR": str(self.home),
                 "LANG": "C.UTF-8",
-                "FOCUS_ROLE": "app",
+                "FOCUS_ROLE": self.role,
             },
         )
         self.process = process
@@ -212,7 +212,7 @@ class AppSession:
             _remaining(deadline)
             bound = store.factory.settings
             _check(
-                role == bound.role == "app"
+                role == bound.role == self.role
                 and bound.mode == "fixture"
                 and (bound.sql_host, bound.sql_port, bound.sql_database) == _TARGET
                 and re.fullmatch("trial30_[0-9a-f]{32}", bound.sql_user or "")
@@ -221,9 +221,7 @@ class AppSession:
             )
             base = dict(payload)
             step = base.pop("step", None)
-            if step != "board_dispatch":
-                _check(base.pop("through_validation", None) is True)
-            order = _order(base)
+            order = self.sequence(base, step)
             _check(self.index < len(order) and order[self.index] == step)
             base["login"] = bound.sql_user
             binding = canonical_bytes(base)
@@ -252,6 +250,34 @@ class AppSession:
         finally:
             if not succeeded:
                 self._close()
+
+
+class AppSession(_Session):
+    role = "app"
+    module = "tools.benchmark_session"
+
+    @staticmethod
+    def sequence(base, step):
+        if step != "board_dispatch":
+            _check(base.pop("through_validation", None) is True)
+        return _order(base)
+
+
+class StagerSession(_Session):
+    role = "stager"
+    module = "tools.benchmark_stager"
+    steps = ("stage_readback_executable", "stage_readback_forecast")
+
+    @classmethod
+    def sequence(cls, base, step):
+        _check(base.pop("through_validation", None) is False)
+        cls.verify(base)
+        return cls.steps
+
+    @staticmethod
+    def verify(base):
+        _check(base.keys() == _FIELDS and type(base["options"]) is dict)
+        _check(base["options"].get("resident_stager") is True)
 
 
 if __name__ == "__main__":

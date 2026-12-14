@@ -1,0 +1,6 @@
+96b8ebdff6d7100458455979bf7d7415fc055ea677addbce98b397dfe5f9d00f  ../../../tools/benchmark_session.py
+f8ea8d47b74624bfe8047f39647e74262f648fc4e946b91445ca20ddbe6e6163  ../../../tools/benchmark_cycle.py
+2329360bda01053d1f3a6818d93da3333ed1eaef58db5ef25763539b1abb36a6  ../../../tools/benchmark_stager.py
+70e2b87949b722ced8e4297777f816e01026af4c6d7188dd9b764af7b7eda9a9  ../denser_sql/compare.py
+a7ecf7c020b9b3931775012f359e8db56b59810807cdfbe0a8fd51b2f0238cfc  ../repeat_sql/compare.py
+94c917606f64410747f0a91896d6b8941f010602afb8722574b2a0ba9ef06eb0  compare.py

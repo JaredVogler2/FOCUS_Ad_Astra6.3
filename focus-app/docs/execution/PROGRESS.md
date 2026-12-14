@@ -10,6 +10,14 @@ same day in [`BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md`](BRIEF_ADDENDUM_2026-12-04
 
 Continue in [FOCUS Ad Astra 6.3](https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3) on `main`. The [working goals](GOALS.md), [report index](../reports/README.md) and [repository guide](../../../README.md) summarize the checkpoint. The original specification and application retain their relative paths. This remains an active build.
 
+### Frozen priorities and repeat SQL verification · December 14
+
+[A-90](DECISIONS.md) keeps the formula fixed while plans change. The [shift audit](../../evidence/30/binding_next/README.md) replayed 372 evaluations on two synthetic 50-aircraft floors. Replacing earlier labels with the last observed priority would mislabel 75 units. The [performance view](../../evidence/30/priority_view/README.md) now identifies unexplained MUST misses even under an A. The management link opens the displayed production day. Filtering to affected jobs leaves the pooled result intact. No dispatch or grading rule changed.
+
+The [opt-in staging trial](../../evidence/30/stage_sql/README.md) read and compared 229,344,942 bytes twice on a fresh restricted SQL instance. Lead and manager displays took 287.007 and 442.989 s. Independent readback matched the earlier cold and recovery pair across both purposes. Eight validation inventories, zero violations or required skips, 3,185 frozen units. Single cut and no inherited commitments. Both first passes ran over the internal allowance. The worker retained more memory. This test did not repeat the recovery injection.
+
+Local verification passed 177 targeted tests with one SQL case deselected, 520 evidence and regression tests, 28 browser tests, six viewport checks, lint, imports, policy verification and web preflight. The initial stager unit fixture had an inconsistent source run identity. Correcting that fixture left the rejection check in place. The restricted Chromium launch failed before setup and the permitted browser run passed. Stage 30 remains open. Full-volume SQL publication, repeated shifts with commitments, long-range evidence and physical ownership still need work. All data synthetic.
+
 ### Fleet grading with typed completion events · December 14
 
 [Three comparisons](../../evidence/30/credit_next/README.md) replayed 364,138 events against 375,000 frozen units on 50 synthetic aircraft. Median time fell from 26.730 to 17.145 s, including event resolution, credit and review, diagnostics and scoring. All six runs returned the same evidence and grades. Peak process memory was 1,206,228 KiB on the revised path. The evaluator now builds facts once, indexes claim membership and handles uncontested final completions directly. It still runs separately from the scheduler. The test excludes data loading, durable history and publication. A-88 and D-27 are unchanged.

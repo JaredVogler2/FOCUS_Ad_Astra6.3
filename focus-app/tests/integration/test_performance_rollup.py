@@ -478,3 +478,30 @@ def test_ie_repeat_misses_have_bounded_pages(svc, monkeypatch):
     assert page["repeat_miss_jobs"] == ["SOI100", "SOI101", "SOI102"]
     assert page["repeat_miss_count"] == 103
     assert page["repeat_miss_pages"] == page["repeat_miss_page"] == 3
+
+
+def test_unexplained_must_filter_binds_all_three_facts_to_one_unit():
+    def row(line, outcome, tier, reason, minutes=20):
+        job = JobOutcome("W", None, outcome, F(minutes), False, line, causes=reason, priority_tier=tier)
+        return StoredJob("E", "PROD-A", SHIFT, DAY, "SOUTH", job, None)
+
+    missing = "NO_REASON_ON_RECORD"
+    rows = [
+        row(1, "done", "MUST", None),
+        row(1, "missed", "FILL", missing),
+        row(2, "missed", "MUST", "LATE_PART"),
+        row(2, "missed", "PLAN", missing),
+        row(3, "excused", "MUST", missing),
+        row(4, "missed", None, missing),
+        row(5, "missed", "MUST", "NOT_NO_REASON_ON_RECORD"),
+        row(6, "missed", "MUST", missing + ",WITHDRAWN_WORK_STAYS_IN_B0"),
+        row(6, "done", "FILL", None, 60),
+        row(7, "missed", "MUST", missing),
+    ]
+    result = rollup.job_patterns(iter(rows), group="job_aircraft", outcome="unexplained_must", limit=1)
+    (first,) = result["jobs"]
+    assert first["line"] == 6 and first["adherence"] == F(3, 4)
+    assert first["planned_minutes"] == 80 and first["causes"][missing] == 1
+    assert result["totals"]["groups"] == 2 and result["totals"]["missed"] == 40
+    assert result["totals"]["planned_minutes"] == 100
+    assert rollup.job_patterns(rows)["totals"]["groups"] == 1
