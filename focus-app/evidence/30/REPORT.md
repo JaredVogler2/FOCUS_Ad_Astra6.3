@@ -6,6 +6,8 @@ Read the [scale report](../../docs/execution/SCALE_REPORT.md) for the gap to 900
 
 ## Latest checks
 
+* [Overlapping snapshot preparation with SQL writes](parallel_sql/README.md) gave the same synthetic snapshot and projection manifest across four rollbacks. Mean paired elapsed time fell 5.837 → 3.998 seconds. The serial commit reconciled 30,732 records.
+
 * [Same aircraft across shifts](points_next/RECURRING.md) gave 1,533 strict comparisons with no cost reversal for the joint score. [Explore both job explanations](points_next/CREDIT.md) in 57 possible histories.
 * [Consecutive SQL cuts](reuse_sql/README.md) advanced the source head and read back both snapshots. Direct writes were faster across five tables. The [source reference](admit_next/README.md) and [crew qualification](solver_next/README.md) studies include paired checks.
 

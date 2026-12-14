@@ -10,6 +10,12 @@ same day in [`BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md`](BRIEF_ADDENDUM_2026-12-04
 
 Continue in [FOCUS Ad Astra 6.3](https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3) on `main`. The [working goals](GOALS.md), [report index](../reports/README.md) and [repository guide](../../../README.md) summarize the checkpoint. The original specification and application retain their relative paths. This remains an active build.
 
+### Overlap in the source step · December 14
+
+[Four synthetic SQL trials](../../evidence/30/parallel_sql/README.md) on 4,688 jobs matched the snapshot identity, projection manifest and seven acknowledged readiness batches. Running the writer concurrently with preparation cut the paired elapsed mean from 5.837 to 3.998 s. The study rolled back all four attempts, confirmed the source stayed open and committed normally afterward. All 30,732 gap ordinals and values matched through end of stream. Ten checks include cancellation and concurrent errors. No default change.
+
+**Stage 30 stays open.** Next test the commit barrier under ordinary acquisition and failure recovery. Recheck contention and working memory at higher density. Additional work on projection transfer, repeated reconstruction, planning and independent validation remains necessary to reach the target.
+
 ### Grading two shifts on the same aircraft and checking sequential SQL cuts · December 14
 
 [Two shifts on 50 deliveries](../../evidence/30/points_next/RECURRING.md) preserved all 1,533 strict cost comparisons across 57 feasible histories. Adding forecasts above a common baseline reversed 174. Averaging exact shift scores reversed 114. [Compare the job shares](../../evidence/30/points_next/CREDIT.md). Allowing both jobs in a dependent pair to share their joint contribution raised the prerequisite's share from 0.9 to 19.5 on the full plan. The total remained 100. All 798 offline browser checks passed. This extends the bounded A-87 study. D-27 remains the recorded demonstration. Supervisor review, uncertain costs, simultaneous external changes and mixed progress still need trials.

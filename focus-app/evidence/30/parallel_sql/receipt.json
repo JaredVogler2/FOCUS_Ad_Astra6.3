@@ -1,0 +1,160 @@
+{
+  "commit": "142c065609565b69144bd9817745dae8b8f83670",
+  "committed": {
+    "batches": 7,
+    "elapsed_ns": 1158415306,
+    "json_bytes": 5453028,
+    "rows": 30732,
+    "rows_per_second": "26529.35",
+    "table": "focus.ReadinessGap"
+  },
+  "dirty": true,
+  "files": {
+    "compare.py": "e576b598e8be39abf417462333f20e5c0a5f7e377f94aa6f8ac674c37a000a8f",
+    "join.py": "5c130e25a6202aa048916f69ee19ccd462c3eedf9b7a34779fc0c6be4a6c7501",
+    "run.sh": "d920c25663debfd477cbfba9f4768dba19cb388e849fcd71cc457d16b2b738b0"
+  },
+  "fleet": {
+    "aircraft": 1,
+    "all_jobs": 4688,
+    "edges": 22004,
+    "open_jobs": 4688,
+    "people": 102,
+    "phases": 10248,
+    "virtual_people": 90
+  },
+  "hardware": {
+    "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "packages": {
+      "Flask": "3.1.3",
+      "Jinja2": "3.1.6",
+      "MarkupSafe": "3.0.4",
+      "PyYAML": "6.0.4",
+      "Pygments": "2.21.0",
+      "Werkzeug": "3.1.9",
+      "blinker": "1.9.0",
+      "click": "8.5.1",
+      "greenlet": "3.5.6",
+      "hypothesis": "6.173.2",
+      "iniconfig": "2.3.1",
+      "itsdangerous": "2.2.0",
+      "ortools": null,
+      "packaging": "26.4",
+      "playwright": "1.66.0",
+      "pluggy": "1.7.0",
+      "pycryptodome": "4.7.0",
+      "pymssql": "2.4.7",
+      "pytest": "9.2.0",
+      "ruff": "0.17.7",
+      "sortedcontainers": "2.4.0",
+      "teradatasql": "20.0.0.76",
+      "tzdata": "2026.6",
+      "waitress": "3.0.2"
+    },
+    "packages_sha": "1a7fcbf8ea90d24dbe90bd4aaa1ce4d9aff8ecc7a57d066c1dcd0c117f9bf15d",
+    "python": "3.12.14",
+    "ram_bytes": 17179869184,
+    "ram_gb": 16,
+    "vcpu": 4
+  },
+  "peak_mib": 428,
+  "readback_ns": 508772899,
+  "seed": 2601027,
+  "source_sha": "779b97e6d66714fe44e0cac58323e7ae99dc1a82f664b978df09db4472e30982",
+  "synthetic": true,
+  "trials": [
+    {
+      "inputs": {
+        "bytes": 6153687,
+        "manifest": "4398cfe69627248da2202c036c8ca6a63ef93f66746397700ed4ab96a10314a3",
+        "snapshot": "SNP-b45b3771325e35a5813ec3442e20f1f68ead4d9bdbc93caf7188540bb11f3359"
+      },
+      "parallel": false,
+      "remaining": 0,
+      "timing": {
+        "overlap_ns": 0,
+        "prepare_ns": 4664525258,
+        "residual_ns": 19457,
+        "wall_ns": 6363080664,
+        "write_ns": 1698535949
+      },
+      "write": {
+        "batch_bytes": 5453028,
+        "blocks": 0,
+        "inserts": 7,
+        "rows": 30732,
+        "upload_bytes": 0
+      }
+    },
+    {
+      "inputs": {
+        "bytes": 6153687,
+        "manifest": "4398cfe69627248da2202c036c8ca6a63ef93f66746397700ed4ab96a10314a3",
+        "snapshot": "SNP-b45b3771325e35a5813ec3442e20f1f68ead4d9bdbc93caf7188540bb11f3359"
+      },
+      "parallel": true,
+      "remaining": 0,
+      "timing": {
+        "overlap_ns": 2631845485,
+        "prepare_ns": 4535394690,
+        "residual_ns": 1051399,
+        "wall_ns": 4537170783,
+        "write_ns": 2632570179
+      },
+      "write": {
+        "batch_bytes": 5453028,
+        "blocks": 0,
+        "inserts": 7,
+        "rows": 30732,
+        "upload_bytes": 0
+      }
+    },
+    {
+      "inputs": {
+        "bytes": 6153687,
+        "manifest": "4398cfe69627248da2202c036c8ca6a63ef93f66746397700ed4ab96a10314a3",
+        "snapshot": "SNP-b45b3771325e35a5813ec3442e20f1f68ead4d9bdbc93caf7188540bb11f3359"
+      },
+      "parallel": true,
+      "remaining": 0,
+      "timing": {
+        "overlap_ns": 2085831729,
+        "prepare_ns": 3456857803,
+        "residual_ns": 1447887,
+        "wall_ns": 3458762786,
+        "write_ns": 2086288825
+      },
+      "write": {
+        "batch_bytes": 5453028,
+        "blocks": 0,
+        "inserts": 7,
+        "rows": 30732,
+        "upload_bytes": 0
+      }
+    },
+    {
+      "inputs": {
+        "bytes": 6153687,
+        "manifest": "4398cfe69627248da2202c036c8ca6a63ef93f66746397700ed4ab96a10314a3",
+        "snapshot": "SNP-b45b3771325e35a5813ec3442e20f1f68ead4d9bdbc93caf7188540bb11f3359"
+      },
+      "parallel": false,
+      "remaining": 0,
+      "timing": {
+        "overlap_ns": 0,
+        "prepare_ns": 3648580756,
+        "residual_ns": 19412,
+        "wall_ns": 5311726379,
+        "write_ns": 1663126211
+      },
+      "write": {
+        "batch_bytes": 5453028,
+        "blocks": 0,
+        "inserts": 7,
+        "rows": 30732,
+        "upload_bytes": 0
+      }
+    }
+  ]
+}

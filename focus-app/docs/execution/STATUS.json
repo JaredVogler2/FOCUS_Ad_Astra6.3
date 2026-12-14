@@ -7034,6 +7034,13 @@
         "evidence/30/page_speed/compare.py",
         "evidence/30/page_speed/generated.json",
         "evidence/30/page_speed/snapshot.json",
+        "evidence/30/parallel_sql/README.md",
+        "evidence/30/parallel_sql/compare.py",
+        "evidence/30/parallel_sql/join.py",
+        "evidence/30/parallel_sql/receipt.json",
+        "evidence/30/parallel_sql/run.sh",
+        "evidence/30/parallel_sql/test_compare.py",
+        "evidence/30/parallel_sql/test_join.py",
         "evidence/30/placement/README.md",
         "evidence/30/placement/compare.py",
         "evidence/30/placement/results.json",
@@ -8757,6 +8764,13 @@
           "observed": "6,009,471 snapshot bytes identical across 14 admissions. Reference CPU down 45.2%, inconclusive full admission.",
           "evidence": "evidence/30/admit_next/README.md",
           "pass": true
+        },
+        {
+          "case": "Concurrent gap-write measurement",
+          "expected": "Match snapshot identity and manifest, roll back every trial and reconcile the ordinary commit.",
+          "observed": "4 trials on 4,688 jobs. Same 30,732 ordered records in seven batches. Mean paired time 5.837 to 3.998 s. Serial commit matched through EOF.",
+          "evidence": "evidence/30/parallel_sql/README.md",
+          "pass": true
         }
       ],
       "commands": [
@@ -9799,6 +9813,18 @@
         {
           "cmd": "Ruff, explicit evidence lint, formatting, import boundaries, three policies and web preflight",
           "exit": 0
+        },
+        {
+          "cmd": "bash evidence/30/parallel_sql/run.sh /tmp/acq45/parallel1",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q evidence/30/parallel_sql (10 passed), Ruff lint and format",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q -p no:cacheprovider tests/integration/test_pipeline_ci.py tests/unit/test_{admission_evidence,horizon_qualification}.py with all focus-app-ci evidence paths including parallel_sql and risk data (357 passed)",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -9890,6 +9916,8 @@
         "evidence/30/native/dispatch.jsonl",
         "evidence/30/outgoing/",
         "evidence/30/page_speed/",
+        "evidence/30/parallel_sql/README.md",
+        "evidence/30/parallel_sql/receipt.json",
         "evidence/30/pipeline-1/1/python.json",
         "evidence/30/placement/",
         "evidence/30/pnet_export/",

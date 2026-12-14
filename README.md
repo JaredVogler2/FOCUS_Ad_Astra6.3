@@ -182,6 +182,7 @@ The comparisons below use matching inputs within each row. Wall time measures el
 
 | Change | Synthetic comparison | Before → after | Correctness check |
 | --- | --- | ---: | --- |
+| [Overlap readiness writes and snapshot preparation](focus-app/evidence/30/parallel_sql/README.md) | One aircraft, mean elapsed time for both operations | 5.837 → 3.998 s | All four tests rolled back. The normal serial commit matched all 30,732 readiness records |
 | [Reuse verified qualification intervals](focus-app/evidence/30/solver_next/README.md) | 5,794 jobs on 50 aircraft, median CPU for forecast placement | 3.034 → 2.150 s | Same crew, ledger, plans, economic outcomes and independent checks |
 | [Validate exact source-reference types](focus-app/evidence/30/admit_next/README.md) | 32,927 references, median CPU | 248.885 → 136.400 ms | All snapshot bytes matched. Overall admission improvement was inconclusive |
 | [Copy unchanged SQL rows](focus-app/evidence/30/reuse_sql/README.md) | Five tables on day two, mean combined write time | 5.193 → 5.688 s | Slower with 33.5% less JSON. Both days passed 35-table readback |
