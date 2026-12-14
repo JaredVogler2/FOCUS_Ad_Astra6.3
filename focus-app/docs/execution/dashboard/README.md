@@ -4,6 +4,16 @@ Open [index.html](index.html) in a browser that permits local HTML and JavaScrip
 
 ![Building director's view showing the scope controls, work trend, primary causes and position breakdown](overview.png)
 
+## Explore fleet points
+
+[Open the synthetic fleet points lab](https://focus-ad-astra.vercel.app/#choice) as the building director or planner. Select **AB**, then **ACF**. Both choices use 60 planned minutes. AB preserves a better QA allocation worth $1,425.12 across the fleet. Select **CDF** for a full 100 minutes of mixed work and compare **Plan**. Toggle individual jobs or choose one of 40 feasible sets. The job contributions account for every displayed tenth of the proposed score.
+
+[![Two planned jobs earn 72.4 points under the experimental shared-QA calculation](choice.png)](https://focus-ad-astra.vercel.app/#choice)
+
+[Mobile view](choice-mobile.png) · [Formula, evidence and limits](../../../evidence/30/points_next/DECISION.md) · [Reprice every option](../../../evidence/30/points_next/SLOTS.md)
+
+The preview imports the verified six-job sample. It neither schedules work nor assigns an official grade. The [browser checks](hosted-browser.json) tested all 40 options at seven widths. Thirty in-memory range queries over 15,912 team-shifts took a median 12.85 ms and p95 of 15.4 ms. These exclude network and database latency.
+
 ## Compare team points
 
 [Open the team points lab](https://focus-ad-astra.vercel.app/#points) or use **Shift results → Team points lab** as Building director or Planning & data. The [offline generator](../../../tools/scoring_lab/points.py) uses the existing scoring functions to calculate nine examples. Each starts with the same four planned jobs. The lab leaves the scores, goals and experience points in the shift archive untouched.
@@ -26,7 +36,7 @@ Measure clock time spent off plan separately from verified standard work. Identi
 
 In the separate [six-shift replay](../../../evidence/30/points_next/README.md) there were no off-plan completions to exercise substitution, and 68.4% of frozen minutes were marked critical. The team examples illustrate a proposed incentive. They cannot validate it for the plant.
 
-On December 14, 2026 the [live verification](points-live.json) matched all 249,470 HTML bytes, checked nine scenarios at seven browser widths and reopened the comparison from Shift results. The [local export check](hosted-browser.json) also exercised all 98 role and viewport combinations. Thirty in-memory range queries over 15,912 synthetic team-shifts took a median 14.4 ms and p95 of 25.7 ms on this run. These timings exclude a database round trip and are sensitive to host load.
+On December 14, 2026 the [live verification](points-live.json) matched all 249,470 HTML bytes, checked nine scenarios at seven browser widths and reopened the comparison from Shift results. That receipt applies to the earlier export before the fleet experiment.
 
 ## Check shift readiness
 

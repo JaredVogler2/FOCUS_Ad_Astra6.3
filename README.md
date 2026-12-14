@@ -8,6 +8,8 @@ FOCUS plans aircraft final assembly across a shared workforce. It assigns qualif
 
 **The 15-minute target remains unmet.** The file run took 45 minutes 53 seconds of measured work through executable validation and 86 minutes 40 seconds for both plans including setup. [Three full-volume SQL runs](focus-app/evidence/30/dated/README.md#sql-deadline-at-full-density) reached the 900-second limit during input preparation. A [fourth attempt with CS722 at position 2](focus-app/evidence/30/board_next/README.md#full-cs722-deadline) hit the deadline and ran out of disk during reporting writes. Only smaller trials have reached an authenticated display before shift start.
 
+[Try the fleet points lab](https://focus-ad-astra.vercel.app/#choice). Select **AB**, then **ACF**. Both complete 60 planned minutes. Sharing QA makes the first choice $1,425.12 less expensive across 50 aircraft. The [candidate score and tests](focus-app/evidence/30/points_next/DECISION.md) explain the difference and allocate each result to the jobs completed. This synthetic test leaves stored team scores unchanged.
+
 [Try the team points lab](https://focus-ad-astra.vercel.app/#points) · [Compare team and manager readiness](https://focus-ad-astra.vercel.app/#readiness) · [Explore CS722 and six shifts](https://focus-ad-astra.vercel.app/#risk) · [Open the 50-aircraft forecast](https://focus-ad-astra.vercel.app/#fleet) · [Trace an eTRAC shortage](https://focus-ad-astra.vercel.app/#forecast) · [Explore performance by role](https://focus-ad-astra.vercel.app/)
 
 The public preview uses anonymized synthetic summaries. Select **Late only**, then open an aircraft for its station loads, delivery calculation and pricing basis. **Processing time** separates the file trial from the SQL deadline tests. A forecast can include late work. Crews still need actual release evidence before dispatch.
@@ -209,11 +211,15 @@ The [storage design](focus-app/docs/execution/PERFORMANCE.md#graph-references-in
 
 ### Performance reporting and the dashboard
 
+The [fleet scoring experiment](focus-app/evidence/30/points_next/DECISION.md) evaluated 40 feasible work combinations competing for 50 aircraft’s inspection slots. Exact matching with independent cost bounds enabled 761 comparisons between choices with different costs. The candidate favored the less expensive choice in every pair. In 95 pairs, ignoring QA contention reversed the economic preference. Job contributions share the team total. Low slack helps [identify vulnerable handoffs](focus-app/evidence/30/points_next/SLACK.md).
+
+In a separate [728-job scheduling test](focus-app/evidence/30/points_next/RESCUE.md), a cheaper feasible sequence on the same cut reduced the conditional estimate by **$975,849.27 (5.48%)**. The comparison withheld the score. This deliberately congested study disabled improvement moves and measures a missed planning opportunity. It establishes no realized savings or labor grade.
+
 The [team points lab](https://focus-ad-astra.vercel.app/#points) compares verified output, adherence and sequence charges across nine outcomes on the same 400-minute plan. A missed critical handoff replaced by 100 minutes of verified extra work currently scores 95.0. A [proposal under review](focus-app/docs/execution/dashboard/README.md#compare-team-points) scores that substitution at 82.5. Both award 100 for finishing the 300 remaining minutes after an approved kit delay. Effort alone earns no output points. Keep resource bottlenecks and fleet dollar estimates visible separately.
 
 A [six-shift scoring replay](focus-app/evidence/30/points_next/README.md) found no off-plan substitutions. Of 23,448 frozen standard minutes, 68.4% were marked MUST. That exceeds the 35% pilot limit. Retain the current demonstration rule while checking the critical handoffs and excusal process.
 
-The [browser test](focus-app/docs/execution/dashboard/hosted-browser.json) checked 98 layouts and seven widths for the nine scenarios. In-page queries on 15,912 synthetic team-shifts took a median 14.4 ms and p95 of 25.7 ms across 30 trials. These exclude SQL and network latency.
+The [browser test](focus-app/docs/execution/dashboard/hosted-browser.json) checked 98 layouts and seven widths for both the nine team scenarios and all 40 fleet choices. In-page queries on 15,912 synthetic team-shifts took a median 12.85 ms and p95 of 15.4 ms across 30 trials. These exclude SQL and network latency.
 
 [Streaming team-shift results](focus-app/evidence/22/range/README.md) lets the service pool exact minutes in one pass. It no longer needs to retain every input row. These are historical application measurements on generated rows with matching response hashes. They exclude SQL, network and browser time.
 

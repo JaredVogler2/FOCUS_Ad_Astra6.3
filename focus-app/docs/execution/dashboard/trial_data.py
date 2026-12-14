@@ -194,6 +194,56 @@ def shift_summary():
     return result
 
 
+def choice_summary():
+    """Publish just six synthetic work options and their independently priced results."""
+    sys.path.insert(0, str(dated_data.ROOT))
+    try:
+        from focus.performance.score import round_half_up
+
+        model = import_module("evidence.30.points_next.decision")
+        case = model.slots.fleet()
+        sample = model.ledger(case)
+    finally:
+        sys.path.pop(0)
+    archive = json.loads((STUDY.parent / "points_next/decision.json").read_bytes())
+    if not archive["synthetic"] or archive["adopted"] or sample != archive["examples"]["qa50"]:
+        raise ValueError("RECHECK_FLEET_CHOICE")
+    rows = []
+    for key, outcome in sample["outcomes"].items():
+        # Allocate tenths by largest remainder, so the displayed breakdown also adds up.
+        raw = {k: Fraction(v) * 10 for k, v in outcome["contributions"].items()}
+        target = int(Decimal(outcome["candidate"]) * 10)
+        tenths = {k: int(v) for k, v in raw.items()}
+        rank = sorted(raw, key=lambda k: (tenths[k] - raw[k], k))
+        for k in rank[: target - sum(tenths.values())]:
+            tenths[k] += 1
+        if sum(tenths.values()) != target or set(key) != tenths.keys():
+            raise ValueError("CONTRIBUTIONS_MISMATCH")
+        rows.append(
+            {
+                "key": key,
+                "score": outcome["candidate"],
+                "planned": int(outcome["planned_spm"]),
+                "extra": int(outcome["extra_spm"]),
+                "loss": format(round_half_up(Fraction(outcome["loss_cents"]) / 100, 2), ",.2f"),
+                "credit": [{"key": k, "points": f"{v // 10}.{v % 10}"} for k, v in tenths.items()],
+            }
+        )
+    return {
+        "synthetic": True,
+        "approved": False,
+        "plan": sample["plan"],
+        "goal": sum(j.spm for j in case.jobs if j.key in case.plan),
+        "lines": len(case.finishes[case.plan]),
+        "capacity": case.capacity,
+        "jobs": [
+            {"key": j.key, "spm": j.spm, "planned": j.key in case.plan, "line": j.line}
+            for j in case.jobs
+        ],
+        "rows": rows,
+    }
+
+
 def render(source):
     local = json.loads((STUDY / "reduced.json").read_bytes())
     original = STUDY / "pipeline/50/python.json"
@@ -240,12 +290,15 @@ def render(source):
         points = json.dumps(examples(), separators=(",", ":"), sort_keys=True)
     finally:
         sys.path.pop(0)
-    if "<" in points:
-        raise ValueError("UNSAFE_POINTS")
-    marker = '<script type="application/json" id="points-data">'
-    prefix, rest = source.split(marker)
-    _, suffix = rest.split("</script>", 1)
-    return prefix + marker + points + "</script>" + suffix
+    choices = json.dumps(choice_summary(), separators=(",", ":"), sort_keys=True)
+    for name, payload in (("points", points), ("choice", choices)):
+        if "<" in payload:
+            raise ValueError("UNSAFE_POINTS")
+        marker = f'<script type="application/json" id="{name}-data">'
+        prefix, rest = source.split(marker)
+        _, suffix = rest.split("</script>", 1)
+        source = prefix + marker + payload + "</script>" + suffix
+    return source
 
 
 if __name__ == "__main__":

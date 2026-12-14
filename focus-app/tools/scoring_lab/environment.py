@@ -51,9 +51,14 @@ def supported(kind, evidence):
     return False
 
 
+def part_b_adopted(policy):
+    """Any Part B adoption invalidates the original comparison baseline."""
+    return bool(policy.seq("score.sp_part_b_adopted"))
+
+
 def require_baseline(policy):
     """The registered contrasts assume D-27 before any Part B adoption (OD-21)."""
-    if policy.seq("score.sp_part_b_adopted"):
+    if part_b_adopted(policy):
         raise ValueError("SCORING_BASELINE_CHANGED")
 
 

@@ -12,8 +12,9 @@ from fractions import Fraction
 from focus.contracts.events import OffplanFact, OosFact, UnitFact
 from focus.ids import JobKey, PhaseKey, digest_id
 from focus.performance import score
-from tools.right_work_score import right_work
+from tools.right_work_score import proposal_status, right_work
 from tools.scoring_lab.candidates import ExtendedComponents
+from tools.scoring_lab.environment import part_b_adopted
 from tools.scoring_lab.facts import grading
 
 _GOAL = digest_id("GOAL", "points-demo")
@@ -203,8 +204,8 @@ def examples():
     policy = grading()
     if (
         score.policy_status(policy) != "DEMONSTRATION"
-        or policy.str("score.right_work_proposal") != "NOT_ADOPTED"
-        or policy.seq("score.sp_part_b_adopted")
+        or proposal_status(policy) != "NOT_ADOPTED"
+        or part_b_adopted(policy)
         or score.score_policy_errors(policy)
     ):
         raise ValueError("EXPECTED_DEMONSTRATION_POLICY")

@@ -119,3 +119,17 @@ def test_board_export_is_aggregate_only(profile):
     board["checked"] -= 1
     with pytest.raises(ValueError, match="INCONSISTENT_BOARD"):
         trial_data.board_summary(doc)
+
+
+def test_choices_are_synthetic_and_displayed_shares_reconcile():
+    from decimal import Decimal
+
+    data = trial_data.choice_summary()
+    assert data["synthetic"] and not data["approved"]
+    assert data["lines"] == 50 and data["goal"] == data["capacity"] == 100
+    rows = {r["key"]: r for r in data["rows"]}
+    assert len(rows) == 40 and rows["AB"]["score"] == "72.4" and rows["ACF"]["score"] == "70.2"
+    for key, row in rows.items():
+        assert set(key) == {c["key"] for c in row["credit"]}
+        assert sum(Decimal(c["points"]) for c in row["credit"]) == Decimal(row["score"])
+        assert row["extra"] + row["planned"] <= 100

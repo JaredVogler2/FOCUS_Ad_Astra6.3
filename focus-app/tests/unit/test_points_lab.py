@@ -75,3 +75,18 @@ def test_preview_refuses_to_relabel_an_approved_policy(monkeypatch):
     monkeypatch.setattr(points.score, "policy_status", lambda _: "OFFICIAL")
     with pytest.raises(ValueError, match="EXPECTED_DEMONSTRATION_POLICY"):
         points.examples()
+
+
+@pytest.mark.parametrize(
+    "key,value",
+    [
+        ("score.right_work_proposal", "ADOPTED"),
+        ("score.sp_part_b_adopted", ("SP-B3",)),
+    ],
+)
+def test_preview_rejects_a_changed_proposal_baseline(monkeypatch, key, value):
+    current = points.grading()
+    changed = replace(current, values={**current.values, key: replace(current.raw(key), value=value)})
+    monkeypatch.setattr(points, "grading", lambda: changed)
+    with pytest.raises(ValueError, match="EXPECTED_DEMONSTRATION_POLICY"):
+        points.examples()

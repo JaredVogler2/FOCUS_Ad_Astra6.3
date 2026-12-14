@@ -10,6 +10,12 @@ same day in [`BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md`](BRIEF_ADDENDUM_2026-12-04
 
 Continue in [FOCUS Ad Astra 6.3](https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3) on `main`. The [working goals](GOALS.md), [report index](../reports/README.md) and [repository guide](../../../README.md) summarize the checkpoint. The original specification and application retain their relative paths. This remains an active build.
 
+### Fleet choices and score incentives · December 14
+
+The [single-score experiment](../../evidence/30/points_next/DECISION.md) covers 1,515 small combinations and 40 choices competing for QA across 50 aircraft. No economic ordering reversed in either fixture. Keeping the original scoring intervals removed 58 adverse effects from excusal. A fixed price per job fails when order preferences reverse. The [preview](dashboard/README.md#explore-fleet-points) divides each result into job contributions and passed all 40 choices at seven widths. GitHub reported one policy registry failure on ee1abf3. Routed both keys through the registered readers and confirmed the nine-example export is identical. All 141 targeted policy and grading tests and 153 archive and dashboard tests passed locally.
+
+Independent validation of the [unrestricted replay](../../evidence/30/points_next/RESCUE.md) confirmed a 5.48% lower conditional penalty on the 728-job synthetic stress cut. The comparison withholds economic grading. D-27 remains the only stored demonstration. Stage 30 stays open for live-data checks, cross-team attribution, the substitution policy and full-volume pre-shift performance.
+
 ### Team scoring, coverage and repeated work · December 14
 
 [Team points lab](https://focus-ad-astra.vercel.app/#points) is hosted as a public synthetic preview. The verified export has nine scenarios at seven widths. No official policy changed. The [186-record replay](../../evidence/30/points_next/README.md) had 89 demonstration scores, no off-plan completions and a 68.4% MUST share. Protect stops and review the handoff definitions before any pilot. Only 48 scored records had complete line exposure.

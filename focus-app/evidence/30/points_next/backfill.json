@@ -1,0 +1,289 @@
+{
+  "IN_SEQUENCE": {
+    "QA": {
+      "offplan_shifts": [
+        {
+          "chosen_must_skip_spm": "0",
+          "demo": "100.0",
+          "same_shift_overlap_spm": "0",
+          "sc2": "100.0",
+          "shift": "DEMO:2026-10-26:S2",
+          "spm": {
+            "B": "40",
+            "Cp": "20",
+            "E": "20",
+            "O": "0",
+            "S_M": "0",
+            "Uc": "25"
+          },
+          "team": "QA"
+        }
+      ],
+      "pooled_demo": "75.3",
+      "same_shift_overlap_spm": "0",
+      "sc2_changed_shifts": 0,
+      "skip_counts": {
+        "MUST": 4
+      },
+      "skip_spm": {
+        "FILL": "0",
+        "MUST": "110",
+        "PLAN": "0"
+      },
+      "spm": {
+        "B": "2560",
+        "B0": "2560",
+        "Cp": "955",
+        "D": "1295",
+        "E": "1265",
+        "O": "0",
+        "S_M": "253",
+        "U": "25",
+        "Uc": "25"
+      },
+      "team_shifts": {
+        "demonstration": 6
+      },
+      "units": {
+        "DONE_BEFORE_SHIFT": 12,
+        "EARNED": 35,
+        "MISSED": 58
+      },
+      "worked_person_minutes": {
+        "extra": 24,
+        "planned": 976
+      }
+    },
+    "cross_team_wait_person_minutes": {
+      "EXTERNAL": 23,
+      "TEAM": 4022
+    },
+    "production": {
+      "offplan_shifts": [
+        {
+          "chosen_must_skip_spm": "240",
+          "demo": "60.0",
+          "demo_without_pull": "57.1",
+          "same_shift_overlap_spm": "20",
+          "sc2": "59.2",
+          "shift": "DEMO:2026-10-26:S3",
+          "spm": {
+            "B": "1320",
+            "Cp": "320",
+            "E": "760",
+            "O": "0",
+            "S_M": "240",
+            "Uc": "20"
+          },
+          "team": "PROD-01"
+        },
+        {
+          "chosen_must_skip_spm": "80",
+          "demo": "88.7",
+          "demo_without_pull": "86.7",
+          "same_shift_overlap_spm": "40",
+          "sc2": "87.3",
+          "shift": "DEMO:2026-10-27:S1",
+          "spm": {
+            "B": "1480",
+            "Cp": "500",
+            "E": "880",
+            "O": "0",
+            "S_M": "100",
+            "Uc": "40"
+          },
+          "team": "PROD-01"
+        }
+      ],
+      "pooled_demo": "58.1",
+      "same_shift_overlap_spm": "60",
+      "sc2_changed_shifts": 2,
+      "skip_counts": {
+        "FILL": 20,
+        "MUST": 77,
+        "PLAN": 4
+      },
+      "skip_spm": {
+        "FILL": "1344",
+        "MUST": "4087",
+        "PLAN": "268"
+      },
+      "spm": {
+        "B": "23334",
+        "B0": "23334",
+        "Cp": "10265",
+        "D": "17745",
+        "E": "5589",
+        "O": "0",
+        "S_M": "5030",
+        "U": "60",
+        "Uc": "60"
+      },
+      "team_shifts": {
+        "demonstration": 85,
+        "neutral": 95
+      },
+      "units": {
+        "DONE_BEFORE_SHIFT": 36,
+        "EARNED": 170,
+        "MISSED": 206
+      },
+      "worked_person_minutes": {
+        "extra": 58,
+        "planned": 10471
+      }
+    }
+  },
+  "NONE": {
+    "QA": {
+      "offplan_shifts": [
+        {
+          "chosen_must_skip_spm": "0",
+          "demo": "100.0",
+          "same_shift_overlap_spm": "0",
+          "sc2": "100.0",
+          "shift": "DEMO:2026-10-26:S2",
+          "spm": {
+            "B": "40",
+            "Cp": "20",
+            "E": "20",
+            "O": "0",
+            "S_M": "0",
+            "Uc": "25"
+          },
+          "team": "QA"
+        }
+      ],
+      "pooled_demo": "75.3",
+      "same_shift_overlap_spm": "0",
+      "sc2_changed_shifts": 0,
+      "skip_counts": {
+        "MUST": 4
+      },
+      "skip_spm": {
+        "FILL": "0",
+        "MUST": "110",
+        "PLAN": "0"
+      },
+      "spm": {
+        "B": "2560",
+        "B0": "2560",
+        "Cp": "955",
+        "D": "1295",
+        "E": "1265",
+        "O": "0",
+        "S_M": "253",
+        "U": "25",
+        "Uc": "25"
+      },
+      "team_shifts": {
+        "demonstration": 6
+      },
+      "units": {
+        "DONE_BEFORE_SHIFT": 12,
+        "EARNED": 35,
+        "MISSED": 58
+      },
+      "worked_person_minutes": {
+        "extra": 24,
+        "planned": 976
+      }
+    },
+    "cross_team_wait_person_minutes": {
+      "EXTERNAL": 23,
+      "TEAM": 4022
+    },
+    "production": {
+      "offplan_shifts": [],
+      "pooled_demo": "58.0",
+      "same_shift_overlap_spm": "0",
+      "sc2_changed_shifts": 0,
+      "skip_counts": {
+        "FILL": 20,
+        "MUST": 77,
+        "PLAN": 4
+      },
+      "skip_spm": {
+        "FILL": "1344",
+        "MUST": "4087",
+        "PLAN": "268"
+      },
+      "spm": {
+        "B": "23334",
+        "B0": "23334",
+        "Cp": "10285",
+        "D": "17745",
+        "E": "5589",
+        "O": "0",
+        "S_M": "5010",
+        "U": "0",
+        "Uc": "0"
+      },
+      "team_shifts": {
+        "demonstration": 85,
+        "neutral": 95
+      },
+      "units": {
+        "DONE_BEFORE_SHIFT": 36,
+        "EARNED": 171,
+        "MISSED": 205
+      },
+      "worked_person_minutes": {
+        "extra": 0,
+        "planned": 10487
+      }
+    }
+  },
+  "common_forecasts": [
+    {
+      "fleet_cents": "454337933/32",
+      "known_finishes": 50,
+      "shift": "DEMO:2026-10-26:S1"
+    },
+    {
+      "fleet_cents": null,
+      "known_finishes": 31,
+      "shift": "DEMO:2026-10-26:S2"
+    },
+    {
+      "fleet_cents": null,
+      "known_finishes": 49,
+      "shift": "DEMO:2026-10-26:S3"
+    },
+    {
+      "fleet_cents": null,
+      "known_finishes": 31,
+      "shift": "DEMO:2026-10-27:S1"
+    },
+    {
+      "fleet_cents": null,
+      "known_finishes": 38,
+      "shift": "DEMO:2026-10-27:S2"
+    },
+    {
+      "fleet_cents": null,
+      "known_finishes": 34,
+      "shift": "DEMO:2026-10-27:S3"
+    }
+  ],
+  "decisions_sha256": "92c52c5b0649fa5c68e5669d8d525b7cf6b2bc6e4dbde107e23f1c79c71a984a",
+  "matched_decisions": 12,
+  "membership_sha256": "511713c85eb356dc8d228989fb624d9b4b0f8a86ef47b56b5fc01db9fdc29c4d",
+  "policy": "1b2ce888928370c11f77ff38d0bd8b8dec687a4612db2be098ab265707b85789",
+  "seed": 2601027,
+  "shifted_segment": {
+    "IN_SEQUENCE": "MISSED",
+    "NONE": "EARNED",
+    "early_shift": "DEMO:2026-10-26:S3",
+    "line": 1210,
+    "planned_shift": "DEMO:2026-10-27:S1",
+    "reason": "COMPLETION_CREDITED_ELSEWHERE_OR_LATE",
+    "segment": 1,
+    "skipped_by_choice": false,
+    "spm": "20",
+    "team": "PROD-01",
+    "tier": "MUST",
+    "worked_person_minutes": 18
+  },
+  "synthetic": true
+}

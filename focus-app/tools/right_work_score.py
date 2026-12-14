@@ -17,6 +17,11 @@ from tools.scoring_lab.candidates import UNKNOWN, Environment, ExtendedComponent
 from tools.scoring_lab.stored import dates, read_store
 
 
+def proposal_status(policy):
+    """Read the registered DEC-33 status for comparisons and their previews."""
+    return policy.str("score.right_work_proposal")
+
+
 def right_work(c, policy, *, variant, rho=None, w_m=None, flat_tiers=False):
     """A pure comparison on one shift or a group already pooled by exact components."""
     if variant == "dec33" and w_m is None:
@@ -55,7 +60,7 @@ def compare(records, policy, *, variant, rho=None, w_m=None, flat_tiers=False):
     records = tuple(records)
     if not records:
         raise ValueError("NO_STORED_EVALUATIONS")
-    proposal = policy.str("score.right_work_proposal")
+    proposal = proposal_status(policy)
     counts = Counter()
     changes = []
     unavailable = 0

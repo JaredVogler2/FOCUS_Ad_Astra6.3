@@ -6808,6 +6808,8 @@
         "docs/execution/STATUS.json",
         "docs/execution/dashboard/README.md",
         "docs/execution/dashboard/check.py",
+        "docs/execution/dashboard/choice-mobile.png",
+        "docs/execution/dashboard/choice.png",
         "docs/execution/dashboard/dated.png",
         "docs/execution/dashboard/dated_data.py",
         "docs/execution/dashboard/full.png",
@@ -7021,10 +7023,36 @@
         "evidence/30/pnet_reuse/results.json",
         "evidence/30/pnet_reuse/volume.json",
         "evidence/30/pnet_reuse/volume.py",
+        "evidence/30/points_next/BACKFILL.md",
+        "evidence/30/points_next/DECISION.md",
+        "evidence/30/points_next/IMPACT.md",
         "evidence/30/points_next/README.md",
+        "evidence/30/points_next/RESCUE.md",
+        "evidence/30/points_next/SLACK.md",
+        "evidence/30/points_next/SLOTS.md",
+        "evidence/30/points_next/backfill.json",
+        "evidence/30/points_next/backfill.py",
         "evidence/30/points_next/compare.py",
+        "evidence/30/points_next/decision.json",
+        "evidence/30/points_next/decision.py",
+        "evidence/30/points_next/impact.json",
+        "evidence/30/points_next/impact.py",
+        "evidence/30/points_next/oracle.py",
         "evidence/30/points_next/paired.json",
+        "evidence/30/points_next/rescue.json",
+        "evidence/30/points_next/rescue.py",
+        "evidence/30/points_next/slack.json",
+        "evidence/30/points_next/slack.py",
+        "evidence/30/points_next/slots.json",
+        "evidence/30/points_next/slots.py",
+        "evidence/30/points_next/test_backfill.py",
+        "evidence/30/points_next/test_decision.py",
+        "evidence/30/points_next/test_impact.py",
+        "evidence/30/points_next/test_oracle.py",
         "evidence/30/points_next/test_replay.py",
+        "evidence/30/points_next/test_rescue.py",
+        "evidence/30/points_next/test_slack.py",
+        "evidence/30/points_next/test_slots.py",
         "evidence/30/production/50/admitted.json",
         "evidence/30/production/50/executable.json",
         "evidence/30/production/50/python.aa2143e.failure.json",
@@ -7436,6 +7464,7 @@
         "tools/order_delta.py",
         "tools/pnet_export.py",
         "tools/pnet_preload.py",
+        "tools/right_work_score.py",
         "tools/scoring_lab/__main__.py",
         "tools/scoring_lab/archetypes.py",
         "tools/scoring_lab/audit.py",
@@ -7447,6 +7476,7 @@
         "tools/scoring_lab/environment.py",
         "tools/scoring_lab/experiments.py",
         "tools/scoring_lab/facts.py",
+        "tools/scoring_lab/fleet_choice.py",
         "tools/scoring_lab/harm.py",
         "tools/scoring_lab/metrics.py",
         "tools/scoring_lab/points.py",
@@ -8410,6 +8440,55 @@
           "observed": "186 team-shifts, 97 neutral, 89 scored. No substitutions, MUST share 68.4% exceeds 35% pilot test. 48 eligible economic comparisons. No adoption.",
           "evidence": "evidence/30/points_next/paired.json",
           "pass": true
+        },
+        {
+          "case": "SHARED-QA-SCORE",
+          "expected": "Prefer cheaper choices at fixed scope and feasibility",
+          "observed": "No reversals across 9022 distinct-price pairs in the grid and 761 in the shared-QA matching. No approved relief reductions in 2223 comparisons.",
+          "evidence": "evidence/30/points_next/decision.json",
+          "pass": true
+        },
+        {
+          "case": "SHARED-QA-CONFLICT",
+          "expected": "Identify cases where planning and partial substitutions conflict",
+          "observed": "Two of 108 equal-length swaps favoured a substitute at lower joint cost. Proposed research score not approved for the existing strict preference.",
+          "evidence": "evidence/30/points_next/DECISION.md",
+          "pass": true
+        },
+        {
+          "case": "SHARED-QA-BOUND",
+          "expected": "Prove 40 exact matching costs across 50 aircraft",
+          "observed": "2000 line prices reconcile. 95 strict pairs reversed when ignoring shared capacity.",
+          "evidence": "evidence/30/points_next/slots.json",
+          "pass": true
+        },
+        {
+          "case": "SAME-CUT-REPLAY",
+          "expected": "Withhold a grade if the accepted reference can be improved",
+          "observed": "1592 phase hints retained from AC. Original data validated, 975849.27 USD lower projected cost, no publication.",
+          "evidence": "evidence/30/points_next/rescue.json",
+          "pass": true
+        },
+        {
+          "case": "SLACK-AND-PULL",
+          "expected": "Measure waiting evidence before any assignment of responsibility",
+          "observed": "93.8% and 89.0% of TEAM cross-team wait minutes matched handoffs with <=60 minutes slack. Approved causes covered over half the total in each study.",
+          "evidence": "evidence/30/points_next/slack.json",
+          "pass": true
+        },
+        {
+          "case": "POINTS-READERS",
+          "expected": "Registered scoring policy access only",
+          "observed": "Registry regression reproduced locally, fixed via dedicated readers. 141 targeted tests passed. Original nine examples unchanged.",
+          "evidence": "tests/unit/test_points_lab.py",
+          "pass": true
+        },
+        {
+          "case": "CHOICE-UI",
+          "expected": "One score with reconciled job shares",
+          "observed": "40 combinations at seven widths, 98 general layout checks, no network access.",
+          "evidence": "docs/execution/dashboard/hosted-browser.json",
+          "pass": true
         }
       ],
       "commands": [
@@ -9252,10 +9331,64 @@
         {
           "cmd": "GitHub verify-spec and all eight focus-app-ci jobs on c6f3735",
           "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.30.points_next.backfill --generate $work/NONE $work/IN_SEQUENCE",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.30.points_next.slack --work $work",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.30.points_next.impact",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.30.points_next.rescue",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.30.points_next.slots",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.30.points_next.decision",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q -p no:cacheprovider tests/unit/test_policy_registry.py tests/unit/test_points_lab.py tests/scoring_lab/test_scoring_methods.py tests/unit/test_scoring_candidates.py tests/unit/test_score_properties.py tests/unit/test_score_facts.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q -p no:cacheprovider evidence/30/horizon evidence/30/delta_next evidence/30/transport_next evidence/30/binary_next evidence/30/board_next evidence/30/fragment_next/test_fleet.py evidence/30/set_insert evidence/30/tail_next evidence/30/points_next docs/execution/dashboard/test_risk_data.py",
+          "exit": 0
+        },
+        {
+          "cmd": "ruff check .",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/check_imports.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python docs/execution/dashboard/trial_data.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python docs/execution/dashboard/hosted.py /tmp/choice-preview41",
+          "exit": 0
+        },
+        {
+          "cmd": "python docs/execution/dashboard/check.py --hosted /tmp/choice-preview41/index.html --screenshots /tmp/choice-shots41",
+          "exit": 0
         }
       ],
       "evidence": [
         "docs/execution/SCALE_REPORT.md",
+        "docs/execution/dashboard/choice-mobile.png",
+        "docs/execution/dashboard/choice.png",
         "docs/execution/dashboard/full.png",
         "docs/execution/dashboard/hosted-browser.json",
         "docs/execution/dashboard/points-live.json",
@@ -9334,7 +9467,20 @@
         "evidence/30/placement/",
         "evidence/30/pnet_export/",
         "evidence/30/pnet_reuse/",
+        "evidence/30/points_next/BACKFILL.md",
+        "evidence/30/points_next/DECISION.md",
+        "evidence/30/points_next/IMPACT.md",
+        "evidence/30/points_next/README.md",
+        "evidence/30/points_next/RESCUE.md",
+        "evidence/30/points_next/SLACK.md",
+        "evidence/30/points_next/SLOTS.md",
+        "evidence/30/points_next/backfill.json",
+        "evidence/30/points_next/decision.json",
+        "evidence/30/points_next/impact.json",
         "evidence/30/points_next/paired.json",
+        "evidence/30/points_next/rescue.json",
+        "evidence/30/points_next/slack.json",
+        "evidence/30/points_next/slots.json",
         "evidence/30/production/1/",
         "evidence/30/production/5/",
         "evidence/30/production/50/",

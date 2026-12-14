@@ -74,6 +74,8 @@ Run [six shifts with changing work](evidence/30/horizon/SHIFTS.md#reproduce) usi
 
 ## Compare a shift with the plan crews received
 
+[Open the fleet points lab](https://focus-ad-astra.vercel.app/#choice). Compare 40 combinations under a shared QA calendar for 50 aircraft. The [single-score experiment](evidence/30/points_next/DECISION.md) uses exact fleet costs, then execution within each cost range. It attributes a share of the result to each completed job. Reproduce the offline comparison with `python -m evidence.30.points_next.decision`. For incomplete comparisons or when a better plan exists, hold the result for review. These research calculations run outside scheduling, signing and official evaluation.
+
 [Open the team points lab](https://focus-ad-astra.vercel.app/#points) to compare nine synthetic shifts. Output and adherence receive 80 and 20 points respectively before sequence charges. The [example of lower credit for replacing critical work](docs/execution/dashboard/README.md#compare-team-points) is an unapproved alternative. The dashboard does not recalculate stored scores.
 
 Run `python -m evidence.22.replay --out /tmp/focus-evaluations.json` for a [signed shift, late observations and scoped performance comparisons](evidence/22/REPORT.md). The [fleet check](evidence/22/fleet.json) is reproducible with `python -m evidence.22.fleet --out /tmp/focus-fleet-results.json`.

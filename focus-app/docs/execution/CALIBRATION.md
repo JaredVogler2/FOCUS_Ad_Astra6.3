@@ -2,6 +2,12 @@
 
 **Keep D-27 in demonstration use with the current weights and bands.** All evidence is synthetic. No grading policy changed. The samples have too little variation to select new thresholds or judge crews.
 
+## Joint work choices across the fleet
+
+The [new exploratory comparison](../../evidence/30/points_next/DECISION.md) tests one team score and a job breakdown under fixed competing resources. Exact pricing and a frozen scale yielded zero reversals on 9,022 unequal-cost pairs across small synthetic cases and 761 in the shared-QA case with 50 aircraft. This tests ordering by construction. It supplies no calibration of real workers. Among 108 equal-duration one-for-one swaps, two favored an extra over planned work once other jobs were missed. That conflicts with strict substitution preference. A separate [unrestricted replay](../../evidence/30/points_next/RESCUE.md) exposed an optimizer improvement. Withhold that result from grading.
+
+Keep this outside the registered candidates and pilot gates. Resolve extra-work authorization, sequence treatment, sensitivity to the choice set and ownership across teams before any adoption. The [slack study](../../evidence/30/points_next/SLACK.md) and [backfill study](../../evidence/30/points_next/BACKFILL.md) test screening and attribution separately.
+
 ## Team points and missed handoffs
 
 The [interactive examples](https://focus-ad-astra.vercel.app/#points) use a fixed 400-minute plan. [Rescoring six simulated shifts](../../evidence/30/points_next/README.md) shows why the examples alone cannot justify adoption. Among 186 team-shifts, 97 had no remaining obligation, and none of the 89 scored observations had eligible extra completions. The proposed 30% credit for substituting other work for a critical miss changed no scores in the observed sample. Frozen MUST minutes were 68.4%, above the 35% pilot criterion. Recheck whether these handoffs are truly binding and protect stops for safety and quality before any pilot.

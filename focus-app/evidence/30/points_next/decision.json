@@ -1,0 +1,940 @@
+{
+  "adopted": false,
+  "examples": {
+    "joint_miss": {
+      "outcomes": {
+        "": {
+          "candidate": "0.0",
+          "contributions": {},
+          "current": "0.0",
+          "exact": "0",
+          "extra_spm": "0",
+          "loss_cents": "125000/3",
+          "planned_spm": "0"
+        },
+        "A": {
+          "candidate": "75.0",
+          "contributions": {
+            "A": "75"
+          },
+          "current": "50.0",
+          "exact": "75",
+          "extra_spm": "0",
+          "loss_cents": "0",
+          "planned_spm": "20"
+        },
+        "AB": {
+          "candidate": "100.0",
+          "contributions": {
+            "A": "50",
+            "B": "50"
+          },
+          "current": "100.0",
+          "exact": "100",
+          "extra_spm": "0",
+          "loss_cents": "0",
+          "planned_spm": "40"
+        },
+        "B": {
+          "candidate": "75.0",
+          "contributions": {
+            "B": "75"
+          },
+          "current": "50.0",
+          "exact": "75",
+          "extra_spm": "0",
+          "loss_cents": "0",
+          "planned_spm": "20"
+        }
+      },
+      "plan": "AB"
+    },
+    "qa50": {
+      "outcomes": {
+        "": {
+          "candidate": "0.0",
+          "contributions": {},
+          "current": "0.0",
+          "exact": "0",
+          "extra_spm": "0",
+          "loss_cents": "2819788127/528",
+          "planned_spm": "0"
+        },
+        "A": {
+          "candidate": "41.8",
+          "contributions": {
+            "A": "353286938320/8459364381"
+          },
+          "current": "20.0",
+          "exact": "353286938320/8459364381",
+          "extra_spm": "0",
+          "loss_cents": "9289985/3",
+          "planned_spm": "20"
+        },
+        "AB": {
+          "candidate": "72.4",
+          "contributions": {
+            "A": "123661819300/2819788127",
+            "B": "241260864500/8459364381"
+          },
+          "current": "60.0",
+          "exact": "612246322400/8459364381",
+          "extra_spm": "0",
+          "loss_cents": "146163535/99",
+          "planned_spm": "60"
+        },
+        "ABC": {
+          "candidate": "99.3",
+          "contributions": {
+            "A": "217612481995/5639576254",
+            "B": "487959808525/16918728762",
+            "C": "89771662365/2819788127"
+          },
+          "current": "90.0",
+          "exact": "64593354950/650720337",
+          "extra_spm": "0",
+          "loss_cents": "0",
+          "planned_spm": "90"
+        },
+        "ABCF": {
+          "candidate": "100.0",
+          "contributions": {
+            "A": "435610221845/11279152508",
+            "B": "226102746425/7808644044",
+            "C": "3233285611735/101512372572",
+            "F": "19374648445/33837457524"
+          },
+          "current": "100.0",
+          "exact": "100",
+          "extra_spm": "0",
+          "loss_cents": "0",
+          "planned_spm": "100"
+        },
+        "ABE": {
+          "candidate": "81.5",
+          "contributions": {
+            "A": "1101589152134/25378093143",
+            "B": "53621181599/1952161011",
+            "E": "270400848371/25378093143"
+          },
+          "current": "72.0",
+          "exact": "689688453764/8459364381",
+          "extra_spm": "15",
+          "loss_cents": "85794925/88",
+          "planned_spm": "60"
+        },
+        "ABEF": {
+          "candidate": "82.0",
+          "contributions": {
+            "A": "122024305451/2819788127",
+            "B": "694126580432/25378093143",
+            "E": "545502905347/50756186286",
+            "F": "33010297975/50756186286"
+          },
+          "current": "82.0",
+          "exact": "693867310384/8459364381",
+          "extra_spm": "15",
+          "loss_cents": "85794925/88",
+          "planned_spm": "70"
+        },
+        "ABF": {
+          "candidate": "72.6",
+          "contributions": {
+            "A": "2212210156285/50756186286",
+            "B": "1444417141045/50756186286",
+            "F": "14154544685/25378093143"
+          },
+          "current": "70.0",
+          "exact": "204718688150/2819788127",
+          "extra_spm": "0",
+          "loss_cents": "146163535/99",
+          "planned_spm": "70"
+        },
+        "AC": {
+          "candidate": "70.0",
+          "contributions": {
+            "A": "651221104435/16918728762",
+            "C": "177730631555/5639576254"
+          },
+          "current": "50.0",
+          "exact": "592206499550/8459364381",
+          "extra_spm": "0",
+          "loss_cents": "160272175/99",
+          "planned_spm": "50"
+        },
+        "ACE": {
+          "candidate": "89.6",
+          "contributions": {
+            "A": "2041233487055/50756186286",
+            "C": "878214710212/25378093143",
+            "E": "751069898597/50756186286"
+          },
+          "current": "62.0",
+          "exact": "758122134346/8459364381",
+          "extra_spm": "15",
+          "loss_cents": "56571125/72",
+          "planned_spm": "50"
+        },
+        "ACEF": {
+          "candidate": "90.4",
+          "contributions": {
+            "A": "2039770145735/50756186286",
+            "C": "292033804649/8459364381",
+            "E": "381238809136/25378093143",
+            "F": "34681266155/50756186286"
+          },
+          "current": "72.0",
+          "exact": "254951769892/2819788127",
+          "extra_spm": "15",
+          "loss_cents": "56571125/72",
+          "planned_spm": "60"
+        },
+        "ACF": {
+          "candidate": "70.2",
+          "contributions": {
+            "A": "974435500165/25378093143",
+            "C": "61207388275/1952161011",
+            "F": "11636773240/25378093143"
+          },
+          "current": "60.0",
+          "exact": "593922773660/8459364381",
+          "extra_spm": "0",
+          "loss_cents": "160272175/99",
+          "planned_spm": "60"
+        },
+        "AD": {
+          "candidate": "68.2",
+          "contributions": {
+            "A": "326824543379/8459364381",
+            "D": "19246371817/650720337"
+          },
+          "current": "68.0",
+          "exact": "192342459000/2819788127",
+          "extra_spm": "60",
+          "loss_cents": "1340935691/792",
+          "planned_spm": "20"
+        },
+        "ADE": {
+          "candidate": "84.3",
+          "contributions": {
+            "A": "1006307798419/25378093143",
+            "D": "793664823130/25378093143",
+            "E": "340164403351/25378093143"
+          },
+          "current": "80.0",
+          "exact": "713379008300/8459364381",
+          "extra_spm": "75",
+          "loss_cents": "673317533/792",
+          "planned_spm": "20"
+        },
+        "ADF": {
+          "candidate": "68.5",
+          "contributions": {
+            "A": "652939753913/16918728762",
+            "D": "497579275277/16918728762",
+            "F": "3829659905/8459364381"
+          },
+          "current": "78.0",
+          "exact": "579089174500/8459364381",
+          "extra_spm": "60",
+          "loss_cents": "1340935691/792",
+          "planned_spm": "30"
+        },
+        "AE": {
+          "candidate": "55.6",
+          "contributions": {
+            "A": "371132603440/8459364381",
+            "E": "99036027028/8459364381"
+          },
+          "current": "32.0",
+          "exact": "470168630468/8459364381",
+          "extra_spm": "15",
+          "loss_cents": "597196885/264",
+          "planned_spm": "20"
+        },
+        "AEF": {
+          "candidate": "56.1",
+          "contributions": {
+            "A": "2207540558035/50756186286",
+            "E": "300833442764/25378093143",
+            "F": "38907858685/50756186286"
+          },
+          "current": "42.0",
+          "exact": "474685883708/8459364381",
+          "extra_spm": "15",
+          "loss_cents": "597196885/264",
+          "planned_spm": "30"
+        },
+        "AF": {
+          "candidate": "42.2",
+          "contributions": {
+            "A": "703894771735/16918728762",
+            "F": "10485711775/16918728762"
+          },
+          "current": "30.0",
+          "exact": "357190241755/8459364381",
+          "extra_spm": "0",
+          "loss_cents": "9289985/3",
+          "planned_spm": "30"
+        },
+        "B": {
+          "candidate": "26.4",
+          "contributions": {
+            "B": "74520781640/2819788127"
+          },
+          "current": "40.0",
+          "exact": "74520781640/2819788127",
+          "extra_spm": "0",
+          "loss_cents": "5898317963/1584",
+          "planned_spm": "40"
+        },
+        "BC": {
+          "candidate": "65.9",
+          "contributions": {
+            "B": "486343466975/16918728762",
+            "C": "209254481335/5639576254"
+          },
+          "current": "70.0",
+          "exact": "557053455490/8459364381",
+          "extra_spm": "0",
+          "loss_cents": "248059525/132",
+          "planned_spm": "70"
+        },
+        "BCE": {
+          "candidate": "77.1",
+          "contributions": {
+            "B": "35777937175/1301440674",
+            "C": "24609782896/650720337",
+            "E": "199936291249/16918728762"
+          },
+          "current": "82.0",
+          "exact": "652451914910/8459364381",
+          "extra_spm": "15",
+          "loss_cents": "1091203195/792",
+          "planned_spm": "70"
+        },
+        "BCEF": {
+          "candidate": "77.6",
+          "contributions": {
+            "B": "1390958257655/50756186286",
+            "C": "955787638534/25378093143",
+            "E": "302121938366/25378093143",
+            "F": "31763315305/50756186286"
+          },
+          "current": "92.0",
+          "exact": "656423454460/8459364381",
+          "extra_spm": "15",
+          "loss_cents": "1091203195/792",
+          "planned_spm": "80"
+        },
+        "BCF": {
+          "candidate": "66.1",
+          "contributions": {
+            "B": "81016269655/2819788127",
+            "C": "311434493975/8459364381",
+            "F": "4554718720/8459364381"
+          },
+          "current": "80.0",
+          "exact": "186346007220/2819788127",
+          "extra_spm": "0",
+          "loss_cents": "248059525/132",
+          "planned_spm": "80"
+        },
+        "BD": {
+          "candidate": "64.0",
+          "contributions": {
+            "B": "244005962023/8459364381",
+            "D": "297108845665/8459364381"
+          },
+          "current": "88.0",
+          "exact": "41624215976/650720337",
+          "extra_spm": "60",
+          "loss_cents": "384848077/198",
+          "planned_spm": "40"
+        },
+        "BE": {
+          "candidate": "39.0",
+          "contributions": {
+            "B": "6058837769/216906779",
+            "E": "93922689979/8459364381"
+          },
+          "current": "52.0",
+          "exact": "330217362970/8459364381",
+          "extra_spm": "15",
+          "loss_cents": "5104010053/1584",
+          "planned_spm": "40"
+        },
+        "BEF": {
+          "candidate": "39.4",
+          "contributions": {
+            "B": "1399356220781/50756186286",
+            "E": "280637781757/25378093143",
+            "F": "39751104125/50756186286"
+          },
+          "current": "62.0",
+          "exact": "111132382690/2819788127",
+          "extra_spm": "15",
+          "loss_cents": "5104010053/1584",
+          "planned_spm": "50"
+        },
+        "BF": {
+          "candidate": "27.3",
+          "contributions": {
+            "B": "447963766655/16918728762",
+            "F": "14003893495/16918728762"
+          },
+          "current": "50.0",
+          "exact": "76994610025/2819788127",
+          "extra_spm": "0",
+          "loss_cents": "5898317963/1584",
+          "planned_spm": "50"
+        },
+        "C": {
+          "candidate": "34.8",
+          "contributions": {
+            "C": "294272333435/8459364381"
+          },
+          "current": "30.0",
+          "exact": "294272333435/8459364381",
+          "extra_spm": "0",
+          "loss_cents": "1385267275/396",
+          "planned_spm": "30"
+        },
+        "CD": {
+          "candidate": "61.5",
+          "contributions": {
+            "C": "538164528439/16918728762",
+            "D": "167650106231/5639576254"
+          },
+          "current": "78.0",
+          "exact": "520557423566/8459364381",
+          "extra_spm": "60",
+          "loss_cents": "1658914201/792",
+          "planned_spm": "30"
+        },
+        "CDF": {
+          "candidate": "61.8",
+          "contributions": {
+            "C": "806077766716/25378093143",
+            "D": "751776501352/25378093143",
+            "F": "11383953040/25378093143"
+          },
+          "current": "88.0",
+          "exact": "523079407036/8459364381",
+          "extra_spm": "60",
+          "loss_cents": "1658914201/792",
+          "planned_spm": "40"
+        },
+        "CE": {
+          "candidate": "51.3",
+          "contributions": {
+            "C": "49794655231/1301440674",
+            "E": "221166574949/16918728762"
+          },
+          "current": "42.0",
+          "exact": "144749515492/2819788127",
+          "extra_spm": "15",
+          "loss_cents": "2110639525/792",
+          "planned_spm": "30"
+        },
+        "CEF": {
+          "candidate": "51.8",
+          "contributions": {
+            "C": "959986620097/25378093143",
+            "E": "671578472867/50756186286",
+            "F": "36144607475/50756186286"
+          },
+          "current": "52.0",
+          "exact": "437949386756/8459364381",
+          "extra_spm": "15",
+          "loss_cents": "2110639525/792",
+          "planned_spm": "40"
+        },
+        "CF": {
+          "candidate": "35.1",
+          "contributions": {
+            "C": "194911712225/5639576254",
+            "F": "9355286485/16918728762"
+          },
+          "current": "40.0",
+          "exact": "22849631660/650720337",
+          "extra_spm": "0",
+          "loss_cents": "1385267275/396",
+          "planned_spm": "40"
+        },
+        "D": {
+          "candidate": "32.7",
+          "contributions": {
+            "D": "92221742854/2819788127"
+          },
+          "current": "48.0",
+          "exact": "92221742854/2819788127",
+          "extra_spm": "60",
+          "loss_cents": "2829292841/792",
+          "planned_spm": "0"
+        },
+        "DE": {
+          "candidate": "47.9",
+          "contributions": {
+            "D": "100083870559/2819788127",
+            "E": "104776745023/8459364381"
+          },
+          "current": "60.0",
+          "exact": "405028356700/8459364381",
+          "extra_spm": "75",
+          "loss_cents": "2161674683/792",
+          "planned_spm": "0"
+        },
+        "DEF": {
+          "candidate": "48.3",
+          "contributions": {
+            "D": "1777941372157/50756186286",
+            "E": "319074567779/25378093143",
+            "F": "34594623385/50756186286"
+          },
+          "current": "70.0",
+          "exact": "136149173950/2819788127",
+          "extra_spm": "75",
+          "loss_cents": "2161674683/792",
+          "planned_spm": "10"
+        },
+        "DF": {
+          "candidate": "32.9",
+          "contributions": {
+            "D": "42194945623/1301440674",
+            "F": "2789550885/5639576254"
+          },
+          "current": "58.0",
+          "exact": "278451472877/8459364381",
+          "extra_spm": "60",
+          "loss_cents": "2829292841/792",
+          "planned_spm": "10"
+        },
+        "E": {
+          "candidate": "9.6",
+          "contributions": {
+            "E": "81190361908/8459364381"
+          },
+          "current": "12.0",
+          "exact": "81190361908/8459364381",
+          "extra_spm": "15",
+          "loss_cents": "7142882713/1584",
+          "planned_spm": "0"
+        },
+        "EF": {
+          "candidate": "11.1",
+          "contributions": {
+            "E": "28100591261/2819788127",
+            "F": "3231273405/2819788127"
+          },
+          "current": "22.0",
+          "exact": "31331864666/2819788127",
+          "extra_spm": "15",
+          "loss_cents": "7142882713/1584",
+          "planned_spm": "10"
+        },
+        "F": {
+          "candidate": "0.8",
+          "contributions": {
+            "F": "6582408340/8459364381"
+          },
+          "current": "10.0",
+          "exact": "6582408340/8459364381",
+          "extra_spm": "0",
+          "loss_cents": "2819788127/528",
+          "planned_spm": "10"
+        }
+      },
+      "plan": "ABCF"
+    },
+    "shared_qa": {
+      "outcomes": {
+        "": {
+          "candidate": "0.0",
+          "contributions": {},
+          "current": "0.0",
+          "exact": "0",
+          "extra_spm": "0",
+          "loss_cents": "250000/9",
+          "planned_spm": "0"
+        },
+        "A": {
+          "candidate": "100.0",
+          "contributions": {
+            "A": "100"
+          },
+          "current": "100.0",
+          "exact": "100",
+          "extra_spm": "0",
+          "loss_cents": "0",
+          "planned_spm": "20"
+        },
+        "B": {
+          "candidate": "40.0",
+          "contributions": {
+            "B": "40"
+          },
+          "current": "80.0",
+          "exact": "40",
+          "extra_spm": "20",
+          "loss_cents": "250000/9",
+          "planned_spm": "0"
+        },
+        "C": {
+          "candidate": "40.0",
+          "contributions": {
+            "C": "40"
+          },
+          "current": "80.0",
+          "exact": "40",
+          "extra_spm": "20",
+          "loss_cents": "250000/9",
+          "planned_spm": "0"
+        }
+      },
+      "plan": "A"
+    },
+    "short_gate": {
+      "outcomes": {
+        "": {
+          "candidate": "0.0",
+          "contributions": {},
+          "current": "0.0",
+          "exact": "0",
+          "extra_spm": "0",
+          "loss_cents": "8500000/9",
+          "planned_spm": "0"
+        },
+        "A": {
+          "candidate": "60.0",
+          "contributions": {
+            "A": "60"
+          },
+          "current": "20.0",
+          "exact": "60",
+          "extra_spm": "0",
+          "loss_cents": "0",
+          "planned_spm": "20"
+        },
+        "AB": {
+          "candidate": "100.0",
+          "contributions": {
+            "A": "60",
+            "B": "40"
+          },
+          "current": "100.0",
+          "exact": "100",
+          "extra_spm": "0",
+          "loss_cents": "0",
+          "planned_spm": "100"
+        },
+        "AC": {
+          "candidate": "64.0",
+          "contributions": {
+            "A": "60",
+            "C": "4"
+          },
+          "current": "28.0",
+          "exact": "64",
+          "extra_spm": "10",
+          "loss_cents": "0",
+          "planned_spm": "20"
+        },
+        "ACD": {
+          "candidate": "68.0",
+          "contributions": {
+            "A": "60",
+            "C": "4",
+            "D": "4"
+          },
+          "current": "36.0",
+          "exact": "68",
+          "extra_spm": "20",
+          "loss_cents": "0",
+          "planned_spm": "20"
+        },
+        "ACDE": {
+          "candidate": "72.0",
+          "contributions": {
+            "A": "60",
+            "C": "4",
+            "D": "4",
+            "E": "4"
+          },
+          "current": "44.0",
+          "exact": "72",
+          "extra_spm": "30",
+          "loss_cents": "0",
+          "planned_spm": "20"
+        },
+        "ACE": {
+          "candidate": "68.0",
+          "contributions": {
+            "A": "60",
+            "C": "4",
+            "E": "4"
+          },
+          "current": "36.0",
+          "exact": "68",
+          "extra_spm": "20",
+          "loss_cents": "0",
+          "planned_spm": "20"
+        },
+        "AD": {
+          "candidate": "64.0",
+          "contributions": {
+            "A": "60",
+            "D": "4"
+          },
+          "current": "28.0",
+          "exact": "64",
+          "extra_spm": "10",
+          "loss_cents": "0",
+          "planned_spm": "20"
+        },
+        "ADE": {
+          "candidate": "68.0",
+          "contributions": {
+            "A": "60",
+            "D": "4",
+            "E": "4"
+          },
+          "current": "36.0",
+          "exact": "68",
+          "extra_spm": "20",
+          "loss_cents": "0",
+          "planned_spm": "20"
+        },
+        "AE": {
+          "candidate": "64.0",
+          "contributions": {
+            "A": "60",
+            "E": "4"
+          },
+          "current": "28.0",
+          "exact": "64",
+          "extra_spm": "10",
+          "loss_cents": "0",
+          "planned_spm": "20"
+        },
+        "B": {
+          "candidate": "40.0",
+          "contributions": {
+            "B": "40"
+          },
+          "current": "80.0",
+          "exact": "40",
+          "extra_spm": "0",
+          "loss_cents": "8500000/9",
+          "planned_spm": "80"
+        },
+        "BC": {
+          "candidate": "44.0",
+          "contributions": {
+            "B": "40",
+            "C": "4"
+          },
+          "current": "88.0",
+          "exact": "44",
+          "extra_spm": "10",
+          "loss_cents": "8500000/9",
+          "planned_spm": "80"
+        },
+        "BCD": {
+          "candidate": "48.0",
+          "contributions": {
+            "B": "40",
+            "C": "4",
+            "D": "4"
+          },
+          "current": "96.0",
+          "exact": "48",
+          "extra_spm": "20",
+          "loss_cents": "8500000/9",
+          "planned_spm": "80"
+        },
+        "BCE": {
+          "candidate": "48.0",
+          "contributions": {
+            "B": "40",
+            "C": "4",
+            "E": "4"
+          },
+          "current": "96.0",
+          "exact": "48",
+          "extra_spm": "20",
+          "loss_cents": "8500000/9",
+          "planned_spm": "80"
+        },
+        "BD": {
+          "candidate": "44.0",
+          "contributions": {
+            "B": "40",
+            "D": "4"
+          },
+          "current": "88.0",
+          "exact": "44",
+          "extra_spm": "10",
+          "loss_cents": "8500000/9",
+          "planned_spm": "80"
+        },
+        "BDE": {
+          "candidate": "48.0",
+          "contributions": {
+            "B": "40",
+            "D": "4",
+            "E": "4"
+          },
+          "current": "96.0",
+          "exact": "48",
+          "extra_spm": "20",
+          "loss_cents": "8500000/9",
+          "planned_spm": "80"
+        },
+        "BE": {
+          "candidate": "44.0",
+          "contributions": {
+            "B": "40",
+            "E": "4"
+          },
+          "current": "88.0",
+          "exact": "44",
+          "extra_spm": "10",
+          "loss_cents": "8500000/9",
+          "planned_spm": "80"
+        },
+        "C": {
+          "candidate": "4.0",
+          "contributions": {
+            "C": "4"
+          },
+          "current": "8.0",
+          "exact": "4",
+          "extra_spm": "10",
+          "loss_cents": "8500000/9",
+          "planned_spm": "0"
+        },
+        "CD": {
+          "candidate": "8.0",
+          "contributions": {
+            "C": "4",
+            "D": "4"
+          },
+          "current": "16.0",
+          "exact": "8",
+          "extra_spm": "20",
+          "loss_cents": "8500000/9",
+          "planned_spm": "0"
+        },
+        "CDE": {
+          "candidate": "12.0",
+          "contributions": {
+            "C": "4",
+            "D": "4",
+            "E": "4"
+          },
+          "current": "24.0",
+          "exact": "12",
+          "extra_spm": "30",
+          "loss_cents": "8500000/9",
+          "planned_spm": "0"
+        },
+        "CE": {
+          "candidate": "8.0",
+          "contributions": {
+            "C": "4",
+            "E": "4"
+          },
+          "current": "16.0",
+          "exact": "8",
+          "extra_spm": "20",
+          "loss_cents": "8500000/9",
+          "planned_spm": "0"
+        },
+        "D": {
+          "candidate": "4.0",
+          "contributions": {
+            "D": "4"
+          },
+          "current": "8.0",
+          "exact": "4",
+          "extra_spm": "10",
+          "loss_cents": "8500000/9",
+          "planned_spm": "0"
+        },
+        "DE": {
+          "candidate": "8.0",
+          "contributions": {
+            "D": "4",
+            "E": "4"
+          },
+          "current": "16.0",
+          "exact": "8",
+          "extra_spm": "20",
+          "loss_cents": "8500000/9",
+          "planned_spm": "0"
+        },
+        "E": {
+          "candidate": "4.0",
+          "contributions": {
+            "E": "4"
+          },
+          "current": "8.0",
+          "exact": "4",
+          "extra_spm": "10",
+          "loss_cents": "8500000/9",
+          "planned_spm": "0"
+        }
+      },
+      "plan": "AB"
+    }
+  },
+  "grid": {
+    "choices": 1515,
+    "contexts": 128,
+    "different_cost": 9022,
+    "displayed_reversed": 0,
+    "displayed_tied": 0,
+    "equal_cost": 3483,
+    "equal_work_swaps": 108,
+    "exact_reversed": 0,
+    "exact_tied": 0,
+    "excusal_BETTER_THAN_PLAN": 49,
+    "excusal_NEUTRAL": 8,
+    "excusal_comparisons": 2202,
+    "excusal_lower": 0,
+    "execution_reversed": 1569,
+    "execution_reversed_at_equal_cost": 0,
+    "execution_tied": 336,
+    "extra_completion_hurts": 0,
+    "full_points": 128,
+    "lower_cost_with_less_planned_at_same_output": 32,
+    "rebased_excusal_lower": 58,
+    "substitute_beats_planned": 2,
+    "unjustified_swap": 0
+  },
+  "heuristic_50": "BETTER_THAN_PLAN",
+  "shared_qa_50": {
+    "choices": 40,
+    "contexts": 1,
+    "different_cost": 761,
+    "displayed_reversed": 0,
+    "displayed_tied": 0,
+    "equal_cost": 19,
+    "exact_reversed": 0,
+    "exact_tied": 0,
+    "excusal_BETTER_THAN_PLAN": 3,
+    "excusal_comparisons": 21,
+    "excusal_lower": 0,
+    "execution_reversed": 147,
+    "execution_reversed_at_equal_cost": 0,
+    "execution_tied": 17,
+    "extra_completion_hurts": 0,
+    "full_points": 1,
+    "lower_cost_with_less_planned_at_same_output": 2,
+    "rebased_excusal_lower": 0,
+    "substitute_beats_planned": 0,
+    "unjustified_swap": 0
+  },
+  "synthetic": true
+}

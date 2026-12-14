@@ -1,5 +1,7 @@
 # Would changing points reward the right work?
 
+[Explore the fleet points lab](https://focus-ad-astra.vercel.app/#choice) and the [single-score decision study](DECISION.md). The latest experiments test the whole work choice with [shared QA](SLOTS.md), [free slack](SLACK.md), [deliberate skips](BACKFILL.md), [full-fleet sensitivity](IMPACT.md) and [recovery on the original input](RESCUE.md). The earlier six-shift comparison below provides the baseline.
+
 **Keep the 80% output and 20% adherence demonstration while testing substitutions.** The [nine interactive examples](https://focus-ad-astra.vercel.app/#points) show the incentive. This [separate comparison](paired.json) checks whether the issue actually arose in a reduced 50-aircraft, six-shift simulation. It establishes no benefit from changing the score. No policy, XP, grade or issued plan was changed.
 
 ## Observed team evidence

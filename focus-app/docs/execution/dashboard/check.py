@@ -7,6 +7,7 @@ import shutil
 import statistics
 from collections import Counter
 from datetime import datetime
+from decimal import Decimal
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
@@ -718,6 +719,69 @@ def check_points(page, screenshots):
         expect(dialog).not_to_be_visible()
 
 
+def check_choice(page, screenshots):
+    data = json.loads(page.locator("#choice-data").text_content())
+    assert data["synthetic"] and data["approved"] is False
+    assert data["plan"] == "ABCF" and data["goal"] == data["capacity"] == 100
+    assert data["lines"] == 50 and len(data["jobs"]) == 6
+    rows = {row["key"]: row for row in data["rows"]}
+    assert len(rows) == len(data["rows"]) == 40
+    assert [rows[k]["score"] for k in ("AB", "ACF", "CDF", "ABCF", "")] == [
+        "72.4",
+        "70.2",
+        "61.8",
+        "100.0",
+        "0.0",
+    ]
+    assert rows["AB"]["planned"] == rows["ACF"]["planned"] == 60
+    assert Decimal(rows["ACF"]["loss"].replace(",", "")) - Decimal(
+        rows["AB"]["loss"].replace(",", "")
+    ) == Decimal("1425.12")
+    dialog = page.locator("dialog")
+    picker = dialog.locator("#choice-set")
+    for width in (1440, 1200, 1060, 820, 790, 390, 320):
+        page.set_viewport_size({"width": width, "height": 900})
+        click(page, "points-lab")
+        click(page, "choice-lab")
+        expect(dialog.locator("h2")).to_have_text("Fleet points lab")
+        expect(picker).to_have_value("AB")
+        expect(picker.locator("option")).to_have_count(40)
+        if screenshots and width in (1440, 390):
+            page.screenshot(path=screenshots / f"choice-{width}.png")
+        for k in ("ACF", "CDF", "ABCF", "AB"):
+            dialog.locator(f'.fleet-presets button[value="{k}"]').click()
+            expect(picker).to_have_value(k)
+            expect(dialog.locator(".fleet-score")).to_have_text(rows[k]["score"] + " / 100")
+        jobs = dialog.locator(".fleet-jobs")
+        expect(jobs.locator('[value="D"]')).to_be_disabled()
+        jobs.locator('[value="B"]').click()
+        expect(picker).to_have_value("A")
+        jobs.locator('[value="D"]').click()
+        expect(picker).to_have_value("AD")
+        for k, row in rows.items():
+            picker.select_option(value=k)
+            expect(dialog.locator(".fleet-score")).to_have_text(row["score"] + " / 100")
+            expect(dialog.locator(".fleet-loss")).to_have_text("$" + row["loss"])
+            expected = {c["key"]: c["points"] + " pts" for c in row["credit"]}
+            assert sum(Decimal(c["points"]) for c in row["credit"]) == Decimal(row["score"])
+            assert set(k) == set(expected)
+            actual = jobs.locator("button").evaluate_all("""bs=>bs.map(b=>[b.value,
+              b.getAttribute("aria-pressed"),b.disabled,b.querySelector(".job-credit").textContent])""")
+            assert len(actual) == 6
+            for job, pressed, disabled, credit in actual:
+                assert pressed == str(job in k).lower()
+                assert disabled == (job not in k and "".join(sorted(k + job)) not in rows)
+                assert credit == expected.get(job, "No room" if disabled else "Add +")
+            assert dialog.evaluate("el=>el.scrollWidth<=el.clientWidth")
+        dialog.locator("summary").click()
+        expect(dialog).to_contain_text("no approval for labor grading")
+        assert dialog.evaluate("el=>el.scrollWidth<=el.clientWidth")
+        click(page, "points-lab")
+        expect(dialog.locator("h2")).to_have_text("Team points lab")
+        page.keyboard.press("Escape")
+        expect(dialog).not_to_be_visible()
+
+
 def check_results(page, screenshots):
     if __package__:
         from .performance_data import archives
@@ -731,13 +795,16 @@ def check_results(page, screenshots):
         allowed = role in {"director", "planner"}
         expect(page.locator("#mobile-nav option[value=results]")).to_have_count(int(allowed))
         if not allowed:
-            page.evaluate("() => {view='results';render();resultsTeam('PROD-B');resultsHelp();pointsLab()}")
+            page.evaluate(
+                "() => {view='results';render();resultsTeam('PROD-B');resultsHelp();pointsLab();choiceLab()}"
+            )
             expect(page.locator("dialog")).not_to_be_visible()
             expect(page.locator("h1")).not_to_have_text("Shift results")
     page.locator("#chooser").select_option("director")
     page.locator("#mobile-nav").select_option("results", force=True)
     expect(page.locator("h1")).to_have_text("Shift results")
     check_points(page, screenshots)
+    check_choice(page, screenshots)
     view = page.locator("#view")
     expect(view).to_contain_text("Missed work")
     expect(view).to_contain_text("no owner approval")
@@ -1048,6 +1115,7 @@ def run(*, screenshots=None, hosted=None):
                     "observation_teams": observation_teams,
                     "shift_results": results,
                     "points": {"widths": 7, "scenarios": 9},
+                    "choice": {"widths": 7, "combinations": 40},
                     "recognition": recognition,
                     "game": game,
                     "history": timings,

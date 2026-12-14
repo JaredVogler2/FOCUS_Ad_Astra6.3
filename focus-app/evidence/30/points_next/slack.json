@@ -1,0 +1,243 @@
+{
+  "baseline": {
+    "capture_sha256": "a0a09759dfddf82fb56be2fd8ff1dbe492e92ade212332bbdd6c29e715322e5c",
+    "cross_team_wait_minutes": {
+      "EXTERNAL": 96,
+      "TEAM": 2914
+    },
+    "final_phases": 452,
+    "groups": {
+      "1_60": {
+        "already_done": 7,
+        "approved_miss": 14,
+        "commitments": 4,
+        "earned": 21,
+        "external_wait_minutes": 35,
+        "high_score_miss": 1,
+        "must": 47,
+        "phases": 47,
+        "same_shift_link": 35,
+        "team_wait_minutes": 355,
+        "team_wait_phases": 9,
+        "unexcused_miss": 5
+      },
+      "420_plus": {
+        "already_done": 3,
+        "approved_miss": 6,
+        "commitments": 4,
+        "earned": 32,
+        "external_wait_minutes": 0,
+        "high_score_miss": 0,
+        "must": 4,
+        "phases": 52,
+        "same_shift_link": 0,
+        "team_wait_minutes": 0,
+        "team_wait_phases": 0,
+        "unexcused_miss": 11
+      },
+      "61_419": {
+        "already_done": 13,
+        "approved_miss": 6,
+        "commitments": 9,
+        "earned": 51,
+        "external_wait_minutes": 23,
+        "high_score_miss": 0,
+        "must": 81,
+        "phases": 81,
+        "same_shift_link": 42,
+        "team_wait_minutes": 180,
+        "team_wait_phases": 6,
+        "unexcused_miss": 11
+      },
+      "no_planned_handoff": {
+        "already_done": 1,
+        "approved_miss": 12,
+        "commitments": 14,
+        "earned": 73,
+        "external_wait_minutes": 0,
+        "high_score_miss": 0,
+        "must": 14,
+        "phases": 105,
+        "same_shift_link": 0,
+        "team_wait_minutes": 0,
+        "team_wait_phases": 0,
+        "unexcused_miss": 19
+      },
+      "zero": {
+        "already_done": 22,
+        "approved_miss": 41,
+        "commitments": 15,
+        "earned": 29,
+        "earned_late": 52,
+        "external_wait_minutes": 38,
+        "high_score_miss": 1,
+        "must": 167,
+        "phases": 167,
+        "same_shift_link": 167,
+        "team_wait_minutes": 2379,
+        "team_wait_phases": 104,
+        "unexcused_miss": 23
+      }
+    },
+    "same_shift_outcomes": {
+      "already_done": {
+        "chosen_skip": 0,
+        "perfect_with_team_wait": 0,
+        "phases": 36,
+        "team_wait_minutes": 0,
+        "team_wait_phases": 0
+      },
+      "approved_miss": {
+        "chosen_skip": 0,
+        "perfect_with_team_wait": 15,
+        "phases": 54,
+        "team_wait_minutes": 1481,
+        "team_wait_phases": 41
+      },
+      "earned": {
+        "chosen_skip": 0,
+        "perfect_with_team_wait": 0,
+        "phases": 70,
+        "team_wait_minutes": 0,
+        "team_wait_phases": 0
+      },
+      "earned_late": {
+        "chosen_skip": 0,
+        "perfect_with_team_wait": 9,
+        "phases": 52,
+        "team_wait_minutes": 393,
+        "team_wait_phases": 48
+      },
+      "unexcused_miss": {
+        "chosen_skip": 7,
+        "perfect_with_team_wait": 0,
+        "phases": 32,
+        "team_wait_minutes": 1040,
+        "team_wait_phases": 30
+      }
+    },
+    "units": 497
+  },
+  "horizon_minutes": 1440,
+  "pull_stress": {
+    "capture_sha256": "a4c8ce3d56609f73923d29e13e36fe073fd1cb9783aeeda57bc0b09b6a759bcd",
+    "cross_team_wait_minutes": {
+      "EXTERNAL": 23,
+      "TEAM": 4022
+    },
+    "final_phases": 474,
+    "groups": {
+      "1_60": {
+        "already_done": 5,
+        "approved_miss": 16,
+        "commitments": 9,
+        "earned": 15,
+        "earned_late": 5,
+        "external_wait_minutes": 0,
+        "high_score_miss": 0,
+        "must": 59,
+        "phases": 59,
+        "same_shift_link": 39,
+        "team_wait_minutes": 458,
+        "team_wait_phases": 14,
+        "unexcused_miss": 18
+      },
+      "420_plus": {
+        "already_done": 3,
+        "approved_miss": 6,
+        "commitments": 3,
+        "earned": 34,
+        "external_wait_minutes": 0,
+        "high_score_miss": 0,
+        "must": 3,
+        "phases": 53,
+        "same_shift_link": 0,
+        "team_wait_minutes": 0,
+        "team_wait_phases": 0,
+        "unexcused_miss": 10
+      },
+      "61_419": {
+        "already_done": 19,
+        "approved_miss": 9,
+        "commitments": 11,
+        "earned": 23,
+        "external_wait_minutes": 23,
+        "high_score_miss": 1,
+        "must": 83,
+        "phases": 83,
+        "same_shift_link": 45,
+        "team_wait_minutes": 441,
+        "team_wait_phases": 13,
+        "unexcused_miss": 32
+      },
+      "no_planned_handoff": {
+        "approved_miss": 18,
+        "commitments": 12,
+        "earned": 67,
+        "external_wait_minutes": 0,
+        "high_score_miss": 0,
+        "must": 12,
+        "phases": 119,
+        "same_shift_link": 0,
+        "team_wait_minutes": 0,
+        "team_wait_phases": 0,
+        "unexcused_miss": 34
+      },
+      "zero": {
+        "already_done": 16,
+        "approved_miss": 48,
+        "commitments": 21,
+        "earned": 11,
+        "earned_late": 34,
+        "external_wait_minutes": 0,
+        "high_score_miss": 1,
+        "must": 160,
+        "phases": 160,
+        "same_shift_link": 160,
+        "team_wait_minutes": 3123,
+        "team_wait_phases": 102,
+        "unexcused_miss": 51
+      }
+    },
+    "same_shift_outcomes": {
+      "already_done": {
+        "chosen_skip": 0,
+        "perfect_with_team_wait": 0,
+        "phases": 30,
+        "team_wait_minutes": 0,
+        "team_wait_phases": 0
+      },
+      "approved_miss": {
+        "chosen_skip": 0,
+        "perfect_with_team_wait": 1,
+        "phases": 63,
+        "team_wait_minutes": 2190,
+        "team_wait_phases": 52
+      },
+      "earned": {
+        "chosen_skip": 0,
+        "perfect_with_team_wait": 0,
+        "phases": 28,
+        "team_wait_minutes": 0,
+        "team_wait_phases": 0
+      },
+      "earned_late": {
+        "chosen_skip": 0,
+        "perfect_with_team_wait": 1,
+        "phases": 39,
+        "team_wait_minutes": 243,
+        "team_wait_phases": 29
+      },
+      "unexcused_miss": {
+        "chosen_skip": 64,
+        "perfect_with_team_wait": 0,
+        "phases": 84,
+        "team_wait_minutes": 1589,
+        "team_wait_phases": 48
+      }
+    },
+    "units": 517
+  },
+  "seed": 2601027,
+  "synthetic": true
+}
