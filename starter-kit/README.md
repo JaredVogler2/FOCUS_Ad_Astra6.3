@@ -4,6 +4,8 @@
 
 [Review the 10× performance backlog](performance-10x/README.md) for 12 prompts covering the first data pull through the signed-in lead and manager displays.
 
+[Open the 12 implementation prompts](performance-10x/implementation/README.md) to build and benchmark the proposed changes one at a time.
+
 Run the synthetic optimizer experiment and internal data discovery in parallel. Keep company data and private results in the approved internal environment.
 
 | Tool | Brief |

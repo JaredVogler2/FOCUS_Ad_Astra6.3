@@ -2,6 +2,8 @@
 
 **Start with the SQL snapshot path. Then measure the repeated work between scheduling, independent validation and publication.** The current evidence cannot establish a full-volume end-to-end speedup. It does show why tuning the dashboard alone will miss the goal.
 
+**Ready to implement?** Open the [12 implementation prompts](implementation/README.md) for algorithms, test commands, performance budgets and rollback steps. The review queue below remains read-only.
+
 This is a read-only review of [JaredVogler2/FOCUS_Ad_Astra6.3 at d8315ba](https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3/tree/d8315ba4fc42cdcb5c17c8190cd4fe677eba66b0). All timings below come from earlier synthetic studies in the repository, across different revisions and configurations. No new benchmarks ran for this review. This backlog supplements [Stage 30](../../prompts/30_SIMULATION_SCALE_PERFORMANCE.md). It changes no application behavior, policy, stage status or historical evidence.
 
 ## What would count as 10×
