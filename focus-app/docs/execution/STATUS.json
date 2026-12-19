@@ -7944,7 +7944,26 @@
         "tools/scoring_lab/three_prices.py",
         "tools/search_budget_study.py",
         "tools/verify_native.sh",
-        "tools/verify_source_replica.sh"
+        "tools/verify_source_replica.sh",
+        "evidence/30/capture_once/compare.py",
+        "evidence/30/capture_once/results.json",
+        "evidence/30/released_fleet/README.md",
+        "evidence/30/released_fleet/decode_initial.json",
+        "evidence/30/released_fleet/decode_repeat.json",
+        "evidence/30/released_fleet/primary.failure.json",
+        "focus/data/capture_once.py",
+        "focus/engine/max/optimizer/decode_trial.py",
+        "focus/engine/max/optimizer/greedy.py",
+        "focus/simulation/released_fleet.py",
+        "tests/bench/test_compare_decodes.py",
+        "tests/bench/test_pipeline_released.py",
+        "tests/bench/test_released_suite.py",
+        "tests/integration/test_api_scope.py",
+        "tests/integration/test_released_floor.py",
+        "tests/unit/test_capture_once.py",
+        "tests/unit/test_decode_trial.py",
+        "tests/unit/test_released_fleet.py",
+        "tools/compare_decodes.py"
       ],
       "interfaces": [
         "python -m focus.cli benchmark --suite template|production|pipeline",
@@ -7958,7 +7977,11 @@
         "python -m tools.scoring_lab",
         "/simulation",
         "/simulation/ios",
-        "/api/v1/sim/*"
+        "/api/v1/sim/*",
+        "python tools/benchmark.py --suite released --sizes 50 --released-jobs 135000",
+        "python tools/benchmark.py --suite pipeline --workload released-135000 --sizes 50",
+        "python -m focus.sim.runner --released-jobs 135000",
+        "python -m tools.compare_decodes"
       ],
       "case_results": [
         {
@@ -9430,6 +9453,41 @@
           "observed": "SQL replay 33 headers across 34 evaluations and 5,649 plays. Seven integration checks passed.",
           "evidence": "evidence/25/REPORT.md",
           "pass": true
+        },
+        {
+          "case": "RELEASED-50",
+          "expected": "Reconcile every line and station in each initial cut.",
+          "observed": "120,000, 135,000, 150,000 and 200,000 open released jobs. 50 aircraft and 200 station groups per case. Reduced six-shift test passed.",
+          "evidence": "evidence/30/released_fleet/README.md",
+          "pass": true
+        },
+        {
+          "case": "RELEASED-135-DEADLINE",
+          "expected": "Complete executable and forecast validation within the 900-second diagnostic worker limit.",
+          "observed": "Executable passed with all jobs accounted for and zero violations or required skips. Timed out during forecasting. Publication and browser not measured.",
+          "evidence": "evidence/30/released_fleet/primary.failure.json",
+          "pass": false
+        },
+        {
+          "case": "DECODE-REPLAY",
+          "expected": "Reproduce each decision, trace and objective under fixed work and different hash seeds.",
+          "observed": "Two series of 13 fresh 700-job processes each, two purposes. All comparable decisions reproduced. No violations or required skips.",
+          "evidence": "evidence/30/released_fleet/README.md",
+          "pass": true
+        },
+        {
+          "case": "DECODE-PAIRED-SPEED",
+          "expected": "Both purposes beat control noise and win a majority of pairs.",
+          "observed": "Forecast did not clear noise. Keep current scheduler.",
+          "evidence": "evidence/30/released_fleet/README.md",
+          "pass": false
+        },
+        {
+          "case": "CAPTURE-ONCE",
+          "expected": "Preserve content, journal and receipt bytes including readback.",
+          "observed": "Seven paired synthetic file measurements. Byte-exact results. Opt-in only.",
+          "evidence": "evidence/30/capture_once/results.json",
+          "pass": true
         }
       ],
       "commands": [
@@ -10868,6 +10926,26 @@
         {
           "cmd": "pytest CI evidence suite with admission, source, automatic blocker and pipeline checks after generating final navigation receipt (658 checks)",
           "exit": 0
+        },
+        {
+          "cmd": "python tools/benchmark.py --suite released --sizes 50 --released-jobs 135000 --runtime-limit 900 --out /tmp/focus-first",
+          "exit": 2
+        },
+        {
+          "cmd": "python -m tools.compare_decodes --template --max-moves 2 --max-repairs 1 --runtime-limit 120 --out /tmp/focus-compare2.json",
+          "exit": 0
+        },
+        {
+          "cmd": "PYTHONHASHSEED=1 python -m evidence.30.capture_once.compare --pairs 7",
+          "exit": 0
+        },
+        {
+          "cmd": "PYTHONHASHSEED=1 python -m pytest -q --tb=short tests/unit/test_{capture_once,decode_trial,released_fleet}.py tests/bench/test_{pipeline_released,released_suite,compare_decodes}.py tests/integration/test_released_floor.py tests/integration/test_{optimizer_limits,search_budget,path_rejection,schedule_budget,plan_repair,economic_steering,etrac_shift_changes,api_scope,api_registry,host,pipeline_status}.py tests/unit/test_dashboard_connections.py evidence/30/points_next/test_rescue.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short tests/bench/test_benchmark_display.py tests/bench/test_executable_board.py tests/unit/test_explanations.py",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -11128,7 +11206,12 @@
         "tests/sql/test_automatic_relief_v2.py",
         "tests/sql/test_performance_pages.py",
         "tests/unit/test_benchmark_observer.py",
-        "tests/unit/test_dashboard_summary.py"
+        "tests/unit/test_dashboard_summary.py",
+        "evidence/30/released_fleet/README.md",
+        "evidence/30/released_fleet/decode_initial.json",
+        "evidence/30/released_fleet/decode_repeat.json",
+        "evidence/30/released_fleet/primary.failure.json",
+        "evidence/30/capture_once/results.json"
       ],
       "remaining_gaps": [
         "23,176 jobs at 50 aircraft reached lead and manager in under 900 seconds on independent SQL servers, including recovery. Fresh measured lead and manager navigation with 11,588 jobs took 1.424 and 3.241 s. Full CS722 acquisition alone took 1,140.253 seconds on an extended lease. Reduce source and reporting cost before full-volume publication.",
@@ -11137,7 +11220,8 @@
         "Complete dense trials, search and calibration studies, native kernel decisions and parity, full simulator and scoring experiments.",
         "Test physical building and position ownership, dense schedule views, rich diagnostics, moving clock and distinct concurrent users on a representative network. A 375,000-outcome quarter reached the grade in 0.693 s and rows in 1.617 s at local medians. A different 8,280-shift grade took 3.354 s median, above the proposed two seconds. Test repair freshness within the same minute.",
         "Production systems and owner approvals remain outside synthetic verification.",
-        "The local master-order history is opt-in. Verify producer authority, stable keys, transactional cursors, tombstones, corrections, persistent GitLab runner storage and protected multi-feed admission before any live incremental path."
+        "The local master-order history is opt-in. Verify producer authority, stable keys, transactional cursors, tombstones, corrections, persistent GitLab runner storage and protected multi-feed admission before any live incremental path.",
+        "Run the released-workload SQL pipeline on a disposable instance. Complete matched full-volume speed and replay trials, changed shifts, and lead and manager display measurements. Calibrate daily throughput and rework internally. Keep both trials off by default."
       ]
     },
     "31": {

@@ -1,0 +1,90 @@
+# FOCUS released fleet benchmarks
+
+**Synthetic only · December 19, 2026 · Stage 30 in progress**
+
+Use **135,000 released jobs on 50 aircraft** as the primary trial. Count written rework and baseline jobs together. The profiles fix the first cut for repeatable tests. Production scope stays dynamic and includes every applicable aircraft. No live connection, rate, roster or user record is needed.
+
+## Verified inventories
+
+| Released jobs | Baseline | Written repairs | At or past station load | Awaiting station load |
+| ---: | ---: | ---: | ---: | ---: |
+| 120,000 | 110,807 | 9,193 | 36,903 | 83,097 |
+| 135,000 | 124,706 | 10,294 | 41,477 | 93,523 |
+| 150,000 | 138,398 | 11,602 | 46,208 | 103,792 |
+| 200,000 | 184,727 | 15,273 | 61,463 | 138,537 |
+
+[The inventory tests](../../../tests/unit/test_released_fleet.py) generated each master list and checked all 200 station groups per case. The [profile definitions](../../../focus/simulation/released_fleet.py) use a 30-calendar-day baseline lead, four workdays at each position, CS722 at position 2, and an illustrative 10/10/40/40 percent distribution of **potential** repairs across positions. Only written repairs appear. The synthetic roster scales with demand. Freeze each workload within a pair. These assumptions need calibration.
+
+Reaching a station load date leaves other constraints in force. A shortage estimate can support a conditional forecast. Only appropriate receipt evidence can clear an executable material hold. Unknown dates, missing rates and unplaced jobs must stay visible. None of the job totals is a query limit.
+
+## Primary file run
+
+The Python worker used 4 vCPU and 16 GiB on a shared host. The first cut passed source admission and independent reconstruction. FOCUS reconciled 50 aircraft, 135,000 open jobs, 294,254 phases, 606,559 edges, 1,887 named people and 90 virtual support resources.
+
+| Work | Seconds |
+| --- | ---: |
+| Fixture preparation | 5.568 |
+| Capture | 21.192 |
+| Readback | 7.804 |
+| Admission | 47.648 |
+| Snapshot creation | 61.917 |
+| Reporting rows | 31.988 |
+| Source completion | 22.023 |
+| Store snapshot | 177.662 |
+| Verify stored snapshot | 32.654 |
+| Independent reconstruction and verification | 223.414 |
+
+Capture through admission of the verified input took 408.293 seconds including the storage steps above. The executable solve began at 637.805 seconds including setup, reconstruction and worker overhead. The two largest components accounted for 401.076 seconds together. Profile storage and reconstruction before changing the solver's search budget. Keep independent replay and full validation.
+
+**[The 900-second run timed out during forecasting](primary.failure.json).** The executable plan had accounted for all 135,000 jobs and passed independent validation with zero violations and no required checks skipped. The worker reached the start of forecasting at 821.530 seconds. Inventory coverage includes held work. The file trial supplies no signing, publication, SQL Server or authenticated display timing. The partial result cannot qualify for replacement or establish a production deadline.
+
+The separately timed diagnostic uses a 3,600-second worker limit and fixes additional moves and delay repairs at zero. Both ordinary scheduling passes and independent FINAL checks remain mandatory. It measures feasibility and the cost of complete coverage under that configuration. It cannot qualify a speed improvement against the default search policy.
+
+## Scheduler comparison
+
+The [paired tool](../../../tools/compare_decodes.py) uses fresh Python processes and independent stores. It first measures three controls, then five pairs with alternating order. Hash seeds 1, 2136 and 17 vary independently of the scheduling seed. Timing starts at the admitted snapshot, includes building the engine context and ends after independent FINAL validation. It excludes acquisition, the additional replay audit, publication and display. The audit recomputes the selected plan's decision digest from the assignments and compares exact economics, blockers, coverage, search results and accepted moves.
+
+The opt-in trial shares initial dependency counts, release facts, assignment identifiers and bounded qualification lookups within one optimizer. Every pass rebuilds crew bookings, timing, capacity and priority. Changing the snapshot, purpose, optimizer or eligibility authority invalidates reuse. The trial has no live flag.
+
+Both series used a **700-job, 50-aircraft template** with two neighborhood moves and one repair attempt allowed. All 26 processes agreed on the decisions for both purposes. No mandatory check was skipped and no selected plan had a violation. This small case deliberately leaves unknown finishes. The repeat also reports the exact known and unknown cost sets.
+
+| Series and purpose | Control median | Trial median | Pairs won | Control range |
+| --- | ---: | ---: | ---: | ---: |
+| [Initial executable](decode_initial.json) | 1.920 s | 1.862 s | 3/5 | 0.112 s |
+| Initial forecast | 2.198 s | 2.122 s | 2/5 | 0.117 s |
+| [Repeat executable](decode_repeat.json) | 2.116 s | 1.740 s | 4/5 | 0.237 s |
+| Repeat forecast | 2.319 s | 2.104 s | 4/5 | 0.884 s |
+
+**Retain the incumbent.** A pass requires a strict median gain larger than the control range and wins in a majority of pairs for each purpose. Only the repeat executable cleared both thresholds. No penalty reduction, production-scale speedup or display improvement has been established. The diagnostic work bounds are below ordinary policy. Any replacement also needs full configured control comparisons, changed shifts, held-out cases and measured user-facing clocks under the [replay and speed criteria](../../../../starter-kit/codex/03-deterministic-replay.md).
+
+## Single-pass capture experiment
+
+[Seven pairs](../capture_once/results.json) on one 20,000-row synthetic master file measured capture through journal persistence. Feeding the same encoded rows to hashing and compression lowered the median from 1,014.847 to 800.733 ms and won five pairs. The median absolute gap across seven control pairs was 129.119 ms. Stored raw, compressed and receipt digests matched. Readback ran outside that clock. The ordinary capture path remains active. No SQL or enterprise extraction performance follows from this component test.
+
+## Reproduce from focus-app
+
+Use Python 3.12 with the project's pinned test dependencies. Run each command independently. Choose a fresh output location for each run. The first command builds the inventories without scheduling. The second imposes a 900-second worker limit. A timeout writes a failure receipt and returns a nonzero exit code. The engineering clock from the earlier of first pull or cut to an authorized display is a separate measurement.
+
+```sh
+python -m pytest -q tests/unit/test_released_fleet.py
+python tools/benchmark.py --suite released --sizes 50 --released-jobs 135000 --runtime-limit 900 --out /tmp/focus-timing
+python tools/benchmark.py --suite released --sizes 50 --released-jobs 135000 --max-moves 0 --max-repairs 0 --runtime-limit 3600 --out /tmp/focus-diagnostic
+python -m tools.compare_decodes --template --max-moves 2 --max-repairs 1 --runtime-limit 120 --out /tmp/focus-pairs.json
+PYTHONHASHSEED=1 python -m evidence.30.capture_once.compare --pairs 7
+```
+
+For a longer diagnostic, increase the worker limit and retain the original failed attempt. The 900-second objective stays fixed. Replace `--template` with `--released-jobs 135000` for a full-size paired study and set work bounds, search budget and outer timeout appropriate to the host. A deadline-selected schedule, mismatched decision or incomplete run disqualifies the comparison. Each study requires at least 13 fresh acquisitions and both scheduling purposes.
+
+To measure consecutive shifts with a new private simulation database, run
+
+```sh
+python -m focus.sim.runner --db /tmp/focus-floor.sqlite --released-jobs 135000 --days 2 --planning auto --seed 3
+```
+
+The simulator verifies the initial workload, then admits changes. The fleet seed stays fixed while the floor seed controls events. Compare `daily_completed_jobs` to the rough 2,000-per-day reference only if the business count means completed jobs after required QA. A rejected executable plan leaves the day unknown. Forecast-only runs omit throughput. Keep arrivals, rework, reopens and upstream changes separate. The reduced six-shift integration test exercises this path. A complete 135,000-job multi-shift study remains open.
+
+To test the SQL pipeline on a dedicated disposable instance, follow the [isolated SQL setup](../dated/README.md#reproduce) and use `--suite pipeline --workload released-135000 --sizes 50`. The installer checks the complete inventory and binds its profile to all three sample scopes. The new SQL path was tested with a substitute for database persistence. It still requires an actual disposable SQL run.
+
+## Kiro handoff
+
+Use the [source contract](../../../../docs/reference/09_DATA_SOURCES.md) and [Oracle review](../../../../starter-kit/kiro/04-oracle-technical-review.md) inside the approved work environment. Kiro and its MCP connections can inspect the available Oracle and Teradata fields there. Preserve source keys, timestamp semantics, deletions, reopens and an agreed cutoff across feeds. Confirm the actual proportions of rework, future station loads, changed jobs and available qualifications. Reconcile every feed against an independent census before timing the complete workflow. Keep credentials, internal mappings, queries and enterprise results in company storage. The solver continues to consume admitted snapshots without calling an MCP service.

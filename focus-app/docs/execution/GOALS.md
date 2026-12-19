@@ -8,6 +8,10 @@ Run one coordinated planning cycle starting 20 minutes before each shift. Make t
 
 For the 50-aircraft test, include the dynamic set of aircraft with open work. Account for every relevant job through delivery, including jobs that cannot start. Publish only after independent reconstruction of checks G00–G32 with zero violations and zero required checks skipped. Record blockers and unknown completion dates so a partial result cannot look like a complete low-cost plan. [Acceptance cases](../../../docs/reference/13_ACCEPTANCE_CATALOG.md) define further gates.
 
+## Released workload for engineering trials · December 19, 2026
+
+Use [135,000 released jobs across 50 aircraft](../../evidence/30/released_fleet/README.md) for the primary test. Check 120,000 and 150,000 as the normal range and 200,000 as a stress case. Include baseline and written rework together. Compare daily completions to roughly 2,000 only after confirming the measure and production day boundary. Keep the historical 375,000 lifetime stress case separate. Production scope remains the full applicable census at each cut.
+
 ## Scheduling assumptions
 
 | Topic | Working rule and test implications |

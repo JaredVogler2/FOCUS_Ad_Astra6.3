@@ -1,10 +1,12 @@
 # Fleet scale and performance engineering
 
-**In progress · Synthetic data only · December 14, 2026**
+**In progress · Synthetic data only · December 19, 2026**
 
 Read the [scale report](../../docs/execution/SCALE_REPORT.md) for the gap to 900 seconds and the [CS722 risk view](https://focus-ad-astra.vercel.app/#risk) for workload and forecast coverage.
 
 ## Latest checks
+
+[Released workloads and paired timing](released_fleet/README.md) cover four 50-aircraft cuts, the 135,000-job file run, and two independent series comparing repeated scheduler passes. Retain the current scheduler. The new file-capture and scheduling experiments operate only on synthetic inputs.
 
 * [The signed-in lead and manager screens](board_time/README.md) showed **44 crew assignments in 1.424 s** and **50 aircraft in 3.241 s** from navigation. From the data cut, those screens were verified at 296.420 s and 453.339 s. This synthetic cycle covered 11,588 released jobs, including 1,646 dated shortages. The full-density deadline remains open.
 

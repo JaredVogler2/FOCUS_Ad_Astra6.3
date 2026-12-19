@@ -2,6 +2,8 @@
 
 FOCUS is being built to plan all open aircraft work across shared resources before each shift and compare actual work with the accepted plan. [Progress](docs/execution/PROGRESS.md) and the [stage register](docs/execution/STATUS.json) distinguish tested features from planned ones.
 
+**[Benchmark the released fleet](evidence/30/released_fleet/README.md)** across 50 synthetic aircraft. Start at 135,000 released jobs including rework. Compare 120,000, 150,000 and 200,000 using the same admission and validation rules. The experimental scheduler remains off by default.
+
 [Open the 50-aircraft forecast](https://focus-ad-astra.vercel.app/#fleet) · [Review technical results](#technical-optimization-and-performance) · [View the full evidence](evidence/30/dated/README.md#full-density)
 
 **All 214,697 released jobs received a conditional placement** when each shortage had a synthetic eTRAC date. The executable plan kept 144,554 holds. Both independent final checks passed. The full-volume file trial took 86 minutes 40 seconds including setup. Three SQL trials on that cut and [another with 204,675 jobs at CS722](evidence/30/board_next/README.md#full-cs722-deadline) missed the 15-minute target in input preparation. The latter also filled the shared disk. The dashboard uses synthetic summaries, with no live workplace data.

@@ -2,6 +2,8 @@
 
 FOCUS plans aircraft final assembly across a shared workforce. It assigns qualified crews, shows which jobs are blocked and why, and estimates how delays affect delivery cost. After the shift, teams can compare verified work with the plan crews received.
 
+**[Benchmark the released fleet](focus-app/evidence/30/released_fleet/README.md)** across 50 synthetic aircraft. Start at 135,000 released jobs including rework. Compare 120,000, 150,000 and 200,000 using the same admission and validation rules. The experimental scheduler remains off by default.
+
 [Try the application](#try-it-on-synthetic-data) · [Explore the dashboard](#explore-the-dashboard) · [Technical optimization and performance](#technical-optimization-and-performance) · [Development status](focus-app/docs/execution/PROGRESS.md)
 
 **December 14, 2026 · Synthetic data only.** FOCUS forecast **all 214,697 released jobs across 50 aircraft** when every material shortage had an expected delivery date. Both the executable plan and the through-delivery forecast passed independent validation with zero violations and zero required checks skipped. The forecast assigned 2,852 named people and projected 33 late aircraft with $12,533,252.70 in conditional cost.

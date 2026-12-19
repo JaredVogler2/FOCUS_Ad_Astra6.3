@@ -6,6 +6,14 @@ specification inconsistencies in [`SPEC_CONFLICTS.md`](SPEC_CONFLICTS.md); the r
 2026-12-04 in [`BRIEF_RECONCILIATION.md`](BRIEF_RECONCILIATION.md); the answer to the owner's economics addendum of the
 same day in [`BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md`](BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md).
 
+## Released fleet and deterministic timing · December 19, 2026
+
+[Four synthetic profiles](../../evidence/30/released_fleet/README.md) now exercise 50 aircraft with 120,000, 135,000, 150,000 or 200,000 released jobs across the file benchmark, floor simulator and disposable SQL benchmark. The simulator tracks completed jobs by production day and reconciles the full initial cut. The reduced six-shift trial allowed new work on the second day. Reconcile actual completion semantics and the assumed rework distribution internally with Kiro before calibration.
+
+The 135,000-job file cut reached independent executable validation with full inventory, no violations and no required skips. Forecasting started after 821.530 seconds and exceeded the 900-second worker limit. Two template comparisons preserved scheduling decisions and exact economics. Neither cleared the speed test in both purposes. Keep the existing scheduler. Reusing static scheduler facts and preparing compressed input during hashing remain isolated fixture experiments. The dashboard and MCP handler now checks explicit teams and team-level rollup nodes before looking up a repository.
+
+Stage 30 stays in progress. Engineering owns storage and replay profiling, full-size repeat trials, SQL persistence, multi-shift recovery and both authenticated display clocks. Source owners must verify real field mappings and consistent cuts internally. No live feeds or scheduling policies changed.
+
 ## Dedicated development repository · December 13, 2026
 
 Continue in [FOCUS Ad Astra 6.3](https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3) on `main`. The [working goals](GOALS.md), [report index](../reports/README.md) and [repository guide](../../../README.md) summarize the checkpoint. The original specification and application retain their relative paths. This remains an active build.
