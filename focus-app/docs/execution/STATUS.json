@@ -7968,7 +7968,14 @@
         "evidence/30/released_fleet/diagnostic.json",
         "evidence/30/released_fleet/input_profile.json",
         "evidence/30/released_fleet/profile_input.py",
-        "evidence/30/released_fleet/test_results.py"
+        "evidence/30/released_fleet/test_results.py",
+        "../starter-kit/README.md",
+        "../starter-kit/START.md",
+        "../starter-kit/FOCUS-starter-kit.zip",
+        "../starter-kit/guides/FOCUS-Kiro-Codex.md",
+        "../starter-kit/guides/FOCUS-Kiro-Codex.pdf",
+        "../starter-kit/guides/FOCUS-Kiro-GovCloud.md",
+        "../starter-kit/guides/FOCUS-Kiro-GovCloud.pdf"
       ],
       "interfaces": [
         "python -m focus.cli benchmark --suite template|production|pipeline",
@@ -9527,6 +9534,13 @@
           "expected": "Link the released fleet evidence and the next action for each tool from the repository home page.",
           "observed": "Verified the report and its Kiro section at 351c542, plus the Codex and Kiro prompts on main. Internal discovery and replay remain pending.",
           "evidence": "../README.md",
+          "pass": true
+        },
+        {
+          "case": "KIRO-FIELD-GUIDES",
+          "expected": "Make the GovCloud and general guides available in PDF and Markdown alongside the starter prompts.",
+          "observed": "Both guide pairs verified. The ZIP contains all 40 starter documents. No live configuration tested.",
+          "evidence": "../starter-kit/README.md",
           "pass": true
         }
       ],

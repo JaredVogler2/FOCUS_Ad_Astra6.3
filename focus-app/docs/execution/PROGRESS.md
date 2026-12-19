@@ -8,6 +8,8 @@ same day in [`BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md`](BRIEF_ADDENDUM_2026-12-04
 
 ## Released fleet and deterministic timing · December 19, 2026
 
+The [GovCloud guide](../../../starter-kit/guides/FOCUS-Kiro-GovCloud.md) and [general guide](../../../starter-kit/guides/FOCUS-Kiro-Codex.md) include Crew dashboard reviews, IDE specifications, CLI checks and a synthetic Codex experiment. The [starter kit](../../../starter-kit/README.md) includes both PDFs and the complete prompt series. Internal configuration, database mappings and replay remain unverified.
+
 The [Codex and Kiro handoff](../../../README.md#codex-and-kiro-handoff) links the measured results and the next prompt for each tool. Codex can continue synthetic performance work while Kiro IDE verifies the internal mappings. Kiro CLI replay depends on that review. Kiro Crew can test synthetic cases independently. No live database was accessed for this handoff.
 
 [Four synthetic profiles](../../evidence/30/released_fleet/README.md) now exercise 50 aircraft with 120,000, 135,000, 150,000 or 200,000 released jobs across the file benchmark, floor simulator and disposable SQL benchmark. The simulator tracks completed jobs by production day and reconciles the full initial cut. The reduced six-shift trial allowed new work on the second day. Reconcile actual completion semantics and the assumed rework distribution internally with Kiro before calibration.
