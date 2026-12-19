@@ -2,6 +2,8 @@
 
 **Goal** — Reduce the time from the first data pull to correct schedules on both signed-in screens by a factor of ten. This is the implementation companion to the [performance review](../README.md), anchored at [112b858](https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3/tree/112b858a0344defe1a89559da8ed9351934d5a32). These are future engineering instructions. Opening this folder starts no work and adds no calls to the scheduling cycle. All speed targets are unproven.
 
+For a method that deliberately changes scheduling decisions, use [algorithm discovery](../../codex/02-algorithm-discovery.md) and its [deterministic replay gate](../../codex/03-deterministic-replay.md). This performance series keeps the same decisions to isolate speed gains.
+
 ## Start one implementation session
 
 Paste the following from the repository root into Codex or Kiro when ready to implement.
