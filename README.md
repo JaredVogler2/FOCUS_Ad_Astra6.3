@@ -6,6 +6,10 @@ FOCUS plans aircraft final assembly across a shared workforce. It assigns qualif
 
 ## Codex and Kiro handoff
 
+**Using Kiro Crew in GovCloud?** Start with the [GovCloud setup and copyable prompts](starter-kit/guides/FOCUS-Kiro-GovCloud.md) or the [four-page PDF](starter-kit/guides/FOCUS-Kiro-GovCloud.pdf). The first exercise reviews dashboard speed and usability on synthetic data without database access.
+
+[General Kiro and Codex guide](starter-kit/guides/FOCUS-Kiro-Codex.md) · [General PDF](starter-kit/guides/FOCUS-Kiro-Codex.pdf) · [Download the complete starter kit](https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3/raw/refs/heads/main/starter-kit/FOCUS-starter-kit.zip)
+
 [Full technical results and run commands][study] · [Kiro handoff][handoff] · [All Codex and Kiro prompts](starter-kit/README.md) · [Draft PR #1](https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3/pull/1)
 
 **December 19, 2026 · Stage 30 in progress.** Codex tested 135,000 released jobs across 50 synthetic aircraft on `codex/focus-fleet-benchmarks`. The default run timed out during forecasting at 15 minutes. A separate run with additional search moves and repairs disabled finished in **22 min 14 s**, excluding publication and display. Both plans in that run passed independent validation. The executable plan scheduled 42,963 jobs and kept 92,037 blocked. The conditional forecast placed all 135,000. The current scheduler remains in use.

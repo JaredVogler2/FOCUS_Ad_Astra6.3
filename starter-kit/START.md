@@ -3,13 +3,13 @@
 **Decision to make**  
 Which feasible assignments should crews receive next shift to minimize modeled late-delivery cost across all open aircraft, subject to protected commitments?
 
-This is a proposed workflow for [FOCUS at 10d5a3c](https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3/tree/10d5a3c2222b79ef8f07343285cfa516b4bb271b). Verify the revision used for each experiment. These are prompts and a review template. No work database has been queried and no benchmark rerun.
+For setup and a first Crew assignment, choose the [GovCloud guide](guides/FOCUS-Kiro-GovCloud.md) or [general Kiro and Codex guide](guides/FOCUS-Kiro-Codex.md). See the [latest handoff](https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3#codex-and-kiro-handoff) for benchmark evidence and branch status. Record the revision used for each experiment.
 
 ## Start two independent tasks
 
-1. In the company-approved project, give Kiro IDE the contents of [the discovery brief](kiro/01-discovery.md). Use a Requirements-First feature spec with Opus 5.5, then Analyze Requirements. Have operations and finance review the disputed assumptions. Use [the CLI brief](kiro/02-replay.md) with Sol 5.6 for implementation. Bring Opus back in a fresh session for review. Keep internal mappings, private tests and results inside the company.
+1. In the company-approved project, give Kiro IDE the contents of [the discovery brief](kiro/01-discovery.md). Use a Requirements-First feature spec with an approved model, then Analyze Requirements. Have operations and finance review the disputed assumptions. Use [the CLI brief](kiro/02-replay.md) for implementation. Use a fresh session for review. Keep internal mappings, private tests and results inside the company.
 2. In a separate synthetic checkout, give Codex [the goal](codex/01-economic-goal.md). For example, if the file is available at that relative path, enter `/goal Execute codex/01-economic-goal.md against the current FOCUS checkout. Stop after one benchmarked proposal and evidence for review.` Use Astra 6.3 Ultra for independent benchmark, search and verification work. Use Max to work through a single difficult algorithm if needed.
-3. Let Kiro Crew work from [the isolated test spec](kiro/03-crew-tests.md) in a clean synthetic workspace with no database tools, secrets or sensitive context. Use Projects → From Spec. Inspect the generated steps and run the tests independently. Give one person or session sole ownership of shared stage records and integration.
+3. Let Kiro Crew work from [the isolated test spec](kiro/03-crew-tests.md) in a clean synthetic workspace with no database tools, secrets or sensitive context. Review the proposed cases in chat before running tests in an isolated test checkout. Give one person or session sole ownership of shared stage records and integration.
 4. Bring a reviewed core revision into the approved internal build if company policy permits it. Pin it, run existing tests, then evaluate it on held-out shifts with [the scorecard](REVIEW.md). Keep the incumbent available. No agent should dispatch work. Start with read-only shadow recommendations.
 
 ## Keep both environments in sync
