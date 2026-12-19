@@ -11,6 +11,7 @@ Run the synthetic optimizer experiment and internal data discovery in parallel. 
 | Tool | Brief |
 | --- | --- |
 | Kiro IDE | [Assess whether one past shift can be reconstructed](kiro/01-discovery.md) |
+| Kiro IDE | [Review read-only Oracle sources and design the extraction benchmark](kiro/04-oracle-technical-review.md) |
 | Kiro CLI | [Replay that shift offline](kiro/02-replay.md) |
 | Kiro Crew | [Test constraints with synthetic cases](kiro/03-crew-tests.md) |
 | Codex | [Compare schedules on fleet-wide late-delivery cost](codex/01-economic-goal.md) |
