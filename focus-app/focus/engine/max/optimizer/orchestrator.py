@@ -23,7 +23,7 @@ from focus.economics.model_rates import ESTIMATE
 from focus.economics.registry import EconomicsRegistry
 from focus.economics.repository import build_economics
 from focus.economics.types import Completion, CostSummary, LineCost, ObjectiveKey, WeightRecord
-from focus.engine.max.optimizer import neighborhoods, planning, solver
+from focus.engine.max.optimizer import decode_trial, neighborhoods, planning, solver
 from focus.engine.max.optimizer import repair as delay_repair
 from focus.engine.max.optimizer.comparator import (
     better,
@@ -322,6 +322,7 @@ class MaxOptimizer:
             defended=self.defended,
             committed=self.committed,
             hints=self.hints,
+            _reuse=decode_trial._for_optimizer(self),
         ).run()
 
     def evaluate(self, decode):

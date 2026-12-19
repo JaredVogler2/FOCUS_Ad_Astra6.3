@@ -10,6 +10,7 @@ from focus.contracts.planning import CommitmentResult
 from focus.contracts.services import Segments
 from focus.data.graph import SIDES, Side, edge_floors
 from focus.engine.ledger import DutyLedger
+from focus.engine.max.optimizer import decode_trial
 from focus.engine.max.optimizer.slots import Bounds, SlotSearch
 from focus.engine.model import EngineContext
 from focus.ids import digest_id
@@ -74,7 +75,9 @@ class Decoder:
         committed=None,
         hints=None,
         exhaustive=False,
+        _reuse=None,
     ):
+        self._reuse = _reuse
         self.ctx = ctx
         self.priority = priority
         self.defended = defended or {}
@@ -210,6 +213,35 @@ class Decoder:
             return lead, (rank, self.priority(ident)), ident
         return lead, self.priority(ident), ident
 
+    def _seed(self, causes, remaining, blocked_by, ready):
+        ctx, result = self.ctx, self.result
+        for job, nodes in ctx.job_phases.items():
+            if ctx.placeability(job).satisfied:
+                for p in nodes:
+                    result.satisfied[p.id] = ctx.anchor_minute(job)
+        for ident in sorted(ctx.releases):
+            minute, conditional, reason = ctx.release_floor(ident)
+            if minute is None:
+                causes[ident] = reason
+            else:
+                result.milestones[ident] = minute
+                self.part_floor[ident] = minute
+                if conditional:
+                    self.conditional[ident] = reason.partition(":")[0]
+
+        # Every edge, including a second type between the same pair, owns
+        # one readiness token. Never drop a cyclic edge to empty the heap.
+        for p in ctx.open_phases:
+            count = 0
+            for edge in self._incoming(p.id):
+                if edge.pred in causes:
+                    blocked_by.setdefault(p.id, edge.pred)
+                elif edge.pred not in result.satisfied and edge.pred not in result.milestones:
+                    count += 1
+            remaining[p.id] = count
+            if not count:
+                ready(p.id)
+
     def run(self) -> DecodeResult:
         ctx = self.ctx
         if ctx.policy.str("optimizer.horizon") != "CALENDAR_BOUNDS":
@@ -228,26 +260,8 @@ class Decoder:
         self.pending = {}
         self.conditional = {}
         self.part_floor = {}
-        causes = {}
-        for job, nodes in ctx.job_phases.items():
-            if ctx.placeability(job).satisfied:
-                for p in nodes:
-                    result.satisfied[p.id] = ctx.anchor_minute(job)
         if ctx.releases:
             result.paths_used.add("part_releases")
-        for ident in sorted(ctx.releases):
-            minute, conditional, reason = ctx.release_floor(ident)
-            if minute is None:
-                causes[ident] = reason
-            else:
-                result.milestones[ident] = minute
-                self.part_floor[ident] = minute
-                if conditional:
-                    self.conditional[ident] = reason.partition(":")[0]
-
-        # Every edge, including a second type between the same pair, owns
-        # one readiness token. Never drop a cyclic edge to empty the heap.
-        remaining, blocked_by = {}, {}
         heap = []
 
         def ready(ident):
@@ -255,16 +269,19 @@ class Decoder:
                 ctx.update_ready((ident,), ())
             heappush(heap, self._key(ident))
 
-        for p in ctx.open_phases:
-            count = 0
-            for edge in self._incoming(p.id):
-                if edge.pred in causes:
-                    blocked_by.setdefault(p.id, edge.pred)
-                elif edge.pred not in result.satisfied and edge.pred not in result.milestones:
-                    count += 1
-            remaining[p.id] = count
-            if not count:
-                ready(p.id)
+        cache = self._reuse
+        if cache is not None:
+            cache.bind(self.search)
+        if cache is not None and cache.frontier is not None:
+            causes, remaining, blocked_by = cache.frontier.restore(self)
+            # Rebuild both priority and scarce-crew demand from the current pass.
+            for ident in cache.frontier.roots:
+                ready(ident)
+        else:
+            causes, remaining, blocked_by = {}, {}, {}
+            self._seed(causes, remaining, blocked_by, ready)
+            if cache is not None:
+                cache.frontier = decode_trial._Frontier.capture(self, causes, remaining, blocked_by)
 
         while heap:
             _, _, ident = heappop(heap)
@@ -393,7 +410,10 @@ class Decoder:
             ), ""
         if not p.role_demands or not p.role_demands[0].team or not p.elapsed_minutes:
             return None, "ROLE_DEMAND_MISSING"
-        assignment_id = digest_id("ASG", (self.ctx.snapshot.id, p.id, 1))
+        if self._reuse is None:
+            assignment_id = digest_id("ASG", (self.ctx.snapshot.id, p.id, 1))
+        else:
+            assignment_id = self._reuse.assignment_id(p.id)
         task = self.defended.get(p.id)
         if task is not None:
             booking, reason, outcome = self._defend(p, task, bounds, assignment_id)

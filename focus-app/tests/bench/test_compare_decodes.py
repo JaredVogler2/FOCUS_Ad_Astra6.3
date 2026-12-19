@@ -1,0 +1,85 @@
+"""Offline timing evidence must fail closed on changed decisions and aborted runs."""
+
+import pytest
+
+from focus.codec import canonical_bytes
+from focus.data.scale_fixture import SEED
+from focus.engine.benchmark import _schedule
+from focus.simulation.benchmark_receipts import PURPOSES
+from tests.unit.test_engine_context import snapshot
+from tools import compare_decodes as driver
+
+__all__ = ["snapshot"]
+
+
+def _sample(request, seed, limit):
+    trial = request["reuse"]
+    return {
+        "evidence": {"decision_digest": "one", "snapshot_sha": "cut"},
+        "elapsed_ns": dict.fromkeys(PURPOSES, 75 if trial else 100),
+        "reuse": {"reuses": 2} if trial else None,
+    }
+
+
+def test_replay_order_different_hash_seeds_and_even_pair_medians(monkeypatch):
+    monkeypatch.setattr(driver, "provenance", dict)
+    monkeypatch.setattr(driver, "_isolated", _sample)
+    report = driver.compare({}, 6, 120)
+    assert canonical_bytes(report) and report["complete"]
+    assert report["recommendation"] == "RETAIN_INCUMBENT"
+    samples = report["samples"]
+    assert [s["hash_seed"] for s in samples[:3]] == [1, 2136, 17]
+    assert [s["requested_reuse"] for s in samples[3:]] == [False, True, True, False] * 3
+    for stats in report["statistics"].values():
+        assert stats["faster_beyond_noise"] and stats["pairs_won"] == 6
+
+
+@pytest.mark.parametrize("error", ["BENCHMARK_TIMEOUT", "REPLAY_MISMATCH", "TRIAL_ARM_MISMATCH"])
+def test_failed_pair_preserves_attempt_and_withholds_statistics(monkeypatch, error):
+    def broken(request, seed, limit):
+        sample = _sample(request, seed, limit)
+        if request["reuse"]:
+            if error == "BENCHMARK_TIMEOUT":
+                raise ValueError(error)
+            if error == "REPLAY_MISMATCH":
+                sample["evidence"]["decision_digest"] = "different"
+            else:
+                sample["reuse"] = None
+        return sample
+
+    monkeypatch.setattr(driver, "provenance", dict)
+    monkeypatch.setattr(driver, "_isolated", broken)
+    report = driver.compare({}, 5, 120)
+    assert len(report["samples"]) == 5 and report["samples"][-1]["failure"] == error
+    assert not report["complete"] and "statistics" not in report
+
+
+def test_noise_and_pair_majority_both_required():
+    def stats(control, trial):
+        samples = [{"elapsed_ns": {"p": ns}, "pair": 0, "reuse": None} for ns in (100, 102, 98)]
+        for pair, (a, b) in enumerate(zip(control, trial, strict=True), 1):
+            samples += [
+                {"elapsed_ns": {"p": a}, "pair": pair, "reuse": None},
+                {"elapsed_ns": {"p": b}, "pair": pair, "reuse": {}},
+            ]
+        return driver._stats(samples, "p")["faster_beyond_noise"]
+
+    assert not stats([100] * 5, [96] * 5)
+    assert not stats([70, 70, 100, 100, 100], [75, 75, 80, 80, 110])
+    assert stats([100] * 5, [95, 95, 95, 100, 101])
+
+
+def test_trace_is_recomputed_from_candidate(snapshot, monkeypatch):
+    from focus.engine import projections
+
+    def run():
+        return _schedule(
+            snapshot, "FORECAST", False, 0, SEED, template=False, max_repairs=0, audit_trace=True
+        )
+
+    plan = run()
+    assert plan["elapsed_ns"] // 1_000_000 == plan["elapsed_ms"]
+    assert plan["valid"] and len(plan["trace_sha"]) == 64
+    monkeypatch.setattr(projections, "decision_digest", lambda _: "incorrect")
+    with pytest.raises(ValueError, match="BENCHMARK_DECISION_MISMATCH"):
+        run()
