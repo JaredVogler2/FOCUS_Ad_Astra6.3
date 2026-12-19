@@ -2,9 +2,28 @@
 
 FOCUS plans aircraft final assembly across a shared workforce. It assigns qualified crews, shows which jobs are blocked and why, and estimates how delays affect delivery cost. After the shift, teams can compare verified work with the plan crews received.
 
-**[Benchmark the released fleet](focus-app/evidence/30/released_fleet/README.md)** across 50 synthetic aircraft. Start at 135,000 released jobs including rework. Compare 120,000, 150,000 and 200,000 using the same admission and validation rules. The experimental scheduler remains off by default.
-
 [Try the application](#try-it-on-synthetic-data) · [Explore the dashboard](#explore-the-dashboard) · [Technical optimization and performance](#technical-optimization-and-performance) · [Development status](focus-app/docs/execution/PROGRESS.md)
+
+## Codex and Kiro handoff
+
+[Full technical results and run commands][study] · [Kiro handoff][handoff] · [All Codex and Kiro prompts](starter-kit/README.md) · [Draft PR #1](https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3/pull/1)
+
+**December 19, 2026 · Stage 30 in progress.** Codex tested 135,000 released jobs across 50 synthetic aircraft on `codex/focus-fleet-benchmarks`. The default run timed out during forecasting at 15 minutes. A separate run with additional search moves and repairs disabled finished in **22 min 14 s**, excluding publication and display. Both plans in that run passed independent validation. The executable plan scheduled 42,963 jobs and kept 92,037 blocked. The conditional forecast placed all 135,000. The current scheduler remains in use.
+
+| Workstream | Status | Next action |
+| --- | --- | --- |
+| Codex | No tested replacement met the speed requirement. | Reduce [input verification and forecast time][timing]. Test [candidate algorithms](starter-kit/codex/02-algorithm-discovery.md) on the full workload. Require [faster, deterministic results](starter-kit/codex/03-deterministic-replay.md) with every constraint satisfied and no higher late-delivery cost. |
+| Kiro IDE | Internal mapping pending. | Start with [shift discovery](starter-kit/kiro/01-discovery.md) and the [Oracle review](starter-kit/kiro/04-oracle-technical-review.md). Use approved read-only MCP connections to map Oracle and Teradata fields to the [source contracts](docs/reference/09_DATA_SOURCES.md). Check whether the daily count of about 2,000 jobs measures completions after required QA. |
+| Kiro CLI | Follows review of the mappings. | [Replay one completed shift offline](starter-kit/kiro/02-replay.md). Reconcile the full job inventory at cutoff and measure extraction through validation. |
+| Kiro Crew | Can run in parallel. | [Test constraints and penalty calculations](starter-kit/kiro/03-crew-tests.md) with synthetic cases and database access disabled. |
+
+Keep real mappings, data, credentials and replay results in approved company storage.
+
+[study]: https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3/blob/351c5420c6a1414498b4117fc3818cef4974035a/focus-app/evidence/30/released_fleet/README.md
+[handoff]: https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3/blob/351c5420c6a1414498b4117fc3818cef4974035a/focus-app/evidence/30/released_fleet/README.md#kiro-handoff
+[timing]: https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3/blob/351c5420c6a1414498b4117fc3818cef4974035a/focus-app/evidence/30/released_fleet/README.md#input-performance
+
+## Earlier benchmarks and demonstrations
 
 **December 14, 2026 · Synthetic data only.** FOCUS forecast **all 214,697 released jobs across 50 aircraft** when every material shortage had an expected delivery date. Both the executable plan and the through-delivery forecast passed independent validation with zero violations and zero required checks skipped. The forecast assigned 2,852 named people and projected 33 late aircraft with $12,533,252.70 in conditional cost.
 
@@ -410,6 +429,7 @@ See the [application guide](focus-app/README.md) for Windows instructions, the d
 
 | Need | Start here |
 | --- | --- |
+| Who does what next | [Codex and Kiro handoff](#codex-and-kiro-handoff), [performance implementation prompts](starter-kit/performance-10x/implementation/README.md) |
 | What the owner asked for | [Dated instructions](focus-app/docs/execution/OWNER_REQUIREMENTS.md), [decisions](focus-app/docs/execution/DECISIONS.md), [specification review](focus-app/docs/execution/SPEC_CONFLICTS.md) |
 | Schedule rules and priorities | [Constraints](docs/reference/06_SCHEDULING_CONSTRAINTS.md), [eligibility](docs/reference/07_CERTIFICATION_AND_ELIGIBILITY.md), [late-cost objective](docs/reference/05_ECONOMIC_OBJECTIVE.md), [rate fallback](focus-app/evidence/14/d36/REPORT.md) |
 | Source data and storage | [GitLab and Python](focus-app/docs/execution/GITLAB_DATA_PIPELINE.md), [queries](focus-app/queries/), [application schema](focus-app/schema/), [SQL guide](focus-app/docs/sql/INDEX.md) |

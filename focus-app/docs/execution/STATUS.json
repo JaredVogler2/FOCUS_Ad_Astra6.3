@@ -9521,6 +9521,13 @@
           "observed": "Three passed on rerun. The broad invocation had 5,572 passes, 169 skips, two failures and one error.",
           "evidence": "evidence/30/released_fleet/README.md",
           "pass": true
+        },
+        {
+          "case": "RELEASED-README-HANDOFF",
+          "expected": "Link the released fleet evidence and the next action for each tool from the repository home page.",
+          "observed": "Verified the report and its Kiro section at 351c542, plus the Codex and Kiro prompts on main. Internal discovery and replay remain pending.",
+          "evidence": "../README.md",
+          "pass": true
         }
       ],
       "commands": [

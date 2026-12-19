@@ -8,6 +8,8 @@ same day in [`BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md`](BRIEF_ADDENDUM_2026-12-04
 
 ## Released fleet and deterministic timing · December 19, 2026
 
+The [Codex and Kiro handoff](../../../README.md#codex-and-kiro-handoff) links the measured results and the next prompt for each tool. Codex can continue synthetic performance work while Kiro IDE verifies the internal mappings. Kiro CLI replay depends on that review. Kiro Crew can test synthetic cases independently. No live database was accessed for this handoff.
+
 [Four synthetic profiles](../../evidence/30/released_fleet/README.md) now exercise 50 aircraft with 120,000, 135,000, 150,000 or 200,000 released jobs across the file benchmark, floor simulator and disposable SQL benchmark. The simulator tracks completed jobs by production day and reconciles the full initial cut. The reduced six-shift trial allowed new work on the second day. Reconcile actual completion semantics and the assumed rework distribution internally with Kiro before calibration.
 
 The 135,000-job file cut reached independent executable validation with full inventory, no violations and no required skips. Forecasting started after 821.530 seconds and exceeded the 900-second worker limit. A separate diagnostic with zero additional moves and repairs finished in 1,334.182 seconds. It matched the earlier executable decisions, scheduled 42,963 jobs and kept 92,037 blocked. All 135,000 were placed conditionally. Thirty late forecast finishes cost a synthetic $11,115,309.05. Executable costs remain unknown for 40 aircraft. Forecast first-pass time was 404.231 seconds. A third acquisition isolated 132.506 seconds rebuilding from source records and 88.355 seconds staging reporting pages.
