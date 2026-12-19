@@ -445,6 +445,25 @@ def _engine_signature(doc):
     )
 
 
+def released_repeatable(doc: dict) -> bool:
+    """Keep deadline diagnostics readable, but never use them as released-fleet controls."""
+    if doc["suite"] == "released":
+        plans = doc["purposes"].values()
+    elif doc["suite"] == "pipeline" and doc["fleet"].startswith("released-"):
+        plans = (
+            sample["receipts"]["schedule_" + purpose.lower()]
+            for sample in doc["samples"]
+            for purpose in PURPOSES
+        )
+    else:
+        return True  # Preserve the historical rules for unrelated workloads.
+    return all(
+        p["search"]["repeatable"] is True
+        and p["search"]["stop_reason"] in {"MOVE_LIMIT", "NO_IMPROVING_MOVE"}
+        for p in plans
+    )
+
+
 def compare(baseline: dict, run: dict) -> dict:
     """Do not silently approve a timing run on a different class of host."""
     validate_receipt(baseline)
@@ -452,6 +471,8 @@ def compare(baseline: dict, run: dict) -> dict:
     result = {"status": "ok", "synthetic": True, "differences": []}
     if any(baseline[k] != run[k] for k in ("suite", "fleet", "seed", "config", "fleet_counts")):
         return {**result, "status": "invalid", "code": "CONFIG_MISMATCH"}
+    if not released_repeatable(baseline) or not released_repeatable(run):
+        return {**result, "status": "invalid", "code": "NONREPEATABLE_SEARCH"}
     if baseline["suite"] == "pipeline" and any(
         (key in baseline["samples"][0]) != (key in run["samples"][0])
         for key in ("executable_board", "binary_source", "app_reuse")
@@ -508,6 +529,8 @@ def baseline(source: Path, target: Path, reason: str) -> dict:
             raise ValueError("BENCHMARK_INVALID")
         source = candidates[0]
     doc = read_receipt(source)
+    if not released_repeatable(doc):
+        return {"status": "invalid", "code": "NONREPEATABLE_SEARCH", "synthetic": True}
     _require(_text(reason) and len(reason) <= 500)
     doc["baseline_reason"] = reason
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -556,6 +579,8 @@ def _report(doc):
         "| Elapsed milliseconds | Executable | Forecast |",
         "| --- | ---: | ---: |",
     ]
+    if not released_repeatable(doc):
+        lines.insert(2, "**Diagnostic only. Search stopped without a repeatable result.**\n")
     second = doc.get("purposes", {}).get("FORECAST", {}).get("stages_ms", {})
     for name, value in doc["stages_ms"].items():
         values = [str(v) if v is not None else "Unmeasured" for v in (value, second.get(name))]

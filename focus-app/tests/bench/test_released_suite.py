@@ -4,11 +4,17 @@ from copy import deepcopy
 
 import pytest
 
-from focus.codec import strict_loads
+from focus.codec import canonical_bytes, strict_loads
 from focus.commands import InvalidArguments
 from focus.data.scale_fixture import CUTOFF, SEED
 from focus.simulation import benchmark, release_window
-from focus.simulation.benchmark_receipts import validate_receipt
+from focus.simulation.benchmark_receipts import (
+    PURPOSES,
+    baseline,
+    compare,
+    released_repeatable,
+    validate_receipt,
+)
 from focus.simulation.released_fleet import TARGETS, expected_window
 
 
@@ -88,6 +94,46 @@ def test_relabelled_control_is_ineligible(small_measurement):
     control.update(suite="released", fleet="released_135000_50", release_window=expected_window(135000))
     with pytest.raises(ValueError, match="BENCHMARK_INVALID"):
         validate_receipt(control)
+
+
+@pytest.mark.parametrize("purpose", PURPOSES)
+def test_deadline_is_diagnostic_only(small_measurement, purpose, tmp_path, monkeypatch):
+    # Exercise ordinary receipt checks on the small fixture, isolating only its volume.
+    monkeypatch.setattr(release_window, "validate_window", lambda _: None)
+    control = deepcopy(small_measurement)
+    control.update(suite="released", fleet="released_135000_50", release_window=expected_window(135000))
+    assert compare(control, control)["status"] == "ok"
+    diagnostic = deepcopy(control)
+    plan = diagnostic["purposes"][purpose]
+    for search in (plan, plan["search"]):
+        search.update(repeatable=False, stop_reason="DEADLINE")
+    if purpose == "EXECUTABLE":
+        diagnostic["search"] = plan["search"]
+    for a, b in ((control, diagnostic), (diagnostic, control)):
+        assert compare(a, b)["code"] == "NONREPEATABLE_SEARCH"
+    source, target = tmp_path / "run.json", tmp_path / "control.json"
+    source.write_bytes(canonical_bytes(diagnostic))
+    assert baseline(source, target, "Synthetic diagnostic")["code"] == "NONREPEATABLE_SEARCH"
+    assert not target.exists()
+
+
+@pytest.mark.parametrize("index", range(3))
+@pytest.mark.parametrize("purpose", PURPOSES)
+def test_released_sql_checks_each_search(index, purpose):
+    samples = [
+        {
+            "receipts": {
+                "schedule_" + p.lower(): {"search": {"repeatable": True, "stop_reason": "MOVE_LIMIT"}}
+                for p in PURPOSES
+            }
+        }
+        for _ in range(3)
+    ]
+    doc = {"suite": "pipeline", "fleet": "released-135000_50", "samples": samples}
+    assert released_repeatable(doc)
+    search = samples[index]["receipts"]["schedule_" + purpose.lower()]["search"]
+    search.update(repeatable=False, stop_reason="DEADLINE")
+    assert not released_repeatable(doc)
 
 
 def test_timeout_records_requested_work_without_claiming_a_plan(tmp_path, monkeypatch):

@@ -83,3 +83,27 @@ def test_trace_is_recomputed_from_candidate(snapshot, monkeypatch):
     monkeypatch.setattr(projections, "decision_digest", lambda _: "incorrect")
     with pytest.raises(ValueError, match="BENCHMARK_DECISION_MISMATCH"):
         run()
+
+
+def test_trace_binds_rejected_paths_but_ignores_candidate_ids(snapshot, monkeypatch):
+    from focus.engine.max.optimizer import orchestrator
+
+    solve = orchestrator.solve
+    rejection = {"path": "boost", "violations": 1, "required_skips": 0, "candidate_id": "one"}
+
+    def rejected(*args, **kwargs):
+        result = solve(*args, **kwargs)
+        result[0].validator_rejections.append(rejection.copy())
+        return result
+
+    def trace():
+        return _schedule(
+            snapshot, "FORECAST", False, 0, SEED, template=False, max_repairs=0, audit_trace=True
+        )["trace_sha"]
+
+    monkeypatch.setattr(orchestrator, "solve", rejected)
+    original = trace()
+    rejection["candidate_id"] = "two"
+    assert trace() == original
+    rejection["path"] = "delay_repair"
+    assert trace() != original

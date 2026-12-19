@@ -83,6 +83,8 @@ def _run(request):
                 "budget_seconds",
                 "moves",
                 "accepted_moves",
+                "validated",
+                "validator_rejections",
                 "stop_reason",
                 "decision_digest",
                 "trace_sha",

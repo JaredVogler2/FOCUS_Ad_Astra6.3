@@ -37,6 +37,7 @@ from focus.simulation.benchmark_receipts import (
     fleet_counts,
     provenance,
     read_receipt,
+    released_repeatable,
     validate_receipt,
     write_receipt,
 )
@@ -609,6 +610,8 @@ def _paired(args, size, engines, reports):
             try:
                 doc = _measure(args, size)
                 if prior is not None:
+                    if not released_repeatable(prior) or not released_repeatable(doc):
+                        raise ValueError("NONREPEATABLE_SEARCH")
                     for purpose, plan in prior.get("purposes", {"EXECUTABLE": prior}).items():
                         current = doc.get("purposes", {"EXECUTABLE": doc})[purpose]
                         # Different deadline-driven move counts are not a parity trial.
@@ -618,7 +621,10 @@ def _paired(args, size, engines, reports):
                             and plan["decision_digest"] != current["decision_digest"]
                         ):
                             raise ValueError("PARITY_FAILURE")
-                reports.append(write_receipt(doc, target))
+                report = write_receipt(doc, target)
+                if not released_repeatable(doc):
+                    report["diagnostic_only"] = "NONREPEATABLE_SEARCH"
+                reports.append(report)
             except (
                 ValueError,
                 SqlError,

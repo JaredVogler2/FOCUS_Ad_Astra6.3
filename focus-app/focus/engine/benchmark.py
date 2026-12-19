@@ -154,6 +154,10 @@ def _schedule(
                         plan.objective_key,
                         plan.receipt["accepted_moves"],
                         [(s.name, s.candidates, s.accepted, s.note) for s in run.stages],
+                        [
+                            (r["path"], r["violations"], r["required_skips"])
+                            for r in run.validator_rejections
+                        ],
                     )
                 )
             ).hexdigest(),
