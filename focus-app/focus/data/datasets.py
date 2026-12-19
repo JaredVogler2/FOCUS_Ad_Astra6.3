@@ -12,6 +12,7 @@ from types import MappingProxyType
 
 from focus.clock import Clock, SystemClock
 from focus.codec import canonical_bytes, content_sha256, strict_loads
+from focus.data import capture_once
 from focus.data.discovery_store import ObservedColumn
 from focus.data.registry import (
     REGISTRY,
@@ -302,12 +303,17 @@ class FixtureDatasetReader:
                 if spec.filter_scope and row.get("ScopeKey", row.get("SCOPE_KEY")) != self.scope_key:
                     continue
                 records.append((result.packer.pack(row), issues))
-            for row, issues in _fixture_order(spec, records):
-                result.add(row, issues)
+            ordered = _fixture_order(spec, records)
+            trial = capture_once.current.get()
+            if trial is None:
+                for row, issues in ordered:
+                    result.add(row, issues)
+            else:
+                prepared = trial.prepare(result, ordered)
             certified = _certified(
                 receipt, spec, cutoff, fixture=True, all_future=bool(source) and future == len(source)
             )
-            return _finish(
+            capture = _finish(
                 spec,
                 at,
                 query_sha,
@@ -317,6 +323,9 @@ class FixtureDatasetReader:
                 certified,
                 zone.counter.snapshot(),
             )
+            if trial is not None and prepared is not None:
+                trial.pending = (capture, prepared)
+            return capture
         except FileNotFoundError:
             return _failure(spec, at, "DATASET_MISSING")
         except _Invalid as exc:

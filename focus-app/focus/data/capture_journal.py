@@ -10,8 +10,10 @@ from types import MappingProxyType
 
 from focus.codec import canonical_bytes, content_sha256, encode_plain, strict_loads
 from focus.contracts.runs import SourceDataset, SourceRun
+from focus.data import capture_once
 from focus.data.datasets import REGISTRY, CaptureResult, planning_datasets
 from focus.data.discovery_store import ObservedColumn
+from focus.data.fixture_store import FixtureStore
 from focus.data.freshness import dataset_freshness, source_zone
 from focus.data.source_store import Sources, StoredDataset
 from focus.data.source_values import RowPacker, row_bytes
@@ -60,8 +62,15 @@ def persist(repo, run, capture, policy, tz):
         "error_code": capture.error_code,
         "error_detail": capture.error_detail,
     }
+    trial = capture_once.current.get()
+    prepared = None
+    if trial is not None and run.mode == "FIXTURE" and isinstance(repo.store, FixtureStore):
+        prepared = trial.take(capture)
     repo.put_dataset(
-        ds, _encode(capture), receipt=canonical_bytes(receipt), source_max_load_utc=fresh.max_clock_utc
+        ds,
+        prepared if prepared is not None else _encode(capture),
+        receipt=canonical_bytes(receipt),
+        source_max_load_utc=fresh.max_clock_utc,
     )
     return ds
 
