@@ -5,8 +5,10 @@ from dataclasses import replace
 import pytest
 
 from focus.web.app import create_app
+from focus.web.envelope import ApiError
 from focus.web.operations import REGISTRY
-from focus.web.security import DEMO_PERSONAS
+from focus.web.routes import invoke_read
+from focus.web.security import DEMO_PERSONAS, RequestContext
 from tests.integration.test_no_artifact_decode import published_web, read_params  # noqa: F401
 
 
@@ -26,8 +28,10 @@ def test_scope_before_fetch_everywhere(published_web):  # noqa: F811
         def __getattr__(self, key):
             pytest.fail(f"unauthorized read of {key}")
 
-    client = create_app(services=replace(web, repositories=NoReads())).test_client()
+    scoped = replace(web, repositories=NoReads())
+    client = create_app(services=scoped).test_client()
     persona = "lead-prod-b"
+    context = RequestContext(DEMO_PERSONAS[persona], web.settings, scoped, "scope-test")
     _login(client, persona)
     tested = []
     for op in REGISTRY:
@@ -42,6 +46,9 @@ def test_scope_before_fetch_everywhere(published_web):  # noqa: F811
             else "OUT_OF_SCOPE"
         )
         assert _error(response, 403)["code"] == code, op.name
+        if op.mcp_tool:
+            with pytest.raises(ApiError, match=code):
+                invoke_read(context, op, path | query)
         tested.append(op.name)
     assert {
         "list_jobs",
