@@ -7963,7 +7963,12 @@
         "tests/unit/test_capture_once.py",
         "tests/unit/test_decode_trial.py",
         "tests/unit/test_released_fleet.py",
-        "tools/compare_decodes.py"
+        "tools/compare_decodes.py",
+        "evidence/30/released_fleet/decode_audit.json",
+        "evidence/30/released_fleet/diagnostic.json",
+        "evidence/30/released_fleet/input_profile.json",
+        "evidence/30/released_fleet/profile_input.py",
+        "evidence/30/released_fleet/test_results.py"
       ],
       "interfaces": [
         "python -m focus.cli benchmark --suite template|production|pipeline",
@@ -9471,7 +9476,7 @@
         {
           "case": "DECODE-REPLAY",
           "expected": "Reproduce each decision, trace and objective under fixed work and different hash seeds.",
-          "observed": "Two series of 13 fresh 700-job processes each, two purposes. All comparable decisions reproduced. No violations or required skips.",
+          "observed": "Three series of 13 fresh 700-job processes each, two purposes. All decisions reproduced. The last series also checked validation counts and rejected paths.",
           "evidence": "evidence/30/released_fleet/README.md",
           "pass": true
         },
@@ -9487,6 +9492,34 @@
           "expected": "Preserve content, journal and receipt bytes including readback.",
           "observed": "Seven paired synthetic file measurements. Byte-exact results. Opt-in only.",
           "evidence": "evidence/30/capture_once/results.json",
+          "pass": true
+        },
+        {
+          "case": "RELEASED-135-DIAGNOSTIC",
+          "expected": "Complete both independent validations with no additional moves or delay repairs.",
+          "observed": "1,334.182 seconds. 42,963 scheduled, 92,037 blocked, 135,000 forecast conditionally. No violations or required skips. First passes exceeded their allowances. No publication.",
+          "evidence": "evidence/30/released_fleet/diagnostic.json",
+          "pass": true
+        },
+        {
+          "case": "RELEASED-135-COST",
+          "expected": "Recompute every conditional delay penalty exactly and preserve unknowns.",
+          "observed": "30 late, 232,380 minutes, 36,680,519,881 / 33 cents conditional. 40 executable costs unknown.",
+          "evidence": "evidence/30/released_fleet/test_results.py",
+          "pass": true
+        },
+        {
+          "case": "RELEASED-135-INPUT",
+          "expected": "Profile storage and independent reconstruction on the same released census.",
+          "observed": "408.991 seconds through acquisition and 214.292 seconds for independent replay. Includes 132.506 seconds rebuilding from sources.",
+          "evidence": "evidence/30/released_fleet/input_profile.json",
+          "pass": true
+        },
+        {
+          "case": "RELEASED-REGRESSION",
+          "expected": "Verify the three outstanding checks from the broad run after the access fix with local HTTP enabled.",
+          "observed": "Three passed on rerun. The broad invocation had 5,572 passes, 169 skips, two failures and one error.",
+          "evidence": "evidence/30/released_fleet/README.md",
           "pass": true
         }
       ],
@@ -10946,6 +10979,34 @@
         {
           "cmd": "python -m pytest -q --tb=short tests/bench/test_benchmark_display.py tests/bench/test_executable_board.py tests/unit/test_explanations.py",
           "exit": 0
+        },
+        {
+          "cmd": "python tools/benchmark.py --suite released --sizes 50 --released-jobs 135000 --max-moves 0 --max-repairs 0 --runtime-limit 3600 --out /tmp/focus-diagnostic",
+          "exit": 0
+        },
+        {
+          "cmd": "PYTHONHASHSEED=2136 python -m tools.compare_decodes --template --max-moves 2 --max-repairs 1 --runtime-limit 120 --out /tmp/focus-compare3.json",
+          "exit": 0
+        },
+        {
+          "cmd": "PYTHONHASHSEED=1 python -m evidence.30.released_fleet.profile_input",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short evidence/30/released_fleet/test_results.py",
+          "exit": 0
+        },
+        {
+          "cmd": "PYTHONHASHSEED=2136 python -m pytest -q -p no:cacheprovider tests --ignore=tests/ui --ignore=tests/sql --tb=short",
+          "exit": 1
+        },
+        {
+          "cmd": "PYTHONHASHSEED=2136 python -m pytest -q -p no:cacheprovider --tb=short tests/bench/test_benchmark_display.py::test_manager_browser_verifies_table_and_signed_binding tests/integration/test_api_scope.py::test_scope_before_fetch_everywhere tests/unit/test_explanations.py::test_bcai_adapter",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short tests/bench/test_{released_suite,pipeline_released,compare_decodes,regression_guard,receipt_schema,template_suite}.py",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -11211,7 +11272,12 @@
         "evidence/30/released_fleet/decode_initial.json",
         "evidence/30/released_fleet/decode_repeat.json",
         "evidence/30/released_fleet/primary.failure.json",
-        "evidence/30/capture_once/results.json"
+        "evidence/30/capture_once/results.json",
+        "evidence/30/released_fleet/decode_audit.json",
+        "evidence/30/released_fleet/diagnostic.json",
+        "evidence/30/released_fleet/input_profile.json",
+        "evidence/30/released_fleet/profile_input.py",
+        "evidence/30/released_fleet/test_results.py"
       ],
       "remaining_gaps": [
         "23,176 jobs at 50 aircraft reached lead and manager in under 900 seconds on independent SQL servers, including recovery. Fresh measured lead and manager navigation with 11,588 jobs took 1.424 and 3.241 s. Full CS722 acquisition alone took 1,140.253 seconds on an extended lease. Reduce source and reporting cost before full-volume publication.",
