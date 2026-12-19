@@ -1,6 +1,8 @@
 # Astra · Search for better FOCUS scheduling algorithms
 
-**Find a deterministic schedule that reduces controllable late-delivery cost across the whole fleet.** You may change the order of work, crew assignments, timing, search strategy or the entire construction algorithm. An improved schedule can differ from today's result. The same approved method, version, settings and input must reproduce its own decisions exactly. Every eligible plan must pass the complete independent constraint checks.
+**Find a deterministic scheduling method that runs faster than current FOCUS and reduces controllable late-delivery cost across the whole fleet.** You may change the order of work, crew assignments, timing, search strategy or the entire construction algorithm. An improved schedule can differ from today's result. The same approved method, version, settings and input must reproduce its own decisions exactly. Every eligible plan must pass the complete independent constraint checks.
+
+**Faster runtime is mandatory.** Apply the [paired speed test](03-deterministic-replay.md#prove-the-method-runs-faster) to every finalist. Lower penalties cannot compensate for a slower or tied method. An equal-cost speedup can be reported separately as a performance improvement. If no method qualifies, return “retain the incumbent” with evidence and the next experiment.
 
 ## 1. Establish the control
 
@@ -22,7 +24,7 @@ Search across these families and investigate promising alternatives beyond this 
 | Constraint programming, CP-SAT, mixed integer scheduling, decomposition | Which bounded subproblem is worth solving exactly before rebuilding the complete fleet plan? |
 | Reactive scheduling, incremental schedule repair, stability constraints | Can earlier material receipt or a roster change improve unprotected work while keeping every protected commitment? |
 
-For each serious candidate cite the primary paper or official documentation with a link or DOI, date, relevant result and assumptions. Separate evidence on published instances from evidence on FOCUS. Record license and dependency implications before proposing library use. Check what the current optimizer already does. Rank candidates by expected economic value, ability to represent shared constraints, determinism, testability, runtime and memory. Explain why the top option is worth testing against a simpler control.
+For each serious candidate cite the primary paper or official documentation with a link or DOI, date, relevant result and assumptions. Separate evidence on published instances from evidence on FOCUS. Record license and dependency implications before proposing library use. Check what the current optimizer already does. For each approach, identify exactly which work it avoids and the new work it adds. Screen for plausible net speed gains before ranking by economic value, constraints, determinism, testability and memory. Explain why the top option is worth testing against a simpler control.
 
 ## 3. Build an isolated challenger
 
@@ -42,4 +44,4 @@ Evaluate the actual first-shift decision using [the economic comparison brief](0
 
 ## 5. Deliver the evidence
 
-Execute [03 · Deterministic replay and challenge tests](03-deterministic-replay.md) for each finalist. Return the source survey, decision rationale, reproducible opt-in experiment, test commands, comparison table, worst losses, timing failures and keep, reject or investigate recommendation. Give a small counterexample where the method fails, or report the search for one. Make no production change or optimality claim without the corresponding evidence. A well-supported rejection is a valid result.
+Execute [03 · Deterministic replay and challenge tests](03-deterministic-replay.md) for each finalist. Return the source survey, decision rationale, reproducible opt-in experiment, test commands, paired speed verdict, economic comparison, worst losses, timing failures and keep, reject or investigate recommendation. Give a small counterexample where the method fails, or report the search for one. Make no production change or optimality claim without the corresponding evidence. A well-supported rejection is a valid result.

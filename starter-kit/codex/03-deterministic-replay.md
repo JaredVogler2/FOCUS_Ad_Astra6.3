@@ -1,4 +1,4 @@
-# Astra · Prove deterministic replay and constraint compliance
+# Astra · Prove faster runtime, deterministic replay and constraint compliance
 
 Use this gate for every [algorithm discovery](02-algorithm-discovery.md) finalist. Run as an independent reviewer in a fresh process. A different algorithm can choose different work. For one algorithm, identical decision inputs must yield identical scheduling decisions. Equal penalty totals alone are insufficient.
 
@@ -43,8 +43,25 @@ Use fixed order for every comparison. The comparator has individual commitment v
 4. Require PATH admission where applicable, independent FINAL and every mandatory check for the tested path. Accepted outputs must have zero violations and zero required skips. Test deliberate invalid candidates including conflicting inspectors, expired credentials, premature material release, a dropped costly aircraft, broken precedence and a downgraded commitment. Require correct rejection or explicit blocking. For a publication-readiness claim also require detached, stored, staged readback, authority and recovery checks. Never infer operational readiness from offline tests.
 5. Compare small exhaustively checkable cases, the [728-job challenger](../../focus-app/evidence/30/points_next/RESCUE.md), different bottlenecks and unseen seeds, multiple shifts with actual prior commitments, and full-density synthetic trials. Freeze tuning before holdouts. Include missing dates, early receipts, lost staff, inspection waits, shared tooling and rework. Test changed cuts separately from replays of an identical cut.
 
+## Prove the method runs faster
+
+**Require a strict wall-time improvement over the current configured, independently validated scheduler.** Timing is a qualification test performed after solving. Never use elapsed time to choose which algorithm or schedule wins during a shift.
+
+1. **Freeze the comparison before tuning.** Pin the incumbent revision and ordinary settings. Declare the replacement scope, held-out cases, cold starts, changed shifts with prior commitments, full-density runs, resource limits and repetition count. Test each affected purpose and mode separately. Keep the same admitted facts, horizon, resources, protections, validation, search opportunity and observer. Use fixed work bounds for each algorithm. Do not weaken the control, reduce coverage or shorten search merely to win.
+2. **Time the complete method.** Use an external monotonic wall clock from the same admitted-input boundary through the completed, independently validated schedule. Include loading, preparation, indexes, candidate generation, all solver calls, repairs, retries, fallbacks, validation and required persistence and readback. Charge candidate-specific precomputation wherever it runs. If the method builds an incumbent and then improves it, count both. Keep diagnostics for time to first feasible plan and solver CPU separate. No mocked clocks, cached outputs or isolated kernel results for speed claims.
+3. **Run matched pairs.** Use at least five complete pairs per primary case, alternating which arm runs first. Match hardware, thread limits, memory, cache conditions and workload. Run a control-versus-control check to estimate timing noise. Set the noise tolerance before evaluating finalists. Record all attempts and failures. Do not discard a timeout or treat its limit as a completed baseline.
+4. **Require a clear win.** In every primary case, the challenger must have a strictly lower median wall time, win a majority of pairs and exceed the measured noise tolerance. Compare unrounded values. A tie or slowdown fails. A missing baseline, incomplete run or difference within noise leaves speed unverified. Neither result qualifies. Never average a slower critical case away.
+5. **Check the user impact.** Compare the [lead and manager clocks](../performance-10x/implementation/01-baseline.md) under the same conditions. Reject a regression beyond measurement noise, a new deadline miss or work shifted into another stage. If the complete path cannot be measured, label the result an offline finding and withhold a replacement recommendation. The separate [10× program](../performance-10x/implementation/README.md) measures the whole application.
+
+| Case and purpose | Pairs attempted / complete | Incumbent median s | Challenger median s | Seconds saved | Speedup | Pairs won | Noise tolerance | Verdict |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Cold full solve | | | | | | | | |
+| Changed shift | | | | | | | | |
+
+Report speedup as incumbent median divided by challenger median. Attach raw paired times, exact penalty deltas, unknown sets, proof results, decision digests, worst regression and both display times.
+
 ## Decide
 
 Report paired cases with control and challenger costs, individual aircraft helped or hurt, first differing comparator level, coverage, validation results, digest agreement, runtime, memory, worst regression and failed attempts. Use fixed work for replay and matched resource envelopes for operational comparison. Measure [both pull-to-display clocks](../performance-10x/implementation/01-baseline.md) for integrated trials. Count all search overhead. A deadline miss remains a miss.
 
-Recommend only a method with demonstrated repeatability, full applicable constraint coverage and a defensible improvement. An advantage on one known fixture is insufficient. Report inconclusive results and unresolved data gaps. Distinguish modeled penalty reductions from factory savings. Keep the incumbent available and defaults unchanged pending review.
+Recommend a replacement only after a speed pass, exact replay, complete independent constraint checks and no worse comparable economic results or lost protections. If any condition fails or remains unverified, retain the incumbent. Distinguish an equal-cost speedup from a demonstrated reduction in penalties. An advantage on one known fixture is insufficient. Report inconclusive results and unresolved data gaps. Distinguish modeled penalty reductions from factory savings. Keep the incumbent available and defaults unchanged pending review.
