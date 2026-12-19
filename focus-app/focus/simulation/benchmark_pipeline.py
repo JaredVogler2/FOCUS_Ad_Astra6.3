@@ -32,6 +32,7 @@ from focus.simulation.benchmark_receipts import (
     experiment,
     provenance,
 )
+from focus.simulation.released_fleet import SQL_WORKLOADS
 from focus.simulation.scheduler_benchmark import ACQUISITION_STAGES
 from focus.validation.plan import ARTIFACT_CHECKS, REQUIRED_CHECKS
 from focus.web.api import command_budget_allowed
@@ -227,7 +228,7 @@ def run_pipeline(args, size):
         "runtime_limit_seconds_per_sample": args.runtime_limit,
     }
     result = _measure(args, size, policy)
-    if args.workload in ("staggered", "dated", "dated-demo", "dated-722", "dated-722-demo"):
+    if args.workload != "production":
         base["release_window"] = result["release_window"]
     samples = result["samples"]
     _sample_ids(samples)
@@ -746,6 +747,27 @@ def _check_app_reuse(sample):
     )
 
 
+def _check_scopes(doc, revision):
+    """Prevent relabeling a historical run or substituting another sample's fleet."""
+    size = doc["fleet_counts"]["aircraft"]
+    profile = doc["fleet"].removesuffix(f"_{size}")
+    released = profile in SQL_WORKLOADS
+    if profile.startswith("released-"):
+        _require(released and size == 50 and SQL_WORKLOADS[profile] == doc["fleet_counts"]["all_jobs"])
+    dated = profile.startswith("dated")
+    prefix = doc["samples"][0]["report"]["scope"].rsplit(":", 1)[0]
+    for sample in doc["samples"]:
+        scope = sample["report"]["scope"]
+        _require((":released-" in scope) == released and (":dated-" in scope) == dated)
+        if released or dated:
+            _require(
+                revision >= 2
+                and scope.rsplit(":", 2)[0].endswith(f":{profile}-{size}-{doc['seed']}")
+                and scope == f"{prefix}:{sample['sample']}"
+            )
+    return released or dated
+
+
 def validate_pipeline(doc):
     """Reconcile stored SQL artifacts, timer boundaries, retries and aggregate results."""
     samples = doc["samples"]
@@ -788,25 +810,11 @@ def validate_pipeline(doc):
     _require(variant["revision_sha"] == content_sha256((doc["policy"][key], overrides)))
     _require(all(doc["config"][k] == v for k, v in overrides.items()))
     _require(variant["mode"] == ("RESEARCH_OVERRIDE" if overrides else "POLICY_DEFAULTS"))
-    # Pipeline identifiers include the scope. A caller cannot turn a historical
-    # staggered run into a dated trial just by replacing the release window.
-    size = doc["fleet_counts"]["aircraft"]
     demo = doc["fleet"] in ("dated-demo_50", "dated-722-demo_50")
     cs722 = doc["fleet"] in ("dated-722_50", "dated-722-demo_50")
-    profile = "dated-demo" if demo else "dated"
-    if cs722:
-        profile = "dated-722-demo" if demo else "dated-722"
-    dated = doc["fleet"] == f"{profile}_{size}"
+    dated = _check_scopes(doc, revision)
     decisions = {}
     for sample in samples:
-        scope = sample["report"]["scope"]
-        _require((":dated-" in scope) == dated)
-        if dated:
-            _require(
-                revision >= 2
-                and scope.rsplit(":", 2)[0].endswith(f":{profile}-{size}-{doc['seed']}")
-                and scope == samples[0]["report"]["scope"].rsplit(":", 1)[0] + f":{sample['sample']}"
-            )
         # Revision 1 measured goal and unit counts. Revision 2 additionally
         # verifies the signed frozen membership and records the pacing policy.
         if revision >= 2:

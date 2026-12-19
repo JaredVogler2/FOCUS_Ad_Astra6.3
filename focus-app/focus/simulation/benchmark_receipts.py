@@ -316,7 +316,7 @@ def validate_receipt(receipt: dict) -> None:
         )
         _require(receipt["synthetic"] is True and receipt["global_optimality_proven"] is False)
         _require(
-            receipt["suite"] in {"template", "production", "staggered", "dated", "pipeline"}
+            receipt["suite"] in {"template", "production", "staggered", "dated", "released", "pipeline"}
             and _text(receipt["fleet"])
         )
         _require(_integer(receipt["seed"]) and type(receipt["dirty"]) is bool)
@@ -350,7 +350,9 @@ def validate_receipt(receipt: dict) -> None:
             and _integer(counts["open_jobs"])
             and counts["open_jobs"] <= counts["all_jobs"]
         )
-        staggered = receipt["suite"] in {"staggered", "dated"} or (
+        from focus.simulation.released_fleet import SQL_WORKLOADS
+
+        staggered = receipt["suite"] in {"staggered", "dated", "released"} or (
             receipt["suite"] == "pipeline"
             and receipt["fleet"]
             in {
@@ -359,6 +361,7 @@ def validate_receipt(receipt: dict) -> None:
                 "dated-demo_50",
                 "dated-722_50",
                 "dated-722-demo_50",
+                *(f"{name}_50" for name in SQL_WORKLOADS),
             }
         )
         if receipt["suite"] == "pipeline" and not staggered:
