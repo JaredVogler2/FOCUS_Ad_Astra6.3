@@ -8030,7 +8030,11 @@
         "evidence/30/floor_integrity/",
         "evidence/30/role_matrix",
         "tools/scoring_lab/history.py",
-        "evidence/30/floor_integrity/README.md"
+        "evidence/30/floor_integrity/README.md",
+        "evidence/30/floor_integrity",
+        "evidence/30/floor_replay",
+        "evidence/30/overload",
+        "evidence/30/ci_recovery/recheck-1580252.json"
       ],
       "interfaces": [
         "python -m focus.cli benchmark --suite template|production|pipeline",
@@ -9869,6 +9873,13 @@
           "expected": "Reconcile each team, execution, claim, protected link, release and exact price before accepting standalone results",
           "observed": "[Offline history checks](../../evidence/30/floor_integrity/README.md#reader-corrections) now reject damage before first use. The targeted 45 passed, then two of 187 failed on an outdated altered-cost assumption and removed terms masked by zero delay. After correcting both, 195 tests passed, including 95 altered histories. One additional legacy denial test and 68 policy checks passed, as did lint and imports. No change to the scheduler, operational validator, grading policy, canonical formula or Gridiron. Clean reproduction is next. Reconstructing every lost source version and authenticating arbitrary inputs remain outside this consistency check.",
           "evidence": "evidence/30/floor_integrity/README.md",
+          "pass": true
+        },
+        {
+          "case": "Stage 30 / A83, D-26 and D-27 simulation sequence and overload controls",
+          "expected": "Identical full histories under different hash seeds, zero FINAL violations or required skips, exact known line amounts and no false fleet total",
+          "observed": "The [42-shift replay](../../evidence/30/floor_replay/README.md) on clean 6d7d71b reproduced all 207,625 rows across 68 tables and the entire SQLite digest. Clean 1580252 checked all 84 FINAL records, 48,459 commitment outcomes, 1,645 execution results and 1,302 team scores. Each cut retained unknown prices. This is reduced inventory with no neighborhood or delay moves. [All 14 damaged copies](../../evidence/30/floor_integrity/README.md#clean-recheck) were rejected. 264 clean tests passed with one JUnit property warning. All four [earlier local failures](../../evidence/30/ci_recovery/README.md#local-historical-suite-and-corrected-rerun) passed in a corrected loopback rerun. The [overload design](../../evidence/30/overload/README.md) preserves common expiries after finding the ordinary smaller roster regenerated them. Lint, actionlint and 17 receipt checks passed. The 200,000 stress and production-10 Python receipts arrived with deadlines and need review.",
+          "evidence": "evidence/30/floor_replay/README.md",
           "pass": true
         }
       ],
@@ -11808,6 +11819,26 @@
         {
           "cmd": "ruff check . && python tools/check_imports.py && python -m pytest -q tests/unit/test_policy_registry.py --tb=short",
           "exit": 0
+        },
+        {
+          "cmd": "cd /workspace/measurement-proof/focus-app\nset -e\nexport PYTHONPATH=\"$PWD\" PYTHONDONTWRITEBYTECODE=1 PYTHONHASHSEED=42\ntest -z \"$(git status --porcelain)\"\nPYTHONPATH=\"$PWD\" python evidence/30/floor_integrity/probe.py /workspace/receipts/verified-floor/a.db /workspace/receipts/damage-fixed > /workspace/damage-fixed.json\npython -m pytest -q -p no:cacheprovider --tb=short tests/scoring_lab tests/integration/test_fleet_simulation.py tests/integration/test_staggered_simulation.py tests/unit/test_policy_registry.py --junitxml=/workspace/receipts/measurement-clean.xml\ntest -z \"$(git status --porcelain)\"",
+          "exit": 0
+        },
+        {
+          "cmd": "cd /workspace/floor6/focus-app;set -u; test -z \"$(git status --porcelain)\" && git rev-parse --short HEAD || exit 1\nfor seed in 1 2136; do out=/workspace/receipts/floor14-$seed; mkdir \"$out\" || exit 2\nexport PYTHONHASHSEED=$seed\ndate -u; nice -n 7 python -m focus.sim.runner --aircraft 50 --days 14 --cs722 --release-lead-days 30 --baseline-tasks 16 --rework-tasks 8 --horizon-days 70 --max-moves 0 --max-repairs 0 --seed 2601027 --db \"$out/fleet.db\" >\"$out/receipt.json\" 2>\"$out/stderr.txt\"; echo \"$seed sim $?\"\ndate -u; nice -n 7 python tools/calibrate_scores.py sim \"$out/fleet.db\" --lead 20 --out \"$out/calibration\" >\"$out/summary.log\" 2>\"$out/calibration.err\"; echo \"$seed calibrate $?\"\ndone",
+          "exit": 0
+        },
+        {
+          "cmd": "set -e; proof=$PWD/evidence/30/floor_replay/verify.py; cd /workspace/measurement-proof/focus-app;test -z \"$(git status --porcelain)\"; PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=$PWD python \"$proof\" /workspace/receipts/floor14-1 /workspace/receipts/floor14-2136 > /workspace/floor14-pair.json;test -z \"$(git status --porcelain)\"",
+          "exit": 0
+        },
+        {
+          "cmd": "cd /workspace/measurement-proof/focus-app;set -e; test -z \"$(git status --porcelain)\"; export PYTHONHASHSEED=42 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=\"$PWD\"; python -m pytest -q --tb=short -p no:cacheprovider -o junit_family=legacy tests/bench/test_benchmark_display.py::test_manager_browser_verifies_table_and_signed_binding tests/unit/test_explanations.py::test_bcai_adapter tests/integration/test_dispatch_replay.py::test_scoped_sql_rereads_digest_and_rejects_wire_change tests/unit/test_policy_registry.py::test_every_key_has_one_consumer_module_that_reads_it --junitxml=/workspace/receipts/ci-four.xml;test -z \"$(git status --porcelain)\"",
+          "exit": 0
+        },
+        {
+          "cmd": "/workspace/actionlint/actionlint ../.github/workflows/focus-app-ci.yml && python -m pytest -q -p no:cacheprovider evidence/30/floor_integrity evidence/30/floor_replay evidence/30/role_matrix evidence/30/overload",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -12102,7 +12133,8 @@
         "evidence/30/role_matrix/README.md",
         "docs/execution/SEARCH_BUDGET.md#resuming-the-serial-study",
         "evidence/30/budget_recovery/README.md",
-        "evidence/30/floor_integrity/README.md"
+        "evidence/30/floor_integrity/README.md",
+        "evidence/30/floor_replay/README.md"
       ],
       "remaining_gaps": [
         "23,176 jobs at 50 aircraft reached lead and manager in under 900 seconds on independent SQL servers, including recovery. Fresh measured lead and manager navigation with 11,588 jobs took 1.424 and 3.241 s. Full CS722 acquisition alone took 1,140.253 seconds on an extended lease. Reduce source and reporting cost before full-volume publication.",
@@ -12114,7 +12146,7 @@
         "The local master-order history is opt-in. Verify producer authority, stable keys, transactional cursors, tombstones, corrections, persistent GitLab runner storage and protected multi-feed admission before any live incremental path.",
         "Run the released-workload SQL pipeline on a disposable instance. Complete matched full-volume speed and replay trials, changed shifts, and lead and manager display measurements. Calibrate daily throughput and rework internally. Keep both trials off by default."
       ],
-      "resume": "At repository root run `git worktree add -q --detach /workspace/measurement-proof HEAD`. Then from that app run `PYTHONPATH=$PWD python evidence/30/floor_integrity/probe.py /workspace/receipts/verified-floor/a.db /workspace/receipts/damage-fixed > /workspace/damage-fixed.json`. Compare every changed ID, row count and hash to before-995cec8.json. Recheck `python -m pytest -q -p no:cacheprovider --tb=short tests/scoring_lab tests/integration/test_fleet_simulation.py tests/integration/test_staggered_simulation.py tests/unit/test_policy_registry.py --junitxml=/workspace/receipts/measurement-clean.xml`. Preserve all running jobs. Review `tail -c 260 /workspace/{activation,production,bounds,readiness,worklong,ci-fixed,localci,floor14}.log` and `gh pr checks 1`. Finish 06 with /workspace/receipts/activation/released-135000/forecast.json before 07–12. When stress and the 135,000 profile permit memory headroom, use the recorded DEC-34 command under SEARCH_BUDGET.md#resuming-the-serial-study in /workspace/budget-proof/focus-app, out=/workspace/receipts/budgets. Compare both /workspace/receipts/floor14-{1,2136} histories on validation, decisions, economics, protection and scoring. Keep Stage 31 gated."
+      "resume": "At repository root run `git worktree add -q --detach /workspace/overload-proof HEAD`, then `cd /workspace/overload-proof/focus-app;set -e;test -z \"$(git status --porcelain)\";out=/workspace/receipts/overload;mkdir \"$out\";export PYTHONHASHSEED=42;nice -n 8 python -m evidence.30.overload.study \"$out\" reference;nice -n 8 python -m evidence.30.overload.study \"$out\" overload`. Keep input and failures if either arm stops. Review /workspace/receipts/released-200000/released_200000/50/python.json and /workspace/receipts/production/10/python.json against evidence/30/scale_recheck/audit.py. Recheck `tail -c 260 /workspace/{overload,activation,production,readiness,worklong,ci-fixed,bmatrix}.log`, `head -3 /sys/fs/cgroup/memory.stat`, `df -h /workspace` and `gh pr checks 1`. The serial 2,160-cell DEC-34 journal started in /workspace/budget-proof at 995cec8. Run the exact command in SEARCH_BUDGET.md#resuming-the-serial-study with out=/workspace/receipts/budgets only after the current writer exits. Keep all default-policy deadlines out of speed comparisons. Finish 06 after the primary forecast profile then continue briefs 07–12 in order. Review larger SQL, multi-shift, score, role, traceability and Kiro gates. Stage 31 stays gated."
     },
     "31": {
       "title": "Acceptance, release review, deployment and operations",

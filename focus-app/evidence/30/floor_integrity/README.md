@@ -40,3 +40,7 @@ python -m ruff check .
 ```
 
 On the trial based on `6b3e888`, the corrected suite passed 195 tests in 349.11 s, including 95 altered histories, two staggered-release cases, a pull-ahead crossing a cutoff, and a concurrent database change. A separate [historical-policy check](../../../tests/scoring_lab/test_measurements.py) then passed for a valid denial and its damaged approval. The 68 policy-registry tests, lint and imports passed. The new checks change only offline measurement and tests. They leave the operational scheduler, validator, policy keys, canonical formula and Gridiron untouched.
+
+## Clean recheck
+
+Clean `1580252` on the same host [rejected all 14 damaged histories](after-1580252.json) before a measurement was issued. The [comparison](test_integrity_proof.py) verifies identical control and damaged-file hashes, mutation counts and control sample size. The [264 tests](tests-1580252.json) passed in 323.71 seconds with zero skips, failures or errors. One Pytest warning concerned a policy test's `record_property` under the xUnit 2 writer. The receipt omits all property values. Run the commands above with `-p no:cacheprovider --junitxml="$out/tests.xml"` for a fresh private result. The same reader checked [two full 14-day sequences](../floor_replay/README.md) at reduced inventory.

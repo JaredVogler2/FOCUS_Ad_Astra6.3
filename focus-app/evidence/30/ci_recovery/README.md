@@ -40,3 +40,15 @@ PYTHONHASHSEED=2136 python -m pytest -q --tb=short tests/integration/test_dispat
 ## Hosted recovery on December 20
 
 All [18 check records](green-063fd09.json) on `063fd09` completed successfully, including the two previously failing unit and integration jobs [156284031392](https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3/actions/runs/50648363419/job/156284031392) and [156284045291](https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3/actions/runs/50648367678/job/156284045291). GitHub's check-run metadata binds each status, job URL and time to the tested head. No private logs are included. This verifies the hosted correction at that revision. Newer checkpoints require separate results and a successful job can still contain skipped tests.
+
+## Local historical suite and corrected rerun
+
+The full local `45e0c5c` unit and integration step finished with 5,817 passes, 67 skips, three failures and one setup error. Two failures were the earlier policy reader and dispatch replay defects. Local sandbox socket restrictions also prevented the manager browser test and the simulated TLS adapter server from starting. The [four-test recheck](recheck-1580252.json) used clean `1580252`, the locked browser and loopback servers. All four passed in 38.29 seconds. The TLS adapter test uses a local fake service. No provider or company connection was made.
+
+```sh
+python -m pytest -q --tb=short -p no:cacheprovider -o junit_family=legacy \
+    tests/bench/test_benchmark_display.py::test_manager_browser_verifies_table_and_signed_binding \
+    tests/unit/test_explanations.py::test_bcai_adapter \
+    tests/integration/test_dispatch_replay.py::test_scoped_sql_rereads_digest_and_rejects_wire_change \
+    tests/unit/test_policy_registry.py::test_every_key_has_one_consumer_module_that_reads_it
+```

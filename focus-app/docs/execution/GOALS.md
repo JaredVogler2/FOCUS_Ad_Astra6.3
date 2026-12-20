@@ -66,6 +66,8 @@ The [six-shift regression](../../evidence/30/staggered/README.md#six-shifts-with
 
 The latest [complete-date cut](../../evidence/30/dated/README.md#full-density) forecast 214,697 jobs on 50 aircraft with 2,852 named people. [Review each line](https://focus-ad-astra.vercel.app/#fleet). All three full-scale SQL trials reached 900 s before scheduling. The smaller 3,040-job trials verified nine authenticated displays, including three recoveries. The [scale report](SCALE_REPORT.md) identifies the remaining work. This leaves full-volume latency, repeatability after realistic progress and full-volume publication unverified.
 
+The [14-day replay](../../evidence/30/floor_replay/README.md) matched all 68 tables and 84 decision digests on 50 aircraft at reduced inventory. Seven executable crew substitutions and one move were recorded. The last executable still had 31 unknown deliveries. Larger repeatable trials remain open.
+
 ## Work still needed
 
 1. Extend the [repair trials](../../evidence/17/REPORT.md) to larger sets of open work. Address the handoff when production is finished and inspection remains open. Keep unsafe commitments visible and never invent progress or qualifications.
