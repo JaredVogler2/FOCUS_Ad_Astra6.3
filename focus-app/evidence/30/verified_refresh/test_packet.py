@@ -62,3 +62,27 @@ def test_packet_detects_mutation():
     data["rows"][1]["values"]["combined_ns"] -= 1
     with pytest.raises(ValueError, match="Changed receipt"):
         list(packet.restore(data))
+
+
+def test_all_feeds_and_confirmed_bytes_match_after_restoring_the_business_scope():
+    studies = verify("matched.json", "c698d26", True)
+    ref = studies[0]
+    for s in studies:
+        assert s["feeds"] == ref["feeds"]
+        assert s["peak_mib"] == 580
+        assert s["orders"]["full_bytes"] == ref["orders"]["bytes"]
+        assert s["orders"]["confirm_ns"] > 0
+        assert s["stages_ms"]["store_snapshot"] > s["stages_ms"]["capture"] > 0
+        if s["trial"]:
+            assert s["trial"]["compressed_bytes"] == 257874
+            assert s["trial"]["spool_bytes"] == 65536
+        if s["orders"]["mode"] == "changes":
+            assert s["orders"]["bytes"] > s["orders"]["full_bytes"]
+            assert s["orders"]["history_bytes"] == 5906432
+        else:
+            assert s["orders"]["history_bytes"] == 3063808
+    for alternative in ("changes", "stream", "both"):
+        control = [s["combined_ns"] for s in studies if s["mode"] == "full"]
+        variant = [s["combined_ns"] for s in studies if s["mode"] == alternative]
+        assert sum(variant) >= sum(control)
+        assert sum(a < b for a, b in zip(variant, control, strict=True)) <= 1

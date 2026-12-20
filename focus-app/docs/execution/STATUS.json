@@ -9734,6 +9734,13 @@
           "observed": "On clean ae327df the two-pass probes saved 1,699 incoming edge visits per purpose with the same ordered pops, outgoing visits, validated outcomes and decisions. The five zero-move pairs won 2/5 executable and 3/5 forecast. Neither purpose beat control noise, and forecast median increased. No promotion. See [paired evidence](../../evidence/30/readiness_only/README.md) and [crew counting method](../../evidence/30/partial_activation/README.md). The first joint collection failed on duplicate module names. Renaming the new observer test restored collection. 75 targeted checks passed, then 20 evidence checks after lint. Local 45e0c5c browser replay passed 135 tests. Configured 05 search, remaining 03 SQL control, scale, lab and hosted CI are still open.",
           "evidence": "evidence/30/readiness_only/README.md",
           "pass": true
+        },
+        {
+          "case": "03 complete synthetic feed parity after each restore",
+          "expected": "Preserve all feed bytes and semantics including scope, freshness, errors and producer count and digest. Measure the exchange and capture separately and together.",
+          "observed": "All eight arms on clean c698d26 matched every field of all 46 feed records. The four spooled runs each processed 39,023 rows through 24 datasets. Peak source-worker RSS was 580 MiB throughout. The edit exchange was larger than full on this fixture and no variant won both comparisons or lowered median combined time. Retain full capture. [Packet and limitations](../../evidence/30/verified_refresh/README.md). The disposable SQL Server 2022 installation passed 56 checks and the selected source replica groups passed 140. 149 additional local checks passed. Full downstream parity and primary timing remain unproved.",
+          "evidence": "evidence/30/verified_refresh/matched.json",
+          "pass": true
         }
       ],
       "commands": [
@@ -11436,6 +11443,18 @@
         {
           "cmd": "python -m pytest -q --tb=short evidence/30/readiness_only evidence/30/partial_activation",
           "exit": 0
+        },
+        {
+          "cmd": "bash evidence/30/verified_refresh/run.sh /workspace/receipts/verified-matched fixed",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.30.verified_refresh.packet /workspace/receipts/verified-matched evidence/30/verified_refresh/matched.json",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short tests/unit/test_order_history.py tests/unit/test_order_delta.py tests/unit/test_order_refresh.py tests/unit/test_capture.py tests/unit/test_verified_capture.py tests/unit/test_source_encoding.py tests/unit/test_sql_capture.py evidence/30/verified_refresh",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -11718,7 +11737,8 @@
         "evidence/30/verified_refresh/varied.json",
         "evidence/30/scale_recheck/README.md",
         "evidence/30/readiness_only/README.md",
-        "evidence/30/ci_recovery/README.md"
+        "evidence/30/ci_recovery/README.md",
+        "evidence/30/verified_refresh/matched.json"
       ],
       "remaining_gaps": [
         "23,176 jobs at 50 aircraft reached lead and manager in under 900 seconds on independent SQL servers, including recovery. Fresh measured lead and manager navigation with 11,588 jobs took 1.424 and 3.241 s. Full CS722 acquisition alone took 1,140.253 seconds on an extended lease. Reduce source and reporting cost before full-volume publication.",
@@ -11730,7 +11750,7 @@
         "The local master-order history is opt-in. Verify producer authority, stable keys, transactional cursors, tombstones, corrections, persistent GitLab runner storage and protected multi-feed admission before any live incremental path.",
         "Run the released-workload SQL pipeline on a disposable instance. Complete matched full-volume speed and replay trials, changed shifts, and lead and manager display measurements. Calibrate daily throughput and rework internally. Keep both trials off by default."
       ],
-      "resume": "Run the brief 06 observer in a new clean checkout from this commit at focus-app with `set -e; export PYTHONHASHSEED=42; out=/workspace/receipts/activation; mkdir \"$out\"; for case in template production-1 released-135000; do nice -n 7 python -m evidence.30.partial_activation.profile \"$case\" \"$out/$case\"; done`. Check 03 with `python -m evidence.30.verified_refresh.packet /workspace/receipts/verified-matched evidence/30/verified_refresh/matched.json`. Then run `bash evidence/30/resident_cut/run.sh /workspace/receipts/resident` from clean 45e0c5c after SQL is free. Check `gh pr checks 1` and /workspace/{readiness,production,bounds,localci,ci-fixed,worklong,smoke}.log. Retain the incumbent, resolve 06 by its observed share before 07–12 and finish all Stage 30 gaps. Stage 31 remains gated."
+      "resume": "Inspect /workspace/receipts/{resident,activation,readiness} and /workspace/{resident,activation,ci-fixed,localci,worklong,smoke,bounds,production}.log. Run `gh pr checks 1` and verify the previous CI rerun against ae926e0. Measure 06 with `python -m evidence.30.partial_activation.profile released-135000 /path/to/new/directory` only if the ea5e98b job did not complete. Keep code and receipts for configured search separate from diagnostic controls. Audit floor simulation, calibration and lab registrations while the primary count runs. Then finish 06–12 and remaining Stage 30 work before starting Stage 31."
     },
     "31": {
       "title": "Acceptance, release review, deployment and operations",

@@ -99,3 +99,22 @@ bash evidence/30/verified_refresh/run.sh "$out/verified-matched" fixed
 python -m evidence.30.verified_refresh.packet "$out/verified-matched" "$out/matched.json"
 python -m pytest -q evidence/30/verified_refresh
 ```
+
+## Matched results at c698d26
+
+[All eight reports](matched.json) came from clean Linux workers with Python 3.12.14 on the same shared AMD EPYC 9V74 host with a four-vCPU quota, 16 GiB of RAM and a 4 GiB SQL Server 2022 limit. The seed was 2601027. From a clean install, 56 SQL checks and 140 selected replica tests passed before the restores. The [packet checks](test_packet.py) compare complete records including order digest, compressed bytes, schema, query, status, errors, rows and freshness. All 46 records matched in every arm. The instrumented spool took 39,023 rows through 24 datasets and wrote 257,874 compressed bytes with one spill per arm. Peak worker RSS was 580 MiB in all eight runs.
+
+| Arm in order | Producer confirmation s | Exchange through export s | SQL capture s | Snapshot storage s | Full acquisition and admission s | Combined s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Full | 0.480 | 1.283 | 10.255 | 34.019 | 67.178 | 68.461 |
+| Changes | 0.810 | 2.380 | 10.190 | 50.072 | 98.605 | 100.985 |
+| Spool | 0.983 | 2.154 | 13.904 | 43.017 | 88.221 | 90.375 |
+| Both | 1.264 | 3.321 | 11.786 | 46.112 | 89.429 | 92.750 |
+| Both | 0.583 | 2.345 | 9.389 | 41.388 | 81.477 | 83.822 |
+| Spool | 0.418 | 1.502 | 6.906 | 44.668 | 77.697 | 79.200 |
+| Changes | 0.601 | 2.382 | 11.575 | 45.575 | 82.272 | 84.654 |
+| Full | 0.582 | 1.615 | 11.363 | 54.107 | 91.364 | 92.979 |
+
+Confirmation is included in exchange. Capture and storage are included in acquisition. Combined adds exchange to acquisition. Prior-cut setup is separate in the packet and makes no target access. The synthetic producer performs an independent census and export before the SQL replica's existing acquisition. This comparison omits upstream network transfer, production writes, planning, publication and displays.
+
+The edit exchange required 2,711,344 bytes versus 2,099,120 full bytes for 4,688 orders. History grew from 3,063,808 to 5,906,432 bytes. No alternative lowered median combined time or won both comparisons. The wide spread in storage alone precludes a small speed claim. Two repeats per mode cannot qualify any alternative for review. Continue the ordinary full route. The previous mismatched study remains excluded. Full downstream decision equivalence, larger controlled trials and private producer confirmation remain open.

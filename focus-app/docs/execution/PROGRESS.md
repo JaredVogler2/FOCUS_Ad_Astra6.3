@@ -6,6 +6,12 @@ specification inconsistencies in [`SPEC_CONFLICTS.md`](SPEC_CONFLICTS.md); the r
 2026-12-04 in [`BRIEF_RECONCILIATION.md`](BRIEF_RECONCILIATION.md); the answer to the owner's economics addendum of the
 same day in [`BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md`](BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md).
 
+## Verify the fixed-scope SQL acquisition comparisons · 2026-12-20
+
+All eight arms on clean c698d26 matched every field of all 46 feed records. The four spooled runs each processed 39,023 rows through 24 datasets. Peak source-worker RSS was 580 MiB throughout. The edit exchange was larger than full on this fixture and no variant won both comparisons or lowered median combined time. Retain full capture. [Packet and limitations](../../evidence/30/verified_refresh/README.md). The disposable SQL Server 2022 installation passed 56 checks and the selected source replica groups passed 140. 149 additional local checks passed. Full downstream parity and primary timing remain unproved.
+
+Inspect /workspace/receipts/{resident,activation,readiness} and /workspace/{resident,activation,ci-fixed,localci,worklong,smoke,bounds,production}.log. Run `gh pr checks 1` and verify the previous CI rerun against ae926e0. Measure 06 with `python -m evidence.30.partial_activation.profile released-135000 /path/to/new/directory` only if the ea5e98b job did not complete. Keep code and receipts for configured search separate from diagnostic controls. Audit floor simulation, calibration and lab registrations while the primary count runs. Then finish 06–12 and remaining Stage 30 work before starting Stage 31.
+
 ## Quantify isolated readiness reuse and prepare crew opportunity counts · 2026-12-20
 
 On clean ae327df the two-pass probes saved 1,699 incoming edge visits per purpose with the same ordered pops, outgoing visits, validated outcomes and decisions. The five zero-move pairs won 2/5 executable and 3/5 forecast. Neither purpose beat control noise, and forecast median increased. No promotion. See [paired evidence](../../evidence/30/readiness_only/README.md) and [crew counting method](../../evidence/30/partial_activation/README.md). The first joint collection failed on duplicate module names. Renaming the new observer test restored collection. 75 targeted checks passed, then 20 evidence checks after lint. Local 45e0c5c browser replay passed 135 tests. Configured 05 search, remaining 03 SQL control, scale, lab and hosted CI are still open.
